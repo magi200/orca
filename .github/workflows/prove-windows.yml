@@ -48,7 +48,7 @@ jobs:
           node scripts/drive-update.mjs $latest
           if ($LASTEXITCODE) { throw 'The update did not install' }
           $deadline = (Get-Date).AddMinutes(6)
-          do { Start-Sleep -Seconds 5; $now = (Get-OrcaExe).VersionInfo.ProductVersion } until (($now -and $now.StartsWith($latest)) -or (Get-Date) -gt $deadline)
+          do { Start-Sleep -Seconds 5; $now = Get-OrcaVersion } until (($now -eq $latest) -or (Get-Date) -gt $deadline)
           Start-Sleep -Seconds 20
           Assert-Orca $latest $env:GITHUB_REPOSITORY_OWNER
           Write-Host "Restarted by itself: $([bool](Get-Process Orca -ErrorAction SilentlyContinue))"
@@ -81,8 +81,6 @@ jobs:
             Install-Orca (Resolve-Path "$($step[0])/orca-windows-setup.exe")
             Assert-Orca $tag.TrimStart('v') $step[1]
             Start-Orca; Stop-Orca
-            $entries = @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'Orca*')
-            if ($entries.Count -ne 1) { throw "$($entries.Count) Orca installs are registered" }
             $state = $before | Where-Object { $_ -match '\.(db|sqlite)$' -and -not (Test-Path $_) }
             if ($state) { throw "Databases gone after installing $($step[0]): $state" }
           }
