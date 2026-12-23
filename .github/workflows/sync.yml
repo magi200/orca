@@ -38,6 +38,7 @@ jobs:
     permissions:
       contents: read
       issues: read
+      actions: read
     outputs:
       decision: ${{ steps.plan.outputs.decision }}
       tag: ${{ steps.plan.outputs.tag }}

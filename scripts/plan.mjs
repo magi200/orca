@@ -25,6 +25,10 @@ if (!buildOnly && latest && compareVersions(tag, latest) <= 0) {
   const signal = readSignal()
   // The same inputs give the same conflict; a build failure may be a busy or flaky runner, so it gets retries.
   if (signal?.key === key && signal.attempts >= MAX_ATTEMPTS) decision = 'blocked'
+  // A waiting run is a retry that already has finished jobs; starting over would throw them away.
+  const waiting = ['pending', 'queued'].flatMap((status) =>
+    api(`repos/${fork}/actions/workflows/sync.yml/runs?status=${status}`).workflow_runs)
+  if (waiting.some((other) => String(other.id) !== process.env.GITHUB_RUN_ID)) decision = 'blocked'
 }
 
 const testflight = ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_API_KEY_P8', 'APPLE_TEAM_ID', 'IOS_DIST_CERT_P12', 'IOS_DIST_CERT_PASSWORD']
