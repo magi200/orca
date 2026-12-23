@@ -380,7 +380,6 @@
       "serverUpdateAnyway": "Vẫn cập nhật {{server}}?",
       "updateAnyway": "Vẫn cập nhật",
       "notNow": "Để sau",
-      "updateAnywayLegacyChats": "Chat và terminal hiện tại có thể tiếp tục chạy. Server cũ này có thể làm gián đoạn tin nhắn gửi trong lúc cập nhật. Đợi cập nhật xong rồi gửi tiếp.",
       "updateAnywayUncounted": "Orca không đếm được terminal trên host này. Chỉ cập nhật nếu không có terminal daemon nào chạy ở đó, và mọi terminal do chính server của Orca chạy sẽ kết thúc.",
       "updateAnywayCounted": "Đang có terminal chạy trên host này. Chúng vẫn chạy trong lúc cập nhật, và các khung sẽ kết nối lại khi server của Orca khởi động lại.",
       "serverUpdatedTo": "{{server}} đã cập nhật lên {{version}}",
@@ -898,12 +897,7 @@
       "cloudModelNeedsKey": "Cần key OpenAI",
       "openAiCompatibleLabel": "Tương thích OpenAI",
       "inUseNeedsUpdate": "Tính năng đọc chính tả đang dùng trên thiết bị khác. {{update}} để đọc chính tả từ cả hai.",
-      "connectionTooSlow": "Kết nối quá chậm để đọc chính tả. Thử lại khi kết nối tốt hơn.",
-      "modelInUse": "Model giọng nói này đang bận. Đợi một lát rồi thử lại.",
-      "modelNotDownloadable": "Không tải được model giọng nói này.",
-      "modelUnknown": "Model giọng nói này không còn khả dụng.",
-      "modelNotDeletable": "Không thể xóa model giọng nói này.",
-      "dictationUnavailable": "Hiện không dùng được tính năng đọc chính tả."
+      "connectionTooSlow": "Kết nối quá chậm để đọc chính tả. Thử lại khi kết nối tốt hơn."
     },
     "controls": {
       "start": "Đọc chính tả",
@@ -4333,8 +4327,6 @@
       "permissionDenied": "{{agent}} đã từ chối quyền. Xem chi tiết.",
       "safetyReviewApproved": "{{agent}} đã duyệt hành động này. Xem chi tiết.",
       "safetyReview": "{{agent}} đã báo cảnh báo rà soát an toàn. Xem chi tiết.",
-      "configurationWarning": "Cảnh báo cấu hình {{agent}}. Xem chi tiết.",
-      "deprecationNotice": "Thông báo {{agent}} sắp ngừng hỗ trợ tính năng. Xem chi tiết.",
       "autoReviewDenied": "Rà soát tự động của {{agent}} đã từ chối: {{action}}",
       "truncatedResponse": "Phản hồi provider bị cắt (kích thước gốc: {{bytes}} bytes).",
       "accountSwitch": "Đang hoàn tất lượt này bằng {{from}}. Tin nhắn tiếp theo dùng {{to}}.",
@@ -6599,8 +6591,7 @@
       "openIssues": "Issue đang mở",
       "closedIssues": "Issue đã đóng",
       "closedPullRequests": "Pull request đã đóng",
-      "mergedPullRequests": "Pull request đã merge",
-      "showMore": "Hiện thêm"
+      "mergedPullRequests": "Pull request đã merge"
     },
     "itemDetailPage": {
       "checkPassed": "Đạt",
