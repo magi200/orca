@@ -251,7 +251,7 @@ jobs:
           path: windows
       - name: Install and start the real installer
         shell: pwsh
-        run: ./scripts/smoke-windows.ps1 -Installer (Resolve-Path windows/orca-windows-setup.exe) -Version $env:VERSION -Repo $env:GITHUB_REPOSITORY
+        run: ./scripts/smoke-windows.ps1 -Installer (Resolve-Path windows/orca-windows-setup.exe) -Version $env:VERSION -Owner $env:GITHUB_REPOSITORY_OWNER
         env:
           VERSION: ${{ needs.plan.outputs.version }}
 

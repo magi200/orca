@@ -1,0 +1,88 @@
+name: Prove Windows update and replacement
+
+# Run by hand after changing the updater or the installer. Publishes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      old_run:
+        description: ID of a build-only run that built an older version
+        required: true
+        type: string
+      old_version:
+        description: The version that run built, without v
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  OLD_VERSION: ${{ inputs.old_version }}
+
+jobs:
+  update:
+    name: Installed app updates itself to the latest release
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: old
+          run-id: ${{ inputs.old_run }}
+          github-token: ${{ github.token }}
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./scripts/windows-app.ps1
+          $latest = (gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName).TrimStart('v')
+          Install-Orca (Resolve-Path old/orca-windows-setup.exe)
+          Assert-Orca $env:OLD_VERSION $env:GITHUB_REPOSITORY_OWNER
+          Set-Content "$((New-Item -ItemType Directory -Force "$env:APPDATA\orca").FullName)\kept-by-update.txt" 'kept'
+          Start-Orca -Seconds 20 -Arguments '--remote-debugging-port=9333'
+          node scripts/drive-update.mjs $latest
+          if ($LASTEXITCODE) { throw 'The update did not install' }
+          $deadline = (Get-Date).AddMinutes(6)
+          do { Start-Sleep -Seconds 5; $now = (Get-OrcaExe).VersionInfo.ProductVersion } until (($now -and $now.StartsWith($latest)) -or (Get-Date) -gt $deadline)
+          Start-Sleep -Seconds 20
+          Assert-Orca $latest $env:GITHUB_REPOSITORY_OWNER
+          Write-Host "Restarted by itself: $([bool](Get-Process Orca -ErrorAction SilentlyContinue))"
+          if ((Get-Content "$env:APPDATA\orca\kept-by-update.txt") -ne 'kept') { throw 'Data was lost' }
+          Stop-Orca
+
+  replace:
+    name: Replaces official Orca and can be replaced by it
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./scripts/windows-app.ps1
+          $tag = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName
+          gh release download "v$env:OLD_VERSION" --repo stablyai/orca -p orca-windows-setup.exe -D official-old
+          gh release download $tag --repo stablyai/orca -p orca-windows-setup.exe -D official
+          gh release download $tag --repo $env:GITHUB_REPOSITORY -p orca-windows-setup.exe -D ours
+          function Get-Data { (Get-ChildItem "$env:APPDATA\orca" -Recurse -File -Include '*.db', '*.sqlite', '*.json' -ErrorAction SilentlyContinue).FullName }
+          Install-Orca (Resolve-Path official-old/orca-windows-setup.exe)
+          Assert-Orca $env:OLD_VERSION stablyai
+          Start-Orca; Stop-Orca
+          $before = Get-Data
+          Write-Host "Data files made by official Orca: $($before.Count)"
+          foreach ($step in @(@('ours', $env:GITHUB_REPOSITORY_OWNER), @('official', 'stablyai'))) {
+            Install-Orca (Resolve-Path "$($step[0])/orca-windows-setup.exe")
+            Assert-Orca $tag.TrimStart('v') $step[1]
+            Start-Orca; Stop-Orca
+            $entries = @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'Orca*')
+            if ($entries.Count -ne 1) { throw "$($entries.Count) Orca installs are registered" }
+            $state = $before | Where-Object { $_ -match '\.(db|sqlite)$' -and -not (Test-Path $_) }
+            if ($state) { throw "Databases gone after installing $($step[0]): $state" }
+          }
