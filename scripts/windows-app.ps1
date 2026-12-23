@@ -3,6 +3,12 @@ $env:ORCA_BACKGROUND_LAUNCH = '1'
 function Get-OrcaExe {
   Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles -Filter Orca.exe -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 1
 }
+# The .exe itself always says x.y.0.0; Windows' list of installed apps has the real version.
+function Get-OrcaInstalls {
+  @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -like 'Orca*' })
+}
+function Get-OrcaVersion { (Get-OrcaInstalls | Select-Object -First 1).DisplayVersion }
 function Stop-Orca { Get-Process Orca -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
 function Install-Orca([string]$Installer) {
   Stop-Orca
@@ -15,9 +21,11 @@ function Install-Orca([string]$Installer) {
 function Assert-Orca([string]$Version, [string]$Feed) {
   $exe = Get-OrcaExe
   if (-not $exe) { throw 'Orca.exe is not installed' }
-  $found = $exe.VersionInfo.ProductVersion
+  $installs = Get-OrcaInstalls
+  if ($installs.Count -ne 1) { throw "$($installs.Count) Orca installs are registered" }
+  $found = Get-OrcaVersion
   $update = Get-Content -Raw (Join-Path $exe.DirectoryName 'resources\app-update.yml')
-  if (-not $found.StartsWith($Version)) { throw "Installed version is $found, expected $Version" }
+  if ($found -ne $Version) { throw "Installed version is $found, expected $Version" }
   if ($update -notmatch "(?m)^owner: $Feed\s*$") { throw "Update feed is not ${Feed}:`n$update" }
   Write-Host "OK: $($exe.FullName) $found, updates from $Feed"
 }
