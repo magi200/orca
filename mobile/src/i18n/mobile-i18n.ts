@@ -5,7 +5,8 @@ import {
 } from '../../../src/shared/i18n/i18n-plural-family'
 import { installKoreanParticles } from '../../../src/shared/i18n/korean-particles'
 import { pseudoLocalizeString } from '../../../src/shared/i18n/pseudo-localization'
-import { DEFAULT_UI_LOCALE, type SupportedUiLocale } from '../../../src/shared/i18n/ui-locale'
+import { DEFAULT_UI_LOCALE } from '../../../src/shared/i18n/ui-locale'
+import type { MobileUiLocale } from './mobile-ui-locales'
 import enRuntimeRequired from './en-runtime-required.json'
 import { importLocaleCatalog, onLocaleCatalogArrival } from './locale-catalog-imports'
 
@@ -27,7 +28,7 @@ void mobileI18n.init({
 })
 installKoreanParticles(mobileI18n)
 
-let activeLocale: SupportedUiLocale = DEFAULT_UI_LOCALE
+let activeLocale: MobileUiLocale = DEFAULT_UI_LOCALE
 let pseudoLocalization = false
 let revision = 0
 const listeners = new Set<() => void>()
@@ -71,7 +72,7 @@ export function translate(key: string, fallback: string, options?: TOptions): st
   return value
 }
 
-export function getMobileUiLocale(): SupportedUiLocale {
+export function getMobileUiLocale(): MobileUiLocale {
   return activeLocale
 }
 
@@ -87,10 +88,10 @@ export function subscribeMobileUiLanguage(listener: () => void): () => void {
 }
 
 let activationRequest = 0
-let requestedLocale: SupportedUiLocale = DEFAULT_UI_LOCALE
+let requestedLocale: MobileUiLocale = DEFAULT_UI_LOCALE
 
 // Latest request wins: an older catalog import that settles later must not replace a newer choice.
-export async function activateMobileUiLocale(locale: SupportedUiLocale): Promise<void> {
+export async function activateMobileUiLocale(locale: MobileUiLocale): Promise<void> {
   const request = ++activationRequest
   requestedLocale = locale
   try {
