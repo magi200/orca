@@ -2,7 +2,7 @@
 import { api, apiOrNull, compareVersions, config, fork, output, run, STABLE_TAG } from './lib.mjs'
 import { readSignal } from './signal-issue.mjs'
 
-const MAX_ATTEMPTS = 3
+const MAX_ATTEMPTS = 6
 const scheduled = process.env.EVENT_NAME === 'schedule'
 const buildOnly = process.env.MODE === 'build-only'
 const stackRef = process.env.STACK_REF || config.stackBranch
@@ -23,7 +23,7 @@ if (!buildOnly && latest && compareVersions(tag, latest) <= 0) {
   decision = 'up-to-date'
 } else if (scheduled) {
   const signal = readSignal()
-  // The same inputs give the same conflict; a build failure may be a flaky runner, so it gets retries.
+  // The same inputs give the same conflict; a build failure may be a busy or flaky runner, so it gets retries.
   if (signal?.key === key && signal.attempts >= MAX_ATTEMPTS) decision = 'blocked'
 }
 

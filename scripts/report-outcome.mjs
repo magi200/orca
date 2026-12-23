@@ -38,7 +38,7 @@ const live = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? 'none yet'
 
 const cause = conflict
   ? `The patch \`${conflict.id}\` (${conflict.subject}) no longer applies. Files in conflict:\n\n${conflict.files.map((file) => `- \`${file}\``).join('\n')}\n\nThis will not fix itself. Move the patch stack onto \`${plan.tag}\` as described in the README ("When a patch conflicts").`
-  : `Failed: ${failed.map((name) => `\`${name}\``).join(', ')}. The same version is tried up to 3 times, then waits for a new upstream version, a changed patch or a manual run.`
+  : `Failed: ${failed.map((name) => `\`${name}\``).join(', ')}. The same version is tried up to 6 times, an hour apart, then waits for a new upstream version, a changed patch or a manual run.`
 const headline = {
   testflight: `Orca ${plan.tag} was published, but **not** sent to TestFlight.`,
   keepalive: 'The step that keeps the hourly schedule alive failed. GitHub stops the schedule 60 days after the last commit, so this needs a look before then.'
