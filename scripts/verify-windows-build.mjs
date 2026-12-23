@@ -22,6 +22,8 @@ for (const feed of ['stablyai/orca/releases.atom', 'stablyai/orca/releases/lates
   if (asar.includes(feed)) fail(`app.asar still contains the official feed ${feed}`)
 }
 
+if (asar.includes('verify-windows-build')) fail('The automation scripts were packed into the app')
+
 const manifest = readFileSync(path.join(dist, 'latest.yml'), 'utf8')
 if (!new RegExp(`^version: ${version.replaceAll('.', '\\.')}$`, 'm').test(manifest)) fail(`latest.yml is not ${version}`)
 const installer = path.join(dist, 'orca-windows-setup.exe')

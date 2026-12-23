@@ -157,6 +157,9 @@ jobs:
         with:
           path: .automation
           persist-credentials: false
+      # Anything left in the source tree is packed into the app.
+      - shell: bash
+        run: mv .automation "$RUNNER_TEMP/automation"
       - uses: pnpm/setup@v2
         with:
           install: false
@@ -197,7 +200,7 @@ jobs:
           ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
       - name: Wait for the server template
         if: ${{ !inputs.pc_only }}
-        run: node .automation/scripts/wait-for-template.mjs
+        run: node "$env:RUNNER_TEMP/automation/scripts/wait-for-template.mjs"
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/download-artifact@v8
@@ -217,7 +220,7 @@ jobs:
           ORCA_BUNDLED_BUN_AOT_RUNTIME: .build/bun-aot-runtime/orca-runtime-win32-x64.exe
           ORCA_REQUIRE_BUNDLED_BUN_AOT_RUNTIME: '1'
       - name: Check that the app follows this fork
-        run: node .automation/scripts/verify-windows-build.mjs dist $env:VERSION $env:GITHUB_REPOSITORY
+        run: node "$env:RUNNER_TEMP/automation/scripts/verify-windows-build.mjs" dist $env:VERSION $env:GITHUB_REPOSITORY
         env:
           VERSION: ${{ needs.plan.outputs.version }}
       - name: Smoke the packaged CLI
