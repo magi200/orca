@@ -1,7 +1,9 @@
 import { net } from 'electron'
 import { parse } from 'yaml'
+import { APP_RELEASE_REPO } from '../../../shared/updater/app-release-repo'
 import {
   getUpdateManifestNamesForPlatform,
+  MAIN_RELEASE_REPO,
   WINDOWS_ARM64_UPDATE_CHANNEL,
   WINDOWS_X64_UPDATE_CHANNEL
 } from '../../../shared/updater/release-channel'
@@ -14,7 +16,9 @@ import { raceWithAbort } from './updater-release-delay'
 
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
+const RELEASES_DOWNLOAD_BASE = `https://github.com/${APP_RELEASE_REPO}/releases/download`
+// Paired servers run and download the official build of the same version.
+const SERVER_RELEASES_DOWNLOAD_BASE = `https://github.com/${MAIN_RELEASE_REPO}/releases/download`
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
@@ -150,7 +154,7 @@ async function getReleaseAssetReadiness(
     forceManualRedirect ||
     (process.platform === 'win32' &&
       (isRelativeAsset ||
-        /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)))
+        assetName.toLowerCase().startsWith(`${RELEASES_DOWNLOAD_BASE}/`.toLowerCase())))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName
@@ -198,7 +202,14 @@ export async function probeRemoteServerTagReadiness(
     return { readiness: 'ready', daemonProtocolVersion: null }
   }
   const results = await Promise.all(
-    assetNames.map((assetName) => getReleaseAssetReadiness(tag, assetName, true, signal))
+    assetNames.map((assetName) =>
+      getReleaseAssetReadiness(
+        tag,
+        `${SERVER_RELEASES_DOWNLOAD_BASE}/${encodeURIComponent(tag)}/${assetName}`,
+        true,
+        signal
+      )
+    )
   )
   const readiness: ReleaseReadiness = results.includes('ready')
     ? 'ready'
