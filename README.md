@@ -19,7 +19,7 @@ Every hour, [`sync.yml`](.github/workflows/sync.yml) looks for a new upstream **
 3. builds the Windows installer and the iOS IPA, installs and starts the Windows one on a throwaway machine;
 4. publishes both as one release. Installed Windows apps then offer the update.
 
-If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds.
+If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds. The same issue lists phone text that still needs translating.
 
 The app version equals the upstream version it was built from, so versions always sort correctly.
 
@@ -35,7 +35,7 @@ Also-Merged-By: <number>     (another pull request that contains it)
 
 The stack is every commit from the tip down to the first one without `Private-Patch`. A patch is left out when its pull request is merged *and* inside the release being built, or when applying it changes nothing.
 
-**Another branch**, for example the Vietnamese translation, is a line in [`stack.json`](stack.json). Set `enabled` to `true` and its commits ahead of upstream `main` go on top of the stack.
+**Another branch**, such as the Vietnamese phone translation on `private/vietnamese`, is an entry in [`stack.json`](stack.json). While `enabled` is `true`, its commits ahead of upstream `main` go on top of the stack. Its `gapReport` script lists phone text that upstream added or changed since it was translated; the list goes into the issue and never blocks a release. An entry with `topOnly` takes only that branch's top commits carrying a `Private-Patch` trailer; `private/vietnamese-widgets` uses it because it needs both the widgets and the translation. Turn both Vietnamese entries off together.
 
 A changed patch ships with the next upstream release. To get it sooner, run the workflow in `build-only` mode and install the files from the run page. The updater cannot offer a second build of the same version.
 

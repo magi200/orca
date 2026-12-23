@@ -3,6 +3,17 @@
   "stackBranch": "private/main",
   "sourceBranch": "private/source",
   "extraBranches": [
-    { "id": "vietnamese", "branch": "private/vietnamese", "enabled": false }
+    {
+      "id": "vietnamese",
+      "branch": "private/vietnamese",
+      "enabled": true,
+      "gapReport": "mobile/scripts/report-vi-translation-gaps.mjs"
+    },
+    {
+      "id": "vietnamese-widgets",
+      "branch": "private/vietnamese-widgets",
+      "enabled": true,
+      "topOnly": true
+    }
   ]
 }

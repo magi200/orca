@@ -1,5 +1,5 @@
 // Puts the patch stack on an upstream release. Stops on the first conflict; never resolves or forces one.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { api, config, fork, output, run, STABLE_TAG, tryRun } from './lib.mjs'
 
@@ -9,7 +9,7 @@ const stackRef = process.env.STACK_REF || config.stackBranch
 const reportFile = path.resolve('compose-report.json')
 const repo = path.resolve(workDir)
 const git = (...args) => run('git', args, { cwd: repo })
-const report = { tag, stackRef, applied: [], dropped: [], conflict: null }
+const report = { tag, stackRef, applied: [], dropped: [], conflict: null, gaps: '' }
 const saveReport = () => writeFileSync(reportFile, JSON.stringify(report, null, 2))
 
 mkdirSync(repo, { recursive: true })
@@ -26,19 +26,20 @@ const trailer = (commit, key) =>
   git('log', '-1', `--format=%(trailers:key=${key},valueonly,separator=%x2C)`, commit)
     .split(',').map((value) => value.trim()).filter(Boolean)
 
-function stackCommits() {
-  git('fetch', '-q', '--depth=60', '--filter=blob:none', '--no-tags', 'fork', `${stackRef}:refs/stack`)
+function stackCommits(ref, local) {
+  git('fetch', '-q', '--depth=60', '--filter=blob:none', '--no-tags', 'fork', `${ref}:${local}`)
   const commits = []
-  for (const commit of git('rev-list', '--first-parent', 'refs/stack').split('\n')) {
+  for (const commit of git('rev-list', '--first-parent', local).split('\n')) {
     const [id] = trailer(commit, 'Private-Patch')
     if (!id) break
     commits.unshift({ commit, id })
   }
-  if (commits.length === 0) throw new Error(`${stackRef} has no commit with a Private-Patch trailer`)
+  if (commits.length === 0) throw new Error(`${ref} has no commit with a Private-Patch trailer`)
   return commits
 }
 
-function branchCommits({ id, branch }) {
+function branchCommits({ id, branch, topOnly }) {
+  if (topOnly) return stackCommits(branch, `refs/extra/${id}`)
   const [owner] = config.upstream.split('/')
   const { commits, total_commits: total } = api(`repos/${fork}/compare/${owner}:main...${branch}?per_page=100`)
   if (total > commits.length) throw new Error(`${branch} is ${total} commits ahead of upstream; rebase it`)
@@ -56,7 +57,7 @@ function shippedUpstream(number) {
 
 git('checkout', '-q', '--detach', base)
 const patches = [
-  ...stackCommits(),
+  ...stackCommits(stackRef, 'refs/stack'),
   ...config.extraBranches.filter((extra) => extra.enabled).flatMap(branchCommits)
 ]
 
@@ -86,6 +87,16 @@ for (const { commit, id } of patches) {
   console.error(pick.stdout, pick.stderr)
   console.error(`::error::Patch "${id}" does not apply to ${tag}: ${files.join(', ') || 'git failed, see log'}`)
   process.exit(1)
+}
+
+// Untranslated text falls back to English, so it is reported and never blocks a release.
+for (const { gapReport } of config.extraBranches.filter((extra) => extra.enabled && extra.gapReport)) {
+  if (!existsSync(path.join(repo, gapReport))) continue
+  const { GH_TOKEN: _token, ...env } = process.env
+  const gap = tryRun('node', [gapReport], { cwd: repo, env })
+  const attention = (gap.stdout ?? '').split(/^(?=Gone from English)/m)[0].trim()
+  if (gap.status !== 0) report.gaps += `${gapReport} failed: ${gap.stderr.trim().slice(0, 500)}\n`
+  else if (/^ {2}/m.test(attention)) report.gaps += `${attention}\n`
 }
 
 // The Actions token may not push workflow files, and upstream's must not run here anyway.

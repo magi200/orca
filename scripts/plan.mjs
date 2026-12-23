@@ -11,8 +11,9 @@ const tag = process.env.UPSTREAM_TAG || api(`repos/${config.upstream}/releases/l
 if (!STABLE_TAG.test(tag)) throw new Error(`${tag} is not a stable desktop release`)
 
 const latest = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? null
-const stackHead = api(`repos/${fork}/commits/${stackRef}`).sha
-const key = `${tag}:${stackHead}:${process.env.GITHUB_SHA ?? ''}`
+const heads = [stackRef, ...config.extraBranches.filter((extra) => extra.enabled).map((extra) => extra.branch)]
+  .map((ref) => api(`repos/${fork}/commits/${ref}`).sha.slice(0, 12))
+const key = `${tag}:${heads.join('+')}:${process.env.GITHUB_SHA ?? ''}`
 
 let decision = 'build'
 if (!buildOnly && latest && compareVersions(tag, latest) <= 0) {

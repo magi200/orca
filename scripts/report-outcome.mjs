@@ -1,6 +1,6 @@
 // Last job of every run: turns the job results into the single signal issue, or clears it.
 import { existsSync, readFileSync } from 'node:fs'
-import { clearSignal, raiseSignal, readSignal } from './signal-issue.mjs'
+import { clearSignal, NOTICE_TITLE, raiseSignal, readSignal, STOPPED_TITLE } from './signal-issue.mjs'
 import { apiOrNull, fork } from './lib.mjs'
 
 const jobs = JSON.parse(process.env.NEEDS)
@@ -8,20 +8,30 @@ const plan = jobs.plan.outputs ?? {}
 const failed = Object.entries(jobs).filter(([, job]) => job.result === 'failure' || job.result === 'cancelled').map(([name]) => name)
 const runUrl = `https://github.com/${fork}/actions/runs/${process.env.GITHUB_RUN_ID}`
 const buildOnly = process.env.MODE === 'build-only'
+const report = existsSync('compose-report.json') ? JSON.parse(readFileSync('compose-report.json', 'utf8')) : null
+const gaps = report?.gaps
+  ? `\n\nPhone text without an up-to-date Vietnamese translation (shown in English, never blocks a release):\n\n\`\`\`\n${report.gaps.trim().slice(0, 20_000)}\n\`\`\``
+  : ''
 
 if (failed.length === 0) {
+  if (gaps && jobs.publish.result === 'success') {
+    raiseSignal(NOTICE_TITLE, { kind: 'translation' }, `**${plan.tag}** was published normally.${gaps}\n\nRun: ${runUrl}`)
+    process.exit(0)
+  }
   const signal = readSignal()
   if (!signal || buildOnly || plan.decision === 'blocked') process.exit(0)
   // An idle run proves nothing about TestFlight, so only a working upload clears that one.
   if (signal.kind === 'testflight' && jobs.testflight.result !== 'success') process.exit(0)
+  if (signal.kind === 'translation' && jobs.publish.result !== 'success') process.exit(0)
   clearSignal(`Working again: ${runUrl}`)
   process.exit(0)
 }
 if (buildOnly) process.exit(0)
 
-const conflict = existsSync('compose-report.json') ? JSON.parse(readFileSync('compose-report.json', 'utf8')).conflict : null
+const conflict = report?.conflict
 const previous = readSignal()
-const kind = conflict ? 'conflict' : failed.every((name) => name === 'testflight') ? 'testflight' : 'failure'
+const only = (name) => failed.every((job) => job === name)
+const kind = conflict ? 'conflict' : only('testflight') ? 'testflight' : only('keepalive') ? 'keepalive' : 'failure'
 const key = plan.key ?? ''
 const attempts = conflict ? 99 : previous?.key === key ? (previous.attempts ?? 0) + 1 : 1
 const live = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? 'none yet'
@@ -29,9 +39,13 @@ const live = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? 'none yet'
 const cause = conflict
   ? `The patch \`${conflict.id}\` (${conflict.subject}) no longer applies. Files in conflict:\n\n${conflict.files.map((file) => `- \`${file}\``).join('\n')}\n\nThis will not fix itself. Move the patch stack onto \`${plan.tag}\` as described in the README ("When a patch conflicts").`
   : `Failed: ${failed.map((name) => `\`${name}\``).join(', ')}. The same version is tried up to 3 times, then waits for a new upstream version, a changed patch or a manual run.`
-const number = raiseSignal({ key, attempts, kind }, `Orca ${plan.tag ?? '(unknown version)'} was **not** ${kind === 'testflight' ? 'sent to TestFlight' : 'published'}. Installed apps are unaffected and stay on the last good version: **${live}**.
+const headline = {
+  testflight: `Orca ${plan.tag} was published, but **not** sent to TestFlight.`,
+  keepalive: 'The step that keeps the hourly schedule alive failed. GitHub stops the schedule 60 days after the last commit, so this needs a look before then.'
+}[kind] ?? `Orca ${plan.tag ?? '(unknown version)'} was **not** published. Installed apps are unaffected and stay on the last good version: **${live}**.`
+const number = raiseSignal(STOPPED_TITLE, { key, attempts, kind }, `${headline}
 
-${cause}
+${cause}${gaps}
 
 - Run: ${runUrl}
 - Attempt: ${conflict ? 'one is enough' : attempts}
