@@ -8,9 +8,9 @@ import {
   saveAppUpdateCheck,
   saveDismissedAppUpdateVersion
 } from '../storage/app-update-preferences'
-import { appStoreUpdateSource } from './app-store-update-source'
 import { createAppUpdateChecker, type AppUpdateState } from './app-update-checker'
 import type { AppUpdateSource } from './app-update-source'
+import { forkReleaseUpdateSource } from './fork-release-update-source'
 import {
   ANDROID_RELEASE_TAG_PREFIX,
   createGithubReleaseUpdateSource,
@@ -40,7 +40,7 @@ function resolveAppUpdateSource(): AppUpdateSource | null {
     )
   }
   if (Platform.OS === 'ios') {
-    return appStoreUpdateSource
+    return forkReleaseUpdateSource
   }
   return null
 }

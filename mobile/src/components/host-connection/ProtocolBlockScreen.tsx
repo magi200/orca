@@ -1,3 +1,4 @@
+import { FORK_RELEASES_URL } from '../../app-update/fork-release-update-source'
 import { isGooglePlayInstall, useWallAppUpdate } from '../../app-update/use-wall-app-update'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { leaveHostRoute } from '../../host-route-exit'
@@ -13,7 +14,6 @@ import type { PageRouteRefusalVerdict } from '../../mobile-web-shell/routing/pag
 import { HostUpdateNotice } from '../../host-update-notice/HostUpdateNotice'
 
 const RELEASES_URL = 'https://github.com/stablyai/orca/releases'
-const IOS_APP_STORE_URL = 'itms-apps://apps.apple.com/app/orca-ide/id6766130217'
 const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=dev.orca.app'
 
 // Protocol/bundle/page-route walls are terminal: no native workspace fallback; update the relevant app or bundle.
@@ -49,9 +49,6 @@ function blockRemedy(verdict: BlockedVerdict): BlockRemedy {
 
 // Play installs may only update through Play; other Android installs came from GitHub Releases.
 function mobileUpdateChannel(): 'app-store' | 'google-play' | 'github-releases' {
-  if (Platform.OS === 'ios') {
-    return 'app-store'
-  }
   return isGooglePlayInstall ? 'google-play' : 'github-releases'
 }
 
@@ -60,7 +57,7 @@ function mobileUpdateChannelTarget(t: Translate): { label: string; url: string }
     case 'app-store':
       return {
         label: t('components.protocolBlockScreen.openAppStore', 'Open App Store'),
-        url: IOS_APP_STORE_URL
+        url: FORK_RELEASES_URL
       }
     case 'google-play':
       return {
@@ -70,7 +67,7 @@ function mobileUpdateChannelTarget(t: Translate): { label: string; url: string }
     case 'github-releases':
       return {
         label: t('components.protocolBlockScreen.openGitHubReleases', 'Open GitHub Releases'),
-        url: RELEASES_URL
+        url: Platform.OS === 'ios' ? FORK_RELEASES_URL : RELEASES_URL
       }
   }
 }
