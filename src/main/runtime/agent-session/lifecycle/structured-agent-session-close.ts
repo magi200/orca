@@ -229,12 +229,6 @@ async function retireClosedChatTabs(
   runtime: StructuredSessionSurfaceRuntime | undefined,
   chatGone: true | undefined
 ): Promise<void> {
-  // A message accepted since the agent stopped started it again: its tab stays.
-  const cameBack = () =>
-    !chatGone && (host.hasSession(sessionId) || host.reads.agentStarting(sessionId))
-  if (cameBack()) {
-    return
-  }
   // Whose it is can go unknown once its starter is gone (a teammate's closed terminal): it closes in
   // every list that holds it, as a gone chat does.
   const person = runtime && !chatGone ? runtime.chatTabPersonOf(sessionId) : 'no-one'
@@ -244,7 +238,7 @@ async function retireClosedChatTabs(
         people: person === 'no-one' ? runtime.chatTabPeople(sessionId) : [person],
         sessionId
       })
-  if (closed.hostList && !cameBack()) {
+  if (closed.hostList) {
     await retireCapturedStructuredSessionSurface(host, sessionId, surface, runtime)
   }
 }

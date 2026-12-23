@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from 'react'
 import { Activity, ChevronDown, MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -9,7 +10,6 @@ import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { buildAgentRowLineageTree } from '@/components/dashboard/rows/agent-row-lineage-model'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
-import { AgentMarkIcon } from './AgentMarkIcon'
 import { useWorktreeAgentExpansionState } from './worktree-card-agents-expansion-state'
 import { useWorktreeCardAgentSignals } from '../surface/worktree-card-title-status'
 import type { SlotAgentLine } from '../slots/worktree-card-slot-agent-signals'
@@ -370,11 +370,12 @@ export const WorktreeCardAgentMarkStack = React.memo(function WorktreeCardAgentM
               badge === 'monitoring' ? 'gap-0.5' : 'size-3.5'
             )}
           >
-            <AgentMarkIcon
+            <AgentTypeIcon
               agentType={kind}
-              active={badge !== null}
+              size={12}
               className={cn(
-                'transition-[opacity,filter] group-hover/agent-stack:opacity-100 group-hover/agent-stack:contrast-150 dark:group-hover/agent-stack:brightness-115 group-focus-visible/agent-stack:opacity-100 group-focus-visible/agent-stack:contrast-150 dark:group-focus-visible/agent-stack:brightness-115 motion-reduce:transition-none',
+                'size-3 shrink-0 grayscale contrast-125 transition-[opacity,filter] group-hover/agent-stack:opacity-100 group-hover/agent-stack:contrast-150 dark:group-hover/agent-stack:brightness-115 group-focus-visible/agent-stack:opacity-100 group-focus-visible/agent-stack:contrast-150 dark:group-focus-visible/agent-stack:brightness-115 motion-reduce:transition-none',
+                badge === null ? 'opacity-75' : 'opacity-90',
                 compactRootListExpanded && 'opacity-100 contrast-150 dark:brightness-115'
               )}
             />

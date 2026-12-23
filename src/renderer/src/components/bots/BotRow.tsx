@@ -37,6 +37,7 @@ import { revealBotHome } from './BotHoverNeedsYou'
 import { BotHoverDetails, useBotRowDetails } from './BotHoverDetails'
 import { usageLimitStopBadgeTip } from './BotUsageLimitMark'
 import { BotUpNextCount } from './BotUpNextCount'
+import { revealBotUpNext } from './bot-up-next-reveal'
 import { setBotPurpose } from './bot-purpose-cache'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 import { BotShareMark, useBotShareLine } from './sharing/BotShareMark'
@@ -170,10 +171,23 @@ export function BotRow({
               now={now}
               down={down}
               leading={hostPill}
+              trailing={
+                showsUpNext ? (
+                  <BotUpNextCount
+                    count={upNextNew}
+                    onReveal={() => {
+                      openBotFromSidebar(bot, () => {
+                        onOpen()
+                        revealBotUpNext(bot.id)
+                      })
+                    }}
+                  />
+                ) : null
+              }
             />
           ) : null
         }
-        lineEnd={showsUpNext ? <BotUpNextCount count={upNextNew} /> : null}
+        lineHasButton={showsUpNext}
         mark={isMarker ? null : mark}
         fold={fold ? { open: !fold.folded, name: bot.name, onToggle: fold.onToggle } : null}
         hoverDetails={(keyboardFocus) => (

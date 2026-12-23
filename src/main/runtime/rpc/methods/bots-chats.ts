@@ -48,8 +48,7 @@ export {
   type BotChatMailReach
 }
 import { refuseUndeliverableSessionRecipientWith } from './orchestration/messaging/session-recipient'
-import { botNamed, namedOrCallerBot } from './bots-caller-bot'
-import { BOT_CHATS_CLOSE_METHOD } from './bots-chats-close'
+import { namedOrCallerBot } from './bots-caller-bot'
 import { botShareScopeOf } from '../../../bots/team-share/bot-share-chats'
 import { defineMethod, InvalidArgumentError, notShared } from '../core'
 import type { OrcaRuntimeService } from '../../orca-runtime'
@@ -103,6 +102,20 @@ const BOT_CHATS_SEEN_METHOD = defineMethod({
   }
 })
 
+/** A bot by id or name (any case), read from the roster alone: no bot's waits or items are built. */
+function botNamed(runtime: OrcaRuntimeService, selector: string): Bot {
+  runtime.bots.assertEnabled()
+  const bots = runtime.bots.list()
+  const key = selector.toLowerCase()
+  const bot =
+    bots.find((entry) => entry.id === selector) ??
+    bots.find((entry) => entry.name.toLowerCase() === key)
+  if (!bot) {
+    throw new InvalidArgumentError(`No bot named ${selector}`)
+  }
+  return bot
+}
+
 /** Gives a chat its tab back, whether it lost the tab (a restart can drop one) or was closed. */
 const BOT_CHATS_OPEN_METHOD = defineMethod({
   name: 'bots.chats.open',
@@ -144,7 +157,6 @@ export const BOT_CHATS_METHODS = [
   BOT_CHATS_METHOD,
   BOT_CHATS_UNSEEN_METHOD,
   BOT_CHATS_SEEN_METHOD,
-  BOT_CHATS_CLOSE_METHOD,
   BOT_CHATS_OPEN_METHOD
 ]
 
