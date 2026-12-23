@@ -11,6 +11,8 @@ test "$(plist "$app" CFBundleIdentifier)" = "$bundle"
 test "$(plist "$app" CFBundleShortVersionString)" = "$version"
 test "$(plist "$widget" CFBundleIdentifier)" = "$bundle.ExpoWidgetsTarget"
 test -s "$app/main.jsbundle"
+# Xcode's preview libraries sit where sideload tools do not look for code to sign.
+if find "$app" -name '*.debug.dylib' -o -name '__preview.dylib' | grep .; then echo '::error::Debug libraries in the app'; exit 1; fi
 
 find "$app/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 2>/dev/null |
   xargs -0 -I{} codesign --force --sign - --timestamp=none {}

@@ -280,7 +280,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace Orca.xcworkspace -scheme Orca -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= ENABLE_DEBUG_DYLIB=NO ENABLE_PREVIEWS=NO build > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
               grep -nE 'error:|fatal' "$RUNNER_TEMP/xcodebuild.log" | tail -40; tail -80 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
       - name: Package
         run: |
