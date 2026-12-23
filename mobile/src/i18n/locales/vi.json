@@ -1034,7 +1034,10 @@
       "emptyTitle": "Chưa có mức dùng",
       "pairComputer": "Ghép nối máy tính để xem mức sử dụng tài khoản agent.",
       "addAccountsOnComputer": "Thêm tài khoản trong Orca trên máy tính, ở Cài đặt → Accounts.",
-      "openComputerAccountsHint": "Mở tài khoản của máy tính này"
+      "openComputerAccountsHint": "Mở tài khoản của máy tính này",
+      "widgetAutomaticDesktop": "Mới cập nhật nhất",
+      "widgetNoAgent": "Không có",
+      "widgetResetsIn": "Đặt lại sau {{duration}}"
     },
     "bots": {
       "noBotsTitle": "Chưa có bot",
@@ -1125,6 +1128,14 @@
         "useTool": "Muốn dùng {{tool}}"
       },
       "moreWaiting": "Còn {{count}} đang chờ"
+    },
+    "botWidget": {
+      "automatic": "Tự động",
+      "neededYou": "Trước đó cần bạn",
+      "wasWorking": "Trước đó đang làm",
+      "wasIdle": "Trước đó đang rảnh",
+      "updated": "Cập nhật {{time}}",
+      "empty": "Mở Orca để tải bot."
     }
   },
   "hooks": {
