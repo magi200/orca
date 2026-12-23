@@ -23,7 +23,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: sync
+  # Trial runs get their own queue so they never push out a waiting publishing run.
+  group: sync-${{ inputs.mode == 'build-only' && github.run_id || inputs.stack_ref }}
   cancel-in-progress: false
 
 env:
