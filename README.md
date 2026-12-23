@@ -21,7 +21,7 @@ Every hour, [`sync.yml`](.github/workflows/sync.yml) looks for a new upstream **
 
 GitHub sometimes has no free Mac machine. [`retry.yml`](.github/workflows/retry.yml) then runs only the unfinished jobs again, up to six times.
 
-If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds. The same issue lists phone text that still needs translating.
+If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds. The same issue lists phone text that still needs translating and pull requests that have moved on since their patch was made.
 
 The app version equals the upstream version it was built from, so versions always sort correctly.
 
@@ -32,6 +32,7 @@ Each commit on `private/main` ends with trailers:
 ```
 Private-Patch: <short id>
 Upstream-PR: <number>        (if it is also an upstream pull request)
+Upstream-PR-Head: <commit>   (the pull request commit this patch was made from)
 Also-Merged-By: <number>     (another pull request that contains it)
 ```
 

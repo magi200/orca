@@ -32,7 +32,7 @@ const notes = `**Unofficial personal build.** Not made, signed, reviewed or supp
 
 Built from [${config.upstream} ${tag}](https://github.com/${config.upstream}/releases/tag/${tag}) (\`${base.slice(0, 10)}\`) plus these patches:
 
-${report.applied.map(({ id, subject }) => `- ${subject} (\`${id}\`)`).join('\n')}
+${report.applied.map(({ id, subject, pull, head }) => `- ${subject} (\`${id}\`${pull ? `, upstream pull ${pull} at \`${head?.slice(0, 10)}\`` : ''})`).join('\n')}
 ${report.dropped.length ? `\nNo longer carried:\n\n${report.dropped.map(({ id, reason }) => `- \`${id}\`: ${reason}`).join('\n')}\n` : ''}
 **Windows:** \`orca-windows-setup.exe\`. It has no signing certificate, so Windows warns the first time. It uses the same app identity and data as official Orca and replaces it.
 

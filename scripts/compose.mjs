@@ -10,7 +10,7 @@ const stackRef = process.env.STACK_REF || config.stackBranch
 const reportFile = path.resolve('compose-report.json')
 const repo = path.resolve(workDir)
 const git = (...args) => run('git', args, { cwd: repo })
-const report = { tag, stackRef, applied: [], dropped: [], conflict: null, gaps: '' }
+const report = { tag, stackRef, applied: [], dropped: [], conflict: null, gaps: '', outdated: [] }
 const saveReport = () => writeFileSync(reportFile, JSON.stringify(report, null, 2))
 
 mkdirSync(repo, { recursive: true })
@@ -64,7 +64,9 @@ const patches = [
 
 for (const { commit, id } of patches) {
   const subject = git('log', '-1', '--format=%s', commit)
-  const entry = { id, commit, subject }
+  const [pull] = trailer(commit, 'Upstream-PR')
+  const [head] = trailer(commit, 'Upstream-PR-Head')
+  const entry = { id, commit, subject, pull, head }
   const pulls = [...trailer(commit, 'Upstream-PR'), ...trailer(commit, 'Also-Merged-By')]
   const shipped = pulls.find(shippedUpstream)
   if (shipped) {
@@ -74,6 +76,9 @@ for (const { commit, id } of patches) {
   const pick = tryRun('git', ['cherry-pick', commit], { cwd: repo })
   if (pick.status === 0) {
     report.applied.push(entry)
+    // Never taken automatically: new commits on a pull request are someone's unreviewed work.
+    const current = pull && head && api(`repos/${config.upstream}/pulls/${pull}`).head.sha
+    if (current && current !== head) report.outdated.push({ id, pull, head, current })
     continue
   }
   const files = git('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean)
@@ -123,7 +128,7 @@ const message = [
   `source: ${tag} with this fork's patches`,
   '',
   `Upstream: ${config.upstream}@${base}`,
-  ...report.applied.map(({ id, subject, commit }) => `Patch ${id}: ${subject} (${commit.slice(0, 10)})`),
+  ...report.applied.map(({ id, subject, commit, pull, head }) => `Patch ${id}: ${subject} (${commit.slice(0, 10)}${pull ? `, #${pull} at ${head?.slice(0, 10)}` : ''})`),
   ...report.dropped.map(({ id, reason }) => `Dropped ${id}: ${reason}`)
 ].join('\n')
 // Unchanged source keeps its commit, so a retry reuses the caches keyed on it.

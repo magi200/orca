@@ -2,7 +2,7 @@
 import { api, fork, run } from './lib.mjs'
 
 export const STOPPED_TITLE = 'Automatic updates have stopped'
-export const NOTICE_TITLE = 'Updates work; some phone text is not translated yet'
+export const NOTICE_TITLE = 'Updates work; something small needs a look'
 const LABEL = 'sync-signal'
 const MARKER = /<!-- signal (\{.*?\}) -->/
 

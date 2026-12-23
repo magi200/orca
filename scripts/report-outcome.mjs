@@ -10,20 +10,23 @@ const failed = Object.entries(jobs).filter(([, job]) => job.result === 'failure'
 const runUrl = `https://github.com/${fork}/actions/runs/${process.env.GITHUB_RUN_ID}`
 const buildOnly = process.env.MODE === 'build-only'
 const report = existsSync('compose-report.json') ? JSON.parse(readFileSync('compose-report.json', 'utf8')) : null
+const outdated = report?.outdated?.length
+  ? `\n\nPull requests with newer commits than this build carries:\n\n${report.outdated.map((item) => `- \`${item.id}\`: stablyai/orca pull ${item.pull} is at \`${item.current.slice(0, 10)}\`, carried \`${item.head.slice(0, 10)}\``).join('\n')}`
+  : ''
 const gaps = report?.gaps
   ? `\n\nPhone text without an up-to-date Vietnamese translation (shown in English, never blocks a release):\n\n\`\`\`\n${report.gaps.trim().slice(0, 20_000)}\n\`\`\``
   : ''
 
 if (failed.length === 0) {
-  if (gaps && jobs.publish.result === 'success') {
-    raiseSignal(NOTICE_TITLE, { kind: 'translation' }, `**${plan.tag}** was published normally.${gaps}\n\nRun: ${runUrl}`)
+  if ((gaps || outdated) && jobs.publish.result === 'success') {
+    raiseSignal(NOTICE_TITLE, { kind: 'notice' }, `**${plan.tag}** was published normally.${gaps}${outdated}\n\nRun: ${runUrl}`)
     process.exit(0)
   }
   const signal = readSignal()
   if (!signal || buildOnly || plan.decision === 'blocked') process.exit(0)
   // An idle run proves nothing about TestFlight, so only a working upload clears that one.
   if (signal.kind === 'testflight' && jobs.testflight.result !== 'success') process.exit(0)
-  if (signal.kind === 'translation' && jobs.publish.result !== 'success') process.exit(0)
+  if (signal.kind === 'notice' && jobs.publish.result !== 'success') process.exit(0)
   clearSignal(`Working again: ${runUrl}`)
   process.exit(0)
 }
@@ -50,7 +53,7 @@ const headline = {
 }[kind] ?? `Orca ${plan.tag ?? '(unknown version)'} was **not** published. Installed apps are unaffected and stay on the last good version: **${live}**.`
 const number = raiseSignal(STOPPED_TITLE, { key, attempts, kind }, `${headline}
 
-${cause}${gaps}
+${cause}${gaps}${outdated}
 
 - Run: ${runUrl}
 - Attempt: ${conflict ? 'one is enough' : attempts}
