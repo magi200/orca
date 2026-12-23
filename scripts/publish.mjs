@@ -17,7 +17,11 @@ const missing = REQUIRED.filter((name) => !files.includes(name))
 if (missing.length) throw new Error(`Missing assets: ${missing.join(', ')}`)
 
 const latest = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name
-if (latest && compareVersions(tag, latest) <= 0) throw new Error(`${latest} is already published`)
+if (latest === tag) {
+  console.log(`${tag} was published by another run`)
+  process.exit(0)
+}
+if (latest && compareVersions(tag, latest) < 0) throw new Error(`${latest} is already published`)
 const existingTag = apiOrNull(`repos/${fork}/git/ref/tags/${tag}`)
 if (existingTag) throw new Error(`Tag ${tag} already exists on ${fork} without a release; look at it before removing it`)
 for (const release of api(`repos/${fork}/releases?per_page=100`)) {

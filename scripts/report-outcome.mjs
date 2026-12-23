@@ -1,6 +1,7 @@
 // Last job of every run: turns the job results into the single signal issue, or clears it.
 import { existsSync, readFileSync } from 'node:fs'
 import { clearSignal, NOTICE_TITLE, raiseSignal, readSignal, STOPPED_TITLE } from './signal-issue.mjs'
+import { lackedRunner, MAX_RUN_ATTEMPTS } from './capacity.mjs'
 import { apiOrNull, fork } from './lib.mjs'
 
 const jobs = JSON.parse(process.env.NEEDS)
@@ -27,6 +28,10 @@ if (failed.length === 0) {
   process.exit(0)
 }
 if (buildOnly) process.exit(0)
+if (Number(process.env.GITHUB_RUN_ATTEMPT) < MAX_RUN_ATTEMPTS && lackedRunner(process.env.GITHUB_RUN_ID)) {
+  console.log('GitHub had no free runner; retry.yml runs the unfinished jobs again')
+  process.exit(0)
+}
 
 const conflict = report?.conflict
 const previous = readSignal()
