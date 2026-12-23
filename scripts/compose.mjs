@@ -1,7 +1,8 @@
 // Puts the patch stack on an upstream release. Stops on the first conflict; never resolves or forces one.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { api, config, fork, output, run, STABLE_TAG, tryRun } from './lib.mjs'
+import { pruneCatalog } from './prune-catalog.mjs'
 
 const [tag, workDir] = process.argv.slice(2)
 if (!STABLE_TAG.test(tag)) throw new Error(`Bad tag ${tag}`)
@@ -87,6 +88,18 @@ for (const { commit, id } of patches) {
   console.error(pick.stdout, pick.stderr)
   console.error(`::error::Patch "${id}" does not apply to ${tag}: ${files.join(', ') || 'git failed, see log'}`)
   process.exit(1)
+}
+
+// The translation follows upstream's main, so it can hold texts this release has no English for.
+for (const { id, catalog, english } of config.extraBranches.filter((extra) => extra.enabled && extra.catalog)) {
+  if (!existsSync(path.join(repo, catalog))) continue
+  const read = (file) => JSON.parse(readFileSync(path.join(repo, file), 'utf8'))
+  const translated = read(catalog)
+  const pruned = pruneCatalog(translated, read(english))
+  if (pruned.length === 0) continue
+  writeFileSync(path.join(repo, catalog), `${JSON.stringify(translated, null, 2)}\n`)
+  git('commit', '-q', '-m', `chore: leave out ${pruned.length} ${id} texts this release does not use`, '--', catalog)
+  console.log(`${id}: left out ${pruned.join(', ')}`)
 }
 
 // Untranslated text falls back to English, so it is reported and never blocks a release.

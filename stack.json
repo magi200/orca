@@ -7,7 +7,9 @@
       "id": "vietnamese",
       "branch": "private/vietnamese",
       "enabled": true,
-      "gapReport": "mobile/scripts/report-vi-translation-gaps.mjs"
+      "gapReport": "mobile/scripts/report-vi-translation-gaps.mjs",
+      "catalog": "mobile/src/i18n/locales/vi.json",
+      "english": "mobile/src/i18n/locales/en.json"
     },
     {
       "id": "vietnamese-widgets",
