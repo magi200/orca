@@ -1,0 +1,47 @@
+name: Prepare iOS project
+description: Generates the Xcode project for this fork's app. Expects the source at the workspace root and this branch in .automation.
+inputs:
+  build-number:
+    description: CFBundleVersion
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: '27.1'
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24
+        package-manager-cache: false
+    - uses: pnpm/setup@v2
+      with:
+        install: false
+    - uses: ruby/setup-ruby@v1
+      env:
+        BUNDLE_FROZEN: 'true'
+      with:
+        ruby-version: '3.3'
+        bundler-cache: true
+        working-directory: mobile
+    - uses: actions/cache@v5
+      with:
+        path: ~/Library/Caches/CocoaPods
+        key: ios-cocoapods-v1-${{ hashFiles('mobile/pnpm-lock.yaml', 'mobile/app.json', 'mobile/plugins/**') }}
+        restore-keys: ios-cocoapods-v1-
+    - shell: bash
+      working-directory: mobile
+      env:
+        ORCA_IOS_BUILD_NUMBER: ${{ inputs.build-number }}
+        BUNDLE_FROZEN: 'true'
+      run: |
+        set -euo pipefail
+        pnpm install --frozen-lockfile
+        node ../.automation/scripts/ios-group-lookup.mjs .
+        npx expo prebuild --platform ios --no-install
+        # Push needs a paid Apple account and Orca's own push service; neither applies to this build.
+        while IFS= read -r file; do
+          /usr/libexec/PlistBuddy -c 'Delete :aps-environment' "$file" 2>/dev/null || true
+          plutil -p "$file"
+        done < <(find ios -name '*.entitlements' -not -path '*/Pods/*')
+        cd ios && bundle exec pod install

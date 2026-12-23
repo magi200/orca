@@ -1,0 +1,91 @@
+# My Orca: an unofficial personal build
+
+This fork builds a personal version of [Orca](https://github.com/stablyai/orca). It is **not** made, signed, reviewed or supported by the Orca team. If you want Orca, use the official app. Orca is MIT licensed, copyright (c) 2026 Lovecast Inc.; the licence is kept in [LICENSE](LICENSE) and in every source commit.
+
+This branch, `private/automation`, holds only the automation. The app's source is elsewhere:
+
+| Branch | What it holds |
+| --- | --- |
+| `private/main` | The patches, one commit each, on top of an upstream release |
+| `private/source` | What was actually built: upstream release + patches, one commit per build. Release tags point here |
+| `main` and the PR branches | Untouched by this automation |
+
+## What happens by itself
+
+Every hour, [`sync.yml`](.github/workflows/sync.yml) looks for a new upstream **stable** release. When there is one it:
+
+1. puts each patch on top of it, leaving out any patch that release already contains;
+2. runs upstream's own changed-code gate (types, lint, unit tests, translations);
+3. builds the Windows installer and the iOS IPA, installs and starts the Windows one on a throwaway machine;
+4. publishes both as one release. Installed Windows apps then offer the update.
+
+If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds.
+
+The app version equals the upstream version it was built from, so versions always sort correctly.
+
+## Changing the patches
+
+Each commit on `private/main` ends with trailers:
+
+```
+Private-Patch: <short id>
+Upstream-PR: <number>        (if it is also an upstream pull request)
+Also-Merged-By: <number>     (another pull request that contains it)
+```
+
+The stack is every commit from the tip down to the first one without `Private-Patch`. A patch is left out when its pull request is merged *and* inside the release being built, or when applying it changes nothing.
+
+**Another branch**, for example the Vietnamese translation, is a line in [`stack.json`](stack.json). Set `enabled` to `true` and its commits ahead of upstream `main` go on top of the stack.
+
+A changed patch ships with the next upstream release. To get it sooner, run the workflow in `build-only` mode and install the files from the run page. The updater cannot offer a second build of the same version.
+
+### When a patch conflicts
+
+The issue names the patch, the files and the upstream version. In a clone with both remotes:
+
+```
+git fetch upstream tag vX.Y.Z --no-tags
+git fetch fork private/main
+git switch -C private/main fork/private/main
+git rebase --onto vX.Y.Z <the commit just below the first Private-Patch commit>
+# resolve, then:
+git push --force-with-lease fork private/main
+```
+
+The next hourly run picks it up. To give up a patch, drop its commit instead.
+
+## Checking a download
+
+There is no code-signing certificate. The Windows updater checks every download against the SHA-512 in the release manifest, but it cannot check *who* made it: anyone who can publish releases on this repository can ship an update. Protect the account with two-factor sign-in. To check that a file came from this workflow:
+
+```
+gh attestation verify orca-windows-setup.exe --repo magi200/orca
+```
+
+## iPhone and iPad
+
+`orca-ios-unsigned.ipa` has to be signed by a sideload tool such as AltStore or SideStore. Add this source there to be offered new versions:
+
+```
+https://github.com/magi200/orca/releases/latest/download/altstore-source.json
+```
+
+The app needs two App IDs (`io.github.magi200.orca` and `io.github.magi200.orca.ExpoWidgetsTarget`) and the App Groups capability. Push notifications are not available.
+
+### TestFlight (off)
+
+The `testflight` job is skipped until all of these repository secrets exist: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_API_KEY_P8` (base64), `APPLE_TEAM_ID`, `IOS_DIST_CERT_P12` (base64), `IOS_DIST_CERT_PASSWORD`. It needs a paid Apple Developer account in which both App IDs, the group `group.io.github.magi200.orca` assigned to both, and an App Store Connect app already exist. It then uploads after each release.
+
+## Keeping the schedule alive
+
+GitHub turns off schedules in a public repository after 60 days without activity. Every run checks the age of the last commit here and commits `state/heartbeat` when it is more than 20 days old. If that fails, the issue above opens.
+
+## Undoing this
+
+This branch is the repository's default branch because GitHub only runs schedules from there. To switch back:
+
+```
+gh repo edit magi200/orca --default-branch main
+```
+
+That also stops the schedule. `main` still contains upstream's own workflows; they are limited to the upstream repository or need its secrets, but check the Actions tab after switching.

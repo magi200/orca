@@ -1,0 +1,421 @@
+name: Sync, build and publish
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: sync publishes; build-only leaves the files on the run page and publishes nothing
+        type: choice
+        options: [sync, build-only]
+        default: sync
+      upstream_tag:
+        description: Upstream stable tag (empty = latest)
+        type: string
+        default: ''
+      stack_ref:
+        description: Branch holding the patches (empty = the one in stack.json)
+        type: string
+        default: ''
+  push:
+    branches: [private/automation]
+    paths: ['.github/**', 'scripts/**', 'stack.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+env:
+  MODE: ${{ github.event_name == 'push' && 'build-only' || inputs.mode || 'sync' }}
+  STACK_REF: ${{ inputs.stack_ref }}
+  ORCA_BACKGROUND_LAUNCH: '1'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      decision: ${{ steps.plan.outputs.decision }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      key: ${{ steps.plan.outputs.key }}
+      testflight: ${{ steps.plan.outputs.testflight }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        run: node scripts/plan.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID != '' || '' }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID != '' || '' }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 != '' || '' }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID != '' || '' }}
+          IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 != '' || '' }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD != '' || '' }}
+
+  compose:
+    needs: plan
+    if: needs.plan.outputs.decision == 'build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      source: ${{ steps.compose.outputs.source }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: compose
+        run: node scripts/compose.mjs "$TAG" "$RUNNER_TEMP/source"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: compose-report
+          path: compose-report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  checks:
+    needs: [plan, compose]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.compose.outputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: .automation
+          persist-credentials: false
+      - name: Put the patches back on the upstream release
+        run: |
+          echo '/.automation' >> .git/info/exclude
+          bash .automation/scripts/restore-upstream-base.sh "$TAG"
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+          node-version: '24'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: config/.bun-version
+          no-cache: true
+      - uses: ./.github/actions/install-mobile-dependencies
+      - name: Upstream's own gate over everything the patches change
+        run: pnpm check:changed --base=refs/upstream-base --maxWorkers=4
+
+  template:
+    needs: [plan, compose]
+    permissions:
+      contents: read
+      actions: read
+    uses: stablyai/orca/.github/workflows/qualified-orcad-template.yml@main
+    with:
+      ref: ${{ needs.compose.outputs.source }}
+
+  windows:
+    needs: [plan, compose]
+    runs-on: windows-2022
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read
+    env:
+      JOBS: max
+      NODE_OPTIONS: --max-old-space-size=4096
+      TrackFileAccess: 'false'
+    steps:
+      - run: git config --global checkout.workers 0
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.compose.outputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: .automation
+          persist-credentials: false
+      - uses: pnpm/setup@v2
+        with:
+          install: false
+      - id: node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - id: rust
+        background: true
+        uses: ./.github/actions/prepare-dev-windows-rust
+      - id: eb
+        shell: bash
+        run: node -p "const d = require('./package.json').devDependencies; 'versions=electron' + d.electron + '-builder' + d['electron-builder']" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: electron-builder-win-${{ steps.eb.outputs.versions }}
+      - uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 15
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: pnpm install --frozen-lockfile --ignore-scripts
+      - shell: bash
+        run: pnpm rebuild bun && pnpm run build:packages
+      - uses: ./.github/actions/prepare-native-runtime
+        with:
+          native-runtime: electron
+          node-version: ${{ steps.node.outputs.node-version }}
+          persist-native-cache: 'false'
+      - uses: ./.github/actions/install-mobile-dependencies
+      - id: bun-aot
+        background: true
+        uses: ./.github/actions/build-bun-aot-runtime-asset
+      - wait: rust
+      - name: Build app
+        run: pnpm build:release
+        env:
+          # A "dev" identity keeps official telemetry silent.
+          ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
+      - name: Wait for the server template
+        run: node .automation/scripts/wait-for-template.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: orcad-template
+          path: out/orcad-template
+      - wait: bun-aot
+      - name: Package
+        shell: bash
+        run: |
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+          pnpm exec electron-builder --config config/electron-builder.private.config.cjs --win --publish never
+        env:
+          ORCA_BUILD_COMMIT: ${{ needs.compose.outputs.source }}
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+          ORCA_REQUIRE_ORCAD_TEMPLATE: '1'
+          ORCA_BUNDLED_BUN_AOT_RUNTIME: .build/bun-aot-runtime/orca-runtime-win32-x64.exe
+          ORCA_REQUIRE_BUNDLED_BUN_AOT_RUNTIME: '1'
+      - name: Check that the app follows this fork
+        run: node .automation/scripts/verify-windows-build.mjs dist $env:VERSION $env:GITHUB_REPOSITORY
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+      - name: Smoke the packaged CLI
+        run: node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs --app-dir=dist/win-unpacked
+      - shell: bash
+        run: cp .build/bun-aot-runtime/orca-runtime-* dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: |
+            dist/orca-windows-setup.exe
+            dist/orca-windows-setup.exe.blockmap
+            dist/latest.yml
+            dist/stable.yml
+            dist/orca-runtime-*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  windows-smoke:
+    needs: [plan, windows]
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: windows
+      - name: Install and start the real installer
+        shell: pwsh
+        run: ./scripts/smoke-windows.ps1 -Installer (Resolve-Path windows/orca-windows-setup.exe) -Version $env:VERSION -Repo $env:GITHUB_REPOSITORY
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+
+  ios:
+    needs: [plan, compose]
+    # Standard, free GitHub-hosted runner; the -xlarge variants are paid.
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.compose.outputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: .automation
+          persist-credentials: false
+      - uses: ./.automation/.github/actions/prepare-ios
+        with:
+          build-number: ${{ github.run_number }}
+      - name: Build without signing
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Orca.xcworkspace -scheme Orca -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
+              grep -nE 'error:|fatal' "$RUNNER_TEMP/xcodebuild.log" | tail -40; tail -80 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+      - name: Package
+        run: |
+          bash .automation/scripts/package-ipa.sh "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Orca.app" mobile/ios ipa "$VERSION"
+          node .automation/scripts/sideload-source.mjs ipa "$TAG" "$GITHUB_REPOSITORY"
+          cat ipa/altstore-source.json
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          TAG: ${{ needs.plan.outputs.tag }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios
+          path: |
+            ipa/orca-ios-unsigned.ipa
+            ipa/altstore-source.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    needs: [plan, compose, checks, template, windows, windows-smoke, ios]
+    if: needs.plan.outputs.decision == 'build' && (github.event_name == 'schedule' || inputs.mode == 'sync')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: assets
+      - uses: actions/download-artifact@v8
+        with:
+          name: ios
+          path: assets
+      - uses: actions/download-artifact@v8
+        with:
+          name: compose-report
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: assets/*
+      - run: node scripts/publish.mjs assets compose-report.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Stays skipped until every Apple secret named in the README exists.
+  testflight:
+    needs: [plan, compose, publish]
+    if: needs.plan.outputs.testflight == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.compose.outputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: .automation
+          persist-credentials: false
+      - uses: ./.automation/.github/actions/prepare-ios
+        with:
+          build-number: ${{ github.run_number }}
+      - name: Import distribution certificate
+        run: |
+          set -euo pipefail
+          keychain="$RUNNER_TEMP/signing.keychain-db" password="$(openssl rand -base64 24)" cert="$RUNNER_TEMP/cert.p12"
+          echo "$IOS_DIST_CERT_P12" | base64 --decode > "$cert"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$cert" -P "$IOS_DIST_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm -f "$cert"
+        env:
+          IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+      - name: Build and upload with upstream's lane under this fork's bundle ID
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          grep -q '^BUNDLE_ID = "com.stably.orca.mobile"$' fastlane/Fastfile
+          sed -i '' 's/^BUNDLE_ID = .*/BUNDLE_ID = "io.github.magi200.orca"/' fastlane/Fastfile
+          bundle exec fastlane ios build_and_upload
+        env:
+          BUNDLE_FROZEN: 'true'
+          ORCA_IOS_BUILD_NUMBER: ${{ github.run_number }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+  keepalive:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node scripts/keepalive.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  outcome:
+    needs: [plan, compose, checks, template, windows, windows-smoke, ios, publish, testflight, keepalive]
+    if: always() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: compose-report
+      - run: node scripts/report-outcome.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
