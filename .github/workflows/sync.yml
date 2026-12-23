@@ -18,6 +18,10 @@ on:
         description: Branch holding the patches (empty = the one in stack.json)
         type: string
         default: ''
+      pc_only:
+        description: With build-only, skip everything that needs a Mac (the installer then cannot set up SSH hosts)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -124,6 +128,7 @@ jobs:
 
   template:
     needs: [plan, compose]
+    if: ${{ !inputs.pc_only }}
     permissions:
       contents: read
       actions: read
@@ -196,10 +201,12 @@ jobs:
           # A "dev" identity keeps official telemetry silent.
           ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
       - name: Wait for the server template
+        if: ${{ !inputs.pc_only }}
         run: node .automation/scripts/wait-for-template.mjs
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/download-artifact@v8
+        if: ${{ !inputs.pc_only }}
         with:
           name: orcad-template
           path: out/orcad-template
@@ -212,7 +219,7 @@ jobs:
         env:
           ORCA_BUILD_COMMIT: ${{ needs.compose.outputs.source }}
           ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
-          ORCA_REQUIRE_ORCAD_TEMPLATE: '1'
+          ORCA_REQUIRE_ORCAD_TEMPLATE: ${{ !inputs.pc_only && '1' || '' }}
           ORCA_BUNDLED_BUN_AOT_RUNTIME: .build/bun-aot-runtime/orca-runtime-win32-x64.exe
           ORCA_REQUIRE_BUNDLED_BUN_AOT_RUNTIME: '1'
       - name: Check that the app follows this fork
@@ -256,6 +263,7 @@ jobs:
 
   ios:
     needs: [plan, compose]
+    if: ${{ !inputs.pc_only }}
     # Standard, free GitHub-hosted runner; the -xlarge variants are paid.
     runs-on: xcode-27
     timeout-minutes: 90
@@ -301,7 +309,7 @@ jobs:
 
   publish:
     needs: [plan, compose, checks, template, windows, windows-smoke, ios]
-    if: needs.plan.outputs.decision == 'build' && inputs.mode != 'build-only'
+    if: needs.plan.outputs.decision == 'build' && inputs.mode != 'build-only' && !inputs.pc_only
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
