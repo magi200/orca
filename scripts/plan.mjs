@@ -1,5 +1,6 @@
 // Decides whether this run has anything to build.
 import { api, apiOrNull, compareVersions, config, fork, output, run, STABLE_TAG } from './lib.mjs'
+import { lackedRunner, MAX_RUN_ATTEMPTS } from './capacity.mjs'
 import { readSignal } from './signal-issue.mjs'
 
 const MAX_ATTEMPTS = 6
@@ -26,9 +27,12 @@ if (!buildOnly && latest && compareVersions(tag, latest) <= 0) {
   // The same inputs give the same conflict; a build failure may be a busy or flaky runner, so it gets retries.
   if (signal?.key === key && signal.attempts >= MAX_ATTEMPTS) decision = 'blocked'
   // A waiting run is a retry that already has finished jobs; starting over would throw them away.
-  const waiting = ['pending', 'queued'].flatMap((status) =>
-    api(`repos/${fork}/actions/workflows/sync.yml/runs?status=${status}`).workflow_runs)
-  if (waiting.some((other) => String(other.id) !== process.env.GITHUB_RUN_ID)) decision = 'blocked'
+  const others = api(`repos/${fork}/actions/workflows/sync.yml/runs?per_page=10`).workflow_runs
+    .filter((other) => String(other.id) !== process.env.GITHUB_RUN_ID)
+  // Between two attempts a run looks finished for a minute or two.
+  const retrySoon = (other) => other.conclusion === 'failure' && other.run_attempt < MAX_RUN_ATTEMPTS &&
+    Date.now() - Date.parse(other.updated_at) < 10 * 60_000 && lackedRunner(other.id)
+  if (others.some((other) => ['pending', 'queued'].includes(other.status) || retrySoon(other))) decision = 'blocked'
 }
 
 const testflight = ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_API_KEY_P8', 'APPLE_TEAM_ID', 'IOS_DIST_CERT_P12', 'IOS_DIST_CERT_PASSWORD']
