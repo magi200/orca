@@ -1,7 +1,7 @@
 // Tells apart the ways a run ends without finishing: a real failure, no free runner, or a person cancelling it.
 import { api, fork } from './lib.mjs'
 
-export const MAX_RUN_ATTEMPTS = 6
+export const MAX_RUN_ATTEMPTS = 20
 
 function unfinishedJobs(runId) {
   return [1, 2]

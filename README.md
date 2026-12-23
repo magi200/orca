@@ -19,7 +19,7 @@ Every hour, [`sync.yml`](.github/workflows/sync.yml) looks for a new upstream **
 3. builds the Windows installer and the iOS IPA, installs and starts the Windows one on a throwaway machine;
 4. publishes both as one release. Installed Windows apps then offer the update.
 
-GitHub sometimes has no free Mac machine. [`retry.yml`](.github/workflows/retry.yml) then runs only the unfinished jobs again, up to six times.
+GitHub sometimes has no free Mac machine. [`retry.yml`](.github/workflows/retry.yml) then runs only the unfinished jobs again, up to 20 times (about five hours).
 
 If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds. The same issue lists phone text that still needs translating and pull requests that have moved on since their patch was made.
 
