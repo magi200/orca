@@ -125,7 +125,9 @@ export function collectExtractionProblems(references, englishCatalog, keyEvidenc
 
 // A locale that translates a plural family must supply each of its CLDR categories, or counts fall back to English.
 export function collectIncompletePluralFamilies(englishEntries, localeEntries, locale) {
-  const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories
+  // Bun's ICU reports a `one` form for Vietnamese; CLDR and Node have only `other`.
+  const categories =
+    locale === 'vi' ? ['other'] : new Intl.PluralRules(locale).resolvedOptions().pluralCategories
   const families = new Set()
   for (const key of englishEntries.keys()) {
     const plural = PLURAL_SUFFIX_RE.exec(key)
