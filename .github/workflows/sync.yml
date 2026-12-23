@@ -18,9 +18,6 @@ on:
         description: Branch holding the patches (empty = the one in stack.json)
         type: string
         default: ''
-  push:
-    branches: [private/automation]
-    paths: ['.github/**', 'scripts/**', 'stack.json']
 
 permissions:
   contents: read
@@ -30,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MODE: ${{ github.event_name == 'push' && 'build-only' || inputs.mode || 'sync' }}
+  MODE: ${{ inputs.mode || 'sync' }}
   STACK_REF: ${{ inputs.stack_ref }}
   ORCA_BACKGROUND_LAUNCH: '1'
 
@@ -302,7 +299,7 @@ jobs:
 
   publish:
     needs: [plan, compose, checks, template, windows, windows-smoke, ios]
-    if: needs.plan.outputs.decision == 'build' && (github.event_name == 'schedule' || inputs.mode == 'sync')
+    if: needs.plan.outputs.decision == 'build' && inputs.mode != 'build-only'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -384,7 +381,6 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 
   keepalive:
-    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -400,7 +396,7 @@ jobs:
 
   outcome:
     needs: [plan, compose, checks, template, windows, windows-smoke, ios, publish, testflight, keepalive]
-    if: always() && github.event_name != 'push'
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
