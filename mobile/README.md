@@ -186,6 +186,10 @@ Run `pnpm sync:mobile-localization` from the repo root to add new keys to `src/i
 other catalogs may lag and fall back to English. `pnpm verify:mobile-localization` and
 `pnpm verify:mobile-localization-coverage` run in CI. iOS permission prompts live in `locales/<lang>.json`.
 
+Vietnamese is a phone-only language (`src/i18n/mobile-ui-locales.ts`). After syncing from upstream,
+`node scripts/report-vi-translation-gaps.mjs` lists the new, changed and removed English keys; it never
+fails a build. Translate them, then run it with `--record`.
+
 ## Android Release Signing
 
 `plugins/android-release-signing.js` adds a `release` signing config to the generated
