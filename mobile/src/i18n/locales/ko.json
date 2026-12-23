@@ -3134,7 +3134,10 @@
       "updatedJustNow": "방금 업데이트됨",
       "pairComputer": "에이전트 계정 사용량을 보려면 컴퓨터를 페어링하세요.",
       "addAccountsOnComputer": "컴퓨터의 Orca에서 설정 → 계정으로 이동해 계정을 추가하세요.",
-      "openComputerAccountsHint": "이 컴퓨터의 계정을 엽니다"
+      "openComputerAccountsHint": "이 컴퓨터의 계정을 엽니다",
+      "widgetAutomaticDesktop": "가장 최근에 업데이트됨",
+      "widgetNoAgent": "없음",
+      "widgetResetsIn": "{{duration}} 후 초기화"
     },
     "hostCard": {
       "activeCount": "{{count}}개 활성",
