@@ -827,7 +827,7 @@ it('preserves Kimi usage past 30m during delegated-refresh-required and recovers
       session: null,
       weekly: null,
       updatedAt: Date.now(),
-      error: 'Kimi session expired — run kimi on the computer running OrcaVIP, then retry usage.',
+      error: 'Kimi session expired — run kimi on the computer running Orca, then retry usage.',
       status: 'error',
       usageMetadata: { failureKind: 'delegated-refresh-required', source: 'oauth' }
     }))

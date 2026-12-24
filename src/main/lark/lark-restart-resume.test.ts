@@ -546,7 +546,7 @@ describe('Lark mid-turn restart recovery (fake WS/REST + real SQLite reply journ
         expect(extraSends[0]!.content).toContain(expectedText)
       } else {
         expect(patchOps[0]!.content).toContain('Stopped')
-        expect(patchOps[0]!.content).not.toContain('Stopped on OrcaVIP.')
+        expect(patchOps[0]!.content).not.toContain('Stopped on Orca.')
       }
 
       recovery.dispose()

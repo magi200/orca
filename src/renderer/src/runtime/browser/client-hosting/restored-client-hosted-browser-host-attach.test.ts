@@ -116,7 +116,7 @@ it('reclaims a lost host with backoff, and only while this desktop owes pages to
   let lose = (_event: { environmentId: string }): void => {}
   const prepare = vi.fn(async () => {
     if (!dialable) {
-      throw new Error('Could not connect to the remote OrcaVIP runtime.')
+      throw new Error('Could not connect to the remote Orca runtime.')
     }
     return serverKeepsPages
       ? { kind: 'server' as const }

@@ -157,7 +157,7 @@ describe('the offline end state for leftover bridge projects', () => {
     })
 
     it('covers a Task Folder root and its members only while their owner is offline', () => {
-      const TASKS = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\orcavip\\workspaces'
+      const TASKS = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\orca\\workspaces'
       setWslBridgeOfflineProjectRoots(() =>
         wslBridgeOfflineProjectRoots({
           getRepos: () => [
@@ -178,7 +178,7 @@ describe('the offline end state for leftover bridge projects', () => {
     })
 
     it("names a Windows-drive project's workspace inside the distro as such, not as a project to move", () => {
-      const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\orcavip\\workspaces\\web-feature'
+      const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\orca\\workspaces\\web-feature'
       setWslBridgeOfflineProjectRoots(() =>
         wslBridgeOfflineProjectRoots({
           ...catalog,

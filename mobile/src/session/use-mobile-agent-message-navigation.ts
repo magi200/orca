@@ -39,7 +39,7 @@ export function useMobileAgentMessageNavigation(
     | 'pendingSelectionRef'
   >
 ) {
-  // A chat only a newer OrcaVIP on this computer reopens says so as the shared update line.
+  // A chat only a newer Orca on this computer reopens says so as the shared update line.
   const hostUpdate = useHostUpdateToast()
   const router = useWorkspaceRouteHandoff()
   const scope = useRef<{ active: boolean; attempt?: { key: string } }>({ active: false })
