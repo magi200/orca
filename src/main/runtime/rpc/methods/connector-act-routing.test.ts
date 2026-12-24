@@ -222,7 +222,7 @@ describe('connector.act scoped routing', () => {
     expect(postConnectorAction).not.toHaveBeenCalled()
   })
 
-  it('routes local desktop connectors locally without OrcaVIP Cloud and keeps session/look-around/tidy-up/wake context checks', async () => {
+  it('routes local desktop connectors locally without Orca Cloud and keeps session/look-around/tidy-up/wake context checks', async () => {
     const act = vi.fn<LocalChatActions['act']>(async () => ({
       ok: true,
       result: { target: { ref: 'lark:cli_1:oc_2', label: 'Ops' } }

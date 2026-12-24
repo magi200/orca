@@ -4,7 +4,7 @@ import { isSqliteCorruption, isSqliteStorageFailure } from '../../sqlite/sqlite-
 import { errorMessage } from '../../../shared/errors/error-message'
 
 /**
- * Converted chats an older OrcaVIP may have continued, with no revision to compare, are compared one
+ * Converted chats an older Orca may have continued, with no revision to compare, are compared one
  * per idle step on a reader. Each settles durably, so an interrupted run resumes next launch.
  */
 export async function compareJournalLegacyChatsWhenIdle(

@@ -19,7 +19,7 @@ import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { realFolderUnderRoot } from '../../filesystem/real-folder-under-root'
 
 const header = (agentName: string) =>
-  `<!-- OrcaVIP writes this file for ${agentName} chats in this folder; edits are replaced. -->`
+  `<!-- Orca writes this file for ${agentName} chats in this folder; edits are replaced. -->`
 
 const BLOCK_START = '<!-- orca:begin -->'
 const BLOCK_END = '<!-- orca:end -->'
@@ -45,13 +45,13 @@ function restoreLine({ mode, noFinalNewline }: Restore): string {
   return fields ? `<!-- orca:restore${fields} -->\n` : ''
 }
 
-/** The mode someone else gave the file; null for OrcaVIP's own, and on Windows, which has none. */
+/** The mode someone else gave the file; null for Orca's own, and on Windows, which has none. */
 function userMode(mode: number): number | null {
   const bits = mode & 0o777
   return process.platform === 'win32' || bits === PRIVATE_MODE || !(bits & 0o400) ? null : bits
 }
 
-/** OrcaVIP's own file is replaced whole; a file the user wrote keeps their text and gets OrcaVIP's block. */
+/** Orca's own file is replaced whole; a file the user wrote keeps their text and gets Orca's block. */
 function withOrcaText(file: ContextFile | null, rawText: string, agentName: string): string {
   const text = rawText.replace(/<!--\s*orca:(begin|end|restore)\b[^>]*-->/g, '')
   if (file === null || file.text.startsWith(header(agentName))) {
@@ -79,7 +79,7 @@ function orcaBlockRange(existing: string): { start: number; end: number } | null
   return start && end ? { start: start.index, end: end.index + end[0].length } : null
 }
 
-/** Writes OrcaVIP's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
+/** Writes Orca's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
  *  A symlink on the way, or a file that cannot be read as UTF-8, stays untouched. The result is readable
  *  only by this host's user, a file the user wrote included, since it now carries the bot's
  *  instructions. An inheritable ACL the user set on the folder still applies on top of that. */
@@ -118,8 +118,8 @@ async function readContextFile(target: string, mode: number): Promise<ContextFil
   return text === undefined ? undefined : { text, mode }
 }
 
-/** Takes OrcaVIP's text back out of `cwd`'s `path`: deletes a file OrcaVIP wrote for `agentName`, or
- *  removes only OrcaVIP's block from a file the user wrote, giving it back its bytes and mode. A save
+/** Takes Orca's text back out of `cwd`'s `path`: deletes a file Orca wrote for `agentName`, or
+ *  removes only Orca's block from a file the user wrote, giving it back its bytes and mode. A save
  *  that dropped the block gets `modeBefore`. A symlink, or a file that cannot be read as UTF-8,
  *  stays. */
 export async function removeFolderContextFile(
@@ -139,8 +139,8 @@ export async function removeFolderContextFile(
   )
 }
 
-/** OrcaVIP's own file goes whole (null). From a file the user wrote only OrcaVIP's block goes, with the
- *  line break after it and the one blank line OrcaVIP put before it, so the user's bytes stay; with no
+/** Orca's own file goes whole (null). From a file the user wrote only Orca's block goes, with the
+ *  line break after it and the one blank line Orca put before it, so the user's bytes stay; with no
  *  block only the mode may need putting back. Undefined when there is nothing to do. */
 function withoutOrcaText(
   file: ContextFile,

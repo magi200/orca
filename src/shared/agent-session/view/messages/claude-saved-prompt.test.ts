@@ -16,7 +16,7 @@ function savedPrompt(...texts: string[]): AgentJournalRenderItem {
 
 it('recovers a prompt after a clipped Claude reminder without stripping a later paste', () => {
   const item = savedPrompt(
-    '<system-reminder>\nGuidance\n[OrcaVIP: output truncated — 23413 bytes total, digest 123456abcdef]',
+    '<system-reminder>\nGuidance\n[Orca: output truncated — 23413 bytes total, digest 123456abcdef]',
     'Explain this log',
     '<system-reminder>example</system-reminder>'
   )

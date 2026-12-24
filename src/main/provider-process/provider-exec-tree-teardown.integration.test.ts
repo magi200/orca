@@ -108,11 +108,11 @@ describe.skipIf(process.platform !== 'darwin' && process.platform !== 'linux')(
           cli
         ],
         {
-          // OrcaVIP opened from the Dock runs as an app job; its own tools must still be reaped.
+          // Orca opened from the Dock runs as an app job; its own tools must still be reaped.
           env: {
             ...process.env,
             ELECTRON_RUN_AS_NODE: '1',
-            XPC_SERVICE_NAME: 'application.io.github.magi200.orcavip.111.222'
+            XPC_SERVICE_NAME: 'application.com.stablyai.orca.111.222'
           },
           stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe']
         }

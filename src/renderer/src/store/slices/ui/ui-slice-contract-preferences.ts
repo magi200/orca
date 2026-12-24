@@ -202,7 +202,7 @@ export type UISliceSurfaces = {
   /** Square CSS-pixel size so imported sprites can be resized. */
   petSize: number
   setPetSize: (size: number) => void
-  /** Persisted choice; a machine that cannot show the pet's own window still draws it inside OrcaVIP. */
+  /** Persisted choice; a machine that cannot show the pet's own window still draws it inside Orca. */
   petOutsideWindow: boolean
   setPetOutsideWindow: (outside: boolean) => void
   pendingRevealWorktree: UISliceCore['pendingRevealWorktree']

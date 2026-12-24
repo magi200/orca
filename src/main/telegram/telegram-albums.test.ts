@@ -271,7 +271,7 @@ describe('telegram albums', () => {
     expect(onCallback).toHaveBeenCalledTimes(1)
   })
 
-  it('loses nothing and answers nothing twice when OrcaVIP quits while an album is arriving', async () => {
+  it('loses nothing and answers nothing twice when Orca quits while an album is arriving', async () => {
     const first = sendItem('a', { chat: DM, caption: 'compare' })
     const second = sendItem('a', { chat: DM })
     send({ text: '@scout_bot elsewhere' })
@@ -312,7 +312,7 @@ describe('telegram albums', () => {
     expect(delivered.map((d) => filesIn(d.prompt))).toEqual([[a1], [b1, b2], [a2]])
   })
 
-  it('hands over a late item of an answered album once when OrcaVIP restarts before it arrives', async () => {
+  it('hands over a late item of an answered album once when Orca restarts before it arrives', async () => {
     const b1 = sendItem('b', { caption: '@scout_bot compare' })
     const a1 = sendItem('a', { chat: DM })
     await polled(a1)
@@ -329,7 +329,7 @@ describe('telegram albums', () => {
     expect(delivered[2]!.prompt).toContain('and these')
   })
 
-  it('hands over a whole album after a restart when OrcaVIP quit while downloading it', async () => {
+  it('hands over a whole album after a restart when Orca quit while downloading it', async () => {
     const getFile = vi.spyOn(hosts[0]!.getClient(BOT_ID)!, 'getFile').mockImplementationOnce(
       (_id, signal) =>
         new Promise((_resolve, reject) => {

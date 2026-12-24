@@ -24,13 +24,13 @@ const V6_ANY = '0'.repeat(32)
 // ::ffff:127.0.0.1 as the kernel prints it.
 const V6_MAPPED = '0000000000000000FFFF00000100007F'
 
-const META = '/home/u/.orcavip/orca-runtime.json'
-const LOCK = '/home/u/.orcavip/orcad.lock'
-const READINESS = '/home/u/.orcavip-remote/orcad-1/.orcad-readiness'
+const META = '/home/u/.orca/orca-runtime.json'
+const LOCK = '/home/u/.orca/orcad.lock'
+const READINESS = '/home/u/.orca-remote/orcad-1/.orcad-readiness'
 const leftoverMetadata = JSON.stringify({
   pid: 4242,
   transports: [
-    { kind: 'unix', endpoint: '/home/u/.orcavip/gone.sock' },
+    { kind: 'unix', endpoint: '/home/u/.orca/gone.sock' },
     // 6800 is 0x1A90.
     { kind: 'websocket', endpoint: 'ws://127.0.0.1:6800' }
   ]
@@ -58,7 +58,7 @@ function stoppedServer(): Host {
       '/proc/net/tcp': `${HEADER}${row('0100007F:1A91', '0A')}${row('0100007F:1A90', '06')}${OWN_CONNECT}`,
       '/proc/net/tcp6': HEADER,
       '/proc/1/cmdline': '/sbin/init',
-      '/proc/50/cmdline': '/home/u/.orcavip-remote/orcad-1/orcad\0terminal-daemon'
+      '/proc/50/cmdline': '/home/u/.orca-remote/orcad-1/orcad\0terminal-daemon'
     },
     links: { '/proc/self/ns/net': 'net:[1]', '/proc/50/ns/net': 'net:[1]' },
     uids: { '/proc/1': 0, '/proc/50': 1000 },
@@ -140,7 +140,7 @@ describe('a dropped loopback connect to an earlier server', () => {
   it('is clean when only the readiness file is left', async () => {
     const host = stoppedServer()
     delete host.files[META]
-    host.files['/home/u/.orcavip/devices.json'] = '{}'
+    host.files['/home/u/.orca/devices.json'] = '{}'
     host.files[READINESS] = '{"type":"orca_server_ready","boundEndpoint":"ws://127.0.0.1:6800"}\n'
     expect(await probe(host)).toBe('CLEAN@1A90')
   })
@@ -183,11 +183,11 @@ describe('a dropped loopback connect to an earlier server', () => {
     ['an empty table', (host) => (host.files['/proc/net/tcp'] = '')],
     ['no IPv4 table', (host) => delete host.files['/proc/net/tcp']],
     [
-      'an OrcaVIP process in another network namespace',
+      'an Orca process in another network namespace',
       (host) => (host.links['/proc/50/ns/net'] = 'net:[2]')
     ],
     [
-      'an OrcaVIP process whose network namespace is unreadable',
+      'an Orca process whose network namespace is unreadable',
       (host) => delete host.links['/proc/50/ns/net']
     ],
     ['hidden processes', (host) => delete host.uids['/proc/1']],
@@ -195,7 +195,7 @@ describe('a dropped loopback connect to an earlier server', () => {
       'a nested PID namespace',
       (host) => (host.files['/proc/self/status'] = 'Name:\tnode\nNSpid:\t77\t5\n')
     ],
-    ['a data folder on another disk', (host) => host.otherDisk.push('/home/u/.orcavip')],
+    ['a data folder on another disk', (host) => host.otherDisk.push('/home/u/.orca')],
     ['a host that is not WSL', (host) => (host.env = {})],
     ['a server that accepts and never answers', (host) => (host.connects = true)]
   ]

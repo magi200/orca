@@ -11,7 +11,7 @@ import type { HookCommandConfig, HookDefinition } from '../configuration/hook-co
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const STRICT_ORCA_NATIVE_EXE = new RegExp(
-  `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.orcavip\\/orcavip-hooks\\/${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME.replaceAll('.', '\\.')}$`,
+  `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.orca\\/agent-hooks\\/${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME.replaceAll('.', '\\.')}$`,
   'i'
 )
 
@@ -24,8 +24,8 @@ export type ManagedCommandPredicate = ((command: string | undefined) => boolean)
   readonly execForm?: (nativeExecutableArgs: readonly string[]) => boolean
 }
 
-// Match only commands whose ownership by OrcaVIP is established, so user-maintained or composite
-// commands that merely reference an OrcaVIP hook are never removed.
+// Match only commands whose ownership by Orca is established, so user-maintained or composite
+// commands that merely reference an Orca hook are never removed.
 export function createManagedCommandMatcher(scriptFileName: string): ManagedCommandPredicate {
   const scriptStem = scriptFileName.replace(/\.(?:cmd|ps1|sh)$/, '')
   // Sweep every platform suffix after a platform switch.
@@ -196,7 +196,7 @@ function directDefinitionKeyIsManaged(
   if (typeof value !== 'string') {
     return false
   }
-  // OrcaVIP never writes sibling `args` on top-level definitions; preserve any definition that carries them.
+  // Orca never writes sibling `args` on top-level definitions; preserve any definition that carries them.
   if (hasNonEmptySiblingArgs(definition)) {
     return false
   }

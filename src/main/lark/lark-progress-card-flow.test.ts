@@ -601,7 +601,7 @@ describe('Lark quiet progress card flows', () => {
       }
     })
     expect(JSON.stringify(raw.sendMessage.mock.calls[0]?.[0]?.content)).not.toContain(
-      'Stopped on OrcaVIP.'
+      'Stopped on Orca.'
     )
     close()
   })

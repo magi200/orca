@@ -19,7 +19,7 @@ const { readHooksJson } =
 const { mutateRealHomeHooksPreservingUserTrust } = await import('./codex-user-hook-trust-moves')
 const { readHookTrustEntries, upsertHookTrustEntries } = await import('../toml/config-toml-trust')
 
-// Stands for the hash Codex recorded: OrcaVIP can't compute one, so any other value was invented.
+// Stands for the hash Codex recorded: Orca can't compute one, so any other value was invented.
 const RECORDED = 'sha256:recorded-by-codex'
 const COMMAND = { type: 'command', command: 'echo hi' }
 const MCP = { type: 'mcp_tool', server: 'demo', tool: 'log', input: { level: 'info' }, timeout: 5 }
@@ -120,7 +120,7 @@ describe.each([
   })
 })
 
-it("moves an mcp_tool approval when OrcaVIP's edit shifts the hook in ~/.codex", () => {
+it("moves an mcp_tool approval when Orca's edit shifts the hook in ~/.codex", () => {
   approve(systemHome(), 1)
   const beforeHooks = readHooksJson(join(systemHome(), 'hooks.json'))?.hooks ?? {}
   const afterHooks = { PostToolUse: beforeHooks.PostToolUse.slice(1) }

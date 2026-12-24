@@ -6,7 +6,7 @@ import { writeCanonicalOpenCodePluginAtomically } from '../../../shared/agent-la
 import { writeOpenCodeTuiPlugin } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
 import { errorMessage } from '../../../shared/errors/error-message'
 
-const RELAY_HOOKS_DIR = '.orcavip-relay'
+const RELAY_HOOKS_DIR = '.orca-relay'
 
 export type OpenCodeAgent = 'opencode' | 'opencode2'
 
@@ -20,7 +20,7 @@ export function installOpenCodePluginInCanonicalConfig(
   try {
     const configDir = resolveOpenCodeConfigDirectory(environment, homeDir)
     const pluginFileName =
-      agent === 'opencode2' ? 'orcavip-opencode2-status.js' : 'orcavip-opencode-status.js'
+      agent === 'opencode2' ? 'orca-opencode2-status.js' : 'orca-opencode-status.js'
     const pluginPath = join(configDir, 'plugins', pluginFileName)
     if (onlyIfInstalled && !existsSync(pluginPath)) {
       return false

@@ -59,7 +59,7 @@ afterEach(() => {
 })
 
 function git(cwd: string, ...args: string[]): void {
-  execFileSync('git', ['-c', 'user.email=test@orca.local', '-c', 'user.name=OrcaVIP Test', ...args], {
+  execFileSync('git', ['-c', 'user.email=test@orca.local', '-c', 'user.name=Orca Test', ...args], {
     cwd
   })
 }
@@ -95,7 +95,7 @@ it('loads all 16 git handler modules without Electron and runs status, stage, di
   const outsidePath = join(tempDir, 'outside')
   execFileSync('git', ['init', '-q', '-b', 'main', repoPath])
   git(repoPath, 'config', 'user.email', 'test@orca.local')
-  git(repoPath, 'config', 'user.name', 'OrcaVIP Test')
+  git(repoPath, 'config', 'user.name', 'Orca Test')
   writeFileSync(join(repoPath, 'file.txt'), 'line-1\n')
   git(repoPath, 'add', '.')
   git(repoPath, 'commit', '-qm', 'init')

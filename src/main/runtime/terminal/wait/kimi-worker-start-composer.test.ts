@@ -83,7 +83,7 @@ describe('Kimi worker start', () => {
     }
   )
 
-  it('still starts on a quiet idle Kimi whose input box OrcaVIP does not recognize', async () => {
+  it('still starts on a quiet idle Kimi whose input box Orca does not recognize', async () => {
     const kimi = await startKimi()
     await kimi.paint(`${FULLSCREEN.start}${IDLE_REPORT}`)
     await kimi.paint(FULLSCREEN.row('  › '))

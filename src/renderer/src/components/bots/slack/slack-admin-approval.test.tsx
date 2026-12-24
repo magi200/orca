@@ -196,7 +196,7 @@ it('sends nothing when a setup is opened again, also after a failed hand-off', a
   expect(sent).toEqual([])
 })
 
-it('goes from OrcaVIP’s first approval straight to asking the admin', async () => {
+it('goes from Orca’s first approval straight to asking the admin', async () => {
   state = { state: 'not_created', viaOrca: [{ teamId: 'T1', teamName: 'Acme', step: 'waiting' }] }
   await open('first')
   expect(setup.step.kind).toBe('orca')
@@ -207,7 +207,7 @@ it('goes from OrcaVIP’s first approval straight to asking the admin', async ()
   expect(sent.map((call) => call.adminRequest)).toEqual(['offer'])
 })
 
-it('keeps Slack’s new link when OrcaVIP’s approval is gone, though the bot has an app', async () => {
+it('keeps Slack’s new link when Orca’s approval is gone, though the bot has an app', async () => {
   await ask('gone')
   answer = answered({ state: 'allow', ...link })
   state = created('waiting')

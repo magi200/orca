@@ -6,7 +6,7 @@ import { emuKillArgs } from './avd-manager'
 import type { EmulatorShutdownOptions } from '../backends/emulator-backend'
 import { listRunningAdbDevices, resolveRunningAvdNames } from './android-device-inventory'
 
-/** What became of an emulator process OrcaVIP started. */
+/** What became of an emulator process Orca started. */
 export type AvdProcessState = 'running' | 'exited' | 'failed'
 
 type AvdLaunchRecord = {
@@ -18,7 +18,7 @@ type AvdLaunchRecord = {
 
 export type RecordedAvdLaunch = { connectedAs: (device: AndroidAdbDevice) => void }
 
-/** Which running emulators OrcaVIP started, by process: adb hands an exited emulator's serial to the next one. */
+/** Which running emulators Orca started, by process: adb hands an exited emulator's serial to the next one. */
 export class AndroidBootOwnership {
   private launches: AvdLaunchRecord[] = []
 
@@ -46,7 +46,7 @@ export class AndroidBootOwnership {
     this.launches = this.launches.filter((launch) => launch.device?.serial !== serial)
   }
 
-  /** At quit: OrcaVIP boots without a window, so one it no longer streams would run on unseen. */
+  /** At quit: Orca boots without a window, so one it no longer streams would run on unseen. */
   async powerOffOwned(runner: AndroidCommandRunner, sdk: AndroidSdkPaths): Promise<void> {
     const serials = await this.ownedSerials(runner, sdk)
     await Promise.all(serials.map((serial) => runner(sdk.adb, emuKillArgs(serial))))

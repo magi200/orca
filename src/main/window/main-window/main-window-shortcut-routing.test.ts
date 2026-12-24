@@ -67,7 +67,7 @@ it('still opens the palette on Ctrl+K outside a Markdown editor', () => {
   expect(send).toHaveBeenCalledWith('ui:toggleWorktreePalette')
 })
 
-it('leaves a key OrcaVIP passes to the floating terminal there, even when a plugin binds it', () => {
+it('leaves a key Orca passes to the floating terminal there, even when a plugin binds it', () => {
   setPluginChordSource({
     isRunnable: () => true,
     commands: () => [

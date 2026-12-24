@@ -91,7 +91,7 @@ const runsOn = (current: QueuedMessageTestRig, text: string, choices: Record<str
 
 it.each([
   ['a chat app’s message', CONNECTOR, NEW],
-  ['a message typed in OrcaVIP', undefined, OLD],
+  ['a message typed in Orca', undefined, OLD],
   ['an automation run', { internal: true, origin: 'automation-run' } as const, OLD],
   [
     'a worker’s report',

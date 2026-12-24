@@ -39,10 +39,10 @@ function getCopilotHome(): string {
 }
 
 function getConfigPath(): string {
-  return join(getCopilotHome(), 'hooks', 'orcavip.json')
+  return join(getCopilotHome(), 'hooks', 'orca.json')
 }
 
-const PARSE_ERROR_DETAIL = 'Could not parse Copilot hooks/orcavip.json'
+const PARSE_ERROR_DETAIL = 'Could not parse Copilot hooks/orca.json'
 
 export class CopilotHookService {
   async refreshManagedScripts(): Promise<void> {

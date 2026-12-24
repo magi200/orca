@@ -111,7 +111,7 @@ async function openOmpChat(
     dataDirectory: tmpdir(),
     readProcessStartTime: async () => 1,
     stopGraceMs: 1_000,
-    // OrcaVIP's catalog lists both: one a fresh process accepts, one every process refuses.
+    // Orca's catalog lists both: one a fresh process accepts, one every process refuses.
     freshlyListsModel:
       native.freshlyListsModel ??
       (async (_sessionId, model) => model === ADDED || model === REFUSED),
@@ -605,7 +605,7 @@ describe('OMP stale model list recycle', () => {
   it.each([
     [ADDED, 'Failed to set model: provider/added could not start.'],
     [ADDED, 'No API key for provider/added.'],
-    // OrcaVIP's catalog does not list it either.
+    // Orca's catalog does not list it either.
     ['provider/ghost', 'Unknown model: provider/ghost. Use ACP session/setModel instead.']
   ])('keeps the child when /model %s says %s', async (model, refusal) => {
     const chat = await openOmpChat(() => refusal)

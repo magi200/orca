@@ -60,7 +60,7 @@ it('drains a stuck server and blames it for every chat it closed, without interr
 
   await neighbor.close()
   await new Promise(setImmediate)
-  // The stuck server has exited, so a writer that remains is not OrcaVIP's.
+  // The stuck server has exited, so a writer that remains is not Orca's.
   await expect(openCodexThread(fresh, resume, null)).rejects.toMatchObject({
     reason: 'conversationOpenElsewhere'
   })

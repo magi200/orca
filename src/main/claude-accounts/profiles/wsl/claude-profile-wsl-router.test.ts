@@ -33,7 +33,7 @@ const SAVED_ACCOUNT = {
   accountUuid: 'uuid-alice',
   organizationUuid: 'org-1',
   authMethod: 'subscription-oauth' as const,
-  managedAuthPath: '/home/alice/.orcavip/claude-profiles/acct-1',
+  managedAuthPath: '/home/alice/.orca/claude-profiles/acct-1',
   managedAuthRuntime: 'wsl' as const,
   wslDistro: 'Ubuntu',
   createdAt: 1,

@@ -1,4 +1,4 @@
-// End-to-end bot turn context persistence across idle eviction, compaction, OrcaVIP restart, and firstRun.
+// End-to-end bot turn context persistence across idle eviction, compaction, Orca restart, and firstRun.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -44,7 +44,7 @@ const SOUL_V1 = '# Pip\n\nKeep status updates to three lines.\n'
 const SOUL_V2 = '# Pip\n\nInclude the deploy SHA in every update.\n'
 const MEMORY_V1 = '- 2026-11-01 canary runs on Tuesdays\n'
 const RECENT_DIGEST = {
-  text: '[OrcaVIP: your other chats active in the last 48 h]\nchat-tango  "Release check"',
+  text: '[Orca: your other chats active in the last 48 h]\nchat-tango  "Release check"',
   key: 'digest-v1'
 }
 
@@ -430,7 +430,7 @@ it('delivers first-run rules via launchUpdate for kickoff, takeover, card-answer
   await rig!.dispose()
   rig = undefined
   const takeover = await setupWiredBotChat({ soul: starterSoul('Pip'), firstRun: true })
-  const tookOverTurn = await takeover.deliverAndComplete('OrcaVIP handed you workspace ws-alpha.', {
+  const tookOverTurn = await takeover.deliverAndComplete('Orca handed you workspace ws-alpha.', {
     kind: 'took-over',
     tookOver: { workspace: 'ws-alpha', goal: 'Check CI', home: true }
   })
@@ -549,7 +549,7 @@ it('persists agent-authored SOUL.md and MEMORY.md edits so an external revert be
   )
   await chat.settleTurnEnd(3)
 
-  // Externally revert both files to v1 while OrcaVIP is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
+  // Externally revert both files to v1 while Orca is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
   await chat.writeSoul(SOUL_V1)
   await chat.writeMemory(MEMORY_V1)
   await chat.restartOrca()

@@ -258,7 +258,7 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
 
   unregisterAll(): void {
     this.grabSessionController.cancelAll('evicted')
-    this.downloads.cancelAll('OrcaVIP is shutting down.')
+    this.downloads.cancelAll('Orca is shutting down.')
     browserDownloadDestinationReservations.clear()
     // Before the pages go: each one's refresh then reads its tab unmuted, as the window's next start shows it.
     this.windowPageRows.clearTabMutes()

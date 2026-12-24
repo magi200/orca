@@ -269,7 +269,7 @@ export async function hasUncommittedChanges(
   return await anyRecordIsUserDirt(repoPath, records, options)
 }
 
-/** Only positively identified OrcaVIP-owned untracked symlinks are clean; uncertainty must preserve the user-work blocker. */
+/** Only positively identified Orca-owned untracked symlinks are clean; uncertainty must preserve the user-work blocker. */
 async function anyRecordIsUserDirt(
   worktreePath: string,
   records: readonly PorcelainV1Record[],

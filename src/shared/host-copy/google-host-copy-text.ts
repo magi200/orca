@@ -5,7 +5,7 @@ import { HOST_COPY } from './host-copy'
 /** Desktop and mobile each pass their own translator, so the copy resolves in that surface's catalog. */
 type Translate = (key: string, fallback: string, values?: Record<string, unknown>) => string
 
-/** Where to get a Desktop app client file; the link is always OrcaVIP's own constant, never the host's. */
+/** Where to get a Desktop app client file; the link is always Orca's own constant, never the host's. */
 function desktopClientSteps(t: Translate): string {
   return t('hostCopy.desktopClientSteps', HOST_COPY.desktopClientSteps, {
     page: GOOGLE_CREDENTIALS_PAGE

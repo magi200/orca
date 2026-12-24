@@ -1,6 +1,6 @@
 import { isPlainRecord } from '../../shared/validation/plain-record'
 
-// Serialization/validation helpers for ~/.orcavip/telegram/state.json.
+// Serialization/validation helpers for ~/.orca/telegram/state.json.
 export const TELEGRAM_SEEN_MESSAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
 export const MAX_SEEN_MESSAGES_PER_BOT = 5_000
 export const MAX_SENT_ANSWERS_PER_BOT = 500

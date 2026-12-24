@@ -149,7 +149,7 @@ describe('follow-up to a chat worker whose last follow-up went into its open cha
     h = createSessionCallerHarness(hostRef, () => ({ present: true, sessionIds: [...visible] }))
     chats.create = (sessionId) => {
       if (!isOrcaSessionId(sessionId)) {
-        throw new Error(`expected an OrcaVIP session id, got ${sessionId}`)
+        throw new Error(`expected an Orca session id, got ${sessionId}`)
       }
       workerSession = sessionId
       h.records.set(sessionId, sessionRecord(sessionId))

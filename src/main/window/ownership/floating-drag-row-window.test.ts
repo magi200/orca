@@ -73,7 +73,7 @@ function appWindow(kind: AppWindowKind) {
   return { id, contents: contents as unknown as WebContents, emitter: contents, sent, close }
 }
 
-/** Has no setVisibleOnAllWorkspaces on purpose: calling it hides OrcaVIP's Dock icon, so it must throw here. */
+/** Has no setVisibleOnAllWorkspaces on purpose: calling it hides Orca's Dock icon, so it must throw here. */
 function rowWindow() {
   const state: { destroyed: boolean; visible: boolean; bounds: unknown } = {
     destroyed: false,

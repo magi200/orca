@@ -222,7 +222,7 @@ export function posixSlotLaunchGuardCommands(args: {
       'orcad_pk=$(orcad_jstr publicKeyB64 "$orcad_keypair_file"); [ -n "$orcad_pk" ] && case "$orcad_rdec" in *"\\"$orcad_pk\\""*) return 0 ;; esac; fi; ' +
       '{ [ -n "$orcad_rdev" ] || [ -n "$orcad_rcode" ]; } && return 1; ' +
       `if [ -e "$orcad_meta_file" ]; then orcad_rrt=$(head -c ${ORCAD_READINESS_MAX_BYTES} "$orcad_rfile" 2>/dev/null | orcad_jstr runtimeId); [ -n "$orcad_rrt" ] && grep -qF "\\"$orcad_rrt\\"" "$orcad_meta_file" 2>/dev/null; return $?; fi; ` +
-      // Cleanly stopped legacy slot with pairing.available:false: boundEndpoint was already probed non-OrcaVIP/refused; require same local mount as slot.
+      // Cleanly stopped legacy slot with pairing.available:false: boundEndpoint was already probed non-Orca/refused; require same local mount as slot.
       `${args.host.os === 'darwin' ? '' : '[ -n "$orcad_pm" ] && '}{ [ -z "$orcad_need_reboot_check" ] || [ "$orcad_need_reboot_check" = "$orcad_pm_file" ]; } && head -c ${ORCAD_READINESS_MAX_BYTES} "$orcad_rfile" 2>/dev/null | grep -q '"boundEndpoint"[[:space:]]*:[[:space:]]*"ws://' && orcad_path_is_local "$orcad_sd" && orcad_path_is_local "$orcad_ud" && orcad_sdev=$(stat ${devFlag} "$orcad_sd" 2>/dev/null) && orcad_udev=$(stat ${devFlag} "$orcad_ud" 2>/dev/null) && [ -n "$orcad_sdev" ] && [ "$orcad_sdev" = "$orcad_udev" ]; };`,
     // Require kernel reboot or verified same-PID-namespace identity before treating orcad.lock as dead on Linux.
     ...posixEndedPidNamespaceShellFunction(args.host),

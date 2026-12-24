@@ -81,15 +81,15 @@ function runDesktopRecovery(argv: readonly string[]): void {
         buttons: [translateMain('profileState.recoveryNotApplied.quitButton', 'Quit')],
         title: translateMain(
           'profileState.recoveryNotApplied.title',
-          'OrcaVIP could not finish recovering this profile'
+          'Orca could not finish recovering this profile'
         ),
         message: translateMain(
           'profileState.recoveryNotApplied.message',
-          'OrcaVIP could not apply the selected profile state.'
+          'Orca could not apply the selected profile state.'
         ),
         detail: `${response.message}\n\n${translateMain(
           'profileState.recoveryNotApplied.reopenDetail',
-          'Reopen OrcaVIP to choose again.'
+          'Reopen Orca to choose again.'
         )}`
       })
     )
@@ -114,14 +114,14 @@ function runRecoveryRequest(payload: string | undefined): ProfileStateRecoveryRe
     }
     const userDataPath = realpathSync(parsed.data.userDataPath)
     app.setPath('userData', userDataPath)
-    process.env.ORCAVIP_USER_DATA_PATH = userDataPath
+    process.env.ORCA_USER_DATA_PATH = userDataPath
     const maintenance = acquireProfileStateMaintenance(userDataPath)
     try {
       // Force Electron's lock even when ordinary dev or diagnostic launches would bypass it.
       if (!acquireSingleInstanceLock(app, () => {})) {
         throw new ProfileStateRecoveryCommandError(
           'runtime_error',
-          'Stop OrcaVIP before profile-state rollback so no process can write the SQLite database.'
+          'Stop Orca before profile-state rollback so no process can write the SQLite database.'
         )
       }
       return {

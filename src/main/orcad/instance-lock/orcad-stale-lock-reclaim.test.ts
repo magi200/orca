@@ -150,7 +150,7 @@ describe.skipIf(process.platform === 'win32')('reclaimStaleOrcadInstanceLock (#3
     }
     expect(result.message).toContain('nothing answers on this machine')
     expect(result.message).toContain('cannot rule out another machine with the same host name')
-    expect(result.message).toContain('no other machine sharing this home runs OrcaVIP')
+    expect(result.message).toContain('no other machine sharing this home runs Orca')
     expect(readOrcadInstanceLockRecord(join(root, ORCAD_LOCK_FILE_NAME))?.nonce).toBe(
       'stale-holder'
     )
@@ -320,10 +320,10 @@ describe.skipIf(process.platform === 'win32')('reclaim tool on a restarted WSL d
   })
   const previousInstance = holderRecord({ linuxPidNs: '[111]', machineIdentity: 'machine-a' })
 
-  it('says the next connect reclaims a lock in ~/.orcavip whose namespace ended, as a normal start judges it', async () => {
+  it('says the next connect reclaims a lock in ~/.orca whose namespace ended, as a normal start judges it', async () => {
     const home = makeRoot()
     vi.stubEnv('HOME', home)
-    const root = join(home, '.orcavip')
+    const root = join(home, '.orca')
     mkdirSync(root)
     const lockPath = writeLock(root, previousInstance)
     const result = await reclaimStaleOrcadInstanceLock(
@@ -334,13 +334,13 @@ describe.skipIf(process.platform === 'win32')('reclaim tool on a restarted WSL d
     expect(result).toMatchObject({
       status: 'refused',
       message: expect.stringContaining(
-        'OrcaVIP reclaims it when the OrcaVIP app next connects to this distro as a WSL host. A hand-started `orca serve` or an SSH connection into this distro does not'
+        'Orca reclaims it when the Orca app next connects to this distro as a WSL host. A hand-started `orca serve` or an SSH connection into this distro does not'
       )
     })
     expect(existsSync(lockPath)).toBe(true)
   })
 
-  it('does not send another data root to the app, whose connection serves only ~/.orcavip', async () => {
+  it('does not send another data root to the app, whose connection serves only ~/.orca', async () => {
     const root = makeRoot()
     writeLock(root, previousInstance)
     const result = await reclaimStaleOrcadInstanceLock(

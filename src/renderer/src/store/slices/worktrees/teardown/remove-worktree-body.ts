@@ -100,7 +100,7 @@ export function createCompleteWorktreeRemoval(
     const runtimeEnvironmentId = removalRoute?.runtimeEnvironmentId
     const checkout = captureRemovalCheckout(get, worktreeId, completionHostId, runtimeEnvironmentId)
     let beforeRemoval = captureWorktreeStateBeforeRemoval(get(), worktreeId, hostId)
-    // Why: forget-local clears OrcaVIP's records via local IPC regardless of host — the remote is gone or unreachable.
+    // Why: forget-local clears Orca's records via local IPC regardless of host — the remote is gone or unreachable.
     const target = runtimeTargetForOwnerEnvironment(runtimeEnvironmentId ?? null)
     const paired = target.kind === 'environment' && !policy.forgetLocalOnly
     const ignoreScan = options?.ignoreWorkspaceCleanupScanSurvivors === true

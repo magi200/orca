@@ -50,7 +50,7 @@ function detectAfterOutput(...chunks: string[]) {
 }
 
 describe('detectTerminalWaitBlockedReason', () => {
-  it('reports the Vibe update menu from the tail OrcaVIP builds out of its raw bytes', () => {
+  it('reports the Vibe update menu from the tail Orca builds out of its raw bytes', () => {
     expect(detectAfterOutput(VIBE_UPDATE_MENU)).toBe('agent-update-prompt')
   })
 

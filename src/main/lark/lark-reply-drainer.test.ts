@@ -570,28 +570,28 @@ describe('LarkReplyDrainer', () => {
       'failure',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       false
     ],
     [
       'interruption',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       false
     ],
     [
       'superseded',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       false
     ],
     [
       'unconfirmed',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       false
     ],
     ['cancellation', 'Partial leaked text.', 'Stopped · 7s', 'Stopped · 7s', false],
@@ -601,7 +601,7 @@ describe('LarkReplyDrainer', () => {
       'superseded',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       true
     ]
   ] as const)(
@@ -747,7 +747,7 @@ describe('LarkReplyDrainer', () => {
         if (stopReason === 'cancellation') {
           expect(direct.sent).toEqual([])
           expect(JSON.stringify(direct.patched[0])).toContain(expectedText)
-          expect(JSON.stringify(direct.patched[0])).not.toContain('Stopped on OrcaVIP.')
+          expect(JSON.stringify(direct.patched[0])).not.toContain('Stopped on Orca.')
         } else {
           expect(direct.sent).toHaveLength(1)
           expect(JSON.stringify(direct.sent[0])).toContain(expectedText)

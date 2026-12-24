@@ -159,7 +159,7 @@ export abstract class OrcaRuntimeWithAgentPromptWriteGuards extends OrcaRuntimeW
     }
   }
 
-  /** OrcaVIP's own notice, waiting for its Enter or left behind without one: the sender can't clear it. */
+  /** Orca's own notice, waiting for its Enter or left behind without one: the sender can't clear it. */
   private composerHoldsOwnMailNotice(ptyId: string): boolean {
     if (this.orchestrationMailboxPointerDelivery.hasFlight(ptyId)) {
       return true

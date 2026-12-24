@@ -18,7 +18,7 @@ import { wslBridgeOfflineSubjectOfPath } from '../host-lifecycle/wsl-bridge-offl
 import { wasWslDistroSeenRunningWithin } from '../discovery/wsl-distro-seen-running'
 
 // Any 9P touch of `\\wsl.localhost\<distro>` boots a stopped distro, so background reads ask first.
-// Most stops are signalled (watcher or relay exit, or a read that saw it), but one with no OrcaVIP
+// Most stops are signalled (watcher or relay exit, or a read that saw it), but one with no Orca
 // process in the distro is not, so a running read is trusted only this long: at most four wsl.exe a minute.
 export const WSL_UNC_RUNNING_LEASE_MS = 15_000
 
@@ -56,7 +56,7 @@ async function blockedDistro(
     startedAfter: performance.now() - leaseMs,
     retryUnverifiable: true
   })
-  // A fresh list has no cache lease but can still beat a boot OrcaVIP just started.
+  // A fresh list has no cache lease but can still beat a boot Orca just started.
   const bootMs = Math.max(WSL_UNC_RUNNING_LEASE_MS, leaseMs)
   const wokenSince = Math.min(readStartedAt, performance.now() - leaseMs - bootMs)
   if (state === 'stopped' && !wasWslDistroWokenSince(distro, wokenSince)) {

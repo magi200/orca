@@ -33,7 +33,7 @@ import { stripInheritedAgentSessionEnv } from '../../../shared/agent-launch/star
 import { promoteAgentTeamsShimPath } from '../../pty/environment/agent-teams-shim-path'
 
 const PANE_IDENTITY_ENV_KEYS = [
-  'ORCAVIP_PANE_KEY',
+  'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_AGENT_LAUNCH_TOKEN',
@@ -41,7 +41,7 @@ const PANE_IDENTITY_ENV_KEYS = [
   'ORCA_WSL_CLI_DIR',
   'JCODE_RUNTIME_DIR',
   ...FIGTERM_SESSION_ENV_KEYS,
-  // Per-viewer: an OrcaVIP started from a remote viewer's pane must not mark its own local panes.
+  // Per-viewer: an Orca started from a remote viewer's pane must not mark its own local panes.
   REMOTE_VIEWER_CLIPBOARD_ENV,
   // A server's own launch env; a user's `orcad` in this shell is not that server.
   ...ORCAD_SERVER_LAUNCH_ENV_KEYS
@@ -66,13 +66,13 @@ function deleteRequestedDaemonEnvKeys(
   env: Record<string, string>,
   keys: readonly string[] | undefined
 ): void {
-  const userDataPath = process.env.ORCAVIP_USER_DATA_PATH
+  const userDataPath = process.env.ORCA_USER_DATA_PATH
   if (userDataPath) {
     for (const key of getLegacyOpenCodeEnvKeysToDelete(env, userDataPath, {})) {
       delete env[key]
     }
   }
-  // Persistent daemon state may differ from Electron; remove CODEX_HOME only if its OrcaVIP overlay owns it.
+  // Persistent daemon state may differ from Electron; remove CODEX_HOME only if its Orca overlay owns it.
   const deleteOrcaOwnedCodexHome =
     keys?.includes('ORCA_CODEX_HOME') === true &&
     env.ORCA_CODEX_HOME !== undefined &&
@@ -147,9 +147,9 @@ function removeInheritedDevAgentHookEndpoint(
   env: Record<string, string>,
   explicitEnv: Record<string, string> | undefined
 ): void {
-  if (explicitEnv?.ORCAVIP_AGENT_HOOK_ENV === 'development' && !explicitEnv.ORCAVIP_AGENT_HOOK_ENDPOINT) {
+  if (explicitEnv?.ORCA_AGENT_HOOK_ENV === 'development' && !explicitEnv.ORCA_AGENT_HOOK_ENDPOINT) {
     // Preserve explicit endpoints used by hooks that scrub token-like environment variables.
-    delete env.ORCAVIP_AGENT_HOOK_ENDPOINT
+    delete env.ORCA_AGENT_HOOK_ENDPOINT
   }
 }
 
@@ -238,7 +238,7 @@ export function finalizeDaemonPtyEnvironment(
   for (const key of Object.keys(env)) {
     const upper = key.toUpperCase()
     if (
-      upper === 'ORCAVIP_AGENT_HOOK_NODE' ||
+      upper === 'ORCA_AGENT_HOOK_NODE' ||
       upper === 'ORCA_TERMINAL_HOST_BIN' ||
       upper === 'ORCA_APP_RESOURCES_PATH'
     ) {
@@ -247,6 +247,6 @@ export function finalizeDaemonPtyEnvironment(
   }
   // A Bun AOT binary cannot run arbitrary .cjs hook scripts; let hook scripts use their Electron/Node path.
   if (process.platform === 'win32' && !isBunAotExecutable()) {
-    env.ORCAVIP_AGENT_HOOK_NODE = process.execPath
+    env.ORCA_AGENT_HOOK_NODE = process.execPath
   }
 }

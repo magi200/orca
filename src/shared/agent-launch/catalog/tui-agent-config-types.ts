@@ -49,7 +49,7 @@ export type TuiAgentConfig = {
   draftPromptEnvVar?: string
   /** Claude Code follows pasted text only where the user's typed words ask, so dispatch briefs need a typed lead line. */
   pasteNeedsTypedRequest?: boolean
-  /** Trust OrcaVIP pre-writes at PTY spawn (agent-workspace-trust.ts) so the agent's first-launch "trust this folder?" menu doesn't consume the bracketed paste. */
+  /** Trust Orca pre-writes at PTY spawn (agent-workspace-trust.ts) so the agent's first-launch "trust this folder?" menu doesn't consume the bracketed paste. */
   preflightTrust?:
     | 'claude'
     | 'cursor'

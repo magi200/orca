@@ -142,7 +142,7 @@ describe('forwardGuestShortcutInput worktree navigation', () => {
     return { handled, sent }
   }
 
-  it('hands a rebound chord from a focused page to OrcaVIP, even from a page text field', () => {
+  it('hands a rebound chord from a focused page to Orca, even from a page text field', () => {
     const keybindings = { 'worktree.navigateUp': ['Mod+Shift+K'] }
     expect(forward({ key: 'K', code: 'KeyK', shift: true }, keybindings)).toEqual({
       handled: true,
@@ -228,7 +228,7 @@ describe('setupGuestShortcutForwarding pageZoomId for non-browser-page guests', 
 describe('forwardGuestShortcutInput plugin keys', () => {
   afterEach(() => setPluginChordSource(null))
 
-  it('runs a plugin bound to a key OrcaVIP takes from the page, and leaves the page its own keys', () => {
+  it('runs a plugin bound to a key Orca takes from the page, and leaves the page its own keys', () => {
     const press = (key: string): string[] => {
       setPluginChordSource({
         isRunnable: () => true,

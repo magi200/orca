@@ -11,7 +11,7 @@ const tempRoots: string[] = []
 function git(cwd: string, ...args: string[]): string {
   return execFileSync(
     'git',
-    ['-c', 'user.name=OrcaVIP Test', '-c', 'user.email=test@orca.local', ...args],
+    ['-c', 'user.name=Orca Test', '-c', 'user.email=test@orca.local', ...args],
     { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
   ).trim()
 }
