@@ -43,26 +43,28 @@ if (cancelledByHand(process.env.GITHUB_RUN_ID)) {
 const conflict = report?.conflict
 const previous = readSignal()
 const only = (name) => failed.every((job) => job === name)
-const kind = conflict ? 'conflict' : only('testflight') ? 'testflight' : only('keepalive') ? 'keepalive' : 'failure'
+const kind = conflict || report?.rename ? 'conflict' : only('testflight') ? 'testflight' : only('keepalive') ? 'keepalive' : 'failure'
 const key = plan.key ?? ''
-const attempts = conflict ? 99 : previous?.key === key ? (previous.attempts ?? 0) + 1 : 1
+const attempts = kind === 'conflict' ? 99 : previous?.key === key ? (previous.attempts ?? 0) + 1 : 1
 const live = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? 'none yet'
 
-const cause = conflict?.shipped
+const cause = report?.rename
+  ? `This release changed something the OrcaVIP rename relies on, or brought back a name shared with official Orca:\n\n\`\`\`\n${report.rename.slice(0, 10_000)}\n\`\`\`\n\nThis will not fix itself. Adjust \`config/scripts/private-build/app-identity-rules.mjs\` in the \`orcavip-identity\` patch.`
+  : conflict?.shipped
   ? `Upstream now has its own version of the patch \`${conflict.id}\` (${conflict.subject}): stablyai/orca pull ${conflict.shipped} is part of \`${plan.tag}\`.\n\nThis will not fix itself. Fit the patch to upstream's version, or drop its commit, as described in the README ("When a patch conflicts").`
   : conflict
   ? `The patch \`${conflict.id}\` (${conflict.subject}) no longer applies. Files in conflict:\n\n${conflict.files.map((file) => `- \`${file}\``).join('\n')}\n\nThis will not fix itself. Move the patch stack onto \`${plan.tag}\` as described in the README ("When a patch conflicts").`
   : `Failed: ${failed.map((name) => `\`${name}\``).join(', ')}. The same version is tried up to 6 times, an hour apart, then waits for a new upstream version, a changed patch or a manual run.`
 const headline = {
-  testflight: `Orca ${plan.tag} was published, but **not** sent to TestFlight.`,
+  testflight: `OrcaVIP ${plan.tag} was published, but **not** sent to TestFlight.`,
   keepalive: 'The step that keeps the hourly schedule alive failed. GitHub stops the schedule 60 days after the last commit, so this needs a look before then.'
-}[kind] ?? `Orca ${plan.tag ?? '(unknown version)'} was **not** published. Installed apps are unaffected and stay on the last good version: **${live}**.`
+}[kind] ?? `OrcaVIP ${plan.tag ?? '(unknown version)'} was **not** published. Installed apps are unaffected and stay on the last good version: **${live}**.`
 const number = raiseSignal(STOPPED_TITLE, { key, attempts, kind }, `${headline}
 
 ${cause}${gaps}${outdated}
 
 - Run: ${runUrl}
-- Attempt: ${conflict ? 'one is enough' : attempts}
+- Attempt: ${kind === 'conflict' ? 'one is enough' : attempts}
 - Updated: ${new Date().toISOString()}
 
 This issue is edited while the problem lasts and closes itself once a run succeeds.`)

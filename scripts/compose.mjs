@@ -130,8 +130,20 @@ for (const { gapReport } of config.extraBranches.filter((extra) => extra.enabled
 
 // The Actions token may not push workflow files, and upstream's must not run here anyway.
 git('rm', '-r', '-q', '--cached', '.github/workflows')
+const patchedTree = git('write-tree')
+
+// Upstream's gate judges the patches under upstream's names; everything that ships is built from the renamed tree.
+const { GH_TOKEN: _token, ...renameEnv } = process.env
+const rename = tryRun('node', ['config/scripts/private-build/apply-app-identity.mjs', '.'], { cwd: repo, env: renameEnv })
+console.log(rename.stdout, rename.stderr)
+if (rename.status !== 0) {
+  report.rename = rename.stderr.split('\n').filter((line) => line.startsWith('::error::')).map((line) => line.slice(9)).join('\n') || 'the rename script crashed, see log'
+  saveReport()
+  process.exit(1)
+}
+git('add', '-A', '--', '.', ':!.github/workflows')
 const tree = git('write-tree')
-const previous = tryRun('git', ['fetch', '-q', '--depth=1', '--no-tags', 'fork', `${config.sourceBranch}:refs/previous`], { cwd: repo })
+const previous = tryRun('git', ['fetch', '-q', '--depth=2', '--no-tags', 'fork', `${config.sourceBranch}:refs/previous`], { cwd: repo })
 const remote = git('ls-remote', 'fork', `refs/heads/${config.sourceBranch}`)
 if (previous.status !== 0 && remote) throw new Error(`Could not fetch ${config.sourceBranch}: ${previous.stderr}`)
 
@@ -143,11 +155,15 @@ const message = [
   ...report.dropped.map(({ id, reason }) => `Dropped ${id}: ${reason}`)
 ].join('\n')
 // Unchanged source keeps its commit, so a retry reuses the caches keyed on it.
-const unchangedSource = remote && git('rev-parse', 'refs/previous^{tree}') === tree
+const treeOf = (ref) => tryRun('git', ['rev-parse', '-q', '--verify', `${ref}^{tree}`], { cwd: repo }).stdout.trim()
+const unchangedSource = remote && treeOf('refs/previous') === tree && treeOf('refs/previous^') === patchedTree
 const parents = remote ? ['-p', 'refs/previous'] : []
+const patched = unchangedSource
+  ? git('rev-parse', 'refs/previous^')
+  : git('commit-tree', patchedTree, ...parents, '-m', message)
 const sha = unchangedSource
   ? git('rev-parse', 'refs/previous')
-  : git('commit-tree', tree, ...parents, '-m', message)
+  : git('commit-tree', tree, '-p', patched, '-m', message.replace('patches\n', 'patches, named OrcaVIP\n'))
 const auth = Buffer.from(`x-access-token:${process.env.GH_TOKEN}`).toString('base64')
 if (!unchangedSource) {
   git('-c', `http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}`, 'push', '-q', 'fork', `${sha}:refs/heads/${config.sourceBranch}`)
@@ -156,4 +172,4 @@ if (!unchangedSource) {
 report.base = base
 report.source = sha
 saveReport()
-output({ source: sha, base })
+output({ source: sha, patched, base })

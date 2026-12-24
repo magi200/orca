@@ -10,7 +10,7 @@ const privacy = Object.fromEntries(
 )
 const description = 'Unofficial personal build of Orca. Not made, reviewed or supported by the Orca team.'
 const source = {
-  name: 'My Orca (unofficial)',
+  name: 'OrcaVIP (unofficial)',
   identifier: `${info.CFBundleIdentifier}.source`,
   website: `https://github.com/${repo}`,
   apps: [{

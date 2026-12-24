@@ -77,6 +77,7 @@ jobs:
       contents: write
     outputs:
       source: ${{ steps.compose.outputs.source }}
+      patched: ${{ steps.compose.outputs.patched }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -103,7 +104,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ needs.compose.outputs.source }}
+          ref: ${{ needs.compose.outputs.patched }}
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
@@ -126,6 +127,34 @@ jobs:
       - uses: ./.github/actions/install-mobile-dependencies
       - name: Upstream's own gate over everything the patches change
         run: pnpm check:changed --base=refs/upstream-base --maxWorkers=4
+
+  # The gate above judges the patches under upstream's names; this one judges the tree that ships.
+  renamed:
+    needs: [plan, compose]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.compose.outputs.source }}
+          persist-credentials: false
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+          node-version: '24'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: config/.bun-version
+          no-cache: true
+      - uses: ./.github/actions/install-mobile-dependencies
+      - name: Types
+        run: pnpm tc:node && pnpm tc:web && pnpm tc:cli && pnpm --dir mobile typecheck
+      - name: Tests of the renamed parts
+        run: >-
+          pnpm test --maxWorkers=4 src/main/cli src/main/startup src/main/claude/agent-view
+          src/cli/runtime/profile src/cli/orchestration/recovery/runtime-compatibility.test.ts
 
   template:
     needs: [plan, compose]
@@ -232,8 +261,8 @@ jobs:
         with:
           name: windows
           path: |
-            dist/orca-windows-setup.exe
-            dist/orca-windows-setup.exe.blockmap
+            dist/orcavip-windows-setup.exe
+            dist/orcavip-windows-setup.exe.blockmap
             dist/latest.yml
             dist/stable.yml
             dist/orca-runtime-*
@@ -255,7 +284,7 @@ jobs:
           path: windows
       - name: Install and start the real installer
         shell: pwsh
-        run: ./scripts/smoke-windows.ps1 -Installer (Resolve-Path windows/orca-windows-setup.exe) -Version $env:VERSION -Owner $env:GITHUB_REPOSITORY_OWNER
+        run: ./scripts/smoke-windows.ps1 -Installer (Resolve-Path windows/orcavip-windows-setup.exe) -Version $env:VERSION -Owner $env:GITHUB_REPOSITORY_OWNER
         env:
           VERSION: ${{ needs.plan.outputs.version }}
 
@@ -325,7 +354,7 @@ jobs:
           compression-level: 0
 
   publish:
-    needs: [plan, compose, checks, template, windows, windows-smoke, ios]
+    needs: [plan, compose, checks, renamed, template, windows, windows-smoke, ios]
     if: needs.plan.outputs.decision == 'build' && inputs.mode != 'build-only' && !inputs.pc_only
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -422,7 +451,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   outcome:
-    needs: [plan, compose, checks, template, windows, windows-smoke, attest, ios, publish, testflight, keepalive]
+    needs: [plan, compose, checks, renamed, template, windows, windows-smoke, attest, ios, publish, testflight, keepalive]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
