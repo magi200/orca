@@ -43,9 +43,9 @@
     "aboutScreen": {
       "title": "Giới thiệu",
       "tagline": "IDE agent mã nguồn mở cho builder 100x",
-      "website": "Website Orca",
-      "sourceCode": "Mã nguồn Orca",
-      "socialProfile": "Orca trên X",
+      "website": "Website OrcaVIP",
+      "sourceCode": "Mã nguồn OrcaVIP",
+      "socialProfile": "OrcaVIP trên X",
       "openLinkFailed": "Không thể mở liên kết. Thử lại."
     },
     "appUpdateSettingsRows": {
@@ -60,13 +60,13 @@
       "lastCheckedHours_other": "Đã kiểm tra cách đây {{count}} giờ",
       "lastCheckedDays_one": "Đã kiểm tra cách đây {{count}} ngày",
       "lastCheckedDays_other": "Đã kiểm tra cách đây {{count}} ngày",
-      "updateToVersion": "Cập nhật lên Orca {{version}}",
+      "updateToVersion": "Cập nhật lên OrcaVIP {{version}}",
       "checkUpdatesStatus": "Kiểm tra cập nhật, {{status}}",
       "checkUpdates": "Kiểm tra cập nhật"
     },
     "browserSettingsScreen": {
       "askEachTime": "Hỏi mỗi lần",
-      "desktopBrowser": "Trình duyệt Orca trên máy tính",
+      "desktopBrowser": "Trình duyệt OrcaVIP trên máy tính",
       "phoneBrowser": "Trình duyệt điện thoại",
       "title": "Trình duyệt",
       "loadFailed": "Không thể tải tùy chọn trình duyệt. Thử lại.",
@@ -124,11 +124,11 @@
       "pairDesktop": "Ghép nối máy tính và thử lại.",
       "connectDesktop": "Kết nối một máy tính rồi thử lại.",
       "desktopUnreachable": "Không thể kết nối tới máy tính. Thử lại.",
-      "accepted": "Đã được dịch vụ push của Orca chấp nhận. Kiểm tra thông báo.",
+      "accepted": "Đã được dịch vụ push của OrcaVIP chấp nhận. Kiểm tra thông báo.",
       "rateLimited": "Quá nhiều thông báo. Thử lại sau.",
-      "pushServiceFailed": "Không thể gửi qua dịch vụ đẩy của Orca. Thử lại.",
-      "hostClockSkew": "Đồng hồ trên {{host}} lệch {{seconds}} giây nên dịch vụ push của Orca đã từ chối. Đặt lại đồng hồ đúng giờ rồi thử lại.",
-      "hostClockSkewDuration": "Đồng hồ trên {{host}} lệch {{duration}} nên dịch vụ push của Orca đã từ chối. Đặt lại đồng hồ đúng giờ rồi thử lại.",
+      "pushServiceFailed": "Không thể gửi qua dịch vụ đẩy của OrcaVIP. Thử lại.",
+      "hostClockSkew": "Đồng hồ trên {{host}} lệch {{seconds}} giây nên dịch vụ push của OrcaVIP đã từ chối. Đặt lại đồng hồ đúng giờ rồi thử lại.",
+      "hostClockSkewDuration": "Đồng hồ trên {{host}} lệch {{duration}} nên dịch vụ push của OrcaVIP đã từ chối. Đặt lại đồng hồ đúng giờ rồi thử lại.",
       "sendFailed": "Không thể gửi thông báo đẩy thử nghiệm.",
       "troubleReceivingAlerts": "Gặp khó khăn khi nhận thông báo?",
       "description": "Kiểm tra gửi push, hoặc thông báo local khi push không khả dụng.",
@@ -138,11 +138,11 @@
       "localTitle": "Thông báo kiểm tra",
       "localBody": "Kiểm tra thông báo cục bộ từ điện thoại này.",
       "localScheduled": "{{reason}} Đã lên lịch test local. Kiểm tra thông báo. Test này chỉ kiểm tra hiển thị; không xác minh việc gửi cảnh báo của agent.",
-      "disabled": "Thông báo đang tắt trong Orca. Bật thông báo rồi thử lại.",
+      "disabled": "Thông báo đang tắt trong OrcaVIP. Bật thông báo rồi thử lại.",
       "osDisabled": "Thông báo đang tắt trong cài đặt hệ thống. Cho phép thông báo rồi thử lại.",
       "noToken": "Không có push token trên điện thoại này.",
       "registrationPending": "Đăng ký push chưa sẵn sàng trên máy tính này. Thử lại sau ít phút.",
-      "liveFallbackScheduled": "{{reason}} Đã lên lịch test local. Kiểm tra thông báo. Cảnh báo trực tiếp khả dụng khi Orca đang chạy và kết nối.",
+      "liveFallbackScheduled": "{{reason}} Đã lên lịch test local. Kiểm tra thông báo. Cảnh báo trực tiếp khả dụng khi OrcaVIP đang chạy và kết nối.",
       "needsNewerOrca": "Thông báo đẩy cần phiên bản mới hơn."
     },
     "notificationSettingsScreen": {
@@ -239,19 +239,19 @@
         "chat": "Chat “{{title}}”",
         "aChat": "Một chat",
         "chatFrom": "{{chat}} · từ {{source}}",
-        "kept": "Orca · {{chat}} đã ghi đè",
+        "kept": "OrcaVIP · {{chat}} đã ghi đè",
         "owner": "Bạn, trong Cài đặt",
         "bot": "Quên, từ {{chat}}",
         "undo": "Hoàn tác",
         "tidyUp": "Dọn dẹp · Hoàn tác sẽ khôi phục mọi thay đổi trong MEMORY.md"
       },
       "githubStatus": {
-        "notInstalled": "Orca chưa được cài",
+        "notInstalled": "OrcaVIP chưa được cài",
         "unlinked": "Chưa liên kết"
       },
       "linearStatus": {
         "unlinked": "Chưa liên kết",
-        "notInstalled": "Orca chưa được cài"
+        "notInstalled": "OrcaVIP chưa được cài"
       },
       "memoryAlreadySaved": "Điều này đã có trong bộ nhớ.",
       "memoryNoFact": "Thêm vài chữ trước đã."
@@ -291,7 +291,7 @@
     "offline": {
       "waitingFor": "Đang chờ {{host}}",
       "waiting": "Đang chờ host",
-      "message": "Kiểm tra host còn thức và Orca đang chạy.",
+      "message": "Kiểm tra host còn thức và OrcaVIP đang chạy.",
       "reconnect": "Kết nối lại"
     },
     "noMatch": {
@@ -313,9 +313,9 @@
       "connectionPreview": "Kết nối tới {{endpoint}}",
       "updateStepsServiceManager": "Cập nhật nó bằng trình quản lý gói hoặc trình quản lý dịch vụ của nó.",
       "updateStepsSourceCheckout": "Cập nhật nó từ checkout nguồn của nó.",
-      "updateStepsServer": "Cập nhật Orca trên server, rồi khởi động lại.",
+      "updateStepsServer": "Cập nhật OrcaVIP trên server, rồi khởi động lại.",
       "updateStepsServerOld": "Server này đang chạy phiên bản cũ, không hỗ trợ cập nhật từ máy khác. Cập nhật một lần ngay trên server, sau đó bạn có thể cập nhật từ đây.",
-      "orcaVersion": "Phiên bản Orca",
+      "orcaVersion": "Phiên bản OrcaVIP",
       "computerNotFound": "Máy tính này không có trên điện thoại này.",
       "computerRemoved": "Máy tính này đã được gỡ.",
       "couldNotLoad": "Không tải được máy tính này.",
@@ -323,7 +323,7 @@
       "editComputer": "Sửa máy tính",
       "save": "Lưu",
       "removeComputer": "Gỡ máy tính",
-      "updateStepsDesktop": "Trên máy tính, mở Orca và kiểm tra cập nhật."
+      "updateStepsDesktop": "Trên máy tính, mở OrcaVIP và kiểm tra cập nhật."
     },
     "updates": {
       "cliFailedTitle": "Cập nhật {{product}} thất bại",
@@ -343,17 +343,17 @@
       "title": "Bản cập nhật",
       "updateAll": "Cập nhật tất cả",
       "doneNote": "Các mục đã cập nhật sẽ rời danh sách khi bạn mở lại màn hình này.",
-      "orca": "Orca",
+      "orca": "OrcaVIP",
       "updatingTo": "Đang cập nhật lên {{version}}…",
       "hide": "Ẩn",
       "version": "Phiên bản",
-      "updateOrca": "Cập nhật Orca",
-      "restarting": "Đang khởi động lại Orca trên {{host}}…",
+      "updateOrca": "Cập nhật OrcaVIP",
+      "restarting": "Đang khởi động lại OrcaVIP trên {{host}}…",
       "notBack": "{{host}} chưa hoạt động trở lại",
       "mayStillInstall": "Có thể vẫn đang cài đặt.",
       "checkAgain": "Kiểm tra lại",
       "couldntUpdate": "Không cập nhật được",
-      "restartOrca": "Khởi động lại Orca",
+      "restartOrca": "Khởi động lại OrcaVIP",
       "downloading": "Đang tải xuống",
       "percent": "{{percent}}%",
       "download": "Tải xuống",
@@ -362,48 +362,48 @@
       "failedPolicy": "Chính sách cập nhật của bạn không cho phép bản cập nhật này.",
       "failedServerPolicy": "Chính sách của quản trị viên server này không cho phép bản cập nhật này.",
       "failedVersionMismatch": "Bản cập nhật đã tải bị thay đổi trước khi cài. Kiểm tra lại trước khi thử lại.",
-      "failedRuntimeChanged": "Orca đã khởi động lại sau lần kiểm tra. Kiểm tra lại trước khi thử lại.",
+      "failedRuntimeChanged": "OrcaVIP đã khởi động lại sau lần kiểm tra. Kiểm tra lại trước khi thử lại.",
       "failedGone": "Máy tính không còn cung cấp bản cập nhật này.",
       "failedDownload": "Quá trình tải xuống bị gián đoạn.",
       "failedTimeout": "Máy tính ngừng phản hồi về bản cập nhật.",
       "failedOffline": "Mất kết nối với máy tính.",
-      "impactUnknown": "Không kiểm tra được đang có gì chạy ở đó. Agent và terminal do chính Orca chạy sẽ dừng.",
+      "impactUnknown": "Không kiểm tra được đang có gì chạy ở đó. Agent và terminal do chính OrcaVIP chạy sẽ dừng.",
       "willRestart": "Sẽ khởi động lại",
       "moreRestart": "Thêm {{number}}",
       "chat": "Chat",
       "terminals_one": "{{count}} terminal",
       "terminals_other": "{{count}} terminal",
       "upToDate": "Đã mới nhất",
-      "alreadyCurrent": "Orca đã là bản mới nhất",
+      "alreadyCurrent": "OrcaVIP đã là bản mới nhất",
       "olderThanClient": "Cũ hơn ứng dụng này",
       "olderThanHost": "Cũ hơn {{host}}",
       "serverUpdateAnyway": "Vẫn cập nhật {{server}}?",
       "updateAnyway": "Vẫn cập nhật",
       "notNow": "Để sau",
       "updateAnywayLegacyChats": "Chat và terminal hiện tại có thể tiếp tục chạy. Server cũ này có thể làm gián đoạn tin nhắn gửi trong lúc cập nhật. Đợi cập nhật xong rồi gửi tiếp.",
-      "updateAnywayUncounted": "Orca không đếm được terminal trên host này. Chỉ cập nhật nếu không có terminal daemon nào chạy ở đó, và mọi terminal do chính server của Orca chạy sẽ kết thúc.",
-      "updateAnywayCounted": "Đang có terminal chạy trên host này. Chúng vẫn chạy trong lúc cập nhật, và các khung sẽ kết nối lại khi server của Orca khởi động lại.",
+      "updateAnywayUncounted": "OrcaVIP không đếm được terminal trên host này. Chỉ cập nhật nếu không có terminal daemon nào chạy ở đó, và mọi terminal do chính server của OrcaVIP chạy sẽ kết thúc.",
+      "updateAnywayCounted": "Đang có terminal chạy trên host này. Chúng vẫn chạy trong lúc cập nhật, và các khung sẽ kết nối lại khi server của OrcaVIP khởi động lại.",
       "serverUpdatedTo": "{{server}} đã cập nhật lên {{version}}",
       "sshTerminal": "Terminal SSH",
       "updateComputerFirst": "Cập nhật {{computer}} trước",
       "updateInstructions": "Hướng dẫn cập nhật:",
       "failure": {
-        "restartToInstallFailedMac": "Không khởi động lại được để cài bản cập nhật. Thóat rồi mở lại Orca, sau đó thử lại.",
-        "installerStartFailed": "Không chạy được trình cài đặt bản cập nhật. Orca vẫn đang mở.",
-        "runningInstancesCheckFailed": "Không kiểm tra được các phiên bản Orca khác đang chạy. Orca vẫn đang mở. Thử lại. Nếu vẫn lỗi, đóng các cửa sổ Orca khác và các server orca serve chạy nền, rồi thoát Orca để bản cập nhật được cài khi thoát. Sau đó mở lại Orca.",
-        "serveRestartPrepareFailed": "Không chuẩn bị được việc khởi động lại server có giám sát. Orca vẫn đang chạy.",
-        "serveNotSupervised": "Tiến trình orca serve này không được khởi chạy bởi trình giám sát hỗ trợ cập nhật. Giữ nó chạy và cập nhật Orca qua trình quản lý dịch vụ.",
+        "restartToInstallFailedMac": "Không khởi động lại được để cài bản cập nhật. Thóat rồi mở lại OrcaVIP, sau đó thử lại.",
+        "installerStartFailed": "Không chạy được trình cài đặt bản cập nhật. OrcaVIP vẫn đang mở.",
+        "runningInstancesCheckFailed": "Không kiểm tra được các phiên bản OrcaVIP khác đang chạy. OrcaVIP vẫn đang mở. Thử lại. Nếu vẫn lỗi, đóng các cửa sổ OrcaVIP khác và các server orca serve chạy nền, rồi thoát OrcaVIP để bản cập nhật được cài khi thoát. Sau đó mở lại OrcaVIP.",
+        "serveRestartPrepareFailed": "Không chuẩn bị được việc khởi động lại server có giám sát. OrcaVIP vẫn đang chạy.",
+        "serveNotSupervised": "Tiến trình orca serve này không được khởi chạy bởi trình giám sát hỗ trợ cập nhật. Giữ nó chạy và cập nhật OrcaVIP qua trình quản lý dịch vụ.",
         "serveUpdateIncomplete": "Cập nhật server chưa hoàn tất: {{reason}}"
       }
     },
     "updateNotice": {
-      "toast": "Cần Orca mới hơn trên {{host}}",
+      "toast": "Cần OrcaVIP mới hơn trên {{host}}",
       "update": "Cập nhật",
       "howToUpdate": "Cách cập nhật",
-      "title": "Cập nhật Orca trên {{host}}"
+      "title": "Cập nhật OrcaVIP trên {{host}}"
     },
     "removalRefusal": {
-      "useAppHostList": "Gỡ host này khỏi danh sách host trong ứng dụng Orca."
+      "useAppHostList": "Gỡ host này khỏi danh sách host trong ứng dụng OrcaVIP."
     },
     "routeNotice": {
       "worktreeMissing": "Workspace đó không còn trên host này."
@@ -417,7 +417,7 @@
       "stepProgress": "Bước {{step}}/{{total}}"
     },
     "notifications": {
-      "description": "Nhận cảnh báo agent ngay cả khi ứng dụng đã đóng. Gửi qua dịch vụ push của Orca và Apple hoặc Google."
+      "description": "Nhận cảnh báo agent ngay cả khi ứng dụng đã đóng. Gửi qua dịch vụ push của OrcaVIP và Apple hoặc Google."
     },
     "pairConfirm": {
       "pairingFailed": "Ghép nối thất bại: {{error}}",
@@ -431,7 +431,7 @@
       "keyFingerprintLabel": "Vân tay khóa"
     },
     "pairScan": {
-      "invalidQrCode": "Không phải mã QR Orca hợp lệ",
+      "invalidQrCode": "Không phải mã QR OrcaVIP hợp lệ",
       "invalidPairingCode": "Mã ghép nối không hợp lệ — sao chép từ máy tính và dán lại",
       "pairingFailed": "Ghép nối thất bại: {{error}}",
       "openSettings": "Mở Cài đặt",
@@ -439,14 +439,14 @@
       "pasteCodeMessage": "Sao chép mã hiển thị dưới QR trên máy tính của bạn.",
       "pasteCodePlaceholder": "orca://pair?code=... or paste the code",
       "connecting": "Đang kết nối…",
-      "runtimeAccessLink": "Liên kết này dành cho một app Orca khác. Quét mã trong Cài đặt → Mobile trên máy tính, hoặc chạy orca pair --mobile trên server.",
+      "runtimeAccessLink": "Liên kết này dành cho một app OrcaVIP khác. Quét mã trong Cài đặt → Mobile trên máy tính, hoặc chạy orca pair --mobile trên server.",
       "couldNotPair": "Không ghép nối được",
       "pasteCode": "Dán mã",
       "retry": "Thử lại",
       "cameraOff": "Camera đang tắt",
       "allowCameraOrPaste": "Cho phép camera để quét, hoặc dán mã.",
       "allowCamera": "Cho phép camera",
-      "pointAtCode": "Hướng camera vào mã trong Orca trên máy tính",
+      "pointAtCode": "Hướng camera vào mã trong OrcaVIP trên máy tính",
       "scanCode": "Quét mã",
       "downloadCodeScanned": "Đó là mã tải ứng dụng. Quét mã ghép nối trong Cài đặt → Mobile trên máy tính."
     },
@@ -477,7 +477,7 @@
       "weightMedium": "Trung bình",
       "fontPickerTitle": "Font terminal",
       "fontsOnDevice": "Trên thiết bị này",
-      "fontsIncluded": "Đi kèm Orca",
+      "fontsIncluded": "Đi kèm OrcaVIP",
       "systemMono": "Mono hệ thống",
       "defaultFont": "Mặc định",
       "resetFont": "Đặt lại cài đặt font",
@@ -511,15 +511,15 @@
   },
   "appMove": {
     "play": {
-      "title": "Orca đã có trên Google Play",
+      "title": "OrcaVIP đã có trên Google Play",
       "description": "Ứng dụng này vẫn hoạt động, nhưng bản cập nhật nay đến từ Google Play. Chuyển đổi mất vài phút.",
-      "installTitle": "Cài Orca từ Google Play",
+      "installTitle": "Cài OrcaVIP từ Google Play",
       "installDescription": "Bạn có thể làm ngay, ở bất cứ đâu.",
       "openGooglePlay": "Mở Google Play",
       "cantUseGooglePlay": "Tôi không dùng được Google Play"
     },
     "download": {
-      "title": "Tải ứng dụng Orca mới",
+      "title": "Tải ứng dụng OrcaVIP mới",
       "description": "Ứng dụng này vẫn hoạt động, nhưng bản cập nhật và vá bảo mật nay qua ứng dụng mới. Chuyển đổi mất vài phút.",
       "installTitle": "Tải ứng dụng mới",
       "installDescription": "Nếu điện thoại yêu cầu, cho phép trình duyệt cài ứng dụng.",
@@ -528,7 +528,7 @@
       "keepThisVersionNote": "Bạn sẽ bỏ lỡ bản vá bảo mật. Chúng tôi sẽ nhắc sau một tuần."
     },
     "pairTitle": "Ghép nối nó với máy tính của bạn",
-    "pairDescription": "Trong Orca trên máy tính, vào Cài đặt → Mobile và quét mã.",
+    "pairDescription": "Trong OrcaVIP trên máy tính, vào Cài đặt → Mobile và quét mã.",
     "deleteTitle": "Xóa ứng dụng này",
     "deleteDescription": "Khi app mới hiển thị agent của bạn. Đến lúc đó, cứ dùng app này.",
     "dataKept": "Agent, chat và workspace được lưu trên máy của bạn, nên bạn sẽ thấy tất cả trong app mới.",
@@ -585,7 +585,7 @@
       "errors": {
         "ownerSilent": "Thiết bị bắt đầu lần đăng nhập này đã ngừng phản hồi.",
         "superseded": "Một thay đổi tài khoản trên host này đã dừng việc đăng nhập. Bắt đầu lại.",
-        "noPrompt": "Lệnh đăng nhập của server không hiện liên kết đăng nhập trong vòng một phút. Cập nhật Orca trên server rồi thử lại.",
+        "noPrompt": "Lệnh đăng nhập của server không hiện liên kết đăng nhập trong vòng một phút. Cập nhật OrcaVIP trên server rồi thử lại.",
         "failed": "Đăng nhập thất bại. Thử lại."
       },
       "titleClaude": "Đăng nhập Claude",
@@ -710,7 +710,7 @@
         "reconnecting": "Đang kết nối lại",
         "authFailed": "Cần ghép nối lại"
       },
-      "sendReport": "Gửi báo cáo cho Orca",
+      "sendReport": "Gửi báo cáo cho OrcaVIP",
       "sendHint": "Đã che thông tin nhạy cảm: không bao giờ gồm nội dung terminal hay thông tin đăng nhập.",
       "connectionLog": "Nhật ký kết nối",
       "pickComputer": "Nhật ký kết nối của {{name}}, chọn máy tính",
@@ -733,17 +733,17 @@
       "title": "Cập nhật workspace"
     },
     "troubleshootCommonIssues": {
-      "allowNotifications": "Kiểm tra cài đặt hệ thống cho phép thông báo Orca và Focus hoặc Không làm phiền đang tắt.",
+      "allowNotifications": "Kiểm tra cài đặt hệ thống cho phép thông báo OrcaVIP và Focus hoặc Không làm phiền đang tắt.",
       "notificationNetwork": "Thử dùng mạng di động hoặc Wi-Fi khác. Nếu cảnh báo đến sau khi chuyển mạng, mạng của bạn có thể đang làm chậm việc gửi.",
       "sameNetwork": "Cả hai thiết bị phải ở trên cùng một mạng LAN (trừ khi kết nối qua Tailscale).",
       "sameSubnet": "Ethernet và WiFi phải cùng subnet.",
       "reconnectWifi": "Thử kết nối lại WiFi trên cả hai thiết bị.",
       "linuxFirewall": "Linux: sudo ufw allow {{port}}",
-      "macosFirewall": "macOS: System Settings → Network → Firewall — cho phép Orca.",
-      "windowsFirewall": "Windows: Defender Firewall → Allow app — bật Orca cho mạng Private.",
+      "macosFirewall": "macOS: System Settings → Network → Firewall — cho phép OrcaVIP.",
+      "windowsFirewall": "Windows: Defender Firewall → Allow app — bật OrcaVIP cho mạng Private.",
       "restrictedNetwork": "Mạng công ty/trường học có thể chặn P2P — thử điểm phát sóng cá nhân.",
-      "openDesktop": "Orca phải đang mở trên máy tính của bạn để nhận kết nối.",
-      "restartDesktop": "Thử khởi động lại Orca — server đồng hành khởi động cùng lúc mở app.",
+      "openDesktop": "OrcaVIP phải đang mở trên máy tính của bạn để nhận kết nối.",
+      "restartDesktop": "Thử khởi động lại OrcaVIP — server đồng hành khởi động cùng lúc mở app.",
       "pairAfterUpdate": "Sau khi cập nhật, bạn có thể cần ghép nối lại bằng mã QR.",
       "wifiSignal": "Kiểm tra cường độ tín hiệu WiFi trên điện thoại của bạn.",
       "retryHost": "Quay lại danh sách host và chạm vào host của bạn để thử lại.",
@@ -756,7 +756,7 @@
       "disableVpn": "Tắt VPN đó hoặc bật split tunneling / \"Allow LAN\".",
       "notificationsIssue": "Không nhận được thông báo",
       "wifiIssue": "Không cùng mạng Wi-Fi",
-      "desktopIssue": "Orca chưa chạy trên máy tính",
+      "desktopIssue": "OrcaVIP chưa chạy trên máy tính",
       "timeoutIssue": "Kết nối hết thời gian chờ",
       "tailscaleIssue": "Tailscale không kết nối tới được",
       "vpnIssue": "Đang bật một VPN khác",
@@ -842,23 +842,23 @@
       "beforeBoundary": "Trước {{boundary}}: {{likelyCause}}",
       "relayResumeRejected": "Relay đã từ chối thông tin tiếp tục đã lưu.",
       "relayUnavailable": "Dịch vụ relay tạm thời không khả dụng.",
-      "relayUnavailableRetry": "Dịch vụ relay tạm thời không khả dụng và yêu cầu Orca thử lại sau {{delay}}.",
-      "keepOpenRetryAuto": "Giữ Orca mở; việc khôi phục sẽ tự thử lại.",
+      "relayUnavailableRetry": "Dịch vụ relay tạm thời không khả dụng và yêu cầu OrcaVIP thử lại sau {{delay}}.",
+      "keepOpenRetryAuto": "Giữ OrcaVIP mở; việc khôi phục sẽ tự thử lại.",
       "suspendedDial": "Thời hạn kết nối được báo trễ; có thể ứng dụng đã bị tạm ngưng.",
-      "suspendedDialNextStep": "Orca đang gọi lại để kiểm tra kết nối. Giữ ứng dụng mở trong lúc thử lại.",
+      "suspendedDialNextStep": "OrcaVIP đang gọi lại để kiểm tra kết nối. Giữ ứng dụng mở trong lúc thử lại.",
       "connectedHost": "Host đã kết nối",
       "livenessTimeout": "{{path}} ngừng phản hồi các lần kiểm tra trạng thái đã xác thực.",
-      "livenessTimeoutNextStep": "Orca đã đóng phiên cũ và bắt đầu khôi phục.",
+      "livenessTimeoutNextStep": "OrcaVIP đã đóng phiên cũ và bắt đầu khôi phục.",
       "relaySessionFailed": "Phiên Relay đang dùng bị đóng ngoài dự kiến.",
-      "relaySessionFailedNextStep": "Orca đã bắt đầu khôi phục Relay; lịch sử sự kiện có lý do cell đóng.",
+      "relaySessionFailedNextStep": "OrcaVIP đã bắt đầu khôi phục Relay; lịch sử sự kiện có lý do cell đóng.",
       "authRejected": "Máy tính đã từ chối thiết bị này khi xác thực.",
       "authRejectedNextStep": "Xác nhận thiết bị vẫn còn ghép nối; ghép nối lại nếu vẫn bị từ chối.",
       "tailscaleTimeout": "Điểm kết nối Tailscale đã lưu không trả lời trước khi hết thời gian chờ.",
       "directTimeout": "Điểm kết nối trực tiếp đã lưu không trả lời trước khi hết thời gian chờ.",
-      "relayRecoveryInProgress": "Đang khôi phục Relay; giữ Orca mở trong lúc thử lại.",
+      "relayRecoveryInProgress": "Đang khôi phục Relay; giữ OrcaVIP mở trong lúc thử lại.",
       "checkNetworkAndDesktop": "Kiểm tra mạng nội bộ/VPN và bảo đảm máy tính đang thức.",
-      "handshakeTimeout": "Đã mở được điểm kết nối, nhưng bắt tay mã hóa của Orca chưa hoàn tất.",
-      "handshakeTimeoutNextStep": "Bảo đảm máy tính chạy phiên bản Orca tương thích rồi thử lại.",
+      "handshakeTimeout": "Đã mở được điểm kết nối, nhưng bắt tay mã hóa của OrcaVIP chưa hoàn tất.",
+      "handshakeTimeoutNextStep": "Bảo đảm máy tính chạy phiên bản OrcaVIP tương thích rồi thử lại.",
       "relayPending": "Đã chọn khôi phục qua Relay, nhưng chưa ghi nhận lỗi cụ thể hơn.",
       "relayPendingNextStep": "Giữ trang này mở trong lúc ghi sự kiện khôi phục tiếp theo.",
       "unknown": "Không thể xác định một nguyên nhân lỗi duy nhất từ các sự kiện đã ghi.",
@@ -866,13 +866,13 @@
       "pathTailscaleDirect": "Tailscale/trực tiếp",
       "pathLanDirect": "LAN/trực tiếp",
       "relayHostOffline": "Relay đã trả lời, nhưng máy tính chưa kết nối tới nó (mã đóng {{code}}, host ngoại tuyến).",
-      "relayHostOfflineNextStep": "Kiểm tra máy tính đang thức, Orca đang chạy và đã đăng nhập Orca Cloud.",
+      "relayHostOfflineNextStep": "Kiểm tra máy tính đang thức, OrcaVIP đang chạy và đã đăng nhập OrcaVIP Cloud.",
       "relayCredentialRefused": "Relay đã từ chối thông tin đăng nhập relay của thiết bị này (mã đóng {{code}}).",
       "relayCredentialRefusedNextStep": "Kết nối một lần trên mạng của máy tính để làm mới quyền truy cập Relay, hoặc ghép nối lại.",
       "relayUnreachable": "Điện thoại không kết nối tới được Relay cell (mã đóng truyền tải {{code}}).",
       "relayUnreachableNextStep": "Kiểm tra kết nối mạng của điện thoại; việc khôi phục Relay sẽ tự thử lại.",
       "relayDialClosedRetry": "Relay đã đóng cuộc gọi với mã {{code}}; sẽ thử khôi phục lại.",
-      "relayDialClosedNextStep": "Giữ Orca mở trong lúc Relay thử khôi phục.",
+      "relayDialClosedNextStep": "Giữ OrcaVIP mở trong lúc Relay thử khôi phục.",
       "repairPhone": "Ghép nối lại điện thoại này.",
       "relayDialBeforeCell": "Gọi Relay thất bại trước khi cell trả lời."
     },
@@ -884,13 +884,13 @@
   },
   "dictation": {
     "setup": {
-      "serverUpdateRequired": "Cập nhật Orca trên server này để dùng đọc chính tả bằng giọng nói.",
-      "alreadyActive": "Đọc chính tả đã đang được dùng trên máy tính hoặc một điện thoại khác. Cập nhật Orca trên máy tính để đọc chính tả từ nhiều thiết bị cùng lúc.",
+      "serverUpdateRequired": "Cập nhật OrcaVIP trên server này để dùng đọc chính tả bằng giọng nói.",
+      "alreadyActive": "Đọc chính tả đã đang được dùng trên máy tính hoặc một điện thoại khác. Cập nhật OrcaVIP trên máy tính để đọc chính tả từ nhiều thiết bị cùng lúc.",
       "sessionLimit": "Có quá nhiều thiết bị đang đọc chính tả trên máy này. Thử lại khi một thiết bị hoàn tất.",
       "modelBusy": "Một thiết bị khác đang đọc chính tả với model giọng nói khác. Thử lại khi nó hoàn thành.",
       "repairRequired": "Ghép nối lại điện thoại này với máy tính để dùng đọc chính tả.",
       "sessionLost": "Đọc chính tả đã mất kết nối với máy tính. Thử lại.",
-      "desktopUpdateRequired": "Cập nhật ứng dụng Orca máy tính đã ghép nối để dùng cài đặt giọng nói điện thoại.",
+      "desktopUpdateRequired": "Cập nhật ứng dụng OrcaVIP máy tính đã ghép nối để dùng cài đặt giọng nói điện thoại.",
       "loadFailed": "Không thể tải model đọc chính tả",
       "downloadFailed": "Không thể bắt đầu tải xuống",
       "deleteFailed": "Không thể xóa model",
@@ -964,14 +964,14 @@
   },
   "home": {
     "appUpdateCard": {
-      "title": "Orca {{version}} đã có",
-      "updateAccessibilityLabel": "Orca {{version}} đã có, chạm để cập nhật",
-      "dismissAccessibilityLabel": "Bỏ qua bản cập nhật Orca {{version}}",
+      "title": "OrcaVIP {{version}} đã có",
+      "updateAccessibilityLabel": "OrcaVIP {{version}} đã có, chạm để cập nhật",
+      "dismissAccessibilityLabel": "Bỏ qua bản cập nhật OrcaVIP {{version}}",
       "update": "Cập nhật"
     },
     "emptyState": {
       "connectComputer": "Kết nối máy tính của bạn",
-      "openSettingsMobile": "Mở Orca trên máy tính, rồi vào Cài đặt → Mobile."
+      "openSettingsMobile": "Mở OrcaVIP trên máy tính, rồi vào Cài đặt → Mobile."
     },
     "listFooter": {
       "openTasksOn": "Mở Tác vụ trên"
@@ -983,7 +983,7 @@
       "pairingCheckFailed": "Không thể kiểm tra ghép nối",
       "tryAgain": "Vui lòng thử lại.",
       "removeComputerFailed": "Không gỡ được máy tính",
-      "sameNetworkOnly": "Kết nối qua cùng mạng Wi-Fi hoặc Tailscale. Để kết nối từ mọi nơi, đăng nhập Orca trên máy tính rồi ghép nối lại.",
+      "sameNetworkOnly": "Kết nối qua cùng mạng Wi-Fi hoặc Tailscale. Để kết nối từ mọi nơi, đăng nhập OrcaVIP trên máy tính rồi ghép nối lại.",
       "removeComputerTitle": "Gỡ máy tính",
       "removeComputerMessage": "Gỡ “{{name}}”? Bạn có thể ghép nối lại sau."
     },
@@ -1033,15 +1033,15 @@
       "active": "Đang hoạt động",
       "emptyTitle": "Chưa có mức dùng",
       "pairComputer": "Ghép nối máy tính để xem mức sử dụng tài khoản agent.",
-      "addAccountsOnComputer": "Thêm tài khoản trong Orca trên máy tính, ở Cài đặt → Accounts.",
+      "addAccountsOnComputer": "Thêm tài khoản trong OrcaVIP trên máy tính, ở Cài đặt → Accounts.",
       "openComputerAccountsHint": "Mở tài khoản của máy tính này"
     },
     "bots": {
       "noBotsTitle": "Chưa có bot",
-      "offOneBody": "Để bật, mở Orca trên {{host}} và vào Cài đặt › Bots › Bật bots.",
-      "offServerBody": "Để bật, mở Orca trên {{desktop}} và vào Cài đặt › Bots › Bật bots trên {{host}}.",
+      "offOneBody": "Để bật, mở OrcaVIP trên {{host}} và vào Cài đặt › Bots › Bật bots.",
+      "offServerBody": "Để bật, mở OrcaVIP trên {{desktop}} và vào Cài đặt › Bots › Bật bots trên {{host}}.",
       "offManyTitle": "Bots đang tắt trên máy tính của bạn",
-      "offManyBody": "Để bật, mở Orca trên từng máy tính và vào Cài đặt › Bots › Bật bots.",
+      "offManyBody": "Để bật, mở OrcaVIP trên từng máy tính và vào Cài đặt › Bots › Bật bots.",
       "waits": {
         "questions_one": "{{count}} câu hỏi",
         "questions_other": "{{count}} câu hỏi",
@@ -1178,12 +1178,12 @@
       "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "Tệp đã bỏ qua không kiểm tra đầy đủ được",
       "removeTitle": "Gỡ workspace",
-      "removeFolderMessage": "Gỡ \"{{name}}\" khỏi Orca? Thư mục trên đĩa được giữ lại."
+      "removeFolderMessage": "Gỡ \"{{name}}\" khỏi OrcaVIP? Thư mục trên đĩa được giữ lại."
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "Xóa \"{{name}}\" ({{branch}})?",
-      "deleteDestroysEnvironment": "Việc này cũng hủy môi trường \"{{environment}}\" Orca đã tạo cho nó, cùng mọi công việc chưa commit và terminal đang chạy trên đó.",
-      "deleteKeepsEnvironment": "Môi trường \"{{environment}}\" mà Orca tạo cho nó vẫn chạy: recipe của nó không có bước hủy.",
+      "deleteDestroysEnvironment": "Việc này cũng hủy môi trường \"{{environment}}\" OrcaVIP đã tạo cho nó, cùng mọi công việc chưa commit và terminal đang chạy trên đó.",
+      "deleteKeepsEnvironment": "Môi trường \"{{environment}}\" mà OrcaVIP tạo cho nó vẫn chạy: recipe của nó không có bước hủy.",
       "sleep": "Ngủ",
       "unpin": "Bỏ ghim",
       "pin": "Ghim",
@@ -1213,7 +1213,7 @@
       "checksPassing": "Check: Đạt",
       "checksFailing": "Check: Thất bại",
       "checksPending": "Check: Đang chờ",
-      "createdFromCli": "Được tạo từ Orca CLI",
+      "createdFromCli": "Được tạo từ OrcaVIP CLI",
       "createdByNamedAutomation": "Được tạo bởi tự động hóa “{{name}}”",
       "createdByAutomation": "Được tạo bởi tự động hóa",
       "openLinkWithTitle": "Mở {{label}}, {{title}}",
@@ -1299,7 +1299,7 @@
       "hostNotFound": "Không tìm thấy host"
     },
     "serverOwnPairing": {
-      "updateDesktop": "Cập nhật Orca trên {{desktop}} để {{server}} luôn kết nối được.",
+      "updateDesktop": "Cập nhật OrcaVIP trên {{desktop}} để {{server}} luôn kết nối được.",
       "failed": "Không kết nối được tới {{server}}. Thử lại khi {{desktop}} đang thức.",
       "thisServer": "server này",
       "keepReachable": "Giữ {{server}} luôn kết nối được",
@@ -1318,7 +1318,7 @@
   "webShell": {
     "shellStateScreen": {
       "isolationUnavailable": "WebView của thiết bị này quá cũ để mở workspace an toàn.",
-      "isolationUnavailableAndroid": "Orca cần Android System WebView hoặc Chrome 99 trở lên. Cập nhật từ Cửa hàng Play, hoặc chọn bản mới hơn trong Tùy chọn cho nhà phát triển > Triển khai WebView.",
+      "isolationUnavailableAndroid": "OrcaVIP cần Android System WebView hoặc Chrome 99 trở lên. Cập nhật từ Cửa hàng Play, hoặc chọn bản mới hơn trong Tùy chọn cho nhà phát triển > Triển khai WebView.",
       "webViewInUse": "Thiết bị này có {{name}} {{version}}.",
       "downloadFailed": "Không tải được ứng dụng mới nhất từ host này.",
       "hostProfileUnreadable": "Không thể đọc host này trên thiết bị của bạn. Thử lại.",
@@ -1331,7 +1331,7 @@
       "checkingHost": "Đang kiểm tra host",
       "downloadingLatestApp": "Đang tải ứng dụng mới nhất",
       "downloadProgressFromHost": "từ {{host}} · {{progress}}",
-      "sameBuildFailed": "Máy tính của bạn vẫn đang cung cấp bản dựng ứng dụng cũ. Cập nhật Orca trên máy tính hoặc xem chẩn đoán.",
+      "sameBuildFailed": "Máy tính của bạn vẫn đang cung cấp bản dựng ứng dụng cũ. Cập nhật OrcaVIP trên máy tính hoặc xem chẩn đoán.",
       "generationUnreadableDetail": "Không đọc được tệp ứng dụng đã lưu đệm.",
       "pageFaultDetail": "Ứng dụng gặp lỗi khi mở.",
       "documentLoadTimeoutDetail": "Ứng dụng tải quá lâu.",
@@ -1340,9 +1340,9 @@
       "diagnostics": "Chẩn đoán"
     },
     "pageRouteUnavailable": {
-      "updateTitle": "Cập nhật Orca",
-      "updateMessage": "Màn hình này cần Orca mới hơn trên điện thoại hoặc trên {{host}}.",
-      "updateMessageNoHost": "Màn hình này cần Orca mới hơn.",
+      "updateTitle": "Cập nhật OrcaVIP",
+      "updateMessage": "Màn hình này cần OrcaVIP mới hơn trên điện thoại hoặc trên {{host}}.",
+      "updateMessageNoHost": "Màn hình này cần OrcaVIP mới hơn.",
       "serverTitle": "Không kết nối được tới server này",
       "serverMessage": "Điện thoại không kết nối tới được server của workspace này qua {{host}}.",
       "updateFeature": "Màn hình này cần phiên bản mới hơn."
@@ -1351,12 +1351,12 @@
       "megabytes": "{{received}} / {{total}} MB"
     },
     "iosTooOld": {
-      "update": "Orca cần iOS {{version}} trở lên. Cập nhật trong Cài đặt > Cài đặt chung > Cập nhật phần mềm.",
-      "cannotUpdate": "Orca cần iOS {{version}} trở lên, nhưng thiết bị này không cài được.",
-      "noUpdateOffered": "Nếu không có bản cập nhật nào, Orca không chạy được trên thiết bị này."
+      "update": "OrcaVIP cần iOS {{version}} trở lên. Cập nhật trong Cài đặt > Cài đặt chung > Cập nhật phần mềm.",
+      "cannotUpdate": "OrcaVIP cần iOS {{version}} trở lên, nhưng thiết bị này không cài được.",
+      "noUpdateOffered": "Nếu không có bản cập nhật nào, OrcaVIP không chạy được trên thiết bị này."
     },
     "shellTooOld": {
-      "title": "Cập nhật Orca để mở workspace này",
+      "title": "Cập nhật OrcaVIP để mở workspace này",
       "body": "Phiên bản ứng dụng này không mở được workspace đã tải về."
     }
   },
@@ -1387,7 +1387,7 @@
       "notWhileViewing": "Trừ workspace tôi đang xem"
     },
     "desktopChannel": {
-      "silentName": "Thông báo im lặng của Orca",
+      "silentName": "Thông báo im lặng của OrcaVIP",
       "name": "Thông báo trên máy tính"
     }
   },
@@ -1402,7 +1402,7 @@
       "notNow": "Để sau",
       "skipNotifications": "Bỏ qua thông báo lúc này",
       "sessionViewLine": "Bạn có thể đổi bất cứ lúc nào trong Cài đặt → Chat.",
-      "notificationsLine": "Dịch vụ thông báo đẩy của Orca báo cho điện thoại này khi agent làm xong hoặc cần bạn lúc máy tính không dùng tới."
+      "notificationsLine": "Dịch vụ thông báo đẩy của OrcaVIP báo cho điện thoại này khi agent làm xong hoặc cần bạn lúc máy tính không dùng tới."
     },
     "notificationOnboardingPreview": {
       "codexFinished": "Codex đã kết thúc",
@@ -1415,9 +1415,9 @@
   "connection": {
     "connectionHealth": {
       "signInRequired": "Cần đăng nhập trên {{host}}",
-      "signInDetail": "Đăng nhập Orca trên máy tính để kết nối lại",
+      "signInDetail": "Đăng nhập OrcaVIP trên máy tính để kết nối lại",
       "hostOffline": "{{host}} đang ngoại tuyến",
-      "hostOfflineDetail": "Kiểm tra xem nó còn thức, Orca đang chạy và bạn đã đăng nhập",
+      "hostOfflineDetail": "Kiểm tra xem nó còn thức, OrcaVIP đang chạy và bạn đã đăng nhập",
       "relayAccessRefused": "Relay từ chối quyền truy cập cho {{host}}",
       "relayAccessRefreshDetail": "Kết nối một lần trên mạng của {{host}} để làm mới quyền truy cập Relay, hoặc ghép nối lại",
       "rePairDetail": "Ghép nối lại với máy tính để bàn",
@@ -1486,10 +1486,10 @@
       "permission": "Cần chú ý"
     },
     "hostWorkspaceListStates": {
-      "checkHost": "Kiểm tra máy tính của bạn còn thức và Orca đang chạy",
+      "checkHost": "Kiểm tra máy tính của bạn còn thức và OrcaVIP đang chạy",
       "loadFailed": "Không tải được workspace",
       "pairingRefused": "Ghép nối bị từ chối",
-      "pairAgain": "Ghép nối lại từ Orca trên máy tính.",
+      "pairAgain": "Ghép nối lại từ OrcaVIP trên máy tính.",
       "clearFilters": "Xóa bộ lọc",
       "noFilterMatches": "Không có workspace nào khớp bộ lọc",
       "empty": "Không có workspace",
@@ -1505,9 +1505,9 @@
     "desktopWslHostNotice": {
       "yourComputer": "máy tính của bạn",
       "distroHost": "Distro WSL {{distro}}",
-      "stopped": "Không dùng được các dự án trên {{host}}: distro đã dừng. Mở Orca trên {{computer}} để khởi động.",
-      "updateNeeded": "Không dùng được các dự án trên {{host}}: server Orca của nó cần cập nhật. Mở Orca trên {{computer}} để cập nhật.",
-      "notConnected": "Không dùng được các dự án trên {{host}}: {{computer}} chưa kết nối tới nó. Mở Orca trên {{computer}} để kết nối."
+      "stopped": "Không dùng được các dự án trên {{host}}: distro đã dừng. Mở OrcaVIP trên {{computer}} để khởi động.",
+      "updateNeeded": "Không dùng được các dự án trên {{host}}: server OrcaVIP của nó cần cập nhật. Mở OrcaVIP trên {{computer}} để cập nhật.",
+      "notConnected": "Không dùng được các dự án trên {{host}}: {{computer}} chưa kết nối tới nó. Mở OrcaVIP trên {{computer}} để kết nối."
     },
     "workspaceListSections": {
       "pinned": "Đã ghim",
@@ -1543,7 +1543,7 @@
       "repair": "Ghép nối lại"
     },
     "desktopLinkPairing": {
-      "message": "Điện thoại này được ghép nối bằng liên kết của một ứng dụng Orca khác nên các chat bị ẩn. Ghép nối lại bằng mã trong Cài đặt → Mobile trên máy tính, hoặc chạy orca pair --mobile trên server.",
+      "message": "Điện thoại này được ghép nối bằng liên kết của một ứng dụng OrcaVIP khác nên các chat bị ẩn. Ghép nối lại bằng mã trong Cài đặt → Mobile trên máy tính, hoặc chạy orca pair --mobile trên server.",
       "repair": "Ghép nối lại",
       "title": "Chat đang bị ẩn trên điện thoại này"
     },
@@ -1585,7 +1585,7 @@
     },
     "jiraConnectPrompt": {
       "credentialUnreadable": "Jira đã lưu nhưng không đọc được: {{credentialError}}",
-      "connectHint": "Thêm site Jira của bạn trong Orca máy tính tại Cài đặt → Tích hợp, rồi kiểm tra lại.",
+      "connectHint": "Thêm site Jira của bạn trong OrcaVIP máy tính tại Cài đặt → Tích hợp, rồi kiểm tra lại.",
       "checkAgain": "Kiểm tra lại"
     },
     "dictationSetupSheet": {
@@ -1810,20 +1810,20 @@
       "where": "Ở đâu"
     },
     "protocolBlockScreen": {
-      "updateMobileTitle": "Cập nhật Orca Mobile",
+      "updateMobileTitle": "Cập nhật OrcaVIP Mobile",
       "refreshWorkspaceTitle": "Làm mới workspace điện thoại",
       "refreshWorkspaceBody": "Workspace đã cache cho host này cũ hơn host mong đợi. Kết nối lại host này để tải bản hiện tại.",
-      "desktopUpdateFeature": "Điện thoại này cần Orca mới hơn ở đó. Trên máy tính, mở Orca và kiểm tra cập nhật.",
-      "mobileTooOldAppStore": "Host này cần app Orca Mobile mới hơn. Cập nhật Orca Mobile từ App Store rồi thử lại host này.",
-      "mobileTooOldGooglePlay": "Host này cần app Orca Mobile mới hơn. Cập nhật Orca Mobile từ Google Play rồi thử lại host này.",
-      "mobileTooOldGitHubReleases": "Host này cần app Orca Mobile mới hơn. Cập nhật Orca Mobile từ GitHub Releases rồi thử lại host này.",
-      "workspaceNeedsUpdateAppStore": "Workspace di động của host này cần app Orca Mobile mới hơn. Cập nhật Orca Mobile từ App Store rồi thử lại host này.",
-      "workspaceNeedsUpdateGooglePlay": "Workspace di động của host này cần app Orca Mobile mới hơn. Cập nhật Orca Mobile từ Google Play rồi thử lại host này.",
-      "workspaceNeedsUpdateGitHubReleases": "Workspace di động của host này cần app Orca Mobile mới hơn. Cập nhật Orca Mobile từ GitHub Releases rồi thử lại host này.",
+      "desktopUpdateFeature": "Điện thoại này cần OrcaVIP mới hơn ở đó. Trên máy tính, mở OrcaVIP và kiểm tra cập nhật.",
+      "mobileTooOldAppStore": "Host này cần app OrcaVIP Mobile mới hơn. Cập nhật OrcaVIP Mobile từ App Store rồi thử lại host này.",
+      "mobileTooOldGooglePlay": "Host này cần app OrcaVIP Mobile mới hơn. Cập nhật OrcaVIP Mobile từ Google Play rồi thử lại host này.",
+      "mobileTooOldGitHubReleases": "Host này cần app OrcaVIP Mobile mới hơn. Cập nhật OrcaVIP Mobile từ GitHub Releases rồi thử lại host này.",
+      "workspaceNeedsUpdateAppStore": "Workspace di động của host này cần app OrcaVIP Mobile mới hơn. Cập nhật OrcaVIP Mobile từ App Store rồi thử lại host này.",
+      "workspaceNeedsUpdateGooglePlay": "Workspace di động của host này cần app OrcaVIP Mobile mới hơn. Cập nhật OrcaVIP Mobile từ Google Play rồi thử lại host này.",
+      "workspaceNeedsUpdateGitHubReleases": "Workspace di động của host này cần app OrcaVIP Mobile mới hơn. Cập nhật OrcaVIP Mobile từ GitHub Releases rồi thử lại host này.",
       "openAppStore": "Mở App Store",
       "openGooglePlay": "Mở Google Play",
       "openGitHubReleases": "Mở GitHub Releases",
-      "getVersion": "Tải Orca {{version}}",
+      "getVersion": "Tải OrcaVIP {{version}}",
       "refreshRecoveryNote": "Nếu thông báo này vẫn còn, gỡ host này và ghép nối lại.",
       "updateRecoveryNote": "Đã cập nhật rồi? Quay lại Hosts và làm mới kết nối. Nếu thông báo này vẫn còn, gỡ host này và ghép nối lại.",
       "backToHosts": "Quay lại hosts"
@@ -2101,15 +2101,15 @@
         "switch": "Đăng chat này lên Slack",
         "delete": "Xóa khỏi Slack",
         "channel": "Cũng đăng lên thread {{channel}}",
-        "detailChannel": "Tin nhắn của bạn và trả lời của {{bot}}. Mọi người trong {{channel}} đều thấy. Lệnh gọi công cụ và worker chỉ ở trong Orca.",
-        "detailExternal": "Tin nhắn của bạn và trả lời của {{bot}}. Mọi người trong {{channel}} đều thấy, kể cả người ngoài workspace của bạn. Lệnh gọi công cụ và worker chỉ ở trong Orca.",
+        "detailChannel": "Tin nhắn của bạn và trả lời của {{bot}}. Mọi người trong {{channel}} đều thấy. Lệnh gọi công cụ và worker chỉ ở trong OrcaVIP.",
+        "detailExternal": "Tin nhắn của bạn và trả lời của {{bot}}. Mọi người trong {{channel}} đều thấy, kể cả người ngoài workspace của bạn. Lệnh gọi công cụ và worker chỉ ở trong OrcaVIP.",
         "detailFallback": "Đăng dưới tên {{bot}} kèm tên bạn. Cập nhật trong Slack để đăng dưới tên bạn.",
-        "detailOwnDm": "Tin nhắn của bạn và trả lời của {{bot}}. Chỉ bạn thấy DM này. Lệnh gọi công cụ và worker chỉ ở trong Orca.",
+        "detailOwnDm": "Tin nhắn của bạn và trả lời của {{bot}}. Chỉ bạn thấy DM này. Lệnh gọi công cụ và worker chỉ ở trong OrcaVIP.",
         "detailRemoved": "{{bot}} đã bị xóa khỏi kênh.",
         "detailRemovedFrom": "{{bot}} đã bị xóa khỏi {{channel}}.",
-        "detailSomeonesDm": "Tin nhắn của bạn và trả lời của {{bot}}. Người trong DM này thấy được. Lệnh gọi công cụ và worker chỉ ở trong Orca.",
-        "detailTheirDm": "Tin nhắn của bạn và trả lời của {{bot}}. {{name}} thấy chúng trong DM của họ. Lệnh gọi công cụ và worker chỉ ở trong Orca.",
-        "detailThread": "Tin nhắn của bạn và trả lời của {{bot}}. Mọi người trong kênh đều thấy. Lệnh gọi công cụ và worker chỉ ở trong Orca.",
+        "detailSomeonesDm": "Tin nhắn của bạn và trả lời của {{bot}}. Người trong DM này thấy được. Lệnh gọi công cụ và worker chỉ ở trong OrcaVIP.",
+        "detailTheirDm": "Tin nhắn của bạn và trả lời của {{bot}}. {{name}} thấy chúng trong DM của họ. Lệnh gọi công cụ và worker chỉ ở trong OrcaVIP.",
+        "detailThread": "Tin nhắn của bạn và trả lời của {{bot}}. Mọi người trong kênh đều thấy. Lệnh gọi công cụ và worker chỉ ở trong OrcaVIP.",
         "detailUnavailable": "Thread Slack này đã bị xóa hoặc kênh đã lưu trữ.",
         "failed": "Chưa đăng lên Slack",
         "failedEmpty": "Chưa đăng lên Slack · không có gì để đăng",
@@ -2118,9 +2118,9 @@
         "headingChannel": "Thread Slack trong {{channel}}",
         "headingDm": "DM Slack",
         "headingThread": "Thread Slack",
-        "off": "Chỉ trong Orca",
-        "offNotInChannel": "Chỉ trong Orca · không có trong kênh",
-        "offUnavailable": "Chỉ trong Orca · không dùng được thread",
+        "off": "Chỉ trong OrcaVIP",
+        "offNotInChannel": "Chỉ trong OrcaVIP · không có trong kênh",
+        "offUnavailable": "Chỉ trong OrcaVIP · không dùng được thread",
         "ownDm": "Cũng đăng vào DM của bạn với {{bot}}",
         "posting": "Đang đăng lên Slack…",
         "shortChannel": "Thread {{channel}}",
@@ -2707,7 +2707,7 @@
       "typingFailed": "Chữ gõ không tới được trang"
     },
     "stream": {
-      "updateApp": "Cập nhật ứng dụng Orca để stream tab trình duyệt tại đây.",
+      "updateApp": "Cập nhật ứng dụng OrcaVIP để stream tab trình duyệt tại đây.",
       "hostCannotStream": "Host này không stream được tab trình duyệt tại đây.",
       "checking": "Đang kiểm tra hỗ trợ streaming trình duyệt máy tính.",
       "pageUnavailable": "Trang trình duyệt chưa khả dụng.",
@@ -2721,13 +2721,13 @@
       "connectionNotSecure": "Kết nối không an toàn",
       "certificateNameMismatch": "Chứng chỉ không khớp với {{value0}}.",
       "certificateDateInvalid": "Chứng chỉ của {{value0}} không hợp lệ tại ngày giờ hiện tại.",
-      "certificateAuthorityInvalid": "Orca không tin cậy cơ quan đã cấp chứng chỉ cho {{value0}}.",
-      "certificateVerificationFailed": "Orca không xác minh được chứng chỉ cho {{value0}}.",
+      "certificateAuthorityInvalid": "OrcaVIP không tin cậy cơ quan đã cấp chứng chỉ cho {{value0}}.",
+      "certificateVerificationFailed": "OrcaVIP không xác minh được chứng chỉ cho {{value0}}.",
       "proceedUnsafe": "Vẫn tiếp tục (không an toàn)",
       "connecting": "Đang kết nối…",
       "certificateChallengeExpired": "Phê duyệt chứng chỉ này đã hết hạn. Thử lại trang để yêu cầu cái mới.",
       "certificateChallengeChanged": "Yêu cầu chứng chỉ đã thay đổi. Tải lại trang và xem cảnh báo mới.",
-      "certificateProceedFailed": "Orca không phê duyệt được yêu cầu chứng chỉ này. Tải lại trang rồi thử lại.",
+      "certificateProceedFailed": "OrcaVIP không phê duyệt được yêu cầu chứng chỉ này. Tải lại trang rồi thử lại.",
       "certificateChallengeUnavailable": "Yêu cầu chứng chỉ này không còn khả dụng. Thử lại trang để yêu cầu cái mới.",
       "thisAddress": "địa chỉ này"
     },
@@ -2804,7 +2804,7 @@
       "downloading": "Đang tải {{bytes}} / {{total}}",
       "loading": "Đang tải media...",
       "needsNewerOrca": "Xem trước media cần phiên bản mới hơn.",
-      "updateRequired": "Cập nhật Orca Mobile để phát media trong workspace này",
+      "updateRequired": "Cập nhật OrcaVIP Mobile để phát media trong workspace này",
       "unsupportedCodec": "Không phát được tệp media này. Thiết bị này có thể không hỗ trợ codec của nó.",
       "changed": "Tệp đã thay đổi khi đang tải. Thử xem trước lại"
     },
@@ -2864,7 +2864,7 @@
     },
     "pdfPreview": {
       "openFailed": "Không thể mở PDF này",
-      "updateRequired": "Cập nhật Orca Mobile để mở PDF",
+      "updateRequired": "Cập nhật OrcaVIP Mobile để mở PDF",
       "opening": "Đang mở PDF...",
       "open": "Mở PDF",
       "needsNewerOrca": "Mở PDF cần phiên bản mới hơn.",
@@ -2872,13 +2872,13 @@
     },
     "documentPreview": {
       "openFailed": "Không mở được tài liệu này",
-      "updateRequired": "Cập nhật Orca Mobile để mở tài liệu Office",
+      "updateRequired": "Cập nhật OrcaVIP Mobile để mở tài liệu Office",
       "opening": "Đang mở tài liệu...",
       "open": "Mở tài liệu",
       "needsNewerOrca": "Mở tài liệu Office cần phiên bản mới hơn.",
       "noViewer": "Không có ứng dụng nào trên điện thoại này mở được tài liệu này",
       "tooLarge": "Không mở được tệp lớn hơn 256 MB trên điện thoại",
-      "attachmentNeedsUpdate": "Cập nhật Orca Mobile để mở tệp đính kèm trong chat bằng ứng dụng khác."
+      "attachmentNeedsUpdate": "Cập nhật OrcaVIP Mobile để mở tệp đính kèm trong chat bằng ứng dụng khác."
     },
     "fileExplorerRow": {
       "loading": "Đang tải…",
@@ -2914,7 +2914,7 @@
       "share": "Chia sẻ",
       "shareFailed": "Không chia sẻ được {{name}}",
       "shareTooLarge": "Không chia sẻ được tệp lớn hơn 256 MB từ điện thoại",
-      "shareHostOutdated": "Cập nhật Orca nơi workspace này chạy để chia sẻ tệp",
+      "shareHostOutdated": "Cập nhật OrcaVIP nơi workspace này chạy để chia sẻ tệp",
       "uploadHere": "Tải lên đây",
       "uploadFiles": "Tải tệp lên",
       "noFreeCopyName": "Không còn tên trống cho bản sao của {{name}}"
@@ -3208,8 +3208,8 @@
     },
     "aiVaultResumePreparation": {
       "openInChat": "Cuộc trò chuyện {{agent}} này đang mở trong một chat. Làm mới Lịch sử phiên để mở nó.",
-      "ownershipUnknown": "Orca không xác nhận được ai sở hữu cuộc trò chuyện {{agent}} này. Làm mới Lịch sử phiên rồi thử lại.",
-      "preparationRefused": "Orca không chuẩn bị được cuộc trò chuyện {{agent}} này. Bắt đầu chat mới để tiếp tục.",
+      "ownershipUnknown": "OrcaVIP không xác nhận được ai sở hữu cuộc trò chuyện {{agent}} này. Làm mới Lịch sử phiên rồi thử lại.",
+      "preparationRefused": "OrcaVIP không chuẩn bị được cuộc trò chuyện {{agent}} này. Bắt đầu chat mới để tiếp tục.",
       "prepareFailed": "Không thể chuẩn bị phiên Codex cũ này. Thử tiếp tục lại."
     },
     "floatingWorkspace": {
@@ -3445,7 +3445,7 @@
     "useDiffReviewController": {
       "missingWorktree": "Thiếu worktree",
       "loadFailed": "Không thể tải bản review",
-      "commitMissing": "Cập nhật ứng dụng Orca để mở tệp commit tại đây."
+      "commitMissing": "Cập nhật ứng dụng OrcaVIP để mở tệp commit tại đây."
     },
     "useDiffReviewDiffLoading": {
       "loadFailed": "Không thể tải diff"
@@ -3494,7 +3494,7 @@
     },
     "useCloseActions": {
       "closeFailed": "Không thể đóng tab. Thử lại.",
-      "closeFailedDesktopNotReady": "Không thể đóng tab. Orca trên máy tính của bạn vẫn đang tải. Thử lại sau một lúc.",
+      "closeFailedDesktopNotReady": "Không thể đóng tab. OrcaVIP trên máy tính của bạn vẫn đang tải. Thử lại sau một lúc.",
       "chatNameEmpty": "Tên chat không được để trống",
       "chatRenameChangedElsewhere": "Chat đã được đổi tên ở nơi khác.",
       "chatRenameNotConfirmed": "Thử lại."
@@ -3536,7 +3536,7 @@
       "copyNotesHint": "Sao chép ghi chú thay thế"
     },
     "useStartup": {
-      "wakeAgents": "Mở Orca trên host để đánh thức agent đang ngủ."
+      "wakeAgents": "Mở OrcaVIP trên host để đánh thức agent đang ngủ."
     },
     "useTerminalInput": {
       "clearFailed": "Không thể xóa terminal",
@@ -3588,9 +3588,9 @@
       "backgroundTasksNotStopped": "Các tác vụ nền chưa bị dừng.",
       "answerUnconfirmed": "Câu trả lời đã được ghi lại nhưng agent chưa xác nhận.",
       "pluginInputRequired": "{{agent}} đã dừng vì plugin \"{{plugin}}\" đang chờ nhập liệu trong một ô terminal. Tắt plugin cho phiên chat, hoặc chạy tác vụ trong terminal của {{agent}}.",
-      "hostFault": "Orca gặp sự cố, nên thao tác này không thực hiện được.",
-      "hostFaultTryAgain": "Orca gặp sự cố, nên thao tác này không thực hiện được. Thử lại.",
-      "hostStopped": "{{agent}} mãi không khởi động xong nên Orca đã dừng nó.",
+      "hostFault": "OrcaVIP gặp sự cố, nên thao tác này không thực hiện được.",
+      "hostFaultTryAgain": "OrcaVIP gặp sự cố, nên thao tác này không thực hiện được. Thử lại.",
+      "hostStopped": "{{agent}} mãi không khởi động xong nên OrcaVIP đã dừng nó.",
       "providerRateLimited": "{{agent}} bị giới hạn tốc độ và đang thử lại.",
       "providerRetrying": "{{agent}} gặp sự cố tạm thời và đang thử lại.",
       "providerRetryingQuoted": "{{agent}} đang thử lại: {{detail}}.",
@@ -3644,10 +3644,10 @@
       "emptyMessage": "Tin nhắn này trống nên không được gửi.",
       "commandUnavailable": "Lệnh này không có trong chat {{agent}}, nên không được gửi.",
       "queueFull": "Có quá nhiều tin nhắn đang chờ agent nên tin này không được gửi.",
-      "writeFailed": "Orca không chuyển được tin nhắn này cho agent, nên nó chưa được gửi.",
+      "writeFailed": "OrcaVIP không chuyển được tin nhắn này cho agent, nên nó chưa được gửi.",
       "cancelled": "Tin nhắn này đã bị thu hồi trước khi agent bắt đầu xử lý.",
       "chatClosed": "Chat đã đóng trước khi tin nhắn này được gửi.",
-      "hostRestarted": "Orca đã khởi động lại trước khi tin nhắn này được gửi.",
+      "hostRestarted": "OrcaVIP đã khởi động lại trước khi tin nhắn này được gửi.",
       "notDelivered": "Tin nhắn này không gửi được.",
       "notDeliveredSendAgain": "Tin nhắn này không gửi được. Gửi lại để tiếp tục.",
       "commandRefused": "Lệnh này không chạy.",
@@ -3703,14 +3703,14 @@
       "claudeAccountFolderMissing": "Thư mục của tài khoản Claude đã chọn bị thiếu. Đăng nhập lại hoặc chọn tài khoản khác.",
       "claudeAccountSetupFailed": "Không thiết lập được tài khoản Claude đã chọn. Thử lại hoặc chọn tài khoản khác.",
       "codexSystemHomeMissing": "Thư mục System Default của Codex bị thiếu khi chat này khởi động. Trên máy tính đang chạy chat này, dùng terminal có cùng HOME với chat và chạy `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` với cùng bản cài Codex được hỗ trợ. Khi Codex đã tạo ~/.codex, dừng lệnh đó và thử lại chat.",
-      "agentCommandNotRunnable": "Command của {{agent}} trong Cài đặt → Agents phải là đường dẫn hoặc tên chương trình Orca tìm thấy được, không kèm tham số hay biến. Đổi hoặc đặt lại.",
+      "agentCommandNotRunnable": "Command của {{agent}} trong Cài đặt → Agents phải là đường dẫn hoặc tên chương trình OrcaVIP tìm thấy được, không kèm tham số hay biến. Đổi hoặc đặt lại.",
       "agentCommandFailed": "Command của {{agent}} trong Cài đặt → Agents không khởi động được {{agent}}: {{detail}}. Đổi hoặc đặt lại.",
-      "runtimeNotInstalled": "{{agent}} chưa cài trên máy tính chạy chat này. Cài nó từ chat trong phiên bản Orca hiện tại.",
+      "runtimeNotInstalled": "{{agent}} chưa cài trên máy tính chạy chat này. Cài nó từ chat trong phiên bản OrcaVIP hiện tại.",
       "autoPermissionUnavailable": "{{agent}} không có Approve for me trên máy tính hoặc tài khoản này. Chọn quyền khác rồi gửi lại tin nhắn.",
       "fullAccessAsRoot": "{{agent}} sẽ không dùng quyền Full access khi chạy bằng root. Chọn quyền khác cho {{agent}} trong Cài đặt → Agents cho máy đang chạy chat này, rồi bắt đầu chat mới.",
       "botToolsNeedStatusHooks": "Bot {{agent}} cần Agent status hooks: đó là cách công cụ của bot hoạt động dưới danh nghĩa bot. Bật chúng cho {{agent}} trong Cài đặt → Agents, rồi bắt đầu chat mới.",
-      "botToolsGatewayOutdated": "Gateway của {{agent}} vẫn đang chạy bản sao cũ của plugin Orca nên công cụ của bot này không thể hoạt động với vai trò bot. Chạy `hermes gateway stop`, rồi bắt đầu chat mới.",
-      "launchPreparationFailed": "Orca không chuẩn bị được {{agent}} để khởi động trên máy đang chạy chat này.",
+      "botToolsGatewayOutdated": "Gateway của {{agent}} vẫn đang chạy bản sao cũ của plugin OrcaVIP nên công cụ của bot này không thể hoạt động với vai trò bot. Chạy `hermes gateway stop`, rồi bắt đầu chat mới.",
+      "launchPreparationFailed": "OrcaVIP không chuẩn bị được {{agent}} để khởi động trên máy đang chạy chat này.",
       "conversationOpenElsewhere": "Một cửa sổ, terminal hoặc chat Codex khác đang mở cuộc trò chuyện này. Đóng ở đó rồi thử lại.",
       "conversationOpenInTerminal": "{{agent}} đang chạy cuộc trò chuyện này trong một terminal khác. Thóat {{agent}} ở đó hoặc đóng terminal đó để tiếp tục ở đây.",
       "chooseClaudeAccount": "Chọn hoặc thêm một tài khoản trong cài đặt Claude Accounts.",
@@ -3733,27 +3733,27 @@
       "notDoneGoalChangeIncomplete": "Không thể hoàn tất thay đổi mục tiêu. Kiểm tra chat.",
       "notDoneQueuedEdit": "Nội dung sửa chưa được lưu.",
       "restartFailed": "Agent không khởi động lại được.",
-      "capacity": "Orca trên máy tính đang chạy chat này đã chạm giới hạn yêu cầu. Cập nhật Orca ở đó, rồi thử lại.",
-      "outcomeUnknown": "Orca không xác nhận được chuyện gì đã xảy ra. Kiểm tra chat.",
-      "sendOutcomeLost": "Orca không xác nhận được tin nhắn của bạn đã tới agent. Kiểm tra chat, rồi gửi lại nếu cần.",
+      "capacity": "OrcaVIP trên máy tính đang chạy chat này đã chạm giới hạn yêu cầu. Cập nhật OrcaVIP ở đó, rồi thử lại.",
+      "outcomeUnknown": "OrcaVIP không xác nhận được chuyện gì đã xảy ra. Kiểm tra chat.",
+      "sendOutcomeLost": "OrcaVIP không xác nhận được tin nhắn của bạn đã tới agent. Kiểm tra chat, rồi gửi lại nếu cần.",
       "continuationSuperseded": "Chat này đã tiếp tục. Kiểm tra tin nhắn mới nhất trước khi tiếp tục.",
       "questionChanged": "Câu hỏi này đã được trả lời hoặc đã thay đổi.",
       "cancelNotSaved": "Không thể hủy câu hỏi hoặc phê duyệt này.",
-      "historyUnreadable": "Orca không đọc được lịch sử đã lưu của chat này.",
+      "historyUnreadable": "OrcaVIP không đọc được lịch sử đã lưu của chat này.",
       "historyUnusable": "Không thể tải chat này.",
-      "historyUnavailable": "Orca không mở được lịch sử của chat này lúc này.",
+      "historyUnavailable": "OrcaVIP không mở được lịch sử của chat này lúc này.",
       "diskFull": "Đĩa trên máy đang chạy chat này đã đầy.",
       "freeDiskSpace": "Giải phóng dung lượng trên đĩa đó rồi thử lại.",
       "savedInOtherFolder": "Cuộc hội thoại này được lưu trong thư mục khác.",
-      "savedByNewerOrca": "Chat đã được lưu bởi một Orca mới hơn.",
-      "updateOrcaToKeepUsing": "Cập nhật Orca để tiếp tục dùng chúng.",
-      "chatSavedByNewerOrca": "Chat này được lưu bởi Orca mới hơn.",
-      "updateOrcaToOpenChat": "Cập nhật Orca để mở nó.",
-      "unsupported": "Tính năng này cần Orca mới hơn trên máy đang chạy chat này. Cập nhật Orca tại đó rồi thử lại.",
+      "savedByNewerOrca": "Chat đã được lưu bởi một OrcaVIP mới hơn.",
+      "updateOrcaToKeepUsing": "Cập nhật OrcaVIP để tiếp tục dùng chúng.",
+      "chatSavedByNewerOrca": "Chat này được lưu bởi OrcaVIP mới hơn.",
+      "updateOrcaToOpenChat": "Cập nhật OrcaVIP để mở nó.",
+      "unsupported": "Tính năng này cần OrcaVIP mới hơn trên máy đang chạy chat này. Cập nhật OrcaVIP tại đó rồi thử lại.",
       "notAvailable": "Không khả dụng trong chat này.",
-      "cannotRunHere": "Orca không chạy được agent này trong chat tại đây.",
-      "unreachable": "Orca không kết nối được tới agent.",
-      "recordFailed": "Orca không lưu được mục này vào lịch sử của chat.",
+      "cannotRunHere": "OrcaVIP không chạy được agent này trong chat tại đây.",
+      "unreachable": "OrcaVIP không kết nối được tới agent.",
+      "recordFailed": "OrcaVIP không lưu được mục này vào lịch sử của chat.",
       "attachmentExpired": "Tệp đính kèm này đã hết hạn.",
       "reattachFile": "Xóa nó rồi đính kèm lại.",
       "reattachFiles": "Xóa chúng rồi đính kèm lại.",
@@ -3798,14 +3798,14 @@
       "reopenChat": "Mở lại chat để kiểm tra lại.",
       "terminalAgentHoldsChat": "Chat này vẫn mở trong một agent terminal.",
       "quitTerminalAgent": "Thóat agent đó để tiếp tục chat tại đây.",
-      "hostReconciling": "Orca vẫn đang kiểm tra chat này sau khi khởi động lại.",
+      "hostReconciling": "OrcaVIP vẫn đang kiểm tra chat này sau khi khởi động lại.",
       "waitMoment": "Chờ một lát.",
-      "recordUnreadable": "Orca không đọc được trạng thái đã lưu của chat này.",
-      "mailOwnerUnconfirmed": "Orca không xác nhận được tin nhắn này còn dành cho chat này hay không.",
-      "chatNotFound": "Orca không tìm thấy chat này.",
+      "recordUnreadable": "OrcaVIP không đọc được trạng thái đã lưu của chat này.",
+      "mailOwnerUnconfirmed": "OrcaVIP không xác nhận được tin nhắn này còn dành cho chat này hay không.",
+      "chatNotFound": "OrcaVIP không tìm thấy chat này.",
       "startNewChat": "Bắt đầu chat mới để tiếp tục.",
       "tryAgain": "Thử lại.",
-      "requestLimit": "Orca đã chạm giới hạn yêu cầu."
+      "requestLimit": "OrcaVIP đã chạm giới hạn yêu cầu."
     },
     "workerAutoClose": {
       "badge": "Worker",
@@ -3857,15 +3857,15 @@
     "structuredOpen": {
       "goneGeneric": "Chat của agent không còn trên host này nữa nên không thể mở lại tại đây.",
       "unknownGeneric": "Không tìm thấy chat của agent trên host này. Kết nối lại với máy tính của nó và thử lại.",
-      "unsupportedGeneric": "Không thể mở lại chat của agent cho đến khi Orca được cập nhật.",
+      "unsupportedGeneric": "Không thể mở lại chat của agent cho đến khi OrcaVIP được cập nhật.",
       "unreachableGeneric": "Chat của agent chưa khả dụng. Thử lại sau giây lát.",
       "gone": "Chat của {{agent}} không còn trên host này nên không mở lại tại đây được.",
       "unknown": "Không tìm thấy chat của {{agent}} trên host này. Kết nối lại với máy của nó rồi thử lại.",
-      "unsupported": "Không mở lại được chat của {{agent}} cho đến khi Orca được cập nhật.",
+      "unsupported": "Không mở lại được chat của {{agent}} cho đến khi OrcaVIP được cập nhật.",
       "unreachable": "Chat của {{agent}} chưa sẵn sàng. Thử lại sau ít phút.",
       "paneUnavailable": "Khung của agent không còn khả dụng.",
       "worktreeDeleted": "Worktree đã bị xóa.",
-      "projectRemoved": "Dự án đã bị xóa khỏi Orca.",
+      "projectRemoved": "Dự án đã bị xóa khỏi OrcaVIP.",
       "folderWorkspaceRemoved": "Folder workspace đã bị xóa."
     },
     "nativeChatView": {
@@ -3890,7 +3890,7 @@
       "outsideWorkspace": "Tệp này nằm ngoài workspace. Mở nó trên máy tính để xem."
     },
     "linkActionSheet": {
-      "openInOrca": "Mở trong trình duyệt Orca",
+      "openInOrca": "Mở trong trình duyệt OrcaVIP",
       "openInBrowser": "Mở trong trình duyệt hệ thống",
       "copyLink": "Sao chép liên kết"
     },
@@ -3971,11 +3971,11 @@
       "failed": "Không tiếp tục được trong chat. {{detail}}",
       "failedAfterClose": "Không tiếp tục được trong chat. {{detail}} Cuộc trò chuyện nằm trong Lịch sử agent.",
       "otherJob": "{{process}} đang chạy trong terminal này. Thóat nó rồi tiếp tục trong chat.",
-      "terminalChanged": "Terminal này đã thay đổi trong lúc Orca kiểm tra. Thử lại.",
+      "terminalChanged": "Terminal này đã thay đổi trong lúc OrcaVIP kiểm tra. Thử lại.",
       "tryAgain": "Thử lại.",
       "unavailable": "Máy tính này không dùng được chat {{agent}}.",
-      "uncheckable": "Orca không kiểm tra được đang có gì chạy trong terminal này. Thử lại.",
-      "unconfirmed": "Orca không xác nhận được chat đã mở. Kiểm tra các tab trước khi thử lại.",
+      "uncheckable": "OrcaVIP không kiểm tra được đang có gì chạy trong terminal này. Thử lại.",
+      "unconfirmed": "OrcaVIP không xác nhận được chat đã mở. Kiểm tra các tab trước khi thử lại.",
       "workerTaskOpen": "Terminal này vẫn còn một tác vụ worker đang mở. Thử lại sau khi tác vụ đó kết thúc."
     },
     "textSizeSheet": {
@@ -4103,7 +4103,7 @@
       "reason": "Lý do: ",
       "needsAccessTo": "Cần quyền truy cập: ",
       "planFile": "Tệp kế hoạch: {{filePath}}",
-      "newerVersionRequired": "Yêu cầu này cần phiên bản Orca mới hơn.",
+      "newerVersionRequired": "Yêu cầu này cần phiên bản OrcaVIP mới hơn.",
       "denyAndSend": "Từ chối và gửi",
       "sendAndKeepPlanning": "Gửi và tiếp tục lập kế hoạch",
       "declineWords": "Bảo {{agent}} làm khác…",
@@ -4160,7 +4160,7 @@
       "waitingFor": "Gửi khi {{host}} trở lại",
       "waiting": "Gửi khi máy tính trở lại",
       "behind": "Đang chờ — một tin nhắn phía trước cần chú ý",
-      "closed": "Chưa gửi trước khi Orca đóng",
+      "closed": "Chưa gửi trước khi OrcaVIP đóng",
       "member": "Gửi tin nhắn này trong chat nhóm.",
       "unsent": "Chưa gửi"
     },
@@ -4434,16 +4434,16 @@
       "continuedOutsideRewound": "Tiếp tục bên ngoài cuộc trò chuyện này. Các phản hồi trước đó ở trên không còn trong lịch sử của cuộc trò chuyện này.",
       "continuedInNewHome": "Đã tiếp tục trong một Chat chính mới.",
       "antigravityOutdated": "Antigravity CLI của bạn cũ hơn 1.5.15. Subagent chạy nền có thể bị dừng khi chat này rảnh, và lệnh nền đã xong có thể không hiện cho đến tin nhắn tiếp theo. Chạy \"agy update\" rồi mở chat mới.",
-      "dshSandboxKept": "Chat này được lưu khi sandbox DeepSeek Harness đang bật, nên lệnh và thay đổi tệp bắt đầu trong sandbox. Với Full access, Orca tự động phê duyệt yêu cầu chạy bên ngoài. Để làm việc không có sandbox, mở chat mới.",
+      "dshSandboxKept": "Chat này được lưu khi sandbox DeepSeek Harness đang bật, nên lệnh và thay đổi tệp bắt đầu trong sandbox. Với Full access, OrcaVIP tự động phê duyệt yêu cầu chạy bên ngoài. Để làm việc không có sandbox, mở chat mới.",
       "antigravityUpdated": "Đã cập nhật Antigravity CLI. Mở chat mới để dùng phiên bản mới."
     },
     "orcaStop": {
-      "update": "Orca trên {{machine}} đã khởi động lại để cập nhật trong khi phản hồi này đang chạy.",
-      "quit": "Orca trên {{machine}} đã bị đóng trong khi phản hồi này đang chạy.",
-      "crash": "Orca trên {{machine}} đã dừng bất ngờ trong khi phản hồi này đang chạy.",
+      "update": "OrcaVIP trên {{machine}} đã khởi động lại để cập nhật trong khi phản hồi này đang chạy.",
+      "quit": "OrcaVIP trên {{machine}} đã bị đóng trong khi phản hồi này đang chạy.",
+      "crash": "OrcaVIP trên {{machine}} đã dừng bất ngờ trong khi phản hồi này đang chạy.",
       "reboot": "{{machine}} đã khởi động lại khi đang trả lời.",
       "rebootUnnamed": "Server từ xa đã khởi động lại khi đang trả lời.",
-      "remote": "Orca trên {{machine}} đã dừng trong khi phản hồi này đang chạy.",
+      "remote": "OrcaVIP trên {{machine}} đã dừng trong khi phản hồi này đang chạy.",
       "canContinue": "Bạn có thể tiếp tục trong cuộc trò chuyện này.",
       "unnamedServer": "server remote"
     },
@@ -4452,10 +4452,10 @@
       "explanation": "Tiếp tục, và agent sẽ kiểm tra trước xem bước cuối của nó đã hoàn tất chưa."
     },
     "restartNote": {
-      "continued": "Orca đã yêu cầu agent tiếp tục sau khi khởi động lại.",
-      "refused": "Orca không tiếp tục được chat này sau khi khởi động lại. Gửi một tin nhắn để tiếp tục.",
-      "unconfirmed": "Orca đã yêu cầu agent này tiếp tục sau khi khởi động lại nhưng không xác nhận được. Kiểm tra phản hồi mới nhất của nó trước khi gửi thêm tin nhắn.",
-      "notConnected": "Orca không kết nối lại được chat này sau khi khởi động lại, nên không yêu cầu agent tiếp tục."
+      "continued": "OrcaVIP đã yêu cầu agent tiếp tục sau khi khởi động lại.",
+      "refused": "OrcaVIP không tiếp tục được chat này sau khi khởi động lại. Gửi một tin nhắn để tiếp tục.",
+      "unconfirmed": "OrcaVIP đã yêu cầu agent này tiếp tục sau khi khởi động lại nhưng không xác nhận được. Kiểm tra phản hồi mới nhất của nó trước khi gửi thêm tin nhắn.",
+      "notConnected": "OrcaVIP không kết nối lại được chat này sau khi khởi động lại, nên không yêu cầu agent tiếp tục."
     },
     "sendError": {
       "dismiss": "Đóng",
@@ -4567,7 +4567,7 @@
       "copyFailed": "Không thể sao chép hình ảnh",
       "saveFailed": "Không thể lưu hình ảnh",
       "shareFailed": "Không thể chia sẻ hình ảnh",
-      "photosAccessDenied": "Cho phép Orca thêm ảnh trong Cài đặt",
+      "photosAccessDenied": "Cho phép OrcaVIP thêm ảnh trong Cài đặt",
       "imageTooLarge": "Ảnh này quá lớn",
       "previousImage": "Hình ảnh trước",
       "nextImage": "Hình ảnh tiếp theo",
@@ -4768,16 +4768,16 @@
       "historyLimit": "Cuộc hội thoại này quá dài để quay lại. Không có gì thay đổi.",
       "providerRefused": "Agent không quay lại được tin nhắn này.",
       "proofMismatch": "Lịch sử của agent không khớp với cuộc trò chuyện này. Kiểm tra cuộc trò chuyện trước khi tiếp tục.",
-      "outcomeUnknown": "Orca không xác nhận được cuộc trò chuyện có quay lại tin nhắn trước đó hay không. Nó sẽ kiểm tra trước khi tin nhắn tiếp theo của bạn được gửi.",
-      "refused": "Orca không quay lại được tin nhắn này. Kiểm tra cuộc trò chuyện trước khi tiếp tục.",
+      "outcomeUnknown": "OrcaVIP không xác nhận được cuộc trò chuyện có quay lại tin nhắn trước đó hay không. Nó sẽ kiểm tra trước khi tin nhắn tiếp theo của bạn được gửi.",
+      "refused": "OrcaVIP không quay lại được tin nhắn này. Kiểm tra cuộc trò chuyện trước khi tiếp tục.",
       "unavailable": "Chờ chat kết nối xong.",
-      "outcomeUnknownReturned": "Orca không xác nhận được cuộc trò chuyện có quay lại tin nhắn này hay không. Tin nhắn của bạn đã trở lại ô soạn, và Orca kiểm tra cuộc trò chuyện trước khi tin nhắn tiếp theo của bạn được gửi.",
+      "outcomeUnknownReturned": "OrcaVIP không xác nhận được cuộc trò chuyện có quay lại tin nhắn này hay không. Tin nhắn của bạn đã trở lại ô soạn, và OrcaVIP kiểm tra cuộc trò chuyện trước khi tin nhắn tiếp theo của bạn được gửi.",
       "timeout": "Chat không cập nhật sau khi quay lại tin nhắn này. Mở lại để xem mới nhất.",
       "pending": "Chờ cuộc trò chuyện quay lại tin nhắn trước đó.",
       "checkpointUnavailable": "Bản chụp tệp của tin nhắn này không còn. Chưa thay đổi gì.",
       "workspaceBusy": "Một chat khác đang hoạt động trong workspace này. Dừng nó trước để khôi phục tệp, hoặc giữ nguyên thay đổi tệp.",
       "gitIndexLocked": "Git đang bận trong workspace này (.git/index.lock đang bị giữ). Đợi thao tác Git kia xong rồi thử lại.",
-      "fileRestoreFailed": "Orca không khôi phục được tệp workspace của tin nhắn này. Chưa thay đổi gì.",
+      "fileRestoreFailed": "OrcaVIP không khôi phục được tệp workspace của tin nhắn này. Chưa thay đổi gì.",
       "unavailableNonGit": "Thư mục này không phải repo Git.",
       "unavailableWorkspaceBusy": "Một chat khác đang hoạt động trong workspace này. Dừng nó trước để khôi phục tệp.",
       "unavailableCaptureFailed": "Không lưu được bản chụp tệp của tin nhắn này.",
@@ -4855,7 +4855,7 @@
       "pasteHint": "Khi trình duyệt mở một trang không tải được, sao chép địa chỉ của nó và dán vào đây.",
       "manage": "Quản lý server MCP",
       "stillFailing": "Kết nối lại vẫn lỗi.",
-      "needsNewerOrca": "Cập nhật Orca trên {{host}} để quản lý server MCP ở đây.",
+      "needsNewerOrca": "Cập nhật OrcaVIP trên {{host}} để quản lý server MCP ở đây.",
       "pasteHintCopyLink": "Không tự mở được trình duyệt. Chạm Sao chép liên kết, mở trong trình duyệt, rồi dán địa chỉ cuối cùng vào đây."
     },
     "selectionQuote": {
@@ -5020,14 +5020,14 @@
           "client": {
             "type": "Loại ứng dụng: <b>Máy tính app</b>, rồi <b>Create</b>.",
             "agent": "Nếu bạn thấy <b>Use this client for an AI-powered agent</b>, tích vào.",
-            "download": "Nhấp <b>Download JSON</b>. Orca sẽ lưu khóa."
+            "download": "Nhấp <b>Download JSON</b>. OrcaVIP sẽ lưu khóa."
           }
         },
         "blocker": {
           "stoppedWhy": "Thiết lập đã dừng: {{reason}}",
           "stopped": "Thiết lập đã dừng.",
           "yourTurn": "Lượt của bạn: {{step}}.",
-          "noKey": "Orca cần key của ứng dụng trước.",
+          "noKey": "OrcaVIP cần key của ứng dụng trước.",
           "keyGone": "Khóa của ứng dụng này không còn hoạt động: nó đã bị xóa trong Google Cloud.",
           "keyOtherProject": "Key đã lưu dành cho dự án {{keyProject}}, không phải {{project}}.",
           "otherAccount": "Bạn đã đăng nhập với tên {{signedIn}}; thiết lập này dành cho {{wanted}}.",
@@ -5035,14 +5035,14 @@
           "needsPermission": "Sắp xong: cho phép {{services}}. Google hiển thị một hộp cho mỗi dịch vụ; đánh dấu tất cả.",
           "apiOff": "{{services}} bị tắt trong Google Cloud.",
           "adminBlocked": "Admin Google của công ty đã chặn {{services}}.",
-          "checkFailed": "Orca không kiểm tra được {{services}}."
+          "checkFailed": "OrcaVIP không kiểm tra được {{services}}."
         },
         "adminRequest": "Đánh dấu ứng dụng Google này là Trusted trong Admin console (Security › API controls › Manage third-party app access): {{clientId}}"
       },
       "importDone": {
         "title": "{{name}} đến từ {{app}}",
         "unchanged": "Không có gì trong {{app}} bị thay đổi.",
-        "soulOnComputer": "Mở soul và memory trong Orca trên máy tính của bạn."
+        "soulOnComputer": "Mở soul và memory trong OrcaVIP trên máy tính của bạn."
       },
       "composio": {
         "setUpTitle": "{{app}} cần thiết lập một lần trong Composio",
@@ -5070,7 +5070,7 @@
         "goneDetail": "Thiết lập lại nó từ Tools của bot.",
         "readyAs": "Với tư cách {{label}}. Thông tin đăng nhập ứng dụng của bạn do Composio nắm giữ.",
         "custody": "Thông tin đăng nhập app của bạn do Composio giữ.",
-        "browseOnComputer": "Duyệt thêm ứng dụng từ Tools của bot trong Orca trên máy tính của bạn.",
+        "browseOnComputer": "Duyệt thêm ứng dụng từ Tools của bot trong OrcaVIP trên máy tính của bạn.",
         "browse": "Duyệt thêm ứng dụng"
       },
       "webhookSetup": {
@@ -5087,7 +5087,7 @@
         "finishing": "Đang hoàn tất đăng nhập {{tool}}…",
         "cantReach": "Không kết nối được tới {{tool}}",
         "unsupported": "Chưa hỗ trợ {{tool}}",
-        "updateNeeded": "{{tool}} cần Orca mới hơn"
+        "updateNeeded": "{{tool}} cần OrcaVIP mới hơn"
       }
     },
     "eventRow": {
@@ -5363,8 +5363,8 @@
       "notReady": "Branch này chưa sẵn sàng cho {{reviewLabel}}.",
       "existingNumber": "{{titleLabel}} #{{number}} đã mở.",
       "existing": "{{titleLabel}} đã mở.",
-      "createdNotRefreshed": "Đã tạo {{titleLabel}}, nhưng Orca chưa làm mới được.",
-      "lookupUnconfirmed": "Orca không xác nhận được branch này đã có {{reviewLabel}} hay chưa. Thử lại sau ít phút.",
+      "createdNotRefreshed": "Đã tạo {{titleLabel}}, nhưng OrcaVIP chưa làm mới được.",
+      "lookupUnconfirmed": "OrcaVIP không xác nhận được branch này đã có {{reviewLabel}} hay chưa. Thử lại sau ít phút.",
       "dirty": "Commit các thay đổi trước khi tạo {{reviewLabel}}.",
       "detachedHead": "Checkout một branch trước khi tạo {{reviewLabel}}.",
       "defaultBranch": "Chuyển sang branch feature trước khi tạo {{reviewLabel}}.",
@@ -5584,7 +5584,7 @@
       "createFailed": "Không thể tạo worktree trong {{repo}}.",
       "loadReposRetry": "Tải repo",
       "setupChoiceTitle": "Thử lại không cần thiết lập?",
-      "setupChoiceMessage": "Orca không xác nhận được lần tạo gần nhất trong {{repo}}. Thử lại cần chọn về thiết lập; workspace sẽ được tạo mà không chạy script thiết lập của repo.",
+      "setupChoiceMessage": "OrcaVIP không xác nhận được lần tạo gần nhất trong {{repo}}. Thử lại cần chọn về thiết lập; workspace sẽ được tạo mà không chạy script thiết lập của repo.",
       "setupChoiceSkip": "Thử lại không cần thiết lập",
       "checking": "Một worktree từ {{repo}} có thể đã được tạo. Đang kiểm tra thư mục…"
     },
@@ -5711,7 +5711,7 @@
       "antigravityInvalidEvents": "Antigravity trả về các sự kiện JSON không hợp lệ.",
       "antigravityInvalidResult": "Antigravity trả về kết quả không hợp lệ.",
       "antigravityNoFinalResult": "Antigravity không trả về kết quả cuối cùng.",
-      "kimiUnreadableOutput": "Kimi trả về đầu ra mà Orca không đọc được. Thử lại.",
+      "kimiUnreadableOutput": "Kimi trả về đầu ra mà OrcaVIP không đọc được. Thử lại.",
       "kimiSessionOccupied": "Kimi không dùng được phiên này vì phiên đang hoạt động trong một client khác. Dừng phiên ở đó hoặc thoát client đó rồi thử lại.",
       "kimiInterrupted": "Kimi đã bị gián đoạn trước khi tạo xong văn bản. Thử lại.",
       "kimiFailed": "Kimi không tạo xong văn bản. Mở Kimi trên host thực thi để kiểm tra lỗi trước khi thử lại.",
@@ -5746,7 +5746,7 @@
       "agentBinaryNotFound": "Không tìm thấy {{binary}} trên PATH. Cài {{label}} để dùng tin nhắn commit bằng AI.",
       "timedOut": "Tạo đã hết thời gian sau {{seconds}} giây.",
       "outputTooLarge": "Lệnh CLI {{label}} cho ra quá nhiều output. Kiểm tra cấu hình agent CLI rồi thử lại.",
-      "windowsBatchUnsafeArguments": "{{label}} chạy qua Windows batch script, không nhận được prompt nhiều dòng làm đối số. Trỏ Cài đặt tới file thực thi của agent, hoặc dùng lệnh tùy chỉnh không có {prompt} để Orca gửi prompt qua stdin.",
+      "windowsBatchUnsafeArguments": "{{label}} chạy qua Windows batch script, không nhận được prompt nhiều dòng làm đối số. Trỏ Cài đặt tới file thực thi của agent, hoặc dùng lệnh tùy chỉnh không có {prompt} để OrcaVIP gửi prompt qua stdin.",
       "cliTerminated": "Lệnh CLI {{label}} bị chấm dứt trước khi thoát.",
       "cliTerminatedWithDetail": "Lệnh CLI {{label}} bị chấm dứt trước khi thoát: {{detail}}",
       "cliFailed": "Lệnh CLI {{label}} thất bại với mã {{exitCode}}.",
@@ -5795,7 +5795,7 @@
     },
     "conflictActions": {
       "resolveFile": "{{action}}: {{path}}",
-      "needsNewerHost": "Cập nhật Orca trên máy đang chạy workspace này để xử lý xung đột merge từ điện thoại.",
+      "needsNewerHost": "Cập nhật OrcaVIP trên máy đang chạy workspace này để xử lý xung đột merge từ điện thoại.",
       "markResolved": "Đánh dấu đã giải quyết",
       "keepFile": "Giữ tệp",
       "keepDeletion": "Giữ việc xóa",
@@ -5884,9 +5884,9 @@
       "failedToLoadJobLog": "Không tải được nhật ký job",
       "requestFailed": "Yêu cầu thất bại",
       "unableToLoadPrDetails": "Không tải được chi tiết pull request.",
-      "connectionChanged": "Kết nối tới server Orca đã thay đổi. Thử lại.",
-      "targetCheckTimedOut": "Hết thời gian xác nhận server Orca đang thực thi.",
-      "desktopUpdateRequired": "Cập nhật Orca trên máy tính để sửa mục này hoặc tải các tùy chọn repo."
+      "connectionChanged": "Kết nối tới server OrcaVIP đã thay đổi. Thử lại.",
+      "targetCheckTimedOut": "Hết thời gian xác nhận server OrcaVIP đang thực thi.",
+      "desktopUpdateRequired": "Cập nhật OrcaVIP trên máy tính để sửa mục này hoặc tải các tùy chọn repo."
     },
     "createReviewFailure": {
       "baseAndTitleRequired": "cần có branch đích và tiêu đề.",
@@ -5903,7 +5903,7 @@
       "downloadProgress": "Đang tải… {{progress}}"
     },
     "createdSetupReview": {
-      "hostUnsupported": "Đã phê duyệt. Cập nhật Orca trên host của workspace để chạy thiết lập cho workspace hiện có.",
+      "hostUnsupported": "Đã phê duyệt. Cập nhật OrcaVIP trên host của workspace để chạy thiết lập cho workspace hiện có.",
       "changedAgain": "Thiết lập không chạy: orca.yaml của workspace này lại thay đổi từ khi bạn review.",
       "runFailed": "Không thể bắt đầu thiết lập."
     },
@@ -6031,7 +6031,7 @@
       "noMoreProjects": "Không còn dự án.",
       "chooseView": "Chọn Dự án View",
       "view": "Chế độ xem dự án",
-      "unsupportedLayout": "Orca chưa hỗ trợ bố cục GitHub Dự án này."
+      "unsupportedLayout": "OrcaVIP chưa hỗ trợ bố cục GitHub Dự án này."
     },
     "githubViewControls": {
       "openView": "Mở chế độ xem trong GitHub"
@@ -6173,8 +6173,8 @@
       "reply": "Trả lời"
     },
     "projectDetailDrawer": {
-      "repositoryNotInOrca": "Repo không có trong Orca",
-      "addRepositoryFromDesktop": "{{repository}} chưa được thêm vào Orca. Thêm repo này từ Orca trên máy tính, rồi làm mới Tác vụ trên điện thoại.",
+      "repositoryNotInOrca": "Repo không có trong OrcaVIP",
+      "addRepositoryFromDesktop": "{{repository}} chưa được thêm vào OrcaVIP. Thêm repo này từ OrcaVIP trên máy tính, rồi làm mới Tác vụ trên điện thoại.",
       "openInGitHub": "Mở trong GitHub",
       "copyRepository": "Sao chép repo",
       "projectSubtitle": "GitHub Dự án · {{repository}}{{itemNumber}}",
@@ -6195,8 +6195,8 @@
       "reopenItem": "Mở lại mục",
       "closeItem": "Đóng mục",
       "mergePullRequest": "Merge pull request",
-      "mergeRepositoryRequirement": "Merge cần repo này trong Orca.",
-      "notInOrca": "Chưa có trong Orca",
+      "mergeRepositoryRequirement": "Merge cần repo này trong OrcaVIP.",
+      "notInOrca": "Chưa có trong OrcaVIP",
       "cloneTo": "Clone về {{host}}",
       "chooseItsFolder": "Chọn thư mục của nó…"
     },
@@ -6490,8 +6490,8 @@
       "storageHint": "Token của bạn được lưu trên host này, được mã hóa nếu hệ điều hành hỗ trợ.",
       "createToken": "Tạo API token",
       "failed": "Kết nối thất bại",
-      "serverNeedsUpdate": "Server này cần cập nhật Orca trước. Thay vào đó, kết nối Jira trong Orca trên máy tính.",
-      "updateHost": "Cập nhật Orca trên host này để duyệt Jira trên điện thoại."
+      "serverNeedsUpdate": "Server này cần cập nhật OrcaVIP trước. Thay vào đó, kết nối Jira trong OrcaVIP trên máy tính.",
+      "updateHost": "Cập nhật OrcaVIP trên host này để duyệt Jira trên điện thoại."
     },
     "github": {
       "needsNewerOrca": "Sửa mục GitHub cần phiên bản mới hơn.",
@@ -6525,7 +6525,7 @@
     },
     "projectBoard": {
       "addProjectFailed": "Không thêm được dự án.",
-      "addRepoBeforeCreateWorkspace": "Thêm repo của mục dự án vào Orca trước khi tạo workspace.",
+      "addRepoBeforeCreateWorkspace": "Thêm repo của mục dự án vào OrcaVIP trước khi tạo workspace.",
       "commentNotDeletableOnMobile": "Không xóa được bình luận dự án này từ điện thoại.",
       "commentNotEditableOnMobile": "Không sửa được bình luận dự án này từ điện thoại.",
       "deleteCommentFailed": "Không xóa được bình luận",
@@ -6661,7 +6661,7 @@
       "notSent": "Chưa gửi; thử lại."
     },
     "link": {
-      "updateOrca": "Cập nhật Orca",
+      "updateOrca": "Cập nhật OrcaVIP",
       "openRequestFailed": "Không thể mở yêu cầu",
       "botNotFound": "Không tìm thấy bot",
       "openOn": "Mở {{name}} On",
@@ -6669,25 +6669,25 @@
       "pairRequired": "Để mở liên kết này, ghép nối điện thoại này với một máy tính, rồi mở lại liên kết.",
       "pairAction": "Ghép nối máy tính",
       "openFailed": "Không thể mở liên kết này",
-      "ambiguous": "Bot này ở trên {{names}}. Mở chat trong Orca trên máy bạn muốn.",
-      "ambiguousUnnamed": "Bot này có trên nhiều máy tính. Mở chat trong Orca trên máy bạn muốn.",
+      "ambiguous": "Bot này ở trên {{names}}. Mở chat trong OrcaVIP trên máy bạn muốn.",
+      "ambiguousUnnamed": "Bot này có trên nhiều máy tính. Mở chat trong OrcaVIP trên máy bạn muốn.",
       "computer": "máy tính của bạn",
-      "updateNeeded": "Cập nhật Orca trên {{names}} để mở link này.",
-      "updateNeededUnnamed": "Cập nhật Orca trên máy tính để mở liên kết này.",
-      "unreachable": "Không thể kết nối tới {{names}}. Đảm bảo Orca đang chạy trên một trong số chúng, rồi thử lại.",
-      "unreachableUnnamed": "Không liên lạc được với máy tính của bạn. Bảo đảm Orca đang chạy ở đó rồi thử lại.",
-      "unreachableUnnamedMany": "Không liên lạc được với các máy tính của bạn. Bảo đảm Orca đang chạy trên một máy rồi thử lại.",
+      "updateNeeded": "Cập nhật OrcaVIP trên {{names}} để mở link này.",
+      "updateNeededUnnamed": "Cập nhật OrcaVIP trên máy tính để mở liên kết này.",
+      "unreachable": "Không thể kết nối tới {{names}}. Đảm bảo OrcaVIP đang chạy trên một trong số chúng, rồi thử lại.",
+      "unreachableUnnamed": "Không liên lạc được với máy tính của bạn. Bảo đảm OrcaVIP đang chạy ở đó rồi thử lại.",
+      "unreachableUnnamedMany": "Không liên lạc được với các máy tính của bạn. Bảo đảm OrcaVIP đang chạy trên một máy rồi thử lại.",
       "missing": "Không máy tính đã ghép nối nào có bot này.",
       "offline": "{{name}} đang ngoại tuyến. Mở lại link khi nó trực tuyến trở lại.",
       "offlineUnnamed": "Máy tính của bạn đang ngoại tuyến. Mở lại liên kết khi nó trực tuyến.",
       "chatOpenFailed": "{{name}} không mở được chat này. Thử lại link.",
       "chatOpenFailedUnnamed": "Máy tính của bạn không mở được chat này. Thử liên kết lại.",
-      "unreachableSingle": "Không thể kết nối tới {{name}}. Đảm bảo Orca đang chạy ở đó, rồi thử lại.",
+      "unreachableSingle": "Không thể kết nối tới {{name}}. Đảm bảo OrcaVIP đang chạy ở đó, rồi thử lại.",
       "workspaceUnavailable": "Workspace của chat này không còn trên {{name}}.",
       "workspaceUnavailableUnnamed": "Workspace của chat này không còn trên máy tính của bạn.",
       "needsNewerOrca": "Mở liên kết này cần phiên bản mới hơn.",
       "itemNotOpened": "Không mở được",
-      "itemNotOwner": "Công việc này được theo dõi trong Orca của chủ sở hữu. Chỉ chủ của agent mới mở được.",
+      "itemNotOwner": "Công việc này được theo dõi trong OrcaVIP của chủ sở hữu. Chỉ chủ của agent mới mở được.",
       "itemMissing": "Mục đó không có trên máy tính này."
     },
     "activity": {
@@ -6747,10 +6747,10 @@
       "whoCanAsk": "Ai có thể hỏi",
       "deleteBot": "Xóa bot…",
       "accountChecking": "Đang kiểm tra…",
-      "signedOut": "Đã đăng xuất khỏi Orca",
+      "signedOut": "Đã đăng xuất khỏi OrcaVIP",
       "computerFoot": "Các connector, công cụ và tệp của nó nằm trên {{host}}.",
       "computerDetail": "Chạy các chat, công cụ và tự động hóa của bot này",
-      "orcaAccount": "Tài khoản Orca",
+      "orcaAccount": "Tài khoản OrcaVIP",
       "folder": "Thư mục",
       "copyPath": "Sao chép đường dẫn",
       "copyFailed": "Không thể sao chép",
@@ -6764,7 +6764,7 @@
       "backToAgent": "Quay lại Agent và model",
       "useChatDefaults": "Dùng mặc định chat",
       "modelDefault": "Mặc định",
-      "signInChanged": "Đăng nhập Orca đã thay đổi",
+      "signInChanged": "Đăng nhập OrcaVIP đã thay đổi",
       "whoCanAskName": "Ai có thể hỏi {{name}}",
       "you": "Bạn",
       "owner": "Chủ sở hữu",
@@ -6880,7 +6880,7 @@
       "takesOverList": "Tiếp quản {{names}}. Agent của họ vẫn chạy.",
       "runsOn": "Chạy trên",
       "cantReach": "Không kết nối được {{host}}. Chọn một máy tính khác.",
-      "otherAccount": "{{host}} dùng tài khoản Orca riêng ({{email}}). Bot của nó đăng bài và kết nối bằng tài khoản đó.",
+      "otherAccount": "{{host}} dùng tài khoản OrcaVIP riêng ({{email}}). Bot của nó đăng bài và kết nối bằng tài khoản đó.",
       "agent": "Agent",
       "computer": "Máy tính",
       "computerMessage": "Nơi bot chạy.",
@@ -6888,7 +6888,7 @@
       "noAgent": "Không có",
       "noChatAgents": "Không có agent chat khả dụng trên {{host}}.",
       "botsOffOn": "Bots đang tắt trên {{host}}",
-      "updateDesktopFirst": "Cập nhật Orca trên {{host}} trước",
+      "updateDesktopFirst": "Cập nhật OrcaVIP trên {{host}} trước",
       "checking": "Đang kiểm tra…",
       "longerPurposeNeedsNewerOrca": "Phần mô tả công dụng dài hơn 200 ký tự. Rút ngắn, hoặc cập nhật để viết dài hơn.",
       "agentAsked": "{{bot}} yêu cầu {{agent}}.",
@@ -6899,7 +6899,7 @@
       "changeTemplate": "Đổi mẫu, {{name}}"
     },
     "connectorOffer": {
-      "paused": "Tạm dừng tới khi {{host}} đăng nhập Orca.",
+      "paused": "Tạm dừng tới khi {{host}} đăng nhập OrcaVIP.",
       "connect": "Kết nối {{service}}"
     },
     "section": {
@@ -6981,7 +6981,7 @@
       "remoteMayAnswer": "Vẫn có thể trả lời trên {{computer}}.",
       "remoteShortened": "Đã rút ngắn. Câu trả lời đầy đủ ở trên {{computer}}.",
       "needsLocalBot": "Nhóm này cần ít nhất một bot trên máy tính này.",
-      "remoteOnComputer": "Thêm hoặc gỡ bot từ máy tính khác trong Orca trên {{host}}.",
+      "remoteOnComputer": "Thêm hoặc gỡ bot từ máy tính khác trong OrcaVIP trên {{host}}.",
       "stopCouldNotBeConfirmed": "Không xác nhận được việc dừng.",
       "notStarted": "Chưa bắt đầu",
       "workingCount_one": "{{count}} đang làm việc",
@@ -7015,7 +7015,7 @@
       "title": "Mẫu bot",
       "blank": "Bot trống",
       "blankLine": "Cho nó biết mục đích trong chat đầu tiên.",
-      "byOrca": "{{category}} · bởi Orca",
+      "byOrca": "{{category}} · bởi OrcaVIP",
       "useTemplate": "Dùng mẫu…",
       "backToTemplates": "Quay lại mẫu",
       "firstChat": "Việc nó làm trước",
@@ -7088,8 +7088,8 @@
       "unreviewed-work": {
         "name": "Công việc agent chưa review",
         "line": "Danh sách hằng ngày các công việc agent đã hoàn thành mà chưa ai xem.",
-        "firstChat": "Liệt kê workspace mà agent đã xong với thay đổi bạn chưa review hoặc chuyển thành pull request. Orca đã báo khi agent đang chờ bạn; mục này gồm phần đã xong.",
-        "watches": "Workspace Orca của bạn",
+        "firstChat": "Liệt kê workspace mà agent đã xong với thay đổi bạn chưa review hoặc chuyển thành pull request. OrcaVIP đã báo khi agent đang chờ bạn; mục này gồm phần đã xong.",
+        "watches": "Workspace OrcaVIP của bạn",
         "does": "Liệt kê workspace mà agent đã xong với thay đổi chưa ai review hoặc mở pull request.",
         "reports": "Tại đây, các ngày làm việc lúc 9 giờ sáng",
         "example1": "ghép nối điện thoại xong hôm qua với diff 340 dòng, không có pull request.",
@@ -7105,7 +7105,7 @@
         "name": "Dọn dẹp workspace",
         "line": "Tìm workspace đã xong hoặc bị bỏ và đề xuất xóa.",
         "firstChat": "Liệt kê workspace có pull request đã merge hoặc không đổi trong hai tuần, kèm mọi thay đổi chưa commit. Chỉ xóa workspace bạn chọn.",
-        "watches": "Workspace Orca và pull request của chúng",
+        "watches": "Workspace OrcaVIP và pull request của chúng",
         "does": "Liệt kê workspace đã xong hoặc bị bỏ, kèm thay đổi chưa commit; chỉ xóa workspace bạn chọn.",
         "reports": "Tại đây, thứ Sáu lúc 4 giờ chiều",
         "example1": "6 workspace đã xong: các pull request của chúng đã được merge tuần này.",
@@ -7476,7 +7476,7 @@
       "showPausedAction": "Hiện mục tạm dừng"
     },
     "list": {
-      "updateOrcaOn": "Cập nhật Orca trên {{host}}",
+      "updateOrcaOn": "Cập nhật OrcaVIP trên {{host}}",
       "cantReach": "Không kết nối được {{host}}. Các bot của nó sẽ hiển thị khi nó trở lại.",
       "waitingFor": "Đang đợi {{host}}…",
       "notConnected": "{{host}} chưa kết nối. Kiểm tra trên máy tính.",
@@ -7488,7 +7488,7 @@
       "offline": "Ngoại tuyến",
       "offEnd": "Bots đang tắt trên {{host}}.",
       "readFailed": "Không tải được bot trên {{host}}. Kéo để thử lại.",
-      "updateToSee": "Cập nhật Orca trên {{host}} để xem bot của nó.",
+      "updateToSee": "Cập nhật OrcaVIP trên {{host}} để xem bot của nó.",
       "showMore": "Hiện thêm {{count}}",
       "showMoreBots_one": "Hiện thêm {{count}} bot",
       "showMoreBots_other": "Hiện thêm {{count}} bot",
@@ -7966,8 +7966,8 @@
     },
     "accessDecide": {
       "expired": "Yêu cầu này đã được trả lời hoặc đã hết hạn.",
-      "grantedNotAdded": "Quyền truy cập đã được cấp, nhưng {{person}} chưa được liệt kê. Orca sẽ thêm họ.",
-      "signedOut": "Đăng nhập Orca trên máy để trả lời yêu cầu.",
+      "grantedNotAdded": "Quyền truy cập đã được cấp, nhưng {{person}} chưa được liệt kê. OrcaVIP sẽ thêm họ.",
+      "signedOut": "Đăng nhập OrcaVIP trên máy để trả lời yêu cầu.",
       "whatTheyCanDoMany": "Những gì họ có thể làm"
     },
     "tabs": {
@@ -8023,7 +8023,7 @@
       "pause": "Tạm dừng",
       "back": "Quay lại Webhooks",
       "more": "Thêm hành động",
-      "orphanedNote": "Orca của {{bot}} không còn liệt kê tự động hóa này nên các lệnh gọi không được chạy.",
+      "orphanedNote": "OrcaVIP của {{bot}} không còn liệt kê tự động hóa này nên các lệnh gọi không được chạy.",
       "url": "URL",
       "copy": "Sao chép",
       "copyUrl": "Sao chép URL",
@@ -8061,9 +8061,9 @@
         "changeTitle": "Đổi signing secret",
         "addTitle": "Thêm signing secret",
         "sender": "Người gửi",
-        "modeGenerate": "Orca tạo một cái",
+        "modeGenerate": "OrcaVIP tạo một cái",
         "modePaste": "Dán của người gửi",
-        "generateNote": "Orca tạo secret này. Tiếp theo bạn sao chép nó vào {{sender}}.",
+        "generateNote": "OrcaVIP tạo secret này. Tiếp theo bạn sao chép nó vào {{sender}}.",
         "paste": "Secret của {{sender}}",
         "save": "Lưu",
         "back": "Quay lại signing secret",
@@ -8181,9 +8181,9 @@
       "reading": "Đang tìm hiểu thiết lập của bạn…",
       "read": "Đang tìm hiểu thiết lập của bạn",
       "namesMore": "{{names}} và {{count}} nữa",
-      "projectsReading": "Dự án: đang xem những gì bạn có trong Orca…",
+      "projectsReading": "Dự án: đang xem những gì bạn có trong OrcaVIP…",
       "projectsDone": "Đã xem dự án của bạn",
-      "projectsNone": "Chưa có dự án trong Orca",
+      "projectsNone": "Chưa có dự án trong OrcaVIP",
       "projectsOne": "Tìm thấy 1 dự án: {{names}}",
       "projectsMany": "Tìm thấy {{count}} dự án: {{names}}",
       "githubReading": "GitHub: đang đọc các PR đang mở của bạn…",
@@ -8212,7 +8212,7 @@
     "picture": {
       "invalid": "Ảnh đó không dùng được. Chọn ảnh PNG hoặc JPG.",
       "permissionDenied": "Quyền ảnh bị từ chối",
-      "unreadable": "Orca không đọc được ảnh đó. Thử PNG hoặc JPEG.",
+      "unreadable": "OrcaVIP không đọc được ảnh đó. Thử PNG hoặc JPEG.",
       "colorSky": "Sky",
       "colorWhite": "Trắng",
       "colorLavender": "Oải hương",
@@ -8290,7 +8290,7 @@
         "needsSignIn": "Cần đăng nhập",
         "finishInBrowser": "Hoàn tất trong trình duyệt",
         "finishing": "Đang hoàn tất đăng nhập…",
-        "updateHost": "Cập nhật Orca trên {{host}}",
+        "updateHost": "Cập nhật OrcaVIP trên {{host}}",
         "cantReach": "Không kết nối được",
         "unsupported": "Ứng dụng này chưa được hỗ trợ"
       },
@@ -8302,7 +8302,7 @@
         "step2": "Sao chép địa chỉ",
         "step2Detail": "Trang cuối không tải được. Đó là dự kiến. Sao chép địa chỉ của nó.",
         "step3": "Dán nó vào đây",
-        "step3Detail": "Orca hoàn tất đăng nhập trên {{host}}.",
+        "step3Detail": "OrcaVIP hoàn tất đăng nhập trên {{host}}.",
         "title": "Đăng nhập vào {{app}}",
         "pastePlaceholder": "Dán địa chỉ",
         "openAgain": "Mở lại trang",
@@ -8353,7 +8353,7 @@
         "unsupported": "Ứng dụng này chưa được hỗ trợ.",
         "unavailable": "Không kết nối được ứng dụng này. Kiểm tra địa chỉ, rồi thử lại.",
         "noTool": "Bot này không còn công cụ đó.",
-        "desktopOnly": "Đăng nhập từ Orca trên {{host}}.",
+        "desktopOnly": "Đăng nhập từ OrcaVIP trên {{host}}.",
         "denied": "Quyền truy cập không được cho phép.",
         "expired": "Phiên đăng nhập đã hết hạn. Thử lại.",
         "couldNotSignIn": "Không thể đăng nhập. Thử lại."
@@ -8429,10 +8429,10 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Đăng nhập {{host}} vào Orca Cloud để kết nối {{service}}.",
-        "accountChanged": "Thông tin đăng nhập Orca của {{host}} đã thay đổi. Bắt đầu lại.",
-        "notRouted": "Trang của {{service}} phải mở trong trình duyệt Orca cho {{host}}. Kết nối lại {{host}}, rồi bắt đầu lại.",
-        "updateMobile": "Cập nhật Orca Mobile để kết nối {{service}} từ điện thoại này."
+        "signedOut": "Đăng nhập {{host}} vào OrcaVIP Cloud để kết nối {{service}}.",
+        "accountChanged": "Thông tin đăng nhập OrcaVIP của {{host}} đã thay đổi. Bắt đầu lại.",
+        "notRouted": "Trang của {{service}} phải mở trong trình duyệt OrcaVIP cho {{host}}. Kết nối lại {{host}}, rồi bắt đầu lại.",
+        "updateMobile": "Cập nhật OrcaVIP Mobile để kết nối {{service}} từ điện thoại này."
       }
     },
     "slack": {
@@ -8443,11 +8443,11 @@
         "slackUnavailable": "Slack không trả lời. Thử lại.",
         "slackRefused": "Slack từ chối cài đặt app.",
         "slackRefusedReason": "Slack từ chối thiết lập ứng dụng: {{reason}}",
-        "unknownBot": "Orca Cloud chưa thấy bot này. Thử lại sau một phút.",
+        "unknownBot": "OrcaVIP Cloud chưa thấy bot này. Thử lại sau một phút.",
         "wrongWorkspace": "Ứng dụng Slack của bot này ở workspace khác. Gỡ nó khỏi Slack trước.",
         "notInstalled": "Thêm bot này vào Slack trước.",
-        "unreachable": "Không kết nối được Orca Cloud. Kiểm tra kết nối rồi thử lại.",
-        "orcaLimit": "Hiện Orca chưa thêm được bot khác vào workspace Slack này. Bạn vẫn có thể kết nối riêng bot này."
+        "unreachable": "Không kết nối được OrcaVIP Cloud. Kiểm tra kết nối rồi thử lại.",
+        "orcaLimit": "Hiện OrcaVIP chưa thêm được bot khác vào workspace Slack này. Bạn vẫn có thể kết nối riêng bot này."
       },
       "setup": {
         "checking": "Đang kiểm tra Slack…",
@@ -8466,7 +8466,7 @@
         "approve": "Phê duyệt trong Slack",
         "waiting": "Đang chờ Slack…",
         "newLink": "Lấy liên kết mới",
-        "uncertain": "Slack có thể đã tạo một app tên {{name}} mà Orca không dùng được. Xóa nó trong cài đặt app Slack nếu có, rồi cài đặt lại.",
+        "uncertain": "Slack có thể đã tạo một app tên {{name}} mà OrcaVIP không dùng được. Xóa nó trong cài đặt app Slack nếu có, rồi cài đặt lại.",
         "uncertainChecked": "Tôi đã kiểm tra Slack: không có ứng dụng như vậy, hoặc tôi đã xóa nó",
         "again": "Thiết lập lại",
         "tryIt": "Thử trong bất kỳ kênh hoặc DM nào",
@@ -8496,10 +8496,10 @@
       "postAs": {
         "title": "Đăng với tư cách",
         "changeOn": "Thay đổi nó trên {{host}}",
-        "orcaUser": "Người dùng Orca",
-        "viaOrca": "{{name}} (qua Orca)",
+        "orcaUser": "Người dùng OrcaVIP",
+        "viaOrca": "{{name}} (qua OrcaVIP)",
         "sample": "Sau đó phát hành",
-        "linePlain": "Khi bạn trả lời thread Slack từ Orca, tin được đăng dưới tên {{name}}.",
+        "linePlain": "Khi bạn trả lời thread Slack từ OrcaVIP, tin được đăng dưới tên {{name}}.",
         "approve": "Phê duyệt trong Slack",
         "waitingOn": "Để chuyển sang {{name}}, cần {{installer}} phê duyệt trong Slack.",
         "waiting": "Để chuyển sang {{name}}, cần phê duyệt trong Slack."
@@ -8512,7 +8512,7 @@
         "label": "Token làm mới cấu hình",
         "paste": "Dán",
         "accessPasted": "Đó là Access Token. Sao chép Refresh Token, cái bên cạnh nó.",
-        "kept": "Orca Cloud giữ token này ở dạng mã hóa để các bot sau trong workspace này dùng lại.",
+        "kept": "OrcaVIP Cloud giữ token này ở dạng mã hóa để các bot sau trong workspace này dùng lại.",
         "step2Title": "Chọn workspace",
         "step3Title": "Dán Refresh Token"
       },
@@ -8526,7 +8526,7 @@
         "workspace": "Workspace"
       },
       "reconnect": {
-        "whyNeeded": "Orca không có token Slack đang hoạt động cho workspace này.",
+        "whyNeeded": "OrcaVIP không có token Slack đang hoạt động cho workspace này.",
         "continue": "Tiếp tục",
         "stopped": "Slack đã ngừng chấp nhận token mà {{host}} dùng."
       },
@@ -8534,8 +8534,8 @@
         "adding": "Đang thêm {{name}} vào Slack…",
         "ownApproval": "Slack yêu cầu phê duyệt riêng {{name}}.",
         "only": "Chỉ kết nối {{name}}",
-        "already": "{{workspace}} đã có Orca trong Slack. Nhấn Allow ở đó để thêm {{name}}.",
-        "waitingDetail": "Hoàn tất trong Slack. Nếu cần quản trị viên phê duyệt Orca, quay lại đây sau khi họ phê duyệt.",
+        "already": "{{workspace}} đã có OrcaVIP trong Slack. Nhấn Allow ở đó để thêm {{name}}.",
+        "waitingDetail": "Hoàn tất trong Slack. Nếu cần quản trị viên phê duyệt OrcaVIP, quay lại đây sau khi họ phê duyệt.",
         "continue": "Tiếp tục trong Slack"
       }
     },
@@ -8745,9 +8745,9 @@
       "safetyCheck": "Kiểm tra an toàn",
       "done": "Xong",
       "waitingSignIn": "Đang chờ đăng nhập trong trình duyệt",
-      "signInFor": "Đăng nhập {{host}} vào Orca.",
+      "signInFor": "Đăng nhập {{host}} vào OrcaVIP.",
       "cancelSignIn": "Hủy đăng nhập",
-      "signIn": "Đăng nhập Orca để chia sẻ.",
+      "signIn": "Đăng nhập OrcaVIP để chia sẻ.",
       "signInToPublish": "Đăng nhập để xuất bản",
       "reload": "Tải lại",
       "updateLink": "Cập nhật link",
@@ -8804,14 +8804,14 @@
         "prepareAgain": "Bot này vừa được chia sẻ từ cửa sổ khác. Mở lại Chia sẻ bot.",
         "stopped": "Liên kết này đã bị dừng. Xuất bản để tạo liên kết mới.",
         "moved": "Liên kết này đã được cập nhật ở nơi khác. Mở lại Share bot để xem.",
-        "unavailable": "Orca Cloud chưa chấp nhận chia sẻ bot.",
-        "avatarRefused": "Orca Cloud từ chối ảnh của bot. Chọn ảnh khác rồi thử lại.",
+        "unavailable": "OrcaVIP Cloud chưa chấp nhận chia sẻ bot.",
+        "avatarRefused": "OrcaVIP Cloud từ chối ảnh của bot. Chọn ảnh khác rồi thử lại.",
         "tooLarge": "Bot này quá lớn để chia sẻ. Bỏ bớt bộ nhớ hoặc skill, rồi thử lại.",
-        "unreachable": "Không kết nối được tới Orca Cloud. Kiểm tra kết nối rồi thử lại.",
-        "newerSchema": "Cập nhật Orca để mở bot được chia sẻ này.",
+        "unreachable": "Không kết nối được tới OrcaVIP Cloud. Kiểm tra kết nối rồi thử lại.",
+        "newerSchema": "Cập nhật OrcaVIP để mở bot được chia sẻ này.",
         "packageInvalid": "Không mở được bot được chia sẻ này. Xin liên kết mới từ người đã chia sẻ."
       },
-      "reconnect": "Đăng nhập lại Orca để chia sẻ.",
+      "reconnect": "Đăng nhập lại OrcaVIP để chia sẻ.",
       "flag": {
         "secret": "Secret",
         "pipeToShell": "Chạy script đã tải xuống",
@@ -8917,7 +8917,7 @@
       "search": "Tìm dự án",
       "noMatch": "Không có dự án nào khớp tìm kiếm.",
       "remoteShort": "Trên host khác",
-      "missingShort": "Không còn trong Orca",
+      "missingShort": "Không còn trong OrcaVIP",
       "remove": "Gỡ",
       "removeProject": "Gỡ {{project}}"
     },
@@ -8950,14 +8950,14 @@
       "errors": {
         "off": "Linear sắp ra mắt.",
         "replaced": "Linear chưa hoàn tất. Kết nối Linear hoặc GitHub mới hơn có thể đã thay thế nó. Bắt đầu lại.",
-        "wrongAccount": "Lần đăng nhập này được bắt đầu từ một tài khoản Orca khác. Kết nối lại Linear từ tài khoản này.",
-        "alreadyLinked": "Tài khoản Orca này đã liên kết với người dùng Linear khác trong workspace đó. Hủy liên kết từ ⋯ trên trang Linear trước.",
+        "wrongAccount": "Lần đăng nhập này được bắt đầu từ một tài khoản OrcaVIP khác. Kết nối lại Linear từ tài khoản này.",
+        "alreadyLinked": "Tài khoản OrcaVIP này đã liên kết với người dùng Linear khác trong workspace đó. Hủy liên kết từ ⋯ trên trang Linear trước.",
         "notAMember": "Chỉ thành viên chính thức của workspace Linear mới chọn được người từ đó.",
         "rateLimited": "Thử quá nhiều lần. Đợi một phút rồi thử lại.",
         "unavailable": "Linear không phản hồi. Thử lại."
       },
       "connection": {
-        "removeNote": "Mọi người trong {{workspace}} không còn giao issue cho nó được nữa, và người dùng Linear của nó đã bị xóa. Orca vẫn được cài ở đó.",
+        "removeNote": "Mọi người trong {{workspace}} không còn giao issue cho nó được nữa, và người dùng Linear của nó đã bị xóa. OrcaVIP vẫn được cài ở đó.",
         "removeConfirm": "Gỡ",
         "finishSetup": "Hoàn tất thiết lập"
       },
@@ -8966,7 +8966,7 @@
         "isOn": "{{name}} có trên Linear",
         "checking": "Đang kiểm tra Linear…",
         "retry": "Thử lại",
-        "install": "Orca chưa được cài trong {{workspace}}. Quản trị viên Linear cài một lần cho mọi người.",
+        "install": "OrcaVIP chưa được cài trong {{workspace}}. Quản trị viên Linear cài một lần cho mọi người.",
         "copyForAdmin": "Sao chép liên kết quản trị",
         "installing": "Đang chờ cài đặt…",
         "connectTitle": "Kết nối Linear",
@@ -8976,7 +8976,7 @@
       },
       "connect": {
         "another": "Dùng workspace khác",
-        "stuck": "Kẹt ở trang Linear báo “Could not find OAuth client”? Ứng dụng Linear của Orca chưa mở cho workspace này. Admin của workspace sở hữu ứng dụng phải công khai nó.",
+        "stuck": "Kẹt ở trang Linear báo “Could not find OAuth client”? Ứng dụng Linear của OrcaVIP chưa mở cho workspace này. Admin của workspace sở hữu ứng dụng phải công khai nó.",
         "pick": "Chọn một workspace Linear.",
         "handoffPick": "Chọn workspace rồi chọn Authorize.",
         "signIn": "Đăng nhập Linear",
@@ -9000,8 +9000,8 @@
       "errors": {
         "off": "GitHub sắp ra mắt.",
         "replaced": "GitHub chưa hoàn tất. Một kết nối Linear hoặc GitHub mới hơn có thể đã thay thế nó. Bắt đầu lại.",
-        "wrongAccount": "Lần đăng nhập này được bắt đầu từ một tài khoản Orca khác. Đăng nhập lại bằng GitHub từ tài khoản này.",
-        "alreadyLinked": "Tài khoản Orca này đã liên kết với người dùng GitHub khác. Hủy liên kết từ ⋯ trên trang GitHub trước.",
+        "wrongAccount": "Lần đăng nhập này được bắt đầu từ một tài khoản OrcaVIP khác. Đăng nhập lại bằng GitHub từ tài khoản này.",
+        "alreadyLinked": "Tài khoản OrcaVIP này đã liên kết với người dùng GitHub khác. Hủy liên kết từ ⋯ trên trang GitHub trước.",
         "unavailable": "GitHub không phản hồi. Thử lại."
       },
       "setup": {
@@ -9010,7 +9010,7 @@
         "checking": "Đang kiểm tra GitHub…",
         "retry": "Thử lại",
         "installing": "Đang chờ cài đặt, hoặc chờ chủ sở hữu tổ chức phê duyệt…",
-        "install": "Cài ứng dụng Orca",
+        "install": "Cài ứng dụng OrcaVIP",
         "finish": "Xong",
         "connectTitle": "Kết nối GitHub",
         "close": "Đóng",
@@ -9021,7 +9021,7 @@
         "pushesOnHost": "{{name}} push code từ {{host}} bằng git login của nó."
       },
       "connection": {
-        "removeNote": "Mọi người không còn hỏi nó trên GitHub được nữa, và người dùng GitHub của nó đã bị xóa. Ứng dụng Orca vẫn được cài.",
+        "removeNote": "Mọi người không còn hỏi nó trên GitHub được nữa, và người dùng GitHub của nó đã bị xóa. Ứng dụng OrcaVIP vẫn được cài.",
         "removeConfirm": "Gỡ",
         "finishSetup": "Hoàn tất thiết lập",
         "refresh": "Làm mới",
@@ -9036,13 +9036,13 @@
       "addMore": "Thêm repo hoặc một tổ chức",
       "checkingInstalls": "Đang kiểm tra thay đổi trên GitHub…",
       "connect": {
-        "readsOnly": "Orca chỉ đọc tên người dùng và id GitHub của bạn.",
-        "requested": "Một chủ sở hữu của tổ chức đã được yêu cầu phê duyệt ứng dụng Orca.",
-        "notInstalled": "Ứng dụng Orca chưa có trên repo nào của bạn.",
+        "readsOnly": "OrcaVIP chỉ đọc tên người dùng và id GitHub của bạn.",
+        "requested": "Một chủ sở hữu của tổ chức đã được yêu cầu phê duyệt ứng dụng OrcaVIP.",
+        "notInstalled": "Ứng dụng OrcaVIP chưa có trên repo nào của bạn.",
         "handoffPick": "Đăng nhập và chọn các repo.",
         "signIn": "Đăng nhập GitHub",
         "pickSubtitle": "Chọn các repo nó được làm việc",
-        "ipAllowList": "Danh sách IP được phép của tổ chức bạn chặn Orca. Trong cài đặt tổ chức GitHub, mục IP allow list, bật \"Enable IP allow list configuration for installed GitHub Apps\"."
+        "ipAllowList": "Danh sách IP được phép của tổ chức bạn chặn OrcaVIP. Trong cài đặt tổ chức GitHub, mục IP allow list, bật \"Enable IP allow list configuration for installed GitHub Apps\"."
       },
       "allRepositoriesShort": "Tất cả repo",
       "ghSignedOut": {
@@ -9051,13 +9051,13 @@
       }
     },
     "connect": {
-      "finishOnHost": "Hoàn tất kết nối {{service}} trong Orca trên {{host}}.",
+      "finishOnHost": "Hoàn tất kết nối {{service}} trong OrcaVIP trên {{host}}.",
       "otherComputer": "Một bot trên máy tính khác",
       "askEachTime": "Hỏi bot nào",
       "account": "Tài khoản",
       "linkedAs": "Đã liên kết với tư cách",
       "defaultBot": "Bot mặc định cho các yêu cầu của tôi",
-      "opensOnHost": "Mở trong trình duyệt của Orca trên {{host}}.",
+      "opensOnHost": "Mở trong trình duyệt của OrcaVIP trên {{host}}.",
       "signedInAs": "Đã đăng nhập với {{who}}",
       "continueOn": "Tiếp tục trên {{host}}",
       "openSignInPage": "Mở trang đăng nhập",
@@ -9085,7 +9085,7 @@
         "description": "Chọn cách {{bot}} đăng nhập vào Gmail, Calendar và Drive của bạn.",
         "self": "Tự host",
         "selfNote": "Ứng dụng Google của riêng bạn.",
-        "orca": "Do Orca lưu trữ",
+        "orca": "Do OrcaVIP lưu trữ",
         "orcaNote": "Đăng nhập bằng Google.",
         "soon": "Sắp"
       },
@@ -9134,7 +9134,7 @@
       },
       "disconnect": {
         "title": "Ngắt kết nối {{email}}?",
-        "revokeNote": "Bots ngừng dùng tài khoản này tại đây, và Google hủy quyền truy cập của Orca ở mọi nơi nó được cho phép.",
+        "revokeNote": "Bots ngừng dùng tài khoản này tại đây, và Google hủy quyền truy cập của OrcaVIP ở mọi nơi nó được cho phép.",
         "removeOneNote": "Bots ngừng dùng tài khoản này tại đây.",
         "removeNote": "Bots ngừng dùng tài khoản này tại đây. Cài đặt bot vẫn còn, nên Connect Google sẽ bật lại nó.",
         "promotes": "{{email}} trở thành mặc định.",
@@ -9150,16 +9150,16 @@
       "addAccount": "Thêm tài khoản khác",
       "signIn": "Đăng nhập Google",
       "handoff": "Chọn tài khoản của bạn và chọn Allow.",
-      "signInWarning": "Google sẽ hiện cảnh báo vì ứng dụng này của bạn và còn mới. Chọn Advanced, rồi Go to Orca, và đánh dấu mọi ô ở màn hình tiếp theo.",
+      "signInWarning": "Google sẽ hiện cảnh báo vì ứng dụng này của bạn và còn mới. Chọn Advanced, rồi Go to OrcaVIP, và đánh dấu mọi ô ở màn hình tiếp theo.",
       "signInRun": {
         "failed": "Đăng nhập Google thất bại. Thử lại."
       }
     },
     "failures": {
-      "itemsReadOnly": "Orca này cũ hơn bản đã sửa các mục của bạn lần cuối. Cập nhật Orca để sửa.",
+      "itemsReadOnly": "OrcaVIP này cũ hơn bản đã sửa các mục của bạn lần cuối. Cập nhật OrcaVIP để sửa.",
       "lookUnfinished": "Lần xem gần nhất chưa hoàn tất.",
       "lookTimedOut": "Lần xem gần nhất bị dừng sau {{minutes}} phút.",
-      "lookInterrupted": "Orca đã dừng trong lần kiểm tra trước.",
+      "lookInterrupted": "OrcaVIP đã dừng trong lần kiểm tra trước.",
       "lookCouldNotStart": "Lần xem gần nhất không bắt đầu được.",
       "lookAsleep": "Lần xem gần nhất bị lỡ vì máy tính này đang ngủ.",
       "tidyUpUnfinished": "Lần dọn dẹp gần nhất chưa hoàn tất.",
@@ -9168,11 +9168,11 @@
       "tidyUpAsleep": "Lần dọn dẹp gần nhất bị lỡ vì máy tính này đang ngủ.",
       "tidyUpUnreadChats": "Lần dọn dẹp gần nhất không đọc được các chat của nó nên không chạy.",
       "tidyUpNoDraft": "Lần dọn dẹp gần nhất không trả lời bằng MEMORY.md mới.",
-      "tidyUpNoOps": "Phản hồi của lần dọn dẹp gần nhất không phải danh sách thay đổi Orca đọc được.",
-      "tidyUpAllSkipped": "Orca đã bỏ qua mọi thay đổi mà lần dọn dẹp trước yêu cầu, nên không có gì thay đổi. ({{detail}})",
+      "tidyUpNoOps": "Phản hồi của lần dọn dẹp gần nhất không phải danh sách thay đổi OrcaVIP đọc được.",
+      "tidyUpAllSkipped": "OrcaVIP đã bỏ qua mọi thay đổi mà lần dọn dẹp trước yêu cầu, nên không có gì thay đổi. ({{detail}})",
       "tidyUpNotListLines": "Lần dọn dẹp gần nhất không chạy: MEMORY.md có hơn vài dòng không phải dòng danh sách, và ops Tidy-up chỉ đọc dòng danh sách.",
-      "tidyUpMovedOnly": "Lần dọn dẹp gần nhất đã chuyển các dòng trạng thái vào memory/journal/, nhưng Orca không dùng được phần còn lại của phản hồi. ({{detail}})",
-      "tidyUpBadTopic": "Lần dọn dẹp gần nhất đã nêu một tệp chủ đề Orca không ghi được nên không có gì thay đổi.",
+      "tidyUpMovedOnly": "Lần dọn dẹp gần nhất đã chuyển các dòng trạng thái vào memory/journal/, nhưng OrcaVIP không dùng được phần còn lại của phản hồi. ({{detail}})",
+      "tidyUpBadTopic": "Lần dọn dẹp gần nhất đã nêu một tệp chủ đề OrcaVIP không ghi được nên không có gì thay đổi.",
       "tidyUpTooLong": "MEMORY.md của lần dọn dẹp gần nhất vượt {{max}} dòng và không ngắn hơn nên không có gì thay đổi.",
       "tidyUpTooManyRemoved": "Lần dọn dẹp gần nhất xóa quá nhiều dòng cùng lúc nên không có gì thay đổi.",
       "tidyUpTooManyAdded": "Lần dọn dẹp gần nhất thêm quá nhiều dòng mới cùng lúc nên không có gì thay đổi.",
@@ -9186,9 +9186,9 @@
       "toolSavedValueGone": "Giá trị đã lưu đó không còn khả dụng. Nhập lại hoặc xóa hàng của nó.",
       "toolValueMissing": "Nhập giá trị cho mỗi hàng, hoặc xóa hàng.",
       "toolCredentialsUnreadable": "Thông tin xác thực công cụ đã lưu của bot không đọc được. Nhập lại giá trị của công cụ.",
-      "toolSignInManaged": "Orca đăng nhập vào công cụ này. Đăng nhập hoặc đăng xuất ở đó thay thế.",
-      "toolCredentialsRaced": "Thông tin xác thực công cụ của bot đã thay đổi trong Orca khác. Thử lại.",
-      "toolSourceManaged": "Orca quản lý công cụ này. Thay đổi tại nơi bạn đã thiết lập.",
+      "toolSignInManaged": "OrcaVIP đăng nhập vào công cụ này. Đăng nhập hoặc đăng xuất ở đó thay thế.",
+      "toolCredentialsRaced": "Thông tin xác thực công cụ của bot đã thay đổi trong OrcaVIP khác. Thử lại.",
+      "toolSourceManaged": "OrcaVIP quản lý công cụ này. Thay đổi tại nơi bạn đã thiết lập.",
       "toolValuesUnmoved": "Một công cụ vẫn giữ các giá trị đã lưu của nó. Mở lại các công cụ của bot để di chuyển chúng.",
       "googleAccountsChanged": "Tài khoản Google của nó đã đổi kể từ khi bạn mở. Kiểm tra rồi lưu lại.",
       "toolCodexCheckFailed": "Codex không thể kiểm tra hoặc kết nối các công cụ. Kiểm tra thiết lập của nó và thử lại.",
@@ -9204,7 +9204,7 @@
       "toolSignInEnded": "Phiên đăng nhập đã kết thúc hoặc hết giờ. Bắt đầu lại bằng Kết nối.",
       "toolNotFound": "Bot này không có công cụ tên {{name}}.",
       "toolNeedsNoSignIn": "{{name}} dùng giá trị đã lưu, không cần đăng nhập.",
-      "toolSignInAgentUnsupported": "Orca chỉ đăng nhập {{name}} cho Claude Code và Codex. Thêm nó bằng thông tin đăng nhập của nó thay thế.",
+      "toolSignInAgentUnsupported": "OrcaVIP chỉ đăng nhập {{name}} cho Claude Code và Codex. Thêm nó bằng thông tin đăng nhập của nó thay thế.",
       "toolCodexNoSignInPage": "Codex đã không cung cấp một trang đăng nhập cho {{name}}.",
       "toolClaudeSignInFailed": "Claude không thể bắt đầu đăng nhập vào {{name}}.",
       "toolClaudeNoSignInPage": "Claude đã không mở một trang đăng nhập cho {{name}}.",
@@ -9223,7 +9223,7 @@
       "groupNeedsLocalBot": "Nhóm này cần ít nhất một bot trên máy tính này.",
       "groupNameTaken": "{{name}} đã có trong nhóm này. Thành viên cần tên khác nhau để mention không mơ hồ.",
       "groupPostFromHost": "Để đăng trong nhóm có bot trên máy tính khác, dùng {{host}}.",
-      "groupPeerTooOld": "Cập nhật Orca trên {{host}} để thêm bot của nó vào nhóm.",
+      "groupPeerTooOld": "Cập nhật OrcaVIP trên {{host}} để thêm bot của nó vào nhóm.",
       "groupRelayedWslHost": "Bot trên host WSL của máy tính khác chỉ vào nhóm được với bot trên cùng host đó.",
       "attachmentUnreadable": "Không đọc được {{name}}.",
       "attachmentTooLarge": "{{name}} vượt quá {{maxMb}} MB.",
@@ -9251,7 +9251,7 @@
       "groupRemoteUnreachableRetry": "Không thể kết nối tới {{host}}. {{detail}} Đăng lại để thử lại.",
       "composioKeyCantCreateSessions": "Khóa Composio này không tạo được phiên. Nó cần {{permission}}.",
       "composioKeyNeedsPermission": "Khóa Composio này thiếu một quyền. Nó cần {{permission}}.",
-      "composioKeyMissingPermission": "Khóa Composio này thiếu một quyền Orca cần."
+      "composioKeyMissingPermission": "Khóa Composio này thiếu một quyền OrcaVIP cần."
     },
     "usageLimit": {
       "continuesAt": "Tiếp tục lúc {{time}}",
@@ -9319,8 +9319,8 @@
       "ctrlC": "Ctrl+C"
     },
     "bridge": {
-      "envelopeUngranted": "phiên bản ứng dụng này không gửi được trường yêu cầu bổ sung; cập nhật ứng dụng Orca",
-      "requestOversized": "Thao tác này gửi quá nhiều dữ liệu một lúc nên không tới được Orca. Thử với ít tệp hơn."
+      "envelopeUngranted": "phiên bản ứng dụng này không gửi được trường yêu cầu bổ sung; cập nhật ứng dụng OrcaVIP",
+      "requestOversized": "Thao tác này gửi quá nhiều dữ liệu một lúc nên không tới được OrcaVIP. Thử với ít tệp hơn."
     }
   },
   "automations": {
@@ -9406,7 +9406,7 @@
       "invalidDestination": "Host đó không còn khả dụng trên authority này. Chọn host và thử lại.",
       "agentDiscoveryUnavailable": "Tính năng khám phá agent không khả dụng trên host của dự án này. Các lựa chọn agent đã lưu vẫn được giữ.",
       "agentVerificationUnavailable": "Host này không xác minh được agent cho dự án này. Cập nhật host rồi thử lại.",
-      "hostUnavailable": "Tự động hóa không khả dụng trên host này. Cập nhật Orca trên host đó và kết nối lại.",
+      "hostUnavailable": "Tự động hóa không khả dụng trên host này. Cập nhật OrcaVIP trên host đó và kết nối lại.",
       "hostUnreachable": "Không thể kết nối tới host này. Kết nối lại, rồi làm mới để kiểm tra trạng thái hiện tại của nó.",
       "actionFailed": "Không thể hoàn tất hành động này trên host. Làm mới và thử lại.",
       "pending": "Đang chờ",
@@ -9487,19 +9487,19 @@
       "workspaceHostAmbiguous": "Workspace của nó trải trên nhiều host, nên nó không có một chủ sở hữu duy nhất."
     },
     "runFailures": {
-      "noDispatchHost": "Không có cửa sổ Orca nào để chạy tự động hóa.",
-      "unevaluableSchedule": "Orca không đánh giá được tự động hóa này và đã bỏ qua lần chạy này.",
+      "noDispatchHost": "Không có cửa sổ OrcaVIP nào để chạy tự động hóa.",
+      "unevaluableSchedule": "OrcaVIP không đánh giá được tự động hóa này và đã bỏ qua lần chạy này.",
       "noRunnableHost": "Tự động hóa này không có host để chạy.",
-      "wslMoveInProgress": "Dự án của tự động hóa này đang chuyển sang host WSL của nó, nên Orca bỏ qua lần chạy này. Các lần chạy tiếp tục khi di chuyển xong.",
-      "wslMoveOwnedByHost": "Dự án của tự động hóa này nay chạy trên host WSL của nó, nơi chạy tự động hóa này ở đó. Orca không còn chạy bản sao cục bộ này.",
+      "wslMoveInProgress": "Dự án của tự động hóa này đang chuyển sang host WSL của nó, nên OrcaVIP bỏ qua lần chạy này. Các lần chạy tiếp tục khi di chuyển xong.",
+      "wslMoveOwnedByHost": "Dự án của tự động hóa này nay chạy trên host WSL của nó, nơi chạy tự động hóa này ở đó. OrcaVIP không còn chạy bản sao cục bộ này.",
       "managedHostServer": "Cần di chuyển đến {{host}}",
-      "missedGraceWindow": "Lần chạy này đã quá thời gian ân hạn cho lần chạy bị lỡ khi Orca kiểm tra lần tiếp theo.",
+      "missedGraceWindow": "Lần chạy này đã quá thời gian ân hạn cho lần chạy bị lỡ khi OrcaVIP kiểm tra lần tiếp theo.",
       "targetMissing": "Host tự động hóa không còn đăng ký nên tự động hóa này không có nơi chạy.",
       "targetReplaced": "Host tự động hóa đã bị xóa và đăng ký lại nên tự động hóa này phải được nhận lại trước khi chạy.",
-      "workspaceHostAmbiguous": "Workspace của tự động hóa trải trên nhiều host nên Orca không biết chạy nó trên host nào.",
-      "legacyTwinHosts": "Tự động hóa này được lưu trước khi Orca theo dõi host nó chạy, và dự án của nó ở trên nhiều host. Mở tự động hóa và chọn host nó nên chạy.",
+      "workspaceHostAmbiguous": "Workspace của tự động hóa trải trên nhiều host nên OrcaVIP không biết chạy nó trên host nào.",
+      "legacyTwinHosts": "Tự động hóa này được lưu trước khi OrcaVIP theo dõi host nó chạy, và dự án của nó ở trên nhiều host. Mở tự động hóa và chọn host nó nên chạy.",
       "targetUnavailable": "Đích của lần chạy tự động hóa không còn khả dụng.",
-      "remoteSchedulingUnavailable": "Lên lịch tự động hóa trên server từ xa chưa khả dụng từ client Orca này. Chạy tự động hóa này trên server từ xa hoặc cập nhật Orca khi có lịch từ xa bền vững.",
+      "remoteSchedulingUnavailable": "Lên lịch tự động hóa trên server từ xa chưa khả dụng từ client OrcaVIP này. Chạy tự động hóa này trên server từ xa hoặc cập nhật OrcaVIP khi có lịch từ xa bền vững.",
       "projectSetupMissing": "Dự án không còn được thiết lập trên host tự động hóa đã chọn.",
       "targetSetupMismatch": "Đích của lần chạy tự động hóa không còn khớp với thiết lập host dự án đã chọn.",
       "repoUnavailable": "Repo của host tự động hóa đã chọn không còn khả dụng.",
@@ -9511,7 +9511,7 @@
       "agentNeverStarted": "Agent tự động hóa không bao giờ bắt đầu sau khi prompt được gửi.",
       "agentNoCompletion": "Agent tự động hóa đã không báo cáo hoàn thành.",
       "agentInterrupted": "Agent bị gián đoạn trước khi hoàn tất lần chạy này.",
-      "watchTimedOut": "Orca đã ngừng theo dõi lần chạy này sau 6 giờ không có tín hiệu hoàn tất.",
+      "watchTimedOut": "OrcaVIP đã ngừng theo dõi lần chạy này sau 6 giờ không có tín hiệu hoàn tất.",
       "projectSetupState": {
         "notSetUp": "Dự án chưa được thiết lập trên host tự động hóa đã chọn.",
         "settingUp": "Dự án vẫn đang được thiết lập trên host tự động hóa đã chọn.",
@@ -9519,20 +9519,20 @@
         "unsupported": "Host tự động hóa đã chọn không hỗ trợ dự án này."
       },
       "wslDistroStopped": "Distro WSL {{distro}} đã dừng nên lần chạy theo lịch này không khởi động nó. Khởi động distro hoặc dùng Run now; các lần chạy sau sẽ tiếp tục khi nó đang chạy.",
-      "wslBridgeOffline": "Các dự án trong {{distro}} mở từ Windows đang ngoại tuyến. Chuyển sang host {{distro}}, hoặc gỡ khỏi Orca.",
-      "wslBridgeOfflineDrive": "Các dự án trên ổ Windows mở qua {{distro}} đang ngoại tuyến. Mở bằng đường dẫn ổ Windows, hoặc gỡ khỏi Orca.",
-      "botsOff": "Bots đang tắt trong Cài đặt, nên Orca đã bỏ qua lần chạy này.",
-      "botsOffByTeam": "Bots đã bị nhóm của bạn tắt, nên Orca đã bỏ qua lần chạy này.",
+      "wslBridgeOffline": "Các dự án trong {{distro}} mở từ Windows đang ngoại tuyến. Chuyển sang host {{distro}}, hoặc gỡ khỏi OrcaVIP.",
+      "wslBridgeOfflineDrive": "Các dự án trên ổ Windows mở qua {{distro}} đang ngoại tuyến. Mở bằng đường dẫn ổ Windows, hoặc gỡ khỏi OrcaVIP.",
+      "botsOff": "Bots đang tắt trong Cài đặt, nên OrcaVIP đã bỏ qua lần chạy này.",
+      "botsOffByTeam": "Bots đã bị nhóm của bạn tắt, nên OrcaVIP đã bỏ qua lần chạy này.",
       "botMissing": "Bot mà tự động hóa này chạy dưới danh nghĩa không còn tồn tại.",
       "botFolderMissing": "Thư mục của bot không còn khả dụng.",
-      "botPaused": "{{bot}} đang tạm dừng nên Orca đã bỏ qua lượt chạy này.",
-      "earlierRunQueued": "Một lần chạy theo lịch trước đó vẫn đang đợi bắt đầu, nên Orca bỏ qua lần này.",
+      "botPaused": "{{bot}} đang tạm dừng nên OrcaVIP đã bỏ qua lượt chạy này.",
+      "earlierRunQueued": "Một lần chạy theo lịch trước đó vẫn đang đợi bắt đầu, nên OrcaVIP bỏ qua lần này.",
       "sessionBusy": "Phiên đang bận",
       "precheckDidNotExit": "Kiểm tra trước không kết thúc trong {{seconds}} giây.",
       "newWorkspaceDidNotStart": "Workspace mới và agent của nó không khởi động trong {{seconds}} giây.",
       "chatDidNotTakeRun": "Chat của agent không nhận lần chạy này trong {{seconds}} giây.",
       "terminalDidNotStart": "Terminal của agent không khởi động trong {{seconds}} giây.",
-      "runCancelled": "Đã bị hủy trước khi Orca thấy nó xong.",
+      "runCancelled": "Đã bị hủy trước khi OrcaVIP thấy nó xong.",
       "agentDidNotReceiveQueuedPrompt": "{{agent}} không nhận được prompt trong hàng đợi này. Mở chat trước khi chạy lại.",
       "agentCouldNotConfirmPromptOpenChatRunningItAgain": "{{agent}} không xác nhận được prompt của lần chạy này. Mở chat trước khi chạy lại.",
       "agentCouldNotConfirmPromptOpenChat": "{{agent}} không xác nhận được prompt của lần chạy này. Mở chat trước khi chạy lại.",
@@ -9540,10 +9540,10 @@
       "agentInterruptedOpenChat": "{{agent}} đã bị ngắt. Mở chat hoặc chạy lại tự động hóa.",
       "agentDidNotComplete": "{{agent}} không hoàn tất lần chạy này. Mở chat rồi thử lại.",
       "agentDidNotStartSlept": "{{agent}} không khởi động (máy có thể đã ngủ hoặc quá thời gian khởi động), nên chưa hề nhận prompt của lần chạy này. Chạy lại tự động hóa.",
-      "agentResultNotRecorded": "Orca đã khởi động lại trước khi ghi kết quả lần chạy này. Mở chat của {{agent}} để xem nó kết thúc thế nào.",
+      "agentResultNotRecorded": "OrcaVIP đã khởi động lại trước khi ghi kết quả lần chạy này. Mở chat của {{agent}} để xem nó kết thúc thế nào.",
       "agentCommandMissing": "Agent tự động hóa không khởi động; host này không chạy được lệnh của nó ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} không báo kết quả trong 6 giờ. Mở chat trước khi chạy lại.",
-      "agentUnconfirmedAfterRestart": "{{agent}} không xác nhận được lần chạy này sau khi Orca khởi động lại. Mở workspace của nó trước khi chạy lại.",
+      "agentUnconfirmedAfterRestart": "{{agent}} không xác nhận được lần chạy này sau khi OrcaVIP khởi động lại. Mở workspace của nó trước khi chạy lại.",
       "agentStoppedReporting": "{{agent}} đã ngừng báo kết quả lần chạy này. Mở chat trước khi chạy lại.",
       "blocked": {
         "trustWorkspace": "Agent đang đợi bạn tin cậy thư mục này.",
@@ -9708,7 +9708,7 @@
             "cursor": {
               "expired": {
                 "label": "Đăng nhập đã hết hạn",
-                "message": "Chạy cursor-agent login trong terminal trên máy đang chạy Orca, rồi thử lại usage."
+                "message": "Chạy cursor-agent login trong terminal trên máy đang chạy OrcaVIP, rồi thử lại usage."
               }
             },
             "copilot": {
@@ -9724,8 +9724,8 @@
             "7ad719c4bf": "Giới hạn",
             "e740f92596": "Làm mới thất bại",
             "2c35eca8d4": "Không thể tải mức sử dụng",
-            "d1b7f509ac": "Chạy grok trong terminal trên máy đang chạy Orca và đợi nó khởi động. Nếu được nhắc, đăng nhập, rồi thử lại usage. Không cần gửi tin nhắn chat.",
-            "a37e8c15d4": "Chạy kimi trong terminal trên máy đang chạy Orca và đợi nó khởi động, rồi thử lại usage.",
+            "d1b7f509ac": "Chạy grok trong terminal trên máy đang chạy OrcaVIP và đợi nó khởi động. Nếu được nhắc, đăng nhập, rồi thử lại usage. Không cần gửi tin nhắn chat.",
+            "a37e8c15d4": "Chạy kimi trong terminal trên máy đang chạy OrcaVIP và đợi nó khởi động, rồi thử lại usage.",
             "3d3c9c0c1f": "Mức sử dụng Claude sẽ làm mới sau khi terminal Claude đang chạy luân chuyển thông tin đăng nhập của nó.",
             "42fdd4da1d": "Đăng nhập Claude đang được làm mới. Các phiên agent có thể vẫn đang đăng nhập.",
             "c06c1d215d": "Không thể làm mới mức sử dụng Claude vì yêu cầu mạng đã thất bại.",
@@ -9740,7 +9740,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "Chạy Vibe để làm mới",
-                "message": "Chạy vibe trong terminal trên máy tính đang chạy Orca, đợi nó khởi động rồi thử xem mức sử dụng lại."
+                "message": "Chạy vibe trong terminal trên máy tính đang chạy OrcaVIP, đợi nó khởi động rồi thử xem mức sử dụng lại."
               }
             }
           },
@@ -9772,7 +9772,7 @@
           "kimiCredentialsMissingToken": "Tệp thông tin đăng nhập Kimi thiếu token truy cập",
           "kimiQuotaWindowsMissing": "Phản hồi mức sử dụng Kimi không gồm các cửa sổ hạn mức",
           "wslKimiHomeUnavailable": "Thư mục nhà WSL Kimi không khả dụng cho {{distro}}",
-          "kimiSessionExpiredLocal": "Phiên Kimi đã hết hạn — chạy kimi trên máy tính đang chạy Orca rồi thử xem mức sử dụng lại.",
+          "kimiSessionExpiredLocal": "Phiên Kimi đã hết hạn — chạy kimi trên máy tính đang chạy OrcaVIP rồi thử xem mức sử dụng lại.",
           "kimiSessionExpiredWsl": "Phiên Kimi đã hết hạn — chạy kimi trong WSL ({{distro}}) rồi thử xem mức sử dụng lại.",
           "kimiSessionExpiredWslDefault": "Phiên Kimi đã hết hạn — chạy kimi trong distro WSL mặc định rồi thử xem mức sử dụng lại.",
           "kimiUsageUnauthorizedHttp": "Yêu cầu mức sử dụng Kimi không được ủy quyền (HTTP {{status}})",
@@ -9780,7 +9780,7 @@
           "grokNotSignedIn": "Chưa đăng nhập Grok — chạy grok login",
           "grokAuthInvalid": "Tệp xác thực Grok không hợp lệ",
           "grokAuthUnreadable": "Không thể đọc tệp xác thực Grok",
-          "grokSignInExpired": "Đăng nhập Grok đã hết hạn — chạy grok trên máy tính đang chạy Orca; đăng nhập nếu được nhắc. Không cần tin nhắn chat.",
+          "grokSignInExpired": "Đăng nhập Grok đã hết hạn — chạy grok trên máy tính đang chạy OrcaVIP; đăng nhập nếu được nhắc. Không cần tin nhắn chat.",
           "grokBillingConfigMissing": "Phản hồi thanh toán Grok không gồm cấu hình",
           "grokBillingUsageMissing": "Phản hồi thanh toán Grok không gồm mức dùng tín dụng",
           "grokUsageUnauthorizedHttp": "Yêu cầu mức dùng Grok không được phép (HTTP {{status}})",
@@ -9864,7 +9864,7 @@
           "antigravityRateLimited": "Hiện không có mức sử dụng Antigravity. API Antigravity đang giới hạn tốc độ tài khoản này.",
           "antigravityNotEntitled": "Không có mức sử dụng Antigravity. Tài khoản này đã đăng nhập nhưng không được cấp hạn mức Antigravity.",
           "antigravityServerError": "Hiện không có mức sử dụng Antigravity. API Antigravity trả về lỗi server.",
-          "antigravityUsageCommandUnsupported": "Không có mức sử dụng Antigravity. Phiên bản Antigravity CLI này coi `/usage` là prompt thay vì lệnh, nên Orca ngừng hỏi để không tốn hạn mức. Cập nhật `agy` rồi khởi động lại Orca.",
+          "antigravityUsageCommandUnsupported": "Không có mức sử dụng Antigravity. Phiên bản Antigravity CLI này coi `/usage` là prompt thay vì lệnh, nên OrcaVIP ngừng hỏi để không tốn hạn mức. Cập nhật `agy` rồi khởi động lại OrcaVIP.",
           "antigravityCliStartFailed": "Không có mức sử dụng Antigravity. Không khởi chạy được Antigravity CLI: {{error}}.",
           "antigravityUnsupportedSystemProxy": "Không có mức sử dụng Antigravity. Proxy hệ thống dùng giao thức (SOCKS4/QUIC) mà `agy` không hỗ trợ. Cấu hình proxy HTTP, HTTPS hoặc SOCKS5 trong Cài đặt → Advanced → Network.",
           "antigravityConflictingSystemProxy": "Không có mức sử dụng Antigravity. Proxy PAC của hệ điều hành định tuyến điểm hạn mức và OAuth của Antigravity qua các proxy khác nhau, mà `agy` không xử lý cùng lúc được. Cấu hình một proxy duy nhất trong Cài đặt → Advanced → Network.",
@@ -9893,7 +9893,7 @@
   },
   "hostMutation": {
     "renameOffline": "{{host}} đang ngoại tuyến. Văn bản vẫn ở đây đến khi bạn lưu được.",
-    "renameUnconfirmed": "Chưa xác nhận. Orca sẽ kiểm tra tên khi {{host}} trở lại.",
+    "renameUnconfirmed": "Chưa xác nhận. OrcaVIP sẽ kiểm tra tên khi {{host}} trở lại.",
     "saving": "Đang lưu",
     "serverUnreachable": "Không thể kết nối tới server của nó."
   },
@@ -9967,7 +9967,7 @@
       "clear": "Xóa"
     },
     "activity": {
-      "needsWindow": "Không thể cập nhật. Mở Orca trên {{desktop}}.",
+      "needsWindow": "Không thể cập nhật. Mở OrcaVIP trên {{desktop}}.",
       "failed": "Không thể cập nhật danh sách agent."
     },
     "filterSheet": {
@@ -10041,8 +10041,8 @@
     "signIn": "Đăng nhập",
     "projectsOnly": "Chỉ {{projects}}",
     "moreFor": "Thêm tùy chọn cho {{name}}",
-    "moveToOrca": "Chuyển sang Orca",
-    "copyToOrca": "Sao chép sang Orca",
+    "moveToOrca": "Chuyển sang OrcaVIP",
+    "copyToOrca": "Sao chép sang OrcaVIP",
     "signInAgain": "Đăng nhập lại",
     "signOut": "Đăng xuất",
     "workspaces": "Workspace",
@@ -10076,14 +10076,14 @@
     "restartAction": "Khởi động lại",
     "restarted": "Đã khởi động lại {{count}} phiên",
     "agentFileTitle": "Bật {{server}} cho {{agent}}?",
-    "agentFileMessage": "Orca sẽ giữ các server MCP của bạn trong tệp cài đặt của {{agent}} ({{file}}). Các mục của riêng bạn giữ nguyên.",
-    "agentFilesMessage": "Orca sẽ giữ các server MCP của bạn trong tệp cài đặt của chúng. Các mục của riêng bạn giữ nguyên.",
+    "agentFileMessage": "OrcaVIP sẽ giữ các server MCP của bạn trong tệp cài đặt của {{agent}} ({{file}}). Các mục của riêng bạn giữ nguyên.",
+    "agentFilesMessage": "OrcaVIP sẽ giữ các server MCP của bạn trong tệp cài đặt của chúng. Các mục của riêng bạn giữ nguyên.",
     "allow": "Cho phép",
     "removeTitle": "Gỡ {{name}}?",
     "removeMessageSavedData": "Các phiên đang dùng nó có thể mất quyền truy cập ngay. Việc này có thể xóa header, biến môi trường hoặc thông tin đăng nhập đã lưu cho nó. Khi đó, bạn có thể phải nhập lại hoặc đăng nhập lại để có lại quyền truy cập.",
     "remove": "Gỡ",
-    "moveTitle": "Chuyển {{name}} sang Orca?",
-    "moveMessage": "Orca dùng một mục mới hoặc có sẵn trong danh sách server MCP của host này. Orca cố gỡ các bản sao phù hợp khỏi cài đặt của {{agents}}. Trước khi gỡ mục khỏi tệp cài đặt, Orca sao lưu tệp đó.",
+    "moveTitle": "Chuyển {{name}} sang OrcaVIP?",
+    "moveMessage": "OrcaVIP dùng một mục mới hoặc có sẵn trong danh sách server MCP của host này. OrcaVIP cố gỡ các bản sao phù hợp khỏi cài đặt của {{agents}}. Trước khi gỡ mục khỏi tệp cài đặt, OrcaVIP sao lưu tệp đó.",
     "move": "Chuyển",
     "workspacesCount": "{{count}} workspace",
     "workspacesAllButCount": "Tất cả trừ {{count}}",
@@ -10198,42 +10198,42 @@
   },
   "hostCopy": {
     "transcriptUnavailable": "Không có bản ghi hội thoại",
-    "mcpServerRemoved": "Orca đã gỡ server này. Tin nhắn tiếp theo sẽ khởi động lại chat mà không có nó.",
+    "mcpServerRemoved": "OrcaVIP đã gỡ server này. Tin nhắn tiếp theo sẽ khởi động lại chat mà không có nó.",
     "antigravitySigningInSelectLater": "Antigravity đang đăng nhập. Chọn tài khoản sau khi xong.",
     "antigravityIdentifyUnreachable": "Không kết nối được tới Google để xác định tài khoản Antigravity; chưa lưu gì.",
     "antigravityKeychainUnanswered": "Keychain không trả lời. Mở khóa rồi thử lại.",
-    "antigravityKeychainDenied": "Orca bị từ chối quyền truy cập thông tin đăng nhập agy trong keychain. Cho phép khi được hỏi để hiện hoặc đổi tài khoản.",
+    "antigravityKeychainDenied": "OrcaVIP bị từ chối quyền truy cập thông tin đăng nhập agy trong keychain. Cho phép khi được hỏi để hiện hoặc đổi tài khoản.",
     "antigravityMultipleSignInRequests": "Antigravity đã mở nhiều hơn một yêu cầu đăng nhập Google.",
     "orcaAccountOrgPolicyInvalid": "Thiết bị này có chính sách tổ chức không hợp lệ ({{error}}). Liên hệ quản trị viên CNTT.",
     "orcaAccountOrgNotApproved": "Thiết bị này do tổ chức của bạn quản lý. Đăng nhập bằng tài khoản thuộc tổ chức được phê duyệt.",
     "gitAmInProgress": "Hoàn tất hoặc hủy bỏ git am đang dở trước khi commit.",
     "noMergeInProgress": "Không có merge nào đang dở.",
-    "googleSignInNetwork": "Orca không kết nối được tới Google từ máy tính này. Kiểm tra VPN, proxy hoặc việc kiểm tra HTTPS rồi thử lại.",
-    "googleSignInInvalidClient": "Google từ chối client secret của ứng dụng này. Tải lại tệp client và nhập vào Orca.",
-    "googleSignInInvalidGrant": "Google cho biết lần đăng nhập này đã được dùng hoặc đã hết hạn. Bắt đầu lại trong Orca.",
-    "googleSignInRefused": "Google không hoàn tất đăng nhập. Bắt đầu lại trong Orca.",
+    "googleSignInNetwork": "OrcaVIP không kết nối được tới Google từ máy tính này. Kiểm tra VPN, proxy hoặc việc kiểm tra HTTPS rồi thử lại.",
+    "googleSignInInvalidClient": "Google từ chối client secret của ứng dụng này. Tải lại tệp client và nhập vào OrcaVIP.",
+    "googleSignInInvalidGrant": "Google cho biết lần đăng nhập này đã được dùng hoặc đã hết hạn. Bắt đầu lại trong OrcaVIP.",
+    "googleSignInRefused": "Google không hoàn tất đăng nhập. Bắt đầu lại trong OrcaVIP.",
     "googleSignInNoAccount": "Google không cho biết tài khoản nào đã đăng nhập. Thử lại.",
     "googleSignInNoRefreshToken": "Google không trả về đăng nhập lâu dài. Thử lại.",
-    "googleSignInSaveFailed": "Orca không lưu được tài khoản Google trên máy tính này. Thử lại.",
-    "googleSignInExpired": "Đăng nhập Google đã hết hạn. Bắt đầu lại trong Orca.",
+    "googleSignInSaveFailed": "OrcaVIP không lưu được tài khoản Google trên máy tính này. Thử lại.",
+    "googleSignInExpired": "Đăng nhập Google đã hết hạn. Bắt đầu lại trong OrcaVIP.",
     "googleSignInCancelled": "Đã hủy đăng nhập Google.",
-    "googleSignInPortUnavailable": "Orca không mở được cổng cục bộ để Google quay về.",
-    "googleSignInFailed": "Đăng nhập Google thất bại. Bắt đầu lại trong Orca.",
+    "googleSignInPortUnavailable": "OrcaVIP không mở được cổng cục bộ để Google quay về.",
+    "googleSignInFailed": "Đăng nhập Google thất bại. Bắt đầu lại trong OrcaVIP.",
     "googleSignInNotStarted": "Đăng nhập Google chưa bắt đầu.",
     "desktopClientSteps": "Trong Google Cloud Console, mở Credentials ({{page}}), chọn Create credentials › OAuth client ID › Máy tính app, rồi nhấp Download JSON trong hộp thoại \"OAuth client created\".",
     "googleClientFileTooLarge": "Tệp này quá lớn để là tệp client của Google. {{steps}}",
     "googleClientFileNotJson": "Đây không phải tệp client của Google (không phải JSON). {{steps}}",
     "googleClientFileNotClient": "Đây không phải tệp client của Google. {{steps}}",
     "googleClientFileServiceAccount": "Đây là khóa service account, không đăng nhập thay người được. Chọn client loại Desktop app. {{steps}}",
-    "googleClientFileSavedSignIn": "Đây là thông tin đăng nhập Google đã lưu, không phải tệp client. Đừng chia sẻ; Orca tự đăng nhập cho bạn. {{steps}}",
+    "googleClientFileSavedSignIn": "Đây là thông tin đăng nhập Google đã lưu, không phải tệp client. Đừng chia sẻ; OrcaVIP tự đăng nhập cho bạn. {{steps}}",
     "googleClientFileWebClient": "Đây là client loại Web app. Chọn client loại Desktop app. {{steps}}",
     "googleClientFileNotOAuth": "Đây không phải tệp client OAuth của Google. {{steps}}",
     "googleClientFileNoSecret": "Tệp client Desktop app này không có client secret. Google chỉ đưa nó vào tệp bạn tải ngay sau khi tạo client. {{steps}}",
     "googleClientFileDamaged": "Tệp client Desktop app này bị hỏng. {{steps}}",
     "googleReadinessUnreachable": "Không kết nối được tới Google.",
-    "claudeUnrenderableContent": "Claude đã gửi nội dung Orca chưa hiển thị được",
+    "claudeUnrenderableContent": "Claude đã gửi nội dung OrcaVIP chưa hiển thị được",
     "commandNotStarted": "Lệnh chưa bắt đầu.",
-    "piDialogTooLarge": "Pi yêu cầu một hộp thoại quá lớn hoặc vượt giới hạn số hộp thoại đang mở, nên Orca đã hủy."
+    "piDialogTooLarge": "Pi yêu cầu một hộp thoại quá lớn hoặc vượt giới hạn số hộp thoại đang mở, nên OrcaVIP đã hủy."
   },
   "workspaceRepos": {
     "defaults": "Mặc định của dự án",
@@ -10302,11 +10302,11 @@
     "error": "Không tải được artifact",
     "disabled": "Chia sẻ artifact đang tắt trên máy tính này.",
     "unconfigured": "Artifact chưa được cấu hình trên máy tính này.",
-    "signInHint": "Đăng nhập Orca trên {{host}} rồi thử lại.",
+    "signInHint": "Đăng nhập OrcaVIP trên {{host}} rồi thử lại.",
     "noResults": "Không có kết quả khớp trong các artifact đã tải",
     "clear": "Xóa tìm kiếm",
     "empty": "Chưa có artifact",
-    "emptyHint": "Tệp HTML và Markdown bạn publish từ Orca sẽ hiện ở đây.",
+    "emptyHint": "Tệp HTML và Markdown bạn publish từ OrcaVIP sẽ hiện ở đây.",
     "retryMore": "Thử tải thêm lại",
     "more": "Tải thêm artifact",
     "expired": "Liên kết đã hết hạn",
@@ -10346,8 +10346,8 @@
   },
   "crashReport": {
     "sent": "Đã gửi báo cáo sự cố.",
-    "uiErrorTitle": "Orca gặp lỗi giao diện có thể khôi phục",
-    "closedTitle": "Orca đã đóng đột ngột",
+    "uiErrorTitle": "OrcaVIP gặp lỗi giao diện có thể khôi phục",
+    "closedTitle": "OrcaVIP đã đóng đột ngột",
     "uiErrorDescription": "Gửi báo cáo chẩn đoán bảo vệ quyền riêng tư để giúp chúng tôi hiểu phần giao diện bị lỗi.",
     "closedSummary": "Gửi báo cáo bảo vệ quyền riêng tư để chúng tôi sửa lỗi.",
     "uiErrorNotesPlaceholder": "Không bắt buộc: bạn đang làm gì trước khi gặp lỗi giao diện này?",
@@ -10367,19 +10367,19 @@
   "account": {
     "title": "Tài khoản",
     "signIn": {
-      "title": "Đăng nhập Orca",
+      "title": "Đăng nhập OrcaVIP",
       "apple": "Tiếp tục với Apple",
       "google": "Tiếp tục với Google",
       "github": "Tiếp tục với GitHub",
       "email": "Tiếp tục với email",
       "company": "Đăng nhập bằng SSO công ty",
       "companyRequired": "Công ty bạn chỉ cho phép đăng nhập bằng SSO.",
-      "unreachable": "Không kết nối được tới Orca. Kiểm tra kết nối internet.",
+      "unreachable": "Không kết nối được tới OrcaVIP. Kiểm tra kết nối internet.",
       "failed": "Không đăng nhập được. Vui lòng thử lại."
     },
     "delete": {
       "confirmEmail": "Nhập email của bạn để xác nhận",
-      "title": "Xóa tài khoản Orca của bạn?",
+      "title": "Xóa tài khoản OrcaVIP của bạn?",
       "message": "Thao tác này xóa vĩnh viễn {{email}} và dữ liệu đám mây của tài khoản. Dự án và tệp trên máy tính của bạn vẫn còn.",
       "action": "Xóa tài khoản",
       "manualTitle": "Không thể tự động xóa tài khoản này",
@@ -10399,12 +10399,12 @@
     },
     "noComputer": {
       "message": "Đăng nhập ở đó bằng {{email}} và máy sẽ hiện ở đây.",
-      "title": "Mở Orca trên\nmáy tính của bạn",
+      "title": "Mở OrcaVIP trên\nmáy tính của bạn",
       "scan": "Quét mã QR thay thế",
       "waiting": "Đang đợi máy tính của bạn"
     },
     "signOut": {
-      "title": "Đăng xuất Orca?",
+      "title": "Đăng xuất OrcaVIP?",
       "message": "Máy tính bạn đã ghép nối bằng mã QR vẫn còn trên điện thoại này.",
       "action": "Đăng xuất"
     },
@@ -10413,7 +10413,7 @@
       "scan": "Quét mã QR",
       "or": "hoặc",
       "title": "Agent của bạn,\nngay trên điện thoại",
-      "message": "Quét mã trong Orca trên máy tính, hoặc đăng nhập."
+      "message": "Quét mã trong OrcaVIP trên máy tính, hoặc đăng nhập."
     },
     "workEmail": {
       "placeholder": "Email",

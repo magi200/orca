@@ -63,7 +63,7 @@ export function installMainWindowShortcutRouting(args: {
     if (dispatch === 'consume') {
       return true
     }
-    // Why here: a plugin's key replaces only what Orca would run.
+    // Why here: a plugin's key replaces only what OrcaVIP would run.
     if (
       claimChordForPlugin({
         action,
@@ -121,7 +121,7 @@ export function installMainWindowShortcutRouting(args: {
     }
 
     if (isMacAppPasteInput(input)) {
-      // Chat/terminal panes are not native editable controls; route Cmd+V through Orca paste ownership.
+      // Chat/terminal panes are not native editable controls; route Cmd+V through OrcaVIP paste ownership.
       event.preventDefault()
       sendAppMenuPasteRequest(mainWindow.webContents)
       return

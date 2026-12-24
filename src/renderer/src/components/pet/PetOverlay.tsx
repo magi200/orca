@@ -11,7 +11,7 @@ export function PetOverlay(): React.JSX.Element {
   const pet = usePetUrl()
   const size = useAppStoreKey('petSize')
   const baseAnimation = usePetAgentBaseAnimation()
-  // Why: `orca plugin shot` keeps Orca's floating overlays out of the picture.
+  // Why: `orca plugin shot` keeps OrcaVIP's floating overlays out of the picture.
   const capturing = usePluginViewCaptureStore((s) => s.capturing)
 
   const { preferredPosition, position, moveTo } = usePetOverlayPosition(size)
