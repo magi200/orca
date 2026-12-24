@@ -122,7 +122,7 @@ function terminalGrant(browserPageId: string) {
   return {
     ...workspace,
     owner: { ...workspace.owner, fileAccess: 'terminal-artifact' as const },
-    root: '/home/me/.orca/attachments'
+    root: '/home/me/.orcavip/attachments'
   }
 }
 
@@ -257,7 +257,7 @@ describe('a file on a relayed WSL host’s worktree', () => {
         worktreeRoot: '/home/me/repo',
         fileAccess: 'terminal-artifact'
       },
-      root: '/home/me/.orca/attachments',
+      root: '/home/me/.orcavip/attachments',
       entryRelativePath: 'notes.md',
       browserPageId: 'page-2'
     })

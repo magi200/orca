@@ -15,7 +15,7 @@ import { pickTab } from './google-sheets-tab'
 import { createUpsertRowIndex, normalizeUpsertInputKey } from './google-sheets-upsert-keys'
 
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets'
-// Room under the output cap for Orca's own lines around the table.
+// Room under the output cap for OrcaVIP's own lines around the table.
 const READ_BUDGET_CHARS = TOOL_OUTPUT_MAX_CHARS - 2_000
 
 export type Cell = string | number | boolean | null

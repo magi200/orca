@@ -471,7 +471,7 @@ describe('LarkHostService + LarkBridge', () => {
     })
     expect(fake.cancels.at(-1)).toEqual({ externalId, turnId: 42 })
 
-    // Subsequent Orca-typed turn-ended must NOT post to Lark; flush with a sentinel DM so async handlers finish.
+    // Subsequent OrcaVIP-typed turn-ended must NOT post to Lark; flush with a sentinel DM so async handlers finish.
     fake.emit({
       kind: 'turn-ended',
       conversation: { source: 'lark', externalId },

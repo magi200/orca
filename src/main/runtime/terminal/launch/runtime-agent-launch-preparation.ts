@@ -75,7 +75,7 @@ export abstract class RuntimeAgentLaunchPreparation extends RuntimeTerminalNames
           workspace,
           tabId
         )
-      // wsl.exe can select its default distro before Orca has discovered the name.
+      // wsl.exe can select its default distro before OrcaVIP has discovered the name.
       if (
         getWslContextFromWorktreeId(workspace.id) ||
         isWslShellName(pty.shellOverride) ||

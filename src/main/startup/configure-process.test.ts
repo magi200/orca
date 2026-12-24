@@ -10,7 +10,7 @@ import {
 import { readActiveProfileId } from './network-compatibility/http1-compatibility-profile-state'
 
 vi.mock('electron', () => ({
-  app: { isPackaged: true, getPath: () => '/qa/user-data', getName: () => 'Orca' }
+  app: { isPackaged: true, getPath: () => '/qa/user-data', getName: () => 'OrcaVIP' }
 }))
 vi.mock('../agent-hooks/installation/orca-root-trace', () => ({
   captureOrcaRootTraceAtEntry: vi.fn(),
@@ -29,15 +29,15 @@ const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
 const originalPath = process.env.PATH
 const originalPathCapital = process.env.Path
 
-const originalUserDataPath = process.env.ORCA_USER_DATA_PATH
+const originalUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
 
 afterEach(() => {
   vi.mocked(readActiveProfileId).mockReset()
   vi.mocked(captureOrcaRootTraceAtEntry).mockReset()
   if (originalUserDataPath === undefined) {
-    delete process.env.ORCA_USER_DATA_PATH
+    delete process.env.ORCAVIP_USER_DATA_PATH
   } else {
-    process.env.ORCA_USER_DATA_PATH = originalUserDataPath
+    process.env.ORCAVIP_USER_DATA_PATH = originalUserDataPath
   }
   if (originalPlatform) {
     Object.defineProperty(process, 'platform', originalPlatform)

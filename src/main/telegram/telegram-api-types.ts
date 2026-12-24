@@ -72,7 +72,7 @@ export type TelegramMessage = {
   entities?: TelegramMessageEntity[]
   caption_entities?: TelegramMessageEntity[]
   media_group_id?: string
-  /** Set by Orca, not Telegram: every item of a folded album, this one included. */
+  /** Set by OrcaVIP, not Telegram: every item of a folded album, this one included. */
   album?: TelegramMessage[]
   photo?: TelegramPhotoSize[]
   document?: TelegramDocument

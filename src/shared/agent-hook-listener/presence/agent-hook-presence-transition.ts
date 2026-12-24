@@ -276,7 +276,7 @@ function transitionHookPresence(
         agentPresence: { ...owner, session: incoming.providerSession.id }
       }
     }
-    // Why: nested agents inherit ORCA_PANE_KEY; their hooks update status, never ownership.
+    // Why: nested agents inherit ORCAVIP_PANE_KEY; their hooks update status, never ownership.
     return incoming.agentPresence === owner ? incoming : { ...incoming, agentPresence: owner }
   }
   if (exit) {

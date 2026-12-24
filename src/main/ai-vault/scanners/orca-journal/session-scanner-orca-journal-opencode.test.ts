@@ -32,7 +32,7 @@ import { scanAiVaultSessions } from '../../session-scanner'
 import { resetTranscriptConsumersForTests } from '../../transcripts/session-transcript-consumers'
 import { makeRecord, seedJournalDb } from './session-scanner-orca-journal-seed.test-fixture'
 
-describe('Orca journal OpenCode / OpenCode 2 deduplication (#72981)', () => {
+describe('OrcaVIP journal OpenCode / OpenCode 2 deduplication (#72981)', () => {
   let root: string
 
   beforeEach(async () => {

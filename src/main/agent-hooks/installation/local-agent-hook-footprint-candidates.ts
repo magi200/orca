@@ -42,7 +42,7 @@ type AgentFootprintSpec = {
 
 const SETTINGS = 'settings.json'
 export const HERMES_PLUGIN_PATH = `plugins/${HERMES_PLUGIN_NAME}`
-const GROK_HOOK = 'hooks/orca-status.json'
+const GROK_HOOK = 'hooks/orcavip-status.json'
 const GROK_FILES = [GROK_HOOK, `${GROK_HOOK}${GROK_SYMLINK_CLEANUP_MARKER_SUFFIX}`]
 const cliSettingsSpec = (
   homeDir: string,
@@ -60,7 +60,7 @@ const AGENT_SPECS: Record<AgentHookTarget, AgentFootprintSpec> = {
   codex: {
     homeDir: '.codex',
     configFiles: ['hooks.json', 'config.toml'],
-    orcaNamedFiles: ['orca-agent-status.config.toml'],
+    orcaNamedFiles: ['orcavip-agent-status.config.toml'],
     homeEnv: ['CODEX_HOME']
   },
   qoder: cliSettingsSpec('.qoder', ['QODER_CONFIG_DIR'], 'QODER_CLI_HOME'),

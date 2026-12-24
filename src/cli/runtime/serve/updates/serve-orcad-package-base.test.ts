@@ -15,7 +15,7 @@ afterEach(() => vi.unstubAllEnvs())
 /** A desktop package beside the profile, whose serve has unpacked its server into the profile. */
 async function createPackageProfile(packageVersion: string) {
   const profile = await createProfile()
-  const resources = join(profile.appRoot, '..', 'Orca', 'resources')
+  const resources = join(profile.appRoot, '..', 'OrcaVIP', 'resources')
   const appRoot = join(resources, 'app.asar.unpacked')
   await mkdir(join(appRoot, 'out'), { recursive: true })
   await writeFile(join(appRoot, 'out', 'package.json'), JSON.stringify({ version: packageVersion }))
@@ -82,7 +82,7 @@ describe.skipIf(process.platform === 'win32')(
     it('waits when it cannot tell whether a package without a server already took an update', async () => {
       const profile = await createPackageProfile('1.4.290')
       await rm(join(profile.appRoot, '..', 'orcad-template', 'orcad-template.json'))
-      const remote = join(profile.userDataPath, '.orca-remote')
+      const remote = join(profile.userDataPath, '.orcavip-remote')
       await chmod(remote, 0o600)
       try {
         await expect(profile.select()).resolves.toMatchObject({ kind: 'blocked', retry: true })

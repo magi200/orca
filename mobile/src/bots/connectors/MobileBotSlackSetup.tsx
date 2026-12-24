@@ -1,5 +1,5 @@
 // Connect Slack as a page inside the bot's settings: the desktop's BotSlackSetupDialog and SlackConfigTokenForm,
-// for a phone. No hand-off (it needs the desktop's own Orca account) and no clipboard read on return: Paste
+// for a phone. No hand-off (it needs the desktop's own OrcaVIP account) and no clipboard read on return: Paste
 // stands in for it.
 import { useState, type ReactNode } from 'react'
 import { ActivityIndicator } from 'react-native'
@@ -234,7 +234,7 @@ export function MobileBotSlackSetup(props: {
                   ? step.unsure
                     ? t(
                         'bots.slack.reconnect.whyNeeded',
-                        'Orca has no working Slack token for this workspace.'
+                        'OrcaVIP has no working Slack token for this workspace.'
                       )
                     : t(
                         'bots.slack.reconnect.stopped',
@@ -243,7 +243,7 @@ export function MobileBotSlackSetup(props: {
                       )
                   : t(
                       'bots.slack.token.kept',
-                      'Orca Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
+                      'OrcaVIP Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
                     )
               }
             >

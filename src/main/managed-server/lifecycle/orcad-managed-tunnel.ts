@@ -134,7 +134,7 @@ export function disposeOrcadManagedTunnels(): void {
   managedTunnels.dispose()
 }
 
-// System SSH forwards have independent processes and can outlive Orca.
+// System SSH forwards have independent processes and can outlive OrcaVIP.
 export function shutdownOrcadManagedTunnels(): Promise<void> {
   return managedTunnels.shutdown()
 }

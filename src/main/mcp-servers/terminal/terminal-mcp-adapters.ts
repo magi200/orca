@@ -1,4 +1,4 @@
-// How each terminal agent's CLI takes servers for one run without Orca editing its own config: a
+// How each terminal agent's CLI takes servers for one run without OrcaVIP editing its own config: a
 // config file passed by path, `-c` overrides, an inline config variable, or a Pi extension.
 // Nothing here puts a saved value or the relay token on the command line.
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
@@ -42,7 +42,7 @@ const copilot: TerminalMcpAdapter = {
       launch,
       executable,
       { help: '--additional-mcp-config' },
-      'Update GitHub Copilot to use Orca’s servers in its terminal'
+      'Update GitHub Copilot to use OrcaVIP’s servers in its terminal'
     )
     if (refused) {
       return refused
@@ -84,7 +84,7 @@ const amp: TerminalMcpAdapter = {
       launch,
       executable,
       { help: '--mcp-config' },
-      'Update Amp to use Orca’s servers in its terminal'
+      'Update Amp to use OrcaVIP’s servers in its terminal'
     )
     if (refused) {
       return refused
@@ -133,7 +133,7 @@ async function codexWslInterop(
     launch,
     executable,
     { version: CODEX_ENV_VARS_VERSION },
-    `Update Codex in WSL to ${CODEX_ENV_VARS_VERSION} or later to use Orca’s signed-in and saved-value servers there`
+    `Update Codex in WSL to ${CODEX_ENV_VARS_VERSION} or later to use OrcaVIP’s signed-in and saved-value servers there`
   )
   if (!tooOld) {
     return { forward: interop, dropped: [] }
@@ -157,7 +157,7 @@ const codex: TerminalMcpAdapter = {
         launch,
         executable,
         { version: CODEX_BEARER_ENV_VERSION },
-        'Update Codex to use Orca’s signed-in servers in its terminal'
+        'Update Codex to use OrcaVIP’s signed-in servers in its terminal'
       ))
     if (refused) {
       return refused
@@ -194,7 +194,7 @@ const ADAPTERS: Partial<Record<TuiAgent, TerminalMcpAdapter>> = {
   pi
 }
 
-/** The adapter for a launched agent; null for one whose terminal takes no servers from Orca here. */
+/** The adapter for a launched agent; null for one whose terminal takes no servers from OrcaVIP here. */
 export function terminalMcpAdapterFor(agent: TuiAgent): TerminalMcpAdapter | null {
   return ADAPTERS[agent] ?? null
 }
