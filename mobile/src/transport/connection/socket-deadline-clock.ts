@@ -1,5 +1,3 @@
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
-
 type SocketDeadlineClockReading = { wallMs: number; monotonicMs: number }
 
 let outsideForegroundSince: SocketDeadlineClockReading | null = null
@@ -7,7 +5,7 @@ let inBackground = false
 let wasBackgrounded = false
 let lastBackgroundResumeAt: number | null = null
 let completedSleepGapMs = 0
-const backgroundListeners = createListenerSet()
+const backgroundListeners = new Set<() => void>()
 
 function readSocketDeadlineClock(): SocketDeadlineClockReading {
   return { wallMs: Date.now(), monotonicMs: performance.now() }
@@ -44,12 +42,12 @@ export function recordSocketDeadlineAppState(state: string | null | undefined): 
     if (wasBackgrounded) {
       wasBackgrounded = false
       lastBackgroundResumeAt = Date.now()
-      backgroundListeners.notify()
+      backgroundListeners.forEach((notify) => notify())
       return
     }
   }
   if (inBackground !== prevInBackground) {
-    backgroundListeners.notify()
+    backgroundListeners.forEach((notify) => notify())
   }
 }
 
@@ -65,7 +63,12 @@ export function getLastBackgroundResumeAt(): number | null {
   return lastBackgroundResumeAt
 }
 
-export const subscribeAppBackgroundState = backgroundListeners.subscribe
+export function subscribeAppBackgroundState(listener: () => void): () => void {
+  backgroundListeners.add(listener)
+  return () => {
+    backgroundListeners.delete(listener)
+  }
+}
 
 export function startSocketDeadlineClock(): () => number {
   const armed = readSocketDeadlineClock()

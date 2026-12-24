@@ -7,7 +7,7 @@ import { getClaudeHookPluginDir } from '../../../claude/hooks/claude-hook-plugin
 import type { WslHookRelayManager } from '../../../agent-hooks/wsl-relay/wsl-hook-relay-manager'
 import type { BuildPtyHostEnvOptions } from './types'
 
-/** Drop an inherited OrcaVIP plugin path (named by `markerKey`) so a nested OrcaVIP's panes don't load another OrcaVIP's plugin. */
+/** Drop an inherited Orca plugin path (named by `markerKey`) so a nested Orca's panes don't load another Orca's plugin. */
 export function stripInheritedClaudePluginDir(
   env: Record<string, string>,
   markerKey: string
@@ -17,7 +17,7 @@ export function stripInheritedClaudePluginDir(
     const paths = env.CLAUDE_CODE_PLUGIN_DIRS ?? process.env.CLAUDE_CODE_PLUGIN_DIRS
     if (paths?.split(delimiter).includes(previous)) {
       const remaining = paths.split(delimiter).filter((path) => path !== previous)
-      // An empty override is needed only to strip an inherited OrcaVIP path merged later by a daemon.
+      // An empty override is needed only to strip an inherited Orca path merged later by a daemon.
       env.CLAUDE_CODE_PLUGIN_DIRS = remaining.join(delimiter)
     }
   }

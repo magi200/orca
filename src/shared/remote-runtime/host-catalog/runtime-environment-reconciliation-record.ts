@@ -20,6 +20,10 @@ export const RuntimeEnvironmentReconciliationRecordSchema = lazyZodSchema(() =>
   })
 )
 
+export type RuntimeEnvironmentReconciliationRecord = z.infer<
+  typeof RuntimeEnvironmentReconciliationRecordSchema
+>
+
 export function assertRuntimeEnvironmentNotReconciling(environment: {
   reconciliation?: unknown
 }): void {

@@ -3,7 +3,6 @@
 // person's use, so the host never idled. Those reads are the window's own: tagged background, and
 // a person's read of the host stays use.
 import { afterEach, expect, it, vi } from 'vitest'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { toRelayedWslHostEnvironmentId } from '../../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import {
   provideFocusedHostEnvironmentId,
@@ -38,7 +37,7 @@ function stubHost(userActing: boolean): void {
   })
 }
 
-const read = (method: RpcMethodName) =>
+const read = (method: string) =>
   callRuntimeRpc(target, method, undefined, { skipCompatibilityCheck: true })
 
 async function admitStream(follow: ReturnType<typeof createRelayedStreamFollower>): Promise<void> {
@@ -116,12 +115,7 @@ it('keeps a write, an unlisted read and a wake inside the catch-up window counte
 it('tags the bot views’ re-reads when a relayed host’s stream comes back (QA’s 2-minute burst)', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   stubHost(false)
-  const methods: RpcMethodName[] = [
-    'bots.chats.own',
-    'bots.upNext.unseen',
-    'bots.groups.list',
-    'bots.chatTree'
-  ]
+  const methods = ['bots.chats.own', 'bots.upNext.unseen', 'bots.groups.list', 'bots.chatTree']
   const catchUps = new Array<Promise<unknown>>()
   const follow = createRelayedStreamFollower(
     () => catchUps.push(Promise.all(methods.map(read))),

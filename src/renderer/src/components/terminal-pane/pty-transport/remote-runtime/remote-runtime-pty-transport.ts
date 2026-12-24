@@ -115,10 +115,7 @@ import {
   createRemoteRuntimeViewportBatcher
 } from './output/remote-runtime-pty-batching'
 import { RemoteRuntimePtyRecoveryState } from './recovery/remote-runtime-pty-recovery-state'
-import {
-  REMOTE_RUNTIME_AUTO_RECOVERY_TIMEOUT_MS,
-  REMOTE_RUNTIME_RECOVERY_DELAYS_MS
-} from './recovery/remote-runtime-pty-recovery-limits'
+import { REMOTE_RUNTIME_AUTO_RECOVERY_TIMEOUT_MS } from './recovery/remote-runtime-pty-recovery-limits'
 import { registerRemoteRuntimePtyControlReadyReviver } from './recovery/remote-runtime-pty-control-ready-revivers'
 import type { RemoteRuntimePtyRecoveryPhase } from './recovery/remote-runtime-pty-recovery-state'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
@@ -242,7 +239,7 @@ function isRemoteTerminalGoneMessage(message: string): boolean {
   )
 }
 
-/** PTY transport for a renderer pane backed by a terminal on a remote OrcaVIP runtime, over runtime RPC plus the multiplexed stream. */
+/** PTY transport for a renderer pane backed by a terminal on a remote Orca runtime, over runtime RPC plus the multiplexed stream. */
 export function createRemoteRuntimePtyTransport(
   runtimeEnvironmentId: string,
   opts: IpcPtyTransportOptions = {}
@@ -521,7 +518,6 @@ export function createRemoteRuntimePtyTransport(
   let resolvePaneUnavailable = false
   let recoveringPaneHandle: string | null = null
   let hostExitProbeHandle: string | null = null
-  let hostExitProbeRetry: ReturnType<typeof setTimeout> | undefined
   const getRecoveryReplacementPolicy = (targetHandle: string): HostHandleReplacementPolicy =>
     recoveryReplacementPolicyHandle === targetHandle ? recoveryReplacementPolicy : 'reuse'
   const resetRecoveryReplacementPolicy = (): void => {
@@ -894,7 +890,7 @@ export function createRemoteRuntimePtyTransport(
         ({ terminal }) => (hostRecordsTerminalExit(terminal) ? terminal : undefined),
         () => undefined
       ),
-      hostPaneStillHoldsExitedTerminal(retired.retiredHandle, retired).catch(() => false)
+      hostPaneStillHoldsExitedTerminal(retired.retiredHandle, retired)
     ])
     if (!stillRetired || !isCurrent() || terminalEnded) {
       rebindWatch?.dispose()
@@ -1083,8 +1079,10 @@ export function createRemoteRuntimePtyTransport(
           return undefined
         }
         outcome.boundedWaitEnded = hostHandle === undefined
-        if (recoveryEpoch !== undefined && !recovery.isCurrent(recoveryEpoch)) {
-          return undefined
+        if (recoveryEpoch !== undefined) {
+          if (!recovery.isCurrent(recoveryEpoch)) {
+            return undefined
+          }
         }
         return hostHandle
       } catch (error) {
@@ -2574,22 +2572,19 @@ export function createRemoteRuntimePtyTransport(
   }
 
   // Only host-recorded exit settles restored panes; stale or PTY-less refusal proves no death and must preserve recovery (#31539).
-  function retireIfHostRecordsExit(
-    targetHandle: string,
-    exitedPtyId: string | null,
-    attempt = 0
-  ): void {
+  function retireIfHostRecordsExit(targetHandle: string, exitedPtyId: string | null): void {
     if (hostExitProbeHandle === targetHandle) {
       return
     }
-    clearTimeout(hostExitProbeRetry)
     hostExitProbeHandle = targetHandle
     const probeLifecycle = lifecycleEpoch
-    const stillAsks = (): boolean =>
-      !destroyed && !terminalEnded && probeLifecycle === lifecycleEpoch && handle === targetHandle
     // Why: an exit ends the pane only while it is still the pane's process, even under one handle.
     const stillHolds = (exited: RuntimeTerminalShow): boolean =>
-      stillAsks() && sameWhenBothKnown(authoritativePtyIncarnationId, exited.incarnationId)
+      !destroyed &&
+      !terminalEnded &&
+      probeLifecycle === lifecycleEpoch &&
+      handle === targetHandle &&
+      sameWhenBothKnown(authoritativePtyIncarnationId, exited.incarnationId)
     let rebindWatch = startHostRebindWatch()
     void (async () => {
       const { terminal } = await callRuntime<{ terminal?: RuntimeTerminalShow }>('terminal.show', {
@@ -2614,18 +2609,7 @@ export function createRemoteRuntimePtyTransport(
         terminal.incarnationId ?? authoritativePtyIncarnationId
       )
     })()
-      .catch((error) => {
-        const delayMs = REMOTE_RUNTIME_RECOVERY_DELAYS_MS[attempt]
-        if (delayMs === undefined || !stillAsks() || !isRecoverablePaneBindingError(error)) {
-          return
-        }
-        // Why: lost contact proves nothing, and a pane waiting for a replacement never asks again by itself.
-        hostExitProbeRetry = setTimeout(() => {
-          if (stillAsks()) {
-            retireIfHostRecordsExit(targetHandle, exitedPtyId, attempt + 1)
-          }
-        }, delayMs)
-      })
+      .catch(() => {})
       .finally(() => {
         rebindWatch?.dispose()
         if (hostExitProbeHandle === targetHandle) {
@@ -2713,10 +2697,7 @@ export function createRemoteRuntimePtyTransport(
       )
     } catch (error) {
       // Why: the host's own pane registry answering "no such pane" means nothing replaced it.
-      if (runtimeTerminalErrorMessage(error).includes('terminal_not_found')) {
-        return true
-      }
-      throw error
+      return runtimeTerminalErrorMessage(error).includes('terminal_not_found')
     }
   }
 
@@ -3442,7 +3423,7 @@ export function createRemoteRuntimePtyTransport(
           storedCallbacks.onStatus?.('shell')
           releaseHeldInput()
         },
-        onEnd: (verdict, onChannel) => {
+        onEnd: (verdict) => {
           if (!isCurrentSubscription()) {
             return
           }
@@ -3455,12 +3436,6 @@ export function createRemoteRuntimePtyTransport(
             multiplexedStreamHandle = null
             clearPendingViewportClaim()
             recoveryCause = 'stream-ended'
-            if (verdict === 'exited' && onChannel) {
-              // Why: retrying an exited terminal can't revive it; wait for the host to publish a new one.
-              scheduleResubscribeAfterTransportClose('require-replacement')
-              retireIfHostRecordsExit(subscribedHandle, subscribedPtyId)
-              return
-            }
             // Why: a legacy bare end or waiter failure proves only attachment loss; reuse the same handle, pacing flaps.
             const flapDelayMs = sameHandleEndFlapDelayMs(subscribedHandle)
             if (flapDelayMs === null) {
@@ -4554,13 +4529,10 @@ export function createRemoteRuntimePtyTransport(
         return true
       }
       // Why: online/resume fires a parked retry; the button must not be weaker than an event (#12684).
-      if (
-        !destroyed &&
-        !terminalEnded &&
-        recovery.currentPhase === 'disconnected' &&
-        recovery.retryNow()
-      ) {
-        return true
+      if (!destroyed && !terminalEnded && recovery.currentPhase === 'disconnected') {
+        if (recovery.retryNow()) {
+          return true
+        }
       }
       if (
         destroyed ||

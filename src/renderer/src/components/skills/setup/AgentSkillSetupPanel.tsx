@@ -1,6 +1,6 @@
 import { skillPlanHasDetails } from '@/lib/skills/presentation/skill-freshness-display-status'
 import { SkillSetupRow } from './SkillSetupRow'
-import { bundledSkillSetupActionLabel } from '@/lib/skills/presentation/bundled-skill-setup-copy'
+import { bundledSkillSetupActionLabel } from './bundled-skill-setup-copy'
 import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActiveProjectSkillRuntime'
 import { buildAgentFeatureSkillInstallCommand } from '@/lib/skills/installation/agent-feature-install-commands'
 import { buildSkillCommandForRuntime } from '../../../lib/skills/runtime/skill-runtime-command'
@@ -145,7 +145,7 @@ function BundledAgentSkillSetupPanel({
               : installedButton === 'replace'
                 ? t(
                     'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
-                    'Replace with OrcaVIP’s'
+                    'Replace with Orca’s'
                   )
                 : action.kind === 'run' && action.changes
                   ? bundledSkillSetupActionLabel(action.changes, t)
@@ -176,7 +176,7 @@ function BundledAgentSkillSetupPanel({
         <p className="basis-full text-[12px] leading-snug text-muted-foreground">
           {t(
             'auto.components.settings.AgentSkillSetupPanel.hostUnavailable',
-            "OrcaVIP can't install skills on this workspace's machine yet."
+            "Orca can't install skills on this workspace's machine yet."
           )}
         </p>
       )}

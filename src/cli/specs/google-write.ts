@@ -5,7 +5,7 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 const AS_OWNER =
   "Acts as the Google account connected on this computer (your owner's, in a bot), with --account <email> when there are several. A bot needs its owner to turn Google on for it."
 const ASKED_BY =
-  'When someone other than your owner asked, OrcaVIP ends the text with "asked by <name> via <you>".'
+  'When someone other than your owner asked, Orca ends the text with "asked by <name> via <you>".'
 const NOTIFY = 'Guests get Google’s normal emails about it; --no-notify skips them.'
 const ONE_OCCURRENCE =
   'On a repeating event this changes the one occurrence named (refs from `orca calendar list` are occurrences); --series changes all of them.'
@@ -208,7 +208,6 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['calendar', 'suggest-time'],
     summary: 'Find free times for you and other people',
-    rootHelp: { section: 'Bots', order: 1, summary: 'Free times for you and other people' },
     usage:
       'orca calendar suggest-time --with <email> --duration <30m> [--hours 09:00-17:00] [--from <day|time>] [--to <day|time>] [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'with', 'duration', 'hours', 'from', 'to', 'account'],

@@ -5,7 +5,6 @@ import type { ParsedDaemonPid } from '../../endpoint/identity/daemon-pid-file-pa
 import { parseLinuxStartTicks } from '../../../agent-hooks/installation/locking/managed-hook-owner-identity'
 import { isFuseMountPoint } from './daemon-appimage-launch'
 import { appImageEphemeralRootOf } from '../../../../shared/desktop-distribution/appimage/appimage-ephemeral-root'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 
 export type DaemonHostImageVerdict = 'intact' | 'severed' | 'unknown' | 'not-ephemeral'
 
@@ -31,7 +30,7 @@ const linuxProc: DaemonHostImageProc = {
       lstatSync(path)
       return true
     } catch (error) {
-      if (isDefinitiveAbsence(error)) {
+      if (hasErrorCode(error, 'ENOENT') || hasErrorCode(error, 'ENOTDIR')) {
         return false
       }
       throw error
@@ -96,4 +95,8 @@ export function inspectDaemonHostImage(
     // Unreadable proc evidence cannot establish image loss.
     return unknown()
   }
+}
+
+function hasErrorCode(error: unknown, code: string): boolean {
+  return error instanceof Error && 'code' in error && error.code === code
 }

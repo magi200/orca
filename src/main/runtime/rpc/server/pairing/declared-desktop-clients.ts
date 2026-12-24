@@ -2,8 +2,8 @@ import type { OrcadPeerDesktopsResult } from '../../../../../shared/remote-runti
 import { sanitizeDeviceLabel } from '../../../../../shared/remote-runtime/pairing/device-key-proof'
 import type { DeviceEntry, DeviceOrcaAccount } from './device-entry'
 
-const UNNAMED_DESKTOP = 'another OrcaVIP'
-// Lost contact isn't proof an OrcaVIP left: a closed control socket still counts while it reconnects.
+const UNNAMED_DESKTOP = 'another Orca'
+// Lost contact isn't proof an Orca left: a closed control socket still counts while it reconnects.
 export const DECLARED_CLIENT_RECONNECT_GRACE_MS = 60_000
 
 type Declaration = { clientInstanceId: string; deviceId: string }
@@ -14,13 +14,13 @@ type AccountDeclaration = {
 }
 
 /**
- * Which desktop installation each authenticated control socket belongs to. A desktop declares
+ * R39: which desktop installation each authenticated control socket belongs to. A desktop declares
  * on its control socket after auth (and after every reconnect); the tag goes with that socket.
  * Desktops sharing one token row stay distinct, and a desktop's own other sockets never count.
  */
 export class DeclaredDesktopClients {
   private readonly byConnection = new Map<string, Declaration>()
-  // The OrcaVIP account each desktop socket last declared (null: none), with its row and installation.
+  // The Orca account each desktop socket last declared (null: none), with its row and installation.
   private readonly accounts = new Map<string, AccountDeclaration>()
   // Installations whose last declared socket closed recently, by id, until their grace ends.
   private readonly reconnecting = new Map<string, { deviceId: string; until: number }>()

@@ -9,7 +9,7 @@ import {
 } from '../../../daemon/providers/lifecycle/daemon-restart-state'
 import { isHostStoppingOrShuttingDown } from '../../../startup/quit/host-shutdown-state'
 
-import type { ResolvedPtyHost } from '../../../providers/pty/registry'
+import type { ResolvedPtyHost } from './registry'
 
 import type { PtyIpcSessionOptions } from '../session'
 
@@ -17,7 +17,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 
 export class LocalPtyHostShuttingDownError extends Error {
   constructor() {
-    super('Terminal startup canceled: OrcaVIP is shutting down')
+    super('Terminal startup canceled: Orca is shutting down')
     this.name = 'LocalPtyHostShuttingDownError'
   }
 }

@@ -1,6 +1,6 @@
 // One Linear workspace's page in Connectors: the desktop's BotLinearCard with the workspace's part of
 // LinearAccountSettings. How to ask, who the host is linked as and its default bot, Who can ask, Remove.
-import { saveRemovingMembers } from '../core/bot-sheet-operations'
+import { saveRemovingMembers } from '../bot-sheet-operations'
 import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
 import { useRef, useState, type ReactNode } from 'react'
 import { Ellipsis, LogIn, Plus, Unlink } from 'lucide-react-native'
@@ -21,8 +21,8 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useBackClaim } from '../../navigation/use-back-claim'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { PhoneBot } from '../core/host-bots-operations'
-import type { BotAccessRequests } from '../access/use-bot-access-requests'
+import type { PhoneBot } from '../host-bots-operations'
+import type { BotAccessRequests } from '../use-bot-access-requests'
 import { linearSetDefaultBot, linearUnlink } from './bot-connector-account-operations'
 import { slackCall } from './bot-slack-operations'
 import { ConnectorDefaultBotPage, useConnectorPeople } from './MobileConnectorAccountParts'
@@ -130,7 +130,7 @@ export function MobileBotLinearPage(props: {
         })}
         message={t(
           'bots.linear.connection.removeNote',
-          'People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. OrcaVIP stays installed there.',
+          'People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.',
           { workspace: linearWorkspaceLabel(workspace.workspaceName, workspace.urlKey) }
         )}
         confirmLabel={t('bots.linear.connection.removeConfirm', 'Remove')}
@@ -190,7 +190,7 @@ export function MobileBotLinearPage(props: {
       : !linked
         ? t('settings.bots.linearStatus.unlinked', 'Not linked')
         : !linked.installed
-          ? t('settings.bots.linearStatus.notInstalled', 'OrcaVIP not installed')
+          ? t('settings.bots.linearStatus.notInstalled', 'Orca not installed')
           : null
   const defaultBot = linked?.defaultBotId
     ? (props.hostBots.find((other) => other.id === linked.defaultBotId)?.name ??

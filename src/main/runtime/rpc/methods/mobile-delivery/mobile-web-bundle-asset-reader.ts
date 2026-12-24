@@ -8,9 +8,12 @@ import {
   mobileWebBundleBrotliPath,
   type MobileWebBundleAsset
 } from '../../../../../shared/mobile-web-bundle/manifest-contract'
-import { isFileMissing } from '../../../../../shared/errors/errno-code'
 
 const brotliDecompressAsync = promisify(brotliDecompress)
+
+function isEnoent(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
+}
 
 // Include content-hash buildId so live dev rebuilds cannot reuse verdicts for previous bytes.
 const verdicts = new Map<string, Promise<boolean>>()
@@ -50,7 +53,7 @@ async function hashAsset(root: string, asset: MobileWebBundleAsset): Promise<boo
   try {
     handle = await open(join(root, asset.path), 'r')
   } catch (error) {
-    if (isFileMissing(error) && asset.brotliByteLength !== undefined) {
+    if (isEnoent(error) && asset.brotliByteLength !== undefined) {
       return hashBrotliAsset(root, asset)
     }
     throw error
@@ -97,7 +100,7 @@ export async function readMobileWebBundleAssetWindow(
   try {
     handle = await open(join(root, asset.path), 'r')
   } catch (error) {
-    if (isFileMissing(error) && asset.brotliByteLength !== undefined) {
+    if (isEnoent(error) && asset.brotliByteLength !== undefined) {
       const compressed = await readFile(join(root, mobileWebBundleBrotliPath(asset.path)))
       const inflated = await brotliDecompressAsync(compressed)
       if (inflated.byteLength < offset + wanted) {

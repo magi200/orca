@@ -133,7 +133,7 @@ async function createService(args: WslHostHandlerArgs): Promise<WslHostService |
       statuses: () => created.getStatuses(),
       records: async () => await readWslHostRecordsQuietly(args.getUserDataPath()),
       connector,
-      // A phone may wake a host OrcaVIP itself stopped idle, never one the user stopped.
+      // A phone may wake a host Orca itself stopped idle, never one the user stopped.
       wakeIdleStopped: async (environmentId) => {
         if (!isWslHostIdleStopped(environmentId)) {
           return false
@@ -194,7 +194,7 @@ let gatedOffHoldersReleased = false
 
 /**
  * With the gate closed, a launch still releases orphans (no host record, or a pending Remove)
- * but keeps every host's holder: a tester reopening OrcaVIP without the gate must not end a live
+ * but keeps every host's holder: a tester reopening Orca without the gate must not end a live
  * host's sessions. With no holder recorded it touches nothing beyond one folder check.
  */
 function releaseHoldersWhileGatedOff(userDataPath: string): void {
@@ -238,7 +238,7 @@ export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise
     'wslHosts:add',
     async (
       _event,
-      request: { distro: string; startIfStopped?: boolean; setAsideLeftovers?: boolean }
+      request: { distro: string; startIfStopped?: boolean }
     ): Promise<WslHostAddResult> => {
       // Serve-only, or a block learned this run, keeps saved hosts working but admits none.
       if (!wslHostsAcceptNewWork()) {
@@ -258,7 +258,7 @@ export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise
   handle('wslHosts:remove', async (_event, request: { environmentId: string }) => {
     if (args.store.getSettings().activeRuntimeEnvironmentId === request.environmentId) {
       throw new Error(
-        'This server is the default host for new projects. Make another host the default in Remote OrcaVIP servers settings before removing it.'
+        'This server is the default host for new projects. Make another host the default in Remote Orca servers settings before removing it.'
       )
     }
     return wsl.remove(request.environmentId)
@@ -273,7 +273,6 @@ export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise
         pastLiveTerminals?: unknown
         withdrawPendingRemoval?: unknown
         acceptReplacedDistro?: unknown
-        setAsideLeftovers?: unknown
       }
     ) => wsl.connect(request.environmentId, wslHostConnectOptions(request))
   )

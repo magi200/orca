@@ -25,8 +25,6 @@ import type {
 } from '../../../shared/remote-runtime/host-catalog/remote-server-update'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
-import { LinuxPackageRecoveryActions } from '../linux-package/updater-package-recovery'
-import type { UpdateNudgeStore } from '../nudges/update-nudge-campaign'
 import { registerAutoUpdaterHandlers } from '../updater-events'
 import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
@@ -44,11 +42,15 @@ import type {
 } from './updater-state'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 
-export type UpdaterSetupOptions = UpdateNudgeStore & {
+export type UpdaterSetupOptions = {
   getMainWindow?: () => BrowserWindow | null
   getLastUpdateCheckAt?: () => number | null
   onBeforeQuit?: () => void | Promise<void>
   setLastUpdateCheckAt?: (timestamp: number) => void
+  getPendingUpdateNudgeId?: () => string | null
+  getDismissedUpdateNudgeId?: () => string | null
+  setPendingUpdateNudgeId?: (id: string | null) => void
+  setDismissedUpdateNudgeId?: (id: string | null) => void
   getReleaseChannelOverride?: () => ReleaseChannel | null
   getTeamUpdatePolicy?: () => TeamUpdatePolicy | undefined
   onTeamUpdatePolicyChanged?: (listener: () => void) => void
@@ -61,11 +63,6 @@ export type UpdaterSetupOptions = UpdateNudgeStore & {
 }
 
 export class UpdaterSetup extends UpdaterDownloadInstall {
-  private readonly linuxPackageRecovery = new LinuxPackageRecoveryActions({
-    getStatus: () => this.currentStatus,
-    sendStatus: (status) => this.sendStatus(status)
-  })
-
   checkForUpdates(): void {
     this.checkForUpdatesInBackground()
   }
@@ -143,11 +140,11 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   }
 
   async getLinuxPackageInstallInstructions(): Promise<LinuxPackageInstallInstructions> {
-    return this.linuxPackageRecovery.getLinuxPackageInstallInstructions()
+    return super.getLinuxPackageInstallInstructions()
   }
 
   async showLinuxPackage(): Promise<void> {
-    return this.linuxPackageRecovery.showLinuxPackage()
+    return super.showLinuxPackage()
   }
 
   async listAvailableReleaseBuilds(
@@ -158,7 +155,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   }
 
   dismissNudge(): void {
-    this.nudgeCampaign.dismiss()
+    super.dismissNudge()
   }
 
   dismissAvailableUpdate(): void {
@@ -172,7 +169,10 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     this.onBeforeQuitFailure = opts?.onBeforeQuitFailure ?? 'continue'
     this.persistLastUpdateCheckAt = opts?.setLastUpdateCheckAt ?? null
     this._getLastUpdateCheckAt = opts?.getLastUpdateCheckAt ?? null
-    this.nudgeCampaign.connectStore(opts ?? {})
+    this._getPendingUpdateNudgeId = opts?.getPendingUpdateNudgeId ?? null
+    this._getDismissedUpdateNudgeId = opts?.getDismissedUpdateNudgeId ?? null
+    this._setPendingUpdateNudgeId = opts?.setPendingUpdateNudgeId ?? null
+    this._setDismissedUpdateNudgeId = opts?.setDismissedUpdateNudgeId ?? null
     this.getReleaseChannelOverride = opts?.getReleaseChannelOverride ?? null
     this.getTeamUpdatePolicy = opts?.getTeamUpdatePolicy ?? null
     this.teamRestartOptions = opts?.teamRestart
@@ -204,7 +204,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
 
     const autoUpdater = this.getAutoUpdater()
     configureMacShipItScheduling()
-    // Start automatic downloads after OrcaVIP publishes the offer and finishes release checks.
+    // Start automatic downloads after Orca publishes the offer and finishes release checks.
     autoUpdater.autoDownload = false
     if (this.activeUpdateSource === 'release') {
       autoUpdater.allowDowngrade = false
@@ -266,12 +266,13 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       autoUpdater,
       clearBackgroundCheckLaunchPending: () => this.clearBackgroundCheckLaunchPending(),
       clearAvailableUpdateContext: () => this.clearAvailableUpdateContext(),
-      consumeMissingManifestPrereleaseFallbackResult: () => this.prereleaseFallback.consumeResult(),
+      consumeMissingManifestPrereleaseFallbackResult: () =>
+        this.consumeMissingManifestPrereleaseFallbackResult(),
       getPublishingWindowLastGoodCheck: () => this.getPublishingWindowLastGoodCheck(),
       getMissingManifestPrereleaseFallbackUserInitiated: () =>
-        this.prereleaseFallback.getUserInitiated(),
+        this.getMissingManifestPrereleaseFallbackUserInitiated(),
       getCurrentStatus: () => this.currentStatus,
-      getActiveUpdateCheckEventAttemptId: () => this.checkAttempts.activeEventId,
+      getActiveUpdateCheckEventAttemptId: () => this.getActiveUpdateCheckEventAttemptId(),
       getKnownReleaseUrl: () => this.getKnownReleaseUrl(),
       getPendingInstallVersion: () => this.getPendingInstallVersion(),
       getUserInitiatedCheck: () => this.userInitiatedCheck,
@@ -283,12 +284,13 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       isPinnedBuildCheck: () => this.isPinnedBuildActive,
       shouldHandleUpdaterErrorEvent: () => this.shouldHandleUpdaterErrorEvent(),
       clearUpdateAvailableEventPending: (attemptId) =>
-        this.checkAttempts.clearAvailableEventPending(attemptId),
-      isActiveUpdateCheckAttempt: (attemptId) => this.checkAttempts.isActive(attemptId),
-      markUpdateCheckEventAttempt: () => this.checkAttempts.markEvent(),
+        this.clearUpdateAvailableEventPending(attemptId),
+      isActiveUpdateCheckAttempt: (attemptId) => this.isActiveUpdateCheckAttempt(attemptId),
+      markUpdateCheckEventAttempt: () => this.markUpdateCheckEventAttempt(),
       markUpdateAvailableEventPending: (attemptId) =>
-        this.checkAttempts.markAvailableEventPending(attemptId),
-      markMissingManifestPrereleaseFallbackChecking: () => this.prereleaseFallback.markChecking(),
+        this.markUpdateAvailableEventPending(attemptId),
+      markMissingManifestPrereleaseFallbackChecking: () =>
+        this.markMissingManifestPrereleaseFallbackChecking(),
       performQuitAndInstall: () => this.performRecordedInstall('manual'),
       commitStagedMacInstall: () => this.commitStagedMacInstall(),
       finishMacStaging: () => this.finishMacStaging(),
@@ -311,9 +313,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       publishUpdateOffer: (status, options) => this.publishUpdateOffer(status, options),
       scheduleAutomaticUpdateCheck: (delayMs) => this.scheduleAutomaticUpdateCheck(delayMs),
       shouldSuppressMissingManifestPrereleaseFallbackEvent: (message, error) =>
-        this.prereleaseFallback.consumeSuppressedEvent(message, error),
+        this.shouldSuppressMissingManifestPrereleaseFallbackEvent(message, error),
       suppressMissingManifestPrereleaseFallbackPromiseFailure: (message) =>
-        this.prereleaseFallback.suppressPromiseFailure(message),
+        this.suppressMissingManifestPrereleaseFallbackPromiseFailure(message),
       setAvailableReleaseUrl: (releaseUrl) => {
         this.availableReleaseUrl = releaseUrl
       },

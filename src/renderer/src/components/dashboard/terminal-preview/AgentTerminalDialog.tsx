@@ -11,14 +11,10 @@ import {
   type DashboardRevealAgentArgs as AgentRevealArgs
 } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import { AgentTerminalPreview } from './AgentTerminalPreview'
-import { isAgentTerminalPreviewTarget } from './agent-terminal-preview-target'
 import { AgentCardLastMessages, hasAgentCardLastMessages } from '../board/AgentCardLastMessages'
 import { terminalPreviewUnavailableMessage } from './terminal-preview-unavailable-message'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
-import { useAppStore } from '@/store'
-import { isTerminalPaneCloseChord } from '../../terminal-pane/input/keyboard/terminal-shortcut-policy'
 
 type AgentTerminalDialogProps = {
   /** The agent shown in the dialog; null renders the dialog closed. */
@@ -129,7 +125,6 @@ export function AgentTerminalDialog({
   onReveal,
   onBrowserForeground
 }: AgentTerminalDialogProps): React.JSX.Element {
-  const titleRef = useRef<HTMLDivElement>(null)
   const focusHandoff = useRef(false)
   const changeOpen = (open: boolean): void => {
     focusHandoff.current = false
@@ -160,37 +155,23 @@ export function AgentTerminalDialog({
           )}
           // Place the close control in the compact header; the default absolute offsets assume dialog padding.
           showCloseButton={false}
-          // Outside the terminal, the chord that closes the preview from inside it still closes it.
-          onKeyDown={(e) => {
-            if (
-              !e.repeat &&
-              !isAgentTerminalPreviewTarget(e.target) &&
-              isTerminalPaneCloseChord(
-                e.nativeEvent,
-                getShortcutPlatform(),
-                useAppStore.getState().keybindings
-              )
-            ) {
-              e.preventDefault()
-              changeOpen(false)
-            }
-          }}
           // Let xterm consume Escape as interrupt without closing the dialog; outside clicks still dismiss.
           onEscapeKeyDown={(e) => {
             if (e.target instanceof HTMLElement && e.target.closest('.xterm')) {
               e.preventDefault()
             }
           }}
-          // Only a click or Tab into the terminal hands the agent the keyboard; until then Escape closes the dialog.
+          // The preview owns focus after snapshot paint; prevent Radix from taking an earlier default target.
           onOpenAutoFocus={(e) => {
-            e.preventDefault()
-            titleRef.current?.focus()
+            if (card.ptyId) {
+              e.preventDefault()
+            }
           }}
         >
           <AgentTerminalFrame
             card={card}
             title={
-              <div ref={titleRef} tabIndex={-1} className="min-w-0 outline-none">
+              <div className="min-w-0">
                 <DialogTitle className="text-[12px] leading-normal font-semibold">
                   {card.worktreeName}
                 </DialogTitle>

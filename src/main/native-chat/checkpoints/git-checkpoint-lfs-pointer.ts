@@ -1,5 +1,6 @@
 import { lstat, open } from 'node:fs/promises'
 import { gitExecFileAsyncBuffer } from '../../git/command-runner/git-exec-file'
+import { isAbsentFsError } from './git-checkpoint-attributes-guard'
 import {
   buildCheckpointEnv,
   checkpointWslDistro,
@@ -8,7 +9,6 @@ import {
 } from './git-checkpoint-env'
 import { resolveContainedHostTarget } from './git-checkpoint-path-containment'
 import { MAX_LFS_POINTER_SCAN_BYTES, parseGitLfsPointer } from '../../git/objects/git-lfs-pointer'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 const CAT_FILE_BATCH_CHECK_CHUNK_SIZE = 2000
 const CAT_FILE_BATCH_CONTENT_CHUNK_SIZE = 500
@@ -189,6 +189,6 @@ export async function worktreeHoldsNoLfsPayload(
       await handle.close()
     }
   } catch (error) {
-    return isDefinitiveAbsence(error)
+    return isAbsentFsError(error)
   }
 }

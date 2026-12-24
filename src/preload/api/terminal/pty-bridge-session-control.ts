@@ -143,9 +143,7 @@ export const ptySessionControlApi = {
     enter: boolean
   ): Promise<{ allowed: true; text: string; enter: boolean } | { allowed: false }> =>
     invokePty('pty:evaluateDraftHook', { id, data, inputKind, enter }),
-  onWriteUnavailable: (
-    callback: (payload: { id: string; inputClosed?: true }) => void
-  ): (() => void) => {
+  onWriteUnavailable: (callback: (payload: { id: string }) => void): (() => void) => {
     return subscribeToPty('pty:writeUnavailable', callback)
   },
   resize: (id: string, cols: number, rows: number, cell?: PtyCellSize): void => {
@@ -221,7 +219,7 @@ export const ptySessionControlApi = {
   },
   killFenced: (request: PtyFencedTerminationRequest): Promise<PtyFencedTerminationOutcome> =>
     invokePty('pty:killFenced', request),
-  kill: (id: string, opts?: { keepHistory?: boolean; replaced?: boolean }): Promise<void | false> =>
+  kill: (id: string, opts?: { keepHistory?: boolean; replaced?: boolean }): Promise<void> =>
     invokePty('pty:kill', {
       id,
       keepHistory: opts?.keepHistory ?? false,

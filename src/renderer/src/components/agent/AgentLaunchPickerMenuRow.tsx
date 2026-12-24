@@ -51,7 +51,6 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
   returnFocus,
   label = entry.label,
   searchDefault,
-  searchExcluded,
   source,
   selected,
   mode,
@@ -82,8 +81,6 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
   label?: string
   /** The row Enter in the search field would pick. */
   searchDefault?: boolean
-  /** Outside the query, listed only to anchor its open setup; Enter in the search skips it. */
-  searchExcluded?: boolean
   source?: AgentPickerDraft
   selected?: AgentPickerDraft
   mode?: 'launch' | 'select'
@@ -191,7 +188,6 @@ export const AgentPickerMenuRow = memo(function AgentPickerMenuRow({
         <div
           data-agent-launch-row
           data-search-default={searchDefault || undefined}
-          data-search-excluded={searchExcluded || undefined}
           onClick={(event) => {
             event.preventDefault()
             if (disabled || launchBlocked || !entry.surfaces.length) {

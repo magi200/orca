@@ -11,7 +11,6 @@ import {
   clearPendingNavigationRestore,
   navigateEditorHistory
 } from '@/lib/editor/navigation/monaco-navigation-history-controller'
-import { beginLinkOpenRequest } from '@/lib/links/link-open-request'
 import { editorNavigationHistory } from '@/lib/editor/navigation/navigation-history'
 import {
   drawTabsFromMain,
@@ -94,22 +93,6 @@ function open(filePath: string, options: OpenFileOptions = { preview: false }) {
       mode: 'edit'
     },
     options
-  )
-}
-
-function openLink(filePath: string) {
-  return store.getState().openFileForLink(
-    {
-      filePath,
-      relativePath: basename(filePath),
-      worktreeId,
-      language: 'markdown',
-      mode: 'edit'
-    },
-    { forceContentReload: true },
-    null,
-    undefined,
-    beginLinkOpenRequest()
   )
 }
 
@@ -236,26 +219,6 @@ describe('opening Unicode-equivalent and case-variant local Mac filenames', () =
     expect(await opening).toBeUndefined()
     expect(store.getState().activeFileId).toBe(newer)
     expect(store.getState().openFiles.map((file) => file.id)).toEqual([id, newer])
-  })
-
-  it('keeps a file clicked while a link still waits for its case variant to be identified', async () => {
-    const [onDisk, printed] = await writeAliasPair('Readme.md', 'README.md')
-    const readme = await open(onDisk)
-    const release = delayNextIdentity()
-    const linking = openLink(printed)
-    const clicked = await open(join(root, 'clicked.md'), { preview: true })
-    await drawn!.settle()
-
-    release()
-    // undefined, not null: null reports a refused open to the user.
-    expect(await linking).toBeUndefined()
-    await drawn!.settle()
-    expect(store.getState().activeFileId).toBe(clicked)
-    expect(store.getState().pendingEditorFocusRequest?.fileId).not.toBe(readme)
-
-    expect(await openLink(printed)).toMatchObject({ fileId: readme })
-    await drawn!.settle()
-    expect(store.getState().activeFileId).toBe(readme)
   })
 
   it.each([worktreeId, 'elsewhere'])(

@@ -30,6 +30,8 @@ import {
   type WindowsProcessIdentityRow
 } from '../../windows/windows-process-table'
 
+import './agent-process-batch'
+
 export type AgentForegroundProcessResolution = {
   available: boolean
   processName: string | null
@@ -115,6 +117,15 @@ export async function confirmShellForegroundProcess(
   } catch {
     return false
   }
+}
+
+export async function resolveAgentForegroundProcess(
+  shellPid: number | null | undefined,
+  fallbackProcess: string | null,
+  options: AgentForegroundResolutionOptions = {}
+): Promise<string | null> {
+  return (await resolveAgentForegroundProcessWithAvailability(shellPid, fallbackProcess, options))
+    .processName
 }
 
 export async function resolveAgentForegroundProcessWithAvailability(

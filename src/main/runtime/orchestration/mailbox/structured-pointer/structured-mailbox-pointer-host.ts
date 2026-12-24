@@ -7,6 +7,7 @@ import type {
 } from '../delivery-hold/mailbox-delivery-hold'
 /** Adapt host reads/sends for the pure structured-pointer policy; do not decide delivery here. */
 
+import '../../../../native-chat/agent-session-wire/operations/structured-agent-session-mutation-admission'
 import { AGENT_SESSION_NOT_ATTACHED } from '../../../../native-chat/agent-session-wire/operations/structured-agent-session-mutation-refusals'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type {
@@ -89,7 +90,7 @@ export async function readStructuredMailAdmitFacts(
   }
 }
 
-/** Send admission queues agent mail behind a usage-limited last turn; say whether OrcaVIP will lift it. */
+/** Send admission queues agent mail behind a usage-limited last turn; say whether Orca will lift it. */
 async function readFailedTurnHold(
   host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>,
   sessionId: string
@@ -157,15 +158,15 @@ export function createStructuredMailboxPointerHost(
       }
       return { epoch: '', state: { kind: 'unreadable' }, body: null, withdrawal: 'unknown' }
     },
-    observe: observeMailSend,
+    observe(sessionId, operationId) {
+      return observeMailSend(sessionId, operationId)
+    },
 
     wakeQueue(sessionId, mailboxHandle) {
       return wakeStructuredMailQueue(getStructuredAgentSessionHost(), sessionId, mailboxHandle)
     },
 
     waitingCard: waitingMailCard,
-
-    writingAnswer: (id) => getStructuredAgentSessionHost()?.reads.writingAnswer(id) === true,
 
     async withdraw(sessionId, operationId) {
       const host = getStructuredAgentSessionHost()

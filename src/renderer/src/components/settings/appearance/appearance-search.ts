@@ -6,7 +6,7 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { searchKeywords } from '../search/settings-search-keywords'
+import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { SHOW_UI_LANGUAGE_SETTING } from '@/i18n/supported-languages'
 import { getStatusBarToggles } from './appearance-status-bar-search'
 import { getUsagePercentageDisplayEntry } from './appearance-usage-percentage-search'
@@ -32,14 +32,16 @@ export const getCodeEditorThemeEntries = createLocalizedCatalog((): SettingsSear
       'settings.appearance.editorTheme.description',
       'Code editor, diff and notebook colors, apart from the app theme.'
     ),
-    keywords: searchKeywords([
-      ['settings.appearance.editorTheme.keyword.editor', 'editor'],
-      ['settings.appearance.editorTheme.keyword.code', 'code'],
-      ['settings.appearance.editorTheme.keyword.monaco', 'monaco', { englishOnly: true }],
-      ['settings.appearance.editorTheme.keyword.syntax', 'syntax'],
-      ['auto.components.settings.appearance.search.262fe1d24f', 'dark'],
-      ['auto.components.settings.appearance.search.44d873fd18', 'light']
-    ])
+    keywords: [
+      ...translateSearchKeyword('settings.appearance.editorTheme.keyword.editor', 'editor'),
+      ...translateSearchKeyword('settings.appearance.editorTheme.keyword.code', 'code'),
+      ...translateSearchKeyword('settings.appearance.editorTheme.keyword.monaco', 'monaco', {
+        englishOnly: true
+      }),
+      ...translateSearchKeyword('settings.appearance.editorTheme.keyword.syntax', 'syntax'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.262fe1d24f', 'dark'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.44d873fd18', 'light')
+    ]
   }
 ])
 
@@ -48,28 +50,29 @@ export const getLanguageEntries = createLocalizedCatalog((): SettingsSearchEntry
     title: translate('settings.appearance.language.title', 'Language'),
     description: translate(
       'settings.appearance.language.description',
-      'Choose the language used by the OrcaVIP interface.'
+      'Choose the language used by the Orca interface.'
     ),
     keywords: [
-      ...searchKeywords([
-        ['settings.appearance.language.title', 'Language'],
-        [
-          'settings.appearance.language.description',
-          'Choose the language used by the OrcaVIP interface.'
-        ],
-        ['settings.appearance.language.system', 'System'],
-        ['settings.appearance.language.english', 'English'],
-        ['settings.appearance.language.chinese', '中文（简体）'],
-        ['settings.appearance.language.chineseTraditional', '繁體中文（台灣）'],
-        ['settings.appearance.language.korean', '한국어'],
-        ['settings.appearance.language.japanese', '日本語'],
-        ['settings.appearance.language.spanish', 'Español'],
-        ['settings.appearance.language.french', 'Français'],
-        ['settings.appearance.language.portuguese', 'Português (Brasil)'],
-        ['settings.appearance.language.russian', 'Русский'],
-        ['settings.appearance.language.turkish', 'Türkçe'],
-        ['settings.appearance.language.german', 'Deutsch']
-      ]),
+      ...translateSearchKeyword('settings.appearance.language.title', 'Language'),
+      ...translateSearchKeyword(
+        'settings.appearance.language.description',
+        'Choose the language used by the Orca interface.'
+      ),
+      ...translateSearchKeyword('settings.appearance.language.system', 'System'),
+      ...translateSearchKeyword('settings.appearance.language.english', 'English'),
+      ...translateSearchKeyword('settings.appearance.language.chinese', '中文（简体）'),
+      ...translateSearchKeyword(
+        'settings.appearance.language.chineseTraditional',
+        '繁體中文（台灣）'
+      ),
+      ...translateSearchKeyword('settings.appearance.language.korean', '한국어'),
+      ...translateSearchKeyword('settings.appearance.language.japanese', '日本語'),
+      ...translateSearchKeyword('settings.appearance.language.spanish', 'Español'),
+      ...translateSearchKeyword('settings.appearance.language.french', 'Français'),
+      ...translateSearchKeyword('settings.appearance.language.portuguese', 'Português (Brasil)'),
+      ...translateSearchKeyword('settings.appearance.language.russian', 'Русский'),
+      ...translateSearchKeyword('settings.appearance.language.turkish', 'Türkçe'),
+      ...translateSearchKeyword('settings.appearance.language.german', 'Deutsch'),
       // Index native language words in every locale so users can find their language from an unfamiliar UI.
       '语言',
       '語言',
@@ -80,11 +83,15 @@ export const getLanguageEntries = createLocalizedCatalog((): SettingsSearchEntry
       'Язык',
       'Dil',
       'Sprache',
-      ...searchKeywords([
-        ['auto.components.settings.appearance.search.language.locale', 'locale'],
-        ['auto.components.settings.appearance.search.language.i18n', 'i18n'],
-        ['auto.components.settings.appearance.search.language.translation', 'translation']
-      ])
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.language.locale',
+        'locale'
+      ),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.language.i18n', 'i18n'),
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.language.translation',
+        'translation'
+      )
     ]
   }
 ])
@@ -96,11 +103,11 @@ const getZoomEntryCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => 
       'auto.components.settings.appearance.search.adddb91a3d',
       'Scale the entire application interface.'
     ),
-    keywords: searchKeywords([
-      ['auto.components.settings.appearance.search.3ae5de6101', 'zoom'],
-      ['auto.components.settings.appearance.search.0952091186', 'scale'],
-      ['auto.components.settings.appearance.search.0c83659f48', 'shortcut']
-    ])
+    keywords: [
+      ...translateSearchKeyword('auto.components.settings.appearance.search.3ae5de6101', 'zoom'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.0952091186', 'scale'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.0c83659f48', 'shortcut')
+    ]
   }
 ])
 
@@ -111,18 +118,27 @@ export const getTypographyEntries = createLocalizedCatalog((): SettingsSearchEnt
     title: translate('auto.components.settings.appearance.search.aff6e6afdf', 'Interface font'),
     description: translate(
       'auto.components.settings.appearance.search.07c7c38fac',
-      'Choose the font used by the OrcaVIP interface.'
+      'Choose the font used by the Orca interface.'
     ),
-    keywords: searchKeywords([
-      ['auto.components.settings.appearance.search.24094af355', 'font'],
-      ['auto.components.settings.appearance.search.a0e09aed9c', 'typeface'],
-      ['auto.components.settings.appearance.search.8b36fb3f64', 'typography'],
-      ['auto.components.settings.appearance.search.fab91464dd', 'ide'],
-      ['auto.components.settings.appearance.search.1f2880a9d5', 'orca'],
-      ['auto.components.settings.appearance.search.5095258df2', 'interface'],
-      ['auto.components.settings.appearance.search.36e006efc1', 'app'],
-      ['auto.components.settings.appearance.search.2f12e1aa3a', 'ui']
-    ])
+    keywords: [
+      ...translateSearchKeyword('auto.components.settings.appearance.search.24094af355', 'font'),
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.a0e09aed9c',
+        'typeface'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.8b36fb3f64',
+        'typography'
+      ),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.fab91464dd', 'ide'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.1f2880a9d5', 'orca'),
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.5095258df2',
+        'interface'
+      ),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.36e006efc1', 'app'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.2f12e1aa3a', 'ui')
+    ]
   }
 ])
 
@@ -134,15 +150,32 @@ export const getFollowSymlinkedDirectoriesEntry = (
     'settings.followSymlinkedDirectoriesDescription',
     'Include linked folders in Quick Open and expand local links in File Explorer.'
   ),
-  keywords: searchKeywords(
-    [
-      ['settings.followSymlinkedDirectoriesKeywords.symlink', 'symlink'],
-      ['settings.followSymlinkedDirectoriesKeywords.linkedFolder', 'linked folder'],
-      ['settings.followSymlinkedDirectoriesKeywords.quickOpen', 'quick open'],
-      ['settings.followSymlinkedDirectoriesKeywords.fileExplorer', 'file explorer']
-    ],
-    t
-  )
+  keywords: [
+    ...translateSearchKeyword(
+      'settings.followSymlinkedDirectoriesKeywords.symlink',
+      'symlink',
+      undefined,
+      t
+    ),
+    ...translateSearchKeyword(
+      'settings.followSymlinkedDirectoriesKeywords.linkedFolder',
+      'linked folder',
+      undefined,
+      t
+    ),
+    ...translateSearchKeyword(
+      'settings.followSymlinkedDirectoriesKeywords.quickOpen',
+      'quick open',
+      undefined,
+      t
+    ),
+    ...translateSearchKeyword(
+      'settings.followSymlinkedDirectoriesKeywords.fileExplorer',
+      'file explorer',
+      undefined,
+      t
+    )
+  ]
 })
 
 export const getLayoutEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
@@ -155,14 +188,20 @@ export const getLayoutEntries = createLocalizedCatalog((): SettingsSearchEntry[]
       'auto.components.settings.appearance.search.7164edf71a',
       'Dim files matched by .gitignore in the file explorer.'
     ),
-    keywords: searchKeywords([
-      ['auto.components.settings.appearance.search.bce3ac317a', 'git'],
-      ['auto.components.settings.appearance.search.08c86bf58e', 'gitignore'],
-      ['auto.components.settings.appearance.search.9f2df826ac', 'ignored'],
-      ['auto.components.settings.appearance.search.c1bca1885a', 'file explorer'],
-      ['auto.components.settings.appearance.search.5bff6a2ef0', 'sidebar'],
-      ['auto.components.settings.appearance.search.648eeada79', 'hide']
-    ])
+    keywords: [
+      ...translateSearchKeyword('auto.components.settings.appearance.search.bce3ac317a', 'git'),
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.08c86bf58e',
+        'gitignore'
+      ),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.9f2df826ac', 'ignored'),
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.c1bca1885a',
+        'file explorer'
+      ),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.5bff6a2ef0', 'sidebar'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.648eeada79', 'hide')
+    ]
   },
   getFollowSymlinkedDirectoriesEntry()
 ])
@@ -175,15 +214,18 @@ export const getTitlebarEntries = createLocalizedCatalog((): SettingsSearchEntry
     ),
     description: translate(
       'auto.components.settings.appearance.search.18b4c4c30b',
-      'Show OrcaVIP in the titlebar.'
+      'Show Orca in the titlebar.'
     ),
-    keywords: searchKeywords([
-      ['auto.components.settings.appearance.search.bed343b03e', 'titlebar'],
-      ['auto.components.settings.appearance.search.1f2880a9d5', 'orca'],
-      ['auto.components.settings.appearance.search.36e006efc1', 'app'],
-      ['auto.components.settings.appearance.search.51f957ce39', 'name'],
-      ['auto.components.settings.appearance.search.a895d0f938', 'brand']
-    ])
+    keywords: [
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.bed343b03e',
+        'titlebar'
+      ),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.1f2880a9d5', 'orca'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.36e006efc1', 'app'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.51f957ce39', 'name'),
+      ...translateSearchKeyword('auto.components.settings.appearance.search.a895d0f938', 'brand')
+    ]
   }
 ])
 
@@ -192,18 +234,16 @@ export function getTilingWindowModeEntry(t: Translate = translate): SettingsSear
     title: t('settings.appearance.tilingWindowMode.title', 'Tiling window manager mode'),
     description: t(
       'settings.appearance.tilingWindowMode.description',
-      'Hide minimize and maximize controls and move tabs to the top. Use your window manager to move or resize OrcaVIP.'
+      'Hide minimize and maximize controls and move tabs to the top. Use your window manager to move or resize Orca.'
     ),
-    keywords: searchKeywords(
-      [
-        [
-          'auto.components.settings.appearance.search.bed343b03e',
-          'titlebar',
-          { aliases: ['Linux', 'Hyprland', 'Sway', 'i3'] }
-        ]
-      ],
-      t
-    )
+    keywords: [
+      ...translateSearchKeyword(
+        'auto.components.settings.appearance.search.bed343b03e',
+        'titlebar',
+        { aliases: ['Linux', 'Hyprland', 'Sway', 'i3'] },
+        t
+      )
+    ]
   }
 }
 

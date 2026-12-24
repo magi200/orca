@@ -234,14 +234,7 @@ async function openMenu(
   }
 }
 
-const OWNER_ROW = [
-  'terminal',
-  'browser',
-  'markdown',
-  'open-markdown',
-  'mobile-emulator',
-  'mobile-emulator-device'
-]
+const OWNER_ROW = ['terminal', 'browser', 'markdown', 'open-markdown', 'mobile-emulator']
 
 it('offers a teammate the owner’s terminal, browser, markdown and emulator, run as the owner’s are', async () => {
   const menu = await openMenu(toRuntimeExecutionHostId(SHARED_ENVIRONMENT))

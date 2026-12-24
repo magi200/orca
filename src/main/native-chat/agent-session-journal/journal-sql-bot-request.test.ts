@@ -52,7 +52,7 @@ const automation: AgentJournalItemBody = {
 const restart: AgentJournalItemBody = {
   kind: 'message',
   role: 'user',
-  blocks: [{ type: 'text', text: 'OrcaVIP restarted. Resume the original unfinished request.' }],
+  blocks: [{ type: 'text', text: 'Orca restarted. Resume the original unfinished request.' }],
   origin: 'restart-continuation'
 }
 
@@ -100,7 +100,7 @@ const arrayBotRequest = (rows: AgentJournalRenderItem[]) =>
   projectStructuredAgentSessionStatusState(rows, [], undefined, undefined, undefined, true).summary
     .botLatestRequest
 
-it("names a bot chat's newest person or automation request, skipping OrcaVIP's own, in both reads", () => {
+it("names a bot chat's newest person or automation request, skipping Orca's own, in both reads", () => {
   const cases: [AgentJournalItemBody[], unknown][] = [
     [[person, automation, restart], { from: 'automation', name: 'Hourly plugin review' }],
     [

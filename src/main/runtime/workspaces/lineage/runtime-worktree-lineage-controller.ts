@@ -34,7 +34,6 @@ import { RuntimeLineageError, LINEAGE_PARENT_AMBIGUOUS } from './runtime-lineage
 import { readHostBotWorkspacePlace } from '../../../bots/bot-workspace-place'
 import type { BotWorkspacePlace } from '../../../../shared/bots/bot-spawned-agent-mute'
 import type { WorkspaceBotOwner } from '../../../../shared/worktree/types'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   formatAmbiguousCwdParentMessage,
   enforceCreateLineageHostBoundary,
@@ -156,7 +155,7 @@ export class RuntimeWorktreeLineageController {
     try {
       resolution = await this.resolveCreate(input)
     } catch (error) {
-      return { reason: errorMessage(error) }
+      return { reason: error instanceof Error ? error.message : String(error) }
     }
     if (resolution.kind !== 'lineage') {
       const conflict =
@@ -165,7 +164,7 @@ export class RuntimeWorktreeLineageController {
       return {
         reason: conflict
           ? "this terminal's contexts name different workspaces."
-          : "OrcaVIP couldn't find this terminal's workspace."
+          : "Orca couldn't find this terminal's workspace."
       }
     }
     const { parent, capture } = resolution
@@ -174,10 +173,10 @@ export class RuntimeWorktreeLineageController {
       parent.type === 'folder' ? { id: parent.workspaceKey } : parent.worktree
     )
     if (!ref) {
-      return { reason: "OrcaVIP couldn't confirm this workspace's identity." }
+      return { reason: "Orca couldn't confirm this workspace's identity." }
     }
     if (!isCrossStoreInferredSource(capture.source)) {
-      return { reason: "OrcaVIP couldn't tell which workspace this command runs in." }
+      return { reason: "Orca couldn't tell which workspace this command runs in." }
     }
     const parentWorkspaceId = parent.type === 'folder' ? parent.workspaceKey : parent.worktree.id
     const parentHostId =

@@ -146,7 +146,7 @@ export function createRelayApp(
     cellIncarnation?: string
     cellSeatFeed?: (sinceSeq: number | null) => CellSeatFeedPage
     cellFlags?: () => AppliedControlFlags<CellFlags>
-    // Reserve placement on directors; absent keeps today's path for every request.
+    // Step 5 on directors; absent keeps today's path for every request.
     reservePlacement?: ReserveAssignment
     // Relay edge on directors; absent (no edge URL) keeps today's path for every request.
     edgeAssignments?: EdgeAssignments
@@ -180,7 +180,7 @@ export function createRelayApp(
     recordStickySlot?: (sample: StickySlotSample) => void
     recordAssignmentUnavailable?: (cause: AssignmentUnavailableCause) => void
     recordRegionRequest?: (region: RelayRegion | undefined) => void
-    // Shadow seat directory; absent unless the director polls seat feeds.
+    // Step 3 shadow directory; absent unless the director polls seat feeds.
     shadowSeats?: ShadowSeatDirectory
     compareShadowSeats?: (
       route: ShadowCompareRoute,
@@ -575,7 +575,7 @@ export function createRelayApp(
         })
       }
     }
-    // Reserve placement: switched-on cells answer from the map; anything else keeps today's path below.
+    // Step 5: switched-on cells answer from the map; anything else keeps today's path below.
     let step5: Pick<AssignOptions, 'epochFloor' | 'placeFresh' | 'regionReserve' | 'reserveSpill'> = {}
     if (operations.reservePlacement && body.data.regionCorrection?.action !== 'report') {
       let plan: ReservePlan

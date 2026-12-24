@@ -20,7 +20,6 @@ import type {
   WorkspacePortProbe,
   WorkspacePortScanResult
 } from '../../shared/workspace/ports/workspace-ports'
-import { errorMessage } from '../../shared/errors/error-message'
 import { isRuntimeFolderWorkspaceIdForRepo } from '../runtime/workspaces/catalog/runtime-folder-workspace'
 import { advertisedUrlWatcher } from './advertised-url-watcher'
 import { normalizeWorkspacePortProbes } from './local-workspace-port-attribution'
@@ -156,7 +155,7 @@ export async function killWorkspacePort(
     return { ok: false, reason: 'Invalid process or port.' }
   }
   if (pid === process.pid) {
-    return { ok: false, reason: 'OrcaVIP cannot stop its own process.' }
+    return { ok: false, reason: 'Orca cannot stop its own process.' }
   }
 
   const deadline = monotonicNow() + STOP_OWNERSHIP_BUDGET_MS
@@ -233,7 +232,7 @@ function signalPortOwner(pid: number): WorkspacePortKillResult {
     if ((error as NodeJS.ErrnoException)?.code === 'ESRCH') {
       return { ok: true }
     }
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     return { ok: false, reason: message || 'Failed to stop the process.' }
   }
 }

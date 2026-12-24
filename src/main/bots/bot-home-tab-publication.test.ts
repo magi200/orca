@@ -59,8 +59,7 @@ function makeWindowlessHeadlessRig(workspaceSession?: Partial<WorkspaceSessionSt
     getWorkspaceSession: () => persistedSession,
     getWorkspaceSessionHostIds: () => (persistedSession ? ['local'] : []),
     getRepo: () => undefined,
-    getRepos: () => [],
-    getProjectGroups: () => []
+    getRepos: () => []
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless OrcaRuntimeService.
   const runtime = new OrcaRuntimeService(storeStub as never)

@@ -27,19 +27,7 @@ import type { FileDocState, MarkdownDocState } from './session-document-state'
 import type { MobileSessionTab } from '../../session/tabs/mobile-session-tabs'
 import type { MobileSessionTabApplicationModel } from '../../session/tabs/use-mobile-session-tab-application'
 
-type MobileSessionDocumentReadersScope = Pick<
-  MobileSessionTabApplicationModel,
-  | 'hostId'
-  | 'worktreeId'
-  | 'client'
-  | 'connState'
-  | 'markdownDocsRef'
-  | 'setMarkdownDocs'
-  | 'setFileDocs'
-  | 'sessionTabsRef'
->
-
-export function useMobileSessionDocumentReaders(scope: MobileSessionDocumentReadersScope) {
+export function useMobileSessionDocumentReaders(scope: MobileSessionTabApplicationModel) {
   const {
     hostId,
     worktreeId,

@@ -15,7 +15,6 @@ import type { ProjectRuntimeResolutionStore } from '../../../workspaces/executio
 import { resolveRuntimeGitLabForkMrBase } from './runtime-gitlab-fork-mr-base'
 import { resolveRuntimeGitLabIssueSourceRemote } from './runtime-gitlab-issue-source-remote'
 import { reviewStartPointFailure } from '../../../../shared/worktree/hosted-review/review-start-point-failure-copy'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { resolvePrStartPointUnlessWslStopped } from '../../../github/pull-requests/start-points/pr-start-point-wsl-gate'
 
 export type RuntimeGitLabWorktreeBaseArgs = {
@@ -144,7 +143,7 @@ async function resolveGitLabMrBaseInRepo(
       gitOptions: localGitExecOptions
     })
   } catch (error) {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     return reviewStartPointFailure('fetchFailed', {
       ref: `${remote}/${sourceBranch}`,
       detail: message.split('\n')[0]

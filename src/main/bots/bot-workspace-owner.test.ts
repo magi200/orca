@@ -16,7 +16,7 @@ import { BOT_TAKE_OVER_METHOD } from '../runtime/rpc/methods/bots-take-over'
 import { withTeammateLists } from './team-share/teammate-workspace-lists'
 import * as teammateWorkspaceView from './team-share/teammate-workspace-view'
 import * as botChatSession from './bot-chat-session'
-import { mergeWorktree } from '../workspaces/catalog/worktree-metadata-merge'
+import { mergeWorktree } from '../ipc/worktrees/metadata/worktree-metadata-merge'
 import { getBotHiddenWorktreeIdentities } from '../../shared/bots/bot-homes'
 import { buildBotWorkerOwners } from '../../shared/sidebar-list/sidebar-reveal-target'
 import { getWorktreeHostIdentity } from '../../shared/worktree/host-qualified-identity'
@@ -205,7 +205,7 @@ function makeInMemoryStore(init?: {
   return { store, metas, folders, worktreeLineage, workspaceLineage }
 }
 
-describe('durable workspace botOwner', () => {
+describe('durable workspace botOwner (step 1)', () => {
   it('stamps top-level worker creates without forced nesting, inherits on sub-workers, and hides/reveals them', async () => {
     const workerId = 'repo-demo::/work/wt-worker'
     const topLevelId = 'repo-demo::/work/wt-top-level'
@@ -797,7 +797,7 @@ describe('durable workspace botOwner', () => {
             orchestrationProvenance: prov
           }),
           recordCreatedWorktreeLineage: () => ({}),
-          workspaceNavigation: { activate: () => {} },
+          notifyActivateWorktree: () => {},
           invalidateResolvedWorktreeCache: () => {},
           invalidateWorktreeScanCacheForRepo: () => {},
           notifyWorktreesChanged: () => {},

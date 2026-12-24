@@ -40,7 +40,7 @@ import {
   type BotGroupCountedSessions
 } from '../../../../shared/bots/bot-group-status'
 import { botErrorMessage } from './bot-presentation'
-import { BotAvatar } from './avatars/BotAvatar'
+import { BotAvatar } from './BotAvatar'
 import { BotGroupFaces } from './BotGroupFaces'
 import { botQuietLine } from './BotPanelHeader'
 

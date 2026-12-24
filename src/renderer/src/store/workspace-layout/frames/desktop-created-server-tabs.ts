@@ -12,6 +12,7 @@ type Entry = { environmentId: string; worktreeId: string; ids: Set<string> }
 let records: Map<string, Entry> | undefined
 
 function recordMap(): Map<string, Entry> {
+  // Only layout-owner builds consume these server-frame exceptions.
   if (records) {
     return records
   }

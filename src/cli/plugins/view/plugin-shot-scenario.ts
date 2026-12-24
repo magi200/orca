@@ -16,7 +16,6 @@ import {
   localPluginPublisher,
   withPluginPublisher
 } from '../../../shared/plugins/installation/plugin-publisher-derivation'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { callPlugins } from '../plugin-runtime'
 import { enclosingPluginFolder } from './plugin-shot-default-dir'
 import type { PluginShotReply, PluginShotSaved } from './plugin-view'
@@ -43,12 +42,12 @@ function refuse(code: string, message: string, nextSteps: string[] = []): Runtim
   return new RuntimeClientError(code, message, nextSteps.length > 0 ? { nextSteps } : undefined)
 }
 
-/** Why local only: the scenario runs the plugin's code here, then OrcaVIP on this machine draws it. */
+/** Why local only: the scenario runs the plugin's code here, then Orca on this machine draws it. */
 function requireLocal(ctx: HandlerContext): void {
   if (process.env.ORCA_CLI_CWD || ctx.client.isRemote) {
     throw refuse(
       'invalid_environment',
-      "shot --scenario runs the plugin's code on this machine and shows it in the OrcaVIP on this machine, so it does not reach another host. Run it where OrcaVIP and the plugin folder are, without --environment."
+      "shot --scenario runs the plugin's code on this machine and shows it in the Orca on this machine, so it does not reach another host. Run it where Orca and the plugin folder are, without --environment."
     )
   }
 }
@@ -60,7 +59,7 @@ async function readManifest(dir: string): Promise<PluginManifest> {
   } catch (error) {
     throw refuse(
       'invalid_argument',
-      `${dir} has no readable orca-plugin.json: ${errorMessage(error)}`
+      `${dir} has no readable orca-plugin.json: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   const parsed = parsePluginManifest(raw)
@@ -97,7 +96,7 @@ async function resolveFolder(
   const plugins = await callPlugins<PluginHostListEntry[]>(ctx, 'plugins.list')
   const entry = plugins.find((plugin) => plugin.pluginKey === target)
   if (!entry) {
-    throw refuse('plugin_not_found', `OrcaVIP has no plugin ${target}.`, [
+    throw refuse('plugin_not_found', `Orca has no plugin ${target}.`, [
       'Pass the plugin folder instead: `orca plugin shot <dir> --scenario <name>`.'
     ])
   }
@@ -113,7 +112,7 @@ async function resolveFolder(
   if (!enclosing || !manifest || folderKey(manifest) !== target) {
     throw refuse(
       'invalid_argument',
-      `Run this inside ${target}'s folder, or pass the folder; OrcaVIP does not share where a development folder is.`,
+      `Run this inside ${target}'s folder, or pass the folder; Orca does not share where a development folder is.`,
       [`orca plugin shot <dir> --scenario <name>`]
     )
   }
@@ -155,7 +154,7 @@ export function pluginScenarioFileStem(scenario: string): string {
 /**
  * `orca plugin shot --scenario`: renders the panel in the named `.check.ts` scenario on this
  * machine (as `orca plugin check` does, against a stand-in host and the plugin's worker mounted
- * here), then has OrcaVIP draw that tree apart from the plugin and capture it.
+ * here), then has Orca draw that tree apart from the plugin and capture it.
  */
 export async function takePluginScenarioShot(
   ctx: HandlerContext,
@@ -167,7 +166,7 @@ export async function takePluginScenarioShot(
   // Lazy: the check pulls in the declarative tree validator and the Node selection.
   const check = await import('../authoring/plugin-panel-check.js')
   const names = await check.readPluginCheckScenarioNames(dir, panel.entry).catch((error) => {
-    throw refuse('invalid_argument', errorMessage(error))
+    throw refuse('invalid_argument', error instanceof Error ? error.message : String(error))
   })
   if (!names.includes(request.scenario)) {
     throw refuse(
@@ -211,14 +210,14 @@ export async function takePluginScenarioShot(
   if (reply.replay !== true) {
     throw refuse(
       'runtime_unsupported',
-      'This OrcaVIP does not draw shot --scenario previews; update OrcaVIP, then run it again.'
+      'This Orca does not draw shot --scenario previews; update Orca, then run it again.'
     )
   }
   const path =
     request.out ??
     join(
       dir,
-      '.orcavip',
+      '.orca',
       'shots',
       `${pluginKey}-${panel.id}.${pluginScenarioFileStem(request.scenario)}.png`
     )

@@ -23,12 +23,12 @@ import {
   sameBotPersonPick,
   type BotChatPersonPick
 } from '../../../../../shared/bots/bot-chat-people'
-import { BotAvatar } from '../avatars/BotAvatar'
+import { BotAvatar } from '../BotAvatar'
 import {
   BotPersonPickItems,
   botPersonPickName,
   type BotPersonPickLabelled
-} from '../access/BotPersonPickItems'
+} from '../BotPersonPickItems'
 import type { BotGroupItemsScope } from '../../../../../shared/bots/bot-group-items-scope'
 import { isBotItemFilterOn, type BotItemFilter } from '../../../../../shared/bots/bot-item-groups'
 

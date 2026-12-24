@@ -77,7 +77,7 @@ export function registerBrowserGuestViewHandlers(registrar: IpcHandleRegistrar):
       if (!isTrustedBrowserRenderer(event.sender)) {
         return false
       }
-      return browserManager.devTools.open(
+      return browserManager.openDevTools(
         args.browserPageId,
         isPagePoint(args.inspectAt) ? args.inspectAt : undefined,
         { detach: args.detach === true }
@@ -87,7 +87,7 @@ export function registerBrowserGuestViewHandlers(registrar: IpcHandleRegistrar):
 
   registrar.handle('browser:closeDevTools', (event, args: { browserPageId: unknown }): void => {
     if (isTrustedBrowserRenderer(event.sender) && typeof args?.browserPageId === 'string') {
-      browserManager.devTools.close(args.browserPageId)
+      browserManager.closeDevTools(args.browserPageId)
     }
   })
 
@@ -100,7 +100,7 @@ export function registerBrowserGuestViewHandlers(registrar: IpcHandleRegistrar):
       if (!isTrustedBrowserRenderer(event.sender) || typeof args?.browserPageId !== 'string') {
         return null
       }
-      return browserManager.devTools.setDockBounds(
+      return browserManager.setDevToolsDockBounds(
         args.browserPageId,
         isValidBrowserGrabRect(args.bounds) ? args.bounds : null,
         args.snapshot === true
@@ -245,7 +245,7 @@ export function registerBrowserGuestViewHandlers(registrar: IpcHandleRegistrar):
     if (!isTrustedBrowserRenderer(event.sender)) {
       return false
     }
-    return browserManager.downloads.cancelForRenderer({
+    return browserManager.cancelDownload({
       downloadId: args.downloadId,
       senderWebContentsId: event.sender.id
     })

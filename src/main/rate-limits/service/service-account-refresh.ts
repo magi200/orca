@@ -1,5 +1,4 @@
-import { RateLimitServiceInactiveAccounts } from './service-inactive-accounts'
-import { CursorSignInRefresh } from './sibling-providers/cursor-sign-in-refresh'
+import { RateLimitServiceCursorRefresh } from './service-cursor-refresh'
 import * as cf from './service-claude-freshness'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import { indexAccountUsageObservations } from '../../../shared/agent-usage/rate-limits/account-usage-observations'
@@ -12,7 +11,6 @@ import {
   type ClaudeAccountSelectionTarget
 } from '../../claude-accounts/selection/runtime-selection'
 import type {
-  CursorAccountStatus,
   ProviderRateLimits,
   RateLimitRuntimeTarget,
   RateLimitState,
@@ -20,14 +18,7 @@ import type {
   CodexRateLimitResetResult
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
-export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceInactiveAccounts {
-  protected readonly cursorSignInRefresh = new CursorSignInRefresh({
-    fetchCursor: () => this.fetchCursorOnly({ force: true }),
-    getState: () => this.getState(),
-    isStopped: () => this.publicationStopped,
-    runWithFetchAbortSignal: (cycle) => this.runWithFetchAbortSignal(cycle)
-  })
-
+export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceCursorRefresh {
   /** Unselected accounts on the selected login's home (System default, legacy accounts) reuse its reading. */
   protected claudeReadsByHome(): Map<string, Promise<ProviderRateLimits>> {
     const active = this.state.claude
@@ -152,27 +143,40 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
       this.fetchAntigravityOnly({ force: true, allowDisabled: options?.allowDisabled ?? true })
     )
 
-  refreshCursor = (options?: { desktopPrompt: boolean }): Promise<RateLimitState> =>
-    this.cursorSignInRefresh.refresh(options)
-
-  getCursorAccountStatus(): Promise<CursorAccountStatus | null> {
-    return this.cursorUsage.getAccountStatus()
+  private pendingOrDisabledSnapshot(
+    provider: 'opencode-go' | 'minimax' | 'zcode'
+  ): ProviderRateLimits {
+    return this.isProviderUsageEnabled(provider)
+      ? this.withFetchingStatus(null, provider)
+      : providerDisabledUsageSnapshot(provider)
   }
 
-  invalidateOpenCodeGoCredentialState(options?: { apiKeyCleared?: boolean }): void {
-    this.openCodeGoUsage.invalidateCredentialState(options)
+  invalidateOpenCodeGoCredentialState(options: { apiKeyCleared?: boolean } = {}): void {
+    this.providerUsageGate.clearConfiguredOnlySkipped('opencode-go')
+    this.providerUsageGate.clearSuspendedReading('opencode-go')
+    this.opencodeFetchGeneration += 1
+    // Store/env keys survive cookie changes; only clearing the saved override hides its presence.
+    if (options.apiKeyCleared) {
+      this.openCodeGoApiKeyConfigured = false
+    }
+    // Invalidate visible and in-flight usage when credentials change.
+    this.updateState({ ...this.state, opencodeGo: this.pendingOrDisabledSnapshot('opencode-go') })
   }
 
   invalidateMiniMaxCredentialState(): void {
-    this.miniMaxUsage.invalidateCredentialState()
+    this.providerUsageGate.clearSuspendedReading('minimax')
+    this.providerUsageGate.abort('minimax')
+    this.minimaxFetchGeneration += 1
+    // Clear before an old-cookie fetch can return.
+    this.updateState({ ...this.state, minimax: this.pendingOrDisabledSnapshot('minimax') })
   }
 
   invalidateZcodeCredentialState(): void {
-    this.zcodeUsage.invalidateCredentialState()
-  }
-
-  invalidateDeepSeekCredentialState(): void {
-    this.deepSeekUsage.invalidateCredentialState()
+    this.providerUsageGate.clearConfiguredOnlySkipped('zcode')
+    this.providerUsageGate.clearSuspendedReading('zcode')
+    this.zcodeFetchGeneration += 1
+    // Clear before an old-key fetch can return.
+    this.updateState({ ...this.state, zcode: this.pendingOrDisabledSnapshot('zcode') })
   }
 
   private async finishAccountChange(

@@ -42,13 +42,13 @@ export type ClaudeEnvDeps = {
   }) => Promise<StructuredAgentCommand> | StructuredAgentCommand
   /** Refresh once after command lookup misses; absent disables retry. */
   refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
-  /** Cwd used to resolve relative PATH entries; defaults to OrcaVIP's cwd. */
+  /** Cwd used to resolve relative PATH entries; defaults to Orca's cwd. */
   resolveWorkingDirectory?: () => Promise<string> | string
   resolveEnv?: () =>
     | Promise<Record<string, string> | undefined>
     | Record<string, string>
     | undefined
-  /** Inherited environment before auth policy; defaults to OrcaVIP's process environment. */
+  /** Inherited environment before auth policy; defaults to Orca's process environment. */
   resolveInheritedEnv?: () => Promise<Record<string, string>>
 }
 

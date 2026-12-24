@@ -1,7 +1,6 @@
 import type { TerminalIdentityReadContext } from '../query/terminal-identity-read-context'
 import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
-import { OrcaRuntimeWithSerializeHeadlessTerminalBuffer } from './headless-buffer-snapshot'
-import { orchestrationHostScopeOf } from '../../orchestration/terminal-authority/verify-orchestration-compatibility-caller'
+import { OrcaRuntimeWithVerifyOrchestrationCompatibilityCaller } from '../../orchestration/terminal-authority/verify-orchestration-compatibility-caller'
 import type { OrchestrationCompatibilityTerminalAuthority } from '../../orchestration/terminal-authority/orchestration-compatibility-authority'
 import { createHash } from 'node:crypto'
 import {
@@ -25,7 +24,7 @@ import { resolveStructuredWorkerAuthority } from '../../orchestration/terminal-a
 import { matchesProcessIncarnation } from '../../orchestration/terminal-authority/release/worker-terminal-process-liveness'
 import { claimIdleShellPrompt } from '../input/idle-shell-prompt-claim'
 
-export abstract class OrcaRuntimeWithGetOrchestrationDispatchAuthority extends OrcaRuntimeWithSerializeHeadlessTerminalBuffer {
+export abstract class OrcaRuntimeWithGetOrchestrationDispatchAuthority extends OrcaRuntimeWithVerifyOrchestrationCompatibilityCaller {
   getTerminalProcessIncarnation(
     handle: string,
     context?: TerminalIdentityReadContext
@@ -156,7 +155,7 @@ export abstract class OrcaRuntimeWithGetOrchestrationDispatchAuthority extends O
     if (!pty?.connected) {
       return null
     }
-    const hostScope = orchestrationHostScopeOf(pty)
+    const hostScope = this.getOrchestrationCompatibilityHostScope(pty)
     if (!hostScope) {
       return null
     }
@@ -317,7 +316,7 @@ export abstract class OrcaRuntimeWithGetOrchestrationDispatchAuthority extends O
       if (!matchesProcessIncarnation(ptyId, pty.incarnationId, processIncarnation)) {
         continue
       }
-      const hostScope = orchestrationHostScopeOf(pty)
+      const hostScope = this.getOrchestrationCompatibilityHostScope(pty)
       if (!hostScope || JSON.stringify(hostScope) !== serializedHostScope) {
         // A colon-ambiguous foreign-host decoy must not hide a later genuine same-scope match.
         continue

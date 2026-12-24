@@ -19,7 +19,6 @@ import {
   agentChildWorkHandleAliases,
   currentAgentChildWorkAliases,
   isPreviousAgentChildWorkRun,
-  isRetiredAgentChildWorkRun,
   resolveAgentChildWorkHandle,
   resolveAgentChildWorkOwner,
   STRUCTURED_CHILD_WORK_PROVENANCE,
@@ -94,10 +93,7 @@ export function agentChildWorkRunVerdict(
   if (isPreviousAgentChildWorkRun(ctx, existing, runId)) {
     return 'previous'
   }
-  if (current === undefined) {
-    return 'current'
-  }
-  return isRetiredAgentChildWorkRun(ctx, runId) ? 'previous' : 'new'
+  return current === undefined ? 'current' : 'new'
 }
 
 /** Pass only this edge's facts: admission retains labels/tokens and same-run owner/message. prior names the current run only; new runs start bare. */
@@ -125,7 +121,6 @@ function liveFields(
     ...(child.totalTokens !== undefined ? { totalTokens: child.totalTokens } : {}),
     ...(owner !== undefined ? { parentChildWorkId: owner } : {}),
     residency: child.residency,
-    ...(child.startUnsaved ? { startUnsaved: true } : {}),
     ...(operation ? { operation } : {}),
     ...(child.lastMessage !== undefined ? { lastMessage: child.lastMessage } : {}),
     observedAt: at,

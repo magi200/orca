@@ -10,11 +10,6 @@ import {
   worktreeWorkspaceKey
 } from '../../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
-import {
-  isMarkdownPreviewOwnedBy,
-  parseMarkdownPreviewFileId
-} from '../../../../shared/workspace-layout/editor-tabs/markdown-preview-file-id'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { LayoutEditorView } from '../../../../shared/workspace-layout/editor-tabs/layout-editor-view'
 import type {
   WorkspaceLayout,
@@ -162,13 +157,9 @@ export function refileHeldLayouts(
         }
       }
       for (const [tabId, view] of Object.entries(held.views ?? {})) {
-        const tab = heldEditorTab(session, key, tabId)
-        const owned = withPreviewOwner(view, tab, key)
-        if (!tab) {
+        if (!holdsEditorTab(session, key, tabId)) {
           strays.push([tabId, view])
           delete editable(hostId)[key]?.views[tabId]
-        } else if (owned !== view) {
-          editable(hostId)[key]!.views[tabId] = owned
         }
       }
     }
@@ -180,9 +171,7 @@ export function refileHeldLayouts(
     if (place && !holder?.[place.key]?.views?.[tabId]) {
       const partition = editable(place.hostId)
       const entry = partition[place.key]
-      const tab = heldEditorTab(sessionOf(runtime, place.hostId), place.key, tabId)
-      const owned = withPreviewOwner(view, tab, place.key)
-      partition[place.key] = { ...entry, views: { ...entry?.views, [tabId]: owned } }
+      partition[place.key] = { ...entry, views: { ...entry?.views, [tabId]: view } }
     }
   }
   for (const [hostId, partition] of edited) {
@@ -231,25 +220,16 @@ function savedGroupsOf(session: WorkspaceSessionState | undefined, key: string):
   }
 }
 
-function heldEditorTab(
+function holdsEditorTab(
   session: WorkspaceSessionState | undefined,
   key: string,
   tabId: string
-): Tab | undefined {
-  return session?.unifiedTabs?.[key]?.find(
-    (tab) => tab.id === tabId && tab.contentType !== 'terminal'
+): boolean {
+  return (
+    session?.unifiedTabs?.[key]?.some(
+      (tab) => tab.id === tabId && tab.contentType !== 'terminal'
+    ) ?? false
   )
-}
-
-/** A renamed workspace's preview ids follow it; the view held for one still names the old owner. */
-function withPreviewOwner(view: LayoutEditorView, tab: Tab | undefined, key: string) {
-  const owner =
-    view.view.mode === 'markdown-preview' &&
-    tab &&
-    !isMarkdownPreviewOwnedBy(tab.entityId, view.file.worktreeId ?? key)
-      ? parseMarkdownPreviewFileId(tab.entityId)?.worktreeId
-      : undefined
-  return owner ? { ...view, file: { ...view.file, worktreeId: owner } } : view
 }
 
 function placesHolding(
@@ -260,7 +240,7 @@ function placesHolding(
   return [...hostIds].flatMap((hostId) => {
     const session = sessionOf(runtime, hostId)
     return Object.keys(session?.unifiedTabs ?? {})
-      .filter((key) => heldEditorTab(session, key, tabId))
+      .filter((key) => holdsEditorTab(session, key, tabId))
       .map((key) => ({ hostId, key }))
   })
 }

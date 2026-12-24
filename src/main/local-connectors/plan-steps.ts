@@ -5,7 +5,7 @@ const MAX_SHOWN_PLAN_STEPS = 8
 
 export type PlanStepMark = '✓' | '▸' | '○'
 
-/** Explicit plan steps, one line each, windowed from the first unfinished step; the running step always shows. */
+/** Explicit plan steps, one line each, windowed around the active step (matching Slack). */
 export function formatPlanSteps(
   steps: readonly ConnectorTurnActivityStep[],
   formatLine: (mark: PlanStepMark, text: string) => string = (mark, text) => `${mark} ${text}`
@@ -19,32 +19,16 @@ export function formatPlanSteps(
     0,
     Math.min((current === -1 ? clean.length : current) - 1, clean.length - MAX_SHOWN_PLAN_STEPS)
   )
-  const end = from + MAX_SHOWN_PLAN_STEPS
-  const stepLine = (step: ConnectorTurnActivityStep): string =>
-    formatLine(
-      step.status === 'in_progress' ? '▸' : step.status === 'completed' ? '✓' : '○',
-      clipActivityText(step.title)
-    )
-  const foldedLines = (hidden: readonly ConnectorTurnActivityStep[]): string[] =>
-    hidden.length === 0
-      ? []
-      : [
-          formatLine(
-            hidden.every((step) => step.status === 'completed') ? '✓' : '○',
-            `${hidden.length} more`
-          )
-        ]
-  // Agents can work out of order, so the running step may sit past the window.
-  const active = clean.findIndex((step) => step.status === 'in_progress')
+  const shown = clean.slice(from, from + MAX_SHOWN_PLAN_STEPS)
+  const after = clean.length - from - shown.length
   return [
     ...(from > 0 ? [formatLine('✓', `${from} earlier ${from === 1 ? 'step' : 'steps'}`)] : []),
-    ...clean.slice(from, end).map(stepLine),
-    ...(active >= end
-      ? [
-          ...foldedLines(clean.slice(end, active)),
-          stepLine(clean[active]),
-          ...foldedLines(clean.slice(active + 1))
-        ]
-      : foldedLines(clean.slice(end)))
+    ...shown.map((step) =>
+      formatLine(
+        step.status === 'in_progress' ? '▸' : step.status === 'completed' ? '✓' : '○',
+        clipActivityText(step.title)
+      )
+    ),
+    ...(after > 0 ? [formatLine('○', `${after} more`)] : [])
   ].join('\n')
 }

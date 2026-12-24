@@ -6,8 +6,7 @@ import { joinWslUncGitPath } from '../../../../shared/file-access/wsl-paths'
 import { resolveWorktreeHostPath } from '../../../../shared/git/metadata/git-metadata-path'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
 import { gitReportedPath } from '../git-pathspec'
-import { resolveGitCommonDir, resolveGitDir } from '../resolve-git-dir'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { findEnclosingGitDir, resolveGitCommonDir, resolveGitDir } from '../resolve-git-dir'
 
 /** Stamp HEAD, index, routing metadata and working-file inputs without Git; null forbids caching. */
 export type WorktreeDiffStamp = {
@@ -66,6 +65,22 @@ export async function readHeadAndIndexStampForGitDir(
       newestTimestampMs: Math.max(head.timestampMs, index.timestampMs),
       capturedAtMs
     }
+  } catch {
+    return null
+  }
+}
+
+/** Stamp HEAD and index (including inode/ctime and freshness margin) without Git; null when unstampable. */
+export async function readWorktreeHeadAndIndexStamp(
+  worktreePath: string,
+  options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
+): Promise<WorktreeDiffStamp | null> {
+  try {
+    const located = await findEnclosingGitDir(worktreePath, options)
+    if (!located) {
+      return null
+    }
+    return await readHeadAndIndexStampForGitDir(located.gitDir)
   } catch {
     return null
   }
@@ -211,7 +226,7 @@ async function readTrimmedFile(filePath: string): Promise<string | null> {
     const trimmed = (await readFile(filePath, 'utf-8')).trim()
     return trimmed.length > 0 ? trimmed : null
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingEntryError(error)) {
       return null
     }
     throw error
@@ -226,7 +241,7 @@ export async function readFileStampComponent(filePath: string): Promise<StampCom
       timestampMs: stats.mtimeMs
     }
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingEntryError(error)) {
       return ABSENT
     }
     throw error
@@ -253,7 +268,7 @@ async function readStatsComponent(
       timestampMs: Math.max(mtimeMs, ctimeMs)
     }
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingEntryError(error)) {
       return ABSENT
     }
     throw error
@@ -270,4 +285,9 @@ function requireTimestampMs(timestampMs: unknown): number {
     throw new Error('stat reported no usable timestamp')
   }
   return timestampMs
+}
+
+function isMissingEntryError(error: unknown): boolean {
+  const code = (error as NodeJS.ErrnoException | null)?.code
+  return code === 'ENOENT' || code === 'ENOTDIR'
 }

@@ -12,7 +12,6 @@ type WorktreeDisplayNameFieldProps = {
   onEnter: () => void | Promise<void>
   onValueChange: (value: string) => void
   portalContainer: HTMLElement | null
-  readOnly: boolean
   value: string
 }
 
@@ -22,7 +21,6 @@ export function WorktreeDisplayNameField({
   onEnter,
   onValueChange,
   portalContainer,
-  readOnly,
   value
 }: WorktreeDisplayNameFieldProps): React.JSX.Element {
   const t = useTranslate()
@@ -44,7 +42,6 @@ export function WorktreeDisplayNameField({
           id={inputId}
           ref={inputRef}
           value={value}
-          readOnly={readOnly}
           onChange={(event) =>
             emojiInput.handleValueChange(event.target.value, event.target.selectionStart)
           }

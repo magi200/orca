@@ -46,7 +46,6 @@ import {
   resolveWindowMoveDestinations,
   type WindowMoveDestinationsOptions
 } from './window-move-client'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 export * from './window-ownership-identity'
 export { workspaceIdentityForRenderer, workspaceRefForRenderer }
@@ -71,9 +70,20 @@ const NO_SPLIT_WINDOWS: readonly WorkspaceSplitWindow[] = []
 
 let currentSnapshot: WindowOwnershipSnapshot = EMPTY_SNAPSHOT
 let ownershipSnapshotHydrated = false
-const snapshotListeners = createListenerSet()
+const snapshotListeners = new Set<() => void>()
 
-export const subscribeWindowOwnershipSnapshot = snapshotListeners.subscribe
+function notifySnapshotListeners(): void {
+  for (const listener of snapshotListeners) {
+    listener()
+  }
+}
+
+export function subscribeWindowOwnershipSnapshot(listener: () => void): () => void {
+  snapshotListeners.add(listener)
+  return () => {
+    snapshotListeners.delete(listener)
+  }
+}
 
 export function useWindowOwnershipSnapshot(): WindowOwnershipSnapshot {
   return useSyncExternalStore(
@@ -173,7 +183,7 @@ export function useCurrentWindowProjectScope(): ProjectWindowScope | undefined {
   return useMemo(() => currentWindowProjectScope(snapshot), [snapshot])
 }
 
-/** True when main assigned a newly created workspace to a different window than this creator. */
+/** True when main assigned a newly created workspace to a different window than this creator (§5.5, F8). */
 export function isCreatedWorkspaceOwnedElsewhere(ownerWindowKey?: string | null): boolean {
   return (
     typeof ownerWindowKey === 'string' &&
@@ -231,7 +241,7 @@ export function setWindowOwnershipSnapshot(
   ) {
     ownershipSnapshotHydrated = false
   }
-  snapshotListeners.notify()
+  notifySnapshotListeners()
 }
 
 export const ownerWindowKeyOfProject = (

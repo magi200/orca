@@ -3,7 +3,8 @@ import {
   makePaneKey
 } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { collectLeafIds } from '../../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
+import type { WorkspaceAttentionGet, WorkspaceAttentionSet } from './workspace-attention-contract'
 import { settleWorkspaceUnreadFlag } from './workspace-unread-flag'
 import { markerTabAddressId, paneKeyTabId, workspaceMarkerTabs } from './workspace-live-markers'
 import {
@@ -123,8 +124,8 @@ export function dismissReadNotifications(paneKeys: ReadonlySet<string>): void {
 
 /** After marker-removing updates, settle affected workspace flags and dismiss pane notifications; no marker removal leaves manual unread intact. */
 export function settleAttentionRemovedBy(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: WorkspaceAttentionSet,
+  get: WorkspaceAttentionGet,
   remove: () => void,
   options?: {
     settleFlags?: boolean

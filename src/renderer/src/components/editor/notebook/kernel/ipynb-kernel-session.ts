@@ -13,7 +13,6 @@ import { applyKernelOutput } from './ipynb-kernel-outputs'
 import { fenced, noticeOutput, startRun, stopRuns } from './ipynb-kernel-runs'
 import {
   getSession,
-  queueCells,
   runningCellKey,
   setEnvironment,
   store,
@@ -54,10 +53,7 @@ function pump(filePath: string): void {
   if (session.status !== 'ready' || !next || runningCellKey(session) !== null) {
     return
   }
-  updateSession(filePath, ({ runs }) => ({
-    queue,
-    runs: { ...runs, [next.key]: startRun(next.code) }
-  }))
+  updateSession(filePath, ({ runs }) => ({ queue, runs: { ...runs, [next.key]: startRun() } }))
   void window.api.notebook.execute({ filePath, code: next.code })
 }
 
@@ -153,7 +149,13 @@ export async function runCells(
   cells: QueuedCell[],
   rootPath: string | null
 ): Promise<void> {
-  updateSession(filePath, (session) => ({ queue: queueCells(session, cells) }))
+  updateSession(filePath, (session) => {
+    const running = runningCellKey(session)
+    const fresh = cells.filter(
+      (cell) => cell.key !== running && !session.queue.some((queued) => queued.key === cell.key)
+    )
+    return { queue: [...session.queue, ...fresh] }
+  })
   const { status, setup } = getSession(filePath)
   if (status === 'ready') {
     pump(filePath)

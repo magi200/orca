@@ -1,6 +1,5 @@
 import type { WslHostService } from './wsl-host-service'
 import type { WslHostPhoneGate } from './wsl-host-phone-reach'
-import { createListenerSet } from '../../../shared/collections/listener-set'
 
 let instance: WslHostService | null = null
 
@@ -9,7 +8,7 @@ export function getWslHostService(): WslHostService | null {
   return instance
 }
 
-const statusListeners = createListenerSet()
+const statusListeners = new Set<() => void>()
 let stopForwardingStatuses: (() => void) | null = null
 const serviceListeners = new Set<(service: WslHostService) => void>()
 
@@ -18,7 +17,9 @@ export function setWslHostService(service: WslHostService | null): void {
   instance = service
   stopForwardingStatuses =
     service?.onStatusesChanged(() => {
-      statusListeners.notify()
+      for (const listener of statusListeners) {
+        listener()
+      }
     }) ?? null
   if (service) {
     for (const listener of serviceListeners) {
@@ -42,7 +43,10 @@ export function whenWslHostServiceSet(listener: (service: WslHostService) => voi
 }
 
 /** Statuses of whichever service is installed, now or later. */
-export const onWslHostStatusesChanged = statusListeners.subscribe
+export function onWslHostStatusesChanged(listener: () => void): () => void {
+  statusListeners.add(listener)
+  return () => statusListeners.delete(listener)
+}
 
 let phoneGate: WslHostPhoneGate | null = null
 

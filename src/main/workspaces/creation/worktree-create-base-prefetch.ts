@@ -4,23 +4,37 @@ import type { Repo } from '../../../shared/repository/repo-types'
 import { isFullGitObjectId } from '../../git/refs/resolution/commit-object-ref'
 import {
   hasLocalWorktreeBaseRef,
+  isTrackingCandidateFallbackUsable,
   resolveExactLocalBranchRef
 } from '../../git/worktrees/creation/worktree-base-ref-probe'
 import { getDefaultBaseRefAsync as getBaseRefDefault } from '../../git/refs/resolution/repo-default-base-ref'
-import type { RemoteTrackingBase } from '../../runtime/repositories/runtime-remote-fetch-controller'
-import {
-  resolveLocalWorktreeCreateBase,
-  type RemoteTrackingBaseProbes
-} from './local-worktree-create-base'
+import { resolveWorktreeCreateBase } from './worktree-create-base'
 
 type WorktreeCreateBaseGitOptions = {
   wslDistro?: string
 }
 
-type WorktreeCreateBasePrefetchRuntime = RemoteTrackingBaseProbes & {
+type RemoteTrackingBaseForPrefetch = {
+  remote: string
+  branch: string
+  ref: string
+  base: string
+}
+
+type WorktreeCreateBasePrefetchRuntime = {
+  resolveRemoteTrackingBase: (
+    repoPath: string,
+    baseBranch: string,
+    options?: WorktreeCreateBaseGitOptions
+  ) => Promise<RemoteTrackingBaseForPrefetch | null>
+  hasRemoteTrackingRef: (
+    repoPath: string,
+    base: RemoteTrackingBaseForPrefetch,
+    options?: WorktreeCreateBaseGitOptions
+  ) => Promise<boolean>
   getOrStartRemoteTrackingBaseRefresh: (
     repoPath: string,
-    base: RemoteTrackingBase,
+    base: RemoteTrackingBaseForPrefetch,
     options?: WorktreeCreateBaseGitOptions
   ) => Promise<{ ok: boolean }>
   fetchRemoteWithCache: (
@@ -39,18 +53,36 @@ async function prefetchLocalWorktreeCreateBase(
 ): Promise<string | undefined> {
   // Omit options for host-routed calls so the runtime retains its own defaults.
   const optionArgs: [] | [WorktreeCreateBaseGitOptions] = options.wslDistro ? [options] : []
-  const chosenBase = await resolveLocalWorktreeCreateBase({
-    repoPath: repo.path,
+  const resolvedTrackingBaseProbes = new Map<string, RemoteTrackingBaseForPrefetch>()
+  const resolvedBaseBranch = await resolveWorktreeCreateBase({
     requestedBaseBranch: baseBranch,
     repoWorktreeBaseRef: repo.worktreeBaseRef,
     resolveDefaultBaseRef: () => getBaseRefDefault(repo.path, ...optionArgs),
-    gitOptions: options,
-    probes: runtime
+    isBaseUsable: async (baseBranchCandidate) => {
+      const candidateRemoteBase = await runtime.resolveRemoteTrackingBase(
+        repo.path,
+        baseBranchCandidate,
+        ...optionArgs
+      )
+      if (candidateRemoteBase) {
+        if (await runtime.hasRemoteTrackingRef(repo.path, candidateRemoteBase, ...optionArgs)) {
+          // Only cache positive tracking hits so transient misses never suppress a refresh.
+          resolvedTrackingBaseProbes.set(baseBranchCandidate, candidateRemoteBase)
+          return true
+        }
+        return isTrackingCandidateFallbackUsable(
+          repo.path,
+          baseBranchCandidate,
+          candidateRemoteBase.ref,
+          options
+        )
+      }
+      return hasLocalWorktreeBaseRef(repo.path, baseBranchCandidate, options)
+    }
   })
-  if (!chosenBase) {
+  if (!resolvedBaseBranch) {
     return undefined
   }
-  const { baseBranch: resolvedBaseBranch, trackingBase: reusedTrackingBase } = chosenBase
   let checkedFullOidMissing = false
   if (isFullGitObjectId(resolvedBaseBranch)) {
     if (await hasLocalWorktreeBaseRef(repo.path, resolvedBaseBranch, options)) {
@@ -58,6 +90,7 @@ async function prefetchLocalWorktreeCreateBase(
     }
     checkedFullOidMissing = true
   }
+  const reusedTrackingBase = resolvedTrackingBaseProbes.get(resolvedBaseBranch)
   const remoteTrackingBase =
     reusedTrackingBase ??
     (await runtime.resolveRemoteTrackingBase(repo.path, resolvedBaseBranch, ...optionArgs))

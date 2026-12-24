@@ -1,5 +1,5 @@
+import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import { BrowserError } from '../../browser-error'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 // A dispatched command may have succeeded even if its reply is incomplete.
 export class UnreadableAgentBrowserReply extends BrowserError {
@@ -33,7 +33,7 @@ type OnBrowserLaunch = (relaunched: boolean) => void
 
 type AgentBrowserBatchEntry = { result?: unknown }
 
-/** Parses --json output; OrcaVIP's own one-command batch reply becomes the single-command envelope. */
+/** Parses --json output; Orca's own one-command batch reply becomes the single-command envelope. */
 export function parseAgentBrowserJsonOutput(
   stdout: string,
   { cliArgv = false, onFreshLaunch }: AgentBrowserRunOptions = {},
@@ -83,7 +83,7 @@ function withoutLifecycle(
     return data
   }
   const { lifecycle, ...rest } = data
-  if (isPlainRecord(lifecycle) && lifecycle.launched === true) {
+  if (isRecord(lifecycle) && lifecycle.launched === true) {
     const relaunched = lifecycle.relaunchedBrowser === true
     onBrowserLaunch?.(relaunched)
     if (!relaunched && step !== undefined) {

@@ -128,8 +128,7 @@ export class RuntimeGitHubRepositoryQueryCommands {
       type,
       getRepoRoutingConnectionId(repo),
       this.deps.getLocalGitArgs(repo)[0] ?? {},
-      repo.issueSourcePreference,
-      { rejectOnFailure: true }
+      repo.issueSourcePreference
     )
   }
 

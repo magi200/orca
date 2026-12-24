@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { parseEnv } from 'node:util'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { readMacOSKeychain, readMistralVibeKeyring } from './mistral-vibe-keyring'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 // Vibe stores secrets with Python keyring: API keys under (service, env var name), its OIDC sign-in in its own slot.
 const API_KEY_ENV = 'MISTRAL_API_KEY'
@@ -51,6 +50,10 @@ type KeyringProbeCacheEntry =
 let keyringProbeCache: { home: string; entry: KeyringProbeCacheEntry } | null = null
 let keyringProbeGeneration = 0
 
+export function isJsonRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export function getMistralVibeHome(env: NodeJS.ProcessEnv = process.env): string {
   const override = env.VIBE_HOME?.trim()
   return override ? override : join(homedir(), '.vibe')
@@ -94,7 +97,7 @@ export function parseMistralVibeOidcTokens(raw: string): MistralVibeCredential |
   } catch {
     return null
   }
-  if (!isPlainRecord(value)) {
+  if (!isJsonRecord(value)) {
     return null
   }
   const idToken = value.id_token
@@ -103,7 +106,7 @@ export function parseMistralVibeOidcTokens(raw: string): MistralVibeCredential |
   }
   const tenant = value.tenant
   if (
-    !isPlainRecord(tenant) ||
+    !isJsonRecord(tenant) ||
     typeof tenant.organization_id !== 'string' ||
     typeof tenant.workspace_id !== 'string' ||
     !tenant.organization_id.trim() ||

@@ -29,7 +29,6 @@ import { terminalBundledFontCss, terminalNerdFontCss } from '../fonts/terminal-f
 import { createTerminalDocument } from './create-terminal-document'
 import { pageTextZoom, unzoomTerminalText, unzoomedTerminalTextStyle } from './terminal-text-unzoom'
 import type { TerminalWebViewCommand } from '../webview/terminal-webview-messages'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 // Mount the native document factory with page-owned seams and fresh scope so overlapping terminals cannot share state.
 
@@ -87,7 +86,7 @@ function createPageWebglAddon(onFallback: (reason: string) => void) {
   try {
     return new WebglAddon()
   } catch (error) {
-    onFallback(errorMessage(error))
+    onFallback(error instanceof Error ? error.message : String(error))
     return null
   }
 }

@@ -7,10 +7,6 @@
  */
 import type { ClosedTerminalTabTombstone } from '../../../../shared/workspace-layout/terminal-surfaces/closed-terminal-tab-tombstones'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import {
-  unsavedDraftFiles,
-  withUnsavedTexts
-} from '../../../../shared/workspace-session/repeated-editor-files'
 import { ownedEditorFileId } from '../../../../shared/workspace-session/workspace-session-pane-ownership'
 import { isHostBoundOpenFile } from '../../migrating-orcad-catalog/source/worktrees/orcad-source-draft-rename'
 import type { WslMoveRewriteScope } from './wsl-move-rewrite-scope'
@@ -69,8 +65,7 @@ function withDrafts(
       continue
     }
     for (const file of files) {
-      const texts = unsavedDraftFiles([file]).filter((text) => !isHostBoundOpenFile(text))
-      if (texts.length === 0) {
+      if (file.dirtyDraftContent === undefined || isHostBoundOpenFile(file)) {
         continue
       }
       const hostPath = scope.path(file.filePath)
@@ -83,10 +78,14 @@ function withDrafts(
       }
       const next = [...held]
       // Owned by the host now, as the SSH move's draft rename makes it, so saves reach the host.
-      next[index] = withUnsavedTexts(
-        { ...held[index]!, runtimeEnvironmentId: scope.destinationEnvironmentId },
-        texts
-      )
+      next[index] = {
+        ...held[index],
+        runtimeEnvironmentId: scope.destinationEnvironmentId,
+        dirtyDraftContent: file.dirtyDraftContent,
+        ...(file.lastKnownDiskSignature !== undefined
+          ? { lastKnownDiskSignature: file.lastKnownDiskSignature }
+          : {})
+      }
       openFilesByWorktree[hostKey] = next
       changed = true
     }

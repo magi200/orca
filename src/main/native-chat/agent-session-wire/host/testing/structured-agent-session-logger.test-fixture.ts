@@ -1,9 +1,10 @@
-import type {
-  StructuredAgentSessionLogFields,
-  StructuredAgentSessionLogger
+import {
+  createStructuredAgentSessionLogger,
+  type StructuredAgentSessionLogFields,
+  type StructuredAgentSessionLogger
 } from '../structured-agent-session-logger'
 
-type RecordedStructuredAgentSessionLog = {
+export type RecordedStructuredAgentSessionLog = {
   level: keyof StructuredAgentSessionLogger
   message: string
   fields: StructuredAgentSessionLogFields
@@ -22,6 +23,27 @@ export function recordingStructuredAgentSessionLogger(): {
     },
     entries,
     scopes: () => entries.map((entry) => entry.fields.scope)
+  }
+}
+
+/** Retain every entry/field while mirroring production console output. */
+export function recordingProductionStructuredAgentSessionLogger(): ReturnType<
+  typeof recordingStructuredAgentSessionLogger
+> {
+  const recording = recordingStructuredAgentSessionLogger()
+  const production = createStructuredAgentSessionLogger()
+  return {
+    ...recording,
+    logger: {
+      warn: (message, fields) => {
+        recording.logger.warn(message, fields)
+        production.warn(message, fields)
+      },
+      error: (message, fields) => {
+        recording.logger.error(message, fields)
+        production.error(message, fields)
+      }
+    }
   }
 }
 

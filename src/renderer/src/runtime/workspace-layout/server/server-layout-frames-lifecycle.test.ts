@@ -15,7 +15,7 @@ import {
   setFrameDrawnServerWorkspaces,
   setPureClientServerEnvironment
 } from '../../web-session-tabs-sync/frame-drawn/frame-drawn-server-workspace-set'
-import { resetMirroredTerminalTabsForTests } from '../../web-session-tabs-sync/terminal-handles/mirrored-terminal-tab-index'
+import { resetMirroredTerminalHandlesForTests } from '../../web-session-tabs-sync/terminal-handles/mirrored-terminal-handle-index'
 import { setWindowOwnershipSnapshot } from '@/lib/workspace/ownership/window-ownership-client'
 import { layoutFrameSourceHolds } from '../frames/layout-frame-source-holds'
 import { createTestStore } from '../../../store/testing/app-store-test-fixture'
@@ -101,7 +101,7 @@ function layoutFor(worktreeId: string, tabs: PublishedTab[]): PublishedWorkspace
   }
 }
 
-describe('paired server layout frames lifecycle', () => {
+describe('paired server layout frames lifecycle (C3/C4 edge cases)', () => {
   const harness = createServerHarness(mocks)
 
   beforeEach(() => {
@@ -112,14 +112,14 @@ describe('paired server layout frames lifecycle', () => {
     mocks.resyncCalls.length = 0
     setFrameDrawnServerWorkspaces(ENV, new Set())
     setPureClientServerEnvironment(ENV, null)
-    resetMirroredTerminalTabsForTests()
+    resetMirroredTerminalHandlesForTests()
   })
 
   afterEach(() => {
     harness.uninstallAll()
     setFrameDrawnServerWorkspaces(ENV, new Set())
     setPureClientServerEnvironment(ENV, null)
-    resetMirroredTerminalTabsForTests()
+    resetMirroredTerminalHandlesForTests()
     vi.unstubAllGlobals()
   })
 

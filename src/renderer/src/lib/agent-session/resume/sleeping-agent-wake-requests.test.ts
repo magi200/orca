@@ -1,16 +1,21 @@
-import { expect, it } from 'vitest'
-import { useAppStore } from '@/store/index'
+import { expect, it, vi } from 'vitest'
 import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
+
+const state = vi.hoisted(
+  (): { sleepingAgentSessionsByPaneKey: Record<string, SleepingAgentSessionRecord> } => ({
+    sleepingAgentSessionsByPaneKey: {}
+  })
+)
+vi.mock('@/store/index', () => ({ useAppStore: { getState: () => state } }))
 import { requestBackgroundTerminalWorktreeMount } from '@/components/terminal/workspace-mounting/background-terminal-worktree-mount'
 import {
   rememberMailWakeLaunchToken,
-  requestSleepingAgentWakeOnMount,
   mailWakeLaunchToken,
   takeSleepingAgentWakeRequest
 } from './sleeping-agent-wake-requests'
 
-function sleepingPane(): SleepingAgentSessionRecord {
-  return {
+it('background mail wake authorizes only its pane when a tab contains several sleeping agents', () => {
+  const first: SleepingAgentSessionRecord = {
     paneKey: 'tab:11111111-1111-4111-8111-111111111111',
     tabId: 'tab',
     worktreeId: 'workspace',
@@ -22,18 +27,12 @@ function sleepingPane(): SleepingAgentSessionRecord {
     updatedAt: 1,
     prompt: ''
   }
-}
-
-it('background mail wake authorizes only its pane when a tab contains several sleeping agents', () => {
-  const first = sleepingPane()
   const second: SleepingAgentSessionRecord = {
     ...first,
     paneKey: 'tab:22222222-2222-4222-8222-222222222222',
     providerSession: { key: 'session_id', id: 'second' }
   }
-  useAppStore.setState({
-    sleepingAgentSessionsByPaneKey: { [first.paneKey]: first, [second.paneKey]: second }
-  })
+  state.sleepingAgentSessionsByPaneKey = { [first.paneKey]: first, [second.paneKey]: second }
   requestBackgroundTerminalWorktreeMount({
     worktreeId: 'workspace',
     tabIds: ['tab'],
@@ -41,19 +40,6 @@ it('background mail wake authorizes only its pane when a tab contains several sl
   })
   expect(takeSleepingAgentWakeRequest(first)).toBe(true)
   expect(takeSleepingAgentWakeRequest(second)).toBe(false)
-})
-
-it('revokes a delayed wake even when a whole deletion attempt passes before the pane mounts', () => {
-  const slept = sleepingPane()
-  useAppStore.setState({ sleepingAgentSessionsByPaneKey: { [slept.paneKey]: slept } })
-  requestSleepingAgentWakeOnMount('workspace', ['tab'], slept.paneKey)
-  useAppStore.setState({
-    deleteStateByWorktreeId: {
-      workspace: { isDeleting: true, error: null, canForceDelete: false, forceDeleteReason: null }
-    }
-  })
-  useAppStore.setState({ deleteStateByWorktreeId: {} })
-  expect(takeSleepingAgentWakeRequest(slept)).toBe(false)
 })
 
 it("a mail wake's launch token belongs to the record it was given for", () => {
@@ -69,10 +55,10 @@ it("a mail wake's launch token belongs to the record it was given for", () => {
     updatedAt: 1,
     prompt: ''
   }
-  useAppStore.setState({ sleepingAgentSessionsByPaneKey: { [slept.paneKey]: slept } })
+  state.sleepingAgentSessionsByPaneKey = { [slept.paneKey]: slept }
   rememberMailWakeLaunchToken(slept.paneKey, 'attempt-1')
   const replaced = { ...slept, capturedAt: 2 }
-  useAppStore.setState({ sleepingAgentSessionsByPaneKey: { [slept.paneKey]: replaced } })
+  state.sleepingAgentSessionsByPaneKey = { [slept.paneKey]: replaced }
   expect(mailWakeLaunchToken(replaced)).toBeUndefined()
   expect(mailWakeLaunchToken(slept)).toBe('attempt-1')
   // A probe that builds the startup first leaves the real launch the same attempt id.

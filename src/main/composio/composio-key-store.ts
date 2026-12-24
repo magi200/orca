@@ -1,4 +1,4 @@
-// The owner's Composio project key, encrypted in ~/.orcavip on the host that runs the bots.
+// The owner's Composio project key, encrypted in ~/.orca on the host that runs the bots.
 import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key-file-store'
 
 const store = createEncryptedApiKeyFileStore({
@@ -8,6 +8,7 @@ const store = createEncryptedApiKeyFileStore({
   logScope: 'composio'
 })
 
+export const hasComposioKey = store.has
 export const saveComposioKey = store.save
 export const clearComposioKey = store.clear
 /** For orcad's migration, which seals a key a headless server saved in plaintext. */

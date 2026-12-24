@@ -31,8 +31,7 @@ export const BrowserClientPageRendererRequest = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
     RendererRequestBase.extend({
       type: z.literal('mountPage'),
-      metadataRevision: MetadataRevision.optional(),
-      restoresHistory: z.boolean().optional()
+      metadataRevision: MetadataRevision.optional()
     }),
     RendererRequestBase.extend({ type: z.literal('retirePage') }),
     RendererRequestBase.extend({

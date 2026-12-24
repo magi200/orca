@@ -1,6 +1,7 @@
 import { deleteProjectChatDrafts } from '../slices/worktrees/teardown/removed-worktree-chat-drafts'
+import type { StateCreator } from 'zustand'
 import { toast } from 'sonner'
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { AppState } from '../types'
 import type {
   ProjectHostSetupCreateResult,
   ProjectHostSetupDeleteResult,
@@ -41,8 +42,8 @@ function upsertSetupRepo(repos: readonly Repo[], repo: Repo): Repo[] {
 }
 
 export function createProjectHostSetupActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<
   RepoSlice,
   | 'setupProjectExistingFolder'

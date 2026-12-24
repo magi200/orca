@@ -1,5 +1,6 @@
 import { useStatusAnnouncement } from '@/hooks/use-status-announcement'
 import { useRequiredField } from '@/components/ui/field-error'
+import '@/store/slices/linear/linear-issue-read'
 import { observeLinearIssueRead } from '@/store/slices/linear/linear-issue-read-lifecycle'
 import {
   taskProviderErrorMessage,

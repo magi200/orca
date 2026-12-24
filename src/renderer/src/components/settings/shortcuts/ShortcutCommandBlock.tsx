@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useRef } from 'react'
+import { Plus, Terminal } from 'lucide-react'
 import { isDigitIndexActionId } from '../../../../../shared/keybindings/definitions'
 import { formatKeybinding } from '../../../../../shared/keybindings/formatting'
 import { isDoubleTapBinding } from '../../../../../shared/keybindings/normalization'
@@ -8,14 +9,15 @@ import type {
   KeybindingInput
 } from '../../../../../shared/keybindings/types'
 import { cn } from '../../../lib/class-names'
+import { Badge } from '../../ui/badge'
+import { Button } from '../../ui/button'
 import { ShortcutKeyCombo } from '../../ui/ShortcutKeyCombo'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
+import { TruncatedSidebarLabel } from '../../ui/truncated-sidebar-label'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { ShortcutBindingSubRow } from './ShortcutBindingSubRow'
 import { ShortcutRecorderButton } from './ShortcutRecorderButton'
 import { ShortcutRowActionButtons, ShortcutRowActionsMenu } from './ShortcutRowActionsMenu'
-import { ShortcutRowMessage } from './ShortcutRowMessage'
-import { ShortcutRowTitle } from './ShortcutRowTitle'
-import { ShortcutUnboundAction } from './ShortcutUnboundAction'
 import type { ShortcutTerminalStatus } from './shortcut-terminal-status'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -130,6 +132,24 @@ export function ShortcutCommandBlock({
     [item.id, onRemoveBindingAt]
   )
 
+  const doubleTapHint = platform === 'darwin' ? '⇧⇧' : '⇧ ⇧'
+  const recordingMessage = t(
+    'auto.components.settings.ShortcutCommandBlock.eb72c52c28',
+    'Press a shortcut, or double-tap a modifier (e.g. {{value0}}). Esc cancels.',
+    { value0: doubleTapHint }
+  )
+  // A rejected chord keeps the recorder listening, so pair the error with a retry hint.
+  const recordingHint = isRecording
+    ? error
+      ? t(
+          'auto.components.settings.ShortcutCommandBlock.retryAfterError',
+          'Press another shortcut, or Esc to cancel.'
+        )
+      : recordingMessage
+    : ''
+  const warningMessage = !error && !isRecording ? warnings.join(' ') : ''
+  const helperTone = error || warningMessage ? 'error' : 'muted'
+
   const recorderFor = (binding: string | null, index: number): React.JSX.Element => (
     <ShortcutRecorderButton
       actionId={item.id}
@@ -165,15 +185,50 @@ export function ShortcutCommandBlock({
         className="group/shortcut -mx-2 flex flex-col gap-1 rounded-md px-2 py-1 transition-colors hover:bg-accent/40 focus-within:bg-accent/40 has-[[data-state=open]]:bg-accent/40 @max-[416px]/shortcut-row:py-1.5"
       >
         <div className="flex min-h-7 items-center gap-3 @max-[416px]/shortcut-row:flex-col @max-[416px]/shortcut-row:items-stretch @max-[416px]/shortcut-row:gap-1.5">
-          <ShortcutRowTitle
-            title={item.title}
-            modified={modified}
-            isDisabled={isDisabled}
-            clearOnly={clearOnly}
-            dashboardOffStatusId={dashboardOffStatusId}
-            dashboardOffLabel={dashboardOffLabel}
-            terminalStatus={hasBinding ? terminalStatus : undefined}
-          />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+            <span
+              className={cn(
+                'min-w-0 @max-[416px]/shortcut-row:basis-full',
+                isDisabled ? 'text-muted-foreground' : 'text-foreground'
+              )}
+            >
+              <TruncatedSidebarLabel
+                variant="shortcutTitle"
+                text={item.title}
+                checkVerticalTruncation
+                tooltipSide="top"
+                tooltipSideOffset={4}
+              />
+            </span>
+            {modified && !clearOnly ? (
+              <Badge variant="compactOutline">
+                {t('auto.components.settings.ShortcutCommandBlock.287e07ddde', 'Modified')}
+              </Badge>
+            ) : null}
+            {clearOnly ? (
+              <span id={dashboardOffStatusId} className="text-2xs leading-4 text-muted-foreground">
+                {dashboardOffLabel}
+              </span>
+            ) : null}
+            {isDisabled ? (
+              <Badge variant="compactMuted">
+                {t('auto.components.settings.ShortcutCommandBlock.3c83cd7d1c', 'Disabled')}
+              </Badge>
+            ) : null}
+            {terminalStatus && hasBinding ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge variant="compactSubtle">
+                    <Terminal className="size-3" />
+                    {terminalStatus.label}
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={4}>
+                  {terminalStatus.description}
+                </TooltipContent>
+              </Tooltip>
+            ) : null}
+          </div>
 
           <div
             className={cn(
@@ -215,15 +270,45 @@ export function ShortcutCommandBlock({
               />
             ) : null}
 
-            {/* Keep Enable/Add visible for unbound actions so rows cannot appear empty. */}
+            {/* Keep Enable/Add visible for unbound actions so rows cannot appear empty; Enable restores remembered chords. */}
             {!clearOnly && !hasBinding && !showAppendSlot ? (
-              <ShortcutUnboundAction
-                title={item.title}
-                canEnable={canEnable}
-                addButtonRef={addShortcutButtonRef}
-                onEnable={() => onEnableAction(item.id)}
-                onAppend={handleAppend}
-              />
+              canEnable ? (
+                <Button
+                  type="button"
+                  variant="ghost-muted"
+                  size="xs"
+                  aria-label={t(
+                    'auto.components.settings.ShortcutCommandBlock.482a60225d',
+                    'Enable {{value0}}',
+                    { value0: item.title }
+                  )}
+                  onClick={() => onEnableAction(item.id)}
+                >
+                  {t('auto.components.settings.ShortcutCommandBlock.6287677c37', 'Enable')}
+                </Button>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      ref={addShortcutButtonRef}
+                      type="button"
+                      variant="ghost-muted"
+                      size="icon-xs"
+                      aria-label={t(
+                        'auto.components.settings.ShortcutCommandBlock.01481b964c',
+                        'Add shortcut for {{value0}}',
+                        { value0: item.title }
+                      )}
+                      onClick={handleAppend}
+                    >
+                      <Plus className="size-3" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={4}>
+                    {t('auto.components.settings.ShortcutCommandBlock.035a822ef0', 'Add shortcut')}
+                  </TooltipContent>
+                </Tooltip>
+              )
             ) : null}
 
             {clearOnly ? (
@@ -243,12 +328,22 @@ export function ShortcutCommandBlock({
           </div>
         </div>
 
-        <ShortcutRowMessage
-          platform={platform}
-          isRecording={isRecording}
-          error={error}
-          warnings={warnings}
-        />
+        {error || recordingHint || warningMessage ? (
+          <span
+            className={cn(
+              'block whitespace-normal text-2xs leading-4',
+              helperTone === 'error' ? 'text-destructive' : 'text-muted-foreground'
+            )}
+            aria-live="polite"
+          >
+            {/* Separate nodes so ending recording keeps the error text (and a selection on it) mounted. */}
+            {error ? <span>{error}</span> : null}
+            {recordingHint ? (
+              <span className={error ? 'ms-1' : undefined}>{recordingHint}</span>
+            ) : null}
+            {warningMessage}
+          </span>
+        ) : null}
       </div>
 
       {isMulti

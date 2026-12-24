@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { join } from 'node:path'
 import {
   createDaemonInitModuleFactories,
   createNetConnectStubs
@@ -15,12 +16,18 @@ import type {
   NetConnectStubs
 } from './daemon-init-mock-types'
 
-type DaemonInitMocks = DaemonInitMockState &
+export type DaemonInitMocks = DaemonInitMockState &
   NetConnectStubs & {
     mockConnectedAdoptionClientOnce: () => void
     importFresh: () => ReturnType<typeof importFreshDaemonInit>
     moduleFactories: ReturnType<typeof createDaemonInitModuleFactories>
   }
+
+export const FAKE_USER_DATA_PATH = '/fake/userData'
+export const FAKE_RUNTIME_DIR = join(FAKE_USER_DATA_PATH, 'daemon')
+export const FAKE_APP_PATH = '/fake/app'
+export const FAKE_APP_OUT_MAIN_PATH = join(FAKE_APP_PATH, 'out', 'main')
+export const FAKE_DAEMON_ENTRY_PATH = join(FAKE_APP_OUT_MAIN_PATH, 'daemon-entry.js')
 
 function createDaemonInitMockState(): DaemonInitMockState {
   const getPathMock = vi.fn(() => '/fake/userData')

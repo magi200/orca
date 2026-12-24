@@ -5,7 +5,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Plus } from 'lucide-react-native'
 import { botToolNameFrom, freeBotToolName } from '../../../src/shared/bot-tools'
 import { createNonSecureContextUuid as createUuid } from '../../../src/shared/identifiers/non-secure-context-uuid'
-import { errorMessage } from '../../../src/shared/errors/error-message'
 import { ListRow, SectionHeader } from '../components/list/ListGroup'
 import { TextField } from '../components/composer-input/TextField'
 import { SheetHeader } from '../components/nav-bar/SheetHeader'
@@ -28,6 +27,7 @@ export type McpCustomPreset = {
 type Header = { id: string; key: string; value: string; prefix?: string }
 type Preview = { name: string; transport: 'http' | 'command'; detail: string }
 
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 const PREVIEW_DELAY_MS = 250
 
 /** What the host reads in the paste, once typing pauses; null until it answers for this text. */
@@ -142,7 +142,7 @@ export function MobileMcpCustomServerPage(props: {
       })
       .catch((caught: unknown) => {
         setSaving(false)
-        setError(errorMessage(caught))
+        setError(messageOf(caught))
       })
   }
   const back = {

@@ -260,6 +260,7 @@ const ROW_ACTIONS_STUB: NameMatchRowActions = {
   duplicate: () => undefined,
   requestDelete: () => undefined,
   dragStart: () => undefined,
+  canOpenInOrcaBrowser: () => false,
   deleteShortcutLabel: '⌘⌫',
   connectionId: null,
   runtimeDownloadContext: null

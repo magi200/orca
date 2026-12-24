@@ -15,7 +15,6 @@ import {
   type AgentPromptAftermath,
   type AgentStatusReport
 } from './agent-prompt-aftermath'
-import { isCurrentFirstPartyReport } from './terminal-command-paint-record'
 import { mapExplicitAgentStateToRuntimeTerminalStatus } from '../../workspaces/process-listing/runtime-worktree-status-projection'
 
 export abstract class OrcaRuntimeWithAgentPromptRequestCorrelation extends OrcaRuntimeWithHookSilentSendGuard {
@@ -48,12 +47,7 @@ export abstract class OrcaRuntimeWithAgentPromptRequestCorrelation extends OrcaR
   ): RuntimeTerminalPromptDelivery | undefined {
     try {
       const binding = this.getTerminalPromptRequestBinding(handle)
-      const settlementAgent = isTerminalSendSettlementAgent(
-        agent,
-        this.hasCurrentAgentStatusReport(handle, binding.ptyId)
-      )
-        ? agent
-        : null
+      const settlementAgent = isTerminalSendSettlementAgent(agent) ? agent : null
       if (settlementAgent) {
         this.registerAgentPromptRequest(binding.ptyId, binding.generation, requestId, 0, null)
       }
@@ -173,15 +167,6 @@ export abstract class OrcaRuntimeWithAgentPromptRequestCorrelation extends OrcaR
       }
     }
     return hook ? { status: hook.status, at: hook.updatedAt } : null
-  }
-
-  /** A report an earlier program left in a reused pane says nothing about the agent there now. */
-  protected hasCurrentAgentStatusReport(handle: string, ptyId: string): boolean {
-    const pty = this.ptysById.get(ptyId)
-    return [
-      this.getFreshExplicitAgentStatusForHandle(handle, ptyId),
-      pty?.lastExplicitAgentStatus
-    ].some((report) => pty && report && isCurrentFirstPartyReport(pty, report))
   }
 
   protected registerAgentPromptRequest(

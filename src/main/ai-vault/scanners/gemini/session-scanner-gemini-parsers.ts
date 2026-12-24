@@ -1,4 +1,5 @@
 import { readStreamedSessionDocument } from '../../transcripts/session-document-stream'
+import { remoteSessionContentLines } from '../../transcripts/remote-session-content-lines'
 import { openTranscriptReadStream } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import { createInterface } from 'node:readline'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -45,7 +46,50 @@ export async function parseGeminiSessionFile(
   )
 }
 
-async function parseGeminiJsonlSessionFile(
+export async function parseGeminiSessionContent(
+  file: FileWithMtime,
+  content: string,
+  platform: NodeJS.Platform = process.platform,
+  options: ResumableParseFinalizeOptions = {},
+  signal?: AbortSignal
+): Promise<AiVaultSession | null> {
+  if (file.path.endsWith('.jsonl')) {
+    return parseGeminiJsonlSessionLines({
+      file,
+      lines: remoteSessionContentLines(content, signal),
+      platform,
+      options
+    })
+  }
+  return parseGeminiJsonSessionContent(file, content, platform, options)
+}
+
+function parseGeminiJsonSessionContent(
+  file: FileWithMtime,
+  content: string,
+  platform: NodeJS.Platform,
+  options: ResumableParseFinalizeOptions = {},
+  messages?: TranscriptMessageSink
+): AiVaultSession | null {
+  const record = asRecord(JSON.parse(content) as unknown)
+  if (!record) {
+    return null
+  }
+  const accumulator = createAccumulator({
+    agent: 'gemini',
+    file,
+    sessionId: extractString(record.sessionId) ?? sessionIdFromFileName(file.path),
+    messages
+  })
+  updateTimeline(accumulator, extractString(record.startTime))
+  updateTimeline(accumulator, extractString(record.lastUpdated))
+  for (const message of arrayValue(record.messages)) {
+    consumeGeminiMessage(accumulator, asRecord(message))
+  }
+  return finalizeSession(accumulator, platform, options)
+}
+
+export async function parseGeminiJsonlSessionFile(
   file: FileWithMtime,
   platform: NodeJS.Platform,
   messages?: TranscriptMessageSink
@@ -158,7 +202,7 @@ export function geminiSessionContext(
   return { cwd: /\*\*Workspace Directories:\*\*\s*\n\s*- (.+)/.exec(text)?.[1]?.trim() || null }
 }
 
-function consumeGeminiMessage(
+export function consumeGeminiMessage(
   accumulator: SessionAccumulator,
   record: Record<string, unknown> | null
 ): void {
@@ -188,7 +232,7 @@ function consumeGeminiMessage(
   }
 }
 
-async function parseGeminiSessionDocument(
+export async function parseGeminiSessionDocument(
   file: FileWithMtime,
   bytes: AsyncIterable<Buffer>,
   platform: NodeJS.Platform,

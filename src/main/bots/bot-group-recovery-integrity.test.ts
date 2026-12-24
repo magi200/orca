@@ -106,11 +106,10 @@ it('reoffers the same item mailbox through six busy membership scans and a rehol
   const { db, groups, store } = setup({
     redriveVerifiedGroupMail: (session: string, handles: ReadonlySet<string>) => {
       for (const handle of handles) {
-        void offer(session, handle).then((messages) => {
-          if (messages?.length) {
-            reoffered.resolve(messages.map(({ id }) => id))
-          }
-        })
+        const messages = offer(session, handle)
+        if (messages.length) {
+          reoffered.resolve(messages.map(({ id }) => id))
+        }
       }
     }
   })
@@ -124,11 +123,7 @@ it('reoffers the same item mailbox through six busy membership scans and a rehol
   const host = botMailOwner(groups.runtime)
   function offer(session: string, handle: string) {
     return selectOwnedMail(
-      {
-        host,
-        getMessageWaiters: () => undefined,
-        resolveStructuredTarget: () => ({ sessionId: session })
-      },
+      { host, getMessageWaiters: () => undefined },
       {
         db,
         sessionId: session,
@@ -144,7 +139,7 @@ it('reoffers the same item mailbox through six busy membership scans and a rehol
     .mockImplementationOnce(busy)
     .mockImplementationOnce(lookup)
     .mockImplementationOnce(busy)
-  expect(await offer(sessionId, mailboxHandle)).toEqual([])
+  expect(offer(sessionId, mailboxHandle)).toEqual([])
   const list = vi.spyOn(store, 'list')
   for (let i = 0; i < 6; i++) {
     list.mockImplementationOnce(busy)

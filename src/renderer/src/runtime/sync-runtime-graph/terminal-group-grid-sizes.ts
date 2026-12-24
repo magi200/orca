@@ -97,7 +97,7 @@ let cachedGridSizes: {
 } | null = null
 let activeWorkbenchGridSizeObservers = 0
 
-type TerminalGridSizeSettings = {
+export type TerminalGridSizeSettings = {
   terminalFontSize?: number
   terminalFontFamily?: string
   terminalLineHeight?: number
@@ -181,10 +181,18 @@ export function getCachedTerminalGroupGridSizes(
   return measured?.value
 }
 
-type TerminalGroupGridSizes = {
+export type TerminalGroupGridSizes = {
   groups: Record<string, GridSize>
   /** What a workspace with one group gets: every workspace shares the same content area. */
   singleGroupWorkspace?: GridSize
+}
+
+/** The grid an unsplit terminal would get in each shown tab group, and in a single-group workspace
+ *  that is not shown; undefined until a pane at the default font is measurable. */
+export function measureTerminalGroupGridSizes(
+  defaultFontSize: number
+): TerminalGroupGridSizes | undefined {
+  return measureTerminalGroupGridSizesWithCell(defaultFontSize)?.value
 }
 
 function measureTerminalGroupGridSizesWithCell(

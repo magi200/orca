@@ -7,17 +7,16 @@ import {
   bunAotHelperKey,
   resetHelperSessionHealthForTests,
   setHelperSessionHealthSink,
-  telemetryRole,
   trackHelperExit,
   watchHelperMemory,
-  type BunAotHealthRole,
   type BunAotHelper,
   type BunAotHelperHealthProbe,
   type BunAotRuntimeHealthPayload,
   type BunAotRuntimeHealthSink
 } from './bun-aot-helper-session-health'
-export type { BunAotHealthRole, BunAotRuntimeHealthPayload, BunAotRuntimeHealthSink }
+export type { BunAotRuntimeHealthPayload, BunAotRuntimeHealthSink }
 
+export type BunAotHealthRole = 'daemon' | 'backend' | 'scanner' | 'sidecar'
 export type BunAotHealthRuntimeMode = 'bun_aot' | 'electron_node'
 
 type DaemonKind = NonNullable<BunAotRuntimeHealthPayload['daemon_kind']>
@@ -170,7 +169,7 @@ export function startBunAotHelperHealthProbe(
   const enrollment = usesBunAotRuntime ? enrollmentForRole(childRole) : undefined
   const helper: BunAotHelper = {
     runtime_mode: runtimeMode,
-    ...telemetryRole(childRole, usesBunAotRuntime),
+    child_role: childRole,
     ...(daemonKind ? { daemon_kind: daemonKind } : {}),
     ...(enrollment ? { enrollment } : {})
   }
@@ -210,8 +209,7 @@ export function startBunAotHelperHealthProbe(
       const helperSwitch =
         daemonKind === 'provider_relay' && process.platform !== 'darwin'
           ? undefined
-          : ((daemonKind === 'terminal' ? helperSwitches.get('jit_daemon') : undefined) ??
-            helperSwitches.get(childRole))
+          : helperSwitches.get(childRole)
       void (pid === undefined ? Promise.resolve(undefined) : readProcessRssMb(pid)).then(
         (rssMb) => {
           const accepted = sink.track({
@@ -256,8 +254,7 @@ function trackDiagnosticFailure(
   if (
     sink.track({
       runtime_mode: runtimeMode,
-      // Only a fallback from Bun carries an enrollment on a Node row.
-      ...telemetryRole(childRole, runtimeMode === 'bun_aot' || enrollment !== undefined),
+      child_role: childRole,
       ...(details?.daemonKind ? { daemon_kind: details.daemonKind } : {}),
       ...(enrollment ? { enrollment } : {}),
       fallback_reason: fallbackReason,

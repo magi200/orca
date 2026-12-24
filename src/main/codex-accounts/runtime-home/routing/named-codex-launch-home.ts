@@ -1,5 +1,3 @@
-import { bindCodexUser, savedCodexUser } from '../../credentials/saved-codex-user'
-import type { Store } from '../../../persistence/loading-store/store'
 import type { StructuredAgentLaunchBasis } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import { mergeSessionEnvironment } from '../../../runtime/agent-session/environment/structured-session-child-env'
 import { resolveProviderChildEnv } from '../../../provider-process/provider-process-launch'
@@ -38,7 +36,7 @@ import { readCodexAuthIdentity } from '../../credentials/codex-auth-identity'
 import {
   hasStoredCodexSubscription,
   waitForNamedCodexAuth,
-  readMatchedNamedCodexLogin
+  matchesNamedCodexLogin
 } from '../../credentials/managed-codex-auth-readiness'
 import { isCodexHistorySharedAcrossAccounts } from './codex-history-sharing'
 import { sameLaunchHomePath } from './self-contained-managed-home-resolution'
@@ -87,7 +85,7 @@ export async function prepareNamedCodexLaunchHome(
   launchEnv: NodeJS.ProcessEnv | undefined,
   options: NamedLaunchOptions,
   deps: {
-    store: Pick<Store, 'getSettings' | 'updateSettings'>
+    settings: () => GlobalSettings
     resolve: (account: CodexManagedAccount) => Promise<CodexSelfContainedManagedHomeResolution>
     managedAccountsRoot: string
     prepared: (home: string, shared: boolean) => boolean
@@ -96,10 +94,10 @@ export async function prepareNamedCodexLaunchHome(
 ): Promise<string | null> {
   const { accountId } = target
   requireLaunch(target.current() && validAccountId(accountId))
-  const settings = deps.store.getSettings()
+  const settings = deps.settings()
   const shared = isCodexHistorySharedAcrossAccounts(settings)
   const selected = namedAccount(settings, accountId)
-  const account = selected ? { ...selected, chatgptUser: savedCodexUser(selected) } : null
+  const account = selected ? { ...selected } : null
   const system = getSystemCodexHomePath()
   const home = account?.managedHomePath ?? system
   const result = account ? home : null
@@ -107,7 +105,7 @@ export async function prepareNamedCodexLaunchHome(
   const epoch = codexReplayAuthEpochForHome(home)
   const auth = join(home, 'auth.json')
   const check = () => {
-    const current = deps.store.getSettings()
+    const current = deps.settings()
     requireLaunch(
       target.current() &&
         target.accountId === accountId &&
@@ -123,11 +121,6 @@ export async function prepareNamedCodexLaunchHome(
         row?.workspaceAccountId === account?.workspaceAccountId &&
         row?.lastAuthenticatedAt === account?.lastAuthenticatedAt
     )
-    if (row && account) {
-      const user = savedCodexUser(row)
-      requireLaunch(!account.chatgptUser || account.chatgptUser.id === user?.id)
-      account.chatgptUser = user
-    }
   }
   const guard = account
     ? guardCodexHomeWrites(
@@ -181,20 +174,7 @@ export async function prepareNamedCodexLaunchHome(
     await verifyOwnership()
     if (account) {
       const contents = await readLogin()
-      check()
-      const login = contents && readMatchedNamedCodexLogin(contents, account)
-      requireLaunch(login)
-      const chatgptUser = !account.chatgptUser && bindCodexUser(account, login.chatgptUserId)
-      if (chatgptUser) {
-        account.chatgptUser = chatgptUser
-        deps.store.updateSettings({
-          codexManagedAccounts: deps.store
-            .getSettings()
-            .codexManagedAccounts.map((row) =>
-              row.id === accountId ? { ...row, chatgptUser } : row
-            )
-        })
-      }
+      requireLaunch(contents && matchesNamedCodexLogin(contents, account))
       requireLaunch(!options.reusePreparedLaunch || deps.prepared(home, shared))
     } else {
       const login = await systemLogin()

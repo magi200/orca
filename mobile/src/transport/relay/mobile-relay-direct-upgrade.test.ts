@@ -20,7 +20,7 @@ vi.mock('../../host-catalog/host-store', () => ({
 const host: HostProfile = {
   id: 'host-lan',
   name: 'LAN',
-  endpoint: 'ws://192.168.1.50:6868',
+  endpoint: 'ws://192.168.1.50:6768',
   deviceToken: 'tok-1',
   publicKeyB64: 'pk-1',
   lastConnected: 100

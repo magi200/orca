@@ -16,8 +16,7 @@ export default defineConfig({
     ],
     output,
     defaultNS: false,
-    // searchKeywords() tuples are read by verify-localization-extraction.mjs instead.
-    functions: ['t', '*.t', 'translate', 'translateMain'],
+    functions: ['t', '*.t', 'translate', 'translateMain', 'translateSearchKeyword'],
     useTranslationNames: ['useTranslation'],
     sort: true,
     removeUnusedKeys: true

@@ -1,6 +1,5 @@
 import { localAccountRuntimeTargetKey } from '../../../shared/agent-accounts/local-account-runtime'
 import { AntigravityDisplayNameTracker } from '../../../shared/agent-usage/rate-limits/antigravity-account-usage-name'
-import { antigravityAccountUnconfirmedUsage } from '../../../shared/agent-usage/rate-limits/antigravity-unconfirmed-usage'
 import type {
   AntigravityAccountUsage,
   ProviderRateLimits,
@@ -143,7 +142,10 @@ export abstract class RateLimitServiceAntigravityAccounts extends RateLimitServi
     const targetKey = localAccountRuntimeTargetKey(target)
     const recorder = this.antigravityAccountUsageRecorder
     const previous = this.state.antigravity
-    const outgoingId = readingFetch.outgoingAntigravityAccountId(options, previous)
+    const outgoingId =
+      options?.outgoingAccountId !== undefined
+        ? options.outgoingAccountId
+        : (previous?.usageMetadata?.account?.id ?? null)
     // Clear outgoing active usage synchronously before awaiting cache I/O so old meters never show under the new account.
     this.abortAntigravityUsageFetch()
     const generation = (this.antigravityFetchGeneration += 1)
@@ -298,15 +300,11 @@ export abstract class RateLimitServiceAntigravityAccounts extends RateLimitServi
     }
     this.publishReconciledAccounts(finish.accounts, targetKey, nameGeneration, snapshotGen)
     if (finish.switched) {
-      const enabled = this.isProviderUsageEnabled('antigravity')
-      if (enabled && options?.switchRetry) {
-        // No retry follows, so settle: a pending row would load forever with refresh disabled.
-        return antigravityAccountUnconfirmedUsage(limits.usageMetadata?.authProvenance)
-      }
       // Login changed mid-fetch; drop the stale reading and queue one fresh read for the new login.
       this.antigravityFetchGeneration += 1
+      const enabled = this.isProviderUsageEnabled('antigravity')
       this.updateState({ ...this.state, antigravity: this.pendingAntigravitySnapshot(enabled) })
-      if (enabled) {
+      if (enabled && !options?.switchRetry) {
         this.antigravityFetchQueued = readingFetch.mergeAntigravityQueuedFetch(
           this.antigravityFetchQueued,
           { force: true, origin: options?.origin, switchRetry: true }
@@ -314,6 +312,8 @@ export abstract class RateLimitServiceAntigravityAccounts extends RateLimitServi
       }
       return null
     }
-    return readingFetch.stampAttributedAntigravityReading(limits, read.target, finish.account)
+    return finish.account
+      ? readingFetch.stampAttributedAntigravityReading(limits, read.target, finish.account)
+      : limits
   }
 }

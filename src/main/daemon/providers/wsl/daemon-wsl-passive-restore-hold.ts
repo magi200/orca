@@ -1,11 +1,7 @@
 import { readWslDistroRunningState } from '../../../wsl/discovery/wsl-background-distro-gate'
 import { wslDistroHoldMessage } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
-import {
-  isWslMappedDriveHeld,
-  wslMappedDriveDistroForPath
-} from '../../../wsl/filesystem/wsl-mapped-drive-last-known-read'
-import { confirmWslMappedDriveLetterFromGate } from '../../../wsl/filesystem/wsl-mapped-drive-gate-checks'
+import { wslMappedDriveDistroForPath } from '../../../wsl/filesystem/wsl-mapped-drive-last-known'
 import { reverifyWslMappedDrive } from '../../../wsl/filesystem/wsl-mapped-drive-verification'
 import { parsePtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
 import { splitWorktreeIdForFilesystem } from '../../../../shared/worktree/id'
@@ -107,10 +103,7 @@ export async function holdPassiveRestoreOfStoppedWslDistro(
           }),
       retryUnverifiable: true
     })
-  if (mappedPath && isWslMappedDriveHeld(mappedPath)) {
-    await confirmWslMappedDriveLetterFromGate(mappedPath)
-  }
-  let heldDistro = (mappedPath && wslMappedDriveDistroForPath(mappedPath)) ?? wslDistro
+  let heldDistro = wslDistro
   let state = await readState(heldDistro)
   if (state !== 'running' && mappedPath) {
     // Held on a saved drive answer: recheck where the drive maps (never opening it), and gate that.
@@ -123,9 +116,6 @@ export async function holdPassiveRestoreOfStoppedWslDistro(
       heldDistro = remapped
       state = await readState(heldDistro)
     }
-  }
-  if (state === 'running' && mappedPath && isWslMappedDriveHeld(mappedPath)) {
-    state = 'unverifiable'
   }
   if (state !== 'running') {
     throw new Error(wslDistroHoldMessage(heldDistro, state))

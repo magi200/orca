@@ -1,4 +1,4 @@
-// A worker a paired server runs as its own (worker-start --on): known here only by this OrcaVIP's
+// A worker a paired server runs as its own (worker-start --on): known here only by this Orca's
 // record of it, as worker-show reads it, never by a call there.
 import { buildOrchestrationTaskDisplayMetadata } from '../../shared/orchestration/orchestration-task-display'
 import type { OrchestrationSessionWorkerState } from '../../shared/orchestration-session-workers'
@@ -75,7 +75,7 @@ function projectServerOwnedWorker(
     startFailed: record.worker_state === null && record.status === 'failed',
     host: record.environment_id,
     hostName,
-    // The workspace is the server's; this OrcaVIP's record doesn't name it.
+    // The workspace is the server's; this Orca's record doesn't name it.
     worktreeId: null,
     startedAt: epochMs(record.created_at) ?? Date.now(),
     settledAt: state === 'working' || state === 'unverifiable' ? null : epochMs(record.updated_at)
@@ -114,4 +114,12 @@ export async function readServerOwnedWorkers(
     out.set(id, projectServerOwnedWorker(row, await hostName))
   }
   return out
+}
+
+/** The worker a server runs for this Orca's Dispatch, or null when no server runs it. */
+export async function readServerOwnedWorker(
+  runtime: ServerOwnedRuntime,
+  dispatchId: string
+): Promise<BotWorkWorker | null> {
+  return (await readServerOwnedWorkers(runtime, [dispatchId])).get(dispatchId) ?? null
 }

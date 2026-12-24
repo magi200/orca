@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 export function getProviderRuntimeContextKey(
   settings: Pick<GlobalSettings, 'activeRuntimeEnvironmentId'> | null | undefined
@@ -23,11 +22,27 @@ export function isEnvironmentRuntimeContextKey(key: string | null | undefined): 
   return key?.startsWith('runtime:') ?? false
 }
 
-let providerRuntimeSessionGeneration = 0
-const providerRuntimeSessionGenerationListeners = createListenerSet()
+export function hasRemoteProviderRuntime(
+  settings: Pick<GlobalSettings, 'activeRuntimeEnvironmentId'> | null | undefined
+): boolean {
+  return Boolean(settings?.activeRuntimeEnvironmentId?.trim())
+}
 
-export const subscribeProviderRuntimeSessionGeneration =
-  providerRuntimeSessionGenerationListeners.subscribe
+let providerRuntimeSessionGeneration = 0
+const providerRuntimeSessionGenerationListeners = new Set<() => void>()
+
+function notifyProviderRuntimeSessionGeneration(): void {
+  for (const listener of providerRuntimeSessionGenerationListeners) {
+    listener()
+  }
+}
+
+export function subscribeProviderRuntimeSessionGeneration(listener: () => void): () => void {
+  providerRuntimeSessionGenerationListeners.add(listener)
+  return () => {
+    providerRuntimeSessionGenerationListeners.delete(listener)
+  }
+}
 
 export function getProviderRuntimeSessionGeneration(): number {
   return providerRuntimeSessionGeneration
@@ -48,11 +63,11 @@ export function useEnvironmentRuntimeContextKey(environmentId: string | null): s
 
 export function bumpProviderRuntimeSessionGeneration(): number {
   providerRuntimeSessionGeneration += 1
-  providerRuntimeSessionGenerationListeners.notify()
+  notifyProviderRuntimeSessionGeneration()
   return providerRuntimeSessionGeneration
 }
 
 export function resetProviderRuntimeSessionGenerationForTests(): void {
   providerRuntimeSessionGeneration = 0
-  providerRuntimeSessionGenerationListeners.notify()
+  notifyProviderRuntimeSessionGeneration()
 }

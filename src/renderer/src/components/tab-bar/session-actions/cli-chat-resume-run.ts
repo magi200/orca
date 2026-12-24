@@ -6,7 +6,6 @@ import {
   withoutJoiningLaunchHolder,
   type LaunchHeld
 } from './cli-chat-resume-close-admission'
-import { siblingPaneHasUnsettledWorkerDispatch } from './cli-chat-resume-worker-guard'
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
 
@@ -32,20 +31,24 @@ import {
   reportCliChatResumeTerminalChanged
 } from './cli-chat-resume-feedback'
 import { adoptingAgentOnHost } from '../../right-sidebar/ai-vault/session-actions/ai-vault-session-resume-in-chat-launch'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 const pending = new Map<string, { controller: AbortController; source: CliChatResumeSource }>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
+const changed = () => listeners.forEach((listener) => listener())
 const keyFor = (source: CliChatResumeSource) =>
   [
     source.executionHostId,
     CLI_CONVERSATION_ADOPTING_AGENTS[source.agent],
     source.providerSessionId
   ].join('\0')
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 export function useCliChatResumePending(source: CliChatResumeSource | null): boolean {
   return useSyncExternalStore(
-    listeners.subscribe,
+    subscribe,
     () => !!source && (pending.has(keyFor(source)) || isCliChatResumePaneSettling(source)),
     () => false
   )
@@ -60,21 +63,19 @@ export async function runCliChatResume(
     return
   }
   const surfaceAddress = captureStructuredLaunchSurfaceAddress(source.workspaceId)
-  const settled = await settleCliChatResumeSource(source, listeners.notify)
+  const settled = await settleCliChatResumeSource(source, changed)
   if (!settled) {
-    listeners.notify()
+    changed()
     return
   }
   source = settled
   key = keyFor(source)
   const target = structuredAgentSessionTargetForHost(source.executionHostId)
   if (pending.has(key) || source.hostUpdateRequired || !target) {
-    listeners.notify()
+    changed()
     return
   }
   const controller = new AbortController()
-  // Set once continuing is admitted as a close of the whole tab, sibling panes included.
-  let closesTab = false
   let closing = false
   let closed = false
   // The chat that replaces a closing terminal opens first; closing it before the terminal goes cancels.
@@ -100,23 +101,20 @@ export async function runCliChatResume(
     if (closing) {
       return true
     }
-    if (closesTab && siblingPaneHasUnsettledWorkerDispatch(useAppStore.getState(), source)) {
-      return false
-    }
     return !chatClosed() && isCliChatResumeSourceCurrent(source)
   }
   if (!isCurrent()) {
-    listeners.notify()
+    changed()
     return
   }
   const release = () => {
     if (pending.get(key)?.controller === controller) {
       pending.delete(key)
-      listeners.notify()
+      changed()
     }
   }
   pending.set(key, { controller, source })
-  listeners.notify()
+  changed()
   const stopSource = useAppStore.subscribe(() => {
     if (!isCurrent()) {
       controller.abort()
@@ -169,7 +167,6 @@ export async function runCliChatResume(
       return
     }
     const closes = close === 'close' || close === 'ask'
-    closesTab = closes
     const verdict = adoptAgentSessionLaunchVerdict({
       route: 'structured-native-chat',
       requestId: createNonSecureContextUuid(),

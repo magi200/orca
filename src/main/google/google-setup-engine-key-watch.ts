@@ -3,7 +3,6 @@
 import { mkdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { googleSetupAwaitsKey, type GoogleSetupRun } from '../../shared/google/google-setup-run'
-import { errorMessage } from '../../shared/errors/error-message'
 import { parseGoogleClientFile } from './google-client-file'
 import {
   findGoogleKeyInFolder,
@@ -179,7 +178,7 @@ export function watchGoogleSetupEngineDownloads(
         }
       }
     } catch (error) {
-      await reportRefusal(target, errorMessage(error))
+      await reportRefusal(target, error instanceof Error ? error.message : String(error))
     }
     if (armed.size === 0) {
       stopWatch(stop)

@@ -3,6 +3,7 @@ import type {
   WorkspaceStatus,
   WorkspaceStatusDefinition
 } from '../../../../../../shared/worktree/types'
+import '../../workspace-status/presentation/workspace-status'
 import {
   getWorkspaceStatus,
   getWorkspaceStatusGroupKey

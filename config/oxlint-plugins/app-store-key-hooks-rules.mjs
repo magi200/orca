@@ -202,6 +202,10 @@ export function isExplicitObjectIs(rawNode, sourceCode) {
   )
 }
 
+export function isObjectIsExpression(rawNode, sourceCode) {
+  return isNullishExpression(rawNode, sourceCode) || isExplicitObjectIs(rawNode, sourceCode)
+}
+
 function staticPropertyKey(member) {
   if (!member.computed) {
     return identifierName(member.property)

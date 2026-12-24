@@ -9,7 +9,6 @@ import {
   antigravityConversationIds,
   isAntigravityConversationId
 } from './avatar-image-agent-output'
-import { isFileMissing } from '../../shared/errors/errno-code'
 
 const MAX_OWNED_CONVERSATION_IDS = 32
 
@@ -38,6 +37,10 @@ export type VerifiedAntigravityRoots = {
   home: DirIdentity
   brain: DirIdentity | null
   conversations: DirIdentity | null
+}
+
+export function isNodeEnoent(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 }
 
 export function sameDirIdentity(expected: DirIdentity, actual: DirIdentity): boolean {
@@ -86,7 +89,7 @@ async function observeDirectory(
         constants.O_RDONLY | constants.O_DIRECTORY | (constants.O_NOFOLLOW ?? 0)
       )
     } catch (error) {
-      return isFileMissing(error) ? { status: 'missing' } : { status: 'invalid' }
+      return isNodeEnoent(error) ? { status: 'missing' } : { status: 'invalid' }
     }
     try {
       return await verifyRealMatches(await handle.stat())
@@ -98,7 +101,7 @@ async function observeDirectory(
   try {
     before = await (followSymlink ? stat(path) : lstat(path))
   } catch (error) {
-    return isFileMissing(error) ? { status: 'missing' } : { status: 'invalid' }
+    return isNodeEnoent(error) ? { status: 'missing' } : { status: 'invalid' }
   }
   return verifyRealMatches(before)
 }
@@ -134,7 +137,7 @@ async function collectDirEntryIds(
   try {
     entries = await readdir(dirPath)
   } catch (error) {
-    return isFileMissing(error)
+    return isNodeEnoent(error)
   }
   for (const entry of entries) {
     const lower = entry.toLowerCase()
@@ -180,7 +183,7 @@ export async function snapshotAntigravityPreRun(
   try {
     await lstat(geminiDir)
   } catch (error) {
-    return isFileMissing(error) ? makeSnapshot(base) : failSnapshot('unable to inspect ~/.gemini')
+    return isNodeEnoent(error) ? makeSnapshot(base) : failSnapshot('unable to inspect ~/.gemini')
   }
 
   // A pre-existing symlinked `~/.gemini` is allowed only if its resolved target stays fixed across the run.

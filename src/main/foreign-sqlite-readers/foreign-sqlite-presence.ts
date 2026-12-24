@@ -5,11 +5,19 @@ import type { CursorDesktopProfileReadResult } from './cursor-profile-result'
 import type { BinderSessionRow, OpenCodeSessionCursor } from './opencode-binder-sessions-result'
 import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
 import { readCodexConfiguredSqliteHome } from '../codex/configuration/toml/config-toml-shared-sqlite-home'
-import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 
 // Keep UNC (including WSL 9P) behind the worker's deadline and distro admission.
 function isShare(path: string): boolean {
   return /^[\\/]{2}/.test(path)
+}
+
+function isMissingPath(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+  )
 }
 
 async function absent(path: string): Promise<boolean> {
@@ -17,7 +25,7 @@ async function absent(path: string): Promise<boolean> {
     await stat(path)
     return false
   } catch (error) {
-    return isDefinitiveAbsence(error)
+    return isMissingPath(error)
   }
 }
 
@@ -47,7 +55,7 @@ async function codexDatabaseDirectory(home: string, sqliteHomeEnv: string | null
         : null
     configured = readCodexConfiguredSqliteHome(config.buffer.toString('utf8'))
   } catch (error) {
-    if (!isDefinitiveAbsence(error)) {
+    if (!isMissingPath(error)) {
       return null
     }
   }
@@ -109,7 +117,7 @@ export async function codexStateAbsent({
       return false
     }
   } catch (error) {
-    if (!isDefinitiveAbsence(error)) {
+    if (!isMissingPath(error)) {
       return false
     }
   }
@@ -148,7 +156,7 @@ async function statStamp(path: string): Promise<StatStamp> {
       newestMs: Math.max(info.mtimeMs, info.ctimeMs)
     }
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingPath(error)) {
       return 'missing'
     }
     return null

@@ -48,7 +48,9 @@ function countContentTypeFields(bytes: Buffer): number {
   return count
 }
 
-function readBrowserPageStateFormDataCount(pageState: string | undefined): number | 'unknown' {
+export function readBrowserPageStateFormDataCount(
+  pageState: string | undefined
+): number | 'unknown' {
   if (!pageState) {
     return 'unknown'
   }
@@ -61,6 +63,16 @@ function readBrowserPageStateFormDataCount(pageState: string | undefined): numbe
     return 'unknown'
   }
   return countContentTypeFields(bytes)
+}
+
+export function readBrowserPageStateFormData(
+  pageState: string | undefined
+): BrowserPageStateFormData {
+  const count = readBrowserPageStateFormDataCount(pageState)
+  if (count === 'unknown') {
+    return 'unknown'
+  }
+  return count > 0 ? 'form-data' : 'none'
 }
 
 /** Number of frame POST bodies in the current history entry; unknown until committed or if gone. */

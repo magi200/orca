@@ -1,5 +1,3 @@
-import { runWebCopyFallback } from '@/lib/clipboard/clipboard-copy-order'
-
 // Plain HTTP lacks navigator.clipboard; copy within a user gesture without putting copied text in the DOM.
 export function copyClipboardTextViaExecCommand(text: string, doc: Document = document): boolean {
   if (typeof doc.execCommand !== 'function' || typeof doc.addEventListener !== 'function') {
@@ -19,7 +17,7 @@ export function copyClipboardTextViaExecCommand(text: string, doc: Document = do
   doc.addEventListener('copy', onCopy)
   try {
     // Chromium can return true even when no handler supplied clipboard data.
-    return runWebCopyFallback(() => doc.execCommand('copy')) && served
+    return doc.execCommand('copy') === true && served
   } catch {
     return false
   } finally {

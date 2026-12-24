@@ -10,12 +10,10 @@ import {
   loadWorkspaceEmojiShortcodeDataset,
   useWorkspaceEmojiShortcodeDataset
 } from '@/lib/workspace/display/workspace-emoji-shortcode-dataset'
-import { useCompleteShortcodesOnLoad } from '@/components/workspace-emoji/emoji-replacement-input'
 import type { StandardEmojiShortcodeEntry } from '../../../../../shared/text/emoji-shortcode-catalog'
 import type { SmartWorkspaceNameFieldProps } from './smart-workspace-name-field-model'
 import { useWorkItemSourceSearch } from '../source-search/use-work-item-source-search'
 import { useSmartWorkspaceFieldFocusControls } from './use-smart-workspace-field-focus-controls'
-import { useCompletedNameValue, useJiraUrlAutoSelect } from './use-jira-url-auto-select'
 import { useSmartWorkspaceNameFieldActions } from './use-smart-workspace-name-field-actions'
 import { getSmartWorkspaceNameFieldCopy } from './smart-workspace-name-field-copy'
 import { useLatestHandler } from '@/lib/use-latest-handler'
@@ -55,7 +53,7 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
   const { mode: sourceMode } = search
   // Why: the composer's value handler changes identity per keystroke; a stable wrapper lets the memoized emoji button skip re-renders.
   const handleEmojiPickerValueChange = useLatestHandler(props.onValueChange)
-  const { emojiCursor, emojiCommandValue, localInputRef } = focus
+  const { emojiCursor, emojiCommandValue } = focus
   const activeEmojiShortcode = useMemo(
     () => getActiveWorkspaceEmojiShortcode(value, emojiCursor),
     [emojiCursor, value]
@@ -103,25 +101,16 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
       focus.localInputRef.current?.focus({ preventScroll: true })
     })
   }
-  const { completedValue, handleInputValueChange, completeCurrentValue } = useCompletedNameValue(
-    value,
-    props.onValueChange
-  )
   const foundation = {
     ...props,
     ...search,
     ...focus,
-    completeCurrentValue,
     allowCrossRepoProjectAdd: props.allowCrossRepoProjectAdd ?? true
   }
   const actions = useSmartWorkspaceNameFieldActions(foundation, { ...search, activeEmojiShortcode })
   const { applyEmojiReplacement } = actions
-  const skippedEmojiCompletionRef = useCompleteShortcodesOnLoad({
-    applyReplacement: applyEmojiReplacement,
-    datasetReady: emojiDatasetReady,
-    inputRef: localInputRef,
-    value
-  })
+  // An edit made before the dataset resolved skipped completion; re-run it once when the dataset lands.
+  const skippedEmojiCompletionRef = useRef(false)
   const completeEmojiShortcode = useCallback(
     (nextValue: string, nextCursor: number | null): WorkspaceEmojiReplacement | null => {
       if (!isWorkspaceEmojiShortcodeDatasetLoaded()) {
@@ -130,15 +119,51 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
       }
       return replaceCompletedWorkspaceEmojiShortcode(nextValue, nextCursor)
     },
-    [skippedEmojiCompletionRef]
+    []
   )
-  useJiraUrlAutoSelect({
-    value,
-    completedValue,
-    search,
-    focus,
-    handleSelect: actions.handleSelect
-  })
+  useEffect(() => {
+    if (!emojiDatasetReady || !skippedEmojiCompletionRef.current) {
+      return
+    }
+    skippedEmojiCompletionRef.current = false
+    const completedEmoji = replaceCompletedWorkspaceEmojiShortcode(value, emojiCursor)
+    if (completedEmoji) {
+      applyEmojiReplacement(completedEmoji)
+    }
+  }, [applyEmojiReplacement, emojiCursor, emojiDatasetReady, value])
+  const { handleSelect } = actions
+  const autoSelectedJiraValueRef = useRef<string | null>(null)
+  const { jiraSource, rows } = search
+  const { focusToKeepOnAutoSelectRef, localInputRef } = focus
+  useEffect(() => {
+    const trimmed = value.trim()
+    if (autoSelectedJiraValueRef.current !== trimmed) {
+      autoSelectedJiraValueRef.current = null
+    }
+    const row = rows[0]
+    // Why: a settled URL lookup leaves only the resolved issue row; removing that pick with the same URL still in the field must stick.
+    if (
+      !jiraSource.boundSourceContext ||
+      row?.kind !== 'jira' ||
+      autoSelectedJiraValueRef.current !== null
+    ) {
+      return
+    }
+    autoSelectedJiraValueRef.current = trimmed
+    const active = document.activeElement
+    focusToKeepOnAutoSelectRef.current =
+      active !== null && active !== document.body && active !== localInputRef.current
+        ? active
+        : null
+    handleSelect(row)
+  }, [
+    focusToKeepOnAutoSelectRef,
+    handleSelect,
+    jiraSource.boundSourceContext,
+    localInputRef,
+    rows,
+    value
+  ])
   const copy = getSmartWorkspaceNameFieldCopy(
     {
       ...search,
@@ -156,7 +181,6 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
     ...actions,
     ...copy,
     handleModeChange,
-    handleInputValueChange,
     handleEmojiPickerValueChange,
     completeEmojiShortcode,
     activeEmojiShortcode,
@@ -167,7 +191,7 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
     open: focus.open && !search.crossRepoPrompt && !search.disabled && search.mode !== 'text'
   }
 }
-/** The machine whose OrcaVIP connects Jira for a source on a relayed WSL host; null for any other. */
+/** The machine whose Orca connects Jira for a source on a relayed WSL host; null for any other. */
 function useJiraRelayedWslMachine(
   context: SmartWorkspaceNameFieldProps['jiraSourceContext']
 ): string | null {

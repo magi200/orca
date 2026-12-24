@@ -9,12 +9,11 @@ import {
   consumePendingActivationSpawn,
   getPendingActivationSpawnCount
 } from './terminal-pty-identities'
-import type { TerminalSlice } from '../terminal-state'
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../terminal-state'
 
 export function createTerminalPtyReleaseActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: TerminalStoreSet,
+  get: TerminalStoreGet
 ): Pick<TerminalSlice, 'clearTabPtyId'> {
   return {
     clearTabPtyId: (tabId, ptyId, options) => {

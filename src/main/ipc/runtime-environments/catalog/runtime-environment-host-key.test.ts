@@ -16,7 +16,7 @@ describe('publicRuntimeEnvironmentWithHostKey', () => {
       now: 1_700_000_000_000,
       offer: {
         v: 2,
-        endpoint: 'ws://127.0.0.1:6868',
+        endpoint: 'ws://127.0.0.1:6768',
         deviceToken: 'tok_direct_device',
         publicKeyB64: HOST_PUBLIC_KEY_B64
       }
@@ -31,7 +31,7 @@ describe('publicRuntimeEnvironmentWithHostKey', () => {
       now: 1_700_000_000_000,
       offer: {
         v: 2,
-        endpoint: 'ws://127.0.0.1:6868',
+        endpoint: 'ws://127.0.0.1:6768',
         deviceToken: 'shared-host:env_shared',
         publicKeyB64: HOST_PUBLIC_KEY_B64
       }

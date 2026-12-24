@@ -2,10 +2,13 @@ import React from 'react'
 import { vi } from 'vitest'
 import type * as VirtualBindings from '@tanstack/react-virtual'
 import type { DiffSection } from '../../diff/sections/diff-section-types'
+import { PRFilesCombinedDiffViewer as PageViewer } from '../../../pull-request-page/files/combined-diff-viewer'
+import { PRFilesCombinedDiffViewer as DialogViewer } from '../../../github-item-dialog/inspect-pull-request/pr-files-combined-diff-viewer'
 
-const reviewHostFixture: {
+export const reviewHostFixture: {
   configureViewport?: (node: HTMLDivElement) => void
 } = {}
+export const reviewHostComponents = { page: PageViewer, dialog: DialogViewer }
 export const originalContent = Array.from({ length: 100 }, (_, i) => `line ${i}`).join('\n')
 export const modifiedContent = originalContent.replace('line 10\n', 'changed\n')
 

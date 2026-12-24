@@ -16,7 +16,6 @@ import {
 import { scanText, type LocalAgentHookFootprint } from './local-agent-hook-footprint-markers'
 import { createStartupAssignmentChecker } from './local-agent-hook-footprint-startup'
 import type { PluginHookLocations } from './plugin-hook-directories'
-import { isFileMissing } from '../../../shared/errors/errno-code'
 
 export type { LocalAgentHookFootprint }
 export type LocalAgentHookFootprintOptions = {
@@ -33,6 +32,9 @@ const MAX_CONFIG_FILE_BYTES = 1_048_576
 const MAX_DIRECTORY_ENTRIES = 64
 const DEFAULT_DEADLINE_MS = 2_000
 const UTF8_DECODER = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+
+const errorCode = (error: unknown): unknown =>
+  error instanceof Error && 'code' in error ? error.code : undefined
 
 async function firstHit<T>(
   items: readonly T[],
@@ -89,7 +91,7 @@ async function checkFile(
     }
     isSymlink = info.isSymbolicLink()
   } catch (error) {
-    const absent = probe.presenceOnly ? isDefinitiveAbsence(error) : isFileMissing(error)
+    const absent = probe.presenceOnly ? isDefinitiveAbsence(error) : errorCode(error) === 'ENOENT'
     return absent ? 'absent' : 'unknown'
   }
   const targetPath = isSymlink ? await realpath(probe.path).catch(() => '') : probe.path
@@ -125,7 +127,7 @@ async function checkDirExists(path: string, signal: AbortSignal): Promise<LocalA
     await lstat(path)
     return 'unknown'
   } catch (error) {
-    return !signal.aborted && isFileMissing(error) ? 'absent' : 'unknown'
+    return !signal.aborted && errorCode(error) === 'ENOENT' ? 'absent' : 'unknown'
   }
 }
 
@@ -175,7 +177,7 @@ async function checkDir(
       }
     }
   } catch (error) {
-    return !opened && isFileMissing(error) ? 'absent' : 'unknown'
+    return !opened && errorCode(error) === 'ENOENT' ? 'absent' : 'unknown'
   }
   const result = await checkFiles(probes, signal, scan)
   return result === 'present' ? 'present' : overflow ? 'unknown' : result
@@ -219,7 +221,7 @@ async function scanAccount(
       )
 }
 
-/** Read-only check for OrcaVIP hook traces left inside local agents' own folders. */
+/** Read-only check for Orca hook traces left inside local agents' own folders. */
 export async function readLocalAgentHookFootprint(
   options: LocalAgentHookFootprintOptions = {}
 ): Promise<LocalAgentHookFootprint> {

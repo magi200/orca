@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MobileWorkspaceRepo } from '../new-workspace/creation/forms/new-worktree-modal-types'
 import type { HostFolder } from '../host-folders/HostFolderBrowserPage'
-import { addHostProject, createHostProject } from './project-admission-operations'
+import {
+  addHostProject,
+  admissionErrorMessage,
+  createHostProject
+} from './project-admission-operations'
 import type { AddProjectPage, HostPath } from './add-project-flow-types'
 import type { ProjectAdmissionHost } from './use-project-admission-hosts'
 import { useProjectClone } from './use-project-clone'
 import { useCloneTargetCheck } from './use-clone-target-check'
 import { useHostPlaces } from './use-host-places'
-import { errorMessage } from '../../../src/shared/errors/error-message'
 
 export function useAddProjectFlow<Tag = undefined>(args: {
   hosts: readonly ProjectAdmissionHost[]
@@ -158,7 +161,7 @@ export function useAddProjectFlow<Tag = undefined>(args: {
       )
       landed(repo, host, tag, startedIn)
     } catch (error) {
-      setAddError(errorMessage(error))
+      setAddError(admissionErrorMessage(error))
     } finally {
       setAdding(false)
     }
@@ -219,7 +222,7 @@ export function useAddProjectFlow<Tag = undefined>(args: {
       setCreateName('')
       landed(repo, host, tag, startedIn)
     } catch (error) {
-      setCreateError(errorMessage(error))
+      setCreateError(admissionErrorMessage(error))
     } finally {
       setCreating(false)
     }

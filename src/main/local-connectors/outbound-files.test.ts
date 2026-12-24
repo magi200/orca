@@ -284,7 +284,7 @@ describe('local connector outbound files (RPC -> shared owner -> Feishu REST)', 
     expect(permRes.ok).toBe(false)
     if (!permRes.ok) {
       expect(permRes.error.message).toMatch(
-        /Ask your owner to check the app's file permissions in Feishu \/ Lark/
+        /ask your owner to check the app's file permissions in Feishu \/ Lark/
       )
     }
 

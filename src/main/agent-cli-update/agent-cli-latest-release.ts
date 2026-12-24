@@ -59,30 +59,16 @@ export const RELEASE_LOOKUP_TIMEOUT_MS = 10_000
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
 
 const versionFieldSchema = lazyZodSchema(() => z.object({ version: z.string().regex(VERSION) }))
-// Old manifests can hold `engines` in another shape.
-const npmManifestSchema = lazyZodSchema(() =>
-  versionFieldSchema.extend({
-    engines: z.object({ node: z.string().optional() }).optional().catch(undefined)
-  })
-)
 const formulaSchema = lazyZodSchema(() =>
   z.object({ versions: z.object({ stable: z.string().regex(VERSION) }) })
 )
 const githubReleaseSchema = lazyZodSchema(() => z.object({ tag_name: z.string() }))
-// Other entries may change shape; only the agents OrcaVIP reads must parse.
+// Other entries may change shape; only the agents Orca reads must parse.
 const acpRegistrySchema = lazyZodSchema(() =>
   z.object({
     agents: z.array(z.object({ id: z.string(), version: z.unknown() }))
   })
 )
-
-// `package@version` -> the Node range its manifest declares, kept beside the cached version.
-const npmNodeRanges = new Map<string, string | undefined>()
-
-/** The Node range a release read from npm declares, if any. */
-export function npmReleaseNodeRange(pkg: string, version: string): string | undefined {
-  return npmNodeRanges.get(`${pkg}@${version}`)
-}
 
 const versionLookups = new Map<string, AgentCliCachedLookup<string>>()
 
@@ -123,9 +109,7 @@ async function fetchText(url: string): Promise<string> {
 
 async function npmDistTagVersion(pkg: string, tag = 'latest'): Promise<string> {
   const url = `https://registry.npmjs.org/${pkg.replace('/', '%2f')}/${tag}`
-  const { version, engines } = npmManifestSchema.parse(await fetchJson(url))
-  npmNodeRanges.set(`${pkg}@${version}`, engines?.node)
-  return version
+  return versionFieldSchema.parse(await fetchJson(url)).version
 }
 
 // The version `brew upgrade` installs, which can trail the release the cask or formula follows.
@@ -244,7 +228,7 @@ export async function latestAgentCliReleaseWithFreshness(
     case 'claude':
       return refreshClaudeLatest()
     case 'claude-npm':
-      // Reads the channel with the release, hourly, as OrcaVIP's own Claude lookup does.
+      // Reads the channel with the release, hourly, as Orca's own Claude lookup does.
       return lookUpVersion('npm @anthropic-ai/claude-code channel', async () =>
         npmDistTagVersion('@anthropic-ai/claude-code', await claudeUpdateChannel())
       )

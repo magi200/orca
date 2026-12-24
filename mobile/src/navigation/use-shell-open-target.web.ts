@@ -11,7 +11,6 @@ import { BRIDGE_OPEN_ROUTE_PARAM } from '../mobile-web-shell/bridge/page-lifecyc
 import { usePageBridgeClient } from '../transport/connection/client-context.web'
 import { createRefusalReporter, handOffRoute, servedHere } from './route-handoff.web'
 import { paramExecutionHost } from './host-stack-route-match'
-import { replaceBotRequest } from '../session/session-pane-intent'
 import { isStandaloneSessionHref } from './host-stack-navigation'
 
 type StackState = ReturnType<typeof Navigator.useContext>['state']
@@ -130,9 +129,7 @@ export function useShellOpenTarget(): boolean {
           (params.expectedPeerFingerprint ?? '')
       ) {
         if (Object.keys(params).length > 0) {
-          router.setParams(
-            replaceBotRequest(current.searchParams.get('expectedBotRuntimeId'), params)
-          )
+          router.setParams(params)
         }
         return
       }

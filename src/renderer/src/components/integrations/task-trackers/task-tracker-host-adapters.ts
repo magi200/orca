@@ -5,7 +5,7 @@ import {
   jiraTestConnectionForTarget
 } from '@/runtime/jira/runtime-jira-client'
 import { jiraStatusForTarget } from '@/runtime/jira/runtime-jira-project-client'
-import type { LinearConnectResult } from '../../../../../shared/rpc-contract/linear/linear-rpc-results'
+import type { LinearConnectResult } from '@/runtime/linear/runtime-linear-client'
 import {
   linearConnectForTarget,
   linearDisconnectForTarget,
@@ -105,7 +105,7 @@ const LINEAR_ADAPTER: HostIntegrationAdapter<
   updateHostToChange: (t, host) =>
     t(
       'components.integrations.linear.updateHostToChange',
-      'Update OrcaVIP on {{host}} to change its Linear access from here.',
+      'Update Orca on {{host}} to change its Linear access from here.',
       { host }
     ),
   hostUnreachable: (t, host) =>
@@ -139,7 +139,7 @@ const JIRA_ADAPTER: HostIntegrationAdapter<
   updateHostToChange: (t, host) =>
     t(
       'components.integrations.jira.updateHostToChange',
-      'Update OrcaVIP on {{host}} to change its Jira access from here.',
+      'Update Orca on {{host}} to change its Jira access from here.',
       { host }
     ),
   hostUnreachable: (t, host) =>

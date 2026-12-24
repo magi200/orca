@@ -11,7 +11,6 @@ import {
 } from '../../../shared/plugins/catalog/plugin-catalog'
 import { formatPluginSchemaIssues } from '../../../shared/plugins/manifest/plugin-schema-issues'
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { gitExecFileAsyncBuffer } from '../../git/command-runner/git-exec-file'
 import { isMaxBufferOverflowError } from '../../git/command-runner/process-capture/max-buffer-overflow'
 import {
@@ -200,7 +199,9 @@ export function parsePluginMarketplaceIndex(filename: string, bytes: Buffer): Pl
   try {
     raw = parseJsonWithoutByteOrderMark(bytes.toString('utf8'))
   } catch (error) {
-    throw new Error(`invalid ${filename}: ${errorMessage(error)}`)
+    throw new Error(
+      `invalid ${filename}: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
   if (filename === PLUGIN_CATALOG_FILENAME) {
     const tooNew = pluginCatalogVersionError(raw)

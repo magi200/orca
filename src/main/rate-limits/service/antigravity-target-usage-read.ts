@@ -6,7 +6,6 @@ import type {
   RateLimitRuntimeTarget
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   resolveWslDefaultDistro,
   UNRESOLVED_WSL_DEFAULT
@@ -18,6 +17,7 @@ import {
   finishAccountRead,
   stampAttributedAntigravityReading
 } from './antigravity-reading-fetch'
+import { toErrorMessage } from './service-types'
 
 // Covers WSL credential gate (8 s) + version probe (5 s) + agy /usage timeout (30 s).
 const ANTIGRAVITY_TARGET_USAGE_READ_TIMEOUT_MS = 45_000
@@ -197,7 +197,9 @@ export async function executeAntigravityTargetUsageRead(
     return { reading: null, accounts: finish?.accounts ?? [], switched: true }
   }
   return {
-    reading: stampAttributedAntigravityReading(rawReading, ctx.target, finish.account),
+    reading: finish.account
+      ? stampAttributedAntigravityReading(rawReading, ctx.target, finish.account)
+      : rawReading,
     accounts: finish.accounts
   }
 }
@@ -252,7 +254,7 @@ export function antigravityTargetUsageReadError(error: unknown): ProviderRateLim
     session: null,
     weekly: null,
     updatedAt: Date.now(),
-    error: errorMessage(error),
+    error: toErrorMessage(error),
     status: 'error'
   }
 }

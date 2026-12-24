@@ -7,7 +7,7 @@ import {
 import { stripInheritedOrcaIdentityEnv } from './inherited-orca-identity-env'
 
 it('rejects copied and expired tokens before changing the host environment', () => {
-  const env = { ORCAVIP_PANE_KEY: 'pane', ORCA_HOST_MALLOC_TUNABLES: 'host', GLIBC_TUNABLES: 'host' }
+  const env = { ORCA_PANE_KEY: 'pane', ORCA_HOST_MALLOC_TUNABLES: 'host', GLIBC_TUNABLES: 'host' }
   const original = { ...env }
   const expired = withHostProcessBootstrap(
     'daemon-entry',

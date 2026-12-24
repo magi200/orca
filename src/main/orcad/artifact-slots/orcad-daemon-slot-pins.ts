@@ -2,14 +2,16 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { parseDaemonPidFile } from '../../daemon/endpoint/identity/daemon-pid-file-parse'
-import { isProcessAlive } from '../../daemon/endpoint/identity/daemon-process-inspection'
+import {
+  hasErrorCode,
+  isProcessAlive
+} from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   currentOrcadPeerMachine,
   orcadPeerPidIsJudgeableHere,
   type OrcadPeerMachine
 } from '../instance-lock/orcad-lock-holder-locality'
 import { orcadDataRootIsOnLocalDisk } from '../instance-lock/orcad-data-root-locality'
-import { isFileMissing } from '../../../shared/errors/errno-code'
 
 export type OrcadSlotPeerJudge = {
   self: OrcadPeerMachine
@@ -35,7 +37,7 @@ export function liveDaemonOrcadSlots(
     names = readdirSync(runtimeDir)
   } catch (error) {
     // Only ENOENT proves absence; other errors leave slot ownership unknown.
-    return isFileMissing(error) ? [] : null
+    return hasErrorCode(error, 'ENOENT') ? [] : null
   }
   const slots: string[] = []
   for (const name of names.filter((candidate) => DAEMON_PID_FILE.test(candidate))) {

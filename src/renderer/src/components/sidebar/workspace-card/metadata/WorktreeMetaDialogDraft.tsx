@@ -14,10 +14,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import {
-  isAwaitingWorkspaceEmojiShortcodes,
-  resolveAwaitedWorkspaceEmojiShortcodes
-} from '@/lib/workspace/display/workspace-emoji-shortcodes'
 import { useWorktreeMetaWorkspace } from './use-worktree-meta-workspace'
 import {
   getScreenSubmitShortcutLabel,
@@ -31,6 +27,7 @@ import {
   parseExecutionHostId,
   toRuntimeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
+import '@/lib/workspace/ownership/worktree-runtime-owner-index'
 import { findIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owner-index'
 import { getWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
 import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
@@ -109,7 +106,6 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
     Boolean(initial.comment.trim()) || focusField === 'comment'
   )
   const [saving, setSaving] = useState(false)
-  const [awaitingEmoji, setAwaitingEmoji] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [dialogElement, setDialogElement] = useState<HTMLElement | null>(null)
   const displayNameInputRef = useRef<HTMLInputElement>(null)
@@ -127,15 +123,10 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
     setSaveError(null)
     await runWithFinally(
       async () => {
-        let settledName = displayNameInput
-        if (displayNameEdited && isAwaitingWorkspaceEmojiShortcodes(displayNameInput)) {
-          setAwaitingEmoji(true)
-          settledName = await resolveAwaitedWorkspaceEmojiShortcodes(displayNameInput)
-          setAwaitingEmoji(false)
-        }
-        const displayName = settledName.trim()
         const updates = {
-          ...(displayNameEdited || displayName !== initial.displayName ? { displayName } : {}),
+          ...(displayNameEdited || displayNameInput.trim() !== initial.displayName
+            ? { displayName: displayNameInput.trim() }
+            : {}),
           ...(commentInput.trim() !== initial.comment ? { comment: commentInput.trim() } : {}),
           ...buildWorkspaceAttachmentEdits({
             initial: initial.items,
@@ -246,8 +237,6 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
               setDisplayNameEdited(true)
             }}
             portalContainer={dialogElement}
-            // Not disabled: that drops focus, so a failed save could not be retried from the keyboard.
-            readOnly={awaitingEmoji}
             value={displayNameInput}
           />
           <WorktreeLinkedItemsField

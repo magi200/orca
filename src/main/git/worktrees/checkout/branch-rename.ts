@@ -6,7 +6,6 @@ import {
   resolveEffectiveGitUpstream,
   type GitCommandRunner
 } from '../../../../shared/git/remotes/git-effective-upstream'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type GitExec = GitCommandRunner
 
@@ -27,7 +26,7 @@ export async function probeBranchUpstream(exec: GitExec): Promise<BranchUpstream
     // Probe failures prove neither presence nor absence; keep renaming retryable and scrub UI diagnostics.
     return {
       outcome: 'probe-failed',
-      message: stripCredentialsFromMessage(errorMessage(error))
+      message: stripCredentialsFromMessage(error instanceof Error ? error.message : String(error))
     }
   }
 }

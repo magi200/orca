@@ -15,7 +15,10 @@ import {
   type OrcadRecordedIdentity
 } from '../../instance-lock/orcad-process-start-time'
 import { getPsProcessIdentityAsync } from '../../../daemon/endpoint/identity/daemon-process-identity-query'
-import { inspectProcessSignal } from '../../../daemon/endpoint/identity/daemon-process-inspection'
+import {
+  hasErrorCode,
+  inspectProcessSignal
+} from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   persistOrcadCompletedStopReceipt,
   pollOrcadStopDecision
@@ -32,7 +35,6 @@ import {
   ORCAD_STOP_COMPLETION_POLL_ATTEMPTS,
   ORCAD_STOP_COMPLETION_POLL_MS
 } from './orcad-stop-deadlines'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 type OrcadProcessProbe = (pid: number) => 'alive' | 'missing' | 'unverifiable'
 
@@ -160,6 +162,6 @@ function existingRequestMatches(path: string, request: OrcadManagedStopRequest):
       orcadManagedStopRequestKey(request)
     )
   } catch (error) {
-    return isFileMissing(error)
+    return hasErrorCode(error, 'ENOENT')
   }
 }

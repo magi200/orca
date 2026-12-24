@@ -3,9 +3,9 @@ import type {
   RuntimeTerminalRename,
   RuntimeTerminalSetPaneTitle
 } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import { RuntimeNestedWorktreeRemoval } from '../../workspaces/removal/runtime-nested-worktree-removal'
+import { RuntimeWorkspaceArchive } from '../../workspaces/archive/runtime-workspace-archive'
 
-export abstract class RuntimeTerminalNames extends RuntimeNestedWorktreeRemoval {
+export abstract class RuntimeTerminalNames extends RuntimeWorkspaceArchive {
   async renameTerminal(handle: string, title: string | null): Promise<RuntimeTerminalRename> {
     // A terminal main owns is renamed in main's layout, with or without a window.
     const mainRename = await this.renameTerminalInMainLayout(handle, title)
@@ -76,7 +76,7 @@ export abstract class RuntimeTerminalNames extends RuntimeNestedWorktreeRemoval 
     }
     const { leaf } = this.getLiveLeafForHandle(handle)
     if (!this.hasAuthoritativeWindow() || !this.notifier?.setPaneTitle) {
-      throw new Error('Pane titles require a running OrcaVIP desktop with set-pane-title support')
+      throw new Error('Pane titles require a running Orca desktop with set-pane-title support')
     }
     const normalizedTitle = title?.trim() || null
     if (!this.notifier.setPaneTitle(leaf.tabId, leaf.leafId, normalizedTitle, leaf.worktreeId)) {

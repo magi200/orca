@@ -1,3 +1,4 @@
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { EditorSlice } from '../types/editor-slice'
 import { gitOperationExecutionHostId, resolveGitOperationTarget } from './git-operation-target'
 import { toast } from 'sonner'
@@ -23,11 +24,10 @@ import {
   hasUpstreamPatchIdCollision,
   shouldForcePushWithLeaseForUpstream
 } from '../../../../../../shared/git/remotes/git-upstream-status'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export function createGitRemoteSync(
-  _set: AppStoreSet,
-  get: AppStoreGet
+  _set: EditorSet,
+  get: EditorGet
 ): Pick<EditorSlice, 'syncBranch' | 'rebaseFromBase' | 'fetchBranch'> {
   return {
     syncBranch: async (worktreeId, worktreePath, connectionId, pushTarget, options) => {

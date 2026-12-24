@@ -1,4 +1,4 @@
-// Capable paired main draws workspace layout from frames, with exactly one writer at a time.
+// Capable paired main draws workspace layout from frames, with exactly one writer at a time (H5).
 // layout.remoteClient.v1 servers fan out from desktop main's single upstream stream, consume terminalHandle directly,
 // scope layout.reportView by windowKey, and keep cached layouts read-only across transient disconnects without handBack().
 
@@ -246,7 +246,7 @@ function openServerFrames(
     admitNew()
     reportCurrent()
   })
-  // Layout intents for a workspace these frames draw go to this server's main.
+  // Layout intents for a workspace these frames draw go to this server's main (H5c).
   const stopRoutes = provideServerLayoutApplyRoutes(environmentId, (worktreeId) =>
     live && gated.has(worktreeId)
       ? createServerLayoutApplyRoute({

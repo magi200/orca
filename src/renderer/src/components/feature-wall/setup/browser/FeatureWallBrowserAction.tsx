@@ -1,6 +1,6 @@
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useBundledSkillInstallAction } from '@/hooks/skills/installation/use-bundled-skill-install-action'
-import { bundledSkillSetupActionLabel } from '@/lib/skills/presentation/bundled-skill-setup-copy'
+import { bundledSkillSetupActionLabel } from '../../../skills/setup/bundled-skill-setup-copy'
 import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import { useOnboardingSkillRuntime } from '@/hooks/skills/runtime/use-onboarding-skill-runtime'
 import { FeatureSetupInlineTerminal } from '../../../onboarding/FeatureSetupInlineTerminal'
@@ -32,7 +32,6 @@ import {
 import { getClientCreationActionPolicy } from '@/lib/workspace/creation/surface-policy/client-creation-action-policy'
 import type { OnboardingFeatureSetupRuntimeContext } from '../../../onboarding/onboarding-feature-setup-runtime'
 import { appStoreActions } from '@/store/actions'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 export function BrowserAction(props: { done: boolean }): React.JSX.Element {
   const t = useTranslate()
@@ -60,7 +59,7 @@ export function BrowserAction(props: { done: boolean }): React.JSX.Element {
       state.groupsByWorktree[targetWorktree.id]?.[0]?.id
     if (groupId) {
       void openNewBrowserTabInActiveWorkspace(groupId).catch((error) => {
-        toast.error(errorMessage(error))
+        toast.error(error instanceof Error ? error.message : String(error))
       })
     } else {
       toast.warning(
@@ -261,7 +260,7 @@ function BrowserSkillInstallForRuntime({
             : installAction.kind === 'replace'
               ? t(
                   'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
-                  'Replace with OrcaVIP’s'
+                  'Replace with Orca’s'
                 )
               : installAction.kind === 'run' && installAction.changes
                 ? bundledSkillSetupActionLabel(installAction.changes, t)

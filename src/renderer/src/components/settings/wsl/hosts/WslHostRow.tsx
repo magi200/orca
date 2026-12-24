@@ -47,11 +47,6 @@ import {
   wslHostUpdateAnywayRequest
 } from './wsl-host-deferred-update-action'
 import { WslHostDeferredUpdateButton } from './WslHostDeferredUpdateButton'
-import { WslHostSetAsideButton } from '../../../wsl-host-set-aside/WslHostSetAsideButton'
-import {
-  hasLeftoverServerFiles,
-  openWslHostSetAsideDialog
-} from '@/runtime/hosts/wsl/wsl-host-set-aside'
 import { WslHostOrcaAccountNotice } from './WslHostOrcaAccountNotice'
 
 export function getWslHostRowStatus(
@@ -108,7 +103,7 @@ export type WslHostRowProps = {
   onConnectOnLaunchChange: ((enabled: boolean) => void) | null
 }
 
-/** One WSL host in Settings → OrcaVIP servers. */
+/** One WSL host in Settings → Orca servers. */
 export function WslHostRow({
   environment,
   status,
@@ -157,7 +152,6 @@ export function WslHostRow({
   const connectDisabled =
     unavailableLabel !== null || connectingId !== null || status?.state === 'connecting'
   const distro = environment.orcadDeployment.distro
-  const leftoverServerFiles = !unavailableLabel && hasLeftoverServerFiles(status)
   const moveRecord = wslMoveOrchestratorRecordFor(moveRecords, distro)
   // A done record still shows the projects a replaced distro's host could not re-take.
   const moveLine =
@@ -198,9 +192,7 @@ export function WslHostRow({
       meta={
         <span
           className={
-            leftoverServerFiles ||
-            shown !== status ||
-            (deferred && isOrcadUpdateChatsDeferral(deferred.code))
+            shown !== status || (deferred && isOrcadUpdateChatsDeferral(deferred.code))
               ? 'wrap-anywhere'
               : 'truncate'
           }
@@ -210,7 +202,7 @@ export function WslHostRow({
                 'auto.components.settings.wslHosts.notStartedAsWslHost',
                 "An SSH host started this server, so projects can't move here. Restart it as a WSL host to fix this."
               )
-            : deferred && !leftoverServerFiles && (shown === status || confirmingUpdate)
+            : deferred && (shown === status || confirmingUpdate)
               ? wslHostDeferredUpdateLine(deferred, t, confirmingUpdate)
               : `${unavailableLabel ?? getWslHostRowDetail(shown, t)}${
                   !unavailableLabel && shown?.detail
@@ -236,7 +228,7 @@ export function WslHostRow({
           {extraFooter ?? (offersMove ? <WslMoveHostRowOffer distro={distro} /> : null)}
         </>
       }
-      stackPrimaryActionOnNarrow={notWslHost || leftoverServerFiles}
+      stackPrimaryActionOnNarrow={notWslHost}
       primaryAction={
         notWslHost ? (
           <Button
@@ -248,13 +240,7 @@ export function WslHostRow({
           >
             {t('auto.components.settings.wslHosts.restartAsWslHost.button', 'Restart as WSL host')}
           </Button>
-        ) : confirmingUpdate ? null : leftoverServerFiles ? (
-          <WslHostSetAsideButton
-            distro={distro}
-            disabled={connectingId !== null}
-            onClick={() => openWslHostSetAsideDialog({ environmentId: environment.id, distro })}
-          />
-        ) : updateAction ? (
+        ) : confirmingUpdate ? null : updateAction ? (
           <WslHostDeferredUpdateButton
             deferred={deferred}
             disabled={connectingId !== null}
@@ -292,8 +278,8 @@ export function WslHostRow({
               {t('auto.components.settings.wslHosts.forceUpdate', 'Force update')}
             </DropdownMenuItem>
           ) : null}
-          {(leftoverServerFiles ||
-            (deferred && deferred.code !== ORCAD_HOST_NEWER_DEFERRAL_CODE)) &&
+          {deferred &&
+          deferred.code !== ORCAD_HOST_NEWER_DEFERRAL_CODE &&
           !(ready && !unavailableLabel) ? (
             <DropdownMenuItem
               disabled={connectDisabled}

@@ -12,7 +12,7 @@ const COMMAND_SETS_OWN_ENVIRONMENT =
   /\b(?:DISABLE_AUTOUPDATER|DISABLE_UPDATES|CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC|FORCE_AUTOUPDATE_PLUGINS|CLAUDE_CONFIG_DIR)\b|--settings(?:=|\s+)(?!['"]?\{)/i
 
 /**
- * OrcaVIP's DISABLE_AUTOUPDATER keeps Claude's update screen away but also stops its plugin updates,
+ * Orca's DISABLE_AUTOUPDATER keeps Claude's update screen away but also stops its plugin updates,
  * which show no screen. Turn those back on, unless the user or their company chose otherwise.
  */
 export async function keepClaudePluginUpdates(
@@ -23,7 +23,7 @@ export async function keepClaudePluginUpdates(
   { env, command }: Pick<PtySpawnOptions, 'env' | 'command'>,
   projectEnv: Readonly<Record<string, string>>
 ): Promise<void> {
-  // The saved launch config holds the user's own variables, never OrcaVIP's updater override.
+  // The saved launch config holds the user's own variables, never Orca's updater override.
   const userEnv = input.args.launchConfig?.agentEnv
   if (
     env?.DISABLE_AUTOUPDATER !== '1' ||

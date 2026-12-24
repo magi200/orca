@@ -55,9 +55,9 @@ export const BOT_LARK_METHODS = [
     share: 'not-shared',
     params: BotLarkStartQr,
     handler: ({ botId, region }, ctx): Promise<ConnectorLarkResult<ConnectorLarkQrStartResult>> =>
-      larkRpc.withSetupHost(ctx, async (host, recovery) => {
+      larkRpc.withSetupHost(ctx, async () => {
         const bot = ctx.runtime.bots.list().find((entry) => entry.id === botId)
-        return bot ? startLarkQrSession(bot, region, host ?? recovery) : fail('bot_not_found')
+        return bot ? startLarkQrSession(botId, bot.name, region) : fail('bot_not_found')
       })
   }),
   defineMethod({

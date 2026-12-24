@@ -1,8 +1,7 @@
 import type { HostedReviewProvider } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { PullRequestLinkedIssue } from '../../shared/source-control/ai/generation/pull-request-generation'
 import { isLinkedIssueNumber } from '../../shared/source-control/ai/recipes/source-control-ai-action-variables'
-import { getWorktreeGitHubIssueRepository } from '../../shared/worktree/github-issue-repository'
-import type { WorkspaceAttachment, WorkspaceLinkedItem } from '../../shared/worktree/types'
+import type { WorkspaceLinkedItem } from '../../shared/worktree/types'
 import type { GitRuntimeOptions } from '../git/command-runner/git-runtime-options'
 import { getIssue as getGitHubIssue } from '../github/issues/issues'
 
@@ -10,7 +9,6 @@ export type PullRequestLinkedIssueMeta = {
   linkedIssue?: number | null
   linkedGitLabIssue?: number | null
   linkedWorkItem?: WorkspaceLinkedItem | null
-  linkedItems?: WorkspaceAttachment[]
 }
 
 type LocalGitOptions = Pick<GitRuntimeOptions, 'wslDistro' | 'admissionTier'>
@@ -25,11 +23,10 @@ function inferIssueProvider(
   if (provider) {
     return null
   }
-  if (
-    meta.linkedWorkItem?.type === 'issue' &&
-    (meta.linkedWorkItem.provider === 'github' || meta.linkedWorkItem.provider === 'gitlab')
-  ) {
-    return meta.linkedWorkItem.provider
+  if (meta.linkedWorkItem?.type === 'issue') {
+    if (meta.linkedWorkItem.provider === 'github' || meta.linkedWorkItem.provider === 'gitlab') {
+      return meta.linkedWorkItem.provider
+    }
   }
   const hasGitHub = isLinkedIssueNumber(meta.linkedIssue)
   const hasGitLab = isLinkedIssueNumber(meta.linkedGitLabIssue)
@@ -70,13 +67,7 @@ export async function loadPullRequestLinkedIssue(args: {
 
   const issue =
     provider === 'github'
-      ? await getGitHubIssue(
-          args.repoPath,
-          number,
-          args.connectionId,
-          args.localGitOptions,
-          getWorktreeGitHubIssueRepository({ ...args.meta, linkedIssue: number })
-        )
+      ? await getGitHubIssue(args.repoPath, number, args.connectionId, args.localGitOptions)
       : await (
           await import('../gitlab/issues/gitlab-issue-queries')
         ).getIssue(args.repoPath, number, args.connectionId, args.localGitOptions)

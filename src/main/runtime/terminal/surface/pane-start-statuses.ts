@@ -8,12 +8,11 @@ import type {
   PaneStartStatus,
   PublishedWorkspaceLayout
 } from '../../../../shared/workspace-layout/published-layout/workspace-layout-published'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { bindingOf, PaneLiveFacts } from './pane-live-facts'
 
 export type PaneStartFact = { status: PaneStartStatus; reason?: string; exitCode?: number }
 
-/** A pane's start status, given the pane's current binding (`bindingOf`). */
+/** A pane's start status (layout-owner build), given the pane's current binding (`bindingOf`). */
 export type PaneStartFactOf = (paneKey: string, binding: string) => PaneStartFact | null
 
 export class PaneStartStatuses extends PaneLiveFacts<PaneStartFact> {}
@@ -100,7 +99,7 @@ export class PaneResumeOutcomes extends PaneLiveFacts<PaneResumeOutcome> {}
 /** The working status a window tab's agent launch starts with, set with the terminal it started. */
 export class PaneLaunchStatuses extends PaneLiveFacts<PaneLaunchStatus> {}
 
-/** A pane's resume outcome, given the pane's current binding (`bindingOf`). */
+/** A pane's resume outcome (layout-owner build), given the pane's current binding (`bindingOf`). */
 export type PaneResumeOutcomeOf = (paneKey: string, binding: string) => PaneResumeOutcome | null
 
 /** A pane's live start facts as laid over its published copy: its start status, resume outcome or both. */
@@ -109,7 +108,7 @@ export type PaneLaidFact = Partial<PaneStartFact> & {
   launchStatus?: PaneLaunchStatus
 }
 
-/** Where a pane's live start facts come from. */
+/** Where a pane's live start facts come from (layout-owner build). */
 export type PaneFactSources = {
   paneStartFact?: PaneStartFactOf
   paneResumeOutcome?: PaneResumeOutcomeOf
@@ -195,6 +194,6 @@ export function isPaneStartHeld(
 
 /** A start that threw: held when a newer build's terminal service may still run it, else failed. */
 export function paneStartFailure(error: unknown): PaneStartFact {
-  const reason = errorMessage(error)
+  const reason = error instanceof Error ? error.message : String(error)
   return { status: reason === NEWER_DAEMON_HOLD_ERROR ? 'held' : 'failed', reason }
 }

@@ -1,6 +1,5 @@
 /** In a working chat, a mailbox's later mail waits behind its one waiting card and then goes folded,
- *  once the chat takes that card in. An escalation goes past the wait at once, as its own card; so
- *  does all urgent mail while Codex writes its answer, which can keep that card waiting for long. */
+ *  once the chat takes that card in. An escalation goes past the wait at once, as its own card. */
 
 import type { MessageRow } from '../../db/orchestration-records'
 import { selectOwnedMail } from '../../structured-mail-owner-narrowing'
@@ -75,11 +74,10 @@ export class StructuredMailWorkingHold<TWaiter extends OrchestrationMessageWaite
     const idle = card.sessionId === sessionId ? await this.idle(sessionId) : undefined
     const { host } = this.admission().deps
     if (idle === false && (await host.waitingCard?.(sessionId, card.operationId))) {
-      const passing = await selectOwnedMail(this.admission().deps, {
+      for (const message of selectOwnedMail(this.admission().deps, {
         ...selection,
-        ...(host.writingAnswer?.(sessionId) ? { urgentOnly: true } : { types: ['escalation'] })
-      })
-      for (const message of passing ?? []) {
+        types: ['escalation']
+      })) {
         offered.add(`${message.id}:${sessionId}`)
         const step = await admitStructuredMailCard(
           this.admission(),
@@ -92,10 +90,6 @@ export class StructuredMailWorkingHold<TWaiter extends OrchestrationMessageWaite
         if (step === 'park') {
           break
         }
-      }
-      // A question's card went in at once: the earlier card is still the one that waits.
-      if (passing) {
-        this.ordinaryCard.set(mailboxHandle, card)
       }
       return { held: true }
     }

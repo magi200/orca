@@ -12,7 +12,6 @@ import {
   type PluginMarketplace,
   type PluginMarketplaceGitSource
 } from '../../../shared/plugins/catalog/plugin-marketplace'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { writePluginFileAtomically } from '../installation/plugin-atomic-file-write'
 
 export const PLUGIN_MARKETPLACE_SOURCE_LIMIT = 64
@@ -138,7 +137,7 @@ export class PluginMarketplaceStore {
     return removed
   }
 
-  /** Whether OrcaVIP already added this default source once; a user's later removal must stick. */
+  /** Whether Orca already added this default source once; a user's later removal must stick. */
   async hasSeededDefault(name: PluginMarketplaceDefaultSource): Promise<boolean> {
     return (await this.readSeededDefaults()).includes(name)
   }
@@ -227,7 +226,9 @@ export class PluginMarketplaceStore {
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
         return null
       }
-      throw new Error(`marketplace snapshot is invalid: ${errorMessage(error)}`)
+      throw new Error(
+        `marketplace snapshot is invalid: ${error instanceof Error ? error.message : String(error)}`
+      )
     }
   }
 
@@ -252,7 +253,9 @@ export class PluginMarketplaceStore {
         this.sources = []
         return
       }
-      throw new Error(`marketplace sources are invalid: ${errorMessage(error)}`)
+      throw new Error(
+        `marketplace sources are invalid: ${error instanceof Error ? error.message : String(error)}`
+      )
     }
   }
 

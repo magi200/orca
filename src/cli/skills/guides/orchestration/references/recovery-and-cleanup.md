@@ -58,8 +58,6 @@ For explicit intentional abandonment, use
 `ORCA orchestration worker-abandon --dispatch <dispatch_id>` to fence and
 settle the assignment while retaining possibly-live resources. This does not
 cancel physical work or prove exit; never silently substitute it for cancellation.
-Afterwards `worker-stop` cannot stop that agent, which may keep changing files;
-the receipt's `warning` says how to check it and stop it by hand.
 A same-runtime in-flight stop must finish first. Reopen only after the Dispatch
 is settled; never reuse an unproven or still-busy predecessor.
 
@@ -92,4 +90,4 @@ ORCA orchestration worker-start --task <task_id> --run <owning_run_id> --termina
 It starts in that terminal's workspace; omit `--agent`, `--model`, `--effort`, and
 new-worktree creation. Follow [Placement and remote execution](placement-and-remote.md)
 for execution-host selection and Dispatch-addressed follow-ups. After starting
-independent work, end your turn; OrcaVIP wakes you. Follow a receipt's `next` action.
+independent work, end your turn; Orca wakes you. Follow a receipt's `next` action.

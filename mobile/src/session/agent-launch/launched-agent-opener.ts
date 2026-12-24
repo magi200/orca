@@ -1,5 +1,4 @@
 import { useNavigation } from 'expo-router'
-import { replaceBotRequest } from '../session-pane-intent'
 import { useContext } from 'react'
 import { WorkspacePeerContext } from '../../navigation/workspace-peer-route'
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
@@ -26,7 +25,7 @@ type SessionIdentity = Readonly<{
 }>
 
 export type LaunchedAgentOpenPlan =
-  | { kind: 'set-params'; params: Readonly<Record<string, string>> }
+  | { kind: 'set-params' }
   | { kind: 'dismiss-to'; href: string }
   | { kind: 'shell'; href: string }
   | { kind: 'push'; href: string }
@@ -70,15 +69,13 @@ export function planLaunchedAgentOpen(args: {
   )
   const entry = stack[nearest]
   if (entry && showsSession(entry, session)) {
-    const params = stringParams(entry)
-    const next = replaceBotRequest(params.expectedBotRuntimeId, { paneKey })
     return nearest === current
-      ? { kind: 'set-params', params: next }
+      ? { kind: 'set-params' }
       : {
           kind: 'dismiss-to',
           href: stringifyRouteHref({
             pathname: SESSION_PATHNAME,
-            params: { ...params, ...next }
+            params: { ...stringParams(entry), paneKey }
           })
         }
   }
@@ -152,10 +149,10 @@ function useLaunchedAgentPlanner() {
           shellReturns: shell && shell.returns()
         })
   }
-  const run = (step: LaunchedAgentOpenPlan) => {
+  const run = (step: LaunchedAgentOpenPlan, paneKey: string) => {
     switch (step.kind) {
       case 'set-params':
-        return router.setParams(step.params)
+        return router.setParams({ paneKey })
       case 'dismiss-to':
         return router.dismissTo(step.href)
       case 'shell':
@@ -176,7 +173,7 @@ export function useLaunchedAgentOpener(opens: LaunchedAgentOpens | null): (() =>
   if (!opens || !paneKey || plan(opens, paneKey).kind === 'none') {
     return null
   }
-  return () => run(plan(opens, paneKey))
+  return () => run(plan(opens, paneKey), paneKey)
 }
 
 /** Opens a pane known only after a launch returns; false when there is no pane or no clean way to it. */
@@ -188,7 +185,7 @@ export function useOpenLaunchedAgent(): (opens: LaunchedAgentOpens) => boolean {
     if (!paneKey || !step || step.kind === 'none') {
       return false
     }
-    run(step)
+    run(step, paneKey)
     return true
   }
 }

@@ -9,17 +9,12 @@ export function localDiskSftp(options?: {
   onBeforePublish?: (src: string, dst: string) => void
   failWriteForPath?: (path: string) => Error | null
   failHardlinkError?: Error
-  uidForPath?: (path: string) => number
-  /** What a relative path resolves against, as on a real server. */
-  home?: string
 }): SFTPWrapper {
   const methods = [
     'readFile',
     'readdir',
     'writeFile',
     'stat',
-    'lstat',
-    'realpath',
     'rename',
     'unlink',
     'chmod',
@@ -28,9 +23,6 @@ export function localDiskSftp(options?: {
   const forward =
     (name: (typeof methods)[number] | 'ext_openssh_hardlink', call: (...args: unknown[]) => void) =>
     (...args: unknown[]): void => {
-      if (options?.home && args[0] === '.') {
-        args[0] = options.home
-      }
       if (name === 'writeFile' && typeof args[0] === 'string') {
         options?.onBeforeWrite?.(args[0])
         const failure = options?.failWriteForPath?.(args[0])
@@ -56,10 +48,7 @@ export function localDiskSftp(options?: {
       }
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ssh2 and node:fs both pass the callback last.
       const callback = args.pop() as NodeCallback
-      call(...args, (error: NodeJS.ErrnoException | null, value?: unknown) => {
-        if (options?.uidForPath && value instanceof fs.Stats && typeof args[0] === 'string') {
-          value.uid = options.uidForPath(args[0])
-        }
+      call(...args, (error: NodeJS.ErrnoException | null, value?: unknown) =>
         callback(
           error?.code === 'ENOENT'
             ? Object.assign(error, { code: 2 })
@@ -68,7 +57,7 @@ export function localDiskSftp(options?: {
               : error,
           value
         )
-      })
+      )
     }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the installer only calls these callback methods.
   return Object.fromEntries([

@@ -46,7 +46,7 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
 import { createSupersededRunCheck } from '../../../native-chat/agent-session-wire/recovery/superseded-scheduled-automation-sessions'
 import type { AutomaticSwitchProvider } from '../../../providers/accounts/automatic-switch-adapter'
-import { createUnsentTextPaneMover } from '../../session-lifecycle/projection/unsent-text-pane-mover'
+import { AutomaticPaneMover } from '../../session-lifecycle/projection/automatic-pane-move'
 import {
   isCodexPaneAccountsWarm,
   peekCodexPaneAccount,
@@ -158,7 +158,7 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
     )
     const stateKey = (provider: AutomaticAccountSwitchProvider, now: number, extra = '') =>
       `${accountSources.accountWitness(provider)}:${recovery.activeCooldownKeys(provider, now).join(',')}${extra}`
-    const paneMover = createUnsentTextPaneMover(this, () => this.notifier, {
+    const paneMover = new AutomaticPaneMover({
       paneRestartDispatchId: (key) => this.paneRestartDispatchId(key),
       capturePaneRestartWorker: (pane) => this.capturePaneRestartWorker(pane),
       isSwitchingEnabled: () => settings().automaticAccountSwitching === true,

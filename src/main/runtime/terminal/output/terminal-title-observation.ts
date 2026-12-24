@@ -14,8 +14,6 @@ const PERMISSION_HOOK_LEAD_MS = 5_000
 
 export abstract class OrcaRuntimeWithApplyTrackedPtyTitle extends OrcaRuntimeWithGetUnpersistedTrackedTitleForPty {
   protected abstract collectPaneKeysForPty(ptyId: string): Set<string>
-  /** The status a title leaves: its own, or the screen-read idle a mail handoff still rests on. */
-  protected abstract settleScreenIdle(ptyId: string, own: AgentStatus | null): AgentStatus | null
   protected abstract recordAgentPromptLifecycleState(
     ptyId: string,
     status: AgentStatus | null
@@ -122,10 +120,8 @@ export abstract class OrcaRuntimeWithApplyTrackedPtyTitle extends OrcaRuntimeWit
       : identityOnlyTitle
         ? null
         : normalizedTitle
-    const agentStatus = this.settleScreenIdle(
-      ptyId,
+    const agentStatus =
       status ?? (identityOnlyTitle ? null : this.classifyPtyTitleStatus(ptyId, rawTitle))
-    )
     // Why before retiring the clear: the lifecycle counts a turn from the status the clear showed.
     this.recordAgentPromptLifecycleState(ptyId, agentStatus)
     let ptyRecordChanged = false
@@ -311,7 +307,6 @@ export abstract class OrcaRuntimeWithApplyTrackedPtyTitle extends OrcaRuntimeWit
       // Why: the prior process's live frames say nothing about the replacement,
       // so the seed a same-id restore applies must not inherit its authority.
       pty.lastAgentStatusObservedLive = false
-      pty.screenIdleAgent = null
       pty.lastAgentStatusStartedAtEpochMs = null
       pty.lastAgentStatusWorkingStartedAtEpochMs = null
       pty.lastAgentStatusEndedTurn = false

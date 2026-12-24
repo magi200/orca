@@ -27,7 +27,7 @@ import {
   AgentIdentityWorkerClient,
   type AgentIdentityClient
 } from '../identity/agent-identity-worker-client'
-import { AgentHookServerPaneExit } from './server-pane-exit'
+import { AgentHookServerStatusQueries } from './server-status-queries'
 import { structuredStatusLegacyEvent } from './server-structured-status-row'
 
 type SleepingAgentSighting = Pick<
@@ -44,7 +44,7 @@ export type TerminalAgentTranscriptSource = {
 }
 
 /** Terminal agent ids are named when a row is admitted, so walks and publications only copy them. */
-export abstract class AgentHookServerAgentIdentities extends AgentHookServerPaneExit {
+export abstract class AgentHookServerAgentIdentities extends AgentHookServerStatusQueries {
   private identityPath: { from: string | null; path: string | null } = { from: null, path: null }
   protected readonly agentIdentities = new PaneAgentIdentities(
     // Read on every admission, so derived once per status path.
@@ -173,7 +173,7 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerPane
     const places: { paneKey: string; worktreeId?: string }[] = []
     for (const place of this.agentIdentities.placesOf(id)) {
       // Canonical rows are never hydrated; a legacy row counts only once this runtime observed it,
-      // since a saved status (even Done) cannot prove its process survived OrcaVIP being closed.
+      // since a saved status (even Done) cannot prove its process survived Orca being closed.
       // A sleeping row needs no such proof: it claims only a finished agent in a placed pane.
       const subject = place.canonical
         ? this.canonicalSubjectsByPane.get(place.paneKey)?.get(place.key)
@@ -204,7 +204,7 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerPane
     return this.agentIdentities.isTerminalIdentity(id)
   }
 
-  /** OrcaVIP ids this host linked to a provider's own session id; unavailable when this identity
+  /** Orca ids this host linked to a provider's own session id; unavailable when this identity
    *  file can't answer that by index; undefined when the store cannot answer now. */
   async terminalAgentIdsOfProviderSession(
     providerSessionId: string

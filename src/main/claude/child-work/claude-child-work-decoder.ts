@@ -176,6 +176,7 @@ export class ClaudeChildWorkDecoder {
     const orchestrationCommand = this.agentWaits.take(toolUseId)
     const existing = this.live.get(id)
     const ended = existing ? undefined : this.ended.get(id)
+    const restart = ended !== undefined
     // Only successful runs can wake under the same spawn call; other starts are late frames.
     if (ended?.run !== undefined && ended.run === toolUseId && ended.outcome !== 'succeeded') {
       return
@@ -201,11 +202,10 @@ export class ClaudeChildWorkDecoder {
         description: taskDescription(message.description) ?? carried?.description,
         toolUseId: toolUseId ?? carried?.toolUseId,
         parentTaskId: invocation.parentTaskId,
-        ...tf.claudeCarriedMarks(existing, toolUseId, orchestrationCommand),
-        ...(message.start_unsaved === true ? { startUnsaved: true } : {})
+        ...tf.claudeCarriedMarks(existing, toolUseId, orchestrationCommand)
       },
       {},
-      ended !== undefined,
+      restart,
       roster
     )
   }

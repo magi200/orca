@@ -336,7 +336,6 @@ describe('bot worktree cleanup removal-recheck O(1) bounds', () => {
 
       try {
         const store = partialRuntimeStore({
-          getProjects: () => [],
           getRepos: () => [repo],
           getGitHubCache: () => ({ pr: {}, issue: {} }),
           getWorktreeMeta: (id) =>
@@ -631,7 +630,6 @@ describe('bot worktree cleanup removal-recheck O(1) bounds', () => {
     )
     const getExistingOrchestrationDb = vi.fn(() => null)
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => repos,
       getGitHubCache: () => cache,
       setGitHubCache: (next) => {

@@ -72,7 +72,6 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
   })
   const backgroundWork = new LiveBackgroundWorkSignal(
     (sessionId) => feed.readChildWorkRecords(sessionId),
-    (sessionId) => args.sessions.get(sessionId)?.journal.cursor(),
     (sessionId, error) =>
       args.deps().logger.warn('background work listener failed', {
         scope: 'background-work-listener',

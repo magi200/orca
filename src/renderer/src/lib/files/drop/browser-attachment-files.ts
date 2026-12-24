@@ -13,6 +13,12 @@ export function holdBrowserAttachmentFiles(files: readonly File[]): string[] {
   })
 }
 
+export function takeBrowserAttachmentFile(token: string): File | null {
+  const file = heldFiles.get(token) ?? null
+  heldFiles.delete(token)
+  return file
+}
+
 export function isBrowserAttachmentFileToken(token: string): boolean {
   return token.startsWith(TOKEN_PREFIX)
 }

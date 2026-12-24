@@ -150,9 +150,7 @@ export function useLiveDashboardSnapshot(): DashboardSnapshot {
       chatNames,
       activeWorktreeId,
       activeWorkspaceExecutionHostId,
-      agentStatusEpoch,
-      // The builder reads each tab's live title itself, so a tab-only retitle changes no other input.
-      liveTitlesVersion
+      agentStatusEpoch
     ]
   )
 }

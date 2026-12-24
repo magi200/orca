@@ -21,7 +21,6 @@ import { SshChannelMultiplexer } from '../../ssh/protocol/ssh-channel-multiplexe
 import type { MultiplexerTransport } from '../../ssh/protocol/ssh-multiplexer-transport-writer'
 import { AGENT_HOOK_REQUEST_REPLAY_METHOD } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
 import { sanitizeWslHookInstanceKey } from '../../../shared/agent-hook-listener/transport/wsl-hook-relay-contract'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   recordManagedWslCodexHome,
   wslRuntimeHomePathsEqual
@@ -64,7 +63,7 @@ export class WslHookRelayManager {
       return
     }
     await this.ensureInternal(distro, codexHomePath ?? undefined, launchKind).catch((err) => {
-      const detail = errorMessage(err)
+      const detail = err instanceof Error ? err.message : String(err)
       this.deps.warn(`[agent-hooks] WSL hook relay ensure failed: ${detail}`)
     })
   }
@@ -157,8 +156,8 @@ export class WslHookRelayManager {
       }
     }
     const coords = this.deps.hookCoordsEnv()
-    const port = Number(coords.ORCAVIP_AGENT_HOOK_PORT ?? '')
-    if (!Number.isInteger(port) || port <= 0 || !coords.ORCAVIP_AGENT_HOOK_TOKEN) {
+    const port = Number(coords.ORCA_AGENT_HOOK_PORT ?? '')
+    if (!Number.isInteger(port) || port <= 0 || !coords.ORCA_AGENT_HOOK_TOKEN) {
       return
     }
     const bundle = this.deps.resolveBundle()
@@ -215,7 +214,7 @@ export class WslHookRelayManager {
       state.child?.kill()
       state.mux?.dispose()
       if (state.phase !== 'failed') {
-        this.markFailed(state, errorMessage(err), {
+        this.markFailed(state, err instanceof Error ? err.message : String(err), {
           cooldownBaseMs: FAILURE_COOLDOWN_BASE_MS
         })
       }

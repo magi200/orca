@@ -8,9 +8,8 @@ import {
 } from '../../../../../shared/plugins/view/plugin-view-protocol'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
-import { canShowRightSidebarForView } from '@/store/slices/right-sidebar/right-sidebar-visibility'
+import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { useAppStore } from '@/store/index'
 import {
   selectFolderWorkspaces,
@@ -56,9 +55,9 @@ const fail = (requestId: string, code: string, message: string): Failure => ({
 })
 
 const NO_WORKSPACE_MESSAGE =
-  'OrcaVIP shows plugin panels and editors beside an open workspace, and none is showing or could be selected.'
+  'Orca shows plugin panels and editors beside an open workspace, and none is showing or could be selected.'
 const NO_EDITOR_WORKSPACE_MESSAGE =
-  'No workspace shows the file, and OrcaVIP could not open its folder as a folder workspace.'
+  'No workspace shows the file, and Orca could not open its folder as a folder workspace.'
 
 /** `open` may leave Settings for the workspace behind it; a capture never changes the view. */
 function showWorkspace(requestId: string, leaveSettings: boolean): Failure | null {
@@ -263,6 +262,10 @@ export async function handlePluginViewRequest(
       }
     }
   } catch (error) {
-    return fail(request.requestId, 'renderer_error', errorMessage(error))
+    return fail(
+      request.requestId,
+      'renderer_error',
+      error instanceof Error ? error.message : String(error)
+    )
   }
 }

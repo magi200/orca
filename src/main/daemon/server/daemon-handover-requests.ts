@@ -21,7 +21,6 @@ import {
   type ImportHandoverReply
 } from './daemon-handover-receipt-cache'
 import { isSoleConnectedDaemonClient } from './daemon-shutdown-requests'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type DaemonHandoverContext = Context & {
   stopHostTerminals: () => void
@@ -144,7 +143,7 @@ export class DaemonHandoverController {
     } catch (error) {
       ctx.log().log('handover-abort-failed', {
         reason,
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       })
     }
   }

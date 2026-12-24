@@ -1,5 +1,5 @@
 // Separate per-window overlay store for desktop-only state on pure-client paired servers:
-// unsaved editor drafts, local webview pages (browserRuntimeEnvironmentId === null) and shown tabs.
+// unsaved editor drafts and local webview pages (browserRuntimeEnvironmentId === null).
 // Stored outside profile-state.db and outside remote-server-last-seen.json so typing pauses
 // coalesce and never rewrite multi-MB layout snapshots or clobber sibling windows.
 
@@ -15,7 +15,6 @@ import {
   removeWorkspacesFromOverlayEntry
 } from './remote-server-desktop-overlay-mutate'
 import {
-  isOverlayEntryEmpty,
   OVERLAY_VERSION,
   parsePersistedOverlayFile,
   type PersistedServerOverlay
@@ -32,14 +31,7 @@ export class RemoteServerDesktopOverlayStore {
     { readonly entry: PersistedServerOverlay; readonly merged: PureClientDesktopOverlay | null }
   >()
 
-  constructor(
-    debounceMs?: number,
-    private readonly hasGroup?: (
-      environmentId: string,
-      worktreeId: string,
-      groupId: string
-    ) => boolean
-  ) {
+  constructor(debounceMs?: number) {
     this.file = new PerServerJsonFile(
       REMOTE_SERVER_DESKTOP_OVERLAY_FILE_NAME,
       OVERLAY_VERSION,
@@ -58,7 +50,7 @@ export class RemoteServerDesktopOverlayStore {
     return this.file.ready()
   }
 
-  /** Migrate pre-handover drafts and local webview pages from the frozen runtime:* partition ONCE. */
+  /** Migrate pre-handover drafts and local webview pages from the frozen runtime:* partition ONCE (M2, R4-2). */
   migrateFromStoredSession(
     environmentId: string,
     readStoredSession: () => WorkspaceSessionState | null | undefined
@@ -68,11 +60,7 @@ export class RemoteServerDesktopOverlayStore {
       return
     }
     this.file.markMutated(environmentId)
-    const entry: PersistedServerOverlay = existing ?? {
-      draftsInitialized: false,
-      byWindow: {},
-      tabSelection: {}
-    }
+    const entry: PersistedServerOverlay = existing ?? { draftsInitialized: false, byWindow: {} }
     migrateStoredSessionIntoOverlay(environmentId, entry, readStoredSession())
     this.entries.set(environmentId, entry)
     this.mergedCache.delete(environmentId)
@@ -94,7 +82,7 @@ export class RemoteServerDesktopOverlayStore {
     return changed
   }
 
-  /** Apply an incremental per-window patch without overwriting sibling windows. */
+  /** Apply an incremental per-window patch without overwriting sibling windows (M1, S3). */
   applyPatch(
     environmentId: string,
     windowKey: string,
@@ -105,11 +93,7 @@ export class RemoteServerDesktopOverlayStore {
     this.file.markMutated(environmentId)
     let entry = this.entries.get(environmentId)
     if (!entry) {
-      entry = {
-        draftsInitialized: false,
-        byWindow: {},
-        tabSelection: {}
-      }
+      entry = { draftsInitialized: false, byWindow: {} }
       this.entries.set(environmentId, entry)
     }
     const changed = applyOverlayPatchToEntry(
@@ -117,10 +101,9 @@ export class RemoteServerDesktopOverlayStore {
       windowKey,
       patch,
       isWindowLive,
-      preserveRemovedBrowserTab,
-      (worktreeId, groupId) => this.hasGroup?.(environmentId, worktreeId, groupId) ?? true
+      preserveRemovedBrowserTab
     )
-    if (isOverlayEntryEmpty(entry)) {
+    if (!entry.draftsInitialized && Object.keys(entry.byWindow).length === 0) {
       this.entries.delete(environmentId)
       this.mergedCache.delete(environmentId)
       return false

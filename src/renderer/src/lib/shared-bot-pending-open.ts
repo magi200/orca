@@ -17,7 +17,6 @@ import {
   readHostBots,
   subscribeToBotChanges
 } from './bot-catalog-snapshot'
-import { createListenerSet } from '../../../shared/collections/listener-set'
 
 /** How an agent's Home opens: `draft` for its composer; `current` false once the open is no longer
  *  wanted, as when the user went elsewhere while a remembered click was handing off. */
@@ -34,14 +33,14 @@ export type SharedBotPendingOpen = { hostId: ExecutionHostId; botId: string }
 let pending: SharedBotPendingOpen | null = null
 let pendingRevision = 0
 let stop: (() => void) | null = null
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 function set(next: SharedBotPendingOpen | null): void {
   pending = next
   if (next) {
     pendingRevision += 1
   }
-  listeners.notify()
+  listeners.forEach((listener) => listener())
 }
 
 /** Forgets the click: another page was chosen, or the agent opened. */
@@ -133,12 +132,13 @@ export function readSharedBotPendingOpenRevision(): number {
   return pendingRevision
 }
 
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
 export function useSharedBotPendingOpen(): SharedBotPendingOpen | null {
-  return useSyncExternalStore(
-    listeners.subscribe,
-    readSharedBotPendingOpen,
-    readSharedBotPendingOpen
-  )
+  return useSyncExternalStore(subscribe, readSharedBotPendingOpen, readSharedBotPendingOpen)
 }
 
 /** The bot a remembered click waits on, as its row shows it. */

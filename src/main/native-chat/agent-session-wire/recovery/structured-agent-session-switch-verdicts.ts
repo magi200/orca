@@ -181,13 +181,12 @@ export function createAccountSwitchVerdicts(
     id: string,
     turnItemId: string
   ): Promise<AccountSwitchVerdict | null> => {
-    const key = turnKey(id, turnItemId)
-    const cut = byTurn.has(key) ? null : await hooks.readCut(id).catch(() => null)
-    const existingKey = byTurn.get(key)
+    const existingKey = byTurn.get(turnKey(id, turnItemId))
     const existing = existingKey !== undefined ? entries.get(existingKey) : undefined
     if (existing) {
       return wait(existing)
     }
+    const cut = await hooks.readCut(id).catch(() => null)
     const matchesTurn = cut?.turnItemId === turnItemId || cut?.signedOut?.turnItemId === turnItemId
     if (!cut || !matchesTurn || !holdsEnd(id, cut)) {
       return null

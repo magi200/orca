@@ -2,7 +2,6 @@ import type { ClassifiedError } from '../../../shared/errors/classified-error'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../shared/github/repositories/repository-identity'
 import type { IssueInfo } from '../../../shared/github/pull-requests/pull-request-types'
 import type { IssueSourcePreference } from '../../../shared/repository/repo-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { mapIssueInfo } from '../api/github-read-response'
 import type { LocalGitExecOptions } from '../repositories/github-repository-identity'
 import {
@@ -147,7 +146,7 @@ export async function listIssues(
       items: data.map((d) => mapIssueInfo(d as Parameters<typeof mapIssueInfo>[0]))
     }
   } catch (err) {
-    const stderr = errorMessage(err)
+    const stderr = err instanceof Error ? err.message : String(err)
     return {
       items: [],
       error: classifyListIssuesError(stderr)

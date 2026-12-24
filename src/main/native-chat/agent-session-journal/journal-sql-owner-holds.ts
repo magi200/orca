@@ -1,8 +1,4 @@
 import type { Worker } from 'node:worker_threads'
-import {
-  retryableJournalSqlOpenFailure,
-  type JournalSqlWorkerHandle
-} from './journal-sql-owner-worker'
 import type { JournalSqlRequest, JournalSqlResponse } from './journal-sql-protocol'
 
 // Cover the first one-minute maintenance pass without closing and reopening the database.
@@ -87,7 +83,7 @@ export function isJournalSqlMutatingCommand(command: JournalSqlRequest['command'
 export type IdleStopHost = {
   canStop: () => boolean
   isBusy: () => boolean
-  currentWorker: () => JournalSqlWorkerHandle | undefined
+  currentWorker: () => { worker: Worker; exited: Promise<void> } | undefined
   sendClose: (worker: Worker) => Promise<unknown>
   onCloseError: (worker: Worker, exited: Promise<void>, error: unknown) => Promise<void>
 }
@@ -117,21 +113,6 @@ export class JournalSqlOwnerIdleController {
       return true
     }
     return false
-  }
-
-  /** A writer that failed to reopen was given no request, so the next one can start another. */
-  releaseFailedReopen(response: JournalSqlResponse): boolean {
-    const handle = this.host.currentWorker()
-    const cause = retryableJournalSqlOpenFailure(response)
-    if (!handle || !cause) {
-      return false
-    }
-    this.stoppingWorker = handle.worker
-    this.stopping = handle.exited.promise.then(() => {
-      this.stopping = undefined
-    })
-    handle.ready.reject(cause)
-    return true
   }
 
   clear(): void {
@@ -166,8 +147,7 @@ export class JournalSqlOwnerIdleController {
     if (!target) {
       return
     }
-    const { worker } = target
-    const exited = target.exited.promise
+    const { worker, exited } = target
     this.stoppingWorker = worker
     const run = (async () => {
       try {

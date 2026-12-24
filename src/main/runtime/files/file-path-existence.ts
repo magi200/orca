@@ -10,7 +10,6 @@ import {
   resolveRuntimePath
 } from '../../../shared/file-access/cross-platform-path'
 import { toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { isPathAbsentError } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { canonicalPathForArtifactComparison } from '../terminal/artifacts/artifact-integrity'
 import { normalizeLeadingSlashDrivePath } from '../terminal/terminal-file-path'
@@ -100,7 +99,7 @@ export async function readHostFilePathsExistence(
       if (isPathAbsentError(error) || isNonRetryableStatError(error)) {
         return { exists: false }
       }
-      return { error: errorMessage(error) }
+      return { error: error instanceof Error ? error.message : String(error) }
     }
   }
 

@@ -28,6 +28,8 @@ export const AUTOMATIC_ACCOUNT_SWITCH_OUTCOMES = [
 export const automaticAccountSwitchOutcomeSchema = lazyZodSchema(() =>
   z.enum(AUTOMATIC_ACCOUNT_SWITCH_OUTCOMES)
 )
+export type AutomaticAccountSwitchOutcome = z.infer<typeof automaticAccountSwitchOutcomeSchema>
+
 export const AUTOMATIC_ACCOUNT_SWITCH_SKIP_REASONS = [
   'no-other-account',
   'all-cooling-down',
@@ -39,6 +41,10 @@ export const AUTOMATIC_ACCOUNT_SWITCH_SKIP_REASONS = [
 export const automaticAccountSwitchSkipReasonSchema = lazyZodSchema(() =>
   z.enum(AUTOMATIC_ACCOUNT_SWITCH_SKIP_REASONS)
 )
+export type AutomaticAccountSwitchTelemetrySkipReason = z.infer<
+  typeof automaticAccountSwitchSkipReasonSchema
+>
+
 export const AUTOMATIC_ACCOUNT_SWITCH_FAILURE_CLASSES = [
   'threw',
   'select_failed',
@@ -145,6 +151,10 @@ export const automaticAccountSwitchContinuedSchema = lazyZodSchema(() =>
       }
     )
 )
+export type AutomaticAccountSwitchContinuedProps = z.infer<
+  typeof automaticAccountSwitchContinuedSchema
+>
+
 export const automaticAccountSwitchLimitReachedSchema = lazyZodSchema(() =>
   z
     .object({
@@ -155,6 +165,10 @@ export const automaticAccountSwitchLimitReachedSchema = lazyZodSchema(() =>
     })
     .strict()
 )
+export type AutomaticAccountSwitchLimitReachedProps = z.infer<
+  typeof automaticAccountSwitchLimitReachedSchema
+>
+
 export const AUTOMATIC_ACCOUNT_SWITCHING_SETTING_SOURCES = ['settings'] as const
 export const automaticAccountSwitchingSettingSourceSchema = lazyZodSchema(() =>
   z.enum(AUTOMATIC_ACCOUNT_SWITCHING_SETTING_SOURCES)
@@ -171,3 +185,6 @@ export const automaticAccountSwitchingSettingChangedSchema = lazyZodSchema(() =>
     })
     .strict()
 )
+export type AutomaticAccountSwitchingSettingChangedProps = z.infer<
+  typeof automaticAccountSwitchingSettingChangedSchema
+>

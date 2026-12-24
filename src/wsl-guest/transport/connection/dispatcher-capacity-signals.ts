@@ -2,7 +2,6 @@ import { DispatcherClientWriter } from '../writer/dispatcher-client-writer'
 import type { RelayClientSinkOptions, RelayClientWrite } from '../writer/dispatcher-writer-sink'
 import type { RelayClient } from './dispatcher-contract'
 import { RelayDispatcherClientLifecycle } from './dispatcher-client-lifecycle'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export abstract class RelayDispatcherCapacitySignals extends RelayDispatcherClientLifecycle {
   onLegacyPtyCapacity(listener: () => void): () => void {
@@ -105,7 +104,9 @@ export abstract class RelayDispatcherCapacitySignals extends RelayDispatcherClie
       try {
         listener()
       } catch (err) {
-        process.stderr.write(`[relay] Client capacity listener failed: ${errorMessage(err)}\n`)
+        process.stderr.write(
+          `[relay] Client capacity listener failed: ${err instanceof Error ? err.message : String(err)}\n`
+        )
       }
     }
   }

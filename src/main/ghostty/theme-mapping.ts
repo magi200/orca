@@ -69,7 +69,7 @@ function normalizeCatalogName(name: string): string {
 
 let catalogNamesByKey: Map<string, string> | null = null
 
-// Without a Ghostty install (Windows, or a config copied from another machine) OrcaVIP's own catalog is the only theme set left.
+// Without a Ghostty install (Windows, or a config copied from another machine) Orca's own catalog is the only theme set left.
 function findBuiltInThemeName(name: string): string | null {
   catalogNamesByKey ??= new Map(
     Object.keys(TERMINAL_THEME_CATALOG).map((catalogName) => [
@@ -147,22 +147,20 @@ async function resolveTheme(
   const themeDiff = mapGhosttyToOrca(colors).diff
   const terminal = ghosttyThemeTerminalColors(themeDiff.terminalColorOverrides ?? {})
   const dividerColor = themeDiff.terminalDividerColorDark
-  // A Ghostty theme OrcaVIP already ships selects the built-in instead of adding a same-named duplicate.
+  // A Ghostty theme Orca already ships selects the built-in instead of adding a same-named duplicate.
   if (builtIn && hasSamePalette(terminal, TERMINAL_THEME_CATALOG[builtIn])) {
     return { selection: builtIn, name: builtIn, dividerColor }
   }
   const fileName = normalizeTerminalThemeName(ghosttyThemeFileName(themeName))
-  // Ghostty's palette differs from OrcaVIP's same-named built-in, so the label tells the two apart.
+  // Ghostty's palette differs from Orca's same-named built-in, so the label tells the two apart.
   let name = builtIn ? `${fileName} (Ghostty)` : fileName
   // The ASCII slug can be identical for unrelated names. Match the saved name before allocating an id.
   const themes = [...claimedThemes.values(), ...existingThemes]
   const findTheme = (label: string): TerminalCustomTheme | undefined => {
     const key = label.normalize().toLowerCase()
-    const matches = themes.filter(
+    return themes.find(
       (theme) => theme.source === 'ghostty' && theme.name.normalize().toLowerCase() === key
     )
-    // Older imports could save two spellings of one name as separate themes.
-    return matches.find((theme) => theme.name === label) ?? matches[0]
   }
   let existing = findTheme(name)
   const claimed = claimedThemes.get(existing?.id ?? `ghostty:${normalizeTerminalThemeId(name)}`)
@@ -253,7 +251,7 @@ export async function importGhosttyTheme(
     }
   }
 
-  // A single Ghostty theme paints both appearances, which OrcaVIP expresses as the dark slot alone.
+  // A single Ghostty theme paints both appearances, which Orca expresses as the dark slot alone.
   if (!isPair && themeNames.dark !== undefined) {
     diff.terminalUseSeparateLightTheme = false
   } else if (isPair && themeNames.light !== undefined) {

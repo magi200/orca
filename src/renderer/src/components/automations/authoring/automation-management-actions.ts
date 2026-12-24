@@ -140,3 +140,5 @@ export function createAutomationManagementActions({
     confirmDeleteAutomation
   }
 }
+
+export type AutomationManagementActions = ReturnType<typeof createAutomationManagementActions>

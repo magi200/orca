@@ -6,16 +6,16 @@ import { openBotHostPageOrSay } from '@/lib/bot-host-page'
 import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-focus'
 import type { ConnectorBrowser } from '@/lib/connector-page-browser-policy'
 import type { Bot } from '../../../../../shared/bot-types'
-import { BotToolFinishSignIn } from '../tools/BotToolFinishSignIn'
-import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPicker'
-import { botToolSignInBrowserChoices, updateLine } from '../tools/bot-tool-sign-in-action'
+import { BotToolFinishSignIn } from '../BotToolFinishSignIn'
+import { ConnectorPageBrowserPicker } from '../ConnectorPageBrowserPicker'
+import { botToolSignInBrowserChoices, updateLine } from '../bot-tool-sign-in-action'
 import {
   openBotToolSignInPage,
   removeBotTool,
   botToolErrorMessage,
   useBotToolHostSignIn,
   useBotToolSignIn
-} from '../tools/bot-tools-client'
+} from '../bot-tools-client'
 import {
   BotAppBrowserWait,
   BotAppOutcome,
@@ -120,7 +120,7 @@ export function ToolSignIn({
   logo: React.ReactNode
   title: string
   onPaste: (paste: boolean) => void
-  /** OrcaVIP's own sign-in: a fresh one, since its page can't be opened twice. */
+  /** Orca's own sign-in: a fresh one, since its page can't be opened twice. */
   onOpenAgain?: (destination?: ConnectorBrowser) => void
   onEnded: (outcome: string | undefined) => void
   onClose: () => void
@@ -140,7 +140,7 @@ export function ToolSignIn({
       onEnded(outcome)
     }
   }, [active, outcome, onEnded])
-  // Once the page opens inside OrcaVIP's browser, step aside so this modal doesn't cover it.
+  // Once the page opens inside Orca's browser, step aside so this modal doesn't cover it.
   React.useEffect(() => {
     if (!routedUrl) {
       return

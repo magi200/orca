@@ -1,13 +1,18 @@
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
-import type { LinearFetchOptions, LinearSlice } from './linear-slice-contract'
+import type {
+  LinearFetchOptions,
+  LinearSlice,
+  LinearSliceGet,
+  LinearSliceSet
+} from './linear-slice-contract'
 import { patchLinearIssueCollectionCache } from './linear-cache'
+import './linear-issue-read'
 import { publishLinearIssuePatch } from './linear-issue-read-lifecycle'
 import { getLinearReadScope, canPublishLinearScopeCache } from './linear-slice-scope'
-import type { AppStoreGet, AppStoreSet } from '../../types'
 
 export function createLinearInvalidationActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: LinearSliceSet,
+  get: LinearSliceGet
 ): Pick<LinearSlice, 'invalidateLinearIssueLists' | 'patchLinearIssue'> {
   return {
     invalidateLinearIssueLists: (options?: Pick<LinearFetchOptions, 'sourceContext' | 'scope'>) => {

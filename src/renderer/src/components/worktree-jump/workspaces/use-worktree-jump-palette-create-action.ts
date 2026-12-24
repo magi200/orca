@@ -83,3 +83,5 @@ export function useWorktreeJumpPaletteCreateAction({
     setDialogElementFromNode
   }
 }
+
+export type WorktreeJumpPaletteCreateAction = ReturnType<typeof useWorktreeJumpPaletteCreateAction>
