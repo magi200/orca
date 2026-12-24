@@ -74,6 +74,8 @@ To bring changed patches to installed apps sooner, start a private revision: set
 - Try it first with `build-only`: `pretend_release` builds as any release, for example `v1.4.322+vip.1`, without touching the file.
 - The tag looks odd on purpose: OrcaVIP 1.4.322 ignores tags of prereleases, and takes the version from the update file.
 
+After a release, [`prove-published.yml`](.github/workflows/prove-published.yml) lets an earlier release update itself from GitHub on a throwaway machine.
+
 ### When a patch conflicts
 
 The issue names the patch, the files and the upstream version. In a clone with both remotes:

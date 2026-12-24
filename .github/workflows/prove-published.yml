@@ -1,0 +1,35 @@
+name: Prove the published update
+
+# Run by hand after a release: the release before it must find, download and install the new one from GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: Release that is installed first, for example v1.4.322
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+
+jobs:
+  update:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          gh release download $env:FROM --repo $env:GITHUB_REPOSITORY -p orcavip-windows-setup.exe -D previous
+          if ($LASTEXITCODE) { exit 1 }
+          $tag = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+          $version = node -e "import('./scripts/revision.mjs').then((m) => console.log(m.versionOf(process.argv[1])))" $tag
+          ./scripts/prove-published.ps1 -PreviousInstaller previous/orcavip-windows-setup.exe -Version $version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.from }}
