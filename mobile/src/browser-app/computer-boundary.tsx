@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { loadHosts } from '../host-catalog/host-store'
 import { publishPageHostProfile } from '../mobile-web-shell/bridge/page-lifecycle/page-host-profile'
@@ -8,7 +8,8 @@ import { OrcaQueryProvider } from '../query/orca-query-provider.web'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { RpcClientProvider } from '../transport/connection/client-context.web'
 import { useHostClient } from '../transport/connection/host-client-hooks'
-import { computerPage, type ComputerPage } from './computer-pages'
+import { RememberAppClients } from './app-clients'
+import { computerPage, computerRenames, type ComputerPage } from './computer-pages'
 
 /** Everything under it talks to one computer, over the connection the app already holds to it. */
 export function ComputerBoundary({
@@ -23,6 +24,7 @@ export function ComputerBoundary({
   const styles = useThemedStyles(stylesSheet)
   const shown = useRouteShown()
   const { client } = useHostClient(hostId)
+  const renames = useSyncExternalStore(computerRenames.subscribe, computerRenames.read)
   const [opened, setOpened] = useState<ComputerPage | null>(null)
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export function ComputerBoundary({
     return () => {
       stale = true
     }
-  }, [client, hostId])
+  }, [client, hostId, renames])
 
   // Plain functions read these, so they follow the computer on screen.
   useLayoutEffect(() => {
@@ -59,9 +61,11 @@ export function ComputerBoundary({
     return transparent ? null : <View style={styles.waiting} />
   }
   return (
-    <RpcClientProvider client={opened.page.client}>
-      <OrcaQueryProvider client={opened.queryClient}>{children}</OrcaQueryProvider>
-    </RpcClientProvider>
+    <RememberAppClients>
+      <RpcClientProvider client={opened.page.client}>
+        <OrcaQueryProvider client={opened.queryClient}>{children}</OrcaQueryProvider>
+      </RpcClientProvider>
+    </RememberAppClients>
   )
 }
 

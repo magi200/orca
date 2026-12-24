@@ -24,6 +24,26 @@ export type ComputerPage = {
 }
 
 const pages = new Map<string, ComputerPage>()
+const renameListeners = new Set<() => void>()
+let renames = 0
+
+export const computerRenames = {
+  read: () => renames,
+  subscribe: (listener: () => void) => {
+    renameListeners.add(listener)
+    return () => {
+      renameListeners.delete(listener)
+    }
+  }
+}
+
+/** A page is told its computer's name once, as it opens, so open ones start over with the new name. */
+export function computerRenamed(): void {
+  renames += 1
+  for (const listener of renameListeners) {
+    listener()
+  }
+}
 
 function initHostOf(host: HostProfile): BridgeInitHost {
   return {
@@ -40,7 +60,7 @@ function initHostOf(host: HostProfile): BridgeInitHost {
 /** Kept between visits, as the phone app keeps its pages, so a computer opens with its last screens. */
 export function computerPage(host: HostProfile, rpc: RpcClient, address: string): ComputerPage {
   const known = pages.get(host.id)
-  if (known?.rpc === rpc) {
+  if (known?.rpc === rpc && known.profile.personalName === initHostOf(host).personalName) {
     return known
   }
   known?.page.dispose()

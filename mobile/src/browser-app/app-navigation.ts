@@ -6,7 +6,7 @@ import type { ExpoLinkingOptions } from 'expo-router/build/getLinkingConfig'
 import {
   hostStackRouteHref,
   ITEM_ONLY_PARAM,
-  STANDALONE_SESSION_PARAM,
+  opensOverHostList,
   type HostStackRouteTarget
 } from '../navigation/host-stack-navigation'
 
@@ -66,7 +66,7 @@ export type AppNavigation = {
 }
 
 export type AppNavigator = AppNavigation & {
-  /** A chat opened from Home or a notification, its computer's list beneath unless it stands alone. */
+  /** A computer's screen opened from Home, settings or a notification, its list beneath where iOS puts it. */
   openTarget: (hostId: string, target: HostStackRouteTarget) => boolean
   topHostId: () => string | null
 }
@@ -83,8 +83,7 @@ function createAppNavigator(
       if (!stack?.key) {
         return false
       }
-      const alone =
-        target.params[STANDALONE_SESSION_PARAM] === '1' || target.params[ITEM_ONLY_PARAM] === '1'
+      const alone = !opensOverHostList(target) || target.params[ITEM_ONLY_PARAM] === '1'
       const href = hostTargetHref(target)
       const hrefs = alone ? [href] : [`/h/${encodeURIComponent(hostId)}`, href]
       return pushHost(container, linking, stack.key, hrefs)

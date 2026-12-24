@@ -9,6 +9,7 @@ export const BROWSER_ROUTES = {
   './notifications.tsx': { module: 'screens/notifications' },
   './account.tsx': { module: 'screens/account' },
   './about.tsx': { module: 'screens/about' },
+  './h/[hostId]/edit.tsx': { module: 'screens/edit-computer' },
   // A browser joins a computer by signing in or with a pairing link, not with the camera.
   './pair-scan.tsx': { module: 'screens/add-computer' },
   './pair.tsx': { module: 'screens/add-computer' },
