@@ -7,10 +7,10 @@ import {
 } from '../mobile-web-shell/browser-shell/browser-shell-pairing'
 import { randomSecureBytes } from '../platform/random-secure-bytes'
 import { encodeBase64Bytes } from '../transport/encryption/base64-byte-codec'
-import { appSession, reachComputer } from './app-session'
+import { appSession, checkSession, onSessionRead, reachComputer } from './app-session'
+import { eraseComputer, keepComputer, LISTED_KEY } from './computer-erasure'
 import { browserStorage } from './stand-ins/async-storage'
 
-const LISTED_KEY = 'browser-app:listed-computers'
 const RETRY_LINK_MS = 30_000
 const NO_KEY_TOKEN = 'not-linked-yet'
 
@@ -68,10 +68,11 @@ export async function syncComputers(): Promise<void> {
   const offered = offeredComputers()
   const listed = readListed()
   const catalog = await loadHostCatalog()
-  for (const host of catalog) {
-    if (!offered.some(({ hostId }) => hostId === host.id)) {
-      await removeHost(host.id)
-      listed.delete(host.id)
+  for (const hostId of new Set([...catalog.map(({ id }) => id), ...listed])) {
+    if (!offered.some((entry) => entry.hostId === hostId)) {
+      await removeHost(hostId)
+      listed.delete(hostId)
+      await eraseComputer(hostId, true)
     }
   }
   for (const entry of offered) {
@@ -95,6 +96,7 @@ export async function syncComputers(): Promise<void> {
       await save(entry, offer)
     }
     listed.add(entry.hostId)
+    keepComputer(entry.hostId)
   }
   writeListed(listed)
 }
@@ -110,9 +112,11 @@ export async function listAgain(hostId: string): Promise<void> {
   listed.delete(hostId)
   writeListed(listed)
   await syncComputers()
+  linkMissing?.()
 }
 
 const linking = new Set<string>()
+let linkMissing: (() => void) | null = null
 const renewedAt = new Map<string, number>()
 
 async function link(entry: Computer, renew: boolean, linked: (hostId: string) => void) {
@@ -130,24 +134,70 @@ async function link(entry: Computer, renew: boolean, linked: (hostId: string) =>
   }
 }
 
+/** Lists computers ticked since the last look, also one that was unticked and is back. */
+async function listNew(offered: readonly Computer[]): Promise<boolean> {
+  const listed = readListed()
+  const added = offered.filter(({ hostId }) => !listed.has(hostId))
+  if (added.length === 0) {
+    return false
+  }
+  await syncComputers()
+  // Where storage is refused they are never listed, and starting over would go on forever.
+  return added.some(({ hostId }) => readListed().has(hostId))
+}
+
 /** Keeps asking for the keys still missing, since a computer may be switched on later. */
 export function keepLinking(linked: (hostId: string) => void): () => void {
   const pass = () => {
     if (document.visibilityState !== 'visible') {
       return
     }
-    for (const entry of offeredComputers()) {
-      if (entry.computer !== null && readBrowserShellPairing(entry.computer) === null) {
-        void link(entry, false, linked)
+    // One was unticked: starting over erases it before any screen can show or save it again.
+    const offered = offeredComputers()
+    if ([...readListed()].some((id) => !offered.some(({ hostId }) => hostId === id))) {
+      window.location.reload()
+      return
+    }
+    void (async () => {
+      if (await listNew(offered)) {
+        // Open screens read the list only once.
+        window.location.reload()
+        return
       }
+      const catalog = await loadHostCatalog()
+      for (const entry of offered) {
+        // One the person took off the list stays without a key.
+        if (
+          entry.computer !== null &&
+          catalog.some(({ id }) => id === entry.hostId) &&
+          readBrowserShellPairing(entry.computer) === null
+        ) {
+          void link(entry, false, linked)
+        }
+      }
+    })()
+  }
+  linkMissing = pass
+  pass()
+  const timer = setInterval(() => {
+    pass()
+    if (document.visibilityState === 'visible') {
+      void checkSession()
+    }
+  }, RETRY_LINK_MS)
+  const stopReading = onSessionRead(pass)
+  const returned = () => {
+    if (document.visibilityState === 'visible') {
+      pass()
+      void checkSession()
     }
   }
-  pass()
-  const timer = setInterval(pass, RETRY_LINK_MS)
-  document.addEventListener('visibilitychange', pass)
+  document.addEventListener('visibilitychange', returned)
   return () => {
+    linkMissing = null
     clearInterval(timer)
-    document.removeEventListener('visibilitychange', pass)
+    stopReading()
+    document.removeEventListener('visibilitychange', returned)
   }
 }
 

@@ -19,6 +19,11 @@ export function browserHostIdOf(computer: string | null): string {
   return computer === null ? BROWSER_HOST_ID : `${BROWSER_HOST_ID}-${computer}`
 }
 
+/** Null for the computer that serves the page. */
+export function computerOfBrowserHost(hostId: string): string | null {
+  return hostId.startsWith(`${BROWSER_HOST_ID}-`) ? hostId.slice(BROWSER_HOST_ID.length + 1) : null
+}
+
 function storageKey(computer: string | null): string {
   return computer === null ? PAIRING_STORAGE_KEY : `${PAIRING_STORAGE_KEY}.${computer}`
 }

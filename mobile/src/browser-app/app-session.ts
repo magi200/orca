@@ -110,6 +110,12 @@ export async function enterApp(): Promise<AppSession> {
   }
   let login = state.session
   let home = readBrowserShellPairing()
+  if (login === null || home === null || home.publicKeyB64 !== state.publicKeyB64) {
+    // It was signed out while closed, so this is the first chance to erase what it kept.
+    await forgetEverything(false)
+  } else {
+    dropEndedKeys(login)
+  }
   while (login === null || home === null || home.publicKeyB64 !== state.publicKeyB64) {
     home = await askToSignIn(state.publicKeyB64)
     login = (await readStateUntilReached())?.session ?? null
@@ -118,11 +124,30 @@ export async function enterApp(): Promise<AppSession> {
   return current
 }
 
-async function forgetEverything(): Promise<void> {
-  await dropPushSubscription().catch(() => undefined)
+async function forgetEverything(final: boolean): Promise<void> {
   clearAllBrowserShellPairings()
-  browserStorage.eraseAll()
-  eraseBrowserShellDeviceStore()
+  browserStorage.eraseAll(final)
+  await eraseBrowserShellDeviceStore(final)
+  await dropPushSubscription().catch(() => undefined)
+}
+
+/** Unticking a computer ends its key for good, also when it is ticked again before this browser looks. */
+function dropEndedKeys(login: LoginSession): void {
+  for (const { id, linked } of login.computers) {
+    if (!linked) {
+      clearBrowserShellPairing(id)
+    }
+  }
+}
+
+const sessionListeners = new Set<() => void>()
+
+/** Called with each fresh answer about the sign-in. */
+export function onSessionRead(listener: () => void): () => void {
+  sessionListeners.add(listener)
+  return () => {
+    sessionListeners.delete(listener)
+  }
 }
 
 let lastCheck = 0
@@ -144,10 +169,14 @@ export async function checkSession(now = false): Promise<void> {
   }
   if (state.session !== null) {
     current = { ...current, login: state.session }
+    dropEndedKeys(state.session)
+    for (const listener of sessionListeners) {
+      listener()
+    }
     return
   }
   ended = true
-  await forgetEverything()
+  await forgetEverything(true)
   await askToSignIn(state.publicKeyB64, webLoginCopy('signedOut'))
   window.location.reload()
 }
@@ -159,7 +188,7 @@ export async function signOutHere(): Promise<boolean> {
     return false
   }
   ended = true
-  await forgetEverything()
+  await forgetEverything(true)
   window.location.assign('/mobile-web')
   return true
 }

@@ -1,3 +1,4 @@
+import { eraseComputer } from '../computer-erasure'
 import type { DeviceStore } from '../../device-store/device-store-contract'
 import { createBrowserShellDeviceStore } from '../../mobile-web-shell/browser-shell/browser-shell-device-store'
 
@@ -28,5 +29,5 @@ function createStore(): DeviceStore {
 
 export const processDeviceStore = (): DeviceStore => (store ??= createStore())
 export const startDeviceStore = (): void => {}
-export const wipeHostStore = (hostId: string): Promise<void> =>
-  processDeviceStore().wipeHost(hostId)
+/** The phone app's last step in removing a computer; here its key lies beside the rows. */
+export const wipeHostStore = (hostId: string): Promise<void> => eraseComputer(hostId, false)

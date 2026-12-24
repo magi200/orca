@@ -14,7 +14,10 @@ export type BrowserShellStorage = {
   read: (key: string) => string | null
   write: (key: string, value: string | null) => void
   keys: () => string[]
-  eraseAll: () => void
+  /** `final` when the page is about to leave: writes after it are refused. */
+  eraseAll: (final: boolean) => void
+  /** Drops every entry but `kept` that names `id`, in its key or its value. */
+  eraseNaming: (id: string, kept: string) => void
 }
 
 export function createBrowserShellStorage(store: Storage | null): BrowserShellStorage {
@@ -67,8 +70,15 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
       }
     },
     keys: ownKeys,
-    eraseAll: () => {
-      erased = true
+    eraseNaming: (id, kept) => {
+      for (const key of ownKeys()) {
+        if (key !== kept && (key.includes(id) || read(key)?.includes(id))) {
+          store?.removeItem(PAGE_KEY_PREFIX + key)
+        }
+      }
+    },
+    eraseAll: (final) => {
+      erased ||= final
       for (const key of ownKeys()) {
         store?.removeItem(PAGE_KEY_PREFIX + key)
       }
