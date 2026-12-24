@@ -35,7 +35,7 @@ export type RelayedWslListDeps = {
   ) => Promise<RuntimeRpcResponse<TResult>>
 }
 
-/** Only an Orca desktop relays its WSL hosts: a recipe VM or a server Orca deployed (over SSH or into
+/** Only an OrcaVIP desktop relays its WSL hosts: a recipe VM or a server OrcaVIP deployed (over SSH or into
  *  WSL) never does, so it is not asked, and its being offline says nothing about WSL hosts. */
 export function couldRelayWslHosts(environment: {
   source?: string

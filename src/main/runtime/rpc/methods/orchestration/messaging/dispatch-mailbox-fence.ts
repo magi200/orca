@@ -50,7 +50,7 @@ export function findCheckedDispatch(
         .find((dispatch) => dispatch.id === caller.named)
 }
 
-/** The mailbox of a Dispatch this same caller completed, here or for another Orca. */
+/** The mailbox of a Dispatch this same caller completed, here or for another OrcaVIP. */
 export function findCompletedDispatchMailbox(
   db: OrchestrationDb,
   caller: Parameters<typeof finishedWorkerDispatch>[1],

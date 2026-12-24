@@ -79,7 +79,7 @@ describe('inherited tools and name checks across agent configs', () => {
     writeJson(join(folder, 'rel-config.json'), { mcp: { base: off, custom: remote } })
     writeJson(join(folder, 'opencode.json'), { mcp: { docs: remote, projectOverride: off } })
     writeJson(join(folder, 'opencode.jsonc'), { mcp: { projectOverride: on } })
-    writeJson(join(folder, '.orca', 'bot-tools.json'), {
+    writeJson(join(folder, '.orcavip', 'bot-tools.json'), {
       servers: [{ name: 'own', url: 'https://own.example.com/mcp' }]
     })
     writeJson(join(root, 'shared-oc', 'opencode.json'), { mcp: { dirTool: remote } })

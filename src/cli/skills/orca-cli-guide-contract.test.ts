@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { SKILL_GUIDE_GET_HANDLER } from './skill-guide-get'
 
-// Agents load this text before any Orca command. Move detail to a page before raising it, but
+// Agents load this text before any OrcaVIP command. Move detail to a page before raising it, but
 // never drop a safety rule to fit: about 3,000 tokens.
 const MAX_CORE_CHARS = 12_000
 const GUIDES = resolve(__dirname, 'guides')
@@ -43,7 +43,7 @@ afterEach(() => vi.unstubAllEnvs())
 describe('orca-cli guide contract', () => {
   it('stays small as printed with every feature on', async () => {
     const core = await served(BOTH_ON)
-    expect(core).toMatch(/^# Orca CLI\n/)
+    expect(core).toMatch(/^# OrcaVIP CLI\n/)
     expect(core).not.toContain('host-capability')
     expect(core.length).toBeLessThanOrEqual(MAX_CORE_CHARS)
   })

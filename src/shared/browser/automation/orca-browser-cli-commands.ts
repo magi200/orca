@@ -120,7 +120,7 @@ const VALUE_FLAGS = [...CLI_GLOBAL_VALUE_FLAGS, 'page']
 
 export type OrcaBrowserCommand = {
   pageId: string | null
-  /** The command names another Orca, so activity on this one is not its own. */
+  /** The command names another OrcaVIP, so activity on this one is not its own. */
   selectsOtherHost: boolean
 }
 
