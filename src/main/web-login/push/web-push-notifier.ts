@@ -9,6 +9,7 @@ import {
 } from '../../../shared/notifications/mobile-push-alert'
 import { MOBILE_PUSH_SOURCES } from '../../../shared/notifications/mobile-push-contract'
 import { reserveNotificationCooldown } from '../../../shared/notifications/notification-burst-cooldown'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { WebPushMessage } from '../../../shared/web-login/web-login-contract'
 import type { WebLoginComputers } from '../web-login-computers'
 import type { WebLoginSession, WebLoginStore } from '../web-login-store'
@@ -20,18 +21,20 @@ const RETRY_MAX_MS = 5 * 60_000
 // The phone app's own default: quiet while someone is using the PC.
 const FILTER = { onlyWhenDesktopAway: true }
 
-const Alert = z.object({
-  type: z.literal('notification'),
-  source: z.enum(MOBILE_PUSH_SOURCES),
-  desktopAllowed: z.boolean().optional(),
-  desktopAway: z.boolean().optional(),
-  agentState: z.string().optional(),
-  worktreeId: z.string().optional(),
-  paneKey: z.string().optional(),
-  executionHost: z.string().optional(),
-  attentionKey: z.string().optional(),
-  notificationId: z.string().optional()
-})
+const Alert = lazyZodSchema(() =>
+  z.object({
+    type: z.literal('notification'),
+    source: z.enum(MOBILE_PUSH_SOURCES),
+    desktopAllowed: z.boolean().optional(),
+    desktopAway: z.boolean().optional(),
+    agentState: z.string().optional(),
+    worktreeId: z.string().optional(),
+    paneKey: z.string().optional(),
+    executionHost: z.string().optional(),
+    attentionKey: z.string().optional(),
+    notificationId: z.string().optional()
+  })
+)
 type Alert = z.infer<typeof Alert>
 
 type Watch = { stream: { close: () => void } | null; live: boolean; closed: boolean }

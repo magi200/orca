@@ -35,18 +35,24 @@ const SignIn = lazyZodSchema(() =>
     deviceName: z.string().max(200)
   })
 )
-const Proof = z.object({ deviceToken: z.string().min(1).max(200) })
-const LinkComputer = Proof.extend({ computer: z.string().min(1).max(200) })
-const Push = Proof.extend({
-  subscription: z
-    .object({
-      endpoint: z.string().max(2_000).refine(isPushServiceEndpoint),
-      // An uncompressed P-256 point and 16 random bytes, in base64url.
-      p256dh: z.string().regex(/^B[\w-]{86}$/),
-      auth: z.string().regex(/^[\w-]{22}$/)
-    })
-    .nullable()
-})
+const proof = () => ({ deviceToken: z.string().min(1).max(200) })
+const Proof = lazyZodSchema(() => z.object(proof()))
+const LinkComputer = lazyZodSchema(() =>
+  z.object({ ...proof(), computer: z.string().min(1).max(200) })
+)
+const Push = lazyZodSchema(() =>
+  z.object({
+    ...proof(),
+    subscription: z
+      .object({
+        endpoint: z.string().max(2_000).refine(isPushServiceEndpoint),
+        // An uncompressed P-256 point and 16 random bytes, in base64url.
+        p256dh: z.string().regex(/^B[\w-]{86}$/),
+        auth: z.string().regex(/^[\w-]{22}$/)
+      })
+      .nullable()
+  })
+)
 
 export type WebLoginApiOptions = {
   store: WebLoginStore
@@ -196,6 +202,7 @@ export class WebLoginApi {
       return
     }
     this.options.setPush(session, push.data.subscription)
+    await this.options.store.saved()
     json(response, 200, message.reply({ ok: true }))
   }
 
@@ -250,6 +257,8 @@ export class WebLoginApi {
     const browser = known !== null && store.knownBrowser(known) !== null ? known : mintSecret()
     store.addSession({ cookie, deviceId, name })
     store.rememberBrowser(browser)
+    // On disk before the browser relies on it.
+    await store.saved()
     setCookies(response, { [SESSION_COOKIE]: cookie, [KNOWN_BROWSER_COOKIE]: browser })
     json(response, 200, message.reply(grant))
   }

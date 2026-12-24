@@ -13,6 +13,7 @@ import {
   type PairedDesktopMobileOfferResult
 } from '../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
 import { parsePairingCode } from '../../shared/remote-runtime/pairing/pairing'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { WebLoginGrant } from '../../shared/web-login/web-login-contract'
 import {
   findRelayableEnvironment,
@@ -25,7 +26,9 @@ import {
 
 const CONNECT_TIMEOUT_MS = 10_000
 const MAX_QUEUED_BYTES = 4 * 1024 * 1024
-const RevokeReply = z.object({ status: z.enum(['revoked', 'not_found', 'cleanup_failed']) })
+const RevokeReply = lazyZodSchema(() =>
+  z.object({ status: z.enum(['revoked', 'not_found', 'cleanup_failed']) })
+)
 
 export type WebLoginComputers = {
   list(): Promise<{ id: string; name: string }[]>

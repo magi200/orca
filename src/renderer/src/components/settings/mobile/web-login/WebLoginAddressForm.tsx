@@ -52,7 +52,7 @@ export function WebLoginAddressForm({
         <Input
           id={`${id}-url`}
           type="url"
-          placeholder="https://orca.example.com"
+          placeholder={text('addressExample')}
           value={publicUrl}
           onChange={(event) => setPublicUrl(event.target.value)}
         />
