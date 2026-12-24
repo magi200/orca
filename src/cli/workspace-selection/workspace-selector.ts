@@ -82,7 +82,7 @@ export async function resolveCurrentWorktreeSelection(
   if (!selection) {
     throw new RuntimeClientError(
       'selector_not_found',
-      `No OrcaVIP workspace contains the current directory: ${resolvePath(cwd)}`
+      `No Orca workspace contains the current directory: ${resolvePath(cwd)}`
     )
   }
   return selection
@@ -158,7 +158,7 @@ export async function getBrowserWorktreeSelector(
   if (enclosing || isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
     return enclosing?.selector
   }
-  // An OrcaVIP terminal or chat knows its workspace; without this an unmanaged cwd lands in the focused one.
+  // An Orca terminal or chat knows its workspace; without this an unmanaged cwd lands in the focused one.
   return getCallerWorkspaceIds().length > 0
     ? selectCallerTerminalWorkspace(catalog, hostId)
     : await selectCallerChatWorkspace(catalog, hostId, client)

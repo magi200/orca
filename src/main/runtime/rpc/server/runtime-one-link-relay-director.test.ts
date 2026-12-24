@@ -176,7 +176,7 @@ describe('a desktop paired over Relay only, when its cell stops answering', () =
         clearRelayHostOfflineHolds('relay-link-test')
         host.link.reconnectNow()
         await expect(ask()).rejects.toMatchObject({
-          message: 'Could not connect to that computer. OrcaVIP will try again.'
+          message: 'Could not connect to that computer. Orca will try again.'
         })
       }
       expect(host.cellState.dialedAt).toHaveLength(dials)

@@ -210,7 +210,7 @@ export function injectHistoryEnv(
   cwd: string,
   options: { wslDistro?: string | null } = {}
 ): HistoryInjectionResult {
-  // Nested OrcaVIP launches inherit this value; clear it before any early return to prevent history leaks.
+  // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.
   delete spawnEnv.ORCA_HISTFILE
   dropInheritedOrcaFishHistory(spawnEnv)
   dropInheritedOrcaHistFile(spawnEnv)
@@ -228,7 +228,7 @@ export function injectHistoryEnv(
     return result
   }
 
-  // Preserve caller-provided history settings after dropping inherited OrcaVIP values.
+  // Preserve caller-provided history settings after dropping inherited Orca values.
   if (shell === 'fish' ? spawnEnv.fish_history : spawnEnv.HISTFILE) {
     return result
   }
@@ -272,7 +272,7 @@ export function injectWslFishHistoryEnv(
   worktreeId: string,
   wslDistro: string
 ): string | null {
-  // Drop inherited OrcaVIP sessions even when the caller did not run injectHistoryEnv first.
+  // Drop inherited Orca sessions even when the caller did not run injectHistoryEnv first.
   dropInheritedOrcaFishHistory(spawnEnv)
   if (spawnEnv.fish_history) {
     return null

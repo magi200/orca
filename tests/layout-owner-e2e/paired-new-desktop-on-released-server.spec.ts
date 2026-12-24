@@ -351,7 +351,7 @@ async function waitForWorkspacesListed(
 }
 
 test.describe('paired current desktop on released server: end-to-end journey', () => {
-  test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released OrcaVIP`)
+  test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released Orca`)
 
   test('connect, list workspaces, open/type terminals, reorder/split/close tabs, editor/browser tabs, sleep/wake, server restart, desktop restart', async ({
     testRepoPath

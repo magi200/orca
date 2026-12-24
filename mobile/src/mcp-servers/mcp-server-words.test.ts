@@ -24,7 +24,7 @@ describe('toggleMcpWorkspace', () => {
 
   it('agrees with isAllMcpWorkspaces when off only contains deleted/unseen workspaces', () => {
     const names = new Map([
-      ['orca', 'OrcaVIP'],
+      ['orca', 'Orca'],
       ['app', 'App']
     ])
     const allWithDeletedOff = { later: true, on: [], off: ['deleted-uuid'] }
@@ -73,7 +73,7 @@ describe('setMcpWorkspacesLater', () => {
 
 describe('mcpWorkspacesValue', () => {
   it('filters deleted workspace keys out of row subtitles', () => {
-    const names = new Map([['orca', 'OrcaVIP']])
+    const names = new Map([['orca', 'Orca']])
     expect(isAllMcpWorkspaces({ later: true, on: [], off: ['deleted-uuid'] }, names)).toBe(true)
     expect(
       mcpWorkspacesValue({ later: true, on: [], off: ['deleted-uuid'] }, names, plainT, 'en')
@@ -85,7 +85,7 @@ describe('mcpWorkspacesValue', () => {
         plainT,
         'en'
       )
-    ).toBe('OrcaVIP')
+    ).toBe('Orca')
     expect(
       mcpWorkspacesValue({ later: false, on: ['deleted-uuid'], off: [] }, names, plainT, 'en')
     ).toBe('None')

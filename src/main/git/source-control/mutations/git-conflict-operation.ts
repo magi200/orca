@@ -28,7 +28,7 @@ export async function detectConflictOperation(
 // Git's sequencer_get_last_command (sequencer.c): the todo's first command names the sequence.
 const SEQUENCER_TODO_COMMAND = /^[ \t\r\n]*(pick|p|revert)[ \t]/
 
-/** The paused operation that OrcaVIP must not move HEAD under, or null when none is paused. */
+/** The paused operation that Orca must not move HEAD under, or null when none is paused. */
 export async function readOperationInProgress(
   worktreePath: string,
   options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
@@ -119,12 +119,12 @@ export async function abortRebase(
   request: GitAbortOperationRequest = {}
 ): Promise<void> {
   const lifetime = trackGitOperationWriters(options, true)
-  // Queued Abort runs once in this worktree after any OrcaVIP operation already holding the lane.
+  // Queued Abort runs once in this worktree after any Orca operation already holding the lane.
   await runWithGitWorktreeOperationLock(
     worktreePath,
     options.signal,
     async () => {
-      // Checked inside the lane, so no OrcaVIP operation can start a new run between check and abort.
+      // Checked inside the lane, so no Orca operation can start a new run between check and abort.
       await assertOperationRunIdentity(worktreePath, 'rebase', request.expectedRunIdentity, options)
       return runWithGitReadCacheInvalidation(() =>
         gitExecFileAsync(['rebase', '--abort'], {

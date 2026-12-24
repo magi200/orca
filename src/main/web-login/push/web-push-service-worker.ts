@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
   let message = {};
   try { message = event.data.json(); } catch {}
   const target = message.target || {};
-  event.waitUntil(self.registration.showNotification(message.computerName || 'OrcaVIP', {
+  event.waitUntil(self.registration.showNotification(message.computerName || 'My Orca', {
     body: TEXT[message.kind] || TEXT.other,
     icon: '/mobile-web/icon-180.png',
     tag: [target.computer, target.worktreeId, target.paneKey].join('|'),

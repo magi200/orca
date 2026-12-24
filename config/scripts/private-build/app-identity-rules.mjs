@@ -48,9 +48,9 @@ export const RULES = [
   {
     name: 'product name',
     files: TEXT,
-    // Kept: request headers, the cloud bot's @handle, macOS helper apps, the terminal name agents know.
+    // Kept: request headers, the cloud bot's @handle, macOS helper apps, the terminal name agents know, a test's PC name.
     skip: /^src\/main\/orca-profiles\/managed-policy\//,
-    find: /(?<!X-|@|TERM_PROGRAM: '|TERM_PROGRAM: "|"name": ")\bOrca\b(?!\\{0,2}\.app\b| Computer Use| Menu Bar)/g,
+    find: /(?<!X-|@|TERM_PROGRAM: '|TERM_PROGRAM: "|"name": ")\bOrca\b(?!\\{0,2}\.app\b| Computer Use| Menu Bar|-Desktop')/g,
     to: product,
     min: 20000
   },

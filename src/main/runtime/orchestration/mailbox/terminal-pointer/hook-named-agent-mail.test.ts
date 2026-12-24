@@ -323,7 +323,7 @@ describe.skipIf(process.platform === 'win32')('mail for an agent only its hooks 
       expect(mail.delivered()).toBe(!scenario.held)
       expect((await mail.receipt)?.message ?? '').toBe(
         scenario.held
-          ? `Queued. ${mail.mailbox}'s terminal is running a program OrcaVIP does not type into; delivery waits until the agent is back at its prompt.`
+          ? `Queued. ${mail.mailbox}'s terminal is running a program Orca does not type into; delivery waits until the agent is back at its prompt.`
           : ''
       )
     } finally {
