@@ -518,6 +518,7 @@ module.exports = {
     'out/main/chunks/!(*.js)',
     'out/renderer/**',
     'out/mobile-web/**',
+    'out/mobile-browser/**',
     'resources/**'
   ],
   artifactBuildCompleted: async ({ file, arch, target }) => {

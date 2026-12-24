@@ -125,7 +125,7 @@ export async function installBrowserShell(): Promise<void> {
     onStorageWrite: storage.write,
     // A target outside this document opens as a new one; the server serves the page at every /h/ path.
     onNavigate: tabHistory.navigate,
-    serveNativeVerb: createBrowserNativeVerbs(storage.read, () => client),
+    serveNativeVerb: createBrowserNativeVerbs(storage.read, () => client, hostId),
     onExternalLink: openInNewTab,
     onHaptic: () => {
       navigator.vibrate?.(10)

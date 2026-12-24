@@ -1,0 +1,80 @@
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { View } from 'react-native'
+import { loadHosts } from '../host-catalog/host-store'
+import { publishPageHostProfile } from '../mobile-web-shell/bridge/page-lifecycle/page-host-profile'
+import { publishPageDeviceStore } from '../mobile-web-shell/bridge/page-storage/page-device-store'
+import { useRouteShown } from '../navigation/route-shown'
+import { OrcaQueryProvider } from '../query/orca-query-provider.web'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { RpcClientProvider } from '../transport/connection/client-context.web'
+import { useHostClient } from '../transport/connection/host-client-hooks'
+import { computerPage, type ComputerPage } from './computer-pages'
+
+/** Everything under it talks to one computer, over the connection the app already holds to it. */
+export function ComputerBoundary({
+  hostId,
+  transparent = false,
+  children
+}: {
+  hostId: string
+  transparent?: boolean
+  children: ReactNode
+}) {
+  const styles = useThemedStyles(stylesSheet)
+  const shown = useRouteShown()
+  const { client } = useHostClient(hostId)
+  const [opened, setOpened] = useState<ComputerPage | null>(null)
+
+  useEffect(() => {
+    if (!client) {
+      return
+    }
+    let stale = false
+    const open = async () => {
+      const profile = (await loadHosts()).find(({ id }) => id === hostId)
+      if (stale || !profile) {
+        return
+      }
+      const next = computerPage(profile, client, addressOnScreen(hostId))
+      await next.ready
+      if (!stale) {
+        publishComputer(next)
+        setOpened(next)
+      }
+    }
+    void open()
+    return () => {
+      stale = true
+    }
+  }, [client, hostId])
+
+  // Plain functions read these, so they follow the computer on screen.
+  useLayoutEffect(() => {
+    if (shown && opened) {
+      publishComputer(opened)
+    }
+  }, [shown, opened])
+
+  if (!opened) {
+    return transparent ? null : <View style={styles.waiting} />
+  }
+  return (
+    <RpcClientProvider client={opened.page.client}>
+      <OrcaQueryProvider client={opened.queryClient}>{children}</OrcaQueryProvider>
+    </RpcClientProvider>
+  )
+}
+
+const addressOnScreen = (hostId: string) =>
+  window.location.pathname.startsWith('/h/')
+    ? window.location.href
+    : `/h/${encodeURIComponent(hostId)}`
+
+function publishComputer({ store, profile }: ComputerPage): void {
+  publishPageDeviceStore(store)
+  publishPageHostProfile(profile)
+}
+
+const stylesSheet = themedStyleSheet((colors) => ({
+  waiting: { flex: 1, backgroundColor: colors.bgBase }
+}))

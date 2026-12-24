@@ -15,10 +15,8 @@ import {
   MOBILE_WEB_BROWSER_MANIFEST_PATH,
   MOBILE_WEB_BROWSER_PATH
 } from '../../../../../shared/mobile-web-bundle/mobile-web-browser-path'
-import {
-  loadBundledMobileWebBundle,
-  type BundledMobileWebBundle
-} from '../../methods/mobile-delivery/bundled-mobile-web-bundle'
+import { loadBrowserAppBundle } from '../../methods/mobile-delivery/browser-app-bundle'
+import type { BundledMobileWebBundle } from '../../methods/mobile-delivery/bundled-mobile-web-bundle'
 import { MOBILE_WEB_APP_ICONS_BASE64 } from './mobile-web-app-icons'
 
 const APP_NAME = 'My Orca'
@@ -238,5 +236,5 @@ function acceptsContentEncoding(request: IncomingMessage, coding: 'br' | 'gzip')
 
 /** The phone page rides along only where a browser client is served, so a listener without one stays 404. */
 export function withMobileWebPage(webClient: RequestListener): RequestListener {
-  return createMobileWebPageHandler(loadBundledMobileWebBundle, webClient)
+  return createMobileWebPageHandler(loadBrowserAppBundle, webClient)
 }

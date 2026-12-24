@@ -8,7 +8,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { WEB_LOGIN_DEVICE_CREATOR } from '../runtime/rpc/server/web-login-server-access'
 import { createMobileWebPageHandler } from '../runtime/rpc/transports/websocket/mobile-web-page-handler'
-import { loadBundledMobileWebBundle } from '../runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle'
+import { loadBrowserAppBundle } from '../runtime/rpc/methods/mobile-delivery/browser-app-bundle'
 import { createVapidKeys, type VapidKeys } from './push/web-push-encryption'
 import { WebPushNotifier } from './push/web-push-notifier'
 import { WebLoginApi } from './web-login-api'
@@ -147,7 +147,7 @@ export class WebLoginService {
       computerName,
       // The desktop's own web client is not served here: nothing but the phone page's public files.
       servePage: createMobileWebPageHandler(
-        loadBundledMobileWebBundle,
+        loadBrowserAppBundle,
         (_request, response) => response.writeHead(404).end(),
         { serviceWorker: true }
       ),

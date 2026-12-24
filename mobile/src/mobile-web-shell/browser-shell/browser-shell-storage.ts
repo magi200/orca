@@ -13,6 +13,7 @@ export type BrowserShellStorage = {
   readForInit: (hostId: string, routePathname: string) => PageStorageForInit
   read: (key: string) => string | null
   write: (key: string, value: string | null) => void
+  keys: () => string[]
   eraseAll: () => void
 }
 
@@ -24,6 +25,10 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
       return null
     }
   }
+  const ownKeys = () =>
+    Object.keys(store ?? {})
+      .filter((key) => key.startsWith(PAGE_KEY_PREFIX))
+      .map((key) => key.slice(PAGE_KEY_PREFIX.length))
   return {
     readForInit: (hostId, routePathname) => {
       const storage: Record<string, string> = {}
@@ -56,11 +61,10 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
         // A full or refused store loses this write, as a dropped bridge write would.
       }
     },
+    keys: ownKeys,
     eraseAll: () => {
-      for (const key of Object.keys(store ?? {})) {
-        if (key.startsWith(PAGE_KEY_PREFIX)) {
-          store?.removeItem(key)
-        }
+      for (const key of ownKeys()) {
+        store?.removeItem(PAGE_KEY_PREFIX + key)
       }
     }
   }

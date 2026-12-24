@@ -16,7 +16,6 @@ import { createBrowserShellDeviceStore } from './browser-shell-device-store'
 import { createBrowserShellMedia } from './browser-shell-media'
 import { createBrowserHostFileVerbs } from './browser-shell-host-files'
 import { browserMicrophoneEngine, hasBrowserMicrophone } from './browser-shell-microphone'
-import { documentHostId } from './browser-shell-pairing'
 
 // What a browser tab can do; every other grant a route declares is withheld so the page's own
 // missing-grant fallbacks take over (no shared agents or key rail here).
@@ -58,7 +57,8 @@ export function openInNewTab(url: string): void {
 
 export function createBrowserNativeVerbs(
   readStorage: (key: string) => string | null,
-  readClient: () => RpcClient | null
+  readClient: () => RpcClient | null,
+  hostId: string
 ): (verb: BridgeNativeVerb, params: unknown) => Promise<unknown> {
   const serveMedia = createBrowserShellMedia()
   const deviceStore = createBrowserShellDeviceStore()
@@ -73,7 +73,7 @@ export function createBrowserNativeVerbs(
     'native.storage.read': (params) => ({
       value: readStorage(storageReadParamsSchema.parse(params).key)
     }),
-    'native.store.rows': (params) => serveDeviceStoreVerb(deviceStore, documentHostId(), params),
+    'native.store.rows': (params) => serveDeviceStoreVerb(deviceStore, hostId, params),
     'native.link.open': (params) => {
       const target = readBridgeExternalLinkUrl(
         linkOpenParamsSchema.parse(params).url,

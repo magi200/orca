@@ -20,7 +20,7 @@ function committed(transaction: IDBTransaction): Promise<void> {
 }
 
 /** Keeps drafts and last-seen screens, so iOS closing the web app in the background loses neither. */
-export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'write'> {
+export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'write' | 'wipeHost'> {
   let opened: Promise<IDBDatabase> | null = null
   const database = () => {
     opened ??= (async () => {
@@ -89,6 +89,16 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
         opened = null
         return { written: false, refusal: 'unavailable' }
       }
+    },
+    wipeHost: async (hostId, tables = ['cache', 'draft']) => {
+      const transaction = (await database()).transaction(STORE, 'readwrite')
+      const done = committed(transaction)
+      for (const table of tables) {
+        transaction
+          .objectStore(STORE)
+          .delete(IDBKeyRange.bound([table, hostId], [table, hostId, []]))
+      }
+      await done
     }
   }
 }
