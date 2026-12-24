@@ -21,7 +21,7 @@ const OPENAI_SPEECH_TOKEN_FILE = 'openai-speech-token.enc'
 let cachedOpenAiSpeechApiKey: string | null = null
 
 function getOrcaDir(): string {
-  return join(homedir(), '.orcavip')
+  return join(homedir(), '.orca')
 }
 
 async function ensureOrcaDir(): Promise<void> {

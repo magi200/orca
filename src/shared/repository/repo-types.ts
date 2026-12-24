@@ -71,13 +71,13 @@ export type Repo = {
   defaultJiraProject?: JiraProjectReference | null
   /** Bind host/login only; resolve a short-lived gh token at spawn and inject into that child’s environment. */
   ghAccount?: GhAccountBinding
-  /** Controls OrcaVIP's fork-default-branch sync offer for repos with upstream metadata. */
+  /** Controls Orca's fork-default-branch sync offer for repos with upstream metadata. */
   forkSyncMode?: ForkSyncMode
-  /** Whether OrcaVIP pre-trusts this repo's worktrees for agents. Absent means undecided: desktop launches ask once. */
+  /** Whether Orca pre-trusts this repo's worktrees for agents. Absent means undecided: desktop launches ask once. */
   agentWorkspaceTrust?: AgentWorkspaceTrustDecision
-  /** Canonical identity for the repo remote OrcaVIP should use for provider-level grouping. */
+  /** Canonical identity for the repo remote Orca should use for provider-level grouping. */
   gitRemoteIdentity?: GitRemoteIdentity | null
-  /** Controls whether worktrees OrcaVIP did not create appear in the sidebar. */
+  /** Controls whether worktrees Orca did not create appear in the sidebar. */
   externalWorktreeVisibility?: ExternalWorktreeVisibility
   /** True when the repo predates hidden-by-default external worktrees. */
   externalWorktreeVisibilityLegacy?: boolean
@@ -87,7 +87,7 @@ export type Repo = {
   externalWorktreeInboxBaselinePaths?: string[]
   /** External worktree paths explicitly imported while global visibility stays hide. */
   importedExternalWorktreePaths?: string[]
-  /** Worktree paths removed from OrcaVIP without deleting their files; hidden until re-imported. */
+  /** Worktree paths removed from Orca without deleting their files; hidden until re-imported. */
   forgottenWorktreePaths?: string[]
   /** Opt-in repo policy for coding-agent scratch worktrees; absent means hide. */
   agentWorktreeVisibility?: ExternalWorktreeVisibility
@@ -115,7 +115,7 @@ export type Repo = {
   linkedFolderProjectId?: string
   /** Local row a WSL host now owns, kept for a downgrade; set only by the mover's retention pass. */
   orcadRetained?: OrcadRetainedMarker
-  /** Dictation terms used only in this repo, kept in OrcaVIP (on the repo's host), never in the checkout. */
+  /** Dictation terms used only in this repo, kept in Orca (on the repo's host), never in the checkout. */
   dictationTerms?: DictationTerm[]
   /** Browser profile new tabs in this repo use, on the repo's own host. Absent follows the Browser setting. */
   browserProfileId?: string

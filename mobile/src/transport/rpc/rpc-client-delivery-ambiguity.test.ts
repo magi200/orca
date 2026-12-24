@@ -228,7 +228,7 @@ describe('mobile rpc-client socket recovery', () => {
   it.each([false, true])(
     'resets resume backoff only for previously reachable Tailscale hosts (reachable: %s)',
     async (previouslyConnected) => {
-      const endpoint = 'ws://100.64.0.2:6868'
+      const endpoint = 'ws://100.64.0.2:6768'
       const client = previouslyConnected
         ? connectAuthenticated(endpoint).client
         : connect(endpoint, 'token', 'server-key')
@@ -250,7 +250,7 @@ describe('mobile rpc-client socket recovery', () => {
 
   it('keeps connect waiters alive and skips phantom retry logs when replacing a stale dial', async () => {
     const retryLogs: string[] = []
-    const client = connect('ws://100.64.0.2:6868', 'token', 'server-key', {
+    const client = connect('ws://100.64.0.2:6768', 'token', 'server-key', {
       onLog: (entry) => {
         if (entry.code === 'retry-scheduled') {
           retryLogs.push(entry.message)
@@ -290,8 +290,8 @@ describe('mobile rpc-client socket recovery', () => {
   })
 
   it('gives connected Tailscale sockets two 4s network-change probes while keeping LAN at one', async () => {
-    const tailnet = connectAuthenticated('ws://100.64.0.2:6868')
-    const lan = connectAuthenticated('ws://192.168.1.20:6868')
+    const tailnet = connectAuthenticated('ws://100.64.0.2:6768')
+    const lan = connectAuthenticated('ws://192.168.1.20:6768')
 
     tailnet.client.notifyForeground('network-change')
     lan.client.notifyForeground('network-change')

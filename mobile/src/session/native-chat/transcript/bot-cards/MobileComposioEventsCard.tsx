@@ -104,7 +104,7 @@ function ByHandSteps({
       <MobileGoogleSetupMuted
         text={t(
           'chat.botCards.composio.byHandDoneNote',
-          'OrcaVIP then turns on {{trigger}} and saves Composio’s signing secret.',
+          'Orca then turns on {{trigger}} and saves Composio’s signing secret.',
           { trigger: triggerName }
         )}
         fontScale={fontScale}
@@ -220,7 +220,7 @@ export function MobileComposioEventsCard({
             )
           : t(
               'chat.botCards.composio.eventsOneAddressNote',
-              'OrcaVIP turns on {{trigger}} for your sign-in. Your Composio project’s events come to OrcaVIP at one address, and each goes to the bot it’s for.',
+              'Orca turns on {{trigger}} for your sign-in. Your Composio project’s events come to Orca at one address, and each goes to the bot it’s for.',
               { trigger: trigger.name }
             )
       }

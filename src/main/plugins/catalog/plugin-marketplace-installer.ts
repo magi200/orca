@@ -129,7 +129,7 @@ export class PluginMarketplaceInstaller {
         ...(images ? { images } : {}),
         ...(vmRecipeIdentities !== undefined ? { vmRecipeIdentities } : {}),
         ...(moved ? { repositoryMoved: true as const } : {}),
-        // Why: the update review links history there; OrcaVIP's community mirror has no branches.
+        // Why: the update review links history there; Orca's community mirror has no branches.
         ...(authorRepository ? { authorRepository } : {})
       }
     } finally {
@@ -155,7 +155,7 @@ export class PluginMarketplaceInstaller {
         ok: false,
         error: listing.blockedByKillList?.team
           ? blockedReason
-          : `plugin is blocked by OrcaVIP's safety list: ${blockedReason}`
+          : `plugin is blocked by Orca's safety list: ${blockedReason}`
       }
     }
     const incompatible = this.releaseCompatibilityError(listing)

@@ -1,4 +1,4 @@
-// Setting up a bot in Slack where one approval of OrcaVIP serves the whole workspace (the cloud's `viaOrca`):
+// Setting up a bot in Slack where one approval of Orca serves the whole workspace (the cloud's `viaOrca`):
 // what the desktop and the phone do next. Without such a workspace, all of it says today's way.
 import {
   slackTeamState,
@@ -10,7 +10,7 @@ import {
 
 type SlackOrcaWorkspace = NonNullable<ConnectorBotSlackStateResponse['viaOrca']>[number]
 
-/** Slack asks about OrcaVIP, once for the workspace. */
+/** Slack asks about Orca, once for the workspace. */
 export type SlackOrcaStep = {
   kind: 'orca'
   teamId: string
@@ -22,11 +22,11 @@ export type SlackOrcaStep = {
   /** Getting a new link. */
   busy?: true
 }
-/** OrcaVIP adds the bot, with nothing to press in Slack. */
+/** Orca adds the bot, with nothing to press in Slack. */
 export type SlackAddingStep = { kind: 'adding'; teamId: string }
-/** Slack's answer to adding the bot got lost: the person looks in Slack, then OrcaVIP tries again. */
+/** Slack's answer to adding the bot got lost: the person looks in Slack, then Orca tries again. */
 type LostStep = { kind: 'uncertain'; teamId: string }
-/** OrcaVIP is allowed there, yet Slack wants this bot approved by itself, as today. */
+/** Orca is allowed there, yet Slack wants this bot approved by itself, as today. */
 type OwnApprovalStep = { kind: 'prepare'; teamId: string; update: false; ownApproval: true }
 
 const ADDING_POLL_MS = 3_000
@@ -48,7 +48,7 @@ export function slackOrcaWorkspace(
 ): SlackOrcaWorkspace | null {
   const found = state.viaOrca?.find((entry) => {
     const app = slackTeamState(state, entry.teamId).state
-    // A bot with its own app goes on with that one, unless OrcaVIP is adding it right now.
+    // A bot with its own app goes on with that one, unless Orca is adding it right now.
     const open = app === 'not_created' || (app === 'created' && entry.step === 'adding')
     const left = entry.step === 'waiting' || entry.step === 'adding'
     return open && (teamId === undefined ? left : entry.teamId === teamId)
@@ -56,7 +56,7 @@ export function slackOrcaWorkspace(
   return found ?? null
 }
 
-/** Workspaces to offer: `known` ones first, then any other where OrcaVIP is allowed. */
+/** Workspaces to offer: `known` ones first, then any other where Orca is allowed. */
 export function slackSetupTeamIds(
   state: ConnectorBotSlackStateResponse,
   known: readonly string[]
@@ -70,7 +70,7 @@ export function slackOrcaStart(
   state: ConnectorBotSlackStateResponse,
   teamId: string
 ): SlackOrcaStep | SlackAddingStep | LostStep | null {
-  // While OrcaVIP still adds the bot it reads the same way, so only once that ended.
+  // While Orca still adds the bot it reads the same way, so only once that ended.
   const ended = state.viaOrca?.some((entry) => entry.teamId === teamId && entry.step === 'ready')
   // grant_expired: the same, for someone who never needed a token.
   if (ended && ['uncertain', 'grant_expired'].includes(slackTeamState(state, teamId).state)) {
@@ -86,7 +86,7 @@ export function slackOrcaStart(
     : { kind: 'orca', teamId: id, teamName, already: step === 'allow', link: null }
 }
 
-/** What a setup waiting for OrcaVIP's approval shows on the newest state; adding: send it again. */
+/** What a setup waiting for Orca's approval shows on the newest state; adding: send it again. */
 export function slackOrcaShown(
   step: SlackOrcaStep,
   state: ConnectorBotSlackStateResponse | null
@@ -101,12 +101,12 @@ export function slackOrcaShown(
   return slackTeamState(state, step.teamId).state === 'created' ? ownApproval(step.teamId) : step
 }
 
-/** A refusal's reason that is OrcaVIP's own limit on bots it adds; connecting only this one still works. */
+/** A refusal's reason that is Orca's own limit on bots it adds; connecting only this one still works. */
 export function slackOrcaLimit(reason: string | undefined): boolean {
   return reason === 'too_many_new_bots' || reason === 'too_many_bots'
 }
 
-/** Sends a setup until it settles: again while OrcaVIP adds this bot, or another one before it. The next
+/** Sends a setup until it settles: again while Orca adds this bot, or another one before it. The next
  *  step, or today's link to open; null once `current` says nobody waits for it. */
 export async function settleSlackSetup(
   teamId: string,

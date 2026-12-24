@@ -82,7 +82,7 @@ async function prepareSocket(runtimeDir: string, protocol: number): Promise<stri
 async function makeProfile() {
   const userDataPath = await realpath(await mkdtemp(join(tmpdir(), 'orcad-stage-')))
   cleanups.push(() => rm(userDataPath, { recursive: true, force: true }))
-  const remoteRoot = join(userDataPath, '.orcavip-remote')
+  const remoteRoot = join(userDataPath, '.orca-remote')
   const runtimeDir = daemonRuntimeDirFor(userDataPath)
   await mkdir(join(remoteRoot, 'runtimes'), { recursive: true })
   await mkdir(runtimeDir, { recursive: true })
@@ -220,7 +220,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const alias = join(await realpath(await mkdtemp(join(tmpdir(), 'orcad-alias-'))), 'data')
     cleanups.push(() => rm(dirname(alias), { recursive: true, force: true }))
     await symlink(profile.userDataPath, alias)
-    await profile.daemon(9001, join(alias, '.orcavip-remote', `orcad-${A}`, 'daemon-entry.js'))
+    await profile.daemon(9001, join(alias, '.orca-remote', `orcad-${A}`, 'daemon-entry.js'))
 
     await profile.gc()
 
@@ -233,7 +233,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     const alias = join(await realpath(await mkdtemp(join(tmpdir(), 'orcad-alias-'))), 'data')
     cleanups.push(() => rm(dirname(alias), { recursive: true, force: true }))
     await symlink(profile.userDataPath, alias)
-    await profile.daemon(9001, join(alias, '.orcavip-remote', `orcad-${A}`, 'daemon-entry.js'))
+    await profile.daemon(9001, join(alias, '.orca-remote', `orcad-${A}`, 'daemon-entry.js'))
     await rm(join(profile.slotDir(A), 'daemon-entry.js'))
 
     await profile.gc()

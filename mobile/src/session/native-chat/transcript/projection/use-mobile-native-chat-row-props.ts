@@ -57,7 +57,7 @@ export type MobileNativeChatRowProps = Omit<MobileNativeChatTurnRow, 'opensTurn'
   previousTodoWrite: NativeChatToolCallBlock | undefined
   previousUpdatePlan: NativeChatToolCallBlock | undefined
   unsentNotice: string | undefined
-  /** The unsent notice is one only a newer OrcaVIP on the chat's computer fixes. */
+  /** The unsent notice is one only a newer Orca on the chat's computer fixes. */
   unsentHostUpdate: boolean
   receipt: NativeChatResolvedPrompt | undefined
   awaiting: boolean

@@ -42,7 +42,7 @@ type SetupMount = {
 export function useBotSlackSetup(
   bot: Bot,
   teamId: string | undefined,
-  /** Slack's page opened in OrcaVIP's browser, behind the dialog. */
+  /** Slack's page opened in Orca's browser, behind the dialog. */
   onStepAside?: () => void,
   returningToTokenForm = false
 ) {
@@ -275,7 +275,7 @@ export function useBotSlackSetup(
     step.kind === 'waiting' ? step.returnUrl : null,
     step.kind === 'orca' ? step : null
   )
-  // Only a wait for OrcaVIP's approval reads more of the state than the outcome.
+  // Only a wait for Orca's approval reads more of the state than the outcome.
   const slack = step.kind === 'orca' && view.status === 'ready' ? view.slack : null
   // One object per outcome: callers keep the shown step across renders (the outage hook's state).
   const shown = useMemo(

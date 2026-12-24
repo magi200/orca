@@ -1,5 +1,5 @@
-// The agents shared with this OrcaVIP account: found on OrcaVIP Cloud, paired over OrcaVIP Relay, and reached by
-// the window as hosts of their own. A message to a host that is away is held in OrcaVIP Cloud.
+// The agents shared with this Orca account: found on Orca Cloud, paired over Orca Relay, and reached by
+// the window as hosts of their own. A message to a host that is away is held in Orca Cloud.
 import type { SharedBotHostFailures } from './shared-bot-host-failures'
 import {
   SHARED_HOSTS_HOLD_WHILE_AWAY,
@@ -41,9 +41,9 @@ const SHARES_LIST_WAIT_MS = 5000
 export type SharedBotHostsDeps = Partial<Pick<SharedBotReadPaceDeps, 'invites' | 'random'>> & {
   userDataPath: string
   cloud: () => SharedBotsCloud | null
-  /** The signed-in OrcaVIP account the cloud is read as; null signed out. */
+  /** The signed-in Orca account the cloud is read as; null signed out. */
   account: () => string | null
-  /** OrcaVIP Cloud's connector origin, for this computer's phones; null without a cloud. */
+  /** Orca Cloud's connector origin, for this computer's phones; null without a cloud. */
   connectorOrigin?: () => string | null
   publish: (state: SharedBotHostsState) => void
   failures?: SharedBotHostFailures

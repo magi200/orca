@@ -21,10 +21,10 @@ export type PtyManagementMacTccAttributionHealth = 'intact' | 'severed' | 'unkno
 
 export type PtyManagementDaemonCwdClass = DaemonPtyCwdClass
 
-// Access a fresh daemon would get: allowed needs restart; denied needs renewed OrcaVIP permission.
+// Access a fresh daemon would get: allowed needs restart; denied needs renewed Orca permission.
 export type PtyManagementFreshDaemonAccess = 'allowed' | 'denied' | 'unknown'
 
-// The daemon cannot read a folder OrcaVIP can.
+// The daemon cannot read a folder Orca can.
 export type PtyManagementFolderAccessMismatch = {
   /** Opaque per-daemon digest used to latch the notice, never a path. */
   daemonScope: string

@@ -300,6 +300,11 @@ export function getRegisteredLauncherPath(
     `'resources', 'bin', 'orca.exe'`,
     `'resources', 'agent-bin', 'orca.exe'`
   ),
+  at(
+    'config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs',
+    '<title>Orca</title>',
+    `<title>${product}</title>`
+  ),
 
   // Started from official Orca's terminal, this app must not pass on that terminal's identity.
   at(

@@ -534,7 +534,7 @@ if (shouldSmoke) {
     await new Promise((resolveSmoke, rejectSmoke) => {
       const child = spawn(orcadBinPath, ['--port', '0', '--json', '--no-pairing'], {
         cwd: isolatedCwd,
-        env: { ...process.env, ORCAVIP_USER_DATA: userDataDir },
+        env: { ...process.env, ORCA_USER_DATA: userDataDir },
         stdio: ['ignore', 'pipe', 'pipe']
       })
       let stdout = ''

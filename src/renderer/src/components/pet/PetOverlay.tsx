@@ -221,7 +221,7 @@ export function PetOverlay(): React.JSX.Element {
   const reducedMotion = usePrefersReducedMotion()
   const { url, sprite, detected } = usePetUrl()
   const size = useAppStoreKey('petSize')
-  // Why: `orca plugin shot` keeps OrcaVIP's floating overlays out of the picture.
+  // Why: `orca plugin shot` keeps Orca's floating overlays out of the picture.
   const capturing = usePluginViewCaptureStore((s) => s.capturing)
 
   const { preferredPosition, position, moveTo } = usePetOverlayPosition(size)

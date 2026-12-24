@@ -102,7 +102,7 @@ export function MobileGoogleSetupConnectCard({
         <MobileGoogleSetupOnComputer
           text={t(
             'chat.botCards.google.connect.onComputer',
-            'Sign in to Google in OrcaVIP on your computer.'
+            'Sign in to Google in Orca on your computer.'
           )}
           fontScale={fontScale}
         />

@@ -32,7 +32,7 @@ export type ConvertedWorktreeLinkDeps = Omit<WslDriveProjectRepairDeps, 'getProj
   worktreeLinkIo?: WorktreeLinkIo
 }
 
-/** OrcaVIP's Git already runs on Windows while terminals stay in WSL. */
+/** Orca's Git already runs on Windows while terminals stay in WSL. */
 export function projectRunsWindowsGit(
   project: Pick<Project, 'localWindowsRuntimePreference'>
 ): boolean {

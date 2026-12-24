@@ -29,7 +29,7 @@ function runtimeStatusLabel(state: RuntimeHostConnectionState, t: Translate = tr
     case 'runtime-unavailable':
       return t(
         'auto.components.status.bar.SshStatusSegment.runtime_unavailable_transport_up',
-        'OrcaVIP unavailable'
+        'Orca unavailable'
       )
     case 'workspace-window-closed':
       return t(
@@ -106,22 +106,22 @@ function runtimeFailureSummary(
     case 'runtime-unavailable':
       return t(
         'auto.components.status.bar.RuntimeHostStatusRow.runtime_unavailable',
-        'SSH transport is connected, but the OrcaVIP runtime is unavailable'
+        'SSH transport is connected, but the Orca runtime is unavailable'
       )
     case 'checking':
       return t(
         'auto.components.status.bar.RuntimeHostStatusRow.checking_host',
-        'OrcaVIP is checking whether this host is reachable'
+        'Orca is checking whether this host is reachable'
       )
     case 'reconnecting':
       return t(
         'auto.components.status.bar.RuntimeHostStatusRow.restoring_connection',
-        'OrcaVIP is trying to restore the connection'
+        'Orca is trying to restore the connection'
       )
     case 'disconnected':
       return t(
         'auto.components.status.bar.RuntimeHostStatusRow.host_unreachable',
-        'OrcaVIP isn’t reachable on this host'
+        'Orca isn’t reachable on this host'
       )
   }
 }
@@ -136,12 +136,12 @@ function runtimeFailureExplanation(
   if (state === 'runtime-unavailable') {
     return t(
       'auto.components.status.bar.RuntimeHostStatusRow.runtime_unavailable_explanation',
-      'The remote host may still be running; only the OrcaVIP runtime connection is unavailable.'
+      'The remote host may still be running; only the Orca runtime connection is unavailable.'
     )
   }
   return t(
     'auto.components.status.bar.RuntimeHostStatusRow.contact_note',
-    'The host may still be running; only the OrcaVIP connection is unavailable.'
+    'The host may still be running; only the Orca connection is unavailable.'
   )
 }
 

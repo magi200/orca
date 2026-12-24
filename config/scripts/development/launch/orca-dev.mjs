@@ -28,14 +28,14 @@ if (!existsSync(cliEntry)) {
 }
 
 // Why: target the profile this checkout's `pnpm dev` uses (per-worktree in linked worktrees).
-process.env.ORCAVIP_USER_DATA_PATH = resolveDevCliUserDataPath({ repoRoot })
+process.env.ORCA_USER_DATA_PATH = resolveDevCliUserDataPath({ repoRoot })
 // Why: runtimes started by `orca-dev open`/`serve` export their owning checkout to sessions.
 process.env.ORCA_DEV_REPO_ROOT = canonicalizeFilesystemPath(repoRoot)
 const hadSessionCliCommand = Boolean(process.env.ORCA_CLI_COMMAND)
 // Why: in a session this is easy to mistake for the session's own CLI; stderr keeps stdout parseable.
 if (hadSessionCliCommand) {
   console.error(
-    `orca-dev: running this checkout's dev build on profile ${sanitizeTerminalText(process.env.ORCAVIP_USER_DATA_PATH)}, not this session's CLI (ORCA_CLI_COMMAND=${sanitizeTerminalText(process.env.ORCA_CLI_COMMAND)})`
+    `orca-dev: running this checkout's dev build on profile ${sanitizeTerminalText(process.env.ORCA_USER_DATA_PATH)}, not this session's CLI (ORCA_CLI_COMMAND=${sanitizeTerminalText(process.env.ORCA_CLI_COMMAND)})`
   )
 }
 // Why: custom dev profiles do not necessarily contain "orca-dev" in their path; carry explicit provenance into the CLI.
@@ -53,7 +53,7 @@ const cliArgs = process.argv.slice(2)
 // read-only and subcommand runs must not repoint another checkout's profile shims.
 prepareDevCliTerminalWrappers({
   repoRoot,
-  userDataPath: process.env.ORCAVIP_USER_DATA_PATH,
+  userDataPath: process.env.ORCA_USER_DATA_PATH,
   electronExecutable: resolvedElectronExecutable,
   writeUserDataBin: isRuntimeStartingDevCliCommand(cliArgs)
 })
@@ -64,7 +64,7 @@ prepareDevCliTerminalWrappers({
 if (hadSessionCliCommand && process.platform !== 'win32') {
   process.env.ORCA_CLI_COMMAND = ensurePosixDevCliReplayShim({
     repoRoot,
-    userDataPath: process.env.ORCAVIP_USER_DATA_PATH,
+    userDataPath: process.env.ORCA_USER_DATA_PATH,
     electronExecutable: resolvedElectronExecutable
   })
 }

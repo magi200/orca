@@ -90,7 +90,7 @@ export type MobileApi = {
       keyFingerprint?: string
     }[]
   }>
-  /** `stillSignedIn`: a phone signed in to OrcaVIP is off this computer, but not signed out yet. */
+  /** `stillSignedIn`: a phone signed in to Orca is off this computer, but not signed out yet. */
   revokeDevice: (args: {
     deviceId: string
   }) => Promise<{ revoked: boolean; alreadyRevoked?: boolean; stillSignedIn?: true }>

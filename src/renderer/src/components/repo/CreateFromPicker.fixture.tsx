@@ -4,7 +4,7 @@ import { CreateFromPicker } from './CreateFromPicker'
 const repo = {
   id: 'branch-snapshot-fixture',
   path: '/repo',
-  displayName: 'OrcaVIP',
+  displayName: 'Orca',
   badgeColor: '',
   addedAt: 0
 }

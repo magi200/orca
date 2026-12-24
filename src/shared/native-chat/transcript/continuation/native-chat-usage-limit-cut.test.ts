@@ -16,7 +16,7 @@ import {
 // A long turn's own turn row sits below the hydrated tail; only the host's latestTurn names it.
 const TURN = 'turn-long'
 
-/** A usage-limited turn completes with a failure; an OrcaVIP stop interrupts it with no verdict. */
+/** A usage-limited turn completes with a failure; an Orca stop interrupts it with no verdict. */
 function latestTurn(
   end: 'failure' | 'interruption',
   turnId: string = TURN
@@ -91,7 +91,7 @@ describe('cuts of a turn whose turn row predates the loaded tail', () => {
     expect(latestNativeChatUsageLimitCut(items, [])).toBeNull()
   })
 
-  it('reads the OrcaVIP-stop cut from the host latestTurn', () => {
+  it('reads the Orca-stop cut from the host latestTurn', () => {
     expect(
       latestNativeChatOrcaStopCut(tail(orcaStopRow), [], undefined, latestTurn('interruption'))
     ).toEqual({ turnItemId: TURN, cause: 'update' })

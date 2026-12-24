@@ -78,12 +78,12 @@ function buildPosixDevCliWrapper({ userDataPath, electronExecutable, cliPath, la
   const cliCommandLine = launcherPath
     ? `export ORCA_CLI_COMMAND=${quotePosixShell(launcherPath)}\n`
     : ''
-  return `#!/usr/bin/env bash\nexport ORCAVIP_USER_DATA_PATH=${quotePosixShell(userDataPath)}\nexport ORCA_DEV_CLI_INVOCATION=1\n${cliCommandLine}export ORCA_APP_EXECUTABLE=${quotePosixShell(electronExecutable)}\nexport ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nexec node ${quotePosixShell(cliPath)} "$@"\n`
+  return `#!/usr/bin/env bash\nexport ORCA_USER_DATA_PATH=${quotePosixShell(userDataPath)}\nexport ORCA_DEV_CLI_INVOCATION=1\n${cliCommandLine}export ORCA_APP_EXECUTABLE=${quotePosixShell(electronExecutable)}\nexport ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nexec node ${quotePosixShell(cliPath)} "$@"\n`
 }
 
 function refreshStalePosixDevShim(content, launcherPath) {
   const isDevShim =
-    /^export ORCAVIP_USER_DATA_PATH=/m.test(content) &&
+    /^export ORCA_USER_DATA_PATH=/m.test(content) &&
     (/^export ORCA_DEV_CLI_INVOCATION=1$/m.test(content) ||
       content.includes('ELECTRON_RUN_AS_NODE=1 exec '))
   if (!isDevShim) {
@@ -144,7 +144,7 @@ export function prepareDevCliTerminalWrappers({
   }
 
   if (platform === 'win32') {
-    const wrapperContent = `@echo off\r\nset "ORCAVIP_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"\r\nset "ORCA_DEV_CLI_INVOCATION=1"\r\nset "ORCA_APP_EXECUTABLE=${escapeWindowsBatchValue(electronExecutable)}"\r\nset "ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1"\r\nnode "${escapeWindowsBatchValue(cliPath)}" %*\r\n`
+    const wrapperContent = `@echo off\r\nset "ORCA_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"\r\nset "ORCA_DEV_CLI_INVOCATION=1"\r\nset "ORCA_APP_EXECUTABLE=${escapeWindowsBatchValue(electronExecutable)}"\r\nset "ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1"\r\nnode "${escapeWindowsBatchValue(cliPath)}" %*\r\n`
     for (const targetDir of targetDirs) {
       for (const commandName of ['orca-dev.cmd', 'orca.cmd']) {
         writeFileSync(path.join(targetDir, commandName), wrapperContent, 'utf8')

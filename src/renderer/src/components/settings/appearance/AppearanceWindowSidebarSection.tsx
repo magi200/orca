@@ -313,7 +313,7 @@ export function AppearanceWindowSidebarSection({
               <SearchableSetting
                 title={t(
                   'auto.components.settings.AppearancePane.d2b4ddbea0',
-                  'Show OrcaVIP Mobile button'
+                  'Show Orca Mobile button'
                 )}
                 description={sidebarEntries[2]?.description}
                 keywords={sidebarEntries[2]?.keywords}
@@ -321,12 +321,12 @@ export function AppearanceWindowSidebarSection({
                 <SettingsSwitchRow
                   label={t(
                     'auto.components.settings.AppearancePane.d2b4ddbea0',
-                    'Show OrcaVIP Mobile button'
+                    'Show Orca Mobile button'
                   )}
                   // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
                   description={t(
                     'auto.components.settings.AppearancePane.61d842eca0',
-                    'OrcaVIP Mobile stays in Toolbox when hidden from the sidebar.'
+                    'Orca Mobile stays in Toolbox when hidden from the sidebar.'
                   )}
                   checked={settings.showMobileButton === true}
                   onChange={() =>

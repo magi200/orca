@@ -61,9 +61,9 @@ let nativeThemeUpdatedListener: (() => void) | null = null
 // Per-worktree tooltips distinguish concurrent dev instances.
 function baseTooltip(): string {
   if (!devIndicator) {
-    return 'OrcaVIP'
+    return 'Orca'
   }
-  return devIndicator.label ? `OrcaVIP DEV (${devIndicator.label})` : 'OrcaVIP DEV'
+  return devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV'
 }
 
 // Downscale the app image for Windows' 16px notification-area slot.
@@ -97,7 +97,7 @@ function applyTrayImage(): void {
         tray.setToolTip(
           devIndicator
             ? `${baseTooltip()} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
-            : translateMain('tray.activityWaiting', 'OrcaVIP - activity waiting')
+            : translateMain('tray.activityWaiting', 'Orca - activity waiting')
         )
         return
       } catch (error) {
