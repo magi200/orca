@@ -1,6 +1,6 @@
 // Pairs a browser that keeps its profile, or checks that the same profile still signs in without pairing again.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { evaluate, startEdge, until } from './devtools.mjs'
+import { answerWelcome, evaluate, startEdge, until } from './devtools.mjs'
 
 const [mode, profile] = process.argv.slice(2)
 const ORIGIN = 'http://127.0.0.1:6868/mobile-web'
@@ -23,7 +23,10 @@ try {
   } else {
     const before = JSON.parse(readFileSync(kept, 'utf8'))
     if ((await until('the saved key', () => evaluate(9445, KEY))) !== before.key) throw new Error('The browser has another key')
-    await until('the same device signing in', async () => (await devices()).some(({ deviceId, lastSeenAt }) => deviceId === before.deviceId && lastSeenAt >= started))
+    await until('the same device signing in', async () => {
+      await answerWelcome(9445)
+      return (await devices()).some(({ deviceId, lastSeenAt }) => deviceId === before.deviceId && lastSeenAt >= started)
+    })
   }
   console.log(`OK: ${mode}`)
 } finally {

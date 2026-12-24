@@ -49,6 +49,13 @@ export async function tap(port, text) {
   }
 }
 
+/** The phone app asks two things when it first opens, and connects to nothing until they are answered. */
+export async function answerWelcome(port) {
+  const lines = (await evaluate(port, 'document.body.innerText')).split('\n').map((line) => line.trim())
+  const answer = ['Keep terminal', 'Giữ terminal', 'Not now', 'Để sau'].find((label) => lines.includes(label))
+  if (answer) await tap(port, answer)
+}
+
 export async function until(what, probe, seconds = 60) {
   const deadline = Date.now() + seconds * 1000
   let last

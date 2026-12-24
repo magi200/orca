@@ -5,7 +5,7 @@ import http from 'node:http'
 import https from 'node:https'
 import net from 'node:net'
 import path from 'node:path'
-import { evaluate, screenshot, startEdge, tap, until } from './devtools.mjs'
+import { answerWelcome, evaluate, screenshot, startEdge, tap, until } from './devtools.mjs'
 
 const [part, pfx, shots] = process.argv.slice(2)
 const [APP, BROWSER, PORT, FRONT, SITE] = [9333, 9446, 6880, 8443, 'https://orca.example']
@@ -149,7 +149,10 @@ function same() {
 async function comeBack() {
   const [{ id }] = JSON.parse(readFileSync(noted, 'utf8')).sessions
   await visit(async (inPage) => {
-    await until('the browser being let in', async () => (await inApp('(await window.api.webLogin.get()).sessions')).some((session) => session.id === id && session.connected))
+    await until('the browser being let in', async () => {
+      await answerWelcome(BROWSER)
+      return (await inApp('(await window.api.webLogin.get()).sessions')).some((session) => session.id === id && session.connected)
+    })
     say(await until('the home page', () => inPage(`!document.querySelector('.orca-shell-panel') && document.body.innerText.length > 20`)), 'the browser that was signed in still is, without signing in again')
     await screenshot(BROWSER, path.join(shots, 'came-back.png'))
   })
@@ -166,10 +169,8 @@ async function vietnamese() {
     await screenshot(BROWSER, path.join(shots, 'language-chosen.png'))
     await inPage(`(location.assign('/mobile-web'), true)`)
     const home = await until('Home in Vietnamese', async () => {
+      await answerWelcome(BROWSER)
       const text = await words(inPage)
-      // The welcome questions of the first opening; what is chosen does not matter here.
-      const answer = ['Giữ terminal', 'Để sau'].find((label) => text.split('\n').includes(label))
-      if (answer) await tap(BROWSER, answer)
       return /^Hoạt động$/m.test(text) && text
     })
     say(/^Phiên$/m.test(home) && /^Thêm$/m.test(home) && !/^(Sessions|Activity|More)$/m.test(home), 'after opening it again, Home and its tabs are in Vietnamese')
