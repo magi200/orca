@@ -8,13 +8,11 @@ import { useOwnsShellRequest } from './session-shell-request'
 /** Keep an arrival after its route acknowledgement, until the consumer applies it. With
  *  `intentParam`, each new intent delivers its own `param`, or an empty request when it has none,
  *  ending an earlier one; acknowledgements and echoes carry the same intent and change nothing. A
- *  shell update without an intent counts as new when its `paneParam` request changed. `keep` leaves
- *  the param in place until the consumer forgets it, so a reloaded page still has the request. */
+ *  shell update without an intent counts as new when its `paneParam` request changed. */
 export function useSessionRouteRequest(
   param: BridgeClearableRouteParam,
   intentParam?: string,
-  paneParam?: BridgeClearableRouteParam,
-  keep = false
+  paneParam?: BridgeClearableRouteParam
 ) {
   const client = usePageBridgeClient()
   const navigation = useNavigation<{ setParams: (params: Record<string, undefined>) => void }>()
@@ -66,16 +64,12 @@ export function useSessionRouteRequest(
     if (fresh || urlValue !== mountUrlValue.current) {
       record(urlValue, true)
     }
-    if (keep) {
-      mountUrlValue.current = urlValue
-      return
-    }
     navigation.setParams({ [param]: undefined })
-  }, [keep, navigation, param, record, startsIntent, urlIntent, urlValue])
+  }, [navigation, param, record, startsIntent, urlIntent, urlValue])
 
   useEffect(() => {
     const initial = ownsShellRequest ? client.getShellSession()?.route?.params?.[param] : undefined
-    if (initial && !keep) {
+    if (initial) {
       client.clearRouteParam(param, initial)
     }
     return client.onRouteUpdate((route) => {
@@ -92,26 +86,12 @@ export function useSessionRouteRequest(
         applied.current = null
         return
       }
-      if (!keep) {
-        client.clearRouteParam(param, value)
-      }
+      client.clearRouteParam(param, value)
       if (fresh) {
         applied.current = null
       }
       record(value)
     })
-  }, [client, intentParam, keep, ownsShellRequest, paneParam, param, record, startsIntent])
+  }, [client, intentParam, ownsShellRequest, paneParam, param, record, startsIntent])
   return request
-}
-
-/** Ends a request kept in place (`keep`), once its consumer is done with it. */
-export function useForgetSessionRouteRequest(
-  param: BridgeClearableRouteParam
-): (value: string) => void {
-  const client = usePageBridgeClient()
-  const navigation = useNavigation<{ setParams: (params: Record<string, undefined>) => void }>()
-  return (value) => {
-    navigation.setParams({ [param]: undefined })
-    client.clearRouteParam(param, value)
-  }
 }

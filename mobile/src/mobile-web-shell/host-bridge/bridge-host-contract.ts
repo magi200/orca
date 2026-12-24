@@ -169,8 +169,6 @@ export type BridgeHost = {
   publishStorage: () => void
   /** Re-sends `init` when the verdict opens or closes, so the page reads `connected` and the proven status. */
   publishHostStatus: () => void
-  /** Fails what waits for the verdict to write to this chat; call before the verdict opens. */
-  refuseHeldWritesTo: (sessionId: string) => void
   receive: (json: string) => void
   // Hold same-screen param updates even when posting fails; repair from the next ready without delivery tracking. Different pathnames require remount; the page clears consumed params (rulings 33.1/34).
   publishRoute: (next: BridgeInitRoute) => void
@@ -196,7 +194,7 @@ export type BridgeHost = {
   /** Tells a page that reads it that the app is leaving the foreground, or is back from the
    *  background (it answers through onPageSwapSafe); nothing for older pages. */
   sendAppFrame: (frame: BridgeAppFrame) => void
-  /** Hands the page one "Open OrcaVIP" connector return link. False for older pages or an undeliverable view. */
+  /** Hands the page one "Open Orca" connector return link. False for older pages or an undeliverable view. */
   sendConnectorReturn: (link: ConnectorLinkDeepLink) => boolean
   // Transfer the session’s Back state on client-driven host rebuild; the mounted page never reclaims it. Ending sessions simply discard it.
   readSessionBack: () => BridgeSessionBack

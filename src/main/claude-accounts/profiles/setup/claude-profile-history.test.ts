@@ -25,7 +25,7 @@ describe('shareClaudeProfileHistory', () => {
 
   it('keeps a user-created sessions symlink', async () => {
     const link = join(profileHome, 'sessions')
-    // A junction needs no symlink privilege on Windows and is what OrcaVIP creates there.
+    // A junction needs no symlink privilege on Windows and is what Orca creates there.
     symlinkSync(homeSessions, link, process.platform === 'win32' ? 'junction' : 'dir')
 
     await shareClaudeProfileHistory({ profileHome, userHome, platform: process.platform })

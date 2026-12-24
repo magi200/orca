@@ -157,7 +157,7 @@ describe('structured worker follow-up report', () => {
       sessionId = SESSION_ID
     ) => {
       if (!isOrcaSessionId(sessionId)) {
-        throw new Error('fixture session id must be a valid OrcaVIP session id')
+        throw new Error('fixture session id must be a valid Orca session id')
       }
       const orchestrationCaller: OrchestrationSessionCaller = {
         address: HANDLE,

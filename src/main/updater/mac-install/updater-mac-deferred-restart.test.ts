@@ -24,7 +24,7 @@ vi.mock('node:fs/promises', async (original) => {
     run: (...args: Args) => Promise<Result>
   ) => {
     return async (...args: Args): Promise<Result> => {
-      if (fault.call === call && String(args[0]).includes('io.github.magi200.orcavip.ShipIt')) {
+      if (fault.call === call && String(args[0]).includes('com.stablyai.orca.ShipIt')) {
         throw Object.assign(new Error(fault.code), { code: fault.code })
       }
       return run(...args)
@@ -69,7 +69,7 @@ vi.mock('./macos-update-running-instances', () => ({
 const requireHere = createRequire(import.meta.url)
 const electronId = createRequire(requireHere.resolve('electron-updater')).resolve('electron')
 const SHIPIT_RUNNING =
-  '/Applications/Orca.app/Contents/Frameworks/Squirrel.framework/Resources/ShipIt io.github.magi200.orcavip.ShipIt /state'
+  '/Applications/Orca.app/Contents/Frameworks/Squirrel.framework/Resources/ShipIt com.stablyai.orca.ShipIt /state'
 
 /** Squirrel.Mac as MacUpdater sees it. Electron announces the quit inside quitAndInstall, before closing windows. */
 class FakeSquirrel extends EventEmitter {
@@ -119,12 +119,12 @@ const { platform, execPath } = process
 
 beforeEach(async () => {
   home = mkdtempSync(join(tmpdir(), 'orca-mac-restart-'))
-  cache = join(home, 'Library', 'Caches', 'io.github.magi200.orcavip.ShipIt')
-  coordination = join(home, 'Library', 'Application Support', 'orcavip', 'bundle-coordination')
+  cache = join(home, 'Library', 'Caches', 'com.stablyai.orca.ShipIt')
+  coordination = join(home, 'Library', 'Application Support', 'orca', 'bundle-coordination')
   vi.stubEnv('HOME', home)
   vi.stubEnv('USERPROFILE', home)
   Object.defineProperty(process, 'platform', { value: 'darwin' })
-  process.execPath = '/Applications/Orca.app/Contents/MacOS/OrcaVIP'
+  process.execPath = '/Applications/Orca.app/Contents/MacOS/Orca'
   vi.useFakeTimers({ now: 0, toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.clearAllMocks()
   policy = undefined
@@ -151,8 +151,8 @@ beforeEach(async () => {
   }
   library.downloadUpdate = () =>
     library.updateDownloaded(
-      { url: new URL('https://example.invalid/OrcaVIP.zip'), info: { size: 1, sha512: 'same' } },
-      { downloadedFile: 'OrcaVIP.zip', version: '1.1.0' }
+      { url: new URL('https://example.invalid/Orca.zip'), info: { size: 1, sha512: 'same' } },
+      { downloadedFile: 'Orca.zip', version: '1.1.0' }
     )
   orca = new UpdaterSetup()
   orca.setupAutoUpdater(null, {
@@ -203,7 +203,7 @@ function leave(...names: ('ShipItState.plist' | 'update.abc')[]): void {
   for (const name of names) {
     if (name === 'update.abc') {
       mkdirSync(join(cache, name))
-      writeFileSync(join(cache, name, 'OrcaVIP'), '')
+      writeFileSync(join(cache, name, 'Orca'), '')
     } else {
       writeFileSync(join(cache, name), '{}')
     }

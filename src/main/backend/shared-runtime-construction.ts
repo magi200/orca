@@ -177,7 +177,7 @@ export function attachSharedRuntimeHostPorts(
   }
 }
 
-/** Desktop and headless hosts publish artifacts, skills and bots under their own OrcaVIP account. */
+/** Desktop and headless hosts publish artifacts, skills and bots under their own Orca account. */
 export function configureSharedCloudServices(
   runtime: OrcaRuntimeService,
   options: { userDataPath: string; isPackaged: boolean; getSettings: () => GlobalSettings }

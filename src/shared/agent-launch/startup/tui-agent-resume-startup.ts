@@ -195,7 +195,7 @@ export function buildAgentResumeStartupPlan(requested: {
       args.fork && args.agent === 'claude' ? args.providerSession.id : args.forkParentSessionId,
     ...baseCommand.resumeLaunch
   })
-  // OrcaVIP starts every resume and often types into it, so an update screen must not take that Enter.
+  // Orca starts every resume and often types into it, so an update screen must not take that Enter.
   const suppression = startupUpdatePromptSuppression(args.agent)
   const suppressedCommand = suppression.args.length
     ? `${baseCommand.command} ${suppression.args.map((arg) => quoteStartupArg(arg, shell)).join(' ')}`

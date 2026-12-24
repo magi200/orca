@@ -6,7 +6,7 @@ import {
 } from '../../git/command-runner/git-environment/git-process-env'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 
-export const CHECKPOINT_REFS_PREFIX = 'refs/orcavip/checkpoints'
+export const CHECKPOINT_REFS_PREFIX = 'refs/orca/checkpoints'
 export const GIT_INDEX_LOCKED_DETAIL =
   'Git is busy in this workspace (.git/index.lock is held). Wait for the other Git operation to finish and try again.'
 
@@ -58,7 +58,7 @@ export function isGitIndexLockedError(error: unknown): boolean {
   )
 }
 
-/** Run Git through OrcaVIP's command runner so admission, WSL routing, and timeouts apply uniformly. */
+/** Run Git through Orca's command runner so admission, WSL routing, and timeouts apply uniformly. */
 export async function runCheckpointGit(
   target: CheckpointGitTarget,
   args: readonly string[],

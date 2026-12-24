@@ -41,15 +41,15 @@ async function commitDownload(
 
 it("fits a download to its workspace host's filesystem, or to 255 bytes when that OS is unknown", async () => {
   const name = `${'文'.repeat(120)}.pdf`
-  expect(await commitDownload('local', name)).toBe(`.orcavip/browser-downloads/${name}`)
-  expect(await commitDownload('ssh:mac', name)).toBe(`.orcavip/browser-downloads/${name}`)
+  expect(await commitDownload('local', name)).toBe(`.orca/browser-downloads/${name}`)
+  expect(await commitDownload('ssh:mac', name)).toBe(`.orca/browser-downloads/${name}`)
   expect(await commitDownload('ssh:box', name)).toBe(
-    `.orcavip/browser-downloads/${'文'.repeat(83)}.pdf`
+    `.orca/browser-downloads/${'文'.repeat(83)}.pdf`
   )
   expect(await commitDownload('runtime:env', name)).toBe(
-    `.orcavip/browser-downloads/${'文'.repeat(83)}.pdf`
+    `.orca/browser-downloads/${'文'.repeat(83)}.pdf`
   )
   expect(
-    await commitDownload('ssh:box', name, [`.orcavip/browser-downloads/${'文'.repeat(83)}.pdf`])
-  ).toBe(`.orcavip/browser-downloads/${'文'.repeat(82)} (1).pdf`)
+    await commitDownload('ssh:box', name, [`.orca/browser-downloads/${'文'.repeat(83)}.pdf`])
+  ).toBe(`.orca/browser-downloads/${'文'.repeat(82)} (1).pdf`)
 })
