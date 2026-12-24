@@ -7,7 +7,7 @@ import { createProfile, HOST } from './testing/supervised-orcad-profile-fixture'
 // #72446: package servers now take boot selection on every start; its host commands must not grow with the data folder.
 async function packageBootCommands(unrelatedDirs: number, active: boolean): Promise<number> {
   const profile = await createProfile()
-  const appRoot = join(profile.appRoot, '..', 'Orca', 'resources', 'app.asar.unpacked')
+  const appRoot = join(profile.appRoot, '..', 'OrcaVIP', 'resources', 'app.asar.unpacked')
   await mkdir(join(appRoot, 'out'), { recursive: true })
   await mkdir(join(appRoot, '..', 'orcad-template'), { recursive: true })
   await writeFile(join(appRoot, 'out', 'package.json'), '{"version":"1.4.290"}')
@@ -16,7 +16,7 @@ async function packageBootCommands(unrelatedDirs: number, active: boolean): Prom
     '{"schemaVersion":3}'
   )
   for (let i = 0; i < unrelatedDirs; i++) {
-    await mkdir(join(profile.userDataPath, '.orca-remote', `orcad-0.0.${i}+aaaaaaaaaaaa`))
+    await mkdir(join(profile.userDataPath, '.orcavip-remote', `orcad-0.0.${i}+aaaaaaaaaaaa`))
   }
   if (!active) {
     await profile.writeRecord({ active: null, activeAppVersion: undefined })

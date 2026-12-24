@@ -105,7 +105,7 @@ export type StructuredAgentSessionDeliveryLoopDeps = {
 export type LaunchToolsRefresh = 'due' | 'not-due' | 'pending'
 
 /**
- * `launchTools.outdated` (no I/O) says Orca wrote some tools a chat may use since its child launched;
+ * `launchTools.outdated` (no I/O) says OrcaVIP wrote some tools a chat may use since its child launched;
  * only `changed` says they are this chat's, so an edit to tools it doesn't get never restarts it.
  * Owed work is read once, and only when a refresh could follow.
  */

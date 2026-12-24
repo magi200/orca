@@ -1,17 +1,17 @@
 import { inBrowserLanguage } from './browser-shell-copy'
 
 const COPY = {
-  installTitle: ['Add My Orca to your Home Screen', 'Thêm My Orca vào Màn hình chính'],
+  installTitle: ['Add OrcaVIP to your Home Screen', 'Thêm OrcaVIP vào Màn hình chính'],
   installShare: [
     '1. In Safari, tap Share, then Add to Home Screen.',
     '1. Trong Safari, chạm Chia sẻ rồi chọn Thêm vào MH chính.'
   ],
   installOpen: [
-    '2. Open My Orca from the Home Screen and sign in there. Notifications work only from there.',
-    '2. Mở My Orca từ Màn hình chính rồi đăng nhập ở đó. Thông báo chỉ hoạt động từ đó.'
+    '2. Open OrcaVIP from the Home Screen and sign in there. Notifications work only from there.',
+    '2. Mở OrcaVIP từ Màn hình chính rồi đăng nhập ở đó. Thông báo chỉ hoạt động từ đó.'
   ],
   signInHere: ['Sign in here instead', 'Đăng nhập ngay tại đây'],
-  signInTitle: ['Sign in to My Orca', 'Đăng nhập My Orca'],
+  signInTitle: ['Sign in to OrcaVIP', 'Đăng nhập OrcaVIP'],
   name: ['Name', 'Tên đăng nhập'],
   password: ['Password', 'Mật khẩu'],
   code: ['6-digit code from your authenticator app', 'Mã 6 số từ ứng dụng xác thực'],
@@ -52,16 +52,16 @@ const COPY = {
     'Đang bật. Bạn được báo khi trợ lý làm xong hoặc cần bạn trong lúc bạn không ở máy tính.'
   ],
   pushBlocked: [
-    'Notifications are blocked. Allow them for My Orca in the device’s settings.',
-    'Thông báo đang bị chặn. Hãy cho phép My Orca trong cài đặt của thiết bị.'
+    'Notifications are blocked. Allow them for OrcaVIP in the device’s settings.',
+    'Thông báo đang bị chặn. Hãy cho phép OrcaVIP trong cài đặt của thiết bị.'
   ],
   pushFailed: [
     'Couldn’t change notifications. Try again.',
     'Không thay đổi được thông báo. Hãy thử lại.'
   ],
   pushNeedsHome: [
-    'On iPhone and iPad, notifications need My Orca opened from the Home Screen (iOS 16.4 or later).',
-    'Trên iPhone và iPad, thông báo cần mở My Orca từ Màn hình chính (iOS 16.4 trở lên).'
+    'On iPhone and iPad, notifications need OrcaVIP opened from the Home Screen (iOS 16.4 or later).',
+    'Trên iPhone và iPad, thông báo cần mở OrcaVIP từ Màn hình chính (iOS 16.4 trở lên).'
   ],
   thisDevice: ['This device', 'Thiết bị này'],
   signOut: ['Sign out', 'Đăng xuất'],

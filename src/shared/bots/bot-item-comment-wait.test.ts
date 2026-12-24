@@ -58,7 +58,7 @@ it('says nothing when the host does not know', () => {
   ] as const) {
     expect(text(read, later)).toBeNull()
   }
-  // Orca restarted or lost contact: the saved status has no live owner.
+  // OrcaVIP restarted or lost contact: the saved status has no live owner.
   expect(text(read, { status: 'working', ...has })).toBeNull()
   expect(text(waiting, { status: 'attention' })).toBeNull()
   expect(text(waiting, undefined)).toBeNull()
