@@ -48,11 +48,14 @@ function registerHandlers(ready: Promise<WebLoginService>): void {
       }
       return answer(await ready, ...args)
     })
-  handle('get', (web) => web.settings.view())
+  handle('get', (web) => web.view())
   handle('configure', (web, update: WebLoginSettingsUpdate) => web.settings.configure(update))
   handle('setPassword', (web, password: string) => web.settings.setPassword(password))
   handle('beginAuthenticator', (web) => web.settings.beginAuthenticator())
   handle('confirmAuthenticator', (web, code: string) => web.settings.confirmAuthenticator(code))
   handle('setEnabled', (web, enabled: boolean) => web.settings.setEnabled(enabled))
+  handle('turnOffAndSignOutAll', (web) => web.turnOffAndSignOutAll())
+  handle('resetTries', (web) => web.resetTries())
+  handle('forgetLeftovers', (web) => web.settings.forgetLeftovers())
   handle('signOut', (web, id: string | null) => web.signOut(id))
 }

@@ -1,7 +1,12 @@
 import { hostname } from 'node:os'
-import type { WebLoginGrant, WebLoginSettingsView } from '../../shared/web-login/web-login-contract'
+import type {
+  WebLoginGrant,
+  WebLoginSettingsResult,
+  WebLoginSettingsView
+} from '../../shared/web-login/web-login-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
+import { WEB_LOGIN_DEVICE_CREATOR } from '../runtime/rpc/server/web-login-server-access'
 import { createMobileWebPageHandler } from '../runtime/rpc/transports/websocket/mobile-web-page-handler'
 import { loadBundledMobileWebBundle } from '../runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle'
 import { createVapidKeys, type VapidKeys } from './push/web-push-encryption'
@@ -9,15 +14,11 @@ import { WebPushNotifier } from './push/web-push-notifier'
 import { WebLoginApi } from './web-login-api'
 import { WebLoginAttemptLimiter } from './web-login-attempt-limiter'
 import type { WebLoginComputers } from './web-login-computers'
-import { readCookie, SESSION_COOKIE } from './web-login-cookies'
+import { KNOWN_BROWSER_COOKIE, readCookie, SESSION_COOKIE } from './web-login-cookies'
+import { WebLoginLinkedComputers } from './web-login-linked-computers'
 import { WebLoginListener } from './web-login-listener'
 import { WebLoginSettings } from './web-login-settings'
 import { openSecret, sealSecret, WebLoginStore, type WebLoginSession } from './web-login-store'
-
-// Marks the device rows a sign-in made, so a pairing QR on screen never reuses or replaces one.
-const CREATED_BY = 'web-login'
-const REVOKE_RETRY_MIN_MS = 60_000
-const REVOKE_RETRY_MAX_MS = 30 * 60_000
 
 type WebLoginServiceOptions = {
   runtime: Pick<OrcaRuntimeService, 'onNotificationDispatched'>
@@ -38,10 +39,7 @@ export class WebLoginService {
   private readonly limiter = new WebLoginAttemptLimiter()
   private running: Running | null = null
   private problem: WebLoginSettingsView['problem'] = null
-  private revokeRetryMs = REVOKE_RETRY_MIN_MS
-  private linking: Promise<unknown> = Promise.resolve()
-  private revoking = false
-  private revokeRetry: ReturnType<typeof setTimeout> | null = null
+  private readonly linked: WebLoginLinkedComputers
   private changes: Promise<unknown> = Promise.resolve()
 
   static async open(options: WebLoginServiceOptions): Promise<WebLoginService> {
@@ -54,24 +52,47 @@ export class WebLoginService {
     private readonly options: WebLoginServiceOptions,
     private readonly store: WebLoginStore
   ) {
+    this.linked = new WebLoginLinkedComputers({
+      store: this.store,
+      computers: options.computers,
+      onChanged: () => {
+        void this.running?.notifier.refresh()
+        options.onChanged()
+      }
+    })
     this.settings = new WebLoginSettings({
       store: this.store,
       computers: options.computers,
       status: () => ({ running: this.running !== null, problem: this.problem }),
       isConnected: (id) => this.running?.listener.isConnected(id) ?? false,
+      signOutAll: () => this.endAll(),
       apply: () => this.inTurn(() => this.apply())
     })
   }
 
   /** Null signs out every device. */
   async signOut(id: string | null): Promise<WebLoginSettingsView> {
-    const { sessions } = this.store.state
-    this.endSessions(sessions.filter((session) => id === null || session.id === id))
     if (id === null) {
-      // The owner's way out of a flood of wrong tries, too.
-      this.limiter.clear()
+      this.endAll()
+    } else {
+      this.endSessions(this.store.state.sessions.filter((session) => session.id === id))
     }
     await this.store.saved().catch(() => undefined)
+    return this.settings.view()
+  }
+
+  async turnOffAndSignOutAll(): Promise<WebLoginSettingsResult> {
+    this.endAll()
+    return this.settings.setEnabled(false)
+  }
+
+  /** The owner's way out of a flood of wrong tries. */
+  resetTries(): void {
+    this.limiter.clear()
+  }
+
+  async view(): Promise<WebLoginSettingsView> {
+    await this.linked.dropDeleted()
     return this.settings.view()
   }
 
@@ -86,7 +107,7 @@ export class WebLoginService {
         )
       )
     }
-    void this.revokePending()
+    void this.linked.revokePending()
   }
 
   private inTurn(work: () => Promise<void>): Promise<void> {
@@ -102,6 +123,9 @@ export class WebLoginService {
     const keypair = this.options.runtimeRpc.getE2EEKeypair()
     const wiring = this.options.runtimeRpc.getMobileSocketWiring()
     this.reconcile()
+    this.options.runtimeRpc.webLoginServers.setOffered((id) =>
+      this.store.state.offeredComputers.includes(id)
+    )
     if (!state.enabled) {
       return
     }
@@ -136,9 +160,9 @@ export class WebLoginService {
       createDevice: (name) => this.createDevice(name, keypair.publicKeyB64),
       computersFor: async (session) =>
         (await this.options.computers.list())
-          .filter(({ id }) => this.store.state.offeredComputers.includes(id))
+          .filter(({ id, direct }) => direct && this.store.state.offeredComputers.includes(id))
           .map(({ id, name }) => ({ id, name, linked: Object.hasOwn(session.computers, id) })),
-      linkComputer: (session, computer) => this.linkComputer(session, computer),
+      linkComputer: (session, computer) => this.linked.link(session, computer),
       setPush: (session, push) => {
         this.store.patchSession(session.id, { push })
         void notifier.refresh()
@@ -152,6 +176,9 @@ export class WebLoginService {
       publicUrl: state.publicUrl,
       answer: api.answer,
       sessionOf: this.sessionOf,
+      browserOf: (request) =>
+        this.sessionOf(request)?.id ??
+        this.store.knownBrowser(readCookie(request, KNOWN_BROWSER_COOKIE)),
       ownsDevice: this.ownsDevice,
       computers: this.options.computers
     })
@@ -232,39 +259,16 @@ export class WebLoginService {
     // this-computer: the front dials loopback, so a restart need not open the network listener.
     const device = registry.addDevice(name, 'mobile', 'this-computer', [], {
       offerTtlMs: 10 * 60_000,
-      createdByDeviceId: CREATED_BY
+      createdByDeviceId: WEB_LOGIN_DEVICE_CREATOR
     })
     return { deviceId: device.deviceId, deviceToken: device.token, publicKeyB64 }
   }
 
-  // One at a time: the other PC drops this PC's unused codes when it makes a new one.
-  private linkComputer(session: WebLoginSession, computer: string): Promise<WebLoginGrant> {
-    const link = async (): Promise<WebLoginGrant> => {
-      if (!this.store.state.offeredComputers.includes(computer)) {
-        throw new Error('That computer is not offered')
-      }
-      const { deviceId, ...grant } = await this.options.computers.createDevice(computer)
-      const current = this.store.state.sessions.find((entry) => entry.id === session.id)
-      const replaced = current?.computers[computer]?.deviceId ?? (current ? null : deviceId)
-      if (replaced) {
-        this.store.update({
-          pendingRevokes: [...this.store.state.pendingRevokes, { computer, deviceId: replaced }]
-        })
-        void this.revokePending()
-      }
-      if (!current) {
-        throw new Error('Signed out meanwhile')
-      }
-      this.store.patchSession(session.id, {
-        computers: { ...current.computers, [computer]: { deviceId } }
-      })
-      void this.running?.notifier.refresh()
-      this.options.onChanged()
-      return grant
-    }
-    const turn = this.linking.then(link)
-    this.linking = turn.catch(() => undefined)
-    return turn
+  /** Browsers known from before lose their own allowance of tries, too. */
+  private endAll(): void {
+    this.store.update({ knownBrowsers: [] })
+    this.limiter.clear()
+    this.endSessions(this.store.state.sessions)
   }
 
   private endSessions(sessions: readonly WebLoginSession[]): void {
@@ -277,41 +281,7 @@ export class WebLoginService {
       void this.options.runtimeRpc.revokeMobileDevice(session.deviceId)
     }
     void this.running?.notifier.refresh()
-    void this.revokePending()
+    void this.linked.revokePending()
     this.options.onChanged()
-  }
-
-  /** The other PC may be off; its devices stay queued until it confirms. */
-  private async revokePending(): Promise<void> {
-    if (this.revoking) {
-      return
-    }
-    this.revoking = true
-    try {
-      for (const item of this.store.state.pendingRevokes) {
-        const removed = await this.options.computers
-          .removeDevice(item.computer, item.deviceId)
-          .catch(() => false)
-        if (removed) {
-          this.store.update({
-            pendingRevokes: this.store.state.pendingRevokes.filter(
-              (entry) => entry.deviceId !== item.deviceId
-            )
-          })
-        }
-      }
-    } finally {
-      this.revoking = false
-    }
-    if (this.store.state.pendingRevokes.length === 0) {
-      this.revokeRetryMs = REVOKE_RETRY_MIN_MS
-    } else if (this.revokeRetry === null) {
-      this.revokeRetry = setTimeout(() => {
-        this.revokeRetry = null
-        void this.revokePending()
-      }, this.revokeRetryMs)
-      this.revokeRetry.unref()
-      this.revokeRetryMs = Math.min(this.revokeRetryMs * 2, REVOKE_RETRY_MAX_MS)
-    }
   }
 }

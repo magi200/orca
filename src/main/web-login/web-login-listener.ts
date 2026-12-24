@@ -25,10 +25,12 @@ import { WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES } from '../runtime/rpc/transports
 import { joinSockets, type WebLoginComputers } from './web-login-computers'
 import { requireProxyHeader, visitorSource } from './web-login-front'
 import type { WebLoginSession } from './web-login-store'
+import { MAX_STRANGER_REQUESTS, WebLoginVisitorRoom } from './web-login-visitor-room'
 
 const HOST = '127.0.0.1'
-const MAX_TCP_CONNECTIONS = 256
-const MAX_REQUESTS_PER_VISITOR = 96
+// Far above what strangers may hold, so signed-in browsers always have room.
+const MAX_TCP_CONNECTIONS = MAX_STRANGER_REQUESTS * 4
+const RECEIVE_TIMEOUT_MS = 5_000
 const MAX_SOCKETS = 96
 const MAX_SOCKETS_PER_SESSION = 24
 const PRE_AUTH_TIMEOUT_MS = 10_000
@@ -40,6 +42,8 @@ export type WebLoginListenerOptions = {
   publicUrl: string
   answer: (request: IncomingMessage, response: ServerResponse, source: string) => Promise<void>
   sessionOf: (request: IncomingMessage) => WebLoginSession | null
+  /** Names a browser that signed in here before, by its cookies; null for a stranger. */
+  browserOf: (request: IncomingMessage) => string | null
   /** Whether a device key that just signed in belongs to the session its cookie named. */
   ownsDevice: (session: WebLoginSession, deviceId: string) => boolean
   computers: Pick<WebLoginComputers, 'openSocket'>
@@ -56,13 +60,19 @@ export class WebLoginListener implements MobileSocketTransport {
   private readonly clientIds = new Map<WebSocket, string>()
   private readonly preAuthTimers = new WeakMap<WebSocket, ReturnType<typeof setTimeout>>()
   private readonly sessions = new Map<WebSocket, WebLoginSession>()
-  private readonly requests = new Map<string, number>()
+  private readonly room = new WebLoginVisitorRoom()
   private messageHandler: WebSocketMessageHandler | null = null
   private closeHandler: WebSocketConnectionCloseHandler | null = null
 
   constructor(private readonly options: WebLoginListenerOptions) {
     this.server = createServer(
-      { headersTimeout: 15_000, requestTimeout: 30_000, keepAliveTimeout: 60_000 },
+      {
+        headersTimeout: RECEIVE_TIMEOUT_MS,
+        requestTimeout: RECEIVE_TIMEOUT_MS,
+        // Node looks for late requests only this often, every 30 seconds by default.
+        connectionsCheckingInterval: 1_000,
+        keepAliveTimeout: 60_000
+      },
       this.onRequest
     )
     this.server.maxConnections = MAX_TCP_CONNECTIONS
@@ -93,7 +103,12 @@ export class WebLoginListener implements MobileSocketTransport {
   }
 
   onMessage(handler: WebSocketMessageHandler): void {
-    this.messageHandler = handler
+    // A refused key closes the socket, but messages that came in the same packet are still delivered.
+    this.messageHandler = (message, reply, ws) => {
+      if (ws.readyState === ws.OPEN) {
+        handler(message, reply, ws)
+      }
+    }
   }
 
   onConnectionClose(handler: WebSocketConnectionCloseHandler): void {
@@ -134,23 +149,19 @@ export class WebLoginListener implements MobileSocketTransport {
 
   private readonly onRequest: RequestListener = (request, response) => {
     const source = visitorSource(this.options.front, request)
-    const held = source === null ? 0 : (this.requests.get(source) ?? 0)
-    if (source === null || !this.isForThisSite(request) || held >= MAX_REQUESTS_PER_VISITOR) {
-      response.writeHead(source !== null && held >= MAX_REQUESTS_PER_VISITOR ? 429 : 421, {
-        Connection: 'close'
-      })
-      response.end()
+    if (source === null || !this.isForThisSite(request)) {
+      response.writeHead(421, { Connection: 'close' }).end()
       return
     }
-    this.requests.set(source, held + 1)
-    response.once('close', () => {
-      const left = (this.requests.get(source) ?? 1) - 1
-      if (left > 0) {
-        this.requests.set(source, left)
-      } else {
-        this.requests.delete(source)
-      }
-    })
+    const visitor = {
+      source,
+      browser: this.options.browserOf(request),
+      signIn: request.method === 'POST'
+    }
+    this.room.admit(visitor, response, () => this.answer(request, response, source))
+  }
+
+  private answer(request: IncomingMessage, response: ServerResponse, source: string): void {
     void this.options.answer(request, response, source).catch((error: unknown) => {
       console.error(
         '[web-login] request failed:',
@@ -170,8 +181,10 @@ export class WebLoginListener implements MobileSocketTransport {
 
   private onUpgrade(request: IncomingMessage, socket: Duplex, head: Buffer): void {
     socket.on('error', () => socket.destroy())
-    const refuse = (status: string) =>
+    const refuse = (status: string) => {
       socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
+      setTimeout(() => socket.destroy(), 1_000).unref()
+    }
     const session =
       visitorSource(this.options.front, request) !== null &&
       this.isForThisSite(request) &&
