@@ -10,8 +10,8 @@ const main = `[\`${base.slice(0, 10)}\`](https://github.com/${config.upstream}/c
 const typeErrors = process.env.TYPES === 'failure' && existsSync('types.txt')
   ? readFileSync('types.txt', 'utf8').split('\n').filter((line) => /error TS\d+/.test(line)).slice(0, 30).join('\n') || 'see the log'
   : ''
-if (process.env.TYPES !== 'success' && !typeErrors) console.log('::warning::The type check did not run')
 if (conflicts.length === 0 && !rename && !typeErrors) {
+  if (process.env.TYPES !== 'success') throw new Error('The type check did not run, so this trial proves nothing')
   console.log(`All ${applied.length} commits fit upstream's main; ${dropped.length} are no longer needed`)
   clearSignal(FORECAST, `Every patch fits upstream's main at ${main}: ${runUrl}`)
   process.exit(0)
