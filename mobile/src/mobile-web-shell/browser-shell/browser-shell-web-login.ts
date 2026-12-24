@@ -1,4 +1,6 @@
 import nacl from 'tweetnacl'
+import * as z from 'zod'
+import { lazyZodSchema } from '../../../../src/shared/schema/lazy-zod-schema'
 import {
   WEB_LOGIN_COMPUTER_SOCKET_PREFIX,
   WEB_LOGIN_LINK_COMPUTER_PATH,
@@ -21,6 +23,32 @@ import { randomSecureBytes } from '../../platform/random-secure-bytes'
 
 export type WebLoginFailure = { failed: WebLoginErrorCode }
 
+const StateReply = lazyZodSchema(() =>
+  z.object({
+    publicKeyB64: z.string(),
+    session: z
+      .object({
+        deviceName: z.string(),
+        computerName: z.string(),
+        computers: z.array(z.object({ id: z.string(), name: z.string(), linked: z.boolean() })),
+        vapidPublicKey: z.string(),
+        pushOn: z.boolean()
+      })
+      .nullable()
+  })
+)
+const SealedReply = lazyZodSchema(() =>
+  z.object({
+    error: z.enum(['invalid', 'wait', 'busy', 'signed-out', 'unreachable']).optional(),
+    nonce: z.string().default(''),
+    box: z.string().default('')
+  })
+)
+const GrantReply = lazyZodSchema(() =>
+  z.object({ deviceToken: z.string(), publicKeyB64: z.string() })
+)
+const DoneReply = lazyZodSchema(() => z.object({ ok: z.literal(true) }))
+
 /** Null when this address has no sign-in, so the page falls back to a pairing link. */
 export async function readWebLoginState(): Promise<WebLoginPublicState | null> {
   // The sign-in only ever answers at an https address; plain addresses at home skip the question.
@@ -32,14 +60,15 @@ export async function readWebLoginState(): Promise<WebLoginPublicState | null> {
     throw new Error(`sign-in state answered ${String(reply.status)}`)
   }
   return reply.ok && reply.headers.get('content-type')?.startsWith('application/json') === true
-    ? ((await reply.json()) as WebLoginPublicState)
+    ? StateReply.parse(await reply.json())
     : null
 }
 
 async function sendSealed<Reply>(
   path: string,
   publicKeyB64: string,
-  value: unknown
+  value: unknown,
+  schema: z.ZodType<Reply>
 ): Promise<Reply | WebLoginFailure> {
   const publicKey = decodeCanonicalBase64Bytes(publicKeyB64)
   if (publicKey === null) {
@@ -59,17 +88,17 @@ async function sendSealed<Reply>(
         box: encodeBase64Bytes(box)
       })
     })
-    const body: { error?: WebLoginErrorCode; nonce?: string; box?: string } = await reply.json()
+    const body = SealedReply.parse(await reply.json())
     if (!reply.ok) {
       return { failed: body.error ?? 'unreachable' }
     }
     const opened = nacl.box.open.after(
-      decodeCanonicalBase64Bytes(body.box ?? '') ?? new Uint8Array(),
-      decodeCanonicalBase64Bytes(body.nonce ?? '') ?? new Uint8Array(nacl.box.nonceLength),
+      decodeCanonicalBase64Bytes(body.box) ?? new Uint8Array(),
+      decodeCanonicalBase64Bytes(body.nonce) ?? new Uint8Array(nacl.box.nonceLength),
       shared
     )
     return opened
-      ? (JSON.parse(new TextDecoder().decode(opened)) as Reply)
+      ? schema.parse(JSON.parse(new TextDecoder().decode(opened)))
       : { failed: 'unreachable' }
   } catch {
     return { failed: 'unreachable' }
@@ -80,7 +109,7 @@ export function signIn(
   publicKeyB64: string,
   request: WebLoginSignInRequest
 ): Promise<WebLoginGrant | WebLoginFailure> {
-  return sendSealed(WEB_LOGIN_SIGN_IN_PATH, publicKeyB64, request)
+  return sendSealed(WEB_LOGIN_SIGN_IN_PATH, publicKeyB64, request, GrantReply)
 }
 
 /** `home` is this browser's pairing with the PC that serves the page; its key proves who asks. */
@@ -88,24 +117,39 @@ export function linkComputer(
   home: PairingOffer,
   computer: string
 ): Promise<WebLoginGrant | WebLoginFailure> {
-  return sendSealed(WEB_LOGIN_LINK_COMPUTER_PATH, home.publicKeyB64, {
-    deviceToken: home.deviceToken,
-    computer
-  })
+  return sendSealed(
+    WEB_LOGIN_LINK_COMPUTER_PATH,
+    home.publicKeyB64,
+    {
+      deviceToken: home.deviceToken,
+      computer
+    },
+    GrantReply
+  )
 }
 
 export function savePush(
   home: PairingOffer,
   subscription: WebPushSubscriptionInput | null
 ): Promise<{ ok: true } | WebLoginFailure> {
-  return sendSealed(WEB_LOGIN_PUSH_PATH, home.publicKeyB64, {
-    deviceToken: home.deviceToken,
-    subscription
-  })
+  return sendSealed(
+    WEB_LOGIN_PUSH_PATH,
+    home.publicKeyB64,
+    {
+      deviceToken: home.deviceToken,
+      subscription
+    },
+    DoneReply
+  )
 }
 
 export function signOut(home: PairingOffer): Promise<{ ok: true } | WebLoginFailure> {
-  return sendSealed(WEB_LOGIN_SIGN_OUT_PATH, home.publicKeyB64, { deviceToken: home.deviceToken })
+  return sendSealed(
+    WEB_LOGIN_SIGN_OUT_PATH,
+    home.publicKeyB64,
+    { deviceToken: home.deviceToken },
+    DoneReply
+  )
 }
 
 export function computerSocketPath(computer: string): string {

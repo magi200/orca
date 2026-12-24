@@ -1,7 +1,7 @@
 // English and Vietnamese live here, not in the shared catalogs: only this private build shows them,
 // and the desktop app itself has no Vietnamese.
 const COPY = {
-  title: ['Web app sign-in', 'Đăng nhập ứng dụng web'],
+  heading: ['Web app sign-in', 'Đăng nhập ứng dụng web'],
   intro: [
     'Use My Orca from any browser at your own https address, with a password and a code from an authenticator app.',
     'Dùng My Orca từ mọi trình duyệt qua địa chỉ https của riêng bạn, với mật khẩu và mã từ ứng dụng xác thực.'
@@ -24,6 +24,7 @@ const COPY = {
     'Không khởi động được. Hãy tắt rồi bật lại.'
   ],
   address: ['Web address', 'Địa chỉ web'],
+  addressExample: ['https://orca.example.com', 'https://orca.example.com'],
   addressHint: [
     'The https address you open on your phone.',
     'Địa chỉ https bạn mở trên điện thoại.'

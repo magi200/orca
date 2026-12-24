@@ -1,14 +1,11 @@
 // Everything the web sign-in keeps: hashes of what it issues, never the password, cookie or device key.
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { WEB_LOGIN_FRONTS } from '../../shared/web-login/web-login-contract'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import {
-  hardenExistingSecureFile,
-  writeSecureJsonFile
-} from '../../shared/secure-storage/secure-file'
+import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
 import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
 
 const FILENAME = 'web-login.json'
@@ -17,22 +14,6 @@ const MAX_KNOWN_BROWSERS = 20
 const IDLE_SESSION_MS = 180 * 24 * 60 * 60_000
 const TOUCH_INTERVAL_MS = 60_000
 
-const PushSubscription = z.object({
-  endpoint: z.string(),
-  p256dh: z.string(),
-  auth: z.string()
-})
-const Session = z.object({
-  id: z.string().min(1),
-  cookieHash: z.string().length(64),
-  deviceId: z.string().min(1),
-  name: z.string(),
-  createdAt: z.number(),
-  lastUsedAt: z.number(),
-  /** This browser's own device on another PC, by environment id. */
-  computers: z.record(z.string(), z.object({ deviceId: z.string() })),
-  push: PushSubscription.nullable()
-})
 const State = lazyZodSchema(() =>
   z.object({
     version: z.literal(1),
@@ -46,14 +27,26 @@ const State = lazyZodSchema(() =>
     lastTotpStep: z.number(),
     offeredComputers: z.array(z.string()),
     knownBrowsers: z.array(z.string()),
-    sessions: z.array(Session),
+    sessions: z.array(
+      z.object({
+        id: z.string().min(1),
+        cookieHash: z.string().length(64),
+        deviceId: z.string().min(1),
+        name: z.string(),
+        createdAt: z.number(),
+        lastUsedAt: z.number(),
+        /** This browser's own device on another PC, by environment id. */
+        computers: z.record(z.string(), z.object({ deviceId: z.string() })),
+        push: z.object({ endpoint: z.string(), p256dh: z.string(), auth: z.string() }).nullable()
+      })
+    ),
     pendingRevokes: z.array(z.object({ computer: z.string(), deviceId: z.string() })),
     vapid: z.object({ publicKey: z.string(), privateKey: z.string() }).nullable()
   })
 )
 export type WebLoginState = z.infer<typeof State>
 export type WebLoginSession = WebLoginState['sessions'][number]
-export type WebLoginPushSubscription = z.infer<typeof PushSubscription>
+export type WebLoginPushSubscription = NonNullable<WebLoginSession['push']>
 
 const EMPTY: WebLoginState = {
   version: 1,
@@ -96,26 +89,55 @@ export function openSecret(sealed: string): string | null {
 }
 
 export class WebLoginStore {
-  private readonly path: string
-  private current: WebLoginState
+  private writing: Promise<unknown> = Promise.resolve()
+  private unsaved = false
 
-  constructor(
-    userDataPath: string,
-    private readonly now: () => number = Date.now
-  ) {
-    this.path = join(userDataPath, FILENAME)
-    this.current = this.load()
+  private constructor(
+    private readonly path: string,
+    private current: WebLoginState,
+    private readonly now: () => number
+  ) {}
+
+  /** A damaged or unreadable file throws: starting empty would drop the owner's devices silently. */
+  static async open(userDataPath: string, now: () => number = Date.now): Promise<WebLoginStore> {
+    const path = join(userDataPath, FILENAME)
+    const text = await readFile(path, 'utf8').catch((error: unknown) => {
+      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+        return null
+      }
+      throw error
+    })
+    return new WebLoginStore(path, text === null ? EMPTY : State.parse(JSON.parse(text)), now)
   }
 
   get state(): Readonly<WebLoginState> {
     return this.current
   }
 
-  /** Saved before it counts, so nothing is issued or revoked that a restart would forget. */
+  /** Counts at once, so two requests cannot both act on the old state; `saved` tells when it is kept. */
   update(change: Partial<WebLoginState>): void {
-    const next = { ...this.current, ...change }
-    writeSecureJsonFile(this.path, next, { durable: 'compatible' })
-    this.current = next
+    this.current = { ...this.current, ...change }
+    this.unsaved = true
+    this.writing = this.writing
+      .then(() => this.write())
+      .catch((error: unknown) => console.error('[web-login] could not save:', error))
+  }
+
+  async saved(): Promise<void> {
+    await this.writing
+    if (this.unsaved) {
+      throw new Error('The web sign-in could not be saved')
+    }
+  }
+
+  private async write(): Promise<void> {
+    if (this.unsaved) {
+      const written = this.current
+      await writeSecureFileAsync(this.path, JSON.stringify(written, null, 2), {
+        durable: 'compatible'
+      })
+      this.unsaved = this.current !== written
+    }
   }
 
   findSession(cookie: string | null): WebLoginSession | null {
@@ -195,14 +217,5 @@ export class WebLoginStore {
   knownBrowser(secret: string | null): string | null {
     const hash = secret === null ? null : hashSecret(secret)
     return this.current.knownBrowsers.find((entry) => entry === hash) ?? null
-  }
-
-  // An unreadable or damaged file throws: starting empty would drop the owner's devices silently.
-  private load(): WebLoginState {
-    if (!existsSync(this.path)) {
-      return EMPTY
-    }
-    hardenExistingSecureFile(this.path)
-    return State.parse(JSON.parse(readFileSync(this.path, 'utf8')))
   }
 }

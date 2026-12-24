@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type {
   WebLoginSettingsProblem,
   WebLoginSettingsResult,
   WebLoginSettingsView
 } from '../../../../../../shared/web-login/web-login-contract'
-import { useMountedRef } from '@/hooks/useMountedRef'
 
 export type WebLoginSettings = {
   view: WebLoginSettingsView | null
@@ -17,22 +16,22 @@ export function useWebLoginSettings(
   api: NonNullable<typeof window.api.webLogin>
 ): WebLoginSettings {
   const [view, setView] = useState<WebLoginSettingsView | null>(null)
-  const mounted = useMountedRef()
-
-  const refresh = useCallback(async () => {
-    const next = await api.get()
-    if (mounted.current) {
-      setView(next)
-    }
-  }, [api, mounted])
 
   useEffect(() => {
+    let current = true
     const load = () => {
-      refresh().catch((error: unknown) => console.warn('Could not read the web sign-in', error))
+      api.get().then(
+        (next) => current && setView(next),
+        (error: unknown) => console.warn('Could not read the web sign-in', error)
+      )
     }
     load()
-    return api.onChanged(load)
-  }, [api, refresh])
+    const stop = api.onChanged(load)
+    return () => {
+      current = false
+      stop()
+    }
+  }, [api])
 
   return {
     view,
@@ -41,16 +40,13 @@ export function useWebLoginSettings(
         ok: false,
         problem: 'storage'
       }))
-      if (result.ok && mounted.current) {
+      if (result.ok) {
         setView(result.view)
       }
       return result.ok ? null : result.problem
     },
     signOut: async (id) => {
-      const next = await api.signOut(id)
-      if (mounted.current) {
-        setView(next)
-      }
+      setView(await api.signOut(id))
     }
   }
 }
