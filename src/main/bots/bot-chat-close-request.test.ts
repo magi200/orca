@@ -208,7 +208,7 @@ describe('orca bot chats close', () => {
     await r.crashRestartHostFromDisk()
     setStructuredAgentSessionHost(r.host)
     expect(await close([TASK_CHAT])).toEqual([
-      'OrcaVIP cannot tell yet whether it is working. Try again.'
+      'Orca cannot tell yet whether it is working. Try again.'
     ])
     expect(place(TASK_CHAT)).toBe('tab')
   })

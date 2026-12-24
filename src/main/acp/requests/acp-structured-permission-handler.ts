@@ -11,7 +11,7 @@ import {
 import { isAcpEditInsideScratchFolder } from './acp-scratch-edit-approval'
 import type { AcpStructuredPrompts } from './acp-structured-prompts'
 
-/** A chat's permission answers: none while nobody can answer, OrcaVIP's own in full access (and narrow
+/** A chat's permission answers: none while nobody can answer, Orca's own in full access (and narrow
  *  agent-mode exceptions: scratch edits in accept-edits, Antigravity worker orchestration commands in auto), else the person's. */
 export function acpStructuredPermissionHandler(
   session: () => childState.AcpStructuredChild | null,

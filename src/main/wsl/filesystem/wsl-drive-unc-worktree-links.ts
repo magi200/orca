@@ -1,6 +1,6 @@
 /**
  * D1c's worktree links: WSL Git wrote a linked worktree's links as `/mnt/<x>/…`, which Git for
- * Windows (OrcaVIP's Git once converted) can't follow. The run plans each pair, only for a live drive
+ * Windows (Orca's Git once converted) can't follow. The run plans each pair, only for a live drive
  * folder whose `.git` points back at its record: the worktree's `.git` becomes relative, which both
  * Gits follow, and the record names the drive path, as Git for Windows writes it. The startup
  * applies them after the profile commit, a pair at a time, never over a link the user changed since.
@@ -107,7 +107,7 @@ export const nodeWorktreeLinkIo: WorktreeLinkIo = {
 
 /**
  * `changed`/`gone`: the user's newer state (edited, or deleted on a drive that is there), which
- * OrcaVIP never overwrites. `pending`: a drive not there yet or a transient error; tried again later.
+ * Orca never overwrites. `pending`: a drive not there yet or a transient error; tried again later.
  */
 type SideState = 'from' | 'to' | 'changed' | 'gone' | 'pending'
 

@@ -73,7 +73,7 @@ describe('MobileNotificationDismissalStore question index', () => {
   const base = {
     type: 'notification',
     source: 'agent-task-complete',
-    title: 'OrcaVIP',
+    title: 'Orca',
     body: ''
   } as const
 

@@ -11,7 +11,7 @@ import { useHostClient } from './host-client-hooks'
 const host: HostProfile = {
   id: 'h',
   name: 'Desk',
-  endpoint: 'ws://10.0.0.2:6868',
+  endpoint: 'ws://10.0.0.2:6768',
   deviceToken: 't',
   lastConnected: 0,
   publicKeyB64: ''

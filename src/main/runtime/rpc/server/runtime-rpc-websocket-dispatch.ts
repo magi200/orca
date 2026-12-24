@@ -213,7 +213,15 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcShareDispatch {
       }
       // A phone relayed in from another desktop already got that desktop's default host.
       if (isUntaggedTrackerCall(request) && authenticatedSocket && !device.parentDeviceId) {
-        request = await withDefaultScopeServer(request, this.runtime, this.mobileRelayHostCatalog)
+        request = await withDefaultScopeServer(
+          request,
+          this.runtime,
+          this.webLoginServers.hostsFor(device, this.mobileRelayHostCatalog)
+        )
+      }
+      if (this.webLoginServers.refuses(device, request)) {
+        const why = 'This server is not offered in the web app.'
+        return reply(JSON.stringify(this.buildError(request.id, 'forbidden', why)))
       }
       const localRequest = this.relayMobileRequest(
         request,

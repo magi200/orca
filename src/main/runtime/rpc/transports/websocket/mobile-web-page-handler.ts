@@ -21,7 +21,7 @@ import {
 } from '../../methods/mobile-delivery/bundled-mobile-web-bundle'
 import { MOBILE_WEB_APP_ICONS_BASE64 } from './mobile-web-app-icons'
 
-const APP_NAME = 'OrcaVIP'
+const APP_NAME = 'My Orca'
 const APP_BACKGROUND = '#0a0a0a'
 const APP_MANIFEST_PATH = `${MOBILE_WEB_BROWSER_PATH}/app.webmanifest`
 const ICON_PATHS = new Map([
@@ -62,7 +62,7 @@ const VIEWPORT = 'width=device-width, initial-scale=1, maximum-scale=1, viewport
 
 /** The app's own page policy (MobileWebShellCsp), plus the socket and manifest a browser loads itself.
  *  File and chat previews inherit it, so an agent's HTML can neither run scripts nor call out. */
-function contentSecurityPolicy(host: string | undefined): string {
+function contentSecurityPolicy(host: string | undefined, serviceWorker: boolean): string {
   // Safari before 15.4 does not match ws: to 'self'.
   const sockets = /^[\w.:[\]-]+$/.test(host ?? '') ? ` ws://${host} wss://${host}` : ''
   return [
@@ -77,7 +77,7 @@ function contentSecurityPolicy(host: string | undefined): string {
     "object-src 'none'",
     "frame-src 'self'",
     "child-src 'none'",
-    "worker-src 'none'",
+    `worker-src ${serviceWorker ? "'self'" : "'none'"}`,
     'base-uri about:',
     "form-action 'none'",
     "frame-ancestors 'none'"
@@ -89,10 +89,11 @@ export type LoadMobileWebBundle = () => Promise<BundledMobileWebBundle | null>
 /** Answers the phone page's paths and hands every other request to `next`. */
 export function createMobileWebPageHandler(
   loadBundle: LoadMobileWebBundle,
-  next: RequestListener
+  next: RequestListener,
+  options: { serviceWorker: boolean } = { serviceWorker: false }
 ): RequestListener {
   return (request, response) => {
-    void answer(loadBundle, request, response).then(
+    void answer(loadBundle, request, response, options.serviceWorker).then(
       (answered) => {
         if (!answered) {
           next(request, response)
@@ -112,7 +113,8 @@ export function createMobileWebPageHandler(
 async function answer(
   loadBundle: LoadMobileWebBundle,
   request: IncomingMessage,
-  response: ServerResponse
+  response: ServerResponse,
+  serviceWorker: boolean
 ): Promise<boolean> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return false
@@ -136,7 +138,10 @@ async function answer(
   }
   if (isPage) {
     const html = await readFile(join(bundle.root, MOBILE_WEB_BUNDLE_ENTRYPOINT), 'utf8')
-    response.setHeader('Content-Security-Policy', contentSecurityPolicy(request.headers.host))
+    response.setHeader(
+      'Content-Security-Policy',
+      contentSecurityPolicy(request.headers.host, serviceWorker)
+    )
     response.setHeader('X-Frame-Options', 'DENY')
     response.setHeader('Referrer-Policy', 'no-referrer')
     end(request, response, 200, 'text/html; charset=utf-8', installableEntry(html))

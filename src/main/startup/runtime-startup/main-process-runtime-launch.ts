@@ -20,6 +20,7 @@ import {
 import { installCloudSessionShutdownFlush } from '../cloud-startup/cloud-session-shutdown-flush'
 import { triggerStartupNotificationRegistration } from '../../ipc/notifications/startup-notification-registration'
 import { startDesktopPushService } from '../cloud-startup/main-process-push-startup'
+import { noteWebLoginDevicesChanged, startWebLogin } from '../../web-login/web-login-startup'
 import {
   connectMainProcessConnectorCloud,
   installMainProcessConnectorCloud
@@ -55,7 +56,7 @@ function installRuntimeRpc(
   if (isE2E && (!Number.isInteger(e2eWsPort) || e2eWsPort < 0 || e2eWsPort > 65_535)) {
     throw new Error(`Invalid ORCA_E2E_RUNTIME_WS_PORT value: ${requestedE2EWsPort}`)
   }
-  // STA-1511: separate dev port from packaged OrcaVIP so pairing/repro URLs do not fall back unpredictably.
+  // STA-1511: separate dev port from packaged Orca so pairing/repro URLs do not fall back unpredictably.
   const devWsPort = !app.isPackaged && !isE2E ? 6769 : undefined
   const pinnedBindHost = resolveServePinnedBindHost({
     orcadSidecar: isOrcadSidecarLaunch(),
@@ -126,6 +127,7 @@ function installRuntimeRpc(
   // Pairing and revocation complete in main with no renderer call, so push them to open lists.
   runtimeRpc.setOnPairedDevicesChanged(() => {
     sendToAllFullWindows('mobile:devicesChanged')
+    noteWebLoginDevicesChanged()
   })
   // Surface CLI-minted pairing offers and first-time device connections on desktop.
   if (!serveOptions) {
@@ -205,6 +207,7 @@ async function launchDesktopMode(
   await state.initialProxyApplicationReady
   // Apply persisted proxy before the push gateway's first request.
   startDesktopPushService(runtimeRpc)
+  startWebLogin(runtimeRpc)
   // Request macOS notification permission after reveal or the maximized window can hide it.
   win.once('show', () => {
     // Await i18n so the one-time prompt is not stuck in the English fallback.

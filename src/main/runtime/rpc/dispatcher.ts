@@ -248,7 +248,7 @@ export class RpcDispatcher {
       return compatibility.result
     }
     const effectiveParams = compatibility.params ?? params
-    // Before this OrcaVIP's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
+    // Before this Orca's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
     const remote = await this.orchestrationRouting.routeRemoteOwned(
       method,
       request,

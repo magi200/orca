@@ -147,9 +147,9 @@ describe("a bot's tools file", () => {
     })
   })
 
-  it('moves values an older OrcaVIP left inline the first time the file is read', async () => {
+  it('moves values an older Orca left inline the first time the file is read', async () => {
     const folder = tempDir('bot-tools-file-')
-    mkdirSync(join(folder, '.orcavip'), { recursive: true })
+    mkdirSync(join(folder, '.orca'), { recursive: true })
     writeFileSync(
       botToolsPath(folder),
       JSON.stringify({
@@ -174,7 +174,7 @@ describe("a bot's tools file", () => {
       grant: 0,
       record: { resource: 'https://elsewhere.example.com/mcp' }
     }))
-    mkdirSync(join(folder, '.orcavip'), { recursive: true })
+    mkdirSync(join(folder, '.orca'), { recursive: true })
     writeFileSync(
       botToolsPath(folder),
       JSON.stringify({
@@ -244,7 +244,7 @@ describe('an edited tool', () => {
     expect(readBotToolCredential(folder, id)?.headers).toEqual({ authorization: 'rotated' })
   })
 
-  it('keeps its OrcaVIP sign-in when the editor saves it unchanged', async () => {
+  it('keeps its Orca sign-in when the editor saves it unchanged', async () => {
     const { folder, home, id, tokens } = await signedInNotion()
     const { version, server } = await readBotToolDetails(folder, 'notion')
 
@@ -255,7 +255,7 @@ describe('an edited tool', () => {
     expect(readBotToolOAuth(folder, id)?.record.tokens).toEqual(tokens)
   })
 
-  it('keeps its OrcaVIP sign-in when a save adding a header row is refused', async () => {
+  it('keeps its Orca sign-in when a save adding a header row is refused', async () => {
     const { folder, home, id, tokens } = await signedInNotion()
     const { version } = await readBotToolDetails(folder, 'notion')
 
@@ -266,7 +266,7 @@ describe('an edited tool', () => {
         transport: 'http',
         headers: [{ key: 'x-extra', value: 'one' }]
       })
-    ).rejects.toThrow('OrcaVIP signs in to this tool')
+    ).rejects.toThrow('Orca signs in to this tool')
 
     const [after] = await readBotToolServers(folder)
     expect(after && 'credential' in after ? after.credential : null).toBe(id)
@@ -324,7 +324,7 @@ describe('saving a tool', () => {
       ])
       const [server] = await readBotToolServers(folder)
       const id = server && 'credential' in server ? server.credential! : ''
-      chmodSync(join(folder, '.orcavip'), 0o500)
+      chmodSync(join(folder, '.orca'), 0o500)
       try {
         await expect(
           changeBotToolServers(folder, () => [
@@ -332,7 +332,7 @@ describe('saving a tool', () => {
           ])
         ).rejects.toThrow()
       } finally {
-        chmodSync(join(folder, '.orcavip'), 0o700)
+        chmodSync(join(folder, '.orca'), 0o700)
       }
       expect(readBotToolCredential(folder, id)).toEqual({
         url: 'https://old.test/mcp',
@@ -387,7 +387,7 @@ describe('the tools a chat launched with', () => {
     expect(await currentBotToolsRevision(folder)).not.toBe(configured?.revision)
   })
 
-  it('counts a finished sign-in, and an edit made outside OrcaVIP, as a change', async () => {
+  it('counts a finished sign-in, and an edit made outside Orca, as a change', async () => {
     const folder = tempDir('bot-tools-revision-')
     await writeBotToolServers(folder, [notion])
     const { launched } = await launch(folder)

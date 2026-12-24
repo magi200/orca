@@ -106,7 +106,8 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
         authenticatedSocket && device.scope === 'mobile'
           ? this.readPairingDirectEndpoints
           : undefined,
-      mobileRelayHosts: this.mobileRelayHostCatalog ?? undefined,
+      mobileRelayHosts:
+        this.webLoginServers.hostsFor(device, this.mobileRelayHostCatalog) ?? undefined,
       // Only an authenticated desktop socket can say which installation it is.
       peerDesktops:
         device.scope === 'runtime' && authenticatedSocket

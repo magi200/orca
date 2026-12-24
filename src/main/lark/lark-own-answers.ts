@@ -32,7 +32,7 @@ export function noteLarkTurn(
   turn: { at: number; deliveryId?: string },
   slots?: readonly { deliveryIds: readonly string[] }[]
 ): void {
-  // None for a turn that no message opened, such as one typed in OrcaVIP.
+  // None for a turn that no message opened, such as one typed in Orca.
   const slot = slots?.find(({ deliveryIds }) => deliveryIds.includes(turn.deliveryId ?? ''))
   if (slot) {
     keep(turns, `${externalId}\0${turn.at}`, slot.deliveryIds)
@@ -55,7 +55,7 @@ export function larkRequests(
   { conversation, fill }: Pick<JournalConnectorReplyRow, 'conversation'> & { fill: AnswerFill },
   ids: readonly string[]
 ): readonly string[] {
-  // An interim reply's id is OrcaVIP's own, so its requests are those of its turn.
+  // An interim reply's id is Orca's own, so its requests are those of its turn.
   if (ids.some(isLocalDirectDeliveryId)) {
     return turns.get(`${conversation.externalId}\0${fill.turnStartedAt}`) ?? []
   }

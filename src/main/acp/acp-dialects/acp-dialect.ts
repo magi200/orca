@@ -207,7 +207,7 @@ export type AcpTurnEnding = {
   /** Exact 403 PERMISSION_DENIED on aiplatform.endpoints.predict, marked before frame truncation. */
   predictionPermissionDenied?: true
   hookBlock?: AcpHookBlock
-  /** OrcaVIP asked the agent to stop this prompt, whatever reason it then gave, and why. */
+  /** Orca asked the agent to stop this prompt, whatever reason it then gave, and why. */
   cancel?: AcpPromptCancel
   /** The concurrent steer opening synchronously after this turn yields, keeping live tasks in the dock. */
   nextTurn?: string
@@ -218,7 +218,7 @@ type AcpReportedFailure = Omit<
   'at' | 'durationMs' | 'modelNotSelected' | 'hookBlock' | 'cancel' | 'nextTurn'
 >
 
-/** Why OrcaVIP cancelled a prompt: a Stop, to take a newer message, or a session close. */
+/** Why Orca cancelled a prompt: a Stop, to take a newer message, or a session close. */
 export type AcpPromptCancel = 'stop' | 'steer' | 'close'
 
 /** Undefined means a normally ended /compact succeeded. */
@@ -252,7 +252,7 @@ export type AcpDialect = AcpDialectBase & {
   emptyModelListMessage?: string
   /** Model listing switches models to learn each one's effort menu: every model, or only demanded ones. */
   probesModelEfforts?: 'eager' | 'on-demand'
-  /** Reversible mapping between DSH-like empty wire effort values and OrcaVIP's nonempty option ids. */
+  /** Reversible mapping between DSH-like empty wire effort values and Orca's nonempty option ids. */
   wireEffortValue?: { toOrca(value: string): string; toWire(value: string): string }
   subagentStop?: {
     /** Probe without a target to establish support without cancelling a child. */
@@ -289,7 +289,7 @@ export type AcpDialect = AcpDialectBase & {
   inTurnBackgroundExecute?: true
   /** Open calls that start asynchronously and can keep running after a non-cancel turn failure. */
   canOutliveFailedTurn?: (call: { name: string }) => boolean
-  /** Resumes with its own explicit turn on background exit (guarded by OrcaVIP's fallback wake). */
+  /** Resumes with its own explicit turn on background exit (guarded by Orca's fallback wake). */
   wakesOnBackgroundExit?: true
   /** Older releases than `version` run, but the chat warns with `notice`. */
   outdatedBelow?: { version: string; notice: AgentSessionHostStatusPresentation }
@@ -400,7 +400,7 @@ export type AcpDialect = AcpDialectBase & {
   compactionUpdate?(update: SessionUpdate): CompactionUpdate | undefined
   /** The agent's own command for /compact. */
   compactCommand?: string
-  /** OrcaVIP's catalog ids (the agent CLI's) its chat server names differently, as the server's ids. */
+  /** Orca's catalog ids (the agent CLI's) its chat server names differently, as the server's ids. */
   chatModelIds?: ReadonlyMap<string, string>
   /** The CLI's `model#variant` is `model/variant` on the chat server's model option. */
   chatModelSplitsVariant?: true
@@ -414,10 +414,10 @@ export type AcpDialect = AcpDialectBase & {
   chatEffortIds?: ReadonlyMap<string, string>
   /** The agent reads a mentioned file only from a resource link, not from `@path` text. */
   linksFileMentions?: true
-  /** The agent runs slash commands named mid-prompt; this escapes them in context OrcaVIP prepends to
+  /** The agent runs slash commands named mid-prompt; this escapes them in context Orca prepends to
    *  a message or quotes in it (not the person's own words) and in the whole naming turn. */
   escapeContextCommands?(text: string): string
-  /** The agent joins a prompt's text blocks with nothing between them, so OrcaVIP ends each one that
+  /** The agent joins a prompt's text blocks with nothing between them, so Orca ends each one that
    *  another follows with a break. */
   gluesTextBlocks?: true
   /** The agent advertises image prompts but drops image blocks, so images go as file references. */
@@ -433,11 +433,11 @@ export type AcpDialect = AcpDialectBase & {
   builtinCommands?(
     initialized: InitializeResponse
   ): (command: AvailableCommand, reported: readonly AvailableCommand[]) => boolean
-  /** This agent's fast parameter, mapped to OrcaVIP's fast mode toggle. */
+  /** This agent's fast parameter, mapped to Orca's fast mode toggle. */
   fastConfigId?: string
   /** This agent's on/off thinking parameter, written only for a CLI model id that names it. */
   thinkingConfigId?: string
-  /** This agent's mode values, mapped to OrcaVIP's Build/Plan interaction mode. */
+  /** This agent's mode values, mapped to Orca's Build/Plan interaction mode. */
   interactionModes?: Readonly<Record<AgentSessionInteractionMode, string>>
   /** Translate ACP `plan`, `plan_update` and `plan_removed` into structured task lists. */
   structuredPlanTasks?: true

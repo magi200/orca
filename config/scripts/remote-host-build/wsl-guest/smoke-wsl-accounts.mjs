@@ -20,7 +20,7 @@ function run(file, ...args) {
 
 try {
   mkdirSync(join(home, '.claude'))
-  const profile = join(home, '.local/share/orcavip/claude-profiles/test-account/home')
+  const profile = join(home, '.local/share/orca/claude-profiles/test-account/home')
   for (const theme of ['dark', 'light']) {
     writeFileSync(join(home, '.claude/settings.json'), JSON.stringify({ theme }))
     run(WSL_CLAUDE_PROFILE_HELPER_FILENAME, home, 'Ubuntu', 'test-account')

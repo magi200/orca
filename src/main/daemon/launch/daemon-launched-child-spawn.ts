@@ -230,7 +230,7 @@ export function spawnDaemonChildProcess(
     ...(isBunCompiledExecutable() && !internalChild ? { BUN_BE_BUN: '1' } : {}),
     ...hostMallocTunablesDaemonEnv(),
     // The detached daemon lacks AppEnvironment; rcfiles must stay outside swept temporary directories.
-    ORCAVIP_USER_DATA_PATH: userDataPath,
+    ORCA_USER_DATA_PATH: userDataPath,
     ...(desktopAotRuntime !== null && options.rustPtyHostBin && !process.env.ORCA_TERMINAL_HOST_BIN
       ? { ORCA_TERMINAL_HOST_BIN: options.rustPtyHostBin }
       : {}),
@@ -258,7 +258,7 @@ export function spawnDaemonChildProcess(
       ...childOptions,
       modulePath: forkEntryPath,
       args: scriptArgs,
-      // Keep the byte-identical OrcaVIP.exe outside the updater's kill zone.
+      // Keep the byte-identical Orca.exe outside the updater's kill zone.
       ...(relocatedExecPath ? { execPath: relocatedExecPath } : {}),
       execArgv: [...process.execArgv, ...daemonV8Flags],
       env: daemonEnv

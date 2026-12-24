@@ -89,7 +89,7 @@ export function botRunRefusalAlerts(
   }
 }
 
-/** A run that never got its session: a launch step timed out, or OrcaVIP stopped before it started. */
+/** A run that never got its session: a launch step timed out, or Orca stopped before it started. */
 export function botRunNotLaunchedAlerts(
   deps: BotOwnerNoticeDeps,
   bots: () => readonly Bot[]

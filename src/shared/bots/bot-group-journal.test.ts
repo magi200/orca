@@ -260,7 +260,7 @@ it('gives a turn the agent woke in after a compaction to the post before it', ()
   expect(botGroupLatestOperation(chain, 'turn-2')).toBe('room')
 })
 
-it("gives a cut answer the turns OrcaVIP's own continue carries it on in", () => {
+it("gives a cut answer the turns Orca's own continue carries it on in", () => {
   const chain = botGroupTurnChain(['room', 'continue-1', 'continue-2', 'next'])
   const continued = new Set(['continue-1', 'continue-2'])
   const submissions = chain.submissions.map((send) =>
@@ -297,7 +297,7 @@ it("gives a cut answer the turns OrcaVIP's own continue carries it on in", () =>
 
 type SentTurn = {
   send: string
-  /** Sent by OrcaVIP itself. */
+  /** Sent by Orca itself. */
   host?: true
   command?: true
   failed?: true
@@ -444,7 +444,7 @@ it.each<[string, ReturnType<typeof sentJournal>, Record<string, string[]>]>([
     sentJournal(steered, 'codex'),
     { a: ['a'], joined: ['joined', 'c1'], b: ['b', 'c2', 'b', 'c2'] }
   ]
-])('puts what OrcaVIP carried on under the post it belongs to: %s', (_name, journal, shown) => {
+])('puts what Orca carried on under the post it belongs to: %s', (_name, journal, shown) => {
   const posts = Object.keys(shown)
   const people = (operationId: string) => posts.includes(operationId)
   const live = createBotGroupJournalIndexer()(journal, posts, undefined, people)

@@ -124,7 +124,7 @@ export class AcpToolTimeline {
     return input === undefined ? body : { ...body, input }
   }
 
-  /** OrcaVIP inferred this task from a call that continued past its foreground wait. */
+  /** Orca inferred this task from a call that continued past its foreground wait. */
   backgrounds = (toolCallId: string): boolean => this.backgrounded.has(toolCallId)
 
   /** The call belongs to a turn that already ended. */

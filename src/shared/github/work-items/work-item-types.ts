@@ -89,7 +89,7 @@ export type GitHubWorkItem = {
 }
 
 export type GitHubWorkItemDetails = {
-  // Main lacks OrcaVIP Repo.id; renderer stamps it when storing details.
+  // Main lacks Orca Repo.id; renderer stamps it when storing details.
   item: Omit<GitHubWorkItem, 'repoId'>
   body: string
   /** True when the description could not be read, so `body` is not known to be empty. */

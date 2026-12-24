@@ -28,7 +28,7 @@ import { endTeammateView } from './teammate-view-owner'
 
 const HOST = 'shared-ivy'
 const HOME = 'folder:f1'
-const HOME_PATH = '/Users/owner/.orcavip/bots/ivy'
+const HOME_PATH = '/Users/owner/.orca/bots/ivy'
 const OWNERS = personWorkspaceKey({
   folderWorkspaceId: 'f1',
   botId: 'ivy',

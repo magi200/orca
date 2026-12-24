@@ -322,7 +322,7 @@ describe('LarkHostService in-place status card updates against FakeLarkServer', 
         msgId: 'om_dm_err',
         outcome: 'failed' as const,
         expectedFold: 'Failed · 10s',
-        expectedText: 'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+        expectedText: 'The agent on Orca stopped before it answered. Send again to retry.',
         postsNew: true
       },
       {
@@ -356,7 +356,7 @@ describe('LarkHostService in-place status card updates against FakeLarkServer', 
       } else {
         expect(server.ops.filter((op) => op.kind === 'send')).toHaveLength(sendsBefore)
         expect(patched.content).toContain(item.expectedText)
-        expect(patched.content).not.toContain('Stopped on OrcaVIP.')
+        expect(patched.content).not.toContain('Stopped on Orca.')
       }
     }
 

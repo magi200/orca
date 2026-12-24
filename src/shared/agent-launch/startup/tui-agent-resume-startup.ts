@@ -96,7 +96,7 @@ export function buildAgentResumeStartupPlan(args: {
   }
   const shell = resolveStartupShell(args.platform, args.shell)
   // Why: Codex restores a resumed thread's saved permissions unless the launch passes one, so
-  // replaying OrcaVIP's launch-time flag would undo a change made inside the session (#10886).
+  // replaying Orca's launch-time flag would undo a change made inside the session (#10886).
   const recorded =
     args.agent === 'codex' && !args.fork
       ? dropRecordedAgentPermissionArgs(args.agent, args, shell)
@@ -182,7 +182,7 @@ export function buildAgentResumeStartupPlan(args: {
       args.fork && args.agent === 'claude' ? args.providerSession.id : args.forkParentSessionId,
     ...baseCommand.resumeLaunch
   })
-  // OrcaVIP starts every resume and often types into it, so an update screen must not take that Enter.
+  // Orca starts every resume and often types into it, so an update screen must not take that Enter.
   const suppression = startupUpdatePromptSuppression(args.agent)
   const suppressedCommand = suppression.args.length
     ? `${baseCommand.command} ${suppression.args.map((arg) => quoteStartupArg(arg, shell)).join(' ')}`

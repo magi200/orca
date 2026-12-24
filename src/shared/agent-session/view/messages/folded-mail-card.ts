@@ -47,7 +47,7 @@ export type FoldedMailCardModel = Readonly<{
 }>
 
 /** A self-named script sender (e.g. `qa-gate`) has no agent/bot/session identity and uses a plain
- *  address rather than an OrcaVIP-minted handle. */
+ *  address rather than an Orca-minted handle. */
 export function isSelfNamedScriptSender(sender: AgentMessageSender | undefined): boolean {
   if (!sender || sender.bot || sender.host || agentMessageSavedKind(sender)) {
     return false

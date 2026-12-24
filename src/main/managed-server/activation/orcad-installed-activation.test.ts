@@ -96,7 +96,7 @@ describe('activating a bundle whose build identity is unreadable', () => {
         remoteHome: '/home/u',
         localOrcadDir: launcherlessBundleDir(),
         nodePath: '/usr/bin/node',
-        userDataDir: '/home/u/.orcavip',
+        userDataDir: '/home/u/.orca',
         bindHost: '127.0.0.1',
         port: 7777,
         census,

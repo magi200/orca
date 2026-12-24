@@ -210,7 +210,7 @@ export function formatCrashReportText(
   )
 }
 
-/** The report under a caller's own header lines; OrcaVIP Mobile has no Electron or exit code to name. */
+/** The report under a caller's own header lines; Orca Mobile has no Electron or exit code to name. */
 export function formatCrashReportTextWithHeader(
   header: string[],
   report: Pick<CrashReportRecord, 'details' | 'breadcrumbs'>,

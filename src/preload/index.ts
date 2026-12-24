@@ -103,6 +103,7 @@ import { legacyRelayBridgeApi } from './api/mobile/legacy-relay-bridge-api'
 import { automationsApi } from './api/automations/automations-bridge'
 import { e2eApi } from './api/diagnostics/e2e-bridge'
 import { mobileApi } from './api/mobile/mobile-bridge'
+import { webLoginApi } from './api/mobile/web-login-bridge'
 import { agentStatusApi } from './api/agent-status/agent-status-bridge'
 import { speechApi } from './api/speech/speech-bridge'
 
@@ -225,6 +226,7 @@ const api = {
   automations: automationsApi,
   e2e: e2eApi,
   mobile: mobileApi,
+  webLogin: webLoginApi,
   agentStatus: agentStatusApi,
   speech: speechApi
 } satisfies PreloadApi

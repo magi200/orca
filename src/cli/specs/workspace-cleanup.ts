@@ -2,9 +2,9 @@ import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
 const HOST_NOTE =
-  'Runs on the OrcaVIP that owns the repos: this computer by default, or a paired server with --environment or --pairing-code.'
+  'Runs on the Orca that owns the repos: this computer by default, or a paired server with --environment or --pairing-code.'
 const RULES_UNCHANGED_NOTE =
-  'Rules are changed in OrcaVIP settings or `orca workspace cleanup rules set`; this command never changes them.'
+  'Rules are changed in Orca settings or `orca workspace cleanup rules set`; this command never changes them.'
 
 export const WORKSPACE_CLEANUP_COMMAND_SPECS: CommandSpec[] = [
   {
