@@ -1,11 +1,11 @@
 // The published update as a person meets it: waits for the offer, then clicks only what is on the screen.
-// Usage: click-update.mjs offer|quiet|install <expected version> <folder for pictures>
+// Usage: click-update.mjs offer|quiet|install <expected version> <folder for pictures> [start in ms]
 import path from 'node:path'
 import { evaluate, screenshot, tap, until } from './devtools.mjs'
 
 const [part, expected, shots] = process.argv.slice(2)
 const port = 9333
-const picture = (name) => screenshot(port, path.join(shots, `${name}.png`)).catch(() => {})
+const picture = (name) => screenshot(port, path.join(shots, `${expected}-${name}.png`)).catch(() => {})
 const status = () => evaluate(port, 'await window.api.updater.getStatus()')
 const card = () => evaluate(port, `document.querySelector('.notification-card-stack')?.innerText.replace(/\\s*\\n+\\s*/g, ' | ') ?? ''`)
 

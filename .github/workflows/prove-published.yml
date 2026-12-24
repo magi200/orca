@@ -12,6 +12,10 @@ on:
         description: Official Orca release beside it
         required: true
         type: string
+      through:
+        description: Version it is offered first, when it needs two updates (1.4.322)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -61,9 +65,10 @@ jobs:
           (Get-FileHash previous/orcavip-windows-setup.exe -Algorithm SHA512).Hash
           $tag = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
           $version = node -e "import('./scripts/revision.mjs').then((m) => console.log(m.versionOf(process.argv[1])))" $tag
-          ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -PreviousInstaller previous/orcavip-windows-setup.exe -Published $version
+          ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -PreviousInstaller previous/orcavip-windows-setup.exe -Published (@($env:THROUGH, $version) -ne '')
         env:
           GH_TOKEN: ${{ github.token }}
+          THROUGH: ${{ inputs.through }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
