@@ -68,7 +68,7 @@ it.each([true, false])(
     await closeSupersededLook(host, LOOK)
 
     await eventually(() => expect(usageLimitStops(feed, NOW)).toEqual([]))
-    // Nor does OrcaVIP continue it at the reset: only open chats are.
+    // Nor does Orca continue it at the reset: only open chats are.
     expect(isUsageLimitChatOpen(store, LOOK)).toBe(false)
   }
 )

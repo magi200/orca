@@ -1,10 +1,10 @@
 // Publishing an edited agent config (or deleting one) without blocking the thread: only while the
 // file still holds the bytes the edit was made from, after keeping those bytes, unless blank or
-// OrcaVIP's own last write, in a rolling `.bak`.
+// Orca's own last write, in a rolling `.bak`.
 // The agent or an editor can save at any moment, so the file is taken aside before its last check and
 // the edit goes in only where no newer save took the name: a save that lands meanwhile is kept.
 // (atomic-file-publication's guarded write is synchronous and repairs folder ACLs, which suits
-// OrcaVIP's own folders, not the user's home.)
+// Orca's own folders, not the user's home.)
 import { randomUUID } from 'node:crypto'
 import {
   chmod,
@@ -61,7 +61,7 @@ async function assertHardLinks(target: string): Promise<void> {
     await link(target, probe)
   } catch (error) {
     if (isHardLinkUnsupported(error)) {
-      throw Object.assign(new Error(`OrcaVIP can't edit ${target} safely on this drive`), {
+      throw Object.assign(new Error(`Orca can't edit ${target} safely on this drive`), {
         code: errnoCodeOrUnknown(error)
       })
     }
@@ -77,7 +77,7 @@ const oneAtATime = <T>(target: string, run: () => Promise<T>): Promise<T> =>
   runKeyedSerializedOperation(configQueues, target, run)
 
 // What this process last published at each config: an edit of exactly that text (Move, then its
-// bridge sync) keeps the `.bak` from before OrcaVIP's first edit, so no original entry is lost.
+// bridge sync) keeps the `.bak` from before Orca's first edit, so no original entry is lost.
 const lastPublished = new Map<string, string>()
 
 /** The file's text (BOM kept), or null when it is definitely absent. */
@@ -106,7 +106,7 @@ export async function readAgentConfigText(
           return null
         }
         if (attempt >= 5) {
-          throw new Error(`${target} is currently being updated by another OrcaVIP instance`)
+          throw new Error(`${target} is currently being updated by another Orca instance`)
         }
         await pause(20)
       }
@@ -286,7 +286,7 @@ export async function createAgentConfig(path: string, contents: string): Promise
 }
 
 export type AgentConfigRemoval = {
-  /** Where this OrcaVIP holds the file while comparing it; two Orcas never share one. */
+  /** Where this Orca holds the file while comparing it; two Orcas never share one. */
   held: string
   /** The emptied text, which needs no write; on a drive without hard links (where a held file
    *  can't go back safely) any other text is refused like every edit there. */

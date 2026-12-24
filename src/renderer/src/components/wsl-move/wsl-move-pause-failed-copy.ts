@@ -23,30 +23,30 @@ export function wslMovePauseFailedMessage(
     return names
       ? t(
           'wslMove.refusal.unknownTerminalsNamed',
-          'Nothing was moved, because OrcaVIP can’t tell which folder these terminals are in: {{names}}. Close them, then try again.',
+          'Nothing was moved, because Orca can’t tell which folder these terminals are in: {{names}}. Close them, then try again.',
           { names }
         )
       : t(
           'wslMove.refusal.unknownTerminals',
-          'Nothing was moved, because OrcaVIP can’t tell which folder some open terminals are in. Close any floating, setup and sign-in terminals, then try again.'
+          'Nothing was moved, because Orca can’t tell which folder some open terminals are in. Close any floating, setup and sign-in terminals, then try again.'
         )
   }
   if (pauseReason === 'exit_outside_daemon') {
     return names
       ? t(
           'wslMove.refusal.outsideTerminalsNamed',
-          'Nothing was moved, because OrcaVIP can’t tell which folder these terminals are in: {{names}}. Close them, or restart OrcaVIP to close them, then try again.',
+          'Nothing was moved, because Orca can’t tell which folder these terminals are in: {{names}}. Close them, or restart Orca to close them, then try again.',
           { names }
         )
       : t(
           'wslMove.refusal.outsideTerminals',
-          'Nothing was moved, because OrcaVIP can’t tell which folder some open terminals are in. Restart OrcaVIP to close them, then try again.'
+          'Nothing was moved, because Orca can’t tell which folder some open terminals are in. Restart Orca to close them, then try again.'
         )
   }
   if (pauseReason === 'exit_daemon_silent') {
     return t(
       'wslMove.refusal.terminalServiceSilent',
-      'Nothing was moved, because OrcaVIP’s terminal service did not answer. Try again in a minute. If this keeps happening, restart OrcaVIP.'
+      'Nothing was moved, because Orca’s terminal service did not answer. Try again in a minute. If this keeps happening, restart Orca.'
     )
   }
   if (pauseReason === 'exit_other_daemon') {
@@ -54,7 +54,7 @@ export function wslMovePauseFailedMessage(
   }
   return t(
     'wslMove.refusal.pauseFailed',
-    'OrcaVIP could not pause the terminals in these projects, so nothing was moved. Paused terminals start again when you open them. Try again.'
+    'Orca could not pause the terminals in these projects, so nothing was moved. Paused terminals start again when you open them. Try again.'
   )
 }
 
@@ -63,23 +63,23 @@ function otherDaemonMessage(otherDaemon: WslMoveRefusal['otherDaemon'], t: Trans
     case 'newer':
       return t(
         'wslMove.refusal.newerTerminalService',
-        'Nothing was moved, because terminals from a newer version of OrcaVIP are still running. Reopen them from a terminal that says it was opened in a newer version, or update OrcaVIP. Then try again.'
+        'Nothing was moved, because terminals from a newer version of Orca are still running. Reopen them from a terminal that says it was opened in a newer version, or update Orca. Then try again.'
       )
     case 'newer-with-chats':
       return t(
         'wslMove.refusal.newerTerminalServiceChats',
-        'Nothing was moved, because a newer version of OrcaVIP is still running terminals and chats. Update OrcaVIP, or end those chats, then try again.'
+        'Nothing was moved, because a newer version of Orca is still running terminals and chats. Update Orca, or end those chats, then try again.'
       )
     case 'older':
       return t(
         'wslMove.refusal.olderTerminalService',
-        'Nothing was moved, because terminals from an older version of OrcaVIP are still running. Restart OrcaVIP to reconnect to them, then try again.'
+        'Nothing was moved, because terminals from an older version of Orca are still running. Restart Orca to reconnect to them, then try again.'
       )
     case 'unknown':
     case undefined:
       return t(
         'wslMove.refusal.unknownTerminalService',
-        'Nothing was moved, because OrcaVIP can’t tell whether another version of its terminal service is still running. Try again in a minute. If this keeps happening, restart your computer.'
+        'Nothing was moved, because Orca can’t tell whether another version of its terminal service is still running. Try again in a minute. If this keeps happening, restart your computer.'
       )
   }
 }

@@ -30,13 +30,13 @@ const TOO_OLD_REPLY: RuntimeRpcFailure = {
 describe('botErrorMessage', () => {
   it('says why items are read-only, from a host that sends the code alone or with its failure', () => {
     const words =
-      'This OrcaVIP is older than the one that last changed your items. Update OrcaVIP to edit them.'
+      'This Orca is older than the one that last changed your items. Update Orca to edit them.'
     const reply = (data?: unknown): RuntimeRpcFailure => ({
       id: 'desktop-ipc',
       ok: false,
       error: {
         code: 'items_read_only',
-        message: 'Items were updated by a newer OrcaVIP; update OrcaVIP to change them.',
+        message: 'Items were updated by a newer Orca; update Orca to change them.',
         ...(data ? { data } : {})
       },
       _meta: { runtimeId: 'runtime-1' }
@@ -93,7 +93,7 @@ describe('botErrorMessage on invalid_argument', () => {
     )
   })
 
-  it.each(['~/.orcavip/bots/my_bot', 'D:\\Old files\\bots\\my_bot v1.2'])(
+  it.each(['~/.orca/bots/my_bot', 'D:\\Old files\\bots\\my_bot v1.2'])(
     'shows a sentence naming %j',
     (path) => {
       const sentence = `This bot's folder was moved or deleted. Restore it to ${path} to make changes.`
@@ -128,7 +128,7 @@ describe('botCreateErrorMessage', () => {
     const message = botCreateErrorMessage(olderHost, 'x'.repeat(201), 'build-box')
     expect(message).toContain('up to 200 characters')
     // Names the computer to update, so a paired one isn't read as this Mac.
-    expect(message).toContain('update OrcaVIP on build-box')
+    expect(message).toContain('update Orca on build-box')
   })
 
   it('keeps the generic copy when the purpose was within the older limit', () => {
