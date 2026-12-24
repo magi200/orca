@@ -29,20 +29,24 @@ export async function evaluate(port, expression) {
 }
 
 /** Clicks what shows exactly this text, as a finger would: the page sees a real pointer. */
-export async function tap(port, text) {
+export async function tap(port, text, seconds = 20) {
   const spot = await until(`"${text}" on the page`, () => evaluate(port, `(() => {
     const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     const found = []
     while (words.nextNode()) if (words.currentNode.data.trim() === ${JSON.stringify(text)}) found.push(words.currentNode.parentElement)
     for (const element of found.reverse()) {
-      const { top: above, bottom: below } = element.getBoundingClientRect()
-      if (above < 0 || below > innerHeight) element.scrollIntoView({ block: 'center' })
+      const { left, right } = element.getBoundingClientRect()
+      if (left < 0 || right > innerWidth) continue
+      element.scrollIntoView({ block: 'center' })
       const { x, y, width, height } = element.getBoundingClientRect()
       const at = { x: x + width / 2, y: y + height / 2 }
+      // Sheets and pages slide in; a tap counts only once the thing holds still.
+      const still = window.lastSpot === JSON.stringify(at)
+      window.lastSpot = JSON.stringify(at)
       const top = document.elementFromPoint(at.x, at.y)
-      if (width && top && (top.contains(element) || element.contains(top))) return at
+      if (still && width && top && (top.contains(element) || element.contains(top))) return at
     }
-  })()`), 20)
+  })()`), seconds)
   const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
   const page = targets.find(({ type }) => type === 'page').webSocketDebuggerUrl
   for (const type of ['mousePressed', 'mouseReleased']) {
@@ -60,7 +64,8 @@ export async function answerWelcome(port) {
       const top = document.elementFromPoint(x + width / 2, y + height / 2)
       return top !== null && (top.contains(element) || element.contains(top))
     }))`)
-  if (answer) await tap(port, answer)
+  // One just answered may still be sliding away; the caller looks again.
+  if (answer) await tap(port, answer, 3).catch(() => {})
 }
 
 export async function until(what, probe, seconds = 60) {
