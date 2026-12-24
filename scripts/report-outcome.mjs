@@ -24,8 +24,6 @@ if (failed.length === 0) {
   }
   const signal = readSignal()
   if (!signal || buildOnly || plan.decision === 'blocked') process.exit(0)
-  // An idle run proves nothing about TestFlight, so only a working upload clears that one.
-  if (signal.kind === 'testflight' && jobs.testflight.result !== 'success') process.exit(0)
   if (signal.kind === 'notice' && jobs.publish.result !== 'success') process.exit(0)
   clearSignal(`Working again: ${runUrl}`)
   process.exit(0)
@@ -43,7 +41,7 @@ if (cancelledByHand(process.env.GITHUB_RUN_ID)) {
 const conflict = report?.conflict
 const previous = readSignal()
 const only = (name) => failed.every((job) => job === name)
-const kind = conflict || report?.rename ? 'conflict' : only('testflight') ? 'testflight' : only('keepalive') ? 'keepalive' : 'failure'
+const kind = conflict || report?.rename ? 'conflict' : only('keepalive') ? 'keepalive' : 'failure'
 const key = plan.key ?? ''
 const attempts = kind === 'conflict' ? 99 : previous?.key === key ? (previous.attempts ?? 0) + 1 : 1
 const live = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? 'none yet'
@@ -58,7 +56,6 @@ const cause = report?.rename
   ? `Git could not apply the patch \`${report.gitFailure.id}\` (${report.gitFailure.subject}), and not because of a conflict:\n\n\`\`\`\n${report.gitFailure.reason}\n\`\`\`\n\nThe same version is tried up to 6 times, an hour apart.`
   : `Failed: ${failed.map((name) => `\`${name}\``).join(', ')}. The same version is tried up to 6 times, an hour apart, then waits for a new upstream version, a changed patch or a manual run.`
 const headline = {
-  testflight: `OrcaVIP ${plan.tag} was published, but **not** sent to TestFlight.`,
   keepalive: 'The step that keeps the hourly schedule alive failed. GitHub stops the schedule 60 days after the last commit, so this needs a look before then.'
 }[kind] ?? `OrcaVIP ${plan.tag ?? '(unknown version)'} was **not** published. Installed apps are unaffected and stay on the last good version: **${live}**.`
 const number = raiseSignal(STOPPED_TITLE, { key, attempts, kind }, `${headline}

@@ -22,9 +22,10 @@ function code(secret, step = Math.floor(Date.now() / 30_000)) {
   const digest = createHmac('sha1', Buffer.from(bits.match(/.{8}/g).map((byte) => parseInt(byte, 2)))).update(counter).digest()
   return String((digest.readUInt32BE(digest.at(-1) & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0')
 }
-/** What cloudflared would send. */
+/** What Cloudflare adds for a visitor on https, or on plain http. */
+const through = (scheme) => ({ 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-proto': scheme, 'cf-visitor': JSON.stringify({ scheme }) })
 const asTunnel = (pathname, headers = {}) => new Promise((resolve, reject) => {
-  http.get({ host: '127.0.0.1', port: PORT, path: pathname, headers: { host: 'orca.example', 'cf-connecting-ip': '203.0.113.7', ...headers } }, (reply) => {
+  http.get({ host: '127.0.0.1', port: PORT, path: pathname, headers: { host: 'orca.example', ...through('https'), ...headers } }, (reply) => {
     let body = ''
     reply.on('data', (chunk) => { body += chunk }).on('end', () => resolve({ status: reply.statusCode, body, headers: reply.headers }))
   }).on('error', reject)
@@ -51,7 +52,7 @@ async function turnOn() {
 // A stand-in for the tunnel and a browser that keeps its profile from one visit to the next.
 async function visit(work) {
   const front = https.createServer({ pfx: readFileSync(pfx), passphrase: 'proof' }, (request, response) => {
-    const onward = http.request({ host: '127.0.0.1', port: PORT, method: request.method, path: request.url, headers: { ...request.headers, 'cf-connecting-ip': '203.0.113.7' } }, (reply) => {
+    const onward = http.request({ host: '127.0.0.1', port: PORT, method: request.method, path: request.url, headers: { ...request.headers, ...through('https') } }, (reply) => {
       response.writeHead(reply.statusCode, reply.headers)
       reply.pipe(response)
     })
@@ -60,7 +61,7 @@ async function visit(work) {
   })
   front.on('upgrade', (request, client, head) => {
     const app = net.connect(PORT, '127.0.0.1')
-    const headers = Object.entries({ ...request.headers, 'cf-connecting-ip': '203.0.113.7' }).map(([name, value]) => `${name}: ${value}\r\n`).join('')
+    const headers = Object.entries({ ...request.headers, ...through('https') }).map(([name, value]) => `${name}: ${value}\r\n`).join('')
     app.write(`GET ${request.url} HTTP/1.1\r\n${headers}\r\n`)
     app.write(head)
     app.pipe(client).pipe(app)
@@ -154,11 +155,28 @@ async function comeBack() {
   })
 }
 
+/** A visitor who typed http:// gets the https address and nothing else. The sign-in over https is proved in `use`. */
+async function plainHttp() {
+  const secure = await asTunnel('/mobile-web')
+  say(secure.status === 200, `over https the page opens (${secure.status})`)
+  const plain = await asTunnel('/mobile-web', through('http'))
+  say(plain.status === 308 && plain.headers.location === `${SITE}/mobile-web` && plain.body === '', `over http the page is only a redirect (${plain.status} ${plain.headers.location})`)
+  const ask = (method, pathname, headers) => new Promise((resolve, reject) => {
+    const request = http.request({ host: '127.0.0.1', port: PORT, method, path: pathname, headers: { host: 'orca.example', origin: SITE, ...headers } }, (reply) => { reply.resume(); resolve(reply.statusCode) })
+    request.on('upgrade', (reply, socket) => { socket.destroy(); resolve(reply.statusCode) }).on('error', reject).end()
+  })
+  const signIn = await ask('POST', '/web-login/sign-in', through('http'))
+  say(signIn === 403, `over http signing in is refused (${signIn})`)
+  const upgrade = { connection: 'Upgrade', upgrade: 'websocket', 'sec-websocket-version': '13', 'sec-websocket-key': randomBytes(16).toString('base64') }
+  const socket = await ask('GET', '/', { ...through('http'), ...upgrade })
+  say(socket === 403, `over http the socket is refused (${socket})`)
+}
+
 async function turnOff() {
   say((await inApp('(await window.api.webLogin.get()).sessions')).length === 1, 'the signed-in browser is remembered after a restart')
   const off = await inApp('await window.api.webLogin.turnOffAndSignOutAll()')
   say(off.ok && !off.view.enabled && !off.view.running && off.view.sessions.length === 0, 'turned off, everyone signed out')
 }
 
-await { on: turnOn, use, note, same, back: comeBack, off: turnOff }[part]()
+await { on: turnOn, use, note, same, back: comeBack, http: plainHttp, off: turnOff }[part]()
 process.exit()

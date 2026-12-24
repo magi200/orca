@@ -1,7 +1,7 @@
 // Tells apart the ways a run ends without finishing: a real failure, no free runner, or a person cancelling it.
 import { api, fork } from './lib.mjs'
 
-export const MAX_RUN_ATTEMPTS = 20
+export const MAX_RUN_ATTEMPTS = 8
 
 function unfinishedJobs(runId) {
   return [1, 2]
@@ -12,12 +12,14 @@ function unfinishedJobs(runId) {
 const says = (job, pattern) =>
   api(`repos/${fork}/check-runs/${job.id}/annotations`).some(({ message }) => pattern.test(message))
 
-// GitHub drops a job it finds no free runner for within about 15 minutes; Mac runners hit this most.
+export const saysNoRunner = (job) => says(job, /not acquired by Runner/i)
+
+// GitHub drops a job it finds no free runner for within about 15 minutes.
 export function lackedRunner(runId) {
   const jobs = unfinishedJobs(runId)
-  // Only the Windows job fails as a knock-on, when the server template it waits for got no runner.
+  // Only the Windows job fails as a knock-on, when the server part it waits for got no runner.
   if (jobs.some((job) => job.conclusion !== 'cancelled' && job.name !== 'windows')) return false
-  return jobs.some((job) => says(job, /not acquired by Runner/i))
+  return jobs.some(saysNoRunner)
 }
 
 export function cancelledByHand(runId) {

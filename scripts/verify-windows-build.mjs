@@ -36,6 +36,13 @@ for (const shared of ['com.stablyai.orca', 'ORCA_AGENT_HOOK_PORT=', "DEFAULT_WS_
 }
 if (!/^updaterCacheDirName: orcavip-updater$/m.test(update)) fail(`The update cache is shared:\n${update}`)
 
+// Packaging has checked the hash of every file in it.
+const servers = Object.keys(JSON.parse(readFileSync(path.join(resources, 'orcad-template', 'orcad-template.json'), 'utf8')).targets).sort()
+const wanted = ['linux-arm64-glibc', 'linux-arm64-musl', 'linux-x64-glibc', 'linux-x64-glibc217', 'linux-x64-musl', 'win32-arm64', 'win32-x64']
+const absent = wanted.filter((target) => !servers.includes(target))
+if (absent.length) fail(`SSH hosts of these kinds would stop working: ${absent.join(', ')}`)
+console.log(`Servers for SSH hosts: ${servers.join(', ')}`)
+
 if (asar.includes('verify-windows-build')) fail('The automation scripts were packed into the app')
 
 const manifest = readFileSync(path.join(dist, 'latest.yml'), 'utf8')

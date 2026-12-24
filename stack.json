@@ -10,12 +10,6 @@
       "gapReport": "mobile/scripts/report-vi-translation-gaps.mjs",
       "catalog": "mobile/src/i18n/locales/vi.json",
       "english": "mobile/src/i18n/locales/en.json"
-    },
-    {
-      "id": "vietnamese-widgets",
-      "branch": "private/vietnamese-widgets",
-      "enabled": true,
-      "topOnly": true
     }
   ]
 }

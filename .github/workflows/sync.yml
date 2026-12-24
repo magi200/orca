@@ -18,10 +18,6 @@ on:
         description: Branch holding the patches (empty = the one in stack.json)
         type: string
         default: ''
-      pc_only:
-        description: With build-only, skip everything that needs a Mac (the installer then cannot set up SSH hosts)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -50,7 +46,6 @@ jobs:
       tag: ${{ steps.plan.outputs.tag }}
       version: ${{ steps.plan.outputs.version }}
       key: ${{ steps.plan.outputs.key }}
-      testflight: ${{ steps.plan.outputs.testflight }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -61,12 +56,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID != '' || '' }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID != '' || '' }}
-          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 != '' || '' }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID != '' || '' }}
-          IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 != '' || '' }}
-          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD != '' || '' }}
 
   compose:
     needs: plan
@@ -156,15 +145,46 @@ jobs:
           pnpm test --maxWorkers=4 src/main/cli src/main/startup src/main/claude/agent-view src/main/web-login
           src/cli/runtime/profile src/cli/orchestration/recovery/runtime-compatibility.test.ts
 
-  template:
+  # Upstream's server lanes, merged for every system except Macs. A release never waits for a Mac.
+  server:
     needs: [plan, compose]
-    if: ${{ !inputs.pc_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
     permissions:
       contents: read
-      actions: read
-    uses: stablyai/orca/.github/workflows/qualified-orcad-template.yml@main
-    with:
-      ref: ${{ needs.compose.outputs.source }}
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.compose.outputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: .automation
+          persist-credentials: false
+      - shell: bash
+        run: mv .automation "$RUNNER_TEMP/automation"
+      - id: lanes
+        run: node "$RUNNER_TEMP/automation/scripts/server-lanes.mjs" "$SOURCE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ needs.compose.outputs.source }}
+      - uses: ./.github/actions/install-node-dependencies
+      - name: Collect what the lanes built and tested
+        run: bash "$RUNNER_TEMP/automation/scripts/collect-server-lanes.sh" "$LANES_RUN"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANES_RUN: ${{ steps.lanes.outputs.run }}
+      - name: Build the server part
+        run: pnpm build:orcad-template
+      - uses: actions/upload-artifact@v7
+        with:
+          name: orcad-template
+          path: out/orcad-template/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
 
   windows:
     needs: [plan, compose]
@@ -228,13 +248,11 @@ jobs:
         env:
           # A "dev" identity keeps official telemetry silent.
           ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
-      - name: Wait for the server template
-        if: ${{ !inputs.pc_only }}
+      - name: Wait for the server part
         run: node "$env:RUNNER_TEMP/automation/scripts/wait-for-template.mjs"
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/download-artifact@v8
-        if: ${{ !inputs.pc_only }}
         with:
           name: orcad-template
           path: out/orcad-template
@@ -246,7 +264,7 @@ jobs:
         env:
           ORCA_BUILD_COMMIT: ${{ needs.compose.outputs.source }}
           ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
-          ORCA_REQUIRE_ORCAD_TEMPLATE: ${{ !inputs.pc_only && '1' || '' }}
+          ORCA_REQUIRE_ORCAD_TEMPLATE: '1'
           ORCA_BUNDLED_BUN_AOT_RUNTIME: .build/bun-aot-runtime/orca-runtime-win32-x64.exe
           ORCA_REQUIRE_BUNDLED_BUN_AOT_RUNTIME: '1'
       - name: Check that the app follows this fork
@@ -288,74 +306,10 @@ jobs:
         env:
           VERSION: ${{ needs.plan.outputs.version }}
 
-  # A release attests its own files in publish.
-  attest:
-    needs: [plan, windows, windows-smoke]
-    if: inputs.mode == 'build-only' && !inputs.pc_only
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: windows
-          path: assets
-      - uses: actions/attest-build-provenance@v3
-        with:
-          subject-path: assets/*
-
-  ios:
-    needs: [plan, compose]
-    if: ${{ !inputs.pc_only }}
-    # Standard, free GitHub-hosted runner; the -xlarge variants are paid.
-    runs-on: xcode-27
-    timeout-minutes: 90
-    env:
-      NODE_OPTIONS: --max-old-space-size=4096
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.compose.outputs.source }}
-          persist-credentials: false
-      - uses: actions/checkout@v6
-        with:
-          path: .automation
-          persist-credentials: false
-      - uses: ./.automation/.github/actions/prepare-ios
-        with:
-          build-number: ${{ github.run_number }}
-      - name: Build without signing
-        working-directory: mobile/ios
-        run: |
-          set -o pipefail
-          xcodebuild -workspace Orca.xcworkspace -scheme Orca -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= ENABLE_DEBUG_DYLIB=NO ENABLE_PREVIEWS=NO build > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
-              grep -nE 'error:|fatal' "$RUNNER_TEMP/xcodebuild.log" | tail -40; tail -80 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
-      - name: Package
-        run: |
-          bash .automation/scripts/package-ipa.sh "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Orca.app" mobile/ios ipa "$VERSION"
-          node .automation/scripts/sideload-source.mjs ipa "$TAG" "$GITHUB_REPOSITORY"
-          cat ipa/altstore-source.json
-        env:
-          VERSION: ${{ needs.plan.outputs.version }}
-          TAG: ${{ needs.plan.outputs.tag }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ios
-          path: |
-            ipa/orca-ios-unsigned.ipa
-            ipa/altstore-source.json
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
-
+  # A trial run does the same up to the release itself, which it only describes.
   publish:
-    needs: [plan, compose, checks, renamed, template, windows, windows-smoke, ios]
-    if: needs.plan.outputs.decision == 'build' && inputs.mode != 'build-only' && !inputs.pc_only
+    needs: [plan, compose, checks, renamed, server, windows, windows-smoke]
+    if: needs.plan.outputs.decision == 'build'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -372,10 +326,6 @@ jobs:
           path: assets
       - uses: actions/download-artifact@v8
         with:
-          name: ios
-          path: assets
-      - uses: actions/download-artifact@v8
-        with:
           name: compose-report
       - uses: actions/attest-build-provenance@v3
         with:
@@ -383,58 +333,13 @@ jobs:
       - run: node scripts/publish.mjs assets compose-report.json
         env:
           GH_TOKEN: ${{ github.token }}
-
-  # Stays skipped until every Apple secret named in the README exists.
-  testflight:
-    needs: [plan, compose, publish]
-    if: needs.plan.outputs.testflight == 'true'
-    runs-on: xcode-27
-    timeout-minutes: 90
-    env:
-      NODE_OPTIONS: --max-old-space-size=4096
-    steps:
-      - uses: actions/checkout@v6
+          DRY_RUN: ${{ env.MODE == 'build-only' && '1' || '' }}
+      - uses: actions/upload-artifact@v7
         with:
-          ref: ${{ needs.compose.outputs.source }}
-          persist-credentials: false
-      - uses: actions/checkout@v6
-        with:
-          path: .automation
-          persist-credentials: false
-      - uses: ./.automation/.github/actions/prepare-ios
-        with:
-          build-number: ${{ github.run_number }}
-      - name: Import distribution certificate
-        run: |
-          set -euo pipefail
-          keychain="$RUNNER_TEMP/signing.keychain-db" password="$(openssl rand -base64 24)" cert="$RUNNER_TEMP/cert.p12"
-          echo "$IOS_DIST_CERT_P12" | base64 --decode > "$cert"
-          security create-keychain -p "$password" "$keychain"
-          security set-keychain-settings -lut 21600 "$keychain"
-          security unlock-keychain -p "$password" "$keychain"
-          security import "$cert" -P "$IOS_DIST_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
-          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" >/dev/null
-          security list-keychains -d user -s "$keychain" login.keychain-db
-          rm -f "$cert"
-        env:
-          IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
-          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
-      - name: Build and upload with upstream's lane under this fork's bundle ID
-        working-directory: mobile
-        run: |
-          set -euo pipefail
-          grep -q '^BUNDLE_ID = "com.stably.orca.mobile"$' fastlane/Fastfile
-          sed -i '' 's/^BUNDLE_ID = .*/BUNDLE_ID = "io.github.magi200.orca"/' fastlane/Fastfile
-          bundle exec fastlane ios build_and_upload
-        env:
-          BUNDLE_FROZEN: 'true'
-          ORCA_IOS_BUILD_NUMBER: ${{ github.run_number }}
-          FASTLANE_SKIP_UPDATE_CHECK: '1'
-          FASTLANE_HIDE_CHANGELOG: '1'
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: ignore
+          retention-days: 14
 
   keepalive:
     runs-on: ubuntu-latest
@@ -451,7 +356,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   outcome:
-    needs: [plan, compose, checks, renamed, template, windows, windows-smoke, attest, ios, publish, testflight, keepalive]
+    needs: [plan, compose, checks, renamed, server, windows, windows-smoke, publish, keepalive]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

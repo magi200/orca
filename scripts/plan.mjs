@@ -35,7 +35,4 @@ if (!buildOnly && latest && compareVersions(tag, latest) <= 0) {
   if (others.some((other) => ['pending', 'queued'].includes(other.status) || retrySoon(other))) decision = 'blocked'
 }
 
-const testflight = ['ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_API_KEY_P8', 'APPLE_TEAM_ID', 'IOS_DIST_CERT_P12', 'IOS_DIST_CERT_PASSWORD']
-  .every((name) => process.env[name])
-
-output({ decision, tag, version: tag.slice(1), key, latest: latest ?? '', testflight })
+output({ decision, tag, version: tag.slice(1), key, latest: latest ?? '' })

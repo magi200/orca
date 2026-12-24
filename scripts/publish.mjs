@@ -7,25 +7,25 @@ import { api, apiOrNull, compareVersions, config, fork, output, run, tryRun } fr
 const [dir, reportPath] = process.argv.slice(2)
 const report = JSON.parse(readFileSync(reportPath, 'utf8'))
 const { tag, source, base } = report
+const dryRun = process.env.DRY_RUN === '1'
 const REQUIRED = [
   'orcavip-windows-setup.exe', 'orcavip-windows-setup.exe.blockmap', 'latest.yml', 'stable.yml',
-  'orca-runtime-win32-x64.exe', 'orca-runtime-win32-x64.exe.sha256',
-  'orca-ios-unsigned.ipa', 'altstore-source.json'
+  'orca-runtime-win32-x64.exe', 'orca-runtime-win32-x64.exe.sha256'
 ]
 const files = readdirSync(dir)
 const missing = REQUIRED.filter((name) => !files.includes(name))
 if (missing.length) throw new Error(`Missing assets: ${missing.join(', ')}`)
 
 const latest = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name
-if (latest === tag) {
+if (latest === tag && !dryRun) {
   console.log(`${tag} was published by another run`)
   process.exit(0)
 }
-if (latest && compareVersions(tag, latest) < 0) throw new Error(`${latest} is already published`)
+if (!dryRun && latest && compareVersions(tag, latest) < 0) throw new Error(`${latest} is already published`)
 const existingTag = apiOrNull(`repos/${fork}/git/ref/tags/${tag}`)
-if (existingTag) throw new Error(`Tag ${tag} already exists on ${fork} without a release; look at it before removing it`)
+if (existingTag && !dryRun) throw new Error(`Tag ${tag} already exists on ${fork} without a release; look at it before removing it`)
 for (const release of api(`repos/${fork}/releases?per_page=100`)) {
-  if (release.draft && release.tag_name === tag) run('gh', ['api', '-X', 'DELETE', `repos/${fork}/releases/${release.id}`])
+  if (!dryRun && release.draft && release.tag_name === tag) run('gh', ['api', '-X', 'DELETE', `repos/${fork}/releases/${release.id}`])
 }
 
 const notes = `**OrcaVIP: an unofficial personal build of Orca.** Not made, signed, reviewed or supported by the Orca team. For the official app go to https://github.com/${config.upstream}.
@@ -36,13 +36,19 @@ ${report.applied.map(({ id, subject, pull, head }) => `- ${subject} (\`${id}\`${
 ${report.dropped.length ? `\nNo longer carried:\n\n${report.dropped.map(({ id, reason }) => `- \`${id}\`: ${reason}`).join('\n')}\n` : ''}
 **Windows:** \`orcavip-windows-setup.exe\`. It has no signing certificate, so Windows warns the first time. It installs beside official Orca, with its own data, and neither touches the other.
 
-**iPhone and iPad:** \`orca-ios-unsigned.ipa\` must be signed by a sideload tool. AltStore and SideStore can follow \`https://github.com/${fork}/releases/latest/download/altstore-source.json\`.
+**SSH hosts:** Linux and Windows computers. The server for a Mac is not included, because building it needs Mac machines that are rarely free.
+
+**Phones:** open the web app from Settings > Mobile. There is no iPhone app.
 
 Check where a file was built: \`gh attestation verify <file> --repo ${fork}\`
 
 Orca is MIT licensed, copyright (c) 2026 Lovecast Inc. The source of this build is the commit this tag points at.
 `
 writeFileSync('release-notes.md', notes)
+if (dryRun) {
+  console.log(`${notes}\n--- Dry run: nothing was published. Complete: ${REQUIRED.join(', ')}`)
+  process.exit(0)
+}
 run('gh', ['release', 'create', tag, '--repo', fork, '--target', source, '--draft', '--title', `OrcaVIP ${tag} (unofficial)`, '--notes-file', 'release-notes.md'])
 run('gh', ['release', 'upload', tag, '--repo', fork, ...REQUIRED.map((name) => path.join(dir, name))])
 
