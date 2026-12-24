@@ -1,4 +1,4 @@
-// How one turn's messages read: whom each acts for, by OrcaVIP's own records, and so whom the turn does.
+// How one turn's messages read: whom each acts for, by Orca's own records, and so whom the turn does.
 import type {
   AgentJournalItemBody,
   AgentJournalRenderItem
@@ -62,7 +62,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
   const wokenAt = body.memorySource
     ? (lookups.automationPlace?.(body.automationRun) ?? null)
     : undefined
-  // A person's connector message whose asker didn't parse is someone OrcaVIP can't name, never the owner;
+  // A person's connector message whose asker didn't parse is someone Orca can't name, never the owner;
   // an event no one asked through acts for its conversation, like an automation's prompt.
   if (body.origin === 'connector' && !body.memorySource) {
     return { kind: 'asker', asker: { kind: 'unknown' }, ...(wokenAt ? { wokenAt } : {}) }
@@ -79,11 +79,18 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
     kind: 'conversation',
     ...(wokenAt !== undefined ? { wokenAt } : {}),
     ...(body.memorySource && body.triggeredBy ? { triggeredBy: body.triggeredBy } : {}),
-    // Only OrcaVIP writes a run's record on a message; no client can send one.
+    // Only Orca writes a run's record on a message; no client can send one.
     ...(body.automationRun
       ? { run: body.automationRun.home ? { home: body.automationRun.home } : {} }
       : {})
   }
+}
+
+/** The typist `readItem` found among the people the agent is shared with; a connector's is no typist. */
+function isSharedTeammate(reading: ItemReading): boolean {
+  return (
+    reading.kind === 'asker' && reading.asker.kind === 'person' && reading.asker.source === 'orca'
+  )
 }
 
 function stampedAsker(
@@ -113,13 +120,15 @@ export function readTurnWindow(
   const carried = window.flatMap((item) =>
     carriedAskersOf(item.body, lookups.conversationWorkspaceId)
   )
-  const typedByAnother = window.some(typedOnAnotherDevice)
+  const fromOtherDevices = readings.filter(({ item }) => typedOnAnotherDevice(item))
+  const typedByAnother = fromOtherDevices.length > 0
+  const typedByUnnamed = fromOtherDevices.some(({ reading }) => !isSharedTeammate(reading))
   const requestIds = readings.flatMap((entry) =>
     entry.reading.kind === 'request' ? entry.reading.messageIds : []
   )
   const first = readings.find((entry) => entry.reading.kind === 'request')
   if (first) {
-    // The people each request was for, from OrcaVIP's records, never the sending bot's text; with the
+    // The people each request was for, from Orca's records, never the sending bot's text; with the
     // conversation's and anyone stamped in the same turn, so a mixed turn is held to the least trusted.
     const records = requestIds.map((messageId) => lookups.botRequestActsFor(messageId))
     const origin = records.find((record) => record?.origin)?.origin
@@ -157,6 +166,7 @@ export function readTurnWindow(
       requestIds,
       wokenAt: null,
       ...(typedByAnother ? { typedByAnother: true as const } : {}),
+      ...(typedByUnnamed ? { typedByUnnamed: true as const } : {}),
       ...(index > 0 ? { readBack: true as const } : {}),
       ...(origin ? { origin } : {}),
       ...(originPlace ? { originPlace } : {})
@@ -194,7 +204,7 @@ export function readTurnWindow(
     const ran = openers.some((entry) => entry.reading.kind === 'conversation' && entry.reading.run)
     // Only the newest turn: one a worker's report reads back to is not the turn now running.
     const typedByOwner = index === 0 && window.every((item) => typedInOrcaByOwner(item, sends))
-    // An unstamped message is the owner's own; a paired device OrcaVIP can't place as the owner asked
+    // An unstamped message is the owner's own; a paired device Orca can't place as the owner asked
     // as someone it can't name.
     const askedBy = openers.flatMap((entry): readonly BotRequestAsker[] =>
       entry.reading.kind === 'asker'
@@ -223,6 +233,7 @@ export function readTurnWindow(
       ...(index === 0 ? originOf(openers.map((entry) => entry.reading.wokenAt ?? undefined)) : {}),
       ...(typedByOwner ? { typedByOwner: true as const } : {}),
       ...(typedByAnother ? { typedByAnother: true as const } : {}),
+      ...(typedByUnnamed ? { typedByUnnamed: true as const } : {}),
       ...(sentByAgentCli ? { sentByAgentCli: true as const } : {}),
       ...(ran ? { automationRun: true as const } : {}),
       ...(index > 0 ? { readBack: true as const } : {}),

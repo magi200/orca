@@ -37,7 +37,7 @@ export function isAgentCliUpdateAgent(agent: string): agent is AgentCliUpdateAge
   return AGENT_CLI_UPDATE_AGENTS.some((known) => known === agent)
 }
 
-/** A model on OrcaVIP's list that the installed CLI is too old to offer. */
+/** A model on Orca's list that the installed CLI is too old to offer. */
 export type AgentCliModelRequirement = {
   /** As the CLI lists it once supported. */
   id: string
@@ -45,7 +45,7 @@ export type AgentCliModelRequirement = {
   minVersion: string
 }
 
-/** The user's own CLI on a host, with a newer release out; OrcaVIP's own copies never appear here. */
+/** The user's own CLI on a host, with a newer release out; Orca's own copies never appear here. */
 export type AgentCliUpdate = {
   agent: AgentCliUpdateAgent
   installedVersion: string
@@ -59,7 +59,7 @@ export type AgentCliUpdate = {
   models?: AgentCliModelRequirement[]
 }
 
-/** What the user does for an update OrcaVIP can't run: run a command, open a page, or read why neither applies. */
+/** What the user does for an update Orca can't run: run a command, open a page, or read why neither applies. */
 export type AgentCliManualUpdate = { command: string } | { url: string } | { message: string }
 
 export function agentCliManualUpdate(update: AgentCliUpdate): AgentCliManualUpdate | null {
@@ -76,10 +76,16 @@ export function agentCliManualUpdate(update: AgentCliUpdate): AgentCliManualUpda
 
 export type AgentCliUpdateRunResult =
   | { ok: true }
-  /** `command` is set once OrcaVIP ran one; absent when nothing ran or the host predates it. */
-  | { ok: false; output: string; command?: string }
+  /** `command` is set once Orca ran one; absent when nothing ran or the host predates it. */
+  | {
+      ok: false
+      output: string
+      command?: string
+      /** The release the update aimed for; absent when unread or the host predates it. */
+      latestVersion?: string
+    }
 
-/** Models on OrcaVIP's list that even the newest release on this install channel does not yet bring. */
+/** Models on Orca's list that even the newest release on this install channel does not yet bring. */
 export type AgentCliChannelLag = {
   agent: AgentCliUpdateAgent
   installedVersion: string

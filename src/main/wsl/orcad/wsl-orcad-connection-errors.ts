@@ -2,6 +2,7 @@ import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-g
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslOrcadLaunch } from './wsl-orcad-launch-contract'
 import { confirmsRunning } from './wsl-orcad-liveness-evidence'
+import { offersSetAsideLeftovers, WslSetAsideRefusedError } from './wsl-orcad-set-aside-leftovers'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
   wslConnectFailedStatus,
@@ -25,8 +26,14 @@ export class WslOrcadLaunchDeferredError extends Error {
 export function wslConnectFailureStatus(
   error: unknown
 ): Extract<WslOrcadConnectionStatus, { state: 'failed' }> {
-  const deferral = error instanceof WslOrcadLaunchDeferredError ? error.launch : null
-  return wslConnectFailedStatus(errorMessage(error), deferral)
+  const refused = error instanceof WslSetAsideRefusedError ? error : null
+  const failure = refused ? refused.cause : error
+  const deferral = failure instanceof WslOrcadLaunchDeferredError ? failure.launch : null
+  return {
+    ...wslConnectFailedStatus(errorMessage(error), deferral),
+    ...(refused ? { reasonCode: refused.coded.code, reasonParams: refused.coded.params } : {}),
+    ...(offersSetAsideLeftovers(error) ? { leftoverServerFiles: true as const } : {})
+  }
 }
 
 /** A no-boot reconnect found the distro not confirmed running, so nothing was started. */
@@ -39,7 +46,7 @@ export class WslDistroNotRunningError extends Error {
 
   constructor(distro: string) {
     super(
-      `The WSL distro ${distro} isn’t running, so OrcaVIP didn’t start it for a background request.`
+      `The WSL distro ${distro} isn’t running, so Orca didn’t start it for a background request.`
     )
     this.name = 'WslDistroNotRunningError'
   }
@@ -60,7 +67,7 @@ export class WslDistroConfirmedStoppedError extends WslDistroNotRunningError {
 export class WslDistroUnverifiableConnectError extends Error {
   constructor(distro: string) {
     super(
-      `WSL didn’t answer whether ${distro} is running, so OrcaVIP didn’t start anything there yet.`
+      `WSL didn’t answer whether ${distro} is running, so Orca didn’t start anything there yet.`
     )
     this.name = 'WslDistroUnverifiableConnectError'
   }
@@ -103,7 +110,7 @@ export async function assertWslDistroMayStart(
 /** A launch connect (#49559) found no server installed: only the user's own Connect installs one. */
 export class WslOrcadNotInstalledError extends Error {
   constructor(distro: string) {
-    super(`OrcaVIP's server isn't installed in ${distro}; connect it to install it.`)
+    super(`Orca's server isn't installed in ${distro}; connect it to install it.`)
     this.name = 'WslOrcadNotInstalledError'
   }
 }

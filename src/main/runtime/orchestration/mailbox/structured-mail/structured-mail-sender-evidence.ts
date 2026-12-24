@@ -19,14 +19,14 @@ export type StructuredMailProvenanceCache = Map<string, WorkerIdentity | null>
 export type MailSourceMessage = Pick<
   MessageRow,
   'id' | 'from_handle' | 'run_id' | 'type' | 'payload' | 'answer_sender_snapshot' | 'created_at'
-> & { thread_id?: string | null }
+> & { thread_id?: string | null; priority?: MessageRow['priority'] }
 
 export type ReportFact =
   | { kind: 'mail' }
   | { kind: 'invalid' }
   | { kind: 'valid'; dispatchId: string }
 
-/** The Dispatch whose start outcome this is when OrcaVIP itself wrote it: only the runtime mints that
+/** The Dispatch whose start outcome this is when Orca itself wrote it: only the runtime mints that
  *  id, and the Dispatch is the one recorded when the mail was filed, not one the mail claims. */
 export function orcaStartOutcome(
   message: MailSourceMessage,
@@ -81,9 +81,13 @@ export function reportFact(message: MailSourceMessage): ReportFact {
   return { kind: 'invalid' }
 }
 
-/** One message entry on a mail notice, preserving OrcaVIP's host-authored owner-source stamp. */
+/** One message entry on a mail notice, preserving Orca's host-authored owner-source stamp. */
 export function mailNoticeMessage(message: MailSourceMessage): OrchestrationMailMessage {
+  // As `urgentOnly` selects it.
+  const urgent =
+    message.type === 'escalation' || message.type === 'question' || message.priority === 'urgent'
   return {
+    ...(urgent ? { urgent } : {}),
     messageId: message.id,
     runId: message.run_id,
     from: message.from_handle,

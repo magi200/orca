@@ -1,4 +1,4 @@
-// P3 baseline: pinned released desktop/CLI split and close server panes, then reconnect to current serve after restart.
+// Baseline: pinned released desktop/CLI split and close server panes, then reconnect to current serve after restart.
 // Requires ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE (the switch-on lane's servers job downloads the pinned release).
 import type { Page } from '@stablyai/playwright-test'
 import { expect, test } from './helpers/orca-app'
@@ -64,7 +64,7 @@ async function focusPane(page: Page, leafId: string): Promise<void> {
 }
 
 test.describe('layout compat: released desktop and CLI on the current server', () => {
-  test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released OrcaVIP`)
+  test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released Orca`)
 
   for (const server of SERVERS) {
     test(`old-desktop-on-${server.name}: split, close pane, server restart`, async ({

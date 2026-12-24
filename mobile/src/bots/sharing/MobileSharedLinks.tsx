@@ -1,4 +1,4 @@
-// Shared links: every live bot link the computer's OrcaVIP account published, with each link's actions.
+// Shared links: every live bot link the computer's Orca account published, with each link's actions.
 // The desktop's Settings › Shared links (BotSharedLinksList).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { View, type HostInstance } from 'react-native'
@@ -15,8 +15,8 @@ import { useClipboardWriter } from '../../platform/clipboard/clipboard'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { mobileBotAvatarSource } from '../host-bot-row-facts'
-import type { ListedBot } from '../host-bots-operations'
-import { MobileBotAvatar } from '../MobileBotAvatar'
+import type { ListedBot } from '../core/host-bots-operations'
+import { MobileBotAvatar } from '../avatars/MobileBotAvatar'
 import { botShareDate, botShareErrorMessage } from './bot-share-copy'
 import { listPhoneBotShares, stopPhoneBotShare } from './bot-share-operations'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
@@ -99,7 +99,7 @@ function SharedLinkRow(props: {
   )
 }
 
-/** The computer's bot links, from its OrcaVIP account; `bots` are the bots on that computer. */
+/** The computer's bot links, from its Orca account; `bots` are the bots on that computer. */
 export function MobileSharedLinks(props: {
   client: RpcClient | null
   bots: readonly ListedBot[]

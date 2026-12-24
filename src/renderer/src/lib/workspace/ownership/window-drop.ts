@@ -9,7 +9,7 @@ import type {
   WindowDropPoint,
   WindowMoveRefusalReason
 } from '../../../../../shared/window-ownership/window-ownership-contracts'
-import type { SidebarDragPreview } from '@/components/sidebar/worktree-list/drag/worktree-sidebar-pointer-drag-dom'
+import type { SidebarDragPreview } from '@/lib/dom/worktree-sidebar-pointer-drag-dom'
 import { isLeavingList, openFloatingDragRow, type FloatingDragRow } from './floating-drag-row'
 import { endWindowDrag, noteWindowDragLeft, takeWindowDrag } from './window-drag-log'
 import {
@@ -304,7 +304,7 @@ export function dropOutsideWindow(
     deadline.addEventListener('abort', () => ended('no_answer'), { once: true })
     try {
       const target = placed ? await resolve(point.x, point.y) : currentWindowKey()
-      // Inside the edge margin, only transfer if the release landed on another OrcaVIP window.
+      // Inside the edge margin, only transfer if the release landed on another Orca window.
       if (target === currentWindowKey() || (decision === 'cancel' && target === null)) {
         ended(target === null ? 'inside_margin' : 'own_or_unclear_window')
         return

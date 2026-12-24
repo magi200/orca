@@ -6,6 +6,7 @@ import { bind, type BoundPluginHostMethod } from './plugin-host-method-bind'
 import { PluginHostCallError } from './plugin-host-call-scope'
 import { claimPluginReplacedActionRun } from '../../commands/plugin-command-replacement-deadline'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   pluginHostEffect as effect,
   pluginHostRenderer as renderer,
@@ -50,7 +51,7 @@ function failureDetail(error: unknown): string {
   if (error instanceof PluginHostCallError) {
     return error.detail ?? error.message
   }
-  return error instanceof Error ? error.message : String(error)
+  return errorMessage(error)
 }
 
 export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
@@ -67,7 +68,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   'workspace.open': bind(api['workspace.open'], async ({ workspaceId }, ctx) => {
     const scope = parseWorkspaceKey(workspaceId)
     if (scope?.type === 'folder') {
-      // The runtime activates Git worktrees only; OrcaVIP's window shows a folder workspace.
+      // The runtime activates Git worktrees only; Orca's window shows a folder workspace.
       ctx.scope.assertActive()
       await renderer(ctx.services).openFolderWorkspace(scope.folderWorkspaceId)
       return { opened: true as const }
@@ -103,7 +104,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
     if (renamed === undefined) {
       throw new PluginHostCallError('action_failed', 'no workspace has this id')
     }
-    // OrcaVIP keeps the old name while the workspace is moving to or from WSL.
+    // Orca keeps the old name while the workspace is moving to or from WSL.
     if (renamed !== trimmed) {
       throw new PluginHostCallError('conflict', 'the workspace cannot be renamed right now')
     }
@@ -189,7 +190,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   'commands.run': bind(api['commands.run'], async ({ action }, { pluginId, services, scope }) => {
     scope.assertActive()
     claimPluginReplacedActionRun(pluginId, action)
-    // Always OrcaVIP's own action, never a plugin command that replaces it: a replacement that
+    // Always Orca's own action, never a plugin command that replaces it: a replacement that
     // calls commands.run for the original would otherwise call itself.
     await renderer(services).runAction(action)
     return { ran: true as const }

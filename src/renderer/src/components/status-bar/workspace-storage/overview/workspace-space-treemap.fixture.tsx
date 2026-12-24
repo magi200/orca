@@ -72,7 +72,7 @@ function worktree(
   sizeBytes: number,
   options: { isMainWorktree?: boolean; items?: boolean } = {}
 ): WorkspaceSpaceWorktree {
-  const path = options.isMainWorktree ? REPO_PATH : `/Users/dev/orcavip/workspaces/orca/${slug}`
+  const path = options.isMainWorktree ? REPO_PATH : `/Users/dev/orca/workspaces/orca/${slug}`
   return {
     worktreeId: `repo-orca::${path}`,
     repoId: 'repo-orca',

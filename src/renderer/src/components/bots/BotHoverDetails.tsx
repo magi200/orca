@@ -22,7 +22,7 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { BotAvatar } from './BotAvatar'
+import { BotAvatar } from './avatars/BotAvatar'
 import { BotHoverNeedsYou } from './BotHoverNeedsYou'
 import { BotHoverLatestLine, botHostDownText, useBotRowLine } from './BotRowActivityLine'
 import { useBotSoulDescription } from './bot-soul-description'
@@ -189,7 +189,7 @@ function BotHoverHostIcon({
   const t = useTranslate()
   // A teammate's agent runs on its owner's computer.
   const shared = useSharedBotHostOf(hostId) !== null
-  // A paired browser's local runtime is the server running OrcaVIP.
+  // A paired browser's local runtime is the server running Orca.
   const paired = hostId === LOCAL_EXECUTION_HOST_ID && isPairedWebClientWindow()
   const Icon = shared || (hostId === LOCAL_EXECUTION_HOST_ID && !paired) ? Laptop : Server
   const label = useAppStore((state) => {

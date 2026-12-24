@@ -34,6 +34,7 @@ import { setCodexTrustGrantTelemetry } from '../codex/trust/grants/codex-trust-g
 import {
   dedupeCodexSharedServerProblemTelemetry,
   setCodexServerLaunchTelemetry,
+  setCodexServerStartedTelemetry,
   setCodexSharedServerProblemTelemetry
 } from '../codex/app-server/codex-server-launch-telemetry'
 import { initObservability } from '../observability/index'
@@ -70,7 +71,7 @@ export function initializeMainProcessObservers(store: Store): void {
       return () => {}
     }
     return process.platform === 'win32'
-      ? holdWindowsAwakeWithFallback('An OrcaVIP bot is working')
+      ? holdWindowsAwakeWithFallback('An Orca bot is working')
       : holdPowerSaveBlocker('prevent-app-suspension')
   })
   state.stopDesktopPresenceReporter = startDesktopPresenceReporter({
@@ -171,6 +172,9 @@ export function initializeMainProcessObservers(store: Store): void {
       codexModesTracked.add(key)
     }
   })
+  setCodexServerStartedTelemetry((mode, relayed) =>
+    track('codex_server_started', { mode, relayed })
+  )
   setCodexSharedServerProblemTelemetry(
     dedupeCodexSharedServerProblemTelemetry(isTelemetryEnabled, (props) =>
       track('codex_shared_server_problem', props)

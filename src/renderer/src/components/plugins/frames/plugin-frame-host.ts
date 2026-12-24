@@ -25,6 +25,7 @@ import {
 } from '../../../../../shared/plugins/frames/plugin-panel-message-budget'
 import { translate } from '@/i18n/i18n'
 import type { PluginLinkClick } from '../../../../../shared/plugins/view/plugin-view-protocol'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   createPluginFrameGestureGate,
   createPluginFrameLanes,
@@ -84,7 +85,7 @@ export type PluginFrameHostOptions = {
   saveBudget?: PanelMessageBudget
   /** `ui.render` lane: trees up to the declarative cap, re-rendered as the person types. */
   renderBudget?: PanelMessageBudget
-  /** One-shot activation from a press on OrcaVIP's own controls (declarative panels). */
+  /** One-shot activation from a press on Orca's own controls (declarative panels). */
   consumeHostActivation?: () => boolean
   /** Called as a host call (`plugin.request` included) starts; the result runs when it settles. */
   trackHostCall?: () => () => void
@@ -119,7 +120,7 @@ export function createPluginFrameMessageHandler(
     }
     // Activation in a child frame also activates this window, so the host can read it directly.
     // Activation in a child frame also activates this window; good enough for save chords, but
-    // typing anywhere in OrcaVIP sets it too, so user-gesture methods never trust it.
+    // typing anywhere in Orca sets it too, so user-gesture methods never trust it.
     handle(event.data, {
       userActivation:
         options.allowsActivation?.() !== false && navigator.userActivation?.isActive === true,
@@ -140,7 +141,7 @@ export function createPluginFrameEnvelopeHandler(
   const callHostMethod = options.callHostMethod ?? callPanelActionViaPreload
   // Ids the frame cancelled while main was still running the call; their answers are dropped.
   const inFlight = new Set<number>()
-  // A components panel's hidden guest never has a real press of its own; only OrcaVIP's grant counts.
+  // A components panel's hidden guest never has a real press of its own; only Orca's grant counts.
   const admitsGesture = createPluginFrameGestureGate(
     options.declarative ? (options.consumeHostActivation ?? (() => false)) : undefined
   )
@@ -234,17 +235,15 @@ export function createPluginFrameEnvelopeHandler(
           options.declarative?.onError(message.payload)
         } else if (options.declarative && message.event.startsWith('ui.')) {
           options.declarative.onGuestEvent?.(message.event, message.payload)
-        } else {
+        } else if (
+          message.event === FRAME_EVENTS.editorSubscribed ||
+          message.event === FRAME_EVENTS.editorMerges ||
+          context.transport !== 'guest' ||
+          context.trustedChord === true
+        ) {
           // A guest's shell-posted chords are page-forgeable; only the preload's count there.
           // Why subscribed and merges pass: not input; page script posts both via `orca.document`.
-          if (
-            message.event === FRAME_EVENTS.editorSubscribed ||
-            message.event === FRAME_EVENTS.editorMerges ||
-            context.transport !== 'guest' ||
-            context.trustedChord === true
-          ) {
-            options.editor?.onEvent(message, context)
-          }
+          options.editor?.onEvent(message, context)
         }
         return
       case 'res':
@@ -288,12 +287,7 @@ export function createPluginFrameEnvelopeHandler(
     callHostMethod({ sessionToken, action: request.method, params: request.params })
       .then((outcome) => respond(pluginOutcomeResponse(request.id, outcome)))
       .catch((error: unknown) =>
-        respond(
-          pluginFailure(
-            request.id,
-            pluginError('action_failed', error instanceof Error ? error.message : String(error))
-          )
-        )
+        respond(pluginFailure(request.id, pluginError('action_failed', errorMessage(error))))
       )
       .finally(() => settled?.())
   }

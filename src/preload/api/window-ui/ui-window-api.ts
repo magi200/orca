@@ -43,13 +43,14 @@ export type UiWindowApi = {
     agentSessionAttachment?: AgentSessionAttachmentClipboardTarget
   }) => Promise<string>
   clipboardHasImage: () => Promise<boolean | null>
-  /** Only files inside OrcaVIP's paste folder count as kept. */
+  /** Only files inside Orca's paste folder count as kept. */
   restoreNativeChatPastes: (
     paths: string[]
   ) => Promise<{ path: string; kept: boolean; exists: boolean }[]>
   /** A sweep tried to remove this chat-attachment upload folder; drafts naming it check again. */
   onAgentSessionUploadRemoved: (callback: (uploadDir: string) => void) => () => void
   readClipboardImageThumbnail: () => Promise<ClipboardImageThumbnail | null>
+  clipboardWriteRevision?: () => number
   writeClipboardText: (text: string) => Promise<void>
   writeTerminalClipboardText: (text: string) => Promise<void>
   /** For a secret: cleared after a minute if it's still there; clearsLater false where that isn't promised. */

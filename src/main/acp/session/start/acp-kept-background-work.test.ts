@@ -92,7 +92,7 @@ async function savedShell() {
   return journal
 }
 
-/** OrcaVIP opens the kept agent's chat again, `minutes` after the first turn ended. */
+/** Orca opens the kept agent's chat again, `minutes` after the first turn ended. */
 async function reattach(journal: TestJournal, minutes: number, wakeTasks: readonly string[]) {
   const at = TURN_END + minutes * MIN
   vi.setSystemTime(at)

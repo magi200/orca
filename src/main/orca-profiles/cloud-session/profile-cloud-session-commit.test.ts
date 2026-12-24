@@ -58,8 +58,10 @@ vi.mock('../cloud-auth/profile-artifact-cloud-cleanup', async (importOriginal) =
 import { commitExchangedCloudSession } from './profile-cloud-session-commit'
 import {
   beginCloudConnectAttempt,
+  isCloudConnectAttemptSuperseded,
   supersedeCloudConnectAttempts
 } from '../cloud-auth/profile-cloud-connect-attempts'
+import { OrcaAccountService } from '../orca-account-service'
 import { linkOrcaProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { agentCliPolicy } from '../../../shared/updater/agent-cli-update-mode'
 import { decodeStoredOrcaCloudSession } from './profile-cloud-session-codec'
@@ -299,6 +301,37 @@ describe('commitExchangedCloudSession', () => {
     expect(order.slice(2)).toEqual(['leave bob other', 'end other'])
   })
 
+  it('signs out only the expected account, and leaves a replacement and its services running', async () => {
+    vi.stubEnv('ORCA_CLOUD_API_URL', 'https://auth.example.test')
+    vi.stubEnv('ORCA_CLOUD_CLIENT_ID', 'client-sample')
+    const stopped = vi.fn()
+    const account = new OrcaAccountService({
+      openBrowser: async () => {},
+      userDataPath: () => userDataPath,
+      hooks: { onBeforeSignOut: stopped }
+    })
+    await commit(exchangeFor('user-b', 'b-token'))
+    client.revokeOrcaCloudSession.mockClear()
+    const pendingSignIn = beginCloudConnectAttempt()
+
+    await expect(account.signOut({ expectedUserId: 'user-a' })).resolves.toMatchObject({
+      status: 'account-changed',
+      auth: { state: 'connected', cloud: { userId: 'user-b' } }
+    })
+    expect(storedRefreshToken()).toBe('b-token')
+    expect(await revokedTokens()).toEqual([])
+    expect(stopped).not.toHaveBeenCalled()
+    expect(isCloudConnectAttemptSuperseded(pendingSignIn)).toBe(false)
+
+    await expect(account.signOut({ expectedUserId: 'user-b' })).resolves.toMatchObject({
+      status: 'signed-out',
+      auth: { state: 'local' }
+    })
+    expect(linkedUserId()).toBeUndefined()
+    expect(storedRefreshToken()).toBeNull()
+    expect(await revokedTokens()).toEqual(['b-token'])
+  })
+
   it('keeps newer policy and spent-token replacements when older replies finish last', () => {
     const ticket = () => takeCloudSessionTicket(profileId, userDataPath)
     const rotation = ticket()
@@ -462,7 +495,7 @@ describe('commitExchangedCloudSession', () => {
       commit(exchangeFor('user-b', 'b-token'), { requireSealedStorage: true })
     ).resolves.toEqual({
       status: 'refused',
-      error: "OrcaVIP can't save your sign-in on this host: the keyring uses basic_text."
+      error: "Orca can't save your sign-in on this host: the keyring uses basic_text."
     })
     expect(await revokedTokens()).toEqual(['b-token'])
     expect(linkedUserId()).toBe('user-a')

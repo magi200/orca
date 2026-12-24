@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { createNonSecureContextUuid as createUuidV4 } from '../../../../../../src/shared/identifiers/non-secure-context-uuid'
 import type { AgentJournalSkillRef } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
 import type { StructuredAgentSessionTargetSelection } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
@@ -14,6 +14,7 @@ import type {
   MobileNativeChatInFlightSend,
   MobileNativeChatSavedQueuedSend
 } from '../drafts/mobile-native-chat-saved-drafts'
+import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 
 /** A message sent while the desktop was out: it waits on the phone and never sat in the composer. */
 export type MobileNativeChatOfflineSend = {
@@ -28,7 +29,7 @@ export type MobileNativeChatOfflineSend = {
   readonly skills: readonly AgentJournalSkillRef[]
   readonly skillOrigin: string | null
   readonly targetSelection?: StructuredAgentSessionTargetSelection
-  /** Set once it may only go on a tap: its send didn't go through, or OrcaVIP closed before it went. */
+  /** Set once it may only go on a tap: its send didn't go through, or Orca closed before it went. */
   readonly paused?: 'failed' | 'closed'
   /** On its way: it keeps its place until the send settles, but takes no new action. */
   readonly sending?: true
@@ -37,7 +38,7 @@ export type MobileNativeChatOfflineSend = {
 
 const NO_SENDS: readonly MobileNativeChatOfflineSend[] = []
 const queues = new Map<string, readonly MobileNativeChatOfflineSend[]>()
-const listeners = new Set<() => void>()
+const listeners = createListenerSet()
 let nextSeq = 0
 
 function write(
@@ -57,7 +58,7 @@ function write(
   } else {
     queues.set(scope, next)
   }
-  listeners.forEach((listener) => listener())
+  listeners.notify()
   // Saved with the tab's chat draft, so a message queued before a kill comes back.
   if (persist) {
     saveMobileNativeChatDraft(scope, 'immediate')
@@ -234,7 +235,7 @@ export function settleMobileNativeChatOfflineSend(scope: string, id: string, sen
   )
 }
 
-/** Messages saved before OrcaVIP closed come back paused: nothing goes out later without a tap. */
+/** Messages saved before Orca closed come back paused: nothing goes out later without a tap. */
 export function restoreMobileNativeChatOfflineSends(
   scope: string,
   saved: readonly MobileNativeChatSavedQueuedSend[]
@@ -273,11 +274,5 @@ export function resumeMobileNativeChatOfflineSends(scope: string): void {
 export function useMobileNativeChatOfflineSends(
   scope: string | null
 ): readonly MobileNativeChatOfflineSend[] {
-  const subscribe = useCallback((listener: () => void) => {
-    listeners.add(listener)
-    return () => {
-      listeners.delete(listener)
-    }
-  }, [])
-  return useSyncExternalStore(subscribe, () => readMobileNativeChatOfflineSends(scope))
+  return useSyncExternalStore(listeners.subscribe, () => readMobileNativeChatOfflineSends(scope))
 }

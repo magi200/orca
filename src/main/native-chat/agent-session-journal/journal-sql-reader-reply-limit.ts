@@ -5,7 +5,7 @@ import type { JournalSqlReaderReply } from './journal-sql-reader-protocol'
 
 /**
  * Main deserializes every reader reply into the ~3.25 GB V8 heap it shares with all workers; a
- * decoded whole-chat read (647 MB of JSON, ~931 MB retained) exhausted it and aborted OrcaVIP.
+ * decoded whole-chat read (647 MB of JSON, ~931 MB retained) exhausted it and aborted Orca.
  * Decoding costs 1.0-1.9x the serialized bytes (journal rows, records), so this keeps one reply
  * under ~120 MB of main heap, far above any paged read.
  */
@@ -38,14 +38,6 @@ function replyBytes(reply: unknown, limit: number): { bytes?: number; exceeds: b
   }
   const bytes = serialize(reply).byteLength
   return { bytes, exceeds: bytes > limit }
-}
-
-/** The reader posts every reply through this: an oversized one becomes its request's failure. */
-export function limitJournalReaderReply<T extends { type: string }>(
-  reply: T,
-  limit = JOURNAL_READER_REPLY_BYTE_LIMIT
-): T | Extract<JournalSqlReaderReply, { type: 'failed' }> {
-  return measureJournalReaderReply(reply, limit).reply
 }
 
 /** `bytes` is absent for failures, untracked replies and the record set. */

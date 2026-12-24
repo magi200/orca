@@ -1,4 +1,4 @@
-// The run OrcaVIP records on a bot automation run's message, from the same inputs its text is composed from.
+// The run Orca records on a bot automation run's message, from the same inputs its text is composed from.
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import {
@@ -55,7 +55,7 @@ function runEvent(
  *  instructions apart from the event; it then draws the message as it always has. */
 export function captureAutomationRunMessage(
   automation: BotAutomationFactsSource & Pick<Automation, 'prompt'>,
-  run: Pick<AutomationRun, 'id' | 'trigger' | 'scheduledFor' | 'event'>,
+  run: Pick<AutomationRun, 'id' | 'trigger' | 'scheduledFor' | 'event' | 'rerun'>,
   text: string,
   asker: AutomationEventAsker | null
 ): AutomationRunMessage | undefined {
@@ -68,7 +68,7 @@ export function captureAutomationRunMessage(
     automation: botAutomationFacts(automation),
     trigger: run.trigger,
     ...(automation.bot?.home ? { home: automation.bot.home } : {}),
-    ...(run.trigger === 'scheduled' ? { scheduledFor: run.scheduledFor } : {}),
+    ...(run.trigger === 'scheduled' || run.rerun ? { scheduledFor: run.scheduledFor } : {}),
     ...(wait ? { wait } : {}),
     ...(automation.bot?.chat?.toConversation ? { toConversation: true as const } : {}),
     ...(run.event ? { event: runEvent(run.event, run, asker) } : {}),

@@ -13,7 +13,7 @@ import {
   ptyPaneKey,
   reattachedPtys,
   rememberPaneKeyForPty
-} from '../../ipc/pty/pane/key-state'
+} from '../../pty/pane/key-state'
 import { AgentHookServer } from '../server/agent-hook-server'
 import {
   buildBody,
@@ -38,7 +38,7 @@ import { skippedStatus } from './managed-agent-hook-status-report'
 class FixtureServer extends AgentHookServer {
   constructor() {
     super()
-    this._setOpenCodeBinderDepsForTests({
+    this.openCodeSessionBinding.setDepsForTests({
       dbPath: () => ':memory:',
       listSessions: async () => [],
       listPanes: () => [],
@@ -374,7 +374,7 @@ it('keeps a fresh terminal eligible through reattachment but excludes restored t
   const publish = async (paneKey: string, isReattach: boolean) => {
     const state = createRuntimePtySpawnState(makeRuntimePtySpawnTestDeps(), { cols: 80, rows: 24 })
     state.result = { id: 'local-run', isReattach }
-    state.env = { ORCAVIP_PANE_KEY: paneKey }
+    state.env = { ORCA_PANE_KEY: paneKey }
     await commitRuntimePtySpawn(state)
     if (isReattach) {
       firstLocalCliHookListener(store.settings)?.(paneKey)

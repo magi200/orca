@@ -28,7 +28,7 @@ export type AgentSessionRefusalAction =
   | 'updateOrca'
   /** What the write was for is over: the question it answered moved on. */
   | 'nothingLeft'
-  /** OrcaVIP's own state or fault; nothing the person does gets past it. */
+  /** Orca's own state or fault; nothing the person does gets past it. */
   | 'hostFinding'
 
 export type AgentSessionRefusalReasonWords =
@@ -139,6 +139,7 @@ const REASON_WORDS = {
     launchPreparationFailed: { fact: 'launchPreparationFailed', action: 'retry' },
     conversationOpenInTerminal: { fact: 'conversationOpenInTerminal', action: 'actFirst' },
     conversationOpenElsewhere: { fact: 'conversationOpenElsewhere', action: 'actFirst' },
+    conversationHeldByOrcaServer: { fact: 'conversationHeldByOrcaServer', action: 'actFirst' },
     attachFailed: codeWords('retry')
   },
   agent_session_ownership_unknown: {

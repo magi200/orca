@@ -1,4 +1,4 @@
-// A Claude run that ended while OrcaVIP was closed may have finished its turn in its own transcript.
+// A Claude run that ended while Orca was closed may have finished its turn in its own transcript.
 // Read that file (no Claude process) before the death settlement, so a finished turn isn't cut.
 
 import { join } from 'node:path'
@@ -166,7 +166,7 @@ export async function catchUpClaudeGoneRun(
       claudeConfigDir: found.home,
       transcriptPath: found.filePath,
       ...(cwd ? { cwd } : {}),
-      sink: createAtRestHistorySink(journal, record.currentFence),
+      sink: createAtRestHistorySink(input),
       timeoutMs: IMPORT_MS,
       assertCurrent,
       signal,

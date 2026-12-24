@@ -25,33 +25,31 @@ export function resolveBundledOrcadRuntime(directory: string): string | null {
   if (!hasMarker && isBunCompiledExecutable()) {
     return join(directory, orcadStandaloneExecutable(process.platform))
   }
-  if (!hasMarker && !hasTarget) {
-    if (!existsSync(join(directory, ORCAD_VERSION_FILENAME))) {
-      return null
-    }
+  if (!hasMarker && !hasTarget && !existsSync(join(directory, ORCAD_VERSION_FILENAME))) {
+    return null
   }
   if (!hasTarget) {
-    throw new OrcadBundledRuntimeError('The bundled OrcaVIP runtime target is missing')
+    throw new OrcadBundledRuntimeError('The bundled Orca runtime target is missing')
   }
   if (!hasMarker) {
-    throw new OrcadBundledRuntimeError('The bundled OrcaVIP runtime reference is missing')
+    throw new OrcadBundledRuntimeError('The bundled Orca runtime reference is missing')
   }
   const target = readFileSync(targetPath, 'utf8').trim()
   // Compat targets use the same Node version built for older glibc.
   const asset = nodeRuntimeAsset(target)
   if (!asset) {
-    throw new OrcadBundledRuntimeError(`The bundled OrcaVIP runtime target is invalid: ${target}`)
+    throw new OrcadBundledRuntimeError(`The bundled Orca runtime target is invalid: ${target}`)
   }
   const executableSha256 = readFileSync(markerPath, 'utf8').trim()
   // Validate the exact runtime pin: this marker becomes a path segment.
   if (executableSha256 !== asset.executableSha256) {
     throw new OrcadBundledRuntimeError(
-      `The bundled OrcaVIP runtime reference does not name Node ${NODE_RUNTIME_PIN.version}`
+      `The bundled Orca runtime reference does not name Node ${NODE_RUNTIME_PIN.version}`
     )
   }
   const runtime = join(directory, ...orcadNodeRuntimeRelativePath(target, executableSha256))
   if (!existsSync(runtime)) {
-    throw new OrcadBundledRuntimeError('The bundled OrcaVIP runtime is missing')
+    throw new OrcadBundledRuntimeError('The bundled Orca runtime is missing')
   }
   return runtime
 }
@@ -77,17 +75,17 @@ export function assertOrcadServerRuntime(): void {
   const supported = (major === 24 && minor >= 16) || (major === 26 && minor >= 1) || major > 26
   if (!supported) {
     throw new OrcadBundledRuntimeError(
-      `The OrcaVIP server cannot use Node.js ${process.versions.node}. Use Node.js 24.16 or later in the 24.x line, or Node.js 26.1 or newer.`
+      `The Orca server cannot use Node.js ${process.versions.node}. Use Node.js 24.16 or later in the 24.x line, or Node.js 26.1 or newer.`
     )
   }
   const directory = resolveBundledOrcadSlot()
   const runtime = resolveBundledOrcadRuntime(directory)
   if (runtime && !isRunningAsBundledOrcadRuntime(directory)) {
-    throw new OrcadBundledRuntimeError('Start the OrcaVIP server with its bundled Node.js runtime')
+    throw new OrcadBundledRuntimeError('Start the Orca server with its bundled Node.js runtime')
   }
   if (runtime && process.versions.node !== NODE_RUNTIME_PIN.version) {
     throw new OrcadBundledRuntimeError(
-      `The bundled OrcaVIP runtime must be Node ${NODE_RUNTIME_PIN.version}`
+      `The bundled Orca runtime must be Node ${NODE_RUNTIME_PIN.version}`
     )
   }
 }
@@ -106,7 +104,7 @@ export function handoffToBundledOrcad(): boolean {
   if (realpathSync(process.execPath) === realpathSync(runtime)) {
     if (process.versions.node !== NODE_RUNTIME_PIN.version) {
       throw new OrcadBundledRuntimeError(
-        `The bundled OrcaVIP runtime must be Node ${NODE_RUNTIME_PIN.version}`
+        `The bundled Orca runtime must be Node ${NODE_RUNTIME_PIN.version}`
       )
     }
     return false

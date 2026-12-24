@@ -1,4 +1,4 @@
-// `orca google …`: the Google client and accounts kept by the OrcaVIP on this computer, and which bots
+// `orca google …`: the Google client and accounts kept by the Orca on this computer, and which bots
 // may use them. The host runs the sign-in; this command shows its link and relays a pasted address.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
@@ -15,6 +15,7 @@ import {
   readInjectedAgentSessionId,
   readInjectedBotToken
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { errorMessage } from '../../shared/errors/error-message'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import {
   getOptionalStringFlagAllowingEmpty,
@@ -48,7 +49,7 @@ async function assertGoogleBotAccounts(ctx: HandlerContext): Promise<void> {
   if (!status.result.capabilities?.includes(GOOGLE_BOT_ACCOUNTS_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      `Update OrcaVIP on ${status.result.machineName?.trim() || 'this computer'} to choose accounts.`
+      `Update Orca on ${status.result.machineName?.trim() || 'this computer'} to choose accounts.`
     )
   }
 }
@@ -118,7 +119,7 @@ function relayPastes(
         process.stderr.write('Got it. Finishing…\n')
       })
       .catch((error: unknown) => {
-        process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+        process.stderr.write(`${errorMessage(error)}\n`)
       })
   })
   return () => lines.close()
@@ -246,7 +247,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
           ? `Removed ${removed} from this computer. It is still allowed at Google; add --revoke to cancel it there too.`
           : revoked
             ? `Removed ${removed} from this computer and revoked it at Google.`
-            : `Removed ${removed} from this computer, but Google didn't confirm the revoke. Remove OrcaVIP at https://myaccount.google.com/permissions.`,
+            : `Removed ${removed} from this computer, but Google didn't confirm the revoke. Remove Orca at https://myaccount.google.com/permissions.`,
         ...(defaultAccount ? [`Default account: ${defaultAccount}.`] : [])
       ].join(' ')
     )
@@ -281,7 +282,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
     if (accounts && result.result.bot.google && !result.result.bot.accounts) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        `This OrcaVIP didn't keep the account list: ${result.result.bot.name} now has every Google account. Run \`${resolveInvokedCliCommand()} google bot --bot ${bot.id} --off\`, update OrcaVIP, then try again.`
+        `This Orca didn't keep the account list: ${result.result.bot.name} now has every Google account. Run \`${resolveInvokedCliCommand()} google bot --bot ${bot.id} --off\`, update Orca, then try again.`
       )
     }
     printResult(result, ctx.json, ({ bot: saved, warning }) =>

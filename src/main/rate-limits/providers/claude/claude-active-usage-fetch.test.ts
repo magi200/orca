@@ -52,13 +52,18 @@ afterEach(() => {
 
 async function routedProxies(
   options: Omit<ClaudeRateLimitFetchOptions, 'authPreparation'> = {},
-  { runtime, proxyDown }: { runtime?: 'wsl'; proxyDown?: boolean } = {}
+  {
+    runtime,
+    proxyDown,
+    appliesConfiguredProxy
+  }: { runtime?: 'wsl'; proxyDown?: boolean; appliesConfiguredProxy?: boolean } = {}
 ): Promise<unknown[]> {
   clearClaudeUsageAdmissionForTests()
   const routed: unknown[] = []
   const response = (): Response => Response.json({ five_hour: { utilization: 12 } })
   setMainHttpClient({
     fetch: async () => response(),
+    appliesConfiguredProxy,
     fetchThroughProxy: async (proxy) => {
       routed.push(proxy)
       if (proxyDown) {
@@ -110,9 +115,9 @@ it('lets the managed settings proxy win, as it does for Claude', async () => {
   ])
 })
 
-it('follows the proxy Claude picks over the env OrcaVIP launches it with', async () => {
+it('follows the proxy Claude picks over the env Orca launches it with', async () => {
   setPlatform('linux')
-  // OrcaVIP sets both spellings and Claude reads https_proxy first, so an uppercase-only override loses.
+  // Orca sets both spellings and Claude reads https_proxy first, so an uppercase-only override loses.
   writeSettings(join(configDir, 'settings.json'), { HTTPS_PROXY: 'http://127.0.0.1:7890' })
   expect(await routedProxies(orcaProxy)).toEqual([])
   writeSettings(join(configDir, 'settings.json'), { https_proxy: 'http://127.0.0.1:7890' })
@@ -124,7 +129,7 @@ it('follows the proxy Claude picks over the env OrcaVIP launches it with', async
   expect(await routedProxies()).toEqual([])
 })
 
-it("lets an uppercase settings proxy replace OrcaVIP's on Windows, where env names ignore case", async () => {
+it("lets an uppercase settings proxy replace Orca's on Windows, where env names ignore case", async () => {
   setPlatform('win32')
   writeSettings(join(configDir, 'settings.json'), { HTTPS_PROXY: 'http://127.0.0.1:7890' })
   expect(await routedProxies(orcaProxy)).toEqual([
@@ -217,4 +222,64 @@ it('gives slow proxied usage GETs the regular API timeout', async () => {
   } finally {
     vi.useRealTimers()
   }
+})
+
+it('routes usage through agentDefaultEnv.claude over global and inherited proxies, lets settings.json win, and keeps other schemes independent', async () => {
+  setPlatform('linux')
+  vi.stubEnv('https_proxy', 'http://127.0.0.1:9999')
+  writeSettings(join(configDir, 'settings.json'), {})
+  const withClaudeEnv = (claude: Record<string, string>) => ({
+    networkProxySettings: { ...orcaProxy.networkProxySettings, agentDefaultEnv: { claude } }
+  })
+
+  expect(
+    await routedProxies(
+      withClaudeEnv({ HTTPS_PROXY: 'http://127.0.0.1:8787', NO_PROXY: 'localhost,.local' })
+    )
+  ).toEqual([{ httpProxyUrl: 'http://127.0.0.1:8787', httpProxyBypassRules: 'localhost;.local' }])
+
+  // Scheme-less proxy values default to http://, matching getProxyUrlFromEnvironment.
+  expect(await routedProxies(withClaudeEnv({ HTTPS_PROXY: 'proxy.example:3128' }))).toEqual([
+    { httpProxyUrl: 'http://proxy.example:3128', httpProxyBypassRules: '' }
+  ])
+
+  // HTTP_PROXY-only leaves global HTTPS_PROXY intact for https://api.anthropic.com (#77164).
+  expect(await routedProxies(withClaudeEnv({ HTTP_PROXY: 'http://127.0.0.1:8787' }))).toEqual([])
+  // Headless client.fetch ignores app proxy, while Claude's launch env still retains global HTTPS_PROXY.
+  vi.stubEnv('https_proxy', '')
+  expect(
+    await routedProxies(withClaudeEnv({ HTTP_PROXY: 'http://127.0.0.1:8787' }), {
+      appliesConfiguredProxy: false
+    })
+  ).toEqual([{ httpProxyUrl: 'http://127.0.0.1:8080', httpProxyBypassRules: '' }])
+  vi.stubEnv('https_proxy', 'http://127.0.0.1:9999')
+
+  // settings.json still wins over agentDefaultEnv.claude, matching Claude Code.
+  writeSettings(join(configDir, 'settings.json'), { https_proxy: 'http://127.0.0.1:7890' })
+  expect(await routedProxies(withClaudeEnv({ HTTPS_PROXY: 'http://127.0.0.1:8787' }))).toEqual([
+    { httpProxyUrl: 'http://127.0.0.1:7890', httpProxyBypassRules: '' }
+  ])
+
+  // Fails closed without fetchThroughProxy instead of leaking tokens onto the app-wide route.
+  writeSettings(join(configDir, 'settings.json'), {})
+  clearClaudeUsageAdmissionForTests()
+  const directFetch = vi.fn(async () => Response.json({ five_hour: { utilization: 12 } }))
+  setMainHttpClient({ fetch: directFetch, proxySession: () => null })
+  const blocked = await fetchActiveClaudeRateLimits({
+    includeResetGrants: false,
+    ...withClaudeEnv({ HTTPS_PROXY: 'http://127.0.0.1:8787' }),
+    authPreparation: { configDir, envPatch: {}, provenance: 'system' }
+  })
+  expect(blocked.status).toBe('error')
+  expect(directFetch).not.toHaveBeenCalled()
+})
+
+it('keeps headless usage on the environment route when only settings.json has an unrelated NO_PROXY', async () => {
+  writeSettings(join(configDir, 'settings.json'), { NO_PROXY: 'corp.example' })
+  expect(
+    await routedProxies(
+      { networkProxySettings: { httpProxyUrl: 'socks5://127.0.0.1:1' } },
+      { appliesConfiguredProxy: false }
+    )
+  ).toEqual([])
 })

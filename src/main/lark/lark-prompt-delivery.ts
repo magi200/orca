@@ -18,6 +18,7 @@ import {
   type LarkDeliveryTarget
 } from './lark-bridge-delivery'
 import { larkMentionText } from './lark-mentions'
+import { escapeCardMarkdown } from './lark-progress-cards'
 import { larkReplyAccount } from './lark-message-text'
 import { noteLarkRequest } from './lark-own-answers'
 import type { LarkRestClient } from './lark-rest-client'
@@ -31,19 +32,28 @@ export async function postLarkPromptCard(
   prompt: ConnectorPrompt,
   replyInThreadDisabled: Set<string>
 ): Promise<LarkPendingPrompt | null> {
-  if (prompt.kind === 'unsupported') {
-    return null
-  }
-  // Outside a DM an OrcaVIP-raised prompt shows neither its text nor its option labels.
+  // Outside a DM an Orca-raised prompt shows neither its text nor its option labels.
   if (prompt.raisedBy === 'orca' && target.isGroup) {
     await deliverLarkMessage(
       client,
       target,
       'interactive',
-      buildNoteCard('Needs attention in OrcaVIP.'),
+      buildNoteCard('Needs attention in Orca.'),
       { replyInThreadDisabled }
     )
     return null
+  }
+  if (prompt.kind === 'unsupported') {
+    const { plain } = await larkMentionText(
+      client,
+      target,
+      prompt.text ?? 'Needs attention in Orca.'
+    )
+    // Line starts too: a "1." or "-" makes a list, which joins the option lines under it.
+    const text = escapeCardMarkdown(plain).replace(/^([ \t]*(?:\d+(?=[.)])|(?=[-+#=|])))/gm, '$1\\')
+    const question = `${text}\n\nAnswer in Orca to continue.`
+    const asked: ConnectorPrompt = { ...prompt, kind: 'question', question, options: [] }
+    return postLarkPromptCard(client, target, externalId, asked, replyInThreadDisabled)
   }
   const rawTitle =
     prompt.kind === 'approval' ? `Approve ${prompt.tool}` : (prompt.header ?? 'Question')
@@ -62,8 +72,7 @@ export async function postLarkPromptCard(
       label: opt.label,
       style:
         opt.id === 'allow' || opt.id === 'approve' ? ('primary' as const) : ('default' as const)
-    })),
-    footerText: target.botName
+    }))
   })
   const title = card.header?.title.content ?? rawTitle
   let sent: { messageId: string }
@@ -79,8 +88,8 @@ export async function postLarkPromptCard(
     })
     const fallbackText =
       prompt.kind === 'approval'
-        ? `${title}: please approve or deny in OrcaVIP.`
-        : `${title}: please answer in OrcaVIP.`
+        ? `${title}: please approve or deny in Orca.`
+        : `${title}: please answer in Orca.`
     await deliverLarkMessage(
       client,
       target,
@@ -136,7 +145,7 @@ export async function patchResolvedLarkPromptCard(
   })
 }
 
-/** Prompts answered in OrcaVIP, superseded, or whose turn ended lose their buttons and say so. */
+/** Prompts answered in Orca, superseded, or whose turn ended lose their buttons and say so. */
 export async function retireLarkPrompts(
   client: LarkRestClient | null | undefined,
   prompts: readonly LarkPendingPrompt[],
@@ -150,8 +159,8 @@ export async function retireLarkPrompts(
           ? '✓ Answered here'
           : `✓ ${
               reason.answeredWith
-                ? `${prompt.kind === 'approval' ? '' : 'Selected: '}${escapeLarkMarkdownInline(reason.answeredWith)} in OrcaVIP`
-                : 'Answered in OrcaVIP'
+                ? `${prompt.kind === 'approval' ? '' : 'Selected: '}${escapeLarkMarkdownInline(reason.answeredWith)} in Orca`
+                : 'Answered in Orca'
             }`
     const resolved = buildResolvedPromptCard({ title: prompt.title, resolutionText })
     await client?.patchCardMessage(prompt.openMessageId, resolved).catch((error: unknown) => {

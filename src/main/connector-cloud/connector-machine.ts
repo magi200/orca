@@ -16,14 +16,14 @@ import type { RequestDelivery } from './connector-deliveries'
 
 export type ConnectorRuntimeKind = 'desktop' | 'serve'
 
-/** What the connector needs from this OrcaVIP. */
+/** What the connector needs from this Orca. */
 export type ConnectorMachine = {
   /** The desktop app, or a server: Electron `orca serve` or orcad. */
   runtime: ConnectorRuntimeKind
   orcaVersion: string
   /** Read per hello: the computer's display name (Settings, else macOS ComputerName), never the raw hostname. */
   hostName: () => string
-  /** Read per hello: the signed-in OrcaVIP account's display name, cut to the contract's length. */
+  /** Read per hello: the signed-in Orca account's display name, cut to the contract's length. */
   ownerName?: () => string
   seam: () => ExternalConversationSeam | null
   conversationHost: () => ExternalConversationHost
@@ -49,7 +49,7 @@ export type ConnectorMachine = {
   ) => Promise<boolean>
   /** Holds the event for the wake of the bot whose worker owns the pull request, if one here does. */
   prEvent?: (delivery: Extract<ConnectorDelivery, { kind: 'pr_event' }>) => Promise<void>
-  /** An invite on a bot's share list signed in as an OrcaVIP account; false once the share isn't that email's. */
+  /** An invite on a bot's share list signed in as an Orca account; false once the share isn't that email's. */
   shareResolved?: (
     delivery: Extract<ConnectorDelivery, { kind: 'share_resolved' }>
   ) => Promise<boolean>
