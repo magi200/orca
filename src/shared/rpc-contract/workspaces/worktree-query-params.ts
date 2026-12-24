@@ -79,6 +79,7 @@ export const WorktreeListParams = lazyZodSchema(() =>
 
 export const WorktreeDetectedListParams = lazyZodSchema(() =>
   z.object({
+    removalReceiptId: z.uuid().optional(),
     acceptRepoCatalogKind: z.literal(true).optional(),
     repo: z
       .unknown()
@@ -186,7 +187,7 @@ export function assertLinkedWorkItemSourceContextMatch(
   }
 }
 
-/** A create's caller context, resolved by the caller's own OrcaVIP as its same-machine create would. */
+/** A create's caller context, resolved by the caller's own Orca as its same-machine create would. */
 export const WorktreeResolveCallerParent = lazyZodSchema(() =>
   z.object({
     envParentWorkspace: OptionalString,

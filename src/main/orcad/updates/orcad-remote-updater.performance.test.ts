@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { gcStandaloneOrcadSlots } from './orcad-standalone-slot-gc'
 import { randomBytes } from 'node:crypto'
 import type * as NodeFs from 'node:fs'
 import type * as NodeFsPromises from 'node:fs/promises'
@@ -15,7 +16,7 @@ import { runtimeStoreInventoryCommand } from '../../managed-server/install/remot
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { streamAndHashDownload } from './orcad-release-stream'
 import { createOrcadRemoteUpdaterController } from './orcad-remote-updater'
-import { gcStandaloneOrcadSlots } from './orcad-remote-updater-staging'
+
 import { extractVerifiedOrcadTar } from './orcad-release-tar'
 
 const compressedReads: number[] = []
@@ -209,7 +210,7 @@ describe('orcad remote updater performance contracts', () => {
       const host = getRemoteHostPlatform('linux-x64')
       const sha = (c: string): string => c.repeat(64)
       const makeRuntime = async (c: string, mtime: number): Promise<void> => {
-        const dir = join(root, '.orcavip-remote', 'runtimes', `node-${sha(c)}`)
+        const dir = join(root, '.orca-remote', 'runtimes', `node-${sha(c)}`)
         await mkdir(join(dir, 'bin'), { recursive: true })
         await writeFile(join(dir, 'bin', 'node'), '#!/bin/sh\n')
         await chmod(join(dir, 'bin', 'node'), 0o755)
@@ -267,7 +268,7 @@ describe('orcad remote updater performance contracts', () => {
 
   it('starts no further slot runtime-pin reads after cancellation', async () => {
     const root = await mkdtemp(join(tmpdir(), 'orcad-pin-cancel-'))
-    const remoteRoot = join(root, '.orcavip-remote')
+    const remoteRoot = join(root, '.orca-remote')
     const host = getRemoteHostPlatform('linux-x64')
     const versions = Array.from({ length: 10 }, (_, i) => `0.1.0+${String(i).padStart(12, '0')}`)
     try {

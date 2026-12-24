@@ -52,6 +52,16 @@ export function reportWslWorktreeRepair(
     })
     return false
   }
+  if (result.remaining?.length) {
+    toast.warning(
+      t(
+        'wslMove.repair.partial',
+        'Some worktree links were repaired, but these weren’t: {{paths}}. Choose Repair again.',
+        { paths: result.remaining.join(', ') }
+      )
+    )
+    return true
+  }
   if (result.repaired > 0) {
     toast.success(t('wslMove.repair.done', 'Worktree links repaired.'))
   }
@@ -65,7 +75,7 @@ function blockedRecordLine(record: WslWorktreeRepairBlockedRecord, t: Translate)
     case 'unreadable':
       return t(
         'wslMove.repair.blockedUnreadable',
-        '{{path}} (OrcaVIP can’t access its folder)',
+        '{{path}} (Orca can’t access its folder)',
         record
       )
     case 'out-of-reach':
@@ -105,7 +115,7 @@ export function reportWslWorktreeRepairThrew(t: Translate = translate): void {
   toast.error(
     t(
       'wslMove.repair.failed',
-      'OrcaVIP couldn’t repair these worktrees. Nothing was deleted. Check them with git worktree list, then try again.'
+      'Orca couldn’t repair these worktrees. Nothing was deleted. Check them with git worktree list, then try again.'
     )
   )
 }

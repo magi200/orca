@@ -4,6 +4,7 @@ import {
   sessionSlashCommandSuggestions,
   type SlashCommandSuggestion
 } from '../../native-chat/input/commands/native-chat-slash-commands'
+import { INTERACTION_MODE_COMMAND_AGENTS } from '../options/permissions/agent-session-interaction-mode'
 import type { AgentSessionConversationCommand } from '../conversation-context/agent-session-conversation-command'
 import type { AgentSessionSlashCommand } from '../agent-session-wire'
 
@@ -23,7 +24,7 @@ const STRUCTURED_AGENT_SESSION_NEW_COMMAND: SlashCommandSuggestion = {
   orcaOwned: true
 }
 
-/** OrcaVIP's MCP panel, offered where the host manages this agent's servers. */
+/** Orca's MCP panel, offered where the host manages this agent's servers. */
 export const STRUCTURED_AGENT_SESSION_MCP_COMMAND: SlashCommandSuggestion = {
   name: 'mcp',
   description: 'Manage MCP servers',
@@ -82,7 +83,8 @@ export function structuredSessionSlashCommands(
   const modeCommands: SlashCommandSuggestion[] = interactionModeSupported
     ? [
         { name: 'plan', description: 'Switch to Plan mode', orcaOwned: true },
-        ...(agent === 'codex'
+        // The same gate the composer uses to classify a typed /default.
+        ...(INTERACTION_MODE_COMMAND_AGENTS.has(agent)
           ? [{ name: 'default', description: 'Switch to Build mode', orcaOwned: true as const }]
           : [])
       ]

@@ -3,6 +3,7 @@
 !include "${__FILEDIR__}\orca-process-check.nsh"
 !include "${__FILEDIR__}\orca-user-path-cleanup.nsh"
 !include "${__FILEDIR__}\orca-other-install-check.nsh"
+!include "${__FILEDIR__}\orca-install-directory.nsh"
 
 !ifndef BUILD_UNINSTALLER
   Var /GLOBAL orcaPreviousDisplayVersion
@@ -10,6 +11,7 @@
   ; Capture the installed DisplayVersion before uninstallOldVersion removes the key so a bridge
   ; build can detect first launch right after updating from a pre-bridge release (< 1.4.307).
   !macro customInit
+    !insertmacro ORCA_INIT_INSTALL_DIRECTORY
     StrCpy $orcaPreviousDisplayVersion ""
     ReadRegStr $orcaPreviousDisplayVersion SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
     !ifdef UNINSTALL_REGISTRY_KEY_2
@@ -33,8 +35,8 @@
 ; #10138/#23225: electron-builder’s APP_ASSOCIATE overwrites the extension’s default without backup,
 ; and APP_UNASSOCIATE never restores it. Register only additive ProgID/OpenWithProgids/SupportedTypes
 ; entries; never write the extension’s default handler. Sync extensions with isOsOpenedDocumentName().
-!define MARKDOWN_PROGID "OrcaVIP.Markdown"
-!define TABULAR_PROGID "OrcaVIP.Tabular"
+!define MARKDOWN_PROGID "Orca.Markdown"
+!define TABULAR_PROGID "Orca.Tabular"
 
 !macro ORCA_REGISTER_DOCUMENT_OPEN_WITH EXT PROGID
   WriteRegNone SHELL_CONTEXT "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
@@ -54,7 +56,7 @@
 !macroend
 
 ; keepShortcuts leaves the first install's .lnk untouched on update. If the shell resolved it while the
-; old uninstaller had moved OrcaVIP.exe to $PLUGINSDIR\old-install, link tracking retargeted it there.
+; old uninstaller had moved Orca.exe to $PLUGINSDIR\old-install, link tracking retargeted it there.
 ; Rewrite only a shortcut whose stored target is that moved copy, with the same args and AUMI as
 ; electron-builder's addStartMenuLink/addDesktopLink, so pins, taskbar grouping and any user
 ; customization (args, icon, hotkey, working dir) on a healthy shortcut are kept.
@@ -107,6 +109,9 @@
     StrCpy $R0 $R4 "" $R2
     ${if} $R0 == $R1
       !insertmacro ORCA_REWRITE_SHORTCUT $R5
+    ${elseIf} $orcaPreviousInstallDir != $INSTDIR
+    ${andIf} $R4 == "$orcaPreviousInstallDir\${APP_EXECUTABLE_FILENAME}"
+      !insertmacro ORCA_REWRITE_SHORTCUT $R5
     ${endIf}
   ${endIf}
   Pop $R5
@@ -131,6 +136,7 @@
   ; Why: Explorer caches the association list until told otherwise.
   System::Call "shell32::SHChangeNotify(i,i,i,i) (0x08000000, 0x1000, 0, 0)"
   !ifndef BUILD_UNINSTALLER
+    !insertmacro ORCA_FOLLOW_MOVED_INSTALL
     ; COMPAT(win-onehop-bridge): remove once SignPath->Azure switch completes and bridge release B is retired.
     ; Sync filename with WINDOWS_UPDATE_ORIGIN_FILENAME in src/main/updater/windows-bridge-onehop/config.ts.
     Delete "$INSTDIR\resources\windows-update-origin.txt"
@@ -170,9 +176,9 @@
     ${endIf}
     nsExec::Exec 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" $2'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM "orcavip-terminal-daemon.exe" $2'
+    nsExec::Exec 'taskkill /F /IM "orca-terminal-daemon.exe" $2'
     Pop $0
-    ; WSL hosts: the detached wsl.exe holders and each host's server keep their distros running. OrcaVIP
+    ; WSL hosts: the detached wsl.exe holders and each host's server keep their distros running. Orca
     ; ends only the holders its profile recorded, each checked by pid, start time and command line.
     ; The last install for this user also stops each recorded host's server in a running distro: the
     ; HKCU/HKLM twin shares this userData, its host records and those servers, so it keeps them.
@@ -221,8 +227,8 @@
       nsExec::Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --orca-uninstall-release-wsl-holders'
       Pop $0
     ${endIf}
-    ; Agent hook entries call the ~/.orcavip\agent-hooks scripts by bare path. Those scripts outlive the
-    ; app, but once that folder is removed every agent fails a hook per event, so the last OrcaVIP for
+    ; Agent hook entries call the ~/.orca\agent-hooks scripts by bare path. Those scripts outlive the
+    ; app, but once that folder is removed every agent fails a hook per event, so the last Orca for
     ; this user takes the entries out. Another install, or an unreadable registry, keeps them.
     ; Best effort: the exit code never blocks uninstall.
     ; Sync the flag with AGENT_HOOKS_UNINSTALL_FLAG in src/main/startup/uninstall/agent-hooks-uninstall-preflight.ts.
@@ -242,8 +248,8 @@
       ${if} $installMode == "all"
         SetShellVarContext current
       ${endIf}
-      RMDir /r "$LOCALAPPDATA\OrcaVIP\daemon-host"
-      RMDir /r "$LOCALAPPDATA\OrcaVIP\daemon-host-profiles"
+      RMDir /r "$LOCALAPPDATA\Orca\daemon-host"
+      RMDir /r "$LOCALAPPDATA\Orca\daemon-host-profiles"
       ${if} $installMode == "all"
         SetShellVarContext all
       ${endIf}

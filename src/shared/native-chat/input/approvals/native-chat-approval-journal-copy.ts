@@ -1,5 +1,5 @@
-// OrcaVIP's own approval words reach the journal in English. A reader says them in its language only
-// when the stored text (and, for an option, its id and intent) is exactly what OrcaVIP wrote; an
+// Orca's own approval words reach the journal in English. A reader says them in its language only
+// when the stored text (and, for an option, its id and intent) is exactly what Orca wrote; an
 // agent's own title or option stays as the agent wrote it.
 import type {
   AgentJournalApprovalItem,
@@ -67,7 +67,7 @@ export function approvalJournalOptionLabel(
 }
 
 export function approvalJournalTitle(
-  body: AgentJournalApprovalItem,
+  body: Pick<AgentJournalApprovalItem, 'title' | 'toolName' | 'subject'>,
   say: NativeChatApprovalJournalSay
 ): string {
   const { title, toolName } = body

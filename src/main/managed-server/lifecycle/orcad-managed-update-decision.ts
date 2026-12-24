@@ -74,6 +74,9 @@ export function managedOrcadUpdateForce(input: {
   endInProcessTerminals?: boolean
 }): OrcadUpdateForce | undefined {
   if (input.pastLiveTerminals) {
+    if (input.pastLiveTerminals.legacyChatHandoff) {
+      return 'legacy-chats'
+    }
     return input.pastLiveTerminals.uncounted ? true : 'live-terminals'
   }
   if (!input.force) {
@@ -112,11 +115,11 @@ export function orcadUpdateSkipRefusal(
   return plan.reason === 'rolled-back'
     ? `This host's server rolled back from ${candidateVersion}, so a connect does not activate ` +
         'it again; choose Update or Force to retry it.'
-    : `OrcaVIP ${record.activeAppVersion} last ran this host's server, newer than this ` +
-        `OrcaVIP (${appVersion}). Update OrcaVIP to start it.`
+    : `Orca ${record.activeAppVersion} last ran this host's server, newer than this ` +
+        `Orca (${appVersion}). Update Orca to start it.`
 }
 
-/** Content hashes cannot order updates: compare OrcaVIP versions, or for legacy hosts offer only this desktop's previously deferred build. */
+/** Content hashes cannot order updates: compare Orca versions, or for legacy hosts offer only this desktop's previously deferred build. */
 export function availableManagedOrcadUpdate(input: {
   record: OrcadActivationRecord
   candidateVersion: string | null

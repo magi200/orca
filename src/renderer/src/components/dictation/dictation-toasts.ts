@@ -111,7 +111,7 @@ export function showSpeechErrorToast(error: string): void {
       'auto.components.dictation.DictationController.de136f1199',
       'Speech error: {{value0}}',
       {
-        value0: error
+        value0: hostDictationErrorMessage(error) ?? error
       }
     )
   )
@@ -135,7 +135,7 @@ export function showDictationStartErrorToast(message: string): void {
     toast.error(
       translate(
         'auto.components.dictation.DictationController.2d5b9fabf9',
-        'Microphone access denied. Grant access in system settings, then restart OrcaVIP.'
+        'Microphone access denied. Grant access in system settings, then restart Orca.'
       )
     )
   } else if (message.includes(SPEECH_MODEL_NEEDS_UPDATE_ERROR)) {

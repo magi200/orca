@@ -2,6 +2,7 @@ import { extname } from 'node:path'
 import type { RuntimeFilePreviewResult } from '../../../shared/file-content/runtime-file-read'
 import type { DocPreviewFileFailureReason } from '../../../shared/document-preview/doc-preview-scheme'
 import { FONT_FILE_MIME_TYPES } from '../../../shared/file-preview/font-file-extensions'
+import { IMAGE_AND_PDF_PREVIEW_MIME_TYPES } from '../../../shared/file-preview/file-preview-kind'
 import { MEDIA_FILE_MIME_TYPES } from '../../../shared/file-preview/media-mime-types'
 import { BINARY_PROBE_BYTES, isBinaryBuffer } from '../../../shared/file-preview/binary-buffer'
 import { isDocPreviewHtmlPath } from '../../../shared/document-preview/doc-preview-file-access'
@@ -45,7 +46,7 @@ const UNSERVABLE_ASSET_PREVIEW_MESSAGE = 'This workspace cannot send this file t
 const TRUNCATED_PREVIEW_MESSAGE = 'This document is too large for the server to send in full.'
 
 const RUNTIME_DOC_PREVIEW_UPDATE_REQUIRED_MESSAGE =
-  'Secure document previews require a newer OrcaVIP on the paired machine. Update it and try again.'
+  'Secure document previews require a newer Orca on the paired machine. Update it and try again.'
 
 function isTooLargeReadError(error: unknown): boolean {
   return error instanceof Error && error.message === RUNTIME_TOO_LARGE_ERROR
@@ -67,15 +68,7 @@ const DOC_PREVIEW_CONTENT_TYPES: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/plain; charset=utf-8',
   '.csv': 'text/plain; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.webp': 'image/webp',
-  '.bmp': 'image/bmp',
-  '.ico': 'image/x-icon',
-  '.pdf': 'application/pdf',
+  ...IMAGE_AND_PDF_PREVIEW_MIME_TYPES,
   ...FONT_FILE_MIME_TYPES,
   ...MEDIA_FILE_MIME_TYPES
 }

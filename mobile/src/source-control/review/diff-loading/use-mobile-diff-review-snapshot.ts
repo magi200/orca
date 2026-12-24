@@ -120,7 +120,7 @@ export function useMobileDiffReviewSnapshot(input: SnapshotInput) {
           kind: 'unavailable',
           message: translate(
             'session.useDiffReviewController.commitMissing',
-            'Update the OrcaVIP app to open commit files here.'
+            'Update the Orca app to open commit files here.'
           )
         })
         return
@@ -206,7 +206,7 @@ export function useMobileDiffReviewSnapshot(input: SnapshotInput) {
           return compare ? withMobileDiffReviewBranch(base, compare, worktreeId) : base
         })
         if (loaded) {
-          setActionError(loaded.error ?? null)
+          setActionError(null)
         }
         settleWaiters()
       }

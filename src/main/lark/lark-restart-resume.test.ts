@@ -66,10 +66,7 @@ function openSqliteJournal(dir: string) {
      VALUES('ws-1',?,'e',10,1)`
   ).run(SESSION_ID)
   const journal: ConnectorReplyCutJournal = {
-    read: async (sessionId) =>
-      readJournalConnectorReplies(db).filter(
-        (row) => sessionId === undefined || row.sessionId === sessionId
-      ),
+    read: async (sessionId, options) => readJournalConnectorReplies(db, sessionId, options),
     readOwed: async (account, after, limit) =>
       readOwedJournalConnectorReplies(db, account, after, limit),
     fillOutcomes: async (fills) => fillJournalConnectorReplies(db, fills, NOW) > 0,
@@ -549,7 +546,7 @@ describe('Lark mid-turn restart recovery (fake WS/REST + real SQLite reply journ
         expect(extraSends[0]!.content).toContain(expectedText)
       } else {
         expect(patchOps[0]!.content).toContain('Stopped')
-        expect(patchOps[0]!.content).not.toContain('Stopped on OrcaVIP.')
+        expect(patchOps[0]!.content).not.toContain('Stopped on Orca.')
       }
 
       recovery.dispose()

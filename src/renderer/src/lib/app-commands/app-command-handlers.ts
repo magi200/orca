@@ -39,6 +39,7 @@ type AppStoreState = ReturnType<typeof useAppStore.getState>
 // Share dispatch between KeyboardEvent and synthetic double-tap input.
 export type ShortcutDispatchInput = {
   isComposing?: boolean
+  keyCode?: number
   altGraph?: boolean
   key?: string
   code?: string
@@ -81,7 +82,7 @@ export function createAppCommandHandlers(
   state: AppShortcutState,
   input?: ShortcutDispatchInput,
   keybindingContext: KeybindingContext = 'app',
-  /** A plugin's `commands.run`: OrcaVIP's own action, never a plugin replacement (no loops). */
+  /** A plugin's `commands.run`: Orca's own action, never a plugin replacement (no loops). */
   builtInOnly = false
 ): Map<KeybindingActionId, () => boolean> {
   const {

@@ -3,7 +3,10 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { toast } from 'sonner'
-import type { AccountDeletionPreview } from '../../../../../../shared/orca-profiles/account-deletion'
+import {
+  typedEmailMatchesAccount,
+  type AccountDeletionPreview
+} from '../../../../../../shared/orca-profiles/account-deletion'
 import { openCloudConsoleHome } from '@/components/settings/accounts/orca/OrcaConsoleRow'
 import { Button } from '@/components/ui/button'
 import {
@@ -37,12 +40,6 @@ type PreviewPhase =
   | { kind: 'blocked'; preview: AccountDeletionPreview }
   | { kind: 'ready'; preview: AccountDeletionPreview }
   | { kind: 'preview-error'; reason: AccountDeletionPreviewErrorReason }
-
-function emailsMatch(typed: string, accountEmail: string): boolean {
-  const normalizedTyped = typed.trim().toLowerCase()
-  const normalizedAccount = accountEmail.trim().toLowerCase()
-  return normalizedAccount.length > 0 && normalizedTyped === normalizedAccount
-}
 
 function previewAnnouncementText(phase: PreviewPhase, t: Translate): string {
   if (phase.kind === 'loading') {
@@ -162,14 +159,13 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
     phase.kind === 'ready' &&
     !submitting &&
     !deleteLocked &&
-    emailsMatch(typedEmail, phase.preview.email)
+    typedEmailMatchesAccount(typedEmail, phase.preview.email)
 
   const handleConfirmDelete = async (): Promise<void> => {
     if (phase.kind !== 'ready' || submitting || deleteLocked) {
       return
     }
-    const confirmedEmail = phase.preview.email
-    if (!emailsMatch(typedEmail, confirmedEmail)) {
+    if (!typedEmailMatchesAccount(typedEmail, phase.preview.email)) {
       return
     }
     setSubmitting(true)
@@ -186,7 +182,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
           onClose()
         }
         const signedOut = Boolean(signOutResult && signOutResult.auth.state !== 'connected')
-        toast.success(t('settings.deleteAccount.toast.title', 'Deleting your OrcaVIP account'), {
+        toast.success(t('settings.deleteAccount.toast.title', 'Deleting your Orca account'), {
           description: signedOut
             ? t('settings.deleteAccount.toast.description', 'You’re signed out.')
             : t(
@@ -255,7 +251,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
         </div>
         <DialogHeader>
           <DialogTitle>
-            {t('settings.deleteAccount.dialogTitle', 'Delete your OrcaVIP account?')}
+            {t('settings.deleteAccount.dialogTitle', 'Delete your Orca account?')}
           </DialogTitle>
           <DialogDescription>
             {isTeamBlocked ? (
@@ -272,14 +268,14 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
               <Trans
                 i18n={i18n}
                 i18nKey="settings.deleteAccount.dialogDescription"
-                defaults="This permanently deletes your OrcaVIP account (<email>{{email}}</email>) and its cloud data. You can’t undo it."
+                defaults="This permanently deletes your Orca account (<email>{{email}}</email>) and its cloud data. You can’t undo it."
                 values={{ email: displayEmail }}
                 components={{ email: <span className="font-medium text-foreground" /> }}
               />
             ) : (
               t(
                 'settings.deleteAccount.dialogDescriptionNoEmail',
-                'This permanently deletes your OrcaVIP account and its cloud data. You can’t undo it.'
+                'This permanently deletes your Orca account and its cloud data. You can’t undo it.'
               )
             )}
           </DialogDescription>

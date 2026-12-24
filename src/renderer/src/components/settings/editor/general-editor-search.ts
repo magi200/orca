@@ -1,3 +1,4 @@
+import { getAmbiguousCharactersSearchEntry } from './EditorAmbiguousCharactersSetting'
 import { getAutoSaveSearchEntry } from './GeneralAutoSaveSetting'
 import { GENERAL_SETTING_ANCHORS, generalSetting } from '../general/general-setting-anchors'
 import { translate } from '@/i18n/i18n'
@@ -20,7 +21,7 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
     title: translate('auto.components.settings.general.search.d9168badd2', 'Auto save delay'),
     description: translate(
       'auto.components.settings.general.search.8ea61ad55c',
-      'How long OrcaVIP waits after your last edit before saving automatically.'
+      'How long Orca waits after your last edit before saving automatically.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.general.search.86f54575c7', 'autosave'),
@@ -52,6 +53,7 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
   }),
   ...getVisibleEditorTypographySearchDescriptors(),
   generalSetting(GENERAL_SETTING_ANCHORS.editorKeybindings, getEditorKeybindingsSearchEntry()),
+  generalSetting(GENERAL_SETTING_ANCHORS.ambiguousCharacters, getAmbiguousCharactersSearchEntry()),
   generalSetting(GENERAL_SETTING_ANCHORS.editorWrap, {
     title: translate(
       'auto.components.settings.general.search.e2947b3723',

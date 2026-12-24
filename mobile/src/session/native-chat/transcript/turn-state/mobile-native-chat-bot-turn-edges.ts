@@ -1,6 +1,6 @@
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 import { nativeChatTurnBarRows } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-grouping'
-import { nativeChatBotChatRowKind } from '../../../../../../src/shared/native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
+import { isMobileBotUpdate } from '../projection/mobile-bot-update-groups'
 import { nativeChatNoticeBlock } from '../../../../../../src/shared/native-chat/transcript/notices/native-chat-notice'
 
 type Bars = ReadonlyMap<string, { index: number; above: boolean }>
@@ -15,7 +15,7 @@ export function mobileNativeChatTurnBars(
   let moved: Map<string, { index: number; above: boolean }> | null = null
   for (const [turnKey, bar] of bars) {
     let index = bar.index + 1
-    // The capsule's note is OrcaVIP's, written outside the turn as the message went.
+    // The capsule's note is Orca's, written outside the turn as the message went.
     while (!bar.above && turnKeys[index] === undefined && carriesContext(rows[index])) {
       index += 1
     }
@@ -44,8 +44,8 @@ export function mobileNativeChatArrivesAfterTurn(
     turnKeys[index] === undefined &&
     turnKeys[index - 1] !== undefined &&
     !carriesContext(row) &&
-    nativeChatBotChatRowKind(row) === 'update' &&
+    isMobileBotUpdate(row) &&
     // Mail opens a turn of its own, but updates in a row stay together.
-    nativeChatBotChatRowKind(rows[index - 1]!) !== 'update'
+    !isMobileBotUpdate(rows[index - 1]!)
   )
 }

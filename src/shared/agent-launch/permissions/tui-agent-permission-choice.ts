@@ -1,4 +1,4 @@
-import { agentChatPermissionModes } from './agent-chat-permission-support'
+import { savableChatPermissionModes } from './agent-chat-permission-support'
 import type { AgentChatPermissionMode } from './agent-chat-permission-mode'
 import { isTuiAgent, TUI_AGENT_CONFIG } from '../catalog/tui-agent-config'
 import {
@@ -51,12 +51,12 @@ const ARGS_BY_CHOICE: Record<AgentChatPermissionMode, Partial<Record<TuiAgent, s
   'full-access': YOLO_TUI_AGENT_ARGS
 }
 
-/** The flag text OrcaVIP adds for this choice; empty for `own` or a choice the agent lacks. */
+/** The flag text Orca adds for this choice; empty for `own` or a choice the agent lacks. */
 export function agentPermissionArgs(agent: TuiAgent, choice: AgentPermissionChoice): string {
   return choice === 'own' ? '' : (ARGS_BY_CHOICE[choice][agent] ?? '')
 }
 
-/** The environment OrcaVIP adds for this choice (Goose's bypass is an env var). */
+/** The environment Orca adds for this choice (Goose's bypass is an env var). */
 export function agentPermissionEnv(
   agent: TuiAgent,
   choice: AgentPermissionChoice
@@ -90,7 +90,7 @@ function supportsChoice(agent: TuiAgent, choice: AgentPermissionChoice): boolean
   return (
     choice === 'own' ||
     agentPermissionHasTerminalChoice(agent, choice) ||
-    agentChatPermissionModes(agent)?.modes.includes(choice) === true
+    savableChatPermissionModes(agent)?.modes.includes(choice) === true
   )
 }
 

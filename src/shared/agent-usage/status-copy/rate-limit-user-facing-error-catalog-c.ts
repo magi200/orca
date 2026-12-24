@@ -97,6 +97,12 @@ export const KNOWN_RATE_LIMIT_ERRORS_C: RateLimitKnownError[] = [
     fallback: 'Muse usage is unavailable. Muse did not report a subscription allowance.'
   },
   {
+    test: 'Muse has not reported usage in this window yet. Usage appears after you next use Muse.',
+    key: 'auto.lib.rateLimits.errors.museUsageNotReported',
+    fallback:
+      'Muse has not reported usage in this window yet. Usage appears after you next use Muse.'
+  },
+  {
     test: /^OpenCode Go usage request failed \((\d+)\)$/,
     key: 'auto.lib.rateLimits.errors.opencodeGoFailedStatus',
     fallback: 'OpenCode Go usage request failed ({{status}})',
@@ -172,10 +178,10 @@ export const KNOWN_RATE_LIMIT_ERRORS_C: RateLimitKnownError[] = [
       'Antigravity usage is not available right now. The Antigravity API returned a server error.'
   },
   {
-    test: 'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so OrcaVIP stopped asking rather than spend quota on it. Update `agy` and restart OrcaVIP.',
+    test: 'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.',
     key: 'auto.lib.rateLimits.errors.antigravityUsageCommandUnsupported',
     fallback:
-      'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so OrcaVIP stopped asking rather than spend quota on it. Update `agy` and restart OrcaVIP.'
+      'Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.'
   },
   {
     test: /^Antigravity usage is not available\. The Antigravity CLI could not be started: (.+)\.$/,

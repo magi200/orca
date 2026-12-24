@@ -33,7 +33,7 @@ export async function getCredentialError(siteId: string): Promise<string | undef
 }
 
 function getOrcaDir(): string {
-  return join(homedir(), '.orcavip')
+  return join(homedir(), '.orca')
 }
 
 function getSiteFilePath(): string {

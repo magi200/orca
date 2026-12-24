@@ -23,6 +23,7 @@ import {
   lockLocalInstallDescriptor,
   lockLocalInstallGate
 } from './remote-install-local-gate'
+import { openPosixLockDescriptor } from './posix-lock-descriptor'
 
 export const ORCAD_LOCAL_UPLOAD_DIR = '.local-uploads'
 
@@ -52,7 +53,7 @@ export async function clearLocalInstallMarker(
     }
   )
   if (sourceMarker) {
-    throw new Error(`The local OrcaVIP bundle already contains ${marker}.`)
+    throw new Error(`The local Orca bundle already contains ${marker}.`)
   }
   // A slot with missing artifacts may still have a marker from an earlier install.
   const staleMarker = joinRemotePath(host, destinationDir, marker)
@@ -74,7 +75,7 @@ function localUploadsPath(host: RemoteHostPlatform, slot: string): string {
 // The publication gate has drained commands from retired stages and excludes lease reservation.
 function sweepLocalInstallStagesCommand(host: RemoteHostPlatform, slot: string): string {
   const uploads = localUploadsPath(host, slot)
-  const lockError = `printf 'Could not lock local OrcaVIP upload owner %s.\\n' "$owner" >&2; exit 1`
+  const lockError = `printf 'Could not lock local Orca upload owner %s.\\n' "$owner" >&2; exit 1`
   return [
     `for retired in ${quotePosixShell(slot)}/.local-upload-*.retired; do`,
     '[ -f "$retired" ] || continue;',
@@ -82,7 +83,7 @@ function sweepLocalInstallStagesCommand(host: RemoteHostPlatform, slot: string):
     `[ ! -L ${uploads} ] || exit 1;`,
     `for owner in ${uploads}/.local-upload-*.owner; do`,
     '[ -f "$owner" ] && [ ! -L "$owner" ] || continue;',
-    `( { command exec 9<>"$owner"; } || { ${lockError}; };`,
+    `( ${openPosixLockDescriptor(9, '<>', '"$owner"', false)} || { ${lockError}; };`,
     lockLocalInstallDescriptor(9, lockError, 'exit 0', false),
     'rm -rf -- "${owner%.owner}" && rm -f -- "$owner" ) || exit 1; done;'
   ].join(' ')
@@ -116,7 +117,7 @@ export async function verifyLocalInstallArtifacts(
   )) {
     const result = await execCommand(conn, command, { signal })
     if (result.trim() !== 'OK') {
-      throw new Error(`The installed OrcaVIP bundle at ${directory} is missing required artifacts.`)
+      throw new Error(`The installed Orca bundle at ${directory} is missing required artifacts.`)
     }
   }
 }

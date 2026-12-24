@@ -15,6 +15,8 @@ import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
+import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
+import { withWorkspaceActivityStamps } from '@/store/slices/worktrees/session/workspace-activity-stamps'
 import { usePluginPanelsStore } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import {
   collectActivePluginCustomEditors,
@@ -53,9 +55,9 @@ const fail = (requestId: string, code: string, message: string): Failure => ({
 })
 
 const NO_WORKSPACE_MESSAGE =
-  'OrcaVIP shows plugin panels and editors beside an open workspace, and none is showing or could be selected.'
+  'Orca shows plugin panels and editors beside an open workspace, and none is showing or could be selected.'
 const NO_EDITOR_WORKSPACE_MESSAGE =
-  'No workspace shows the file, and OrcaVIP could not open its folder as a folder workspace.'
+  'No workspace shows the file, and Orca could not open its folder as a folder workspace.'
 
 /** `open` may leave Settings for the workspace behind it; a capture never changes the view. */
 function showWorkspace(requestId: string, leaveSettings: boolean): Failure | null {
@@ -66,7 +68,10 @@ function showWorkspace(requestId: string, leaveSettings: boolean): Failure | nul
   const shown = useAppStore.getState()
   const pick =
     canShowRightSidebarForView(shown.activeView) && !shown.activeWorktreeId
-      ? pickWorkspaceToShow(selectWorktreesByRepo(shown), selectFolderWorkspaces(shown))
+      ? pickWorkspaceToShow(
+          withWorkspaceActivityStamps(getIndexedAllWorktrees(selectWorktreesByRepo(shown)), shown),
+          selectFolderWorkspaces(shown)
+        )
       : null
   if (pick) {
     // Renderer state only: the hidden window stays hidden, and no terminal is started.

@@ -8,7 +8,7 @@ import type {
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import type { RuntimeSyncedLeaf } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { RuntimeTerminalRowMetadata } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalProjection } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
 import type { TerminalSideEffectFact } from '../../../../shared/terminal/output/terminal-side-effect-facts'
 import type { TerminalTitleTracker } from '../../../../shared/terminal/output/terminal-output-side-effects'
@@ -146,7 +146,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   }
   /** Terminals on its host as its own spawn left them; absent for reattaches, older and remote hosts. */
   spawnHostTerminalUsage?: HostTerminalUsage
-  /** The ORCAVIP_PANE_KEY the execution host reports this PTY's env exported; absent when unreported. */
+  /** The ORCA_PANE_KEY the execution host reports this PTY's env exported; absent when unreported. */
   spawnPaneKey?: string | null
   /** The line count its released transcript reached, where a slept agent's cursors continue from. */
   releasedLinesTotal?: number
@@ -156,7 +156,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   launchToken: string | null
   launchIncarnationId: PtyIncarnationId | null
   launchAgent: TuiAgent | null
-  /** Whether the process still runs an OrcaVIP launch; missing when main can't tell. */
+  /** Whether the process still runs an Orca launch; missing when main can't tell. */
   launchEvidence?: LaunchEvidence
   /** Identify flagged unmanaged --command panes before foreground reads; null for adopted/restored panes. */
   launchCommandAgent: TuiAgent | null
@@ -166,6 +166,8 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   disconnectedAt: number | null
   lastExitCode: number | null
   lastExitCause: TerminalExitCause | null
+  /** Orca ended that process unasked, so its `operator_close` is no close someone asked for. */
+  lastExitUnasked?: boolean
   /** What the last command printed before the incarnation's PTY exited. */
   lastExitOutput?: { incarnationId: PtyIncarnationId | null; text: string }
   lastAgentStatus: AgentStatus | null
@@ -203,7 +205,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   titleUpdatedAt: number | null
   /** Wall clock for the recorded title; absent on older or unobserved records. */
   titleObservedAtEpochMs?: number | null
-  /** The name a rename gave this terminal: display only, never title evidence (#20626). */
+  /** The name a launch or a rename gave this terminal: display only, never title evidence (#20626). */
   manualTitle?: string | null
   lastOutputAt: number | null
   /** When main began receiving a stream that had printed nothing yet; silence since then is measured quiet. */
@@ -260,10 +262,7 @@ export type RuntimeHeadlessTerminal = {
   }
 }
 
-export type RuntimeVisibleTerminalState = {
-  lines: string[]
-  tailRows?: RuntimeTerminalRowMetadata[]
-  draft?: string
+export type RuntimeVisibleTerminalState = RuntimeTerminalProjection & {
   isAlternateScreen: boolean
   sequence: number
   generation: number

@@ -120,7 +120,7 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
   },
   // Goose reports its skills as commands, at rest too.
   goose: null,
-  // OrcaVIP knows no skill folders of theirs; their sessions report what they load as commands.
+  // Orca knows no skill folders of theirs; their sessions report what they load as commands.
   kilo: null,
   'mimo-code': null,
   // OMP expands `/skill:<name>` from its own roots, `.agents/skills`, and project folders of
@@ -155,6 +155,7 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     skillPrefix: '/',
     skillSourceOwner: 'codebuddy'
   },
+  muse: null,
   // DSH's ACP has no slash protocol, but its own pre-step expands a `/name` from the message text.
   dsh: {
     skillPrefix: '/',
@@ -162,7 +163,7 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     keepsScannedSkills: true,
     expandsSlashCommandsFromText: true
   },
-  // OrcaVIP knows no Qoder CN skill folders yet; live sessions report their own commands.
+  // Orca knows no Qoder CN skill folders yet; live sessions report their own commands.
   'qoder-cn': null
 }
 

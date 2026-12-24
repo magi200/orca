@@ -44,6 +44,7 @@ export type CrashReportRecord = {
   breadcrumbs?: CrashReportBreadcrumb[]
 }
 export type UncapturedCrashReportContext = {
+  reportSource: 'help_menu' | 'requested_report_unavailable'
   createdAt: string
   appVersion: string
   platform: NodeJS.Platform
@@ -210,7 +211,7 @@ export function formatCrashReportText(
   )
 }
 
-/** The report under a caller's own header lines; OrcaVIP Mobile has no Electron or exit code to name. */
+/** The report under a caller's own header lines; Orca Mobile has no Electron or exit code to name. */
 export function formatCrashReportTextWithHeader(
   header: string[],
   report: Pick<CrashReportRecord, 'details' | 'breadcrumbs'>,
@@ -273,7 +274,12 @@ export function formatUncapturedCrashReportText(
   ]
 
   appendUserNotesLines(lines, notes)
-  lines.push('', 'Details:', '- captured_crash_report: false', '- report_source: help_menu')
+  lines.push(
+    '',
+    'Details:',
+    '- captured_crash_report: false',
+    `- report_source: ${context.reportSource}`
+  )
   appendDiagnosticBundleLines(lines, diagnosticBundle, sanitizeCrashReportString)
 
   return truncateFormattedCrashReport(lines.join('\n'))

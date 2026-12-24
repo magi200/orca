@@ -31,6 +31,15 @@ export type OrcaMobileWebShellViewProps = ViewProps & {
   // iOS only: a left-edge swipe fires onBackEdgeSwipe instead of reaching the page. Android has the hardware key.
   backEdgeSwipe?: boolean
   onBackEdgeSwipe?: () => void
+  // iOS only: the focused chat composer's height, and the transcript a keyboard drag may start in, in CSS px. Null when none is focused.
+  chatDismissZone?: {
+    readonly composerHeight: number
+    readonly startBottom: number
+    readonly startLeft: number
+    readonly startRight: number
+  } | null
+  // iOS only: true while native interactive keyboard drag or its settle transition is active.
+  onInteractiveKeyboardDragChange?: (event: NativeSyntheticEvent<{ active: boolean }>) => void
 }
 
 /** What a ref on the view carries. Expo puts the view's functions on the component prototype. */
@@ -96,7 +105,7 @@ export function shareFile(uri: string, mime: string): Promise<void> {
   return requireNativeModule<ImageModule>('OrcaMobileWebShell').shareImage(uri, mime)
 }
 
-// iOS asks for add-only Photos access; Android writes to Pictures/OrcaVIP. Rejects with code native_image_permission_denied when refused.
+// iOS asks for add-only Photos access; Android writes to Pictures/Orca. Rejects with code native_image_permission_denied when refused.
 export function saveImageToPhotos(uri: string, mime: string): Promise<void> {
   return requireNativeModule<ImageModule>('OrcaMobileWebShell').saveImageToPhotos(uri, mime)
 }

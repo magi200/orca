@@ -383,7 +383,7 @@ describe('backend-mode Window menu, localized labels, live OS titles, and restar
       peer1.runtime.noteWindowLayoutSubscriptionOpened(secKey)
 
       await vi.waitFor(() => {
-        expect(secWin.title).toBe('Alpha Repo — OrcaVIP')
+        expect(secWin.title).toBe('Alpha Repo — Orca')
         expect(buildWindowMenuState().secondaryWindows).toEqual([
           expect.objectContaining({ windowKey: secKey, label: 'Alpha Repo' })
         ])
@@ -391,21 +391,21 @@ describe('backend-mode Window menu, localized labels, live OS titles, and restar
 
       const ws1 = workspaceIdentityOf(LOCAL_EXECUTION_HOST_ID, 'folder::r1')
       notifyWindowTitleAgentStatusEvent({ paneKey: 'pane-1', state: 'working' }, ws1)
-      expect(secWin.title).toBe('◌ Alpha Repo — OrcaVIP')
+      expect(secWin.title).toBe('◌ Alpha Repo — Orca')
       notifyWindowTitleAgentStatusEvent({ paneKey: 'pane-1', state: 'done' }, ws1)
-      expect(secWin.title).toBe('Alpha Repo — OrcaVIP')
+      expect(secWin.title).toBe('Alpha Repo — Orca')
       await bridge.handleAction({
         type: 'titles',
         titles: { [secKey]: 'Alpha Repo' },
         needsYou: [{ key: 'bot-needs-you/bot-1', ws: ws1 }]
       })
-      expect(secWin.title).toBe('● Alpha Repo — OrcaVIP')
+      expect(secWin.title).toBe('● Alpha Repo — Orca')
       await bridge.handleAction({
         type: 'titles',
         titles: { [secKey]: 'Alpha Repo' },
         needsYou: []
       })
-      expect(secWin.title).toBe('Alpha Repo — OrcaVIP')
+      expect(secWin.title).toBe('Alpha Repo — Orca')
       appWindowList.setWindowPayload(secKey, {
         v: WINDOW_OWNERSHIP_PAYLOAD_VERSION,
         claims: [{ kind: 'workspace', ...wsRef }],
@@ -437,6 +437,14 @@ describe('backend-mode Window menu, localized labels, live OS titles, and restar
         splitByWorkspace: { [ws1]: [{ windowKey: 'tab-win-1', tabIds: ['tab-1', 'tab-2'] }] }
       })
       expect(buildWindowMenuState().canMoveTabToNewWindow).toBe(true)
+      expect(buildWindowMenuState().moveBackLandsOnlyInMain).toBe(true)
+      const groupClaim = { kind: 'group', ...wsRef, groupId: 'g1' } as const
+      bridge.reader.update({
+        ...baseSnap,
+        claims: [...baseSnap.claims, { windowKey: 'tab-win-1', claims: [groupClaim] }],
+        ownerByWorkspace: { [ws1]: secKey }
+      })
+      expect(buildWindowMenuState().moveBackLandsOnlyInMain).toBe(false)
       bridge.reader.update(baseSnap)
       tabWin.destroy()
 
@@ -476,7 +484,7 @@ describe('backend-mode Window menu, localized labels, live OS titles, and restar
       visibility.connectionChanged(true, true)
       bridge.onBackendConnectionChanged(true, 'inc-2')
       await vi.waitFor(() => {
-        expect(secWin.title).toBe('Renamed After Restart — OrcaVIP')
+        expect(secWin.title).toBe('Renamed After Restart — Orca')
         expect(buildWindowMenuState().secondaryWindows[0]?.label).toBe('Renamed After Restart')
       })
 

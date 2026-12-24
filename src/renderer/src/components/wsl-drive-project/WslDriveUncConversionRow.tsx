@@ -1,17 +1,23 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { parseWslUncPath, wslUncDrivePathToWindows } from '../../../../shared/file-access/wsl-paths'
 import { SettingsRow } from '../settings/form-controls/SettingsFormControls'
 import { useWslDriveUncConversion } from './use-wsl-drive-unc-conversion'
 import { wslDriveUncWorktreeLinksMessage } from './wsl-drive-unc-conversion-copy'
 import { useWslBridgeOfflineSubject } from '../wsl-move/use-wsl-bridge-offline-distro'
+import { wslBridgeOfflineProjectRepoIds } from '../wsl-move/wsl-bridge-offline'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 /**
- * A project OrcaVIP opens through WSL's view of a Windows drive (`\\wsl.localhost\<d>\mnt\c\x`): Git
- * there is ~300x slower than Git for Windows, so OrcaVIP offers to reopen it at its drive path, with
- * terminals and agents still in the distro. Converting restarts OrcaVIP.
+ * A project Orca opens through WSL's view of a Windows drive (`\\wsl.localhost\<d>\mnt\c\x`): Git
+ * there is ~300x slower than Git for Windows, so Orca offers to reopen it at its drive path, with
+ * terminals and agents still in the distro. Converting restarts Orca.
  */
 export function WslDriveUncConversionRow({
   repo
@@ -23,14 +29,27 @@ export function WslDriveUncConversionRow({
   const drivePath = distro ? wslUncDrivePathToWindows(repo.path, distro) : null
   // Offline, the refusal copy never suggests keeping the project on WSL.
   const offline = useWslBridgeOfflineSubject(repo) !== null
+  const projects = useAppStoreKey('projects')
+  const repos = useAppStoreKey('repos')
+  const repoIds = useMemo(
+    () => wslBridgeOfflineProjectRepoIds({ projects, repos }, [repo.id]),
+    [projects, repos, repo.id]
+  )
   const { step, setStep, convert, linkedWorktrees } = useWslDriveUncConversion(
-    distro ? { distro, repoIds: [repo.id] } : null,
+    distro ? { distro, repoIds } : null,
     drivePath,
     offline
   )
   if (!distro || !drivePath) {
     return null
   }
+  const siblingDrivePaths = repos.flatMap((other) =>
+    other.id !== repo.id &&
+    repoIds.includes(other.id) &&
+    getRepoExecutionHostId(other) === LOCAL_EXECUTION_HOST_ID
+      ? (wslUncDrivePathToWindows(other.path, distro) ?? [])
+      : []
+  )
   return (
     <div className="space-y-2">
       <SettingsRow
@@ -38,14 +57,13 @@ export function WslDriveUncConversionRow({
         alignTop
         description={t(
           'wslDriveUnc.description',
-          'OrcaVIP opens this project through WSL. Open it at {{drivePath}} instead: Git runs on Windows, which is much faster here, and terminals and agents stay in {{distro}}.',
+          'Orca opens this project through WSL. Open it at {{drivePath}} instead: Git runs on Windows, which is much faster here, and terminals and agents stay in {{distro}}.',
           { drivePath, distro }
         )}
         control={
           step.kind === 'review' ||
           step.kind === 'converting' ||
-          step.kind === 'worktrees' ||
-          (step.kind === 'problem' && !step.retry) ? null : (
+          step.kind === 'worktrees' ? null : (
             <Button
               type="button"
               variant="outline"
@@ -75,15 +93,24 @@ export function WslDriveUncConversionRow({
             {linkedWorktrees
               ? t(
                   'wslDriveUnc.reviewWorktreeLinks',
-                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
+                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along.',
                   { drivePath }
                 )
               : t(
                   'wslDriveUnc.review',
-                  'OrcaVIP pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
+                  'Orca pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along, and paused terminals pick up where they were.',
                   { drivePath }
                 )}
           </p>
+          {siblingDrivePaths.length > 0 ? (
+            <p className="text-xs text-muted-foreground wrap-anywhere">
+              {t(
+                'wslDriveUnc.reviewSiblings',
+                'The project’s other repositories reopen at their Windows paths too: {{paths}}.',
+                { paths: siblingDrivePaths.join(', ') }
+              )}
+            </p>
+          ) : null}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

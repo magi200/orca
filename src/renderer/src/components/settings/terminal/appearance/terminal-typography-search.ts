@@ -1,6 +1,8 @@
+import { getTerminalBoldFontWeightSearchEntry } from './terminal-bold-font-weight-search'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+import { getTerminalImageSearchEntries } from './terminal-image-search'
 
 const getTerminalTypographySearchEntryCatalog = createLocalizedCatalog(() => [
   {
@@ -97,7 +99,8 @@ const getTerminalTypographySearchEntryCatalog = createLocalizedCatalog(() => [
         'font features'
       )
     ]
-  }
+  },
+  ...getTerminalBoldFontWeightSearchEntry()
 ])
 
 export const getTerminalTypographySearchEntries = createLocalizedCatalog(() => [
@@ -178,7 +181,8 @@ export const getTerminalRenderingSearchEntries = createLocalizedCatalog(() => [
       )
     ]
   },
-  ...getTerminalBoldBrightSearchEntry()
+  ...getTerminalBoldBrightSearchEntry(),
+  ...getTerminalImageSearchEntries()
 ])
 
 export const getTerminalBoldBrightSearchEntry = createLocalizedCatalog(() => [
@@ -209,7 +213,7 @@ export const getTerminalCursorSearchEntries = createLocalizedCatalog(() => [
     title: translate('auto.components.settings.terminal.search.990137dab4', 'Cursor shape'),
     description: translate(
       'auto.components.settings.terminal.search.275a9d6395',
-      'Default cursor appearance for OrcaVIP terminal panes.'
+      'Default cursor appearance for Orca terminal panes.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.terminal.search.f66a7cf715', 'terminal'),

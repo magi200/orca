@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { HELD_BOT_RULES } from './bot-turn-rules.test-fixture'
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
+import { botMemoryFactLine } from '../../shared/bot-memory-fact-line'
 import {
   addBotMemoryFact,
   botMemoryChange,
@@ -17,7 +18,7 @@ import {
 import { createBotMemoryRecord } from './bot-memory-record'
 import { createBotTurnContext } from './bot-turn-context'
 
-const FOLDER = '/home/me/.orcavip/bots/scout'
+const FOLDER = '/home/me/.orca/bots/scout'
 const MEMORY = join(FOLDER, 'MEMORY.md')
 const DAY = 24 * 60 * 60 * 1000
 
@@ -140,7 +141,7 @@ function bot(memory: string, start = Date.UTC(2026, 10, 6)) {
 const OLD = '# Memory\n- 2026-11-01 owner fact\n'
 
 describe("a bot's memory history", () => {
-  it("records a chat's addition and OrcaVIP's put-back, and undoes the addition for good", async () => {
+  it("records a chat's addition and Orca's put-back, and undoes the addition for good", async () => {
     const { read, rows, turnEnded, undo, write } = bot(OLD)
     write('# Memory\n- 2026-11-06 releases go out Tuesdays\n- 2026-11-01 owner fact\n')
     await turnEnded()
@@ -202,7 +203,44 @@ describe("a bot's memory history", () => {
     expect(forgotten.read()).toBe('# Memory\n')
   })
 
-  it('undoes a Forget or a rewording whose old line a stale rewrite brought back and OrcaVIP kept out', async () => {
+  describe('with a line dated twice beside its once-dated twin', () => {
+    const TWICE = '- 2026-11-04 2026-11-02 deploys at noon'
+    const ONCE = '- 2026-11-02 deploys at noon'
+    const BOTH = `${OLD}${TWICE}\n${ONCE}\n`
+    /** What Settings and the phone send for the twice-dated row of the list they show. */
+    const trashed = (): string => {
+      const fact = parseBotMemoryFacts(BOTH).find(({ date }) => date === '2026-11-04')
+      return botMemoryFactLine(BOTH, fact!)
+    }
+
+    it('forgets the row trashed and undoes it, and a line given by its words stays that line', async () => {
+      const { forget, read, rows, undo } = bot(BOTH)
+      expect(await forget(trashed())).toBe(true)
+      expect(read()).toBe(`${OLD}${ONCE}\n`)
+      expect(await undo((await rows())[0].id)).toBe(true)
+      expect(read()).toBe(BOTH)
+      // As a bot or the CLI names the once-dated line.
+      expect(await forget('2026-11-02 deploys at noon')).toBe(true)
+      expect(read()).toBe(`${OLD}${TWICE}\n`)
+    })
+
+    it('forgets the row trashed when only the file or only the record still has it', async () => {
+      const recorded = bot(BOTH)
+      recorded.write(`${OLD}${ONCE}\n`)
+      expect(await recorded.forget(trashed())).toBe(true)
+      expect(recorded.read()).toBe(`${OLD}${ONCE}\n`)
+      // The record let go of it too, so the turn end puts nothing back.
+      await recorded.turnEnded()
+      expect(recorded.read()).toBe(`${OLD}${ONCE}\n`)
+
+      const written = bot(`${OLD}${ONCE}\n`)
+      written.write(BOTH)
+      expect(await written.forget(trashed())).toBe(true)
+      expect(written.read()).toBe(`${OLD}${ONCE}\n`)
+    })
+  })
+
+  it('undoes a Forget or a rewording whose old line a stale rewrite brought back and Orca kept out', async () => {
     const NOON = '- 2026-11-02 deploys at noon'
     const forgotten = bot(`${OLD}${NOON}\n`)
     const earlier = forgotten.read()

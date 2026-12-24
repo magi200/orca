@@ -1,5 +1,6 @@
 /** Desktop-only WSL host IPC; never part of the wire protocol (C7). */
 import type { WslHostCopyParams } from './wsl-host-failure-copy'
+import type { OrcadManagedPastLiveTerminals } from '../orcad-lifecycle/orcad-managed-runtime'
 
 export const WSL_HOST_STATUS_CHANNEL = 'wslHosts:statusChanged'
 /** Main's capability changed mid-run, such as a live policy block stopping new work. */
@@ -22,7 +23,7 @@ export type WslHostAddProgress = {
 
 export type WslHostDistro = {
   name: string
-  /** 'unverifiable': WSL's running list couldn't be read, so OrcaVIP can't say. */
+  /** 'unverifiable': WSL's running list couldn't be read, so Orca can't say. */
   state: 'running' | 'stopped' | 'unverifiable'
   /** WSL 1 runs no Linux kernel, so it cannot host orcad; null when the registry did not say. */
   version: 1 | 2 | null
@@ -67,14 +68,10 @@ export type WslHostUpdateIntent = 'update' | 'force'
  */
 export const ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE = 'orcad_not_started_as_wsl_host'
 
-/**
- * Update past live terminals with Update's admission (so a newer OrcaVIP's host still refuses),
- * pinned to the build the deferral was decided over. Counted terminals survive on their daemon;
- * `uncounted` is the confirmed Update anyway, where terminals the server runs itself end.
- */
-export type WslHostPastLiveTerminals = { incumbentVersion: string | null; uncounted?: true }
+/** WSL and SSH use the same build pin and scope for an explicit update. */
+export type WslHostPastLiveTerminals = OrcadManagedPastLiveTerminals
 
-/** A host a newer OrcaVIP runs refused this build: only Force (or updating OrcaVIP) changes that. */
+/** A host a newer Orca runs refused this build: only Force (or updating Orca) changes that. */
 export const ORCAD_HOST_NEWER_DEFERRAL_CODE = 'orcad_host_newer'
 
 /** A project move to the host runs on this desktop; the update waits for it to finish. */
@@ -89,7 +86,8 @@ export type WslHostDeferredUpdate = {
   forceable: boolean
   /** The build the deferral was decided over; Update anyway is pinned to it. Absent from older mains. */
   incumbentVersion?: string | null
-  /** Its census counted zero running chats, so passing live terminals ends no chat turn. */
+  firstBlockingChatTitle?: string
+  /** Its census ruled out chat interruptions when passing live terminals. */
   countedNoChats?: true
   /** The incumbent server is proven stopped and could not restart; only a kept daemon may hold terminals (#52171). */
   incumbentStopped?: true
@@ -108,11 +106,11 @@ export type WslHostCapability = {
 
 /**
  * What removing a host left behind in its distro, in the census vocabulary: `live` when something
- * is proven still running, `unverifiable` when OrcaVIP could not tell. `kept` (E11): the host stays
+ * is proven still running, `unverifiable` when Orca could not tell. `kept` (E11): the host stays
  * listed with its stop pending, so Remove can retry; older mains removed it anyway.
  */
 export type WslHostServerStop =
-  /** `keptForOtherDesktops`: another OrcaVIP shares the server, so only this desktop let go of it. */
+  /** `keptForOtherDesktops`: another Orca shares the server, so only this desktop let go of it. */
   | { stopped: true; keptForOtherDesktops?: string[] }
   | {
       stopped: false
@@ -128,7 +126,7 @@ export type WslHostServerStop =
 
 export type WslHostAddFailureKind =
   | 'unsupported-wsl1'
-  /** Its platform, libc or loader can't run OrcaVIP's server (e.g. NixOS, musl without libstdc++). */
+  /** Its platform, libc or loader can't run Orca's server (e.g. NixOS, musl without libstdc++). */
   | 'unsupported-distro'
   | 'distro-stopped'
   | 'already-added'

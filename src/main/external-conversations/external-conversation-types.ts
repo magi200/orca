@@ -27,6 +27,9 @@ export type ConversationPane = {
   conversation: ConversationKey
   worktreeId: string
   paneKey: string
+  /** The requests the event's turn answers, as its journal names them (Feishu/Lark only, never sent);
+   *  [] for a turn opened elsewhere, absent when the journal can't be read. */
+  answers?: readonly string[]
 }
 
 export function conversationPane(
@@ -87,7 +90,7 @@ export const CONNECTOR_REFUSALS = [
   'unsupported_agent',
   'delivery_id_reused',
   'delivery_backlog_full',
-  // An answer's: the prompt was answered or moved on, only OrcaVIP can answer it, or no such option.
+  // An answer's: the prompt was answered or moved on, only Orca can answer it, or no such option.
   'prompt_not_pending',
   'prompt_unsupported',
   'option_not_offered',
@@ -95,7 +98,7 @@ export const CONNECTOR_REFUSALS = [
   'conversation_cancelled',
   // A Stop pressed for a turn that is no longer the conversation's current one.
   'turn_not_running',
-  // A start for a bot this OrcaVIP does not have, or one its owner paused.
+  // A start for a bot this Orca does not have, or one its owner paused.
   'bot_not_found',
   'bot_paused',
   // A send whose linked chat was deleted (CHAT_GONE_REFUSAL), to a cloud that then starts anew.
@@ -116,7 +119,7 @@ export type Delivery =
       reason: 'writer_failed' | 'replayed_after_restart'
     }
 
-/** A delivered message: the text as an older OrcaVIP reads it, and on a bot's, who asked, where, what
+/** A delivered message: the text as an older Orca reads it, and on a bot's, who asked, where, what
  *  they wrote and what came before, which the agent reads instead. `note` follows either: the bot's
  *  automations the message also matches. `memorySource` labels an event no one asked through. */
 export type ConnectorMessage = {
@@ -136,9 +139,11 @@ export type ConnectorMessage = {
   choice?: ConnectorChoiceRef
   /** Inline images already saved in this host's attachment store for the turn to see. */
   images?: readonly string[]
+  /** Async question id this delivery answers; refused if closed before admission. */
+  answerAsyncQuestionId?: string
 }
 
-/** A later message as the turn takes it: its words as an older OrcaVIP reads them, and its asker. */
+/** A later message as the turn takes it: its words as an older Orca reads them, and its asker. */
 export type ConnectorLaterText = {
   text: string
   asker?: ConnectorAsker
@@ -157,7 +162,9 @@ export type ConnectorStartInput = Pick<
 
 export type ConversationStart = { conversation: ConversationKey; initial: Delivery }
 
-export function refused(reason: ConnectorRefusal, failure?: ConnectorFailure): Delivery {
+export type Refused = Extract<Delivery, { outcome: 'refused' }>
+
+export function refused(reason: ConnectorRefusal, failure?: ConnectorFailure): Refused {
   return { outcome: 'refused', reason, ...(failure ? { failure } : {}) }
 }
 

@@ -24,7 +24,7 @@ export type MarkdownInlineContext = {
   onOpenItem?: (number: number) => void
   // Web links other than mail go here; the screen decides where they open.
   onOpenLink: (url: string) => void
-  /** Host-confirmed paths are already links in the tree; draw no others. */
+  /** Every file link to draw is already in the tree (authored or host-confirmed); draw no others. */
   filePathsLinkedInTree?: boolean
   tone: MarkdownTone
   styles: MarkdownStyles
@@ -44,7 +44,7 @@ export function openMarkdownHref(
 ): void {
   const route = routeMarkdownHref(href)
   if (route.kind === 'web') {
-    // Mail links skip the screen's choices: the OrcaVIP browser can't open them.
+    // Mail links skip the screen's choices: the Orca browser can't open them.
     if (/^mailto:/i.test(route.url)) {
       // Use link-opening seam: RN Linking inside shell page resolves without opening anything.
       openExternalLink(route.url)
@@ -157,7 +157,7 @@ function renderLink(
   ctx: MarkdownInlineContext,
   outer: SpanStyle
 ): ReactNode {
-  // A link that is a path to a file, as OrcaVIP links one in the text, reads as the path it is.
+  // A link that is a path to a file, as Orca links one in the text, reads as the path it is.
   const path = routeMarkdownHref(url).kind === 'file' && isFilePathCodeSpan(label)
   return (
     <MarkdownText

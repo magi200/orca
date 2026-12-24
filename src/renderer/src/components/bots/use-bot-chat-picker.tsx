@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
+import { useBots } from '@/lib/bot-catalog'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotChatRow } from '../../../../shared/bots/bot-chat-row'
@@ -58,9 +59,14 @@ export function useBotChatPicker(
   const capable = hostId !== null && hostHasChatPicks
   const botOf = useCallback((botId: string) => bots.find((bot) => bot.id === botId), [bots])
   const viewed = (viewing && botOf(viewing)) || null
+  // A watched pick needs a fresh check on host changes, including disconnects that keep the last bot list.
+  const catalog = useBots(bots.length > 0 && (viewing !== null || pilled.length > 0))
   const watched = useMemo(
-    () => bots.filter((bot) => bot.id === viewing || pilled.includes(bot.id)),
-    [bots, viewing, pilled]
+    () =>
+      catalog.filter(
+        (bot) => bot.hostId === hostId && (bot.id === viewing || pilled.includes(bot.id))
+      ),
+    [catalog, hostId, viewing, pilled]
   )
   useBotMentionChatsWatch(watched, caller)
   const tree = useBotOwnChatTree(viewed)
@@ -140,14 +146,14 @@ export function useBotChatPicker(
           why: hostLabel
             ? t(
                 'bots.chat.mentionChatOlderHost',
-                "The OrcaVIP on {{host}} can't send to a specific chat yet.",
+                "The Orca on {{host}} can't send to a specific chat yet.",
                 {
                   host: hostLabel
                 }
               )
             : t(
                 'bots.chat.mentionChatOlderHostHere',
-                "This OrcaVIP can't send to a specific chat yet."
+                "This Orca can't send to a specific chat yet."
               )
         }
       }
@@ -331,7 +337,7 @@ function chatPick(
         state: 'unavailable',
         why: t(
           'bots.chat.mentionChatUnverifiable',
-          "OrcaVIP can't confirm this chat can take messages."
+          "Orca can't confirm this chat can take messages."
         )
       }
   }

@@ -1,4 +1,5 @@
 import { acpBeforeResumeReplacementReason } from '../launch/acp-conversation-backend-contract'
+import { assertAcpFullAccessAllowed } from '../launch/acp-launch-invocation'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { takeAcpKeptVersionSkip } from '../launch/acp-launch-version'
 import { acpKeptToolsDiffer, acpLaunchNote } from './acp-kept-launch-permission'
@@ -27,7 +28,7 @@ export {
   type AcpKeptUpdate
 } from './acp-kept-agent-state'
 
-/** A pid's start time; a kept agent that ended while OrcaVIP was closed still hands on its output,
+/** A pid's start time; a kept agent that ended while Orca was closed still hands on its output,
  *  under a start time no live process has, so recovery never mistakes another one for it. */
 export const keptAcpStartTime =
   (relayed: AcpRelayedProcess | null, read = readProcessStartTimeMs) =>
@@ -146,12 +147,15 @@ export async function launchRelayedAcpAgent(
     chatKey: input.acquire.identity.sessionId,
     markers: { ...markers, ackFloor, continuation },
     keep: { ...acpRelayKeep(spec.dialect), note },
+    // The team's rule can arrive while the relay prepares.
+    assertBeforeSpawn: () => assertAcpFullAccessAllowed(launch),
     passWhileHeld: (line) => isJsonRpcAnswerAbove(line, floor),
     // Without its program only the kept agent can run.
     ...(appBound || launch.kept === 'only' ? { only: 'reattach' as const } : {})
   }
   try {
     input.assertRestart?.()
+    assertAcpFullAccessAllowed(launch)
   } catch (error) {
     return refuse(error)
   }
@@ -191,7 +195,7 @@ export async function launchRelayedAcpAgent(
     void relayed.managed.close().catch(() => undefined)
   }
   const noted = splitAccountNote(relayed?.child.attachResult?.launchNote)
-  // One launched with other MCP servers from OrcaVIP (one turned off since) lacks this launch's tools.
+  // One launched with other MCP servers from Orca (one turned off since) lacks this launch's tools.
   const stale = acpKeptLaunchStale(launch, relayed?.reattached === true, noted.note)
   return (
     relayed && {

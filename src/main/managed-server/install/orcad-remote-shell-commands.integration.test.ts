@@ -32,7 +32,7 @@ import {
 } from './remote-install-gc-listing-command'
 import { ORCAD_INSTALL_MODEL } from './remote-install-model'
 import { posixCurrentBootIdentityAssignment } from './remote-install-lock-boot-identity'
-import { ORCAD_MACHINE_BOOT_COMMAND } from '../lifecycle/orcad-managed-crash-loop'
+import { ORCAD_MACHINE_BOOT_COMMAND } from '../lifecycle/orcad-machine-boot'
 import { remoteOrcadBuildHashCommand } from './orcad-remote-build-hash'
 import { ORCAD_LAUNCHER_FILENAME } from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
 import { ORCAD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/orcad-distribution/orcad-build-identity'
@@ -63,7 +63,7 @@ const host = getRemoteHostPlatform('linux-x64')
 let root = ''
 let dataDir = ''
 let snapshotDir = ''
-const baseDir = (): string => join(root, '.orcavip-remote')
+const baseDir = (): string => join(root, '.orca-remote')
 let versionDir = ''
 const launchedPids = new Set<number>()
 // Every case runs the Linux-host commands through /bin/sh, which Windows does not have.
@@ -78,9 +78,9 @@ function sh(command: string): string {
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'orcad-shell-'))
-  dataDir = join(root, '.orcavip')
+  dataDir = join(root, '.orca')
   snapshotDir = join(root, 'snapshots', 'pre-0.2.0+bb01-1000')
-  versionDir = join(root, '.orcavip-remote', 'orcad-0.2.0+bb01')
+  versionDir = join(root, '.orca-remote', 'orcad-0.2.0+bb01')
   mkdirSync(join(dataDir, 'profiles', 'p1'), { recursive: true })
   mkdirSync(join(dataDir, 'daemon'), { recursive: true })
   mkdirSync(versionDir, { recursive: true })
@@ -467,7 +467,7 @@ describeOnPosix('liveness and stop commands, run for real', () => {
       const readyLine = JSON.stringify({
         type: 'orca_server_ready',
         runtimeId: 'rt-stop-fallback',
-        boundEndpoint: 'ws://127.0.0.1:6868',
+        boundEndpoint: 'ws://127.0.0.1:6768',
         health: { pid: child.pid, stopRequests: 1 }
       })
       writeFileSync(join(versionDir, ORCAD_PID_FILENAME), String(child.pid))
@@ -498,7 +498,7 @@ describeOnPosix('liveness and stop commands, run for real', () => {
       const readyLine = JSON.stringify({
         type: 'orca_server_ready',
         runtimeId: 'rt-recycled',
-        boundEndpoint: 'ws://127.0.0.1:6868',
+        boundEndpoint: 'ws://127.0.0.1:6768',
         health: { pid: unrelated.pid, stopRequests: 1 }
       })
       writeFileSync(join(versionDir, ORCAD_PID_FILENAME), String(unrelated.pid))

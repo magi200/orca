@@ -637,7 +637,7 @@ describe('TelegramBridge', () => {
     })
     bridge.startWatching()
 
-    // Group prompt raised by OrcaVIP masks sensitive tool/summary details.
+    // Group prompt raised by Orca masks sensitive tool/summary details.
     watchListener!({
       kind: 'prompt',
       conversation: { source: 'telegram', externalId: 'telegram:100001001:-100500:chain:1' },
@@ -655,7 +655,7 @@ describe('TelegramBridge', () => {
     await vi.waitFor(() => {
       expect(
         fake.recordedCalls.some(
-          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in OrcaVIP.'
+          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in Orca.'
         )
       ).toBe(true)
     })
@@ -773,7 +773,12 @@ describe('TelegramBridge', () => {
       expect.anything(),
       { source: 'telegram', externalId: 'telegram:100001001:500001:dm' },
       'prompt-1',
-      'allow'
+      'allow',
+      expect.objectContaining({
+        deliveryId: 'tg-answer:cb-owner-904',
+        asker: expect.objectContaining({ userId: '500001', role: 'owner' }),
+        reply: expect.objectContaining({ account: 'telegram:100001001' })
+      })
     )
 
     // Invited member can approve an approval prompt in a group thread; stranger is refused.
@@ -820,7 +825,12 @@ describe('TelegramBridge', () => {
       expect.anything(),
       { source: 'telegram', externalId: 'telegram:100001001:-100500:chain:1' },
       'prompt-member',
-      'allow'
+      'allow',
+      expect.objectContaining({
+        deliveryId: 'tg-answer:cb-member',
+        asker: expect.objectContaining({ userId: '600001', role: 'member' }),
+        reply: expect.objectContaining({ account: 'telegram:100001001' })
+      })
     )
     expect(
       fake.recordedCalls.some(

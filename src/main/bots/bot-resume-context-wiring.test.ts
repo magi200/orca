@@ -1,4 +1,4 @@
-// End-to-end bot turn context persistence across idle eviction, compaction, OrcaVIP restart, and firstRun.
+// End-to-end bot turn context persistence across idle eviction, compaction, Orca restart, and firstRun.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -33,7 +33,7 @@ import { deliver, type BotChatSender } from './bot-chat-delivery'
 import { botFirstRun } from './bot-first-run'
 import { localBotHomeFilesystem } from './bot-home'
 import { createBotMemoryRecord } from './bot-memory-record'
-import { BOT_APPEND_FIRST_RUN_RULES, BOT_FIRST_RUN_RULES } from './bot-preamble'
+import { BOT_FIRST_RUN_RULES, botFirstRunRules } from './bot-preamble'
 import { botSessionInstructions } from './bot-session-instructions'
 import { createBotTurnContext } from './bot-turn-context'
 import type { BotTurnLists } from './bot-turn-lists'
@@ -44,7 +44,7 @@ const SOUL_V1 = '# Pip\n\nKeep status updates to three lines.\n'
 const SOUL_V2 = '# Pip\n\nInclude the deploy SHA in every update.\n'
 const MEMORY_V1 = '- 2026-11-01 canary runs on Tuesdays\n'
 const RECENT_DIGEST = {
-  text: '[OrcaVIP: your other chats active in the last 48 h]\nchat-tango  "Release check"',
+  text: '[Orca: your other chats active in the last 48 h]\nchat-tango  "Release check"',
   key: 'digest-v1'
 }
 
@@ -413,7 +413,7 @@ it('delivers first-run rules via launchUpdate for kickoff, takeover, card-answer
   expect(chat.launchUpdateOrigins).toEqual(['bot-created'])
   expect(chat.planOrigins).toEqual([])
   expect(kickoff).toContain('## First run')
-  expect(kickoff.startsWith(BOT_APPEND_FIRST_RUN_RULES)).toBe(true)
+  expect(kickoff.startsWith(botFirstRunRules(false))).toBe(true)
   expect(kickoff).not.toContain(BOT_FIRST_RUN_RULES)
   expect(chat.bot().firstRun).toBe(true)
 
@@ -431,7 +431,7 @@ it('delivers first-run rules via launchUpdate for kickoff, takeover, card-answer
   await rig!.dispose()
   rig = undefined
   const takeover = await setupWiredBotChat({ soul: starterSoul('Pip'), firstRun: true })
-  const tookOverTurn = await takeover.deliverAndComplete('OrcaVIP handed you workspace ws-alpha.', {
+  const tookOverTurn = await takeover.deliverAndComplete('Orca handed you workspace ws-alpha.', {
     kind: 'took-over',
     tookOver: { workspace: 'ws-alpha', goal: 'Check CI', home: true }
   })
@@ -453,7 +453,7 @@ it('delivers first-run rules via launchUpdate for kickoff, takeover, card-answer
   expect(card.launchUpdateOrigins).toEqual(['bot-created', 'card-answer'])
   expect(card.planOrigins).toEqual([])
   expect(cardTurn).toContain('## First run')
-  expect(cardTurn).toContain(BOT_APPEND_FIRST_RUN_RULES)
+  expect(cardTurn).toContain(botFirstRunRules(false))
   await eventually(() => expect(card.bot().firstRun).toBeUndefined())
 
   // Owner message with an image attachment routes through launchUpdate and carries first-run rules.
@@ -472,7 +472,7 @@ it('delivers first-run rules via launchUpdate for kickoff, takeover, card-answer
   expect(attach.launchUpdateOrigins).toEqual(['bot-created', 'user'])
   expect(attach.planOrigins).toEqual([])
   expect(attachTurn).toContain('## First run')
-  expect(attachTurn).toContain(BOT_APPEND_FIRST_RUN_RULES)
+  expect(attachTurn).toContain(botFirstRunRules(false))
   await eventually(() => expect(attach.bot().firstRun).toBeUndefined())
 
   // Automation turn after kickoff does not prepend first-run rules and clears firstRun.
@@ -550,7 +550,7 @@ it('persists agent-authored SOUL.md and MEMORY.md edits so an external revert be
   )
   await chat.settleTurnEnd(3)
 
-  // Externally revert both files to v1 while OrcaVIP is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
+  // Externally revert both files to v1 while Orca is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
   await chat.writeSoul(SOUL_V1)
   await chat.writeMemory(MEMORY_V1)
   await chat.restartOrca()

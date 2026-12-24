@@ -1,4 +1,5 @@
 // What a chat's or probe's launch runs, and what resolving it reads.
+import { isAgentFullAccessBlocked } from '../../../shared/agent-launch/permissions/agent-full-access-policy'
 import type {
   StructuredAgentCommand,
   StructuredAgentCommandSettings,
@@ -52,15 +53,15 @@ export type AcpStructuredLaunch = StructuredAgentCommand &
     toolFree?: { cwd: string }
     /** The bot's own tools and `spec.ownMcpServers`, opened with each session; absent: none. */
     mcpServers?: McpServer[]
-    /** Names of OrcaVIP-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
+    /** Names of Orca-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
     orcaMcpServerNames?: readonly string[]
     /** Whether this launch runs in a bot home (tracks Antigravity MCP scope even when empty). */
     botScopedMcp?: true
-    /** True only when the non-bot host MCP config file and `.orcavip` directory are absent (`ENOENT`). */
+    /** True only when the non-bot host MCP config file and `.orca` directory are absent (`ENOENT`). */
     hostMcpConfigAbsent?: true
     /** Carries grants that end with this app (a bot's tool-relay token), so it can't outlive it. */
     appBoundGrants?: true
-    /** `mcpServerSetKey` of the servers OrcaVIP delivered, not the agent's own (its config's). */
+    /** `mcpServerSetKey` of the servers Orca delivered, not the agent's own (its config's). */
     toolsKey?: string
     /** The saved model the launch line carries. */
     launchModel?: string
@@ -209,10 +210,18 @@ export async function resolveAcpLaunchUserOverrides(
   }
   const fullAccess =
     allowUserOverrides &&
+    !isAgentFullAccessBlocked() &&
     (basis.permissionMode === 'full-access' ||
       (basis.permissionMode === 'own' &&
         (await spec.ownPermissionGrantsFullAccess?.(env)) === true))
   return { userArgs, kept, fullAccess, allowUserOverrides }
+}
+
+/** The team's rule can arrive while a launch waits, after its arguments already grant full access. */
+export function assertAcpFullAccessAllowed(launch: { fullAccess: boolean }): void {
+  if (launch.fullAccess && isAgentFullAccessBlocked()) {
+    throw new Error('Your team turned off Full access. Send your message again to continue.')
+  }
 }
 
 /** The environment a launch's process gets; see `AcpLaunchSpec.sharedToolProcess`. */

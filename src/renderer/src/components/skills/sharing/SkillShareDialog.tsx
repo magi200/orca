@@ -33,11 +33,11 @@ function operationError(status: string): string {
   return status === 'reconnect-required'
     ? translate(
         'auto.components.skills.SkillShareDialog.reconnect',
-        'Reconnect your OrcaVIP account before sharing.'
+        'Reconnect your Orca account before sharing.'
       )
     : translate(
         'auto.components.skills.SkillShareDialog.unconfigured',
-        'Connect an OrcaVIP Cloud account before sharing.'
+        'Connect an Orca Cloud account before sharing.'
       )
 }
 
@@ -49,6 +49,12 @@ function nameTakenError(cause: unknown, name: string): string | null {
         'The skill name “{{name}}” is already in use. Rename your skill to share it.',
         { name }
       )
+    : null
+}
+
+function blockedByTeamError(cause: unknown): string | null {
+  return String(cause).includes('Skill sharing is turned off by your team.')
+    ? translate('settings.shareSkills.teamDisabled', 'Skill sharing is turned off by your team.')
     : null
 }
 
@@ -216,10 +222,11 @@ export function SkillShareDialog({
               'auto.components.skills.SkillShareDialog.publishCancelled',
               'Upload cancelled. The prepared copy is still available to retry.'
             )
-          : t(
-              'auto.components.skills.SkillShareDialog.publishFailed',
-              'Could not publish this skill. The prepared copy is still available to retry.'
-            )
+          : (blockedByTeamError(cause) ??
+              t(
+                'auto.components.skills.SkillShareDialog.publishFailed',
+                'Could not publish this skill. The prepared copy is still available to retry.'
+              ))
       )
     } finally {
       cancellationRequested.current = false
@@ -242,7 +249,7 @@ export function SkillShareDialog({
       setError(
         t(
           'auto.components.skills.SkillShareDialog.cancelRequestFailed',
-          'OrcaVIP could not send the cancellation request. The upload may still finish.'
+          'Orca could not send the cancellation request. The upload may still finish.'
         )
       )
     }

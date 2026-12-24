@@ -12,6 +12,8 @@ import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalRenderItem
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { claudePromptUuidForSubmission } from '../structured/lifecycle/claude-structured-session-id'
 import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import {
   closeTestAgentSessionDatabase,
@@ -35,7 +37,7 @@ import { createDeferredStructuredAgentSessionEventSink } from '../../native-chat
 import type { StructuredAgentRegistration } from '../../native-chat/agent-session-wire/providers/structured-agent-registry'
 
 vi.mock('node:fs/promises', { spy: true })
-// A Claude run kept by the terminal host while OrcaVIP was closed, then ended before OrcaVIP came back.
+// A Claude run kept by the terminal host while Orca was closed, then ended before Orca came back.
 // Its transcript decides the turn: finished there, it is not cut, offered or resumed.
 
 const PROVIDER = '7c0d3c55-1a2b-4c3d-8e9f-0a1b2c3d4e5f'
@@ -108,7 +110,12 @@ afterEach(async () => {
 
 async function relaunchAfter(
   transcript: Record<string, unknown>[],
-  options: { leafUuid?: string | null; savePartialReply?: boolean; transcriptHome?: string } = {},
+  options: {
+    leafUuid?: string | null
+    savePartialReply?: boolean
+    transcriptHome?: string
+    clientMessageId?: string
+  } = {},
   background?: true | typeof catchUpClaudeGoneRun,
   newerHelper = false
 ) {
@@ -141,7 +148,7 @@ async function relaunchAfter(
   const journalDatabase = await openTestAgentSessionDatabase(join(root, 'state'))
   const { logger, entries } = recordingStructuredAgentSessionLogger()
 
-  // The live run, as OrcaVIP saved it before quitting.
+  // The live run, as Orca saved it before quitting.
   const live = (
     await openStructuredAgentSessionConversationJournal({ journalDatabase, logger }, view, {
       acquisition: true
@@ -149,7 +156,9 @@ async function relaunchAfter(
   ).session.journal
   const appendOptions = { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   const userItem = await live.appendItem(
-    { provider: 'claude', sessionId: PROVIDER, uuid: 'u1' },
+    options.clientMessageId
+      ? { provider: 'orca', clientMessageId: options.clientMessageId }
+      : { provider: 'claude', sessionId: PROVIDER, uuid: 'u1' },
     { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Count to 600' }] },
     appendOptions
   )
@@ -215,6 +224,7 @@ async function relaunchAfter(
   return {
     warnings: entries.map((entry) => `${entry.message} ${JSON.stringify(entry.fields)}`),
     turnItemId: turn.itemId,
+    kinds: items.map((item) => item.body.kind),
     turns: items.filter((item) => item.body.kind === 'turn'),
     assistantItems: items.filter(
       (item) => item.body.kind === 'message' && item.body.role === 'assistant'
@@ -235,7 +245,7 @@ async function relaunchAfter(
   }
 }
 
-it('a turn Claude finished in its transcript after OrcaVIP quit settles as finished, not cut', async () => {
+it('a turn Claude finished in its transcript after Orca quit settles as finished, not cut', async () => {
   const relaunched = await relaunchAfter([
     ...before,
     asked,
@@ -251,6 +261,38 @@ it('a turn Claude finished in its transcript after OrcaVIP quit settles as finis
   // The rest of the reply lands once, after the part saved live.
   expect(relaunched.replies.filter((text) => text.includes('600'))).toHaveLength(1)
   expect(relaunched.replies.filter((text) => text.startsWith('1\n'))).toHaveLength(1)
+})
+
+// No turn has ended in Orca yet, so the saved handle has no leaf to read on from.
+it('a first turn Claude finished settles as finished', async () => {
+  const send = agentJournalSubmissionKey('send-1')
+  const sent = claudePromptUuidForSubmission(claudeRecord(null, PROVIDER).sessionId, send)
+  for (const clientMessageId of [undefined, 'send-1']) {
+    const uuid = clientMessageId ? sent : 'u1'
+    const first = [prompt(uuid, null, 3, 'Count to 600'), { ...firstPart, parentUuid: uuid }]
+    const options = { leafUuid: null, savePartialReply: !clientMessageId, clientMessageId }
+    const relaunched = await relaunchAfter([...first, lastPart], options)
+    const replies = [numbers(1, 300), numbers(301, 600)]
+    expect(relaunched).toMatchObject({ warnings: [], state: 'completed', offer: null, replies })
+    expect(relaunched.kinds).not.toContain('status')
+
+    const cut = await relaunchAfter(first, options)
+    expect(cut.offer?.activity?.state).toBe('working')
+    expect(cut.replies).toEqual([numbers(1, 300)])
+  }
+})
+
+it("a taken-over conversation's other turns never finish the first prompt sent here", async () => {
+  const options = { leafUuid: null, savePartialReply: false }
+  const other = prompt('u9', 'd0', 8, 'Something else')
+  const otherReply = reply('a9', 'u9', 9, 'Other answer', 'end_turn')
+  for (const transcript of [before, [...before, asked, other, otherReply]]) {
+    const relaunched = await relaunchAfter(transcript, options)
+    expect(relaunched).toMatchObject({ state: 'interrupted', replies: [] })
+  }
+  const finished = await relaunchAfter([...before, asked, firstPart, lastPart], options)
+  const replies = [numbers(1, 300), numbers(301, 600)]
+  expect(finished).toMatchObject({ state: 'completed', replies })
 })
 
 it('settles the root even when a newer helper is running', async () => {
@@ -442,7 +484,7 @@ it('a task-notification or external follow-up prompt after a completed user turn
   expect(withWake.state).toBe('completed')
   expect(withWake.offer).toBeNull()
 
-  const followUp = prompt('u2', 'a2', 8, 'Follow-up outside OrcaVIP')
+  const followUp = prompt('u2', 'a2', 8, 'Follow-up outside Orca')
   const followUpReply = reply('a3', 'u2', 9, 'Follow-up answer', null)
   const withFollowUp = await relaunchAfter([
     ...before,
@@ -458,7 +500,7 @@ it('a task-notification or external follow-up prompt after a completed user turn
 })
 
 it('an external follow-up prompt that finishes does not complete an earlier interrupted user turn', async () => {
-  const followUp = prompt('u2', 'a1', 5, 'Follow-up outside OrcaVIP')
+  const followUp = prompt('u2', 'a1', 5, 'Follow-up outside Orca')
   const followUpReply = reply('a2', 'u2', 6, 'Follow-up answer', 'end_turn')
   const relaunched = await relaunchAfter([
     ...before,
@@ -820,7 +862,7 @@ it('interrupts the running turn when Claude resumes work after a usage-limit ref
 })
 
 it('settles a refusal when later Claude output moves its status out of the history tail', async () => {
-  const followUp = prompt('u2', 'a-limit-err', 6, 'Follow-up outside OrcaVIP')
+  const followUp = prompt('u2', 'a-limit-err', 6, 'Follow-up outside Orca')
   const later = Array.from({ length: 1100 }, (_, index) =>
     reply(
       `follow-up-${index}`,

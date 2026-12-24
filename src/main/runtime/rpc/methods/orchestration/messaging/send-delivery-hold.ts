@@ -21,7 +21,7 @@ const isScheduledUsageLimit = (hold: MailboxDeliveryHold | undefined) =>
 
 type HoldRuntime = Pick<
   OrcaRuntimeService,
-  'readTerminalMailHold' | 'getTerminalOrchestrationCliTarget'
+  'readTerminalMailHold' | 'waitForMailHoldVerdict' | 'getTerminalOrchestrationCliTarget'
 > &
   Partial<
     Pick<OrcaRuntimeService, 'readSleepingMailHold' | 'notifyMessageArrived' | 'getOrchestrationDb'>
@@ -71,7 +71,10 @@ async function readDeliveryHoldWithWarning(
         return typeof custody === 'object' ? custody.sessionId : null
       },
       readChatAdmit,
-      readTerminalHold: (mailbox) => runtime.readTerminalMailHold(mailbox)
+      readTerminalHold: async (mailbox) => {
+        await runtime.waitForMailHoldVerdict(mailbox)
+        return runtime.readTerminalMailHold(mailbox)
+      }
     }))
   const warning: SendRecipientWarning | null = hold
     ? {
@@ -137,7 +140,7 @@ function isRecordedStatusNote(sent: unknown): boolean {
   return typeof sent === 'object' && sent !== null && 'recorded' in sent
 }
 
-/** A paired server's worker: this OrcaVIP sees only that the relay took the mail. */
+/** A paired server's worker: this Orca sees only that the relay took the mail. */
 export function relayedDeliveryUnknownWarning(recipient: string): SendRecipientWarning {
   return {
     code: 'recipient_delivery_unknown',

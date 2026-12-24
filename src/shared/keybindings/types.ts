@@ -149,7 +149,7 @@ export type KeybindingFileDiagnostic = {
   /** Semantic id of `message`; renderers translate by it and fall back to `message`. */
   code?: string
   params?: Record<string, string | number>
-  /** Code of params.reason when that reason is an OrcaVIP sentence, not verbatim text. */
+  /** Code of params.reason when that reason is an Orca sentence, not verbatim text. */
   reasonCode?: string
   /** Actions named by a conflict diagnostic, so renderers can show localized titles. */
   actionIds?: string[]
@@ -211,6 +211,10 @@ export type KeybindingInput = {
   shiftKey?: boolean
   altGraph?: boolean
   getModifierState?: (key: 'AltGraph') => boolean
+  // IME ownership; React events nest it in nativeEvent. Composing keydowns never match by physical key.
+  isComposing?: boolean
+  keyCode?: number
+  nativeEvent?: { isComposing?: boolean; keyCode?: number }
   // Set only by the double-tap detector; always a physical token (never 'Mod').
   doubleTapModifier?: PhysicalModifierToken
 }

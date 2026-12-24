@@ -14,7 +14,7 @@ const manual: SshTarget = {
 }
 
 describe('plain SSH terminal argv', () => {
-  it('logs in interactively: no -T, BatchMode or OrcaVIP multiplexing', () => {
+  it('logs in interactively: no -T, BatchMode or Orca multiplexing', () => {
     const args = buildPlainSshTerminalArgs(manual)
     expect(args).not.toContain('-T')
     expect(args.join(' ')).not.toMatch(/BatchMode|ControlMaster|ControlPath|ControlPersist|-S/)
@@ -61,6 +61,15 @@ describe('plain SSH terminal argv', () => {
       '--',
       'lambda'
     ])
+  })
+
+  it('passes every stored identity in order, and only the edited key once identityFile differs', () => {
+    const identityFiles = ['/keys/first', '/keys/second']
+    const identityArgs = (identityFile: string): string[] =>
+      buildPlainSshTerminalArgs({ ...manual, identityFile, identityFiles }).slice(2, -4)
+
+    expect(identityArgs('/keys/first')).toEqual(['-i', '/keys/first', '-i', '/keys/second'])
+    expect(identityArgs('/keys/edited')).toEqual(['-i', '/keys/edited'])
   })
 
   it('passes Windows paths and option-like hosts as single argv elements, after --', () => {

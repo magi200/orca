@@ -217,7 +217,7 @@ describe('orchestration.check audience isolation on bound external conversations
     return { db, runtime, ctx, run, mailbox, addRunMessage, pointerOpenerFor }
   }
 
-  it('keeps unread OrcaVIP-audience sibling out of an external-audience split pointer check --run (STA-21286)', async () => {
+  it('keeps unread Orca-audience sibling out of an external-audience split pointer check --run (STA-21286)', async () => {
     const { db, ctx, run, mailbox, addRunMessage, pointerOpenerFor } = setupBoundEnv()
     const connectorMsg = addRunMessage('connector', 0, {
       alreadyOffered: true,
@@ -259,7 +259,7 @@ describe('orchestration.check audience isolation on bound external conversations
     expect(db.getMessageById(orcaMsg.id)?.read).toBe(1)
   })
 
-  it('keeps unread connector-audience sibling out of an OrcaVIP-only turn check --run (orca then connector)', async () => {
+  it('keeps unread connector-audience sibling out of an Orca-only turn check --run (orca then connector)', async () => {
     const { db, ctx, run, addRunMessage, pointerOpenerFor } = setupBoundEnv()
     const orcaMsg = addRunMessage('orca', 0, {
       alreadyOffered: true,
@@ -583,5 +583,39 @@ describe('orchestration.check audience isolation on bound external conversations
     db.routeUnreadDirectMessagesToRunMailbox(run.id, 'term_older_alias')
     const secondCheck = await callCheck({ run: run.id, terminal: SESSION_HANDLE }, ctx)
     expect(secondCheck.messages.map((m) => m.id)).toEqual([olderDirect.id])
+  })
+
+  it.each([
+    { cached: 'already cached', peekFirst: true },
+    { cached: 'not cached yet', peekFirst: false }
+  ])('keeps mail visible to peeks after its take rolls back ($cached)', async ({ peekFirst }) => {
+    const { db, ctx, run, mailbox, addRunMessage, pointerOpenerFor } = setupBoundEnv()
+    const connectorMsg = addRunMessage('connector', 0)
+    db.getOrCreateMailboxDelivery({
+      runId: run.id,
+      mailboxHandle: mailbox,
+      consumerGeneration: run.consumer_generation
+    })
+    addRunMessage('orca', 1)
+    activeOpener = pointerOpenerFor(connectorMsg, 'item-card-connector')
+    const peek = { run: run.id, terminal: SESSION_HANDLE, peek: true }
+    if (peekFirst) {
+      expect((await callCheck(peek, ctx)).count).toBe(1)
+    }
+
+    await expect(
+      callCheck(
+        { run: run.id, terminal: SESSION_HANDLE },
+        {
+          ...ctx,
+          recordMutationReceipt: () => {
+            throw new Error('receipt write failed')
+          }
+        }
+      )
+    ).rejects.toThrow('receipt write failed')
+
+    expect(db.getMessageById(connectorMsg.id)?.read).toBe(0)
+    expect((await callCheck(peek, ctx)).messages.map((m) => m.id)).toEqual([connectorMsg.id])
   })
 })

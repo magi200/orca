@@ -122,10 +122,12 @@ export type AgentStatusEntry = {
   /** Retain the last completed non-boundary output across working: batched done→working publication may already clear lastAssistantMessage. */
   lastCompletedAssistantMessage?: string
   /** True when this `done` was reached via interrupt, not normal completion
-   *  (agent-reported or OrcaVIP's guarded fallback). Undefined otherwise. */
+   *  (agent-reported or Orca's guarded fallback). Undefined otherwise. */
   interrupted?: boolean
   /** True when this `done` is a session boundary, not a completed turn. See AgentStatusPayload. */
   sessionBoundary?: boolean
+  /** See AgentStatusPayload. */
+  hasEarlierTurns?: true
   /** Dispatch hierarchy belongs to panes, not worktrees: workers can share the coordinator's worktree. */
   orchestration?: AgentStatusOrchestrationContext
   /** Live in-process subagents/teammates of this pane's session. Absent when
@@ -138,9 +140,9 @@ export type AgentStatusEntry = {
    *  these instead of `subagents`. Absent from older hosts. */
   children?: AgentChildWorkView[]
   /** Provider-owned conversation/session id captured from hook payloads.
-   *  Used only for exact CLI resume; OrcaVIP terminal ids are not agent-session ids. */
+   *  Used only for exact CLI resume; Orca terminal ids are not agent-session ids. */
   providerSession?: AgentProviderSessionMetadata
-  /** The execution host's OrcaVIP id for this terminal agent's conversation; null while that host
+  /** The execution host's Orca id for this terminal agent's conversation; null while that host
    *  has not named it yet; absent from older hosts. */
   orcaSessionId?: string | null
   /** The launch owner's last word: its admitted launch runs (true) or none (false); absent from older hosts. */
@@ -185,6 +187,8 @@ export type AgentStatusPayload = {
   interrupted?: boolean
   /** done session boundaries (connect/resume/clear) are not turn completions; notifications/automations/badges/end clocks must ignore them (STA-3386). */
   sessionBoundary?: boolean
+  /** This boundary reopened or compacted a conversation. Absent for a new one, older hosts, and agents that do not say. */
+  hasEarlierTurns?: true
   /** Wall-clock ms when the lead turn ended while Claude background inventory kept the pane `working`.
    *  `stateStartedAt` stays pinned for that whole working run, so this is the per-turn identity.
    *  Present on the gated `working` row and that turn's later all-clear `done`. Event-only — not stored on AgentStatusEntry. */
@@ -225,6 +229,7 @@ export function pickParsedAgentStatusPayload(
       : {}),
     ...(row.interrupted !== undefined ? { interrupted: row.interrupted } : {}),
     ...(row.sessionBoundary !== undefined ? { sessionBoundary: row.sessionBoundary } : {}),
+    ...(row.hasEarlierTurns ? { hasEarlierTurns: row.hasEarlierTurns } : {}),
     ...(row.turnCompletedAt !== undefined ? { turnCompletedAt: row.turnCompletedAt } : {}),
     ...(row.subagents !== undefined ? { subagents: row.subagents } : {}),
     ...(row.backgroundCommands !== undefined ? { backgroundCommands: row.backgroundCommands } : {}),
@@ -362,6 +367,9 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
     // Why: only meaningful on `done`; coerce to undefined elsewhere so it can't leak stale truth across transitions.
     interrupted: obj.interrupted === true && state === 'done' ? true : undefined,
     sessionBoundary: obj.sessionBoundary === true && state === 'done' ? true : undefined,
+    ...(obj.hasEarlierTurns === true && obj.sessionBoundary === true && state === 'done'
+      ? { hasEarlierTurns: true as const }
+      : {}),
     turnCompletedAt: normalizeTurnCompletedAtField(obj.turnCompletedAt, state),
     subagents: normalizeAgentSubagentsField(obj.subagents),
     backgroundCommands: normalizeBackgroundCommandsField(obj.backgroundCommands, state),

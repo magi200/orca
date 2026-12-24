@@ -1,5 +1,5 @@
 // E9: a relayed link opened by a request its client tagged a poll prepares the host as background,
-// which never wakes a WSL host OrcaVIP stopped idle; a person's request prepares it as a call.
+// which never wakes a WSL host Orca stopped idle; a person's request prepares it as a call.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -49,6 +49,14 @@ describe('preparing a relayed WSL host for the request that opens its link', () 
     await hosts.resolve('wsl-1', 'repo.list', undefined, false).catch(() => null)
     expect(lastPreparation()).toMatchObject({ wslStart: 'never' })
     expect(lastPreparation()).not.toHaveProperty('background')
+  })
+
+  it('says a person asked only when their client did', async () => {
+    const hosts = createRuntimeEnvironmentMobileRelayHosts()
+    await hosts.resolve('wsl-1', 'repo.list', undefined, false, 'computer', true).catch(() => null)
+    expect(lastPreparation()).toMatchObject({ wslStart: 'never', personAsked: true })
+    await hosts.resolve('wsl-1', 'repo.list', undefined, false, 'computer').catch(() => null)
+    expect(lastPreparation()).not.toHaveProperty('personAsked')
   })
 
   it('words its refusal for a paired desktop client as another computer, and a phone’s as before', async () => {

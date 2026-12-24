@@ -1,4 +1,4 @@
-// The agents other people shared with this OrcaVIP account, one entry per share: this device's keys for it,
+// The agents other people shared with this Orca account, one entry per share: this device's keys for it,
 // the host's offer and the relay resume credential. Kept apart from the paired-server registry, which
 // older builds read and would dial as a paired server. It holds each share's keys, so a save keeps
 // every field and entry this build can't read, as written.
@@ -7,6 +7,8 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { BotTeamShareOffer } from '../../../shared/bots/bot-team-share-seal'
 import { BotShareIdSchema, type BotShareAnswered } from '../../../shared/bots/bot-team-shares'
+import { ResumeCredential } from './shared-bot-resume-credential'
+import { SharedBotRenewals } from './shared-bot-renewals'
 import { writeSecureFileAsync } from '../../../shared/secure-storage/secure-file-async-write'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import nacl from 'tweetnacl'
@@ -33,16 +35,6 @@ export const SharedBotHeldMessage = lazyZodSchema(() =>
   })
 )
 export type SharedBotHeldMessage = z.infer<typeof SharedBotHeldMessage>
-
-const ResumeCredential = lazyZodSchema(() =>
-  z.looseObject({
-    token: Text,
-    hash: Text,
-    version: z.number().int().positive(),
-    // Where the host's relay is now: it can move cells after the invite.
-    relay: z.looseObject({ cellUrl: Text, relayHostId: Text })
-  })
-)
 
 /** The host's last status answer, kept so a host away reads as it last said after a restart too. */
 const KeptStatus = lazyZodSchema(() =>
@@ -203,6 +195,7 @@ export class SharedBotHostStore {
   // The file is there but not one this build reads: it is never written over.
   private unreadable = false
   private writes: Promise<void> = Promise.resolve()
+  private readonly renewals = new SharedBotRenewals(() => this.write(this.entries))
   private writeSeq = 0
   private unsaved = false
   // Hosts whose share ended this launch: their calls still answer, as no longer shared.
@@ -313,7 +306,7 @@ export class SharedBotHostStore {
     this.kept = anyRemoved ? { ...this.kept, shares: unread } : this.kept
     const puts = (changes.put ?? []).filter((entry) => !this.hasUnread(entry.shareId))
     if (puts.length !== (changes.put?.length ?? 0)) {
-      console.warn('[shared-agents] not keeping a second entry for a share this OrcaVIP cannot read')
+      console.warn('[shared-agents] not keeping a second entry for a share this Orca cannot read')
     }
     puts.forEach((entry) => {
       this.removed.delete(entry.environmentId)
@@ -355,21 +348,27 @@ export class SharedBotHostStore {
     return this.removed.has(environmentId)
   }
 
+  noteRenewed(shareId: string, renewedAt: number): void {
+    this.entries = this.renewals.record(this.entries, shareId, renewedAt)
+  }
+
   /** Every write so far is on disk. */
   flushed(): Promise<void> {
+    this.renewals.flush()
     return this.writes
   }
 
   private write(entries: SharedBotHostEntry[]): void {
     // Memory follows only what the file keeps: an unsaved entry would pair with keys nothing keeps.
     if (this.unreadable) {
-      console.warn('[shared-agents] not saving shared agents over a file this OrcaVIP cannot read')
+      console.warn('[shared-agents] not saving shared agents over a file this Orca cannot read')
       return
     }
     this.entries = entries
     const declined = [...this.declinedAt.values(), ...this.kept.declined]
     const payload = { ...this.kept.top, v: 1, shares: [...entries, ...this.kept.shares], declined }
     const contents = JSON.stringify(payload, null, 2)
+    this.renewals.includedInWrite()
     const seq = ++this.writeSeq
     this.unsaved = false
     const onError = (error: unknown) => {

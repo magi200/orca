@@ -1,6 +1,6 @@
 // One event in an item's Activity as its card: the sentence, its actor first, heads it (each locale's
 // words are written around the actor); a status note and an edit's before and after go in its body.
-// OrcaVIP's own events stay one muted line on the rail, with no card.
+// Orca's own events stay one muted line on the rail, with no card.
 import { useContext, useState } from 'react'
 import {
   AlarmClock,
@@ -35,6 +35,7 @@ import { BotItemBotNamesContext, botItemOwnerAssigneeLabel } from './BotItemAssi
 import { botItemStatusName } from './bot-item-status-name'
 import { BotItemActivityCard, BotItemActorAvatar } from './BotItemActivityCard'
 import { BotItemStatusIcon } from './BotItemStatusIcon'
+import { BOT_ITEM_RAIL_ICON, BOT_ITEM_RAIL_ROW } from './bot-item-activity-rail'
 import { BotItemLinkedRefs } from './BotItemLinkedRefs'
 import { BOT_ITEM_MARKDOWN_MUTED, BotItemMarkdown } from './BotItemMarkdown'
 import { ItemWaitEndedLine, ItemWaitSetLine } from './ItemWaitLines'
@@ -280,7 +281,7 @@ function EventIcon({ event }: { event: BotItemEvent }): React.JSX.Element | null
   }
 }
 
-/** OrcaVIP's own event: its glyph on the rail, the sentence and the time on one muted line. */
+/** Orca's own event: its glyph on the rail, the sentence and the time on one muted line. */
 function OrcaEventRow({
   event,
   sentence
@@ -290,11 +291,17 @@ function OrcaEventRow({
 }): React.JSX.Element {
   const note = event.kind === 'status' || event.kind === 'reassigned' ? str(event.data.note) : ''
   return (
-    <div className="relative flex min-w-0 flex-wrap items-start gap-x-2 px-4 py-[3px] text-xs leading-[18px] text-muted-foreground">
+    <div
+      className={cn(
+        'relative flex min-w-0 flex-wrap items-start gap-x-2 px-4 py-[3px] text-xs leading-[18px] text-muted-foreground',
+        BOT_ITEM_RAIL_ROW
+      )}
+    >
       <span
         className={cn(
           'flex h-[18px] w-5 shrink-0 items-center justify-center bg-[var(--bot-item-surface,var(--sidebar))]',
-          event.kind !== 'edited' && 'self-center'
+          event.kind !== 'edited' && 'self-center',
+          BOT_ITEM_RAIL_ICON
         )}
       >
         <EventIcon event={event} />

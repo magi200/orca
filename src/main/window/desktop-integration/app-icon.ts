@@ -24,11 +24,11 @@ import { fitAppIconToPlatformShape } from './platform-app-icon-shape'
 const isMac = process.platform === 'darwin'
 
 // The -mac variants sit in Apple's 824/1024 icon tile; Windows and Linux keep their larger tiles (#5357).
+const classic = () => (app.isPackaged ? classicIcon : isMac ? classicDevMacIcon : classicDevIcon)
 const APP_ICON_PATHS = {
-  classic: app.isPackaged ? classicIcon : isMac ? classicDevMacIcon : classicDevIcon,
   watercolor: isMac ? watercolorMacIcon : watercolorIcon,
   blue: blueIcon
-} satisfies Record<BuiltInAppIconId, string>
+} satisfies Record<Exclude<BuiltInAppIconId, 'classic'>, string>
 
 const MAC_DOCK_ICON_PATHS = {
   watercolor: watercolorMacDockIcon,
@@ -57,9 +57,9 @@ const MAC_DOCK_ICON_SCRIPT = [
   'set appPath to system attribute "ORCA_APP_BUNDLE_PATH"',
   'set iconPath to system attribute "ORCA_APP_ICON_PATH"',
   "set image to current application's NSImage's alloc()'s initWithContentsOfFile:iconPath",
-  'if image is missing value then error "OrcaVIP app icon image could not be loaded"',
+  'if image is missing value then error "Orca app icon image could not be loaded"',
   "set ok to current application's NSWorkspace's sharedWorkspace()'s setIcon:image forFile:appPath options:0",
-  'if ok is false then error "OrcaVIP app icon could not be persisted"'
+  'if ok is false then error "Orca app icon could not be persisted"'
 ]
 
 const MAC_DOCK_ICON_CLEAR_SCRIPT = [
@@ -67,7 +67,7 @@ const MAC_DOCK_ICON_CLEAR_SCRIPT = [
   'use scripting additions',
   'set appPath to system attribute "ORCA_APP_BUNDLE_PATH"',
   "set ok to current application's NSWorkspace's sharedWorkspace()'s setIcon:(missing value) forFile:appPath options:0",
-  'if ok is false then error "OrcaVIP app icon could not be cleared"'
+  'if ok is false then error "Orca app icon could not be cleared"'
 ]
 
 const MAC_DOCK_ICON_COMMAND_TIMEOUT_MS = 10_000
@@ -87,9 +87,9 @@ export function getAppIconPath(value: unknown): string {
   const iconId = normalizeAppIconId(value)
   if (iconId === CUSTOM_APP_ICON_ID) {
     // A missing import (removed file, copied settings) falls back instead of showing a blank tile.
-    return hasCustomAppIcon() ? getCustomAppIconPath() : APP_ICON_PATHS.classic
+    return hasCustomAppIcon() ? getCustomAppIconPath() : classic()
   }
-  return APP_ICON_PATHS[iconId]
+  return iconId === 'classic' ? classic() : APP_ICON_PATHS[iconId]
 }
 
 let customAppIconImageCache: { revision: number; image: Electron.NativeImage } | null = null

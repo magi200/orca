@@ -28,6 +28,7 @@ import type { TerminalTitleFactMeta } from '../../../../shared/terminal/output/t
 
 export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRuntimeWithScheduleWaitBlockedCheck {
   protected abstract retirePtyAgentLaunchAuthority(ptyId: string, confirmedExit?: boolean): void
+  protected abstract clearAgentTitleAtShell(ptyId: string): Promise<void>
   abstract readCommandMarkForeground(
     ptyId: string,
     agent: TuiAgent
@@ -97,6 +98,10 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
           userEnded: commandStartedAt ?? 0
         })
       }
+    }
+    // Why the agent: a title the shell or user set can name one too, and it must stay.
+    if (this.getPaneTerminalAgent(ptyId) !== null) {
+      void this.clearAgentTitleAtShell(ptyId)
     }
     // A backgrounded pane's mark proves its agent's exit as a foreground pane's does.
     void this.recheckHookAgentPresenceForPty(ptyId)
@@ -254,7 +259,7 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     const recordTitle = this.ptysById.get(ptyId)?.lastOscTitle
     const normalizedTitle = tracker?.getLastNormalizedTitle() ?? null
     // Why: a record-fallback snapshot must not replay the bare cursor-agent literal over a
-    // tracker title OrcaVIP synthesized from hooks — but with no tracker title it is the pane's
+    // tracker title Orca synthesized from hooks — but with no tracker title it is the pane's
     // only Cursor identity, so restored/mobile tabs keep it (#10258).
     const rawTitle =
       recordTitle && (normalizedTitle === null || !isCursorNativeAgentTitle(recordTitle))

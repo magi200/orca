@@ -26,7 +26,7 @@ export function rewatchLocal(
   return next
 }
 
-/** Told only to a watch that routes prompts by who raised them: a prompt OrcaVIP raised, and the start
+/** Told only to a watch that routes prompts by who raised them: a prompt Orca raised, and the start
  *  and end of a turn its conversation didn't ask for but was shown for its prompt. */
 function audienceOnly(event: ConversationEvent): boolean {
   return event.kind === 'prompt'
@@ -34,7 +34,7 @@ function audienceOnly(event: ConversationEvent): boolean {
     : (event.kind === 'turn-started' || event.kind === 'turn-ended') && event.adopted === true
 }
 
-/** A snapshot entry as a watch without the audience sees it: no OrcaVIP-raised prompt, and no state of
+/** A snapshot entry as a watch without the audience sees it: no Orca-raised prompt, and no state of
  *  a turn shown only for its prompt. */
 function withoutAudienceOnly(entry: ConversationSnapshot['conversations'][number]) {
   const prompt = entry.prompt?.raisedBy === 'orca' ? null : entry.prompt
@@ -119,7 +119,8 @@ function standingPrompts(listener: ConversationWatchListener): ConversationWatch
   const restated = new Map<string, string>()
   return (event) => {
     if (event.kind === 'prompt') {
-      const again = !event.answered && restated.get(event.paneKey) === event.prompt.promptId
+      const again =
+        !event.answered && !event.closed && restated.get(event.paneKey) === event.prompt.promptId
       restated.delete(event.paneKey)
       if (again) {
         return
@@ -127,10 +128,10 @@ function standingPrompts(listener: ConversationWatchListener): ConversationWatch
     }
     listener(event)
     if (event.kind === 'snapshot') {
-      for (const { conversation, worktreeId, paneKey, prompt } of event.conversations) {
+      for (const { conversation, worktreeId, paneKey, prompt, answers } of event.conversations) {
         if (prompt) {
           restated.set(paneKey, prompt.promptId)
-          listener({ kind: 'prompt', conversation, worktreeId, paneKey, prompt })
+          listener({ kind: 'prompt', conversation, worktreeId, paneKey, prompt, answers })
         }
       }
     }

@@ -37,7 +37,7 @@ import { prepareRecipeVm } from './runtime-environment-recipe-vm-wake'
 /** `wslStart: 'never'` serves a WSL host only while it runs: a paired phone never boots a distro.
  *  `recipeVmHoldMs` bounds how long an open of a sleeping recipe VM workspace is held.
  *  `background`: a poll, no use of an idle host. `wake`: the user's call, which may boot a WSL
- *  host OrcaVIP stopped idle (nothing else does). `audience`: who a refusal is worded for, when it
+ *  host Orca stopped idle (nothing else does). `audience`: who a refusal is worded for, when it
  *  is not a phone (a paired desktop/web client relayed to the host). */
 export type ManagedRuntimeCallPreparation = {
   wslStart?: 'never'
@@ -45,6 +45,8 @@ export type ManagedRuntimeCallPreparation = {
   recipeVmHoldMs?: number
   background?: boolean
   wake?: boolean
+  /** An explicit act (a relayed client's own word for it): it may reconnect a host that is down. */
+  personAsked?: boolean
 }
 
 export async function resolveManagedRuntimeEnvironment(
@@ -140,7 +142,12 @@ async function prepareWslHostForCall(
         environment.orcadDeployment?.kind === 'wsl' ? environment.orcadDeployment.distro : null
       throw wslHostPhoneRefusal('unavailable', distro ?? environment.id, preparation.audience)
     }
-    await gate.requireRunningWithoutStart(environment.id, phoneWake, preparation.audience)
+    await gate.requireRunningWithoutStart(
+      environment.id,
+      phoneWake,
+      preparation.audience,
+      preparation.personAsked === true
+    )
     return
   }
   // Reached over the wsl.exe bridge; connects only when an open project or terminal needs it.
@@ -148,7 +155,8 @@ async function prepareWslHostForCall(
     environment.id,
     undefined,
     preparation?.wake === true,
-    preparation?.background === true
+    preparation?.background === true,
+    preparation?.personAsked === true
   )
 }
 

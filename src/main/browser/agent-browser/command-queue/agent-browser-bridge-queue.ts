@@ -116,7 +116,7 @@ export abstract class AgentBrowserBridgeQueue extends AgentBrowserBridgeActionEf
     const inThisCall = captureActiveRpcCall()
     // Decided at enqueue: a queued command runs under the caller of the command ahead of it.
     const reportEffects = options.reportEffects === true && agentCommand.agent
-    // A desktop picker would activate OrcaVIP over the user's work.
+    // A desktop picker would activate Orca over the user's work.
     const blockFileChooser = options.blockFileChooser === true
     const expectedUrl = getRequestedPageUrl()
 
@@ -241,7 +241,7 @@ export abstract class AgentBrowserBridgeQueue extends AgentBrowserBridgeActionEf
     worktreeId: string | undefined,
     browserPageId: string,
     execute: (sessionName: string, target: ResolvedBrowserCommandTarget) => Promise<T>,
-    options: EnqueueTargetedCommandOptions
+    { ensureSession: ensure = true }: EnqueueTargetedCommandOptions
   ): Promise<T> {
     this.assertCommandAdmission()
     const sessionName = `${ORCA_TAB_SESSION_PREFIX}${browserPageId}`
@@ -249,7 +249,7 @@ export abstract class AgentBrowserBridgeQueue extends AgentBrowserBridgeActionEf
     const target = this.resolveCommandTarget(worktreeId, browserPageId)
     const releaseGuest = this.browserManager.holdGuestActive(target.webContentsId)
     try {
-      if (options.ensureSession !== false) {
+      if (ensure === 'popup' ? !this.browserManager.getGuestWebContentsId(browserPageId) : ensure) {
         await this.ensureSession(sessionName, browserPageId, target.webContentsId)
       }
       return await execute(sessionName, target)

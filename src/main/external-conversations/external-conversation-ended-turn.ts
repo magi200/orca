@@ -17,6 +17,7 @@ import {
   latestStructuredAgentSessionFailure
 } from '../../shared/agent-session/requests/structured-agent-session-latest-request'
 import { structuredAgentSessionTurnReply } from '../../shared/agent-session/requests/structured-agent-session-turn-reply'
+import { CODEX_ASYNC_QUESTION_TOOL } from '../../shared/native-chat/input/questions/codex-async-question-input'
 import type { ConversationChat } from './external-conversation-chat'
 import {
   endedChatTurnRow,
@@ -42,7 +43,7 @@ export type EndedChatTurn = {
    *  inside it (design item 125), and whether a tool call inside it may have acted. */
   turnItemId?: string
   turnStartedAt?: number
-  /** The turn's row says OrcaVIP cancelled it only to take a newer message. */
+  /** The turn's row says Orca cancelled it only to take a newer message. */
   steered?: true
   stamps?: ConnectorReplyStamp[]
   turnProse?: string
@@ -52,7 +53,7 @@ export type EndedChatTurn = {
   /** The turn answered a message besides its opener (a steer, a joined bot request): no one asker. */
   turnAnsweredOthers?: boolean
   turnHasLocalSteer?: true
-  /** A paired device OrcaVIP can't place as the owner typed a message the turn answered (its opener,
+  /** A paired device Orca can't place as the owner typed a message the turn answered (its opener,
    *  or a steer the provider took into it): the turn is never the owner's. */
   typedByAnother?: true
   /** Conversations with a live follow-up handed into this turn or a later turn already open. */
@@ -61,6 +62,24 @@ export type EndedChatTurn = {
   nonLiveMessageIds?: ReadonlySet<string>
   /** Submission/card message ids in this window whose request has already begun to run. */
   startedMessageIds?: ReadonlySet<string>
+  /** Recomputes this turn's reply without async-question rows whose cards were shown; null if none matched. */
+  withoutAsyncQuestions?: (
+    shownIds: ReadonlySet<string>
+  ) => Pick<EndedChatTurn, 'lastAssistantMessage' | 'turnProse' | 'turnBotProse'> | null
+  /** True once a shown async question's text was omitted from this turn's reply. */
+  promptShown?: true
+}
+
+function isTurnAsyncQuestion(item: AgentJournalRenderItem, turnItemId: string): boolean {
+  return (
+    item.turnScope?.kind === 'turn' &&
+    item.turnScope.turnItemId === turnItemId &&
+    item.body.kind === 'message' &&
+    item.body.role === 'assistant' &&
+    item.body.blocks.some(
+      (block) => block.type === 'tool-call' && block.name === CODEX_ASYNC_QUESTION_TOOL
+    )
+  )
 }
 
 export async function endedTurn(
@@ -184,6 +203,7 @@ function outboxTurn(
   | 'supersededEmpty'
   | 'nonLiveMessageIds'
   | 'startedMessageIds'
+  | 'withoutAsyncQuestions'
 > {
   const row = endedChatTurnRow(items, turnId)
   const turnItemId = row?.itemId
@@ -215,6 +235,7 @@ function outboxTurn(
       !body.connectorConversation &&
       !body.connectorClaim?.origin.length
   )
+  const hasAsync = items.some((item) => isTurnAsyncQuestion(item, turnItemId))
   return {
     turnItemId,
     ...(lifecycle?.startedAt !== undefined ? { turnStartedAt: lifecycle.startedAt } : {}),
@@ -228,7 +249,25 @@ function outboxTurn(
     ...(answered.some(typedOnAnotherDevice) ? { typedByAnother: true as const } : {}),
     ...(supersededEmpty && supersededEmpty.size > 0 ? { supersededEmpty } : {}),
     ...(nonLiveMessageIds && nonLiveMessageIds.size > 0 ? { nonLiveMessageIds } : {}),
-    ...(startedMessageIds && startedMessageIds.size > 0 ? { startedMessageIds } : {})
+    ...(startedMessageIds && startedMessageIds.size > 0 ? { startedMessageIds } : {}),
+    ...(hasAsync
+      ? {
+          withoutAsyncQuestions: (shownIds: ReadonlySet<string>) => {
+            const filtered = items.filter(
+              (item) => !(shownIds.has(item.itemId) && isTurnAsyncQuestion(item, turnItemId))
+            )
+            if (filtered.length === items.length) {
+              return null
+            }
+            const stripped = structuredAgentSessionTurnReply(filtered, turnItemId)
+            return {
+              lastAssistantMessage: stripped.prose || undefined,
+              turnProse: stripped.prose,
+              turnBotProse: stripped.botProse
+            }
+          }
+        }
+      : {})
   }
 }
 

@@ -8,6 +8,8 @@ import {
   type BotImportCandidate,
   type BotImportSource
 } from '../../shared/bots/bot-import'
+import { readEnvironmentVariable } from '../../shared/shell/launch/environment-overlay'
+import { resolveDefaultHermesHomeAsync } from '../hermes/hermes-default-home'
 
 export type BotImportSourcesEnv = {
   home: string
@@ -88,7 +90,7 @@ async function openClaw(input: BotImportSourcesEnv): Promise<BotImportSource | n
         break
       }
     }
-    // An agent without a workspace OrcaVIP can see is still listed; its bot finds the folder.
+    // An agent without a workspace Orca can see is still listed; its bot finds the folder.
     const folder = workspace ?? join(root, 'agents', agent)
     bots.push({
       agent,
@@ -106,8 +108,15 @@ async function isHermesProfile(folder: string): Promise<boolean> {
 
 async function hermes(input: BotImportSourcesEnv): Promise<BotImportSource | null> {
   // A HERMES_HOME that names a profile points two levels below the Hermes folder.
-  const set = input.env.HERMES_HOME?.replace(/[\\/]profiles[\\/][^\\/]+[\\/]?$/, '')
-  const root = set || join(input.home, '.hermes')
+  const explicit = readEnvironmentVariable(input.env, 'HERMES_HOME', input.platform)?.trim()
+  const root = explicit
+    ? explicit.replace(/[\\/]profiles[\\/][^\\/]+[\\/]?$/, '')
+    : await resolveDefaultHermesHomeAsync({
+        homeDir: input.home,
+        env: input.env,
+        platform: input.platform,
+        directoryExists: isDirectory
+      })
   if (!(await isDirectory(root))) {
     return null
   }
@@ -163,7 +172,7 @@ async function openBot(input: BotImportSourcesEnv): Promise<BotImportSource | nu
   return { app: 'openbot', home: tilde(data, input.home), bots }
 }
 
-/** The apps found, each with its bots, and the OrcaVIP bot an earlier import made from each. */
+/** The apps found, each with its bots, and the Orca bot an earlier import made from each. */
 export async function findBotImportSources(
   input: BotImportSourcesEnv,
   bots: readonly Pick<Bot, 'id' | 'name' | 'importedFrom'>[]

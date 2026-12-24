@@ -155,12 +155,12 @@ export function LinearApiKeyDialog({
     (workspace
       ? t(
           'taskProviders.linear.workspaceApiKeyHint',
-          'Paste a Personal API key for {{workspace}}. If this workspace is already connected, OrcaVIP replaces its stored key.',
+          'Paste a Personal API key for {{workspace}}. If this workspace is already connected, Orca replaces its stored key.',
           { workspace: workspace.organizationName }
         )
       : t(
           'taskProviders.linear.apiKeyHint',
-          'Paste a Personal API key for the Linear workspace you want OrcaVIP to use. If that workspace is already connected, OrcaVIP replaces its stored key.'
+          'Paste a Personal API key for the Linear workspace you want Orca to use. If that workspace is already connected, Orca replaces its stored key.'
         ))
   const storageCopy = host?.remote
     ? t('taskProviders.linear.hostKeyStorage', 'This key is stored on {{host}}.', {
@@ -239,7 +239,7 @@ export function LinearApiKeyDialog({
             <p>
               {t(
                 'auto.components.linear.api.key.dialog.d56d3629f4',
-                'Prefer full access when OrcaVIP should show every team the account can access in that workspace. Restricted keys only expose permitted teams, and private teams require the key owner to have access.'
+                'Prefer full access when Orca should show every team the account can access in that workspace. Restricted keys only expose permitted teams, and private teams require the key owner to have access.'
               )}
             </p>
             <p>
@@ -269,7 +269,7 @@ export function LinearApiKeyDialog({
             </div>
           </div>
           <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground/70">
-            <Lock className="size-3 shrink-0" />
+            <Lock className="size-3 shrink-0 text-muted-foreground opacity-70 forced-colors:opacity-100" />
             {storageCopy}
           </p>
         </div>

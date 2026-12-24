@@ -135,7 +135,7 @@ export const store = {
       id: fixtureCos.folderWorkspaceId,
       projectGroupId: 'bots',
       name: fixtureCos.name,
-      folderPath: '/home/fixture/.orcavip/bots/cos'
+      folderPath: '/home/fixture/.orca/bots/cos'
     })
   ]
 }
@@ -238,10 +238,7 @@ export function PaneProbe({ links }: { links?: BotItemLinkView[] }): React.JSX.E
   const editor = useRef<HTMLTextAreaElement>(null)
   const note = (line: string) => setLog((lines) => [...lines, line])
   const comment = {
-    type: (text: string) => {
-      editor.current?.focus()
-      setDraft((value) => value + text)
-    }
+    focus: () => editor.current?.focus()
   }
   return (
     <div

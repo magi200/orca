@@ -1,4 +1,4 @@
-// General OrcaVIP CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
+// General Orca CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
 // `orca mcp stdio-bridge` never import command specs, host selectors, or environment stores.
 import {
   findCommandSpec,
@@ -16,8 +16,12 @@ import {
   resolveHostFlagEnvironmentId
 } from './hosts/execution-host-flag'
 import { fetchSshTargetSummaries, listSshTargets } from './hosts/host-selector-alternatives'
-import { describeRemoteServerSelection, followUpServerFlag } from './hosts/remote-server-selection'
-import { reportCliError } from './output/cli-error'
+import {
+  describeRemoteServerSelection,
+  environmentFlag,
+  followUpServerFlag
+} from './hosts/remote-server-selection'
+import { cliErrorCode, reportCliError } from './output/cli-error'
 import { RuntimeClientError } from './runtime/connection/types'
 import { cliErrorExitCode } from './output/cli-exit-code'
 import { printHelp } from './discovery/help'
@@ -33,6 +37,7 @@ import {
 import { ignoresRemoteSelection } from './dispatch/remote-selection-scope'
 import {
   isLocalEnvironmentSelector,
+  LOCAL_ENVIRONMENT,
   refuseLocalManagementSelector
 } from './hosts/local-environment-selector'
 import {
@@ -56,7 +61,7 @@ export async function runCliMain(
   if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
     const version = readOrcaCliVersion()
     if (!version) {
-      process.stderr.write('Could not determine the OrcaVIP version for this build.\n')
+      process.stderr.write('Could not determine the Orca version for this build.\n')
       process.exitCode = 1
       return
     }
@@ -109,6 +114,8 @@ export async function runCliMain(
   }
   const json = parsed.flags.has('json')
   let environmentId: string | undefined
+  const localOnly = ignoresRemoteSelection(parsed.commandPath, parsed.flags)
+  const onCallersOrca = runsOnCallersOrca(parsed.commandPath, parsed.flags)
 
   try {
     // Report invalid commands before runtime lookup can mask them with connection errors.
@@ -136,8 +143,7 @@ export async function runCliMain(
     refuseConflictingSessionCallerFlags(commandSpec, parsed.flags)
     await refuseLocalManagementSelector(parsed.commandPath, parsed.flags)
     const RuntimeClientClass = await loadRuntimeClientClass()
-    // `--on` runs on the caller's own OrcaVIP, which reaches that server; an inherited selection never reroutes it.
-    const onCallersOrca = runsOnCallersOrca(parsed.commandPath, parsed.flags)
+    // `--on` runs on the caller's own Orca, which reaches that server; an inherited selection never reroutes it.
     if (
       onCallersOrca &&
       (parsed.flags.has('pairing-code') ||
@@ -146,11 +152,10 @@ export async function runCliMain(
     ) {
       throw new RuntimeClientError(
         'invalid_argument',
-        '--on already names the server; drop --environment. Your own OrcaVIP reaches it.'
+        '--on already names the server; drop --environment. Your own Orca reaches it.'
       )
     }
-    const ignoreRemoteSelection =
-      onCallersOrca || ignoresRemoteSelection(parsed.commandPath, parsed.flags)
+    const ignoreRemoteSelection = onCallersOrca || localOnly
     const pairingCode = ignoreRemoteSelection ? null : parsed.flags.get('pairing-code')
     const environmentSelector = ignoreRemoteSelection ? null : parsed.flags.get('environment')
     // An explicit local route suppresses ambient ORCA_ENVIRONMENT and pairing codes.
@@ -195,10 +200,10 @@ export async function runCliMain(
     }
     // null suppresses RuntimeClient's ORCA_PAIRING_CODE / ORCA_ENVIRONMENT default parameters.
     const suppressed = ignoreRemoteSelection || explicitLocal ? null : undefined
-    // An explicit runtime host overrides an ambient pairing code.
-    const remotePairingCode =
-      hostEnvironmentId !== null ? null : typeof pairingCode === 'string' ? pairingCode : suppressed
+    // Explicit hosts and saved environments override inherited pairing codes, never explicit codes.
     const remoteEnvironment = hostEnvironmentId ?? storeEnvironment?.selector ?? suppressed
+    const pairingDefault = remoteEnvironment === undefined ? undefined : null
+    const remotePairingCode = typeof pairingCode === 'string' ? pairingCode : pairingDefault
     let client: RuntimeClient | undefined
     await dispatch(parsed.commandPath, {
       flags: parsed.flags,
@@ -210,7 +215,8 @@ export async function runCliMain(
           remotePairingCode,
           remoteEnvironment,
           resolveOrchestrationCliExecutable(),
-          argv
+          argv,
+          storeEnvironment !== null
         )
         return client
       },
@@ -223,14 +229,27 @@ export async function runCliMain(
     const repoSelector = parsed.flags.get('repo')
     const terminal = parsed.flags.get('terminal')
     const hostFlag = parsed.flags.get('host')
+    const serverFlag = followUpServerFlag(parsed.flags)
+    // open --new-window filters the local catalog by host without routing the command to it.
+    let worktreeServerFlag = localOnly ? environmentFlag(LOCAL_ENVIRONMENT) : serverFlag
+    const on = onCallersOrca ? parsed.flags.get('on') : undefined
+    if (
+      typeof on === 'string' &&
+      typeof worktreeSelector === 'string' &&
+      cliErrorCode(error) === 'selector_not_found'
+    ) {
+      // --on starts here, but the server resolves --worktree. Its saved name may even be "local".
+      const server = await resolveEnvironmentSelectorForStore(on.trim(), async () => []).catch(
+        () => undefined
+      )
+      worktreeServerFlag = server ? environmentFlag(server.id) : '--environment <server-id>'
+    }
     reportCliError(error, json, {
       commandPath: parsed.commandPath,
-      ...(typeof worktreeSelector === 'string' ? { worktreeSelector } : {}),
+      ...(typeof worktreeSelector === 'string' ? { worktreeSelector, worktreeServerFlag } : {}),
       ...(typeof repoSelector === 'string' ? { repoSelector } : {}),
       terminalSelector:
-        typeof terminal === 'string'
-          ? { value: terminal, serverFlag: followUpServerFlag(parsed.flags), environmentId }
-          : undefined,
+        typeof terminal === 'string' ? { value: terminal, serverFlag, environmentId } : undefined,
       remoteServerSelected:
         !isLocalEnvironmentSelector(parsed.flags.get('environment')) &&
         (parsed.flags.has('environment') ||
@@ -268,7 +287,7 @@ function runsOnCallersOrca(
 
 async function runClaudeTeams(argv: string[], cwd: string): Promise<void> {
   try {
-    // Forward Claude Code arguments verbatim so new flags work without OrcaVIP changes.
+    // Forward Claude Code arguments verbatim so new flags work without Orca changes.
     const client = new (await loadRuntimeClientClass())(undefined, undefined, null, null)
     await dispatch(['claude-teams'], {
       flags: new Map(),

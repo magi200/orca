@@ -28,7 +28,8 @@ const request = lazyZodSchema(() =>
         'branch-name',
         'jira-issue-summary',
         'conversation-name',
-        'dictation-cleanup'
+        'dictation-cleanup',
+        'prompt-suggestion'
       ])
       .optional(),
     timeoutMs: z.number().int().positive()
@@ -38,7 +39,7 @@ const request = lazyZodSchema(() =>
 // The launcher unset NODE_OPTIONS for this Node; OpenCode's own login shell sets it up again.
 const env: NodeJS.ProcessEnv = { ...process.env }
 
-// The launcher's stdin EOF, including OrcaVIP's death, cancels the task.
+// The launcher's stdin EOF, including Orca's death, cancels the task.
 const launcher = new AbortController()
 let started = false
 const lines = new SearchSubprocessLineAccumulator(OPENCODE_WSL_TEXT_TASK_REQUEST_MAX_BYTES)

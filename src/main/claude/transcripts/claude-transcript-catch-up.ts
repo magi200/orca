@@ -61,7 +61,7 @@ export async function catchUpClaudeTranscript(input: {
   sessionId: string
   providerSessionId: string
   leafUuid: string
-  /** No turn end was saved (the first turn never finished in OrcaVIP): import after the first prompt. */
+  /** No turn end was saved (the first turn never finished in Orca): import after the first prompt. */
   fromFirstPrompt?: boolean
   claudeConfigDir: string
   /** Names the project bucket to probe first; without it every bucket is searched. */
@@ -79,6 +79,8 @@ export async function catchUpClaudeTranscript(input: {
   runningTurn?: {
     itemId: string
     userItemId?: string
+    /** `leafUuid` is this turn's own prompt: every row after it is the turn's, or follows it. */
+    prompted?: boolean
     ended: (end: ClaudeTranscriptTurnEnd) => void
   }
   /** Optional bounds and validation for at-rest reconciliation. */
@@ -268,15 +270,7 @@ export async function catchUpClaudeTranscript(input: {
       rewound: planned.hasRows ? (tail?.rewound ?? !afterFirstPrompt) : null,
       check,
       ...(input.externalAuth ? { externalAuth: input.externalAuth } : {}),
-      ...(input.runningTurn
-        ? {
-            runningTurn: {
-              itemId: input.runningTurn.itemId,
-              ...(input.runningTurn.userItemId ? { userItemId: input.runningTurn.userItemId } : {}),
-              prompted: afterFirstPrompt
-            }
-          }
-        : {})
+      ...(input.runningTurn ? { runningTurn: input.runningTurn } : {})
     })
     try {
       // A tail starts after the first prompt; a whole-chain scan finds it first.

@@ -22,7 +22,7 @@ import {
 } from './cloud-lifecycle'
 
 /**
- * The desktop's or Electron `orca serve`'s connector, as this process's own OrcaVIP account.
+ * The desktop's or Electron `orca serve`'s connector, as this process's own Orca account.
  * Created before the window exists, so its sign-in and sign-out hooks always find it.
  */
 export function installMainProcessConnectorCloud(serve: boolean): void {
@@ -90,7 +90,12 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
       deleteFolderWorkspace: (id) =>
         runtime.deleteFolderWorkspace(id, { discardUnsavedDrafts: true })
     },
-    phoneSharesChanged: () => runtime.notifySharedBotsChanged()
+    phoneSharesChanged: () => runtime.notifySharedBotsChanged(),
+    ownAgents: () => ({
+      bots: store.getBots(),
+      hostKey: runtime.botShareDevices?.getE2EEPublicKey() ?? null
+    }),
+    onOwnKeyReady: (listener) => runtime.onBotShareHostKeyReady(listener)
   })
   setMainProcessSharedBotHosts(sharedBotHosts)
   onSystemResume(() => {

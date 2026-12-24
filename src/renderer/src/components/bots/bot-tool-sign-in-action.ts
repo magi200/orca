@@ -1,10 +1,11 @@
 // A tool's sign-in as every surface shows it (the Connectors row, Settings › Tools, the chat's
-// tool-added card): one status, one line and one action, whether OrcaVIP signs in or the agent's CLI.
+// tool-added card): one status, one line and one action, whether Orca signs in or the agent's CLI.
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import type { BotRef } from '@/lib/bot-hosts'
 import { openBotHostPageOrSay } from '@/lib/bot-host-page'
 import { connectorBrowserChoices, type ConnectorBrowser } from '@/lib/connector-page-browser-policy'
 import { isWindowsDesktopClient } from '@/lib/files/os-open/windows-path-access'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { BotAgent } from '../../../../shared/bot-types'
@@ -36,7 +37,7 @@ export function botToolSignInWords(
   face: BotToolSignInFace | null,
   t: Translate,
   name: string,
-  /** The computer the bot runs on, for "Update OrcaVIP on …". */
+  /** The computer the bot runs on, for "Update Orca on …". */
   hostName: string | null = null
 ): { line: string | null; need: string | null } {
   switch (face) {
@@ -100,7 +101,7 @@ export function botToolSignInBrowserChoices(
   if (!owned && hostId === LOCAL_EXECUTION_HOST_ID && windowsDesktop && agent !== 'codex') {
     return undefined
   }
-  // The paired web client has no OrcaVIP browser and always signs in via the regular browser.
+  // The paired web client has no Orca browser and always signs in via the regular browser.
   if (owned && pairedWebClient) {
     return ['regular']
   }
@@ -113,16 +114,30 @@ export function botToolSignInBrowserChoices(
 export function useBotToolSignInAction(
   bot: BotRef & { agent?: BotAgent },
   tool: BotOwnTool,
-  problem: BotToolProblem | undefined
+  problem: BotToolProblem | undefined,
+  /** The list could not be read, so nothing is on its way to replace `tool`. */
+  listFailed = false
 ): BotToolSignInAction {
   const t = useTranslate()
-  const { active: started, failure, hostName } = useBotToolSignIn(bot, tool.name)
+  const { active: started, outcome, failure, hostName } = useBotToolSignIn(bot, tool.name)
+  // The kept list still shows the tool as it was during the sign-in, until a reread replaces it.
+  const [signingIn, setSigningIn] = useState<BotOwnTool | null>(null)
+  if (started && signingIn !== tool) {
+    setSigningIn(tool)
+  }
+  const awaitsList = !listFailed && !started && outcome === 'done' && signingIn === tool
   // Kept with the chat tab when shown in a chat: a card released mid-connect returns still connecting.
   const [busy, setBusy] = useNativeChatViewGuard(`bot-tool-sign-in:${bot.id}:${tool.name}`, false)
   const host = useBotToolHostSignIn(bot, tool.name)
   const cliRelayed = useBotToolCliLoopbackRelayed(bot, tool.name)
   const hosted = started ? host : null
-  const face = botToolSignInFace(tool, problem, started, failure, hosted?.state === 'finishing')
+  const face = botToolSignInFace(
+    tool,
+    awaitsList ? undefined : problem,
+    started || awaitsList,
+    failure,
+    awaitsList || hosted?.state === 'finishing'
+  )
   const owned = Boolean(tool.signIn)
   const run = (destination?: ConnectorBrowser): void => {
     setBusy(true)
@@ -162,7 +177,7 @@ export function useBotToolSignInAction(
     : undefined
   const { line } = botToolSignInWords(face, t, tool.name, hostName)
   // On a single-browser paste row (web/phone), the page opens again beside its paste field; keep
-  // the picker when the user can switch to another browser (e.g. paired OrcaVIP browser).
+  // the picker when the user can switch to another browser (e.g. paired Orca browser).
   const hideForPaste = face === 'waiting' && hostedUrl !== null && (choices?.length ?? 0) <= 1
   return {
     face,
@@ -186,16 +201,16 @@ export function useBotToolSignInAction(
   }
 }
 
-/** A row's short "Update OrcaVIP on <host>". */
+/** A row's short "Update Orca on <host>". */
 function updateRowLine(t: Translate, host: string | null): string {
   return host
-    ? t('bots.toolApp.updateHostShort', 'Update OrcaVIP on {{host}}', { host })
-    : t('bots.toolApp.updateServerShort', 'Update OrcaVIP on the server')
+    ? t('bots.toolApp.updateHostShort', 'Update Orca on {{host}}', { host })
+    : t('bots.toolApp.updateServerShort', 'Update Orca on the server')
 }
 
-/** "Update OrcaVIP on <host> to sign in to apps", for a host whose OrcaVIP can't sign in for this device. */
+/** "Update Orca on <host> to sign in to apps", for a host whose Orca can't sign in for this device. */
 export function updateLine(t: Translate, host: string | null): string {
   return host
-    ? t('bots.toolApp.updateHost', 'Update OrcaVIP on {{host}} to sign in to apps', { host })
-    : t('bots.toolApp.updateServer', 'Update OrcaVIP on the server to sign in to apps')
+    ? t('bots.toolApp.updateHost', 'Update Orca on {{host}} to sign in to apps', { host })
+    : t('bots.toolApp.updateServer', 'Update Orca on the server to sign in to apps')
 }

@@ -1,6 +1,6 @@
 import { answersThroughOutbox } from '../../shared/agent-session/journal/journal-connector-reply'
 // The ends of chat turns their conversation didn't ask for: one adopted for its prompt tells how it
-// went and never what it said; an OrcaVIP-typed turn of a chat posting to Slack posts its reply too.
+// went and never what it said; an Orca-typed turn of a chat posting to Slack posts its reply too.
 import type { NativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type { ChatNews } from './external-conversation-chat'
 import type { ConversationEvent } from './external-conversation-events'
@@ -15,6 +15,7 @@ import type {
 import type { AgentJournalItemBody } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
 import type { ConnectorWorkLink } from '../../shared/connector-work-link-contract'
+import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
 import { connectorReplyWords } from '../../shared/agent-session/journal/journal-connector-reply-turn'
 import { isSlackDirectMessage } from '../../shared/connectors/slack-direct-message'
 import type { TurnLeave } from './external-conversation-thread-leaves'
@@ -67,14 +68,30 @@ export function endAdoptedTurn(
   })
 }
 
+export function turnWithoutShownQuestion(
+  turn: EndedChatTurn,
+  shownIds: ReadonlySet<string> | undefined
+): EndedChatTurn {
+  const stripped = shownIds?.size ? turn.withoutAsyncQuestions?.(shownIds) : null
+  return stripped ? { ...turn, ...stripped, promptShown: true } : turn
+}
+
+export function readTurnWithoutShown(
+  news: Extract<ChatNews, { kind: 'turn-ended' }>,
+  shownIds: ReadonlySet<string> | undefined
+): Promise<EndedChatTurn> {
+  return news.readTurn().then((turn) => turnWithoutShownQuestion(turn, shownIds))
+}
+
 /** Its reply posts after the owner's words: held while their post failed, until Retry or Dismiss,
  *  across a restart too. A quiet result still ends the turn, with no words. */
 export function endMirroredTurn(
   end: ChatTurnEnd,
   mirrored: SlackMirrorTurn,
-  link: ExternalConversationLink
+  link: ExternalConversationLink,
+  shownAsyncIds?: ReadonlySet<string>
 ): Promise<void> {
-  return end.news.readTurn().then(async (read) => {
+  return readTurnWithoutShown(end.news, shownAsyncIds).then(async (read) => {
     if (!end.current()) {
       return
     }
@@ -159,7 +176,9 @@ export async function endRepliedTurn(
   }
   let threw = false
   const stamps = turn.stamps ?? []
-  const { covered, resumesAt } = await fill({
+  const rawProse = (link.bot ? turn.turnBotProse : turn.turnProse) ?? ''
+  const prose = turn.promptShown && link.bot && !rawProse.trim() ? BOT_QUIET_MARKER : rawProse
+  const { covered, paused, resumesAt } = await fill({
     sessionId: end.news.sessionId,
     turnItemId: turn.turnItemId,
     stamps,
@@ -167,8 +186,9 @@ export async function endRepliedTurn(
     ...(turn.opener ? { openerItemId: turn.opener.itemId } : {}),
     outcome: end.news.outcome,
     ...(turn.steered ? { steered: true as const } : {}),
-    prose: (link.bot ? turn.turnBotProse : turn.turnProse) ?? '',
+    prose,
     ...(link.bot && turn.turnProse ? { earlierProse: turn.turnProse } : {}),
+    ...(turn.promptShown ? { promptShown: true as const } : {}),
     toolsRan: turn.turnToolsRan === true,
     postsUntil: end.ended.at,
     // A leave line owed at this end would post before a retry's answer: no retry then.
@@ -215,6 +235,7 @@ export async function endRepliedTurn(
       ...end.ended,
       ...end.turnFor(turn),
       stateOnly: true,
+      ...(paused ? { paused } : {}),
       ...failure,
       ...(resumesAt !== undefined && failure.failure
         ? {
@@ -323,8 +344,8 @@ export function retryAskerOf(
   ) {
     return {}
   }
-  // OrcaVIP's own ask, like its continuations: no person's name on it, so the chat never shows it as
-  // theirs, and it acts for someone OrcaVIP can't name, never the owner.
+  // Orca's own ask, like its continuations: no person's name on it, so the chat never shows it as
+  // theirs, and it acts for someone Orca can't name, never the owner.
   const { connectorConversation } = opener
   return {
     askedBy: { origin: 'connector', ...(connectorConversation ? { connectorConversation } : {}) }

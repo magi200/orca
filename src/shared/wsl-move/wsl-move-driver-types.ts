@@ -10,6 +10,8 @@ import type {
   WslMoveInitiator
 } from './wsl-move-cutover'
 import type { WslMappedDrive } from './wsl-mapped-drive-paths'
+import type { WslMoveOtherDaemon } from './wsl-move-other-daemon'
+import type { WslMovePauseReason } from './wsl-move-pause-reason'
 
 /** Which projects of a distro to move; omitted ids mean every project in the distro. */
 export type WslMoveRequest = {
@@ -40,11 +42,18 @@ export type WslMoveBlockerKind =
 
 export type WslMoveBlockerAction = 'wait' | 'end' | 'skip-project' | 'clear-scrollback'
 
+/** Stands in for the chats when Orca could not read any of them, so it names none to open. */
+export const WSL_MOVE_UNREAD_CHATS_ID = 'native-chats'
+
+export type WslMoveBlockingChat = { sessionId: string; workspaceId: string; title: string | null }
+
 /** One reason the move cannot start now, with the ids it names (pane keys, run or dispatch ids). */
 export type WslMoveBlocker = {
   kind: WslMoveBlockerKind
   ids: string[]
   actions: WslMoveBlockerAction[]
+  /** Set when the ids are native chats. A field, not a kind: an older Orca reads the saved list. */
+  chats?: WslMoveBlockingChat[]
 }
 
 export type WslMoveRefusalCode =
@@ -61,7 +70,7 @@ export type WslMoveRefusalCode =
   /** The distro has no connected WSL host. */
   | 'wsl_move_host_unavailable'
   /**
-   * The host's server cannot take this move: it runs an older OrcaVIP and must update first, or
+   * The host's server cannot take this move: it runs an older Orca and must update first, or
    * (a `detail`) it runs this version but something other than the WSL host may have started it.
    */
   | 'wsl_move_host_update_required'
@@ -116,6 +125,12 @@ export type WslMoveRefusal = {
   /** User-facing, for `wsl_move_export_incomplete`, and the workspaces `wsl_move_pause_failed` left awake. */
   reasons?: string[]
   detail?: string
+  /** With `wsl_move_pause_failed`, for telemetry; absent when no fixed code fits. */
+  pauseReason?: WslMovePauseReason
+  /** With `wsl_move_pause_failed`: the tabs of the terminals in the way, for the user only. */
+  terminalNames?: string[]
+  /** With `exit_other_daemon`. */
+  otherDaemon?: WslMoveOtherDaemon
   /** With `wsl_move_nothing_new`: the projects that can't move, and why. */
   refused?: { kind: 'repo' | 'folder-workspace'; id: string; reason: string }[]
 }
@@ -132,7 +147,7 @@ export type WslMoveResult =
        */
       reloadRequired: true
       /**
-       * Automations the host has not turned back on yet; OrcaVIP retries until it confirms. The
+       * Automations the host has not turned back on yet; Orca retries until it confirms. The
        * dialog must say they are off on the host for now, never hide it.
        */
       automationsPending?: string[]
@@ -193,7 +208,7 @@ export type WslMoveProgressEvent = {
    * for the window to give back while nothing else is selected.
    */
   focusBeforePause?: WslMoveFocusBeforePause
-  /** `auto`: OrcaVIP's own move (Stage 2), which never opens the move dialog. */
+  /** `auto`: Orca's own move (Stage 2), which never opens the move dialog. */
   initiator?: WslMoveInitiator
 }
 

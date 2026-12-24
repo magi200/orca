@@ -91,14 +91,17 @@ async function runOne(
       return { migrationId, outcome: 'resuming', store: 'journal', detail: describe(error) }
     }
   }
-  // Past the commit OrcaVIP's Git for Windows owns the project, so it must follow its worktrees. A
+  // Past the commit Orca's Git for Windows owns the project, so it must follow its worktrees. A
   // failed link is retried at the next startup and never holds back the stores.
   if (
     record.worktreeLinks?.length &&
     !record.rewrittenStores.includes(WSL_DRIVE_UNC_WORKTREE_LINKS_STEP)
   ) {
     deps.onProgress?.()
-    const pending = await applyWslDriveUncWorktreeLinks(record.worktreeLinks, deps.worktreeLinkIo)
+    const { pending } = await applyWslDriveUncWorktreeLinks(
+      record.worktreeLinks,
+      deps.worktreeLinkIo
+    )
     const now = deps.now?.() ?? new Date()
     const since = record.worktreeLinksPendingSince
     const sinceMs = since === undefined ? now.getTime() : Date.parse(since)

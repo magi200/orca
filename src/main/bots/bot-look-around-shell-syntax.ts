@@ -7,7 +7,7 @@ import { ORCA_CLI_SHELL_LAUNCHER } from '../../shared/cli/orca-cli-display-comma
 export type LookAroundShell = 'bash' | 'powershell'
 
 /** A shell can read nothing else into these: no globs, braces, tildes, history or expansion. */
-const PLAIN_WORD = /^[A-Za-z0-9._/:=@,+-]+$/
+export const PLAIN_WORD = /^[A-Za-z0-9._/:=@,+-]+$/
 
 /** PowerShell reads curly quotes as quotes and these dashes as `-`, so a quoted value could close
  *  early; refused in both shells, since a command string may reach either. */
@@ -127,7 +127,7 @@ export function unwrapCodexPowerShell(command: string): string | null {
     : null
 }
 
-/** How a bot's preamble names this session's own CLI on POSIX; OrcaVIP seals the variable. */
+/** How a bot's preamble names this session's own CLI on POSIX; Orca seals the variable. */
 export const BOT_CLI_PREFIX = `${ORCA_CLI_SHELL_LAUNCHER} `
 
 /** Shell syntax a look-around command may not use, named for the refusal, with the matched text or not. */

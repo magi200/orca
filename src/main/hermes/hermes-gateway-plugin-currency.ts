@@ -1,12 +1,13 @@
-// Whether the Hermes gateway that runs a profile's tools has loaded this build's OrcaVIP plugin. The
+// Whether the Hermes gateway that runs a profile's tools has loaded this build's Orca plugin. The
 // plugin marks each process it loads in (`.loaded-<pid>`, holding its generation); the gateway's
 // control socket reloads plugins in place, so a gateway that predates an update needs no restart.
 import { createHash } from 'node:crypto'
-import { readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
+import { readdir, readFile, realpath, rm, stat } from 'node:fs/promises'
 import { connect } from 'node:net'
 import { basename, dirname, join, resolve } from 'node:path'
 import { compareAppVersions } from '../../shared/app-lifecycle/identity/app-version'
 import { SHARED_TOOL_PROCESS_BOT_FIELD } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { inSessionFileTurn } from './hermes-session-file-queue'
 import {
   getPluginInitSource,
@@ -53,8 +54,8 @@ async function checkGateway(home: string): Promise<HermesGatewayPluginState> {
   if (await runsCurrentPlugin(home, gateway.pid)) {
     return 'current'
   }
-  // A reload loads what is on disk: an older OrcaVIP's copy there (this build's install may not
-  // have run yet) is replaced first, and a plugin OrcaVIP doesn't manage is never reloaded.
+  // A reload loads what is on disk: an older Orca's copy there (this build's install may not
+  // have run yet) is replaced first, and a plugin Orca doesn't manage is never reloaded.
   const key = `${home}\0${gateway.pid}`
   if (reloaded.has(key) || !(await pluginFilesCurrent(home))) {
     return 'stale'
@@ -202,13 +203,25 @@ async function pluginFilesCurrent(home: string): Promise<boolean> {
       readFile(join(dir, name), 'utf-8').catch(() => null)
     )
   )
-  // OrcaVIP owns the plugin only when both files say so (as getPluginFilesState decides).
+  // Orca owns the plugin only when both files say so (as getPluginFilesState decides).
   if (!manifest?.includes(HERMES_PLUGIN_MARKER) || !init?.includes(HERMES_PLUGIN_MARKER)) {
     return false
   }
   if (!init.includes(HERMES_PLUGIN_GENERATION)) {
-    await writeFile(join(dir, 'plugin.yaml'), getPluginManifest(), 'utf-8')
-    await writeFile(join(dir, '__init__.py'), getPluginInitSource(), 'utf-8')
+    for (const [name, contents] of [
+      ['plugin.yaml', getPluginManifest()],
+      ['__init__.py', getPluginInitSource()]
+    ] as const) {
+      // Replaced whole, so a reload never loads a half-written plugin.
+      const filePath = join(dir, name)
+      const existing = await stat(filePath).catch(() => null)
+      await writeFileDurable(
+        durableWriteTempPath(filePath, 'hermes-plugin'),
+        filePath,
+        contents,
+        existing ? existing.mode & 0o777 : undefined
+      )
+    }
   }
   return true
 }

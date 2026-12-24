@@ -49,7 +49,7 @@ export type PluginWorkerRuntimeOptions = {
   send: (message: PluginEnvelope) => void
   importModule?: (specifier: string) => Promise<unknown>
   /** Runs before the entry imports; the host installs its TypeScript hooks here. */
-  prepareModuleLoading?: (pluginRoot: string) => void
+  prepareModuleLoading?: (pluginRoot: string) => void | Promise<void>
   exit?: (code: number) => void
 }
 
@@ -107,14 +107,14 @@ export function createPluginWorkerRuntime(
     initialized = true
     // File URLs support Windows ESM imports; split either separator for cross-platform manifests.
     const entryUrl = pathToFileURL(join(input.pluginRoot, ...input.mainEntry.split(/[\\/]/))).href
-    options.prepareModuleLoading?.(input.pluginRoot)
+    await options.prepareModuleLoading?.(input.pluginRoot)
     const module: unknown = await importModule(entryUrl)
     const activate = readExport(module, 'default')
     if (typeof activate !== 'function') {
-      // Why name it: `export function activate` is the usual slip, and OrcaVIP never calls it.
+      // Why name it: `export function activate` is the usual slip, and Orca never calls it.
       throw new Error(
         typeof readExport(module, 'activate') === 'function'
-          ? `plugin entry ${input.mainEntry} exports activate by name, but OrcaVIP calls the default export: write \`export default function activate(orca)\``
+          ? `plugin entry ${input.mainEntry} exports activate by name, but Orca calls the default export: write \`export default function activate(orca)\``
           : `plugin entry ${input.mainEntry} has no default-exported activate function`
       )
     }

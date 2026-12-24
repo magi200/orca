@@ -1,15 +1,20 @@
+import { hasReachedAppVersion } from '../../shared/app-lifecycle/identity/app-version'
 import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../shared/execution-host/execution-host'
 import { findProjectHostSetup } from '../../shared/project/host-setup/project-host-setup-target'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
-import { isRepoKeyedProjectId } from '../../shared/project/host-setup/project-host-setup-projection'
+import {
+  getProjectIdentityKey,
+  isRepoKeyedProjectId
+} from '../../shared/project/host-setup/project-host-setup-projection'
 import type {
   ProjectHostSetup,
   ProjectHostSetupExistingFolderArgs
 } from '../../shared/project/project-types'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { HandlerContext } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { hostFilterMatchesHostId } from '../hosts/execution-host-flag'
@@ -28,7 +33,7 @@ export async function callProjectHostSetup<TResult>(
     if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP server does not support project host setup yet. Update OrcaVIP on the server and try again.'
+        'This Orca server does not support project host setup yet. Update Orca on the server and try again.'
       )
     }
     throw error
@@ -67,7 +72,7 @@ export async function assertCliCanSetUpFolder(
   const pathKey = normalizeRuntimePathForComparison(path)
   const ownSetup =
     host !== null &&
-    result.setups.some(
+    result.setups.find(
       (setup) =>
         setup.projectId === projectId &&
         hostFilterMatchesHostId(host, setup.hostId) &&
@@ -78,7 +83,22 @@ export async function assertCliCanSetUpFolder(
   if (!ownSetup) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'This project has no folder set up at that path on this host. Run `orca project setups` with the same --project and --host to see its folders. To link a folder project to another host, use the OrcaVIP app.'
+      'This project has no folder set up at that path on this host. Run `orca project setups` with the same --project and --host to see its folders. To link a folder project to another host, use the Orca app.'
     )
+  }
+  // These releases persist a cross-host source pin even for a folder’s own registration.
+  if (projectId === getProjectIdentityKey({ id: ownSetup.repoId })) {
+    const { result: status } = await callProjectHostSetup<RuntimeStatus>(client, 'status.get')
+    const version = status.appVersion
+    if (
+      version &&
+      hasReachedAppVersion(version, '1.4.312') &&
+      !hasReachedAppVersion(version, '1.4.317')
+    ) {
+      throw new RuntimeClientError(
+        'incompatible_runtime',
+        'Running setup again can disable automatic Git detection for this folder. Update the Orca server to 1.4.317 or later and try again.'
+      )
+    }
   }
 }

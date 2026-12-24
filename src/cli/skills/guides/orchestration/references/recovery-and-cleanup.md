@@ -12,7 +12,7 @@ ORCA orchestration worker-start --task <task_id> --retry-of <dispatch_id> --work
 
 An attempt that ran on a paired server may be retried on that server, or here
 once it is settled, and nowhere else. Choose between the two with "Which
-machine" in `references/placement-and-remote.md`, which also covers a machine
+machine" in the `placement-and-remote` reference, which also covers a machine
 the user named earlier. A retry or a fresh start here carries
 `--environment local`; one on a server carries `--on <server>` instead.
 
@@ -90,4 +90,4 @@ ORCA orchestration worker-start --task <task_id> --run <owning_run_id> --termina
 It starts in that terminal's workspace; omit `--agent`, `--model`, `--effort`, and
 new-worktree creation. Follow [Placement and remote execution](placement-and-remote.md)
 for execution-host selection and Dispatch-addressed follow-ups. After starting
-independent work, end your turn; OrcaVIP wakes you. Follow a receipt's `next` action.
+independent work, end your turn; Orca wakes you. Follow a receipt's `next` action.

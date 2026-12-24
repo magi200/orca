@@ -37,6 +37,7 @@ import {
   type WithAnnotatedHostScope
 } from '../hosts/omitted-host-scope-selectors'
 import { RuntimeClientError } from '../runtime/connection/types'
+import { followUpServerFlag } from '../hosts/remote-server-selection'
 import {
   isSupportedWindowsShellOverride,
   listSupportedWindowsShellOverrides
@@ -108,20 +109,26 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
         '--screen reads the current rendered screen, which has no cursor to page from. Use --cursor without --screen to page through accumulated output.'
       )
     }
+    const limit = getOptionalPositiveIntegerFlag(flags, 'limit')
     const result = await client.call<{ terminal: RuntimeTerminalRead }>('terminal.read', {
       terminal: await getTerminalHandle(flags, cwd, client),
       ...(cursor !== undefined ? { cursor } : {}),
       ...(screen ? { screen: true } : {}),
-      limit: getOptionalPositiveIntegerFlag(flags, 'limit')
+      limit
     })
     // Older hosts ignore screen and return a stream without source; never present that as a screen.
     if (screen && result.result.terminal.source === undefined) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP host does not support --screen reads, so it answered with accumulated output instead of the rendered screen. Update OrcaVIP on the host, or drop --screen to read accumulated output deliberately.'
+        'This Orca host does not support --screen reads, so it answered with accumulated output instead of the rendered screen. Update Orca on the host, or drop --screen to read accumulated output deliberately.'
       )
     }
-    printResult(result, json, formatTerminalRead)
+    const invocation = {
+      terminal: getPresentStringFlag(flags, 'terminal'),
+      limit,
+      serverFlag: followUpServerFlag(flags)
+    }
+    printResult(result, json, (value) => formatTerminalRead(value, invocation))
   },
   'terminal send': terminalSendHandler,
   'terminal wait': async ({ flags, client, cwd, json }) => {
@@ -162,7 +169,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
     if (client.isRemote && !flags.has('worktree')) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Remote terminal create requires --worktree because the client cwd cannot identify a server worktree.'
+        'Remote terminal create requires --worktree because the client cwd cannot identify a server worktree. Run `orca worktree ps --environment <host> --json` and pass --worktree id:<worktreeId>.'
       )
     }
     // An empty --command/--shell from an unset variable must fail: the host would run nothing or its default shell.
@@ -186,7 +193,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
       if (!status.result.runtime.reachable) {
         throw new RuntimeClientError(
           'runtime_unavailable',
-          'OrcaVIP could not verify --shell support on the execution host, so no terminal was created. Wait for the execution host to become reachable and retry.'
+          'Orca could not verify --shell support on the execution host, so no terminal was created. Wait for the execution host to become reachable and retry.'
         )
       }
       if (
@@ -196,7 +203,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
       ) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This OrcaVIP host does not support --shell, and would silently create a terminal running its default shell instead. No terminal was created; update OrcaVIP on the execution host.'
+          'This Orca host does not support --shell, and would silently create a terminal running its default shell instead. No terminal was created; update Orca on the execution host.'
         )
       }
     }
@@ -253,16 +260,17 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
       if (!status.result.runtime.reachable) {
         throw new RuntimeClientError(
           'runtime_unavailable',
-          'OrcaVIP could not verify --retry-split support on the execution host, so nothing was split. Wait for the execution host to become reachable and retry.'
+          'Orca could not verify --retry-split support on the execution host, so nothing was split. Wait for the execution host to become reachable and retry.'
         )
       }
       if (
         status.result.runtime.capabilities?.includes(TERMINAL_SPLIT_RETRY_RUNTIME_CAPABILITY) !==
         true
       ) {
+        const serverFlag = followUpServerFlag(flags)
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This OrcaVIP host does not support --retry-split and would split again. Nothing was split; check `orca terminal list --json` for the pane instead.'
+          `This Orca host does not support --retry-split and would split again. Nothing was split; check \`orca terminal list --json${serverFlag ? ` ${serverFlag}` : ''}\` for the pane instead.`
         )
       }
     }

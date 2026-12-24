@@ -28,7 +28,7 @@ export type DaemonActionCallbacks = {
   onKillAllStart?: () => void
   onKillAllError?: () => void
   onKillAllSettled?: () => void
-  onRestartSettled?: () => void
+  onRestartSettled?: (terminalsRestarted: boolean) => void
 }
 
 type PendingConfirm =
@@ -90,8 +90,10 @@ export function useDaemonActions(callbacks?: DaemonActionCallbacks): DaemonActio
           'Couldn’t restart the terminal service.'
         )
     let next: NonNullable<PendingConfirm> | undefined
+    let terminalsRestarted = false
     try {
       const result = await window.api.pty.management.restart(approval?.adoptedNonce)
+      terminalsRestarted = result.success || result.reason === 'relay-failed'
       if (result.success) {
         outcome = null
         toast.success(
@@ -130,7 +132,7 @@ export function useDaemonActions(callbacks?: DaemonActionCallbacks): DaemonActio
     } finally {
       settlePendingAction(outcome, next)
       if (mountedRef.current) {
-        callbacks?.onRestartSettled?.()
+        callbacks?.onRestartSettled?.(terminalsRestarted)
       }
     }
   }, [callbacks, settlePendingAction, mountedRef, pending])
@@ -206,7 +208,7 @@ function getCopy(kind: NonNullable<PendingConfirm>, t: Translate = translate): D
         kind.relay === 'review'
           ? t(
               'components.shared.useDaemonActions.relayReview',
-              'Check the relay again without restarting your terminals. OrcaVIP will ask before stopping any running agents.'
+              'Check the relay again without restarting your terminals. Orca will ask before stopping any running agents.'
             )
           : t(
               'components.shared.useDaemonActions.relayConfirm',
@@ -230,7 +232,7 @@ function getCopy(kind: NonNullable<PendingConfirm>, t: Translate = translate): D
       ),
       description: t(
         'components.shared.useDaemonActions.adoptedDescription',
-        'OrcaVIP connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
+        'Orca connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
       ),
       confirmLabel: t('auto.components.shared.useDaemonActions.confirmRestart', 'Restart'),
       busyLabel: t('auto.components.shared.useDaemonActions.busyRestarting', 'Restarting…')

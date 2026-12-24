@@ -13,7 +13,7 @@ const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 
 /** The issue's layout, under `home`, behind the activation fence check every recovery launch carries. */
 function fencedLaunch(home: string): string {
-  const remote = `${home}/.orcavip-remote`
+  const remote = `${home}/.orca-remote`
   const fence =
     `[ "$(cat '${remote}/.orcad-activation-transaction/.install-lock/.orca-fence-owner' 2>/dev/null)" = ` +
     "'a7aa5ed6-78f6-4b62-9ee5-e008ee6c6bd0' ] || { echo __ORCAD_FENCE_LOST__; exit 75; }; "
@@ -25,7 +25,7 @@ function fencedLaunch(home: string): string {
         remoteInstallDir: `${remote}/orcad-0.1.0+ea1249cfa85c`,
         nodePath: `${remote}/node/bin/node`,
         fullVersion: '0.1.0+ea1249cfa85c',
-        userDataDir: `${home}/.orcavip`,
+        userDataDir: `${home}/.orca`,
         bindHost: '127.0.0.1',
         port: 47821,
         activationRoot: `${remote}/.orcad-activation-transaction`

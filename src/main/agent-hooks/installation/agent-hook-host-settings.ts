@@ -78,20 +78,28 @@ export async function catchUpPlugins(
   files: hooks.PluginFiles | undefined,
   getSettings: () => GlobalSettings | undefined
 ) {
-  const current = () => localAgentHookFilter(getSettings())
-  if (pluginInstallPending || !hooks.pluginAgents.some((a) => files?.[a] && current()?.(a))) {
+  // No filter means the profile check ended undecided, so the saved settings apply.
+  const allowed = (agent: TuiAgent) => {
+    const settings = getSettings()
+    return (
+      localAgentHookFilter(settings)?.(agent) ??
+      (!isHookStartupQuitting() && isAgentStatusHooksEnabledForAgent(settings, agent))
+    )
+  }
+  if (pluginInstallPending || !hooks.pluginAgents.some((a) => files?.[a] && allowed(a))) {
     return
   }
   pluginInstallPending = true
   await new Promise<void>((resolve) => setImmediate(resolve))
   // A terminal published after this pass reads the map needs its own pass.
   pluginInstallPending = false
-  const agents = hooks.pluginAgents.filter((a) => current()?.(a))
+  const agents = hooks.pluginAgents.filter(allowed)
   if (agents.length) {
     const { installManagedAgentHooks } = await import('./managed-agent-hook-controls')
     await installManagedAgentHooks(getSettings(), {
       agents,
-      shouldContinue: (a) => current()?.(a) === true
+      birthProof: true,
+      shouldContinue: allowed
     })
   }
 }
@@ -122,7 +130,7 @@ export function ptyHookSettings(
       }
       hooks.waitingPlugins.set(id, files)
       if (files.probing) {
-        // OMP already has an OrcaVIP-owned fallback independent of PATH.
+        // OMP already has an Orca-owned fallback independent of PATH.
         void catchUpPlugins({ omp: files.omp }, getSettings).catch(() => {})
         const found = await files.probing
         if (hooks.waitingPlugins.get(id) !== files) {

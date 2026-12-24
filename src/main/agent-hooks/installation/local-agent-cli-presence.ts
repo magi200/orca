@@ -27,7 +27,7 @@ import {
 } from '../../pty/environment/windows-app-path'
 import {
   isUnderWindowsDriveMount,
-  readGuestWindowsDriveMounts
+  readGuestWindowsDriveMountsAsync
 } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 
 export type LocalCliPresenceState = 'found' | 'missing' | 'unknown'
@@ -202,7 +202,7 @@ async function resolveSearchPath(
   if (platform !== 'win32') {
     return process.env.PATH ?? ''
   }
-  // Why: terminals launch with the registry PATH, so a CLI installed after OrcaVIP started runs in a pane but stays invisible to the inherited PATH (#17672).
+  // Why: terminals launch with the registry PATH, so a CLI installed after Orca started runs in a pane but stays invisible to the inherited PATH (#17672).
   const env = createWindowsAppPathSnapshot(process.env)
   try {
     await mergePersistedWindowsPathAsync(env)
@@ -223,7 +223,7 @@ export async function detectLocalManagedAgentCliPresence<K extends string = Agen
   await maybeHydrateShellPath(options)
   const platform = options.platform ?? process.platform
   const delimiter = options.pathDelimiter ?? pathApiForPlatform(platform).delimiter
-  const guestMounts = options.guestWindowsDriveMounts ?? readGuestWindowsDriveMounts()
+  const guestMounts = options.guestWindowsDriveMounts ?? (await readGuestWindowsDriveMountsAsync())
   const dirs = pathEntries(await resolveSearchPath(options, platform), delimiter, platform).filter(
     (dir) => !isUnderWindowsDriveMount(dir, guestMounts)
   )

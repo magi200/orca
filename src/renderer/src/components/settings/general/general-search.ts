@@ -1,5 +1,6 @@
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getGeneralConfirmationSearchEntries } from './general-confirmations-search'
+import { getSettingsFileSearchEntry } from './settings-file-search'
 import { getGeneralSubPageTitle } from './general-sub-pages'
 import { GENERAL_SETTING_ANCHORS, generalSetting } from './general-setting-anchors'
 import type { SettingsSearchEntry } from '../search/settings-search'
@@ -22,7 +23,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
     title: translate('auto.components.settings.general.search.0e030ce4e3', 'Workspace directory'),
     description: translate(
       'auto.components.settings.general.search.d0bc793689',
-      'Where OrcaVIP creates workspace folders.'
+      'Where Orca creates workspace folders.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.general.search.7baf524b04', 'workspace'),
@@ -40,7 +41,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
     ),
     description: translate(
       'auto.components.settings.general.search.externalWorktreesDescription',
-      'Choose whether worktrees created outside OrcaVIP appear by default.'
+      'Choose whether worktrees created outside Orca appear by default.'
     ),
     keywords: [
       ...translateSearchKeyword('settings.general.search.keywords.source', 'source'),
@@ -53,7 +54,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
         'auto.components.settings.general.search.externalKeyword',
         'external'
       ),
-      ...translateSearchKeyword('settings.general.search.keywords.nonOrca', 'non-OrcaVIP'),
+      ...translateSearchKeyword('settings.general.search.keywords.nonOrca', 'non-Orca'),
       ...translateSearchKeyword('auto.components.settings.general.search.visibility', 'visibility'),
       ...translateSearchKeyword('auto.components.settings.general.search.sidebar', 'sidebar'),
       ...translateSearchKeyword('auto.components.settings.agents.search.87fffe6c20', 'show'),
@@ -163,10 +164,10 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
     }),
     description: translate(
       'auto.components.settings.general.search.ca529079bf',
-      'Register or remove the OrcaVIP CLI command.'
+      'Register or remove the Orca CLI command.'
     ),
     keywords: [
-      translate('auto.components.settings.general.search.327e3fa70d', 'OrcaVIP CLI'),
+      translate('auto.components.settings.general.search.327e3fa70d', 'Orca CLI'),
       ...translateSearchKeyword('settings.general.search.keywords.command_line', 'command line'),
       ...translateSearchKeyword('auto.components.settings.general.search.924a660a78', 'cli'),
       ...translateSearchKeyword('auto.components.settings.general.search.fb4f338a3d', 'path'),
@@ -187,10 +188,10 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
   },
   {
     targetSectionId: GENERAL_SETTING_ANCHORS.cliSkill,
-    title: translate('settings.general.cli.skillTitle', 'OrcaVIP skill for agents'),
+    title: translate('settings.general.cli.skillTitle', 'Orca skill for agents'),
     description: translate(
       'auto.components.settings.general.search.244e3fb4c8',
-      'Install the OrcaVIP skill so agents know to use the OrcaVIP CLI.'
+      'Install the Orca skill so agents know to use the Orca CLI.'
     ),
     keywords: [
       translate('auto.components.settings.general.search.2d9f7b42df', 'Agent skill'),
@@ -223,6 +224,7 @@ export function getGeneralUpdateSearchEntries(
 type GeneralPaneSearchOptions = GeneralUpdateSearchOptions & {
   includeProjectRuntime?: boolean
   includeDefaultWorktreeHost?: boolean
+  includeSettingsFile?: boolean
 }
 
 export function getGeneralPaneSearchEntries(
@@ -239,6 +241,9 @@ export function getGeneralPaneSearchEntries(
     ...(options.includeProjectRuntime === false ? [] : getGeneralProjectRuntimeSearchEntries()),
     ...getGeneralEditorSearchEntries(),
     ...getGeneralCliSearchEntries(),
+    ...(options.includeSettingsFile && !isWebClientLocation()
+      ? [getSettingsFileSearchEntry()]
+      : []),
     ...getGeneralUpdateSearchEntries(options),
     ...getGeneralSupportSearchEntries()
   ]
@@ -274,7 +279,7 @@ export const getGeneralUpdatesTitleSearchEntries = createLocalizedCatalog(() => 
   {
     title: translate('settings.general.about.title', 'Updates'),
     keywords: [
-      ...translateSearchKeyword('settings.general.search.keywords.orcaUpdates', 'OrcaVIP Updates'),
+      ...translateSearchKeyword('settings.general.search.keywords.orcaUpdates', 'Orca Updates'),
       ...translateSearchKeyword('settings.general.search.keywords.about', 'about'),
       ...translateSearchKeyword('settings.general.search.keywords.aboutTitle', 'About'),
       ...translateSearchKeyword('settings.general.search.keywords.update', 'update'),

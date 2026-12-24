@@ -4,6 +4,7 @@ import {
   revealWindowsAwaitingAppActive,
   showWhenAppActive
 } from '../../../../window/activation/foreground-activation-policy'
+import { clearTrayAttentionOnFocus } from '../../../../tray/system-tray'
 import {
   discardBrowserPopupContents,
   prepareNativeBrowserPopup
@@ -107,7 +108,7 @@ export function discardPopupChildWindow(
   return openPopupWithOriginBar(options, url, () => false).contentWebContents
 }
 
-// Native child windows lack an address bar; untrusted popups need an OrcaVIP-controlled origin display.
+// Native child windows lack an address bar; untrusted popups need an Orca-controlled origin display.
 export function openPopupWithOriginBar(
   options: PopupChildWindowOptions,
   initialUrl: string,
@@ -179,8 +180,11 @@ export function openPopupWithOriginBar(
   // Re-pin on explicit fullscreen events; resize alone does not cover every platform.
   window.on('enter-full-screen', layoutViews)
   window.on('leave-full-screen', layoutViews)
-  // Off macOS, a return to OrcaVIP through this popup alone raises no app event.
-  window.on('focus', revealWindowsAwaitingAppActive)
+  // Off macOS, a return to Orca through this popup alone raises no app event.
+  window.on('focus', () => {
+    revealWindowsAwaitingAppActive()
+    clearTrayAttentionOnFocus()
+  })
   layoutViews()
 
   const contentWebContents = contentView.webContents

@@ -1,5 +1,5 @@
 // A bot's Slack app, the account's Slack config grants and its Linear and GitHub links, as the
-// signed-in account sees them in OrcaVIP Cloud.
+// signed-in account sees them in Orca Cloud.
 import { z } from 'zod'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -10,6 +10,7 @@ import {
   ConnectorBotSlackPostAsResponse,
   ConnectorBotSlackStateResponse,
   ConnectorBotSlackViaOrcaResponse,
+  type SlackAdminRequest,
   ConnectorSlackGrantResponse,
   BOT_SLACK_SIGN_IN_OFF,
   type BotSlackResult,
@@ -110,17 +111,17 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           { method: 'DELETE' }
         )
       ),
-    /** Creates or resumes the bot's app; the link installs it. `viaOrca`: OrcaVIP may add it instead. */
+    /** Creates or resumes the bot's app; the link installs it. `orca`: Orca may add it instead. */
     setUpSlackApp: async (
       botId: string,
       teamId: string,
-      viaOrca = false,
+      orca?: { viaOrca: true; adminRequest?: SlackAdminRequest },
       beforeSend?: ConnectorCallOptions['beforeSend']
     ) =>
       answer(
         await cloud.call(
           `${botSlack(botId)}/apps`,
-          { v: 1, teamId, ...(viaOrca ? { viaOrca } : {}) },
+          { v: 1, teamId, ...orca },
           ConnectorBotSlackViaOrcaResponse,
           { timeoutMs: APP_SETUP_TIMEOUT_MS, beforeSend }
         )
@@ -137,7 +138,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
               { timeoutMs: APP_SETUP_TIMEOUT_MS }
             )
       ),
-    /** A one-time code another signed-in OrcaVIP account redeems to create this bot's app with its own grant. */
+    /** A one-time code another signed-in Orca account redeems to create this bot's app with its own grant. */
     handOffSlackApp: async (botId: string, teamId: string) =>
       answer(
         await cloud.call(

@@ -118,7 +118,7 @@ describe('restart-reissued worker handle across finished and federated Dispatche
       workerEnv()
     )
 
-  /** The plain `orchestration check` an OrcaVIP wake types: the env handle and pane, nothing else. */
+  /** The plain `orchestration check` an Orca wake types: the env handle and pane, nothing else. */
   const check = (from: string = STALE_HANDLE, env: RpcContext = workerEnv()) =>
     harness.call('orchestration.check', { terminal: from, terminalPaneKey: WORKER_PANE }, env)
 
@@ -223,7 +223,7 @@ describe('restart-reissued worker handle across finished and federated Dispatche
       const reporter = resolveWorkerReporterIdentity(runtime, db, {
         from: STALE_HANDLE,
         authority: undefined,
-        hasSessionCaller: false,
+        sessionCaller: undefined,
         evidence: workerEnv().orchestrationCompatibilityEvidence
       })
       expect(reporter.processIncarnation()).toBe(INCARNATION)

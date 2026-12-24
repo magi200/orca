@@ -8,6 +8,7 @@ import {
 } from '../arguments/args'
 import { unknownCommandData } from './command-suggestion'
 import { formatCommandScopedFlagHelp } from './command-scoped-flag-help'
+import { BROWSER_GROUP_HELP_TEXT } from './browser-group-help-text'
 import { FLAG_HELP_TEXT } from './flag-help-text'
 import { ROOT_HELP_TEXT_PRIMARY } from './root-help-text-primary'
 import { ROOT_HELP_TEXT_SECONDARY } from './root-help-text-secondary'
@@ -78,13 +79,37 @@ export function formatGroupHelp(specs: CommandSpec[], groupPath: string[]): stri
       spec.path.length > groupPath.length &&
       matches(spec.path.slice(0, groupPath.length), groupPath)
   )
+  const movedTo = retiredGroupDestination(specs, groupPath)
+  if (members.length === 0 && movedTo) {
+    return formatGroupHelp(specs, movedTo)
+  }
   const visible = members.filter((spec) => spec.hidden !== true)
   // A group of only hidden commands was typed by name, so it lists them.
   for (const spec of visible.length > 0 ? visible : members) {
     lines.push(`  ${spec.path.slice(groupPath.length).join(' ').padEnd(18)} ${spec.summary}`)
   }
+  if (movedTo) {
+    lines.push('', `Other ${group} commands: \`orca ${movedTo.join(' ')} --help\`.`)
+  }
+  if (group === 'browser') {
+    lines.push('', BROWSER_GROUP_HELP_TEXT)
+  }
   lines.push('', `Run \`orca ${group} <command> --help\` for command-specific usage.`)
   return lines.join('\n')
+}
+
+function retiredGroupDestination(specs: CommandSpec[], groupPath: string[]): string[] | undefined {
+  for (const spec of specs) {
+    for (const retired of spec.retiredPaths ?? []) {
+      if (
+        retired.length > groupPath.length &&
+        matches(retired.slice(0, groupPath.length), groupPath)
+      ) {
+        return spec.path.slice(0, spec.path.length - (retired.length - groupPath.length))
+      }
+    }
+  }
+  return undefined
 }
 
 function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
@@ -136,7 +161,7 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
     return '--terminal-state <state> Terminal accounting filter: active, reclaimable, retained, release_pending, release_unknown, or released'
   }
   if (command.startsWith('orchestration ') && flag === 'full') {
-    return '--full                 Print the full record OrcaVIP returned instead of the concise view'
+    return '--full                 Print the full record Orca returned instead of the concise view'
   }
   if (command.startsWith('orchestration ') && flag === 'from') {
     return '--from <handle>        Caller handle (optional; defaults to the current chat session or ORCA_TERMINAL_HANDLE)'

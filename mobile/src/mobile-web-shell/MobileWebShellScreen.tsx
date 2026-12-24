@@ -252,6 +252,7 @@ export function MobileWebShellScreen({
   const bridge = useMobileWebShellBridge({
     hostId,
     hostStatus: openTarget.hostStatus,
+    replacedChat: openTarget.replacedChat,
     route: pageRoute,
     safeAreaInsets: pageInsets,
     keyboardInset,
@@ -410,7 +411,7 @@ export function MobileWebShellScreen({
         generationDirectory={state.generationDirectory}
         sessionId={state.sessionId}
         bridgeEnabled={bridge.bridgeEnabled}
-        onBridgeMessage={bridge.onBridgeMessage}
+        {...bridge.viewProps}
         backEdgeSwipe={backClaimed}
         onBackEdgeSwipe={bridge.sendBack}
         onExternalNavigation={(event) => {

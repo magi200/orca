@@ -12,6 +12,7 @@ import type { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-reg
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
 
 export type ActiveOrcadTunnel = {
+  pairingRevision?: number
   connection: SshConnection
   forwardId: string
   localPort: number
@@ -81,14 +82,14 @@ export function resolveManagedTunnelBinding(
   const targetStore = dependencies.getTargetStore()
   const connectionManager = dependencies.getConnectionManager()
   if (!targetStore || !connectionManager) {
-    throw new Error('SSH is unavailable on this client; this host’s OrcaVIP server is unverifiable.')
+    throw new Error('SSH is unavailable on this client; this host’s Orca server is unverifiable.')
   }
   const target = targetStore.getTarget(deployment.sshTargetId)
   if (!target || target.generation !== deployment.sshTargetGeneration) {
-    throw new Error('The SSH registration for this host’s OrcaVIP server was removed or re-created.')
+    throw new Error('The SSH registration for this host’s Orca server was removed or re-created.')
   }
   if (getManagedOrcadFenceEnvironmentId(target) !== environment.id) {
-    throw new Error('The SSH target is no longer owned by this host’s OrcaVIP server.')
+    throw new Error('The SSH target is no longer owned by this host’s Orca server.')
   }
   return { deployment, targetStore, connectionManager, target }
 }
@@ -144,11 +145,49 @@ export function recordActiveOrcadTunnel(
 /** Superseded builds must not report success. */
 class OrcadTunnelSupersededError extends Error {
   constructor() {
-    super('OrcaVIP SSH tunnel setup was superseded.')
+    super('Orca SSH tunnel setup was superseded.')
     this.name = 'OrcadTunnelSupersededError'
   }
 }
 
 export function supersededTunnelError(): Error {
   return new OrcadTunnelSupersededError()
+}
+
+export function managedTunnelRelease(
+  active: Map<string, ActiveOrcadTunnel>,
+  generations: Map<string, number>,
+  managerGeneration: () => number,
+  remove: (forwardId: string) => Promise<unknown>
+) {
+  const replacements = new Map<string, symbol>()
+  function replace(id: string): Promise<void> {
+    replacements.set(id, Symbol())
+    return close(id)
+  }
+  async function close(id: string): Promise<void> {
+    generations.set(id, (generations.get(id) ?? 0) + 1)
+    const tunnel = active.get(id)
+    if (tunnel) {
+      active.delete(id)
+      await remove(tunnel.forwardId)
+    }
+  }
+
+  // Removing a stored pairing may race a rebuild or a new tunnel under the same ID.
+  function captureClose(id: string, revision: number): () => Promise<boolean> {
+    const manager = managerGeneration()
+    const owner = replacements.get(id)
+    const current = () => managerGeneration() === manager && replacements.get(id) === owner
+    const tunnel = active.get(id)
+    return async () => {
+      const live = active.get(id)
+      if (!current() || (live && live !== tunnel && live.pairingRevision !== revision)) {
+        return false
+      }
+      await close(id).catch(() => undefined)
+      return current() && !active.has(id)
+    }
+  }
+  return { close, replace, captureClose, dispose: () => replacements.clear() }
 }

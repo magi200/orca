@@ -1,6 +1,7 @@
 import {
   ORCAD_UPDATE_CHATS_RUNNING_CODE,
   ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
+  ORCAD_UPDATE_LEGACY_CHATS_CODE,
   type OrcadManagedPendingMigrationRow,
   type OrcadManagedRuntimeStatus
 } from '../../../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
@@ -75,8 +76,14 @@ export function terminalCensusLabel(
 /** Copy for Update anyway; it states only what the forced update was verified to keep. */
 export function forceUpdateMessage(
   t: Translate = translate,
-  held: { uncounted?: true; liveTerminals?: number } = {}
+  held: { uncounted?: true; legacyChatHandoff?: true; liveTerminals?: number } = {}
 ): string {
+  if (held.legacyChatHandoff) {
+    return t(
+      'auto.components.settings.managedServers.row.forceUpdateLegacyChats',
+      'Current chats and terminals can keep running. This older server could interrupt messages sent during the update. Wait until it finishes to send more.'
+    )
+  }
   if (held.uncounted) {
     return uncountedForceUpdateMessage(t)
   }
@@ -96,7 +103,7 @@ export function forceUpdateMessage(
 export function uncountedForceUpdateMessage(t: Translate = translate): string {
   return t(
     'auto.components.settings.managedServers.row.forceUpdateUncounted',
-    'OrcaVIP couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals OrcaVIP’s server runs itself will end.'
+    'Orca couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Orca’s server runs itself will end.'
   )
 }
 
@@ -111,7 +118,7 @@ export function conversionBlockerLabel(blocker: OrcadMigrationBlocker): string {
     case 'orcad_migration_owner_unrecorded':
       return translate(
         'auto.components.settings.managedServers.blocker.owned',
-        'OrcaVIP already runs on this SSH host.'
+        'Orca already runs on this SSH host.'
       )
     case 'orcad_migration_direct_ssh_repositories':
     case 'orcad_migration_direct_ssh_folder_workspaces':
@@ -143,7 +150,7 @@ export function conversionBlockerLabel(blocker: OrcadMigrationBlocker): string {
     case 'orcad_migration_dependency_unverifiable':
       return translate(
         'auto.components.settings.managedServers.blocker.unverifiable',
-        'OrcaVIP could not read its saved {{sources}}, so it cannot tell what would move.',
+        'Orca could not read its saved {{sources}}, so it cannot tell what would move.',
         { sources: blocker.sources.map(dependencyKindLabel).join(', ') }
       )
   }
@@ -184,6 +191,7 @@ export function managedServerOutcomeLabel(
     outcome: string
     code?: string
     verdict?: string
+    firstBlockingChatTitle?: string
   },
   t: Translate = translate
 ): string {
@@ -198,43 +206,54 @@ export function managedServerOutcomeLabel(
   if (code === 'orcad_activation_recovery_required') {
     return t(
       'auto.components.settings.managedServers.outcome.recoveryRequired',
-      'Not done: an interrupted update or stop holds this host. Use Recover or Cancel stop if OrcaVIP offers it, then try again.'
+      'Not done: an interrupted update or stop holds this host. Use Recover or Cancel stop if Orca offers it, then try again.'
     )
   }
   if (code === 'orcad_snapshot_space_insufficient') {
     return t(
       'auto.components.settings.managedServers.outcome.snapshotSpace',
-      'Not done: this host has no room for the copy OrcaVIP takes before updating. Free space on the host, then try again.'
+      'Not done: this host has no room for the copy Orca takes before updating. Free space on the host, then try again.'
     )
   }
   if (code === 'orcad_activation_policy_refused') {
     return t(
       'auto.components.settings.managedServers.outcome.policyRefused',
-      'Not done: OrcaVIP won’t activate this build on this host. Check the host and update again, or update OrcaVIP first if a newer OrcaVIP last ran it.'
+      'Not done: Orca won’t activate this build on this host. Check the host and update again, or update Orca first if a newer Orca last ran it.'
     )
   }
   if (code === ORCAD_HOST_NEWER_DEFERRAL_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.hostNewer',
-      'Not done: a newer OrcaVIP last ran this host’s server. Update OrcaVIP, then try again.'
+      'Not done: a newer Orca last ran this host’s server. Update Orca, then try again.'
     )
   }
   if (code === 'orcad_candidate_preflight_failed') {
     return t(
       'auto.components.settings.managedServers.outcome.preflightFailed',
-      'Not done: the new OrcaVIP server failed its startup check on this host, so OrcaVIP left the host as it was.'
+      'Not done: the new Orca server failed its startup check on this host, so Orca left the host as it was.'
     )
   }
+  if (code === ORCAD_UPDATE_LEGACY_CHATS_CODE) {
+    return forceUpdateMessage(t, { legacyChatHandoff: true })
+  }
   if (code === ORCAD_UPDATE_CHATS_RUNNING_CODE) {
+    const title = result.firstBlockingChatTitle?.trim()
+    if (title) {
+      return t(
+        'auto.components.settings.managedServers.outcome.chatInterrupted',
+        'Updating could interrupt “{{title}}”. Retry when the chat is idle. Older servers may need the agent to stop first.',
+        { title }
+      )
+    }
     return t(
       'auto.components.settings.managedServers.outcome.chatsRunning',
-      'Not done yet: chats are running on this host. Update when they finish.'
+      'Updating restarts the server and could interrupt a chat. Try again when agents finish. Older servers may count idle chats too.'
     )
   }
   if (code === ORCAD_UPDATE_CHATS_UNCOUNTED_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.chatsUncounted',
-      'Not done yet: this host’s server can’t say whether chats are running, and updating would end them. Update when the host is idle.'
+      'Orca couldn’t tell whether a restart would interrupt a chat. Try updating again when this host is idle.'
     )
   }
   if (result.verdict === 'live' || LIVE_TERMINAL_CODES.has(code)) {
@@ -246,13 +265,13 @@ export function managedServerOutcomeLabel(
   if (result.verdict === 'unverifiable' || UNVERIFIABLE_CODES.has(code)) {
     return t(
       'auto.components.settings.managedServers.outcome.unverifiable',
-      'Not done: OrcaVIP couldn’t confirm what is running on this server. Try again when the host is reachable.'
+      'Not done: Orca couldn’t confirm what is running on this server. Try again when the host is reachable.'
     )
   }
   if (code === ORCAD_UPDATE_WSL_MOVE_RUNNING_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.wslMoveRunning',
-      'Not done: a project is moving onto this server. OrcaVIP updates it once the move finishes.'
+      'Not done: a project is moving onto this server. Orca updates it once the move finishes.'
     )
   }
   if (MIGRATION_CODES.has(code)) {
@@ -264,13 +283,13 @@ export function managedServerOutcomeLabel(
   if (code === 'orcad_outgoing_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.stopIncomplete',
-      'Not done: OrcaVIP couldn’t confirm the current server exited, so it did not start the update. Check orcad.log in the server’s install folder under ~/.orcavip-remote on the host before trying again.'
+      'Not done: Orca couldn’t confirm the current server exited, so it did not start the update. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
     )
   }
   if (code === 'orcad_rollback_stop_incomplete') {
     return t(
       'auto.components.settings.managedServers.outcome.rollbackStopIncomplete',
-      'Not done: OrcaVIP couldn’t confirm the current server exited, so it did not roll back. Check orcad.log in the server’s install folder under ~/.orcavip-remote on the host before trying again.'
+      'Not done: Orca couldn’t confirm the current server exited, so it did not roll back. Check orcad.log in the server’s install folder under ~/.orca-remote on the host before trying again.'
     )
   }
   if (result.outcome === 'deferred' || result.outcome === 'pending') {
@@ -281,6 +300,6 @@ export function managedServerOutcomeLabel(
   }
   return t(
     'auto.components.settings.managedServers.outcome.failed',
-    'OrcaVIP couldn’t finish this on the server. Try again.'
+    'Orca couldn’t finish this on the server. Try again.'
   )
 }

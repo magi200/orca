@@ -1,4 +1,4 @@
-// Who may make a bot leave a thread, as OrcaVIP marks each delivery: a person who can ask the
+// Who may make a bot leave a thread, as Orca marks each delivery: a person who can ask the
 // bot, writing in that very thread.
 import { DISCORD_WORKSPACE } from '../../shared/connector-bot-discord-contract'
 import {
@@ -11,6 +11,7 @@ import {
   parseLarkConversationExternalId,
   parseLarkOwnerOpenIdContainer
 } from '../lark/lark-message-text'
+import type { LarkStateStore } from '../lark/lark-state-store'
 import {
   isPrivateTelegramChatId,
   parseTelegramConversationExternalId
@@ -48,6 +49,16 @@ export function isLarkGroupThread({ source, externalId }: ThreadKey): boolean {
   )
 }
 
+/** A topic in a DM is an `omt_...` too, so only a topic saved as a group's counts. */
+export function isKnownLarkGroupThread(
+  key: ThreadKey,
+  topics: Pick<LarkStateStore, 'findThread'> | undefined
+): boolean {
+  const p = isLarkGroupThread(key) ? parseLarkConversationExternalId(key.externalId) : null
+  const topic = p && topics?.findThread(p.appId, { threadId: p.containerId })
+  return Boolean(topic && !topic.direct)
+}
+
 /** True for a Telegram group forum topic or reply chain (never a DM or private topic). */
 export function isTelegramGroupThread({ source, externalId }: ThreadKey): boolean {
   const t = source === 'telegram' ? parseTelegramConversationExternalId(externalId) : null
@@ -57,7 +68,7 @@ export function isTelegramGroupThread({ source, externalId }: ThreadKey): boolea
 type Asker = Parameters<typeof askedInThread>[0]
 
 /** Whether a person who can ask the bot wrote it, in the thread `conversation` names:
- *  never another app, nor an OrcaVIP bot writing for someone, nor a DM. */
+ *  never another app, nor an Orca bot writing for someone, nor a DM. */
 export function askedInThread(
   asker: {
     role: string
@@ -94,7 +105,7 @@ export function askedInThread(
 }
 
 /** A delivery's mark that its turn may leave the bot's thread: only when a person who can ask
- *  the bot there wrote every message of its batch, as OrcaVIP found when it delivered it. */
+ *  the bot there wrote every message of its batch, as Orca found when it delivered it. */
 export function leaveEligibleBatch(
   link: LeaveThreadConversation & { bot?: unknown },
   head: Asker | undefined,

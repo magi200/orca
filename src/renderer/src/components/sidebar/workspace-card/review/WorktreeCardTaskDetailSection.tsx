@@ -32,7 +32,7 @@ type CardTask = {
 }
 
 // Why: expressing the card's tasks as attachments shares labels, sources and menus with linked rows.
-function getCardTasks(
+export function getCardTasks(
   issue: WorktreeCardIssueDisplay | null | undefined,
   linearIssue: WorktreeCardLinearIssueDisplay | null | undefined,
   jiraIssue: WorktreeCardJiraIssueDisplay | null | undefined,
@@ -120,13 +120,13 @@ export function WorktreeCardTaskActions({
       {url && openInOrca ? (
         <DropdownMenuItem onClick={openInOrca}>
           <MonitorUp className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in OrcaVIP')}
+          {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in Orca')}
         </DropdownMenuItem>
       ) : null}
       {url && onOpenIssueInBrowser ? (
         <DropdownMenuItem onClick={() => onOpenIssueInBrowser(url)}>
           <Globe className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.openInOrcaBrowser', 'Open in OrcaVIP browser')}
+          {t('auto.components.sidebar.WorktreeCardMeta.openInOrcaBrowser', 'Open in Orca browser')}
         </DropdownMenuItem>
       ) : null}
       {onEdit ? (

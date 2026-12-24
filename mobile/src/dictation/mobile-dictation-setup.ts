@@ -41,7 +41,7 @@ function isLegacyDesktopSpeechSetupReply(reply: RpcResponse): boolean {
 function speechlessServerMessage(t: Translate): string {
   return t(
     'dictation.setup.serverUpdateRequired',
-    'Update OrcaVIP on this server to use voice dictation.'
+    'Update Orca on this server to use voice dictation.'
   )
 }
 
@@ -49,18 +49,41 @@ export function isSpeechlessServerError(message: string): boolean {
   return message.startsWith('speech_unavailable')
 }
 
-/** A dictation refusal only a newer OrcaVIP on the computer, or the server it reaches, fixes. */
+/** A dictation refusal only a newer Orca on the computer, or the server it reaches, fixes. */
 export function isDictationHostUpdateRefusal(message: string): boolean {
   return isSpeechlessServerError(message) || message === 'dictation_already_active'
 }
 
-/** A setup read only a newer OrcaVIP on the computer, or on the server it reaches, can answer. Its
+/** A setup read only a newer Orca on the computer, or on the server it reaches, can answer. Its
  *  message is the old sentence, for a screen that doesn't show the shared update notice. */
 export class DictationHostUpdateError extends Error {}
 
+/** Translates host speech catalog error tokens into localized guidance; other messages pass through. */
+export function dictationSetupErrorMessage(message: string, t: Translate): string {
+  switch (message) {
+    case 'voice_model_in_use':
+      return t(
+        'dictation.setup.modelInUse',
+        'This speech model is busy. Wait a moment and try again.'
+      )
+    case 'voice_model_not_downloadable':
+      return t('dictation.setup.modelNotDownloadable', 'This speech model cannot be downloaded.')
+    case 'voice_model_unknown':
+      return t('dictation.setup.modelUnknown', 'This speech model is no longer available.')
+    case 'voice_model_not_deletable':
+      return t('dictation.setup.modelNotDeletable', 'This speech model cannot be deleted.')
+    case 'voice_model_delete_failed':
+      return t('dictation.setup.deleteFailed', 'Failed to delete model')
+    case 'voice_dictation_unavailable':
+      return t('dictation.setup.dictationUnavailable', 'Voice dictation is unavailable right now.')
+    default:
+      return message
+  }
+}
+
 /**
  * Why dictation failed, in words. `hostUpdate` is the shared update line for the computer or server
- * this screen is on ("Needs a newer OrcaVIP on …"); refusals an update fixes say it, or their old
+ * this screen is on ("Needs a newer Orca on …"); refusals an update fixes say it, or their old
  * sentence where the caller can't name it.
  */
 export function dictationFailureMessage(
@@ -87,7 +110,7 @@ export function dictationFailureMessage(
   }
   const fallback = hostDictationErrorMessage(message)
   if (fallback === undefined) {
-    return message
+    return dictationSetupErrorMessage(message, t)
   }
   switch (message) {
     case 'dictation_already_active':
@@ -172,7 +195,7 @@ export async function fetchDictationSetup(
     throw new DictationHostUpdateError(
       translate(
         'dictation.setup.desktopUpdateRequired',
-        'Update the paired desktop OrcaVIP app to use mobile voice settings.'
+        'Update the paired desktop Orca app to use mobile voice settings.'
       )
     )
   }
@@ -245,7 +268,18 @@ export async function setDictationConfig(
 }
 
 export function isModelInFlight(model: MobileSpeechModel): boolean {
-  return model.status === 'downloading' || model.status === 'extracting'
+  return (
+    model.status === 'downloading' ||
+    model.status === 'extracting' ||
+    (model.status === 'not-downloaded' && model.restoring === true)
+  )
+}
+
+export function modelPolling(models: readonly MobileSpeechModel[]): boolean | 'restoring' {
+  if (models.some((m) => m.status !== 'not-downloaded' && isModelInFlight(m))) {
+    return true
+  }
+  return models.some(isModelInFlight) && 'restoring'
 }
 
 // Hide the mic only when dictation was turned off with a model chosen; with none chosen a tap explains setup.
@@ -295,5 +329,6 @@ export function dictationModelRowAction(
   if (model.provider === 'openai') {
     return 'needs-api-key'
   }
-  return isModelInFlight(model) ? 'downloading' : 'download'
+  // Continue polling a slow restore even after a manual download becomes available.
+  return model.status !== 'not-downloaded' && isModelInFlight(model) ? 'downloading' : 'download'
 }

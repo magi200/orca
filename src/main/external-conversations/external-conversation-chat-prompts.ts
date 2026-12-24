@@ -12,6 +12,13 @@ import {
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { agentSessionPromptQuestions } from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { formatConnectorApprovalSummary } from './external-conversation-approval-summary'
+import {
+  answerAsyncQuestion,
+  isAsyncQuestionPrompt,
+  pendingAsyncQuestionPrompt,
+  restoredAsyncQuestion
+} from './external-conversation-async-questions'
+export { isAsyncQuestionPrompt }
 import { refusalOf } from './external-conversation-chain'
 import {
   callerFor,
@@ -31,7 +38,7 @@ function pendingItem(
   return chat?.publishedWork(link.sessionId)?.actionablePrompts[0] ?? null
 }
 
-/** One question picked from its options, as buttons can ask it; free text and multi-select stay in OrcaVIP. */
+/** One question picked from its options, as buttons can ask it; free text and multi-select stay in Orca. */
 function buttonQuestion(item: AgentJournalRenderItem): AgentJournalQuestion | null {
   if (item.body.kind !== 'question') {
     return null
@@ -85,14 +92,14 @@ function questionText(item: AgentJournalRenderItem): string | undefined {
 // Options travel by position: a journal option id can be longer than the wire's ids allow.
 const optionWireId = (index: number): string => String(index + 1)
 
-/** Approvals and one-pick questions are answerable here; anything else only OrcaVIP's chat view can answer. */
+/** Approvals and one-pick questions are answerable here; anything else only Orca's chat view can answer. */
 export function pendingChatPrompt(
   chat: ConversationChat | null,
   link: ExternalConversationLink
 ): PendingPrompt | null {
   const item = pendingItem(chat, link)
   if (!item) {
-    return null
+    return pendingAsyncQuestionPrompt(chat, link.sessionId)
   }
   const { body } = item
   const promptId = item.itemId
@@ -136,7 +143,7 @@ export function pendingChatPrompt(
   }
 }
 
-/** The host fields of an answer, as a click in OrcaVIP would send them; null when not offered. */
+/** The host fields of an answer, as a click in Orca would send them; null when not offered. */
 function answerFields(item: AgentJournalRenderItem, answer: ConnectorAnswer) {
   const target = { itemId: item.itemId, expectedRevision: item.revision }
   if (answer.text !== undefined) {
@@ -174,14 +181,18 @@ export async function answerChatPrompt(
   chat: ConversationChat | null,
   link: ExternalConversationLink,
   answer: { promptId: string; signal: AbortSignal } & ConnectorAnswer,
-  taking?: (promptId: string) => void
+  taking?: (promptId: string) => void,
+  deliverMessage?: (text: string, questionId: string) => Promise<Delivery>
 ): Promise<Delivery> {
   const work = await chat?.currentWork(link.sessionId)
   const item = work
     ?.actionablePrompts()
     .find(({ itemId }) => itemId === answer.promptId || connectorWireId(itemId) === answer.promptId)
-  if (!chat || !item) {
+  if (!chat) {
     return refused('prompt_not_pending')
+  }
+  if (!item) {
+    return answerAsyncQuestion(chat, link, answer, taking, deliverMessage)
   }
   taking?.(item.itemId)
   if (answer.text === undefined && item.body.kind !== 'approval' && !buttonQuestion(item)) {
@@ -221,13 +232,20 @@ export function chatPromptFacts(chats: ConversationChatHost | undefined) {
     pendingPrompt: (link: ExternalConversationLink) => pendingChatPrompt(currentChat(chats), link),
     pendingPrompts: (sessionId: string) =>
       currentChat(chats)?.publishedWork(sessionId)?.actionablePrompts ?? [],
+    openAsyncQuestionId: (sessionId: string) =>
+      currentChat(chats)?.readStatusSummary?.(sessionId)?.awaitsQuestion?.itemId ??
+      restoredAsyncQuestion(currentChat(chats), sessionId)?.itemId ??
+      null,
     turnOpener: (sessionId: string) =>
       currentChat(chats)?.publishedWork(sessionId)?.activeTurnOpener ?? null,
+    asyncQuestionOpener: (sessionId: string) =>
+      currentChat(chats)?.publishedWork(sessionId)?.asyncQuestionOpener ?? null,
     turnStartedAt: (sessionId: string) => {
       const item = currentChat(chats)?.publishedWork(sessionId)?.activeTurn?.item
       return item ? (readAgentJournalTurn(item.body)?.startedAt ?? item.observedAt) : null
     },
     turnCommand: (sessionId: string) => currentChat(chats)?.publishedWork(sessionId)?.toolCommand,
+    planWrite: (sessionId: string) => currentChat(chats)?.publishedWork(sessionId)?.planWrite,
     turnPlan: async (sessionId: string) => {
       const reads = await currentChat(chats)?.journalReads(sessionId)
       return (await reads?.latestTaskList()) ?? null

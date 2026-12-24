@@ -16,10 +16,10 @@ const RELAY_CLOSE_WAIT_MS = 15_000
 
 const RELAY_FAILURE_WORDS: Record<ProviderRelayFailure, string> = {
   'line-too-large':
-    'The agent sent a message too large to relay (over 256 MiB), so OrcaVIP stopped it.',
-  'line-unreadable': "OrcaVIP couldn't read the agent's output, so it stopped the agent.",
-  'line-undeliverable': "OrcaVIP couldn't keep the agent's output, so it stopped the agent.",
-  'spool-unreadable': "OrcaVIP lost the agent's saved output, so it stopped the agent."
+    'The agent sent a message too large to relay (over 256 MiB), so Orca stopped it.',
+  'line-unreadable': "Orca couldn't read the agent's output, so it stopped the agent.",
+  'line-undeliverable': "Orca couldn't keep the agent's output, so it stopped the agent.",
+  'spool-unreadable': "Orca lost the agent's saved output, so it stopped the agent."
 }
 
 /** Visible words for why the terminal host ended a chat's agent itself; null for an ordinary exit. */
@@ -48,7 +48,8 @@ function relayStopReason(exit: ProviderRelayExit | null): ProviderRelayStopReaso
 
 /**
  * The managed-process surface over a relayed agent. The daemon runs the close ladder and the group
- * reap, so a close here is a request to it; exit proof is the daemon's `relayExit`.
+ * reap, so a close here is a request to it; exit proof is the daemon's `relayExit`, or its
+ * confirmation that the relay is closed when that event never arrives.
  */
 export function relayedManagedProcess(
   child: RelayedProviderChild,
@@ -116,6 +117,11 @@ export function relayedManagedProcess(
       const timeout = setTimeout(timer.resolve, RELAY_CLOSE_WAIT_MS)
       await Promise.race([exited.promise, timer.promise])
       clearTimeout(timeout)
+      if (!observed && child.closeState().isExitConfirmed) {
+        child.noteCloseConfirmed()
+        lastCloseResult = { root: 'exited', tree: 'exited' }
+        return lastCloseResult
+      }
     } else if (!observed.outcomeLost && child.closeState().isCloseUnproven) {
       await child.close()
     }
@@ -138,7 +144,7 @@ export function relayedManagedProcess(
     },
     processless: false,
     get rootVerdict() {
-      return observed || child.handedOff ? 'exited' : 'live'
+      return observed || child.handedOff || lastCloseResult?.root === 'exited' ? 'exited' : 'live'
     },
     get rootExitObserved() {
       return observed !== null && !observed.outcomeLost && !observed.ownerLost

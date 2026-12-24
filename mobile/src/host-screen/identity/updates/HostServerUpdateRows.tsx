@@ -3,6 +3,7 @@ import { ActivityIndicator } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { Check, Server } from 'lucide-react-native'
 import type { MobileRelayHost } from '../../../../../src/shared/remote-runtime/relay/mobile-relay-hosts-contract'
+import type { OrcadManagedPastLiveTerminals } from '../../../../../src/shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import { MOBILE_RELAY_HOSTS_CHANGED_EVENT_RUNTIME_CAPABILITY } from '../../../../../src/shared/remote-runtime/relay/mobile-desktop-relay-contract'
 import { MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY } from '../../../../../src/shared/remote-runtime/protocol/host-runtime-capabilities'
 import { ListRow } from '../../../components/list/ListGroup'
@@ -72,9 +73,9 @@ function HostServerUpdateRow(props: {
   managed: boolean
   client: RpcClient | null
   online: boolean
-  /** The OrcaVIP this computer would move an SSH-managed server to: its own. */
+  /** The Orca this computer would move an SSH-managed server to: its own. */
   computerVersion: string | null
-  /** A newer OrcaVIP the computer's own updater offers, if any. */
+  /** A newer Orca the computer's own updater offers, if any. */
   computerOffer: string | null
   computerName: string
   onOpenSheet: (key: string, name: string) => void
@@ -177,7 +178,7 @@ function ManagedServerRow(props: {
       shownRef.current = false
     }
   }, [])
-  const update = (pastLiveTerminals?: Parameters<typeof runManagedServerUpdate>[4]) => {
+  const update = (pastLiveTerminals?: OrcadManagedPastLiveTerminals) => {
     const { client, host } = props
     if (client) {
       triggerSelection()
@@ -199,7 +200,7 @@ function ManagedServerRow(props: {
       })
     }
   }
-  // The computer moves the server to its own OrcaVIP, so the versions read as OrcaVIP's; only when those
+  // The computer moves the server to its own Orca, so the versions read as Orca's; only when those
   // match (a rebuild of the same version) do the server's build ids tell the two apart.
   const appVersions =
     status?.activeAppVersion != null &&
@@ -238,7 +239,7 @@ function ManagedServerRow(props: {
           onTryAgain={() => update()}
         />
       ) : run.phase === 'idle' && managedServerBehindComputer(props.update, props.computerOffer) ? (
-        // Nothing to deploy yet: the newer OrcaVIP comes to the server through the computer's update.
+        // Nothing to deploy yet: the newer Orca comes to the server through the computer's update.
         <ListRow
           title={props.host.label}
           leading={leading}
@@ -273,9 +274,7 @@ function ManagedServerRow(props: {
         title={t('host.updates.serverUpdateAnyway', 'Update {{server}} anyway?', {
           server: props.host.label
         })}
-        message={
-          run.phase === 'confirm' ? updateAnywayMessage(t, run.pastLiveTerminals.uncounted) : ''
-        }
+        message={run.phase === 'confirm' ? updateAnywayMessage(t, run.pastLiveTerminals) : ''}
         confirmLabel={t('host.updates.updateAnyway', 'Update anyway')}
         cancelLabel={t('host.updates.notNow', 'Not now')}
         onConfirm={() => {
@@ -290,20 +289,26 @@ function ManagedServerRow(props: {
 }
 
 /** The desktop's own words for what Update anyway keeps, so the two never disagree. */
-function updateAnywayMessage(t: Translate, uncounted: true | undefined): string {
-  return uncounted
+function updateAnywayMessage(t: Translate, consent: OrcadManagedPastLiveTerminals): string {
+  if (consent.legacyChatHandoff) {
+    return t(
+      'host.updates.updateAnywayLegacyChats',
+      'Current chats and terminals can keep running. This older server could interrupt messages sent during the update. Wait until it finishes to send more.'
+    )
+  }
+  return consent.uncounted
     ? t(
         'host.updates.updateAnywayUncounted',
-        'OrcaVIP couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals OrcaVIP’s server runs itself will end.'
+        'Orca couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Orca’s server runs itself will end.'
       )
     : t(
         'host.updates.updateAnywayCounted',
-        'Terminals are running on this host. They keep running through the update, and their panes reconnect when OrcaVIP’s server restarts.'
+        'Terminals are running on this host. They keep running through the update, and their panes reconnect when Orca’s server restarts.'
       )
 }
 
 /**
- * The servers this computer reaches that have an OrcaVIP update, as rows for the Updates group, and
+ * The servers this computer reaches that have an Orca update, as rows for the Updates group, and
  * the update sheet a self-updating server opens (the computer's own sheet, through its connection).
  */
 export function useHostServerUpdates(props: {
@@ -312,7 +317,7 @@ export function useHostServerUpdates(props: {
   online: boolean
   hostCapabilities: readonly string[]
   computerVersion: string | null
-  /** A newer OrcaVIP the computer's own updater offers, if any. */
+  /** A newer Orca the computer's own updater offers, if any. */
   computerOffer: string | null
   computerName: string
   showToast: (message: string) => void

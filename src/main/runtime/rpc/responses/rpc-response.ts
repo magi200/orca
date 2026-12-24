@@ -42,6 +42,7 @@ import {
   AGENT_SKILL_NOT_SHAREABLE_CODE,
   AGENT_SKILL_SELECTOR_AMBIGUOUS_CODE,
   AGENT_SKILL_SELECTOR_NOT_FOUND_CODE,
+  AGENT_SKILL_SHARING_BLOCKED_BY_TEAM_CODE,
   AGENT_SKILL_SHARING_BUSY_CODE,
   AGENT_SKILL_BUNDLE_NAME_TAKEN_CODE,
   AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE
@@ -154,7 +155,7 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   'dispatch_preamble_undelivered',
   'question_not_found',
   'answer_conflict',
-  // A worker's permission prompt: only a person allows; OrcaVIP answers chat prompts only, while open.
+  // A worker's permission prompt: only a person allows; Orca answers chat prompts only, while open.
   'approval_requires_person',
   'approval_not_open',
   'approval_option_missing',
@@ -178,6 +179,7 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   AGENT_SKILL_NOT_SHAREABLE_CODE,
   AGENT_SKILL_SELECTOR_AMBIGUOUS_CODE,
   AGENT_SKILL_SELECTOR_NOT_FOUND_CODE,
+  AGENT_SKILL_SHARING_BLOCKED_BY_TEAM_CODE,
   AGENT_SKILL_SHARING_BUSY_CODE,
   AGENT_SKILL_BUNDLE_NAME_TAKEN_CODE,
   AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE,

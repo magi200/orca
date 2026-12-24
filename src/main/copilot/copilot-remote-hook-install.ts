@@ -10,7 +10,11 @@ import {
   writeHooksJsonRemote
 } from '../agent-hooks/installation/configuration/hooks-json-remote'
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
-import { COPILOT_EVENTS, getPosixManagedCommand } from './copilot-managed-hook-definitions'
+import {
+  COPILOT_CONFIG_KEYS,
+  COPILOT_HOOKS,
+  getPosixManagedCommand
+} from './copilot-managed-hook-definitions'
 import { getManagedScript } from './copilot-managed-script'
 
 function getRemoteManagedHookDefinition(command: string): HookDefinition {
@@ -22,8 +26,8 @@ export async function installCopilotHooksRemote(
   remoteHome: string
 ): Promise<AgentHookInstallStatus> {
   const home = remoteHome.replace(/\/$/, '')
-  const remoteConfigPath = `${home}/.copilot/hooks/orcavip.json`
-  const remoteScriptPath = `${home}/.orcavip/orcavip-hooks/copilot-hook.sh`
+  const remoteConfigPath = `${home}/.copilot/hooks/orca.json`
+  const remoteScriptPath = `${home}/.orca/agent-hooks/copilot-hook.sh`
 
   try {
     const config = await readHooksJsonRemote(sftp, remoteConfigPath)
@@ -33,30 +37,29 @@ export async function installCopilotHooksRemote(
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: false,
-        detail: 'Could not parse remote Copilot hooks/orcavip.json'
+        detail: 'Could not parse remote Copilot hooks/orca.json'
       }
     }
 
     const nextHooks = { ...config.hooks }
-    const managedEvents = new Set<string>(COPILOT_EVENTS)
     const isManagedCommand = createManagedCommandMatcher('copilot-hook.sh')
 
-    for (const [eventName, definitions] of Object.entries(nextHooks)) {
-      if (managedEvents.has(eventName) || !Array.isArray(definitions)) {
+    for (const [configKey, definitions] of Object.entries(nextHooks)) {
+      if (COPILOT_CONFIG_KEYS.has(configKey) || !Array.isArray(definitions)) {
         continue
       }
       const cleaned = removeManagedCommands(definitions, isManagedCommand)
       if (cleaned.length === 0) {
-        delete nextHooks[eventName]
+        delete nextHooks[configKey]
       } else {
-        nextHooks[eventName] = cleaned
+        nextHooks[configKey] = cleaned
       }
     }
 
-    for (const eventName of COPILOT_EVENTS) {
-      const current = Array.isArray(nextHooks[eventName]) ? nextHooks[eventName] : []
+    for (const { configKey, eventName } of COPILOT_HOOKS) {
+      const current = Array.isArray(nextHooks[configKey]) ? nextHooks[configKey] : []
       const cleaned = removeManagedCommands(current, isManagedCommand)
-      nextHooks[eventName] = [
+      nextHooks[configKey] = [
         ...cleaned,
         getRemoteManagedHookDefinition(getPosixManagedCommand(remoteScriptPath, eventName))
       ]

@@ -160,7 +160,6 @@ export function createTerminalTabCloseActions(
             s.lastTerminalInputAtByPaneKey,
             tabId
           )
-          // Same pane-key/tab match as removeSleepingAgentSessionsForTab, as delete operations.
           const sleepingDraft = recordDraft(s.sleepingAgentSessionsByPaneKey)
           if (retiresSession) {
             for (const [paneKey, record] of Object.entries(s.sleepingAgentSessionsByPaneKey)) {
@@ -286,7 +285,7 @@ export function createTerminalTabCloseActions(
         }
       }
       // Why only a user close: it is the explicit abandon. Other closes keep the drafts until their
-      // workspace is removed in OrcaVIP; drafts have no budget that retires them.
+      // workspace is removed in Orca; drafts have no budget that retires them.
       if (closeReason === 'user') {
         deleteNativeChatComposerDraftsForTab(tabId)
         dropNativeChatPendingAttachmentsForTab(tabId)

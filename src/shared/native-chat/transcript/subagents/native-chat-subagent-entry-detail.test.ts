@@ -1,16 +1,29 @@
 import { expect, it } from 'vitest'
-import { subagentMessageText, subagentRoleLabel } from './native-chat-subagent-entry-detail'
+import {
+  subagentGivenName,
+  subagentMessageText,
+  subagentRoleLabel
+} from './native-chat-subagent-entry-detail'
 
 it('drops the whole address of a link whose address contains parentheses', () => {
   expect(
     subagentMessageText(
-      'Updated [page.tsx](app/(marketing)/page.tsx), see [OrcaVIP](https://en.wikipedia.org/wiki/Orca_(disambiguation)).'
+      'Updated [page.tsx](app/(marketing)/page.tsx), see [Orca](https://en.wikipedia.org/wiki/Orca_(disambiguation)).'
     )
-  ).toBe('Updated page.tsx, see OrcaVIP.')
+  ).toBe('Updated page.tsx, see Orca.')
 })
 
 it('drops a ~~~ fence line with its info string, like a ``` one', () => {
   expect(subagentMessageText('Run:\n~~~bash\npnpm test\n~~~')).toBe('Run:\n\npnpm test')
+})
+
+it('names nothing for the host placeholder, keeps its ordinal, and leaves real names whole', () => {
+  expect(['subagent', 'Subagent', ' subagent 2 '].map(subagentGivenName)).toEqual(['', '', '2'])
+  expect(['github/issues', 'subagent row icon', 'subagents 2'].map(subagentGivenName)).toEqual([
+    'github/issues',
+    'subagent row icon',
+    'subagents 2'
+  ])
 })
 
 it('translates general-purpose role while leaving other roles and default unchanged', () => {

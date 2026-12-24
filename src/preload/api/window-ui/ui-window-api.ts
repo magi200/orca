@@ -6,6 +6,7 @@ import type {
   ReadClipboardPasteContentOptions
 } from '../../../shared/clipboard/clipboard-paste-content'
 import type { TitleBarOverlayColors } from '../../../shared/app-lifecycle/windows/title-bar-overlay-colors'
+import type { AppMenuSelectionAction } from '../../../shared/ui-chrome/app-menu-selection-action'
 import type {
   RichMarkdownContextMenuCommandPayload,
   RichMarkdownContextMenuTableTarget
@@ -42,7 +43,7 @@ export type UiWindowApi = {
     agentSessionAttachment?: AgentSessionAttachmentClipboardTarget
   }) => Promise<string>
   clipboardHasImage: () => Promise<boolean | null>
-  /** Only files inside OrcaVIP's paste folder count as kept. */
+  /** Only files inside Orca's paste folder count as kept. */
   restoreNativeChatPastes: (
     paths: string[]
   ) => Promise<{ path: string; kept: boolean; exists: boolean }[]>
@@ -57,7 +58,7 @@ export type UiWindowApi = {
   writeClipboardImage: (dataUrl: string) => Promise<void>
   performNativePaste: (options?: { mode?: 'paste' | 'paste-and-match-style' }) => void
   /** Reports native action dispatch, not clipboard delivery. */
-  performNativeSelectionAction: (action: 'copy' | 'select-all') => Promise<boolean>
+  performNativeSelectionAction: (action: AppMenuSelectionAction) => Promise<boolean>
   writeClipboardFile: (
     args:
       | {

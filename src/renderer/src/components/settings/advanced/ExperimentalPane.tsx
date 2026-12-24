@@ -8,6 +8,7 @@ import { matchesSettingsSearch } from '../search/settings-search'
 import {
   bunAotRuntimeSettingAvailable,
   getExperimentalSearchEntry,
+  macTerminalHostIdentitySettingAvailable,
   sharedCodexServersSettingAvailable,
   type OptInOnlyExperimentVisibility
 } from './experimental-search'
@@ -17,6 +18,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { AgentDashboardExperimentalSetting } from '../../dashboard/settings/AgentDashboardExperimentalSetting'
 import { EphemeralVmsExperimentalSetting } from '../virtual-machines/recipes/EphemeralVmsExperimentalSetting'
 import { BunAotRuntimeExperimentalSetting } from './BunAotRuntimeExperimentalSetting'
+import { MacTerminalHostIdentitySetting } from './MacTerminalHostIdentitySetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
@@ -70,6 +72,9 @@ export function ExperimentalPane({
   const showActivityCenter = matchesSettingsSearch(searchQuery, [
     getExperimentalSearchEntry().activityCenter
   ])
+  const showMacTerminalHostIdentity =
+    macTerminalHostIdentitySettingAvailable() &&
+    matchesSettingsSearch(searchQuery, [getExperimentalSearchEntry().macTerminalHostIdentity])
   const showSlackQuestionCards = matchesSettingsSearch(searchQuery, [
     getExperimentalSearchEntry().slackQuestionCards
   ])
@@ -172,7 +177,7 @@ export function ExperimentalPane({
                 <p className="text-xs text-muted-foreground">
                   {t(
                     'auto.components.settings.ExperimentalPane.agentHibernation.copy',
-                    'Stop idle background agent terminals after a delay. Reopen to resume supported sessions. Agents started by OrcaVIP keep their launch options. Others may use current defaults. Experimental.'
+                    'Stop idle background agent terminals after a delay. Reopen to resume supported sessions. Agents started by Orca keep their launch options. Others may use current defaults. Experimental.'
                   )}
                 </p>
               </div>
@@ -274,6 +279,10 @@ export function ExperimentalPane({
 
         {bunAotRuntimeSettingAvailable() ? (
           <BunAotRuntimeExperimentalSetting settings={settings} updateSettings={updateSettings} />
+        ) : null}
+
+        {showMacTerminalHostIdentity ? (
+          <MacTerminalHostIdentitySetting settings={settings} updateSettings={updateSettings} />
         ) : null}
 
         {showSlackQuestionCards ? (

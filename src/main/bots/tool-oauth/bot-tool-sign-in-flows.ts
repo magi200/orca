@@ -1,18 +1,17 @@
-// Connect for a tool OrcaVIP signs in to: OrcaVIP's own page on 127.0.0.1 waits for the browser, one
+// Connect for a tool Orca signs in to: Orca's own page on 127.0.0.1 waits for the browser, one
 // attempt per bot and tool at a time, and says "Signed in" only once the tokens are stored.
 import { resolve } from 'node:path'
-import type {
-  BotToolSignInFailure,
-  BotToolSignInProblem,
-  BotToolSignInProgress
+import {
+  botToolSignInPastedQuery,
+  type BotToolSignInFailure,
+  type BotToolSignInProblem,
+  type BotToolSignInProgress
 } from '../../../shared/bot-tool-sign-in'
+import { BotFailureError } from '../../../shared/bots/bot-failure-copy'
 import { commitBotToolOAuth, readBotToolOAuth } from '../bot-tool-credentials'
 import { onBotToolCredentialEnded } from '../bot-tool-credential-ended'
 import { serveLoopbackCallback } from '../../orca-profiles/cloud-auth/loopback-callback'
-import {
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
-} from '../../orca-profiles/cloud-auth/profile-cloud-callback-page'
+import { orcaCallbackReceivedPage } from '../../orca-profiles/cloud-auth/profile-cloud-callback-page'
 import {
   ATTEMPT_TTL_MS,
   BotToolSignInError,
@@ -23,6 +22,7 @@ import {
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import { beginBotToolSignIn, type BotToolSignInAttempt } from './bot-tool-oauth-sign-in'
+import { botToolSignInOutcomePage } from './bot-tool-sign-in-callback-page'
 import { getBotToolSignInBrowser, setBotToolSignInBrowser } from './bot-tool-sign-in-browser-slot'
 
 export { setBotToolSignInBrowser }
@@ -34,6 +34,11 @@ export type BotToolSignInFlow = {
   progress: BotToolSignInProgress
   /** The code exchange is running: the commit it makes ends the old sign-in, not this attempt. */
   completing: boolean
+  /** The attempt this host's listener waits for; `finish` takes a pasted return in its place. */
+  served?: {
+    attempt: BotToolSignInAttempt
+    finish: (query: URLSearchParams) => Promise<BotToolSignInFailure | null>
+  }
 }
 
 // The latest Connect per bot and tool, kept after it ends so a row can show how it went.
@@ -78,23 +83,6 @@ export const failureOf = (error: unknown): BotToolSignInFailure => {
   return Object.values(FLOW_ERRORS).find((code) => code === message) ?? 'unavailable'
 }
 
-function failedLine(failure: BotToolSignInFailure): string {
-  const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
-  if (failure === 'denied') {
-    return translate(
-      'bots.toolOauth.callback.denied',
-      'Access wasn’t allowed. You can close this tab.'
-    )
-  }
-  if (failure === 'expired') {
-    return translate(
-      'bots.toolOauth.callback.expired',
-      'This sign-in expired. Start again in OrcaVIP.'
-    )
-  }
-  return translate('auth.callback.returnAndTryAgain', 'Return to OrcaVIP and try again.')
-}
-
 /**
  * Spends `attempt` on a returned query, marking `flow` as exchanging meanwhile (its commit ends the
  * old sign-in, not this attempt). Resolves with why it failed, or null once the tokens are stored.
@@ -117,25 +105,6 @@ export async function completeFlowSignIn(
   } finally {
     flow.completing = false
   }
-}
-
-/** The page's second part, after the exchange: "Signed in" only once the tokens are stored. */
-function outcomePage(failure: BotToolSignInFailure | null): string {
-  const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
-  return failure
-    ? orcaCallbackOutcome({
-        ok: false,
-        heading: translate('auth.callback.couldNotSignIn', 'Couldn’t sign in'),
-        line: failedLine(failure)
-      })
-    : orcaCallbackOutcome({
-        ok: true,
-        heading: translate('bots.toolApp.signedIn', 'Signed in'),
-        line: translate(
-          'auth.callback.closeTabReturnOrca',
-          'You can close this tab and return to OrcaVIP.'
-        )
-      })
 }
 
 /**
@@ -216,7 +185,7 @@ export const endedBy = (signal: AbortSignal): BotToolSignInFailure =>
 /**
  * Serves `flow`'s return on this host's 127.0.0.1 and begins its attempt for that address; answers
  * once the page is ready to open. The listener holds its page until `finish` settles, closes at the
- * deadline or when the flow ends, and never reserves its port as OrcaVIP's, so a page OrcaVIP's browser
+ * deadline or when the flow ends, and never reserves its port as Orca's, so a page Orca's browser
  * routes to this host from another device reaches it. Throws `BotToolSignInError`.
  */
 export async function serveFlowSignIn(
@@ -232,11 +201,12 @@ export async function serveFlowSignIn(
   const { signal } = flow.controller
   signal.addEventListener('abort', () => attempt?.cancel(), { once: true })
   const opened = Promise.withResolvers<BotToolSignInAttempt>()
+  const listening = new AbortController()
   const returned = serveLoopbackCallback<URLSearchParams>({
     path: BOT_TOOL_CALLBACK_PATH,
     timeoutMs: ATTEMPT_TTL_MS,
     errors: FLOW_ERRORS,
-    signal,
+    signal: AbortSignal.any([signal, listening.signal]),
     // Only this attempt's `state` is its return; any other hit ends nothing.
     read: (url) => {
       const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
@@ -246,24 +216,38 @@ export async function serveFlowSignIn(
             kind: 'stray',
             message: translate(
               'auth.callback.nothingToFinish',
-              'Nothing to finish here. Return to OrcaVIP.'
+              'Nothing to finish here. Return to Orca.'
             )
           }
     },
     successPage: {
       received: orcaCallbackReceivedPage(),
-      finish: async (query) => outcomePage(await finish(attempt!, query))
+      finish: async (query) => botToolSignInOutcomePage(await finish(attempt!, query))
     },
     onListening: async (port) => {
-      attempt = await beginFlowSignIn(key, flow, entry, botToolRedirectUri(port))
-      opened.resolve(attempt)
+      const begun = await beginFlowSignIn(key, flow, entry, botToolRedirectUri(port))
+      attempt = begun
+      flow.served = {
+        attempt: begun,
+        finish: (query) => {
+          // Not the flow's signal: that would cancel the exchange too.
+          listening.abort()
+          return finish(begun, query)
+        }
+      }
+      opened.resolve(begun)
     }
   })
-  returned.catch((error: unknown) => {
-    if (flow.progress.state !== 'done' && flow.progress.state !== 'failed') {
-      flow.progress = { state: 'failed', code: failureOf(error) }
-    }
-  })
+  void returned
+    .catch((error: unknown) => {
+      // A pasted return being exchanged reports its own outcome.
+      if (!flow.completing && flow.progress.state !== 'done' && flow.progress.state !== 'failed') {
+        flow.progress = { state: 'failed', code: failureOf(error) }
+      }
+    })
+    .finally(() => {
+      flow.served = undefined
+    })
   const ready = await Promise.race([opened.promise, returned.then(() => null)]).catch(
     (error: unknown) => {
       throw new BotToolSignInError(failureOf(error))
@@ -303,7 +287,32 @@ export async function connectBotToolSignIn(
   return { attemptId: attempt.id, authorizationOrigin: new URL(attempt.authorizationUrl).origin }
 }
 
-/** How the tool's latest Connect stands; idle when none ran since OrcaVIP started. */
+/**
+ * Finishes the sign-in this host's listener waits for, from the address a browser that couldn't
+ * reach it ended on. Throws `BotToolSignInError` or `BotFailureError`.
+ */
+export async function finishServedBotToolSignIn(
+  key: BotToolOAuthKey,
+  address: string
+): Promise<void> {
+  const flow = flows.get(flowKey(key))
+  const served = flow?.served
+  if (!flow || !served || flow.progress.state !== 'waiting' || flow.completing) {
+    throw new BotFailureError('toolSignInEnded')
+  }
+  const pasted = botToolSignInPastedQuery(address, served.attempt)
+  const query = pasted === null ? null : new URLSearchParams(pasted)
+  // `owns` also refuses a return that lost its code, so a mangled paste spends nothing.
+  if (!query || !served.attempt.owns(query)) {
+    throw new BotFailureError('toolSignInAddressWrong')
+  }
+  const failure = await served.finish(query)
+  if (failure) {
+    throw new BotToolSignInError(failure)
+  }
+}
+
+/** How the tool's latest Connect stands; idle when none ran since Orca started. */
 export function botToolSignInProgress(key: BotToolOAuthKey): BotToolSignInProgress {
   return flows.get(flowKey(key))?.progress ?? { state: 'idle' }
 }

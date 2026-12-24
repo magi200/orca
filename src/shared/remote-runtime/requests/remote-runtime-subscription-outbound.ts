@@ -50,7 +50,8 @@ export class RemoteRuntimeSubscriptionOutbound {
   }
 
   enqueueRequest(socket: WebSocket, frame: string): boolean {
-    return this.ensureRequestQueue(socket)?.enqueue(frame) ?? false
+    const result = this.ensureRequestQueue(socket)?.enqueueCancelable(frame)
+    return !!(result?.accepted || result?.attempted)
   }
 
   releaseQueues(): void {
@@ -99,7 +100,7 @@ export class RemoteRuntimeSubscriptionOutbound {
     this.options.fail(
       new RemoteRuntimeClientError(
         'remote_runtime_unavailable',
-        'Remote OrcaVIP runtime outbound memory admission failed; reconnecting.'
+        'Remote Orca runtime outbound memory admission failed; reconnecting.'
       )
     )
     return false
@@ -135,7 +136,7 @@ export class RemoteRuntimeSubscriptionOutbound {
           this.options.fail(
             new RemoteRuntimeClientError(
               'remote_runtime_unavailable',
-              'Remote OrcaVIP runtime send buffer overflow; reconnecting.'
+              'Remote Orca runtime send buffer overflow; reconnecting.'
             )
           ),
         ...this.options.binaryQueue,

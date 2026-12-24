@@ -1,4 +1,4 @@
-// The Slack mirror's calls to OrcaVIP Cloud, and what of a person's message they carry.
+// The Slack mirror's calls to Orca Cloud, and what of a person's message they carry.
 import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import * as z from 'zod'
@@ -15,6 +15,7 @@ import {
   type SlackMirrorPostBody,
   type SlackMirrorTypist
 } from '../../shared/connectors/connector-slack-mirror-contract'
+import { slackHtmlUploadBytes } from '../../shared/connectors/slack-html-upload'
 import type { ConnectorConversation } from '../../shared/connectors/connector-cloud-contract'
 import type { ConnectorResult } from '../connector-cloud/connector-cloud-request'
 import type { ConnectorTransport } from '../connector-cloud/connector-machine'
@@ -31,7 +32,7 @@ export function mirroringCloud(cloud: SlackMirrorCloud | null): SlackMirrorCloud
 
 // Every mirror route but the post itself answers 204 with no body.
 const NoContent = lazyZodSchema(() => z.undefined())
-// Bot and chat picks in OrcaVIP's own markup, `[Bot: Atlas](bot:id)`, read in Slack as their names.
+// Bot and chat picks in Orca's own markup, `[Bot: Atlas](bot:id)`, read in Slack as their names.
 const ORCA_MENTION = /\[([^\]\n]{1,200})\]\((?:bot|bot-chat):[^)\s]{1,400}\)/g
 
 /** The text and attachment paths of a person's message, as Slack gets them. */
@@ -151,12 +152,15 @@ export async function postSlackMirrorMessage(
     text,
     ...(staged.fileIds.length > 0 ? { files: staged.fileIds } : {}),
     author: {
-      orcaName: sliceAtCodeUnitLimit(message.orcaName, 80) || 'OrcaVIP',
+      orcaName: sliceAtCodeUnitLimit(message.orcaName, 80) || 'Orca',
       ...slackMirrorTypist(message.body)
     }
   }
   return slackMirrorCall(call, '', post, SlackMirrorPostResponse)
 }
+
+// Orca Cloud takes 1 MiB a request, and base64 makes a file a third larger.
+const HTML_MAX_BYTES = 768 * 1024
 
 async function stageFiles(
   call: SlackMirrorCall,
@@ -176,7 +180,10 @@ async function stageFiles(
       clientMessageId,
       fileId,
       conversation,
-      file: { name: sliceAtCodeUnitLimit(basename(path), 255), data: bytes.toString('base64') }
+      file: {
+        name: sliceAtCodeUnitLimit(basename(path), 255),
+        data: slackHtmlUploadBytes(basename(path), bytes, HTML_MAX_BYTES).toString('base64')
+      }
     }
     const staged = await slackMirrorCall(call, 'files', body)
     if (!staged.ok) {

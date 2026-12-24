@@ -4,7 +4,7 @@ import type { AgentJournalMessageItem } from '../../shared/agent-session/journal
 import { isStarterSoul } from '../../shared/bot-soul'
 import { isProposalSoul } from '../../shared/bots/bot-proposal'
 import type { BotHomeFilesystem } from './bot-home'
-import { BOT_APPEND_FIRST_RUN_RULES, BOT_FIRST_RUN_RULES } from './bot-preamble'
+import { botFirstRunRules } from './bot-preamble'
 import type { BotFirstRun } from './bot-turn-context-types'
 import type { BotTurnGiven } from './bot-turn-given'
 
@@ -21,13 +21,13 @@ export function carriesBotFirstRunRules(
 }
 
 /** Null outside first run. `soul`: SOUL.md as the turn read it; null when the read failed. The bot
- *  may write it only when it is confirmed missing or still as OrcaVIP seeded it. Any other file, or one
+ *  may write it only when it is confirmed missing or still as Orca seeded it. Any other file, or one
  *  that could not be read, may be the owner's and gets the append-only rule. */
 export async function botTurnFirstRunRules(
   fs: Partial<Pick<BotHomeFilesystem, 'fileMissing'>>,
   firstRun: Pick<BotFirstRun, 'active'>,
   sessionId: string,
-  entry: Pick<BotTurnGiven, 'botId' | 'folder'>,
+  entry: Pick<BotTurnGiven, 'botId' | 'folder' | 'orcaRules'>,
   soul: string | null
 ): Promise<string | null> {
   if (!firstRun.active(entry.botId, sessionId)) {
@@ -37,5 +37,5 @@ export async function botTurnFirstRunRules(
     soul === null
       ? (await fs.fileMissing?.(join(entry.folder, 'SOUL.md'))) === true
       : isStarterSoul(soul) || isProposalSoul(soul)
-  return writable ? BOT_FIRST_RUN_RULES : BOT_APPEND_FIRST_RUN_RULES
+  return botFirstRunRules(writable, entry.orcaRules.cliCommand)
 }

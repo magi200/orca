@@ -14,7 +14,7 @@ import {
   hasAiVaultSessionDragData,
   readAiVaultSessionDragData
 } from '@/lib/agent-session/resume/history/ai-vault-session-drag'
-import { buildAiVaultDropRepinStartup } from '@/lib/agent-session/resume/history/ai-vault-resume-command'
+import { buildAiVaultPreparedDropStartup } from '@/lib/agent-session/resume/history/ai-vault-resume-command'
 import { getAiVaultAgentProviderSession } from '../../../../../shared/ai-vault/resume/ai-vault-resume-startup'
 import { launchAiVaultSessionInNewTab } from '@/lib/agent-session/resume/history/launch-ai-vault-session'
 import { prepareAiVaultTerminalResumeRequest } from '@/lib/agent-session/resume/history/ai-vault-session-resume-preparation'
@@ -227,7 +227,7 @@ export default function AiVaultSessionDropLayer({
         toast.error(
           translate(
             'auto.components.tab.group.AiVaultSessionDropLayer.oldPayload',
-            'This session was dragged from an older OrcaVIP window. Resume it from Session History instead.'
+            'This session was dragged from an older Orca window. Resume it from Session History instead.'
           )
         )
         return true
@@ -243,11 +243,11 @@ export default function AiVaultSessionDropLayer({
         .then((result) => {
           const startup = result.useRealCodexHome
             ? payload.realHomeStartup
-            : result.substituteCodexHome
-              ? buildAiVaultDropRepinStartup({
+            : result.substituteCodexHome || result.installedAgentCommand
+              ? buildAiVaultPreparedDropStartup({
                   state: useAppStore.getState(),
                   payload,
-                  substituteCodexHome: result.substituteCodexHome,
+                  prepared: result,
                   worktreeId
                 })
               : payload
@@ -257,11 +257,11 @@ export default function AiVaultSessionDropLayer({
               result.substituteCodexHome
                 ? translate(
                     'auto.components.tab.group.AiVaultSessionDropLayer.legacyDragCannotRetarget',
-                    'This session was dragged from an older OrcaVIP window, so OrcaVIP cannot retarget it to the selected Codex account. Resume it from the Session History panel instead.'
+                    'This session was dragged from an older Orca window, so Orca cannot retarget it to the selected Codex account. Resume it from the Session History panel instead.'
                   )
                 : translate(
                     'auto.components.tab.group.AiVaultSessionDropLayer.legacyDragPrepareFailed',
-                    'OrcaVIP could not prepare this legacy Codex session. Retry resume.'
+                    'Orca could not prepare this legacy Codex session. Retry resume.'
                   )
             )
           }

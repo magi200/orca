@@ -11,6 +11,7 @@ import {
 } from '../../runtime/browser/installation/runtime-browser-commands-factory'
 import { ExternalChromiumBrowserProcess } from './chromium/external-chromium-browser-process'
 import type { ExternalChromiumLaunch } from './chromium/external-chromium-browser-session'
+import { windowsRegisteredInstallDirectories } from '../../windows/windows-registered-install-directories'
 import { resolveOrcadAgentBrowserBinary } from './orcad-agent-browser-binary'
 import { ElectronServeBrowserProcess } from './electron/electron-serve-browser-process'
 import { electronSidecarIdentity } from './electron/electron-sidecar-identity'
@@ -107,16 +108,17 @@ export function installedElectronCandidates(
   const joinPath = platform === 'win32' ? win32.join : posix.join
   if (platform === 'darwin') {
     return [
-      '/Applications/Orca.app/Contents/MacOS/OrcaVIP',
-      joinPath(homePath, 'Applications', 'Orca.app', 'Contents', 'MacOS', 'OrcaVIP')
+      '/Applications/Orca.app/Contents/MacOS/Orca',
+      joinPath(homePath, 'Applications', 'Orca.app', 'Contents', 'MacOS', 'Orca')
     ]
   }
   if (platform === 'win32') {
     return [
+      ...windowsRegisteredInstallDirectories().map((dir) => joinPath(dir, 'Orca.exe')),
       ...(environment.LOCALAPPDATA
-        ? [joinPath(environment.LOCALAPPDATA, 'Programs', 'OrcaVIP', 'OrcaVIP.exe')]
+        ? [joinPath(environment.LOCALAPPDATA, 'Programs', 'Orca', 'Orca.exe')]
         : []),
-      ...(environment.ProgramFiles ? [joinPath(environment.ProgramFiles, 'OrcaVIP', 'OrcaVIP.exe')] : [])
+      ...(environment.ProgramFiles ? [joinPath(environment.ProgramFiles, 'Orca', 'Orca.exe')] : [])
     ]
   }
   const servedAppImage = environment[ORCA_SERVE_APPIMAGE_ENV]
@@ -124,7 +126,7 @@ export function installedElectronCandidates(
     joinPath(homePath, '.local', 'bin', 'orca-ide'),
     '/usr/local/bin/orca-ide',
     '/usr/bin/orca-ide',
-    '/opt/OrcaVIP/orca-ide',
+    '/opt/Orca/orca-ide',
     // Last: hosts where an installer copy already works keep it.
     ...(servedAppImage && posix.isAbsolute(servedAppImage) ? [servedAppImage] : [])
   ]

@@ -15,7 +15,7 @@ import { agentSessionMessagePayload } from '../../../shared/agent-session/reques
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { selfSentRunReceipt, sendRunPromptKeptAtRestart } from './self-sent-run-restart-recovery'
 
-// OrcaVIP quit while a self-sent run's prompt waited for its agent to start: after the restart, the run finds
+// Orca quit while a self-sent run's prompt waited for its agent to start: after the restart, the run finds
 // its chat by the prompt's id and sends the kept prompt exactly once, however often recovery runs.
 let rig: QueuedMessageTestRig | null = null
 const live = new AbortController().signal
@@ -65,10 +65,11 @@ async function sendRunPrompt(chat: QueuedMessageTestRig): Promise<void> {
   expect(sent).toMatchObject({ ok: true })
 }
 
-/** OrcaVIP quit while the run's prompt waited for its agent to start. */
+/** Orca quit while the run's prompt waited for its agent to start. */
 async function quitBeforeTheAgentGotIt(): Promise<QueuedMessageTestRig> {
   const chat = await createQueuedMessageTestRig({
     starting: true,
+    restartable: true,
     probeOwner: async () => ({ outcome: 'pid-absent' })
   })
   rig = chat
@@ -114,7 +115,7 @@ it('sends a run prompt kept at restart once, straight from a cold start', async 
   })
 })
 
-it('never sends a kept prompt once OrcaVIP is quitting', async () => {
+it('never sends a kept prompt once Orca is quitting', async () => {
   const chat = await quitBeforeTheAgentGotIt()
   const quitting = new AbortController()
   quitting.abort()
@@ -136,7 +137,7 @@ it('leaves a prompt queued behind a running turn to the queue, and still finds i
   expect(await sendsOf(rig)).toEqual([])
 })
 
-/** Restarts again, as OrcaVIP does after the person acted on the kept prompt. */
+/** Restarts again, as Orca does after the person acted on the kept prompt. */
 async function restartAgain(chat: QueuedMessageTestRig): Promise<void> {
   await chat.crashRestartHostFromDisk()
   setStructuredAgentSessionHost(chat.host)
@@ -175,9 +176,12 @@ it('never resends a kept prompt whose chat the person closed after recovery sent
 
 it('never sends a kept prompt while a Stop of a later turn holds the queue', async () => {
   const chat = await quitBeforeTheAgentGotIt()
-  chat.holdNextStart()
+  const releaseStart = chat.holdNextStart()
   await chat.send('something else').result
   expect(await chat.stop()).toMatchObject({ ok: true })
   await sendRunPromptKeptAtRestart(runtimeOf(chat), run, live)
-  expect(await sendsOf(chat)).toEqual([])
+  const sends = await sendsOf(chat)
+  // Teardown waits for a held start.
+  releaseStart()
+  expect(sends).toEqual([])
 })

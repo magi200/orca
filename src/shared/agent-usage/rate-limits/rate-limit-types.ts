@@ -80,6 +80,8 @@ export type UsageRateLimitFailureKind =
   | 'rate-limited'
   | 'cli-unavailable'
   | 'usage-unavailable'
+  /** Muse: signed in, but nothing was used in the current window, so there is no reading. */
+  | 'usage-not-reported'
   | 'unknown'
 
 /** Renderer-only: why a provider set up on this device shows no usage under the owning host. */
@@ -231,7 +233,7 @@ export type AntigravityAccountUsage = {
   /** The name the user gave this account; the email stays its sign-in identity. */
   displayName?: string
   active: boolean
-  /** True when OrcaVIP selected this account for launches (even if a running agy temporarily wrote another login). */
+  /** True when Orca selected this account for launches (even if a running agy temporarily wrote another login). */
   selected?: boolean
   rateLimits: ProviderRateLimits | null
 }
@@ -334,7 +336,7 @@ export type AttributedProviderUsage = {
   reading: ProviderRateLimits | null
 }
 
-/** Providers a runtime-target read covers; Copilot has no OrcaVIP-selected account, so it is always the System default. */
+/** Providers a runtime-target read covers; Copilot has no Orca-selected account, so it is always the System default. */
 export type TargetUsageReadProvider = RuntimeTargetUsageProvider | 'copilot'
 
 /** One runtime target's selected-account usage; a provider is absent when its account is unknown. */

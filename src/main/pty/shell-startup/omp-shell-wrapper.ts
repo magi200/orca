@@ -1,4 +1,4 @@
-// Typed OMP needs OrcaVIP's status extension explicitly; preserve PI_CODING_AGENT_DIR as the user's mutable auth/config/session home.
+// Typed OMP needs Orca's status extension explicitly; preserve PI_CODING_AGENT_DIR as the user's mutable auth/config/session home.
 
 const OMP_SUBCOMMANDS = [
   '__complete',
@@ -37,7 +37,7 @@ const OMP_SUBCOMMANDS = [
 
 export function getPosixOmpShellWrapper(): string {
   const subcommands = OMP_SUBCOMMANDS.map((value) => `'${value}'`).join('|')
-  return `# Why: OMP does not auto-load OrcaVIP's managed status extension; wrap only
+  return `# Why: OMP does not auto-load Orca's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
 __orca_omp_should_skip_extension() {
@@ -80,11 +80,11 @@ __orca_omp() {
     # Why: a restored shell can retain the deleted directory inode after its path is recreated.
     (
       if [[ -z "$__orca_logical_cwd" ]]; then
-        printf 'OrcaVIP: OMP cannot start because no terminal working directory is available. Open a new terminal in an existing directory.\\n' >&2
+        printf 'Orca: OMP cannot start because no terminal working directory is available. Open a new terminal in an existing directory.\\n' >&2
         return 1
       fi
       if ! builtin cd -P -- "$__orca_logical_cwd" 2>/dev/null; then
-        printf 'OrcaVIP: OMP cannot access the terminal working directory "%s". Open a new terminal in an existing directory.\\n' "$__orca_logical_cwd" >&2
+        printf 'Orca: OMP cannot access the terminal working directory "%s". Open a new terminal in an existing directory.\\n' "$__orca_logical_cwd" >&2
         return 1
       fi
       __orca_omp_invoke "$__orca_use_extension" "$@"
@@ -101,39 +101,31 @@ fi
 `
 }
 
+/** Compact: shares the pane's command line with the startup command (powershell-osc133-bootstrap.ts). */
 export function getPowerShellOmpShellWrapper(): string {
-  const subcommands = OMP_SUBCOMMANDS.map((value) => `'${value}'`).join(', ')
-  return `# Why: OMP does not auto-load OrcaVIP's managed status extension; wrap only
+  const skip = ['help', '--help', '-h', '--version', '-v', ...OMP_SUBCOMMANDS].join(' ')
+  return `# Why: OMP does not auto-load Orca's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
-function Global:__OrcaOmpShouldSkipExtension {
-    param([string]$Name)
-    $skip = @("help", "--help", "-h", "--version", "-v") + @(${subcommands})
-    return $skip -contains $Name
-}
 if ($env:ORCA_OMP_STATUS_EXTENSION) {
     function Global:omp {
-        $orcaUseExtension = -not (__OrcaOmpShouldSkipExtension -Name ([string]($args[0])))
-        $orcaStatus = 0
-        $orcaCommand = Get-Command omp -CommandType Application,ExternalScript -ErrorAction SilentlyContinue | Select-Object -First 1
+        $orcaExt = $env:ORCA_OMP_STATUS_EXTENSION
+        $orcaCommand = Get-Command omp -CommandType Application,ExternalScript -ea 0 | Select-Object -First 1
         if (-not $orcaCommand) {
             Write-Error "omp executable not found"
-            $orcaStatus = 127
-        } elseif ($orcaUseExtension -and $env:ORCA_OMP_STATUS_EXTENSION -and
-            (Test-Path -LiteralPath $env:ORCA_OMP_STATUS_EXTENSION)) {
-            if ($args.Count -gt 0 -and $args[0] -eq "launch") {
-                $orcaLaunchArgs = @($args | Select-Object -Skip 1)
-                & $orcaCommand.Source launch --extension $env:ORCA_OMP_STATUS_EXTENSION @orcaLaunchArgs
-            } else {
-                & $orcaCommand.Source --extension $env:ORCA_OMP_STATUS_EXTENSION @args
-            }
-            $orcaStatus = $LASTEXITCODE
-        } else {
-            & $orcaCommand.Source @args
-            $orcaStatus = $LASTEXITCODE
+            $global:LASTEXITCODE = 127
+            return
         }
-
-        $global:LASTEXITCODE = $orcaStatus
+        if ('${skip}'.Split(' ') -contains [string]$args[0] -or
+            -not $orcaExt -or -not (Test-Path -LiteralPath $orcaExt)) {
+            & $orcaCommand.Source @args
+        } elseif ($args[0] -eq "launch") {
+            $orcaLaunchArgs = @($args | Select-Object -Skip 1)
+            & $orcaCommand.Source launch --extension $orcaExt @orcaLaunchArgs
+        } else {
+            & $orcaCommand.Source --extension $orcaExt @args
+        }
+        $global:LASTEXITCODE = $LASTEXITCODE
     }
 }
 `

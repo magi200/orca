@@ -31,7 +31,7 @@ export type BrowserManagerSettings = {
   floatingWorkspaceShortcutsActive?: boolean
 }
 
-/** A link a headless serve page asked to open as an OrcaVIP tab beside it. */
+/** A link a headless serve page asked to open as an Orca tab beside it. */
 export type OffscreenBrowserTabOpenRequest = {
   worktreeId: string
   profileId: string | null
@@ -251,7 +251,7 @@ export abstract class BrowserManagerState extends BrowserManagerViewportScrollSt
     this.certificateTrustController?.removeSessionRequestGuard(session)
   }
 
-  /** OrcaVIP's shortcut overrides; extension commands yield to every OrcaVIP shortcut. */
+  /** Orca's shortcut overrides; extension commands yield to every Orca shortcut. */
   getKeybindingOverrides(): KeybindingOverrides | undefined {
     return this.settingsResolver?.().keybindings
   }
@@ -266,7 +266,7 @@ export abstract class BrowserManagerState extends BrowserManagerViewportScrollSt
       this.cdpUserAgentOverrideStateByGuestId.delete(guest.id)
       const browserTabId = this.tabIdByWebContentsId.get(guest.id)
       if (browserTabId) {
-        this.recordAppliedViewportOverride(browserTabId, guest.id, null)
+        this.recordDetachedViewport(browserTabId, guest)
       }
       this.invalidateGuestMemoryProtection(guest)
     }

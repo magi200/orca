@@ -36,6 +36,7 @@ export function renderAppearanceSettingsSection(
           terminalFontSuggestions={model.terminalFontSuggestions}
           onRequestFontSuggestions={interactions.requestFontSuggestions}
           systemPrefersDark={model.systemPrefersDark}
+          sidebarAppearanceInSettings={navigation.sidebarAppearanceInSettings}
           terminalConfigImport={model.terminalConfigImport}
           warpThemes={model.warpThemes}
           hostScope={model.settingsHostScope}
@@ -182,7 +183,7 @@ export function renderStatsSettingsSection(
       title={t('auto.components.settings.Settings.084f34826d', 'Stats & usage')}
       description={t(
         'auto.components.settings.Settings.8acf3f22e0',
-        'OrcaVIP stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
+        'Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
       )}
       searchEntries={navigation.getSectionSearchEntries('stats')}
     >

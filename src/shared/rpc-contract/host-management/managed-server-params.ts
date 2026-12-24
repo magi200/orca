@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { requiredString } from '../rpc-param-primitives'
 
-/** A managed OrcaVIP server on this host, by environment name or id. */
+/** A managed Orca server on this host, by environment name or id. */
 export const ManagedServerSelector = lazyZodSchema(() =>
   z.object({
     selector: requiredString('Missing required --environment')
@@ -34,7 +34,8 @@ export const ManagedServerUpdate = lazyZodSchema(() =>
     pastLiveTerminals: z
       .object({
         incumbentVersion: z.string().nullable(),
-        uncounted: z.literal(true).optional()
+        uncounted: z.literal(true).optional(),
+        legacyChatHandoff: z.literal(true).optional()
       })
       .optional()
   })

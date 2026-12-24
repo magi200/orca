@@ -12,6 +12,8 @@ export type ContrastRule = {
   noWorseThanOver?: boolean
   /** Also dropped when the theme omitted the surface, which then follows this token. */
   surfaceSource?: string
+  /** Skipped when the theme sets this token, which then paints instead of `text`. */
+  unlessSet?: string
 }
 
 export const MIN_TEXT_CONTRAST = 4.5
@@ -99,7 +101,12 @@ const CONTRAST_RULE_DEFINITIONS: readonly ContrastRule[] = [
   // inline code, so the link color paints on it as well.
   ...[[], ['--chat-user-message']].flatMap((under) => [
     chatPair('--chat-inline-code', '--chat-inline-code-foreground', undefined, under),
-    chatPair('--chat-inline-code', '--chat-link', ['--chat-inline-code'], under)
+    chatPair('--chat-inline-code', '--chat-link', ['--chat-inline-code'], under),
+    // Code inside bold text takes the bold color unless the theme colors inline code.
+    {
+      ...chatPair('--chat-inline-code', '--chat-bold-foreground', ['--chat-inline-code'], under),
+      unlessSet: '--chat-inline-code-foreground'
+    }
   ]),
   // Code blocks paint code text; tool output and diffs paint the dimmer body text.
   chatPair('--chat-code-block', '--chat-code-foreground', ['--chat-code-block']),
@@ -138,14 +145,14 @@ export const CONTRAST_RULES = CONTRAST_RULE_DEFINITIONS.map((rule) => ({
   ...rule,
   dropped: rule.drop ?? [rule.surface, rule.text]
 }))
-// Why 2:1, not WCAG's 3:1: OrcaVIP's own light ring is 2.6:1; the goal is a ring that never vanishes.
+// Why 2:1, not WCAG's 3:1: Orca's own light ring is 2.6:1; the goal is a ring that never vanishes.
 export const RINGS: readonly (readonly [string, string])[] = [
   ['--ring', '--background'],
   ['--sidebar-ring', '--sidebar'],
   ['--worktree-sidebar-ring', '--worktree-sidebar']
 ]
 export const MIN_RING_CONTRAST = 2
-// Why a floor, not opaque: OrcaVIP's own dark borders are 7% white; 0 or near-0 alpha hides them.
+// Why a floor, not opaque: Orca's own dark borders are 7% white; 0 or near-0 alpha hides them.
 export const BORDERS = [
   '--border',
   '--floating-border',

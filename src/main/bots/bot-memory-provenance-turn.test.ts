@@ -17,7 +17,7 @@ describe('where memories came from', () => {
     const chat = conversation('s1')
     await chat.started()
     write('- 2026-10-31 deploys at noon\n- 2026-10-01 owner fact\n')
-    await chat.ended(said('[OrcaVIP event]', { memorySource: 'Webhook deploys' }), edits('x'))
+    await chat.ended(said('[Orca event]', { memorySource: 'Webhook deploys' }), edits('x'))
 
     expect(read()).toBe(
       '- 2026-10-31 deploys at noon · from: Webhook deploys\n- 2026-10-01 owner fact\n'
@@ -333,7 +333,7 @@ describe('where memories came from', () => {
   })
 
   it('matches Windows paths regardless of case/slash and excludes retained or later-removed facts', () => {
-    const folder = 'C:\\Users\\alice\\.orcavip\\bots\\scout'
+    const folder = 'C:\\Users\\alice\\.orca\\bots\\scout'
     const mem = `${folder}\\MEMORY.md`
     const proved = (bodies: ReturnType<typeof tool>[], from: string, to: string) =>
       wroteMemoryFacts(
@@ -350,7 +350,7 @@ describe('where memories came from', () => {
       )
     const editAt = (file_path: string, new_string = '- win fact', old_string?: string) =>
       tool('Edit', { file_path, new_string, ...(old_string ? { old_string } : {}) })
-    const win = editAt('c:/Users/alice/.orcavip/bots/scout/memory.md')
+    const win = editAt('c:/Users/alice/.orca/bots/scout/memory.md')
     expect(writesHomeFile(win, folder, 'MEMORY.md')).toBe(true)
     expect(writesHomeFile(editAt('C:\\Users\\alice\\other\\MEMORY.md'), folder, 'MEMORY.md')).toBe(
       false

@@ -34,6 +34,8 @@ export type NativeChatPickerItem =
       name: string
       token: string
       description: string | null
+      /** Provider-reported label shown and searchable next to the technical name. */
+      displayName?: string
       /** How the session says the skill is invoked, e.g. `<target>`. */
       argumentHint?: string
       sources: { sourceKind: SkillSourceKind; skillFilePath: string }[]
@@ -114,7 +116,7 @@ export function buildNativeChatPickerItems(
         (sharedSigil && command.kindUnspecified && skillNames.has(command.name))
       )
   )
-  // OrcaVIP runs its own rows whatever the skills are called, so a namesake skill keeps its row.
+  // Orca runs its own rows whatever the skills are called, so a namesake skill keeps its row.
   const commandNames = new Set(
     resolvedCommands.filter((command) => !command.orcaOwned).map((command) => command.name)
   )

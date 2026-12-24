@@ -3,7 +3,7 @@ import {
   sessionWorkerIsRunning,
   type OrchestrationSessionWorkerState
 } from '../../shared/orchestration-session-workers'
-import { BOT_ORCA_CLI } from './bot-preamble'
+import { BOT_ORCA_CLI } from './bot-orca-cli-command'
 import {
   quotePosixDoubleQuotedUnlessPlain,
   quotePosixShellUnlessPlain
@@ -19,16 +19,19 @@ const STATE_WORDS: Record<OrchestrationSessionWorkerState, string> = {
   unverifiable: 'out of contact'
 }
 
-/** One line, at most 120 characters; nothing in it reads as OrcaVIP's own brackets, quotes or code. */
+/** One line, at most 120 characters; nothing in it reads as Orca's own brackets, quotes or code. */
 export function cleanBotWorkText(text: string): string {
   return sliceAtCodeUnitLimit(text.replace(/[[\]`"\s]+/g, ' ').trim(), 120)
 }
 
-export function botWorkTurnNote({ row, worker, workspace }: BotWorkCheck): string {
+export function botWorkTurnNote(
+  { row, worker, workspace }: BotWorkCheck,
+  cliCommand: string = BOT_ORCA_CLI
+): string {
   const send = (dispatchId: string) =>
-    `\`${BOT_ORCA_CLI} orchestration send --to dispatch:${dispatchId}\``
+    `\`${cliCommand} orchestration send --to dispatch:${dispatchId}\``
   if (!worker) {
-    return `[OrcaVIP: this conversation's worker is dispatch:${row.dispatchId}, whose state can't be read now. Send code follow-ups on its work to it with ${send(row.dispatchId)} rather than starting a second worker; handle quick questions or small, clear local file edits/renames yourself; a new, unrelated code task may start a new worker.]`
+    return `[Orca: this conversation's worker is dispatch:${row.dispatchId}, whose state can't be read now. Unless \`SOUL.md\` has you do code work yourself, send code follow-ups on its work to it with ${send(row.dispatchId)} rather than starting a second worker; handle quick questions or small, clear local file edits/renames yourself; a new, unrelated code task may start a new worker.]`
   }
   const where = workspace ? ` in ${cleanBotWorkText(workspace.name)}` : ''
   const on = worker.hostName ? ` on ${cleanBotWorkText(worker.hostName)}` : ''
@@ -38,7 +41,7 @@ export function botWorkTurnNote({ row, worker, workspace }: BotWorkCheck): strin
     const worktree = worker.worktreeId
       ? ` --worktree ${quotePosixShellUnlessPlain(`id:${worker.worktreeId}`)}`
       : ''
-    return `[OrcaVIP: this conversation's worker was ${who}. Its server takes no follow-ups for it, so for code follow-ups start a new worker in its workspace: \`${BOT_ORCA_CLI} orchestration worker-start --on ${quotePosixDoubleQuotedUnlessPlain(cleanBotWorkText(worker.hostName ?? worker.host))}${worktree} --spec '...'\`.]`
+    return `[Orca: this conversation's worker was ${who}. Its server takes no follow-ups for it. Unless \`SOUL.md\` has you do code work yourself, start a new worker in its workspace for code follow-ups: \`${cliCommand} orchestration worker-start --on ${quotePosixDoubleQuotedUnlessPlain(cleanBotWorkText(worker.hostName ?? worker.host))}${worktree} --spec '...'\`.]`
   }
-  return `[OrcaVIP: this conversation's worker is ${who}. Send code follow-ups on its work to it with ${send(worker.dispatchId)} rather than starting a second worker; handle quick questions or small, clear local file edits/renames yourself without messaging it (unless it is actively editing those exact files or you are asked to tell it); a new, unrelated code task may start a new worker.]`
+  return `[Orca: this conversation's worker is ${who}. Unless \`SOUL.md\` has you do code work yourself, send code follow-ups on its work to it with ${send(worker.dispatchId)} rather than starting a second worker; handle quick questions or small, clear local file edits/renames yourself without messaging it (unless it is actively editing those exact files or you are asked to tell it); a new, unrelated code task may start a new worker.]`
 }

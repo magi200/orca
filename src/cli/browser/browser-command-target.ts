@@ -58,7 +58,7 @@ async function getEnforceableExpectUrl(
   if (!capabilities?.includes(requiredCapability)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP runtime cannot check --expect-url yet. Update OrcaVIP on it or drop the flag.'
+      'This Orca runtime cannot check --expect-url yet. Update Orca on it or drop the flag.'
     )
   }
   return expectUrl
@@ -84,7 +84,7 @@ export async function getScopedBrowserWorktreeSelector(
       'This browser command names no workspace or page, so it would act on the tab the user is looking at. Nothing was sent.',
       {
         nextSteps: [
-          `Run it from your workspace folder or pass --worktree <selector>; page commands also take --page <browserPageId> from \`orca tab list${localPin} --json\`.`
+          `Run it from your workspace folder or pass --worktree <selector>; page commands also take --page <browserPageId> from \`orca browser tab list${localPin} --json\`.`
         ]
       }
     )
@@ -99,7 +99,7 @@ export async function getScopedBrowserWorktreeSelector(
       'Remote browser commands need --page <browserPageId> or a server-side --worktree <selector> (not `all`); without one they would act on the tab the user is looking at. Nothing was sent.',
       {
         nextSteps: [
-          `Find the page with \`orca tab list${remote} --json\` and pass its browserPageId as --page.`
+          `Find the page with \`orca browser tab list${remote} --json\` and pass its browserPageId as --page.`
         ]
       }
     )

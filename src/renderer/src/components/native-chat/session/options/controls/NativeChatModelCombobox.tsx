@@ -40,7 +40,7 @@ type NativeChatModelComboboxProps = {
   busy: boolean
   /** Called for every pick, the current model too; the caller decides whether it writes. The list stays as it is. */
   onSelect: (value: string) => void
-  /** The chat host's own CLI, too old for models on OrcaVIP's list. */
+  /** The chat host's own CLI, too old for models on Orca's list. */
   cliUpdate?: SessionOptionsCliUpdate
   /** Override search placeholder, e.g. "Search Claude models…" inside the many-harness switcher. */
   placeholder?: string
@@ -166,14 +166,14 @@ export function NativeChatModelCombobox({
               {/* One keyed array, so a row moving between sections keeps its highlight. */}
               {[
                 ...sections.rows.map(renderChoice),
-                ...(sections.legacy?.rows ?? []).map(renderChoice),
                 <AgentPickerLegacyModelsToggle
                   key="legacy-toggle"
                   total={sections.legacy?.count ?? 0}
                   expanded={legacyExpanded}
                   selection="palette"
                   onToggle={toggleLegacy}
-                />
+                />,
+                ...(sections.legacy?.rows ?? []).map(renderChoice)
               ]}
             </CommandGroup>
           </NativeChatSessionOptionWriteGroup>

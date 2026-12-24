@@ -24,6 +24,7 @@ import {
   commandTurnsOf,
   isStructuredAgentSessionCommandEntry,
   isStructuredAgentSessionCommandRow,
+  structuredAgentSessionCommandTurnItemIds,
   type AgentJournalBodyLookup
 } from './structured-agent-session-command-entry'
 import type { NativeChatBlock } from '../../native-chat/native-chat-types'
@@ -200,7 +201,7 @@ export function latestStructuredAgentSessionPrompt(
   if (!item || body?.kind !== 'message') {
     return ''
   }
-  // OrcaVIP's kickoff to a new bot is not the owner's words; a hand-over's goal is.
+  // Orca's kickoff to a new bot is not the owner's words; a hand-over's goal is.
   if (body.origin === 'bot-created') {
     return BOT_CREATED_STATUS_LABEL
   }
@@ -242,10 +243,15 @@ export function latestStructuredAgentSessionFailure(
     )
     return readAgentSessionFailureFact(submission?.rejection)
   }
+  const commandTurns = structuredAgentSessionCommandTurnItemIds(items)
   for (let index = items.length - 1; index >= 0; index -= 1) {
     const item = items[index]
     const body = item?.body
-    if (!item || !isRootAgentJournalItem(item)) {
+    if (
+      !item ||
+      !isRootAgentJournalItem(item) ||
+      isStructuredAgentSessionCommandRow(item, commandTurns)
+    ) {
       continue
     }
     if (body?.kind === 'message' && body.role === 'user') {

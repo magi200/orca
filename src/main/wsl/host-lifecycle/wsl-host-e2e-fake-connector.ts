@@ -85,7 +85,7 @@ export function createFakeWslHostConnector(
   ): Promise<WslOrcadConnection> => {
     // Same guard as the real connector: nothing starts for a host that is gone.
     if (!(await options.isKnownDistro(distro))) {
-      throw new Error(`${distro} is no longer a WSL host; OrcaVIP will not start anything for it.`)
+      throw new Error(`${distro} is no longer a WSL host; Orca will not start anything for it.`)
     }
     if (isStopped(distro)) {
       if (intent?.noBoot || !config.distrosFile) {
@@ -138,6 +138,7 @@ export function createFakeWslHostConnector(
     connect,
     get: (distro) => active.get(key(distro)) ?? null,
     isReachable: async (distro) => !isStopped(distro) && active.has(key(distro)),
+    isConnecting: () => false,
     isSettling: () => false,
     // A running fake distro's missing server is reachable by a reconnect; a stopped one's bridge is gone.
     reachability: async (distro) => {

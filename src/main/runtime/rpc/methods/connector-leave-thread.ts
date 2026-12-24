@@ -1,6 +1,6 @@
 // `orca bot reply --leave-thread`: the calling bot stops being woken in the Slack thread its chat
-// answers, until someone @mentions it. OrcaVIP decides which bot, which thread and whether this turn
-// may, from its own records; the agent names nothing. The thread is then owed OrcaVIP's own
+// answers, until someone @mentions it. Orca decides which bot, which thread and whether this turn
+// may, from its own records; the agent names nothing. The thread is then owed Orca's own
 // confirmation, saved with the mute, which the turn's end posts.
 import type { SlackPlace } from '../../../../shared/connectors/external-conversation-link'
 import { ConnectorLeaveThread } from '../../../../shared/rpc-contract/connectors/connector-params'
@@ -19,7 +19,7 @@ import {
 } from '../../../connector-cloud/connector-thread-mute-saves'
 import { chatPaneKey } from '../../../external-conversations/external-conversation-chat'
 import {
-  isLarkGroupThread,
+  isKnownLarkGroupThread,
   isTelegramGroupThread,
   parseDiscordGuildThread
 } from '../../../external-conversations/external-conversation-leave-eligibility'
@@ -48,7 +48,7 @@ export const CONNECTOR_LEAVE_THREAD_METHOD = defineMethod({
   handler: async ({ sessionId }, context) => {
     const { runtime } = context
     const bot = runtime.bots.enabled() ? botOfSession(runtime.bots, sessionId) : null
-    // Only the chat itself, as OrcaVIP verified the caller: never one chat leaving for another.
+    // Only the chat itself, as Orca verified the caller: never one chat leaving for another.
     const caller = sessionCallerOf(context.orchestrationCaller)?.sessionId
     if (!bot || caller === undefined || !sameSession(caller, sessionId)) {
       throw new ConnectorActError(
@@ -81,7 +81,7 @@ export const CONNECTOR_LEAVE_THREAD_METHOD = defineMethod({
         : key.source === 'discord'
           ? parseDiscordGuildThread(key) !== null
           : key.source === 'lark'
-            ? isLarkGroupThread(key)
+            ? isKnownLarkGroupThread(key, runtime.larkHost?.stateStore)
             : key.source === 'telegram' && isTelegramGroupThread(key)
     if (!allowedThread || !thread || thread === 'not_bot' || thread.botId !== bot.id) {
       throw new ConnectorActError('not_a_thread', NOT_A_THREAD)

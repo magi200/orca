@@ -1,16 +1,23 @@
-import type { AgentStatusState } from '../agent-status/contracts/agent-status-types'
+import type {
+  AgentStatusState,
+  AgentWorkingMode
+} from '../agent-status/contracts/agent-status-types'
 import type { RuntimeListingHostScope } from '../execution-host/runtime-listing-host-scope'
 
 export type AgentConversationKind = 'chat' | 'terminal'
 
 /** One open agent, chat or terminal, as `orca agent list` shows it. */
 export type AgentConversationRow = {
-  /** The conversation's OrcaVIP session ID (a chat's /clear root); null for a terminal agent the
+  /** The conversation's Orca session ID (a chat's /clear root); null for a terminal agent the
    *  host has not named yet, which no command can address by ID. */
   orcaSessionId: string | null
   kind: AgentConversationKind
   agent: string | null
   state: AgentStatusState
+  /** The lead agent's state, even when background work keeps the combined state working. */
+  mainAgentState?: AgentStatusState
+  /** The host's working mode, when known. */
+  workingMode?: AgentWorkingMode
   worktreeId: string
   workspace: string
   /** The workspace's project, so two workspaces on one branch name tell apart. */

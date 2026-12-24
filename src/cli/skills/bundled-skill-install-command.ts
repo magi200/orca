@@ -1,8 +1,7 @@
 import { homedir } from 'node:os'
 import { realpath } from 'node:fs/promises'
 import type { CommandHandler } from '../dispatch/dispatch'
-import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
-import { isLocalEnvironmentSelector } from '../hosts/local-environment-selector'
+import { rejectNonlocalSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { getPresentNonBlankRepeatedStringFlag } from '../arguments/flags'
@@ -124,13 +123,8 @@ function rejectNonlocalSkillMutationFlags(
   flags: ReadonlyMap<string, string | boolean>,
   verb: SkillMutationVerb
 ): void {
-  const nonlocalFlags = new Map(flags)
-  // `--environment local` is this machine, which is the only place this command writes.
-  if (isLocalEnvironmentSelector(nonlocalFlags.get('environment'))) {
-    nonlocalFlags.delete('environment')
-  }
-  rejectRemoteSelectionFlags(
-    nonlocalFlags,
+  rejectNonlocalSelectionFlags(
+    flags,
     `orca skills ${verb}; it writes on the machine that runs it`,
     {
       nextSteps: [
@@ -161,7 +155,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       throw new RuntimeClientError(
         'invalid_environment',
         `orca skills ${verb} writes to the machine that runs it, but this shell forwards ` +
-          `orca to the OrcaVIP host. Run the same orca skills ${verb} command on the machine ` +
+          `orca to the Orca host. Run the same orca skills ${verb} command on the machine ` +
           "you want it on, where it can detect that host's agents."
       )
     }
@@ -203,7 +197,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       ? [
           '',
           'Rerun with --force to replace skipped copies where possible. ' +
-            `OrcaVIP moves each copy it replaces, including any extra files, to ${backupFolder} first.`
+            `Orca moves each copy it replaces, including any extra files, to ${backupFolder} first.`
         ]
       : []
 
@@ -266,7 +260,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       )
     ])
     if (lines.length === 0 && notInstalledLines.length === 0) {
-      lines.push('No OrcaVIP skills are installed here, so there is nothing to update.')
+      lines.push('No Orca skills are installed here, so there is nothing to update.')
     }
     writeStdoutLine([...lines, ...notInstalledLines, ...forceHint].join('\n'))
   }

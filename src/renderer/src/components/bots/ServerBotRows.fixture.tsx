@@ -160,7 +160,7 @@ function worker({ id, title, repo: owner }: Line): Worktree {
     isUnread: false,
     isPinned: false,
     sortOrder: 0,
-    lastActivityAt: 1
+    lastActivityAt: now - 20 * MIN
   }
 }
 
@@ -320,7 +320,7 @@ function Sidebar({ width, m4Down = false, expanded = NONE, active }: Scene) {
   )
 }
 
-/** `linuxOld`: linux 1 runs an OrcaVIP without bot listing, so its bots aren't read. */
+/** `linuxOld`: linux 1 runs an Orca without bot listing, so its bots aren't read. */
 function scene(scenes: Scene[], options: { m4Down?: boolean; linuxOld?: boolean } = {}) {
   const { m4Down = false, linuxOld = false } = options
   return defineFixture({
@@ -377,6 +377,12 @@ function scene(scenes: Scene[], options: { m4Down?: boolean; linuxOld?: boolean 
 /** 1 · One list for every computer: a server's bots carry its pill on their second line. */
 export const mixed = scene([{ width: 280 }, { width: 220 }])
 
+/** Unfolded server bots: a line on its bot's own computer has no server icon, one elsewhere names it. */
+export const serverWorkers = scene([
+  { width: 280, expanded: ['triage', 'builder'] },
+  { width: 220, expanded: ['triage', 'builder'] }
+])
+
 /** 2 · Work Mac disconnected: its bots dim in place; each worker line keeps its own computer's state. */
 export const disconnected = scene(
   [
@@ -424,5 +430,5 @@ export const expanded = scene([
   { width: 220, expanded: ['triage', 'release'], active: 'triage' }
 ])
 
-/** 5 · linux 1 runs an older OrcaVIP: its bots aren't listed; New bot's computer picker asks for the update. */
+/** 5 · linux 1 runs an older Orca: its bots aren't listed; New bot's computer picker asks for the update. */
 export const olderServer = scene([{ width: 280 }, { width: 220 }], { linuxOld: true })

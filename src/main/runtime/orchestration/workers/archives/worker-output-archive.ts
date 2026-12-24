@@ -123,7 +123,7 @@ export function captureWorkerOutputReference(args: {
   }
 }
 
-/** Where a worker whose process is gone left its output, from what OrcaVIP saved while it ran. */
+/** Where a worker whose process is gone left its output, from what Orca saved while it ran. */
 export function deriveWorkerOutputReferenceFromSavedState(args: {
   resource: Pick<WorkerTerminalResourceRow, 'resume_session' | 'host_scope'>
   structuredWorker?: StructuredWorkerIdentity | null
@@ -196,6 +196,10 @@ function transcriptUnreachableReason(
   const isWslSession = isWslHookRelayConnectionId(session.connectionId)
   // No SSH filesystem provider is installed, so remote transcripts are unreachable.
   if ((isWslSession && !session.wslDistro) || (session.connectionId && !isWslSession)) {
+    return 'remote_capability_unavailable'
+  }
+  // Muse has no WSL ID lookup, and attested WSL sessions never fall back to host roots.
+  if (isWslSession && session.agent === 'muse' && !session.providerSession.transcriptPath) {
     return 'remote_capability_unavailable'
   }
   // The released read uses the same reader, so record only what it can open.
@@ -303,9 +307,9 @@ export function releaseCommitFieldsForCapturedArchive(captured: WorkerOutputArch
 }
 
 const OLDER_READER_NOTE =
-  'This version of OrcaVIP reads released output from the saved copy only. Read it with a newer OrcaVIP, or see its report (worker_done) or task result.'
+  'This version of Orca reads released output from the saved copy only. Read it with a newer Orca, or see its report (worker_done) or task result.'
 
-/** Empty copy fields, so a downgraded OrcaVIP shows a note instead of failing on a reference row. */
+/** Empty copy fields, so a downgraded Orca shows a note instead of failing on a reference row. */
 function olderReaderFields(kind: WorkerTerminalArchiveKind) {
   return kind === 'terminal_tail'
     ? { lines: [], truncated: false, terminalStatus: 'exited', warnings: [OLDER_READER_NOTE] }

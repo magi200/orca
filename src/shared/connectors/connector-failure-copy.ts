@@ -1,5 +1,5 @@
 // Ported word for word from orca-cloud's connector-copy.ts (failed, botPaused) for the connectors
-// OrcaVIP runs itself. They can't mention people, so the owner reads as the cloud's fallback.
+// Orca runs itself. They can't mention people, so the owner reads as the cloud's fallback.
 import type { ConnectorFailure } from './connector-failure-contract'
 
 const OWNER = 'the bot’s owner'
@@ -11,7 +11,7 @@ const machineWord = (platform: string | undefined) =>
   platform === 'darwin' ? 'Mac' : platform === 'win32' ? 'PC' : 'computer'
 
 /** A reset time in the machine's zone ("6:39 PM EDT", with its day when far); UTC when unreadable. */
-function zonedResetTime(resetsAt: number, at: number, timeZone: string | undefined): string {
+export function zonedResetTime(resetsAt: number, at: number, timeZone: string | undefined): string {
   const options: Intl.DateTimeFormatOptions = {
     hour: 'numeric',
     minute: '2-digit',
@@ -39,7 +39,7 @@ export function connectorFailureSentence(
   const { botName: bot } = party
   const named = failure.agentName
   const agent = named ?? 'The agent'
-  const actor = bot ?? 'OrcaVIP'
+  const actor = bot ?? 'Orca'
   switch (failure.category) {
     case 'signed_out':
       return `${actor} can’t use ${named ?? 'its agent'} until ${OWNER} signs in again.`
@@ -69,7 +69,7 @@ export function connectorFailureSentence(
         ? `${bot}’s folder is missing on ${ownersMachine}, so it can’t run.`
         : `The folder is missing on ${ownersMachine}.`
     case 'unconfirmed':
-      return `Lost track of this on ${ownersMachine}. It may still finish. Check OrcaVIP.`
+      return `Lost track of this on ${ownersMachine}. It may still finish. Check Orca.`
     case 'agent_error':
       return `${agent} ran into an error, so ${actor} stopped. Send again to retry.`
   }
@@ -78,6 +78,6 @@ export function connectorFailureSentence(
 /** A paused bot's notice: its owner is told to turn it back on, anyone else whom to ask. */
 export function botPausedSentence(botName: string, toOwner: boolean): string {
   return toOwner
-    ? `${botName} is paused. Turn it back on in OrcaVIP.`
+    ? `${botName} is paused. Turn it back on in Orca.`
     : `${botName} is paused. Ask ${OWNER} to turn it back on.`
 }

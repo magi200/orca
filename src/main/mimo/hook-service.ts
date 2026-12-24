@@ -11,11 +11,11 @@ import {
   mkdirSync,
   readdirSync,
   renameSync,
-  statSync,
-  writeFileSync
+  statSync
 } from 'node:fs'
 import { getOpenCodeFamilyPluginSource } from '../opencode/status-hooks/plugin-source/status-plugin-module-source'
 import { sourceOverlayDirName } from '../opencode/status-hooks/overlay-dir-names'
+import { writeOverlayOpenCodePluginAtomically } from '../../shared/agent-launch/plugins/opencode/opencode-plugin-atomic-write'
 import {
   clearOpenCodeOverlayManifestEntries,
   readOpenCodeOverlayManifest,
@@ -62,7 +62,7 @@ function mirrorConfigDir(sourceConfigDir: string, targetConfigDir: string): void
   }
   for (const entry of readdirSync(sourceConfigDir, { withFileTypes: true })) {
     const sourcePath = join(sourceConfigDir, entry.name)
-    // A linked plugins dir must not be linked through, or OrcaVIP's plugin lands in the user's folder.
+    // A linked plugins dir must not be linked through, or Orca's plugin lands in the user's folder.
     if (entry.name === 'plugins' && isDirectoryFollowingLinks(sourcePath)) {
       const overlayPlugins = join(targetConfigDir, 'plugins')
       if (!ensureRealDirectory(overlayPlugins)) {
@@ -98,7 +98,7 @@ export class MimoCodeHookService {
       ? join(root, SOURCE_CONFIG_OVERLAYS_DIR, sourceOverlayDirName(existingConfigDir))
       : join(root, PLUGIN_ONLY_CONFIG_DIR)
     try {
-      if (!ensureRealDirectory(root) || !ensureRealDirectory(overlay)) {
+      if (![root, overlay].every(ensureRealDirectory)) {
         return fallback
       }
       if (existingConfigDir && existsSync(existingConfigDir)) {
@@ -108,9 +108,11 @@ export class MimoCodeHookService {
       if (!ensureRealDirectory(pluginsDir)) {
         return fallback
       }
-      writeFileSync(
+      // Atomic: a torn write would leave MiMo a plugin it cannot load. One attempt, so a lock cannot stall the launch.
+      writeOverlayOpenCodePluginAtomically(
         join(pluginsDir, ORCA_MIMOCODE_PLUGIN_FILE),
-        getOpenCodeFamilyPluginSource('/hook/mimo-code', { emitSessionStart: false })
+        getOpenCodeFamilyPluginSource('/hook/mimo-code', { emitSessionStart: false }),
+        1
       )
     } catch {
       return fallback
@@ -118,7 +120,7 @@ export class MimoCodeHookService {
     return { MIMOCODE_CONFIG_DIR: overlay }
   }
 
-  /** Older builds kept MiMo data under OrcaVIP's MIMOCODE_HOME; move a login made there over once, then mark it migrated. */
+  /** Older builds kept MiMo data under Orca's MIMOCODE_HOME; move a login made there over once, then mark it migrated. */
   carryOverLegacyAuth(env: Record<string, string | undefined>): void {
     const legacyAuth = join(
       getAppEnvironment().getPath('userData'),
@@ -128,7 +130,7 @@ export class MimoCodeHookService {
       'auth.json'
     )
     const mimoHome = readEnvironmentVariable(env, 'MIMOCODE_HOME')
-    // MiMo rejects a relative MIMOCODE_HOME; OrcaVIP would otherwise write relative to its own cwd.
+    // MiMo rejects a relative MIMOCODE_HOME; Orca would otherwise write relative to its own cwd.
     if (mimoHome && !isAbsolute(mimoHome)) {
       return
     }
@@ -147,7 +149,7 @@ export class MimoCodeHookService {
         copyFileSync(legacyAuth, auth, constants.COPYFILE_EXCL)
         chmodSync(auth, 0o600)
       }
-      // Never restore the OrcaVIP-only login later, e.g. after the user deletes the canonical one.
+      // Never restore the Orca-only login later, e.g. after the user deletes the canonical one.
       renameSync(legacyAuth, `${legacyAuth}.migrated`)
     } catch {
       // A failed carry-over leaves MiMo logged out, as before; never block the launch.

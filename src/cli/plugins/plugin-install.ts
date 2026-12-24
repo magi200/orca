@@ -68,7 +68,7 @@ function looksLikePath(value: string): boolean {
   )
 }
 
-/** Sorts what the caller typed into a catalog id, a Git source or a folder on the OrcaVIP host. */
+/** Sorts what the caller typed into a catalog id, a Git source or a folder on the Orca host. */
 export function classifyPluginInstallSource(ctx: HandlerContext, value: string): InstallSpec {
   const ref = getPresentNonBlankStringFlag(ctx.flags, 'ref')
   const catalog = getPresentNonBlankStringFlag(ctx.flags, 'catalog')
@@ -79,7 +79,7 @@ export function classifyPluginInstallSource(ctx: HandlerContext, value: string):
     if (ref || catalog) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `--${ref ? 'ref' : 'catalog'} does not apply to the plugin folder ${path}; OrcaVIP installs the folder as it is.`
+        `--${ref ? 'ref' : 'catalog'} does not apply to the plugin folder ${path}; Orca installs the folder as it is.`
       )
     }
     return { kind: 'local-path', path }
@@ -237,7 +237,11 @@ export const PLUGIN_INSTALL_HANDLERS: Record<string, CommandHandler> = {
     const result = await callPlugins<{ pluginKey: string }>(ctx, 'plugins.uninstall', {
       pluginKey: requirePluginKey(ctx)
     })
-    printPluginResult(ctx, result, `Uninstalled ${result.pluginKey}.`)
+    printPluginResult(
+      ctx,
+      result,
+      `Uninstalled ${result.pluginKey} and deleted its saved data (plugins-data/${result.pluginKey}).`
+    )
   },
   'plugin catalog list': async (ctx) => {
     const catalogs = await callPlugins<CatalogEntry[]>(ctx, 'plugins.catalogList')

@@ -9,6 +9,11 @@ import {
   structuredMailMessage,
   structuredMailSource
 } from './structured-mail-source'
+import { structuredMailBatchMessage } from './structured-mail-batch'
+import { storedMessageBody } from '../../../../native-chat/agent-session-journal/durable-rows/journal-storage-schema'
+import { readAgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
+import { agentMessageDisplayText } from '../../../../../shared/agent-session/view/messages/agent-message-display-text'
+import { foldedMailCard } from '../../../../../shared/agent-session/view/messages/folded-mail-card'
 import { AGENT_STATUS_RULE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
 import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
 import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
@@ -76,12 +81,12 @@ describe('structured mail conversation routing', () => {
     }
   )
 
-  it('keeps mail from an OrcaVIP-started Dispatch in OrcaVIP', () => {
+  it('keeps mail from an Orca-started Dispatch in Orca', () => {
     expect(deliveredAfter('failed')).toBe(false)
   })
 })
 
-it("sends the owner's answer to an item question a thread asked back to that thread, and only OrcaVIP's item mail", () => {
+it("sends the owner's answer to an item question a thread asked back to that thread, and only Orca's item mail", () => {
   const db = new OrchestrationDb(':memory:')
   const asker = 'orca_session_id:11111111-1111-4111-8111-111111111111'
   const other = 'orca_session_id:22222222-2222-4222-8222-222222222222'
@@ -114,7 +119,7 @@ it("sends the owner's answer to an item question a thread asked back to that thr
     }
 
     expect(answersThere('orca:items', asker)).toBe(true)
-    // Another chat reading it, item mail no thread asked, and anyone else's payload stay in OrcaVIP.
+    // Another chat reading it, item mail no thread asked, and anyone else's payload stay in Orca.
     expect(answersThere('orca:items', asker, other)).toBe(false)
     expect(answersThere('orca:items', undefined)).toBe(false)
     expect(answersThere(other, asker)).toBe(false)
@@ -210,8 +215,8 @@ describe('structured mail wake notes', () => {
   const threadPlace = 'Slack #release-check'
   const itemAnswer =
     "if this needs an answer, give it on the item with `orca bot item comment <n> --text '...'`, attaching any files with `--file <path>` on that comment."
-  const staysInOrca = `this mail did not come from ${threadPlace}, so your final message stays in OrcaVIP.`
-  const threadReply = `[OrcaVIP: your final message and \`orca bot reply\` (with any files) go to ${threadPlace}.]`
+  const staysInOrca = `this mail did not come from ${threadPlace}, so your final message stays in Orca.`
+  const threadReply = `[Orca: your final message and \`orca bot reply\` (with any files) go to ${threadPlace}.]`
 
   afterEach(() => db?.close())
 
@@ -314,37 +319,37 @@ describe('structured mail wake notes', () => {
       () => itemMail('commented', readerSession),
       true,
       true,
-      `[OrcaVIP: ${itemAnswer} Your final message goes to ${threadPlace} with the outcome.]`
+      `[Orca: ${itemAnswer} Your final message goes to ${threadPlace} with the outcome.]`
     ],
     [
       'item mail on a bound chat without a thread ask',
       () => itemMail('commented'),
       true,
       false,
-      `[OrcaVIP: ${itemAnswer} This mail did not come from ${threadPlace}, so your final message stays in OrcaVIP.]`
+      `[Orca: ${itemAnswer} This mail did not come from ${threadPlace}, so your final message stays in Orca.]`
     ],
     [
       'non-comment item mail (owner close) on an unbound chat',
       () => itemMail('status'),
       false,
       false,
-      `[OrcaVIP: ${itemAnswer}]`
+      `[Orca: ${itemAnswer}]`
     ],
     ['thread-routed peer answer mail', peerAnswer, true, true, threadReply],
     ['connector-started worker report', () => workerReport('connector'), true, true, threadReply],
     [
-      'OrcaVIP-started worker report on a bound chat',
+      'Orca-started worker report on a bound chat',
       () => workerReport(),
       true,
       false,
-      `[Agent mail. ${AGENT_STATUS_RULE}]\n[OrcaVIP: ${staysInOrca}]`
+      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Orca: ${staysInOrca}]`
     ],
     [
       'peer agent mail on a bound chat',
       peerQuestion,
       true,
       false,
-      `[Agent mail. ${AGENT_STATUS_RULE}]\n[OrcaVIP: ${staysInOrca}]`
+      `[Agent mail. ${AGENT_STATUS_RULE}]\n[Orca: ${staysInOrca}]`
     ],
     [
       'peer agent mail on an unbound chat',
@@ -494,4 +499,64 @@ describe('structured mail answerDeliveryId coalescing', () => {
     expect(members.get(result.messages[0]!.id)?.senders[0]?.answerDeliveryId).toBe('d-teammate')
     expect(members.get(result.messages[1]!.id)?.senders[0]?.answerDeliveryId).toBeUndefined()
   })
+})
+
+it('keeps each message with the worker that sent it when a reused terminal shares one address', () => {
+  const db = new OrchestrationDb(':memory:')
+  try {
+    const run = db.createRun({
+      objective: 'reused terminal',
+      coordinatorHandle: 'term_coordinator',
+      coordinatorPaneKey: null
+    })
+    const names = new Map<string, string>()
+    const send = (name: string, subject: string) => {
+      const task = db.createTask({ runId: run.id, spec: subject })
+      const dispatch = db.createDispatchContext({
+        taskId: task.id,
+        assigneeHandle: 'term_shared',
+        creator: { kind: 'terminal', handle: 'term_coordinator' },
+        maxDepth: Number.MAX_SAFE_INTEGER
+      })
+      names.set(dispatch.id, name)
+      const message = db.insertMessage({
+        runId: run.id,
+        from: 'term_shared',
+        to: `run:${run.id}`,
+        subject,
+        body: `${subject} body`,
+        senderDispatchId: dispatch.id
+      })
+      db.db
+        .prepare(`UPDATE dispatch_contexts SET status = 'completed' WHERE id = ?`)
+        .run(dispatch.id)
+      return message
+    }
+    const messages = [send('Docs worker', 'Docs ready'), send('Tests worker', 'Tests pass')]
+    const written = structuredMailBatchMessage({
+      db,
+      mailboxHandle: `run:${run.id}`,
+      dispatchId: null,
+      cliCommand: 'orca',
+      members: messages.map((message) => ({ message, followUp: undefined })),
+      senderSnapshot: (_party, reportedDispatchId) => ({
+        name: names.get(reportedDispatchId ?? '') ?? null,
+        agent: null
+      })
+    })!
+    const stored = storedMessageBody.parse(JSON.parse(JSON.stringify(written)))
+    const from = readAgentMessageSource(stored.from)!
+    const card = foldedMailCard(written.blocks, from)!
+
+    expect(card.items.map(({ subject, sender }) => [subject, sender.name])).toEqual([
+      ['Docs ready', 'Docs worker'],
+      ['Tests pass', 'Tests worker']
+    ])
+    expect(card.singleSender).toBe(false)
+    const text = agentMessageDisplayText(written.blocks, from)
+    expect(text).toContain('**Docs worker**')
+    expect(text).toContain('**Tests worker**')
+  } finally {
+    db.close()
+  }
 })

@@ -25,8 +25,19 @@ vi.mock('react-native', () => ({
 vi.mock('lucide-react-native', () => ({
   CircleCheck: 'CircleCheck',
   CircleSlash: 'CircleSlash',
-  ListTodo: 'ListTodo',
+  ChevronRight: 'ChevronRight',
   MessageSquare: 'MessageSquare'
+}))
+// Motion runs on reanimated, which has no native module here; the card draws what it settles on.
+vi.mock('../../../../components/motion/css-transition', () => ({
+  cssTransition: () => ({}),
+  MotionView: 'View'
+}))
+vi.mock('../kit/MobileNativeChatMorph', () => ({
+  MobileNativeChatMorph: ({ children }: { children: unknown }) => children
+}))
+vi.mock('../../../../platform/accessibility/use-reduced-motion', () => ({
+  useReduceMotion: () => false
 }))
 vi.mock('react-native-svg', () => ({
   default: 'Svg',
@@ -35,6 +46,10 @@ vi.mock('react-native-svg', () => ({
 }))
 vi.mock('../../../../i18n/use-mobile-translation', () => ({
   useMobileTranslation: () => (_key: string, fallback: string) => fallback
+}))
+vi.mock('../kit/MobileNativeChatDetailsSheet', () => ({
+  MobileNativeChatDetailsSheet: 'MobileNativeChatDetailsSheet',
+  useMobileNativeChatDetailsSheet: () => ({ open: false, show: () => {}, close: () => {} })
 }))
 vi.mock('../message-content/MobileNativeChatProse', () => ({
   Prose: ({ text }: { text: string }) => createElement('Prose', { text })
@@ -47,9 +62,9 @@ vi.mock('../../visual/MobileImageViewerActions', () => ({
 }))
 
 const STORE_IMAGE_1 =
-  '/host/Library/Application Support/OrcaVIP/agent-session-attachments/11111111-2222-3333-4444-555555555555/shot.png'
+  '/host/Library/Application Support/Orca/agent-session-attachments/11111111-2222-3333-4444-555555555555/shot.png'
 const STORE_IMAGE_2 =
-  '/host/Library/Application Support/OrcaVIP/agent-session-attachments/66666666-7777-8888-9999-aaaaaaaaaaaa/detail.png'
+  '/host/Library/Application Support/Orca/agent-session-attachments/66666666-7777-8888-9999-aaaaaaaaaaaa/detail.png'
 const PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 

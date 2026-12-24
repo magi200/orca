@@ -78,7 +78,7 @@ export function createAcpModelCatalogProbe(
     operation?: StructuredAgentResolutionOperation
   ) => {
     assertStructuredAgentResolutionCurrent(operation)
-    // A host install can list differently from OrcaVIP's managed one, so the account picks the spec.
+    // A host install can list differently from Orca's managed one, so the account picks the spec.
     const accountSpec = acpLaunchSpecForAccount(agentSpec, accountHome)
     const discovery = accountSpec.modelDiscovery
     if (discovery.kind === 'unavailable') {
@@ -125,6 +125,7 @@ export function createAcpModelCatalogProbe(
           discovery,
           release
         )
+        const coverage = discoveryPolicy.acpListingCoverage(listing, release.version)
         const gate = await enterAcpListingGate(spec.launchGate, signal, accountHome)
         let models: AgentSessionModelOption[], attemptedModels: string[] | undefined
         let configured: { model?: string; effort?: string } | undefined
@@ -204,7 +205,7 @@ export function createAcpModelCatalogProbe(
                       )
                     )),
                   (connection, ready) => {
-                    const hooks = discoveryPolicy.acpSessionPublishHooks(publish)
+                    const hooks = discoveryPolicy.acpSessionPublishHooks(publish, coverage)
                     const sessionReady =
                       spec.dialect.effortChangesModel || spec.dialect.probesModelEfforts
                         ? ready
@@ -286,7 +287,7 @@ export function createAcpModelCatalogProbe(
           throw new Error(`${spec.agent} listed no models`)
         }
         notifyAcpAuthObserved(spec, true, resolved, authSnapshot)
-        return discoveryPolicy.acpModelCatalogProbeResult(models, attemptedModels, configured)
+        return discoveryPolicy.acpCatalogProbeResult(models, attemptedModels, configured, coverage)
       }
     }
   }

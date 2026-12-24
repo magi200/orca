@@ -72,7 +72,7 @@ function takePendingAudio(dictation: HostDictation): Float32Array {
 }
 
 function encodePcm16Base64(samples: Float32Array): string {
-  // Int16Array is little-endian on every platform OrcaVIP runs on, as the host's readInt16LE expects.
+  // Int16Array is little-endian on every platform Orca runs on, as the host's readInt16LE expects.
   const pcm = new Int16Array(samples.length)
   for (let index = 0; index < samples.length; index += 1) {
     pcm[index] = Math.round(Math.max(-1, Math.min(1, samples[index] ?? 0)) * 0x7fff)
@@ -132,7 +132,7 @@ export function createWebSpeechApi(): Pick<
           dictation.audioLimit = 'reached'
         }
         // The host repeats unchanged text about once a second in case a reply was lost.
-        if (reply?.text && reply.text !== dictation.textSoFar) {
+        if (typeof reply?.text === 'string' && reply.text !== dictation.textSoFar) {
           dictation.textSoFar = reply.text
           emit(partialListeners, { sessionId: dictation.sessionId, text: reply.text })
         }
@@ -225,7 +225,7 @@ export function createWebSpeechApi(): Pick<
           { dictationId: dictation.dictationId },
           pairedDictationFinishTimeoutMs(dictation.sentAudioSeconds)
         )
-        if (text) {
+        if (typeof text === 'string') {
           emit(finalListeners, { sessionId, text })
         }
       } catch (error) {

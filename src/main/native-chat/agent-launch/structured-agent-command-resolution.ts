@@ -14,6 +14,7 @@ import {
   resolveExecutableCommandAsync
 } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { isCodexAppFallback } from '../../../shared/shell/command-resolution/codex-app-launcher'
+import { allowedAgentCommandPlan } from '../../../shared/agent-launch/startup/allowed-agent-command-plan'
 import {
   hasExplicitTuiLaunchCommand,
   structuredAgentCommandPlan
@@ -76,10 +77,7 @@ function resolveOverride(
   settings: CommandSettings | null | undefined,
   options: CommandOptions
 ) {
-  const plan = structuredAgentCommandPlan(
-    settings?.agentCmdOverrides?.[agent] ?? '',
-    options.platform ?? process.platform
-  )
+  const plan = allowedAgentCommandPlan(agent, settings, options.platform)
   const overlay = settings?.agentDefaultEnv?.[agent]
   const command = plan
     ? resolveExecutableCommand(plan.program, {
@@ -108,10 +106,7 @@ async function resolveOverrideAsync(
   settings: CommandSettings | null | undefined,
   options: CommandOptions
 ) {
-  const plan = structuredAgentCommandPlan(
-    settings?.agentCmdOverrides?.[agent] ?? '',
-    options.platform ?? process.platform
-  )
+  const plan = allowedAgentCommandPlan(agent, settings, options.platform)
   if (!plan) {
     return null
   }
@@ -155,7 +150,7 @@ function finalizeOverride(
     throw plan
       ? withProviderDiagnostic(
           refusal,
-          providerDiagnostic(`'${plan.program}' isn't a program OrcaVIP can find`, 'person')
+          providerDiagnostic(`'${plan.program}' isn't a program Orca can find`, 'person')
         )
       : refusal
   }
@@ -172,7 +167,7 @@ function finalizeStockCommand(
   resolved: string | null,
   options: CommandOptions
 ): StructuredAgentCommand {
-  // The user's own install wins; OrcaVIP's copy serves hosts that have none (and precedes desktop-app fallbacks).
+  // The user's own install wins; Orca's copy serves hosts that have none (and precedes desktop-app fallbacks).
   const managed =
     resolved === null ||
     !isAbsolute(resolved) ||

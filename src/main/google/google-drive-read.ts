@@ -1,4 +1,4 @@
-// `orca drive read`: any Drive file as text where OrcaVIP can make it (Docs as Markdown, Sheets tab by
+// `orca drive read`: any Drive file as text where Orca can make it (Docs as Markdown, Sheets tab by
 // tab, Slides as text, PDFs read off the main thread), paged, or the file itself to save.
 import type { DriveDownload, DriveReadView } from '../../shared/google/google-files-types'
 import { sheetTable, splitA1 } from '../../shared/google/sheets-a1'
@@ -28,6 +28,8 @@ import { readAllTabs } from './google-sheets'
 // Google's own cap on an export; read here, only the text's pages go back.
 const DRIVE_READ_MAX_BYTES = 10 * 1024 * 1024
 const TEXT_TYPES = /^(text\/|application\/(json|xml|x-yaml|yaml|javascript|x-sh|sql))/
+// RFC 6839 suffixes allow generic text reading, including vendor JSON and SVG/RSS XML.
+const STRUCTURED_TEXT_TYPES = /^[^/\s;]+\/[^/\s;]+\+(json|xml)(?:\s*;|$)/i
 
 function exportUrl(id: string, type: string): string {
   const url = new URL(`${DRIVE}/files/${encodeURIComponent(id)}/export`)
@@ -99,19 +101,19 @@ async function fileText(
     const { data } = await bytes(mediaUrl(file.id))
     const pdf = await pdfTextViaWorker(new Uint8Array(data)).catch(() => {
       throw new GoogleToolError(
-        "OrcaVIP couldn't read text from this PDF. Save it with --download instead."
+        "Orca couldn't read text from this PDF. Save it with --download instead."
       )
     })
     return { text: pdf.text, source: `PDF text, ${pdf.pages} page${pdf.pages === 1 ? '' : 's'}` }
   }
-  if (TEXT_TYPES.test(file.mimeType)) {
+  if (TEXT_TYPES.test(file.mimeType) || STRUCTURED_TEXT_TYPES.test(file.mimeType)) {
     const { data } = await bytes(mediaUrl(file.id))
     return { text: decodeFileText(data), source: file.mimeType }
   }
   throw new GoogleToolError(
     file.mimeType === FOLDER_TYPE
       ? 'That is a folder. `orca drive list <folder>` shows what is in it.'
-      : `OrcaVIP can't show a ${file.mimeType} file as text. Save it with \`orca drive read ${link ? `"${link}"` : file.id} --download\`.`
+      : `Orca can't show a ${file.mimeType} file as text. Save it with \`orca drive read ${link ? `"${link}"` : file.id} --download\`.`
   )
 }
 
@@ -138,7 +140,7 @@ export async function readDrive(
     ...(page.nextOffset !== undefined || (args.offset ?? 0) > 0
       ? {
           part: {
-            from: Math.min(args.offset ?? 0, text.length),
+            from: page.from,
             to: page.nextOffset ?? text.length,
             of: text.length
           }

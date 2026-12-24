@@ -7,6 +7,7 @@ import type {
 import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
 import { needsSyncDetail } from './hosted-review-needs-sync-copy'
 import { translate } from '@/i18n/i18n'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type { Translate } from '@/i18n/use-translate'
 import { isStackedReviewFailureReason } from '../../../../../../shared/source-control/hosted-review/stacked-hosted-review-failure-copy'
 import { stackedFailureMessage } from './stacked-review-create-failure-copy'
@@ -130,7 +131,7 @@ function createFailureCopy(
       return detail(
         t(
           'sourceControl.createReviewFailure.reviewLookupUnavailable',
-          'OrcaVIP could not confirm whether this branch already has a {{reviewLabel}}. Retry once the {{providerName}} lookup succeeds.',
+          'Orca could not confirm whether this branch already has a {{reviewLabel}}. Retry once the {{providerName}} lookup succeeds.',
           vars
         )
       )
@@ -228,7 +229,7 @@ function failureCopyFor(
   return copy ? { copy, shortLabel: labels.shortLabel } : null
 }
 
-/** The sentence for an OrcaVIP-authored create failure in the UI language, or null for an unknown reason. */
+/** The sentence for an Orca-authored create failure in the UI language, or null for an unknown reason. */
 export function hostedReviewCreateFailureMessage(
   reason: CreateHostedReviewFailureReason,
   provider: HostedReviewProvider,
@@ -292,11 +293,12 @@ export function localizedCreateFailureDetail(
 }
 
 export function localizedCreateException(error: unknown, reviewLabel: string): string {
-  return error instanceof Error
-    ? error.message
-    : translate(
-        'auto.components.right.sidebar.SourceControl.e2b7a1c0d9f4',
-        'Failed to create {{value0}}',
-        { value0: reviewLabel }
-      )
+  return (
+    readIpcErrorDetail(error) ??
+    translate(
+      'auto.components.right.sidebar.SourceControl.e2b7a1c0d9f4',
+      'Failed to create {{value0}}',
+      { value0: reviewLabel }
+    )
+  )
 }

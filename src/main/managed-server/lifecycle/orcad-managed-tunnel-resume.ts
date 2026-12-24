@@ -216,6 +216,7 @@ export class OrcadManagedTunnelResumeRecovery {
     })
     const stillCurrent = async (): Promise<() => boolean> => {
       const resolved = await this.resolveEnvironment(environment.id, active, options)
+      current.environment = resolved?.environment ?? current.environment
       return () =>
         active.connection.getConnectGeneration() === transportGeneration &&
         this.stillOwned(environment.id, active, ownershipGeneration, managerGeneration) &&
@@ -226,7 +227,7 @@ export class OrcadManagedTunnelResumeRecovery {
       connection: active.connection,
       forwards: this.dependencies.forwards,
       localPort: deployment.localPort,
-      label: `OrcaVIP on ${current.environment.name}`,
+      label: `Orca on ${current.environment.name}`,
       ...checks,
       stillCurrent
     })
@@ -236,6 +237,7 @@ export class OrcadManagedTunnelResumeRecovery {
       return
     }
     recordActiveOrcadTunnel(this.dependencies.active, environment.id, forward, {
+      pairingRevision: current.environment.pairingRevision ?? current.environment.createdAt,
       connection: active.connection,
       preferredPort: deployment.remotePort,
       sshTargetGeneration: active.sshTargetGeneration,

@@ -5,6 +5,7 @@ import { printResult } from '../output/command-result-output'
 import { parseHostFlag } from './execution-host-flag'
 import {
   fetchSshTargetSummaries,
+  formatSavedEnvironmentSelector,
   listSshTargets,
   LOCAL_HOST_LIST_NAME,
   type SshTargetSummary
@@ -29,7 +30,6 @@ import {
 import { probeCliPairingCode } from '../runtime/pairing/environment-pairing-exchange'
 import { exchangeSavedEnvironmentPairing } from '../../shared/remote-runtime/host-store/runtime-environment-pairing-exchange'
 import { refuseReservedEnvironmentName } from './local-environment-selector'
-import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 
 export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
@@ -44,7 +44,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       if (current.result.machineName === undefined) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This OrcaVIP runtime does not support machine names. Update OrcaVIP on that host and try again.'
+          'This Orca runtime does not support machine names. Update Orca on that host and try again.'
         )
       }
       await client.call('settings.update', { machineName: requestedName })
@@ -121,7 +121,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       name: environment.name,
       id: environment.id,
       platform: relayed.platforms.get(environment.id) ?? environment.hostPlatform,
-      selector: `--environment ${quoteCliCommandArgument(environment.name)}`
+      selector: formatSavedEnvironmentSelector(environment)
     }))
     const hosts = [
       {
@@ -143,7 +143,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
   'host rm': async ({ client, flags, json }) => {
     rejectLocalPairingStoreRetargeting(
       flags,
-      '`orca host rm`. It removes an SSH target from this machine\u2019s own OrcaVIP runtime, the same one `orca host list` reads.',
+      '`orca host rm`. It removes an SSH target from this machine\u2019s own Orca runtime, the same one `orca host list` reads.',
       'Run `orca host rm` on that machine to remove an SSH target registered there.'
     )
     const targetId = requireSshHostFlag(flags)
@@ -153,7 +153,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
     if (!target) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `Unknown SSH target in --host ssh:${targetId}: this OrcaVIP host has no SSH target with that id.`,
+        `Unknown SSH target in --host ssh:${targetId}: this Orca host has no SSH target with that id.`,
         {
           knownSshTargets: targets,
           nextSteps: ['Run `orca host list` to see each SSH target and its --host ssh:<id> flag.']
@@ -273,7 +273,7 @@ function requireSshHostFlag(flags: Map<string, string | boolean>): string {
   const named = host.kind === 'alias' ? host.alias : host.id
   const nextStep =
     host.kind === 'runtime'
-      ? 'A paired OrcaVIP server is removed with `orca environment rm --environment <name>`.'
+      ? 'A paired Orca server is removed with `orca environment rm --environment <name>`.'
       : host.kind === 'local' || normalizeTypedName(named) === LOCAL_HOST_LIST_NAME
         ? 'This machine is always listed and cannot be removed.'
         : 'Pass the SSH target id as --host ssh:<target-id>; `orca host list` prints it.'

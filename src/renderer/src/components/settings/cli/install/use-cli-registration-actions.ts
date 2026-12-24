@@ -3,6 +3,8 @@ import { useCallback, useState, type MutableRefObject } from 'react'
 import { toast } from 'sonner'
 import type { CliInstallStatus } from '../../../../../../shared/cli/cli-install-types'
 import { translate } from '@/i18n/i18n'
+import { formatCliUserFacingDetail } from '@/lib/cli/cli-user-facing-detail'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import {
   readCliInstallFailure,
   readCliInstallRejection,
@@ -28,7 +30,7 @@ export type CliRegistrationActions = {
 function unknownReason(): string {
   return translate(
     'auto.components.settings.CliSection.installFailureUnknownReason',
-    'OrcaVIP could not finish CLI registration and reported no reason.'
+    'Orca could not finish CLI registration and reported no reason.'
   )
 }
 
@@ -124,9 +126,10 @@ export function useCliRegistrationActions({
       }
     } catch (error) {
       if (mountedRef.current) {
+        const detail = readIpcErrorDetail(error)
         toast.error(
-          error instanceof Error
-            ? error.message
+          detail
+            ? formatCliUserFacingDetail(detail) || detail
             : translate(
                 'auto.components.settings.CliSection.d77352f2df',
                 'Failed to remove `{{value0}}` from PATH.',

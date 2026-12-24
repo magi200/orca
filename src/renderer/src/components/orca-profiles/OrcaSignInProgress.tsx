@@ -10,10 +10,14 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 
 function showCopyError(error: unknown): void {
-  console.warn('Could not copy the OrcaVIP sign-in link:', error)
+  console.warn('Could not copy the Orca sign-in link:', error)
   toast.error(
     translate('auto.components.OrcaSignInProgress.copyFailed', 'Could not copy the link.')
   )
+}
+
+export function cancelOrcaSignIn(): void {
+  void window.api.orcaProfiles.cancelSignIn().catch(() => {})
 }
 
 export function OrcaSignInButton({
@@ -90,12 +94,7 @@ export function OrcaSignInWaitNotice({
         onCopyError={showCopyError}
       />
       <span aria-hidden>·</span>
-      <Button
-        type="button"
-        variant="link"
-        size="xs"
-        onClick={() => void window.api.orcaProfiles.cancelSignIn().catch(() => {})}
-      >
+      <Button type="button" variant="link" size="xs" onClick={cancelOrcaSignIn}>
         {cancelLabel ?? t('auto.components.OrcaSignInProgress.cancel', 'Cancel')}
       </Button>
     </div>

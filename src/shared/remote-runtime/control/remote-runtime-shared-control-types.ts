@@ -59,6 +59,8 @@ export type SharedControlLogicalSubscription<TResult = unknown> = {
   channelCapabilities?: readonly RuntimeCapability[]
   /** Background traffic, as the stream's own socket marked its opening request. */
   idlePassive?: boolean
+  /** A person opened it (RuntimeOrchestrationEnvelope.personAsked). */
+  personAsked?: boolean
   /** The paired machine's own host it is relayed to, with every call on its channel. */
   executionHost?: `runtime:${string}`
 }
@@ -138,7 +140,7 @@ export type RemoteRuntimeSharedControlConnectionOptions = {
   clientCapabilities?: readonly RuntimeCapability[]
   isManuallyDisconnected?: () => boolean
   isCapabilityPaused?: () => boolean
-  /** OrcaVIP's own idle stop holds this server down: no socket is opened or retried until cleared. */
+  /** Orca's own idle stop holds this server down: no socket is opened or retried until cleared. */
   isIdleStopped?: () => boolean
   /** The server closed this socket saying it stopped idle, before the close is handled. */
   onIdleStop?: () => void
@@ -167,4 +169,8 @@ export type RemoteRuntimeSharedControlConnectionOptions = {
   openChannel?: (clientCapabilities: readonly string[]) => AuthenticatedRuntimeChannelOpener
   /** Carry streams' binary on this one connection (both sides must support binary channels). */
   binaryChannels?: boolean
+  /** The connection was closed, not dropped: it never opens again. */
+  onClosedForGood?: () => void
+  /** How long a retry must wait at least: the host said it has no room for another connection. */
+  retryNotBeforeMs?: () => number
 }

@@ -86,7 +86,7 @@ export async function createProfileStateStoreForStartup(
       onFailure:
         options.onPersistenceFailure ??
         ((error) =>
-          console.error('[persistence] Saving has stopped. Restart OrcaVIP before continuing.', error))
+          console.error('[persistence] Saving has stopped. Restart Orca before continuing.', error))
     }
   )
   // Before any window or client hydrates sessions, or a fresh tab under `C:/` strands the old ones
@@ -97,6 +97,12 @@ export async function createProfileStateStoreForStartup(
         rekeyWindowsSeparatorWorktreesForStartup(result.store, options)
       )
       .catch((error: unknown) => console.error('[worktrees] startup re-key failed:', error))
+  }
+  if (options.userDataPath !== undefined) {
+    const { userDataPath, profileId } = options
+    await import('../../../settings-file/settings-file-startup')
+      .then(({ startSettingsFile }) => startSettingsFile(result.store, userDataPath, profileId))
+      .catch((error: unknown) => console.error('[settings-file] startup failed:', error))
   }
   return result
 }

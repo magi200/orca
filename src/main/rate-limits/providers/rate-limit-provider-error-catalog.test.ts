@@ -97,6 +97,11 @@ const CASES: Case[] = [
     'Muse usage is unavailable. Muse did not report a subscription allowance.'
   ],
   [
+    MUSE,
+    'museUsageNotReported',
+    'Muse has not reported usage in this window yet. Usage appears after you next use Muse.'
+  ],
+  [
     OC_API,
     'opencodeGoFailedStatus',
     'OpenCode Go usage request failed (502)',
@@ -150,7 +155,7 @@ const CASES: Case[] = [
   [
     AG,
     'antigravityUsageCommandUnsupported',
-    `${NA} This version of the Antigravity CLI answers \`/usage\` as a prompt instead of a command, so OrcaVIP stopped asking rather than spend quota on it. Update \`agy\` and restart OrcaVIP.`
+    `${NA} This version of the Antigravity CLI answers \`/usage\` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update \`agy\` and restart Orca.`
   ],
   [
     AG,

@@ -62,7 +62,7 @@ export function createWslHostConnector(options: {
 }): WslHostConnector {
   const { isEnabled } = options
   const refuseUnknown = (distro: string): Error =>
-    new Error(`${distro} is no longer a WSL host; OrcaVIP will not start anything for it.`)
+    new Error(`${distro} is no longer a WSL host; Orca will not start anything for it.`)
   // Assigned below; a holder exit cannot arrive before the first ensure.
   let supervisor: WslOrcadLivenessSupervisor | null = null
   const unguardedHolder = createWslDistroHolder({
@@ -240,6 +240,8 @@ export function createWslHostConnector(options: {
     isReachable: async (distro, environmentId) =>
       (await readyWhileRunning(distro, environmentId)) ||
       (await coldReachability(distro, environmentId)) === 'available',
+    isConnecting: (distro) =>
+      livenessConnects.has(wslDistroHolderKey(distro)) || manager.isConnecting(distro),
     isSettling: (distro) => liveness.isSettling(distro),
     reachability: async (distro, environmentId) =>
       (await readyWhileRunning(distro, environmentId))

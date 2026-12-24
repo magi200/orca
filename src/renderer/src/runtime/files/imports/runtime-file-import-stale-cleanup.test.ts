@@ -82,7 +82,7 @@ it('records a failed directory and finishes the import when its rollback is refu
   const { results } = await importExternalPathsToRuntime(
     { target, worktreeId: 'wt', worktreePath: '/home/me/repo' },
     ['/local/shots'],
-    '/home/me/repo/.orcavip/drops',
+    '/home/me/repo/.orca/drops',
     {
       assertCurrent: () => {
         if (stale.now) {

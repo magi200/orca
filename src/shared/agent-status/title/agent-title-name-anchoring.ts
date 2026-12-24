@@ -25,7 +25,8 @@ const NAME_TOKENS: readonly (readonly [string, TerminalAgent])[] = [
   ['openclaw', 'openclaw'],
   ['aider', 'aider'],
   ['grok', 'grok'],
-  ['devin', 'devin']
+  ['devin', 'devin'],
+  ['zcode', 'zcode']
 ]
 
 /** Agents whose name is matched by a dedicated pattern rather than a plain token. */
@@ -35,7 +36,7 @@ const PATTERN_NAMES: readonly (readonly [RegExp, TerminalAgent])[] = [
   [HERMES_AGENT_NAME_RE, 'hermes']
 ]
 
-/** Catalog labels known to be emitted as terminal titles, not merely presented in OrcaVIP's UI. */
+/** Catalog labels known to be emitted as terminal titles, not merely presented in Orca's UI. */
 const EMITTED_DISPLAY_LABEL_AGENTS = [
   'claude-agent-teams',
   'mimo-code',

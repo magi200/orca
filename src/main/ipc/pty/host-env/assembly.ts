@@ -22,7 +22,7 @@ import { stripLegacyTerminalShimEnv } from '../../../pty/shell-startup/legacy-te
 import { mergePersistedWindowsPath } from '../../../pty/environment/windows-environment-path'
 import { resolveCodexShellLaunchPreflightCommand } from '../../../pty/shell-startup/codex-shell-launch-preflight'
 import { scheduleCodexHookReconcile } from '../../../codex/hooks/reconciliation/codex-hook-reconcile'
-import { buildConfiguredProxyEnv } from '../../../../shared/network/network-proxy'
+import { buildLaunchProxyEnv } from '../../../../shared/network/network-proxy'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { PtyHookSelection } from '../../../agent-hooks/installation/agent-hook-host-settings'
 import type { BuildPtyHostEnvOptions } from './types'
@@ -49,7 +49,7 @@ export function buildPtyHostEnv(
   opts: BuildPtyHostEnvOptions & PtyHookSelection
 ): Record<string, string> {
   mergePersistedWindowsPath(baseEnv)
-  Object.assign(baseEnv, buildConfiguredProxyEnv(opts.networkProxySettings))
+  Object.assign(baseEnv, buildLaunchProxyEnv(opts.networkProxySettings, opts.explicitEnv))
 
   const { allowLocalHook, disabledTuiAgents } = opts
   const openCode = captureOpenCodeSourceConfig(baseEnv, opts.userDataPath, allowLocalHook)
@@ -138,7 +138,7 @@ export function buildPtyHostEnv(
       wslHookRelay.ensureForDistro(distro, opts.selectedCodexHomePath, wslLaunchKind)
       const guestEndpoint = wslHookRelay.getGuestEndpointFilePath(distro)
       if (guestEndpoint) {
-        baseEnv.ORCAVIP_AGENT_HOOK_ENDPOINT = guestEndpoint
+        baseEnv.ORCA_AGENT_HOOK_ENDPOINT = guestEndpoint
       }
       const guestOptions = { ...opts, ...opts.wslClaudePreparation }
       claude.applyWslClaudeAgentViewEnv(baseEnv, guestOptions, wslHookRelay, distro)
@@ -159,7 +159,7 @@ export function buildPtyHostEnv(
     }
   }
 
-  // Preserve the user's Pi config/session root; install only OrcaVIP-owned extension files.
+  // Preserve the user's Pi config/session root; install only Orca-owned extension files.
   const locate = (agent: 'pi' | 'omp') => opts.awaitingHookDecision && !allowLocalHook?.(agent)
   if (opts.agentStatusHooksEnabled || opts.awaitingHookDecision) {
     clearPiAgentShadowEnv(baseEnv, 'pi')
@@ -286,7 +286,7 @@ export function buildPtyHostEnv(
   // WSL wrapper state and development CLI routing require the owning instance's userData root.
   if (opts.isWsl) {
     wslInteropHealthMonitor.noteActivity(opts.wslDistro ?? null)
-    baseEnv.ORCAVIP_USER_DATA_PATH = opts.userDataPath
+    baseEnv.ORCA_USER_DATA_PATH = opts.userDataPath
     // Advertise the managed WSL CLI name for agent guidance.
     baseEnv.ORCA_CLI_COMMAND = getWslCliCommandName(opts.isPackaged)
     const managedCliDir = getManagedWslCliDir(opts)
@@ -295,7 +295,7 @@ export function buildPtyHostEnv(
     }
   } else {
     if (!opts.isPackaged) {
-      baseEnv.ORCAVIP_USER_DATA_PATH ??= opts.userDataPath
+      baseEnv.ORCA_USER_DATA_PATH ??= opts.userDataPath
     }
     delete baseEnv.ORCA_CLI_COMMAND
   }

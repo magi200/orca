@@ -1,6 +1,7 @@
 import { join, basename } from 'node:path'
-import { mkdirSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { readFile, stat } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { readFile, rm, stat } from 'node:fs/promises'
 import {
   dropInheritedOrcaFishHistory,
   fishHistorySessionName,
@@ -77,9 +78,10 @@ function writeMetaFile(
   worktreeId: string,
   fish?: { session: string; historyDir?: string }
 ): void {
+  const metaPath = join(dir, 'meta.json')
+  const tmpPath = `${metaPath}.${process.pid}.${randomUUID()}.tmp`
   try {
-    const metaPath = join(dir, 'meta.json')
-    const existing = existsSync(metaPath) ? readHistoryMeta(dir) : null
+    const existing = readHistoryMeta(dir)
     if (
       existing &&
       (!fish ||
@@ -88,7 +90,7 @@ function writeMetaFile(
       return
     }
     writeFileSync(
-      metaPath,
+      tmpPath,
       JSON.stringify({
         worktreeId,
         createdAt: existing?.createdAt ?? new Date().toISOString(),
@@ -100,8 +102,11 @@ function writeMetaFile(
       }),
       { mode: 0o600 }
     )
+    // One attempt: the shared writer's Windows rename retries would block terminal startup.
+    renameSync(tmpPath, metaPath)
   } catch {
     // A metadata failure must not prevent terminal startup.
+    void rm(tmpPath, { force: true }).catch(() => {})
   }
 }
 
@@ -205,7 +210,7 @@ export function injectHistoryEnv(
   cwd: string,
   options: { wslDistro?: string | null } = {}
 ): HistoryInjectionResult {
-  // Nested OrcaVIP launches inherit this value; clear it before any early return to prevent history leaks.
+  // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.
   delete spawnEnv.ORCA_HISTFILE
   dropInheritedOrcaFishHistory(spawnEnv)
   dropInheritedOrcaHistFile(spawnEnv)
@@ -223,7 +228,7 @@ export function injectHistoryEnv(
     return result
   }
 
-  // Preserve caller-provided history settings after dropping inherited OrcaVIP values.
+  // Preserve caller-provided history settings after dropping inherited Orca values.
   if (shell === 'fish' ? spawnEnv.fish_history : spawnEnv.HISTFILE) {
     return result
   }
@@ -267,7 +272,7 @@ export function injectWslFishHistoryEnv(
   worktreeId: string,
   wslDistro: string
 ): string | null {
-  // Drop inherited OrcaVIP sessions even when the caller did not run injectHistoryEnv first.
+  // Drop inherited Orca sessions even when the caller did not run injectHistoryEnv first.
   dropInheritedOrcaFishHistory(spawnEnv)
   if (spawnEnv.fish_history) {
     return null

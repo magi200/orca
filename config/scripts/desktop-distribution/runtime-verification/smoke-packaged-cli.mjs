@@ -27,7 +27,7 @@ function getPackagedCliPath(appDir) {
     return join(appDir, 'Contents', 'Resources', 'bin', 'orca')
   }
   if (process.platform === 'win32') {
-    return join(appDir, 'resources', 'agent-bin', 'orca.exe')
+    return join(appDir, 'resources', 'bin', 'orca.exe')
   }
   return join(appDir, 'resources', 'bin', 'orca-ide')
 }
@@ -69,9 +69,9 @@ try {
   ])
   const list = JSON.parse(listResult.stdout)
   assert(list.topics.some((topic) => topic.name === 'orca-cli'))
-  assert.match(orcaCliResult.stdout, /name: orca-cli/)
-  assert.match(orcaComputerUseResult.stdout, /name: orca-computer-use/)
-  assert.match(computerUseResult.stdout, /name: orca-computer-use/)
+  assert.match(orcaCliResult.stdout, /^# Orca CLI/)
+  assert.match(orcaComputerUseResult.stdout, /^# Orca Computer Use/)
+  assert.match(computerUseResult.stdout, /^# Orca Computer Use/)
   const install = JSON.parse(installResult.stdout)
   const update = JSON.parse(updateResult.stdout)
   assert.equal(install.executed, false)
@@ -81,7 +81,7 @@ try {
   smokeFailure = error
 }
 
-// Retry Windows cleanup locks from just-exited OrcaVIP.exe/crashpad descendants; persistent lock still throws unless it would mask smoke’s original failure.
+// Retry Windows cleanup locks from just-exited Orca.exe/crashpad descendants; persistent lock still throws unless it would mask smoke’s original failure.
 const cleanupFailure = await rm(tempRoot, {
   recursive: true,
   force: true,

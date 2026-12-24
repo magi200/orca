@@ -102,13 +102,13 @@ describe('relayed WSL host calls', () => {
       relaying([RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY], 'checking'),
       /isn’t connected/
     ],
-    // Its OrcaVIP quit: the last answer still names the relay, but nothing answers now.
+    // Its Orca quit: the last answer still names the relay, but nothing answers now.
     [
       'an offline machine',
       relaying([RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY], 'unavailable'),
       /isn’t connected/
     ],
-    ['an older machine', relaying([]), /needs an OrcaVIP update/]
+    ['an older machine', relaying([]), /needs an Orca update/]
   ])('refuses without sending on %s', async (_case, snapshot, message) => {
     if (snapshot) {
       snapshots.set('windows', snapshot)
@@ -119,6 +119,20 @@ describe('relayed WSL host calls', () => {
       error: { code: 'remote_runtime_unavailable', message: expect.stringMatching(message) }
     })
     expect(sent).toEqual([])
+  })
+
+  it('says a person asked only for an explicit act, never a poll or a call that may only wake', async () => {
+    snapshots.set('windows', relaying([RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY]))
+    const call = { method: 'repo.list' }
+    await callRelayedWslHost('/data', target, { ...call, wake: true, personAsked: true })
+    await callRelayedWslHost('/data', target, { ...call, personAsked: true, background: true })
+    await callRelayedWslHost('/data', target, { ...call, wake: true })
+    const executionHost = 'runtime:wsl%3AUbuntu'
+    expect(sent.map((args) => args[5])).toEqual([
+      { executionHost, personAsked: true },
+      { executionHost },
+      { executionHost }
+    ])
   })
 
   it('refuses a disconnected machine, and sends a vouched one the call naming its host', async () => {
@@ -283,7 +297,7 @@ describe('relayed WSL host calls', () => {
     const response = await callRelayedWslHost('/data', target, { method: 'terminal.create' })
     expect(response).toMatchObject({
       ok: false,
-      error: { message: expect.stringMatching(/start it in OrcaVIP on Windows/) }
+      error: { message: expect.stringMatching(/start it in Orca on Windows/) }
     })
     expect(JSON.stringify(response)).not.toContain('your computer')
   })

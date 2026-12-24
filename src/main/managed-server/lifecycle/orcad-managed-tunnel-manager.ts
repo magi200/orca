@@ -17,6 +17,7 @@ import {
 import type { OrcadManagedServing } from './orcad-managed-serving'
 import {
   activeTunnelMatches,
+  managedTunnelRelease,
   dropActiveOrcadTunnel,
   managedTunnelStillPaired,
   recordActiveOrcadTunnel,
@@ -135,7 +136,7 @@ export class OrcadManagedTunnelManager {
     checks: OrcadTunnelStartChecks = {}
   ): Promise<number> {
     if (!target.generation) {
-      throw new Error('Managed OrcaVIP SSH target has no registration generation.')
+      throw new Error('Managed Orca SSH target has no registration generation.')
     }
     this.buildTargets.set(environmentId, target.id)
     const managerGeneration = this.managerGeneration
@@ -145,7 +146,7 @@ export class OrcadManagedTunnelManager {
       this.managerGeneration === managerGeneration &&
       this.ownershipGenerations.get(environmentId) === ownershipGeneration &&
       connection.getConnectGeneration() === transportGeneration
-    await this.close(environmentId)
+    await this.release.replace(environmentId)
     if (!stillCurrent()) {
       throw supersededTunnelError()
     }
@@ -154,7 +155,7 @@ export class OrcadManagedTunnelManager {
       connection,
       forwards: this.forwards,
       localPort: 0,
-      label: 'OrcaVIP on this host',
+      label: 'Orca on this host',
       remotePort,
       rereadRemotePort: checks.rereadRemotePort,
       verify: checks.verify,
@@ -175,18 +176,14 @@ export class OrcadManagedTunnelManager {
     return forward.localPort
   }
 
-  async close(environmentId: string): Promise<void> {
-    this.ownershipGenerations.set(
-      environmentId,
-      (this.ownershipGenerations.get(environmentId) ?? 0) + 1
-    )
-    const active = this.active.get(environmentId)
-    if (!active) {
-      return
-    }
-    this.active.delete(environmentId)
-    await this.forwards.removeForwardAndWait(active.forwardId)
-  }
+  private readonly release = managedTunnelRelease(
+    this.active,
+    this.ownershipGenerations,
+    () => this.managerGeneration,
+    (id) => this.forwards.removeForwardAndWait(id)
+  )
+  readonly close = this.release.close
+  readonly captureClose = this.release.captureClose
 
   async closeTarget(targetId: string): Promise<void> {
     const environmentIds = new Set([...this.buildTargets.keys(), ...this.active.keys()])
@@ -211,6 +208,7 @@ export class OrcadManagedTunnelManager {
     this.active.clear()
     this.inFlight.clear()
     this.ownershipGenerations.clear()
+    this.release.dispose()
     this.buildTargets.clear()
     this.resumeRecovery.dispose()
     this.forwards.dispose()
@@ -289,7 +287,7 @@ export class OrcadManagedTunnelManager {
       connection,
       forwards: this.forwards,
       localPort: deployment.localPort,
-      label: `OrcaVIP on ${environment.name}`,
+      label: `Orca on ${environment.name}`,
       ...checks,
       stillCurrent: async () => {
         const owned = await stillOwned()
@@ -300,6 +298,7 @@ export class OrcadManagedTunnelManager {
       throw supersededTunnelError()
     }
     recordActiveOrcadTunnel(this.active, environment.id, forward, {
+      pairingRevision: environment.pairingRevision ?? environment.createdAt,
       connection,
       preferredPort: deployment.remotePort,
       sshTargetGeneration: deployment.sshTargetGeneration,

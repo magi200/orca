@@ -3,6 +3,10 @@ import type { RuntimeRpcSuccess } from '../../../shared/remote-runtime/rpc/runti
 import type { RuntimeClient } from '../../runtime/client'
 import { isRequestUnsent } from '../../runtime/connection/client-error-recovery'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../../runtime/connection/types'
+import {
+  isLocalEnvironmentSelector,
+  LOCAL_ENVIRONMENT
+} from '../../hosts/local-environment-selector'
 import { renderCommand } from '../recovery/orchestration-mutation-recovery'
 import { resolveOrchestrationCliExecutable } from '../recovery/orchestration-recovery-command'
 import type { WorkerStartAgentReceipt } from './worker-start-agent-view'
@@ -52,12 +56,14 @@ export async function reconcileWorkerStartTimeout(
   if (!dispatchId) {
     return undefined
   }
-  // An --on start ran on the caller's OrcaVIP; an ambient ORCA_ENVIRONMENT must not reroute its query.
+  // An --on start ran on the caller's Orca; an ambient ORCA_ENVIRONMENT must not reroute its query.
   const target = flags.has('on')
     ? ['--environment', 'local']
     : client.environmentSelector
       ? ['--environment', client.environmentSelector]
-      : []
+      : !on && isLocalEnvironmentSelector(flags.get('environment'))
+        ? ['--environment', LOCAL_ENVIRONMENT]
+        : []
   const queryCommand = [
     resolveOrchestrationCliExecutable(),
     'orchestration',
@@ -69,7 +75,7 @@ export async function reconcileWorkerStartTimeout(
   ]
   const connection = client.isRemote && !client.environmentSelector ? ' using the same pairing' : ''
   const step = `Run ${renderCommand(queryCommand)}${connection} to check this worker's launch.`
-  const message = `OrcaVIP accepted worker ${dispatchId}. Its launch outcome is still unconfirmed. ${step}`
+  const message = `Orca accepted worker ${dispatchId}. Its launch outcome is still unconfirmed. ${step}`
   const originalRecovery = 'recovery' in data ? data.recovery : undefined
   const recoveredData = {
     ...data,

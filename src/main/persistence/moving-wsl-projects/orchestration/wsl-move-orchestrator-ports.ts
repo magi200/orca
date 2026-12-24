@@ -30,7 +30,7 @@ export type WslMoveInUseCheck = { droppingLostHold?: boolean }
 export type WslMoveHostReadiness = 'ready' | 'not-running' | 'unverifiable' | 'failed'
 
 /**
- * `away`: OrcaVIP's own move may start. Otherwise why not: recent input with the window shown,
+ * `away`: Orca's own move may start. Otherwise why not: recent input with the window shown,
  * an idle time the OS couldn't give, or the computer just woke (its idle time can't be trusted).
  */
 export type WslMovePresence = 'away' | 'active' | 'idle-unreadable' | 'resumed'
@@ -59,8 +59,13 @@ export type WslMoveOrchestratorPorts = {
    * Readies the distro's host for an automatic step, only if the distro is confirmed running:
    * connects or adds its host then, and never boots it (A1). A failed running-distro read is
    * `unverifiable`, never `not-running`: losing contact is no evidence either way.
+   * `onTimer`: nobody acted, so a host set not to connect at launch is left alone too.
    */
-  prepareHost: (distro: string, stillWanted: () => boolean) => Promise<WslMoveHostReadiness>
+  prepareHost: (
+    distro: string,
+    stillWanted: () => boolean,
+    onTimer: boolean
+  ) => Promise<WslMoveHostReadiness>
   /** E11: the user's Remove of the distro's host has not proven its server stopped. */
   hostRemovalPending: (distro: string) => boolean | Promise<boolean>
   /** Whether the distro has a WSL host record or bridge projects; a distro with neither is pruned. */
@@ -70,7 +75,7 @@ export type WslMoveOrchestratorPorts = {
   /** Whether the distro's host connection is ready now; never connects. Gates timer steps. */
   isHostReady: (distro: string) => boolean
   /**
-   * Whether the user is away (idle a while, or the window hidden): OrcaVIP's own move sleeps their
+   * Whether the user is away (idle a while, or the window hidden): Orca's own move sleeps their
    * terminals, so it starts only then. Cheap, no subprocess: it is asked on every automatic step.
    */
   presence: () => WslMovePresence
@@ -78,7 +83,7 @@ export type WslMoveOrchestratorPorts = {
   preview: (distro: string, userAsked: boolean) => Promise<WslMovePreview>
   /**
    * Runs the move. `stillWanted` turns false once the user released or snoozed the distro, or for
-   * OrcaVIP's own move once Stage 2 is switched off; the port checks it after its own waits (the
+   * Orca's own move once Stage 2 is switched off; the port checks it after its own waits (the
    * window's panes) and refuses rather than start.
    */
   start: (

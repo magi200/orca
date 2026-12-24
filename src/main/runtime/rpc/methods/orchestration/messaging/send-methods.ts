@@ -69,7 +69,7 @@ export const ORCHESTRATION_SEND_METHODS = [
       const reporter = resolveWorkerReporterIdentity(runtime, db, {
         from,
         authority: orchestrationCompatibilityCallerAuthority,
-        hasSessionCaller: Boolean(orchestrationCaller),
+        sessionCaller: orchestrationCaller,
         evidence: orchestrationCompatibilityEvidence
       })
       const sender = orchestrationCallerIdentity(runtime, {
@@ -164,7 +164,7 @@ export const ORCHESTRATION_SEND_METHODS = [
         if (!recipient.ok) {
           throw sendRecipientRefusal(db, to, recipient)
         }
-        // A paired OrcaVIP's former worker may since have taken up local work; it is no longer its to reach.
+        // A paired Orca's former worker may since have taken up local work; it is no longer its to reach.
         if (
           orchestrationCaller?.kind === 'peer' &&
           recipient.runId !== orchestrationCaller.peerRun.run_id
@@ -220,14 +220,13 @@ export const ORCHESTRATION_SEND_METHODS = [
             runtime,
             db,
             resolved.dispatchId,
+            sender,
             params.run
           )
           addressedDispatchId = resolved.dispatchId
           to = deliverable.to
           messageRunId = deliverable.runId ?? messageRunId
-          if (deliverable.warning) {
-            sendWarnings.push(deliverable.warning)
-          }
+          sendWarnings.push(...deliverable.warnings)
         }
         if (federatedTarget) {
           sendWarnings.push(relayedDeliveryUnknownWarning(to))

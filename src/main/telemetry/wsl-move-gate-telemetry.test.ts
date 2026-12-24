@@ -38,7 +38,7 @@ describe('wsl_move initiator', () => {
       return { outcome: 'moved', migrationId: 'm1', phase: 'retained', reloadRequired: true }
     })
     expect(seen).toEqual(['auto'])
-    // The window keeps OrcaVIP's own move out of the move dialog by this tag.
+    // The window keeps Orca's own move out of the move dialog by this tag.
     expect(progress).toHaveBeenCalledWith({
       distro: 'Ubuntu',
       step: 'preparing',
@@ -52,6 +52,39 @@ describe('wsl_move initiator', () => {
     for (const row of sent) {
       expect(wslMoveSchema.parse(row)).toEqual(row)
     }
+  })
+})
+
+describe('wsl_move chats paused without proof', () => {
+  it('counts each chat once on the final row', async () => {
+    const sleepWorkspaces = vi.fn(async () => ({
+      failedWorktreeIds: [],
+      unprovenChatIds: ['chat-a']
+    }))
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the tracker reads only these.
+    const deps = {
+      now: () => new Date(NOW),
+      progress: () => {},
+      quiesce: { sleepWorkspaces }
+    } as unknown as WslMoveDriverDeps
+    await runTrackedWslMove(deps, 'user', async (tracked) => {
+      await tracked.quiesce.sleepWorkspaces(['w1'], ['w2'])
+      await tracked.quiesce.sleepWorkspaces([], [])
+      return { outcome: 'moved', migrationId: 'm1', phase: 'retained', reloadRequired: true }
+    })
+    expect(sleepWorkspaces).toHaveBeenNthCalledWith(1, ['w1'], ['w2'])
+    const [started, finished] = rows('wsl_move')
+    expect(started).not.toHaveProperty('unproven_chats_bucket')
+    expect(finished).toMatchObject({ outcome: 'finished', unproven_chats_bucket: '1' })
+    expect(wslMoveSchema.parse(finished)).toEqual(finished)
+    expect(JSON.stringify(finished)).not.toContain('chat-a')
+
+    const crashed = runTrackedWslMove(deps, 'user', async (tracked) => {
+      await tracked.quiesce.sleepWorkspaces(['w1'], [])
+      throw new Error('crashed')
+    })
+    await expect(crashed).rejects.toThrow('crashed')
+    expect(rows('wsl_move').at(-1)).toMatchObject({ outcome: 'reset', unproven_chats_bucket: '1' })
   })
 })
 

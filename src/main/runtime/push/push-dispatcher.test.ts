@@ -127,8 +127,8 @@ describe('PushDispatcher', () => {
     }
     expect(sent).toHaveLength(1)
     expect(sent[0]).toMatchObject({
-      title: 'OrcaVIP',
-      body: 'An agent finished. Open OrcaVIP to view.'
+      title: 'Orca',
+      body: 'An agent finished. Open Orca to view.'
     })
     expect(sent[0]).not.toHaveProperty('worktreeId')
     expect(sent[0]).not.toHaveProperty('paneKey')
@@ -217,17 +217,17 @@ describe('PushDispatcher', () => {
       {
         source: 'agent-task-complete',
         agentState: 'needs-input',
-        body: 'An agent needs your attention. Open OrcaVIP to view.'
+        body: 'An agent needs your attention. Open Orca to view.'
       },
       {
         source: 'terminal-bell',
         agentState: null,
-        body: 'New notification. Open OrcaVIP to view.'
+        body: 'New notification. Open Orca to view.'
       },
       {
         source: 'plugin',
         agentState: null,
-        body: 'New notification. Open OrcaVIP to view.'
+        body: 'New notification. Open Orca to view.'
       }
     ])
   })
@@ -281,7 +281,7 @@ describe('PushDispatcher', () => {
     const covered = dispatcher.coveredTokenDigests({ subject: 'wt', tokenDigests: ['digest'] })
     await vi.waitFor(() => expect(retry).toBeDefined())
     retry!()
-    expect(await covered).toEqual(['digest'])
+    expect((await covered).coveredTokenDigests).toEqual(['digest'])
     expect(sends).toBe(2)
   })
 })

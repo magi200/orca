@@ -18,12 +18,12 @@ import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { realFolderUnderRoot } from '../../filesystem/real-folder-under-root'
 
 const header = (agentName: string) =>
-  `<!-- OrcaVIP writes this file for ${agentName} chats in this folder; edits are replaced. -->`
+  `<!-- Orca writes this file for ${agentName} chats in this folder; edits are replaced. -->`
 
 const BLOCK_START = '<!-- orca:begin -->'
 const BLOCK_END = '<!-- orca:end -->'
 
-/** OrcaVIP's own file is replaced whole; a file the user wrote keeps their text and gets OrcaVIP's block. */
+/** Orca's own file is replaced whole; a file the user wrote keeps their text and gets Orca's block. */
 function withOrcaText(existing: string | null, rawText: string, agentName: string): string {
   const text = rawText.replace(/<!--\s*orca:(begin|end)\s*-->/g, '')
   if (existing === null || existing.startsWith(header(agentName))) {
@@ -47,7 +47,7 @@ function orcaBlockRange(existing: string): { start: number; end: number } | null
   return start && end ? { start: start.index, end: end.index + end[0].length } : null
 }
 
-/** Writes OrcaVIP's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
+/** Writes Orca's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
  *  A symlink on the way, or a file that cannot be read as UTF-8, stays untouched. The result is readable
  *  only by this host's user, a file the user wrote included, since it now carries the bot's
  *  instructions. An inheritable ACL the user set on the folder still applies on top of that. */
@@ -56,17 +56,17 @@ export async function writeFolderContextFile(
   path: string,
   agentName: string,
   text: string
-): Promise<void> {
+): Promise<boolean> {
   const realCwd = await realpath(cwd).catch(() => cwd)
   const folders = dirname(path)
     .split(/[\\/]/)
     .filter((segment) => segment && segment !== '.')
   // A linked folder on the way would carry the bot's instructions somewhere else.
   if ((await realFolderUnderRoot(cwd, realCwd, folders)) === 'other') {
-    return
+    return false
   }
   const target = join(realCwd, path)
-  await replaceWhileUnchanged(
+  return replaceWhileUnchanged(
     target,
     async () => {
       const info = await lstat(target).catch(() => null)
@@ -81,8 +81,8 @@ export async function writeFolderContextFile(
   )
 }
 
-/** Takes OrcaVIP's text back out of `cwd`'s `path`: deletes a file OrcaVIP wrote for `agentName`, or
- *  removes only OrcaVIP's block from a file the user wrote. A symlink, or a file that cannot be
+/** Takes Orca's text back out of `cwd`'s `path`: deletes a file Orca wrote for `agentName`, or
+ *  removes only Orca's block from a file the user wrote. A symlink, or a file that cannot be
  *  read as UTF-8, stays. */
 export async function removeFolderContextFile(
   cwd: string,
@@ -100,8 +100,8 @@ export async function removeFolderContextFile(
   )
 }
 
-/** OrcaVIP's own file goes whole (null). From a file the user wrote only OrcaVIP's block goes, with the
- *  line break after it and the one blank line OrcaVIP put before it, so the user's bytes stay; with no
+/** Orca's own file goes whole (null). From a file the user wrote only Orca's block goes, with the
+ *  line break after it and the one blank line Orca put before it, so the user's bytes stay; with no
  *  block there is nothing to do (undefined). */
 function withoutOrcaText(existing: string, agentName: string): string | null | undefined {
   if (existing.startsWith(header(agentName))) {
@@ -126,27 +126,28 @@ const UPDATE_PASSES = 3
 /** Puts `next(current)` in place of `target` (null deletes it) only while the file still holds the
  *  text it was made from, so a save landing meanwhile is never replaced; the next pass starts from
  *  that save. `read` returns null for no file and undefined for a file to leave alone; `next`
- *  returns undefined when there is nothing to change. The result is
+ *  returns undefined when there is nothing to change. False when the file was left alone. The result is
  *  readable only by this host's user, since it carries the bot's instructions. */
 async function replaceWhileUnchanged(
   target: string,
   read: () => Promise<string | null | undefined>,
   next: (current: string | null) => string | null | undefined
-): Promise<void> {
+): Promise<boolean> {
   for (let pass = 0; pass < UPDATE_PASSES; pass++) {
     const current = await read()
     if (current === undefined) {
-      return
+      return false
     }
     // Rewritten even when equal, so a file made readable by others again goes back to 0600.
     const content = next(current)
     if (content === undefined) {
-      return
+      return true
     }
     if (await publishIfUnchanged(target, current, content)) {
-      return
+      return true
     }
   }
+  return false
 }
 
 /** False, changing nothing, when `target` no longer holds `expected`. The file never goes missing

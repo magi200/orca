@@ -1,5 +1,5 @@
 /**
- * Server-side kill switches and percent cohorts, carried by the update-campaign payload OrcaVIP already
+ * Server-side kill switches and percent cohorts, carried by the update-campaign payload Orca already
  * polls (`nudge.json`). Older builds ignore the block. A flag falls back to its baked value when the
  * block is absent, invalid, or out of the entry's version range, so the payload only moves what it names.
  */
@@ -20,7 +20,8 @@ export const ROLLOUT_FLAG_NAMES = [
   'shared-codex-servers',
   'journal-stored-output-writes',
   'journal-text-tail-writes',
-  'legacy-journal-delete'
+  'legacy-journal-delete',
+  'settings-file'
 ] as const
 export type RolloutFlagName = (typeof ROLLOUT_FLAG_NAMES)[number]
 

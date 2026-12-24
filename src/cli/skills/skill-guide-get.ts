@@ -107,7 +107,7 @@ async function requireReference(
   if (markdown.trim().length === 0) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `Reference "${requested}" for ${guide.name} is unavailable: the OrcaVIP feature it covers is turned off on this host.`
+      `Reference "${requested}" for ${guide.name} is unavailable: the Orca feature it covers is turned off on this host.`
     )
   }
   return { name: match.name, markdown }
@@ -132,6 +132,11 @@ function composeFullGuide(
     )
     .join('')
   return `${markdown.trimEnd()}${header}${documents}`
+}
+
+// The installed skill file already showed the agent this block, so the compact print leaves it out.
+function withoutFrontmatter(markdown: string): string {
+  return markdown.replace(/^---\n[\s\S]*?\n---\n+/, '')
 }
 
 export const SKILL_GUIDE_GET_HANDLER: Record<string, CommandHandler> = {
@@ -172,7 +177,9 @@ export const SKILL_GUIDE_GET_HANDLER: Record<string, CommandHandler> = {
     writeStdoutLine(
       json
         ? JSON.stringify({ name: guide.name, full: selection.full, markdown }, null, 2)
-        : markdown
+        : selection.full
+          ? markdown
+          : withoutFrontmatter(markdown)
     )
   }
 }

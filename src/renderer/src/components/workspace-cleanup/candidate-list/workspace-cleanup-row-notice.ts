@@ -26,7 +26,7 @@ function getCannotDeleteText(
   if (candidate.blockers.includes('folder-repo')) {
     return t(
       'components.workspace.cleanup.row.notGit',
-      'Not a git workspace. Remove the project from OrcaVIP instead.'
+      'Not a git workspace. Remove the project from Orca instead.'
     )
   }
   if (candidate.blockers.includes('wsl-stopped')) {
@@ -45,8 +45,14 @@ function getCannotDeleteText(
     }
     return t(
       'components.workspace.cleanup.row.unreachable',
-      "Can't reach {{host}}. Reconnect to delete, or remove it from OrcaVIP.",
+      "Can't reach {{host}}. Reconnect to delete, or remove it from Orca.",
       { host: getWorkspaceCleanupCandidateHostLabel(candidate, t) }
+    )
+  }
+  if (candidate.blockers.includes('locked-by-git')) {
+    return t(
+      'worktree.delete.lockedNoReason',
+      'Locked by Git. Run git worktree unlock <worktree-path>, then retry.'
     )
   }
   return t(

@@ -15,7 +15,7 @@ import { botAutomationSetup, chatRunAgentSetupRefusal } from '../../shared/bots/
 import { botEventTriggerRefusal } from '../../shared/bot-event-sources'
 import type { HandlerContext } from '../dispatch/dispatch'
 import {
-  getOptionalPositiveIntegerFlag,
+  getOptionalNonNegativeIntegerFlag,
   getOptionalStringFlag,
   getOptionalStringFlagAllowingEmpty,
   getPresentStringFlag,
@@ -152,7 +152,7 @@ function parseResultsTo(raw: string | undefined): AutomationBotResultsTo | undef
 }
 
 // A run started only by Slack, GitHub or Linear events answers in that event's thread unless told
-// otherwise, where the host's OrcaVIP Cloud can bind the thread.
+// otherwise, where the host's Orca Cloud can bind the thread.
 function defaultResultsTo(
   runsIn: AutomationBotRunsIn,
   on: readonly AutomationEventTrigger[] | undefined,
@@ -294,7 +294,7 @@ export async function createBotAutomation(
     workspaceMode: 'existing',
     ...getTimezoneFlags(flags),
     enabled: getEnabledFlag(flags),
-    missedRunGraceMinutes: getOptionalPositiveIntegerFlag(flags, 'missed-run-grace-minutes'),
+    missedRunGraceMinutes: getOptionalNonNegativeIntegerFlag(flags, 'missed-run-grace-minutes'),
     ...schedule,
     ...(on?.length ? { on } : {}),
     ...(once ? { once } : {}),

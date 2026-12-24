@@ -3,6 +3,7 @@ import { endOrcadLaunchBlockStreaksOn } from '../activation/orcad-launch-blocked
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { orcadBoundPort } from './orcad-managed-bound-port'
+import type { OrcadSlotOptions } from '../activation/orcad-recovery-slot'
 import { managedOrcadSlot } from './orcad-managed-runtime-context'
 import { resolveOrcadRemoteContext } from '../install/orcad-remote-context'
 import type { OrcadHostTransport } from '../install/orcad-host-transport'
@@ -31,7 +32,7 @@ export type OrcadManagedServingInput = {
 export const MANAGED_ORCAD_FENCED_DETAIL =
   'An update, rollback or recovery holds this host; it was not started.'
 
-export const MANAGED_ORCAD_NOT_ACTIVATED_DETAIL = 'This host has no activated OrcaVIP server to start.'
+export const MANAGED_ORCAD_NOT_ACTIVATED_DETAIL = 'This host has no activated Orca server to start.'
 
 const PROBE_TIMEOUT_MS = 5_000
 // Share connect/tunnel verdicts only for the same transport and port; reboots/rebinds need fresh checks.
@@ -142,7 +143,7 @@ async function wakeIfStopped(
       const cause = idle
         ? `it had stopped after idling at ${idle.stoppedAt}`
         : 'it had stopped without an idle-stop record (crash, signal or host restart)'
-      console.info(`[ssh] Started the managed OrcaVIP server on ${label}; ${cause}.`)
+      console.info(`[ssh] Started the managed Orca server on ${label}; ${cause}.`)
       return { state: 'started', boundPort: orcadBoundPort(wake.readiness) }
     }
     // A live unanswered process may still be starting; never restart it.
@@ -153,16 +154,36 @@ async function wakeIfStopped(
         endOrcadLaunchBlockStreaksOn(input.connection)
         return { state: 'serving' }
       }
-      const detail = 'This host’s OrcaVIP server process is live but is not answering.'
-      console.warn(`[ssh] The managed OrcaVIP server on ${label} is not answering: ${detail}`)
+      if (await leaveSilentBunServer(managedOrcadSlot(context, input.remotePort), label)) {
+        return await wakeIfStopped(input, onStarting)
+      }
+      const detail = 'This host’s Orca server process is live but is not answering.'
+      console.warn(`[ssh] The managed Orca server on ${label} is not answering: ${detail}`)
       return { state: 'unverifiable', detail }
     }
     const detail = wake.outcome === 'recovery-refused' ? wake.reason : wakeRefusal(wake.outcome)
-    console.warn(`[ssh] The managed OrcaVIP server on ${label} is not answering: ${detail}`)
+    console.warn(`[ssh] The managed Orca server on ${label} is not answering: ${detail}`)
     return { state: 'unverifiable', detail }
   } catch (error) {
-    console.warn(`[ssh] Could not start the managed OrcaVIP server on ${label}:`, error)
+    console.warn(`[ssh] Could not start the managed Orca server on ${label}:`, error)
     return { state: 'unverifiable', detail: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+async function leaveSilentBunServer(slot: OrcadSlotOptions, label: string): Promise<boolean> {
+  try {
+    const { leaveFailedBunServer } = await import('./orcad-bun-departure')
+    const left = await leaveFailedBunServer(slot, {
+      reason: 'It was running but stopped answering.',
+      silent: true
+    })
+    if (left) {
+      console.warn(`[ssh] The Bun server on ${label} stopped answering; running the Node server.`)
+    }
+    return left
+  } catch (error) {
+    console.warn(`[ssh] Could not move ${label} to its Node server:`, error)
+    return false
   }
 }
 

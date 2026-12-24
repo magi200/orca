@@ -109,10 +109,9 @@ export class PluginMarketplaceService {
     if (!this.teamPolicy.allows(parsedSource)) {
       throw new Error('This plugin catalog is turned off by your team.')
     }
-    const sourceId = marketplaceSourceId(parsedSource)
-    const existing = (await this.store.listSources()).find((candidate) => candidate.id === sourceId)
+    const existing = await this.teamPolicy.findRepeated(this.store, parsedSource)
     const candidate: PluginMarketplaceRegisteredSource = existing ?? {
-      id: sourceId,
+      id: marketplaceSourceId(parsedSource),
       source: parsedSource,
       addedAt: Date.now()
     }
@@ -148,7 +147,7 @@ export class PluginMarketplaceService {
     }
     const source = (await this.store.listSources()).find((candidate) => candidate.id === sourceId)
     if (source && isOfficialMarketplaceGitSource(source.source.url)) {
-      throw new Error('the official marketplace is managed by OrcaVIP and cannot be removed')
+      throw new Error('the official marketplace is managed by Orca and cannot be removed')
     }
     const removed = await this.store.removeSource(sourceId)
     if (removed) {

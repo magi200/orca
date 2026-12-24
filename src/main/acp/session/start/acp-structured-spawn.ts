@@ -11,7 +11,7 @@ import {
   connectAcpWithSpawnAdmission,
   currentAcpLaunchAccount
 } from '../../launch/acp-structured-launch-preparation'
-import { acpProcessCwd } from '../../launch/acp-launch-invocation'
+import { acpProcessCwd, assertAcpFullAccessAllowed } from '../../launch/acp-launch-invocation'
 import {
   acpProcessEnvironment,
   type AcpStructuredLaunch
@@ -70,6 +70,7 @@ export async function spawnAcpStructuredConnection(input: {
   const closedBeforeSpawn = () => {
     input.closedBeforeSpawn()
     assertRestart?.()
+    assertAcpFullAccessAllowed(launch)
   }
   const { spec } = launch
   const accountHome =
@@ -96,7 +97,7 @@ export async function spawnAcpStructuredConnection(input: {
           ? undefined
           : await acpLaunchConnect(deps, launch, closedBeforeSpawn)
       const { command, args } = launch
-      // A spec using sharedToolProcess solely for OrcaVIP's shared server needs disk tokens only when
+      // A spec using sharedToolProcess solely for Orca's shared server needs disk tokens only when
       // a shared server pool is active; dedicated single-process launches keep their sealed env.
       const toolLaunch =
         spec.sharedServer && !input.sharedServers

@@ -20,7 +20,7 @@ import {
 /** A connector conversation the work came from: a Slack thread, a Linear issue, a GitHub thread. */
 export type BotConversationAddress = { source: ConnectorSource; externalId: string }
 
-/** One of the bot's own chats in OrcaVIP, by its session id: it has no reply address. */
+/** One of the bot's own chats in Orca, by its session id: it has no reply address. */
 export type BotChatAddress = { source: 'chat'; externalId: string }
 
 /** Where the work came from: a connector conversation, or one of the bot's chats. */
@@ -46,7 +46,7 @@ export type BotWorkRow = BotWorkRef & {
   host: BotWorkHost
   /** The thread's default for follow-ups; a superseded row stays live for its work's links. */
   current: boolean
-  /** The turn that started it was asked in OrcaVIP, not through the conversation's connector. */
+  /** The turn that started it was asked in Orca, not through the conversation's connector. */
   askedInApp: boolean
   createdAt: number
   closedAt: number | null
@@ -128,6 +128,13 @@ export class BotWorkStore {
     return botId
       ? this.rows('bot_id = ? AND closed_at IS NULL', botId)
       : this.rows('closed_at IS NULL')
+  }
+
+  /** Any row of the bot's, closed ones included until they are pruned. */
+  hasAny(botId: string): boolean {
+    return (
+      this.db.prepare('SELECT 1 FROM bot_work WHERE bot_id = ? LIMIT 1').get(botId) !== undefined
+    )
   }
 
   /** Still live, as this generation. */

@@ -9,7 +9,7 @@ export function getBrowserLinkRoutingShortcutLabel(
 ): string {
   return platform.isMac
     ? t('auto.components.settings.BrowserLinkRoutingSetting.shortcutMac', '⇧⌘-click')
-    : t('auto.components.settings.BrowserLinkRoutingSetting.shortcutOther', 'Shift+Ctrl+click')
+    : t('auto.components.settings.BrowserLinkRoutingSetting.shortcutOther', '⇧+Ctrl+click')
 }
 
 // Modifier inversion changes always-copy; use complete localized variants because sentence suffixes cannot be safely stitched across locales.
@@ -21,12 +21,12 @@ export function getBrowserLinkRoutingDescription(
   if (modifierInverts) {
     return t(
       'auto.components.settings.BrowserLinkRoutingSetting.descriptionBase',
-      'Open web links in OrcaVIP. Sign-in pages still use your system browser.'
+      'Open web links in Orca. Sign-in pages still use your system browser.'
     )
   }
   return t(
     'auto.components.settings.BrowserLinkRoutingSetting.description',
-    'Open web links in OrcaVIP. Sign-in pages and {{shortcut}} use your system browser.',
+    'Open web links in Orca. Sign-in pages and {{shortcut}} use your system browser.',
     { shortcut: getBrowserLinkRoutingShortcutLabel(platform, t) }
   )
 }
@@ -43,11 +43,11 @@ export function getLinkRoutingModifierTitle(
       )
     : t(
         'auto.components.settings.BrowserLinkRoutingModifierSetting.titleOrca',
-        'Hold Shift to open in OrcaVIP'
+        'Hold Shift to open in Orca'
       )
 }
 
-// OrcaVIP describes enabled inversion; while disabled the chord still opens the system browser.
+// Orca describes enabled inversion; while disabled the chord still opens the system browser.
 export function getLinkRoutingModifierDescription(
   {
     openLinksInApp,
@@ -58,7 +58,7 @@ export function getLinkRoutingModifierDescription(
   },
   t: Translate = translate
 ): string {
-  const chord = isMac ? '⇧⌘' : 'Shift+Ctrl'
+  const chord = isMac ? '⇧⌘' : '⇧+Ctrl'
   return openLinksInApp
     ? t(
         'auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionSystem',
@@ -67,7 +67,7 @@ export function getLinkRoutingModifierDescription(
       )
     : t(
         'auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionOrca',
-        'Use {{chord}}+click to open a link in OrcaVIP instead of your system browser.',
+        'Use {{chord}}+click to open a link in Orca instead of your system browser.',
         { chord }
       )
 }

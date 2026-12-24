@@ -1,5 +1,5 @@
-// The agents other people shared with this OrcaVIP account, as main publishes them to the window: each is
-// a host the app reaches over OrcaVIP Relay by its own environment id.
+// The agents other people shared with this Orca account, as main publishes them to the window: each is
+// a host the app reaches over Orca Relay by its own environment id.
 import type { SharedHostLink } from '../remote-runtime/relay/client/shared-host-relay-link'
 import type { AgentCard } from './agent-card-contract'
 
@@ -9,7 +9,7 @@ export type SharedBotHostLink = SharedHostLink
  *  held). Every held path reads this; the held code stays for when it comes back. */
 export const SHARED_HOSTS_HOLD_WHILE_AWAY: boolean = false
 
-/** A held message as OrcaVIP Cloud last reported it: waiting for the host, in its journal, or refused. */
+/** A held message as Orca Cloud last reported it: waiting for the host, in its journal, or refused. */
 export const SHARED_BOT_HELD_STATES = ['waiting', 'delivered', 'not_sent'] as const
 export type SharedBotHeldState = (typeof SHARED_BOT_HELD_STATES)[number]
 
@@ -38,6 +38,8 @@ export type SharedBotHostView = {
   /** Accepted here and not live yet, while its one share-list read that waits for the host's offer,
    *  and that offer's dial, are out: it reads as connecting rather than away. Absent from an older main. */
   accepting?: boolean
+  /** Its host is on but refused this computer: it has as many connections as it takes. Absent: no. */
+  hostFull?: boolean
   /** When Accept on this computer placed its row: it sorts as a bot made then. Absent: accepted
    *  before, or elsewhere, and it keeps its old place. */
   placedAt?: number
@@ -69,7 +71,7 @@ export function sharedBotHostView(
     | 'agentCard'
     | 'botPurpose'
   >,
-  reach: Pick<SharedBotHostView, 'link' | 'accepting' | 'holds' | 'held'>
+  reach: Pick<SharedBotHostView, 'link' | 'accepting' | 'hostFull' | 'holds' | 'held'>
 ): SharedBotHostView {
   const { environmentId, shareId, botId, botName, ownerName, accountId } = share
   const { placedAt, sidebarOrder, agentCard, botPurpose } = share
@@ -91,7 +93,7 @@ export function sharedBotHostView(
   }
 }
 
-/** What main publishes: the shared agents, and whether this account's OrcaVIP Cloud takes shares
+/** What main publishes: the shared agents, and whether this account's Orca Cloud takes shares
  *  (its shares route answers); null until it first answers either way. */
 export type SharedBotHostsState = {
   hosts: SharedBotHostView[]
@@ -128,7 +130,7 @@ export function isSharedBotNewChatId(sessionId: string | undefined): boolean {
 export const SHARED_BOT_HOST_ERRORS = {
   // The host can't be reached and nothing was held for it.
   offline: 'shared_host_offline',
-  // The message is held in OrcaVIP Cloud until the host is back.
+  // The message is held in Orca Cloud until the host is back.
   held: 'shared_host_send_held',
   // Past the cloud's limit for one held message.
   tooLarge: 'shared_host_send_too_large',

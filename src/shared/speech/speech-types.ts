@@ -42,7 +42,7 @@ export type SpeechModelManifest = {
   sizeBytes?: number
   downloadFiles?: SpeechModelDownloadFile[]
   files?: string[]
-  /** The sherpa-onnx files an earlier OrcaVIP downloaded for this model; they no longer run. */
+  /** The sherpa-onnx files an earlier Orca downloaded for this model; they no longer run. */
   legacyDownloadFiles?: SpeechModelDownloadFile[]
   sampleRate: number
   streaming: boolean
@@ -78,6 +78,7 @@ export type SpeechModelState = {
   error?: string
   /** Only the legacy sherpa-onnx files are on disk: downloading replaces them with the current ones. */
   needsUpdate?: true
+  restoring?: true
 }
 
 export type SpeechTranscriptEvent = {

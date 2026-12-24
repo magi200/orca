@@ -1,4 +1,4 @@
-// A bot's memory history: one row per change to its MEMORY.md, kept by OrcaVIP outside the bot's home.
+// A bot's memory history: one row per change to its MEMORY.md, kept by Orca outside the bot's home.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
@@ -13,10 +13,11 @@ export const BotMemoryAuthorSchema = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     /** A chat's turn wrote it; `source` is who outside spoke in that window, null the owner. */
     z.object({ kind: z.literal('chat'), sessionId: z.string(), source: z.string().nullable() }),
-    /** OrcaVIP put back what a chat's write dropped. */
+    /** Orca put back what a chat's write dropped. */
     z.object({ kind: z.literal('kept'), sessionId: z.string() }),
-    /** The owner, in Settings. */
-    z.object({ kind: z.literal('owner') }),
+    /** The owner, in Settings; `via` when an `orca` command that named no chat asked instead.
+     *  Not a kind of its own: an older phone or desktop refuses a history holding a kind it doesn't know. */
+    z.object({ kind: z.literal('owner'), via: z.literal('cli').optional() }),
     /** The bot's own Forget command, from one of its chats. */
     z.object({ kind: z.literal('bot'), sessionId: z.string() }),
     /** An Undo of row `of`. */

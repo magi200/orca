@@ -73,7 +73,7 @@ export function linkedChat(worktreeId: string, link: ExternalConversationLink): 
 }
 
 export class ChatDeliveries {
-  // Chats sent a delivery since their last turn ended; that turn is the delivery's, not OrcaVIP-typed.
+  // Chats sent a delivery since their last turn ended; that turn is the delivery's, not Orca-typed.
   private readonly delivered = new Set<string>()
   // Chats a delivery is being sent to; their turn may start before the send returns.
   private readonly sending = new Map<string, Set<object>>()
@@ -90,7 +90,8 @@ export class ChatDeliveries {
       chat: LinkableChat,
       text: string,
       asker?: ConnectorAsker
-    ) => void
+    ) => void,
+    private readonly onReplyAdmitted?: (sessionId: string) => (() => void) | undefined
   ) {}
 
   /** A watch gap leaves no proof these deliveries still belong to the current turn. */
@@ -125,7 +126,7 @@ export class ChatDeliveries {
           }
         }
       },
-      'external-conversations',
+      undefined,
       // Unwatched, a held end isn't taken: the watch that comes back hears that turn's end.
       false
     )
@@ -244,7 +245,11 @@ export class ChatDeliveries {
       if (current()) {
         sent = this.admit(chat.sessionId, delivery.deliveryId)
       }
+      const undoReply = !delivery.answerAsyncQuestionId
+        ? this.onReplyAdmitted?.(chat.sessionId)
+        : undefined
       return () => {
+        undoReply?.()
         if (sent && current()) {
           this.unadmit(chat.sessionId, sent)
         }

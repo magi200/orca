@@ -86,7 +86,7 @@ export function resolveBotToolInput(
       if (!destinationUnchanged) {
         throw new BotFailureError('toolDestinationChanged')
       }
-      value = saved?.[row.key]
+      value = savedValue(saved, row.key, remote)
       if (value === undefined) {
         throw new BotFailureError('toolSavedValueGone')
       }
@@ -111,22 +111,42 @@ export function resolveBotToolInput(
     : { name: draft.name, command: draft.command, args: draft.args, env: secrets }
 }
 
+/** A kept row's saved value: header names ignore case and exact spelling wins; environment names are exact. */
+function savedValue(
+  saved: Record<string, string> | undefined,
+  key: string,
+  header: boolean
+): string | undefined {
+  if (!saved) {
+    return undefined
+  }
+  // Why hasOwn: a name like `constructor` would otherwise read Object.prototype.
+  if (Object.hasOwn(saved, key)) {
+    return saved[key]
+  }
+  if (!header) {
+    return undefined
+  }
+  const match = Object.keys(saved).find((name) => name.toLowerCase() === key.toLowerCase())
+  return match === undefined ? undefined : saved[match]
+}
+
 /**
  * A stored tool as an edit starts from: its saved values and the address they're bound to, and a
- * credential id only for OrcaVIP's own sign-in, which the edit keeps.
+ * credential id only for Orca's own sign-in, which the edit keeps.
  */
 export function withSavedBotToolHeaders(folder: string, server: BotToolServer): BotToolServer {
   if (!('url' in server) || !server.credential) {
     return server
   }
   if (readBotToolOAuth(folder, server.credential)) {
-    // Its tokens are OrcaVIP's own sign-in; a generic edit keeps the id and changes no values.
+    // Its tokens are Orca's own sign-in; a generic edit keeps the id and changes no values.
     return server
   }
   const { credential, ...rest } = server
   const saved = readBotToolCredential(folder, credential)
   if (saved?.source) {
-    // Its headers come from a source OrcaVIP fills per call; a generic edit would drop them.
+    // Its headers come from a source Orca fills per call; a generic edit would drop them.
     throw new BotFailureError('toolSourceManaged')
   }
   return saved ? { ...rest, url: saved.url, headers: saved.headers } : rest

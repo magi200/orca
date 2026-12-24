@@ -1,5 +1,5 @@
 // The start port hands the orchestrator's stillWanted to the driver as its last check before the
-// pause, so a user back by then stops OrcaVIP's own move with nothing slept.
+// pause, so a user back by then stops Orca's own move with nothing slept.
 import { describe, expect, it, vi } from 'vitest'
 import type { WslMoveOrchestratorPorts } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-ports'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
@@ -57,8 +57,11 @@ vi.mock('../../persistence/moving-wsl-projects/wsl-move-orchestrator', () => ({
 
 describe("the orchestrator's start port", () => {
   it('passes stillWanted to the driver as its check right before the pause', async () => {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: construction reads only getSettings.
-    const store = { getSettings: () => ({ experimentalWslHosts: true }) } as never
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: construction reads only these two members.
+    const store = {
+      getSettings: () => ({ experimentalWslHosts: true }),
+      onSettingsChanged: () => () => {}
+    } as never
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the move reads only these before the mocked driver.
     const deps = {
       progress: () => {},

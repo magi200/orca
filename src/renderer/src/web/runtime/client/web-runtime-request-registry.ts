@@ -36,7 +36,7 @@ export class WebRuntimeRequestRegistry {
       ) {
         this.pending.delete(id)
         window.clearTimeout(timeout)
-        reject(new Error('Remote OrcaVIP runtime is not connected.'))
+        reject(new Error('Remote Orca runtime is not connected.'))
       }
     })
   }
@@ -54,6 +54,7 @@ export class WebRuntimeRequestRegistry {
       responseTimeoutMs?: number
       signal?: AbortSignal
       expectedConnectionEpoch?: number
+      beforeSend?: () => void
       onDispatched?: () => void
     }
   ): Promise<RuntimeRpcResponse<unknown>> {
@@ -67,6 +68,7 @@ export class WebRuntimeRequestRegistry {
     ) {
       throw new RuntimeConnectionChangedBeforeSendError(RUNTIME_CONNECTION_CHANGED_MESSAGE)
     }
+    callOptions?.beforeSend?.()
     return new Promise((resolve, reject) => {
       const id = this.options.nextId()
       const timeoutMs =
@@ -113,7 +115,7 @@ export class WebRuntimeRequestRegistry {
         this.pending.delete(id)
         window.clearTimeout(timeout)
         cleanup()
-        reject(new Error('Remote OrcaVIP runtime is not connected.'))
+        reject(new Error('Remote Orca runtime is not connected.'))
         return
       }
       callOptions?.onDispatched?.()

@@ -20,6 +20,7 @@ import type { BotsDbWorkerClient } from './db-worker/bots-db-worker-client'
 import type { BotWorkWorkspaceShow } from './bot-work-workspace-show'
 import type { ScopedWorktreeReads } from '../runtime/workspaces/catalog/scoped-worktree-row-resolution'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { botSessionCliCommand } from './bot-session-cli-command'
 import { readWorkers } from './bot-work-workers-read'
 import { readRemoteWorkspace } from './bot-work-remote-workspace'
 import { getRemoteDispatch } from '../runtime/orchestration/db/remote-owned/remote-dispatch-records'
@@ -236,7 +237,7 @@ export function workspaceReader(
 
 /** The bot conversation a session's turn came from. A bot's Chat is its owner's too, so there only
  *  a connector's message names one; its link then names the conversation that wrote last. A thread's
- *  chat keeps its thread for an owner's message typed in OrcaVIP, which is marked asked in the app. */
+ *  chat keeps its thread for an owner's message typed in Orca, which is marked asked in the app. */
 async function readTurnAddress(
   runtime: BotWorkRuntime,
   sessionId: string,
@@ -277,6 +278,7 @@ export function runtimeBotWork(
     workers: (dispatchIds) => readWorkers(runtime, dispatchIds),
     workspaces: () => workspaceReader(runtime),
     turnAddress: (sessionId, message) => readTurnAddress(runtime, sessionId, message),
+    cliCommand: botSessionCliCommand,
     conversationTitle: (address) => {
       if (address.source === 'chat') {
         const chat = getStructuredAgentSessionHost()?.deps.store.getConversation(address.externalId)

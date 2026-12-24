@@ -54,6 +54,7 @@ type IncumbentArgs = {
   paired?: PairingOffer | null
   /** The staged candidate, whose runtime can read owner records if the incumbent's broke (#52171). */
   candidateVersion?: string
+  assessChatRestart?: boolean
 }
 
 const UNREADABLE: WslOrcadIncumbent = {
@@ -86,7 +87,7 @@ function wakeBlockedReason(
 ): string | null {
   if (wake.outcome === 'unverifiable') {
     return (
-      `OrcaVIP could not tell whether orcad ${version} is still running on the host: its PID ` +
+      `Orca could not tell whether orcad ${version} is still running on the host: its PID ` +
       'check was inconclusive, or another process still runs that build.'
     )
   }
@@ -119,7 +120,7 @@ const DEFAULT_DEPENDENCIES: WslOrcadIncumbentDependencies = {
       distro: target.distro,
       remotePort,
       localPort: 0,
-      label: `OrcaVIP server in WSL: ${target.label} (update check)`
+      label: `Orca server in WSL: ${target.label} (update check)`
     }),
   census: requestOrcadTerminalCensus,
   provenStopped: slotProvenStopped
@@ -158,7 +159,10 @@ export async function readWslOrcadIncumbent(
     return await stoppedIncumbent(args, record.active, error, dependencies)
   }
   const counts = updateTerminalCounts((options) =>
-    countIncumbentTerminals(args, readiness, activatedAt, dependencies, options)
+    countIncumbentTerminals(args, readiness, activatedAt, dependencies, {
+      ...options,
+      assessChatRestart: args.assessChatRestart && options.closeAdmissionForMs !== 0
+    })
   )
   return {
     census: await counts.countFirst(),

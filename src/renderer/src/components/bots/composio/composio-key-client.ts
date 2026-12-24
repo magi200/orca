@@ -5,6 +5,7 @@ import { botHostTarget } from '@/lib/bot-hosts'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { ComposioEventsPlace, ComposioKey } from '../../../../../shared/composio/composio-apps'
+import { createListenerSet } from '../../../../../shared/collections/listener-set'
 import { botFailureOf } from '../bot-presentation'
 
 /** The key was made without a permission the call needs: the one Composio named, when it did. */
@@ -27,16 +28,11 @@ export function composioKeyScopeOf(error: unknown): ComposioKeyScope | null {
 // Each host's last answer on where its key's project sends events, so one host's line can name
 // the other computer that takes them.
 const places = new Map<ExecutionHostId, ComposioEventsPlace | null>()
-const listeners = new Set<() => void>()
+const listeners = createListenerSet()
 
 function notePlace(hostId: ExecutionHostId, place: ComposioEventsPlace | null): void {
   places.set(hostId, place)
-  listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
+  listeners.notify()
 }
 
 /** Null until the host answers; read again on every bots change, as a key change is one. */
@@ -67,7 +63,7 @@ export function useComposioKey(hostId: ExecutionHostId): ComposioKey | null {
 
 /**
  * When the host's key project sends its events away from it while its automations wait on them:
- * the computer here that takes them, or '' for one OrcaVIP can't name. Null when they come here.
+ * the computer here that takes them, or '' for one Orca can't name. Null when they come here.
  * Known for the hosts whose key was read (`useComposioKey`).
  */
 export function useComposioEventsHolder(hostId: ExecutionHostId): ExecutionHostId | '' | null {
@@ -83,5 +79,5 @@ export function useComposioEventsHolder(hostId: ExecutionHostId): ExecutionHostI
     }
     return ''
   }
-  return useSyncExternalStore(subscribe, read, read)
+  return useSyncExternalStore(listeners.subscribe, read, read)
 }

@@ -127,7 +127,7 @@ export async function gmailBodyText(
     const { data, attachmentId } = part.body ?? {}
     const stored =
       !data && attachmentId ? await gmailAttachmentData(api, message.id, attachmentId) : data
-    texts.push(partText(part, stored))
+    texts.push(await partText(part, stored))
   }
   const text = texts.join('\n')
   return options.preserveWhitespace ? text : text.trim()
@@ -248,7 +248,7 @@ export async function downloadGmailAttachment(
   const { attachment, body } = found
   if ((attachment.size ?? 0) > TOOL_DOWNLOAD_MAX_BYTES) {
     throw new GoogleToolError(
-      `${attachment.name} is larger than ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}, more than OrcaVIP hands an agent at once; open it in Gmail.`
+      `${attachment.name} is larger than ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}, more than Orca hands an agent at once; open it in Gmail.`
     )
   }
   const data = body.attachmentId

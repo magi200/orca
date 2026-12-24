@@ -1,3 +1,4 @@
+import type { SettingsFileState } from './settings-file/settings-file-types'
 import type { SidebarSectionsIntro } from './sidebar-sections-intro'
 import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
@@ -68,7 +69,7 @@ import type { PairingInterfaceSettings } from '../remote-runtime/pairing/pairing
 type DesktopWindowSettings = {
   /** Windows/Linux: close (X) hides to tray instead of quitting; Linux falls back to minimizing if no tray host is confirmed. */
   minimizeToTrayOnClose?: boolean
-  /** macOS: toggles the additive menu-bar entry (OrcaVIP survives last-window close); doesn't change Dock behavior. */
+  /** macOS: toggles the additive menu-bar entry (Orca survives last-window close); doesn't change Dock behavior. */
   showMenuBarIcon?: boolean
   /** Linux: disables titlebar dragging and keeps only the close button. */
   linuxTilingWindowMode?: boolean
@@ -102,8 +103,10 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   BrowserLinkOpeningSettings &
   BrowserExtensionGlobalSettings &
   PluginAppearanceSettings &
-  EditorTypographySettings &
-  PluginFileTypeSuggestionSettings &
+  EditorTypographySettings & {
+    /** Defaults on for older profiles. Markdown always skips ambiguous character highlighting. */
+    editorHighlightAmbiguousCharacters?: boolean
+  } & PluginFileTypeSuggestionSettings &
   PluginUpdatePolicySettings &
   PluginSystemSettings &
   TerminalScrollSettings &
@@ -135,12 +138,17 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WslDriveLegacyGitSetting & {
     /** Frozen on first load. Only existing profiles retain the Skills page and sharing UI. */
     skillsPageAvailable?: boolean
+    /** Hash of the parked OpenCode Go key, as stored, that lost to the machine-wide one, so clearing that one sticks. */
+    legacyOpencodeGoApiKeySupersededHash?: string
     /** Experimental: run Desktop helper processes via the compiled Bun AOT runtime. */
     experimentalBunAotRuntime?: boolean
     /** Recorded when a user explicitly disables Bun AOT so staged rollouts never re-enable it. */
     experimentalBunAotRuntimeOptOut?: boolean
     /** Channel-scoped flag set once a remote rollout policy enrolls this install so disabled profiles skip boot disk I/O. */
     bunAotRolloutEnrolledChannels?: Partial<Record<'next' | 'stable', boolean>>
+    /** Experimental, macOS: the terminal host answers for its terminals, so they keep Local Network
+     *  access. Unset means no choice, so a later default can still apply. */
+    experimentalMacTerminalHostIdentity?: boolean
     /** Experimental: bots post Slack question cards for qualifying Needs you items. Host-owned; default off. */
     experimentalSlackQuestionCards?: boolean
   } & WslDriveRuntimeAskSetting &
@@ -152,6 +160,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     nativeChatBackgroundCompaction?: boolean
     /** Claude chats this host starts get Claude's Artifact tool, which adds context to every request. Absent means off. */
     nativeChatClaudeArtifactTool?: boolean
+    /** Main-owned: which settings settings.json decides and which changes it still lacks. */
+    settingsFileState?: SettingsFileState
     /** Main sidebar only. Projects and Bots default on, Threads defaults off. */
     showProjectsSection?: boolean
     showBotsSection?: boolean
@@ -162,7 +172,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     pausedAccounts?: PausedAccounts
     /** Why: a Claude rate-limit reset spends a saved reset grant on the live account; applies only when one kind fits. */
     skipClaudeRateLimitResetConfirm: boolean
-    /** When true, OrcaVIP requests local awake assertions while hook-reported agents are working. */
+    /** When true, Orca requests local awake assertions while hook-reported agents are working. */
     keepComputerAwakeWhileAgentsRun: boolean
     /** Optional for mixed-version compatibility; the legacy boolean maps true to Auto. */
     computerAwakeMode?: ComputerAwakeMode

@@ -10,7 +10,7 @@ export function ignoresRemoteSelection(
     commandPath[0] === 'auth' ||
     commandPath[0] === 'artifacts' ||
     commandPath[0] === 'environment' ||
-    // Google sign-ins belong to this machine's OrcaVIP; the handler refuses explicit remote flags.
+    // Google sign-ins belong to this machine's Orca; the handler refuses explicit remote flags.
     commandPath[0] === 'google' ||
     // Paired servers come from the local store; routing SSH lookup would mix two machines in one list.
     commandPath.join(' ') === 'host list' ||
@@ -26,9 +26,10 @@ export function ignoresRemoteSelection(
         commandPath[2] === 'status' &&
         (flags?.has('environment') === true || flags?.has('pairing-code') === true)
       )) ||
-    // The bridge reaches the OrcaVIP its entry pins; an agent's inherited selection must not reroute it.
+    // The bridge reaches the Orca its entry pins; an agent's inherited selection must not reroute it.
     (commandPath[0] === 'mcp' && commandPath[1] !== 'list') ||
     commandPath[0] === 'vm' ||
+    // Windows belong to this machine's Orca; the handler refuses explicit remote flags.
     commandPath[0] === 'window' ||
     commandPath[0] === 'agent-context' ||
     commandPath[0] === 'profile' ||

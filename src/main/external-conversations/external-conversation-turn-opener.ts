@@ -1,9 +1,11 @@
 import { orchestrationMailNotice } from '../../shared/agent-session/journal/agent-session-message-source'
+import type { AgentJournalConnectorDelivery } from '../../shared/agent-session/journal/agent-journal-bot-message-fields'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
   agentJournalTurnOpener,
   type AgentJournalTurnOpenerRows
 } from '../../shared/agent-session/journal/agent-session-journal-turn-opener'
+import { connectorReplyStampsOf } from '../../shared/agent-session/journal/journal-connector-reply-turn'
 import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { AgentSessionJournalReads } from '../native-chat/agent-session-journal/journal-reads'
@@ -55,11 +57,11 @@ export async function readEndedChatTurnOpener(
   return rows ? endedChatTurnOpener(rows, turnId) : undefined
 }
 
-/** Mail a turn opens as its conversation's own ask, as OrcaVIP proved when it delivered it: reports to
+/** Mail a turn opens as its conversation's own ask, as Orca proved when it delivered it: reports to
  *  the Run the chat coordinates from workers its conversation's turns started, and answers to requests
  *  those turns sent other bots, the owner's answers to item questions those turns asked, and the runs
  *  of waits those turns made. Any other mail (another bot's own mail, other item mail, a worker an
- *  OrcaVIP-raised turn started) answers in OrcaVIP. */
+ *  Orca-raised turn started) answers in Orca. */
 export function isConversationReport(body: AgentJournalRenderItem['body']): boolean {
   if (body.kind !== 'message') {
     return false
@@ -73,7 +75,7 @@ export function isConversationReport(body: AgentJournalRenderItem['body']): bool
   }
   const notice = orchestrationMailNotice(body.from)
   const senders = body.from?.senders ?? []
-  // Only senders OrcaVIP proved; unknown lineage is any other chat's mail.
+  // Only senders Orca proved; unknown lineage is any other chat's mail.
   return Boolean(
     notice &&
     senders.length > 0 &&
@@ -155,6 +157,25 @@ export function openerAnswerDeliveryId(
   }
   const ids = (body.from?.senders ?? []).map((sender) => sender.answerDeliveryId)
   return ids.length > 0 && ids[0] && ids.every((id) => id === ids[0]) ? ids[0] : undefined
+}
+
+/** The requests of one conversation among a turn's delivery stamps. */
+export function stampedRequests(
+  stamps: readonly AgentJournalConnectorDelivery[],
+  { source, externalId }: { source: string; externalId: string }
+): string[] {
+  return stamps
+    .filter((s) => s.conversation.source === source && s.conversation.externalId === externalId)
+    .flatMap((stamp) => [stamp.deliveryId, ...(stamp.carried ?? [])])
+}
+
+/** Whether a request of this Lark chat opened its session's running turn. */
+export function opensLarkRequest(
+  link: Pick<ExternalConversationLink, 'source' | 'externalId' | 'sessionId'>,
+  turnOpener: (sessionId: string) => AgentJournalRenderItem | null
+): boolean {
+  const opener = link.source === 'lark' ? turnOpener(link.sessionId) : null
+  return !!opener && stampedRequests(connectorReplyStampsOf(opener, [opener]), link).length > 0
 }
 
 /** The latest turn's opening message, by position: the fallback when its id can't be resolved. */

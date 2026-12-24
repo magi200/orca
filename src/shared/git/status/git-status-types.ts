@@ -20,7 +20,7 @@ export type GitConflictOperation = 'merge' | 'rebase' | 'cherry-pick' | 'revert'
 export type RebaseFromBaseResult = {
   autostashConflict?: boolean
   integratedUpstreamOid?: string
-  // Resulting HEAD after a proven OrcaVIP rebase, so collision recovery can check whether local moved.
+  // Resulting HEAD after a proven Orca rebase, so collision recovery can check whether local moved.
   headOid?: string
 }
 /** autostashConflict: the pull landed but Git kept the reapplied local edits in the stash. Older hosts omit it. */
@@ -58,7 +58,7 @@ export type ContinueRebaseResult = {
   outcome: ContinueRebaseOutcome
   // Git's own output, kept for diagnostics.
   message?: string
-  /** Set only when `message` is OrcaVIP's own sentence; readers translate by it. */
+  /** Set only when `message` is Orca's own sentence; readers translate by it. */
   messageCode?: string
   // The stop the rebase is at after this call, when it is still paused.
   stop?: RebaseStopToken
@@ -66,9 +66,9 @@ export type ContinueRebaseResult = {
   hasStagedChanges?: boolean
   // Branch the rebase updates (head-name); null when detached.
   branch?: string | null
-  // Set when this Continue finished a rebase OrcaVIP started over an integrated upstream tip.
+  // Set when this Continue finished a rebase Orca started over an integrated upstream tip.
   integratedUpstreamOid?: string
-  // Resulting HEAD when this Continue finished a proven OrcaVIP rebase.
+  // Resulting HEAD when this Continue finished a proven Orca rebase.
   headOid?: string
 }
 export type GitSubmoduleStatus = {
@@ -79,15 +79,19 @@ export type GitSubmoduleStatus = {
   restoreRecurses?: boolean
 }
 
+export type GitExecutableBitChange = { executableBitChange?: 'added' | 'removed' }
+
 // Legacy consumers may use modified styling, but unresolved conflicts must not offer file-dependent diff/drag/edit actions: both_deleted may have no file.
 // This applies outside Source Control too (explorer/tab badges). Renderer alone stamps conflictStatusSource: git for live u rows, session for resolved locally.
-export type GitUncommittedEntry = {
+export type GitUncommittedEntry = GitExecutableBitChange & {
   path: string
   status: GitFileStatus
   area: GitStagingArea
   oldPath?: string
   // Porcelain v2 hI: an index rewrite can keep the status letters, so open diffs compare this to reload. Older hosts omit it.
   indexOid?: string
+  // Executables and symlinks can share a regular file's blob. Omit the default 100644 mode.
+  indexMode?: string
   conflictKind?: GitConflictKind
   conflictStatus?: GitConflictResolutionStatus
   conflictStatusSource?: GitConflictStatusSource

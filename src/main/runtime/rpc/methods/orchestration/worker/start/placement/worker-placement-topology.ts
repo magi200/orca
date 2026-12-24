@@ -87,7 +87,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   launchPreferences?: AgentLaunchPreferences
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
-  taskId: string
+  title: string
   effects: WorkerEffect[]
   /** Whom the worker's tab is for (`workerTabPerson`): a teammate's joins their own workspace. */
   person: NewChatTabPerson
@@ -97,7 +97,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   if (args.person === 'no-one') {
     throw new OrchestrationError(
       'worker_starter_unknown',
-      "This worker's starter doesn't share this agent, so OrcaVIP can't open its terminal in the agent's Home. Start it from a chat or terminal of someone the agent is shared with."
+      "This worker's starter doesn't share this agent, so Orca can't open its terminal in the agent's Home. Start it from a chat or terminal of someone the agent is shared with."
     )
   }
   const list = homeTabListOf(args.person, args.worktreeId, args.runtime.bots.list())
@@ -110,7 +110,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
     ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
     ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
-    title: `worker-${args.taskId}`,
+    title: args.title,
     // Worker creation is background work and must not pull the sidebar away.
     surfaceOwner: false
   })

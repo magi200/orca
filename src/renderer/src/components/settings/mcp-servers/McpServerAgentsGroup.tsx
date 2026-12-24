@@ -1,5 +1,5 @@
 // A server page's Agents: a switch per installed agent. Grok, Cursor, Droid and Antigravity only read
-// their own MCP file, so the first switch turned on for one asks once before OrcaVIP keeps servers there.
+// their own MCP file, so Orca asks once before it keeps servers there.
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -98,7 +98,7 @@ export function McpServerAgentsGroup({
   const isOn = (agent: string): boolean => !server.agentsOff.includes(agent)
   const allOn = agents.every(isOn)
 
-  /** Lets OrcaVIP keep servers in the agent's own file first, when it never has. */
+  /** Lets Orca keep servers in the agent's own file first, when it never has. */
   const consented = async (agent: string): Promise<boolean> => {
     if (!isMcpFileAgent(agent) || agentFiles[agent]) {
       return true
@@ -108,12 +108,12 @@ export function McpServerAgentsGroup({
     const ok = await askFileConsent(
       () =>
         confirm({
-          title: t('settings.mcpServers.fileAgent.title', 'Let OrcaVIP edit {{agent}}’s MCP file?', {
+          title: t('settings.mcpServers.fileAgent.title', 'Let Orca edit {{agent}}’s MCP file?', {
             agent: label
           }),
           description: t(
             'settings.mcpServers.fileAgent.line',
-            'OrcaVIP manages its servers in {{agent}}’s settings ({{file}}) and leaves your entries intact.',
+            'Orca manages its servers in {{agent}}’s settings ({{file}}) and leaves your entries intact.',
             { agent: label, file: AGENT_FILES[agent] }
           ),
           confirmLabel: t('settings.mcpServers.fileAgent.allow', 'Allow'),
@@ -143,9 +143,9 @@ export function McpServerAgentsGroup({
       await showMcpServerChangeToast(target, changeTitle(server, changed, allChanged, on, t))
     }
   }
-  const run = (changing: string[], on: boolean): void => {
+  const run = (change: () => Promise<unknown>): void => {
     setBusy(true)
-    void turn(changing, on)
+    void change()
       .catch((error: unknown) => toast.error(botToolErrorMessage(error)))
       .finally(() => setBusy(false))
   }
@@ -161,9 +161,11 @@ export function McpServerAgentsGroup({
             size="inlineText"
             disabled={busy}
             onClick={() =>
-              run(
-                agents.filter((agent) => isOn(agent) === allOn),
-                !allOn
+              run(() =>
+                turn(
+                  agents.filter((agent) => isOn(agent) === allOn),
+                  !allOn
+                )
               )
             }
           >
@@ -179,6 +181,15 @@ export function McpServerAgentsGroup({
           const label = getAgentLabel(agent)
           const problem = agentProblems?.[agent]
           const problemText = problem ? mcpAgentProblemText(agent, problem, t) : null
+          // Chats get the server either way; only the agent's terminals read its file.
+          const fileText =
+            !problemText && isOn(agent) && isMcpFileAgent(agent) && !agentFiles[agent]
+              ? t(
+                  'settings.mcpServers.fileAgent.terminalsWait',
+                  'Not in {{agent}} terminals until Orca can edit its MCP file',
+                  { agent: label }
+                )
+              : null
           return (
             <div key={agent} data-settings-row="" className="flex min-h-11 items-center gap-3 py-2">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border/50 bg-background/50">
@@ -202,13 +213,29 @@ export function McpServerAgentsGroup({
                     </span>
                   </span>
                 ) : null}
+                {fileText ? (
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="truncate" title={fileText}>
+                      {fileText}
+                    </span>
+                    <Button
+                      variant="link"
+                      size="inlineText"
+                      className="shrink-0"
+                      disabled={busy}
+                      onClick={() => run(() => consented(agent))}
+                    >
+                      {t('settings.mcpServers.fileAgent.allow', 'Allow')}
+                    </Button>
+                  </span>
+                ) : null}
               </span>
               <Switch
                 checked={isOn(agent) || asking === agent}
-                pending={asking === agent ? 'turning-on' : undefined}
+                pending={asking !== agent ? undefined : isOn(agent) ? 'saving' : 'turning-on'}
                 disabled={busy}
                 aria-label={label}
-                onCheckedChange={(on) => run([agent], on)}
+                onCheckedChange={(on) => run(() => turn([agent], on))}
               />
             </div>
           )

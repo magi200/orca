@@ -70,7 +70,7 @@ export function ManagedServerDetailLines({
       <p>
         {t(
           'auto.components.settings.managedServers.row.orcaVersion',
-          'OrcaVIP on this host: {{version}}',
+          'Orca on this host: {{version}}',
           {
             version: managedServerVersionLabel(status, statusError, t)
           }
@@ -89,7 +89,7 @@ export function ManagedServerDetailLines({
             </p>
           ) : null}
           {status.deferredUpdate ? (
-            <p>
+            <p className="wrap-anywhere">
               {t(
                 'auto.components.settings.managedServers.row.deferredVersion',
                 'Update to {{version}} deferred.',
@@ -265,7 +265,7 @@ export function ManagedServerConfirmations({
       <ConfirmStrip
         message={t(
           'auto.components.settings.managedServers.row.stopOrcaDescription',
-          'Stops OrcaVIP on the SSH host and removes it from this list.'
+          'Stops Orca on the SSH host and removes it from this list.'
         )}
         confirmLabel={t(
           'auto.components.settings.managedServers.row.confirmStop',
@@ -344,7 +344,7 @@ export function ManagedServerMenuItems({
         <ArrowUpCircle />
         {t(
           'auto.components.settings.managedServers.row.updateOrcaOnHost',
-          'Update OrcaVIP on this host'
+          'Update Orca on this host'
         )}
       </DropdownMenuItem>
       {status?.rollbackAvailable ? (

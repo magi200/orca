@@ -4,6 +4,7 @@ import {
 } from '../../../shared/app-lifecycle/identity/app-version'
 import { runProcess } from '@orca/process-host'
 import path from 'node:path'
+import { BACKGROUND_PROBE_NO_INSTALL_ENV } from '../../lib/background-probe-no-install-env'
 import { boundWindowsPathEnv } from '../../../shared/shell/launch/windows-path-budget'
 
 // Unknown hook events make older CLIs reject all settings, including user hooks.
@@ -37,7 +38,7 @@ const CLAUDE_CUSTOM_THEME_FIRST_VERSION = '2.1.119'
 const CLAUDE_HOOK_EXEC_FORM_FIRST_VERSION = '2.1.139'
 
 // Async prompt hooks need `async` command hooks (fixed by 2.1.19) and a prompt_id on every event to order a late
-// prompt; 2.1.280 is the oldest build with that id in OrcaVIP's recorded hook fixtures.
+// prompt; 2.1.280 is the oldest build with that id in Orca's recorded hook fixtures.
 const CLAUDE_ASYNC_PROMPT_HOOK_FIRST_VERSION = '2.1.280'
 
 // Earlier CLIs hold interrupts, messages and model switches behind a context usage check.
@@ -128,12 +129,13 @@ export async function probeClaudeCliVersion(
     const executableDir = path.dirname(executablePath)
     const inheritedPath = process.env[pathKey]
     const probeEnv: NodeJS.ProcessEnv = launch?.env
-      ? { ...launch.env }
+      ? { ...launch.env, ...BACKGROUND_PROBE_NO_INSTALL_ENV }
       : {
           ...process.env,
           [pathKey]: inheritedPath
             ? `${executableDir}${path.delimiter}${inheritedPath}`
-            : executableDir
+            : executableDir,
+          ...BACKGROUND_PROBE_NO_INSTALL_ENV
         }
     boundWindowsPathEnv(probeEnv)
     const result = await runProcess({

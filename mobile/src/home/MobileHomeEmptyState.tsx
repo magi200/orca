@@ -44,7 +44,7 @@ export function MobileHomeEmptyState(props: {
           title={t('home.emptyState.connectComputer', 'Connect your computer')}
           message={t(
             'home.emptyState.openSettingsMobile',
-            'Open OrcaVIP on your computer, then Settings → Mobile.'
+            'Open Orca on your computer, then Settings → Mobile.'
           )}
         />
       </ScrollView>

@@ -14,6 +14,7 @@ const UNAVAILABLE_REASONS = [
   'artifacts_unavailable',
   'libc_unidentified',
   'runtime_self_test',
+  'runtime_missing_library',
   'runtime_noexec',
   'windows_build_unsupported',
   'windows_no_extractor',
@@ -167,7 +168,7 @@ export const SSH_HOST_SERVER_LEGACY_RELAY_BRIDGE_TERMINAL_VALUES = [
   '10_plus'
 ] as const
 
-/** Hosts still running terminals an older OrcaVIP's relay holds, and each one's exit. */
+/** Hosts still running terminals an older Orca's relay holds, and each one's exit. */
 export const sshHostServerLegacyRelayBridgeSchema = lazyZodSchema(() =>
   z
     .object({

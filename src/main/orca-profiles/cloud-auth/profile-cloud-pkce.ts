@@ -23,7 +23,8 @@ export type OrcaCloudBrowserReturn = OrcaCloudAuthorizationCode & {
   respond: (outcome: OrcaCloudCallbackOutcome) => void
 }
 
-const AUTH_TIMEOUT_MS = 5 * 60 * 1000
+// Orca Cloud accepts the sign-in for 10 minutes from the page load, which starts after this wait does.
+const AUTH_TIMEOUT_MS = 11 * 60 * 1000
 const BROWSER_RESPONSE_TIMEOUT_MS = 45 * 1000
 
 function base64Url(buffer: Buffer): string {
@@ -89,7 +90,7 @@ export function beginOrcaCloudPkceFlow(
       const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
       const invalid = {
         kind: 'stray',
-        message: translate('auth.callback.invalidOrcaResponse', 'Invalid OrcaVIP sign-in response.')
+        message: translate('auth.callback.invalidOrcaResponse', 'Invalid Orca sign-in response.')
       } as const
       // Stray loopback probes must not cancel the user’s login.
       if (url.searchParams.get('state') !== state) {
@@ -100,10 +101,10 @@ export function beginOrcaCloudPkceFlow(
         return {
           kind: 'reject',
           message: cancelled
-            ? translate('auth.callback.orcaCancelledMessage', 'OrcaVIP sign-in was cancelled.')
+            ? translate('auth.callback.orcaCancelledMessage', 'Orca sign-in was cancelled.')
             : translate(
                 'auth.callback.orcaFailedTryAgain',
-                'OrcaVIP sign-in failed. Return to OrcaVIP and try again.'
+                'Orca sign-in failed. Return to Orca and try again.'
               ),
           error: new Error(cancelled ? 'orca_cloud_auth_denied' : 'orca_cloud_auth_callback_failed')
         }

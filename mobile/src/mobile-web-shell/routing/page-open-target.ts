@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useRecordedPageSession } from '../../navigation/restore/launch-place-session'
 import {
   MOBILE_WEB_PAGE_VERSION_CLEARS_OPEN_INTENT,
   MOBILE_WEB_PAGE_VERSION_OPENS_TARGETS
@@ -45,10 +46,12 @@ export function usePageOpenTarget(args: {
   /** The shell is confirming the Home Chat for an older page: nobody may use the page until then. */
   held: boolean
   hostStatus: HostStatusReply | null
+  replacedChat: string | null
   recordLocation: (href: string) => void
   onRouteParamClear: (param: BridgeClearableRouteParam, value: string) => void
 } {
   const { route, sessionId, pageVersion } = args
+  const recordPageSession = useRecordedPageSession()
   const [located, setLocated] = useState<PageLocation | null>(null)
   const [restore, setRestore] = useState<string | null>(null)
   const [openIntentOwner, setOpenIntentOwner] = useState<string | null>(null)
@@ -129,9 +132,11 @@ export function usePageOpenTarget(args: {
   return {
     pageRoute: homeChat.route,
     held: homeChat.held,
+    replacedChat: homeChat.replacedChat,
     hostStatus: homeChat.hostStatus,
     recordLocation: (rawHref) => {
       const href = stripOpenIntentParam(rawHref)
+      recordPageSession(href)
       if (sessionId !== null) {
         setLocated((current) =>
           current?.sessionId === sessionId && current.href === href ? current : { sessionId, href }

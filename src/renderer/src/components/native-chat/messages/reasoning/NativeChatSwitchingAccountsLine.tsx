@@ -91,7 +91,7 @@ export function useNativeChatHeldSettledTurns(
   }, [held, rows, submissions, settledTurns])
 }
 
-/** An automatic account switch across the transcript: shimmering while OrcaVIP switches, then where
+/** An automatic account switch across the transcript: shimmering while Orca switches, then where
  *  the chat moved, in the same place. `wrap` puts the label inside a hover target. */
 export function NativeChatAutomaticSwitchDivider({
   label,
@@ -108,7 +108,7 @@ export function NativeChatAutomaticSwitchDivider({
       <span
         className={cn(
           'min-w-0 text-pretty text-center [overflow-wrap:anywhere]',
-          running && 'shimmer motion-reduce:animate-none'
+          running && 'shimmer shimmer-steps-30 motion-reduce:animate-none'
         )}
       >
         {label}

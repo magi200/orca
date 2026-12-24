@@ -58,7 +58,7 @@ vi.mock('@orca/process-host', async (importOriginal) => ({
 vi.mock('../task-folder/reviewed-member-action', () => ({
   prepareReviewedCommit: async () => false,
   assertMemberIdentity: async () => {},
-  reviewedStatus: async () => ({ branch: 'main' })
+  reviewedStatus: async () => ({ branch: 'main', headOid: 'a'.repeat(40) })
 }))
 vi.mock('../task-folder/task-folder-git', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -250,7 +250,7 @@ it("refuses a phone's diff re-read in a stopped distro; its open or Retry may st
   expect(fake.running).toBe(true)
 })
 
-it("reads a member whose distro started outside OrcaVIP on the user's Refresh, and ends the stopped hold", async () => {
+it("reads a member whose distro started outside Orca on the user's Refresh, and ends the stopped hold", async () => {
   // Its own distro: earlier tests woke theirs, and a just-woken distro's stop is not held.
   const kaliMember = '\\\\wsl.localhost\\Kali\\home\\me\\api'
   const method = GIT_TASK_FOLDER_METHODS.find((entry) => entry.name === 'git.taskFolderStatus')!
@@ -268,7 +268,7 @@ it("reads a member whose distro started outside OrcaVIP on the user's Refresh, a
     snapshot.repositories.map((repo) => repo.error ?? null)
 
   expect(errors(await status({}))).toEqual([expect.stringMatching(/is not running/)])
-  // Started outside OrcaVIP: a poll still trusts the held "stopped" answer.
+  // Started outside Orca: a poll still trusts the held "stopped" answer.
   fake.running = true
   expect(errors(await status({}))).toEqual([expect.stringMatching(/is not running/)])
 

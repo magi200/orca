@@ -94,7 +94,7 @@ export abstract class OrcaRuntimeWithResolveWorktreeRemovalTarget extends Runtim
         interruptedLocalWorktreeRemovalJob(record, this.localRemovalJobHost(store), 'startup'),
       (record) => interruptedRemovalStoppedDistro(store, record)
     )
-    // A teammate's own workspace whose share went while OrcaVIP was off ends now, as its removal would.
+    // A teammate's own workspace whose share went while Orca was off ends now, as its removal would.
     void this.endUnsharedTeammateWorkspaces({ inventory: true }).catch((error: unknown) => {
       console.warn("[team-share] could not end a removed teammate's workspaces", error)
     })
@@ -134,6 +134,7 @@ export abstract class OrcaRuntimeWithResolveWorktreeRemovalTarget extends Runtim
           (record) =>
             interruptedLocalWorktreeRemovalJob(record, {
               ...this.localRemovalJobHost(store),
+              discardSubmoduleWork: options.force === true && allowUnverifiedPtyStop,
               stopPtys: () =>
                 this.stopPtysForDestructiveWorktreeRemoval(record.worktreeId, {
                   allowUnverifiedStop: allowUnverifiedPtyStop,
@@ -294,13 +295,15 @@ export abstract class OrcaRuntimeWithResolveWorktreeRemovalTarget extends Runtim
     worktreeSelector: string,
     branchName: string,
     expectedHead: string,
-    hostId?: string
+    hostId?: string,
+    cleanupId?: string
   ): Promise<ForceDeleteWorktreeBranchResult> {
     return this.preservedBranchCleanup.forceDelete(
       worktreeSelector,
       branchName,
       expectedHead,
-      hostId
+      hostId,
+      cleanupId
     )
   }
 }

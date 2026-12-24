@@ -13,11 +13,7 @@ import {
 } from '../form-controls/SettingsFormControls'
 import { useAvailableStatusBarToggles } from '../../status-bar/composition/use-available-status-bar-toggles'
 import { getLayoutEntries, getFollowSymlinkedDirectoriesEntry } from './appearance-search'
-import {
-  getSidebarEntries,
-  getLeftSidebarAppearanceEntry,
-  getShowPinnedWorktreesInGroupsEntry
-} from './appearance-sidebar-search'
+import { getSidebarEntries, getShowPinnedWorktreesInGroupsEntry } from './appearance-sidebar-search'
 import { getStatusBarToggles } from './appearance-status-bar-search'
 import {
   getUsagePercentageDisplayEntry,
@@ -44,6 +40,8 @@ type AppearanceWindowSidebarSectionProps = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
   tilingWindowModeEntry?: SettingsSearchEntry
+  /** Absent unless Tinted was on during this Settings visit. */
+  leftSidebarAppearanceEntry?: SettingsSearchEntry
   worktreeCardStyleEntry?: SettingsSearchEntry
   /** Absent when the drawn cards ignore the layout. */
   workspaceCardLayoutEntry?: SettingsSearchEntry
@@ -55,6 +53,7 @@ export function AppearanceWindowSidebarSection({
   settings,
   updateSettings,
   tilingWindowModeEntry,
+  leftSidebarAppearanceEntry,
   worktreeCardStyleEntry,
   workspaceCardLayoutEntry,
   forceVisiblePrimary = false
@@ -73,7 +72,6 @@ export function AppearanceWindowSidebarSection({
   const statusBarUsageFormatEntry = getStatusBarUsageFormatEntry()
   const statusBarUsageFormat = useAppStoreKey('statusBarUsageFormat')
   const setStatusBarUsageFormat = appStoreActions.setStatusBarUsageFormat
-  const leftSidebarAppearanceEntry = getLeftSidebarAppearanceEntry()
   const sidebarEntries = getSidebarEntries()
   const layoutEntries = getLayoutEntries()
   const followSymlinkEntry = getFollowSymlinkedDirectoriesEntry(t)
@@ -131,15 +129,15 @@ export function AppearanceWindowSidebarSection({
           {tilingModeRestartPending ? <TilingModeRestartBanner /> : null}
         </SearchableSetting>
       )}
-      <SearchableSetting
-        title={leftSidebarAppearanceEntry.title}
-        description={leftSidebarAppearanceEntry.description}
-        keywords={leftSidebarAppearanceEntry.keywords}
-        className="space-y-2"
-        forceVisible={forceVisiblePrimary}
-      >
-        <LeftSidebarAppearanceSetting settings={settings} updateSettings={updateSettings} />
-      </SearchableSetting>
+      {leftSidebarAppearanceEntry ? (
+        <SearchableSetting
+          {...leftSidebarAppearanceEntry}
+          className="space-y-2"
+          forceVisible={forceVisiblePrimary}
+        >
+          <LeftSidebarAppearanceSetting settings={settings} updateSettings={updateSettings} />
+        </SearchableSetting>
+      ) : null}
 
       <SidebarSectionsSetting
         settings={settings}
@@ -313,7 +311,7 @@ export function AppearanceWindowSidebarSection({
               <SearchableSetting
                 title={t(
                   'auto.components.settings.AppearancePane.d2b4ddbea0',
-                  'Show OrcaVIP Mobile button'
+                  'Show Orca Mobile button'
                 )}
                 description={sidebarEntries[2]?.description}
                 keywords={sidebarEntries[2]?.keywords}
@@ -321,12 +319,12 @@ export function AppearanceWindowSidebarSection({
                 <SettingsSwitchRow
                   label={t(
                     'auto.components.settings.AppearancePane.d2b4ddbea0',
-                    'Show OrcaVIP Mobile button'
+                    'Show Orca Mobile button'
                   )}
                   // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
                   description={t(
                     'auto.components.settings.AppearancePane.61d842eca0',
-                    'OrcaVIP Mobile stays in Toolbox when hidden from the sidebar.'
+                    'Orca Mobile stays in Toolbox when hidden from the sidebar.'
                   )}
                   checked={settings.showMobileButton === true}
                   onChange={() =>

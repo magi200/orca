@@ -16,7 +16,7 @@ import {
 // A long turn's own turn row sits below the hydrated tail; only the host's latestTurn names it.
 const TURN = 'turn-long'
 
-/** A usage-limited turn completes with a failure; an OrcaVIP stop interrupts it with no verdict. */
+/** A usage-limited turn completes with a failure; an Orca stop interrupts it with no verdict. */
 function latestTurn(
   end: 'failure' | 'interruption',
   turnId: string = TURN
@@ -91,7 +91,7 @@ describe('cuts of a turn whose turn row predates the loaded tail', () => {
     expect(latestNativeChatUsageLimitCut(items, [])).toBeNull()
   })
 
-  it('reads the OrcaVIP-stop cut from the host latestTurn', () => {
+  it('reads the Orca-stop cut from the host latestTurn', () => {
     expect(
       latestNativeChatOrcaStopCut(tail(orcaStopRow), [], undefined, latestTurn('interruption'))
     ).toEqual({ turnItemId: TURN, cause: 'update' })
@@ -172,4 +172,44 @@ describe('cuts of a turn whose turn row predates the loaded tail', () => {
       )
     ).toBeNull()
   })
+})
+
+it('keeps the usage-limit cut through a wake turn that holds only its task notice', () => {
+  const limitedTurn: AgentJournalRenderItem = {
+    itemId: TURN,
+    revision: 1,
+    sequence: 197,
+    observedAt: 1000,
+    body: { kind: 'turn', ...latestTurn('failure').turn }
+  }
+  const wakeTurn: AgentJournalRenderItem = {
+    itemId: 'wake',
+    revision: 1,
+    sequence: 201,
+    observedAt: 2000,
+    body: {
+      kind: 'turn',
+      turnId: 'wake',
+      state: 'completed',
+      outcome: 'success',
+      completedAt: 2014,
+      userItemId: 'wake'
+    }
+  }
+  const inWake = (role: 'system' | 'assistant', sequence: number): AgentJournalRenderItem => ({
+    itemId: `wake-${role}`,
+    revision: 1,
+    sequence,
+    observedAt: 2000 + sequence,
+    turnScope: { kind: 'turn', turnItemId: 'wake' },
+    body: { kind: 'message', role, blocks: [{ type: 'text', text: 'task finished' }] }
+  })
+  const items = [limitedTurn, ...tail(usageLimitRow), wakeTurn, inWake('system', 202)]
+  const cut = { turnItemId: TURN, resetsAt: 9000, turnEndedAt: 1500, window: 'session' }
+  expect(latestNativeChatUsageLimitCut(items, [])).toEqual(cut)
+  expect(latestUnresolvedNativeChatUsageLimitCut(items, [])).toEqual(cut)
+  expect(latestNativeChatTurnItemIdSinceSend(items, [])).toBe(TURN)
+  const answered = [...items, inWake('assistant', 203)]
+  expect(latestNativeChatUsageLimitCut(answered, [])).toBeNull()
+  expect(latestNativeChatTurnItemIdSinceSend(answered, [])).toBe('wake')
 })

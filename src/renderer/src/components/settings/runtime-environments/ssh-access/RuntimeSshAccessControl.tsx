@@ -6,13 +6,14 @@ import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/rem
 import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import type { ManagedOrcadPreloadApi } from '../../../../../../preload/api/runtime/managed-orcad-api'
 import { useTranslate } from '@/i18n/use-translate'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
 import { HostCombobox } from '../../../host-picker/HostCombobox'
 
-const DEFAULT_REMOTE_PORT = '6868'
+const DEFAULT_REMOTE_PORT = '6768'
 
 type RuntimeSshAccessControlProps = {
   api: Pick<ManagedOrcadPreloadApi, 'linkSshAccess' | 'unlinkSshAccess'>
@@ -52,7 +53,9 @@ export function RuntimeSshAccessControl({
       await call()
       onChanged()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error))
+      toast.error(
+        readIpcErrorDetail(error) ?? (error instanceof Error ? error.message : String(error))
+      )
     } finally {
       setBusy(false)
     }

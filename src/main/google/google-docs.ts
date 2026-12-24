@@ -1,4 +1,4 @@
-// `orca docs read|create|append|replace|comment`. Edits name exact text, never positions: OrcaVIP
+// `orca docs read|create|append|replace|comment`. Edits name exact text, never positions: Orca
 // finds the text in a fresh read and refuses an edit whose text isn't there exactly once (unless
 // --all). With --suggest, edits land as suggestions the doc's owner accepts or rejects in Docs.
 import { z } from 'zod'
@@ -66,7 +66,7 @@ export async function readDoc(
     ...(page.nextOffset !== undefined || laterPage
       ? {
           part: {
-            from: Math.min(args.offset ?? 0, page.total),
+            from: page.from,
             to: page.nextOffset ?? page.total,
             of: page.total
           }
@@ -173,9 +173,8 @@ export async function appendDoc(
     (part) => !part.textRun || (part.textRun.content ?? '').trim().length > 0
   )
   const tabId = first?.tabProperties?.tabId
-  const requests = appendRequests(args.markdown, endIndex - 1, hasContent).map((request) =>
-    withTab(request, tabId)
-  )
+  const appended = await appendRequests(args.markdown, endIndex - 1, hasContent)
+  const requests = appended.map((request) => withTab(request, tabId))
   if (requests.length === 0) {
     throw new GoogleToolError(
       'That Markdown has no text to add. Give text with --body or --body-file.'

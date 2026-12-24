@@ -20,6 +20,7 @@ import {
   settleRemovedPairedClient,
   withdrawClientAsksOf
 } from '../../../../orchestration/federation/client-asks/client-ask-queue'
+import { readInboxReply } from '../../../../orchestration/db/messages/inbox-reply-read'
 import { RpcDispatcher } from '../../../dispatcher'
 import { ORCHESTRATION_METHODS } from '../orchestration'
 
@@ -262,7 +263,7 @@ describe('agents here messaging agents on a paired computer', () => {
 
     expect(told()).toHaveLength(1)
     expect(told()[0]).toMatch(
-      /^Client A was removed from this OrcaVIP's paired computers\. Your question msg_/
+      /^Client A was removed from this Orca's paired computers\. Your question msg_/
     )
     expect(await ask()).toMatchObject({ ok: false, error: { code: 'remote_runtime_unavailable' } })
   })
@@ -486,7 +487,7 @@ describe('agents here messaging agents on a paired computer', () => {
     const sent = await ask({ onClient: '' })
 
     expect(sent).toMatchObject({ ok: false, error: { code: 'invalid_argument' } })
-    expect(db.getInbox(10)).toEqual([])
+    expect(readInboxReply(db, { limit: 10 }).messages).toEqual([])
   })
 
   it("withdraws a deleted chat's asks: drops the one not taken yet, withdraws the one taken", async () => {

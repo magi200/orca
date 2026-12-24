@@ -6,6 +6,20 @@ import { HEAVY_WORKER_HOST_NAME } from '../../utility-worker-host/heavy-worker-h
 export type ProcessGoneSource = 'renderer' | 'child'
 export type ExpectedTeardownScope = 'none' | 'renderer-reload' | 'app-shutdown'
 
+export const MAIN_PROCESS_SURVIVAL_MS = 10_000
+
+export function isWindowsRendererKill(
+  platform: NodeJS.Platform,
+  event: { source: string; reason: string; exitCode: number | null }
+): boolean {
+  return (
+    platform === 'win32' &&
+    event.source === 'renderer' &&
+    event.reason === 'killed' &&
+    event.exitCode === 1
+  )
+}
+
 const WINDOWS_CONTROL_TERMINATION_EXIT_CODES = new Set([0xc000013a, 0x40010004])
 // Chromium's PID-namespace SIGTERM handler exits 241; waitpid reports 241 << 8.
 const LINUX_NAMESPACE_SIGTERM_WAIT_STATUS = 0xf100
@@ -17,7 +31,7 @@ const RECOVERABLE_UTILITY_SERVICE_NAMES = new Set([
   'video_capture.mojom.VideoCaptureService',
   'proxy_resolver.mojom.ProxyResolverFactory'
 ])
-// OrcaVIP's own utility processes whose exits the app already handles and reports in place.
+// Orca's own utility processes whose exits the app already handles and reports in place.
 const RECOVERABLE_ORCA_UTILITY_NAMES = new Set([
   STT_UTILITY_PROCESS_NAME,
   BACKEND_UTILITY_PROCESS_NAME,
@@ -67,7 +81,7 @@ function isRecoverableChildProcess({
     return false
   }
   const normalizedProcessType = processType?.toLowerCase()
-  // OrcaVIP handles every exit of its own utilities, including OOM and failed launches.
+  // Orca handles every exit of its own utilities, including OOM and failed launches.
   if (
     normalizedProcessType === 'utility' &&
     name !== undefined &&

@@ -1,5 +1,5 @@
-// Each bot host's own OrcaVIP sign-in as that host reports it (`orcaAccount.*`), and the one
-// "Sign <server> in to OrcaVIP" per host: the host starts an approve-in-browser sign-in, this window
+// Each bot host's own Orca sign-in as that host reports it (`orcaAccount.*`), and the one
+// "Sign <server> in to Orca" per host: the host starts an approve-in-browser sign-in, this window
 // opens its page where that host's own pages open, and the host finishes on its own.
 import { useEffect, useSyncExternalStore } from 'react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
@@ -13,6 +13,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
+import { createListenerSet } from '../../../shared/collections/listener-set'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { botHostTarget, type BotRef } from './bot-hosts'
@@ -48,7 +49,7 @@ type HostEntry = {
 const IDLE: BotHostSignInView = { phase: 'idle' }
 
 const hosts = new Map<ExecutionHostId, HostEntry>()
-const listeners = new Set<() => void>()
+const listeners = createListenerSet()
 // Bumped on every change, so a view over several hosts re-reads them together.
 let version = 0
 
@@ -70,15 +71,10 @@ function entryOf(hostId: ExecutionHostId): HostEntry {
 
 function notify(): void {
   version++
-  listeners.forEach((listener) => listener())
+  listeners.notify()
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-/** Reads the host's sign-in again; an older OrcaVIP without `orcaAccount.status` reads as unknown. */
+/** Reads the host's sign-in again; an older Orca without `orcaAccount.status` reads as unknown. */
 export function refreshBotHostOrcaAccount(
   hostId: ExecutionHostId,
   { fresh = false, signal }: { fresh?: boolean; signal?: AbortSignal } = {}
@@ -146,13 +142,13 @@ onBotHostCameBack((hostId) => {
 
 const noSubscribe = (): (() => void) => () => {}
 
-/** The host's OrcaVIP sign-in, read when shown and again when its bots change (a sign-in change re-lists them).
+/** The host's Orca sign-in, read when shown and again when its bots change (a sign-in change re-lists them).
  *  `read` false: none is read or followed, and it is null. */
 export function useBotHostOrcaAccount(
   hostId: ExecutionHostId,
   read = true
 ): OrcaAccountServerStatus | null {
-  const status = useSyncExternalStore(read ? subscribe : noSubscribe, () =>
+  const status = useSyncExternalStore(read ? listeners.subscribe : noSubscribe, () =>
     read ? (hosts.get(hostId)?.status ?? null) : null
   )
   useEffect(() => {
@@ -169,15 +165,15 @@ export function useBotHostOrcaAccount(
 
 /** Whether a read of the host's sign-in is under way: until it lands, the last read may be stale. */
 export function useBotHostOrcaAccountReading(hostId: ExecutionHostId): boolean {
-  return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.reading != null)
+  return useSyncExternalStore(listeners.subscribe, () => hosts.get(hostId)?.reading != null)
 }
 
 /** Whether the host's sign-in has been read at least once; before that its status is null for want of a read. */
 export function useBotHostOrcaAccountSettled(hostId: ExecutionHostId): boolean {
-  return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.settled ?? false)
+  return useSyncExternalStore(listeners.subscribe, () => hosts.get(hostId)?.settled ?? false)
 }
 
-/** Whether the host runs as this window's own OrcaVIP account; this app's own bots always do. */
+/** Whether the host runs as this window's own Orca account; this app's own bots always do. */
 export function useBotHostOnOwnAccount(hostId: ExecutionHostId): boolean {
   const account = useBotHostOrcaAccount(hostId)
   const ownEmail = useAppStoreKey(
@@ -225,12 +221,12 @@ export async function readSharedBotHostAccount(
 export function useBotHostOrcaAccounts(
   hostIds: readonly ExecutionHostId[]
 ): (OrcaAccountServerStatus | null)[] {
-  const seen = useSyncExternalStore(subscribe, () => version)
+  const seen = useSyncExternalStore(listeners.subscribe, () => version)
   return recomputeOn([seen], () => hostIds.map((hostId) => hosts.get(hostId)?.status ?? null))
 }
 
 export function useBotHostSignIn(hostId: ExecutionHostId): BotHostSignInView {
-  return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.signIn ?? IDLE)
+  return useSyncExternalStore(listeners.subscribe, () => hosts.get(hostId)?.signIn ?? IDLE)
 }
 
 function setSignIn(hostId: ExecutionHostId, view: BotHostSignInView): void {
@@ -239,7 +235,7 @@ function setSignIn(hostId: ExecutionHostId, view: BotHostSignInView): void {
 }
 
 /**
- * "Sign <server> in to OrcaVIP" / "Sign <server> in again": any account; OrcaVIP Cloud's page warns
+ * "Sign <server> in to Orca" / "Sign <server> in again": any account; Orca Cloud's page warns
  * before it moves the host to another one. `bot` lends its workspace for the host's page.
  * A host that is still signed in locally is re-authenticated with switch. A plain start is
  * refused while one is signed in.

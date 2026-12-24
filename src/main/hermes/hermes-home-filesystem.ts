@@ -1,6 +1,7 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { writeFileAtomically } from '../filesystem/atomic-file-publication'
 import { type ConfigParseResult, type HermesConfig, parseHermesConfig } from './hermes-config-yaml'
 import { getHermesHome } from './hermes-default-home'
 import { resolveHooksJsonWritePath } from '../agent-hooks/installation/configuration/hook-config-write-path'
@@ -20,7 +21,7 @@ export function getPluginDir(home = getHermesHome()): string {
   return join(home, 'plugins', HERMES_PLUGIN_NAME)
 }
 
-/** Each root and its named profiles (`hermes -p <name>`) that carry an OrcaVIP-managed copy of the
+/** Each root and its named profiles (`hermes -p <name>`) that carry an Orca-managed copy of the
  *  plugin, plus the existing `wanted` homes while they carry no copy of their own. */
 export function listManagedProfileHomes(
   roots: readonly string[],
@@ -68,7 +69,7 @@ export function writeConfigFile(configPath: string, content: string): void {
 }
 
 export const UNMANAGED_HERMES_PLUGIN_DETAIL =
-  'Hermes orcavip-status plugin exists but is not OrcaVIP-managed'
+  'Hermes orca-status plugin exists but is not Orca-managed'
 
 function isNoEntryError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
@@ -80,12 +81,15 @@ export function getPluginFilesState(pluginDir = getPluginDir()): {
   unmanaged: boolean
   error: boolean
   detail: string | null
+  contents: ReadonlyMap<string, string>
 } {
+  const contents = new Map<string, string>()
   let managedCount = 0
   let hasUnmanaged = false
   for (const filePath of [getManifestPath(pluginDir), getInitPath(pluginDir)]) {
     try {
       const content = readFileSync(filePath, 'utf-8')
+      contents.set(filePath, content)
       if (content.includes(HERMES_PLUGIN_MARKER)) {
         managedCount += 1
       } else {
@@ -98,7 +102,8 @@ export function getPluginFilesState(pluginDir = getPluginDir()): {
           managed: false,
           unmanaged: false,
           error: true,
-          detail: error instanceof Error ? error.message : String(error)
+          detail: error instanceof Error ? error.message : String(error),
+          contents
         }
       }
     }
@@ -109,18 +114,20 @@ export function getPluginFilesState(pluginDir = getPluginDir()): {
       managed: false,
       unmanaged: true,
       error: false,
-      detail: UNMANAGED_HERMES_PLUGIN_DETAIL
+      detail: UNMANAGED_HERMES_PLUGIN_DETAIL,
+      contents
     }
   }
   if (managedCount === 2) {
-    return { present: true, managed: true, unmanaged: false, error: false, detail: null }
+    return { present: true, managed: true, unmanaged: false, error: false, detail: null, contents }
   }
   return {
     present: false,
     managed: false,
     unmanaged: false,
     error: false,
-    detail: 'Managed Hermes plugin files are missing'
+    detail: 'Managed Hermes plugin files are missing',
+    contents
   }
 }
 
@@ -130,6 +137,15 @@ export function writePluginFiles(pluginDir = getPluginDir()): void {
     throw new Error(state.detail ?? UNMANAGED_HERMES_PLUGIN_DETAIL)
   }
   mkdirSync(pluginDir, { recursive: true })
-  writeFileSync(getManifestPath(pluginDir), getPluginManifest(), 'utf-8')
-  writeFileSync(getInitPath(pluginDir), getPluginInitSource(), 'utf-8')
+  for (const [filePath, contents] of [
+    [getManifestPath(pluginDir), getPluginManifest()],
+    [getInitPath(pluginDir), getPluginInitSource()]
+  ] as const) {
+    if (state.contents.get(filePath) === contents) {
+      continue
+    }
+    // Replaced whole, so a gateway loading the plugin never reads a half-written file.
+    const existing = statSync(filePath, { throwIfNoEntry: false })
+    writeFileAtomically(filePath, contents, existing ? { mode: existing.mode & 0o777 } : undefined)
+  }
 }

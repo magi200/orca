@@ -23,7 +23,7 @@ import {
 import { getMonacoAutoHeightForContent, isMonacoAutoHeightCapped } from './monaco-auto-height'
 import { monacoFindOptions } from './monaco-find-options'
 import { MONACO_CARD_INSET_CLASS, MONACO_TOP_PADDING } from './monaco-surface-insets'
-import { buildEditorUnicodeHighlightOptions } from './editor-unicode-highlight-options'
+import { useEditorUnicodeHighlightOptions } from './editor-unicode-highlight-options'
 import { useMonacoRevealScheduler } from './use-monaco-reveal-scheduler'
 import { modelRevealPosition } from './monaco-reveal-range'
 import type { MonacoContentSyncMode } from '../model-lifetime/buffer-text/monaco-content-sync'
@@ -122,6 +122,7 @@ export default function MonacoEditor({
     readOnly && liveTail ? 'read-only-live-tail' : 'undoable'
   const contentSyncModeRef = useRef<MonacoContentSyncMode>(contentSyncMode)
 
+  const unicodeHighlight = useEditorUnicodeHighlightOptions(language)
   const editorWordWrap = useAppStoreKey('settings', (s) => s?.editorWordWrap)
   const minimapEnabled = useAppStoreKey('settings', resolveFileEditorMinimapEnabled)
   const inlineBlameEnabled = useAppStoreKey('settings', (s) => s?.editorInlineBlame === true)
@@ -340,7 +341,7 @@ export default function MonacoEditor({
       lineNumbers: 'on' as const,
       renderLineHighlight: 'line' as const,
       automaticLayout: true,
-      unicodeHighlight: buildEditorUnicodeHighlightOptions(language),
+      unicodeHighlight,
       tabSize: 2,
       readOnly,
       linkedEditing: !readOnly,
@@ -361,7 +362,7 @@ export default function MonacoEditor({
       autoHeight,
       autoHeightUsesInternalScroll,
       editorWordWrap,
-      language,
+      unicodeHighlight,
       minimapEnabled,
       readOnly,
       selectionClipboard,
@@ -392,7 +393,7 @@ export default function MonacoEditor({
         key={modelUri}
         height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
         language={language}
-        // Use defaultValue because OrcaVIP owns later content sync; controlled values would duplicate setValue.
+        // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
         defaultValue={content}
         theme={monacoTheme}
         loading={t('auto.components.editor.EditorContent.b2735221f5', 'Loading...')}
@@ -400,7 +401,7 @@ export default function MonacoEditor({
         options={editorOptions}
         // Build a model URI because the React wrapper’s Uri.parse treats Windows drive letters as schemes.
         path={modelUri}
-        // OrcaVIP owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
+        // Orca owns cursor/scroll restoration; disable the wrapper’s competing view-state map.
         saveViewState={false}
         keepCurrentModel
       />

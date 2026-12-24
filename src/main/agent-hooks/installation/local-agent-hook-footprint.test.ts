@@ -118,10 +118,10 @@ import {
 import { MANAGED_AGENT_HOOK_INSTALLERS } from './managed-agent-hook-registry'
 
 const CLEARED_ENV_KEYS =
-  'CLAUDE_CONFIG_DIR CODEX_HOME ORCA_CODEX_HOME QWEN_HOME QWEN_CONFIG_DIR QWEN_CLI_HOME QODER_CONFIG_DIR QODER_CLI_HOME QODERCN_CONFIG_DIR QODERCN_CLI_HOME FACTORY_HOME_OVERRIDE GROK_HOME COPILOT_HOME HERMES_HOME KIRO_HOME KIMI_CODE_HOME JCODE_HOME DSH_HOME ZCODE_CLI_SETTINGS_FILE XDG_CONFIG_HOME PI_CODING_AGENT_DIR PRIME_AGENT_CODING_AGENT_DIR PI_CONFIG_DIR'.split(
+  'CLAUDE_CONFIG_DIR OPENCLAUDE_CONFIG_DIR CODEBUDDY_CONFIG_DIR CODEX_HOME ORCA_CODEX_HOME QWEN_HOME QWEN_CONFIG_DIR QWEN_CLI_HOME QODER_CONFIG_DIR QODER_CLI_HOME QODERCN_CONFIG_DIR QODERCN_CLI_HOME FACTORY_HOME_OVERRIDE GROK_HOME COPILOT_HOME HERMES_HOME KIRO_HOME KIMI_CODE_HOME JCODE_HOME DSH_HOME ZCODE_CLI_SETTINGS_FILE XDG_CONFIG_HOME PI_CODING_AGENT_DIR PRIME_AGENT_CODING_AGENT_DIR PI_CONFIG_DIR'.split(
     ' '
   )
-const CLAUDE_CMD = '/bin/sh ~/.orcavip/orcavip-hooks/claude-hook.sh'
+const CLAUDE_CMD = '/bin/sh ~/.orca/agent-hooks/claude-hook.sh'
 const ps64 = (script: string): string => Buffer.from(script, 'utf16le').toString('base64')
 const stopCmd = (command: string): string => JSON.stringify({ hooks: { Stop: [{ command }] } })
 const createdDirs: string[] = []
@@ -148,7 +148,7 @@ function makeTempHome(): { home: string; env: NodeJS.ProcessEnv } {
     SHELL: '/bin/zsh',
     APPDATA: join(home, 'AppData', 'Roaming'),
     LOCALAPPDATA: join(home, 'AppData', 'Local'),
-    ORCAVIP_USER_DATA_PATH: join(home, 'userData')
+    ORCA_USER_DATA_PATH: join(home, 'userData')
   }
   for (const [key, value] of Object.entries(env)) {
     if (value !== undefined) {
@@ -212,7 +212,7 @@ function isMarkerlessCodexTrustToml(bytes: Buffer, home: string): boolean {
     .map((l) => l.trim())
     .filter(Boolean)
   return (
-    !/orca|orcavip-hooks/i.test(text) &&
+    !/orca|agent-hooks/i.test(text) &&
     lines.length > 1 &&
     lines[0].startsWith('[hooks.state') &&
     text.includes('trusted_hash = "sha256:') &&
@@ -256,7 +256,7 @@ describe('readLocalAgentHookFootprint', () => {
     const path = join(home, '.kiro', 'agents', 'custom.json')
     writeFile(
       path,
-      '{"hooks":[{"name":"orcavip-agent-status-SessionStart","action":{"command":"echo ok"}}]}'
+      '{"hooks":[{"name":"orca-agent-status-SessionStart","action":{"command":"echo ok"}}]}'
     )
     state.rotateOnOpen = path
     expect(await readLocalAgentHookFootprint({ homeDir: home, env, platform: 'linux' })).toBe(
@@ -290,7 +290,7 @@ describe('readLocalAgentHookFootprint', () => {
       }
       const before = snapshotTree(home)
       await install(home)
-      for (const rel of ['.orcavip', 'userData', join('.config', 'orcavip')]) {
+      for (const rel of ['.orca', 'userData', join('.config', 'orca')]) {
         rmSync(join(home, rel), { recursive: true, force: true })
       }
       const changed = Object.entries(snapshotTree(home))
@@ -332,7 +332,7 @@ describe('readLocalAgentHookFootprint', () => {
     }
   })
 
-  it('returns absent for clean homes, empty startup files, non-OrcaVIP configs, and win32 shell files', async () => {
+  it('returns absent for clean homes, empty startup files, non-Orca configs, and win32 shell files', async () => {
     const clean = makeTempHome()
     for (const rel of ['.zshenv', '.bash_profile', '.config/fish/conf.d/empty.fish']) {
       writeFile(join(clean.home, rel), '')
@@ -381,7 +381,7 @@ describe('readLocalAgentHookFootprint', () => {
     expect(await readWin()).toBe('absent')
     if (process.platform === 'win32') {
       win.env.JCODE_HOME = join(win.home, 'custom-jcode')
-      writeFile(join(win.env.JCODE_HOME, 'config.toml'), '# BEGIN ORCAVIP AGENT STATUS HOOKS')
+      writeFile(join(win.env.JCODE_HOME, 'config.toml'), '# BEGIN ORCA AGENT STATUS HOOKS')
       expect(await readWin()).toBe('present')
     }
   })
@@ -389,9 +389,9 @@ describe('readLocalAgentHookFootprint', () => {
   it('returns unknown on damaged, bounded, invalid-override, startup-var, symlink, and timed-out inputs', async () => {
     const benignPs = ps64('Write-Output "ok"')
     const orcaPs = ps64(
-      "$p = Join-Path $env:USERPROFILE '.orcavip\\orcavip-hooks\\claude-hook.cmd'; & $p"
+      "$p = Join-Path $env:USERPROFILE '.orca\\agent-hooks\\claude-hook.cmd'; & $p"
     )
-    const oversizedPs = ps64(`'${' '.repeat(50_000)}'; '.orcavip\\orcavip-hooks\\claude-hook.cmd'`)
+    const oversizedPs = ps64(`'${' '.repeat(50_000)}'; '.orca\\agent-hooks\\claude-hook.cmd'`)
     const psStop = (...cmds: string[]) =>
       JSON.stringify({
         hooks: { Stop: cmds.map((c) => ({ command: `powershell -EncodedCommand ${c}` })) }
@@ -504,7 +504,7 @@ describe('readLocalAgentHookFootprint', () => {
     expect(lowerWin.hasInvalidOverride).toBe(false)
     expect(
       lowerWin.fileProbes.some(
-        (p) => p.path.includes('C:\\custom') && p.path.endsWith('orcavip-titlebar-spinner.ts')
+        (p) => p.path.includes('C:\\custom') && p.path.endsWith('orca-titlebar-spinner.ts')
       )
     ).toBe(true)
 
@@ -561,13 +561,13 @@ describe('readLocalAgentHookFootprint', () => {
 
   it('returns present for backups, symlinks, launch settings, and raw-text edge cases', async () => {
     const encodedPs = ps64(
-      "$p = Join-Path $env:USERPROFILE '.orcavip\\orcavip-hooks\\claude-hook.cmd'; & $p"
+      "$p = Join-Path $env:USERPROFILE '.orca\\agent-hooks\\claude-hook.cmd'; & $p"
     )
     const staticCases: [string, string, string | Buffer][] = [
       [
         'nested duplicate-key hook',
         '.claude/settings.json',
-        '{"hooks":{"Stop":[{"hooks":[{"timeout":{},"hooks":[{"command":"~/.orcavip/orcavip-hooks/claude-hook.sh"}]}]}]},"hooks":{}}'
+        '{"hooks":{"Stop":[{"hooks":[{"timeout":{},"hooks":[{"command":"~/.orca/agent-hooks/claude-hook.sh"}]}]}]},"hooks":{}}'
       ],
       ['win wrapper name', '.cursor/hooks.json', stopCmd('cursor-before-submit-prompt-hook.cmd')],
       [
@@ -576,17 +576,17 @@ describe('readLocalAgentHookFootprint', () => {
         '{"hooks":{"Stop":[{"Command":"/USERS/U/APPLICATION SUPPORT/ORCA/AGENT-HOOKS/CODEX-HOOK.SH"}]}}'
       ],
       [
-        'win escaped orcavip-hooks',
+        'win escaped agent-hooks',
         '.codex/hooks.json',
-        stopCmd('C:\\Users\\u\\AppData\\Roaming\\orca-dev-wt\\wt1\\orcavip-hooks\\codex-hook.cmd')
+        stopCmd('C:\\Users\\u\\AppData\\Roaming\\orca-dev-wt\\wt1\\agent-hooks\\codex-hook.cmd')
       ],
       [
         'truncated dsh marker',
         '.dsh/cordis.patch.yml',
-        '# >>> orcavip-managed-dsh-hooks (managed by OrcaVIP; do not edit) >>>\n'
+        '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>\n'
       ],
-      ['grok cleanup marker', '.grok/hooks/orcavip-status.json.orca-cleaned-symlink', '{}'],
-      ['nul amp plugin', '.config/amp/plugins/orcavip-agent-status.ts', Buffer.alloc(32)],
+      ['grok cleanup marker', '.grok/hooks/orca-status.json.orca-cleaned-symlink', '{}'],
+      ['nul amp plugin', '.config/amp/plugins/orca-agent-status.ts', Buffer.alloc(32)],
       [
         'encoded ps',
         '.claude/settings.json',
@@ -595,8 +595,8 @@ describe('readLocalAgentHookFootprint', () => {
       ['shared config .bak', '.claude/settings.json.bak', stopCmd(CLAUDE_CMD)],
       [
         'orca-named .bak',
-        '.codex/orcavip-agent-status.config.toml.bak',
-        '# BEGIN ORCAVIP AGENT STATUS HOOKS\n'
+        '.codex/orca-agent-status.config.toml.bak',
+        '# BEGIN ORCA AGENT STATUS HOOKS\n'
       ]
     ]
     if (process.platform !== 'win32') {
@@ -609,12 +609,12 @@ describe('readLocalAgentHookFootprint', () => {
         [
           'kiro list hook',
           '.kiro/agents/custom.json',
-          '{"hooks":[{"trigger":"Stop","action":{"command":"/home/u/.orcavip/orcavip-hooks/kiro-hook.sh"}}]}'
+          '{"hooks":[{"trigger":"Stop","action":{"command":"/home/u/.orca/agent-hooks/kiro-hook.sh"}}]}'
         ],
         [
           'kiro v3 hook name',
           '.kiro/agents/custom.json',
-          '{"hooks":[{"name":"orcavip-agent-status-SessionStart","action":{"command":"echo ok"}}]}'
+          '{"hooks":[{"name":"orca-agent-status-SessionStart","action":{"command":"echo ok"}}]}'
         ]
       )
     }
@@ -633,7 +633,7 @@ describe('readLocalAgentHookFootprint', () => {
         'pi launch settings',
         (h) => {
           const dir = join(h, 'custom-pi')
-          writeFile(join(dir, 'extensions', 'orcavip-titlebar-spinner.ts'), '')
+          writeFile(join(dir, 'extensions', 'orca-titlebar-spinner.ts'), '')
           return { agentDefaultEnv: { pi: { PI_CODING_AGENT_DIR: dir } } }
         }
       ],
@@ -651,7 +651,7 @@ describe('readLocalAgentHookFootprint', () => {
           writeFile(join(h, '.claude', 'settings.json'), Buffer.from([0x7b, 0xff, 0xfe]))
           writeFile(
             join(h, '.cursor', 'hooks.json'),
-            stopCmd('/bin/sh ~/.orcavip/orcavip-hooks/cursor-hook.sh')
+            stopCmd('/bin/sh ~/.orca/agent-hooks/cursor-hook.sh')
           )
         }
       ]

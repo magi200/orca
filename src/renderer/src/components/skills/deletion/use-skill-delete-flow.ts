@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type {
   SkillDeletePlan,
   SkillDeleteRequest,
@@ -148,9 +149,8 @@ export function useSkillDeleteFlow(
         return true
       } catch (error) {
         toast.error(
-          error instanceof Error
-            ? error.message
-            : translate('auto.components.skills.SkillDelete.failed', 'Could not delete skills')
+          readIpcErrorDetail(error) ??
+            translate('auto.components.skills.SkillDelete.failed', 'Could not delete skills')
         )
         return false
       } finally {
@@ -202,7 +202,7 @@ function unsupportedReason(
   return runtimeTarget
     ? translate(
         'auto.components.skills.SkillDelete.hostUpdateRequired',
-        'Update OrcaVIP on the selected machine to delete skills.'
+        'Update Orca on the selected machine to delete skills.'
       )
     : translate(
         'auto.components.skills.SkillDelete.hostUnresolved',

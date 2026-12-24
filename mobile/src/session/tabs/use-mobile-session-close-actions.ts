@@ -85,7 +85,7 @@ export function useMobileSessionCloseActions(scope: MobileSessionContentCreateAc
       code === 'runtime_unavailable'
         ? translate(
             'session.useCloseActions.closeFailedDesktopNotReady',
-            "Couldn't close the tab. OrcaVIP on your computer is still loading. Try again in a moment."
+            "Couldn't close the tab. Orca on your computer is still loading. Try again in a moment."
           )
         : translate('session.useCloseActions.closeFailed', "Couldn't close the tab. Try again."),
       2400
@@ -181,7 +181,7 @@ export function useMobileSessionCloseActions(scope: MobileSessionContentCreateAc
   async function handleCloseSessionTab(
     tab: MobileSessionTab,
     closingTogether: readonly string[] = [tab.id],
-    options: { expectedTerminal?: string } = {}
+    options: { expectedTerminal?: string; ignoreMissing?: boolean } = {}
   ): Promise<boolean> {
     // An orphaned markdown draft tab no longer exists on the host; confirm discard instead of a doomed close RPC.
     if (tab.type === 'markdown' && orphanedMarkdownTabIdsRef?.current.has(tab.id)) {
@@ -222,6 +222,12 @@ export function useMobileSessionCloseActions(scope: MobileSessionContentCreateAc
         reason: 'user',
         ...(options.expectedTerminal ? { terminal: options.expectedTerminal } : {})
       })
+      if (options.ignoreMissing && !reply.ok && reply.error.message === 'tab_not_found') {
+        await fetchSessionTabs()
+        if (!sessionTabsRef.current.some((candidate) => candidate.id === tab.id)) {
+          return false
+        }
+      }
       const response = sessionTabClose.interpret(reply)
       if (!response.accepted || response.value.refused) {
         keepTab(reply.ok ? undefined : reply.error.code)

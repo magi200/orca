@@ -16,7 +16,9 @@ import { useDictationSetupPoller } from '../dictation/use-dictation-setup-poller
 import {
   DictationHostUpdateError,
   dictationModelLabel,
+  dictationSetupErrorMessage,
   isModelInFlight,
+  modelPolling,
   type MobileSpeechModel,
   type MobileSpeechSetup
 } from '../dictation/mobile-dictation-setup'
@@ -45,7 +47,7 @@ function voiceSettingsErrorMessage(t: Translate, error: VoiceSettingsError | nul
     return null
   }
   if (typeof error === 'object') {
-    return error.message
+    return dictationSetupErrorMessage(error.message, t)
   }
   switch (error) {
     case 'loadFailed':
@@ -70,7 +72,7 @@ export default function VoiceSettingsScreen({
   onBack
 }: {
   operations: VoiceSettingsOperations | null
-  /** The computer whose dictation this edits, for the update notice when its OrcaVIP is too old. */
+  /** The computer whose dictation this edits, for the update notice when its Orca is too old. */
   hostId?: string
   /** The computer whose dictation this edits; shown so it's never changed silently. */
   hostName?: string
@@ -85,7 +87,7 @@ export default function VoiceSettingsScreen({
   const [loading, setLoading] = useState(true)
   // A read clears only its own failure, so a background re-read cannot hide why a change failed.
   const [loadError, setLoadError] = useState<VoiceSettingsError | null>(null)
-  // The computer's OrcaVIP predates voice settings from a phone: the shared update notice says so.
+  // The computer's Orca predates voice settings from a phone: the shared update notice says so.
   const [hostTooOld, setHostTooOld] = useState(false)
   const [error, setError] = useState<VoiceSettingsError | null>(null)
   const [busyAction, setBusyAction] = useState<ModelBusyAction | null>(null)
@@ -94,7 +96,7 @@ export default function VoiceSettingsScreen({
   const rereadWhenSettled = useRef(false)
   const [modelDrawerOpen, setModelDrawerOpen] = useState(false)
   const [modePickerOpen, setModePickerOpen] = useState(false)
-  const refresh = useCallback(async (): Promise<boolean | undefined> => {
+  const refresh = useCallback(async () => {
     if (!operations) {
       return false
     }
@@ -113,7 +115,7 @@ export default function VoiceSettingsScreen({
       setSetup(next)
       setLoadError(null)
       setHostTooOld(false)
-      return next.models.some(isModelInFlight)
+      return modelPolling(next.models)
     } catch (err) {
       if (epoch === requestEpoch.current) {
         setLoadError(err instanceof Error ? { message: err.message } : 'loadFailed')

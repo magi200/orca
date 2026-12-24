@@ -63,10 +63,10 @@ export function googleSetupBlockerText(
           })
         : t('chat.botCards.google.blocker.stopped', 'Setup stopped.')
     case 'paused':
+      // The card names the step right above.
       return t(
-        'chat.botCards.google.blocker.paused',
-        'The setup paused at {{step}}. Everything so far is saved.',
-        { step: googleSetupStepTitle(t, locale, blocker.step, []) }
+        'chat.botCards.google.blocker.pausedHere',
+        'Paused here. Everything so far is saved.'
       )
     case 'needs-user':
       return (
@@ -76,7 +76,7 @@ export function googleSetupBlockerText(
         })
       )
     case 'no-key':
-      return t('chat.botCards.google.blocker.noKey', 'OrcaVIP needs the app’s key first.')
+      return t('chat.botCards.google.blocker.noKey', 'Orca needs the app’s key first.')
     case 'key-gone':
       return t(
         'chat.botCards.google.blocker.keyGone',
@@ -119,7 +119,7 @@ export function googleSetupBlockerText(
         { services: googleServicesList(t, locale, blocker.services) }
       )
     case 'check-failed':
-      return t('chat.botCards.google.blocker.checkFailed', 'OrcaVIP couldn’t check {{services}}.', {
+      return t('chat.botCards.google.blocker.checkFailed', 'Orca couldn’t check {{services}}.', {
         services: googleServicesList(t, locale, blocker.services)
       })
   }

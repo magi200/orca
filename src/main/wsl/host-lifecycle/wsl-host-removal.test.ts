@@ -42,6 +42,7 @@ function unreachableConnector(): WslHostConnector & { stopCalls: number } {
     get: () => null,
     isReachable: unused,
     reachability: unused,
+    isConnecting: () => false,
     isSettling: () => false,
     resolveDistroName: async () => 'Ubuntu-24.04',
     stopServer: async () => {
@@ -57,7 +58,7 @@ function unreachableConnector(): WslHostConnector & { stopCalls: number } {
 }
 
 // #49180: a host whose server can't be reached must never be stuck listed.
-describe('removing a WSL host whose server OrcaVIP cannot reach', () => {
+describe('removing a WSL host whose server Orca cannot reach', () => {
   let userDataPath: string
   beforeEach(() => {
     userDataPath = mkdtempSync(join(tmpdir(), 'orca-wsl-removal-'))

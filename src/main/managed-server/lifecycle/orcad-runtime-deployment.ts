@@ -26,7 +26,6 @@ import { recoverInterruptedOrcadActivation } from '../activation/orcad-activatio
 import { wakeAlreadyActiveOrcad } from './orcad-already-active-wake'
 import { readOrcadActivationRecord } from '../activation/orcad-activation-record-store'
 import { resolveOrcadRemoteContext, type OrcadRemoteContext } from '../install/orcad-remote-context'
-import { deployOrcad } from '../install/orcad-remote-deploy'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
 import {
   adoptRunningOrcadVersion,
@@ -35,6 +34,7 @@ import {
 import { readLocalFullVersion } from '../install/remote-versioned-install'
 
 import { ORCAD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/orcad-installed-activation'
+import { deployOrcadForHost } from './orcad-bun-deploy'
 import { pruneManagedOrcadVersions } from './orcad-managed-version-gc'
 import { tunneledOrcadPairingCode } from './orcad-tunneled-pairing'
 import { resolveOrcadMigrationFence } from '../../ssh/migration-source/orcad-migration-source-fence'
@@ -91,10 +91,10 @@ export async function createManagedOrcadEnvironment(
     await claims.flush(args.signal)
     const targetGeneration = claimed.generation
     if (targetGeneration === undefined) {
-      throw new Error('The SSH registration for this host’s OrcaVIP server has no durable generation.')
+      throw new Error('The SSH registration for this host’s Orca server has no durable generation.')
     }
     if (registered && getOrcadSshDeployment(registered)?.sshTargetGeneration !== targetGeneration) {
-      throw new Error('The saved OrcaVIP server for this host has a stale SSH target generation.')
+      throw new Error('The saved Orca server for this host has a stale SSH target generation.')
     }
     let environmentRegistered = false
     try {
@@ -114,7 +114,7 @@ export async function createManagedOrcadEnvironment(
         const current = await ensureOrcadManagedTunnel(userDataPath, registered.id)
         const activeVersion = context.activationRecord.active
         if (!activeVersion) {
-          throw new Error('This host’s OrcaVIP server has no active runtime version.')
+          throw new Error('This host’s Orca server has no active runtime version.')
         }
         return {
           outcome: 'already-current',
@@ -199,7 +199,7 @@ async function deployHeldOrcad(
   args: { force?: boolean; signal?: AbortSignal }
 ): Promise<DeployedOrcad | OrcadManagedDeferral> {
   const appVersion = getAppEnvironment().getVersion()
-  const deployResult = await deployOrcad({
+  const { result: deployResult, localOrcadDir: deployedDir } = await deployOrcadForHost({
     ...slot,
     localOrcadDir,
     target: context.serverTarget,
@@ -225,7 +225,7 @@ async function deployHeldOrcad(
     await wakeAlreadyActiveOrcad(slot)
   }
   const reprobe = () =>
-    probeManagedOrcadReadiness(context, localOrcadDir, deployResult.fullVersion, args.signal)
+    probeManagedOrcadReadiness(context, deployedDir, deployResult.fullVersion, args.signal)
   const readiness = await reprobe()
   await pruneManagedOrcadVersions({
     slot,

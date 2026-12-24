@@ -1,10 +1,9 @@
-// What a look-around run may do: read. Enforced where tools are called and where OrcaVIP's own
+// What a look-around run may do: read. Enforced where tools are called and where Orca's own
 // commands are answered, never by asking the model. Anything not listed is refused.
 import type { ConnectorActionArgs } from '../../shared/connector-action-contract'
 import { CLI_BOOLEAN_FLAGS, CLI_GLOBAL_VALUE_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { availableChatAppCommands } from '../../shared/connectors/chat-app-registry'
 import {
-  BOT_CLI_PREFIX,
   chainParts,
   characterRefusal,
   type LookAroundShell,
@@ -16,6 +15,7 @@ import {
   windowsLauncherWordRefusal,
   words
 } from './bot-look-around-shell-syntax'
+import { withBareOrcaName } from './bot-orca-cli-command'
 
 export type { LookAroundShell } from './bot-look-around-shell-syntax'
 
@@ -23,7 +23,7 @@ export const LOOK_AROUND_REFUSAL =
   'Looking around can only read. Suggest this as a next step instead.'
 
 /** How a read-only session is held: a look reads through the allow-list below; a reply-only run
- *  (a tidy-up, whose inputs are all in its prompt) gets no tools, hooks or OrcaVIP commands at all. */
+ *  (a tidy-up, whose inputs are all in its prompt) gets no tools, hooks or Orca commands at all. */
 export type ReadOnlySessionMode = 'look-around' | 'reply-only'
 
 /** A reply-only run needs no tools at all, so every agent runs it tool-free: launches that can't
@@ -73,7 +73,7 @@ const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
 
 /** Arguments that make an otherwise-read command write, run something, or send something. */
 const REFUSED_ARGUMENTS: Record<string, (word: string) => boolean> = {
-  // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another OrcaVIP.
+  // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another Orca.
   orca: (word) =>
     /^--(join|download|out|offer)/.test(word) ||
     CLI_GLOBAL_VALUE_FLAGS.some((flag) => word === `--${flag}` || word.startsWith(`--${flag}=`)),
@@ -183,10 +183,7 @@ function unparsedCommandRefusal(command: string): string {
 /** Why one part of a chain is not a read the run may make, or null when it is. */
 function partRefusal(part: string, shell: LookAroundShell): string | null {
   const read = part.replace(TRAILING_REDIRECT[shell], '')
-  const inner =
-    shell === 'bash' && read.startsWith(BOT_CLI_PREFIX)
-      ? `orca ${read.slice(BOT_CLI_PREFIX.length)}`
-      : read
+  const inner = shell === 'bash' ? withBareOrcaName(read) : read
   const parsed = words(inner)
   if (!parsed) {
     return unparsedCommandRefusal(inner)
@@ -251,7 +248,7 @@ export function lookAroundCommandRefusal(
       const selector = SELECTOR_FLAG.exec(part)?.[0]
       if (selector) {
         // Named by the flag alone: no refusal may echo the part, or the word a shell check quotes.
-        return notARead(`"${selector}" makes this more than a read of this OrcaVIP`)
+        return notARead(`"${selector}" makes this more than a read of this Orca`)
       }
       return parts.length > 1 ? `${refusal} Refused part: ${part || '(empty)'}` : refusal
     }

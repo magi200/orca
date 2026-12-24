@@ -1,4 +1,4 @@
-// OrcaVIP's cron dialect (vixie/POSIX):
+// Orca's cron dialect (vixie/POSIX):
 // - `N/step` is the open-ended sequence `N-max/step`; a bare `N` is only itself (#15723).
 // - A day field is restricted iff no term of it ranges over a star, so `1-31` restricts but
 //   `*/2` does not (#15896). Restriction is lexical: the expanded set cannot tell `1-31` from
@@ -147,6 +147,10 @@ export function parseCronField(args: {
     throw new Error(`Invalid cron ${args.field}.`)
   }
   return result
+}
+
+export function hasNeighboringCronHours(hours: Set<number>): boolean {
+  return [...hours].some((hour) => hours.has((hour + 1) % 24))
 }
 
 // Follow vixie/robfig star restriction, including */2, over ambiguous crontab prose; treating it as restricted flips AND to OR and fires ~8x more.

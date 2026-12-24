@@ -9,6 +9,7 @@ import type {
 } from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import {
   ORCAD_RECOVERY_CHANGED_STATE_CODE,
+  ORCAD_UPDATE_LEGACY_CHATS_CODE,
   isOrcadUncountedTerminalsDeferral,
   isOrcadUpdateChatsDeferral
 } from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
@@ -24,7 +25,7 @@ import { formatManagedServerStatus } from './managed-server-format'
 import { reportAfterClosedConnection } from './managed-server-reconnect'
 
 const UNSUPPORTED_MESSAGE =
-  'This OrcaVIP runtime cannot manage servers over SSH. Run this on the computer whose OrcaVIP desktop app deployed the server, after updating OrcaVIP there.'
+  'This Orca runtime cannot manage servers over SSH. Run this on the computer whose Orca desktop app deployed the server, after updating Orca there.'
 
 // Windows promotion and readiness waits can take ten minutes; allow headroom on slow hosts.
 export const MANAGED_SERVER_ACTION_TIMEOUT_MS = 20 * 60_000
@@ -98,7 +99,7 @@ function report<TResult extends Outcome, TSettled extends TResult['outcome']>(
 ): void {
   const result = response.result
   if (!isSettled(result, settled)) {
-    const reason = result.reason ?? `The managed OrcaVIP server action was ${result.outcome}.`
+    const reason = result.reason ?? `The managed Orca server action was ${result.outcome}.`
     const step = nextStep?.(result)
     throw new RuntimeClientError(
       `managed_server_${result.outcome}`,
@@ -150,14 +151,20 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
         result.outcome === 'already-current'
           ? `Already on ${result.activeVersion}.`
           : `Updated ${result.environment.name} to ${result.activeVersion}.`,
-      (result) =>
-        endInProcessTerminals || result.outcome !== 'deferred'
-          ? null
-          : isOrcadUpdateChatsDeferral(result.code)
-            ? 'To update anyway, re-run with --force --yes: any running chats end their current turns.'
-            : result.forceable === true && isOrcadUncountedTerminalsDeferral(result.code)
-              ? 'To update anyway, re-run with --force --yes: it goes ahead only if no terminal daemon is running, and terminals the server runs itself end.'
-              : null
+      (result) => {
+        if (endInProcessTerminals || result.outcome !== 'deferred') {
+          return null
+        }
+        if (result.code === ORCAD_UPDATE_LEGACY_CHATS_CODE) {
+          return 'On the desktop managing this host, open Settings → Updates → Servers and choose Update anyway.'
+        }
+        if (isOrcadUpdateChatsDeferral(result.code)) {
+          return 'To update anyway, re-run with --force --yes: any running chats end their current turns.'
+        }
+        return result.forceable === true && isOrcadUncountedTerminalsDeferral(result.code)
+          ? 'To update anyway, re-run with --force --yes: it goes ahead only if no terminal daemon is running, and terminals the server runs itself end.'
+          : null
+      }
     )
   },
   'environment rollback': async (context) => {

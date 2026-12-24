@@ -23,10 +23,15 @@ import {
   storageReadResultSchema
 } from '../src/mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import {
+  BRIDGE_CHAT_DISMISS_ZONE_GRANT,
   BRIDGE_CONNECTOR_RETURN_GRANT,
   BRIDGE_HOST_CATALOGS_GRANT,
   bridgeExternalLinkMaxChars
 } from '../src/mobile-web-shell/bridge/protocol/bridge-frame-fields'
+import {
+  publishChatDismissZonePublisher,
+  syncSettledKeyboardInset
+} from '../src/mobile-web-shell/bridge/page-geometry/bridge-chat-dismiss-zone'
 import {
   emitPageConnectorReturnWaitStart,
   onPageConnectorReturn,
@@ -156,7 +161,7 @@ function renderShellTooOldPanel(container: HTMLElement): void {
     'justify-content:center;gap:8px;padding:24px;text-align:center'
   const title = document.createElement('div')
   title.style.cssText = 'font-weight:600'
-  title.textContent = translate('webShell.shellTooOld.title', 'Update OrcaVIP to open this workspace')
+  title.textContent = translate('webShell.shellTooOld.title', 'Update Orca to open this workspace')
   const body = document.createElement('div')
   body.style.cssText = 'color:#9a9a9a;font-size:14px'
   body.textContent = translate(
@@ -262,6 +267,11 @@ bootstrapShellPage({
       publishConnectorReturnWaitStart(emitPageConnectorReturnWaitStart)
       onPageConnectorReturn(deliverConnectorReturn)
       publishPageConnectorReturnWaiting(hasWaitingConnectorReturn)
+    }
+    if (session.grants.native.includes(BRIDGE_CHAT_DISMISS_ZONE_GRANT)) {
+      publishChatDismissZonePublisher(client.publishChatDismissZone)
+      syncSettledKeyboardInset(session.keyboardInset)
+      client.onKeyboardInsetUpdate((height) => syncSettledKeyboardInset(height, true))
     }
     // Expose shell keyboard height to hooks and plain functions.
     publishShellKeyboardSource({

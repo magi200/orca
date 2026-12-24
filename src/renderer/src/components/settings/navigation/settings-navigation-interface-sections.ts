@@ -1,4 +1,5 @@
 import { getAppearancePaneSearchEntries } from '@/components/settings/appearance/appearance-search'
+import { getLeftSidebarAppearanceEntry } from '@/components/settings/appearance/appearance-sidebar-search'
 import { getWorktreeCardStyleEntry } from '@/components/settings/appearance/appearance-worktree-card-style-search'
 import { getChatAppearanceSearchEntries } from '@/components/settings/appearance/chat/chat-appearance-search'
 import { getChatBehaviorSearchEntries } from '@/components/settings/chat/chat-behavior-search'
@@ -29,6 +30,7 @@ export function buildInterfaceSettingsSections(
     showWorkspaceCardLayout,
     showPluginIconTheme,
     worktreeCardStyleInSettings,
+    sidebarAppearanceInSettings,
     floatingWorkspaceShortcutsActive,
     workspaceBoardAvailable = true,
     showLocalNotifications = !isWebClient
@@ -54,7 +56,8 @@ export function buildInterfaceSettingsSections(
           showWorkspaceCardLayout,
           showPluginIconTheme
         }),
-        ...(worktreeCardStyleInSettings ? [getWorktreeCardStyleEntry()] : [])
+        ...(worktreeCardStyleInSettings ? [getWorktreeCardStyleEntry()] : []),
+        ...(sidebarAppearanceInSettings ? [getLeftSidebarAppearanceEntry()] : [])
       ],
       group: 'interface'
     },
@@ -127,7 +130,7 @@ export function buildInterfaceSettingsSections(
       title: t('auto.hooks.useSettingsNavigationMetadata.d72a58b5b9', 'Stats & Usage'),
       description: t(
         'auto.hooks.useSettingsNavigationMetadata.b351014180',
-        'OrcaVIP stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
+        'Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
       ),
       icon: BarChart3,
       searchEntries: getStatsPaneSearchEntries(),

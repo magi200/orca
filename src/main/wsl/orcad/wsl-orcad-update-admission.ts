@@ -37,7 +37,10 @@ import {
   isForceableOrcadDeferral,
   managedOrcadDeployPolicy
 } from '../../managed-server/lifecycle/orcad-managed-runtime-context'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import {
+  orcadUpdateChatBlockers,
+  type OrcadTerminalCensus
+} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 
 type WslOrcadReadyLaunch = Extract<WslOrcadLaunch, { outcome: 'ready' }>
 
@@ -194,7 +197,7 @@ export function wslOrcadDeferralFailure(deployed: {
     : { code: deployed.code, reason: deployed.reason }
 }
 
-/** A policy refusal over a host a newer OrcaVIP runs gets its own code: an Update cannot pass it. */
+/** A policy refusal over a host a newer Orca runs gets its own code: an Update cannot pass it. */
 export async function wslOrcadDeferralCode(
   slot: OrcadSlotOptions,
   deployed: { code: string; fullVersion: string },
@@ -223,7 +226,7 @@ export async function readRestoredWslOrcadRecord(
 }
 
 /**
- * Passing live terminals stays an Update (its admission keeps refusing a newer OrcaVIP's host) and
+ * Passing live terminals stays an Update (its admission keeps refusing a newer Orca's host) and
  * passes only a counted census; only a confirmed Update anyway passes an uncounted one, and plain
  * Force defers that back to the confirm.
  */
@@ -250,7 +253,13 @@ export function wslOrcadDeployPolicy(
 /** A deferred deploy as the host row shows it, with whether its census counted no chats. */
 export async function wslOrcadDeferredUpdate(
   slot: OrcadSlotOptions,
-  deployed: { code: string; reason: string; fullVersion: string; forceable?: true },
+  deployed: {
+    code: string
+    reason: string
+    fullVersion: string
+    forceable?: true
+    firstBlockingChatTitle?: string
+  },
   appVersion: string,
   incumbent: { version: string | null; census: OrcadTerminalCensus | undefined }
 ): Promise<WslHostDeferredUpdate> {
@@ -259,10 +268,15 @@ export async function wslOrcadDeferredUpdate(
     code: await wslOrcadDeferralCode(slot, deployed, appVersion),
     reason: deployed.reason,
     incumbentVersion: incumbent.version,
+    ...(deployed.firstBlockingChatTitle
+      ? { firstBlockingChatTitle: deployed.firstBlockingChatTitle }
+      : {}),
     forceable:
       isForceableOrcadDeferral(deployed) || deployed.code === ORCAD_ACTIVATION_POLICY_REFUSED_CODE,
     // Only a counted zero lets passing live terminals proceed; older servers report no chat count.
-    ...(incumbent.census?.chatSessions === 0 ? { countedNoChats: true as const } : {}),
+    ...(incumbent.census && orcadUpdateChatBlockers(incumbent.census) === 0
+      ? { countedNoChats: true as const }
+      : {}),
     ...(incumbent.census?.incumbentStopped ? { incumbentStopped: true as const } : {})
   }
 }

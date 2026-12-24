@@ -1,4 +1,5 @@
 import { Circle, House, Laptop, Loader2, Pause, Server, Unplug } from 'lucide-react'
+import { useNow } from '@/lib/window-activity/use-now'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -43,7 +44,10 @@ export function useBotRowDetails(
   const description = useBotSoulDescription(
     skipHostReads ? null : { bot, folderPath: home.folderPath }
   )
-  const { line, limit, now, status } = useBotRowLine(bot, home, undefined, { skipHostReads })
+  const { line, limit, now, status } = useBotRowLine(bot, home, undefined, {
+    skipHostReads,
+    skipIdleTicks: true
+  })
   return { workspaceId, status, hostLabel, down, offline, description, line, limit, now }
 }
 
@@ -61,7 +65,8 @@ export function BotHoverDetails({
   /** Set for a popped-out bot marker row: renders feed-only state without starting host reads. */
   windowKey?: string | null
 }): React.JSX.Element {
-  const { workspaceId, status, hostLabel, down, description, line, now } = details
+  const { workspaceId, status, hostLabel, down, description, line } = details
+  const now = useNow(60_000)
   const t = useTranslate()
   const shareLine = useBotShareLine(bot)
   const others = useBotOthersWorkScope(windowKey ? null : bot)
@@ -184,7 +189,7 @@ function BotHoverHostIcon({
   const t = useTranslate()
   // A teammate's agent runs on its owner's computer.
   const shared = useSharedBotHostOf(hostId) !== null
-  // A paired browser's local runtime is the server running OrcaVIP.
+  // A paired browser's local runtime is the server running Orca.
   const paired = hostId === LOCAL_EXECUTION_HOST_ID && isPairedWebClientWindow()
   const Icon = shared || (hostId === LOCAL_EXECUTION_HOST_ID && !paired) ? Laptop : Server
   const label = useAppStore((state) => {

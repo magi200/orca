@@ -9,6 +9,7 @@ import {
   type AgentStatusLegacyAdmissionMode
 } from '../agent-status/transport/agent-status-legacy-adapter'
 import type { AgentStatusLegacyIngressCaller } from '../agent-status/transport/agent-status-legacy-ingress-manifest'
+import type { ClaudeRunningNonAgentTask } from './providers/claude/background-tasks/claude-background-task-inventory'
 import type { ClaudeLaunchedBackgroundTasks } from './providers/claude/background-tasks/claude-owed-task-notifications'
 import type { ClaudeSubagentRoster } from './providers/claude/lifecycle/claude-subagent-roster'
 import type { ClaudeToolRequest } from './claude-tool-request-identity'
@@ -39,7 +40,7 @@ import type { ClaudePromptTurns } from './providers/claude/lifecycle/claude-prom
 import type { ClaudeClearSessionState } from './providers/claude/lifecycle/claude-clear-session'
 import type { DshPaneState } from './providers/dsh/dsh-events'
 
-/** Per-listener-instance caches needing per-PTY teardown; OrcaVIP's main process and the relay each get their own, never shared. */
+/** Per-listener-instance caches needing per-PTY teardown; Orca's main process and the relay each get their own, never shared. */
 export type HookListenerState = {
   warnedVersions: Set<string>
   warnedEnvs: Set<string>
@@ -70,7 +71,7 @@ export type HookListenerState = {
   claudeUnconfirmedRestoredStatusPaneKeys: Set<string>
   /** Panes whose latest authoritative Claude task inventory still has running non-agent work. */
   /** Panes whose main agent has running non-agent background tasks, with what each runs. */
-  claudeRunningNonAgentTasksByPaneKey: Map<string, readonly string[]>
+  claudeRunningNonAgentTasksByPaneKey: Map<string, readonly ClaudeRunningNonAgentTask[]>
   /** Panes whose latest authoritative Claude cron inventory still has a scheduled job. */
   claudeActiveSessionCronPaneKeys: Set<string>
   /** Background tasks each pane's main agent launched, and which of them still owe it a notification. */

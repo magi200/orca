@@ -227,7 +227,7 @@ export function MobileOfflineState({
           : t('common.offline.waiting', 'Waiting for host')
       }
       message={
-        message ?? t('common.offline.message', 'Check that the host is awake and OrcaVIP is running.')
+        message ?? t('common.offline.message', 'Check that the host is awake and Orca is running.')
       }
       action={
         onReconnect
@@ -244,11 +244,13 @@ export function MobileNoMatchState({
   message,
   onClear,
   clearLabel,
+  secondaryAction,
   bottomInset
 }: {
   message?: string
   onClear?: (() => void) | null
   clearLabel?: string
+  secondaryAction?: MobileStateAction | null
   bottomInset?: number
 }) {
   const t = useMobileTranslation()
@@ -265,6 +267,7 @@ export function MobileNoMatchState({
             }
           : null
       }
+      secondaryAction={secondaryAction}
       bottomInset={bottomInset}
     />
   )

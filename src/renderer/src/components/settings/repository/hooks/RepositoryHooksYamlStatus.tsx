@@ -1,5 +1,6 @@
 import { AlertTriangle, ChevronRight } from 'lucide-react'
 import { Trans } from 'react-i18next'
+import { ORCA_YAML_TOP_LEVEL_KEYS } from '../../../../../../shared/workspace-setup/orca-yaml-top-level-keys'
 import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import { Button } from '../../../ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../../ui/collapsible'
@@ -56,7 +57,7 @@ function getYamlStateCopy(
         ),
         description: t(
           'auto.components.settings.RepositoryHooksSection.aba825233f',
-          'The file contains configuration keys that this version of OrcaVIP does not recognize. You may need to update OrcaVIP, or check the file for typos.'
+          'The file contains configuration keys that this version of Orca does not recognize. You may need to update Orca, or check the file for typos.'
         )
       }
     case 'invalid':
@@ -67,13 +68,14 @@ function getYamlStateCopy(
         ),
         description: t(
           'auto.components.settings.RepositoryHooksSection.0cc712b823',
-          'The core configuration file exists in the repo root, but OrcaVIP could not parse the supported hook definitions yet.'
+          'The core configuration file exists in the repo root, but Orca could not parse the supported hook definitions yet.'
         )
       }
   }
 }
 
 function getParseErrorFixes(t: Translate, support: HookYamlPresentation): string[] {
+  const keys = ORCA_YAML_TOP_LEVEL_KEYS.map((key) => `\`${key}\``).join(', ')
   return [
     t(
       'auto.components.settings.RepositoryHooksSection.07ba35bc68',
@@ -83,15 +85,18 @@ function getParseErrorFixes(t: Translate, support: HookYamlPresentation): string
       ? support.archive
         ? t(
             'settings.groupHooks.supportedArchiveKeys',
-            'Define only the supported keys: `scripts`, `setup`, and `archive`.'
+            'Supported top-level keys include {{keys}}. Put `setup` and `archive` under `scripts`.',
+            { keys }
           )
         : t(
             'settings.groupHooks.supportedKeys',
-            'Define only the supported keys: `scripts` and `setup`.'
+            'Supported top-level keys include {{keys}}. Put `setup` under `scripts`.',
+            { keys }
           )
       : t(
           'auto.components.settings.RepositoryHooksSection.787ca433ef',
-          'Define only the supported keys: `scripts`, `setup`, `archive`, and `issueCommand`.'
+          'Supported top-level keys include {{keys}}. Put `setup` and `archive` under `scripts`.',
+          { keys }
         ),
     t(
       'auto.components.settings.RepositoryHooksSection.ecc73d9125',
@@ -271,15 +276,15 @@ export function RepositoryHooksYamlStatus({
                   ? presentation.archive
                     ? t(
                         'settings.groupHooks.invalidArchive',
-                        'The file is present, but OrcaVIP could not find a valid setup or archive script.'
+                        'The file is present, but Orca could not find a valid setup or archive script.'
                       )
                     : t(
                         'settings.groupHooks.invalidSetup',
-                        'The file is present, but OrcaVIP could not find a valid setup script.'
+                        'The file is present, but Orca could not find a valid setup script.'
                       )
                   : t(
                       'auto.components.settings.RepositoryHooksSection.af49e2a19e',
-                      'The file is present, but OrcaVIP could not find valid `scripts` or `issueCommand` definitions.'
+                      'The file is present, but Orca could not find valid `scripts` or `issueCommand` definitions.'
                     )}
               </p>
               <ol className="space-y-1.5 pl-4 text-[11.5px]">

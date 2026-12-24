@@ -1,5 +1,5 @@
 // `bots.slack.*`, `bots.linear.*`, `bots.github.*`, `bots.links.*` and `bots.connect.*`: a host's Slack, Linear and
-// GitHub setup, run as that host's own OrcaVIP account for whichever client asks.
+// GitHub setup, run as that host's own Orca account for whichever client asks.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
@@ -29,18 +29,20 @@ export const BotSlackGrant = lazyZodSchema(() =>
 export const BotSlackTeam = lazyZodSchema(() => z.object({ teamId: Id }))
 /** Without a team, the bot's first workspace (remove: every workspace). */
 export const BotSlackBot = lazyZodSchema(() => z.object({ botId: Id, teamId: Id.optional() }))
-/** `viaOrca`: the caller takes the answers of one approval for the whole workspace; an older host drops it. */
+/** `viaOrca`: the caller takes the answers of one approval for the whole workspace; `adminRequest`: and
+ *  those about an admin's approval of this bot. An older host drops them. */
 export const BotSlackSetUp = lazyZodSchema(() =>
-  z.object({ botId: Id, teamId: Id, viaOrca: z.literal(true).optional() })
-)
-export const BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD = 'bots.slack.setUpAppForAccount'
-export const BotSlackSetUpForAccount = lazyZodSchema(() =>
   z.object({
     botId: Id,
     teamId: Id,
-    expectedAccountId: Id,
-    viaOrca: z.literal(true).optional()
+    viaOrca: z.literal(true).optional(),
+    adminRequest: z.enum(['offer', 'send']).optional()
   })
+)
+export type BotSlackSetUp = z.infer<typeof BotSlackSetUp>
+export const BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD = 'bots.slack.setUpAppForAccount'
+export const BotSlackSetUpForAccount = lazyZodSchema(() =>
+  BotSlackSetUp.extend({ expectedAccountId: Id })
 )
 export const BotSlackMembers = lazyZodSchema(() =>
   z.object({ botId: Id, query: Query, teamId: Id.optional() })
@@ -127,7 +129,7 @@ export const ConnectorConnectStart = lazyZodSchema(() =>
 )
 export const ConnectorConnectWait = lazyZodSchema(() => z.object({ tripId: z.uuid() }))
 export const ConnectorConnectCancel = lazyZodSchema(() => z.object({ source: Source }))
-/** The "Open OrcaVIP" fallback's result, from orca://<source>/link; the host checks its shape. */
+/** The "Open Orca" fallback's result, from orca://<source>/link; the host checks its shape. */
 export const ConnectorConnectRedeemParams = lazyZodSchema(() =>
   z.object({
     source: Source,

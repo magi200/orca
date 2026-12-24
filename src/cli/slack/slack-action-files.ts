@@ -1,6 +1,6 @@
 // The files a bot's connector verbs carry, moved here, straight between this machine and the source:
-// one it attaches goes from disk to the source's upload URL, and one it downloads comes from OrcaVIP
-// Cloud's stream to disk. Neither passes through the host as bytes, and OrcaVIP sets no size cap.
+// one it attaches goes from disk to the source's upload URL, and one it downloads comes from Orca
+// Cloud's stream to disk. Neither passes through the host as bytes, and Orca sets no size cap.
 import { randomUUID } from 'node:crypto'
 import { createReadStream, openAsBlob } from 'node:fs'
 import { open, realpath, stat, unlink, type FileHandle } from 'node:fs/promises'
@@ -8,6 +8,7 @@ import { basename, extname, resolve } from 'node:path'
 import { isCommittedAgentSessionAttachmentPath } from '../../shared/agent-session/agent-session-attachments'
 import { escapeWindowsDeviceName } from '../../shared/browser/downloads/browser-download-filename'
 import type { ConnectorActionArgs } from '../../shared/connector-action-contract'
+import { slackHtmlUploadBytes } from '../../shared/connectors/slack-html-upload'
 import { resolveCallerFilePath } from '../arguments/caller-file-path'
 import { getWslCallerDistro, toWslCallerPath } from '../hosts/wsl-caller-distro'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -73,6 +74,8 @@ const UPLOAD_CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.htm': 'text/html'
 }
 
+const HTML_MAX_BYTES = 10 * 1024 * 1024
+
 /** The file's bytes to the source's upload URL, read from disk as they go; the URL itself is the
  *  credential, so nothing else is sent. A file that changed size since staging is refused, as the
  *  slot was cut for the old size. */
@@ -82,7 +85,7 @@ export async function uploadFile(
   request: Fetch = (input, init) => fetch(input, init)
 ): Promise<void> {
   const type = UPLOAD_CONTENT_TYPES[extname(file.name).toLowerCase()]
-  const blob = await openAsBlob(file.path, type ? { type } : undefined)
+  let blob = await openAsBlob(file.path, type ? { type } : undefined)
   if (blob.size !== file.size) {
     throw new RuntimeClientError(
       'invalid_argument',
@@ -91,6 +94,12 @@ export async function uploadFile(
   }
   let response: Response
   try {
+    if (type && blob.size <= HTML_MAX_BYTES) {
+      const page = Buffer.from(await blob.arrayBuffer())
+      blob = new Blob([Uint8Array.from(slackHtmlUploadBytes(file.name, page, HTML_MAX_BYTES))], {
+        type
+      })
+    }
     response = await request(url, { method: 'POST', body: blob })
   } catch {
     throw UPLOAD_FAILED(file.name)
@@ -133,7 +142,7 @@ async function openDownload(
   }
 }
 
-// OrcaVIP Cloud's own answers when it can't stream the file, as `{ error, message }`.
+// Orca Cloud's own answers when it can't stream the file, as `{ error, message }`.
 const DownloadErrorSchema = (body: unknown): { error: string; message?: string } | null =>
   body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
     ? {
@@ -158,8 +167,8 @@ async function downloadRefusal(response: Response, name: string): Promise<Runtim
       )
 }
 
-/** A downloaded file, streamed from OrcaVIP Cloud to where the bot asked or beside it under its own
- *  name; never over a file, and never left half-written. OrcaVIP Cloud passes Slack's bytes through as
+/** A downloaded file, streamed from Orca Cloud to where the bot asked or beside it under its own
+ *  name; never over a file, and never left half-written. Orca Cloud passes Slack's bytes through as
  *  they come; when the stream breaks off (a long download outlives one request), the rest is asked
  *  for from where it stopped, for as long as each try brings more. */
 export async function saveDownload(
@@ -174,7 +183,7 @@ export async function saveDownload(
     if (!resolved || !isCommittedAgentSessionAttachmentPath(resolved)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Refused to read a download outside the OrcaVIP attachment store.'
+        'Refused to read a download outside the Orca attachment store.'
       )
     }
     storedPath = resolved
@@ -183,7 +192,7 @@ export async function saveDownload(
   if (file.data === undefined && !storedPath && !link) {
     throw new RuntimeClientError(
       'cloud_lacks_direct_files',
-      "OrcaVIP Cloud didn't send a link to the file; update OrcaVIP and try again."
+      "Orca Cloud didn't send a link to the file; update Orca and try again."
     )
   }
   const { path, handle } = await openDownload(cwd, out, file)
@@ -229,7 +238,7 @@ async function streamDownload(
       }
       throw new RuntimeClientError(
         'unavailable',
-        "OrcaVIP Cloud didn't answer; nothing was saved. Try again in a moment."
+        "Orca Cloud didn't answer; nothing was saved. Try again in a moment."
       )
     }
     if (!response.ok || !response.body) {

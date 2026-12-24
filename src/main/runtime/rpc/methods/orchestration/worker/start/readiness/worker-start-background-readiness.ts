@@ -1,5 +1,8 @@
 import { SETUP_WAIT_GATE_MAX_MS } from '../../../../../../../../shared/agent-launch/startup/setup-wait-output-gate'
-import { readTerminalStartFailure } from '../../../../../../../../shared/terminal/pty/lifecycle/terminal-start-failure'
+import {
+  readTerminalStartFailure,
+  terminalExitError
+} from '../../../../../../../../shared/terminal/pty/lifecycle/terminal-start-failure'
 import type {
   RuntimeTerminalWait,
   RuntimeTerminalWaitBlockedReason
@@ -219,7 +222,7 @@ async function watch(start: AwaitingWorkerStart, signal: AbortSignal, clock: Rea
       }
       if (!wait.blockedReason) {
         await start.fail(
-          new Error(`Agent did not become ready (${wait.status}).`),
+          terminalExitError(`Agent did not become ready (${wait.status}).`, wait.exitCause),
           'agent_readiness'
         )
         return
@@ -303,7 +306,7 @@ async function failNeverReady(start: AwaitingWorkerStart): Promise<void> {
   const failed = db.failWorkerStart(
     dispatchId,
     'agent_readiness',
-    `Its agent wasn't ready within ${deadlineText()}, so OrcaVIP never typed its brief.`
+    `Its agent wasn't ready within ${deadlineText()}, so Orca never typed its brief.`
   )
   reportNeverReadyWorkerStart(db, failed, screen, (handle, type) =>
     runtime.notifyMessageArrived(handle, type)
