@@ -44,7 +44,7 @@ export function WebLoginSection({
     <div data-settings-row="" className="space-y-4 py-4" lang={vietnamese ? 'vi' : 'en'}>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
-          <h3 className="text-sm font-medium">{text('title')}</h3>
+          <h3 className="text-sm font-medium">{text('heading')}</h3>
           <p className="text-xs text-muted-foreground">{text('intro')}</p>
         </div>
         <Button

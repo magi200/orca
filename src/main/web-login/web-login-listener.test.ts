@@ -4,7 +4,7 @@ import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { WebLoginFront } from '../../shared/web-login/web-login-contract'
 import { WebLoginApi } from './web-login-api'
 import { WebLoginAttemptLimiter } from './web-login-attempt-limiter'
@@ -31,7 +31,9 @@ type Answer = { status: number; headers: Record<string, unknown>; body: string }
 async function startSite(front: WebLoginFront = 'cloudflare') {
   const folder = mkdtempSync(join(tmpdir(), 'web-login-'))
   cleanup.push(() => rmSync(folder, { recursive: true, force: true }))
-  const store = new WebLoginStore(folder)
+  const store = await WebLoginStore.open(folder)
+  vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ['Date'] })
+  cleanup.push(() => void vi.useRealTimers())
   const port = 20_000 + Math.floor(Math.random() * 20_000)
   store.update({
     enabled: true,
@@ -71,7 +73,10 @@ async function startSite(front: WebLoginFront = 'cloudflare') {
     computers: { openSocket: () => Promise.reject(new Error('none')) }
   })
   await listener.start()
-  cleanup.push(() => listener.stop())
+  cleanup.push(async () => {
+    await listener.stop()
+    await store.saved()
+  })
 
   const send = (
     method: string,

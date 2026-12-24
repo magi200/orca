@@ -1,5 +1,4 @@
 // What the owner sets in Settings: checks each change, saves it, then has the listener follow.
-import QRCode from 'qrcode'
 import {
   WEB_LOGIN_FRONTS,
   WEB_LOGIN_MAX_PASSWORD_CHARS,
@@ -109,6 +108,7 @@ export class WebLoginSettings {
   /** The new secret counts only once a code from it is confirmed, so a failed scan locks nobody out. */
   async beginAuthenticator(): Promise<{ secret: string; qrDataUrl: string }> {
     this.pendingSecret = createTotpSecret()
+    const { default: QRCode } = await import('qrcode')
     const uri = totpUri(this.pendingSecret, this.options.store.state.ownerName || 'owner', APP_NAME)
     return { secret: this.pendingSecret, qrDataUrl: await QRCode.toDataURL(uri, { margin: 2 }) }
   }
@@ -135,10 +135,10 @@ export class WebLoginSettings {
   }
 
   private async save(change: Partial<WebLoginState>): Promise<WebLoginSettingsResult> {
+    this.options.store.update(change)
     try {
-      this.options.store.update(change)
-    } catch (error) {
-      console.error('[web-login] could not save:', error)
+      await this.options.store.saved()
+    } catch {
       return { ok: false, problem: 'storage' }
     }
     // A new password or code leaves the open connections alone.

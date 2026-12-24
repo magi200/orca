@@ -17,14 +17,13 @@ export function startWebLogin(runtimeRpc: OrcaRuntimeRpcServer): void {
   const userDataPath = app.getPath('userData')
   service = Promise.all([import('./web-login-service'), import('./web-login-computers')]).then(
     async ([{ WebLoginService }, { createWebLoginComputers }]) => {
-      const created = new WebLoginService({
+      const created = await WebLoginService.open({
         runtime,
         runtimeRpc,
         userDataPath,
         computers: createWebLoginComputers(userDataPath),
         onChanged: () => sendToAllFullWindows('webLogin:changed')
       })
-      await created.start()
       started = created
       return created
     }

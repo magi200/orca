@@ -16,7 +16,8 @@ import { openSecret, sealSecret, WebLoginStore, type WebLoginSession } from './w
 
 // Marks the device rows a sign-in made, so a pairing QR on screen never reuses or replaces one.
 const CREATED_BY = 'web-login'
-const HOUSEKEEPING_MS = 60_000
+const REVOKE_RETRY_MIN_MS = 60_000
+const REVOKE_RETRY_MAX_MS = 30 * 60_000
 
 type WebLoginServiceOptions = {
   runtime: Pick<OrcaRuntimeService, 'onNotificationDispatched'>
@@ -34,17 +35,25 @@ type Running = {
 
 export class WebLoginService {
   readonly settings: WebLoginSettings
-  private readonly store: WebLoginStore
   private readonly limiter = new WebLoginAttemptLimiter()
   private running: Running | null = null
   private problem: WebLoginSettingsView['problem'] = null
-  private housekeeping: ReturnType<typeof setInterval> | null = null
+  private revokeRetryMs = REVOKE_RETRY_MIN_MS
   private linking: Promise<unknown> = Promise.resolve()
   private revoking = false
+  private revokeRetry: ReturnType<typeof setTimeout> | null = null
   private changes: Promise<unknown> = Promise.resolve()
 
-  constructor(private readonly options: WebLoginServiceOptions) {
-    this.store = new WebLoginStore(options.userDataPath)
+  static async open(options: WebLoginServiceOptions): Promise<WebLoginService> {
+    const service = new WebLoginService(options, await WebLoginStore.open(options.userDataPath))
+    await service.inTurn(() => service.apply())
+    return service
+  }
+
+  private constructor(
+    private readonly options: WebLoginServiceOptions,
+    private readonly store: WebLoginStore
+  ) {
     this.settings = new WebLoginSettings({
       store: this.store,
       computers: options.computers,
@@ -52,19 +61,6 @@ export class WebLoginService {
       isConnected: (id) => this.running?.listener.isConnected(id) ?? false,
       apply: () => this.inTurn(() => this.apply())
     })
-  }
-
-  async start(): Promise<void> {
-    this.housekeeping = setInterval(() => this.reconcile(), HOUSEKEEPING_MS)
-    this.housekeeping.unref()
-    await this.inTurn(() => this.apply())
-  }
-
-  async stop(): Promise<void> {
-    if (this.housekeeping) {
-      clearInterval(this.housekeeping)
-    }
-    await this.inTurn(() => this.close())
   }
 
   /** Null signs out every device. */
@@ -75,6 +71,7 @@ export class WebLoginService {
       // The owner's way out of a flood of wrong tries, too.
       this.limiter.clear()
     }
+    await this.store.saved().catch(() => undefined)
     return this.settings.view()
   }
 
@@ -104,6 +101,7 @@ export class WebLoginService {
     const { state } = this.store
     const keypair = this.options.runtimeRpc.getE2EEKeypair()
     const wiring = this.options.runtimeRpc.getMobileSocketWiring()
+    this.reconcile()
     if (!state.enabled) {
       return
     }
@@ -184,7 +182,6 @@ export class WebLoginService {
       }
     }
     void notifier.refresh()
-    this.reconcile()
   }
 
   private async close(): Promise<void> {
@@ -305,6 +302,16 @@ export class WebLoginService {
       }
     } finally {
       this.revoking = false
+    }
+    if (this.store.state.pendingRevokes.length === 0) {
+      this.revokeRetryMs = REVOKE_RETRY_MIN_MS
+    } else if (this.revokeRetry === null) {
+      this.revokeRetry = setTimeout(() => {
+        this.revokeRetry = null
+        void this.revokePending()
+      }, this.revokeRetryMs)
+      this.revokeRetry.unref()
+      this.revokeRetryMs = Math.min(this.revokeRetryMs * 2, REVOKE_RETRY_MAX_MS)
     }
   }
 }
