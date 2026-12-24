@@ -78,7 +78,7 @@ function relayMintFailed(relayFailure: MobileRelayMintFailure): PairingOfferUnav
     available: false,
     reason: 'relay_mint_failed',
     guidance:
-      'Orca Relay could not create a pairing invite. Use LAN (Tailscale or same Wi‑Fi) or retry Relay.',
+      'OrcaVIP Relay could not create a pairing invite. Use LAN (Tailscale or same Wi‑Fi) or retry Relay.',
     relayFailure
   }
 }
@@ -136,7 +136,7 @@ export async function mintAutomaticMobilePairingOffer(
     return relayMintFailed({
       code: 'relay_provider_unavailable',
       stage: 'provider_missing',
-      message: 'Orca Relay is not available on this host'
+      message: 'OrcaVIP Relay is not available on this host'
     })
   }
   // Mint the Relay invite before writing to orca-devices.json so failed/aborted mints leave no pending rows.

@@ -15,7 +15,7 @@ const OLD_LAYOUT_RULES_BLOCK = [
   '',
   '## Rules',
   '',
-  '- When Orca notes a worker for this conversation, send follow-ups on that work to it.'
+  '- When OrcaVIP notes a worker for this conversation, send follow-ups on that work to it.'
 ].join('\n')
 
 describe('bot turn rules update across preamble layouts', () => {
@@ -92,7 +92,7 @@ describe('bot turn rules update across preamble layouts', () => {
       memFs
     )
     const hiddenNeedles = [
-      "Where you were woken (the GitHub issue or pull request, Linear issue or Slack thread Orca's note names)",
+      "Where you were woken (the GitHub issue or pull request, Linear issue or Slack thread OrcaVIP's note names)",
       'Slack is always you, the bot: `orca slack`',
       'Where woken: `orca bot reply --text',
       'Leave a Slack thread (`orca bot reply --leave-thread`)'
@@ -116,7 +116,7 @@ describe('bot turn rules update across preamble layouts', () => {
 
     const update = await turnContext.plan(sessionId, msg, launchedKey)
     expect(update).not.toBeNull()
-    expect(update?.text).toContain('[Orca rules update:')
+    expect(update?.text).toContain('[OrcaVIP rules update:')
     for (const needle of hiddenNeedles) {
       expect(update?.text).toContain(needle)
     }

@@ -15,7 +15,7 @@ function rolloutFileName(index: number): string {
 
 function createHomes(): { root: string; systemHome: string } {
   const root = mkdtempSync(join(tmpdir(), 'orca-codex-bridge-perf-'))
-  vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
   return { root, systemHome: join(root, 'system-codex-home') }
 }
 
