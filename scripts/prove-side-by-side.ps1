@@ -232,9 +232,15 @@ try {
   Test-Agent $two $one 'updated'
 
   # Each app writes its notification ID into its own shortcut when it first shows one.
-  $before['shortcuts'] = Get-Shortcuts
-  $before['shortcuts'].GetEnumerator() | ForEach-Object { Write-Host "     $($_.Key) -> $($_.Value)" }
-  $clickIds = @($before['shortcuts'].GetEnumerator() | Where-Object { $_.Value -match 'CLSID=(\{[^}]+\})' } | ForEach-Object { "$(Split-Path $_.Key -Leaf) $([regex]::Match($_.Value, '\{[^}]+\}').Value)" } | Sort-Object -Unique)
+  foreach ($app in $one, $two) {
+    Write-Host "     $($app.Name) notification: $(Invoke-App $app "await window.api.notifications.dispatch({ source: 'test' })")"
+  }
+  Start-Sleep -Seconds 5
+  $shortcuts = Get-Shortcuts
+  $before['shortcuts'] = @{}
+  $shortcuts.Keys | Where-Object { $_ -like "*\$($one.Name).lnk" } | ForEach-Object { $before['shortcuts'][$_] = $shortcuts[$_] }
+  $shortcuts.GetEnumerator() | ForEach-Object { Write-Host "     $($_.Key) -> $($_.Value)" }
+  $clickIds = @($shortcuts.GetEnumerator() | Where-Object { $_.Value -match 'CLSID=(\{[^}]+\})' } | ForEach-Object { "$(Split-Path $_.Key -Leaf) $([regex]::Match($_.Value, '\{[^}]+\}').Value)" } | Sort-Object -Unique)
   Check (@($clickIds | ForEach-Object { ($_ -split ' ')[1] } | Sort-Object -Unique).Count -eq $clickIds.Count) "Notification IDs are not shared: $($clickIds -join ', ')"
 
   Step "$($two.Name) uninstalled while $($one.Name) runs"
