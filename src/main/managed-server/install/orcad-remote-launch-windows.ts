@@ -97,7 +97,7 @@ export function windowsOrcadLaunchCommand(
     WINDOWS_BREAKAWAY_ENV_FLAG,
     `ORCA_VERSION=${spec.fullVersion}`,
     WINDOWS_BREAKAWAY_ENV_FLAG,
-    `ORCAVIP_USER_DATA=${spec.userDataDir}`,
+    `ORCA_USER_DATA=${spec.userDataDir}`,
     ...orcadManagedLaunchEnv(spec).flatMap(([name, value]) => [
       WINDOWS_BREAKAWAY_ENV_FLAG,
       `${name}=${value}`

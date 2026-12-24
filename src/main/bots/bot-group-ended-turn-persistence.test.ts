@@ -404,7 +404,7 @@ describe('ended group turn persistence and bounded room reads', () => {
     })
   })
 
-  it('saves the answer OrcaVIP carried on after a cut, and keeps it when the cut is read late', async () => {
+  it('saves the answer Orca carried on after a cut, and keeps it when the cut is read late', async () => {
     const { groups } = openRuntime()
     seedGroup(groups)
     groups.store.append({

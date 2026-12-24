@@ -47,8 +47,8 @@ function buildStatus(configPath: string, config: HermesConfig): AgentHookInstall
   const details = [
     pluginFiles.detail,
     enablement.detail,
-    !enablement.enabled ? 'orcavip-status is not enabled in Hermes config.yaml' : null,
-    enablement.disabled ? 'orcavip-status is disabled in Hermes config.yaml' : null
+    !enablement.enabled ? 'orca-status is not enabled in Hermes config.yaml' : null,
+    enablement.disabled ? 'orca-status is disabled in Hermes config.yaml' : null
   ].filter((detail): detail is string => Boolean(detail))
 
   let state: AgentHookInstallState
@@ -76,7 +76,7 @@ function buildStatus(configPath: string, config: HermesConfig): AgentHookInstall
 
 type HermesHomes = { processHome: string; launchHome: string; roots: string[] }
 
-/** This process's Hermes home, and the roots whose homes OrcaVIP's copies serve: its own, and the one
+/** This process's Hermes home, and the roots whose homes Orca's copies serve: its own, and the one
  *  the settings' launch env pins (a HERMES_HOME inside `profiles/` belongs to its root). */
 function hermesHomesForSettings(
   settings: AgentLaunchProfileSettings,
@@ -90,8 +90,8 @@ function hermesHomesForSettings(
   }
 }
 
-// Why: each named profile loads plugins and client_env_passthrough from its own home, so a copy there must track OrcaVIP's.
-// A failed write must not leave orcavip-status enabled without its plugin: install writes the plugin
+// Why: each named profile loads plugins and client_env_passthrough from its own home, so a copy there must track Orca's.
+// A failed write must not leave orca-status enabled without its plugin: install writes the plugin
 // before the config, remove takes it out after.
 function updateManagedProfiles(
   homes: HermesHomes,
@@ -128,7 +128,7 @@ function reloadStaleGateway(home: string): void {
   void ensureHermesGatewayPluginCurrent(home).then(
     (state) => {
       if (state === 'stale') {
-        console.warn(`[hermes] the gateway for ${home} still runs an older OrcaVIP plugin`)
+        console.warn(`[hermes] the gateway for ${home} still runs an older Orca plugin`)
       }
     },
     (error: unknown) => console.warn(`[hermes] could not check the gateway for ${home}:`, error)

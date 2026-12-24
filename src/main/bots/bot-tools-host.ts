@@ -119,9 +119,9 @@ export async function botToolProblems(
     return Object.fromEntries(own.map((server) => [server.name, { kind: 'failed', detail }]))
   }
   const scoped = own.filter((server) => !remote || 'url' in server)
-  // Codex runs the owner's stdio server of a taken name instead, even for a tool OrcaVIP signs in to.
+  // Codex runs the owner's stdio server of a taken name instead, even for a tool Orca signs in to.
   const ownerStdioNames = cli.agent === 'codex' ? await codexStdioToolNames(cli) : new Set<string>()
-  // A tool OrcaVIP signs in to has its state from OrcaVIP's own store; checking it would start it. One
+  // A tool Orca signs in to has its state from Orca's own store; checking it would start it. One
   // whose saved login is lost is known without a check, which would only meet the relay's refusal.
   signal?.throwIfAborted()
   const reader = await readBotToolCredentialsReader(cli.folder, scoped)

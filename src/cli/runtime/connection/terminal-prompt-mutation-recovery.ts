@@ -58,7 +58,7 @@ export function attachLegacyTerminalPromptRecovery(error: unknown): unknown {
     'The legacy host cannot prove whether the prompt was delivered',
     [
       INSPECT_STEP,
-      'Update OrcaVIP on the execution host before future prompt sends that need durable retry.'
+      'Update Orca on the execution host before future prompt sends that need durable retry.'
     ]
   )
 }
@@ -73,10 +73,10 @@ export function attachUnverifiedTerminalPromptRecovery(error: unknown): RuntimeC
         )
   return attachUnknownTerminalPromptRecovery(
     normalized,
-    'OrcaVIP cannot prove whether the prompt was delivered by the prompt-delivery-capable runtime from the preflight',
+    'Orca cannot prove whether the prompt was delivered by the prompt-delivery-capable runtime from the preflight',
     [
       INSPECT_STEP,
-      'A different OrcaVIP runtime answered than the one whose prompt-delivery support was verified; confirm which runtime serves this host before sending again.'
+      'A different Orca runtime answered than the one whose prompt-delivery support was verified; confirm which runtime serves this host before sending again.'
     ]
   )
 }

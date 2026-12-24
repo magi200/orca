@@ -6,7 +6,7 @@ import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../native-chat/conversation-files/n
 
 export const HERMES_VISUALS_PROMPT_SECTION_ID = 'orca.inline-visuals'
 
-/** Python helpers injected into `orcavip-status/__init__.py` for per-session env and inline visuals prompt delivery. */
+/** Python helpers injected into `orca-status/__init__.py` for per-session env and inline visuals prompt delivery. */
 export function buildHermesSessionEnvPythonSnippet(): string {
   return `VISUALS_PROMPT_FIELD = "${SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD}"
 VISUALS_PROMPT_SECTION_ID = "${HERMES_VISUALS_PROMPT_SECTION_ID}"
