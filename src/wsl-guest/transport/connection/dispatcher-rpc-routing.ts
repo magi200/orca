@@ -5,6 +5,7 @@ import {
 } from '../../../shared/skills/installation/skill-install-failure'
 import { TerminalUnavailableCauseSchema } from '../../../shared/terminal/runtime-policy/terminal-unavailable-cause'
 import { TERMINAL_UNAVAILABLE_ERROR_CODE as TERMINAL_UNAVAILABLE_RPC_ERROR_CODE } from '../../../shared/remote-runtime/protocol/runtime-capability-degradation'
+import { errorMessage } from '../../../shared/errors/error-message'
 import {
   RelayErrorCode,
   type JsonRpcNotification,
@@ -41,7 +42,7 @@ export abstract class RelayDispatcherRpcRouting extends RelayDispatcherFrameCode
     // Why: prefer a real socket client over the synthetic primary so requests don't forward to a dead stdout.
     const target = candidates.find((client) => client !== this.primaryClient) ?? candidates[0]
     if (!target) {
-      return Promise.reject(new Error('No owning OrcaVIP client is connected to the relay'))
+      return Promise.reject(new Error('No owning Orca client is connected to the relay'))
     }
     return this.requestClient(target.id, method, params, options)
   }
@@ -91,7 +92,7 @@ export abstract class RelayDispatcherRpcRouting extends RelayDispatcherFrameCode
           callback(result)
         } catch (err) {
           process.stderr.write(
-            `[relay] Response settlement callback failed: ${err instanceof Error ? err.message : String(err)}\n`
+            `[relay] Response settlement callback failed: ${errorMessage(err)}\n`
           )
         }
       }
@@ -132,7 +133,7 @@ export abstract class RelayDispatcherRpcRouting extends RelayDispatcherFrameCode
         settleResponse({ ok: false, error: new Error('Relay request became stale') })
         return
       }
-      const message = err instanceof Error ? err.message : String(err)
+      const message = errorMessage(err)
       const errorCode = (err as { code?: unknown }).code
       const capacityCodes: Record<string, number> = {
         git_grep_record_capacity: RelayErrorCode.GitGrepRecordCapacity,

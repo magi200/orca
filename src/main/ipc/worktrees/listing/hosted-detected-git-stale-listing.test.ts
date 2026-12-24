@@ -108,6 +108,7 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
     }
     const metadata: Record<string, ReturnType<typeof mergeWorktreeMetaForWrite>> = {}
     const fixtureStore = partialRuntimeStore({
+      getProjects: () => [],
       getRepos: () => [repo],
       getRepo: (id) => (id === repo.id ? repo : undefined),
       getRepoRegistrations: (id) => (id === repo.id ? [repo] : []),
@@ -317,6 +318,7 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
     }
     const metadata: Record<string, ReturnType<typeof mergeWorktreeMetaForWrite>> = {}
     const policyStore = partialRuntimeStore({
+      getProjects: () => [],
       getRepos: () => [currentRepo],
       getRepo: (id) => (id === currentRepo.id ? currentRepo : undefined),
       getRepoRegistrations: (id) => (id === currentRepo.id ? [currentRepo] : []),
@@ -390,7 +392,7 @@ describe('hosted detected git listing stale-refresh and worker-death recovery', 
     expect(externalRow?.visible).toBe(true)
   })
 
-  it('avoids fallback on unrelated comment/pin or setting writes when duplicates collapse (N and 10N), while falling back when duplicate existence, strong-OrcaVIP flags, or listing settings change', async () => {
+  it('avoids fallback on unrelated comment/pin or setting writes when duplicates collapse (N and 10N), while falling back when duplicate existence, strong-Orca flags, or listing settings change', async () => {
     const runCase = async (
       worktreeCount: number,
       mutation:

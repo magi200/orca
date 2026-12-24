@@ -1,6 +1,5 @@
 import type { AgentSessionPromptResponse } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { HOST_COPY } from '../../../shared/host-copy/host-copy'
-import '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import {
   AgentSessionPromptAnswerRejectedError,
   AgentSessionPromptUnavailableError
@@ -190,7 +189,7 @@ export class PiRpcDialogCallbacks {
     }
   }
 
-  /** No `cause` when OrcaVIP cannot yet tell why the dialogs end: they record `aborted`. */
+  /** No `cause` when Orca cannot yet tell why the dialogs end: they record `aborted`. */
   cancelAll(cause?: ProviderTimelineWithdrawalCause): void {
     for (const [key, callback] of this.pending) {
       this.lane.apply([{ type: 'request.withdrawn', request: key, ...(cause ? { cause } : {}) }])

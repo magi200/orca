@@ -3,6 +3,7 @@ import type {
   AgentHookInstallState,
   AgentHookInstallStatus
 } from '../../../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 import {
   readHooksJson,
@@ -120,21 +121,21 @@ function readHomeStatus(
     spelled = readHookTrustKeySpellings(home.tomlPath)
   } catch (error) {
     trustStates = new Map()
-    trustReadError = error instanceof Error ? error.message : String(error)
+    trustReadError = errorMessage(error)
   }
   // Windows Codex ignores approvals kept only under the forward-slash key.
   const approvals = new Map(
-    [...approvalsAtOrcaEntries(trustStates, slots, home.keySourcePaths, command)].map(
+    [...approvalsAtOrcaEntries(trustStates, slots, home.keySourcePaths)].map(
       ([eventLabel, held]) => [eventLabel, held.filter((approval) => spelled(approval.key))]
     )
   )
   if (answer?.kind !== 'hashes') {
-    const reason = answer?.failure ?? 'OrcaVIP has not asked Codex yet'
+    const reason = answer?.failure ?? 'Orca has not asked Codex yet'
     if (answer?.kind === 'refused') {
       const refused =
         slots.size === 0
           ? status('not_installed', false, reason)
-          : status('partial', true, `OrcaVIP's hook entry is installed, but ${reason}`)
+          : status('partial', true, `Orca's hook entry is installed, but ${reason}`)
       return { ...refused, failureKind: 'version' }
     }
     if (slots.size === 0) {
@@ -151,8 +152,8 @@ function readHomeStatus(
         )
       )
     return approved
-      ? status('installed', true, `Approved by OrcaVIP; not yet confirmed by Codex (${reason})`)
-      : status('partial', true, `OrcaVIP's hook entry is not approved yet (${reason})`)
+      ? status('installed', true, `Approved by Orca; not yet confirmed by Codex (${reason})`)
+      : status('partial', true, `Orca's hook entry is not approved yet (${reason})`)
   }
   const listedEvents = CODEX_EVENTS.filter(
     (eventName) => answer.hashes[CODEX_EVENT_LABEL[eventName]] !== undefined
@@ -242,7 +243,7 @@ function describeInlineApprovals(
     return null
   } catch (error) {
     return isCodexConfigTomlRefusedError(error)
-      ? `${home.tomlPath} keeps hook approvals inline, so OrcaVIP cannot add its own there; OrcaVIP shows no status for ~/.codex until they are tables`
+      ? `${home.tomlPath} keeps hook approvals inline, so Orca cannot add its own there; Orca shows no status for ~/.codex until they are tables`
       : null
   }
 }

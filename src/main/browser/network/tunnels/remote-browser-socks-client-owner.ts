@@ -11,6 +11,7 @@ import {
   loadWindowsSecurityAsync,
   type WindowsSecurity
 } from '../../../../shared/secure-storage/windows-security-addon'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type SocksClientOwnerVerdict =
   /** `unreadableOwnProcess`: the owner is one of this app's processes, but its account couldn't be read. */
@@ -167,7 +168,7 @@ export async function assertSocksClientOwnerLookup(listener: string): Promise<vo
     console.warn(`[browser-tunnel] ${lookup.reason}: ${lookup.detail}`)
   }
   throw new Error(
-    `Can't start the ${listener}: OrcaVIP can't confirm which account on this computer opens each connection (${lookup.reason}).`
+    `Can't start the ${listener}: Orca can't confirm which account on this computer opens each connection (${lookup.reason}).`
   )
 }
 
@@ -221,7 +222,7 @@ export async function verifySocksClientOwner(
     return {
       allowed: false,
       reason: 'lookup-failed',
-      detail: error instanceof Error ? error.message : String(error)
+      detail: errorMessage(error)
     }
   }
 }

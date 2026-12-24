@@ -15,7 +15,12 @@ import { ShareSkillsSettingsPane } from '../skills/sharing/ShareSkillsSettingsPa
 import { SettingsSection } from '../section-layout/SettingsSection'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { getSettingsHostServerName, type SettingsRenderContext } from './settings-render-context'
+import {
+  getAdvancedSettingsDescription,
+  getSettingsHostServerName,
+  type SettingsRenderContext
+} from './settings-render-context'
+import { isNestedSettingsSection } from '../navigation/settings-pages'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -29,16 +34,16 @@ export function renderOrcaAccountSettingsSection(
   return model.showDesktopOnlySettings ? (
     <SettingsSection
       id="orca-account"
-      title={t('auto.components.settings.orcaAccount.title', 'OrcaVIP Account')}
+      title={t('auto.components.settings.orcaAccount.title', 'Orca Account')}
       description={
         serverName === null
           ? t(
               'auto.components.settings.orcaAccount.description',
-              'Share work instantly and reach your desktop from OrcaVIP Mobile wherever you are.'
+              'Share work instantly and reach your desktop from Orca Mobile wherever you are.'
             )
           : t(
               'components.settings.orcaAccount.server.sectionDescription',
-              'The OrcaVIP account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.',
+              'The Orca account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.',
               { host: serverName }
             )
       }
@@ -70,7 +75,7 @@ export function renderSetupGuideSettingsSection(
       title={t('auto.components.settings.Settings.6d119427ef', 'Onboarding checklist')}
       description={t(
         'auto.components.settings.Settings.6855b0f77d',
-        'Finish the core workflows that make OrcaVIP useful for parallel agent work.'
+        'Finish the core workflows that make Orca useful for parallel agent work.'
       )}
       searchEntries={navigation.getSectionSearchEntries('setup-guide')}
       bodyClassName="overflow-hidden"
@@ -106,6 +111,15 @@ export function renderGeneralSettingsSection(
       {view.isSectionMounted('general') ? (
         <GeneralPane
           subPage={model.generalSubPage}
+          nestedSections={navigation.navSections
+            .filter((section) => isNestedSettingsSection(section.id))
+            .map(({ id, title, description }) => ({
+              id,
+              title,
+              description:
+                id === 'advanced' ? getAdvancedSettingsDescription(model, t) : description
+            }))}
+          onOpenSection={(id) => void actions.scrollToSection(id)}
           onSelectSubPage={(page, sectionId) => {
             if (sectionId) {
               useAppStore
@@ -321,7 +335,7 @@ export function renderWorkspaceCleanupSettingsSection(
       title={t('components.settings.workspaceCleanup.title', 'Workspace Cleanup')}
       description={t(
         'components.settings.workspaceCleanup.description',
-        'OrcaVIP rechecks for unsaved work before removing workspaces.'
+        'Orca rechecks for unsaved work before removing workspaces.'
       )}
       searchEntries={navigation.getSectionSearchEntries('workspace-cleanup')}
     >

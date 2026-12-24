@@ -25,7 +25,7 @@ import type { ConversationWorkersDeps, WorkersSnapshot } from './external-conver
 import type { SlackMirrorTurn } from './slack-mirror'
 
 export type ConversationEvent =
-  // actsFor: whom the linked chat acts for, once OrcaVIP recorded it.
+  // actsFor: whom the linked chat acts for, once Orca recorded it.
   | (ConversationPane & {
       kind: 'linked'
       agent: ExternalConversationLink['agent']
@@ -33,7 +33,7 @@ export type ConversationEvent =
     })
   // The linked chat was deleted, so its thread is free.
   | (ConversationPane & { kind: 'unlinked' })
-  // answered: the agent worked past this prompt, so someone answered it in OrcaVIP.
+  // answered: the agent worked past this prompt, so someone answered it in Orca.
   // closed: closed without a button answer (typed message, Skip, /clear, or superseded).
   | (ConversationPane & {
       kind: 'prompt'
@@ -56,13 +56,13 @@ export type ConversationEvent =
       stopReason: AgentTurnOutcome | null
       lastAssistantMessage?: string
       at: number
-      /** Whether a connector delivery or someone in OrcaVIP asked for the turn. */
+      /** Whether a connector delivery or someone in Orca asked for the turn. */
       origin?: ConnectorTurnOrigin
       /** Why a failed turn failed. */
       failure?: ConnectorFailure
       /** Pull requests the conversation's bot work opened. */
       links?: ConnectorWorkLink[]
-      /** An OrcaVIP-typed turn whose owner's words posted to the Slack thread: its reply posts too. */
+      /** An Orca-typed turn whose owner's words posted to the Slack thread: its reply posts too. */
       mirror?: true
       /** The thread's turn state only: its answer goes through the reply outbox. */
       stateOnly?: true
@@ -138,7 +138,7 @@ export type ConversationEventsDeps = {
   promptsAudience: () => boolean
   /** The ended turn's owner posts to its Slack thread, taken once; null when none posted. */
   mirrorTurn?: (sessionId: string) => SlackMirrorTurn | null
-  /** Whom a chat's conversation acts for, as OrcaVIP recorded it. */
+  /** Whom a chat's conversation acts for, as Orca recorded it. */
   actsForOf?: (sessionId: string) => ConnectorActsFor | undefined
   replyFill?: () => ConversationReplyFill | null
   enqueueLocalTurnReply?: (

@@ -1,15 +1,32 @@
+import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
   isLockedWorktreeRemovalError,
   isProvenLivePtyRemovalError,
   isStructuredSessionForceDeleteReason,
-  type WorktreeForceDeleteReason
+  type WorktreeForceDeleteReason,
+  type WorktreeRemovalTarget
 } from '../../../../../../shared/worktree/removal/removal'
+import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+
 export type DeleteWorktreeToastCopy = {
   title: string
   description?: string
   isDestructive: boolean
+}
+
+/** How long a failure toast that offers no destructive choice stays up. */
+export const DELETE_WORKTREE_FAILURE_TOAST_MS = 10000
+
+// Qualify toast IDs by host because worktree IDs may repeat across machines.
+export function deleteWorktreeFailureToastId(target: WorktreeRemovalTarget): string {
+  return `delete-worktree-failure:${composeWorktreeHostIdentity(target.executionHostId ?? undefined, target.id)}`
+}
+
+/** A workspace deleted from another surface must not keep a toast offering to delete it. */
+export function dismissDeleteWorktreeFailureToast(target: WorktreeRemovalTarget): void {
+  toast.dismiss(deleteWorktreeFailureToastId(target))
 }
 
 export function getSubmoduleRemovalRefusalCopy(t: Translate = translate): string {
@@ -37,11 +54,11 @@ export function getDeleteWorktreeToastCopy(
         forceDeleteReason === 'running-agent-session-live'
           ? translate(
               'auto.components.sidebar.delete.worktree.toast.runningAgentSessionLive',
-              'This workspace still has running agent sessions that OrcaVIP could not close. Force Delete will discard any work they hold.'
+              'This workspace still has running agent sessions that Orca could not close. Force Delete will discard any work they hold.'
             )
           : translate(
               'auto.components.sidebar.delete.worktree.toast.runningAgentSession',
-              'OrcaVIP could not confirm every agent session in this workspace has closed. Use Force Delete to remove it anyway.'
+              'Orca could not confirm every agent session in this workspace has closed. Use Force Delete to remove it anyway.'
             ),
       isDestructive: false
     }
@@ -94,11 +111,11 @@ export function getDeleteWorktreeToastCopy(
         description: isProvenLivePtyRemovalError(error)
           ? translate(
               'auto.components.sidebar.delete.worktree.toast.unstoppedPtyLive',
-              'This workspace still has running terminals, so OrcaVIP stopped before deleting any files. Force Delete will kill them and discard any uncommitted work they hold.'
+              'This workspace still has running terminals, so Orca stopped before deleting any files. Force Delete will kill them and discard any uncommitted work they hold.'
             )
           : translate(
               'auto.components.sidebar.delete.worktree.toast.unstoppedPty',
-              'OrcaVIP could not confirm every terminal in this workspace has exited, so it stopped before deleting any files. Use Force Delete to remove it anyway.'
+              'Orca could not confirm every terminal in this workspace has exited, so it stopped before deleting any files. Use Force Delete to remove it anyway.'
             ),
         isDestructive: false
       }
@@ -123,7 +140,7 @@ export function getDeleteWorktreeToastCopy(
         ),
         description: translate(
           'auto.components.sidebar.delete.worktree.toast.905fc8efac',
-          'Git already removed this workspace. Use Force Delete to clear it from OrcaVIP.'
+          'Git already removed this workspace. Use Force Delete to clear it from Orca.'
         ),
         isDestructive: false
       }

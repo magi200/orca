@@ -36,7 +36,7 @@ import { holdsWatchedWorktreeStructure } from '../listing/orca-worktree-mutation
 import {
   invalidatedSinceWorktreeChange,
   nextWorktreeChangeSeq
-} from '../listing/worktree-change-invalidators'
+} from '../../../workspaces/catalog/worktree-change-invalidators'
 
 export type WorktreeBaseNotificationWatch = WorktreeBaseWatchTarget & {
   mainWindow: BroadcastableWindow | null
@@ -96,7 +96,7 @@ function changedWorktreePaths(
   return allCachedWorktreePaths(watch.headIdentityRefresh.cache, basename(watch.path) === '.git')
 }
 
-// OrcaVIP's own write and its echoes end in one listing; hold just its structure and the head moves that
+// Orca's own write and its echoes end in one listing; hold just its structure and the head moves that
 // listing subsumes, while status and identity flow now. Held notices still take the full path.
 function takeHeldStructure(watch: WorktreeBaseNotificationWatch): string[] {
   const held = [...watch.pendingStructureRepoIds].filter((repoId) =>

@@ -10,6 +10,7 @@ import type {
   AgentHookTarget,
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { errorMessage } from '../../shared/errors/error-message'
 import {
   hooksJsonErrorStatus,
   readHooksJsonWithRaw
@@ -82,9 +83,7 @@ type ClaudeHookInstallOptions = {
   spoolClaudeToolEvents?: boolean
 }
 
-type ClaudeHookTargetOptions = ClaudeHookInstallOptions & {
-  configDir?: string
-}
+type ClaudeHookTargetOptions = ClaudeHookInstallOptions & { configDir?: string }
 
 const DEFAULT_CLAUDE_HOOK_SERVICE_OPTIONS: ClaudeHookServiceOptions = {
   agent: 'claude',
@@ -219,7 +218,7 @@ export class ClaudeHookService {
     }
     if (options.configDir === undefined) {
       const merged = nextConfig.hooks ?? {}
-      // applyManagedHooks appends OrcaVIP's entry last per event; reuse it so a user's async choice carries over.
+      // applyManagedHooks appends Orca's entry last per event; reuse it so a user's async choice carries over.
       publishClaudeHookPlugin(this.options.agent, () =>
         Object.fromEntries(
           plan.install.map(({ eventName }) => [eventName, merged[eventName].slice(-1)])
@@ -244,7 +243,7 @@ export class ClaudeHookService {
     // Remote hook installation targets POSIX hosts regardless of the client platform.
     const remoteConfigPath = getRemoteConfigPath(remoteHome, this.options.settings)
     const remoteScriptFileName = getPosixManagedScriptFileName(this.options.settings)
-    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orcavip/orcavip-hooks/${remoteScriptFileName}`
+    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/${remoteScriptFileName}`
     try {
       const config = await readHooksJsonRemote(sftp, remoteConfigPath)
       if (!config) {
@@ -290,7 +289,7 @@ export class ClaudeHookService {
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: false,
-        detail: err instanceof Error ? err.message : String(err)
+        detail: errorMessage(err)
       }
     }
   }

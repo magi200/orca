@@ -7,16 +7,13 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { isChromeExtensionId } from '../../../../shared/browser/extensions/browser-extension-url'
 import type { InstalledBrowserExtension } from '../../../../shared/browser/extensions/browser-extension-types'
+import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 const INSTALLED_FILE_NAME = 'installed.json'
 const REMOVALS_FILE_NAME = 'uninstalled.json'
 const DEGRADED_READ_RETRY_MS = 1_000
 const UNREADABLE_LIST_ERROR =
-  'The installed browser extension list could not be read; refusing to overwrite it. Restart OrcaVIP and try again.'
-
-function isMissingFileError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
-}
+  'The installed browser extension list could not be read; refusing to overwrite it. Restart Orca and try again.'
 
 const installedExtensionSchema = lazyZodSchema(() =>
   z.object({
@@ -36,7 +33,7 @@ const installedExtensionSchema = lazyZodSchema(() =>
 /**
  * The installed list, shared by every local browser profile. Store installs live under
  * `<root>/<id>/<version>/`; unpacked extensions are referenced where the user keeps them and
- * loaded from OrcaVIP's copy under `<root>/unpacked/`.
+ * loaded from Orca's copy under `<root>/unpacked/`.
  */
 type LoadedInstallList = {
   entries: Map<string, InstalledBrowserExtension>
@@ -69,7 +66,7 @@ export class BrowserExtensionInstallStore {
     return join(this.rootDirectory, extensionId, version)
   }
 
-  /** OrcaVIP's copy of an unpacked folder, stable per folder so its id survives restarts. */
+  /** Orca's copy of an unpacked folder, stable per folder so its id survives restarts. */
   unpackedCopyDirectory(sourceDirectory: string): string {
     const digest = createHash('sha256').update(resolve(sourceDirectory)).digest('hex')
     return join(this.rootDirectory, 'unpacked', digest.slice(0, 32))
@@ -95,7 +92,7 @@ export class BrowserExtensionInstallStore {
     return this.loadForWrite().get(extensionId) ?? null
   }
 
-  /** Monotonic uninstall markers survive reinstall and are shared by every OrcaVIP profile. */
+  /** Monotonic uninstall markers survive reinstall and are shared by every Orca profile. */
   removalGenerations(): ReadonlyMap<string, number> {
     return new Map(this.loadRemovals())
   }
@@ -118,7 +115,7 @@ export class BrowserExtensionInstallStore {
           entries.set(id, generation)
         }
       } catch (error) {
-        if (!isMissingFileError(error)) {
+        if (!isFileMissing(error)) {
           throw error
         }
       }
@@ -145,7 +142,7 @@ export class BrowserExtensionInstallStore {
     return installed
   }
 
-  /** Forgets the extension and deletes the folders OrcaVIP owns (never the user's unpacked folder). */
+  /** Forgets the extension and deletes the folders Orca owns (never the user's unpacked folder). */
   async remove(extensionId: string): Promise<InstalledBrowserExtension | null> {
     const entries = new Map(this.loadForWrite())
     const existing = entries.get(extensionId)
@@ -199,7 +196,7 @@ export class BrowserExtensionInstallStore {
     try {
       raw = JSON.parse(readFileSync(join(this.rootDirectory, INSTALLED_FILE_NAME), 'utf8'))
     } catch (error) {
-      if (isMissingFileError(error)) {
+      if (isFileMissing(error)) {
         return { entries: new Map<string, InstalledBrowserExtension>(), complete: true }
       }
       return null

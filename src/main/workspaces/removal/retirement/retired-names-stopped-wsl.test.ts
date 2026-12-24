@@ -47,7 +47,7 @@ it.each([
     store,
     own,
     [own, peer],
-    { nestWorkspaces: false, workspaceDir: 'C:\\orcavip\\workspaces', wslMirrorDistro: 'Ubuntu' },
+    { nestWorkspaces: false, workspaceDir: 'C:\\orca\\workspaces', wslMirrorDistro: 'Ubuntu' },
     { passive: true }
   )
 

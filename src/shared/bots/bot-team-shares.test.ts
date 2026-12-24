@@ -83,7 +83,7 @@ describe('bot share list', () => {
   })
 })
 
-// An agent's file as an OrcaVIP before per-person Homes wrote it: no Home pointer on any share.
+// An agent's file as an Orca before per-person Homes wrote it: no Home pointer on any share.
 const OLD_BOT_FILE = {
   id: 'bot-1',
   name: 'Reviewer',

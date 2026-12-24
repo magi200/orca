@@ -1,9 +1,10 @@
 // @protected-copy: install refusals and trust-event errors.
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 function errorText(cause: unknown): string {
-  return (cause instanceof Error ? cause.message : String(cause)).toLowerCase()
+  return errorMessage(cause).toLowerCase()
 }
 
 export function pluginInstallErrorMessage(cause: unknown): string {
@@ -23,7 +24,7 @@ export function pluginInstallErrorMessage(cause: unknown): string {
   if (detail.includes('requires orca')) {
     return translate(
       'auto.components.settings.pluginError.incompatible',
-      'This plugin requires a different OrcaVIP version.'
+      'This plugin requires a different Orca version.'
     )
   }
   if (/(symlink|outside|absolute|path traversal|drive prefix)/.test(detail)) {
@@ -35,13 +36,13 @@ export function pluginInstallErrorMessage(cause: unknown): string {
   if (/(exceeds|too many)/.test(detail)) {
     return translate(
       'auto.components.settings.pluginError.installLimit',
-      "The plugin exceeds OrcaVIP's install size or file-count limits."
+      "The plugin exceeds Orca's install size or file-count limits."
     )
   }
   if (detail.includes('moved after it was checked')) {
     return translate(
       'auto.components.settings.pluginError.installGitMoved',
-      'The repository changed after OrcaVIP checked it. Try again.'
+      'The repository changed after Orca checked it. Try again.'
     )
   }
   // Why: a fork of an official template keeps its reserved id/publisher, and this refusal used to
@@ -50,7 +51,7 @@ export function pluginInstallErrorMessage(cause: unknown): string {
   if (detail.includes('reserved for official orca plugins')) {
     return translate(
       'auto.components.settings.pluginError.installReservedIdentity',
-      'This plugin uses a name reserved for official OrcaVIP plugins, which install only from OrcaVIP’s catalog. For your own copy or fork, change "id" in orca-plugin.json so it doesn’t start with "orca-", and set "publisher" to your own name.'
+      'This plugin uses a name reserved for official Orca plugins, which install only from Orca’s catalog. For your own copy or fork, change "id" in orca-plugin.json so it doesn’t start with "orca-", and set "publisher" to your own name.'
     )
   }
   if (/(git|repository|fetch|clone|checkout|remote)/.test(detail)) {
@@ -65,7 +66,7 @@ export function pluginInstallErrorMessage(cause: unknown): string {
   )
 }
 
-/** `installed`: a copy OrcaVIP installed, so its user can't edit the manifest; dev folders can. */
+/** `installed`: a copy Orca installed, so its user can't edit the manifest; dev folders can. */
 export function invalidPluginErrorMessage(
   detailValue: string,
   installed = false,
@@ -76,7 +77,7 @@ export function invalidPluginErrorMessage(
   if (installed && !detail.includes('requires orca')) {
     return t(
       'auto.components.settings.pluginError.installedManifestUnloadable',
-      "This version can't load in this OrcaVIP. Update or reinstall it."
+      "This version can't load in this Orca. Update or reinstall it."
     )
   }
   if (detail.includes('missing orca-plugin.json')) {
@@ -100,7 +101,7 @@ export function invalidPluginErrorMessage(
   if (detail.includes('requires orca')) {
     return t(
       'auto.components.settings.pluginError.incompatible',
-      'This plugin requires a different OrcaVIP version.'
+      'This plugin requires a different Orca version.'
     )
   }
   return t(

@@ -11,7 +11,7 @@ import {
   detectAgentsOnHost,
   type AgentDetectionHost
 } from '../../../../preflight/workspace-agent-detection'
-import { getPreflightWslTarget } from '../../../../ipc/preflight/preflight-runtime-target'
+import { getPreflightWslTarget } from '../../../../preflight/preflight-runtime-target'
 import { agentCommandOverrideDetectionOptions } from '../../../../preflight/installed-agent-detection'
 import { resolveQualifiedAgentDetectionHost } from './preflight-workspace-target'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
@@ -96,8 +96,8 @@ export async function readOnWorkspaceAgentHost(
           throw new OrchestrationError(
             'incompatible_runtime',
             read.method === 'preflight.agentModels'
-              ? 'Update OrcaVIP on the workspace host to list its agent models.'
-              : 'Update OrcaVIP on the workspace host to list its installed agents.'
+              ? 'Update Orca on the workspace host to list its agent models.'
+              : 'Update Orca on the workspace host to list its installed agents.'
           )
         }
         if (

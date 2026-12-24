@@ -3,8 +3,8 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotShareCandidateSummary } from '../../../../../shared/bots/bot-package'
 import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/bot-share-errors'
-import { ORCA_CONNECTED } from '../orca-sign-in.test-fixture'
-import { signedOutStore } from '../orca-cloud-sign-in-host-fixture'
+import { ORCA_CONNECTED } from '../connectors/orca-sign-in.test-fixture'
+import { signedOutStore } from '../connectors/orca-cloud-sign-in-host-fixture'
 import { BotShareFlow } from './BotShareFlow'
 import type { BotShareLink } from './use-bot-share-link'
 
@@ -48,7 +48,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
     bot: {
       schemaVersion: 1,
       name: 'Bot builder',
-      purpose: 'Builds and maintains OrcaVIP bots for the team.',
+      purpose: 'Builds and maintains Orca bots for the team.',
       agentHint: 'claude',
       skills: [{ name: 'orca' }, { name: 'website' }],
       tools: [],
@@ -66,7 +66,7 @@ function candidate(change: Partial<BotShareCandidateSummary> = {}): BotShareCand
       skills: [
         {
           name: 'orca',
-          description: 'Drive OrcaVIP worktrees, terminals and the browser',
+          description: 'Drive Orca worktrees, terminals and the browser',
           homePath: 'skills/orca'
         },
         {
@@ -259,13 +259,13 @@ export const linkMoved = defineFixture({
     await settle()
   }
 })
-/** (d) OrcaVIP Cloud unreachable. */
+/** (d) Orca Cloud unreachable. */
 export const offline = defineFixture({
   ...base,
   setup: () => stub({ status: async () => refused('fetch failed') }),
   render: flow(builder)
 })
-/** Signed out of OrcaVIP. */
+/** Signed out of Orca. */
 export const signedOut = defineFixture({
   ...base,
   store: signedOutStore(),

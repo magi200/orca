@@ -90,7 +90,7 @@ function ensureAppImageStableLauncherFile(cacheRootPath: string): string | null 
   const launcherPath = resolveAppImageStableLauncherPath(cacheRootPath)
   const content = buildStableLauncherScript(cacheRootPath)
   try {
-    mkdirSync(dirname(launcherPath), { recursive: true })
+    mkdirSync(dirname(launcherPath), { recursive: true, mode: 0o700 })
     if (!installLauncher(launcherPath, content)) {
       return null
     }
@@ -239,7 +239,7 @@ while (( SECONDS <= deadline )); do
   fi
   sleep 0.1
 done
-printf 'OrcaVIP CLI is not ready; reopen OrcaVIP or register the CLI again.\\n' >&2
+printf 'Orca CLI is not ready; reopen Orca or register the CLI again.\\n' >&2
 exit 1
 `
 }

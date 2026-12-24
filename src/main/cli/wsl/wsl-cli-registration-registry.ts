@@ -6,6 +6,7 @@ import {
   runKeyedSerializedOperation
 } from '../../../shared/concurrency/keyed-serialized-operations'
 import { normalizeWslDistroKey } from './wsl-cli-registration-operation'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 
 const REGISTRY_FILE_NAME = 'wsl-cli-registrations.json'
 const REGISTRY_SCHEMA_VERSION = 2
@@ -32,7 +33,7 @@ type WslCliRegistrationRegistryTiming = {
   currentTarget?: string | null
   appVersion?: string | null
   /**
-   * Unregistered distros that may still be inspected: ones OrcaVIP deployed a host into. Any other
+   * Unregistered distros that may still be inspected: ones Orca deployed a host into. Any other
    * distro is the user's own and never gets a guest command (EDR noise, untouched environments).
    */
   inspectableDistros?: readonly string[]
@@ -119,10 +120,6 @@ function parseState(content: string): WslCliRegistrationRegistryState {
   }
 }
 
-function isMissingError(error: unknown): boolean {
-  return (error as NodeJS.ErrnoException)?.code === 'ENOENT'
-}
-
 function getRegistryPath(userDataPath: string): string {
   return join(userDataPath, REGISTRY_FILE_NAME)
 }
@@ -131,7 +128,7 @@ async function readState(userDataPath: string): Promise<WslCliRegistrationRegist
   try {
     return parseState(await readFile(getRegistryPath(userDataPath), 'utf8'))
   } catch (error) {
-    if (isMissingError(error)) {
+    if (isFileMissing(error)) {
       return emptyState()
     }
     throw error

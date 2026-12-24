@@ -55,7 +55,7 @@ function loginShellAnswers(status: 'captured' | 'fallback', env: NodeJS.ProcessE
 }
 
 // A Windows host also reads its registry policy, which this test cannot stand in for.
-describe.skipIf(process.platform === 'win32')('Claude plugin updates in an OrcaVIP launch', () => {
+describe.skipIf(process.platform === 'win32')('Claude plugin updates in an Orca launch', () => {
   beforeEach(async () => {
     home = await realpath(await mkdtemp(join(tmpdir(), 'orca-claude-plugin-updates-')))
     await mkdir(join(home, 'worktree'))

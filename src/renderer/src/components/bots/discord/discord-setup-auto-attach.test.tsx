@@ -334,7 +334,7 @@ describe('Discord setup auto-attach paths', () => {
     expect(screen.getByText('Cedar is in Discord')).toBeTruthy()
   })
 
-  it('keeps the setup dialog and watch alive when opening the invite in OrcaVIP browser and attaches on callback', async () => {
+  it('keeps the setup dialog and watch alive when opening the invite in Orca browser and attaches on callback', async () => {
     const cedar = makeBot('bot-cedar', 'Cedar')
     const workspaceId = folderWorkspaceKey(cedar.folderWorkspaceId)
     publishBots([cedar], undefined, LOCAL_EXECUTION_HOST_ID)
@@ -362,7 +362,7 @@ describe('Discord setup auto-attach paths', () => {
     await flush()
 
     const orcaBrowserOption = screen.getByRole('menuitem', {
-      name: /OrcaVIP browser on this computer/
+      name: /Orca browser on this computer/
     })
     fireEvent.click(orcaBrowserOption)
     await flush(12)
@@ -598,7 +598,7 @@ describe('Discord setup auto-attach paths', () => {
     // Open in regular browser -> enters waiting screen.
     fireEvent.click(screen.getByRole('button', { name: 'Add to Discord' }))
     await flush()
-    expect(screen.getByText('Finish adding OrcaVIP to your server in Discord…')).toBeTruthy()
+    expect(screen.getByText('Finish adding Orca to your server in Discord…')).toBeTruthy()
 
     // Approval arrives, but bots.update fails once.
     runtime.setGuilds([makeGuild(GUILD_HARBOR, 'Harbor Ops', 200)])
@@ -609,7 +609,7 @@ describe('Discord setup auto-attach paths', () => {
     await flush()
 
     // Must leave waiting mode and show the newly installed server's Add button for recovery.
-    expect(screen.queryByText('Finish adding OrcaVIP to your server in Discord…')).toBeNull()
+    expect(screen.queryByText('Finish adding Orca to your server in Discord…')).toBeNull()
     expect(screen.getByText('Harbor Ops')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
     await flush()
@@ -685,5 +685,111 @@ describe('Discord setup auto-attach paths', () => {
 
     expect(runtime.updated).toEqual([])
     expect(screen.queryByText('Cedar is in Discord')).toBeNull()
+  })
+
+  it('attaches on reopen when the invite was copied before the fresh state read landed', async () => {
+    const cedar = makeBot('bot-cedar', 'Cedar')
+    publishBots([cedar], undefined, LOCAL_EXECUTION_HOST_ID)
+    const legacy = makeGuild(GUILD_LEGACY, 'Legacy Guild', 100)
+    const runtime = setupRuntime([], [cedar])
+    // The cached state has no servers; Legacy Guild was connected elsewhere since.
+    await refreshBotDiscord(LOCAL_EXECUTION_HOST_ID)
+    runtime.setGuilds([legacy])
+    const gate = Promise.withResolvers<void>()
+    runtime.setStateGate(gate.promise)
+
+    render(<SettingsHost bots={[cedar]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open Discord for Cedar' }))
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy invite link' }))
+    await flush()
+    runtime.setStateGate(null)
+    gate.resolve()
+    await flush()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]!)
+    await flush()
+
+    runtime.setGuilds([legacy, makeGuild(GUILD_RIVER, 'River Guild', 400)])
+    fireEvent.click(screen.getByRole('button', { name: 'Open Discord for Cedar' }))
+    await flush()
+
+    expect(runtime.updated).toEqual([
+      {
+        botId: 'bot-cedar',
+        discordServers: [{ guildId: GUILD_RIVER, guildName: 'River Guild' }]
+      }
+    ])
+  })
+
+  it('does not attach a cached server that Discord no longer has when setup reopens', async () => {
+    const cedar = makeBot('bot-cedar', 'Cedar')
+    publishBots([cedar], undefined, LOCAL_EXECUTION_HOST_ID)
+    const runtime = setupRuntime([], [cedar])
+    await refreshBotDiscord(LOCAL_EXECUTION_HOST_ID)
+
+    render(<SettingsHost bots={[cedar]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open Discord for Cedar' }))
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy invite link' }))
+    await flush()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]!)
+    await flush()
+
+    // Another Discord surface caches River Guild, then Orca is removed from it.
+    runtime.setGuilds([makeGuild(GUILD_RIVER, 'River Guild', 400)])
+    await refreshBotDiscord(LOCAL_EXECUTION_HOST_ID)
+    runtime.setGuilds([])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Discord for Cedar' }))
+    await flush()
+
+    expect(runtime.updated).toEqual([])
+    expect(screen.queryByText('Cedar is in Discord')).toBeNull()
+
+    // The invite is still pending, so a later approval is noticed without another click.
+    runtime.setGuilds([makeGuild(GUILD_HARBOR, 'Harbor Ops', 500)])
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3_100)
+    })
+    await flush()
+    expect(runtime.updated).toEqual([
+      {
+        botId: 'bot-cedar',
+        discordServers: [{ guildId: GUILD_HARBOR, guildName: 'Harbor Ops' }]
+      }
+    ])
+  })
+
+  it('keeps a pending install when the invite is copied again before the reopen read lands', async () => {
+    const cedar = makeBot('bot-cedar', 'Cedar')
+    publishBots([cedar], undefined, LOCAL_EXECUTION_HOST_ID)
+    const runtime = setupRuntime([], [cedar])
+    await refreshBotDiscord(LOCAL_EXECUTION_HOST_ID)
+
+    render(<SettingsHost bots={[cedar]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open Discord for Cedar' }))
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy invite link' }))
+    await flush()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]!)
+    await flush()
+
+    runtime.setGuilds([makeGuild(GUILD_RIVER, 'River Guild', 400)])
+    const gate = Promise.withResolvers<void>()
+    runtime.setStateGate(gate.promise)
+    fireEvent.click(screen.getByRole('button', { name: 'Open Discord for Cedar' }))
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy invite link' }))
+    await flush()
+    runtime.setStateGate(null)
+    gate.resolve()
+    await flush()
+
+    expect(runtime.updated).toEqual([
+      {
+        botId: 'bot-cedar',
+        discordServers: [{ guildId: GUILD_RIVER, guildName: 'River Guild' }]
+      }
+    ])
   })
 })
