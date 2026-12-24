@@ -34,6 +34,7 @@ Invoke-Proof 'on'
 Test-OnlyHere 'Turned on'
 Invoke-Proof 'use'
 Invoke-Proof 'http'
+Invoke-Proof 'vietnamese'
 Step 'After a restart'
 Stop-App $OrcaVip
 Check (-not (Get-Listeners)) 'Port 6880 closes with the app'

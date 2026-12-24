@@ -9,8 +9,9 @@ import { versionOf } from './revision.mjs'
 
 const [tag, workDir] = process.argv.slice(2)
 const checking = process.env.CHECK === '1'
-if (checking ? tag !== 'main' : !STABLE_TAG.test(tag)) throw new Error(`Bad tag ${tag}`)
 const release = process.env.RELEASE || tag
+const onMain = tag === 'main' && (checking || process.env.MODE === 'build-only')
+if (!onMain && (checking || !STABLE_TAG.test(tag))) throw new Error(`Bad tag ${tag}`)
 const optional = optionalPatches(config.patches)
 const stackRef = process.env.STACK_REF || config.stackBranch
 const reportFile = path.resolve('compose-report.json')
@@ -26,7 +27,7 @@ git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.c
 git('config', 'gc.auto', '0')
 git('remote', 'add', 'upstream', `https://github.com/${config.upstream}.git`)
 git('remote', 'add', 'fork', `https://github.com/${fork}.git`)
-git('fetch', '-q', '--depth=1', '--no-tags', 'upstream', `${checking ? 'refs/heads/main' : `refs/tags/${tag}`}:refs/base`)
+git('fetch', '-q', '--depth=1', '--no-tags', 'upstream', `${onMain ? 'refs/heads/main' : `refs/tags/${tag}`}:refs/base`)
 const base = git('rev-parse', 'refs/base^{commit}')
 
 // Never with a blob filter: git then asks the fork for files it has just merged itself, and dies on the refusal.
@@ -134,8 +135,10 @@ if (checking) {
 if (release !== tag) {
   const file = path.join(repo, 'package.json')
   const before = readFileSync(file, 'utf8')
-  const after = before.replace(`"version": "${versionOf(tag)}"`, `"version": "${versionOf(release)}"`)
-  if (after === before) throw new Error(`package.json is not version ${versionOf(tag)}`)
+  // Upstream's main keeps an old version number.
+  const [line, version] = /"version": "([^"]+)"/.exec(before) ?? []
+  if (!onMain && version !== versionOf(tag)) throw new Error(`package.json is version ${version}, not ${versionOf(tag)}`)
+  const after = before.replace(line, `"version": "${versionOf(release)}"`)
   writeFileSync(file, after)
 }
 git('add', '-A', '--', '.', ':!.github/workflows')

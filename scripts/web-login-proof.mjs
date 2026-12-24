@@ -5,7 +5,7 @@ import http from 'node:http'
 import https from 'node:https'
 import net from 'node:net'
 import path from 'node:path'
-import { evaluate, screenshot, startEdge, until } from './devtools.mjs'
+import { evaluate, screenshot, startEdge, tap, until } from './devtools.mjs'
 
 const [part, pfx, shots] = process.argv.slice(2)
 const [APP, BROWSER, PORT, FRONT, SITE] = [9333, 9446, 6880, 8443, 'https://orca.example']
@@ -50,7 +50,7 @@ async function turnOn() {
 }
 
 // A stand-in for the tunnel and a browser that keeps its profile from one visit to the next.
-async function visit(work) {
+async function visit(work, address = '/mobile-web', language = 'vi-VN') {
   const front = https.createServer({ pfx: readFileSync(pfx), passphrase: 'proof' }, (request, response) => {
     const onward = http.request({ host: '127.0.0.1', port: PORT, method: request.method, path: request.url, headers: { ...request.headers, ...through('https') } }, (reply) => {
       response.writeHead(reply.statusCode, reply.headers)
@@ -68,8 +68,8 @@ async function visit(work) {
     for (const [one, other] of [[app, client], [client, app]]) one.on('error', () => other.destroy()).on('close', () => other.destroy())
   })
   await new Promise((resolve) => front.listen(FRONT, '127.0.0.1', resolve))
-  const edge = await startEdge(BROWSER, path.join(process.env.RUNNER_TEMP, 'sign-in-browser'), `${SITE}/mobile-web`,
-    [`--host-resolver-rules=MAP orca.example 127.0.0.1:${FRONT}`, '--ignore-certificate-errors', '--lang=vi-VN', '--window-size=420,860'])
+  const edge = await startEdge(BROWSER, path.join(process.env.RUNNER_TEMP, 'sign-in-browser'), SITE + address,
+    [`--host-resolver-rules=MAP orca.example 127.0.0.1:${FRONT}`, '--ignore-certificate-errors', `--lang=${language}`, `--accept-lang=${language}`, '--window-size=420,860'])
   const inPage = (expression) => evaluate(BROWSER, expression)
   try {
     await work(inPage)
@@ -155,10 +155,31 @@ async function comeBack() {
   })
 }
 
+/** The phone app in an English browser, switched to Vietnamese in its own settings. */
+async function vietnamese() {
+  const words = (inPage) => inPage(`document.querySelector('.orca-shell-panel, #orca-launch') ? '' : document.body.innerText`)
+  await visit(async (inPage) => {
+    say(await until('the language row', async () => /^Language$/m.test(await words(inPage))), 'an English browser shows the settings in English')
+    await tap(BROWSER, 'Language')
+    await tap(BROWSER, 'Tiếng Việt')
+    say(await until('the settings in Vietnamese', async () => /^Ngôn ngữ$/m.test(await words(inPage))), 'choosing Tiếng Việt changes them at once')
+    await screenshot(BROWSER, path.join(shots, 'language-chosen.png'))
+    await inPage(`(location.assign('/mobile-web'), true)`)
+    const home = await until('Home in Vietnamese', async () => {
+      const text = await words(inPage)
+      return /^Hoạt động$/m.test(text) && text
+    })
+    say(/^Phiên$/m.test(home) && /^Thêm$/m.test(home) && !/^(Sessions|Activity|More)$/m.test(home), 'after opening it again, Home and its tabs are in Vietnamese')
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    await screenshot(BROWSER, path.join(shots, 'home-vietnamese.png'))
+  }, '/mobile-web?at=%2Fappearance-settings', 'en-US')
+}
+
 /** A visitor who typed http:// gets the https address and nothing else. The sign-in over https is proved in `use`. */
 async function plainHttp() {
   const secure = await asTunnel('/mobile-web')
   say(secure.status === 200, `over https the page opens (${secure.status})`)
+  say(secure.body.includes('id="orca-launch"'), 'it is the phone app itself, not the old web page')
   const plain = await asTunnel('/mobile-web', through('http'))
   say(plain.status === 308 && plain.headers.location === `${SITE}/mobile-web` && plain.body === '', `over http the page is only a redirect (${plain.status} ${plain.headers.location})`)
   const ask = (method, pathname, headers) => new Promise((resolve, reject) => {
@@ -178,5 +199,5 @@ async function turnOff() {
   say(off.ok && !off.view.enabled && !off.view.running && off.view.sessions.length === 0, 'turned off, everyone signed out')
 }
 
-await { on: turnOn, use, note, same, back: comeBack, http: plainHttp, off: turnOff }[part]()
+await { on: turnOn, use, note, same, back: comeBack, http: plainHttp, vietnamese, off: turnOff }[part]()
 process.exit()

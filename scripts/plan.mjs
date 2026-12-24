@@ -10,10 +10,11 @@ const buildOnly = process.env.MODE === 'build-only'
 const stackRef = process.env.STACK_REF || config.stackBranch
 
 const tag = process.env.UPSTREAM_TAG || api(`repos/${config.upstream}/releases/latest`).tag_name
-if (!STABLE_TAG.test(tag)) throw new Error(`${tag} is not a stable desktop release`)
 
 // Only a trial may pretend to be another version, to prove an update nobody has released yet.
 const pretend = process.env.PRETEND_RELEASE
+// Upstream's main has no release of its own, so only a trial that pretends to be the next one can build it.
+if (!STABLE_TAG.test(tag) && !(tag === 'main' && buildOnly && pretend)) throw new Error(`${tag} is not a stable desktop release`)
 if (pretend && !buildOnly) throw new Error('A pretended release cannot be published')
 const release = pretend || releaseFor(tag, readRevision())
 const version = versionOf(release)

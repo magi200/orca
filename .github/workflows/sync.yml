@@ -11,7 +11,7 @@ on:
         options: [sync, build-only]
         default: sync
       upstream_tag:
-        description: Upstream stable tag (empty = latest)
+        description: Upstream stable tag (empty = latest); "main" for a trial that also pretends a release
         type: string
         default: ''
       pretend_release:
@@ -73,6 +73,7 @@ jobs:
     outputs:
       source: ${{ steps.compose.outputs.source }}
       patched: ${{ steps.compose.outputs.patched }}
+      base: ${{ steps.compose.outputs.base }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -109,9 +110,9 @@ jobs:
       - name: Put the patches back on the upstream release
         run: |
           echo '/.automation' >> .git/info/exclude
-          bash .automation/scripts/restore-upstream-base.sh "$TAG"
+          bash .automation/scripts/restore-upstream-base.sh "$BASE"
         env:
-          TAG: ${{ needs.plan.outputs.tag }}
+          BASE: ${{ needs.compose.outputs.base }}
       - uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: node

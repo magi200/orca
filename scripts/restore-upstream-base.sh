@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Rebuilds "upstream release + our patches" as one local commit so upstream's own changed-code gate can judge it.
 set -euo pipefail
-tag="$1"
-git fetch -q --depth=1 --no-tags https://github.com/stablyai/orca.git "refs/tags/$tag:refs/upstream-base"
+base="$1"
+git fetch -q --depth=1 --no-tags https://github.com/stablyai/orca.git "$base:refs/upstream-base"
 grep -q "'magi200/orca'" src/shared/updater/app-release-repo.ts
 # Upstream's updater tests spell out upstream URLs; the packaged app is checked for the fork's separately.
 sed -i "s#'magi200/orca'#'stablyai/orca'#" src/shared/updater/app-release-repo.ts

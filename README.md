@@ -27,7 +27,7 @@ When GitHub has no free machine at all, [`retry.yml`](.github/workflows/retry.ym
 
 If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds. A second issue, **Updates work; something small needs a look**, lists optional patches that were left out, phone text that still needs translating, and pull requests that have moved on since their patch was made.
 
-Once a day, [`forecast.yml`](.github/workflows/forecast.yml) tries all patches on upstream's `main`, and checks the types of the result, without publishing or pushing anything. The issue **Patches will conflict with the next Orca release** is open while some do not fit.
+Once a day, [`forecast.yml`](.github/workflows/forecast.yml) tries all patches on upstream's `main`, and checks the types of the result and that the web app builds, without publishing or pushing anything. The issue **Patches will conflict with the next Orca release** is open while some do not fit.
 
 The app version equals the upstream version it was built from, except for a private revision (see [Between two upstream releases](#between-two-upstream-releases)). Versions always sort correctly.
 
@@ -70,6 +70,7 @@ To bring changed patches to installed apps sooner, start a private revision: set
 | Version in the app | `1.4.323-vip.1`, which is above 1.4.322 and below 1.4.323 |
 
 - A revision counts only for the upstream release it names. When upstream moves on, the file is ignored and needs no reset.
+- `build-only` with `upstream_tag` `main` and the next version as `pretend_release` runs the whole build on upstream's `main`.
 - Try it first with `build-only`: `pretend_release` builds as any release, for example `v1.4.322+vip.1`, without touching the file.
 - The tag looks odd on purpose: OrcaVIP 1.4.322 ignores tags of prereleases, and takes the version from the update file.
 

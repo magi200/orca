@@ -13,7 +13,8 @@ const { ours, upstreams } = process.env.TYPES === 'failure'
   ? splitTypeErrors(read('types.txt'), read('upstream-types.txt'))
   : { ours: [], upstreams: [] }
 const typeErrors = ours.slice(0, 30).join('\n') || (process.env.TYPES === 'failure' && upstreams.length === 0 ? 'see the log' : '')
-if (conflicts.length === 0 && !rename && !typeErrors) {
+const webApp = process.env.WEB_APP === 'failure' ? read('web-app.txt').trim().split('\n').slice(-15).join('\n') || 'see the log' : ''
+if (conflicts.length === 0 && !rename && !typeErrors && !webApp) {
   if (process.env.TYPES !== 'success' && upstreams.length === 0) throw new Error('The type check did not run, so this trial proves nothing')
   console.log(`All ${applied.length} commits fit upstream's main; ${dropped.length} are no longer needed`)
   if (upstreams.length) console.log(`Upstream's own type errors, without any patch:\n${upstreams.join('\n')}`)
@@ -27,6 +28,7 @@ const number = raiseSignal(FORECAST, {}, `Tried on upstream's \`main\` at ${main
 
 ${lines.length ? `These patches do not fit, in the order they are applied. A later one may fail only because an earlier one is missing.\n\n${lines.join('\n')}` : ''}${
   typeErrors ? `\n\n${lines.length ? 'With those left out, the' : 'The patches fit as text, but the'} result does not pass the type check, which would stop updates:\n\n\`\`\`\n${typeErrors}\n\`\`\`` : ''}${
+  webApp ? `\n\nThe web app does not build, which would stop updates:\n\n\`\`\`\n${webApp.slice(0, 10_000)}\n\`\`\`` : ''}${
   rename ? `\n\nThe OrcaVIP rename would stop updates:\n\n\`\`\`\n${rename.slice(0, 10_000)}\n\`\`\`` : ''}
 
 To prepare one now, add its version for \`main\` to \`${config.otherVersions}\` as the README says ("When a patch conflicts").

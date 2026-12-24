@@ -101,6 +101,7 @@ if ($SignIn -eq 'on') {
   Check (($listeners | Sort-Object -Unique) -join ',' -eq '127.0.0.1') "Port 6880 listens on 127.0.0.1 only ($($listeners -join ', '))"
   Invoke-SignIn 'back'
   Invoke-SignIn 'http'
+  Invoke-SignIn 'vietnamese'
 } else {
   Check (-not $listeners) 'Port 6880 is closed'
   Check ($state -eq '{"enabled":false,"running":false}') "The web sign-in is there and off ($state)"

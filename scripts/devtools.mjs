@@ -28,6 +28,27 @@ export async function evaluate(port, expression) {
   throw last
 }
 
+/** Clicks what shows exactly this text, as a finger would: the page sees a real pointer. */
+export async function tap(port, text) {
+  const spot = await until(`"${text}" on the page`, () => evaluate(port, `(() => {
+    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    const found = []
+    while (words.nextNode()) if (words.currentNode.data.trim() === ${JSON.stringify(text)}) found.push(words.currentNode.parentElement)
+    for (const element of found.reverse()) {
+      element.scrollIntoView({ block: 'center' })
+      const { x, y, width, height } = element.getBoundingClientRect()
+      const at = { x: x + width / 2, y: y + height / 2 }
+      const top = document.elementFromPoint(at.x, at.y)
+      if (width && top && (top.contains(element) || element.contains(top))) return at
+    }
+  })()`), 20)
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
+  const page = targets.find(({ type }) => type === 'page').webSocketDebuggerUrl
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await command(page, 'Input.dispatchMouseEvent', { ...spot, type, button: 'left', clickCount: 1 })
+  }
+}
+
 export async function until(what, probe, seconds = 60) {
   const deadline = Date.now() + seconds * 1000
   let last
