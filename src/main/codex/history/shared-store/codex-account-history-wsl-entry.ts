@@ -7,7 +7,7 @@ import {
 } from './codex-account-history-links'
 import { errorMessage } from '../../../../shared/errors/error-message'
 
-// Runs inside a WSL distro on Orca's pinned Node: `<share|unshare> <account home> <store home>`.
+// Runs inside a WSL distro on OrcaVIP's pinned Node: `<share|unshare> <account home> <store home>`.
 // Prints each rollout still owed an index row, then `{"result":…,"pendingDir":…}` last.
 async function main(): Promise<void> {
   const [mode, accountHome = '', storeHome = ''] = process.argv.slice(2)

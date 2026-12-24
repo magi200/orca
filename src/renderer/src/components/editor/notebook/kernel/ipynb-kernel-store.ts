@@ -9,7 +9,7 @@ export type QueuedCell = { key: string; code: string }
 
 /** A cell's latest run. Outputs live here until the open notebook writes them into its document. */
 export type CellRun = LiveOutputs & {
-  /** Unset for Orca's own notices, which execute nothing. */
+  /** Unset for OrcaVIP's own notices, which execute nothing. */
   code?: string
   executionCount: number | null
   startedAt: number
@@ -75,7 +75,7 @@ function loadEnvironments(): Record<string, PythonEnvironment> {
 }
 
 export const store = createStore<{
-  /** The interpreter chosen per notebook, remembered in Orca rather than in the .ipynb. */
+  /** The interpreter chosen per notebook, remembered in OrcaVIP rather than in the .ipynb. */
   environments: Record<string, PythonEnvironment>
   sessions: Record<string, NotebookKernelSession>
 }>(() => ({ environments: loadEnvironments(), sessions: {} }))

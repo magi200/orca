@@ -323,7 +323,7 @@ describe('getAllowedRoots cache invalidation', () => {
     try {
       const store = createStore()
       const ubuntuHome = '\\\\wsl.localhost\\Ubuntu\\home\\dev'
-      store.updateSettings({ workspaceDir: 'C:\\Users\\dev\\orca\\workspaces' })
+      store.updateSettings({ workspaceDir: 'C:\\Users\\dev\\orcavip\\workspaces' })
       store.addRepo({
         id: 'repo-web',
         path: 'C:\\src\\web',
@@ -348,7 +348,7 @@ describe('getAllowedRoots cache invalidation', () => {
 
       const roots = await getAllowedRoots(store)
       expect(roots).toContain(resolve(win32.join(ubuntuHome, 'orca', 'workspaces')))
-      expect(roots).toContain(resolve('C:\\Users\\dev\\orca\\workspaces'))
+      expect(roots).toContain(resolve('C:\\Users\\dev\\orcavip\\workspaces'))
     } finally {
       Object.defineProperty(process, 'platform', platformDescriptor)
     }

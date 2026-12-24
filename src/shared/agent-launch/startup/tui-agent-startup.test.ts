@@ -414,7 +414,7 @@ describe('antigravity Agent View on Start suppression', () => {
       pastesPromptAfterStart: opts.pastesPromptAfterStart ?? true
     })!
 
-  it('adds launch-only --settings before -- only when Orca pastes after start', () => {
+  it('adds launch-only --settings before -- only when OrcaVIP pastes after start', () => {
     const posix = build({ shell: 'posix', agentArgs: '--mode auto -- --extra' })
     expect(posix.launchCommand).toBe(
       `agy '--mode' 'auto' '--settings' '{"agentViewOnStart":false}' '--' '--extra'`

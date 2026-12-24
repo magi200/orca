@@ -96,10 +96,10 @@ export function readLegacyTerminalScrollbackSettings(
     : {}
 }
 
-// Orca's own agy and its retired ACP server lived here; users install agy themselves now.
+// OrcaVIP's own agy and its retired ACP server lived here; users install agy themselves now.
 const RETIRED_AGY_COPY = /[\\/]agent-runtimes[\\/](?:agy|antigravity)[\\/]/i
 
-/** Whether the program `command` runs (never an argument) is in Orca's retired agy folders. */
+/** Whether the program `command` runs (never an argument) is in OrcaVIP's retired agy folders. */
 function runsRetiredAgyCopy(command: string): boolean {
   // PowerShell needs `&` before a quoted path; the path after it is the program.
   const input = command.trim().replace(/^&\s*/, '')
@@ -108,7 +108,7 @@ function runsRetiredAgyCopy(command: string): boolean {
   return parsed.ok && RETIRED_AGY_COPY.test(parsed.binary)
 }
 
-/** An Antigravity Command naming Orca's deleted copy would leave terminals launching nothing. */
+/** An Antigravity Command naming OrcaVIP's deleted copy would leave terminals launching nothing. */
 function withoutRetiredAgyCommand(
   overrides: GlobalSettings['agentCmdOverrides'] | undefined
 ): GlobalSettings['agentCmdOverrides'] | undefined {

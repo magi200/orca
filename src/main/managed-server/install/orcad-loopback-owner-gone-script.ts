@@ -8,7 +8,7 @@
  * - no TCP socket has the port as its local port, on any address, except in TIME_WAIT. WSL distros
  *   share one network namespace, so another distro's server shows here too;
  * - the tables show the probe's own pending connect, so they are real and cover this network;
- * - no Orca process of this user or root is in another network namespace, whose sockets those
+ * - no OrcaVIP process of this user or root is in another network namespace, whose sockets those
  *   tables leave out.
  */
 export const LOOPBACK_OWNER_GONE_SCRIPT =

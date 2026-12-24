@@ -1,4 +1,4 @@
-// `orca bot connectors`: what a bot can use where, merged live from desktop connectors and Orca Cloud.
+// `orca bot connectors`: what a bot can use where, merged live from desktop connectors and OrcaVIP Cloud.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { botLarkApps, botTelegramBots, type Bot } from '../../../../shared/bot-types'
@@ -216,7 +216,7 @@ export const BOT_CONNECTORS_METHOD = defineMethod({
               ? places.message
               : places && !places.ok
                 ? places.message
-                : 'Orca Cloud could not list them.'
+                : 'OrcaVIP Cloud could not list them.'
         }
     const googleConnect = await resolveGoogleConnect()
     return {

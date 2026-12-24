@@ -48,7 +48,7 @@ export function compactPosixGuardShell(parts: readonly string[]): string {
 const CROSS_NS_HELLO =
   '{"type":"e2ee_hello","v":2,"clientPublicKeyB64":"CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","clientNonceB64":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","capabilities":{"framing":[2],"payloadKinds":["text","binary"]},"context":{"protocol":"orca-mobile-e2ee","initiator":"mobile","responder":"desktop","transport":"direct"}}'
 
-/** `wslHost`: Orca's own WSL connection. Any other host keeps a timed-out connect as UNKNOWN. */
+/** `wslHost`: OrcaVIP's own WSL connection. Any other host keeps a timed-out connect as UNKNOWN. */
 export const crossNsNodeSocketProbe = (wslHost: boolean): string =>
   '(()=>{const fs=require("node:fs"),net=require("node:net"),pt=require("node:path"),[m,l,rf]=process.argv.slice(-3),' +
   'E=(v)=>{console.log(v);process.exit(0)},X=(p)=>fs.existsSync(p);' +

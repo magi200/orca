@@ -202,7 +202,7 @@ export function latestStructuredAgentSessionPrompt(
   if (!item || body?.kind !== 'message') {
     return ''
   }
-  // Orca's kickoff to a new bot is not the owner's words; a hand-over's goal is.
+  // OrcaVIP's kickoff to a new bot is not the owner's words; a hand-over's goal is.
   if (body.origin === 'bot-created') {
     return BOT_CREATED_STATUS_LABEL
   }

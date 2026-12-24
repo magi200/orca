@@ -494,7 +494,7 @@ describe('GitHub Projects board edit stream sync (STA-32887)', () => {
             upstreamCandidate: { owner: 'acme', repo: 'core' }
           }
         },
-        // Mirrors real upstream fallback in findRepoForGitHubProjectRepository when only fork is in Orca.
+        // Mirrors real upstream fallback in findRepoForGitHubProjectRepository when only fork is in OrcaVIP.
         findProjectRowRepo: () => forkRepo
       },
       async (harness) => {
