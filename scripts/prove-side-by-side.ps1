@@ -90,6 +90,12 @@ function Get-HookEntries($App) {
   $folder = if ($App.Slug -eq 'orca') { '[\\/]\.orca[\\/]' } else { '[\\/]\.orcavip[\\/]' }
   @((Get-Content -Raw $claudeSettings | ConvertFrom-Json).hooks.PSObject.Properties | ForEach-Object { $event = $_.Name; $_.Value.hooks | Where-Object { "$($_.command) $($_.args)" -match $folder } | ForEach-Object { "$event $($_ | ConvertTo-Json -Compress)" } })
 }
+# A new profile adds hooks once its first-run setup is answered; nobody is here to answer it.
+function Enable-Hooks($App) {
+  $reply = Invoke-Cli $App 'agent', 'hooks', 'on'
+  Write-Host "     hooks: $($reply.ok) $(($reply.result.statuses | Where-Object { $_.agent -in 'claude', 'codex' } | ForEach-Object { "$($_.agent) $($_.state) $($_.detail)" }) -join '; ')"
+  Wait-Until "$($App.Name) adds its hooks to Claude's settings" { Get-HookEntries $App } 60 | Out-Null
+}
 # Real Claude Code in one of the app's terminals; it runs `orca status`, as the app's instructions tell agents to.
 function Test-Agent($App, $Other, [string]$Tag) {
   $folder = "$work\$($App.Slug)-$Tag"
@@ -162,8 +168,9 @@ try {
   Assert-App $one
   Start-App $one | Out-Null
   Write-Host "     command: $(Invoke-App $one 'await window.api.cli.install().then(({ state, commandPath }) => ({ state, commandPath }))')"
+  Enable-Hooks $one
   Test-Agent $one $null 'alone'
-  $hooksOfOne = Get-HookEntries $one
+  $hooksOfOne = @(Get-HookEntries $one)
   Check ($hooksOfOne.Count -gt 0) "$($one.Name) added $($hooksOfOne.Count) hook entries to Claude's settings"
   Stop-App $one
   $before = Get-Belongings $one
@@ -174,8 +181,9 @@ try {
   Assert-App $one
   Start-App $two | Out-Null
   Write-Host "     command: $(Invoke-App $two 'await window.api.cli.install().then(({ state, commandPath }) => ({ state, commandPath }))')"
+  Enable-Hooks $two
   Test-Agent $two $one 'second'
-  Check (-not (Compare-Object $hooksOfOne (Get-HookEntries $one))) "$($one.Name)'s hook entries are as before"
+  Check (-not (Compare-Object $hooksOfOne @(Get-HookEntries $one))) "$($one.Name)'s hook entries are as before"
   Stop-App $two
   Compare-Belongings $one $before (Get-Belongings $one) -When "After installing and using $($two.Name)"
 
@@ -199,7 +207,7 @@ try {
     Check ($added.ok -and $repos -match 'orca-both' -and $repos -notmatch 'orcavip-both') 'OrcaVIP paired with official Orca lists official Orca''s projects'
     Check ([bool]$bots.ok) 'OrcaVIP paired with official Orca can ask it for its bots'
   } else { Check $false 'Official Orca made a pairing link' }
-  $hooksOfTwo = Get-HookEntries $two
+  $hooksOfTwo = @(Get-HookEntries $two)
   Check ($hooksOfTwo.Count -gt 0) "$($two.Name) has $($hooksOfTwo.Count) hook entries of its own"
 
   Step "$($two.Name) installed again over itself, as its updater does, while both run"
@@ -215,7 +223,7 @@ try {
   Check (-not (Get-AppInstalls $two)) "$($two.Name) is gone from the list of installed apps"
   Check ([bool](Get-Process -Id $pidOne -ErrorAction SilentlyContinue)) "$($one.Name) kept running (process $pidOne)"
   Check (-not (Get-HookEntries $two)) "$($two.Name)'s hook entries are gone"
-  Check (-not (Compare-Object $hooksOfOne (Get-HookEntries $one))) "$($one.Name)'s hook entries are as before"
+  Check (-not (Compare-Object $hooksOfOne @(Get-HookEntries $one))) "$($one.Name)'s hook entries are as before"
   Test-Commands @(, $one)
   Test-Agent $one $null 'left'
   Show-Running

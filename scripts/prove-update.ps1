@@ -24,8 +24,8 @@ Set-Content "$((New-Item -ItemType Directory -Force "$env:APPDATA\orcavip").Full
 
 $certificate = New-SelfSignedCertificate -DnsName github.com -CertStoreLocation Cert:\LocalMachine\My
 $pfx = "$env:RUNNER_TEMP\page.pfx"
-Export-PfxCertificate $certificate -FilePath $pfx -Password (ConvertTo-SecureString 'proof' -AsPlainText -Force) | Out-Null
-Export-Certificate $certificate -FilePath "$env:RUNNER_TEMP\page.cer" | Out-Null
+Export-PfxCertificate -Cert $certificate -FilePath $pfx -Password (ConvertTo-SecureString 'proof' -AsPlainText -Force) | Out-Null
+Export-Certificate -Cert $certificate -FilePath "$env:RUNNER_TEMP\page.cer" | Out-Null
 Import-Certificate "$env:RUNNER_TEMP\page.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`n127.0.0.1 github.com"
 ipconfig /flushdns | Out-Null
