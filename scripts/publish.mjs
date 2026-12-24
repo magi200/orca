@@ -33,7 +33,7 @@ const notes = `**OrcaVIP: an unofficial personal build of Orca.** Not made, sign
 Built from [${config.upstream} ${tag}](https://github.com/${config.upstream}/releases/tag/${tag}) (\`${base.slice(0, 10)}\`) plus these patches:
 
 ${report.applied.map(({ id, subject, pull, head }) => `- ${subject} (\`${id}\`${pull ? `, upstream pull ${pull} at \`${head?.slice(0, 10)}\`` : ''})`).join('\n')}
-${report.dropped.length ? `\nNo longer carried:\n\n${report.dropped.map(({ id, reason }) => `- \`${id}\`: ${reason}`).join('\n')}\n` : ''}
+${report.skipped.length ? `\n**Left out of this version**, because they do not fit it yet:\n\n${report.skipped.map(({ id, subject }) => `- ${subject} (\`${id}\`)`).join('\n')}\n` : ''}${report.dropped.length ? `\nNo longer carried:\n\n${report.dropped.map(({ id, reason }) => `- \`${id}\`: ${reason}`).join('\n')}\n` : ''}
 **Windows:** \`orcavip-windows-setup.exe\`. It has no signing certificate, so Windows warns the first time. It installs beside official Orca, with its own data, and neither touches the other.
 
 **SSH hosts:** Linux and Windows computers. The server for a Mac is not included, because building it needs Mac machines that are rarely free.

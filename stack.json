@@ -2,6 +2,17 @@
   "upstream": "stablyai/orca",
   "stackBranch": "private/main",
   "sourceBranch": "private/source",
+  "otherVersions": "private/other-versions",
+  "patches": {
+    "orcavip-identity": "required",
+    "fork-updates": "required",
+    "phone-web-app": "required",
+    "web-login": "required",
+    "server-without-mac": "required",
+    "open-chat-fast": "optional",
+    "send-retry": "optional",
+    "vietnamese": "optional"
+  },
   "extraBranches": [
     {
       "id": "vietnamese",

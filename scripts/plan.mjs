@@ -1,7 +1,7 @@
 // Decides whether this run has anything to build.
 import { api, apiOrNull, compareVersions, config, fork, output, run, STABLE_TAG } from './lib.mjs'
 import { lackedRunner, MAX_RUN_ATTEMPTS } from './capacity.mjs'
-import { readSignal } from './signal-issue.mjs'
+import { readSignal, STOPPED } from './signal-issue.mjs'
 
 const MAX_ATTEMPTS = 6
 const scheduled = process.env.EVENT_NAME === 'schedule'
@@ -14,6 +14,7 @@ if (!STABLE_TAG.test(tag)) throw new Error(`${tag} is not a stable desktop relea
 const latest = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? null
 const heads = [stackRef, ...config.extraBranches.filter((extra) => extra.enabled).map((extra) => extra.branch)]
   .map((ref) => api(`repos/${fork}/commits/${ref}`).sha.slice(0, 12))
+heads.push(apiOrNull(`repos/${fork}/git/ref/heads/${config.otherVersions}`)?.object.sha.slice(0, 12) ?? 'none')
 const key = `${tag}:${heads.join('+')}:${process.env.GITHUB_SHA ?? ''}`
 
 let decision = 'build'
@@ -23,7 +24,7 @@ if (!buildOnly && latest && compareVersions(tag, latest) <= 0) {
   }
   decision = 'up-to-date'
 } else if (scheduled) {
-  const signal = readSignal()
+  const signal = readSignal(STOPPED)
   // The same inputs give the same conflict; a build failure may be a busy or flaky runner, so it gets retries.
   if (signal?.key === key && signal.attempts >= MAX_ATTEMPTS) decision = 'blocked'
   // A waiting run is a retry that already has finished jobs; starting over would throw them away.

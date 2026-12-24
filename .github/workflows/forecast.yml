@@ -1,0 +1,40 @@
+name: Try the patches on upstream's main
+
+# Once a day, before a release does it. Pushes and publishes nothing.
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+    inputs:
+      stack_ref:
+        description: Branch holding the patches (empty = the one in stack.json)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node scripts/compose.mjs main "$RUNNER_TEMP/source"
+        env:
+          CHECK: '1'
+          STACK_REF: ${{ inputs.stack_ref }}
+          GH_TOKEN: ${{ github.token }}
+      - run: node scripts/report-forecast.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: compose-report
+          path: compose-report.json
+          retention-days: 14

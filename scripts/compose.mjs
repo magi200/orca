@@ -1,16 +1,20 @@
-// Puts the patch stack on an upstream release. Stops on the first conflict; never resolves or forces one.
+// Puts the patches on an upstream release and pushes the result for the build. With CHECK=1 it only tries them on
+// upstream's main, reports every conflict, and pushes nothing.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { applyPatches, chooseVersions, optionalPatches, trailer } from './apply-patches.mjs'
 import { api, config, fork, output, run, STABLE_TAG, tryRun } from './lib.mjs'
 import { pruneCatalog } from './prune-catalog.mjs'
 
 const [tag, workDir] = process.argv.slice(2)
-if (!STABLE_TAG.test(tag)) throw new Error(`Bad tag ${tag}`)
+const checking = process.env.CHECK === '1'
+if (checking ? tag !== 'main' : !STABLE_TAG.test(tag)) throw new Error(`Bad tag ${tag}`)
+const optional = optionalPatches(config.patches)
 const stackRef = process.env.STACK_REF || config.stackBranch
 const reportFile = path.resolve('compose-report.json')
 const repo = path.resolve(workDir)
 const git = (...args) => run('git', args, { cwd: repo })
-const report = { tag, stackRef, applied: [], dropped: [], conflict: null, gaps: '', outdated: [] }
+const report = { tag, stackRef, applied: [], dropped: [], skipped: [], conflicts: [], conflict: null, gaps: '', outdated: [] }
 const saveReport = () => writeFileSync(reportFile, JSON.stringify(report, null, 2))
 
 mkdirSync(repo, { recursive: true })
@@ -20,19 +24,15 @@ git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.c
 git('config', 'gc.auto', '0')
 git('remote', 'add', 'upstream', `https://github.com/${config.upstream}.git`)
 git('remote', 'add', 'fork', `https://github.com/${fork}.git`)
-git('fetch', '-q', '--depth=1', '--no-tags', 'upstream', `refs/tags/${tag}:refs/base`)
+git('fetch', '-q', '--depth=1', '--no-tags', 'upstream', `${checking ? 'refs/heads/main' : `refs/tags/${tag}`}:refs/base`)
 const base = git('rev-parse', 'refs/base^{commit}')
-
-const trailer = (commit, key) =>
-  git('log', '-1', `--format=%(trailers:key=${key},valueonly,separator=%x2C)`, commit)
-    .split(',').map((value) => value.trim()).filter(Boolean)
 
 // Never with a blob filter: git then asks the fork for files it has just merged itself, and dies on the refusal.
 function stackCommits(ref, local) {
   git('fetch', '-q', '--depth=60', '--no-tags', 'fork', `${ref}:${local}`)
   const commits = []
   for (const commit of git('rev-list', '--first-parent', local).split('\n')) {
-    const [id] = trailer(commit, 'Private-Patch')
+    const [id] = trailer(repo, commit, 'Private-Patch')
     if (!id) break
     commits.unshift({ commit, id })
   }
@@ -53,66 +53,41 @@ function branchCommits({ id, branch, topOnly }) {
 function shippedUpstream(number) {
   const pull = api(`repos/${config.upstream}/pulls/${number}`)
   if (!pull.merged_at || !pull.merge_commit_sha) return false
-  const { status } = api(`repos/${config.upstream}/compare/${pull.merge_commit_sha}...${tag}?per_page=1`)
+  const { status } = api(`repos/${config.upstream}/compare/${pull.merge_commit_sha}...${base}?per_page=1`)
   return status === 'ahead' || status === 'identical'
 }
 
-git('checkout', '-q', '--detach', base)
-const patches = [
+const others = git('ls-remote', 'fork', `refs/heads/${config.otherVersions}`)
+  ? stackCommits(config.otherVersions, 'refs/other-versions')
+  : []
+const patches = chooseVersions(repo, base, [
   ...stackCommits(stackRef, 'refs/stack'),
   ...config.extraBranches.filter((extra) => extra.enabled).flatMap(branchCommits)
-]
-
-// Such a patch grew out of a pull request but holds more, so a person has to fit the two together.
-for (const { commit, id } of patches) {
-  const shipped = trailer(commit, 'Based-On-PR').find(shippedUpstream)
-  if (!shipped) continue
-  const subject = git('log', '-1', '--format=%s', commit)
-  report.conflict = { id, commit, subject, files: [], shipped }
+], others)
+const known = new Map()
+const shipped = (number) => {
+  if (!known.has(number)) known.set(number, shippedUpstream(number))
+  return known.get(number)
+}
+Object.assign(report, applyPatches({ repo, base, tag, patches, optional, shipped, tryAll: checking }), { base })
+if (report.gitFailure) {
   saveReport()
-  console.error(`::error::${tag} contains upstream #${shipped}, which patch "${id}" was based on`)
+  console.error(`${report.gitFailure.reason}\n::error::git could not apply patch "${report.gitFailure.id}" to ${tag}, and not because of a conflict`)
   process.exit(1)
 }
-
-for (const { commit, id } of patches) {
-  const subject = git('log', '-1', '--format=%s', commit)
-  const [pull] = [...trailer(commit, 'Upstream-PR'), ...trailer(commit, 'Based-On-PR')]
-  const [head] = trailer(commit, 'Upstream-PR-Head')
-  const entry = { id, commit, subject, pull, head }
-  const pulls = [...trailer(commit, 'Upstream-PR'), ...trailer(commit, 'Also-Merged-By')]
-  const shipped = pulls.find(shippedUpstream)
-  if (shipped) {
-    report.dropped.push({ ...entry, reason: `upstream #${shipped} is in ${tag}` })
-    continue
-  }
-  const pick = tryRun('git', ['cherry-pick', commit], { cwd: repo })
-  if (pick.status === 0) {
-    report.applied.push(entry)
-    // Never taken automatically: new commits on a pull request are someone's unreviewed work.
-    const current = pull && head && api(`repos/${config.upstream}/pulls/${pull}`).head.sha
-    if (current && current !== head) report.outdated.push({ id, pull, head, current })
-    continue
-  }
-  const files = git('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean)
-  const unchanged = tryRun('git', ['diff', '--quiet', 'HEAD'], { cwd: repo }).status === 0
-  // Without this file git gave up before it compared anything, so there is no conflict to name or skip.
-  if (!existsSync(path.join(repo, '.git/CHERRY_PICK_HEAD'))) {
-    const reason = (pick.stderr || pick.stdout || String(pick.error ?? '')).trim()
-    report.gitFailure = { ...entry, reason: reason.slice(-2000) }
-    saveReport()
-    console.error(`${reason}\n::error::git could not apply patch "${id}" to ${tag}, and not because of a conflict`)
-    process.exit(1)
-  }
-  if (files.length === 0 && unchanged) {
-    git('cherry-pick', '--skip')
-    report.dropped.push({ ...entry, reason: `${tag} already contains the same change` })
-    continue
-  }
-  report.conflict = { ...entry, files }
+if (report.conflict) {
+  const { id, files, shipped: pull } = report.conflict
   saveReport()
-  console.error(pick.stdout, pick.stderr)
-  console.error(`::error::Patch "${id}" does not apply to ${tag}: ${files.join(', ') || 'git failed, see log'}`)
+  console.error(pull
+    ? `::error::${tag} contains upstream #${pull}, which patch "${id}" was based on`
+    : `::error::Required patch "${id}" does not apply to ${tag}: ${files.join(', ') || 'git failed, see log'}`)
   process.exit(1)
+}
+for (const { id } of report.skipped) console.log(`::warning::Patch "${id}" does not fit ${tag} and is left out`)
+for (const { id, pull, head } of report.applied) {
+  // Never taken automatically: new commits on a pull request are someone's unreviewed work.
+  const current = pull && head && api(`repos/${config.upstream}/pulls/${pull}`).head.sha
+  if (current && current !== head) report.outdated.push({ id, pull, head, current })
 }
 
 // The translation follows upstream's main, so it can hold texts this release has no English for.
@@ -148,7 +123,11 @@ console.log(rename.stdout, rename.stderr)
 if (rename.status !== 0) {
   report.rename = rename.stderr.split('\n').filter((line) => line.startsWith('::error::')).map((line) => line.slice(9)).join('\n') || 'the rename script crashed, see log'
   saveReport()
-  process.exit(1)
+  process.exit(checking ? 0 : 1)
+}
+if (checking) {
+  saveReport()
+  process.exit(0)
 }
 git('add', '-A', '--', '.', ':!.github/workflows')
 const tree = git('write-tree')
@@ -161,7 +140,8 @@ const message = [
   '',
   `Upstream: ${config.upstream}@${base}`,
   ...report.applied.map(({ id, subject, commit, pull, head }) => `Patch ${id}: ${subject} (${commit.slice(0, 10)}${pull ? `, #${pull} at ${head?.slice(0, 10)}` : ''})`),
-  ...report.dropped.map(({ id, reason }) => `Dropped ${id}: ${reason}`)
+  ...report.dropped.map(({ id, reason }) => `Dropped ${id}: ${reason}`),
+  ...report.skipped.map(({ id }) => `Left out ${id}: it does not fit this release`)
 ].join('\n')
 // Unchanged source keeps its commit, so a retry reuses the caches keyed on it.
 const treeOf = (ref) => tryRun('git', ['rev-parse', '-q', '--verify', `${ref}^{tree}`], { cwd: repo }).stdout.trim()
@@ -178,7 +158,6 @@ if (!unchangedSource) {
   git('-c', `http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}`, 'push', '-q', 'fork', `${sha}:refs/heads/${config.sourceBranch}`)
 }
 
-report.base = base
 report.source = sha
 saveReport()
 output({ source: sha, patched, base })
