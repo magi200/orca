@@ -57,7 +57,7 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('drops malformed entries so worktree list/ps layouts build', async () => {
     writeProfileSettings({
-      workspaceDir: 'D:/orca/workspaces',
+      workspaceDir: 'D:/orcavip/workspaces',
       workspaceDirHistory: corruptHistory
     })
     const settings = (await createStore()).getSettings()

@@ -38,13 +38,13 @@ import { wrapRuntimeHomeHookCommand } from './runtime-home-hook-command'
 import { wrapWindowsPowerShellEncodedCommand } from './windows-powershell-hook-launcher'
 
 const PS_EXE = 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe'
-const PANE_CMD = 'if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE'
+const PANE_CMD = 'if not defined ORCAVIP_PANE_KEY if not defined ORCA_AGENT_PANE'
 
 const encodePs = (script: string, prefix = ''): string =>
   `${prefix}${PS_EXE} -NoProfile -EncodedCommand ${Buffer.from(`$ProgressPreference='SilentlyContinue'; ${script}`, 'utf16le').toString('base64')}`
 
 const psPane = (fallback?: string): string =>
-  `if (-not ($env:ORCA_PANE_KEY -or $env:ORCA_AGENT_PANE)) { ${fallback ? `Write-Output '${fallback}'; ` : ''}exit 0 }; `
+  `if (-not ($env:ORCAVIP_PANE_KEY -or $env:ORCA_AGENT_PANE)) { ${fallback ? `Write-Output '${fallback}'; ` : ''}exit 0 }; `
 
 const psBody = (
   target: string,
@@ -54,10 +54,10 @@ const psBody = (
 
 describe('v-next Windows pane-guarded hook command reader compatibility', () => {
   it('recognizes, replaces without duplicating, and removes every v-next Windows form across all agents', () => {
-    const devHooks = 'C:\\Users\\dev\\.orca\\agent-hooks'
-    const spHooks = 'C:\\Users\\Alice Smith\\.orca\\agent-hooks'
-    const uniHooks = 'C:\\Users\\李\\.orca\\agent-hooks'
-    const pctHooks = 'C:\\Users\\B %B\\.orca\\agent-hooks'
+    const devHooks = 'C:\\Users\\dev\\.orcavip\\orcavip-hooks'
+    const spHooks = 'C:\\Users\\Alice Smith\\.orcavip\\orcavip-hooks'
+    const uniHooks = 'C:\\Users\\李\\.orcavip\\orcavip-hooks'
+    const pctHooks = 'C:\\Users\\B %B\\.orcavip\\orcavip-hooks'
     const userHook = { type: 'command' as const, command: 'echo user-hook', timeout: 10 }
 
     // 1. Guarded cmd forms (unquoted caret, quoted, shell-neutral, argv, cmd-inline) + #65488 caret.
@@ -207,7 +207,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
 
     // 3. Unencoded PowerShell for Qwen Code, Qoder, and Qoder CN.
     for (const script of ['qwen-code-hook.cmd', 'qoder-hook.cmd', 'qoder-cn-hook.cmd']) {
-      const unencoded = `${psPane('{}')}$scriptPath = Join-Path $env:USERPROFILE '.orca\\agent-hooks\\${script}'; if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
+      const unencoded = `${psPane('{}')}$scriptPath = Join-Path $env:USERPROFILE '.orcavip\\orcavip-hooks\\${script}'; if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
       const m = createManagedCommandMatcher(script)
       expect(m(unencoded), script).toBe(true)
       expect(
@@ -311,7 +311,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const kiroV3 = {
       hooks: [
         {
-          name: 'orca-agent-status-agentSpawn',
+          name: 'orcavip-agent-status-agentSpawn',
           trigger: 'agentSpawn',
           action: { type: 'command', command: cmdCases[15][1] }
         },
@@ -337,35 +337,35 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       'jcode-hook.cmd'
     )
     expect(jcodeReplaced.content).toContain('"main-jcode"')
-    expect(jcodeReplaced.content).not.toContain('ORCA_PANE_KEY')
+    expect(jcodeReplaced.content).not.toContain('ORCAVIP_PANE_KEY')
     expect(removeJcodeManagedHooks(jcodeSrc, 'jcode-hook.cmd').content).toContain('"echo user"')
     expect(removeJcodeManagedHooks(jcodeSrc, 'jcode-hook.cmd').content).not.toContain(
-      'ORCA_PANE_KEY'
+      'ORCAVIP_PANE_KEY'
     )
 
     // 6. Runtime-home v-next Windows pane guard (and main emitters remain unchanged).
     const mainRt = wrapRuntimeHomeHookCommand('claude-hook', { neutralJsonWhenMissing: true })
     const vNextRt = mainRt.replace(
       'msys*|cygwin*|win32*) if [ -f ',
-      'msys*|cygwin*|win32*) if [ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ] && [ -f '
+      'msys*|cygwin*|win32*) if [ -n "${ORCAVIP_PANE_KEY-}${ORCA_AGENT_PANE-}" ] && [ -f '
     )
     const vNextStatusRt = wrapRuntimeHomeHookCommand('claude-statusline')
       .replace(
         'msys*|cygwin*|win32*) if [ -f ',
-        'msys*|cygwin*|win32*) if [ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ] && [ -f '
+        'msys*|cygwin*|win32*) if [ -n "${ORCAVIP_PANE_KEY-}${ORCA_AGENT_PANE-}" ] && [ -f '
       )
       .replaceAll(
-        'if [ -z "${ORCA_AGENT_HOOK_PORT-}" ] || [ -z "${ORCA_AGENT_HOOK_TOKEN-}" ]; then exit 0; fi; cat >/dev/null 2>&1 || :',
+        'if [ -z "${ORCAVIP_AGENT_HOOK_PORT-}" ] || [ -z "${ORCAVIP_AGENT_HOOK_TOKEN-}" ]; then exit 0; fi; cat >/dev/null 2>&1 || :',
         ':'
       )
     expect(createManagedCommandMatcher('claude-hook.cmd')(vNextRt)).toBe(true)
     expect(createManagedCommandMatcher('claude-statusline.cmd')(vNextStatusRt)).toBe(true)
-    expect(mainRt).not.toContain('msys*|cygwin*|win32*) if [ -n "${ORCA_PANE_KEY-}')
+    expect(mainRt).not.toContain('msys*|cygwin*|win32*) if [ -n "${ORCAVIP_PANE_KEY-}')
     expect(
       buildWindowsGuardedCmdHookCommand(`${devHooks}\\antigravity-stop.cmd`, {
         env: { SystemRoot: 'C:\\Windows' }
       })
-    ).not.toContain('ORCA_PANE_KEY')
+    ).not.toContain('ORCAVIP_PANE_KEY')
     // Drive-root SystemRoot (D:\ -> D:/System32/WindowsPowerShell/v1.0/powershell.exe) encoded fallbacks.
     const driveRootPs = encodePs(
       psBody(`${spHooks}\\claude-hook.cmd`, { fallback: '{}', drain: true })
@@ -388,18 +388,18 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       buildWindowsNativeHookGuard(`${devHooks}\\orca-agent-hook.exe`, 'claude', {
         SystemRoot: 'C:\\Windows'
       })?.args
-    ).not.toContain('ORCA_PANE_KEY')
+    ).not.toContain('ORCAVIP_PANE_KEY')
     expect(
       Buffer.from(
         wrapWindowsPowerShellEncodedCommand('exit 0').split('-EncodedCommand ')[1],
         'base64'
       ).toString('utf16le')
-    ).not.toContain('ORCA_PANE_KEY')
+    ).not.toContain('ORCAVIP_PANE_KEY')
   })
 
   it('preserves user-edited v-next lookalikes and stays linear on malformed inputs', () => {
-    const devHooks = 'C:\\Users\\dev\\.orca\\agent-hooks'
-    const spHooks = 'C:\\Users\\Alice Smith\\.orca\\agent-hooks'
+    const devHooks = 'C:\\Users\\dev\\.orcavip\\orcavip-hooks'
+    const spHooks = 'C:\\Users\\Alice Smith\\.orcavip\\orcavip-hooks'
     const mClaude = createManagedCommandMatcher('claude-hook.cmd')
     const mCursor = isCursorManagedCommand
     const mGrok = createManagedCommandMatcher('grok-hook.cmd')
@@ -528,7 +528,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       )
     ).toBe(false)
     const agyAltConfig = {
-      'orca-status': {
+      'orcavip-status': {
         PostAgent: [
           { bash: agyAltCmd, args: ['mine'] },
           { bash: agyAltCmd, Args: ['mine'] },
@@ -537,7 +537,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       }
     }
     expect(removeInstalledConfig(agyAltConfig)).toBe(true)
-    expect(agyAltConfig['orca-status'].PostAgent).toEqual([
+    expect(agyAltConfig['orcavip-status'].PostAgent).toEqual([
       { bash: agyAltCmd, args: ['mine'] },
       { bash: agyAltCmd, Args: ['mine'] }
     ])
@@ -580,7 +580,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const kiroWithArgs = {
       hooks: [
         {
-          name: 'orca-agent-status-agentSpawn',
+          name: 'orcavip-agent-status-agentSpawn',
           trigger: 'agentSpawn',
           action: {
             type: 'command',
@@ -593,7 +593,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     expect(removeManagedKiroHooks(kiroWithArgs, getKiroManagedCommandMatcher())).toEqual(
       kiroWithArgs
     )
-    const extExe = [{ command: 'C:\\Tools\\agent-hooks\\orca-agent-hook.exe', args: ['claude'] }]
+    const extExe = [{ command: 'C:\\Tools\\orcavip-hooks\\orca-agent-hook.exe', args: ['claude'] }]
     expect(removeManagedCommands(extExe, mClaude)).toHaveLength(1)
     const badNat = `/d /v:off /c 2>nul ${devHooks}\\orca-agent-hook.exe claude || (echo {}& exit 0)`
     expect(parseWindowsNativeHookGuard('X:\\Tools\\cmd.exe', badNat.split(' '))).toBeNull()
@@ -607,7 +607,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const psCopMis = copB(copEnv, 'SessionStart')
     const psCopLeg = copB(copEnv)
     const psCopDup = copB(`${copEnv}${copEnv}`, 'Stop')
-    const psJc = psBody('C:\\Users\\B %B\\.orca\\agent-hooks\\jcode-hook.cmd')
+    const psJc = psBody('C:\\Users\\B %B\\.orcavip\\orcavip-hooks\\jcode-hook.cmd')
     const psAgy = psBody(`${spHooks}\\antigravity-pre-tool-use.cmd`)
     const snWrap = `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & ${encodePs(psSn)}"`
     const qWrap = `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} (echo {}& exit 0)) & ${encodePs(psCop)}"`
@@ -647,14 +647,14 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       [
         rt.replace('case "${HOME-}" in ', 'case "${HOME-}" in /custom) echo user ;; '),
         rt.replace(
-          '/bin/sh "${HOME-}/.orca/agent-hooks/claude-hook.sh"',
-          '/bin/sh "/custom/agent-hooks/claude-hook.sh"'
+          '/bin/sh "${HOME-}/.orcavip/orcavip-hooks/claude-hook.sh"',
+          '/bin/sh "/custom/orcavip-hooks/claude-hook.sh"'
         ),
         rt.replace(
-          '[ -f "${HOME-}/.orca/agent-hooks/claude-hook.sh" ]',
-          '[ -f "/custom/agent-hooks/claude-hook.sh" ]'
+          '[ -f "${HOME-}/.orcavip/orcavip-hooks/claude-hook.sh" ]',
+          '[ -f "/custom/orcavip-hooks/claude-hook.sh" ]'
         ),
-        `${rt.slice(0, rt.lastIndexOf(' ;; *) ') + 7)}if ${'[ -n "${HOME-}" ]; then /agent-hooks/claude-hook.sh; elif '.repeat(2000)}bad; then bad; fi ;; esac; fi`,
+        `${rt.slice(0, rt.lastIndexOf(' ;; *) ') + 7)}if ${'[ -n "${HOME-}" ]; then /orcavip-hooks/claude-hook.sh; elif '.repeat(2000)}bad; then bad; fi ;; esac; fi`,
         `${rt.slice(0, rt.indexOf('; else ', rt.indexOf('-EncodedCommand ')) + 7)}${rt.slice(rt.indexOf('; fi; else '))}`
       ].some(mClaude)
     ).toBe(false)

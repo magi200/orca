@@ -307,7 +307,7 @@ describe('capturePtyTreeMemoryAtIncident', () => {
     })
   })
 
-  it('leaves out chat ids, and programs that are not under Orca', async () => {
+  it('leaves out chat ids, and programs that are not under OrcaVIP', async () => {
     const mod = await samplerWithAgents(
       [300],
       [proc(200, 1, 'pwsh', 1), proc(300, 1, 'claude', 1), proc(900, 1, 'private-app', 999)]

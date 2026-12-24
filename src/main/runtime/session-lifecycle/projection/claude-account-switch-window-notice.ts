@@ -11,7 +11,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import { claudeHostAccountSwitch } from './claude-host-account-switch'
 import { OrcaRuntimeWithClaudeRunningPaneAccountMove } from './claude-running-pane-account-move'
 
-/** After an Orca restart each read asks the terminal's provider for its screen. */
+/** After an OrcaVIP restart each read asks the terminal's provider for its screen. */
 const PROMPT_READ_CONCURRENCY = 4
 
 export abstract class OrcaRuntimeWithClaudeAccountSwitchWindowNotice extends OrcaRuntimeWithClaudeRunningPaneAccountMove {

@@ -64,8 +64,8 @@ export function botIdleItemsNote(
   const fix = `start the work, set Waiting with what wakes you, or set Needs you. If an agent already running in a terminal is doing it, hand it over with \`worker-start --terminal <handle> --item ${itemArg} --spec '...'\` so it counts.`
   const text =
     fresh.length === 1
-      ? `[Orca: Item ${fresh[0]} is In progress but nothing is running for it: ${fix}]`
-      : `[Orca: Items ${fresh.join(', ')} are In progress but nothing is running for them: ${fix}]`
+      ? `[OrcaVIP: Item ${fresh[0]} is In progress but nothing is running for it: ${fix}]`
+      : `[OrcaVIP: Items ${fresh.join(', ')} are In progress but nothing is running for them: ${fix}]`
   const next = new Map([...said, ...own.map((item) => [item.number, item.key] as const)])
   // Keep the longest suffix that fits the persisted context key.
   let suffix = ''

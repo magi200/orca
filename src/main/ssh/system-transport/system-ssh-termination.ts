@@ -27,7 +27,7 @@ const awaitingSnapshot = new Set<ChildProcess>()
 const windowsProxySweeps = new Set<Promise<void>>()
 let exitHookInstalled = false
 
-// Orca can exit before a pending snapshot resolves; never drop the SIGTERM it owes.
+// OrcaVIP can exit before a pending snapshot resolves; never drop the SIGTERM it owes.
 function sigtermAwaitingSnapshotOnExit(): void {
   for (const proc of awaitingSnapshot) {
     killProcess(proc)
@@ -35,7 +35,7 @@ function sigtermAwaitingSnapshotOnExit(): void {
 }
 
 /**
- * SIGTERM an Orca-owned system ssh. OpenSSH installs its SIGTERM handler only when the session starts, so a signal death
+ * SIGTERM an OrcaVIP-owned system ssh. OpenSSH installs its SIGTERM handler only when the session starts, so a signal death
  * during connect/auth skips ssh_kill_proxy_command and orphans the ProxyCommand/ProxyJump child. Snapshot ssh's
  * descendants first and hang them up only after such a death: a handled exit already cleaned up, and a ControlPersist
  * master's proxy stays this ssh's child.
@@ -87,7 +87,7 @@ export function signalSystemSsh(proc: ChildProcess): boolean {
   return proc.kill('SIGTERM')
 }
 
-/** Orca must not exit first: each sweep's ssh is already dead, so nothing else would end its proxy. */
+/** OrcaVIP must not exit first: each sweep's ssh is already dead, so nothing else would end its proxy. */
 export function pendingSystemSshProxySweeps(): Promise<void>[] {
   return [...windowsProxySweeps]
 }

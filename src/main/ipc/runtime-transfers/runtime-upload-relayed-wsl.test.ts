@@ -112,7 +112,7 @@ function request(id = environmentId) {
       modifiedAtMs: stat.mtimeMs
     },
     worktree: 'id:wt',
-    relativePath: '.orca/drops/.photo.png.upload',
+    relativePath: '.orcavip/drops/.photo.png.upload',
     expectedEnvironmentPairingRevision: 3
   }
 }
@@ -142,7 +142,7 @@ describe('an upload to a WSL host relayed through a paired machine', () => {
         method: 'files.writeBase64Chunk',
         params: expect.objectContaining({
           contentBase64: Buffer.from('png bytes').toString('base64'),
-          relativePath: '.orca/drops/.photo.png.upload',
+          relativePath: '.orcavip/drops/.photo.png.upload',
           append: false
         }),
         envelope: { executionHost: 'runtime:wsl%3AUbuntu', personAsked: true },
@@ -201,7 +201,7 @@ describe('an upload to a WSL host relayed through a paired machine', () => {
     expect(relayed.map(({ method }) => method)).toEqual(['files.delete', 'files.delete'])
     for (const call of relayed) {
       expect(call).toMatchObject({
-        params: { relativePath: '.orca/drops/.photo.png.upload', recursive: false },
+        params: { relativePath: '.orcavip/drops/.photo.png.upload', recursive: false },
         envelope: { executionHost: 'runtime:wsl%3AUbuntu' },
         send: { idlePassive: true }
       })
