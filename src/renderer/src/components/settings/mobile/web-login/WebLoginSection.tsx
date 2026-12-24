@@ -5,7 +5,7 @@ import type {
   WebLoginSettingsView
 } from '../../../../../../shared/web-login/web-login-contract'
 import { Button } from '../../../ui/button'
-import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
+import { SettingsRow, SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
 import { useWebLoginSettings } from './use-web-login-settings'
 import { WebLoginAccountFields } from './WebLoginAccountFields'
 import { WebLoginAddressForm } from './WebLoginAddressForm'
@@ -29,6 +29,7 @@ export function WebLoginSection({
 }: {
   api: NonNullable<typeof window.api.webLogin>
 }): React.JSX.Element | null {
+  const [triesReset, setTriesReset] = useState(false)
   const { view, change, signOut } = useWebLoginSettings(api)
   const [vietnamese, setVietnamese] = useState(() => /^vi\b/i.test(navigator.language))
   const [switchProblem, setSwitchProblem] = useState<WebLoginSettingsProblem | null>(null)
@@ -67,6 +68,11 @@ export function WebLoginSection({
         text={text}
         save={async (password) => explain(await change(api.setPassword(password)))}
       />
+      {view.secretsProtected ? null : (
+        <p role="alert" className="text-xs text-destructive">
+          {text('unprotected')}
+        </p>
+      )}
       <WebLoginAuthenticator
         ready={view.hasAuthenticator}
         text={text}
@@ -87,6 +93,53 @@ export function WebLoginSection({
         }
         note={<WebLoginStatus view={view} problem={explain(switchProblem)} text={text} />}
       />
+      {view.enabled ? (
+        <SettingsRow
+          label={text('offAndOutLabel')}
+          description={text('offAndOutHint')}
+          control={
+            <Button
+              type="button"
+              variant="ghost-destructive"
+              size="sm"
+              onClick={() => void change(api.turnOffAndSignOutAll()).then(setSwitchProblem)}
+            >
+              {text('offAndOut')}
+            </Button>
+          }
+        />
+      ) : null}
+      {view.enabled ? (
+        <SettingsRow
+          label={text('tries')}
+          description={text(triesReset ? 'triesDone' : 'triesHint')}
+          control={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void api.resetTries().then(() => setTriesReset(true))}
+            >
+              {text('triesReset')}
+            </Button>
+          }
+        />
+      ) : null}
+      {view.leftoversOn.length > 0 ? (
+        <div role="status" className="flex items-start justify-between gap-4">
+          <p className="text-xs text-foreground">
+            {text('leftovers', view.leftoversOn.join(', '))}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void change(api.forgetLeftovers())}
+          >
+            {text('leftoversDone')}
+          </Button>
+        </div>
+      ) : null}
       <WebLoginDevices
         sessions={view.sessions}
         text={text}
