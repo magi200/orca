@@ -1,35 +1,73 @@
 name: Prove the published update
 
-# Run by hand after a release: the release before it must find, download and install the new one from GitHub.
+# Run by hand after a release: an earlier build must find, download and install the newest release from GitHub.
 on:
   workflow_dispatch:
     inputs:
       from:
-        description: Release that is installed first, for example v1.4.322
+        description: What is installed first, a release (v1.4.322) or the ID of the run that built it
+        required: true
+        type: string
+      official_tag:
+        description: Official Orca release beside it
         required: true
         type: string
 
 permissions:
   contents: read
+  actions: read
 
 env:
   ORCA_BACKGROUND_LAUNCH: '1'
 
 jobs:
   update:
+    name: ${{ matrix.name }}
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Everything kept, sign-in off
+            script: ./scripts/prove-install-over.ps1 -SignIn off
+          - name: Everything kept, sign-in on
+            script: ./scripts/prove-install-over.ps1 -SignIn on
+          - name: By hand, beside a running official Orca
+            script: ./scripts/prove-published-clicks.ps1
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - shell: pwsh
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - shell: bash
         run: |
-          gh release download $env:FROM --repo $env:GITHUB_REPOSITORY -p orcavip-windows-setup.exe -D previous
-          if ($LASTEXITCODE) { exit 1 }
-          $tag = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
-          $version = node -e "import('./scripts/revision.mjs').then((m) => console.log(m.versionOf(process.argv[1])))" $tag
-          ./scripts/prove-published.ps1 -PreviousInstaller previous/orcavip-windows-setup.exe -Version $version
+          if [[ "$FROM" == v* ]]; then
+            gh release download "$FROM" --repo "$GITHUB_REPOSITORY" -p orcavip-windows-setup.exe -p latest.yml -D previous
+          else
+            gh run download "$FROM" --repo "$GITHUB_REPOSITORY" -n windows -D previous
+          fi
+          gh release download "$TAG" --repo stablyai/orca -p orca-windows-setup.exe -D official
+          npm install --global --silent @anthropic-ai/claude-code @openai/codex
         env:
           GH_TOKEN: ${{ github.token }}
           FROM: ${{ inputs.from }}
+          TAG: ${{ inputs.official_tag }}
+      - shell: pwsh
+        run: |
+          (Get-FileHash previous/orcavip-windows-setup.exe -Algorithm SHA512).Hash
+          $tag = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name
+          $version = node -e "import('./scripts/revision.mjs').then((m) => console.log(m.versionOf(process.argv[1])))" $tag
+          ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -PreviousInstaller previous/orcavip-windows-setup.exe -Published $version
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 14

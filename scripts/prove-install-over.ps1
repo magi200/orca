@@ -1,13 +1,13 @@
 # The owner's own case: OrcaVIP in use, then a newer build. A higher version arrives through the app's own updater;
-# the same version is installed by hand and put back afterwards.
-param([string]$OfficialInstaller, [string]$VipInstaller, [string]$PreviousInstaller, [ValidateSet('off', 'on')][string]$SignIn = 'off')
+# the same version is installed by hand and put back afterwards. With -Published, GitHub itself offers that version.
+param([string]$OfficialInstaller, [string]$VipInstaller, [string]$Published, [string]$PreviousInstaller, [ValidateSet('off', 'on')][string]$SignIn = 'off')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/windows-app.ps1"
 . "$PSScriptRoot/belongings.ps1"
 . "$PSScriptRoot/release-page.ps1"
-$VipInstaller = (Resolve-Path $VipInstaller).Path
+if (-not $Published) { $VipInstaller = (Resolve-Path $VipInstaller).Path }
 $PreviousInstaller = (Resolve-Path $PreviousInstaller).Path
-$version = Get-InstallerVersion $VipInstaller
+$version = if ($Published) { $Published } else { Get-InstallerVersion $VipInstaller }
 $previousVersion = Get-InstallerVersion $PreviousInstaller
 $updates = $version -ne $previousVersion
 $shots = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\shots").FullName
@@ -79,11 +79,13 @@ Invoke-SignIn 'note'
 
 if ($updates) {
   Step "OrcaVIP $previousVersion updates itself to $version"
-  Initialize-ReleasePage
-  $page = Start-ReleasePage 'orcavip-windows-setup.exe' $VipInstaller $version
+  if (-not $Published) {
+    Initialize-ReleasePage
+    $page = Start-ReleasePage 'orcavip-windows-setup.exe' $VipInstaller $version
+  }
   Start-App $OrcaVip -Seconds 20 | Out-Null
   Update-OrcaVip $version
-  Stop-Process $page -Force
+  if (-not $Published) { Stop-Process $page -Force }
   # It started itself again without the debugging port.
   Close-Window
 } else {

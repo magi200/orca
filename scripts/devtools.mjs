@@ -28,11 +28,11 @@ export async function evaluate(port, expression) {
   throw last
 }
 
-/** Clicks what shows exactly this text, as a finger would: the page sees a real pointer. */
+/** Clicks what shows (or, for an icon, is named) exactly this text, as a finger would: the page sees a real pointer. */
 export async function tap(port, text, seconds = 20) {
   const spot = await until(`"${text}" on the page`, () => evaluate(port, `(() => {
     const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-    const found = []
+    const found = [...document.querySelectorAll(${JSON.stringify(`[aria-label=${JSON.stringify(text)}]`)})]
     while (words.nextNode()) if (words.currentNode.data.trim() === ${JSON.stringify(text)}) found.push(words.currentNode.parentElement)
     for (const element of found.reverse()) {
       const { left, right } = element.getBoundingClientRect()

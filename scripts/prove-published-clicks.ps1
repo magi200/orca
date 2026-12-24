@@ -1,0 +1,52 @@
+# The published update by hand, with official Orca at work beside it: only OrcaVIP may close and start again.
+param([string]$OfficialInstaller, [string]$PreviousInstaller, [string]$Published)
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/windows-app.ps1"
+. "$PSScriptRoot/belongings.ps1"
+# As on a real PC, with its window in front.
+Remove-Item Env:ORCA_BACKGROUND_LAUNCH
+$shots = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\shots").FullName
+function Invoke-Clicks([string]$Part, [string]$Start) {
+  node "$PSScriptRoot/click-update.mjs" $Part $Published $shots $Start | Out-Host
+  if ($LASTEXITCODE) { throw "Clicking failed: $Part" }
+}
+function Get-Asar($App) { (Get-FileHash (Join-Path (Get-AppExe $App).DirectoryName 'resources\app.asar')).Hash }
+
+Step 'Both apps installed and running'
+Install-App (Resolve-Path $OfficialInstaller).Path
+Install-App (Resolve-Path $PreviousInstaller).Path
+Assert-App $OrcaVip
+$main = Start-App $OfficialOrca -Seconds 25
+$daemons = @(Get-Process orca-terminal-daemon -ErrorAction SilentlyContinue).Id
+$asar = Get-Asar $OfficialOrca
+$officialVersion = Get-AppVersion $OfficialOrca
+
+Step 'The offer'
+$start = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+Start-App $OrcaVip -Seconds 1 | Out-Null
+Invoke-Clicks 'offer' $start
+
+Step 'Starting it again without updating'
+Stop-App $OrcaVip
+Start-App $OrcaVip -Seconds 5 | Out-Null
+Invoke-Clicks 'quiet'
+
+Step 'The update'
+$old = @(Get-AppProcesses $OrcaVip).Id
+$asked = Get-Date
+Invoke-Clicks 'install'
+$deadline = (Get-Date).AddMinutes(6)
+do {
+  Start-Sleep -Seconds 1
+  $new = @(Get-AppProcesses $OrcaVip | Where-Object { $_.Id -notin $old -and $_.MainWindowHandle -ne 0 })
+} until ($new -or (Get-Date) -gt $deadline)
+Check ([bool]$new) "OrcaVIP opened its window again by itself, $([int]((Get-Date) - $asked).TotalSeconds) s after the click"
+Start-Sleep -Seconds 20
+Assert-App $OrcaVip $Published
+
+Step 'Official Orca meanwhile'
+$still = Get-Process -Id $main -ErrorAction SilentlyContinue
+Check ($still -and $still.StartTime -lt $asked) "The same official Orca is still running (process $main)"
+Check (-not ($daemons | Where-Object { -not (Get-Process -Id $_ -ErrorAction SilentlyContinue) })) "Its terminal service too ($($daemons.Count))"
+Check ((Get-Asar $OfficialOrca) -eq $asar -and (Get-AppVersion $OfficialOrca) -eq $officialVersion) "Its program is unchanged ($officialVersion)"
+Complete-Proof

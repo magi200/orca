@@ -20,7 +20,7 @@ function Update-OrcaVip([string]$Version) {
   Set-Content $planted 'an installer replaces this folder'
   $asked = Get-Date
   node "$PSScriptRoot/drive-update.mjs" $Version | Out-Host
-  if ($LASTEXITCODE) { Get-Content "$env:RUNNER_TEMP\page-orcavip-windows-setup.exe.txt" | Out-Host; throw 'The update did not install' }
+  if ($LASTEXITCODE) { Get-Content "$env:RUNNER_TEMP\page-orcavip-windows-setup.exe.txt" -ErrorAction SilentlyContinue | Out-Host; throw 'The update did not install' }
   $deadline = (Get-Date).AddMinutes(6)
   do {
     Start-Sleep -Seconds 5
