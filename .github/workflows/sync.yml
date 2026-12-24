@@ -153,7 +153,7 @@ jobs:
         run: pnpm tc:node && pnpm tc:web && pnpm tc:cli && pnpm --dir mobile typecheck
       - name: Tests of the renamed parts
         run: >-
-          pnpm test --maxWorkers=4 src/main/cli src/main/startup src/main/claude/agent-view
+          pnpm test --maxWorkers=4 src/main/cli src/main/startup src/main/claude/agent-view src/main/web-login
           src/cli/runtime/profile src/cli/orchestration/recovery/runtime-compatibility.test.ts
 
   template:
