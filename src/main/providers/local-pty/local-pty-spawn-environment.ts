@@ -17,7 +17,7 @@ import type { LocalPtyProviderOptions } from './local-pty-provider-types'
 import type { PtySpawnOptions } from '../pty/provider-contract'
 import { stripInheritedAgentSessionEnv } from '../../../shared/agent-launch/startup/parent-agent-session-env'
 
-/** Pane ownership must be fresh even when Orca itself was launched inside an agent. */
+/** Pane ownership must be fresh even when OrcaVIP itself was launched inside an agent. */
 export function buildLocalPtySpawnEnvironment(args: {
   id: string
   spawn: PtySpawnOptions
@@ -68,7 +68,7 @@ export function buildInheritedLocalPtyEnvironment(
     TERM_PROGRAM: 'Orca',
     // TUIs gate features on version; plain-node/test launches lack the app version.
     TERM_PROGRAM_VERSION: process.env.ORCA_APP_VERSION ?? '0.0.0-dev',
-    // supports-hyperlinks rejects Orca by name despite xterm supporting OSC 8; force support.
+    // supports-hyperlinks rejects OrcaVIP by name despite xterm supporting OSC 8; force support.
     FORCE_HYPERLINK: '1'
   } satisfies Record<string, string>
   if (explicitEnv?.[ORCA_IMAGE_PROTOCOL_ENV] === undefined) {

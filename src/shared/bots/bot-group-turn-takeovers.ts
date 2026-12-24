@@ -46,7 +46,7 @@ export type BotGroupTurnStretch = {
   continuedBy?: string
   /** Steered into a turn its opener keeps: only that turn's row, for whether it still works. */
   openerKeepsTurn?: true
-  /** Orca is carrying on an answer that had ended, so its saved end no longer holds. */
+  /** OrcaVIP is carrying on an answer that had ended, so its saved end no longer holds. */
   carryingOn?: true
 }
 
@@ -112,7 +112,7 @@ export function takeoverStretch(
   }
 }
 
-/** A cut answer carried on in Orca's own later turn: that turn's end, without the failure it got past. */
+/** A cut answer carried on in OrcaVIP's own later turn: that turn's end, without the failure it got past. */
 export function carriedOnStretch(
   cut: BotGroupTurnStretch,
   rows: readonly AgentJournalRenderItem[]

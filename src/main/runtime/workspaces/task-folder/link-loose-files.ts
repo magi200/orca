@@ -44,7 +44,7 @@ async function looseFiles(root: string, taskRoot: string): Promise<string[]> {
     }
     for (const entry of entries) {
       const file = path.join(dir, entry.name)
-      if (entry.isDirectory() && entry.name.toLowerCase() !== '.orca') {
+      if (entry.isDirectory() && entry.name.toLowerCase() !== '.orcavip') {
         pending.push(file)
       } else if (entry.isFile()) {
         files.push(file)
@@ -92,7 +92,7 @@ export async function linkLooseFiles(
       if (
         memberPaths.has(relativePath) ||
         parents.has(relativePath) ||
-        ['.orca-task-folder.json', '.orca'].includes(entry.name.toLowerCase())
+        ['.orca-task-folder.json', '.orcavip'].includes(entry.name.toLowerCase())
       ) {
         continue
       }

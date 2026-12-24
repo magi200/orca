@@ -39,7 +39,7 @@ export type MobileDesktopRelayHostListing = {
   stoppedOnDesktop?: true
   /** This desktop's own WSL host, not connected here (yet unconfirmed stopped). */
   unavailableOnDesktop?: true
-  /** This desktop's own WSL host, stopped idle by Orca: only a person's call wakes it. */
+  /** This desktop's own WSL host, stopped idle by OrcaVIP: only a person's call wakes it. */
   idleOnDesktop?: true
 }
 
@@ -48,7 +48,7 @@ export type MobileDesktopRelayCallOptions = {
   signal?: AbortSignal
   timeoutMs?: number
   expected?: Pick<MobileDesktopRelayHostListing, 'pairingRevision' | 'runtimeId'>
-  /** This desktop's own read (a cache refresh), not a client's: it never wakes a WSL host Orca
+  /** This desktop's own read (a cache refresh), not a client's: it never wakes a WSL host OrcaVIP
    *  stopped idle, nor counts as use of it (E9). */
   background?: boolean
   /** Who a refusal is worded for, when a link's own client is not a phone. Wording only. */
@@ -69,7 +69,7 @@ export type MobileDesktopRelayHosts = {
     environmentId: string,
     openingMethod?: string,
     signal?: AbortSignal,
-    /** Its client tagged the opening request a poll: it never wakes a WSL host Orca stopped idle. */
+    /** Its client tagged the opening request a poll: it never wakes a WSL host OrcaVIP stopped idle. */
     openingBackground?: boolean,
     /** Who a refusal is worded for: `computer` is a paired desktop/web client, not a phone. */
     audience?: RelayedClientAudience

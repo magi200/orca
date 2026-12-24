@@ -242,7 +242,7 @@ export async function sendBotItemMail(
       type: 'status',
       subject: mail.subject,
       body: expired.size
-        ? `${delivered.body}\n\n[Orca: Some of the owner's attachments expired before delivery.]`
+        ? `${delivered.body}\n\n[OrcaVIP: Some of the owner's attachments expired before delivery.]`
         : delivered.body,
       payload,
       orcaAuthored: 'item-mail'
@@ -251,7 +251,7 @@ export async function sendBotItemMail(
     runtime.notifyMessageArrived(to, 'status')
   }
   // Only mailed asks show in the chat; comments and status moves stay in the item's Activity, and
-  // Orca's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
+  // OrcaVIP's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
   const actor = leadActor(bot.id, owed.changes)
   const by = actor?.kind === 'orca' ? null : noteBy(runtime, bot, actor)
   if (

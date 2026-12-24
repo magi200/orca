@@ -1,4 +1,4 @@
-// Who may make a bot leave a thread, as Orca marks each delivery: a person who can ask the
+// Who may make a bot leave a thread, as OrcaVIP marks each delivery: a person who can ask the
 // bot, writing in that very thread.
 import { DISCORD_WORKSPACE } from '../../shared/connector-bot-discord-contract'
 import {
@@ -57,7 +57,7 @@ export function isTelegramGroupThread({ source, externalId }: ThreadKey): boolea
 type Asker = Parameters<typeof askedInThread>[0]
 
 /** Whether a person who can ask the bot wrote it, in the thread `conversation` names:
- *  never another app, nor an Orca bot writing for someone, nor a DM. */
+ *  never another app, nor an OrcaVIP bot writing for someone, nor a DM. */
 export function askedInThread(
   asker: {
     role: string
@@ -94,7 +94,7 @@ export function askedInThread(
 }
 
 /** A delivery's mark that its turn may leave the bot's thread: only when a person who can ask
- *  the bot there wrote every message of its batch, as Orca found when it delivered it. */
+ *  the bot there wrote every message of its batch, as OrcaVIP found when it delivered it. */
 export function leaveEligibleBatch(
   link: LeaveThreadConversation & { bot?: unknown },
   head: Asker | undefined,

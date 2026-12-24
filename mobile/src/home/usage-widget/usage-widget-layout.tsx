@@ -32,7 +32,7 @@ function UsageWidgetLayout(
 ) {
   'widget'
   // English only: without saved props there is no translated copy to show.
-  const FALLBACK_NOTE = 'Open Orca to load usage'
+  const FALLBACK_NOTE = 'Open OrcaVIP to load usage'
   const fill = frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topLeading' })
   // Before the app's first write or after a props change (USAGE_WIDGET_PROPS_VERSION), a plain note
   // instead of an error; a widget without a URL opens the app when tapped.

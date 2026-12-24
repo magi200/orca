@@ -67,7 +67,7 @@ export function MobileGoogleSetupCard({
     blocker: setup.blocker,
     fontScale
   }
-  // Ordered by the copy number Orca wrote, so scrolling older history in never moves the buttons.
+  // Ordered by the copy number OrcaVIP wrote, so scrolling older history in never moves the buttons.
   const newest = isNewestGoogleSetupCard(run, card)
   if (!newest && (card.card === 'account' || card.card === 'services')) {
     return line(fallback)

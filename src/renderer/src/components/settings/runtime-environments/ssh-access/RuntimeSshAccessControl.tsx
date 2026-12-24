@@ -12,7 +12,7 @@ import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
 import { HostCombobox } from '../../../host-picker/HostCombobox'
 
-const DEFAULT_REMOTE_PORT = '6768'
+const DEFAULT_REMOTE_PORT = '6868'
 
 type RuntimeSshAccessControlProps = {
   api: Pick<ManagedOrcadPreloadApi, 'linkSshAccess' | 'unlinkSshAccess'>

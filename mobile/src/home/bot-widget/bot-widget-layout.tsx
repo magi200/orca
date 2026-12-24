@@ -22,7 +22,7 @@ function BotWidgetLayout(
 ) {
   'widget'
   // English only: before the app's first write there is no translated copy to show.
-  const UNLOADED = 'Open Orca to load your bots.'
+  const UNLOADED = 'Open OrcaVIP to load your bots.'
   const fill = frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topLeading' })
   const bots = props?.v === 1 ? props.bots : []
   const palette = props?.palettes?.[environment.colorScheme === 'light' ? 'light' : 'dark']

@@ -17,7 +17,7 @@ function verdict(overrides: Partial<SessionConnectionVerdictInputs> = {}): Conne
       state: 'reconnecting',
       reconnectAttempts: 5,
       lastConnectedAt: NOW - 5 * 60_000,
-      endpoint: 'ws://100.101.102.103:6768',
+      endpoint: 'ws://100.101.102.103:6868',
       hostName: 'Work laptop',
       pendingPath: null,
       pairingRejected: false,
