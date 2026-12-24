@@ -19,7 +19,7 @@ const STATUS_BAR_USAGE_PROVIDERS: ReadonlySet<string> = new Set<StatusBarUsagePr
   'mistral-vibe'
 ])
 
-/** User-defined footer usage text. Empty `template` means Orca's built-in rendering. */
+/** User-defined footer usage text. Empty `template` means OrcaVIP's built-in rendering. */
 export type StatusBarUsageFormat = {
   template: string
   /** Per-provider templates that win over `template`; absent providers fall back to it. */

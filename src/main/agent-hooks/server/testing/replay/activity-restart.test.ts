@@ -32,7 +32,7 @@ it.each(['codex', 'qoder'] as const)(
       before.flushStatusPersistSync()
       before.stop()
 
-      const spool = join(userDataPath, 'agent-hooks', 'spool')
+      const spool = join(userDataPath, 'orcavip-hooks', 'spool')
       mkdirSync(spool, { recursive: true })
       const event = buildBody({
         hook_event_name: 'SessionStart',
