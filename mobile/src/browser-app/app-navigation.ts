@@ -153,11 +153,9 @@ function pushHost(
     console.warn('[browser-app] no such screen', hrefs.at(-1))
     return false
   }
-  container.dispatch({
-    type: 'PUSH',
-    target,
-    payload: { name: 'h', params: {}, state }
-  } as Parameters<Container['dispatch']>[0])
+  const push = { type: 'PUSH', target, payload: { name: 'h', params: {}, state } }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stack router reads `state` off a PUSH payload (its own linking sends the same shape); only the public type leaves it out.
+  container.dispatch(push as Parameters<Container['dispatch']>[0])
   return true
 }
 

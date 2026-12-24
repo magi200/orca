@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
-import { getMobilePalette } from '../../theme/mobile-theme'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { attachPullToRefresh, type PullToRefresh } from '../pull-to-refresh'
 
 /** react-native-web's own is an empty box around the list; this one pulls as UIRefreshControl does. */
@@ -25,7 +25,8 @@ export default function RefreshControl({
   useEffect(() => {
     latest.current = { onRefresh, enabled }
   })
-  const color = tintColor ?? getMobilePalette().textSecondary
+  const { textSecondary } = useMobileColors()
+  const color = tintColor ?? textSecondary
   useEffect(() => {
     const node = box.current
     const list = node instanceof HTMLElement ? node.lastElementChild : null

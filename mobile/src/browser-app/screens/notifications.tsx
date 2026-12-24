@@ -4,7 +4,7 @@ import type { NotificationSettingsOperations } from '../../settings/notification
 import { SettingsNote, SettingsScreen } from '../../settings/settings-screen-frame'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { setRemotePushEnabled } from '../stand-ins/push-registration'
-import { webAppCopy } from '../web-app-copy'
+import { useWebAppCopy } from '../web-app-copy'
 import { askForPush, isPushOn, pushMissing, pushPermission } from '../web-push-settings'
 
 const operations: NotificationSettingsOperations = {
@@ -19,6 +19,7 @@ const operations: NotificationSettingsOperations = {
 }
 
 export default function BrowserNotificationsRoute() {
+  const webAppCopy = useWebAppCopy()
   const t = useMobileTranslation()
   const router = useRouter()
   const missing = pushMissing()

@@ -9,7 +9,7 @@ import { takePastedPairingCode } from '../../pairing/pasted-pairing-code'
 import { SettingsNote, SettingsScreen, SettingsSection } from '../../settings/settings-screen-frame'
 import { appSession, checkSession } from '../app-session'
 import { listAgain, removedComputers, syncComputers } from '../computer-list'
-import { webAppCopy } from '../web-app-copy'
+import { useWebAppCopy } from '../web-app-copy'
 
 export default function AddComputerRoute() {
   return appSession().login ? <OfferedComputers /> : <PairWithLink />
@@ -17,6 +17,7 @@ export default function AddComputerRoute() {
 
 /** Signed in, the PC says which computers there are; this brings back ones removed on this device. */
 function OfferedComputers() {
+  const webAppCopy = useWebAppCopy()
   const router = useRouter()
   const [removed, setRemoved] = useState<Awaited<ReturnType<typeof removedComputers>>>([])
   const refresh = useCallback(async () => {
@@ -51,6 +52,7 @@ function OfferedComputers() {
 }
 
 function PairWithLink() {
+  const webAppCopy = useWebAppCopy()
   const router = useRouter()
   const [pasted] = useState(takePastedPairingCode)
   const [asking, setAsking] = useState(false)

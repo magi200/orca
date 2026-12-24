@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -67,6 +68,22 @@ export default function BrowserRootLayout() {
   )
 }
 
+function onceReady(
+  container: ReturnType<typeof useNavigationContainerRef>,
+  run: () => void
+): () => void {
+  let done = false
+  const check = () => {
+    if (!done && container.isReady()) {
+      done = true
+      run()
+    }
+  }
+  const stop = container.addListener('state', check)
+  check()
+  return stop
+}
+
 /** Puts the screen the address names over Home, then lifts the launch cover once it is drawn. */
 function LaunchScreen(): null {
   const app = useAppNavigator()
@@ -75,27 +92,14 @@ function LaunchScreen(): null {
     publishAppNavigator(app)
     return () => publishAppNavigator(null)
   }, [app])
-  useEffect(() => {
-    const open = () => {
-      const href = launchHref()
-      if (href !== null) {
-        app.open(href)
-      }
-      void launchPlaceReady().then(uncoverApp)
+  const openLaunchHref = useEffectEvent(() => {
+    const href = launchHref()
+    if (href !== null) {
+      app.open(href)
     }
-    if (container.isReady()) {
-      open()
-      return
-    }
-    const stop = container.addListener('state', () => {
-      if (container.isReady()) {
-        stop()
-        open()
-      }
-    })
-    return stop
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- one launch, one screen
-  }, [])
+    void launchPlaceReady().then(uncoverApp)
+  })
+  useEffect(() => onceReady(container, openLaunchHref), [container])
   return null
 }
 

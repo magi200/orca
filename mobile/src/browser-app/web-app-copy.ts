@@ -1,4 +1,4 @@
-import { getUiIntlLocale } from '../i18n/ui-intl-locale'
+import { useMobileUiLocale } from '../i18n/use-mobile-translation'
 
 // Not in the shared catalogs: only this private build shows these. Vietnamese is for builds that carry it.
 const COPY = {
@@ -47,7 +47,7 @@ const COPY = {
   checkAgain: ['Check again', 'Kiểm tra lại']
 } as const
 
-export function webAppCopy(key: keyof typeof COPY): string {
-  const [en, vi] = COPY[key]
-  return getUiIntlLocale().startsWith('vi') ? vi : en
+export function useWebAppCopy(): (key: keyof typeof COPY) => string {
+  const vietnamese = useMobileUiLocale().startsWith('vi')
+  return (key) => COPY[key][vietnamese ? 1 : 0]
 }

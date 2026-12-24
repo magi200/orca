@@ -4,9 +4,10 @@ import { ListRow } from '../../components/list/ListGroup'
 import { ConfirmModal } from '../../components/sheets/ConfirmModal'
 import { SettingsNote, SettingsScreen, SettingsSection } from '../../settings/settings-screen-frame'
 import { appSession, signOutHere } from '../app-session'
-import { webAppCopy } from '../web-app-copy'
+import { useWebAppCopy } from '../web-app-copy'
 
 export default function BrowserAccountRoute() {
+  const webAppCopy = useWebAppCopy()
   const router = useRouter()
   const { login } = appSession()
   const [asking, setAsking] = useState(false)

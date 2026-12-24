@@ -3,9 +3,10 @@ import { Linking } from 'react-native'
 import { useRouter } from 'expo-router'
 import SettingsMenuScreen from '../../settings/settings-menu-screen'
 import { appSession } from '../app-session'
-import { webAppCopy } from '../web-app-copy'
+import { useWebAppCopy } from '../web-app-copy'
 
 export default function BrowserSettingsRoute() {
+  const webAppCopy = useWebAppCopy()
   const router = useRouter()
   const { login } = appSession()
   return (
