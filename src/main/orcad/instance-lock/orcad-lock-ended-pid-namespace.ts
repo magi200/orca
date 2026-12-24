@@ -210,10 +210,10 @@ export function sameBootForeignNamespaceRefusal(
   if (ended) {
     return {
       refusal:
-        'Its PID namespace ended on this boot (the WSL distro restarted). OrcaVIP reclaims it when the ' +
-        'OrcaVIP app next connects to this distro as a WSL host. A hand-started `orca serve` or an SSH ' +
-        'connection into this distro does not; for those, connect once from the OrcaVIP app, or delete ' +
-        'the lock once you are sure nothing runs OrcaVIP for this profile.'
+        'Its PID namespace ended on this boot (the WSL distro restarted). Orca reclaims it when the ' +
+        'Orca app next connects to this distro as a WSL host. A hand-started `orca serve` or an SSH ' +
+        'connection into this distro does not; for those, connect once from the Orca app, or delete ' +
+        'the lock once you are sure nothing runs Orca for this profile.'
     }
   }
   return isSameBootForeignLinuxPidNamespace(holder, self, platform)

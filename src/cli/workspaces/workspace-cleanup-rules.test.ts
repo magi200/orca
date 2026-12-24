@@ -121,7 +121,7 @@ describe('workspace cleanup rules CLI', () => {
     const t = await runCli(CMD, async () =>
       reply({ workspaceCleanupPolicy: FIVE, workspaceDir: '/private' })
     )
-    expect(t).toContain('bot-workspaces: unsupported (update OrcaVIP on this host)')
+    expect(t).toContain('bot-workspaces: unsupported (update Orca on this host)')
     expect(t).toContain('inactive: off; after 45 day(s); archive')
     expect(t).toContain('keep-when: any-local-files')
     expect(t).not.toContain('/private')

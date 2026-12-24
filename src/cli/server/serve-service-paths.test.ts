@@ -14,7 +14,7 @@ describe.skipIf(process.platform !== 'linux')('serve systemd unit paths', () => 
   const deps: ServeServiceDeps = {
     platform: 'linux',
     env: {
-      ORCAVIP_USER_DATA_PATH: '/tmp/orca-test-profile',
+      ORCA_USER_DATA_PATH: '/tmp/orca-test-profile',
       XDG_CONFIG_HOME: '/tmp/orca-shell-config',
       XDG_RUNTIME_DIR: '/tmp/orca-runtime'
     },

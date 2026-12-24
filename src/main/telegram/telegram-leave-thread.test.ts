@@ -381,7 +381,7 @@ describe('TelegramHostService leave-thread end-to-end', () => {
     })
     await store.flushPendingOrThrowAsync()
 
-    // Leave topic -> OrcaVIP posts THREAD_LEFT_LINE to topic 42.
+    // Leave topic -> Orca posts THREAD_LEFT_LINE to topic 42.
     expect(await leaveRpc(scoutTopicId, 2001)).toEqual({ ok: true })
     lines.post({ source: 'telegram', externalId: scoutTopicId, sessionId: 'sess-scout' }, 2001)
     await vi.waitFor(() =>

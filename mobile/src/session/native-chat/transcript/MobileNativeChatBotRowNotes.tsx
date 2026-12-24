@@ -9,7 +9,7 @@ import { MOBILE_NATIVE_CHAT_GAP } from './projection/mobile-native-chat-row-gaps
 import { nativeChatNoticeCopy } from './notices/native-chat-notice-copy'
 import { useThemedStyles } from '../../../theme/themed-styles'
 
-/** OrcaVIP's first turn to a bot it just created, which the owner never typed. */
+/** Orca's first turn to a bot it just created, which the owner never typed. */
 export function MobileNativeChatBotCreatedRow({
   rowId,
   fontScale
@@ -26,7 +26,7 @@ export function MobileNativeChatBotCreatedRow({
   )
 }
 
-/** OrcaVIP's turn handing the bot a workspace: a divider naming it; any goal follows as the owner's words. */
+/** Orca's turn handing the bot a workspace: a divider naming it; any goal follows as the owner's words. */
 export function MobileNativeChatTookOverRow({
   rowId,
   workspace,

@@ -28,13 +28,13 @@ export const HERMES_CLIENT_ENV_PASSTHROUGH: readonly string[] = [
   ORCA_STRUCTURED_SESSION_ENV,
   'ORCA_CLI_COMMAND',
   'ORCA_CLI_BIN_DIR',
-  'ORCAVIP_USER_DATA_PATH',
+  'ORCA_USER_DATA_PATH',
   'ORCA_TAB_ID',
   'ORCA_WORKSPACE_ID',
   'ORCA_WORKTREE_ID',
-  'ORCAVIP_AGENT_HOOK_ENDPOINT',
-  'ORCAVIP_AGENT_HOOK_ENV',
-  'ORCAVIP_AGENT_HOOK_VERSION'
+  'ORCA_AGENT_HOOK_ENDPOINT',
+  'ORCA_AGENT_HOOK_ENV',
+  'ORCA_AGENT_HOOK_VERSION'
 ]
 
 export type ConfigParseResult =
@@ -205,7 +205,7 @@ export function getConfigEnablement(config: HermesConfig): {
   }
 }
 
-/** A named profile's passthrough, refreshed only while the user keeps orcavip-status enabled there; a
+/** A named profile's passthrough, refreshed only while the user keeps orca-status enabled there; a
  *  profile Hermes runs (`wanted`) also gets it enabled unless the user disabled it. Null skips the profile. */
 export function refreshProfileOrcaStatusContent(
   content: string | null,

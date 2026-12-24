@@ -1,4 +1,4 @@
-// A note OrcaVIP writes into a conversation: its clients show it, its agent is never sent it.
+// A note Orca writes into a conversation: its clients show it, its agent is never sent it.
 
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
@@ -64,7 +64,7 @@ function reasonText(
       )
 }
 
-/** Writes one OrcaVIP switch notice per cut identity, revising in place only when text changes. */
+/** Writes one Orca switch notice per cut identity, revising in place only when text changes. */
 export function createAutomaticSwitchNoteWriter(
   host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
   isOpen: (id: string) => boolean,

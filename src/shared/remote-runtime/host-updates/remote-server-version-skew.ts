@@ -6,7 +6,7 @@ function compareUpstreamVersions(left: string, right: string): number {
   return compareAppVersions(upstreamVersionOf(left), upstreamVersionOf(right))
 }
 
-/** Whether the remote host runs an older OrcaVIP version than this client. */
+/** Whether the remote host runs an older Orca version than this client. */
 export function isRemoteServerOlderThanClientVersion(
   hostVersion: string | null | undefined,
   clientVersion: string | null | undefined
