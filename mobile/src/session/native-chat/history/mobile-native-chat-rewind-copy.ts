@@ -36,18 +36,18 @@ const copy = {
   'outcome-unknown': (t) =>
     t(
       'chat.rewind.outcomeUnknown',
-      "OrcaVIP couldn't confirm whether the conversation went back to an earlier message. It checks before your next message is sent."
+      "Orca couldn't confirm whether the conversation went back to an earlier message. It checks before your next message is sent."
     ),
   refused: (t) =>
     t(
       'chat.rewind.refused',
-      "OrcaVIP couldn't go back to this message. Check the conversation before continuing."
+      "Orca couldn't go back to this message. Check the conversation before continuing."
     ),
   unavailable: (t) => t('chat.rewind.unavailable', 'Wait for the chat to finish connecting.'),
   'returned-unknown': (t) =>
     t(
       'chat.rewind.outcomeUnknownReturned',
-      "OrcaVIP couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and OrcaVIP checks the conversation before your next message is sent."
+      "Orca couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Orca checks the conversation before your next message is sent."
     ),
   timeout: (t) =>
     t(
@@ -74,7 +74,7 @@ const copy = {
   'file-restore-failed': (t) =>
     t(
       'chat.rewind.fileRestoreFailed',
-      'OrcaVIP could not restore the workspace files for this message. Nothing was changed.'
+      'Orca could not restore the workspace files for this message. Nothing was changed.'
     ),
   'files-restore-failed-after-rewind': (t) =>
     t(

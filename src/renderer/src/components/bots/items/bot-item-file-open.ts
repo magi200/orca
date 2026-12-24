@@ -1,4 +1,4 @@
-// An item's file link uses OrcaVIP's standard file-link action popover, confined to its bot's folder:
+// An item's file link uses Orca's standard file-link action popover, confined to its bot's folder:
 // a bot wrote the path, so unlike a chat link a click is no grant to read elsewhere or open a folder.
 // In a group's panel it opens beside the room, as the room's chat links do, not in the bot's own chat.
 import type { MouseEvent as ReactMouseEvent } from 'react'

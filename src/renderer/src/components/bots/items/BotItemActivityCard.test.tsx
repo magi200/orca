@@ -10,7 +10,7 @@ import { BotItemActivityList } from './BotItemActivityList'
 afterEach(cleanup)
 
 const agent = { kind: 'bot', botId: fixtureCos.id, chatId: 'chat-home' } as const
-it("shows OrcaVIP's own status move as a plain row, not an avatar card", () => {
+it("shows Orca's own status move as a plain row, not an avatar card", () => {
   const move: BotItemEvent = {
     id: 'o1',
     kind: 'status',
@@ -27,11 +27,11 @@ it("shows OrcaVIP's own status move as a plain row, not an avatar card", () => {
       />
     </TooltipProvider>
   )
-  expect(screen.getByText('OrcaVIP').parentElement?.textContent).toBe('OrcaVIP moved this to Waiting')
+  expect(screen.getByText('Orca').parentElement?.textContent).toBe('Orca moved this to Waiting')
   expect(container.querySelector('[data-item-activity-card]')).toBeNull()
 })
 
-it('hides the sender header on OrcaVIP-authored comments while keeping person and agent headers', () => {
+it('hides the sender header on Orca-authored comments while keeping person and agent headers', () => {
   const at = new Date(2026, 11, 10, 4, 39).getTime()
   const events: BotItemEvent[] = [
     {
@@ -84,8 +84,8 @@ it('hides the sender header on OrcaVIP-authored comments while keeping person an
   for (const orcaCard of [checkBackCard, statusNoteCard]) {
     expect(orcaCard?.querySelector('b')).toBeNull()
     expect(orcaCard?.querySelector('[aria-hidden]')).toBeNull()
-    expect(orcaCard?.textContent).not.toContain('OrcaVIP')
-    expect(orcaCard?.getAttribute('aria-label')).not.toContain('OrcaVIP')
+    expect(orcaCard?.textContent).not.toContain('Orca')
+    expect(orcaCard?.getAttribute('aria-label')).not.toContain('Orca')
     expect(orcaCard?.querySelector('time')).not.toBeNull()
   }
   expect(checkBackCard?.textContent).toContain(

@@ -10,6 +10,7 @@ import {
 import { useWindowDimensions, View } from 'react-native'
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { Navigator, useNavigationContainerRef } from 'expo-router'
+import { BotLinkRouter } from '../../bots/BotLinkRouter'
 import { useFollowDeviceUiLocale } from '../../i18n/use-follow-device-ui-locale'
 import { SideRailProvider } from '../../layout/side-rail'
 import { SideSafeArea } from '../../layout/side-safe-area'
@@ -55,6 +56,7 @@ export default function BrowserRootLayout() {
                   <ScreenStack depth={1} animated kindOf={kindOf} />
                 </Navigator>
               </SideSafeArea>
+              <BotLinkRouter />
             </SideRailProvider>
           </BrowserSafeArea>
           <LaunchPlaceRestore stored={storedLaunchPlace} />

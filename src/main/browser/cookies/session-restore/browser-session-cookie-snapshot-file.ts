@@ -102,7 +102,7 @@ type SessionCookieSnapshotReadOutcome =
   | { ok: false; reason: SessionCookieSnapshotUnreadReason }
 
 /**
- * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later OrcaVIP
+ * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later Orca
  * can read those bytes, so live cookies may replace them. `{ ok: false, reason }` means a file that
  * might read on a later launch (an I/O error, a newer format, mixed/unusable rows, or a locked
  * keychain): keep it intact for a later retry.

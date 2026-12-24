@@ -79,9 +79,7 @@ function isNativePackage(name) {
 
 function handledModules() {
   const phone = new Map()
-  for (const places of PHONE_MODULES) {
-    const known = [places].flat()
-    const stem = known.find((place) => sourceFile(join(mobileDir, place))) ?? known[0]
+  for (const stem of PHONE_MODULES) {
     phone.set(
       join(mobileDir, stem),
       mustExist(sourceFile(join(mobileDir, stem)), `the phone app no longer has ${stem}`)

@@ -1,4 +1,4 @@
-// The signed-in account's linked Slack, GitHub and Linear people in OrcaVIP Cloud.
+// The signed-in account's linked Slack, GitHub and Linear people in Orca Cloud.
 import { z } from 'zod'
 import { CONNECTOR_PATHS } from '../../shared/connectors/connector-cloud-contract'
 import {

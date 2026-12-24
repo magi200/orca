@@ -84,8 +84,7 @@ export const STAND_IN_MODULES = {
   'src/notifications/push-registration': 'push-registration'
 }
 
-/** Files where the browser app needs the phone's own version, not the one for a page inside the phone app.
- *  A list names every place upstream has kept the file; the first one there is used. */
+/** Files where the browser app needs the phone's own version, not the one for a page inside the phone app. */
 export const PHONE_MODULES = [
   'src/host-catalog/host-store',
   'src/host-catalog/host-connection-history',
@@ -94,7 +93,7 @@ export const PHONE_MODULES = [
   'src/host-credentials/host-device-token-store',
   'src/host-descriptors/host-app-version-store',
   'src/host-descriptors/host-descriptor-persistence',
-  ['src/bots/kept-server-bot-store', 'src/bots/hosts/kept-server-bot-store']
+  'src/bots/kept-server-bot-store'
 ]
 
 /** Files whose `Platform.OS === 'web'` stands for "a page inside the phone app", which is wrong here. */

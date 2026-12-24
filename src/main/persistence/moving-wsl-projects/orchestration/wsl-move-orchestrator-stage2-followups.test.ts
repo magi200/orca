@@ -1,5 +1,5 @@
 // The away re-check survives timer steps that learn nothing, backs off while the distro's state
-// stays unreadable, and a forever-park an older build stored from OrcaVIP's own attempts is told of
+// stays unreadable, and a forever-park an older build stored from Orca's own attempts is told of
 // once Stage 2 runs for the distro, never one the user's own move reached.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { wslMoveJournalKey } from '../../../../shared/wsl-move/wsl-move-cutover'
@@ -180,7 +180,7 @@ describe("Stage 2's away re-check and stored parks", () => {
     { state: { kind: 'parked', reason: 'declined' } },
     { state: { kind: 'parked', reason: 'manifest-too-large' }, answer: { choice: 'not-asked' } },
     { state: { kind: 'parked', reason: 'attempts-exhausted' }, attempts: 3, userAsked: true },
-    // No attempt of OrcaVIP's own spent: the user's Retry (which resets attempts) parked it.
+    // No attempt of Orca's own spent: the user's Retry (which resets attempts) parked it.
     { state: { kind: 'parked', reason: 'manifest-too-large' }, attempts: 0 },
     { state: { kind: 'parked', reason: 'path-conflict' }, attempts: 0 }
   ])(
@@ -214,9 +214,9 @@ describe("Stage 2's away re-check and stored parks", () => {
     paused: true
   } as const
 
-  it('marks told a forever-park the user’s own move reached, so no restart reads it as OrcaVIP’s', async () => {
+  it('marks told a forever-park the user’s own move reached, so no restart reads it as Orca’s', async () => {
     vi.mocked(ports.start).mockResolvedValue(pathConflict)
-    // Attempts OrcaVIP's own moves spent earlier stay on a park the user's move reaches.
+    // Attempts Orca's own moves spent earlier stay on a park the user's move reaches.
     const o = startWith(record({ attempts: 2 }))
     await o.trigger('Ubuntu', 'user')
     const parked = o.list()[0]
@@ -227,7 +227,7 @@ describe("Stage 2's away re-check and stored parks", () => {
     expect(restarted.list()[0]?.notice).toBeUndefined()
   })
 
-  it('tells nothing after a Retry parks and OrcaVIP restarts', async () => {
+  it('tells nothing after a Retry parks and Orca restarts', async () => {
     const o = startWith(
       record({
         state: { kind: 'parked', reason: 'attempts-exhausted' },

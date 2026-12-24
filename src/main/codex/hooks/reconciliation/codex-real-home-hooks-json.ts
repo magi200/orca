@@ -39,7 +39,7 @@ function getRealHomeHookStateDir(userDataPath: string): string {
 
 export class HooksJsonChangedError extends Error {
   constructor() {
-    super('Codex hooks.json changed since OrcaVIP read it')
+    super('Codex hooks.json changed since Orca read it')
     this.name = 'HooksJsonChangedError'
   }
 }
@@ -53,12 +53,12 @@ export function readRealHomeHooksFileProblem(): { detail: string; unparsable: bo
   return isAddableHooksFile(config)
     ? null
     : {
-        detail: `OrcaVIP cannot add its hook to ${hooksJsonPath}, so OrcaVIP shows no status for ~/.codex`,
+        detail: `Orca cannot add its hook to ${hooksJsonPath}, so Orca shows no status for ~/.codex`,
         unparsable: unparsable === true
       }
 }
 
-// Reject shapes Codex skips so adding OrcaVIP hooks cannot clobber unsupported user data.
+// Reject shapes Codex skips so adding Orca hooks cannot clobber unsupported user data.
 export function isAddableHooksFile(config: HooksConfig | null): config is HooksConfig {
   return (
     config !== null &&
