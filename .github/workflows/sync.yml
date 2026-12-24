@@ -259,6 +259,25 @@ jobs:
         env:
           VERSION: ${{ needs.plan.outputs.version }}
 
+  # A release attests its own files in publish.
+  attest:
+    needs: [plan, windows, windows-smoke]
+    if: inputs.mode == 'build-only' && !inputs.pc_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: assets
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: assets/*
+
   ios:
     needs: [plan, compose]
     if: ${{ !inputs.pc_only }}
@@ -403,7 +422,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   outcome:
-    needs: [plan, compose, checks, template, windows, windows-smoke, ios, publish, testflight, keepalive]
+    needs: [plan, compose, checks, template, windows, windows-smoke, attest, ios, publish, testflight, keepalive]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

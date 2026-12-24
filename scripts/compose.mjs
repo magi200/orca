@@ -62,9 +62,20 @@ const patches = [
   ...config.extraBranches.filter((extra) => extra.enabled).flatMap(branchCommits)
 ]
 
+// Such a patch grew out of a pull request but holds more, so a person has to fit the two together.
+for (const { commit, id } of patches) {
+  const shipped = trailer(commit, 'Based-On-PR').find(shippedUpstream)
+  if (!shipped) continue
+  const subject = git('log', '-1', '--format=%s', commit)
+  report.conflict = { id, commit, subject, files: [], shipped }
+  saveReport()
+  console.error(`::error::${tag} contains upstream #${shipped}, which patch "${id}" was based on`)
+  process.exit(1)
+}
+
 for (const { commit, id } of patches) {
   const subject = git('log', '-1', '--format=%s', commit)
-  const [pull] = trailer(commit, 'Upstream-PR')
+  const [pull] = [...trailer(commit, 'Upstream-PR'), ...trailer(commit, 'Based-On-PR')]
   const [head] = trailer(commit, 'Upstream-PR-Head')
   const entry = { id, commit, subject, pull, head }
   const pulls = [...trailer(commit, 'Upstream-PR'), ...trailer(commit, 'Also-Merged-By')]

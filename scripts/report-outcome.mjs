@@ -48,7 +48,9 @@ const key = plan.key ?? ''
 const attempts = conflict ? 99 : previous?.key === key ? (previous.attempts ?? 0) + 1 : 1
 const live = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? 'none yet'
 
-const cause = conflict
+const cause = conflict?.shipped
+  ? `Upstream now has its own version of the patch \`${conflict.id}\` (${conflict.subject}): stablyai/orca pull ${conflict.shipped} is part of \`${plan.tag}\`.\n\nThis will not fix itself. Fit the patch to upstream's version, or drop its commit, as described in the README ("When a patch conflicts").`
+  : conflict
   ? `The patch \`${conflict.id}\` (${conflict.subject}) no longer applies. Files in conflict:\n\n${conflict.files.map((file) => `- \`${file}\``).join('\n')}\n\nThis will not fix itself. Move the patch stack onto \`${plan.tag}\` as described in the README ("When a patch conflicts").`
   : `Failed: ${failed.map((name) => `\`${name}\``).join(', ')}. The same version is tried up to 6 times, an hour apart, then waits for a new upstream version, a changed patch or a manual run.`
 const headline = {

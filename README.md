@@ -34,13 +34,14 @@ Private-Patch: <short id>
 Upstream-PR: <number>        (if it is also an upstream pull request)
 Upstream-PR-Head: <commit>   (the pull request commit this patch was made from)
 Also-Merged-By: <number>     (another pull request that contains it)
+Based-On-PR: <number>        (it grew out of this pull request but holds more)
 ```
 
-The stack is every commit from the tip down to the first one without `Private-Patch`. A patch is left out when its pull request is merged *and* inside the release being built, or when applying it changes nothing.
+The stack is every commit from the tip down to the first one without `Private-Patch`. A patch is left out when its pull request is merged *and* inside the release being built, or when applying it changes nothing. A patch with `Based-On-PR` is never left out: once that pull request is inside a release, nothing is published and the issue asks for the two to be fitted together. Remove the trailer when that is done.
 
 **Another branch**, such as the Vietnamese phone translation on `private/vietnamese`, is an entry in [`stack.json`](stack.json). While `enabled` is `true`, its commits ahead of upstream `main` go on top of the stack. Its `gapReport` script lists phone text that upstream added or changed since it was translated; the list goes into the issue and never blocks a release. An entry with `topOnly` takes only that branch's top commits carrying a `Private-Patch` trailer; `private/vietnamese-widgets` uses it because it needs both the widgets and the translation. Turn both Vietnamese entries off together.
 
-A changed patch ships with the next upstream release. To get it sooner, run the workflow in `build-only` mode and install the files from the run page. The updater cannot offer a second build of the same version.
+A changed patch ships with the next upstream release. To get it sooner, run the workflow in `build-only` mode and install the files from the run page, which are attested like a release. The updater cannot offer a second build of the same version.
 
 ### When a patch conflicts
 

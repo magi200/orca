@@ -5,6 +5,8 @@ $ErrorActionPreference = 'Stop'
 Write-Host "Installer signature: $((Get-AuthenticodeSignature $Installer).Status)"
 Install-Orca $Installer
 Assert-Orca $Version $Owner
-Start-Orca
+Start-Orca -Arguments '--remote-debugging-port=9333'
+node "$PSScriptRoot/smoke-phone-page.mjs"
+if ($LASTEXITCODE) { throw 'The installed app does not serve a working phone page' }
 Get-ChildItem "$env:APPDATA\orca" | Select-Object Name, Length | Format-Table | Out-String | Write-Host
 Stop-Orca
