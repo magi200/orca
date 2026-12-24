@@ -111,6 +111,14 @@ Check ($LASTEXITCODE -eq 0) '/mobile-web on 6868 works and pairs as before'
 Close-Window
 Compare-Belongings $OfficialOrca $official (Get-Belongings $OfficialOrca) -When 'After installing and using the new build'
 
+Step 'The computer paired before, which runs another version'
+Start-App $OfficialOrca -Seconds 20 | Out-Null
+Start-App $OrcaVip -Seconds 20 | Out-Null
+$theirs = Invoke-Cli $OrcaVip 'repo', 'list', '--environment', 'official'
+Check ($theirs.ok -eq $true) "OrcaVIP $version reads from it (Orca $(Get-AppVersion $OfficialOrca)) $(if (-not $theirs.ok) { $theirs | ConvertTo-Json -Depth 6 -Compress })"
+Close-Window
+Stop-App $OfficialOrca
+
 # An older version may not open newer data, so only a build of the same version is put back.
 if ($updates) { Complete-Proof; exit 0 }
 
