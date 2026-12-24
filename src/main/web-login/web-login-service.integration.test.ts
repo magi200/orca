@@ -176,7 +176,14 @@ it.each([
     for (let index = 0; index < 288; index++) {
       dial(index)
     }
-    await vi.waitFor(() => expect(dialled).toBe(1_500), { timeout: 5_000 })
+    // Every dial answered: the system's own short queue of new connections is not what this is about.
+    await vi.waitFor(
+      () => {
+        expect(dialled).toBe(1_500)
+        expect([...flood].filter((socket) => socket.connecting)).toEqual([])
+      },
+      { timeout: 10_000 }
+    )
 
     const state = await site.send('GET', '/web-login/state', { cookie: browser.cookie })
     expect(state.status).toBe(200)
