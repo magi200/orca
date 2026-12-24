@@ -132,7 +132,7 @@ function workspaceFor(hostId: string, worktreeId: string): Workspace {
       closedTabs: new Set(),
       editedTabs: new Set(),
       omittedText: new Set(),
-      row: durableDraftRow(durableDraftRowKey('chat', worktreeId, ''), {
+      row: durableDraftRow(durableDraftRowKey(hostId, 'chat', worktreeId, ''), {
         backend: () => deviceStoreBackend(created, legacyKey),
         snapshot: () => snapshot(created),
         saved: () => {

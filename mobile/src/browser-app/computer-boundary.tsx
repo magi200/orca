@@ -1,6 +1,14 @@
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode
+} from 'react'
 import { View } from 'react-native'
-import { loadHosts } from '../host-catalog/host-store'
+import { useRouter } from 'expo-router'
+import { loadHostCatalog, loadHosts } from '../host-catalog/host-store'
 import { publishPageHostProfile } from '../mobile-web-shell/bridge/page-lifecycle/page-host-profile'
 import { publishPageDeviceStore } from '../mobile-web-shell/bridge/page-storage/page-device-store'
 import { useRouteShown } from '../navigation/route-shown'
@@ -9,6 +17,8 @@ import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { RpcClientProvider } from '../transport/connection/client-context.web'
 import { useHostClient } from '../transport/connection/host-client-hooks'
 import { RememberAppClients } from './app-clients'
+import { createComputersStore } from './computers-store'
+import { processDeviceStore } from './stand-ins/device-store'
 import { computerPage, computerRenames, type ComputerPage } from './computer-pages'
 
 /** Everything under it talks to one computer, over the connection the app already holds to it. */
@@ -26,6 +36,17 @@ export function ComputerBoundary({
   const { client } = useHostClient(hostId)
   const renames = useSyncExternalStore(computerRenames.subscribe, computerRenames.read)
   const [opened, setOpened] = useState<ComputerPage | null>(null)
+  const router = useRouter()
+
+  // An old link or a notification can name a computer that is gone; its screen would stay blank.
+  const leaveForHome = useEffectEvent(() => router.dismissTo('/'))
+  useEffect(() => {
+    void loadHostCatalog().then((catalog) => {
+      if (!catalog.some(({ id }) => id === hostId)) {
+        leaveForHome()
+      }
+    })
+  }, [hostId])
 
   useEffect(() => {
     if (!client) {
@@ -75,7 +96,7 @@ const addressOnScreen = (hostId: string) =>
     : `/h/${encodeURIComponent(hostId)}`
 
 function publishComputer({ store, profile }: ComputerPage): void {
-  publishPageDeviceStore(store)
+  publishPageDeviceStore(createComputersStore(processDeviceStore(), store))
   publishPageHostProfile(profile)
 }
 

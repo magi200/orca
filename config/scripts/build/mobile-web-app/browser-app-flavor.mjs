@@ -143,6 +143,9 @@ const browserAppPlugin = {
         if (stem.endsWith(`exports${sep}RefreshControl`)) {
           return { path: sourceFile(join(standInDir, 'RefreshControl')) }
         }
+        if (args.path === './ModalPortal' && args.resolveDir.endsWith(`exports${sep}Modal`)) {
+          return { path: sourceFile(join(standInDir, 'ModalPortal')) }
+        }
         return undefined
       }
       const name = PACKAGE_NAME.exec(args.path)?.[1]
