@@ -111,7 +111,7 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       '<json> is an array of 2 to 64 touch points, or {"points":[...]}; one point alone is rejected.',
       'Each point is {"type":"begin"|"move"|"end","x":<0..1>,"y":<0..1>}, top-left origin.',
-      'Send begin, then any move points, then end. Orca paces the points; there is no delay field.',
+      'Send begin, then any move points, then end. OrcaVIP paces the points; there is no delay field.',
       'iOS only: an optional integer "edge" marks a system edge gesture (0 none, 1 left, 2 top, 3 bottom, 4 right).'
     ],
     examples: [
@@ -227,7 +227,7 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
     valueFlags: ['tab'],
     positionalArgs: ['tab'],
     notes: [
-      'Works like closing the tab in Orca: unless someone else still watches the session, it ends and a device Orca booted shuts down.',
+      'Works like closing the tab in OrcaVIP: unless someone else still watches the session, it ends and a device OrcaVIP booted shuts down.',
       'If any of the tabs is pinned, nothing is closed (tab_pinned).'
     ]
   },

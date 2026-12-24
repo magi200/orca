@@ -52,7 +52,7 @@ async function ompSays(reply: string): Promise<unknown> {
 it.each([
   [
     'Unknown model: provider/picked',
-    'OMP can’t use this chat’s model, so Scout stopped. The bot’s owner can pick another model in Orca.'
+    'OMP can’t use this chat’s model, so Scout stopped. The bot’s owner can pick another model in OrcaVIP.'
   ],
   ['', 'OMP ran into an error, so Scout stopped. Send again to retry.'],
   [
@@ -90,7 +90,7 @@ const LISTED = {
   ]
 }
 const GONE =
-  'Antigravity can’t use this chat’s model, so Scout stopped. The bot’s owner can pick another model in Orca.'
+  'Antigravity can’t use this chat’s model, so Scout stopped. The bot’s owner can pick another model in OrcaVIP.'
 const GENERAL = 'Antigravity ran into an error, so Scout stopped. Send again to retry.'
 
 it.each([
@@ -127,7 +127,7 @@ it('gives the sentence when Claude says the model is not found', () => {
     message: { content: [{ type: 'text', text: 'There is an issue with the selected model.' }] }
   })
   expect(told(row?.failure, 'claude')).toBe(
-    'Claude can’t use this chat’s model, so Scout stopped. The bot’s owner can pick another model in Orca.'
+    'Claude can’t use this chat’s model, so Scout stopped. The bot’s owner can pick another model in OrcaVIP.'
   )
 })
 
@@ -152,7 +152,7 @@ it('gives the sentence when Codex says the model is not found', () => {
     () => {}
   )
   expect(told(failures[0], 'codex')).toBe(
-    'Codex can’t use this chat’s model, so Scout stopped. The bot’s owner can pick another model in Orca.'
+    'Codex can’t use this chat’s model, so Scout stopped. The bot’s owner can pick another model in OrcaVIP.'
   )
 })
 

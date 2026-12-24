@@ -209,11 +209,11 @@ export async function materializePlainFolderTaskFolder(args: {
         failure === 'cross-device'
           ? translate(
               'newWorkspace.looseFilesAcrossDrives',
-              'Orca couldn’t link some files outside Git across drives. Open them in the project folder or create a workspace on the same drive as the project.'
+              'OrcaVIP couldn’t link some files outside Git across drives. Open them in the project folder or create a workspace on the same drive as the project.'
             )
           : translate(
               'newWorkspace.looseFilesUnavailable',
-              'Orca couldn’t link some files outside Git to this workspace. Open them in the project folder.'
+              'OrcaVIP couldn’t link some files outside Git to this workspace. Open them in the project folder.'
             )
       )
     }

@@ -92,7 +92,7 @@ async function runOne(
       return { migrationId, outcome: 'resuming', store: 'journal', detail: errorMessage(error) }
     }
   }
-  // Past the commit Orca's Git for Windows owns the project, so it must follow its worktrees. A
+  // Past the commit OrcaVIP's Git for Windows owns the project, so it must follow its worktrees. A
   // failed link is retried at the next startup and never holds back the stores.
   if (
     record.worktreeLinks?.length &&

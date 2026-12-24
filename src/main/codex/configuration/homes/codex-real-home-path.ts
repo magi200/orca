@@ -18,7 +18,7 @@ export function hasCustomCodexHomeOverride(
   const normalizedOrcaCodexHome = orcaCodexHome
     ? normalizePathForComparison(orcaCodexHome, platform)
     : undefined
-  // Custom native homes need ownership tracking before Orca can safely mutate and clean them.
+  // Custom native homes need ownership tracking before OrcaVIP can safely mutate and clean them.
   return Boolean(
     normalizedCodexHome &&
     normalizedCodexHome !== normalizedOrcaCodexHome &&

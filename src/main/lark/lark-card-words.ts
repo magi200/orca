@@ -1,4 +1,4 @@
-// Orca's own words on a card, in each language Orca and Feishu/Lark share: Lark shows a reader theirs.
+// OrcaVIP's own words on a card, in each language OrcaVIP and Feishu/Lark share: Lark shows a reader theirs.
 import { englishTranslate } from '../../shared/i18n/english-translate'
 import { formatNativeChatDuration } from '../../shared/native-chat/transcript/turns/native-chat-duration'
 
@@ -42,7 +42,7 @@ const TRADITIONAL_CHINESE: Words = {
   hoursMinutesSeconds: '{{hours}} 小時 {{minutes}} 分 {{seconds}} 秒'
 }
 
-// The same words as Orca's window (src/renderer/src/i18n/locales). Feishu/Lark has no Turkish.
+// The same words as OrcaVIP's window (src/renderer/src/i18n/locales). Feishu/Lark has no Turkish.
 const WORDS: Record<string, Words> = {
   en_us: ENGLISH,
   zh_cn: {

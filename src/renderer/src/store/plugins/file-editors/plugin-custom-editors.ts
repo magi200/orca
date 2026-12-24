@@ -46,7 +46,7 @@ export function collectActivePluginCustomEditors(
     )
 }
 
-/** Editors that open this file, `default` priority first. A plugin never opens an Orca-core file
+/** Editors that open this file, `default` priority first. A plugin never opens an OrcaVIP-core file
  *  type by default, so there its editors are only offered. Defaults go by match, as syntaxes do
  *  (an exact name, then the longest extension), then by plugin key, not list order. */
 export function customEditorsForFile(

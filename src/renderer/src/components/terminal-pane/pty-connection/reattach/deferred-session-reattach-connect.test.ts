@@ -242,7 +242,7 @@ describe('deferred dead-session reattach admission and live-replacement attach',
     expect(wakeHibernated).not.toHaveBeenCalled()
   })
 
-  it('starts a held agent pane whose listed terminal ended while Orca was closed (#79786)', async () => {
+  it('starts a held agent pane whose listed terminal ended while OrcaVIP was closed (#79786)', async () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only serializer IPC is read by startDeferredSessionReattach.
     globalThis.window = {
       api: {

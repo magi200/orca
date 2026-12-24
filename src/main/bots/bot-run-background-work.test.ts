@@ -179,7 +179,7 @@ function createRunHarness(provider: 'claude' | 'codex' | 'acp' = 'claude') {
       frame(bgToolUse(`a-${id}-1`, `toolu_${id}`, 'Bash', { command: id, run_in_background: true }))
       frame(taskStarted(`bash_${id}`, `toolu_${id}`, 'local_bash'))
     },
-    /** Orca restarts while the agent keeps running: only the journal survives. */
+    /** OrcaVIP restarts while the agent keeps running: only the journal survives. */
     restartOrca: async (openTaskIds: string[]) => {
       await statusFeed.drainChildWork(sessionId)
       statusFeed.forget(sessionId)
@@ -490,7 +490,7 @@ describe('automation runs with late Claude background work', () => {
 
   it.each([
     { name: 'as launched', restart: false },
-    { name: 'after Orca restarts before the run', restart: true }
+    { name: 'after OrcaVIP restarts before the run', restart: true }
   ])('ignores background work that was live before its turn, $name', async ({ restart }) => {
     const h = createRunHarness()
     h.openUserTurn('person-msg-1', 'Start the long build', 'u-person-1')
@@ -528,7 +528,7 @@ describe('automation runs with late Claude background work', () => {
     )
   })
 
-  it('holds for its own command when Orca restarts before the journal has the start', async () => {
+  it('holds for its own command when OrcaVIP restarts before the journal has the start', async () => {
     const h = createRunHarness()
     await h.restartOrca(['bash_own'])
 
@@ -550,7 +550,7 @@ describe('automation runs with late Claude background work', () => {
     expect(run.ended).toEqual({ outcome: 'success', message: 'All checks passed.' })
   })
 
-  it('waits to the limit for earlier work when Orca restarts during the run', async () => {
+  it('waits to the limit for earlier work when OrcaVIP restarts during the run', async () => {
     vi.useFakeTimers()
     let awake = 0
     const h = createRunHarness()
@@ -577,7 +577,7 @@ describe('automation runs with late Claude background work', () => {
   })
 
   it.each([
-    { name: 'started again, after Orca restarts', finished: true, restart: true, calls: 0 },
+    { name: 'started again, after OrcaVIP restarts', finished: true, restart: true, calls: 0 },
     { name: 'started again, after 520 more calls', finished: true, restart: false, calls: 520 },
     { name: 'messaged while still working', finished: false, restart: false, calls: 0 },
     { name: 'left to a follow-up to start again', finished: true, later: true, calls: 0 }

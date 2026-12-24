@@ -55,6 +55,6 @@ export function larkProblem(live: LarkAppRuntimeState | undefined, hasClient: bo
     return { dead: true, text }
   }
   return {
-    text: `${service} messages from ${place} do not arrive right now; Orca keeps retrying. Sending may still work.`
+    text: `${service} messages from ${place} do not arrive right now; OrcaVIP keeps retrying. Sending may still work.`
   }
 }

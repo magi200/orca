@@ -284,7 +284,7 @@ function linearCommentChangeUnconfirmed(
   const readBack = `orca linear issue ${issue} --comments --workspace ${workspaceId} --json`
   return linearError(
     'linear_write_unconfirmed',
-    `Linear may have applied the comment ${verb}, but Orca could not confirm it.`,
+    `Linear may have applied the comment ${verb}, but OrcaVIP could not confirm it.`,
     {
       workspaceId,
       issueIdentifier: comment.issue.identifier,

@@ -43,7 +43,7 @@ export abstract class RuntimePtyExitSurfaceReads extends OrcaRuntimeWithOnClient
     }
   }
 
-  /** Orca's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
+  /** OrcaVIP's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
   protected stoppedUnasked(
     stops: readonly TerminalIntentionalStopKind[],
     pty: RuntimePtyWorktreeRecord | undefined
@@ -55,7 +55,7 @@ export abstract class RuntimePtyExitSurfaceReads extends OrcaRuntimeWithOnClient
     )
   }
 
-  /** Why a worker's process ended, for its Dispatch: a stop Orca made unasked reads as what the host
+  /** Why a worker's process ended, for its Dispatch: a stop OrcaVIP made unasked reads as what the host
    *  saw, or as the end its exit code proves. */
   protected workerExitCause(
     pty: RuntimePtyWorktreeRecord | undefined,
