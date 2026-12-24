@@ -1,5 +1,5 @@
-import { useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Alert, BackHandler, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -33,7 +33,7 @@ import { newWorkspaceOverlayHref } from '../new-workspace/new-workspace-overlay-
 import { handOffPastedPairingCode } from '../pairing/pasted-pairing-code'
 import { useMobileHomeData } from './use-mobile-home-data'
 import { useHomeSparePage } from './use-home-spare-page'
-import { HOME_TABS, isHomeTabId, type HomeTabId } from './tabs/home-tabs'
+import { HOME_TABS, type HomeTabId } from './tabs/home-tabs'
 import { MobileHomeActivityTab } from './tabs/MobileHomeActivityTab'
 import { useHomeActivityHost } from './tabs/use-home-activity-host'
 import { MobileHomeAgentsTab } from './tabs/MobileHomeAgentsTab'
@@ -43,7 +43,6 @@ import { MobileHomeAutomationsTab } from './tabs/MobileHomeAutomationsTab'
 import { MobileHomeBotsTab } from './tabs/MobileHomeBotsTab'
 import { HomeNewBotSheet } from './bots/HomeNewBotSheet'
 import { homeNewBotComputers, type HomeBotRow } from './bots/home-bot-rows'
-import { BotWidgetSync } from './bot-widget/BotWidgetSync'
 import { botGroupRouteHref } from '../bots/bot-group-room-host'
 import { useOpenBotHome } from '../bots/use-open-bot-home'
 import { MobileHomeFab } from './tabs/MobileHomeFab'
@@ -51,8 +50,6 @@ import { MobileHomeFeedTab } from './tabs/MobileHomeFeedTab'
 import { MobileHomeNavigation } from './tabs/MobileHomeNavigation'
 import { HomeTabBarUnderKeyboard, HomeTabPane } from './tabs/MobileHomeTabBar'
 import { MobileHomeUsageTab } from './tabs/MobileHomeUsageTab'
-import type { UsageRefreshRequest } from './tabs/usage-widget-refresh-request'
-import { UsageWidgetSync } from './usage-widget/UsageWidgetSync'
 
 // Floating button height (56), gap above the tab bar, hitSlop (6), and breathing room for trailing controls.
 const FAB_CLEARANCE = 56 + spacing.lg + 6 + spacing.md
@@ -101,32 +98,6 @@ export function MobileHomeScreen() {
   // The pill floats over whatever screen is on top, so only a focused Home asks it to clear Home's bars.
   useMobileDictationClearance(focused && !atStart ? bottomCovered : 0)
   const agentActions = useAgentListRowActions(bottomCovered, sortedHosts, applyAgentActivity)
-
-  // The usage widget opens ?tab=usage&host=<desktop it shows>; it can't fetch, so landing there
-  // refreshes that desktop. Clearing the params lets the same tap work again. Clear them through this
-  // screen's navigation: on a cold start the root navigator isn't ready for router.setParams yet.
-  const link = useLocalSearchParams<{ tab?: string; host?: string }>()
-  const navigation = useNavigation<{ setParams: (params: Record<string, undefined>) => void }>()
-  // Until a catalog read succeeds, an empty list doesn't prove the widget's desktop was unpaired.
-  const pairedHostIds = useMemo(
-    () => (data.hostCatalogAuthoritative ? data.sortedHostCatalog.map((entry) => entry.id) : null),
-    [data.hostCatalogAuthoritative, data.sortedHostCatalog]
-  )
-  const [usageRefreshRequest, setUsageRefreshRequest] = useState<UsageRefreshRequest>({
-    id: 0,
-    hostId: null
-  })
-  useEffect(() => {
-    if (!isHomeTabId(link.tab)) {
-      return
-    }
-    selectTab(link.tab)
-    if (link.tab === 'usage') {
-      const hostId = typeof link.host === 'string' ? link.host : null
-      setUsageRefreshRequest((request) => ({ id: request.id + 1, hostId }))
-    }
-    navigation.setParams({ tab: undefined, host: undefined })
-  }, [link.tab, link.host, navigation, selectTab])
 
   // Android Back from another tab returns to Feed before it leaves the app.
   useFocusEffect(
@@ -255,12 +226,6 @@ export function MobileHomeScreen() {
   return (
     // Agent rows swipe; no gesture root sits above Home.
     <GestureHandlerRootView style={styles.fill}>
-      <BotWidgetSync bots={bots} worktreeInfo={data.worktreeInfo} active={data.homeFocused} />
-      <UsageWidgetSync
-        hosts={data.sortedHostCatalog}
-        hostsLoaded={data.hostCatalogAuthoritative}
-        accountsByHost={data.accountsByHost}
-      />
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.fill}>
           {HOME_TABS.map((id) =>
@@ -321,8 +286,6 @@ export function MobileHomeScreen() {
                     accountsByHost={data.accountsByHost}
                     stats={data.stats}
                     bottomInset={spacing.xl}
-                    refreshRequest={usageRefreshRequest}
-                    pairedHostIds={pairedHostIds}
                     onOpenAccounts={openMobileAccounts}
                   />
                 ) : id === 'activity' ? (
@@ -399,7 +362,7 @@ export function MobileHomeScreen() {
                     ? null
                     : t(
                         'home.screen.sameNetworkOnly',
-                        'Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to OrcaVIP on your computer and pair again.'
+                        'Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Orca on your computer and pair again.'
                       )
                 ]
                   .filter(Boolean)

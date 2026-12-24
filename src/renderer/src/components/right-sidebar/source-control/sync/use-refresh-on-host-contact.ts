@@ -27,7 +27,7 @@ export function useRefreshOnHostContact(
   }, [environmentId, scheduler, canFetch])
 }
 
-/** Re-reads a status a stopped WSL distro refused once that distro runs (maybe started outside OrcaVIP). */
+/** Re-reads a status a stopped WSL distro refused once that distro runs (maybe started outside Orca). */
 export function useWslStatusRecovery(
   worktreeId: string | null | undefined,
   scheduler: StatusScheduler,

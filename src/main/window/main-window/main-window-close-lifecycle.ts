@@ -131,10 +131,10 @@ export function installMainWindowCloseLifecycle(args: {
     if (nativeSettings && nativeSettings.getUI().trayMinimizeNoticeShown !== true) {
       try {
         new Notification({
-          title: 'OrcaVIP',
+          title: 'Orca',
           body: translateMain(
             'tray.minimizeNotice.body',
-            'OrcaVIP is still running in the system tray'
+            'Orca is still running in the system tray'
           )
         }).show()
       } catch {

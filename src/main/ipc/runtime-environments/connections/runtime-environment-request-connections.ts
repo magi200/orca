@@ -282,7 +282,7 @@ function getSharedControlConnection(
           connection.reconnect.endWait()
         ),
         // R39: every ready socket, including after a reconnect, re-declares this installation, and
-        // the OrcaVIP account it is signed in to.
+        // the Orca account it is signed in to.
         onReady: async () => {
           const request = (method: string, params: unknown, timeoutMs: number) =>
             connection.request(method, params, timeoutMs)

@@ -3,30 +3,25 @@
 const APS_ENVIRONMENT =
   process.env.ORCA_IOS_APS_ENVIRONMENT === 'production' ? 'production' : 'development'
 
-const withPrivateBuild = require('./private-build.config')
-
-module.exports = ({ config: upstreamConfig }) => {
-  const config = withPrivateBuild(upstreamConfig)
-  return {
-    ...config,
-    // `expo run` installs a dev-client build cached for the current native fingerprint instead of
-    // rebuilding; scripts/native-client.mjs populates the cache.
-    buildCacheProvider: { plugin: './scripts/native-build-cache.cjs' },
-    ios: {
-      ...config.ios,
-      entitlements: { ...config.ios?.entitlements, 'aps-environment': APS_ENVIRONMENT }
-    },
-    plugins: (config.plugins ?? []).map((plugin) =>
-      plugin === 'expo-notifications'
-        ? [
-            'expo-notifications',
-            {
-              enableBackgroundRemoteNotifications: true,
-              mode: APS_ENVIRONMENT,
-              icon: './assets/notification-icon.png'
-            }
-          ]
-        : plugin
-    )
-  }
-}
+module.exports = ({ config }) => ({
+  ...config,
+  // `expo run` installs a dev-client build cached for the current native fingerprint instead of
+  // rebuilding; scripts/native-client.mjs populates the cache.
+  buildCacheProvider: { plugin: './scripts/native-build-cache.cjs' },
+  ios: {
+    ...config.ios,
+    entitlements: { ...config.ios?.entitlements, 'aps-environment': APS_ENVIRONMENT }
+  },
+  plugins: (config.plugins ?? []).map((plugin) =>
+    plugin === 'expo-notifications'
+      ? [
+          'expo-notifications',
+          {
+            enableBackgroundRemoteNotifications: true,
+            mode: APS_ENVIRONMENT,
+            icon: './assets/notification-icon.png'
+          }
+        ]
+      : plugin
+  )
+})

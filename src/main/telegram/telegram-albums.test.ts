@@ -271,7 +271,7 @@ describe('telegram albums', () => {
     expect(onCallback).toHaveBeenCalledTimes(1)
   })
 
-  it('loses nothing and answers nothing twice when OrcaVIP quits while an album is arriving', async () => {
+  it('loses nothing and answers nothing twice when Orca quits while an album is arriving', async () => {
     const first = sendItem('a', { chat: DM, caption: 'compare' })
     const second = sendItem('a', { chat: DM })
     send({ text: '@scout_bot elsewhere' })

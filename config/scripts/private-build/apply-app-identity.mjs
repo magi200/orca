@@ -20,7 +20,28 @@ const named = execFileSync(
   ['grep', '-lziI', '-e', 'orca', '-e', '6768', '-e', 'agent-hooks', '--', '.'],
   { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
 )
-const edited = EDITS.map(({ file }) => file)
+const tracked = execFileSync('git', ['ls-files', '-z'], {
+  cwd: root,
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024
+}).split('\0')
+/** Upstream sorts files into other folders often; one that keeps its name is still the same file. */
+const locate = (file) => {
+  if (tracked.includes(file)) {
+    return file
+  }
+  const moved = tracked.filter((name) => path.posix.basename(name) === path.posix.basename(file))
+  if (moved.length !== 1) {
+    problems.push(`${file} is gone; files with that name now: ${moved.join(', ') || 'none'}`)
+    return null
+  }
+  console.log(`${file} moved to ${moved[0]}`)
+  return moved[0]
+}
+const places = new Map(
+  [...new Set(EDITS.map(({ file }) => file))].map((file) => [file, locate(file)])
+)
+const edited = [...places.values()].filter(Boolean)
 for (const file of new Set([
   ...named.split('\0').filter((name) => name && isRenamed(name)),
   ...edited
@@ -48,7 +69,10 @@ for (const { name, files, skip, find, to, min } of RULES) {
 }
 
 for (const { file, find, to, count } of EDITS) {
-  const entry = contents.get(file)
+  if (!places.get(file)) {
+    continue
+  }
+  const entry = contents.get(places.get(file))
   const found = entry ? entry.text.split(find).length - 1 : 0
   if (found !== count) {
     problems.push(`${file}: found ${found} of ${count}: ${find.split('\n')[0]}`)

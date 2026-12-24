@@ -102,7 +102,7 @@ export class RuntimeRpcBotShareDevices extends RuntimeRpcMobileDevices {
     return scope?.kind === 'bot-share' ? { botId: scope.botId, accountId: scope.accountId } : null
   }
 
-  /** A phone's share credential leaves OrcaVIP Cloud too, retried from its outbox until it does. */
+  /** A phone's share credential leaves Orca Cloud too, retried from its outbox until it does. */
   private async queuePhoneCredentialRemoval(device: BotShareDevice): Promise<boolean> {
     if (!device.shareId) {
       return true

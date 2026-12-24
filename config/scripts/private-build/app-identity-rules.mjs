@@ -8,9 +8,9 @@ export const IDENTITY = {
 const { product, slug, appId, port } = IDENTITY
 
 const CODE =
-  /^(src|native|tests|config|mobile\/(src|app|scripts|web-entry|modules)|resources\/(win32|linux|darwin))\/|^mobile\/private-build\.config\.js$|^electron\.vite\.config\.ts$/
+  /^(src|native|tests|config|mobile\/(src|app|scripts|web-entry|modules)|resources\/(win32|linux|darwin))\/|^electron\.vite\.config\.ts$/
 const TEXT =
-  /^(src|native|tests|mobile\/(src|app|web-entry|locales|modules)|resources\/win32|config\/(nsis|scripts\/desktop-distribution|scripts\/native-build))\/|^mobile\/(private-build\.config\.js|app\.json)$|^config\/electron-builder\.config\.cjs$/
+  /^(src|native|tests|mobile\/(src|app|web-entry|locales|modules)|resources\/win32|config\/(nsis|scripts\/desktop-distribution|scripts\/native-build))\/|^config\/electron-builder\.config\.cjs$/
 
 // Skill files in shared folders must stay byte-identical, or each app would keep rewriting the other's.
 const NEVER = [
@@ -328,6 +328,15 @@ export function getRegisteredLauncherPath(
 `
   ),
 
+  // No Mac builds or tests the darwin server for this app, so a Mac SSH host is told it is unsupported.
+  at(
+    'src/shared/node-runtime/node-runtime-pin.ts',
+    'ORCAD_TEMPLATE_TARGETS: readonly ServerTarget[] = SERVER_TARGETS\n',
+    `ORCAD_TEMPLATE_TARGETS: readonly ServerTarget[] = SERVER_TARGETS.filter(
+  (target) => !target.startsWith('darwin-')
+)\n`
+  ),
+
   // The fork's v1.4.321 release still installs over official Orca, so no path may offer it.
   at(
     'src/main/updater/releases/updater-daemon-protocol-hold.ts',
@@ -365,8 +374,7 @@ export const COPIES = [
 export const ICONS = {
   'app.ico': 'resources/build/icon.ico',
   'app.png': 'resources/build/icon.png',
-  'window.png': 'resources/icon.png',
-  'phone.png': 'mobile/assets/icon.png'
+  'window.png': 'resources/icon.png'
 }
 export const WEB_ICONS = {
   file: 'src/main/runtime/rpc/transports/websocket/mobile-web-app-icons.ts',

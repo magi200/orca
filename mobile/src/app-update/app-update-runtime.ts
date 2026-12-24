@@ -8,9 +8,9 @@ import {
   saveAppUpdateCheck,
   saveDismissedAppUpdateVersion
 } from '../storage/app-update-preferences'
+import { appStoreUpdateSource } from './app-store-update-source'
 import { createAppUpdateChecker, type AppUpdateState } from './app-update-checker'
 import type { AppUpdateSource } from './app-update-source'
-import { forkReleaseUpdateSource } from './fork-release-update-source'
 import {
   ANDROID_RELEASE_TAG_PREFIX,
   createGithubReleaseUpdateSource,
@@ -20,7 +20,7 @@ import {
 // expoConfig is embedded binary manifest because app does not use expo-updates; SDK 55 removed nativeAppVersion. Revisit version source if adopting OTA updates.
 export const installedAppVersion: string | null = Constants.expoConfig?.version ?? null
 
-/** The GitHub APK's package. OrcaVIP moved to Google Play as dev.orca.app, so this app gets no more updates. */
+/** The GitHub APK's package. Orca moved to Google Play as dev.orca.app, so this app gets no more updates. */
 export const isRetiredGithubAndroidApp =
   Platform.OS === 'android' && Constants.expoConfig?.android?.package === 'com.stably.orca.mobile'
 
@@ -40,7 +40,7 @@ function resolveAppUpdateSource(): AppUpdateSource | null {
     )
   }
   if (Platform.OS === 'ios') {
-    return forkReleaseUpdateSource
+    return appStoreUpdateSource
   }
   return null
 }

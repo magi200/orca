@@ -35,7 +35,7 @@ it('calls a host unanswered once checks failed for a minute, until it answers', 
   expect(unanswered()).toBe(false)
 })
 
-it('does not count two failures far apart, or checks OrcaVIP itself refused', () => {
+it('does not count two failures far apart, or checks Orca itself refused', () => {
   fail(0)
   fail(120)
   expect(unanswered()).toBe(false)

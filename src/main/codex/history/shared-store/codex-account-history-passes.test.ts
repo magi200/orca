@@ -15,7 +15,7 @@ it('resumes a paused index heal when the next history pass is refused', async ()
   const resume = Promise.withResolvers<void>()
   vi.stubEnv('HOME', root)
   vi.stubEnv('USERPROFILE', root)
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', root)
+  vi.stubEnv('ORCA_USER_DATA_PATH', root)
   const lookup = vi
     .spyOn(stateDb, 'readCodexStateDbIndexedThreadsOffMain')
     .mockImplementation(async () => {
