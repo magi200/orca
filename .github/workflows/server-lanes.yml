@@ -1,0 +1,28 @@
+name: Server part for SSH hosts
+
+# Started by the build. Upstream's own tests and builds of the server, one lane per system.
+# Upstream lists Mac lanes too; the build waits for the others only and then cancels this run.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Source commit to build
+        required: true
+        type: string
+      caller:
+        description: The build that asked
+        required: true
+        type: string
+
+run-name: Server part for ${{ inputs.caller }}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  lanes:
+    uses: stablyai/orca/.github/workflows/node-server-tests.yml@main
+    with:
+      ref: ${{ inputs.source }}
+      build_template: true
