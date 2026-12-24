@@ -54,6 +54,8 @@ const cause = report?.rename
   ? `Upstream now has its own version of the patch \`${conflict.id}\` (${conflict.subject}): stablyai/orca pull ${conflict.shipped} is part of \`${plan.tag}\`.\n\nThis will not fix itself. Fit the patch to upstream's version, or drop its commit, as described in the README ("When a patch conflicts").`
   : conflict
   ? `The patch \`${conflict.id}\` (${conflict.subject}) no longer applies. Files in conflict:\n\n${conflict.files.map((file) => `- \`${file}\``).join('\n')}\n\nThis will not fix itself. Move the patch stack onto \`${plan.tag}\` as described in the README ("When a patch conflicts").`
+  : report?.gitFailure
+  ? `Git could not apply the patch \`${report.gitFailure.id}\` (${report.gitFailure.subject}), and not because of a conflict:\n\n\`\`\`\n${report.gitFailure.reason}\n\`\`\`\n\nThe same version is tried up to 6 times, an hour apart.`
   : `Failed: ${failed.map((name) => `\`${name}\``).join(', ')}. The same version is tried up to 6 times, an hour apart, then waits for a new upstream version, a changed patch or a manual run.`
 const headline = {
   testflight: `OrcaVIP ${plan.tag} was published, but **not** sent to TestFlight.`,

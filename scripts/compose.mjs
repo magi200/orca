@@ -27,8 +27,9 @@ const trailer = (commit, key) =>
   git('log', '-1', `--format=%(trailers:key=${key},valueonly,separator=%x2C)`, commit)
     .split(',').map((value) => value.trim()).filter(Boolean)
 
+// Never with a blob filter: git then asks the fork for files it has just merged itself, and dies on the refusal.
 function stackCommits(ref, local) {
-  git('fetch', '-q', '--depth=60', '--filter=blob:none', '--no-tags', 'fork', `${ref}:${local}`)
+  git('fetch', '-q', '--depth=60', '--no-tags', 'fork', `${ref}:${local}`)
   const commits = []
   for (const commit of git('rev-list', '--first-parent', local).split('\n')) {
     const [id] = trailer(commit, 'Private-Patch')
@@ -44,7 +45,7 @@ function branchCommits({ id, branch, topOnly }) {
   const [owner] = config.upstream.split('/')
   const { commits, total_commits: total } = api(`repos/${fork}/compare/${owner}:main...${branch}?per_page=100`)
   if (total > commits.length) throw new Error(`${branch} is ${total} commits ahead of upstream; rebase it`)
-  git('fetch', '-q', `--depth=${total + 2}`, '--filter=blob:none', '--no-tags', 'fork', `${branch}:refs/extra/${id}`)
+  git('fetch', '-q', `--depth=${total + 2}`, '--no-tags', 'fork', `${branch}:refs/extra/${id}`)
   return commits.map(({ sha }) => ({ commit: sha, id }))
 }
 
@@ -94,6 +95,14 @@ for (const { commit, id } of patches) {
   }
   const files = git('diff', '--name-only', '--diff-filter=U').split('\n').filter(Boolean)
   const unchanged = tryRun('git', ['diff', '--quiet', 'HEAD'], { cwd: repo }).status === 0
+  // Without this file git gave up before it compared anything, so there is no conflict to name or skip.
+  if (!existsSync(path.join(repo, '.git/CHERRY_PICK_HEAD'))) {
+    const reason = (pick.stderr || pick.stdout || String(pick.error ?? '')).trim()
+    report.gitFailure = { ...entry, reason: reason.slice(-2000) }
+    saveReport()
+    console.error(`${reason}\n::error::git could not apply patch "${id}" to ${tag}, and not because of a conflict`)
+    process.exit(1)
+  }
   if (files.length === 0 && unchanged) {
     git('cherry-pick', '--skip')
     report.dropped.push({ ...entry, reason: `${tag} already contains the same change` })
