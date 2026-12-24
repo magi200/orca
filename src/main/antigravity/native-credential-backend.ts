@@ -101,7 +101,7 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
   async function readableSlot(resolveSlot = activeSlot) {
     const slot = await resolveSlot()
     if (slot === 'unreadable') {
-      throw new Error('OrcaVIP cannot tell which Antigravity login agy uses; refresh before retrying.')
+      throw new Error('Orca cannot tell which Antigravity login agy uses; refresh before retrying.')
     }
     return slot
   }
@@ -228,7 +228,7 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
       // agy returns to the keyring once the marker expires, so a switch saved now may not hold.
       if (await markerPresent(marker)) {
         throw new Error(
-          'Antigravity has a keyring fallback marker; OrcaVIP cannot verify which credential store agy will use.'
+          'Antigravity has a keyring fallback marker; Orca cannot verify which credential store agy will use.'
         )
       }
       const writeAccess = await resolveHostWriteSlotAccess(location, slotted, keyrings.legacy.read)

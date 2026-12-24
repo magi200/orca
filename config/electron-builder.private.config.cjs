@@ -19,6 +19,8 @@ if (kept.length !== upstream.win.extraResources.length - moved.size) {
 
 module.exports = {
   ...upstream,
+  // Installed apps read latest.yml and stable.yml; a private revision (1.4.323-vip.1) would write vip.yml.
+  detectUpdateChannel: false,
   // Decides %APPDATA%\orcavip, the install folder and the update cache.
   extraMetadata: { ...upstream.extraMetadata, name: 'orcavip' },
   // An unsigned build that names a publisher rejects every one of its own updates.

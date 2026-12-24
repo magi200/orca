@@ -21,7 +21,7 @@ const RELAY_DIAL_ADVICE: Record<
     nextStep: (t) =>
       t(
         'diagnostics.analysis.relayHostOfflineNextStep',
-        'Check the desktop is awake, OrcaVIP is running, and it is signed in to OrcaVIP Cloud.'
+        'Check the desktop is awake, Orca is running, and it is signed in to Orca Cloud.'
       )
   },
   'credential-refused': {
@@ -60,7 +60,7 @@ const RELAY_DIAL_ADVICE: Record<
     nextStep: (t) =>
       t(
         'diagnostics.analysis.relayDialClosedNextStep',
-        'Keep OrcaVIP open while Relay recovery retries.'
+        'Keep Orca open while Relay recovery retries.'
       )
   }
 }

@@ -1,3 +1,4 @@
+import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { compareVersions, isPrereleaseVersion } from './updater-fallback'
 import { fetchReleaseFeedTags } from './updater-release-feed-fetch'
 import { getPlatformManifestStatus, type PlatformManifestStatus } from './updater-release-readiness'
@@ -18,10 +19,6 @@ const MAX_MANIFEST_PROBE_CANDIDATES = 6
 // Well above a release cut's build and publish time. Atom <updated> follows release activity,
 // so a tag that is still unpublished after this long was abandoned.
 const ABANDONED_RELEASE_AGE_MS = 24 * 60 * 60 * 1000
-
-export function normalizeTagToVersion(tag: string): string {
-  return tag.replace(/^v/i, '')
-}
 
 type ReleaseFeedTag = DatedReleaseTag
 

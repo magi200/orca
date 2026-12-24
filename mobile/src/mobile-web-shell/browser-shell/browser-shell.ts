@@ -1,10 +1,9 @@
-import { randomSecureBytes } from '../../platform/random-secure-bytes'
 import { MOBILE_WEB_BROWSER_MANIFEST_PATH } from '../../../../src/shared/mobile-web-bundle/mobile-web-browser-path'
 import { connect } from '../../transport/rpc/direct-rpc-connect'
 import { readProbedHostStatus } from '../../transport/connection/host-status-probe-operations'
 import type { HostStatusReply } from '../../transport/hosts/host-status-reply-schema'
 import { MobileWebBundleManifestReadSchema } from '../../transport/web-bundle/mobile-web-bundle-reply-schemas'
-import { encodeBase64Url } from '../../transport/encryption/mobile-session-id-encoding'
+import { mintShellSessionId } from '../session/shell-session-id'
 import { readDeviceUiLocaleTags, resolveUiLocaleFromTags } from '../../i18n/system-ui-locale'
 import { createBridgeHost } from '../host-bridge/bridge-host'
 import type { BridgeHost } from '../host-bridge/bridge-host-contract'
@@ -100,7 +99,7 @@ export async function installBrowserShell(): Promise<void> {
   const host: BridgeHost = createBridgeHost({
     client,
     buildId: manifest.buildId,
-    sessionId: encodeBase64Url(randomSecureBytes(32)),
+    sessionId: mintShellSessionId(),
     route,
     pageRoutes: view.pageRoutes,
     pageRouteGrants: view.pageRouteGrants.map((pair) => ({

@@ -5,7 +5,7 @@ const RUNTIME_REFUSAL_EXPLANATIONS: ReadonlyMap<string, (subject: string) => str
   [
     'terminal_tab_pinned',
     (terminal: string) =>
-      `Terminal ${terminal} is in a pinned tab, so OrcaVIP did not close it. Unpin the tab in OrcaVIP first.`
+      `Terminal ${terminal} is in a pinned tab, so Orca did not close it. Unpin the tab in Orca first.`
   ]
 ])
 

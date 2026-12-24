@@ -78,7 +78,7 @@ export const spawnSourceControlAgent: SpawnSourceControlAgent = (input) => {
   const wslDistro = input.preparation
     ? wslDistroForCommand(input.cwd, input.wslDistro)
     : input.wslDistro
-  // Background agents cannot report hooks against the terminal that launched OrcaVIP.
+  // Background agents cannot report hooks against the terminal that launched Orca.
   const sourceEnv = input.env ?? processEnvWithoutAgentSession()
   const spawnEnv = { ...sourceEnv }
   inheritWindowsDiscoveryPath(input.env ?? process.env, spawnEnv)

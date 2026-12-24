@@ -9,6 +9,7 @@ import {
   MAIN_RELEASE_REPO,
   normalizeTagToVersion
 } from '../../shared/updater/release-channel'
+import { releaseTagForVersion } from '../../shared/app-lifecycle/identity/private-revision'
 import {
   bunAotCliEnabledMarkerPath,
   createBunAotCliMarkerSync as createCliMarkerSync,
@@ -169,9 +170,9 @@ export function bunAotRuntimeDownloadUrl(
   }
   const channel = getVersionChannel(appVersion)
   const repo = channel ? getReleaseRepoForChannel(channel) : MAIN_RELEASE_REPO
-  const normalizedVersion = normalizeTagToVersion(appVersion)
+  const tag = encodeURIComponent(releaseTagForVersion(normalizeTagToVersion(appVersion)))
   const exeSuffix = platform === 'win32' ? '.exe' : ''
-  return `https://github.com/${repo}/releases/download/v${normalizedVersion}/orca-runtime-${platform}-${arch}${exeSuffix}`
+  return `https://github.com/${repo}/releases/download/${tag}/orca-runtime-${platform}-${arch}${exeSuffix}`
 }
 
 type BunAotFileDownload = {
