@@ -11,7 +11,7 @@ import { envHasGeminiApiKey, envValue } from '../antigravity/antigravity-chat-cr
 import { antigravityUserHome } from '../antigravity/antigravity-chat-user-skills'
 import { agySignsInWithPersonalGoogle } from '../antigravity/antigravity-host-acp'
 
-// These move agy's folders or carry a token, so agy may be signed in where Orca doesn't look.
+// These move agy's folders or carry a token, so agy may be signed in where OrcaVIP doesn't look.
 const AGY_LOGIN_ELSEWHERE = [
   'ANTIGRAVITY_GEMINI_DIR',
   'ANTIGRAVITY_APP_DATA_DIR',

@@ -1,4 +1,4 @@
-// The row Orca leaves in the chat that asked or handed work to a bot: read like that bot's message, with
+// The row OrcaVIP leaves in the chat that asked or handed work to a bot: read like that bot's message, with
 // its face, what was asked and its answer's first line, reread from the host as that bot's row changes.
 // One that didn't go is a status card. One sent to an agent on a computer paired to the chat's host
 // names that computer and rereads with the host's changes.

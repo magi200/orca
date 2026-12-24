@@ -30,7 +30,7 @@ export type EphemeralVmApi = {
       diagnostics: NonNullable<OrcaHooks['environmentRecipeDiagnostics']>
     }[]
   >
-  /** Credential-like variable names (never values) recipe scripts would inherit from Orca. */
+  /** Credential-like variable names (never values) recipe scripts would inherit from OrcaVIP. */
   listCredentialEnvNames: () => Promise<string[]>
   doctor: (args: { repoId: string; recipeId: string }) => Promise<EphemeralVmRecipeDoctorResult>
   provision: (args: {
@@ -56,7 +56,7 @@ export type EphemeralVmApi = {
         connectionType: 'ssh'
         runtime: EphemeralVmProvisionedRuntimeRecord
         sshTargetId: string
-        /** The managed Orca server the host runs; its workspace lives there. */
+        /** The managed OrcaVIP server the host runs; its workspace lives there. */
         environmentId?: string
         expectedRefHead?: string
         stderr: string

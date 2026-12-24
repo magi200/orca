@@ -30,11 +30,11 @@ export type BotSlackSetupStep =
       teamId: string
       update: boolean
       handOff?: boolean
-      /** Orca is allowed there, yet Slack wants this bot approved by itself. */
+      /** OrcaVIP is allowed there, yet Slack wants this bot approved by itself. */
       ownApproval?: true
     }
   /**
-   * `teamId`: the workspace whose token lapsed. `mine`: that token is this desktop's own Orca
+   * `teamId`: the workspace whose token lapsed. `mine`: that token is this desktop's own OrcaVIP
    * account's, from a hand-off; the new one is saved there and the hand-off runs again.
    * `unsure`: Slack refused, yet this account may never have saved a token there.
    */
@@ -48,7 +48,7 @@ export type BotSlackSetupStep =
       /** Connect only this bot was chosen. */
       only?: true
     }
-  /** `handOff`: this desktop's own Orca account creates the app. */
+  /** `handOff`: this desktop's own OrcaVIP account creates the app. */
   | { kind: 'setting-up'; handOff?: boolean }
   | SlackAddingStep
   | SlackOrcaStep
@@ -80,7 +80,7 @@ export type BotSlackSetupStep =
       teamId?: string
       handOff?: boolean
       detail?: string
-      /** Orca's own limit: connecting only this bot still works. */
+      /** OrcaVIP's own limit: connecting only this bot still works. */
       limit?: { teamId: string; sharedAccountId?: string }
     }
 

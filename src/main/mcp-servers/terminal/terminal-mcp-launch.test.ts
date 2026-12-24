@@ -207,7 +207,7 @@ describe('the host list in an agent terminal', () => {
         type: 'stdio',
         command: launcher,
         args: ['mcp', 'exec', 'id-pg-000001', '--agent', 'claude', '--workspace', 'repo-1::/r'],
-        env: { ORCA_USER_DATA_PATH: expect.any(String) }
+        env: { ORCAVIP_USER_DATA_PATH: expect.any(String) }
       },
       plain: { type: 'http', url: 'https://plain.example.test/mcp' }
     })
@@ -405,7 +405,7 @@ describe('the host list in an agent terminal', () => {
     }
   })
 
-  it('clears stale Claude needs-auth cache only for Orca-delivered servers, keeping shadowed and unrelated ones', async () => {
+  it('clears stale Claude needs-auth cache only for OrcaVIP-delivered servers, keeping shadowed and unrelated ones', async () => {
     const hostFolder = await hostList()
     const claudeDir = tempDir('claude-cache-')
     writeFileSync(

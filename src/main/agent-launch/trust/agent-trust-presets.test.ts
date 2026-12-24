@@ -24,7 +24,7 @@ describe('markAntigravityWorkspaceTrusted', () => {
     mkdirSync(workspace)
     mkdirSync(configDir, { recursive: true })
     writeFileSync(configPath, `\uFEFF${JSON.stringify({ trustedWorkspaces: [], otherKey: 1 })}`)
-    vi.stubEnv('ORCA_USER_DATA_PATH', join(dir, 'user-data'))
+    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(dir, 'user-data'))
 
     markAntigravityWorkspaceTrusted(workspace, join(dir, 'home'))
 

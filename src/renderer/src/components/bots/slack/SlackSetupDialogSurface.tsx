@@ -88,7 +88,7 @@ export function SlackSetupDialogSurface({
     teamId === undefined && botSlackApps(bot).length > 0
       ? t('bots.slack.setup.connectAnother', 'Connect another Slack workspace')
       : t('bots.slack.setup.connect', 'Connect Slack')
-  // Away while Slack's page is in Orca's browser; the flow says when to come back.
+  // Away while Slack's page is in OrcaVIP's browser; the flow says when to come back.
   const aside = useSetupStepAside()
   const tokenBrowser = {
     bot: { hostId, id },

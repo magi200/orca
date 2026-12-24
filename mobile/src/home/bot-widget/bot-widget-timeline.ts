@@ -105,7 +105,7 @@ function widgetProps({ snapshot, now, intlLocale, t }: TimelineInput): BotWidget
             })
           : ''
     })),
-    empty: t('home.botWidget.empty', 'Open Orca to load your bots.'),
+    empty: t('home.botWidget.empty', 'Open OrcaVIP to load your bots.'),
     palettes: { light: widgetPalette('light'), dark: widgetPalette('dark') }
   }
 }
