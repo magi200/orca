@@ -30,7 +30,8 @@ async function startSite(front: WebLoginFront = 'cloudflare') {
   const store = await WebLoginStore.open(folder)
   vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ['Date'] })
   cleanup.push(() => void vi.useRealTimers())
-  const port = 20_000 + Math.floor(Math.random() * 20_000)
+  // Below the ports Linux gives to outgoing connections, or one of those may hold it.
+  const port = 20_000 + Math.floor(Math.random() * 12_000)
   store.update({
     enabled: true,
     publicUrl: SITE,

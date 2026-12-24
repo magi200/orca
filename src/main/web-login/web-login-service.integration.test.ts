@@ -107,7 +107,8 @@ async function startSite(computers: Partial<WebLoginComputers> = {}, folder = ne
     onChanged: () => {}
   })
   const { settings } = service
-  const port = 20_000 + Math.floor(Math.random() * 20_000)
+  // Below the ports Linux gives to outgoing connections, or one of those may hold it.
+  const port = 20_000 + Math.floor(Math.random() * 12_000)
   await settings.configure({ publicUrl: SITE, ownerName: 'owner', front: 'cloudflare', port })
   await settings.setPassword(PASSWORD)
   let secret = ''
