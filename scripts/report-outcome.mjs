@@ -25,7 +25,7 @@ const skipped = report?.skipped?.length
 if (failed.length === 0) {
   if (buildOnly) process.exit(0)
   if (jobs.publish.result === 'success') {
-    if (skipped || gaps || outdated) raiseSignal(NOTICE, {}, `**${plan.tag}** was published.${skipped}${gaps}${outdated}\n\nRun: ${runUrl}`)
+    if (skipped || gaps || outdated) raiseSignal(NOTICE, {}, `**${plan.release}** was published.${skipped}${gaps}${outdated}\n\nRun: ${runUrl}`)
     else clearSignal(NOTICE, `Nothing left to look at: ${runUrl}`)
   }
   if (plan.decision !== 'blocked') clearSignal(STOPPED, `Working again: ${runUrl}`)
@@ -60,7 +60,7 @@ const cause = report?.rename
   : `Failed: ${failed.map((name) => `\`${name}\``).join(', ')}. The same version is tried up to 6 times, an hour apart, then waits for a new upstream version, a changed patch or a manual run.`
 const headline = {
   keepalive: 'The step that keeps the hourly schedule alive failed. GitHub stops the schedule 60 days after the last commit, so this needs a look before then.'
-}[kind] ?? `OrcaVIP ${plan.tag ?? '(unknown version)'} was **not** published. Installed apps are unaffected and stay on the last good version: **${live}**.`
+}[kind] ?? `OrcaVIP ${plan.release ?? '(unknown version)'} was **not** published. Installed apps are unaffected and stay on the last good version: **${live}**.`
 const number = raiseSignal(STOPPED, { key, attempts, kind }, `${headline}
 
 ${cause}${gaps}${outdated}

@@ -2,11 +2,12 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { api, apiOrNull, compareVersions, config, fork, output, run, tryRun } from './lib.mjs'
+import { api, apiOrNull, config, fork, output, run, tryRun } from './lib.mjs'
+import { compareReleases, titleOf, versionOf } from './revision.mjs'
 
 const [dir, reportPath] = process.argv.slice(2)
 const report = JSON.parse(readFileSync(reportPath, 'utf8'))
-const { tag, source, base } = report
+const { tag, release: ours, source, base } = report
 const dryRun = process.env.DRY_RUN === '1'
 const REQUIRED = [
   'orcavip-windows-setup.exe', 'orcavip-windows-setup.exe.blockmap', 'latest.yml', 'stable.yml',
@@ -17,20 +18,20 @@ const missing = REQUIRED.filter((name) => !files.includes(name))
 if (missing.length) throw new Error(`Missing assets: ${missing.join(', ')}`)
 
 const latest = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name
-if (latest === tag && !dryRun) {
-  console.log(`${tag} was published by another run`)
+if (latest === ours && !dryRun) {
+  console.log(`${ours} was published by another run`)
   process.exit(0)
 }
-if (!dryRun && latest && compareVersions(tag, latest) < 0) throw new Error(`${latest} is already published`)
-const existingTag = apiOrNull(`repos/${fork}/git/ref/tags/${tag}`)
-if (existingTag && !dryRun) throw new Error(`Tag ${tag} already exists on ${fork} without a release; look at it before removing it`)
+if (!dryRun && latest && compareReleases(ours, latest) < 0) throw new Error(`${latest} is already published`)
+const existingTag = apiOrNull(`repos/${fork}/git/ref/tags/${encodeURIComponent(ours)}`)
+if (existingTag && !dryRun) throw new Error(`Tag ${ours} already exists on ${fork} without a release; look at it before removing it`)
 for (const release of api(`repos/${fork}/releases?per_page=100`)) {
-  if (!dryRun && release.draft && release.tag_name === tag) run('gh', ['api', '-X', 'DELETE', `repos/${fork}/releases/${release.id}`])
+  if (!dryRun && release.draft && release.tag_name === ours) run('gh', ['api', '-X', 'DELETE', `repos/${fork}/releases/${release.id}`])
 }
 
 const notes = `**OrcaVIP: an unofficial personal build of Orca.** Not made, signed, reviewed or supported by the Orca team. For the official app go to https://github.com/${config.upstream}.
 
-Built from [${config.upstream} ${tag}](https://github.com/${config.upstream}/releases/tag/${tag}) (\`${base.slice(0, 10)}\`) plus these patches:
+${ours === tag ? '' : `**${titleOf(ours)}:** newer changes of this fork on the same Orca release. The app calls it ${versionOf(ours)}.\n\n`}Built from [${config.upstream} ${tag}](https://github.com/${config.upstream}/releases/tag/${tag}) (\`${base.slice(0, 10)}\`) plus these patches:
 
 ${report.applied.map(({ id, subject, pull, head }) => `- ${subject} (\`${id}\`${pull ? `, upstream pull ${pull} at \`${head?.slice(0, 10)}\`` : ''})`).join('\n')}
 ${report.skipped.length ? `\n**Left out of this version**, because they do not fit it yet:\n\n${report.skipped.map(({ id, subject }) => `- ${subject} (\`${id}\`)`).join('\n')}\n` : ''}${report.dropped.length ? `\nNo longer carried:\n\n${report.dropped.map(({ id, reason }) => `- \`${id}\`: ${reason}`).join('\n')}\n` : ''}
@@ -49,16 +50,16 @@ if (dryRun) {
   console.log(`${notes}\n--- Dry run: nothing was published. Complete: ${REQUIRED.join(', ')}`)
   process.exit(0)
 }
-run('gh', ['release', 'create', tag, '--repo', fork, '--target', source, '--draft', '--title', `OrcaVIP ${tag} (unofficial)`, '--notes-file', 'release-notes.md'])
-run('gh', ['release', 'upload', tag, '--repo', fork, ...REQUIRED.map((name) => path.join(dir, name))])
+run('gh', ['release', 'create', ours, '--repo', fork, '--target', source, '--draft', '--title', `OrcaVIP ${titleOf(ours)} (unofficial)`, '--notes-file', 'release-notes.md'])
+run('gh', ['release', 'upload', ours, '--repo', fork, ...REQUIRED.map((name) => path.join(dir, name))])
 
-const draft = api(`repos/${fork}/releases?per_page=100`).find((release) => release.draft && release.tag_name === tag)
+const draft = api(`repos/${fork}/releases?per_page=100`).find((release) => release.draft && release.tag_name === ours)
 for (const name of REQUIRED) {
   const asset = draft.assets.find((candidate) => candidate.name === name)
   const digest = `sha256:${createHash('sha256').update(readFileSync(path.join(dir, name))).digest('hex')}`
   if (asset?.state !== 'uploaded' || asset.digest !== digest) throw new Error(`${name} did not upload intact`)
 }
-run('gh', ['release', 'edit', tag, '--repo', fork, '--draft=false', '--latest'])
+run('gh', ['release', 'edit', ours, '--repo', fork, '--draft=false', '--latest'])
 const published = tryRun('gh', ['api', `repos/${fork}/releases/latest`, '--jq', '.tag_name']).stdout.trim()
-if (published !== tag) throw new Error(`Latest release is ${published}, expected ${tag}`)
-output({ url: `https://github.com/${fork}/releases/tag/${tag}` })
+if (published !== ours) throw new Error(`Latest release is ${published}, expected ${ours}`)
+output({ url: `https://github.com/${fork}/releases/tag/${encodeURIComponent(ours)}` })

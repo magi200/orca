@@ -5,16 +5,18 @@ import path from 'node:path'
 import { applyPatches, chooseVersions, optionalPatches, trailer } from './apply-patches.mjs'
 import { api, config, fork, output, run, STABLE_TAG, tryRun } from './lib.mjs'
 import { pruneCatalog } from './prune-catalog.mjs'
+import { versionOf } from './revision.mjs'
 
 const [tag, workDir] = process.argv.slice(2)
 const checking = process.env.CHECK === '1'
 if (checking ? tag !== 'main' : !STABLE_TAG.test(tag)) throw new Error(`Bad tag ${tag}`)
+const release = process.env.RELEASE || tag
 const optional = optionalPatches(config.patches)
 const stackRef = process.env.STACK_REF || config.stackBranch
 const reportFile = path.resolve('compose-report.json')
 const repo = path.resolve(workDir)
 const git = (...args) => run('git', args, { cwd: repo })
-const report = { tag, stackRef, applied: [], dropped: [], skipped: [], conflicts: [], conflict: null, gaps: '', outdated: [] }
+const report = { tag, release, stackRef, applied: [], dropped: [], skipped: [], conflicts: [], conflict: null, gaps: '', outdated: [] }
 const saveReport = () => writeFileSync(reportFile, JSON.stringify(report, null, 2))
 
 mkdirSync(repo, { recursive: true })
@@ -129,6 +131,13 @@ if (checking) {
   saveReport()
   process.exit(0)
 }
+if (release !== tag) {
+  const file = path.join(repo, 'package.json')
+  const before = readFileSync(file, 'utf8')
+  const after = before.replace(`"version": "${versionOf(tag)}"`, `"version": "${versionOf(release)}"`)
+  if (after === before) throw new Error(`package.json is not version ${versionOf(tag)}`)
+  writeFileSync(file, after)
+}
 git('add', '-A', '--', '.', ':!.github/workflows')
 const tree = git('write-tree')
 const previous = tryRun('git', ['fetch', '-q', '--depth=2', '--no-tags', 'fork', `${config.sourceBranch}:refs/previous`], { cwd: repo })
@@ -136,7 +145,7 @@ const remote = git('ls-remote', 'fork', `refs/heads/${config.sourceBranch}`)
 if (previous.status !== 0 && remote) throw new Error(`Could not fetch ${config.sourceBranch}: ${previous.stderr}`)
 
 const message = [
-  `source: ${tag} with this fork's patches`,
+  `source: ${release} with this fork's patches`,
   '',
   `Upstream: ${config.upstream}@${base}`,
   ...report.applied.map(({ id, subject, commit, pull, head }) => `Patch ${id}: ${subject} (${commit.slice(0, 10)}${pull ? `, #${pull} at ${head?.slice(0, 10)}` : ''})`),

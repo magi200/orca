@@ -30,11 +30,6 @@ export function apiOrNull(path) {
   throw new Error(`gh api ${path}: ${result.stderr.trim()}`)
 }
 
-export function compareVersions(a, b) {
-  const [x, y] = [a, b].map((tag) => tag.replace(/^v/, '').split('.').map(Number))
-  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]
-}
-
 export function output(values) {
   const lines = Object.entries(values).map(([key, value]) => `${key}=${value}\n`)
   process.stdout.write(lines.join(''))

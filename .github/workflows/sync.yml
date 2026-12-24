@@ -14,6 +14,10 @@ on:
         description: Upstream stable tag (empty = latest)
         type: string
         default: ''
+      pretend_release:
+        description: Trials only, build as this release (v1.4.323 or v1.4.322+vip.1)
+        type: string
+        default: ''
       stack_ref:
         description: Branch holding the patches (empty = the one in stack.json)
         type: string
@@ -44,6 +48,7 @@ jobs:
     outputs:
       decision: ${{ steps.plan.outputs.decision }}
       tag: ${{ steps.plan.outputs.tag }}
+      release: ${{ steps.plan.outputs.release }}
       version: ${{ steps.plan.outputs.version }}
       key: ${{ steps.plan.outputs.key }}
     steps:
@@ -56,6 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+          PRETEND_RELEASE: ${{ inputs.pretend_release }}
 
   compose:
     needs: plan
@@ -76,6 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.plan.outputs.tag }}
+          RELEASE: ${{ needs.plan.outputs.release }}
       - if: always()
         uses: actions/upload-artifact@v7
         with:

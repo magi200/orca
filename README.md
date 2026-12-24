@@ -29,7 +29,7 @@ If any step fails, nothing is published and the previous release stays current. 
 
 Once a day, [`forecast.yml`](.github/workflows/forecast.yml) tries all patches on upstream's `main`, and checks the types of the result, without publishing or pushing anything. The issue **Patches will conflict with the next Orca release** is open while some do not fit.
 
-The app version equals the upstream version it was built from, so versions always sort correctly.
+The app version equals the upstream version it was built from, except for a private revision (see [Between two upstream releases](#between-two-upstream-releases)). Versions always sort correctly.
 
 ## The name
 
@@ -58,7 +58,20 @@ The stack is every commit from the tip down to the first one without `Private-Pa
 
 **Another branch**, such as the Vietnamese phone translation on `private/vietnamese`, is an entry in [`stack.json`](stack.json). While `enabled` is `true`, its commits ahead of upstream `main` go on top of the stack. Its `gapReport` script lists phone text that upstream added or changed since it was translated; the list goes into the issue and never blocks a release. An entry with `topOnly` takes only that branch's top commits carrying a `Private-Patch` trailer.
 
-A changed patch ships with the next upstream release. To get it sooner, run the workflow in `build-only` mode and install the files from the run page, which are attested like a release. The updater cannot offer a second build of the same version.
+A changed patch ships with the next upstream release. Pushing to `private/main` alone never publishes anything.
+
+### Between two upstream releases
+
+To bring changed patches to installed apps sooner, start a private revision: set `revision` in [`revision.json`](revision.json) to the next number, with `upstream` naming the release that is out now, and push that to this branch. The next hourly run builds it with every check a release gets.
+
+| | First revision of 1.4.322 |
+| --- | --- |
+| Release tag | `v1.4.322+vip.1` |
+| Version in the app | `1.4.323-vip.1`, which is above 1.4.322 and below 1.4.323 |
+
+- A revision counts only for the upstream release it names. When upstream moves on, the file is ignored and needs no reset.
+- Try it first with `build-only`: `pretend_release` builds as any release, for example `v1.4.322+vip.1`, without touching the file.
+- The tag looks odd on purpose: OrcaVIP 1.4.322 ignores tags of prereleases, and takes the version from the update file.
 
 ### When a patch conflicts
 

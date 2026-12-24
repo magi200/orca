@@ -1,6 +1,7 @@
 // Decides whether this run has anything to build.
-import { api, apiOrNull, compareVersions, config, fork, output, run, STABLE_TAG } from './lib.mjs'
+import { api, apiOrNull, config, fork, output, run, STABLE_TAG } from './lib.mjs'
 import { lackedRunner, MAX_RUN_ATTEMPTS } from './capacity.mjs'
+import { compareReleases, readRevision, releaseFor, versionOf } from './revision.mjs'
 import { readSignal, STOPPED } from './signal-issue.mjs'
 
 const MAX_ATTEMPTS = 6
@@ -11,16 +12,22 @@ const stackRef = process.env.STACK_REF || config.stackBranch
 const tag = process.env.UPSTREAM_TAG || api(`repos/${config.upstream}/releases/latest`).tag_name
 if (!STABLE_TAG.test(tag)) throw new Error(`${tag} is not a stable desktop release`)
 
+// Only a trial may pretend to be another version, to prove an update nobody has released yet.
+const pretend = process.env.PRETEND_RELEASE
+if (pretend && !buildOnly) throw new Error('A pretended release cannot be published')
+const release = pretend || releaseFor(tag, readRevision())
+const version = versionOf(release)
+
 const latest = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? null
 const heads = [stackRef, ...config.extraBranches.filter((extra) => extra.enabled).map((extra) => extra.branch)]
   .map((ref) => api(`repos/${fork}/commits/${ref}`).sha.slice(0, 12))
 heads.push(apiOrNull(`repos/${fork}/git/ref/heads/${config.otherVersions}`)?.object.sha.slice(0, 12) ?? 'none')
-const key = `${tag}:${heads.join('+')}:${process.env.GITHUB_SHA ?? ''}`
+const key = `${release}:${heads.join('+')}:${process.env.GITHUB_SHA ?? ''}`
 
 let decision = 'build'
-if (!buildOnly && latest && compareVersions(tag, latest) <= 0) {
-  if (process.env.UPSTREAM_TAG && compareVersions(tag, latest) < 0) {
-    throw new Error(`${tag} is older than the published ${latest}; use build-only mode`)
+if (!buildOnly && latest && compareReleases(release, latest) <= 0) {
+  if (process.env.UPSTREAM_TAG && compareReleases(release, latest) < 0) {
+    throw new Error(`${release} is older than the published ${latest}; use build-only mode`)
   }
   decision = 'up-to-date'
 } else if (scheduled) {
@@ -36,4 +43,4 @@ if (!buildOnly && latest && compareVersions(tag, latest) <= 0) {
   if (others.some((other) => ['pending', 'queued'].includes(other.status) || retrySoon(other))) decision = 'blocked'
 }
 
-output({ decision, tag, version: tag.slice(1), key, latest: latest ?? '' })
+output({ decision, tag, release, version, key, latest: latest ?? '' })
