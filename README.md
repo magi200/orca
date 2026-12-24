@@ -1,13 +1,13 @@
-# My Orca: an unofficial personal build
+# OrcaVIP: an unofficial personal build of Orca
 
-This fork builds a personal version of [Orca](https://github.com/stablyai/orca). It is **not** made, signed, reviewed or supported by the Orca team. If you want Orca, use the official app. Orca is MIT licensed, copyright (c) 2026 Lovecast Inc.; the licence is kept in [LICENSE](LICENSE) and in every source commit.
+This fork builds OrcaVIP, a personal version of [Orca](https://github.com/stablyai/orca) that installs beside the official app. It is **not** made, signed, reviewed or supported by the Orca team. If you want Orca, use the official app. Orca is MIT licensed, copyright (c) 2026 Lovecast Inc.; the licence is kept in [LICENSE](LICENSE) and in every source commit.
 
 This branch, `private/automation`, holds only the automation. The app's source is elsewhere:
 
 | Branch | What it holds |
 | --- | --- |
 | `private/main` | The patches, one commit each, on top of an upstream release |
-| `private/source` | What was actually built: upstream release + patches, one commit per build. Release tags point here |
+| `private/source` | What was actually built: upstream release + patches, then the same tree renamed to OrcaVIP, two commits per build. Release tags point at the renamed one |
 | `main` and the PR branches | Untouched by this automation |
 
 ## What happens by itself
@@ -15,7 +15,7 @@ This branch, `private/automation`, holds only the automation. The app's source i
 Every hour, [`sync.yml`](.github/workflows/sync.yml) looks for a new upstream **stable** release. When there is one it:
 
 1. puts each patch on top of it, leaving out any patch that release already contains;
-2. runs upstream's own changed-code gate (types, lint, unit tests, translations);
+2. runs upstream's own changed-code gate (types, lint, unit tests, translations) on the patches, then renames the result to OrcaVIP and checks types and the affected tests again;
 3. builds the Windows installer and the iOS IPA, installs and starts the Windows one on a throwaway machine;
 4. publishes both as one release. Installed Windows apps then offer the update.
 
@@ -24,6 +24,14 @@ GitHub sometimes has no free Mac machine. [`retry.yml`](.github/workflows/retry.
 If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds. The same issue lists phone text that still needs translating and pull requests that have moved on since their patch was made.
 
 The app version equals the upstream version it was built from, so versions always sort correctly.
+
+## The name
+
+Everything that keeps OrcaVIP apart from official Orca is in one patch, `orcavip-identity`: a table of rules in `config/scripts/private-build/app-identity-rules.mjs` and the script that applies it. No other patch knows about the name; write them under upstream's names.
+
+The build stops, and the issue says why, when upstream moves something a rule relies on or when a name shared with official Orca comes back. The packaged app is checked once more by [`verify-windows-build.mjs`](scripts/verify-windows-build.mjs).
+
+After changing the identity, the updater or the installer, run [`prove-side-by-side.yml`](.github/workflows/prove-side-by-side.yml) with the ID of a build. It installs both apps in either order, runs them together, updates and uninstalls one, and checks that the other was left alone.
 
 ## Changing the patches
 
@@ -63,7 +71,7 @@ The next hourly run picks it up. To give up a patch, drop its commit instead.
 There is no code-signing certificate. The Windows updater checks every download against the SHA-512 in the release manifest, but it cannot check *who* made it: anyone who can publish releases on this repository can ship an update. Protect the account with two-factor sign-in. To check that a file came from this workflow:
 
 ```
-gh attestation verify orca-windows-setup.exe --repo magi200/orca
+gh attestation verify orcavip-windows-setup.exe --repo magi200/orca
 ```
 
 ## iPhone and iPad

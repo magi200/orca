@@ -1,0 +1,62 @@
+name: Prove OrcaVIP beside official Orca
+
+# Run by hand after changing the identity, the updater or the installer. Publishes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: ID of the run that built the OrcaVIP installer
+        required: true
+        type: string
+      official_tag:
+        description: Official Orca release to put beside it
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+
+jobs:
+  prove:
+    name: ${{ matrix.name }}
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Official Orca first
+            script: ./scripts/prove-side-by-side.ps1 -First official
+          - name: OrcaVIP first
+            script: ./scripts/prove-side-by-side.ps1 -First vip
+          - name: OrcaVIP updates itself
+            script: ./scripts/prove-update.ps1
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: vip
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - shell: bash
+        run: |
+          gh release download "$TAG" --repo stablyai/orca -p orca-windows-setup.exe -D official &
+          npm install --global --silent @anthropic-ai/claude-code &
+          wait
+          claude --version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.official_tag }}
+      - shell: pwsh
+        run: ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -VipInstaller vip/orcavip-windows-setup.exe

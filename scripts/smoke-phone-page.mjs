@@ -3,10 +3,11 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { evaluate } from './devtools.mjs'
 
 const APP_PORT = 9333
 const BROWSER_PORT = 9444
-const ORIGIN = 'http://127.0.0.1:6768'
+const ORIGIN = 'http://127.0.0.1:6868'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function until(what, probe, seconds = 60) {
@@ -25,30 +26,6 @@ async function until(what, probe, seconds = 60) {
   throw new Error(`${what}: gave up after ${seconds} s (${last})`)
 }
 
-async function evaluate(port, expression) {
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
-  let last = new Error('no page yet')
-  // Orca can have more than one window; only its main one answers.
-  for (const target of targets.filter(({ type, url }) => type === 'page' && !url.startsWith('devtools:'))) {
-    const socket = new WebSocket(target.webSocketDebuggerUrl)
-    try {
-      await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = () => reject(new Error('no debugger')) })
-      const reply = await new Promise((resolve, reject) => {
-        setTimeout(() => reject(new Error('no reply')), 30_000).unref()
-        socket.onmessage = ({ data }) => resolve(JSON.parse(data))
-        socket.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: `(async () => (${expression}))()`, awaitPromise: true, returnByValue: true } }))
-      })
-      if (!reply.result?.exceptionDetails) return reply.result?.result?.value
-      last = new Error(reply.result.exceptionDetails.exception?.description ?? 'page error')
-    } catch (error) {
-      last = error
-    } finally {
-      socket.close()
-    }
-  }
-  throw last
-}
-
 async function get(pathname) {
   const reply = await fetch(ORIGIN + pathname)
   if (reply.status !== 200) throw new Error(`${pathname} answered ${reply.status}`)
@@ -61,6 +38,10 @@ const policy = page.headers.get('content-security-policy') ?? ''
 if (!html.includes('<div id="root">') || !html.includes('/mobile-web/app.webmanifest')) throw new Error(`Not the phone page: ${html.slice(0, 300)}`)
 if (!policy.includes("script-src 'self';")) throw new Error(`The phone page has no content policy: "${policy}"`)
 const install = await (await get('/mobile-web/app.webmanifest')).json()
+const title = html.match(/<title>([^<]*)/)?.[1] ?? ''
+if (!html.includes('apple-mobile-web-app-title" content="OrcaVIP"') || install.short_name !== 'OrcaVIP' || /\bOrca\b/.test(title)) {
+  throw new Error(`Page title "${title}", install manifest ${JSON.stringify(install)}`)
+}
 if (install.start_url !== '/mobile-web') throw new Error(`Bad install manifest: ${JSON.stringify(install)}`)
 const manifest = await (await get('/mobile-web/manifest.json')).json()
 const scripts = manifest.assets.filter(({ path: file }) => file.startsWith('assets/') && file.endsWith('.js'))
@@ -73,7 +54,7 @@ console.log(`OK: /mobile-web, its manifests and ${Math.min(20, scripts.length)} 
 
 // The code goes into the browser only; never print it, this log is public.
 const pairingUrl = await until('pairing code', () => evaluate(APP_PORT,
-  `await window.api.mobile.getPairingQR({ address: 'ws://127.0.0.1:6768', connectionMode: 'local-only', rotate: true }).then((offer) => offer.pairingUrl)`))
+  `await window.api.mobile.getPairingQR({ address: 'ws://127.0.0.1:6868', connectionMode: 'local-only', rotate: true }).then((offer) => offer.pairingUrl)`))
 const edge = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles]
   .map((root) => path.join(root, 'Microsoft/Edge/Application/msedge.exe')).find(existsSync)
 if (!edge) throw new Error('This runner has no Edge')
