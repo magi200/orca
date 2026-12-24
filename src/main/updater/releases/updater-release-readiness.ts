@@ -1,9 +1,11 @@
 import { net } from 'electron'
 import { parse } from 'yaml'
+import { isPrivateRevision } from '../../../shared/app-lifecycle/identity/private-revision'
 import { APP_RELEASE_REPO } from '../../../shared/updater/app-release-repo'
 import {
   getUpdateManifestNamesForPlatform,
   MAIN_RELEASE_REPO,
+  normalizeTagToVersion,
   WINDOWS_ARM64_UPDATE_CHANNEL,
   WINDOWS_X64_UPDATE_CHANNEL
 } from '../../../shared/updater/release-channel'
@@ -17,7 +19,7 @@ import { raceWithAbort } from './updater-release-delay'
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
 const RELEASES_DOWNLOAD_BASE = `https://github.com/${APP_RELEASE_REPO}/releases/download`
-// Paired servers run and download the official build of the same version.
+// Paired servers run and download the official build of the same version, which a private revision does not have.
 const SERVER_RELEASES_DOWNLOAD_BASE = `https://github.com/${MAIN_RELEASE_REPO}/releases/download`
 export const FETCH_TIMEOUT_MS = 5000
 
@@ -201,14 +203,12 @@ export async function probeRemoteServerTagReadiness(
   if (assetNames.length === 0) {
     return { readiness: 'ready', daemonProtocolVersion: null }
   }
+  const base = isPrivateRevision(normalizeTagToVersion(tag))
+    ? RELEASES_DOWNLOAD_BASE
+    : SERVER_RELEASES_DOWNLOAD_BASE
   const results = await Promise.all(
     assetNames.map((assetName) =>
-      getReleaseAssetReadiness(
-        tag,
-        `${SERVER_RELEASES_DOWNLOAD_BASE}/${encodeURIComponent(tag)}/${assetName}`,
-        true,
-        signal
-      )
+      getReleaseAssetReadiness(tag, `${base}/${encodeURIComponent(tag)}/${assetName}`, true, signal)
     )
   )
   const readiness: ReleaseReadiness = results.includes('ready')
