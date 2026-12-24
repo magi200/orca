@@ -8,9 +8,31 @@ const COPY = {
   ],
   enable: ['Allow sign-in from the web', 'Cho phép đăng nhập từ web'],
   enableHint: [
-    'Off by default. Pairing and use at home stay the same either way.',
-    'Mặc định tắt. Việc ghép nối và dùng tại nhà không thay đổi.'
+    'Off by default. Turning it off closes the web address, but signed-in devices keep their keys: they still work at home, and on the web once you turn it on again.',
+    'Mặc định tắt. Khi tắt, địa chỉ web đóng lại nhưng thiết bị đã đăng nhập vẫn giữ khóa: vẫn dùng được tại nhà, và dùng lại được trên web khi bạn bật lại.'
   ],
+  offAndOut: ['Turn off and sign out all', 'Tắt và đăng xuất tất cả'],
+  offAndOutLabel: ['Leave nothing signed in', 'Không để lại thiết bị nào'],
+  offAndOutHint: [
+    'Also removes every signed-in device’s key, here and on your other PCs. Each must sign in again.',
+    'Xóa luôn khóa của mọi thiết bị đã đăng nhập, ở đây và trên các máy khác. Mỗi thiết bị phải đăng nhập lại.'
+  ],
+  tries: ['Wrong tries', 'Số lần thử sai'],
+  triesHint: [
+    'If a new device is told to wait because strangers used up the tries, reset them. Nobody is signed out.',
+    'Nếu thiết bị mới bị yêu cầu đợi vì người lạ đã dùng hết lượt thử, hãy đặt lại. Không ai bị đăng xuất.'
+  ],
+  triesDone: ['Reset. Sign in now.', 'Đã đặt lại. Hãy đăng nhập ngay.'],
+  triesReset: ['Reset tries', 'Đặt lại lượt thử'],
+  unprotected: [
+    'This PC can’t encrypt saved keys right now. The authenticator and notification keys would be saved readable to anyone who can open your files.',
+    'Máy này hiện không mã hóa được khóa đã lưu. Khóa xác thực và khóa thông báo sẽ được lưu ở dạng mà ai mở được tệp của bạn đều đọc được.'
+  ],
+  leftovers: [
+    'No longer paired here: {value}. It may still list web devices, named “Mobile” and a date. Remove them on that PC in Settings > Mobile.',
+    'Không còn ghép nối ở đây: {value}. Máy đó có thể vẫn còn thiết bị web, tên “Mobile” kèm ngày. Hãy xóa chúng trên máy đó trong Settings > Mobile.'
+  ],
+  leftoversDone: ['Done', 'Đã xong'],
   running: [
     'On. Forward your address to 127.0.0.1:{value}.',
     'Đang bật. Hãy chuyển tiếp địa chỉ của bạn tới 127.0.0.1:{value}.'
@@ -41,11 +63,17 @@ const COPY = {
   name: ['Name', 'Tên đăng nhập'],
   save: ['Save', 'Lưu'],
   password: ['Password', 'Mật khẩu'],
-  passwordSet: ['Set. Type a new one to replace it.', 'Đã đặt. Nhập mật khẩu mới để thay.'],
+  passwordSet: [
+    'Set. Replacing it signs out every device.',
+    'Đã đặt. Thay mật khẩu sẽ đăng xuất mọi thiết bị.'
+  ],
   passwordHint: ['At least 12 characters.', 'Ít nhất 12 ký tự.'],
   passwordSave: ['Set password', 'Đặt mật khẩu'],
   authenticator: ['Authenticator app', 'Ứng dụng xác thực'],
-  authenticatorSet: ['Set up.', 'Đã thiết lập.'],
+  authenticatorSet: [
+    'Set up. Replacing it signs out every device.',
+    'Đã thiết lập. Thay mới sẽ đăng xuất mọi thiết bị.'
+  ],
   authenticatorHint: ['Not set up yet.', 'Chưa thiết lập.'],
   authenticatorStart: ['Set up', 'Thiết lập'],
   authenticatorReplace: ['Replace', 'Thay mới'],
@@ -57,10 +85,13 @@ const COPY = {
   code: ['6-digit code', 'Mã 6 số'],
   confirm: ['Confirm', 'Xác nhận'],
   cancel: ['Cancel', 'Hủy'],
-  computers: ['Other PCs in the web app', 'Máy tính khác trong ứng dụng web'],
+  computers: [
+    'Other PCs and servers in the web app',
+    'Máy tính và máy chủ khác trong ứng dụng web'
+  ],
   computersHint: [
-    'Signed-in devices reach these through this PC. Each PC still checks every device itself.',
-    'Thiết bị đã đăng nhập truy cập các máy này qua máy này. Mỗi máy vẫn tự kiểm tra từng thiết bị.'
+    'The web app opens only the ones you tick. A signed-in device can also use this PC’s terminal, which reaches whatever this PC can.',
+    'Ứng dụng web chỉ mở những máy bạn chọn. Thiết bị đã đăng nhập cũng dùng được terminal của máy này, vốn truy cập được mọi nơi máy này truy cập được.'
   ],
   devices: ['Signed-in devices', 'Thiết bị đã đăng nhập'],
   noDevices: ['No device is signed in.', 'Chưa có thiết bị nào đăng nhập.'],
