@@ -6,6 +6,7 @@ export const BROWSER_ROUTES = {
   './_layout.tsx': { module: 'screens/root-layout' },
   './h/_layout.tsx': { module: 'screens/host-layout' },
   './settings.tsx': { module: 'screens/settings' },
+  './host-settings.tsx': { module: 'screens/host-settings' },
   './notifications.tsx': { module: 'screens/notifications' },
   './account.tsx': { module: 'screens/account' },
   './about.tsx': { module: 'screens/about' },
