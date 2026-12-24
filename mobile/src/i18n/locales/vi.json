@@ -241,6 +241,7 @@
         "chatFrom": "{{chat}} · từ {{source}}",
         "kept": "Orca · {{chat}} đã ghi đè",
         "owner": "Bạn, trong Cài đặt",
+        "cli": "Từ Orca CLI",
         "bot": "Quên, từ {{chat}}",
         "undo": "Hoàn tác",
         "tidyUp": "Dọn dẹp · Hoàn tác sẽ khôi phục mọi thay đổi trong MEMORY.md"
@@ -1176,6 +1177,7 @@
       "unchecked": "Không thể kiểm tra các thay đổi",
       "ignoredNamesMore": "{{names}} và nữa",
       "ignoredNamesCount": "{{names}} +{{value0}}",
+      "archiveHookOnlyInCheckout": "Script archive sẽ không chạy: nó nằm trong orca.yaml của checkout, nhưng thư mục gốc dự án không có orca.yaml.",
       "ignoredUnchecked": "Tệp đã bỏ qua không kiểm tra đầy đủ được",
       "removeTitle": "Gỡ workspace",
       "removeFolderMessage": "Gỡ \"{{name}}\" khỏi Orca? Thư mục trên đĩa được giữ lại."
@@ -1198,7 +1200,8 @@
       "status": "Trạng thái",
       "handOff": "Bàn giao",
       "handOffToAgent": "Cho agent",
-      "handOffToBot": "Cho bot"
+      "handOffToBot": "Cho bot",
+      "workspaceKept": "Đã giữ \"{{name}}\""
     },
     "workspaceRenameSheet": {
       "title": "Đổi tên workspace",
@@ -1312,7 +1315,9 @@
       "removeHostFailed": "Không gỡ được host. Vui lòng thử lại."
     },
     "worktreeDelete": {
-      "trustArchiveScriptFailed": "Không đánh dấu tin cậy được script archive."
+      "trustArchiveScriptFailed": "Không đánh dấu tin cậy được script archive.",
+      "keptUnconfirmed": "Không kiểm tra được bằng Git, nên Orca đã giữ workspace.",
+      "keptListed": "Git liệt kê một checkout ở đường dẫn này, nên Orca đã giữ workspace."
     }
   },
   "webShell": {
@@ -2032,7 +2037,11 @@
         "ran": "Đã chạy",
         "automationCreated": "Đã tạo tự động hóa",
         "automationUpdated": "Đã cập nhật tự động hóa",
-        "waitOver": "Hết chờ"
+        "waitOver": "Hết chờ",
+        "ranTimes": "Đã chạy {{count}} lần",
+        "didNotFinish": "{{count}} chưa hoàn tất",
+        "messages": "{{count}} tin nhắn",
+        "since": "từ {{time}}"
       },
       "botRequest": {
         "asked": "Đã hỏi",
@@ -2073,7 +2082,8 @@
         "permissionAcceptEditsDescription": "Phê duyệt chỉnh sửa tệp và lệnh tệp; hỏi đối với phần còn lại",
         "permissionAutoDescription": "Xem xét yêu cầu phê duyệt thay bạn",
         "permissionFullAccessCodexDescription": "Không bao giờ hỏi; sửa được mọi tệp và dùng mạng",
-        "permissionFullAccessDescription": "Không bao giờ hỏi trước khi sửa hoặc chạy lệnh",
+        "permissionFullAccessDescription": "Không bao giờ hỏi; trong chat, bỏ qua cả quy tắc hỏi và hook của bạn",
+        "permissionFullAccessSharedDescription": "Không bao giờ hỏi trước khi sửa hoặc chạy lệnh",
         "permissionAgentSettings": "Cài đặt {{agent}}",
         "permissionFromAgentSettings": "{{mode}}, theo cài đặt {{agent}}",
         "clearDescription": "Xóa ngữ cảnh cuộc trò chuyện",
@@ -2095,10 +2105,12 @@
         "noAccess": "không có quyền truy cập",
         "earlierMessages_one": "{{count}} tin nhắn trước đó trong luồng",
         "earlierMessages_other": "{{count}} tin nhắn trước đó trong luồng",
-        "via": "{{name}} qua {{bot}}"
+        "via": "{{name}} qua {{bot}}",
+        "itemPlace": "{{source}} {{place}}",
+        "captionPlace": "qua {{place}}",
+        "caption": "{{name}} qua {{place}}"
       },
       "slackMirror": {
-        "retry": "Thử lại",
         "switch": "Đăng chat này lên Slack",
         "delete": "Xóa khỏi Slack",
         "channel": "Cũng đăng lên thread {{channel}}",
@@ -2129,7 +2141,11 @@
         "shortThread": "Thread Slack",
         "someonesDm": "Cũng đăng vào DM với {{bot}}",
         "theirDm": "Cũng đăng vào DM của {{name}} với {{bot}}",
-        "thread": "Cũng đăng vào thread Slack"
+        "thread": "Cũng đăng vào thread Slack",
+        "copyText": "Sao chép văn bản",
+        "reasonEmpty": "Không có gì để đăng.",
+        "reasonTooLong": "Tin nhắn quá dài đối với Slack.",
+        "reasonFile": "Có tệp quá lớn đối với Slack."
       },
       "dismissDeliveryNotice": "Đóng",
       "typedBy": {
@@ -2230,6 +2246,17 @@
       },
       "usageLimitActions": {
         "statusUnknown": "Không rõ giờ đặt lại."
+      },
+      "botRuns": {
+        "today": "Hôm nay",
+        "yesterday": "Hôm qua",
+        "didNotFinish": "Chưa hoàn tất",
+        "finished": "Đã xong",
+        "runs": "Lần chạy",
+        "since": "{{count}} lần chạy từ {{time}}",
+        "all": "Tất cả",
+        "count_one": "{{count}} lần chạy",
+        "count_other": "{{count}} lần chạy"
       }
     },
     "hostOfflineBanner": {
@@ -2442,7 +2469,6 @@
       "passed_other": "{{count}} đã đạt",
       "neutral_one": "{{count}} trung lập",
       "neutral_other": "{{count}} trung lập",
-      "unavailable": "Không có thông tin check",
       "stateOpen": "Mở",
       "stateMerged": "Đã merge",
       "stateDraft": "Bản nháp",
@@ -3241,10 +3267,8 @@
       "fromSender": "Từ"
     },
     "backgroundTask": {
-      "monitoring": "Đang giám sát tác vụ nền",
       "stop": "Dừng",
       "stopTask": "Dừng {{value0}}",
-      "stopAll": "Dừng tác vụ nền",
       "agent": "Agent nền",
       "workflow": "Quy trình nền",
       "command": "Lệnh nền",
@@ -3252,19 +3276,6 @@
       "task": "Tác vụ nền",
       "detailsUnavailable": "Chi tiết task không khả dụng cho phiên này.",
       "outputFile": "Đầu ra: {{value0}}",
-      "countAgents_one": "{{count}} agent",
-      "countAgents_other": "{{count}} agent",
-      "countShell_one": "{{count}} shell",
-      "countShell_other": "{{count}} shell",
-      "countShellCommandOne": "1 lệnh shell",
-      "countMonitors_one": "{{count}} màn hình",
-      "countMonitors_other": "{{count}} màn hình",
-      "countWorkflows_one": "{{count}} workflow",
-      "countWorkflows_other": "{{count}} workflow",
-      "countTasks_one": "{{count}} tác vụ",
-      "countTasks_other": "{{count}} tác vụ",
-      "headerTotalCount_one": "{{count}} tác vụ nền",
-      "headerTotalCount_other": "{{count}} tác vụ nền",
       "stateWorking": "đang chạy",
       "stateMonitoring": "giám sát",
       "stateWaiting": "đang chờ",
@@ -3278,21 +3289,7 @@
       "groupShell": "Shell",
       "groupMonitors": "Màn hình",
       "groupWorkflows": "Workflow",
-      "groupTasks": "Task",
-      "stateWorkingCount_one": "{{value0}} đang hoạt động",
-      "stateWorkingCount_other": "{{value0}} đang hoạt động",
-      "stateMonitoringCount_one": "{{value0}} đang giám sát",
-      "stateMonitoringCount_other": "{{value0}} đang giám sát",
-      "stateWaitingCount_one": "{{value0}} đang chờ",
-      "stateWaitingCount_other": "{{value0}} đang chờ",
-      "stateBlockedCount_one": "{{value0}} bị chặn",
-      "stateBlockedCount_other": "{{value0}} bị chặn",
-      "stateDoneCount_one": "{{value0}} xong",
-      "stateDoneCount_other": "{{value0}} xong",
-      "stateIdleCount_one": "{{value0}} đã dừng",
-      "stateIdleCount_other": "{{value0}} đã dừng",
-      "stateUnverifiableCount_one": "{{value0}} với trạng thái không khả dụng",
-      "stateUnverifiableCount_other": "{{value0}} với trạng thái không khả dụng"
+      "groupTasks": "Task"
     },
     "bulkCloseSheetActions": {
       "closeOtherTabs": "Đóng các tab khác"
@@ -3339,7 +3336,7 @@
       "goal": "Đặt mục tiêu"
     },
     "nativeChatCliFork": {
-      "continueInTerminal": "Tiếp tục trong terminal"
+      "continueInTerminal": "Mở bản sao trong terminal"
     },
     "nativeChatRenderData": {
       "notFoundTitle": "Chưa tìm thấy cuộc trò chuyện này",
@@ -3591,6 +3588,7 @@
       "pluginInputRequired": "{{agent}} đã dừng vì plugin \"{{plugin}}\" đang chờ nhập liệu trong một ô terminal. Tắt plugin cho phiên chat, hoặc chạy tác vụ trong terminal của {{agent}}.",
       "hostFault": "Orca gặp sự cố, nên thao tác này không thực hiện được.",
       "hostFaultTryAgain": "Orca gặp sự cố, nên thao tác này không thực hiện được. Thử lại.",
+      "hostDiskFull": "{{agent}} đã dừng vì ổ đĩa trên máy tính đang chạy chat này đã đầy.",
       "hostStopped": "{{agent}} mãi không khởi động xong nên Orca đã dừng nó.",
       "providerRateLimited": "{{agent}} bị giới hạn tốc độ và đang thử lại.",
       "providerRetrying": "{{agent}} gặp sự cố tạm thời và đang thử lại.",
@@ -3713,6 +3711,7 @@
       "botToolsGatewayOutdated": "Gateway của {{agent}} vẫn đang chạy bản sao cũ của plugin Orca nên công cụ của bot này không thể hoạt động với vai trò bot. Chạy `hermes gateway stop`, rồi bắt đầu chat mới.",
       "launchPreparationFailed": "Orca không chuẩn bị được {{agent}} để khởi động trên máy đang chạy chat này.",
       "conversationOpenElsewhere": "Một cửa sổ, terminal hoặc chat Codex khác đang mở cuộc trò chuyện này. Đóng ở đó rồi thử lại.",
+      "conversationHeldByOrcaServer": "Server Codex riêng của Orca vẫn đang giữ cuộc trò chuyện này. Đóng các chat Codex khác, đợi khoảng hai phút rồi thử lại.",
       "conversationOpenInTerminal": "{{agent}} đang chạy cuộc trò chuyện này trong một terminal khác. Thóat {{agent}} ở đó hoặc đóng terminal đó để tiếp tục ở đây.",
       "chooseClaudeAccount": "Chọn hoặc thêm một tài khoản trong cài đặt Claude Accounts.",
       "chooseClaudeAccountThenRunCommand": "Chọn hoặc thêm một tài khoản trong cài đặt Claude Accounts, rồi chạy lại /{{command}}.",
@@ -3968,7 +3967,7 @@
     },
     "terminalChatContinuation": {
       "busy": "Một chat hoặc terminal khác đang mở. Đợi rồi thử lại.",
-      "continueInChat": "Tiếp tục trong chat",
+      "continueInChat": "Tiếp tục trong chat mới",
       "failed": "Không tiếp tục được trong chat. {{detail}}",
       "failedAfterClose": "Không tiếp tục được trong chat. {{detail}} Cuộc trò chuyện nằm trong Lịch sử agent.",
       "otherJob": "{{process}} đang chạy trong terminal này. Thóat nó rồi tiếp tục trong chat.",
@@ -3978,11 +3977,6 @@
       "uncheckable": "Orca không kiểm tra được đang có gì chạy trong terminal này. Thử lại.",
       "unconfirmed": "Orca không xác nhận được chat đã mở. Kiểm tra các tab trước khi thử lại.",
       "workerTaskOpen": "Terminal này vẫn còn một tác vụ worker đang mở. Thử lại sau khi tác vụ đó kết thúc."
-    },
-    "textSizeSheet": {
-      "chatTitle": "Văn bản chat",
-      "size": "Kích thước",
-      "moreChat": "Thêm cài đặt văn bản"
     },
     "terminalToolbar": {
       "directionPad": "Phím mũi tên",
@@ -4294,7 +4288,8 @@
       "temporaryErrorWithHttpStatusRetryingIn": "Lỗi tạm thời · thử lại sau {{duration}} (HTTP {{httpStatus}})",
       "temporaryErrorWithHttpStatusRetryingAttempts": "Lỗi tạm thời · đang thử lại ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
       "temporaryErrorWithHttpStatusRetrying": "Lỗi tạm thời · đang thử lại (HTTP {{httpStatus}})",
-      "waitingForYou": "Đang đợi bạn"
+      "waitingForYou": "Đang đợi bạn",
+      "retryWithAttemptNumber": "{{label}} (#{{attempt}})"
     },
     "message": {
       "copyMessage": "Sao chép tin nhắn",
@@ -4351,8 +4346,7 @@
       "harnessSwitched": "Đã chuyển từ {{from}} sang {{to}}",
       "changedFromCli": "Đã đổi từ dòng lệnh · {{when}}",
       "changedInChat": "Đã đổi trong chat này · {{when}}",
-      "changedAt": "Đã đổi · {{when}}",
-      "opensDetails": "Hiện toàn bộ thông báo"
+      "changedAt": "Đã đổi · {{when}}"
     },
     "lookAroundOff": {
       "turnedOff_one": "Đã tắt Look around: lượt look {{count}} gần nhất bị lỗi. Bật lại trong Cài đặt.",
@@ -4540,21 +4534,23 @@
       "switchAccount": "Đổi tài khoản",
       "accounts": "Tài khoản",
       "accountUnavailable": "Chat này không chuyển sang tài khoản khác được. Bàn giao cho agent khác.",
-      "title": "Giới hạn sử dụng",
-      "titleSession": "Giới hạn phiên",
-      "titleWeekly": "Giới hạn tuần",
-      "titleWeeklyModel": "Giới hạn model theo tuần",
-      "titleCredits": "Giới hạn dùng thêm",
       "metaReset": "Đặt lại",
       "metaResets": "Đặt lại {{time}}",
       "metaLimitedAccount": "{{account}} · {{time}}",
       "autoContinue": "Tự động tiếp tục",
-      "autoContinueAt": "Tự động tiếp tục lúc {{time}}",
       "autoContinueFailed": "Không đổi được tự động tiếp tục. Thử lại.",
       "providerAccounts": "Tài khoản {{agent}}",
       "providerAccountsNote": "Đổi tài khoản cho mọi chat {{agent}} trên máy tính này.",
       "accountOutUntil": "Hết đến {{time}}",
-      "accountPercentUsed": "Đã dùng {{value}}%"
+      "accountPercentUsed": "Đã dùng {{value}}%",
+      "continuesAt": "Tiếp tục lúc {{time}}",
+      "continueAt": "Tiếp tục lúc {{time}}",
+      "continueOnReset": "Tiếp tục khi đặt lại",
+      "sessionReached": "Đã đạt giới hạn phiên",
+      "weeklyReached": "Đã đạt giới hạn tuần",
+      "weeklyModelReached": "Đã đạt giới hạn tuần của model",
+      "creditsReached": "Đã đạt giới hạn mức dùng thêm",
+      "limitReached": "Đã đạt giới hạn mức dùng"
     },
     "composerPlaceholder": {
       "waitingForTerminal": "Đang chờ terminal…"
@@ -4728,8 +4724,8 @@
       "chip": "Mục tiêu",
       "exitMode": "Thóat chế độ mục tiêu",
       "placeholder": "Mô tả mục tiêu của bạn, xác định các kết quả đo lường được để đạt kết quả tốt nhất",
-      "pursuing": "Đang theo đuổi mục tiêu",
-      "set": "Đã đặt mục tiêu",
+      "pursuing": "Mục tiêu",
+      "set": "Mục tiêu",
       "paused": "Mục tiêu đã tạm dừng",
       "blocked": "Mục tiêu bị chặn",
       "limited": "Mục tiêu bị giới hạn",
@@ -4912,8 +4908,6 @@
         "template": "Mẫu",
         "dismiss": "Đóng",
         "notSent": "Không thể gửi nội dung đó cho bot. Thử lại.",
-        "notNow": "Để sau",
-        "heading": "Bot mới",
         "runsOn": "Chạy trên {{agent}}",
         "runsOnLike": "Chạy trên {{agent}}, giống {{bot}}",
         "asksFor": "Yêu cầu {{agent}}",
@@ -4923,7 +4917,9 @@
         "agentOff": "Đang tắt trong cài đặt Agent trên {{computer}}",
         "cantRunOn": "Không chạy được trên {{computer}}",
         "respondOnDesktop": "Mở chat này trên máy tính để trả lời.",
-        "updateAndRespondOnDesktop": "Cập nhật server đề xuất rồi mở chat này trên máy tính."
+        "updateAndRespondOnDesktop": "Cập nhật server đề xuất rồi mở chat này trên máy tính.",
+        "fallbackTitle": "Đề xuất bot mới",
+        "createdCapsule": "Đã tạo {{name}}"
       },
       "toolAdded": {
         "added": "Đã thêm",
@@ -4943,8 +4939,15 @@
         "noCalls": "Chưa có cuộc gọi",
         "lastCall": "Lượt gọi cuối {{ago}}",
         "copied": "Đã sao chép",
-        "copyUrl": "Sao chép URL",
-        "copyFailed": "Thử sao chép lại"
+        "copyFailed": "Thử sao chép lại",
+        "named": "Webhook “{{name}}”",
+        "urlInSettings": "Trong cài đặt của {{bot}}, mục Webhooks",
+        "urlOnComputer": "Sao chép URL từ Orca trên máy tính",
+        "ready": "{{name}} đã sẵn sàng",
+        "gettingLink": "Đang lấy liên kết…",
+        "pasteLink": "Dán liên kết vào dịch vụ sẽ gọi nó.",
+        "linkTitle": "Liên kết webhook",
+        "keyHidden": "Khóa được ẩn ở đây. Sao chép liên kết có kèm khóa."
       },
       "memory": {
         "added": "Đã thêm",
@@ -4954,64 +4957,34 @@
         "openMemory": "Mở memory"
       },
       "google": {
-        "ended": "Thiết lập Google này đã kết thúc.",
-        "receipt": {
-          "change": "Thay đổi",
-          "dismissed": "✓ Đã bỏ qua",
-          "imported": "✓ Bạn đã thêm tệp của nhóm",
-          "chose": "✓ Bạn đã chọn {{what}}",
-          "signedInAs": "✓ Đã đăng nhập với {{email}}",
-          "signedIn": "✓ Đã đăng nhập",
-          "done": "✓ Xong",
-          "takeOver": "✓ {{bot}} tiếp quản từ đây",
-          "stopped": "Đã dừng thiết lập"
-        },
-        "heading": "Kết nối Google",
         "path": {
           "title": "Chúng ta nên thiết lập như thế nào?",
-          "why": "Bạn tự tạo app Google, nên thông tin đăng nhập ở trên máy của bạn.",
           "doIt": "Làm giúp tôi",
           "guideHere": "Hướng dẫn tôi tại đây",
           "guideBrowser": "Hướng dẫn tôi trong trình duyệt",
           "doItNote": "{{bot}} nhấp qua nó",
-          "guideHereNote": "Bạn nhấp, trong Orca",
-          "guideBrowserNote": "Bạn nhấp, trong trình duyệt"
+          "stays": "Thông tin đăng nhập ở lại trên máy tính của bạn.",
+          "guideHereHow": "Bạn tự nhấp, trong Orca",
+          "guideBrowserHow": "Bạn tự nhấp, xem từng bước ở đây"
         },
-        "notNow": "Để sau",
         "progress": {
           "heading": "Đang thiết lập Google",
-          "done": "Xong",
-          "waiting": "Đang chờ bạn",
-          "working": "Đang làm việc",
-          "stopped": "Đã dừng",
-          "doneCount": "Xong {{count}} bước",
-          "more": "+ {{count}} bước nữa"
-        },
-        "account": {
-          "title": "Tôi nên dùng tài khoản Google nào?",
-          "personal": "Tài khoản cá nhân",
-          "work": "Tài khoản công việc",
-          "note": "Mọi trang Google Cloud mở bằng tài khoản bạn chọn."
-        },
-        "services": {
-          "title": "Tôi nên dùng dịch vụ Google nào?",
-          "note": "Với bất kỳ mục nào trong số này, tôi có thể tìm người theo tên. Bạn có thể thêm sau."
+          "waiting": "Đang chờ bạn"
         },
         "continue": "Tiếp tục",
         "connect": {
-          "titleAccount": "Đăng nhập để kết nối {{email}}",
-          "title": "Đăng nhập để kết nối",
-          "onComputer": "Đăng nhập Google trong Orca trên máy của bạn.",
-          "signIn": "Đăng nhập Google"
+          "signIn": "Đăng nhập Google",
+          "inOrca": "Trong Orca trên máy tính",
+          "whichAccount": "{{bot}} nên dùng tài khoản nào?",
+          "signedInAs": "Bạn đã đăng nhập với {{email}}.",
+          "orOnComputer": "Để dùng {{email}}, hãy đăng nhập trên máy tính.",
+          "finish": "Đăng nhập để hoàn tất"
         },
-        "movedDown": "Tiếp tục ở phía dưới.",
         "connected": {
-          "heading": "Đã kết nối Google",
-          "canUse": "{{bot}} có thể dùng {{services}}."
+          "heading": "Đã kết nối Google"
         },
         "copied": "Đã sao chép. Gửi nó cho quản trị viên Google của bạn.",
         "action": {
-          "onComputer": "Đối với “{{action}}”, dùng Orca trên máy tính của bạn.",
           "makeNewKey": "Tạo khóa mới",
           "importKey": "Nhập tệp khóa",
           "allow": "Cho phép {{services}}",
@@ -5023,14 +4996,12 @@
           "copyForAdmin": "Sao chép cho quản trị viên của bạn",
           "checkAgain": "Kiểm tra lại",
           "continue": "Tiếp tục",
-          "startOver": "Bắt đầu lại"
+          "startOver": "Bắt đầu lại",
+          "orOnComputer": "{{action}} trong Orca trên máy tính"
         },
         "otherAccount": "Chuyển tài khoản",
         "letMe": "Để tôi làm cái này",
         "step": {
-          "headingCount": "Lượt của bạn · {{n}}/{{total}}",
-          "watching": "Đang theo dõi trang",
-          "onComputer": "Làm việc này trong Google Cloud trên máy tính của bạn.",
           "account": "Đăng nhập Google",
           "project": "Tạo một dự án",
           "apis": "Bật {{services}}",
@@ -5041,14 +5012,10 @@
           "connect": "Kết nối và kiểm tra"
         },
         "done": "Xong",
-        "takeOver": "Tiếp quản từ đây",
         "choice": {
           "gmail": "Gmail",
           "calendar": "Lịch",
-          "files": "Drive, Docs và Sheets",
-          "gmailDescription": "Tìm và đọc mail, viết bản nháp, gửi khi bạn yêu cầu",
-          "calendarDescription": "Xem, tạo và di chuyển sự kiện",
-          "filesDescription": "Tìm, đọc và sửa tệp"
+          "files": "Drive, Docs và Sheets"
         },
         "notes": {
           "project": {
@@ -5058,15 +5025,6 @@
           "apis": {
             "project": "Kiểm tra dự án ở trên cùng là dự án bạn vừa tạo.",
             "enable": "Nhấp <b>Next</b>, rồi <b>Enable</b>."
-          },
-          "branding": {
-            "start": "Nhấp <b>Get started</b>.",
-            "name": "Tên ứng dụng <b>Orca</b>, và email của bạn làm email hỗ trợ.",
-            "external": "Đối tượng: <b>External</b>.",
-            "internal": "Đối tượng: <b>Internal</b>.",
-            "either": "Đối tượng: <b>External</b> cho tài khoản Gmail, <b>Internal</b> cho tài khoản công việc.",
-            "contact": "Email của bạn làm email liên hệ.",
-            "agree": "Tích vào <b>I agree to the Google API Services: User Data Policy</b>, rồi bấm <b>Create</b>."
           },
           "links": {
             "domain": "Trong <b>App domain</b>, dán liên kết trang chủ và chính sách quyền riêng tư.",
@@ -5081,12 +5039,20 @@
             "type": "Loại ứng dụng: <b>Máy tính app</b>, rồi <b>Create</b>.",
             "agent": "Nếu bạn thấy <b>Use this client for an AI-powered agent</b>, tích vào.",
             "download": "Nhấp <b>Download JSON</b>. Orca sẽ lưu khóa."
+          },
+          "branding": {
+            "begin": "Nhấp <b>Get started</b>",
+            "app": "Tên ứng dụng <b>Orca</b>",
+            "emails": "Email của bạn cho <b>support</b> và <b>contact</b>",
+            "isExternal": "Audience <b>External</b>",
+            "isInternal": "Audience <b>Internal</b>",
+            "isEither": "Audience <b>External</b> cho Gmail, <b>Internal</b> cho công việc",
+            "accept": "Tích <b>I agree</b>, rồi <b>Create</b>"
           }
         },
         "blocker": {
           "stoppedWhy": "Thiết lập đã dừng: {{reason}}",
           "stopped": "Thiết lập đã dừng.",
-          "paused": "Thiết lập tạm dừng ở {{step}}. Mọi thứ đến nay đã được lưu.",
           "yourTurn": "Lượt của bạn: {{step}}.",
           "noKey": "Orca cần key của ứng dụng trước.",
           "keyGone": "Khóa của ứng dụng này không còn hoạt động: nó đã bị xóa trong Google Cloud.",
@@ -5096,104 +5062,112 @@
           "needsPermission": "Sắp xong: cho phép {{services}}. Google hiển thị một hộp cho mỗi dịch vụ; đánh dấu tất cả.",
           "apiOff": "{{services}} bị tắt trong Google Cloud.",
           "adminBlocked": "Admin Google của công ty đã chặn {{services}}.",
-          "checkFailed": "Orca không kiểm tra được {{services}}."
+          "checkFailed": "Orca không kiểm tra được {{services}}.",
+          "pausedHere": "Tạm dừng ở đây. Mọi thứ đến giờ đã được lưu."
         },
-        "ownerStep": "Bước {{step}}/3",
-        "adminRequest": "Đánh dấu ứng dụng Google này là Trusted trong Admin console (Security › API controls › Manage third-party app access): {{clientId}}"
+        "adminRequest": "Đánh dấu ứng dụng Google này là Trusted trong Admin console (Security › API controls › Manage third-party app access): {{clientId}}",
+        "fallbackTitle": "Thiết lập Google",
+        "endedCapsule": "Thiết lập Google đã kết thúc",
+        "changeServices": "Đổi những gì {{bot}} được dùng",
+        "changeAccount": "Dùng tài khoản Google khác",
+        "connectTitle": "Kết nối Google",
+        "connectHow": "{{bot}} thiết lập giúp bạn trong Google Cloud.",
+        "dontSetUp": "Không thiết lập Google",
+        "account": {
+          "which": "Tài khoản Google nào?"
+        },
+        "services": {
+          "canUse": "{{bot}} được dùng gì?",
+          "changesToo": "Nó đọc và thay đổi được những gì bạn chọn.",
+          "findsNames": "Nó cũng tra tên trong danh bạ của bạn."
+        },
+        "keepChatting": "Bạn có thể tiếp tục chat.",
+        "paused": "Thiết lập Google đang tạm dừng",
+        "savedSoFar": "Mọi thứ đến giờ đã được lưu.",
+        "letBot": "Để {{bot}} làm",
+        "capsule": {
+          "stopped": "Thiết lập Google đã dừng"
+        },
+        "stopSetup": "Dừng thiết lập"
       },
       "importDone": {
-        "heading": "Nhập xong",
         "title": "{{name}} đến từ {{app}}",
-        "open": "Mở",
-        "stayed": "Đã ở trong {{app}}: {{things}}. Không thay đổi gì trong {{app}}.",
         "unchanged": "Không có gì trong {{app}} bị thay đổi.",
-        "paused": "Tự động hóa đang tạm dừng để không có gì chạy hai lần. Bật chúng lên khi bot cũ đã tắt trong {{app}}.",
-        "soulOnComputer": "Mở soul và memory trong Orca trên máy tính của bạn."
-      },
-      "importPlan": {
-        "comes": "Được chuyển qua",
-        "changed": "Được chuyển qua kèm các thay đổi",
-        "already": "Đã ở đây rồi",
-        "stays": "Ở trong {{app}}",
-        "fromAgain": "Từ {{app}}, lần nữa",
-        "from": "Từ {{app}}",
-        "selected": "Đã chọn {{chosen}} trong {{total}} · khóa và thông tin đăng nhập không bao giờ được sao chép",
-        "importOne": "Nhập 1 mục",
-        "importMany": "Nhập {{count}} mục",
-        "askedOne": "Đã yêu cầu nhập 1 mục",
-        "askedMany": "Đã yêu cầu nhập {{count}} mục"
+        "soulOnComputer": "Mở soul và memory trong Orca trên máy tính của bạn.",
+        "automations_one": "{{count}} tự động hóa",
+        "automations_other": "{{count}} tự động hóa",
+        "pausedTitle": "{{things}} đang tạm dừng",
+        "pausedWhy": "Bật chúng sau khi {{name}} cũ đã tắt.",
+        "openAutomations": "Mở tự động hóa",
+        "stayedUnchanged": "{{things}} vẫn ở {{app}}, không thay đổi."
       },
       "composio": {
-        "heading": "Composio",
-        "step": "Bước {{index}}/{{total}}",
         "setUpTitle": "{{app}} cần thiết lập một lần trong Composio",
-        "setUpDeveloperApp": "Tạo một ứng dụng nhà phát triển trên trang dành cho nhà phát triển của {{app}}. Trang {{app}} của Composio sẽ hướng dẫn cách thực hiện.",
         "setUpAuthConfig": "Trong Composio, mở Auth Configs, thêm một cấu hình cho {{app}}, và dán khóa của ứng dụng nhà phát triển của bạn.",
-        "setUpCheckAgain": "Quay lại đây và chọn Check again.",
-        "setUpNotYet": "Composio chưa có Auth Config cho {{app}}.",
         "openAuthConfigs": "Mở Auth Configs",
         "appGuide": "Trang {{app}}",
         "checkAgain": "Kiểm tra lại",
         "connectTitle": "Kết nối {{app}}",
         "connecting": "Đang chờ bạn đăng nhập xong trong trình duyệt",
-        "connectKeyNote": "Mở Composio để nhập API key {{app}}. Composio giữ key này, không phải Orca.",
-        "connectNote": "Mở đăng nhập {{app}} từ Composio trong trình duyệt. Composio giữ đăng nhập này, không phải Orca.",
-        "signInOnComposio": "Đăng nhập vào {{app}} trên trang của Composio.",
         "openAgain": "Mở lại",
-        "cancel": "Hủy",
         "keyFirst": "Thêm khóa Composio của bạn trước.",
-        "connect": "Kết nối {{app}}",
-        "byHandCopy": "Sao chép địa chỉ của {{bot}}.",
-        "byHandPaste": "Trong Composio, mở cài đặt dự án, rồi Webhooks, và dán nó vào.",
         "byHandOpen": "Mở Composio",
         "byHandDone": "Xong",
-        "byHandDoneNote": "Sau đó Orca bật {{trigger}} và lưu secret ký của Composio.",
-        "eventsTitle": "Để Composio gọi {{bot}} khi {{trigger}}",
-        "eventsReplaceNote": "Dự án Composio của bạn đang gửi sự kiện tới một địa chỉ khác. Thiết lập này sẽ chuyển chúng tới đây, và địa chỉ kia sẽ ngừng nhận.",
-        "eventsOneAddressNote": "Orca bật {{trigger}} cho đăng nhập của bạn. Các sự kiện của dự án Composio của bạn đến Orca tại một địa chỉ, và mỗi sự kiện đi tới bot dành cho nó.",
-        "eventsDone": "✓ Đã thiết lập",
-        "eventsChosenByHand": "Đang làm trong Composio",
         "eventsReplace": "Thay thế và thiết lập",
-        "eventsSetUp": "Thiết lập nó",
-        "eventsByHand": "Thiết lập thủ công",
-        "keyAdded": "✓ Đã thêm khóa",
-        "declined": "Đã bỏ qua",
         "keyRejectedTitle": "Thay key Composio",
         "keyTitle": "Thêm khóa Composio của bạn",
         "keyRejectedNote": "Composio không còn chấp nhận key đã lưu. Tạo key mới trong Composio tại Cài đặt, API Keys.",
         "keyLabel": "API key của Composio",
         "keyPlaceholder": "Dán key",
-        "keyPurposeOnHost": "Dự án key Composio cho phép các bot trên {{host}} dùng các app bạn kết nối ở đó. Key nằm trên {{host}}; bot không bao giờ thấy.",
-        "keyPurpose": "Dự án key Composio cho phép bot của bạn dùng các app bạn kết nối ở đó. Key nằm trên máy của bạn; bot không bao giờ thấy.",
-        "checking": "Đang kiểm tra…",
         "replaceKey": "Thay key",
         "addKey": "Thêm khóa",
         "getKey": "Lấy khóa",
-        "dismiss": "Đóng",
-        "goneHeading": "Cần thiết lập",
-        "ready": "Sẵn sàng",
         "goneTitle": "{{bot}} hiện không dùng được {{app}}",
         "readyTitle": "{{bot}} nay dùng được {{app}}",
         "goneDetail": "Thiết lập lại nó từ Tools của bot.",
         "readyAs": "Với tư cách {{label}}. Thông tin đăng nhập ứng dụng của bạn do Composio nắm giữ.",
         "custody": "Thông tin đăng nhập app của bạn do Composio giữ.",
         "browseOnComputer": "Duyệt thêm ứng dụng từ Tools của bot trong Orca trên máy tính của bạn.",
-        "browse": "Duyệt thêm ứng dụng"
+        "browse": "Duyệt thêm ứng dụng",
+        "setUpFirst": "Thiết lập {{app}} trong Composio",
+        "notSetUpYet": "Chưa thiết lập",
+        "setUpOnce": "Bạn chỉ làm một lần",
+        "setUpMakeApp": "Tạo ứng dụng nhà phát triển cho {{app}}. <b>Trang {{app}}</b> của Composio hướng dẫn cách làm",
+        "setUpAddConfig": "Trong <b>Auth Configs</b> của Composio, thêm một cấu hình cho {{app}} với khóa của ứng dụng đó",
+        "appGuideDoes": "Cách tạo ứng dụng nhà phát triển",
+        "finishInBrowser": "Hoàn tất trong trình duyệt",
+        "capsule": {
+          "connected": "Đã kết nối {{app}}",
+          "eventsDone": "Composio gọi {{bot}} khi {{trigger}}",
+          "keyAdded": "Đã thêm khóa Composio",
+          "keyAddedChange": "Đã thêm khóa Composio, Đổi"
+        },
+        "eventsStart": "Khởi chạy {{bot}} khi “{{trigger}}”",
+        "eventsWhy": "Composio báo cho {{bot}} mỗi lần.",
+        "eventsTakesOver": "Composio đang gửi sự kiện tới địa chỉ khác. Địa chỉ đó sẽ không nhận được nữa.",
+        "replaceShort": "Thay",
+        "setUpShort": "Thiết lập",
+        "byHandCopyLink": "Chạm <b>Sao chép liên kết</b>",
+        "byHandPasteUrl": "Trong cài đặt của Composio, dán vào mục <b>Webhooks</b>",
+        "byHandFinish": "Quay lại và chạm <b>Xong</b>",
+        "eventsUseButtons": "Để Orca thiết lập",
+        "setUpByHand": "Tự thiết lập",
+        "yourComputer": "máy tính của bạn",
+        "keyStopped": "Khóa cũ không còn hoạt động",
+        "fallbackTitle": "Thiết lập Composio",
+        "connectKept": "Composio giữ thông tin đăng nhập, không phải Orca.",
+        "keyForAll": "Dùng cho mọi bot. Lưu trên {{host}}.",
+        "stopWaiting": "Ngừng chờ"
       },
       "webhookSetup": {
-        "heading": "Thiết lập webhook",
-        "on": "Bật",
-        "hint": "Trỏ dịch vụ tới URL này",
-        "gettingUrl": "Đang lấy URL…",
-        "keyAndSecret": "Khóa và signing secret",
         "headerKey": "Khóa header",
         "copy": "Sao chép",
         "signingSecret": "Signing secret",
-        "noSecret": "Không có",
         "sampleCall": "Cuộc gọi mẫu",
-        "sampleNote": "Bắt đầu một lần chạy thật",
         "send": "Gửi",
-        "copiedReceipt": "✓ Đã sao chép URL"
+        "keysShort": "Khóa và secret",
+        "notSet": "Không có",
+        "startsRealRun": "Bắt đầu một lần chạy thật"
       },
       "tool": {
         "needsSignIn": "{{tool}} cần đăng nhập",
@@ -5203,6 +5177,28 @@
         "cantReach": "Không kết nối được tới {{tool}}",
         "unsupported": "Chưa hỗ trợ {{tool}}",
         "updateNeeded": "{{tool}} cần Orca mới hơn"
+      },
+      "step": {
+        "asks": "Đang chờ bạn",
+        "done": "Xong",
+        "current": "Đang tiến hành",
+        "stopped": "Đã tạm dừng",
+        "failed": "Thất bại",
+        "todo": "Chưa bắt đầu"
+      },
+      "finishOnComputer": "Hoàn tất trong Orca trên máy tính",
+      "importPlan": {
+        "bringAgain": "Mang {{name}} qua lại từ {{app}}",
+        "bring": "Mang {{name}} qua từ {{app}}",
+        "things": "{{count}} mục được mang qua.",
+        "nothingPicked": "Chưa chọn gì.",
+        "pick": "Chọn thứ cần mang qua",
+        "bringOver": "Mang qua",
+        "bringing": "Đang mang {{name}} qua",
+        "neverCopied": "Khóa và thông tin đăng nhập không bao giờ được sao chép.",
+        "leftOutTitle": "Để lại",
+        "alreadyTitle": "Đã có ở đây",
+        "staysTitle": "Ở lại {{app}}"
       }
     },
     "eventRow": {
@@ -5410,8 +5406,7 @@
       "waitingUntil": "Đang đợi đến {{time}}",
       "updated": "Đã cập nhật",
       "created": "Đã tạo",
-      "ran": "Đã chạy",
-      "didNotStart": "{{name}} chưa chạy"
+      "ran": "Đã chạy"
     },
     "botContext": {
       "soulUpdated": "Đã cập nhật Soul",
@@ -5425,6 +5420,35 @@
       "earlierMessages": "Tin nhắn cũ",
       "notCarriedOver": "Không chuyển sang",
       "carriedOver": "Đã chuyển sang"
+    },
+    "card": {
+      "savedForLater": "Đã lưu {{what}} để làm sau",
+      "moreOptions": "Thêm tùy chọn",
+      "notNow": "Để sau",
+      "copyLink": "Sao chép liên kết",
+      "paste": "Dán"
+    },
+    "question": {
+      "fromChat": "Từ {{chat}}",
+      "saved": "Đã lưu câu hỏi trong Items",
+      "answer": "Trả lời",
+      "notSent": "Chưa gửi được câu trả lời. Thử lại.",
+      "movedOn": "Câu hỏi này đã được trả lời.",
+      "typeAnswer": "Nhập câu trả lời",
+      "answering": "Đang trả lời “{{question}}”",
+      "stopAnswering": "Ngừng trả lời",
+      "ownWords": "Trả lời bằng lời của bạn",
+      "readMore": "Chạm để đọc thêm",
+      "wordsOnly": "Câu trả lời ở đây chỉ gồm chữ. Đóng phần này để gửi tệp vào chat.",
+      "noLongerOpen": "Mục này không cần trả lời nữa. Đóng để quay lại chat.",
+      "openInItems": "Mở trong Items"
+    },
+    "turnEffects": {
+      "automationUpdated": "Đã cập nhật {{name}}",
+      "automationCreated": "Đã tạo {{name}}",
+      "remembered_one": "Đã ghi nhớ {{count}} điều",
+      "remembered_other": "Đã ghi nhớ {{count}} điều",
+      "title": "Những gì đã đổi"
     }
   },
   "sourceControl": {
@@ -7015,17 +7039,20 @@
       "changeTemplate": "Đổi mẫu, {{name}}"
     },
     "connectorOffer": {
-      "connected": "Đã kết nối",
       "paused": "Tạm dừng tới khi {{host}} đăng nhập Orca.",
-      "onComputer": "Kết nối nó trong Orca trên máy tính của bạn, từ thẻ trong chat này.",
-      "addGitHubAccess": "Thêm repo hoặc tổ chức trong Orca trên máy tính của bạn, từ thẻ trong chat này.",
-      "addWorkspace": "Thêm một workspace khác trong Orca trên máy tính của bạn, từ thẻ trong chat này.",
-      "slack": "Chat với bot từ các kênh và tin nhắn trực tiếp trên Slack.",
-      "google": "Cho phép bot làm việc trong Gmail, Calendar và Drive của bạn, và bắt đầu tự động hóa khi có thư mới.",
-      "linear": "Giao issue cho bot bằng cách @mention hoặc gán cho bot, và chạy tự động hóa khi có sự kiện Linear.",
-      "github": "Giao việc cho bot bằng cách @mention bot, và chạy tự động hóa khi có sự kiện GitHub.",
-      "heading": "Kết nối một dịch vụ",
-      "connect": "Kết nối {{service}}"
+      "connect": "Kết nối {{service}}",
+      "slackWhy": "Nhắn cho {{bot}} từ Slack.",
+      "googleWhy": "Để {{bot}} dùng được thư, lịch và tệp của bạn.",
+      "linearWhy": "Giao issue từ Linear cho {{bot}}.",
+      "githubWhy": "Đề cập {{bot}} trong issue và pull request.",
+      "ghSignedOut": "GitHub đã đăng xuất trên {{host}}",
+      "ghRunLogin": "Chạy gh auth login trên máy đó.",
+      "copyCommand": "Sao chép lệnh",
+      "addAccess": "Thêm quyền",
+      "addMore": "Cấp thêm {{service}} cho {{bot}}",
+      "moreGitHub": "Thêm repository hoặc tổ chức",
+      "moreWorkspaces": "Workspace khác",
+      "connectedCapsule": "Đã kết nối {{service}}"
     },
     "section": {
       "title": "Bots",
@@ -7662,6 +7689,8 @@
       "showMoreWorkers_other": "Hiện thêm {{count}} worker",
       "moreMatches_one": "Thêm {{count}} kết quả khớp. Tìm thêm theo tên để thu hẹp.",
       "moreMatches_other": "Thêm {{count}} kết quả khớp. Tìm thêm theo tên để thu hẹp.",
+      "moreRuns_one": "Thêm {{count}} lần chạy",
+      "moreRuns_other": "Thêm {{count}} lần chạy",
       "readFailedTitle": "Không thể tải chat",
       "runningCount": "{{count}} đang chạy",
       "needsYouCount": "{{count}} cần bạn",
@@ -7702,8 +7731,6 @@
     "items": {
       "chat": {
         "opensInItems": "Mở trong Items",
-        "moreItems": "+{{count}} nữa",
-        "commentOn": "Bật",
         "marked": "Đã đánh dấu {{items}} xong",
         "canceled": "Đã hủy {{items}}",
         "added": "Đã thêm {{items}}",
@@ -7722,12 +7749,10 @@
         "youMoved": "Bạn đã chuyển {{items}} sang {{status}}",
         "youChanged": "Bạn đã thay đổi {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} thay đổi",
-        "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "Đã thêm và chuyển {{items}} sang {{status}}",
         "addedAndAsked": "Đã thêm và hỏi bạn về {{items}}",
         "addedAndDone": "Đã thêm và đánh dấu {{items}} là xong",
         "addedAndCanceled": "Đã thêm và hủy {{items}}",
-        "openChat": "Mở {{chat}}",
         "byChat": {
           "moved": "{{chat}} đã chuyển {{items}} sang {{status}}",
           "askedYou": "{{chat}} đã hỏi bạn về {{items}}",
@@ -7744,7 +7769,25 @@
         "forBotLead": "Cho",
         "forBot": "Cho {{name}}",
         "itemUpdate": "Cập nhật mục",
-        "itemUpdateForBot": "Cập nhật mục, cho {{name}}"
+        "itemUpdateForBot": "Cập nhật mục, cho {{name}}",
+        "card": {
+          "itemsAdded_one": "Đã thêm {{count}} mục",
+          "itemsAdded_other": "Đã thêm {{count}} mục",
+          "itemsDone_one": "Đã xong {{count}} mục",
+          "itemsDone_other": "Đã xong {{count}} mục",
+          "itemsUpdated_one": "Đã cập nhật {{count}} mục",
+          "itemsUpdated_other": "Đã cập nhật {{count}} mục",
+          "byYou": "bởi bạn",
+          "byAnotherAgent": "bởi agent khác",
+          "inChat": "trong {{chat}}",
+          "newStatus": "Mới · {{status}}",
+          "forOwner": "cho {{name}}",
+          "stateWith": "{{state}} · {{context}}",
+          "commented": "Đã bình luận · {{status}}",
+          "linkedTo": "Đã liên kết {{name}} · {{status}}",
+          "linked": "Đã liên kết · {{status}}",
+          "fromChat": "Từ {{chat}}"
+        }
       },
       "status": {
         "planned": "Đã lên kế hoạch",
@@ -7959,7 +8002,8 @@
         "heldImagesLimit": "Các câu trả lời được gửi thành một bình luận, tối đa {{max}} ảnh. Bỏ bớt rồi thử lại.",
         "heldSkillsLimit": "Các câu trả lời được gửi thành một bình luận, tối đa {{max}} skill. Bỏ bớt rồi thử lại.",
         "heldTextLimit": "Các câu trả lời được gửi thành một bình luận, tối đa {{max}} ký tự. Rút ngắn một câu rồi thử lại.",
-        "sending": "Đang gửi…"
+        "sending": "Đang gửi…",
+        "answeredCount": "Đã trả lời {{count}}/{{total}}"
       },
       "readFailedClosedPage": "Không thể đọc thêm các mục đã đóng.",
       "skillLimit": "Chưa gửi tin nhắn. Giữ tối đa {{limit}} tệp skill đã chọn rồi thử lại.",
@@ -8305,8 +8349,6 @@
       "startAgent": "Khởi động {{agent}}",
       "stepReply": "Tin nhắn đầu tiên",
       "retryFailed": "Không thể thử lại. Thử sau một lúc.",
-      "subtitle": "Bot mới của bạn · chạy {{agent}} của bạn",
-      "setup": "Thiết lập",
       "failed": "Không thể hoàn tất thiết lập",
       "tryAgain": "Thử lại",
       "reading": "Đang tìm hiểu thiết lập của bạn…",
@@ -8335,7 +8377,9 @@
       "toolsDone": "Đã xem server MCP của bạn",
       "toolsNone": "Chưa có MCP server",
       "toolsOne": "1 MCP server: {{names}}",
-      "toolsMany": "{{count}} MCP servers: {{names}}"
+      "toolsMany": "{{count}} MCP servers: {{names}}",
+      "settingUp": "Đang thiết lập {{name}}",
+      "fewMoments": "Việc này mất một chút thời gian."
     },
     "accessRequest": {
       "review": "Review"
@@ -8668,6 +8712,13 @@
         "already": "{{workspace}} đã có Orca trong Slack. Nhấn Allow ở đó để thêm {{name}}.",
         "waitingDetail": "Hoàn tất trong Slack. Nếu cần quản trị viên phê duyệt Orca, quay lại đây sau khi họ phê duyệt.",
         "continue": "Tiếp tục trong Slack"
+      },
+      "admin": {
+        "ask": "Hỏi quản trị viên",
+        "asked": "Đã báo cho quản trị viên Slack của bạn.",
+        "check": "Kiểm tra lại",
+        "denied": "Slack không cho phép. Chỉ quản trị viên Slack mới đổi được.",
+        "noAnswer": "Quản trị viên Slack chưa trả lời."
       }
     },
     "cloudSignIn": {
@@ -9618,6 +9669,7 @@
       "workspaceHostAmbiguous": "Workspace của nó trải trên nhiều host, nên nó không có một chủ sở hữu duy nhất."
     },
     "runFailures": {
+      "precheckExitLine": "Mã thoát {{exitCode}} · {{line}}",
       "noDispatchHost": "Không có cửa sổ Orca nào để chạy tự động hóa.",
       "unevaluableSchedule": "Orca không đánh giá được tự động hóa này và đã bỏ qua lần chạy này.",
       "noRunnableHost": "Tự động hóa này không có host để chạy.",
@@ -9675,6 +9727,7 @@
       "agentCommandMissing": "Agent tự động hóa không khởi động; host này không chạy được lệnh của nó ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} không báo kết quả trong 6 giờ. Mở chat trước khi chạy lại.",
       "agentUnconfirmedAfterRestart": "{{agent}} không xác nhận được lần chạy này sau khi Orca khởi động lại. Mở workspace của nó trước khi chạy lại.",
+      "agentStoppedOnError": "{{agent}} dừng do lỗi trước khi hoàn tất lần chạy này.",
       "agentStoppedReporting": "{{agent}} đã ngừng báo kết quả lần chạy này. Mở chat trước khi chạy lại.",
       "blocked": {
         "trustWorkspace": "Agent đang đợi bạn tin cậy thư mục này.",
@@ -9826,6 +9879,11 @@
                 "message": "Mức sử dụng Codex cập nhật vào lần Codex chạy tiếp theo."
               }
             },
+            "muse": {
+              "notReported": {
+                "label": "Chưa có mức dùng trong khung này"
+              }
+            },
             "1804cd8c3f": "Đang làm mới đăng nhập",
             "bf2e739f18": "Đăng nhập không khả dụng",
             "f8f0f9d8cc": "Sự cố mạng",
@@ -9877,6 +9935,9 @@
           },
           "StatusBar": {
             "c676918adc": "Mặc định hệ thống"
+          },
+          "UsageRosterPanel": {
+            "earlierReading": "Số đo trước đó lúc {{time}}"
           }
         }
       }
@@ -9982,6 +10043,7 @@
           "museApiKeySignIn": "Không có mức sử dụng Muse. Muse đang đăng nhập bằng khóa API, không phải gói đăng ký.",
           "museNoAllowance": "Không có mức sử dụng Muse. Tài khoản này không có hạn mức gói đăng ký Muse.",
           "museAllowanceNotReported": "Không có mức sử dụng Muse. Muse không báo hạn mức gói đăng ký.",
+          "museUsageNotReported": "Muse chưa báo mức dùng trong khung này. Mức dùng sẽ hiện sau lần dùng Muse tiếp theo.",
           "opencodeGoFailedStatus": "Yêu cầu mức sử dụng OpenCode Go thất bại ({{status}})",
           "opencodeGoFailedNetwork": "Yêu cầu mức sử dụng OpenCode Go thất bại (lỗi mạng)",
           "opencodeGoFailedErrorName": "Yêu cầu mức sử dụng OpenCode Go thất bại ({{errorName}})",
@@ -10006,6 +10068,7 @@
           "antigravityNoQuotaReported": "Không có mức sử dụng Antigravity. Antigravity CLI không báo hạn mức.",
           "antigravityNoQuotaReportedExit": "Không có mức sử dụng Antigravity. Antigravity CLI không báo hạn mức (mã thoát {{code}}).",
           "antigravitySignedOut": "Không có mức sử dụng Antigravity. Đăng nhập bằng `agy` để xem hạn mức của tài khoản này.",
+          "antigravityAccountUnconfirmed": "Không có mức dùng Antigravity. Orca không xác nhận được nó thuộc tài khoản nào. Làm mới mức dùng để thử lại.",
           "antigravityRefreshCancelled": "Đã hủy làm mới mức sử dụng Antigravity.",
           "antigravityCliTooOld": "Mức sử dụng Antigravity cần agy {{minVersion}} trở lên (đang là {{detectedVersion}}). Cập nhật agy CLI để hiện hạn mức trên thanh trạng thái.",
           "antigravityCliVersionUnreadable": "Không có mức sử dụng Antigravity vì không đọc được phiên bản agy CLI. Cập nhật agy lên {{minVersion}} trở lên.",
@@ -10550,6 +10613,18 @@
       "placeholder": "Email",
       "title": "Nhập email công việc",
       "unknownCompany": "Email này chưa được thiết lập cho đăng nhập công ty."
+    }
+  },
+  "github": {
+    "hiddenComment": {
+      "abuse": "Bình luận của {{author}} bị đánh dấu là lạm dụng",
+      "duplicate": "Bình luận của {{author}} bị đánh dấu là trùng lặp",
+      "lowQuality": "Bình luận của {{author}} bị đánh dấu là chất lượng thấp",
+      "offTopic": "Bình luận của {{author}} bị đánh dấu là lạc đề",
+      "outdated": "Bình luận của {{author}} bị đánh dấu là lỗi thời",
+      "resolved": "Bình luận của {{author}} được đánh dấu là đã giải quyết",
+      "spam": "Bình luận của {{author}} bị đánh dấu là spam",
+      "hidden": "Bình luận bị ẩn của {{author}}"
     }
   }
 }
