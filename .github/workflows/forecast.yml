@@ -17,24 +17,48 @@ permissions:
 jobs:
   forecast:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       issues: write
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
     steps:
+      # The patched source goes in the workspace itself, because upstream's setup actions expect it there.
       - uses: actions/checkout@v6
         with:
+          path: .automation
           persist-credentials: false
-      - run: node scripts/compose.mjs main "$RUNNER_TEMP/source"
+      - run: node scripts/compose.mjs main "$GITHUB_WORKSPACE"
+        working-directory: .automation
         env:
           CHECK: '1'
           STACK_REF: ${{ inputs.stack_ref }}
           GH_TOKEN: ${{ github.token }}
+      # Patches can fit as text and still call something upstream changed.
+      - uses: ./.github/actions/install-node-dependencies
+        id: node
+        continue-on-error: true
+        with:
+          native-runtime: node
+          node-version: '24'
+      - uses: ./.github/actions/install-mobile-dependencies
+        id: mobile
+        continue-on-error: true
+      - name: Types
+        id: types
+        if: steps.node.outcome == 'success' && steps.mobile.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          { pnpm tc:node && pnpm tc:web && pnpm tc:cli && pnpm --dir mobile typecheck; } 2>&1 | tee .automation/types.txt
       - run: node scripts/report-forecast.mjs
+        working-directory: .automation
         env:
           GH_TOKEN: ${{ github.token }}
+          TYPES: ${{ steps.types.outcome }}
       - uses: actions/upload-artifact@v7
         with:
           name: compose-report
-          path: compose-report.json
+          path: .automation/compose-report.json
           retention-days: 14
