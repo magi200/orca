@@ -33,8 +33,15 @@ const COPY = {
   startFailed: ['Orca couldn’t open this screen.', 'Orca không mở được màn hình này.']
 } as const
 
+let chosenLanguage: string | null = null
+
+/** The language picked in the app; null follows the phone's. */
+export function setBrowserShellLanguage(language: string | null): void {
+  chosenLanguage = language
+}
+
 export function inBrowserLanguage([en, vi]: readonly [string, string]): string {
-  return /^vi\b/i.test(navigator.language) ? vi : en
+  return /^vi\b/i.test(chosenLanguage ?? navigator.language) ? vi : en
 }
 
 export function browserShellCopy(key: keyof typeof COPY): string {

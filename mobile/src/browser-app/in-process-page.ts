@@ -8,6 +8,7 @@ import { createPageDiagnosticReporter } from '../mobile-web-shell/bridge/page-li
 import { createBridgeHost } from '../mobile-web-shell/host-bridge/bridge-host'
 import type { BridgeHost } from '../mobile-web-shell/host-bridge/bridge-host-contract'
 import { routeViewOf } from '../mobile-web-shell/routing/page-route-policy'
+import { mintShellSessionId } from '../mobile-web-shell/session/shell-session-id'
 import {
   browserGrantFilter,
   createBrowserNativeVerbs,
@@ -16,8 +17,6 @@ import {
 import type { BridgeInitHost } from '../mobile-web-shell/bridge/protocol/bridge-init-host'
 import type { HostStatusReply } from '../transport/hosts/host-status-reply-schema'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { encodeBase64Url } from '../transport/encryption/mobile-session-id-encoding'
-import { randomSecureBytes } from '../platform/random-secure-bytes'
 import { getMobileColorScheme } from '../theme/mobile-theme'
 import { holdBackGuard } from './back-guards'
 import { BROWSER_PAGE_ROUTES } from './browser-page-routes'
@@ -52,7 +51,7 @@ export function openInProcessPage(args: {
   const host: BridgeHost = createBridgeHost({
     client: args.rpc,
     buildId: 'browser',
-    sessionId: encodeBase64Url(randomSecureBytes(32)),
+    sessionId: mintShellSessionId(),
     route: { pathname: args.pathname },
     pageRoutes: view.pageRoutes,
     pageRouteGrants: view.pageRouteGrants.map((pair) => ({

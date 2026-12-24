@@ -10,6 +10,7 @@ import {
   renderIosTooOldPanel,
   webKitRunsThePage
 } from '../mobile-web-shell/bridge/page-lifecycle/page-ios-too-old'
+import { setBrowserShellLanguage } from '../mobile-web-shell/browser-shell/browser-shell-copy'
 import { openInNewTab } from '../mobile-web-shell/browser-shell/browser-shell-native-verbs'
 import { takeNotificationHref } from '../mobile-web-shell/browser-shell/browser-shell-push'
 import { publishExternalLinkOpener } from '../platform/external-links/external-link.web'
@@ -23,6 +24,7 @@ import {
   getMobilePalette,
   subscribeMobileColorScheme
 } from '../theme/mobile-theme'
+import { UI_LANGUAGE_SYSTEM } from '../../../src/shared/i18n/ui-language'
 import { enterApp } from './app-session'
 import { browserKeyboard, startBrowserKeyboard } from './browser-keyboard'
 import { syncComputers } from './computer-list'
@@ -50,6 +52,8 @@ const stored = (key: string) => Promise.resolve(browserStorage.read(key))
 export async function startBrowserApp(container: HTMLElement): Promise<boolean> {
   const appearance = startMobileAppearance(stored(APPEARANCE_STORAGE_KEY))
   const language = startMobileUiLanguage(stored(UI_LANGUAGE_STORAGE_KEY))
+  const chosen = browserStorage.read(UI_LANGUAGE_STORAGE_KEY)
+  setBrowserShellLanguage(chosen === UI_LANGUAGE_SYSTEM ? null : chosen)
   await appearance
   paintDocument()
   subscribeMobileColorScheme(paintDocument)
@@ -58,6 +62,7 @@ export async function startBrowserApp(container: HTMLElement): Promise<boolean> 
   )
   subscribeMobileUiLanguage(() => {
     document.documentElement.lang = getUiIntlLocale()
+    setBrowserShellLanguage(getUiIntlLocale())
   })
   if (!webKitRunsThePage()) {
     await language
