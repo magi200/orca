@@ -74,7 +74,7 @@ it('imports a final reply followed by hook metadata exactly once and declines un
     leafUuid: 'a0',
     claudeConfigDir: configDir,
     cwd: launchDirectory,
-    sink: createAtRestHistorySink({ journal, record: view }),
+    sink: createAtRestHistorySink(journal, view.currentFence),
     skipEmptyCommit: true,
     logger
   })
@@ -224,7 +224,7 @@ it('declines incomplete turns, partial JSONL, and auto compact_boundary; syncs o
   expect(await readTexts(journal)).toContain('Done before exit')
 })
 
-it('emits one divider across consecutive external turns or rewind+forward, and a fresh one after an OrcaVIP turn', async () => {
+it('emits one divider across consecutive external turns or rewind+forward, and a fresh one after an Orca turn', async () => {
   const rows1 = [...BASE_CLAUDE_ROWS, ...claudeTurn('1', 'd0', 10, 'Ext 1', 'Ext reply 1')]
   const { transcriptPath, record, view, journal, logger } = await setup({
     rows: rows1

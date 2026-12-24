@@ -1,5 +1,3 @@
-import { isPlainRecord } from '../../../shared/validation/plain-record'
-
 // Pages whose text an action's effects must not return to the agent, such as a dialog showing a
 // secret the agent may click but must never read. Features register who decides; nothing else reads.
 export type PageTextWithheldTarget = {
@@ -22,20 +20,24 @@ export async function isPageTextWithheld(page: PageTextWithheldTarget): Promise<
   return (await decide?.(page)) ?? false
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
+}
+
 /** Strips `effects.page` from an out-of-process browser reply when this host withholds page text.
  *  Uses only a fresh URL from the reply itself so stale cached URLs can never fail open. */
 export async function stripWithheldActionEffectsPage(
   result: unknown,
   target: Omit<PageTextWithheldTarget, 'url'>
 ): Promise<unknown> {
-  if (!decide || !isPlainRecord(result)) {
+  if (!decide || !isRecord(result)) {
     return result
   }
-  const effects = isPlainRecord(result.effects) ? result.effects : null
+  const effects = isRecord(result.effects) ? result.effects : null
   if (!effects || !('page' in effects)) {
     return result
   }
-  const tab = isPlainRecord(result.tab) ? result.tab : null
+  const tab = isRecord(result.tab) ? result.tab : null
   const freshUrl =
     (typeof effects.url === 'string' && effects.url) ||
     (typeof result.url === 'string' && result.url) ||

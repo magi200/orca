@@ -20,7 +20,6 @@ import {
   listLabels
 } from '../../gitlab/projects/project-label-and-member-lookup'
 import { updateIssue } from '../../gitlab/issues/issue-update'
-import type { ProjectRef } from '../../gitlab/projects/project-ref-parser'
 
 import {
   type GitLabRepoSelectorArgs,
@@ -140,14 +139,7 @@ export function registerGitLabIssueHandlers(store: Store, ipc: IpcHandleRegistra
 
   ipc.handle(
     'gitlab:addIssueComment',
-    async (
-      _event,
-      args: GitLabRepoSelectorArgs & {
-        number: number
-        body: string
-        projectRef?: ProjectRef | null
-      }
-    ) => {
+    async (_event, args: GitLabRepoSelectorArgs & { number: number; body: string }) => {
       const repo = assertRegisteredRepo(args, store)
       return addIssueComment(
         repo.path,
@@ -155,7 +147,7 @@ export function registerGitLabIssueHandlers(store: Store, ipc: IpcHandleRegistra
         args.body,
         repo.issueSourcePreference,
         repoConnectionId(repo),
-        args.projectRef,
+        undefined,
         ...localGitOptionArgs(store, repo)
       )
     }

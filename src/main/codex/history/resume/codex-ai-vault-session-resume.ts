@@ -16,7 +16,7 @@ import {
 type CodexAiVaultRuntimeHome = Pick<
   CodexRuntimeHomeService,
   | 'isHostSystemDefaultRealHomeSelected'
-  | 'resolveSelectedHostAccountCodexHomePathForResumeAsync'
+  | 'resolveSelectedHostAccountCodexHomePathForResume'
   | 'getHostCodexHomePathsForSessionDiscovery'
 >
 
@@ -53,8 +53,8 @@ export async function prepareCodexAiVaultSessionResume(
   const result = await prepareLegacySharedCodexSessionResume(args, {
     isHostSystemDefaultRealHomeSelected: () =>
       options.runtimeHome?.isHostSystemDefaultRealHomeSelected() === true,
-    getSelectedHostAccountCodexHomePath: async () =>
-      (await options.runtimeHome?.resolveSelectedHostAccountCodexHomePathForResumeAsync()) ?? null,
+    getSelectedHostAccountCodexHomePath: () =>
+      options.runtimeHome?.resolveSelectedHostAccountCodexHomePathForResume() ?? null,
     systemCodexHomePath: options.systemCodexHomePath
   })
   // Forks have no provider session to trigger spawn-time setup; ready retained row homes here.

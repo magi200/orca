@@ -2,19 +2,16 @@ import type { RuntimeRepoSelector } from '../catalog/runtime-repo-selector'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import { RuntimeWorktreeLineageOperations } from '../lineage/runtime-worktree-lineage-operations'
+export abstract class RuntimeProjectLaunchContext extends RuntimeWorktreeLineageOperations {
+  protected abstract resolveRepoSelector(selector: RuntimeRepoSelector): Promise<Repo>
 
-export type RuntimeProjectLaunchContextHost = {
-  resolveRepoSelector(selector: RuntimeRepoSelector): Promise<Repo>
-  requireStore(): RuntimeStore
-}
+  abstract requireStore(): RuntimeStore
 
-export class RuntimeProjectLaunchContext {
-  constructor(private readonly host: RuntimeProjectLaunchContextHost) {}
-
-  async detect(repoSelector: string, onlyTuiAgent?: TuiAgent) {
-    const repo = await this.host.resolveRepoSelector(repoSelector)
+  async detectProjectLaunchContext(repoSelector: string, onlyTuiAgent?: TuiAgent) {
+    const repo = await this.resolveRepoSelector(repoSelector)
     const { detectProjectLaunchContext } =
       await import('../../../preflight/workspace-agent-detection')
-    return detectProjectLaunchContext(this.host.requireStore(), repo, onlyTuiAgent)
+    return detectProjectLaunchContext(this.requireStore(), repo, onlyTuiAgent)
   }
 }

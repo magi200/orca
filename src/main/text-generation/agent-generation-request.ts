@@ -20,8 +20,6 @@ import { openCodeVariantRetryPlan } from '../../shared/text-generation/launch/op
 import { cursorUnsupportedTrustRetryPlan } from './failures/cursor-unsupported-trust-retry'
 import { copilotUnavailableModelRetryPlan } from './failures/copilot-unavailable-model-retry'
 import { codexUnavailableModelRetryPlan } from './failures/codex-unavailable-model-retry'
-import { withClaudeAccountOverrideReason } from './failures/claude-account-override-failure'
-import { mergeCommandEnvironment } from '../../shared/shell/launch/command-environment'
 import { runLocalPlanForAgent } from './execution/source-control-local-generation'
 import { SOURCE_CONTROL_GENERATION_TIMEOUT_MS } from './execution/source-control-generation-limits'
 import { managedGenerationBinary } from './execution/managed-generation-binary'
@@ -68,7 +66,7 @@ export async function runGenerationRequest(input: {
   if (!planned.ok) {
     return { success: false, error: planned.error, ...textGenerationFailureCodeFields(planned) }
   }
-  // Chats already run OrcaVIP's copy of an agent the user hasn't installed; its text tasks must too.
+  // Chats already run Orca's copy of an agent the user hasn't installed; its text tasks must too.
   // The lookup awaits before the agent registers its cancel token, so the lane token covers it.
   const local = input.target.kind === 'local' ? input.target : null
   const lookupTarget = local && !params.agentCommandOverride?.trim() ? local : null
@@ -216,10 +214,6 @@ export async function runGenerationRequest(input: {
               errorDetail: rerun.error
             }
     }
-  }
-  if (!result.success && input.params.agentId === 'claude' && local && !local.wslDistro) {
-    const env = mergeCommandEnvironment(local.env, plan.env, process.platform)
-    result = withClaudeAccountOverrideReason(result, env)
   }
   // Custom raw models can omit the opening think tag; built-in replies may mention it literally. PR JSON strips only after parsing fails.
   if (

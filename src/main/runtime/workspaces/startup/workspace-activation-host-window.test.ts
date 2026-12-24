@@ -19,7 +19,6 @@ function runtimeWith(sent: boolean | undefined | 'no-notifier', windowOpen: bool
   })
   const runtime = new OrcaRuntimeService(
     partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [REPO],
       getRepo: (id) => (id === REPO.id ? REPO : undefined)
     })

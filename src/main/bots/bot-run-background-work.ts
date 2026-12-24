@@ -1,5 +1,4 @@
 import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
-import type { AgentJournalCursor } from '../../shared/agent-session/journal/agent-session-journal-identity'
 import type {
   AgentJournalSnapshot,
   AgentJournalTurnLifecycle
@@ -13,11 +12,7 @@ import {
   structuredAgentSessionTurnFailureLine
 } from '../../shared/agent-session/requests/structured-agent-session-turn-failure'
 import { structuredAgentSessionTurnReply } from '../../shared/agent-session/requests/structured-agent-session-turn-reply'
-import {
-  hasBackgroundWorkSince,
-  type LiveBackgroundWorkListener,
-  type LiveBackgroundWorkSummary
-} from '../../shared/agent-status/child-work/agent-background-work'
+import type { LiveBackgroundWorkListener } from '../../shared/agent-status/child-work/agent-background-work'
 import type { AgentJournalTurnOutcome } from '../../shared/agent-status/lifecycle/agent-turn-outcome'
 import { awakeNow } from '../power/awake-clock'
 import { awakeClock, type BackgroundRunPower } from './bot-background-run'
@@ -30,25 +25,18 @@ export function createBackgroundWait(
     enabled: boolean
     limitMs: number
     power?: Pick<BackgroundRunPower, 'awakeNow'>
-    onClear: (waiting: boolean) => void
+    onClear: () => void
     onExpire: () => void
   }
 ) {
-  let waiting: { since: AgentJournalCursor | undefined } | undefined
   let cap: { expired: () => boolean; stop: () => void } | undefined
   const off =
     opts.enabled && subscribe
-      ? subscribe((_, work) => {
-          if (!waiting || !hasBackgroundWorkSince(work, waiting.since)) {
-            opts.onClear(waiting !== undefined)
-          }
-        }, sessionId)
+      ? subscribe((_, { blocking }) => !blocking && opts.onClear(), sessionId)
       : () => {}
   return {
     expired: () => cap?.expired() ?? false,
-    /** Holds for work first seen since the run's turn opened; an unknown opening holds for all. */
-    arm: (since: AgentJournalCursor | undefined) => {
-      waiting = { since }
+    arm: () => {
       if (cap) {
         return
       }
@@ -63,9 +51,9 @@ export function createBackgroundWait(
 
 /** Resolve a settled Turn 1 against live background work and unsteered wake turns rooted at Turn 1. */
 export function resolveRunBackgroundWork(
-  journal: Pick<AgentJournalSnapshot, 'cursor' | 'items' | 'submissions'>,
+  journal: Pick<AgentJournalSnapshot, 'items' | 'submissions'>,
   sent: { itemId: string; turn: AgentJournalTurnLifecycle },
-  liveWork: readonly (LiveBackgroundWorkSummary | undefined)[],
+  backgroundBlocking: boolean,
   capExpired: boolean
 ) {
   const { items } = journal
@@ -102,22 +90,9 @@ export function resolveRunBackgroundWork(
     }
     return ''
   }
-  // A helper that was already working may be working for this run once it is messaged, so all work holds.
-  const messagedHelper = items.some(
-    ({ body, turnScope }) =>
-      body.kind === 'tool-call' &&
-      body.name === 'SendMessage' &&
-      turnScope?.kind === 'turn' &&
-      chain.some((e) => e.itemId === turnScope.turnItemId)
-  )
-  // The journal's order, unlike the clock, can't put work the turn started before it.
-  const opened = messagedHelper ? undefined : items.find((item) => item.itemId === sent.itemId)
-  const waitingSince = opened && { epoch: journal.cursor.epoch, sequence: opened.sequence }
-  const active =
-    chain.some((e) => e.turn.state === 'running') ||
-    liveWork.some((work) => hasBackgroundWorkSince(work, waitingSince))
+  const active = chain.some((e) => e.turn.state === 'running') || backgroundBlocking
   if (active && !capExpired) {
-    return { waitingSince }
+    return 'waiting-background' as const
   }
   const last = chain.at(-1)!
   const lastOutcome =

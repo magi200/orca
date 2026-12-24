@@ -9,7 +9,10 @@ import {
   type MainHeldPtyInputSegment
 } from '../../ipc/pty/delivery/pty-window-holder-bridge'
 import type { MainOwnershipReleaseResponse } from '../../runtime/window-ownership/window-ownership-ports'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function createHeldInputSettler(
   sender: Electron.WebContents,
@@ -40,7 +43,7 @@ function parseSerializableHeldInputSegments(rawEntry: unknown): HeldPtyInputSegm
   }
   const segments: HeldPtyInputSegment[] = []
   for (const item of rawEntry) {
-    if (!isPlainRecord(item)) {
+    if (!isPlainObject(item)) {
       continue
     }
     const { data, inputKind, ackId } = item
@@ -59,7 +62,7 @@ function parseSerializableHeldInputSegments(rawEntry: unknown): HeldPtyInputSegm
 export function parseSerializableOwnershipReleaseResponse(
   raw: unknown
 ): OwnershipReleaseResponse | null {
-  if (!isPlainRecord(raw)) {
+  if (!isPlainObject(raw)) {
     return null
   }
   const transferId = raw.transferId
@@ -68,7 +71,7 @@ export function parseSerializableOwnershipReleaseResponse(
   }
   const heldInput: Record<string, HeldPtyInputSegment[]> = {}
   const rawHeldInput = raw.heldInput
-  if (isPlainRecord(rawHeldInput)) {
+  if (isPlainObject(rawHeldInput)) {
     for (const [ptyId, rawEntry] of Object.entries(rawHeldInput)) {
       const segments = parseSerializableHeldInputSegments(rawEntry)
       if (segments.length > 0) {

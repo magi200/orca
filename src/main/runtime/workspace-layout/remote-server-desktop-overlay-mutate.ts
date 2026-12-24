@@ -1,6 +1,5 @@
 // Migration, per-window patch application, and read merging for RemoteServerDesktopOverlayStore.
 
-import { structuralValuesEqual } from '../../../shared/collections/structural-value-equality'
 import type { BrowserPage } from '../../../shared/browser/workspaces/browser-workspace-types'
 import {
   pureClientDraftTabKey,
@@ -8,10 +7,6 @@ import {
   type PureClientDesktopOverlay,
   type PureClientDesktopOverlayPatch
 } from '../../../shared/workspace-session/pure-client-desktop-overlay'
-import {
-  foldRepeatedEditorFiles,
-  unsavedDraftFiles
-} from '../../../shared/workspace-session/repeated-editor-files'
 import type {
   PersistedOpenFile,
   WorkspaceSessionState
@@ -48,15 +43,17 @@ export function migrateStoredSessionIntoOverlay(
     }
   }
   for (const [wsKey, files] of Object.entries(storedSession?.openFilesByWorktree ?? {})) {
-    const texts = unsavedDraftFiles(files).map((file) => ({
-      ...file,
-      worktreeId: wsKey,
-      runtimeEnvironmentId: environmentId
-    }))
-    for (const file of foldRepeatedEditorFiles(texts)) {
+    for (const file of files) {
+      if (file.dirtyDraftContent === undefined) {
+        continue
+      }
       const tabKey = pureClientDraftTabKey(wsKey, file.filePath)
       if (!ownedDrafts.has(tabKey)) {
-        migrated.drafts[tabKey] = file
+        migrated.drafts[tabKey] = {
+          ...file,
+          worktreeId: wsKey,
+          runtimeEnvironmentId: environmentId
+        }
       }
     }
   }
@@ -92,36 +89,14 @@ export function migrateStoredSessionIntoOverlay(
   }
 }
 
-/** Merged by group, since two windows can each draw some groups of one workspace. */
-function applyTabSelection(
-  entry: PersistedServerOverlay,
-  selections: PureClientDesktopOverlayPatch['tabSelectionSet'],
-  hasGroup?: (worktreeId: string, groupId: string) => boolean
-): boolean {
-  let changed = false
-  for (const [worktreeId, selection] of Object.entries(selections ?? {})) {
-    const previous = entry.tabSelection[worktreeId]
-    const kept = Object.entries(previous?.groups ?? {}).filter(
-      ([groupId]) => hasGroup?.(worktreeId, groupId) ?? true
-    )
-    const next = { ...selection, groups: { ...Object.fromEntries(kept), ...selection.groups } }
-    if (!structuralValuesEqual(previous, next)) {
-      entry.tabSelection[worktreeId] = next
-      changed = true
-    }
-  }
-  return changed
-}
-
 export function applyOverlayPatchToEntry(
   entry: PersistedServerOverlay,
   windowKey: string,
   patch: PureClientDesktopOverlayPatch,
   isWindowLive?: (key: string) => boolean,
-  preserveRemovedBrowserTab?: (browserTabId: string) => boolean,
-  hasGroup?: (worktreeId: string, groupId: string) => boolean
+  preserveRemovedBrowserTab?: (browserTabId: string) => boolean
 ): boolean {
-  let changed = applyTabSelection(entry, patch.tabSelectionSet, hasGroup)
+  let changed = false
   const bucket = entry.byWindow[windowKey] ?? emptyOverlayBucket()
   const clearStale = (kind: keyof WindowOverlayBucket, key: string): void => {
     for (const [otherKey, otherBucket] of Object.entries(entry.byWindow)) {
@@ -231,12 +206,6 @@ export function removeWorkspacesFromOverlayEntry(
   }
   const removed = new Set(removedWorktreeIds)
   let changed = false
-  for (const worktreeId of removed) {
-    if (worktreeId in entry.tabSelection) {
-      delete entry.tabSelection[worktreeId]
-      changed = true
-    }
-  }
   for (const [winKey, bucket] of Object.entries(entry.byWindow)) {
     for (const [tabKey, file] of Object.entries(bucket.drafts)) {
       if (removed.has(file.worktreeId)) {
@@ -281,14 +250,12 @@ export function mergeOverlayEntry(entry: PersistedServerOverlay): PureClientDesk
   const hasPages = Object.keys(browserPagesByWorkspace).length > 0
   const hasMeta = Object.keys(browserTabMetaByWorkspace).length > 0
   const hasDrafts = Object.keys(openFilesWithDrafts).length > 0
-  const hasSelection = Object.keys(entry.tabSelection).length > 0
-  if (!hasPages && !hasMeta && !hasDrafts && !hasSelection) {
+  if (!hasPages && !hasMeta && !hasDrafts) {
     return null
   }
   return {
     ...(hasPages ? { browserPagesByWorkspace } : {}),
     ...(hasMeta ? { browserTabMetaByWorkspace } : {}),
-    ...(hasDrafts ? { openFilesWithDrafts } : {}),
-    ...(hasSelection ? { tabSelectionByWorktree: { ...entry.tabSelection } } : {})
+    ...(hasDrafts ? { openFilesWithDrafts } : {})
   }
 }

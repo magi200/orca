@@ -161,7 +161,7 @@ export type BrowserSetGrabModeResult =
   | { ok: false; reason: BrowserGrabRejectReason }
 
 /**
- * Where OrcaVIP's annotate palette and its hint cover a page, in OrcaVIP's pixels relative to the page frame's top-left,
+ * Where Orca's annotate palette and its hint cover a page, in Orca's pixels relative to the page frame's top-left,
  * with the frame's size so the page can convert to its own (zoomed) pixels. The picker keeps its label clear of it.
  */
 export type BrowserGrabLabelAvoidArea = {
@@ -336,6 +336,11 @@ export const GRAB_SAFE_ATTRIBUTE_NAMES = new Set([
   'action',
   'method'
 ])
+
+/** Attribute names matching aria-* are always included. */
+export function isAriaAttribute(name: string): boolean {
+  return name.startsWith('aria-')
+}
 
 /** Redact OAuth/credential-shaped values, not broad words like code/state that match ordinary CSS classes and degrade extraction. */
 export const GRAB_SECRET_PATTERNS = [

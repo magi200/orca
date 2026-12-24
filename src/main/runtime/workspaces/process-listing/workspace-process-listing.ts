@@ -144,7 +144,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
     const page = buildWorktreeListingPage(
       [...summaries.values()].sort(ps.compareWorktreePs),
       limit,
-      withoutHiddenHosts(this.terminalHostScope.knownHostIds(), runtimeHiddenHostIds(this.store))
+      withoutHiddenHosts(this.listKnownExecutionHostIds(), runtimeHiddenHostIds(this.store))
     )
     return includeAgentWait ? ps.attachRuntimeWorktreeAgentRowWaits(page, rowSources, this) : page
   }

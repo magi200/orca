@@ -7,7 +7,6 @@ import type {
   WslMoveCutover,
   WslMoveFocusBeforePause
 } from '../../../../shared/wsl-move/wsl-move-cutover'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { journalWslMove } from '../manifest-scope/wsl-move-delta-plan'
 import type { WslMoveDriverDeps } from './wsl-move-driver-ports'
 import {
@@ -69,7 +68,7 @@ export async function journalSleptWslMove(
     if (tooLarge) {
       return tooLarge
     }
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     if (message === 'wsl_move_already_in_flight') {
       return refusal('wsl_move_already_in_flight')
     }
@@ -78,7 +77,7 @@ export async function journalSleptWslMove(
     }
     console.warn('[wsl-move] Could not prepare the move:', error)
     return refusal('wsl_move_export_incomplete', {
-      reasons: [`OrcaVIP could not prepare these projects' saved state (${message}).`]
+      reasons: [`Orca could not prepare these projects' saved state (${message}).`]
     })
   }
 }

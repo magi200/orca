@@ -25,7 +25,6 @@ import { getDefaultWslDistro } from '../../../wsl/discovery/distro-catalog'
 import { LazyWslCodexAccountHistoryLaunches } from '../../../codex/history/shared-store/lazy-wsl-codex-account-history'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { CodexManagedAccount } from '../../../../shared/agent-accounts/managed-account-types'
-import { getWslManagedHomePath } from '../wsl/wsl-managed-accounts'
 import { CodexRuntimeHomeSync } from '../runtime-home-service-sync'
 import type {
   CodexHomeLaunchOptions,
@@ -39,9 +38,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
         ? this.getManagedHostAccountHomesForSessionDiscovery()
         : null,
     wslHomeCount: () =>
-      this.store
-        .getSettings()
-        .codexManagedAccounts.filter((account) => getWslManagedHomePath(account)).length
+      this.store.getSettings().codexManagedAccounts.filter(this.getWslManagedHomePath, this).length
   })
   private readonly wslAccountHistory = new LazyWslCodexAccountHistoryLaunches()
 
@@ -52,7 +49,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
       settings.codexManagedAccounts,
       normalizeCodexRuntimeSelection(settings).host
     )
-    if (!account || getWslManagedHomePath(account)) {
+    if (!account || this.getWslManagedHomePath(account)) {
       return null
     }
     return account
@@ -63,7 +60,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
     const homes: string[] = []
     let hostAccountsRootMissing: boolean | undefined
     for (const account of settings.codexManagedAccounts) {
-      const wslHome = getWslManagedHomePath(account)
+      const wslHome = this.getWslManagedHomePath(account)
       if (wslHome) {
         homes.push(wslHome)
         continue
@@ -83,7 +80,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
 
   private isManagedAccountsRootDefinitivelyAbsent(): boolean {
     try {
-      statSync(this.homeLayout.getManagedAccountsRoot())
+      statSync(this.getManagedAccountsRoot())
       return false
     } catch (error) {
       // Any other read error stays with the ownership check, which reports it as indeterminate.
@@ -95,7 +92,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
     const settings = this.store.getSettings()
     const homes: string[] = []
     for (const account of settings.codexManagedAccounts) {
-      if (getWslManagedHomePath(account)) {
+      if (this.getWslManagedHomePath(account)) {
         continue
       }
       const trustedHome = this.getTrustedSelfContainedManagedHomePath(account)
@@ -142,7 +139,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
     this.lastSyncedAccountId = account.id
     this.lastHostAccountUsedSelfContainedHome = true
     this.sharedAuthRefreshBlockedByManagedTransition = true
-    this.runtimeAuthProvenance.markManaged(account.id)
+    this.markSharedRuntimeAuthManaged(account.id)
     codexHomes.syncSystemCodexResourcesIntoManagedHome(perAccountHome)
     ;(deferConfigSync ?? syncSystemConfigIntoManagedCodexHome)({
       runtimeHomePath: perAccountHome,
@@ -211,7 +208,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
       this.lastSyncedAccountId = account.id
       this.lastHostAccountUsedSelfContainedHome = true
       this.sharedAuthRefreshBlockedByManagedTransition = true
-      this.runtimeAuthProvenance.markManaged(account.id)
+      this.markSharedRuntimeAuthManaged(account.id)
       // Link history at selection so the next launch finds it done.
       void this.prepareAccountHistory(perAccountHome)
       this.importCodexHistoryInBackground()
@@ -227,7 +224,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
     return toSelfContainedManagedHomeResolution(
       account,
       resolveHostCodexManagedHomeVerdict(
-        managedHomeOwnershipOptions(account, this.homeLayout.getManagedAccountsRoot())
+        managedHomeOwnershipOptions(account, this.getManagedAccountsRoot())
       )
     )
   }
@@ -235,7 +232,7 @@ export abstract class CodexRuntimeHomeManagedHome extends CodexRuntimeHomeSync {
   protected resolveSelfContainedManagedHomeAsync(
     account: CodexManagedAccount
   ): Promise<CodexSelfContainedManagedHomeResolution> {
-    return resolveSelfContainedManagedHomeAsync(account, this.homeLayout.getManagedAccountsRoot())
+    return resolveSelfContainedManagedHomeAsync(account, this.getManagedAccountsRoot())
   }
 
   /** Read-only callers that mutate nothing and simply skip an unusable home. */

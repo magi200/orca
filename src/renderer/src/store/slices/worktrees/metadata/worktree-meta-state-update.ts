@@ -1,4 +1,5 @@
 import type { WorktreeMetaBatchUpdate } from './worktree-meta-update-options'
+import type { WorktreeSliceGet } from '../listing/worktree-slice-types'
 import {
   selectWorktreesByRepo,
   selectDetectedWorktreesByRepo
@@ -8,7 +9,6 @@ import { applyWorktreeUpdates } from './worktree-meta-update-application'
 import { applyDetectedWorktreeUpdates } from '../listing/detected-worktree-meta'
 import { getHostedReviewCacheKey } from '../../hosted-review/hosted-review-cache-identity'
 import { getGitHubPRCacheKeyCandidates } from '../../../../../../shared/github/cache/github-cache-key'
-import type { AppState } from '../../../types'
 
 type WorktreeMetaStateUpdate = WorktreeMetaBatchUpdate & {
   reviewRepo?: Repo
@@ -16,7 +16,7 @@ type WorktreeMetaStateUpdate = WorktreeMetaBatchUpdate & {
 }
 
 export function buildWorktreeMetaStateUpdate(
-  s: AppState,
+  s: ReturnType<WorktreeSliceGet>,
   { worktreeId, updates, executionHostId, reviewRepo, reviewBranch }: WorktreeMetaStateUpdate
 ) {
   const worktreesByRepo = selectWorktreesByRepo(s)

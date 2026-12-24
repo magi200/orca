@@ -240,9 +240,7 @@ describe('Lark quiet progress card flows', () => {
         messageId: 'om_group_root',
         replyInThread: true,
         content: expect.objectContaining({
-          config: expect.objectContaining({
-            summary: expect.objectContaining({ content: 'Working…' })
-          })
+          config: expect.objectContaining({ summary: { content: 'Working…' } })
         })
       })
     )
@@ -285,14 +283,14 @@ describe('Lark quiet progress card flows', () => {
         wide_screen_mode: true,
         update_multi: true,
         width_mode: 'compact',
-        summary: expect.objectContaining({ content: 'Done · 42s' })
+        summary: { content: 'Done · 42s' }
       },
       body: {
         elements: [
           {
             tag: 'div',
             icon: { tag: 'standard_icon', token: 'yes_outlined', color: 'green' },
-            text: expect.objectContaining({ tag: 'plain_text', content: 'Done · 42s', lines: 1 })
+            text: { tag: 'plain_text', content: 'Done · 42s', lines: 1 }
           }
         ]
       }
@@ -365,14 +363,14 @@ describe('Lark quiet progress card flows', () => {
           wide_screen_mode: true,
           update_multi: true,
           width_mode: 'compact',
-          summary: expect.objectContaining({ content: 'Done · 14s' })
+          summary: { content: 'Done · 14s' }
         },
         body: {
           elements: [
             {
               tag: 'div',
               icon: { tag: 'standard_icon', token: 'yes_outlined', color: 'green' },
-              text: expect.objectContaining({ tag: 'plain_text', content: 'Done · 14s', lines: 1 })
+              text: { tag: 'plain_text', content: 'Done · 14s', lines: 1 }
             }
           ]
         }
@@ -515,12 +513,10 @@ describe('Lark quiet progress card flows', () => {
       patchCard: (c, id, msgId, card) => patchLiveStatusCard(c, store, id, msgId, card)
     })
     expect(raw.patchCardMessage).toHaveBeenCalledTimes(2)
-    expect(raw.patchCardMessage.mock.calls[1]?.slice(0, 2)).toEqual([
+    expect(raw.patchCardMessage.mock.calls[1]).toEqual([
       'om_card_2',
       expect.objectContaining({
-        config: expect.objectContaining({
-          summary: expect.objectContaining({ content: 'Working…' })
-        })
+        config: expect.objectContaining({ summary: { content: 'Working…' } })
       })
     ])
 
@@ -562,7 +558,7 @@ describe('Lark quiet progress card flows', () => {
     store.close()
   })
 
-  it('posts a Stopped card when there is no status card to patch', async () => {
+  it('includes the bot name footer when posting a Stopped card with no status card to patch', async () => {
     const { bridge, owed, raw, dmExternalId, close } = setupFlow()
     owed.push({
       account: larkReplyAccount(APP),
@@ -588,20 +584,21 @@ describe('Lark quiet progress card flows', () => {
         wide_screen_mode: true,
         update_multi: true,
         width_mode: 'compact',
-        summary: expect.objectContaining({ content: 'Stopped' })
+        summary: { content: 'Stopped' }
       },
       body: {
         elements: [
           {
             tag: 'div',
             icon: { tag: 'standard_icon', token: 'stop_outlined', color: 'grey' },
-            text: expect.objectContaining({ tag: 'plain_text', content: 'Stopped', lines: 1 })
-          }
+            text: { tag: 'plain_text', content: 'Stopped', lines: 1 }
+          },
+          { tag: 'markdown', content: '<font color="grey">Atlas</font>' }
         ]
       }
     })
     expect(JSON.stringify(raw.sendMessage.mock.calls[0]?.[0]?.content)).not.toContain(
-      'Stopped on OrcaVIP.'
+      'Stopped on Orca.'
     )
     close()
   })
@@ -747,12 +744,10 @@ describe('Lark quiet progress card flows', () => {
       patchCard: (c, id, msgId, card) => patchLiveStatusCard(c, store, id, msgId, card)
     })
     expect(raw.patchCardMessage).toHaveBeenCalledTimes(2)
-    expect(raw.patchCardMessage.mock.calls[1]?.slice(0, 2)).toEqual([
+    expect(raw.patchCardMessage.mock.calls[1]).toEqual([
       'om_card_2',
       expect.objectContaining({
-        config: expect.objectContaining({
-          summary: expect.objectContaining({ content: 'Working…' })
-        })
+        config: expect.objectContaining({ summary: { content: 'Working…' } })
       })
     ])
     store.close()

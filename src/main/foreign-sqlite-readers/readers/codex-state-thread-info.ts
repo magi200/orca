@@ -4,7 +4,6 @@ import type {
   CodexStateThreadDescendant,
   CodexStateThreadInfo
 } from '../foreign-sqlite-reader-protocol'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 const SRC_PARENT_EXPR =
   "CASE WHEN json_valid(source) THEN lower(json_extract(source,'$.subagent.thread_spawn.parent_thread_id')) END"
@@ -91,7 +90,7 @@ export function readCodexStateThreadInfo(dbPath: string, threadId: string): Code
     }
     return { ok: true, rolloutPath, children: [...byId.values()] }
   } catch (e) {
-    return { ok: false, error: errorMessage(e) }
+    return { ok: false, error: e instanceof Error ? e.message : String(e) }
   } finally {
     db?.close()
   }

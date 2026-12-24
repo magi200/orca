@@ -28,7 +28,7 @@ type MobileFileTapHandlerOptions<T extends FileTapSessionTab> = {
   getSessionTabs: () => readonly T[]
   getActiveSessionTabId: () => string | null
   getActiveSessionTabType: () => string | null
-  switchSessionTab: (tab: T, fromChatId?: string | null) => void
+  switchSessionTab: (tab: T) => void
   scheduleDelayedAction: (callback: () => void, delayMs: number) => unknown
   reportChatTapFailure: (message: string) => void
   getSendCompletionGeneration: () => number
@@ -259,7 +259,7 @@ export function useMobileFileTapHandlers<T extends FileTapSessionTab>(
         activeSessionTabId: current.getActiveSessionTabId(),
         activeTabType: current.getActiveSessionTabType()
       }),
-      switchSessionTab: (tab) => current.switchSessionTab(tab, nativeChatTabId),
+      switchSessionTab: current.switchSessionTab,
       scheduleDelayedAction: current.scheduleDelayedAction,
       onOpenFailed: ({ message }) =>
         current.reportChatTapFailure(

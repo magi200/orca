@@ -58,7 +58,6 @@ import {
 } from './schemas/telemetry-daemon-event-schemas'
 import {
   codexServerLaunchedSchema,
-  codexServerStartedSchema,
   codexSharedServerProblemSchema,
   rustNativeDaemonLaunchSchema
 } from './schemas/telemetry-daemon-runtime-event-schemas'
@@ -156,6 +155,7 @@ import {
   sshHostServerConversionSchema,
   sshHostServerDecidedSchema,
   sshHostServerDeployFailedSchema,
+  sshHostServerMoveSchema,
   sshHostServerLegacyRelayBridgeSchema
 } from './schemas/telemetry-ssh-host-server-event-schemas'
 import {
@@ -217,7 +217,6 @@ export const eventSchemas = {
 
   codex_trust_grant: codexTrustGrantSchema,
   codex_server_launched: codexServerLaunchedSchema,
-  codex_server_started: codexServerStartedSchema,
   codex_shared_server_problem: codexSharedServerProblemSchema,
 
   settings_changed: settingsChangedSchema,
@@ -295,6 +294,7 @@ export const eventSchemas = {
   ssh_host_server_conversion: sshHostServerConversionSchema,
   ssh_host_server_deploy_failed: sshHostServerDeployFailedSchema,
   agent_share_failed: agentShareFailedSchema,
+  ssh_host_server_move: sshHostServerMoveSchema,
   ssh_host_server_legacy_relay_bridge: sshHostServerLegacyRelayBridgeSchema,
 
   wsl_move: wslMoveSchema,

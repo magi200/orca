@@ -2,6 +2,7 @@ import {
   openProfileStateDatabase,
   openProfileStateDatabaseReadOnly
 } from '../../persistence/profile-state/database/profile-state-database'
+import '../../persistence/profile-state/documents/profile-state-documents'
 import { readProfileStateDocuments } from '../../persistence/profile-state/documents/profile-state-document-reader'
 import { readProfileStateRevision } from '../../persistence/profile-state/database/profile-state-revision'
 import type { ProfileStateParsedDocument } from '../../persistence/profile-state/documents/profile-state-document-validation'

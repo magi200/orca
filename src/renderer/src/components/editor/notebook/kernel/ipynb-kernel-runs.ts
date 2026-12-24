@@ -6,9 +6,8 @@ import {
   type NotebookKernelSession
 } from './ipynb-kernel-store'
 
-export function startRun(code?: string): CellRun {
+export function startRun(): CellRun {
   return {
-    code,
     outputs: [],
     clearOnNextOutput: false,
     executionCount: null,
@@ -48,7 +47,7 @@ export function stopRuns(session: NotebookKernelSession, extraOutputs: NotebookO
   }
 }
 
-/** OrcaVIP's own notices (no Python, install failures) are written as markdown outputs of the cell. */
+/** Orca's own notices (no Python, install failures) are written as markdown outputs of the cell. */
 export function noticeOutput(markdown: string): NotebookOutput {
   return { output_type: 'display_data', data: { 'text/markdown': markdown }, metadata: {} }
 }

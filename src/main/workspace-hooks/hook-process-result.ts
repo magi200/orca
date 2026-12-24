@@ -1,5 +1,3 @@
-import { errorMessage } from '../../shared/errors/error-message'
-
 export type HookProcessOutcome = { success: boolean; output: string; exitCode?: number }
 
 /** Timed-out hooks cannot prove completion, even if their SIGTERM handler exits 0 (#19334). */
@@ -49,7 +47,7 @@ export function hookSpawnFailure(
   error: unknown,
   context: { hookName: string; cwd: string }
 ): HookProcessOutcome {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   console.error(`[hooks] ${context.hookName} hook failed in ${context.cwd}:`, message)
   return { success: false, output: message }
 }

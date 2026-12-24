@@ -1,6 +1,5 @@
 import type { BrowserScreencastFrame } from '../../../browser/screencast/browser-screencast-protocol'
 import type { RpcEnvelopeFields } from '../../../transport/rpc/rpc-envelope-fields'
-import { BRIDGE_MAX_SUBSCRIPTIONS } from '../protocol/bridge-caps'
 import { BRIDGE_PROTOCOL_VERSION } from '../protocol/bridge-frame-fields'
 import type { BridgeClientMessage, BridgeHostMessage } from '../protocol/bridge-envelope'
 import {
@@ -41,13 +40,8 @@ export class BridgeClientSubscriptions {
 
   constructor(private readonly options: SubscriptionsOptions) {}
 
-  refuseIfFull(onData: OpenStream['onData']): boolean {
-    if (this.streams.size < BRIDGE_MAX_SUBSCRIPTIONS) {
-      return false
-    }
-    // Match a failed post so the listener can retry without tearing down the page.
-    onData(bridgeStreamError(`over ${BRIDGE_MAX_SUBSCRIPTIONS} subscriptions`))
-    return true
+  get size(): number {
+    return this.streams.size
   }
 
   has(id: string): boolean {

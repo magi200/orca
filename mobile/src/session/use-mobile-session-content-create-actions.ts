@@ -20,28 +20,8 @@ import type { MobileSessionTerminalCreateActionsModel } from '../terminal/sessio
 
 const PENDING_BROWSER_FOCUS_TIMEOUT_MS = 15_000
 
-type MobileSessionContentCreateActionsScope = Pick<
-  MobileSessionTerminalCreateActionsModel,
-  | 'worktreeId'
-  | 'client'
-  | 'tabSwitchSeqRef'
-  | 'setCreatingBrowser'
-  | 'creatingMarkdown'
-  | 'setCreatingMarkdown'
-  | 'setCreateError'
-  | 'pendingBrowserFocusPageIdRef'
-  | 'sessionTabsRef'
-  | 'switchSessionTabRef'
-  | 'handleCreateBrowserRef'
-  | 'browserScreencastSupportedRef'
-  | 'scheduleDelayedAction'
-  | 'showToast'
-  | 'fetchSessionTabs'
-  | 'fetchPendingBrowserSessionTabs'
->
-
 export function useMobileSessionContentCreateActions(
-  scope: MobileSessionContentCreateActionsScope
+  scope: MobileSessionTerminalCreateActionsModel
 ) {
   const {
     worktreeId,

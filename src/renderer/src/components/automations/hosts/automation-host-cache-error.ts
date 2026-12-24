@@ -6,7 +6,6 @@ import {
   matchAutomationOwnerConflict,
   stripAutomationOwnerConflictCode
 } from '../../../../../shared/automations/ownership/automation-owner-conflict'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { AutomationHostScopeUnsupportedError } from './automation-capability-probe'
 import { AutomationListResponseError } from './automation-scoped-list-client'
 import type {
@@ -42,7 +41,7 @@ const CONFLICT_QUERY_CODES: Record<string, AutomationHostQueryErrorCode> = {
 }
 
 function messageOf(error: unknown): string {
-  const raw = errorMessage(error)
+  const raw = error instanceof Error ? error.message : String(error)
   return stripAutomationOwnerConflictCode(raw)
 }
 

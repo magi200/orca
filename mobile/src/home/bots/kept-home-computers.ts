@@ -5,16 +5,15 @@ import {
   keepComputerBots,
   readKeptComputerBots,
   type KeptComputerBots
-} from '../../bots/hosts/kept-computer-bots'
+} from '../../bots/kept-computer-bots'
 import {
   keptBotsGeneration,
   keptBotsRevoked,
   keptBotsUsable,
   subscribeKeptBotsFence
-} from '../../bots/hosts/kept-server-bot-listings'
+} from '../../bots/kept-server-bot-listings'
 import type { HomeComputerBots } from './home-bots-query'
 import { foldComputerRead } from './home-computer-record'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
 
 export type KeptHomeComputer = {
   generation: number
@@ -27,14 +26,17 @@ export type KeptHomeComputer = {
 }
 
 let records: ReadonlyMap<string, KeptHomeComputer> = new Map()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 function publish(next: ReadonlyMap<string, KeptHomeComputer>): void {
   records = next
-  listeners.notify()
+  listeners.forEach((listener) => listener())
 }
 
-export const subscribeKeptHomeComputers = listeners.subscribe
+export function subscribeKeptHomeComputers(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 export function keptHomeComputers(): ReadonlyMap<string, KeptHomeComputer> {
   return records

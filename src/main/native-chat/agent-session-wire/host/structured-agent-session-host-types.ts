@@ -112,8 +112,6 @@ export type StructuredAgentSessionChildClose = {
 export type StructuredAgentSessionProviderChild = StructuredAgentSessionProviderChildIdentity & {
   /** No input or authoritative options until host open settles. */
   phase: Provider.StructuredAgentSessionProviderChildPhase
-  /** MCP servers handed to the agent whose session open has not answered yet, memory-only. */
-  startingMcpServers?: readonly string[]
   /** Immutable, memory-only opening send ID; distinguishes its restart from another start. */
   readonly startedFor?: string
   /** Launch-time permission mode, memory-only (updated if a first-start Auto falls back to Ask). */
@@ -219,7 +217,7 @@ export type StructuredAgentSessionHostDeps = {
   resolveWorkspacePath?: (workspaceId: string) => Promise<string>
   /** Scoped incremental path resolver sharing one repo/folder/metadata lookup across calls. */
   createWorkspacePathResolver?: () => (workspaceId: string) => Promise<string | null>
-  /** Whether OrcaVIP no longer has the workspace a chat ran in; absent: never. */
+  /** Whether Orca no longer has the workspace a chat ran in; absent: never. */
   isWorkspaceGone?: (workspaceId: string, hostId: ExecutionHostId) => boolean
   /** Whether picking another saved Antigravity account moves this usage-limited chat; absent: never. */
   canSwitchAntigravityAccount?: (record: AgentSessionRecord) => Promise<boolean>
@@ -329,14 +327,14 @@ export type StructuredAgentSessionHostDeps = {
     record: AgentSessionRecord,
     purpose?: 'read' | 'identity'
   ) => Promise<AccountHome | null>
-  /** The MCP servers a chat's agent launched with from OrcaVIP (a bot's own, the host list's), against
+  /** The MCP servers a chat's agent launched with from Orca (a bot's own, the host list's), against
    *  what its next launch would get; a chat that got none never refreshes for tools. */
   launchTools?: {
-    /** Rereads the tools, so it also sees edits made outside OrcaVIP. */
+    /** Rereads the tools, so it also sees edits made outside Orca. */
     changed: (sessionId: string) => Promise<boolean>
-    /** No I/O: whether OrcaVIP itself changed or signed in to the tools since launch. */
+    /** No I/O: whether Orca itself changed or signed in to the tools since launch. */
     outdated: (sessionId: string) => boolean
-    /** The host-list servers the running chat got that OrcaVIP has since removed or changed. */
+    /** The host-list servers the running chat got that Orca has since removed or changed. */
     hostChanges?: (sessionId: string) => Promise<ReadonlyMap<string, 'removed' | 'changed'>>
   }
   conversationNaming?: StructuredAgentSessionConversationNaming

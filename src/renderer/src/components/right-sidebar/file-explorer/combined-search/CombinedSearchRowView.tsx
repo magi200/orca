@@ -186,6 +186,7 @@ export const CombinedSearchRowView = React.memo(function CombinedSearchRowView({
             deleteShortcutLabel={rowActions.deleteShortcutLabel}
             connectionId={rowActions.connectionId}
             runtimeDownloadContext={rowActions.runtimeDownloadContext}
+            canOpenInOrcaBrowser={rowActions.canOpenInOrcaBrowser(node.path)}
             canCollapseFolderSubtree={false}
             targetDir={dirname(node.path)}
             targetDepth={node.depth}

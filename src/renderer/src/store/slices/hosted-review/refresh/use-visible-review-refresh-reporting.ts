@@ -5,7 +5,7 @@ import type { AppState } from '../../../types'
 import {
   canShowRightSidebarForView,
   rightSidebarShowsPullRequestData
-} from '@/store/slices/right-sidebar/right-sidebar-visibility'
+} from '../../../../components/right-sidebar/visibility/right-sidebar-visibility'
 import { findWorktreeById, buildPRRefreshCandidate } from '../../../github/refresh/worktree-refresh'
 import { getHostedReviewCacheKey } from '../hosted-review-cache-identity'
 import { getVisibleHostedReviewWorkspaces } from './visible-hosted-review-refresh-targets'

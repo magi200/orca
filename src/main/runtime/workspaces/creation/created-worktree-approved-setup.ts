@@ -10,7 +10,6 @@ import {
   getEffectiveHooksFromConfig
 } from '../../../workspace-hooks/effective-hook-config'
 import { loadHooksAsync } from '../../../workspace-hooks/hooks'
-import { refreshGitBashForConfiguredShell } from '../../../pty/shell-startup/git-bash'
 import {
   checkCreatedWorktreeSetupTrust,
   defaultTabsWithCommands
@@ -51,7 +50,9 @@ export async function runApprovedCreatedWorktreeSetup(
   })
   const store = runtime.requireStore()
   const groupId = projectGroupIdFromRepoId(worktree.repoId)
-  const group = groupId ? store.getProjectGroups().find((entry) => entry.id === groupId) : undefined
+  const group = groupId
+    ? store.getProjectGroups?.().find((entry) => entry.id === groupId)
+    : undefined
   const storedRepo = groupId ? undefined : store.getRepo(worktree.repoId)
   const repo = group ? projectGroupHookOwner(group) : storedRepo
   const hooksRoot = group ? group.parentPath : worktree.path
@@ -64,15 +65,13 @@ export async function runApprovedCreatedWorktreeSetup(
     return { status: 'mismatch', setupTrustMismatch: mismatch }
   }
   const setupScript = getEffectiveHooksFromConfig(repo, yamlHooks)?.scripts.setup
-  const settings = store.getSettings()
-  await refreshGitBashForConfiguredShell(settings.terminalWindowsShell)
   const setup = setupScript
     ? await createSetupRunnerScript(
         repo,
         hooksRoot,
         setupScript,
         storedRepo ? getLocalProjectWorktreeGitOptions(store, storedRepo) : undefined,
-        await resolveSetupRunnerShellAsync(settings),
+        await resolveSetupRunnerShellAsync(store.getSettings()),
         yamlHooks?.setupAgentStartupPolicy,
         { worktreeId: worktree.id, displayName: worktree.displayName, workspacePath: worktree.path }
       )

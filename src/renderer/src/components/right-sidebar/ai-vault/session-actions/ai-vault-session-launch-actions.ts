@@ -3,7 +3,7 @@ import {
   notifyAiVaultSessionPreparationFailure,
   resolveAiVaultSessionLaunchTargetOrNotify
 } from './ai-vault-session-launch-feedback'
-import { beginAsyncClipboardCopy, copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
+import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { useCallback, useContext, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmationDialogContext } from '@/components/dismiss/confirmation/confirmation-dialog-context'
@@ -15,7 +15,7 @@ import { launchAiVaultSessionAndReveal } from '@/lib/agent-session/resume/histor
 import { useAppStore } from '@/store/index'
 import {
   dropDeletedRemoteResumeCwd,
-  prepareAiVaultSessionForCopy,
+  prepareAiVaultSessionForResume,
   prepareAiVaultSessionForTerminalResume
 } from '@/lib/agent-session/resume/history/ai-vault-session-resume-preparation'
 import { translate } from '@/i18n/i18n'
@@ -91,21 +91,12 @@ export function useAiVaultSessionLaunchActions({
       if (session.structuredSession) {
         return
       }
-      const isCurrent = beginAsyncClipboardCopy()
       let command: string
       try {
-        const preparedSession = await prepareAiVaultSessionForCopy(
-          session,
-          agentCmdOverrides?.[session.agent]
-        )
-        if (!isCurrent()) {
-          return
-        }
+        const preparedSession = await prepareAiVaultSessionForResume(session)
         command = buildResumeCommand(preparedSession, worktreeId)
       } catch (error) {
-        if (isCurrent()) {
-          notifyAiVaultSessionPreparationFailure(error, session.agent)
-        }
+        notifyAiVaultSessionPreparationFailure(error, session.agent)
         return
       }
       await copyClipboardText({
@@ -120,7 +111,7 @@ export function useAiVaultSessionLaunchActions({
         )
       })
     },
-    [agentCmdOverrides, buildResumeCommand]
+    [buildResumeCommand]
   )
 
   const pendingResumes = useRef(new Set<string>())

@@ -66,6 +66,8 @@ function isBotStore(store: RuntimeStore | null): store is RuntimeStore & BotStor
     store?.getBots &&
     store.saveBot &&
     store.removeBot &&
+    store.getProjectGroups &&
+    store.createProjectGroup &&
     store.getFolderWorkspaces &&
     store.updateFolderWorkspace
   )

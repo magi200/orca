@@ -3,7 +3,6 @@ import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { WorkspaceSleepOutcome } from '../../../../../../shared/workspace/lifecycle/workspace-sleep'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { workspaceSleepTarget } from './workspace-sleep-target'
 
 /** One per host asked to stop the workspace's chats. */
@@ -21,12 +20,12 @@ export async function runSleepWorktree(worktreeId: string): Promise<WorkspaceSle
 }
 
 function describeSleepFailure(error: unknown): string {
-  const detail = errorMessage(error)
+  const detail = error instanceof Error ? error.message : String(error)
   // Check twin ambiguity before terminal errors because its message also contains terminal_.
   if (detail.includes('ambiguous_terminal_owner')) {
     return translate(
       'auto.components.sidebar.sleep.worktree.flow.twin.unattributed',
-      "OrcaVIP couldn't tell which host runs this workspace's terminals, so the workspace was kept open. Reconnect its hosts and try again."
+      "Orca couldn't tell which host runs this workspace's terminals, so the workspace was kept open. Reconnect its hosts and try again."
     )
   }
   if (detail.includes('legacy')) {
@@ -157,7 +156,7 @@ export async function sleepWorktreesReportingFailures(
           .catch((error: unknown): WorkspaceSleepOutcome[] =>
             targets.map(({ worktreeId }) => ({
               worktreeId,
-              failure: errorMessage(error),
+              failure: error instanceof Error ? error.message : String(error),
               chatFailed: false,
               receipts: []
             }))

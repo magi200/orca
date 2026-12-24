@@ -1,4 +1,5 @@
-import type { AppStoreGet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { FolderWorkspaceUpdates } from '../repos/repo-state'
 
 export type FolderWorkspaceUpdateTicket<TField extends string> = {
@@ -65,14 +66,16 @@ export type FolderWorkspaceUpdateField = keyof FolderWorkspaceUpdates
 export type FolderWorkspaceUpdateCoordinatorInstance =
   FolderWorkspaceUpdateCoordinator<FolderWorkspaceUpdateField>
 
+type RepoSliceGet = Parameters<StateCreator<AppState>>[1]
+
 // Eager catalog refreshes and lazily loaded updates must share one coordinator per store.
 const folderWorkspaceUpdateCoordinators = new WeakMap<
-  AppStoreGet,
+  RepoSliceGet,
   FolderWorkspaceUpdateCoordinatorInstance
 >()
 
 export function getFolderWorkspaceUpdateCoordinator(
-  get: AppStoreGet
+  get: RepoSliceGet
 ): FolderWorkspaceUpdateCoordinatorInstance {
   const existing = folderWorkspaceUpdateCoordinators.get(get)
   if (existing) {

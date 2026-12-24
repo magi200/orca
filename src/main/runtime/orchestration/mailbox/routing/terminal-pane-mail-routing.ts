@@ -35,7 +35,6 @@ import { OPERATOR_CLOSE_EXIT_CAUSE } from '../../../../../shared/terminal/pty/li
 import { resolveTerminalIdentityFromProbes } from '../../../terminal/identity/terminal-identity-probe'
 import { observeChatWorkerWorking } from '../../workers/turn-stops/chat-worker-turn-stops'
 import { physicalWorkspaceOf } from '../../../../../shared/workspace/identity/person-workspace-key'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSleptAgentWakes {
   protected terminalIdentitySources = () => ({
@@ -158,7 +157,6 @@ export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
         return false
       }
       trackedPty.foregroundAgent = agent
-      this.releaseScreenIdle(ptyId, agent)
       return true
     } catch {
       return false
@@ -217,7 +215,7 @@ export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
     } catch (error) {
       console.warn('[orchestration] structured session mail redrive failed', {
         sessionId: summary.sessionId,
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       })
     }
   }
@@ -239,7 +237,7 @@ export abstract class OrcaRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
       }
     } catch (error) {
       console.warn('[orchestration] settling a closed chat worker failed', {
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       })
     }
   }

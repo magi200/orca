@@ -23,3 +23,7 @@ export function getAgentSessionIdsKey(
   agentSessionIdsKeyBySnapshot.set(agentStatusByPaneKey, key)
   return key
 }
+
+export function resetAgentSessionIdsRefreshKeys(): void {
+  agentSessionIdsKeyBySnapshot = new WeakMap<object, string>()
+}

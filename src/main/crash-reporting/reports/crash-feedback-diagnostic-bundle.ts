@@ -6,7 +6,6 @@ import { collectDiagnosticBundle, getDiagnosticsStatus } from '../../observabili
 import { resolveDiagnosticOrcaChannel } from '../../observability/diagnostic-upload-endpoint'
 import type { FeedbackDiagnosticBundleAttachment } from '../../ipc/feedback/feedback-request'
 import type { FeedbackSubmitResult } from '../../../shared/feedback/feedback-submit-contract'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 const CRASH_REPORT_LOG_LOOKBACK_MINUTES = 3 * 24 * 60
 
@@ -16,7 +15,7 @@ export type CrashDiagnosticBundleAttachment = {
 }
 
 function formatUnknownError(error: unknown): string {
-  return sanitizeCrashReportString(errorMessage(error))
+  return sanitizeCrashReportString(error instanceof Error ? error.message : String(error))
 }
 
 function skippedCrashDiagnosticBundle(): CrashDiagnosticBundleAttachment {

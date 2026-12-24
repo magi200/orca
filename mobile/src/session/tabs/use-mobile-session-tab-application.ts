@@ -4,11 +4,10 @@ import {
 } from '../../terminal/session/pane-layout/mobile-terminal-pane-layout'
 import { useOrphanedMarkdownDrafts } from '../../files/session-documents/use-orphaned-markdown-drafts'
 import {
-  isRecoveringChatReturn,
   pendingSelectionHandle,
   pendingSelectionTabId,
   pinsLaunchedTerminal,
-  resolvePendingSelection,
+  resolveLaunchedSelection,
   withoutPendingHandle,
   withoutPendingTabId
 } from './pending-session-selection'
@@ -51,9 +50,8 @@ import {
   releaseUnlistedActiveTerminal,
   setPendingOpenTarget
 } from '../../terminal/session/streaming/mobile-terminal-stream-subscribe'
-import type { MobileSessionTabApplicationScope } from './mobile-session-tab-application-scope'
 
-export function useMobileSessionTabApplication(scope: MobileSessionTabApplicationScope) {
+export function useMobileSessionTabApplication(scope: MobileSessionTerminalListModel) {
   const {
     hostId,
     worktreeId,
@@ -87,8 +85,7 @@ export function useMobileSessionTabApplication(scope: MobileSessionTabApplicatio
       listFence?: number
     ): SessionTabsApplyOutcome<MobileSessionTab> => {
       const s = scopeRef.current
-      const recovering = isRecoveringChatReturn(pendingSelectionRef.current, result)
-      if (!acceptSessionSnapshot(result, s.appliedSnapshotMarkerRef.current, recovering)) {
+      if (!acceptSessionSnapshot(result, s.appliedSnapshotMarkerRef.current)) {
         applySenderResult(result, source === 'list' ? 'superseded-list' : source, listFence)
         return { accepted: false }
       }
@@ -121,14 +118,13 @@ export function useMobileSessionTabApplication(scope: MobileSessionTabApplicatio
         result.tabs,
         currentSessionTabs
       )
-      const fromHost = confirmsMirroredTabSelection(result.publicationEpoch)
       const selectionClaims = [
         activeSessionTabIdRef.current,
         pendingSelectionTabId(pendingSelectionRef.current)
       ].filter((id): id is string => id !== null)
       if (
         result.tabs.length > 0 &&
-        fromHost &&
+        confirmsMirroredTabSelection(result.publicationEpoch) &&
         !result.clientHostedPagesUnreconciled &&
         !result.agentSessionsUnverifiable
       ) {
@@ -189,16 +185,15 @@ export function useMobileSessionTabApplication(scope: MobileSessionTabApplicatio
       s.setTerminalsLoaded(true)
       const outcome = { accepted: true as const, effectiveTabs: nextTabs, applicationRevision }
 
-      const pending = pendingSelectionRef.current
+      const arrivedSelection = pendingSelectionRef.current
       if (followsHost) {
         s.tabSwitchSeqRef.current += 1
         clearPendingTerminalSelection(s, true)
-        pendingSelectionRef.current = null
         s.pendingBrowserFocusPageIdRef.current = null
       } else {
-        const launch = resolvePendingSelection(pending, nextTabs, fromHost, result, source)
+        const pending = pendingSelectionRef.current
+        const launch = resolveLaunchedSelection(pending, nextTabs)
         pendingSelectionRef.current = launch.selection
-        selectedSessionTabIdRef.current = launch.restoredTabId ?? selectedSessionTabIdRef.current
         if (launch.landed && pending?.kind === 'launched') {
           // Release creation when its tab lands; prompt delivery can delay the reply by a minute.
           releaseTerminalCreateLock(s, pending.lock)
@@ -228,9 +223,11 @@ export function useMobileSessionTabApplication(scope: MobileSessionTabApplicatio
       })
       let active = resolved.activeTab
       let selectionSource: string = resolved.selectionSource
-      if (resolved.clearPendingActiveSessionTabId && !recovering) {
+      if (resolved.clearPendingActiveSessionTabId) {
         const localAck =
-          nextTabs.find((tab) => tab.isActive)?.id === pendingActiveSessionTabId && !fromHost
+          !followsHost &&
+          nextTabs.find((tab) => tab.isActive)?.id === pendingActiveSessionTabId &&
+          !confirmsMirroredTabSelection(result.publicationEpoch)
         selectionSource = localAck ? 'pending-tab-local-ack' : selectionSource
         if (!localAck) {
           pendingSelectionRef.current = withoutPendingTabId(pendingSelectionRef.current)
@@ -249,7 +246,7 @@ export function useMobileSessionTabApplication(scope: MobileSessionTabApplicatio
           if (
             snapshotActive?.type === 'terminal' &&
             snapshotActive.terminal === pendingActiveTerminalHandle &&
-            !fromHost
+            !confirmsMirroredTabSelection(result.publicationEpoch)
           ) {
             selectionSource = 'pending-handle-local-ack'
           } else {
@@ -289,7 +286,7 @@ export function useMobileSessionTabApplication(scope: MobileSessionTabApplicatio
           unsubscribeTerminal
         )
       } else if (hostSnapshotAffirmsWorktreeContents(result)) {
-        releaseUnlistedActiveTerminal(scopeRef.current, pending, unsubscribeTerminal)
+        releaseUnlistedActiveTerminal(scopeRef.current, arrivedSelection, unsubscribeTerminal)
       }
       return outcome
     },

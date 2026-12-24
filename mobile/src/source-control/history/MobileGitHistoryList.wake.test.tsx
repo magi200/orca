@@ -57,10 +57,7 @@ vi.mock('../../transport/connection/host-client-hooks', () => ({
   useForceReconnect: () => () => {}
 }))
 vi.mock('../branches/mobile-branch-base-ref', () => ({
-  resolveMobileBranchBaseRefs: async () => ({
-    compareBaseRef: 'origin/main',
-    missingReviewBaseFallback: null
-  })
+  resolveMobileBranchBaseRefs: async () => ({ readEffectiveBaseRef: async () => 'origin/main' })
 }))
 
 let renderer: ReactTestRenderer | null = null

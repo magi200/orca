@@ -5,7 +5,6 @@ import { relative } from 'node:path'
 import { RUST_PTY_HANDOVER_PROTOCOL_VERSION } from '../protocol/daemon-protocol-version'
 import { readFile } from 'node:fs/promises'
 import type { RustNativeDaemonLaunchDetail } from '../../../shared/telemetry/schemas/telemetry-daemon-runtime-event-schemas'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { orcadCandidateUncommitted } from '../../orcad/host-lifecycle/orcad-supervisor-channel'
 import { resolveDetachedRustPtyHostEndpoint } from '../../pty/rust-pty-host/rust-pty-host-endpoint'
 import { DaemonConnectionLostError, DaemonRequestTimeoutError } from '../protocol/daemon-errors'
@@ -127,7 +126,7 @@ export function describeHandoverDeclineReason(reason: string | undefined): strin
 
 function safeLowerErrorMessage(error: unknown): string {
   try {
-    return errorMessage(error).toLowerCase()
+    return (error instanceof Error ? error.message : String(error)).toLowerCase()
   } catch {
     return ''
   }

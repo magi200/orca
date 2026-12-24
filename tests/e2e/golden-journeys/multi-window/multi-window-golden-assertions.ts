@@ -176,7 +176,7 @@ function findOwnershipViolations(
 
   for (const snap of snapshots) {
     if (snap.windowKind === 'tab') {
-      // A tab window only draws the single workspace whose groups it claims.
+      // J6: a tab window only draws the single workspace whose groups it claims.
       if (snap.drawnWorkspaces.length > 1) {
         violations.push(
           `tab window "${snap.windowKey}" draws multiple workspaces: ${snap.drawnWorkspaces.join(', ')}`
@@ -258,7 +258,7 @@ export async function assertNothingShownTwice(
   await expect
     .poll(
       async () => {
-        // Playwright includes <webview> guest WebContents in app.windows(); inspect only OrcaVIP app windows.
+        // Playwright includes <webview> guest WebContents in app.windows(); inspect only Orca app windows.
         const openPages = app.windows().filter((page) => !page.isClosed())
         const isAppWindow = await Promise.all(
           openPages.map((page) =>

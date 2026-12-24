@@ -94,7 +94,7 @@ function contextFor(host: string, overrides: TargetOverrides): OrcadRemoteContex
     host: { os: 'linux' },
     remoteHome: '/home/u',
     target: { id: 't1', label: 'WSL', host, port: 22, username: 'u', ...overrides },
-    userDataDir: '/home/u/.orcavip'
+    userDataDir: '/home/u/.orca'
   } as unknown as OrcadRemoteContext
 }
 

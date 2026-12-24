@@ -140,21 +140,20 @@ export class ClaudeTaskInvocations {
           invocation.ended = undefined
         }
       }
-      if (
-        message.subtype === 'task_notification' &&
-        (selection.current || !invocation.notified || notification)
-      ) {
-        if (
-          !selection.current &&
-          invocation.observed &&
-          !invocation.ended &&
-          !invocation.excluded
-        ) {
-          selection.earlierEnding = true
+      if (message.subtype === 'task_notification') {
+        if (selection.current || !invocation.notified || notification) {
+          if (
+            !selection.current &&
+            invocation.observed &&
+            !invocation.ended &&
+            !invocation.excluded
+          ) {
+            selection.earlierEnding = true
+          }
+          invocation.notified = notification ?? true
+          invocation.started = false
+          invocation.ended = { status: String(frame.status), toolUseId: invocation.toolUseId }
         }
-        invocation.notified = notification ?? true
-        invocation.started = false
-        invocation.ended = { status: String(frame.status), toolUseId: invocation.toolUseId }
       }
       if (invocation.toolUseId) {
         this.tasks.get(id)!.aliases.set(invocation.toolUseId, invocation)

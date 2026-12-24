@@ -13,8 +13,11 @@ import { isValidTerminalTabId } from '../../../../shared/workspace-layout/termin
 import { isTerminalLeafId, makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { spawnSurfaceClaimSequence } from '../surface/pty-recorded-surface-topology'
-import type { PtyRegistrationClaim } from '../records/runtime-terminal-state-records'
-import { orchestrationHostScopeOf } from '../../orchestration/terminal-authority/verify-orchestration-compatibility-caller'
+import type {
+  PtyRegistrationClaim,
+  RuntimePtyWorktreeRecord
+} from '../records/runtime-terminal-state-records'
+import type { OrchestrationCompatibilityTerminalAuthority } from '../../orchestration/terminal-authority/orchestration-compatibility-authority'
 import type { RuntimeMobileSessionCreateTerminalResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { mainTerminalRegistered } from '../surface/main-terminal-surfaces'
 import { assertPaneBoundAtRegistration, isRuntimeHostedWorkspace } from './bind-first-registration'
@@ -25,6 +28,10 @@ export abstract class OrcaRuntimeWithRegisterPty extends OrcaRuntimeWithDaemonLa
     worktreeId: string,
     tabId: string
   ): RuntimeMobileSessionCreateTerminalResult | null
+
+  protected abstract getOrchestrationCompatibilityHostScope(
+    pty: RuntimePtyWorktreeRecord
+  ): OrchestrationCompatibilityTerminalAuthority['hostScope'] | null
 
   protected abstract watchLaunchComposer(ptyId: string, agent: TuiAgent | null): void
 
@@ -129,7 +136,7 @@ export abstract class OrcaRuntimeWithRegisterPty extends OrcaRuntimeWithDaemonLa
     if (paneKey) {
       bindAgyTerminalAuthority(paneKey, ptyId)
     }
-    // Bind-first applies to main-owned layouts; paired-server workspaces and storeless test runtimes have no local binding to assert.
+    // Bind-first applies to main-owned layouts; paired-server workspaces and storeless test runtimes have no local binding to assert (L80).
     if (
       paneKey &&
       this.store?.getWorkspaceSession &&
@@ -137,7 +144,7 @@ export abstract class OrcaRuntimeWithRegisterPty extends OrcaRuntimeWithDaemonLa
     ) {
       assertPaneBoundAtRegistration(ptyId, paneKey, this.paneOfPty(pty).paneKey)
     }
-    const hostScope = orchestrationHostScopeOf(pty)
+    const hostScope = this.getOrchestrationCompatibilityHostScope(pty)
     if (paneKey && binding?.incarnationId && hostScope) {
       this._orchestrationDb?.retainReplacedWorkerTerminalResources({
         paneKey,

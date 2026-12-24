@@ -34,7 +34,6 @@ import {
   MergedReviewActions
 } from './HostedReviewStateActions'
 import { useHostedReviewActions, type HostedReviewActionInfo } from './use-hosted-review-actions'
-import type { HostedReviewActionState } from './use-hosted-review-action-state'
 import {
   RIGHT_SIDEBAR_MERGE_PRIMARY_BUTTON_CLASS,
   RIGHT_SIDEBAR_PRIMARY_BUTTON_LABEL_CLASS,
@@ -51,14 +50,12 @@ export default function HostedReviewActions({
   githubPR,
   repo,
   worktree,
-  actionState,
   onRefreshReview
 }: {
   review: HostedReviewActionInfo
   githubPR?: PRInfo | null
   repo: Repo
   worktree: Worktree
-  actionState: HostedReviewActionState
   onRefreshReview: () => Promise<void>
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -155,8 +152,11 @@ export default function HostedReviewActions({
     () => resolveGitHubPRMergeMethods(isGitLab ? null : (githubPR?.mergeMethodSettings ?? null)),
     [githubPR?.mergeMethodSettings, isGitLab]
   )
-  const { merging, readying, stateUpdating, actionError } = actionState
   const {
+    merging,
+    readying,
+    stateUpdating,
+    actionError,
     handleMerge,
     handleAutoMerge,
     handleMarkReadyForReview,
@@ -171,7 +171,6 @@ export default function HostedReviewActions({
     reviewLabel,
     defaultMergeMethod: mergeMethods.defaultMethod,
     autoMergeAction: mergePresentation.autoMergeAction,
-    actionState,
     onRefreshReview
   })
   const isUpdatingReviewState = stateUpdating !== null

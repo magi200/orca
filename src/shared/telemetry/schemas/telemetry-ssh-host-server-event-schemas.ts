@@ -99,6 +99,15 @@ export const SSH_HOST_SERVER_TRANSPORT_VALUES = [
   'unknown'
 ] as const
 
+export const SSH_HOST_SERVER_MOVE_OUTCOME_VALUES = [
+  'offered',
+  'moved',
+  'stayed',
+  'refused_live',
+  'refused_unverifiable',
+  'failed'
+] as const
+
 export const sshHostServerDecidedSchema = lazyZodSchema(() =>
   z
     .object({
@@ -140,6 +149,16 @@ export const sshHostServerDeployFailedSchema = lazyZodSchema(() =>
     .strict()
 )
 
+/** The per-host offer to move a host whose open terminals keep it on the relay, and its result. */
+export const sshHostServerMoveSchema = lazyZodSchema(() =>
+  z
+    .object({
+      outcome: z.enum(SSH_HOST_SERVER_MOVE_OUTCOME_VALUES),
+      ...createHostFields()
+    })
+    .strict()
+)
+
 // COMPAT(legacy-relay-bridge): revisit 2027-01-15; drop with src/main/ssh/legacy-relay/.
 export const SSH_HOST_SERVER_LEGACY_RELAY_BRIDGE_TERMINAL_VALUES = [
   'none',
@@ -149,7 +168,7 @@ export const SSH_HOST_SERVER_LEGACY_RELAY_BRIDGE_TERMINAL_VALUES = [
   '10_plus'
 ] as const
 
-/** Hosts still running terminals an older OrcaVIP's relay holds, and each one's exit. */
+/** Hosts still running terminals an older Orca's relay holds, and each one's exit. */
 export const sshHostServerLegacyRelayBridgeSchema = lazyZodSchema(() =>
   z
     .object({

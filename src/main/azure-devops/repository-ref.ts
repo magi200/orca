@@ -1,7 +1,6 @@
 import { createRemoteRefProbeCache } from '../git/remotes/remote-ref-probe-cache'
 import { isAzureDevOpsOrganizationName } from '../../shared/git/remotes/azure-devops-organization-name'
 import { normalizeAzureDevOpsApiBaseUrl } from './azure-devops-api-request'
-import { decodeURIComponentOrOriginal } from '../../shared/text/lenient-uri-decoding'
 
 export type AzureDevOpsRepoRef = {
   host: string
@@ -18,6 +17,24 @@ type LocalGitExecOptions = {
 
 const repoRefProbeCache = createRemoteRefProbeCache(parseAzureDevOpsRepoRef)
 
+/** @internal - exposed for tests only */
+export function _resetAzureDevOpsRepoRefCache(): void {
+  repoRefProbeCache.clear()
+}
+
+/** @internal - exposed for tests only */
+export function _getAzureDevOpsRepoRefCacheSize(): number {
+  return repoRefProbeCache.size()
+}
+
+function decodeSegment(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 function encodeSegment(value: string): string {
   return encodeURIComponent(value)
 }
@@ -29,7 +46,7 @@ function splitPath(path: string): string[] {
     .split('/')
     .map((part) => part.trim())
     .filter(Boolean)
-    .map(decodeURIComponentOrOriginal)
+    .map(decodeSegment)
 }
 
 function joinUrl(origin: string, segments: readonly string[]): string {

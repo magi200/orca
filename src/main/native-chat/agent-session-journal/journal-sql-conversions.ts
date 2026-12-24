@@ -6,7 +6,6 @@ import { isJournalSqlSourceContentFailure } from './journal-sql-failure'
 import { isJournalReaderReplyLimitFailure } from './journal-sql-reader-reply-limit'
 import { isDiskAlmostFull } from '../../../shared/diagnostics/perf-notice-signals'
 import { storageCapacityErrorCode } from '../../../shared/errors/storage-capacity-error'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   isJournalConversionStorageError,
   JournalConversionStorageError
@@ -31,7 +30,7 @@ type ChatSize = { sizedAt: string; measured: number; used: number }
 type Conversion = { promotion: AbortController; result: Promise<string | null> }
 
 function warnLegacy(step: string, sessionId: string, error: unknown): void {
-  const message = `[agent-session-journal] ${step} a chat an older OrcaVIP saved failed`
+  const message = `[agent-session-journal] ${step} a chat an older Orca saved failed`
   console.warn(message, sessionId, error)
 }
 
@@ -59,7 +58,7 @@ export class JournalSqlConversions {
     private readonly waitForIdle: (promotion: AbortSignal) => Promise<void>
   ) {}
 
-  /** Converted chats an older OrcaVIP may have continued, compared before idle conversion. */
+  /** Converted chats an older Orca may have continued, compared before idle conversion. */
   compareLegacyChats(boundary: () => Promise<boolean>): Promise<void> {
     return compareJournalLegacyChatsWhenIdle(
       this.writer,
@@ -68,7 +67,7 @@ export class JournalSqlConversions {
       () => this.closed,
       (error, sessionId) => warnLegacy('comparing', sessionId, error)
     ).catch((error: unknown) =>
-      console.warn('[agent-session-journal] comparing chats an older OrcaVIP saved stopped', error)
+      console.warn('[agent-session-journal] comparing chats an older Orca saved stopped', error)
     )
   }
 
@@ -181,12 +180,13 @@ export class JournalSqlConversions {
     ) {
       return
     }
+    const message = (error instanceof Error ? error.message : String(error)).slice(0, 500)
     void this.writer
-      .maintain({ kind: 'legacy-copy-failed', sessionId, error: errorMessage(error).slice(0, 500) })
+      .maintain({ kind: 'legacy-copy-failed', sessionId, error: message })
       .catch((failure: unknown) => warnLegacy('recording', sessionId, failure))
   }
 
-  /** Told each chat an older OrcaVIP saved once its copy is done, so work waiting on it needn't poll. */
+  /** Told each chat an older Orca saved once its copy is done, so work waiting on it needn't poll. */
   onCopied(listener: (sessionId: string) => void): () => void {
     this.copiedListeners.add(listener)
     return () => this.copiedListeners.delete(listener)

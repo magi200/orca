@@ -2,8 +2,6 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import type { EmulatorBridge } from '../../emulator/emulator-bridge'
 import type { EmulatorSessionInfo } from '../../emulator/emulator-types'
 import type { RuntimeNotifier } from '../client/events/runtime-notifier-contract'
-import type { EmulatorTabSplit } from '../../../shared/emulator/emulator-tab-contracts'
-import type { EmulatorTabsHost } from './emulator-tabs'
 import { getRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
 
 export type EmulatorHostSettings = Pick<
@@ -25,8 +23,7 @@ export type RuntimeEmulatorCommandHost = {
   notifyEmulatorAutoAttach?(
     worktreeId: string,
     info: EmulatorSessionInfo,
-    openTab?: boolean,
-    split?: EmulatorTabSplit
+    openTab?: boolean
   ): boolean
   notifyEmulatorPaneFocus?(worktreeId: string): boolean
   notifyEmulatorSessionEnded?(
@@ -34,7 +31,6 @@ export type RuntimeEmulatorCommandHost = {
     deviceUdid: string,
     deviceStopped: boolean
   ): boolean
-  getEmulatorTabs?(): EmulatorTabsHost
   getSettings(): EmulatorHostSettings
   updateEmulatorSettings?(updates: Pick<GlobalSettings, 'mobileEmulatorRecentDevices'>): void
   /** Runs `cleanup` when that socket closes. */
@@ -49,7 +45,6 @@ type EmulatorCommandHostDeps = {
   getAuthoritativeWindowId: () => number
   ownerWindowKeyForWorkspace: (worktreeId: string) => string | null
   getNotifier: () => RuntimeNotifier | null
-  getEmulatorTabs: () => EmulatorTabsHost
   onConnectionClosed?: (key: string, cleanup: () => void, connectionId: string) => void
   getStore: () => {
     getSettings: () => EmulatorHostSettings
@@ -70,13 +65,12 @@ export function createRuntimeEmulatorCommandHost(
     resolveEmulatorCleanupWorkspaceId: deps.resolveEmulatorCleanupWorkspaceId,
     getAuthoritativeWindowId: deps.getAuthoritativeWindowId,
     ownerWindowKeyForWorkspace: deps.ownerWindowKeyForWorkspace,
-    getEmulatorTabs: deps.getEmulatorTabs,
-    notifyEmulatorAutoAttach: (worktreeId, info, openTab, split) => {
+    notifyEmulatorAutoAttach: (worktreeId, info, openTab) => {
       const notify = deps.getNotifier()?.emulatorAutoAttach
       if (!notify) {
         return false
       }
-      notify(worktreeId, info, openTab, split)
+      notify(worktreeId, info, openTab)
       return true
     },
     ...(deps.onConnectionClosed ? { onConnectionClosed: deps.onConnectionClosed } : {}),

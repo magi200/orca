@@ -348,7 +348,6 @@ describe('browser tab listing unifiedTabId and alias resolution', () => {
       pageHostGeneration: 1
     }
     const store = partialRuntimeStore({
-      getProjectGroups: () => [],
       getFolderWorkspaces: () => [
         {
           id: 'shared-1',

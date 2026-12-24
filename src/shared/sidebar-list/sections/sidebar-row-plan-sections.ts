@@ -29,7 +29,6 @@ export type SidebarOccurrenceSection = WorktreeOccurrenceSection<Worktree> & {
 export function buildSidebarOccurrenceSections(args: {
   groupBy: WorktreeGroupBy
   sortBy: WorkspaceSortBy
-  doneLaneOrder?: readonly string[]
   pinned: readonly Worktree[]
   natural: readonly Worktree[]
   displayRootByIdentity: ReadonlyMap<string, Worktree>
@@ -84,7 +83,6 @@ export function buildSidebarOccurrenceSections(args: {
           repoMap,
           prGroupOf,
           workspaceStatuses,
-          doneLaneOrder: args.doneLaneOrder,
           projectIndex,
           displayRootByIdentity: folderBound?.groupingRootByIdentity ?? displayRootByIdentity,
           placeholderRepoIds,

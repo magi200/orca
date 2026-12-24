@@ -35,7 +35,6 @@ export async function captureWorkspaceVmOwners(workspaceId: string): Promise<VmO
 
 export type PairedWorkspaceVmCleanup = {
   owners: VmOwner[]
-  pendingHost: () => string | null
   workspaceId: string
   pairingRevision: () => number | null
 }
@@ -63,14 +62,7 @@ export async function cleanupEphemeralVmRuntimesForDeleted(args: {
         composeWorktreeHostIdentity(target.executionHostId, target.workspaceId)
       )
     )
-    let runtimes = args.paired?.owners ?? (await window.api.ephemeralVm.listRuntimes())
-    const pending = args.paired?.pendingHost()
-    if (pending && args.paired) {
-      const late = await captureWorkspaceVmOwners(args.paired.workspaceId).catch(() => [])
-      if (args.paired.pendingHost() === pending) {
-        runtimes = runtimes.concat(late.filter((row) => row.runtimeEnvironmentId === pending))
-      }
-    }
+    const runtimes = args.paired?.owners ?? (await window.api.ephemeralVm.listRuntimes())
     const matchingRuntimes = runtimes.filter(
       (runtime) =>
         (runtime.cleanupStatus !== 'succeeded' || runtime.sshTargetId !== undefined) &&

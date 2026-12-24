@@ -26,7 +26,7 @@ const step = (args: Parameters<typeof resolveDivergedTwinsNextStep>[0]) =>
   resolveDivergedTwinsNextStep(args).nextStep
 
 describe('resolveDivergedTwinsNextStep', () => {
-  it('keeps Pull primary after OrcaVIP rebased when Push goes to another remote', () => {
+  it('keeps Pull primary after Orca rebased when Push goes to another remote', () => {
     expect(step(base)).toBe('force_push')
     expect(
       step({
@@ -42,7 +42,7 @@ describe('resolveDivergedTwinsNextStep', () => {
     ).toBe('pull')
   })
 
-  it('keeps Force Push after OrcaVIP rebased under pull.ff=only but drops the Pull step', () => {
+  it('keeps Force Push after Orca rebased under pull.ff=only but drops the Pull step', () => {
     const ffOnly = { ...twins, pullFastForwardOnly: true }
     expect(step({ ...base, remoteStatus: ffOnly })).toBe('force_push')
     expect(

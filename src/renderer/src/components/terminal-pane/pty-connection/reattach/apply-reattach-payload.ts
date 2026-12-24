@@ -52,7 +52,7 @@ export function createReattachPayloadHandlers(
       const daemonSnapshotReplay = hasSplitDaemonAltFrame
         ? snapshotPrefixAnsi + snapshotFrameAnsi
         : ctx.connectResult.snapshot
-      session.rememberReattachPayloadAgentSignal(daemonSnapshotReplay)
+      session.rememberReattachPayloadAgentSignal(daemonSnapshotReplay, { fullScreenReplay: true })
       // Replay at capture geometry to preserve wraps; suppress layout-only resize forwarding so it cannot SIGWINCH the host TUI (#7279).
       const snapshotDimensions = resolvePositiveTerminalDimensions(
         ctx.connectResult.snapshotCols,
@@ -141,7 +141,10 @@ export function createReattachPayloadHandlers(
       if (modelSnapshot) {
         // Scan/reset needs composed snapshot bytes; actual writes use alt-screen choreography to preserve scrollback.
         const modelData = `${modelSnapshot.scrollbackAnsi ?? ''}${modelSnapshot.data}`
-        session.rememberReattachPayloadAgentSignal(modelData, modelSnapshot.lastTitle)
+        session.rememberReattachPayloadAgentSignal(modelData, {
+          fullScreenReplay: true,
+          imageTitle: modelSnapshot.lastTitle
+        })
         const modelCols = modelSnapshot.cols
         const modelRows = modelSnapshot.rows
         if (
@@ -205,7 +208,9 @@ export function createReattachPayloadHandlers(
           ackPaintedColdRestore(session, ctx.ptyId)
         }
       } else if (ctx.connectResult?.replay) {
-        session.rememberReattachPayloadAgentSignal(ctx.connectResult.replay)
+        session.rememberReattachPayloadAgentSignal(ctx.connectResult.replay, {
+          fullScreenReplay: true
+        })
         // Relay replay may overlap xterm's pre-disconnect content; clear first to avoid duplication.
         session.writeReplayData(
           `${RELEASE_SYNCHRONIZED_OUTPUT}${RESET_GRAPHIC_RENDITION}\x1b[2J\x1b[3J\x1b[H`
@@ -293,6 +298,7 @@ export function createReattachPayloadHandlers(
       }
       // Why: cold-restore spawned a fresh shell; reset mode bytes a crashed TUI (e.g. Claude's \e[?1004h) left in scrollback that no live TUI now consumes.
       session.writeInputModeGround(POST_REPLAY_MODE_RESET)
+      session.consumeRestoredViewportBlankingMarker()
       const shellPosition = ctx.connectResult.coldRestore.shellPositionAnsi
       if (shellPosition !== undefined) {
         session.writeReplayData(shellPosition)

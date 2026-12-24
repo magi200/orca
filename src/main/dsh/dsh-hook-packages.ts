@@ -12,13 +12,12 @@ import {
   readdir as readdirRemote
 } from '../agent-hooks/installation/remote/hook-sftp-operations'
 import { readTextFileRemote } from '../agent-hooks/installation/remote/hook-text-files-remote'
-import { isPlainRecord } from '../../shared/validation/plain-record'
 
 const MAX_DSH_PROFILES = 64
 const MAX_DSH_PROFILE_DIR_ENTRIES = 256
 const MAX_DSH_MANIFEST_BYTES = 256 * 1024
 
-/** The package OrcaVIP's patch row names; DSH imports it from each profile. */
+/** The package Orca's patch row names; DSH imports it from each profile. */
 export const DSH_HOOK_EXECUTOR_PACKAGE = '@deepseek-ai/dsh-hooks-claude-code'
 
 /** The DSH engine ships every executor peer except the hook protocol, so profiles must carry both. */
@@ -50,6 +49,10 @@ export function isDshVersionCompatibleWithRange(runtimeVersion: string, range: s
   return semver.satisfies(validRuntime, trimmed, { includePrerelease: true })
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 type BrokenDshProfile = { profileDir: string; problems: string[]; engineVersion: string | null }
 
 function parseManifest(text: string | null): PackageManifest | null {
@@ -58,16 +61,14 @@ function parseManifest(text: string | null): PackageManifest | null {
   }
   try {
     const parsed: unknown = JSON.parse(text)
-    if (!isPlainRecord(parsed)) {
+    if (!isRecord(parsed)) {
       return null
     }
     return {
       version: parsed.version,
-      engines: isPlainRecord(parsed.engines) ? parsed.engines : undefined,
-      peerDependencies: isPlainRecord(parsed.peerDependencies)
-        ? parsed.peerDependencies
-        : undefined,
-      dependencies: isPlainRecord(parsed.dependencies) ? parsed.dependencies : undefined
+      engines: isRecord(parsed.engines) ? parsed.engines : undefined,
+      peerDependencies: isRecord(parsed.peerDependencies) ? parsed.peerDependencies : undefined,
+      dependencies: isRecord(parsed.dependencies) ? parsed.dependencies : undefined
     }
   } catch {
     return null
@@ -170,7 +171,7 @@ function formatBrokenProfiles(
     .join('; ')
   const versionPin = broken.find((entry) => entry.engineVersion)?.engineVersion ?? '<dsh version>'
   const install = DSH_HOOK_PACKAGES.map((pkg) => `${pkg}@${versionPin}`).join(' ')
-  const base = `These DSH profiles cannot load OrcaVIP's hooks, so their sessions send no events to OrcaVIP: ${list}. Run \`pnpm add ${install}\` in each profile directory (npm latest is an older, incompatible line).`
+  const base = `These DSH profiles cannot load Orca's hooks, so their sessions send no events to Orca: ${list}. Run \`pnpm add ${install}\` in each profile directory (npm latest is an older, incompatible line).`
   return truncationNote ? `${base} ${truncationNote}` : base
 }
 

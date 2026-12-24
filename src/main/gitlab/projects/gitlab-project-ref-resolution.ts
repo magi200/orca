@@ -5,8 +5,9 @@ import { isTransientGitProbeError, readRemoteUrl } from '../../git/remotes/remot
 import { UNSIGNED_REMOTE_NAME_LISTING_TTL_MS } from '../../git/remotes/remote-name-listing'
 import { NEGATIVE_ENTRY_TTL_MS } from '../../git/remotes/remote-ref-probe-cache'
 import { readLocalGitConfigSignature } from '../../github/repositories/local-git-config-signature'
-import { runProjectRefProbeOnce } from './project-ref-inflight'
+import { clearProjectRefInFlight, runProjectRefProbeOnce } from './project-ref-inflight'
 import {
+  _resetGlabUnauthenticatedHosts,
   getGlabHostSubfolder,
   getGlabPartialHosts,
   isGlabHostKnownUnauthenticated,
@@ -30,6 +31,18 @@ const PROJECT_REF_CACHE_MAX_ENTRIES = 512
 type CachedProjectRef = { value: ProjectRef | null; expiresAt: number; configSignature?: string }
 
 const projectRefCache = new Map<string, CachedProjectRef>()
+
+/** @internal - exposed for tests only */
+export function _resetProjectRefCache(): void {
+  projectRefCache.clear()
+  clearProjectRefInFlight()
+  _resetGlabUnauthenticatedHosts()
+}
+
+/** @internal - exposed for tests only */
+export function _getProjectRefCacheSize(): number {
+  return projectRefCache.size
+}
 
 function rememberProjectRefCacheEntry(
   cacheKey: string,

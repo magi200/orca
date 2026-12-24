@@ -12,7 +12,6 @@ import type {
   CloneTargetArgs,
   CloneTargetCheck
 } from '../../../shared/git/clone/clone-target-check'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { invalidateAuthorizedRootsCache } from '../../ipc/worktrees/removal/registered-worktree-roots-cache'
 import { ensureDirectory } from '../../filesystem/ensure-directory'
 import { getRepoName } from '../../git/repositories/repository-name'
@@ -247,7 +246,7 @@ export class RuntimeRepositoryCloneController {
         onDelayedCleaned: () => cancellation?.markCleanedUpAfterUnconfirmed()
       })
       cancellation?.signal.throwIfAborted()
-      const stderr = errorMessage(error)
+      const stderr = error instanceof Error ? error.message : String(error)
       throw new Error(`Clone failed: ${getGitCloneFailureMessage(stderr, { clonePath })}`)
     }
     cancellation?.seal()

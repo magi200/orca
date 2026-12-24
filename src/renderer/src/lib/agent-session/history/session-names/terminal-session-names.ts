@@ -4,7 +4,6 @@ import {
   type AiVaultAgent
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-safe-text-slice'
-import { isPlainRecord } from '../../../../../../shared/validation/plain-record'
 
 /**
  * Names the user gave terminal tabs, remembered per agent session so Session History keeps them
@@ -50,9 +49,13 @@ function storage(): Storage | null {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function validEntry(key: string, record: unknown): TerminalSessionNameEntry | null {
   const separator = key.indexOf('\0')
-  if (separator <= 0 || separator === key.length - 1 || !isPlainRecord(record)) {
+  if (separator <= 0 || separator === key.length - 1 || !isRecord(record)) {
     return null
   }
   const title = typeof record.title === 'string' ? normalizeTerminalSessionName(record.title) : ''
@@ -95,7 +98,7 @@ function readStored(): Entries {
   } catch {
     return next
   }
-  if (!isPlainRecord(parsed)) {
+  if (!isRecord(parsed)) {
     return next
   }
   for (const [key, value] of Object.entries(parsed)) {

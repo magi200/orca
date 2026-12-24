@@ -10,7 +10,6 @@ import {
   type ProtectedCookieSlot
 } from './browser-cookie-coordinate'
 import type { CdpCookieSlot, CookieImportWriteStore } from './storage/cookie-store-contracts'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type ShadowRemovalStore = Required<
   Pick<CookieImportWriteStore, 'readAllCdpCookies' | 'deleteCdpCookie'>
@@ -78,7 +77,9 @@ function shadowsAnyLanded(live: CookieCoordinate, index: GroupLandedIndex): bool
 
 const isFatalDeleteError = (err: unknown): boolean =>
   err instanceof CookieSessionFatalError ||
-  /debugger is not attached|target closed|webcontents.*destroyed/i.test(errorMessage(err))
+  /debugger is not attached|target closed|webcontents.*destroyed/i.test(
+    err instanceof Error ? err.message : String(err)
+  )
 
 export type ConfirmedImportWrite = { coordinate: CookieCoordinate; key: string; value: string }
 

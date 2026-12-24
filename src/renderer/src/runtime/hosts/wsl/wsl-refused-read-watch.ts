@@ -1,6 +1,5 @@
 import { ipcOrRuntimeTargetForHostId } from '../../rpc/targets/runtime-client-target'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { isBackendUnavailableError, subscribeWslDistroRunning } from './wsl-distro-running-signal'
 
 /** How often a refused read is re-asked from a host whose running signal cannot reach us. */
 export const REFUSED_WSL_READ_REPOLL_MS = 30_000
@@ -22,11 +21,12 @@ export function watchRefusedWslRead<T>(args: {
   let inFlight = false
   let refused: string | null = null
   // Running signals that land while main is still answering would otherwise be missed.
-  let ranDuringRead = new Set<string | null>()
+  let ranDuringRead = new Set<string>()
   let repoll: ReturnType<typeof setInterval> | null = null
+  const onDistroRunning = window.api?.preflight?.onWslDistroRunning
   const hearsHostSignal =
     ipcOrRuntimeTargetForHostId(args.hostId)?.kind === 'local' &&
-    typeof window.api?.preflight?.onWslDistroRunning === 'function'
+    typeof onDistroRunning === 'function'
 
   const reaskFromPairedHost = (): void => {
     if (refused && !inFlight && document.visibilityState === 'visible') {
@@ -41,11 +41,6 @@ export function watchRefusedWslRead<T>(args: {
       repoll = null
     }
   }
-  const replayIfNeeded = (): void => {
-    if (refused && (ranDuringRead.has(refused) || ranDuringRead.has(null))) {
-      load()
-    }
-  }
   function load(): void {
     inFlight = true
     ranDuringRead = new Set()
@@ -58,16 +53,13 @@ export function watchRefusedWslRead<T>(args: {
         args.onResult(result)
         refused = args.refusedDistro(result)?.toLowerCase() ?? null
         syncRepoll()
-        replayIfNeeded()
+        if (refused && ranDuringRead.has(refused)) {
+          load()
+        }
       },
       (error: unknown) => {
         inFlight = false
-        if (cancelled) {
-          return
-        }
-        if (refused && isBackendUnavailableError(error)) {
-          replayIfNeeded()
-        } else {
+        if (!cancelled) {
           args.onError(error)
         }
       }
@@ -75,15 +67,17 @@ export function watchRefusedWslRead<T>(args: {
   }
 
   // Subscribed before the first read, so no running signal can fall between answer and listener.
-  const stopListening = hearsHostSignal
-    ? subscribeWslDistroRunning((distro) => {
-        if (inFlight) {
-          ranDuringRead.add(distro)
-        } else if (refused && (distro === null || distro === refused)) {
-          load()
-        }
-      })
-    : null
+  const stopListening =
+    hearsHostSignal && onDistroRunning
+      ? onDistroRunning((distro) => {
+          const key = distro.toLowerCase()
+          if (inFlight) {
+            ranDuringRead.add(key)
+          } else if (key === refused) {
+            load()
+          }
+        })
+      : null
   if (!hearsHostSignal) {
     window.addEventListener('focus', reaskFromPairedHost)
   }

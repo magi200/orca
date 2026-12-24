@@ -1,5 +1,4 @@
 import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 // WriteBuffer._innerWrite does not catch completion throws; they skip rescheduling while write() only rearms empty queues, permanently freezing output/input despite a live shell (#2836). Pinned against xterm 6.1.0-beta.287 in xterm-write-buffer-stall.repro.test.ts.
 const MAX_REPORTS_PER_CONTEXT = 5
@@ -19,7 +18,7 @@ export function runGuardedWriteCompletionStep(context: string, step: () => void)
     recordRendererCrashBreadcrumb('terminal_write_completion_error', {
       context,
       errorName: error instanceof Error ? error.name : typeof error,
-      errorMessage: errorMessage(error)
+      errorMessage: error instanceof Error ? error.message : String(error)
     })
   }
 }

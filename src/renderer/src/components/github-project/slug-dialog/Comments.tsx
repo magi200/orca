@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { gitHubEmojiMarkdown } from '@/components/github/github-emoji-shortcodes'
-import { HiddenCommentFold } from '@/components/github/HiddenCommentFold'
 import { gitHubSlugApiForTarget } from '@/runtime/repository-github/github-slug-owner-api'
 import { getCommentBodySubmitState } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
@@ -103,7 +102,7 @@ function CommentRow({
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [draft, setDraft] = useState(comment.body)
-  const card = (
+  return (
     <div className="rounded border border-border/50 bg-muted/20 p-3">
       <div className="mb-1 flex items-center justify-between text-[11px] text-muted-foreground">
         <span>{comment.author}</span>
@@ -162,11 +161,6 @@ function CommentRow({
         <CommentMarkdown content={comment.body} extension={gitHubEmojiMarkdown} />
       )}
     </div>
-  )
-  return (
-    <HiddenCommentFold hiddenReason={comment.hiddenReason} author={comment.author}>
-      {card}
-    </HiddenCommentFold>
   )
 }
 

@@ -9,7 +9,7 @@ import type {
 import type { SessionOptionValue } from '../../../../../shared/native-chat/input/native-chat-session-options'
 
 /** Telemetry threaded from the launch site to `pty:spawn`; main fires `agent_started`
- *  only after the spawn succeeds. */
+ *  only after the spawn succeeds. See telemetry-plan.md§Agent launch semantics. */
 export type AgentStartedTelemetry = EventProps<'agent_started'>
 
 export type FreshWorkspaceAgentLaunch = {

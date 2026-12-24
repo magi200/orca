@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { lstat, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import {
+  isAbsentFsError,
   isRoundTripSafeWslPosixPath,
   type WorktreeRootBounds
 } from './git-checkpoint-attributes-guard'
@@ -25,7 +26,6 @@ import {
   resolveCheckpointGitCommonDir,
   resolveLocalGitCommonDir
 } from './git-checkpoint-repo-probe'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 export type SeededRestoreContext = {
   wslDistro: string | undefined
@@ -94,13 +94,13 @@ async function hasGitLfsDirectory(
   try {
     return (await stat(hostLfsDir)).isDirectory()
   } catch (error) {
-    if (!isDefinitiveAbsence(error)) {
+    if (!isAbsentFsError(error)) {
       return true
     }
     try {
       return (await lstat(hostLfsDir)).isSymbolicLink()
     } catch (lstatError) {
-      return !isDefinitiveAbsence(lstatError)
+      return !isAbsentFsError(lstatError)
     }
   }
 }

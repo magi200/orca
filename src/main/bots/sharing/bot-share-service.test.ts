@@ -99,16 +99,11 @@ it('classifies receive failures by category while leaving unknown, existing, and
     })
   ]) {
     const mapped = classifyBotShareReviewFailure(error)
-    // Phones older than a code show the message as is; newer ones find the code in it.
-    expect(mapped instanceof Error ? mapped.message : '').toBe(
-      "Couldn't reach OrcaVIP Cloud. Check your connection and try again. (bot_share_unreachable)"
-    )
+    expect(mapped instanceof Error ? mapped.message : '').toBe(BOT_SHARE_ERRORS.unreachable)
   }
 
-  const newer = classifyBotShareReviewFailure(new Error(BOT_PACKAGE_NEWER_ERROR))
-  expect(newer instanceof Error ? newer.message : '').toBe(
-    'Update OrcaVIP to open this shared bot. (bot-package-newer-schema)'
-  )
+  const newer = new Error(BOT_PACKAGE_NEWER_ERROR)
+  expect(classifyBotShareReviewFailure(newer)).toBe(newer)
 
   for (const cause of [
     Object.assign(new Error('skill-download-transport-failed'), { statusCode: 403 }),
@@ -132,9 +127,7 @@ it('classifies receive failures by category while leaving unknown, existing, and
     ].map((code) => new Error(code))
   ]) {
     const mapped = classifyBotShareReviewFailure(cause)
-    expect(mapped instanceof Error ? mapped.message : '').toBe(
-      "This shared bot couldn't be opened. Ask the person who shared it for a new link. (bot_share_package_invalid)"
-    )
+    expect(mapped instanceof Error ? mapped.message : '').toBe(BOT_SHARE_ERRORS.packageInvalid)
   }
 
   // Unknown, local disk, and existing share codes stay untouched.
@@ -223,7 +216,7 @@ async function newerSchemaArchive(): Promise<{
       versionId: 'ver_future_1',
       name: 'bot-future',
       displayName: 'Future Bot',
-      description: 'Made by a newer OrcaVIP',
+      description: 'Made by a newer Orca',
       createdAt: '2026-12-01T00:00:00Z',
       files,
       botDigest
@@ -284,7 +277,7 @@ it('logs only step and sanitized status or code on review failure without URLs, 
       packageId: 'pkg_future_1',
       versionId: 'ver_future_1',
       name: 'bot-future',
-      description: 'Made by a newer OrcaVIP',
+      description: 'Made by a newer Orca',
       packageDigest: archive.botDigest,
       archiveSha256: archive.archiveSha256,
       compressedBytes: archive.compressedBytes,

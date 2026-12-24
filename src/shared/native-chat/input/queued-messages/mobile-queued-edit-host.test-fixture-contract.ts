@@ -2,6 +2,7 @@ import type { AgentJournalMessageItem } from '../../../agent-session/journal/age
 import type { AgentSessionExecutionOptions } from '../../../agent-session/options/protocol/agent-session-execution-options'
 import type { AgentSessionQueuedMessage } from '../../../agent-session/requests/agent-session-queued-message-wire'
 import type {
+  AgentSessionSlashCommand,
   AgentSessionCommandsResult,
   AgentSessionSubscribeEvent
 } from '../../../agent-session/agent-session-wire'
@@ -13,7 +14,7 @@ type StoredQueuedMessage = {
   options?: AgentSessionExecutionOptions
 }
 
-type MobileQueuedEditHostFixture = {
+export type MobileQueuedEditHostFixture = {
   sessionId: string
   start: () => Promise<string>
   insert: (input: Omit<StoredQueuedMessage, 'position'>) => Promise<StoredQueuedMessage>
@@ -24,8 +25,19 @@ type MobileQueuedEditHostFixture = {
   dispose: () => Promise<void>
 }
 
+export type MobileQueuedEditHostClockFixtureModule = {
+  HOST_TEST_NOW: number
+}
+
 export type MobileQueuedEditHostFixtureModule = {
   createMobileQueuedEditHostFixture: () => Promise<MobileQueuedEditHostFixture>
+}
+
+export type AcpCommandOptionsFixtureModule = {
+  AcpStructuredOptions: new () => {
+    adoptCommands: (commands: readonly { name: string; description: string }[]) => void
+    readCommands: () => AgentSessionSlashCommand[] | undefined
+  }
 }
 
 export type MobileCommandMenuHostFixtureModule = {

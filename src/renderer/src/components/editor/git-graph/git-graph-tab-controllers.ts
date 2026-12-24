@@ -1,5 +1,8 @@
 import { GitGraphHistoryController } from './git-graph-history-controller'
-import { registerGitGraphHistoryDisposer } from './git-graph-disposer-registry'
+import {
+  disposeRegisteredGitGraphHistory,
+  registerGitGraphHistoryDisposer
+} from './git-graph-disposer-registry'
 
 const controllers = new Map<string, GitGraphHistoryController>()
 export function gitGraphHistoryForTab(worktreeId: string): GitGraphHistoryController {
@@ -17,6 +20,10 @@ export function gitGraphHistoryForTab(worktreeId: string): GitGraphHistoryContro
     })
   }
   return controller
+}
+
+export function disposeGitGraphHistory(tabId: string): void {
+  disposeRegisteredGitGraphHistory(tabId)
 }
 
 export function setGitGraphViewport(

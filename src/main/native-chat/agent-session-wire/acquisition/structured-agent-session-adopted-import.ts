@@ -11,7 +11,6 @@ import type { AgentSessionAttachParams, AttachedJournal } from './structured-age
 import type { JournalReplacementItem } from '../../agent-session-journal/context-epochs/journal-epoch-replacement'
 import { prepareLegacyTranscriptImport } from '../../agent-session-journal/history-import/journal-legacy-import'
 import { throwIfSignalAborted } from '../../../../shared/concurrency/abort-signal-reason'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import type { StructuredAgentSessionAttachContext } from './structured-agent-session-attach-context'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 import { copyNativeChatScratchFolder } from '../../conversation-files/native-chat-scratch-folder-copy'
@@ -54,7 +53,7 @@ export async function prepareAdoptedTranscript(
         : refuse(
             'agent_session_identity_required',
             { reason: 'transcriptUnreadable' },
-            errorMessage(error)
+            error instanceof Error ? error.message : String(error)
           )
     }
   }

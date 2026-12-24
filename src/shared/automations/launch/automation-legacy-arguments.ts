@@ -87,10 +87,12 @@ export function patchAutomationLegacyArguments(
         } else {
           preferences.model = next
         }
-      } else if (next === undefined) {
-        delete preferences.options.effort
       } else {
-        preferences.options.effort = next
+        if (next === undefined) {
+          delete preferences.options.effort
+        } else {
+          preferences.options.effort = next
+        }
       }
     } else if (raw.some((entry) => entry.key === key)) {
       routed.add(key)

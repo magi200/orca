@@ -53,6 +53,7 @@ export function useComposerSourceState(
   const targetChangeActions = useTargetChangeActions({
     baseBranch: target.workspaceIdentityState.baseBranch,
     branchAutoNameRef: target.asyncComposerState.branchAutoNameRef,
+    decisions: target.composerTargetStore.decisions,
     folderSourceRepos: target.runtimeTargetSelection.folderSourceRepos,
     hostOptions: target.composerTargetStore.hostOptions,
     linkedWorkItem: target.sourceContextState.linkedWorkItem,

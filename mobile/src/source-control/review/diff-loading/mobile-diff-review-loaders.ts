@@ -15,7 +15,7 @@ import {
 import type { MobileReviewGitDiffResult } from './diff-review-reply-schema'
 import type { MobileGitBranchCompareReply as MobileGitBranchCompareResult } from '../../branches/git-compare-reply-schema'
 import {
-  resolveMobileBranchBaseRefs,
+  resolveMobileBranchCompareBaseRef,
   type MobileBranchCompareTarget
 } from '../../branches/mobile-branch-base-ref'
 import { isMobileGitUnavailable } from '../../changes/mobile-git-status'
@@ -78,27 +78,21 @@ export async function loadMobileDiffReviewBranchCompare(
   }
 ): Promise<BranchCompareLoadResult> {
   try {
-    const { compareBaseRef, missingReviewBaseFallback } = await resolveMobileBranchBaseRefs(
+    const baseRef = await resolveMobileBranchCompareBaseRef(
       client,
       worktreeId,
       compare,
       options?.worktreeShow
     )
-    if (!compareBaseRef) {
+    if (!baseRef) {
       return { result: null }
     }
     const head = await options?.head?.()
     if (head === null) {
       return { result: null }
     }
-    const load = (baseRef: string) => {
-      const read = () => readBranchCompare(client, worktreeId, baseRef)
-      return head && options?.cache ? options.cache({ baseRef, head }, read) : read()
-    }
-    const loaded = await load(compareBaseRef)
-    return missingReviewBaseFallback && loaded.result?.summary.status === 'invalid-base'
-      ? await load(missingReviewBaseFallback)
-      : loaded
+    const read = () => readBranchCompare(client, worktreeId, baseRef)
+    return head && options?.cache ? await options.cache({ baseRef, head }, read) : await read()
   } catch (err) {
     // A transport drop surfaces its own message verbatim; only a refusal falls back above.
     return {

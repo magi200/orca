@@ -1,6 +1,6 @@
-// The rows of a bot's Needs you group: OrcaVIP's asks (approvals, then the rest, in botNow's order), then
+// The rows of a bot's Needs you group: Orca's asks (approvals, then the rest, in botNow's order), then
 // the items the bot set to Needs you. Five rows, then Show N more; approvals never fold. Rows leave as
-// soon as their need clears where OrcaVIP reads it, and only focus that leaves with a row moves.
+// soon as their need clears where Orca reads it, and only focus that leaves with a row moves.
 import { memo, useContext, useLayoutEffect, useMemo, useState } from 'react'
 import { botTarget, type BotOnHost } from '@/lib/bot-hosts'
 import { useTranslate } from '@/i18n/use-translate'
@@ -11,11 +11,11 @@ import type { Bot } from '../../../../shared/bot-types'
 import type { BotItem } from '../../../../shared/bots/bot-items'
 import type { BotSessionActivityRow } from '../../../../shared/bots/bot-activity-model'
 import { CONNECTOR_SOURCE_NAMES } from '../../../../shared/connectors/external-conversation-link'
-import { manageConnectors } from './connectors/bot-connector-descriptions'
+import { manageConnectors } from './bot-connector-descriptions'
 import { openBotAutomation } from './bot-automation-open'
 import { botWorkerRowOpener } from './bot-worker-open'
 import { botActivityRowTitle } from './bot-activity-row-title'
-import { botConnectorTitleText } from './connectors/bot-connector-titles'
+import { botConnectorTitleText } from './bot-connector-titles'
 import { openBotSession } from './bot-session-open'
 import { useBotHostLabel } from './use-bot-host-label'
 import type { BotNeedView } from './use-bot-now'
@@ -26,11 +26,11 @@ import { NeedRow, NeedRowBot, NeedRowPlace, StoppedForSignInRow } from './BotNee
 import type { StoppedForSignIn } from './BotNeedRow'
 import { PairedAskNeedRow } from './BotPairedAskNeedRow'
 import { permissionNeedText, SessionNeedRow, type ReportApproval } from './BotSessionNeedRow'
-import { connectorNeed } from './connectors/bot-connector-need'
+import { connectorNeed } from './bot-connector-need'
 import { BotGroupFacePicturesContext, BotItemFaceFolded } from './items/bot-group-face-pictures'
 import { botItemGroupName } from '../../../../shared/bots/bot-item-status-name'
 
-/** OrcaVIP's asks as the group lists them, beside the items. */
+/** Orca's asks as the group lists them, beside the items. */
 export type BotNeedsYouAsks = {
   /** What needs the owner, as `botNow` reads it and the filter keeps. */
   needs: readonly BotNeedView[]

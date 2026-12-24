@@ -3,16 +3,17 @@ import {
   type DiffCommentOwner
 } from '@/store/slices/diff-comments/diff-comment-owner'
 import type { DiffCommentDeliverySnapshot } from '@/store/slices/diff-comments/create-diff-comments-slice'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 // Hold submitted notes out of later sends until delivery settles; restore on failure and let the owner remove delivered notes.
 const holds = new Map<unknown, number>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 let version = 0
 
 function changed(): void {
   version += 1
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 function reportsDelivered(result: unknown): boolean {
@@ -61,7 +62,10 @@ export function isNoteInFlight(key: unknown): boolean {
   return holds.has(key)
 }
 
-export const subscribeToNotesInFlight = listeners.subscribe
+export function subscribeToNotesInFlight(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 export function getNotesInFlightVersion(): number {
   return version

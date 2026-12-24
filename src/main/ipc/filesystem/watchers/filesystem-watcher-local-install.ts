@@ -230,13 +230,11 @@ export async function installLocalWatcher(
         scheduleRetry(cancelToken.listeners, waitAfterWatchLimit(rootKey))
         return 'capacity'
       }
-      if (
-        !wslPath &&
-        isWatcherSubscribeTimeoutFailure(error) &&
-        consumeSubscribeTimeoutRetry(rootKey)
-      ) {
-        scheduleRetry(cancelToken.listeners, waitForWatcherCrashFuseCooldown)
-        return 'capacity'
+      if (!wslPath && isWatcherSubscribeTimeoutFailure(error)) {
+        if (consumeSubscribeTimeoutRetry(rootKey)) {
+          scheduleRetry(cancelToken.listeners, waitForWatcherCrashFuseCooldown)
+          return 'capacity'
+        }
       }
       rememberUnwatchableRoot(rootKey)
       return 'unavailable'

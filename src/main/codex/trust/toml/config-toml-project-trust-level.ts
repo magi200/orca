@@ -26,18 +26,15 @@ export function findProjectTrustLevelEntries(text: string): ProjectTrustLevelEnt
     const line = text.slice(cursor, lineEnd).replace(/\r$/, '')
     if (isTomlStructuralLine(scanState)) {
       const key = parseTomlKeyPath(line)
-      if (
-        key &&
-        key.segments.length === 1 &&
-        key.segments[0] === 'trust_level' &&
-        line[key.end] === '='
-      ) {
-        entries.push({
-          value: parseTrustLevelValue(line, key.end + 1),
-          start: cursor,
-          end: cursor + line.length,
-          line
-        })
+      if (key && key.segments.length === 1 && key.segments[0] === 'trust_level') {
+        if (line[key.end] === '=') {
+          entries.push({
+            value: parseTrustLevelValue(line, key.end + 1),
+            start: cursor,
+            end: cursor + line.length,
+            line
+          })
+        }
       }
     }
     scanState = updateTomlLineScanState(scanState, line)

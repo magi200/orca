@@ -17,12 +17,8 @@ import {
   paneKeyTeardownListeners,
   ptyPaneKey,
   reattachedPtys
-} from '../../../pty/pane/key-state'
-import {
-  getPtyIdsForConnection,
-  ptyIncarnationById,
-  ptyOwnership
-} from '../../../providers/pty/ownership-state'
+} from '../pane/key-state'
+import { getPtyIdsForConnection, ptyIncarnationById, ptyOwnership } from './ownership-state'
 import { clearBackgroundedDeliverySyncForPty } from './listener-lifecycle'
 import { clearPtyWindowHolder } from '../delivery/pty-window-holder'
 import {

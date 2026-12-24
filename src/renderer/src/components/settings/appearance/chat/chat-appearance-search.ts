@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import { searchKeywords } from '../../search/settings-search-keywords'
+import { translateSearchKeyword } from '../../search/settings-search-keywords'
 import type { SettingsSearchEntry } from '../../search/settings-search'
 import { formatPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 
@@ -55,22 +55,28 @@ const getChatAppearanceCatalog = createLocalizedCatalog(
           'settings.appearance.chat.fontFamilyDescription',
           'Font used for messages, activity, and the message box.'
         ),
-        keywords: searchKeywords([
-          ['settings.appearance.chat.title', 'Chat UI'],
-          ['settings.appearance.chat.fontFamily', 'Font family'],
-          ['settings.appearance.chat.fontKeywordTypeface', 'typeface'],
-          ['settings.appearance.chat.fontKeywordTypography', 'typography']
-        ])
+        keywords: [
+          ...translateSearchKeyword('settings.appearance.chat.title', 'Chat UI'),
+          ...translateSearchKeyword('settings.appearance.chat.fontFamily', 'Font family'),
+          ...translateSearchKeyword('settings.appearance.chat.fontKeywordTypeface', 'typeface'),
+          ...translateSearchKeyword('settings.appearance.chat.fontKeywordTypography', 'typography')
+        ]
       },
       textSize: {
         targetSectionId: 'chat-text-size',
         title: translate('settings.appearance.chat.textSize', 'Text size'),
-        keywords: searchKeywords([
-          ['settings.appearance.chat.title', 'Chat UI'],
-          ['auto.components.settings.terminal.search.8afdce471f', 'Font size'],
-          ['auto.components.settings.developer.permissions.search.08f8039ca9', 'accessibility'],
-          ['auto.components.settings.appearance.search.3ae5de6101', 'zoom']
-        ])
+        keywords: [
+          ...translateSearchKeyword('settings.appearance.chat.title', 'Chat UI'),
+          ...translateSearchKeyword(
+            'auto.components.settings.terminal.search.8afdce471f',
+            'Font size'
+          ),
+          ...translateSearchKeyword(
+            'auto.components.settings.developer.permissions.search.08f8039ca9',
+            'accessibility'
+          ),
+          ...translateSearchKeyword('auto.components.settings.appearance.search.3ae5de6101', 'zoom')
+        ]
       },
       codeTextSize: {
         targetSectionId: 'chat-code-text-size',
@@ -79,10 +85,13 @@ const getChatAppearanceCatalog = createLocalizedCatalog(
           'settings.appearance.chat.codeTextSizeDescription',
           'Code blocks, commands and tool output.'
         ),
-        keywords: searchKeywords([
-          ['settings.appearance.chat.title', 'Chat UI'],
-          ['auto.components.settings.terminal.search.8afdce471f', 'Font size']
-        ])
+        keywords: [
+          ...translateSearchKeyword('settings.appearance.chat.title', 'Chat UI'),
+          ...translateSearchKeyword(
+            'auto.components.settings.terminal.search.8afdce471f',
+            'Font size'
+          )
+        ]
       },
       lineHeight: {
         targetSectionId: 'chat-line-height',
@@ -91,12 +100,18 @@ const getChatAppearanceCatalog = createLocalizedCatalog(
           'settings.appearance.chat.lineHeightDescription',
           'Line spacing for message paragraphs and lists.'
         ),
-        keywords: searchKeywords([
+        keywords: [
           translate('settings.appearance.chat.title', 'Chat UI'),
-          ['settings.appearance.chat.lineHeightKeywordLineHeight', 'line height'],
-          ['settings.appearance.chat.lineHeightKeywordLineSpacing', 'line spacing'],
-          ['settings.appearance.chat.lineHeightKeywordLeading', 'leading']
-        ])
+          ...translateSearchKeyword(
+            'settings.appearance.chat.lineHeightKeywordLineHeight',
+            'line height'
+          ),
+          ...translateSearchKeyword(
+            'settings.appearance.chat.lineHeightKeywordLineSpacing',
+            'line spacing'
+          ),
+          ...translateSearchKeyword('settings.appearance.chat.lineHeightKeywordLeading', 'leading')
+        ]
       },
       width: {
         targetSectionId: 'chat-width',
@@ -117,7 +132,7 @@ const getChatAppearanceCatalog = createLocalizedCatalog(
           'settings.appearance.chat.resetDescription',
           'Restore the defaults above.'
         ),
-        keywords: searchKeywords([['settings.appearance.chat.resetKeyword', 'reset']])
+        keywords: translateSearchKeyword('settings.appearance.chat.resetKeyword', 'reset')
       }
     }) satisfies Record<string, SettingsSearchEntry>
 )

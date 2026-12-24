@@ -3,7 +3,6 @@ import { join } from 'node:path'
 import { app, ipcMain } from 'electron'
 import { BROWSER_EXTENSION_WEB_STORE_CHANNEL } from '../../../shared/browser/extensions/browser-extension-webstore'
 import type { SavedBrowserTabsSource } from './tabs-and-windows/browser-extension-discarded-tabs'
-import { isFileMissing } from '../../../shared/errors/errno-code'
 
 const BROWSER_EXTENSIONS_DIR_NAME = 'browser-extensions'
 const RETIRED_PROFILES_FILE = 'retired-profile-storage.json'
@@ -39,11 +38,15 @@ export function takePendingSavedBrowserTabs(): SavedBrowserTabsSource | null {
   return pending
 }
 
+function isEnoentError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
+}
+
 export async function hasPersistedBrowserExtensionFiles(): Promise<boolean> {
   try {
     return (await readdir(join(app.getPath('userData'), BROWSER_EXTENSIONS_DIR_NAME))).length > 0
   } catch (error) {
-    return !isFileMissing(error)
+    return !isEnoentError(error)
   }
 }
 
@@ -52,7 +55,7 @@ async function hasRetiredExtensionProfileStorage(): Promise<boolean> {
     await access(join(app.getPath('userData'), BROWSER_EXTENSIONS_DIR_NAME, RETIRED_PROFILES_FILE))
     return true
   } catch (error) {
-    return !isFileMissing(error)
+    return !isEnoentError(error)
   }
 }
 

@@ -39,7 +39,6 @@ import { useNotesInFlightVersion } from '@/components/notes/delivery/use-notes-i
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
-import { preventAgentSendTargetOutsideDismiss } from '@/components/browser-pane/annotate/delivery/prevent-agent-send-target-outside-dismiss'
 
 function enabledSendTooltip(t: Translate = translate): string {
   return t('auto.components.editor.NotesSendMenu.sendNotesToAgent', 'Send notes to an agent')
@@ -412,6 +411,20 @@ export function NotesSendMenu<TNote extends DiffCommentDeliverySnapshot>({
       ) : null}
     </DropdownMenu>
   )
+}
+
+function preventAgentSendTargetOutsideDismiss(event: CustomEvent<{ originalEvent: Event }>) {
+  const target = event.detail.originalEvent.target
+  if (!(target instanceof Element)) {
+    return
+  }
+  if (
+    target.closest(
+      '[data-agent-send-target="eligible"], [data-agent-send-target="disabled"], [data-agent-send-target="sending"]'
+    )
+  ) {
+    event.preventDefault()
+  }
 }
 
 function NoteScopeMenuRow({ label, count }: { label: string; count: number }): React.JSX.Element {

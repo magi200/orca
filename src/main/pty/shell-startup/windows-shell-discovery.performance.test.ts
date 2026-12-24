@@ -68,7 +68,6 @@ import { resolveSetupRunnerShellAsync } from '../../workspace-hooks/worktree-run
 import {
   isGitBashAvailableAsync,
   isGitForWindowsBashLauncherPathAsync,
-  readCachedGitBashAvailability,
   refreshGitBashAvailabilityAsync,
   resolveGitBashPathAsync,
   setGitBashAvailabilityCacheForTests
@@ -148,7 +147,7 @@ describe('Windows shell discovery operation-count contract (#57994)', () => {
       expect(cold).toEqual(Array(count).fill(DEFAULT_BASH))
       expect(fsSpies.access).toHaveBeenCalledTimes(1)
 
-      // A concurrent warm burst shares one fresh search, so no launch uses a removed Git Bash.
+      // Warm reads across callers perform 0 additional FS calls.
       fsSpies.access.mockClear()
       const warm = await Promise.all(
         Array.from({ length: count }, (_, index) =>
@@ -156,16 +155,9 @@ describe('Windows shell discovery operation-count contract (#57994)', () => {
         )
       )
       expect(warm.every(Boolean)).toBe(true)
-      expect(fsSpies.access).toHaveBeenCalledTimes(1)
-
-      // Polled reads stay on the cache.
-      fsSpies.access.mockClear()
-      for (let i = 0; i < count; i += 1) {
-        expect(readCachedGitBashAvailability()).toBe(true)
-      }
       expect(fsSpies.access).toHaveBeenCalledTimes(0)
 
-      // Profiles, spawn and setup each search once, with 0 sync existsSync calls.
+      // Converted main callers reuse the warm async cache with 0 sync existsSync calls.
       const profiles = await getLocalPtyProfiles()
       expect(profiles.some((profile) => profile.path === DEFAULT_BASH)).toBe(true)
       const deferred = createLocalPtyLaunchPlan(
@@ -179,9 +171,8 @@ describe('Windows shell discovery operation-count contract (#57994)', () => {
       expect(
         await resolveSetupRunnerShellAsync({ terminalWindowsShell: 'git-bash' }, 'win32')
       ).toEqual({ family: 'posix' })
-      expect(fsSpies.access).toHaveBeenCalledTimes(3)
+      expect(fsSpies.access).toHaveBeenCalledTimes(0)
 
-      fsSpies.access.mockClear()
       // Explicit IPC/RPC fresh checks join concurrent callers into 1 scan regardless of N.
       const gitBashCapability = HOST_CAPABILITY_METHODS.find(
         (method) => method.name === 'host.gitBash.isAvailable'

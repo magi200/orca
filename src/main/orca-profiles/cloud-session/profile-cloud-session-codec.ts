@@ -5,7 +5,6 @@ import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-des
 import { allowsPlaintextOrcaCloudSession } from '../cloud-auth/profile-cloud-auth-config'
 import type { OrcaCloudSession, OrcaCloudSessionReadResult } from './profile-cloud-session-store'
 import type { OrcaCloudOrgSummary } from '../../../shared/orca-profiles/orca-profiles'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 // orcad's host-key seal gets its own tag so a data folder shared with a desktop fails clearly, not as a decrypt error.
 type SealedSessionFormat = 'electron-safe-storage-v1' | 'orcad-host-key-v1'
@@ -30,12 +29,12 @@ export type PersistedPlaintextSession = {
   session: OrcaCloudSession
 }
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
-  if (
-    !isPlainRecord(value) ||
-    !isPlainRecord(value.capabilities) ||
-    !isPlainRecord(value.capabilities.flags)
-  ) {
+  if (!isObject(value) || !isObject(value.capabilities) || !isObject(value.capabilities.flags)) {
     return false
   }
   if (value.organizations !== undefined && !isOrcaCloudOrganizations(value.organizations)) {
@@ -44,7 +43,7 @@ function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
   if (
     value.identity !== undefined &&
     !(
-      isPlainRecord(value.identity) &&
+      isObject(value.identity) &&
       typeof value.identity.userId === 'string' &&
       typeof value.identity.cloudProfileId === 'string'
     )
@@ -67,7 +66,7 @@ function isOrcaCloudSession(value: unknown): value is OrcaCloudSession {
   ) {
     caps.refreshedAtSource = 'fallback'
   }
-  if (isPlainRecord(caps.teamPolicy) && 'agentCliUpdateMode' in caps.teamPolicy) {
+  if (isObject(caps.teamPolicy) && 'agentCliUpdateMode' in caps.teamPolicy) {
     caps.teamPolicy.agentCliUpdateMode = agentCliPolicyModeSchema.parse(
       caps.teamPolicy.agentCliUpdateMode
     )
@@ -89,7 +88,7 @@ function isOrcaCloudOrganizations(value: unknown): value is OrcaCloudOrgSummary[
     return false
   }
   return value.every((organization) => {
-    if (!isPlainRecord(organization)) {
+    if (!isObject(organization)) {
       return false
     }
     return (
@@ -105,7 +104,7 @@ function isOrcaCloudOrganizations(value: unknown): value is OrcaCloudOrgSummary[
 export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSessionReadResult {
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   const parsed: unknown = JSON.parse(contents)
-  if (!isPlainRecord(parsed) || parsed.version !== 1) {
+  if (!isObject(parsed) || parsed.version !== 1) {
     return {
       status: 'decrypt-failed',
       persistence: 'none',
@@ -125,11 +124,11 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
           parsed.format === 'orcad-host-key-v1'
             ? translate(
                 'orcaProfiles.session.errors.savedByHeadlessServer',
-                "This OrcaVIP account sign-in was saved by OrcaVIP's headless server. Sign in again here."
+                "This Orca account sign-in was saved by Orca's headless server. Sign in again here."
               )
             : translate(
                 'orcaProfiles.session.errors.savedByDesktopApp',
-                'This OrcaVIP account sign-in was saved by the OrcaVIP app. Sign in again on this server.'
+                'This Orca account sign-in was saved by the Orca app. Sign in again on this server.'
               )
       }
     }

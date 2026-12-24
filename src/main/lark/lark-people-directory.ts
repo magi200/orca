@@ -19,14 +19,11 @@ const MAX_MEMBER_CHATS = 20
 type CachedDirectory = {
   members: Map<string, { name: string; appId?: string }>
   groups: ConnectorLarkGroup[]
-  groupsComplete: boolean
-  /** A chat page failed, so `groups` holds only the pages before it. */
-  groupsCutShort: boolean
   complete: boolean
 }
 
 type LoadedDirectory = CachedDirectory & {
-  hadFailure: boolean
+  hadMemberFailure: boolean
 }
 
 const directoryByApp = new Map<string, { at: number; directory: Promise<CachedDirectory> }>()
@@ -40,20 +37,8 @@ async function loadDirectory(client: DirectoryClient): Promise<LoadedDirectory> 
   const byChatId = new Map<string, ConnectorLarkGroup>()
   let pageToken: string | undefined
   let hasMore = false
-  let groupsCutShort = false
   for (let page = 0; page < MAX_CHAT_PAGES; page += 1) {
-    const res = await client
-      .listChats({ pageSize: CHAT_PAGE_SIZE, pageToken })
-      .catch((error: unknown) => {
-        if (page === 0) {
-          throw error
-        }
-        return null
-      })
-    if (!res) {
-      groupsCutShort = true
-      break
-    }
+    const res = await client.listChats({ pageSize: CHAT_PAGE_SIZE, pageToken })
     for (const chat of res.items) {
       byChatId.set(chat.chatId, { chatId: chat.chatId, name: chat.name || chat.chatId })
     }
@@ -65,11 +50,11 @@ async function loadDirectory(client: DirectoryClient): Promise<LoadedDirectory> 
   }
   const groups = [...byChatId.values()]
   let complete = !hasMore && groups.length <= MAX_MEMBER_CHATS
-  let hadFailure = groupsCutShort
+  let hadMemberFailure = false
   for (const chat of groups.slice(0, MAX_MEMBER_CHATS)) {
     const members = await listLarkChatMemberPage(client, chat.chatId).catch(() => {
       complete = false
-      hadFailure = true
+      hadMemberFailure = true
       return null
     })
     if (!members) {
@@ -82,14 +67,7 @@ async function loadDirectory(client: DirectoryClient): Promise<LoadedDirectory> 
       byMemberId.set(openId, member)
     }
   }
-  return {
-    members: byMemberId,
-    groups,
-    groupsComplete: !hasMore,
-    groupsCutShort,
-    complete,
-    hadFailure
-  }
+  return { members: byMemberId, groups, complete, hadMemberFailure }
 }
 
 function cachedDirectory(
@@ -101,10 +79,10 @@ function cachedDirectory(
   if (cached && now - cached.at < DIRECTORY_TTL_MS) {
     return cached.directory
   }
-  // A load with any failed request is not kept: partial/seen results still answer, and the next query retries.
+  // A failed listing or failed member fetch is not kept: partial/seen results still answer, and the next query retries.
   const directory = loadDirectory(client).then(
-    ({ hadFailure, ...loaded }) => {
-      if (hadFailure && directoryByApp.get(appId)?.directory === directory) {
+    ({ hadMemberFailure, ...loaded }) => {
+      if (hadMemberFailure && directoryByApp.get(appId)?.directory === directory) {
         directoryByApp.delete(appId)
       }
       return loaded
@@ -113,22 +91,14 @@ function cachedDirectory(
       if (directoryByApp.get(appId)?.directory === directory) {
         directoryByApp.delete(appId)
       }
-      return {
-        members: new Map(),
-        groups: [],
-        groupsComplete: false,
-        groupsCutShort: true,
-        complete: false
-      }
+      return { members: new Map(), groups: [], complete: false }
     }
   )
   directoryByApp.set(appId, { at: now, directory })
   return directory
 }
 
-/** `groupsComplete`: every group the bot is in was listed; `complete` also needs their members.
- *  `groupsCutShort`: a request failed before the rest of the groups were listed. */
-export async function listLarkDirectory(
+export async function listLarkCandidatePeople(
   host: {
     stateStore: Pick<LarkHostService['stateStore'], 'listSeenPeople'>
     getRestClient: (appId: string) => DirectoryClient | null
@@ -137,7 +107,7 @@ export async function listLarkDirectory(
   ownApps: readonly { appId: string }[],
   query: string,
   now: number = Date.now()
-): Promise<ConnectorLarkPeopleResult & { groupsComplete: boolean; groupsCutShort: boolean }> {
+): Promise<ConnectorLarkPeopleResult> {
   // Never offered: a bot can't ask itself, through this app or another of its own.
   const own = new Set([appId, ...ownApps.map((app) => app.appId)])
   const byId = new Map<string, Omit<ConnectorLarkPerson, 'openId'>>()
@@ -158,34 +128,9 @@ export async function listLarkDirectory(
       (p) =>
         !needle || p.name.toLowerCase().includes(needle) || p.openId.toLowerCase().includes(needle)
     )
-  // From every listed group, so a query that finds one of two namesakes still says so.
-  const names = new Set<string>()
-  const sharedNames = new Set<string>()
-  for (const { name } of dir?.groups ?? []) {
-    const key = name.trim()
-    if (names.has(key)) {
-      sharedNames.add(key)
-    }
-    names.add(key)
-  }
-  const groups = (dir?.groups ?? [])
-    .filter(
-      (g) =>
-        !needle || g.name.toLowerCase().includes(needle) || g.chatId.toLowerCase().includes(needle)
-    )
-    .map((g) => (sharedNames.has(g.name.trim()) ? { ...g, nameShared: true as const } : g))
-  return {
-    people,
-    groups,
-    groupsComplete: dir?.groupsComplete ?? false,
-    groupsCutShort: dir?.groupsCutShort ?? false,
-    complete: dir?.complete ?? true
-  }
-}
-
-export async function listLarkCandidatePeople(
-  ...args: Parameters<typeof listLarkDirectory>
-): Promise<ConnectorLarkPeopleResult> {
-  const { people, groups, complete } = await listLarkDirectory(...args)
-  return { people, groups, complete }
+  const groups = (dir?.groups ?? []).filter(
+    (g) =>
+      !needle || g.name.toLowerCase().includes(needle) || g.chatId.toLowerCase().includes(needle)
+  )
+  return { people, groups, complete: dir?.complete ?? true }
 }

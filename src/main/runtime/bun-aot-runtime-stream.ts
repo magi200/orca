@@ -12,11 +12,6 @@ export type BunAotDownloadErrorCode =
   | 'write_error'
   | 'noexec_filesystem'
   | 'network_error'
-  | 'no_space'
-  | 'too_large'
-  | 'unpack_failed'
-  | 'signature_invalid'
-  | 'self_check_failed'
 
 export class BunAotDownloadError extends Error {
   readonly code: BunAotDownloadErrorCode
@@ -135,7 +130,7 @@ export async function streamBinaryWithRetries(options: {
         throw new BunAotDownloadError(
           'http_error',
           response.status === 404
-            ? 'Bun AOT runtime binary is not available for this OrcaVIP release and platform (HTTP 404). Update to the latest release or continue using the standard runtime.'
+            ? 'Bun AOT runtime binary is not available for this Orca release and platform (HTTP 404). Update to the latest release or continue using the standard runtime.'
             : `HTTP ${String(response.status)} downloading Bun AOT runtime.`,
           response.status
         )

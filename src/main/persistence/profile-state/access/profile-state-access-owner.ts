@@ -17,6 +17,7 @@ import {
   bestEffortFsyncDirectorySync,
   fsyncFileSync
 } from '../../../../shared/secure-storage/secure-file'
+import '../../../filesystem/atomic-file-publication'
 import { renameFileWithWindowsRetry } from '../../../../shared/file-write/windows-retry-file-operations'
 import { inspectProcessSignal } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import {
@@ -29,7 +30,6 @@ import {
   profileStateAccessProcessIdentity,
   profileStateAccessWrittenThisBoot
 } from './profile-state-access-identity'
-import { hasErrorCode, isFileMissing } from '../../../../shared/errors/errno-code'
 
 export type ProfileStateAccessPaths = ReturnType<typeof profileStateAccessPaths>
 
@@ -122,7 +122,7 @@ function readOwner(path: string): AccessOwner | undefined {
       }
     }
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (hasCode(error, 'ENOENT')) {
       return undefined
     }
     throw new ProfileStateAccessError(`Profile state ownership is unverifiable: ${path}`)
@@ -182,11 +182,15 @@ function ownerExited(owner: AccessOwner, path: string): boolean {
   )
 }
 
+export function hasCode(error: unknown, code: string): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === code
+}
+
 export function removeOwnerEntry(path: string): void {
   try {
     unlinkSync(path)
   } catch (error) {
-    if (!isFileMissing(error)) {
+    if (!hasCode(error, 'ENOENT')) {
       throw error
     }
   }
@@ -196,7 +200,7 @@ function removeEmptyOwnerDirectory(path: string): void {
   try {
     rmdirSync(path)
   } catch (error) {
-    if (!['ENOENT', 'ENOTEMPTY', 'EEXIST', 'EBUSY'].some((code) => hasErrorCode(error, code))) {
+    if (!['ENOENT', 'ENOTEMPTY', 'EEXIST', 'EBUSY'].some((code) => hasCode(error, code))) {
       throw error
     }
   }
@@ -211,7 +215,7 @@ export function reclaimExitedOwner(path: string): void {
     }
     entries = readdirSync(path)
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (hasCode(error, 'ENOENT')) {
       return
     }
     throw error
@@ -227,7 +231,7 @@ export function reclaimExitedOwner(path: string): void {
     }
     if (owner.token !== token || !ownerExited(owner, join(path, entry))) {
       throw new ProfileStateAccessError(
-        `Profile state is in use or its owner is unverifiable: ${path}. Stop OrcaVIP and orcad on every host using this profile, then retry. If this remains, verify PID ${owner.pid} on ${owner.host} has exited before removing its owner entry ${join(path, entry)}.`
+        `Profile state is in use or its owner is unverifiable: ${path}. Stop Orca and orcad on every host using this profile, then retry. If this remains, verify PID ${owner.pid} on ${owner.host} has exited before removing its owner entry ${join(path, entry)}.`
       )
     }
     removeOwnerEntry(join(path, entry))

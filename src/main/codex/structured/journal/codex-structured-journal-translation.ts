@@ -31,6 +31,13 @@ export function createCodexJournalTranslator(
   return live
 }
 
+export function createCodexHistoryTranslator(
+  deps: CodexJournalTranslatorDeps
+): CodexHistoryTranslator {
+  const { restoreThread, dispose } = createCodexTranslation(deps)
+  return { restoreThread, dispose }
+}
+
 function createCodexTranslation(
   deps: CodexJournalTranslatorDeps
 ): CodexJournalTranslator & CodexHistoryTranslator {

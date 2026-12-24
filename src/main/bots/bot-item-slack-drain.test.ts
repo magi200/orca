@@ -136,7 +136,6 @@ describe('durable Slack item-ask drain and path sanitization', () => {
       enabled: () => true,
       existingStore: async () => (store() ? remoteOf(store()!) : null),
       accountId: () => 'acct-1',
-      knownAccountId: () => 'acct-1',
       hostId: () => 'host-1',
       cloudFeatures: () => new Set([CONNECTOR_ITEM_ASK_CARD_FEATURE]),
       bot: (id) =>
@@ -489,7 +488,7 @@ describe('durable Slack item-ask drain and path sanitization', () => {
     const { store } = openDb()
     // Default OFF: asking an item creates zero intents.
     const earlierUid = addItem(store, 'Asked while off', ORIGIN, 1500)
-    store.set(earlierUid, { status: 'needs_you', comment: 'Should stay in OrcaVIP?' }, BOT, 1600)
+    store.set(earlierUid, { status: 'needs_you', comment: 'Should stay in Orca?' }, BOT, 1600)
     expect(store.slackIntentsDirty()).toEqual([])
 
     // Toggle OFF -> ON: new ask creates an intent; older already-open item is not retroactively spammed.

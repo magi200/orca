@@ -6,7 +6,6 @@ import { onPluginDevWatchInterrupt, waitUnlessAborted } from './plugin-dev-watch
 import { RuntimeClientError, RuntimeRpcFailureError } from '../../runtime/connection/types'
 import { writeStdoutLine } from '../../output/stdout-line'
 import type { PluginHostListEntry } from '../../../shared/plugins/plugin-list-entry'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { withoutPluginFlags } from '../plugin-approval-rerun'
 import { checkPluginDevFolder } from './plugin-dev-watch-check'
 import { pluginDevWatchConfirmFor } from './plugin-dev-watch-approval'
@@ -25,7 +24,7 @@ import {
   type LogsResult
 } from '../plugin-runtime'
 
-/** The host did not answer: OrcaVIP quit, or the network to a remote server dropped. */
+/** The host did not answer: Orca quit, or the network to a remote server dropped. */
 export class PluginHostUnreachableError extends Error {}
 
 // Why: `dev reload` rejects watch-only flags; the old `--approve` is replaced by the new one.
@@ -58,7 +57,7 @@ async function pollHost<T>(ctx: HandlerContext, method: string, params?: unknown
     if (error instanceof RuntimeRpcFailureError) {
       throw translatePluginRpcError(ctx, method, error)
     }
-    throw new PluginHostUnreachableError(errorMessage(error))
+    throw new PluginHostUnreachableError(error instanceof Error ? error.message : String(error))
   }
 }
 
@@ -99,7 +98,7 @@ function bindShotHost(
 export function bindPluginDevWatchHost(ctx: HandlerContext, path: string): PluginDevWatchHost {
   const approve = ctx.flags.get('approve')
   const check = ctx.flags.get('check') === true
-  // Why local only: the check renders the folder's code on this machine, not on the OrcaVIP host.
+  // Why local only: the check renders the folder's code on this machine, not on the Orca host.
   if (check && ctx.client.isRemote) {
     throw new RuntimeClientError(
       'invalid_argument',

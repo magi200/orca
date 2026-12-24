@@ -24,7 +24,7 @@ export type AntigravityFetchOptions = {
   force?: boolean
   allowDisabled?: boolean
   origin?: AntigravityUsageRefreshOrigin
-  /** Re-read after a mid-fetch login switch; a second switch settles as an error. */
+  /** Re-read after a mid-fetch login switch; a second switch waits for the next poll. */
   switchRetry?: boolean
 }
 export type AntigravitySwitchOptions = {
@@ -32,15 +32,6 @@ export type AntigravitySwitchOptions = {
   awaitFetch?: boolean
   skipFetch?: boolean
   origin?: AntigravityUsageRefreshOrigin
-}
-
-export function outgoingAntigravityAccountId(
-  options: AntigravitySwitchOptions | undefined,
-  previous: ProviderRateLimits | null
-): string | null {
-  return options?.outgoingAccountId !== undefined
-    ? options.outgoingAccountId
-    : (previous?.usageMetadata?.account?.id ?? null)
 }
 
 export function mergeAntigravityQueuedFetch(
@@ -188,11 +179,8 @@ export function sameAntigravityAccountList(
 export function stampAttributedAntigravityReading(
   limits: ProviderRateLimits,
   target: RateLimitRuntimeTarget,
-  account: { id: string | null; email: string | null } | null
+  account: { id: string | null; email: string | null }
 ): ProviderRateLimits {
-  if (!account) {
-    return limits
-  }
   const baseProvenance =
     limits.usageMetadata?.authProvenance ?? localAccountRuntimeTargetKey(target)
   const authProvenance = account.id

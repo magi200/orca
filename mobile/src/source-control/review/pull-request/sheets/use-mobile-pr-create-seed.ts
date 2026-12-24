@@ -5,7 +5,6 @@ import {
   loadMobilePrCreateDraft,
   type MobilePrCreateDraft
 } from '../../creation/mobile-pr-create-draft'
-import { errorMessage } from '../../../../../../src/shared/errors/error-message'
 
 /**
  * Seeds Create PR once per open, and not over a kept draft: a reconnect or a status reload must not
@@ -49,7 +48,7 @@ export function useMobilePrCreateSeed(args: {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          failed(errorMessage(err))
+          failed(err instanceof Error ? err.message : String(err))
         }
       })
     return () => {

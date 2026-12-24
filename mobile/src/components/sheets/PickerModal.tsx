@@ -1,8 +1,7 @@
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useState, type ReactNode } from 'react'
-import { ActivityIndicator, Pressable, Text, View } from 'react-native'
-import { pressedStyle, radii, spacing, typography } from '../../theme/mobile-theme'
-import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { View } from 'react-native'
+import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { BottomDrawer } from '../bottom-drawer/BottomDrawer'
 import {
@@ -38,24 +37,11 @@ type Props<T extends string = string> = {
   onAfterClose?: () => void
   zIndex?: number
   searchable?: boolean
-  /** True while options load; an empty list would otherwise look like a blank sheet. */
-  loading?: boolean
-  /** Set when loading failed; shown with Retry when `onRetry` is given. */
-  error?: string | null
-  onRetry?: () => void
 }
 
 type PickerModalContentProps<T extends string = string> = Pick<
   Props<T>,
-  | 'options'
-  | 'selected'
-  | 'onSelect'
-  | 'onLongSelect'
-  | 'onClose'
-  | 'searchable'
-  | 'loading'
-  | 'error'
-  | 'onRetry'
+  'options' | 'selected' | 'onSelect' | 'onLongSelect' | 'onClose' | 'searchable'
 >
 
 export function PickerModal<T extends string = string>({
@@ -69,10 +55,7 @@ export function PickerModal<T extends string = string>({
   onClose,
   onAfterClose,
   zIndex,
-  searchable,
-  loading,
-  error,
-  onRetry
+  searchable
 }: Props<T>) {
   return (
     <BottomDrawer visible={visible} onClose={onClose} onAfterClose={onAfterClose} zIndex={zIndex}>
@@ -85,9 +68,6 @@ export function PickerModal<T extends string = string>({
         onLongSelect={onLongSelect}
         onClose={onClose}
         searchable={searchable}
-        loading={loading}
-        error={error}
-        onRetry={onRetry}
       />
     </BottomDrawer>
   )
@@ -99,13 +79,9 @@ function PickerModalContent<T extends string = string>({
   onSelect,
   onLongSelect,
   onClose,
-  searchable,
-  loading,
-  error,
-  onRetry
+  searchable
 }: PickerModalContentProps<T>) {
   const t = useMobileTranslation()
-  const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const [query, setQuery] = useState('')
   const visibleOptions = searchable ? filterPickerOptions(options, query) : options
@@ -128,24 +104,6 @@ function PickerModalContent<T extends string = string>({
           onChangeText={setQuery}
           placeholder={t('automations.mobile.searchOptions', 'Search options')}
         />
-      ) : null}
-      {loading ? (
-        <ActivityIndicator style={styles.status} size="small" color={colors.textSecondary} />
-      ) : null}
-      {/* A transport drop can carry an empty message; it is still a failure, so test for null. */}
-      {!loading && error != null ? (
-        <View style={styles.errorBlock}>
-          <Text style={styles.errorText}>{error}</Text>
-          {onRetry ? (
-            <Pressable
-              style={({ pressed }) => [styles.retryButton, pressed && pressedStyle]}
-              accessibilityRole="button"
-              onPress={onRetry}
-            >
-              <Text style={styles.retryText}>{t('common.retry', 'Retry')}</Text>
-            </Pressable>
-          ) : null}
-        </View>
       ) : null}
       {sections.map((section, index) => (
         <View key={section.options[0]?.value}>
@@ -186,19 +144,8 @@ function PickerModalContent<T extends string = string>({
   )
 }
 
-const stylesSheet = themedStyleSheet((colors) => ({
+const stylesSheet = themedStyleSheet(() => ({
   content: {
     gap: spacing.sm
-  },
-  status: { paddingVertical: spacing.lg },
-  errorBlock: { alignItems: 'flex-start', paddingHorizontal: spacing.lg },
-  errorText: { color: colors.textMuted, fontSize: typography.metaSize },
-  retryButton: {
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.control,
-    backgroundColor: colors.bgRaised
-  },
-  retryText: { color: colors.textPrimary, fontSize: typography.bodySize, fontWeight: '600' }
+  }
 }))

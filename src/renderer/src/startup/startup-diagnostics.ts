@@ -1,5 +1,3 @@
-import { errorMessage } from '../../../shared/errors/error-message'
-
 type StartupDiagnosticDetails = Record<string, unknown>
 
 function nowMs(): number {
@@ -40,7 +38,7 @@ export async function timeRendererStartupStep<T>(
   } catch (error) {
     logRendererStartupDiagnostic(`${event}-failed`, {
       durationMs: Math.round(performance.now() - startedAt),
-      message: errorMessage(error),
+      message: error instanceof Error ? error.message : String(error),
       ...details
     })
     throw error
@@ -63,7 +61,7 @@ export function timeRendererStartupSyncStep<T>(
   } catch (error) {
     logRendererStartupDiagnostic(`${event}-failed`, {
       durationMs: Math.round(performance.now() - startedAt),
-      message: errorMessage(error),
+      message: error instanceof Error ? error.message : String(error),
       ...details
     })
     throw error

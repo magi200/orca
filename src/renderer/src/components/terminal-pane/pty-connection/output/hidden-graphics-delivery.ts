@@ -70,10 +70,6 @@ export function hasHiddenGraphicsOutputGap(
   return delivery?.ptyId === ptyId && delivery.gap === true
 }
 
-export type HiddenGraphicsDelivery = {
-  revokeHiddenGraphicsAfterGap: (ptyId: string) => boolean
-}
-
 export function bindHiddenGraphicsDelivery(session: ConnectPanePtySession): {
   sync: (
     ptyId: string | null,

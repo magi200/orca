@@ -18,7 +18,6 @@ import type { DaemonServerOptions } from './daemon-server-options'
 import { answerDaemonControlRequest } from './daemon-control-request'
 import { answerProviderRequest } from './daemon-provider-requests'
 import { DaemonServerLifecycle } from './daemon-server-lifecycle'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type DaemonRelayServerOptions = {
   socketPath: string
@@ -111,7 +110,7 @@ export class DaemonRelayServer {
       onControlRequest: (socket, clientId, request) => {
         this.handleRequest(socket, clientId, request).catch((error: unknown) => {
           this.log.log('client-request-failed', {
-            error: errorMessage(error)
+            error: error instanceof Error ? error.message : String(error)
           })
         })
       },
@@ -195,7 +194,7 @@ export class DaemonRelayServer {
       await this.relays.dispose()
     } catch (error) {
       this.log.log('shutdown-dispose-failed', {
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       })
     }
     this.streamDataBatcher.clear()
@@ -261,7 +260,7 @@ export class DaemonRelayServer {
       if (request.payload.killSessions) {
         await this.relays.dispose().catch((error: unknown) => {
           this.log.log('shutdown-dispose-failed', {
-            error: errorMessage(error)
+            error: error instanceof Error ? error.message : String(error)
           })
         })
       }

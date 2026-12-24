@@ -20,10 +20,8 @@ import {
   isWorkspaceKey,
   parseWorkspaceKey
 } from '../../../shared/workspace/identity/workspace-scope'
-import { MARKDOWN_PREVIEW_ID_PREFIX } from '../../../shared/workspace-layout/editor-tabs/markdown-preview-file-id'
 import { withCrossStoreChildKey } from '../../../shared/worktree/lineage/cross-store-lineage-records'
 import { WSL_DRIVE_UNC_STATE_DISPOSITIONS } from '../../../shared/wsl-move/wsl-drive-unc-state-dispositions'
-import { wslMoveDriveLetterOf } from '../../persistence/moving-wsl-projects/manifest-scope/wsl-move-mapped-drives'
 import { wslMoveRepoPaths } from '../../persistence/moving-wsl-projects/manifest-scope/wsl-move-scope'
 import {
   isLocalFolderWorkspace,
@@ -208,8 +206,7 @@ function bareWorktreeId(value: string): string | null {
   return id &&
     splitWorktreeId(id) &&
     !id.includes(PTY_SESSION_ID_SEPARATOR) &&
-    !id.startsWith('editor:') &&
-    !id.startsWith(MARKDOWN_PREVIEW_ID_PREFIX)
+    !id.startsWith('editor:')
     ? id
     : null
 }
@@ -220,7 +217,7 @@ function worktreePathOf(worktreeId: string): string[] {
 }
 
 /**
- * The projects of the converted repos run OrcaVIP's Git on Windows. Terminals stay where they ran:
+ * The projects of the converted repos run Orca's Git on Windows. Terminals stay where they ran:
  * a project inferred its distro from the UNC path, which the drive path no longer carries.
  */
 function withWindowsGit(
@@ -247,7 +244,7 @@ function windowsGitPreference(
   distro: string
 ): LocalWindowsRuntimePreference | null {
   if (current?.kind === 'windows-host') {
-    // Windows shells already; OrcaVIP's Git runs on Windows with them.
+    // Windows shells already; Orca's Git runs on Windows with them.
     return null
   }
   if (current?.kind === 'wsl') {
@@ -256,32 +253,24 @@ function windowsGitPreference(
   return { kind: 'wsl', distro, git: 'windows-host' }
 }
 
-/**
- * A group's folder converts with the last of its projects, whichever pass the others converted in:
- * left behind, it would name a WSL folder that no remaining project can convert.
- */
+/** A group whose projects all convert was made from their parent folder, which converts too. */
 function withConvertedGroupFolders(
-  /** Already rewritten, so a project converted by any pass is at its drive path. */
   state: PersistedState,
   repoIds: ReadonlySet<string>,
   folderWorkspaceIds: ReadonlySet<string>,
   distro: string
 ): PersistedState['projectGroups'] {
   return state.projectGroups.map((group) => {
+    const members = [
+      ...state.repos
+        .filter((repo) => repo.projectGroupId === group.id)
+        .map((repo) => repoIds.has(repo.id) && isLocalRepo(repo)),
+      ...state.folderWorkspaces
+        .filter((folder) => folder.projectGroupId === group.id)
+        .map((folder) => folderWorkspaceIds.has(folder.id) && isLocalFolderWorkspace(state, folder))
+    ]
     const parentPath = group.parentPath && wslUncDrivePathToWindows(group.parentPath, distro)
-    if (!parentPath) {
-      return group
-    }
-    const repos = state.repos.filter((repo) => repo.projectGroupId === group.id)
-    const folders = state.folderWorkspaces.filter((folder) => folder.projectGroupId === group.id)
-    const convertsNow =
-      repos.some((repo) => repoIds.has(repo.id)) ||
-      folders.some((folder) => folderWorkspaceIds.has(folder.id))
-    return convertsNow &&
-      repos.every((repo) => isLocalRepo(repo) && wslMoveDriveLetterOf(repo.path)) &&
-      folders.every(
-        (folder) => isLocalFolderWorkspace(state, folder) && wslMoveDriveLetterOf(folder.folderPath)
-      )
+    return parentPath && members.length > 0 && members.every(Boolean)
       ? { ...group, parentPath }
       : group
   })

@@ -15,7 +15,6 @@ import {
   isUnconfirmedSshCommandTermination
 } from '../remote-exec/remote-exec-command'
 import { sliceTailAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { isSshSessionLimitError } from '../connection/ssh-session-limit-error'
 
 import { powerShellCommand } from '../remote-exec/ssh-remote-powershell'
@@ -111,7 +110,7 @@ function isTransportFailure(error: unknown): boolean {
 }
 
 function wrapProbeError(error: unknown): Error {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   return new Error(`Could not detect the remote platform: ${message}`, { cause: error })
 }
 

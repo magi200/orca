@@ -6,7 +6,6 @@ import {
   type WslMappedDrive
 } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
 import type { OrcadMigrationPathRewriter } from '../../migrating-orcad-catalog/path-rewrite/orcad-migration-path-rewrite'
-import { decodeURIComponentOrOriginal } from '../../../../shared/text/lenient-uri-decoding'
 
 export type UncToLinuxRewriteOptions = {
   /** Told each drive letter a rewrite mapped, so a move journals only the drives it names. */
@@ -46,10 +45,7 @@ export function createUncToLinuxPathRewriter(
           return toPosix(value)
         case 'url': {
           const match = fileUrl.exec(value)
-          if (
-            match &&
-            decodeURIComponentOrOriginal(match[1]).toLowerCase() === distro.toLowerCase()
-          ) {
+          if (match && decodeSegment(match[1]).toLowerCase() === distro.toLowerCase()) {
             return `file://${match[2] ?? '/'}`
           }
           return noted(value, wslMappedDriveFileUrlToLinux(value, distro, mappedDrives)) ?? value
@@ -70,4 +66,12 @@ function toPosix(value: string): string {
 /** Drive-relative C:trees stays on Windows. */
 function isRelative(value: string): boolean {
   return !/^(?:[A-Za-z]:|[\\/])/.test(value)
+}
+
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
 }

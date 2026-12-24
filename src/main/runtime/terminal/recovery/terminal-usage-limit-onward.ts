@@ -15,7 +15,6 @@ import type {
 } from '../../../providers/accounts/automatic-switch-adapter'
 import {
   TERMINAL_LIMIT_FOLLOWUP_TIMEOUT_MS as FOLLOWUP_MS,
-  UNSENT_INPUT,
   type AutomaticPaneMover
 } from '../../session-lifecycle/projection/automatic-pane-move'
 import {
@@ -242,12 +241,7 @@ export async function moveLimitedTerminalPane(args: {
       adapter.targetHold?.(target, limit.group, deps.now()) === undefined
   })
   if (!moveResult.moved) {
-    return moveResult.reason === UNSENT_INPUT
-      ? {
-          outcome: 'unmoved',
-          reasonText: 'It stayed on this account because its prompt has unsent text.'
-        }
-      : { outcome: 'unmoved' }
+    return { outcome: 'unmoved' }
   }
   if (moveResult.followupAccepted && args.worker?.stopStarted) {
     await args.worker.workerBound

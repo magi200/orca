@@ -1,7 +1,6 @@
 // Live activity PATCH throttling, no-op patch skipping, and trailing-edge flush timer lifecycle.
 import type { ConnectorTurnActivityStep } from '../../shared/connectors/connector-turn-activity-contract'
 import type { ActiveTurnSlot } from '../local-connectors/turn-ui'
-import { MAX_RATE_LIMIT_WAIT_SEC } from './lark-http-transport'
 import {
   LARK_WORKING_STATUS_TEXT,
   buildStatusCard,
@@ -93,12 +92,15 @@ export async function dispatchLarkActivityPatch<
   if (!slot.statusRef) {
     return
   }
-  const intervalMs = (): number => turn.rateLimit?.waitMs ?? patchThrottleMs
   const scheduleTrailing = (minDelayMs = 1): void => {
     if (!getClient(slot.accountId) || turn.trailingPatchTimer) {
       return
     }
-    const delayMs = Math.max(1, minDelayMs, intervalMs() - Math.max(0, now() - slot.lastUpdatedAt))
+    const delayMs = Math.max(
+      1,
+      minDelayMs,
+      patchThrottleMs - Math.max(0, now() - slot.lastUpdatedAt)
+    )
     const timer = setTimeout(() => {
       turn.trailingPatchTimer = undefined
       const liveClient = getClient(slot.accountId)
@@ -155,16 +157,6 @@ export async function dispatchLarkActivityPatch<
       turn.lastPatchedKey = render.key
       turn.failedPatchRetries = 0
     }
-    if (typeof outcome === 'object') {
-      const count = (turn.rateLimit?.count ?? 0) + 1
-      const waitSec = Math.max(outcome.retryAfterSec ?? 0, 2 ** (count - 1))
-      turn.rateLimit = { count, waitMs: Math.min(MAX_RATE_LIMIT_WAIT_SEC, waitSec) * 1_000 }
-      slot.lastUpdatedAt = now()
-      // One set before the refusal would fire inside the wait.
-      clearTrailingPatchTimer(turn)
-    } else if (outcome !== 'skipped') {
-      turn.rateLimit = undefined
-    }
     if (turn.pendingPatch?.messageId === messageId) {
       return
     }
@@ -178,16 +170,12 @@ export async function dispatchLarkActivityPatch<
     }
     if (latest.key !== render.key) {
       const activeClient = getClient(slot.accountId)
-      if (activeClient && now() - slot.lastUpdatedAt >= intervalMs()) {
+      if (activeClient && now() - slot.lastUpdatedAt >= patchThrottleMs) {
         clearTrailingPatchTimer(turn)
         void sendPatch(activeClient, latest)
       } else {
         scheduleTrailing()
       }
-      return
-    }
-    if (typeof outcome === 'object') {
-      scheduleTrailing()
       return
     }
     if (
@@ -206,7 +194,7 @@ export async function dispatchLarkActivityPatch<
     clearTrailingPatchTimer(turn)
     return
   }
-  if (client && nowMs - slot.lastUpdatedAt >= intervalMs()) {
+  if (client && nowMs - slot.lastUpdatedAt >= patchThrottleMs) {
     clearTrailingPatchTimer(turn)
     await sendPatch(client, next)
     return

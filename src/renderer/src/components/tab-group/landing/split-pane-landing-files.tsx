@@ -11,7 +11,6 @@ import {
   parseQuickOpenQueryTarget,
   preferListedQuickOpenTarget
 } from '../../../../../shared/quick-open/quick-open-query-target'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { openQuickOpenFile } from '../../file-actions/quick-open/quick-open-file-navigation'
 import { rankQuickOpenFilesWithHistory } from '../../file-actions/quick-open/quick-open-history-ranking'
 import { useLandingResultsChange } from './split-pane-landing-item'
@@ -71,7 +70,8 @@ export function LandingFileResults({
             selection="palette"
             onSelect={() => {
               void openQuickOpenFile(path, worktreeId, worktreePath, target, deferredQuery).catch(
-                (error: unknown) => toast.error(errorMessage(error))
+                (error: unknown) =>
+                  toast.error(error instanceof Error ? error.message : String(error))
               )
             }}
           >

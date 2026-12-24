@@ -19,7 +19,7 @@ import { YOLO_TUI_AGENT_ARGS, YOLO_TUI_AGENT_ENV } from './tui-agent-permissions
 
 const AGENTS = Object.keys(TUI_AGENT_CONFIG).filter(isTuiAgent)
 
-/** OrcaVIP quotes each token, which would hide a two-word flag from a plain text search. */
+/** Orca quotes each token, which would hide a two-word flag from a plain text search. */
 const unquoted = (text: string | undefined) => (text ?? '').replaceAll("'", '').replaceAll('"', '')
 
 function launch(
@@ -177,11 +177,6 @@ describe('withoutFullAccessArgs', () => {
     ['codex', '--approve-for-me', '--approve-for-me'],
     ['cursor', '-f --model x', '--model x'],
     ['kimi', '--yolo', '--yolo'],
-    [
-      'mistral-vibe',
-      '--yolo --auto-approve --approval-policy auto-approve --approval-policy smart-approve',
-      '--approval-policy smart-approve'
-    ],
     ['claude', '-- --dangerously-skip-permissions', '-- --dangerously-skip-permissions']
   ])('%s: %s', (agent, text, expected) => {
     expect(withoutFullAccessArgs(agent, text, 'posix')).toBe(expected)

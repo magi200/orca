@@ -166,7 +166,7 @@ export abstract class OrcaRuntimeWithWorktreeSleepResumeRecording extends OrcaRu
     context?: TerminalIdentityReadContext
   ): RuntimePtyWorktreeRecord | null
 
-  /** Main's word on the OrcaVIP launch running in this pane now; the one check every saved note passes. */
+  /** Main's word on the Orca launch running in this pane now; the one check every saved note passes. */
   getLaunchStatementForPaneKey: PaneLaunchConfigOf = (paneKey, agent) =>
     launchStatement(this.getPtyRecordForPaneKey(paneKey), agent)
 
@@ -241,7 +241,7 @@ export abstract class OrcaRuntimeWithWorktreeSleepResumeRecording extends OrcaRu
     }
   }
 
-  /** The quit capture of the agents of the panes one partition holds. */
+  /** A layout-owner build's quit capture of the agents of the panes one partition holds. */
   quitResumeRecordsFor(session: WorkspaceSessionState): SleepingAgentSessionRecord[] {
     const providerRows = this.getAgentProviderSessionSnapshotFn?.() ?? []
     const savedRecords = Object.values(session.sleepingAgentSessionsByPaneKey ?? {})

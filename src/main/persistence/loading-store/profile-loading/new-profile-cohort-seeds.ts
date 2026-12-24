@@ -10,7 +10,6 @@ import type { PersistedState } from '../../../../shared/orca-profiles/persisted-
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from '../../../../shared/settings/default-experimental-settings'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 /** What the first load would seed for a new profile; writers that run before it must seed the same. */
 export const NEW_PROFILE_COHORT_SEEDS = {
@@ -147,15 +146,11 @@ export function isTelemetryOnlyProfile(profile: unknown): boolean {
 }
 
 function readTelemetryOnlyProfileConsent(profile: unknown): Record<string, unknown> | undefined {
-  if (!isPlainRecord(profile) || Object.keys(profile).length !== 1) {
+  if (!isRecord(profile) || Object.keys(profile).length !== 1) {
     return undefined
   }
   const { settings } = profile
-  if (
-    !isPlainRecord(settings) ||
-    Object.keys(settings).length !== 1 ||
-    !isPlainRecord(settings.telemetry)
-  ) {
+  if (!isRecord(settings) || Object.keys(settings).length !== 1 || !isRecord(settings.telemetry)) {
     return undefined
   }
   return settings.telemetry
@@ -195,4 +190,8 @@ export function seedTelemetryOnlyProfileJson(rawJson: string): string {
     ui: NEW_OFFLINE_PROFILE_NOTICES,
     chatUiLaunchTipAudience: NEW_PROFILE_CHAT_UI_LAUNCH_TIP_AUDIENCE
   })
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

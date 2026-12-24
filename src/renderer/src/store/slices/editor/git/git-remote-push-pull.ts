@@ -1,3 +1,4 @@
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { EditorSlice } from '../types/editor-slice'
 import { gitOperationExecutionHostId, resolveGitOperationTarget } from './git-operation-target'
 import { toast } from 'sonner'
@@ -14,11 +15,10 @@ import {
   isNonFastForwardRemoteError,
   resolveRemoteOperationErrorMessage
 } from '@/lib/source-control/remote/source-control-remote-error'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export function createGitRemotePushPull(
-  _set: AppStoreSet,
-  get: AppStoreGet
+  _set: EditorSet,
+  get: EditorGet
 ): Pick<EditorSlice, 'pushBranch' | 'pullBranch' | 'fastForwardBranch'> {
   return {
     pushBranch: async (

@@ -1,6 +1,7 @@
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { launchHostIsRemote } from '../../../../../../shared/agent-launch/startup/agent-launch-remote'
+import '@/lib/workspace/ownership/connection-context'
 import {
   getConnectionIdFromState,
   getConnectionIdForWorktreeCopy

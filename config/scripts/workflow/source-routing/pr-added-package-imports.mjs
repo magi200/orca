@@ -16,7 +16,8 @@ const LOADER_CALL_RE =
 
 function isPackage(specifier) {
   return (
-    !/^[./#]/.test(specifier) &&
+    !specifier.startsWith('.') &&
+    !specifier.startsWith('/') &&
     !specifier.startsWith('node:') &&
     specifier !== 'electron' &&
     // Test support outside *.test files (fixtures, mocks) imports these; they never ship.

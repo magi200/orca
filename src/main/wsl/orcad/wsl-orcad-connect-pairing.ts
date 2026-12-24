@@ -8,19 +8,19 @@ import { verifyWslOrcadIdentity, type WslOrcadPairingRecovery } from './wsl-orca
 export class WslOrcadIdentityUnverifiedError extends Error {
   constructor(distro: string, detail: string) {
     super(
-      `OrcaVIP couldn't confirm the server in ${distro} is this host's (${detail}). Nothing was ` +
+      `Orca couldn't confirm the server in ${distro} is this host's (${detail}). Nothing was ` +
         'changed. Try again in a moment.'
     )
     this.name = 'WslOrcadIdentityUnverifiedError'
   }
 }
 
-/** The deploy's options, and how a connect for a replaced distro pairs. */
+/** The deploy's options, and how a connect for a replaced distro pairs (R38). */
 export type WslConnectPairingOptions = WslOrcadConnectDeployOptions & {
   intent?: unknown
-  /** The distro was replaced; its server enrolls from its startup offer, as an Add's does. */
+  /** R38: the distro was replaced; its server enrolls from its startup offer, as an Add's does. */
   freshPairing?: boolean
-  /** Only a server proven this host's may connect; an unanswered check refuses. */
+  /** R38: only a server proven this host's may connect; an unanswered check refuses. */
   requireVerifiedIdentity?: boolean
 }
 

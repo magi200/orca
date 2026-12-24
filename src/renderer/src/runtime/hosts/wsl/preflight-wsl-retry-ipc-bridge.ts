@@ -1,23 +1,19 @@
-import { wslNotRunningRefusalDistro } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import { useAppStore } from '../../../store/index'
-import { subscribeWslDistroRunning } from './wsl-distro-running-signal'
 
-/** Main saw a WSL distro running (or backend restarted): re-ask what a stopped distro refused. */
+/** Main saw a WSL distro running that a background check was refused for: re-ask what it refused. */
 export function registerPreflightWslRetryIpcBridge(unsubs: (() => void)[]): void {
+  const onWslDistroRunning = window.api.preflight?.onWslDistroRunning
+  if (typeof onWslDistroRunning !== 'function') {
+    return
+  }
   unsubs.push(
-    subscribeWslDistroRunning((distro) => {
+    onWslDistroRunning(() => {
       const state = useAppStore.getState()
-      const retryPreflight =
-        distro === null
-          ? wslNotRunningRefusalDistro(state.preflightStatusError) !== null
-          : state.preflightStatusError !== null
-      if (retryPreflight) {
+      if (state.preflightStatusError !== null) {
         void state.refreshPreflightStatus()
       }
       // A refused inventory is marked failed, so this re-detects it; a known list is reused.
-      if (distro !== null || state.readLocalAgentInventoryRefusal() !== null) {
-        void state.ensureDetectedAgents()
-      }
+      void state.ensureDetectedAgents()
     })
   )
 }

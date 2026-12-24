@@ -83,7 +83,7 @@ const getFrameSchema = lazyZodSchema(() =>
 )
 const getAllFramesSchema = lazyZodSchema(() => z.object({ tabId: z.number().int() }).loose())
 
-// Preload-only (see browser-extension-document-targets.ts): OrcaVIP's ids for native scripting targets.
+// Preload-only (see browser-extension-document-targets.ts): Orca's ids for native scripting targets.
 const DOCUMENT_TARGETS_NAMESPACE = 'orcaDocumentTargets'
 
 function tabFrames(caller: BrowserExtensionCaller, tabId: number): Electron.WebFrameMain[] | null {
@@ -110,7 +110,7 @@ function findFrame(
         )
       : (tabFrames(caller, tabId) ?? [])
   // Why the frame-tree id too: Electron's native sender gives an unloading outermost frame that id
-  // (documentLifecycle 'pending_deletion'); OrcaVIP names every outermost frame 0.
+  // (documentLifecycle 'pending_deletion'); Orca names every outermost frame 0.
   return (
     frames.find(
       (frame) =>
@@ -156,7 +156,7 @@ export function registerWebNavigationNamespace(): void {
   })
   registerBrowserExtensionNamespace(DOCUMENT_TARGETS_NAMESPACE, {
     methods: {
-      // Only extensions that can learn OrcaVIP's ids (webNavigation, webRequest, activeTab) need them mapped.
+      // Only extensions that can learn Orca's ids (webNavigation, webRequest, activeTab) need them mapped.
       frames: defineBrowserExtensionMethod(z.tuple([z.number().int()]), (caller, tabId) => {
         const entry = resolveBrowserExtensionTab(tabId)
         if (!entry || entry.contents.session !== caller.session) {

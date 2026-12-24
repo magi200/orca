@@ -159,10 +159,10 @@ function* cliInstallDirectories(platform: NodeJS.Platform, homePath: string): Cl
 }
 
 /** PATH entries first; install dirs are listed only once PATH misses. Run with cli-fs-reads. */
-export function* findCliCommand(
+export function* cliCommandLookup(
   commandName: string,
   options: ResolveCommandOptions = {}
-): CliFsReads<string | null> {
+): CliFsReads<string> {
   const platform = options.platform ?? process.platform
   const names = getExecutableNames(platform, commandName)
   const pathEnv = options.pathEnv ?? process.env.PATH ?? process.env.Path ?? null
@@ -175,15 +175,9 @@ export function* findCliCommand(
       (yield* cliInstallDirectories(platform, home)).filter(allow ?? (() => true)),
       names
     )) ??
-    (yield* firstCodexAppFallback(commandName, platform, home, names, allow))
+    (yield* firstCodexAppFallback(commandName, platform, home, names, allow)) ??
+    commandName
   )
-}
-
-export function* cliCommandLookup(
-  commandName: string,
-  options: ResolveCommandOptions = {}
-): CliFsReads<string> {
-  return (yield* findCliCommand(commandName, options)) ?? commandName
 }
 
 export function resolveCliCommand(
@@ -328,7 +322,7 @@ export function* cliRuntimePathPairing<T extends NodeJS.ProcessEnv>(
   }
   const pathKey = platform === 'win32' ? firstWindowsPathEnvKey(env) : 'PATH'
   const pathDelimiter = platform === 'win32' ? ';' : delimiter
-  // Missing child PATH inherits OrcaVIP’s; pair over that inherited value.
+  // Missing child PATH inherits Orca’s; pair over that inherited value.
   const segments = splitPath(env[pathKey] ?? process.env[pathKey], platform, pathDelimiter)
   const alternateCasePathKeys =
     platform === 'win32'

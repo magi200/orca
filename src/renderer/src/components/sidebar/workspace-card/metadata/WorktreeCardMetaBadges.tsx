@@ -12,7 +12,7 @@ import type {
 } from './worktree-card-meta-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { WorktreeReferenceStack } from '../review/WorktreeReferenceStack'
-import { BotAvatar } from '@/components/bots/avatars/BotAvatar'
+import { BotAvatar } from '@/components/bots/BotAvatar'
 
 export function hasComment(comment: string | null): boolean {
   return (comment ?? '').trim().length > 0
@@ -171,7 +171,7 @@ export const WorktreeCardMetaBadges = React.forwardRef<
       {/* A bot's worker makes its workspaces through the CLI, so the bot is the origin worth showing. */}
       {cliProvenance && !bot && (
         <MetaIconBadge
-          label={t('auto.components.sidebar.WorktreeCardMeta.cliCreated', 'Created by OrcaVIP CLI')}
+          label={t('auto.components.sidebar.WorktreeCardMeta.cliCreated', 'Created by Orca CLI')}
         >
           <SquareTerminal className="text-muted-foreground" />
         </MetaIconBadge>

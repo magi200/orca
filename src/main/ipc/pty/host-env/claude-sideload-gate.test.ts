@@ -88,7 +88,7 @@ describe('claude terminal sideload gates', () => {
     await writeFile(join(managedDir, 'managed-settings.json'), '{"disableSideloadFlags":true}')
 
     const materialize = vi.fn(() => ({
-      pluginDir: '/guest/orcavip-agent-view',
+      pluginDir: '/guest/orca-agent-view',
       configDir: '/home/dev/.claude'
     }))
     const overlay: Pick<

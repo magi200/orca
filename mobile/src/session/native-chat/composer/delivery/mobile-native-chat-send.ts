@@ -170,6 +170,12 @@ export async function sendMobileNativeChatMessageWithOutcome(
   }
 }
 
+export async function sendMobileNativeChatMessage(
+  args: MobileNativeChatSendArgs
+): Promise<boolean> {
+  return (await sendMobileNativeChatMessageWithOutcome(args)) === 'accepted'
+}
+
 export async function typeMobileNativeChatCommandWithOutcome(args: {
   client: RpcClient
   terminal: string

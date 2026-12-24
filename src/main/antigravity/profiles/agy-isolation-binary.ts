@@ -3,11 +3,16 @@ import { basename, delimiter, dirname, isAbsolute, join } from 'node:path'
 import { resolveExecutableCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { normalizePathEntry } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { readLocalFilePrefix } from '../../filesystem/local-file-io/local-regular-file-read'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 const SHIM_DIR = /[\\/](?:shims|(?:\.?volta|\.proto|aquaproj-aqua|\.hermit)[\\/]bin)[\\/]/i
 const SHIM_MANAGER_BASENAME =
   /^(?:mise|rtx|asdf|volta-shim|proto-shim|aqua|aqua-proxy|anyenv|nodenv|pyenv|rbenv|fnm|hermit|vfox|devbox|flox|direnv|pkgx|pixi|shim)(?:\.exe)?$/i
+
+function isMissingPathError(error: unknown) {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+  return code === 'ENOENT' || code === 'ENOTDIR'
+}
 
 async function hasShimSidecar(filePath: string) {
   const dir = dirname(filePath)
@@ -22,7 +27,7 @@ async function hasShimSidecar(filePath: string) {
       await stat(join(dir, name))
       return true
     } catch (error) {
-      if (!isDefinitiveAbsence(error)) {
+      if (!isMissingPathError(error)) {
         return true
       }
     }
@@ -37,7 +42,7 @@ async function hasShimSidecar(filePath: string) {
         return true
       }
     } catch (error) {
-      if (!isDefinitiveAbsence(error)) {
+      if (!isMissingPathError(error)) {
         return true
       }
     }

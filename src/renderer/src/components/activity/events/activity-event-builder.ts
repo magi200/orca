@@ -17,6 +17,7 @@ import type { TerminalTab } from '../../../../../shared/workspace-layout/termina
 import type { Worktree } from '../../../../../shared/worktree/types'
 import type { ActivityLiveAgentSnapshot } from '../threads/activity-thread-types'
 import { capActivityEventsWithHistory } from './activity-event-cap'
+import './activity-pane-events'
 import {
   resolveActivityTabIndexes,
   type ActivityEventBuildCache

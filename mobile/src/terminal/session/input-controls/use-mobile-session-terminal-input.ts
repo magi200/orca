@@ -19,31 +19,7 @@ import type { TerminalRecord as Terminal } from '../inventory/mobile-terminal-re
 import type { TerminalPointerInput } from '../../webview/terminal-webview-contract'
 import type { MobileSessionTerminalSendActionsModel } from './use-mobile-session-terminal-send-actions'
 
-type MobileSessionTerminalInputScope = Pick<
-  MobileSessionTerminalSendActionsModel,
-  | 'client'
-  | 'sendTerminalOrderedInput'
-  | 'connState'
-  | 'ptyModesRef'
-  | 'terminalGestureInputBucketsRef'
-  | 'terminalGestureInputQueuesRef'
-  | 'terminalGestureInputInFlightRef'
-  | 'deviceTokenRef'
-  | 'clientRef'
-  | 'connStateRef'
-  | 'terminalRefs'
-  | 'terminalUnsubsRef'
-  | 'activeHandleRef'
-  | 'activeSessionTabTypeRef'
-  | 'sendLiveInputClick'
-  | 'showToast'
-  | 'hostQueryReplyInputSupportedRef'
-  | 'hostProgramStatusSupportedRef'
-  | 'unsubscribeTerminal'
-  | 'subscribeToTerminal'
->
-
-export function useMobileSessionTerminalInput(scope: MobileSessionTerminalInputScope) {
+export function useMobileSessionTerminalInput(scope: MobileSessionTerminalSendActionsModel) {
   const {
     client,
     sendTerminalOrderedInput,

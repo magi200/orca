@@ -1,26 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { MobileSessionTabSwitchingModel } from '../../../session/tabs/use-mobile-session-tab-switching'
 import * as sub from './mobile-terminal-stream-subscribe'
-import type { RouteOpenScope, HeldOpenScope } from './mobile-terminal-stream-scopes'
-export type ReconcileVisibleTerminalSubscriptionsScope = Pick<
-  MobileSessionTabSwitchingModel,
-  | 'connState'
-  | 'terminalResume'
-  | 'unsubscribeTerminal'
-  | 'subscribeToTerminal'
-  | 'visibleTerminalHandles'
-  | 'routeShownRef'
-  | 'openIntentRequest'
-  | 'visibleTerminalHandlesRef'
-  | 'terminalUnsubsRef'
-  | 'explicitOpenHandlesRef'
-> &
-  RouteOpenScope &
-  HeldOpenScope
-
-export function useReconcileVisibleTerminalSubscriptions(
-  s: ReconcileVisibleTerminalSubscriptionsScope
-): void {
+export function useReconcileVisibleTerminalSubscriptions(s: MobileSessionTabSwitchingModel): void {
   const { connState, terminalResume, unsubscribeTerminal, subscribeToTerminal } = s
   const visibleKey = s.visibleTerminalHandles.join('\0')
   // Why: React Compiler memoizes an array of hook calls, so later renders skip the hooks and the screen crashes.

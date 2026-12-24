@@ -45,12 +45,11 @@ export function useRetryPanesWhenWslHostReturns(
       const paneEnvironmentId = transport.getRuntimeEnvironmentId
         ? transport.getRuntimeEnvironmentId()
         : ownerEnvironmentId
-      // Why both: a refused connect left the pane idle, with no retry armed to resume.
-      if (
-        (paneEnvironmentId == null || paneEnvironmentId === ownerEnvironmentId) &&
-        !transport.retryRecovery?.()
-      ) {
-        transport.reopenAfterHostReturned?.()
+      if (paneEnvironmentId == null || paneEnvironmentId === ownerEnvironmentId) {
+        // Why both: a refused connect left the pane idle, with no retry armed to resume.
+        if (!transport.retryRecovery?.()) {
+          transport.reopenAfterHostReturned?.()
+        }
       }
     }
   }, [status, refusedUntilReady, ownerEnvironmentId, paneTransports, onHostReturned])

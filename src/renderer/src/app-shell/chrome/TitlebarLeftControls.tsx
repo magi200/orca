@@ -100,7 +100,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   const { movingBack, moveBack } = useMoveBackAction()
   const moveBackLabel = useMoveBackDestinationLabel()
   const updateSettings = appStoreActions.updateSettings
-  // Pass the subscribed snapshot into the history selectors so they stay pure across ownership moves.
+  // Pass the subscribed snapshot into the history selectors so they stay pure across ownership moves (W28, LOW 11).
   const ownershipSnapshot = useWindowOwnershipSnapshot()
   const canGoBackWorktree = useAppStore((s) => canGoBackWorktreeHistory(s, ownershipSnapshot))
   const canGoForwardWorktree = useAppStore((s) => canGoForwardWorktreeHistory(s, ownershipSnapshot))
@@ -188,8 +188,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         {showSidebar && !hasCustomTitleBar && showTitlebarAppName && !isSecondaryWindow && (
           <ContextMenu onOpenChange={setAppNameMenuOpen}>
             <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'OrcaVIP')}>
-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'OrcaVIP')}</span>
+              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
+                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
               </div>
             </ContextMenuTrigger>
             {hasOpenedAppNameMenu ? (

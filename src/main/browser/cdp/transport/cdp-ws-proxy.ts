@@ -20,7 +20,6 @@ import {
   assertRemoteCliPageAccess,
   runUnderRemoteCliPageAdmission
 } from '../../routing/input-ownership/remote-cli-page-admission'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export class CdpWsProxy {
   private httpServer: Server | null = null
@@ -230,7 +229,11 @@ export class CdpWsProxy {
     try {
       assertRemoteCliPageAccess(this.webContents.id)
     } catch (error) {
-      this.responder.sendError(clientId, errorMessage(error), client)
+      this.responder.sendError(
+        clientId,
+        error instanceof Error ? error.message : String(error),
+        client
+      )
       return
     }
     // This socket only serves agents; a profile-wide cookie wipe signs the user out everywhere.

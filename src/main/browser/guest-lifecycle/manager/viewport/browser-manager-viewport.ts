@@ -11,7 +11,6 @@ import {
   BROWSER_SCREENCAST_VIEWPORT_CHANNEL,
   BROWSER_SCREENCAST_VIEWPORT_READY_CHANNEL
 } from '../../../../../shared/browser/runtime/runtime-browser-screencast-contracts'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import * as viewport from '../../../cdp/debugger/guest-cdp-command'
 import { assertRemoteCliBrowserAccess } from '../../../../runtime/desktop-browser-bridge/remote-cli-browser-scope'
 import * as cdp from '../../../cdp/debugger/guest-cdp-metrics'
@@ -223,9 +222,9 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
       console.warn('[browser-manager] setViewportOverride: failed to attach debugger', {
         browserTabId,
         webContentsId,
-        error: errorMessage(err)
+        error: err instanceof Error ? err.message : String(err)
       })
-      errors?.push(errorMessage(err))
+      errors?.push(err instanceof Error ? err.message : String(err))
       return false
     }
 
@@ -242,7 +241,7 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
         viewport.sendGuestViewportOverride(guest, override, attempt?.onMetricsApplied, restoreEpoch)
       ))
     // Record before awaiting again so a later detach cannot be overwritten by stale applied metrics.
-    // A kept device user agent stays the page's identity, so OrcaVIP's mobile one must not follow.
+    // A kept device user agent stays the page's identity, so Orca's mobile one must not follow.
     if (metricsApplied) {
       this.recordDeferredMetrics(browserTabId, webContentsId, deferred)
       const identity = options.keepUserAgent ? null : identityPreset
@@ -305,7 +304,7 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
       errors?.push(`Could not apply the page's ${step}`)
       return false
     } catch (error) {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       console.warn(`[browser-manager] setViewportOverride: ${step} failed`, {
         browserTabId,
         error: message

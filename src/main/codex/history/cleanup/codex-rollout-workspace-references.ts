@@ -6,11 +6,10 @@ import { codexPhysicalRolloutId } from '../../../native-chat/transcript-history/
 import { codexRolloutThreadId } from './codex-rollout-names'
 import { readRolloutHeader, type RolloutHistoryMode } from './codex-rollout-history-base-header'
 import { createCodexRolloutForkLinks } from './codex-rollout-fork-links'
-import { isStaleEmptyRollout } from './codex-rollout-folder-relists'
 import type {
   CodexForkIndexIncompleteReason,
   CodexRolloutHistoryReferences
-} from './codex-rollout-history-references-contract'
+} from './codex-rollout-history-references'
 
 export type RolloutTarget = { agent: AiVaultAgent; filePath: string }
 
@@ -151,10 +150,8 @@ export async function buildWorkspaceLocalReferences(
           complete = false
           incompleteReasons.add('readError')
         } else if (header.kind === 'unfinished') {
-          if (names.includes(`${name}.zst`) || !(await isStaleEmptyRollout(resolvedPath))) {
-            complete = false
-            incompleteReasons.add('archiveRestoredDuringScan')
-          }
+          complete = false
+          incompleteReasons.add('archiveRestoredDuringScan')
         } else {
           seen.add(rolloutId)
           forks.link(rolloutId, header.base, header.attachedTo, threadId)

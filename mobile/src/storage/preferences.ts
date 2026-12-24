@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { createStoredSetting } from './create-stored-setting'
 import { persistMirrored, subscribeMirroredKey } from './mirrored-storage-keys'
 import { snapTerminalTextScale } from '../terminal/preferences/terminal-text-scales'
 import {
@@ -7,6 +6,7 @@ import {
   type TerminalFontStyle
 } from '../terminal/preferences/terminal-font-style'
 
+const PINS_PREFIX = 'orca:pins:'
 // Push-service consent is independent of legacy socket notifications.
 const NOTIF_KEY = 'orca:pushServiceNotificationsEnabled'
 
@@ -134,6 +134,8 @@ export function subscribeTerminalFontSettings(
   }
 }
 
+const SIDEBAR_WIDTH_KEY = 'orca:hostSidebarWidth'
+
 // Caller also caps this tablet/foldable sidebar against the window to preserve detail space.
 export const HOST_SIDEBAR_MIN_WIDTH = 280
 export const HOST_SIDEBAR_MAX_WIDTH = 560
@@ -146,14 +148,24 @@ export function clampHostSidebarWidth(width: number): number {
   return Math.min(HOST_SIDEBAR_MAX_WIDTH, Math.max(HOST_SIDEBAR_MIN_WIDTH, Math.round(width)))
 }
 
-export const { load: loadHostSidebarWidth, save: saveHostSidebarWidth } =
-  createStoredSetting<number>({
-    key: 'orca:hostSidebarWidth',
-    decode: (raw) =>
-      raw === null ? HOST_SIDEBAR_DEFAULT_WIDTH : clampHostSidebarWidth(Number(raw)),
-    encode: (width) => String(clampHostSidebarWidth(width)),
-    write: persistMirrored
-  })
+export async function loadHostSidebarWidth(): Promise<number> {
+  try {
+    const raw = await AsyncStorage.getItem(SIDEBAR_WIDTH_KEY)
+    if (raw === null) {
+      return HOST_SIDEBAR_DEFAULT_WIDTH
+    }
+    return clampHostSidebarWidth(Number(raw))
+  } catch {
+    return HOST_SIDEBAR_DEFAULT_WIDTH
+  }
+}
+
+export async function saveHostSidebarWidth(width: number): Promise<void> {
+  const value = String(clampHostSidebarWidth(width))
+  await persistMirrored(SIDEBAR_WIDTH_KEY, value)
+}
+
+const DOCK_WIDTH_KEY = 'orca:hostDockWidth'
 
 // Match left sidebar bounds; caller caps the dock against window width to preserve terminal space.
 export const HOST_DOCK_MIN_WIDTH = 280
@@ -167,12 +179,22 @@ export function clampHostDockWidth(width: number): number {
   return Math.min(HOST_DOCK_MAX_WIDTH, Math.max(HOST_DOCK_MIN_WIDTH, Math.round(width)))
 }
 
-export const { load: loadHostDockWidth, save: saveHostDockWidth } = createStoredSetting<number>({
-  key: 'orca:hostDockWidth',
-  decode: (raw) => (raw === null ? HOST_DOCK_DEFAULT_WIDTH : clampHostDockWidth(Number(raw))),
-  encode: (width) => String(clampHostDockWidth(width)),
-  write: persistMirrored
-})
+export async function loadHostDockWidth(): Promise<number> {
+  try {
+    const raw = await AsyncStorage.getItem(DOCK_WIDTH_KEY)
+    if (raw === null) {
+      return HOST_DOCK_DEFAULT_WIDTH
+    }
+    return clampHostDockWidth(Number(raw))
+  } catch {
+    return HOST_DOCK_DEFAULT_WIDTH
+  }
+}
+
+export async function saveHostDockWidth(width: number): Promise<void> {
+  const value = String(clampHostDockWidth(width))
+  await persistMirrored(DOCK_WIDTH_KEY, value)
+}
 
 /** Where a web link tapped in terminal output or chat opens; 'ask' shows the link sheet each time. */
 export type MobileLinkOpenMode = 'ask' | 'orca-browser' | 'phone-browser'
@@ -214,21 +236,22 @@ function stringArray(value: unknown): string[] {
     : []
 }
 
-function pinnedIds(hostId: string) {
-  return createStoredSetting<Set<string>>({
-    key: `orca:pins:${hostId}`,
-    decode: (raw) => new Set(raw ? stringArray(JSON.parse(raw)) : []),
-    encode: (ids) => JSON.stringify([...ids]),
-    write: persistMirrored
-  })
+export async function loadPinnedIds(hostId: string): Promise<Set<string>> {
+  try {
+    const raw = await AsyncStorage.getItem(PINS_PREFIX + hostId)
+    if (!raw) {
+      return new Set()
+    }
+    return new Set(stringArray(JSON.parse(raw)))
+  } catch {
+    return new Set()
+  }
 }
 
-export function loadPinnedIds(hostId: string): Promise<Set<string>> {
-  return pinnedIds(hostId).load()
-}
-
-export function savePinnedIds(hostId: string, ids: Set<string>): Promise<void> {
-  return pinnedIds(hostId).save(ids)
+export async function savePinnedIds(hostId: string, ids: Set<string>): Promise<void> {
+  const key = PINS_PREFIX + hostId
+  const value = JSON.stringify([...ids])
+  await persistMirrored(key, value)
 }
 
 export type TerminalSplitLayout = 'auto' | 'side-by-side' | 'stacked'

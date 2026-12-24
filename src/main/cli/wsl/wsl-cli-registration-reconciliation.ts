@@ -14,7 +14,6 @@ import {
 import { WslCliInstaller } from './wsl-cli-installer'
 import { runSerializedWslCliRegistrationOperation } from './wsl-cli-registration-operation'
 import { readWslHostDeployments } from '../../../shared/remote-runtime/host-store/runtime-environment-registry'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 // Why: each repair spawns a guest shell; a small cap bounds the startup fan-out.
 const MAX_CONCURRENT_DISTRO_REPAIRS = 2
@@ -51,7 +50,7 @@ type WslCliRegistrationReconciliationOptions = {
   createInstaller?: (distro: string) => ManagedWslCliInstaller
   getHostLauncherTarget?: () => Promise<string | null>
   registry?: WslCliRegistrationRegistry
-  /** Distros OrcaVIP deployed a WSL host into; only those may be inspected for an unrecorded registration. */
+  /** Distros Orca deployed a WSL host into; only those may be inspected for an unrecorded registration. */
   listOrcaHostDistros?: () => string[]
   listRunningDistros?: () => Promise<string[]>
   /** Settled read taken right before each repair spawns. */
@@ -162,7 +161,7 @@ export async function reconcileManagedWslCliRegistrations(
       return {
         distro,
         outcome: 'failed',
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       }
     }
     const result: WslCliRegistrationReconciliationResult = {
@@ -190,7 +189,7 @@ export async function reconcileManagedWslCliRegistrations(
       // Advisory bookkeeping failure must not reclassify a completed on-disk repair.
       console.warn(
         `[wsl-cli] Failed to record ${distro} registration observation:`,
-        errorMessage(error)
+        error instanceof Error ? error.message : String(error)
       )
     }
     return result

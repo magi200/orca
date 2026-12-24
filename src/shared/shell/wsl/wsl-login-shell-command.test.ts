@@ -161,8 +161,8 @@ describe('in-guest wrapper root resolution', () => {
     const prologue = script.split('_orca_wsl_shell_name=')[0] as string
     const probe = [
       'ORCA_SHELL_READY_ROOT=/mnt/c/ud/shell-wrappers/deadbeefdeadbeef/shell-ready',
-      'ORCAVIP_USER_DATA_PATH=/mnt/c/ud',
-      'export ORCA_SHELL_READY_ROOT ORCAVIP_USER_DATA_PATH',
+      'ORCA_USER_DATA_PATH=/mnt/c/ud',
+      'export ORCA_SHELL_READY_ROOT ORCA_USER_DATA_PATH',
       prologue,
       'printf "%s" "$_orca_shell_ready_root"'
     ].join('\n')

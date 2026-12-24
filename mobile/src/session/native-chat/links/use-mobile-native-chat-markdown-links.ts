@@ -30,7 +30,7 @@ import {
   useRecheckNativeChatFileLinksWhenSettled,
   type MobileMarkdownLinks
 } from '../../../components/markdown/links/mobile-markdown-links-context'
-import { BotItemNumberOpenContext } from '../../../bots/items/bot-item-open'
+import { BotItemNumberOpenContext } from '../../../bots/bot-item-open'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { UnvalidatedRpcRequestPort } from '../../../transport/rpc/unvalidated-rpc-request-port'
 import { isMobileMethodUnavailableError } from '../../../transport/rpc/mobile-method-unavailable'
@@ -233,8 +233,7 @@ export function useMobileNativeChatMarkdownLinks({
   worktreeHostId = null,
   knownWorkspaceRoots = EMPTY_WORKSPACE_ROOTS,
   pathBase,
-  isWorking,
-  linksBareGitHubReferences
+  isWorking
 }: {
   /** The chat is on screen; the `#123` repo is looked up only then. */
   enabled: boolean
@@ -247,7 +246,6 @@ export function useMobileNativeChatMarkdownLinks({
   /** Where relative paths resolve when the chat runs in a workspace sub-folder. */
   pathBase: string | null
   isWorking: boolean
-  linksBareGitHubReferences: boolean
 }): MobileMarkdownLinks {
   const connected = connState === 'connected'
   const fileLinks = useMemo(
@@ -303,9 +301,5 @@ export function useMobileNativeChatMarkdownLinks({
   }, [client, asksGithub, worktreeId, worktreeHostId])
 
   const openItem = useContext(BotItemNumberOpenContext)
-  const linkedRepo = githubRepo && !linksBareGitHubReferences ? 'qualified-only' : githubRepo
-  return useMemo(
-    () => ({ fileLinks, githubRepo: linkedRepo, openItem }),
-    [fileLinks, linkedRepo, openItem]
-  )
+  return useMemo(() => ({ fileLinks, githubRepo, openItem }), [fileLinks, githubRepo, openItem])
 }

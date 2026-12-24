@@ -21,7 +21,6 @@ import { GoogleBrandingLinks } from '../GoogleBrandingLinks'
 import { googleConsoleStepUrl } from '../../../../../../shared/google/google-console-setup'
 import { withTimeout } from '../../../../../../shared/concurrency/promise-timeout-fallback'
 import type { GoogleSetupFoundKey } from '../../../../../../shared/google/google-setup-ipc-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { type GoogleHostView, openInMyBrowser, refreshGoogle } from '../google-connect-client'
 import { googleStepNotes } from '../google-copy'
 import { GoogleSetupBlockerPanel } from './GoogleSetupBlockerPanel'
@@ -37,7 +36,7 @@ import { answerGoogleSetup, stopGoogleSetup, useGoogleSetupBlocker } from './goo
 import { useNativeChatViewGuard } from '../../../native-chat/pane/ownership/native-chat-view-memory'
 
 function keySource(run: GoogleSetupRun, armed: boolean, remoteHost: boolean): KeySource {
-  // Local OrcaVIP browsers and paired client-hosted pages claim the key in main as it downloads;
+  // Local Orca browsers and paired client-hosted pages claim the key in main as it downloads;
   // guide-browser and remote-host setups watch this desktop's Downloads folder as a fallback.
   if (!armed || !googleSetupAwaitsKey(run)) {
     return null
@@ -118,13 +117,13 @@ function useSetupKeyCapture(
 
 function answerAccount(bot: BotRef, run: GoogleSetupRun, values: string[]): void {
   void answerGoogleSetup(bot, 'account', values, run).catch((error: unknown) =>
-    toast.error(errorMessage(error))
+    toast.error(error instanceof Error ? error.message : String(error))
   )
 }
 
 function answerStep(bot: BotRef, run: GoogleSetupRun, values: string[]): void {
   void answerGoogleSetup(bot, 'step', values, run).catch((error: unknown) =>
-    toast.error(errorMessage(error))
+    toast.error(error instanceof Error ? error.message : String(error))
   )
 }
 
@@ -158,7 +157,9 @@ export function GoogleSetupProgressCard({
   const stop = (): void => {
     setStopping(true)
     void stopGoogleSetup(bot, run.id)
-      .catch((error: unknown) => toast.error(errorMessage(error)))
+      .catch((error: unknown) =>
+        toast.error(error instanceof Error ? error.message : String(error))
+      )
       .finally(() => setStopping(false))
   }
   const blocker = useGoogleSetupBlocker(bot)
@@ -289,7 +290,7 @@ export function GoogleSetupStepCard({
   botName: string
   step: GoogleSetupStep
   run: GoogleSetupRun
-  /** OrcaVIP writes a waiting step card again at the bottom; only the newest copy acts. */
+  /** Orca writes a waiting step card again at the bottom; only the newest copy acts. */
   newest: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -307,7 +308,9 @@ export function GoogleSetupStepCard({
   const send = (values: string[]): void => {
     setBusy(true)
     void answerStepCard(bot, run, values)
-      .catch((error: unknown) => toast.error(errorMessage(error)))
+      .catch((error: unknown) =>
+        toast.error(error instanceof Error ? error.message : String(error))
+      )
       .finally(() => setBusy(false))
   }
   return (

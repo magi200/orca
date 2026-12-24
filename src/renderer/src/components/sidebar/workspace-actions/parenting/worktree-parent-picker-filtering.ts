@@ -1,3 +1,4 @@
+import '../../workspace-card/activity/worktree-card-empty-inputs'
 import { branchDisplayName } from '../../workspace-card/identity/worktree-branch-display'
 import { composedCommandFilter } from '../../../ui/command-composed-filter'
 import type { Repo } from '../../../../../../shared/repository/repo-types'

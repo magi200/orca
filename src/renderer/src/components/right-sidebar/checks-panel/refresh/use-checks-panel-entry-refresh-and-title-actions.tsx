@@ -12,7 +12,6 @@ import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-re
 import type { ChecksPanelPollingState } from './use-checks-panel-polling'
 import type { ChecksPanelReviewDataState } from '../review-data/use-checks-panel-review-data'
 import { translate } from '@/i18n/i18n'
-import { updateGitHubHostedReviewTitle } from '../../hosted-review/provider-actions/hosted-review-github-actions'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 
 type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
@@ -158,7 +157,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     ]
   )
 
-  // Check freshness on tab entry to catch external changes before TTL expiry.
+  // Check freshness on tab entry to catch external changes before TTL expiry; see docs/refresh-on-checks-tab.md.
   const entryKey =
     isPanelVisible && repo && !isFolder && branch
       ? `${activeWorktreeId ?? ''}::${activeGitLabReview ? hostedReviewCacheKey : prCacheKey}`
@@ -305,7 +304,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     setEditingTitle,
     titleInputFocusTimerRef,
     setTitleDraft,
-    titleInputRef
+    titleInputRef.current
   ])
 
   const handleCancelEdit = useCallback(() => {
@@ -348,8 +347,9 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       } else {
         saved =
           pr !== null &&
-          (await updateGitHubHostedReviewTitle({
-            repo,
+          (await window.api.gh.updatePRTitle({
+            repoPath: repo.path,
+            repoId: repo.id,
             prNumber: pr.number,
             title: nextTitle,
             prRepo: pr.prRepo ?? null

@@ -9,7 +9,7 @@ import {
   type LookupFailure
 } from './agent-session/open/open-located-agent-message-sender'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { showAgentPaneUnavailable } from '@/lib/agent-status/presentation/stale-agent-row'
+import { showAgentPaneUnavailable } from '@/components/terminal-pane/agent-status/stale-agent-row'
 import { openAiVaultSessionLogInOrca } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-log-open'
 import { canOpenAiVaultSessionLogInOrca } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-path-actions'
 import {
@@ -103,7 +103,7 @@ function revealWorkspaceOfGoneTerminal(
   return revealWorkerWorkspace(worker.worktreeId, hostId, true)
 }
 
-/** Opens the worker's chat tab, else the worker through its Dispatch, so a terminal OrcaVIP closed reopens;
+/** Opens the worker's chat tab, else the worker through its Dispatch, so a terminal Orca closed reopens;
  *  a terminal that is gone for good (its workspace removed, say) shows the conversation's log instead,
  *  and with no log to show, the worker's workspace. */
 export async function openOrchestrationWorker(
@@ -184,12 +184,10 @@ export async function openWorkerTranscript(
             executionHostId: LOCAL_EXECUTION_HOST_ID
           }
         : null
-    if (
-      log &&
-      canOpenAiVaultSessionLogInOrca(log) &&
-      (await openAiVaultSessionLogInOrca(log, { notifyMissingWorkspace: false }))
-    ) {
-      return true
+    if (log && canOpenAiVaultSessionLogInOrca(log)) {
+      if (await openAiVaultSessionLogInOrca(log, { notifyMissingWorkspace: false })) {
+        return true
+      }
     }
   }
   return !signal?.aborted && (await noLog()) === true

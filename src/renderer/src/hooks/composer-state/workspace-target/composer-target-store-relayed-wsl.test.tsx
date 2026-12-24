@@ -12,6 +12,7 @@ import {
   foldedStatuses,
   relayedWslDefaultHostState
 } from '@/lib/workspace/creation/relayed-wsl-default-host.test-support'
+import type { ComposerDecisions } from '../composer-decisions'
 import { useComposerTargetStore } from './composer-target-store'
 
 vi.mock('@/store/slices/runtime-status/views/use-runtime-status-view', async (importOriginal) => ({
@@ -35,7 +36,9 @@ afterEach(() => {
 describe('the composer’s saved default host', () => {
   it('keeps a relayed WSL id while it folds into the direct pairing', () => {
     useAppStore.setState(relayedWslDefaultHostState())
-    const { result } = renderHook(() => useComposerTargetStore({ persistDraft: false }))
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the default host never reads decisions.
+    const decisions = {} as ComposerDecisions
+    const { result } = renderHook(() => useComposerTargetStore({ persistDraft: false }, decisions))
     // The fold is active here: following it would land on the direct id.
     expect(indexExecutionHostsById(result.current.hostOptions).get(RELAYED_HOST)?.id).toBe(
       DIRECT_HOST

@@ -21,7 +21,6 @@ import { diskSignatureOfUtf8 } from '../../../filesystem/local-file-io/utf8-disk
 import { decodeGitDiffUtf16Text, decodeLegacyGitDiffText } from './git-diff-text-encoding'
 import { tryReadGitBlobFromBatchPool } from './git-cat-file-batch-pool'
 import { readWorkingTreeSymlink } from './git-symlink-blob-read'
-import { workingTreeReadFailure } from './working-tree-read-failure'
 import { subprojectCommitText } from '../submodules/submodule-gitlink-oid'
 
 export type GitDiffContentOptions = GitDiffEncodingOptions & { maxContentBytes?: number }
@@ -278,7 +277,9 @@ export async function readWorkingTreeFile(
   try {
     fileStat = await lstat(filePath)
   } catch (error) {
-    return workingTreeReadFailure(error)
+    // Only ENOENT proves deletion; other stat errors leave presence unknown.
+    const missing = (error as NodeJS.ErrnoException)?.code === 'ENOENT'
+    return { content: '', isBinary: false, exists: !missing, ...(missing ? {} : { failed: true }) }
   }
   if (!fileStat.isFile()) {
     return fileStat.isSymbolicLink()
@@ -292,8 +293,8 @@ export async function readWorkingTreeFile(
   try {
     const buffer = await readFile(filePath)
     return await bufferToBlob(buffer, filePath, options, true)
-  } catch (error) {
-    return workingTreeReadFailure(error)
+  } catch {
+    return { content: '', isBinary: false, exists: true, failed: true }
   }
 }
 

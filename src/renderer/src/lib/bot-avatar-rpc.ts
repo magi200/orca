@@ -1,13 +1,13 @@
 import { uploadAvatar } from '../../../shared/bot-avatar'
 import type { Bot } from '../../../shared/bot-types'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { pairedHostAvatarPng } from '@/components/bots/avatars/bot-avatar-upload'
+import { pairedHostAvatarPng } from '@/components/bots/bot-avatar-upload'
 import { type BotRef, botTarget, callBotRpc } from './bot-hosts'
 import { stampBotHost } from './bot-catalog-snapshot'
 import { refreshBotHost } from './bot-host-refresh'
 
 // A paired server closes the connection on a request over its frame limit. Only the desktop's own
-// runtime is reached in-process; OrcaVIP Web's 'local' host is the server it is paired with.
+// runtime is reached in-process; Orca Web's 'local' host is the server it is paired with.
 function overPairedConnection(ref: BotRef): boolean {
   return botTarget(ref).kind !== 'local' || isWebClientLocation()
 }

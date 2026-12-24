@@ -36,7 +36,6 @@ function mount() {
         source: 'transcript'
       })),
       keys,
-      first: 0,
       // A saved message takes a new key, and its echo's key leads nowhere.
       rowKeys: { scope: 'chat', current: (key) => (keys.includes(key) ? key : undefined) }
     }),

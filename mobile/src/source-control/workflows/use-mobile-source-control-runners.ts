@@ -7,7 +7,6 @@ import { triggerError, triggerSelection } from '../../platform/haptics/haptics'
 import { useMobileCommitMessageGeneration } from '../commits/use-mobile-commit-message-generation'
 import { useMobileSourceControlCommitRunners } from '../commits/use-mobile-source-control-commit-runners'
 import { useMobileSourceControlActionSheetRunners } from './use-mobile-source-control-action-sheet-runners'
-import { useMobileLocalBranchesLoader } from './use-mobile-local-branches-loader'
 import { useMobileStageAllRunner } from './use-mobile-stage-all-runner'
 import { useMobileConflictRunners } from '../conflicts/use-mobile-conflict-runners'
 import type { RuntimeGitLocalBranches } from '../../../../src/shared/worktree/catalog/runtime-worktree-contracts'
@@ -44,7 +43,6 @@ type Params = {
   setGeneratingMessage: (next: boolean) => void
   setShowActionSheet: (next: boolean) => void
   setLocalBranches: (next: RuntimeGitLocalBranches | null) => void
-  setLocalBranchesError: (next: string | null) => void
   setShowBranchPicker: (next: boolean) => void
   recordCommitFailure: RecordMobileCommitFailure
   onOpenHistory?: () => void
@@ -76,7 +74,6 @@ export function useMobileSourceControlRunners(params: Params) {
     setGeneratingMessage,
     setShowActionSheet,
     setLocalBranches,
-    setLocalBranchesError,
     setShowBranchPicker,
     recordCommitFailure,
     onOpenHistory,
@@ -234,19 +231,32 @@ export function useMobileSourceControlRunners(params: Params) {
     [onCreatePr, setActionError, setShowActionSheet, status?.branch]
   )
 
-  const loadLocalBranches = useMobileLocalBranchesLoader({
+  const openBranchPicker = useCallback(() => {
+    setShowActionSheet(false)
+    setLocalBranches(null)
+    setShowBranchPicker(true)
+    if (client) {
+      // Opening the picker is a user act (E9).
+      void sendGitRequest<RuntimeGitLocalBranches>('git.localBranches', { wakeWslDistro: true })
+        .then((result) => {
+          if (mountedRef.current) {
+            setLocalBranches(result)
+          }
+        })
+        .catch(() => {
+          if (mountedRef.current) {
+            setLocalBranches({ current: null, branches: [] })
+          }
+        })
+    }
+  }, [
     client,
     mountedRef,
     sendGitRequest,
     setLocalBranches,
-    setLocalBranchesError
-  })
-
-  const openBranchPicker = useCallback(() => {
-    setShowActionSheet(false)
-    setShowBranchPicker(true)
-    loadLocalBranches()
-  }, [loadLocalBranches, setShowActionSheet, setShowBranchPicker])
+    setShowActionSheet,
+    setShowBranchPicker
+  ])
 
   const openHistory = useCallback(() => {
     setShowActionSheet(false)
@@ -306,7 +316,6 @@ export function useMobileSourceControlRunners(params: Params) {
     cancelGenerateCommitMessage,
     createPr,
     openBranchPicker,
-    loadLocalBranches,
     openHistory,
     checkoutBranch,
     ...conflictRunners,

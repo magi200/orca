@@ -8,10 +8,10 @@ import {
   isOwnedManagedHookCommand
 } from './managed-hook-command-ownership'
 import type { HookCommandConfig, HookDefinition } from '../configuration/hook-config-schema'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainObject } from '../configuration/hooks-json-read'
 
 const STRICT_ORCA_NATIVE_EXE = new RegExp(
-  `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.orcavip\\/orcavip-hooks\\/${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME.replaceAll('.', '\\.')}$`,
+  `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.orca\\/agent-hooks\\/${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME.replaceAll('.', '\\.')}$`,
   'i'
 )
 
@@ -24,8 +24,8 @@ export type ManagedCommandPredicate = ((command: string | undefined) => boolean)
   readonly execForm?: (nativeExecutableArgs: readonly string[]) => boolean
 }
 
-// Match only commands whose ownership by OrcaVIP is established, so user-maintained or composite
-// commands that merely reference an OrcaVIP hook are never removed.
+// Match only commands whose ownership by Orca is established, so user-maintained or composite
+// commands that merely reference an Orca hook are never removed.
 export function createManagedCommandMatcher(scriptFileName: string): ManagedCommandPredicate {
   const scriptStem = scriptFileName.replace(/\.(?:cmd|ps1|sh)$/, '')
   // Sweep every platform suffix after a platform switch.
@@ -78,7 +78,7 @@ export function removeManagedCommands(
 ): HookDefinition[] {
   return definitions.flatMap((definition) => {
     // hooks.json is user-editable, so an entry may not be an object; keep it untouched.
-    if (!isPlainRecord(definition)) {
+    if (!isPlainObject(definition)) {
       return [definition]
     }
     const directCommandKeys = ['command', 'bash', 'powershell'] as const
@@ -125,7 +125,7 @@ export function removeManagedCommands(
 }
 
 export function hookHasManagedCommand(hook: HookCommandConfig, matches: ManagedCommandPredicate) {
-  if (!isPlainRecord(hook) || typeof hook.command !== 'string') {
+  if (!isPlainObject(hook) || typeof hook.command !== 'string') {
     return false
   }
   if (hook.args !== undefined && !Array.isArray(hook.args)) {
@@ -196,7 +196,7 @@ function directDefinitionKeyIsManaged(
   if (typeof value !== 'string') {
     return false
   }
-  // OrcaVIP never writes sibling `args` on top-level definitions; preserve any definition that carries them.
+  // Orca never writes sibling `args` on top-level definitions; preserve any definition that carries them.
   if (hasNonEmptySiblingArgs(definition)) {
     return false
   }
@@ -208,7 +208,7 @@ export function hookDefinitionHasManagedCommand(
   isManagedCommand: ManagedCommandPredicate
 ): boolean {
   return (
-    isPlainRecord(definition) &&
+    isPlainObject(definition) &&
     (directDefinitionKeyIsManaged(definition, 'command', isManagedCommand) ||
       directDefinitionKeyIsManaged(definition, 'bash', isManagedCommand) ||
       directDefinitionKeyIsManaged(definition, 'powershell', isManagedCommand) ||

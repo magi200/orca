@@ -36,7 +36,6 @@ import { agentCliInstallationProblemOf } from '../../agent-launch/agent-cli-inst
 import { failedCreateRefusal } from '../acquisition/structured-agent-session-failed-create-refusal'
 import { isLaunchAccountFenced } from '../providers/structured-agent-session-adapter-errors'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { startFailureDiagnosticOf } from './structured-agent-session-failure-text'
 import {
   joinClosingStructuredAgentSessionChild,
@@ -58,7 +57,7 @@ export type StructuredAgentSessionResumeOutcome =
       diagnostic?: ProviderDiagnostic
       /** Host cancellation must not fail work the start was serving. */
       aborted?: true
-      /** Startup silence/ceiling expiry means OrcaVIP stopped the start. */
+      /** Startup silence/ceiling expiry means Orca stopped the start. */
       expired?: true
       argumentProblem?: AgentSessionArgumentProblem
       retry?: boolean
@@ -119,6 +118,17 @@ export async function claimStructuredAgentSessionAgent(
         )
     )
   }
+}
+
+export async function startStructuredAgentSessionAgent(
+  context: StructuredAgentSessionAttachContext,
+  sessionId: string,
+  startedFor?: string
+): Promise<StructuredAgentSessionResumeOutcome> {
+  const claim = await context.serialize(sessionId, async () =>
+    claimStructuredAgentSessionAgent(context, sessionId, startedFor)
+  )
+  return claim.outcome
 }
 
 export function startStructuredAgentSessionAgentForOperation(
@@ -307,7 +317,10 @@ function settledResumeRefusal(
     return null
   }
   return failedCreateRefusal(
-    agentSessionRefusalFromReference(reference, outcome.message ?? errorMessage(error)),
+    agentSessionRefusalFromReference(
+      reference,
+      outcome.message ?? (error instanceof Error ? error.message : String(error))
+    ),
     outcome.status,
     context.deps.store.getRecord(sessionId)
   )

@@ -51,10 +51,6 @@ export function findColdRestoreResumeSource(session: ConnectPanePtySession, stat
   return providerSession ? { agent, providerSession, liveEntry, sleepingRecordEntry } : null
 }
 
-export type ColdRestoreResumeStartup = {
-  buildColdRestoreAgentResumeStartup: () => ColdRestoreAgentResumeStartup | null
-}
-
 export function bindBuildColdRestoreAgentResumeStartup(session: ConnectPanePtySession): void {
   session.buildColdRestoreAgentResumeStartup = (): ColdRestoreAgentResumeStartup | null => {
     if (session.pendingStartupCommand) {
@@ -123,13 +119,7 @@ export function bindBuildColdRestoreAgentResumeStartup(session: ConnectPanePtySe
       agent,
       providerSession,
       cmdOverrides: state.settings?.agentCmdOverrides ?? {},
-      ...resolveResumeLaunchRecipe(
-        launchConfig,
-        agent,
-        providerSession,
-        // Why null: this client's proxy and CA paths are wrong on a paired server.
-        session.runtimeEnvironmentId ? null : state.settings
-      ),
+      ...resolveResumeLaunchRecipe(launchConfig, agent, providerSession),
       platform: resumeTarget.platform,
       agentHostPlatform: resumeTarget.agentHostPlatform,
       shell: resumeTarget.shell,

@@ -71,12 +71,7 @@ export function LinkActionPopover<TRequest extends LinkActionRequest>({
     copyText,
     status: copyStatus,
     feedbackId
-  } = useClipboardTextCopyFeedback(copyableDestination, {
-    writeText: async (text) => {
-      await window.api.ui.writeClipboardText((await request?.pendingCopyValue) ?? text)
-      return true
-    }
-  })
+  } = useClipboardTextCopyFeedback(copyableDestination)
   const copyInFlightRef = useRef(false)
   const contentRef = useRef<HTMLDivElement>(null)
   const dismissOnOutsidePointerDown = useEffectEvent((event: PointerEvent): void => {

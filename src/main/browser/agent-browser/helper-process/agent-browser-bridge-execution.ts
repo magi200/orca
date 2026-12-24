@@ -35,7 +35,6 @@ import {
 import type { AgentBrowserExecOptions } from './agent-browser-exec-options'
 import type { SessionState } from '../session-lifecycle/agent-browser-session-state'
 import type { ResolvedBrowserCommandTarget } from '../session-routing/agent-browser-command-target'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 // These act on an element with no pointer input, so the agent cursor is shown on it first.
 const ELEMENT_COMMANDS_WITHOUT_POINTER = new Set(['check', 'uncheck', 'select', 'focus'])
@@ -273,7 +272,11 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs
           this.agentBrowserBin,
           ['--session', sessionName, 'close'],
           // Hide Windows helper consoles so they cannot take keyboard focus.
-          { env: this.agentBrowserEnv, timeout: STALE_SESSION_CLOSE_TIMEOUT_MS, windowsHide: true },
+          {
+            env: this.agentBrowserEnv,
+            timeout: STALE_SESSION_CLOSE_TIMEOUT_MS,
+            windowsHide: true
+          },
           (error) =>
             finish(
               error
@@ -288,7 +291,7 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs
         finish(
           new BrowserError(
             'browser_owner_unavailable',
-            `Could not reset stale helper session ${sessionName}: ${errorMessage(error)}`
+            `Could not reset stale helper session ${sessionName}: ${error instanceof Error ? error.message : String(error)}`
           )
         )
       }
@@ -322,7 +325,7 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs
       })
       return new BrowserError(
         'browser_error',
-        `The agent-browser helper was refused by OrcaVIP's browser proxy (${message}). The helper session was reset; retry the command.`
+        `The agent-browser helper was refused by Orca's browser proxy (${message}). The helper session was reset; retry the command.`
       )
     }
     return new BrowserError(fallbackCode, message)

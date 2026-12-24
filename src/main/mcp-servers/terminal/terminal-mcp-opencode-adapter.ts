@@ -1,4 +1,4 @@
-// OpenCode's terminal: inline OPENCODE_CONFIG_CONTENT carries OrcaVIP's servers without overwriting
+// OpenCode's terminal: inline OPENCODE_CONFIG_CONTENT carries Orca's servers without overwriting
 // entries the user already defined there.
 import {
   isAgentExecutableToken,
@@ -16,7 +16,9 @@ import {
   withTokenReference,
   type TerminalMcpAdapter
 } from './terminal-mcp-delivery'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export const opencode: TerminalMcpAdapter = {
   agent: 'opencode',
@@ -29,40 +31,38 @@ export const opencode: TerminalMcpAdapter = {
         ? undefined
         : process.env.OPENCODE_CONFIG_CONTENT)
     const config = readOpenCodeInlineConfig(given)
-    if (!config || (config.mcp !== undefined && !isPlainRecord(config.mcp))) {
+    if (!config || (config.mcp !== undefined && !isRecord(config.mcp))) {
       // JSONC or anything else a rewrite would lose: the user's inline config stays as it is.
       return skip('its OPENCODE_CONFIG_CONTENT isn’t plain JSON')
     }
     const isV2 =
       launch.env.ORCA_OPENCODE_PLUGIN_API === 'v2' ||
       isAgentExecutableToken(executable, ['opencode2'])
-    const existingMcp = isPlainRecord(config.mcp) ? config.mcp : {}
-    if (isV2 && existingMcp.servers !== undefined && !isPlainRecord(existingMcp.servers)) {
+    const existingMcp = isRecord(config.mcp) ? config.mcp : {}
+    if (isV2 && existingMcp.servers !== undefined && !isRecord(existingMcp.servers)) {
       return skip('its OPENCODE_CONFIG_CONTENT isn’t plain JSON')
     }
     // 2.x nests servers under `mcp.servers`; 1.x keys them straight under `mcp` (a 1.x server named
     // "servers" carries its own string `type`).
     const existingNested =
-      isPlainRecord(existingMcp.servers) && typeof existingMcp.servers.type !== 'string'
+      isRecord(existingMcp.servers) && typeof existingMcp.servers.type !== 'string'
         ? existingMcp.servers
         : null
     const useV2Schema = isV2 || existingNested !== null
     const ownServers = useV2Schema ? (existingNested ?? {}) : existingMcp
-    const shaped = await shimmed(
-      launch.servers.map((server) => withTokenReference(server, `{env:${MCP_TOKEN_ENV}}`)),
-      platformOf(launch)
-    )
+    const platform = platformOf(launch)
     const skipped: string[] = []
     const mcp = Object.fromEntries(
-      shaped.flatMap((server): [string, unknown][] => {
-        const flatEntry = Object.hasOwn(existingMcp, server.name) ? existingMcp[server.name] : null
+      launch.servers.flatMap((given): [string, unknown][] => {
+        const flatEntry = Object.hasOwn(existingMcp, given.name) ? existingMcp[given.name] : null
         if (
-          Object.hasOwn(ownServers, server.name) ||
-          (useV2Schema && isPlainRecord(flatEntry) && typeof flatEntry.type === 'string')
+          Object.hasOwn(ownServers, given.name) ||
+          (useV2Schema && isRecord(flatEntry) && typeof flatEntry.type === 'string')
         ) {
-          skipped.push(server.name)
+          skipped.push(given.name)
           return []
         }
+        const server = shimmed(withTokenReference(given, `{env:${MCP_TOKEN_ENV}}`), platform)
         return [
           [
             server.name,
