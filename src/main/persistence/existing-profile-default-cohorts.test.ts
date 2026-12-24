@@ -260,7 +260,7 @@ describe('existing-profile default cohorts', () => {
     })
   })
 
-  it('deletes Orca chats with their workspace only for new profiles or an earlier opt-in', async () => {
+  it('deletes OrcaVIP chats with their workspace only for new profiles or an earlier opt-in', async () => {
     expect(createStore().getSettings().deleteOrcaChatsWithWorkspace).toBe(true)
     await closeTestStores()
 

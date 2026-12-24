@@ -13,7 +13,7 @@ export async function refreshLinearLoginsIfPresent(isActive: () => boolean): Pro
   if (!isActive()) {
     return
   }
-  const orcaDir = join(homedir(), '.orca')
+  const orcaDir = join(homedir(), '.orcavip')
   const probes = await Promise.all(
     LINEAR_CREDENTIAL_FILES.map((name) =>
       access(join(orcaDir, name)).then(

@@ -48,9 +48,9 @@ describe('Claude hook process capture cache', () => {
             env: {
               HOME: home,
               PATH: '/usr/bin:/bin',
-              ORCA_PANE_KEY: 'presence-test-pane',
+              ORCAVIP_PANE_KEY: 'presence-test-pane',
               ORCA_AGENT_LAUNCH_TOKEN: 'launch-1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpoint,
+              ORCAVIP_AGENT_HOOK_ENDPOINT: endpoint,
               ...(lcAll === undefined ? {} : { LC_ALL: lcAll })
             },
             input: payload,
@@ -133,9 +133,9 @@ describe('Claude hook process capture cache', () => {
               HOME: home,
               PATH: '/usr/bin:/bin',
               ORCA_ANTIGRAVITY_EVENT: eventName,
-              ORCA_PANE_KEY: 'presence-test-pane',
+              ORCAVIP_PANE_KEY: 'presence-test-pane',
               ORCA_AGENT_LAUNCH_TOKEN: 'launch-1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpoint
+              ORCAVIP_AGENT_HOOK_ENDPOINT: endpoint
             },
             timeoutMs: 5000
           })
@@ -167,9 +167,9 @@ describe('Claude hook process capture cache', () => {
             env: {
               HOME: home,
               PATH: '/usr/bin:/bin',
-              ORCA_PANE_KEY: 'presence-test-pane',
+              ORCAVIP_PANE_KEY: 'presence-test-pane',
               ORCA_AGENT_LAUNCH_TOKEN: 'launch-1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpoint,
+              ORCAVIP_AGENT_HOOK_ENDPOINT: endpoint,
               ORCA_HOOK_AGENT_PID: String(deadPid)
             },
             input: payload,

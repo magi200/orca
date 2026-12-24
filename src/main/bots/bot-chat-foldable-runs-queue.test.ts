@@ -133,7 +133,7 @@ async function foldsAs(): Promise<string | undefined> {
 
 it('keeps a run listed while another agent’s message waits, across a quit, until it is gone', async () => {
   const { chat, runMessage, mailId } = await agentMessageQueuedBehindRun()
-  // Orca quits between the run's end and the handover.
+  // OrcaVIP quits between the run's end and the handover.
   chat.host.deps.queuedAgentMessageOwed = () => 'unavailable'
   await turn(chat, runMessage, 'completed')
   await endedWell(chat)

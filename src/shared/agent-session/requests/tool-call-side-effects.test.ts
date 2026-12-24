@@ -36,9 +36,9 @@ describe('toolCallHasSideEffects', () => {
         'Bash',
         { command: '/Applications/Orca.app/Contents/Resources/bin/orca bot reply --text hi' }
       ],
-      ['shell', { command: "/bin/zsh -lc '/opt/Orca/bin/orca bot list; rm -rf b'" }],
-      ['Bash', { command: '/opt/Orca/bin/orca-evil bot list' }],
-      ['Bash', { command: '/opt/Orca/bin/orca slack read --download f' }],
+      ['shell', { command: "/bin/zsh -lc '/opt/OrcaVIP/bin/orca bot list; rm -rf b'" }],
+      ['Bash', { command: '/opt/OrcaVIP/bin/orca-evil bot list' }],
+      ['Bash', { command: '/opt/OrcaVIP/bin/orca slack read --download f' }],
       ['read', { command: "bash -lc 'cat a; npm install'" }],
       ['Bash', { command: 'cat $(make)' }],
       ['Bash', {}],

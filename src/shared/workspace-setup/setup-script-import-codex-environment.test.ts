@@ -28,7 +28,7 @@ command = "build"`
   ])
 })
 
-it('points Codex path variables at the Orca ones that setup and archive scripts receive', async () => {
+it('points Codex path variables at the OrcaVIP ones that setup and archive scripts receive', async () => {
   const text = `[setup]
 script = '''
 cp "$CODEX_SOURCE_TREE_PATH/.env" "$CODEX_WORKTREE_PATH/.env"

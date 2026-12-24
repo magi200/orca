@@ -114,7 +114,7 @@ async function openChat(sessionId: string): Promise<void> {
   expect(attached).toMatchObject({ ok: true })
 }
 
-/** A message the chat takes, with what Orca writes on it. */
+/** A message the chat takes, with what OrcaVIP writes on it. */
 async function say(sessionId: string, marks: Partial<AgentJournalMessageItem>): Promise<string> {
   const body: AgentJournalMessageItem = {
     kind: 'message',
@@ -264,7 +264,7 @@ async function startIn(place: Place): Promise<string> {
 }
 
 it.each<[string, Place]>([
-  ["the owner's own chat in Orca", { says: () => TYPED }],
+  ["the owner's own chat in OrcaVIP", { says: () => TYPED }],
   [
     "the owner's own chat with an assistant shared with a teammate",
     { says: () => TYPED, shared: true }
@@ -287,7 +287,7 @@ it.each<[string, Place]>([
   ['a group chat', { says: () => askedIn('group_message', 'owner') }],
   ['an unknown kind of place', { says: () => askedIn('huddle', 'owner') }],
   [
-    "a channel thread's chat, typed in Orca",
+    "a channel thread's chat, typed in OrcaVIP",
     { says: () => TYPED, actsFor: OWNER, link: THREAD_LINK }
   ],
   ['a group room', { says: () => TYPED, chat: 'bot-group-member-1' }],

@@ -21,7 +21,7 @@ it('refuses pairing administration through a saved environment before opening a 
   })
   const priorExitCode = process.exitCode
   const output = vi.spyOn(console, 'log').mockImplementation(() => {})
-  vi.stubEnv('ORCA_USER_DATA_PATH', profile)
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', profile)
   vi.stubEnv('ORCA_PAIRING_CODE', '')
   vi.stubEnv('ORCA_ENVIRONMENT', '')
   vi.stubEnv('ORCA_SESSION_TOOL_TOKEN', undefined)

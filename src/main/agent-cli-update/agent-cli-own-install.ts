@@ -1,4 +1,4 @@
-// The user's own agent CLI on this host, as a new chat finds it; never Orca's copy.
+// The user's own agent CLI on this host, as a new chat finds it; never OrcaVIP's copy.
 
 import { access, readFile, realpath } from 'node:fs/promises'
 import { constants } from 'node:fs'
@@ -145,7 +145,7 @@ export async function findOwnAgentCli(
   const realPath =
     (volta && (await packagedFile(volta.target))) ??
     (await installedFile(program, programRealPath, findMise, env))
-  // Orca's own copies live in its data folder and update without asking.
+  // OrcaVIP's own copies live in its data folder and update without asking.
   if (
     !realPath ||
     isPathInsideOrEqual(join(getProfileUserDataPath(), 'agent-runtimes'), realPath)
@@ -161,7 +161,7 @@ export async function findOwnAgentCli(
       : ((await nixConfigurationPackage(
           program,
           realPath,
-          // The PATH the command was found on, as the lookup falls back to Orca's own.
+          // The PATH the command was found on, as the lookup falls back to OrcaVIP's own.
           effectivePathEnv ??
             readWindowsDiscoveryPath(process.env) ??
             process.env.PATH ??
