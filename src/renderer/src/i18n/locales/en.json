@@ -26418,6 +26418,14 @@
           "relayNotEntitled": "Orca Relay isn’t included with the Orca account {{host}} is signed in to.",
           "useRelay": "Use Relay",
           "relayOnlyNote": "Relay only: {{host}} only listens on itself, so your phone connects through Orca Relay."
+        },
+        "webApp": {
+          "copied": "Web link copied",
+          "failed": "Couldn’t prepare the web link",
+          "description": "Or use Orca without the app: open this web link in Safari or another browser that can reach this computer.",
+          "copy": "Copy web link",
+          "showQr": "Show web QR code",
+          "qrAlt": "QR code for the web link"
         }
       },
       "repositoryHooks": {
