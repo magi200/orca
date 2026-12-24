@@ -23,10 +23,11 @@ function Get-Sample {
 function Test-Sample([string]$When) {
   $now = Get-Sample
   foreach ($kind in $sample.Keys) {
-    # Times of last use move by themselves.
-    $old, $new = $sample[$kind], $now[$kind] | ForEach-Object { $_ -replace '"(\w*(?:At|Ms|Seen|lastUsed))":\s*(?:\d+|null|"[^"]*")', '"$1":0' }
-    Check ($old -eq $new) "$When, the $kind are as before"
-    if ($old -ne $new) { Write-Host "     old $($old.Length) characters, new $($new.Length)" }
+    Set-Content "$env:RUNNER_TEMP\before.json" $sample[$kind]
+    Set-Content "$env:RUNNER_TEMP\after.json" $now[$kind]
+    $changed = @(node "$PSScriptRoot/changed-fields.mjs" "$env:RUNNER_TEMP\before.json" "$env:RUNNER_TEMP\after.json")
+    Check ($LASTEXITCODE -eq 0 -and -not $changed) "$When, the $kind are as before"
+    $changed | Select-Object -First 12 | ForEach-Object { Write-Host "     $_" }
   }
   Check ((Get-Content "$env:APPDATA\orcavip\kept.txt") -eq 'kept') "$When, a file in the data folder is still there"
   node "$PSScriptRoot/kept-pairing.mjs" check $browser
