@@ -43,7 +43,7 @@ describe('Waiting for a client that predates it', () => {
     expect(botItemStatusesForClient(['working'], current)).toEqual(['working'])
   })
 
-  it('is read by this desktop, the paired desktop, Orca Web and the phone', () => {
+  it('is read by this desktop, the paired desktop, OrcaVIP Web and the phone', () => {
     const desktop = {
       clientKind: 'runtime' as const,
       clientCapabilities: [...DESKTOP_RENDERER_RUNTIME_CLIENT_CAPABILITIES]

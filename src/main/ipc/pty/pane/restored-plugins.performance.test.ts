@@ -103,7 +103,7 @@ it.each([30, 300])(
       expect(panes.every((p) => p?.outcome.kind === 'adopted')).toBe(true)
       expect([passes.mock.calls.length, changed.mock.calls.length, visits]).toEqual([1, 1, count])
       expect([...waitingPlugins.values()].some((files) => files.opencode)).toBe(false)
-      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orca-opencode-status.js')
+      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orcavip-opencode-status.js')
       expect(existsSync(plugin(home))).toBe(true)
       const late = join(home, 'late')
       vi.stubEnv('XDG_CONFIG_HOME', late)
@@ -146,7 +146,7 @@ it.each([30, 300])(
             .ORCA_OMP_STATUS_EXTENSION
         const fallback = beforeQuit(false)
         const extension = beforeQuit(true)
-        expect(extension).toBe(join(ompHome, 'extensions', 'orca-agent-status.ts'))
+        expect(extension).toBe(join(ompHome, 'extensions', 'orcavip-agent-status.ts'))
         expect(fallback).not.toBe(extension)
         waitingPlugins.clear()
         const probe = Promise.withResolvers<void>()
@@ -197,11 +197,11 @@ it.each([30, 300])(
 // #76864 checked ownership and then opened both unchanged plugins a second time.
 it('reads each current plugin once regardless of the number of copies', async () => {
   using root = mkdtempDisposableSync(join(tmpdir(), 'orca-refresh-'))
-  const source = '// ORCA_AGENT_HOOK_PORT'
+  const source = '// ORCAVIP_AGENT_HOOK_PORT'
   const refresh = (dir: string) =>
     writeOpenCodeTuiPlugin(dir, 'status.js', source, 'overlay', {
       read: (p) => fs.readFileSync(p, 'utf8'),
-      marker: 'ORCA_AGENT_HOOK_PORT'
+      marker: 'ORCAVIP_AGENT_HOOK_PORT'
     })
   const seed = (n: number) =>
     Array.from({ length: n }, (_, i) => {

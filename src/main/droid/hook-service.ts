@@ -73,10 +73,10 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     '#!/bin/sh',
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('droid'),
-    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
+    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -85,11 +85,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       pathname: '/hook/droid',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCA_PANE_KEY}',
+        'paneKey=${ORCAVIP_PANE_KEY}',
         'tabId=${ORCA_TAB_ID}',
         'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCA_AGENT_HOOK_ENV}',
-        'version=${ORCA_AGENT_HOOK_VERSION}'
+        'env=${ORCAVIP_AGENT_HOOK_ENV}',
+        'version=${ORCAVIP_AGENT_HOOK_VERSION}'
       ],
       suffix: ' >/dev/null 2>&1 || spool_hook_event'
     }),
@@ -174,11 +174,11 @@ function writeDroidConfigFiles(files: DroidConfigFiles, command: string | null):
   return next
 }
 
-// Names the hooks file when it hides an event Orca cannot add itself to.
+// Names the hooks file when it hides an event OrcaVIP cannot add itself to.
 function describeUneditableHooksFile(hooksFile: DroidHooksFile, missing: string[]): string | null {
   return !hooksFile.editable &&
     missing.some((eventName) => Object.hasOwn(hooksFile.events, eventName))
-    ? `${hooksFile.path} has comments; Orca cannot edit it`
+    ? `${hooksFile.path} has comments; OrcaVIP cannot edit it`
     : null
 }
 
@@ -259,7 +259,7 @@ export class DroidHookService {
     const home = remoteHome.replace(/\/$/, '')
     const remoteFactoryDir = `${home}/.factory`
     const remoteSettingsPath = `${remoteFactoryDir}/settings.json`
-    const remoteScriptPath = `${home}/.orca/agent-hooks/droid-hook.sh`
+    const remoteScriptPath = `${home}/.orcavip/orcavip-hooks/droid-hook.sh`
     try {
       const command = wrapPosixHookCommand(remoteScriptPath)
       // Publish the script before config so interrupted installs cannot reference a missing file.
@@ -291,7 +291,7 @@ export class DroidHookService {
             if (attempt === 2) {
               return droidHookError(
                 hooksFile.path,
-                `${hooksFile.path} kept changing while Orca updated it`
+                `${hooksFile.path} kept changing while OrcaVIP updated it`
               )
             }
             continue
@@ -310,7 +310,7 @@ export class DroidHookService {
             if (attempt === 2) {
               return droidHookError(
                 remoteSettingsPath,
-                `${remoteSettingsPath} kept changing while Orca updated it`
+                `${remoteSettingsPath} kept changing while OrcaVIP updated it`
               )
             }
             continue

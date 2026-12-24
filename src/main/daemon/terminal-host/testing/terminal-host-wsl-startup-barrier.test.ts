@@ -134,7 +134,7 @@ describe('Windows startup-command barrier', () => {
 
 describe('WSL guest readiness request', () => {
   it('asks the guest for the marker only when a startup command waits on it', () => {
-    const withCommand: Record<string, string> = { WSLENV: 'ORCA_PANE_KEY/u' }
+    const withCommand: Record<string, string> = { WSLENV: 'ORCAVIP_PANE_KEY/u' }
     addWslShellReadyFeatureEnv(withCommand, true)
     expect(withCommand.ORCA_SHELL_FEATURES).toBe('ready')
     expect(withCommand.WSLENV.split(':')).toContain('ORCA_SHELL_FEATURES/u')
