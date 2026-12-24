@@ -189,6 +189,16 @@ try {
   Get-Shortcuts | ForEach-Object { $_.GetEnumerator() } | ForEach-Object { Write-Host "     $($_.Key) -> $($_.Value)" }
   node "$PSScriptRoot/smoke-phone-page.mjs"
   Check ($LASTEXITCODE -eq 0) "/mobile-web pairs with OrcaVIP while official Orca runs"
+  # The code is a key; never print it, this log is public.
+  $offer = (Invoke-Cli $OfficialOrca 'pair', '--address', '127.0.0.1' | ConvertTo-Json -Depth 8)
+  $code = if ($offer -match 'orca://pair[^"\\\s]+') { $Matches[0] }
+  if ($code) {
+    $added = Invoke-Cli $OrcaVip 'environment', 'add', '--name', 'official', '--pairing-code', $code
+    $repos = Invoke-Cli $OrcaVip 'repo', 'list', '--environment', 'official' | ConvertTo-Json -Depth 8
+    $bots = Invoke-Cli $OrcaVip 'bot', 'list', '--environment', 'official'
+    Check ($added.ok -and $repos -match 'orca-both' -and $repos -notmatch 'orcavip-both') 'OrcaVIP paired with official Orca lists official Orca''s projects'
+    Check ([bool]$bots.ok) 'OrcaVIP paired with official Orca can ask it for its bots'
+  } else { Check $false 'Official Orca made a pairing link' }
   $hooksOfTwo = Get-HookEntries $two
   Check ($hooksOfTwo.Count -gt 0) "$($two.Name) has $($hooksOfTwo.Count) hook entries of its own"
 
