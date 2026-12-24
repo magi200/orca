@@ -64,7 +64,7 @@ describe('orca bot connectors, merged cloud and local chat apps', () => {
       {
         gh: 'signed-in',
         linear: false,
-        cloudFailure: 'Orca Cloud offline.',
+        cloudFailure: 'OrcaVIP Cloud offline.',
         localChat: [
           {
             source: 'lark',
@@ -92,14 +92,14 @@ describe('orca bot connectors, merged cloud and local chat apps', () => {
         { source: 'slack', ref: 'slack:T1:workspace', label: 'Acme Slack' },
         { source: 'lark', ref: 'lark:cli_1:workspace', label: 'Acme' }
       ],
-      workspacesNote: 'Orca Cloud offline.'
+      workspacesNote: 'OrcaVIP Cloud offline.'
     })
 
     expect(text).toContain('Feishu / Lark: `orca lark`, as Scout. Connected.')
     expect(text).toContain('Actions: find, post, attach · group read needs permission')
     expect(text).toContain('iMessage: `orca bot post --to owner`, as your owner. Signed in.')
     expect(text).toContain(
-      'Discord: `orca bot reply`, as Scout. Couldn’t check connection. Orca Cloud offline.'
+      'Discord: `orca bot reply`, as Scout. Couldn’t check connection. OrcaVIP Cloud offline.'
     )
     expect(text).toContain(
       'Where Scout is (refs for automations):\nslack:T1:workspace  slack: Acme Slack'
@@ -107,7 +107,7 @@ describe('orca bot connectors, merged cloud and local chat apps', () => {
     expect(text).toContain(
       'Other chat places (not for automations):\nlark:cli_1:workspace  lark: Acme'
     )
-    expect(text).toContain('Orca Cloud offline.')
+    expect(text).toContain('OrcaVIP Cloud offline.')
     expect(text).not.toContain('--offer lark')
     expect(text).not.toContain('--offer discord')
   })

@@ -42,7 +42,7 @@ describe('portable settings', () => {
     )
   })
 
-  it('accepts every default, so a file Orca writes is one it can read', () => {
+  it('accepts every default, so a file OrcaVIP writes is one it can read', () => {
     const defaults = getDefaultSettings('/home/u')
     expect(
       PORTABLE_SETTING_KEYS.filter(
