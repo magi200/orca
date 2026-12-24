@@ -4,7 +4,7 @@ import path from 'node:path'
 import { run, tryRun } from './lib.mjs'
 
 /** Without one of these a release could replace official Orca, update from elsewhere, or weaken the sign-in. */
-export const NEVER_OPTIONAL = ['orcavip-identity', 'fork-updates', 'phone-web-app', 'web-login', 'server-without-mac']
+export const NEVER_OPTIONAL = ['orcavip-identity', 'fork-updates', 'phone-web-app', 'web-login']
 
 /** Everything not named "optional" in stack.json is required. */
 export function optionalPatches(rules = {}) {

@@ -27,7 +27,8 @@ env:
 jobs:
   prove:
     name: ${{ matrix.name }}
-    runs-on: windows-2022
+    # Only the newer runner can start a Linux inside it.
+    runs-on: ${{ matrix.linux && 'windows-2025' || 'windows-2022' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -41,6 +42,9 @@ jobs:
             script: ./scripts/prove-update.ps1
           - name: Web sign-in
             script: ./scripts/prove-web-login.ps1
+          - name: A Linux SSH host
+            script: ./scripts/prove-linux-host.ps1
+            linux: true
           - name: Over the previous build, sign-in off
             script: ./scripts/prove-install-over.ps1 -SignIn off
             previous: true

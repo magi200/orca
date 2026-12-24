@@ -1,6 +1,6 @@
 # OrcaVIP: an unofficial personal build of Orca
 
-This fork builds OrcaVIP, a personal version of [Orca](https://github.com/stablyai/orca) that installs beside the official app. It is **not** made, signed, reviewed or supported by the Orca team. If you want Orca, use the official app. Orca is MIT licensed, copyright (c) 2026 Lovecast Inc.; the licence is kept in [LICENSE](LICENSE) and in every source commit.
+This fork builds OrcaVIP, a personal version of [Orca](https://github.com/stablyai/orca) that installs beside the official app: a Windows app and the web app it serves. There is no iPhone app. It is **not** made, signed, reviewed or supported by the Orca team. If you want Orca, use the official app. Orca is MIT licensed, copyright (c) 2026 Lovecast Inc.; the licence is kept in [LICENSE](LICENSE) and in every source commit.
 
 This branch, `private/automation`, holds only the automation. The app's source is elsewhere:
 
@@ -8,6 +8,8 @@ This branch, `private/automation`, holds only the automation. The app's source i
 | --- | --- |
 | `private/main` | The patches, one or more commits each, on top of an upstream release |
 | `private/source` | What was actually built: upstream release + patches, then the same tree renamed to OrcaVIP, two commits per build. Release tags point at the renamed one |
+| `private/other-versions` | Second versions of patches, for another upstream layout |
+| `private/ios-widgets` | Not built: the iPhone widget patches, kept in case they are wanted again |
 | `main` and the PR branches | Untouched by this automation |
 
 ## What happens by itself
@@ -15,13 +17,17 @@ This branch, `private/automation`, holds only the automation. The app's source i
 Every hour, [`sync.yml`](.github/workflows/sync.yml) looks for a new upstream **stable** release. When there is one it:
 
 1. puts each patch on top of it, leaving out any patch that release already contains;
-2. runs upstream's own changed-code gate (types, lint, unit tests, translations) on the patches, then renames the result to OrcaVIP and checks types and the affected tests again;
-3. builds the Windows installer and the iOS IPA, installs and starts the Windows one on a throwaway machine;
-4. publishes both as one release. Installed Windows apps then offer the update.
+2. runs upstream's own changed-code gate (types, lint, unit tests, translations) on the patches, including the phone app's code because the web app is made from it, then renames the result to OrcaVIP and checks types and the affected tests again;
+3. builds the server for SSH hosts and the Windows installer, then installs and starts the app on a throwaway machine;
+4. uploads everything to a draft, checks each file, and only then publishes it. Installed Windows apps then offer the update.
 
-GitHub sometimes has no free Mac machine. [`retry.yml`](.github/workflows/retry.yml) then runs only the unfinished jobs again, up to 20 times (about five hours).
+**No step waits for a Mac.** Upstream's server lanes run in [`server-lanes.yml`](.github/workflows/server-lanes.yml); its two Mac lanes are ignored, and that run is cancelled once all the others have passed, so it always shows as cancelled. The app can therefore set up Linux and Windows SSH hosts, but not a Mac: it says that it has no server build for that system.
 
-If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds. The same issue lists phone text that still needs translating and pull requests that have moved on since their patch was made.
+When GitHub has no free machine at all, [`retry.yml`](.github/workflows/retry.yml) runs only the unfinished jobs again.
+
+If any step fails, nothing is published and the previous release stays current. One issue, **Automatic updates have stopped**, opens and is edited while the problem lasts. It closes itself after a run succeeds. A second issue, **Updates work; something small needs a look**, lists optional patches that were left out, phone text that still needs translating, and pull requests that have moved on since their patch was made.
+
+Once a day, [`forecast.yml`](.github/workflows/forecast.yml) tries all patches on upstream's `main` without publishing or pushing anything. The issue **Patches will conflict with the next Orca release** is open while some do not fit.
 
 The app version equals the upstream version it was built from, so versions always sort correctly.
 
@@ -43,11 +49,14 @@ Upstream-PR: <number>        (if it is also an upstream pull request)
 Upstream-PR-Head: <commit>   (the pull request commit this patch was made from)
 Also-Merged-By: <number>     (another pull request that contains it)
 Based-On-PR: <number>        (it grew out of this pull request but holds more)
+Only-With: <path>            (only on private/other-versions, see below)
 ```
 
-The stack is every commit from the tip down to the first one without `Private-Patch`. A patch is left out when its pull request is merged *and* inside the release being built, or when applying it changes nothing. A patch with `Based-On-PR` is never left out: once that pull request is inside a release, nothing is published and the issue asks for the two to be fitted together. Remove the trailer when that is done.
+**Required or optional.** `patches` in [`stack.json`](stack.json) says which; a patch not listed is required. When an optional patch conflicts, the release goes out without it and names it in its notes and in the issue. When a required one conflicts, nothing is published. The OrcaVIP identity (which also holds the list of SSH servers), the update source, the web app and the web sign-in can never be optional: a release without them could replace official Orca, update from elsewhere, or weaken the sign-in. The code refuses that setting, and [the tests](scripts/apply-patches.test.mjs) check it.
 
-**Another branch**, such as the Vietnamese phone translation on `private/vietnamese`, is an entry in [`stack.json`](stack.json). While `enabled` is `true`, its commits ahead of upstream `main` go on top of the stack. Its `gapReport` script lists phone text that upstream added or changed since it was translated; the list goes into the issue and never blocks a release. An entry with `topOnly` takes only that branch's top commits carrying a `Private-Patch` trailer; `private/vietnamese-widgets` uses it because it needs both the widgets and the translation. Turn both Vietnamese entries off together.
+The stack is every commit from the tip down to the first one without `Private-Patch`. A patch is left out when its pull request is merged *and* inside the release being built, or when applying it changes nothing. A patch with `Based-On-PR` is never left out: once that pull request is inside a release, nothing is published (or it is left out, if optional) and the issue asks for the two to be fitted together. Remove the trailer when that is done.
+
+**Another branch**, such as the Vietnamese phone translation on `private/vietnamese`, is an entry in [`stack.json`](stack.json). While `enabled` is `true`, its commits ahead of upstream `main` go on top of the stack. Its `gapReport` script lists phone text that upstream added or changed since it was translated; the list goes into the issue and never blocks a release. An entry with `topOnly` takes only that branch's top commits carrying a `Private-Patch` trailer.
 
 A changed patch ships with the next upstream release. To get it sooner, run the workflow in `build-only` mode and install the files from the run page, which are attested like a release. The updater cannot offer a second build of the same version.
 
@@ -66,6 +75,8 @@ git push --force-with-lease fork private/main
 
 The next hourly run picks it up. To give up a patch, drop its commit instead.
 
+To prepare a patch *before* the release that needs it, leave `private/main` alone and commit the version for upstream's `main` on `private/other-versions`, with the same `Private-Patch` and an `Only-With` trailer naming a file that exists only in the new layout. A release that has that file gets this version; any other gets the one on `private/main`. The branch is upstream's `main` with only such commits on top. Once a release uses it, move it to `private/main` at leisure.
+
 ## Checking a download
 
 There is no code-signing certificate. The Windows updater checks every download against the SHA-512 in the release manifest, but it cannot check *who* made it: anyone who can publish releases on this repository can ship an update. Protect the account with two-factor sign-in. To check that a file came from this workflow:
@@ -74,23 +85,9 @@ There is no code-signing certificate. The Windows updater checks every download 
 gh attestation verify orcavip-windows-setup.exe --repo magi200/orca
 ```
 
-## iPhone and iPad
-
-`orca-ios-unsigned.ipa` has to be signed by a sideload tool such as AltStore or SideStore. Add this source there to be offered new versions:
-
-```
-https://github.com/magi200/orca/releases/latest/download/altstore-source.json
-```
-
-The app needs two App IDs (`io.github.magi200.orca` and `io.github.magi200.orca.ExpoWidgetsTarget`) and the App Groups capability. Push notifications are not available.
-
-### TestFlight (off)
-
-The `testflight` job is skipped until all of these repository secrets exist: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_API_KEY_P8` (base64), `APPLE_TEAM_ID`, `IOS_DIST_CERT_P12` (base64), `IOS_DIST_CERT_PASSWORD`. It needs a paid Apple Developer account in which both App IDs, the group `group.io.github.magi200.orca` assigned to both, and an App Store Connect app already exist. It then uploads after each release.
-
 ## Keeping the schedule alive
 
-GitHub turns off schedules in a public repository after 60 days without activity. Every run checks the age of the last commit here and commits `state/heartbeat` when it is more than 20 days old. If that fails, the issue above opens.
+GitHub turns off schedules in a public repository after 60 days without activity. Every hourly run checks the age of the last commit here and commits `state/heartbeat` when it is more than 20 days old. If that fails, the issue above opens.
 
 ## Undoing this
 

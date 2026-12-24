@@ -144,6 +144,7 @@ jobs:
         run: >-
           pnpm test --maxWorkers=4 src/main/cli src/main/startup src/main/claude/agent-view src/main/web-login
           src/cli/runtime/profile src/cli/orchestration/recovery/runtime-compatibility.test.ts
+          config/scripts/orcad-distribution/template
 
   # Upstream's server lanes, merged for every system except Macs. A release never waits for a Mac.
   server:
