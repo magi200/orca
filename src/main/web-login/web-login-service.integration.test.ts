@@ -20,10 +20,29 @@ import { STATUS_METHODS } from '../runtime/rpc/methods/host-management/status'
 import { PAIRING_METHODS } from '../runtime/rpc/methods/pairing/pairing'
 import { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { WebLoginComputers } from './web-login-computers'
+import type * as WebLoginPassword from './web-login-password'
 import { WebLoginService } from './web-login-service'
 import { cookieOf, createVisitor, PASSWORD, SITE } from './web-login-visitor.test-fixture'
 
 const SECOND_PC = 'env-1'
+
+// Holds a finished password check back, so a test can replace the password while it is under way.
+const passwordCheck = vi.hoisted(() => ({
+  reached: () => {},
+  release: Promise.resolve()
+}))
+vi.mock('./web-login-password', async (importOriginal) => {
+  const original = await importOriginal<typeof WebLoginPassword>()
+  return {
+    ...original,
+    verifyPassword: async (...args: Parameters<typeof original.verifyPassword>) => {
+      const right = await original.verifyPassword(...args)
+      passwordCheck.reached()
+      await passwordCheck.release
+      return right
+    }
+  }
+})
 const cleanups: (() => Promise<void> | void)[] = []
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).toReversed()) {
@@ -135,19 +154,29 @@ it.each([
   async (_name, addresses) => {
     const site = await startSite()
     const browser = await site.enter()
+    // Dials again whenever refused, as an attacker would, until it gives up and sends nothing more.
+    const flood = new Set<Socket>()
+    let dialled = 0
     const dial = (index: number) => {
       const n = index % addresses
-      return site.stall(`198.51.${100 + (n >> 8)}.${n & 255}`)
+      const socket = site.stall(`198.51.${100 + (n >> 8)}.${n & 255}`)
+      dialled += 1
+      flood.add(socket)
+      socket.once('close', () => {
+        flood.delete(socket)
+        if (dialled < 1_500) {
+          dial(index)
+        }
+      })
     }
-    let flood: Socket[] = []
-    cleanups.push(() => flood.forEach((socket) => socket.destroy()))
-    // Dialled again where refused, as an attacker would, until 288 are held or keep being refused.
-    for (let round = 0; round < 6; round++) {
-      flood = Array.from({ length: 288 }, (_, index) =>
-        flood[index]?.destroyed === false ? flood[index] : dial(index)
-      )
-      await new Promise((resolve) => setTimeout(resolve, 200))
+    cleanups.push(() => {
+      dialled = 1_500
+      flood.forEach((socket) => socket.destroy())
+    })
+    for (let index = 0; index < 288; index++) {
+      dial(index)
     }
+    await vi.waitFor(() => expect(dialled).toBe(1_500), { timeout: 5_000 })
 
     const state = await site.send('GET', '/web-login/state', { cookie: browser.cookie })
     expect(state.status).toBe(200)
@@ -155,15 +184,13 @@ it.each([
     await site.connect(browser)
 
     // The flood's sockets stay open but send nothing more.
-    const stoppedAt = performance.now()
     site.nextCode()
-    let status = 0
-    while (status !== 200 && performance.now() - stoppedAt < 9_000) {
-      status = (await site.signIn().catch(() => ({ status: 0 }))).status
-      await new Promise((resolve) => setTimeout(resolve, 200))
-    }
-    expect(status).toBe(200)
+    await vi.waitFor(async () => expect((await site.signIn()).status).toBe(200), {
+      timeout: 9_000,
+      interval: 200
+    })
   },
+  // The late requests are ended by Node's own clock, some seconds after they start.
   25_000
 )
 
@@ -174,44 +201,37 @@ it.each(['password', 'authenticator'] as const)(
     const browser = await site.enter()
     const phone = await site.connect(browser)
     site.nextCode()
-    const signIn = () => site.signIn({}, { 'cf-connecting-ip': '203.0.113.50' })
-    const soon = () => new Promise((resolve) => setTimeout(resolve, 60))
-    let underWay: ReturnType<typeof signIn>
-    if (part === 'password') {
-      // Hashing the new password takes as long as checking the old one, so it starts first.
-      const replaced = site.settings.setPassword('another long password')
-      await soon()
-      underWay = signIn()
-      await replaced
-    } else {
-      underWay = signIn()
-      await soon()
-      await site.replaceAuthenticator()
-    }
+    const checked = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    Object.assign(passwordCheck, { reached: checked.resolve, release: release.promise })
+    const underWay = site.signIn({}, { 'cf-connecting-ip': '203.0.113.50' })
+    await checked.promise
+    await (part === 'password'
+      ? site.settings.setPassword('another long password')
+      : site.replaceAuthenticator())
+    release.resolve()
     expect((await underWay).status).toBe(401)
     await phone.closed
     const state = await site.send('GET', '/web-login/state', { cookie: browser.cookie })
     expect(stateOf(state)).toBeNull()
     expect((await site.settings.view()).sessions).toEqual([])
     expect(site.server.getDeviceRegistry()!.listDevices()).toEqual([])
-  },
-  20_000
+  }
 )
 
 it('drops a request that arrives together with another browser’s device key', async () => {
   const site = await startSite()
   const [first, second] = [await site.enter(), await site.enter()]
-  const request = { id: 'req-1', method: 'status.get', deviceToken: second.deviceToken }
+  const request = { id: 'stolen', method: 'status.get', deviceToken: second.deviceToken }
   const phone = await site.openPhone(first.cookie)
   phone.packet({ type: 'e2ee_auth', deviceToken: second.deviceToken }, request)
   await phone.closed
-  await new Promise((resolve) => setTimeout(resolve, 100))
-  expect(site.handled).toEqual([])
 
   const own = await site.openPhone(second.cookie)
-  own.packet({ type: 'e2ee_auth', deviceToken: second.deviceToken }, request)
+  own.packet({ type: 'e2ee_auth', deviceToken: second.deviceToken }, { ...request, id: 'own' })
   await own.next()
-  expect(await own.next()).toMatchObject({ id: 'req-1', ok: true })
+  expect(await own.next()).toMatchObject({ id: 'own', ok: true })
+  expect(site.handled).toEqual(['own'])
 })
 
 function relayTo(pairing: PairingOffer): MobileDesktopRelayHosts {
@@ -282,15 +302,17 @@ it('relays a web browser only to ticked PCs, and a paired phone to any', async (
   await site.settings.configure({ offeredComputers: [] })
   expect(await ask('unticked-again')).toMatchObject(refused)
   await vi.waitFor(() => expect(relayed()).toBe(1))
-}, 20_000)
+})
 
 it('takes back a device made on a PC that was unticked meanwhile, and names a PC it can no longer tell', async () => {
   const removed: string[] = []
+  const asked = Promise.withResolvers<void>()
   const made = Promise.withResolvers<void>()
   let paired = true
   let deviceId = 'late'
   const site = await startSite({
     createDevice: async () => {
+      asked.resolve()
       await made.promise
       return { deviceId, deviceToken: 'token', publicKeyB64: '' }
     },
@@ -310,7 +332,7 @@ it('takes back a device made on a PC that was unticked meanwhile, and names a PC
       { cookie: browser.cookie }
     )
   const linking = link()
-  await new Promise((resolve) => setTimeout(resolve, 100))
+  await asked.promise
   await settings.configure({ offeredComputers: [] })
   made.resolve()
   expect((await linking.catch(() => ({ status: 0 }))).status).not.toBe(200)
