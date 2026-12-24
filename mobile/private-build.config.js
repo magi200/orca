@@ -10,6 +10,6 @@ module.exports = (config) => ({
     ...config.ios,
     bundleIdentifier: BUNDLE_ID,
     buildNumber: process.env.ORCA_IOS_BUILD_NUMBER || '1',
-    infoPlist: { ...config.ios?.infoPlist, CFBundleDisplayName: 'OrcaVIP' }
+    infoPlist: { ...config.ios?.infoPlist, CFBundleDisplayName: 'My Orca' }
   }
 })

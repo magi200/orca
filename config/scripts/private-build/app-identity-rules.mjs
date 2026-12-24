@@ -301,6 +301,11 @@ export function getRegisteredLauncherPath(
     `'resources', 'agent-bin', 'orca.exe'`
   ),
   at(
+    'config/scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs',
+    `'# Orca CLI'`,
+    `'# ${product} CLI'`
+  ),
+  at(
     'config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs',
     '<title>Orca</title>',
     `<title>${product}</title>`

@@ -18,7 +18,7 @@ import {
 } from './web-login-store'
 import { createTotpSecret, matchTotpStep, totpUri } from './web-login-totp'
 
-const APP_NAME = 'OrcaVIP'
+const APP_NAME = 'My Orca'
 const LISTENER_FIELDS = ['enabled', 'port', 'publicUrl', 'front', 'offeredComputers'] as const
 
 type WebLoginComputerRow = Awaited<ReturnType<WebLoginComputers['list']>>[number]

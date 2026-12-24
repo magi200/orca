@@ -123,7 +123,7 @@ describe('DialogContent initial focus-ring suppression', () => {
           onBlurCapture={onBlurCapture}
         >
           <DialogHeader>
-            <DialogTitle>Update OrcaVIP first?</DialogTitle>
+            <DialogTitle>Update Orca first?</DialogTitle>
             <DialogDescription>New version is out.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
