@@ -1,4 +1,10 @@
 import { compareAppVersions, isValidAppVersion } from '../../app-lifecycle/identity/app-version'
+import { upstreamVersionOf } from '../../app-lifecycle/identity/private-revision'
+
+/** Servers get upstream's releases, so a private revision on either side is no difference. */
+function compareUpstreamVersions(left: string, right: string): number {
+  return compareAppVersions(upstreamVersionOf(left), upstreamVersionOf(right))
+}
 
 /** Whether the remote host runs an older Orca version than this client. */
 export function isRemoteServerOlderThanClientVersion(
@@ -12,7 +18,7 @@ export function isRemoteServerOlderThanClientVersion(
     localVersion !== null &&
     isValidAppVersion(currentVersion) &&
     isValidAppVersion(localVersion) &&
-    compareAppVersions(currentVersion, localVersion) < 0
+    compareUpstreamVersions(currentVersion, localVersion) < 0
   )
 }
 
@@ -26,7 +32,7 @@ export function getRemoteServerNewerThanClientVersion(entry: {
     clientVersion &&
     isValidAppVersion(currentVersion) &&
     isValidAppVersion(clientVersion) &&
-    compareAppVersions(currentVersion, clientVersion) > 0
+    compareUpstreamVersions(currentVersion, clientVersion) > 0
     ? clientVersion
     : null
 }
