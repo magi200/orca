@@ -136,6 +136,7 @@ export function closeMobileNativeChatEditInputs(
   const target = typeof to === 'string' ? mobileNativeChatDraftDestination(to) : to
   if (target?.active) {
     updateMobileNativeChatDraftInputs(target, (current) => ({
+      ...current,
       images: [
         ...current.images,
         ...input.images.filter(

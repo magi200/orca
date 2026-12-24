@@ -5,9 +5,12 @@ import {
   MOBILE_WEB_PAGE_VERSION_CLEARS_PANE_INTENT,
   MOBILE_WEB_PAGE_VERSION_OPENS_TARGETS
 } from '../../transport/web-bundle/mobile-web-bundle-compat'
+import type { HostStatusReply } from '../../transport/hosts/host-status-reply-schema'
 import { acceptsWorkspacePeerHref } from '../bridge/page-lifecycle/workspace-peer-route-support'
 import { BRIDGE_MAX_ROUTE_PARAM_CHARS } from '../bridge/protocol/bridge-caps'
 import type { BridgeInitRoute } from '../bridge/protocol/bridge-init-route'
+import { useOlderPageHomeChat } from './use-older-page-home-chat'
+import type { HomeChatWriteCheck } from '../host-bridge/bridge-host-verdict-hold'
 import {
   BRIDGE_OPEN_INTENT_ROUTE_PARAM,
   BRIDGE_OPEN_ROUTE_PARAM,
@@ -33,13 +36,19 @@ export function stripOpenIntentParam(href: string): string {
 // as it would hand back a route it doesn't serve. A document that replaces a lost one (renderer loss, retry) reopens where its page last was.
 export function usePageOpenTarget(args: {
   route: BridgeInitRoute
+  hostId: string
   sessionId: string | null
   pageVersion: number | null
+  hostStatus: HostStatusReply | null
   isFocused: () => boolean
   openNatively: (href: string) => void
   onRouteParamClear?: (param: BridgeClearableRouteParam, value: string) => void
 }): {
   pageRoute: BridgeInitRoute
+  /** The shell is confirming the Home Chat for an older page: nobody may use the page until then. */
+  held: boolean
+  hostStatus: HostStatusReply | null
+  homeChatCheck: HomeChatWriteCheck
   recordLocation: (href: string) => void
   onRouteParamClear: (param: BridgeClearableRouteParam, value: string) => void
 } {
@@ -108,17 +117,11 @@ export function usePageOpenTarget(args: {
     }
   }, [dropOpenIntent, requestedOpenIntent])
 
-  return {
-    pageRoute,
-    recordLocation: (rawHref) => {
-      const href = stripOpenIntentParam(rawHref)
-      recordPageSession(href)
-      if (sessionId !== null) {
-        setLocated((current) =>
-          current?.sessionId === sessionId && current.href === href ? current : { sessionId, href }
-        )
-      }
-    },
+  const homeChat = useOlderPageHomeChat({
+    route: pageRoute,
+    hostId: args.hostId,
+    pageVersion,
+    hostStatus: args.hostStatus,
     onRouteParamClear: (param, value) => {
       // Any `open` the page took, restored or tapped since, is newer than the place to restore.
       if (param === BRIDGE_OPEN_ROUTE_PARAM) {
@@ -138,5 +141,22 @@ export function usePageOpenTarget(args: {
       }
       args.onRouteParamClear?.(param, value)
     }
+  })
+
+  return {
+    pageRoute: homeChat.route,
+    held: homeChat.held,
+    homeChatCheck: homeChat.check,
+    hostStatus: homeChat.hostStatus,
+    recordLocation: (rawHref) => {
+      const href = stripOpenIntentParam(rawHref)
+      recordPageSession(href)
+      if (sessionId !== null) {
+        setLocated((current) =>
+          current?.sessionId === sessionId && current.href === href ? current : { sessionId, href }
+        )
+      }
+    },
+    onRouteParamClear: homeChat.onRouteParamClear
   }
 }
