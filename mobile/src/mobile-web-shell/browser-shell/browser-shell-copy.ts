@@ -47,6 +47,10 @@ const COPY = {
   startFailed: ['Orca couldn’t open this screen.', 'Orca không mở được màn hình này.']
 } as const
 
+export function inBrowserLanguage([en, vi]: readonly [string, string]): string {
+  return /^vi\b/i.test(navigator.language) ? vi : en
+}
+
 export function browserShellCopy(key: keyof typeof COPY): string {
-  return COPY[key][/^vi\b/i.test(navigator.language) ? 1 : 0]
+  return inBrowserLanguage(COPY[key])
 }

@@ -10,20 +10,33 @@ padding:calc(env(safe-area-inset-top) + 32px) calc(env(safe-area-inset-right) + 
 .orca-shell-panel p{margin:0;color:#a1a1a1}
 .orca-shell-panel [role=alert]{color:#ff8080}
 .orca-shell-panel textarea,.orca-shell-panel button{font:inherit;border-radius:10px;padding:12px 14px;min-height:46px;width:100%;box-sizing:border-box}
+.orca-shell-panel form{display:flex;flex-direction:column;gap:14px;margin:0}
+.orca-shell-panel label{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.orca-shell-panel input{font:inherit;font-size:16px;border-radius:10px;padding:12px 14px;min-height:46px;width:100%;box-sizing:border-box;background:#171717;color:#fafafa;border:1px solid #737373}
+.orca-shell-panel h2{font-size:14px;font-weight:600;margin:10px 0 0;color:#a1a1a1}
+.orca-shell-panel a.button{display:block;box-sizing:border-box;text-align:center;text-decoration:none;border-radius:10px;padding:12px 14px;background:#fafafa;color:#0a0a0a;font-weight:600}
+.orca-shell-panel button[aria-current]{border-color:currentColor;font-weight:600}
 .orca-shell-panel textarea{background:#171717;color:#fafafa;border:1px solid #737373;resize:none;height:88px}
 .orca-shell-panel button{border:1px solid transparent;background:#262626;color:#fafafa;cursor:pointer}
 .orca-shell-panel button.primary{background:#fafafa;color:#0a0a0a;font-weight:600}
 .orca-shell-panel button:disabled{opacity:.5}
 .orca-shell-panel :focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
 @media (prefers-color-scheme:light){.orca-shell-panel{background:#fff;color:#0a0a0a}.orca-shell-panel p{color:#525252}
-.orca-shell-panel [role=alert]{color:#b91c1c}.orca-shell-panel textarea{background:#fff;color:#0a0a0a}
+.orca-shell-panel [role=alert]{color:#b91c1c}.orca-shell-panel form{display:flex;flex-direction:column;gap:14px;margin:0}
+.orca-shell-panel label{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.orca-shell-panel input{font:inherit;font-size:16px;border-radius:10px;padding:12px 14px;min-height:46px;width:100%;box-sizing:border-box;background:#171717;color:#fafafa;border:1px solid #737373}
+.orca-shell-panel h2{font-size:14px;font-weight:600;margin:10px 0 0;color:#a1a1a1}
+.orca-shell-panel a.button{display:block;box-sizing:border-box;text-align:center;text-decoration:none;border-radius:10px;padding:12px 14px;background:#fafafa;color:#0a0a0a;font-weight:600}
+.orca-shell-panel button[aria-current]{border-color:currentColor;font-weight:600}
+.orca-shell-panel textarea{background:#fff;color:#0a0a0a}
+.orca-shell-panel input{background:#fff;color:#0a0a0a}.orca-shell-panel h2{color:#525252}.orca-shell-panel a.button{background:#171717;color:#fff}
 .orca-shell-panel button{background:#f0f0f0;color:#0a0a0a}.orca-shell-panel button.primary{background:#171717;color:#fff}}
 `
 
-type Panel = { body: HTMLElement; close: () => void }
+export type Panel = { body: HTMLElement; close: () => void }
 
 // Plain DOM: these show before a connection exists, when React's page cannot mount.
-function openPanel(title: string): Panel {
+export function openPanel(title: string): Panel {
   document.querySelector('.orca-shell-panel')?.remove()
   const root = document.createElement('div')
   root.className = 'orca-shell-panel'
@@ -41,14 +54,14 @@ function openPanel(title: string): Panel {
   return { body, close: () => root.remove() }
 }
 
-function text(panel: Panel, value: string): HTMLElement {
+export function text(panel: Panel, value: string): HTMLElement {
   const line = document.createElement('p')
   line.textContent = value
   panel.body.append(line)
   return line
 }
 
-function button(panel: Panel, label: string, primary: boolean, press: () => void) {
+export function button(panel: Panel, label: string, primary: boolean, press: () => void) {
   const element = document.createElement('button')
   element.type = 'button'
   element.textContent = label
