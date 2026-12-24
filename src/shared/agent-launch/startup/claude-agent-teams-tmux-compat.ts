@@ -4,7 +4,7 @@ import { quoteStartupArg } from './tui-agent-startup-shell'
 
 export type ClaudeAgentTeamsMode = 'off' | 'in-process' | 'native-panes-shim'
 
-/** Where Orca's agent-teams launch points its synthetic TMUX; no tmux server listens there. */
+/** Where OrcaVIP's agent-teams launch points its synthetic TMUX; no tmux server listens there. */
 export const CLAUDE_AGENT_TEAMS_TMUX_DIR = '/tmp/orca-claude-agent-teams/'
 
 export type ParsedTmuxCommand = {
@@ -108,7 +108,7 @@ export function tmuxValue(parsed: ParsedTmuxArgs, flag: string): string | undefi
 const TMUX_ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
 const RESERVED_TMUX_ENV_KEYS = new Set(['TMUX', 'TMUX_PANE', 'PATH'])
 
-/** Parses repeated tmux `-e KEY=VALUE` flags while protecting Orca's shim wiring keys. */
+/** Parses repeated tmux `-e KEY=VALUE` flags while protecting OrcaVIP's shim wiring keys. */
 export function parseTmuxEnvOverrides(
   entries: readonly string[] | undefined
 ): Record<string, string> {

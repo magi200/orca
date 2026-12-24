@@ -438,8 +438,8 @@ describe('BackendPortRpc call waiting over real paired MessagePorts', () => {
       expect(pair.client.waitingCount).toBe(2)
       const heldResults = Promise.allSettled([...held, extraHeld])
       pair.client.close()
-      await expect(closeWaiter1).rejects.toThrow(/Orca disconnected/)
-      await expect(closeWaiter2).rejects.toThrow(/Orca disconnected/)
+      await expect(closeWaiter1).rejects.toThrow(/OrcaVIP disconnected/)
+      await expect(closeWaiter2).rejects.toThrow(/OrcaVIP disconnected/)
       expect(pair.client.waitingCount).toBe(0)
       expect(pair.client.pendingCount).toBe(0)
       await heldResults
@@ -491,7 +491,7 @@ describe('BackendPortRpc call waiting over real paired MessagePorts', () => {
 
       throwOnAck = true
       releases.shift()!()
-      await expect(second).rejects.toThrow(/Orca disconnected/)
+      await expect(second).rejects.toThrow(/OrcaVIP disconnected/)
     } finally {
       pair.close()
     }

@@ -2,7 +2,7 @@
 import type { Translate } from '@/i18n/use-translate'
 import { HOST_COPY } from '../../../../shared/host-copy/host-copy'
 
-/** An Orca account sign-in failure in the UI language; null for any other code or a
+/** An OrcaVIP account sign-in failure in the UI language; null for any other code or a
  *  message missing its parameters, so the caller shows the host's English. */
 export function orcaAccountRefusalText(
   code: string,

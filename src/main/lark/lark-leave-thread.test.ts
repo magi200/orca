@@ -362,7 +362,7 @@ describe('LarkHostService leave-thread end-to-end', () => {
     })
     await store.flushPendingOrThrowAsync()
 
-    // 2) Daniel asks Scout to leave this thread -> RPC succeeds and Orca posts THREAD_LEFT_LINE.
+    // 2) Daniel asks Scout to leave this thread -> RPC succeeds and OrcaVIP posts THREAD_LEFT_LINE.
     const TURN_ID = 10_001
     journalState.items = [
       {

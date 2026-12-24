@@ -15,16 +15,16 @@ export abstract class AgentHookServerRuntimeEnv extends AgentHookServerIngestRem
       return {}
     }
     const env: Record<string, string> = {
-      ORCA_AGENT_HOOK_PORT: String(this.port),
-      ORCA_AGENT_HOOK_TOKEN: this.token,
-      ORCA_AGENT_HOOK_ENV: this.env,
-      ORCA_AGENT_HOOK_VERSION: ORCA_HOOK_PROTOCOL_VERSION,
-      ORCA_AGENT_HOOK_OPENCODE_TUI: '1',
-      ORCA_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT
+      ORCAVIP_AGENT_HOOK_PORT: String(this.port),
+      ORCAVIP_AGENT_HOOK_TOKEN: this.token,
+      ORCAVIP_AGENT_HOOK_ENV: this.env,
+      ORCAVIP_AGENT_HOOK_VERSION: ORCA_HOOK_PROTOCOL_VERSION,
+      ORCAVIP_AGENT_HOOK_OPENCODE_TUI: '1',
+      ORCAVIP_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT
     }
     // Hooks read the endpoint on invocation; dev instances must not steal each other's hooks.
     if (this.endpointFileWritten && this.endpointFilePathCache) {
-      env.ORCA_AGENT_HOOK_ENDPOINT = this.endpointFilePathCache
+      env.ORCAVIP_AGENT_HOOK_ENDPOINT = this.endpointFilePathCache
     }
     return env
   }
@@ -56,8 +56,8 @@ export abstract class AgentHookServerRuntimeEnv extends AgentHookServerIngestRem
   protected configureEndpointPaths(userDataPath: string, endpointNamespace?: string): void {
     // Dev endpoints are per instance; packaged endpoints stay stable for PTY reconnect.
     this.endpointDir = endpointNamespace
-      ? join(userDataPath, 'agent-hooks', endpointNamespace)
-      : join(userDataPath, 'agent-hooks')
+      ? join(userDataPath, 'orcavip-hooks', endpointNamespace)
+      : join(userDataPath, 'orcavip-hooks')
     this.endpointFilePathCache = join(this.endpointDir, getEndpointFileName())
     this.setStatusFilePath(join(this.endpointDir, 'last-status.json'))
   }
