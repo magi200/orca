@@ -28,7 +28,7 @@ it('imports the state-indexed rollout segment, falling back to the thread-named 
     vi.stubEnv('HOME', join(home, 'user'))
     vi.stubEnv('USERPROFILE', join(home, 'user'))
     vi.stubEnv('CODEX_HOME', '')
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(home, 'user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(home, 'user-data'))
     const ancestor = join(store, '2026', '10', '29', `rollout-2026-10-29T16-06-51-${THREAD}.jsonl`)
     const leaf = join(
       store,

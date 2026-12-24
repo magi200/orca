@@ -37,7 +37,7 @@ export function getJcodeManagedScriptPath(): string {
 }
 
 export function getSharedJcodeScriptPath(scriptFileName: string): string {
-  return join(homedir(), '.orcavip', 'orcavip-hooks', scriptFileName)
+  return join(homedir(), '.orca', 'agent-hooks', scriptFileName)
 }
 
 // jcode tokenizes commands before direct execution; quote paths to preserve Windows separators and spaces.
@@ -54,6 +54,6 @@ export function getJcodeRemoteManagedCommand(scriptPath: string): string {
 // Normalize Windows separators before matching the managed script.
 export function isJcodeManagedCommand(command: string | null | undefined): boolean {
   return (
-    typeof command === 'string' && command.replaceAll('\\', '/').includes('orcavip-hooks/jcode-hook')
+    typeof command === 'string' && command.replaceAll('\\', '/').includes('agent-hooks/jcode-hook')
   )
 }

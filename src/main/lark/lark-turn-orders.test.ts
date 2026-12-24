@@ -24,7 +24,7 @@ function randomFrom(seed: number): () => number {
   }
 }
 
-/** A chat as OrcaVIP runs it: a message joins the running turn or waits, and turns run one at a time. */
+/** A chat as Orca runs it: a message joins the running turn or waits, and turns run one at a time. */
 function simulate(world: World, name: string, seed: number, sound: () => boolean) {
   const next = randomFrom(seed)
   const chance = (p: number) => next() < p

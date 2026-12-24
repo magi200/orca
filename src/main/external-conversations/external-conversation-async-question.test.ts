@@ -524,7 +524,7 @@ describe('non-blocking async question state rule', () => {
     })
   })
 
-  it('closes the open question as closed (not answered in OrcaVIP) on typed message, /clear, and Skip', async () => {
+  it('closes the open question as closed (not answered in Orca) on typed message, /clear, and Skip', async () => {
     for (const close of [
       (r: ReturnType<typeof createRig>) => r.deliverHumanMessage('Blue please'),
       (r: ReturnType<typeof createRig>) => r.clearChat(),
@@ -655,9 +655,9 @@ describe('non-blocking async question state rule', () => {
     expect(await r.seam.answer(r.host, THREAD, 'ask-err-1', '1')).toEqual({ outcome: 'accepted' })
   })
 
-  it('does not show an OrcaVIP-typed turn question on a non-bot link (S1)', async () => {
+  it('does not show an Orca-typed turn question on a non-bot link (S1)', async () => {
     const r = (active = createRig({ bot: undefined }))
-    r.deliverHumanMessage('Typed directly in OrcaVIP')
+    r.deliverHumanMessage('Typed directly in Orca')
     r.ask('ask-unheard-1', [{ title: 'Pick a color?', options: ['Red', 'Blue'] }])
     await r.flush()
 

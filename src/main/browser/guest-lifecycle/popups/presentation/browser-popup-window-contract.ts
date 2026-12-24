@@ -6,7 +6,7 @@ export type PopupChildWindowOptions = Electron.BrowserWindowConstructorOptions &
   loadInitialUrl?: boolean
   // Referrer when main loads a noopener GET popup directly without CreateNewWindow.
   initialLoadOptions?: Electron.LoadURLOptions
-  // An agent's input opened it: create hidden, shown once the user is in OrcaVIP so it never takes focus.
+  // An agent's input opened it: create hidden, shown once the user is in Orca so it never takes focus.
   showWhenAppActive?: boolean
   // Places the popup on this page's display; the OS would pick the primary one.
   openerPage?: Electron.WebContents

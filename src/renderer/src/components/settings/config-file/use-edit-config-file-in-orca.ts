@@ -7,7 +7,7 @@ import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'
 import { revealFloatingWorkspacePanel } from '../../floating-terminal/workspace/floating-workspace-panel-reveal'
 
-/** Opens one of OrcaVIP's own config files in the floating workspace. `prepare` makes sure it exists. */
+/** Opens one of Orca's own config files in the floating workspace. `prepare` makes sure it exists. */
 export function useEditConfigFileInOrca(): (
   fileName: string,
   prepare: () => Promise<string | null>
