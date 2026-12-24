@@ -97,7 +97,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
         "import { writeFileSync } from 'node:fs'",
         'if (process.env.TEST_MARKER) writeFileSync(process.env.TEST_MARKER, "ran")',
         'process.stdout.write(JSON.stringify({',
-        '  userData: process.env.ORCAVIP_USER_DATA_PATH,',
+        '  userData: process.env.ORCA_USER_DATA_PATH,',
         '  repoRoot: process.env.ORCA_DEV_REPO_ROOT',
         '}))'
       ].join('\n')
@@ -142,7 +142,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     const sameCheckoutEnv = {
       ...homeEnv,
       ORCA_DEV_REPO_ROOT: symlinkToA,
-      ORCAVIP_USER_DATA_PATH: sessionProfile,
+      ORCA_USER_DATA_PATH: sessionProfile,
       ORCA_DEV_USER_DATA_PATH: sessionProfile
     }
     expect(resolveDevCliUserDataPath({ repoRoot: checkoutA.dir, env: sameCheckoutEnv })).toBe(
@@ -152,7 +152,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     const otherCheckoutEnv = {
       ...homeEnv,
       ORCA_DEV_REPO_ROOT: checkoutA.dir,
-      ORCAVIP_USER_DATA_PATH: sessionProfile,
+      ORCA_USER_DATA_PATH: sessionProfile,
       ORCA_DEV_USER_DATA_PATH: `${sessionProfile}${path.sep}`
     }
     const resolvedB = resolveDevCliUserDataPath({
@@ -173,7 +173,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
       ...homeEnv,
       ORCA_DEV_REPO_ROOT: checkoutA.dir,
       ORCA_DEV_BRANCH: 'feat/test',
-      ORCAVIP_USER_DATA_PATH: wtProfile,
+      ORCA_USER_DATA_PATH: wtProfile,
       ORCA_DEV_USER_DATA_PATH: wtProfile
     }
     dropInheritedDevInstanceEnv(sameCheckoutEnv, checkoutA.dir, { mode: 'shared' })
@@ -200,7 +200,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     const explicitBoth = path.join(root, 'explicit-outside-session')
     const outsideSessionEnv = {
       ...homeEnv,
-      ORCAVIP_USER_DATA_PATH: explicitBoth,
+      ORCA_USER_DATA_PATH: explicitBoth,
       ORCA_DEV_USER_DATA_PATH: explicitBoth,
       ORCA_DEV_PROFILE: 'shared'
     }
@@ -220,7 +220,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
         ...homeEnv,
         ORCA_DEV_CLI_ENTRY_PATH: stubCli,
         ORCA_DEV_REPO_ROOT: checkoutA.dir,
-        ORCAVIP_USER_DATA_PATH: wtProfile,
+        ORCA_USER_DATA_PATH: wtProfile,
         ORCA_DEV_USER_DATA_PATH: wtProfile,
         ORCA_DEV_PROFILE: 'shared',
         ORCA_APP_EXECUTABLE: path.join(root, 'Electron')
@@ -240,7 +240,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
         ORCA_DEV_CLI_ENTRY_PATH: stubCli,
         TEST_MARKER: stubMarker,
         ORCA_DEV_REPO_ROOT: checkoutA.dir,
-        ORCAVIP_USER_DATA_PATH: wtProfile,
+        ORCA_USER_DATA_PATH: wtProfile,
         ORCA_DEV_USER_DATA_PATH: wtProfile,
         ORCA_DEV_PROFILE: 'bogus',
         ORCA_APP_EXECUTABLE: path.join(root, 'Electron')
@@ -273,7 +273,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
       ...homeEnv,
       ORCA_DEV_CLI_ENTRY_PATH: stubCli,
       ORCA_DEV_REPO_ROOT: exportedFromA.repoRoot,
-      ORCAVIP_USER_DATA_PATH: serveProfile,
+      ORCA_USER_DATA_PATH: serveProfile,
       ORCA_DEV_USER_DATA_PATH: serveProfile,
       ORCA_APP_EXECUTABLE: path.join(root, 'Electron')
     }
@@ -326,7 +326,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
       env: {
         ...runnerBaseEnv,
         ORCA_DEV_REPO_ROOT: canonicalProjectDir,
-        ORCAVIP_USER_DATA_PATH: wtProfile,
+        ORCA_USER_DATA_PATH: wtProfile,
         ORCA_DEV_USER_DATA_PATH: wtProfile
       },
       encoding: 'utf8'
@@ -360,7 +360,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
       env: {
         ...runnerBaseEnv,
         ORCA_DEV_REPO_ROOT: projectSymlink,
-        ORCAVIP_USER_DATA_PATH: wtProfile,
+        ORCA_USER_DATA_PATH: wtProfile,
         ORCA_DEV_USER_DATA_PATH: wtProfile
       },
       encoding: 'utf8'
@@ -376,7 +376,7 @@ describe('dev-instance-isolation path equality and profile precedence', { timeou
     const explicitRunner = spawnSync(nodeExecutable, [runnerPath, '--help'], {
       env: {
         ...runnerBaseEnv,
-        ORCAVIP_USER_DATA_PATH: explicitProfile,
+        ORCA_USER_DATA_PATH: explicitProfile,
         ORCA_DEV_USER_DATA_PATH: explicitProfile
       },
       encoding: 'utf8'

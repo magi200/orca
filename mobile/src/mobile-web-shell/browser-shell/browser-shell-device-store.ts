@@ -4,6 +4,10 @@ import { DEVICE_STORE_MAX_VALUE_LENGTH } from '../../device-store/device-store-v
 const DB_NAME = 'orca.mobileWeb'
 const STORE = 'rows'
 const MAX_CACHE_ROWS = 200
+// After a sign-out nothing may open the store again: screens still on show would write into the new one.
+let erased = false
+// Nor may a removed computer's: a save still on its way would bring its text back.
+const removedHosts = new Set<string>()
 
 function settled<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -20,16 +24,24 @@ function committed(transaction: IDBTransaction): Promise<void> {
 }
 
 /** Keeps drafts and last-seen screens, so iOS closing the web app in the background loses neither. */
-export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'write'> {
+export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'write' | 'wipeHost'> {
   let opened: Promise<IDBDatabase> | null = null
   const database = () => {
     opened ??= (async () => {
+      if (erased) {
+        throw new Error('signed out')
+      }
       const request = indexedDB.open(DB_NAME, 1)
       request.onupgradeneeded = () => request.result.createObjectStore(STORE)
       const db = await settled(request)
       // iOS drops connections of a suspended app; the next call opens another.
       db.onclose = () => {
         opened = null
+      }
+      // Erasing waits for every open connection.
+      db.onversionchange = () => {
+        opened = null
+        db.close()
       }
       return db
     })().catch((error: unknown) => {
@@ -59,7 +71,11 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
         return { written: false, refusal: 'too-large' }
       }
       try {
-        const transaction = (await database()).transaction(STORE, 'readwrite')
+        const db = await database()
+        if (erased || removedHosts.has(hostId)) {
+          return { written: false, refusal: 'unavailable' }
+        }
+        const transaction = db.transaction(STORE, 'readwrite')
         const rows = transaction.objectStore(STORE)
         const done = committed(transaction)
         if (table === 'cache') {
@@ -89,14 +105,70 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
         opened = null
         return { written: false, refusal: 'unavailable' }
       }
+    },
+    wipeHost: async (hostId, tables = ['cache', 'draft']) => {
+      const transaction = (await database()).transaction(STORE, 'readwrite')
+      const done = committed(transaction)
+      for (const table of tables) {
+        transaction
+          .objectStore(STORE)
+          .delete(IDBKeyRange.bound([table, hostId], [table, hostId, []]))
+      }
+      await done
     }
   }
 }
 
-export function eraseBrowserShellDeviceStore(): void {
+/** Clears the rows `drop` picks, or all of them. Settles once they are gone, or at once where storage is off. */
+async function clearRows(drop?: (key: IDBValidKey) => boolean): Promise<void> {
   try {
-    indexedDB.deleteDatabase(DB_NAME)
-  } catch {
-    // Storage is off; nothing was kept.
+    const request = indexedDB.open(DB_NAME, 1)
+    request.onupgradeneeded = () => request.result.createObjectStore(STORE)
+    const db = await settled(request)
+    try {
+      const transaction = db.transaction(STORE, 'readwrite')
+      const done = committed(transaction)
+      const rows = transaction.objectStore(STORE)
+      if (drop) {
+        for (const key of await settled(rows.getAllKeys())) {
+          if (drop(key)) {
+            rows.delete(key)
+          }
+        }
+      } else {
+        rows.clear()
+      }
+      await done
+    } finally {
+      db.close()
+    }
+  } catch (error) {
+    console.warn('[browser-shell] saved rows could not be erased', error)
   }
+}
+
+/** `final` when the page is about to leave, so nothing still on show can save again. */
+export function eraseBrowserShellDeviceStore(final: boolean): Promise<void> {
+  erased ||= final
+  return clearRows()
+}
+
+/** Another computer's rows and what the others kept about it; `caches` drops every saved screen too. */
+export function eraseBrowserShellDeviceRowsOf(
+  hostId: string,
+  computer: string | null,
+  caches: boolean
+): Promise<void> {
+  removedHosts.add(hostId)
+  return clearRows(
+    (key) =>
+      Array.isArray(key) &&
+      (key[1] === hostId ||
+        (caches && key[0] === 'cache') ||
+        (computer !== null && String(key[2]).includes(computer)))
+  )
+}
+
+export function keepBrowserShellDeviceRowsOf(hostId: string): void {
+  removedHosts.delete(hostId)
 }

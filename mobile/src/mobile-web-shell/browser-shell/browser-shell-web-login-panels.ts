@@ -1,10 +1,5 @@
-import type {
-  WebLoginErrorCode,
-  WebLoginPublicState
-} from '../../../../src/shared/web-login/web-login-contract'
-import { browserShellCopy } from './browser-shell-copy'
+import type { WebLoginErrorCode } from '../../../../src/shared/web-login/web-login-contract'
 import { button, openPanel, text, type Panel } from './browser-shell-panel'
-import type { PushOutcome } from './browser-shell-push'
 import { webLoginCopy } from './browser-shell-web-login-copy'
 
 export type SignInFields = { name: string; password: string; code: string }
@@ -43,17 +38,19 @@ export function showSignInPanel(
 ): void {
   const panel = openPanel(webLoginCopy('signInTitle'))
   const form = document.createElement('form')
+  const fields = document.createElement('fieldset')
+  form.append(fields)
   panel.body.append(form)
-  const name = field(form, webLoginCopy('name'), (input) => {
+  const name = field(fields, webLoginCopy('name'), (input) => {
     input.name = 'username'
     input.autocomplete = 'username'
   })
-  const password = field(form, webLoginCopy('password'), (input) => {
+  const password = field(fields, webLoginCopy('password'), (input) => {
     input.type = 'password'
     input.name = 'password'
     input.autocomplete = 'current-password'
   })
-  const code = field(form, webLoginCopy('code'), (input) => {
+  const code = field(fields, webLoginCopy('code'), (input) => {
     input.name = 'code'
     input.inputMode = 'numeric'
     input.autocomplete = 'one-time-code'
@@ -94,88 +91,4 @@ export function showChoicePanel(
     })
   }
   return panel
-}
-
-export type ComputersPanelOptions = {
-  session: NonNullable<WebLoginPublicState['session']>
-  /** The PC on screen; null for the one that serves the page. */
-  current: string | null
-  open: (computer: string | null) => void
-  pushAvailable: boolean
-  turnPushOn: () => Promise<PushOutcome>
-  turnPushOff: () => Promise<boolean>
-  signOut: () => Promise<boolean>
-}
-
-/** The web app's front room: which PC to use, notifications, and signing out. */
-export function showComputersPanel(options: ComputersPanelOptions): void {
-  const { session, current } = options
-  const panel = openPanel('OrcaVIP')
-  section(panel, webLoginCopy('computers'))
-  for (const { id, name } of [{ id: null, name: session.computerName }, ...session.computers]) {
-    const isCurrent = id === current
-    const entry = button(
-      panel,
-      isCurrent ? `${name} — ${webLoginCopy('thisComputer')}` : name,
-      false,
-      () => (isCurrent ? panel.close() : options.open(id))
-    )
-    if (isCurrent) {
-      entry.setAttribute('aria-current', 'true')
-    }
-  }
-  section(panel, webLoginCopy('notifications'))
-  if (options.pushAvailable) {
-    pushControl(panel, session.pushOn, options)
-  } else {
-    text(panel, webLoginCopy('pushNeedsHome'))
-  }
-  section(panel, webLoginCopy('thisDevice'))
-  text(panel, session.deviceName)
-  button(panel, browserShellCopy('reload'), false, () => window.location.reload())
-  const problem = text(panel, '')
-  problem.setAttribute('role', 'alert')
-  const leave = button(panel, webLoginCopy('signOut'), false, () => {
-    leave.disabled = true
-    void options.signOut().then((done) => {
-      if (!done) {
-        problem.textContent = webLoginCopy('signOutFailed')
-        leave.disabled = false
-      }
-    })
-  })
-  button(panel, browserShellCopy('close'), true, panel.close)
-}
-
-function section(panel: Panel, title: string): void {
-  const heading = document.createElement('h2')
-  heading.textContent = title
-  panel.body.append(heading)
-}
-
-function pushControl(panel: Panel, initiallyOn: boolean, options: ComputersPanelOptions): void {
-  let on = initiallyOn
-  const status = text(panel, on ? webLoginCopy('pushIsOn') : '')
-  status.setAttribute('role', 'status')
-  const label = () => webLoginCopy(on ? 'pushOff' : 'pushOn')
-  const toggle = button(panel, label(), false, () => {
-    toggle.disabled = true
-    const change = on
-      ? options.turnPushOff().then((done): PushOutcome | 'off' => (done ? 'off' : 'failed'))
-      : options.turnPushOn()
-    void change.then((outcome) => {
-      if (outcome === 'on' || outcome === 'off') {
-        on = outcome === 'on'
-        options.session.pushOn = on
-      }
-      status.textContent =
-        outcome === 'off'
-          ? ''
-          : webLoginCopy(
-              outcome === 'on' ? 'pushIsOn' : outcome === 'blocked' ? 'pushBlocked' : 'pushFailed'
-            )
-      toggle.textContent = label()
-      toggle.disabled = false
-    })
-  })
 }

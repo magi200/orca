@@ -80,7 +80,7 @@ beforeEach(() => {
   previousExitCode = process.exitCode
   // Managed shells can inherit this. The local CLI rejects forwarded invocations.
   vi.stubEnv('ORCA_CLI_CWD', undefined)
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', PROFILE)
+  vi.stubEnv('ORCA_USER_DATA_PATH', PROFILE)
   vi.mocked(localBundledSkillInput).mockReset()
   vi.mocked(previewBundledSkillInstall).mockReset()
   vi.mocked(installBundledSkills).mockReset()

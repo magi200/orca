@@ -17,7 +17,7 @@ import {
   type WorktreePushTargetStore
 } from './worktree-push-target-cleanup'
 
-// OrcaVIP-shaped names only narrow candidates; provenance must independently prove ownership.
+// Orca-shaped names only narrow candidates; provenance must independently prove ownership.
 const ORCA_PR_REMOTE_NAME_PATTERN =
   /^pr-(?:head|[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)(?:-[0-9]{1,2})?$/
 
@@ -149,7 +149,7 @@ export async function reconcileOrphanedPrRemotes(
   gitOptions: { wslDistro?: string } = {},
   hostId: ExecutionHostId = LOCAL_EXECUTION_HOST_ID
 ): Promise<void> {
-  // Without OrcaVIP-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
+  // Without Orca-created fork remote provenance for this repo, nothing can be reclaimed; skip Git scans.
   if (!shouldReconcileNow(repoId) || typeof store?.getAllWorktreeMeta !== 'function') {
     return
   }

@@ -31,7 +31,7 @@ export function codexAppServerExitFacts(
   }
 }
 
-/** The transport ended. Protocol failures are OrcaVIP refusing what Codex wrote, so not an exit. */
+/** The transport ended. Protocol failures are Orca refusing what Codex wrote, so not an exit. */
 export class CodexAppServerExitError extends Error {
   constructor(
     message: string,

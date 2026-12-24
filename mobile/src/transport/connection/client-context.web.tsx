@@ -20,7 +20,7 @@ import {
 } from './rpc-client-context-contract'
 
 // Keep page session routing separate from the shared screen client contract.
-const PageClientCtx = createContext<BridgeRpcClient | null>(null)
+export const PageClientCtx = createContext<BridgeRpcClient | null>(null)
 
 // Inject the entry’s initialized client; building another would compete for the channel’s one onmessage slot.
 export function RpcClientProvider({

@@ -41,6 +41,21 @@ export type PageDeviceStore = {
   ): Promise<PageDeviceStoreWriteResult>
 }
 
+// `@<host>|<key>` says whose row it is where one page holds several computers. The store binds the host
+// itself, so what it keeps goes by the bare key.
+export function hostRowKey(hostId: string, key: string): string {
+  return `@${encodeURIComponent(hostId)}|${key}`
+}
+
+export function splitHostRowKey(key: string): { hostId: string | null; key: string } {
+  const named = /^@([^|]*)\|/.exec(key)
+  return named
+    ? { hostId: decodeURIComponent(named[1]!), key: key.slice(named[0].length) }
+    : { hostId: null, key }
+}
+
+const bareKey = (key: string): string => splitHostRowKey(key).key
+
 // Room under the page-to-shell frame cap for the envelope. A key counts six times its length, its
 // worst JSON escape.
 const WRITE_FRAME_BUDGET_CHARS = BRIDGE_MAX_MESSAGE_BYTES - 40 * 1024
@@ -138,7 +153,8 @@ function createStoreLane(client: Pick<BridgeRpcClient, 'callNativeVerb' | 'nativ
     })
   // A lost reply holds this key until a newer save or the bridge timeout. Keep the last slot free.
   const early = new Map<string, AbortController>()
-  const startEarlyWrite: NonNullable<PageDeviceStore['startEarlyWrite']> = (key, write) => {
+  const startEarlyWrite: NonNullable<PageDeviceStore['startEarlyWrite']> = (named, write) => {
+    const key = bareKey(named)
     if (early.size >= MAX_EARLY_WRITES || early.has(key) || waiting.length || !hasRoom(1)) {
       return
     }
@@ -169,10 +185,11 @@ export function createPageDeviceStore(
     startEarlyWrite,
     // Up to 64 keys a call; keys past the shell's reply budget come back deferred and go out again.
     // A refusal or a dropped frame reads as unavailable: callers have one fallback, memory.
-    async read(table, keys) {
+    async read(table, named) {
       if (!available()) {
         return READ_UNAVAILABLE
       }
+      const keys = named.map(bareKey)
       const values: (string | null)[] = keys.map(() => null)
       let pending = keys.flatMap((key, at) => (isBridgeStoreKey(key) ? [at] : []))
       while (pending.length > 0) {
@@ -201,10 +218,11 @@ export function createPageDeviceStore(
       }
       return { status: 'ok', values }
     },
-    async write(table, ops, signal) {
+    async write(table, named, signal) {
       if (!available()) {
         return WRITE_UNAVAILABLE
       }
+      const ops = named.map((op) => ({ ...op, key: bareKey(op.key) }))
       if (ops.some((op) => !isBridgeStoreKey(op.key))) {
         return { written: false, refusal: 'bad-key' }
       }
