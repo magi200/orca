@@ -36,11 +36,18 @@ const State = lazyZodSchema(() =>
         createdAt: z.number(),
         lastUsedAt: z.number(),
         /** This browser's own device on another PC, by environment id. */
-        computers: z.record(z.string(), z.object({ deviceId: z.string() })),
+        computers: z.record(
+          z.string(),
+          z.object({ deviceId: z.string(), name: z.string().default('') })
+        ),
         push: z.object({ endpoint: z.string(), p256dh: z.string(), auth: z.string() }).nullable()
       })
     ),
-    pendingRevokes: z.array(z.object({ computer: z.string(), deviceId: z.string() })),
+    pendingRevokes: z.array(
+      z.object({ computer: z.string(), deviceId: z.string(), name: z.string().default('') })
+    ),
+    /** Names of PCs that may still list web devices, though their pairing here is gone. */
+    leftoversOn: z.array(z.string()).default([]),
     vapid: z.object({ publicKey: z.string(), privateKey: z.string() }).nullable()
   })
 )
@@ -62,6 +69,7 @@ const EMPTY: WebLoginState = {
   knownBrowsers: [],
   sessions: [],
   pendingRevokes: [],
+  leftoversOn: [],
   vapid: null
 }
 
@@ -70,6 +78,11 @@ export const hashSecret = (value: string): string =>
 export const mintSecret = (): string => randomBytes(32).toString('base64url')
 
 const canSeal = () => hasSecretStore() && getSecretStore().isEncryptionAvailable()
+
+/** False where a stored secret could be read by whoever can read the file. */
+export function secretsAreProtected(): boolean {
+  return canSeal() && getSecretStore().describeProtectionGap() === null
+}
 
 // The PC's keychain where there is one; the file itself is owner-only either way.
 export function sealSecret(value: string): string {
@@ -185,15 +198,38 @@ export class WebLoginStore {
         pendingRevokes: [
           ...this.current.pendingRevokes,
           ...gone.flatMap((entry) =>
-            Object.entries(entry.computers).map(([computer, { deviceId }]) => ({
-              computer,
-              deviceId
-            }))
+            Object.entries(entry.computers).map(([computer, made]) => ({ computer, ...made }))
           )
         ]
       })
     }
     return gone
+  }
+
+  dropComputer(computer: string): void {
+    const { sessions, pendingRevokes } = this.current
+    this.update({
+      sessions: sessions.map((session) => ({
+        ...session,
+        computers: Object.fromEntries(
+          Object.entries(session.computers).filter(([id]) => id !== computer)
+        )
+      })),
+      pendingRevokes: [
+        ...pendingRevokes,
+        ...sessions.flatMap(({ computers }) =>
+          Object.hasOwn(computers, computer) ? [{ computer, ...computers[computer]! }] : []
+        )
+      ]
+    })
+  }
+
+  finishRevoke(item: WebLoginState['pendingRevokes'][number], leftThere: boolean): void {
+    const { pendingRevokes, leftoversOn } = this.current
+    this.update({
+      pendingRevokes: pendingRevokes.filter((entry) => entry.deviceId !== item.deviceId),
+      ...(leftThere ? { leftoversOn: [...new Set([...leftoversOn, item.name])] } : {})
+    })
   }
 
   idleSessionIds(): Set<string> {

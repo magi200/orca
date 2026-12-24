@@ -18,6 +18,11 @@ export const webLoginApi = {
     ipcRenderer.invoke('webLogin:confirmAuthenticator', code),
   setEnabled: (enabled: boolean): Promise<WebLoginSettingsResult> =>
     ipcRenderer.invoke('webLogin:setEnabled', enabled),
+  turnOffAndSignOutAll: (): Promise<WebLoginSettingsResult> =>
+    ipcRenderer.invoke('webLogin:turnOffAndSignOutAll'),
+  resetTries: (): Promise<void> => ipcRenderer.invoke('webLogin:resetTries'),
+  forgetLeftovers: (): Promise<WebLoginSettingsResult> =>
+    ipcRenderer.invoke('webLogin:forgetLeftovers'),
   signOut: (id: string | null): Promise<WebLoginSettingsView> =>
     ipcRenderer.invoke('webLogin:signOut', id),
   onChanged: (callback: () => void): (() => void) => subscribeToIpc('webLogin:changed', callback)

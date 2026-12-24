@@ -9,7 +9,13 @@ import {
 } from '../../shared/web-login/web-login-contract'
 import type { WebLoginComputers } from './web-login-computers'
 import { hashPassword } from './web-login-password'
-import { openSecret, sealSecret, type WebLoginState, type WebLoginStore } from './web-login-store'
+import {
+  openSecret,
+  sealSecret,
+  secretsAreProtected,
+  type WebLoginState,
+  type WebLoginStore
+} from './web-login-store'
 import { createTotpSecret, matchTotpStep, totpUri } from './web-login-totp'
 
 const APP_NAME = 'My Orca'
@@ -22,6 +28,7 @@ type WebLoginSettingsOptions = {
   computers: Pick<WebLoginComputers, 'list'>
   status: () => Pick<WebLoginSettingsView, 'running' | 'problem'>
   isConnected: (sessionId: string) => boolean
+  signOutAll: () => void
   /** Restarts the listener with what is now saved. */
   apply: () => Promise<void>
 }
@@ -44,6 +51,8 @@ export class WebLoginSettings {
       ownerName: state.ownerName,
       hasPassword: state.passwordHash !== null,
       hasAuthenticator: state.totpSecret !== null && openSecret(state.totpSecret) !== null,
+      secretsProtected: secretsAreProtected(),
+      leftoversOn: state.leftoversOn,
       computers: computers.map(({ id, name }) => ({
         id,
         name,
@@ -134,14 +143,21 @@ export class WebLoginSettings {
     return this.save({ enabled })
   }
 
+  async forgetLeftovers(): Promise<WebLoginSettingsResult> {
+    return this.save({ leftoversOn: [] })
+  }
+
   private async save(change: Partial<WebLoginState>): Promise<WebLoginSettingsResult> {
     this.options.store.update(change)
+    // Whoever got in with the old password or code goes with it.
+    if ('passwordHash' in change || 'totpSecret' in change) {
+      this.options.signOutAll()
+    }
     try {
       await this.options.store.saved()
     } catch {
       return { ok: false, problem: 'storage' }
     }
-    // A new password or code leaves the open connections alone.
     if (LISTENER_FIELDS.some((field) => field in change)) {
       await this.options.apply()
     }
@@ -155,10 +171,10 @@ export class WebLoginSettings {
     const kept = sessions.map((session) => ({
       ...session,
       computers: Object.fromEntries(
-        Object.entries(session.computers).filter(([computer, { deviceId }]) => {
+        Object.entries(session.computers).filter(([computer, made]) => {
           const keep = offered.includes(computer)
           if (!keep) {
-            dropped.push({ computer, deviceId })
+            dropped.push({ computer, ...made })
           }
           return keep
         })
