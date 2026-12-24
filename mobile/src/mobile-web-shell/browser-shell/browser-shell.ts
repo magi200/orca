@@ -26,10 +26,12 @@ import {
   createBrowserNativeVerbs,
   openInNewTab
 } from './browser-shell-native-verbs'
-import { BROWSER_HOST_ID, clearBrowserShellPairing } from './browser-shell-pairing'
+import { clearBrowserShellPairing, documentHostId } from './browser-shell-pairing'
 import { obtainPairing, pairWithLink } from './browser-shell-pairing-flow'
 import { showPairPanel, showSettingsPanel, showStoppedPanel } from './browser-shell-panel'
+import { takeNotificationHref } from './browser-shell-push'
 import { createBrowserShellStorage } from './browser-shell-storage'
+import { enterThroughWebLogin } from './browser-shell-web-login-flow'
 
 async function fetchPageManifest() {
   const reply = await fetch(MOBILE_WEB_BROWSER_MANIFEST_PATH, { cache: 'no-cache' })
@@ -41,21 +43,28 @@ async function fetchPageManifest() {
  * connection the app does, and answers the page's bridge in-process through the app's own bridge host.
  */
 export async function installBrowserShell(): Promise<void> {
+  const notified = takeNotificationHref()
+  if (notified !== null) {
+    window.location.replace(notified)
+    return new Promise(() => {})
+  }
   const atEntry = !window.location.pathname.startsWith('/h/')
-  const offer = await obtainPairing()
+  const hostId = documentHostId()
+  const storage = createBrowserShellStorage(globalThis.localStorage ?? null)
+  const visit = await enterThroughWebLogin(storage.eraseAll)
+  const offer = visit?.offer ?? (await obtainPairing())
   const withBrowserGrants = browserGrantFilter()
   const manifest = await fetchPageManifest()
   const route = bootRouteFromLocation()
   const view = routeViewOf(manifest.routes, route.pathname)
   const client = connect(offer.endpoint, offer.deviceToken, offer.publicKeyB64, {
-    hostId: BROWSER_HOST_ID,
+    hostId,
     onLog: (entry) => {
       if (entry.level !== 'info') {
         console.warn('[browser-shell]', entry.message, entry.detail ?? '')
       }
     }
   })
-  const storage = createBrowserShellStorage(globalThis.localStorage ?? null)
   let hostStatus: HostStatusReply | null = null
   let newerBuild = false
   let resumeRound = 0
@@ -65,7 +74,9 @@ export async function installBrowserShell(): Promise<void> {
     showPairPanel((link) => pairWithLink(link, () => window.location.assign('/mobile-web')), notice)
   // The app's own screens (its computer list, settings) have no page here; this panel stands in.
   const tabHistory = createBrowserShellHistory(atEntry, (href) => {
-    if (href.startsWith('/pair')) {
+    if (visit !== null) {
+      visit.showComputers()
+    } else if (href.startsWith('/pair')) {
       pairAgain()
     } else {
       showSettingsPanel(() => {
@@ -101,8 +112,8 @@ export async function installBrowserShell(): Promise<void> {
     readHostStatus: () => hostStatus,
     sessionEstablished: false,
     host: {
-      id: BROWSER_HOST_ID,
-      name: new URL(offer.endpoint).hostname,
+      id: hostId,
+      name: visit?.computerName ?? new URL(offer.endpoint).hostname,
       endpoint: offer.endpoint,
       lastConnected: Date.now()
     },
@@ -111,11 +122,11 @@ export async function installBrowserShell(): Promise<void> {
     colorScheme: colorScheme.matches ? 'light' : 'dark',
     uiLocale: resolveUiLocaleFromTags(readDeviceUiLocaleTags()),
     readClientIdentity: () => offer.deviceToken,
-    readStorage: () => storage.readForInit(BROWSER_HOST_ID, route.pathname),
+    readStorage: () => storage.readForInit(hostId, route.pathname),
     onStorageWrite: storage.write,
     // A target outside this document opens as a new one; the server serves the page at every /h/ path.
     onNavigate: tabHistory.navigate,
-    serveNativeVerb: createBrowserNativeVerbs(storage.read),
+    serveNativeVerb: createBrowserNativeVerbs(storage.read, () => client),
     onExternalLink: openInNewTab,
     onHaptic: () => {
       navigator.vibrate?.(10)
@@ -183,9 +194,16 @@ export async function installBrowserShell(): Promise<void> {
   let connections = 0
   const followState = (state: ReturnType<typeof client.getState>) => {
     if (state === 'auth-failed') {
-      pairAgain(browserShellCopy('revoked'))
+      if (visit !== null) {
+        visit.onRefused()
+      } else {
+        pairAgain(browserShellCopy('revoked'))
+      }
     }
     if (state !== 'connected') {
+      if (state === 'reconnecting' || state === 'disconnected') {
+        visit?.onDisconnected()
+      }
       return
     }
     connections += 1
@@ -198,6 +216,7 @@ export async function installBrowserShell(): Promise<void> {
   }
   client.onStateChange(followState)
   followState(client.getState())
+  visit?.followNotifications((href) => tabHistory.navigate(href, false))
 
   watchBrowserGeometry(() => {
     host.publishSafeAreaInsets(readBrowserSafeAreaInsets())
@@ -227,7 +246,7 @@ export async function installBrowserShell(): Promise<void> {
 function bootRouteFromLocation(): BridgeInitRoute {
   const { pathname, search } = window.location
   const params = Object.fromEntries(new URLSearchParams(search))
-  const routePathname = pathname.startsWith('/h/') ? pathname : `/h/${BROWSER_HOST_ID}`
+  const routePathname = pathname.startsWith('/h/') ? pathname : `/h/${documentHostId()}`
   return Object.keys(params).length === 0
     ? { pathname: routePathname }
     : { pathname: routePathname, params }
