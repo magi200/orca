@@ -29,7 +29,7 @@ describe('Hermes status plugin files', () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'orca-hermes-plugin-'))
-    pluginDir = join(dir, 'plugins', 'orca-status')
+    pluginDir = join(dir, 'plugins', 'orcavip-status')
     mkdirSync(pluginDir, { recursive: true })
   })
 

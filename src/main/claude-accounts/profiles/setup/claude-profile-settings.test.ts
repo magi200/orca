@@ -163,8 +163,8 @@ it('skips sign-in keys when copying defaults and keeps the account’s own sign-
 })
 
 const command = (command: string) => ({ type: 'command', command })
-const managed = command('/home/user/.orca/agent-hooks/claude-hook.sh')
-const statusLine = command('/home/user/.orca/agent-hooks/claude-statusline.sh')
+const managed = command('/home/user/.orcavip/orcavip-hooks/claude-hook.sh')
+const statusLine = command('/home/user/.orcavip/orcavip-hooks/claude-statusline.sh')
 
 function accountFixture() {
   const userHome = join(dir, 'personal')
@@ -216,21 +216,21 @@ it('copies personal shortcuts while withholding only the owned Agent View chord'
   writeFileSync(file, JSON.stringify(bindings(personal)))
   await setup(true)
   expect(JSON.parse(readFileSync(target, 'utf8'))).toEqual(bindings(personal))
-  const user = { ...personal, 'ctrl+j': 'command:orca-agent-view' }
+  const user = { ...personal, 'ctrl+j': 'command:orcavip-agent-view' }
   writeFileSync(
     file,
-    JSON.stringify(bindings({ ...user, 'ctrl+alt+g': 'command:orca-agent-view' }))
+    JSON.stringify(bindings({ ...user, 'ctrl+alt+g': 'command:orcavip-agent-view' }))
   )
   writeFileSync(
-    join(home, 'orca-agent-view.json'),
+    join(home, 'orcavip-agent-view.json'),
     JSON.stringify({
-      owner: 'stablyai/orca/claude-agent-view',
+      owner: 'orcavip/claude-agent-view',
       binding: { context: 'Chat', chord: 'ctrl+alt+g' }
     })
   )
   await setup(true)
   expect(JSON.parse(readFileSync(target, 'utf8'))).toEqual(bindings(user))
-  expect(existsSync(join(profile.home, 'orca-agent-view.json'))).toBe(false)
+  expect(existsSync(join(profile.home, 'orcavip-agent-view.json'))).toBe(false)
 })
 
 it('updates mixed user hooks while deferred and retains only the existing managed commands', async () => {
@@ -421,7 +421,7 @@ it.each(['settings.json', 'settings.local.json'])(
   }
 )
 
-const latest = command('/home/other/.orca/agent-hooks/claude-statusline.sh')
+const latest = command('/home/other/.orcavip/orcavip-hooks/claude-statusline.sh')
 const userA = command('user-a')
 const userB = command('user-b')
 const edit = command('account')
