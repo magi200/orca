@@ -21,7 +21,7 @@ type MiniMaxCookieEnvelope = {
 }
 
 function getOrcaDir(): string {
-  return join(homedir(), '.orcavip')
+  return join(homedir(), '.orca')
 }
 
 export function getMiniMaxCookiePath(): string {

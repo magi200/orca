@@ -6,7 +6,7 @@ import { join } from 'node:path'
 export const LEGACY_WORKSPACE_ID = 'legacy'
 
 function getOrcaDir(): string {
-  return join(homedir(), '.orcavip')
+  return join(homedir(), '.orca')
 }
 
 function getLegacyTokenPath(): string {

@@ -28,7 +28,7 @@ import { createListenerSet } from '../../../../../shared/collections/listener-se
 
 export type GoogleHostView =
   | { status: 'loading' }
-  /** A paired server on an OrcaVIP without Google. */
+  /** A paired server on an Orca without Google. */
   | { status: 'update-server' }
   | { status: 'failed'; error: string }
   | { status: 'ready'; google: GoogleStatusView }

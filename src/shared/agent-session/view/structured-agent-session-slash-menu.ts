@@ -24,7 +24,7 @@ const STRUCTURED_AGENT_SESSION_NEW_COMMAND: SlashCommandSuggestion = {
   orcaOwned: true
 }
 
-/** OrcaVIP's MCP panel, offered where the host manages this agent's servers. */
+/** Orca's MCP panel, offered where the host manages this agent's servers. */
 export const STRUCTURED_AGENT_SESSION_MCP_COMMAND: SlashCommandSuggestion = {
   name: 'mcp',
   description: 'Manage MCP servers',

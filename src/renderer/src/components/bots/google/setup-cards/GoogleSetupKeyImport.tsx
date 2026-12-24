@@ -1,4 +1,4 @@
-// Saving the setup's app key, and importing it by hand when OrcaVIP didn't pick it up.
+// Saving the setup's app key, and importing it by hand when Orca didn't pick it up.
 import type { GoogleSetupRun } from '../../../../../../shared/google/google-setup-run'
 import type React from 'react'
 import {
@@ -30,7 +30,7 @@ export async function saveGoogleSetupKey(
 
 const NO_CANDIDATES: readonly GoogleSetupKeyCandidate[] = []
 
-/** For a key OrcaVIP didn't pick up (saved elsewhere, or the download went missed): import it by hand. */
+/** For a key Orca didn't pick up (saved elsewhere, or the download went missed): import it by hand. */
 export function GoogleSetupKeyImport({
   bot,
   run
@@ -63,7 +63,7 @@ export function GoogleSetupKeyImport({
   })
   return (
     <div className="mt-2 text-xs text-muted-foreground">
-      {t('bots.googleSetup.keyMissed', 'Downloaded the key and OrcaVIP didn’t pick it up?')}{' '}
+      {t('bots.googleSetup.keyMissed', 'Downloaded the key and Orca didn’t pick it up?')}{' '}
       <Button
         variant="link"
         size="inlineText"

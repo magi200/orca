@@ -177,7 +177,7 @@ describe('download whose navigation never committed a page', () => {
       [],
       { urls: ['https://portal.example/other'] }
     ],
-    ['a blank OrcaVIP tab', 'tab', [], {}]
+    ['a blank Orca tab', 'tab', [], {}]
   ] as const)('keeps %s', (_name, downloader, history, navigation) => {
     const { downloaderContents, item } = startDownload(downloader, [...history], navigation)
     expect(item.setSavePath).toHaveBeenCalledWith('/tmp/out.pdf')

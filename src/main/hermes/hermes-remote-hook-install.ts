@@ -54,13 +54,13 @@ async function writeRemotePluginFiles(
     computedFrom: existing.manifest
   })
   if (!manifestWritten) {
-    throw new Error(`${manifestPath} changed while OrcaVIP updated it`)
+    throw new Error(`${manifestPath} changed while Orca updated it`)
   }
   const initWritten = await writeTextFileRemoteAtomic(sftp, initPath, getPluginInitSource(), {
     computedFrom: existing.init
   })
   if (!initWritten) {
-    throw new Error(`${initPath} changed while OrcaVIP updated it`)
+    throw new Error(`${initPath} changed while Orca updated it`)
   }
 }
 
@@ -89,12 +89,12 @@ async function updateRemoteConfigAtomic(
       return { ok: true }
     }
     if (attempt === 2) {
-      throw new Error(`${configPath} kept changing while OrcaVIP updated it`)
+      throw new Error(`${configPath} kept changing while Orca updated it`)
     }
   }
 }
 
-/** Profiles carrying OrcaVIP's managed plugin, and the active one (which the root's chats run) while it carries none. */
+/** Profiles carrying Orca's managed plugin, and the active one (which the root's chats run) while it carries none. */
 async function installRemoteManagedProfiles(sftp: SFTPWrapper, hermesHome: string): Promise<void> {
   const profilesDir = `${hermesHome}/profiles`
   const [names, activeProfile] = await Promise.all([
@@ -114,7 +114,7 @@ async function installRemoteManagedProfiles(sftp: SFTPWrapper, hermesHome: strin
       const managed =
         existingPlugin.manifest?.includes(HERMES_PLUGIN_MARKER) &&
         existingPlugin.init?.includes(HERMES_PLUGIN_MARKER)
-      // The active profile gets OrcaVIP's copy unless the user keeps their own there.
+      // The active profile gets Orca's copy unless the user keeps their own there.
       if (active ? hasUnmanagedRemotePluginFile(existingPlugin) : !managed) {
         continue
       }
