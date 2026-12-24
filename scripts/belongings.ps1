@@ -62,6 +62,9 @@ function Compare-Belongings($App, $Before, $After, [string[]]$Skip = @(), [strin
     $gone = @($old.Keys | Where-Object { -not $new.ContainsKey($_) })
     $changed = @($old.Keys | Where-Object { $new.ContainsKey($_) -and $new[$_] -ne $old[$_] })
     if ($area -eq 'registry') {
+      # The other app's own entry in the list of installed apps, when that app was there before.
+      $entry = @(Get-AppInstalls $(if ($other -eq 'orca') { $OfficialOrca } else { $OrcaVip })).PSChildName
+      $changed = @($changed | Where-Object { -not ($entry -and $_ -like "*\Uninstall\$entry|*") })
       # PATH is one shared value: the other app may add its folder, nothing else.
       $changed = @($changed | Where-Object {
         -not ($_ -match '\\Environment\|Path$' -and -not (Compare-Object ($old[$_] -split ';' | Where-Object { $_ }) ($new[$_] -split ';' | Where-Object { $_ -and $_ -notmatch "\\Programs\\$other\\" })))
