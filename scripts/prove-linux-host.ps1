@@ -12,7 +12,7 @@ wsl.exe --update | Out-Host
 wsl.exe --install -d Ubuntu-24.04 --no-launch | Out-Host
 $key = "$env:USERPROFILE\.ssh\proof"
 New-Item -ItemType Directory -Force (Split-Path $key) | Out-Null
-ssh-keygen -q -t ed25519 -N '""' -f $key | Out-Host
+ssh-keygen -q -t ed25519 -N '' -f $key | Out-Host
 $public = Get-Content "$key.pub"
 $setup = @"
 set -eu
@@ -36,6 +36,7 @@ Start-Sleep -Seconds 5
 $address = '127.0.0.1'
 $hello = ssh -i $key -p 2222 -o StrictHostKeyChecking=accept-new -o BatchMode=yes "proof@$address" 'uname -sm; ls ~' | Out-String
 Check ($hello -match 'Linux') "It answers over SSH: $($hello -replace '\s+', ' ')"
+if ($hello -notmatch 'Linux') { throw 'No Linux computer to connect to' }
 
 Step 'OrcaVIP sets it up'
 Install-App $VipInstaller
