@@ -21,7 +21,7 @@ function Install-Orca([string]$Installer) {
 function Assert-Orca([string]$Version, [string]$Feed) {
   $exe = Get-OrcaExe
   if (-not $exe) { throw 'Orca.exe is not installed' }
-  $installs = Get-OrcaInstalls
+  $installs = @(Get-OrcaInstalls)
   if ($installs.Count -ne 1) { throw "$($installs.Count) Orca installs are registered" }
   $found = Get-OrcaVersion
   $update = Get-Content -Raw (Join-Path $exe.DirectoryName 'resources\app-update.yml')
