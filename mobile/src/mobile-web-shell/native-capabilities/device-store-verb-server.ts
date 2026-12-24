@@ -9,7 +9,7 @@ import {
 
 // The host comes from the shell screen, never from params: it is the only fence between hosts' values.
 export async function serveDeviceStoreVerb(
-  store: DeviceStore,
+  store: Pick<DeviceStore, 'read' | 'write'>,
   hostId: string,
   params: unknown
 ): Promise<BridgeStoreReadResult | BridgeStoreWriteResult> {
