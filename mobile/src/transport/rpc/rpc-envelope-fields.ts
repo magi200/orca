@@ -28,7 +28,7 @@ export function withRpcEnvelopeFields(
     return request
   }
   const extra = Object.fromEntries(
-    Object.entries(fields).filter(([key]) => !Object.hasOwn(TRANSPORT_FIELDS, key))
+    Object.entries(fields).filter(([key]) => !RPC_TRANSPORT_FIELDS.includes(key))
   )
   return { ...extra, ...request }
 }
