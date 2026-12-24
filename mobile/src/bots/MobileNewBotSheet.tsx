@@ -62,7 +62,7 @@ type NewBotSheetProps = {
   onOpenBot?: (bot: ListedBot, computer: NewBotComputer, homeDraft?: string) => void
   /** The route to a computer's bots.create; null once it can't be reached. */
   clientFor: (computerId: string) => RpcClient | null
-  /** The route to the paired computer that reaches it, whose Orca account a server's is compared with. */
+  /** The route to the paired computer that reaches it, whose OrcaVIP account a server's is compared with. */
   pairedClientFor: (computerId: string) => RpcClient | null
   onClose: () => void
   /** The form's drawer finished closing, when a picker hasn't replaced it. */
@@ -102,7 +102,7 @@ function NewBotForm(props: NewBotSheetProps) {
   )
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // The computer refused a longer purpose because its Orca is older: the update notice, not an error.
+  // The computer refused a longer purpose because its OrcaVIP is older: the update notice, not an error.
   const [purposeRefusedBy, setPurposeRefusedBy] = useState<string | null>(null)
   // Keep the draft intact while trying a template. An offer or handover stays pinned.
   const [choice, setChoice] = useState<{ proposal: BotProposal; avatar: string } | null>(null)

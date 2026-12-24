@@ -45,7 +45,7 @@ type RuntimeRpcCallOptions = {
   paramsForStatus?: (status: RuntimeStatus | null) => unknown
   /** A poll or refresh the user didn't ask for: no use of an idle WSL host (#46567). */
   background?: boolean
-  /** The user asked for it: it may wake a WSL host Orca stopped idle. Defaults to a recent gesture. */
+  /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. Defaults to a recent gesture. */
   wake?: boolean
   /** Lets it reconnect a host whose server is down. Defaults to an explicit `wake: true`, never to
    *  the gesture; false for a follow-up a timer sends. */

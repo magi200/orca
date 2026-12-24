@@ -43,7 +43,7 @@ describe('a saved Windows agent process', () => {
     )
     expect(server.hasVerifiableAgentProcess(PANE)).toBe(true)
     server.stop()
-    const saved = JSON.parse(readSavedStatus(join(userDataPath, 'agent-hooks', 'last-status.json')))
+    const saved = JSON.parse(readSavedStatus(join(userDataPath, 'orcavip-hooks', 'last-status.json')))
       .entries[PANE].agentPresence
     // Older builds read `process` and can only answer unverifiable for a Windows one, which
     // would keep a dead owner from being retired by their shell checks.

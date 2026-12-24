@@ -18,9 +18,9 @@ import { AntigravityHookService } from './hook-service'
 import { getAntigravityTuiStateScript } from './tui-state-script'
 
 const originalPlatform = process.platform
-const scriptPath = (): string => join(home.dir, '.orca', 'agent-hooks', 'antigravity-hook.cmd')
+const scriptPath = (): string => join(home.dir, '.orcavip', 'orcavip-hooks', 'antigravity-hook.cmd')
 const tuiStateScriptPath = (): string =>
-  join(home.dir, '.orca', 'agent-hooks', 'antigravity-tui-state.cmd')
+  join(home.dir, '.orcavip', 'orcavip-hooks', 'antigravity-tui-state.cmd')
 
 beforeEach(() => {
   home.dir = mkdtempSync(join(tmpdir(), 'antigravity-runtime-path-'))
@@ -36,7 +36,7 @@ describe('AntigravityHookService Windows runtime path', () => {
   // #52542: resolving the path verifies the relocated daemon host, so skip it when nothing is installed.
   it('does not resolve the runtime path when no managed script is installed', async () => {
     const service = new AntigravityHookService()
-    const provider = vi.fn(async () => 'C:\\relocated\\Orca.exe')
+    const provider = vi.fn(async () => 'C:\\relocated\\OrcaVIP.exe')
     service.setWindowsRuntimePathProvider(provider)
 
     await service.refreshManagedScripts()
@@ -45,14 +45,14 @@ describe('AntigravityHookService Windows runtime path', () => {
   })
 
   it('refreshes an orphaned Windows event wrapper without creating the core script or resolving runtime path', async () => {
-    const wrapperPath = join(home.dir, '.orca', 'agent-hooks', 'antigravity-pre-tool-use.cmd')
-    mkdirSync(join(home.dir, '.orca', 'agent-hooks'), { recursive: true })
+    const wrapperPath = join(home.dir, '.orcavip', 'orcavip-hooks', 'antigravity-pre-tool-use.cmd')
+    mkdirSync(join(home.dir, '.orcavip', 'orcavip-hooks'), { recursive: true })
     writeFileSync(
       wrapperPath,
       '@echo off\r\nif /I "%ORCA_ANTIGRAVITY_EVENT%"=="PreToolUse" (\r\n  echo {"decision":"ask"}\r\n)\r\n'
     )
     const service = new AntigravityHookService()
-    const provider = vi.fn(async () => 'C:\\relocated\\Orca.exe')
+    const provider = vi.fn(async () => 'C:\\relocated\\OrcaVIP.exe')
     service.setWindowsRuntimePathProvider(provider)
 
     await service.refreshManagedScripts()
@@ -63,35 +63,35 @@ describe('AntigravityHookService Windows runtime path', () => {
   })
 
   it('keeps current Windows core scripts untouched without resolving runtime path when lookup is disabled', async () => {
-    const relocatedPath = 'C:\\relocated\\100%\\Orca.exe'
+    const relocatedPath = 'C:\\relocated\\100%\\OrcaVIP.exe'
     const currentCore = getManagedScript('local', relocatedPath)
     const currentTui = getAntigravityTuiStateScript('local', relocatedPath)
-    mkdirSync(join(home.dir, '.orca', 'agent-hooks'), { recursive: true })
+    mkdirSync(join(home.dir, '.orcavip', 'orcavip-hooks'), { recursive: true })
     writeFileSync(scriptPath(), currentCore)
     writeFileSync(tuiStateScriptPath(), currentTui)
     const service = new AntigravityHookService()
-    const provider = vi.fn(async () => 'C:\\other\\Orca.exe')
+    const provider = vi.fn(async () => 'C:\\other\\OrcaVIP.exe')
     service.setWindowsRuntimePathProvider(provider)
 
     await service.refreshManagedScripts({ resolveWindowsRuntimePath: false })
 
     expect(readFileSync(scriptPath(), 'utf8')).toContain(
-      'set "ORCA_AGENT_HOOK_NODE=C:\\relocated\\100%%\\Orca.exe"'
+      'set "ORCAVIP_AGENT_HOOK_NODE=C:\\relocated\\100%%\\OrcaVIP.exe"'
     )
     expect(readFileSync(tuiStateScriptPath(), 'utf8')).toContain(
-      'set "ORCA_AGENT_HOOK_NODE=C:\\relocated\\100%%\\Orca.exe"'
+      'set "ORCAVIP_AGENT_HOOK_NODE=C:\\relocated\\100%%\\OrcaVIP.exe"'
     )
     expect(provider).not.toHaveBeenCalled()
   })
 
   it('repairs a stale Windows core script without resolving runtime path when lookup is disabled', async () => {
-    mkdirSync(join(home.dir, '.orca', 'agent-hooks'), { recursive: true })
+    mkdirSync(join(home.dir, '.orcavip', 'orcavip-hooks'), { recursive: true })
     writeFileSync(
       scriptPath(),
       '@echo off\r\nif /I "%ORCA_ANTIGRAVITY_EVENT%"=="PreToolUse" (\r\n  echo {"decision":"ask"}\r\n)\r\n'
     )
     const service = new AntigravityHookService()
-    const provider = vi.fn(async () => 'C:\\relocated\\Orca.exe')
+    const provider = vi.fn(async () => 'C:\\relocated\\OrcaVIP.exe')
     service.setWindowsRuntimePathProvider(provider)
 
     await service.refreshManagedScripts({ resolveWindowsRuntimePath: false })
@@ -99,21 +99,21 @@ describe('AntigravityHookService Windows runtime path', () => {
     const repairedCore = readFileSync(scriptPath(), 'utf8')
     expect(repairedCore).not.toContain('"decision":"ask"')
     expect(repairedCore).toContain(
-      `set "ORCA_AGENT_HOOK_NODE=${process.execPath.replaceAll('%', '%%')}"`
+      `set "ORCAVIP_AGENT_HOOK_NODE=${process.execPath.replaceAll('%', '%%')}"`
     )
     expect(provider).not.toHaveBeenCalled()
   })
 
   it('writes the resolved runtime path into an installed managed script', async () => {
-    mkdirSync(join(home.dir, '.orca', 'agent-hooks'), { recursive: true })
+    mkdirSync(join(home.dir, '.orcavip', 'orcavip-hooks'), { recursive: true })
     writeFileSync(scriptPath(), '@echo off\r\n')
     const service = new AntigravityHookService()
-    service.setWindowsRuntimePathProvider(async () => 'C:\\relocated\\Orca.exe')
+    service.setWindowsRuntimePathProvider(async () => 'C:\\relocated\\OrcaVIP.exe')
 
     await service.refreshManagedScripts()
 
     expect(readFileSync(scriptPath(), 'utf8')).toContain(
-      'set "ORCA_AGENT_HOOK_NODE=C:\\relocated\\Orca.exe"'
+      'set "ORCAVIP_AGENT_HOOK_NODE=C:\\relocated\\OrcaVIP.exe"'
     )
   })
 
@@ -123,7 +123,7 @@ describe('AntigravityHookService Windows runtime path', () => {
     let enabled = true
     service.setWindowsRuntimePathProvider(async () => {
       enabled = false
-      return 'C:\\relocated\\Orca.exe'
+      return 'C:\\relocated\\OrcaVIP.exe'
     })
 
     await service.install({ shouldContinue: () => enabled })
@@ -133,7 +133,7 @@ describe('AntigravityHookService Windows runtime path', () => {
 
   it('writes hooks.json when hooks stay enabled', async () => {
     const service = new AntigravityHookService()
-    service.setWindowsRuntimePathProvider(async () => 'C:\\relocated\\Orca.exe')
+    service.setWindowsRuntimePathProvider(async () => 'C:\\relocated\\OrcaVIP.exe')
 
     await service.install({ shouldContinue: () => true })
 
