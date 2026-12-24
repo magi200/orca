@@ -16,6 +16,10 @@ on:
         description: ID of the run that built the OrcaVIP installed today (empty = skip the install-over proof)
         type: string
         default: ''
+      linux_only:
+        description: Prove only the Linux SSH host
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,9 +30,9 @@ env:
 
 jobs:
   prove:
+    if: ${{ !inputs.linux_only }}
     name: ${{ matrix.name }}
-    # Only the newer runner can start a Linux inside it.
-    runs-on: ${{ matrix.linux && 'windows-2025' || 'windows-2022' }}
+    runs-on: windows-2022
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -42,9 +46,6 @@ jobs:
             script: ./scripts/prove-update.ps1
           - name: Web sign-in
             script: ./scripts/prove-web-login.ps1
-          - name: A Linux SSH host
-            script: ./scripts/prove-linux-host.ps1
-            linux: true
           - name: Over the previous build, sign-in off
             script: ./scripts/prove-install-over.ps1 -SignIn off
             previous: true
@@ -91,3 +92,25 @@ jobs:
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
           retention-days: 14
+
+  linux-host:
+    name: A Linux SSH host
+    # Only the newer runner can start a Linux inside it.
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: vip
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - shell: pwsh
+        run: ./scripts/prove-linux-host.ps1 -VipInstaller vip/orcavip-windows-setup.exe

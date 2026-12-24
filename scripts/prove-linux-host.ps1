@@ -1,6 +1,6 @@
 # A Linux computer reached over SSH: OrcaVIP puts its server there and works on it. The Linux is this runner's WSL,
 # with a real SSH server on another port, so nothing about the connection is special.
-param([string]$OfficialInstaller, [string]$VipInstaller)
+param([string]$VipInstaller)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/windows-app.ps1"
 . "$PSScriptRoot/belongings.ps1"
@@ -10,7 +10,6 @@ Step 'A Linux computer with SSH'
 $env:WSL_UTF8 = '1'
 wsl.exe --update | Out-Host
 wsl.exe --install -d Ubuntu-24.04 --no-launch | Out-Host
-ubuntu2404.exe install --root | Out-Host
 $key = "$env:USERPROFILE\.ssh\proof"
 New-Item -ItemType Directory -Force (Split-Path $key) | Out-Null
 ssh-keygen -q -t ed25519 -N '""' -f $key | Out-Host
