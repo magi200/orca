@@ -35,7 +35,8 @@ export async function tap(port, text) {
     const found = []
     while (words.nextNode()) if (words.currentNode.data.trim() === ${JSON.stringify(text)}) found.push(words.currentNode.parentElement)
     for (const element of found.reverse()) {
-      element.scrollIntoView({ block: 'center' })
+      const { top: above, bottom: below } = element.getBoundingClientRect()
+      if (above < 0 || below > innerHeight) element.scrollIntoView({ block: 'center' })
       const { x, y, width, height } = element.getBoundingClientRect()
       const at = { x: x + width / 2, y: y + height / 2 }
       const top = document.elementFromPoint(at.x, at.y)
@@ -51,8 +52,14 @@ export async function tap(port, text) {
 
 /** The phone app asks two things when it first opens, and connects to nothing until they are answered. */
 export async function answerWelcome(port) {
-  const lines = (await evaluate(port, 'document.body.innerText')).split('\n').map((line) => line.trim())
-  const answer = ['Keep terminal', 'Giữ terminal', 'Not now', 'Để sau'].find((label) => lines.includes(label))
+  // Both pages are there side by side; only the one on the screen can be answered.
+  const answer = await evaluate(port, `['Keep terminal', 'Giữ terminal', 'Not now', 'Để sau'].find((label) =>
+    [...document.querySelectorAll('body *')].some((element) => {
+      if (element.childElementCount || element.textContent.trim() !== label) return false
+      const { x, y, width, height } = element.getBoundingClientRect()
+      const top = document.elementFromPoint(x + width / 2, y + height / 2)
+      return top !== null && (top.contains(element) || element.contains(top))
+    }))`)
   if (answer) await tap(port, answer)
 }
 
