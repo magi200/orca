@@ -110,7 +110,7 @@ export type ComputersPanelOptions = {
 /** The web app's front room: which PC to use, notifications, and signing out. */
 export function showComputersPanel(options: ComputersPanelOptions): void {
   const { session, current } = options
-  const panel = openPanel('My Orca')
+  const panel = openPanel('OrcaVIP')
   section(panel, webLoginCopy('computers'))
   for (const { id, name } of [{ id: null, name: session.computerName }, ...session.computers]) {
     const isCurrent = id === current

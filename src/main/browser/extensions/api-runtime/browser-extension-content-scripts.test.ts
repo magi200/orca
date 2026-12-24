@@ -286,7 +286,7 @@ describe('browser-extension-content-scripts', () => {
       ]
     )
 
-    // Idle unload drops session-only scripts natively; Orca clears only restore state, not sessionScripts.
+    // Idle unload drops session-only scripts natively; OrcaVIP clears only restore state, not sessionScripts.
     forgetBrowserExtensionContentScriptRestore(localSession, ext.id)
     forgetBrowserExtensionContentScriptRestore(routeSession, ext.id)
     localEnv.simulateIdleUnload()

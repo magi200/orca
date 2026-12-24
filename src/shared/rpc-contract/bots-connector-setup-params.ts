@@ -1,5 +1,5 @@
 // `bots.slack.*`, `bots.linear.*`, `bots.github.*`, `bots.links.*` and `bots.connect.*`: a host's Slack, Linear and
-// GitHub setup, run as that host's own Orca account for whichever client asks.
+// GitHub setup, run as that host's own OrcaVIP account for whichever client asks.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
@@ -129,7 +129,7 @@ export const ConnectorConnectStart = lazyZodSchema(() =>
 )
 export const ConnectorConnectWait = lazyZodSchema(() => z.object({ tripId: z.uuid() }))
 export const ConnectorConnectCancel = lazyZodSchema(() => z.object({ source: Source }))
-/** The "Open Orca" fallback's result, from orca://<source>/link; the host checks its shape. */
+/** The "Open OrcaVIP" fallback's result, from orca://<source>/link; the host checks its shape. */
 export const ConnectorConnectRedeemParams = lazyZodSchema(() =>
   z.object({
     source: Source,

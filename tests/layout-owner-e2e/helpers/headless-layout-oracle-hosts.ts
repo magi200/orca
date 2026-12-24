@@ -92,7 +92,7 @@ async function startOrcadHost(
 ): Promise<StartedHost> {
   const profile = cliServeProfile(scratch)
   const port = await reserveLoopbackPort()
-  const env = { ...profile.env, ...extraEnv, ORCA_USER_DATA: profile.userDataDir }
+  const env = { ...profile.env, ...extraEnv, ORCAVIP_USER_DATA: profile.userDataDir }
   const launch = (): Promise<ReadyProcess<{ pairingUrl: string; daemon: string }>> =>
     spawnUntilReady({
       label: 'orcad serve',

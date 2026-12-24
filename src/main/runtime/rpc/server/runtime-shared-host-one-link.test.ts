@@ -1,5 +1,5 @@
 // Agents shared from one computer, over the real Relay path with a stand-in cell that admits only so
-// many connections: each teammate's Orca holds one link, on which every share still signs in alone.
+// many connections: each teammate's OrcaVIP holds one link, on which every share still signs in alone.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WebSocket } from 'ws'
 import type * as LanesModule from '../../../../shared/remote-runtime/protocol/relay-link-lanes'
@@ -305,7 +305,7 @@ describe('agents shared from one computer', () => {
       expect(host.openLinks()).toBe(1)
 
       vi.stubEnv(SHARED_HOST_ONE_LINK_TEST_SWITCH, '0')
-      // Orca Cloud's answer changed: whoever follows a flag reads it again.
+      // OrcaVIP Cloud's answer changed: whoever follows a flag reads it again.
       initializeActiveTeamProfile('/orca-lanes-off', createDefaultLocalOrcaProfile(1))
       await vi.waitFor(() => expect(host.openLinks()).toBe(3), 5_000)
       await vi.waitFor(
