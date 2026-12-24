@@ -27,7 +27,7 @@ function getPackagedCliPath(appDir) {
     return join(appDir, 'Contents', 'Resources', 'bin', 'orca')
   }
   if (process.platform === 'win32') {
-    return join(appDir, 'resources', 'bin', 'orca.exe')
+    return join(appDir, 'resources', 'agent-bin', 'orca.exe')
   }
   return join(appDir, 'resources', 'bin', 'orca-ide')
 }
@@ -81,7 +81,7 @@ try {
   smokeFailure = error
 }
 
-// Retry Windows cleanup locks from just-exited Orca.exe/crashpad descendants; persistent lock still throws unless it would mask smoke’s original failure.
+// Retry Windows cleanup locks from just-exited OrcaVIP.exe/crashpad descendants; persistent lock still throws unless it would mask smoke’s original failure.
 const cleanupFailure = await rm(tempRoot, {
   recursive: true,
   force: true,

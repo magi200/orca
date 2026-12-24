@@ -80,7 +80,7 @@ export type MobileWebShellBridgeView = {
    * serves never said it takes one — the caller then leaves the key to the navigator.
    */
   readonly sendBack: () => boolean
-  /** Hands the mounted host one "Open Orca" connector return link. False with no host or an older page. */
+  /** Hands the mounted host one "Open OrcaVIP" connector return link. False with no host or an older page. */
   readonly sendConnectorReturn: (link: ConnectorLinkDeepLink) => boolean
 }
 

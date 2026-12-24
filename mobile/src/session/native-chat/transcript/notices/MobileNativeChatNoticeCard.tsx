@@ -1,4 +1,4 @@
-// A notice from Orca or the host as a card: a tinted tile, the sentence, and at most one fix under it,
+// A notice from OrcaVIP or the host as a card: a tinted tile, the sentence, and at most one fix under it,
 // all on one column. Long words clamp to three lines; the whole sentence and the host's own words open
 // in a sheet.
 import { useState } from 'react'

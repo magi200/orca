@@ -128,7 +128,7 @@ export function SlackConnectOnly(props: {
   )
 }
 
-/** Slack asks about Orca once for the whole workspace; Orca then adds this bot and later ones. */
+/** Slack asks about OrcaVIP once for the whole workspace; OrcaVIP then adds this bot and later ones. */
 export function SlackOrcaStep(props: {
   step: OrcaStep
   botName: string
@@ -149,12 +149,12 @@ export function SlackOrcaStep(props: {
           step.already
             ? t(
                 'bots.slack.orca.already',
-                '{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.',
+                '{{workspace}} already has OrcaVIP in Slack. Press Allow there to add {{name}}.',
                 { workspace: step.teamName ?? step.teamId, name }
               )
             : t(
                 'bots.slack.orca.waitingDetail',
-                'Finish in Slack. If an admin has to approve Orca, come back here once they do.'
+                'Finish in Slack. If an admin has to approve OrcaVIP, come back here once they do.'
               )
         }
       >
@@ -178,7 +178,7 @@ export function SlackOrcaStep(props: {
   )
 }
 
-/** Slack may hold an app Orca has no secrets for: the person looks before another one is made. */
+/** Slack may hold an app OrcaVIP has no secrets for: the person looks before another one is made. */
 export function SlackUncertainStep(props: {
   botName: string
   online: boolean
@@ -191,7 +191,7 @@ export function SlackUncertainStep(props: {
       <SettingsNote>
         {t(
           'bots.slack.setup.uncertain',
-          'Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.',
+          'Slack may have created an app named {{name}} that OrcaVIP cannot use. Delete it in Slack app settings if it is there, then set up again.',
           { name: props.botName }
         )}
       </SettingsNote>

@@ -51,7 +51,7 @@ const slot = {
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: '/usr/bin/node',
-  userDataDir: '/home/u/.orca',
+  userDataDir: '/home/u/.orcavip',
   bindHost: '127.0.0.1',
   port: 7777,
   readinessTimeoutMs: 180_000,

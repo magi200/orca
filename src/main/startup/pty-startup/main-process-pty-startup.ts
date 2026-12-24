@@ -264,7 +264,7 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
         armDeferredStartup()
       }
     },
-    // Restored PTYs need live ORCA_AGENT_HOOK_* endpoint state before reconnecting.
+    // Restored PTYs need live ORCAVIP_AGENT_HOOK_* endpoint state before reconnecting.
     startAgentHookServer: async () => {
       const settings = state.store?.getSettings()
       logStartupMilestone('startup-service-start', { service: 'agent-hook-server' })

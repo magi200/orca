@@ -38,7 +38,7 @@ export function useFileSharer(): FileSharer | null {
             throw new FileShareRefusedError(
               translate(
                 'files.fileExplorerRowActions.shareHostOutdated',
-                'Update Orca where this workspace runs to share files'
+                'Update OrcaVIP where this workspace runs to share files'
               )
             )
           }

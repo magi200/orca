@@ -33,9 +33,9 @@ describe('POSIX hook spool record', () => {
           env: {
             PATH: '/usr/bin:/bin',
             LC_ALL: 'en_US.UTF-8',
-            ORCA_PANE_KEY: 'tab1:pa\nne\r',
+            ORCAVIP_PANE_KEY: 'tab1:pa\nne\r',
             ORCA_WORKTREE_ID: 'w"\\x',
-            ORCA_AGENT_HOOK_ENDPOINT: endpoint
+            ORCAVIP_AGENT_HOOK_ENDPOINT: endpoint
           },
           input: '{\n  "hook_event_name": "Stop",\n  "msg": "a\\nb"\n}\n',
           timeoutMs: 5000
@@ -79,8 +79,8 @@ describe('POSIX hook spool record', () => {
             args: [scriptPath],
             env: {
               PATH: '/usr/bin:/bin',
-              ORCA_PANE_KEY: 'tab1:pane1',
-              ORCA_AGENT_HOOK_ENDPOINT: endpoint
+              ORCAVIP_PANE_KEY: 'tab1:pane1',
+              ORCAVIP_AGENT_HOOK_ENDPOINT: endpoint
             },
             input,
             timeoutMs: 5000
@@ -129,8 +129,8 @@ describe('POSIX hook spool record', () => {
         )
         const env = {
           PATH: '/usr/bin:/bin',
-          ORCA_PANE_KEY: 'tab1:local',
-          ORCA_AGENT_HOOK_ENDPOINT: endpoint
+          ORCAVIP_PANE_KEY: 'tab1:local',
+          ORCAVIP_AGENT_HOOK_ENDPOINT: endpoint
         }
         for (const eventName of [
           'PreToolUse',

@@ -53,7 +53,7 @@ it('reuses a recent running list only while a bridge socket proves liveness', as
     {
       environmentId: 'wsl:ubuntu',
       distro: 'Ubuntu',
-      remotePort: 6768,
+      remotePort: 6868,
       localPort: 0,
       label: 'Ubuntu',
       events
@@ -86,7 +86,7 @@ it('reads the list when the live bridges died in a stall and their exits are sti
     {
       environmentId: 'wsl:ubuntu',
       distro: 'Ubuntu',
-      remotePort: 6768,
+      remotePort: 6868,
       localPort: 0,
       label: 'Ubuntu',
       events: activity.events('wsl:ubuntu')
@@ -128,7 +128,7 @@ it.each([
     {
       environmentId: 'wsl:debian',
       distro: 'Debian',
-      remotePort: 6768,
+      remotePort: 6868,
       localPort: 0,
       label: 'Debian',
       events: activity.events('wsl:debian')

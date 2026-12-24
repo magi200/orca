@@ -68,14 +68,14 @@ function postRawHookPath(target: AgentHookServer, body: Body, rawPath: string): 
     const req = httpRequest(
       {
         host: '127.0.0.1',
-        port: Number(env.ORCA_AGENT_HOOK_PORT),
+        port: Number(env.ORCAVIP_AGENT_HOOK_PORT),
         method: 'POST',
         path: rawPath,
         headers: {
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(payload),
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
+          'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
         }
       },
       (res) => {

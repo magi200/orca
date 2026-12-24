@@ -36,13 +36,13 @@ export function accountStatusCopy(
   if (state === 'unconfigured') {
     return t(
       'auto.components.settings.orcaAccount.unavailable',
-      'Orca sign-in is unavailable in this build.'
+      'OrcaVIP sign-in is unavailable in this build.'
     )
   }
   if (state === 'local') {
     return t(
       'auto.components.settings.orcaAccount.signedOut',
-      'Sign in to use Artifacts, Orca Relay and other cloud features.'
+      'Sign in to use Artifacts, OrcaVIP Relay and other cloud features.'
     )
   }
   return t('auto.components.settings.orcaAccount.checking', 'Checking account status…')
@@ -70,7 +70,7 @@ function AccountBenefit({
   )
 }
 
-/** An Orca account's row: who it is, its status line, then the row's actions. */
+/** An OrcaVIP account's row: who it is, its status line, then the row's actions. */
 export function OrcaAccountHeader({
   name,
   line,
@@ -88,7 +88,7 @@ export function OrcaAccountHeader({
       </div>
       <div className="min-w-0 grow basis-48 space-y-1">
         <p className="text-sm font-medium">
-          {name?.trim() || t('auto.components.settings.orcaAccount.account', 'Orca account')}
+          {name?.trim() || t('auto.components.settings.orcaAccount.account', 'OrcaVIP account')}
         </p>
         <p className="text-xs text-muted-foreground wrap-anywhere">{line}</p>
       </div>
@@ -154,7 +154,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
             <OrcaSignInButton size="sm" disabled={!canConnect}>
               {authStatus?.state === 'reconnect-required'
                 ? t('auto.components.settings.orcaAccount.signInAgain', 'Sign in again')
-                : t('auto.components.settings.orcaAccount.signIn', 'Sign in to Orca')}
+                : t('auto.components.settings.orcaAccount.signIn', 'Sign in to OrcaVIP')}
             </OrcaSignInButton>
           )}
           {connected ? null : <OrcaSignInWaitNotice className="basis-full" />}
@@ -174,7 +174,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
             <p>
               {t(
                 'auto.components.settings.orcaAccount.managed',
-                'Your team manages some Orca settings.'
+                'Your team manages some OrcaVIP settings.'
               )}
             </p>
             {showReporting && (
@@ -210,7 +210,7 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
                     <p>
                       {t(
                         'auto.components.settings.orcaAccount.reportingDisclosure',
-                        'The Devices view shows your Orca version, release channel, device name, platform, update status, required plugins Orca couldn’t install, and when the device last reported.'
+                        'The Devices view shows your OrcaVIP version, release channel, device name, platform, update status, required plugins OrcaVIP couldn’t install, and when the device last reported.'
                       )}
                     </p>
                   </div>
@@ -236,16 +236,16 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
                 title={t('auto.components.settings.orcaAccount.artifactsTitle', 'Artifact sharing')}
                 description={t(
                   'auto.components.settings.orcaAccount.artifactsDescription',
-                  'Publish HTML and Markdown files, then manage every shared link from Orca.'
+                  'Publish HTML and Markdown files, then manage every shared link from OrcaVIP.'
                 )}
               />
               <AccountBenefit
                 icon={Smartphone}
                 className="@min-[480px]/benefits:pl-6"
-                title={t('auto.components.settings.orcaAccount.relayTitle', 'Orca Relay')}
+                title={t('auto.components.settings.orcaAccount.relayTitle', 'OrcaVIP Relay')}
                 description={t(
                   'auto.components.settings.orcaAccount.relayDescription',
-                  'Connect Orca Mobile to this desktop across cellular or any Wi-Fi.'
+                  'Connect OrcaVIP Mobile to this desktop across cellular or any Wi-Fi.'
                 )}
               />
             </div>
