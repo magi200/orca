@@ -1,3 +1,4 @@
+import { releaseTagForVersion } from '../../../shared/app-lifecycle/identity/private-revision'
 import { normalizeTagToVersion, type ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
 import type { DelayedUpdate } from '../../../shared/updater/update-status-types'
@@ -60,7 +61,7 @@ export async function isPinnedInstallAllowedByDelay(options: {
   }
   return isTagOldEnoughForDelay({
     ...options,
-    tag: `v${normalizeTagToVersion(options.expectedVersion)}`,
+    tag: releaseTagForVersion(options.expectedVersion),
     delayDays: selection.delayDays,
     includePrerelease: selection.includePrerelease,
     minimumVersion: selection.minimumVersion
