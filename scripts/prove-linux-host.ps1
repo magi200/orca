@@ -52,8 +52,11 @@ do {
   $state = Invoke-App "(({ status, error, remotePlatform, plainSsh, managedServer } = {}) => ({ status, error, remotePlatform, plainSsh, managedServer }))(await window.api.ssh.getState({ targetId: $id }) ?? {})"
   if ($state -ne $last) { Write-Host $state; $last = $state }
   $now = $state | ConvertFrom-Json
-} until ($now.status -in 'connected', 'error', 'auth-failed', 'reconnection-failed' -or (Get-Date) -gt $deadline)
-Check ($now.status -eq 'connected' -and $now.remotePlatform -eq 'linux' -and -not $now.plainSsh) 'Connected to the Linux host'
+  # It counts as connected while the server is still on its way.
+} until (($now.status -eq 'connected' -and $now.managedServer.kind -ne 'setting-up') -or $now.status -in 'error', 'auth-failed', 'reconnection-failed' -or (Get-Date) -gt $deadline)
+Check ($now.status -eq 'connected' -and $now.managedServer.kind -eq 'managed' -and -not $now.plainSsh) 'Connected, with OrcaVIP''s own server set up on the Linux host'
+$known = (Invoke-Cli $OrcaVip 'environment', 'list').result | ConvertTo-Json -Depth 12 -Compress
+Check ($known -match 'Linux') 'The Linux host is one of its computers'
 $server = ssh -i $key -p 2222 -o BatchMode=yes "proof@$address" "ps -eo args | grep '[o]rcad' ; ls -d ~/.orcavip*" | Out-String
 Write-Host $server
 Check ($server -match 'orcad' -and $server -match '\.orcavip') "OrcaVIP's own server runs on it"
