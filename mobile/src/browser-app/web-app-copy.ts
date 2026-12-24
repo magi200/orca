@@ -32,8 +32,8 @@ const COPY = {
   addTitle: ['Add a computer', 'Thêm máy tính'],
   removedHere: ['Removed from this device', 'Đã gỡ khỏi thiết bị này'],
   addOnComputer: [
-    'To add another computer, open Orca on your main computer, then Settings → Mobile → Web access. It shows here the next time you open the app.',
-    'Để thêm máy khác, mở Orca trên máy chính, vào Settings → Mobile → Web access. Máy đó sẽ hiện ở đây khi bạn mở lại ứng dụng.'
+    'To add another computer, open Orca on your main computer, then Settings → Mobile → Web app sign-in. It shows here the next time you open the app.',
+    'Để thêm máy khác, mở Orca trên máy chính, vào Settings → Mobile → Đăng nhập ứng dụng web. Máy đó sẽ hiện ở đây khi bạn mở lại ứng dụng.'
   ],
   linkNote: [
     'On the computer, open Orca → Settings → Mobile, copy the web link, then paste it here.',
