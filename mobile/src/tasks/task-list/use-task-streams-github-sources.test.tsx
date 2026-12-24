@@ -616,7 +616,7 @@ describe('useTaskStreams GitHub fork repo sources on For you (STA-32760)', () =>
       hasGitHubIssueSourceChoice({
         issues: { owner: 'org', repo: 'orca' },
         prs: { owner: 'org', repo: 'orca' },
-        originCandidate: { owner: 'Org', repo: 'Orca', host: 'github.com' },
+        originCandidate: { owner: 'Org', repo: 'OrcaVIP', host: 'github.com' },
         upstreamCandidate: { owner: 'org', repo: 'orca' }
       })
     ).toBe(false)

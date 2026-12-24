@@ -29,15 +29,15 @@ describe('createPairingDirectEndpointsReader', () => {
       'OpenVPN Wintun': [ipv4('10.8.0.2', NO_MAC)]
     }
     const read = createPairingDirectEndpointsReader(
-      () => 'ws://0.0.0.0:6768',
+      () => 'ws://0.0.0.0:6868',
       async () => new Set<string>()
     )
 
     // Phones on Relay dial the other path from this list, so both must be in it.
     expect(await read()).toEqual([
-      'ws://100.101.1.2:6768',
-      'ws://192.168.1.5:6768',
-      'ws://10.8.0.2:6768'
+      'ws://100.101.1.2:6868',
+      'ws://192.168.1.5:6868',
+      'ws://10.8.0.2:6868'
     ])
   })
 })
