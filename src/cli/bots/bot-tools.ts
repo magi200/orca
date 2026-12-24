@@ -66,7 +66,7 @@ export function formatBotTools(
     const problem = problems[tool.name]
     return `${tool.name}  ${tool.detail}${problem ? `  (${problemText(problem)})` : ''}`
   })
-  // Show the inherited line whenever OrcaVIP reads it.
+  // Show the inherited line whenever Orca reads it.
   const showInherited = tools.inherited.length > 0 || INHERITED_CONFIG_AGENTS.has(tools.agent)
   return [
     ...(own.length > 0 ? own : ['No tools of its own yet.']),
@@ -150,7 +150,7 @@ function relayPastedAddresses(
 }
 
 /**
- * Signs a paired server's bot in to an app OrcaVIP signs in to: the server runs it, this terminal shows
+ * Signs a paired server's bot in to an app Orca signs in to: the server runs it, this terminal shows
  * the page, and the address the browser lands on is pasted back here.
  */
 export async function runRemoteBotToolSignIn(
@@ -165,7 +165,7 @@ export async function runRemoteBotToolSignIn(
   await assertHostCapability(
     ctx,
     BOTS_TOOLS_OWNED_SIGN_IN_RUNTIME_CAPABILITY,
-    `Update OrcaVIP on ${host} to sign in to apps.`
+    `Update Orca on ${host} to sign in to apps.`
   )
   const started = await ctx.client.call<BotToolSignInAttemptView>('bots.tools.signIn.start', {
     ...target,
@@ -208,7 +208,7 @@ export async function runRemoteBotToolSignIn(
   printResult({ ...started, result: { signedIn: name } }, ctx.json, () => `Signed in to ${name}.`)
 }
 
-/** Whether OrcaVIP signs the bot in to the tool itself, as the host lists it. */
+/** Whether Orca signs the bot in to the tool itself, as the host lists it. */
 async function signsInItself(
   ctx: HandlerContext,
   target: { botId?: string },

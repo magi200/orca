@@ -86,10 +86,10 @@ it('gives a plain shell the hook locations while the new-profile check is still 
     }
   })
   expect(pendingAgentHookBirthProof()).toBe(proof)
-  expect(env?.ORCAVIP_AGENT_HOOK_ENDPOINT).toBe(agentHookServer.endpointFilePath)
+  expect(env?.ORCA_AGENT_HOOK_ENDPOINT).toBe(agentHookServer.endpointFilePath)
   expect(env).toMatchObject({
-    ORCAVIP_AGENT_HOOK_TOKEN: expect.stringMatching(/./),
-    ORCAVIP_AGENT_HOOK_PORT: expect.stringMatching(/./),
+    ORCA_AGENT_HOOK_TOKEN: expect.stringMatching(/./),
+    ORCA_AGENT_HOOK_PORT: expect.stringMatching(/./),
     ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR: expect.stringMatching(/./)
   })
   footprint.resolve('unknown')

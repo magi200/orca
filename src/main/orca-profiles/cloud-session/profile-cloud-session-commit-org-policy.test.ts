@@ -36,7 +36,7 @@ function commitUnder(state: OrcaManagedPolicyLoadState) {
     false
   )
   if (!configState.configured) {
-    throw new Error('expected a configured OrcaVIP Cloud')
+    throw new Error('expected a configured Orca Cloud')
   }
   return commitExchangedCloudSession({
     config: configState.config,

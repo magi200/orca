@@ -50,7 +50,7 @@ function CliHooksOnCard(): React.JSX.Element {
         <p className={BODY_CLASS}>
           {t(
             'agentHooks.noticeBody',
-            'OrcaVIP set up CLI hooks so you can see when agents are working, waiting for your input, or done.'
+            'Orca set up CLI hooks so you can see when agents are working, waiting for your input, or done.'
           )}
         </p>
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -271,11 +271,11 @@ function failureBody(failed: FailedAgentHook[], vars: { agent: string }, t: Tran
   let fileSentence: string
   switch (cause) {
     case 'save':
-      return t('agentHooks.failedSave', 'OrcaVIP couldn’t save your settings.')
+      return t('agentHooks.failedSave', 'Orca couldn’t save your settings.')
     case 'disk_full':
       return t('agentHooks.failedDiskFull', 'Your disk is full.')
     case 'not_found':
-      return t('agentHooks.failedNotFound', 'OrcaVIP couldn’t find {{agent}} on this computer.', vars)
+      return t('agentHooks.failedNotFound', 'Orca couldn’t find {{agent}} on this computer.', vars)
     case 'version':
       return t(
         'agentHooks.failedVersion',
@@ -297,17 +297,17 @@ function failureBody(failed: FailedAgentHook[], vars: { agent: string }, t: Tran
       fileSentence = many
         ? t(
             'agentHooks.failedPermissionMany',
-            'OrcaVIP doesn’t have permission to change their <file>settings files</file>.'
+            'Orca doesn’t have permission to change their <file>settings files</file>.'
           )
         : t(
             'agentHooks.failedPermission',
-            'OrcaVIP doesn’t have permission to change the <file>{{agent}} settings file</file>.'
+            'Orca doesn’t have permission to change the <file>{{agent}} settings file</file>.'
           )
       break
     case 'read':
       fileSentence = many
-        ? t('agentHooks.failedReadMany', 'OrcaVIP couldn’t read their <file>settings files</file>.')
-        : t('agentHooks.failedRead', 'OrcaVIP couldn’t read the <file>{{agent}} settings file</file>.')
+        ? t('agentHooks.failedReadMany', 'Orca couldn’t read their <file>settings files</file>.')
+        : t('agentHooks.failedRead', 'Orca couldn’t read the <file>{{agent}} settings file</file>.')
       break
   }
   const paths = failed.flatMap(({ configPath }) => configPath || [])

@@ -181,7 +181,7 @@ export class PushDispatcher {
           notificationEpoch: target.notificationEpoch,
           source: 'agent-task-complete',
           agentState: null,
-          title: 'OrcaVIP',
+          title: 'Orca',
           body: '',
           sound: false
         }
