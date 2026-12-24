@@ -95,6 +95,12 @@ function Get-HookEntries($App) {
   $folder = if ($App.Slug -eq 'orca') { '[\\/]\.orca[\\/]' } else { '[\\/]\.orcavip[\\/]' }
   @((Get-Content -Raw $claudeSettings | ConvertFrom-Json).hooks.PSObject.Properties | ForEach-Object { $event = $_.Name; $_.Value.hooks | Where-Object { "$($_.command) $($_.args)" -match $folder } | ForEach-Object { "$event $($_ | ConvertTo-Json -Compress)" } })
 }
+# Codex keeps its settings in several files, so this compares every line there that names the app's home folder.
+function Get-CodexLines($App) {
+  @(Get-ChildItem "$env:USERPROFILE\.codex" -Recurse -File -Include '*.json', '*.toml' -ErrorAction SilentlyContinue | ForEach-Object {
+    $file = $_.Name; (Get-Content $_.FullName) -match "[\\/]\.$($App.Slug)[\\/]" | ForEach-Object { "$file $($_.Trim())" }
+  })
+}
 # A new profile adds hooks once its first-run setup is answered; nobody is here to answer it.
 function Enable-Hooks($App) {
   $reply = Invoke-Cli $App 'agent', 'hooks', 'on'
@@ -176,6 +182,8 @@ try {
   Test-Agent $one $null 'alone'
   $hooksOfOne = @(Get-HookEntries $one)
   Check ($hooksOfOne.Count -gt 0) "$($one.Name) added $($hooksOfOne.Count) hook entries to Claude's settings"
+  $codexOfOne = @(Get-CodexLines $one)
+  Write-Host "     $($one.Name) is named in $($codexOfOne.Count) lines of Codex's settings"
   Stop-App $one
   $before = Get-Belongings $one
 
@@ -188,6 +196,8 @@ try {
   Enable-Hooks $two
   Test-Agent $two $one 'second'
   Check (-not (Compare-Object $hooksOfOne @(Get-HookEntries $one))) "$($one.Name)'s hook entries are as before"
+  Write-Host "     $($two.Name) is named in $(@(Get-CodexLines $two).Count) lines of Codex's settings"
+  Check (-not (Compare-Object $codexOfOne @(Get-CodexLines $one))) "$($one.Name)'s lines in Codex's settings are as before"
   Stop-App $two
   Compare-Belongings $one $before (Get-Belongings $one) -When "After installing and using $($two.Name)"
 
@@ -198,7 +208,6 @@ try {
   Test-Agent $two $one 'both'
   Show-Running
   Test-Commands $one, $two
-  Get-Shortcuts | ForEach-Object { $_.GetEnumerator() } | ForEach-Object { Write-Host "     $($_.Key) -> $($_.Value)" }
   node "$PSScriptRoot/smoke-phone-page.mjs"
   Check ($LASTEXITCODE -eq 0) "/mobile-web pairs with OrcaVIP while official Orca runs"
   # The code is a key; never print it, this log is public.
@@ -222,12 +231,20 @@ try {
   Start-App $two | Out-Null
   Test-Agent $two $one 'updated'
 
+  # Each app writes its notification ID into its own shortcut when it first shows one.
+  $before['shortcuts'] = Get-Shortcuts
+  $before['shortcuts'].GetEnumerator() | ForEach-Object { Write-Host "     $($_.Key) -> $($_.Value)" }
+  $clickIds = @($before['shortcuts'].GetEnumerator() | Where-Object { $_.Value -match 'CLSID=(\{[^}]+\})' } | ForEach-Object { "$(Split-Path $_.Key -Leaf) $([regex]::Match($_.Value, '\{[^}]+\}').Value)" } | Sort-Object -Unique)
+  Check (@($clickIds | ForEach-Object { ($_ -split ' ')[1] } | Sort-Object -Unique).Count -eq $clickIds.Count) "Notification IDs are not shared: $($clickIds -join ', ')"
+
   Step "$($two.Name) uninstalled while $($one.Name) runs"
   Uninstall-App $two
   Check (-not (Get-AppInstalls $two)) "$($two.Name) is gone from the list of installed apps"
   Check ([bool](Get-Process -Id $pidOne -ErrorAction SilentlyContinue)) "$($one.Name) kept running (process $pidOne)"
   Check (-not (Get-HookEntries $two)) "$($two.Name)'s hook entries are gone"
   Check (-not (Compare-Object $hooksOfOne @(Get-HookEntries $one))) "$($one.Name)'s hook entries are as before"
+  Check (-not (Get-CodexLines $two)) "$($two.Name)'s lines in Codex's settings are gone"
+  Check (-not (Compare-Object $codexOfOne @(Get-CodexLines $one))) "$($one.Name)'s lines in Codex's settings are as before"
   Test-Commands @(, $one)
   Test-Agent $one $null 'left'
   Show-Running

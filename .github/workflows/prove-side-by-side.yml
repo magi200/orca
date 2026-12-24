@@ -52,7 +52,7 @@ jobs:
       - shell: bash
         run: |
           gh release download "$TAG" --repo stablyai/orca -p orca-windows-setup.exe -D official &
-          npm install --global --silent @anthropic-ai/claude-code &
+          npm install --global --silent @anthropic-ai/claude-code @openai/codex &
           wait
           claude --version
         env:
