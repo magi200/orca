@@ -47,7 +47,8 @@ Stop-App $OrcaVip
 Write-Host "`n=== The next OrcaVIP release"
 $page = Start-ReleasePage 'orcavip-windows-setup.exe'
 Start-App $OrcaVip -Seconds 20 | Out-Null
-$installedAt = (Get-Item (Get-AppExe $OrcaVip).DirectoryName).CreationTimeUtc
+$planted = "$((Get-AppExe $OrcaVip).DirectoryName)\resources\old-install.txt"
+Set-Content $planted 'an installer replaces this folder'
 $asked = Get-Date
 node "$PSScriptRoot/drive-update.mjs" $offered
 if ($LASTEXITCODE) { Get-Content "$env:RUNNER_TEMP\page-orcavip-windows-setup.exe.txt"; throw 'The update did not install' }
@@ -58,7 +59,7 @@ do {
   $installing = @(Get-Process | Where-Object { $_.Path -like '*orcavip-updater*' -or $_.Path -like '*orcavip-windows-setup*' })
 } until (($restarted -and -not $installing) -or (Get-Date) -gt $deadline)
 Start-Sleep -Seconds 20
-Write-Host "Install folder before $installedAt, after $((Get-Item (Get-AppExe $OrcaVip).DirectoryName).CreationTimeUtc)"
+if (Test-Path $planted) { throw 'The installer never replaced the program folder' }
 if (-not $restarted) { throw 'OrcaVIP did not start again after its update' }
 Assert-App $OrcaVip
 Get-ChildItem "$env:LOCALAPPDATA\orcavip-updater" -Recurse -File | ForEach-Object { Write-Host "Update cache: $($_.FullName) $($_.Length)" }

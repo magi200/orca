@@ -29,17 +29,22 @@ function Get-RegistryList {
   $roots = 'HKCU:\Software\Classes', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run', 'HKCU:\Environment'
   $keys = @($roots | Where-Object { Test-Path $_ } | ForEach-Object { Get-Item $_; Get-ChildItem $_ -Recurse -ErrorAction SilentlyContinue })
   $keys += @(Get-ChildItem 'HKCU:\Software' | Where-Object { $_.PSChildName -match '^\{?[0-9a-f]{8}-' })
-  foreach ($key in $keys) {
+  # Windows keeps its own notes there.
+  foreach ($key in $keys | Where-Object { $_.Name -notmatch 'Classes\\Local Settings' }) {
     $list[$key.Name] = '(key)'
     foreach ($name in $key.GetValueNames()) { $list["$($key.Name)|$name"] = "$($key.GetValue($name, '', 'DoNotExpandEnvironmentNames'))" }
   }
   $list
 }
 function Get-Shortcuts {
-  $shell = New-Object -ComObject WScript.Shell
+  $shell = New-Object -ComObject Shell.Application
   $list = @{}
   Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", ([Environment]::GetFolderPath('Desktop')) -Recurse -Filter '*rca*.lnk' -ErrorAction SilentlyContinue |
-    ForEach-Object { $list[$_.FullName] = "$($shell.CreateShortcut($_.FullName).TargetPath) $((Get-FileHash $_.FullName).Hash)" }
+    ForEach-Object { 
+      $item = $shell.NameSpace($_.DirectoryName).ParseName($_.Name); $link = $item.GetLink
+      $properties = 'ID', 'ToastActivatorCLSID', 'RelaunchCommand' | ForEach-Object { "$_=$($item.ExtendedProperty("System.AppUserModel.$_"))" }
+      $list[$_.FullName] = "$($link.Path) args=$($link.Arguments) folder=$($link.WorkingDirectory) about=$($link.Description) $($properties -join ' ')"
+    }
   $list
 }
 function Get-Belongings($App) {
@@ -69,7 +74,7 @@ function Compare-Belongings($App, $Before, $After, [string[]]$Skip = @(), [strin
     $added = @($new.Keys | Where-Object { -not $old.ContainsKey($_) })
     if ($area -in 'registry', 'shortcuts') { Write-Host "     $area added: $($added.Count)" } elseif ($added) { $changed += $added }
     Check (-not $gone -and -not $changed) "$When, $($App.Name)'s $area is as before ($($old.Count) entries)"
-    @($gone | Select-Object -First 8 | ForEach-Object { "     gone: $_" }) + @($changed | Select-Object -First 8 | ForEach-Object { "     changed: $_" }) | Write-Host
+    @($gone | Select-Object -First 8 | ForEach-Object { "     gone: $_" }) + @($changed | Select-Object -First 8 | ForEach-Object { "     changed: $_`n       from $($old[$_])`n       to   $($new[$_])" }) | Write-Host
   }
 }
 
@@ -115,17 +120,16 @@ claude -p "Proof $Tag" --dangerously-skip-permissions > "$folder\claude.txt" 2>&
   if (-not $added.ok) { Write-Host ($added | ConvertTo-Json -Depth 6) }
   $created = Invoke-Cli $App 'terminal', 'create', '--worktree', "path:$folder", '--command', "cmd /c $folder\agent.cmd"
   if (-not $created.ok) { Write-Host ($created | ConvertTo-Json -Depth 6) }
+  $needle = "$($App.Slug)-$Tag"
+  $listed = Wait-Until "$Tag`: $($App.Name) hears from its agent" { $text = Invoke-Cli $App 'agent', 'list' | ConvertTo-Json -Depth 12; if ($text -match $needle) { $text } } 90
+  Check ([bool]$listed) "$Tag`: $($App.Name) lists the agent that runs in it $(if ($listed -match '"state":\s*"(\w+)"') { "($($Matches[1]))" })"
+  if ($Other -and (Get-AppProcesses $Other)) {
+    Check (-not ((Invoke-Cli $Other 'agent', 'list' | ConvertTo-Json -Depth 12) -match $needle)) "$Tag`: $($Other.Name) heard nothing of it"
+  }
   Wait-Until "$Tag`: Claude Code finishes in $($App.Name)" { (Test-Path "$folder\claude.txt") -and (Get-Content -Raw "$folder\claude.txt") } 120 | Out-Null
   Get-Content "$folder\claude.txt", "$folder\hooks.txt", "$folder\where.txt" -ErrorAction SilentlyContinue | ForEach-Object { "     $_" } | Write-Host
   $reached = if (Test-Path $status) { (Get-Content -Raw $status | ConvertFrom-Json).result.app.pid }
   Check ($reached -and (Get-Process -Id $reached -ErrorAction SilentlyContinue).Name -eq $App.Name) "$Tag`: ``orca`` run by an agent inside $($App.Name) reaches $($App.Name) (process $reached)"
-  $needle = "$($App.Slug)-$Tag"
-  $listed = Wait-Until "$Tag`: $($App.Name) hears from its agent" { $text = Invoke-Cli $App 'agent', 'list' | ConvertTo-Json -Depth 12; if ($text -match "Proof $Tag|$needle") { $text } } 40
-  Check ([bool]$listed) "$Tag`: $($App.Name) lists the agent that ran in it"
-  if (-not $listed) { Invoke-Cli $App 'agent', 'list' | ConvertTo-Json -Depth 12 | Write-Host }
-  if ($Other -and (Get-AppProcesses $Other)) {
-    Check (-not ((Invoke-Cli $Other 'agent', 'list' | ConvertTo-Json -Depth 12) -match $needle)) "$Tag`: $($Other.Name) heard nothing of it"
-  }
 }
 function Show-Running {
   foreach ($app in $OfficialOrca, $OrcaVip) {

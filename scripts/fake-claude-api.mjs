@@ -18,6 +18,8 @@ createServer(async (request, response) => {
   const block = shell && !ran
     ? { type: 'tool_use', id: 'toolu_proof', name: 'Bash', input: { command: COMMAND, description: 'Ask the app for its status' } }
     : { type: 'text', text: 'Finished.' }
+  // An app lists an agent only while it is there, so the last answer takes as long as a real one.
+  if (ran) await new Promise((resolve) => setTimeout(resolve, 25_000))
   const reason = block.type === 'tool_use' ? 'tool_use' : 'end_turn'
   console.log(`${model}: ${block.type}`)
   const message = { id: `msg_${Date.now()}`, type: 'message', role: 'assistant', model, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }
