@@ -167,6 +167,9 @@ async function vietnamese() {
     await inPage(`(location.assign('/mobile-web'), true)`)
     const home = await until('Home in Vietnamese', async () => {
       const text = await words(inPage)
+      // The welcome questions of the first opening; what is chosen does not matter here.
+      const answer = ['Giữ terminal', 'Để sau'].find((label) => text.split('\n').includes(label))
+      if (answer) await tap(BROWSER, answer)
       return /^Hoạt động$/m.test(text) && text
     })
     say(/^Phiên$/m.test(home) && /^Thêm$/m.test(home) && !/^(Sessions|Activity|More)$/m.test(home), 'after opening it again, Home and its tabs are in Vietnamese')
