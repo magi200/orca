@@ -1,4 +1,4 @@
-import { request } from 'node:http'
+import { request, type OutgoingHttpHeaders } from 'node:http'
 import { connect } from 'node:net'
 import nacl from 'tweetnacl'
 import { WebSocket } from 'ws'
@@ -16,6 +16,14 @@ import { totpCodeAt } from './web-login-totp'
 export const SITE = 'https://orca.example'
 export const PASSWORD = 'correct horse battery'
 
+/** What Cloudflare adds for a visitor on https; a test leaves one out by setting it undefined. */
+const THROUGH_TUNNEL: OutgoingHttpHeaders = {
+  host: 'orca.example',
+  'cf-connecting-ip': '203.0.113.9',
+  'x-forwarded-proto': 'https',
+  'cf-visitor': '{"scheme":"https"}'
+}
+
 export type Answer = { status: number; headers: Record<string, unknown>; body: string }
 
 /** A browser on the other side of the tunnel, speaking the page's own protocol. */
@@ -28,7 +36,7 @@ export function createVisitor(site: {
   const send = (
     method: string,
     path: string,
-    headers: Record<string, string> = {},
+    headers: OutgoingHttpHeaders = {},
     body = ''
   ): Promise<Answer> =>
     new Promise((resolve, reject) => {
@@ -39,7 +47,11 @@ export function createVisitor(site: {
           method,
           path,
           agent: false,
-          headers: { host: 'orca.example', 'cf-connecting-ip': '203.0.113.9', ...headers }
+          headers: Object.fromEntries(
+            Object.entries({ ...THROUGH_TUNNEL, ...headers }).filter(
+              ([, value]) => value !== undefined
+            )
+          )
         },
         (incoming) => {
           let text = ''
@@ -80,7 +92,7 @@ export function createVisitor(site: {
     }
     return { body: JSON.stringify({ key, nonce: sentNonce, box: sentBox }), open }
   }
-  const post = async (path: string, value: unknown, headers: Record<string, string> = {}) => {
+  const post = async (path: string, value: unknown, headers: OutgoingHttpHeaders = {}) => {
     const sealed = seal(value)
     const answer = await send(
       'POST',
@@ -92,7 +104,7 @@ export function createVisitor(site: {
   }
   const signIn = (
     change: { name?: string; password?: string; code?: string } = {},
-    headers: Record<string, string> = {}
+    headers: OutgoingHttpHeaders = {}
   ) =>
     post(
       '/web-login/sign-in',
@@ -105,7 +117,7 @@ export function createVisitor(site: {
       },
       headers
     )
-  const upgrade = (headers: Record<string, string> = {}) =>
+  const upgrade = (headers: OutgoingHttpHeaders = {}) =>
     send('GET', '/', {
       connection: 'Upgrade',
       upgrade: 'websocket',
@@ -114,11 +126,27 @@ export function createVisitor(site: {
       origin: SITE,
       ...headers
     })
+  /** Sends a request line Node's own client would refuse; answers what came back. */
+  const raw = (line: string, headers: Record<string, string>) =>
+    new Promise<string>((resolve) => {
+      const named = Object.entries({
+        host: 'orca.example',
+        'cf-connecting-ip': '203.0.113.9',
+        ...headers
+      }).map(([name, value]) => `${name}: ${value}`)
+      const socket = connect(port, '127.0.0.1', () =>
+        socket.write([line, ...named, 'connection: close', '', ''].join('\r\n'))
+      )
+      let reply = ''
+      socket.on('data', (chunk) => (reply += String(chunk)))
+      socket.on('error', () => {})
+      socket.on('close', () => resolve(reply))
+    })
   /** A POST that names its length and never sends the rest. */
   const stall = (address: string) => {
     const socket = connect(port, '127.0.0.1', () =>
       socket.write(
-        `POST /web-login/sign-in HTTP/1.1\r\nHost: orca.example\r\nOrigin: ${SITE}\r\nCF-Connecting-IP: ${address}\r\nContent-Type: application/json\r\nContent-Length: 500\r\n\r\n{`
+        `POST /web-login/sign-in HTTP/1.1\r\nHost: orca.example\r\nOrigin: ${SITE}\r\nCF-Connecting-IP: ${address}\r\nX-Forwarded-Proto: https\r\nContent-Type: application/json\r\nContent-Length: 500\r\n\r\n{`
       )
     )
     socket.on('error', () => {})
@@ -130,7 +158,13 @@ export function createVisitor(site: {
     const socket = connect(port, '127.0.0.1')
     const ws = new WebSocket(`ws://127.0.0.1:${port}/`, {
       createConnection: () => socket,
-      headers: { host: 'orca.example', origin: SITE, cookie, 'cf-connecting-ip': '203.0.113.9' }
+      headers: {
+        host: 'orca.example',
+        origin: SITE,
+        cookie,
+        'cf-connecting-ip': '203.0.113.9',
+        'x-forwarded-proto': 'https'
+      }
     })
     const keys = generateKeyPair()
     const shared = deriveSharedKey(
@@ -175,7 +209,7 @@ export function createVisitor(site: {
       }
     }
   }
-  return { port, send, post, signIn, upgrade, stall, openPhone }
+  return { port, send, post, signIn, upgrade, raw, stall, openPhone }
 }
 
 export const cookieOf = (answer: Answer): string =>

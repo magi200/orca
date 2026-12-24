@@ -23,7 +23,7 @@ import {
 import { RemoteRuntimeServerHeartbeat } from '../runtime/rpc/transports/websocket/remote-runtime-server-heartbeat'
 import { WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES } from '../runtime/rpc/transports/websocket/ws-transport'
 import { joinSockets, type WebLoginComputers } from './web-login-computers'
-import { requireProxyHeader, visitorSource } from './web-login-front'
+import { requireProxyHeader, visitorScheme, visitorSource } from './web-login-front'
 import type { WebLoginSession } from './web-login-store'
 import { MAX_STRANGER_REQUESTS, WebLoginVisitorRoom } from './web-login-visitor-room'
 
@@ -71,7 +71,8 @@ export class WebLoginListener implements MobileSocketTransport {
         requestTimeout: RECEIVE_TIMEOUT_MS,
         // Node looks for late requests only this often, every 30 seconds by default.
         connectionsCheckingInterval: 1_000,
-        keepAliveTimeout: 60_000
+        // Behind a PROXY front each visitor holds connections of their own, so idle ones go sooner.
+        keepAliveTimeout: options.front === 'proxy-protocol' ? 5_000 : 60_000
       },
       this.onRequest
     )
@@ -153,6 +154,15 @@ export class WebLoginListener implements MobileSocketTransport {
       response.writeHead(421, { Connection: 'close' }).end()
       return
     }
+    const scheme = visitorScheme(this.options.front, request)
+    if (scheme === 'http') {
+      this.sendToHttps(request, response)
+      return
+    }
+    if (scheme !== 'https') {
+      response.writeHead(421, { Connection: 'close' }).end()
+      return
+    }
     const visitor = {
       source,
       browser: this.options.browserOf(request),
@@ -175,6 +185,22 @@ export class WebLoginListener implements MobileSocketTransport {
     })
   }
 
+  private sendToHttps(request: IncomingMessage, response: ServerResponse): void {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(403, { Connection: 'close' }).end()
+      return
+    }
+    // Anything but a plain path could name another site once joined to the address.
+    const path = /^\/[\x21-\x7e]*$/.test(request.url ?? '') ? request.url : '/'
+    response
+      .writeHead(308, {
+        Location: `${this.options.publicUrl}${path}`,
+        'Cache-Control': 'no-store',
+        Connection: 'close'
+      })
+      .end()
+  }
+
   private isForThisSite(request: IncomingMessage): boolean {
     return request.headers.host?.toLowerCase() === new URL(this.options.publicUrl).host
   }
@@ -184,6 +210,12 @@ export class WebLoginListener implements MobileSocketTransport {
     const refuse = (status: string) => {
       socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
       setTimeout(() => socket.destroy(), 1_000).unref()
+    }
+    // An unnamed scheme may pass: the https Origin and Secure cookie below cannot come from an http page.
+    const scheme = visitorScheme(this.options.front, request)
+    if (scheme === 'http' || scheme === 'odd') {
+      refuse('403 Forbidden')
+      return
     }
     const session =
       visitorSource(this.options.front, request) !== null &&

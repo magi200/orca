@@ -6,6 +6,8 @@ import type { WebLoginFront } from '../../shared/web-login/web-login-contract'
 import { networkSourceKey } from '../runtime/rpc/transports/websocket/source-admission/network-source-class'
 
 const PROXY_HEADER_TIMEOUT_MS = 5_000
+// Above the 96 sockets signed-in browsers may hold, so one household never reaches it.
+const MAX_CONNECTIONS_PER_ADDRESS = 160
 const V1_MAX_BYTES = 107
 const V2_SIGNATURE = Buffer.from('\r\n\r\n\0\r\nQUIT\n', 'latin1')
 const V2_MAX_BYTES = 16 + 1024
@@ -115,6 +117,7 @@ class VisitorStream extends Duplex {
 export function requireProxyHeader(server: Server): void {
   const listeners = server.listeners('connection')
   server.removeAllListeners('connection')
+  const open = new Map<string, number>()
   server.on('connection', (socket: Socket) => {
     let buffered = Buffer.alloc(0)
     const drop = () => socket.destroy()
@@ -133,6 +136,21 @@ export function requireProxyHeader(server: Server): void {
         drop()
         return
       }
+      const source = networkSourceKey(header.address)
+      const held = source === null ? 0 : (open.get(source) ?? 0)
+      if (source === null || held >= MAX_CONNECTIONS_PER_ADDRESS) {
+        drop()
+        return
+      }
+      open.set(source, held + 1)
+      socket.once('close', () => {
+        const left = (open.get(source) ?? 1) - 1
+        if (left > 0) {
+          open.set(source, left)
+        } else {
+          open.delete(source)
+        }
+      })
       socket.pause()
       const visitor = new VisitorStream(socket, buffered.subarray(header.length))
       proxiedPeers.set(visitor, header.address)
@@ -142,6 +160,42 @@ export function requireProxyHeader(server: Server): void {
     }
     socket.on('data', onData)
   })
+}
+
+export type VisitorScheme = 'https' | 'http' | 'missing' | 'odd'
+
+function schemeOf(value: unknown): VisitorScheme {
+  const scheme = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  if (scheme === 'https' || scheme === 'wss') {
+    return 'https'
+  }
+  return scheme === 'http' || scheme === 'ws' ? 'http' : 'odd'
+}
+
+function cfVisitorScheme(header: string): VisitorScheme {
+  try {
+    const visitor: unknown = JSON.parse(header)
+    return typeof visitor === 'object' && visitor !== null && 'scheme' in visitor
+      ? schemeOf(visitor.scheme)
+      : 'odd'
+  } catch {
+    return 'odd'
+  }
+}
+
+/** How the visitor reached the front, as Cloudflare names it; the other fronts give no trusted sign. */
+export function visitorScheme(front: WebLoginFront, request: IncomingMessage): VisitorScheme {
+  if (front !== 'cloudflare') {
+    return 'https'
+  }
+  const forwarded = request.headers['x-forwarded-proto']
+  const cfVisitor = request.headers['cf-visitor']
+  const named = [
+    ...(forwarded === undefined ? [] : [schemeOf(forwarded)]),
+    ...(cfVisitor === undefined ? [] : [cfVisitorScheme(String(cfVisitor))])
+  ]
+  const [first = 'missing', second = first] = named
+  return first === second ? first : 'odd'
 }
 
 /** One visitor's budget key, or null when the configured front did not name them. */
