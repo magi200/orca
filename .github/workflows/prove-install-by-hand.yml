@@ -1,0 +1,40 @@
+name: Prove the by-hand install script
+
+# Run by hand after changing scripts/install-by-hand.ps1. Publishes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      new_run:
+        description: ID of a run that built the installer to put in
+        required: true
+        type: string
+      official_tag:
+        description: Official Orca release that is installed first
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prove:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: new
+          run-id: ${{ inputs.new_run }}
+          github-token: ${{ github.token }}
+      - run: gh release download $env:TAG --repo stablyai/orca -p orca-windows-setup.exe -D official
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.official_tag }}
+      # Windows PowerShell 5.1, as on a normal PC.
+      - shell: powershell
+        run: ./scripts/prove-install-by-hand.ps1
