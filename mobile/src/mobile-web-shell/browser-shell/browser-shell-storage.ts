@@ -29,6 +29,8 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
     Object.keys(store ?? {})
       .filter((key) => key.startsWith(PAGE_KEY_PREFIX))
       .map((key) => key.slice(PAGE_KEY_PREFIX.length))
+  // Screens still open while signing out save their state once more; it must not outlive the erasing.
+  let erased = false
   return {
     readForInit: (hostId, routePathname) => {
       const storage: Record<string, string> = {}
@@ -51,6 +53,9 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
     },
     read,
     write: (key, value) => {
+      if (erased) {
+        return
+      }
       try {
         if (value === null) {
           store?.removeItem(PAGE_KEY_PREFIX + key)
@@ -63,6 +68,7 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
     },
     keys: ownKeys,
     eraseAll: () => {
+      erased = true
       for (const key of ownKeys()) {
         store?.removeItem(PAGE_KEY_PREFIX + key)
       }

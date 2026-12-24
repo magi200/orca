@@ -4,6 +4,8 @@ import { DEVICE_STORE_MAX_VALUE_LENGTH } from '../../device-store/device-store-v
 const DB_NAME = 'orca.mobileWeb'
 const STORE = 'rows'
 const MAX_CACHE_ROWS = 200
+// After a sign-out nothing may open the store again: screens still on show would write into the new one.
+let erased = false
 
 function settled<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -24,12 +26,20 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
   let opened: Promise<IDBDatabase> | null = null
   const database = () => {
     opened ??= (async () => {
+      if (erased) {
+        throw new Error('signed out')
+      }
       const request = indexedDB.open(DB_NAME, 1)
       request.onupgradeneeded = () => request.result.createObjectStore(STORE)
       const db = await settled(request)
       // iOS drops connections of a suspended app; the next call opens another.
       db.onclose = () => {
         opened = null
+      }
+      // Erasing waits for every open connection.
+      db.onversionchange = () => {
+        opened = null
+        db.close()
       }
       return db
     })().catch((error: unknown) => {
@@ -104,6 +114,7 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
 }
 
 export function eraseBrowserShellDeviceStore(): void {
+  erased = true
   try {
     indexedDB.deleteDatabase(DB_NAME)
   } catch {
