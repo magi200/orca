@@ -1,18 +1,22 @@
 // Turns the daily trial on upstream's main into its own issue, or closes that issue when everything fits.
 import { existsSync, readFileSync } from 'node:fs'
 import { config, fork } from './lib.mjs'
+import { splitTypeErrors } from './type-errors.mjs'
 import { clearSignal, FORECAST, raiseSignal } from './signal-issue.mjs'
 
 const { base, applied, dropped, conflicts, rename } = JSON.parse(readFileSync('compose-report.json', 'utf8'))
 const runUrl = `https://github.com/${fork}/actions/runs/${process.env.GITHUB_RUN_ID}`
 const main = `[\`${base.slice(0, 10)}\`](https://github.com/${config.upstream}/commit/${base})`
 // Skipped or not started says nothing about the patches, only that upstream's setup did not run here.
-const typeErrors = process.env.TYPES === 'failure' && existsSync('types.txt')
-  ? readFileSync('types.txt', 'utf8').split('\n').filter((line) => /error TS\d+/.test(line)).slice(0, 30).join('\n') || 'see the log'
-  : ''
+const read = (file) => existsSync(file) ? readFileSync(file, 'utf8') : ''
+const { ours, upstreams } = process.env.TYPES === 'failure'
+  ? splitTypeErrors(read('types.txt'), read('upstream-types.txt'))
+  : { ours: [], upstreams: [] }
+const typeErrors = ours.slice(0, 30).join('\n') || (process.env.TYPES === 'failure' && upstreams.length === 0 ? 'see the log' : '')
 if (conflicts.length === 0 && !rename && !typeErrors) {
-  if (process.env.TYPES !== 'success') throw new Error('The type check did not run, so this trial proves nothing')
+  if (process.env.TYPES !== 'success' && upstreams.length === 0) throw new Error('The type check did not run, so this trial proves nothing')
   console.log(`All ${applied.length} commits fit upstream's main; ${dropped.length} are no longer needed`)
+  if (upstreams.length) console.log(`Upstream's own type errors, without any patch:\n${upstreams.join('\n')}`)
   clearSignal(FORECAST, `Every patch fits upstream's main at ${main}: ${runUrl}`)
   process.exit(0)
 }

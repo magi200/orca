@@ -50,8 +50,15 @@ jobs:
         if: steps.node.outcome == 'success' && steps.mobile.outcome == 'success'
         continue-on-error: true
         run: |
-          set -o pipefail
-          { pnpm tc:node && pnpm tc:web && pnpm tc:cli && pnpm --dir mobile typecheck; } 2>&1 | tee .automation/types.txt
+          node .automation/scripts/check-types.mjs .automation/types.txt
+      # Upstream's main is sometimes broken by itself for a while; that is not a patch's fault.
+      - name: Types of upstream alone
+        id: upstream-types
+        if: steps.types.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          git checkout -q --force --detach "$(node -p "require('./.automation/compose-report.json').base")"
+          node .automation/scripts/check-types.mjs .automation/upstream-types.txt
       - run: node scripts/report-forecast.mjs
         working-directory: .automation
         env:
