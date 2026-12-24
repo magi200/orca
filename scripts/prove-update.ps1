@@ -4,7 +4,8 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/windows-app.ps1"
 . "$PSScriptRoot/release-page.ps1"
 $VipInstaller = (Resolve-Path $VipInstaller).Path
-$offered = '1.4.999'
+# A private revision is offered the next one, any other build a later release.
+$offered = if ((Get-InstallerVersion $VipInstaller) -match '^(.+-vip\.)(\d+)$') { $Matches[1] + (1 + $Matches[2]) } else { '1.4.999' }
 
 Install-App (Resolve-Path $OfficialInstaller).Path
 Install-App $VipInstaller
