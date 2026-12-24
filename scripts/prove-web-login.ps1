@@ -24,8 +24,9 @@ $pfx = "$env:RUNNER_TEMP\front.pfx"
 Export-PfxCertificate -Cert $certificate -FilePath $pfx -Password (ConvertTo-SecureString 'proof' -AsPlainText -Force) | Out-Null
 
 Step 'Installed and started'
-Install-App (Resolve-Path $VipInstaller).Path
-Assert-App $OrcaVip '1.4.321'
+$VipInstaller = (Resolve-Path $VipInstaller).Path
+Install-App $VipInstaller
+Assert-App $OrcaVip (Get-InstallerVersion $VipInstaller)
 Start-App $OrcaVip -Seconds 20 | Out-Null
 Check (-not (Get-Listeners)) 'Port 6880 is closed by default'
 Step 'Turned on'

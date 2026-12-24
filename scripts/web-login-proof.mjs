@@ -1,10 +1,9 @@
 // Drives the installed app's web sign-in: throwaway details, a stand-in for the tunnel, a real browser.
 import { createHmac, randomBytes } from 'node:crypto'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'
 import net from 'node:net'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { evaluate, screenshot, startEdge, until } from './devtools.mjs'
 
@@ -13,6 +12,7 @@ const [APP, BROWSER, PORT, FRONT, SITE] = [9333, 9446, 6880, 8443, 'https://orca
 const inApp = (expression) => evaluate(APP, expression)
 const say = (good, what) => { console.log(`${good ? 'OK  ' : 'FAIL'} ${what}`); if (!good) process.exitCode = 1 }
 const saved = path.join(process.env.RUNNER_TEMP, 'web-login-throwaway.json')
+const noted = path.join(process.env.RUNNER_TEMP, 'web-login-noted.json')
 
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 function code(secret, step = Math.floor(Date.now() / 30_000)) {
@@ -48,20 +48,8 @@ async function turnOn() {
   writeFileSync(saved, JSON.stringify({ password, secret, step }))
 }
 
-async function use() {
-  const { password, secret, step } = JSON.parse(readFileSync(saved, 'utf8'))
-  const page = await asTunnel('/mobile-web')
-  say(page.status === 200 && page.body.includes('<title>OrcaVIP</title>') && page.body.includes('apple-mobile-web-app-title" content="OrcaVIP"'), 'the page and its Home Screen name say OrcaVIP')
-  const install = JSON.parse((await asTunnel('/mobile-web/app.webmanifest')).body)
-  say(install.name === 'OrcaVIP' && install.short_name === 'OrcaVIP', `the install manifest says ${install.name}`)
-  const worker = await asTunnel('/mobile-web/sw.js')
-  say(worker.body.includes("'OrcaVIP'") && !worker.body.includes('My Orca'), 'notifications say OrcaVIP')
-  say(JSON.parse((await asTunnel('/web-login/state')).body).session === null, 'a stranger is signed out')
-  say((await asTunnel('/mobile-web', { host: '127.0.0.1:6880' })).status === 421, 'another host name is refused')
-  say((await asTunnel('/mobile-web', { 'cf-connecting-ip': '' })).status >= 400, 'a visitor without an address is refused')
-  const main = await fetch('http://127.0.0.1:6868/web-login/state')
-  say(!main.headers.get('content-type')?.includes('json'), 'the sign-in is not on port 6868')
-
+// A stand-in for the tunnel and a browser that keeps its profile from one visit to the next.
+async function visit(work) {
   const front = https.createServer({ pfx: readFileSync(pfx), passphrase: 'proof' }, (request, response) => {
     const onward = http.request({ host: '127.0.0.1', port: PORT, method: request.method, path: request.url, headers: { ...request.headers, 'cf-connecting-ip': '203.0.113.7' } }, (reply) => {
       response.writeHead(reply.statusCode, reply.headers)
@@ -79,19 +67,45 @@ async function use() {
     for (const [one, other] of [[app, client], [client, app]]) one.on('error', () => other.destroy()).on('close', () => other.destroy())
   })
   await new Promise((resolve) => front.listen(FRONT, '127.0.0.1', resolve))
-  const edge = await startEdge(BROWSER, mkdtempSync(path.join(tmpdir(), 'edge-')), `${SITE}/mobile-web`,
+  const edge = await startEdge(BROWSER, path.join(process.env.RUNNER_TEMP, 'sign-in-browser'), `${SITE}/mobile-web`,
     [`--host-resolver-rules=MAP orca.example 127.0.0.1:${FRONT}`, '--ignore-certificate-errors', '--lang=vi-VN', '--window-size=420,860'])
   const inPage = (expression) => evaluate(BROWSER, expression)
-  const submit = (password, code) => inPage(`(() => {
-    for (const [name, value] of Object.entries(${JSON.stringify({ username: 'proof', password, code })})) {
-      const field = document.querySelector('input[name=' + name + ']')
-      field.value = value
-      field.dispatchEvent(new Event('input', { bubbles: true }))
-    }
-    document.querySelector('.orca-shell-panel button[type=submit]').click()
-    return true
-  })()`)
   try {
+    await work(inPage)
+  } catch (error) {
+    await screenshot(BROWSER, path.join(shots, 'failed.png')).catch(() => {})
+    throw error
+  } finally {
+    await edge.close()
+    front.closeAllConnections()
+    front.close()
+  }
+}
+
+async function use() {
+  const { password, secret, step } = JSON.parse(readFileSync(saved, 'utf8'))
+  const page = await asTunnel('/mobile-web')
+  say(page.status === 200 && page.body.includes('<title>OrcaVIP</title>') && page.body.includes('apple-mobile-web-app-title" content="OrcaVIP"'), 'the page and its Home Screen name say OrcaVIP')
+  const install = JSON.parse((await asTunnel('/mobile-web/app.webmanifest')).body)
+  say(install.name === 'OrcaVIP' && install.short_name === 'OrcaVIP', `the install manifest says ${install.name}`)
+  const worker = await asTunnel('/mobile-web/sw.js')
+  say(worker.body.includes("'OrcaVIP'") && !worker.body.includes('My Orca'), 'notifications say OrcaVIP')
+  say(JSON.parse((await asTunnel('/web-login/state')).body).session === null, 'a stranger is signed out')
+  say((await asTunnel('/mobile-web', { host: '127.0.0.1:6880' })).status === 421, 'another host name is refused')
+  say((await asTunnel('/mobile-web', { 'cf-connecting-ip': '' })).status >= 400, 'a visitor without an address is refused')
+  const main = await fetch('http://127.0.0.1:6868/web-login/state')
+  say(!main.headers.get('content-type')?.includes('json'), 'the sign-in is not on port 6868')
+
+  await visit(async (inPage) => {
+    const submit = (password, code) => inPage(`(() => {
+      for (const [name, value] of Object.entries(${JSON.stringify({ username: 'proof', password, code })})) {
+        const field = document.querySelector('input[name=' + name + ']')
+        field.value = value
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      document.querySelector('.orca-shell-panel button[type=submit]').click()
+      return true
+    })()`)
     const text = await until('the sign-in page', async () => (await inPage(`document.querySelector('input[name=password]') && document.body.innerText`)))
     say(/OrcaVIP/.test(text) && !/My Orca|\bOrca\b/.test(text), `the sign-in page says "${text.split('\n').find((line) => line.includes('OrcaVIP'))}"`)
     await screenshot(BROWSER, path.join(shots, 'sign-in.png'))
@@ -107,14 +121,37 @@ async function use() {
     await until('the home page', () => inPage(`!document.querySelector('.orca-shell-panel') && document.body.innerText.length > 20`))
     await new Promise((resolve) => setTimeout(resolve, 2000))
     await screenshot(BROWSER, path.join(shots, 'signed-in.png'))
-  } catch (error) {
-    await screenshot(BROWSER, path.join(shots, 'failed.png')).catch(() => {})
-    throw error
-  } finally {
-    await edge.close()
-    front.closeAllConnections()
-    front.close()
-  }
+  })
+}
+
+/** What an update may not change; the time of the last visit moves by itself. */
+function keptState() {
+  const file = path.join(process.env.APPDATA, 'orcavip/web-login.json')
+  if (!existsSync(file)) return {}
+  const state = JSON.parse(readFileSync(file, 'utf8'))
+  return { ...state, sessions: state.sessions.map(({ lastUsedAt: _moves, ...session }) => session) }
+}
+
+function note() {
+  const state = keptState()
+  writeFileSync(noted, JSON.stringify(state))
+  console.log(`Noted: ${state.enabled ? 'on' : 'off'}, ${state.sessions?.length ?? 0} signed in`)
+}
+
+// Names only: the values are throwaway, but this log is public.
+function same() {
+  const [before, now] = [JSON.parse(readFileSync(noted, 'utf8')), keptState()]
+  const differs = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((name) => JSON.stringify(before[name]) !== JSON.stringify(now[name]))
+  say(differs.length === 0, `the saved sign-in is as before (${Object.keys(before).length} settings) ${differs.join(', ')}`)
+}
+
+async function comeBack() {
+  const [{ id }] = JSON.parse(readFileSync(noted, 'utf8')).sessions
+  await visit(async (inPage) => {
+    await until('the browser being let in', async () => (await inApp('(await window.api.webLogin.get()).sessions')).some((session) => session.id === id && session.connected))
+    say(await until('the home page', () => inPage(`!document.querySelector('.orca-shell-panel') && document.body.innerText.length > 20`)), 'the browser that was signed in still is, without signing in again')
+    await screenshot(BROWSER, path.join(shots, 'came-back.png'))
+  })
 }
 
 async function turnOff() {
@@ -123,5 +160,5 @@ async function turnOff() {
   say(off.ok && !off.view.enabled && !off.view.running && off.view.sessions.length === 0, 'turned off, everyone signed out')
 }
 
-await { on: turnOn, use, off: turnOff }[part]()
+await { on: turnOn, use, note, same, back: comeBack, off: turnOff }[part]()
 process.exit()

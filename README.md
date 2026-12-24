@@ -31,7 +31,7 @@ Everything that keeps OrcaVIP apart from official Orca is in one patch, `orcavip
 
 The build stops, and the issue says why, when upstream moves something a rule relies on or when a name shared with official Orca comes back. The packaged app is checked once more by [`verify-windows-build.mjs`](scripts/verify-windows-build.mjs).
 
-After changing the identity, the updater or the installer, run [`prove-side-by-side.yml`](.github/workflows/prove-side-by-side.yml) with the ID of a build. It installs both apps in either order, runs them together, updates and uninstalls one, and checks that the other was left alone. It also turns the web sign-in on with throwaway details, and, given the ID of an earlier build, installs the new one over it and goes back.
+After changing the identity, the updater or the installer, run [`prove-side-by-side.yml`](.github/workflows/prove-side-by-side.yml) with the ID of a build. It installs both apps in either order, runs them together, updates and uninstalls one, and checks that the other was left alone. It also turns the web sign-in on with throwaway details, and, given the ID of an earlier build, brings that one to the new one with its data and its sign-in setting kept: through its own updater when the version is higher, by hand and back again when it is the same.
 
 ## Changing the patches
 

@@ -41,6 +41,11 @@ function Start-App($App, [int]$Seconds = 30) {
   if (-not (Test-Path "$env:APPDATA\$($App.Slug)")) { throw "$($App.Name) made no data folder" }
   $process.Id
 }
+# The manifest the updater reads lies beside every built installer.
+function Get-InstallerVersion([string]$Installer) {
+  if ((Get-Content -Raw (Join-Path (Split-Path $Installer) 'latest.yml')) -notmatch '(?m)^version: (\S+)') { throw "No version beside $Installer" }
+  $Matches[1]
+}
 function Get-Bin($App) { Join-Path (Get-AppExe $App).DirectoryName "resources\bin\$($App.Slug).exe" }
 function Invoke-Cli($App, [string[]]$Arguments) {
   $text = & (Get-Bin $App) @Arguments '--json' 2>&1 | Out-String

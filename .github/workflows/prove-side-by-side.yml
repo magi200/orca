@@ -41,8 +41,11 @@ jobs:
             script: ./scripts/prove-update.ps1
           - name: Web sign-in
             script: ./scripts/prove-web-login.ps1
-          - name: Installed over the previous build
-            script: ./scripts/prove-install-over.ps1
+          - name: Over the previous build, sign-in off
+            script: ./scripts/prove-install-over.ps1 -SignIn off
+            previous: true
+          - name: Over the previous build, sign-in on
+            script: ./scripts/prove-install-over.ps1 -SignIn on
             previous: true
     steps:
       - uses: actions/checkout@v6
@@ -78,9 +81,9 @@ jobs:
         if: ${{ !matrix.previous || inputs.previous_run }}
         run: ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -VipInstaller vip/orcavip-windows-setup.exe ${{ matrix.previous && '-PreviousInstaller previous/orcavip-windows-setup.exe' || '' }}
       - uses: actions/upload-artifact@v7
-        if: ${{ always() && matrix.name == 'Web sign-in' }}
+        if: ${{ always() && contains(matrix.name, 'sign-in') }}
         with:
-          name: web-sign-in-pictures
+          name: pictures-${{ matrix.name }}
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
           retention-days: 14

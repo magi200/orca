@@ -1,10 +1,18 @@
-# The owner's own case: a new build of the same version installed by hand over OrcaVIP, then the old one put back.
-param([string]$OfficialInstaller, [string]$VipInstaller, [string]$PreviousInstaller)
+# The owner's own case: OrcaVIP in use, then a newer build. A higher version arrives through the app's own updater;
+# the same version is installed by hand and put back afterwards.
+param([string]$OfficialInstaller, [string]$VipInstaller, [string]$PreviousInstaller, [ValidateSet('off', 'on')][string]$SignIn = 'off')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/windows-app.ps1"
 . "$PSScriptRoot/belongings.ps1"
+. "$PSScriptRoot/release-page.ps1"
 $VipInstaller = (Resolve-Path $VipInstaller).Path
 $PreviousInstaller = (Resolve-Path $PreviousInstaller).Path
+$version = Get-InstallerVersion $VipInstaller
+$previousVersion = Get-InstallerVersion $PreviousInstaller
+$updates = $version -ne $previousVersion
+$shots = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\shots").FullName
+$pfx = "$env:RUNNER_TEMP\front.pfx"
+function Invoke-SignIn([string]$Part) { node "$PSScriptRoot/web-login-proof.mjs" $Part $pfx $shots | Out-Host; Check ($LASTEXITCODE -eq 0) "Sign-in proof: $Part" }
 $browser = "$env:RUNNER_TEMP\kept-browser"
 $project = "$env:RUNNER_TEMP\proof-project"
 function Invoke-App([string]$Expression) { node "$PSScriptRoot/devtools.mjs" $OrcaVip.Debug $Expression }
@@ -40,6 +48,7 @@ Install-App $PreviousInstaller
 Start-App $OfficialOrca -Seconds 15 | Out-Null
 Start-App $OrcaVip -Seconds 20 | Out-Null
 $previous = Get-Asar
+Assert-App $OrcaVip $previousVersion
 
 Step 'Sample data'
 New-Item -ItemType Directory -Force $project | Out-Null
@@ -55,29 +64,59 @@ Check ([bool]($code -and (Invoke-Cli $OrcaVip 'environment', 'add', '--name', 'o
 node "$PSScriptRoot/kept-pairing.mjs" pair $browser
 Check ($LASTEXITCODE -eq 0) 'Paired a browser'
 Set-Content "$env:APPDATA\orcavip\kept.txt" 'kept'
+if ($SignIn -eq 'on') {
+  $certificate = New-SelfSignedCertificate -DnsName orca.example -CertStoreLocation Cert:\LocalMachine\My
+  Export-PfxCertificate -Cert $certificate -FilePath $pfx -Password (ConvertTo-SecureString 'proof' -AsPlainText -Force) | Out-Null
+  Invoke-SignIn 'on'
+  Invoke-SignIn 'use'
+}
 $sample = Get-Sample
 Check ($sample['bots'] -match 'Proof bot' -and $sample['projects'] -match 'proof-project' -and $sample['paired computers'] -match 'official' -and $sample['settings'] -match '"light".*17') 'The sample data can be read back'
 Close-Window
 Stop-App $OfficialOrca
 $official = Get-Belongings $OfficialOrca
+Invoke-SignIn 'note'
 
-Step 'The new build over it'
-Install-App $VipInstaller
-Assert-App $OrcaVip '1.4.321'
+if ($updates) {
+  Step "OrcaVIP $previousVersion updates itself to $version"
+  Initialize-ReleasePage
+  $page = Start-ReleasePage 'orcavip-windows-setup.exe' $VipInstaller $version
+  Start-App $OrcaVip -Seconds 20 | Out-Null
+  Update-OrcaVip $version
+  Stop-Process $page -Force
+  # It started itself again without the debugging port.
+  Close-Window
+} else {
+  Step 'The new build over it'
+  Install-App $VipInstaller
+}
+Assert-App $OrcaVip $version
 Check ((Get-Asar) -ne $previous) 'The program was replaced'
 Start-App $OrcaVip -Seconds 20 | Out-Null
-Check (-not (Get-NetTCPConnection -State Listen -LocalPort 6880 -ErrorAction SilentlyContinue)) 'Port 6880 is closed'
-Check ((Invoke-App '(({ enabled, running }) => ({ enabled, running }))(await window.api.webLogin.get())') -eq '{"enabled":false,"running":false}') 'The web sign-in is there and off'
+$listeners = @(Get-NetTCPConnection -State Listen -LocalPort 6880 -ErrorAction SilentlyContinue).LocalAddress
+$state = Invoke-App '(({ enabled, running }) => ({ enabled, running }))(await window.api.webLogin.get())'
+Invoke-SignIn 'same'
+if ($SignIn -eq 'on') {
+  Check ($state -eq '{"enabled":true,"running":true}') "The web sign-in is still on ($state)"
+  Check (($listeners | Sort-Object -Unique) -join ',' -eq '127.0.0.1') "Port 6880 listens on 127.0.0.1 only ($($listeners -join ', '))"
+  Invoke-SignIn 'back'
+} else {
+  Check (-not $listeners) 'Port 6880 is closed'
+  Check ($state -eq '{"enabled":false,"running":false}') "The web sign-in is there and off ($state)"
+}
 Test-Sample 'After installing over it'
 node "$PSScriptRoot/smoke-phone-page.mjs"
 Check ($LASTEXITCODE -eq 0) '/mobile-web on 6868 works and pairs as before'
 Close-Window
 Compare-Belongings $OfficialOrca $official (Get-Belongings $OfficialOrca) -When 'After installing and using the new build'
 
+# An older version may not open newer data, so only a build of the same version is put back.
+if ($updates) { Complete-Proof; exit 0 }
+
 Step 'Back to the previous build'
 # The smoke test above paired one more browser.
 Install-App $PreviousInstaller
-Assert-App $OrcaVip '1.4.321'
+Assert-App $OrcaVip $previousVersion
 Check ((Get-Asar) -eq $previous) 'The previous program is back'
 Start-App $OfficialOrca -Seconds 1 | Out-Null
 Start-App $OrcaVip -Seconds 20 | Out-Null
