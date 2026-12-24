@@ -16,10 +16,6 @@ const COPY = {
     'Couldn’t connect. Check that the computer is on, or copy a new link from it.',
     'Không kết nối được. Hãy kiểm tra máy tính đang bật, hoặc sao chép liên kết mới.'
   ],
-  revoked: [
-    'This device was removed on the computer. Pair it again to continue.',
-    'Thiết bị này đã bị gỡ trên máy tính. Hãy ghép nối lại để tiếp tục.'
-  ],
   installTitle: ['Add Orca to your Home Screen', 'Thêm Orca vào Màn hình chính'],
   installCopy: ['1. Copy the pairing link', '1. Sao chép liên kết ghép nối'],
   copied: ['Copied', 'Đã sao chép'],
@@ -32,16 +28,6 @@ const COPY = {
     '3. Mở My Orca từ Màn hình chính rồi dán liên kết vào đó.'
   ],
   useHere: ['Use in this browser instead', 'Dùng ngay trong trình duyệt này'],
-  settingsTitle: ['My Orca in this browser', 'My Orca trên trình duyệt này'],
-  settingsBody: [
-    'Paired with this computer. Other settings are in the phone app or on the computer.',
-    'Đã ghép nối với máy tính này. Các cài đặt khác nằm ở ứng dụng điện thoại hoặc trên máy tính.'
-  ],
-  unpair: ['Forget this computer', 'Quên máy tính này'],
-  unpairBody: [
-    'To cut off a lost device, remove it on the computer in Settings → Mobile.',
-    'Nếu mất thiết bị, hãy gỡ nó trên máy tính trong Settings → Mobile.'
-  ],
   reload: ['Reload', 'Tải lại'],
   close: ['Close', 'Đóng'],
   startFailed: ['Orca couldn’t open this screen.', 'Orca không mở được màn hình này.']

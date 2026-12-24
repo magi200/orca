@@ -94,5 +94,10 @@ export const PHONE_MODULES = [
   'src/bots/kept-server-bot-store'
 ]
 
-/** Files whose `Platform.OS === 'web'` means "no storage here", which is wrong for the browser app. */
-export const PHONE_PLATFORM_MODULES = ['src/query/native-query-persistence']
+/** Files whose `Platform.OS === 'web'` stands for "a page inside the phone app", which is wrong here. */
+export const PHONE_PLATFORM_MODULES = [
+  // A page has no storage of its own there.
+  'src/query/native-query-persistence',
+  // A page hears of the keyboard once it has landed; browser-keyboard tells it as the keyboard starts.
+  'src/session/MobileSessionCommandDock'
+]

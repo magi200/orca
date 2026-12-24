@@ -12,21 +12,11 @@ import {
 } from './browser-shell-presence'
 import { computerSocketPath } from './browser-shell-web-login'
 
-// One host per document; the page's routes name it in the address bar. `web` is the computer that
-// serves the page, `web-<id>` another one reached through it after a web sign-in.
+// `web` is the computer that serves the page, `web-<id>` another one reached through it after a web sign-in.
 const BROWSER_HOST_ID = 'web'
 
 export function browserHostIdOf(computer: string | null): string {
   return computer === null ? BROWSER_HOST_ID : `${BROWSER_HOST_ID}-${computer}`
-}
-
-/** The other computer this document shows; null for the one that serves it. */
-export function documentComputer(): string | null {
-  return /^\/h\/web-([\w-]+)/.exec(window.location.pathname)?.[1] ?? null
-}
-
-export function documentHostId(): string {
-  return browserHostIdOf(documentComputer())
 }
 
 function storageKey(computer: string | null): string {

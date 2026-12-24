@@ -40,6 +40,17 @@ function publish(next: number): void {
   }
 }
 
+function predict(next: number): void {
+  clearTimeout(predictionTimer)
+  predicted = true
+  publish(next)
+  // A hardware keyboard never raises the soft one, so a wrong guess is taken back.
+  predictionTimer = setTimeout(() => {
+    endPrediction()
+    measure()
+  }, PREDICTION_MS)
+}
+
 function endPrediction(): void {
   predicted = false
   clearTimeout(predictionTimer)
@@ -51,7 +62,8 @@ function measure(): void {
     window.scrollTo(0, 0)
   }
   const measured = readBrowserKeyboardInset()
-  if (measured === 0 && predicted) {
+  // Until the keyboard has moved, Safari still reports where it was.
+  if (predicted && (height === 0) !== (measured === 0)) {
     return
   }
   endPrediction()
@@ -88,18 +100,11 @@ export function startBrowserKeyboard(): void {
     if (expected === 0) {
       return
     }
-    predicted = true
-    publish(expected)
-    // A hardware keyboard never raises the soft one, so the guess is taken back.
-    predictionTimer = setTimeout(() => {
-      endPrediction()
-      measure()
-    }, PREDICTION_MS)
+    predict(expected)
   })
   document.addEventListener('focusout', (event) => {
-    if (predicted && !takesKeyboard(event.relatedTarget)) {
-      endPrediction()
-      measure()
+    if (height > 0 && softKeyboardDevice() && !takesKeyboard(event.relatedTarget)) {
+      predict(0)
     }
   })
 }

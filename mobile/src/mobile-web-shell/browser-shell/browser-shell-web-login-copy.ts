@@ -34,36 +34,16 @@ const COPY = {
     'Thiết bị này đã bị đăng xuất. Hãy đăng nhập lại để tiếp tục.'
   ],
   retry: ['Try again', 'Thử lại'],
-  computers: ['Computers', 'Máy tính'],
-  thisComputer: ['open now', 'đang mở'],
   connecting: ['Connecting to {name}…', 'Đang kết nối {name}…'],
-  computerOff: [
-    'Couldn’t reach {name}. Check that it is on.',
-    'Không kết nối được {name}. Hãy kiểm tra máy đang bật.'
-  ],
-  computerRemoved: ['This device was removed on {name}.', 'Thiết bị này đã bị gỡ trên {name}.'],
-  connectAgain: ['Connect again', 'Kết nối lại'],
-  otherComputer: ['Choose another computer', 'Chọn máy tính khác'],
   notifications: ['Notifications', 'Thông báo'],
-  pushOn: ['Turn on notifications', 'Bật thông báo'],
-  pushOff: ['Turn off notifications', 'Tắt thông báo'],
-  pushIsOn: [
-    'On. You are told when an agent finishes or needs you while you are away from the computer.',
-    'Đang bật. Bạn được báo khi trợ lý làm xong hoặc cần bạn trong lúc bạn không ở máy tính.'
-  ],
   pushBlocked: [
     'Notifications are blocked. Allow them for My Orca in the device’s settings.',
     'Thông báo đang bị chặn. Hãy cho phép My Orca trong cài đặt của thiết bị.'
-  ],
-  pushFailed: [
-    'Couldn’t change notifications. Try again.',
-    'Không thay đổi được thông báo. Hãy thử lại.'
   ],
   pushNeedsHome: [
     'On iPhone and iPad, notifications need My Orca opened from the Home Screen (iOS 16.4 or later).',
     'Trên iPhone và iPad, thông báo cần mở My Orca từ Màn hình chính (iOS 16.4 trở lên).'
   ],
-  thisDevice: ['This device', 'Thiết bị này'],
   signOut: ['Sign out', 'Đăng xuất'],
   signOutFailed: [
     'Couldn’t reach the computer, so this device is still signed in there. You can sign it out on the computer.',

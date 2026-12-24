@@ -1,7 +1,7 @@
 import type { PairingOffer } from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { browserShellCopy } from './browser-shell-copy'
 import {
-  documentHostId,
+  browserHostIdOf,
   parseBrowserShellCode,
   readBrowserShellPairing,
   takeBrowserShellLinkCode,
@@ -19,7 +19,7 @@ export async function pairWithLink(
   if (offer === null) {
     return browserShellCopy('linkInvalid')
   }
-  const result = await exchangeBrowserShellTicket(offer, documentHostId())
+  const result = await exchangeBrowserShellTicket(offer, browserHostIdOf(null))
   if ('failed' in result) {
     return browserShellCopy(result.failed === 'refused' ? 'linkInvalid' : 'linkFailed')
   }

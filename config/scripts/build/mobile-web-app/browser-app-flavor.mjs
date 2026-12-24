@@ -140,6 +140,9 @@ const browserAppPlugin = {
         if (stem.endsWith(`global-state${sep}browserHistoryAdapter`)) {
           return { path: sourceFile(join(browserAppDir, 'app-history')) }
         }
+        if (stem.endsWith(`exports${sep}RefreshControl`)) {
+          return { path: sourceFile(join(standInDir, 'RefreshControl')) }
+        }
         return undefined
       }
       const name = PACKAGE_NAME.exec(args.path)?.[1]
