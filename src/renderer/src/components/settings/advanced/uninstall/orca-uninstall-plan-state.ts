@@ -18,7 +18,7 @@ export function countOrcaUninstallProblems(plan: OrcaUninstallPlan): number {
   ).length
 }
 
-/** Kept for a reason that can still clear (an agent that failed), not because another Orca build uses it. */
+/** Kept for a reason that can still clear (an agent that failed), not because another OrcaVIP build uses it. */
 export function countOrcaUninstallPendingKept(plan: OrcaUninstallPlan): number {
   if (plan.otherOrcaBuildName) {
     return 0
@@ -65,7 +65,7 @@ export function mergeOrcaUninstallStepResult(
   { step, only }: OrcaUninstallRunStepArgs
 ): OrcaUninstallPlan {
   switch (step) {
-    case 'agent-hooks':
+    case 'orcavip-hooks':
       return {
         ...previous,
         agents: mergeById(previous.agents, next.agents, agentId, only),

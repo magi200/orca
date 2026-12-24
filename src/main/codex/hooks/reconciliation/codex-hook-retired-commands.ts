@@ -3,7 +3,7 @@ import { normalizeRuntimePathForComparison } from '../../../../shared/file-acces
 import { getManagedScriptPath } from '../definitions/codex-hook-definition'
 
 // Enumerate retired forms to avoid deleting live hooks shared with other builds.
-// #1019: `/bin/sh "<userData>/agent-hooks/codex-hook.sh"`.
+// #1019: `/bin/sh "<userData>/orcavip-hooks/codex-hook.sh"`.
 const DOUBLE_QUOTED_SH = /^\/bin\/sh "([^"]+)"$/
 // #1536 until hooks left ~/.codex (#2350): `if [ -x '<p>' ]; then /bin/sh '<p>'; fi`.
 const EXEC_GUARDED_SH = /^if \[ -x ('(?:[^']|'\\'')*') \]; then \/bin\/sh \1; fi$/
@@ -20,7 +20,7 @@ function isAgentHooksScript(scriptPath: string, fileName: string): boolean {
   const pathApi = scriptPath.includes('\\') ? win32 : posix
   return (
     pathApi.basename(scriptPath).toLowerCase() === fileName &&
-    pathApi.basename(pathApi.dirname(scriptPath)) === 'agent-hooks'
+    pathApi.basename(pathApi.dirname(scriptPath)) === 'orcavip-hooks'
   )
 }
 

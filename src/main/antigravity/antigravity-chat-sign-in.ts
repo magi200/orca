@@ -1,4 +1,4 @@
-// Signs agy itself in from Orca: `agy login --no-browser` (`agy acp --login` on an agy without it)
+// Signs agy itself in from OrcaVIP: `agy login --no-browser` (`agy acp --login` on an agy without it)
 // on this host prints Google's link, which only the starting client sees, and reads back the code
 // that client pastes; both speak that one-line protocol. One flow per host. Its login is agy's own
 // Google login, the one terminal agy and Antigravity chats on agy's login use.
@@ -55,7 +55,7 @@ export function reserveAntigravityAutomaticLoginWrite(): (() => void) | undefine
   return () => void (automaticWrite = false)
 }
 
-/** While a sign-in runs, agy's slot may hold a login Orca hasn't saved yet. */
+/** While a sign-in runs, agy's slot may hold a login OrcaVIP hasn't saved yet. */
 export const antigravitySignInHoldsNativeLogin = (): boolean => active !== null
 
 /** Settles once the running sign-in lets go of agy's login, after its `signedIn` work. */

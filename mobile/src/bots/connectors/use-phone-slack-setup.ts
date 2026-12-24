@@ -1,6 +1,6 @@
 // One run of Connect Slack on the phone, the desktop's use-bot-slack-setup for a paired computer's bot: its
 // steps from the cloud's state, the token form, and Slack's install page in the phone's browser. Slack returns
-// to Orca Cloud, not the computer, so the phone finishes it and watches the bot's state for the install.
+// to OrcaVIP Cloud, not the computer, so the phone finishes it and watches the bot's state for the install.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   settleSlackSetup,
@@ -46,7 +46,7 @@ export function usePhoneSlackSetup(props: {
   teamId: string | undefined
   /** The bot is already in a Slack workspace, so none means another. */
   inSlack: boolean
-  /** Workspaces other bots on this host are in (most recent first), whose tokens Orca Cloud keeps. */
+  /** Workspaces other bots on this host are in (most recent first), whose tokens OrcaVIP Cloud keeps. */
   knownTeams: readonly string[]
   slack: { view: PhoneSlackView; refresh: () => Promise<PhoneSlackView> }
   hostName: string
@@ -58,7 +58,7 @@ export function usePhoneSlackSetup(props: {
   setUp: (teamId: string, ask?: true) => void
   /** Today's way for this bot alone. */
   connectOnly: (teamId: string) => void
-  /** Opens Slack's page of Orca, with a fresh link after the first. */
+  /** Opens Slack's page of OrcaVIP, with a fresh link after the first. */
   continueInSlack: () => void
   /** A workspace none of the host's bots is in: its token first. */
   pasteToken: () => void
@@ -91,7 +91,7 @@ export function usePhoneSlackSetup(props: {
   }
 
   const setUp = useCallback(
-    // `unasked`: Orca goes on by itself, so no page is asked for.
+    // `unasked`: OrcaVIP goes on by itself, so no page is asked for.
     async (teamId: string, { only, unasked, orca, ask }: SetUpOptions = {}) => {
       // A cancelled setup sends nothing more.
       if (!client || !alive.current) {

@@ -39,7 +39,7 @@ function runSlotEntry(entry: string): void {
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'orcad-markers-'))
-  versionDir = join(root, '.orca-remote', 'orcad-0.1.0+old')
+  versionDir = join(root, '.orcavip-remote', 'orcad-0.1.0+old')
   mkdirSync(versionDir, { recursive: true })
 })
 
@@ -81,7 +81,7 @@ describeOnPosix('liveness of a slot whose markers name no PID', () => {
         [
           '-e',
           'setTimeout(() => {}, 30000)',
-          join(root, '.orca-remote', 'orcad-0.1.0+new', 'orcad.js')
+          join(root, '.orcavip-remote', 'orcad-0.1.0+new', 'orcad.js')
         ],
         { stdio: 'ignore' }
       )
@@ -126,10 +126,10 @@ describeOnPosix('PID marker writes', () => {
         remoteInstallDir: versionDir,
         nodePath: process.execPath,
         fullVersion: '0.1.0+old',
-        userDataDir: join(root, '.orca'),
+        userDataDir: join(root, '.orcavip'),
         bindHost: '127.0.0.1',
         port: 0,
-        activationRoot: join(root, '.orca-remote')
+        activationRoot: join(root, '.orcavip-remote')
       },
       detach
     )

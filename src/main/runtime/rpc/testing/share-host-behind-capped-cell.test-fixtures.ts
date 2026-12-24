@@ -255,7 +255,7 @@ export async function startShareHostBehindCappedCell(
     peakLinks: () => peakOpen,
     dials,
     renewedFor,
-    /** The owner stops sharing `botId` with `accountId`, as their Orca does it. */
+    /** The owner stops sharing `botId` with `accountId`, as their OrcaVIP does it. */
     revoke: async (botId: string, accountId: string) => {
       granted.delete(grantOf(botId, accountId))
       await server.revokeBotShareDevices(botId, accountId)
