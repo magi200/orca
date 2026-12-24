@@ -12,7 +12,7 @@ const ASK_NOTE = 'ask'
 const TOOLS_KEY = ' tools='
 
 /** What the spawning app tells the daemon about its launch, read back at a reattach: its access,
- *  and the key of the MCP servers Orca gave it (`AcpStructuredLaunch.toolsKey`). */
+ *  and the key of the MCP servers OrcaVIP gave it (`AcpStructuredLaunch.toolsKey`). */
 export const acpLaunchNote = (fullAccess: boolean, toolsKey = '', envGrant = false): string =>
   `${fullAccess ? (envGrant ? FULL_ACCESS_ENV_NOTE : FULL_ACCESS_NOTE) : ASK_NOTE}${TOOLS_KEY}${toolsKey}`
 

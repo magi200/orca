@@ -52,8 +52,8 @@ function serverStore(openFiles: OpenFile[], serverWorktree = true) {
           kind: 'ssh',
           sshTargetId: 'ssh-1',
           sshTargetGeneration: 1,
-          localPort: 6768,
-          remotePort: 6768
+          localPort: 6868,
+          remotePort: 6868
         }
       })
     ],

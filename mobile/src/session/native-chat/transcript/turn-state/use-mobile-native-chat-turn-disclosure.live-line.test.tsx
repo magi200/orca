@@ -287,7 +287,7 @@ describe('where the turn line draws', () => {
       blocks: [{ type: 'text', text: 'Started a worker' }]
     }
     expect(drawn(disclose([ask, task, reply]))).toEqual([ask.id, 'line', task.id, reply.id])
-    // Orca writes the start row itself, so the journal gives it no turn.
+    // OrcaVIP writes the start row itself, so the journal gives it no turn.
     const item = (
       itemId: string,
       body: AgentJournalRenderItem['body'],
