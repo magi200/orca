@@ -221,7 +221,8 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
 
   // Phones first, so the sync cap never drops a phone for a relayed desktop/web client.
   private listRelayedDevices(environmentId: string): DelegatedPhone[] | null {
-    const phones = this.listRelayedPhones()
+    const paired = this.listRelayedPhones()
+    const phones = paired && this.webLoginServers.phonesFor(environmentId, paired)
     const devices = this.deviceRegistry?.listDevices() ?? []
     const name = this.runtime.readMachineName()
     return (

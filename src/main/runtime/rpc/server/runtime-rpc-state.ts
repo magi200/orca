@@ -56,6 +56,7 @@ import {
   DEFAULT_WS_PORT
 } from './runtime-rpc-pairing-types'
 import { RelayedRuntimeClients } from '../../mobile-desktop-relay/relayed-runtime-clients'
+import { WebLoginServerAccess } from './web-login-server-access'
 import { DeclaredDesktopClients } from './pairing/declared-desktop-clients'
 import { AuthenticatedSourceRecorder } from './network-source-policy-store'
 import type { ServeNetworkSourceOptions } from './serve-network-source-policy'
@@ -111,6 +112,10 @@ export class RuntimeRpcState {
   protected mobileRelayPairingProvider: MobileRelayPairingProvider | null = null
   // Why nullable: launch sets both for every runtime process; in-process test servers may not.
   protected mobileDesktopRelay: MobileDesktopRelay | null = null
+  readonly webLoginServers = new WebLoginServerAccess(
+    (deviceId) => this.deviceRegistry?.getDevice(deviceId) ?? null,
+    () => this.mobileDesktopRelay?.phonesChanged()
+  )
   protected mobileRelayHostCatalog: MobileRelayHostCatalog | null = null
   protected detachPairedServerRows: (() => void) | null = null
   protected detachRelayHostsChanges: (() => void) | null = null
