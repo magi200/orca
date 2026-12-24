@@ -1,0 +1,401 @@
+// Everything that lets this build live beside official Orca, in one place. Order matters.
+export const IDENTITY = {
+  product: 'OrcaVIP',
+  slug: 'orcavip',
+  appId: 'io.github.magi200.orcavip',
+  port: 6868
+}
+const { product, slug, appId, port } = IDENTITY
+
+const CODE =
+  /^(src|native|tests|config|mobile\/(src|app|scripts|web-entry|modules)|resources\/(win32|linux|darwin))\/|^mobile\/private-build\.config\.js$|^electron\.vite\.config\.ts$/
+const TEXT =
+  /^(src|native|tests|mobile\/(src|app|web-entry|locales|modules)|resources\/win32|config\/(nsis|scripts\/desktop-distribution|scripts\/native-build))\/|^mobile\/(private-build\.config\.js|app\.json)$|^config\/electron-builder\.config\.cjs$/
+
+// Skill files in shared folders must stay byte-identical, or each app would keep rewriting the other's.
+const NEVER = [
+  /^config\/scripts\/private-build\//,
+  /^src\/main\/skills\/bundled-skill-install\/bundled-skill-sources\.ts$/,
+  /^config\/(patches|scripts\/(release|locale-catalog|diagnostics|macos))\//,
+  /^config\/reliability-gates\.jsonc$/,
+  /\.(podspec|png|ico|icns|jpg|webp|wasm|gz|zip|exe|node|ttf|woff2?)$/
+]
+export const isRenamed = (file) =>
+  (CODE.test(file) || TEXT.test(file)) && !NEVER.some((skip) => skip.test(file))
+
+const MANAGED_NAMES = [
+  'opencode-status',
+  'opencode2-status',
+  'agent-status',
+  'prefill',
+  'titlebar-spinner',
+  'agent-view',
+  'agent-hooks',
+  'agent-hook-form',
+  'managed-kimi-hooks',
+  'managed-dsh-hooks',
+  'managed-pi-extension',
+  'managed-hooks',
+  'windows-setup',
+  'terminal-daemon',
+  'cookie-import-diag',
+  'daemon-host-terminals'
+].join('|')
+
+/** `min` is the fewest places the text must be found, so an upstream move of one stops the build. */
+export const RULES = [
+  { name: 'own name', files: TEXT, find: /\bMy Orca\b/g, to: product, min: 3 },
+  {
+    name: 'product name',
+    files: TEXT,
+    // Kept: request headers, the cloud bot's @handle, macOS helper apps, the terminal name agents know.
+    skip: /^src\/main\/orca-profiles\/managed-policy\//,
+    find: /(?<!X-|@|TERM_PROGRAM: '|TERM_PROGRAM: "|"name": ")\bOrca\b(?!\\{0,2}\.app\b| Computer Use| Menu Bar)/g,
+    to: product,
+    min: 20000
+  },
+  { name: 'app id', files: CODE, find: /\bcom\.stablyai\.orca\b/g, to: appId, min: 5 },
+  {
+    name: 'home folder',
+    files: CODE,
+    find: /(?<![\w)\]}$?.])\.orca(?=-(?:remote|relay|wsl)\b|(?![\w-]))/g,
+    to: `.${slug}`,
+    min: 500
+  },
+  // Official Orca claims and deletes any hook whose script sits in a folder called agent-hooks.
+  {
+    name: 'hook folder',
+    files: /^(src|native|tests)\//,
+    find: /(?<![\w[-]|(?:main|ipc|api|components|methods|wsl-guest|relay|shared|src|agent-hooks|\.|\.\.)\/)agent-hooks(?![\w\]-])(?!\/(?:installation|server|identity|observations|wsl-relay|transport|first-work|tool-events)\b)/g,
+    to: `${slug}-hooks`,
+    min: 100
+  },
+  {
+    name: 'environment',
+    files: CODE,
+    find: /\bORCA_(?=AGENT_HOOK_|USER_DATA\b|USER_DATA_PATH\b|PANE_KEY\b)/g,
+    to: `${slug.toUpperCase()}_`,
+    min: 1000
+  },
+  {
+    name: 'managed files',
+    files: CODE,
+    find: new RegExp(`(?<![\\w-])orca-(?=(?:${MANAGED_NAMES})(?!\\w))`, 'g'),
+    to: `${slug}-`,
+    min: 100
+  },
+  { name: 'SSH sockets', files: CODE, find: /(?<=\/tmp\/)orca-ssh-/g, to: `${slug}-ssh-`, min: 4 },
+  {
+    name: 'status plugin',
+    files: /^(src|tests)\//,
+    find: /(?<=['"`\s/])orca-status(?=\.json|['"`/\s])/g,
+    to: `${slug}-status`,
+    min: 10
+  },
+  {
+    name: 'status block',
+    files: CODE,
+    find: /\bORCA (?=AGENT STATUS HOOKS|MCP SERVERS)/g,
+    to: `${slug.toUpperCase()} `,
+    min: 6
+  },
+  {
+    name: 'theme and hook file',
+    files: /^src\/main\/(claude|copilot)\//,
+    find: /\borca\.json\b|(?<=custom:)orca\b/g,
+    to: (match) => match.replace('orca', slug),
+    min: 5
+  },
+  {
+    name: 'shortcut owner',
+    files: /^src\//,
+    find: /\bstablyai\/orca\/claude-agent-view\b/g,
+    to: `${slug}/claude-agent-view`,
+    min: 1
+  },
+  {
+    name: 'git refs',
+    files: /^(src|native|tests)\//,
+    find: /\brefs\/orca\//g,
+    to: `refs/${slug}/`,
+    min: 6
+  },
+  {
+    name: 'git ref folder',
+    files: /^src\//,
+    find: /\brefs\/orca(?=['"`])/g,
+    to: `refs/${slug}`,
+    min: 0
+  },
+  {
+    name: 'Linux folders',
+    files: CODE,
+    find: /(?<=\.local\/share\/|\.cache\/|\.config[}]?\/|Application Support\/|XDG_(?:DATA|CACHE|CONFIG)_HOME[^\s"'`]{0,24}\/)orca(?=[/'"`\s]|$)/gm,
+    to: slug,
+    min: 20
+  },
+  {
+    name: 'Windows folders',
+    files: CODE,
+    find: /(?<=(?:%APPDATA%|Roaming|Programs)(?:\\\\|\\|\/))orca(?=[\\/"'`])/g,
+    to: slug,
+    min: 5
+  },
+  {
+    name: 'folders in tests',
+    files: /\.test\.|test-(?:fixtures?|harness|support)\./,
+    find: /(?<=(?:'Application Support'|'share'|'Roaming'|'\.config'|'\.cache'|[aA]ppData(?:Path)?|xdg-?\w*'?|'Programs'),\s*)'orca'|(?<=(?:xdg-data|xdg-config|app-?data|Application Support)\/)orca(?=[/'"`])/gi,
+    to: (match) => match.replace('orca', slug),
+    min: 10
+  },
+  {
+    name: 'workspaces folder',
+    files: /^(src|mobile\/src)\//,
+    find: /(?<=[~}/\\]|\/)orca(?=[/\\]+workspaces\b)/g,
+    to: slug,
+    min: 3
+  },
+  {
+    name: 'default port',
+    files: CODE,
+    find: /\b6768\b/g,
+    to: String(port),
+    skip: /shard-timings|\.svg$/,
+    min: 20
+  }
+]
+
+const at = (file, find, to, count = 1) => ({ file, find, to, count })
+const APP_DATA = `'orca')`
+/** Single places a general rule cannot tell apart. Each must match exactly `count` times. */
+export const EDITS = [
+  at(
+    'src/main/bots/profile-state-root.ts',
+    `join(paths.appData, ${APP_DATA}`,
+    `join(paths.appData, '${slug}')`
+  ),
+  at('src/main/codex/configuration/homes/codex-home-paths.ts', APP_DATA, `'${slug}')`, 3),
+  at('src/cli/runtime/profile/metadata.ts', APP_DATA, `'${slug}')`, 3),
+  at(
+    'src/shared/remote-runtime/serve-supervisor/serve-bundle-coordination.ts',
+    APP_DATA,
+    `'${slug}')`
+  ),
+  at(
+    'src/main/codex/configuration/homes/managed-wsl-codex-home-registry.ts',
+    `segment === 'orca'`,
+    `segment === '${slug}'`
+  ),
+  at(
+    'src/main/codex/configuration/settings/codex-config-sync-wsl-pass.ts',
+    `'share', 'orca'`,
+    `'share', '${slug}'`
+  ),
+  at(
+    'src/main/ipc/worktrees/paths/worktree-logic.ts',
+    `'orca', 'workspaces'`,
+    `'${slug}', 'workspaces'`
+  ),
+  at(
+    'src/shared/agent-hook-listener/configuration/orca-root-trace-read.ts',
+    `['orca', `,
+    `['${slug}', `
+  ),
+  at(
+    'src/main/updater/lifecycle/windows-update-install-directory.ts',
+    `'orca.exe'`,
+    `'${slug}.exe'`
+  ),
+  at('native/windows-cli-launcher/src/main.rs', 'base.join("orca")', `base.join("${slug}")`),
+  at(
+    'src/main/startup/open-routing/orca-protocol-registration.ts',
+    `ProtocolClient('orca')`,
+    `ProtocolClient('${slug}')`,
+    2
+  ),
+  at('config/electron-builder.config.cjs', `schemes: ['orca']`, `schemes: ['${slug}']`),
+  // Links arrive under this app's own scheme; everything behind this line keeps upstream's.
+  at(
+    'src/main/startup/deep-link-state.ts',
+    'function deepLinkOf(value: string): DeepLink | null {\n',
+    `function deepLinkOf(raw: string): DeepLink | null {\n  const value = raw.replace(/^${slug}:/i, 'orca:')\n`
+  ),
+
+  // `orca` on the PC's PATH stays official Orca's; only this app's own terminals resolve it here.
+  at(
+    'src/main/cli/packaged-assets/bundled-cli-launcher-path.ts',
+    `return join(resourcesPath, 'bin', 'orca.exe')\n  }\n  return null\n}\n`,
+    `return join(resourcesPath, 'agent-bin', 'orca.exe')
+  }
+  return null
+}
+
+/** The command a person types, on the user's PATH. */
+export function getRegisteredLauncherPath(
+  platform: NodeJS.Platform,
+  resourcesPath: string
+): string | null {
+  return platform === 'win32'
+    ? join(resourcesPath, 'bin', '${slug}.exe')
+    : getBundledLauncherPath(platform, resourcesPath)
+}
+`
+  ),
+  at(
+    'src/main/cli/installation/cli-install-location.ts',
+    'getBundledLauncherPath',
+    'getRegisteredLauncherPath',
+    3
+  ),
+  at(
+    'src/main/cli/installation/cli-install-location.ts',
+    `? LINUX_CLI_COMMAND_NAME : 'orca'`,
+    `? LINUX_CLI_COMMAND_NAME : this.platform === 'win32' ? '${slug}' : 'orca'`
+  ),
+  at(
+    'src/main/cli/command-paths/cli-path-registration.test.ts',
+    `'orca.exe'), 'stub'`,
+    `'${slug}.exe'), 'stub'`
+  ),
+  at(
+    'src/main/cli/launchers/orca-cli-child-path.ts',
+    `const bundledCliBin = join(opts.resourcesPath, 'bin')`,
+    `const bundledCliBin = join(opts.resourcesPath, platform === 'win32' ? 'agent-bin' : 'bin')`
+  ),
+  at('src/main/cli/wsl/wsl-managed-cli.ts', `? LINUX_CLI_COMMAND_NAME :`, `? '${slug}' :`),
+  at(
+    'src/main/cli/wsl/wsl-managed-cli.ts',
+    `import {\n  getBundledLauncherPath,\n  LINUX_CLI_COMMAND_NAME\n} from`,
+    'import { getBundledLauncherPath } from'
+  ),
+  at(
+    'src/main/cli/wsl/wsl-cli-status.ts',
+    `WSL_COMMAND_NAME = 'orca-ide'`,
+    `WSL_COMMAND_NAME = '${slug}'`
+  ),
+  at('src/main/cli/wsl/wsl-cli-scripts.ts', '(?:orca|orca-ide)$', `(?:orca|orca-ide|${slug})$`),
+  at(
+    'src/cli/orchestration/recovery/runtime-compatibility.ts',
+    `export function resolveInvokedCliCommand(): string {\n`,
+    `export function resolveInvokedCliCommand(): string {\n  if (process.env.ORCAVIP_CLI_NAME === '${slug}') {\n    return '${slug}'\n  }\n`
+  ),
+  at(
+    'native/windows-cli-launcher/src/main.rs',
+    '    env::set_var("ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");\n',
+    `    env::set_var("ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
+    if launcher.file_stem() == Some(OsStr::new("${slug}")) {
+        env::set_var("ORCAVIP_CLI_NAME", "${slug}");
+    } else {
+        env::remove_var("ORCAVIP_CLI_NAME");
+    }
+`
+  ),
+  at(
+    'src/cli/orchestration/recovery/runtime-compatibility.test.ts',
+    `\\\\bin\\\\${product}.exe`,
+    `\\\\bin\\\\Orca.exe`
+  ),
+  at(
+    'config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs',
+    `'resources', 'bin', 'orca.exe'`,
+    `'resources', 'agent-bin', 'orca.exe'`
+  ),
+  at(
+    'config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs',
+    '<title>Orca</title>',
+    `<title>${product}</title>`
+  ),
+
+  // Started from official Orca's terminal, this app must not pass on that terminal's identity.
+  at(
+    'src/main/ipc/pty/host-env/inherited-orca-identity-env.ts',
+    `readonly string[] = [\n  'ORCA_TERMINAL_HANDLE',\n`,
+    `readonly string[] = [
+  'ORCA_TERMINAL_HANDLE',
+  'ORCA_PANE_KEY',
+  'ORCA_AGENT_HOOK_PORT',
+  'ORCA_AGENT_HOOK_TOKEN',
+  'ORCA_AGENT_HOOK_ENDPOINT',
+  'ORCA_AGENT_HOOK_ENV',
+  'ORCA_AGENT_HOOK_VERSION',
+  'ORCA_AGENT_HOOK_ROOT',
+  'ORCA_USER_DATA_PATH',
+`
+  ),
+
+  // The fork's v1.4.321 release still installs over official Orca, so no path may offer it.
+  at(
+    'src/main/updater/releases/updater-daemon-protocol-hold.ts',
+    `import type { UpdaterCodedMessage } from`,
+    'import { updaterCodedMessage, type UpdaterCodedMessage } from'
+  ),
+  at(
+    'src/main/updater/releases/updater-daemon-protocol-hold.ts',
+    `(info: {
+  version: string
+}): UpdaterCodedMessage | null {
+`,
+    `(info: {
+  version: string
+  files?: { url?: string }[]
+}): UpdaterCodedMessage | null {
+  // The fork's v1.4.321 release installs over official Orca, so no path may offer it.
+  if (info.files?.some(({ url }) => /(?:^|\\/)orca-windows-setup/.test(url ?? ''))) {
+    return updaterCodedMessage('releaseNotReady')
+  }
+`
+  )
+]
+
+/** New files, made from existing ones so they follow upstream. */
+export const COPIES = [
+  {
+    from: 'resources/win32/bin/orca.cmd',
+    to: `resources/win32/bin/${slug}.cmd`,
+    replace: [/\borca\.(exe|cmd)\b/g, `${slug}.$1`]
+  }
+]
+
+/** Badged icons; overwritten here, not patched, so an upstream redesign never causes a conflict. */
+export const ICONS = {
+  'app.ico': 'resources/build/icon.ico',
+  'app.png': 'resources/build/icon.png',
+  'window.png': 'resources/icon.png',
+  'phone.png': 'mobile/assets/icon.png'
+}
+export const WEB_ICONS = {
+  file: 'src/main/runtime/rpc/transports/websocket/mobile-web-app-icons.ts',
+  sizes: ['180', '512']
+}
+
+/** Shared names that must not survive in shipped code. */
+export const FORBIDDEN = [
+  {
+    name: 'official app id',
+    files: /^(src|native|config\/(nsis|electron-builder))/,
+    find: /com\.stablyai\.orca/
+  },
+  {
+    name: 'official home folder',
+    files: /^(src|native|config\/nsis)\//,
+    find: /(?<![\w)\]}$?.])\.orca(?=[/\\'"`])/
+  },
+  {
+    name: 'official hook variables',
+    files: /^(src|native)\//,
+    find: /\bORCA_(?:AGENT_HOOK_(?!S_SEGMENT)|PANE_KEY)/,
+    allow: /inherited-orca-identity-env\.ts$/
+  },
+  {
+    name: 'official local folder',
+    files: /^(src|config\/nsis)\//,
+    find: /LOCALAPPDATA[^\n]{0,20}[\\/]Orca\b|LOCAL_HOST_ROOT_NAME = 'Orca'/
+  },
+  {
+    name: 'official background service',
+    files: /^config\/nsis\//,
+    find: /"orca-terminal-daemon|"Orca\./
+  },
+  { name: 'official port', files: /^src\/main\//, find: /DEFAULT_WS_PORT = 6768/ },
+  { name: 'official links', files: /^src\/main\//, find: /ProtocolClient\('orca'\)/ }
+]
