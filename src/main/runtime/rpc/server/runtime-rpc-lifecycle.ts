@@ -267,7 +267,10 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
               deviceName: name,
               scope,
               source:
-                transport.transport === 'relay' ? 'relay' : (transport.sourceClass ?? 'private'),
+                transport.transport === 'relay'
+                  ? 'relay'
+                  : // Only the web sign-in knows a visitor is remote but not from which network.
+                    (transport.sourceClass ?? (transport.offComputer ? 'public' : 'private')),
               pairedAt: Date.now(),
               ...(accountPhone ? { viaAccount: true } : {})
             })
