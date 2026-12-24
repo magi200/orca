@@ -31,10 +31,13 @@ const RevokeReply = lazyZodSchema(() =>
 )
 
 export type WebLoginComputers = {
-  list(): Promise<{ id: string; name: string }[]>
+  /** Every server this PC could relay to. Only a `direct` one can be opened from the switcher. */
+  list(): Promise<{ id: string; name: string; direct: boolean }[]>
   /** A single-use code for one phone-scope device on that PC, which that PC can list and remove. */
   createDevice(id: string): Promise<WebLoginGrant & { deviceId: string }>
-  removeDevice(id: string, deviceId: string): Promise<boolean>
+  /** 'unpaired': this PC's pairing with it is gone, so it can no longer be told. */
+  removeDevice(id: string, deviceId: string): Promise<'removed' | 'later' | 'unpaired'>
+  isPaired(id: string): Promise<boolean>
   openSocket(id: string): Promise<WebSocket>
   watchNotifications(
     id: string,
@@ -68,11 +71,12 @@ export function createWebLoginComputers(userDataPath: string): WebLoginComputers
   }
   return {
     list: async () =>
-      (await listRelayableEnvironments(userDataPath)).flatMap(({ environment, reach }) =>
-        reach === null && directEndpoint(environment) !== null
-          ? [{ id: environment.id, name: environment.name }]
-          : []
-      ),
+      (await listRelayableEnvironments(userDataPath)).map(({ environment, reach }) => ({
+        id: environment.id,
+        name: environment.name,
+        direct: reach === null && directEndpoint(environment) !== null
+      })),
+    isPaired: async (id) => (await findRelayableEnvironment(userDataPath, id)) !== undefined,
     createDevice: async (id) => {
       const { environment } = await find(id)
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the paired host's own contract; every field used is checked below
@@ -98,13 +102,12 @@ export function createWebLoginComputers(userDataPath: string): WebLoginComputers
     removeDevice: async (id, deviceId) => {
       const entry = await findRelayableEnvironment(userDataPath, id)
       if (!entry) {
-        // Its pairing is gone, and with it every device that pairing made there.
-        return true
+        return 'unpaired'
       }
       const reply = RevokeReply.parse(
         await call(id, PAIRED_DESKTOP_REVOKE_MOBILE_METHOD, { deviceId })
       )
-      return reply.status !== 'cleanup_failed'
+      return reply.status === 'cleanup_failed' ? 'later' : 'removed'
     },
     openSocket: async (id) => {
       const { endpoint } = await find(id)
@@ -146,7 +149,7 @@ export function joinSockets(browser: WebSocket, computer: WebSocket): void {
   computer.once('open', () => browser.resume())
   const carry = (from: WebSocket, to: WebSocket) => {
     from.on('message', (data, isBinary) => {
-      if (to.readyState !== WebSocket.OPEN) {
+      if (to.readyState !== WebSocket.OPEN || from.readyState !== WebSocket.OPEN) {
         return
       }
       to.send(data, { binary: isBinary }, () => {

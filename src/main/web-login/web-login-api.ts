@@ -226,10 +226,11 @@ export class WebLoginApi {
       refuse(response, 429, 'wait')
       return
     }
+    const { passwordHash, totpSecret } = store.state
     let passwordRight: boolean
     try {
       // Always checked, so a wrong name takes as long as a wrong password.
-      passwordRight = await verifyPassword(input.data.password, store.state.passwordHash)
+      passwordRight = await verifyPassword(input.data.password, passwordHash)
     } catch (error) {
       attempt.refund()
       if (error instanceof PasswordCheckBusyError) {
@@ -241,7 +242,10 @@ export class WebLoginApi {
     const nameRight = timingSafeEqual(digest(input.data.name), digest(store.state.ownerName))
     // Read after the wait: two requests with one code must not both see it unused.
     const step = matchTotpStep(secret, input.data.code, store.state.lastTotpStep)
-    if (!passwordRight || !nameRight || step === null) {
+    // The owner may have replaced either one during the wait.
+    const stillCurrent =
+      store.state.passwordHash === passwordHash && store.state.totpSecret === totpSecret
+    if (!passwordRight || !nameRight || step === null || !stillCurrent) {
       refuse(response, 401, 'invalid')
       return
     }

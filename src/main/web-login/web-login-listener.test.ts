@@ -1,5 +1,4 @@
 import { mkdtempSync, rmSync } from 'node:fs'
-import { request } from 'node:http'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,10 +12,8 @@ import { readProxyHeader } from './web-login-front'
 import { WebLoginListener } from './web-login-listener'
 import { hashPassword } from './web-login-password'
 import { WebLoginStore } from './web-login-store'
-import { totpCodeAt } from './web-login-totp'
+import { cookieOf, createVisitor, PASSWORD, SITE } from './web-login-visitor.test-fixture'
 
-const SITE = 'https://orca.example'
-const PASSWORD = 'correct horse battery'
 const SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
 const cleanup: (() => Promise<void> | void)[] = []
 
@@ -25,8 +22,6 @@ afterEach(async () => {
     await undo()
   }
 })
-
-type Answer = { status: number; headers: Record<string, unknown>; body: string }
 
 async function startSite(front: WebLoginFront = 'cloudflare') {
   const folder = mkdtempSync(join(tmpdir(), 'web-login-'))
@@ -69,6 +64,7 @@ async function startSite(front: WebLoginFront = 'cloudflare') {
     publicUrl: SITE,
     answer: api.answer,
     sessionOf,
+    browserOf: (incoming) => sessionOf(incoming)?.id ?? null,
     ownsDevice: (session, deviceId) => session.deviceId === deviceId,
     computers: { openSocket: () => Promise.reject(new Error('none')) }
   })
@@ -78,89 +74,8 @@ async function startSite(front: WebLoginFront = 'cloudflare') {
     await store.saved()
   })
 
-  const send = (
-    method: string,
-    path: string,
-    headers: Record<string, string> = {},
-    body = ''
-  ): Promise<Answer> =>
-    new Promise((resolve, reject) => {
-      const outgoing = request(
-        {
-          host: '127.0.0.1',
-          port,
-          method,
-          path,
-          agent: false,
-          headers: { host: 'orca.example', 'cf-connecting-ip': '203.0.113.9', ...headers }
-        },
-        (incoming) => {
-          let text = ''
-          incoming.on('data', (chunk) => (text += String(chunk)))
-          incoming.on('end', () =>
-            resolve({ status: incoming.statusCode ?? 0, headers: incoming.headers, body: text })
-          )
-        }
-      )
-      outgoing.on('upgrade', (incoming, socket) => {
-        socket.destroy()
-        resolve({ status: incoming.statusCode ?? 0, headers: incoming.headers, body: '' })
-      })
-      outgoing.on('error', reject)
-      outgoing.end(body)
-    })
-  const seal = (value: unknown) => {
-    const own = nacl.box.keyPair()
-    const nonce = nacl.randomBytes(24)
-    const box = nacl.box(
-      new Uint8Array(Buffer.from(JSON.stringify(value))),
-      nonce,
-      pc.publicKey,
-      own.secretKey
-    )
-    const [key, sentNonce, sentBox] = [own.publicKey, nonce, box].map((bytes) =>
-      Buffer.from(bytes).toString('base64')
-    )
-    return JSON.stringify({ key, nonce: sentNonce, box: sentBox })
-  }
-  const post = (path: string, value: unknown, headers: Record<string, string> = {}) =>
-    send(
-      'POST',
-      path,
-      { origin: SITE, 'content-type': 'application/json', ...headers },
-      seal(value)
-    )
-  const signIn = (
-    change: { name?: string; password?: string; code?: string } = {},
-    headers: Record<string, string> = {}
-  ) =>
-    post(
-      '/web-login/sign-in',
-      {
-        name: 'owner',
-        password: PASSWORD,
-        code: totpCodeAt(SECRET, Math.floor(Date.now() / 30_000)),
-        deviceName: 'Test',
-        ...change
-      },
-      headers
-    )
-  const upgrade = (headers: Record<string, string> = {}) =>
-    send('GET', '/', {
-      connection: 'Upgrade',
-      upgrade: 'websocket',
-      'sec-websocket-version': '13',
-      'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==',
-      origin: SITE,
-      ...headers
-    })
-  return { port, send, post, signIn, upgrade }
+  return createVisitor({ port, publicKey: pc.publicKey, totpSecret: () => SECRET })
 }
-
-const cookieOf = (answer: Answer): string =>
-  (Array.isArray(answer.headers['set-cookie']) ? answer.headers['set-cookie'] : [])
-    .map((cookie: string) => cookie.split(';')[0])
-    .join('; ')
 
 it('gives the same answer for a wrong name, password or code, and none of them a cookie', async () => {
   const site = await startSite()

@@ -78,7 +78,11 @@ export type WebLoginSettingsView = {
   ownerName: string
   hasPassword: boolean
   hasAuthenticator: boolean
-  /** Paired PCs that could be offered in the web app's switcher. */
+  /** False where this PC cannot keep the authenticator and notification keys encrypted. */
+  secretsProtected: boolean
+  /** PCs that may still list web devices, though their pairing here was deleted. */
+  leftoversOn: string[]
+  /** Paired servers the web app may be allowed to reach. */
   computers: { id: string; name: string; offered: boolean }[]
   sessions: WebLoginSessionSummary[]
 }

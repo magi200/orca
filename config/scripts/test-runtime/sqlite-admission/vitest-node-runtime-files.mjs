@@ -21,6 +21,8 @@ const NODE_RUNTIME_INCLUDE = [
   'src/main/runtime/rpc/server/runtime-one-link-relay-e2ee-fault.test.ts',
   // Takes over Node http's 'connection' event, as Electron main does; Bun's server ignores it.
   'src/main/web-login/web-login-listener.test.ts',
+  // Node http's own deadlines end unfinished requests, as in Electron main.
+  'src/main/web-login/web-login-service.integration.test.ts',
   // Forks the plugin host entry over Node's advanced-serialization IPC, as Electron main does.
   'src/main/plugins/workers/plugin-host-entry.test.ts',
   // A failed write must surface as Node's async stream 'error', as on Electron main's stdio.
