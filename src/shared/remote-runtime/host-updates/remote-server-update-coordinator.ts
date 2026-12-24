@@ -1,4 +1,5 @@
 import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
+import { upstreamVersionOf } from '../../app-lifecycle/identity/private-revision'
 import { REMOTE_SERVER_UPDATE_CAPABILITY } from '../host-catalog/remote-server-update'
 import type { PublicKnownRuntimeEnvironment } from '../host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
@@ -69,7 +70,7 @@ export async function inspectRemoteServerUpdate(
   // A newer server is not heading to this app's version; offering it would read as a downgrade.
   const comparedTarget =
     getRemoteServerNewerThanClientVersion({ currentVersion, clientVersion }) === null
-      ? clientVersion
+      ? upstreamVersionOf(clientVersion)
       : currentVersion
   const statusFields = {
     currentVersion,
