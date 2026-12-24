@@ -1,0 +1,127 @@
+// Drives the installed app's web sign-in: throwaway details, a stand-in for the tunnel, a real browser.
+import { createHmac, randomBytes } from 'node:crypto'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import http from 'node:http'
+import https from 'node:https'
+import net from 'node:net'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { evaluate, screenshot, startEdge, until } from './devtools.mjs'
+
+const [part, pfx, shots] = process.argv.slice(2)
+const [APP, BROWSER, PORT, FRONT, SITE] = [9333, 9446, 6880, 8443, 'https://orca.example']
+const inApp = (expression) => evaluate(APP, expression)
+const say = (good, what) => { console.log(`${good ? 'OK  ' : 'FAIL'} ${what}`); if (!good) process.exitCode = 1 }
+const saved = path.join(process.env.RUNNER_TEMP, 'web-login-throwaway.json')
+
+const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+function code(secret, step = Math.floor(Date.now() / 30_000)) {
+  const bits = [...secret].map((char) => BASE32.indexOf(char).toString(2).padStart(5, '0')).join('')
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(step))
+  const digest = createHmac('sha1', Buffer.from(bits.match(/.{8}/g).map((byte) => parseInt(byte, 2)))).update(counter).digest()
+  return String((digest.readUInt32BE(digest.at(-1) & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0')
+}
+/** What cloudflared would send. */
+const asTunnel = (pathname, headers = {}) => new Promise((resolve, reject) => {
+  http.get({ host: '127.0.0.1', port: PORT, path: pathname, headers: { host: 'orca.example', 'cf-connecting-ip': '203.0.113.7', ...headers } }, (reply) => {
+    let body = ''
+    reply.on('data', (chunk) => { body += chunk }).on('end', () => resolve({ status: reply.statusCode, body, headers: reply.headers }))
+  }).on('error', reject)
+})
+
+async function turnOn() {
+  const first = await inApp('await window.api.webLogin.get()')
+  say(!first.enabled && !first.running && first.port === PORT && !first.hasPassword, 'off, with nothing set, on port 6880')
+  say((await inApp('await window.api.webLogin.setEnabled(true)')).problem === 'incomplete', 'cannot be turned on without details')
+  const password = randomBytes(18).toString('base64url')
+  const steps = [
+    await inApp(`await window.api.webLogin.configure({ publicUrl: '${SITE}', ownerName: 'proof', front: 'cloudflare' })`),
+    await inApp(`await window.api.webLogin.setPassword('${password}')`)
+  ]
+  const { secret } = await inApp('await window.api.webLogin.beginAuthenticator()')
+  const step = Math.floor(Date.now() / 30_000)
+  steps.push(await inApp(`await window.api.webLogin.confirmAuthenticator('${code(secret, step)}')`))
+  const on = await inApp('await window.api.webLogin.setEnabled(true)')
+  say(steps.every(({ ok }) => ok) && on.ok && on.view.running, 'set up and turned on')
+  say(on.view.secretsProtected, 'its keys are encrypted by Windows')
+  writeFileSync(saved, JSON.stringify({ password, secret, step }))
+}
+
+async function use() {
+  const { password, secret, step } = JSON.parse(readFileSync(saved, 'utf8'))
+  const page = await asTunnel('/mobile-web')
+  say(page.status === 200 && page.body.includes('<title>OrcaVIP</title>') && page.body.includes('apple-mobile-web-app-title" content="OrcaVIP"'), 'the page and its Home Screen name say OrcaVIP')
+  const install = JSON.parse((await asTunnel('/mobile-web/app.webmanifest')).body)
+  say(install.name === 'OrcaVIP' && install.short_name === 'OrcaVIP', `the install manifest says ${install.name}`)
+  const worker = await asTunnel('/mobile-web/sw.js')
+  say(worker.body.includes("'OrcaVIP'") && !worker.body.includes('My Orca'), 'notifications say OrcaVIP')
+  say(JSON.parse((await asTunnel('/web-login/state')).body).session === null, 'a stranger is signed out')
+  say((await asTunnel('/mobile-web', { host: '127.0.0.1:6880' })).status === 421, 'another host name is refused')
+  say((await asTunnel('/mobile-web', { 'cf-connecting-ip': '' })).status >= 400, 'a visitor without an address is refused')
+  const main = await fetch('http://127.0.0.1:6868/web-login/state')
+  say(!main.headers.get('content-type')?.includes('json'), 'the sign-in is not on port 6868')
+
+  const front = https.createServer({ pfx: readFileSync(pfx), passphrase: 'proof' }, (request, response) => {
+    const onward = http.request({ host: '127.0.0.1', port: PORT, method: request.method, path: request.url, headers: { ...request.headers, 'cf-connecting-ip': '203.0.113.7' } }, (reply) => {
+      response.writeHead(reply.statusCode, reply.headers)
+      reply.pipe(response)
+    })
+    onward.on('error', () => response.destroy())
+    request.pipe(onward)
+  })
+  front.on('upgrade', (request, client, head) => {
+    const app = net.connect(PORT, '127.0.0.1')
+    const headers = Object.entries({ ...request.headers, 'cf-connecting-ip': '203.0.113.7' }).map(([name, value]) => `${name}: ${value}\r\n`).join('')
+    app.write(`GET ${request.url} HTTP/1.1\r\n${headers}\r\n`)
+    app.write(head)
+    app.pipe(client).pipe(app)
+    for (const [one, other] of [[app, client], [client, app]]) one.on('error', () => other.destroy()).on('close', () => other.destroy())
+  })
+  await new Promise((resolve) => front.listen(FRONT, '127.0.0.1', resolve))
+  const edge = await startEdge(BROWSER, mkdtempSync(path.join(tmpdir(), 'edge-')), `${SITE}/mobile-web`,
+    [`--host-resolver-rules=MAP orca.example 127.0.0.1:${FRONT}`, '--ignore-certificate-errors', '--lang=vi-VN', '--window-size=420,860'])
+  const inPage = (expression) => evaluate(BROWSER, expression)
+  const submit = (password, code) => inPage(`(() => {
+    for (const [name, value] of Object.entries(${JSON.stringify({ username: 'proof', password, code })})) {
+      const field = document.querySelector('input[name=' + name + ']')
+      field.value = value
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    document.querySelector('.orca-shell-panel button[type=submit]').click()
+    return true
+  })()`)
+  try {
+    const text = await until('the sign-in page', async () => (await inPage(`document.querySelector('input[name=password]') && document.body.innerText`)))
+    say(/OrcaVIP/.test(text) && !/My Orca|\bOrca\b/.test(text), `the sign-in page says "${text.split('\n').find((line) => line.includes('OrcaVIP'))}"`)
+    await screenshot(BROWSER, path.join(shots, 'sign-in.png'))
+    // Each code works once, and the app also takes the next one, so no try reuses a code.
+    const first = Math.max(step + 1, Math.floor(Date.now() / 30_000))
+    await submit('wrong wrong wrong', code(secret, first))
+    await until('the refusal', async () => (await inPage(`document.querySelector('.orca-shell-panel')?.innerText`))?.match(/Sai tên|Wrong/))
+    say((await inApp('(await window.api.webLogin.get()).sessions')).length === 0, 'a wrong password is refused')
+    await until('an unused code', () => Math.floor(Date.now() / 30_000) >= first, 40)
+    await submit(password, code(secret, first + 1))
+    await until('signing in', async () => (await inApp('(await window.api.webLogin.get()).sessions')).some(({ connected }) => connected))
+    say(true, 'the right details sign in, and the page is connected to the app')
+    await until('the home page', () => inPage(`!document.querySelector('.orca-shell-panel') && document.body.innerText.length > 20`))
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    await screenshot(BROWSER, path.join(shots, 'signed-in.png'))
+  } catch (error) {
+    await screenshot(BROWSER, path.join(shots, 'failed.png')).catch(() => {})
+    throw error
+  } finally {
+    await edge.close()
+    front.closeAllConnections()
+    front.close()
+  }
+}
+
+async function turnOff() {
+  say((await inApp('(await window.api.webLogin.get()).sessions')).length === 1, 'the signed-in browser is remembered after a restart')
+  const off = await inApp('await window.api.webLogin.turnOffAndSignOutAll()')
+  say(off.ok && !off.view.enabled && !off.view.running && off.view.sessions.length === 0, 'turned off, everyone signed out')
+}
+
+await { on: turnOn, use, off: turnOff }[part]()
+process.exit()

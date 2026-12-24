@@ -41,3 +41,8 @@ function Start-App($App, [int]$Seconds = 30) {
   if (-not (Test-Path "$env:APPDATA\$($App.Slug)")) { throw "$($App.Name) made no data folder" }
   $process.Id
 }
+function Get-Bin($App) { Join-Path (Get-AppExe $App).DirectoryName "resources\bin\$($App.Slug).exe" }
+function Invoke-Cli($App, [string[]]$Arguments) {
+  $text = & (Get-Bin $App) @Arguments '--json' 2>&1 | Out-String
+  try { $text | ConvertFrom-Json } catch { throw "$($App.Slug) $($Arguments -join ' '): $text" }
+}

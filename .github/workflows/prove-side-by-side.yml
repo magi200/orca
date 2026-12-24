@@ -12,6 +12,10 @@ on:
         description: Official Orca release to put beside it
         required: true
         type: string
+      previous_run:
+        description: ID of the run that built the OrcaVIP installed today (empty = skip the install-over proof)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -35,6 +39,11 @@ jobs:
             script: ./scripts/prove-side-by-side.ps1 -First vip
           - name: OrcaVIP updates itself
             script: ./scripts/prove-update.ps1
+          - name: Web sign-in
+            script: ./scripts/prove-web-login.ps1
+          - name: Installed over the previous build
+            script: ./scripts/prove-install-over.ps1
+            previous: true
     steps:
       - uses: actions/checkout@v6
         with:
@@ -49,6 +58,13 @@ jobs:
           path: vip
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        if: matrix.previous && inputs.previous_run
+        with:
+          name: windows
+          path: previous
+          run-id: ${{ inputs.previous_run }}
+          github-token: ${{ github.token }}
       - shell: bash
         run: |
           gh release download "$TAG" --repo stablyai/orca -p orca-windows-setup.exe -D official &
@@ -59,4 +75,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.official_tag }}
       - shell: pwsh
-        run: ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -VipInstaller vip/orcavip-windows-setup.exe
+        if: ${{ !matrix.previous || inputs.previous_run }}
+        run: ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -VipInstaller vip/orcavip-windows-setup.exe ${{ matrix.previous && '-PreviousInstaller previous/orcavip-windows-setup.exe' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() && matrix.name == 'Web sign-in' }}
+        with:
+          name: web-sign-in-pictures
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 14
