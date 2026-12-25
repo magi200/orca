@@ -10,7 +10,7 @@ function stubProfiles(orcaProfiles: Record<string, unknown>): void {
   vi.stubGlobal('api', { orcaProfiles })
 }
 
-describe('OrcaVIP profile IPC failure toasts', () => {
+describe('Orca profile IPC failure toasts', () => {
   beforeEach(() => toastError.mockClear())
   afterEach(() => vi.unstubAllGlobals())
 

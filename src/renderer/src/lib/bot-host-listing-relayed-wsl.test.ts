@@ -100,7 +100,7 @@ describe('bots on a paired machine’s own WSL host', () => {
     const stale = statuses([BOTS_MOBILE_RUNTIME_CAPABILITY])
     expect(listing(view({ stopped: true }), stale, true).state).toBe('offline')
     expect(listing(view({ relay: 'unavailable' }), stale, true).state).toBe('offline')
-    // Idle-stopped: a bot read would wake it, booting the distro with no one asking (E9).
+    // Idle-stopped: a bot read would wake it, booting the distro with no one asking.
     expect(listing(view({ idle: true }), stale, true).state).toBe('offline')
     expect(listing(view(), statuses([BOTS_MOBILE_RUNTIME_CAPABILITY], false), true).state).toBe(
       'offline'
@@ -116,7 +116,7 @@ describe('bots on a paired machine’s own WSL host', () => {
     expect(listing(view({ relay: 'unavailable' }), statuses(null), false).state).toBeNull()
   })
 
-  it('asks for an update when the host’s OrcaVIP can’t list bots or can’t be relayed to', () => {
+  it('asks for an update when the host’s Orca can’t list bots or can’t be relayed to', () => {
     expect(listing(view(), statuses([]))).toEqual({ state: null, updateNeeded: true })
     expect(listing(view({ needsUpdate: true }), statuses(null))).toEqual({
       state: null,

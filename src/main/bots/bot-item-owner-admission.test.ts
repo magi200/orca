@@ -24,15 +24,15 @@ import {
   journalDomainQueueRow,
   replaceJournalDomainQueueRow
 } from '../native-chat/agent-session-journal/journal-domain-queue-rows'
-import { writeJournalDomainCurrentItem } from '../native-chat/agent-session-journal/journal-domain-current-item'
+import { writeJournalDomainCurrentItem } from '../native-chat/agent-session-journal/items/journal-domain-current-item'
 import {
   placeJournalDomainDispatchItem,
   readJournalDomainDispatchItem
-} from '../native-chat/agent-session-journal/journal-domain-dispatch-placement'
+} from '../native-chat/agent-session-journal/dispatch/journal-domain-dispatch-placement'
 import {
   readJournalDomainClientForms,
   readJournalDomainItemDetail
-} from '../native-chat/agent-session-journal/journal-domain-item-presentation'
+} from '../native-chat/agent-session-journal/items/journal-domain-item-presentation'
 import { queuedMessageUpdateDecision } from '../native-chat/agent-session-journal/queued-messages/queued-message-update'
 import type { QueuedMessageRow } from '../native-chat/agent-session-journal/queued-messages/queued-message-table'
 import {
@@ -94,7 +94,7 @@ describe('bot-item-owner admission & trust boundary', () => {
       botId: 'bot-1',
       name: 'Review Bot Snapshot'
     })
-    // Non-OrcaVIP sender or non-item-mail ID is rejected even if payload carries itemOwner.
+    // Non-Orca sender or non-item-mail ID is rejected even if payload carries itemOwner.
     expect(
       resolve(makeItemMailRow(`${BOT_ITEM_MAIL_ID_PREFIX}1`, payload, 'agent:spoof'))
     ).toBeNull()

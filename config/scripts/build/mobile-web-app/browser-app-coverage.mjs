@@ -48,6 +48,7 @@ export const NATIVE_PACKAGES = {
   'expo-splash-screen': { nativeOnly: 'only the native root layout uses it' },
   'expo-status-bar': { nativeOnly: 'only the native root layout uses it' },
   'expo-task-manager': { nativeOnly: 'only native background pushes use it' },
+  'expo-web-browser': { standIn: 'expo-web-browser' },
   'react-native': { why: 'react-native-web' },
   'react-native-gesture-handler': { why: 'has a web build' },
   'react-native-libsodium': { nativeOnly: 'the web files use tweetnacl' },

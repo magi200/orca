@@ -36,15 +36,6 @@ export function resolveChatAutomationRun(
   }
 }
 
-export function chatAutomationRunObservation(
-  snapshot: AgentJournalSnapshot,
-  messageId: string,
-  agent: string,
-  queued: AgentSessionSendResult | null = null
-): AutomationRunCompletionObservation | null {
-  return resolveChatAutomationRun(snapshot, messageId, agent, queued).observation
-}
-
 function observationForResolvedRun(
   snapshot: AgentJournalSnapshot,
   submission: AgentJournalSnapshot['submissions'][number] | undefined,
@@ -195,7 +186,7 @@ export function automationAgentDidNotStartFailure(agent: string): AutomationRunF
   return automationRunFailure('agentDidNotStartSlept', { agent })
 }
 
-/** A run sent before OrcaVIP could find its turn again: its chat has finished, but which reply was the run's is unknown. */
+/** A run sent before Orca could find its turn again: its chat has finished, but which reply was the run's is unknown. */
 export function automationRunResultNotRecorded(agent: string): AutomationRunFailure {
   return automationRunFailure('agentResultNotRecorded', { agent })
 }

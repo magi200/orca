@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import type { LarkRegion } from '../../../../../shared/connector-bot-lark-contract'
-import { BotHowToAsk, HOW_TO_ASK_ESCAPED } from '../BotHowToAsk'
+import { BotHowToAsk, HOW_TO_ASK_ESCAPED } from '../connectors/BotHowToAsk'
 import {
   CopyFieldRow,
   LarkErrorAlert,
@@ -170,16 +170,22 @@ export function LarkManualStep(
         {isUpdate
           ? t(
               'bots.lark.manual.updateStorageNote',
-              'Stored on {{host}}. Never sent to OrcaVIP Cloud.',
+              'Stored on {{host}}. Never sent to Orca Cloud.',
               { host: p.hostLabel }
             )
           : t(
               'bots.lark.manual.storageNote',
-              'Stored on {{host}}. Never sent to OrcaVIP Cloud. After connecting, OrcaVIP shows the remaining console steps.',
+              'Stored on {{host}}. Never sent to Orca Cloud. After connecting, Orca shows the remaining console steps.',
               { host: p.hostLabel }
             )}
       </p>
-      <LarkErrorAlert id={errorId} error={p.step.error} service={p.service} manual />
+      <LarkErrorAlert
+        id={errorId}
+        error={p.step.error}
+        service={p.service}
+        hostLabel={p.hostLabel}
+        manual
+      />
       <DialogFooter className="items-center">
         {!isUpdate && (
           <Button

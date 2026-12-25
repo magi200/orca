@@ -176,10 +176,11 @@ const FAILURES = [
   'issuer-mismatch',
   'refused',
   'superseded',
+  'no-keyring',
   'desktop-only'
 ] as const
 
-// BotToolSignInAttemptView: an OrcaVIP-owned sign-in the host runs for this phone.
+// BotToolSignInAttemptView: an Orca-owned sign-in the host runs for this phone.
 export const AttemptSchema = z.union([
   z.looseObject({
     flowId: z.string(),
@@ -201,7 +202,8 @@ export const AttemptSchema = z.union([
     expiresAt: z.number(),
     state: z.literal('failed'),
     // A newer host's code this build doesn't know reads as a plain failure.
-    code: z.enum(FAILURES).catch('refused')
+    code: z.enum(FAILURES).catch('refused'),
+    privateOrigin: z.string().optional().catch(undefined)
   })
 ])
 
@@ -236,13 +238,13 @@ export const botToolSignInCancel = bindDeferredRpcOperation(
   })
 )
 
-/** The host's side of an OrcaVIP-owned sign-in, bound to one bot tool or MCP server. */
+/** The host's side of an Orca-owned sign-in, bound to one bot tool or MCP server. */
 export type PhoneOwnedSignInOps = {
   start: (client: RpcClient) => Promise<PhoneSignInAttempt>
   wait: (client: RpcClient, flowId: string, afterRevision: number) => Promise<PhoneSignInAttempt>
   finish: (client: RpcClient, flowId: string, query: string) => Promise<PhoneSignInAttempt>
   cancel: (client: RpcClient, flowId: string) => Promise<unknown>
-  /** A host without it answers Update OrcaVIP instead of starting. */
+  /** A host without it answers Update Orca instead of starting. */
   capability?: string
 }
 

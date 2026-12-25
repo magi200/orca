@@ -1,7 +1,8 @@
 import { parseWslUncPath } from '../file-access/wsl-paths'
+import { isRecord } from '../validation/record'
 
 /**
- * `git: 'windows-host'` keeps terminals and agents in WSL but runs OrcaVIP's own Git on Windows: for a
+ * `git: 'windows-host'` keeps terminals and agents in WSL but runs Orca's own Git on Windows: for a
  * project on a Windows drive, WSL Git is ~300x slower and misses Windows-side edits.
  */
 export type ProjectGitRuntime = 'windows-host'
@@ -41,7 +42,7 @@ export function normalizeProjectRuntimePreference(value: unknown): LocalWindowsR
   return { kind: 'inherit-global' }
 }
 
-/** OrcaVIP's Git runs on Windows while the project's terminals stay in WSL. */
+/** Orca's Git runs on Windows while the project's terminals stay in WSL. */
 export function projectRunsWindowsGit(project: {
   localWindowsRuntimePreference?: LocalWindowsRuntimePreference
 }): boolean {
@@ -78,10 +79,6 @@ export function isKnownMissingDistro(
   availableWslDistros: readonly string[] | null | undefined
 ): boolean {
   return Array.isArray(availableWslDistros) && !availableWslDistros.includes(distro)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 export function normalizeDistro(value: unknown): string | null {

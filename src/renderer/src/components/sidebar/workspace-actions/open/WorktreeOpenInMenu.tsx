@@ -21,7 +21,7 @@ import { getExternalEditorOpenCapability } from '@/lib/files/os-open/external-ed
 import {
   getWorkspaceEditorSshHost,
   type WorkspaceEditorSshHost
-} from '@/components/file-actions/workspace-editor-ssh-target'
+} from '@/lib/files/os-open/workspace-editor-ssh-target'
 import type { WorkspaceOwnerRef } from '@/lib/workspace/ownership/resolve-owner'
 import { NO_OPEN_IN_APPLICATIONS } from '@/lib/files/os-open/open-in-application-selection'
 import { showOpenFailureToast } from './worktree-open-failure-toast'
@@ -101,7 +101,7 @@ export function getOpenInEntryAvailability(
             )
           : t(
               'auto.components.sidebar.WorktreeOpenInMenu.remoteRuntimeEditorHint',
-              'Apps on this computer can open this server’s files only when OrcaVIP reaches it over SSH.'
+              'Apps on this computer can open this server’s files only when Orca reaches it over SSH.'
             )
     }
   }

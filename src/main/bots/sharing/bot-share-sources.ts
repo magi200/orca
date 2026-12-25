@@ -54,10 +54,10 @@ export type BotShareable = {
   connectors: BotPackageConnector[]
 }
 
-/** `.orcavip/bot-tools.json`, as the tools file module names it. */
+/** `.orca/bot-tools.json`, as the tools file module names it. */
 const BOT_TOOLS_FILE_SEGMENTS = relative('home', botToolsPath('home')).split(sep)
 
-const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; OrcaVIP shares only the bot's own files."
+const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; Orca shares only the bot's own files."
 
 /** An HTTP tool's address without its sign-in part, query or fragment; the path stays. */
 function shareableToolUrl(url: string): string {
@@ -178,7 +178,7 @@ async function readMemory(
     .sort((left, right) => left.topic.localeCompare(right.topic, 'en-US'))
 }
 
-/** The bot's tools file, read only when neither it nor `.orcavip` is a link. */
+/** The bot's tools file, read only when neither it nor `.orca` is a link. */
 async function readOwnToolServers(
   home: Home,
   leftOut: BotShareable['leftOut']

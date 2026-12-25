@@ -1,4 +1,4 @@
-// E9: a paired client's own stream to an idle-stopped WSL host never wakes it (waking may boot
+// A paired client's own stream to an idle-stopped WSL host never wakes it (waking may boot
 // the distro); a person's call through the same relay still does.
 import { describe, expect, it, vi } from 'vitest'
 import { noteWslHostIdleStop } from './wsl-host-idle-stop'
@@ -26,7 +26,7 @@ function idleStoppedHost() {
   return { environmentId, gate, wakeIdleStopped }
 }
 
-describe('opening a relayed request on a WSL host OrcaVIP stopped idle', () => {
+describe('opening a relayed request on a WSL host Orca stopped idle', () => {
   it('never wakes it for a client-event stream a paired client opened on its own', async () => {
     const { environmentId, gate, wakeIdleStopped } = idleStoppedHost()
     await expect(

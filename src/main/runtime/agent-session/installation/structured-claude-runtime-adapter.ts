@@ -38,7 +38,7 @@ export type StructuredClaudeRuntimeAdapterDeps = {
   /** The binary and env the startup version prewarm asks, as a launch would. */
   resolveClaudeCommand?: ClaudeEnvDeps['resolveCommand']
   resolveClaudeLaunchEnv?: () => Promise<Record<string, string>> | Record<string, string>
-  /** The env a Claude child inherits before auth stripping; absent inherits OrcaVIP's own. */
+  /** The env a Claude child inherits before auth stripping; absent inherits Orca's own. */
   resolveClaudeInheritedEnv?: () => Promise<Record<string, string>>
   /** Asks Claude for a chat's `/` menu while it isn't running; absent reads the folders. */
   atRestCommandProbe?: ClaudeCommandCatalogProbe
@@ -51,6 +51,7 @@ export type StructuredClaudeRuntimeAdapterDeps = {
   readProcessStartTime?: ClaudeStructuredSessionAdapterDeps['readProcessStartTime']
   onLifecycleEvent: (event: StructuredAgentSessionLifecycleEvent) => void
   onDispatchSettledLate?: ClaudeStructuredSessionAdapterDeps['onDispatchSettledLate']
+  onHeldSendsChanged?: ClaudeStructuredSessionAdapterDeps['onHeldSendsChanged']
   onUserRenamed?: ClaudeStructuredSessionAdapterDeps['onUserRenamed']
   onChildWorkEvidence?: ClaudeStructuredSessionAdapterDeps['onChildWorkEvidence']
   backgroundCompaction?: ClaudeStructuredSessionAdapterDeps['backgroundCompaction']
@@ -170,6 +171,7 @@ export function createStructuredClaudeRuntimeAdapter(
       }
     },
     ...(deps.onDispatchSettledLate ? { onDispatchSettledLate: deps.onDispatchSettledLate } : {}),
+    ...(deps.onHeldSendsChanged ? { onHeldSendsChanged: deps.onHeldSendsChanged } : {}),
     ...(deps.onUserRenamed ? { onUserRenamed: deps.onUserRenamed } : {}),
     ...(deps.onChildWorkEvidence ? { onChildWorkEvidence: deps.onChildWorkEvidence } : {}),
     ...(deps.backgroundCompaction ? { backgroundCompaction: deps.backgroundCompaction } : {}),

@@ -6,8 +6,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/relay/mobile-desktop-relay-contract'
-import { toRelayedWslHostEnvironmentId } from '../../../shared/remote-runtime/relay/relayed-wsl-host-id'
+import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '#shared/remote-runtime/relay/mobile-desktop-relay-contract'
+import { toRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
 
 const {
   handlers,
@@ -41,7 +41,7 @@ const {
         method === 'agentSessionAttachment.uploadStart'
           ? { uploadId: 'u1' }
           : method === 'agentSessionAttachment.uploadCommit'
-            ? { path: '/home/me/.orcavip/attachments/notes.txt', name: 'notes.txt', byteLength: 5 }
+            ? { path: '/home/me/.orca/attachments/notes.txt', name: 'notes.txt', byteLength: 5 }
             : {}
       return { id: 'r', ok: true, result, _meta: meta }
     }
@@ -110,7 +110,7 @@ vi.mock('../runtime-environments/requests/runtime-environment-transport-routing'
     throw new Error('own stream')
   }
 }))
-vi.mock('../../../shared/remote-runtime/host-store/runtime-environment-store', () => ({
+vi.mock('#shared/remote-runtime/host-store/runtime-environment-store', () => ({
   resolveEnvironment: async (_path: string, id: string) => {
     if (id !== 'windows') {
       throw new Error(`Unknown environment: ${id}`)
@@ -118,7 +118,7 @@ vi.mock('../../../shared/remote-runtime/host-store/runtime-environment-store', (
     return { id, name: 'Windows', pairingRevision: 3, runtimeId: 'windows-runtime' }
   }
 }))
-vi.mock('../../../shared/remote-runtime/host-catalog/runtime-environments', async (actual) => ({
+vi.mock('#shared/remote-runtime/host-catalog/runtime-environments', async (actual) => ({
   ...(await actual<object>()),
   getPreferredPairedRuntimeConnection: () => ({ endpoint: 'ws://windows' })
 }))
@@ -179,7 +179,7 @@ beforeEach(() => {
 describe('a chat attachment for a WSL host relayed through a paired machine', () => {
   it('goes through the machine’s relay to the WSL host, and may wake it', async () => {
     await expect(upload()).resolves.toMatchObject({
-      uploaded: [{ sourcePath: source, path: '/home/me/.orcavip/attachments/notes.txt' }],
+      uploaded: [{ sourcePath: source, path: '/home/me/.orca/attachments/notes.txt' }],
       failed: []
     })
     expect(relayed.map(({ method }) => method)).toEqual([
@@ -243,7 +243,7 @@ describe('a chat attachment for a WSL host relayed through a paired machine', ()
         Buffer.from('png'),
         'paste.png'
       )
-    ).resolves.toBe('/home/me/.orcavip/attachments/notes.txt')
+    ).resolves.toBe('/home/me/.orca/attachments/notes.txt')
     expect(relayed.map(({ method }) => method)).toContain('agentSessionAttachment.uploadCommit')
     expect(ownSocket).toEqual([])
   })

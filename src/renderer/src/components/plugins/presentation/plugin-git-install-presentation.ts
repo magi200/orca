@@ -6,6 +6,7 @@ import type {
   PluginGitResolution,
   PluginGitSourceResolution
 } from '../../../../../shared/plugins/installation/plugin-git-resolution'
+import { isPluginGitConnectionFailure } from './plugin-error-presentation'
 
 export function pluginGitInputErrorMessage(reason: PluginGitInstallInputError): string {
   switch (reason) {
@@ -17,7 +18,7 @@ export function pluginGitInputErrorMessage(reason: PluginGitInstallInputError): 
     case 'git-url-credentials':
       return translate(
         'auto.components.settings.PluginInstallDialog.gitUrlCredentials',
-        'Remove the username or token from the URL. OrcaVIP uses your Git sign-in.'
+        'Remove the username or token from the URL. Orca uses your Git sign-in.'
       )
     case 'invalid-git-ref':
       return translate(
@@ -35,6 +36,12 @@ export function pluginGitInputErrorMessage(reason: PluginGitInstallInputError): 
 export function pluginGitResolutionErrorMessage(
   resolution: Exclude<PluginGitSourceResolution, { ok: true }>
 ): string {
+  if (resolution.reason === 'unreachable' && isPluginGitConnectionFailure(resolution.error)) {
+    return translate(
+      'auto.components.settings.PluginInstallDialog.gitConnectionFailed',
+      "Couldn't connect. Check the URL and your connection."
+    )
+  }
   return resolution.reason === 'ref-not-found'
     ? translate(
         'auto.components.settings.PluginInstallDialog.gitRefNotFound',

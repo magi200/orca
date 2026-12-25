@@ -8,13 +8,10 @@ import { lstat, mkdir, readdir, readFile, realpath, rm, rmdir, writeFile } from 
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 
-/** Older launches wrote this fixed name; it is never written or removed now, since its author is unknowable. */
-export const CURSOR_OPENING_RULE_FILE = 'orca-standing-instructions.mdc'
-
 // Each launch writes its own file named after a hash of its bytes, so a crashed launch's rule is
-// provably OrcaVIP's only while its bytes are untouched; an edited one is the user's.
+// provably Orca's only while its bytes are untouched; an edited one is the user's.
 const OWN_RULE_NAME = /^orca-standing-instructions-([0-9a-f]{32})-[0-9a-f-]{36}\.mdc$/
-// Another OrcaVIP process may be mid-open in this folder; only a rule older than any open is a leftover.
+// Another Orca process may be mid-open in this folder; only a rule older than any open is a leftover.
 const LEFTOVER_AGE_MS = 10 * 60_000
 
 /** Opens in one folder wait for each other, so a session never reads another's rule. */
@@ -31,7 +28,7 @@ function bytesHash(bytes: Buffer | string): string {
   return createHash('sha256').update(bytes).digest('hex').slice(0, 32)
 }
 
-/** Removes `file` only while it is a plain file holding exactly the bytes OrcaVIP wrote. */
+/** Removes `file` only while it is a plain file holding exactly the bytes Orca wrote. */
 async function removeIfUnchanged(file: string, isUnchanged: (bytes: Buffer) => boolean) {
   const info = await lstat(file).catch(() => undefined)
   if (!info?.isFile()) {
@@ -76,7 +73,7 @@ export async function placeCursorOpeningRule(
   }
   const cursorDir = join(cwd, '.cursor')
   const rulesDir = join(cursorDir, 'rules')
-  const bytes = `---\ndescription: OrcaVIP's standing instructions for this chat\nalwaysApply: true\n---\n${text}\n`
+  const bytes = `---\ndescription: Orca's standing instructions for this chat\nalwaysApply: true\n---\n${text}\n`
   const path = join(rulesDir, `orca-standing-instructions-${bytesHash(bytes)}-${randomUUID()}.mdc`)
   const made: string[] = []
   try {

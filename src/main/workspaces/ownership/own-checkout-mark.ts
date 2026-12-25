@@ -2,7 +2,7 @@ import { lstat, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseWslUncPath, toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import { parseGitdirMarkerPayload } from '../../../shared/git/metadata/gitdir-marker-payload'
-import { isMissingPathError } from '../../ipc/worktrees/stat-worker/worktree-stat-missing-backoff'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 /** Lies in the checkout's own folder inside `.git/worktrees`, so Git deletes it with the checkout and a
  *  new one at the same path starts without it. */
@@ -65,7 +65,7 @@ async function isAbsent(path: string): Promise<boolean> {
     await lstat(path)
     return false
   } catch (error) {
-    return isMissingPathError(error)
+    return isDefinitiveAbsence(error)
   }
 }
 

@@ -25,7 +25,7 @@ export async function continueRuntimeGitRebase(
     })
   }
   try {
-    return await callRuntimeRpc<ContinueRebaseResult>(
+    return await callRuntimeRpc(
       target,
       'git.continueRebase',
       {
@@ -42,7 +42,7 @@ export async function continueRuntimeGitRebase(
         outcome: 'failed',
         message: translate(
           'auto.runtime.runtimeGitSyncClient.continueRebaseNeedsNewerHost',
-          'Continuing a rebase needs a newer OrcaVIP on this host. Update OrcaVIP on that host.'
+          'Continuing a rebase needs a newer Orca on this host. Update Orca on that host.'
         )
       }
     }
@@ -62,7 +62,7 @@ export async function readRuntimeGitRebaseAutoStash(
     })
   }
   try {
-    const result = await callRuntimeRpc<{ autoStash: boolean }>(
+    const result = await callRuntimeRpc(
       target,
       'git.rebaseAutoStash',
       { worktree: toRuntimeWorktreeSelector(context.worktreeId) },

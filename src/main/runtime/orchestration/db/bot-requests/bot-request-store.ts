@@ -1,11 +1,11 @@
-// Mail one bot (or something acting for one) sent another, with the record OrcaVIP wrote for it: who asked,
+// Mail one bot (or something acting for one) sent another, with the record Orca wrote for it: who asked,
 // where, and for which original message. Its own table, made on every open like the removed-work
 // record; changes to it are numbered migrations (migrate-v48).
 import type { MessageRow } from '../orchestration-records'
 import type { MessageInsert } from '../messages/message-insert'
 import { everyColumnOf } from '../row-column-lists'
 import type { OrchestrationDb } from '../orchestration-db'
-import type { BotRequestPurpose } from '../../../../bots/bot-request-policy'
+import type { BotRequestPurpose } from '../../../../bots/requests/bot-request-policy'
 
 export const BOT_REQUEST_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS bot_requests (

@@ -25,6 +25,7 @@ import {
 } from './web-runtime-connection-socket'
 import { WebRuntimeConnectionWaiters } from './web-runtime-connection-waiters'
 import { pairedRuntimeConnectionToken } from '../../../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const RECONNECT_DELAYS_MS = [500, 1000, 2000, 4000, 8000, 15_000]
 
@@ -93,8 +94,8 @@ export class WebRuntimeConnectionTransport {
   close(options: { notifySubscriptions?: boolean } = {}): void {
     this.intentionallyClosed = true
     this.clearTimers()
-    this.requestRegistry.rejectAll('Remote OrcaVIP runtime connection closed.')
-    this.connectionWaiters.rejectAll(new Error('Remote OrcaVIP runtime connection closed.'))
+    this.requestRegistry.rejectAll('Remote Orca runtime connection closed.')
+    this.connectionWaiters.rejectAll(new Error('Remote Orca runtime connection closed.'))
     this.subscriptionRegistry.close(options.notifySubscriptions ?? true)
     closeWebRuntimeSocket(this)
   }
@@ -172,7 +173,7 @@ export class WebRuntimeConnectionTransport {
     this.timers.clear('connect')
     this.timers.clear('handshake')
     this.heartbeat.clear()
-    this.requestRegistry.rejectAll('Remote OrcaVIP runtime connection interrupted.')
+    this.requestRegistry.rejectAll('Remote Orca runtime connection interrupted.')
     this.subscriptionRegistry.handleInterrupted()
     if (this.intentionallyClosed || this.state === 'auth-failed') {
       this.setState(this.state === 'auth-failed' ? 'auth-failed' : 'disconnected')
@@ -212,7 +213,7 @@ export class WebRuntimeConnectionTransport {
       this.lifecycle.assertCurrent?.()
       socket = new WebSocket(withWebClientUpgradeMarker(this.connection.endpoint))
     } catch (error) {
-      this.requestRegistry.rejectAll(error instanceof Error ? error.message : String(error))
+      this.requestRegistry.rejectAll(errorMessage(error))
       this.scheduleReconnect()
       return
     }

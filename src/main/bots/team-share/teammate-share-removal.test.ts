@@ -1,6 +1,6 @@
 // A teammate's own workspace in a shared agent's Home lives as long as their share: removing it ends
 // their terminals and pages and drops their list and saved row, and leaves the owner's as they were.
-// It is main's to end, whatever the owner's window is doing, and a share gone while OrcaVIP was off
+// It is main's to end, whatever the owner's window is doing, and a share gone while Orca was off
 // ends at startup.
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -91,7 +91,7 @@ it('ends a removed teammate’s terminals in main while the owner’s window rel
   expect(r.runtime['mobileSessionTabsByWorktree'].get(homeKey(r))).toBeUndefined()
 })
 
-it('ends at startup a teammate’s workspace whose share went while OrcaVIP was off, a terminal no run registered too', async () => {
+it('ends at startup a teammate’s workspace whose share went while Orca was off, a terminal no run registered too', async () => {
   const r = await rig()
   startTerminalsOnTheHost(r)
   const K = homeKey(r)
@@ -145,7 +145,7 @@ it('keeps at startup a teammate’s workspace shared again while the hosts are s
     kill: (ptyId) => (killed.push(ptyId), controller.kill(ptyId))
   })
 
-  await r.runtime.endUnsharedTeammateWorkspaces({ inventory: true })
+  await r.runtime.teammateWorkspaceEnding.endUnshared({ inventory: true })
 
   expect(killed).toEqual([])
   expect(r.runtime['ptysById'].get(terminal.ptyId)?.connected).toBe(true)
@@ -170,7 +170,7 @@ it('drops a removed teammate’s workspace held only in fields beside its tabs (
   )
   await r.runtime.bots.update(TEAMMATE.botId, () => ({ shares: [] }))
 
-  await r.runtime.endUnsharedTeammateWorkspaces()
+  await r.runtime.teammateWorkspaceEnding.endUnshared()
 
   expect(JSON.stringify(saved())).not.toContain(K)
 })

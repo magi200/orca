@@ -213,7 +213,7 @@ describe('Agent-slept window pane wake', () => {
         ) => void
       }
     }
-    // A handle OrcaVIP minted for the pane's first process retains that process's incarnation.
+    // A handle Orca minted for the pane's first process retains that process's incarnation.
     internals.terminalIdentity.setIncarnation(PTY_ID, {
       handle,
       incarnationId: 'mailbox-incarnation',
@@ -563,7 +563,7 @@ async function expectListedThenWokenInPlace(slept: Awaited<ReturnType<typeof sle
   await expect(runtime.showTerminal(handle)).resolves.toMatchObject({ handle, writable: true })
   const spawnedAs: (string | null)[] = []
   const resume = vi.fn(async () => {
-    const name = runtime.sleptPaneHandleForSpawn(PANE_KEY)
+    const name = runtime.sleptAgents.handleForSpawn(PANE_KEY)
     spawnedAs.push(name)
     registerBoundPty(runtime, WOKEN_PTY_ID, WORKTREE_ID, null, {
       tabId: TAB_ID,

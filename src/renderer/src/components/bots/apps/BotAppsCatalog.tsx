@@ -9,10 +9,10 @@ import { useBotTelegram } from '@/lib/bot-telegram-state'
 import type { Bot } from '../../../../../shared/bot-types'
 import { COMPOSIO_PAGES } from '../../../../../shared/composio/composio-apps'
 import { composioAppName } from '../../../../../shared/composio/composio-curated-apps'
-import { localConnectorStartupError } from '../bot-connector-status'
-import { type BotConnector, useBotConnectorState } from '../bot-connectors'
-import { botToolErrorMessage } from '../bot-tools-client'
-import { useBotTools } from '../bot-tool-checks'
+import { localConnectorStartupError } from '../connectors/bot-connector-status'
+import { type BotConnector, useBotConnectorState } from '../connectors/bot-connectors'
+import { botToolErrorMessage } from '../tools/bot-tools-client'
+import { useBotTools } from '../tools/bot-tool-checks'
 import {
   addComposioTool,
   connectComposioApp,
@@ -45,7 +45,7 @@ import { botMcpAppUrlTag } from '../../../../../shared/bots/bot-mcp-apps'
 import { botToolApps } from './bot-tool-apps'
 import { botMcpAppLine } from '../../../../../shared/bots/bot-app-lines'
 
-/** Where Add leads when it isn't OrcaVIP's own connector setup, which opens in its own dialog. */
+/** Where Add leads when it isn't Orca's own connector setup, which opens in its own dialog. */
 export type BotAppsStep =
   | { kind: 'webhooks' }
   | { kind: 'mcp'; app: Extract<BotDirectApp, { route: 'mcp' }> }

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { isDaemonScopeUnit } from '../../daemon/process-scopes/daemon-cgroup-scope'
 import { getKnownLocalDaemonPid } from '../../memory/local-daemon-pid'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 
 // Non-blocking Linux procfs/cgroupfs reader for distinguishing kernel OOM kills from external SIGKILLs.
 
@@ -26,24 +27,24 @@ export type LinuxCgroupMemoryLimit = {
 export type LinuxOomKillCounters = {
   /** Host-wide kernel OOM kills from /proc/vmstat (kernel 4.13+). */
   vmstatOomKill?: number
-  /** Resolved cgroup v2 directory for OrcaVIP main's counters. */
+  /** Resolved cgroup v2 directory for Orca main's counters. */
   cgroupDir?: string
-  /** Kills inside OrcaVIP main's cgroup v2 subtree from memory.events `oom_kill`. */
+  /** Kills inside Orca main's cgroup v2 subtree from memory.events `oom_kill`. */
   cgroupOomKill?: number
   /** Whole-cgroup OOM kills from memory.events `oom_group_kill`. */
   cgroupOomGroupKill?: number
   cgroupLeafKind?: LinuxCgroupLeafKind
   /** True when the walked chain reached the machine's real root cgroup (not a cgroup namespace root). */
   chainReachesRoot?: boolean
-  /** The terminal daemon's cgroup when it runs in a separate scope from OrcaVIP main. */
+  /** The terminal daemon's cgroup when it runs in a separate scope from Orca main. */
   daemonCgroupPath?: string
   daemonCgroupOomKill?: number
   daemonCgroupOomGroupKill?: number
-  /** True when the daemon shares OrcaVIP main's cgroup. */
+  /** True when the daemon shares Orca main's cgroup. */
   daemonSharesCgroup?: boolean
-  /** Smallest numeric memory.max at or above OrcaVIP's cgroup; undefined when unlimited. */
+  /** Smallest numeric memory.max at or above Orca's cgroup; undefined when unlimited. */
   cgroupMemoryMaxMB?: number
-  /** Every limited cgroup at or above OrcaVIP's, deepest first. */
+  /** Every limited cgroup at or above Orca's, deepest first. */
   memoryLimits?: LinuxCgroupMemoryLimit[]
   /** True when an ancestor memory.max was unreadable or hidden above a cgroup namespace root. */
   memoryLimitsIncomplete?: boolean
@@ -74,16 +75,12 @@ export function setLinuxOomKillFileReaderForTest(
   cachedDaemon = null
 }
 
-function isEnoentError(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && 'code' in err && err.code === 'ENOENT'
-}
-
 async function readPseudoFileResult(filePath: string): Promise<FileReadResult> {
   try {
     const content = await fileReader(filePath)
     return content === undefined ? { kind: 'enoent' } : { kind: 'ok', content }
   } catch (err) {
-    return isEnoentError(err) ? { kind: 'enoent' } : { kind: 'error' }
+    return isFileMissing(err) ? { kind: 'enoent' } : { kind: 'error' }
   }
 }
 

@@ -1,3 +1,4 @@
+import { meterDaemonBusyReply } from '../../observability/daemon-busy-reply'
 import { trackDaemonConnectionOrdinal } from './daemon-connection-ordinal'
 import { StaleBundleRecheck } from './stale-bundle-recheck'
 import { DaemonClient } from '../../transport/client/daemon-client'
@@ -104,7 +105,7 @@ export abstract class DaemonPtyRuntimeState {
   protected wslDistrosBySessionId = new Map<string, string>()
   /** Bridge sessions this adapter turned into host loss; only their later close may find them gone. */
   protected readonly hostLossSessionIds = new Set<string>()
-  /** ORCAVIP_PANE_KEY a WSL session was spawned with; its shell's folder is read by it at Sleep. */
+  /** ORCA_PANE_KEY a WSL session was spawned with; its shell's folder is read by it at Sleep. */
   protected wslPaneKeysBySessionId = new Map<string, string>()
   /** A WSL bridge shell's folder read before a final checkpoint (Sleep or quit); that checkpoint keeps it. */
   protected probedShellCwds = new Map<string, string>()
@@ -228,6 +229,7 @@ export abstract class DaemonPtyRuntimeState {
       protocolVersion: opts.protocolVersion
     })
     const client = this.client
+    meterDaemonBusyReply(client)
     this.historyManager = opts.historyPath
       ? new HistoryManager(opts.historyPath, { resizeModel: () => client.getDaemonResizeModel() })
       : null

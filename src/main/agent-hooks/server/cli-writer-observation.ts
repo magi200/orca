@@ -55,7 +55,7 @@ export function tmuxCliWriterEvent<T extends AgentHookEventPayload>(row: T): T {
 
 /** A hook that ran inside a tmux pane reaches this pane through a client; its server outlives the
  *  pane even after the client detaches, when the pane's foreground no longer shows tmux. A pane
- *  that only inherited OrcaVIP's own tmux environment hosts nothing. */
+ *  that only inherited Orca's own tmux environment hosts nothing. */
 export function retainTmuxHookWriterTopology(
   event: AgentHookEventPayload | null,
   body: unknown,
@@ -122,13 +122,19 @@ export function deriveCliWriterTopology<T extends AgentHookEventPayload>(
     baseline?.providerSession === binding &&
     baseline.executionHost !== undefined
   ) {
-    row = { ...row, executionHost: baseline.executionHost }
+    row = {
+      ...row,
+      executionHost: baseline.executionHost,
+      ...(baseline.attachedFrom ? { attachedFrom: baseline.attachedFrom } : {})
+    }
   }
   if (!binding || row.executionHost === undefined) {
     if (
       binding &&
       baseline &&
       cliWriterTopology(baseline) === 'shared' &&
+      // Only a client was attached there; the conversation's own agent reporting is the pane's.
+      !baseline.attachedFrom &&
       !newRun &&
       row.payload.agentType === baseline.payload.agentType &&
       sameAgentStatusTerminalOwner(baseline, row) &&

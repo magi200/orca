@@ -1,5 +1,5 @@
 import { notifyLocalBotOwnershipGone } from '../persistence/window-ownership-item-gone'
-import { BotShareNameChanges } from './bot-share-name-changes'
+import { BotShareNameChanges } from './sharing/bot-share-name-changes'
 import {
   type BotAllocationCheckpoint,
   type BotEdit,
@@ -22,14 +22,14 @@ import type { BotPictureRevision } from '../../shared/bot-avatar'
 import type { Bot } from '../../shared/bot-types'
 import { botFolderName } from '../../shared/bots/bot-folder-name'
 import { assertBotNameFree, freeBotName } from './bot-free-name'
-import { areHostBotsEnabled, assertHostBotsEnabled } from './bot-team-policy'
+import { areHostBotsEnabled, assertHostBotsEnabled } from './access/bot-team-policy'
 import {
   applyBotUpdates,
   type BotCreateParams,
   type BotDeleteParams
 } from '../../shared/rpc-contract/bots-params'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import { botOfferCreation } from './bot-offer-creation'
+import { botOfferCreation } from './requests/bot-offer-creation'
 import {
   assertBotOwnsHome,
   type BotHomeFilesystem,
@@ -38,7 +38,7 @@ import {
   readBotRoster,
   writeBotHome
 } from './bot-home'
-import { type BotSlackIcons, botSlackIconsOf } from './bot-slack-icon-store'
+import { type BotSlackIcons, botSlackIconsOf } from './connectors/bot-slack-icon-store'
 import { type BotMemoryRecord, hostBotMemoryRecord } from './bot-memory-record'
 import { stampBotLinkOwners } from '../../shared/bot-link-owners'
 import {
@@ -46,7 +46,7 @@ import {
   botForManualPicture,
   knownBotPicture,
   readBotHomePicture
-} from './bot-avatar-revision'
+} from './avatars/bot-avatar-revision'
 import { allocateBotHome, makeBotsHome, type BotsHomeCreateInput } from './bot-home-allocation'
 import { withoutBotHandover } from './bot-side-chat-handover'
 import { suspendBotOwnSkillsSync } from './bot-own-skills-suspend'
@@ -76,7 +76,7 @@ export type BotControllerDependencies = {
   /** App-owned folder for the bots' drawn Slack icons, outside their homes. */
   slackIconsRoot: () => string
   filesystem: BotHomeFilesystem
-  /** The OrcaVIP account signed in now, recorded on the links a bot gets. */
+  /** The Orca account signed in now, recorded on the links a bot gets. */
   accountUserId?: () => string | null
   /** Drops what this host keeps for a bot outside its record (its Look around), once it is deleted;
    *  the delete answers after it, so teammates' devices are ended by then. */
@@ -88,9 +88,9 @@ export class BotController {
   private tail: Promise<unknown> = Promise.resolve()
   private readonly avatarUploads: BotAvatarUploadGate<BotStore>
 
-  /** Each bot's MEMORY.md as OrcaVIP last recorded it: turn ends restore against it, Forget edits it. */
+  /** Each bot's MEMORY.md as Orca last recorded it: turn ends restore against it, Forget edits it. */
   readonly memory: BotMemoryRecord
-  /** The drawn Slack icons of colored or dressed mascots, kept in OrcaVIP's app data. */
+  /** The drawn Slack icons of colored or dressed mascots, kept in Orca's app data. */
   readonly slackIcons: BotSlackIcons
 
   /** Fires when a teammate Home's title changes (bot-share-name-changes.ts). */

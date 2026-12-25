@@ -1,4 +1,4 @@
-// OrcaVIP's own move and a drive-path conversion pause through the same driver, over a real chat host.
+// Orca's own move and a drive-path conversion pause through the same driver, over a real chat host.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { HOST_TEST_SESSION as SESSION } from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import {
@@ -83,7 +83,7 @@ function driverDeps(use: 'move' | 'pause-only') {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a pause reads only these.
   const runtime = {
     ensureStructuredAgentSessionHost: async () => {},
-    listWslMoveLiveTerminals: () => [],
+    wslMoveTerminals: { list: () => [] },
     getExistingOrchestrationDb: () => null
   } as unknown as OrcaRuntimeService
   const deps = createWslMoveDriverDeps(store, runtime, use === 'move' ? 'automatic' : 'user', use)

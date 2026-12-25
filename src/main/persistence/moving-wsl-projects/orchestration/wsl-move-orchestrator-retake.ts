@@ -15,7 +15,7 @@ import {
   withoutRetake,
   withoutUserAsk
 } from './wsl-move-orchestrator-record-compare'
-import { withWslMoveOrchestratorState } from './wsl-move-orchestrator-transitions'
+import { withWslMoveOrchestratorState, wslMoveIsWaiting } from './wsl-move-orchestrator-transitions'
 import { withSkippedSeen } from './wsl-move-orchestrator-notice'
 import { withWslMoveNewDistroProjects } from './wsl-move-orchestrator-new-distro-projects'
 import type { WslMoveOrchestratorPorts } from './wsl-move-orchestrator-ports'
@@ -55,6 +55,24 @@ export function withWslMoveUserAskDropped(
   return withWslMoveOrchestratorState(dropped, state, now, answer ? { answer } : {})
 }
 
+/** A wait only Orca's own moves would end, dropped while they are off: the prompt asks instead. */
+export function withWslMoveOwnWaitDropped(
+  ports: Pick<WslMoveOrchestratorPorts, 'autoMovesBridgeProjects' | 'unsettledMove' | 'now'>,
+  record: WslMoveOrchestratorRecord
+): WslMoveOrchestratorRecord {
+  if (!wslMoveIsWaiting(record) || record.userAsked || ports.autoMovesBridgeProjects()) {
+    return record
+  }
+  try {
+    // An in-doubt move's own wait ends when its host answers.
+    return ports.unsettledMove(record.distro) === 'in-doubt'
+      ? record
+      : withWslMoveUserAskDropped(record, ports.now())
+  } catch {
+    return record
+  }
+}
+
 /** The automation ids `previous` held for a re-take that `next` no longer holds. */
 export function droppedWslMoveRetakeAutomations(
   previous: WslMoveOrchestratorRecord | undefined,
@@ -91,7 +109,7 @@ function withoutNotice(record: WslMoveOrchestratorRecord): WslMoveOrchestratorRe
   return rest
 }
 
-/** A pending notice of OrcaVIP's own move is shown once its journal shows the move committed. */
+/** A pending notice of Orca's own move is shown once its journal shows the move committed. */
 export function withWslMoveAutoMoveNoticeConfirmed(
   record: WslMoveOrchestratorRecord,
   finishedMigrationId: string | undefined

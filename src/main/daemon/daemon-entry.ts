@@ -154,8 +154,7 @@ async function main(): Promise<void> {
   const finishHostShutdown = (): void => {
     // Keep the original deadline while the PTY host detaches, even after the server has closed.
     void shutdownSharedRustPtyHostClient().finally(() => {
-      shutdownDeadline.cancel()
-      process.exit(0)
+      shutdownDeadline.finish()
     })
   }
 
@@ -174,8 +173,7 @@ async function main(): Promise<void> {
     } catch (err) {
       daemonLog.log('shutdown-error', { message: (err as Error)?.message })
     } finally {
-      shutdownDeadline.cancel()
-      process.exit(0)
+      shutdownDeadline.finish()
     }
   }
 
@@ -242,7 +240,7 @@ async function main(): Promise<void> {
       process.platform === 'darwin' &&
       process.ppid === 1 &&
       process.env.ORCA_PROVIDER_HOST === '1' &&
-      process.execPath.endsWith('/OrcaVIP Agents.app/Contents/MacOS/OrcaVIP Agents'),
+      process.execPath.endsWith('/Orca Agents.app/Contents/MacOS/Orca Agents'),
     ...(pidPath ? { pidPath } : {}),
     ...(launchNonce ? { launchNonce } : {}),
     ...(pidPath ? { startedAtMs } : {}),
@@ -300,6 +298,7 @@ async function main(): Promise<void> {
     onShutdownRequested: beginShutdown,
     onParkWithoutExit: () => shutdownDeadline.cancel()
   })
+  shutdownDeadline.exitIfStarted()
   deathWatch?.start()
 
   reportDaemonReady(readyIdentity, daemonLog)

@@ -32,11 +32,11 @@ export async function stopRemoteWorker(
     return inServerTerms(await sendOwedRemoteStop(runtime, owed.record), {
       server,
       forward: stopKey,
-      link: link
+      link
     })
   } catch (error) {
     if (!serverNeverAnswered(error) || !getOpenRemoteRunLink(db, link.conversation_id)) {
-      throw inServerTerms(error, { server, forward: stopKey, link: link })
+      throw inServerTerms(error, { server, forward: stopKey, link })
     }
     return await settleUnansweredStop(runtime, link, dispatchId)
   }
@@ -54,7 +54,7 @@ async function settleUnansweredStop(
     dispatchId,
     state: 'stop_requested',
     server,
-    next: `${server} did not answer, so its worker may still run there. Its Task is settled here, so it can be retried, and the stop is owed: this OrcaVIP sends it again until ${server} confirms the worker stopped.`
+    next: `${server} did not answer, so its worker may still run there. Its Task is settled here, so it can be retried, and the stop is owed: this Orca sends it again until ${server} confirms the worker stopped.`
   }
 }
 

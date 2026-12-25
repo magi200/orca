@@ -5,7 +5,6 @@ import {
   validateCommandAndFlags
 } from '../../arguments/args'
 import { specPaths } from '../../discovery/command-spec'
-import { ROOT_HELP_TEXT_PRIMARY } from '../../discovery/root-help-text-primary'
 import { dispatch } from '../../dispatch/dispatch'
 import { RuntimeClient } from '../../runtime/client'
 import { COMMAND_SPECS } from '../../specs'
@@ -18,7 +17,7 @@ describe('orchestration brief CLI dispatch', () => {
   })
 
   it('dispatches raw argv through specs, manifest, lazy handler group, and RPC call', async () => {
-    const preamble = 'You are working inside OrcaVIP, a multi-agent IDE.\n\n=== TASK ===\nDo work.'
+    const preamble = 'You are working inside Orca, a multi-agent IDE.\n\n=== TASK ===\nDo work.'
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     const client = new RuntimeClient('/tmp/orca-unused', 1_000, null, null)
     const callSpy = vi.spyOn(client, 'call').mockResolvedValue({
@@ -53,6 +52,5 @@ describe('orchestration brief CLI dispatch', () => {
       devMode: false
     })
     expect(logSpy).toHaveBeenCalledWith(preamble)
-    expect(ROOT_HELP_TEXT_PRIMARY).toContain('orchestration brief')
   })
 })

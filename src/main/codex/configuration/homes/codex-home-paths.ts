@@ -57,18 +57,19 @@ export function getOrcaManagedCodexHomePath(): string {
   return managedHomePath
 }
 
-/** Config files an OrcaVIP-launched local Codex reads trust from, in the hook installer's lock order. */
+/**
+ * The config an Orca-launched local Codex reads trust from, then the ~/.codex one it is mirrored
+ * from, in the hook installer's lock order.
+ */
 export function getLocalCodexTrustConfigFiles(
   agentHome: string,
   launchCodexHome?: string | null
 ): string[] {
-  const files = [
-    join(getOrcaManagedCodexHomePath(), 'config.toml'),
-    // Managed accounts launch on their own CODEX_HOME, the only config that launch reads (#27235).
-    ...(launchCodexHome ? [join(launchCodexHome, 'config.toml')] : []),
-    join(agentHome, '.codex', 'config.toml')
-  ]
-  return [...new Set(files)]
+  const systemHome = join(agentHome, '.codex')
+  // A launch without an Orca-selected home runs on ~/.codex, never on the shared managed home.
+  return [...new Set([launchCodexHome || systemHome, systemHome])].map((home) =>
+    join(home, 'config.toml')
+  )
 }
 
 export function getCodexSessionBackfillStateDirPath(): string {
@@ -76,18 +77,18 @@ export function getCodexSessionBackfillStateDirPath(): string {
 }
 
 export function getOrcaUserDataPath(): string {
-  if (process.env.ORCAVIP_USER_DATA_PATH) {
-    return process.env.ORCAVIP_USER_DATA_PATH
+  if (process.env.ORCA_USER_DATA_PATH) {
+    return process.env.ORCA_USER_DATA_PATH
   }
   // Offline CLI hooks run outside Electron and must resolve the same userData path.
   if (process.platform === 'darwin') {
-    return join(homedir(), 'Library', 'Application Support', 'orcavip')
+    return join(homedir(), 'Library', 'Application Support', 'orca')
   }
   if (process.platform === 'win32') {
-    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'orcavip')
+    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'orca')
   }
   const xdgConfigHome = process.env.XDG_CONFIG_HOME
-  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'orcavip')
+  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'orca')
 }
 
 export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string): void {
@@ -208,7 +209,7 @@ function linkSystemCodexResource(
   }
 }
 
-// `codex login` installs its regenerable skills/.system into a new home before OrcaVIP links the user's skills.
+// `codex login` installs its regenerable skills/.system into a new home before Orca links the user's skills.
 function holdsOnlyCodexSystemSkills(skillsPath: string): boolean {
   const listing = observe(() => readdirSync(skillsPath, { withFileTypes: true }))
   if (listing.kind !== 'present' || listing.value.length !== 1) {

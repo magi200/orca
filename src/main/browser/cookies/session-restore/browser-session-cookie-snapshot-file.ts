@@ -5,6 +5,7 @@ import { isBrowserRoutePartition } from '../../routing/partitions/browser-route-
 import { getSecretStore, hasSecretStore } from '../../../../shared/secure-storage/secret-store'
 import { writeSecureFile } from '../../../../shared/secure-storage/secure-file'
 import { isValidCdpCookie, type CdpCookie } from '../browser-cdp-cookie'
+import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const SNAPSHOT_FORMAT = 'orca-browser-session-cookies-v1'
 const SNAPSHOT_DIRECTORY = 'browser-session-cookies'
@@ -48,10 +49,6 @@ type PersistedSnapshot = {
 export type SessionCookieSnapshot = {
   cookies: CdpCookie[]
   alternates: string[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isStringArray(value: unknown): value is string[] {
@@ -102,7 +99,7 @@ type SessionCookieSnapshotReadOutcome =
   | { ok: false; reason: SessionCookieSnapshotUnreadReason }
 
 /**
- * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later OrcaVIP
+ * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later Orca
  * can read those bytes, so live cookies may replace them. `{ ok: false, reason }` means a file that
  * might read on a later launch (an I/O error, a newer format, mixed/unusable rows, or a locked
  * keychain): keep it intact for a later retry.
@@ -114,7 +111,7 @@ export async function readSessionCookieSnapshotOutcome(
   try {
     raw = await readFile(filePath, 'utf8')
   } catch (error) {
-    return isRecord(error) && error.code === 'ENOENT'
+    return isPlainRecord(error) && error.code === 'ENOENT'
       ? { ok: true, snapshot: { cookies: [], alternates: [] } }
       : { ok: false, reason: 'io_error' }
   }
@@ -125,7 +122,7 @@ export async function readSessionCookieSnapshotOutcome(
     return { ok: true, snapshot: { cookies: [], alternates: [] } }
   }
   if (
-    !isRecord(persisted) ||
+    !isPlainRecord(persisted) ||
     persisted.format !== SNAPSHOT_FORMAT ||
     typeof persisted.cookies !== 'string' ||
     (persisted.alternates !== undefined && !isStringArray(persisted.alternates))
@@ -251,6 +248,6 @@ export async function isSessionCookieSnapshotAbsent(filePath: string): Promise<b
     await access(filePath)
     return false
   } catch (error) {
-    return isRecord(error) && error.code === 'ENOENT'
+    return isPlainRecord(error) && error.code === 'ENOENT'
   }
 }

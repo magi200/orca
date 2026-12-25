@@ -21,7 +21,7 @@ import { BOT_WORKSPACE_LINE_INDENT } from './BotSidebarEntry'
 import { botListsUnderRow } from '../../../../shared/bots/bot-sidebar-tree'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 
-// The PR 2 mock's list: two bots here, two on Work Mac, one on linux 1, in the owner's order.
+// The mock's list: two bots here, two on Work Mac, one on linux 1, in the owner's order.
 const now = Date.now()
 const MIN = 60_000
 const M4: ExecutionHostId = 'runtime:m4'
@@ -147,6 +147,7 @@ function worker({ id, title, repo: owner }: Line): Worktree {
     id,
     displayName: title,
     repoId: owner.id,
+    hostId: owner.executionHostId ?? undefined,
     path: `${owner.path}/${id}`,
     branch: id,
     head: 'abc123',
@@ -320,7 +321,7 @@ function Sidebar({ width, m4Down = false, expanded = NONE, active }: Scene) {
   )
 }
 
-/** `linuxOld`: linux 1 runs an OrcaVIP without bot listing, so its bots aren't read. */
+/** `linuxOld`: linux 1 runs an Orca without bot listing, so its bots aren't read. */
 function scene(scenes: Scene[], options: { m4Down?: boolean; linuxOld?: boolean } = {}) {
   const { m4Down = false, linuxOld = false } = options
   return defineFixture({
@@ -430,5 +431,5 @@ export const expanded = scene([
   { width: 220, expanded: ['triage', 'release'], active: 'triage' }
 ])
 
-/** 5 · linux 1 runs an older OrcaVIP: its bots aren't listed; New bot's computer picker asks for the update. */
+/** 5 · linux 1 runs an older Orca: its bots aren't listed; New bot's computer picker asks for the update. */
 export const olderServer = scene([{ width: 280 }, { width: 220 }], { linuxOld: true })

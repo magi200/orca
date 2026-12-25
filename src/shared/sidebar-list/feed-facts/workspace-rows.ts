@@ -32,7 +32,7 @@ import type { Worktree } from '../../worktree/types'
 import { getWorkspaceRowKindFacts } from '../../worktree/visibility/workspace-kinds'
 import { SMART_TIERS } from '../sorting/sort-stamps'
 
-/** A row's parent in another OrcaVIP store; a missing or unreadable record leaves the row standalone. */
+/** A row's parent in another Orca store; a missing or unreadable record leaves the row standalone. */
 export const CrossStoreParentRecordSchema = lazyZodSchema(() =>
   z.custom<CrossStoreWorkspaceLineage>(isCrossStoreWorkspaceLineage).optional().catch(undefined)
 )
@@ -72,7 +72,7 @@ export const WorkspaceRowSchema = lazyZodSchema(() =>
         parentWorktreeInstanceId: z.string()
       })
       .nullable(),
-    /** Saved parent in another OrcaVIP store; the reader resolves it (cross-store-lineage-resolution.ts). */
+    /** Saved parent in another Orca store; the reader resolves it (cross-store-lineage-resolution.ts). */
     crossStoreParent: CrossStoreParentRecordSchema,
     /** Folder workspace parent in this store; null for none, absent from older hosts. */
     workspaceLineage: WorkspaceLineageEdgeSchema,
@@ -224,13 +224,6 @@ export function listGitWorkspaceRows<W extends ListedWorktree, R extends ListedR
     const listed = listedRow(worktree, repo)
     return listed ? [{ identity: listed.identity, worktree, repo }] : []
   })
-}
-
-export function listGitWorkspaceRowKeys(
-  worktrees: readonly Worktree[],
-  repos: readonly Repo[]
-): HostScopedWorktreeKey[] {
-  return listGitWorkspaceRows(worktrees, repos).map(({ identity }) => identity)
 }
 
 /** Own catalog only, including folder projects/workspaces; paired-server rows use another domain. */

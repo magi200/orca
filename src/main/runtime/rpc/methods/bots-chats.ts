@@ -56,7 +56,7 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import {
   isBotBackgroundRun,
   type BotBackgroundRuns
-} from '../../../bots/bot-background-run-records'
+} from '../../../bots/automations/bot-background-run-records'
 
 const BOT_CHATS_METHOD = defineMethod({
   name: 'bots.chats',
@@ -237,7 +237,7 @@ export function botChatRecordEmpty(record: AgentSessionConversationView): boolea
 }
 
 /** A record's row as the bot's chat list shows it, listed by its lineage's root; null for a record
- *  that is not an OrcaVIP chat or was cleared into a successor. Whether it takes mail is the caller's. */
+ *  that is not an Orca chat or was cleared into a successor. Whether it takes mail is the caller's. */
 export function botChatRecordRow(
   record: AgentSessionConversationView,
   rootOf: (id: string) => string,

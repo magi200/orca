@@ -1,6 +1,6 @@
 import type { WebContents } from 'electron'
 
-/** Preload privilege boundary: exact file host/path (query/hash may vary), or same HTTP(S) origin. Broadening this grants foreign pages the OrcaVIP bridge. */
+/** Preload privilege boundary: exact file host/path (query/hash may vary), or same HTTP(S) origin. Broadening this grants foreign pages the Orca bridge. */
 export function isRendererDocumentNavigation(currentUrl: string, nextUrl: string): boolean {
   try {
     const current = new URL(currentUrl)
@@ -51,12 +51,15 @@ export function registerRendererDocumentNavigation(
     isSameDocument: boolean,
     isMainFrame: boolean
   ): void => {
-    if (isMainFrame && !isSameDocument && isRendererDocumentNavigation(webContents.getURL(), url)) {
-      if (!fenceActive) {
-        fenceActive = true
-        fenceGeneration = documentGeneration
-        cancelReload = onStarted() ?? null
-      }
+    if (
+      isMainFrame &&
+      !isSameDocument &&
+      isRendererDocumentNavigation(webContents.getURL(), url) &&
+      !fenceActive
+    ) {
+      fenceActive = true
+      fenceGeneration = documentGeneration
+      cancelReload = onStarted() ?? null
     }
   }
   const onDidFailProvisionalLoad = (

@@ -124,7 +124,7 @@ const FILES_REPAIR_SQL =
   filesRepairSql('copilot_subagent_files_version', 'copilot') +
   // Droid transcripts indexed before user_only/llm_only messages were skipped.
   filesRepairSql('droid_visibility_files_version', 'droid') +
-  // Antigravity transcripts indexed before leading OrcaVIP context blocks were stripped.
+  // Antigravity transcripts indexed before leading Orca context blocks were stripped.
   filesRepairSql('antigravity_orca_context_files_version', 'antigravity') +
   // Jcode transcripts indexed before injected <system-reminder> messages were skipped.
   filesRepairSql('jcode_system_reminder_files_version', 'jcode') +
@@ -135,13 +135,13 @@ const FILES_REPAIR_SQL =
     'cursor_metadata_title_files_version',
     `sessions.agent = 'cursor' AND sessions.title LIKE '<%'`
   ) +
-  // OrcaVIP journal FTS captures before the messageCount fix saved message_count = 0.
+  // Orca journal FTS captures before the messageCount fix saved message_count = 0.
   sessionFilesRepairSql(
     'orca_journal_message_count_files_version',
     'sessions.message_count = 0',
     '*#orca-journal:*'
   ) +
-  // OrcaVIP journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
+  // Orca journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
   sessionFilesRepairSql('orca_journal_context_clear_files_version', '1 = 1', '*#orca-journal:*') +
   // Codex titles that kept the context Codex puts before the typed request.
   sessionFilesRepairSql(
@@ -156,6 +156,11 @@ const FILES_REPAIR_SQL =
   sessionFilesRepairSql(
     'claude_harness_title_files_version',
     `sessions.agent = 'claude' AND sessions.title LIKE '<%'`
+  ) +
+  // Handed-off sessions titled with the opening of Orca's hand-off prompt.
+  sessionFilesRepairSql(
+    'handed_off_title_files_version',
+    `sessions.title LIKE 'Continue work from the prior Orca session%' OR sessions.title LIKE 'The saved chat history below provides context%'`
   ) +
   // Untitled Kiro CLI transcripts indexed with the generated title before the first-Prompt fallback.
   sessionFilesRepairSql(

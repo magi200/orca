@@ -54,7 +54,7 @@ describe('a worker terminal that also coordinates a helper Run', () => {
     )
   }
 
-  /** This host runs the worker for another OrcaVIP's Run; no local Dispatch row exists here. */
+  /** This host runs the worker for another Orca's Run; no local Dispatch row exists here. */
   function attachRemoteDispatch(
     db: ReturnType<typeof createDatabase>,
     runtime: OrcaRuntimeService
@@ -121,7 +121,7 @@ describe('a worker terminal that also coordinates a helper Run', () => {
   }
 
   it.each(['before', 'after'] as const)(
-    'points at parent mail that arrives %s idle for a worker attached from another OrcaVIP',
+    'points at parent mail that arrives %s idle for a worker attached from another Orca',
     async (arrival) => {
       vi.useFakeTimers()
       const db = createDatabase('orca-remote-dispatch-beside-helper-')

@@ -13,6 +13,7 @@ import {
   type CodexConfigSyncWslHomeResult,
   type CodexConfigSyncWslOutput
 } from './codex-config-sync-wsl-protocol'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** `sync --system-home <dir> --runtime-home <dir>... --protocol 1`, run inside the distro. */
 export function runCodexConfigSyncWslPass(argv: readonly string[]): CodexConfigSyncWslOutput {
@@ -72,7 +73,7 @@ function syncHome(runtimeHome: string, systemHome: string): CodexConfigSyncWslHo
       runtimeHome,
       complete: false,
       status: getCodexConfigSyncStatus(homes),
-      error: error instanceof Error ? error.message : String(error),
+      error: errorMessage(error),
       warnings
     }
   } finally {
@@ -104,11 +105,11 @@ function syncGuarded(homes: { runtimeHomePath: string; systemHomePath: string })
 
 const PASS_ATTEMPTS = 3
 
-// The guest's $HOME, OrcaVIP's account store and the Windows drive mounts, each also by its real path:
+// The guest's $HOME, Orca's account store and the Windows drive mounts, each also by its real path:
 // a launch may pass a home already resolved through a link (say the store moved to another disk).
 function allowedRoots(): string[] {
   const home = homedir()
-  const roots = [home, join(home, '.local', 'share', 'orcavip', 'codex-accounts')]
+  const roots = [home, join(home, '.local', 'share', 'orca', 'codex-accounts')]
   try {
     for (const line of readFileSync('/proc/mounts', 'utf-8').split('\n')) {
       const [, mountPoint, type, options = ''] = line.split(' ')

@@ -11,12 +11,12 @@ import {
   removeManagedCommands
 } from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import {
-  isPlainObject,
   parseHooksJsonText,
   readHooksJsonWithRaw,
   type HooksJsonSnapshot
 } from '../agent-hooks/installation/configuration/hooks-json-read'
 import { readTextFileRemote } from '../agent-hooks/installation/remote/hook-text-files-remote'
+import { isPlainRecord } from '../../shared/validation/plain-record'
 
 // SessionStart clears prompt/tool caches on resume before the next user prompt.
 export const DROID_EVENTS = [
@@ -34,7 +34,7 @@ export const DROID_EVENTS = [
 /** Droid's hook map: hooks.json holds it at the top level, settings.json under its `hooks` key. */
 export type DroidHookEvents = Record<string, unknown>
 
-/** OrcaVIP rewrites only plain-JSON files, so a JSONC or unreadable file is never clobbered. */
+/** Orca rewrites only plain-JSON files, so a JSONC or unreadable file is never clobbered. */
 export type DroidHooksFile = {
   path: string
   events: DroidHookEvents
@@ -44,10 +44,10 @@ export type DroidHooksFile = {
 }
 
 /**
- * Strips OrcaVIP's entries from every event, then adds them back when a command is given. Null means
+ * Strips Orca's entries from every event, then adds them back when a command is given. Null means
  * nothing changed, so the file must not be rewritten.
  *
- * A hooks-file event replaces the same settings.json event in Droid, so OrcaVIP joins the hooks file
+ * A hooks-file event replaces the same settings.json event in Droid, so Orca joins the hooks file
  * only for events it already defines (a new key would hide the user's settings.json hooks), and an
  * event emptied there stays `[]` so it keeps hiding what it hid before.
  */
@@ -57,10 +57,10 @@ export function nextDroidHookEvents(
   command: string | null,
   file: 'settings' | 'hooks'
 ): DroidHookEvents | null {
-  if (!isPlainObject(events) && command === null) {
+  if (!isPlainRecord(events) && command === null) {
     return null
   }
-  const current: DroidHookEvents = isPlainObject(events) ? events : {}
+  const current: DroidHookEvents = isPlainRecord(events) ? events : {}
   const isManagedCommand = createManagedCommandMatcher(scriptFileName)
   const next: DroidHookEvents = { ...current }
   for (const [eventName, definitions] of Object.entries(current)) {
@@ -88,7 +88,7 @@ export function nextDroidHookEvents(
 }
 
 export function hasManagedDroidHooks(events: unknown, scriptFileName: string): boolean {
-  if (!isPlainObject(events)) {
+  if (!isPlainRecord(events)) {
     return false
   }
   const isManagedCommand = createManagedCommandMatcher(scriptFileName)
@@ -114,7 +114,7 @@ function parseDroidHooksFile(
   const parsed: unknown = raw === null ? undefined : parseJsonc(raw.replace(/^\uFEFF/, ''), errors)
   return {
     path,
-    events: errors.length === 0 && isPlainObject(parsed) ? parsed : {},
+    events: errors.length === 0 && isPlainRecord(parsed) ? parsed : {},
     editable: false,
     raw
   }
@@ -124,7 +124,7 @@ function isAbsent(snapshot: HooksJsonSnapshot): boolean {
   return snapshot.raw === null && snapshot.config !== null
 }
 
-// Droid reads the legacy hooks/hooks.json only while hooks.json is absent, so OrcaVIP edits whichever
+// Droid reads the legacy hooks/hooks.json only while hooks.json is absent, so Orca edits whichever
 // one Droid loads.
 export function readDroidHooksFile(factoryDir: string): DroidHooksFile {
   const path = join(factoryDir, 'hooks.json')
