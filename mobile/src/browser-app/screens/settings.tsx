@@ -3,6 +3,7 @@ import { Linking } from 'react-native'
 import { useRouter } from 'expo-router'
 import SettingsMenuScreen from '../../settings/settings-menu-screen'
 import { appSession } from '../app-session'
+import { ComputerUpdatesSection } from '../updates/computer-updates-section'
 import { useWebAppCopy } from '../web-app-copy'
 
 export default function BrowserSettingsRoute() {
@@ -24,6 +25,8 @@ export default function BrowserSettingsRoute() {
           : undefined
       }
       openExternal={(url) => Linking.openURL(url)}
-    />
+    >
+      <ComputerUpdatesSection />
+    </SettingsMenuScreen>
   )
 }
