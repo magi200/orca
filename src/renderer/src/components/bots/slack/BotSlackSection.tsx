@@ -1,13 +1,13 @@
 // One installed Slack workspace's body, the same in the connector panel and the after-install dialog:
-// how to ask, Who can ask, and who messages typed in OrcaVIP show as.
+// how to ask, Who can ask, and who messages typed in Orca show as.
 import React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { ConnectorBotSlackState } from '../../../../../shared/connector-bot-slack-contract'
-import { BotHowToAsk, HOW_TO_ASK_ESCAPED } from '../BotHowToAsk'
-import { BotWhoCanAskInsetList } from '../BotWhoCanAskInsetList'
-import { useBotConnectorPaged } from '../bot-connector-page'
-import { BotConnectorSection } from '../bot-connector-people'
+import { BotHowToAsk, HOW_TO_ASK_ESCAPED } from '../connectors/BotHowToAsk'
+import { BotWhoCanAskInsetList } from '../access/BotWhoCanAskInsetList'
+import { useBotConnectorPaged } from '../connectors/bot-connector-page'
+import { BotConnectorSection } from '../connectors/bot-connector-people'
 import { BotSlackPostAs } from './BotSlackPostAs'
 import { useSlackWhoCanAsk } from './use-slack-who-can-ask'
 

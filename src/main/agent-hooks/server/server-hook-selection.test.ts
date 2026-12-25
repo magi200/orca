@@ -15,17 +15,20 @@ import {
 } from './testing/server.test-fixtures'
 import { lookupOpenCodeSessionPane } from '../../../shared/agent-hook-listener/opencode-session-registry'
 import type { SpoolRecord } from '../../../shared/agent-hook-listener/transport/agent-hook-spool'
-import { paneKeyPtyId } from '../../ipc/pty/pane/key-state'
+import { paneKeyPtyId } from '../../pty/pane/key-state'
 import {
   applyHookSettings,
   hookServerSettings,
   localAgentHookFilter
 } from '../installation/agent-hook-host-settings'
-import type { OpenCodeBinderLoopDeps } from './server-opencode-binder'
+import type { OpenCodeBinderLoopDeps } from './opencode-session-binding-loop'
 
 class FixtureServer extends AgentHookServer {
   constructor() {
     super()
+    const loop = this.openCodeSessionBinding
+    const runRound = loop.runRound.bind(loop)
+    loop.runRound = () => (this.round = runRound())
     this.binder({
       dbPath: () => ':memory:',
       listSessions: async () => [],
@@ -34,7 +37,7 @@ class FixtureServer extends AgentHookServer {
     })
   }
   binder(deps: Partial<OpenCodeBinderLoopDeps>) {
-    this._setOpenCodeBinderDepsForTests(deps)
+    this.openCodeSessionBinding.setDepsForTests(deps)
   }
   replay(record: SpoolRecord) {
     return this.ingestSpoolRecord(record)
@@ -46,10 +49,6 @@ class FixtureServer extends AgentHookServer {
     return this.canonicalStatusStore.getParent(subject)?.status
   }
   round?: Promise<number>
-  protected override runOpenCodeBinderRoundOnce() {
-    this.round = super.runOpenCodeBinderRoundOnce()
-    return this.round
-  }
 }
 
 const settings = (...selectedHookIds: AgentHookWriteTarget[]) => ({
@@ -388,11 +387,11 @@ it.each(paneAgents)('checks only Claude for view and usage on a %s pane', async 
   server.setClaudeStatusLineListener((event) => usage.push(event.fiveHour?.used_percentage ?? 0))
   async function post(path: string, body: unknown) {
     const env = server.buildPtyEnv()
-    const response = await fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}${path}`, {
+    const response = await fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN,
+        'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN,
         Connection: 'close'
       },
       body: JSON.stringify(body)
@@ -409,7 +408,7 @@ it.each(paneAgents)('checks only Claude for view and usage on a %s pane', async 
     ...identity,
     action: 'register',
     keybindings: JSON.stringify({
-      bindings: [{ context: 'Chat', bindings: { 'ctrl+alt+g': 'command:orcavip-agent-view' } }]
+      bindings: [{ context: 'Chat', bindings: { 'ctrl+alt+g': 'command:orca-agent-view' } }]
     }),
     view: { agentId: 'child', revision: 1 }
   })

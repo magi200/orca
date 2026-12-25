@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION } from '../../shared/orchestration/orchestration-runtime-capabilities'
+import { ORCHESTRATION_REPLAY_ONLY_CONTRACT_VERSION } from '#shared/orchestration/orchestration-runtime-capabilities'
 import { buildRuntimeRequestEnvelope } from '../runtime/connection/runtime-request-envelope'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { AGENT_SEND_WAIT_HANDLERS } from './agent-send-wait'
@@ -51,7 +51,7 @@ it('an older host is refused by name, with nothing sent and no other route tried
   await expect(
     AGENT_SEND_WAIT_HANDLERS['agent send']!({ flags, client, cwd: '/', json: true })
   ).rejects.toThrow(
-    "This OrcaVIP host doesn't have `orca agent send` yet. Update OrcaVIP on build-box. Nothing was sent."
+    "This Orca host doesn't have `orca agent send` yet. Update Orca on build-box. Nothing was sent."
   )
   expect(call).toHaveBeenCalledTimes(1)
   expect(call.mock.calls[0]?.[0]).toBe('agent.send')
@@ -91,7 +91,7 @@ it('a wait on an older host says nothing about the send', async () => {
   })
 
   await expect(refused).rejects.toThrow(
-    "This OrcaVIP host doesn't have `orca agent wait` yet. Update OrcaVIP on build-box."
+    "This Orca host doesn't have `orca agent wait` yet. Update Orca on build-box."
   )
   await expect(refused).rejects.not.toThrow(/sent/)
   expect(call).toHaveBeenCalledTimes(1)

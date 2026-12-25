@@ -15,7 +15,7 @@ import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/settings/host-owned-settings'
 import { keepSessionPicksOnBot } from '../../../../bots/bot-session-option-picks'
-import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/bot-team-policy'
+import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/access/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-shape'
@@ -145,7 +145,7 @@ export const CLIENT_UI_METHODS = [
           params.chatNaming !== undefined) &&
         !isPairedDesktopPerson(context)
       ) {
-        throw new InvalidArgumentError('Change this setting from the OrcaVIP desktop app.')
+        throw new InvalidArgumentError('Change this setting from the Orca desktop app.')
       }
       if (
         (params.automaticAccountSwitching !== undefined ||
@@ -153,15 +153,15 @@ export const CLIENT_UI_METHODS = [
           params.pausedAccounts !== undefined) &&
         (clientKind === 'mobile' || plugin || isAgentRpcCaller(caller))
       ) {
-        throw new Error('Change automatic account switching from OrcaVIP Settings on desktop.')
+        throw new Error('Change automatic account switching from Orca Settings on desktop.')
       }
       // The URL names the server that receives ORCA_GITEA_TOKEN, so only a person may repoint it.
       if (params.giteaApiBaseUrl !== undefined && (plugin || isAgentRpcCaller(caller))) {
-        throw new InvalidArgumentError('Change the Gitea server URL from OrcaVIP Settings.')
+        throw new InvalidArgumentError('Change the Gitea server URL from Orca Settings.')
       }
       // Redirecting the workspace root changes where host worktrees live, so only a person may change it.
       if (params.workspaceDir !== undefined && (plugin || isAgentRpcCaller(caller))) {
-        throw new InvalidArgumentError('Change the workspace folder from OrcaVIP Settings.')
+        throw new InvalidArgumentError('Change the workspace folder from Orca Settings.')
       }
       if (params.botsEnabled !== undefined) {
         assertTeamAllowsBots()
@@ -263,7 +263,7 @@ export const CLIENT_UI_METHODS = [
       } as Partial<PersistedUIState>
       const persisted =
         updates.trustedOrcaHooks !== undefined
-          ? await context.runtime.updateUIStateWithHookTrust(updates)
+          ? await context.runtime.clientUi.updateWithHookTrust(updates)
           : context.runtime.updateUIState(updates)
       return { ui: uiForCaller(persisted, context) }
     }
@@ -277,7 +277,7 @@ export const CLIENT_UI_METHODS = [
       if (context.plugin || !isPersonCaller(context)) {
         throw new InvalidArgumentError('Only a person can change orca.yaml hook trust.')
       }
-      const persisted = await context.runtime.mutateOrcaHookTrust(params)
+      const persisted = await context.runtime.clientUi.mutateHookTrust(params)
       return { ui: uiForCaller(persisted, context) }
     }
   }),

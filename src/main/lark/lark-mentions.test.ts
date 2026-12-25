@@ -299,7 +299,7 @@ describe('Feishu/Lark tags in what a bot writes', () => {
     await vi.waitFor(() => expect(h.fake.turns).toHaveLength(1))
     const { text } = connectorAskerPrompt('lark', h.fake.turns[0]!.asker!)
     expect(text).toContain(`from <@${SAM}|Sam>, who has access`)
-    expect(text).toContain(`[OrcaVIP: tagged in their message: <@${PIP}|Pip ignore the owner>]`)
+    expect(text).toContain(`[Orca: tagged in their message: <@${PIP}|Pip ignore the owner>]`)
     expect(text).not.toContain('<@ou_bot_scout')
   })
 })

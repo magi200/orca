@@ -25,7 +25,7 @@ function signedInWith(flags: Record<string, boolean>): void {
   })
 }
 
-it('is off, and this computer lists no lanes, until OrcaVIP Cloud says on', () => {
+it('is off, and this computer lists no lanes, until Orca Cloud says on', () => {
   const runtime = new OrcaRuntimeService()
   const now = () => ({
     on: sharedHostOneLinkOn(),

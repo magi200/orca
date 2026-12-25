@@ -11,7 +11,7 @@ import {
   focusRuntimeTerminalHandle,
   provesTerminalGone
 } from '@/components/terminal-pane/links/handles/terminal-handle-links'
-import { showAgentPaneUnavailable } from '@/components/terminal-pane/agent-status/stale-agent-row'
+import { showAgentPaneUnavailable } from '@/lib/agent-status/presentation/stale-agent-row'
 import {
   activateAiVaultStructuredSession,
   structuredSessionOpenFeedback
@@ -173,7 +173,7 @@ export function showLookupFailure(
 ): void {
   if (failure === 'unreachable') {
     toast.error(
-      translate('components.native-chat.writeNotice.unreachable', "OrcaVIP couldn't reach the agent.")
+      translate('components.native-chat.writeNotice.unreachable', "Orca couldn't reach the agent.")
     )
   } else {
     feedback.hostCannotOpen(name)

@@ -1,6 +1,6 @@
 // A tool whose tools file names a saved login this computer can't use: nothing is stored under its
 // id (a deleted or older-layout file, a moved home folder) or what is stored doesn't open here (a
-// reset keychain). What its server offers decides how the owner replaces it: OrcaVIP's sign-in, or its
+// reset keychain). What its server offers decides how the owner replaces it: Orca's sign-in, or its
 // key entered again.
 import type { BotToolProblem, BotToolServer } from '../../../shared/bot-tools'
 import { BoundedMap } from '../../../shared/collections/bounded-map'
@@ -14,17 +14,17 @@ import { commitBotToolOAuthAsync } from '../bot-tool-credentials-async'
 import { botToolUrlOf } from '../bot-tools-path'
 import { announceBotToolSignInChanged } from '../bot-tool-sign-in-changed'
 import { discoverBotToolAuth } from './bot-tool-oauth-discovery'
-import { BotToolSignInError, discoveryOptions, now } from './bot-tool-oauth'
+import { BotToolSignInError, discoveryOptions, now, requireSignInKeyring } from './bot-tool-oauth'
 import { isSecureOAuthEndpoint } from './secure-oauth-fetch'
 
 export type BotToolLostLogin = 'missing' | 'unreadable'
 
-/** How a lost login is replaced: OrcaVIP's sign-in, or the key again; null while the server can't say. */
+/** How a lost login is replaced: Orca's sign-in, or the key again; null while the server can't say. */
 export type BotToolLostLoginFix = 'sign-in' | 'key' | null
 
 /** What the relay tells an agent, and `orca bot tools` its owner, about a lost login. */
 export const BOT_TOOL_LOST_LOGIN =
-  'OrcaVIP can’t find this tool’s saved sign-in or key on this computer. Sign in again, or enter its key again, in OrcaVIP.'
+  'Orca can’t find this tool’s saved sign-in or key on this computer. Sign in again, or enter its key again, in Orca.'
 
 export function lostBotToolLogin(
   reader: BotToolCredentialsReader,
@@ -191,7 +191,7 @@ export function lostBotToolLoginProblems(
 }
 
 /**
- * Starts a lost login over as a signed-out OrcaVIP sign-in, when its server offers one; throws
+ * Starts a lost login over as a signed-out Orca sign-in, when its server offers one; throws
  * `BotToolSignInError` when it doesn't. Answers whether it did: not when the entry came back or
  * changed since it was read.
  */
@@ -202,12 +202,15 @@ export async function adoptLostBotToolSignIn(
   lost: BotToolLostLogin,
   signal?: AbortSignal
 ): Promise<boolean> {
+  requireSignInKeyring()
   const need = await discoverBotToolAuth(url, {
     ...discoveryOptions(signal),
     clientRefusalIsUnsupported: true
   })
   if (need.kind !== 'oauth') {
-    throw new BotToolSignInError(need.kind === 'unavailable' ? 'unavailable' : 'unsupported')
+    throw need.kind === 'unavailable'
+      ? new BotToolSignInError('unavailable', need.privateOrigin)
+      : new BotToolSignInError('unsupported')
   }
   const adopted = await botToolCredentialsTransaction(folder, async () => {
     // Re-check inside the transaction: a concurrent remove or edit must not be resurrected.

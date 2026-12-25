@@ -214,7 +214,7 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
     await recoveredBackend.write(chosen, expected)
     expect(readFileSync(readHome.tokenPath, 'utf8')).toBe(chosen)
 
-    // 2) OrcaVIP-home Google chat launch login copy heals instead of returning 'pending'.
+    // 2) Orca-home Google chat launch login copy heals instead of returning 'pending'.
     const launchHome = cloneCrashedHome(snapshotDir)
     const chatHome = mkdtempSync(join(tmpdir(), 'agy-chat-home-'))
     dirs.push(chatHome)
@@ -238,9 +238,11 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
 
     // 4) Credential presence probe heals instead of staying locked.
     const presenceHome = cloneCrashedHome(snapshotDir)
-    expect(await agyCredentialPresence(presenceHome.userHome, { env: { SSH_TTY: '1' } })).toBe(
-      'present'
-    )
+    expect(
+      await agyCredentialPresence(presenceHome.userHome, {
+        env: { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1' }
+      })
+    ).toBe('present')
     expect(readFileSync(presenceHome.tokenPath, 'utf8')).toBe(expected)
 
     // 5) Mismatch restore (restoreHeldAtomic) keeps `.held` + `.tmp` paired until atomic rename restores canonical path.
@@ -362,7 +364,11 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
     expect(await copyAgyLoginIntoOrcaHome(chatHome, postCommitHome, true)).toBe(true)
     expect(existsSync(join(chatHome, 'antigravity-acp', 'antigravity-oauth-token'))).toBe(false)
     expect(existsSync(postCommitToken)).toBe(false)
-    expect(await agyCredentialPresence(postCommitHome, { env: { SSH_TTY: '1' } })).toBe('absent')
+    expect(
+      await agyCredentialPresence(postCommitHome, {
+        env: { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1' }
+      })
+    ).toBe('absent')
     expect(await postCommitBackend.read()).toBeNull()
     expect(existsSync(postCommitToken)).toBe(false)
     const unconfirmed = join(postCommitStage, 'archive', 'antigravity-oauth-token.unconfirmed')
@@ -441,9 +447,11 @@ describe.skipIf(process.platform === 'win32')('POSIX Antigravity token-file cras
 
     // 4) agyCredentialPresence() reports 'absent' and never resurrects `expected`.
     const presenceHome = cloneCrashedHome(postCommitSnapshot)
-    expect(await agyCredentialPresence(presenceHome.userHome, { env: { SSH_TTY: '1' } })).toBe(
-      'absent'
-    )
+    expect(
+      await agyCredentialPresence(presenceHome.userHome, {
+        env: { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1' }
+      })
+    ).toBe('absent')
     expect(existsSync(presenceHome.tokenPath)).toBe(false)
     assertArchivedOffPath(presenceHome.stageDir)
 

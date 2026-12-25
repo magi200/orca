@@ -1,13 +1,13 @@
 import { join, posix as pathPosix } from 'node:path'
 import { resolveKiroHomeDir } from '../../shared/agent-launch/environment/kiro-home'
-import { isPlainObject } from '../agent-hooks/installation/configuration/hooks-json-read'
 import {
   buildKiroListHook,
   getKiroManagedCommandMatcher,
   kiroListHookRunsManagedCommand
 } from './hook-settings'
+import { isPlainRecord } from '../../shared/validation/plain-record'
 
-export const KIRO_STANDALONE_HOOKS_FILE_NAME = 'orcavip-agent-status.json'
+export const KIRO_STANDALONE_HOOKS_FILE_NAME = 'orca-agent-status.json'
 
 /** V3 triggers (kiro-cli 2.27+); the docs' `PromptSubmit`/`AgentStop` spellings are dropped on load. */
 export const KIRO_STANDALONE_HOOK_TRIGGERS = [
@@ -54,7 +54,7 @@ export function readManagedKiroStandaloneTriggers(
 ): Set<string> {
   const present = new Set<string>()
   for (const entry of hookEntries(file)) {
-    if (!isPlainObject(entry) || typeof entry.trigger !== 'string') {
+    if (!isPlainRecord(entry) || typeof entry.trigger !== 'string') {
       continue
     }
     if (options.activeOnly && entry.enabled === false) {
@@ -67,17 +67,17 @@ export function readManagedKiroStandaloneTriggers(
   return present
 }
 
-/** Why `file` is not OrcaVIP's to rewrite, or null when every field and hook is OrcaVIP's. */
+/** Why `file` is not Orca's to rewrite, or null when every field and hook is Orca's. */
 export function getKiroStandaloneHooksFileConflict(file: Record<string, unknown>): string | null {
   const otherField = Object.keys(file).find((key) => key !== 'version' && key !== 'hooks')
   if (otherField !== undefined) {
-    return `it has a field OrcaVIP does not write (${otherField})`
+    return `it has a field Orca does not write (${otherField})`
   }
   if (!Array.isArray(file.hooks) || file.hooks.length === 0) {
     return 'it has no hooks list'
   }
   if (!file.hooks.every(runsManagedKiroScript)) {
-    return 'it has hooks OrcaVIP did not write'
+    return 'it has hooks Orca did not write'
   }
   return file.version === 'v1' ? null : 'it is not a version "v1" hooks file'
 }

@@ -1,5 +1,5 @@
 // Security invariant: a close keeps whom its item was added for when the add could tell, else whom
-// its chat acts for, read without opening a conversation, and never the owner when OrcaVIP can't tell.
+// its chat acts for, read without opening a conversation, and never the owner when Orca can't tell.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { BotRequestAsker } from '../../../../shared/bots/bot-acts-for'
@@ -79,7 +79,9 @@ let records: Record<string, BotRequestAsker[]>
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the add and close read only these of the DB's methods.
 const db = {
   getBotConversationActsFor: (id: string) => (records[id] ? { actsFor: records[id] } : undefined),
-  getBotRequest: () => undefined
+  getBotRequest: () => undefined,
+  // No mail here is a handover notice.
+  db: { prepare: () => ({ get: () => undefined }) }
 } as unknown as OrchestrationDb
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the add-time read reads only the seam and its host.
 const runtime = { getExternalConversationSeam: () => null } as unknown as OrcaRuntimeService
@@ -150,7 +152,7 @@ describe('whom a close keeps its item acting for', () => {
     expect(await closing('old', await added('old'))).toEqual(OWNER)
   })
 
-  it('keeps a paired device OrcaVIP cannot place as the owner as someone unknown', async () => {
+  it('keeps a paired device Orca cannot place as the owner as someone unknown', async () => {
     records = { home: OWNER }
     host.newest = [message({ typedBy: { by: 'device', deviceId: 'd1' } })]
     expect(await closing('home', await added('home'))).toEqual([...OWNER, { kind: 'unknown' }])

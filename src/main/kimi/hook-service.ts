@@ -19,6 +19,7 @@ import type {
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { errorMessage } from '../../shared/errors/error-message'
 import { buildWindowsAgentHookCurlPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
 import { createManagedCommandMatcher } from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
@@ -55,7 +56,7 @@ function getConfigPath(): string {
 }
 
 const UNMERGEABLE_CONFIG_DETAIL =
-  "Could not add OrcaVIP's [[hooks]] without making Kimi config.toml invalid. Remove the inline `hooks = [...]` line from config.toml or convert it to [[hooks]] tables, then restart OrcaVIP."
+  "Could not add Orca's [[hooks]] without making Kimi config.toml invalid. Remove the inline `hooks = [...]` line from config.toml or convert it to [[hooks]] tables, then restart Orca."
 
 // Kimi uses cmd.exe on Windows and sh elsewhere; Git Bash is only for its Shell tool.
 const POSIX_SCRIPT_FILE_NAME = 'kimi-hook.sh'
@@ -81,7 +82,7 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
-      // Refresh endpoint credentials for PTYs surviving an OrcaVIP restart.
+      // Refresh endpoint credentials for PTYs surviving an Orca restart.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       ...buildWindowsHookEnvironmentGuardLines(),
       buildWindowsAgentHookCurlPostCommand('kimi'),
@@ -93,11 +94,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     '#!/bin/sh',
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('kimi'),
-    // Refresh endpoint credentials for PTYs surviving an OrcaVIP restart.
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    // Refresh endpoint credentials for PTYs surviving an Orca restart.
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -106,11 +107,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       pathname: '/hook/kimi',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCAVIP_PANE_KEY}',
+        'paneKey=${ORCA_PANE_KEY}',
         'tabId=${ORCA_TAB_ID}',
         'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCAVIP_AGENT_HOOK_ENV}',
-        'version=${ORCAVIP_AGENT_HOOK_VERSION}'
+        'env=${ORCA_AGENT_HOOK_ENV}',
+        'version=${ORCA_AGENT_HOOK_VERSION}'
       ],
       suffix: ' >/dev/null 2>&1 || spool_hook_event'
     }),
@@ -151,7 +152,7 @@ function checkedKimiConfig(
       text === null
         ? 'Could not read Kimi config.toml'
         : hooks?.unsafe
-          ? 'Could not safely update a hand-edited OrcaVIP hook. Check its [[hooks]] table in config.toml.'
+          ? 'Could not safely update a hand-edited Orca hook. Check its [[hooks]] table in config.toml.'
           : 'Could not verify Kimi hooks. Close the unfinished string or array in config.toml and try again.'
   }
 }
@@ -269,8 +270,8 @@ export class KimiHookService {
     const remoteConfigPath = pathPosix.join(remoteHome, '.kimi-code', 'config.toml')
     const remoteScriptPath = pathPosix.join(
       remoteHome,
-      '.orcavip',
-      'orcavip-hooks',
+      '.orca',
+      'agent-hooks',
       POSIX_SCRIPT_FILE_NAME
     )
     try {
@@ -310,7 +311,7 @@ export class KimiHookService {
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: false,
-        detail: err instanceof Error ? err.message : String(err)
+        detail: errorMessage(err)
       }
     }
   }

@@ -25,6 +25,7 @@ import {
   withStaticWebAccessibleResources
 } from './browser-extension-web-accessible-resources'
 import { getBrowserExtensionInstallStore } from './browser-extension-install-store'
+import { parseBrowserExtensionManifest } from './browser-extension-json'
 import { resolveInsideExtensionDirectory } from './browser-extension-manifest'
 import { getBrowserExtensionWorkerToken } from '../api-runtime/browser-extension-worker-api-host'
 import {
@@ -34,7 +35,7 @@ import {
 import { copyPath } from '../../../../shared/copy-path'
 
 /**
- * OrcaVIP loads every extension from a folder it owns, so it can add its worker's shim loading, API shim
+ * Orca loads every extension from a folder it owns, so it can add its worker's shim loading, API shim
  * and token without touching the original: store installs in place, unpacked folders from a copy.
  */
 
@@ -67,14 +68,6 @@ function unpackedManifestKey(sourceDirectory: string): string {
     .digest('base64')
 }
 
-function parseManifest(text: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(text.replace(/^﻿/, ''))
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('manifest.json is not an object')
-  }
-  return Object.fromEntries(Object.entries(parsed))
-}
-
 async function writeAtomically(path: string, content: string | Buffer): Promise<void> {
   await mkdir(dirname(path), { recursive: true })
   await writeFile(`${path}.orca-tmp`, content)
@@ -90,8 +83,8 @@ async function writeIfChanged(path: string, content: string): Promise<void> {
 }
 
 /**
- * Runs OrcaVIP's shim before the extension's worker, which keeps its declared path. A package missing
- * its worker file still loads; the worker fails as it would without OrcaVIP.
+ * Runs Orca's shim before the extension's worker, which keeps its declared path. A package missing
+ * its worker file still loads; the worker fails as it would without Orca.
  */
 async function injectWorkerShim(
   directory: string,
@@ -144,7 +137,7 @@ async function readOriginalManifest(
         )
       : null
   const originalText = backup ?? (await readFile(join(directory, 'manifest.json'), 'utf8'))
-  return { originalText, original: parseManifest(originalText) }
+  return { originalText, original: parseBrowserExtensionManifest(originalText) }
 }
 
 function manifestKey(
@@ -162,11 +155,13 @@ function manifestKey(
 
 /** The id an unpacked folder will load under, read without copying or loading anything. */
 export async function browserExtensionIdForUnpackedFolder(directory: string): Promise<string> {
-  const original = parseManifest(await readFile(join(directory, 'manifest.json'), 'utf8'))
+  const original = parseBrowserExtensionManifest(
+    await readFile(join(directory, 'manifest.json'), 'utf8')
+  )
   return chromeExtensionIdFromKey(manifestKey(original, { source: 'unpacked', path: directory }))
 }
 
-// Why: OrcaVIP writes these into the package; none of them is meant for web pages.
+// Why: Orca writes these into the package; none of them is meant for web pages.
 const ORCA_PRIVATE_FILES = [
   BROWSER_EXTENSION_WORKER_TOKEN_FILE,
   BROWSER_EXTENSION_ORIGINAL_MANIFEST_FILE
@@ -183,7 +178,7 @@ const ORCA_GENERATED_FILE_NAMES = new Set([
 ])
 
 /**
- * Refuses a package that already has a file where OrcaVIP writes its own, which would overwrite it.
+ * Refuses a package that already has a file where Orca writes its own, which would overwrite it.
  * Asks the file system rather than comparing names, so every spelling that aliases one counts.
  */
 export async function refuseOrcaFileCollisions(
@@ -205,7 +200,7 @@ export async function refuseOrcaFileCollisions(
   for (const path of [...ORCA_ROOT_FILES, ...workerFiles]) {
     const target = resolveInsideExtensionDirectory(directory, path)
     if (target && (await stat(target).catch(() => null))) {
-      throw new Error(`OrcaVIP can't load this extension: its file ${path} uses a name OrcaVIP reserves`)
+      throw new Error(`Orca can't load this extension: its file ${path} uses a name Orca reserves`)
     }
   }
 }
@@ -219,7 +214,7 @@ function fileIdentity(path: string): string | null {
   }
 }
 
-/** True for a resource that is one of OrcaVIP's private files on disk, whatever its spelling. */
+/** True for a resource that is one of Orca's private files on disk, whatever its spelling. */
 function isPrivateFileOnDisk(directory: string): (resource: string) => boolean {
   const privateIds = new Set(ORCA_PRIVATE_FILES.map((file) => fileIdentity(join(directory, file))))
   privateIds.delete(null)
@@ -229,7 +224,7 @@ function isPrivateFileOnDisk(directory: string): (resource: string) => boolean {
   }
 }
 
-// Why skip OrcaVIP's own files: they appear only after the first load, and listing them would change
+// Why skip Orca's own files: they appear only after the first load, and listing them would change
 // the manifest on the next launch and needlessly re-register the worker.
 async function listPackageFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { recursive: true, withFileTypes: true })
@@ -308,7 +303,7 @@ const pending = new Map<string, Promise<PreparedBrowserExtensionDirectory>>()
 const preparedThisRun = new Map<string, PreparedBrowserExtensionDirectory>()
 
 /**
- * A folder is prepared once per run (an OrcaVIP update, which brings a new shim, is a new run), so a
+ * A folder is prepared once per run (an Orca update, which brings a new shim, is a new run), so a
  * profile reopening later, or a second profile, reuses it. An unpacked copy is never rewritten
  * under a profile running it; `refresh` (Settings › Reload) prepares it again.
  */

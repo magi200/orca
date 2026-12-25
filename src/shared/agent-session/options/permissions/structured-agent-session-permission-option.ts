@@ -21,13 +21,14 @@ const MODE_COPY: Readonly<Record<AgentChatPermissionMode, { label: string; descr
     auto: { label: 'Approve for me', description: 'Reviews approval requests for you' },
     'full-access': {
       label: 'Full access',
-      description: 'Never asks before edits or commands'
+      description: 'Never asks; in chats, not even for your ask rules and hooks'
     }
   }
 
 // Claude's copy names the person's own settings; other agents decide what they already allow.
 const OTHER_AGENT_DESCRIPTIONS: Partial<Record<AgentChatPermissionMode, string>> = {
-  ask: "Asks before edits or commands it isn't already allowed to make"
+  ask: "Asks before edits or commands it isn't already allowed to make",
+  'full-access': 'Never asks before edits or commands'
 }
 
 const CODEX_DESCRIPTIONS: Partial<Record<AgentChatPermissionMode, string>> = {
@@ -79,7 +80,7 @@ export function structuredAgentSessionPermissionDescriptor(state: {
   }
   const current = permissionMode ?? undefined
   // Own delegates to the agent, so show the mode it reports running in; the saved choice stays Own.
-  // null reads as no report: it can't tell a policy OrcaVIP has no name for from no mode at all.
+  // null reads as no report: it can't tell a policy Orca has no name for from no mode at all.
   const reportedValue = own ? (state.reportedPermissionMode ?? undefined) : undefined
   const shown = reportedValue ?? current
   const known = support.modes.find((mode) => mode === shown)
@@ -138,7 +139,7 @@ export function legacyHostPermissionDescriptor(): SessionOptionDescriptor {
           value: LEGACY_HOST_PERMISSION_VALUE,
           label: "Host's Agent Permissions",
           description:
-            "This host runs an older OrcaVIP that applies its Agent Permissions to every chat and can't ask per chat. Update OrcaVIP on the host to choose a mode here."
+            "This host runs an older Orca that applies its Agent Permissions to every chat and can't ask per chat. Update Orca on the host to choose a mode here."
         }
       ]
     },

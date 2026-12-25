@@ -26,26 +26,27 @@ import {
   openCodeTuiPluginDirName,
   writeOpenCodeTuiPlugin
 } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
+import { errorMessage } from '../../../shared/errors/error-message'
 type LegacyOverlayAgentKind = Exclude<PiAgentKind, 'prime-agent'>
-const RELAY_HOOKS_DIR = '.orcavip-relay'
+const RELAY_HOOKS_DIR = '.orca-relay'
 const OPENCODE_OVERLAY_SUBDIR = 'opencode-overlays'
 const OPENCODE2_OVERLAY_SUBDIR = 'opencode2-overlays'
 const PI_OVERLAY_SUBDIR_BY_KIND: Record<LegacyOverlayAgentKind, string> = {
   pi: 'pi-overlays',
   omp: 'omp-overlays'
 }
-const OPENCODE_PLUGIN_FILE = 'orcavip-opencode-status.js'
-const OPENCODE2_PLUGIN_FILE = 'orcavip-opencode2-status.js'
-// OrcaVIP's own entries (either major, file and TUI copy) are never mirrored from user config.
+const OPENCODE_PLUGIN_FILE = 'orca-opencode-status.js'
+const OPENCODE2_PLUGIN_FILE = 'orca-opencode2-status.js'
+// Orca's own entries (either major, file and TUI copy) are never mirrored from user config.
 const ORCA_OPENCODE_PLUGIN_ENTRIES = new Set([
   OPENCODE_STARTUP_PROMPT_PLUGIN_DIRECTORY,
   ...[OPENCODE_PLUGIN_FILE, OPENCODE2_PLUGIN_FILE].flatMap((f) => [f, openCodeTuiPluginDirName(f)])
 ])
-const PI_EXTENSION_FILE = 'orcavip-agent-status.ts'
+const PI_EXTENSION_FILE = 'orca-agent-status.ts'
 const PI_AGENT_SUBDIR = 'agent'
 const OMP_MANAGED_STATUS_EXTENSION_DIR = 'omp-managed-status-extension'
 // Bare OMP uses relay-managed status without creating ~/.omp; match the local installer.
-const ORCA_MANAGED_EXTENSION_MARKER = '@orcavip-managed-pi-extension'
+const ORCA_MANAGED_EXTENSION_MARKER = '@orca-managed-pi-extension'
 function withOrcaManagedPiExtensionMarker(source: string): string {
   return source.includes(ORCA_MANAGED_EXTENSION_MARKER)
     ? source
@@ -165,7 +166,7 @@ export class PluginOverlayManager {
         if (!existsSync(existingConfigDir)) {
           return null
         }
-        // Mirror the remote user config before adding OrcaVIP: replacing OpenCode’s single config root must not hide auth/models/keybinds/plugins.
+        // Mirror the remote user config before adding Orca: replacing OpenCode’s single config root must not hide auth/models/keybinds/plugins.
         mirrorOpenCodeConfig(existingConfigDir, dir, ORCA_OPENCODE_PLUGIN_ENTRIES)
       }
       if (source) {
@@ -177,7 +178,7 @@ export class PluginOverlayManager {
       return dir
     } catch (err) {
       process.stderr.write(
-        `[plugin-overlay] failed to materialize OpenCode overlay: ${err instanceof Error ? err.message : String(err)}\n`
+        `[plugin-overlay] failed to materialize OpenCode overlay: ${errorMessage(err)}\n`
       )
       return null
     }
@@ -200,7 +201,7 @@ export class PluginOverlayManager {
       return true
     } catch (error) {
       process.stderr.write(
-        `[plugin-overlay] failed to install OpenCode startup prompt: ${error instanceof Error ? error.message : String(error)}\n`
+        `[plugin-overlay] failed to install OpenCode startup prompt: ${errorMessage(error)}\n`
       )
       return false
     }
@@ -289,7 +290,7 @@ export class PluginOverlayManager {
       }
     } catch (err) {
       process.stderr.write(
-        `[plugin-overlay] failed to install ${kind} extension: ${err instanceof Error ? err.message : String(err)}\n`
+        `[plugin-overlay] failed to install ${kind} extension: ${errorMessage(err)}\n`
       )
       return null
     }
@@ -305,7 +306,7 @@ export class PluginOverlayManager {
         safeRemoveOverlay(join(root, safe), root)
       } catch (err) {
         process.stderr.write(
-          `[plugin-overlay] failed to remove overlay dir ${join(root, safe)}: ${err instanceof Error ? err.message : String(err)}\n`
+          `[plugin-overlay] failed to remove overlay dir ${join(root, safe)}: ${errorMessage(err)}\n`
         )
       }
     }

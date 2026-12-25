@@ -8,7 +8,7 @@ import {
 } from '../../../../runtime/desktop-browser-bridge/remote-cli-browser-scope'
 import { sendGuestCdpCommand } from '../../../cdp/debugger/guest-cdp-command'
 import * as cdp from '../../../cdp/debugger/guest-cdp-metrics'
-import { BrowserManagerDevTools } from '../devtools/browser-manager-devtools'
+import { BrowserManagerQueries } from '../browser-manager-queries'
 import type {
   HeldAgentViewport,
   ApplyViewportOptions,
@@ -16,7 +16,7 @@ import type {
   BrowserViewportOverrideSource
 } from './browser-manager-viewport-scroll-state'
 
-export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools {
+export abstract class BrowserManagerAgentViewport extends BrowserManagerQueries {
   // Electron's 'detach' event also fires while a guest dies; a lease's detach is safe. Process-lifetime.
   protected readonly leaseDetachWatch = onElectronDebuggerLeaseDetached((guest) =>
     this.reapplyViewportSoon(guest.id)
@@ -182,7 +182,7 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools
     let userAgentCleared = true
     if (guest && !guest.isDestroyed()) {
       if (previousHeld?.keepUserAgent && !keepUserAgent && source !== 'load') {
-        // agent-browser's device user agent outlives the metrics; OrcaVIP's own identity takes over again.
+        // agent-browser's device user agent outlives the metrics; Orca's own identity takes over again.
         // A destroyed guest or detached debugger already dropped it.
         attempt.identity = cdp.beginViewportSetting(guest, 'identity')
         userAgentCleared =
@@ -227,10 +227,8 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools
       this.viewportPresetByTabId.set(browserTabId, { ...current, requested: next })
     }
     // A reloaded renderer's mirror catches up here; an older caller's size ends at this load.
-    if (source === 'load') {
-      if (this.transientAgentViewportTabIds.delete(browserTabId) || held) {
-        this.sendHeldAgentViewport(browserTabId, held?.override ?? null)
-      }
+    if (source === 'load' && (this.transientAgentViewportTabIds.delete(browserTabId) || held)) {
+      this.sendHeldAgentViewport(browserTabId, held?.override ?? null)
     }
     if (applied && source === 'agent' && requested && guest && !guest.isDestroyed()) {
       this.transientAgentViewportTabIds.delete(browserTabId)
@@ -291,7 +289,7 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools
     this.reapplyViewportSoon(guestId)
   }
 
-  /** Puts a held size or pane preset back after OrcaVIP dropped it, once the guest is settled. */
+  /** Puts a held size or pane preset back after Orca dropped it, once the guest is settled. */
   private reapplyViewportSoon(guestId: number): void {
     setImmediate(() =>
       runOutsideRemoteCliBrowserScope(() => {
@@ -309,7 +307,7 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools
           return
         }
         if (held?.keepUserAgent) {
-          // The device user agent went with the old CDP session; OrcaVIP's mobile identity stands in.
+          // The device user agent went with the old CDP session; Orca's mobile identity stands in.
           this.agentViewportByTabId.set(browserTabId, { ...held, keepUserAgent: false })
         }
         void this.setViewportOverride(browserTabId, paneOverride, { source: 'load' })

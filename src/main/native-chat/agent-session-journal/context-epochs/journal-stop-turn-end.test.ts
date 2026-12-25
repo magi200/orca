@@ -16,9 +16,9 @@ import { outcomeSentence } from '../../../connector-cloud/connector-reply-outcom
 import { ensureAgentSessionAttachmentClaimTables } from '../../agent-session-attachments/agent-session-attachment-claims'
 import Database from '../../../sqlite/sync-database'
 import type { JournalStopEvent } from '../durable-rows/journal-row-schema'
-import { applyJournalDomainControlCommand } from '../journal-domain-control-command'
-import { normalizeJournalDomainItemBody } from '../journal-domain-item-normalization'
-import { migrateJournalDomainSchema } from '../journal-domain-schema'
+import { applyJournalDomainControlCommand } from '../writing/journal-domain-control-command'
+import { normalizeJournalDomainItemBody } from '../items/journal-domain-item-normalization'
+import { migrateJournalDomainSchema } from '../database/journal-domain-schema'
 
 // The real journal writer's Stop and its write-time turn-end rule, with each provider's own end.
 const NOW = 1_800_000_000_000
@@ -159,7 +159,7 @@ describe('a real failure keeps its error', () => {
     expect(saved(codexEnd('failed', NOW + 1_000))).toMatchObject({ outcome: 'failure' })
   })
 
-  it('when OrcaVIP, not a person, stopped it', () => {
+  it('when Orca, not a person, stopped it', () => {
     stop('host-stop', NOW)
     expect(saved(codexEnd('failed', NOW + 1_000))).toMatchObject({ outcome: 'failure' })
   })

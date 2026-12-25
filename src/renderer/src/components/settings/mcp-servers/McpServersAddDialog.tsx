@@ -13,7 +13,7 @@ import { BotAppBrandLogo } from '@/components/bots/apps/BotAppBrandLogo'
 import { BotToolLogo } from '@/components/bots/apps/BotToolLogo'
 import { BotAppOutcome, BotAppStepHeader } from '@/components/bots/apps/BotAppStepParts'
 import { BotAppUrlVariableForm } from '@/components/bots/apps/BotAppUrlVariableForm'
-import { botToolErrorMessage } from '@/components/bots/bot-tools-client'
+import { botToolErrorMessage } from '@/components/bots/tools/bot-tools-client'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { BotToolServer } from '../../../../../shared/bot-tools'
 import {
@@ -169,7 +169,7 @@ export function McpServersAddDialog({
     onOpenChange(false)
     setStep(null)
   }
-  /** After an add: on to its sign-in when OrcaVIP signs in to it, else done. */
+  /** After an add: on to its sign-in when Orca signs in to it, else done. */
   const added = (server: McpServerView): void => {
     close()
     if (mcpServerNeedsSignIn(server)) {

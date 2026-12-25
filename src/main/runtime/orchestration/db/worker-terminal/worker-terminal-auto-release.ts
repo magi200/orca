@@ -13,7 +13,7 @@ import { findPaneResources } from './worker-terminal-pane-resources'
 
 const RELEASABLE_STATES_SQL = WORKER_RELEASABLE_STATES.map((state) => `'${state}'`).join(', ')
 
-// The owner Dispatch, local or a paired host's attachment, finished in a state OrcaVIP may close.
+// The owner Dispatch, local or a paired host's attachment, finished in a state Orca may close.
 export const OWNER_RELEASABLE_SQL = `(
   EXISTS (
     SELECT 1 FROM worker_dispatches w

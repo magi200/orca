@@ -20,12 +20,12 @@ export async function fetchRuntimeAddProjectPathStatus(args: {
     FOLDER_WORKSPACE_PATH_STATUS_RUNTIME_CAPABILITY,
     translate(
       'auto.store.slices.repos.2975400634',
-      'Update OrcaVIP server to open non-Git folders on this runtime.'
+      'Update Orca server to open non-Git folders on this runtime.'
     ),
     15_000
   )
   try {
-    const { status } = await callRuntimeRpc<{ status: FolderWorkspacePathStatus }>(
+    const { status } = await callRuntimeRpc(
       args.target,
       'folderWorkspace.getPathStatus',
       { scope: 'path', path: args.path },

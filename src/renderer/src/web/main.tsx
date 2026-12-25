@@ -17,6 +17,7 @@ import {
 } from './pairing/web-runtime-environment'
 import { installWebPreloadApi } from './web-preload-api'
 import { initWebDeviceKeySupport } from './runtime/security/web-device-key-support'
+import { startWebPresenceReporter } from './runtime/client/web-presence-reporter'
 import { pairingRevisionOf, readKeylessPairingRevision } from './runtime/client/web-runtime-session'
 import { WebPairingSecurityNotice } from './pairing/WebPairingSecurityNotice'
 import { I18nProvider } from '../i18n/I18nProvider'
@@ -30,6 +31,8 @@ import.meta.hot?.dispose(disposeOsFileDropGuard)
 const disposeBodyOverlayAttributes = installBodyOverlayAttributes()
 import.meta.hot?.dispose(disposeBodyOverlayAttributes)
 installAppKeyboardRouter()
+const stopWebPresenceReporter = startWebPresenceReporter()
+import.meta.hot?.dispose(stopWebPresenceReporter)
 const App = lazy(() => import('../App'))
 
 type WebRootProps = {
@@ -59,7 +62,7 @@ function WebRoot({ keylessPairingRevision }: WebRootProps): React.JSX.Element {
     if (startupDecision.kind === 'auto-save-runtime-offer') {
       saveStoredWebRuntimeEnvironment(
         createStoredWebRuntimeEnvironment({
-          name: 'OrcaVIP Server',
+          name: 'Orca Server',
           offer: startupDecision.offer,
           previousEnvironment: readStoredWebRuntimeEnvironment()
         })
@@ -107,7 +110,7 @@ function WebRootBoundary(props: WebRootProps): React.JSX.Element {
     <RecoverableRenderErrorBoundary
       boundaryId="web.root"
       surface="web-root"
-      title={t('app.recoverableError.webTitle', 'OrcaVIP web hit a renderer error.')}
+      title={t('app.recoverableError.webTitle', 'Orca web hit a renderer error.')}
       description={t(
         'app.recoverableError.webDescription',
         'Retry the web client or reconnect to the paired runtime.'

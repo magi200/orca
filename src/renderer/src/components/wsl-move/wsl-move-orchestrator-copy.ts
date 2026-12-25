@@ -1,4 +1,4 @@
-/** The words of a distro's move status line (D3a-2); null where the line shows nothing. */
+/** The words of a distro's move status line; null where the line shows nothing. */
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type {
@@ -11,7 +11,7 @@ export type WslMoveOrchestratorLine =
   | { kind: 'stuck'; text: string }
   | { kind: 'declined'; text: string }
   | { kind: 'paused'; text: string }
-  /** R38: the distro is gone (Remove), or replaced or restored (Move to its host, or Remove). */
+  /** The distro is gone (Remove), or replaced or restored (Move to its host, or Remove). */
   | { kind: 'distro-gone'; text: string }
   | { kind: 'distro-replaced'; text: string }
 
@@ -38,7 +38,7 @@ export function wslMoveOrchestratorLine(
       kind: 'distro-gone',
       text: t(
         'wslMove.orchestrator.distroGone',
-        "{{distro}} isn't installed any more, so projects moved to its host can't open. Remove the host to remove them from OrcaVIP, or install {{distro}} again to move to its new host.",
+        "{{distro}} isn't installed any more, so projects moved to its host can't open. Remove the host to remove them from Orca, or install {{distro}} again to move to its new host.",
         { distro: record.distro }
       )
     }
@@ -71,7 +71,7 @@ export function wslMoveOrchestratorLine(
       kind: 'distro-replaced',
       text: t(
         'wslMove.orchestrator.distroReplaced',
-        '{{distro}} was replaced or restored since your projects moved to it. Move them to its host, or remove the host from OrcaVIP. Nothing in the distro is deleted.',
+        '{{distro}} was replaced or restored since your projects moved to it. Move them to its host, or remove the host from Orca. Nothing in the distro is deleted.',
         { distro: record.distro }
       )
     }
@@ -101,7 +101,7 @@ export function wslMoveOrchestratorLine(
             kind: 'declined',
             text: t(
               'wslMove.orchestrator.stateLost',
-              "OrcaVIP lost your earlier choice for {{distro}}, so it won't move these projects on its own.",
+              "Orca lost your earlier choice for {{distro}}, so it won't move these projects on its own.",
               { distro: record.distro }
             )
           }
@@ -145,7 +145,7 @@ export function wslMoveOrchestratorLine(
         kind: 'stuck',
         text: t(
           'wslMove.orchestrator.finishPending',
-          'An earlier move to the {{distro}} host is done there. OrcaVIP finishes it here when it restarts, or now with Check again.',
+          'An earlier move to the {{distro}} host is done there. Orca finishes it here when it restarts, or now with Check again.',
           { distro: record.distro }
         )
       }

@@ -31,14 +31,12 @@ export async function relayDesktopHttpFetch(
 ): Promise<DesktopHttpFetchResult> {
   const params = DesktopHttpFetchParamsSchema.parse(rawParams)
   const lastApply = savedProxyApplied
-  if (!(await lastApply)) {
-    // One shared retry per failed apply, so a transient failure recovers without a backend restart.
-    if (savedProxyApplied === lastApply && savedProxySettings) {
-      void applySavedProxySettings(savedProxySettings)
-    }
+  // One shared retry per failed apply, so a transient failure recovers without a backend restart.
+  if (!(await lastApply) && savedProxyApplied === lastApply && savedProxySettings) {
+    void applySavedProxySettings(savedProxySettings)
   }
   if (!(await savedProxyApplied)) {
-    throw new Error('OrcaVIP could not apply the saved network proxy. Try again after it reconnects.')
+    throw new Error('Orca could not apply the saved network proxy. Try again after it reconnects.')
   }
   const httpClient = getMainHttpClient()
   const proxySession = httpClient.proxySession()

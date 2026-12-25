@@ -1,10 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import { nativeChatRewindOutcomeUnknownCopy } from './native-chat-rewind-outcome-unknown-copy'
 import type { AgentSessionRewindCheckpointUnavailableReason } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
-import {
-  agentSessionRewindReasonNotice,
-  type AgentSessionRewindNotice
-} from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
+import type { AgentSessionRewindNotice } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 
 const copy = {
   unsupported: () =>
@@ -47,7 +44,7 @@ const copy = {
   refused: () =>
     translate(
       'components.native-chat.rewind.refused',
-      "OrcaVIP couldn't go back to this message. Check the conversation before continuing."
+      "Orca couldn't go back to this message. Check the conversation before continuing."
     ),
   unavailable: () =>
     translate(
@@ -57,7 +54,7 @@ const copy = {
   'returned-unknown': () =>
     translate(
       'components.native-chat.rewind.outcomeUnknownReturned',
-      "OrcaVIP couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and OrcaVIP checks the conversation before your next message is sent."
+      "Orca couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Orca checks the conversation before your next message is sent."
     ),
   timeout: () =>
     translate(
@@ -87,7 +84,7 @@ const copy = {
   'file-restore-failed': () =>
     translate(
       'components.native-chat.rewind.fileRestoreFailed',
-      'OrcaVIP could not restore the workspace files for this message. Nothing was changed.'
+      'Orca could not restore the workspace files for this message. Nothing was changed.'
     ),
   'files-restore-failed-after-rewind': () =>
     translate(
@@ -103,10 +100,6 @@ const copy = {
 
 export function sayNativeChatRewind(notice: AgentSessionRewindNotice): string {
   return copy[notice]()
-}
-
-export function nativeChatRewindReasonCopy(reason: string | undefined): string {
-  return copy[agentSessionRewindReasonNotice(reason)]()
 }
 
 export function sayNativeChatRewindCheckpointUnavailable(

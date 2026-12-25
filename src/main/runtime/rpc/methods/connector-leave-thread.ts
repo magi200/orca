@@ -1,6 +1,6 @@
 // `orca bot reply --leave-thread`: the calling bot stops being woken in the Slack thread its chat
-// answers, until someone @mentions it. OrcaVIP decides which bot, which thread and whether this turn
-// may, from its own records; the agent names nothing. The thread is then owed OrcaVIP's own
+// answers, until someone @mentions it. Orca decides which bot, which thread and whether this turn
+// may, from its own records; the agent names nothing. The thread is then owed Orca's own
 // confirmation, saved with the mute, which the turn's end posts.
 import type { SlackPlace } from '../../../../shared/connectors/external-conversation-link'
 import { ConnectorLeaveThread } from '../../../../shared/rpc-contract/connectors/connector-params'
@@ -8,7 +8,7 @@ import { botOfSession } from '../../../bots/bot-session-tabs'
 import { sameSession } from '../../../bots/bot-turn-for'
 import { sessionCallerOf } from '../../orchestration/addressing/orchestration-caller-identity'
 import { requireStructuredHost } from '../../../bots/bot-chat-session'
-import { leaveThreadRefusal } from '../../../bots/bot-leave-thread-authority'
+import { leaveThreadRefusal } from '../../../bots/connectors/bot-leave-thread-authority'
 import { REPLY_ONLY_REFUSAL, LOOK_AROUND_REFUSAL } from '../../../bots/bot-look-around-policy'
 import { isBotSlackChannelThread } from '../../../connector-cloud/connector-thread-mute'
 import {
@@ -48,7 +48,7 @@ export const CONNECTOR_LEAVE_THREAD_METHOD = defineMethod({
   handler: async ({ sessionId }, context) => {
     const { runtime } = context
     const bot = runtime.bots.enabled() ? botOfSession(runtime.bots, sessionId) : null
-    // Only the chat itself, as OrcaVIP verified the caller: never one chat leaving for another.
+    // Only the chat itself, as Orca verified the caller: never one chat leaving for another.
     const caller = sessionCallerOf(context.orchestrationCaller)?.sessionId
     if (!bot || caller === undefined || !sameSession(caller, sessionId)) {
       throw new ConnectorActError(

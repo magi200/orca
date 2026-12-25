@@ -1,13 +1,9 @@
-// The notes OrcaVIP adds to a bot chat's turns, each scoped by whom the chat is for (botTurnScope): a
+// The notes Orca adds to a bot chat's turns, each scoped by whom the chat is for (botTurnScope): a
 // turn lists only its own person's items, the owner's other chats, workers and questions go only
 // where the owner may hear them, and a teammate's turn is told who is asking.
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
-import {
-  type BotActiveWorkSection,
-  botIdleItemsNote,
-  type BotTurnNoteRead,
-  NOTHING_LIVE_KEY
-} from './bot-active-work'
+import { type BotActiveWorkSection, NOTHING_LIVE_KEY } from './bot-active-work'
+import { botIdleItemsNote, type BotTurnNoteRead } from './bot-idle-items-note'
 import { lookAroundIdleItemFacts } from './bot-look-around-prompt'
 import type { BotActiveWorkScope, BotActiveWorkTurn } from './bot-active-work-read'
 import { type BotItemAccess, botItemPeopleOfAudience, botItemsOfPeople } from './bot-item-access'
@@ -160,6 +156,10 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
           unanswered?.given()
           needsYou?.given()
           idle?.given()
+        },
+        unsay: () => {
+          needsYou?.unsay?.()
+          idle?.unsay?.()
         }
       }
     }

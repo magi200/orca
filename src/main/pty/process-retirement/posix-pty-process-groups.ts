@@ -40,14 +40,6 @@ type PosixPtyProcessGroupSelection = {
   rootGroupPids: number[]
 }
 
-export function isPosixPtyRootStopped(output: string, rootPid: number): boolean {
-  return (
-    parseProcessRows(output)
-      .find((row) => row.pid === rootPid)
-      ?.state?.startsWith('T') === true
-  )
-}
-
 export function getPosixPtyProcessGroups(
   output: string,
   rootPid: number,
@@ -60,7 +52,7 @@ export function getPosixPtyProcessGroups(
   if (!root || !hasControllingTty(root.tty)) {
     return null
   }
-  // A dev daemon may share the PTY; never group-signal OrcaVIP itself.
+  // A dev daemon may share the PTY; never group-signal Orca itself.
   if (rows.some((row) => row.pid === currentPid && row.tty === root.tty)) {
     return null
   }

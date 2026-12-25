@@ -1,4 +1,4 @@
-// OrcaVIP's asks as the phone lists them in Needs you: the chats waiting on the owner and their workers,
+// Orca's asks as the phone lists them in Needs you: the chats waiting on the owner and their workers,
 // read from the chats tree it already has, the access requests waiting on the bot, paired servers'
 // agents waiting to message it, and the connectors that need a sign-in or fix, as one ask.
 import { useMemo } from 'react'
@@ -18,12 +18,12 @@ import {
   pairedServerAskerName,
   useMobilePairedServerAsks
 } from '../../session/native-chat/input/prompts/use-mobile-paired-server-asks'
-import type { BotAccessRequests } from '../use-bot-access-requests'
+import type { BotAccessRequests } from '../access/use-bot-access-requests'
 import {
   usePhoneConnectorNeeds,
   type PhoneConnectorNeed
 } from '../connectors/phone-connector-needs'
-import type { RouteBot } from '../use-route-bot'
+import type { RouteBot } from '../panel/use-route-bot'
 import { botOthersWorkScope, type BotOthersWork } from '../../../../src/shared/bots/bot-others-work'
 import { isOthersAsk } from './phone-ask-owner'
 import type { PhoneBotItems } from './use-phone-bot-items'

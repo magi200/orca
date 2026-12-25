@@ -1,6 +1,6 @@
 # Search past agent sessions
 
-`ORCA search` runs a full-text search over the agent sessions indexed on one OrcaVIP host: this machine, or the paired server named by `--environment` or `--pairing-code`. There is no all-computers search.
+`ORCA search` runs a full-text search over the agent sessions indexed on one Orca host: this machine, or the paired server named by `--environment` or `--pairing-code`. There is no all-computers search.
 
 Common commands:
 

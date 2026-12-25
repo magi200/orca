@@ -40,7 +40,7 @@ describe('Hermes YAML document edits', () => {
     expect(parse(enabled)).toEqual({
       ...parse(initial),
       plugins: {
-        enabled: ['zeta', 'alpha', 'alpha', 'orcavip-status'],
+        enabled: ['zeta', 'alpha', 'alpha', 'orca-status'],
         disabled: ['blocked'],
         custom: 'off'
       }
@@ -114,7 +114,7 @@ describe('Hermes YAML document edits', () => {
       plugins: { ...parsed.plugins, enabled },
       terminal: { ...parsed.terminal, client_env_passthrough: passthrough }
     })
-    expect(parse(output)).toEqual(withLists(['orcavip-status'], HERMES_CLIENT_ENV_PASSTHROUGH))
+    expect(parse(output)).toEqual(withLists(['orca-status'], HERMES_CLIENT_ENV_PASSTHROUGH))
     for (const comment of input.match(/#[^\r\n]*/g) ?? []) {
       expect(output).toContain(comment)
     }
@@ -171,7 +171,7 @@ describe('Hermes YAML document edits', () => {
     const parsed = parse(input)
     expect(parse(output)).toEqual({
       ...parsed,
-      plugins: { ...parsed.plugins, enabled: ['orcavip-status'] }
+      plugins: { ...parsed.plugins, enabled: ['orca-status'] }
     })
     for (const comment of input.match(/#[^\r\n]*/g) ?? []) {
       expect(output).toContain(comment)

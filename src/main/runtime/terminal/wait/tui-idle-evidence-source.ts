@@ -74,7 +74,7 @@ export type TuiIdleEvidenceSource = {
    *  such read, and once output has moved on. Only the idle polls supply it. */
   getQuietForegroundProcess?(ptyId: string | null | undefined): string | null
   /** The settled screen when it proves the tail's blocked text a dialog erased in place; null keeps the tail. */
-  readScreenClearingBlockedTail?(ptyId: string): string | null
+  readScreenClearingBlockedTail?(ptyId: string, tailText: string): string | null
 }
 
 /** One clock per terminal, read by ptyId. */
@@ -87,10 +87,12 @@ export function outputClockOf(
 
 function evidenceRecord(
   source: TuiIdleEvidenceSource,
-  record: TuiIdleEvidenceRecord & { ptyId: string | null }
+  record: TuiIdleEvidenceRecord &
+    Pick<RuntimePtyWorktreeRecord, 'screenIdleAgent'> & { ptyId: string | null }
 ): TuiIdleEvidenceRecord {
   return {
-    lastAgentStatus: record.lastAgentStatus,
+    // An idle read off the screen must not vouch for a later screen.
+    lastAgentStatus: record.screenIdleAgent ? null : record.lastAgentStatus,
     lastOscTitle: record.lastOscTitle,
     lastOutputAt: outputClockOf(source, record)
   }
@@ -159,7 +161,7 @@ function lazyWaitText(readWaitText: () => string): () => string {
 
 /** The agent whose paint corroborates a name-only idle: launch authority first, else the title's
  *  agent, the same fallback `nameOnlyIdleNeedsCorroboration` uses. Why: an adopted pane, or a Claude
- *  run through a command OrcaVIP does not recognize, is identified by its title alone; without this the
+ *  run through a command Orca does not recognize, is identified by its title alone; without this the
  *  title required corroboration while the paint check fell back to any visible byte, so a printing
  *  preexec hook could still settle it before the composer existed (STA-14925).
  *
@@ -258,10 +260,10 @@ export function ptyTuiIdleEvidence(
       const tail = tailText()
       const reason = detectTerminalWaitBlockedReason(tail)
       if (reason !== null) {
-        clearingScreenText = source.readScreenClearingBlockedTail?.(pty.ptyId) ?? null
+        clearingScreenText = source.readScreenClearingBlockedTail?.(pty.ptyId, tail) ?? null
         if (clearingScreenText === null && !source.readScreenClearingBlockedTail) {
           const caughtUp = readCaughtUp()
-          if (caughtUp && screenClearsBlockedTail(agent, caughtUp.lines)) {
+          if (caughtUp && screenClearsBlockedTail(agent, caughtUp, tail)) {
             clearingScreenText = caughtUp.lines.join('\n')
           }
         }
