@@ -1,6 +1,5 @@
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { MiniMaxEndpoint } from '../../../../shared/settings/global-settings-types'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   extractMiniMaxCookieValue,
   fetchMiniMaxWithApiKey,
@@ -48,7 +47,8 @@ async function fetchMiniMaxResponseWithCookie(args: {
     if (args.signal.aborted) {
       throw sessionFetchError
     }
-    const message = errorMessage(sessionFetchError)
+    const message =
+      sessionFetchError instanceof Error ? sessionFetchError.message : String(sessionFetchError)
     console.warn(
       '[minimax] session cookie jar fetch failed; falling back to manual Cookie header',
       {

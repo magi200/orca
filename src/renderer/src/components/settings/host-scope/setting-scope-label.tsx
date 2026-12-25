@@ -19,13 +19,9 @@ export function SettingScopeLabel({
 }: {
   setting: keyof GlobalSettings | undefined
 }): React.JSX.Element | null {
-  return setting && settingScope(setting) === 'this-computer' ? <ThisComputerScopeLabel /> : null
-}
-
-/** The same mark for a row that belongs to this computer without being a saved setting. */
-export function ThisComputerScopeLabel(): React.JSX.Element | null {
   const t = useTranslate()
-  if (usePickedSettingsHostName() === null) {
+  const host = useContext(PickedSettingsHostContext)
+  if (!setting || host === null || settingScope(setting) !== 'this-computer') {
     return null
   }
   return (

@@ -8,7 +8,7 @@ import {
 } from './structured-agent-session-message-sender.test-fixture'
 import { STRUCTURED_AGENT_SESSION_SEND_BUDGET_MS } from './structured-agent-session-send-runtime'
 import { resetStructuredAgentSessionSendsForTests } from './structured-agent-session-message-sender'
-import { noteStructuredAgentSessionFence } from '@/lib/agent-session/messaging/structured-agent-session-send-attempt'
+import { noteStructuredAgentSessionFence } from './structured-agent-session-send-attempt'
 import { useAppStore } from '@/store'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 
@@ -45,7 +45,7 @@ describe('a send to a paired host that is out of contact', () => {
         {
           id: 'env-1',
           preferredEndpointId: 'ws-1',
-          endpoints: [{ id: 'ws-1', kind: 'websocket', endpoint: 'ws://192.0.2.1:6868' }]
+          endpoints: [{ id: 'ws-1', kind: 'websocket', endpoint: 'ws://192.0.2.1:6768' }]
         }
       ] as never
     })

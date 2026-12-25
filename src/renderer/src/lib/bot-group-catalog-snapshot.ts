@@ -6,13 +6,12 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { readBotHostIds } from './bot-catalog-snapshot'
 import { keepBotHostList, readKeptBotHostList } from './bot-host-kept-lists'
-import { createListenerSet } from '../../../shared/collections/listener-set'
 
 const byHost = new Map<ExecutionHostId, readonly BotGroup[]>()
 const livePublishedHosts = new Set<ExecutionHostId>()
 let listedHostIds: readonly ExecutionHostId[] = []
 let groups: readonly BotGroup[] = []
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 /** Every group names the host that listed it; a host stores `local` for its own groups. */
 function stamp(hostId: ExecutionHostId, next: readonly BotGroup[]): readonly BotGroup[] {
@@ -39,7 +38,7 @@ function reflatten(): void {
     hostIds.length === 1
       ? (byHost.get(hostIds[0]) ?? [])
       : hostIds.flatMap((id) => byHost.get(id) ?? [])
-  listeners.notify()
+  listeners.forEach((listener) => listener())
 }
 
 function sameStrings(a: readonly string[] | undefined, b: readonly string[] | undefined): boolean {
@@ -224,4 +223,7 @@ export function readBotGroups(): readonly BotGroup[] {
   return groups
 }
 
-export const subscribeToBotGroupChanges = listeners.subscribe
+export function subscribeToBotGroupChanges(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}

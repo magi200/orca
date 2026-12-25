@@ -22,7 +22,7 @@ import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetec
 import { agentDetectionTargetForHost } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
-import type { NewTabAgentMenuModel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
+import type { NewTabAgentMenuModel } from '../agent/launch-menu/new-tab-agent-menu-model'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { cn } from '@/lib/class-names'
 import { getIntlLocale, translate } from '@/i18n/i18n'
@@ -75,7 +75,7 @@ function getBodyRefusalLabel(belowCurrentPromptCap: boolean, t: Translate = tran
   return belowCurrentPromptCap
     ? t(
         'auto.components.terminal.quick.commands.TerminalQuickCommandDialog.prompt_over_host_limit',
-        'Too long for this host. Update OrcaVIP on the host to save longer prompts.'
+        'Too long for this host. Update Orca on the host to save longer prompts.'
       )
     : t(
         'auto.components.terminal.quick.commands.TerminalQuickCommandDialog.length_over_limit',

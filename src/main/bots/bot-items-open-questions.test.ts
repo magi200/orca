@@ -13,6 +13,7 @@ import {
   botItemQuestionPairing,
   botItemWaitingLine
 } from '../../shared/bots/bot-item-question-answers'
+import { waitingAskChange } from './bot-item-waiting-ask-keep'
 import { botItemChangeMail } from './bot-items-mail-text'
 import type { BotItemBotActor, BotItemOwnerActor } from './bot-items-input'
 import { BotItemsStore } from './bot-items-store'
@@ -91,6 +92,42 @@ function item(path = ':memory:') {
   return { store, uid, ask, comment, view, lastComment }
 }
 
+it('offers no reply target for a Needs you comment that asks nothing after the questions were answered', () => {
+  const { store, uid, ask, comment, view } = item()
+  const asked = ask([HOSTS, GO])
+  // The held answers post together.
+  comment(`${HOSTS} → Yes\n${GO} → No`, asked)
+  expect(store.get(uid)?.status).toBe('working')
+  store.set(
+    uid,
+    { status: 'needs_you', comment: 'Got it. Only the hostname question is left.' },
+    AGENT,
+    NOW
+  )
+  expect(view().replyingTo).toBeNull()
+})
+
+it('replaces an earlier set of questions when a later set is asked', () => {
+  const { store, uid, ask, comment, view } = item()
+  const first = ask([HOSTS, GO])
+  // Answered before the later set: it stands.
+  comment(`${HOSTS} → Yes`, first)
+  const second = ask([MERGE])
+  const { asks, replyingTo, waitingComments } = view()
+  expect(asks.get(botItemEventId(first))).toMatchObject({ waiting: false, ended: 'replaced' })
+  expect(asks.get(botItemEventId(first))?.answers.map(Boolean)).toEqual([true, false])
+  expect(asks.get(botItemEventId(second))).toMatchObject({ waiting: true, ended: null })
+  expect(replyingTo).toMatchObject({ eventId: botItemEventId(second), line: MERGE })
+  expect(waitingComments).toEqual([botItemEventId(second)])
+  expect(store.viewRows([uid], true).waitingAsks[uid]).toBe(botItemEventId(second))
+  // A reply to the replaced set is refused.
+  expect(() => comment(`${GO} → No`, first)).toThrow(/new question/)
+  // Words that name no question go to the later set.
+  comment('Yes')
+  expect(view().asks.get(botItemEventId(first))?.answers.map(Boolean)).toEqual([true, false])
+  expect(view().asks.get(botItemEventId(second))?.answers.every(Boolean)).toBe(true)
+})
+
 it('keeps a reply naming a replaced set off the later set, even with that set on an earlier page', () => {
   const { store, uid, ask } = item()
   const first = ask([HOSTS, GO])
@@ -134,7 +171,7 @@ it('closes the questions an answer skips, so the set is finished and its mail na
   expect(view().replyingTo).toBeNull()
   const mail = botItemChangeMail([{ event: lastComment(), item: store.get(uid)! }])
   expect(mail?.body).toContain(
-    `[OrcaVIP: they skipped the rest of that set, so these questions are closed unanswered: "${GO}", "${MERGE}". If any still matter, re-ask only those with one short --comment line saying what you took from the answers — don't re-ask answered ones.]`
+    `[Orca: they skipped the rest of that set, so these questions are closed unanswered: "${GO}", "${MERGE}". If any still matter, re-ask only those with one short --comment line saying what you took from the answers — don't re-ask answered ones.]`
   )
   expect(mail?.body).toContain(
     "A new set replaces earlier unanswered questions: if any still matter, re-ask only those with one short `--comment` line saying what you took from the answers — don't re-ask answered ones."
@@ -144,7 +181,69 @@ it('closes the questions an answer skips, so the set is finished and its mail na
   expect(view().asks.get(botItemEventId(asked))?.answers.map(Boolean)).toEqual([true, false, false])
 })
 
-it('works out the waiting ask from the events when none is kept or an older OrcaVIP wrote after it', () => {
+it('never skips a line an earlier comment or the answer itself answered', () => {
+  const { ask, comment, lastComment, store, uid } = item()
+  const asked = ask([HOSTS, GO, MERGE])
+  // Another device answered the second line first; this one's "send anyway" still lists it.
+  comment(`${GO} → No`, asked)
+  // Words that name no line answer the first open one by order.
+  comment('Yes', asked, [0, 1, 2])
+  expect(lastComment().data.skipped).toEqual([MERGE])
+  const mail = botItemChangeMail([{ event: lastComment(), item: store.get(uid)! }])
+  expect(mail?.body).toContain(
+    `so this question is closed unanswered: "${MERGE}". If it still matters, re-ask only it with one short --comment line saying what you took from the answers — don't re-ask answered ones.]`
+  )
+  // Every line answered: nothing is skipped.
+  const second = ask([HOSTS, GO])
+  comment(`${HOSTS} → Yes`, second)
+  comment(`${GO} → No`, second, [0, 1])
+  expect(lastComment().data.skipped).toBeUndefined()
+})
+
+// Send anyway reads only the events from its ask on, plus earlier asks: their lines still decide it.
+it('skips the same lines when a comment answers an earlier set after a later one was asked', () => {
+  const { ask, comment, lastComment } = item()
+  ask([HOSTS])
+  const second = ask([GO, MERGE])
+  // Answers the earlier set's line, so it takes none of the later set's lines by order.
+  comment(`${HOSTS} → Yes`)
+  comment(`${MERGE} → Yes`, second, [0, 1])
+  expect(lastComment().data.skipped).toEqual([GO])
+})
+
+it('holds the latest set until every question in it is answered', () => {
+  const { store, uid, ask, comment, view } = item()
+  ask([MERGE])
+  const second = ask([HOSTS, GO])
+  comment(`${HOSTS} → Yes`, second)
+  expect(view().replyingTo).toMatchObject({ eventId: botItemEventId(second), line: GO })
+  comment(`${GO} → No`, second)
+  expect(view().replyingTo).toBeNull()
+  expect(view().asks.get(botItemEventId(second))?.answers.every(Boolean)).toBe(true)
+  expect(store.get(uid)?.status).toBe('working')
+})
+
+it('never replies to a replaced question after a Needs you comment that asks nothing', () => {
+  const { store, uid, ask, comment, view } = item()
+  const first = ask([HOSTS, GO])
+  comment(`${HOSTS} → Yes`, first)
+  const second = ask([MERGE])
+  comment('Yes', second)
+  store.set(uid, { status: 'needs_you', comment: 'Only one question is left.' }, AGENT, NOW)
+  expect(view().replyingTo).toBeNull()
+  expect(store.viewRows([uid], true).waitingAsks[uid]).toBeUndefined()
+})
+
+it('ends the open set when the item is moved by hand', () => {
+  const { store, uid, ask, comment, view } = item()
+  const asked = ask([HOSTS, GO])
+  comment(`${HOSTS} → Yes`, asked)
+  expect(view().replyingTo?.line).toBe(GO)
+  store.ownerStatus({ uids: [uid], to: 'planned' }, OWNER, NOW)
+  expect(view().replyingTo).toBeNull()
+})
+
+it('works out the waiting ask from the events when none is kept or an older Orca wrote after it', () => {
   const dir = mkdtempSync(join(tmpdir(), 'bot-items-'))
   try {
     const path = join(dir, 'items.sqlite')
@@ -162,7 +261,7 @@ it('works out the waiting ask from the events when none is kept or an older Orca
     // Kept by other pairing rules (another build): not trusted, even when no event came since.
     file.prepare("UPDATE item_waiting_asks SET ask = 0, rules = 'another build'").run()
     expect(store.viewRows([uid], true).waitingAsks[uid]).toBe(kept)
-    // An older OrcaVIP's move by hand, which ends every ask, knows nothing of the kept one.
+    // An older Orca's move by hand, which ends every ask, knows nothing of the kept one.
     const moved = file
       .prepare(
         `INSERT INTO item_events (item_uid, kind, actor, data, mail, action, created_at)
@@ -215,5 +314,54 @@ it('answers as pairing every event does, reading only the events since the kept 
     files.splice(0).forEach((file) => file.close())
     stores.splice(0).forEach((store) => store.dispose())
     rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+it('passes over only events that pair nothing, and keeps "none" only past events that cannot ask', () => {
+  const { store, uid, ask, comment } = item()
+  const views = (): BotItemEvent[] =>
+    store.events(uid, 0, 200).map(({ id, kind, actor, data, createdAt }) => ({
+      id: botItemEventId(id),
+      kind: BOT_ITEM_EVENT_KINDS.find((known) => known === kind) ?? 'edited',
+      actor,
+      data,
+      at: createdAt
+    }))
+  const waitingOf = (events: readonly BotItemEvent[]): string | undefined =>
+    [...botItemQuestionPairing({ status: 'working' }, events).questions].find(
+      ([, entry]) => entry.waiting
+    )?.[0]
+  const event = (
+    kind: BotItemEvent['kind'],
+    actor: BotItemEvent['actor'],
+    data: Record<string, unknown>
+  ): BotItemEvent => ({ id: botItemEventId(1_000_000), kind, actor, data, at: NOW })
+  const first = ask([HOSTS, GO])
+  comment(`${HOSTS} → Yes`, first)
+  const second = ask([MERGE])
+  const waiting = views()
+  expect(waitingOf(waiting)).toBe(botItemEventId(second))
+  const ignored = [
+    ...BOT_ITEM_EVENT_KINDS.filter((kind) => kind !== 'commented' && kind !== 'status').map(
+      (kind) => event(kind, AGENT, {})
+    ),
+    event('commented', AGENT, { text: 'Still building.' }),
+    event('status', AGENT, { from: 'working', to: 'needs_you' })
+  ]
+  for (const passed of ignored) {
+    expect(waitingAskChange(passed.kind, passed.actor, passed.data)).toBeNull()
+    expect(waitingOf([...waiting, passed])).toBe(waitingOf(waiting))
+  }
+  store.set(uid, { status: 'working' }, AGENT, NOW)
+  const none = views()
+  expect(waitingOf(none)).toBeUndefined()
+  const answering = [
+    event('commented', OWNER, { text: 'Yes' }),
+    event('status', OWNER, { from: 'working', to: 'done' }),
+    event('status', AGENT, { from: 'needs_you', to: 'working', cause: 'answer' })
+  ]
+  for (const passed of answering) {
+    expect(waitingAskChange(passed.kind, passed.actor, passed.data)).toBe('answers')
+    expect(waitingOf([...none, passed])).toBeUndefined()
   }
 })

@@ -10,7 +10,7 @@ import { isTabOnScreen, isWorkspaceOnScreen } from '@/attention/agent-auto-ack-t
 import { isWorkspaceNotificationMutedBySidebarFilters } from '@/attention/hidden-workspace-notification-mute'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { StructuredTab } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tabs'
+import type { StructuredTab } from '../status/structured-agent-session-tabs'
 import {
   findTabByChatPaneKey,
   isStructuredTab
@@ -108,7 +108,7 @@ export function createStructuredAttentionSurface(
       const tab = findSubjectTab(state, subject.workspaceId, subject.surfaceKey, standInTab)
       return tab !== null && isViewedStructuredTab(state, subject.workspaceId, tab)
     },
-    // Why: in-app selection alone is not viewing — a backgrounded OrcaVIP, Settings or an away user still need unread.
+    // Why: in-app selection alone is not viewing — a backgrounded Orca, Settings or an away user still need unread.
     isWorkspaceViewed: (workspaceId) => isWorkspaceOnScreen(state, workspaceId),
     isWorkspaceActive: (workspaceId) => state.activeWorktreeId === workspaceId,
     isWorkspaceMuted: (workspaceId) =>

@@ -1,9 +1,5 @@
 import { ORCA_BROWSER_PAGE_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
-import {
-  BROWSER_CLIENT_HISTORY_RESTORE_SRC,
-  isBlankBrowserUrl
-} from '../../../../../../shared/browser/browser-blank-page'
-import { recordBrowserGuestFavicons } from '../metadata/browser-guest-reported-favicons'
+import { isBlankBrowserUrl } from '../../../../../../shared/browser/browser-blank-page'
 
 export function createBrowserClientPageRetainedRoot(document: Document): HTMLDivElement {
   const root = document.createElement('div')
@@ -14,7 +10,7 @@ export function createBrowserClientPageRetainedRoot(document: Document): HTMLDiv
 }
 
 /** The fixed host lives outside its pane, so stamp the stable page ID; DOM containment and rekeyed generations cannot identify its row. */
-function createBrowserClientPageRetainedHost(
+export function createBrowserClientPageRetainedHost(
   document: Document,
   browserPageId: string
 ): HTMLDivElement {
@@ -63,38 +59,18 @@ export function registerBrowserClientPageGuestMessageHandler(
   guestMessageHandler = handler
 }
 
-type RetainedElementOptions = {
+export function createBrowserClientPageWebview(options: {
   createWebview?: () => Electron.WebviewTag
   document: Document
   identity: { browserPageId: string; partition: string }
-  /** Main restores this page's history as its first load, so it must not load a blank page. */
-  restoresHistory: boolean
-}
-
-export function createBrowserClientPageRetainedElements(options: RetainedElementOptions): {
-  host: HTMLDivElement
-  webview: Electron.WebviewTag
-} {
-  const host = createBrowserClientPageRetainedHost(options.document, options.identity.browserPageId)
-  if (options.restoresHistory) {
-    // As after a blank load: hidden until the restored page commits.
-    host.dataset.browserClientPageBlank = 'true'
-  }
-  return { host, webview: createBrowserClientPageWebview(options) }
-}
-
-function createBrowserClientPageWebview(options: RetainedElementOptions): Electron.WebviewTag {
+}): Electron.WebviewTag {
   const webview =
     options.createWebview?.() ?? (options.document.createElement('webview') as Electron.WebviewTag)
   webview.setAttribute('partition', options.identity.partition)
   webview.setAttribute('allowpopups', '')
   webview.setAttribute('webpreferences', ORCA_BROWSER_PAGE_GUEST_WEB_PREFERENCES_ATTRIBUTE)
-  webview.setAttribute(
-    'src',
-    options.restoresHistory ? BROWSER_CLIENT_HISTORY_RESTORE_SRC : 'about:blank'
-  )
+  webview.setAttribute('src', 'about:blank')
   Object.assign(webview.style, { display: 'flex', width: '100%', height: '100%' })
-  recordBrowserGuestFavicons(webview)
   webview.addEventListener('ipc-message', (event) =>
     guestMessageHandler?.(options.identity.browserPageId, webview, event)
   )

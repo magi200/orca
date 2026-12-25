@@ -2,12 +2,13 @@
 import { shownConnectorName } from '../../shared/connectors/connector-file-line'
 import { blankMarkdown, MARKDOWN_CODE } from '../../shared/markdown/blank-markdown'
 import { unwrapLocalLinks } from '../../shared/markdown/unwrap-local-links'
-import { larkChatMembersWithin, type LarkChatClient, type LarkChatNames } from './lark-chat-members'
+import { loadLarkChatMembers, type LarkChatClient, type LarkChatNames } from './lark-chat-members'
 import type { LarkInboundMessageEvent } from './lark-ws-events'
 
 const NAMES_MAX_AGE_MS = 60_000
 export const NAMES_WAIT_MS = 2_000
 const MAX_NOTED_MENTIONS = 20
+const NOBODY: LarkChatNames = new Map()
 
 // `<@id>` or `<@id|Name>`, or anything Lark could read as its own `<at …>`; a backslash before one makes it words.
 const TAG =
@@ -37,7 +38,7 @@ export type LarkMentionPlace =
   | { chatId: string; receiveIdType?: 'chat_id' | 'open_id' }
   | { openId: string }
 
-/** Who can be tagged there: only those read so far when Lark takes too long, so an answer never waits on it. */
+/** Who can be tagged there; nobody when Lark takes too long, so an answer never waits on it. */
 export async function larkNamesAt(
   client: LarkChatClient,
   place: LarkMentionPlace,
@@ -46,7 +47,12 @@ export async function larkNamesAt(
   if ('openId' in place || place.receiveIdType === 'open_id') {
     return new Map([['openId' in place ? place.openId : place.chatId, '']])
   }
-  return larkChatMembersWithin(client, place.chatId, waitMs, NAMES_MAX_AGE_MS)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const tooLong = new Promise<LarkChatNames>((resolve) => {
+    timer = setTimeout(resolve, waitMs, NOBODY)
+  })
+  const names = loadLarkChatMembers(client, place.chatId, NAMES_MAX_AGE_MS)
+  return Promise.race([names, tooLong]).finally(() => clearTimeout(timer))
 }
 
 /**
@@ -105,7 +111,7 @@ export async function larkMentionText(
   }
 }
 
-/** OrcaVIP's line on whom a message tagged, with the ids the agent tags them by. */
+/** Orca's line on whom a message tagged, with the ids the agent tags them by. */
 export function larkMentionNote(
   event: Pick<LarkInboundMessageEvent, 'mentions'>,
   botOpenId: string | undefined
@@ -118,6 +124,6 @@ export function larkMentionNote(
     }
   }
   return tagged.size > 0
-    ? `[OrcaVIP: tagged in their message: ${[...tagged.values()].slice(0, MAX_NOTED_MENTIONS).join(', ')}]`
+    ? `[Orca: tagged in their message: ${[...tagged.values()].slice(0, MAX_NOTED_MENTIONS).join(', ')}]`
     : undefined
 }

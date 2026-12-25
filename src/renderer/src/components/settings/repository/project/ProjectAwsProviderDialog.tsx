@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { ProjectAwsSecretsManagerConnector } from '../../../../../../shared/project/project-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
@@ -65,7 +64,7 @@ export function ProjectAwsProviderDialog({
       setSaving(false)
     } catch (error) {
       setSaving(false)
-      setErrorText(errorMessage(error))
+      setErrorText(error instanceof Error ? error.message : String(error))
     }
   }
 
@@ -77,7 +76,7 @@ export function ProjectAwsProviderDialog({
       setSaving(false)
     } catch (error) {
       setSaving(false)
-      setErrorText(errorMessage(error))
+      setErrorText(error instanceof Error ? error.message : String(error))
     }
   }
 

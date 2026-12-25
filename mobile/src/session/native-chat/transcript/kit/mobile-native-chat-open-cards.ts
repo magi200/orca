@@ -10,39 +10,23 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
-import { createKeyedUpdateListeners } from '../../../../host-screen/identity/updates/keyed-update-listeners'
 
 export const mobileNativeChatCardKey = (row: string, card: string): string => `card:${row}:${card}`
 
 export type MobileNativeChatOpenCards = {
   open: (key: string, at: number) => void
   close: (key: string) => void
-  retain: (row: string, drawn: ReadonlySet<string>) => void
   /** Drops the row's cards that aren't in `drawn`. */
   settle: (row: string, drawn: ReadonlySet<string>) => void
   newest: () => string | null
-  subscribeKey: (key: string, listener: () => void) => () => void
+  subscribe: (listener: () => void) => () => void
 }
 
 export function createMobileNativeChatOpenCards(): MobileNativeChatOpenCards {
   const cards = new Map<string, number>()
-  const away = new Map<string, readonly string[]>()
-  const listeners = createKeyedUpdateListeners()
+  const listeners = new Set<() => void>()
   let newest: string | null = null
-  const publish = (next: string | null): void => {
-    if (next !== newest) {
-      const affected: string[] = []
-      if (newest !== null) {
-        affected.push(newest)
-      }
-      if (next !== null) {
-        affected.push(next)
-      }
-      newest = next
-      listeners.notify(affected)
-    }
-  }
-  const chooseNewest = (): void => {
+  const changed = (): void => {
     let next: string | null = null
     let latest = -Infinity
     for (const [key, at] of cards) {
@@ -51,54 +35,38 @@ export function createMobileNativeChatOpenCards(): MobileNativeChatOpenCards {
         latest = at
       }
     }
-    publish(next)
+    if (next !== newest) {
+      newest = next
+      listeners.forEach((listener) => listener())
+    }
   }
   return {
     open: (key, at) => {
-      const previous = cards.get(key)
-      if (previous === at) {
-        return
-      }
-      cards.set(key, at)
-      if (cards.size === 1) {
-        publish(Number.isNaN(at) ? null : key)
-        return
-      }
-      const latest = newest === null ? -Infinity : cards.get(newest)!
-      if (at > latest || (previous === undefined && at === latest)) {
-        publish(key)
-      } else if (key === newest || at === latest) {
-        // Retiming keeps the original insertion order, which breaks ties.
-        chooseNewest()
+      if (cards.get(key) !== at) {
+        cards.set(key, at)
+        changed()
       }
     },
     close: (key) => {
-      if (cards.delete(key) && key === newest) {
-        chooseNewest()
-      }
-    },
-    retain: (row, drawn) => {
-      if (drawn.size > 0) {
-        away.set(row, [...drawn])
+      if (cards.delete(key)) {
+        changed()
       }
     },
     settle: (row, drawn) => {
-      const previous = away.get(row)
-      if (!previous) {
-        return
-      }
-      away.delete(row)
-      for (const key of previous) {
-        if (!drawn.has(key)) {
+      for (const key of cards.keys()) {
+        if (key.startsWith(mobileNativeChatCardKey(row, '')) && !drawn.has(key)) {
           cards.delete(key)
         }
       }
-      if (newest !== null && !cards.has(newest)) {
-        chooseNewest()
-      }
+      changed()
     },
     newest: () => newest,
-    subscribeKey: listeners.subscribeKey
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    }
   }
 }
 
@@ -127,7 +95,6 @@ export function useMobileNativeChatCardRow(
     // Runs before the row's own children are taken down.
     return () => {
       mounted.current = false
-      cards?.retain(rowKey, drawn)
     }
   }, [cards, rowKey, drawn])
   return useMemo(() => ({ at, mounted, drawn }), [at, drawn])
@@ -162,13 +129,8 @@ export function useMobileNativeChatNewestCard(
     }
   }, [cards, key, at, row, waits])
   const read = useCallback(
-    () => !cards || key === undefined || (waits && cards.newest() === key),
-    [cards, key, waits]
+    () => !cards || key === undefined || cards.newest() === key,
+    [cards, key]
   )
-  const subscribe = useCallback(
-    (listener: () => void) =>
-      waits && cards && key !== undefined ? cards.subscribeKey(key, listener) : NEVER(),
-    [cards, key, waits]
-  )
-  return useSyncExternalStore(subscribe, read, read)
+  return useSyncExternalStore(cards?.subscribe ?? NEVER, read, read)
 }

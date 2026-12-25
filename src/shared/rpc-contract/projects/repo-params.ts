@@ -36,10 +36,6 @@ export const RepoCreate = lazyZodSchema(() =>
   })
 )
 
-export const RepoEnclosingGitRepo = lazyZodSchema(() =>
-  z.object({ parentPath: requiredString('Missing parent path') })
-)
-
 export const RepoCloneTarget = lazyZodSchema(() =>
   z.object({
     url: requiredString('Missing clone URL'),
@@ -89,7 +85,7 @@ const SetupHooksCreateSourceParam = lazyZodSchema(() =>
     .optional()
 )
 
-/** See `repoHooksCheckIsBackground`: only `wakeWslDistro` may open a stopped WSL distro. */
+/** See `repoHooksCheckIsBackground`: only `wakeWslDistro` may open a stopped WSL distro (E9). */
 export const RepoHooksCheck = lazyZodSchema(() =>
   RepoSelector.extend({
     background: z.boolean().optional(),
@@ -105,7 +101,7 @@ export const RepoHooksRead = lazyZodSchema(() =>
   })
 )
 
-/** `wakeWslDistro`: the user's Retry, which may start a stopped WSL distro; older hosts drop it. */
+/** `wakeWslDistro`: the user's Retry, which may start a stopped WSL distro (E9); older hosts drop it. */
 export const RepoBaseRefDefault = lazyZodSchema(() =>
   RepoSelector.extend({
     wakeWslDistro: OptionalBoolean

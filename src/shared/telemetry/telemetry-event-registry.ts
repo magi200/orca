@@ -1,5 +1,9 @@
-import { agentHookEventSchemas as agentHookLifecycleEventSchemas } from './schemas/telemetry-agent-hook-event-schemas'
-import { automaticAccountSwitchEventSchemas } from './schemas/telemetry-automatic-account-switch-event-schemas'
+import {
+  automaticAccountSwitchAttemptSchema,
+  automaticAccountSwitchContinuedSchema,
+  automaticAccountSwitchLimitReachedSchema,
+  automaticAccountSwitchingSettingChangedSchema
+} from './schemas/telemetry-automatic-account-switch-event-schemas'
 import { agentShareFailedSchema } from './schemas/telemetry-agent-share-event-schemas'
 import { settingsFileStatusSchema } from './schemas/telemetry-settings-file-event-schemas'
 import { codexHistoryMoveStatusSchema } from './schemas/telemetry-codex-history-move-event-schemas'
@@ -26,7 +30,7 @@ import {
   agentPromptSentSchema,
   agentStartedSchema,
   activityBarPositionChangedSchema,
-  appLaunchEventSchemas,
+  appOpenedSchema,
   appStarredOrcaSchema,
   featureInteractionUsageBucketReachedSchema,
   repoAddedSchema,
@@ -34,7 +38,9 @@ import {
   workspaceCreatedSchema
 } from './schemas/telemetry-app-event-schemas'
 import {
-  agentHookEventSchemas,
+  agentHookInstallFailedSchema,
+  agentHookTransportBlockedSchema,
+  agentHookUnattributedSchema,
   codexTrustGrantSchema,
   daemonAdoptedSchema,
   daemonAsyncIoHealthSchema,
@@ -52,7 +58,6 @@ import {
 } from './schemas/telemetry-daemon-event-schemas'
 import {
   codexServerLaunchedSchema,
-  codexServerStartedSchema,
   codexSharedServerProblemSchema,
   rustNativeDaemonLaunchSchema
 } from './schemas/telemetry-daemon-runtime-event-schemas'
@@ -63,13 +68,14 @@ import {
 import {
   contextualTourOutcomeSchema,
   contextualTourShownSchema,
+  editorExternalChangeConflictActionSchema,
+  editorExternalChangeConflictShownSchema,
   setupGuideClosedSchema,
   setupGuideOpenedSchema,
   setupGuideStepCompletedSchema,
   terminalPaneSplitSchema,
   toastActionOverModalSchema
 } from './schemas/telemetry-feature-education-event-schemas'
-import { workflowOutcomeEventSchemas } from './schemas/telemetry-workflow-outcome-schemas'
 import {
   chatUiFeatureTipActionSchema,
   chatUiFeatureTipExposureSchema,
@@ -85,7 +91,10 @@ import {
   featureWallTileClickedSchema,
   featureWallTileFocusedSchema,
   mobileSessionOpenedSchema,
-  nativeChatEventSchemas,
+  nativeChatMessageSentSchema,
+  nativeChatPickerItemAcceptedSchema,
+  nativeChatPickerAcceptsDailySchema,
+  nativeChatToggledSchema,
   orcaCliFeatureTipSetupClickedSchema,
   orcaCliFeatureTipSetupResultSchema,
   orcaCliFeatureTipShownSchema,
@@ -138,22 +147,29 @@ import {
   worktreeCardsIntroActionSchema,
   worktreeCardStyleChangedSchema
 } from './schemas/telemetry-worktree-card-event-schemas'
-import * as appRailSchemas from './schemas/telemetry-app-rail-event-schemas'
-import * as sshHostServer from './schemas/telemetry-ssh-host-server-event-schemas'
-import { remoteOutcomesEventSchemas } from './schemas/telemetry-remote-outcomes-event-schemas'
+import {
+  appRailAutoHideToggledSchema,
+  appRailIntroActionSchema
+} from './schemas/telemetry-app-rail-event-schemas'
+import {
+  sshHostServerConversionSchema,
+  sshHostServerDecidedSchema,
+  sshHostServerDeployFailedSchema,
+  sshHostServerMoveSchema,
+  sshHostServerLegacyRelayBridgeSchema
+} from './schemas/telemetry-ssh-host-server-event-schemas'
 import {
   wslMoveHostHealthSchema,
   wslMoveOrchestratorSchema,
   wslMoveSchema
 } from './schemas/telemetry-wsl-move-event-schemas'
-import { agentHookEventSchemas as agentHookControlsEventSchemas } from './schemas/telemetry-agent-hook-controls-event-schemas'
 
 // Breaking payload changes require a new event name to keep historical rows distinguishable; optional additions are safe.
 export const eventSchemas = {
   agent_dashboard_active: agentDashboardActiveSchema,
   agent_dashboard_enabled: agentDashboardEnabledSchema,
   agent_dashboard_opened: agentDashboardOpenedSchema,
-  ...appLaunchEventSchemas,
+  app_opened: appOpenedSchema,
   activity_bar_position_changed: activityBarPositionChangedSchema,
   app_starred_orca: appStarredOrcaSchema,
   star_nag_outcome: starNagOutcomeEventSchema,
@@ -178,8 +194,9 @@ export const eventSchemas = {
   agent_started: agentStartedSchema,
   agent_prompt_sent: agentPromptSentSchema,
   agent_error: agentErrorSchema,
-  ...agentHookEventSchemas,
-  ...agentHookControlsEventSchemas,
+  agent_hook_install_failed: agentHookInstallFailedSchema,
+  agent_hook_unattributed: agentHookUnattributedSchema,
+  agent_hook_transport_blocked: agentHookTransportBlockedSchema,
 
   daemon_start_failed: daemonStartFailedSchema,
   rust_native_daemon_launch: rustNativeDaemonLaunchSchema,
@@ -200,16 +217,20 @@ export const eventSchemas = {
 
   codex_trust_grant: codexTrustGrantSchema,
   codex_server_launched: codexServerLaunchedSchema,
-  codex_server_started: codexServerStartedSchema,
   codex_shared_server_problem: codexSharedServerProblemSchema,
 
   settings_changed: settingsChangedSchema,
   worktree_card_style_changed: worktreeCardStyleChangedSchema,
   worktree_cards_intro_action: worktreeCardsIntroActionSchema,
-  app_rail_auto_hide_toggled: appRailSchemas.appRailAutoHideToggledSchema,
-  app_rail_intro_action: appRailSchemas.appRailIntroActionSchema,
+  app_rail_auto_hide_toggled: appRailAutoHideToggledSchema,
+  app_rail_intro_action: appRailIntroActionSchema,
 
-  ...nativeChatEventSchemas,
+  native_chat_toggled: nativeChatToggledSchema,
+  native_chat_message_sent: nativeChatMessageSentSchema,
+  // Main-owned provider-accepted prompts; legacy message_sent includes commands and queued writes.
+  native_chat_prompt_submitted: nativeChatMessageSentSchema,
+  native_chat_picker_item_accepted: nativeChatPickerItemAcceptedSchema,
+  native_chat_picker_accepts_daily: nativeChatPickerAcceptsDailySchema,
   mobile_session_opened: mobileSessionOpenedSchema,
 
   telemetry_opted_in: telemetryOptedInSchema,
@@ -265,15 +286,16 @@ export const eventSchemas = {
   terminal_pane_split: terminalPaneSplitSchema,
   toast_action_over_modal: toastActionOverModalSchema,
 
-  ...workflowOutcomeEventSchemas,
+  editor_external_change_conflict_shown: editorExternalChangeConflictShownSchema,
+  editor_external_change_conflict_action: editorExternalChangeConflictActionSchema,
 
   ssh_remote_runtime_resolved: sshRemoteRuntimeResolvedSchema,
-  ssh_host_server_decided: sshHostServer.sshHostServerDecidedSchema,
-  ssh_host_server_conversion: sshHostServer.sshHostServerConversionSchema,
-  ssh_host_server_deploy_failed: sshHostServer.sshHostServerDeployFailedSchema,
-  ...remoteOutcomesEventSchemas,
+  ssh_host_server_decided: sshHostServerDecidedSchema,
+  ssh_host_server_conversion: sshHostServerConversionSchema,
+  ssh_host_server_deploy_failed: sshHostServerDeployFailedSchema,
   agent_share_failed: agentShareFailedSchema,
-  ssh_host_server_legacy_relay_bridge: sshHostServer.sshHostServerLegacyRelayBridgeSchema,
+  ssh_host_server_move: sshHostServerMoveSchema,
+  ssh_host_server_legacy_relay_bridge: sshHostServerLegacyRelayBridgeSchema,
 
   wsl_move: wslMoveSchema,
   wsl_move_orchestrator: wslMoveOrchestratorSchema,
@@ -292,7 +314,10 @@ export const eventSchemas = {
   settings_file_status: settingsFileStatusSchema,
   codex_history_copies_cleanup: codexHistoryCopiesCleanupSchema,
 
-  ...automaticAccountSwitchEventSchemas,
-  ...browserExtensionsEventSchemas,
-  ...agentHookLifecycleEventSchemas
+  automatic_account_switch_attempt: automaticAccountSwitchAttemptSchema,
+  automatic_account_switch_continued: automaticAccountSwitchContinuedSchema,
+  automatic_account_switch_limit_reached: automaticAccountSwitchLimitReachedSchema,
+  automatic_account_switching_setting_changed: automaticAccountSwitchingSettingChangedSchema,
+
+  ...browserExtensionsEventSchemas
 } as const

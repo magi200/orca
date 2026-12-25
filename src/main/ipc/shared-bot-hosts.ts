@@ -1,4 +1,4 @@
-// Window-only: this desktop's view of the agents shared with its OrcaVIP account. Their hosts are reached
+// Window-only: this desktop's view of the agents shared with its Orca account. Their hosts are reached
 // as paired servers through runtimeEnvironments (shared-host-keys.ts); this computer's own phones only
 // ask for keys of their own (bots-share-phone.ts).
 import { BrowserWindow, ipcMain } from 'electron'
@@ -18,7 +18,7 @@ import {
   reportingSharedBotsCloud,
   SharedBotHostFailures
 } from '../bots/shared-with-me/shared-bot-host-failures'
-import { setSharedHostsOwner } from '../bots/shared-with-me/runtime-environment-shared-hosts'
+import { setSharedHostsOwner } from './runtime-environments/requests/runtime-environment-shared-hosts'
 import { retireStateOfEndedSharedHosts } from './runtime-environments/runtime-environments'
 import { setSharedHosts } from '../../shared/remote-runtime/pairing/shared-host-keys'
 import { keptSharedHostRegistry } from '../bots/shared-with-me/shared-bot-host-key'
@@ -159,7 +159,7 @@ export function registerSharedBotHostsHandlers(args: {
   setSharedHosts(
     keptSharedHostRegistry(
       hosts.store,
-      (among) => hosts.listed(among),
+      () => hosts.listed(),
       () => hosts.ready(),
       teamSharingOn
     )

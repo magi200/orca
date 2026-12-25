@@ -24,15 +24,8 @@ export function resolvePaneProjectRuntime(
     : undefined
 }
 
-export type PaneProjectRuntime = {
-  projectRuntime: ProjectExecutionRuntimeResolution | undefined
-}
-
-type PaneProjectRuntimeSession = PaneProjectRuntime &
-  Pick<ConnectPanePtySession, 'deps' | 'ownerContext'>
-
 export function bindPaneProjectRuntime(
-  session: PaneProjectRuntimeSession,
+  session: ConnectPanePtySession,
   initialState: AppState
 ): void {
   session.projectRuntime = resolvePaneProjectRuntime(

@@ -284,7 +284,7 @@ export function registerRuntimeClientIpcBridge(
   const runtimeClientEventEnvironmentIds = getRuntimeClientEventEnvironmentIds(
     initialRuntimeEnvironmentState
   )
-  // A relayed host is read only once its stream is admitted; an earlier read may wake it.
+  // E9: a relayed host is read only once its stream is admitted; an earlier read may wake it.
   const refreshOnceAdmitted = (id: string): void =>
     followRelayedStream.afterAdmission(id, () => requestProjectRefresh(id))
   runtimeClientEventEnvironmentIds.forEach(refreshOnceAdmitted)

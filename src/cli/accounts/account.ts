@@ -50,7 +50,6 @@ import { resolveOpenCodeLoginCommand } from './opencode-account-login-command'
 import { listAgentAccounts, removeAgentAccount, selectAgentAccount } from './account-selection'
 import { readAntigravityAccountsForList } from './antigravity-account-commands'
 import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
-import { errorMessage } from '../../shared/errors/error-message'
 
 type AccountsListSnapshot = {
   opencode?: ManagedDataAccountsState
@@ -116,7 +115,9 @@ async function runAgentLoginInTerminal(
       rejectPromise(
         new RuntimeClientError(
           'internal',
-          `Could not launch \`${command}\`. Is it installed and on PATH? (${errorMessage(error)})`
+          `Could not launch \`${command}\`. Is it installed and on PATH? (${
+            error instanceof Error ? error.message : String(error)
+          })`
         )
       )
     )
@@ -234,7 +235,7 @@ async function assertAccountImportSupported(
   if (!status.result.capabilities?.includes(capability)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'The running OrcaVIP runtime is too old to add accounts from the CLI. Update or restart OrcaVIP and try again.'
+      'The running Orca runtime is too old to add accounts from the CLI. Update or restart Orca and try again.'
     )
   }
 }

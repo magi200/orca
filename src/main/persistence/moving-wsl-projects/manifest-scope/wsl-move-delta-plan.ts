@@ -23,10 +23,7 @@ import {
   type WslMoveFocusBeforePause,
   type WslMoveInitiator
 } from '../../../../shared/wsl-move/wsl-move-cutover'
-import type {
-  WslMappedDrive,
-  WslMoveDriveFolder
-} from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
+import type { WslMappedDrive } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
 import {
   listWslMoveCutoverChain,
   scanWslMoveCutovers,
@@ -40,10 +37,6 @@ import {
   type WslMoveRowRef
 } from '../cutover-recovery/wsl-move-retained-source'
 import { collectWslMoveScope, type WslMoveScope, type WslMoveScopeDrives } from './wsl-move-scope'
-import {
-  wslMovePlannedDriveWorkspaces,
-  type WslMoveDriveWorkspaces
-} from './wsl-move-drive-workspaces'
 import { isLocalWslMoveRow } from '../quiescence/wsl-move-scope-guard'
 import { wslMoveHostPathConflicts } from '../../../../shared/wsl-move/wsl-move-host-path-conflicts'
 
@@ -88,10 +81,6 @@ export type WslMovePlan = {
   refused: WslMoveScope['refused']
   /** The drives mapped into the distro this plan read; journaled with the move. */
   mappedDrives?: WslMappedDrive[]
-  /** The moving workspaces on a Windows drive; journaled with the move. */
-  driveFolders?: WslMoveDriveFolder[]
-  /** Workspace folders the host doesn't list; their rows stay here. */
-  unmovedPaths?: string[]
 }
 
 export type WslMovePlanResult =
@@ -116,8 +105,7 @@ export function planWslMove(
   host: WslMoveHostHolding,
   /** The projects the user ticked; absent means the whole distro. */
   selection?: { repoIds: readonly string[]; folderWorkspaceIds: readonly string[] },
-  drives: WslMoveScopeDrives = {},
-  driveWorkspaces: WslMoveDriveWorkspaces = new Map()
+  drives: WslMoveScopeDrives = {}
 ): WslMovePlanResult {
   const journalKey = wslMoveJournalKey(distro)
   const chain = listWslMoveCutoverChain(userDataPath, journalKey)
@@ -194,13 +182,8 @@ export function planWslMove(
       fresh.push(ref)
     }
   }
-  const driveRefusalOf = (ref: WslMoveRowRef) => {
-    const project = ref.kind === 'repo' ? driveWorkspaces.get(ref.id) : undefined
-    return project && 'refusal' in project ? project.refusal : undefined
-  }
-  const movable = fresh.filter((ref) => !driveRefusalOf(ref))
   const conflicts = wslMoveHostPathConflicts(
-    movable.flatMap((ref) => {
+    fresh.flatMap((ref) => {
       const row = ref.kind === 'repo' ? rows.get(wslMoveRowKey(ref)) : undefined
       return row && 'path' in row ? [{ id: row.id, path: row.path }] : []
     }),
@@ -208,13 +191,9 @@ export function planWslMove(
     distro,
     drives.mappedDrives ?? []
   )
-  const moving = movable.filter((ref) => ref.kind !== 'repo' || !conflicts.has(ref.id))
+  const moving = fresh.filter((ref) => ref.kind !== 'repo' || !conflicts.has(ref.id))
   const refused: WslMoveScope['refused'] = [
     ...scope.refused,
-    ...fresh.flatMap((ref) => {
-      const why = driveRefusalOf(ref)
-      return why ? [{ kind: 'repo' as const, id: ref.id, ...why }] : []
-    }),
     ...[...conflicts].map(([id, reason]) => ({ kind: 'repo' as const, id, reason }))
   ]
   const removed: WslMoveRowRef[] = []
@@ -235,7 +214,6 @@ export function planWslMove(
     // The reasons go along, or "already on the host" would hide why nothing can move.
     return { outcome: 'refused', code: 'wsl_move_nothing_new', refused }
   }
-  const repoIds = moving.filter((ref) => ref.kind === 'repo').map((ref) => ref.id)
   return {
     outcome: 'ready',
     plan: {
@@ -249,14 +227,13 @@ export function planWslMove(
         : {}),
       // Strictly increasing even past a dropped move, whose generation only the host remembers.
       generation: Math.max(head?.manifest.source.generation ?? 0, host.highestGeneration) + 1,
-      repoIds,
+      repoIds: moving.filter((ref) => ref.kind === 'repo').map((ref) => ref.id),
       folderWorkspaceIds: moving.filter((ref) => ref.kind === 'folder').map((ref) => ref.id),
       changed,
       removed,
       heldByHost,
       refused,
-      mappedDrives: (drives.mappedDrives ?? []).map((drive) => ({ ...drive })),
-      ...wslMovePlannedDriveWorkspaces(driveWorkspaces, repoIds)
+      mappedDrives: (drives.mappedDrives ?? []).map((drive) => ({ ...drive }))
     }
   }
 }
@@ -312,8 +289,6 @@ export function journalWslMove(args: {
     provenExitedSessionIds: [],
     rewrittenStores: [],
     ...(plan.mappedDrives?.length ? { mappedDrives: plan.mappedDrives } : {}),
-    ...(plan.driveFolders?.length ? { driveFolders: plan.driveFolders } : {}),
-    ...(plan.unmovedPaths?.length ? { unmovedWorktreePaths: plan.unmovedPaths } : {}),
     ...(plan.supersedesMigrationId ? { supersedesMigrationId: plan.supersedesMigrationId } : {}),
     ...(args.automationsToReenable?.length
       ? { automationsToReenable: [...args.automationsToReenable] }

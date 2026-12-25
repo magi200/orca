@@ -16,7 +16,6 @@ import { useMobileNativeChatActiveResolution } from './conversation/use-mobile-n
 import { useMobileNativeChatPromptController } from './input/prompts/use-mobile-native-chat-prompt-controller'
 import { nativeChatPendingSendPlacement } from '../../../../src/shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
 import { mobileNativeChatScopeKey } from './conversation/mobile-native-chat-scope-key'
-import { useMobileBareGitHubReferences } from './preferences/use-mobile-native-chat-bare-github-references'
 import { useMobileNativeChatCiResultLines } from './preferences/use-mobile-native-chat-ci-result-lines'
 
 type ControllerArgs = Parameters<typeof useMobileNativeChatActiveResolution>[0] & {
@@ -276,7 +275,6 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
         ? structuredNativeChat.visualSource
         : null,
     nativeChatShowsCiResultLines: showsCiResultLines,
-    nativeChatLinksBareGitHubReferences: useMobileBareGitHubReferences(args, showNativeChat),
     nativeChatTurnActive: activeChatStructured
       ? structuredNativeChat.isWorking
       : terminalTurn.turnActive,

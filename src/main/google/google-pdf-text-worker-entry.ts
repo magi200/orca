@@ -3,7 +3,6 @@ import { parentPort } from 'node:worker_threads'
 import { pdfText } from './google-pdf-text'
 import type { PdfTextWorkerRequest, PdfTextWorkerResponse } from './google-pdf-text-worker-protocol'
 import { installWorkerSendLedger } from '../worker-threads/worker-send-ledger'
-import { errorMessage } from '../../shared/errors/error-message'
 
 installWorkerSendLedger('orca-google-pdf-text')
 
@@ -22,7 +21,7 @@ port.on('message', (request: PdfTextWorkerRequest) => {
       const response: PdfTextWorkerResponse = {
         id: request.id,
         ok: false,
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       }
       port.postMessage(response)
     }

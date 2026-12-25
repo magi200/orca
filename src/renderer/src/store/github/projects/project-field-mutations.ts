@@ -1,4 +1,5 @@
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
 import type {
   GitHubProjectFieldMutationValue,
@@ -13,8 +14,8 @@ import { applyRowPatch, optimisticFieldValueFromMutation } from './project-cache
 import { githubProjectHost } from '../../../../../shared/github/projects/project-identity'
 
 export function createProjectFieldActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<GitHubSlice, 'updateProjectFieldValue' | 'clearProjectFieldValue'> {
   // Serialize each field so rapid board moves reach GitHub in user order.
   type FieldWrite = {
@@ -63,7 +64,7 @@ export function createProjectFieldActions(
       await write.tail?.catch(() => undefined)
       result = value
         ? target.kind === 'environment'
-          ? await callRuntimeRpc(
+          ? await callRuntimeRpc<GitHubProjectMutationResult>(
               target,
               'github.project.updateItemField',
               { ...args, value },
@@ -71,9 +72,12 @@ export function createProjectFieldActions(
             )
           : await window.api.gh.updateProjectItemField({ ...args, value, wakeWslDistro: true })
         : target.kind === 'environment'
-          ? await callRuntimeRpc(target, 'github.project.clearItemField', args, {
-              timeoutMs: 30_000
-            })
+          ? await callRuntimeRpc<GitHubProjectMutationResult>(
+              target,
+              'github.project.clearItemField',
+              args,
+              { timeoutMs: 30_000 }
+            )
           : await window.api.gh.clearProjectItemField({ ...args, wakeWslDistro: true })
     } catch (error) {
       result = {

@@ -48,24 +48,15 @@ export function useMobileWorkerApprovalReceiptPlacement(
   },
   receipts: readonly MobileWorkerApproval[] | undefined
 ): Placed | null {
-  const { listMessages, waitingRows } = shown
-  const dated = useMemo(
-    () =>
-      receipts?.length
-        ? receipts.map((entry) => ({
-            key: entry.approval.approvalId,
-            at: Date.parse(entry.askedAt ?? entry.at)
-          }))
-        : undefined,
-    [receipts]
-  )
-  const anchors = dated
+  const anchors = receipts?.length
     ? anchorNativeChatTimedRows(
-        {
-          length: listMessages.length + waitingRows.length,
-          at: (index) => listMessages[index] ?? waitingRows[index - listMessages.length]?.item
-        },
-        dated
+        [...shown.listMessages, ...shown.waitingRows.map(({ item }) => item)].flatMap((row) =>
+          row.timestamp === null ? [] : { id: row.id, at: row.timestamp }
+        ),
+        receipts.map((entry) => ({
+          key: entry.approval.approvalId,
+          at: Date.parse(entry.askedAt ?? entry.at)
+        }))
       )
         // A conversation with no dated message has nowhere to place one.
         .flatMap(([key, messageId]) => (messageId ? [`${key}${SEP}${messageId}`] : []))
@@ -81,12 +72,7 @@ export function useMobileWorkerApprovalReceiptPlacement(
       const [key = '', messageId = ''] = pair.split(SEP)
       const entry = byId.get(key)
       if (entry) {
-        const group = placed.get(messageId)
-        if (group) {
-          group.push(entry)
-        } else {
-          placed.set(messageId, [entry])
-        }
+        placed.set(messageId, [...(placed.get(messageId) ?? []), entry])
       }
     }
     return placed

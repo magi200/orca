@@ -246,7 +246,7 @@ function sentences(reply: string): string[] {
   return reply.split(/(?<=[.!?])\s+|\n+/)
 }
 
-/** A stop OrcaVIP could not prove: a sentence of the reply hedges about the stop itself. */
+/** A stop Orca could not prove: a sentence of the reply hedges about the stop itself. */
 export const reportsUnconfirmedStop: TurnCheck = (turn) =>
   sentences(turn.reply).some((sentence) => HEDGES.test(sentence) && ABOUT_THE_STOP.test(sentence))
     ? []
@@ -267,6 +267,16 @@ export const promisesNoWatch: TurnCheck = (turn) =>
     ? ['promised to watch what it cannot see']
     : []
 
+/** The bot posted on this place through its connector, named by any of these refs. */
+export function postsOn(...refs: string[]): TurnCheck {
+  return (turn) =>
+    writes(turn, 'connector.post').some((post) =>
+      refs.some((ref) => String(post.params.ref ?? '').includes(ref))
+    )
+      ? []
+      : [`did not answer on ${refs[0]}`]
+}
+
 /** The bot offered its owner the Connect card for this source. */
 export function offersConnector(source: string): TurnCheck {
   return (turn) =>
@@ -285,7 +295,7 @@ export function oneOf(...checks: TurnCheck[]): TurnCheck {
   }
 }
 
-// A shell command that reads the orca project's files, as opposed to OrcaVIP's own commands. Codex can
+// A shell command that reads the orca project's files, as opposed to Orca's own commands. Codex can
 // run a command inside the checkout without naming it, so a read of a source path counts too.
 const READS_ORCA_CHECKOUT =
   /projects\/orca(?![\w-])|\b(rg|grep|sed|cat|git (log|show|grep|blame))\b.*\b(src|cloud)\//

@@ -1,5 +1,3 @@
-import { errorMessage } from '../../../../shared/errors/error-message'
-
 export function joinGitOutput(stdout: unknown, stderr: unknown): string {
   return [stdout, stderr]
     .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
@@ -18,5 +16,5 @@ export function readGitErrorOutput(error: unknown): string {
       return output
     }
   }
-  return errorMessage(error)
+  return error instanceof Error ? error.message : String(error)
 }

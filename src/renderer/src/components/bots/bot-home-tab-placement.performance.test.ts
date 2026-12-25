@@ -97,4 +97,14 @@ describe('installBotHomeTabPlacement', () => {
 
     expect(homeLookups.workspaces).toEqual([])
   })
+
+  it('revisits every bot when the repos that decide workspace ownership change', () => {
+    seedBotWorkspaces()
+    stop = installBotHomeTabPlacement()
+    homeLookups.workspaces.length = 0
+
+    useAppStore.setState({ repos: [] })
+
+    expect([...homeLookups.workspaces].sort()).toEqual(ALL_WORKSPACES)
+  })
 })

@@ -5,6 +5,7 @@ import type { ProjectHostSetup } from '../../../../../../shared/project/project-
 import type { DetectedWorktreeListResult, Worktree } from '../../../../../../shared/worktree/types'
 import type { HostQualifiedDetectedWorktreeResult } from '../../../../../../shared/worktree/catalog/detected-worktree-provider-contract'
 import { isStaleWorktreeCatalogPublication } from './worktree-catalog-version-state'
+import type { WorktreeSliceGet, WorktreeSliceSet } from './worktree-slice-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId,
@@ -31,11 +32,10 @@ import {
   selectDetectedWorktreesByRepo,
   selectWorktreesByRepo
 } from '../../../workspaces/catalog/workspace-record-fields'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export function createFetchWorktrees(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: WorktreeSliceSet,
+  get: WorktreeSliceGet
 ): WorktreeSlice['fetchWorktrees'] {
   // One shared scan result merges once while the repo's slices are still the ones it published.
   const appliedListings = new WeakMap<

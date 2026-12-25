@@ -1,5 +1,5 @@
 // Add a connector, as a page inside Connectors: the desktop's AddConnectorDialog as one grouped list, with search
-// and the category filter in the bar under the thumb, as Tasks has them. Lists what the phone can add: OrcaVIP's
+// and the category filter in the bar under the thumb, as Tasks has them. Lists what the phone can add: Orca's
 // connectors, the apps Add to <bot> lists, Composio's apps, then Add by URL. A tap adds; one already on the bot
 // says Added and opens its page.
 import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
@@ -23,7 +23,7 @@ import { SettingsSection } from '../../settings/settings-screen-frame'
 import { radii } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
-import { MobileConnectorLogo } from './MobileConnectorSourceIcon'
+import { MobileConnectorLogo } from '../MobileConnectorSourceIcon'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { AppLogo } from './MobileBotComposio'
 import { useComposioCatalog } from './use-composio-catalog'

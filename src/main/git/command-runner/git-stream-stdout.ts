@@ -237,17 +237,12 @@ function streamInSpan(
           }
           finish(error)
         }
-        function onClose(code: number | null, signal: NodeJS.Signals | null): void {
+        function onClose(code: number | null): void {
           if (stoppedEarly || code === 0) {
             finish(null)
             return
           }
-          finish(
-            Object.assign(new Error(`git exited with ${code ?? signal ?? 'unknown'}: ${stderr}`), {
-              code,
-              signal
-            })
-          )
+          finish(Object.assign(new Error(`git exited with ${code}: ${stderr}`), { code }))
         }
         function onAbort(): void {
           stopChild()

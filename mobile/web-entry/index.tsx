@@ -159,7 +159,7 @@ function renderShellTooOldPanel(container: HTMLElement): void {
     'justify-content:center;gap:8px;padding:24px;text-align:center'
   const title = document.createElement('div')
   title.style.cssText = 'font-weight:600'
-  title.textContent = translate('webShell.shellTooOld.title', 'Update OrcaVIP to open this workspace')
+  title.textContent = translate('webShell.shellTooOld.title', 'Update Orca to open this workspace')
   const body = document.createElement('div')
   body.style.cssText = 'color:#9a9a9a;font-size:14px'
   body.textContent = translate(
@@ -282,10 +282,8 @@ bootstrapShellPage({
             ).value
         : null
     )
-    // The shell's target or the top of a rebuilt stack paints first, so that is the screen to preload and restore.
-    const route = bootRoute(
-      session.route?.params?.[BRIDGE_OPEN_ROUTE_PARAM] ?? session.route?.trail?.at(-1)
-    )
+    // An open-target boot paints the shell's target first, so that is the screen to preload and restore.
+    const route = bootRoute(session.route?.params?.[BRIDGE_OPEN_ROUTE_PARAM])
     const queryClient = createOrcaQueryClient()
     // One store read for the first screen's stored data, alongside the catalog and route loads.
     const firstPaintRestore = startPageQueryPersistence(

@@ -8,7 +8,7 @@ import type {
 import type { CliWriterObservation } from '../../agent-hooks/server/cli-writer-observation'
 import type { ExecutionHostScope } from '../../../shared/execution-host/execution-host'
 import type { IPtyProvider } from '../../providers/pty/provider-contract'
-import type { PrepareClaudeAuth } from '../../pty/host-env/types'
+import type { PrepareClaudeAuth } from '../../ipc/pty/host-env/types'
 import type {
   RuntimeTerminalAgentStatusEvent,
   RuntimeTerminalProgramStatusFacetEvent
@@ -17,7 +17,7 @@ import type { TerminalSideEffectBatch } from '../../../shared/terminal/output/te
 import type { ClaudeTerminalEvidence } from '../../../shared/agent-hook-listener/providers/claude/lifecycle/claude-terminal-interrupt'
 import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { StructuredAgentSessionStatusSink } from '../../native-chat/agent-session-wire/observations/structured-agent-session-status-ownership'
-import type { ObservedAgentStatusPaneIdentity } from '../../agent-hooks/observations/agent-status-ipc-boundary'
+import type { ObservedAgentStatusPaneIdentity } from '../../ipc/agent-hooks/agent-status-ipc-boundary'
 import type { AgentHookAuthorityAttestation } from '../../agent-hooks/server/server-types'
 import type {
   AiVaultPrepareSessionResumeArgs,
@@ -100,7 +100,7 @@ export type RuntimeConstructionDependencies = {
   dropAgentStatusForRemovedWorktree?: (worktreeId: string, host?: ExecutionHostScope) => void
   canRecoverPersistentLocalPtys?: () => boolean
   getPairedDeviceName?: (pairedDeviceId: string) => string | null
-  /** The OrcaVIP account a paired device says it is signed in to (a phone: its desktop's), with its
+  /** The Orca account a paired device says it is signed in to (a phone: its desktop's), with its
    *  computer; a desktop's comes from the sending connection's claim when one is given. */
   getPairedDeviceAccount?: PairedDeviceAccountLookup
   getAdditionalAiVaultCodexHomePaths?: () => readonly string[]
@@ -118,7 +118,7 @@ export type RuntimeConstructionDependencies = {
   resolveCodexStructuredLaunchHome?: (input: {
     launchEnv: NodeJS.ProcessEnv
   }) => string | null | Promise<string | null>
-  prepareCodexCatalogProbeHome?: (homePath: string) => boolean | void | Promise<boolean | void>
+  prepareCodexCatalogProbeHome?: (homePath: string) => void | Promise<void>
   buildAgentHookPtyEnv?: () => Record<string, string>
   getDesktopWindowStatus?: () => RuntimeDesktopWindowStatus
   /** Live headless-model depth; a host with no renderer to reveal from needs only its PTY provider's live window. */
@@ -128,7 +128,7 @@ export type RuntimeConstructionDependencies = {
   applySessionSearchSettings?: SessionSearchSettingsApply
   orchestrationEnvironmentTransport?: OrchestrationEnvironmentTransport
   workspaceSleepPlatform?: WorkspaceSleepPlatform
-  /** The OrcaVIP profile whose store this runtime serves; fixed for the process, unlike the active one. */
+  /** The Orca profile whose store this runtime serves; fixed for the process, unlike the active one. */
   servedOrcaProfileId?: string
 }
 

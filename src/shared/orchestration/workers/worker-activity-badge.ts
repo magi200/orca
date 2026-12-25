@@ -1,4 +1,3 @@
-import type { AgentMessageSender } from '../../agent-session/journal/agent-session-message-source'
 import type { AgentMessageSenderView } from '../../agent-session/view/messages/agent-message-presentation'
 import {
   sessionWorkerAgentState,
@@ -41,7 +40,9 @@ export function sessionWorkerActivityBadge(
   return senderActivityBadge(sessionWorkerAgentState(worker))
 }
 
-function senderActivityBadge(dot: AgentMessageSenderView['dot']): WorkerActivityBadge | null {
+export function senderActivityBadge(
+  dot: AgentMessageSenderView['dot']
+): WorkerActivityBadge | null {
   switch (dot) {
     case 'working':
       return 'working'
@@ -59,18 +60,6 @@ function senderActivityBadge(dot: AgentMessageSenderView['dot']): WorkerActivity
     case undefined:
       return null
   }
-}
-
-/** Whether mail came from a worker, listed or not. */
-export function isWorkerMailSender(sender: AgentMessageSender | undefined): boolean {
-  return sender?.relation === 'worker' || sender?.party.address.startsWith('dispatch:') === true
-}
-
-/** The badge of a worker no roster lists: an open chat proves it works, never that it only rests. */
-export function unlistedWorkerActivityBadge(
-  dot: AgentMessageSenderView['dot']
-): WorkerActivityBadge | null {
-  return dot === 'working' ? 'working' : null
 }
 
 export function workerDockActivityBadge(

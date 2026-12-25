@@ -1,5 +1,6 @@
 import { BrowserNetworkTunnelEvent } from '../../../../shared/browser/client-hosting/browser-client-host-protocol'
 import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
+import '../../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import { subscribePreparedRemoteRuntimeTransport } from '../../../ipc/runtime-environments/shared-host-folder-scope'
 import type {
   RemoteRuntimeTransportSubscription,
@@ -105,7 +106,7 @@ export class PairedRuntimeBrowserNetworkTransport {
   }
 
   private async startTransport(): Promise<BrowserNetworkTunnelClient> {
-    // Never dialled while its WSL host is held down idle, first open or reconnect.
+    // Never dialled while its WSL host is held down idle, first open or reconnect (E9).
     const heldDown = browserHostIdleStopRefusal(this.options.environmentId)
     if (heldDown) {
       throw heldDown

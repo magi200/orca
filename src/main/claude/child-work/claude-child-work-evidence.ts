@@ -7,13 +7,11 @@ import type {
   AgentChildWorkEvidence,
   AgentChildWorkLiveObservation
 } from '../../../shared/agent-status/child-work/agent-status-child-work-evidence'
-import type { AgentChildWorkWorkflow } from '../../../shared/agent-status/child-work/agent-status-child-work-workflow'
 import {
   taskAliasId,
   taskText,
   taskUsageTotalTokens
 } from '../background-tasks/claude-background-task-frames'
-import { claudeWorkflowProgress } from './claude-workflow-progress'
 import type { ClaudeSession } from '../structured/claude-structured-session-state'
 import type { ClaudeStructuredSessionEvent } from '../structured/lifecycle/claude-structured-session-event'
 import { deriveToolInputPreview } from '../../../shared/agent-hook-listener/tool-input-preview'
@@ -49,8 +47,6 @@ export type DecodedClaudeTask = {
   uncertain?: true
   /** The tool call that started it has had its result: a foreground command must have ended by then. */
   answered?: true
-  /** Restated after a restart, before the journal had its start. */
-  startUnsaved?: true
 }
 
 export function claudeChildWorkObservation(
@@ -79,7 +75,6 @@ export function claudeChildWorkObservation(
     ...(task.parentTaskId ? { ownerId: task.parentTaskId } : {}),
     kind: task.kind,
     residency: task.backgrounded ? 'background' : 'foreground',
-    ...(task.startUnsaved ? { startUnsaved: true } : {}),
     state: waiting
       ? 'waiting'
       : task.uncertain
@@ -92,7 +87,6 @@ export function claudeChildWorkObservation(
     ...(facts.totalTokens !== undefined ? { totalTokens: facts.totalTokens } : {}),
     ...(operation ? { operation } : {}),
     ...(facts.lastMessage ? { lastMessage: facts.lastMessage } : {}),
-    ...(facts.workflow ? { workflow: facts.workflow } : {}),
     // Only background tasks expose a stop target.
     stoppable: task.backgrounded
   }
@@ -102,7 +96,6 @@ export type ClaudeTaskFacts = {
   toolName?: string
   lastMessage?: string
   totalTokens?: number
-  workflow?: AgentChildWorkWorkflow
 }
 
 export function claudeChildWorkOutcome(status: unknown): AgentChildWorkOutcome {
@@ -123,9 +116,7 @@ export function claudeTaskProgressFacts(message: Record<string, unknown>): Claud
   const toolName = taskText(message.last_tool_name)
   const lastMessage = taskText(message.summary)
   const totalTokens = taskUsageTotalTokens(message)
-  const workflow = claudeWorkflowProgress(message.workflow_progress)
   return {
-    ...(workflow ? { workflow } : {}),
     ...(toolName ? { toolName } : {}),
     ...(lastMessage ? { lastMessage } : {}),
     ...(totalTokens !== undefined ? { totalTokens } : {})

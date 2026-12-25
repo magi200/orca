@@ -147,7 +147,7 @@ export function sameRuntimeStatusLineage(
   return true
 }
 
-export function sameHiddenUnread(
+export function sameOwnedElsewhere(
   previous: readonly Worktree[],
   next: readonly Worktree[]
 ): boolean {

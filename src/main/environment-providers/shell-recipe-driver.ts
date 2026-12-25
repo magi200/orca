@@ -32,7 +32,6 @@ import {
   type EnvironmentStatusSnapshot
 } from './environment-provider-driver'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { errorMessage } from '../../shared/errors/error-message'
 
 export const SHELL_RECIPE_DRIVER_ID = 'shell-recipe'
 
@@ -125,7 +124,7 @@ export class ShellRecipeDriver implements EnvironmentProviderDriver {
     if (!start.ok) {
       const error = toProviderError(start)
       if (start.recipeResult) {
-        // The VM exists even though OrcaVIP rejected its result; release it rather than leak it.
+        // The VM exists even though Orca rejected its result; release it rather than leak it.
         const cleanup = await this.runDestroy({
           context: start.context,
           recipeResult: start.recipeResult
@@ -266,7 +265,10 @@ async function catalogued<T>(run: () => Promise<T>): Promise<T> {
     if (isEnvironmentProviderError(error)) {
       throw error
     }
-    throw new EnvironmentProviderError('unavailable', errorMessage(error))
+    throw new EnvironmentProviderError(
+      'unavailable',
+      error instanceof Error ? error.message : String(error)
+    )
   }
 }
 
@@ -275,7 +277,7 @@ function toProviderError(failure: RecipeStepFailure): EnvironmentProviderError {
     ? 'aborted'
     : failure.timedOut
       ? 'timeout'
-      : // The step exited cleanly but OrcaVIP rejected what it printed.
+      : // The step exited cleanly but Orca rejected what it printed.
         failure.exitCode === 0
         ? 'invalid_response'
         : 'unavailable'

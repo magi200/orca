@@ -115,8 +115,7 @@ function readToolFields(
       input:
         firstValue(hook, ['tool_input', 'toolInput']) ??
         parseJsonArgs(hook.toolArgs) ??
-        firstValue(hook, ['input']) ??
-        parseJsonArgs(hook.arguments) ??
+        firstValue(hook, ['input', 'arguments']) ??
         call.toolInputSource,
       output: withFailureOutput(
         eventName,
@@ -162,18 +161,6 @@ function readToolFields(
       output: firstValue(hook, ['result', 'tool_response', 'output'])
     }
   }
-  if (source === 'jcode') {
-    const output = firstValue(hook, ['tool_response', 'toolResponse', 'tool_output', 'output'])
-    return {
-      tool: firstString(hook, ['tool_name', 'toolName', 'tool']),
-      input: parseJsonArgs(firstValue(hook, ['tool_input', 'toolInput', 'input', 'args'])),
-      output:
-        output ??
-        (eventName === 'post_tool' && hook.status === 'error'
-          ? firstValue(hook, FAILURE_OUTPUT_KEYS)
-          : undefined)
-    }
-  }
   if (PI_FAMILY_SOURCES.has(source)) {
     return {
       tool: firstString(hook, ['tool_name', 'toolName', 'tool']),
@@ -182,12 +169,12 @@ function readToolFields(
     }
   }
   return {
-    tool: firstString(hook, ['tool_name', 'toolName', 'tool', 'name', 'tool_display_name']),
-    input: firstValue(hook, ['tool_input', 'toolInput', 'input', 'args', 'arguments']),
+    tool: firstString(hook, ['tool_name', 'toolName', 'tool']),
+    input: firstValue(hook, ['tool_input', 'toolInput', 'input', 'args']),
     output: withFailureOutput(
       eventName,
       hook,
-      firstValue(hook, ['tool_response', 'toolResponse', 'tool_output', 'toolOutput', 'output'])
+      firstValue(hook, ['tool_response', 'toolResponse', 'tool_output', 'output'])
     )
   }
 }

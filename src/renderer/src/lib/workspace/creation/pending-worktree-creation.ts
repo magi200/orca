@@ -93,8 +93,6 @@ export type WorktreeCreationRequest = {
   linkedPR?: number
   pushTarget?: GitPushTarget
   agent: TuiAgent | null
-  /** The staging row can disappear before launch, so it cannot own chat input. */
-  showChatWhilePreparing?: boolean
   /** Renderer-owned route decision captured at submit time and reused on retry. */
   agentLaunchRoute?: AgentLaunchRoute
   /** The surface the user picked for `agent`; absent for a default launch. */
@@ -218,7 +216,10 @@ export function pendingWorktreeCreationIsVisible(
   return entry !== undefined && (entry.loaderVisible || entry.status === 'error')
 }
 
-export { pendingCreationChatDraftScopeKey } from '#shared/native-chat/input/drafts/draft-namespace'
+/** Draft scope of the chat composer shown while this creation has no workspace yet. */
+export function pendingCreationChatDraftScopeKey(creationId: string): string {
+  return `pending-worktree-creation:${creationId}`
+}
 
 /** The first message this creation's chat will send: one sent while pending, else the composer's auto-submit prompt. */
 export function pendingCreationHeldChatMessage(

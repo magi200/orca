@@ -8,7 +8,7 @@ export type ManagedDataAccountSummary = {
   label: string
   integrations: string[]
   createdAt: number
-  /** Set when OrcaVIP saw a sign-in fail on this profile; cleared when it signs in again. */
+  /** Set when Orca saw a sign-in fail on this profile; cleared when it signs in again. */
   signedOutAt?: number
 }
 
@@ -24,13 +24,6 @@ export type CodexManagedAccount = {
   managedHomeRuntime?: 'host' | 'wsl'
   wslDistro?: string | null
   wslLinuxHomePath?: string | null
-  chatgptUser?: {
-    id: string
-    email: string
-    providerAccountId?: string | null
-    workspaceAccountId?: string | null
-    lastAuthenticatedAt: number
-  }
   providerAccountId?: string | null
   workspaceLabel?: string | null
   workspaceAccountId?: string | null
@@ -116,7 +109,7 @@ export type ClaudeManagedAccountSummary = {
   createdAt: number
   updatedAt: number
   lastAuthenticatedAt: number
-  /** Its folder holds no login yet, e.g. an account saved by an older OrcaVIP; it needs a sign-in. */
+  /** Its folder holds no login yet, e.g. an account saved by an older Orca; it needs a sign-in. */
   needsSignIn?: true
   /** Its folder holds a login for another identity; the saved account stays untouched until re-signed in. */
   mismatchedLogin?: ClaudeMismatchedFolderLogin
@@ -152,7 +145,7 @@ export type ClaudeRateLimitAccountsState = {
   systemDefaultOrganizationUuid?: string
   /** The host folder System default launches use, when accounts exist. */
   systemDefaultHome?: string
-  /** An older OrcaVIP's copy-based switching once wrote an account's login into System default. */
+  /** An older Orca's copy-based switching once wrote an account's login into System default. */
   systemDefaultMayBeCopied?: boolean
   /** The host's System default Claude login is missing, expired, or refused as signed out. */
   systemDefaultNeedsSignIn?: ClaudeSystemDefaultSignInIssue
@@ -163,10 +156,6 @@ export type ClaudeAccountSelectionChange = {
   target: CodexAccountSelectionTarget
   before: { state: ClaudeRateLimitAccountsState; accountId: string | null }
   after: { state: ClaudeRateLimitAccountsState; accountId: string | null }
-  /** Terminals whose prompt held unsent text at the switch, or could not be read; the window leaves them running. */
-  unsentPtyIds?: readonly string[]
-  /** When main started reading those prompts; the window holds a terminal typed in since. */
-  promptsReadAt?: number
   /** The switching client's own choice for running sessions; absent, the host's setting decides. */
   runningSessions?: ClaudeAccountSwitchRunningSessions
   /** Nothing was selected: this answers the Ask a switch to this account left open. */

@@ -1,7 +1,6 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { formatCompactThousandsAndUp } from '@/lib/compact-count-format'
-import { unpricedCostLabel, type CostSummary } from '@/components/stats/unpriced-cost-label'
 import type { AutomationUsageSummary } from '../../../../../shared/automations/history/automation-usage-summary'
 import type { AutomationRunUsage } from '../../../../../shared/automations/history/automation-run'
 
@@ -21,16 +20,16 @@ export function formatAutomationTokens(
 }
 
 export function formatAutomationCost(
-  summary: CostSummary | null | undefined,
+  value: number | null | undefined,
   t: Translate = translate
 ): string {
-  const value = summary?.estimatedCostUsd
   if (value === null || value === undefined) {
     return t('auto.components.automations.usage.costUnavailable', '—')
   }
-  // Same mark as the status bar's API spend when part of the usage has no price.
-  const plus = summary?.hasUnpricedModels ? '+' : ''
-  return `$${value.toFixed(value > 0 && value < 0.01 ? 4 : 2)}${plus}`
+  if (value > 0 && value < 0.01) {
+    return `$${value.toFixed(4)}`
+  }
+  return `$${value.toFixed(2)}`
 }
 
 export function getAutomationUsageStatusLabel(
@@ -46,17 +45,12 @@ export function getAutomationUsageStatusLabel(
   }
   const count = usage.totalTokens ?? 0
   // count drives CLDR plural selection; tokens is the compact display form.
-  const label = t(
-    'auto.components.automations.usage.tokensAndCost',
-    '{{tokens}} tokens · {{cost}}',
-    {
-      count,
-      tokens: formatAutomationTokens(usage.totalTokens, intlLocale),
-      cost: formatAutomationCost(usage, t),
-      defaultValue_one: '{{tokens}} token · {{cost}}'
-    }
-  )
-  return unpricedCostLabel(label, usage, t)
+  return t('auto.components.automations.usage.tokensAndCost', '{{tokens}} tokens · {{cost}}', {
+    count,
+    tokens: formatAutomationTokens(usage.totalTokens, intlLocale),
+    cost: formatAutomationCost(usage.estimatedCostUsd, t),
+    defaultValue_one: '{{tokens}} token · {{cost}}'
+  })
 }
 
 export function formatAutomationUsageSummary(
@@ -79,15 +73,14 @@ function usageAmountText(
   t: Translate = translate,
   intlLocale?: string
 ): string {
-  const label = t(
+  return t(
     'auto.components.automations.AutomationsPage.runUsageSummaryTokens',
     '{{cost}} est. · {{tokens}} tokens',
     {
       count: summary.totalTokens,
-      cost: formatAutomationCost(summary, t),
+      cost: formatAutomationCost(summary.estimatedCostUsd, t),
       tokens: formatAutomationTokens(summary.totalTokens, intlLocale),
       defaultValue_one: '{{cost}} est. · {{tokens}} token'
     }
   )
-  return unpricedCostLabel(label, summary, t)
 }

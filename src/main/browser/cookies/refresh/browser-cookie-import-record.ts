@@ -8,7 +8,6 @@ import {
   type CookieFingerprint,
   type CookieImportRecord
 } from './cookie-import-record-model'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 /** Keyed by the jar's partition: a profile's own, an SSH host's or a paired server's route jar. */
 const FILE_NAME = 'browser-cookie-import-records.json'
@@ -27,17 +26,19 @@ function storePath(): string | null {
   }
 }
 
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  v !== null && typeof v === 'object' && !Array.isArray(v)
 const isStr = (v: unknown): v is string => typeof v === 'string'
 const isNum = (v: unknown): v is number => typeof v === 'number'
 
 const isFingerprint = (v: unknown): v is CookieFingerprint =>
-  isPlainRecord(v) &&
+  isObj(v) &&
   [v.n, v.d, v.p, v.h].every(isStr) &&
   (v.e === undefined || isNum(v.e)) &&
   (v.ho === undefined || v.ho === 1)
 
 function isImportRecord(v: unknown): v is CookieImportRecord {
-  if (!isPlainRecord(v) || !isPlainRecord(v.source) || !isPlainRecord(v.sites)) {
+  if (!isObj(v) || !isObj(v.source) || !isObj(v.sites)) {
     return false
   }
   const s = v.source
@@ -47,7 +48,7 @@ function isImportRecord(v: unknown): v is CookieImportRecord {
     (v.lastRefreshedAt === undefined || isNum(v.lastRefreshedAt)) &&
     Object.values(v.sites).every(
       (site) =>
-        isPlainRecord(site) &&
+        isObj(site) &&
         isNum(site.importedAt) &&
         Array.isArray(site.cookies) &&
         site.cookies.every(isFingerprint)
@@ -57,11 +58,11 @@ function isImportRecord(v: unknown): v is CookieImportRecord {
 
 function parseRecords(raw: string): StoredRecords | null {
   const parsed: unknown = JSON.parse(raw)
-  if (!isPlainRecord(parsed) || parsed.version !== FORMAT_VERSION) {
+  if (!isObj(parsed) || parsed.version !== FORMAT_VERSION) {
     return null
   }
   const records: StoredRecords = new Map()
-  for (const [p, r] of isPlainRecord(parsed.partitions) ? Object.entries(parsed.partitions) : []) {
+  for (const [p, r] of isObj(parsed.partitions) ? Object.entries(parsed.partitions) : []) {
     if (isImportRecord(r)) {
       records.set(p, r)
     }

@@ -1,17 +1,14 @@
-// Settings › Bots below the switches: each OrcaVIP account's Slack, Linear and GitHub once, then each
+// Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
 // computer's own group (its Enable switch, connectors, Google and Composio key).
 import React, { useSyncExternalStore } from 'react'
 import { ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
-import {
-  ACCOUNT_CONNECTORS,
-  useBotConnectorAvailable
-} from '@/components/bots/connectors/bot-connectors'
-import { BotHostSignInNotice } from '@/components/bots/connectors/BotConnectorsHostNotice'
+import { ACCOUNT_CONNECTORS, useBotConnectorAvailable } from '@/components/bots/bot-connectors'
+import { BotHostSignInNotice } from '@/components/bots/BotConnectorsHostNotice'
 import { ComposioKeyControl } from '@/components/bots/composio/ComposioKeyControl'
 import { useComposioEventsHolder } from '@/components/bots/composio/composio-key-client'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { DiscordAccountSettings } from '@/components/bots/discord/DiscordAccountSettings'
-import { useOrcaCloudSignedOut } from '@/components/bots/connectors/orca-cloud-signed-out'
+import { useOrcaCloudSignedOut } from '@/components/bots/orca-cloud-signed-out'
 import { useBotDiscordRead } from '@/lib/bot-discord-state'
 import { GitHubAccountSettings } from '@/components/bots/github/GitHubAccountSettings'
 import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
@@ -24,7 +21,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useHostBots } from '@/lib/bot-catalog'
 import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { useBotHostNeedsBot } from '@/lib/bot-host-page'
-import { botHostNeedsBotMessage } from '@/lib/host-copy/bot-host-copy'
+import { botHostNeedsBotMessage } from '@/components/bots/bot-host-copy'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -46,7 +43,7 @@ import { useBotSettingsServerDetail } from './bot-settings-server-detail'
 import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
 import { PairedHostServerAccessSwitches } from './PairedHostServerAccessSwitches'
 import { usePairedServerAgentAccess } from './use-paired-server-agent-access'
-import { BotAvatar } from '@/components/bots/avatars/BotAvatar'
+import { BotAvatar } from '@/components/bots/BotAvatar'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
 import { openBotSettingsPage } from '@/components/bots/bot-settings-open'
 import { SettingsInsetRow } from '@/components/bots/settings-view/BotSettingsRows'
@@ -100,14 +97,14 @@ function BotHostGroup({
   )
 }
 
-/** An OrcaVIP account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
+/** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
 export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
   const t = useTranslate()
   const computers = account.computers.join(', ')
   return (
     <BotHostGroup
       icon={UserRound}
-      title={account.email ?? t('settings.bots.group.noAccount', 'OrcaVIP account')}
+      title={account.email ?? t('settings.bots.group.noAccount', 'Orca account')}
       detail={
         !account.email
           ? t('settings.bots.group.notSignedIn', 'Not signed in · {{computers}}', { computers })
@@ -116,7 +113,11 @@ export function BotAccountGroup({ account }: { account: BotSettingsAccount }): R
             : computers
       }
     >
-      <SlackWorkspacesSettings hostIds={account.hostIds} account={account.email} />
+      <SlackWorkspacesSettings
+        hostId={account.hostId}
+        botHostIds={account.hostIds}
+        account={account.email}
+      />
       <LinearAccountSettings hostId={account.hostId} hostName={account.hostName} />
       <DiscordAccountSettings
         hostId={account.hostId}
@@ -253,8 +254,8 @@ function useServerAccountLine(computer: BotSettingsComputer): string | null {
     return account.email ?? null
   }
   return account.state === 'signed-out'
-    ? t('settings.bots.group.signedOut', 'Signed out of OrcaVIP')
-    : t('settings.bots.group.signInChanged', 'OrcaVIP sign-in changed')
+    ? t('settings.bots.group.signedOut', 'Signed out of Orca')
+    : t('settings.bots.group.signInChanged', 'Orca sign-in changed')
 }
 
 function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {

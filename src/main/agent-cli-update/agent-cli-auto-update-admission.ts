@@ -22,12 +22,11 @@ import type { AgentCliUpdateSettings, OwnAgentCli } from './agent-cli-own-instal
 
 type Candidate = {
   remote?: boolean
-  explicitAuto?: boolean
   agent: string
   installedVersion: string
   release: AgentCliLookupResult<string>
   cli: Pick<OwnAgentCli, 'program' | 'realPath' | 'env' | 'unwritableDirectory'>
-  /** Host environment before OrcaVIP adds startup prompt suppression. */
+  /** Host environment before Orca adds startup prompt suppression. */
   userEnv: NodeJS.ProcessEnv
   settings: AgentCliUpdateSettings
 }
@@ -50,15 +49,13 @@ const policySchema = lazyZodSchema(() =>
   })
 )
 
-async function permitsUpdates(file: string, explicitAuto: boolean): Promise<boolean> {
+async function permitsUpdates(file: string): Promise<boolean> {
   try {
     const policy = policySchema.parse(
       JSON.parse(withoutByteOrderMark(await readFile(file, 'utf8')))
     )
     return (
-      !policy.minimumVersion &&
-      (explicitAuto || policy.autoUpdates !== false) &&
-      !disablesUpdates(policy.env ?? {})
+      !policy.minimumVersion && policy.autoUpdates !== false && !disablesUpdates(policy.env ?? {})
     )
   } catch (error) {
     return isDefinitiveAbsence(error)
@@ -76,7 +73,6 @@ async function absent(path: string): Promise<boolean> {
 
 export async function isAgentCliAutoUpdateEligible({
   remote,
-  explicitAuto = false,
   agent,
   installedVersion,
   release,
@@ -139,14 +135,12 @@ export async function isAgentCliAutoUpdateEligible({
     }
     const managed = claudeManagedSettingsFile()
     return (
-      managed === claudeManagedSettingsFile(env) &&
       (await absent(managed)) &&
       (await absent(join(dirname(managed), 'managed-settings.d'))) &&
-      (await permitsUpdates(join(home, '.claude/settings.json'), explicitAuto)) &&
-      (await permitsUpdates(join(home, '.claude/settings.local.json'), explicitAuto)) &&
+      (await permitsUpdates(join(home, '.claude/settings.json'))) &&
+      (await permitsUpdates(join(home, '.claude/settings.local.json'))) &&
       (await permitsUpdates(
-        await resolveClaudeGlobalConfigFileAsync({ env, homeDir: home, style: 'posix' }),
-        explicitAuto
+        await resolveClaudeGlobalConfigFileAsync({ env, homeDir: home, style: 'posix' })
       ))
     )
   } catch {

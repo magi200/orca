@@ -53,7 +53,7 @@ const EDGE_KINDS: Record<string, QuestionEdge['kind'] | undefined> = {
   E12: 'mail'
 }
 const STOPPED: readonly PartyState[] = ['closed', 'paused', 'deleted']
-/** The receivers' chats, by OrcaVIP session id. */
+/** The receivers' chats, by Orca session id. */
 const SESSIONS = Array.from(
   { length: RECEIVERS },
   (_, i) => `00000000-0000-4000-8000-00000000000${i}`
@@ -145,8 +145,7 @@ class World {
     },
     chatHandingOver: (mailbox) => this.handing.some((mail) => mail.mailbox === mailbox),
     terminal: () => null,
-    terminalHandingOver: () => false,
-    botDeleted: () => false
+    terminalHandingOver: () => false
   }
 
   startReconciler(): void {

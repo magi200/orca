@@ -75,7 +75,7 @@ async function applyOrMarkWithoutWindow(
   context: Parameters<typeof callerActivityMarks>[0] & {
     runtime: {
       applyAgentPaneActivity: (change: AgentPaneActivityChange) => Promise<void>
-      agentList: { noteFallback: (patch: ActivityMarkPatch) => void }
+      noteAgentListFallback: (patch: ActivityMarkPatch) => void
     }
   },
   change: AgentPaneActivityChange,
@@ -108,7 +108,7 @@ async function applyOrMarkWithoutWindow(
     }
     registry.apply(patch)
     // The window's verdicts predate this: worktree.ps shows it over them until the window publishes these panes.
-    runtime.agentList.noteFallback(patch)
+    runtime.noteAgentListFallback(patch)
   }
 }
 

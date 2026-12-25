@@ -1,4 +1,3 @@
-import { readTranscriptLines } from '../../../native-chat/transcript-streaming/transcript-stream-lines'
 import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan
@@ -9,6 +8,7 @@ import {
 } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { dirname } from 'node:path'
+import { createInterface } from 'node:readline'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { grokTranscriptPathForMetadata } from '../../../../shared/ai-vault/session-display/ai-vault-session-log-resource'
 import type { FileWithMtime, SessionAccumulator } from '../../session-scanner-types'
@@ -83,7 +83,7 @@ async function consumeGrokChatHistory(
   signal?: AbortSignal
 ): Promise<void> {
   const input = openTranscriptReadStream(transcriptPath, { encoding: 'utf-8' }, 'scan', signal)
-  const lines = readTranscriptLines(input)
+  const lines = createInterface({ input, crlfDelay: Infinity })
   try {
     for await (const line of lines) {
       await waitForAiVaultScan(accumulator.messages.drain?.() ?? Promise.resolve(), signal)
@@ -131,7 +131,8 @@ async function consumeGrokChatHistory(
       throw error
     }
   } finally {
-    // Destroy the gated stream after read failures too.
+    // readline.close() leaves its input open; destroy the gated stream after read failures too.
+    lines.close()
     input.destroy()
   }
 }

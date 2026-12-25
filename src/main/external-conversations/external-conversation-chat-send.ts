@@ -182,7 +182,7 @@ async function sendConnectorTurn(
           ...(delivery.later ?? [])
         ]),
         ...carriedFields(carried),
-        // Its reply outbox rows commit with this admission.
+        // Its reply outbox rows commit with this admission (design item 125).
         ...(delivery.reply && delivery.deliveryId
           ? {
               connectorDelivery: {

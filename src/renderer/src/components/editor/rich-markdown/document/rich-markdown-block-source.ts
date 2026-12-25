@@ -1,5 +1,4 @@
 import type { Editor } from '@tiptap/core'
-import { reopensAsShown } from '../schema/rich-markdown-paragraph'
 import { getRichMarkdownSerializationDocument } from '../schema/rich-markdown-trailing-paragraph'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { diffArrays } from 'diff'
@@ -140,7 +139,7 @@ function readSourceDocument(
   }
   if (
     document.childCount !== blocks.length ||
-    blocks.some((block, index) => !reopensAsShown(block.node, document.child(index)))
+    blocks.some((block, index) => !block.node.eq(document.child(index)))
   ) {
     return null
   }
@@ -219,7 +218,7 @@ export function reconcileRichMarkdownBlockSource(
       baseline.leading + blocks.map((block) => block.source + block.separator).join('')
     let candidate = assemble()
     // Validate the assembled document, including cross-block reference and delimiter interactions.
-    if (!reopensAsShown(parse(editor, context, candidate), document)) {
+    if (!parse(editor, context, candidate).eq(document)) {
       const originalIndices = new Map(baseline.blocks.map((block, index) => [block, index]))
       for (let index = 0; index < blocks.length - 1; index++) {
         const originalIndex = originalIndices.get(blocks[index])
@@ -231,7 +230,7 @@ export function reconcileRichMarkdownBlockSource(
         }
       }
       candidate = assemble()
-      if (!reopensAsShown(parse(editor, context, candidate), document)) {
+      if (!parse(editor, context, candidate).eq(document)) {
         return null
       }
     }

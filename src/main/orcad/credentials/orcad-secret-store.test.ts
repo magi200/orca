@@ -1,4 +1,12 @@
-import { chmodSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -83,6 +91,15 @@ describe('createOrcadSecretStore', () => {
     expect(JSON.parse(readFileSync(join(keyDir, STATE_A), 'utf8')).key).toBe(unnamed.key)
   })
 
+  it('names the unreadable pre-ID record, not the missing one, when it cannot adopt it', async () => {
+    const unnamedPath = join(keyDir, orcadSecretStateFileName(null))
+    writeFileSync(unnamedPath, '{"version":1', 'utf8')
+    const { store, ready } = await prepare()
+    expect(ready).toBe(false)
+    expect(() => store.encryptString('x')).toThrow(`delete ${unnamedPath}.`)
+    expect(readdirSync(keyDir)).toEqual([orcadSecretStateFileName(null)])
+  })
+
   it("uses another start's copy when it wins the race to adopt the pre-ID key", async () => {
     const sealed = (await prepare({ machine: null })).store.encryptString('lin_api_secret')
     const unnamed = readFileSync(join(keyDir, orcadSecretStateFileName(null)))
@@ -131,5 +148,20 @@ describe('createOrcadSecretStore', () => {
     expect(ready).toBe(false)
     expect(() => store.encryptString('x')).toThrow(/not valid/)
     expect(readFileSync(statePath, 'utf8')).toBe('{"version":1,"backend":"host-file"')
+  })
+
+  it('leaves the persistent credential home alone for a temporary profile', async () => {
+    const store = createOrcadSecretStore()
+    const ready = await store.prepare({
+      keyDir,
+      userDataPath: '/tmp/orcad-smoke-profile',
+      env: {},
+      legacyKeyring: null,
+      machineIdentity: () => MACHINE_A
+    })
+    expect(ready).toBe(false)
+    expect(store.isEncryptionAvailable()).toBe(false)
+    expect(store.describeProtectionGap()).toContain('temporary profile')
+    expect(readdirSync(keyDir)).toEqual([])
   })
 })

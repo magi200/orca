@@ -2,7 +2,6 @@ import { mkdtempSync, rmSync, statSync, unlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { copyFileWithWindowsRetry } from '../../../../shared/file-write/windows-retry-file-operations'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 const SNAPSHOT_ATTEMPTS = 5
 
@@ -30,6 +29,12 @@ function removeSnapshotDirectory(path: string): void {
   rmSync(path, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 })
 }
 
+function isMissingFileError(error: unknown): boolean {
+  return (
+    error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT'
+  )
+}
+
 function readFileState(path: string): FileState | null {
   try {
     const stats = statSync(path, { bigint: true })
@@ -41,7 +46,7 @@ function readFileState(path: string): FileState | null {
       changedAt: stats.ctimeNs
     }
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (isMissingFileError(error)) {
       return null
     }
     throw error
@@ -88,7 +93,7 @@ function copyStableAttempt(sourcePath: string, databasePath: string): boolean {
       // SQLite discovers WAL files only under the matching database basename.
       copyFileWithWindowsRetry(sourceWalPath, `${databasePath}-wal`)
     } catch (error) {
-      if (isFileMissing(error)) {
+      if (isMissingFileError(error)) {
         return false
       }
       throw error

@@ -3,8 +3,6 @@ import type { PredictiveEchoOverlayState } from '../../../../../../shared/termin
 import {
   applyOverlayCursorStyle,
   createBlankOverlayCursorCell,
-  readCellDecorations,
-  readCellDecorationStyle,
   readOverlayCursorCell,
   resolveOverlayBarCursorWidth,
   resolveOverlayCursorStyle,
@@ -28,6 +26,7 @@ type CellMetrics = {
 
 export type TerminalPredictiveEchoOverlay = {
   render: (state: PredictiveEchoOverlayState) => void
+  invalidateMetrics: () => void
   hide: () => void
   dispose: () => void
 }
@@ -45,6 +44,7 @@ export function createTerminalPredictiveEchoOverlay(
   let reusableCell: IBufferCell | null = null
   const cellPool: HTMLSpanElement[] = []
   let activeCount = 0
+  let metrics: CellMetrics | null = null
   let lastRevision = -1
   let lastRenderKey = ''
   let lastTypographyKey = ''
@@ -71,24 +71,33 @@ export function createTerminalPredictiveEchoOverlay(
       cursorMaskEl = dom.mask
     }
     screen.appendChild(layer)
-    lastRenderKey = ''
+    metrics = null
     return layer
   }
 
-  const readMetrics = (): CellMetrics | null => {
-    const { cols, rows, options } = terminal
-    // The renderer sizes `.xterm-screen` from css.canvas, so this matches its box without a layout read.
-    const canvas = terminal.dimensions?.css.canvas
-    if (!canvas || cols <= 0 || rows <= 0) {
+  const readMetrics = (root: HTMLDivElement): CellMetrics | null => {
+    const cols = terminal.cols
+    const rows = terminal.rows
+    if (cols <= 0 || rows <= 0) {
       return null
     }
-    const cellWidth = canvas.width / cols
-    const cellHeight = canvas.height / rows
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio : 1
+    const key = `${cols}|${rows}|${terminal.options.fontFamily ?? ''}|${terminal.options.fontSize ?? 14}|${String(terminal.options.fontWeight ?? 'normal')}|${terminal.options.lineHeight ?? 1}|${terminal.options.letterSpacing ?? 0}|${dpr}`
+    if (metrics && metrics.key === key) {
+      return metrics
+    }
+    const screen = root.parentElement
+    if (!screen) {
+      return null
+    }
+    const rect = screen.getBoundingClientRect()
+    const cellWidth = rect.width / cols
+    const cellHeight = rect.height / rows
     if (!(cellWidth > 0) || !(cellHeight > 0)) {
       return null
     }
-    const key = `${cols}|${rows}|${cellWidth}|${cellHeight}|${options.fontFamily}|${options.fontSize}|${options.fontWeight}|${options.fontWeightBold}|${options.letterSpacing}`
-    return { key, cols, rows, cellWidth, cellHeight }
+    metrics = { key, cols, rows, cellWidth, cellHeight }
+    return metrics
   }
 
   const syncTypography = (root: HTMLDivElement, cellHeight: number): void => {
@@ -174,12 +183,7 @@ export function createTerminalPredictiveEchoOverlay(
       transform: `translate3d(${maskCol * m.cellWidth}px, ${liveRow * m.cellHeight}px, 0)`,
       backgroundColor: colors.bg,
       boxShadow: `-0.75px 0 0 0 ${colors.bg}`,
-      // 50% is xterm's own dim opacity.
-      color: cell?.isDim() ? `color-mix(in srgb, ${colors.fg} 50%, transparent)` : colors.fg,
-      fontWeight: cell?.isBold() ? String(terminal.options.fontWeightBold ?? 'bold') : '',
-      fontStyle: cell?.isItalic() ? 'italic' : '',
-      textDecoration: readCellDecorations(cell) || 'none',
-      textDecorationStyle: readCellDecorationStyle(cell)
+      color: colors.fg
     })
   }
 
@@ -218,23 +222,23 @@ export function createTerminalPredictiveEchoOverlay(
       const blockGlyphKey = isBlock
         ? `${cursorCell.char}|${cursorCell.bold ? 1 : 0}|${cursorCell.italic ? 1 : 0}|${cursorCell.decoration}|${cursorCell.decorationStyle}|${cursorCell.underlineOffset ? 1 : 0}`
         : ''
-      const root = ensureLayer()
-      if (!root) {
-        hide()
-        return
-      }
-      const m = readMetrics()
-      if (!m) {
-        hide()
-        return
-      }
-      const renderKey = `${state.revision}|${buf.cursorY}|${buf.cursorX}|${buf.baseY}|${colors.fg}|${colors.bg}|${colors.cursorColor}|${colors.cursorAccent}|${cursorStyle}|${barWidth}|${cursorCell.drawCol}|${cursorCell.width}|${blockGlyphKey}|${m.key}`
-      if (visible && renderKey === lastRenderKey) {
+      const renderKey = `${state.revision}|${buf.cursorY}|${buf.cursorX}|${buf.baseY}|${colors.fg}|${colors.bg}|${colors.cursorColor}|${colors.cursorAccent}|${cursorStyle}|${barWidth}|${cursorCell.drawCol}|${cursorCell.width}|${blockGlyphKey}`
+      if (visible && metrics !== null && renderKey === lastRenderKey) {
         return
       }
       lastRevision = state.revision
       lastRenderKey = renderKey
       lastState = state
+      const root = ensureLayer()
+      if (!root) {
+        hide()
+        return
+      }
+      const m = readMetrics(root)
+      if (!m) {
+        hide()
+        return
+      }
       syncTypography(root, m.cellHeight)
       const count = state.cells.length
       for (let i = 0; i < count; i += 1) {
@@ -278,10 +282,15 @@ export function createTerminalPredictiveEchoOverlay(
         })
       }
     },
+    invalidateMetrics() {
+      metrics = null
+      lastRenderKey = ''
+    },
     hide,
     dispose() {
       disposed = true
       visible = false
+      metrics = null
       lastRenderKey = ''
       lastState = null
       unsubscribeFocus?.()

@@ -112,8 +112,7 @@ const AUTHORITY_INPUT_KEYS = [
   'runtimeEnvironments',
   'settings',
   'sshConnectionStates',
-  'worktreesByRepo',
-  'wslMovedProjects'
+  'worktreesByRepo'
 ] as const satisfies readonly (keyof WorkspaceTerminalHostAuthorityState)[]
 
 /** Check key-list completeness too: satisfies validates membership only, silently missing new inputs and caching stale authority verdicts. */

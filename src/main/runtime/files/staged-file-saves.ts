@@ -155,27 +155,12 @@ export class StagedFileSaves {
     owner: string,
     saveId: string,
     precondition: FileWriteDiskPrecondition | undefined,
-    authorize: (requestedPath: string) => Promise<string>,
-    beforeEditorSave?: (path: string) => Promise<((saved: string) => void) | null>
+    authorize: (requestedPath: string) => Promise<string>
   ): Promise<FileWriteResult> {
     return this.finish(owner, saveId, 'save', authorize, async (save) => {
       const content = (await readFile(save.tempPath)).toString('utf8')
-      let saved: ((saved: string) => void) | null | undefined
       // The same write a one-request save makes: same locks, compare, and file kept in place.
-      const result = await writeLocalTextFileWithDiskPrecondition(
-        save.targetPath,
-        content,
-        precondition,
-        beforeEditorSave
-          ? async (path) => {
-              saved = await beforeEditorSave(path)
-            }
-          : undefined
-      )
-      if (result.ok) {
-        saved?.(content)
-      }
-      return result
+      return writeLocalTextFileWithDiskPrecondition(save.targetPath, content, precondition)
     })
   }
 
@@ -226,8 +211,6 @@ export class StagedFileSaves {
       } finally {
         try {
           await rm(save.tempPath, { force: true })
-        } catch (error) {
-          console.warn('[files] Could not remove staged save:', error)
         } finally {
           this.release(saveId, save)
         }

@@ -17,7 +17,6 @@ import {
 } from '../../emulation/terminal-capability-replies'
 import { recordHiddenRendererSkip } from '../instrumentation/e2e-terminal-pty-harness'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { HiddenRestoreProgress, PaneSessionBase } from '../pane-session-field-groups'
 
 const MAX_DISCARDED_BACKLOG_QUERY_CHARS = 4096
 
@@ -44,10 +43,7 @@ export function collectDiscardedBacklogQueries(
 }
 
 export function salvageDiscardedDeliveryQueries(
-  session: Pick<
-    ConnectPanePtySession,
-    'skippedQueryCarry' | 'salvageRendererQueriesFromDiscardedRestoreData'
-  >,
+  session: ConnectPanePtySession,
   ptyId: string | null,
   data: string,
   meta?: PtyDataMeta
@@ -63,29 +59,8 @@ export function salvageDiscardedDeliveryQueries(
   session.skippedQueryCarry = ptyId && tail ? { ptyId, endSeq: seq, pending: tail } : null
 }
 
-export type HiddenStartupRendererQueryWrite = {
-  hiddenStartupRendererQueryPending: string
-  takeHiddenStartupRendererQueryPendingForForeground: (data: string) => {
-    statelessQueryData: string
-    statefulQueryData: string
-    oscColorQueryData: string
-    remainingData: string
-    consumedCurrentChars: number
-  }
-  metaAfterConsumingCurrentChars: (
-    meta: PtyDataMeta | undefined,
-    consumedCurrentChars: number
-  ) => PtyDataMeta | undefined
-  skipHiddenRendererOutput: (data: string) => void
-  salvageRendererQueriesFromDiscardedRestoreData: (data: string, pending?: string) => string
-  shouldSkipHiddenRendererOutput: (foreground: boolean, data: string) => boolean
-  writeHiddenStartupRendererQueries: (data: string) => void
-}
-
 /** Hidden-pane startup renderer query extraction, output skipping, and salvage from discarded restore data. */
-export function bindHiddenStartupRendererQueryWrite(
-  session: HiddenRendererQueryAdmissionSession & HiddenRestoreProgress
-): void {
+export function bindHiddenStartupRendererQueryWrite(session: ConnectPanePtySession): void {
   session.takeHiddenStartupRendererQueryPendingForForeground = function (data: string): {
     statelessQueryData: string
     statefulQueryData: string
@@ -237,22 +212,7 @@ export function bindHiddenStartupRendererQueryWrite(
   }
 }
 
-type HiddenRendererQueryAdmissionSession = PaneSessionBase &
-  HiddenStartupRendererQueryWrite &
-  Pick<
-    ConnectPanePtySession,
-    | 'shouldSnapshotHiddenCodexOutput'
-    | 'remoteOutputGatedPtyId'
-    | 'canUseHiddenOutputSnapshot'
-    | 'hiddenRendererStateDirty'
-    | 'shouldAnswerPaneOscColorQueries'
-    | 'sendDesktopQueryReplyImmediate'
-    | 'writePtyOutputToXterm'
-  >
-
-export function bindHiddenRendererQueryAdmission(
-  session: HiddenRendererQueryAdmissionSession
-): void {
+export function bindHiddenRendererQueryAdmission(session: ConnectPanePtySession): void {
   session.shouldSkipHiddenRendererOutput = function (foreground: boolean, data: string): boolean {
     const ptyId = session.transport.getPtyId()
     if (

@@ -28,7 +28,7 @@ type PendingOffer =
       source: AddRepoExistingWorkspaceSource
     } & ExistingWslHostOffer)
 
-/** Holds a local `\\wsl.localhost` (or distro-mapped drive) add to offer its distro as a host. */
+/** Holds a local `\\wsl.localhost` (or distro-mapped drive) add to offer its distro as a host (E9). */
 export function useAddRepoWslHostOffer(
   isOpen: boolean,
   {

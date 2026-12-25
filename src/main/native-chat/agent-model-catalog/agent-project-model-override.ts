@@ -11,7 +11,6 @@ import {
   openCodeConfigMayPickModel,
   piSettingsMayPickModel
 } from './agent-project-model-config-keys'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 // Project model/effort settings invalidate the account default without resolving a replacement.
 
@@ -117,6 +116,11 @@ const PROJECT_MODEL_LAYERS: Readonly<Record<string, ProjectModelLayers>> = {
   }
 }
 
+function isMissing(error: unknown): boolean {
+  const code = error instanceof Error && 'code' in error ? error.code : null
+  return code === 'ENOENT' || code === 'ENOTDIR'
+}
+
 /** Unreadable files may override defaults; absent files cannot. */
 async function fileMayPickModel(
   path: string,
@@ -126,7 +130,7 @@ async function fileMayPickModel(
   try {
     text = await readFile(path, 'utf8')
   } catch (error) {
-    return !isDefinitiveAbsence(error)
+    return !isMissing(error)
   }
   return mayPickModel(text)
 }
@@ -139,7 +143,7 @@ async function agentFolderMayPickModel(folder: string, recursive: boolean): Prom
   try {
     entries = await readdir(folder, { withFileTypes: true, recursive })
   } catch (error) {
-    return !isDefinitiveAbsence(error)
+    return !isMissing(error)
   }
   const markdown = entries.filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
   if (markdown.length > MAX_AGENT_FILES) {
@@ -158,7 +162,7 @@ async function codeFolderMayPickModel(folder: string): Promise<boolean> {
   try {
     return (await readdir(folder)).some((name) => !name.startsWith('.'))
   } catch (error) {
-    return !isDefinitiveAbsence(error)
+    return !isMissing(error)
   }
 }
 
@@ -212,7 +216,7 @@ export async function workspaceMayOverrideDefaultModel(input: {
     const mayLoadEnv = (dir: string) =>
       stat(join(resolve(dir), '.env')).then(
         () => true,
-        (error: unknown) => !isDefinitiveAbsence(error)
+        (error: unknown) => !isMissing(error)
       )
     return (await mayLoadEnv(input.workspacePath)) || mayLoadEnv(homedir())
   }

@@ -1,7 +1,6 @@
 import { slicePromptDocument } from '../composer/editor/native-chat-prompt-document-text'
 import { rebasePaneDraft } from './native-chat-pane-draft-rebase'
-import { parseDraftPane } from './native-chat-draft-scope'
-import { isStablePaneId } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { isStablePaneId, parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { textLeftAfterSubmission } from '../../../../../shared/native-chat/input/drafts/submitted-draft-text'
 import type { UnconfirmedDraftChange } from './native-chat-composer-draft-memory'
 import {
@@ -164,7 +163,7 @@ export function parsePaneTransfer(scope: string, raw: unknown): PaneTransfer | u
     return
   }
   const { from } = raw
-  const leaf = parseDraftPane(scope)?.leafId
+  const leaf = parsePaneKey(scope)?.leafId
   const shown = parseStoredNativeChatComposerDraft(raw.shown)
   if (
     !shown ||
@@ -172,7 +171,7 @@ export function parsePaneTransfer(scope: string, raw: unknown): PaneTransfer | u
     !Array.isArray(from) ||
     !from.length ||
     !from.every(
-      (key) => typeof key === 'string' && key !== scope && parseDraftPane(key)?.leafId === leaf
+      (key) => typeof key === 'string' && key !== scope && parsePaneKey(key)?.leafId === leaf
     )
   ) {
     return

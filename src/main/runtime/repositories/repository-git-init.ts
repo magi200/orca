@@ -4,7 +4,6 @@ import {
   repoCreateFailure,
   type RepoCreateFailure
 } from '../../../shared/repository/creation/repo-create-failure-copy'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 
 export async function initializeCreatedGitRepo(
@@ -31,7 +30,7 @@ export async function initializeCreatedGitRepo(
         force: true
       }).catch(() => {})
     }
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     if (step === 'commit' && /Please tell me who you are|user\.name|user\.email/i.test(message)) {
       return repoCreateFailure('gitIdentityMissing')
     }

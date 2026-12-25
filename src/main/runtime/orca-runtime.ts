@@ -1,5 +1,4 @@
 import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
-import { announceCodexHistorySizeChanges } from '../codex/history/disk-usage/codex-history-size-events'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
 import { loadBotSubsystems } from './construction/bot-subsystems-slot'
@@ -25,7 +24,7 @@ import type {
   AgentLaunchPaneAddress,
   AgentLaunchPaneVerdict
 } from '../../shared/agent-launch/contracts/agent-launch-pane-verdict'
-import { registerWorktreeChangeInvalidator } from '../workspaces/catalog/worktree-change-invalidators'
+import { registerWorktreeChangeInvalidator } from '../ipc/worktrees/listing/worktree-change-invalidators'
 import { onWorktreeCatalogHeadsPatched } from '../workspaces/catalog/repo-worktree-catalog-owner'
 import { peekOpenedAgentSessionRecordStore } from './agent-session/records/agent-session-record-store-slot'
 import { createAgentLaunchRecordWarmupGate } from './construction/agent-launch-record-warmup-gate'
@@ -152,8 +151,8 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
     ? new WorkspaceRowsProducer({
         store: this.store,
         // Join metadata at read time so writes do not wait on Git scans.
-        scan: () => this.worktreeCatalog.scanRepos(),
-        join: (scans) => this.worktreeCatalog.joinScans(scans),
+        scan: () => this.scanResolvedWorktreeRepos(),
+        join: (scans) => this.joinResolvedWorktreeScans(scans),
         visible: (snapshot) => this.visibleResolvedWorktreeSnapshot(snapshot),
         lifecycle: this.workspaceLifecycle,
         onClientEvent: (listener, options) => this.onClientEvent(listener, options)
@@ -211,7 +210,6 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
     watchManualAccountSwitches(this, this.store)
     this.wireActivityMarkChanges()
     announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
-    announceCodexHistorySizeChanges(() => this.notifyCodexHistorySizeChanged())
     this.automation.promptsWithdrawn = BotHosts.settlesWithdrawnGroupTurns(this)
     withBotHosts((bots) => {
       this.botSessions = bots.botSessionHooks(this)
@@ -291,7 +289,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
   private readonly workspaceLayoutStream = new WorkspaceLayouts.WorkspaceLayoutStream({
     store: () => this.store,
     homeHostId: (key) => this.tryGetWorkspaceSessionHostIdForWorktree(key),
-    liveTitle: (ptyId) => this.terminalTitles.display(ptyId) || null,
+    liveTitle: (ptyId) => this.getTrackedDisplayTitleForPty(ptyId) || null,
     routeListingToken: () => this.getTwinRepoRouteListingToken(),
     isExcludedPartition: (hostId) => this.isLayoutPartitionExcluded(hostId),
     refreshRetainedSourceExclusions: (inv) => this.refreshRetainedSourcePartitionExclusions(inv),
@@ -320,7 +318,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
     run?: Layout.RuntimeLayoutApplyRun
   ): Promise<LayoutApplyReply> {
     // Wait for live terminal placement before creating the first workspace surface.
-    const placing = this.restoredTerminals.settledFor(command)
+    const placing = this.livePlacementSettledFor(command)
     const apply = (): Promise<LayoutApplyReply> =>
       Layout.applyWindowLayoutCommand(
         this.requireStore(),

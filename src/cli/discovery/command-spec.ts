@@ -1,5 +1,3 @@
-import type { RootHelpRow } from './root-help-row'
-
 export type CommandSpec = {
   path: string[]
   aliases?: string[][]
@@ -10,8 +8,6 @@ export type CommandSpec = {
   destructive?: boolean
   hidden?: boolean
   summary: string
-  // Lists the command in `orca --help`.
-  rootHelp?: RootHelpRow
   usage: string
   allowedFlags: string[]
   // Flag repeatability varies by command, even for the same flag name.

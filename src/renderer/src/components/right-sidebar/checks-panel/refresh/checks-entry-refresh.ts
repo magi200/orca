@@ -1,4 +1,5 @@
-// Each entry refresh costs several GitHub calls, so quick tab switches must not repeat it.
+// Freshness policy: docs/refresh-on-checks-tab.md (Grace window and Edge cases).
+
 export const ENTRY_REFRESH_GRACE_MS = 15_000
 
 export type EntryRefreshInput = {

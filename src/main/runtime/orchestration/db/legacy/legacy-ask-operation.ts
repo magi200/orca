@@ -93,7 +93,6 @@ export function commitLegacyAskOperation(
       question = existingQuestion
       message = existingMessage
     } else {
-      this.workerDockSources.changedDispatchProgress(dispatchId)
       message = this.insertMessage({
         from: principal.terminal_handle,
         to: delivery.to,

@@ -18,7 +18,6 @@ import {
 import { resolveCommitMessageSettings as resolveTextGenerationParams } from '../text-generation/commit-message-text-generation'
 import { generateDictationCleanup } from '../text-generation/requests/dictation-cleanup-generation-request'
 import { textGenerationFailureCodeFields } from '../../shared/text-generation/text-generation-failure-copy'
-import { errorMessage } from '../../shared/errors/error-message'
 import { isCloudVoiceBlockedByTeam } from './voice-team-policy'
 import { cancelLocalGeneration } from '../text-generation/execution/source-control-generation-lanes'
 import { dictationConverterFor } from './dictation-traditional-chinese'
@@ -123,7 +122,7 @@ export async function cleanUpDictatedText(
       elapsedMs: Date.now() - startedAt
     }
   } catch (error) {
-    return { status: 'failed', reason: errorMessage(error) }
+    return { status: 'failed', reason: error instanceof Error ? error.message : String(error) }
   } finally {
     clearTimeout(timer)
     if (input.requestId) {

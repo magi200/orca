@@ -2,7 +2,6 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { PairedServerListItem } from '../../../../../shared/rpc-contract/paired-server-asks-params'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import {
   requestPairedServerHost,
@@ -48,7 +47,7 @@ export function PairedHostServerAccessSwitches({
     void writeHostSwitch(hostId, server.environmentId, allowed, {
       write: () => setPairedServerAgentAccess(server.environmentId, allowed, hostId),
       saved: (access) => showPairedServerAccess(hostId, server.environmentId, access),
-      failed: (error) => toast.error(errorMessage(error)),
+      failed: (error) => toast.error(error instanceof Error ? error.message : String(error)),
       settled: () => requestPairedServerHost(hostId, true)
     })
   }

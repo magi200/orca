@@ -40,7 +40,6 @@ import {
   createDaemonServerRequestRouter,
   disposeDaemonServerResources
 } from './daemon-server-disposal'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export class DaemonServer {
   private static readonly INITIAL_ADOPTION_TIMEOUT_MS = 2 * 60 * 1000
@@ -170,7 +169,7 @@ export class DaemonServer {
         // Unhandled request rejections are fatal to the daemon.
         this.handleRequest(socket, clientId, request).catch((error: unknown) => {
           this.log.log('client-request-failed', {
-            error: errorMessage(error)
+            error: error instanceof Error ? error.message : String(error)
           })
         })
       },

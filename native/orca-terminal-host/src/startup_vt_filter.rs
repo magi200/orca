@@ -378,7 +378,9 @@ fn is_non_empty_digit_segments(bytes: &[u8]) -> bool {
 }
 
 fn parse_two_non_negative_ints(bytes: &[u8]) -> Option<(u32, u32)> {
-    let (a_bytes, b_bytes) = bytes.split_once(|&b| b == b';')?;
+    let sep = bytes.iter().position(|&b| b == b';')?;
+    let a_bytes = &bytes[..sep];
+    let b_bytes = &bytes[sep + 1..];
     if !is_ascii_digits(a_bytes) || !is_ascii_digits(b_bytes) {
         return None;
     }
@@ -420,9 +422,11 @@ fn is_valid_csi_query_reply(params: &[u8], final_byte: u8) -> bool {
                 return false;
             };
             let body = body.strip_prefix(b"?").unwrap_or(body);
-            let Some((mode, status)) = body.split_once(|&b| b == b';') else {
+            let Some(sep) = body.iter().position(|&b| b == b';') else {
                 return false;
             };
+            let mode = &body[..sep];
+            let status = &body[sep + 1..];
             is_ascii_digits(mode) && matches!(status, b"0" | b"1" | b"2" | b"3" | b"4")
         }
         // DSR replies: ANSI `\x1b[0n` / `\x1b[3n`, color-scheme `\x1b[?997;1n` / `\x1b[?997;2n`,
@@ -443,9 +447,11 @@ fn is_valid_csi_query_reply(params: &[u8], final_byte: u8) -> bool {
             if matches!(params, b"1" | b"2") {
                 return true;
             }
-            let Some((code, rest)) = params.split_once(|&b| b == b';') else {
+            let Some(sep) = params.iter().position(|&b| b == b';') else {
                 return false;
             };
+            let code = &params[..sep];
+            let rest = &params[sep + 1..];
             match code {
                 b"3" => parse_two_non_negative_ints(rest).is_some(),
                 b"4" | b"6" | b"8" => parse_two_positive_ints(rest).is_some(),
@@ -498,9 +504,10 @@ fn is_valid_osc_query_reply(body: &[u8]) -> bool {
     if body.is_empty() || !body.iter().all(|&b| (0x20..=0x7E).contains(&b)) {
         return false;
     }
-    let Some((code_bytes, rest)) = body.split_once(|&b| b == b';') else {
+    let Some(sep) = body.iter().position(|&b| b == b';') else {
         return false;
     };
+    let code_bytes = &body[..sep];
     if !is_ascii_digits(code_bytes) {
         return false;
     }
@@ -511,17 +518,18 @@ fn is_valid_osc_query_reply(body: &[u8]) -> bool {
     else {
         return false;
     };
+    let rest = &body[sep + 1..];
     match code {
         // OSC 4 palette reply: `4;<index>;rgb:...`
         4 => {
-            let Some((index, spec)) = rest.split_once(|&b| b == b';') else {
+            let Some(sep2) = rest.iter().position(|&b| b == b';') else {
                 return false;
             };
-            is_ascii_digits(index) && is_valid_color_spec(spec)
+            is_ascii_digits(&rest[..sep2]) && is_valid_color_spec(&rest[sep2 + 1..])
         }
         // OSC 10..=19 dynamic color replies: `10;rgb:...`, `11;rgb:...`, etc.
         10..=19 => is_valid_color_spec(rest),
-        // OrcaVIP Program Status Protocol reply (`protocol.ts`): `7501;?:states=...:kinds=...`
+        // Orca Program Status Protocol reply (`protocol.ts`): `7501;?:states=...:kinds=...`
         // Each `:` segment must be `<key>=<comma-separated tokens>`; rejects `7501;?` and `7501;?:junk`.
         7501 => {
             let Some(attrs) = rest.strip_prefix(b"?:") else {
@@ -529,9 +537,11 @@ fn is_valid_osc_query_reply(body: &[u8]) -> bool {
             };
             !attrs.is_empty()
                 && attrs.split(|&b| b == b':').all(|pair| {
-                    let Some((key, vals)) = pair.split_once(|&b| b == b'=') else {
+                    let Some(eq) = pair.iter().position(|&b| b == b'=') else {
                         return false;
                     };
+                    let key = &pair[..eq];
+                    let vals = &pair[eq + 1..];
                     !key.is_empty()
                         && key.iter().all(u8::is_ascii_lowercase)
                         && !vals.is_empty()
@@ -576,7 +586,9 @@ fn is_valid_dcs_query_reply(body: &[u8]) -> bool {
             return false;
         }
         return rest.split(|&b| b == b';').all(|entry| {
-            if let Some((key, val)) = entry.split_once(|&b| b == b'=') {
+            if let Some(eq) = entry.iter().position(|&b| b == b'=') {
+                let key = &entry[..eq];
+                let val = &entry[eq + 1..];
                 is_valid_hex_string(key) && (val.is_empty() || is_valid_hex_string(val))
             } else {
                 is_valid_hex_string(entry)
@@ -592,10 +604,14 @@ fn is_valid_apc_query_reply(body: &[u8]) -> bool {
     let Some(rest) = body.strip_prefix(b"Gi=") else {
         return false;
     };
-    let Some((header, msg)) = rest.split_once(|&b| b == b';') else {
+    let Some(sep) = rest.iter().position(|&b| b == b';') else {
         return false;
     };
-    let header_ok = if let Some((id, p_part)) = header.split_once(|&b| b == b',') {
+    let header = &rest[..sep];
+    let msg = &rest[sep + 1..];
+    let header_ok = if let Some(comma) = header.iter().position(|&b| b == b',') {
+        let id = &header[..comma];
+        let p_part = &header[comma + 1..];
         is_ascii_digits(id) && p_part.strip_prefix(b"p=").is_some_and(is_ascii_digits)
     } else {
         is_ascii_digits(header)
@@ -606,7 +622,8 @@ fn is_valid_apc_query_reply(body: &[u8]) -> bool {
     if msg == b"OK" {
         return true;
     }
-    if let Some((code, _)) = msg.split_once(|&b| b == b':') {
+    if let Some(colon) = msg.iter().position(|&b| b == b':') {
+        let code = &msg[..colon];
         return code.len() >= 2
             && code[0] == b'E'
             && code[1..].iter().all(u8::is_ascii_uppercase);

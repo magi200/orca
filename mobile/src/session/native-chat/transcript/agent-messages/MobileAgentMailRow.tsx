@@ -10,7 +10,10 @@ import { View } from 'react-native'
 import type { AgentMessageSender } from '../../../../../../src/shared/agent-session/journal/agent-session-message-source'
 import { foldedMailSenderLabel } from '../../../../../../src/shared/agent-session/view/messages/folded-mail-card'
 import { agentSenderIdentities } from '../../../../../../src/shared/orchestration/mailbox/agent-sender-resolution'
-import { workerActivityBadgeLabel } from '../../../../../../src/shared/orchestration/workers/worker-activity-badge'
+import {
+  workerActivityBadgeLabel,
+  type WorkerActivityBadge
+} from '../../../../../../src/shared/orchestration/workers/worker-activity-badge'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import {
@@ -24,7 +27,6 @@ import {
   MobileAgentMessageContext,
   resolveMobileAgentMessageName
 } from './mobile-agent-message-context'
-import type { MobileAgentMailBadge } from './mobile-agent-message-dock'
 
 /** A logo, glyph or bot's face at the notification row's mark size, in the glyph slot. */
 export const MAIL_TILE_LOGO = NOTIFICATION_MARK
@@ -49,7 +51,7 @@ export function MobileAgentMailRow({
 }: {
   leading: ReactNode
   /** The sender's live state on its logo. */
-  badge?: MobileAgentMailBadge | null
+  badge?: WorkerActivityBadge | null
   count?: number
   title: string
   preview?: string | null
@@ -74,12 +76,7 @@ export function MobileAgentMailRow({
     setOpen(false)
   }
   const time = useMobileNativeChatMessageTimeLabel(waiting ? null : timestamp, true)
-  const state =
-    badge === 'waiting'
-      ? t('chat.agentMessage.row.workerWaiting', 'Waiting')
-      : badge
-        ? workerActivityBadgeLabel(badge, t)
-        : null
+  const state = badge ? workerActivityBadgeLabel(badge, t) : null
   const several = (count ?? 0) > 1
   return (
     <View testID={testID}>

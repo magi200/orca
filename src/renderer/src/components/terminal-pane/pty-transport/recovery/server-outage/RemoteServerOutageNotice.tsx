@@ -1,26 +1,31 @@
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStore } from '@/store/index'
 import type { CalmStatusView } from '@/runtime/hosts/connections/use-calm-status-reveal'
 import { RemoteRuntimeRecoveryCard } from '../../remote-runtime/recovery/RemoteRuntimeRecoveryCard'
 import { remoteRuntimeRecoveryCopy } from '../../remote-runtime/recovery/remote-runtime-recovery-copy'
-import { selectRemoteServerOutageCause, useRecoveryServerDetails } from './remote-server-outage'
+import {
+  selectRemoteServerOutageCause,
+  selectRuntimeServerName,
+  selectRuntimeServerTailscaleHost
+} from './remote-server-outage'
 import { useTranslate } from '@/i18n/use-translate'
 
-type OutageNoticeProps = {
+/** Show one shared server-outage notice; its reveal state keeps pane recovery banners quiet. */
+export function RemoteServerOutageNotice({
+  environmentId,
+  reveal
+}: {
   environmentId: string
   reveal: CalmStatusView
-}
-
-/** A shared outage notice keeps individual pane banners quiet while visible. */
-export function RemoteServerOutageNotice(props: OutageNoticeProps): React.JSX.Element | null {
-  return props.reveal.visible ? <VisibleOutageNotice {...props} /> : null
-}
-
-function VisibleOutageNotice({ environmentId, reveal }: OutageNoticeProps): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
-  const { serverName, tailscaleHost } = useRecoveryServerDetails(environmentId)
-  const cause = useAppStoreKey('remoteServerUpdates', (updates) =>
-    selectRemoteServerOutageCause(updates, environmentId)
+  const serverName = useAppStore((state) => selectRuntimeServerName(state, environmentId))
+  const cause = useAppStore((state) => selectRemoteServerOutageCause(state, environmentId))
+  const tailscaleHost = useAppStore((state) =>
+    selectRuntimeServerTailscaleHost(state, environmentId)
   )
+  if (!reveal.visible) {
+    return null
+  }
   const copy = remoteRuntimeRecoveryCopy(cause, serverName, t)
   return (
     <RemoteRuntimeRecoveryCard

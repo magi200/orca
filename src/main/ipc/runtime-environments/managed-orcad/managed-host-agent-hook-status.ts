@@ -6,7 +6,6 @@ import type {
 } from '../../../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { getOrcadSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { callRuntimeEnvironment } from '../requests/runtime-environment-transport-routing'
 import { connectionManager } from '../../ssh/ssh-ipc-context'
 
@@ -126,7 +125,9 @@ export async function readManagedHostAgentHookStatuses(
       } catch (error) {
         const message = controller.signal.aborted
           ? 'Timed out querying managed SSH host for agent hook status.'
-          : errorMessage(error)
+          : error instanceof Error
+            ? error.message
+            : String(error)
         return {
           environmentId: environment.id,
           environmentName: environment.name,

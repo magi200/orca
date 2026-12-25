@@ -41,7 +41,6 @@ import {
   verifyClaudeStartupAuth,
   type ClaudeExternalAuthSettingsSnapshot
 } from './claude-external-auth'
-import { claudeAccountOverrideNotice } from './claude-account-override-notice'
 import type { ClaudeSession } from '../claude-structured-session-state'
 import {
   readClaudeSettingsAutoDisabled,
@@ -282,7 +281,6 @@ async function settleClaudeStartupSettings(
     session.bypassDisabled ??= readClaudeSettingsBypassDisabled(settings)
     session.autoDisabled ??= readClaudeSettingsAutoDisabled(settings)
     syncClaudeExternalAuth(session, initialized, settings)
-    session.accountOverrideNotice = claudeAccountOverrideNotice(session, initialized, settings)
     void syncClaudeBackgroundCompaction({
       session,
       backgroundCompaction: input.backgroundCompaction,

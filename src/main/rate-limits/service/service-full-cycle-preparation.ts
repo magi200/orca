@@ -1,4 +1,5 @@
 import { RateLimitServiceAntigravityAccounts } from './service-antigravity-accounts'
+import { fetchGrokUsageWithCredentialWatch } from './service-grok-usage-fetch'
 import type { FetchAllCyclePrepared } from './full-cycle-prepared'
 import type { FullFetchOptions, GatedUsageProvider } from './service-types'
 import * as claudeFresh from './service-claude-freshness'
@@ -9,6 +10,13 @@ import { applyOpenCodeGoApiKeyErrorFallback } from './opencode-go-credential-fal
 import { hasUsageData } from '../../../shared/agent-usage/display/usage-provider-windows'
 
 export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServiceAntigravityAccounts {
+  protected fetchGrokWithCredentialWatch = (signal: AbortSignal) =>
+    fetchGrokUsageWithCredentialWatch(
+      signal,
+      (s) => this.watchHostCredential('grok', 'host', null, s),
+      (configured) => void (this.grokAuthConfigured = configured)
+    )
+
   protected async prepareFetchAllCycle(
     signal: AbortSignal,
     options?: FullFetchOptions
@@ -26,9 +34,9 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       this.state.claude,
       this.lastClaudeCheckCompletedAt
     )
-    const opencodeGen0 = this.openCodeGoUsage.generation.current
-    const miniMaxGen0 = this.miniMaxUsage.generation.current
-    const zcodeGen0 = this.zcodeUsage.generation.current
+    const opencodeGen0 = this.opencodeFetchGeneration
+    const miniMaxGen0 = this.minimaxFetchGeneration
+    const zcodeGen0 = this.zcodeFetchGeneration
     const claudeTarget = this.claudeFetchTarget
     const claudeGeneration = this.claudeFetchGeneration
     const skipClaudePrep = claudeDisabledAtStart || claudeFreshSkipped
@@ -61,20 +69,20 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     const opencodeBlockedBeforeProbe = shouldSkipProbe('opencode-go')
     const openCodeGoConfig = opencodeBlockedBeforeProbe
       ? fetchers.EMPTY_OPENCODE_GO_CONFIG
-      : await this.openCodeGoUsage.resolveConfig()
+      : await this.resolveOpenCodeGoConfig()
     if (signal.aborted) {
       return null
     }
     const miniMaxConfigResult = isBlocked('minimax')
       ? fetchers.EMPTY_MINIMAX_CONFIG_RESULT
-      : await this.miniMaxUsage.resolveConfig()
+      : await this.resolveMiniMaxConfig()
     if (signal.aborted) {
       return null
     }
     const zcodeBlockedBeforeProbe = shouldSkipProbe('zcode')
     const zcodePlanConfigResult = zcodeBlockedBeforeProbe
       ? fetchers.EMPTY_ZCODE_PLAN_CONFIG_RESULT
-      : await this.zcodeUsage.resolveConfig()
+      : await this.resolveZcodePlanConfig()
     if (signal.aborted) {
       return null
     }
@@ -82,9 +90,9 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     if (
       claudeGenChanged ||
       codexGeneration !== this.codexFetchGeneration ||
-      opencodeGen0 !== this.openCodeGoUsage.generation.current ||
-      miniMaxGen0 !== this.miniMaxUsage.generation.current ||
-      zcodeGen0 !== this.zcodeUsage.generation.current
+      opencodeGen0 !== this.opencodeFetchGeneration ||
+      miniMaxGen0 !== this.minimaxFetchGeneration ||
+      zcodeGen0 !== this.zcodeFetchGeneration
     ) {
       this.fullFetchQueued = claudeFresh.requeueFullFetchOnGenerationChange(
         this.fullFetchQueued,
@@ -135,18 +143,27 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     const previousState = this.state
     const codexStateBeforeFetch =
       previousState.codex?.status === 'fetching' ? null : previousState.codex
-    const opencodeConfigChanged =
-      !opencodeSkipped &&
-      this.openCodeGoUsage.generation.advance(fetchers.hashOpenCodeGoConfig(openCodeGoConfig))
-    const miniMaxConfigChanged =
-      !siblingGates.miniMaxDisabled &&
-      this.miniMaxUsage.generation.advance(fetchers.hashMiniMaxConfig(miniMaxConfigResult))
-    const zcodeConfigChanged =
-      !zcodeSkipped &&
-      this.zcodeUsage.generation.advance(fetchers.hashZcodePlanConfig(zcodePlanConfigResult))
-    const opencodeGeneration = this.openCodeGoUsage.generation.current
-    const miniMaxGeneration = this.miniMaxUsage.generation.current
-    const zcodeGeneration = this.zcodeUsage.generation.current
+    const opencodeConfigChanged = this.advanceConfigHash(
+      'lastOpencodeConfigHash',
+      'opencodeFetchGeneration',
+      opencodeSkipped,
+      () => fetchers.hashOpenCodeGoConfig(openCodeGoConfig)
+    )
+    const miniMaxConfigChanged = this.advanceConfigHash(
+      'lastMiniMaxConfigHash',
+      'minimaxFetchGeneration',
+      siblingGates.miniMaxDisabled,
+      () => fetchers.hashMiniMaxConfig(miniMaxConfigResult)
+    )
+    const zcodeConfigChanged = this.advanceConfigHash(
+      'lastZcodeConfigHash',
+      'zcodeFetchGeneration',
+      zcodeSkipped,
+      () => fetchers.hashZcodePlanConfig(zcodePlanConfigResult)
+    )
+    const opencodeGeneration = this.opencodeFetchGeneration
+    const miniMaxGeneration = this.minimaxFetchGeneration
+    const zcodeGeneration = this.zcodeFetchGeneration
     const zcodePlanCredential = resolveZcodePlanCredential(zcodePlanConfigResult)
     // Live display does not waive automated Retry-After or 5-min freshness gates.
     const cp = claudeFresh.resolveFullCycleClaudePlan(
@@ -237,17 +254,21 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
       openCodeGoWorkspaceIdOverride: openCodeGoConfig.workspaceIdOverride,
       onOpenCodeGoApiKeyResolved: (r) => {
         if (
-          opencodeGeneration === this.openCodeGoUsage.generation.current &&
+          opencodeGeneration === this.opencodeFetchGeneration &&
           !providerSignals['opencode-go'].aborted
         ) {
-          this.openCodeGoUsage.noteApiKeyResolution(r, openCodeGoConfig)
+          // An undecryptable or briefly unreadable saved key still counts, so the bar stays up.
+          this.openCodeGoApiKeyConfigured =
+            r.status === 'found' ||
+            openCodeGoConfig.apiKeyError !== null ||
+            openCodeGoConfig.apiKeyReadSkipped
         }
       },
-      fetchKimi: (kimiSignal) => this.kimiUsage.fetch(kimiSignal),
+      fetchKimi: (kimiSignal) => this.fetchKimiWithResolvedHome(kimiSignal),
       miniMaxConfigResult,
-      fetchGrok: (grokSignal) => this.grokUsage.fetch(grokSignal),
+      fetchGrok: (grokSignal) => this.fetchGrokWithCredentialWatch(grokSignal),
       geminiCliOAuthEnabled: this.geminiCliOAuthEnabledResolver?.() ?? false,
-      onCursorAuthConfigured: (configured) => void (this.cursorUsage.authConfigured = configured),
+      onCursorAuthConfigured: (configured) => void (this.cursorAuthConfigured = configured),
       zcodePlanConfigResult,
       zcodePlanCredential
     })

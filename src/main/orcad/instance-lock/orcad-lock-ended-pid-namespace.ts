@@ -21,19 +21,16 @@
  * Anything this cannot read counts as "unknown" and keeps the lock.
  */
 import { readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs'
-import { realpath } from 'node:fs/promises'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 import process from 'node:process'
 import {
   isWslGuestProcess,
   isWslHostOrcadProcess
 } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
+import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   isSameBootForeignLinuxPidNamespace,
   type OrcadPeerMachine
 } from './orcad-lock-holder-locality'
-import { isFileMissing } from '../../../shared/errors/errno-code'
 
 export type OrcadEndedPidNamespaceHooks = {
   /** Test seam; production requires the guard-launched WSL host orcad (ORCA_WSL_ORCAD_HOST=1). */
@@ -63,7 +60,7 @@ function readProcStatus(dir: string): string | null | undefined {
   try {
     return readFileSync(`${dir}/status`, 'utf8')
   } catch (error) {
-    return isFileMissing(error) ? undefined : null
+    return hasErrorCode(error, 'ENOENT') ? undefined : null
   }
 }
 
@@ -119,7 +116,7 @@ export function readLinuxPidNamespaceView(
     try {
       link = readlinkSync(`${dir}/ns/pid`)
     } catch (error) {
-      if (isFileMissing(error)) {
+      if (hasErrorCode(error, 'ENOENT')) {
         continue
       }
       // Link unreadable (ptrace denied, e.g. `systemd --user`): its world-readable status places it.
@@ -192,42 +189,37 @@ export type OrcadEndedNamespaceReclaimHooks = Pick<
   pidNamespaceView?: OrcadEndedPidNamespaceHooks['pidNamespaceView']
 }
 
-/** The app's WSL connection serves only `~/.orcavip`, so no other data root's lock is reclaimed by it. */
-async function isAppManagedWslDataRoot(dataRoot: string): Promise<boolean> {
-  try {
-    return (await realpath(dataRoot)) === (await realpath(join(homedir(), '.orcavip')))
-  } catch {
-    return false
-  }
-}
-
 /**
- * Why the reclaim tool keeps a same-boot lock from another PID namespace. A lock the next
+ * The reclaim tool's verdict on a same-boot lock from another PID namespace. A lock the next
  * guard-launched WSL host orcad would reclaim is reported as such, not as unverifiable. The tool never
  * runs as that orcad, so it asks only whether this is a WSL guest; every other condition is the same.
  */
-export async function foreignNamespaceRefusal(
+export function sameBootForeignNamespaceRefusal(
   holder: OrcadPeerMachine,
   self: OrcadPeerMachine,
   dataRoot: string,
   dataRootIsOnLocalDisk: () => boolean,
   hooks: OrcadEndedNamespaceReclaimHooks
-): Promise<string> {
+): { refusal: string } | null {
   const platform = hooks.platform ?? process.platform
   const ended = orcadLockHolderPidNamespaceEnded(holder, self, dataRootIsOnLocalDisk, platform, {
     wslHostOrcad: hooks.wslGuest ?? (() => isWslGuestProcess()),
     dataRootOnRootDevice: hooks.dataRootOnRootDevice ?? (() => pathIsOnRootDevice(dataRoot)),
     ...(hooks.pidNamespaceView ? { pidNamespaceView: hooks.pidNamespaceView } : {})
   })
-  if (!ended) {
-    return 'The lock belongs to another Linux PID namespace on the same boot, so its holder cannot be verified from here.'
+  if (ended) {
+    return {
+      refusal:
+        'Its PID namespace ended on this boot (the WSL distro restarted). Orca reclaims it when the ' +
+        'Orca app next connects to this distro as a WSL host. A hand-started `orca serve` or an SSH ' +
+        'connection into this distro does not; for those, connect once from the Orca app, or delete ' +
+        'the lock once you are sure nothing runs Orca for this profile.'
+    }
   }
-  const restarted = 'Its PID namespace ended on this boot (the WSL distro restarted).'
-  return (await isAppManagedWslDataRoot(dataRoot))
-    ? `${restarted} OrcaVIP reclaims it when the OrcaVIP app next connects to this distro as a WSL host. ` +
-        'A hand-started `orca serve` or an SSH connection into this distro does not; for those, ' +
-        'connect once from the OrcaVIP app, or delete the lock once you are sure nothing runs OrcaVIP ' +
-        'for this profile.'
-    : `${restarted} The OrcaVIP app uses only ~/.orcavip in this distro, so connecting from it does not ` +
-        'clear this lock. Delete the lock once you are sure nothing runs OrcaVIP for this profile.'
+  return isSameBootForeignLinuxPidNamespace(holder, self, platform)
+    ? {
+        refusal:
+          'The lock belongs to another Linux PID namespace on the same boot, so its holder cannot be verified from here.'
+      }
+    : null
 }

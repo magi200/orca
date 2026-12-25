@@ -12,7 +12,6 @@ import {
 import type { ManagedRuntimeOperation } from '../../shared/agent-launch/installation/managed-runtime-install'
 import { getMainHttpClient, type MainHttpClient } from '../network/http-client'
 import { formatFileSize } from '../../shared/text/format-bytes'
-import { errorMessage } from '../../shared/errors/error-message'
 import {
   resolveInstalledRuntimeRelease,
   ManagedRuntimeStartError,
@@ -219,13 +218,13 @@ function assertFreeSpace(
   }
   if (available === null) {
     throw new Error(
-      `OrcaVIP couldn't read this host's free disk space, so it didn't update ${label} by itself. Update installs it.`
+      `Orca couldn't read this host's free disk space, so it didn't update ${label} by itself. Update installs it.`
     )
   }
   const automatic = needed + automaticMargin
   if (available < automatic) {
     throw new Error(
-      `OrcaVIP updates ${label} by itself only with ${formatFileSize(automatic, 'up')} free, and this host has ${formatFileSize(available, 'down')}. Update needs ${formatFileSize(manual, 'up')}.`
+      `Orca updates ${label} by itself only with ${formatFileSize(automatic, 'up')} free, and this host has ${formatFileSize(available, 'down')}. Update needs ${formatFileSize(manual, 'up')}.`
     )
   }
 }
@@ -254,7 +253,7 @@ export function isFinalInstallFailure(error: unknown): boolean {
 }
 
 export function installFailureText(label: string, error: unknown, deadline: AbortSignal): string {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   if (deadline.aborted) {
     return `Installing ${label} took longer than 45 minutes. Try again.`
   }

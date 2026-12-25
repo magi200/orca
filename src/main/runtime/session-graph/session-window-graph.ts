@@ -1,4 +1,3 @@
-import { visibleGraphChangedWorktrees } from './visible-graph-changed-worktrees'
 import { OrcaRuntimeWithIncrementalWindowGraph } from './session-window-graph-incremental'
 import {
   HEADLESS_RUNTIME_WINDOW_ID,
@@ -20,7 +19,7 @@ import * as windowGraphLeaves from './window-graph-stale-leaves'
 type Graph = RuntimeSyncWindowGraph
 
 export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithIncrementalWindowGraph {
-  /** Main's panes in place of the window's (session-tabs-inventory.ts). */
+  /** Layout-owner builds: main's panes in place of the window's (session-tabs-inventory.ts). */
   protected abstract withMainSurfaces(
     windowId: number,
     graph: Graph,
@@ -56,8 +55,8 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithIncr
     assertUniqueRuntimeGraphTabIds(graph.tabs)
     assertBrowserPageInventoryFrames(graph.mobileSessionTabs)
     const rendererGeneration = this.admitWindowPublisher(windowId, graph)
-    const scopedTitleAuthority = this.sessionTitles.beginScoped(windowId, rendererGeneration)
-    const previousTitleAuthority = scopedTitleAuthority ? null : this.sessionTitles.capture()
+    const scopedTitleAuthority = this.beginScopedSessionTitleAuthority(windowId, rendererGeneration)
+    const previousTitleAuthority = scopedTitleAuthority ? null : this.captureSessionTitleAuthority()
     const rendererGraph = graph
     if (windowId === HEADLESS_RUNTIME_WINDOW_ID) {
       this.headlessGraphFallbackAvailable = true
@@ -101,7 +100,7 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithIncr
         const { tabs: previousTabs, leaves: previousLeaves } = this
         const graphWasReady = this.graphStatus === 'ready'
         this.terminalIdentity.replaceTabs(graph.tabs)
-        const lifecycleLeaves = this.sessionSurfaceMembership.fenceLeaves(graph.leaves)
+        const lifecycleLeaves = this.reconcileMobileSessionRetirementFences(graph.leaves)
         const isAuthoritativeGraphPublisher = windowId === this.authoritativeWindowId
         mobileSessionResyncWorktrees = new Set<string>()
         const absorbedMobileAliases = new Map<string, string[]>()
@@ -220,12 +219,10 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithIncr
             owns = this.captureMainOwnership() // The record can move its workspace's partition.
           }
 
-          if (
-            existing &&
-            (existing.ptyId !== ptyId || existing.ptyGeneration !== ptyGeneration) &&
-            !this.sleptLeafHandles.retain(nextLeaf, existing.ptyId, ptyId, ptyGeneration)
-          ) {
-            this.invalidateLeafHandle(leafKey)
+          if (existing && (existing.ptyId !== ptyId || existing.ptyGeneration !== ptyGeneration)) {
+            if (!this.retainLeafHandle(nextLeaf, existing.ptyId, ptyId, ptyGeneration)) {
+              this.invalidateLeafHandle(leafKey)
+            }
           }
         }
         if (reusedOldLeafCount < this.leaves.size) {
@@ -243,7 +240,7 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithIncr
             getHandleByLeafKey: (leafKey) => this.handleByLeafKey.get(leafKey),
             onProcesslessLeafDropped: this.leafRecordReuse.noteProcesslessChange,
             unbindLeaf: (leafKey) => this.terminalIdentity.unbindLeaf(leafKey),
-            carrySleptLeafHandle: (leafKey, leaves) => this.sleptLeafHandles.carry(leafKey, leaves),
+            carrySleptLeafHandle: (leafKey, leaves) => this.carrySleptLeafHandle(leafKey, leaves),
             onReloadPreservedLeaf: (leafKey) => this.provisionalRetainedLeafKeys.add(leafKey),
             invalidateLeafHandle: (leafKey) => this.invalidateLeafHandle(leafKey)
           })
@@ -260,6 +257,7 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithIncr
         )
         const leavesChanged = this.leaves !== previousLeaves
         this.leafRecordReuse.settle(nextLeaves, this.leaves)
+        this.pruneSleptLeafHandles()
         if (leavesChanged) {
           this.rebuildLeafPtyIndex()
         }
@@ -268,7 +266,7 @@ export abstract class OrcaRuntimeWithSyncWindowGraph extends OrcaRuntimeWithIncr
         // Graph-only changes affect mobile handles/titles/liveness too; fan out the union on the same 50ms trailing edge, reading latest state at emission.
         if (this.tabs !== previousTabs || leavesChanged) {
           windowGraphLeaves.bumpGraphOnlyMobileChangedWorktrees(
-            visibleGraphChangedWorktrees(previousTabs, previousLeaves, this.tabs, this.leaves),
+            this.collectMobileVisibleGraphChangedWorktrees(previousTabs, previousLeaves),
             changedMobileWorktrees,
             this.mobileSessionTabsByWorktree,
             (worktreeId, stored) => this.bumpMobileSessionSnapshotVersion(worktreeId, stored)

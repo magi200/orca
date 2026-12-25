@@ -2,11 +2,7 @@
 // read; conversation text comes from the host's session search index when the owner turned it on.
 import type { BotChatTreeChat, BotChatTreeWorker } from '../../shared/bots/bot-chat-tree'
 import { orderBotChats } from '../../shared/bots/bot-chat-tree'
-import {
-  botChatTreeForViewer,
-  viewerChatId,
-  type BotChatTreeViewer
-} from './chat-tree/bot-chat-tree-viewer'
+import { botChatTreeForViewer, viewerChatId, type BotChatTreeViewer } from './bot-chat-tree-viewer'
 import {
   botChatTreeDispatchWorker,
   type BotChatTreePlaced
@@ -32,7 +28,7 @@ import {
   runtimeBotChatTreeHost,
   type BotChatTreeHost,
   type BotChatTreeParts
-} from './chat-tree/bot-chat-tree-host'
+} from './bot-chat-tree-host'
 
 export type BotChatSearchHost = BotChatTreeHost & {
   /** The bot's chats-tree read the search matches against. */

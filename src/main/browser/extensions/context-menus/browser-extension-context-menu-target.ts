@@ -15,8 +15,6 @@ type MenuItemId = string | number
 
 export const ACTION_MENU_CONTEXTS = ['action', 'browser_action', 'page_action'] as const
 
-const MEDIA_CONTEXTS: ReadonlySet<string> = new Set(['image', 'video', 'audio'])
-
 /** What was right-clicked, in the terms context menu filters use. */
 export type ContextMenuTarget = {
   contexts: ReadonlySet<string>
@@ -83,7 +81,11 @@ export function contextMenuTargetForChecks(
   if (params.selectionText) {
     contexts.add('selection')
   }
-  if (params.mediaType && MEDIA_CONTEXTS.has(params.mediaType)) {
+  if (
+    params.mediaType === 'image' ||
+    params.mediaType === 'video' ||
+    params.mediaType === 'audio'
+  ) {
     contexts.add(params.mediaType)
   }
   if (contexts.size === 0) {
@@ -109,22 +111,6 @@ function matchesAny(patterns: string[] | undefined, url: string | undefined): bo
   )
 }
 
-/** Chromium: target patterns filter only link and media contexts, each by its own URL; one match is enough. */
-function contextApplies(item: StoredContextMenuItem, target: ContextMenuTarget): boolean {
-  return (
-    item.contexts.includes('all') ||
-    item.contexts.some((context) => {
-      if (!target.contexts.has(context)) {
-        return false
-      }
-      if (context === 'link') {
-        return matchesAny(item.targetUrlPatterns, target.linkUrl)
-      }
-      return !MEDIA_CONTEXTS.has(context) || matchesAny(item.targetUrlPatterns, target.srcUrl)
-    })
-  )
-}
-
 function itemApplies(item: StoredContextMenuItem, target: ContextMenuTarget): boolean {
   if (!item.visible) {
     return false
@@ -133,10 +119,22 @@ function itemApplies(item: StoredContextMenuItem, target: ContextMenuTarget): bo
   if (!isActionMenuTarget(target) && (isFileUrl(target.pageUrl) || isFileUrl(target.frameUrl))) {
     return false
   }
-  return (
-    contextApplies(item, target) &&
-    matchesAny(item.documentUrlPatterns, target.frameUrl ?? target.pageUrl)
-  )
+  const contextMatches =
+    item.contexts.includes('all') || item.contexts.some((context) => target.contexts.has(context))
+  if (!contextMatches) {
+    return false
+  }
+  if (!matchesAny(item.documentUrlPatterns, target.frameUrl ?? target.pageUrl)) {
+    return false
+  }
+  if (item.targetUrlPatterns) {
+    for (const url of [target.linkUrl, target.srcUrl]) {
+      if (url && !matchesAny(item.targetUrlPatterns, url)) {
+        return false
+      }
+    }
+  }
+  return true
 }
 
 const MAX_SELECTION_IN_TITLE = 50

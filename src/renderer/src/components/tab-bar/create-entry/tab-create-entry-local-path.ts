@@ -72,16 +72,17 @@ export function getTabEntryFileOperationContext(
   worktreePath: string
 ): RuntimeFileOperationArgs {
   const workspaceKey = parseWorkspaceKey(worktreeId)
-  if (
-    workspaceKey?.type === 'folder' &&
-    getResolvedExecutionHostIdForWorktree(state, worktreeId) === 'local' &&
-    getFolderWorkspaceConnectionId(state, workspaceKey.folderWorkspaceId) === null
-  ) {
-    return {
-      target: { kind: 'local' },
-      worktreeId,
-      worktreePath,
-      expectedExecutionHostId: 'local'
+  if (workspaceKey?.type === 'folder') {
+    if (
+      getResolvedExecutionHostIdForWorktree(state, worktreeId) === 'local' &&
+      getFolderWorkspaceConnectionId(state, workspaceKey.folderWorkspaceId) === null
+    ) {
+      return {
+        target: { kind: 'local' },
+        worktreeId,
+        worktreePath,
+        expectedExecutionHostId: 'local'
+      }
     }
   }
   return getEditorFileOperationContext(state, { worktreeId }, worktreePath)

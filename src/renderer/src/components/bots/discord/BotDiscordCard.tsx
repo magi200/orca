@@ -20,14 +20,14 @@ import {
   BOT_DISCORD_GUILD_IN_USE,
   discordGuildDefaultBot
 } from '../../../../../shared/connector-bot-discord-contract'
-import { connectorAddAccessLabel } from '../connectors/bot-connectors'
-import { BotConnectorRow } from '../connectors/BotConnectorRow'
-import { BotConnectorSection } from '../connectors/bot-connector-people'
-import type { BotConnectorTitle } from '../connectors/bot-connector-titles'
-import { BotHowToAsk } from '../connectors/BotHowToAsk'
+import { connectorAddAccessLabel } from '../bot-connectors'
+import { BotConnectorRow } from '../BotConnectorRow'
+import { BotConnectorSection } from '../bot-connector-people'
+import type { BotConnectorTitle } from '../bot-connector-titles'
+import { BotHowToAsk } from '../BotHowToAsk'
 import { botErrorMessage } from '../bot-presentation'
-import { BotWhoCanAskInsetList } from '../access/BotWhoCanAskInsetList'
-import { useConnectorSetup } from '../connectors/ConnectorSetupDialogs'
+import { BotWhoCanAskInsetList } from '../BotWhoCanAskInsetList'
+import { useConnectorSetup } from '../ConnectorSetupDialogs'
 import { useBotHostLabel } from '../use-bot-host-label'
 import { botDiscordErrorMessage, discordHowToAsk } from './bot-discord-copy'
 import { DISCORD } from './BotDiscordSetupFlow'
@@ -129,7 +129,7 @@ export function BotDiscordCard(p: {
           )
         : t(
             'bots.discord.connection.removeLastNote',
-            'People in {{server}} can no longer ask {{name}}, and its Discord people and roles here are cleared. OrcaVIP disconnects {{server}} from your account and stays in Discord if another OrcaVIP account still uses it.',
+            'People in {{server}} can no longer ask {{name}}, and its Discord people and roles here are cleared. Orca disconnects {{server}} from your account and stays in Discord if another Orca account still uses it.',
             vars
           ),
       confirmLabel: t('bots.discord.connection.removeConfirm', 'Remove'),

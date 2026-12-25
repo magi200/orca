@@ -3,7 +3,6 @@ import {
   type RelayHostCloseReason
 } from '../../../../shared/remote-runtime/relay/relay-host-close-reason'
 import * as RelayStatus from '../../../../shared/remote-runtime/relay/mobile-relay-status'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import type { RelayAccessTokenRefresh } from '../session-lifecycle/relay-session-broker-contract'
 
 import { recordRelayHistory } from '../../../observability/relay-history'
@@ -279,7 +278,7 @@ export class RelayAuthCoordinator {
       if (!fg && this.suspendGate.deferErrorIfSuspended(floorMs, retryIdentityKey)) {
         return
       }
-      const msg = errorMessage(error)
+      const msg = error instanceof Error ? error.message : String(error)
       console.warn('[relay] broker reconcile failed:', msg)
       this.unavailable = relayReadiness.relayUnavailableFor(error)
       this.publish('offline')

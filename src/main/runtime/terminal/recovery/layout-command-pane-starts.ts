@@ -3,7 +3,6 @@
 import type {
   LayoutEffects,
   LayoutCommand,
-  LayoutCommandResult,
   LayoutStoppedPty
 } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
@@ -138,8 +137,8 @@ export function withClosedTabPtyCleanup(
   const previous = run?.onEffects
   return {
     ...run,
-    onEffects: (effects: LayoutEffects, result: LayoutCommandResult) => {
-      previous?.(effects, result)
+    onEffects: (effects: LayoutEffects) => {
+      previous?.(effects)
       const targets: readonly LayoutStoppedPty[] =
         effects.stoppedPtys ??
         effects.stopPtyIds.map((ptyId) => ({ ptyId, worktreeId: command.workspace }))
@@ -157,7 +156,7 @@ export function runLayoutPaneStarts(
   start: LayoutPaneStart,
   paneStartStatuses?: PaneStartStatuses
 ): void {
-  if (effects.heldPaneStart || !startsPanes(command)) {
+  if (!startsPanes(command)) {
     return
   }
   if (command.type === 'startPane' && effects.startPaneKeys.length === 0 && command.paneKey) {

@@ -22,7 +22,7 @@ const RELEASE_BOUND_MS = 15_000
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'orca-holder-script-'))
-  mkdirSync(join(home, '.orcavip'))
+  mkdirSync(join(home, '.orca'))
   proc = join(home, 'proc')
   mkdirSync(proc)
   children = []
@@ -53,7 +53,7 @@ function fakeProcess(
   )
 }
 
-const blockedPath = (): string => join(home, '.orcavip', ORCAD_WSL_HOLDER_BLOCKED_FILENAME)
+const blockedPath = (): string => join(home, '.orca', ORCAD_WSL_HOLDER_BLOCKED_FILENAME)
 const readBlocked = (): string =>
   existsSync(blockedPath()) ? readFileSync(blockedPath(), 'utf8') : ''
 
@@ -74,7 +74,7 @@ async function holderWithRequest(): Promise<{ exited: Promise<number | null> }> 
   await expect.poll(() => existsSync(started), { timeout: RELEASE_BOUND_MS }).toBe(false)
   const orcad = spawn('/bin/sh', ['-c', 'exit 0'], { stdio: 'ignore' })
   await new Promise((resolve) => orcad.once('exit', resolve))
-  writeFileSync(join(home, '.orcavip', ORCAD_WSL_HOLDER_RELEASE_FILENAME), `${orcad.pid}\n`)
+  writeFileSync(join(home, '.orca', ORCAD_WSL_HOLDER_RELEASE_FILENAME), `${orcad.pid}\n`)
   return { exited }
 }
 
@@ -112,6 +112,16 @@ describe.skipIf(process.platform === 'win32')('WSL distro holder script', () => 
     fakeProcess(601, { name: 'bash', ppid: 600 })
     fakeProcess(502, { name: 'tmux', ppid: 501 })
     expect(await holderOutcome()).toBe('tmux bash\n')
+  })
+
+  it('lets go beside another holder, leaving it the request', async () => {
+    fakeProcess(800, {
+      name: 'sh',
+      argv: ['/bin/sh', '-c', 'first line\nlast line', WSL_DISTRO_HOLDER_MARKER]
+    })
+    fakeProcess(801, { name: 'sleep', ppid: 800 })
+    expect(await holderOutcome()).toBe('exit 0')
+    expect(existsSync(join(home, '.orca', ORCAD_WSL_HOLDER_RELEASE_FILENAME))).toBe(true)
   })
 
   it("still holds for the user's own script and its sleep", async () => {

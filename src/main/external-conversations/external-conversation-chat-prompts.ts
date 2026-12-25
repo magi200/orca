@@ -11,7 +11,6 @@ import {
 } from '../../shared/connectors/connector-cloud-contract'
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { agentSessionPromptQuestions } from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import { approvalJournalOwnOption } from '../../shared/native-chat/input/approvals/native-chat-approval-journal-copy'
 import { formatConnectorApprovalSummary } from './external-conversation-approval-summary'
 import {
   answerAsyncQuestion,
@@ -26,8 +25,7 @@ import {
   envelope,
   type ConversationChat,
   type ConversationChatHost,
-  currentChat,
-  liveLinkAgent
+  currentChat
 } from './external-conversation-chat'
 import { refused, type Delivery } from './external-conversation-types'
 import { connectorWireId } from './external-conversation-wire-id'
@@ -40,7 +38,7 @@ function pendingItem(
   return chat?.publishedWork(link.sessionId)?.actionablePrompts[0] ?? null
 }
 
-/** One question picked from its options, as buttons can ask it; free text and multi-select stay in OrcaVIP. */
+/** One question picked from its options, as buttons can ask it; free text and multi-select stay in Orca. */
 function buttonQuestion(item: AgentJournalRenderItem): AgentJournalQuestion | null {
   if (item.body.kind !== 'question') {
     return null
@@ -91,13 +89,10 @@ function questionText(item: AgentJournalRenderItem): string | undefined {
   return result || undefined
 }
 
-// OrcaVIP words these agents' approval options itself; any other agent words its own, even as "Allow".
-const ORCA_WORDED_AGENTS = new Set(['claude', 'codex', 'pi'])
-
 // Options travel by position: a journal option id can be longer than the wire's ids allow.
 const optionWireId = (index: number): string => String(index + 1)
 
-/** Approvals and one-pick questions are answerable here; anything else only OrcaVIP's chat view can answer. */
+/** Approvals and one-pick questions are answerable here; anything else only Orca's chat view can answer. */
 export function pendingChatPrompt(
   chat: ConversationChat | null,
   link: ExternalConversationLink
@@ -132,10 +127,6 @@ export function pendingChatPrompt(
         : {})
     }
   }
-  const agent = liveLinkAgent(
-    (sessionId) => chat?.deps?.store?.getConversation(sessionId)?.provider,
-    link
-  )
   const summary = formatConnectorApprovalSummary(body, tool, {
     markdown: link.source !== 'telegram' && link.source !== 'imessage'
   })
@@ -144,15 +135,15 @@ export function pendingChatPrompt(
     promptId,
     tool,
     ...(summary ? { summary } : {}),
-    options: body.options.map((option) => {
-      const { id, label, description } = option
-      const own = ORCA_WORDED_AGENTS.has(agent) ? approvalJournalOwnOption(option) : undefined
-      return { id, label, ...(description ? { description } : {}), ...(own ? { own } : {}) }
-    })
+    options: body.options.map(({ id, label, description }) => ({
+      id,
+      label,
+      ...(description ? { description } : {})
+    }))
   }
 }
 
-/** The host fields of an answer, as a click in OrcaVIP would send them; null when not offered. */
+/** The host fields of an answer, as a click in Orca would send them; null when not offered. */
 function answerFields(item: AgentJournalRenderItem, answer: ConnectorAnswer) {
   const target = { itemId: item.itemId, expectedRevision: item.revision }
   if (answer.text !== undefined) {

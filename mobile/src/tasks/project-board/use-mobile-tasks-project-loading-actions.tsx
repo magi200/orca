@@ -209,7 +209,7 @@ export function useMobileTasksProjectLoadingActions(model: TaskPaginationActions
           throw new Error(
             translate(
               'tasks.githubProjectPickers.unsupportedLayout',
-              "OrcaVIP doesn't support this GitHub Project layout yet."
+              "Orca doesn't support this GitHub Project layout yet."
             )
           )
         }
@@ -314,7 +314,7 @@ export function useMobileTasksProjectLoadingActions(model: TaskPaginationActions
     tasksSupported
   ])
 
-  // Refresh and Retry are user acts: bypass cached repos and allow starting a stopped WSL distro.
+  // Refresh and Retry are user acts: bypass cached repos and allow starting a stopped WSL distro (E9).
   const refreshTasks = useCallback(() => {
     void repoListReload().catch(() => {})
     void loadTasks({ silent: true, wakeWslDistro: true })

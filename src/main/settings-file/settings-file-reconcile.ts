@@ -10,7 +10,8 @@ import type {
   PendingSettingBase,
   SettingsFileState
 } from '../../shared/settings/settings-file/settings-file-types'
-import type { SettingsFileValues } from './settings-file-names'
+
+export type SettingsFileValues = ReadonlyMap<string, unknown>
 
 export type SettingsFileReconciliation = {
   /** Values to apply in memory and to the last known copy. */
@@ -75,6 +76,25 @@ export function reconcileSettingsFile(args: {
   }
 }
 
+/** Keys in the file that have no effect, to explain why. */
+export function unusedSettingsFileKeys(values: SettingsFileValues): {
+  ignoredKeys: string[]
+  invalidKeys: string[]
+} {
+  const ignoredKeys: string[] = []
+  const invalidKeys: string[] = []
+  for (const [key, value] of values) {
+    if (isPortableSettingKey(key)) {
+      if (!isValidPortableSetting(key, value)) {
+        invalidKeys.push(key)
+      }
+    } else if (key !== '$schema') {
+      ignoredKeys.push(key)
+    }
+  }
+  return { ignoredKeys, invalidKeys }
+}
+
 /** A deleted file is rebuilt from the last known values: losing the file must not lose settings. */
 export function rebuildMissingSettingsFile(
   current: GlobalSettings,
@@ -89,7 +109,7 @@ export function rebuildMissingSettingsFile(
   return { governed: [...PORTABLE_SETTING_KEYS], pending }
 }
 
-/** Records settings OrcaVIP changed. `values` is null when the file could not be read. */
+/** Records settings Orca changed. `values` is null when the file could not be read. */
 export function recordPendingSettings(
   state: SettingsFileState,
   previous: GlobalSettings,

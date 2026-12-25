@@ -17,7 +17,6 @@ import {
   combinedClassifiedFailure
 } from '../../../shared/source-control/code-host-failure-copy'
 import type { ClassifiedError } from '../../../shared/errors/classified-error'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { githubBodyImageUrls, githubBodyMediaHeaders } from '../attachments/body-image-urls'
 
 const ISSUE_IDS_QUERY = `query($owner: String!, $name: String!, $number: Int!, $duplicateOf: Int!, $withDuplicate: Boolean!) {
@@ -149,7 +148,7 @@ export async function updateIssue(
       }
     } catch (err) {
       // Why: gh exits 0 when the issue is already in the target state, so any failure is real.
-      const stderr = errorMessage(err)
+      const stderr = err instanceof Error ? err.message : String(err)
       errors.push(classifyGhError(stderr))
     } finally {
       release()
@@ -180,7 +179,7 @@ export async function updateIssue(
         // Optional display data cannot turn an accepted edit into a failed write.
       }
     } catch (err) {
-      const stderr = errorMessage(err)
+      const stderr = err instanceof Error ? err.message : String(err)
       errors.push(classifyGhError(stderr))
     } finally {
       release()
@@ -216,7 +215,7 @@ export async function updateIssue(
     try {
       await ghExecFileAsync(editArgs, ghOptions)
     } catch (err) {
-      const stderr = errorMessage(err)
+      const stderr = err instanceof Error ? err.message : String(err)
       errors.push(classifyGhError(stderr))
     } finally {
       release()

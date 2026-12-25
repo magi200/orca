@@ -4,6 +4,7 @@ import {
   antigravityVerificationUrl,
   antigravityVerificationUrlFromLoginOutput,
   GOOGLE_ACCOUNT_VERIFICATION_HELP,
+  isAntigravityVerificationNotice,
   isAntigravityVerificationRequiredText
 } from './antigravity-account-verification'
 
@@ -59,6 +60,16 @@ describe('antigravityVerificationUrl', () => {
     ).toBeNull()
   })
 
+  it('accepts the authuser account index Google appends to the challenge', () => {
+    const reported = `https://accounts.google.com/v3/signin/continue?plt=example&continue=https://developers.google.com/gemini-code-assist/auth/auth_success_gemini&sarp=1&scc=1&flowName=GlifWebSignIn&authuser`
+    expect(
+      antigravityVerificationUrl(
+        `Details: [map[reason:VALIDATION_REQUIRED validation_url:${reported}]]`
+      )
+    ).toBe(reported)
+    expect(antigravityVerificationUrl(`validation_url:${URL}&authuser=1`)).toBe(`${URL}&authuser=1`)
+  })
+
   it('falls back to Google Account Help when the frame lacks a trusted challenge or is truncated', () => {
     expect(
       antigravityVerificationTarget({
@@ -88,6 +99,15 @@ describe('antigravityVerificationUrl', () => {
       href: GOOGLE_ACCOUNT_VERIFICATION_HELP,
       host: 'support.google.com'
     })
+  })
+
+  it('matches only short standalone verification notices', () => {
+    expect(isAntigravityVerificationNotice('⚠ Verification Required')).toBe(true)
+    expect(isAntigravityVerificationNotice('\n\u26a0\ufe0f Verification Required\n')).toBe(true)
+    expect(isAntigravityVerificationNotice('⚠ Verification Required happens when locked.')).toBe(
+      false
+    )
+    expect(isAntigravityVerificationNotice(`⚠ Verification Required${' '.repeat(300)}`)).toBe(false)
   })
 
   it('extracts only trusted Google verification URLs from agy login output', () => {

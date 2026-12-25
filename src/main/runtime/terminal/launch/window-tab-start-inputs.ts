@@ -1,4 +1,4 @@
-// A window tab's agent launch and startup draft, run by main as its pane would.
+// Layout-owner build: a window tab's agent launch and startup draft, run by main as its pane would.
 import {
   beginPaneAgentLaunch,
   endPaneAgentLaunch,
@@ -26,7 +26,6 @@ import type {
   WindowTabCreateRefusal,
   WindowTabCreateReply
 } from '../../../../shared/rpc-contract/terminal/window-tab-start-params'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type WindowTabStartInputs = {
   /** The pane's own `agent.launch` request, as its pty:spawn carries it. */
@@ -83,7 +82,7 @@ export async function windowTabCreateReply(
     if (error instanceof WindowTabCreateRefusedError) {
       return { refused: error.code }
     }
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     if (message === 'host_not_owned') {
       throw error
     }

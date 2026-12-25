@@ -1,9 +1,7 @@
 import { AiVaultChatForkSourceSchema } from '../../../../../../shared/ai-vault/contracts/ai-vault-chat-fork-contract'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 
-import { withTimeout } from '../../../../../../shared/concurrency/promise-timeout-fallback'
 import {
-  AI_VAULT_COPY_COMMAND_TIMEOUT_MS,
   type AiVaultPrepareSessionResumeArgs,
   type AiVaultPrepareChatForkArgs,
   type AiVaultPrepareSessionResumeRequest,
@@ -15,7 +13,6 @@ import {
 } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import {
   LOCAL_EXECUTION_HOST_ID,
-  isLocalExecutionHost,
   parseExecutionHostId,
   parseRoutableExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
@@ -30,48 +27,15 @@ import { agentForksThroughChat } from '../../../../../../shared/agent-launch/sta
 import { translate } from '@/i18n/i18n'
 
 export function prepareAiVaultSessionForResume(session: AiVaultSession): Promise<AiVaultSession> {
-  const followSelectedAccount =
-    session.agent === 'codex' &&
-    session.codexHome === null &&
-    isLocalExecutionHost(session.executionHostId)
-  return session.structuredSession ||
-    !(followSelectedAccount || aiVaultSessionNeedsResumePreparation(session))
+  return session.structuredSession || !aiVaultSessionNeedsResumePreparation(session)
     ? Promise.resolve(session)
-    : prepareAiVaultSessionHome(session, { followSelectedAccount })
-}
-
-export async function prepareAiVaultSessionForCopy(
-  session: AiVaultSession,
-  commandOverride?: string | null
-): Promise<AiVaultSession> {
-  if (session.agent !== 'opencode2' || commandOverride?.trim()) {
-    return prepareAiVaultSessionForResume(session)
-  }
-  const host = parseRoutableExecutionHostId(session.executionHostId)
-  if (!host || host.kind === 'ssh') {
-    return session
-  }
-  // Offline and older hosts still have a copyable command from the scanner.
-  const result = await withTimeout(
-    window.api.aiVault
-      .prepareSessionResume({
-        agent: session.agent,
-        filePath: session.filePath,
-        executionHostId: session.executionHostId,
-        hostPairingRevision: session.hostPairingRevision,
-        copyCommandOnly: true
-      })
-      .then((response) => aiVaultTerminalResumeResult(session, response)),
-    AI_VAULT_COPY_COMMAND_TIMEOUT_MS,
-    { useRealCodexHome: false }
-  )
-  return aiVaultSessionAfterResumePreparation(session, result)
+    : prepareAiVaultSessionHome(session, false)
 }
 
 export function prepareAiVaultSessionForTerminalResume(
   session: AiVaultSession
 ): Promise<AiVaultSession> {
-  return prepareAiVaultSessionHome(session, { terminalResume: true })
+  return prepareAiVaultSessionHome(session, false, true)
 }
 
 export function prepareAiVaultSessionResumeRequest(
@@ -148,7 +112,7 @@ export async function prepareAiVaultSessionForFork(
   }
   if (!agentForksThroughChat(session.agent)) {
     return {
-      session: await prepareAiVaultSessionHome(session, { fork: true, request }),
+      session: await prepareAiVaultSessionHome(session, true, false, request),
       copied: false
     }
   }
@@ -176,21 +140,15 @@ export async function prepareAiVaultSessionForFork(
 export function aiVaultCliForkHostTooOldMessage(): string {
   return translate(
     'auto.components.right.sidebar.AiVaultPanel.resumeInNewCliHostTooOld',
-    'Update OrcaVIP on the host that runs this chat to resume it in a new CLI.'
+    'Update Orca on the host that runs this chat to resume it in a new CLI.'
   )
 }
 
 async function prepareAiVaultSessionHome(
   session: AiVaultSession,
-  {
-    fork,
-    followSelectedAccount,
-    terminalResume,
-    request = (args) => window.api.aiVault.prepareSessionResume(args)
-  }: Pick<AiVaultPrepareSessionResumeArgs, 'fork' | 'followSelectedAccount'> & {
-    terminalResume?: boolean
-    request?: ForkPreparationRequest
-  }
+  fork: boolean,
+  terminalResume = false,
+  request: ForkPreparationRequest = (args) => window.api.aiVault.prepareSessionResume(args)
 ): Promise<AiVaultSession> {
   if (fork && !aiVaultSessionNeedsResumePreparation(session)) {
     return session
@@ -201,8 +159,7 @@ async function prepareAiVaultSessionHome(
     filePath: session.filePath,
     codexHome: session.codexHome,
     executionHostId: session.executionHostId,
-    ...(fork ? { fork: true } : {}),
-    ...(followSelectedAccount ? { followSelectedAccount: true } : {})
+    ...(fork ? { fork: true } : {})
   }
   const result = await (terminalResume ? prepareAiVaultTerminalResumeRequest(args) : request(args))
   return aiVaultSessionAfterResumePreparation(session, result)

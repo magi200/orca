@@ -108,8 +108,7 @@ async function publishSnapshot(
   const mountRequested =
     needsRendererScreen &&
     !rendererReady &&
-    (rendererMountRequestedBeforePty ||
-      runtime.rendererTerminalSerializer.requestTabMount(params.terminal))
+    (rendererMountRequestedBeforePty || runtime.requestRendererTerminalTabMount(params.terminal))
   if (mountRequested) {
     const rendererReadyPromise = startRendererMountWait(args, state)
     let deadlineTimer: ReturnType<typeof setTimeout> | null = null
@@ -158,7 +157,7 @@ async function publishSnapshot(
           const seq = item.meta?.seq
           return output && typeof seq === 'number' ? [{ data: output.data, seq }] : []
         })
-        runtime.headlessTerminalRecovery.replaceFromRendererSnapshot(
+        runtime.replaceHeadlessTerminalFromRendererSnapshotForRecovery(
           ptyId,
           stableRendererSnapshot,
           trailingOutput
@@ -195,7 +194,7 @@ async function publishSnapshot(
   }
   const size = runtime.getTerminalSize(ptyId)
   state.displayMode = runtime.getMobileDisplayMode(ptyId)
-  // Layout seq is the mobile stale-event high-water; undefined is fail-open.
+  // Layout seq is the mobile stale-event high-water; undefined is fail-open (docs/mobile-terminal-layout-state-machine.md).
   const layoutSeq = runtime.getLayout(ptyId)?.seq
   // Only output offsets cover buffered bytes; layout versions use a separate domain.
   let snapshotOutputSeq = serialized?.seq

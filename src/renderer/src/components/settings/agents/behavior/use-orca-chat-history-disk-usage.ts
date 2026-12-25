@@ -4,7 +4,7 @@ import {
   runtimeTargetEnvironmentId,
   runtimeTargetForOwnerEnvironment
 } from '@/runtime/rpc/targets/runtime-client-target'
-import { onWorkspaceCleanupRunFinished } from '@/runtime/workspace-cleanup/workspace-cleanup-run-finished-window-event'
+import { onWorkspaceCleanupRunFinished } from '@/components/workspace-cleanup/events/workspace-cleanup-run-finished-window-event'
 import {
   getWindowParkVisible,
   subscribeWindowParkVisibility
@@ -14,7 +14,7 @@ import type { OrcaChatHistoryDiskUsage } from '../../../../../../shared/workspac
 
 const DISK_USAGE_TIMEOUT_MS = 10_000
 
-/** What the host's OrcaVIP chat history takes; null until read, or when the host can't say. */
+/** What the host's Orca chat history takes; null until read, or when the host can't say. */
 export function useOrcaChatHistoryDiskUsage(
   owner: RuntimeClientTarget,
   /** False while settings search hides the row: skips the RPC until visible. */
@@ -51,9 +51,12 @@ export function useOrcaChatHistoryDiskUsage(
     }
     const target = runtimeTargetForOwnerEnvironment(environmentId)
     let current = true
-    void callRuntimeRpc(target, 'workspaceCleanup.orcaChatHistoryDiskUsage', undefined, {
-      timeoutMs: DISK_USAGE_TIMEOUT_MS
-    }).then(
+    void callRuntimeRpc<OrcaChatHistoryDiskUsage>(
+      target,
+      'workspaceCleanup.orcaChatHistoryDiskUsage',
+      undefined,
+      { timeoutMs: DISK_USAGE_TIMEOUT_MS }
+    ).then(
       (usage) => {
         if (current) {
           setState({ ownerKey, revision, usage })

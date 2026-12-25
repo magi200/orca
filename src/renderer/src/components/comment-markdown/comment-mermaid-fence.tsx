@@ -2,9 +2,7 @@ import React from 'react'
 import CommentMermaidBlock from './CommentMermaidBlock'
 
 export function isMermaidFence(className: string | undefined): boolean {
-  const label = className ?? ''
-  // Capitals count only as the whole label, so no new suffixed label becomes a diagram.
-  return /\blanguage-mermaid\b/.test(label) || /^language-mermaid(?:\s|$)/i.test(label)
+  return /\blanguage-mermaid\b/.test(className ?? '')
 }
 
 export function renderMermaidFence(

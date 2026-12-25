@@ -59,3 +59,7 @@ export function runningWhenListedNone(
     ? listRunningWslDistrosViaConsole(registered, timeoutMs)
     : Promise.resolve([])
 }
+
+export function resetWslListOutputLost(): void {
+  listOutputLost = false
+}

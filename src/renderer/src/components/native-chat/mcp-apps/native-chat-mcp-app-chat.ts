@@ -10,7 +10,6 @@ import {
 import { completeNativeChatStructuredUserAction } from '../composer/submit/native-chat-structured-user-action'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 export type NativeChatMcpAppChat = {
   /** Sends text as the person's next message, queued as the composer would; false when nothing was taken. */
@@ -23,11 +22,15 @@ export const NativeChatMcpAppChatContext = createContext<NativeChatMcpAppChat | 
 
 // Chats showing paired-server permission cards, which are not the journal's prompts.
 const askingChats = new Map<string, number>()
-const askListeners = createListenerSet()
+const askListeners = new Set<() => void>()
+const subscribeAsks = (listener: () => void) => {
+  askListeners.add(listener)
+  return () => askListeners.delete(listener)
+}
 const countAsks = (sessionId: string, by: number): void => {
   const count = (askingChats.get(sessionId) ?? 0) + by
   void (count > 0 ? askingChats.set(sessionId, count) : askingChats.delete(sessionId))
-  askListeners.notify()
+  askListeners.forEach((listener) => listener())
 }
 
 /** While `showing`, the chat asks the person something a full-screen app would cover. */
@@ -49,7 +52,7 @@ export function useNativeChatMcpAppChat(
   sessionId: string | null
 ): NativeChatMcpAppChat | null {
   const asks = useSyncExternalStore(
-    askListeners.subscribe,
+    subscribeAsks,
     () => sessionId !== null && askingChats.has(sessionId)
   )
   const latest = useRef({ transport, agent })

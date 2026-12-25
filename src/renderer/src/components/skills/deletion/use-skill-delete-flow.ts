@@ -3,7 +3,6 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { useLatestHandler } from '@/lib/use-latest-handler'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type {
   SkillDeletePlan,
@@ -29,7 +28,7 @@ import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../
 export type SkillDeleteFlow = {
   /** False while the target is unresolved or the host predates the capability. */
   supported: boolean
-  /** Distinguish unresolved-target and missing-capability causes; null while checking or when deletion is available. */
+  /** Distinguish unresolved-target and missing-capability causes; null means deletion is available. */
   unsupportedReason: string | null
   running: boolean
   result: SkillDeleteResult | null
@@ -63,13 +62,7 @@ export function useSkillDeleteFlow(
     'checking' | 'supported' | 'unsupported' | 'unavailable'
   >('checking')
   const [running, setRunning] = useState(false)
-  const [targetResult, setTargetResult] = useState<{
-    runtimeTarget: RuntimeClientTarget
-    result: SkillDeleteResult
-  } | null>(null)
-  const isSelectedTarget = useLatestHandler(
-    (target: RuntimeClientTarget) => target === runtimeTarget
-  )
+  const [result, setResult] = useState<SkillDeleteResult | null>(null)
 
   useEffect(() => {
     let current = true
@@ -107,13 +100,10 @@ export function useSkillDeleteFlow(
       setRunning(true)
       try {
         const plan = await previewSkillDeletionOnRuntimeTarget(runtimeTarget, request)
-        if (!isSelectedTarget(runtimeTarget)) {
-          return false
-        }
         const actionable = plan.skills.filter((skill) => !skill.blocked)
         if (actionable.length === 0) {
           // Persist blocked reasons instead of offering destructive confirmation for a plan that removes nothing.
-          setTargetResult({ runtimeTarget, result: blockedOnlyResult(plan) })
+          setResult(blockedOnlyResult(plan))
           toast.error(skillDeleteNothingToDoLabel(plan.skills.length))
           return false
         }
@@ -143,7 +133,7 @@ export function useSkillDeleteFlow(
           confirmLabel: translate('common.delete', 'Delete'),
           confirmVariant: 'destructive'
         })
-        if (!confirmed || !isSelectedTarget(runtimeTarget)) {
+        if (!confirmed) {
           return false
         }
         const outcome = await deleteSkillsOnRuntimeTarget(runtimeTarget, request)
@@ -154,10 +144,8 @@ export function useSkillDeleteFlow(
         if (deleted > 0) {
           toast.success(skillDeletedToast(deleted))
         }
-        if (isSelectedTarget(runtimeTarget)) {
-          setTargetResult({ runtimeTarget, result: outcome })
-          onDeleted(outcome)
-        }
+        setResult(outcome)
+        onDeleted(outcome)
         return true
       } catch (error) {
         toast.error(
@@ -171,18 +159,16 @@ export function useSkillDeleteFlow(
         }
       }
     },
-    [confirm, hostLabel, isSelectedTarget, mountedRef, onDeleted, runtimeTarget]
+    [confirm, hostLabel, mountedRef, onDeleted, runtimeTarget]
   )
 
   return {
     supported: capability === 'supported',
     unsupportedReason:
-      capability === 'supported' || capability === 'checking'
-        ? null
-        : unsupportedReason(runtimeTarget, capability),
+      capability === 'supported' ? null : unsupportedReason(runtimeTarget, capability),
     running,
-    result: targetResult?.runtimeTarget === runtimeTarget ? targetResult.result : null,
-    dismissResult: useCallback(() => setTargetResult(null), []),
+    result,
+    dismissResult: useCallback(() => setResult(null), []),
     reprobe: useCallback(() => setProbeGeneration((generation) => generation + 1), []),
     requestDelete
   }
@@ -204,7 +190,7 @@ function blockedOnlyResult(plan: SkillDeletePlan): SkillDeleteResult {
 
 function unsupportedReason(
   runtimeTarget: RuntimeClientTarget | null,
-  capability: 'unsupported' | 'unavailable'
+  capability: 'checking' | 'supported' | 'unsupported' | 'unavailable'
 ): string {
   // Keep wire error constants separate from the translated explanation shown in this panel.
   if (capability === 'unavailable') {
@@ -216,7 +202,7 @@ function unsupportedReason(
   return runtimeTarget
     ? translate(
         'auto.components.skills.SkillDelete.hostUpdateRequired',
-        'Update OrcaVIP on the selected machine to delete skills.'
+        'Update Orca on the selected machine to delete skills.'
       )
     : translate(
         'auto.components.skills.SkillDelete.hostUnresolved',

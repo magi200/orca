@@ -10,7 +10,6 @@ import {
   type OwnershipAgentLaunchRequest,
   type OwnershipAgentLaunchResult
 } from '../../../shared/window-ownership/window-ownership-contracts'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export const DEFAULT_LAUNCH_READY_TIMEOUT_MS = 10_000
 export const DEFAULT_LAUNCH_DELIVERY_TIMEOUT_MS = 15_000
@@ -158,7 +157,7 @@ export function createWorkspaceAgentLaunchRouter(
           }
         } catch (error) {
           lastCode = 'owner_unavailable'
-          lastMessage = errorMessage(error)
+          lastMessage = error instanceof Error ? error.message : String(error)
           return { ok: false, code: lastCode, windowKey: ownerKey, message: lastMessage }
         }
       }

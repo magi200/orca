@@ -48,7 +48,6 @@ export function sessionCaller(address: string): OrchestrationSessionCaller {
  *  (unreachable), whether the server can send asks and a ready connection exists, and the pulls. */
 type RigState = {
   pairing: string
-  deviceId: string
   statusFailures: number
   offline: boolean
   refused: number
@@ -65,7 +64,6 @@ type RigState = {
 function freshState(): RigState {
   return {
     pairing: 'fingerprint_a',
-    deviceId: 'device_a',
     statusFailures: 0,
     offline: false,
     refused: 0,
@@ -187,7 +185,7 @@ export function usePairedServerRig() {
         },
         {
           authenticatedCallerFingerprint: state.pairing,
-          pairedDeviceId: state.deviceId,
+          pairedDeviceId: 'device_a',
           clientKind: 'runtime'
         }
       )

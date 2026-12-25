@@ -43,9 +43,9 @@ export class AcpStructuredOptions {
   // A control without refreshed options leaves the prior current values unproven.
   private readonly unobservedCurrent = new Set<string>()
   writeRevision = 0
-  /** OrcaVIP's own writes in flight; config changes outside them are the agent's own. */
+  /** Orca's own writes in flight; config changes outside them are the agent's own. */
   writing = 0
-  /** While OrcaVIP's hidden model command runs, its reply belongs to it, never to the chat. */
+  /** While Orca's hidden model command runs, its reply belongs to it, never to the chat. */
   commandReply: string | null = null
   // What a launch-line or model-command selection resolved to. The agent never echoes the raw
   // selector, so a concrete change away from this retires it; ordinary control proof never does.
@@ -94,7 +94,7 @@ export class AcpStructuredOptions {
     this.configOptions = response.configOptions ?? []
     this.models = response.models ?? null
     this.resolvesConfig = origin === 'new'
-    this.needsModelPin = this.dialect.pinInitialModel === true
+    this.needsModelPin = this.resolvesConfig && this.dialect.pinInitialModel === true
     this.appliedInput.clear()
     this.unobservedCurrent.clear()
     this.selectorProof = null
@@ -120,16 +120,13 @@ export class AcpStructuredOptions {
     }
   }
 
-  private needsModelWrite = (): boolean =>
-    this.needsModelPin || this.dialect.requiresModelWrite === true
-
   matchesNativeRestoredOption(key: 'model' | 'effort', value: string): boolean {
     if (
       !value ||
       this.resolvesConfig ||
       this.picked.has(key) ||
       this.unobservedCurrent.has(key) ||
-      (key === 'model' && this.needsModelWrite())
+      (key === 'model' && this.dialect.requiresModelWrite)
     ) {
       return false
     }
@@ -149,9 +146,10 @@ export class AcpStructuredOptions {
   }
 
   adoptSatisfiedWrite(key: string, value: string, write: menu.AcpOptionWrite): boolean {
+    const needsModelWrite = this.needsModelPin || this.dialect.requiresModelWrite
     if (
       key === 'interactionMode' ||
-      (key === 'model' && this.needsModelWrite() && this.appliedInput.get(key) !== value) ||
+      (key === 'model' && needsModelWrite && this.appliedInput.get(key) !== value) ||
       write.method !== 'config' ||
       this.writing > 0 ||
       this.unsettled.size > 0 ||
@@ -276,10 +274,7 @@ export class AcpStructuredOptions {
   write = (key: string, value: string): menu.AcpOptionWrite | null =>
     menu.resolveAcpOptionWrite(this.dialect, this.configOptions, this.models, key, value)
 
-  groupedSelection = (model: string, effort?: string) =>
-    menu.acpGroupedSelection(this.dialect, this.configOptions, this.models, model, effort)
-
-  /** Unrunnable Plan is refused, unrunnable Build skipped; only OrcaVIP's confirmed write proves the mode. */
+  /** Unrunnable Plan is refused, unrunnable Build skipped; only Orca's confirmed write proves the mode. */
   needsInteractionMode(value: string): boolean {
     const write = this.write('interactionMode', value)
     return write?.method === 'config'

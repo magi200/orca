@@ -4,7 +4,6 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, KeyRound, Monitor } from 'luci
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
-import { unpricedCostLabel } from '@/components/stats/unpriced-cost-label'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
 import { isRowActivationKey } from '@/lib/list-interaction/list-row-interaction'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
@@ -137,8 +136,9 @@ export function AutomationRunDetailsPage({
   }, [])
 
   const usage = run.usage?.status === 'known' ? run.usage : null
+  const cost = usage?.estimatedCostUsd
   const tokens = usage?.totalTokens
-  const hasCost = usage?.estimatedCostUsd != null
+  const hasCost = cost != null
   const hasTokens = tokens != null
   const triggerLabel =
     run.trigger === 'manual'
@@ -286,14 +286,10 @@ export function AutomationRunDetailsPage({
             </span>
             {hasCost ? (
               <>
-                <span className={cn(!usage?.hasUnpricedModels && 'whitespace-nowrap')}>
-                  {unpricedCostLabel(
-                    t('auto.components.automations.usage.spent', '{{spend}} spent', {
-                      spend: formatAutomationCost(usage, t)
-                    }),
-                    usage,
-                    t
-                  )}
+                <span className="whitespace-nowrap">
+                  {t('auto.components.automations.usage.spent', '{{spend}} spent', {
+                    spend: formatAutomationCost(cost, t)
+                  })}
                 </span>
                 {hasTokens ? dot : null}
               </>

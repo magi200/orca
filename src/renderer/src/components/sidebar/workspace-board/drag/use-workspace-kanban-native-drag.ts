@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import '../../workspace-status/presentation/workspace-status'
 import {
   hasWorkspaceDragData,
   readWorkspaceDragDataIds

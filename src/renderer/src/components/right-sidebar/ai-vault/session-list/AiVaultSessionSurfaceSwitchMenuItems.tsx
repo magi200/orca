@@ -6,18 +6,20 @@ import { useTranslate } from '@/i18n/use-translate'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { ResumeInNewCliTooltipText } from '../session-actions/ai-vault-session-cli-fork-copy'
 
-/** History resumes a saved conversation; an open chat's controls copy it. */
+/** History opens a new tab; active-tab controls switch surfaces. */
 export function AiVaultSessionSurfaceSwitchMenuItems({
   action,
   menuKind,
   tooltipSide,
+  chatPending,
   onResumeInNewChat,
   onResumeInNewCli,
   cliPending = false
 }: {
-  action: 'resume' | 'copy'
+  action: 'resume' | 'switch'
   menuKind: 'dropdown' | 'context'
   tooltipSide: 'left' | 'right'
+  chatPending?: boolean
   onResumeInNewChat?: (event: Event) => void
   onResumeInNewCli?: (event: Event) => void
   cliPending?: boolean
@@ -27,12 +29,18 @@ export function AiVaultSessionSurfaceSwitchMenuItems({
   return (
     <>
       {onResumeInNewChat ? (
-        <Item onSelect={onResumeInNewChat}>
+        <Item
+          onSelect={onResumeInNewChat}
+          disabled={chatPending}
+          aria-busy={chatPending || undefined}
+        >
           <MessagesSquare className="size-3.5" />
-          {t(
-            'auto.components.right.sidebar.AiVaultSessionRow.resumeInNewNativeChat',
-            'Resume in New Chat'
-          )}
+          {action === 'resume'
+            ? t(
+                'auto.components.right.sidebar.AiVaultSessionRow.resumeInNewNativeChat',
+                'Resume in New Chat'
+              )
+            : t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in chat')}
         </Item>
       ) : null}
       {onResumeInNewCli ? (
@@ -50,8 +58,8 @@ export function AiVaultSessionSurfaceSwitchMenuItems({
                     'Resume in New Terminal'
                   )
                 : t(
-                    'components.tab.bar.SortableTabContextMenu.openTerminalCopy',
-                    'Open a copy in terminal'
+                    'components.tab.bar.SortableTabContextMenu.switchToTerminalView',
+                    'Continue in terminal'
                   )}
             </Item>
           </TooltipTrigger>

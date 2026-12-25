@@ -14,7 +14,6 @@ export type ChecksPanelCheckAndReviewActionsInput = Pick<
   | 'suppressedGitHubPR'
   | 'pr'
   | 'prCacheKey'
-  | 'reviewActionKey'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -30,6 +29,7 @@ export type ChecksPanelCheckAndReviewActionsInput = Pick<
     | 'fetchPRForBranch'
     | 'gitLabPipelineCheck'
     | 'gitLabProjectRefRef'
+    | 'isFixingChecksWithAI'
     | 'localExecutionScope'
     | 'openModal'
     | 'panelContextKey'
@@ -43,6 +43,7 @@ export type ChecksPanelCheckAndReviewActionsInput = Pick<
     | 'setComments'
     | 'setCommentsError'
     | 'setCommentsLoading'
+    | 'setIsFixingChecksWithAI'
     | 'updateWorktreeMeta'
   > &
   Pick<ChecksPanelComposerState, 'isCurrentAsyncResult' | 'stateRequestKey'> &

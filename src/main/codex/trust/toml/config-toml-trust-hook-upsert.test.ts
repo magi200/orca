@@ -43,7 +43,7 @@ afterEach(() => {
 })
 
 describe('upsertHookTrustEntries', () => {
-  it('keeps a save that lands after OrcaVIP read the config and adds the approval on top of it', () => {
+  it('keeps a save that lands after Orca read the config and adds the approval on top of it', () => {
     writeFileSync(configPath, 'model = "a"\n', 'utf-8')
     beforePublish.run = (path) => writeFileSync(path, 'model = "b"\n', 'utf-8')
 
@@ -114,10 +114,10 @@ describe('upsertHookTrustEntries', () => {
   })
 
   it('collapses duplicate blocks for the same hook key while preserving unrelated hook state', () => {
-    const sourcePath = 'C:\\Users\\me\\AppData\\Roaming\\orcavip\\codex-runtime-home\\home\\hooks.json'
+    const sourcePath = 'C:\\Users\\me\\AppData\\Roaming\\orca\\codex-runtime-home\\home\\hooks.json'
     const key = `${sourcePath}:session_start:0:0`
     const unrelatedSourcePath =
-      'C:\\Users\\me\\AppData\\Roaming\\orcavip\\codex-runtime-home\\home\\hooks.json'
+      'C:\\Users\\me\\AppData\\Roaming\\orca\\codex-runtime-home\\home\\hooks.json'
     const unrelatedKey = `${unrelatedSourcePath}:stop:0:0`
     const original = [
       `[hooks.state."${escapeTomlString(key)}"]`,
@@ -253,6 +253,29 @@ describe('upsertHookTrustEntries batch order', () => {
     handlerIndex: 0,
     command: 'echo',
     trustedHash
+  })
+
+  it('appends a missing entry before replacing the block that ended the file', () => {
+    writeFileSync(
+      configPath,
+      '[hooks.state."/x/hooks.json:pre_tool_use:0:0"]\nenabled = true\ntrusted_hash = "OLD"\n',
+      'utf-8'
+    )
+
+    upsertHookTrustEntries(configPath, [entry('stop', 'B'), entry('pre_tool_use', 'A')])
+
+    expect(readFileSync(configPath, 'utf-8')).toBe(
+      [
+        '[hooks.state."/x/hooks.json:pre_tool_use:0:0"]',
+        'enabled = true',
+        'trusted_hash = "A"',
+        '',
+        '[hooks.state."/x/hooks.json:stop:0:0"]',
+        'enabled = true',
+        'trusted_hash = "B"',
+        ''
+      ].join('\n')
+    )
   })
 
   it('keeps text appended inside an unterminated multiline value owned by the open block', () => {

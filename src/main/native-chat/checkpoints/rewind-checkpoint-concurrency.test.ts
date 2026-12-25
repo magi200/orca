@@ -5,8 +5,8 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Database from '../../sqlite/sync-database'
-import { migrateJournalDomainSchema } from '../agent-session-journal/database/journal-domain-schema'
-import { readJournalSqlDatabase } from '../agent-session-journal/chat-reads/journal-sql-database-read'
+import { migrateJournalDomainSchema } from '../agent-session-journal/journal-domain-schema'
+import { readJournalSqlDatabase } from '../agent-session-journal/journal-sql-database-read'
 import { applyJournalWriterEffect } from '../agent-session-journal/journal-writer-effects'
 import {
   ACTIVE_RESTORE_SCOPE_TIMEOUT_MS,
@@ -262,7 +262,7 @@ describe('RewindCheckpointService restore concurrency fence (STA-23198)', () => 
        VALUES (?, ?, ?, ?, NULL, NULL, 'ready', ?)`
     )
     for (let i = 0; i < ADMISSION_CAP_ROWS_PER_SESSION; i++) {
-      insertRow.run('sess-capped', `orca:send:c-${i}`, `refs/orcavip/checkpoints/c/${i}`, repo, clock)
+      insertRow.run('sess-capped', `orca:send:c-${i}`, `refs/orca/checkpoints/c/${i}`, repo, clock)
     }
 
     vi.useFakeTimers()

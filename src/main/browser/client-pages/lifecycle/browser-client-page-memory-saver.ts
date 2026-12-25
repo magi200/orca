@@ -23,6 +23,7 @@ import {
   createFallbackReopen,
   recreateFreedBrowserClientPage,
   settleFreedPageCommand,
+  startFreedPageReopen,
   type BrowserClientPageMemorySaverHost,
   type WakeEntry
 } from './browser-client-page-freed-operations'
@@ -32,7 +33,6 @@ import {
   resolveWakePlan,
   startTrackedWakeEntry
 } from './browser-client-page-relocation'
-import { startFreedPageReopen } from './browser-client-page-reopen'
 import type { BrowserClientRetainedPage } from './browser-client-page-retained-state'
 
 /**
@@ -294,9 +294,7 @@ export class BrowserClientPageMemorySaver implements BrowserClientPageMemoryOwne
       freedPages: this.freed,
       authority: this.host.authority(),
       signal: AbortSignal.any([this.lifetime.signal, this.wakeEpoch.signal]),
-      targetRendererWebContentsId,
-      // A command that brings its own address needs the usual blank document to run in.
-      restoresHistory: entry.needsReopen && freed.history !== undefined
+      targetRendererWebContentsId
     })
     entry.published = { page, freed }
     if (entry.needsReopen && !entry.reopened) {

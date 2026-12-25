@@ -5,7 +5,10 @@ import { getDefaultPersistedState } from '../../../shared/orca-profiles/constant
 import type { Repo } from '../../../shared/repository/repo-types'
 import { composeWorktreeHostIdentity } from '../../../shared/worktree/host-qualified-identity'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
-import { loadNoWslMoves } from '../__fixtures__/wsl-mover/wsl-moved-chat-record-seeding'
+import {
+  loadNoWslMoves,
+  seedRecordedWslMove
+} from '../__fixtures__/wsl-mover/wsl-moved-chat-record-seeding'
 import { markWslMovedChatRecordUnreadable } from '../moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import {
   findDeletedStaleWorktreeMeta,
@@ -89,6 +92,13 @@ describe('findDeletedStaleWorktreeMeta and moved WSL repos', () => {
     state.worktreeMeta[`${repoId}::${missing}`] = idleMeta()
     return state
   }
+
+  it('keeps a recorded moved repo row-less checkout metadata', async () => {
+    cleanups.push((await seedRecordedWslMove()).cleanup)
+
+    expect(await findDeletedStaleWorktreeMeta(orphanState('repo-1'), NOW)).toEqual([])
+    expect(await findDeletedStaleWorktreeMeta(orphanState('other'), NOW)).toHaveLength(1)
+  })
 
   it('keeps row-less checkout metadata while the moved-chat record is unreadable', async () => {
     cleanups.push(loadNoWslMoves())

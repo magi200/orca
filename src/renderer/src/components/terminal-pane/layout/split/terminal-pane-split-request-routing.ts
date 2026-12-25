@@ -1,6 +1,5 @@
 import { SPLIT_TERMINAL_PANE_EVENT, type SplitTerminalPaneDetail } from '@/constants/terminal'
 import { BACKGROUND_WORKTREE_MEASURE_WINDOW_MS } from '../../../terminal/workspace-mounting/background-terminal-worktree-visibility'
-import { createListenerSet } from '../../../../../../shared/collections/listener-set'
 
 // Why 32: ordinary use has one request; the cap tolerates automation bursts without letting a stalled renderer retain unbounded commands or mount leases.
 export const TERMINAL_PANE_SPLIT_QUEUE_CAPACITY = 32
@@ -16,7 +15,7 @@ const queuedRequests: SplitTerminalPaneDetail[] = []
 const splitMountLeasesByTarget = new Map<string, SplitMountLease>()
 /** Mounts held open until their holder releases them; bounded by the work in flight that holds them. */
 const mountHoldsByTarget = new Map<string, { tabId: string; worktreeId: string; count: number }>()
-const splitMountLeaseListeners = createListenerSet()
+const splitMountLeaseListeners = new Set<() => void>()
 let splitMountLeaseTabIds: ReadonlySet<string> = new Set()
 
 function notifySplitMountLeaseChange(): void {
@@ -24,7 +23,9 @@ function notifySplitMountLeaseChange(): void {
     ...[...splitMountLeasesByTarget.values()].map((lease) => lease.tabId),
     ...[...mountHoldsByTarget.values()].map((hold) => hold.tabId)
   ])
-  splitMountLeaseListeners.notify()
+  for (const listener of splitMountLeaseListeners) {
+    listener()
+  }
 }
 
 function splitTargetKey(tabId: string, worktreeId: string | undefined): string {
@@ -156,6 +157,13 @@ export function cancelQueuedTerminalPaneSplitRequests(tabId: string, worktreeId?
   releaseSplitMountLease(tabId, worktreeId)
 }
 
+export function hasTerminalPaneSplitMountLease(tabId: string, worktreeId?: string): boolean {
+  return [...splitMountLeasesByTarget.values(), ...mountHoldsByTarget.values()].some(
+    (lease) =>
+      lease.tabId === tabId && (worktreeId === undefined || lease.worktreeId === worktreeId)
+  )
+}
+
 export function hasAnyTerminalPaneSplitMountLeaseForWorktree(worktreeId: string): boolean {
   if (splitMountLeasesByTarget.size === 0 && mountHoldsByTarget.size === 0) {
     return false
@@ -173,7 +181,10 @@ export function hasAnyTerminalPaneSplitMountLeaseForWorktree(worktreeId: string)
   return false
 }
 
-export const subscribeTerminalPaneSplitMountLeases = splitMountLeaseListeners.subscribe
+export function subscribeTerminalPaneSplitMountLeases(listener: () => void): () => void {
+  splitMountLeaseListeners.add(listener)
+  return () => splitMountLeaseListeners.delete(listener)
+}
 
 export function getTerminalPaneSplitMountLeaseTabIds(): ReadonlySet<string> {
   return splitMountLeaseTabIds

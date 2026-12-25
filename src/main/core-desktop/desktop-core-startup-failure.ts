@@ -15,7 +15,6 @@ export async function closeDesktopCoreAfterStartupFailure(
   profile: DesktopCoreProfile
 ): Promise<void> {
   try {
-    core.runtime?.flushBrowserMetadataChanges()
     const checkpoint = core.checkpointProfile(profile.store, () => core.runtime?.flushPaneGrids())
     const removalStopping = worktreeRemovalLifetime.close().then(
       () => true,

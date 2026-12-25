@@ -4,7 +4,6 @@ import type { PreloadApi } from '../../api-types'
 
 export const browserGuestDiscardApi = {
   reportGuestVisibility: (report) => ipcRenderer.send('browser:reportGuestVisibility', report),
-  reportGuestReadFavicon: (report) => ipcRenderer.send('browser:reportGuestReadFavicon', report),
   refuseGuestIdleDiscard: (request) => ipcRenderer.send('browser:refuseGuestIdleDiscard', request),
   onGuestIdleDiscardDue: (callback): (() => void) => {
     const listener = (

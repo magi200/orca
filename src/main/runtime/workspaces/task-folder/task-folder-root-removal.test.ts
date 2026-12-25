@@ -28,9 +28,17 @@ async function taskRootWithSetupRunner(): Promise<{ root: string; manifest: stri
 }
 
 describe('finalizeTaskFolderRootRemoval', () => {
-  it('keeps files in .orcavip/ that OrcaVIP did not write, and never follows a linked runner dir', async () => {
+  it('removes a root whose .orca/ holds only the setup runners Orca wrote', async () => {
     const { root, manifest } = await taskRootWithSetupRunner()
-    const orcaDir = path.join(root, '.orcavip')
+
+    await finalizeTaskFolderRootRemoval(await assertRealTaskFolderRoot(root), root, manifest)
+
+    await expect(fs.lstat(root)).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
+  it('keeps files in .orca/ that Orca did not write, and never follows a linked runner dir', async () => {
+    const { root, manifest } = await taskRootWithSetupRunner()
+    const orcaDir = path.join(root, '.orca')
     const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-task-root-outside-'))
     tempDirs.push(outside)
     await fs.writeFile(path.join(outside, 'keep.txt'), 'outside')

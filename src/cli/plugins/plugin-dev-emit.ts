@@ -2,7 +2,6 @@ import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { printPluginResult, requirePluginPathArg } from './plugin-cli-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { callPlugins, devTargetParams, stringFlag } from './plugin-runtime'
-import { errorMessage } from '../../shared/errors/error-message'
 
 export type PluginDevEmitReply = {
   pluginKey: string
@@ -25,7 +24,10 @@ export function parseDataFlag(ctx: HandlerContext): unknown {
   try {
     return JSON.parse(raw)
   } catch (error) {
-    throw new RuntimeClientError('invalid_argument', `--data is not JSON: ${errorMessage(error)}`)
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `--data is not JSON: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
 }
 

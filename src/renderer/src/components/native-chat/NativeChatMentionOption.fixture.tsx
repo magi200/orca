@@ -1,6 +1,6 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { WorktreeHostContextBadge } from '@/components/sidebar/workspace-card/host/WorktreeHostContextBadge'
-import { BotAvatarTile } from '../bots/avatars/BotAvatar'
+import { BotAvatarTile } from '../bots/BotAvatar'
 import type { NativeChatRoomMention } from './composer/native-chat-composer-types'
 import { NativeChatMentionOption } from './NativeChatMentionOption'
 
@@ -11,7 +11,7 @@ const icon = (fallback: string) => (
 // This computer's bot, a paired server's (its pill), one on a server that is down (dimmed in place),
 // and a paused one (unpickable).
 const ROWS: NativeChatRoomMention[] = [
-  { name: 'Perf bot', icon: icon('⚡'), detail: 'Owns OrcaVIP performance audits and fixes' },
+  { name: 'Perf bot', icon: icon('⚡'), detail: 'Owns Orca performance audits and fixes' },
   {
     name: 'Bot-Release-Manager',
     icon: icon('🚀'),

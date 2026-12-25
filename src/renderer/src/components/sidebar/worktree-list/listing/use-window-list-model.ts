@@ -14,7 +14,6 @@ import type { SidebarListModel, SidebarListModelArgs } from './sidebar-list-mode
 import { useSidebarExternalWorktreeCards } from './use-external-worktree-cards'
 import { useSidebarHostVisibleScope } from './use-host-visible-scope'
 import { useSidebarSectionRows } from './use-section-rows'
-import { useFolderWorkspaceOrder } from './use-folder-workspace-order'
 import { useSidebarWorktreeSortOrder } from './use-sort-order'
 import { useOrderHeldWhileEngaged, useProjectRecencyHeldWhileEngaged } from './use-order-hold'
 import { getWindowSidebarFilters } from '../controls/sidebar-filter-actions'
@@ -28,24 +27,19 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
     repoMap,
     repos,
     defaultHostId,
-    folderWorkspaces: unsortedFolderWorkspaces,
+    folderWorkspaces,
     projectWindowScope
   } = args
-  const folderWorkspaces = useFolderWorkspaceOrder(unsortedFolderWorkspaces, sortBy)
   const isTabScope = projectWindowScope?.kind === 'tab'
   const skipBotHiddenFilter = shouldSkipBotHiddenFilter(projectWindowScope)
   const effectiveFilterState = useMemo(
     () => getWindowSidebarFilters(filterState, projectWindowScope),
     [filterState, projectWindowScope]
   )
-  const sortOrder = useSidebarWorktreeSortOrder({
-    repoMap,
-    sortBy,
-    groupBy: args.groupBy,
-    workspaceStatuses: args.workspaceStatuses
-  })
-  const sortedIds = useOrderHeldWhileEngaged(sortOrder.sortedIds, sortBy)
-  const doneLaneOrder = useOrderHeldWhileEngaged(sortOrder.doneLaneOrder, sortBy)
+  const sortedIds = useOrderHeldWhileEngaged(
+    useSidebarWorktreeSortOrder({ repoMap, sortBy }),
+    sortBy
+  )
   const {
     visibleWorktrees: rawVisibleWorktrees,
     pairedDeviceIdsByEnvironment,
@@ -136,7 +130,6 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
     pinnedDisplayPolicy: args.pinnedDisplayPolicy,
     defaultHostId,
     worktrees: worktreesForRows,
-    doneLaneOrder,
     repos,
     repoMap,
     worktreeMap: args.worktreeMap,

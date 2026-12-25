@@ -39,7 +39,6 @@ export type WorktreeStartupReadinessHost = {
 
 export type StartupFollowupPromptOptions = {
   signal?: AbortSignal
-  assertContinuation?: () => void
   manualContinuation?: { unconfirmed: () => void }
   agentLaunch?: boolean
   terminalCreation?: TerminalReadinessCreation
@@ -54,13 +53,9 @@ export async function deliverStartupFollowupPrompt(
   { agent, prompt, beforePaste }: WorktreeStartupFollowup,
   options: StartupFollowupPromptOptions = {}
 ): Promise<boolean> {
-  const { signal, assertContinuation, manualContinuation } = options
+  const { signal, assertBeforePromptWrite, manualContinuation } = options
   try {
     assertAgentPromptRequestActive(signal)
-    const write = (id: string, data: string) => {
-      assertContinuation?.()
-      host.write(id, data, 'launch')
-    }
     const ptyId = host.getPtyId(handle)
     // Where no read proves the agent in front (Windows), its process must be seen first: a lone shell's prompt also reads as ready.
     if (ptyId && runtime.launchedAgentHostProvesAgent?.(ptyId) === false) {
@@ -70,6 +65,7 @@ export async function deliverStartupFollowupPrompt(
         )
         return false
       }
+      const write = (id: string, data: string) => host.write(id, data, 'launch')
       // WSL and SSH-to-Windows cannot prove a lone shell either: keep their typed follow-up; agent.launch refused there.
       const typed = !options.agentLaunch && !manualContinuation
       if (typed && runtime.launchedAgentHostProvesShellAlone?.(ptyId) !== true) {
@@ -77,25 +73,28 @@ export async function deliverStartupFollowupPrompt(
           beforePaste,
           ptyId,
           write,
-          beforeWrite: () => options.assertBeforePromptWrite?.(),
+          beforeWrite: () => assertBeforePromptWrite?.(),
           signal
         })
         assertAgentPromptRequestActive(signal)
-        options.assertBeforePromptWrite?.()
-        write(ptyId, `${prompt}\r`)
+        assertBeforePromptWrite?.()
+        host.write(ptyId, `${prompt}\r`, 'launch')
         return true
       }
     }
     return await deliverTerminalAgentLaunchPrompt({
-      ...options,
       runtime,
       handle,
       agent,
       freshLaunch: true,
+      manualContinuation,
+      terminalCreation: options.terminalCreation,
       text: prompt,
       unprovableHost: 'write-if-shell-provable',
       beforePaste,
-      writeBeforePaste: write
+      writeBeforePaste: (id, data) => host.write(id, data, 'launch'),
+      assertBeforePromptWrite,
+      signal
     })
   } catch (error) {
     console.warn('[agent-startup] failed to deliver the startup prompt:', error)

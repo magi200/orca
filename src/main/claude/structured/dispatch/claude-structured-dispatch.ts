@@ -117,9 +117,7 @@ export function releaseClaudeDispatchWaitersInDoubt(
 
 /** Retain bounded waiter identities after exit so late replay can still settle delivery. */
 export function retireClaudeDispatchWaiters(session: ClaudeSession): void {
-  // A copy: retiring removes each from the list.
-  const waiters = [...session.dispatchWaiters]
-  for (const waiter of waiters) {
+  for (const waiter of session.dispatchWaiters.splice(0)) {
     retireWaiter(session, waiter)
     waiter.resolve(null)
   }

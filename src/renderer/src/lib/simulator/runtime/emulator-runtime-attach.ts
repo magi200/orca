@@ -10,7 +10,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import type {
   EmulatorStreamInfo,
   SimulatorDeviceRow
-} from '@/lib/simulator/runtime/emulator-pane-types'
+} from '@/components/emulator-pane/session/emulator-pane-types'
 import { scrcpyDeviceIdFromStreamUrl } from '@/components/emulator-pane/streaming/emulator-scrcpy-stream-url'
 import { formatSimulatorTabLabel } from '../tabs/simulator-tab-label'
 import { emulatorRuntimeTarget } from './emulator-runtime-target'
@@ -47,7 +47,7 @@ async function assertServerStreamForwardable(environmentId: string): Promise<voi
     throw new Error(
       translate(
         'auto.lib.simulator.runtime.emulatorRuntimeAttach.updateServer',
-        "Couldn't show {{host}}'s simulator here. Update OrcaVIP on {{host}} and try again.",
+        "Couldn't show {{host}}'s simulator here. Update Orca on {{host}} and try again.",
         { host: serverLabel(environmentId) }
       )
     )

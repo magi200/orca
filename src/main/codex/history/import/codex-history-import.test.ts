@@ -104,7 +104,7 @@ describe('importCodexHistory', () => {
     expect(statSync(copy).ino).not.toBe(statSync(imported).ino)
     expect(readFileSync(copy, 'utf8')).toBe('new\n')
     expect(statSync(copy).mtimeMs).toBe(sourceTime.getTime())
-    appendFileSync(copy, 'continued in OrcaVIP\n')
+    appendFileSync(copy, 'continued in Orca\n')
     expect(readFileSync(imported, 'utf8')).toBe('new\n')
     expect(readFileSync(join(storeHome, 'archived_sessions', ARCHIVED), 'utf8')).toBe('archived\n')
     expect(readFileSync(join(storeHome, DAY, TAKEN), 'utf8')).toBe('store copy\n')
@@ -120,7 +120,7 @@ describe('importCodexHistory', () => {
     expect(await run()).toBe(1)
 
     rmSync(join(storeHome, DAY, NEW))
-    // Codex outside OrcaVIP archives it in the import folder, then compresses it.
+    // Codex outside Orca archives it in the import folder, then compresses it.
     renameSync(join(importHome, DAY, NEW), join(importHome, 'archived_sessions', `${NEW}.zst`))
     writeFileSync(join(importHome, DAY, LATER), 'later\n')
     // Any mtime other than the one recorded marks the folders changed.
@@ -133,6 +133,23 @@ describe('importCodexHistory', () => {
     expect(existsSync(join(storeHome, 'archived_sessions', `${NEW}.zst`))).toBe(false)
     expect(readFileSync(join(storeHome, DAY, LATER), 'utf8')).toBe('later\n')
   })
+
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+    'imports the other years when one year folder cannot be read',
+    async () => {
+      const { importHome, storeHome, run } = setup()
+      writeFileSync(join(importHome, DAY, NEW), 'new\n')
+      const unreadable = join(importHome, 'sessions', '2025')
+      mkdirSync(join(unreadable, '01', '01'), { recursive: true })
+      chmodSync(unreadable, 0o000)
+      try {
+        expect(await run()).toBe(1)
+      } finally {
+        chmodSync(unreadable, 0o755)
+      }
+      expect(readFileSync(join(storeHome, DAY, NEW), 'utf8')).toBe('new\n')
+    }
+  )
 
   it('does not publish a conversation deleted while it was copied', async () => {
     let deleting = true
@@ -159,5 +176,16 @@ describe('importCodexHistory', () => {
     expect(await run()).toBe(0)
     release()
     expect(existsSync(join(storeHome, DAY, LATER))).toBe(false)
+  })
+
+  it('stops importing when the store disk is full', async () => {
+    const { importHome, storeHome, run } = setup()
+    writeFileSync(join(importHome, 'archived_sessions', ARCHIVED), 'archived\n')
+    writeFileSync(join(importHome, DAY, NEW), 'new\n')
+    diskFull.forName = ARCHIVED
+
+    expect(await run()).toBe(0)
+
+    expect(existsSync(join(storeHome, DAY, NEW))).toBe(false)
   })
 })

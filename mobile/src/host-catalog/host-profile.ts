@@ -30,8 +30,6 @@ export type HostProfile = {
   deviceToken: string
   publicKeyB64: string
   lastConnected: number
-  /** The phone's sign-in that brought this computer; it is there only with that one. Absent when paired by code. */
-  openedBy?: string
   /** Relay routing, joined from the overlay; only `setRelayRouting` and pairing write it. */
   relay?: MobileRelayEndpoint
 }
@@ -62,8 +60,6 @@ const directEndpointOriginField = salvagedOptional(
   z.enum(['host', 'manual'])
 ).optional()
 
-const openedByField = salvagedOptional('openedBy', z.string().min(1)).optional()
-
 export const HostProfileSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -73,7 +69,6 @@ export const HostProfileSchema = z.object({
   deviceToken: z.string().min(1),
   publicKeyB64: z.string().min(1),
   lastConnected: z.number().finite(),
-  openedBy: openedByField,
   relay: MobileRelayEndpointSchema.optional()
 })
 
@@ -85,8 +80,7 @@ export const StoredHostProfileSchema = z.object({
   endpoint: z.string().min(1),
   directEndpointOrigin: directEndpointOriginField,
   publicKeyB64: z.string().min(1),
-  lastConnected: z.number().finite(),
-  openedBy: openedByField
+  lastConnected: z.number().finite()
 })
 
 export type StoredHostProfile = z.infer<typeof StoredHostProfileSchema>

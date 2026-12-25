@@ -153,17 +153,10 @@ export class LarkRestClient {
     )
   }
 
-  async patchCardMessage(
-    messageId: string,
-    card: string | LarkRawRecord,
-    options?: { maxRateLimitRetries?: number }
-  ): Promise<void> {
-    await this.transport.authedJson(
-      'PATCH',
-      `/open-apis/im/v1/messages/${enc(messageId)}`,
-      { content: toContent(card) },
-      options
-    )
+  async patchCardMessage(messageId: string, card: string | LarkRawRecord): Promise<void> {
+    await this.transport.authedJson('PATCH', `/open-apis/im/v1/messages/${enc(messageId)}`, {
+      content: toContent(card)
+    })
   }
 
   async deleteMessage(messageId: string): Promise<void> {
@@ -228,7 +221,7 @@ export class LarkRestClient {
 
   async uploadFile(input: {
     fileName: string
-    fileType: 'stream' | 'pdf' | 'doc' | 'xls' | 'ppt'
+    fileType: 'stream' | 'opus' | 'mp4' | 'pdf' | 'doc' | 'xls' | 'ppt'
     bytes: Buffer | Blob
   }): Promise<{ fileKey: string }> {
     const form = new FormData()

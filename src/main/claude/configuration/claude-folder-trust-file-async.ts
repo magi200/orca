@@ -240,22 +240,6 @@ export async function resolveClaudeGlobalConfigFileAsync(args: {
     : primaryFile
 }
 
-/** The config file Claude reads inside the distro, as a host path. */
-export async function resolveWslClaudeConfigFileAsync(
-  claudeAuth: Pick<ClaudeRuntimeAuthPreparation, 'configDir' | 'envPatch'>
-): Promise<string> {
-  const legacyFile = join(claudeAuth.configDir, '.config.json')
-  const primaryFile = claudeAuth.envPatch.CLAUDE_CONFIG_DIR
-    ? join(claudeAuth.configDir, '.claude.json')
-    : join(dirname(claudeAuth.configDir), '.claude.json')
-  const hasLegacy = await preferLegacyClaudeConfigFileAsync(
-    legacyFile,
-    primaryFile,
-    process.platform === 'win32' ? 'win32' : 'posix'
-  )
-  return hasLegacy ? legacyFile : primaryFile
-}
-
 export async function resolveLocalClaudeTrustConfigAsync(args: {
   workspacePath: string
   env: Record<string, string | undefined>
@@ -271,8 +255,17 @@ export async function resolveLocalClaudeTrustConfigAsync(args: {
     ) {
       return null
     }
+    const legacyFile = join(claudeAuth.configDir, '.config.json')
+    const primaryFile = claudeAuth.envPatch.CLAUDE_CONFIG_DIR
+      ? join(claudeAuth.configDir, '.claude.json')
+      : join(dirname(claudeAuth.configDir), '.claude.json')
+    const hasLegacy = await preferLegacyClaudeConfigFileAsync(
+      legacyFile,
+      primaryFile,
+      process.platform === 'win32' ? 'win32' : 'posix'
+    )
     return {
-      configFile: await resolveWslClaudeConfigFileAsync(claudeAuth),
+      configFile: hasLegacy ? legacyFile : primaryFile,
       keyStyle: 'posix',
       toClaudePath: (hostPath) => parseWslUncPath(hostPath)?.linuxPath ?? null
     }

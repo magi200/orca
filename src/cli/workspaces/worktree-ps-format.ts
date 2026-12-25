@@ -94,7 +94,7 @@ function linkLine(row: RuntimeWorktreePsSummary): string | null {
 }
 
 function agentLines(agent: RuntimeWorktreePsSummary['agents'][number], now: number): string[] {
-  // A live terminal OrcaVIP has no handle for (a row restored after a restart) can't be messaged yet.
+  // A live terminal Orca has no handle for (a row restored after a restart) can't be messaged yet.
   const state =
     !agent.address && agent.hasLivePty
       ? 'open, no handle yet'
@@ -175,9 +175,7 @@ export function formatWorktreePs(
 ): string {
   const scope = formatListingHostScope(result.hostScope)
   if (result.worktrees.length === 0) {
-    return otherBots.length
-      ? `No worktrees found.\n\n${formatOtherBots(otherBots)}\n\n${scope}`
-      : `No worktrees found.\n${scope}`
+    return `No worktrees found.\n${scope}`
   }
   const names = new Map(
     result.worktrees.map((row) => [row.worktreeId, row.displayName || row.branch])

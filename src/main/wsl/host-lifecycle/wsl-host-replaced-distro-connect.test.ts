@@ -1,4 +1,4 @@
-// A distro replaced under the same name kept the old server's pairing, so its new server
+// R38 QA: a distro replaced under the same name kept the old server's pairing, so its new server
 // read as a foreign port and neither Connect nor Move to host could reach it.
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -117,7 +117,7 @@ describe('Connect on a distro the registry shows replaced', () => {
 
   it('never pairs afresh for a connect the user did not ask for', async () => {
     const { connected, deploys } = connectWith(fresh, { automatic: true })
-    await expect(connected).rejects.toThrow(/another OrcaVIP/)
+    await expect(connected).rejects.toThrow(/another Orca/)
     expect(triedKeys(deploys)).toEqual([OLD_KEY])
     unchanged()
   })
@@ -128,12 +128,29 @@ describe('Connect on a distro the registry shows replaced', () => {
     ['the registry read failed', { registry: new Error('reg.exe failed') }]
   ])('keeps the pinned check when %s', async (_case, registry) => {
     const { connected, deploys } = connectWith({ ...fresh, ...registry })
-    await expect(connected).rejects.toThrow(/another OrcaVIP/)
+    await expect(connected).rejects.toThrow(/another Orca/)
     expect(triedKeys(deploys)).toEqual([OLD_KEY])
     unchanged()
   })
 
-  it('refuses, as an Add does, a distro whose new server another OrcaVIP reaches over SSH', async () => {
+  it('keeps the pinned check for a host added before GUIDs were recorded', async () => {
+    const { connected, deploys } = connectWith(fresh, { seed: { distroId: false } })
+    await expect(connected).rejects.toThrow(/another Orca/)
+    expect(triedKeys(deploys)).toEqual([OLD_KEY])
+    expect(record()?.distroId).toBeUndefined()
+  })
+
+  it.each([
+    ['the saved pairing’s check', 'restored', 0, [OLD_KEY]],
+    ['the new server’s check', 'fresh', 1, [OLD_KEY, null]]
+  ] as const)('saves nothing when %s goes unanswered', async (_case, server, check, tried) => {
+    const { connected, deploys } = connectWith({ registry: NEW_GUID, server, unanswered: [check] })
+    await expect(connected).rejects.toThrow(/couldn't confirm.*Nothing was changed/)
+    expect(triedKeys(deploys)).toEqual(tried)
+    unchanged()
+  })
+
+  it('refuses, as an Add does, a distro whose new server another Orca reaches over SSH', async () => {
     seedOldDistroHost(userDataPath)
     addEnvironmentFromPairingCode(userDataPath, {
       name: 'Build box (SSH)',
@@ -155,5 +172,16 @@ describe('Connect on a distro the registry shows replaced', () => {
       /couldn't save its pairing/
     )
     unchanged()
+  })
+
+  it('searches an unpinned host’s accounts before pairing afresh', async () => {
+    const { connected, deploys } = connectWith(
+      { ...fresh, accountChanged: true },
+      { seed: { pinned: false } }
+    )
+    await connected
+    expect(findPairedWslAccount).toHaveBeenCalledTimes(1)
+    expect(triedKeys(deploys)).toEqual([OLD_KEY, null])
+    expect(record()).toMatchObject({ distroId: NEW_GUID, pairingPublicKeyB64: NEW_KEY })
   })
 })

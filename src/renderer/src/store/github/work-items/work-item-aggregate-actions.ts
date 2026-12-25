@@ -1,7 +1,8 @@
 import { githubTaskBinding } from '@/lib/work-items/github/github-task-observation'
 import { knownUnreachableRuntimeHostError } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { getWorkItemPageErrorTypes } from '../../../../../shared/github/work-items/work-item-page-errors'
-import type { AppState, AppStoreGet } from '../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../types'
 import type { GitHubSlice, GitHubWorkItemRepoArg } from '../github-slice-contract'
 import type { ClassifiedError } from '../../../../../shared/errors/classified-error'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
@@ -39,7 +40,7 @@ function capturePageRequest(requestState: AppState, r: GitHubWorkItemRepoArg) {
 }
 
 export const createWorkItemAggregateActions = (
-  get: AppStoreGet
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<GitHubSlice, 'fetchWorkItemsAcrossRepos' | 'fetchWorkItemsNextPage'> => ({
   fetchWorkItemsAcrossRepos: async (repos, perRepoLimit, displayLimit, query, options) => {
     if (isGitHubWorkItemsQueryTooLarge(query)) {
@@ -148,7 +149,7 @@ export const createWorkItemAggregateActions = (
             return undefined
           }
           errorTypes.push(...getWorkItemPageErrorTypes(envelope.errors))
-          // Page-N errors bypass initial-fetch banners; log them to expose silent truncation.
+          // Page-N errors bypass initial-fetch banners; log them to expose silent truncation (design §6).
           if (envelope.errors?.issues) {
             console.warn(
               `[workItems] next page ${r.repoId} issues-side partial failure:`,

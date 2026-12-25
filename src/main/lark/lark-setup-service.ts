@@ -15,7 +15,6 @@ import {
   pollLarkRegistration,
   type LarkRegistrationSession
 } from './lark-register-client'
-import { larkEndpointSettingFailure } from './lark-probe-error'
 import { LarkRestClient } from './lark-rest-client'
 
 type UpdateBotRecord = (
@@ -50,20 +49,15 @@ function sweepExpiredQrSessions(now: number = Date.now()): void {
 }
 
 export async function startLarkQrSession(
-  bot: Pick<Bot, 'id' | 'name'>,
-  region: LarkRegion,
-  host?: { domainOverride?: string } | null
+  botId: string,
+  botName: string,
+  region: LarkRegion
 ): Promise<ConnectorLarkResult<ConnectorLarkQrStartResult>> {
   sweepExpiredQrSessions()
-  // Only the save after the scan uses these endpoints: check now, before registration creates an app.
-  const misconfigured = larkEndpointSettingFailure(region, host?.domainOverride)
-  if (misconfigured) {
-    return misconfigured
-  }
   try {
-    const session = await beginLarkRegistration({ region, botName: bot.name })
+    const session = await beginLarkRegistration({ region, botName })
     const sessionId = randomUUID()
-    qrSessions.set(sessionId, { botId: bot.id, session, controller: new AbortController() })
+    qrSessions.set(sessionId, { botId, session, controller: new AbortController() })
     const expiresInSec = Math.max(1, Math.round((session.expiresAt - Date.now()) / 1_000))
     return {
       ok: true,

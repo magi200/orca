@@ -3,7 +3,6 @@ import {
   mapWithConcurrency,
   settleAllOrThrowFirst
 } from '../../../shared/concurrency/map-with-concurrency'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   isInvalidDiscoveredPlugin,
   type DiscoveredPlugin,
@@ -61,7 +60,7 @@ export class PluginArtifactPackRegistry<Contribution, Entry> {
         } catch (error) {
           return {
             pluginKey: plugin.pluginKey,
-            error: errorMessage(error)
+            error: error instanceof Error ? error.message : String(error)
           }
         }
       }

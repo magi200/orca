@@ -19,7 +19,7 @@ import {
   collectActiveDashboardWorkspaces,
   dashboardCardMapWorkspaceMetadata,
   type ActiveDashboardWorkspace
-} from '@/store/slices/agent-status/projection/dashboard-snapshot-workspaces'
+} from './dashboard-snapshot-workspaces'
 import { boundedLabel } from './dashboard-card-labels'
 import { buildDashboardSnapshotCard } from './dashboard-snapshot-card'
 import { replaceDashboardCards } from './dashboard-card-changes'
@@ -29,7 +29,6 @@ import type { Translate } from '@/i18n/use-translate'
 import { structuralValuesEqualIgnoringUndefined as equal } from '../../../../../shared/collections/structural-value-equality'
 import {
   dashboardSnapshotReuseInputs,
-  reusableChangedKeys,
   type DashboardSnapshotReuse,
   type DashboardWorkspaceBuild
 } from './dashboard-snapshot-reuse'
@@ -87,7 +86,12 @@ export function buildDashboardSnapshot(
     clientHost.userAgent,
     clientHost.osRelease
   ]
-  const changed = reuse ? reusableChangedKeys(reuse, inputs, projection) : null
+  const statusOnly =
+    reuse !== undefined &&
+    reuse.projection === projection &&
+    inputs.length === reuse.inputs.length &&
+    inputs.every((value, index) => value === reuse.inputs[index])
+  const changed = statusOnly ? projection.changesSince(reuse.cursor) : null
   const dirtyWorktrees = changed ? new Set<string>() : null
   for (const key of changed ?? []) {
     for (const worktreeId of reuse?.owners.get(key) ?? []) {
@@ -97,9 +101,6 @@ export function buildDashboardSnapshot(
     if (worktreeId) {
       dirtyWorktrees!.add(worktreeId)
     }
-  }
-  if (!dirtyWorktrees) {
-    reuse?.shownTabTitles.clear()
   }
   let cards: DashboardCard[] = []
   const workspaces: DashboardWorkspace[] | undefined =
@@ -197,8 +198,7 @@ export function buildDashboardSnapshot(
         subagents: children,
         clientHost,
         terminalLayoutsByTabId,
-        paneTitlesByTabId,
-        shownTabTitles: reuse?.shownTabTitles
+        paneTitlesByTabId
       })
       repoIconsByRepoId[workspace.projectId] = workspace.repoIcon
       cards.push(card)

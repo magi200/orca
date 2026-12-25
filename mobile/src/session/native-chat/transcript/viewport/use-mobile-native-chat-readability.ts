@@ -59,7 +59,7 @@ export function useMobileNativeChatReadability(
       }
     }
     void nativeChatRepoListRead
-      .request(client, { deferInlineIcons: true })
+      .request(client)
       .then((response) => {
         if (!active) {
           return

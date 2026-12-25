@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { ChevronRight, Folder } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { RemovalUnsavedFile } from './other-window-unsaved-files'
+import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
@@ -34,7 +34,7 @@ export function DeleteWorktreeLineageReview({
   repoMap: ReadonlyMap<string, Repo>
   dirtyChanges: ReturnType<typeof useDeleteWorktreeDirtyChanges>
   atRiskLocalFilesByIdentity: ReadonlyMap<string, DeleteWorktreeLocalFilesState>
-  unsavedFiles: readonly RemovalUnsavedFile[]
+  unsavedFiles: readonly OpenFile[]
   keepChildren: boolean
 }): React.JSX.Element {
   const t = useTranslate()

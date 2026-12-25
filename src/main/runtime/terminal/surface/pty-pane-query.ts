@@ -8,7 +8,7 @@ import {
   type BoundTerminal
 } from './terminal-surface-index'
 import { pairedRuntimeHostOfBinding } from './terminal-surface-routing'
-// A terminal's pane comes from main's layout alone, never from its record's own copies.
+// Read pane copies only in the window-owned branch; main-owned builds use layout alone. Delete these copies with the legacy branch (L80).
 
 import {
   isTerminalLeafId,

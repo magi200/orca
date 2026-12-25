@@ -14,7 +14,10 @@ import {
   isLegacyPlaintextOpenCodeGoApiKey,
   LEGACY_OPENCODE_GO_API_KEY_SLOT
 } from './legacy-opencode-go-api-key-migration'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 export type ProfileSecretsForHydration = {
   unseals: ProtectedSecretCiphertext[]
@@ -25,10 +28,10 @@ export type ProfileSecretsForHydration = {
 export function collectProfileSecretsForHydration(rawState: unknown): ProfileSecretsForHydration {
   const unseals: ProtectedSecretCiphertext[] = []
   const seals: ProtectedSecretPlaintext[] = []
-  if (!isPlainRecord(rawState)) {
+  if (!isRecord(rawState)) {
     return { unseals, seals }
   }
-  const settings = isPlainRecord(rawState.settings) ? rawState.settings : null
+  const settings = isRecord(rawState.settings) ? rawState.settings : null
   if (settings) {
     if (typeof settings.opencodeSessionCookie === 'string' && settings.opencodeSessionCookie) {
       unseals.push({
@@ -53,7 +56,7 @@ export function collectProfileSecretsForHydration(rawState: unknown): ProfileSec
       })
     }
   }
-  const ui = isPlainRecord(rawState.ui) ? rawState.ui : null
+  const ui = isRecord(rawState.ui) ? rawState.ui : null
   if (ui && typeof ui.browserKagiSessionLink === 'string' && ui.browserKagiSessionLink) {
     unseals.push({
       slot: PROTECTED_SECRET_SLOT.browserKagiSessionLink,
@@ -97,7 +100,7 @@ export async function hydrateProfileSecretsForLoad(
   if (target === undefined && typeof serializedState === 'string') {
     try {
       const parsed: unknown = JSON.parse(serializedState)
-      target = isPlainRecord(parsed) ? parsed : undefined
+      target = isRecord(parsed) ? parsed : undefined
     } catch {
       return undefined
     }

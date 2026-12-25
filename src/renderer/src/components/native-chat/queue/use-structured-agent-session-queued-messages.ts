@@ -15,7 +15,7 @@ import type {
 } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import { useStructuredAgentSessionQueuedEdit } from './editing/use-structured-agent-session-queued-edit'
 import type { QueuedEditTransport } from './editing/native-chat-queued-edit-session'
-import type { StructuredAgentSessionPendingSend } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
+import type { StructuredAgentSessionPendingSend } from '../session/structured/delivery/structured-agent-session-pending-sends'
 import {
   headSendableQueuedMessageCard,
   projectQueuedMessageCards
@@ -63,8 +63,6 @@ export function useStructuredAgentSessionQueuedMessages(args: {
   hasPendingPrompt: boolean
   /** A turn is running, whoever started it, or the queue is about to send its next card. */
   isWorking: boolean
-  /** A new send waits, also behind a switch that background tasks hold. */
-  sendsWait: boolean
   /** The running turn, which Send all may join once the host takes it. */
   turnId?: string | null
   queueSendsNext?: boolean
@@ -85,12 +83,12 @@ export function useStructuredAgentSessionQueuedMessages(args: {
 }) {
   const { composerScopeKey, enabled, hasPendingPrompt, mutate, submissions } = args
   const { admit, capturePresentation, isWorking, queuePause, steerInterrupts } = args
-  const { chatAgent, nextWhileMonitoring, sending = NO_SENDS } = args
-  const { sessionId, sendFingerprintCapable = false } = args.editTransport
+  const { chatAgent, nextWhileMonitoring } = args
+  const { sessionId } = args.editTransport
   const queueSource = useMemo(() => createQueueBatchCardSource(), [])
   const queuedMessages = queueSource(args.queuedMessages)
   const queuePaused = queuePause !== null
-  const cardSends = args.sendsWait ? sending : NO_SENDS
+  const sending = args.sending ?? NO_SENDS
 
   const allCards = useMemo(
     () => [
@@ -104,14 +102,15 @@ export function useStructuredAgentSessionQueuedMessages(args: {
       }),
       ...sendingQueuedMessageCards(
         pendingQueueSendsOnTheirWay(
-          cardSends,
+          sending,
           (queuedMessages ?? []).map((message) => message.messageId),
+          isWorking,
           submissions
         ),
         chatAgent
       )
     ],
-    [chatAgent, nextWhileMonitoring, isWorking, cardSends, queuePaused, queuedMessages, submissions]
+    [chatAgent, nextWhileMonitoring, isWorking, sending, queuePaused, queuedMessages, submissions]
   )
   const editing = useStructuredAgentSessionQueuedEdit({
     transport: args.editTransport,
@@ -138,10 +137,10 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     capturePresentation
   )
   // Clear all takes every message the host holds, waiting agent mail included, as it did as cards.
-  const latestRef = useRef({ allCards, queuedMessages, sending })
+  const latestRef = useRef({ allCards, queuedMessages })
   useEffect(() => {
-    latestRef.current = { allCards, queuedMessages, sending }
-  }, [allCards, queuedMessages, sending])
+    latestRef.current = { allCards, queuedMessages }
+  }, [allCards, queuedMessages])
 
   // Kept with the chat tab: a view released mid-request returns still excluding what that request holds.
   // Read synchronously, so same-frame double clicks and chords are refused before disabled state renders.
@@ -177,12 +176,10 @@ export function useStructuredAgentSessionQueuedMessages(args: {
       messageId,
       cards: latestRef.current.allCards,
       queuedMessages: latestRef.current.queuedMessages,
-      sending: latestRef.current.sending,
-      sendFingerprintCapable,
       isCurrent,
       mutate: admit()?.mutate ?? null
     }),
-    [admit, sendFingerprintCapable, sessionId]
+    [admit, sessionId]
   )
   const steer = useCallback(
     async (messageId: string): Promise<void> => {

@@ -6,7 +6,6 @@ import {
   parsePluginFontSlot,
   pluginFontFormat
 } from '../../../shared/plugins/contributions/plugin-font-contribution'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { readContainedPluginArtifactBytes } from '../artifacts/plugin-contained-artifact'
 
 export type CheckedPluginFont = { bytes: Buffer; mimeType: string }
@@ -53,7 +52,7 @@ export async function validatePluginFontArtifacts(
       } catch (error) {
         return {
           ok: false,
-          error: `font "${font.family}" ${face.path}: ${errorMessage(error)}`
+          error: `font "${font.family}" ${face.path}: ${error instanceof Error ? error.message : String(error)}`
         }
       }
     }

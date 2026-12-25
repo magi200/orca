@@ -1,9 +1,8 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { chatPaneKey } from '../../../src/shared/agent-session/view/chat-pane-address'
-import { openBotHomeChat } from '../bots/core/host-bots-read'
+import { openBotHomeChat } from '../bots/host-bots-read'
 import type { ConnectionState } from '../transport/connection/connection-state'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { isNativeChatPickedSkillDraft } from '../../../src/shared/native-chat/input/commands/native-chat-side-chat-command'
 import { appendReturnedDraftText } from '../../../src/shared/native-chat/input/drafts/returned-draft-text'
 import {
   closeMobileNativeChatEditInputs,
@@ -12,10 +11,7 @@ import {
 } from './native-chat/composer/drafts/mobile-native-chat-draft-inputs'
 import { saveMobileNativeChatDraft } from './native-chat/composer/drafts/mobile-native-chat-draft-persistence'
 import { setMobileNativeChatDraftText } from './native-chat/composer/drafts/mobile-native-chat-draft-store'
-import {
-  readMobileNativeChatDraft,
-  writeMobileNativeChatDraft
-} from './native-chat/composer/drafts/mobile-native-chat-draft-table'
+import { readMobileNativeChatDraft } from './native-chat/composer/drafts/mobile-native-chat-draft-table'
 import { mobileNativeChatScopeKey } from './native-chat/conversation/mobile-native-chat-scope-key'
 import { setHomeChatCheck } from './native-chat/home-chat-confirmation-store'
 import { SESSION_PANE_INTENT_PARAM } from './session-pane-intent'
@@ -45,15 +41,9 @@ const withLast = (ids: readonly string[], id: string): string[] => [
 /** Hands everything waiting in one chat's composer to another's, uploads still on their way included. */
 function moveDraft(from: string, to: string, keepPick: boolean): void {
   // The chat's own message: an answer being typed to one of its questions stays with the question.
-  const { text = '', skillOrigin } = readMobileNativeChatDraft(from, null) ?? {}
+  const text = readMobileNativeChatDraft(from, null)?.text ?? ''
   const { targetSelection, targetSelectionTouched } = readMobileNativeChatDraftInputs(from)
   setMobileNativeChatDraftText(to, (current) => appendReturnedDraftText(current, text))
-  const moved = readMobileNativeChatDraft(to, null)
-  // A skill picked at the start stays a skill, not the OrcaVIP command of the same name.
-  if (moved && !moved.skillOrigin && isNativeChatPickedSkillDraft(skillOrigin, moved.text)) {
-    writeMobileNativeChatDraft(to, { ...moved, skillOrigin }, null)
-    saveMobileNativeChatDraft(to, 'immediate')
-  }
   closeMobileNativeChatEditInputs(from, to)
   // The later pick stays; with none made here, the other chat keeps its own.
   if (!keepPick && (targetSelection || targetSelectionTouched)) {
@@ -81,7 +71,7 @@ export function useHomeChatConfirmation(scope: {
 }): { value: string } | null {
   const { client, connState, hostId, worktreeId, sessionTabs, activeSessionTabId } = scope
   const { pendingSelectionRef } = scope
-  const request = useSessionRouteRequest('homeChat', SESSION_PANE_INTENT_PARAM)
+  const request = useSessionRouteRequest('homeChat', SESSION_PANE_INTENT_PARAM, undefined, true)
   const forget = useForgetSessionRouteRequest('homeChat')
   const target = useMemo(() => targetOf(request?.value), [request])
   const [attempt, setAttempt] = useState(0)

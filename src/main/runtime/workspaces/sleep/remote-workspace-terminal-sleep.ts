@@ -1,5 +1,4 @@
 import type { RuntimeWorktreeTerminalSleepResult } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 /** One RPC to the paired server; rejects with the server's error `code` on a refusal. */
 export type RemoteWorkspaceCall = (
@@ -22,6 +21,10 @@ const LEGACY_SLEEP_VERIFY_INTERVAL_MS = 250
 const LEGACY_SLEEP_TIMEOUT_MS = 15_000
 const LEGACY_SLEEP_RPC_TIMEOUT_MS = 5_000
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string')
 }
@@ -30,7 +33,7 @@ export function assertVerifiedSleepResult(
   value: unknown
 ): asserts value is RuntimeWorktreeTerminalSleepResult & { postStopVerified: true } {
   if (
-    !isPlainRecord(value) ||
+    !isRecord(value) ||
     typeof value.stopped !== 'number' ||
     !Number.isInteger(value.stopped) ||
     value.stopped < 0 ||
@@ -62,7 +65,7 @@ export function assertVerifiedSleepResult(
 
 function hasLiveListedTerminal(value: unknown): boolean | null {
   if (
-    !isPlainRecord(value) ||
+    !isRecord(value) ||
     !Array.isArray(value.terminals) ||
     !Number.isInteger(value.totalCount) ||
     (value.totalCount as number) < 0 ||
@@ -74,7 +77,7 @@ function hasLiveListedTerminal(value: unknown): boolean | null {
   }
   for (const terminal of value.terminals as NonNullable<RemoteTerminalListResult['terminals']>) {
     if (
-      !isPlainRecord(terminal) ||
+      !isRecord(terminal) ||
       typeof terminal.connected !== 'boolean' ||
       (typeof terminal.ptyId !== 'string' && terminal.ptyId !== null)
     ) {
@@ -156,7 +159,7 @@ export async function requestRemoteWorktreeSleep(
     assertVerifiedSleepResult(result)
     return result.stoppedPtyIds
   } catch (error) {
-    if (!isPlainRecord(error) || error.code !== 'method_not_found') {
+    if (!isRecord(error) || error.code !== 'method_not_found') {
       throw error
     }
   }

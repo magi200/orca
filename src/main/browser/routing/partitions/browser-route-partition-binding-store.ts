@@ -13,7 +13,6 @@ import {
   readBoundedUtf8File,
   type BrowserRoutePartitionBinding
 } from './browser-route-partition-binding-file'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 const DEFAULT_MAX_BINDINGS = 512
 const DEFAULT_MAX_FILE_BYTES = 256 * 1024
@@ -231,7 +230,7 @@ export class BrowserRoutePartitionBindingStore {
     try {
       statSync(partitionPath)
     } catch (error) {
-      if (isFileMissing(error)) {
+      if (hasErrorCode(error, 'ENOENT')) {
         return
       }
       throw new Error('browser_route_partition_binding_store_invalid')
@@ -258,4 +257,8 @@ export class BrowserRoutePartitionBindingStore {
       )
     }
   }
+}
+
+function hasErrorCode(error: unknown, code: string): boolean {
+  return Boolean(error && typeof error === 'object' && 'code' in error && error.code === code)
 }

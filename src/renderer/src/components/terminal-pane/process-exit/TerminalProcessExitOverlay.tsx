@@ -14,32 +14,21 @@ export function TerminalProcessExitOverlay({
 }): React.JSX.Element {
   const t = useTranslate()
   const capacityError = processExit.reason === 'git-bash-console-capacity'
-  const inputClosed = processExit.reason === 'input-closed'
   const title = capacityError
     ? t(
         'auto.components.terminal.pane.TerminalProcessExitOverlay.capacityTitle',
         'Git Bash console limit reached'
       )
-    : inputClosed
-      ? t(
-          'auto.components.terminal.pane.TerminalProcessExitOverlay.inputClosedTitle',
-          'Terminal stopped accepting input'
-        )
-      : t('auto.components.terminal.pane.TerminalProcessExitOverlay.failedTitle', 'Terminal exited')
+    : t('auto.components.terminal.pane.TerminalProcessExitOverlay.failedTitle', 'Terminal exited')
   const detail = capacityError
     ? t(
         'auto.components.terminal.pane.TerminalProcessExitOverlay.capacityDetail',
         'Git Bash reached its 128-console limit. Close unused Git Bash terminals, then restart this terminal.'
       )
-    : inputClosed
-      ? t(
-          'auto.components.terminal.pane.TerminalProcessExitOverlay.inputClosedDetail',
-          'Its program may still be running, but typing no longer reaches it. Restarting ends that program and opens a new terminal here.'
-        )
-      : t(
-          'auto.components.terminal.pane.TerminalProcessExitOverlay.endedDetail',
-          'The terminal is no longer running.'
-        )
+    : t(
+        'auto.components.terminal.pane.TerminalProcessExitOverlay.endedDetail',
+        'The terminal is no longer running.'
+      )
 
   return (
     <div className="pointer-events-none absolute inset-0 z-40 flex items-end justify-center p-4">
@@ -54,9 +43,7 @@ export function TerminalProcessExitOverlay({
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             <X />
-            {inputClosed
-              ? t('auto.components.terminal.pane.TerminalProcessExitOverlay.dismiss', 'Dismiss')
-              : t('auto.components.terminal.pane.TerminalProcessExitOverlay.close', 'Close')}
+            {t('auto.components.terminal.pane.TerminalProcessExitOverlay.close', 'Close')}
           </Button>
           <Button type="button" size="sm" onClick={onRestart}>
             <RotateCw />

@@ -1,11 +1,13 @@
 import type { MarkdownDocument } from '../../../../../../shared/file-listing/file-document'
 import { slug as slugMarkdownHeading } from 'github-slugger'
 import { composeQuickOpenText } from '../../../../../../shared/quick-open/quick-open-path-search'
-import { markMarkdownDocumentListUsed } from './markdown-document-list-use'
 
 export const MARKDOWN_DOC_LINK_PREFIX = '#orca-doc-link='
 
-type MarkdownTextNode = { type: 'text'; value: string }
+type MarkdownTextNode = {
+  type: 'text'
+  value: string
+}
 
 type MarkdownLinkNode = {
   type: 'link'
@@ -37,7 +39,6 @@ type MarkdownDocumentKeyMaps = {
 }
 
 export type MarkdownDocumentIndex = MarkdownDocumentKeyMaps & {
-  documents: readonly MarkdownDocument[]
   // Why: macOS lists note names as stored, often decomposed (NFD), while link targets are typed
   // composed (NFC). A key that changes when composed is indexed here again under the composed key.
   composed: MarkdownDocumentKeyMaps
@@ -156,7 +157,7 @@ function createMarkdownDocumentIndex(
     addComposedDocument(composed.byRelativePathWithoutExtension, extensionlessKey, document)
   }
 
-  return { documents, byName, byRelativePath, byRelativePathWithoutExtension, composed }
+  return { byName, byRelativePath, byRelativePathWithoutExtension, composed }
 }
 
 function resolveDocLinkKey(
@@ -215,7 +216,6 @@ export function resolveMarkdownDocLink(
   target: string,
   index: MarkdownDocumentIndex
 ): MarkdownDocLinkResolution {
-  markMarkdownDocumentListUsed(index.documents)
   const hashIndex = target.indexOf('#')
   // Why: an extension-qualified path can name a literal hash without changing bare heading links.
   // Completion inserts the full relative path for hash filenames, so only that key is read literally.

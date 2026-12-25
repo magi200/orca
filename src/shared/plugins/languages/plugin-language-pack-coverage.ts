@@ -1,9 +1,12 @@
 import { isProtectedPluginTranslationPath } from '../artifacts/plugin-language-pack-artifact'
-import { isPlainRecord } from '../../validation/plain-record'
 export {
   PLUGIN_LANGUAGE_PACK_MIN_COVERAGE,
   isUsablePluginLanguagePack
 } from './plugin-language-pack-usability'
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function collectStringPaths(
   catalog: Record<string, unknown>,
@@ -16,7 +19,7 @@ function collectStringPaths(
       if (value.length > 0 && !isProtectedPluginTranslationPath(path)) {
         into.add(path)
       }
-    } else if (isPlainRecord(value)) {
+    } else if (isRecord(value)) {
       collectStringPaths(value, path, into)
     }
   }

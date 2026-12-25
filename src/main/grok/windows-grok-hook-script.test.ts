@@ -64,12 +64,12 @@ describe.skipIf(process.platform !== 'win32')('buildWindowsGrokHookScript (win32
         const address = server.address()
         const env: NodeJS.ProcessEnv = {
           ...process.env,
-          ORCAVIP_AGENT_HOOK_PORT: String(typeof address === 'object' && address ? address.port : 0),
-          ORCAVIP_AGENT_HOOK_TOKEN: 'test-token',
-          ORCAVIP_PANE_KEY: PANE_KEY,
+          ORCA_AGENT_HOOK_PORT: String(typeof address === 'object' && address ? address.port : 0),
+          ORCA_AGENT_HOOK_TOKEN: 'test-token',
+          ORCA_PANE_KEY: PANE_KEY,
           ORCA_WORKTREE_ID: WORKTREE_ID
         }
-        delete env.ORCAVIP_AGENT_HOOK_ENDPOINT
+        delete env.ORCA_AGENT_HOOK_ENDPOINT
         delete env.GROK_HOME
         if (grokHome !== undefined) {
           env.GROK_HOME = grokHome
@@ -100,6 +100,16 @@ describe.skipIf(process.platform !== 'win32')('buildWindowsGrokHookScript (win32
     })
   }
 
+  it('exits 0 and posts an empty grokHome when GROK_HOME is unset', async () => {
+    const result = await runHook(undefined)
+
+    expect(result.stderr).not.toContain('syntax')
+    expect(result.status).toBe(0)
+    expect(result.grokHome).toBe('')
+    expect(result.path).toBe('/hook/grok')
+    expect(result.payload).toBe('{"session_id":"s"}')
+  })
+
   // Why: an unescaped trailing backslash would escape curl's closing argv quote and
   // swallow the payload option that follows it.
   it('neutralizes a trailing backslash in GROK_HOME', async () => {
@@ -111,6 +121,18 @@ describe.skipIf(process.platform !== 'win32')('buildWindowsGrokHookScript (win32
     expect(result.payload).toBe('{"session_id":"s"}')
   })
 
+  // Why (#14221): `setx GROK_HOME "C:\path\"` stores `C:\path"` — the CRT turns the
+  // `\"` into a literal quote. That quote unbalanced the trailing-backslash `if`, so
+  // cmd aborted the whole script before curl and every Grok hook event failed.
+  it('exits 0 and strips a trailing quote from GROK_HOME', async () => {
+    const result = await runHook('C:\\Users\\test\\.grok"')
+
+    expect(result.stderr).not.toContain('unexpected at this time')
+    expect(result.status).toBe(0)
+    expect(result.grokHome).toBe('C:\\Users\\test\\.grok')
+    expect(result.payload).toBe('{"session_id":"s"}')
+  })
+
   // Why: an embedded quote closed curl's `grokHome=` argument early, which swallowed
   // the `^` continuation and dropped the `payload@-` line — a silent, exit-0 failure.
   it('strips an embedded quote without truncating the curl arguments', async () => {
@@ -118,6 +140,15 @@ describe.skipIf(process.platform !== 'win32')('buildWindowsGrokHookScript (win32
 
     expect(result.status).toBe(0)
     expect(result.grokHome).toBe('C:\\Users\\ab\\.grok')
+    expect(result.payload).toBe('{"session_id":"s"}')
+  })
+
+  it('drops a GROK_HOME past the envelope limit', async () => {
+    const result = await runHook(`C:\\${'a'.repeat(4094)}`)
+
+    expect(result.status).toBe(0)
+    expect(result.grokHome).toBe('')
+    expect(result.path).toBe('/hook/grok')
     expect(result.payload).toBe('{"session_id":"s"}')
   })
 

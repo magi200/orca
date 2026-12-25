@@ -2,20 +2,20 @@ import type { AppState } from '@/store/types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import type { FolderWorkspaceDeleteOptions } from '@/store/repos/repo-state'
-import { blockRemovalForUnsavedFilesInAnyWindow } from './removal-unsaved-files'
+import { blockRemovalForUnsavedFiles } from './removal-unsaved-files'
 import { getExecutionHostIdForFolderWorkspace } from '@/lib/workspace/ownership/folder-workspace-runtime-owner'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 
-const pendingFolderDeletes = new Map<string, Promise<boolean | null>>()
+const pendingFolderDeletes = new Map<string, Promise<boolean>>()
 
-/** Refuse folder deletion that would discard unsaved editor text in any window; resolve null when refused. */
+/** Refuse folder deletion that would discard unsaved editor text; return null when refused. */
 export function deleteFolderWorkspaceUnlessUnsaved(
   getState: () => AppState,
   folderWorkspaceId: string,
   executionHostId?: ExecutionHostId,
   options?: Pick<FolderWorkspaceDeleteOptions, 'remove' | 'allowFailedArchiveHook'>
-): Promise<boolean | null> {
+): Promise<boolean> | null {
   const workspaceKey = folderWorkspaceKey(folderWorkspaceId)
   const ownerHostId = getExecutionHostIdForFolderWorkspace(
     getState(),
@@ -31,20 +31,16 @@ export function deleteFolderWorkspaceUnlessUnsaved(
     selectFolderWorkspaces(getState()).find((workspace) => workspace.id === folderWorkspaceId)
       ?.name ?? folderWorkspaceId
   // Why block, not confirm: the files stay on disk, so the user saves or closes them first.
-  const deletion = blockRemovalForUnsavedFilesInAnyWindow(
-    getState,
-    [{ id: workspaceKey, hostId: ownerHostId }],
-    name
-  )
-    .then(async (blocked) => {
-      if (blocked) {
-        return null
-      }
-      const deleted = await getState().deleteFolderWorkspace(folderWorkspaceId, {
-        executionHostId,
-        ...(options?.remove ? { remove: options.remove } : {}),
-        ...(options?.allowFailedArchiveHook ? { allowFailedArchiveHook: true } : {})
-      })
+  if (blockRemovalForUnsavedFiles(getState, [{ id: workspaceKey, hostId: ownerHostId }], name)) {
+    return null
+  }
+  const deletion = getState()
+    .deleteFolderWorkspace(folderWorkspaceId, {
+      executionHostId,
+      ...(options?.remove ? { remove: options.remove } : {}),
+      ...(options?.allowFailedArchiveHook ? { allowFailedArchiveHook: true } : {})
+    })
+    .then((deleted) => {
       const current = getState()
       if (
         deleted &&

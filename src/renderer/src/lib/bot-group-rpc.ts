@@ -1,4 +1,3 @@
-import type { RpcMethodName } from '../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { BotGroup } from '../../../shared/bots/bot-group'
 import { stampBotGroupHost } from './bot-group-catalog-snapshot'
 import { callBotRpc, type BotOnHost } from './bot-hosts'
@@ -10,7 +9,7 @@ import { callBotRpc, type BotOnHost } from './bot-hosts'
  */
 export async function callBotGroupRpc<TResult extends { group: BotGroup }>(
   host: BotOnHost,
-  method: RpcMethodName,
+  method: string,
   params: unknown
 ): Promise<TResult> {
   const result = await callBotRpc<TResult>(host, method, params)

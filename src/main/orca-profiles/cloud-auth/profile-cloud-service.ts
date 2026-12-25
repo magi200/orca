@@ -6,7 +6,6 @@ import type {
   SelectOrcaProfileOrgResult,
   SignOutCurrentOrcaProfileResult
 } from '../../../shared/orca-profiles/orca-profiles'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { ensureActiveOrcaProfile } from '../profile-index-store'
 import { getOrcaCloudAuthConfig, isOrcaCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import {
@@ -43,6 +42,7 @@ import {
 } from './profile-cloud-sign-in-progress'
 import { clearRelayRegionPreferenceCache } from '../../runtime/mobile-cloud-relay/region-selection/relay-region-preference'
 
+import './profile-cloud-capability-refresh'
 import {
   commitExchangedCloudSession,
   type CloudSessionCommitGuards
@@ -136,7 +136,7 @@ export async function connectCurrentOrcaProfile(
       profiles: outcome.list.profiles
     })
   } catch (error) {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     if (
       message === 'orca_cloud_auth_timeout' &&
       connectAttempts.isNewestCloudConnectAttempt(attempt)
@@ -255,7 +255,7 @@ export async function createCloudLinkedOrcaProfile(
     return {
       status: 'failed',
       auth: currentAuth(),
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   }
 }
@@ -309,7 +309,7 @@ export async function selectCurrentOrcaProfileOrg(
     return {
       status: 'failed',
       auth: currentAuth(),
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   }
 }

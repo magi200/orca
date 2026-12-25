@@ -1,9 +1,10 @@
+import type { StateCreator } from 'zustand'
 import {
   projectGroupHookTrustHost,
   projectGroupHookTrustKey
 } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { catalogOwnsHost } from './project-group-owner-routing'
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { AppState } from '../types'
 import { runtimeTargetForOwnerEnvironment } from '../../runtime/rpc/targets/runtime-client-target'
 import type { FetchedProjectGroupCatalog } from './project-group-catalog'
 import type { HostCatalogFence } from '../host-catalog/host-catalog-fence'
@@ -20,8 +21,8 @@ import {
 } from './project-group-catalog'
 
 export function createProjectGroupCatalogActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<RepoSlice, 'fetchProjectGroups' | 'fetchProjectGroupsForAllHosts'> {
   const applyCatalog = (catalog: FetchedProjectGroupCatalog, fence: HostCatalogFence): void => {
     if (!isHostCatalogFenceCurrent(get, fence)) {

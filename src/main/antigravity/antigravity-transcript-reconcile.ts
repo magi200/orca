@@ -166,7 +166,7 @@ async function runReconcile(
       agentName: 'Antigravity',
       scope: 'antigravity-transcript-reconcile',
       sessionId: record.sessionId,
-      sink: createAtRestHistorySink(input, () =>
+      sink: createAtRestHistorySink(journal, record.currentFence, () =>
         isSourceStillCurrent(record, providerSessionId, found, controller.signal)
       ),
       signal: controller.signal,

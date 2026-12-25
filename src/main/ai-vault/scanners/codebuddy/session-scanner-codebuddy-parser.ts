@@ -1,4 +1,4 @@
-import { readTranscriptLines } from '../../../native-chat/transcript-streaming/transcript-stream-lines'
+import { createInterface } from 'node:readline'
 import { openTranscriptReadStream } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -178,9 +178,10 @@ export async function parseCodebuddySessionFile(
   platform: NodeJS.Platform = process.platform,
   messages?: TranscriptMessageSink
 ): Promise<AiVaultSession | null> {
-  const lines = readTranscriptLines(
-    openTranscriptReadStream(file.path, { encoding: 'utf-8' }, 'scan')
-  )
+  const lines = createInterface({
+    input: openTranscriptReadStream(file.path, { encoding: 'utf-8' }, 'scan'),
+    crlfDelay: Infinity
+  })
   return parseCodebuddySessionLines({ file, lines, platform, messages })
 }
 

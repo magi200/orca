@@ -8,7 +8,6 @@ import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store'
 import { isSecondaryAppWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { readFolderLayout, type BotFolder, type FolderLayout } from './bot-sidebar-folders'
-import { isBotPin, readBotPins, saveBotPins } from './bot-pins'
 import {
   BOT_FOLDER_KEY as key,
   notifyBotFolders,
@@ -100,10 +99,7 @@ async function commitWithDatabaseLock(commit: () => boolean): Promise<boolean> {
 
 export async function saveFolders(
   edit: (layout: FolderLayout) => FolderLayout,
-  {
-    recoverOnCreate = false,
-    offerRetry = false
-  }: { recoverOnCreate?: boolean; offerRetry?: boolean } = {}
+  recoverOnCreate = false
 ): Promise<boolean> {
   const commit = (): boolean => {
     const raw = localStorage.getItem(key)
@@ -126,37 +122,16 @@ export async function saveFolders(
     } else {
       localStorage.removeItem(key)
     }
-    notifyBotFolders(raw)
+    notifyBotFolders()
     return true
   }
-  for (;;) {
-    try {
-      return navigator.locks
-        ? await navigator.locks.request(key, commit)
-        : await commitWithDatabaseLock(commit)
-    } catch {
-      const message = translate(
-        'bots.folders.saveFailed',
-        'Could not save bot folders on this device.'
-      )
-      if (!offerRetry) {
-        toast.error(message)
-        return false
-      }
-      const retry = await new Promise<boolean>((resolve) => {
-        toast.error(message, {
-          action: {
-            label: translate('settings.bots.retry', 'Retry'),
-            onClick: () => resolve(true)
-          },
-          onDismiss: () => resolve(false),
-          onAutoClose: () => resolve(false)
-        })
-      })
-      if (!retry) {
-        return false
-      }
-    }
+  try {
+    return navigator.locks
+      ? await navigator.locks.request(key, commit)
+      : await commitWithDatabaseLock(commit)
+  } catch {
+    toast.error(translate('bots.folders.saveFailed', 'Could not save bot folders on this device.'))
+    return false
   }
 }
 
@@ -189,20 +164,10 @@ export function unfoldBotFolder(entryId: string, current: () => boolean): boolea
     }
     return folder !== undefined
   }
-  const direct = isBotPin(entryId)
-  const pinsFolded = readBotPins().folded
-  // Pinned opens for its own rows only: a pin, or a member of a pinned folder, open or not.
-  const opens = (f: BotFolder) => f.folded || (pinsFolded && isBotPin(`folder:${f.id}`))
-  const folders = direct ? [] : read().layout.folders
-  const original = folders.find((f) => opens(f) && f.keys.includes(entryId))
-  const listed = direct || isBotPin(`folder:${original?.id}`)
-  const opensPins = pinsFolded && listed && current()
-  if (opensPins) {
-    saveBotPins(() => ({ folded: false }))
-  }
   const containsEntry = (f: BotFolder) => f.folded && f.keys.includes(entryId)
-  if (!original?.folded) {
-    return opensPins
+  const original = read().layout.folders.find(containsEntry)
+  if (!original) {
+    return false
   }
   void saveFolders((layout) => {
     const folder = layout.folders.find(containsEntry)

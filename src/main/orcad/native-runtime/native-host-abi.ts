@@ -12,6 +12,9 @@ export type NativeHostAbi = {
   nodeAbi: string
 }
 
+// Ubuntu 20.04 baseline.
+export const GLIBC_FLOOR = '2.31'
+
 type ReportHeader = { glibcVersionRuntime?: unknown }
 
 /** Node omits glibcVersionRuntime on musl; non-Linux hosts need no libc slot dimension. */
@@ -92,6 +95,14 @@ export function compareDottedVersions(left: string, right: string): number {
     }
   }
   return 0
+}
+
+/** Null preserves unknown versions instead of claiming they are below the floor. */
+export function isBelowGlibcFloor(glibcVersion: string | null): boolean | null {
+  if (!glibcVersion) {
+    return null
+  }
+  return compareDottedVersions(glibcVersion, GLIBC_FLOOR) < 0
 }
 
 export function parseUnmetGlibcVersion(loaderError: string): string | null {

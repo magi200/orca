@@ -20,6 +20,8 @@ import {
 import type { TypingInputSource } from './input-events'
 import type { ProbePane } from './pane-target'
 
+import './pane-target'
+
 type Disposable = { dispose: () => void }
 
 export type PreventedKeystrokeDiscard = 'pending' | 'counted-unmatched' | null

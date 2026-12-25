@@ -3,7 +3,7 @@ import { translate } from '@/i18n/i18n'
 import {
   getWslHostServerFilesMissingLabel,
   getWslHostsTurnedOffLabel
-} from '@/runtime/hosts/wsl/wsl-host-row-status'
+} from '@/components/sidebar/host-admission/wsl/wsl-host-row-status'
 import type { WslHostUnavailableReason } from '@/runtime/hosts/wsl/wsl-host-connect-gate'
 import type { WslHostStatus } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { ERROR_TOAST_DURATION } from './repo-state'
@@ -33,7 +33,7 @@ function unavailableMessage(
 
 /**
  * Brings a WSL host up for the user's Add folder; false once a toast told why it could not.
- * A runtime call's wake boots only a host OrcaVIP stopped idle; one stopped from outside
+ * A runtime call's wake boots only a host Orca stopped idle; one stopped from outside
  * (`wsl --terminate`) stays parked or unconnected, so the click runs the user's Start. On a host
  * already connecting, main queues that Start behind the connect in flight, so it waits for it.
  */

@@ -229,7 +229,7 @@ export function useMediaPicker(): MediaPicker {
         return null
       },
       pickImages: (source) => ({
-        async *[Symbol.asyncIterator]() {
+        [Symbol.asyncIterator]: async function* () {
           const items = await pickImageItems(verbs, source, true)
           const skipped = await captureLastPickSkipped(verbs)
           yield* readPicked(verbs, items, source)
@@ -237,7 +237,7 @@ export function useMediaPicker(): MediaPicker {
         }
       }),
       pickFiles: () => ({
-        async *[Symbol.asyncIterator]() {
+        [Symbol.asyncIterator]: async function* () {
           const items = await pickFileItems(verbs)
           const skipped = await captureLastPickSkipped(verbs)
           yield* readPickedFiles(verbs, items)

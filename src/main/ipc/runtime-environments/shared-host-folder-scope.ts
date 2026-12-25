@@ -211,12 +211,11 @@ export async function subscribePreparedRemoteRuntimeTransport<TResult>(
   return send
     ? {
         ...sub,
-        sendRequest: (reqMethod, reqParams, reqTimeoutMs, idlePassive) =>
+        sendRequest: (reqMethod, reqParams, reqTimeoutMs) =>
           send(
             reqMethod,
             prepareSharedHostOutboundParams(selector, reqMethod, reqParams),
-            reqTimeoutMs,
-            idlePassive
+            reqTimeoutMs
           )
       }
     : sub

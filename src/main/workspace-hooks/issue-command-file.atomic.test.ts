@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -6,6 +7,7 @@ import {
   readdirSync,
   realpathSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync
 } from 'node:fs'
@@ -40,8 +42,8 @@ describe('issue-command atomic write', () => {
   beforeEach(() => {
     repoDir = mkdtempSync(join(tmpdir(), 'orca-issue-cmd-atomic-'))
     failure.repoRoot = realpathSync.native(repoDir)
-    writeFileSync(join(repoDir, '.gitignore'), '.orcavip\n', 'utf8')
-    mkdirSync(join(repoDir, '.orcavip'))
+    writeFileSync(join(repoDir, '.gitignore'), '.orca\n', 'utf8')
+    mkdirSync(join(repoDir, '.orca'))
   })
 
   afterEach(() => {
@@ -57,7 +59,17 @@ describe('issue-command atomic write', () => {
     await expect(writeIssueCommand(repoDir, 'echo new')).rejects.toThrow('no space left on device')
 
     expect(readFileSync(commandPath(), 'utf8')).toBe('echo old\n')
-    expect(readdirSync(join(repoDir, '.orcavip'))).toEqual(['issue-command'])
+    expect(readdirSync(join(repoDir, '.orca'))).toEqual(['issue-command'])
+  })
+
+  it.skipIf(process.platform === 'win32')('keeps the override file mode', async () => {
+    writeFileSync(commandPath(), 'echo old\n', 'utf8')
+    chmodSync(commandPath(), 0o600)
+
+    await writeIssueCommand(repoDir, 'echo new')
+
+    expect(readFileSync(commandPath(), 'utf8')).toBe('echo new\n')
+    expect(statSync(commandPath()).mode & 0o777).toBe(0o600)
   })
 
   it.skipIf(process.platform === 'win32')(
@@ -80,4 +92,16 @@ describe('issue-command atomic write', () => {
       expect(readFileSync(linkedGitignore, 'utf8')).toBe('node_modules\n.orca\n')
     }
   )
+
+  it('keeps the previous .gitignore and leaves no temp file when appending the ignore rule runs out of space', async () => {
+    const gitignorePath = join(repoDir, '.gitignore')
+    writeFileSync(gitignorePath, 'node_modules\n', 'utf8')
+
+    failure.armGitignoreWrite = true
+    await writeIssueCommand(repoDir, 'echo new')
+
+    expect(readFileSync(gitignorePath, 'utf8')).toBe('node_modules\n')
+    expect(readdirSync(repoDir).sort()).toEqual(['.gitignore', '.orca'])
+    expect(readFileSync(commandPath(), 'utf8')).toBe('echo new\n')
+  })
 })
