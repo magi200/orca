@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react'
+import { Text, View } from 'react-native'
+import { CircleAlert, CircleCheck } from 'lucide-react-native'
+import { mobileTuiAgentLabel } from '../../agents/mobile-tui-agents'
+import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
+import { MobileStateView } from '../../components/feedback/MobileStateView'
+import { ListGroup, ListRow, SectionHeader } from '../../components/list/ListGroup'
+import { SheetHeader } from '../../components/nav-bar/SheetHeader'
+import { SheetPrimaryButton } from '../../components/sheets/SheetPrimaryButton'
+import { readHostOrcaRestartImpact } from '../../host-screen/identity/updates/host-orca-restart-impact'
+import { useHostOrcaUpdate } from '../../host-screen/identity/updates/use-host-orca-update'
+import { useRpcClientContext } from '../../transport/connection/client-context'
+import { spacing, type } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useWebAppCopy, type WebAppCopy, type WebAppCopyKey } from '../web-app-copy'
+import { settleComputerUpdate, startComputerUpdate, type UpdateFailure } from './computer-update'
+import { computerUpdateEnded } from './computer-update-keeper'
+import type { AcceptedImpact } from './computer-update-plan'
+import { stageLine, useComputerUpdateState } from './computer-updates-section'
+
+const ROWS_SHOWN = 5
+
+const FAILURE_COPY: Record<UpdateFailure, WebAppCopyKey> = {
+  'by-hand': 'failByHand',
+  policy: 'failPolicy',
+  refused: 'failRefused',
+  check: 'failCheck',
+  download: 'failDownload',
+  install: 'failInstall',
+  'not-installed': 'failNotInstalled',
+  'not-back': 'failNotBack',
+  stopped: 'failStopped'
+}
+
+/** Says what an update will stop and asks once, then follows it to the end. */
+export function ComputerUpdateSheet({
+  visible,
+  hostId,
+  name,
+  onClose
+}: {
+  visible: boolean
+  hostId: string
+  name: string
+  onClose: () => void
+}) {
+  const copy = useWebAppCopy()
+  const styles = useThemedStyles(stylesSheet)
+  const connections = useRpcClientContext()
+  const update = useHostOrcaUpdate(hostId)
+  const run = useComputerUpdateState(hostId)
+  const [impact, setImpact] = useState<AcceptedImpact | null>(null)
+  const [retrying, setRetrying] = useState(false)
+  const asks = run === null || run.at === 'ask-again' || retrying
+  useEffect(() => {
+    if (!visible || !asks) {
+      return
+    }
+    let shown = true
+    setImpact(null)
+    void readHostOrcaRestartImpact(connections, hostId).then((read) => {
+      if (shown) {
+        setImpact(read)
+      }
+    })
+    return () => {
+      shown = false
+    }
+  }, [visible, asks, connections, hostId])
+  const close = () => {
+    onClose()
+    setRetrying(false)
+    if (run?.at !== 'ask-again') {
+      settleComputerUpdate(hostId)
+    }
+  }
+  const start = () => {
+    if (impact) {
+      setRetrying(false)
+      startComputerUpdate(connections, hostId, name, impact, () => computerUpdateEnded(hostId))
+    }
+  }
+  return (
+    <BottomDrawer visible={visible} onClose={close}>
+      <SheetHeader
+        title={copy('confirmTitle')}
+        subtitle={name}
+        leading={{ label: copy('close'), onPress: close }}
+      />
+      {asks ? (
+        <View>
+          <Text style={styles.note}>
+            {copy(run?.at === 'ask-again' ? 'confirmMore' : 'confirmWhat')}
+          </Text>
+          {impact ? (
+            <WhatStops impact={impact} copy={copy} />
+          ) : (
+            <MobileStateView loading title={copy('confirmLooking')} />
+          )}
+          <View style={styles.footer}>
+            <SheetPrimaryButton
+              label={copy('confirmUpdate')}
+              disabled={impact === null}
+              onPress={start}
+            />
+          </View>
+        </View>
+      ) : run.at === 'failed' ? (
+        <MobileStateView
+          icon={CircleAlert}
+          title={copy('stageFailed')}
+          message={copy(FAILURE_COPY[run.why])}
+          details={run.details}
+          action={
+            run.why === 'by-hand' || run.why === 'policy' || run.why === 'refused'
+              ? null
+              : { label: copy('tryAgain'), onPress: () => setRetrying(true) }
+          }
+        />
+      ) : run.at === 'done' || run.at === 'current' ? (
+        <MobileStateView icon={CircleCheck} title={stageLine(run, update, copy)} />
+      ) : (
+        <MobileStateView loading title={stageLine(run, update, copy)} message={copy('keepOpen')} />
+      )}
+    </BottomDrawer>
+  )
+}
+
+function WhatStops({ impact, copy }: { impact: AcceptedImpact; copy: WebAppCopy }) {
+  const styles = useThemedStyles(stylesSheet)
+  if (impact.state === 'unknown') {
+    return <Text style={styles.note}>{copy('confirmUnknown')}</Text>
+  }
+  const { chats, terminalPtyIds, plainSshTerminals = [] } = impact.impact
+  const rows = [
+    ...chats.map((chat) => {
+      const agent = chat.agent ? mobileTuiAgentLabel(chat.agent) : undefined
+      return { key: chat.sessionId, title: chat.title ?? agent ?? copy('chat'), subtitle: agent }
+    }),
+    ...plainSshTerminals.map(({ targetId, label }) => ({
+      key: `ssh:${targetId}`,
+      title: label ?? copy('sshTerminal'),
+      subtitle: copy('sshTerminal')
+    })),
+    ...(terminalPtyIds.length > 0
+      ? [
+          {
+            key: 'terminals',
+            title: copy('terminals', { count: terminalPtyIds.length }),
+            subtitle: undefined
+          }
+        ]
+      : [])
+  ]
+  if (rows.length === 0) {
+    return <Text style={styles.note}>{copy('confirmNothing')}</Text>
+  }
+  const shown = rows.length > ROWS_SHOWN ? rows.slice(0, ROWS_SHOWN - 1) : rows
+  return (
+    <>
+      <SectionHeader title={copy('confirmStops')} />
+      <ListGroup>
+        {shown.map((row) => (
+          <ListRow
+            key={row.key}
+            title={row.title}
+            subtitle={row.subtitle === row.title ? undefined : row.subtitle}
+          />
+        ))}
+        {rows.length > shown.length ? (
+          <ListRow key="more" title={copy('andMore', { count: rows.length - shown.length })} />
+        ) : null}
+      </ListGroup>
+    </>
+  )
+}
+
+const stylesSheet = themedStyleSheet((colors) => ({
+  note: {
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.lg,
+    ...type.footnote,
+    color: colors.textSecondary
+  },
+  footer: { marginTop: spacing.xl }
+}))
