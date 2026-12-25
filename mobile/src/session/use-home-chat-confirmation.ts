@@ -49,7 +49,7 @@ function moveDraft(from: string, to: string, keepPick: boolean): void {
   const { targetSelection, targetSelectionTouched } = readMobileNativeChatDraftInputs(from)
   setMobileNativeChatDraftText(to, (current) => appendReturnedDraftText(current, text))
   const moved = readMobileNativeChatDraft(to, null)
-  // A skill picked at the start stays a skill, not the Orca command of the same name.
+  // A skill picked at the start stays a skill, not the OrcaVIP command of the same name.
   if (moved && !moved.skillOrigin && isNativeChatPickedSkillDraft(skillOrigin, moved.text)) {
     writeMobileNativeChatDraft(to, { ...moved, skillOrigin }, null)
     saveMobileNativeChatDraft(to, 'immediate')

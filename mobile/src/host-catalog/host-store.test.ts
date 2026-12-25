@@ -79,7 +79,7 @@ describe('host-store cold-start catalog loading', () => {
       {
         id: 'host-1',
         name: 'Desk',
-        endpoint: 'ws://10.0.0.1:6768',
+        endpoint: 'ws://10.0.0.1:6868',
         publicKeyB64: 'pk1',
         lastConnected: 20
       }
@@ -97,7 +97,7 @@ describe('host-store cold-start catalog loading', () => {
     expect(directPairingInstallationIds(null)).toContain('inst-desk-1')
     await updateHostNameAndEndpoint('host-1', { personalName: 'My Desk' })
     expect(await reload()).toBe('inst-desk-1')
-    await updateHostNameAndEndpoint('host-1', { endpoint: 'ws://10.0.0.2:6768' })
+    await updateHostNameAndEndpoint('host-1', { endpoint: 'ws://10.0.0.2:6868' })
     expect(await reload()).toBeUndefined()
     expect(directPairingInstallationIds(null)).not.toContain('inst-desk-1')
     await updateHostDescriptor('host-1', { ...desc, installationId: 'inst-desk-2' })

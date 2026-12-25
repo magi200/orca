@@ -1,5 +1,5 @@
-// What an app's MCP address needs before a bot can use it: nothing, Orca's own sign-in, a sign-in
-// Orca can't make yet, or no answer worth deciding on. MCP authorization (2025-06-18) over RFC 9728
+// What an app's MCP address needs before a bot can use it: nothing, OrcaVIP's own sign-in, a sign-in
+// OrcaVIP can't make yet, or no answer worth deciding on. MCP authorization (2025-06-18) over RFC 9728
 // protected-resource metadata and RFC 8414 / OIDC authorization-server metadata.
 import type {
   AuthorizationServerMetadata,
@@ -16,7 +16,7 @@ import {
 } from './secure-oauth-fetch'
 import type { AddressLookup } from './oauth-endpoint-address'
 
-/** Where an app signs Orca in, as discovery found it. */
+/** Where an app signs OrcaVIP in, as discovery found it. */
 export type BotToolAuthServer = {
   issuer: string
   metadata: AuthorizationServerMetadata
@@ -30,7 +30,7 @@ export type BotToolAuthNeed =
   /** The app answered an MCP request without a sign-in and names no authorization server. */
   | { kind: 'none' }
   | ({ kind: 'oauth' } & BotToolAuthServer)
-  /** It needs a sign-in Orca can't make yet: no client ID metadata document, no registration. */
+  /** It needs a sign-in OrcaVIP can't make yet: no client ID metadata document, no registration. */
   | { kind: 'unsupported' }
   /** No answer to decide on: unreachable, a server error, or not an MCP server. Try again later. */
   | {
@@ -86,7 +86,7 @@ async function probe(url: string, options: BotToolDiscoveryOptions) {
         params: {
           protocolVersion,
           capabilities: {},
-          clientInfo: { name: 'Orca', version: '1' }
+          clientInfo: { name: 'OrcaVIP', version: '1' }
         }
       })
     })
@@ -201,15 +201,15 @@ export async function issuerMetadata(
 
 /**
  * Whether the server takes a client ID metadata document (MCP 2025-11-25) from a public client:
- * Orca's names no secret, so the token endpoint must accept `none` (RFC 8414's default is a secret).
+ * OrcaVIP's names no secret, so the token endpoint must accept `none` (RFC 8414's default is a secret).
  */
 export const takesClientMetadataDocument = (metadata: AuthorizationServerMetadata): boolean =>
   metadata.client_id_metadata_document_supported === true &&
   metadata.token_endpoint_auth_methods_supported?.includes('none') === true
 
 /**
- * Whether Orca signs in with its client ID metadata document: only where the server can't register
- * Orca. MCP (2025-11-25) prefers the document, but a server that registers Orca today keeps doing so
+ * Whether OrcaVIP signs in with its client ID metadata document: only where the server can't register
+ * OrcaVIP. MCP (2025-11-25) prefers the document, but a server that registers OrcaVIP today keeps doing so
  * until the document is known to be served.
  */
 export const usesClientMetadataDocument = (metadata: AuthorizationServerMetadata): boolean =>

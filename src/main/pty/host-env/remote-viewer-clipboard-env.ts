@@ -24,7 +24,7 @@ function shellWrapsCodexLaunch(shellPath: string | undefined): boolean {
     .pop()
     ?.toLowerCase()
     .replace(/\.exe$/, '')
-  // Absent shellPath uses Orca's default shell (zsh/bash/fish/PowerShell), all of which install the Codex wrapper.
+  // Absent shellPath uses OrcaVIP's default shell (zsh/bash/fish/PowerShell), all of which install the Codex wrapper.
   return !name || CODEX_WRAPPED_SHELLS.has(name)
 }
 

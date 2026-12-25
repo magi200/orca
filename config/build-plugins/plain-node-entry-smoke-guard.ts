@@ -162,7 +162,7 @@ export async function smokeLoadCliEntriesPreserveEnv(
   }
   const user = { [GLIBC_TUNABLES_ENV]: 'glibc.malloc.trim_threshold=32768' }
   const terminal = {
-    ORCA_PANE_KEY: sentinels.ORCA_PANE_KEY,
+    ORCAVIP_PANE_KEY: sentinels.ORCAVIP_PANE_KEY,
     ORCA_TERMINAL_HANDLE: sentinels.ORCA_TERMINAL_HANDLE
   }
   const fixtures = {

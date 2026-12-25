@@ -17,7 +17,7 @@ export type ClaimedPluginCommand = {
   handler: { type: 'built-in'; action: string } | { type: 'worker' }
 }
 
-/** A tab chord a focused page hands back to Orca; the renderer replays it as a key event. */
+/** A tab chord a focused page hands back to OrcaVIP; the renderer replays it as a key event. */
 export type BrowserPageTabShortcut = Pick<
   WindowShortcutInput,
   'key' | 'code' | 'alt' | 'meta' | 'control' | 'shift' | 'doubleTapModifier'

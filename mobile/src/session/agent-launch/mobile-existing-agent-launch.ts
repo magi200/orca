@@ -32,7 +32,7 @@ import {
 export const PROMPTED_AGENT_LAUNCH_TIMEOUT_MS = 90_000
 
 export const AGENT_LAUNCH_UPDATE_REQUIRED_MESSAGE =
-  'Update Orca on this host to start an agent from your phone.'
+  'Update OrcaVIP on this host to start an agent from your phone.'
 
 export function agentLaunchUnconfirmedMessage(): string {
   return translate(
