@@ -27,7 +27,7 @@ type Step =
 
 /**
  * Git row of a WSL-runtime project on a Windows drive: WSL Git there is ~300x slower and misses
- * Windows-side edits, so Orca offers Windows Git while terminals and agents stay in WSL.
+ * Windows-side edits, so OrcaVIP offers Windows Git while terminals and agents stay in WSL.
  */
 export function WslDriveProjectGitRow({
   projectId,
@@ -43,7 +43,7 @@ export function WslDriveProjectGitRow({
   repoIds: readonly string[]
   repoPath: string
   resolution: ProjectExecutionRuntimeResolution
-  /** The saved preference runs Orca's Git on Windows, even while `resolution` needs its distro back. */
+  /** The saved preference runs OrcaVIP's Git on Windows, even while `resolution` needs its distro back. */
   runsWindowsGit: boolean
   /** False in serve-only, after a live block or with the setting off: no new conversion. */
   acceptsNewWork: boolean
@@ -80,7 +80,7 @@ export function WslDriveProjectGitRow({
           label={t('wslDriveProject.label', 'Git')}
           description={t(
             'wslDriveProject.converted',
-            'Orca runs Git on Windows for this project. Terminals and agents still run in {{distro}}.',
+            'OrcaVIP runs Git on Windows for this project. Terminals and agents still run in {{distro}}.',
             { distro: resolution.runtime.distro }
           )}
           control={null}
@@ -99,7 +99,7 @@ export function WslDriveProjectGitRow({
       setStep({ kind: 'review', preview: await window.api.wslDriveProject.preview(projectId) })
     } catch {
       setStep({ kind: 'idle' })
-      toast.error(t('wslDriveProject.checkFailed', 'Orca could not check this project.'))
+      toast.error(t('wslDriveProject.checkFailed', 'OrcaVIP could not check this project.'))
     }
   }
   const convert = async (preview: WslDriveProjectPreview): Promise<void> => {
@@ -117,7 +117,7 @@ export function WslDriveProjectGitRow({
       setStep({ kind: 'idle' })
     } catch {
       setStep({ kind: 'review', preview })
-      toast.error(t('wslDriveProject.convertFailed', 'Orca could not switch Git.'))
+      toast.error(t('wslDriveProject.convertFailed', 'OrcaVIP could not switch Git.'))
     }
   }
   // Git for Windows rewrites the WSL-made links, then the project is checked again.
@@ -144,7 +144,7 @@ export function WslDriveProjectGitRow({
           legacy
             ? t(
                 'wslDriveProject.legacyDescription',
-                'Orca runs Git for this project on Windows, except workspace commands, which run in {{distro}}. Pick one Git for all of it; terminals and agents stay in {{distro}}.',
+                'OrcaVIP runs Git for this project on Windows, except workspace commands, which run in {{distro}}. Pick one Git for all of it; terminals and agents stay in {{distro}}.',
                 { distro: resolution.runtime.distro }
               )
             : t(
@@ -182,7 +182,7 @@ export function WslDriveProjectGitRow({
           <p className="text-xs text-muted-foreground">
             {t(
               'wslDriveProject.review',
-              'Nothing in Orca changes for this project: its tabs, terminals, chats and workspaces stay as they are. Running terminals keep going.'
+              'Nothing in OrcaVIP changes for this project: its tabs, terminals, chats and workspaces stay as they are. Running terminals keep going.'
             )}
           </p>
           {offersLineEndings ? (

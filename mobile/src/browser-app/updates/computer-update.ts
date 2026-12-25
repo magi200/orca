@@ -94,7 +94,7 @@ async function takeToNewest(
     const snapshot = readHostOrcaUpdateState(hostId).snapshot!
     const { appVersion, runtimeId, status, support } = snapshot
     if (!support.automatic) {
-      // It loads a moment after the computer's Orca starts.
+      // It loads a moment after the computer's OrcaVIP starts.
       updaterMissingSince ??= Date.now()
       if (
         support.reason !== 'updater-unavailable' ||
