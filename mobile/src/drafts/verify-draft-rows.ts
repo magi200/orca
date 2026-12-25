@@ -31,25 +31,33 @@ export type DraftRow = {
   handle: DurableDraftRow
 }
 
-export async function verifyDraftRows(rows: ReadonlyMap<string, DraftRow>): Promise<boolean> {
-  // A successful write can still clear an oversized document or omit a chat that did not fit.
+// Run the last check synchronously at reload, including changes to earlier rows while later reads ran.
+export async function verifyDraftRows(rows: ReadonlyMap<string, DraftRow>): Promise<() => boolean> {
+  const checked = [...rows.values()].map((row) => ({
+    row,
+    chain: row.chain,
+    version: row.writeVersion,
+    expected: row.latestSnapshot
+  }))
   const verified = await Promise.all(
-    [...rows.values()].map(async (row) => {
+    checked.map(async ({ row, expected }) => {
       if (row.writeFailed || row.state !== 'loaded' || !row.backend) {
         return false
       }
-      const expected = row.latestSnapshot
-      if (expected === 'null') {
-        return true
-      }
-      const stored = await row.backend.read()
-      return (
-        stored.ok && JSON.stringify(stored.value) === expected && row.latestSnapshot === expected
-      )
+      const stored = await (row.backend.readBack ?? row.backend.read)()
+      return stored.ok && JSON.stringify(stored.value) === expected
     })
   ).catch(() => [false])
-  return (
+  return () =>
+    rows.size === checked.length &&
     verified.every(Boolean) &&
-    [...rows.values()].every((row) => !row.writeFailed && !row.steps && row.timer === null)
-  )
+    checked.every(
+      ({ row, chain, version }) =>
+        rows.get(row.handle.key) === row &&
+        row.chain === chain &&
+        row.writeVersion === version &&
+        !row.writeFailed &&
+        !row.steps &&
+        row.timer === null
+    )
 }

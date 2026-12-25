@@ -6,10 +6,12 @@ import {
 } from '../mobile-web-shell/bridge/page-storage/page-device-store'
 import {
   DEVICE_STORE_MAX_VALUE_LENGTH,
-  decodeDeviceStoreValue,
   encodeDeviceStoreValue
 } from '../device-store/device-store-value-codec'
+import { deviceStoreDraftBackend } from './device-store-draft-backend'
 import { bareDraftRowKey } from './draft-row-key'
+
+export { deviceStoreDraftBackend }
 
 // Typed text outlives the page: each owner keeps one row, saved after typing settles and at once when emptied.
 const SAVE_DEBOUNCE_MS = 250
@@ -19,6 +21,8 @@ export type DurableDraftRowBackend = {
   // Only stores that apply writes in call order can start another before the first reply.
   startEarlyWrite?: PageDeviceStore['startEarlyWrite']
   read: () => Promise<{ readonly ok: true; readonly value: unknown } | { readonly ok: false }>
+  // Verification must never migrate legacy drafts or clear an undecodable value.
+  readBack?: DurableDraftRowBackend['read']
   write: (value: unknown, signal?: AbortSignal) => Promise<boolean>
 }
 
@@ -81,36 +85,6 @@ export function workspaceDraftRowKey(
     scope.worktreeId,
     `${scope.hostId}:${scope.executionHost ?? ''}:${id}`
   )
-}
-
-/** `clearOverCap`: write a value past the store's cap as a clear, encoding it once, for owners that don't pre-fit. */
-export function deviceStoreDraftBackend(
-  store: PageDeviceStore,
-  key: string,
-  options: { clearOverCap?: boolean } = {}
-): DurableDraftRowBackend {
-  return {
-    read: async () => {
-      const read = await store.read('draft', [key])
-      if (read.status !== 'ok') {
-        return { ok: false }
-      }
-      const raw = read.values[0] ?? null
-      const value = raw === null ? null : decodeDeviceStoreValue(raw)
-      if (value === undefined) {
-        // A value that fails to decode is removed, never shown.
-        await store.write('draft', [{ key, value: null }])
-        return { ok: true, value: null }
-      }
-      return { ok: true, value }
-    },
-    write: async (value, signal) => {
-      const encoded = value === null ? null : encodeDeviceStoreValue(value)
-      // A value past the cap is refused and would leave an older one behind, so it is cleared instead.
-      const clear = options.clearOverCap && (encoded?.length ?? 0) > DEVICE_STORE_MAX_VALUE_LENGTH
-      return (await store.write('draft', [{ key, value: clear ? null : encoded }], signal)).written
-    }
-  }
 }
 
 // An older shell grants no store; there the row lives only as long as the page.
@@ -303,10 +277,10 @@ export function durableDraftRow(key: string, owner: DurableDraftRowOwner): Durab
   return row.handle
 }
 
-/** Saves everything typed so far, for a page about to reload. False when some of it did not land. */
-export async function saveAllDraftRows(): Promise<boolean> {
-  const saving = [...rows.values()].filter((r) => r.timer !== null || r.writeFailed || r.steps)
-  saving.forEach((row) => flush(row, true))
+/** Flush pending edits once, without rewriting a failed or already settled row to force a match. */
+export async function prepareDraftReload(): Promise<() => boolean> {
+  const saving = [...rows.values()].filter((r) => r.timer !== null || r.steps)
+  saving.filter((row) => row.timer !== null).forEach((row) => flush(row, true))
   await Promise.all(saving.map((row) => row.chain))
   return verifyDraftRows(rows)
 }

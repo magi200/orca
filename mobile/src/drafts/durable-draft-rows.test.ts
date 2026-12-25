@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   deviceStoreDraftBackend,
   durableDraftRow,
-  saveAllDraftRows,
+  prepareDraftReload,
   resetDurableDraftRowsForTests,
   savedDraftRows,
   type DurableDraftRowBackend
@@ -80,14 +80,14 @@ it('says whether everything typed is on disk before a reload', async () => {
   })
   await row.load()
   row.save('deferred')
-  expect(await saveAllDraftRows()).toBe(true)
+  expect((await prepareDraftReload())()).toBe(true)
   expect(stored).toBe('typed just now')
   expect([...savedDraftRows().values()]).toContain('"typed just now"')
 
   available = false
   typed = 'does not fit'
   row.save('deferred')
-  expect(await saveAllDraftRows()).toBe(false)
+  expect((await prepareDraftReload())()).toBe(false)
   expect([...savedDraftRows().values()]).not.toContain('"does not fit"')
 })
 
@@ -114,12 +114,50 @@ it('keeps the reload warning when a successful write cleared an oversized docume
   })
   await row.load()
   row.save('deferred')
-  expect(await saveAllDraftRows()).toBe(true)
+  expect((await prepareDraftReload())()).toBe(true)
   expect(await backend.read()).toEqual({ ok: true, value: { content: 'recoverable' } })
 
   content = Array.from({ length: 300_000 }, (_, i) => i.toString(36)).join(' ')
   row.save('immediate')
   await row.load()
   expect(await backend.read()).toEqual({ ok: true, value: null })
-  expect(await saveAllDraftRows()).toBe(false)
+  expect((await prepareDraftReload())()).toBe(false)
+})
+
+it('invalidates a checked row edited while another row is still being read', async () => {
+  const waiting = Promise.withResolvers<void>()
+  const resume = Promise.withResolvers<void>()
+  let slow = false
+  let text = 'first'
+  const first = durableDraftRow('first', {
+    backend: () => ({
+      read: async () => ({ ok: true, value: text }),
+      write: async () => true
+    }),
+    snapshot: () => text,
+    restore: () => {}
+  })
+  const other = durableDraftRow('other', {
+    backend: () => ({
+      read: async () => {
+        if (slow) {
+          waiting.resolve()
+          await resume.promise
+        }
+        return { ok: true, value: 'other' }
+      },
+      write: async () => true
+    }),
+    snapshot: () => 'other',
+    restore: () => {}
+  })
+  await Promise.all([first.load(), other.load()])
+  slow = true
+  const check = prepareDraftReload()
+  await waiting.promise
+  text = 'newer'
+  first.save('immediate')
+  await first.load()
+  resume.resolve()
+  expect((await check)()).toBe(false)
 })
