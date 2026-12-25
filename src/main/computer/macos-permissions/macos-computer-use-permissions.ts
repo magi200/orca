@@ -18,7 +18,7 @@ import type {
   ComputerUsePermissionStatusResult
 } from '../../../shared/computer/computer-use-permissions-types'
 
-const DEFAULT_COMPUTER_USE_BUNDLE_ID = 'io.github.magi200.orcavip.computer-use'
+const DEFAULT_COMPUTER_USE_BUNDLE_ID = 'com.stablyai.orca.computer-use'
 
 // One setup-helper spawn per 5s across every permission, on the monotonic clock; claimed synchronously.
 const SETUP_HELPER_LAUNCH_WINDOW_MS = 5_000
@@ -201,7 +201,7 @@ async function openComputerUsePermissionsAsync(
     // An error rather than launchedHelper: false, which clients render as "setup complete".
     throw new RuntimeClientError(
       'accessibility_error',
-      'Computer Use setup was cancelled because permissions were reset or OrcaVIP is quitting'
+      'Computer Use setup was cancelled because permissions were reset or Orca is quitting'
     )
   }
 
@@ -231,7 +231,7 @@ async function openComputerUsePermissionsAsync(
   if (launch === 'cancelled') {
     throw new RuntimeClientError(
       'accessibility_error',
-      'Computer Use setup was cancelled because permissions were reset or OrcaVIP is quitting'
+      'Computer Use setup was cancelled because permissions were reset or Orca is quitting'
     )
   }
 

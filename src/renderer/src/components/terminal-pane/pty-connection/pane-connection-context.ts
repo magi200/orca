@@ -12,7 +12,7 @@ export function initializePaneConnectionContext(
   session: ConnectPanePtySession,
   initialState: AppState
 ): void {
-  // Inject opaque ORCAVIP_PANE_KEY matching tabId:leafId so global hooks can attribute callbacks without cwd lookup.
+  // Inject opaque ORCA_PANE_KEY matching tabId:leafId so global hooks can attribute callbacks without cwd lookup.
   session.parsedWorkspaceKey = parseWorkspaceKey(session.deps.worktreeId)
   session.restoredPtyIdForTransport =
     session.deps.restoredLeafId && session.deps.restoredPtyIdByLeafId
@@ -37,7 +37,7 @@ export function initializePaneConnectionContext(
   }
   session.paneIdentityEnv = {
     ...session.workspaceEnv,
-    ORCAVIP_PANE_KEY: session.cacheKey,
+    ORCA_PANE_KEY: session.cacheKey,
     ORCA_TAB_ID: session.deps.tabId,
     ORCA_WORKTREE_ID: session.deps.worktreeId,
     ...(session.launchToken ? { ORCA_AGENT_LAUNCH_TOKEN: session.launchToken } : {})

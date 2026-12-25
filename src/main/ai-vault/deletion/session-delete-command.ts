@@ -125,7 +125,7 @@ async function runNativeDelete(
       ? await resolveCodexCommandForDelete()
       : await resolveOpenCodeCommandForDelete()
   signal?.throwIfAborted()
-  // OrcaVIP's copy must not leave its background service running from the release folder.
+  // Orca's copy must not leave its background service running from the release folder.
   const privateServer = standalone || program === installedManagedAgentCommand('opencode2')
   const childEnv = buildNativeDeleteEnv(process.env, env, clearInheritedEnv)
   try {

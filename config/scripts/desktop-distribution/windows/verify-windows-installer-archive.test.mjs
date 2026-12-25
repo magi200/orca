@@ -12,16 +12,16 @@ const {
 
 describe('verify-windows-installer-archive', () => {
   it('forces embedded 7z type and UTF-8 output so 7zz on macOS/Linux does not open the NSIS outer container', () => {
-    expect(buildSevenZipListArgs('dist/orcavip-windows-setup.exe')).toEqual([
+    expect(buildSevenZipListArgs('dist/orca-windows-setup.exe')).toEqual([
       'l',
       '-t7z',
       '-sccUTF-8',
       '-slt',
-      'dist/orcavip-windows-setup.exe'
+      'dist/orca-windows-setup.exe'
     ])
     expect(
       buildSevenZipExtractArgs(
-        'dist/orcavip-windows-setup.exe',
+        'dist/orca-windows-setup.exe',
         'resources\\orcad-template\\orcad-template.json'
       )
     ).toEqual([
@@ -29,7 +29,7 @@ describe('verify-windows-installer-archive', () => {
       '-t7z',
       '-sccUTF-8',
       '-so',
-      'dist/orcavip-windows-setup.exe',
+      'dist/orca-windows-setup.exe',
       'resources\\orcad-template\\orcad-template.json'
     ])
   })
@@ -38,7 +38,7 @@ describe('verify-windows-installer-archive', () => {
     const listing = [
       '7-Zip (a) 24.09 (x86)',
       '',
-      'Path = orcavip-windows-setup.exe',
+      'Path = orca-windows-setup.exe',
       'Type = 7z',
       'Method = ARM64 LZMA2:20 LZMA:20 BCJ2',
       '',
@@ -53,7 +53,7 @@ describe('verify-windows-installer-archive', () => {
       'Attributes = A',
       'Method = ',
       '',
-      'Path = OrcaVIP.exe',
+      'Path = Orca.exe',
       'Size = 250840328',
       'Attributes = A',
       'Method = BCJ2 LZMA2:20 LZMA:20:lc0:lp2 LZMA:20:lc0:lp2',

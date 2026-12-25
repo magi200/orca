@@ -68,7 +68,7 @@ describe('the name of someone allowed through their Feishu/Lark group', () => {
     }
   }
 
-  it('is told on a new @mention and in a topic OrcaVIP could not read, with one lookup and nothing saved', async () => {
+  it('is told on a new @mention and in a topic Orca could not read, with one lookup and nothing saved', async () => {
     const h = await harness({ groupMsgMissing: true })
     await h.mention('om_new', LIN)
     await h.arrived(1)
@@ -82,7 +82,7 @@ describe('the name of someone allowed through their Feishu/Lark group', () => {
     expect(h.stateStore.findSeenPersonName(APP_SCOUT, LIN)).toBe('')
   })
 
-  it('is not looked up for someone OrcaVIP can name, a direct message, or someone without access', async () => {
+  it('is not looked up for someone Orca can name, a direct message, or someone without access', async () => {
     const h = await harness({}, false)
     await h.mention('om_stranger', LIN)
     await h.mention('om_known', 'ou_member_sam')

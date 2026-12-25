@@ -1,4 +1,4 @@
-// What a bot chat's agent was given, as far as OrcaVIP knows: per session, in memory.
+// What a bot chat's agent was given, as far as Orca knows: per session, in memory.
 import { join } from 'node:path'
 import type { AgentSessionBotContextKeys } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { botContextNoteBody, type BotContextChange } from '../../shared/bots/bot-context-note'
@@ -61,7 +61,7 @@ export type BotTurnGiven = BotTurnSkills & {
   lastTurnCompletedAt: number | null
   /** True while a turn may be in flight (from launch/handover/plan/turnEnded entry until endBotTurnMemory settles). */
   turnActive: boolean
-  /** OrcaVIP's Tools and Rules: the host's now, and what the agent holds. */
+  /** Orca's Tools and Rules: the host's now, and what the agent holds. */
   orcaRules: BotTurnRules
 }
 

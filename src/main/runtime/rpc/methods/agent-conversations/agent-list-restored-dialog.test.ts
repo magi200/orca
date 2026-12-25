@@ -43,12 +43,12 @@ type Internals = {
   headlessTerminals: Map<string, { writeChain: Promise<void> }>
 }
 
-/** A Claude session left on a question when OrcaVIP restarted: its process and PTY survived. */
+/** A Claude session left on a question when Orca restarted: its process and PTY survived. */
 async function listAfterRestart(state: 'waiting' | 'working', screen: string) {
   const store = partialRuntimeStore({
     getRepos: () => [fake(REPO)],
     getRepo: () => fake(REPO),
-    getSettings: () => fake({ workspaceDir: '/home/user/orcavip/workspaces', nestWorkspaces: true }),
+    getSettings: () => fake({ workspaceDir: '/home/user/orca/workspaces', nestWorkspaces: true }),
     getAllWorktreeMeta: () => ({}),
     getWorktreeMeta: () => undefined,
     getFolderWorkspaces: () => []
@@ -124,7 +124,7 @@ async function listAfterRestart(state: 'waiting' | 'working', screen: string) {
   }
 }
 
-// No input reaches a pane while OrcaVIP is down, so a question open at shutdown still needs the user.
+// No input reaches a pane while Orca is down, so a question open at shutdown still needs the user.
 describe('agent.list after a restart that a Claude session on a question survived', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -140,7 +140,7 @@ describe('agent.list after a restart that a Claude session on a question survive
       (await listAfterRestart(state, screen)).map((agent) => agent.state)
     expect(await states('waiting', QUESTION_DIALOG)).toEqual(['waiting'])
     expect(await states('waiting', IDLE_PROMPT)).toEqual([])
-    // Restored work makes no claim: it may have finished while OrcaVIP was down.
+    // Restored work makes no claim: it may have finished while Orca was down.
     expect(await states('working', QUESTION_DIALOG)).toEqual([])
   })
 })

@@ -11,7 +11,7 @@ const repos: Repo[] = [
   {
     id: 'orca',
     path: '/Users/dev/code/orca',
-    displayName: 'OrcaVIP',
+    displayName: 'Orca',
     badgeColor: '#3b82f6',
     repoIcon: { type: 'lucide', name: 'Rocket' },
     addedAt: 1
@@ -113,7 +113,7 @@ const projectByRepoId = new Map<string, Project>([
 const repoSections: SettingsProjectNavSection[] = [
   {
     id: 'repo-orca',
-    title: 'OrcaVIP',
+    title: 'Orca',
     repoIcon: repos[0].repoIcon,
     badgeColor: repos[0].badgeColor,
     project: {
@@ -237,7 +237,7 @@ export const projectBreadcrumb = defineFixture({
       <SettingsHeader
         groupTitle="Project Settings"
         onGroup={() => {}}
-        title="OrcaVIP"
+        title="Orca"
         subPageTitle="Hooks & cleanup"
         onRoot={() => {}}
         onParent={() => {}}

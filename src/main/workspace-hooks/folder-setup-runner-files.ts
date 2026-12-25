@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { FOLDER_WORKSPACE_INSTANCE_SEPARATOR } from '../../shared/worktree/id'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 
-const FOLDER_RUNNER_DIR = '.orcavip'
+const FOLDER_RUNNER_DIR = '.orca'
 const RUNNER_DIR_PREFIX = 'setup-runner-'
 
 // One directory per workspace, so removal deletes it without listing its siblings' runners.
@@ -45,14 +45,14 @@ export async function ignoreFolderSetupRunners(orcaDirFsPath: string): Promise<v
 
 const RUNNER_FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(sh|cmd)$/
 
-/** Drops the runners and ignore file OrcaVIP wrote in a Task Folder root's `.orcavip/`, leaving anything else. */
+/** Drops the runners and ignore file Orca wrote in a Task Folder root's `.orca/`, leaving anything else. */
 export async function removeTaskFolderSetupRunners(orcaDir: string): Promise<void> {
   const entries = await readdir(orcaDir, { withFileTypes: true }).catch(() => [])
   for (const entry of entries) {
     if (!entry.isDirectory() || !entry.name.startsWith(RUNNER_DIR_PREFIX)) {
       continue
     }
-    // Never recursive: if .orcavip/ is swapped mid-cleanup, only runner-named files can go.
+    // Never recursive: if .orca/ is swapped mid-cleanup, only runner-named files can go.
     const runnerDir = join(orcaDir, entry.name)
     const runners = await readdir(runnerDir, { withFileTypes: true }).catch(() => [])
     for (const runner of runners) {

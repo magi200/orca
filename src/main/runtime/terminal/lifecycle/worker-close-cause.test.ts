@@ -27,7 +27,7 @@ vi.mock('electron', () => ({
 }))
 
 // The stop mark these tests set by hand is the one killPtyFromRuntimeController makes (ipc/pty/runtime/kill.ts).
-// Only a close someone asked for is operator_close; a stop OrcaVIP makes for a fault or cleanup is not.
+// Only a close someone asked for is operator_close; a stop Orca makes for a fault or cleanup is not.
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -119,7 +119,7 @@ it('keeps a closed worker out of the dock when its agent ends before its termina
   expect(seen(db, id)).toEqual({ status: 'failed', reason: 'operator_close', dock: [] })
 })
 
-it('shows the failure of a worker stopped because its worktree was removed outside OrcaVIP', async () => {
+it('shows the failure of a worker stopped because its worktree was removed outside Orca', async () => {
   const { db, runtime, id } = await start()
   const stopAndWait = vi.fn(async (ptyId: string) => {
     runtime.markPtyStopRequested(ptyId)
@@ -140,7 +140,7 @@ it('shows the failure of a worker stopped because its worktree was removed outsi
 
 it.each([
   { stop: 'closed by someone', replaced: false, reason: 'operator_close', dock: [] },
-  { stop: 'replaced by OrcaVIP', replaced: true, reason: null, dock: ['failed'] }
+  { stop: 'replaced by Orca', replaced: true, reason: null, dock: ['failed'] }
 ])('settles a start whose terminal was $stop', async ({ replaced, reason, dock }) => {
   const db = new OrchestrationDb(':memory:')
   const { runtime } = await createRuntime(db, { launchAgent: 'claude' })
