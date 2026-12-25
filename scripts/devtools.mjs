@@ -37,9 +37,10 @@ export async function tap(port, text, seconds = 20) {
     const before = window.lastSpots ?? []
     window.lastSpots = []
     for (const element of found.reverse()) {
-      const { left, right } = element.getBoundingClientRect()
+      const { left, right, top: upper, bottom } = element.getBoundingClientRect()
       if (left < 0 || right > innerWidth) continue
-      element.scrollIntoView({ block: 'center' })
+      // Scrolling what is in view already keeps a sheet moving.
+      if (upper < 0 || bottom > innerHeight) element.scrollIntoView({ block: 'center' })
       const { x, y, width, height } = element.getBoundingClientRect()
       const at = { x: x + width / 2, y: y + height / 2 }
       // Sheets and pages slide in; a tap counts only once the thing holds still.
