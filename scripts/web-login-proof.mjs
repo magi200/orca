@@ -117,7 +117,11 @@ async function use() {
     say((await inApp('(await window.api.webLogin.get()).sessions')).length === 0, 'a wrong password is refused')
     await until('an unused code', () => Math.floor(Date.now() / 30_000) >= first, 40)
     await submit(password, code(secret, first + 1))
-    await until('signing in', async () => (await inApp('(await window.api.webLogin.get()).sessions')).some(({ connected }) => connected))
+    // The app opens with its welcome questions and stays connected only once they are answered.
+    await until('signing in', async () => {
+      await answerWelcome(BROWSER)
+      return (await inApp('(await window.api.webLogin.get()).sessions')).some(({ connected }) => connected)
+    })
     say(true, 'the right details sign in, and the page is connected to the app')
     await until('the home page', () => inPage(`!document.querySelector('.orca-shell-panel') && document.body.innerText.length > 20`))
     await new Promise((resolve) => setTimeout(resolve, 2000))
