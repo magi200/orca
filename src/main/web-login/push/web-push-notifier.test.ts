@@ -187,7 +187,7 @@ function startBots(onEvent: (event: unknown) => void) {
             actor: { kind: 'bot', botId: bot.id, chatId: sessionId },
             data: { to: 'needs_you' }
           }
-        ] as unknown as Parameters<typeof notifyBotItemQuestion>[3],
+        ],
         null,
         sessionId
       )
@@ -318,7 +318,7 @@ it('names the bot or project, never a workspace that may be named after a prompt
     getRepo: (id: string) => (id === 'repo' ? { displayName: 'Shop' } : undefined),
     getFolderWorkspaces: () => [{ id: 'f', projectGroupId: 'g', name: 'my secret prompt' }],
     getProjectGroups: () => [{ id: 'g', name: 'Home' }]
-  } as unknown as Parameters<typeof notificationPlaceName>[0]['store']
+  }
   const source = { bots: [{ name: 'Linh', folderWorkspaceId: 'b' }], botGroups: [], store }
   expect(
     ['folder:b', 'folder:f', 'repo::/w/secret-branch', 'gone::/x'].map((id) =>
