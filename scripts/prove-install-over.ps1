@@ -39,8 +39,8 @@ function New-Workspace($App, [string]$Name) {
   git -C $folder add .; git -C $folder -c user.name=ci -c user.email=ci@localhost commit -q -m $Name
   $folder
 }
-function Test-Workspaces([string]$Mode) {
-  node "$PSScriptRoot/workspaces.mjs" $Mode $project $ownWorkspace $officialWorkspace "$env:RUNNER_TEMP\official-workspace.json" | Out-Host
+function Test-Workspaces([string]$Mode, [string]$Own = $ownWorkspace) {
+  node "$PSScriptRoot/workspaces.mjs" $Mode $project $Own $officialWorkspace "$env:RUNNER_TEMP\official-workspace.json" | Out-Host
   Check ($LASTEXITCODE -eq 0) "Workspaces: $Mode"
 }
 function Test-Sample([string]$When) {
@@ -138,6 +138,22 @@ Step 'Workspaces of both apps in the old folder'
 Test-Workspaces 'after'
 $refused = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$officialWorkspace", '--force'
 Check (-not $refused.ok -and $refused.error.message -match 'left it in place') "Deleting official Orca's by command is refused ($($refused.error.message))"
+# Another checkout where OrcaVIP once had one: its old record must not count for it.
+$swapped = New-Workspace $OrcaVip 'swapped'
+Start-Sleep -Seconds 5
+git -C $project worktree remove --force $swapped
+git -C $project worktree add -q --detach $swapped
+Test-Workspaces 'swapped' $swapped
+Check (Test-Path "$swapped\.git") 'It is still there'
+if ($updates) {
+  # Its records go with the project; its workspaces must still be known.
+  $before = Invoke-App 'JSON.stringify((await window.api.repos.list()).map(({ id }) => id))'
+  Invoke-App "(await window.api.repos.removeForHost({ repoId: (await window.api.repos.list())[0].id, hostId: 'local' }), true)" | Out-Null
+  $none = Invoke-App '(await window.api.repos.list()).length'
+  $again = (Invoke-Cli $OrcaVip 'repo', 'add', '--path', $project).ok
+  $after = Invoke-App 'JSON.stringify((await window.api.repos.list()).map(({ id }) => id))'
+  Check ($none -eq '0' -and $again -and $after -ne $before) 'Took the project out of OrcaVIP and added it again'
+}
 $removed = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$ownWorkspace", '--force'
 Check ($removed.ok -and -not (Test-Path $ownWorkspace)) "OrcaVIP removes its own $(if (-not $removed.ok) { $removed | ConvertTo-Json -Depth 6 -Compress })"
 Check ([IO.Path]::GetFullPath((New-Workspace $OrcaVip 'new-ws')) -like "$env:USERPROFILE\orcavip\workspaces\*") 'A new workspace is made in its own folder'

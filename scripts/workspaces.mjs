@@ -90,5 +90,10 @@ if (mode === 'after') {
   check(unchanged(), "Official Orca's workspace is still as before")
 }
 
+if (mode === 'swapped') {
+  const all = await suggested({ includeAllWorkspaces: true })
+  check(all === 'neither', `Cleanup does not list a checkout that replaced one of its own (${all})`)
+}
+
 if (mode === 'unchanged') check(existsSync(official) && JSON.stringify(filesOf(official)) === readFileSync(notes, 'utf8'), "Official Orca's workspace is as before the update")
 process.exitCode = failed ? 1 : 0
