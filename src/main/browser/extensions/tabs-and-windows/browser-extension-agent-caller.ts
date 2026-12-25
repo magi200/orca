@@ -37,7 +37,7 @@ function pageIdForSessionTab(
 /**
  * The agent's page this call acts for, or null when the user set it off. An extension reacts to
  * its profile's pages (a wallet popup, an OAuth tab) without saying which input started it, so
- * the newest recent click, key or OrcaVIP-delivered gesture decides, then whether an agent leads.
+ * the newest recent click, key or Orca-delivered gesture decides, then whether an agent leads.
  */
 export function findBrowserExtensionCallerAgentPage(
   caller: BrowserExtensionCaller
@@ -55,10 +55,10 @@ export function findBrowserExtensionCallerAgentPage(
     return input.byAgent ? pageOfGuest(input.guestWebContentsId) : null
   }
   // Why before userGesture: an agent's click on an extension page also activates that page.
-  if (caller.webContents && browserManager.isAgentLeadingGuest(caller.webContents.id)) {
+  if (caller.webContents && browserManager.control.isAgentLeadingGuest(caller.webContents.id)) {
     return pageOfGuest(caller.webContents.id)
   }
-  return caller.userGesture ? null : browserManager.findAgentPageInSession(caller.session)
+  return caller.userGesture ? null : browserManager.control.findAgentPageInSession(caller.session)
 }
 
 /** An agent's extension tab opens in the background beside its page, never in the user's view. */

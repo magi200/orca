@@ -80,7 +80,7 @@ export function agyLoginStores(home: string): AgyLoginStore[] {
     keychain: false,
     home
   }
-  // On an SSH or WSL host agy keeps its login in the file only.
+  // Under SSH_* the keychain's lock state picks the store, so both are watched.
   return process.platform === 'darwin' && !forcesAntigravityFileStore(process.env)
     ? [
         file,
@@ -126,18 +126,18 @@ export async function readAgyLoginStoreSnapshot(
   store: AgyLoginStore,
   options?: { signal?: AbortSignal }
 ): Promise<AgyLoginStoreSnapshot> {
-  const slot = await resolveActiveAntigravitySlot({
-    userHome: store.home,
-    keyringBypassed: await agyKeyringBypassed()
-  })
+  const keyringBypassed = await agyKeyringBypassed()
+  const slot = await resolveActiveAntigravitySlot({ userHome: store.home, keyringBypassed })
   if (slot === 'unreadable') {
     return UNREADABLE
   }
   if (store.keychain) {
-    const revision = await readAntigravityMacOSCredentialRevision(
-      macosCredentialTargetForSlot(slot),
-      options?.signal
-    ).catch(() => undefined)
+    const revision = keyringBypassed
+      ? null
+      : await readAntigravityMacOSCredentialRevision(
+          macosCredentialTargetForSlot(slot),
+          options?.signal
+        ).catch(() => undefined)
     if (!revision) {
       return revision === null ? NO_LOGIN[slot] : UNREADABLE
     }
@@ -255,7 +255,7 @@ export async function reconcileAgyDirectLoginFromDisk(options: DirectLoginChange
   }
 }
 
-/** Reconciles direct-login state after OrcaVIP's own in-app `agy login` completes (after any
+/** Reconciles direct-login state after Orca's own in-app `agy login` completes (after any
  *  saved-account update). Skips when a saved account is selected, avoids double-bumping with the
  *  watcher, and falls back to a single bump on platforms without a readable host store (Windows
  *  Credential Manager, Linux desktop keyring). */

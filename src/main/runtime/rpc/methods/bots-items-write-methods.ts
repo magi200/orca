@@ -8,7 +8,7 @@ import {
   BotItemsSet
 } from '../../../../shared/rpc-contract/bots-items-params'
 
-import { botItemAskAdvice } from '../../../../shared/bots/bot-item-ask-advice'
+import { botItemAskAdvice } from '../../../../shared/bots/items/bot-item-ask-advice'
 import {
   dispatchStarterBotId,
   linksOutsideLinkedChains
@@ -85,7 +85,7 @@ const SET = defineMethod({
     const images = attached.images.length > 0 ? attached.images : undefined
     // Asked by the item's own thread chat while its thread's turn ran, the owner's answer, mailed to
     // that chat, goes back to that thread. Home Chat, which the bot's direct messages share with its
-    // owner in OrcaVIP, keeps it in OrcaVIP, as does an ask about another chat's item.
+    // owner in Orca, keeps it in Orca, as does an ask about another chat's item.
     const asked =
       ask &&
       writer.source.kind === 'thread' &&

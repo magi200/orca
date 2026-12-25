@@ -4,6 +4,7 @@ import type {
   AgentHookInstallState,
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { errorMessage } from '../../shared/errors/error-message'
 import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
 import { createManagedCommandMatcher } from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
@@ -17,7 +18,9 @@ import {
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
 import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-  buildWindowsHookEnvironmentGuardLines,
+  buildPosixPaneEarlyExitCommand,
+  buildWindowsCmdPaneEarlyExitLine,
+  buildWindowsHookCoordinateGuardLines,
   POSIX_HOOK_STDIN_DRAIN_COMMAND,
   WINDOWS_HOOK_STDIN_DRAIN_COMMAND
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
@@ -45,10 +48,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
-      // Refresh endpoint credentials for PTYs surviving an OrcaVIP restart.
+      // Exit before endpoint load, pre_tool drain, or temp payload creation outside Orca (#11549).
+      buildWindowsCmdPaneEarlyExitLine(),
+      // Refresh endpoint credentials for PTYs surviving an Orca restart.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-      // Guard before reading: abandoned Windows stdin can hang forever outside OrcaVIP (#11549).
-      ...buildWindowsHookEnvironmentGuardLines(),
+      ...buildWindowsHookCoordinateGuardLines(),
       // Drain pre_tool input before POST so jcode cannot block writing a payload larger than the pipe.
       `if "%JCODE_HOOK_EVENT%"=="pre_tool" ${WINDOWS_HOOK_STDIN_DRAIN_COMMAND}`,
       `set "ORCA_JCODE_PAYLOAD_FILE=%TEMP%\\orca-jcode-hook-%RANDOM%%RANDOM%.json"`,
@@ -69,15 +73,16 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
 
   return [
     '#!/bin/sh',
+    buildPosixPaneEarlyExitCommand(),
     // Refresh surviving PTYs; silence sourcing failures from endpoint races or CRLF damage.
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
     // Drain gated input before every exit path so jcode cannot block mid-write.
     'if [ "$JCODE_HOOK_EVENT" = pre_tool ]; then',
     `  ${POSIX_HOOK_STDIN_DRAIN_COMMAND}`,
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  exit 0',
     'fi',
     // Forward jcode's JSON payload verbatim; rebuilding arbitrary text in shell is unsafe.
@@ -129,7 +134,7 @@ export class JcodeHookService {
       } else if (typeof value === 'string') {
         userOwned.push(event)
       } else {
-        // Install appends OrcaVIP to user arrays, so they count as missing rather than user-owned.
+        // Install appends Orca to user arrays, so they count as missing rather than user-owned.
         missing.push(event)
       }
     }
@@ -198,7 +203,7 @@ export class JcodeHookService {
     // Remote hook execution assumes POSIX; Windows remotes are unsupported.
     const remoteConfigPath = getJcodeRemoteConfigPath(remoteHome)
     const remoteScriptFileName = getJcodePosixManagedScriptFileName()
-    const remoteScriptPath = `${remoteHome.replace(/\/+$/, '')}/.orcavip/orcavip-hooks/${remoteScriptFileName}`
+    const remoteScriptPath = `${remoteHome.replace(/\/+$/, '')}/.orca/agent-hooks/${remoteScriptFileName}`
     try {
       const body = await readTextFileRemote(sftp, remoteConfigPath)
       const content = body === null ? '' : body
@@ -237,7 +242,7 @@ export class JcodeHookService {
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: false,
-        detail: error instanceof Error ? error.message : String(error)
+        detail: errorMessage(error)
       }
     }
   }

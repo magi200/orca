@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { RpcMethodShare } from '../../../../shared/bots/bot-share-rpc-methods'
+import type { RpcMethodShare } from '../../../../shared/bots/sharing/bot-share-rpc-methods'
 import { denyRpcMethodForCaller, type RpcCallerScope } from '../callers/rpc-caller-scope'
 import type { RpcMethodPermission } from '../callers/rpc-method-permission'
 import type { RpcRequest } from '../core'
@@ -90,7 +90,7 @@ export async function admitRuntimeClientRelay(
   }
   // Defence in depth: the host refuses these from a relayed browser too (its child is browser-marked).
   if (isBrowserOnlyRefusal(input.callerScope, method, request.params)) {
-    return forbidden('Change this setting from the OrcaVIP desktop app.')
+    return forbidden('Change this setting from the Orca desktop app.')
   }
   // Last, after every cheap check: only this computer's own WSL hosts, never another server.
   if (!(await input.isOwnWslHost(target.environmentId).catch(() => false))) {

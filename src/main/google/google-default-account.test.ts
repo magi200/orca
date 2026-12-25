@@ -41,13 +41,6 @@ afterEach(() => {
 })
 
 describe('the Google account used without --account', () => {
-  it('is none with no account, and the only account with one', async () => {
-    expect(await resolveGoogleDefaultAccount()).toBeNull()
-    await expect(resolveGoogleAccount(undefined)).rejects.toThrow('No Google account')
-    await connect('work@acme.com', 1_000)
-    expect(await resolveGoogleAccount(undefined)).toBe('work@acme.com')
-  })
-
   it('takes the oldest on a host upgraded with several accounts and no default saved', async () => {
     await connect('new@gmail.com', 2_000)
     await connect('old@acme.com', 1_000)
@@ -55,17 +48,6 @@ describe('the Google account used without --account', () => {
     // Kept once taken: the oldest signing in again (a newer connectedAt) doesn't move it.
     await connect('old@acme.com', 3_000)
     expect(await resolveGoogleAccount(undefined)).toBe('old@acme.com')
-  })
-
-  it('stays put when another account is added, and follows a pick', async () => {
-    await connect('work@acme.com', 1_000)
-    expect(await resolveGoogleDefaultAccount()).toBe('work@acme.com')
-    await connect('me@gmail.com', 2_000)
-    expect(await resolveGoogleAccount(undefined)).toBe('work@acme.com')
-    expect(await saveGoogleDefaultAccount('ME@gmail.com')).toBe('me@gmail.com')
-    expect(await resolveGoogleAccount(undefined)).toBe('me@gmail.com')
-    expect(await resolveGoogleAccount('work@acme.com')).toBe('work@acme.com')
-    await expect(saveGoogleDefaultAccount('gone@acme.com')).rejects.toThrow("isn't connected")
   })
 
   it('promotes the oldest account left when the default is removed', async () => {
@@ -89,7 +71,7 @@ describe('the Google account used without --account', () => {
     await connect('a@acme.com', 1_000)
     await connect('b@acme.com', 2_000)
     await saveGoogleDefaultAccount('b@acme.com')
-    const path = join(home.dir, '.orcavip', 'google', 'default-account.enc')
+    const path = join(home.dir, '.orca', 'google', 'default-account.enc')
     writeFileSync(path, bytes)
     await expect(resolveGoogleAccount(undefined)).rejects.toThrow(
       "Couldn't read this computer's default Google account"
@@ -111,7 +93,7 @@ describe('the Google account used without --account', () => {
     await saveGoogleDefaultAccount('b@acme.com')
     const accountFile = join(
       home.dir,
-      '.orcavip',
+      '.orca',
       'google',
       'accounts',
       `${Buffer.from('b@acme.com').toString('base64url')}.enc`

@@ -16,7 +16,7 @@ import { useBackClaim } from '../../navigation/use-back-claim'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { SettingsSection } from '../../settings/settings-screen-frame'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { MobileFaceSlot, MobilePersonFace, WHO_FACE_INSET } from '../MobileWhoCanAskRows'
+import { MobileFaceSlot, MobilePersonFace, WHO_FACE_INSET } from '../access/MobileWhoCanAskRows'
 import { slackCall, slackSetPostAs } from './bot-slack-operations'
 import { useFollowHost } from './MobileConnectorAccountParts'
 import { slackErrorMessage } from './mobile-slack-copy'
@@ -31,7 +31,7 @@ export function slackPosterNames(
   t: Translate
 ): Record<SlackPostAs, string> {
   return {
-    person: installed.poster?.name || t('bots.slack.postAs.orcaUser', 'OrcaVIP user'),
+    person: installed.poster?.name || t('bots.slack.postAs.orcaUser', 'Orca user'),
     computer: installed.computerName || hostName
   }
 }
@@ -150,7 +150,7 @@ export function MobileSlackPostAsPage(props: {
         separatorInset={WHO_FACE_INSET}
         footer={t(
           'bots.slack.postAs.linePlain',
-          'When you reply to a Slack thread from OrcaVIP, it posts as {{name}}.',
+          'When you reply to a Slack thread from Orca, it posts as {{name}}.',
           { name: names[current] }
         )}
       >
@@ -158,7 +158,7 @@ export function MobileSlackPostAsPage(props: {
           <ListRow
             key={choice}
             leading={face(choice)}
-            title={t('bots.slack.postAs.viaOrca', '{{name}} (via OrcaVIP)', { name: names[choice] })}
+            title={t('bots.slack.postAs.viaOrca', '{{name}} (via Orca)', { name: names[choice] })}
             subtitle={t('bots.slack.postAs.sample', 'Ship it after that')}
             selected={choice === (waiting ?? current)}
             disabled={!props.online}

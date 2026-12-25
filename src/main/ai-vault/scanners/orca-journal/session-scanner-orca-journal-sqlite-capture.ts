@@ -1,7 +1,7 @@
 import type { Hash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import { timedSqliteStatement } from '../../../native-chat/agent-session-journal/journal-read-snapshot-span'
+import { timedSqliteStatement } from '../../../native-chat/agent-session-journal/sql-reader/journal-read-snapshot-span'
 import type SyncDatabase from '../../../sqlite/sync-database'
 import { tableExists } from '../../../opencode-usage/schema-helpers'
 import { asRecord } from '../../parsing/session-record-fields'
@@ -79,7 +79,7 @@ function streamVisibleMessages(
     )
   if (rows.length > OPENCODE_CAPTURE_RECORD_LIMIT) {
     throw new Error(
-      `OrcaVIP journal capture exceeded ${OPENCODE_CAPTURE_RECORD_LIMIT} messages; no partial read was published.`
+      `Orca journal capture exceeded ${OPENCODE_CAPTURE_RECORD_LIMIT} messages; no partial read was published.`
     )
   }
   for (const raw of rows) {
@@ -158,7 +158,7 @@ export function captureOrcaJournalSqliteSession(
   if (!existsSync(args.dbPath)) {
     return { ...EMPTY_OUTCOME, messages: [] }
   }
-  const { result, messages } = captureWithTextBudget('OrcaVIP journal', (sink) =>
+  const { result, messages } = captureWithTextBudget('Orca journal', (sink) =>
     readOpenCodeDatabase({
       dbPath: args.dbPath,
       read: (db) =>

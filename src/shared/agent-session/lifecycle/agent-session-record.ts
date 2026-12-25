@@ -21,7 +21,6 @@ import {
 
 import type { AgentSessionLastTurn } from './records/agent-session-last-turn'
 import type { AgentSessionForkedFrom } from './records/agent-session-forked-from'
-export type { AgentSessionForkedFrom }
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import {
   isAgentSessionConversationCommandRecord,
@@ -51,8 +50,9 @@ import {
   isAgentSessionOptions,
   type AgentSessionProviderSwitchFields
 } from './provider-switch/agent-session-provider-switch'
+import { isRecord } from '../../validation/record'
 export { isAgentSessionOptions }
-export type { AgentSessionProviderConversationTitle }
+export type { AgentSessionForkedFrom, AgentSessionProviderConversationTitle }
 
 export const AGENT_SESSION_RECORD_SCHEMA_VERSION = 2 as const
 
@@ -86,7 +86,7 @@ export type AgentSessionProcessIdentity = {
   pid: number
   processStartTimeMs: number | null
   spawnToken: string
-  /** The OrcaVIP runtime that started this process and holds its transport, stamped when the owner is
+  /** The Orca runtime that started this process and holds its transport, stamped when the owner is
    *  recorded; absent on owners older builds recorded. */
   runtime?: string
 }
@@ -123,7 +123,7 @@ export type AgentSessionLease = {
 }
 
 export type AgentSessionBotContextKeys = Partial<
-  Record<'soul' | 'memory' | 'recentChats' | 'idleItems' | 'personTurns', string>
+  Record<'soul' | 'memory' | 'recentChats' | 'idleItems' | 'personTurns' | 'readThrough', string>
 >
 export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   schemaVersion: typeof AGENT_SESSION_RECORD_SCHEMA_VERSION
@@ -145,7 +145,7 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   launchDirectory?: string
   /** Provider options the user chose, replayed whenever a new owner starts the session. */
   options?: Record<string, string>
-  /** The permission mode the user chose; OrcaVIP's, so a provider's options answer never replaces it. */
+  /** The permission mode the user chose; Orca's, so a provider's options answer never replaces it. */
   permissionMode?: string
   usageLimitContinueCancel?: { turnItemId: string; resetsAt: number }
   /** The newest async question row the person skipped; it and every earlier question stop
@@ -153,11 +153,11 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   asyncQuestionsSkippedThrough?: string
   rewind?: AgentSessionRewindRecord
   conversationCommand?: AgentSessionConversationCommandRecord
-  /** The conversation's one name: OrcaVIP's automatic name or the user's rename. Session History,
+  /** The conversation's one name: Orca's automatic name or the user's rename. Session History,
    *  tabs, sidebars and phones all read this field. */
   conversationName?: string
-  /** `'user'` once the user renamed the conversation; absent means OrcaVIP named it. Automatic naming
-   *  never replaces a user's name, and a window's pre-upgrade tab rename only fills a name OrcaVIP
+  /** `'user'` once the user renamed the conversation; absent means Orca named it. Automatic naming
+   *  never replaces a user's name, and a window's pre-upgrade tab rename only fills a name Orca
    *  chose. */
   conversationNameSource?: 'user'
   /** Last title reported for the active provider session so restarts ignore unchanged snapshots. */
@@ -174,7 +174,10 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   forkedFrom?: AgentSessionForkedFrom
   /** Key of the host-owned instructions this provider context was confirmed to hold; absent: unknown. */
   instructionsKey?: string
-  /** Keys of home files, recent-chats digest, idle-item notes, and person-turn count this provider context holds. */
+  /** Key of the instructions the context's own prompt holds, which a compaction keeps; absent: unknown. */
+  openedInstructionsKey?: string
+  /** Keys of home files, recent-chats digest, idle-item notes, and person-turn count this provider
+   *  context holds, and the journal position whose senders MEMORY.md already names. */
   botContextKeys?: AgentSessionBotContextKeys
   lease: AgentSessionLease
   createdAt: number
@@ -263,7 +266,7 @@ function isAgentSessionDeathEvidence(value: unknown): value is AgentSessionDeath
     return false
   }
   const evidence = value as Partial<AgentSessionDeathEvidence>
-  const { observedAt, lastProvenAliveAt, ownerFence, runtimeEnd } = evidence
+  const { evictedIdle, hostDiskFull, lastProvenAliveAt, observedAt, resumeByMail } = evidence
   return (
     (evidence.kind === 'exit-observed' ||
       evidence.kind === 'kill-delivered' ||
@@ -271,23 +274,19 @@ function isAgentSessionDeathEvidence(value: unknown): value is AgentSessionDeath
       evidence.kind === 'identity-mismatch') &&
     isBoundedString(evidence.detail, MAX_AGENT_SESSION_DEATH_DETAIL_CHARS) &&
     isNonNegativeSafeInteger(observedAt) &&
-    (ownerFence === undefined || isNonNegativeSafeInteger(ownerFence)) &&
-    [evidence.resumeByMail, evidence.evictedIdle].every((v) => v === undefined || v === true) &&
+    (evidence.ownerFence === undefined || isNonNegativeSafeInteger(evidence.ownerFence)) &&
+    [resumeByMail, evictedIdle, hostDiskFull].every((v) => v === undefined || v === true) &&
     (lastProvenAliveAt === undefined ||
       (isNonNegativeSafeInteger(lastProvenAliveAt) && lastProvenAliveAt <= observedAt)) &&
-    (runtimeEnd === undefined || isBoundedString(runtimeEnd, MAX_ID_LENGTH))
+    (evidence.runtimeEnd === undefined || isBoundedString(evidence.runtimeEnd, MAX_ID_LENGTH))
   )
-}
-
-function isStoredRecordObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function isPersistedAgentSessionObservationLease(
   lease: unknown
 ): lease is PersistedAgentSessionObservationLease {
   return (
-    isStoredRecordObject(lease) &&
+    isRecord(lease) &&
     isAgentSessionId(lease.sessionId) &&
     isPersistedAgentSessionRuntimeKind(lease.runtimeKind) &&
     typeof lease.runtimeFence === 'number' &&
@@ -316,7 +315,7 @@ function isPersistedAgentSessionObservationLease(
 export function isPersistedAgentSessionObservationRecord(
   value: unknown
 ): value is PersistedAgentSessionObservationRecord {
-  if (!isStoredRecordObject(value)) {
+  if (!isRecord(value)) {
     return false
   }
   const record = value

@@ -1,8 +1,8 @@
 // Coordinates batched staging, O(1) manifest persistence, read normalization, and fallback linking
-// for OrcaVIP-managed real directory copies of a bot's own skills under `.agents/skills`.
+// for Orca-managed real directory copies of a bot's own skills under `.agents/skills`.
 import { lstat, realpath } from 'node:fs/promises'
 import { join, sep } from 'node:path'
-import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/bot-package'
+import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/sharing/bot-package'
 import { realFolderUnderRoot } from '../filesystem/real-folder-under-root'
 import { commitManagedSkillCopies, type StagedManagedSkillCopy } from './bot-skill-copy-commit'
 import {

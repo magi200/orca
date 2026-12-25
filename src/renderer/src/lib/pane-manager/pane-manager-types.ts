@@ -112,7 +112,7 @@ export type PaneStyleOptions = {
   activePaneOpacity?: number
   opacityTransitionMs?: number
   dividerThicknessPx?: number
-  // Use the existing runtime-settings bag for this behavior flag; split behavior/style types when another flag warrants it (focus-follows-mouse-design.md).
+  // Use the existing runtime-settings bag for this behavior flag; split behavior/style types when another flag warrants it.
   focusFollowsMouse?: boolean
   paddingX?: number
   paddingY?: number
@@ -120,7 +120,7 @@ export type PaneStyleOptions = {
 
 export type ManagedPane = {
   id: number
-  /** Durable terminal layout leaf UUID. Use this for paneKey/ORCAVIP_PANE_KEY and
+  /** Durable terminal layout leaf UUID. Use this for paneKey/ORCA_PANE_KEY and
    *  persisted leaf-keyed state; `id` is only the live renderer handle. */
   leafId: TerminalLeafId
   /** Compatibility alias while callers migrate from the older stablePaneId name. */

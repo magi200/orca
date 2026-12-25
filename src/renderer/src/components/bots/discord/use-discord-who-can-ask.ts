@@ -9,13 +9,16 @@ import {
   BOT_DISCORD_OFF,
   type ConnectorDiscordRole
 } from '../../../../../shared/connector-bot-discord-contract'
-import { discordPeopleFound, discordServerRoles } from '../../../../../shared/bots/bot-people-found'
+import {
+  discordPeopleFound,
+  discordServerRoles
+} from '../../../../../shared/bots/access/bot-people-found'
 import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'
 import { CONNECTOR_CLIENT_LIMITS } from '../../../../../shared/connectors/connector-cloud-contract'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { BotWhoCanAskService } from '../BotWhoCanAskList'
-import { signedOutConnectorFace } from '../orca-cloud-sign-in'
-import { useBotHostLabel } from '../use-bot-host-label'
+import type { BotWhoCanAskService } from '../access/BotWhoCanAskList'
+import { signedOutConnectorFace } from '../connectors/orca-cloud-sign-in'
+import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { botDiscordErrorMessage } from './bot-discord-copy'
 
 export type DiscordCardFace = {
@@ -63,7 +66,7 @@ export function discordCardFace(
   }
   const live = guilds.find((e) => e.guildId === server.guildId)
   if (!live?.installed || !live.joined) {
-    const msg = t('bots.discord.connection.notInstalled', 'OrcaVIP is not installed in {{server}}.', {
+    const msg = t('bots.discord.connection.notInstalled', 'Orca is not installed in {{server}}.', {
       server: name
     })
     return mk(
@@ -150,7 +153,7 @@ export function useDiscordWhoCanAsk(
         }),
         detail: t(
           'bots.discord.whoCanAsk.noMatchDetail',
-          'Discord roles and people OrcaVIP has seen in {{server}} can be added. Anyone else gets a reply to ask you.',
+          'Discord roles and people Orca has seen in {{server}} can be added. Anyone else gets a reply to ask you.',
           sv
         )
       }),
@@ -168,7 +171,7 @@ export function useDiscordWhoCanAsk(
         : null,
       notYet: t(
         'bots.discord.whoCanAsk.needsSetup',
-        'Finish setup to link Discord and install OrcaVIP in {{server}}, then pick roles or people here.',
+        'Finish setup to link Discord and install Orca in {{server}}, then pick roles or people here.',
         sv
       ),
       accessRequests: null

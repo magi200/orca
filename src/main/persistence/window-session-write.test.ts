@@ -195,8 +195,6 @@ const FIELDS: {
     })),
   localOnlyScrollbackByTabId: (ws) => by(ws, tab, (w) => ({ [leaf(w)]: 'scrollback' })),
   remoteSessionIdsByTabId: (ws) => by(ws, tab, (w) => `${w.n}-session`),
-  desktopRelayOwnerByTabId: () => ({}),
-  desktopRelayAdoptionVersion: () => undefined,
   browserPagesByWorkspace: (ws) =>
     by(
       ws,
@@ -509,7 +507,6 @@ describe('a window save', () => {
   it('saves and loads a paired-server partition byte-identically', async () => {
     const pairedSave: WorkspaceSessionState = {
       ...ownSave(),
-      desktopRelayOwnerByTabId: undefined,
       terminalSurfaceTombstonesByPaneKey: {},
       terminalTopologyRevisionByRepoId: {}
     }
@@ -603,7 +600,7 @@ describe('loading an older build’s local session', () => {
     const ownerViewEnv = teammateViewOwner(ownerView)
     const ownerViewHostId = teammateViewHostId(ownerView)
     const ghostRepoId = '32a0226d-9f33-42e8-8b7b-24867dea06d4'
-    const ghostWorktreeId = `${ghostRepoId}::/Users/jinwoo/orcavip/workspaces/orca/pencilfish-1572`
+    const ghostWorktreeId = `${ghostRepoId}::/Users/jinwoo/orca/workspaces/orca/pencilfish-1572`
     const leakedTabId = 'web-terminal-27fc86c9-b8e8-4bf8-96fc-ef44e2df486a'
     const leakedLeafId = '00000000-0000-4000-8000-000000000099'
     const leakedPtyId = toRemoteRuntimePtyId(

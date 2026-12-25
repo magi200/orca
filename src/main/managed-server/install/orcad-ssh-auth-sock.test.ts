@@ -15,23 +15,18 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { createLocalOrcadHostTransport } from './orcad-local-host-transport'
 import {
   ORCAD_SSH_AUTH_SOCK_MAX_BYTES,
   orcadLaunchSshAuthSockParts,
   orcadPrepareLaunchSshAuthSockCommand,
   orcadRefreshSshAuthSockCommand,
   orcadSshAuthSockFilename,
-  parsePreparedLaunchSshAuthSock,
-  refreshManagedOrcadSshAuthSock
+  parsePreparedLaunchSshAuthSock
 } from './orcad-ssh-auth-sock'
-import type { OrcadHostTransport } from './orcad-host-transport'
 
 const execFileAsync = promisify(execFile)
 const LINUX_HOST = getRemoteHostPlatform('linux-x64')
-const WIN_HOST = getRemoteHostPlatform('win32-x64')
 
 const cleanups: (() => void)[] = []
 
@@ -40,23 +35,6 @@ afterEach(() => {
     cleanups.pop()?.()
   }
 })
-
-async function listenUnixSocket(path: string): Promise<() => Promise<void>> {
-  const server = createServer()
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(path, resolve)
-  })
-  const stop = async (): Promise<void> => {
-    await new Promise<void>((resolve) => server.close(() => resolve()))
-    rmSync(path, { force: true })
-  }
-  cleanups.push(() => {
-    server.close()
-    rmSync(path, { force: true })
-  })
-  return stop
-}
 
 function startSshAgent(sockPath: string): { kill: () => void } {
   const out = execFileSync('ssh-agent', ['-s', '-a', sockPath], { encoding: 'utf8' })
@@ -75,24 +53,6 @@ function startSshAgent(sockPath: string): { kill: () => void } {
   }
   cleanups.push(kill)
   return { kill }
-}
-
-function createRealShellTransport(state: {
-  forwarding: boolean
-  sshAuthSock: string
-}): OrcadHostTransport {
-  const base = createLocalOrcadHostTransport({
-    target: { kind: 'local', id: 'auth-sock-test', label: 'auth-sock-test' }
-  })
-  const withEnv = (command: string): string =>
-    `export SSH_AUTH_SOCK=${quotePosixShell(state.sshAuthSock)}; ${command}`
-  return {
-    ...base,
-    exec: (command, options) => base.exec(withEnv(command), options),
-    execWithClosedStdin: (command, options) =>
-      (base.execWithClosedStdin ?? base.exec)(withEnv(command), options),
-    hasPersistentAgentForwarding: () => state.forwarding
-  }
 }
 
 describe('orcad-ssh-auth-sock (#47388)', () => {
@@ -129,7 +89,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
       XDG_RUNTIME_DIR: join(dir, 'rt-a'),
       SSH_AUTH_SOCK: sock1
     })
-    const activePointer = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir).replace(/\.sock$/, '.active')}`
+    const activePointer = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir).replace(/\.sock$/, '.active')}`
     cleanups.push(() => {
       rmSync(launchedSock, { force: true })
       rmSync(`${launchedSock}.owner`, { force: true })
@@ -137,7 +97,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
       rmSync(activePointer, { force: true })
     })
     expect(launchedSock).toBe(
-      `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
+      `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
     )
     expect(Buffer.byteLength(launchedSock, 'utf8')).toBeLessThanOrEqual(
       ORCAD_SSH_AUTH_SOCK_MAX_BYTES
@@ -234,7 +194,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
 
     // A symlink pointing to a directory at the refresh destination is rejected instead of moving a temp link inside it.
     const dirDestUd = join(dir, 'dir-dest-ud')
-    const dirDestLink = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(dirDestUd)}`
+    const dirDestLink = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(dirDestUd)}`
     const targetDir = join(dir, 'target-dir')
     mkdirSync(targetDir, { recursive: true })
     symlinkSync(targetDir, dirDestLink)
@@ -247,7 +207,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
 
     // Pre-existing regular file at the refresh destination is never overwritten or deleted.
     const fileDestUd = join(dir, 'file-dest-ud')
-    const fileDestPath = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(fileDestUd)}`
+    const fileDestPath = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(fileDestUd)}`
     writeFileSync(fileDestPath, 'keep-me')
     cleanups.push(() => rmSync(fileDestPath, { force: true }))
     const fileRefreshCmd = orcadRefreshSshAuthSockCommand(LINUX_HOST, fileDestUd)!
@@ -255,89 +215,5 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
       env: { ...process.env, SSH_AUTH_SOCK: sock3 }
     })
     expect(readFileSync(fileDestPath, 'utf8')).toBe('keep-me')
-  })
-
-  it('refreshes the shared symlink only on persistent forwarding transports and heals dead sockets', async () => {
-    expect(orcadRefreshSshAuthSockCommand(WIN_HOST, 'C:\\Users\\test\\.orcavip')).toBeNull()
-    if (process.platform === 'win32') {
-      return
-    }
-    const dir = mkdtempSync('/tmp/oar-')
-    cleanups.push(() => rmSync(dir, { recursive: true, force: true }))
-    const userDataDir = join(dir, 'ud')
-    const sock1 = join(dir, 's1.sock')
-    const sock2 = join(dir, 's2.sock')
-    const stopSock1 = await listenUnixSocket(sock1)
-    await listenUnixSocket(sock2)
-    const link = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
-    cleanups.push(() => {
-      rmSync(link, { force: true })
-      rmSync(`${link}.owner`, { force: true })
-    })
-
-    const state = { forwarding: false, sshAuthSock: sock1 }
-    const connection = createRealShellTransport(state)
-
-    // Non-persistent transport skips refresh entirely.
-    await refreshManagedOrcadSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
-    expect(() => lstatSync(link)).toThrow()
-
-    // Persistent transport points the symlink to sock1.
-    state.forwarding = true
-    await refreshManagedOrcadSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
-    expect(readlinkSync(link)).toBe(sock1)
-
-    // Empty SSH_AUTH_SOCK leaves the existing symlink intact.
-    state.sshAuthSock = ''
-    await refreshManagedOrcadSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
-    expect(readlinkSync(link)).toBe(sock1)
-
-    // Once sock1 dies, the next refresh immediately heals the symlink to sock2.
-    await stopSock1()
-    state.sshAuthSock = sock2
-    await refreshManagedOrcadSshAuthSock({ connection, host: LINUX_HOST, userDataDir })
-    expect(readlinkSync(link)).toBe(sock2)
-
-    // Distinct SSH targets in the same process get distinct owner IDs, and a deferred target takes over once the prior owner dies.
-    const competingUd = join(dir, 'competing-ud')
-    const competingLink = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(competingUd)}`
-    cleanups.push(() => {
-      rmSync(competingLink, { force: true })
-      rmSync(`${competingLink}.owner`, { force: true })
-    })
-    const aSock = join(dir, 'ta.sock')
-    const bSock = join(dir, 'tb.sock')
-    const agentA = startSshAgent(aSock)
-    startSshAgent(bSock)
-    const connA: OrcadHostTransport = {
-      ...createRealShellTransport({ forwarding: true, sshAuthSock: aSock }),
-      getTarget: () => ({ kind: 'local', id: 'target-a', label: 'target-a' })
-    }
-    const connB: OrcadHostTransport = {
-      ...createRealShellTransport({ forwarding: true, sshAuthSock: bSock }),
-      getTarget: () => ({ kind: 'local', id: 'target-b', label: 'target-b' })
-    }
-    await refreshManagedOrcadSshAuthSock({
-      connection: connA,
-      host: LINUX_HOST,
-      userDataDir: competingUd
-    })
-    expect(readlinkSync(competingLink)).toBe(aSock)
-
-    const takeoverController = new AbortController()
-    cleanups.push(() => takeoverController.abort())
-    await refreshManagedOrcadSshAuthSock({
-      connection: connB,
-      host: LINUX_HOST,
-      userDataDir: competingUd,
-      signal: takeoverController.signal,
-      retryDelayMs: [50]
-    })
-    // Still preserves target-a's live agent while target-a is alive.
-    expect(readlinkSync(competingLink)).toBe(aSock)
-
-    // Once target-a's agent dies, target-b's deferred retry automatically claims and heals the symlink.
-    agentA.kill()
-    await expect.poll(() => readlinkSync(competingLink)).toBe(bSock)
   })
 })

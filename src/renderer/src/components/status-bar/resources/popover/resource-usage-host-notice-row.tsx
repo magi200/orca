@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
-import { connectRuntimeHostAndReloadProjects } from '../../host-connections/runtime-environment-explicit-connect'
+import { connectRuntimeHostAndReloadProjects } from '@/runtime/hosts/connections/runtime-environment-explicit-connect'
 
 // Stripes read as "unknown"; an empty or zero cell would read as idle.
 export const UNKNOWN_MEMORY_STYLE: React.CSSProperties = {
@@ -71,12 +71,12 @@ export function HostRecoveryBlock({
             unreachable
               ? t(
                   'bots.page.serverDownBody',
-                  'Check that OrcaVIP is running on {{host}}, then reconnect.',
+                  'Check that Orca is running on {{host}}, then reconnect.',
                   { host: HOST_MARK }
                 )
               : t(
                   'resourceManager.serverNeedsUpdateBody',
-                  'Update OrcaVIP on {{host}} to see its resources.',
+                  'Update Orca on {{host}} to see its resources.',
                   { host: HOST_MARK }
                 ),
             host

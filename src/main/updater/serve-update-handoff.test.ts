@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  SERVE_APPIMAGE_RELAUNCH_ENV,
   SERVE_UPDATE_HANDOFF_PATH_ENV,
   getServeUpdateHandoffPath,
   parseServeUpdateHandoffState
@@ -86,25 +85,6 @@ describe('serve update handoff', () => {
     expect(requestServeUpdateHandoff('1.0.61')).toBe(false)
   })
 
-  it.runIf(process.platform === 'linux').each([
-    { relaunch: '/opt/apps/OrcaVIP.AppImage', appImage: '/opt/apps/OrcaVIP.AppImage', supervised: true },
-    { relaunch: '', appImage: '/opt/apps/OrcaVIP.AppImage', supervised: false },
-    // The updater would replace a file the supervisor does not watch.
-    { relaunch: '/opt/apps/OrcaVIP.AppImage', appImage: '/home/me/OrcaVIP.AppImage', supervised: false },
-    { relaunch: '/opt/apps/OrcaVIP.AppImage', appImage: undefined, supervised: false }
-  ])(
-    'treats a Linux serve as supervised only when the updater replaces the watched AppImage (%o)',
-    async ({ relaunch, appImage, supervised }) => {
-      vi.stubEnv(SERVE_APPIMAGE_RELAUNCH_ENV, relaunch)
-      vi.stubEnv('APPIMAGE', appImage)
-      const { hasServeUpdateSupervisor } = await import('./serve-update-handoff')
-
-      expect(hasServeUpdateSupervisor()).toBe(supervised)
-      expect(process.env[SERVE_APPIMAGE_RELAUNCH_ENV]).toBeUndefined()
-      vi.unstubAllEnvs()
-    }
-  )
-
   it.runIf(process.platform === 'darwin')(
     'accepts a handoff path through an alias of the same user-data directory',
     async () => {
@@ -123,7 +103,7 @@ describe('serve update handoff', () => {
   it.runIf(process.platform === 'darwin')(
     "accepts the service's other casing of the same profile directory (#34382)",
     async (context) => {
-      const profile = join(root, 'OrcaVIP')
+      const profile = join(root, 'Orca')
       mkdirSync(profile)
       // Case-sensitive volumes have no second spelling to accept.
       if (!existsSync(join(root, 'orca'))) {

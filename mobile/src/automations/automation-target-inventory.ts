@@ -52,10 +52,10 @@ export const automationRepoSchema = z.object({
 
 export async function loadAutomationTargets(client: RpcClient, limit = 200) {
   const [projects, setups, catalog, repos, ssh] = await Promise.all([
-    automationProjectsRead.request(client),
+    automationProjectsRead.request(client, { deferInlineIcons: true }),
     automationSetupsRead.request(client),
     automationWorkspacesRead.request(client, { limit }),
-    newTabRepoListRead.request(client),
+    newTabRepoListRead.request(client, { deferInlineIcons: true }),
     automationSshTargetsRead.request(client)
   ])
   const workspaceReply = automationWorkspacesRead.interpret(catalog)
@@ -68,7 +68,7 @@ export async function loadAutomationTargets(client: RpcClient, limit = 200) {
   const sshTargets = automationSshTargetsRead.interpret(ssh).targets
   return {
     setups: automationSetupsRead.interpret(setups).setups.flatMap((setup) => {
-      // A managed SSH host's automations live on its OrcaVIP server; pick that host instead.
+      // A managed SSH host's automations live on its Orca server; pick that host instead.
       const host = parseExecutionHostId(setup.hostId)
       if (
         host?.kind === 'ssh' &&

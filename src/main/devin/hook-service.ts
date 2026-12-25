@@ -5,6 +5,7 @@ import type {
   AgentHookInstallState,
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { errorMessage } from '../../shared/errors/error-message'
 import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
@@ -16,7 +17,8 @@ import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
-  buildWindowsHookEnvironmentGuardLines
+  buildWindowsCmdPaneEarlyExitLine,
+  buildWindowsHookCoordinateGuardLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import {
@@ -45,9 +47,10 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
-      // Refresh endpoint credentials for PTYs that outlive an OrcaVIP restart.
+      buildWindowsCmdPaneEarlyExitLine(),
+      // Refresh endpoint credentials for PTYs that outlive an Orca restart.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-      ...buildWindowsHookEnvironmentGuardLines(),
+      ...buildWindowsHookCoordinateGuardLines(),
       buildWindowsAgentHookPostCommand('devin'),
       'exit /b 0',
       ''
@@ -58,12 +61,12 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     '#!/bin/sh',
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('devin'),
-    // Refresh endpoint credentials for PTYs that outlive an OrcaVIP restart.
+    // Refresh endpoint credentials for PTYs that outlive an Orca restart.
     // Keep endpoint-file races and parse errors out of agent transcripts.
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -72,11 +75,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       pathname: '/hook/devin',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCAVIP_PANE_KEY}',
+        'paneKey=${ORCA_PANE_KEY}',
         'tabId=${ORCA_TAB_ID}',
         'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCAVIP_AGENT_HOOK_ENV}',
-        'version=${ORCAVIP_AGENT_HOOK_VERSION}'
+        'env=${ORCA_AGENT_HOOK_ENV}',
+        'version=${ORCA_AGENT_HOOK_VERSION}'
       ],
       suffix: ' >/dev/null 2>&1 || spool_hook_event'
     }),
@@ -172,7 +175,7 @@ export class DevinHookService {
     // Remote hook scripts use POSIX syntax regardless of the local platform.
     const remoteConfigPath = getDevinRemoteConfigPath(remoteHome)
     const remoteScriptFileName = getDevinPosixManagedScriptFileName()
-    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orcavip/orcavip-hooks/${remoteScriptFileName}`
+    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/${remoteScriptFileName}`
     try {
       const body = await readTextFileRemote(sftp, remoteConfigPath)
       const config =
@@ -209,7 +212,7 @@ export class DevinHookService {
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: false,
-        detail: err instanceof Error ? err.message : String(err)
+        detail: errorMessage(err)
       }
     }
   }

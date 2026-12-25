@@ -15,7 +15,7 @@ import {
   getStructuredAgentSessionPendingSends,
   publishStructuredAgentSessionSends,
   type StructuredAgentSessionPendingSend
-} from '@/components/native-chat/session/structured/delivery/structured-agent-session-pending-sends'
+} from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -279,7 +279,7 @@ export function NativeChatInterruptedContinueButton({
   onContinue: (hadFocus?: boolean) => void
   disabled?: boolean
   label?: string
-  /** What Continue does here, when it is not picking up a reply OrcaVIP's stop cut off. */
+  /** What Continue does here, when it is not picking up a reply Orca's stop cut off. */
   explanation?: string
 }): React.JSX.Element {
   const t = useTranslate()

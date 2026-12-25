@@ -4,6 +4,7 @@ import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { setTimeout as delay } from 'node:timers/promises'
 import { runProcess } from '@orca/process-host'
 import type { BotToolProblem, BotTools, BotToolServer, BotToolInput } from '../../shared/bot-tools'
+import { CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS } from '../codex-cli/codex-read-only-app-server-args'
 import { runCodexAppServerSession } from '../codex/app-server/codex-app-server-session'
 import { formatAgentTypeLabel } from '../../shared/agent-status/presentation/agent-type-label'
 import {
@@ -67,7 +68,7 @@ export function codexSession<T>(
   return runCodexAppServerSession(
     {
       command: cli.command,
-      args: [...cli.prefixArgs, 'app-server'],
+      args: [...cli.prefixArgs, ...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS],
       cwd: cli.folder,
       cliPath: cli.command,
       env: cliEnv(cli),
@@ -119,9 +120,9 @@ export async function botToolProblems(
     return Object.fromEntries(own.map((server) => [server.name, { kind: 'failed', detail }]))
   }
   const scoped = own.filter((server) => !remote || 'url' in server)
-  // Codex runs the owner's stdio server of a taken name instead, even for a tool OrcaVIP signs in to.
+  // Codex runs the owner's stdio server of a taken name instead, even for a tool Orca signs in to.
   const ownerStdioNames = cli.agent === 'codex' ? await codexStdioToolNames(cli) : new Set<string>()
-  // A tool OrcaVIP signs in to has its state from OrcaVIP's own store; checking it would start it. One
+  // A tool Orca signs in to has its state from Orca's own store; checking it would start it. One
   // whose saved login is lost is known without a check, which would only meet the relay's refusal.
   signal?.throwIfAborted()
   const reader = await readBotToolCredentialsReader(cli.folder, scoped)

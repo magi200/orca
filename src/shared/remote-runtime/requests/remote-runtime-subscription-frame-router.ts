@@ -12,6 +12,7 @@ import {
   readSealedFrame,
   SEALED_FRAME_FAILURE_MESSAGES
 } from '../remote-runtime-sealed-frame'
+import { errorMessage } from '../../errors/error-message'
 
 type SubscriptionFrameRouterOptions<TResult> = {
   handshake: PairedE2EEClientHandshake
@@ -50,7 +51,7 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
       this.options.fail(
         new RemoteRuntimeClientError(
           'invalid_runtime_response',
-          'Remote OrcaVIP runtime returned an undecryptable frame.'
+          'Remote Orca runtime returned an undecryptable frame.'
         )
       )
       return
@@ -95,7 +96,7 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
       this.options.fail(
         new RemoteRuntimeClientError(
           'invalid_runtime_response',
-          'Remote OrcaVIP runtime returned an invalid E2EE auth frame.'
+          'Remote Orca runtime returned an invalid E2EE auth frame.'
         )
       )
       return
@@ -104,7 +105,7 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
       const code =
         authenticated.errorCode === 'unauthorized' ? 'unauthorized' : 'invalid_runtime_response'
       this.options.fail(
-        new RemoteRuntimeClientError(code, 'Remote OrcaVIP runtime rejected the pairing token.')
+        new RemoteRuntimeClientError(code, 'Remote Orca runtime rejected the pairing token.')
       )
       return
     }
@@ -121,7 +122,7 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
       this.options.fail(
         new RemoteRuntimeClientError(
           'invalid_runtime_response',
-          'Remote OrcaVIP runtime returned an invalid response frame.'
+          'Remote Orca runtime returned an invalid response frame.'
         )
       )
       return
@@ -141,7 +142,7 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
     this.options.fail(
       new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote OrcaVIP runtime returned a mismatched response id.'
+        'Remote Orca runtime returned a mismatched response id.'
       )
     )
   }
@@ -151,7 +152,7 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
       this.options.fail(
         new RemoteRuntimeClientError(
           'invalid_runtime_response',
-          'Remote OrcaVIP runtime returned binary data before authentication.'
+          'Remote Orca runtime returned binary data before authentication.'
         )
       )
       return
@@ -162,7 +163,7 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
         new RemoteRuntimeClientError(
           'invalid_runtime_response',
           opened.failure === 'undecryptable'
-            ? 'Remote OrcaVIP runtime returned an undecryptable binary frame.'
+            ? 'Remote Orca runtime returned an undecryptable binary frame.'
             : SEALED_FRAME_FAILURE_MESSAGES[opened.failure]
         )
       )
@@ -183,10 +184,7 @@ export class RemoteRuntimeSubscriptionFrameRouter<TResult> {
       this.options.fail(
         error instanceof RemoteRuntimeClientError
           ? error
-          : new RemoteRuntimeClientError(
-              'runtime_error',
-              error instanceof Error ? error.message : String(error)
-            )
+          : new RemoteRuntimeClientError('runtime_error', errorMessage(error))
       )
     }
   }

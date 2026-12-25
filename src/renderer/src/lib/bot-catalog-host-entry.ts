@@ -1,6 +1,6 @@
 // Per-host state records for bot-catalog-snapshot, kept apart to keep the snapshot store focused.
 import type { Bot } from '../../../shared/bot-types'
-import type { BotListWaits } from '../../../shared/bots/bot-list-waits'
+import type { BotListWaits } from '../../../shared/bots/automations/bot-list-waits'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -8,9 +8,9 @@ import {
 import { readKeptBotHostList } from './bot-host-kept-lists'
 import { reuseEqualJson } from '../../../shared/reuse-equal-json'
 import type { BotNeedsYouCounts } from '../../../shared/bots/bot-change-scope'
-import type { ConnectorCloudStatus } from '../../../shared/bots/connector-cloud-status'
+import type { ConnectorCloudStatus } from '../../../shared/bots/connectors/connector-cloud-status'
 
-/** What a host's bots.list says of its link to OrcaVIP Cloud. */
+/** What a host's bots.list says of its link to Orca Cloud. */
 export type BotHostConnectorStatus = ConnectorCloudStatus
 
 /** A listed host is read while connected; a disconnected one keeps its last read, shown dimmed. A
@@ -24,13 +24,13 @@ export type BotHostEntry = {
   // Until the first full read, an empty list says nothing about whether the host has a bot. A list kept
   // from an earlier launch shows, but only this session's read says a bot missing from it is gone.
   listed: 'pending' | 'kept' | 'read' | 'failed'
-  // Whether the host's OrcaVIP Cloud binds an event's run to its thread, from the last full read.
+  // Whether the host's Orca Cloud binds an event's run to its thread, from the last full read.
   threadReplies: boolean
-  // Whether the host's OrcaVIP Cloud takes webhooks; undefined from an older host, which doesn't say.
+  // Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say.
   webhooks: boolean | undefined
-  // Whether OrcaVIP Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
+  // Whether Orca Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
   connectorNeedsSignIn: boolean
-  // The host's link to OrcaVIP Cloud as its bots.list says it; undefined from an older host, or without OrcaVIP Cloud.
+  // The host's link to Orca Cloud as its bots.list says it; undefined from an older host, or without Orca Cloud.
   connectorStatus: BotHostConnectorStatus | undefined
   // Each bot's waits from the last full read; an older host sends none.
   waits: BotListWaits

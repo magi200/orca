@@ -15,7 +15,7 @@ import { orcadLaunchBlockedCause } from '../../managed-server/activation/orcad-l
 /**
  * Liveness keeps reconnecting a running host whose connect failed, so a call that met the failure
  * reads as "not reachable yet" and retries instead of dead-ending its pane. Final: a deferred update,
- * unsupported distro or identity/pairing refusal (they wait on the user) and a no-boot refusal (E9).
+ * unsupported distro or identity/pairing refusal (they wait on the user) and a no-boot refusal.
  */
 export function retryableConnectFailure(distro: string, error: unknown): unknown {
   if (
@@ -44,7 +44,7 @@ function notReachableYet(distro: string, reason: string): RemoteRuntimeClientErr
   return new RemoteRuntimeClientError(
     'remote_runtime_unavailable',
     // Why this wording: subscriptions cross IPC as a message, and renderers match this phrase.
-    `Could not connect to the remote OrcaVIP runtime in ${distro} yet: ${reason}`
+    `Could not connect to the remote Orca runtime in ${distro} yet: ${reason}`
   )
 }
 

@@ -192,9 +192,9 @@ export async function hydrateAgentCliShellPath(
   }
 }
 
-async function resolveSearchPath(
-  options: DetectOptions,
-  platform: NodeJS.Platform
+export async function resolveSearchPath(
+  options: Pick<DetectOptions, 'pathEnv'> = {},
+  platform: NodeJS.Platform = process.platform
 ): Promise<string> {
   if (options.pathEnv !== undefined) {
     return options.pathEnv
@@ -202,7 +202,7 @@ async function resolveSearchPath(
   if (platform !== 'win32') {
     return process.env.PATH ?? ''
   }
-  // Why: terminals launch with the registry PATH, so a CLI installed after OrcaVIP started runs in a pane but stays invisible to the inherited PATH (#17672).
+  // Why: terminals launch with the registry PATH, so a CLI installed after Orca started runs in a pane but stays invisible to the inherited PATH (#17672).
   const env = createWindowsAppPathSnapshot(process.env)
   try {
     await mergePersistedWindowsPathAsync(env)

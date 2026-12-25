@@ -288,9 +288,26 @@ export function keybindingIsActiveInContext(
   if (options.context !== 'terminal') {
     return true
   }
-  // Why: OrcaVIP-first keeps app shortcuts inside terminals; terminal-first is the escape hatch for shells and TUIs.
+  // Why: Orca-first keeps app shortcuts inside terminals; terminal-first is the escape hatch for shells and TUIs.
   if (normalizeTerminalShortcutPolicy(options.terminalShortcutPolicy) === 'orca-first') {
     return true
   }
   return isKeybindingAllowedInTerminal(definition)
+}
+
+export function getActiveKeybindingsInContext(
+  definition: KeybindingDefinition,
+  platform: NodeJS.Platform,
+  overrides?: KeybindingOverrides,
+  options?: KeybindingMatchOptions
+): string[] {
+  if (keybindingIsActiveInContext(definition, options)) {
+    return getEffectiveKeybindingsForDefinition(definition, platform, overrides)
+  }
+  if (definition.allowInTerminal !== 'non-default-chords' || !overrides?.[definition.id]) {
+    return []
+  }
+  return getEffectiveKeybindingsForDefinition(definition, platform, overrides).filter(
+    (binding) => !isDefaultKeybinding(definition, binding, platform)
+  )
 }

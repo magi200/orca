@@ -11,6 +11,7 @@ import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-d
 import type { Store } from '../../persistence/loading-store/store'
 import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
 import { quitProcess } from './process-quit-request'
+import { stopSpeechBeforeExit } from './speech-quit-shutdown'
 
 let beforeRelaunchHook: (() => void | Promise<void>) | undefined
 
@@ -57,7 +58,7 @@ export function relaunchApp(
   )
   try {
     if (!runWithLaunchPath(() => relaunchWithoutNoNewPrivs(options ?? defaultRelaunchOptions()))) {
-      throw new Error('OrcaVIP could not register the relaunch')
+      throw new Error('Orca could not register the relaunch')
     }
   } catch (error) {
     const cause = error instanceof Error ? error.name : typeof error
@@ -85,6 +86,8 @@ export function scheduleAppRelaunchExit(
 ): void {
   setTimeout(async () => {
     await runBeforeRelaunchCleanup(beforeExit)
+    // app.exit skips will-quit, which stops it on a normal quit; before the save, so the save stays last.
+    await stopSpeechBeforeExit()
     // The relay can accept settings writes between the preflight save and the committed fence.
     await runBeforeRelaunchCleanup(() =>
       withinProfilePersistenceDeadline(
@@ -101,7 +104,7 @@ export function scheduleAppRelaunchExit(
   }, 150)
 }
 
-// The user restarted OrcaVIP, so the new window comes forward even when `orca open` started this one.
+// The user restarted Orca, so the new window comes forward even when `orca open` started this one.
 function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   const administrator = getWindowsAdministratorRelaunchOptions()
   if (!administrator && !process.argv.includes(BACKGROUND_OPEN_ARG)) {
@@ -111,7 +114,7 @@ function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   return { ...administrator, args: args.filter((arg) => arg !== BACKGROUND_OPEN_ARG) }
 }
 
-/** Same-profile relaunches only: CLI callers in surviving terminals then wait instead of reopening OrcaVIP. */
+/** Same-profile relaunches only: CLI callers in surviving terminals then wait instead of reopening Orca. */
 export async function announceRuntimeRelaunch(): Promise<void> {
   await writeRuntimeRestartMarker(getCanonicalUserDataPath(), 'relaunch')
 }

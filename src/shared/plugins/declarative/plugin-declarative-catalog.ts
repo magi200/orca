@@ -34,7 +34,6 @@ export {
 
 /** One icon vocabulary with the manifest's panel icons; unknown names draw a fallback glyph. */
 export const PLUGIN_DECLARATIVE_ICONS = PLUGIN_PANEL_ICONS
-export type PluginDeclarativeIconName = (typeof PLUGIN_DECLARATIVE_ICONS)[number]
 export const PLUGIN_DECLARATIVE_ICON_SET: ReadonlySet<string> = new Set(PLUGIN_DECLARATIVE_ICONS)
 
 const stackProps = lazyZodSchema(() => z.object({ gap, align }).strict())
@@ -254,7 +253,7 @@ export type PluginDeclarativeProps<T extends PluginDeclarativeComponentName> = z
 >
 export type PluginDeclarativeTone = (typeof PLUGIN_DECLARATIVE_TONES)[number]
 
-/** A component this OrcaVIP does not know (a newer catalog, or a typo): drawn as a neutral placeholder. */
+/** A component this Orca does not know (a newer catalog, or a typo): drawn as a neutral placeholder. */
 export type PluginDeclarativeUnsupportedNode = {
   type: 'Unsupported'
   key?: string

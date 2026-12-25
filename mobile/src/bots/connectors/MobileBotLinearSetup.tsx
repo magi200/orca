@@ -1,12 +1,12 @@
 // Connect Linear as a page inside the bot's settings: the desktop's BotLinearSetupFlow. Linear's sign-in
-// returns to 127.0.0.1 on the host, so it opens in OrcaVIP's browser there (shown here as that tab) and the
+// returns to 127.0.0.1 on the host, so it opens in Orca's browser there (shown here as that tab) and the
 // phone waits; the steps after it (pick, admin install, turn on) are all here.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react-native'
 import { botLinearWorkspaces, type BotLinearLink } from '../../../../src/shared/bot-types'
 import type { ConnectorLinearWorkspace } from '../../../../src/shared/connector-bot-linear-contract'
 import { BOT_LINEAR_OFF } from '../../../../src/shared/connector-bot-linear-contract'
-import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
+import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { ListRow } from '../../components/list/ListGroup'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
@@ -15,8 +15,8 @@ import { useBackClaim } from '../../navigation/use-back-claim'
 import { useMobileCopyFeedback } from '../../platform/clipboard/use-mobile-copy-feedback'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { PhoneBot } from '../host-bots-operations'
-import { MobileConnectorLogo } from '../MobileConnectorSourceIcon'
+import type { PhoneBot } from '../core/host-bots-operations'
+import { MobileConnectorLogo } from './MobileConnectorSourceIcon'
 import { ConnectorHandoff, useFollowHost } from './MobileConnectorAccountParts'
 import { connectorAccountErrorMessage, linearWorkspaceLabel } from './mobile-connector-account-copy'
 import { MobileConnectorTryIt } from './MobileConnectorTryIt'
@@ -231,7 +231,7 @@ export function MobileBotLinearSetup(props: {
               footer={
                 step.error
                   ? undefined
-                  : t('bots.connect.opensOnHost', 'Opens in OrcaVIP’s browser on {{host}}.', {
+                  : t('bots.connect.opensOnHost', 'Opens in Orca’s browser on {{host}}.', {
                       host: hostName
                     })
               }
@@ -273,7 +273,7 @@ export function MobileBotLinearSetup(props: {
               now - step.since > STUCK_MS
                 ? t(
                     'bots.linear.connect.stuck',
-                    'Stuck on a Linear page that says “Could not find OAuth client”? OrcaVIP’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.'
+                    'Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.'
                   )
                 : null
             }
@@ -310,7 +310,7 @@ export function MobileBotLinearSetup(props: {
             first
             footer={t(
               'bots.linear.setup.install',
-              'OrcaVIP is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.',
+              'Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.',
               { workspace: linearWorkspaceLabel(step.workspace.name, step.workspace.urlKey) }
             )}
           >

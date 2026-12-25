@@ -36,7 +36,7 @@ export class BrowserSiteDisplayController {
   private readonly guests = new Map<number, TrackedGuest>()
   private defaultZoomLevel = DEFAULT_BROWSER_PAGE_ZOOM_LEVEL
 
-  /** Restore page zoom when Electron propagates an OrcaVIP UI zoom change to webviews. */
+  /** Restore page zoom when Electron propagates an Orca UI zoom change to webviews. */
   followZoomSettings(ui: {
     getUI: () => PersistedUIState
     onUIChanged: (listener: (ui: PersistedUIState) => void) => () => void
@@ -190,7 +190,7 @@ export class BrowserSiteDisplayController {
     if (!display?.site || !profileId) {
       return display
     }
-    // Step from saved zoom; Electron may have overwritten the live level with OrcaVIP UI zoom.
+    // Step from saved zoom; Electron may have overwritten the live level with Orca UI zoom.
     const next = nextBrowserPageZoomLevel(display.zoomLevel, direction, this.defaultZoomLevel)
     const zoomLevel = next === this.defaultZoomLevel ? undefined : next
     const zoomChanged = zoomLevel !== (display.siteHasZoom ? display.zoomLevel : undefined)

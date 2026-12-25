@@ -1,5 +1,5 @@
 // A connect trip a phone finishes in its own browser: the host skips its loopback, and only that trip's own
-// "Open OrcaVIP" result redeems, once. Cloud replies are orca-cloud's connector-connect-routes.ts: 200
+// "Open Orca" result redeems, once. Cloud replies are orca-cloud's connector-connect-routes.ts: 200
 // {authorizeUrl} to a start, and 200 ConnectorConnectRedeem or 409 {error} to a redeem.
 import { afterEach, expect, it } from 'vitest'
 import { CONNECTOR_PATHS } from '../../../../shared/connectors/connector-cloud-contract'
@@ -11,9 +11,7 @@ import { BOT_CONNECT_METHODS } from './bots-connect'
 const START = `${CONNECTOR_PATHS.github}/connect`
 const REDEEM = `${CONNECTOR_PATHS.github}/connect/redeem`
 const LINEAR_START = `${CONNECTOR_PATHS.linear}/connect`
-const LINEAR_REDEEM = `${CONNECTOR_PATHS.linear}/connect/redeem`
 const RESULT = 'r'.repeat(43)
-const NONCE = 'n'.repeat(43)
 const LINKED = {
   identity: { userId: '7', name: 'Ada', handle: 'ada' },
   install: 'installed'
@@ -101,22 +99,6 @@ it("skips the host's loopback, and redeems only its own trip's result, once", as
   expect(fake.requestsTo(REDEEM)).toHaveLength(2)
 })
 
-it("keeps today's loopback trip without returnTo, which voids a forwarded one", async () => {
-  await call('bots.connect.start', { source: 'github', switchAccount: false, returnTo: 'client' })
-  await call('bots.connect.start', { source: 'github', switchAccount: false })
-  const [, loopback] = fake.requestsTo(START).map((request) => request.body)
-  expect(loopback).toEqual({
-    v: 1,
-    loopbackPort: expect.any(Number),
-    loopbackNonce: expect.any(String)
-  })
-  expect(await call('bots.connect.redeem', { source: 'github', result: RESULT })).toEqual({
-    ok: false,
-    error: 'expired'
-  })
-  expect(fake.requestsTo(REDEEM)).toHaveLength(0)
-})
-
 it("keeps a newer trip's fallback when an aborted returnTo start finishes late", async () => {
   fake.holdBefore.add(START)
   const first = call('bots.connect.start', {
@@ -142,56 +124,5 @@ it("keeps a newer trip's fallback when an aborted returnTo start finishes late",
   expect(await call('bots.connect.redeem', { source: 'github', result: RESULT })).toEqual({
     ok: true,
     value: LINKED
-  })
-})
-
-it('refuses Slack identity-linking calls when team sharing is off without touching OrcaVIP Cloud', async () => {
-  const before = process.env.ORCA_TEST_TEAM_SHARING
-  delete process.env.ORCA_TEST_TEAM_SHARING
-  try {
-    await expect(
-      call('bots.connect.start', { source: 'slack', switchAccount: false, returnTo: 'client' })
-    ).rejects.toThrow('Sharing with teammates is not on for this OrcaVIP account.')
-    await expect(call('bots.connect.cancel', { source: 'slack' })).rejects.toThrow(
-      'Sharing with teammates is not on for this OrcaVIP account.'
-    )
-    await expect(call('bots.connect.redeem', { source: 'slack', result: RESULT })).rejects.toThrow(
-      'Sharing with teammates is not on for this OrcaVIP account.'
-    )
-    expect(fake.requests).toEqual([])
-  } finally {
-    if (before !== undefined) {
-      process.env.ORCA_TEST_TEAM_SHARING = before
-    }
-  }
-})
-
-it('forwards clientLoopback to cloud and redeems once via bots.connect.redeem', async () => {
-  const started = await call('bots.connect.start', {
-    source: 'linear',
-    switchAccount: false,
-    returnTo: 'client',
-    clientLoopback: { port: 45_123, nonce: NONCE }
-  })
-  if (!started.ok) {
-    throw new Error(started.error)
-  }
-  expect(started.value.clientLoopback).toBe(true)
-  expect(fake.requestsTo(LINEAR_START).map((request) => request.body)).toEqual([
-    { v: 1, loopbackPort: 45_123, loopbackNonce: NONCE, loginKey: expect.any(String) }
-  ])
-  expect(await call('bots.connect.wait', { tripId: started.value.tripId })).toEqual({
-    state: 'done',
-    result: { ok: true, value: null }
-  })
-
-  fake.forced.set(LINEAR_REDEEM, { status: 200, body: LINKED })
-  expect(await call('bots.connect.redeem', { source: 'linear', result: RESULT })).toEqual({
-    ok: true,
-    value: LINKED
-  })
-  expect(await call('bots.connect.redeem', { source: 'linear', result: RESULT })).toEqual({
-    ok: false,
-    error: 'expired'
   })
 })

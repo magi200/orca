@@ -13,6 +13,7 @@ import {
   resolveMobileNativeChat,
   type MobileNativeChatTab
 } from '../../conversation/mobile-native-chat-eligibility'
+import { isRecord } from '../../../../../../src/shared/validation/record'
 
 // Bump when a stored shape changes: other versions read as a miss.
 export const STORED_TRANSCRIPT_VERSION = 1
@@ -27,7 +28,7 @@ export type StoredTerminalChatTranscript = {
   beforeOffset: number | null
 }
 
-// Only the journal: what the agent is doing now (K1) comes from the live read.
+// Only the journal: what the agent is doing now comes from the live read.
 export type StoredStructuredJournal = Pick<
   StructuredAgentSessionState,
   'epoch' | 'cursor' | 'fence' | 'items' | 'submissions' | 'hasOlder'
@@ -96,10 +97,6 @@ function hostOfTranscript(identity: string): string | null {
   } catch {
     return null
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function readStoredValue(raw: string): StoredChatTranscript | null {

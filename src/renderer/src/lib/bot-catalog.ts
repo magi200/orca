@@ -1,8 +1,8 @@
 // Every listed host's bots, read from its runtime; the catalog-change bridge refreshes the host that changed.
 import { useContext, useMemo, useSyncExternalStore } from 'react'
 import type { Bot } from '../../../shared/bot-types'
-import type { BotMemoryHistoryView } from '../../../shared/bots/bot-memory-history'
-import type { BotListWait } from '../../../shared/bots/bot-list-waits'
+import type { BotMemoryHistoryView } from '../../../shared/bots/soul-memory/bot-memory-history'
+import type { BotListWait } from '../../../shared/bots/automations/bot-list-waits'
 import {
   applyBotUpdates,
   type BotCreateParams,
@@ -50,7 +50,7 @@ import {
 } from '../../../shared/execution-host/execution-host'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { NativeChatVisualOwnerContext } from '@/components/native-chat/media/visuals/native-chat-visual-owner'
-import { isBotHome, isHome, type BotHomeOwner } from '../../../shared/bots/bot-homes'
+import { isBotHome, isHome, type BotHomeOwner } from '../../../shared/bots/workspaces/bot-homes'
 
 export {
   openBotChat,
@@ -230,22 +230,22 @@ export function useListedBotItemsNeedingOwner(bot: BotRef | null): number | null
   return useCatalogRead((): number | null => (bot ? readBotItemsNeedingOwner(bot) : null))
 }
 
-/** Whether results can go to an event's thread: the host's OrcaVIP Cloud binds it; false for no host. */
+/** Whether results can go to an event's thread: the host's Orca Cloud binds it; false for no host. */
 export function useBotThreadReplies(hostId: ExecutionHostId | null): boolean {
   return useCatalogRead((): boolean => (hostId ? readBotThreadReplies(hostId) : false))
 }
 
-/** Whether the host's OrcaVIP Cloud takes webhooks; undefined from an older host, which doesn't say, or for no host. */
+/** Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say, or for no host. */
 export function useBotWebhooks(hostId: ExecutionHostId | null): boolean | undefined {
   return useCatalogRead((): boolean | undefined => (hostId ? readBotWebhooks(hostId) : undefined))
 }
 
-/** Whether the host must sign in to OrcaVIP again before its bots hear anything; re-read on its bots change. */
+/** Whether the host must sign in to Orca again before its bots hear anything; re-read on its bots change. */
 export function useConnectorNeedsSignIn(hostId: ExecutionHostId): boolean {
   return useCatalogRead((): boolean => readConnectorNeedsSignIn(hostId))
 }
 
-/** The host's link to OrcaVIP Cloud, from its last bots.list; undefined from an older host or without OrcaVIP Cloud. */
+/** The host's link to Orca Cloud, from its last bots.list; undefined from an older host or without Orca Cloud. */
 export function useBotHostConnectorStatus(
   hostId: ExecutionHostId
 ): BotHostConnectorStatus | undefined {
@@ -273,7 +273,7 @@ export async function createBot(
   options?: BotRpcOptions
 ): Promise<Bot> {
   const target = botHostTarget(hostId)
-  const { bot } = await callRuntimeRpc<{ bot: Bot }>(target, 'bots.create', params, options)
+  const { bot } = await callRuntimeRpc(target, 'bots.create', params, options)
   await refreshBotHost(hostId)
   return stampBotHost(hostId, bot)
 }

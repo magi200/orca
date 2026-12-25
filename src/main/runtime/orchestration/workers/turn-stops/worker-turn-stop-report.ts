@@ -16,6 +16,7 @@ import { describeStop, describeStopSubject } from './worker-turn-stop-wording'
 import type { AgentBackgroundWait } from '../../../../../shared/agent-status/lifecycle/agent-background-wait'
 import type { UnconfirmedStartEvidence } from './unconfirmed-start-evidence'
 import type { UsageLimitFacts } from './chat-worker-usage-limit-read'
+import type { ApprovalCoordinator } from '../../../../native-chat/agent-session-wire/observations/structured-agent-session-coordinator-approval-hold'
 import type { UsageLimitStallTimers } from './chat-worker-usage-limit-stall'
 
 export type WorkerTurnStopReason =
@@ -43,7 +44,7 @@ export type WorkerTurnStop = {
   lastOutput: string | undefined
   /** For `needs-input`: the turn ended asking for a reply, which a message answers; else a prompt does. */
   awaitsReply?: boolean
-  /** A permission prompt OrcaVIP can answer; its id keys the report. */
+  /** A permission prompt Orca can answer; its id keys the report. */
   approval?: WorkerApprovalPayload
   /** When the stopping turn began, on this host's clock; absent when unknown, which mutes nothing. */
   turnStartedAt?: number
@@ -51,6 +52,8 @@ export type WorkerTurnStop = {
   turnStartedAfterSequence?: number
   /** Why the worker went away, for an `exited`, `lost` or `start-failed` stop. */
   cause?: string
+  /** A person closed its chat, so it is not to be started again unasked. */
+  closedBy?: 'user'
   /** Optional sanitized warning attached to a `start-failed` stop. */
   warning?: string
   /** An exited chat: mail starts it again, keeping its history. */
@@ -98,11 +101,11 @@ export type WorkerRequestError = {
   kind?: string
   /** Minimum CLI release from `modelUnavailableUpdate`, when the error sentence already advises updating. */
   agentUpdate?: string
-  /** A usage limit's reset and, when OrcaVIP continues the worker by itself, when (epoch ms). */
+  /** A usage limit's reset and, when Orca continues the worker by itself, when (epoch ms). */
   usageLimit?: UsageLimitFacts
-  /** OrcaVIP automatically continued this worker once after the error; normal status notice, not an action alert. */
+  /** Orca automatically continued this worker once after the error; normal status notice, not an action alert. */
   autoContinued?: true
-  /** OrcaVIP already used this Dispatch's one automatic continuation; this recurrence escalates for coordinator action. */
+  /** Orca already used this Dispatch's one automatic continuation; this recurrence escalates for coordinator action. */
   autoContinueExhausted?: true
   /** A terminal's failure, held back like its other rests while it waits for mail; a chat's is not. */
   heldByWaits?: true
@@ -122,6 +125,8 @@ export type WorkerTurnStopReportDeps = {
   retryGoneReport?: (dispatchId: string, retry: () => Promise<boolean>) => void
   /** Whether a mailbox reaches a chat coordinator, whose user sees the approval card; unknown reads as no. */
   isChatMailbox?: (mailbox: string) => boolean
+  /** The coordinator open here that a mailbox reaches; unknown reads as none. */
+  liveCoordinator?: (mailbox: string) => ApprovalCoordinator | null
   /** Whether the user lets coordinator agents allow this machine's workers' prompts; unknown reads as no. */
   coordinatorApprovals?: () => boolean
   /** A chat whose turn ended while its own background tasks run: its background waits own that rest. */
@@ -134,7 +139,7 @@ export type WorkerTurnStopReportDeps = {
   onBackgroundStopRequested?: (listener: (sessionId: string) => void) => () => void
   /** Binds the runtime's pending-fallback check into `chatWaitsOnBackground`. */
   bindPendingFallback?: (hasPendingFallback: (paneKey: string) => boolean) => void
-  /** A chat worker's usage limit OrcaVIP promised to continue: its coordinator hears again if it never does. */
+  /** A chat worker's usage limit Orca promised to continue: its coordinator hears again if it never does. */
   usageLimitStall?: UsageLimitStallTimers
 }
 
@@ -192,6 +197,7 @@ export function sendWorkerReport(
     dispatchId,
     handle: stop.from,
     ...(stop.requestError ? stop.requestError.facts : { stopReason: stop.reason }),
+    ...(stop.closedBy ? { closedBy: stop.closedBy } : {}),
     ...(stop.approval ? { approval: stop.approval } : {})
   }
   // A worker_done its Run home has not acknowledged yet is still a report.

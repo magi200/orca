@@ -29,7 +29,7 @@ import { releaseTerminalCreateLock } from '../terminal/session/creation/terminal
 import type { MobileSessionController } from './use-mobile-session-controller'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 
-type ContinuationScope = Pick<
+export type MobileTerminalChatContinuationScope = Pick<
   MobileSessionController,
   | 'client'
   | 'worktreeId'
@@ -47,10 +47,10 @@ const PROBE_TIMEOUT_MS = 5_000
 // The host's create judges writers again, so a slow exit only costs a refusal the user can retry.
 const EXIT_WAIT_MS = 10_000
 
-/** The phone's "Continue in chat" on a terminal: the same keep/close rule and host checks as the
+/** The phone's "Resume in new chat" on a terminal: the same keep/close rule and host checks as the
  *  desktop's, then one chat create that takes the conversation over. Resolves once settled. */
 export async function continueMobileTerminalInChat(
-  scope: ContinuationScope,
+  scope: MobileTerminalChatContinuationScope,
   source: MobileTerminalChatContinuation,
   /** The computer's shared update line, so a refusal only an update fixes names it. */
   hostUpdate?: string
@@ -278,12 +278,12 @@ const copy = {
   uncheckable: () =>
     translate(
       'session.terminalChatContinuation.uncheckable',
-      "OrcaVIP couldn't check what's running in this terminal. Try again."
+      "Orca couldn't check what's running in this terminal. Try again."
     ),
   terminalChanged: () =>
     translate(
       'session.terminalChatContinuation.terminalChanged',
-      'This terminal changed while OrcaVIP checked it. Try again.'
+      'This terminal changed while Orca checked it. Try again.'
     ),
   tryAgain: () => translate('session.terminalChatContinuation.tryAgain', 'Try again.'),
   failed: (detail: string, terminalClosed: boolean) =>
@@ -303,7 +303,7 @@ const copy = {
   unconfirmed: () =>
     translate(
       'session.terminalChatContinuation.unconfirmed',
-      "OrcaVIP couldn't confirm the chat opened. Check your tabs before trying again."
+      "Orca couldn't confirm the chat opened. Check your tabs before trying again."
     ),
   workerTaskOpen: () =>
     translate(

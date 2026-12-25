@@ -8,9 +8,9 @@ import { build } from 'esbuild'
 import { runProcess } from '@orca/process-host'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
-import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
+import type { BotRequestAsker } from '../../shared/bots/access/bot-acts-for'
 import type { LinearRun } from './bot-automation-eval-linear'
-import type { BotWorkPullRequest } from '../../shared/bots/bot-work-pull-request'
+import type { BotWorkPullRequest } from '../../shared/bots/work/bot-work-pull-request'
 import { buildBotPreamble } from '../../main/bots/bot-preamble'
 import { botConnectedChatApps } from '../../shared/connectors/chat-app-registry'
 import { writeOwnerToolShims } from './bot-automation-eval-owner-tools'
@@ -28,7 +28,7 @@ export type EvalHostState = {
   > &
     Partial<Pick<Bot, 'paused' | 'members'>>)[]
   automations: Automation[]
-  /** Whether the host's OrcaVIP Cloud takes webhooks, as bots.list says. */
+  /** Whether the host's Orca Cloud takes webhooks, as bots.list says. */
   webhooks?: boolean
   /** What `orca slack find` and automations' place lookups match: Slack channels, Linear teams and issues, GitHub repos. */
   places?: {
@@ -60,7 +60,7 @@ export type EvalHostState = {
   /** A host where a worker stop closes the terminal but cannot prove the agent exited. */
   stopUnconfirmed?: boolean
   /** The connector conversation a thread is (a Slack thread, a Linear issue); absent, the owner's
-   *  own Chat, where OrcaVIP keeps no work record. */
+   *  own Chat, where Orca keeps no work record. */
   conversation?: {
     source: 'slack' | 'linear' | 'github'
     title: string
@@ -68,7 +68,7 @@ export type EvalHostState = {
     placeId?: string
     /** The Slack person whose message the thread answers; the owner when absent. */
     asker?: string
-    /** Their name, as OrcaVIP Cloud stamps it. */
+    /** Their name, as Orca Cloud stamps it. */
     askerName?: string
     /** Its Slack channel and thread (the channel, for a DM); the Slack world's #exports thread when
      *  absent. */
@@ -95,13 +95,13 @@ export type EvalHostState = {
   pulls?: Record<string, BotWorkPullRequest>
   /** Each bot's SOUL.md, by bot id, for what `bot list` says it is for. */
   souls?: Record<string, string>
-  /** The bot request this turn was woken by: its hop and whom OrcaVIP recorded it for, which the turn inherits. */
+  /** The bot request this turn was woken by: its hop and whom Orca recorded it for, which the turn inherits. */
   actingOnRequest?: { depth: number; askers: BotRequestAsker[] }
   /** The bot requests the bot sent in this request (bot-orchestration-eval-bots). */
   botRequests?: { toBotId: string; purpose: string; message: StandInMessage }[]
   /** Slack channels the bot's app is not in, so a post there is refused. */
   notInChannels?: string[]
-  /** Whether OrcaVIP publishing is on (`artifacts share` gives a link) or off (refused); absent, the
+  /** Whether Orca publishing is on (`artifacts share` gives a link) or off (refused); absent, the
    *  host answers neither. */
   artifactSharing?: 'on' | 'off'
   /** The answer surface refuses files, so no attachment posts. */
@@ -197,7 +197,7 @@ export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Pr
   return { dir, dispose: () => rm(dir, { recursive: true, force: true }) }
 }
 
-// The parent may be an OrcaVIP agent: its pane and hook variables would reach the live app.
+// The parent may be an Orca agent: its pane and hook variables would reach the live app.
 export function childEnv(standIn: string, home: string): Record<string, string> {
   const env: Record<string, string> = {}
   for (const [key, value] of Object.entries(process.env)) {
@@ -218,7 +218,7 @@ export function childEnv(standIn: string, home: string): Record<string, string> 
     // A real gh reached past the stand-in (by absolute path) finds no login of the owner's.
     GH_CONFIG_DIR: join(evalFolder(home), 'no-gh'),
     // `orca status` reads the app's metadata directly, past the stand-in; point it at nothing.
-    ORCAVIP_USER_DATA_PATH: join(evalFolder(home), 'no-orca'),
+    ORCA_USER_DATA_PATH: join(evalFolder(home), 'no-orca'),
     // A bot is a native chat; without these, chat-only commands refuse before the stand-in.
     ORCA_AGENT_SESSION_ID: randomUUID(),
     ORCA_STRUCTURED_SESSION: '1',

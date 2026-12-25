@@ -17,6 +17,8 @@ import {
 import type { PluginInstallSource } from '../../../shared/plugins/installation/plugin-install-lockfile'
 import type { PluginManifest } from '../../../shared/plugins/manifest/plugin-manifest'
 import type { PluginVmRecipeIdentities } from '../../../shared/plugins/approval/plugin-update-access-growth'
+import { errorMessage } from '../../../shared/errors/error-message'
+import { stripCredentialsFromMessage } from '../../../shared/git/remotes/git-remote-error'
 import type { PluginMarketplaceInstallResult } from '../catalog/plugin-marketplace-installer'
 import { resolvePluginGitSource } from '../installation/plugin-git-ref-resolution'
 import { pluginInstallTrustError } from '../installation/plugin-install-trust'
@@ -73,7 +75,7 @@ export function gitFailure(
   url: string,
   error: unknown
 ): PluginCliError {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = stripCredentialsFromMessage(errorMessage(error))
   const access = classifyPluginGitAccessFailure({
     error: message,
     url,
@@ -84,7 +86,7 @@ export function gitFailure(
   }
   return new PluginCliError(
     GIT_AUTH_FAILED_CODE,
-    `Git on ${access.executionHost} could not read ${url}: the repository does not exist, or that machine's Git credentials cannot access it. OrcaVIP runs Git without prompts, so a private repository needs credentials that already work there.`,
+    `Git on ${access.executionHost} could not read ${url}: the repository does not exist, or that machine's Git credentials cannot access it. Orca runs Git without prompts, so a private repository needs credentials that already work there.`,
     { ...access }
   )
 }
@@ -97,7 +99,7 @@ export function assertInstallAllowed(
 ): void {
   const blocked = host.blockedPluginReason(pluginKey)
   const reason = blocked
-    ? `${pluginKey} is blocked by OrcaVIP's safety list: ${blocked}`
+    ? `${pluginKey} is blocked by Orca's safety list: ${blocked}`
     : (findTeamPluginBlock(pluginKey)?.reason ?? pluginInstallTrustError(pluginKey, lockSource))
   if (reason) {
     throw new PluginCliError(PLUGIN_BLOCKED_CODE, reason, {
@@ -171,10 +173,9 @@ export async function localInstallCandidate(
     hostVersion: host.hostVersion,
     blockedPluginReason: host.blockedPluginReason
   }).catch((error: unknown) => {
-    throw installFailed(
-      `${folder} is not an installable plugin: ${error instanceof Error ? error.message : String(error)}`,
-      { path: folder }
-    )
+    throw installFailed(`${folder} is not an installable plugin: ${errorMessage(error)}`, {
+      path: folder
+    })
   })
   assertInstallAllowed(host, staged.pluginKey, { kind: 'local-path', path: folder })
   return {

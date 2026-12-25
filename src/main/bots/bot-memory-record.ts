@@ -1,4 +1,4 @@
-// MEMORY.md as OrcaVIP last recorded it, per bot. A chat's turn end puts back what a write lost against
+// MEMORY.md as Orca last recorded it, per bot. A chat's turn end puts back what a write lost against
 // it; a change through here (Settings, Forget, Undo) is the one way a fact leaves it. Every change to
 // the record runs as one step on the bot's queue, and lands in the bot's memory history.
 import { join } from 'node:path'
@@ -11,10 +11,9 @@ import {
   botMemoryLineKey,
   dropBotMemoryFact,
   isEmptyBotMemoryChange,
-  mergeBotMemoryChanges,
   tagBotMemoryChanges
 } from '../../shared/bot-memory-lines'
-import type { BotMemoryAuthor } from '../../shared/bots/bot-memory-history'
+import type { BotMemoryAuthor } from '../../shared/bots/soul-memory/bot-memory-history'
 import type { BotHomeFilesystem } from './bot-home'
 import {
   type BotMemoryHistory,
@@ -69,6 +68,19 @@ function noteRemoved({ removedAt, version }: Recorded, lines: readonly BotMemory
       break
     }
     removedAt.delete(key)
+  }
+}
+
+/** What a change did to the file, and to the record beyond it. A fact keeps each line the file had
+ *  for it, so Undo can put them all back. */
+function changeOfBoth(file: BotMemoryChange, record: BotMemoryChange): BotMemoryChange {
+  const both = (ours: BotMemoryLine[], theirs: BotMemoryLine[]): BotMemoryLine[] => {
+    const known = new Set(ours.map(botMemoryLineKey))
+    return [...ours, ...theirs.filter((line) => !known.has(botMemoryLineKey(line)))]
+  }
+  return {
+    added: both(file.added, record.added),
+    removed: both(file.removed, record.removed)
   }
 }
 
@@ -164,7 +176,7 @@ export function createBotMemoryRecord(
               : next === current || (await fs.replaceText(path, current, next))
           if (wrote) {
             const fromRecord = text === null ? NO_CHANGE : botMemoryChange(text, recorded)
-            made = mergeBotMemoryChanges(fromFile, fromRecord)
+            made = changeOfBoth(fromFile, fromRecord)
             if (owner && bots.get(botId) === owner) {
               noted(botId, by, made)
               // Both wordings, where the file's and the record's differ (a source tag dropped).
@@ -259,7 +271,7 @@ export function createBotMemoryRecord(
         const later = new Set(
           rows
             .slice(0, index)
-            // OrcaVIP holding the record against a write (a line put back or kept out) is no change.
+            // Orca holding the record against a write (a line put back or kept out) is no change.
             .filter(({ by }) => by.kind !== 'kept')
             .flatMap(({ change: { added, removed } }) =>
               [...added, ...removed].map(botMemoryLineKey)
@@ -327,7 +339,7 @@ export async function tagBotMemoryFile(
   return null
 }
 
-/** The host's record, with history in OrcaVIP's data folder. */
+/** The host's record, with history in Orca's data folder. */
 export function hostBotMemoryRecord(
   fs: Pick<BotHomeFilesystem, 'readText' | 'replaceText' | 'writeText'>
 ): BotMemoryRecord {

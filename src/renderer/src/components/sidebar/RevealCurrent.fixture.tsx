@@ -20,7 +20,7 @@ import {
   worktreeWorkspaceKey
 } from '../../../../shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
-import { SidebarBotsSection } from '../bots/SidebarBotsSection'
+import { SidebarBotsSection } from '../bots/sidebar/SidebarBotsSection'
 import { SidebarBotsSplit } from './SidebarBotsSplit'
 import { ScrollToCurrentWorkspaceToolbarButton } from './worktree-list/navigation/ScrollToCurrentWorkspaceToolbarButton'
 
@@ -113,7 +113,7 @@ const HOMES = BOTS.map((owner) =>
     id: owner.folderWorkspaceId,
     projectGroupId: 'bots',
     name: owner.name,
-    folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+    folderPath: `/home/me/.orca/bots/${owner.folder}`
   })
 )
 

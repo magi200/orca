@@ -22,6 +22,7 @@ import {
   superviseForegroundServe
 } from './serve/updates/serve-update-supervisor'
 import { RuntimeClientError } from './connection/types'
+import { spawnOutsideWindowsJob } from './app-launch/windows-job-breakaway-spawn'
 import { BACKGROUND_OPEN_ARG } from '../../shared/app-lifecycle/launch/background-open-argv'
 import {
   getExecutableAppArgs,
@@ -126,7 +127,7 @@ export function launchOrcaApp(): void {
 
   throw new RuntimeClientError(
     'runtime_open_failed',
-    'Could not determine how to launch OrcaVIP. Start OrcaVIP manually and try again.'
+    'Could not determine how to launch Orca. Start Orca manually and try again.'
   )
 }
 
@@ -146,11 +147,10 @@ export function getMacOpenArgs(appBundlePath: string, userDataPath: string): str
 }
 
 function spawnDetached(command: string, args: string[], options: SpawnOptions): void {
-  const child = spawn(command, args, {
-    detached: true,
-    stdio: 'ignore',
-    ...options
-  })
+  if (spawnOutsideWindowsJob(command, args, options)) {
+    return
+  }
+  const child = spawn(command, args, { detached: true, stdio: 'ignore', ...options })
   // Handle asynchronous spawn errors; openOrca reports startup failure via its timeout.
   child.once('error', () => {})
   child.unref()

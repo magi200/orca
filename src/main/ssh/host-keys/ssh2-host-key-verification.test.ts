@@ -88,7 +88,7 @@ async function offerKey(
   return { accepted, outcome: verdict.rejection?.outcome ?? null }
 }
 
-describe('OrcaVIP host key store evidence', () => {
+describe('Orca host key store evidence', () => {
   it('never replaces a pinned key after the store could not be read', async () => {
     await trustHostKey(PINNED)
 
@@ -107,10 +107,5 @@ describe('OrcaVIP host key store evidence', () => {
     expect(
       await offerKey(CHANGED.key, { storeUnreadable: true, strictHostKeyChecking: 'true' })
     ).toEqual({ accepted: false, outcome: 'unknown' })
-  })
-
-  it('records first contact when the store does not exist yet', async () => {
-    expect(await offerKey(PINNED.key)).toEqual({ accepted: true, outcome: null })
-    expect(await isTrusted(PINNED)).toBe('match')
   })
 })

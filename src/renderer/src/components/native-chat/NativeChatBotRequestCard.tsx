@@ -1,5 +1,5 @@
-// The row OrcaVIP leaves in the chat that asked or handed work to a bot: who it went
-// to, which kind, and its answer or why it wasn't sent, read from OrcaVIP's record as that bot's chat changes.
+// The row Orca leaves in the chat that asked or handed work to a bot: who it went
+// to, which kind, and its answer or why it wasn't sent, read from Orca's record as that bot's chat changes.
 import { cn } from '@/lib/class-names'
 import { callBotRpc } from '@/lib/bot-hosts'
 import { useEffect, useState } from 'react'
@@ -14,13 +14,13 @@ import {
   botRequestCardRereads,
   type BotRequestCard,
   type BotRequestCardReading
-} from '../../../../shared/bots/bot-request-card'
+} from '../../../../shared/bots/requests/bot-request-card'
 import { foldBotRequestMail } from './bot-request-folded-mail'
 import {
   BOT_REQUEST_CARD_COPY,
   botRequestCardView,
   type BotRequestCardSay
-} from '../../../../shared/bots/bot-request-card-view'
+} from '../../../../shared/bots/requests/bot-request-card-view'
 import type { BotCardCopyValues } from '../../../../shared/native-chat/bot-cards/bot-card-copy'
 import { NativeChatEventRow } from './messages/events/NativeChatEventRow'
 import { NativeChatClientAskRequestCard } from './NativeChatClientAskRequestCard'
@@ -42,7 +42,7 @@ const PIECES: Record<keyof typeof COPY, (values?: BotCardCopyValues) => string> 
 }
 const say: BotRequestCardSay = (id, values) => PIECES[id](values)
 
-/** Nothing to read for a request OrcaVIP refused to send. */
+/** Nothing to read for a request Orca refused to send. */
 function useOutcome(
   bot: Bot,
   messageId: string | undefined,

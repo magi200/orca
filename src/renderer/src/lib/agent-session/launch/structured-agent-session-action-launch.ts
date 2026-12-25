@@ -140,7 +140,7 @@ export async function openTerminalForDeclinedChat(
       ? declined()
       : translate(
           'components.native-chat.structuredSessionTerminalNotVisible',
-          "OrcaVIP opened {{value0}} in a terminal, but couldn't show it here when the launch finished. Your chat draft was kept.",
+          "Orca opened {{value0}} in a terminal, but couldn't show it here when the launch finished. Your chat draft was kept.",
           { value0: structuredAgentLabel(args.plan.agent) }
         )
   )
@@ -193,7 +193,7 @@ export async function openTerminalForDeclinedChat(
     useAppStore.getState().setActiveTabType('terminal', worktreeId)
     focusTerminalTabSurface(replacement.id)
   }
-  // Switch-on, main's close lands later and shows the group's active tab: make it the terminal.
+  // Main's close lands later and shows the group's active tab: make it the terminal.
   const showsFirst = foreground
   if (showsFirst) {
     showReplacement()

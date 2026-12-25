@@ -1,9 +1,12 @@
-// OrcaVIP's Tools and Rules a running bot chat should have, with the bot's name, against what its
+// Orca's Tools and Rules a running bot chat should have, with the bot's name, against what its
 // provider context holds. The block is the host's own: a newer build's reaches a chat on its first
 // turn under that build, and a rename on the next turn of each chat.
 
 import type { BotAgent } from '../../shared/bot-types'
-import { formatBotRulesText, formatBotRulesUpdate } from '../../shared/bots/bot-rules-update-text'
+import {
+  formatBotRulesText,
+  formatBotRulesUpdate
+} from '../../shared/bots/turns/bot-rules-update-text'
 import { botConnectedChatApps, type ChatAppSource } from '../../shared/connectors/chat-app-registry'
 import type { StructuredAgentSessionTurnContextPlan } from '../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import { botTurnFingerprint as fingerprint } from './bot-turn-memory-update'
@@ -24,7 +27,7 @@ export type BotLaunchedRules = {
   agent?: BotAgent
   /** The bot's name the launch prompt states. */
   name: string
-  /** The session's resolved OrcaVIP CLI command, kept across rules updates. */
+  /** The session's resolved Orca CLI command, kept across rules updates. */
   cliCommand?: string
   /** Whether the launch gave the agent `block` (a fresh context, or one that rebuilds its prompt). */
   delivered: boolean
@@ -40,7 +43,7 @@ export type BotTurnRules = {
   /** The bot's name as of the latest turn, or the launch's. */
   name: string
   cliCommand?: string
-  /** The key the agent holds, as far as OrcaVIP knows; null: unknown, so the next turn sends it. */
+  /** The key the agent holds, as far as Orca knows; null: unknown, so the next turn sends it. */
   held: string | null
   /** The session's receipt as this host last knew it. */
   recorded: string | null
@@ -95,7 +98,7 @@ export function withBotRulesUpdate(
    *  open set it), it is what the agent's context holds. */
   held: string | null | undefined,
   plan: StructuredAgentSessionTurnContextPlan | null,
-  keep: (rules: BotTurnRules) => void
+  keep: (rules: BotTurnRules, sent?: boolean) => void
 ): StructuredAgentSessionTurnContextPlan | null {
   const moved = held !== undefined && held !== known.recorded
   const rules = moved ? { ...known, held, recorded: held } : known
@@ -116,7 +119,7 @@ export function withBotRulesUpdate(
     given: (receipt) => {
       plan?.given(receipt)
       if (receipt.instructionsRecorded) {
-        keep({ ...rules, held: key, recorded: key })
+        keep({ ...rules, held: key, recorded: key }, send)
       }
     }
   }

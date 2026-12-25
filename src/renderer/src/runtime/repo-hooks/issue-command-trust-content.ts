@@ -1,4 +1,4 @@
-import type { IssueCommandReadResult } from '@/runtime/repo-hooks/runtime-hooks-client'
+import type { IssueCommandReadResult } from '../../../../shared/rpc-contract/repo-rpc-results'
 
 export function getIssueCommandTrustContent(result: IssueCommandReadResult): string {
   if (result.source === 'local') {
@@ -10,7 +10,7 @@ export function getIssueCommandTrustContent(result: IssueCommandReadResult): str
   return ''
 }
 
-// A committed .orcavip/issue-command came from the repo, so it needs the same trust as orca.yaml.
+// A committed .orca/issue-command came from the repo, so it needs the same trust as orca.yaml.
 export function isUserOwnedIssueCommand(result: IssueCommandReadResult): boolean {
   return result.source === 'local' && result.localUntracked === true
 }

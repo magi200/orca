@@ -5,7 +5,7 @@ import type {
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { dispatchAppCommand } from '@/lib/app-commands/app-command-dispatch'
 import { openBotHome, readBots, readBotsEnabled } from '@/lib/bot-catalog'
-import { findBotByWorkspace } from '@/components/bots/bot-workspace'
+import { findBotByWorkspace } from '@/components/bots/workspaces/bot-workspace'
 import { activateAndRevealFolderWorkspaceWithOutcome } from '@/lib/workspace/activation/worktree-activation'
 import { useAppStore } from '@/store'
 import { afterPendingEntityTabs } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
@@ -102,20 +102,20 @@ export function openFolderWorkspace(
   if (bot) {
     return openBotHome(bot)
       ? { requestId, ok: true }
-      : fail(requestId, 'action_failed', `OrcaVIP cannot open that agent's Home.`)
+      : fail(requestId, 'action_failed', `Orca cannot open that agent's Home.`)
   }
   // Why: the sidebar's entry point, so the folder joins back/forward history like a click does.
   const outcome = activateAndRevealFolderWorkspaceWithOutcome(folderWorkspaceId)
   if ('refused' in outcome) {
     return outcome.refused.reason === 'path-blocked'
-      ? fail(requestId, 'action_failed', `OrcaVIP cannot open that folder's path.`)
+      ? fail(requestId, 'action_failed', `Orca cannot open that folder's path.`)
       : fail(requestId, 'workspace_not_found', `This window does not list that folder.`)
   }
   return { requestId, ok: true }
 }
 
 // Rule: the raw built-in handler, never a wrapper that runs a plugin's replacement first, or a
-// replacement that calls commands.run for OrcaVIP's own version would call itself.
+// replacement that calls commands.run for Orca's own version would call itself.
 export function runBuiltInAction(
   request: Extract<PluginViewRequest, { kind: 'run-action' }>
 ): PluginViewReply {

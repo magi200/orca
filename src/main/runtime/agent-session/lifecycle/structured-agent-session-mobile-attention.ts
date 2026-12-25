@@ -16,7 +16,7 @@ import {
   botSpawnedChatNews,
   isBotSpawnedNewsMuted,
   type BotWorkspacePlace
-} from '../../../../shared/bots/bot-spawned-agent-mute'
+} from '../../../../shared/bots/work/bot-spawned-agent-mute'
 import type {
   NotificationDispatchRequest,
   NotificationSettings
@@ -27,12 +27,12 @@ import {
   folderWorkspaceKey,
   parseWorkspaceKey
 } from '../../../../shared/workspace/identity/workspace-scope'
-import { botGroupRoomPaneKey } from '../../../../shared/bots/bot-notification-pane-keys'
+import { botGroupRoomPaneKey } from '../../../../shared/bots/chats/bot-notification-pane-keys'
 import { isBotGroupMemberSession, type BotGroup } from '../../../../shared/bots/bot-group'
 import {
   buildNotificationOptions,
   notificationNeedsSlackReplyCheck
-} from '../../../ipc/notifications/notification-options'
+} from '../../../notifications/notification-options'
 import type { MobileNotificationDispatchEvent } from '../../push/notifications/runtime-mobile-notification-controller'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
@@ -246,7 +246,7 @@ export function createStructuredAttentionMobileDelivery(
         ...(isBotSession ? { agentBotSession: true as const } : {})
       }
       const { title, body } = questionId
-        ? { title: 'OrcaVIP', body: 'An agent needs your attention. Open OrcaVIP to view.' }
+        ? { title: 'Orca', body: 'An agent needs your attention. Open Orca to view.' }
         : buildNotificationOptions(
             notificationNeedsSlackReplyCheck(request) && deps.repliesInSlack?.(sessionId)
               ? { ...request, agentRepliesInSlack: true }

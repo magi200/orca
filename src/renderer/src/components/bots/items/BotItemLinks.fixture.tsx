@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
-import type { BotItemLinkView } from '../../../../../shared/bots/bot-items'
+import type { BotItemLinkView } from '../../../../../shared/bots/items/bot-items'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import { useRef } from 'react'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
@@ -277,7 +277,7 @@ export const prPopover = defineFixture({
   }
 })
 
-/** A local linked .html row's click: System Browser, OrcaVIP Browser, Reveal in File Manager. */
+/** A local linked .html row's click: System Browser, Orca Browser, Reveal in File Manager. */
 export const localHtmlFilePopover = defineFixture({
   width: 400,
   store: {
@@ -301,7 +301,7 @@ export const localHtmlFilePopover = defineFixture({
   }
 })
 
-/** A remote paired linked .html row's click: OrcaVIP Browser, Download & open, Download. */
+/** A remote paired linked .html row's click: Orca Browser, Download & open, Download. */
 export const remoteHtmlFilePopover = defineFixture({
   width: 400,
   store: {

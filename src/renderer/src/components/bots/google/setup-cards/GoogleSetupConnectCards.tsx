@@ -31,7 +31,7 @@ import { GoogleSignInWaiting } from '../GoogleSignInWaiting'
 import { shareGoogleApp, useGoogleHost } from '../google-connect-client'
 import { googleFixLabel, googleReadinessFace, googleReadinessRows } from '../google-copy'
 import { useGoogleSignIn } from '../use-google-sign-in'
-import { useBotHostLabel } from '../../use-bot-host-label'
+import { useBotHostLabel } from '../../hosts/use-bot-host-label'
 import { GoogleSetupCardFrame, GoogleSetupReceipt } from './GoogleSetupCardParts'
 import { googleSetupOwnerStep, googleSetupServicesList } from './google-setup-card-copy'
 import { GoogleSetupBlockerPanel } from './GoogleSetupBlockerPanel'
@@ -46,7 +46,7 @@ export function GoogleSetupConnectCard({
 }: {
   bot: GoogleAccountChoiceBot
   run: GoogleSetupRun
-  /** OrcaVIP writes this card again at the bottom when sign-in waits; an older copy only points there. */
+  /** Orca writes this card again at the bottom when sign-in waits; an older copy only points there. */
   newest: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -102,7 +102,7 @@ export function GoogleSetupConnectCard({
               <p className="mt-1 text-xs text-muted-foreground">
                 {t(
                   'bots.googleSetup.connect.warning',
-                  'Google will show a warning because this app is yours and brand new. Choose Advanced, then Go to OrcaVIP, and tick every box on the next screen.'
+                  'Google will show a warning because this app is yours and brand new. Choose Advanced, then Go to Orca, and tick every box on the next screen.'
                 )}
               </p>
             ) : null}

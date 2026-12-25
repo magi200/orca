@@ -15,7 +15,7 @@ import {
   type OrcadManagedDeployResult
 } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import { getManagedOrcadFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-orcad-ssh-owner'
-import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
+import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 import { materializeOrcadArtifact } from '../../orcad/artifact-slots/orcad-artifact-materializer'
 import {
   closeOrcadManagedTunnel,
@@ -91,10 +91,10 @@ export async function createManagedOrcadEnvironment(
     await claims.flush(args.signal)
     const targetGeneration = claimed.generation
     if (targetGeneration === undefined) {
-      throw new Error('The SSH registration for this host’s OrcaVIP server has no durable generation.')
+      throw new Error('The SSH registration for this host’s Orca server has no durable generation.')
     }
     if (registered && getOrcadSshDeployment(registered)?.sshTargetGeneration !== targetGeneration) {
-      throw new Error('The saved OrcaVIP server for this host has a stale SSH target generation.')
+      throw new Error('The saved Orca server for this host has a stale SSH target generation.')
     }
     let environmentRegistered = false
     try {
@@ -114,7 +114,7 @@ export async function createManagedOrcadEnvironment(
         const current = await ensureOrcadManagedTunnel(userDataPath, registered.id)
         const activeVersion = context.activationRecord.active
         if (!activeVersion) {
-          throw new Error('This host’s OrcaVIP server has no active runtime version.')
+          throw new Error('This host’s Orca server has no active runtime version.')
         }
         return {
           outcome: 'already-current',

@@ -3,10 +3,10 @@
 // note; the owner's answer mails the chat that asked instead, while it takes mail; same-bot sibling-chat
 // changes only show the passive chat note without waking the bot.
 import type { Bot } from '../../../../shared/bot-types'
-import { botItemEventId, type BotItemActor } from '../../../../shared/bots/bot-items'
-import { BOT_ITEM_MAIL_ID_PREFIX } from '../../../../shared/bots/bot-item-note-runs'
+import { botItemEventId, type BotItemActor } from '../../../../shared/bots/items/bot-items'
+import { BOT_ITEM_MAIL_ID_PREFIX } from '../../../../shared/bots/items/bot-item-note-runs'
 import { nativeChatBotNoteAskedItems } from '../../../../shared/native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../shared/bots/bot-item-mail-sender'
+import { BOT_ITEM_MAIL_SENDER } from '../../../../shared/bots/items/bot-item-mail-sender'
 import { botMailSession, botMailSessionStillCurrent } from '../../../bots/bot-mail-chat'
 import { ownerCommentAttachmentBody } from '../../../bots/bot-item-comment-attachment-body'
 import { takeAdmittedCommentClaim } from '../../../bots/bot-item-comment-admitted-claims'
@@ -21,8 +21,8 @@ import {
   agentSessionAttachmentClaimWithoutUploads,
   agentSessionAttachmentReferences
 } from '../../../native-chat/agent-session-attachments/agent-session-attachment-references'
-import type { BotItemNoteBy } from '../../../../shared/bots/bot-item-note'
-import { normalizeBotItemOwner } from '../../../../shared/bots/bot-item-owner'
+import type { BotItemNoteBy } from '../../../../shared/bots/items/bot-item-note'
+import { normalizeBotItemOwner } from '../../../../shared/bots/items/bot-item-owner'
 import { appendBotItemNote, botItemNote } from '../../../bots/bot-item-chat-notes'
 import {
   botItemChangeMail,
@@ -256,7 +256,7 @@ export async function sendBotItemMail(
       type: 'status',
       subject: mail.subject,
       body: expired.size
-        ? `${delivered.body}\n\n[OrcaVIP: Some of the owner's attachments expired before delivery.]`
+        ? `${delivered.body}\n\n[Orca: Some of the owner's attachments expired before delivery.]`
         : delivered.body,
       payload,
       orcaAuthored: 'item-mail'
@@ -265,7 +265,7 @@ export async function sendBotItemMail(
     runtime.notifyMessageArrived(to, 'status')
   }
   // Only mailed asks show in the chat; comments and status moves stay in the item's Activity, and
-  // OrcaVIP's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
+  // Orca's own automated mail (e.g. 3-day check-backs) wakes the bot without an extra chat note card.
   const actor = leadActor(bot.id, owed.changes)
   const by = actor?.kind === 'orca' ? null : noteBy(runtime, bot, actor)
   if (

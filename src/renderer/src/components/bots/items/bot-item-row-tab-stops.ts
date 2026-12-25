@@ -1,6 +1,6 @@
 // Where Tab stops inside an item row, for a long group that moves Tab on to the next row.
-import type { BotItem } from '../../../../../shared/bots/bot-items'
-import { revealFocusBelowBotPanelHeader } from '../BotPanelStickyHeader'
+import type { BotItem } from '../../../../../shared/bots/items/bot-items'
+import { revealFocusBelowBotPanelHeader } from '../panel/BotPanelStickyHeader'
 import { isPlainSearchKey } from './bot-item-search-keys'
 
 /** Which end of a row focus enters at: Tab forward lands on its first control, Shift+Tab on its last. */
@@ -191,8 +191,8 @@ export function handleBotItemRowsKeyDown(
 }
 
 /** Where focus went as it left a long group's grid: still inside; elsewhere on the page, or to nothing
- *  from a row's menu (closed by the pointer) while OrcaVIP keeps focus, so Tab back in enters at the first
- *  row as in a plain list; or anywhere else (OrcaVIP in the background, a click inside the group). */
+ *  from a row's menu (closed by the pointer) while Orca keeps focus, so Tab back in enters at the first
+ *  row as in a plain list; or anywhere else (Orca in the background, a click inside the group). */
 export function groupFocusLeft(event: React.FocusEvent<HTMLElement>): 'within' | 'page' | 'kept' {
   const to = event.relatedTarget
   if (to instanceof Node && event.currentTarget.contains(to)) {
