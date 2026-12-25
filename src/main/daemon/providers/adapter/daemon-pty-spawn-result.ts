@@ -1,58 +1,27 @@
-import {
-  coldRestorePayloadFromInfo,
-  coldRestoreWithShellPosition
-} from '../../history/restoration/cold-restore-payload-cache'
+import { coldRestoreWithShellPosition } from '../../history/restoration/cold-restore-payload-cache'
 import { isAgentSessionClaimedSpawnResult } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import {
   daemonReattachSnapshotFields,
   daemonSpawnResultIdentity
 } from './daemon-spawn-result-identity'
 import { retireUnexpectedAttachOnlySpawn } from './daemon-attach-only-retirement'
-import type { DaemonPtyColdRestores } from './daemon-pty-cold-restores'
-import type { DaemonPtyDaemonRecovery } from './daemon-pty-daemon-recovery'
-import type { DaemonPtyFocusTracker } from './daemon-pty-focus-tracker'
-import type { DaemonPtyPendingSpawns } from './daemon-pty-pending-spawns'
-import type { DaemonPtySessions } from './daemon-pty-sessions'
-import type { DaemonPtySpawnContext, DaemonPtySpawnRequest } from './daemon-pty-spawn-request'
+import { DaemonPtySpawnRequest, type DaemonPtySpawnContext } from './daemon-pty-spawn-request'
 import { providerSequenceFromCreateOrAttach } from './daemon-pty-provider-sequence'
-import type { CheckpointNeeds } from '../checkpointing/daemon-checkpoint-needs'
 import { takeHistoryRecoveryFreeze } from '../checkpointing/daemon-history-recovery-freeze'
-import type { DaemonPtyBufferSnapshots } from '../checkpointing/daemon-pty-buffer-snapshots'
 import {
   getRecoveredHistorySeedSegments,
   isMemoryHistorySeeded,
   markMemorySeededForCheckpoint
 } from '../../history/seed-transfer/terminal-history-seed-segments'
-import type { HistoryManager } from '../../history/storage/history-manager'
 import { SessionNotFoundError } from '../../protocol/daemon-errors'
 import type { DaemonCreateOrAttachResult as CreateOrAttachResult } from '../../protocol/daemon-create-or-attach-result'
-import type { DaemonClient } from '../../transport/client/daemon-client'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 
-type SpawnResultParts = {
-  client: Pick<DaemonClient, 'request'>
-  historyManager: HistoryManager | null
-  sessions: DaemonPtySessions
-  needs: CheckpointNeeds
-  focusTracker: Pick<DaemonPtyFocusTracker, 'forget'>
-  recovery: Pick<DaemonPtyDaemonRecovery, 'clearSessionAwaitingRecovery'>
-  coldRestores: Pick<DaemonPtyColdRestores, 'keep' | 'recoverForSpawn'>
-  pendingSpawns: Pick<DaemonPtyPendingSpawns, 'resultForExitBeforeSpawnReply'>
-  requests: Pick<DaemonPtySpawnRequest, 'createOrAttachSpawn'>
-  snapshots: Pick<DaemonPtyBufferSnapshots, 'overlayDurableRestoreSnapshot'>
-  markSessionDirty: (sessionId: string) => void
-}
-
-/** Turns the daemon's reply into a session this adapter holds, restored from history where needed. */
-export class DaemonPtySpawnResult {
-  constructor(private readonly parts: SpawnResultParts) {}
-
-  async finishSpawn(
+export abstract class DaemonPtySpawnResult extends DaemonPtySpawnRequest {
+  protected async finishSpawn(
     context: DaemonPtySpawnContext,
     initialResult: CreateOrAttachResult
   ): Promise<PtySpawnResult> {
-    const { client, historyManager, sessions, needs, recovery, pendingSpawns, coldRestores } =
-      this.parts
     const {
       opts,
       operation,
@@ -64,14 +33,14 @@ export class DaemonPtySpawnResult {
     let { sessionId, wslDistro, restoreInfo, effectiveCwd, effectiveCols, effectiveRows } = context
     const createOrAttach = async (historySeedSegments: readonly string[] | null) => {
       Object.assign(context, { sessionId, restoreInfo, effectiveCwd, effectiveCols, effectiveRows })
-      const created = await this.parts.requests.createOrAttachSpawn(context, historySeedSegments)
+      const created = await this.createOrAttachSpawn(context, historySeedSegments)
       // Why: a spawn whose restored folder was gone retried in the asked one; keep that, not the gone one.
       ;({ effectiveCwd, restoreInfo } = context)
       return created
     }
     let result = initialResult
     const finalizeSpawnResult = (spawnResult: PtySpawnResult): PtySpawnResult =>
-      pendingSpawns.resultForExitBeforeSpawnReply(sessionId, result, operation) ?? {
+      this.resultForExitBeforeSpawnReply(sessionId, result, operation) ?? {
         ...spawnResult,
         ...(!result.isNew ? { isReattach: true } : {}),
         ...(result.hostTerminalUsage ? { hostTerminalUsage: result.hostTerminalUsage } : {}),
@@ -88,8 +57,8 @@ export class DaemonPtySpawnResult {
         !isAgentSessionClaimedSpawnResult(spawnResult.agentSessionEnsure)
       ) {
         // A malformed claimed response may follow a spawn; retire only the requested session before rejecting.
-        this.parts.focusTracker.forget(requestedSessionId)
-        await client.request('kill', { sessionId: requestedSessionId }).catch(() => {})
+        this.focusTracker.forget(requestedSessionId)
+        await this.client.request('kill', { sessionId: requestedSessionId }).catch(() => {})
         throw new Error('agent_session_claim_unavailable')
       }
       sessionId = spawnResult.agentSessionEnsure?.owner.ptyId ?? requestedSessionId
@@ -98,7 +67,7 @@ export class DaemonPtySpawnResult {
         return
       }
       if (historyRecovery.freeze) {
-        historyManager?.abandonRecoveryFreeze(historyRecovery.freeze)
+        this.historyManager?.abandonRecoveryFreeze(historyRecovery.freeze)
         historyRecovery.freeze = null
       }
       historyRecovery.unreadableSessionId = null
@@ -108,55 +77,51 @@ export class DaemonPtySpawnResult {
     }
     if (attachOnly && result.isNew) {
       operation.ignoreNextExit = true
-      this.parts.focusTracker.forget(requestedSessionId)
+      this.focusTracker.forget(requestedSessionId)
       await retireUnexpectedAttachOnlySpawn(requestedSessionId, () =>
-        client.request('kill', { sessionId: requestedSessionId, immediate: true })
+        this.client.request('kill', { sessionId: requestedSessionId, immediate: true })
       )
       throw new SessionNotFoundError(requestedSessionId)
     }
     await adoptSpawnResultSession(result)
     // Both ids: adoptSpawnResultSession may have rewritten sessionId to the claim owner.
-    recovery.clearSessionAwaitingRecovery(requestedSessionId)
-    recovery.clearSessionAwaitingRecovery(sessionId)
-    let providerWslDistro = result.wslDistro
-    const publishSpawnReply = (): PtySpawnResult | null => {
-      sessions.inventory.spawned(sessionId, result.incarnationId, result.wslDistro)
-      const exited = pendingSpawns.resultForExitBeforeSpawnReply(sessionId, result, operation)
-      if (exited) {
-        return exited
-      }
-      sessions.noteSpawnReply(sessionId, result)
-      // Null overrides caller WSL preference; undefined preserves compatibility with older daemons.
-      providerWslDistro = result.wslDistro === undefined ? wslDistro : result.wslDistro
-      wslDistro = providerWslDistro ?? undefined
-      context.wslDistro = wslDistro
-      sessions.noteWslDistro(
-        sessionId,
-        wslDistro,
-        providerWslDistro === null || result.isNew,
-        result.incarnationId
-      )
-      return null
-    }
-    const exitedResult = publishSpawnReply()
+    this.clearSessionAwaitingDaemonRecovery(requestedSessionId)
+    this.clearSessionAwaitingDaemonRecovery(sessionId)
+    this.ptyInventory.spawned(sessionId, result.incarnationId, result.wslDistro)
+    const exitedResult = this.resultForExitBeforeSpawnReply(sessionId, result, operation)
     if (exitedResult) {
       return exitedResult
     }
-    if (wslDistro && opts.env?.ORCAVIP_PANE_KEY) {
-      sessions.wslPaneKeys.set(sessionId, opts.env.ORCAVIP_PANE_KEY)
+    if (result.incarnationId) {
+      this.sessionIncarnations.set(sessionId, result.incarnationId)
+    }
+    this.inputClosedIncarnations.sync(sessionId, result)
+    this.hostLossSessionIds.delete(sessionId)
+    let providerWslDistro = result.wslDistro === undefined ? wslDistro : result.wslDistro
+    // Null overrides caller WSL preference; undefined preserves compatibility with older daemons.
+    wslDistro = providerWslDistro ?? undefined
+    context.wslDistro = wslDistro
+    this.noteSpawnWslDistro(
+      sessionId,
+      wslDistro,
+      providerWslDistro === null || result.isNew,
+      result.incarnationId
+    )
+    if (wslDistro && opts.env?.ORCA_PANE_KEY) {
+      this.wslPaneKeysBySessionId.set(sessionId, opts.env.ORCA_PANE_KEY)
     }
 
     if (effectiveCwd) {
-      sessions.initialCwds.set(sessionId, effectiveCwd)
+      this.initialCwds.set(sessionId, effectiveCwd)
     }
 
     let pid = typeof result.pid === 'number' && result.pid > 0 ? result.pid : null
 
     // StrictMode can spawn twice; cached cold restore must survive the second, non-new result.
-    const cachedRestore = coldRestores.recoverForSpawn(sessionId, result, historyRecovery)
+    const cachedRestore = this.recoverCachedColdRestore(sessionId, result, historyRecovery)
     const recordRestoredStart = (): void => {
       if (result.isNew && effectiveCwd && !historyRecovery.identityChanged) {
-        historyManager?.recordRestoredStart(sessionId, effectiveCwd)
+        this.historyManager?.recordRestoredStart(sessionId, effectiveCwd)
       }
     }
     if (cachedRestore?.kind === 'cold') {
@@ -183,18 +148,33 @@ export class DaemonPtySpawnResult {
           operation.ignoredExitIncarnationIds.add(result.incarnationId)
         }
         operation.ignoreNextExit = true
-        await client.request('kill', { sessionId, immediate: true })
+        await this.client.request('kill', { sessionId, immediate: true })
         effectiveCwd = restoreInfo.cwd
         effectiveCols = restoreInfo.cols
         effectiveRows = restoreInfo.rows
         result = await createOrAttach(historySeedSegments)
         await adoptSpawnResultSession(result)
-        const exitedRetryResult = publishSpawnReply()
+        this.ptyInventory.spawned(sessionId, result.incarnationId, result.wslDistro)
+        const exitedRetryResult = this.resultForExitBeforeSpawnReply(sessionId, result, operation)
         if (exitedRetryResult) {
           return exitedRetryResult
         }
+        if (result.incarnationId) {
+          this.sessionIncarnations.set(sessionId, result.incarnationId)
+        }
+        this.inputClosedIncarnations.sync(sessionId, result)
+        this.hostLossSessionIds.delete(sessionId)
+        providerWslDistro = result.wslDistro === undefined ? wslDistro : result.wslDistro
+        wslDistro = providerWslDistro ?? undefined
+        context.wslDistro = wslDistro
+        this.noteSpawnWslDistro(
+          sessionId,
+          wslDistro,
+          providerWslDistro === null || result.isNew,
+          result.incarnationId
+        )
         pid = typeof result.pid === 'number' && result.pid > 0 ? result.pid : null
-        sessions.initialCwds.set(sessionId, effectiveCwd)
+        this.initialCwds.set(sessionId, effectiveCwd)
       }
     } else if (
       !cachedRestore &&
@@ -206,60 +186,67 @@ export class DaemonPtySpawnResult {
       historySeedSegments = restoreInfo ? getRecoveredHistorySeedSegments(restoreInfo) : null
     }
 
-    const wasAlreadyManaged = sessions.active.has(sessionId)
-    sessions.active.add(sessionId)
+    const wasAlreadyManaged = this.activeSessionIds.has(sessionId)
+    this.activeSessionIds.add(sessionId)
     const providerSequence = providerSequenceFromCreateOrAttach(result)
 
     if (restoreInfo && (result.isNew || result.historySeeded === false)) {
-      const recovered = coldRestorePayloadFromInfo(restoreInfo)
+      const recovered = this.buildColdRestorePayload(restoreInfo)
       const coldRestore =
         recovered && coldRestoreWithShellPosition(recovered, result.historySeedShellPosition)
       const canReanchorHistory =
         !historySeedSegments || historySeedSegments.length === 0 || result.historySeeded === true
       // Preserve existing recovery bytes until the revived generation can safely re-anchor history.
-      if (historyManager && !historyRecovery.identityChanged) {
+      if (this.historyManager && !historyRecovery.identityChanged) {
         const recoveryFreeze = takeHistoryRecoveryFreeze(historyRecovery, sessionId)
         if (historyRecovery.unreadableSessionId === sessionId) {
-          await historyManager.openSession(sessionId, {
+          await this.historyManager.openSession(sessionId, {
             cwd: effectiveCwd ?? '',
             cols: effectiveCols,
             rows: effectiveRows,
             ...(recoveryFreeze ? { recoveryFreeze } : {}),
             quarantineUnreadableRecovery: true
           })
-          if (historyManager.hasWriter(sessionId)) {
-            needs.full.add(sessionId)
-            needs.live.add(sessionId)
-            needs.lastFullAt.delete(sessionId)
+          if (this.historyManager.hasWriter(sessionId)) {
+            this.sessionsNeedingFullCheckpoint.add(sessionId)
+            this.sessionsNeedingLiveCheckpoint.add(sessionId)
+            this.lastFullCheckpointAt.delete(sessionId)
           }
         } else if (canReanchorHistory) {
-          historyManager.registerWriter(sessionId, recoveryFreeze)
-          needs.full.add(sessionId)
+          this.historyManager.registerWriter(sessionId, recoveryFreeze)
+          this.sessionsNeedingFullCheckpoint.add(sessionId)
           // The new generation has no checkpoint; discard any cooldown inherited from before the crash.
-          needs.lastFullAt.delete(sessionId)
+          this.lastFullCheckpointAt.delete(sessionId)
         } else {
           // Keep old recovery files if the daemon cannot include them; a fresh-only checkpoint would erase them.
-          historyManager.suspendSession(sessionId, recoveryFreeze)
+          this.historyManager.suspendSession(sessionId, recoveryFreeze)
         }
       }
       recordRestoredStart()
       if (coldRestore) {
-        coldRestores.keep(sessionId, coldRestore)
+        this.coldRestoreCache.set(sessionId, coldRestore)
+        return finalizeSpawnResult({
+          id: sessionId,
+          ...daemonSpawnResultIdentity(result),
+          pid,
+          coldRestore,
+          ...(providerWslDistro !== undefined ? { wslDistro: providerWslDistro } : {}),
+          ...(providerSequence ? { providerSequence } : {})
+        })
       }
       return finalizeSpawnResult({
         id: sessionId,
         ...daemonSpawnResultIdentity(result),
         pid,
-        ...(coldRestore ? { coldRestore } : {}),
         ...(providerWslDistro !== undefined ? { wslDistro: providerWslDistro } : {}),
         ...(providerSequence ? { providerSequence } : {})
       })
     }
 
     const seededFromMemory = isMemoryHistorySeeded(restoreInfo, context, result)
-    if (historyManager && !historyRecovery.identityChanged && result.isNew) {
+    if (this.historyManager && !historyRecovery.identityChanged && result.isNew) {
       const recoveryFreeze = takeHistoryRecoveryFreeze(historyRecovery, sessionId)
-      await historyManager.openSession(sessionId, {
+      await this.historyManager.openSession(sessionId, {
         cwd: effectiveCwd ?? '',
         cols: effectiveCols,
         rows: effectiveRows,
@@ -269,31 +256,34 @@ export class DaemonPtySpawnResult {
           : {})
       })
       if (seededFromMemory) {
-        markMemorySeededForCheckpoint(sessionId, needs.full, needs.lastFullAt, (id) =>
-          this.parts.markSessionDirty(id)
+        markMemorySeededForCheckpoint(
+          sessionId,
+          this.sessionsNeedingFullCheckpoint,
+          this.lastFullCheckpointAt,
+          (id) => this.markSessionDirty(id)
         )
       }
     } else if (
-      historyManager &&
+      this.historyManager &&
       !historyRecovery.identityChanged &&
       (result.historySeeded === false || historyRecovery.unreadableSessionId === sessionId)
     ) {
       // The daemon retains seed failure across adapters; do not promote a fresh-only snapshot after restart.
-      historyManager.suspendSession(
+      this.historyManager.suspendSession(
         sessionId,
         takeHistoryRecoveryFreeze(historyRecovery, sessionId)
       )
-    } else if (historyManager && !historyRecovery.identityChanged) {
+    } else if (this.historyManager && !historyRecovery.identityChanged) {
       // Register a writer without deleting the still-authoritative checkpoint on warm reattach.
-      historyManager.registerWriter(
+      this.historyManager.registerWriter(
         sessionId,
         takeHistoryRecoveryFreeze(historyRecovery, sessionId)
       )
       if (!wasAlreadyManaged) {
         // Prior adapters may have drained unpersisted records; prove continuity on the first compaction.
-        needs.full.add(sessionId)
-        needs.continuity.add(sessionId)
-        needs.lastFullAt.delete(sessionId)
+        this.sessionsNeedingFullCheckpoint.add(sessionId)
+        this.sessionsNeedingContinuityCheckpoint.add(sessionId)
+        this.lastFullCheckpointAt.delete(sessionId)
       }
     }
 
@@ -309,10 +299,7 @@ export class DaemonPtySpawnResult {
       })
     }
 
-    const reattachSnapshot = await this.parts.snapshots.overlayDurableRestoreSnapshot(
-      sessionId,
-      result.snapshot
-    )
+    const reattachSnapshot = await this.overlayDurableRestoreSnapshot(sessionId, result.snapshot)
     return finalizeSpawnResult({
       id: sessionId,
       ...daemonSpawnResultIdentity(result),

@@ -157,7 +157,10 @@ export function GHStatusCell({
             const runtimeRepoId =
               sourceContext?.provider === 'github' ? (sourceContext.repoId ?? repo.id) : repo.id
             return target.kind === 'environment'
-              ? callRuntimeRpc(
+              ? callRuntimeRpc<{
+                  ok?: boolean
+                  error?: string
+                }>(
                   target,
                   'github.updateIssue',
                   {

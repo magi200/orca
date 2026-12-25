@@ -1,4 +1,4 @@
-// `orca docs read|create|append|replace|comment`. Edits name exact text, never positions: OrcaVIP
+// `orca docs read|create|append|replace|comment`. Edits name exact text, never positions: Orca
 // finds the text in a fresh read and refuses an edit whose text isn't there exactly once (unless
 // --all). With --suggest, edits land as suggestions the doc's owner accepts or rejects in Docs.
 import { z } from 'zod'
@@ -211,20 +211,13 @@ export async function replaceInDoc(
   for (const [index, pair] of args.pairs.entries()) {
     const label =
       args.pairs.length > 1 ? `Pair ${index + 1} ("${short(pair.old)}")` : `"${short(pair.old)}"`
-    const spansBreak = `${label} spans a line break; replace one paragraph at a time.`
     if (pair.old.includes('\n') || pair.old.includes(VERTICAL_TAB)) {
-      problems.push(spansBreak)
+      problems.push(`${label} spans a line break; replace one paragraph at a time.`)
       continue
     }
     const count = findInDocument(texts, pair.old, args.matchCase === true).length
     if (count === 0) {
-      // `docs read` shows a line break in a table cell as `<br>`.
-      const withBreaks = pair.old.replaceAll('<br>', VERTICAL_TAB)
-      problems.push(
-        findInDocument(texts, withBreaks, args.matchCase === true).length > 0
-          ? spansBreak
-          : `${label} isn't in the doc. Copy it exactly from \`orca docs read\`.`
-      )
+      problems.push(`${label} isn't in the doc. Copy it exactly from \`orca docs read\`.`)
     } else if (count > 1 && !args.all) {
       problems.push(
         `${label} is in the doc ${count} times. Quote more of the text around it, or pass --all.`

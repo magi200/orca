@@ -247,7 +247,7 @@ export async function removeClaudeProviderAccount(
   accountId: string
 ): Promise<ClaudeRateLimitAccountsState> {
   if (target.kind === 'environment') {
-    return callRuntimeRpc(
+    return callRuntimeRpc<ClaudeRateLimitAccountsState>(
       target,
       'accounts.removeClaude',
       { accountId },
@@ -262,7 +262,7 @@ export async function removeCodexProviderAccount(
   accountId: string
 ): Promise<CodexRateLimitAccountsState> {
   if (target.kind === 'environment') {
-    return callRuntimeRpc(
+    return callRuntimeRpc<CodexRateLimitAccountsState>(
       target,
       'accounts.removeCodex',
       { accountId },
@@ -298,11 +298,11 @@ export function renameUnsupportedOnOldHost(error: unknown, hostLabel: string | n
     hostLabel === null
       ? translate(
           'accounts.rename.unsupportedHostNoName',
-          'Update OrcaVIP on the remote server to change this setting there.'
+          'Update Orca on the remote server to change this setting there.'
         )
       : translate(
           'accounts.rename.unsupportedHost',
-          'Update OrcaVIP on {{host}} to change this setting there.',
+          'Update Orca on {{host}} to change this setting there.',
           { host: hostLabel }
         )
   )

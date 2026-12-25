@@ -7,10 +7,6 @@ import {
   buildRemirroredClosedTabMarkerLiftPatch,
   buildRetractedMirroredTabSweepPatch
 } from '../agent-status/agent-status-primitives'
-import {
-  buildClosedMirrorSessionRecordsPatch,
-  endedMirrorTabIds
-} from '../agent-status/closed-mirror-session-records'
 import { isWebSessionTabsWorktreeRemovalFrame } from '../tracking/session-tabs-inventory-absence'
 import { adoptMirroredEditorBuffers } from '../../../store/slices/editor/buffers/editor-buffer-record'
 import { buildEditorBufferViewIndex } from '../../../store/slices/editor/buffers/editor-buffer-views'
@@ -67,7 +63,7 @@ export function buildWebSessionTabsFinalPatch(
   // Capture ownership before the batch reducer removes rows from its mutable state.
   const retractionPaneKeys = collectCollidingRetractionPaneKeys(
     state,
-    [...removedTerminalResourceIds, ...endedMirrorTabIds(state, snapshot)],
+    removedTerminalResourceIds,
     environmentId,
     worktreeId,
     batchContext
@@ -104,16 +100,6 @@ export function buildWebSessionTabsFinalPatch(
         retractionPaneKeys,
         batchContext
       )
-  const sessionRecordsPatch = isWebSessionTabsWorktreeRemovalFrame(snapshot)
-    ? null
-    : buildClosedMirrorSessionRecordsPatch(
-        state,
-        agentStatusPatch,
-        nextTabsByWorktree,
-        snapshot,
-        removedTerminalResourceIds,
-        retractionPaneKeys
-      )
   const remirroredClosedTabLiftPatch = buildRemirroredClosedTabMarkerLiftPatch(
     retractedTabSweepPatch?.recentlyClosedAgentStatusTabIds ??
       state.recentlyClosedAgentStatusTabIds,
@@ -137,7 +123,6 @@ export function buildWebSessionTabsFinalPatch(
     ...runtimePaneTitlePatch,
     ...agentStatusPatch,
     ...retractedTabSweepPatch,
-    ...sessionRecordsPatch,
     ...remirroredClosedTabLiftPatch,
     ...(adoptedEditorBuffers
       ? { openFiles: adoptedEditorBuffers.views, editorBuffers: adoptedEditorBuffers.editorBuffers }

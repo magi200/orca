@@ -12,16 +12,16 @@ import {
   withBotResultsPlace,
   type BotResultsToChoice
 } from '../../../src/shared/automations/bot-automation-target-edit'
-import { botAutomationSetup } from '../../../src/shared/bots/settings/bot-agent-setup'
+import { botAutomationSetup } from '../../../src/shared/bots/bot-agent-setup'
 import { isBotAgent, type BotAgent } from '../../../src/shared/bot-types'
 import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
 import type { PickerOption } from '../components/sheets/PickerModal'
 import { FieldTextInput } from '../components/composer-input/FieldTextInput'
 import { SwitchRow } from '../host-screen/workspace-options/workspace-option-rows'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { MobileConnectorSourceIcon } from '../bots/connectors/MobileConnectorSourceIcon'
-import { botAgentLabel } from '../bots/core/mobile-bot-sheet-copy'
-import type { PhoneBot } from '../bots/core/host-bots-operations'
+import { MobileConnectorSourceIcon } from '../bots/MobileConnectorSourceIcon'
+import { botAgentLabel } from '../bots/mobile-bot-sheet-copy'
+import type { PhoneBot } from '../bots/host-bots-operations'
 import { automationStylesSheet } from './automation-styles'
 import type { PresentAutomationSheet } from './AutomationSheets'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
@@ -82,7 +82,7 @@ export function BotAutomationTargetRows(props: {
   botRow: ReactNode
   /** Only Slack, GitHub or Linear events start it, so each run has a thread to answer in. */
   hasEventThread: boolean
-  /** The agent's computer's OrcaVIP Cloud binds an event's run to its thread. */
+  /** The agent's computer's Orca Cloud binds an event's run to its thread. */
   threadReplies: boolean
   /** The agents its host can start; null until read. */
   agents: readonly BotAgent[] | null

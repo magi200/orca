@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { SettingsSearchEntry } from '../search/settings-search'
-import { searchKeywords } from '../search/settings-search-keywords'
+import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getLocalNotificationsPaneSearchEntries } from './local-notifications-search'
 
@@ -25,14 +25,26 @@ const getHostNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEnt
     ),
     description: translate(
       'auto.components.settings.notifications.search.0534c76311',
-      'Master switch for OrcaVIP desktop notifications.'
+      'Master switch for Orca desktop notifications.'
     ),
-    keywords: searchKeywords([
-      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
-      ['auto.components.settings.notifications.search.51ae2183e1', 'desktop'],
-      ['auto.components.settings.notifications.search.72539aede4', 'system'],
-      ['auto.components.settings.notifications.search.adbc3a0fcf', 'native']
-    ])
+    keywords: [
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.ca8faa40d7',
+        'notifications'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.51ae2183e1',
+        'desktop'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.72539aede4',
+        'system'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.adbc3a0fcf',
+        'native'
+      )
+    ]
   },
   {
     title: translate(
@@ -43,13 +55,22 @@ const getHostNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEnt
       'auto.components.settings.notifications.search.10d83ef8dc',
       'Notify when a coding agent transitions from working to idle.'
     ),
-    keywords: searchKeywords([
-      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
-      ['auto.components.settings.notifications.search.7fa07e9600', 'agent'],
-      ['auto.components.settings.notifications.search.5f7472d3fb', 'complete'],
-      ['auto.components.settings.notifications.search.dd9d3e5f0f', 'idle'],
-      ['auto.components.settings.notifications.search.193e1f107c', 'task']
-    ])
+    keywords: [
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.ca8faa40d7',
+        'notifications'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.7fa07e9600',
+        'agent'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.5f7472d3fb',
+        'complete'
+      ),
+      ...translateSearchKeyword('auto.components.settings.notifications.search.dd9d3e5f0f', 'idle'),
+      ...translateSearchKeyword('auto.components.settings.notifications.search.193e1f107c', 'task')
+    ]
   },
   {
     title: translate(
@@ -60,13 +81,25 @@ const getHostNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEnt
       'auto.components.settings.notifications.search.c9b2b656e0',
       'Notify when a coding agent asks for permission or has a question.'
     ),
-    keywords: searchKeywords([
-      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
-      ['auto.components.settings.notifications.search.7fa07e9600', 'agent'],
-      ['auto.components.settings.notifications.search.b8bf5471d1', 'permission'],
-      ['auto.components.settings.notifications.search.5b9dafd570', 'question'],
-      ['auto.components.settings.notifications.search.009548060d', 'input']
-    ])
+    keywords: [
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.ca8faa40d7',
+        'notifications'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.7fa07e9600',
+        'agent'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.b8bf5471d1',
+        'permission'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.5b9dafd570',
+        'question'
+      ),
+      ...translateSearchKeyword('auto.components.settings.notifications.search.009548060d', 'input')
+    ]
   },
   {
     title: translate('auto.components.settings.notifications.search.209323590a', 'Terminal bell'),
@@ -74,12 +107,21 @@ const getHostNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEnt
       'auto.components.settings.notifications.search.d3f1c48677',
       'Notify when a background terminal emits a bell character.'
     ),
-    keywords: searchKeywords([
-      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
-      ['auto.components.settings.notifications.search.c638ae989d', 'terminal'],
-      ['auto.components.settings.notifications.search.ae0487f8fd', 'bell'],
-      ['auto.components.settings.notifications.search.a2ab73b325', 'attention']
-    ])
+    keywords: [
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.ca8faa40d7',
+        'notifications'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.c638ae989d',
+        'terminal'
+      ),
+      ...translateSearchKeyword('auto.components.settings.notifications.search.ae0487f8fd', 'bell'),
+      ...translateSearchKeyword(
+        'auto.components.settings.notifications.search.a2ab73b325',
+        'attention'
+      )
+    ]
   }
 ])
 

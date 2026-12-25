@@ -2,7 +2,6 @@ import { access, mkdir, unlink, writeFile } from 'node:fs/promises'
 import { createServer, type Server, type Socket } from 'node:net'
 import { join } from 'node:path'
 import { pluginFrameKey } from '../../../../shared/plugins/frames/plugin-frame-guest'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 let refusingProxyPort: Promise<number> | null = null
 
@@ -28,6 +27,10 @@ export function startPluginFrameRefusingProxy(): Promise<number> {
   return refusingProxyPort
 }
 
+function isEnoentError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
+}
+
 function partitionsDir(userDataPath: string): string {
   return join(userDataPath, 'Partitions')
 }
@@ -45,7 +48,7 @@ export async function hasPersistedFramePartition(
     await access(join(partitionsDir(userDataPath), `orca-plugin-${frameKey}`))
     return true
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (isEnoentError(error)) {
       return false
     }
     throw error
@@ -81,7 +84,7 @@ export async function hasPendingFrameClearMarker(
     await access(pendingClearMarkerPath(userDataPath, frameKey))
     return true
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (isEnoentError(error)) {
       return false
     }
     throw error
@@ -95,7 +98,7 @@ export async function clearPendingFrameClearMarker(
   try {
     await unlink(pendingClearMarkerPath(userDataPath, frameKey))
   } catch (error) {
-    if (!isFileMissing(error)) {
+    if (!isEnoentError(error)) {
       throw error
     }
   }

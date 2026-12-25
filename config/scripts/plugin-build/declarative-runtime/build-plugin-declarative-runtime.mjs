@@ -10,6 +10,8 @@ const OUTPUT_DIR = path.join(ROOT, 'resources', 'plugins', 'declarative')
 const DECLARATIVE = path.join(ROOT, 'src', 'shared', 'plugins', 'declarative')
 const TESTING = path.join(ROOT, 'src', 'main', 'plugins', 'testing')
 
+export const DECLARATIVE_RUNTIME_OUTPUT = path.join(OUTPUT_DIR, 'orca-runtime.mjs')
+
 /** The kit and the panel must share one runtime instance, so the kit imports the shipped file. */
 const runtimeAsSibling = {
   name: 'orca-runtime-as-sibling',
@@ -73,8 +75,12 @@ async function bundle({ file, entry, source, platform, plugins = [] }) {
 }
 
 /** Every shipped bundle, as `{ output, text }`. */
-function bundleDeclarativeFiles() {
+export function bundleDeclarativeFiles() {
   return Promise.all(BUNDLES.map(bundle))
+}
+
+export async function bundleDeclarativeRuntime() {
+  return (await bundle(BUNDLES[0])).text
 }
 
 async function main() {

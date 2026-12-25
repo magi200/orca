@@ -21,7 +21,6 @@ import type { ColdRestoreAgentResumeStartup } from '../startup/fresh-spawn-types
 
 import { runStructuralReattachAfterWebgl } from '../deferred-webgl-connect-wait'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PaneAttachAttempt, PanePtyIdentity } from '../pane-session-field-groups'
 
 import type { ReattachPayloadContext } from './reattach-payload-context'
 import { createReattachPayloadHandlers } from './apply-reattach-payload'
@@ -33,36 +32,48 @@ import {
 import {
   classifyParkRevealSnapshot,
   type ParkRevealNoHostImageReason,
-  type ParkRevealRetryLedger,
-  type ParkRevealSnapshotVerdictMembers
+  type ParkRevealRetryLedger
 } from '../output-restore/park-reveal-snapshot-verdict'
 
 type ReattachResultSession = ReattachPayloadSession &
-  PaneAttachAttempt &
-  PanePtyIdentity &
-  ParkRevealSnapshotVerdictMembers &
   Pick<
     ConnectPanePtySession,
-    | 'syncPanePtyLayoutBinding'
-    | 'startFreshColdRestoreAgentResume'
-    | 'setPanePtyFitBinding'
-    | 'activePanePtyBindingBoundAt'
-    | 'discardAgentPreReadyDraft'
-    | 'reportPanePtyVisibility'
-    | 'registerSideEffectFactConsumerForPty'
-    | 'syncHiddenRendererPtyDelivery'
     | 'agentCompletionCoordinator'
-    | 'sampleVisiblePaneForegroundAgent'
+    | 'buildColdRestoreAgentResumeStartup'
+    | 'discardAgentPreReadyDraft'
+    | 'mainStartAttach'
+    | 'runtimeEnvironmentId'
+    | 'activePanePtyBinding'
+    | 'activePanePtyBindingBoundAt'
+    | 'authoritativeReattachGeneration'
+    | 'cacheKey'
+    | 'deps'
+    | 'disposed'
+    | 'handleReattachResult'
     | 'mountFollowsTerminalPark'
-    | 'serializeHiddenOutputSnapshot'
+    | 'noteBoundProcessIncarnation'
+    | 'registerEffectiveLaunchConfig'
+    | 'cancelSavedResumeStartup'
+    | 'registerPaneSerializerFor'
+    | 'registerSideEffectFactConsumerForPty'
+    | 'reportPanePtyVisibility'
+    | 'retryUnverifiableParkRevealSnapshot'
+    | 'sampleVisiblePaneForegroundAgent'
+    | 'warnParkRevealNoHostImage'
     | 'scheduleReattachIdleAgentCursorReset'
-    | 'mainLaunchFacts'
-    | 'applyInitialAgentStatus'
-    | 'hiddenRestore'
-  >
+    | 'serializeHiddenOutputSnapshot'
+    | 'settlePaneAttachAttempt'
+    | 'setPanePtyFitBinding'
+    | 'startFreshColdRestoreAgentResume'
+    | 'structuralReplayCoordinator'
+    | 'syncPanePtyLayoutBinding'
+    | 'clearExitedPanePtyLayoutBinding'
+    | 'syncHiddenRendererPtyDelivery'
+    | 'transportStreamGeneration'
+  > & { remotePtyIncarnationId?: string | null }
 
-export function bindHandleReattachResult(sessionBag: ReattachResultSession): void {
-  const session = sessionBag
+export function bindHandleReattachResult(sessionBag: ConnectPanePtySession): void {
+  const session = sessionBag as unknown as ReattachResultSession
   session.handleReattachResult = async (
     result: PtyConnectResult | string | void,
     staleSessionId?: string | null,
@@ -84,6 +95,8 @@ export function bindHandleReattachResult(sessionBag: ReattachResultSession): voi
     if (!isCurrentReattachTransport()) {
       return false
     }
+    // Bump generation only after ownership admission so superseded results cannot cancel current snapshot prepaint.
+    session.authoritativeReattachGeneration += 1
     const connectResult =
       result && typeof result === 'object' && 'id' in result ? (result as PtyConnectResult) : null
     if (connectResult?.incarnationId) {
@@ -283,15 +296,16 @@ export function bindHandleReattachResult(sessionBag: ReattachResultSession): voi
       reattachPayloadApplied: !shouldApplyStructuralPayload,
       skippedAltFrameCaptureCols: null
     }
-    const { applyReattachPayload, fitAfterReattachRestore, restoreImagesAfterPresent } =
-      createReattachPayloadHandlers(session, reattachPayload)
+    const { applyReattachPayload, fitAfterReattachRestore } = createReattachPayloadHandlers(
+      session,
+      reattachPayload
+    )
     if (shouldApplyStructuralPayload) {
       await runStructuralReattachAfterWebgl(
         sessionBag,
         reattachPayload,
         applyReattachPayload,
-        fitAfterReattachRestore,
-        restoreImagesAfterPresent
+        fitAfterReattachRestore
       )
     } else {
       await applyReattachPayload()

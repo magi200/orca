@@ -95,23 +95,19 @@ export function deriveSidebarUpdatePillView(st: PillState, o: PillOpts = {}) {
         : t('sidebarPill.prep', 'Preparing…')
   } else if (appKind === 'fail') {
     phase = 'failed'
-    if (s.state === 'error' && s.messageCode === 'teamUpdatePolicy') {
-      label = t('settings.about.status.installBlocked', 'Install blocked')
-    } else {
-      label = t('sidebarPill.orcaFail', 'OrcaVIP failed')
-      ak = 'retry'
-    }
+    label = t('sidebarPill.orcaFail', 'Orca failed')
+    ak = 'retry'
   } else {
     phase = 'offer'
     if (appKind === 'ready' || appKind === 'ready-man') {
-      label = t('sidebarPill.ready', 'OrcaVIP ready')
-      title = appVer ? t('sidebarPill.readyTitle', 'OrcaVIP v{{v}} ready', { v: appVer }) : undefined
+      label = t('sidebarPill.ready', 'Orca ready')
+      title = appVer ? t('sidebarPill.readyTitle', 'Orca v{{v}} ready', { v: appVer }) : undefined
       ak = appKind === 'ready' ? 'restart' : null
     } else {
       label =
         appKind === 'wait'
           ? t('updates.installBlock.waitingLabel', 'Update waiting')
-          : t('sidebarPill.avail', 'OrcaVIP update')
+          : t('sidebarPill.avail', 'Orca update')
       ak = appKind === 'avail' ? 'update' : null
     }
   }

@@ -161,8 +161,7 @@ export function htmlImages(
 }
 
 function normalizeAnchorTags(value: string): string {
-  // ASCII only: toLowerCase turns İ into two code units, and these offsets also index `value`.
-  const lowerValue = value.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
+  const lowerValue = value.toLowerCase()
   let output = ''
   let copyCursor = 0
   let searchCursor = 0

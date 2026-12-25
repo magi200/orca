@@ -6,34 +6,31 @@ import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
-import type { BotItem } from '../../../../shared/bots/items/bot-items'
-import { ChatWorkersActivity } from './work/ChatWorkersActivity'
-import { BotUpNextSection } from './automations/BotUpNextSection'
-import { NO_ACTIVITY, useBotActivityAuthorityRead } from './work/use-bot-activity'
-import { useBotAutomationDelete } from './automations/use-bot-automation-delete'
-import {
-  hiddenAutomationCardKeys,
-  withoutHiddenAutomations
-} from './automations/bot-automation-delete-hides'
+import type { BotItem } from '../../../../shared/bots/bot-items'
+import { ChatWorkersActivity } from './ChatWorkersActivity'
+import { BotUpNextSection } from './BotUpNextSection'
+import { NO_ACTIVITY, useBotActivityAuthorityRead } from './use-bot-activity'
+import { useBotAutomationDelete } from './use-bot-automation-delete'
+import { hiddenAutomationCardKeys, withoutHiddenAutomations } from './bot-automation-delete-hides'
 import { useBotNeedsYouCount, useBotNow } from './use-bot-now'
-import { updateBotReporting } from './settings-view/bot-update-reporting'
+import { updateBotReporting } from './bot-update-reporting'
 import { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
-import { BotPanelHeader } from './panel/BotPanelHeader'
-import { BotProjectContextChip } from './workspaces/BotProjectContextChip'
+import { BotPanelHeader } from './BotPanelHeader'
+import { BotProjectContextChip } from './BotProjectContextChip'
 import {
   BOT_PANEL_STICKY_HEADER_CLEARANCE,
   BOT_PANEL_STICKY_HEADER_SEARCH_CLEARANCE,
   BotPanelStickyHeader
-} from './panel/BotPanelStickyHeader'
+} from './BotPanelStickyHeader'
 import {
   botAutomationCardRows,
   botNextRun,
   botRunningRow,
   type BotAutomationCardRow
-} from './automations/bot-automation-card'
-import type { BotNeedsYouAsks } from './needs-you/BotNeedsYouSection'
-import { BotUpcomingSection } from './automations/BotUpcomingSection'
-import { useBotForWorkspace, useBotGroupForWorkspace } from './workspaces/bot-workspace'
+} from './bot-automation-card'
+import type { BotNeedsYouAsks } from './BotNeedsYouSection'
+import { BotUpcomingSection } from './BotUpcomingSection'
+import { useBotForWorkspace, useBotGroupForWorkspace } from './bot-workspace'
 import { BotGroupItemsPanel } from './BotGroupItemsPanel'
 import { setBotSettingsPlace, useBotSettingsPlace } from './settings-view/bot-settings-place'
 import { BotSettingsView } from './settings-view/BotSettingsView'
@@ -55,13 +52,13 @@ import {
   botItemsWhoseOfPick,
   botPickedOther,
   type BotChatPersonPick
-} from '../../../../shared/bots/chats/bot-chat-people'
-import { useBotPeoplePick } from './access/BotPersonPickItems'
+} from '../../../../shared/bots/bot-chat-people'
+import { useBotPeoplePick } from './BotPersonPickItems'
 import { BotItemsSection } from './items/BotItemsSection'
 import { BotItemsReadFailed } from './items/BotItemsReadFailed'
 import { BotItemPane } from './items/BotItemPane'
 import { hasPendingBotItemOpenRequest, useBotItemOpenRequest } from './items/bot-item-open'
-import { botItemWalkReturnRow } from '../../../../shared/bots/items/bot-item-walk'
+import { botItemWalkReturnRow } from '../../../../shared/bots/bot-item-walk'
 import { useBotItems } from './items/use-bot-items'
 import { useBotItemsHeldView } from './items/use-bot-items-held-view'
 import { useBotItemsSeenMark, useMarkBotItemsOpened } from './items/use-bot-items-seen-mark'

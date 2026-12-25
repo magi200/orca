@@ -9,16 +9,19 @@ it('keeps a teammate’s terminal across a reconnect while its Home exists, and 
   const owners = 'folder:f-1@@serve-3'
   const adapter = new DaemonPtyAdapter({ socketPath: '/nonexistent', tokenPath: '/nonexistent' })
   const killed: string[] = []
-  Object.assign(adapter['client'], {
+  Object.assign(adapter, {
     ensureConnected: async () => {},
-    request: async (method: string, params?: { sessionId: string }) => {
-      if (method === 'listSessions') {
-        return {
-          sessions: [own, gone, owners].map((sessionId) => ({ sessionId, isAlive: true }))
+    adoptLiveSession: async () => {},
+    client: {
+      request: async (method: string, params?: { sessionId: string }) => {
+        if (method === 'listSessions') {
+          return {
+            sessions: [own, gone, owners].map((sessionId) => ({ sessionId, isAlive: true }))
+          }
         }
+        killed.push(params!.sessionId)
+        return {}
       }
-      killed.push(params!.sessionId)
-      return {}
     }
   })
 
@@ -27,5 +30,4 @@ it('keeps a teammate’s terminal across a reconnect while its Home exists, and 
     killed: [gone]
   })
   expect(killed).toEqual([gone])
-  adapter.dispose()
 })

@@ -93,8 +93,6 @@ const ListedComputerSchema = lazyZodSchema(() =>
   })
 )
 
-export type ListedComputer = z.infer<typeof ListedComputerSchema>
-
 /** GET `${computers}`, by a phone. Rows that are all unreadable are refused, never read as none. */
 export const ComputersSchema = lazyZodSchema(() =>
   z.object({

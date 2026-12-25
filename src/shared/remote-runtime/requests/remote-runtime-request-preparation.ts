@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import {
-  REMOTE_RUNTIME_MAX_INBOUND_REQUEST_JSON_BYTES,
   serializeRemoteRuntimePayload,
   serializeRemoteRuntimeRpcRequest
 } from '../remote-runtime-memory-limits'
@@ -97,8 +96,7 @@ export function prepareRuntimeSocketRequest(
             deviceToken: pairedRuntimeConnectionToken(connection),
             method,
             params: selected,
-            envelope: selectedEnvelope,
-            maxBytes: prepareRequest ? undefined : REMOTE_RUNTIME_MAX_INBOUND_REQUEST_JSON_BYTES
+            envelope: selectedEnvelope
           }),
         selectedParams,
         envelope,

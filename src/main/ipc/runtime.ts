@@ -125,7 +125,7 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
     if (registered && registered.trust !== 'full') {
       return { accepted: false, reason: 'superseded' }
     }
-    return runtime.rendererStatusBatches.apply(window.id, batch)
+    return runtime.syncRendererAgentStatus(window.id, batch)
   })
 
   ipcMain.handle('runtime:getStatus', async (): Promise<RuntimeStatus> => {

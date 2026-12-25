@@ -40,11 +40,7 @@ export type SessionTabsFacts = Pick<
 /** The snapshot minus what only the runtime stamps: publication epoch, version and fences. */
 export type ProjectedSessionTabs = Omit<
   RuntimeMobileSessionTabsSnapshot,
-  | 'publicationEpoch'
-  | 'snapshotVersion'
-  | 'worktreeInstanceId'
-  | 'retiredTerminalSurfaces'
-  | 'closedTerminalSurfaces'
+  'publicationEpoch' | 'snapshotVersion' | 'worktreeInstanceId' | 'retiredTerminalSurfaces'
 >
 
 type Scope = {

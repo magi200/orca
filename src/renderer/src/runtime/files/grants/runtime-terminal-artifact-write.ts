@@ -1,3 +1,4 @@
+import type { RuntimeFileReadResult } from '../../../../../shared/file-content/runtime-file-read'
 import {
   compareDiskWritePrecondition,
   isConfirmedFileNotFoundError,
@@ -30,7 +31,7 @@ async function readGrantedText(
   grantId: string
 ): Promise<string | null | undefined> {
   try {
-    const result = await callRuntimeRpc(
+    const result = await callRuntimeRpc<RuntimeFileReadResult>(
       args.target,
       'files.readTerminalArtifact',
       {
@@ -116,7 +117,7 @@ export async function writeRuntimeTerminalArtifactFile(
     const current = grantId === null ? null : await readGrantedText(args, grantId)
     // Why: a grant can only rewrite a file that exists; the host has no route to recreate one.
     if (current === null && args.precondition.allowMissing === true) {
-      throw new Error(`${args.absolutePath} was deleted on its host; OrcaVIP can't recreate it there.`)
+      throw new Error(`${args.absolutePath} was deleted on its host; Orca can't recreate it there.`)
     }
     const comparison = compareDiskWritePrecondition(args.precondition, current, args.content)
     if (comparison === 'identical') {

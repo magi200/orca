@@ -13,29 +13,17 @@ export type HiddenOutputSnapshotResult =
 
 /** Why 'host': on a modern remote transport the only reject is the request timeout — the frame went out and the host stayed silent. Elsewhere local main answered nothing. */
 export function classifyHiddenOutputSnapshotReject(
-  session: Pick<ConnectPanePtySession, 'hiddenRestore' | 'transport'>,
+  session: ConnectPanePtySession,
   ptyId: string
 ): HiddenOutputSnapshotResult {
   return !isRemoteRuntimePtyId(ptyId) ||
-    session.hiddenRestore.isLegacyHost(ptyId) ||
+    session.hiddenOutputRestoreLegacyPtyId === ptyId ||
     typeof session.transport.serializeBufferOutcome !== 'function'
     ? { kind: 'unavailable' }
     : { kind: 'retry-worthy', source: 'host' }
 }
 
-export type HiddenOutputSnapshotSerialize = {
-  serializeHiddenOutputSnapshot: (
-    ptyId: string,
-    opts: { scrollbackRows?: number }
-  ) => Promise<HiddenOutputSnapshotResult>
-}
-
-type HiddenOutputSnapshotSerializeSession = HiddenOutputSnapshotSerialize &
-  Pick<ConnectPanePtySession, 'canUseMainBufferSnapshot' | 'transport' | 'hiddenRestore'>
-
-export function bindSerializeHiddenOutputSnapshot(
-  session: HiddenOutputSnapshotSerializeSession
-): void {
+export function bindSerializeHiddenOutputSnapshot(session: ConnectPanePtySession): void {
   session.serializeHiddenOutputSnapshot = async function (
     ptyId: string,
     opts: { scrollbackRows?: number }
@@ -56,7 +44,7 @@ export function bindSerializeHiddenOutputSnapshot(
       return { kind: 'unavailable' }
     }
     if (
-      session.hiddenRestore.isLegacyHost(ptyId) ||
+      session.hiddenOutputRestoreLegacyPtyId === ptyId ||
       typeof session.transport.serializeBufferOutcome !== 'function'
     ) {
       const snapshot = await session.transport.serializeBuffer({ ...opts, repaintsPane: true })

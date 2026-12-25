@@ -1,5 +1,4 @@
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   BrowserGrabResult,
@@ -48,7 +47,7 @@ export function createRemoteBrowserGuestToolsTransport({
     (requestId === undefined ? undefined : requestPages.get(requestId)) ?? remotePage()
 
   const call = async <T>(
-    method: RpcMethodName,
+    method: string,
     params: Record<string, unknown>,
     options: { signal?: AbortSignal; page?: string | null } = {}
   ): Promise<T | null> => {

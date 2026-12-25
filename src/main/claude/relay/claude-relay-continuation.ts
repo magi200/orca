@@ -1,6 +1,5 @@
 import type { ProviderRelayItemContinuation } from '../../provider-relay/relayed-provider-continuation'
 import { CLAUDE_RELAY_CONTINUATION_KEY } from '../structured/journal/claude-streamed-block-identity'
-import { isPlainRecord } from '#shared/validation/plain-record'
 
 type StreamLine = Record<string, unknown>
 
@@ -24,10 +23,14 @@ function scopeKey(line: string): string {
   return `${read('"session_id":')}|${read('"parent_tool_use_id":')}`
 }
 
+function isRecord(value: unknown): value is StreamLine {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function streamLineAny(line: string): StreamLine | null {
   try {
     const frame: unknown = JSON.parse(line)
-    return isPlainRecord(frame) ? frame : null
+    return isRecord(frame) ? frame : null
   } catch {
     return null
   }
@@ -40,7 +43,7 @@ function streamLine(line: string): StreamLine | null {
   }
   try {
     const frame: unknown = JSON.parse(line)
-    return isPlainRecord(frame) ? frame : null
+    return isRecord(frame) ? frame : null
   } catch {
     return null
   }
@@ -95,7 +98,7 @@ export const CLAUDE_RELAY_ITEM_CONTINUATION: ProviderRelayItemContinuation = {
     if (turnEnds) {
       return typeof frame.session_id === 'string' ? JSON.stringify([frame.session_id]) : null
     }
-    const status = isPlainRecord(frame.patch) ? frame.patch.status : undefined
+    const status = isRecord(frame.patch) ? frame.patch.status : undefined
     const ended =
       frame.subtype === 'task_notification' ||
       (frame.subtype === 'task_updated' &&

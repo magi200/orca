@@ -8,7 +8,7 @@ import {
   settle,
   type GuestSessionCdpSender
 } from './guest-frame-input-sessions'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isRecord } from './cross-site-frame-hit-test'
 
 // Cross-site frames need their own CDP session; widget input only reaches the guest renderer.
 
@@ -45,7 +45,7 @@ type FocusProbe =
 function closedShadowRootId(node: Record<string, unknown> | null): number | null {
   const roots = node?.shadowRoots
   const root: unknown = Array.isArray(roots) ? roots[0] : null
-  return isPlainRecord(root) &&
+  return isRecord(root) &&
     root.shadowRootType === 'closed' &&
     typeof root.backendNodeId === 'number'
     ? root.backendNodeId

@@ -1,46 +1,19 @@
-import type {
-  RuntimePtyWorktreeRecord,
-  RuntimeWorktreeTerminalSleepState,
-  ChatWorkerRelease
-} from '../records/runtime-terminal-state-records'
-import type { RuntimePtyController } from '../lifecycle/runtime-pty-controller-contract'
-import type { WorktreeTerminalInventory } from './worktree-terminal-inventory'
-import type { TerminalIntentionalStops } from './terminal-intentional-stops'
-import type { WorktreeTerminalLeases } from './worktree-terminal-leases'
-import type { WorktreeSleepResumeRecorder } from './worktree-sleep-resume-records'
-import { commitSleptPtys, type SleptPtyCommitHost } from './slept-pty-commit'
+import type { ChatWorkerRelease } from '../records/runtime-terminal-state-records'
+import { OrcaRuntimeWithAgentGeneratedTabTitles } from '../layout/agent-generated-tab-titles-runtime'
 import {
-  type ResolvedWorktree,
-  includeTargetResolvedWorktree
+  includeTargetResolvedWorktree,
+  type ResolvedWorktree
 } from '../../workspaces/catalog/runtime-worktree-path-identity'
-import type { WorktreeSleepScope } from './worktree-terminal-sleep-key'
-import type { RuntimeWorktreeTerminalSleepResult } from '#shared/terminal/runtime/runtime-terminal-contracts'
-import { withoutCwdGuesses } from './worktree-pty-collection'
-import { sleptNothing } from './worktree-terminal-sleep-result'
-import { recordedTerminalSleepHandles } from './worktree-terminal-sleep-events'
+import type { RuntimeWorktreeTerminalSleepResult } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { teardownRpcDeadline } from '../../workspaces/removal/worktree-teardown-deadline'
-
+import { sleptNothing } from './worktree-terminal-sleep-result'
+import type { WorktreeSleepScope } from './worktree-terminal-sleep-key'
+import { withoutCwdGuesses } from './worktree-pty-collection'
 // Renderer waits 15s; release the spawn fence and return verified failure before its deadline.
 const WORKTREE_TERMINAL_SLEEP_TIMEOUT_MS = 12_000
-export type WorktreeTerminalSleepHost = SleptPtyCommitHost & {
-  getPtys(): ReadonlyMap<string, RuntimePtyWorktreeRecord>
-  getPtyController(): RuntimePtyController | null
-  getTerminalHandlesForPtyId(ptyId: string): string[]
-  noteWorkspaceSleepStops(ptyIds: readonly string[]): void
-}
-/** Puts a worktree's terminals to sleep: records their agents, stops them and keeps what wakes them. */
-export class WorktreeTerminalSleep {
-  private generation = 0
 
-  constructor(
-    private readonly host: WorktreeTerminalSleepHost,
-    private readonly leases: WorktreeTerminalLeases,
-    private readonly inventory: WorktreeTerminalInventory,
-    private readonly intentionalPtyStops: TerminalIntentionalStops,
-    private readonly sleepResumeRecords: WorktreeSleepResumeRecorder
-  ) {}
-
-  async sleep(
+export abstract class OrcaRuntimeWithSleepResolvedWorktreeTerminals extends OrcaRuntimeWithAgentGeneratedTabTitles {
+  protected async sleepResolvedWorktreeTerminals(
     worktree: ResolvedWorktree,
     scope: WorktreeSleepScope,
     {
@@ -49,25 +22,29 @@ export class WorktreeTerminalSleep {
     }: { soleLivePtyId?: string; workerRelease?: ChatWorkerRelease } = {}
   ): Promise<RuntimeWorktreeTerminalSleepResult> {
     const sleepDeadline = Date.now() + WORKTREE_TERMINAL_SLEEP_TIMEOUT_MS
-    const releaseMutation = await this.leases.acquire(worktree.id, 'exclusive', sleepDeadline)
+    const releaseMutation = await this.acquireWorktreeTerminalMutation(
+      worktree.id,
+      'exclusive',
+      sleepDeadline
+    )
     const { key, fence, list, listWorkspaceId } = scope
     // The list's own terminals, fenced: a same-id twin's PTYs are another host's; a cwd guess may
     // be a same-path sibling's (#36716).
     const liveHere = (fresh: ReadonlySet<string>) =>
       withoutCwdGuesses(
-        this.host.getPtys(),
-        this.inventory.livePtyIds(worktree.id, list, fresh, fence)
+        this.ptysById,
+        this.getLivePtyIdsForWorktree(worktree.id, list, fresh, fence)
       )
-    const existingSleepState = this.leases.sleepStates.get(key)
+    const existingSleepState = this.terminalSleepStateByHostWorktree.get(key)
     if (existingSleepState?.phase === 'sleeping') {
       const retry = existingSleepState.workerRelease && workerRelease
       existingSleepState.workerRelease = retry && { stopped: false }
       try {
         const resolvedWorktrees = includeTargetResolvedWorktree(
-          await this.inventory.resolvedWorktrees(),
+          [...(await this.getResolvedWorktreeMap()).values()],
           worktree
         )
-        const refreshedPtyLiveness = await this.inventory.refresh(
+        const refreshedPtyLiveness = await this.refreshPtyWorktreeRecordsFromController(
           resolvedWorktrees,
           worktree.id,
           sleepDeadline
@@ -82,7 +59,7 @@ export class WorktreeTerminalSleep {
           releaseMutation()
           return sleptNothing()
         }
-        this.host.emitClientEvent({
+        this.emitClientEvent({
           type: 'worktreeTerminalSleepState',
           worktreeId: existingSleepState.worktreeId,
           generation: existingSleepState.generation,
@@ -90,7 +67,7 @@ export class WorktreeTerminalSleep {
           ptyIds: existingSleepState.ptyIds,
           terminalHandles: existingSleepState.terminalHandles
         })
-        this.leases.sleepStates.delete(key)
+        this.terminalSleepStateByHostWorktree.delete(key)
       } catch (error) {
         releaseMutation()
         throw error
@@ -100,27 +77,17 @@ export class WorktreeTerminalSleep {
     const committedPtyIds = new Set(priorPartialState?.ptyIds ?? [])
     const terminalHandlesByPtyId = { ...priorPartialState?.terminalHandlesByPtyId }
     const handlesOf = (ptyIds: Iterable<string>) =>
-      recordedTerminalSleepHandles(ptyIds, terminalHandlesByPtyId)
+      this.getRecordedTerminalSleepHandles(ptyIds, terminalHandlesByPtyId)
     const pendingPtyIds = new Set<string>()
     let generation = 0
     let fullyCommitted = false
-    const stateNow = (
-      phase: RuntimeWorktreeTerminalSleepState['phase']
-    ): RuntimeWorktreeTerminalSleepState => ({
-      worktreeId: listWorkspaceId,
-      generation,
-      phase,
-      ptyIds: [...committedPtyIds].sort(),
-      terminalHandles: handlesOf(committedPtyIds),
-      terminalHandlesByPtyId
-    })
     const settleReversibleStops = new Map<string, (stopped: boolean) => void>()
     try {
       const resolvedWorktrees = includeTargetResolvedWorktree(
-        await this.inventory.resolvedWorktrees(),
+        [...(await this.getResolvedWorktreeMap()).values()],
         worktree
       )
-      const refreshedPtyLiveness = await this.inventory.refresh(
+      const refreshedPtyLiveness = await this.refreshPtyWorktreeRecordsFromController(
         resolvedWorktrees,
         worktree.id,
         sleepDeadline
@@ -137,14 +104,21 @@ export class WorktreeTerminalSleep {
       if (workerRelease && livePtyIds.size > 0) {
         throw new Error('terminal_worktree_sleep_terminal_opened')
       }
-      generation = ++this.generation
+      generation = ++this.terminalSleepGeneration
       for (const ptyId of livePtyIds) {
         pendingPtyIds.add(ptyId)
-        terminalHandlesByPtyId[ptyId] = this.host.getTerminalHandlesForPtyId(ptyId)
+        terminalHandlesByPtyId[ptyId] = this.getTerminalHandlesForPtyId(ptyId)
       }
       const liveTerminalHandles = handlesOf(livePtyIds)
-      this.leases.sleepStates.set(key, stateNow('stopping'))
-      this.host.emitClientEvent({
+      this.terminalSleepStateByHostWorktree.set(key, {
+        worktreeId: listWorkspaceId,
+        generation,
+        phase: 'stopping',
+        ptyIds: [...committedPtyIds].sort(),
+        terminalHandles: handlesOf(committedPtyIds),
+        terminalHandlesByPtyId
+      })
+      this.emitClientEvent({
         type: 'worktreeTerminalSleepState',
         worktreeId: listWorkspaceId,
         generation,
@@ -153,7 +127,7 @@ export class WorktreeTerminalSleep {
         terminalHandles: liveTerminalHandles
       })
       if (committedPtyIds.size > 0) {
-        this.host.emitClientEvent({
+        this.emitClientEvent({
           type: 'worktreeTerminalSleepState',
           worktreeId: listWorkspaceId,
           generation,
@@ -163,30 +137,36 @@ export class WorktreeTerminalSleep {
         })
       }
       if (livePtyIds.size === 0) {
-        this.leases.sleepStates.set(key, {
-          ...stateNow('sleeping'),
-          ...(workerRelease && !priorPartialState ? { workerRelease } : {})
+        const terminalHandles = handlesOf(committedPtyIds)
+        this.terminalSleepStateByHostWorktree.set(key, {
+          worktreeId: listWorkspaceId,
+          generation,
+          phase: 'sleeping',
+          ...(workerRelease && !priorPartialState ? { workerRelease } : {}),
+          ptyIds: [...committedPtyIds].sort(),
+          terminalHandles,
+          terminalHandlesByPtyId
         })
         fullyCommitted = true
         return sleptNothing()
       }
       // Why before the stop: a PTY's exit clears its hook rows, and with them the session ids.
       const resumeCapture = await this.sleepResumeRecords.capture(listWorkspaceId, livePtyIds)
-      const ptyController = this.host.getPtyController()
+      const ptyController = this.ptyController
       if (!ptyController?.stopAndWait) {
         throw new Error('terminal_worktree_sleep_unavailable')
       }
       const stopAndWait = ptyController.stopAndWait.bind(ptyController)
       const orderedLivePtyIds = [...livePtyIds].sort()
       // Before the stop: an exit wait settling on it must not take the pane for an Agent-slept one.
-      this.host.noteWorkspaceSleepStops(orderedLivePtyIds)
+      this.noteWorkspaceSleepStops(orderedLivePtyIds)
       for (const ptyId of orderedLivePtyIds) {
         settleReversibleStops.set(
           ptyId,
           this.intentionalPtyStops.mark(
             ptyId,
             'reversible',
-            this.host.getPtys().get(ptyId)?.incarnationId ?? null
+            this.ptysById.get(ptyId)?.incarnationId ?? null
           )
         )
       }
@@ -207,13 +187,13 @@ export class WorktreeTerminalSleep {
       const failedStopIndex = stopResults.findIndex((result) =>
         result.status === 'rejected' ? true : !result.value.stopped
       )
-      const postStopLiveness = await this.inventory.refresh(
+      const postStopLiveness = await this.refreshPtyWorktreeRecordsFromController(
         resolvedWorktrees,
         worktree.id,
         sleepDeadline
       )
       if (!postStopLiveness) {
-        commitSleptPtys(this.host, {
+        this.commitWorktreeTerminalSleepPtys({
           worktreeId: listWorkspaceId,
           generation,
           ptyIds: successfulStopPtyIds,
@@ -242,7 +222,7 @@ export class WorktreeTerminalSleep {
       const provenStoppedPtyIds = orderedLivePtyIds.filter(
         (ptyId) => !remainingLivePtyIds.has(ptyId)
       )
-      commitSleptPtys(this.host, {
+      this.commitWorktreeTerminalSleepPtys({
         worktreeId: listWorkspaceId,
         generation,
         ptyIds: provenStoppedPtyIds,
@@ -274,7 +254,15 @@ export class WorktreeTerminalSleep {
           remainingLivePtyIds: [...remainingLivePtyIds].sort()
         }
       }
-      this.leases.sleepStates.set(key, stateNow('sleeping'))
+      const terminalHandles = handlesOf(committedPtyIds)
+      this.terminalSleepStateByHostWorktree.set(key, {
+        worktreeId: listWorkspaceId,
+        generation,
+        phase: 'sleeping',
+        ptyIds: [...committedPtyIds].sort(),
+        terminalHandles,
+        terminalHandlesByPtyId
+      })
       fullyCommitted = true
       return {
         stopped: provenStoppedPtyIds.length,
@@ -289,7 +277,7 @@ export class WorktreeTerminalSleep {
       if (!fullyCommitted && generation > 0) {
         const cancelledPtyIds = [...pendingPtyIds].sort()
         if (cancelledPtyIds.length > 0) {
-          this.host.emitClientEvent({
+          this.emitClientEvent({
             type: 'worktreeTerminalSleepState',
             worktreeId: listWorkspaceId,
             generation,
@@ -299,9 +287,17 @@ export class WorktreeTerminalSleep {
           })
         }
         if (committedPtyIds.size > 0) {
-          this.leases.sleepStates.set(key, stateNow('partial'))
+          const terminalHandles = handlesOf(committedPtyIds)
+          this.terminalSleepStateByHostWorktree.set(key, {
+            worktreeId: listWorkspaceId,
+            generation,
+            phase: 'partial',
+            ptyIds: [...committedPtyIds].sort(),
+            terminalHandles,
+            terminalHandlesByPtyId
+          })
         } else {
-          this.leases.sleepStates.delete(key)
+          this.terminalSleepStateByHostWorktree.delete(key)
         }
       }
       releaseMutation()

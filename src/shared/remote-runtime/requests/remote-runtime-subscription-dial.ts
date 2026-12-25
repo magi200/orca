@@ -29,7 +29,6 @@ import type {
   RemoteRuntimeTransportSubscription,
   RemoteRuntimeTransportSubscriptionCallbacks
 } from './remote-runtime-subscription-contract'
-import { errorMessage } from '../../errors/error-message'
 
 type DialRemoteRuntimeSubscriptionParams<TResult> = {
   connection: PairedRuntimeConnection
@@ -119,7 +118,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
       fail(
         new RemoteRuntimeClientError(
           'runtime_timeout',
-          'Timed out waiting for the remote OrcaVIP runtime subscription to start.'
+          'Timed out waiting for the remote Orca runtime subscription to start.'
         )
       )
     }, timeoutMs)
@@ -210,7 +209,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
     try {
       ws = new WebSocket(connection.endpoint, connectOptions)
     } catch (error) {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       fail(new RemoteRuntimeClientError('invalid_argument', `Invalid remote endpoint: ${message}`))
       return
     }
@@ -277,7 +276,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
         fail(
           new RemoteRuntimeClientError(
             'remote_runtime_unavailable',
-            'Remote OrcaVIP runtime stopped responding; the stream connection was reset.'
+            'Remote Orca runtime stopped responding; the stream connection was reset.'
           )
         )
         try {

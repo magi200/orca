@@ -83,3 +83,7 @@ export function getWorktreeScanMutationRevision(): number {
 export function isLocalWorktreeScanGenerationCurrent(repoId: string, generation: number): boolean {
   return getLocalWorktreeScanGeneration(repoId) === generation
 }
+
+export function _getLocalWorktreeScanGenerationCacheSize(): number {
+  return generationByRepoId.size
+}

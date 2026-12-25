@@ -1,5 +1,5 @@
 import { scopedCrewChange } from '../../orchestration/crew/crew-changes'
-import { OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktree } from '../launch/terminal-workspace-scope'
+import { RuntimeWorkspaceRepoScanRefresh } from '../../workspaces/catalog/workspace-repo-scan-refresh'
 import {
   awaitReattachedTerminalPaint,
   vouchTerminalSpawn
@@ -20,8 +20,8 @@ import { mainPaneRecordFacts, noteMainPaneRecordChange } from '../surface/main-p
 import { EMPTY_TAIL_LINE_RING, EMPTY_TRANSCRIPT_LINE_RING } from '../output/tail/terminal-line-ring'
 import { followExportedPaneKeys } from './exported-pane-key-follow'
 
-export abstract class OrcaRuntimeWithRecordPtyWorktree extends OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktree {
-  /** A pane main owns is no proof its terminal runs: its record decides. */
+export abstract class OrcaRuntimeWithRecordPtyWorktree extends RuntimeWorkspaceRepoScanRefresh {
+  /** A pane main owns is no proof its terminal runs: its record decides (L80). */
   protected mainDecidesLiveness(worktreeId: string): boolean {
     return mainDecidesLeafLiveness(this, worktreeId)
   }
@@ -45,6 +45,8 @@ export abstract class OrcaRuntimeWithRecordPtyWorktree extends OrcaRuntimeWithRe
     title: string | null | undefined,
     observedAt: number
   ): void
+
+  protected abstract invalidatePtyIncarnationHandle(ptyId: string): void
 
   /** Invoked only when a PTY is created or its worktree/connection changes (off the output hot path). */
   protected onPtyWorkspaceAssigned(_pty: RuntimePtyWorktreeRecord): void {}
@@ -174,7 +176,7 @@ export abstract class OrcaRuntimeWithRecordPtyWorktree extends OrcaRuntimeWithRe
         pty.lastExitCause = null
 
         if (pty.incarnationId) {
-          this.terminalHandleRetirement.retireIncarnation(ptyId)
+          this.invalidatePtyIncarnationHandle(ptyId)
           this.terminalWaiters.rejectPty(ptyId, 'terminal_handle_stale')
           this.retirePredecessorPtyExitEvidence(pty)
         }

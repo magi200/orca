@@ -78,7 +78,7 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
       return undefined
     }
     const priorExit =
-      this.agentExitedAtByPaneKey.get(this.paneKeyAliases.resolve(payload.paneKey)) ??
+      this.agentExitedAtByPaneKey.get(this.resolvePaneKeyAlias(payload.paneKey)) ??
       this.agentExitedAtByPaneKey.get(payload.paneKey)
     // Use the sender's identity before transition logic can replace it with the cached owner.
     if (
@@ -164,8 +164,8 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
       onAccepted?.()
       const enriched = deriveCliWriterTopology(
         {
-          ...this.rowTiming.attach(terminalOwnedPayload, now),
-          observation: this.rowTiming.stamp(terminalOwnedPayload, origin, now)
+          ...this.attachStatusTiming(terminalOwnedPayload, now),
+          observation: this.stampObservation(terminalOwnedPayload, origin, now)
         },
         rowBefore,
         this.cliWriterExecutionMatches,
@@ -178,7 +178,7 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
         return undefined
       }
       this.commitStatusRowMutation(rowBefore, enriched)
-      this.statusPersistence.schedule()
+      this.scheduleStatusPersist()
       this.notifyStatusChangeListeners()
       this.emitEnrichedStatus(enriched)
       return enriched
@@ -262,7 +262,7 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
     }
     onAccepted?.()
     if (!identity.inheritedFromActivePane) {
-      this.promptSentTelemetry.trackAccepted(effectivePayload, previous)
+      this.maybeTrackAgentPromptSent(effectivePayload, previous)
     }
     // Preserve terminal joins only within one host; settlement lists vouch only for this transition.
     const {
@@ -277,15 +277,23 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
         : { ...unpairedPayload, claudeRunningNonAgentTask: runningNonAgentTask }
     const enriched = deriveCliWriterTopology(
       {
-        ...this.rowTiming.attach(pairedPayload, now, observedAt, replacesEndedAgent),
-        observation: this.rowTiming.stamp(pairedPayload, rowOrigin, observedAt ?? now, origin)
+        ...this.attachStatusTiming(pairedPayload, now, observedAt, replacesEndedAgent),
+        observation: this.stampObservation(pairedPayload, rowOrigin, observedAt ?? now, origin)
       },
       rowBefore,
       this.cliWriterExecutionMatches,
       newRun,
       incoming.agentPresence?.process
     )
-    this.rowTiming.noteTurnCompleted(enriched.paneKey, enriched.payload.turnCompletedAt)
+    if (
+      typeof enriched.payload.turnCompletedAt === 'number' &&
+      Number.isFinite(enriched.payload.turnCompletedAt)
+    ) {
+      this.activeHookTurnCompletedAtByPaneKey.set(
+        enriched.paneKey,
+        enriched.payload.turnCompletedAt
+      )
+    }
     // Other restored children can still hold the aggregate open; keep liveness reconciliation eligible.
     if (enriched.restoredUnconfirmed) {
       this.runtimeObservedStatusPaneKeys.delete(enriched.paneKey)
@@ -298,7 +306,7 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
     this.commitAppliedStatusRow(rowBefore, enriched, origin === 'hook' && !restated)
     // Structured rows serialize nothing; skip the persistence walk for streaming chat updates.
     if (!enriched.structuredHost) {
-      this.statusPersistence.schedule()
+      this.scheduleStatusPersist()
     }
     this.notifyStatusChangeListeners()
     this.emitEnrichedStatus(

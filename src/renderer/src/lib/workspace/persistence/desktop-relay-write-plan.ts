@@ -7,7 +7,7 @@ import {
 import type {
   WorkspaceSessionSetOptions,
   WorkspaceSessionSetResult
-} from '../../../../../shared/workspace-session/workspace-session-set'
+} from '../../../../../shared/workspace-session/desktop-relay-write'
 import type {
   WorkspaceSessionPatch,
   WorkspaceSessionState
@@ -63,20 +63,15 @@ export type SnapshotSetApi = {
   ) => Promise<WorkspaceSessionSetResult | void>
 }
 
-/** Write full snapshots to each partition; false when main did not store this computer's. */
-export async function setSnapshots(
+/** Write full snapshots to each partition. */
+export function setSnapshots(
   api: SnapshotSetApi,
   snapshots: readonly {
     state: WorkspaceSessionState
     hostId?: ExecutionHostId
     view?: WorkspaceSessionSetOptions['view']
   }[]
-): Promise<boolean> {
+): Promise<SessionWriteOutcome | void> {
   const sets = snapshots.map((s) => api.set(s.state, s.hostId, s.view ? { view: s.view } : {}))
-  await settleSessionWrites(sets)
-  const results = await Promise.all(sets)
-  return !snapshots.some(
-    ({ hostId = LOCAL_EXECUTION_HOST_ID }, index) =>
-      hostId === LOCAL_EXECUTION_HOST_ID && results[index]?.status === 'skipped'
-  )
+  return settleSessionWrites(sets)
 }

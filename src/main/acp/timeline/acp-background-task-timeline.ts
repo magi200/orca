@@ -23,13 +23,8 @@ export {
   type AcpLocalPidProbeResult
 } from './acp-local-pid-probe'
 
-type RetainedBackgroundTask = { block: NativeChatBackgroundTaskBlock; thread: string | undefined }
-
-const RETAINED_TASK_BOUNDS = {
-  maxEntries: 128,
-  maxBytes: 1024 * 1024,
-  sizeOf: ({ block, thread = '' }: RetainedBackgroundTask, key: string): number =>
-    Buffer.byteLength(key) + Buffer.byteLength(JSON.stringify(block)) + Buffer.byteLength(thread)
+function backgroundTaskBlockBytes(block: NativeChatBackgroundTaskBlock, key: string): number {
+  return Buffer.byteLength(key) + Buffer.byteLength(JSON.stringify(block))
 }
 
 /** Retain running snapshots and bounded settled labels; the assembler owns durable placement. */
@@ -40,16 +35,21 @@ export class AcpBackgroundTaskTimeline {
     string,
     { turn: string | undefined; holdUntil: number; pid?: number }
   >()
-  private readonly settled = new BoundedMap<string, RetainedBackgroundTask>({
-    ...RETAINED_TASK_BOUNDS,
-    onEvict: (task, taskId) => {
-      if (task.block.state === 'unverifiable') {
-        this.expired.set(taskId, task)
-      }
-    }
+  private readonly settled = new BoundedMap<string, NativeChatBackgroundTaskBlock>({
+    maxEntries: 128,
+    maxBytes: 1024 * 1024,
+    sizeOf: backgroundTaskBlockBytes
   })
-  /** Unverifiable rows carried from a restart or evicted from `settled`: receipt identity, never live state. */
-  private readonly expired = new BoundedMap<string, RetainedBackgroundTask>(RETAINED_TASK_BOUNDS)
+  /** Expired carried rows keep only a knownOnly-receipt identity, never live state. */
+  private readonly expired = new BoundedMap<
+    string,
+    { block: NativeChatBackgroundTaskBlock; thread: string }
+  >({
+    maxEntries: 128,
+    maxBytes: 1024 * 1024,
+    sizeOf: ({ block, thread }, key) =>
+      backgroundTaskBlockBytes(block, key) + Buffer.byteLength(thread)
+  })
   private readonly pendingRemovals: AgentChildWorkEvidence[] = []
 
   constructor(
@@ -58,7 +58,7 @@ export class AcpBackgroundTaskTimeline {
   ) {}
 
   hasTask(taskId: string): boolean {
-    return this.running.has(taskId) || this.settled.has(taskId) || this.expired.has(taskId)
+    return this.running.has(taskId) || this.settled.peek(taskId) !== undefined
   }
 
   /** Tasks still running, by the id their agent names them. */
@@ -117,15 +117,14 @@ export class AcpBackgroundTaskTimeline {
     this.tools.backgrounded.touchRunningHolds(at)
   }
 
-  /** Settle wake-pinned tasks whose local process exited or whose bounded hold elapsed without poll or reactive wake. */
+  /** Settle wake-pinned tasks whose bounded hold elapsed without poll or reactive wake. */
   expireWakePinned(at: number, thread: string): ProviderTimelineEvent[] {
     if (this.wakePinned.size === 0) {
       return []
     }
-    const exited = this.wakePinnedExited()
     const expired: AcpBackgroundTaskUpdate[] = []
     for (const [taskId, entry] of this.wakePinned) {
-      if (this.running.has(taskId) && (at >= entry.holdUntil || exited.includes(taskId))) {
+      if (this.running.has(taskId) && at >= entry.holdUntil) {
         expired.push({ taskId, state: 'unverifiable', settledAt: at })
       }
     }
@@ -160,7 +159,7 @@ export class AcpBackgroundTaskTimeline {
     return this.pendingRemovals.splice(0)
   }
 
-  /** A task an earlier app saw start, as it saved it, still running; one OrcaVIP made of a call ends
+  /** A task an earlier app saw start, as it saved it, still running; one Orca made of a call ends
    *  with that call again. Returns its update for the live work view; no row is written. */
   restate(
     block: NativeChatBackgroundTaskBlock,
@@ -239,7 +238,7 @@ export class AcpBackgroundTaskTimeline {
       if (expired && expired.thread !== join.thread) {
         return []
       }
-      const previous = this.running.get(taskId) ?? this.settled.get(taskId)?.block ?? expired?.block
+      const previous = this.running.get(taskId) ?? this.settled.get(taskId) ?? expired?.block
       if (knownOnly && !this.running.has(taskId) && previous?.state !== 'unverifiable') {
         return []
       }
@@ -264,21 +263,16 @@ export class AcpBackgroundTaskTimeline {
           ? { startedAt: previous.startedAt }
           : {}),
         kind: update.kind ?? previous?.kind ?? fallbackKind ?? 'unknown',
-        label:
-          update.label ??
-          previous?.label ??
-          this.expired.peek(taskId)?.block.label ??
-          fallbackLabel ??
-          taskId,
+        label: update.label ?? previous?.label ?? fallbackLabel ?? taskId,
         state: update.state
       }
       if (settled) {
         this.running.delete(block.taskId)
         this.wakePinned.delete(block.taskId)
         this.expired.delete(block.taskId)
-        this.settled.set(block.taskId, { block, thread: join.thread })
+        this.settled.set(block.taskId, block)
         if (aliased !== undefined) {
-          this.tools.backgrounded.settleExternal({ ...fields, taskId }, true)
+          this.tools.backgrounded.settleExternal({ ...fields, taskId })
         }
       } else {
         this.settled.delete(block.taskId)

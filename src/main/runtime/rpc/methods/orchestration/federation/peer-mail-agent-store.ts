@@ -9,7 +9,7 @@ import { admitQueuedTerminalDelivery } from '../messaging/send-delivery-admissio
 
 const NOTHING_DELIVERED = { effectsApplied: false } as const
 
-/** Stores peer mail for an agent that is no bot (or a reply to one) as this OrcaVIP's own mail, once.
+/** Stores peer mail for an agent that is no bot (or a reply to one) as this Orca's own mail, once.
  *  `landedAgain` reads whether a copy landed while the recipient was being prepared; `received`
  *  makes the answer for a stored copy from its mailbox and whether a waiter takes it. */
 export async function storePeerMailForAgent<R>(
@@ -28,12 +28,12 @@ export async function storePeerMailForAgent<R>(
     to: string
     body: string | undefined
     peerFingerprint: string
-    /** The server this OrcaVIP dials that opened the conversation, for mail it pulled. */
+    /** The server this Orca dials that opened the conversation, for mail it pulled. */
     environmentId?: string
     senderSnapshot: string | undefined
     /** Whether the resolved recipient may take it; otherwise it is dropped with a warning. */
     admits?: (to: string) => boolean
-    /** A reply coming home to this OrcaVIP's own asker keeps its routing. */
+    /** A reply coming home to this Orca's own asker keeps its routing. */
     keepLegacyAttachedRouting?: true
     /** Drops mail for a Run that no longer exists, so it can't hold its conversation. */
     dropIfRunMissing?: true
@@ -91,7 +91,7 @@ export async function storePeerMailForAgent<R>(
   const takenByWaiter = params.keepLegacyAttachedRouting
     ? runtime.hasMessageWaiterFor(recipient.to, messageType)
     : admitQueuedTerminalDelivery(runtime, db, recipient.to, messageType, false)
-  const stored = db.peerMail.insertPeerMailMessage({
+  const stored = db.insertPeerMailMessage({
     conversationId: params.conversationId,
     peerFingerprint: params.peerFingerprint,
     ...(params.environmentId ? { environmentId: params.environmentId } : {}),

@@ -13,7 +13,6 @@ import { keptCheckoutCertainty } from '../../../shared/worktree/create-types'
 import { PreflightWorktreeLockError } from '../../../shared/worktree/removal/removal'
 import type { WorkspaceCleanupEvaluation } from '../../../shared/workspace-cleanup/workspace-cleanup-evaluation'
 import type { WorkspaceCleanupRunRow } from '../../../shared/workspace-cleanup/workspace-cleanup-run'
-import { tagCleanupFailure } from '../../telemetry/bot-cleanup-outcomes'
 import {
   collectWorktreeBotItemsCleanupQuery,
   readBotItemsCleanupHolds
@@ -33,7 +32,7 @@ import {
   evaluateWithCleanupBlocker,
   withCleanupHostBlockers
 } from './workspace-cleanup-host-evidence'
-import { readCleanupSession } from './workspace-cleanup-session-evidence'
+import { readCleanupSessions } from './workspace-cleanup-session-evidence'
 
 export function describeRemovalError(error: unknown): string {
   return errorMessage(error).split(/\r?\n/)[0] || 'Removal failed.'
@@ -184,7 +183,7 @@ export async function deleteCheckedWorkspace(args: {
         withCleanupHostBlockers(
           workspace.input,
           evidence.summary,
-          readCleanupSession(store, runtime, worktreeId)
+          readCleanupSessions(store, runtime)(worktreeId)
         ),
         evidence.terminalBlocker,
         workspace.policy,
@@ -213,14 +212,11 @@ export async function deleteCheckedWorkspace(args: {
       ...(verifiedMergedBranch ? { verifiedMergedBranch } : {})
     })
     if (result.replacementCheckoutAtPath) {
-      const unconfirmed = keptCheckoutCertainty(result) === 'unconfirmed'
-      const error = unconfirmed
-        ? "Couldn't check with Git, so cleanup didn't finish."
-        : 'A replacement checkout appeared at this path, so the workspace was kept.'
-      return tagCleanupFailure(
-        { outcome: 'failed', reason: recheck.reason, error },
-        unconfirmed ? 'checkout_unconfirmed' : 'replacement_checkout'
-      )
+      const error =
+        keptCheckoutCertainty(result) === 'unconfirmed'
+          ? "Couldn't check with Git, so cleanup didn't finish."
+          : 'A replacement checkout appeared at this path, so the workspace was kept.'
+      return { outcome: 'failed', reason: recheck.reason, error }
     }
     return {
       outcome: 'removed',
@@ -254,9 +250,6 @@ export async function deleteCheckedWorkspace(args: {
     if (error instanceof WorkspaceCleanupHold) {
       return { outcome: 'kept', keepCause: error.keepCause, keptOnRecheck: true }
     }
-    return tagCleanupFailure(
-      { outcome: 'failed', error: describeRemovalError(error) },
-      signal?.aborted ? 'aborted' : 'removal_failed'
-    )
+    return { outcome: 'failed', error: describeRemovalError(error) }
   }
 }

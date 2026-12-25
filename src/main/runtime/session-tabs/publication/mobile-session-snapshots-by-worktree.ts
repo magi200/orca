@@ -68,7 +68,6 @@ const SNAPSHOT_VERSION_BUMP_FIELD_ROLES = {
   tabGroups: 'content',
   tabGroupLayout: 'content',
   retiredTerminalSurfaces: 'content',
-  closedTerminalSurfaces: 'content',
   browserPageInventory: 'content',
   tabs: 'content'
 } as const satisfies Record<keyof RuntimeMobileSessionTabsSnapshot, SnapshotVersionBumpFieldRole>

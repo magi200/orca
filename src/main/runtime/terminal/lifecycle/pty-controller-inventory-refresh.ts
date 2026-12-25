@@ -1,8 +1,7 @@
-import { isSshOwnedPtyId } from '../../session-lifecycle/projection/runtime-owned-pty-id'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { isTeammatePty } from '../records/pty-audience'
 import { TEAMMATE_HOMES_SESSION_PARTITION } from '../../../../shared/workspace-session/teammate-homes-session-partition'
-import { OrcaRuntimeWithRecordPtyWorktree } from '../identity/pty-worktree-record'
+import { OrcaRuntimeWithPtyControllerInventoryListing } from './pty-controller-inventory-listing'
 
 import type * as PtyControllerContract from './runtime-pty-controller-contract'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
@@ -33,23 +32,7 @@ import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import { exitingPtyIdsOf } from '../adoption/unshown-live-terminal-placement'
 import { awaitReattachedTerminalPaint } from '../input/terminal-command-paint-record'
 
-export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory extends OrcaRuntimeWithRecordPtyWorktree {
-  protected abstract refreshFloatingWorkspacePtyLiveness(): Set<string> | null
-
-  /** Synchronizes PTY tracking records with running daemon sessions, querying their foreground agent states. */
-  protected async refreshPtyWorktreeRecordsFromController(
-    resolvedWorktrees: ResolvedWorktree[],
-    targetWorktreeId: string | null = null,
-    deadline?: number
-  ): Promise<Set<string> | null> {
-    const inventory = await this.refreshPtyWorktreeRecordsWithControllerInventory(
-      resolvedWorktrees,
-      targetWorktreeId,
-      deadline
-    )
-    return inventory ? new Set(inventory.livePtyIds) : null
-  }
-
+export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory extends OrcaRuntimeWithPtyControllerInventoryListing {
   protected async refreshPtyWorktreeRecordsWithControllerInventory(
     resolvedWorktrees: ResolvedWorktree[],
     targetWorktreeId: string | null = null,
@@ -69,8 +52,8 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
         }
       }
     }
-    const livenessObservationAtStart = this.ptyLiveness.observationSequence
-    const listing = await this.ptyControllerListings.list(
+    const livenessObservationAtStart = this.ptyLivenessObservationSequence
+    const listing = await this.listPtyControllerInventory(
       targetWorktreeId !== null,
       deadline,
       connectionId,
@@ -80,8 +63,7 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
       return null
     }
     if (listing.stale) {
-      // Workspaces slept together outdate each other's listings with every exit: use the caller's whole time.
-      if (targetWorktreeId !== null && (deadline ? Date.now() < deadline : !retryStale)) {
+      if (targetWorktreeId !== null && !retryStale) {
         return this.refreshPtyWorktreeRecordsWithControllerInventory(
           resolvedWorktrees,
           targetWorktreeId,
@@ -184,7 +166,7 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
         persistedSurface.incarnationId === session.incarnationId &&
         !!worktreeId &&
         worktreeIdsEqual(persistedSurface.worktreeId, worktreeId)
-      this.providerTerminalHandles.adopt(
+      this.adoptControllerTerminalHandle(
         session.id,
         controllerIdentity?.handle ?? session.terminalHandle,
         controllerIdentity?.incarnationId ?? session.incarnationId,
@@ -220,7 +202,7 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
             : {})
         })
         if (restoresExactSurface && controllerIdentity) {
-          this.orchestrationCallerVerifier.rememberRestored(
+          this.rememberRestoredOrchestrationAuthority(
             pty,
             controllerIdentity.handle,
             controllerIdentity.incarnationId
@@ -241,7 +223,7 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
       }
       // Do not serialize relay probes or let one throw abort inventory cleanup.
       if (inventoryOptions?.refreshForegroundAgents !== false) {
-        void this.ptyForegroundAgent.refresh(session.id)
+        this.refreshPtyForegroundAgent(session.id)
       }
     }
     for (const pty of this.ptysById.values()) {
@@ -258,7 +240,7 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
       }
       // An inventory can prove absence only for hosts that actually answered.
       if (!queriedHostIds.has(ptyHostId)) {
-        if (isSshOwnedPtyId(pty.ptyId) && this.ptyController?.hasPty?.(pty.ptyId) == null) {
+        if (this.isSshOwnedPtyId(pty.ptyId) && this.ptyController?.hasPty?.(pty.ptyId) == null) {
           this.markPtyLivenessUnverifiable(pty.ptyId, NO_OBSERVING_PROVIDER_REASON)
         }
         continue
@@ -267,7 +249,7 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
         !allLivePtyIds.has(pty.ptyId) &&
         (this.mainDecidesLiveness(pty.worktreeId) || !this.leafExistsForPty(pty.ptyId))
       ) {
-        const currentVerdict = this.ptyLiveness.tracked(pty.ptyId)
+        const currentVerdict = this.ptyLivenessVerdictByPtyId.get(pty.ptyId)
         if (
           currentVerdict &&
           currentVerdict.observedAt > livenessObservationAtStart &&
@@ -295,8 +277,8 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
         // Registered-provider inventory omits dropped relays: false means observed absence, null means no provider answered.
         if (observed === false) {
           // A restarted relay can omit surviving shells; its session map cannot prove exit.
-          this.ptyLiveness.forgetUnlessExited(pty.ptyId)
-        } else if (observed === null && isSshOwnedPtyId(pty.ptyId)) {
+          this.forgetPtyLivenessVerdict(pty.ptyId)
+        } else if (observed === null && this.isSshOwnedPtyId(pty.ptyId)) {
           this.markPtyLivenessUnverifiable(pty.ptyId, NO_OBSERVING_PROVIDER_REASON)
         }
       }

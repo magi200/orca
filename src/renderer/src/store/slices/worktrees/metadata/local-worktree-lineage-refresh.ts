@@ -1,5 +1,7 @@
-import type { LineageListResponse } from '../../../../../../shared/rpc-contract/workspaces/worktree-rpc-results'
-import type { WorktreeLineage } from '../../../../../../shared/worktree/lineage-types'
+import type {
+  WorkspaceLineage,
+  WorktreeLineage
+} from '../../../../../../shared/worktree/lineage-types'
 import { callRuntimeRpc } from '../../../../runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { HostLineageList } from './cross-store-lineage-state'
@@ -13,6 +15,15 @@ import {
 export type LineageFetchResult =
   | { unchanged: true; revision?: string }
   | { unchanged: false; revision?: string; list: HostLineageList }
+
+type LineageListResponse = {
+  unchanged?: boolean
+  revision?: string
+  lineage?: Record<string, WorktreeLineage>
+  workspaceLineage?: Record<string, WorkspaceLineage>
+  crossStoreLineage?: Record<string, unknown>
+  installationId?: string
+}
 
 /** The lineage maps plus every store input the host merge reads to attribute rows to hosts. */
 export type LocalLineageMergeInputs = Pick<
@@ -140,7 +151,7 @@ export async function fetchWorktreeLineagePayload(
     return normalizeLineageResponse(response, sinceRevision)
   }
   return normalizeLineageResponse(
-    await callRuntimeRpc(target, 'worktree.lineageList', undefined, {
+    await callRuntimeRpc<LineageListResponse>(target, 'worktree.lineageList', undefined, {
       timeoutMs: 15_000,
       reuseRecentCompatibilityFailure: options.reuseRecentCompatibilityFailure
     })

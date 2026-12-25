@@ -2,8 +2,7 @@ import { uniqueSourceArgValue } from '../choices/agent-choice-args'
 import { getAgentResumeLaunchModelArgs } from './agent-resume-argv'
 import {
   removeOverriddenAgentSessionArgs,
-  resolveAgentSessionOptionLaunch,
-  type AgentLaunchOptionInputs
+  resolveAgentSessionOptionLaunch
 } from '../../agent-session/options/launch/agent-session-option-launch'
 import {
   isAntigravityDashLeveledModel,
@@ -34,7 +33,7 @@ import {
 import { applyAntigravityAgentViewSuppression } from './antigravity-agent-view-args'
 
 // Why not win32: Codex there reads console input records and needs its burst for pastes (windowsInputRecordPasteNewline).
-// Elsewhere OrcaVIP's terminals bracket every paste, so the burst can only misread relayed typing (#34496).
+// Elsewhere Orca's terminals bracket every paste, so the burst can only misread relayed typing (#34496).
 function agentTerminalInputArgs(
   agent: TuiAgent,
   platform: NodeJS.Platform | null
@@ -81,22 +80,22 @@ export type ResolvedAgentLaunchCommand =
     }
   | { ok: false; error: string }
 
-export function resolveAgentLaunchCommand(
-  args: AgentLaunchOptionInputs & {
-    agent: TuiAgent
-    cmdOverrides: Partial<Record<TuiAgent, string>>
-    platform: NodeJS.Platform
-    shell: AgentStartupShell
-    agentArgs?: string | null
-    isRemote?: boolean
-    /** Launch-only, like session options: a resumed session must not inherit it. */
-    suppressStartupUpdatePrompt?: boolean
-    /** Launch-only: disable agy's Agent View on Start so post-start prompts land in the composer. */
-    suppressAntigravityAgentView?: boolean
-    /** OS that runs the agent when `platform` only picks quoting; null when unreported. */
-    agentHostPlatform?: NodeJS.Platform | null
-  }
-): ResolvedAgentLaunchCommand {
+export function resolveAgentLaunchCommand(args: {
+  agent: TuiAgent
+  cmdOverrides: Partial<Record<TuiAgent, string>>
+  platform: NodeJS.Platform
+  shell: AgentStartupShell
+  agentArgs?: string | null
+  sessionOptions?: Record<string, SessionOptionValue>
+  sessionOptionsOverrideAgentArgs?: boolean
+  isRemote?: boolean
+  /** Launch-only, like session options: a resumed session must not inherit it. */
+  suppressStartupUpdatePrompt?: boolean
+  /** Launch-only: disable agy's Agent View on Start so post-start prompts land in the composer. */
+  suppressAntigravityAgentView?: boolean
+  /** OS that runs the agent when `platform` only picks quoting; null when unreported. */
+  agentHostPlatform?: NodeJS.Platform | null
+}): ResolvedAgentLaunchCommand {
   const override = args.cmdOverrides[args.agent]
   const command =
     override ||
@@ -136,8 +135,7 @@ export function resolveAgentLaunchCommand(
     !args.sessionOptionsOverrideAgentArgs,
     trailingTokens.tokens,
     modelContext,
-    effortContext,
-    args.listedEfforts
+    effortContext
   )
   if (override && args.sessionOptionsOverrideAgentArgs) {
     const overrideTokens = tokenizeStartupCommand(override, args.shell)
@@ -151,8 +149,7 @@ export function resolveAgentLaunchCommand(
       false,
       overrideTokens.tokens,
       modelContext,
-      effortContext,
-      args.listedEfforts
+      effortContext
     )
     if (
       Object.entries(resolvedOptions.appliedValues).some(

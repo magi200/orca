@@ -7,10 +7,18 @@ import { cn } from '@/lib/class-names'
 import { observeOffscreenAnimation } from '@/lib/window-activity/offscreen-animation-pause'
 import { getWorktreeStatusLabel } from '@/lib/workspace/activity/worktree-status'
 import type { WorktreeStatus } from '../../../../../../shared/worktree/row-display/worktree-status-rollup'
+import '../activity/worktree-card-empty-inputs'
 import { FilledBellIcon } from '../identity/worktree-card-glyphs'
 import StatusIndicator from './StatusIndicator'
-import { useWorktreeCardSlotState } from './use-worktree-card-slot-state'
+import { useWorktreeActivityStatus } from '../activity/use-worktree-activity-status'
 import { laneStatusWithLineage } from './worktree-card-lineage-lane-status'
+import { useShallow } from '@/store/shallow'
+import { useAppStore } from '@/store/index'
+import {
+  selectEphemeralVmWorkspaceRuntime,
+  selectEphemeralVmWorkspaceWaking
+} from '@/store/slices/ephemeral-vm/ephemeral-vm-lifecycle'
+import { selectIsSleepingWorktree } from '../../workspace-actions/sleep/use-worktree-sleep-state'
 import { getEphemeralVmHostState } from '../../../../../../shared/execution-host/execution-host-health'
 import { getVmStateLabel, VmStateIcon, WorktreeCardVmStateBadge } from './WorktreeCardVmStateBadge'
 import type { WorktreeCardPrDisplay } from '../review/worktree-card-pr-display'
@@ -113,8 +121,16 @@ export function WorktreeCardStatusSlot({
   const t = useTranslate()
   const collectionChecks = reviewChecks && reviewChecks.total > 1 ? reviewChecks : undefined
   const isReviewStale = reviewStale || Boolean(collectionChecks?.stale)
-  const { activity, isSleeping, vmRuntime, vmWaking } = useWorktreeCardSlotState(worktreeId)
-  const status = statusOverride ?? laneStatusWithLineage(activity, lineageStatus)
+  const liveStatus = laneStatusWithLineage(useWorktreeActivityStatus(worktreeId), lineageStatus)
+  const status = statusOverride ?? liveStatus
+  // One subscription per card: rows mount by the hundreds, and every listener runs on each store write.
+  const { isSleeping, vmRuntime, vmWaking } = useAppStore(
+    useShallow((state) => ({
+      isSleeping: selectIsSleepingWorktree(state, worktreeId),
+      vmRuntime: selectEphemeralVmWorkspaceRuntime(state, worktreeId),
+      vmWaking: selectEphemeralVmWorkspaceWaking(state, worktreeId)
+    }))
+  )
   const vmState = vmRuntime ? getEphemeralVmHostState(vmRuntime.status, vmWaking) : null
   const vmFailure = vmRuntime?.failure ?? null
   const statusLabel = getWorktreeStatusLabel(status) || status

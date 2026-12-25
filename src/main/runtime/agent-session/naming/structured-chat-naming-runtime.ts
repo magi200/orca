@@ -1,11 +1,6 @@
-import { retitleOpenTab, type RetitleOpenTab } from './conversation-tab-title-batch'
 import type { Bot } from '../../../../shared/bot-types'
-import {
-  BOT_HOME_NAME,
-  botHomeOfSession,
-  legacyTeammateHomeNames
-} from '../../../../shared/bots/bot-home-of'
-import { botOfHomeWorkspace } from '../../../../shared/bots/workspaces/bot-homes'
+import { botHomeOfSession } from '../../../../shared/bots/bot-home-of'
+import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
 import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { normalizeSourceControlAiSettings } from '../../../../shared/source-control/ai/settings/source-control-ai-settings'
 import { resolveSourceControlActionRecipe } from '../../../../shared/source-control/ai/source-control-ai-operation-policy'
@@ -43,7 +38,7 @@ type StructuredChatNamingRuntime = {
   getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined
   workerTaskTitle: StructuredChatNamingDeps['workerTaskTitle']
   isWorkerChat?: StructuredChatNamingDeps['isWorkerChat']
-  retitleOpenTab: RetitleOpenTab
+  retitleOpenTab: StructuredChatNamingDeps['onNamed']
 }
 
 export function structuredChatNamingDeps(
@@ -57,17 +52,6 @@ export function structuredChatNamingDeps(
   runtime: StructuredChatNamingRuntime,
   logger: StructuredAgentSessionLogger
 ): StructuredChatNamingDeps {
-  const project: RetitleOpenTab = (workspaceId, sessions) => {
-    try {
-      runtime.retitleOpenTab(workspaceId, sessions)
-    } catch (error) {
-      logger.warn('Chat tab title publication failed', {
-        scope: 'conversation-name',
-        workspaceId,
-        error
-      })
-    }
-  }
   return {
     getStore: () => getStructuredAgentSessionHost()?.deps.store ?? null,
     getSettings: () => getStore().getSettings(),
@@ -86,17 +70,6 @@ export function structuredChatNamingDeps(
       return bot
         ? botHomeOfSession(bot, record.sessionId, createChatOrcaSessionIdResolver()) !== null
         : false
-    },
-    isBotHomeName: (record, name) => {
-      const bot = botOfHomeWorkspace(getStore().getBots?.() ?? [], record.location.workspaceId)
-      return (
-        bot !== null &&
-        (name === BOT_HOME_NAME ||
-          (bot.shares ?? []).some(
-            (share) =>
-              share.kind === 'account' && legacyTeammateHomeNames(bot, share).includes(name)
-          ))
-      )
     },
     generate: async (record, firstPrompt, shouldExecute) => {
       // Unsupported execution contexts keep the seed regardless of native naming settings.
@@ -121,7 +94,7 @@ export function structuredChatNamingDeps(
       if (useChatAgent && !canChatAgentGenerateName(record.provider, current)) {
         return null
       }
-      // agy names a chat by sending OrcaVIP's prompt on the chat's sign-in, so only once opted in.
+      // agy names a chat by sending Orca's prompt on the chat's sign-in, so only once opted in.
       const agyNamingAllowed = (): boolean =>
         getStore().getSettings().antigravityChatNaming === true
       if (useChatAgent && chatAgentNamingPath(record.provider) === 'native') {
@@ -230,7 +203,7 @@ export function structuredChatNamingDeps(
           error
         })
       }
-      retitleOpenTab(project, workspaceId, sessionId)
+      runtime.retitleOpenTab(workspaceId, sessionId)
     },
     logger
   }

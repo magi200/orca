@@ -61,9 +61,11 @@ function Row({
     const actions: BaseRebaseActions = {
       state: paused,
       isAbortingRebase: false,
+      isContinuingRebase: busy === 'continue',
       isRetryingRebaseInspect: false,
       hasGitOwner: true,
       onAbortRebase: () => {},
+      onContinueRebase: () => {},
       onRetryRebaseInspect: () => {}
     }
     return (
@@ -95,7 +97,7 @@ function Row({
         busy: busy === 'abort',
         reason:
           busy === 'host-unsupported'
-            ? 'This host runs an older OrcaVIP that cannot continue or abort a cherry-pick.'
+            ? 'This host runs an older Orca that cannot continue or abort a cherry-pick.'
             : null,
         onAbort: () => {}
       }}

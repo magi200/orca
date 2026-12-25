@@ -1,18 +1,19 @@
-import type { RpcResultByMethod } from '../../../../../../shared/rpc-contract/rpc-result-by-method'
 import { parseRelayedWslHostEnvironmentId } from '../../../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
-import { showNestedWorktreePreservedBranchesToast } from '@/store/slices/worktrees/teardown/nested-worktree-preserved-branches-toast'
+import { showNestedWorktreePreservedBranchesToast } from '@/components/sidebar/workspace-actions/deletion/nested-worktree-preserved-branches-toast'
 import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { RemoveWorktreeResult } from '../../../../../../shared/worktree/create-types'
+import type { DetectedWorktreeListResult } from '../../../../../../shared/worktree/types'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import { callRuntimeRpcResponse } from '../../../../runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { toRuntimeWorktreeSelector } from '../../../../runtime/rpc/targets/runtime-worktree-selector'
 import type { RemoveWorktreeOptions } from './worktree-removal-options'
 import { warnIfDetachedCommitsNotSaved } from './unsaved-detached-commits-toast'
+import type { WorktreeSliceGet } from '../listing/worktree-slice-types'
 import {
   getUnfinishedWorktreeRemovalError,
   isWorktreeRemovalReplyLost,
@@ -25,7 +26,6 @@ import {
 } from '../../../../../../shared/worktree/removal/structured-session-teardown-refusal'
 import { RuntimeRpcCallError } from '../../../../runtime/rpc/calls/runtime-rpc-result'
 import { worktreeRemovalReplyTimeoutMs } from '../../../../../../shared/worktree/removal/archive-hook-removal-gate'
-import type { AppStoreGet } from '../../../types'
 
 /** Carry hostId across every removal transport: repoId::path alone repeats across hosts and cannot identify the confirmed copy (STA-4343). */
 export async function dispatchWorktreeRemoval(args: {
@@ -33,7 +33,7 @@ export async function dispatchWorktreeRemoval(args: {
   hostId: ExecutionHostId | undefined
   force: boolean | undefined
   skipArchive: boolean
-  get: AppStoreGet
+  get: WorktreeSliceGet
   target: RuntimeClientTarget
   options: RemoveWorktreeOptions | undefined
   recordRuntime?: (runtimeId: string | undefined) => void
@@ -131,7 +131,11 @@ async function readConfirmedHostRow(
   }
   const repo = getRepoIdFromWorktreeId(worktreeId)
   const read = () =>
-    callRuntimeRpcResponse(
+    callRuntimeRpcResponse<
+      DetectedWorktreeListResult & {
+        removalReceipt?: { worktreeId: string; hostId: string; result: RemoveWorktreeResult }
+      }
+    >(
       target,
       'worktree.detectedList',
       { repo, acceptRepoCatalogKind: true, removalReceiptId },
@@ -216,7 +220,7 @@ async function requestWorktreeRemoval(
   }
   const selector = toRuntimeWorktreeSelector(worktreeId)
   const effectiveHostId = proof ? hostId : qualifyRuntimeCallHost(target, hostId)
-  const { result, _meta } = await callRuntimeRpcResponse<RpcResultByMethod['worktree.rm']>(
+  const { result, _meta } = await callRuntimeRpcResponse<RemoveWorktreeResult>(
     target,
     'worktree.rm',
     {

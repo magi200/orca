@@ -10,8 +10,6 @@ export type AgentSessionBackgroundTaskStops = {
   supportsTaskStop: boolean
   /** An untargeted "stop everything" exists. */
   supportsStopAll: boolean
-  /** Interrupting a turn leaves running background tasks alone. */
-  turnStopSparesTasks?: boolean
 }
 
 /** Offer targeted Stop only for live, stoppable children with provider IDs; admission uses the same rule. */

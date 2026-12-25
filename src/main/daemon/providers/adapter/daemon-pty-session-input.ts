@@ -1,116 +1,70 @@
 import type { PtyCellSize } from '../../../../shared/terminal/pty/pty-cell-size'
-import type { DaemonPtyClosure } from './daemon-pty-closure'
-import type { DaemonPtyDaemonRecovery } from './daemon-pty-daemon-recovery'
-import type { DaemonPtyDaemonRespawn } from './daemon-pty-daemon-respawn'
-import type { DaemonPtyEventSubscriptions } from './daemon-pty-event-subscriptions'
-import type { DaemonPtyFocusTracker } from './daemon-pty-focus-tracker'
-import type { DaemonPtySessions } from './daemon-pty-sessions'
-import { isUnknownRequestTypeError } from '../../endpoint/identity/daemon-endpoint-errors'
+import { DaemonPtySessionSpawn } from './daemon-pty-session-spawn'
 import { DaemonRequestNotWrittenError, SessionInputClosedError } from '../../protocol/daemon-errors'
-import { focusLossReportSupport } from '../../protocol/daemon-protocol-version'
-import type { DaemonClient } from '../../transport/client/daemon-client'
 import { PtyWriteUnavailableError } from '../../../providers/pty/write-unavailable-error'
 import {
   writeRefused,
   type WriteSettlement
 } from '../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 
-type SessionInputParts = {
-  client: Pick<
-    DaemonClient,
-    | 'protocolVersion'
-    | 'isConnected'
-    | 'notify'
-    | 'notifyWithSettlement'
-    | 'request'
-    | 'supportsInputFocusClaim'
-  >
-  closure: Pick<DaemonPtyClosure, 'adoptionClosed'>
-  respawn: Pick<DaemonPtyDaemonRespawn, 'canRespawn'>
-  sessions: Pick<DaemonPtySessions, 'active' | 'inventory' | 'isInputClosed'>
-  focusTracker: DaemonPtyFocusTracker
-  recovery: Pick<DaemonPtyDaemonRecovery, 'armWriteRecovery' | 'isAwaitingRecovery'>
-  events: Pick<DaemonPtyEventSubscriptions, 'emitWriteUnavailable'>
-  markSessionDirty: (sessionId: string) => void
-}
-
-/** Everything OrcaVIP sends into a terminal, refused while its daemon cannot take it. */
-export class DaemonPtySessionInput {
-  private focusLossReportRejected = false
-
-  constructor(private readonly parts: SessionInputParts) {}
-
-  /** A replacement daemon may support what the last one refused. */
-  forgetRejections(): void {
-    this.focusLossReportRejected = false
-  }
-
+export abstract class DaemonPtySessionInput extends DaemonPtySessionSpawn {
   prepareInput(id: string): Promise<void> | undefined {
-    if (this.parts.sessions.isInputClosed(id)) {
+    if (this.inputClosedIncarnations.isClosed(id, this.ptyInventory.currentIncarnation(id))) {
       throw new SessionInputClosedError(id)
     }
     this.prepareWrite(id)
-    if (!this.parts.client.isConnected()) {
+    if (!this.client.isConnected()) {
       throw new DaemonRequestNotWrittenError()
     }
-    if (!this.parts.client.supportsInputFocusClaim() || this.parts.focusTracker.isClean(id)) {
+    if (!this.client.supportsInputFocusClaim() || this.focusTracker.isClean(id)) {
       return undefined
     }
     return this.claimSessionFocus(id)
   }
 
   private async claimSessionFocus(id: string): Promise<void> {
-    const token = this.parts.focusTracker.beginPreparation(id)
+    const token = this.focusTracker.beginPreparation(id)
     let succeeded = false
     try {
-      await this.parts.client.request('write', { sessionId: id, data: '', claimFocus: true })
-      succeeded = this.parts.client.isConnected()
+      await this.client.request('write', { sessionId: id, data: '', claimFocus: true })
+      succeeded = this.client.isConnected()
     } finally {
-      this.parts.focusTracker.finishPreparation(id, token, succeeded)
+      this.focusTracker.finishPreparation(id, token, succeeded)
     }
-  }
-
-  /** Tells the pane at the report and on each refused write, so one mounted later learns too. */
-  reportClosedInput(id: string): boolean {
-    const closed = this.parts.sessions.isInputClosed(id)
-    if (closed) {
-      this.parts.events.emitWriteUnavailable({ id, inputClosed: true })
-    }
-    return closed
   }
 
   getPtyAvailability(id: string): boolean | null {
     if (
-      !this.parts.client.isConnected() ||
-      this.parts.recovery.isAwaitingRecovery(id) ||
-      this.parts.sessions.isInputClosed(id)
+      !this.client.isConnected() ||
+      this.sessionsAwaitingDaemonRecovery.has(id) ||
+      this.inputClosedIncarnations.isClosed(id, this.ptyInventory.currentIncarnation(id))
     ) {
       return false
     }
     // Inventory includes retained sessions this host has not attached yet.
-    return this.parts.sessions.active.has(id) || this.parts.sessions.inventory.has(id)
+    return this.activeSessionIds.has(id) || this.ptyInventory.has(id)
   }
 
   write(id: string, data: string): boolean {
     // Remount recovery cannot reopen a live child's retired PTY master; refuse instead of dropping.
-    if (this.reportClosedInput(id)) {
+    if (this.inputClosedIncarnations.isClosed(id, this.ptyInventory.currentIncarnation(id))) {
       return false
     }
     const recoverable = this.prepareWrite(id)
-    const focusInToken = this.parts.focusTracker.observeWrite(id, data)
+    const focusInToken = this.focusTracker.observeWrite(id, data)
     let delivered = false
     try {
       delivered = this.finishWrite(
         id,
-        this.parts.client.notify('write', { sessionId: id, data }),
+        this.client.notify('write', { sessionId: id, data }),
         recoverable
       )
     } finally {
       if (focusInToken) {
-        if (delivered && this.parts.client.isConnected()) {
-          this.parts.focusTracker.markClean(id, focusInToken)
+        if (delivered && this.client.isConnected()) {
+          this.focusTracker.markClean(id, focusInToken)
         } else {
-          this.parts.focusTracker.releaseEpoch(id, focusInToken)
+          this.focusTracker.releaseEpoch(id, focusInToken)
         }
       }
     }
@@ -119,7 +73,7 @@ export class DaemonPtySessionInput {
 
   /** Preserve ambiguous delivery as a settlement: throwing would look like proven refusal and permit replay. */
   async writeWithSettlement(id: string, data: string): Promise<WriteSettlement> {
-    if (this.reportClosedInput(id)) {
+    if (this.inputClosedIncarnations.isClosed(id, this.ptyInventory.currentIncarnation(id))) {
       return writeRefused('provider_refused_write')
     }
     let recoverable: boolean
@@ -132,79 +86,93 @@ export class DaemonPtySessionInput {
       }
       throw error
     }
-    const focusInToken = this.parts.focusTracker.observeWrite(id, data)
+    const focusInToken = this.focusTracker.observeWrite(id, data)
     let settlement: WriteSettlement | undefined
     try {
-      settlement = await this.parts.client.notifyWithSettlement('write', { sessionId: id, data })
+      settlement = await this.client.notifyWithSettlement('write', { sessionId: id, data })
     } finally {
       if (focusInToken) {
-        if (settlement?.outcome === 'accepted' && this.parts.client.isConnected()) {
-          this.parts.focusTracker.markClean(id, focusInToken)
+        if (settlement?.outcome === 'accepted' && this.client.isConnected()) {
+          this.focusTracker.markClean(id, focusInToken)
         } else {
-          this.parts.focusTracker.releaseEpoch(id, focusInToken)
+          this.focusTracker.releaseEpoch(id, focusInToken)
         }
       }
     }
     if (settlement.outcome !== 'accepted' && recoverable) {
-      this.parts.recovery.armWriteRecovery(id)
+      this.armWriteRecovery(id)
     }
     return settlement
   }
 
-  private prepareWrite(id: string): boolean {
-    this.parts.markSessionDirty(id)
+  protected prepareWrite(id: string): boolean {
+    this.markSessionDirty(id)
     // Remount recovery would erase legacy panes that cannot respawn; preserve their readable scrollback.
     const recoverable =
-      this.parts.sessions.active.has(id) &&
-      !this.parts.closure.adoptionClosed &&
-      this.parts.respawn.canRespawn
+      this.activeSessionIds.has(id) && !this.respawnAdoptionClosed && Boolean(this.respawnFn)
     if (
       recoverable &&
-      (this.parts.recovery.isAwaitingRecovery(id) || !this.parts.client.isConnected())
+      (this.sessionsAwaitingDaemonRecovery.has(id) || !this.client.isConnected())
     ) {
-      this.parts.recovery.armWriteRecovery(id)
+      this.sessionsAwaitingDaemonRecovery.add(id)
+      this.reconnectAfterWriteFailure()
       throw new PtyWriteUnavailableError(`Daemon PTY "${id}" is awaiting recovery`)
     }
     return recoverable
   }
 
-  private finishWrite(id: string, delivered: boolean, recoverable: boolean): boolean {
+  protected finishWrite(id: string, delivered: boolean, recoverable: boolean): boolean {
     if (!delivered && recoverable) {
-      this.parts.recovery.armWriteRecovery(id)
+      this.armWriteRecovery(id)
       throw new PtyWriteUnavailableError(`Daemon PTY "${id}" is awaiting recovery`)
     }
     return delivered
   }
 
+  protected armWriteRecovery(id: string): void {
+    this.sessionsAwaitingDaemonRecovery.add(id)
+    this.reconnectAfterWriteFailure()
+  }
+
   resize(id: string, cols: number, rows: number, cell?: PtyCellSize): void {
-    this.parts.markSessionDirty(id)
-    this.parts.client.notify('resize', { sessionId: id, cols, rows, cell })
+    this.markSessionDirty(id)
+    this.client.notify('resize', { sessionId: id, cols, rows, cell })
   }
 
-  async clearBuffer(id: string): Promise<void> {
-    await this.parts.client.request('clearScrollback', { sessionId: id })
-    this.parts.markSessionDirty(id)
-  }
-
-  async resetInputModes(id: string): Promise<void> {
-    await this.parts.client.request('resetInputModes', { sessionId: id })
-    this.parts.markSessionDirty(id)
-  }
-
-  async reportFocusLost(id: string): Promise<void> {
-    const support = focusLossReportSupport(this.parts.client.protocolVersion)
-    if (support === 'unsupported' || (support === 'ask' && this.focusLossReportRejected)) {
+  pauseProducer(id: string): void {
+    if (!this.supportsProducerFlowControl) {
       return
     }
-    this.parts.focusTracker.invalidate(id)
-    try {
-      await this.parts.client.request('reportFocusLost', { sessionId: id })
-    } catch (error) {
-      if (support !== 'ask' || !isUnknownRequestTypeError(error)) {
-        throw error
-      }
-      // A v55 daemon from 1.4.251 predates the request; its replacement is asked again.
-      this.focusLossReportRejected = true
+    this.pausedProducerSessionIds.add(id)
+    this.client.notify('pausePty', { sessionId: id })
+  }
+
+  resumeProducer(id: string): void {
+    this.producerResumesOwedOnReconnect.delete(id)
+    if (!this.supportsProducerFlowControl) {
+      return
     }
+    this.pausedProducerSessionIds.delete(id)
+    this.client.notify('resumePty', { sessionId: id })
+  }
+
+  // Backgrounding is a delivery hint for daemon keep-tail thinning.
+  setPtyBackgrounded(id: string, background: boolean): void {
+    if (!this.supportsProducerFlowControl) {
+      return
+    }
+    // Why: preserved daemons without a sequence-safe, faithful serializer cannot heal a thinned stream.
+    // Why also gate on 2031 (#9993): backgrounding is what hands transient-fact scan
+    // authority to the daemon. A pre-v29 daemon can announce a 2031 subscribe but never
+    // retract it, so a TUI exiting while hidden would strand the subscription and the
+    // next theme flip would inject CSI 997 into its replacement shell. Declining to
+    // background keeps main's scanner — which emits both facts — authoritative.
+    const safeBackground = this.canDelegateBackgroundToDaemon && background
+    if (safeBackground) {
+      this.backgroundedSessionIds.add(id)
+    } else {
+      this.backgroundedSessionIds.delete(id)
+    }
+    this.client.notify('setSessionBackground', { sessionId: id, background: safeBackground })
   }
 }

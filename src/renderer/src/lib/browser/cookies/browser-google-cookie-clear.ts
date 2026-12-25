@@ -114,7 +114,7 @@ export async function confirmAndClearGoogleCookies(
       ),
       description: translate(
         'browser.googleCookieClear.confirmDescription',
-        "You'll be signed out of Google in OrcaVIP's browser for this profile. Other sites stay signed in."
+        "You'll be signed out of Google in Orca's browser for this profile. Other sites stay signed in."
       ),
       confirmLabel: translate('browser.googleCookieClear.clear', 'Clear'),
       cancelLabel: translate('browser.googleCookieClear.cancel', 'Cancel'),
@@ -128,7 +128,7 @@ export async function confirmAndClearGoogleCookies(
     result =
       'local' in target
         ? await window.api.browser.sessionClearGoogleCookies(target.local)
-        : await callRuntimeRpc(
+        : await callRuntimeRpc<GoogleCookieClearResult>(
             { kind: 'environment', environmentId: target.environmentId },
             'browser.profileClearGoogleCookies',
             { profileId: target.profileId, executorRuntimeId: target.executorRuntimeId },

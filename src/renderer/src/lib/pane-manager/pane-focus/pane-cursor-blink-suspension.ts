@@ -28,3 +28,7 @@ export function setTerminalCursorBlinkOption(terminal: Terminal, enabled: boolea
   }
   terminal.options.cursorBlink = enabled
 }
+
+export function isTerminalCursorBlinkSuspended(terminal: Terminal): boolean {
+  return parkedCursorBlink.has(terminal)
+}

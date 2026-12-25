@@ -47,7 +47,7 @@ async function restoreTerminalFitToDesktopWithinDeadline(
     getRemoteRuntimePtyEnvironmentId(ptyId) ?? settings?.activeRuntimeEnvironmentId ?? null
   const pending =
     remoteHandle && environmentId
-      ? callRuntimeRpc(
+      ? callRuntimeRpc<{ restored: boolean }>(
           { kind: 'environment', environmentId },
           'terminal.restoreFit',
           { terminal: remoteHandle },

@@ -9,8 +9,6 @@ import type {
 } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import type { RuntimeMobileSessionTabsSnapshot } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { EDITOR_TAB_UNSAVED_DRAFT_ERROR } from '../../../../shared/workspace-layout/client-views/session-tab-close'
-import { holdsUnsavedText } from '../../../../shared/workspace-session/repeated-editor-files'
 import { editorRowHost } from '../../../../shared/workspace-session/session-tab-file-host'
 import { editorTabFileName } from '../../../../shared/workspace-layout/editor-tabs/editor-tab-file-name'
 import {
@@ -61,7 +59,7 @@ function editorTab(
     title: editorTabFileName(file.relativePath, file.filePath) || 'File',
     filePath: file.filePath,
     relativePath: file.relativePath,
-    isDirty: holdsUnsavedText(file),
+    isDirty: file.dirtyDraftContent !== undefined,
     isActive:
       session.activeTabTypeByWorktree?.[worktreeId] === 'editor' &&
       !!activeFileId &&
@@ -86,7 +84,7 @@ function editorTab(
   return { ...common, type: 'file', language: file.language, mode: 'edit' }
 }
 
-export const HEADLESS_EDITOR_UNSAVED_DRAFT_ERROR = EDITOR_TAB_UNSAVED_DRAFT_ERROR
+export const HEADLESS_EDITOR_UNSAVED_DRAFT_ERROR = 'editor_tab_has_unsaved_draft'
 
 export function buildHeadlessMobileSessionEditorTabs(
   worktreeId: string,
@@ -150,7 +148,7 @@ export function retireHeadlessEditorTab(
   const hasOtherView =
     exactTab !== undefined && hasOtherEditorView(workspace, exactTab.id, exactTab.entityId)
   // No window here can prompt to save, and the draft lives nowhere else.
-  if (!hasOtherView && holdsUnsavedText(file) && !force) {
+  if (!hasOtherView && file.dirtyDraftContent !== undefined && !force) {
     throw new Error(HEADLESS_EDITOR_UNSAVED_DRAFT_ERROR)
   }
   const unifiedTabId = exactTab?.id ?? tab.id

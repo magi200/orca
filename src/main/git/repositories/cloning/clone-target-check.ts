@@ -8,7 +8,6 @@ import type {
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
-  cloneUrlFromGitHubPage,
   deriveCloneOwnerFromUrl,
   deriveValidatedClonePath,
   getSavedProjectPathKeys
@@ -73,11 +72,10 @@ async function suggestFreeFolderName(
 }
 
 export async function checkCloneTarget(
-  requested: CloneTargetArgs,
+  args: CloneTargetArgs,
   findSaved: FindSavedCloneProject,
   hostId: ExecutionHostId
 ): Promise<CloneTargetCheck> {
-  const args = { ...requested, url: cloneUrlFromGitHubPage(requested.url) }
   const clonePath = deriveValidatedClonePath(args)
   const folderName = basename(clonePath)
   const reason = await findCloneTargetConflict(clonePath, args.url, findSaved, hostId)

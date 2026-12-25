@@ -37,7 +37,7 @@ export type AutomationCreateDestinationCheck =
   | { ok: false; notice: AutomationActionNotice }
 
 export type AutomationCreateDestinationInput = {
-  /** False whenever the dialog is closed or is not creating an OrcaVIP automation. */
+  /** False whenever the dialog is closed or is not creating an Orca automation. */
   open: boolean
   catalog: AutomationHostCatalog
   entries: readonly AutomationHostCatalogEntry[]
@@ -144,12 +144,10 @@ export function useAutomationCreateDestination(
         return {
           ok: false,
           notice: {
-            // Language packs written before {{host}} still use {host}.
             message: translate(
               'auto.components.automations.createDestination.stale',
-              '{{host}} changed while this form was open. Choose it again before saving.',
-              { host: revalidated.entry.label }
-            ).replace('{host}', () => revalidated.entry.label),
+              '{host} changed while this form was open. Choose it again before saving.'
+            ).replace('{host}', revalidated.entry.label),
             recovery: 'retry',
             severity: 'owner'
           }

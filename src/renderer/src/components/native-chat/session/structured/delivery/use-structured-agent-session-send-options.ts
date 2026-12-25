@@ -10,7 +10,7 @@ import {
 } from '../../../../../../../shared/agent-session/options/view/structured-agent-session-option-view'
 import { getStructuredAgentSessionLaunchSelection } from '@/lib/agent-session/launch/structured-agent-session-launch-options'
 import type { StructuredAgentSessionLaunchView } from '../../../host-access/use-native-chat-provisional-launch'
-import type { useStructuredAgentSessionOptions } from '../../options/structured/use-structured-agent-session-options'
+import type { useStructuredAgentSessionOptionState } from '../../options/structured/use-structured-agent-session-option-state'
 
 /** What each send carries to a host that takes it: the chat's own model and effort, picks over them. */
 export function useStructuredAgentSessionSendOptions(
@@ -20,10 +20,13 @@ export function useStructuredAgentSessionSendOptions(
     target: RuntimeClientTarget
     launch?: StructuredAgentSessionLaunchView
   },
-  source: ReturnType<typeof useStructuredAgentSessionOptions>['sendSource']
+  source: Pick<
+    ReturnType<typeof useStructuredAgentSessionOptionState>,
+    'optionStateRef' | 'optionView' | 'takesSendOptions' | 'takesSelection'
+  >
 ): () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection' | 'optionsAgent'> {
   const { sessionId, agent, target, launch } = args
-  const { optionStateRef, optionView, takesSendOptions, takesSelection, publishedPick } = source
+  const { optionStateRef, optionView, takesSendOptions, takesSelection } = source
   const remoteSwitchSupported =
     useStructuredAgentSessionHostCapabilityState(
       target.kind === 'local' ? null : target,
@@ -43,10 +46,7 @@ export function useStructuredAgentSessionSendOptions(
         : undefined
     const matchingLaunch = launch && (!launch.agent || launch.agent === agent) ? launch : undefined
     const seed = selection?.seed ?? matchingLaunch?.seedOptions
-    const explicit =
-      selection?.explicit ??
-      matchingLaunch?.explicitOptions ??
-      (takesSelection ? undefined : publishedPick)
+    const explicit = selection?.explicit ?? matchingLaunch?.explicitOptions
     // A pick on its way resolves as the picker shows it.
     const view = optionView(optionStateRef.current, seed, explicit)
     const optionsAgent = takesOptionsAgent && isStructuredAgentId(agent) ? agent : undefined
@@ -70,7 +70,6 @@ export function useStructuredAgentSessionSendOptions(
     launch,
     optionStateRef,
     optionView,
-    publishedPick,
     sessionId,
     takesOptionsAgent,
     takesSendOptions,

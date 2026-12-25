@@ -7,7 +7,7 @@ import type {
   RuntimePtyWorktreeRecord
 } from '../records/runtime-terminal-state-records'
 
-import { botGroupOfRoomMailAddress } from '../../../../shared/bots/groups/bot-group-room-mail'
+import { botGroupOfRoomMailAddress } from '../../../../shared/bots/bot-group-room-mail'
 import { questionAnswerWaitPrefix } from '../../orchestration/mailbox/questions/question-answer-delivery'
 import { EMPTY_TAIL_LINE_RING, EMPTY_TRANSCRIPT_LINE_RING } from '../output/tail/terminal-line-ring'
 import { readTerminalTailPreview } from '../output/tail/terminal-tail-state'
@@ -66,7 +66,7 @@ export abstract class OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
           this.terminalIdentity.setPtyConnected(pty, true)
           pty.disconnectedAt = null
           this.markPtyLivenessLive(ptyId)
-          void this.ptyForegroundAgent.refresh(ptyId)
+          this.refreshPtyForegroundAgent(ptyId)
         }
       } else if (pty && !this.leafExistsForPty(ptyId)) {
         this.terminalIdentity.setPtyConnected(pty, false)
@@ -121,44 +121,52 @@ export abstract class OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
     const pty = this.ptysById.get(ptyId)
     // Remote disconnect is unverifiable; its host-owned status survives until certified exit.
     const processDeathCertified =
-      pty?.connectionId === null || this.getPtyLivenessVerdict(ptyId)?.status === 'exited'
+      pty?.connectionId === null ||
+      this.ptyLivenessVerdictByPtyId.get(ptyId)?.verdict.status === 'exited'
     if (processDeathCertified) {
-      this.agentStatusPublisher.clearLiveFacet(ptyId)
+      this.clearLiveProgramStatusFacet(ptyId)
       this.reconcileAgentStatusForEndedProcessFn?.(this.collectAgentStatusPaneKeysForPty(ptyId))
       void this.windowsAntigravityPromptFiles.discardForPty(ptyId)
     }
     this.advancePtyLifecycleGeneration(ptyId)
-    this.antigravityPaneMoves.forget(ptyId)
-    this.pairedRendererTerminals.setOwned(ptyId, false)
+    this.forgetAgyInvocation(ptyId)
+    this.pairedRendererSessionOwnedPtyIds.delete(ptyId)
     this.terminalIdentity.removePty(ptyId)
-    this.providerTerminalHandles.forgetReplacementFence(ptyId)
-    this.recentPtyOutputs.forget(ptyId)
+    this.pendingPtyHandleReplacementFences.delete(ptyId)
+    this.recentPtyOutputById.delete(ptyId)
     this.launchComposerReadyByPtyId.delete(ptyId)
     this.setupCompletionTokenByPtyId.delete(ptyId)
-    this.waitBlockedChecks.forget(ptyId)
+    this.clearWaitBlockedCheckState(ptyId)
     this.trustDialogStatus.forget(ptyId)
-    this.outputSequences.forget(ptyId)
+    this.ptyOutputSequenceById.delete(ptyId)
+    this.providerSequenceInitializedPtys.delete(ptyId)
+    this.providerSequenceOffsetByPtyId.delete(ptyId)
+    this.providerSequenceEndpointLossesByPtyId.delete(ptyId)
+    this.reattachedProviderSequenceByPtyId.delete(ptyId)
     this.providerSnapshotPreferredPtys.delete(ptyId)
     this.providerModeTrackersByPtyId.delete(ptyId)
-    this.providerBuffers.forget(ptyId)
+    this.providerModeSnapshotScansByPtyId.delete(ptyId)
+    this.providerBufferAcquisitionsByPtyId.delete(ptyId)
     this.forgetProviderVisibleState(ptyId)
     this.agentStatusOscProcessorsByPtyId.delete(ptyId)
-    this.agentStatusPublisher.forgetLiveFacet(ptyId)
+    this.liveProgramStatusFacetPtyIds.delete(ptyId)
     this.terminalSpawnCommandsByPtyId.delete(ptyId)
     this.terminalRunFacts.delete(ptyId)
     this.disposePtyTitleTracker(ptyId)
-    this.terminalHandleRetirement.retireIncarnation(ptyId)
+    this.invalidatePtyIncarnationHandle(ptyId)
     this.terminalWaiters.rejectPty(ptyId, 'terminal_handle_stale')
     this.oscTitleScanTailByPtyId.delete(ptyId)
-    this.escapeTails.clear(ptyId)
-    this.terminalCwds.forget(ptyId)
+    this.clearPtyEscapeTail(ptyId)
+    this.osc7ScanTailByPtyId.delete(ptyId)
+    this.terminalCwdByPtyId.delete(ptyId)
+    this.terminalFileUriHostnameByPtyId.delete(ptyId)
     this.wslDistroByPtyId.delete(ptyId)
     this.orchestrationMailboxNotifications.forgetReleasedPointerPty(ptyId)
     this.retireTerminalTurnStop(ptyId)
     const handle = this.handleByPtyId.get(ptyId)
     if (handle) {
       this.terminalIdentity.unbindPty(ptyId)
-      if (this.terminalHandleRetirement.hasMovedOnFrom(handle, ptyId)) {
+      if (this.handlesMovedOnFrom(handle, ptyId)) {
         return
       }
       // Pruning can bypass onPtyExit; release leader teams here too.
@@ -169,6 +177,21 @@ export abstract class OrcaRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
         this.terminalIdentity.removeHandle(handle)
       }
     }
+  }
+
+  /** Whether another process now holds this handle, which a stopped process only aliases. */
+  protected handlesMovedOnFrom(handle: string, ptyId: string): boolean {
+    const current = this.handles.get(handle)?.ptyId
+    return !!current && current !== ptyId
+  }
+
+  /** A stopped process still aliasing the handle its successor took over answers to that handle. */
+  protected answersToSuccessor(pty: RuntimePtyWorktreeRecord, handle: string): boolean {
+    return (
+      !pty.connected &&
+      this.handleByPtyId.get(pty.ptyId) === handle &&
+      this.handlesMovedOnFrom(handle, pty.ptyId)
+    )
   }
 
   protected leafExistsForPty(ptyId: string): boolean {

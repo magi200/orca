@@ -167,7 +167,7 @@ export async function launchOrcadAndAwaitReadiness(
       spec,
       launchDetach,
       (await target.conn.orcadLaunchEnv?.({ fullVersion: spec.fullVersion })) ?? [],
-      { ...authSock.options, setAsideLeftovers: target.conn.orcadSetAsideLeftovers }
+      authSock.options
     )
     let launchOutput: string
     try {

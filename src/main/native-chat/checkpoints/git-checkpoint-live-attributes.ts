@@ -1,5 +1,6 @@
 import {
   canonicalGitAttributesIndexPath,
+  isAbsentFsError,
   statIfPresent,
   type WorktreeRootBounds
 } from './git-checkpoint-attributes-guard'
@@ -20,7 +21,6 @@ import {
   readLiveIndexGitAttributes
 } from './git-checkpoint-lfs-filters'
 import { resolveContainedHostTarget } from './git-checkpoint-path-containment'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 export { isEffectiveGitAttributesPath } from './git-checkpoint-attributes-guard'
 
 function ancestorGitAttributesPaths(cwdPrefix: string): string[] {
@@ -196,7 +196,7 @@ export function createLiveGitAttributesTracker(input: {
         try {
           await assertParentContainedInRoot(resolved.hostBaseDir, resolved.hostPath)
         } catch (error) {
-          if (isOutsideRootError(error) || isDefinitiveAbsence(error)) {
+          if (isOutsideRootError(error) || isAbsentFsError(error)) {
             isRegularFile = false
           } else {
             throw error

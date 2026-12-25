@@ -1,7 +1,5 @@
-import type { AgentPaneRestarts, RunningAgentPanes } from './running-agent-panes'
-import type { ClaudeRunningPaneMoves } from './claude-running-pane-account-move'
-import type { ClaudeRateLimitAccountsState } from '../../../../shared/agent-accounts/managed-account-types'
-import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import { access } from 'node:fs/promises'
+import { OrcaRuntimeWithAntigravityRunningPaneAccountMove } from './antigravity-running-pane-account-move'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
 import {
   isResumableTuiAgent,
@@ -10,13 +8,13 @@ import {
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { normalizeMcpAgentId } from '../../../../shared/mcp-servers/mcp-servers'
+import { readAgentPaneForeground } from './agent-pane-foreground-read'
 import { isShellProcess } from '../../../../shared/agent-status/process/shell-process-detection'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import { terminalMcpPanes } from '../../../mcp-servers/terminal/terminal-mcp-panes'
 import type { TerminalMcpPaneLaunch } from '../../../mcp-servers/terminal/terminal-mcp-launch'
 import {
   isBusyAgentStatusRow,
-  isTranscriptAccessible,
   mcpTerminalAgent,
   mcpRestartClaudeResumeFolder,
   sessionHolderKey,
@@ -28,29 +26,14 @@ const STALE_CHECKS_AT_ONCE = 2
 // Each restart stops one terminal and starts its replacement; a few at a time keeps the host responsive.
 const RESTARTS_AT_ONCE = 3
 
-export type McpStaleTerminalsHost = {
-  getSettings(): ReturnType<RuntimeStore['getSettings']> | undefined
-  readClaudeAccounts(): Promise<ClaudeRateLimitAccountsState | undefined>
-  claudeRestartNoteOf(
-    pty: RuntimePtyWorktreeRecord
-  ): ReturnType<ClaudeRunningPaneMoves['restartNoteOf']>
-  wslDistroOf(ptyId: string): string | null | undefined
-}
-
 /** This host's own agent terminals still on an older MCP server list than the host's now, and
  *  restarting them in place, their conversation resumed. Chats pick a change up on their next turn. */
-export class McpStaleTerminals {
-  constructor(
-    private readonly panes: RunningAgentPanes,
-    private readonly restarts: AgentPaneRestarts,
-    private readonly host: McpStaleTerminalsHost
-  ) {}
-
-  private async listStale(): Promise<StaleTerminal[]> {
+export abstract class OrcaRuntimeWithMcpStaleTerminals extends OrcaRuntimeWithAntigravityRunningPaneAccountMove {
+  private async staleMcpTerminals(): Promise<StaleTerminal[]> {
     const live: { pty: RuntimePtyWorktreeRecord; pane: TerminalMcpPaneLaunch }[] = []
     const exited: string[] = []
     for (const [ptyId, pane] of await terminalMcpPanes.all()) {
-      const pty = this.panes.ptys.get(ptyId)
+      const pty = this.ptysById.get(ptyId)
       if (pty?.launchEvidence?.kind === 'gone') {
         exited.push(ptyId)
         continue
@@ -86,12 +69,12 @@ export class McpStaleTerminals {
         const index = nextCheckIndex++
         const entry = changed[index]!
         // After a main restart its launch evidence is unknown: a shell in front says the agent exited.
-        if (await this.shellInFront(entry.pty)) {
+        if (await this.mcpTerminalShellInFront(entry.pty)) {
           continue
         }
         const agent = mcpTerminalAgent(entry.pty, entry.pane)
-        const session = agent ? await this.sessionOf(entry.pty, entry.pane, agent) : null
-        slots[index] = { ...entry, session, busy: this.isBusy(entry.pty) }
+        const session = agent ? await this.mcpTerminalSession(entry.pty, entry.pane, agent) : null
+        slots[index] = { ...entry, session, busy: this.isMcpTerminalBusy(entry.pty) }
       }
     }
     await Promise.all(
@@ -109,9 +92,9 @@ export class McpStaleTerminals {
       restartable:
         !entry.busy &&
         entry.session !== null &&
-        !this.panes.isAgentTeamsLead(entry.pty.ptyId) &&
+        !this.isAgentTeamsLead(entry.pty.ptyId) &&
         (holders.get(sessionHolderKey(entry.session))?.size ?? 0) <= 1 &&
-        this.restarts.refusalBeforeStop(entry.pty) === null
+        this.restartRefusalBeforeStop(entry.pty) === null
     }))
   }
 
@@ -124,7 +107,7 @@ export class McpStaleTerminals {
   /** Every live local pane holding a provider session, so up-to-date panes block duplicate restarts. */
   private liveSessionHolders(): Map<string, Set<string>> {
     const holders = new Map<string, Set<string>>()
-    for (const pty of this.panes.ptys.values()) {
+    for (const pty of this.ptysById.values()) {
       if (
         !pty.connected ||
         pty.connectionId !== null ||
@@ -133,18 +116,19 @@ export class McpStaleTerminals {
       ) {
         continue
       }
-      const recorded = this.panes.paneKeyOf(pty)
+      const recorded = this.paneOfPty(pty).paneKey
       if (!recorded) {
         continue
       }
-      for (const row of this.panes.statusRowsOf(recorded)) {
+      for (const row of this.getAgentStatusRowsForPane(recorded)) {
         const session = normalizeAgentProviderSession(row.providerSession)
         const agent = row.agentType ?? pty.launchAgent
         if (session && agent) {
           this.addSessionHolder(holders, `${normalizeMcpAgentId(agent)}\0${session.id}`, pty.ptyId)
         }
       }
-      const saved = this.panes.savedSessionOf(pty, recorded)
+      const saved = this.getWorkspaceSessionForWorktree(pty.worktreeId)
+        ?.sleepingAgentSessionsByPaneKey?.[recorded]
       const savedSession = normalizeAgentProviderSession(saved?.providerSession)
       if (saved && savedSession) {
         this.addSessionHolder(
@@ -157,12 +141,22 @@ export class McpStaleTerminals {
     return holders
   }
 
-  private isBusy(pty: RuntimePtyWorktreeRecord): boolean {
-    const recorded = this.panes.paneKeyOf(pty)
+  private isMcpTerminalBusy(pty: RuntimePtyWorktreeRecord): boolean {
+    const recorded = this.paneOfPty(pty).paneKey
     if (!recorded) {
       return false
     }
-    return this.panes.statusRowsOf(recorded).some(isBusyAgentStatusRow)
+    return this.getAgentStatusRowsForPane(recorded).some(isBusyAgentStatusRow)
+  }
+
+  /** `pty`'s restart note, after claudePaneOf drops one its hook row replaced. */
+  private currentClaudeRestartNote(pty: RuntimePtyWorktreeRecord) {
+    return this.claudePaneOf(pty) ? this.restartedClaudePanes.get(pty.ptyId) : undefined
+  }
+
+  private isAgentTeamsLead(ptyId: string): boolean {
+    const handle = this.handleByPtyId.get(ptyId)
+    return handle !== undefined && this.claudeAgentTeams.holdsHandle(handle)
   }
 
   /**
@@ -171,43 +165,66 @@ export class McpStaleTerminals {
    * The cached name of a running agent can be its binary's (a version number), so whether the
    * agent itself is in front is read afresh only when a restart is about to stop it.
    */
-  private async shellInFront(pty: RuntimePtyWorktreeRecord): Promise<boolean> {
-    const name = await this.panes.foregroundName(pty.ptyId)
+  private async mcpTerminalShellInFront(pty: RuntimePtyWorktreeRecord): Promise<boolean> {
+    const name = await this.ptyController?.getForegroundProcess(pty.ptyId).catch(() => null)
     return !!name && isShellProcess(name.replace(/^-/, ''))
   }
 
   /** Whether the pane's foreground process is the agent it launched, read afresh; unchecked when unreadable. */
-  private async agentRunning(
+  private async mcpTerminalAgentRunning(
     pty: RuntimePtyWorktreeRecord,
     agent: TuiAgent | null
   ): Promise<boolean | 'unchecked'> {
     if (!agent) {
       return 'unchecked'
     }
-    const running = await this.panes.readForeground(pty.ptyId, agent)
+    const running = await readAgentPaneForeground(this.ptyController, pty.ptyId, agent)
     // An Agent Teams lead's restart would orphan its teammates: counted, never restarted.
     return running === 'team' ? 'unchecked' : running
   }
 
-  private async sessionOf(
+  private async isTranscriptAccessible(
+    pty: RuntimePtyWorktreeRecord,
+    pane: TerminalMcpPaneLaunch,
+    transcriptPath: string
+  ): Promise<boolean> {
+    const wslDistro =
+      (this.wslDistroByPtyId.get(pty.ptyId) ?? pty.wslDistro ?? pane.wslDistro)?.trim() || null
+    const isWsl = Boolean(pty.isWsl || pane.wsl || wslDistro)
+    if (!isWsl) {
+      return access(transcriptPath).then(
+        () => true,
+        () => false
+      )
+    }
+    if (!wslDistro) {
+      return false
+    }
+    const { toHostReadableTranscriptPath } =
+      await import('../../../native-chat/transcript-discovery/host-readable-transcript-path')
+    return (
+      (await toHostReadableTranscriptPath(transcriptPath, { wslDistro }).catch(() => null)) !== null
+    )
+  }
+
+  private async mcpTerminalSession(
     pty: RuntimePtyWorktreeRecord,
     pane: TerminalMcpPaneLaunch,
     agent: TuiAgent | null
   ): Promise<StaleTerminal['session']> {
-    const recorded = this.panes.paneKeyOf(pty)
+    const recorded = this.paneOfPty(pty).paneKey
     if (!agent || !isResumableTuiAgent(agent) || !recorded) {
       return null
     }
     const canonicalAgent = normalizeMcpAgentId(agent)
-    const row = this.panes
-      .statusRowsOf(recorded)
-      .find(
-        (candidate) =>
-          candidate.agentType === agent ||
-          (candidate.agentType !== undefined &&
-            normalizeMcpAgentId(candidate.agentType) === canonicalAgent)
-      )
-    const saved = this.panes.savedSessionOf(pty, recorded)
+    const row = this.getAgentStatusRowsForPane(recorded).find(
+      (candidate) =>
+        candidate.agentType === agent ||
+        (candidate.agentType !== undefined &&
+          normalizeMcpAgentId(candidate.agentType) === canonicalAgent)
+    )
+    const saved = this.getWorkspaceSessionForWorktree(pty.worktreeId)
+      ?.sleepingAgentSessionsByPaneKey?.[recorded]
     const providerSession =
       normalizeAgentProviderSession(row?.providerSession) ??
       normalizeAgentProviderSession(
@@ -220,10 +237,7 @@ export class McpStaleTerminals {
     }
     // A conversation with no message yet has no transcript, and a resume of it finds nothing.
     const { transcriptPath } = providerSession
-    if (
-      transcriptPath &&
-      !(await isTranscriptAccessible(pty, pane, transcriptPath, this.host.wslDistroOf(pty.ptyId)))
-    ) {
+    if (transcriptPath && !(await this.isTranscriptAccessible(pty, pane, transcriptPath))) {
       return null
     }
     const resumeAgent =
@@ -234,9 +248,9 @@ export class McpStaleTerminals {
   }
 
   /** mcpServers.sessions.stale: how many terminals still use an older list, how many idle ones
-   *  OrcaVIP can restart in place, and how many are currently busy. */
-  async count(): Promise<{ count: number; restartable: number; busy: number }> {
-    const stale = await this.listStale()
+   *  Orca can restart in place, and how many are currently busy. */
+  async countMcpStaleTerminals(): Promise<{ count: number; restartable: number; busy: number }> {
+    const stale = await this.staleMcpTerminals()
     return {
       count: stale.length,
       restartable: stale.filter((entry) => entry.restartable).length,
@@ -246,8 +260,8 @@ export class McpStaleTerminals {
 
   /** mcpServers.sessions.restart: restarts every idle stale terminal whose conversation it can
    *  resume; busy terminals, the rest, and any whose restart was refused, are skipped. */
-  async restartIdle(): Promise<{ restarted: number; skipped: number }> {
-    const stale = await this.listStale()
+  async restartMcpStaleTerminals(): Promise<{ restarted: number; skipped: number }> {
+    const stale = await this.staleMcpTerminals()
     const queue = stale.filter((entry) => entry.restartable && entry.session)
     const claudeSession = ({ session }: StaleTerminal) =>
       session?.agent === 'claude' ? session.providerSession : undefined
@@ -256,8 +270,8 @@ export class McpStaleTerminals {
     const claudeFolders =
       process.platform !== 'win32' &&
       queue.some(claudeSession) &&
-      this.host.getSettings()?.claudeManagedAccounts?.length
-        ? await this.host.readClaudeAccounts().catch((error: unknown) => {
+      this.store?.getSettings().claudeManagedAccounts?.length
+        ? await this.accounts.readClaudeAccountsAsync().catch((error: unknown) => {
             // Each pane then resumes on the selected account.
             console.warn('[mcp-servers] could not read Claude accounts for a restart', error)
             return undefined
@@ -268,34 +282,34 @@ export class McpStaleTerminals {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const { pty, pane, session } = next
         const claudeProviderSession = claudeSession(next)
-        const settings = this.host.getSettings()
+        const settings = this.store?.getSettings()
         const claudeResumeFolder =
           claudeProviderSession && claudeFolders && settings
             ? mcpRestartClaudeResumeFolder(
                 claudeProviderSession,
-                this.host.claudeRestartNoteOf(pty),
+                this.currentClaudeRestartNote(pty),
                 claudeFolders,
                 settings
               )
             : undefined
         // Last before the stop: earlier restarts take seconds, in which this pane's agent can start
         // working, exit, form an Agent Team, move to another conversation, or the list can change back.
-        const result = await this.restarts.restart(
+        const result = await this.restartAgentPaneInPlace(
           pty.ptyId,
           { ...session!, ...(claudeResumeFolder && { claudeResumeFolder }) },
           async () => {
-            const current = this.panes.ptys.get(pty.ptyId)
+            const current = this.ptysById.get(pty.ptyId)
             const agent = current ? mcpTerminalAgent(current, pane) : null
             if (
               !current?.connected ||
               current.launchEvidence?.kind === 'gone' ||
-              this.panes.isAgentTeamsLead(current.ptyId) ||
-              this.isBusy(current) ||
-              (await this.agentRunning(current, agent)) !== true
+              this.isAgentTeamsLead(current.ptyId) ||
+              this.isMcpTerminalBusy(current) ||
+              (await this.mcpTerminalAgentRunning(current, agent)) !== true
             ) {
               return false
             }
-            const live = await this.sessionOf(current, pane, agent)
+            const live = await this.mcpTerminalSession(current, pane, agent)
             // An unreadable list gives no replacement config, so the agent keeps running as it is.
             const { currentTerminalMcpFingerprints } =
               await import('../../../mcp-servers/terminal/terminal-mcp-launch')
@@ -309,8 +323,8 @@ export class McpStaleTerminals {
           // Sync guard after the final await (including liveElsewhere) right before stopAndWait.
           (current) =>
             current.launchEvidence?.kind !== 'gone' &&
-            !this.panes.isAgentTeamsLead(current.ptyId) &&
-            !this.isBusy(current)
+            !this.isAgentTeamsLead(current.ptyId) &&
+            !this.isMcpTerminalBusy(current)
         )
         if (result.ok) {
           restarted += 1

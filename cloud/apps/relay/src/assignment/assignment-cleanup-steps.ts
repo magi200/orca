@@ -18,7 +18,7 @@ export type AssignmentCleanupStore = {
 
 function assignmentCleanupSteps(
   assignments: AssignmentCleanupStore
-): readonly (readonly [string, () => Promise<unknown>])[] {
+): ReadonlyArray<readonly [string, () => Promise<unknown>]> {
   return [
     ['refresh-regional-rehome-leases', () => assignments.refreshRegionalRehomeLeases()],
     ['complete-ready-evacuations', () => assignments.completeReadyEvacuations()],

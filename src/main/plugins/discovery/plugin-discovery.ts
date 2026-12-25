@@ -25,7 +25,6 @@ import {
   hasDeclarativePluginContributions,
   requiresPluginContentApproval
 } from '../../../shared/plugins/approval/plugin-consent-fingerprint'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { validateDeclaredPluginArtifacts } from '../artifacts/plugin-artifact-validation'
 import { validatePluginFontArtifacts } from '../media/plugin-font-files'
 import { readPluginManifestText } from '../artifacts/plugin-manifest-file'
@@ -116,7 +115,7 @@ async function readManifestDir(
   } catch (error) {
     return {
       rootDir,
-      error: `invalid JSON in ${PLUGIN_MANIFEST_FILENAME}: ${errorMessage(error)}`,
+      error: `invalid JSON in ${PLUGIN_MANIFEST_FILENAME}: ${error instanceof Error ? error.message : String(error)}`,
       isDev
     }
   }
@@ -137,7 +136,7 @@ async function readManifestDir(
     return {
       pluginKey,
       rootDir,
-      error: `requires OrcaVIP ${manifest.engines.orca} (this is ${hostVersion})`,
+      error: `requires Orca ${manifest.engines.orca} (this is ${hostVersion})`,
       isDev
     }
   }
@@ -145,7 +144,12 @@ async function readManifestDir(
     allowCaseMismatch: !isDev
   })
   if (!artifacts.ok) {
-    return { pluginKey, rootDir, error: `invalid declared artifact: ${artifacts.error}`, isDev }
+    return {
+      pluginKey,
+      rootDir,
+      error: `invalid declared artifact: ${artifacts.error}`,
+      isDev
+    }
   }
   // Why dev only: install already ran this on installed trees, which never change in place.
   const fonts = isDev ? await validatePluginFontArtifacts(rootDir, manifest) : { ok: true as const }

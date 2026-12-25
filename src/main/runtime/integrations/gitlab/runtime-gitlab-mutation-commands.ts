@@ -172,8 +172,7 @@ export class RuntimeGitLabMutationCommands {
     repoSelector: string,
     iid: number,
     method?: 'merge' | 'squash' | 'rebase',
-    projectRef?: GitLabProjectRef | null,
-    expectedHeadSha?: string | null
+    projectRef?: GitLabProjectRef | null
   ) {
     const repo = await this.deps.resolveRepo(repoSelector)
     return mergeMR(
@@ -183,7 +182,6 @@ export class RuntimeGitLabMutationCommands {
       repo.issueSourcePreference,
       getRepoRoutingConnectionId(repo),
       projectRef,
-      expectedHeadSha,
       ...this.deps.getLocalGitArgs(repo)
     )
   }

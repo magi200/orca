@@ -77,7 +77,6 @@ const snapshotSchema = z.object({
       })
     )
     .optional(),
-  closedTerminalSurfaces: z.array(z.object({ parentTabId: identity })).optional(),
   tabs: z.array(z.union([terminalRows, otherRow]))
 })
 

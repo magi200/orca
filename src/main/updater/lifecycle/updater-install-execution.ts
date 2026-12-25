@@ -18,7 +18,6 @@ import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { requestServeUpdateHandoff, failServeUpdateHandoff } from '../serve-update-handoff'
 import { UpdaterMacInstallPreflight } from '../mac-install/updater-mac-install-preflight'
 import { MAC_DEFERRED_STAGING_TIMEOUT_MS, type UpdateInstallTrigger } from './updater-state'
-import { getPreCommitInstallFailure, withInstallFailureCause } from './install-failure-message'
 import { requiresTeamRelease } from '../releases/updater-release-policy'
 
 export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight {
@@ -83,7 +82,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     if (!canProceed()) {
       return
     }
-    this.checkAttempts.finish()
+    this.finishActiveUpdateCheckAttempt()
     this.clearBackgroundCheckLaunchPending()
     this.quitAndInstallInProgress = true
 
@@ -192,7 +191,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
             this.sendInstallFailureStatus({
               state: 'error',
               message:
-                'macOS has not finished preparing the update. OrcaVIP keeps serving and installs it once ready; restart the OrcaVIP service if it never does.',
+                'macOS has not finished preparing the update. Orca keeps serving and installs it once ready; restart the Orca service if it never does.',
               ...(pendingVersion ? { version: pendingVersion } : {}),
               retryable: false
             })
@@ -233,7 +232,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
           version: pendingVersion,
           ...(this.canInstallOnNormalQuit(pendingVersion) ? { installOnQuit: true } : {}),
           retryAction: 'install',
-          message: withInstallFailureCause('Could not prepare the session for restart.', error)
+          message: this.withInstallFailureCause('Could not prepare the session for restart.', error)
         })
         return
       }
@@ -241,7 +240,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         state: 'error',
         // A synchronous throw carries the same installer text the 'error' event would have.
         ...(quitAndInstallNativeInvokedBeforeReset
-          ? getPreCommitInstallFailure(error)
+          ? this.getPreCommitInstallFailure(error)
           : updaterCodedMessage('restartToInstallFailedMac'))
       })
     }
@@ -328,7 +327,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         message: 'Update install could not start; recovered app state'
       }
     )
-    this.sendInstallFailureStatus({ state: 'error', ...getPreCommitInstallFailure(error) })
+    this.sendInstallFailureStatus({ state: 'error', ...this.getPreCommitInstallFailure(error) })
     return true
   }
 }

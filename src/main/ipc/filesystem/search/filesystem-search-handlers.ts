@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { listQuickOpenFiles } from './filesystem-list-files'
 import {
@@ -8,7 +9,7 @@ import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 
 export function registerFilesystemSearchHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   const { store } = context
   const { listFilesCancellations } = context

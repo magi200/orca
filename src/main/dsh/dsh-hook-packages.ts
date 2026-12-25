@@ -4,22 +4,20 @@ import type { SFTPWrapper } from 'ssh2'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { openDirectory } from '../../shared/open-directory'
 import {
+  openLocalRegularFile,
+  readLocalFileBounded
+} from '../filesystem/local-file-io/local-regular-file-read'
+import {
   isNoEntryError,
   readdir as readdirRemote
 } from '../agent-hooks/installation/remote/hook-sftp-operations'
 import { readTextFileRemote } from '../agent-hooks/installation/remote/hook-text-files-remote'
-import { dshInstallationsLackPackages } from './dsh-installation-packages'
-import {
-  parseManifest,
-  readLocalManifest,
-  type ManifestRead,
-  type PackageManifest
-} from './dsh-package-manifest'
 
 const MAX_DSH_PROFILES = 64
 const MAX_DSH_PROFILE_DIR_ENTRIES = 256
+const MAX_DSH_MANIFEST_BYTES = 256 * 1024
 
-/** The package OrcaVIP's patch row names; DSH imports it from each profile. */
+/** The package Orca's patch row names; DSH imports it from each profile. */
 export const DSH_HOOK_EXECUTOR_PACKAGE = '@deepseek-ai/dsh-hooks-claude-code'
 
 /** The DSH engine ships every executor peer except the hook protocol, so profiles must carry both. */
@@ -30,6 +28,13 @@ const DSH_ENGINE_PEER_PACKAGES = [
   '@deepseek-ai/dsh-llm',
   '@deepseek-ai/dsh-session'
 ] as const
+
+type PackageManifest = {
+  version?: unknown
+  engines?: Record<string, unknown>
+  peerDependencies?: Record<string, unknown>
+  dependencies?: Record<string, unknown>
+}
 
 /** Matches DSH's plugin loader semver semantics (`includePrerelease: true`) without importing plugin code. */
 export function isDshVersionCompatibleWithRange(runtimeVersion: string, range: string): boolean {
@@ -44,39 +49,59 @@ export function isDshVersionCompatibleWithRange(runtimeVersion: string, range: s
   return semver.satisfies(validRuntime, trimmed, { includePrerelease: true })
 }
 
-type DshProfileCheck = {
-  profileDir: string
-  problems: string[]
-  engineVersion: string | null
-  /** A hook package is proven absent, not merely unreadable or outside a version range. */
-  lacksPackage: boolean
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-export type DshHookPackagesCheck = {
-  /** Null when every DSH profile can load the row, or when DSH has not created a profile yet. */
-  detail: string | null
-  /** True only when a complete check proves that neither a profile nor DSH itself carries the packages. */
-  noProfileCanLoad: boolean
-}
+type BrokenDshProfile = { profileDir: string; problems: string[]; engineVersion: string | null }
 
-async function readRemoteManifest(sftp: SFTPWrapper, filePath: string): Promise<ManifestRead> {
+function parseManifest(text: string | null): PackageManifest | null {
+  if (!text || Buffer.byteLength(text, 'utf8') > MAX_DSH_MANIFEST_BYTES) {
+    return null
+  }
   try {
-    const text = await readTextFileRemote(sftp, filePath)
-    return text === null ? 'absent' : parseManifest(text)
+    const parsed: unknown = JSON.parse(text)
+    if (!isRecord(parsed)) {
+      return null
+    }
+    return {
+      version: parsed.version,
+      engines: isRecord(parsed.engines) ? parsed.engines : undefined,
+      peerDependencies: isRecord(parsed.peerDependencies) ? parsed.peerDependencies : undefined,
+      dependencies: isRecord(parsed.dependencies) ? parsed.dependencies : undefined
+    }
   } catch {
-    return 'unreadable'
+    return null
+  }
+}
+
+async function readLocalManifest(filePath: string): Promise<PackageManifest | null> {
+  const opened = await openLocalRegularFile(filePath).catch(() => null)
+  if (!opened) {
+    return null
+  }
+  try {
+    if (opened.stats.size > MAX_DSH_MANIFEST_BYTES) {
+      return null
+    }
+    const buffer = await readLocalFileBounded(
+      opened.handle,
+      MAX_DSH_MANIFEST_BYTES,
+      opened.stats.size
+    )
+    return parseManifest(buffer.toString('utf8'))
+  } catch {
+    return null
+  } finally {
+    await opened.handle.close().catch(() => undefined)
   }
 }
 
 function resolveProfileEngineVersion(
   profileManifest: PackageManifest,
-  agentManifest: ManifestRead
+  agentManifest: PackageManifest | null
 ): string | null {
-  if (
-    typeof agentManifest === 'object' &&
-    typeof agentManifest.version === 'string' &&
-    agentManifest.version.trim()
-  ) {
+  if (typeof agentManifest?.version === 'string' && agentManifest.version.trim()) {
     return agentManifest.version.trim()
   }
   const deps = profileManifest.dependencies
@@ -127,54 +152,17 @@ export function describeIncompatibleDshHookPackage(
   return null
 }
 
-/** Null when the directory holds no profile manifest. */
-async function checkProfile(
-  profilesDir: string,
-  profileName: string,
-  joinPath: (...parts: string[]) => string,
-  readManifest: (filePath: string) => Promise<ManifestRead>
-): Promise<DshProfileCheck | 'unreadable' | null> {
-  const profileDir = joinPath(profilesDir, profileName)
-  const profileManifest = await readManifest(joinPath(profileDir, 'package.json'))
-  if (typeof profileManifest === 'string') {
-    return profileManifest === 'absent' ? null : profileManifest
-  }
-  const [engineManifest, ...hookManifests] = await Promise.all([
-    readManifest(joinPath(profileDir, 'node_modules', '@deepseek-ai', 'dsh-agent', 'package.json')),
-    ...DSH_HOOK_PACKAGES.map(async (pkg) => {
-      const own = await readManifest(joinPath(profileDir, 'node_modules', pkg, 'package.json'))
-      // DSH falls back to the directory all profiles share; a copy above that cannot reach engine peers.
-      return own === 'absent'
-        ? await readManifest(joinPath(profilesDir, 'node_modules', pkg, 'package.json'))
-        : own
-    })
-  ])
-  const engineVersion = resolveProfileEngineVersion(profileManifest, engineManifest)
-  const problems: string[] = []
-  DSH_HOOK_PACKAGES.forEach((pkg, index) => {
-    const manifest = hookManifests[index]
-    if (typeof manifest === 'string') {
-      problems.push(`${manifest === 'absent' ? 'missing' : 'unreadable'} ${pkg}`)
-      return
-    }
-    const incompatible = describeIncompatibleDshHookPackage(pkg, manifest, engineVersion)
-    if (incompatible) {
-      problems.push(`incompatible ${incompatible}`)
-    }
-  })
-  return { profileDir, problems, engineVersion, lacksPackage: hookManifests.includes('absent') }
-}
-
-function summarizeProfiles(
-  profilesDir: string,
-  checks: readonly (DshProfileCheck | 'unreadable')[],
-  truncated: boolean
+function formatBrokenProfiles(
+  broken: readonly {
+    profileDir: string
+    problems: readonly string[]
+    engineVersion: string | null
+  }[],
+  truncated: { profilesDir: string; checkedProfiles: number } | null
 ): string | null {
-  const profiles = checks.filter((check) => check !== 'unreadable')
   const truncationNote = truncated
-    ? `Checked only the first ${profiles.length} DSH profile(s) in ${profilesDir}; additional entries were not verified.`
+    ? `Checked only the first ${truncated.checkedProfiles} DSH profile(s) in ${truncated.profilesDir}; additional entries were not verified.`
     : null
-  const broken = profiles.filter((profile) => profile.problems.length > 0)
   if (broken.length === 0) {
     return truncationNote
   }
@@ -183,83 +171,148 @@ function summarizeProfiles(
     .join('; ')
   const versionPin = broken.find((entry) => entry.engineVersion)?.engineVersion ?? '<dsh version>'
   const install = DSH_HOOK_PACKAGES.map((pkg) => `${pkg}@${versionPin}`).join(' ')
-  const base = `These DSH profiles cannot load OrcaVIP's hooks, so their sessions send no events to OrcaVIP: ${list}. Run \`pnpm add ${install}\` in each profile directory (npm latest is an older, incompatible line).`
+  const base = `These DSH profiles cannot load Orca's hooks, so their sessions send no events to Orca: ${list}. Run \`pnpm add ${install}\` in each profile directory (npm latest is an older, incompatible line).`
   return truncationNote ? `${base} ${truncationNote}` : base
 }
 
-async function checkProfiles(
-  profilesDir: string,
-  /** One item per directory entry; null for an entry that cannot be a profile. */
-  names: AsyncIterable<string | null>,
-  joinPath: (...parts: string[]) => string,
-  readManifest: (filePath: string) => Promise<ManifestRead>,
-  isAbsent: (error: unknown) => boolean,
-  /** Unproven by default: SFTP cannot tell which DSH a remote host runs. */
-  installationsLackPackages = async (): Promise<boolean> => false
-): Promise<DshHookPackagesCheck> {
-  const checks: (DshProfileCheck | 'unreadable')[] = []
+/** Null when every DSH profile can load the row, or when DSH has not created a profile yet. */
+export async function describeDshProfilesMissingHookPackages(
+  dshHome: string
+): Promise<string | null> {
+  const profilesDir = join(dshHome, 'profiles')
+  let dir
+  try {
+    dir = await openDirectory(profilesDir)
+  } catch (error) {
+    return isDefinitiveAbsence(error)
+      ? null
+      : `Could not read the DSH profiles directory ${profilesDir}`
+  }
+  const broken: BrokenDshProfile[] = []
   let scannedEntries = 0
+  let checkedProfiles = 0
   let truncated = false
   try {
-    for await (const name of names) {
-      if (scannedEntries >= MAX_DSH_PROFILE_DIR_ENTRIES || checks.length >= MAX_DSH_PROFILES) {
-        truncated = true
+    while (scannedEntries < MAX_DSH_PROFILE_DIR_ENTRIES && checkedProfiles < MAX_DSH_PROFILES) {
+      const entry = await dir.read()
+      if (!entry) {
         break
       }
       scannedEntries += 1
-      const check =
-        name === null ? null : await checkProfile(profilesDir, name, joinPath, readManifest)
-      if (check) {
-        checks.push(check)
+      if (!entry.isDirectory() && !entry.isSymbolicLink()) {
+        continue
+      }
+      const profileDir = join(profilesDir, entry.name)
+      const profileManifest = await readLocalManifest(join(profileDir, 'package.json'))
+      if (!profileManifest) {
+        continue
+      }
+      checkedProfiles += 1
+      const [engineManifest, ...hookManifests] = await Promise.all([
+        readLocalManifest(
+          join(profileDir, 'node_modules', '@deepseek-ai', 'dsh-agent', 'package.json')
+        ),
+        // DSH resolves the row only from the profile's own node_modules; a parent copy cannot reach engine peers.
+        ...DSH_HOOK_PACKAGES.map((pkg) =>
+          readLocalManifest(join(profileDir, 'node_modules', pkg, 'package.json'))
+        )
+      ])
+      const engineVersion = resolveProfileEngineVersion(profileManifest, engineManifest)
+      const problems: string[] = []
+      DSH_HOOK_PACKAGES.forEach((pkg, index) => {
+        const manifest = hookManifests[index]
+        if (!manifest) {
+          problems.push(`missing ${pkg}`)
+          return
+        }
+        const incompatible = describeIncompatibleDshHookPackage(pkg, manifest, engineVersion)
+        if (incompatible) {
+          problems.push(`incompatible ${incompatible}`)
+        }
+      })
+      if (problems.length > 0) {
+        broken.push({ profileDir, problems, engineVersion })
       }
     }
-  } catch (error) {
-    return {
-      detail: isAbsent(error) ? null : `Could not read the DSH profiles directory ${profilesDir}`,
-      noProfileCanLoad: false
+    if (
+      (scannedEntries >= MAX_DSH_PROFILE_DIR_ENTRIES || checkedProfiles >= MAX_DSH_PROFILES) &&
+      (await dir.read()) !== null
+    ) {
+      truncated = true
     }
+  } finally {
+    await dir.close().catch(() => undefined)
   }
-  const noProfileCanLoad =
-    !truncated &&
-    checks.length > 0 &&
-    checks.every((check) => check !== 'unreadable' && check.lacksPackage) &&
-    (await installationsLackPackages())
-  return { detail: summarizeProfiles(profilesDir, checks, truncated), noProfileCanLoad }
-}
-
-async function* localProfileNames(profilesDir: string): AsyncGenerator<string | null> {
-  for await (const entry of await openDirectory(profilesDir)) {
-    yield entry.isDirectory() || entry.isSymbolicLink() ? entry.name : null
-  }
-}
-
-async function* remoteProfileNames(
-  sftp: SFTPWrapper,
-  profilesDir: string
-): AsyncGenerator<string | null> {
-  for (const { filename, attrs } of await readdirRemote(sftp, profilesDir)) {
-    // SFTP listings describe a linked profile as the link itself.
-    const isOther = attrs?.isDirectory?.() === false && !attrs.isSymbolicLink?.()
-    yield isOther || filename === '.' || filename === '..' ? null : filename
-  }
-}
-
-export function checkDshHookPackages(dshHome: string): Promise<DshHookPackagesCheck> {
-  const profilesDir = join(dshHome, 'profiles')
-  const names = localProfileNames(profilesDir)
-  return checkProfiles(profilesDir, names, join, readLocalManifest, isDefinitiveAbsence, () =>
-    dshInstallationsLackPackages(DSH_HOOK_PACKAGES)
-  )
+  return formatBrokenProfiles(broken, truncated ? { profilesDir, checkedProfiles } : null)
 }
 
 /** Async SFTP counterpart so remote hook installs verify profile packages instead of blindly reporting installed. */
-export function checkRemoteDshHookPackages(
+export async function describeRemoteDshProfilesMissingHookPackages(
   sftp: SFTPWrapper,
   remoteDshHome: string
-): Promise<DshHookPackagesCheck> {
+): Promise<string | null> {
   const profilesDir = pathPosix.join(remoteDshHome, 'profiles')
-  const readManifest = (filePath: string): Promise<ManifestRead> =>
-    readRemoteManifest(sftp, filePath)
-  const names = remoteProfileNames(sftp, profilesDir)
-  return checkProfiles(profilesDir, names, pathPosix.join, readManifest, isNoEntryError)
+  let entries
+  try {
+    entries = await readdirRemote(sftp, profilesDir)
+  } catch (error) {
+    return isNoEntryError(error) ? null : `Could not read the DSH profiles directory ${profilesDir}`
+  }
+  const broken: BrokenDshProfile[] = []
+  let scannedEntries = 0
+  let checkedProfiles = 0
+  let truncated = false
+  for (const entry of entries) {
+    if (
+      entry.filename === '.' ||
+      entry.filename === '..' ||
+      entry.attrs?.isDirectory?.() === false
+    ) {
+      continue
+    }
+    if (scannedEntries >= MAX_DSH_PROFILE_DIR_ENTRIES || checkedProfiles >= MAX_DSH_PROFILES) {
+      truncated = true
+      break
+    }
+    scannedEntries += 1
+    const profileDir = pathPosix.join(profilesDir, entry.filename)
+    const profileRaw = await readTextFileRemote(
+      sftp,
+      pathPosix.join(profileDir, 'package.json')
+    ).catch(() => null)
+    const profileManifest = parseManifest(profileRaw)
+    if (!profileManifest) {
+      continue
+    }
+    checkedProfiles += 1
+    const [engineRaw, ...hookRaws] = await Promise.all([
+      readTextFileRemote(
+        sftp,
+        pathPosix.join(profileDir, 'node_modules', '@deepseek-ai', 'dsh-agent', 'package.json')
+      ).catch(() => null),
+      ...DSH_HOOK_PACKAGES.map((pkg) =>
+        readTextFileRemote(
+          sftp,
+          pathPosix.join(profileDir, 'node_modules', pkg, 'package.json')
+        ).catch(() => null)
+      )
+    ])
+    const engineVersion = resolveProfileEngineVersion(profileManifest, parseManifest(engineRaw))
+    const problems: string[] = []
+    DSH_HOOK_PACKAGES.forEach((pkg, index) => {
+      const manifest = parseManifest(hookRaws[index] ?? null)
+      if (!manifest) {
+        problems.push(`missing ${pkg}`)
+        return
+      }
+      const incompatible = describeIncompatibleDshHookPackage(pkg, manifest, engineVersion)
+      if (incompatible) {
+        problems.push(`incompatible ${incompatible}`)
+      }
+    })
+    if (problems.length > 0) {
+      broken.push({ profileDir, problems, engineVersion })
+    }
+  }
+  return formatBrokenProfiles(broken, truncated ? { profilesDir, checkedProfiles } : null)
 }

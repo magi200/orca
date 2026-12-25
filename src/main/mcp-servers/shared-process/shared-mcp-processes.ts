@@ -3,9 +3,9 @@ import { createHash } from 'node:crypto'
 import { homedir } from 'node:os'
 import { isAbsolute, resolve as resolvePath } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { stripInheritedOrcaIdentityEnv } from '../../pty/host-env/inherited-orca-identity-env'
+import { stripInheritedOrcaIdentityEnv } from '../../ipc/pty/host-env/inherited-orca-identity-env'
 import { removeAppImageRuntimeEnv } from '../../pty/shell-startup/appimage-terminal-env'
-import { resolveCommandOnLocalPath } from '../../command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../../ipc/command-path/command-path-resolver'
 import {
   hostShellEnvironment,
   structuredAgentBaseEnvironment
@@ -229,7 +229,7 @@ export class SharedMcpProcesses {
     }
   }
 
-  /** OrcaVIP is quitting: every child is killed now. */
+  /** Orca is quitting: every child is killed now. */
   close(): void {
     for (const process of this.running.values()) {
       process.stop(true)

@@ -1,5 +1,6 @@
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
+import '../../../../../shared/remote-runtime/protocol/protocol-version'
 import { BROWSER_SCREENCAST_RUNTIME_CAPABILITY } from '../../../../../shared/browser/runtime/browser-runtime-capabilities'
 import {
   getWorkspaceClientCreationActionPolicy,
@@ -135,7 +136,7 @@ export function isExpectedSshBrowserRoute(
 }
 
 /** Whether a runtime- or SSH-owned link can open in a workspace browser tab. Links that open in
- *  OrcaVIP may also use a desktop tab that browses from this device when the SSH host is set to
+ *  Orca may also use a desktop tab that browses from this device when the SSH host is set to
  *  "This device". */
 export function canOpenRemoteLinkInWorkspaceBrowser(
   state: AppState,

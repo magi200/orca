@@ -7,7 +7,6 @@ import {
   windowsPowerShellPath,
   windowsSystem32Binary
 } from '@orca/process-host/windows-system-binary'
-import { hasErrorCode, isFileMissing } from '../../../../shared/errors/errno-code'
 
 const runtimeHostIdentity = `runtime:${randomUUID()}`
 const runtimeProcessIdentity = `runtime:${randomUUID()}`
@@ -23,6 +22,10 @@ function getWindowsPowerShellPath(): string {
 
 function getWindowsRegistryPath(): string {
   return windowsSystem32Binary('reg.exe')
+}
+
+function hasCode(error: unknown, code: string): boolean {
+  return error instanceof Error && 'code' in error && error.code === code
 }
 
 export function parseLinuxStartTicks(statLine: string): string | null {
@@ -65,7 +68,7 @@ async function readDurableHostToken(): Promise<string | undefined> {
   if ((process.platform !== 'linux' && process.platform !== 'darwin') || uid === undefined) {
     return undefined
   }
-  const directory = join('/var', 'tmp', `orcavip-managed-hooks-${uid}`)
+  const directory = join('/var', 'tmp', `orca-managed-hooks-${uid}`)
   const tokenPath = join(directory, 'host-id')
   try {
     await mkdir(directory, { recursive: true, mode: 0o700 })
@@ -87,7 +90,7 @@ async function readDurableHostToken(): Promise<string | undefined> {
     try {
       // Publish a complete token atomically across relay processes.
       await link(draftPath, tokenPath).catch((error) => {
-        if (!hasErrorCode(error, 'EEXIST')) {
+        if (!hasCode(error, 'EEXIST')) {
           throw error
         }
       })
@@ -172,6 +175,16 @@ export async function readManagedHookHostIdentity(): Promise<string> {
   return await hostIdentityPromise
 }
 
+/** Bind a stable SSH identity to one execution runtime before comparing its PIDs. */
+export function scopeManagedHookHostIdentity(
+  executionIdentity: string,
+  hostKeyFingerprint?: string
+): string {
+  return hostKeyFingerprint
+    ? `ssh-host-key:${hostKeyFingerprint}:execution:${executionIdentity}`
+    : executionIdentity
+}
+
 /** null means confirmed missing; undefined means the platform probe was unavailable. */
 export async function readManagedHookProcessIdentity(
   pid: number
@@ -196,7 +209,7 @@ async function readProcessIdentity(pid: number): Promise<string | null | undefin
         ? `linux:${pidNamespace ?? 'unknown-namespace'}:${bootIdentity ?? 'unknown-boot'}:${startTicks}`
         : undefined
     } catch (error) {
-      if (isFileMissing(error)) {
+      if (hasCode(error, 'ENOENT')) {
         return null
       }
       return pid === process.pid ? runtimeProcessIdentity : undefined
@@ -225,7 +238,7 @@ async function readProcessIdentity(pid: number): Promise<string | null | undefin
         process.kill(pid, 0)
         return pid === process.pid ? runtimeProcessIdentity : undefined
       } catch (error) {
-        return hasErrorCode(error, 'ESRCH') ? null : undefined
+        return hasCode(error, 'ESRCH') ? null : undefined
       }
     }
   }
@@ -250,7 +263,7 @@ async function readProcessIdentity(pid: number): Promise<string | null | undefin
       process.kill(pid, 0)
       return undefined
     } catch (error) {
-      if (hasErrorCode(error, 'ESRCH')) {
+      if (hasCode(error, 'ESRCH')) {
         return null
       }
       return pid === process.pid ? runtimeProcessIdentity : undefined

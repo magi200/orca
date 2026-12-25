@@ -4,10 +4,8 @@ import {
   OptionalBoolean,
   OptionalFiniteNumber,
   OptionalString,
-  ClientWriteId,
   requiredString
 } from '../rpc-param-primitives'
-import { FullGitObjectId } from './git-params'
 
 export const RepoSelector = lazyZodSchema(() =>
   z.object({
@@ -77,8 +75,7 @@ export const IssuesList = lazyZodSchema(() =>
 export const CreateIssue = lazyZodSchema(() =>
   RepoSelector.extend({
     title: requiredString('Missing title'),
-    body: z.string(),
-    clientWriteId: ClientWriteId.optional()
+    body: z.string()
   })
 )
 
@@ -132,15 +129,11 @@ export const UpdateMrReviewers = lazyZodSchema(() =>
   })
 )
 
-/** `expectedHeadSha`: the MR head the client reviewed; older hosts drop it and merge unfenced. */
 export const MergeMr = lazyZodSchema(() =>
   RepoSelector.extend({
     iid: z.number().int().positive(),
     method: z.enum(['merge', 'squash', 'rebase']).optional(),
-    projectRef: GitLabProjectRef,
-    expectedHeadSha: FullGitObjectId.transform((sha) => sha.toLowerCase())
-      .nullable()
-      .optional()
+    projectRef: GitLabProjectRef
   })
 )
 

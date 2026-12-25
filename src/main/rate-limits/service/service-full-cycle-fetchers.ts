@@ -3,9 +3,9 @@ import type {
   ProviderRateLimits,
   UsageReadingAccount
 } from '../../../shared/agent-usage/rate-limits/rate-limit-types'
-import type { ClaudeUsageProxySettings } from '../providers/claude/claude-settings-proxy'
+import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
-import type { ActiveClaudeOutcomeHooks } from './service-inactive-claude-coordination'
+import type { ActiveClaudeOutcomeHooks } from './service-inactive-claude-fetch'
 import type { OpenCodeGoApiKeyResolution } from '../providers/opencode-go/opencode-go-api-key-source'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
 import { settleSiblingProviderFetch } from './service-sibling-provider-result'
@@ -95,7 +95,7 @@ export type StartFullCycleProviderFetchesArgs = {
   cycleSignal: AbortSignal
   providerSignals: Record<GatedUsageProvider, AbortSignal>
   claudeFetchSignal: AbortSignal
-  networkProxySettings: ClaudeUsageProxySettings | undefined
+  networkProxySettings: NetworkProxySettings | undefined
   claudeDisabled: boolean
   claudeFetchGated: boolean
   claudeAuthPreparation: ClaudeRuntimeAuthPreparation | undefined

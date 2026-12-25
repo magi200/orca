@@ -7,7 +7,6 @@ import { getEffectiveKeybindingsForDefinition } from '../../../../../shared/keyb
 import { getKeybindingDefinition } from '../../../../../shared/keybindings/definitions'
 import {
   getKeybindingResetBindings,
-  keybindingConflictBlocksSave,
   resolveKeybindingOverrides
 } from '../../../../../shared/keybindings/profile-defaults'
 import { keybindingFromInputForAction } from '../../../../../shared/keybindings/input'
@@ -37,7 +36,6 @@ import {
 } from './keybinding-override-edits'
 import { appendBinding, replaceBindingAt } from './shortcut-binding-list-mutations'
 import { appStoreActions } from '@/store/actions'
-import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 
 const isMac = navigator.userAgent.includes('Mac')
 const SHORTCUT_EDITOR_PLATFORM: NodeJS.Platform = isMac
@@ -165,7 +163,7 @@ export function useKeybindingActionEditor() {
         ignoredActionIds: ignoredConflictActionIds,
         includeMainProcessInterception: true
       }
-    ).find((conflict) => keybindingConflictBlocksSave(conflict, actionId, platform, keybindings))
+    ).find((conflict) => conflict.actionIds.includes(actionId))
     if (blockingConflict) {
       const labels = blockingConflict.actionIds
         .filter((id) => id !== actionId)
@@ -193,13 +191,12 @@ export function useKeybindingActionEditor() {
         setErrors((prev) => ({
           ...prev,
           [actionId]:
-            readIpcErrorDetail(error) ??
-            (error instanceof Error
+            error instanceof Error
               ? error.message
               : t(
                   'auto.components.settings.ShortcutsPane.errors.saveFailed',
                   'Failed to save shortcut.'
-                ))
+                )
         }))
       }
       return false

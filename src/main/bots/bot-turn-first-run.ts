@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { isStarterSoul } from '../../shared/bot-soul'
-import { isProposalSoul } from '../../shared/bots/create/bot-proposal'
+import { isProposalSoul } from '../../shared/bots/bot-proposal'
 import type { BotHomeFilesystem } from './bot-home'
 import { botFirstRunRules } from './bot-preamble'
 import type { BotFirstRun } from './bot-turn-context-types'
@@ -21,7 +21,7 @@ export function carriesBotFirstRunRules(
 }
 
 /** Null outside first run. `soul`: SOUL.md as the turn read it; null when the read failed. The bot
- *  may write it only when it is confirmed missing or still as OrcaVIP seeded it. Any other file, or one
+ *  may write it only when it is confirmed missing or still as Orca seeded it. Any other file, or one
  *  that could not be read, may be the owner's and gets the append-only rule. */
 export async function botTurnFirstRunRules(
   fs: Partial<Pick<BotHomeFilesystem, 'fileMissing'>>,

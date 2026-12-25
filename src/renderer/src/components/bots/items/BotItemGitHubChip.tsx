@@ -4,7 +4,7 @@ import { NativeChatLinkPeek } from '@/components/native-chat/links/previews/Nati
 import { hasGitHubLinkPeek } from '@/components/native-chat/links/previews/NativeChatGitHubLinkPeek'
 import { NativeChatLinkPeekContext } from '@/components/native-chat/links/previews/native-chat-link-peek-context'
 import { getTaskPageGitHubWorkItemStateLabel } from '@/components/task-page/github/listing/task-page-github-work-item-status'
-import type { BotItemGitHubRow } from '../../../../../shared/bots/items/bot-item-link-rows'
+import type { BotItemGitHubRow } from '../../../../../shared/bots/bot-item-link-rows'
 import { BotItemChipButton } from './BotItemChipButton'
 import { gitHubIcon, useOpenWeb } from './BotItemLinks'
 import {
@@ -14,7 +14,7 @@ import {
 } from './bot-item-github-peek-content'
 import { useBotItemLivePr } from './use-bot-item-live-pr'
 
-/** A PR or issue chip: the GitHub card a chat's link shows when OrcaVIP can look the item up, opening
+/** A PR or issue chip: the GitHub card a chat's link shows when Orca can look the item up, opening
  *  below the chip so a second line's card leaves the first line in view; the tooltip otherwise. */
 export function BotItemGitHubChip({
   row: hostRow,

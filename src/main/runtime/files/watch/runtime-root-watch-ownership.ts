@@ -1,7 +1,7 @@
 import {
   isWatcherProcessFailure,
   type WatcherProcessFailure
-} from '../../../filesystem/watcher-process/parcel-watcher-process-failure'
+} from '../../../ipc/filesystem/watcher-process/parcel-watcher-process-failure'
 
 type RuntimeRootOwnership = {
   rootPath: string

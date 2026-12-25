@@ -78,11 +78,9 @@ export function registerBackendWindowGraphIpcHandlers({
         return
       }
       if (ev.isMain) {
-        runtime.agentList.withhold()
+        runtime.withholdAgentList()
       }
-      const fence = runtime.graphAuthority.isHeadless
-        ? null
-        : runtime.graphLifecycle.markRendererReloading(ev.windowId)
+      const fence = runtime.hasHeadlessAuthority ? null : runtime.markRendererReloading(ev.windowId)
       activeReloadFences.set(ev.windowId, { reloadToken: ev.reloadToken, fence })
       return
     }
@@ -93,18 +91,18 @@ export function registerBackendWindowGraphIpcHandlers({
       }
       activeReloadFences.delete(ev.windowId)
       if (active.fence) {
-        runtime.graphLifecycle.markRendererReloadCancelled(ev.windowId, active.fence)
+        runtime.markRendererReloadCancelled(ev.windowId, active.fence)
       }
       if (ev.isMain) {
-        runtime.agentList.restore()
+        runtime.restoreAgentList()
       }
       return
     }
     if (ev.op === 'rendererFailed') {
       activeReloadFences.delete(ev.windowId)
-      runtime.graphLifecycle.markGraphReloadFailed(ev.windowId, ev.reason)
+      runtime.markGraphReloadFailed(ev.windowId, ev.reason)
       if (ev.isMain) {
-        runtime.agentList.set(null)
+        runtime.setAgentListPublication(null)
       }
       return
     }
@@ -112,9 +110,9 @@ export function registerBackendWindowGraphIpcHandlers({
     windows.set(ev.windowId, 'closed')
     senderDeltaEncoder.deleteWindow(ev.windowId)
     if (ev.isMain) {
-      runtime.agentList.set(null)
+      runtime.setAgentListPublication(null)
     }
-    runtime.graphLifecycle.markGraphUnavailable(ev.windowId)
+    runtime.markGraphUnavailable(ev.windowId)
   }
 
   registrar.on('window:visibility', onVisibility)
@@ -136,7 +134,7 @@ export function registerBackendWindowGraphIpcHandlers({
       }
       assertUniqueRuntimeGraphTabIds(graph.tabs)
       assertBrowserPageInventoryFrames(graph.mobileSessionTabs)
-      runtime.graphAuthority.releaseEndedHeadlessPromotion()
+      runtime.releaseEndedHeadlessPromotion()
       windows.set(windowId, 'attached')
       runtime.attachWindow(windowId)
       const activeReload = activeReloadFences.get(windowId)
@@ -171,7 +169,7 @@ export function registerBackendWindowGraphIpcHandlers({
     if (!senderWindow || typeof windowId !== 'number' || windowId <= 0) {
       return { accepted: false, reason: 'superseded' }
     }
-    return runtime.rendererStatusBatches.apply(windowId, batch)
+    return runtime.syncRendererAgentStatus(windowId, batch)
   })
 
   registrar.handle('runtime:getStatus', async (): Promise<RuntimeStatus> => {

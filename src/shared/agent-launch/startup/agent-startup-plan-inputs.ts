@@ -33,7 +33,6 @@ export type AgentStartupPlanInputs = {
   shell: AgentStartupShell | undefined
   isRemote: boolean
   sessionOptions?: Record<string, SessionOptionValue>
-  listedEfforts?: readonly string[]
   sessionOptionsOverrideAgentArgs: boolean
   suppressStartupUpdatePrompt?: boolean
   /** The host's agy settings open Agent View on Start for this launch on a local, non-Windows host. */
@@ -53,10 +52,8 @@ export function resolveAgentStartupPlanInputs(args: {
   /** Pass the actual PTY shell; omission is valid only when the Settings shell is what the PTY receives. */
   shell: AgentStartupShell | undefined
   sessionOptions?: Readonly<Record<string, SessionOptionValue>> | undefined
-  /** `AgentLaunchPreferences.listedEfforts`, which admitted the requested effort. */
-  listedEfforts?: readonly string[]
   sessionOptionsYieldToAgentArgs?: boolean
-  /** OrcaVIP types into this launch after start (worker, automation, handoff), not a user. */
+  /** Orca types into this launch after start (worker, automation, handoff), not a user. */
   suppressStartupUpdatePrompt?: boolean
 }): AgentStartupPlanInputs {
   const { agent, platform, isRemote, sessionOptions } = args
@@ -88,7 +85,6 @@ export function resolveAgentStartupPlanInputs(args: {
     isRemote,
     sessionOptionsOverrideAgentArgs: false,
     ...options,
-    ...(args.listedEfforts ? { listedEfforts: args.listedEfforts } : {}),
     ...(args.suppressStartupUpdatePrompt ? { suppressStartupUpdatePrompt: true } : {})
   }
 }

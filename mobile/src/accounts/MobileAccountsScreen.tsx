@@ -53,7 +53,6 @@ import {
   getCodexAccountDisplayDetail,
   getCodexAccountDisplayLabel
 } from '../../../src/shared/agent-accounts/codex-account-display-label'
-import { errorMessage } from '../../../src/shared/errors/error-message'
 import { useThemedStyles } from '../theme/themed-styles'
 import { ManageOnDesktopHint, useAccountsScreenSignIn } from './sign-in/use-accounts-screen-sign-in'
 import { triggerError } from '../platform/haptics/haptics'
@@ -69,7 +68,7 @@ export function MobileAccountsScreen() {
   const insets = useSafeAreaInsets()
   const { hostId } = useLocalSearchParams<{ hostId: string }>()
 
-  // Why: shared client per host.
+  // Why: shared client per host. See docs/mobile-shared-client-per-host.md.
   const { client, state: connState } = useHostClient(hostId)
   const forceReconnect = useForceReconnect()
   const connectionInputs = useHostConnectionInputs(hostId)
@@ -185,7 +184,7 @@ export function MobileAccountsScreen() {
         await refresh()
       } catch (e) {
         triggerError()
-        setNotice({ title, message: errorMessage(e) })
+        setNotice({ title, message: e instanceof Error ? e.message : String(e) })
       } finally {
         setBusyAccountId(null)
       }

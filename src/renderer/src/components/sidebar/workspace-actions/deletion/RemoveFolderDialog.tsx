@@ -17,7 +17,7 @@ import {
   isRuntimeOwnedSshTargetId,
   normalizeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import { countOpenRepoChatTabs, countOpenRepoTerminalTabs } from '@/store/repos/repo-worktree-ids'
+import { countOpenRepoTerminalTabs } from '@/store/repos/repo-worktree-ids'
 import { worktreeBelongsToHost } from '@/store/repos/repo-host-identity'
 import { getRecipeVmSshTargetForHost } from '@/runtime/ephemeral-vm/recipe-vm-managed-host'
 import { RemovalUnsavedFilesNotice } from './RemovalUnsavedFilesNotice'
@@ -28,10 +28,6 @@ import {
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { appStoreActions } from '@/store/actions'
-import {
-  wslMoveOpenChatsClose,
-  wslMoveRemoveLeavesHistory
-} from '@/components/wsl-move/wsl-move-left-out-copy'
 
 // NUL cannot occur in project names, so translated name-token splitting is unambiguous.
 const NAME_TOKEN = '\u0000'
@@ -49,9 +45,6 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
   const displayName = typeof modalData.displayName === 'string' ? modalData.displayName : ''
   const hostId =
     typeof modalData.hostId === 'string' ? normalizeExecutionHostId(modalData.hostId) : null
-
-  /** Set by the WSL move dialog when the distro's host has a project at the same folder. */
-  const alsoOnWslHost = typeof modalData.alsoOnWslHost === 'string' ? modalData.alsoOnWslHost : null
 
   // Remote files remain on the named host’s disk; ghost-host labels explain where recovery is possible.
   const sshConnectionId = useAppStoreKey(
@@ -92,7 +85,7 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
     [detectedWorktreesByRepo, hostId, repoId, worktreesByRepo]
   )
 
-  // The main checkout is the project itself; every other row on this host leaves OrcaVIP with it (#17645).
+  // The main checkout is the project itself; every other row on this host leaves Orca with it (#17645).
   const linkedWorkspaceCount = useMemo(
     () =>
       hostId
@@ -107,10 +100,10 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
       ? null
       : t(
           'auto.components.sidebar.RemoveFolderDialog.linkedWorkspaceWarning',
-          '{{count}} workspaces in this project will also be removed from OrcaVIP.',
+          '{{count}} workspaces in this project will also be removed from Orca.',
           {
             count: linkedWorkspaceCount,
-            defaultValue_one: '{{count}} workspace in this project will also be removed from OrcaVIP.'
+            defaultValue_one: '{{count}} workspace in this project will also be removed from Orca.'
           }
         )
 
@@ -129,28 +122,23 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
           }
         )
 
-  const openChatCount = useAppStoreFields(
-    ['worktreesByRepo', 'detectedWorktreesByRepo', 'unifiedTabsByWorktree'],
-    (s) => (alsoOnWslHost && repoId && hostId ? countOpenRepoChatTabs(s, repoId, hostId) : 0)
-  )
-
   // Translate the whole sentence for reorderable locales, then restore emphasis at the name sentinel.
   const description =
     onRecipeVmServer || isRuntimeOwnedSshTargetId(sshConnectionId)
       ? t(
           'auto.components.sidebar.RemoveFolderDialog.removeDescriptionVmRecipe',
-          'This removes {{name}} from OrcaVIP. Its VM recipe determines whether the environment and its files are permanently deleted.',
+          'This removes {{name}} from Orca. Its VM recipe determines whether the environment and its files are permanently deleted.',
           { name: NAME_TOKEN }
         )
       : sshHostLabel
         ? t(
             'auto.components.sidebar.RemoveFolderDialog.removeDescriptionSsh',
-            'This only removes {{name}} from OrcaVIP. Its files stay on {{host}} — re-add that SSH host to recover it.',
+            'This only removes {{name}} from Orca. Its files stay on {{host}} — re-add that SSH host to recover it.',
             { name: NAME_TOKEN, host: sshHostLabel }
           )
         : t(
             'auto.components.sidebar.RemoveFolderDialog.removeDescriptionLocal',
-            'This only removes {{name}} from OrcaVIP. It is still on your disk.',
+            'This only removes {{name}} from Orca. It is still on your disk.',
             { name: NAME_TOKEN }
           )
   const [descriptionBeforeName, descriptionAfterName] = description.split(NAME_TOKEN)
@@ -193,16 +181,6 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
           ) : null}
           {openTerminalWarning ? (
             <p className="text-xs font-medium text-foreground">{openTerminalWarning}</p>
-          ) : null}
-          {openChatCount > 0 ? (
-            <p className="text-xs font-medium text-foreground">
-              {wslMoveOpenChatsClose(openChatCount, t)}
-            </p>
-          ) : null}
-          {alsoOnWslHost ? (
-            <p className="text-xs text-muted-foreground">
-              {wslMoveRemoveLeavesHistory(alsoOnWslHost, t)}
-            </p>
           ) : null}
         </DialogHeader>
         <RemovalUnsavedFilesNotice targets={unsavedTargets} enabled={isOpen} />

@@ -74,8 +74,7 @@ export async function derivePRRefreshData(args: {
           data.baseRefName,
           data.baseRefOid,
           data.headRefOid,
-          localGitOptions,
-          dataRepo
+          localGitOptions
         )
       : undefined
   return { mergeable, stack, stackMergeMetadata, conflictSummary }

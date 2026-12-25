@@ -6,7 +6,7 @@ import type {
   GetSelectedCodexHomePath,
   PrepareClaudeAuth,
   PrepareCodexSessionResume
-} from '../../pty/host-env/types'
+} from '../../ipc/pty/host-env/types'
 import type {
   AiVaultPrepareSessionResumeArgs,
   AiVaultPrepareSessionResumeResult
@@ -36,7 +36,7 @@ type OrcadAccountServices = {
     resolveCodexStructuredLaunchHome: (
       input: StructuredLaunchInput
     ) => string | null | Promise<string | null>
-    prepareCodexCatalogProbeHome: (homePath: string) => boolean | void | Promise<boolean | void>
+    prepareCodexCatalogProbeHome: (homePath: string) => void | Promise<void>
     prepareAiVaultSessionResume: (
       args: AiVaultPrepareSessionResumeArgs
     ) => Promise<AiVaultPrepareSessionResumeResult>

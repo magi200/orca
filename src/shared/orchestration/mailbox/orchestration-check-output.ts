@@ -3,10 +3,7 @@ import {
   type ReportFollowUpAction
 } from './orchestration-report-follow-up'
 import { offersReplyHint } from './background-wake-sender'
-import {
-  formatBotItemReportHint,
-  type BotItemReportFact
-} from '../../bots/items/bot-item-report-hint'
+import { formatBotItemReportHint, type BotItemReportFact } from '../../bots/bot-item-report-hint'
 import { ORCHESTRATION_LEGACY_RUN_ID } from '../orchestration-rpc-contract'
 import { escapeTerminalControlCharacters } from '../../terminal/output/terminal-control-character-escape'
 
@@ -22,9 +19,6 @@ export type OrchestrationMessageSummary = {
   payload?: string | null
   priority?: string
   read?: number
-  /** `inbox` only, on a worker's question; `question_told` is why its worker was told to go on. */
-  question_status?: 'pending' | 'answered' | 'closed'
-  question_told?: 'unanswered' | 'dropped' | null
   follow_up?: ReportFollowUpAction
   /** The open item a finished worker was started for, as the host read it for this check. */
   for_item?: BotItemReportFact
@@ -131,7 +125,7 @@ export function formatOrchestrationCheckText(
 
 export function formatUnacknowledgedDeliveryNotice(deliveryId: string | null | undefined): string {
   return deliveryId
-    ? `\nThis OrcaVIP version does not acknowledge batches automatically. After handling every message, rerun this check with --ack ${deliveryId}.`
+    ? `\nThis Orca version does not acknowledge batches automatically. After handling every message, rerun this check with --ack ${deliveryId}.`
     : ''
 }
 

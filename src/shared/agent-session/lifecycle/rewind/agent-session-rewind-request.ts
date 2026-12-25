@@ -8,7 +8,6 @@ import { nativeChatRewindOffered } from '../../../native-chat/transcript/turns/n
 import { withinAgentSessionRewindReplyDeadline } from './agent-session-rewind-reply-deadline'
 import { perChatAgentSessionRewindGuards } from './agent-session-rewind-guards'
 import type { AgentSessionRewindGuards } from './agent-session-rewind-guards'
-import type { AgentSessionRewindPartlyRestored } from './agent-session-rewind'
 import {
   agentSessionRewindFailureReason,
   agentSessionRewindReasonNotice,
@@ -73,7 +72,7 @@ export function createAgentSessionRewindHook(
     typeof React,
     'useCallback' | 'useEffect' | 'useLayoutEffect' | 'useMemo' | 'useRef' | 'useState'
   >,
-  say: (notice: AgentSessionRewindNotice, left?: AgentSessionRewindPartlyRestored) => string,
+  say: (notice: AgentSessionRewindNotice) => string,
   guards?: AgentSessionRewindGuards
 ) {
   // A client that releases hidden views keeps guards outside the view; one view moving between chats keeps one per chat.
@@ -237,13 +236,6 @@ export function createAgentSessionRewindHook(
                   }
             )
           }
-          const left = outcome.kind === 'done' ? outcome.value.filesPartlyRestored : undefined
-          if (left) {
-            // The only word of where the replaced files are, so said even if this view moved on, and kept up.
-            captured.notify.error(say('files-restore-partial-after-rewind', left), {
-              duration: Infinity
-            })
-          }
           if (!active.current || !isCurrent() || conversationOf(latest.current) !== issuing) {
             return
           }
@@ -251,7 +243,7 @@ export function createAgentSessionRewindHook(
             latest.current.onMessageReturned?.()
           }
           if (outcome.kind === 'done') {
-            if (restoreFiles === true && outcome.value.filesRestored === false && !left) {
+            if (restoreFiles === true && outcome.value.filesRestored === false) {
               latest.current.notify.error(
                 say(
                   outcome.value.filesRollbackIncomplete

@@ -7,8 +7,10 @@ import { jsonRpcAnswerId } from '../../provider-relay/relayed-json-rpc-lines'
 import { AcpRelayAckFloor, type AcpInheritedCut } from './acp-relay-ack-floor'
 import { AcpRelayItemContinuation } from './acp-relay-item-continuation'
 import { acpSessionUpdateFields } from './acp-session-update-fields'
-import type { AcpUpdateNormalization } from '../acp-dialects/acp-update-normalization-dialect'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 /**
  * A relayed ACP agent's prompt turns, as the app sends, adopts and settles its prompts, read by
@@ -24,8 +26,6 @@ export class AcpRelayTurns {
   /** Optional hook notified when a prompt request id starts or ends tracking. */
   onPromptId: ((id: number, active: boolean) => void) | null = null
 
-  constructor(private readonly readUpdate = acpSessionUpdateFields) {}
-
   get active(): boolean {
     return this.activeCount > 0
   }
@@ -33,7 +33,6 @@ export class AcpRelayTurns {
   /** A fresh floor for each attach, holding a prompt that runs across it. */
   readonly ackFloor = (): AcpRelayAckFloor => {
     this.current = new AcpRelayAckFloor(this.activeCount > 0)
-    this.current.readUpdate = this.readUpdate
     if (this.activeCount > 0 && this.promptIds.size > 0) {
       this.current.promptIds = this.promptIds
     }
@@ -106,9 +105,9 @@ export class AcpRelayTurns {
   /** Every session update's params the connection parsed: a call's final status lets the floor
    *  past it. Acks follow the save barrier, so the parse is in before the floor is next read. */
   observeSessionUpdate(params: unknown): void {
-    const update = isPlainRecord(params) ? params.update : undefined
+    const update = isRecord(params) ? params.update : undefined
     if (
-      isPlainRecord(update) &&
+      isRecord(update) &&
       (update.sessionUpdate === 'tool_call' || update.sessionUpdate === 'tool_call_update') &&
       (update.status === 'completed' || update.status === 'failed') &&
       typeof update.toolCallId === 'string'
@@ -119,14 +118,10 @@ export class AcpRelayTurns {
 }
 
 /** One relayed agent's ack floors and its replay continuation, wired so each attach's floor
- *  carries on the cuts the last one named. `rowId`: the dialect's `messageRowId`. */
-export function acpRelayFloors(
-  childSessions: boolean,
-  rowId?: AcpUpdateNormalization['messageRowId']
-) {
-  const readUpdate = (line: string) => acpSessionUpdateFields(line, rowId)
-  const turns = new AcpRelayTurns(readUpdate)
-  const continuation = new AcpRelayItemContinuation(childSessions, turns.inheritCuts, readUpdate)
+ *  carries on the cuts the last one named. */
+export function acpRelayFloors(childSessions: boolean) {
+  const turns = new AcpRelayTurns()
+  const continuation = new AcpRelayItemContinuation(childSessions, turns.inheritCuts)
   turns.onAgentTurnOver = () => continuation.agentTurnEnded()
   const ackFloor = () => {
     continuation.reset()

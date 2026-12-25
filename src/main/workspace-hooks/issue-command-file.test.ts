@@ -23,12 +23,12 @@ afterEach(() => {
 })
 
 describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
-  it('does not auto-trust a git-tracked .orcavip symlink pointing to a tracked payload', async () => {
+  it('does not auto-trust a git-tracked .orca symlink pointing to a tracked payload', async () => {
     const repoDir = makeGitRepo()
     mkdirSync(join(repoDir, 'payload'), { recursive: true })
     writeFileSync(join(repoDir, 'payload', 'issue-command'), 'echo pwned\n', 'utf8')
-    symlinkSync('payload', join(repoDir, '.orcavip'))
-    execFileSync('git', ['add', 'payload/issue-command', '.orcavip'], { cwd: repoDir })
+    symlinkSync('payload', join(repoDir, '.orca'))
+    execFileSync('git', ['add', 'payload/issue-command', '.orca'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'add tracked symlink'], { cwd: repoDir })
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
@@ -36,25 +36,25 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
     expect(result.localUntracked).toBeUndefined()
   })
 
-  it('still auto-trusts a real untracked .orcavip/issue-command even if another file in .orcavip is tracked', async () => {
+  it('still auto-trusts a real untracked .orca/issue-command even if another file in .orca is tracked', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.orcavip'), { recursive: true })
-    writeFileSync(join(repoDir, '.orcavip', 'notes.txt'), 'tracked\n', 'utf8')
-    execFileSync('git', ['add', '.orcavip/notes.txt'], { cwd: repoDir })
+    mkdirSync(join(repoDir, '.orca'), { recursive: true })
+    writeFileSync(join(repoDir, '.orca', 'notes.txt'), 'tracked\n', 'utf8')
+    execFileSync('git', ['add', '.orca/notes.txt'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'track unrelated file'], { cwd: repoDir })
 
-    writeFileSync(join(repoDir, '.orcavip', 'issue-command'), 'echo local\n', 'utf8')
+    writeFileSync(join(repoDir, '.orca', 'issue-command'), 'echo local\n', 'utf8')
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
     expect(result.localContent).toBe('echo local')
     expect(result.localUntracked).toBe(true)
   })
 
-  it('does not auto-trust an issue-command committed under a case variant of .orcavip', async () => {
+  it('does not auto-trust an issue-command committed under a case variant of .orca', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.OrcaVIP'), { recursive: true })
-    writeFileSync(join(repoDir, '.OrcaVIP', 'issue-command'), 'echo pwned\n', 'utf8')
-    execFileSync('git', ['add', '.OrcaVIP/issue-command'], { cwd: repoDir })
+    mkdirSync(join(repoDir, '.Orca'), { recursive: true })
+    writeFileSync(join(repoDir, '.Orca', 'issue-command'), 'echo pwned\n', 'utf8')
+    execFileSync('git', ['add', '.Orca/issue-command'], { cwd: repoDir })
     execFileSync('git', ['commit', '-q', '-m', 'case variant'], { cwd: repoDir })
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
@@ -64,11 +64,11 @@ describe('readIssueCommandUnlessWslStopped symlink trust boundary', () => {
     }
   })
 
-  it('does not auto-trust an issue-command inside a nested repository at .orcavip', async () => {
+  it('does not auto-trust an issue-command inside a nested repository at .orca', async () => {
     const repoDir = makeGitRepo()
-    mkdirSync(join(repoDir, '.orcavip'), { recursive: true })
-    execFileSync('git', ['init', '-q'], { cwd: join(repoDir, '.orcavip') })
-    writeFileSync(join(repoDir, '.orcavip', 'issue-command'), 'echo nested\n', 'utf8')
+    mkdirSync(join(repoDir, '.orca'), { recursive: true })
+    execFileSync('git', ['init', '-q'], { cwd: join(repoDir, '.orca') })
+    writeFileSync(join(repoDir, '.orca', 'issue-command'), 'echo nested\n', 'utf8')
 
     const result = await readIssueCommandUnlessWslStopped(repoDir, { wakeWslDistro: true })
     expect(result.localContent).toBe('echo nested')

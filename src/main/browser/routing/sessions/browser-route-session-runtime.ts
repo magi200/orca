@@ -97,12 +97,9 @@ export const browserRouteWebContentsRegistry = new BrowserRouteWebContentsRegist
   popupReleased: (opener) => browserManager.invalidateGuestMemoryProtection(opener),
   openNewTabPopup: (source, request, observed, childOpener) =>
     browserManager.openNewTabPopup(source, request, observed, childOpener),
-  releaseAgentLead: (openerWebContentsId) =>
-    browserManager.control.releaseAgentLead(openerWebContentsId),
-  isAgentCommandShownHere: (webContentsId) =>
-    browserManager.control.isAgentCommandShownHere(webContentsId),
-  isPersonCommandRunning: (webContentsId) =>
-    browserManager.control.isPersonCommandRunning(webContentsId)
+  releaseAgentLead: (openerWebContentsId) => browserManager.releaseAgentLead(openerWebContentsId),
+  isAgentCommandShownHere: (webContentsId) => browserManager.isAgentCommandShownHere(webContentsId),
+  isPersonCommandRunning: (webContentsId) => browserManager.isPersonCommandRunning(webContentsId)
 })
 routeWebContentsRegistryRef.current = browserRouteWebContentsRegistry
 

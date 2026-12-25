@@ -19,7 +19,11 @@ export async function archiveProjectEnv(
   script: string,
   cwd: string
 ): Promise<{ env: Record<string, string>; isCurrent: () => boolean } | undefined> {
-  if (!store || getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID) {
+  if (
+    !store?.getProjects ||
+    !store.getProjectHostSetups ||
+    getRepoExecutionHostId(repo) !== LOCAL_EXECUTION_HOST_ID
+  ) {
     return undefined
   }
   // A shared script and a local command can execute in one shell. Only inject into local-only commands.
@@ -27,7 +31,7 @@ export async function archiveProjectEnv(
   const authorizedProject = () => {
     const current = store.getRepo(repoId)
     const local = current?.hookSettings?.scripts.archive?.trim()
-    const setup = store.getProjectHostSetups().find((entry) => entry.repoId === repoId)
+    const setup = store.getProjectHostSetups?.().find((entry) => entry.repoId === repoId)
     return setup?.hostId === LOCAL_EXECUTION_HOST_ID &&
       setup.path === path &&
       current?.path === path &&
@@ -36,7 +40,7 @@ export async function archiveProjectEnv(
       resolveHookCommandSourcePolicy(current.hookSettings?.commandSourcePolicy, {
         hasLocalScript: true
       }) === 'local-only'
-      ? store.getProjects().find((entry) => entry.id === setup.projectId)
+      ? store.getProjects?.().find((entry) => entry.id === setup.projectId)
       : undefined
   }
   const grant = authorizedProject()

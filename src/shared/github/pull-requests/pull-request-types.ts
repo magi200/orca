@@ -12,8 +12,6 @@ export type PRReviewDecision = 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIR
 
 export type PRConflictSummary = {
   baseRef: string
-  /** The remote that holds baseRef; absent when it is origin. */
-  baseRemote?: string
   baseCommit: string
   commitsBehind: number
   files: string[]
@@ -144,7 +142,7 @@ export type GitHubPRFile = {
   status: 'added' | 'modified' | 'removed' | 'renamed' | 'copied' | 'changed' | 'unchanged'
   additions: number
   deletions: number
-  /** Skips the contents read. Older OrcaVIP runtimes also send true for large text files; current ones send false. */
+  /** Skips the contents read. Older Orca runtimes also send true for large text files; current ones send false. */
   isBinary: boolean
   /** Modified-side line numbers that GitHub accepts for inline review comments. */
   reviewCommentLineNumbers?: number[]

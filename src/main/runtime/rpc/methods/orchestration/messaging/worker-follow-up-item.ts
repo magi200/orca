@@ -103,20 +103,22 @@ async function inspectWorkerLineageForItem(
   return { matched, elsewhere, unchecked }
 }
 
-/** Pre-step before follow-up planning: whether a still-working local worker is already linked
- *  exclusively to `forItem`, so it takes the mail in place. The worker may report during these reads,
- *  so the caller keeps `forItem` for the follow-up it may then need. */
-export async function workingWorkerIsOnItem(args: {
+/** Pre-step before follow-up planning: if a still-working local worker is already linked
+ *  exclusively to `forItem`, drop `forItem` so planning and delivery stay synchronous. */
+export async function dropWorkingWorkerSameItem(args: {
   ctx: FollowUpContext
   db: OrchestrationDb
   addressedDispatchId: string
-  forItem: string
+  forItem: string | undefined
   planFollowUp: (dispatchId: string) => WorkerFollowUpPlan | undefined
-}): Promise<boolean> {
+}): Promise<string | undefined> {
   const { ctx, db, addressedDispatchId, forItem, planFollowUp } = args
+  if (forItem === undefined) {
+    return undefined
+  }
   const plan = planFollowUp(addressedDispatchId)
   if (plan?.kind === 'start') {
-    return false
+    return forItem
   }
   const targetId = plan?.dispatchId ?? addressedDispatchId
   const target = db.getDispatchContextById(targetId)
@@ -125,7 +127,7 @@ export async function workingWorkerIsOnItem(args: {
     (target.status !== 'pending' && target.status !== 'dispatched') ||
     db.getFederatedDispatch(targetId)
   ) {
-    return false
+    return forItem
   }
   const store = await ctx.runtime.botItems.existingStore(false)
   const trimmed = forItem.trim()
@@ -147,11 +149,11 @@ export async function workingWorkerIsOnItem(args: {
       item.uid
     )
     if (matched && !elsewhere && !unchecked) {
-      return true
+      return undefined
     }
   }
   assertFollowUpForItem(forItem, false, true)
-  return false
+  return undefined
 }
 
 /** A worker on one item, by its start or a link to any of its steps, never takes another's: its

@@ -30,6 +30,7 @@ type GitLabProviderSelectionInput = Pick<
 
 import { useCallback } from 'react'
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
+import '@/components/sidebar/workspace-creation/folder/folder-workspace-source-repos'
 import {
   buildGitLabWorkspaceSource as toGitLabLinkedWorkItem,
   shouldApplyWorkspaceSourceAutoName
@@ -37,6 +38,7 @@ import {
 import { getLinkedItemDisplayName } from '@/components/sidebar/workspace-creation/folder/folder-workspace-source-selection'
 import { runtimeTargetForRepoOwner } from '@/lib/workspace/ownership/repo-runtime-owner'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { GitPushTarget } from '../../../../../shared/worktree/types'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -129,7 +131,10 @@ export function useGitLabProviderSelection(input: GitLabProviderSelectionInput) 
                 ? { isCrossRepository: item.isCrossRepository }
                 : {})
             })
-          : callRuntimeRpc(
+          : callRuntimeRpc<
+              | { baseBranch: string; compareBaseRef?: string; pushTarget?: GitPushTarget }
+              | { error: string }
+            >(
               target,
               'worktree.resolveMrBase',
               {

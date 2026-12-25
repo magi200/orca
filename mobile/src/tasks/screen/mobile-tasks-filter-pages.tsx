@@ -23,11 +23,7 @@ import {
   renderMobileTasksGitHubProjectPickerBody,
   selectMobileTasksGitHubProjectView
 } from '../project-board/mobile-tasks-github-project-pickers'
-import {
-  openTaskBoard,
-  selectMobileTasksJiraSite,
-  selectMobileTasksLinearWorkspace
-} from './mobile-tasks-filter-selection'
+import { openTaskBoard, selectMobileTasksLinearWorkspace } from './mobile-tasks-filter-selection'
 import { taskBoards } from './mobile-tasks-filter-sources'
 import { ConnectSourcePage } from './mobile-tasks-connect-source-page'
 import { GitLabInboxSourceChoices } from './mobile-tasks-filter-sections'
@@ -375,7 +371,9 @@ function FilterPageBody({
         <ChoiceRows
           options={model.jiraSiteOptions}
           selected={model.jiraConnection.selection ?? ''}
-          onSelect={(siteId) => selectMobileTasksJiraSite(model, siteId)}
+          onSelect={(siteId) => {
+            model.setJiraConnection((current) => ({ ...current, selection: siteId }))
+          }}
         />
       )
   }

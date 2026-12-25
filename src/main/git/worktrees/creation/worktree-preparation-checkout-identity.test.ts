@@ -11,7 +11,7 @@ import {
   writeFile
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createWorktreePreparationLockReason,
@@ -96,6 +96,33 @@ describe('prepared checkout identity guard when .git is missing', () => {
     })
   })
 
+  it('records checkout identity via addLockedWorktreePreparation and reclaims when .git is missing', async () => {
+    const { root, repo } = await setupRepo()
+    const prepared = join(
+      root,
+      '.orca-preparing',
+      `${process.pid}-22222222-2222-4222-8222-222222222222`
+    )
+    const reason = createWorktreePreparationLockReason('session-modern')
+    const lockPath = await addLockedWorktreePreparation(repo, prepared, 'HEAD', reason, {})
+
+    const recorded = await readFile(join(dirname(lockPath), 'orca-checkout-identity'), 'utf8')
+    expect(recorded).toMatch(/^\d+:\d+:\d+\n$/)
+
+    await mkdir(join(prepared, 'src'), { recursive: true })
+    await writeFile(join(prepared, 'src', 'partial.ts'), 'partial\n')
+    await rm(join(prepared, '.git'))
+
+    await expect(performDiscardPreparedWorktree(repo, prepared, {}, reason)).resolves.toBe(
+      'removed'
+    )
+    await expect(lstat(prepared)).rejects.toMatchObject({ code: 'ENOENT' })
+    await expect(lstat(dirname(lockPath))).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(
+      execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: repo, encoding: 'utf8' })
+    ).not.toContain(prepared)
+  })
+
   it('refuses to erase a replacement directory or symlink when prepared via addLockedWorktreePreparation', async () => {
     const { root, repo } = await setupRepo()
     const prepared = join(
@@ -151,6 +178,38 @@ describe('prepared checkout identity guard when .git is missing', () => {
     await expect(readFile(join(prepared, '.git'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' })
   })
 
+  it('reclaims a stale dead-pid preparation with missing .git during startStalePreparationCleanup', async () => {
+    const { root, repo } = await setupRepo()
+    const deadPid = 999_999
+    const prepared = join(
+      root,
+      '.orca-preparing',
+      `${deadPid}-55555555-5555-4555-8555-555555555555`
+    )
+    const machine = profileStateAccessMachineIdentity()
+    const reason = `${WORKTREE_CREATE_PREPARATION_LOCK_PREFIX}${deadPid}:session-stale${machine ? `:machine=${machine}` : ''}`
+
+    await prepareWorktreeCreateCheckout(repo, prepared, 'HEAD', reason, {})
+    expect(await readFile(join(prepared, 'src', 'app.ts'), 'utf8')).toBe('export const value = 1\n')
+    await rm(join(prepared, '.git'))
+
+    const originalKill = process.kill.bind(process)
+    vi.spyOn(process, 'kill').mockImplementation((pid: number, signal?: string | number) => {
+      if (pid === deadPid && signal === 0) {
+        throw Object.assign(new Error('No such process'), { code: 'ESRCH' })
+      }
+      return originalKill(pid, signal)
+    })
+
+    await startStalePreparationCleanup(repo, repo, {})
+    await resetStalePreparationCleanupForTests()
+
+    await expect(lstat(prepared)).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(
+      execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: repo, encoding: 'utf8' })
+    ).not.toContain(prepared)
+  })
+
   it('reclaims orphaned dead-pid .orca-preparing checkouts backed by a durable ownership marker while preserving unowned, foreign-machine, repaired, and nested-worktree directories', async () => {
     const { root, repo } = await setupRepo()
     const deadPid = 999_999
@@ -160,7 +219,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const deadReason = (id: string, host = machine) =>
       `${WORKTREE_CREATE_PREPARATION_LOCK_PREFIX}${deadPid}:${id}${host ? `:machine=${host}` : ''}`
 
-    // 1. Real OrcaVIP preparation whose git admin registration is subsequently lost (must be reclaimed + marker removed last).
+    // 1. Real Orca preparation whose git admin registration is subsequently lost (must be reclaimed + marker removed last).
     const orphanId = `${deadPid}-66666666-6666-4666-8666-666666666666`
     const orphaned = join(prepRoot, orphanId)
     await prepareWorktreeCreateCheckout(repo, orphaned, 'HEAD', deadReason('orphan-owned'), {})
@@ -172,7 +231,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const orphanMarker = join(prepRoot, `${orphanId}.orca-prep.json`)
     expect((await lstat(orphanMarker)).isFile()).toBe(true)
 
-    // 2. Unowned checkout with a copied/dangling .git file and NO OrcaVIP marker must be preserved.
+    // 2. Unowned checkout with a copied/dangling .git file and NO Orca marker must be preserved.
     const unowned = join(prepRoot, `${deadPid}-77777777-7777-4777-8777-777777777777`)
     execFileSync('git', ['worktree', 'add', '--detach', unowned], { cwd: repo })
     const unownedAdmin = execFileSync('git', ['rev-parse', '--absolute-git-dir'], {
@@ -304,7 +363,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const liveQuarantineMarker = join(prepRoot, `${liveQuarantineId}.orca-prep.json`)
     await rename(liveQuarantineOrig, liveQuarantineDir)
 
-    // Interrupted dead-PID quarantine containing a locked live OrcaVIP preparation descendant must be preserved.
+    // Interrupted dead-PID quarantine containing a locked live Orca preparation descendant must be preserved.
     const nestedPrepQuarantineId = `${deadPid}-13131313-1313-4131-8131-131313131313`
     const nestedPrepOrig = join(prepRoot, nestedPrepQuarantineId)
     await prepareWorktreeCreateCheckout(

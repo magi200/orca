@@ -1,5 +1,5 @@
 // Connect Slack as a page inside the bot's settings: the desktop's BotSlackSetupDialog and SlackConfigTokenForm,
-// for a phone. No hand-off (it needs the desktop's own OrcaVIP account) and no clipboard read on return: Paste
+// for a phone. No hand-off (it needs the desktop's own Orca account) and no clipboard read on return: Paste
 // stands in for it.
 import { useState, type ReactNode } from 'react'
 import { ActivityIndicator } from 'react-native'
@@ -10,7 +10,7 @@ import {
   slackConfigTokenKind,
   slackTeamState
 } from '../../../../src/shared/connector-bot-slack-contract'
-import { inAnySlackWorkspace, slackOrcaLimit } from '../../../../src/shared/bots/slack-orca-setup'
+import { slackOrcaLimit } from '../../../../src/shared/bots/slack-orca-setup'
 import { TextField } from '../../components/composer-input/TextField'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { LIST_LEADING_INSET, LIST_ROW_PADDING, ListRow } from '../../components/list/ListGroup'
@@ -24,9 +24,9 @@ import { SettingsNote, SettingsSection } from '../../settings/settings-screen-fr
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { PhoneBot } from '../core/host-bots-operations'
-import { MobileBotTextButton } from '../core/MobileBotTextButton'
-import { MobileConnectorLogo } from './MobileConnectorSourceIcon'
+import type { PhoneBot } from '../host-bots-operations'
+import { MobileBotTextButton } from '../MobileBotTextButton'
+import { MobileConnectorLogo } from '../MobileConnectorSourceIcon'
 import { slackErrorMessage } from './mobile-slack-copy'
 import { MobileConnectorTryIt } from './MobileConnectorTryIt'
 import {
@@ -150,7 +150,7 @@ export function MobileBotSlackSetup(props: {
   const header = (
     <SheetHeader
       title={
-        props.teamId === undefined && inAnySlackWorkspace(props.slack.view, props.inSlack)
+        props.inSlack && props.teamId === undefined
           ? t('bots.slack.setup.connectAnother', 'Connect another Slack workspace')
           : t('bots.slack.setup.connect', 'Connect Slack')
       }
@@ -242,7 +242,7 @@ export function MobileBotSlackSetup(props: {
                   ? step.unsure
                     ? t(
                         'bots.slack.reconnect.whyNeeded',
-                        'OrcaVIP has no working Slack token for this workspace.'
+                        'Orca has no working Slack token for this workspace.'
                       )
                     : t(
                         'bots.slack.reconnect.stopped',
@@ -251,7 +251,7 @@ export function MobileBotSlackSetup(props: {
                       )
                   : t(
                       'bots.slack.token.kept',
-                      'OrcaVIP Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
+                      'Orca Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
                     )
               }
             >

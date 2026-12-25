@@ -19,6 +19,22 @@ export type GitLabIssueState = 'opened' | 'closed'
 // Why: glab has no structured `mergeable`; we project `detailed_merge_status`/`has_conflicts` onto GitHub's three-value shape.
 export type MRMergeableState = 'MERGEABLE' | 'CONFLICTING' | 'UNKNOWN'
 
+// Why: field names mirror PRCheckDetail so the rendering layer can share a row component.
+export type MRCheckDetail = {
+  name: string
+  status: 'queued' | 'in_progress' | 'completed'
+  conclusion:
+    | 'success'
+    | 'failure'
+    | 'cancelled'
+    | 'timed_out'
+    | 'neutral'
+    | 'skipped'
+    | 'pending'
+    | null
+  url: string | null
+}
+
 export type MRInfo = {
   number: number
   title: string
@@ -214,7 +230,7 @@ export type GitLabProjectSettings = {
   recent: { host: string; path: string; lastOpenedAt: string }[]
 }
 
-// Why: only the four Todo target types OrcaVIP renders meaningfully; others (e.g. DesignManagement::Design) fall back to a generic "open URL".
+// Why: only the four Todo target types Orca renders meaningfully; others (e.g. DesignManagement::Design) fall back to a generic "open URL".
 export type GitLabTodoTargetType = 'MergeRequest' | 'Issue' | 'Commit' | 'Note'
 
 export type GitLabTodo = {
@@ -252,7 +268,7 @@ export type GitLabPipelineJob = {
   webUrl: string
   /** Duration in seconds. null when the job hasn't finished. */
   duration: number | null
-  /** Provider ISO times; absent from older OrcaVIP servers and from jobs that haven't started. */
+  /** Provider ISO times; absent from older Orca servers and from jobs that haven't started. */
   startedAt?: string
   finishedAt?: string
 }
@@ -264,7 +280,7 @@ export type GitLabPipeline = {
   /** Pipeline-level verdict, settled by the MR status rule from the same reply. */
   checkStatus?: CheckStatus
   webUrl?: string | null
-  /** Commit and ref the pipeline ran on; absent from older OrcaVIP servers. */
+  /** Commit and ref the pipeline ran on; absent from older Orca servers. */
   sha?: string
   ref?: string
   startedAt?: string
@@ -273,7 +289,7 @@ export type GitLabPipeline = {
 
 // Flatten discussions into the work-item details comment list.
 export type GitLabWorkItemDetails = {
-  /** repoId is stamped by the renderer's caller — the main process doesn't know OrcaVIP's Repo.id. */
+  /** repoId is stamped by the renderer's caller — the main process doesn't know Orca's Repo.id. */
   item: Omit<GitLabWorkItem, 'repoId'>
   body: string
   comments: MRComment[]

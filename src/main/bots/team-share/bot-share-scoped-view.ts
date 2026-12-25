@@ -5,7 +5,7 @@ import { botAccountDisplayName, type BotHomeOf } from '../../../shared/bots/bot-
 import { getOrcaServerSignIn } from '../../orca-profiles/orca-server-sign-in-slot'
 import type { Bot } from '../../../shared/bot-types'
 import { botRosterFields, type BotRosterEntry } from '../../../shared/bot-roster'
-import type { BotShareScopedMethod } from '../../../shared/bots/sharing/bot-share-rpc-methods'
+import type { BotShareScopedMethod } from '../../../shared/bots/bot-share-rpc-methods'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RpcContext } from '../../runtime/rpc/core'
 import type { HostBotAgentChoices } from '../../runtime/rpc/methods/bots-agent-choices'
@@ -13,7 +13,7 @@ import { botShareListedBots } from './bot-share-access'
 import { botShareReachesSession, botShareScopeOf } from './bot-share-chats'
 import { isWorkOf, workPersonOfSession } from './work-person'
 import type { BotToolProblem, BotTools } from '../../../shared/bot-tools'
-import type { BotActivityRead } from '../../../shared/bots/work/bot-activity-schema'
+import type { BotActivityRead } from '../../../shared/bots/bot-activity-schema'
 import { readBotShareActivity } from './bot-share-activity'
 import type { ConnectorLinearState } from '../../../shared/connector-bot-linear-contract'
 import type { ConnectorGitHubState } from '../../../shared/connector-bot-github-contract'
@@ -52,7 +52,7 @@ export type BotShareScopedView = EveryScopedMethod<{
     sessionId: string,
     inScope?: (sessionId: string) => boolean
   ) => boolean
-  /** The protocol and capabilities a teammate's OrcaVIP checks; nothing of the owner's computer. */
+  /** The protocol and capabilities a teammate's Orca checks; nothing of the owner's computer. */
   'status.get': (status: RuntimeStatus) => RuntimeStatus
   /** The host account's Linear and GitHub links, without install links or other agents' ids. */
   'bots.linear.state': (state: ConnectorLinearState) => ConnectorLinearState
@@ -73,7 +73,7 @@ export type BotShareScopedView = EveryScopedMethod<{
   'bots.composio.connections': (connections: ComposioConnections) => ComposioConnections
 }>
 
-/** The owner as this host's OrcaVIP sign-in names them to a teammate: display name, else email;
+/** The owner as this host's Orca sign-in names them to a teammate: display name, else email;
  *  null when signed out or neither is set. */
 export function hostOwnerName(): string | null {
   const account = getOrcaServerSignIn()?.status()

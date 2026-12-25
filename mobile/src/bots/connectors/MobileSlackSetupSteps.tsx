@@ -4,20 +4,19 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 import { ArrowUpRight } from 'lucide-react-native'
 import { botSlackApps } from '../../../../src/shared/bot-types'
-import { slackSetupProblemCode } from '../../../../src/shared/bots/connectors/slack-setup-problem-details'
+import { slackSetupProblemCode } from '../../../../src/shared/bots/slack-setup-problem-details'
 import { slackTeamState } from '../../../../src/shared/connector-bot-slack-contract'
 import { LIST_ROW_PADDING, ListRow } from '../../components/list/ListGroup'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { PhoneBot } from '../core/host-bots-operations'
-import { MobileConnectorLogo } from './MobileConnectorSourceIcon'
-import { MobileBotTextButton } from '../core/MobileBotTextButton'
+import type { PhoneBot } from '../host-bots-operations'
+import { MobileConnectorLogo } from '../MobileConnectorSourceIcon'
+import { MobileBotTextButton } from '../MobileBotTextButton'
 import { spacing } from '../../theme/mobile-theme'
 import { readSlack, type PhoneSlackView } from './use-phone-bot-slack'
 import {
   slackOrcaWorkspace,
-  type SlackAdminPress,
   type SlackAdminStep as AdminStep,
   type SlackOrcaStep as OrcaStep
 } from '../../../../src/shared/bots/slack-orca-setup'
@@ -130,7 +129,7 @@ export function SlackConnectOnly(props: {
   )
 }
 
-/** Slack asks about OrcaVIP once for the whole workspace; OrcaVIP then adds this bot and later ones. */
+/** Slack asks about Orca once for the whole workspace; Orca then adds this bot and later ones. */
 export function SlackOrcaStep(props: {
   step: OrcaStep
   botName: string
@@ -151,12 +150,12 @@ export function SlackOrcaStep(props: {
           step.already
             ? t(
                 'bots.slack.orca.already',
-                '{{workspace}} already has OrcaVIP in Slack. Press Allow there to add {{name}}.',
+                '{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.',
                 { workspace: step.teamName ?? step.teamId, name }
               )
             : t(
                 'bots.slack.orca.waitingDetail',
-                'Finish in Slack. If an admin has to approve OrcaVIP, come back here once they do.'
+                'Finish in Slack. If an admin has to approve Orca, come back here once they do.'
               )
         }
       >
@@ -185,11 +184,10 @@ export function SlackAdminStep(props: {
   step: AdminStep
   botName: string
   online: boolean
-  onSetUp: (teamId: string, press?: SlackAdminPress) => void
+  onSetUp: (teamId: string, ask?: true) => void
 }) {
   const t = useMobileTranslation()
-  const { teamId, approval, checked } = props.step
-  const press = { needed: 'ask', requested: 'check', denied: undefined } as const
+  const { teamId, approval } = props.step
   const [words, label] = {
     needed: [
       t('bots.slack.orca.ownApproval', 'Slack wants {{name}} approved separately.', {
@@ -198,9 +196,7 @@ export function SlackAdminStep(props: {
       t('bots.slack.admin.ask', 'Ask your admin')
     ],
     requested: [
-      checked
-        ? t('bots.slack.admin.noAnswer', 'Your Slack admin hasn’t answered yet.')
-        : t('bots.slack.admin.asked', 'Your Slack admin has been notified.'),
+      t('bots.slack.admin.asked', 'Your Slack admin has been notified.'),
       t('bots.slack.admin.check', 'Check again')
     ],
     denied: [
@@ -213,20 +209,20 @@ export function SlackAdminStep(props: {
   }[approval]
   return (
     <>
-      <SettingsNote alert={checked || approval === 'denied'}>{words}</SettingsNote>
+      <SettingsNote alert={approval === 'denied'}>{words}</SettingsNote>
       <SettingsSection>
         <ListRow
           title={label}
           accent
           disabled={!props.online}
-          onPress={() => props.onSetUp(teamId, press[approval])}
+          onPress={() => props.onSetUp(teamId, approval === 'needed' || undefined)}
         />
       </SettingsSection>
     </>
   )
 }
 
-/** Slack may hold an app OrcaVIP has no secrets for: the person looks before another one is made. */
+/** Slack may hold an app Orca has no secrets for: the person looks before another one is made. */
 export function SlackUncertainStep(props: {
   botName: string
   online: boolean
@@ -239,7 +235,7 @@ export function SlackUncertainStep(props: {
       <SettingsNote>
         {t(
           'bots.slack.setup.uncertain',
-          'Slack may have created an app named {{name}} that OrcaVIP cannot use. Delete it in Slack app settings if it is there, then set up again.',
+          'Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.',
           { name: props.botName }
         )}
       </SettingsNote>

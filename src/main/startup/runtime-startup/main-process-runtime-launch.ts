@@ -1,6 +1,5 @@
 import { app, type BrowserWindow } from 'electron'
 import { findBundledWebClientRoot } from '../../../shared/web-client/bundled-web-client-root'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   getCanonicalUserDataPath,
   migrateMobilePairingDataToCanonicalUserDataPath
@@ -26,15 +25,12 @@ import {
   connectMainProcessConnectorCloud,
   installMainProcessConnectorCloud
 } from '../cloud-startup/main-process-connector-startup'
-import { beginSavedWindowRestore } from '../saved-window-restore'
 import { mainProcessState as state } from '../main-process-state'
+import { abortMainProcessQuit } from '../quit/main-process-quit'
 import { mainWindowWebContents } from '../../window/app-window-registry'
 import { sendToAllFullWindows, sendToMainWindow } from '../../window/app-window-routing'
 import { appWindowList } from '../../window/window-list/app-window-list-coordinator'
-import {
-  installProcessWindowOwnershipAdapter,
-  installWindowOwnershipOnFirstServeWindow
-} from './serve-window-ownership'
+import { installDesktopWindowOwnershipAdapter } from '../../window/ownership/desktop-window-ownership-adapter'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { beginChatJournalStartup, chatJournalHostServing } from './chat-journal-startup'
@@ -60,7 +56,7 @@ function installRuntimeRpc(
   if (isE2E && (!Number.isInteger(e2eWsPort) || e2eWsPort < 0 || e2eWsPort > 65_535)) {
     throw new Error(`Invalid ORCA_E2E_RUNTIME_WS_PORT value: ${requestedE2EWsPort}`)
   }
-  // STA-1511: separate dev port from packaged OrcaVIP so pairing/repro URLs do not fall back unpredictably.
+  // STA-1511: separate dev port from packaged Orca so pairing/repro URLs do not fall back unpredictably.
   const devWsPort = !app.isPackaged && !isE2E ? 6769 : undefined
   const pinnedBindHost = resolveServePinnedBindHost({
     orcadSidecar: isOrcadSidecarLaunch(),
@@ -244,7 +240,7 @@ export async function initializeMainProcessRuntimeLaunch(
       const { getServeOptions } = await import('../serve-launch/serve-options')
       serveOptions = getServeOptions(process.argv)
     } catch (error) {
-      console.error(errorMessage(error))
+      console.error(error instanceof Error ? error.message : String(error))
       app.exit(1)
       return
     }
@@ -269,16 +265,17 @@ export async function initializeMainProcessRuntimeLaunch(
       logStartupMilestone('install-dir-acl-repair-blocking-done', { mode: aclGate })
     }
   }
-  if (serveOptions) {
-    installWindowOwnershipOnFirstServeWindow(runtime)
-  } else if (state.activeOrcaProfile) {
-    installProcessWindowOwnershipAdapter(runtime)
-    // Subscribe synchronously and start the async read off the primary window's critical path.
-    beginSavedWindowRestore(
+  if (!serveOptions && state.activeOrcaProfile) {
+    installDesktopWindowOwnershipAdapter({
       runtime,
-      state.activeOrcaProfile.profileDirectory,
-      app.getPath('userData')
-    )
+      nativeSettings: state.nativeSettings,
+      isQuitting: () => state.isQuitting,
+      onQuitAborted: abortMainProcessQuit,
+      getKeybindings: () => state.core.keybindings?.getOverrides()
+    })
+    // Subscribe synchronously and start the async read off the primary window's critical path.
+    const windowListReady = appWindowList.initialize(state.activeOrcaProfile.profileDirectory)
+    void runtime.windowOwnership.beginRestore(windowListReady)
   }
   let desktopWindow: BrowserWindow | null = null
   if (process.platform === 'win32' && app.isPackaged && !serveOptions) {

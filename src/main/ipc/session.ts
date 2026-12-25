@@ -14,6 +14,10 @@ import {
   type WindowViewRecord
 } from '../../shared/workspace-layout/persistence/window-view-record'
 import {
+  windowSaveKeepingRelayOwnership,
+  type WindowSessionSetOptions
+} from '../persistence/window-save-relay-ownership'
+import {
   defaultMainSessionSender,
   isSessionPartitionFenced,
   recordSessionWriteTrace,
@@ -22,7 +26,7 @@ import {
   type SessionSenderResolver
 } from './session-write-trace'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
-import type { WorkspaceSessionSetResult } from '../../shared/workspace-session/workspace-session-set'
+import type { WorkspaceSessionSetResult } from '../../shared/workspace-session/desktop-relay-write'
 import { isNoopWindowSessionPatch } from '../persistence/window-session-patch-noop'
 import { noteWindowSessionSaveUnchangedIfLoaded } from '../browser/extensions/browser-extension-runtime-hooks'
 import type {
@@ -36,23 +40,6 @@ import {
   type WorkspaceSessionEntriesPatchResult
 } from '../../shared/workspace-session/workspace-session-entries-patch'
 import { windowSessionWrite, withoutTeammateWindowView } from '../persistence/window-session-write'
-import { isWslMoveUnsavedTextSaved } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
-import { openFilesWithUnsavedText } from '../persistence/moving-wsl-projects/terminal-state/wsl-move-unsaved-text'
-
-/** What a window may still save while a move holds its other state. */
-function unsavedTextOnly(
-  stored: WorkspaceSessionState,
-  save: WorkspaceSessionPatch
-): WorkspaceSessionPatch {
-  return save.openFilesByWorktree
-    ? {
-        openFilesByWorktree: openFilesWithUnsavedText(
-          stored.openFilesByWorktree,
-          save.openFilesByWorktree
-        )
-      }
-    : {}
-}
 
 export function registerSessionHandlers(
   store: Store,
@@ -115,7 +102,7 @@ export function registerSessionHandlers(
       event,
       args: WorkspaceSessionState,
       hostId?: string | null,
-      options?: { view?: unknown }
+      options?: WindowSessionSetOptions
     ): WorkspaceSessionSetResult => {
       const sender = resolveSender(event)
       const senderWindowKey = sender?.windowKey ?? null
@@ -126,19 +113,17 @@ export function registerSessionHandlers(
         return { status: 'skipped' }
       }
       let rejectedForeign = false
-      const save = fencer.fenceState(stored, own, hostId, senderWindowKey, () => {
+      const fencedArgs = fencer.fenceState(stored, own, hostId, senderWindowKey, () => {
         rejectedForeign = true
       })
+      const save = windowSaveKeepingRelayOwnership(stored, fencedArgs, 'set', options)
       const fencedView = fencer.fenceView(
         stored,
         withoutTeammateWindowView(parseWindowViewRecord(options?.view)),
         hostId,
         senderWindowKey
       )
-      const full = sessionForMain(save, hostId, fencedView)
-      const next = isWslMoveUnsavedTextSaved()
-        ? { ...stored, ...unsavedTextOnly(stored, full) }
-        : full
+      const next = sessionForMain(save, hostId, fencedView)
       runWithDraftWriteWindow(senderWindowKey, () => {
         store.setWorkspaceSession(next, hostId)
       })
@@ -173,11 +158,13 @@ export function registerSessionHandlers(
       hostId,
       senderWindowKey
     )
-    const whole = patchForMain(own, hostId, entries, fencedView)
-    const textOnly = isWslMoveUnsavedTextSaved()
-    const save = textOnly ? unsavedTextOnly(stored, whole.save) : whole.save
-    const { written, unkept } = whole
-    const partitionAdvance = textOnly ? undefined : whole.partitionAdvance
+    const args = windowSaveKeepingRelayOwnership(stored, own, 'patch')
+    const { save, written, unkept, partitionAdvance } = patchForMain(
+      args,
+      hostId,
+      entries,
+      fencedView
+    )
     if (Object.keys(save).length === 0 || isNoopWindowSessionPatch(stored, save)) {
       noteWindowSessionSaveUnchangedIfLoaded(hostId)
       return { status: 'unchanged', ...(unkept ? { unkept } : {}) }

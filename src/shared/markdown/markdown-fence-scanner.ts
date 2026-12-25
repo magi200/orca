@@ -55,16 +55,14 @@ class MarkdownFenceTrackerImpl implements MarkdownFenceTracker {
 
     if (this.length > 0) {
       if (
-        lineMarker !== this.marker ||
-        lineLength < this.length ||
-        !hasClosingFenceSuffix(content, suffixStart, lineEnd)
+        lineMarker === this.marker &&
+        lineLength >= this.length &&
+        hasClosingFenceSuffix(content, suffixStart, lineEnd)
       ) {
-        // A fence-shaped line that does not close the open fence is literal code.
-        return false
+        this.marker = ''
+        this.length = 0
+        this.insideFence = false
       }
-      this.marker = ''
-      this.length = 0
-      this.insideFence = false
       return true
     }
 

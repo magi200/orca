@@ -1,5 +1,5 @@
 // Whose items a caller sees by default: the one place that decides it. Each item acts for the owner
-// (`actsForAccounts` null, as every item from before teammates reads) or for teammates by OrcaVIP
+// (`actsForAccounts` null, as every item from before teammates reads) or for teammates by Orca
 // account. The owner, on his own devices and in his own chats, sees everyone's; a chat for teammates
 // sees the items acting for someone in it; any other chat the owner's. It only picks the default
 // view: teammates are trusted, so any caller still reads and changes any item it names, and lists
@@ -7,11 +7,11 @@
 import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
 import type { BotShareCallerScope } from '../runtime/rpc/callers/rpc-caller-scope'
 import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
-import type { BotRequestAsker } from '../../shared/bots/access/bot-acts-for'
+import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import {
   readBotConversationActsFor,
   type BotConversationActsForSources
-} from './access/bot-conversation-acts-for'
+} from './bot-conversation-acts-for'
 import type { BotItemListQuery } from './bot-items-reads'
 import { type BotTurnAudience, botTurnAudienceOf } from './bot-turn-audience'
 
@@ -31,7 +31,7 @@ export function botItemPeopleOfAudience(audience: BotTurnAudience): readonly str
   return audience.kind === 'teammates' ? audience.people.map((person) => person.accountId) : null
 }
 
-/** Whose items a chat sees by default: everyone's from the owner's own chats, else its people's (a Slack or GitHub asker's chat, or one OrcaVIP never recorded, reaches the owner's). */
+/** Whose items a chat sees by default: everyone's from the owner's own chats, else its people's (a Slack or GitHub asker's chat, or one Orca never recorded, reaches the owner's). */
 export function botItemAccessOfAudience(audience: BotTurnAudience): BotItemAccess {
   return audience.kind === 'owner'
     ? BOT_ITEMS_EVERYONE

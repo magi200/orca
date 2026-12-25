@@ -5,12 +5,12 @@ import {
   resolveWorkerThreadEntryPath
 } from '../worker-threads/worker-thread-entry-path'
 
-export const CHILD_PROCESS_WORKER_ENTRY = 'worker-thread-child-process-entry.js'
+const WORKER_ENTRY_FILENAME = 'worker-thread-child-process-entry.js'
 
 export function createChildProcessWorker(): Worker {
   const workerPath = resolveWorkerThreadEntryPath(
     currentWorkerEntryLayout(__dirname),
-    CHILD_PROCESS_WORKER_ENTRY
+    WORKER_ENTRY_FILENAME
   )
   // A missing entry surfaces as the worker's own error before it answers, which makes the host back off.
   // SHARE_ENV shares main's live process.env so worker spawns see runtime PATH hydration without cloning process.env on main.

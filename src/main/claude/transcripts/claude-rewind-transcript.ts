@@ -17,7 +17,6 @@ type ConversationCopy = {
   resumeCursor: string
   filePath: string
   coverage: { unit: 'claude-entry'; ids: string[] }
-  sourceKeepsSchedules?: true
 }
 
 /** The native materializer is CPU/memory heavy even when reached through rewind. */

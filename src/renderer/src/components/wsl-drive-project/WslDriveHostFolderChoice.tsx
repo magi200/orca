@@ -1,7 +1,6 @@
 // The card's third choice: keep the repo on the Windows drive and add it on the distro's WSL host
 // as an agents-only folder (/mnt/<letter>/…). The Windows entry keeps Git; nothing is picked for the user.
-import React, { useEffect, useRef, useState } from 'react'
-import { Check, MonitorCog } from 'lucide-react'
+import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
@@ -20,8 +19,6 @@ import {
   wslHostWindowsDriveFolderChoiceLabel,
   wslHostWindowsDriveFolderWarning
 } from '@/lib/workspace/creation/wsl-host-windows-drive-folder'
-import { SidebarNoticeCard } from '../sidebar/SidebarNoticeCard'
-import { askSaveFailedToast, notNowWslDriveRuntimeAsk } from './wsl-drive-runtime-ask-actions'
 
 const WINDOWS_DRIVE = /^([A-Za-z]:)[\\/]/
 
@@ -53,76 +50,34 @@ function useHostFolderTarget(
   return linuxPath && drive ? { linuxPath, drive, added } : null
 }
 
-export type WslDriveHostFolder = { environmentId: string; linuxPath: string; drive: string }
-
 export function WslDriveHostFolderChoice({
   projectId,
+  name,
   distro,
   hostId,
-  disabled,
-  onChoose
+  onAdded
 }: {
   projectId: string
+  name: string
   distro: string
   hostId: ExecutionHostId
-  disabled: boolean
-  onChoose: (folder: WslDriveHostFolder) => void
+  /** The folder is on the host; the card goes on to convert the C:\ entry, never silently. */
+  onAdded: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const [step, setStep] = useState<'closed' | 'confirm' | 'adding'>('closed')
   const target = useHostFolderTarget(projectId, hostId)
   const parsed = parseExecutionHostId(hostId)
   if (!target || target.added || parsed?.kind !== 'runtime') {
     return null
   }
-  const { linuxPath, drive } = target
-  const { environmentId } = parsed
-  return (
-    <Button
-      type="button"
-      size="xs"
-      variant="outline"
-      disabled={disabled}
-      onClick={() => onChoose({ environmentId, linuxPath, drive })}
-    >
-      {wslHostWindowsDriveFolderChoiceLabel(drive, distro, t)}
-    </Button>
-  )
-}
-
-/** Replaces the project's card while that choice is open: what it gives up, then that it was added. */
-export function WslDriveHostFolderConfirm({
-  projectId,
-  name,
-  distro,
-  folder,
-  onClose
-}: {
-  projectId: string
-  name: string
-  distro: string
-  folder: WslDriveHostFolder
-  onClose: () => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  const [step, setStep] = useState<'confirm' | 'adding' | 'added'>('confirm')
-  const cardRef = useRef<HTMLElement>(null)
-  const added = step === 'added'
-  useEffect(() => {
-    // The pressed button is gone, so focus moves to the card, unless the user is elsewhere by now.
-    if (document.activeElement === document.body) {
-      cardRef.current?.focus()
-    }
-  }, [added])
+  const environmentId = parsed.environmentId
+  const label = wslHostWindowsDriveFolderChoiceLabel(target.drive, distro, t)
   const add = async (): Promise<void> => {
     setStep('adding')
     // A click is the user's act, so the add may wake the distro; nothing here runs on its own.
     const repo = await addWslHostWindowsDriveFolder(
-      {
-        environmentId: folder.environmentId,
-        distro,
-        linuxPath: folder.linuxPath,
-        displayName: name
-      },
+      { environmentId, distro, linuxPath: target.linuxPath, displayName: name },
       {
         servesWindowsDriveFolders: wslHostServesWindowsDriveFolders,
         addRepoPath: (path, kind, options) =>
@@ -130,58 +85,35 @@ export function WslDriveHostFolderConfirm({
         onUpdateRequired: showWslHostWindowsDriveFolderUpdateRequired
       }
     )
-    setStep(repo ? 'added' : 'confirm')
+    setStep(repo ? 'closed' : 'confirm')
     if (repo) {
-      // Run on Windows was just turned down, so it waits as long as after "Not now".
-      await notNowWslDriveRuntimeAsk(projectId).catch(askSaveFailedToast)
+      onAdded()
     }
   }
-  if (added) {
-    const title = t('wslHostWindowsDriveFolder.added', '{{name}} was added to {{distro}}', {
-      name,
-      distro
-    })
+  if (step === 'closed') {
     return (
-      <SidebarNoticeCard
-        ref={cardRef}
-        icon={Check}
-        label={title}
-        testId="wsl-drive-host-folder-added"
-      >
-        <div role="status" className="space-y-1.5">
-          <p className="font-semibold">{title}</p>
-          <p className="text-muted-foreground">
-            {t(
-              'wslHostWindowsDriveFolder.addedNext',
-              'Start agents and terminals from the new entry. The Windows entry keeps Source Control, worktrees and branches.'
-            )}
-          </p>
-        </div>
-        <Button type="button" size="xs" variant="outline" onClick={onClose}>
-          {t('wslHostWindowsDriveFolder.done', 'Done')}
-        </Button>
-      </SidebarNoticeCard>
+      <Button type="button" size="xs" variant="outline" onClick={() => setStep('confirm')}>
+        {label}
+      </Button>
     )
   }
-  const title = wslHostWindowsDriveFolderChoiceLabel(folder.drive, distro, t)
-  const adding = step === 'adding'
   return (
-    <SidebarNoticeCard
-      ref={cardRef}
-      icon={MonitorCog}
-      label={title}
-      testId="wsl-drive-host-folder-confirm"
-    >
-      <p className="font-semibold">{title}</p>
+    <div className="basis-full space-y-1.5" data-testid="wsl-drive-host-folder-confirm">
       <p className="text-muted-foreground">{wslHostWindowsDriveFolderWarning(t)}</p>
       <div className="flex flex-wrap gap-1.5">
-        <Button type="button" size="xs" disabled={adding} onClick={() => void add()}>
-          {t('wslHostWindowsDriveFolder.confirm', 'Confirm')}
+        <Button type="button" size="xs" disabled={step === 'adding'} onClick={() => void add()}>
+          {label}
         </Button>
-        <Button type="button" size="xs" variant="ghost" disabled={adding} onClick={onClose}>
-          {t('wslHostWindowsDriveFolder.back', 'Back')}
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          disabled={step === 'adding'}
+          onClick={() => setStep('closed')}
+        >
+          {t('wslDriveProject.cancel', 'Cancel')}
         </Button>
       </div>
-    </SidebarNoticeCard>
+    </div>
   )
 }

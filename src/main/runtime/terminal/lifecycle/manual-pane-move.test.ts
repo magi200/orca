@@ -31,7 +31,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: 1_800_000_000_000 })
   const home = mkdtempSync(join(tmpdir(), 'orca-manual-pane-'))
   temporaryDirectories.push(home)
-  for (const key of ['HOME', 'USERPROFILE', 'ORCAVIP_USER_DATA_PATH']) {
+  for (const key of ['HOME', 'USERPROFILE', 'ORCA_USER_DATA_PATH']) {
     vi.stubEnv(key, home)
   }
   for (const key of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'CODEX_SQLITE_HOME', 'GEMINI_HOME']) {
@@ -102,7 +102,7 @@ it.each([
       phaseOf: () => phase,
       paneRestartDispatchId: (key) => runtime.paneRestartDispatchId(key),
       capturePaneRestartWorker: (p) => runtime.capturePaneRestartWorker(p),
-      restartRefusalBeforeStop: (p) => runtime['paneRestartAdmission'].refusalBeforeStop(p),
+      restartRefusalBeforeStop: (p) => runtime['restartRefusalBeforeStop'](p),
       restartAgentPaneInPlace: (...args) => runtime.restartAgentPaneInPlace(...args)
     })
     const prompts: string[] = []
@@ -190,7 +190,7 @@ it.each([
     }
     if (scenario === 'restarting') {
       const key = paneStartKey({ worktreeId: WORKTREE_ID, leafId: LEAF_ID })
-      runtime['paneRestartAdmission'].restarting.add(key)
+      runtime['agentPaneRestartsByPaneKey'].add(key)
     }
     const offer = await inspectManualPaneMove({
       runtime,

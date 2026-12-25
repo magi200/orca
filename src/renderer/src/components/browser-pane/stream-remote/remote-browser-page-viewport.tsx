@@ -14,6 +14,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { isBlankBrowserUrl } from '@/lib/browser/palette/browser-palette-search'
 import type {
   BrowserCertificateFailure,
+  BrowserCertificateProceedResult,
   BrowserPage as BrowserPageState
 } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { RemoteBrowserPageHandle } from '@/store/slices/browser/browser-slice-contract'
@@ -34,7 +35,7 @@ import { BrowserNewTabPage } from '../new-tab/BrowserNewTabPage'
 import {
   shouldShowRemoteBrowserNewTabPage,
   useRemoteBrowserPendingInitialOpen
-} from '@/lib/browser/navigation/remote-browser-initial-open'
+} from './remote-browser-initial-open'
 import {
   canReconnectRemoteBrowserStream,
   type RemoteBrowserStreamStatus
@@ -317,7 +318,7 @@ export function RemoteBrowserPageViewport({
               return { ok: false, reason: 'missing' }
             }
             onBeforeProceedCertificate()
-            return callRuntimeRpc(
+            return callRuntimeRpc<BrowserCertificateProceedResult>(
               target,
               'browser.certificate.proceed',
               {

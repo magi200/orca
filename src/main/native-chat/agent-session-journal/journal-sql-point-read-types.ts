@@ -1,38 +1,27 @@
-import type {
-  CodexRepliesRead,
-  readCodexReplies
-} from './provider-history/journal-domain-codex-replies'
-import type { AgentSessionLaunchedAccount } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { CodexHistoryJournalView } from '../../codex/history/journal-views/codex-history-journal-view'
-import type { CodexHistoryRead } from './provider-history/journal-domain-codex-history'
+import type { CodexHistoryRead } from './journal-domain-codex-history'
 import type { ClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
-import type { readJournalDomainPiHistory } from './provider-history/journal-domain-pi-history'
-import type { JournalOutlineCache } from './outline/journal-domain-outline'
-import type { JournalBotAsk } from '../../../shared/bots/needs-you/bot-ask-row'
-import type {
-  JournalMailAttempt,
-  JournalMailObservation
-} from './submissions/journal-mail-observation'
-import type { JournalRequestFailureRead } from './request-failures/journal-request-failure'
-import type { JournalRewindCut, JournalRewindSelection } from './rewind/journal-domain-rewind-cut'
+import type { readJournalDomainPiHistory } from './journal-domain-pi-history'
+import type { JournalOutlineCache } from './journal-domain-outline'
+import type { JournalBotAsk } from '../../../shared/bots/bot-ask-row'
+import type { JournalMailAttempt, JournalMailObservation } from './journal-mail-observation'
+import type { JournalRequestFailureRead } from './journal-request-failure'
+import type { JournalRewindCut, JournalRewindSelection } from './journal-domain-rewind-cut'
 import type { AgentSessionConversationOutline } from '../../../shared/agent-session/view/messages/agent-session-conversation-outline'
-import type { JournalForkBoundary, JournalSavedContent } from './forks/journal-domain-fork-reads'
-import type { JournalRequestFailureResult } from './request-failures/journal-sql-request-failure-read'
+import type { JournalForkBoundary, JournalSavedContent } from './journal-domain-fork-reads'
+import type { JournalRequestFailureResult } from './journal-sql-request-failure-read'
 import type {
   JournalConsumerRead,
   JournalConsumerReadResult
-} from './chat-reads/journal-domain-consumer-reads'
-import type { JournalRewindTarget } from './rewind/journal-domain-rewind-target'
-import type {
-  JournalGenerationRead,
-  JournalGenerationResult
-} from './item-lifecycle/journal-generation-read'
+} from './journal-domain-consumer-reads'
+import type { JournalRewindTarget } from './journal-domain-rewind-target'
+import type { JournalGenerationRead, JournalGenerationResult } from './journal-generation-read'
 import type {
   JournalPublicationRead,
   JournalPublicationReadResult
-} from './chat-reads/journal-domain-publication-read'
-import type { JournalObserverRead, JournalObserverResult } from './status/journal-observer-read'
-import type { JournalSqlWorkRead, JournalSqlWorkResult } from './current-work/journal-work-read'
+} from './journal-domain-publication-read'
+import type { JournalObserverRead, JournalObserverResult } from './journal-observer-read'
+import type { JournalSqlWorkRead, JournalSqlWorkResult } from './journal-work-read'
 import type {
   AgentJournalAcceptanceReceipt,
   AgentJournalMessageItem,
@@ -42,26 +31,23 @@ import type {
 import type { AgentJournalCursor } from '../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { JournalReducerState } from './projection/journal-reducer'
 import type { JournalItemEcho } from './projection/journal-item-echo'
-import type { JournalInputRead, JournalInputReadResult } from './input-order/journal-input-reads'
+import type { JournalInputRead, JournalInputReadResult } from './journal-input-reads'
 import type { HostUsageLimitCut } from '../agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
-import type { JournalStatusState } from './status/journal-status-state'
+import type { JournalStatusState } from './journal-status-state'
 import type { NativeChatOrcaStopCut } from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
 import type {
   JournalStatusIndicatorRead,
   JournalStatusIndicators
-} from './status/journal-status-indicators'
+} from './journal-status-indicators'
 import type { JournalLatestStop } from './context-epochs/journal-stop-turn-end'
-import type {
-  JournalSqlQueueRead,
-  JournalSqlQueueReadResult
-} from './store/journal-sql-queued-messages'
-import type { JournalSqlItemRead, JournalSqlItemReadResult } from './history/journal-sql-item-reads'
+import type { JournalSqlQueueRead, JournalSqlQueueReadResult } from './journal-sql-queued-messages'
+import type { JournalSqlItemRead, JournalSqlItemReadResult } from './journal-sql-item-reads'
 import type {
   JournalFindRowsRead,
   JournalFindRowsResult,
   JournalFindTextsRead,
   JournalFindTextsResult
-} from './find/journal-find-reads'
+} from './journal-find-reads'
 import type {
   JournalAcpHistory,
   JournalAcpHistoryItems,
@@ -69,8 +55,8 @@ import type {
   JournalAcpHistoryRead,
   JournalAcpHistoryRow,
   JournalAcpHistoryRowsRead
-} from './provider-history/journal-domain-acp-history'
-import type { JournalAcpBackgroundTasksRead } from './provider-history/journal-domain-acp-background-tasks'
+} from './journal-domain-acp-history'
+import type { JournalAcpBackgroundTasksRead } from './journal-domain-acp-background-tasks'
 
 export type JournalSqlPointRead = {
   sessionId: string
@@ -97,7 +83,6 @@ export type JournalSqlPointRead = {
         turnId: string
         conversation: { source: string; externalId: string }
       }
-    | { kind: 'codex-replies'; input: CodexRepliesRead }
     | ({ kind: 'codex-history' } & CodexHistoryRead)
     | { kind: 'pi-history'; lineage: readonly string[] }
     | { kind: 'claude-history-head'; sessionId: string }
@@ -119,7 +104,6 @@ export type JournalSqlPointRead = {
     | { kind: 'metadata' }
     | { kind: 'item'; itemId: string }
     | { kind: 'item-detail'; itemId: string }
-    | { kind: 'item-launch-account'; itemId: string }
     | { kind: 'submission'; clientMessageId: string }
     | { kind: 'submission-body'; clientMessageId: string; family?: true }
     | { kind: 'acceptance'; clientMessageId: string }
@@ -158,7 +142,6 @@ export type JournalSqlPointReadResult =
   | { kind: 'provider-turn-in-namespace'; present: boolean }
   | { kind: 'saved-item-ids'; itemIds: string[] }
   | { kind: 'turn-answers-conversation'; answered: boolean }
-  | { kind: 'codex-replies'; order: ReturnType<typeof readCodexReplies> }
   | { kind: 'codex-history'; history: CodexHistoryJournalView }
   | { kind: 'pi-history'; history: ReturnType<typeof readJournalDomainPiHistory> }
   | { kind: 'claude-history-head'; head: ClaudeHistoryHead }
@@ -190,7 +173,6 @@ export type JournalSqlPointReadResult =
     }
   | { kind: 'item'; item: AgentJournalRenderItem | null }
   | { kind: 'item-detail'; item: AgentJournalRenderItem | null }
-  | { kind: 'item-launch-account'; account: AgentSessionLaunchedAccount | undefined }
   | { kind: 'submission'; submission: AgentJournalSubmission | undefined }
   | { kind: 'submission-body'; body: AgentJournalMessageItem | null }
   | { kind: 'acceptance'; receipt: AgentJournalAcceptanceReceipt | null }

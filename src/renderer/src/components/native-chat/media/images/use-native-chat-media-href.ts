@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { RuntimeTerminalPathResolution } from '../../../../../../shared/terminal/runtime-terminal-file-path'
 import {
   createNativeChatFileHref,
   routeNativeChatHref
@@ -63,7 +64,7 @@ export function useNativeChatMediaHref({
             runtimeContext.expectedEnvironmentPairingRevision
           )
         : undefined
-    void callRuntimeRpc(
+    void callRuntimeRpc<RuntimeTerminalPathResolution>(
       runtimeContext.target,
       'files.resolveTerminalPath',
       {

@@ -1,5 +1,4 @@
 import type { DaemonRequestRouterOptions } from './daemon-request-router'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 type ShutdownOptions = Pick<
   DaemonRequestRouterOptions,
@@ -62,7 +61,7 @@ export async function answerShutdown(
     if (failure) {
       const error: unknown = failure.reason
       options.log.log('shutdown-dispose-failed', {
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       })
     }
   }

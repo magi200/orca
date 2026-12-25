@@ -13,7 +13,6 @@ import {
 import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import { orchestrationReader } from '../../../../orchestration/db/reader-worker/orchestration-reader-client'
 import type { OrchestrationEnvironmentTransport } from '../../../../orchestration/federation/environment-transport'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { listeningClients } from '../../../../orchestration/federation/client-asks/client-ask-listeners'
@@ -49,7 +48,6 @@ export function sessionCaller(address: string): OrchestrationSessionCaller {
  *  (unreachable), whether the server can send asks and a ready connection exists, and the pulls. */
 type RigState = {
   pairing: string
-  deviceId: string
   statusFailures: number
   offline: boolean
   refused: number
@@ -66,7 +64,6 @@ type RigState = {
 function freshState(): RigState {
   return {
     pairing: 'fingerprint_a',
-    deviceId: 'device_a',
     statusFailures: 0,
     offline: false,
     refused: 0,
@@ -188,7 +185,7 @@ export function usePairedServerRig() {
         },
         {
           authenticatedCallerFingerprint: state.pairing,
-          pairedDeviceId: state.deviceId,
+          pairedDeviceId: 'device_a',
           clientKind: 'runtime'
         }
       )
@@ -200,7 +197,7 @@ export function usePairedServerRig() {
     }
   }
 
-  beforeEach(async () => {
+  beforeEach(() => {
     Object.assign(state, freshState())
     readyOnlyPulls.length = 0
     verified.clear()
@@ -215,8 +212,6 @@ export function usePairedServerRig() {
       [makeTestBot({ id: 'docs', name: 'Docs' }), makeTestBot({ id: 'notes', name: 'Notes' })],
       transport
     )
-    // A pull holds its items while its first read starts the reader thread, for longer than a test waits.
-    await orchestrationReader().read(server.db, 'peerWorkerReportPage', { peer: '', limit: 1 })
   })
 
   afterEach(() => {
@@ -246,10 +241,7 @@ export function usePairedServerRig() {
 
   async function listening(): Promise<void> {
     computer.runtime.ensureOrchestrationFederationRelay()
-    // The first pull loads its handlers, which can outlast the default second on a busy runner.
-    await vi.waitFor(() => expect(listeningClients(server.runtime, 'install_a')).toHaveLength(1), {
-      timeout: 10_000
-    })
+    await vi.waitFor(() => expect(listeningClients(server.runtime, 'install_a')).toHaveLength(1))
   }
 
   async function setAccess(allowed: boolean): Promise<void> {

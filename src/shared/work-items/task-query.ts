@@ -1,6 +1,7 @@
 import {
   hasQuoteOpeningApostrophe,
   quoteSearchValue,
+  tokenizeSearchQueryWithRaw,
   tokenizeTaskSearchQuery,
   type SearchQueryToken
 } from './search-query-tokens'
@@ -17,6 +18,10 @@ export type ParsedTaskQuery = {
   freeText: string
 }
 
+export function tokenizeSearchQuery(rawQuery: string): string[] {
+  return tokenizeSearchQueryWithRaw(rawQuery).map((token) => token.value)
+}
+
 // GitHub accepts type:issue / type:pr as aliases for the is: scope qualifiers.
 const TASK_SCOPE_QUALIFIERS = new Map<string, 'issue' | 'pr'>([
   ['is:issue', 'issue'],
@@ -28,12 +33,6 @@ const TASK_SCOPE_QUALIFIERS = new Map<string, 'issue' | 'pr'>([
 
 const isTaskScopeToken = ({ value, raw }: SearchQueryToken): boolean =>
   !/^["']/.test(raw) && TASK_SCOPE_QUALIFIERS.has(value.toLowerCase())
-
-const QUOTED_LABEL_LIST = /^-?label:(?:(?:"(?:\\.|[^"\\])*"|(?!')[^\s",]+)(?:,|$)){2,}$/i
-
-/** `label:"help wanted",bug` matches either label; quoting the whole list would name one that doesn't exist.
- * A list without spaces is never re-quoted, so it stays a normal label filter. */
-const isQuotedLabelList = (raw: string): boolean => /\s/.test(raw) && QUOTED_LABEL_LIST.test(raw)
 
 export function hasExplicitTaskScope(rawQuery: string): boolean {
   return tokenizeTaskSearchQuery(rawQuery).some(isTaskScopeToken)
@@ -62,7 +61,7 @@ export function parseTaskQuery(rawQuery: string): ParsedTaskQuery {
   let sawIssueScope = false
   let sawPRScope = false
   for (const { value: token, raw, grouped } of tokenizeTaskSearchQuery(rawQuery.trim())) {
-    if (grouped || raw.startsWith('"') || raw.startsWith("'") || isQuotedLabelList(raw)) {
+    if (grouped || raw.startsWith('"') || raw.startsWith("'")) {
       freeTextTokens.push(raw)
       continue
     }
@@ -273,7 +272,7 @@ export function stripRepoQualifiers(rawQuery: string): string {
     if (!quoted && /^repo:[^\s]+$/i.test(token)) {
       continue
     }
-    if (token.includes('"') || isQuotedLabelList(raw)) {
+    if (token.includes('"')) {
       kept.push(raw)
     } else if (quoted) {
       kept.push(quoteSearchValue(token))

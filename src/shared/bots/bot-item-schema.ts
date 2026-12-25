@@ -19,7 +19,7 @@ import {
   type BotItemPullRequest,
   type BotItemStatus,
   type BotItemWorkerState
-} from './items/bot-items'
+} from './bot-items'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 const WORKER_STATES = hostUnionArms<BotItemWorkerState>({
@@ -164,8 +164,7 @@ export const BotItemSchema: z.ZodType<BotItem, unknown> = lazyZodSchema(() =>
     chat: z.looseObject({
       id: z.string(),
       kind: openEnum(CHAT_KINDS, 'chat'),
-      title: z.string().nullable(),
-      wasHome: salvagedOptional('wasHome', z.boolean())
+      title: z.string().nullable()
     }),
     madeBy: z
       .looseObject({ botId: z.string(), name: z.string().nullable(), chatId: z.string() })

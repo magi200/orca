@@ -12,7 +12,6 @@ import { structuredAttentionReadObservation } from '../../attention/structured-a
 import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getSpeculativeStructuredAgentSessionReadOwner } from './structured-agent-session-read-owner'
 import { nativeChatShowsPromptSuggestions } from '../../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { beginChatOpen } from '@/diagnostics/telemetry/open-timing'
 import type { StructuredAgentSessionReadSnapshot } from './structured-agent-session-read-owner-contract'
 
 function useReadOwnerSnapshot(
@@ -53,8 +52,7 @@ export function useStructuredAgentSessionRead(args: {
 
   useEffect(() => {
     if (isVisible) {
-      const watchOpen = beginChatOpen(sessionId, owner, showsReplyText, environmentId === null)
-      const deactivate = owner.activate({
+      return owner.activate({
         getState: useAppStore.getState,
         showsReplyText,
         hasReadingPosition: tab
@@ -63,17 +61,9 @@ export function useStructuredAgentSessionRead(args: {
         subscribeRetryNow: (retry) =>
           environmentId ? subscribeRuntimeHostContactRegained(environmentId, retry) : () => {}
       })
-      if (!watchOpen) {
-        return deactivate
-      }
-      const stopTiming = watchOpen()
-      return () => {
-        stopTiming()
-        deactivate()
-      }
     }
     return undefined
-  }, [isVisible, owner, sessionId, environmentId, showsPromptSuggestions, showsReplyText, tab])
+  }, [isVisible, owner, environmentId, showsPromptSuggestions, showsReplyText, tab])
   useEffect(() => {
     const observedCursor = snapshot.state.cursor
     if (!isViewed) {

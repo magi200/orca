@@ -8,6 +8,7 @@ import {
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import type { DetectedWorktreeListResult } from '../../../../../../shared/worktree/types'
+import type { RuntimeWorktreeListResult } from '../../../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type {
   HostQualifiedDetectedWorktreeResult,
   ListDetectedWorktreesArgs
@@ -35,7 +36,7 @@ export async function listDetectedWorktreesForRepo(
   options: BackgroundRuntimeRefreshOptions = {}
 ): Promise<DetectedWorktreeListResult> {
   try {
-    return await callRuntimeRpc(
+    return await callRuntimeRpc<DetectedWorktreeListResult>(
       target,
       'worktree.detectedList',
       { repo: repoId, acceptRepoCatalogKind: true },
@@ -48,7 +49,7 @@ export async function listDetectedWorktreesForRepo(
     if (!isRuntimeMethodNotFoundError(error)) {
       throw error
     }
-    const legacy = await callRuntimeRpc(
+    const legacy = await callRuntimeRpc<RuntimeWorktreeListResult>(
       target,
       'worktree.list',
       { repo: repoId, limit: REMOTE_WORKTREE_LIST_PARITY_LIMIT },

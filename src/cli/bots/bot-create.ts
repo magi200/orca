@@ -1,5 +1,5 @@
 // `orca bot create --offer`: shows the owner a card proposing a new bot, which creates nothing until
-// they press Create bot. Creating a bot is the owner's, in OrcaVIP.
+// they press Create bot. Creating a bot is the owner's, in Orca.
 import * as z from 'zod'
 import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { BOT_AGENTS, isBotAgent, type BotAgent } from '../../shared/bot-types'
@@ -8,9 +8,9 @@ import {
   BOTS_CREATE_OFFER_DESTINATION_RUNTIME_CAPABILITY,
   BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY
 } from '../../shared/bot-runtime-capabilities'
-import type { BotLaunch } from '../../shared/bots/chats/bot-launch'
+import type { BotLaunch } from '../../shared/bots/bot-launch'
 import { applyBotAgentSetupEdit } from './bot-agent-setup-edit'
-import { BOT_TEMPLATES, botTemplate } from '../../shared/bots/create/bot-templates'
+import { BOT_TEMPLATES, botTemplate } from '../../shared/bots/bot-templates'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,
@@ -47,7 +47,7 @@ function createOffer(
         if (!status.success) {
           throw new RuntimeClientError(
             'invalid_runtime_response',
-            'The OrcaVIP host returned an invalid status response.'
+            'The Orca host returned an invalid status response.'
           )
         }
         if (
@@ -56,7 +56,7 @@ function createOffer(
         ) {
           throw new RuntimeClientError(
             'incompatible_runtime',
-            'The OrcaVIP running this chat can’t put a server on a bot offer yet. Update OrcaVIP there before using --on.'
+            'The Orca running this chat can’t put a server on a bot offer yet. Update Orca there before using --on.'
           )
         }
         if (
@@ -65,7 +65,7 @@ function createOffer(
         ) {
           throw new RuntimeClientError(
             'incompatible_runtime',
-            'This OrcaVIP can’t put a model or effort on a card yet. Update OrcaVIP, or leave out --model and --effort.'
+            'This Orca can’t put a model or effort on a card yet. Update Orca, or leave out --model and --effort.'
           )
         }
         if (
@@ -74,7 +74,7 @@ function createOffer(
         ) {
           throw new RuntimeClientError(
             'incompatible_runtime',
-            'This OrcaVIP can’t put an agent on a card yet. Update OrcaVIP, or leave out --agent.'
+            'This Orca can’t put an agent on a card yet. Update Orca, or leave out --agent.'
           )
         }
         return params
@@ -145,7 +145,7 @@ async function offer({ flags, client, json }: Parameters<CommandHandler>[0]): Pr
 
 export const BOT_CREATE_HANDLERS: Record<string, CommandHandler> = {
   'bot create': async (context) => {
-    // Only the owner creates a bot, in OrcaVIP; from the CLI a bot can only propose one.
+    // Only the owner creates a bot, in Orca; from the CLI a bot can only propose one.
     if (!context.flags.has('offer')) {
       throw new RuntimeClientError(
         'invalid_argument',

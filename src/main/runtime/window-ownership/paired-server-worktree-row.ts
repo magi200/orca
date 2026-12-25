@@ -7,8 +7,7 @@ import type { Worktree } from '../../../shared/worktree/types'
 
 export function worktreeFromPairedOwnershipRow(
   hostId: ExecutionHostId,
-  row: Pick<PairedServerWorkspaceRow, 'worktreeId' | 'repoId' | 'path' | 'branch' | 'displayName'> &
-    Partial<Pick<PairedServerWorkspaceRow, 'isMainWorktree' | 'isArchived' | 'instanceId'>>
+  row: PairedServerWorkspaceRow
 ): Worktree {
   const parsedHost = parseExecutionHostId(hostId)
   return {

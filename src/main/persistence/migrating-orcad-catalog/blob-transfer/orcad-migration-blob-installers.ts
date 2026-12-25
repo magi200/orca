@@ -9,7 +9,6 @@ import {
   parseOrcadMigrationTerminalRestoreHintsText,
   type OrcadMigrationTerminalRestoreHint
 } from '../../../../shared/orcad-migration/orcad-migration-terminal-restore-hints'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 import {
   getOrcadMigrationReceivedBlobPath,
@@ -68,7 +67,7 @@ export function assertOrcadMigrationBlobContentsValid(
     try {
       check({ key: descriptor.key, path, manifest })
     } catch (error) {
-      const reason = errorMessage(error)
+      const reason = error instanceof Error ? error.message : String(error)
       throw new Error(`orcad_migration_blob_content_invalid:${descriptor.blobKind}:${reason}`)
     }
   }

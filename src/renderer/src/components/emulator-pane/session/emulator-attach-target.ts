@@ -1,62 +1,20 @@
-import { attachEmulatorOnRuntime } from '@/lib/simulator/runtime/emulator-runtime-attach'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { EmulatorSelectionRequired } from '../../../../../shared/emulator/emulator-opening-preferences'
 import { runningAvdName } from '../devices/emulator-device-state'
-import type {
-  EmulatorPaneAttachResult,
-  EmulatorStreamInfo,
-  SimulatorDeviceRow
-} from '@/lib/simulator/runtime/emulator-pane-types'
+import type { EmulatorPaneSession, SimulatorDeviceRow } from './emulator-pane-types'
 
-/** Whether the live device keeps running when the host refuses `target`. A paired server's stream is
- *  closed by then, and without a target the host already found no live device to reuse. */
-export function survivesRefusal(
-  runtimeTarget: RuntimeClientTarget,
-  target: string | undefined,
-  live: EmulatorStreamInfo | undefined,
-  liveTarget: string | null
-): boolean {
-  return (
-    runtimeTarget.kind === 'local' &&
-    Boolean(target && liveTarget) &&
-    (live?.deviceUdid || live?.device) === liveTarget
-  )
-}
-
-/** Attaches the pane's device; `onFailed` runs for each error, after which the host may have stopped the old device. */
-export function attachPaneDevice(args: {
-  worktreeId: string
-  runtimeTarget: RuntimeClientTarget
-  devices: SimulatorDeviceRow[]
-  target: string | undefined
-  supportsPreferences: boolean
-  onRetarget: (device: string) => void
-  onFailed: () => void
-}): Promise<EmulatorPaneAttachResult> {
-  return attachWithAvdFallback(args.devices, args.target, args.onRetarget, async (device) => {
-    try {
-      return await attachEmulatorOnRuntime<EmulatorPaneAttachResult>(
-        args.worktreeId,
-        {
-          ...(device ? { device } : {}),
-          ...(args.supportsPreferences ? { userInitiated: true } : {}),
-          focus: false
-        },
-        args.runtimeTarget
-      )
-    } catch (error) {
-      args.onFailed()
-      throw error
-    }
-  })
+type EmulatorAttachResult = {
+  attached?: boolean
+  info?: EmulatorPaneSession['info']
+  selectionRequired?: EmulatorSelectionRequired
 }
 
 // Once the host no longer finds an emulator's serial, attach by its AVD name.
-async function attachWithAvdFallback(
+export async function attachWithAvdFallback<Result extends EmulatorAttachResult>(
   devices: SimulatorDeviceRow[],
   target: string | undefined,
   onRetarget: (device: string) => void,
-  attachTo: (device: string | undefined) => Promise<EmulatorPaneAttachResult>
-): Promise<EmulatorPaneAttachResult> {
+  attachTo: (device: string | undefined) => Promise<Result>
+): Promise<Result> {
   const avdName = runningAvdName(devices, target)
   try {
     const result = await attachTo(target)

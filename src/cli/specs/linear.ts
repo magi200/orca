@@ -6,12 +6,12 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
   ...LINEAR_MCP_COMMAND_SPECS,
   {
     path: ['linear', 'connect'],
-    summary: 'Connect Linear on this OrcaVIP host with an API key read from stdin',
+    summary: 'Connect Linear on this Orca host with an API key read from stdin',
     usage: 'orca linear connect [--json] < key-file',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       'Reads the key from stdin so it never lands in shell history or a process list.',
-      'Each OrcaVIP host keeps its own Linear connection. For a paired server, add it in OrcaVIP (Settings > Integrations > Linear, with that server picked in the Host menu) or run this command on the server itself.'
+      'Each Orca host keeps its own Linear connection. For a paired server, add it in Orca (Settings > Integrations > Linear, with that server picked in the Host menu) or run this command on the server itself.'
     ],
     examples: [
       'printf %s "$LINEAR_API_KEY" | orca linear connect',
@@ -211,9 +211,9 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     examples: [
       'orca linear comment add ENG-123 --body "Implementation is ready for review."',
-      'orca linear comment add --current --body-file <path> --json'
+      'orca linear comment add --current --body-file - --json'
     ],
-    notes: ['Put multiline or non-ASCII text in a UTF-8 file; --body-file - reads stdin.']
+    notes: ['Use --body-file - to read multiline comment bodies from stdin.']
   },
   {
     path: ['linear', 'comment', 'edit'],
@@ -224,7 +224,7 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     examples: [
       'orca linear comment edit <commentId> --body "Updated: ready for review."',
-      'orca linear comment edit <commentId> --body-file <path> --json'
+      'orca linear comment edit <commentId> --body-file - --json'
     ],
     notes: [
       'Comment ids come from `comment add` output or `orca linear issue <id> --comments --json`.',
@@ -282,8 +282,8 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     repeatableFlags: ['label'],
     examples: [
       'orca linear create --title "Investigate flaky login" --team ENG --project "Launch"',
-      'orca linear create --title "Follow-up bug" --parent-current --body-file <path> --json'
+      'orca linear create --title "Follow-up bug" --parent-current --body-file - --json'
     ],
-    notes: ['Put multiline or non-ASCII text in a UTF-8 file; --body-file - reads stdin.']
+    notes: ['Use --body-file - to read multiline issue bodies from stdin.']
   }
 ]

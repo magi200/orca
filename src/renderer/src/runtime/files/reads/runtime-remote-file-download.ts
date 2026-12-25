@@ -1,4 +1,7 @@
-import type { RuntimeFileReadChunkResult } from '../../../../../shared/file-content/runtime-file-read'
+import type {
+  RuntimeFilePreviewResult,
+  RuntimeFileReadChunkResult
+} from '../../../../../shared/file-content/runtime-file-read'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import type { RuntimeFileDownloadResult } from '../runtime-file-client-types'
@@ -12,7 +15,7 @@ const REMOTE_DOWNLOAD_CHUNK_BYTES = 384 * 1024
 function remoteDownloadUpdateRequiredMessage(): string {
   return translate(
     'auto.runtime.errors.remoteDownloadUpdateRequired',
-    'Remote file download requires a newer OrcaVIP server. Update the headless server and try again.'
+    'Remote file download requires a newer Orca server. Update the headless server and try again.'
   )
 }
 
@@ -22,7 +25,7 @@ export async function remoteChunkedDownloadAvailable(
   remoteArgs: RemoteFileDownloadArgs
 ): Promise<boolean> {
   try {
-    await callRuntimeRpc(
+    await callRuntimeRpc<RuntimeFileReadChunkResult>(
       remoteArgs.target,
       'files.readChunk',
       {
@@ -48,7 +51,7 @@ export async function readRemoteDownloadChunk(
   offset: number,
   expectedEnvironmentPairingRevision?: ReturnType<typeof captureRuntimeEnvironmentRequestRevision>
 ): Promise<RuntimeFileReadChunkResult> {
-  return callRuntimeRpc(
+  return callRuntimeRpc<RuntimeFileReadChunkResult>(
     remoteArgs.target,
     'files.readChunk',
     {
@@ -93,7 +96,7 @@ export function downloadGrantedRuntimeFile(
     grant.target.environmentId
   )
   return streamDownloadedFile(suggestedName, (offset) =>
-    callRuntimeRpc(
+    callRuntimeRpc<RuntimeFileReadChunkResult>(
       grant.target,
       'files.readTerminalArtifactChunk',
       {
@@ -152,7 +155,7 @@ export async function downloadRemoteFileViaPreview(
   suggestedName: string
 ): Promise<RuntimeFileDownloadResult> {
   try {
-    const result = await callRuntimeRpc(
+    const result = await callRuntimeRpc<RuntimeFilePreviewResult>(
       remoteArgs.target,
       'files.readPreview',
       { worktree: remoteArgs.worktreeSelector, relativePath: remoteArgs.relativePath },

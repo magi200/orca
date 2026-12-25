@@ -1,4 +1,4 @@
-// The bot half of OrcaVIP Cloud's package routes (/v1/bot-packages, /v1/bot-shares), over the skill
+// The bot half of Orca Cloud's package routes (/v1/bot-packages, /v1/bot-shares), over the skill
 // request, auth and direct-upload modules. Bot responses are parsed as bot types, never skill ones.
 import { createHash } from 'node:crypto'
 import * as z from 'zod'
@@ -14,7 +14,7 @@ import {
   SKILL_CLOUD_UNCODED_ERROR,
   SkillCloudRequestError
 } from '../../skills/cloud/skill-cloud-request-error'
-import { BOT_SHARE_ERRORS } from '../../../shared/bots/sharing/bot-share-errors'
+import { BOT_SHARE_ERRORS } from '../../../shared/bots/bot-share-errors'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
@@ -107,7 +107,7 @@ export class BotShareClient {
     private readonly options: { auth: BotCloudAuth; apiUrl?: string; fetcher?: typeof fetch }
   ) {}
 
-  /** Signed in through the active OrcaVIP profile, as skill sharing is. */
+  /** Signed in through the active Orca profile, as skill sharing is. */
   static forProfile(userDataPath: string, options: SkillCloudOptions = {}): BotShareClient {
     return new BotShareClient({
       apiUrl: options.apiUrl,

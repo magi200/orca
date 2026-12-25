@@ -264,52 +264,52 @@ describe('subscriber catch-up reconciliation after transient authority changes',
     }
   })
 
-  it('ends the stream when silent changes outlast every capture, so the reader resumes from its cursor', async () => {
+  it('notifies held-send observers when arming a Codex dispatch echo', () => {
+    const onHeldChange = vi.fn()
+    const echoes = createCodexDispatchEchoes(onHeldChange)
+
+    expect(echoes.arm('msg-codex', 100)).toBe(true)
+    expect(echoes.heldSends().has('msg-codex')).toBe(true)
+    expect(onHeldChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not retry subscriber catch-up after the session journal is replaced', async () => {
     const journal = await openCodexJournal()
-    let changing = false
-    const subscribers = new AgentSessionSubscribers({
-      readSessionJournal: () => journal,
-      readWorkFrame: async (_sessionId, _journal, read) => {
-        const { value } = await read(undefined)
-        return changing ? null : { work: null, value, current: () => true }
-      }
+    const replacement = await journals.open({
+      identity: {
+        sessionId: `${SESSION}-replacement`,
+        workspaceId: 'workspace-1',
+        hostId: 'local',
+        agent: 'codex',
+        providerHandle: codexProviderHandle('thread-2')
+      },
+      stateDirectory: join(fixture.root, `${SESSION}-replacement`)
     })
-    let clientState: StructuredAgentSessionState = EMPTY_STRUCTURED_AGENT_SESSION
-    const ended = vi.fn()
-    const open = (id: string) =>
-      subscribers.open({
-        id,
-        sessionId: SESSION,
-        journal,
-        fence: 1,
-        ...(clientState.cursor ? { cursor: clientState.cursor } : {}),
-        emit: (event) => {
-          clientState = reduceStructuredAgentSession(clientState, { type: 'event', event })
-        },
-        end: ended
-      })
-    open('sub-first')
-    await vi.waitFor(() => expect(clientState.cursor).not.toBeNull())
 
-    changing = true
-    await journal.appendItem(
-      { provider: 'codex', threadId: 'thread-1', turnId: 'turn-1', ordinal: 1 },
-      { kind: 'message', role: 'assistant', blocks: [{ type: 'text', text: 'the reply' }] },
-      { fence: 1, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
-    )
-    subscribers.deliverFrames(SESSION, journal, undefined, true)
-    await vi.waitFor(() => expect(ended).toHaveBeenCalledTimes(1))
-    expect(clientState.items).toHaveLength(0)
-    expect(subscribers.subscriberCount(SESSION)).toBe(0)
+    let currentOwner = journal
+    const readWorkFrame = vi.fn(async () => {
+      currentOwner = replacement
+      return null
+    })
+    const subscribers = new AgentSessionSubscribers({
+      readSessionJournal: () => currentOwner,
+      readWorkFrame
+    })
 
-    changing = false
-    const close = open('sub-second')
+    const close = subscribers.open({
+      id: 'sub-replaced',
+      sessionId: SESSION,
+      journal,
+      fence: 1,
+      emit: () => {}
+    })
+
     try {
-      await vi.waitFor(() =>
-        expect(clientState.items.map((item) => item.body)).toMatchObject([
-          { blocks: [{ text: 'the reply' }] }
-        ])
-      )
+      await vi.waitFor(() => {
+        expect(readWorkFrame).toHaveBeenCalledTimes(1)
+      })
+      await new Promise<void>((resolve) => setImmediate(resolve))
+      expect(readWorkFrame).toHaveBeenCalledTimes(1)
     } finally {
       close()
     }

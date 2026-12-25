@@ -10,11 +10,12 @@ describe('orchestration.send empty or unknown run: mailboxes', () => {
   let db: OrchestrationDb
   let runtime: OrcaRuntimeService
   let ctx: RpcContext
+  let activeRunId: string | undefined
 
   afterEach(() => harness.cleanup())
 
   function setup(): void {
-    ;({ db, runtime, ctx } = harness.setup())
+    ;({ db, runtime, ctx, activeRunId } = harness.setup())
     vi.spyOn(runtime, 'notifyMessageArrived').mockImplementation(() => {})
   }
 
@@ -35,6 +36,21 @@ describe('orchestration.send empty or unknown run: mailboxes', () => {
       ctx
     )
 
+  it('refuses --to run: before writing an unread undeliverable row', async () => {
+    setup()
+    await expect(send('run:')).rejects.toMatchObject({
+      code: 'run_not_found',
+      message: expect.stringMatching(/run:/i)
+    })
+    expect(unreadFor('run:')).toEqual({ n: 0 })
+  })
+
+  it('refuses a blank run: id the same way', async () => {
+    setup()
+    await expect(send('run:   ')).rejects.toMatchObject({ code: 'run_not_found' })
+    expect(unreadFor('run:   ')).toEqual({ n: 0 })
+  })
+
   it('still refuses an unknown run:<id> without storing mail', async () => {
     setup()
     const missing = 'run:run_does_not_exist'
@@ -43,5 +59,14 @@ describe('orchestration.send empty or unknown run: mailboxes', () => {
       message: expect.stringContaining('run_does_not_exist')
     })
     expect(unreadFor(missing)).toEqual({ n: 0 })
+  })
+
+  it('still delivers a real run:<id> mailbox', async () => {
+    setup()
+    const to = `run:${activeRunId}`
+    await expect(send(to)).resolves.toMatchObject({
+      message: { to_handle: to, subject: 'handover' }
+    })
+    expect(unreadFor(to)).toEqual({ n: 1 })
   })
 })

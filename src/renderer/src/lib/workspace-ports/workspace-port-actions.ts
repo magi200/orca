@@ -42,7 +42,6 @@ import type {
   WorkspacePortScanResult
 } from '../../../../shared/workspace/ports/workspace-ports'
 import type { LocalhostWorktreeLabelRoute } from '../../../../shared/workspace/ports/localhost-worktree-labels'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 const WORKSPACE_PORT_STOP_SETTLE_MS = 500
 function workspacePortTargetUnavailableReason(): string {
@@ -126,7 +125,7 @@ export async function openWorkspacePortInBrowser(args: {
       await openInSystemBrowser()
       return { ok: true }
     } catch (error) {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       return { ok: false, reason: message || 'Failed to open system browser.' }
     }
   }
@@ -218,7 +217,7 @@ async function openResolvedPort(
       })
       return { ok: true }
     } catch (error) {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       return { ok: false, reason: message || 'Failed to open remote browser.' }
     }
   }
@@ -232,7 +231,7 @@ async function openResolvedPort(
     }
     return { ok: true }
   } catch (error) {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     return { ok: false, reason: message || 'Failed to open browser.' }
   }
 }
@@ -260,7 +259,7 @@ export async function refreshWorkspacePortScanAfterStop(
       if (!first.isCurrent()) {
         return { ok: true }
       }
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       return {
         ok: false,
         reason:

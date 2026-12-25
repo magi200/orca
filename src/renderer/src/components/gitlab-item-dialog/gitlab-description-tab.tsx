@@ -76,7 +76,7 @@ export function GitLabDescriptionTab({ item, state, detailsEditing, reviewAction
     titleDraft
   } = state
   const { handleCancelDetailsEdit, handleSaveDetails, handleStartDetailsEdit } = detailsEditing
-  const { handleChangeReviewer, loadGitLabReviewerOptions } = reviewActions
+  const { handleSetReviewers, loadGitLabReviewerOptions } = reviewActions
   const [attempted, setAttempted] = useSubmitAttempt(editingDetails)
   const titleField = useFieldError(attempted && !titleDraft.trim())
   const isMR = item.type === 'mr'
@@ -130,7 +130,13 @@ export function GitLabDescriptionTab({ item, state, detailsEditing, reviewAction
                   <button
                     type="button"
                     disabled={reviewerUpdating}
-                    onClick={() => void handleChangeReviewer(reviewer, false)}
+                    onClick={() =>
+                      void handleSetReviewers(
+                        currentReviewers.filter(
+                          (row) => gitLabUserKey(row) !== gitLabUserKey(reviewer)
+                        )
+                      )
+                    }
                     className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
                     aria-label={t(
                       'auto.components.GitLabItemDialog.1b19cdc510',
@@ -175,7 +181,7 @@ export function GitLabDescriptionTab({ item, state, detailsEditing, reviewAction
                     (user) => gitLabUserKey(user) === reviewerDraftId
                   )
                   if (reviewer) {
-                    void handleChangeReviewer(reviewer, true)
+                    void handleSetReviewers([...currentReviewers, reviewer])
                   }
                 }}
               >

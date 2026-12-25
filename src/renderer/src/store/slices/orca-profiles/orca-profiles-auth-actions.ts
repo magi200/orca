@@ -34,8 +34,6 @@ export type OrcaProfilesAuthActions = {
   refreshCurrentOrcaProfileAuth: () => Promise<RefreshCurrentOrcaProfileAuthResult | null>
   signOutCurrentOrcaProfile: (options?: {
     suppressSuccessToast?: boolean
-    /** Leaves any other linked account signed in. */
-    expectedUserId?: string
   }) => Promise<SignOutCurrentOrcaProfileResult | null>
   selectOrcaProfileOrg: (orgId: string) => Promise<SelectOrcaProfileOrgResult | null>
 }
@@ -83,7 +81,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
         }
         return result
       } catch (err) {
-        console.error('Failed to create OrcaVIP cloud profile:', err)
+        console.error('Failed to create Orca cloud profile:', err)
         toast.error(
           translate('auto.store.slices.orca.profiles.f0c9e11a6d', 'Failed to create cloud profile'),
           {
@@ -128,7 +126,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
           toast.error(
             translate(
               'auto.store.slices.orca.profiles.8b8fa73174',
-              'OrcaVIP Cloud sign-in is not configured'
+              'Orca Cloud sign-in is not configured'
             ),
             {
               description: result.auth.setupMessage
@@ -149,7 +147,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
         }
         return result
       } catch (err) {
-        console.error('Failed to connect OrcaVIP profile:', err)
+        console.error('Failed to connect Orca profile:', err)
         if (
           attempt >= appliedConnectAttempt &&
           get().orcaProfileAuthStatus?.state !== 'connected'
@@ -187,7 +185,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
         }
         return result
       } catch (err) {
-        console.error('Failed to refresh OrcaVIP profile auth:', err)
+        console.error('Failed to refresh Orca profile auth:', err)
         toast.error(
           translate('auto.store.slices.orca.profiles.2f6c78a039', 'Failed to refresh profile auth'),
           {
@@ -199,41 +197,24 @@ export const createOrcaProfilesAuthActions: StateCreator<
     },
 
     signOutCurrentOrcaProfile: async (options) => {
-      const expectedUserId = options?.expectedUserId
-      const signOutAttempt = nextConnectAttempt + 1
-      const supersedeOlderConnects = (): void => {
-        nextConnectAttempt = Math.max(nextConnectAttempt, signOutAttempt)
-        appliedConnectAttempt = Math.max(appliedConnectAttempt, signOutAttempt)
-        toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
-      }
-      if (!expectedUserId) {
-        supersedeOlderConnects()
-      }
+      nextConnectAttempt += 1
+      appliedConnectAttempt = nextConnectAttempt
+      toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
       try {
-        const result = await window.api.orcaProfiles.signOutCurrent(
-          expectedUserId ? { expectedUserId } : undefined
-        )
-        // Another account's pending sign-in must still land when its account was left alone.
-        if (expectedUserId && result.status === 'signed-out') {
-          supersedeOlderConnects()
-        }
+        const result = await window.api.orcaProfiles.signOutCurrent()
         set({
-          orcaProfileAuthStatus: result.auth,
-          ...(result.status === 'signed-out'
-            ? {
-                activeOrcaProfileId: result.activeProfileId,
-                orcaProfiles: result.profiles
-              }
-            : {})
+          activeOrcaProfileId: result.activeProfileId,
+          orcaProfiles: result.profiles,
+          orcaProfileAuthStatus: result.auth
         })
         if (!options?.suppressSuccessToast && result.auth.state !== 'connected') {
           toast.success(
-            translate('auto.store.slices.orca.profiles.a37b5e6d37', 'Signed out of OrcaVIP')
+            translate('auto.store.slices.orca.profiles.a37b5e6d37', 'Signed out of Orca')
           )
         }
         return result
       } catch (err) {
-        console.error('Failed to sign out of OrcaVIP profile:', err)
+        console.error('Failed to sign out of Orca profile:', err)
         toast.error(translate('auto.store.slices.orca.profiles.83600521e7', 'Failed to sign out'), {
           description: readIpcErrorDetail(err) ?? String(err)
         })
@@ -268,7 +249,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
         }
         return result
       } catch (err) {
-        console.error('Failed to switch OrcaVIP profile org:', err)
+        console.error('Failed to switch Orca profile org:', err)
         toast.error(
           translate('auto.store.slices.orca.profiles.76deec8f58', 'Failed to switch organization'),
           {

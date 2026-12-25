@@ -1,10 +1,10 @@
-import { readTranscriptLines } from '../../../native-chat/transcript-streaming/transcript-stream-lines'
 import { waitForAiVaultScan } from '../../scan-lifecycle/ai-vault-scan-cancellation'
 import { openTranscriptReadStream } from '../../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import {
   isZstdTranscriptPath,
   zstdTranscriptStream
 } from '../../../native-chat/transcript-streaming/transcript-zstd-decompression'
+import { createInterface } from 'node:readline'
 import type {
   AiVaultSession,
   AiVaultSessionTitleKind
@@ -53,10 +53,10 @@ export async function parseCodexSessionFile(
   executionHostId?: ExecutionHostId,
   messages?: TranscriptMessageSink
 ): Promise<AiVaultSession | null> {
-  // readTranscriptLines decodes UTF-8 across chunk boundaries, so both streams stay binary.
+  // readline decodes UTF-8 across chunk boundaries, so both streams stay binary.
   const raw = openTranscriptReadStream(file.path, {}, 'scan')
   const input = isZstdTranscriptPath(file.path) ? zstdTranscriptStream(raw) : raw
-  const lines = readTranscriptLines(input)
+  const lines = createInterface({ input, crlfDelay: Infinity })
   try {
     return await parseCodexSessionLines({
       file,
@@ -68,7 +68,8 @@ export async function parseCodexSessionFile(
       titleReader: (sessionId) => readCodexSessionIndexTitle(file.path, codexHome, sessionId)
     })
   } finally {
-    // An abandoned zstd decoder would keep inflating.
+    // readline.close() leaves its input open; an abandoned zstd decoder would keep inflating.
+    lines.close()
     input.destroy()
   }
 }

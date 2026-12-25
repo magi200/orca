@@ -1,7 +1,6 @@
 import { readlink } from 'node:fs/promises'
 import os from 'node:os'
 import { runProcess } from '@orca/process-host'
-import { forEachWithConcurrency } from '../../shared/concurrency/map-with-concurrency'
 import { enumerateWindowsProcessResources } from './windows-process-resource-collector'
 import { getProcessMemoryMetric } from './process-memory-metric'
 import { readDarwinProcessFootprints } from './darwin-process-footprint'
@@ -15,7 +14,6 @@ import {
 
 const PS_EXEC_TIMEOUT_MS = 5_000
 const PS_MAX_BUFFER = 10 * 1024 * 1024
-const PS_COLUMNS = ['-o', 'pid=', '-o', 'ppid=', '-o', 'pcpu=', '-o', 'rss=']
 
 /** One whole-host sweep with per-process memory; spawns ps or PowerShell, so callers bound the rate. */
 export async function enumerateHostProcesses(
@@ -45,8 +43,7 @@ async function enumerateUnix(nameColumn: string | undefined): Promise<ProcRow[]>
   try {
     const result = await runProcess({
       program: 'ps',
-      // One -o per column: procps-ng 3.3.10 (CentOS 7) reads `-eo pid=,ppid=` as pid titled ",ppid=".
-      args: ['-e', ...PS_COLUMNS, ...(nameColumn ? ['-o', nameColumn] : [])],
+      args: ['-eo', nameColumn ? `pid=,ppid=,pcpu=,rss=,${nameColumn}` : 'pid=,ppid=,pcpu=,rss='],
       maxOutputBytes: PS_MAX_BUFFER,
       timeoutMs: PS_EXEC_TIMEOUT_MS,
       env: { ...process.env, LC_ALL: 'C', LANG: 'C' }
@@ -61,9 +58,7 @@ async function enumerateUnix(nameColumn: string | undefined): Promise<ProcRow[]>
   }
 }
 
-const EXECUTABLE_NAMES_TIMEOUT_MS = 1_000
-// Fewer than libuv's four file threads, so a wedged /proc leaves one for the rest of the app.
-const MAX_CONCURRENT_READLINKS = 3
+const READLINK_TIMEOUT_MS = 1_000
 
 // A wedged /proc read must not hold the crash sampler's single in-flight slot forever.
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
@@ -91,18 +86,14 @@ export async function readExecutableNames(
   if (platform !== 'linux') {
     return
   }
-  let expired = false
-  const reads = forEachWithConcurrency(rows, MAX_CONCURRENT_READLINKS, async (row) => {
-    if (expired) {
-      return
-    }
-    // Unreadable (another user's process, exited) or too late: leave the name unknown.
-    const target = await readlink(`/proc/${row.pid}/exe`).catch(() => undefined)
-    const name = executableBasename(target?.replace(/ \(deleted\)$/, ''))
-    if (name && !expired) {
-      row.name = name
-    }
-  })
-  await withTimeout(reads, EXECUTABLE_NAMES_TIMEOUT_MS)
-  expired = true
+  await Promise.all(
+    rows.map(async (row) => {
+      // Unreadable (another user's process, exited): leave the name unknown.
+      const target = await withTimeout(readlink(`/proc/${row.pid}/exe`), READLINK_TIMEOUT_MS)
+      const name = executableBasename(target?.replace(/ \(deleted\)$/, ''))
+      if (name) {
+        row.name = name
+      }
+    })
+  )
 }

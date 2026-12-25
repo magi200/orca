@@ -1,7 +1,6 @@
 import { normalizeAgentSessionConversationName } from '../../../shared/agent-session/conversation-naming/agent-session-conversation-name'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import { agentSessionProviderHandleChainHead } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import { isOrcaContextTitle } from './orca-context-title'
 import { keepsAutomaticGeneration } from './structured-chat-automatic-generation'
 import type { StructuredChatNamingDeps } from './structured-chat-naming-types'
 
@@ -37,12 +36,7 @@ function rememberBounded<K, V>(map: Map<K, V>, key: K, value: V, limit: number):
 export function createStructuredChatProviderNamer(
   deps: Pick<
     StructuredChatNamingDeps,
-    | 'getStore'
-    | 'getSettings'
-    | 'workerTaskTitle'
-    | 'isWorkerChat'
-    | 'isBotHomeChat'
-    | 'isBotHomeName'
+    'getStore' | 'getSettings' | 'workerTaskTitle' | 'isWorkerChat' | 'isBotHomeChat'
   >,
   forget: (sessionId: string) => void,
   refresh: (workspaceId: string, sessionId: string) => void,
@@ -53,14 +47,11 @@ export function createStructuredChatProviderNamer(
 
   const isDisallowed = (
     settings: ReturnType<StructuredChatNamingDeps['getSettings']>,
-    record: AgentSessionRecord,
-    name: string
+    record: AgentSessionRecord
   ): boolean =>
     settings.nativeChatAutoName === false ||
-    isOrcaContextTitle(name) ||
     record.conversationNameSource === 'user' ||
     deps.isBotHomeChat?.(record) === true ||
-    deps.isBotHomeName?.(record, name) === true ||
     deps.isWorkerChat?.(record) === true ||
     Boolean(!record.providerContextBoundary && deps.workerTaskTitle(record))
 
@@ -92,7 +83,7 @@ export function createStructuredChatProviderNamer(
         return false
       }
       const settings = deps.getSettings()
-      if (isDisallowed(settings, record, normalized)) {
+      if (isDisallowed(settings, record)) {
         return false
       }
       const context = contextId(record)
@@ -137,7 +128,7 @@ export function createStructuredChatProviderNamer(
         candidate === null ||
         current.conversationName !== undefined ||
         contextId(current) !== context ||
-        isDisallowed(deps.getSettings(), current, candidate)
+        isDisallowed(deps.getSettings(), current)
       ) {
         if (deferred && deferredTitles.get(record.sessionId) === deferred) {
           deferredTitles.delete(record.sessionId)

@@ -33,8 +33,6 @@ export async function hasGitCheckpointRef(
 export type RestoreGitCheckpointOptions = {
   includeSubmodules?: boolean
   backup?: RawWorkspaceBackup
-  /** Throws when the folder is no longer the checkpoint's; run right before writes. */
-  assertFolderHolds?: () => Promise<void>
 }
 
 async function restoreGitCheckpointWithContext(
@@ -72,10 +70,8 @@ async function restoreGitCheckpointWithContext(
     let effectiveLfsFilters: readonly string[] = ctx.lfsFilters
     // Pre-seed every submodule's live attributes, checkpoint blob validation, and info/attributes guards before the superproject mutates disk.
     seededSubmodules = await preseedSubmoduleRestoreContexts(target, ctx, submodulesToRestore)
-    const recreateWorkspace = async () => {
-      await options.assertFolderHolds?.()
-      return wslDistro ? undefined : mkdir(target.cwd, { recursive: true })
-    }
+    const recreateWorkspace = async () =>
+      wslDistro ? undefined : mkdir(target.cwd, { recursive: true })
     const hasTracked = await hasTrackedFilesInCheckpoint(target, commitOid)
     const sparseCheckout =
       hasTracked &&
@@ -160,7 +156,10 @@ async function restoreGitCheckpointWithContext(
         effectiveLfsFilters = resolved.lfsFilters
         worktreeGitArgs = worktreeArgsFor(effectiveLfsFilters)
       }
-      const allRestorePaths = [...diffEntries, ...manualEntries].map((entry) => entry.relFromTop)
+      const allRestorePaths = [
+        ...diffEntries.map((entry) => entry.relFromTop),
+        ...manualEntries.map((entry) => entry.relFromTop)
+      ]
       // Preflight both diffEntries and sparse manual paths BEFORE any disk mutation.
       const approvedDirs = await preflightRestoreTargets({
         target,
@@ -189,28 +188,22 @@ async function restoreGitCheckpointWithContext(
         protectedLfsPaths,
         liveAttrsTracker
       })
-      const backUp = async (entries: typeof diffEntries | typeof manualEntries) => {
-        if (options.backup) {
-          // Backing up moves replaced directories away, so it is a write too.
-          await options.assertFolderHolds?.()
-          for (const entry of entries) {
-            await options.backup.capturePath(
-              topLevel,
-              entry.relFromTop,
-              wslDistro,
-              entry.expectedBlobOid,
-              commitOid,
-              false,
-              approvedDirs
-            )
-          }
-          await options.backup.verifyPreRestoreUnchanged()
+      if (options.backup) {
+        for (const entry of diffEntries) {
+          await options.backup.capturePath(
+            topLevel,
+            entry.relFromTop,
+            wslDistro,
+            entry.expectedBlobOid,
+            commitOid,
+            false,
+            approvedDirs
+          )
         }
+        await options.backup.verifyPreRestoreUnchanged()
       }
-      await backUp(diffEntries)
-      const restorePaths = async (paths: readonly string[], ignoreSkipWorktree: boolean) => {
-        await options.assertFolderHolds?.()
-        await runCheckpointGit(
+      const restorePaths = (paths: readonly string[], ignoreSkipWorktree: boolean) =>
+        runCheckpointGit(
           target,
           [
             ...worktreeGitArgs,
@@ -230,7 +223,6 @@ async function restoreGitCheckpointWithContext(
             terminationBarrier: true
           }
         )
-      }
       const applyTrackedRestore = async () => {
         if (diffEntries.length > 0) {
           // Restrict restore strictly to backed-up paths so concurrent saves to untouched files are never clobbered.
@@ -240,7 +232,20 @@ async function restoreGitCheckpointWithContext(
           )
         }
         if (manualEntries.length > 0) {
-          await backUp(manualEntries)
+          if (options.backup) {
+            for (const entry of manualEntries) {
+              await options.backup.capturePath(
+                topLevel,
+                entry.relFromTop,
+                wslDistro,
+                entry.expectedBlobOid,
+                commitOid,
+                false,
+                approvedDirs
+              )
+            }
+            await options.backup.verifyPreRestoreUnchanged()
+          }
           await restorePaths(
             manualEntries.map((entry) => entry.relFromTop),
             true
@@ -273,14 +278,13 @@ async function restoreGitCheckpointWithContext(
       syncLiveAttributes: (pathsFromCwd) =>
         liveAttrsTracker.syncPathsFromTop(pathsFromCwd.map((entry) => `${cwdPrefix}${entry}`)),
       backup: options.backup,
-      assertFolderHolds: options.assertFolderHolds,
       recreateWorkspace
     })
     for (const sub of submodulesToRestore) {
       const subRestored = await restoreGitCheckpointWithContext(
         { ...target, cwd: sub.cwd },
         checkpointRef,
-        { ...options, includeSubmodules: false },
+        { includeSubmodules: false, ...(options.backup ? { backup: options.backup } : {}) },
         seededSubmodules.get(sub.cwd)
       )
       if (!subRestored && sub.required) {

@@ -11,16 +11,10 @@ import {
   selectDetectedWorktreesByRepo,
   selectWorktreesByRepo
 } from '../../../workspaces/catalog/workspace-record-fields'
-import { wslMovedRepoOfLocalWorktree } from '../../../../../../shared/wsl-move/wsl-moved-project'
 import { worktreeHostMatchOptions, worktreeMatchesHost } from './worktree-host-ownership'
 
 export function getHydratedSessionWorktreeIdsForRepo(state: AppState, repoId: string): string[] {
-  // A moved project's old workspace shares the repo id, but no host lists it and its chats stay here.
-  return Object.keys(state.tabsByWorktree).filter(
-    (id) =>
-      getRepoIdFromWorktreeId(id) === repoId &&
-      !wslMovedRepoOfLocalWorktree(state.wslMovedProjects, id)
-  )
+  return Object.keys(state.tabsByWorktree).filter((id) => getRepoIdFromWorktreeId(id) === repoId)
 }
 
 export function getKnownWorktreeIdsForPurge(

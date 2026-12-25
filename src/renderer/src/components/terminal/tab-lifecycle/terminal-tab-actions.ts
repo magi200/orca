@@ -1,7 +1,7 @@
 import {
   getTerminalNoticeLifetime,
   retireTerminalNoticeLifetime
-} from '@/store/terminals/retirement/terminal-notice-lifetime'
+} from '../../terminal-pane/provider-notices/terminal-notice-lifetime'
 import { useAppStore } from '@/store'
 import { closeWebRuntimeSessionTab } from '@/runtime/web-session-tabs-sync/actions/web-runtime-session-tab-lifecycle'
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'

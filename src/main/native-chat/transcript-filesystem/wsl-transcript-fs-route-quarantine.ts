@@ -1,5 +1,3 @@
-import type { ScheduledTask } from './wsl-transcript-fs-scheduled-task'
-
 // After killing a stalled helper, recovery needs a new real task as probe; briefly block then escalate repeat stalls.
 
 const ROUTE_RETRY_DELAY_MULTIPLIER = 2
@@ -13,14 +11,14 @@ type RouteQuarantine = { until: number; strikes: number; setAt: number }
 // Use monotonic time so sleep/NTP wall-clock changes cannot distort quarantine.
 const blockedRoutes = new Map<string, RouteQuarantine>()
 
-function routeIsBlocked(route: string): boolean {
+export function routeIsBlocked(route: string): boolean {
   const blocked = blockedRoutes.get(route)
   // Retain expired strike history for the next backoff.
   return blocked !== undefined && performance.now() < blocked.until
 }
 
 /** Cap exponential backoff by deadline; sibling lanes admitted before quarantine report one incident. */
-function quarantineRoute(route: string, deadlineMs: number, taskStartedAt: number): void {
+export function quarantineRoute(route: string, deadlineMs: number, taskStartedAt: number): void {
   const now = performance.now()
   const previous = blockedRoutes.get(route)
   const seed =
@@ -53,29 +51,6 @@ function quarantineRoute(route: string, deadlineMs: number, taskStartedAt: numbe
 }
 
 /** Only real mount answers reset strike history. */
-function liftRouteQuarantine(route: string): void {
+export function liftRouteQuarantine(route: string): void {
   blockedRoutes.delete(route)
-}
-
-type LaneRef = Pick<ScheduledTask<unknown>, 'route' | 'laneKey' | 'priority' | 'startedAt'>
-
-/** A stalled scan blocks its distro's scans only: a slow history folder must not cost a chat its reads. */
-export function laneIsBlocked(task: LaneRef): boolean {
-  return routeIsBlocked(task.route) || (task.priority === 'scan' && routeIsBlocked(task.laneKey))
-}
-
-export function blockStalledLane(task: LaneRef, deadlineMs: number): void {
-  quarantineRoute(
-    task.priority === 'scan' ? task.laneKey : task.route,
-    deadlineMs,
-    task.startedAt ?? performance.now()
-  )
-}
-
-/** The mount answered `task`, so it has recovered. */
-export function noteMountAnswer(task: LaneRef): void {
-  liftRouteQuarantine(task.route)
-  if (task.priority === 'scan') {
-    liftRouteQuarantine(task.laneKey)
-  }
 }

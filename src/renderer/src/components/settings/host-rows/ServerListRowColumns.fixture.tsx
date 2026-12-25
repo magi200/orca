@@ -37,10 +37,10 @@ function chippedRows(
     lastUsedAt: null,
     runtimeId: null,
     endpoints: [
-      { id: 'ubuntu-ws', kind: 'websocket', label: 'WebSocket', endpoint: 'ws://192.0.2.16:6868' }
+      { id: 'ubuntu-ws', kind: 'websocket', label: 'WebSocket', endpoint: 'ws://192.0.2.16:6768' }
     ],
     preferredEndpointId: 'ubuntu-ws',
-    orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
+    orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
   }
   return defineFixture({
     width,

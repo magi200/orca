@@ -6,7 +6,6 @@ import {
   resolveAntigravityChatAuthConfig,
   type AntigravityChatAuthConfig
 } from '../../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { Button } from '../ui/button'
 import { antigravityChatAuthMethodLabel } from './AntigravityChatAuthMethodItems'
 import { AntigravityChatApiKeyField } from './AntigravityChatApiKeyField'
@@ -69,7 +68,7 @@ export function AntigravityChatAuthMethodForm({
     setError(null)
     auth.save(draft).then(
       (current) => current && close(true),
-      (cause: unknown) => setError(errorMessage(cause))
+      (cause: unknown) => setError(cause instanceof Error ? cause.message : String(cause))
     )
   }
   const apiKey = method === 'gemini-api-key'

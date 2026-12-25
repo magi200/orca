@@ -1,12 +1,13 @@
-import type Database from '../../../../sqlite/sync-database'
+import type { LegacyAdoptionRow } from '../orchestration-records'
 import { ORCHESTRATION_LEGACY_RUN_ID as LEGACY_RUN_ID } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import { generateId } from '../generated-id'
+import type { OrchestrationDb } from '../orchestration-db'
 
-export function adoptLegacyRunIfNeeded(db: Database.Database): void {
-  const existing = db
+export function adoptLegacyRunIfNeeded(this: OrchestrationDb): void {
+  const existing = this.db
     .prepare('SELECT * FROM legacy_adoptions WHERE source_run_id = ?')
-    .get(LEGACY_RUN_ID)
-  const hasGraph = db
+    .get(LEGACY_RUN_ID) as LegacyAdoptionRow | undefined
+  const hasGraph = this.db
     .prepare(
       `SELECT 1
        WHERE EXISTS(SELECT 1 FROM tasks WHERE run_id = ?)
@@ -21,19 +22,24 @@ export function adoptLegacyRunIfNeeded(db: Database.Database): void {
     return
   }
 
-  const adoptedRunId = existing ? String(existing.adopted_run_id) : generateId('run')
-  db.prepare(
-    `INSERT OR IGNORE INTO runs (
+  const adoptedRunId = existing?.adopted_run_id ?? generateId('run')
+  this.db
+    .prepare(
+      `INSERT OR IGNORE INTO runs (
          id, objective, home_database, consumer_generation, legacy
        ) VALUES (?, ?, 'this_database', 0, 0)`
-  ).run(adoptedRunId, 'Recovered orchestration work from a contract update')
-  db.prepare(
-    `INSERT OR IGNORE INTO legacy_adoptions (
+    )
+    .run(adoptedRunId, 'Recovered orchestration work from a contract update')
+  this.db
+    .prepare(
+      `INSERT OR IGNORE INTO legacy_adoptions (
          source_run_id, adopted_run_id, scheduler_state_lost
        ) VALUES (?, ?, 1)`
-  ).run(LEGACY_RUN_ID, adoptedRunId)
-  db.prepare(
-    `UPDATE coordinator_runs
+    )
+    .run(LEGACY_RUN_ID, adoptedRunId)
+  this.db
+    .prepare(
+      `UPDATE coordinator_runs
        SET status = 'failed',
            completed_at = COALESCE(
              completed_at,
@@ -46,12 +52,15 @@ export function adoptLegacyRunIfNeeded(db: Database.Database): void {
          AND julianday(created_at) <= julianday((
            SELECT adopted_at FROM legacy_adoptions WHERE source_run_id = ?
          ))`
-  ).run(LEGACY_RUN_ID, LEGACY_RUN_ID, LEGACY_RUN_ID)
+    )
+    .run(LEGACY_RUN_ID, LEGACY_RUN_ID, LEGACY_RUN_ID)
 
-  db.prepare(
-    `UPDATE deliveries SET status = 'fenced'
+  this.db
+    .prepare(
+      `UPDATE deliveries SET status = 'fenced'
        WHERE run_id = ? AND status = 'outstanding'`
-  ).run(LEGACY_RUN_ID)
+    )
+    .run(LEGACY_RUN_ID)
   for (const table of [
     'tasks',
     'dispatch_contexts',
@@ -60,17 +69,21 @@ export function adoptLegacyRunIfNeeded(db: Database.Database): void {
     'question_threads',
     'deliveries'
   ]) {
-    db.prepare(`UPDATE ${table} SET run_id = ? WHERE run_id = ?`).run(adoptedRunId, LEGACY_RUN_ID)
+    this.db
+      .prepare(`UPDATE ${table} SET run_id = ? WHERE run_id = ?`)
+      .run(adoptedRunId, LEGACY_RUN_ID)
   }
-  db.prepare(
-    `UPDATE runs
+  this.db
+    .prepare(
+      `UPDATE runs
        SET objective = 'Legacy orchestration state (adopted; inspect only)',
            coordinator_handle = NULL, coordinator_pane_key = NULL,
            updated_at = datetime('now')
        WHERE id = ?`
-  ).run(LEGACY_RUN_ID)
+    )
+    .run(LEGACY_RUN_ID)
 
-  const mismatch = db
+  const mismatch = this.db
     .prepare(
       `WITH migration_runs(run_id) AS (VALUES (?), (?))
        SELECT 1
@@ -116,4 +129,14 @@ export function adoptLegacyRunIfNeeded(db: Database.Database): void {
   if (mismatch) {
     throw new Error('Legacy orchestration adoption produced inconsistent Run ownership.')
   }
+}
+
+export type AdoptLegacyRunMethods = {
+  adoptLegacyRunIfNeeded: typeof adoptLegacyRunIfNeeded
+}
+
+export function attachAdoptLegacyRun(ctor: { prototype: object }): void {
+  Object.assign(ctor.prototype, {
+    adoptLegacyRunIfNeeded
+  })
 }

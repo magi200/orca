@@ -206,9 +206,6 @@ export function renderMobileTasksProjectIssueMetadata(model: ConnectionPresentat
   if (!projectRowItem) {
     return null
   }
-  // Board rows carry the text of draft issues only; null means it has not been read.
-  const loadedBody = projectRowDetail?.provider === 'github' ? projectRowDetail.body : null
-  const shownBody = projectRowType(projectRowItem) ? loadedBody : projectBodyDraft
   return SHOW_MOBILE_PROJECT_METADATA_EDITORS && projectRowType(projectRowItem) ? (
     <>
       <View style={styles.detailSection}>
@@ -274,18 +271,16 @@ export function renderMobileTasksProjectIssueMetadata(model: ConnectionPresentat
         </Text>
         <Text style={styles.detailLine}>{projectRowItem.content.title}</Text>
       </View>
-      {shownBody === null ? null : (
-        <View style={styles.detailSection}>
-          <Text style={styles.detailSectionTitle}>
-            {t('tasks.projectMetadataEditors.description', 'Description')}
-          </Text>
-          <MobileMarkdown
-            content={shownBody}
-            autoLoadRemoteImages
-            fallback={t('tasks.projectMetadataEditors.noDescription', 'No description.')}
-          />
-        </View>
-      )}
+      <View style={styles.detailSection}>
+        <Text style={styles.detailSectionTitle}>
+          {t('tasks.projectMetadataEditors.description', 'Description')}
+        </Text>
+        <MobileMarkdown
+          content={projectBodyDraft}
+          autoLoadRemoteImages
+          fallback={t('tasks.projectMetadataEditors.noDescription', 'No description.')}
+        />
+      </View>
     </>
   )
 }

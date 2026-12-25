@@ -22,7 +22,7 @@ const PROGRAM_STATUS_FACET_REPUBLISH_MS = 250
 
 export abstract class AgentHookServerIngestTerminal extends AgentHookServerIngestLaunch {
   ingestProgramStatusFacet(event: { paneKey: string; facet: ProgramStatusFacet | null }): void {
-    const paneKey = this.paneKeyAliases.resolve(event.paneKey.trim())
+    const paneKey = this.resolvePaneKeyAlias(event.paneKey.trim())
     if (
       paneKey.length > MAX_PANE_KEY_LEN ||
       (!parsePaneKey(paneKey) && !parseLegacyNumericPaneKey(paneKey))
@@ -69,7 +69,7 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
     lapsesProgramStatusChildHold?: true
   }): void {
     const physicalPaneKey = event.paneKey.trim()
-    let paneKey = this.paneKeyAliases.resolve(physicalPaneKey)
+    let paneKey = this.resolvePaneKeyAlias(physicalPaneKey)
     const parsedPaneKey = parsePaneKey(paneKey)
     const legacyPaneKey = parseLegacyNumericPaneKey(paneKey)
     if (paneKey.length === 0) {
@@ -97,7 +97,7 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
       typeof event.connectionId === 'string' && event.connectionId.trim().length > 0
         ? event.connectionId.trim()
         : null
-    const worktreeId = this.rowFiling.workspaceFor(
+    const worktreeId = this.filedHookWorkspace(
       paneKey,
       event.worktreeId?.trim() || undefined,
       connectionId
@@ -110,9 +110,10 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
       connectionId
     })
     const newRun = event.origin === 'process' && event.payload.state === 'working'
-    const allowRetainedOwner = this.paneGate.restartTokens.get(paneKey)?.allowRetainedOwner === true
+    const allowRetainedOwner =
+      this.restartedStatusLaunchTokenHashByPaneKey.get(paneKey)?.allowRetainedOwner === true
     // Process-lifetime working proves a new run, like a hook turn boundary.
-    const disposition = this.paneGate.decide(
+    const disposition = this.getAgentStatusDisposition(
       paneKey,
       newRun
         ? { processNewTurn: true, ...(allowRetainedOwner ? { retainedLaunchTokenHash } : {}) }
@@ -165,7 +166,7 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
           authorityVerified: true,
           emitStatusRowMutation: false
         })
-        paneKey = this.paneKeyAliases.resolve(paneKey)
+        paneKey = this.resolvePaneKeyAlias(paneKey)
       }
     }
     const recorded = this.state.lastStatusByPaneKey.get(paneKey) as
@@ -203,7 +204,7 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
           this.commitStatusRowMutation(mutationBefore, previous)
         }
         this.dropStatusEntry(paneKey)
-        this.subscribers.emitPaneCleared({ paneKey, programStatusRemoved: true })
+        this.emitPaneStatusCleared({ paneKey, programStatusRemoved: true })
       }
       return
     }
@@ -253,13 +254,13 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
         this.emitEnrichedStatus(previous)
       }
       if (hookOwnsAgent && previous) {
-        this.interrupts.settleClaudePromptBlocked(previous)
+        this.settleClaudePromptBlocked(previous)
       }
       return
     }
     const preserveActiveTurnStamp =
       previous?.payload.turnCompletedAt !== undefined &&
-      previous.payload.turnCompletedAt === this.rowTiming.turnCompletedAt(paneKey)
+      previous.payload.turnCompletedAt === this.activeHookTurnCompletedAtByPaneKey.get(paneKey)
     if (
       !previous?.restoredUnconfirmed &&
       previous?.connectionId === connectionId &&

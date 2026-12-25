@@ -7,7 +7,6 @@ import {
 import { getKeybindingPlatform, isKeybindingActionId } from '../../shared/keybindings/definitions'
 import {
   getKeybindingResetBindings,
-  keybindingConflictBlocksSave,
   resolveKeybindingOverrides
 } from '../../shared/keybindings/profile-defaults'
 import { keybindingFileDiagnostic } from '../../shared/keybindings/keybinding-diagnostic-copy'
@@ -32,7 +31,7 @@ import {
 } from './keybinding-file-parser'
 
 export function getUserKeybindingsPath(homePath: string): string {
-  return join(homePath, '.orcavip', 'keybindings.json')
+  return join(homePath, '.orca', 'keybindings.json')
 }
 
 export type KeybindingReadOptions = {
@@ -40,8 +39,6 @@ export type KeybindingReadOptions = {
   floatingWorkspaceShortcutsActive?: boolean
   /** Actions Settings hides: their stored chords stay in the map but never count as conflicts. */
   hiddenActionIds?: readonly KeybindingActionId[]
-  /** Switched-off actions: on read their chords take no key; on write they still reserve it, as their row can clear it. */
-  unavailableActionIds?: readonly KeybindingActionId[]
 }
 
 function conflictIgnoredActionIds(options: KeybindingReadOptions): readonly KeybindingActionId[] {
@@ -104,7 +101,7 @@ export function readKeybindingFile(
     keybindingPlatform,
     resolveKeybindingOverrides(platform, mergedOverrides, defaultOverrides, ignoredActionIds),
     diagnostics,
-    [...conflictIgnoredActionIds(options), ...(options.unavailableActionIds ?? [])]
+    conflictIgnoredActionIds(options)
   )
 
   return {
@@ -250,9 +247,7 @@ export function writeKeybindingOverride(
     keybindingPlatform,
     resolveKeybindingOverrides(platform, candidateOverrides, defaultOverrides, ignoredActionIds),
     { includeMainProcessInterception: true, ignoredActionIds }
-  ).find((conflict) =>
-    keybindingConflictBlocksSave(conflict, actionId, platform, currentSnapshot.overrides)
-  )
+  ).find((conflict) => conflict.actionIds.includes(actionId))
   if (blockingConflict) {
     throw new Error(formatKeybindingWriteConflict(blockingConflict, actionId, keybindingPlatform))
   }

@@ -1,8 +1,8 @@
-// Linear's, GitHub's or Google's sign-in on the phone: the page open in OrcaVIP's browser on the computer, with
+// Linear's, GitHub's or Google's sign-in on the phone: the page open in Orca's browser on the computer, with
 // only typing under it. The setup reopens once the sign-in ends.
 import type { ComponentProps } from 'react'
 import { View } from 'react-native'
-import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
+import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
 import { MobileBrowserTabBody } from '../../browser/MobileBrowserTabBody'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { TransientToast, useTransientToast } from '../../components/feedback/TransientToast'

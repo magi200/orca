@@ -86,12 +86,7 @@ export function createRuntimeRunTerminalRetention(
         return false
       }
       // Preserve tab and pane keys for resuming the slept agent.
-      await service.markDispatchResult({
-        runId: run.id,
-        status: run.status,
-        error: run.error,
-        terminalPtyId: null
-      })
+      await service.markDispatchResult({ runId: run.id, status: run.status, terminalPtyId: null })
       return true
     },
     inAutomationLane: (automationId, operation) =>

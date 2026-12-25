@@ -228,7 +228,7 @@ export function parseAntigravityPermissionPrompt(
     questionIndex,
     rowMeta
   )
-  // Allowing a request OrcaVIP cannot show whole is a person's call, in the worker's terminal.
+  // Allowing a request Orca cannot show whole is a person's call, in the worker's terminal.
   const allow =
     startUnsure || ELEVATION_QUESTION_RE.test(title)
       ? null
@@ -256,6 +256,11 @@ export function parseAntigravityPermissionPrompt(
     allow,
     deny
   }
+}
+
+/** True for any active agy permission confirmation dialog, including standing-only or elevation prompts. */
+export function hasAntigravityPermissionDialog(lines: readonly string[]): boolean {
+  return parseAntigravityPermissionDialog(lines) !== null
 }
 
 /** True for any active agy numbered interactive dialog (permission confirmation or ask_question picker). */

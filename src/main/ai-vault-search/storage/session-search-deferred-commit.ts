@@ -13,7 +13,7 @@ import type {
   SessionSearchFileCursor,
   SessionSearchFileRecords
 } from './session-search-file-records'
-import { insertSearchMessages } from './session-search-message-rows'
+import { insertSearchMessage } from './session-search-message-rows'
 import type {
   SessionSearchWriteBuffer,
   SessionSearchStagingBudget
@@ -101,7 +101,11 @@ export function applySessionSearchBatchRows(args: {
     }
     state.replaced = true
   }
-  const inserted = insertSearchMessages(db, state.session, args.rows)
+  let inserted = 0
+  for (const row of args.rows) {
+    insertSearchMessage(db, state.session, row)
+    inserted++
+  }
   if (decoded) {
     records.updateSession(preserveCwd(decoded), state.session, hash)
   } else if (named) {
@@ -116,29 +120,25 @@ export function applySessionSearchBatchRows(args: {
   return inserted
 }
 
-// Below nine blocks the refresh has nothing to correct yet, so it stays due instead of being spent.
-function hasNineFtsBlocks(db: SyncDatabase): boolean {
-  try {
-    return db.prepare('SELECT 1 FROM messages_fts_data LIMIT 1 OFFSET 8').get() !== undefined
-  } catch {
-    return false
-  }
-}
-
 // FTS5 can keep scanning every block on segment deletion if SQLite first saw fewer than nine.
-// ANALYZE can read the whole table, so this one-off check skips tables past 2,048 blocks (8 MiB).
 function hasStaleFtsEstimate(db: SyncDatabase): boolean {
   const stale = db.prepare(`
     SELECT 1 FROM sqlite_stat1
     WHERE tbl = 'messages_fts_data' AND idx IS NULL AND CAST(stat AS INTEGER) < 9
       AND EXISTS (SELECT 1 FROM messages_fts_data LIMIT 1 OFFSET 8)
-      AND NOT EXISTS (SELECT 1 FROM messages_fts_data LIMIT 1 OFFSET 2048)
   `)
   try {
-    return stale.get() !== undefined
+    if (!stale.get()) {
+      return false
+    }
   } finally {
     stale.close?.()
   }
+  // ANALYZE can read the whole table. Keep this one-off check to small, growing indexes.
+  const size =
+    Number(db.pragma('page_count', { simple: true })) *
+    Number(db.pragma('page_size', { simple: true }))
+  return size > 0 && size <= 8 * 1024 * 1024
 }
 
 // Keep the write lock across optional maintenance, even if the statistics are unavailable.
@@ -188,10 +188,7 @@ export function commitSessionSearchBatchTransaction(args: {
       const unindexedPrefix =
         args.append && args.opened?.session_row_id === null && decoded !== null
       const analyze =
-        args.staging.analysisDue &&
-        !unindexedPrefix &&
-        (decoded !== null || args.named !== null) &&
-        hasNineFtsBlocks(args.db)
+        args.staging.analysisDue && !unindexedPrefix && (decoded !== null || args.named !== null)
       let refreshed = false
       args.db.exec('BEGIN IMMEDIATE')
       try {

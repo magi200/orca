@@ -1,5 +1,5 @@
 import type { ConfirmationDialogContextValue } from '@/components/dismiss/confirmation/confirmation-dialog-context'
-import { getStructuredAgentSessionPendingSends } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
+import { getStructuredAgentSessionPendingSends } from '@/components/native-chat/session/structured/delivery/structured-agent-session-pending-sends'
 import { translate } from '@/i18n/i18n'
 import { conversationHostUnavailableError } from '@/lib/agent-session/resume/history/ai-vault-session-fork-startup'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
@@ -10,7 +10,10 @@ import {
   RuntimeRpcCallError
 } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { isRuntimeEnvironmentPairingChangedError } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
-import type { AgentSessionHistoryPage } from '../../../../../shared/agent-session/agent-session-wire'
+import type {
+  AgentSessionHistoryPage,
+  AgentSessionHistoryResult
+} from '../../../../../shared/agent-session/agent-session-wire'
 import { handedOffQueuedMessageIds } from '../../../../../shared/agent-session/view/structured-agent-session-draft-hand-off'
 import { projectQueuedMessageCards } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { queuedMessageIsWaitingAgentMail } from '../../../../../shared/agent-session/view/structured-agent-session-waiting-agent-mail'
@@ -134,7 +137,7 @@ async function checkNativeChatCliForkQueuedPrompts(args: {
   const signal = args.signal ? AbortSignal.any([args.signal, deadline.signal]) : deadline.signal
   try {
     const result = await waitForPromiseWithSignal(
-      callRuntimeRpc(
+      callRuntimeRpc<AgentSessionHistoryResult>(
         target,
         'agentSession.history',
         {
@@ -194,16 +197,16 @@ export async function confirmNativeChatCliForkQueuedPrompts(args: {
     check.kind === 'known'
       ? translate(
           'auto.components.tab.bar.nativeChatCliFork.queuedPromptsDescription',
-          "This chat has {{count}} queued prompts. Terminal sessions can't carry over OrcaVIP's prompt queue — they stay in the chat and may still run there.",
+          "This chat has {{count}} queued prompts. Terminal sessions can't carry over Orca's prompt queue — they stay in the chat and may still run there.",
           {
             count: check.count,
             defaultValue_one:
-              "This chat has {{count}} queued prompt. Terminal sessions can't carry over OrcaVIP's prompt queue — it stays in the chat and may still run there."
+              "This chat has {{count}} queued prompt. Terminal sessions can't carry over Orca's prompt queue — it stays in the chat and may still run there."
           }
         )
       : translate(
           'auto.components.tab.bar.nativeChatCliFork.queuedPromptsUnknownDescription',
-          "OrcaVIP couldn't check whether this chat has queued prompts. Terminal sessions can't carry over OrcaVIP's prompt queue — any queued prompts stay in the chat and may still run there."
+          "Orca couldn't check whether this chat has queued prompts. Terminal sessions can't carry over Orca's prompt queue — any queued prompts stay in the chat and may still run there."
         )
   return args.confirm({
     title: translate(
@@ -214,8 +217,8 @@ export async function confirmNativeChatCliForkQueuedPrompts(args: {
     confirmLabel:
       args.confirmLabel ??
       translate(
-        'components.tab.bar.SortableTabContextMenu.openTerminalCopy',
-        'Open a copy in terminal'
+        'components.tab.bar.SortableTabContextMenu.switchToTerminalView',
+        'Continue in terminal'
       ),
     cancelLabel: translate('common.cancel', 'Cancel'),
     initialFocus: 'cancel',

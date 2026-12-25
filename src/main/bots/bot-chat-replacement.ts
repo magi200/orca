@@ -1,7 +1,7 @@
 // Closing and replacing a bot's Home Chat (`/new` or agent change): active Runs hand over once
 // durable; finished Runs unbind cleanly.
 import type { Bot, BotAgent } from '../../shared/bot-types'
-import { botOnSetup } from '../../shared/bots/settings/bot-agent-setup'
+import { botOnSetup } from '../../shared/bots/bot-agent-setup'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { restoreGoogleSetupCard } from '../google/google-setup-chat-cards'
 import { googleSetupRuns } from '../google/google-setup-runs'
@@ -11,8 +11,7 @@ import { closeStructuredAgentSessionChild } from '../runtime/agent-session/lifec
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { retireChatRuns } from '../runtime/orchestration/db/runs/retired-coordinator-runs'
 import { findLinkForSession } from '../external-conversations/external-conversation-links'
-import { carryOpenBotRequests, deliverCarriedRequests } from './bot-replaced-home-requests'
-import { handOverBotChatToHome, isBotHandoverSuppressed } from './bot-side-chat-handover'
+import { handOverBotChatToHome } from './bot-side-chat-handover'
 
 export const closeReplacedBotChat = (runtime: OrcaRuntimeService, sessionId: string) =>
   closeStructuredAgentSessionChild(sessionId, {
@@ -33,21 +32,14 @@ export async function handOverReplacedBotChatRuns(
   }
   const chatTitle =
     readAgentSessionRecordStore()?.getRecord(replacedSessionId)?.conversationName ?? null
-  const carried = isBotHandoverSuppressed(bot.id)
-    ? null
-    : await carryOpenBotRequests(runtime, bot.id, replacedSessionId, nextSessionId)
-  const { notified } = await handOverBotChatToHome(runtime, bot, {
+  await handOverBotChatToHome(runtime, bot, {
     sessionIds: [replacedSessionId],
     chatId: replacedSessionId,
     chatTitle,
     reason: 'replaced',
     targetSessionId: nextSessionId,
-    ...(homeOf ? { homeOf } : {}),
-    ...(carried ? { readRequests: carried.read } : {})
+    ...(homeOf ? { homeOf } : {})
   })
-  if (carried) {
-    deliverCarriedRequests(runtime, carried, notified)
-  }
   // After a handover no Run is bound here; if handover returned early, retire as before.
   retireChatRuns(runtime, replacedSessionId)
   if (homeOf) {
@@ -66,8 +58,7 @@ export async function handOverReplacedBotChatRuns(
   }
 }
 
-/** `/new` and an agent change alike, after the handover carried the open requests: any still here (not
- *  moved, or given back because the new Home could not be handed or told of it) ends, telling its sender. */
+/** `/new` and an agent change alike: nothing reads the replaced Chat's unread mail again. */
 export async function dropReplacedChatMail(
   runtime: OrcaRuntimeService,
   botId: string,

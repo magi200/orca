@@ -63,7 +63,7 @@ export async function setBrowserGrabMode(
         return enabled ? supersededGrabMode() : { ok: true, clean: false }
       }
       owner.scope = grabDocumentScope(guest)
-      const success = await browserManager.grab.setGrabMode(
+      const success = await browserManager.setGrabMode(
         browserPageId,
         enabled,
         guest,
@@ -115,7 +115,7 @@ export async function captureCleanBrowserPage(
   const result = await setBrowserGrabMode(browserPageId, false, resolveGuest, undefined, {
     ...options,
     afterClean: async (guest, signal) => {
-      image = await browserManager.grab.captureCleanPage(guest, signal)
+      image = await browserManager.captureCleanPage(guest, signal)
       return image !== null
     }
   })
@@ -170,7 +170,7 @@ export function cancelBrowserGrabMode(
     requestId === undefined ||
     (guest && owner?.scope?.current === true && owner.scope === grabDocumentScope(guest))
   ) {
-    browserManager.grab.cancelGrabOp(browserPageId, 'user')
+    browserManager.cancelGrabOp(browserPageId, 'user')
   }
   return true
 }

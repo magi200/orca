@@ -205,8 +205,10 @@ function buildProjectCandidates(
   }
 
   for (const setup of projection.setups) {
-    if (setup.repoId && hasCandidatePath(setup.path)) {
-      setupRepoIds.add(setup.repoId)
+    if (setup.repoId) {
+      if (hasCandidatePath(setup.path)) {
+        setupRepoIds.add(setup.repoId)
+      }
     }
     if (!hasCandidatePath(setup.path)) {
       continue

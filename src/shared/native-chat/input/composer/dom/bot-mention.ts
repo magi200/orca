@@ -3,7 +3,7 @@ import {
   botClientMentionToken,
   botMentionToken,
   splitBotMentions
-} from '../../../../bots/turns/bot-mention-context'
+} from '../../../../bots/bot-mention-context'
 
 export const BOT_MENTION_NODE = 'nativeChatBotMention'
 

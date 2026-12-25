@@ -27,7 +27,7 @@ import {
   isSameBotTarget,
   trimmedBotTarget
 } from '../../../../../shared/automations/bot-automation-target-edit'
-import { botAutomationSetup } from '../../../../../shared/bots/settings/bot-agent-setup'
+import { botAutomationSetup } from '../../../../../shared/bots/bot-agent-setup'
 import { isBotAgent } from '../../../../../shared/bot-types'
 import type { AutomationHostCatalogEntry } from '../hosts/automation-host-catalog-types'
 import { automationHostRecoveryActions } from '../hosts/automation-host-status-descriptors'
@@ -41,7 +41,7 @@ export function botHostUnavailableNotice(
     return {
       message: translate(
         'automations.botTarget.hostNeedsUpdate',
-        'Update the OrcaVIP server on {host} so its bots can have automations.'
+        'Update the Orca server on {host} so its bots can have automations.'
       ).replace('{host}', () => botHost.authorityLabel),
       recovery,
       severity: 'owner'

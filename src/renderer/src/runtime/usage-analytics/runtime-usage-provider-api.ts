@@ -1,4 +1,3 @@
-import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { createUsageProviderApi } from '../../../../preload/usage/usage-provider-api'
 import type { PreloadApi } from '../../../../preload/api-types'
 
@@ -9,7 +8,7 @@ const USAGE_SCAN_TIMEOUT_MS = 10 * 60_000
 const IMMEDIATE_USAGE_ACTIONS = new Set(['getScanState', 'getSnapshot', 'setEnabled'])
 
 export type RuntimeUsageCaller = (
-  method: RpcMethodName,
+  method: string,
   params: unknown,
   timeoutMs?: number
 ) => Promise<unknown>

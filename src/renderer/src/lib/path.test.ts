@@ -48,6 +48,14 @@ describe('joinGitFilePath', () => {
       `${root}\\docs\\What is this\uF03F.md`
     )
   })
+
+  it.each([
+    ['C:\\Users\\u\\repo', 'docs/what?.md'],
+    [String.raw`\\server\share\repo`, 'docs/what?.md'],
+    ['/home/u/repo', 'docs/what?.md']
+  ])('joins under %s as joinPath does', (root, gitPath) => {
+    expect(joinGitFilePath(root, gitPath)).toBe(joinPath(root, gitPath))
+  })
 })
 
 describe('joinHostRelativeFilePath', () => {
@@ -59,5 +67,12 @@ describe('joinHostRelativeFilePath', () => {
     ['sub\\deeper\\new.md', `${wslRoot}\\sub\\deeper\\new.md`]
   ])('joins %s under a WSL worktree', (relativePath, joined) => {
     expect(joinHostRelativeFilePath(wslRoot, relativePath)).toBe(joined)
+  })
+
+  it.each([
+    ['C:\\Users\\u\\repo', 'sub\\new.md'],
+    ['/home/u/repo', 'sub\\new.md']
+  ])('joins under %s as joinPath does', (root, relativePath) => {
+    expect(joinHostRelativeFilePath(root, relativePath)).toBe(joinPath(root, relativePath))
   })
 })

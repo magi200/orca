@@ -77,10 +77,6 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     activeGitLabReview ? hostedReviewCacheKey : prCacheKey
   ])
   const gitLabDetailsLoadingGenerationRef = useRef(0)
-  const sameFlushGitLabReadRef = useRef<{
-    key: string
-    read: ReturnType<typeof fetchGitLabMRDetailsForChecks>
-  } | null>(null)
   const fetchChecks = useCallback(
     async ({
       force = false,
@@ -271,26 +267,14 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
       await runWithFinally(
         async () => {
           try {
-            const readArgs = {
+            const details = await fetchGitLabMRDetailsForChecks({
               repoPath: repo.path,
               repoId: repo.id,
               iid: targetMRNumber,
               repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(repo, activeWorktree),
               projectRef: targetProjectRef,
               background
-            }
-            const readKey = JSON.stringify(readArgs)
-            const shared = background ? sameFlushGitLabReadRef.current : null
-            const read =
-              shared?.key === readKey ? shared.read : fetchGitLabMRDetailsForChecks(readArgs)
-            if (background && read !== shared?.read) {
-              // The timer and tab entry read in one effects flush; a later read must start fresh.
-              sameFlushGitLabReadRef.current = { key: readKey, read }
-              queueMicrotask(() => {
-                sameFlushGitLabReadRef.current = null
-              })
-            }
-            const details = await read
+            })
             if (isRequestCurrent?.() === false || !isCurrentAsyncResult(requestKey)) {
               return
             }

@@ -3,8 +3,7 @@ import {
   isSameCodexRestartNoticeAccount
 } from './codex-restart-notice-account-identity'
 import type { AccountRestartAgent } from '../terminal-contracts'
-import type { TerminalSlice } from '../terminal-state'
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../terminal-state'
 
 // Why: Codex notice cleanup shares this map with Claude switch restarts and must not drop them.
 function dropQueuedCodexRestart(pending: Record<string, AccountRestartAgent>, ptyId: string): void {
@@ -14,8 +13,8 @@ function dropQueuedCodexRestart(pending: Record<string, AccountRestartAgent>, pt
 }
 
 export function createTerminalRestartActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: TerminalStoreSet,
+  get: TerminalStoreGet
 ): Pick<
   TerminalSlice,
   | 'consumeSuppressedPtyExit'

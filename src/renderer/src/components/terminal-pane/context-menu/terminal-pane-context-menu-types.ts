@@ -18,6 +18,8 @@ export type UseTerminalPaneContextMenuDeps = {
   expandedPaneIdRef: React.RefObject<number | null>
   onRequestClosePane: (paneId: number) => void
   onClearPaneScrollback: (pane: ManagedPane) => void
+  onSetTitle: (paneId: number) => void
+  onClearPaneTitle: (paneId: number) => void
   onPasteError: (message: string) => void
   onAgentSessionForkReady: (fork: PreparedAgentSessionFork) => void
   onAgentSessionContinuationReady: (request: AgentSessionContinuationRequest) => void
@@ -25,7 +27,7 @@ export type UseTerminalPaneContextMenuDeps = {
   rightClickToPaste: boolean
 }
 
-/** Copy OrcaVIP Session ID's click: resolve on the pane's host, then hand focus back to that pane. */
+/** Copy Orca Session ID's click: resolve on the pane's host, then hand focus back to that pane. */
 export type TerminalPaneAgentIdCopy = {
   resolve: () => Promise<string | null>
   focusPane: () => void

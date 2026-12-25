@@ -6,10 +6,10 @@ import type {
 import type { NativeChatBlock } from '../../../native-chat/native-chat-types'
 import { parseOrcaSessionAddress } from '../../identity/orca-session-address'
 import { isTerminalHandle } from '../../../terminal/terminal-handle-prefix'
-import { BOT_ITEM_MAIL_SENDER } from '../../../bots/items/bot-item-mail-sender'
+import { BOT_ITEM_MAIL_SENDER } from '../../../bots/bot-item-mail-sender'
 import { BACKGROUND_WAKE_SENDER } from '../../../orchestration/mailbox/background-wake-sender'
 import { collapseRepeatedReplyPrefixes } from '../../../orchestration/mailbox/reply-subject'
-import { createMailSenderLookup, mailSenderKey } from './mail-message-sender'
+import { mailMessageSender, mailSenderKey } from './mail-message-sender'
 import { agentMessageSavedKind } from './agent-message-presentation'
 import { mailPayloadDisplayText } from './mail-payload-display-text'
 
@@ -48,7 +48,7 @@ export type FoldedMailCardModel = Readonly<{
 }>
 
 /** A self-named script sender (e.g. `qa-gate`) has no agent/bot/session identity and uses a plain
- *  address rather than an OrcaVIP-minted handle. */
+ *  address rather than an Orca-minted handle. */
 export function isSelfNamedScriptSender(sender: AgentMessageSender | undefined): boolean {
   if (!sender || sender.bot || sender.host || agentMessageSavedKind(sender)) {
     return false
@@ -188,24 +188,12 @@ export function foldedMailCard(
     return null
   }
   const rawText = blocks.length === 1 && blocks[0]?.type === 'text' ? blocks[0].text : null
-  const senderFor = createMailSenderLookup(from.senders)
-  const distinctSenders: AgentMessageSender[] = []
-  const firstByAddress = new Map<string, AgentMessageSender>()
-  let extraSenderKeys: Set<string> | undefined
+  const distinct = new Map<string, AgentMessageSender>()
   const items: FoldedMailItem[] = mail.map((member) => {
-    const first = firstByAddress.get(member.from)
-    const sender = senderFor(member) ?? first ?? fallbackSender(member.from)
-    if (!first) {
-      distinctSenders.push(sender)
-      firstByAddress.set(member.from, sender)
-    } else if (first !== sender) {
-      // At a reused address, only distinct visible identities need their own icon.
-      const key = mailSenderKey(sender)
-      if (!extraSenderKeys?.has(key) && key !== mailSenderKey(first)) {
-        extraSenderKeys ??= new Set()
-        extraSenderKeys.add(key)
-        distinctSenders.push(sender)
-      }
+    const sender = mailMessageSender(from.senders, member) ?? fallbackSender(member.from)
+    const key = mailSenderKey(sender)
+    if (!distinct.has(key)) {
+      distinct.set(key, sender)
     }
     const fields = extractMailItemFields(rawText, member, shortened)
     return {
@@ -218,6 +206,7 @@ export function foldedMailCard(
       body: fields.body
     }
   })
+  const distinctSenders = [...distinct.values()]
   const shownSenders = distinctSenders.slice(0, FOLDED_MAIL_ICON_LIMIT)
   const overflowSenderCount = Math.max(0, distinctSenders.length - FOLDED_MAIL_ICON_LIMIT)
   const singleSender = distinctSenders.length === 1

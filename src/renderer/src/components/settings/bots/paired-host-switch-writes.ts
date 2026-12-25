@@ -3,14 +3,13 @@
 // saved, so a failed one (the host offline, say) falls back to what the host last kept.
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { PairedServerListItem } from '../../../../../shared/rpc-contract/paired-server-asks-params'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 type Access = PairedServerListItem['access']
 
 type Write = { queue: Promise<void>; access: Access }
 
 const writes = new Map<string, Write>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 /** Each switch's pending choice, replaced whole on every change so readers compare by identity. */
 let pendingSnapshot: ReadonlyMap<string, Access> = new Map()
 
@@ -19,10 +18,15 @@ const writeKey = (hostId: ExecutionHostId, environmentId: string): string =>
 
 function publish(): void {
   pendingSnapshot = new Map([...writes].map(([key, write]) => [key, write.access]))
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
-export const subscribeHostSwitchWrites = listeners.subscribe
+export function subscribeHostSwitchWrites(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 /** Every switch's pending choice; a new map whenever a write starts or the last one settles. */
 export function readPendingHostSwitches(): ReadonlyMap<string, Access> {

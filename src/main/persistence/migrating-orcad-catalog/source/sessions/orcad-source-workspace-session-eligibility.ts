@@ -1,4 +1,3 @@
-import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { isWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
@@ -6,8 +5,6 @@ import type {
   PersistedOpenFile,
   WorkspaceSessionState
 } from '../../../../../shared/workspace-session/workspace-session-state-types'
-import { holdsUnsavedText } from '../../../../../shared/workspace-session/repeated-editor-files'
-import { isHostBoundOpenFile } from '../worktrees/orcad-source-draft-rename'
 import {
   orcadMigrationOwnerKeyIsAmbiguous,
   orcadMigrationOwnerMatchesScope,
@@ -68,11 +65,13 @@ export function collectUnsupportedSessionItems(
   // Client-hosted pages stay behind; the server rebuilds presentation state.
   for (const [ownerKey, files] of Object.entries(session.openFilesByWorktree ?? {})) {
     if (owns(ownerKey)) {
-      const hostBound = files.filter(isHostBoundOpenFile)
+      const hostBound = files.filter(
+        (file) => file.externalSshTargetId !== undefined || Boolean(file.runtimeEnvironmentId)
+      )
       items.push(
         ...unsavedDraftItems(hostBound, ownerKey),
         ...hostBound
-          .filter((file) => !holdsUnsavedText(file))
+          .filter((file) => file.dirtyDraftContent === undefined)
           .map((file) => `the editor tab for ${file.filePath}, which another host opened: close it`)
       )
     }
@@ -99,7 +98,7 @@ const UNSAVED_DRAFT_PREFIX = 'unsaved changes to '
 
 export function unsavedDraftItems(files: readonly PersistedOpenFile[], ownerKey: string): string[] {
   return files
-    .filter(holdsUnsavedText)
+    .filter((file) => file.dirtyDraftContent !== undefined)
     .map(
       (file) =>
         `${UNSAVED_DRAFT_PREFIX}${file.filePath} in ${worktreeLabel(ownerKey)}: save or discard them`
@@ -174,20 +173,15 @@ export function projectSessionToDestination(
   session: WorkspaceSessionState,
   scope: OrcadMigrationSourceScope
 ): WorkspaceSessionState {
-  if (!session.unifiedTabs) {
-    return session
+  const projected = structuredClone(session)
+  for (const tabs of Object.values(projected.unifiedTabs ?? {})) {
+    for (const tab of tabs) {
+      if (tab.executionHostId === scope.hostId) {
+        tab.executionHostId = LOCAL_EXECUTION_HOST_ID
+      }
+    }
   }
-  const unifiedTabs = Object.fromEntries(
-    Object.entries(session.unifiedTabs).map(([key, tabs]) => [
-      key,
-      tabs.map((tab): Tab =>
-        tab.executionHostId === scope.hostId
-          ? { ...tab, executionHostId: LOCAL_EXECUTION_HOST_ID }
-          : tab
-      )
-    ])
-  )
-  return { ...session, unifiedTabs }
+  return projected
 }
 
 export function transferableSleepingAgentSession(

@@ -7,8 +7,6 @@ import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-rec
 import { resolveFolderWorkspaceHost } from '../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { WslMoveRowRef } from '../../../../shared/wsl-move/wsl-move-driver-types'
-import { useWslMoveRefusesRepo } from './use-wsl-move-refuses-repo'
-import { wslMoveSeeWhyNotLabel } from './wsl-move-scope-refusal-copy'
 import {
   openWslMoveDialogFor,
   useWslMoveTargetForPath,
@@ -17,13 +15,10 @@ import {
 
 function MoveItem({
   target,
-  project,
-  refused
+  project
 }: {
   target: ReturnType<typeof useWslMoveTargetForRepo>
   project: WslMoveRowRef
-  /** The move would refuse it as it is, so its dialog is opened for the reason. */
-  refused?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
   if (!target) {
@@ -32,9 +27,7 @@ function MoveItem({
   return (
     <DropdownMenuItem onSelect={() => openWslMoveDialogFor(target.distro, project)}>
       <FolderInput className="size-3.5" />
-      {refused
-        ? wslMoveSeeWhyNotLabel(t)
-        : t('wslMove.entry.projectMenu', 'Move to {{distro}} host…', { distro: target.distro })}
+      {t('wslMove.entry.projectMenu', 'Move to {{distro}} host…', { distro: target.distro })}
     </DropdownMenuItem>
   )
 }
@@ -42,8 +35,7 @@ function MoveItem({
 /** "Move to <distro> host…" for a local WSL project; nothing where no move is offered. */
 export function WslMoveProjectMenuItem({ repo }: { repo: Repo }): React.JSX.Element | null {
   const target = useWslMoveTargetForRepo(repo)
-  const refused = useWslMoveRefusesRepo(target ? repo : null, target?.distro ?? '')
-  return <MoveItem target={target} project={{ kind: 'repo', id: repo.id }} refused={refused} />
+  return <MoveItem target={target} project={{ kind: 'repo', id: repo.id }} />
 }
 
 /** The same for a local folder workspace, from its row's menu. */

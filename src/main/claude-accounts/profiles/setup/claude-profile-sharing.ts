@@ -8,17 +8,14 @@ import {
   statSync,
   symlinkSync,
   unlinkSync,
-  type Dirent,
-  type Stats
+  type Dirent
 } from 'node:fs'
-import { readdir, readFile, realpath, stat, symlink } from 'node:fs/promises'
+import { readdir, realpath, stat, symlink } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
-import { digestFileContent } from '../../../filesystem/file-content-observation'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { lstatIfPresent, removeDirectoryLink } from '../../../filesystem/merged-directory-link'
-import { writePluginFileAtomically } from '../../../plugins/installation/plugin-atomic-file-write'
 import { linkNamesPath } from '../../../skills/provider-placement/skill-removable-placement'
 import type { ClaudeProfileSurfaceOutcome } from '../claude-profile-report'
 
@@ -147,7 +144,7 @@ export async function isFilledDirectory(path: string): Promise<boolean> {
   return Boolean((await lstatIfPresent(path))?.isDirectory()) && (await readdir(path)).length > 0
 }
 
-/** Names OrcaVIP never links; `synced` holds each claude.ai account's own skills. */
+/** Names Orca never links; `synced` holds each claude.ai account's own skills. */
 function isReservedSkillName(name: string): boolean {
   return name === 'synced' || name.startsWith('.')
 }
@@ -209,79 +206,35 @@ export async function linkClaudeProfileSkills(args: {
   return outcome
 }
 
-export type ClaudeProfileCopyRecord = {
-  /** Holds a digest of the last copy. */
-  path: string
-  /** How to take a differing file that has no record, as in profiles older than the record. */
-  missing: 'edited' | 'copy' | 'compare-times'
-  /** Leaves out what OrcaVIP itself adds to the file in `home`. */
-  userText?: (contents: Buffer, home: string) => string
-}
-
-async function readCopyRecord(path: string): Promise<string | undefined> {
-  try {
-    return await readFile(path, 'utf8')
-  } catch (error) {
-    if (isDefinitiveAbsence(error)) {
-      return undefined
-    }
-    throw error
-  }
-}
-
-/** Copy files because rename-replace saves break links; `record` keeps edits made to the copy. */
-export async function copyClaudeProfileFile(
+/** Copy files because rename-replace saves break links. */
+export function copyClaudeProfileFile(
   source: string,
   target: string,
-  render: (sourceText: Buffer) => Buffer = (sourceText) => sourceText,
-  record?: ClaudeProfileCopyRecord
-): Promise<ClaudeProfileSurfaceOutcome> {
-  const last = record && (await readCopyRecord(record.path))
+  render: (sourceText: Buffer) => Buffer = (sourceText) => sourceText
+): ClaudeProfileSurfaceOutcome {
   let desired: Buffer
-  let personal: Stats
+  let mode: number
   try {
     desired = render(readFileSync(source))
-    personal = statSync(source)
+    mode = statSync(source).mode & 0o777
   } catch (error) {
     if (isDefinitiveAbsence(error)) {
       return 'absent'
     }
     throw error
   }
-  const digest = (contents: Buffer, file: string): string =>
-    digestFileContent(record?.userText?.(contents, dirname(file)) ?? contents)
-  const desiredDigest = digest(desired, source)
-  let unchanged = false
   try {
-    const entry = lstatSync(target)
-    if (entry.isSymbolicLink()) {
+    if (lstatSync(target).isSymbolicLink()) {
       return 'user-owned'
     }
-    const current = readFileSync(target)
-    unchanged = current.equals(desired)
-    const currentDigest = digest(current, target)
-    if (record && currentDigest !== desiredDigest) {
-      // An untouched copy is never newer than the personal change it lacks.
-      const edited =
-        last === undefined
-          ? record.missing === 'edited' ||
-            (record.missing === 'compare-times' && entry.mtimeMs > personal.mtimeMs)
-          : last !== currentDigest
-      if (edited) {
-        return 'user-owned'
-      }
+    if (readFileSync(target).equals(desired)) {
+      return 'unchanged'
     }
   } catch (error) {
     if (!isDefinitiveAbsence(error)) {
       throw error
     }
   }
-  if (!unchanged) {
-    writeFileAtomically(target, desired, { mode: personal.mode & 0o777 })
-  }
-  // Recorded last: a crash in between can only make the copy count as edited.
-  if (record && last !== desiredDigest) {
-    await writePluginFileAtomically(record.path, desiredDigest, { mode: 0o600 })
-  }
-  return unchanged ? 'unchanged' : 'synced'
+  writeFileAtomically(target, desired, { mode })
+  return 'synced'
 }

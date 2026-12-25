@@ -13,7 +13,6 @@ export {
   isTabWindowClaims,
   persistedKindForWindowClaims,
   projectIdentityOf,
-  workspaceClaimItem,
   workspaceIdentityOf,
   type BotWindowClaim,
   type ClaimItemIdentity,

@@ -1,5 +1,4 @@
 import { findInErrorChain } from '../../provider-process/provider-error-chain'
-import { ProviderRelayFrontMovedError } from '../../provider-relay/provider-relay-front-pins'
 import { ClaudeControlRequestError } from './claude-agent-sdk-control-requests'
 import {
   agentSessionAcquireFailure,
@@ -19,10 +18,6 @@ export function claudeStartupErrorClass(error: Error): string | undefined {
 /** The SDK's tag reports whether Claude's process ended unanswered; every other tag is its answer.
  *  A launch the host could not run for want of resources is left to the shared rule. */
 export const claudeStartupAnswer: AgentSessionStartAnswer = (error) => {
-  // The SDK tags OrcaVIP's own refusal as a process error, though no agent ran to answer.
-  if (error instanceof ProviderRelayFrontMovedError) {
-    return 'never'
-  }
   const tag =
     claudeStartupErrorClass(error) ??
     (error instanceof ClaudeControlRequestError

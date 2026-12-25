@@ -5,15 +5,14 @@ import {
   showLocalPathOpenBlockedToast
 } from '@/lib/files/os-open/local-path-open-guard'
 import { getLinkSourceLocalOpenOwner } from '@/lib/links/ownership/link-source-local-open-owner'
-import { openMarkdownExternalUrl } from '@/lib/editor/markdown/markdown-external-url-open'
+import { openMarkdownExternalUrl } from '../../markdown/link-routing/markdown-external-url-open'
 import {
   absolutePathToFileUri as toFileUrlForOsEscape,
   resolveMarkdownLinkTarget
-} from '@/lib/editor/markdown/markdown-internal-links'
+} from '../../markdown/link-routing/markdown-internal-links'
 import { openMarkdownFileLinkWithSystemDefault } from '../../markdown/link-routing/markdown-file-link-system-open'
 import { openRemoteMarkdownFileWithSystemDefault } from '../../markdown/link-routing/markdown-remote-file-system-open'
-import { preferRepositoryRootHref } from '../../markdown/link-routing/markdown-repository-root-link'
-import { beginLinkOpenRequest, takeLinkOpenOrder } from '@/lib/links/link-open-request'
+import { beginLinkOpenRequest } from '@/lib/links/link-open-request'
 import { scrollToAnchorInEditor } from '../../markdown/navigation/markdown-anchor-scroll'
 import { getRichMarkdownCommentAtPos } from '../review/rich-markdown-review-annotations'
 import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -114,9 +113,9 @@ export function handleRichMarkdownEditorClick({
       return true
     }
     if (modKey && event.shiftKey) {
-      void openShiftModifiedMarkdownLink({
+      openShiftModifiedMarkdownLink({
         activateMarkdownLink,
-        rawHref: href,
+        href,
         filePath,
         runtimeEnvironmentId,
         sourceOwner,
@@ -200,9 +199,9 @@ function getClickedNode(view: EditorView, pos: number, event: MouseEvent): Prose
   return view.state.doc.nodeAt(pos)
 }
 
-async function openShiftModifiedMarkdownLink({
+function openShiftModifiedMarkdownLink({
   activateMarkdownLink,
-  rawHref,
+  href,
   filePath,
   worktreeRoot,
   runtimeEnvironmentId,
@@ -210,20 +209,16 @@ async function openShiftModifiedMarkdownLink({
   worktreeId
 }: {
   activateMarkdownLink: ActivateMarkdownLink
-  rawHref: string
+  href: string
   filePath: string
   worktreeRoot: string | null
   runtimeEnvironmentId?: string | null
   sourceOwner: HttpLinkSourceOwner
   worktreeId: string
-}): Promise<void> {
+}): void {
   if (sourceOwner.kind === 'unknown') {
     return
   }
-  // Why: taken before the lookup, so a slow host cannot put this click ahead of a newer one.
-  const clickOrder = takeLinkOpenOrder()
-  const source = { sourceFilePath: filePath, sourceOwner, worktreeId, worktreeRoot }
-  const href = await preferRepositoryRootHref(rawHref, source, useAppStore.getState)
   const classified = resolveMarkdownLinkTarget(href, filePath, worktreeRoot)
   if (!classified) {
     return
@@ -250,7 +245,7 @@ async function openShiftModifiedMarkdownLink({
       sourceOwner
     })
   if (sourceOwner.kind === 'runtime' || sourceOwner.kind === 'ssh') {
-    const isCurrent = beginLinkOpenRequest(clickOrder)
+    const isCurrent = beginLinkOpenRequest()
     void openRemoteMarkdownFileWithSystemDefault({
       sourceOwner,
       sourceWorktreeId: worktreeId,

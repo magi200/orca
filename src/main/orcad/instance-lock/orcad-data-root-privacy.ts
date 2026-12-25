@@ -1,7 +1,6 @@
 import { chmodSync, statSync } from 'node:fs'
 import process from 'node:process'
 import { restrictWindowsPathSync } from '../../../shared/secure-storage/secure-path-windows-acl'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 type OrcadInstanceLockCode =
   | 'orcad_data_root_unusable'
@@ -41,7 +40,7 @@ export function assertOrcadDataRootIsPrivate(
       throw new OrcadInstanceLockError(
         'orcad_data_root_shared',
         `Could not restrict the orcad data root ${dataRoot} to this user. orcad keeps ` +
-          'private session and credential state there, so it refuses to start. Point ORCAVIP_USER_DATA at a ' +
+          'private session and credential state there, so it refuses to start. Point ORCA_USER_DATA at a ' +
           'directory this account owns.'
       )
     }
@@ -53,7 +52,7 @@ export function assertOrcadDataRootIsPrivate(
   } catch (error) {
     throw new OrcadInstanceLockError(
       'orcad_data_root_unusable',
-      `Cannot stat the orcad data root ${dataRoot}: ${errorMessage(error)}`
+      `Cannot stat the orcad data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   const uid = process.getuid?.()
@@ -61,7 +60,7 @@ export function assertOrcadDataRootIsPrivate(
     throw new OrcadInstanceLockError(
       'orcad_data_root_wrong_owner',
       `The orcad data root ${dataRoot} is owned by uid ${stats.uid}, not by uid ${uid} running ` +
-        'this process. Give orcad its own data root (ORCAVIP_USER_DATA) or chown this one.'
+        'this process. Give orcad its own data root (ORCA_USER_DATA) or chown this one.'
     )
   }
   if ((stats.mode & 0o077) === 0) {
@@ -78,7 +77,7 @@ export function assertOrcadDataRootIsPrivate(
   } catch (error) {
     throw new OrcadInstanceLockError(
       'orcad_data_root_unusable',
-      `Cannot stat the orcad data root ${dataRoot}: ${errorMessage(error)}`
+      `Cannot stat the orcad data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   if ((mode & 0o077) !== 0) {
@@ -86,7 +85,7 @@ export function assertOrcadDataRootIsPrivate(
       'orcad_data_root_shared',
       `The orcad data root ${dataRoot} is accessible to other users (mode ` +
         `${(mode & 0o777).toString(8)}) and could not be tightened. orcad keeps ` +
-        'private session and credential state there, so it refuses to start. Run `chmod 700` on it, or point ORCAVIP_USER_DATA ' +
+        'private session and credential state there, so it refuses to start. Run `chmod 700` on it, or point ORCA_USER_DATA ' +
         'at a private directory.'
     )
   }

@@ -112,8 +112,7 @@ export function gitLabPipelineJobOutcome(job: {
   allowFailure?: boolean
 }): Pick<PRCheckDetail, 'status' | 'conclusion' | 'gitlabAllowedFailure'> {
   const status = job.status ?? ''
-  // GitLab passes a pipeline "with warnings" when an allowed job failed or was canceled.
-  const allowedFailure = job.allowFailure === true && /^(?:failed|canceled)$/i.test(status)
+  const allowedFailure = status.toLowerCase() === 'failed' && job.allowFailure === true
   return {
     status: mapGitLabPipelineJobStatusToCheckStatus(status),
     conclusion: allowedFailure ? 'neutral' : mapGitLabPipelineJobStatusToConclusion(status),

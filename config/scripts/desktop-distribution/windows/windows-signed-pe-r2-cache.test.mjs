@@ -130,7 +130,7 @@ describe('windows-signed-pe-r2-cache', () => {
       prefix: 'signpath-signed-pe-v1'
     })
 
-    // Large binaries (e.g. 250 MiB OrcaVIP.exe) get scaled deadlines instead of a fixed 180s cutoff.
+    // Large binaries (e.g. 250 MiB Orca.exe) get scaled deadlines instead of a fixed 180s cutoff.
     expect(computeAttemptDeadlineMs(180_000, 1024)).toBe(180_000)
     expect(computeAttemptDeadlineMs(180_000, 250 * 1024 * 1024)).toBe(1_000_000)
 
@@ -182,12 +182,12 @@ describe('windows-signed-pe-r2-cache', () => {
     const orcaKey = `${sha256(orcaUnsigned)}.exe`
     const uninstallerKey = `${sha256(uninstallerUnsigned)}.exe`
 
-    writeFileSync(join(inputDir, 'x64', 'signing-stage', 'OrcaVIP.exe'), orcaUnsigned)
+    writeFileSync(join(inputDir, 'x64', 'signing-stage', 'Orca.exe'), orcaUnsigned)
     writeFileSync(
       join(inputDir, 'x64', 'signing-stage', 'uninstaller', 'orca-uninstaller.exe'),
       uninstallerUnsigned
     )
-    writeFileSync(join(inputDir, 'x64', 'inner-signing-list.txt'), 'OrcaVIP.exe\n')
+    writeFileSync(join(inputDir, 'x64', 'inner-signing-list.txt'), 'Orca.exe\n')
 
     const store = new Map([
       [`/orca-signpath-pe-cache/signpath-signed-pe-v1/${orcaKey}`, orcaSigned]
@@ -297,5 +297,61 @@ describe('windows-signed-pe-r2-cache', () => {
     expect(store.get(`/orca-signpath-pe-cache/signpath-signed-pe-v1/${uninstallerKey}`)).toEqual(
       uninstallerSigned
     )
+  })
+
+  it('degrades cleanly on 403 errors, trickling deadline timeouts, and unwritable cacheDir', async () => {
+    rootDir = mkdtempSync(join(tmpdir(), 'orca-r2-pe-cache-err-'))
+    const inputDir = join(rootDir, 'inner-in')
+    const cacheDir = join(rootDir, 'pe-cache')
+    mkdirSync(join(inputDir, 'x64', 'signing-stage', 'uninstaller'), { recursive: true })
+    writeFileSync(join(inputDir, 'x64', 'signing-stage', 'Orca.exe'), 'orca')
+    writeFileSync(
+      join(inputDir, 'x64', 'signing-stage', 'uninstaller', 'orca-uninstaller.exe'),
+      'u'
+    )
+    writeFileSync(join(inputDir, 'x64', 'inner-signing-list.txt'), 'Orca.exe\n')
+
+    // Unwritable cacheDir (existing file) returns skipped fallback without throwing.
+    const blockingFile = join(rootDir, 'not-a-dir')
+    writeFileSync(blockingFile, 'file')
+    const dirErr = await restoreSignedPeCacheFromR2({
+      inputDir,
+      cacheDir: blockingFile,
+      arches: ['x64'],
+      env: {
+        R2_ENDPOINT: 'https://example.r2.cloudflarestorage.com',
+        SIGNPATH_PE_CACHE_R2_READ_ACCESS_KEY_ID: 'k',
+        SIGNPATH_PE_CACHE_R2_READ_SECRET_ACCESS_KEY: 's'
+      },
+      logger: { warn: () => {} }
+    })
+    expect(dirErr).toMatchObject({ skipped: true, errors: 1, hits: 0 })
+
+    let requestCount = 0
+    server = await startMockR2Server((_req, res) => {
+      requestCount += 1
+      res.writeHead(403)
+      res.end('<Error><Code>AccessDenied</Code></Error>')
+    })
+
+    const summary = await restoreSignedPeCacheFromR2({
+      inputDir,
+      cacheDir,
+      arches: ['x64'],
+      concurrency: 1,
+      env: {
+        R2_ENDPOINT: server.endpoint,
+        R2_PE_CACHE_ALLOW_INSECURE_HTTP: '1',
+        SIGNPATH_PE_CACHE_R2_READ_ACCESS_KEY_ID: 'bad',
+        SIGNPATH_PE_CACHE_R2_READ_SECRET_ACCESS_KEY: 'bad'
+      },
+      logger: { warn: () => {} }
+    })
+
+    // Short-circuits after the first 403 instead of hammering the bucket.
+    expect(requestCount).toBe(1)
+    expect(summary.hits).toBe(0)
+    expect(summary.errors).toBe(1)
+    expect(summary.fatalMessage).toMatch(/HTTP 403/)
   })
 })

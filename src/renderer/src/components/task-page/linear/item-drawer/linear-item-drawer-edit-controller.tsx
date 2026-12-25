@@ -199,11 +199,7 @@ export function useLinearIssueEditController({
               linearUpdateIssue(
                 providerSettings,
                 issue.id,
-                {
-                  // An older host ignores the single change and saves the whole list.
-                  labelIds: newLabelIds,
-                  ...(isRemoving ? { removedLabelIds: [labelId] } : { addedLabelIds: [labelId] })
-                },
+                { labelIds: newLabelIds },
                 issue.workspaceId
               )
           ),

@@ -35,7 +35,7 @@ export async function consumeHostCodexResetCredit(
   }
   unansweredAttemptByHost.set(environmentId, attempt)
   try {
-    await callRuntimeRpc<unknown>(
+    await callRuntimeRpc(
       { kind: 'environment', environmentId },
       'accounts.consumeCodexResetCredit',
       attempt,

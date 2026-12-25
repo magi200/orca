@@ -11,9 +11,6 @@ import {
   type ProfileStateRecoveryRequest,
   type ProfileStateRecoveryResponse
 } from '../../../shared/orca-profiles/profile-state-recovery-command'
-import { errorMessage } from '../../../shared/errors/error-message'
-import { hasAppEnvironment, setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { ElectronAppEnvironment } from '../../host/electron-app-environment'
 import { prepareEarlyMainUiLanguage, translateMain } from '../../i18n/main-i18n'
 import { acquireProfileStateMaintenance } from '../../persistence/profile-state/access/profile-state-access'
 import { rollbackProfileState } from '../../persistence/profile-state/recovery/profile-state-recovery-command'
@@ -74,9 +71,6 @@ function runDesktopRecovery(argv: readonly string[]): void {
     return
   }
   console.error(`[profile-state] Desktop recovery failed: ${response.message}`)
-  if (!hasAppEnvironment()) {
-    setAppEnvironment(new ElectronAppEnvironment())
-  }
   void app
     .whenReady()
     .then(prepareEarlyMainUiLanguage)
@@ -86,15 +80,15 @@ function runDesktopRecovery(argv: readonly string[]): void {
         buttons: [translateMain('profileState.recoveryNotApplied.quitButton', 'Quit')],
         title: translateMain(
           'profileState.recoveryNotApplied.title',
-          'OrcaVIP could not finish recovering this profile'
+          'Orca could not finish recovering this profile'
         ),
         message: translateMain(
           'profileState.recoveryNotApplied.message',
-          'OrcaVIP could not apply the selected profile state.'
+          'Orca could not apply the selected profile state.'
         ),
         detail: `${response.message}\n\n${translateMain(
           'profileState.recoveryNotApplied.reopenDetail',
-          'Reopen OrcaVIP to choose again.'
+          'Reopen Orca to choose again.'
         )}`
       })
     )
@@ -119,14 +113,14 @@ function runRecoveryRequest(payload: string | undefined): ProfileStateRecoveryRe
     }
     const userDataPath = realpathSync(parsed.data.userDataPath)
     app.setPath('userData', userDataPath)
-    process.env.ORCAVIP_USER_DATA_PATH = userDataPath
+    process.env.ORCA_USER_DATA_PATH = userDataPath
     const maintenance = acquireProfileStateMaintenance(userDataPath)
     try {
       // Force Electron's lock even when ordinary dev or diagnostic launches would bypass it.
       if (!acquireSingleInstanceLock(app, () => {})) {
         throw new ProfileStateRecoveryCommandError(
           'runtime_error',
-          'Stop OrcaVIP before profile-state rollback so no process can write the SQLite database.'
+          'Stop Orca before profile-state rollback so no process can write the SQLite database.'
         )
       }
       return {
@@ -145,7 +139,7 @@ function runRecoveryRequest(payload: string | undefined): ProfileStateRecoveryRe
     return {
       ok: false,
       code: isProfileStateRecoveryCommandError(error) ? error.code : 'runtime_error',
-      message: errorMessage(error)
+      message: error instanceof Error ? error.message : String(error)
     }
   }
 }

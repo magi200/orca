@@ -2,10 +2,9 @@
 // restores the exact control if a live reorder dropped focus to the document, and in plain-list mode
 // moves focus to the next surviving row (or preceding row) when the focused row leaves.
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import type { BotItem } from '../../../../../shared/bots/items/bot-items'
-import { revealFocusBelowBotPanelHeader } from '../panel/BotPanelStickyHeader'
-import { focusFellToNothing } from '../needs-you/use-needs-you-focus'
-import { survivingRow } from './bot-item-row-picks'
+import type { BotItem } from '../../../../../shared/bots/bot-items'
+import { revealFocusBelowBotPanelHeader } from '../BotPanelStickyHeader'
+import { focusFellToNothing } from '../use-needs-you-focus'
 import { focusBotItemRow } from './bot-item-row-tab-stops'
 
 type HeldRowControl = { control: HTMLElement; uid: string; at: number }
@@ -29,6 +28,25 @@ function findRowNode(container: HTMLElement, uid: string): HTMLElement | null {
   return null
 }
 
+function pickSurvivingUid(
+  items: readonly BotItem[],
+  before: readonly string[],
+  held: HeldRowControl
+): string | null {
+  const current = new Set(items.map((item) => item.uid))
+  const at = before.indexOf(held.uid)
+  const candidates =
+    at === -1
+      ? [held.uid]
+      : [held.uid, ...before.slice(at + 1), ...before.slice(0, at).toReversed()]
+  for (const uid of candidates) {
+    if (current.has(uid)) {
+      return uid
+    }
+  }
+  return items[Math.min(held.at, items.length - 1)]?.uid ?? null
+}
+
 export function useBotItemRowFocusRecovery(
   container: React.RefObject<HTMLDivElement | null>,
   items: readonly BotItem[],
@@ -39,7 +57,7 @@ export function useBotItemRowFocusRecovery(
   onBlur: (event: React.FocusEvent<HTMLDivElement>) => void
 } {
   const heldRef = useRef<HeldRowControl | null>(null)
-  const prevItemsRef = useRef<readonly BotItem[]>([])
+  const prevUidsRef = useRef<readonly string[]>([])
   const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const focusedAtRender = typeof document === 'undefined' ? null : document.activeElement
 
@@ -53,7 +71,7 @@ export function useBotItemRowFocusRecovery(
   const forget = (): void => {
     clearLeaveTimer()
     heldRef.current = null
-    prevItemsRef.current = []
+    prevUidsRef.current = []
   }
 
   useEffect(() => {
@@ -71,7 +89,7 @@ export function useBotItemRowFocusRecovery(
     const next = readRowControl(event.target instanceof Element ? event.target : null)
     if (next) {
       heldRef.current = next
-      prevItemsRef.current = items
+      prevUidsRef.current = items.map((item) => item.uid)
     }
   }
 
@@ -92,7 +110,7 @@ export function useBotItemRowFocusRecovery(
       leaveTimerRef.current = null
       if (!container.current?.contains(document.activeElement)) {
         heldRef.current = null
-        prevItemsRef.current = []
+        prevUidsRef.current = []
       }
     }, 0)
   }
@@ -108,7 +126,7 @@ export function useBotItemRowFocusRecovery(
     }
     if (el.contains(document.activeElement)) {
       heldRef.current = readRowControl(document.activeElement) ?? held
-      prevItemsRef.current = items
+      prevUidsRef.current = items.map((item) => item.uid)
       return
     }
     const dropped =
@@ -128,7 +146,7 @@ export function useBotItemRowFocusRecovery(
       held.control.focus({ preventScroll: true })
       if (document.activeElement === held.control) {
         heldRef.current = readRowControl(held.control) ?? held
-        prevItemsRef.current = items
+        prevUidsRef.current = items.map((item) => item.uid)
         return
       }
     }
@@ -136,7 +154,7 @@ export function useBotItemRowFocusRecovery(
       forget()
       return
     }
-    const targetUid = items[survivingRow(items, prevItemsRef.current, held)]?.uid
+    const targetUid = pickSurvivingUid(items, prevUidsRef.current, held)
     const targetRow = targetUid ? findRowNode(el, targetUid) : null
     if (!targetRow) {
       forget()
@@ -147,7 +165,7 @@ export function useBotItemRowFocusRecovery(
       document.activeElement && targetRow.contains(document.activeElement)
         ? readRowControl(document.activeElement)
         : null
-    prevItemsRef.current = heldRef.current ? items : []
+    prevUidsRef.current = heldRef.current ? items.map((item) => item.uid) : []
   })
 
   return { onFocus, onBlur }

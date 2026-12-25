@@ -47,11 +47,7 @@ export function allowed(fence: Fence): boolean {
 }
 
 function consentKeys(settings: GlobalSettings) {
-  return JSON.stringify([
-    settings.agentCliUpdateMode,
-    settings.checkAgentCliUpdates,
-    settings.agentCliAutoUpdateDefault
-  ])
+  return JSON.stringify([settings.agentCliUpdateMode, settings.checkAgentCliUpdates])
 }
 
 // A reopened writer accepts only the last acknowledged SQLite revision.
@@ -204,10 +200,6 @@ export function prepareAgentCliConsent(
           refused = refusal(current)
           if (!refused) {
             prior = consentKeys(current)
-            // Neither dismissing the notice nor replaying its Auto value grants new consent.
-            if (mode === 'auto' && !stillWanted && current.agentCliUpdateMode !== 'auto') {
-              updates.agentCliAutoUpdateDefault = undefined
-            }
           }
           return !refused
         }

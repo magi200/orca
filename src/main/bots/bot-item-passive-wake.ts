@@ -1,10 +1,10 @@
-// Passive-wake decision for owner item status writes: suppresses owed mail when OrcaVIP would only
+// Passive-wake decision for owner item status writes: suppresses owed mail when Orca would only
 // tell the bot to stay silent, while preserving Activity rows and truthful `woke` outcomes.
 import {
   isLiveBotItemWorker,
   type BotItemLinkView,
   type BotItemStatus
-} from '../../shared/bots/items/bot-items'
+} from '../../shared/bots/bot-items'
 import { linkWords } from './bot-items-input'
 import type { BotItemLinkRecord, BotItemRecord } from './bot-items-schema'
 import type { BotItemOwnerStatusTarget } from './bot-items-view-rows'

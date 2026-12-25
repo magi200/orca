@@ -1,4 +1,4 @@
-// The row OrcaVIP leaves in the chat that asked or handed work to a bot: read like that bot's message, with
+// The row Orca leaves in the chat that asked or handed work to a bot: read like that bot's message, with
 // its face, what was asked and its answer's first line, reread from the host as that bot's row changes.
 // One that didn't go is a status card. One sent to an agent on a computer paired to the chat's host
 // names that computer and rereads with the host's changes.
@@ -8,17 +8,17 @@ import { Send } from 'lucide-react-native'
 import {
   botRequestCardView,
   sentRequestHeading
-} from '../../../../../../src/shared/bots/requests/bot-request-card-view'
+} from '../../../../../../src/shared/bots/bot-request-card-view'
 import type { SentSessionRequest } from '../../../../../../src/shared/native-chat/transcript/events/sent-session-request'
 import type {
   BotRequestCard,
   BotRequestCardReading
-} from '../../../../../../src/shared/bots/requests/bot-request-card'
-import type { PhoneBot } from '../../../../bots/core/host-bots-operations'
+} from '../../../../../../src/shared/bots/bot-request-card'
+import type { PhoneBot } from '../../../../bots/host-bots-operations'
 import { mobileBotAvatarSource } from '../../../../bots/host-bot-row-facts'
-import { useHostBotStatus } from '../../../../bots/core/host-bot-store'
-import { useHostBotOnHost } from '../../../../bots/hosts/use-host-bot-on-host'
-import { MobileBotAvatar } from '../../../../bots/avatars/MobileBotAvatar'
+import { useHostBotStatus } from '../../../../bots/host-bot-store'
+import { useHostBotOnHost } from '../../../../bots/use-host-bot-on-host'
+import { MobileBotAvatar } from '../../../../bots/MobileBotAvatar'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { typography } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'

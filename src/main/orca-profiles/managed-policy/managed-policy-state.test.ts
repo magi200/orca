@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  isDeviceManaged,
   isSignInRequiredByManagedPolicy,
   resetManagedPolicyStateForTests,
   setManagedPolicyStateForTests
@@ -10,6 +11,20 @@ afterEach(() => {
 })
 
 describe('isSignInRequiredByManagedPolicy', () => {
+  it('stays false for a telemetry-only policy so local profiles keep working', () => {
+    setManagedPolicyStateForTests({
+      status: 'active',
+      policy: {
+        requireSignIn: false,
+        offlineGraceHours: 72,
+        disableTelemetry: true,
+        source: 'macos-mdm'
+      }
+    })
+    expect(isDeviceManaged()).toBe(true)
+    expect(isSignInRequiredByManagedPolicy()).toBe(false)
+  })
+
   it('is true for a requireSignIn policy', () => {
     setManagedPolicyStateForTests({
       status: 'active',
@@ -25,5 +40,10 @@ describe('isSignInRequiredByManagedPolicy', () => {
       error: 'corrupt json'
     })
     expect(isSignInRequiredByManagedPolicy()).toBe(true)
+  })
+
+  it('is false on unmanaged devices', () => {
+    expect(isDeviceManaged()).toBe(false)
+    expect(isSignInRequiredByManagedPolicy()).toBe(false)
   })
 })

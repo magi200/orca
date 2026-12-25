@@ -1,9 +1,4 @@
 import {
-  assertPrefetchHost,
-  assertPrefetchWanted,
-  readPreviewAnswer
-} from './github-prefetch-not-started'
-import {
   capturePRCheckContract,
   type PRCheckContract
 } from '../../source-control/checks/pr-check-observation-contract'
@@ -43,7 +38,7 @@ type GitHubWorkItemLookupArgs = {
   number: number
   type?: 'issue' | 'pr'
   checkContract?: PRCheckContract
-  /** A user act (submit, pasted link, Refresh) may start a stopped WSL distro. */
+  /** A user act (submit, pasted link, Refresh) may start a stopped WSL distro (E9). */
   wakeWslDistro?: boolean
 }
 
@@ -54,12 +49,15 @@ type GitHubWorkItemByOwnerRepoLookupArgs = GitHubWorkItemLookupArgs & {
   type: 'issue' | 'pr'
   /** One light call for hover cards; older hosts ignore it. */
   preview?: boolean
-  speculative?: AbortSignal
   accepts?: () => boolean
   rpcOptions?: Parameters<typeof callRuntimeRpc>[3]
 }
 
-type GitHubWorkItemDetailsLookupArgs = Omit<GitHubWorkItemLookupArgs, 'checkContract'> & {
+type GitHubWorkItemDetailsLookupArgs = {
+  repoPath: string
+  repoId: string
+  sourceContext?: TaskSourceContext | null
+  number: number
   type: 'issue' | 'pr'
   ownerRepo?: GitHubOwnerRepo | null
   target?: RuntimeClientTarget
@@ -67,6 +65,12 @@ type GitHubWorkItemDetailsLookupArgs = Omit<GitHubWorkItemLookupArgs, 'checkCont
   expectedGhAccount?: GhAccountBinding | null
   accepts?: () => boolean
   rpcOptions?: Parameters<typeof callRuntimeRpc>[3]
+  /** A user act: a dialog opened by a click, Retry or Refresh (E9). */
+  wakeWslDistro?: boolean
+}
+
+function runtimeRepoId(args: Pick<GitHubWorkItemLookupArgs, 'repoId' | 'sourceContext'>): string {
+  return getGitHubRuntimeRepoId(args.sourceContext, args.repoId)
 }
 
 /** Issue readings feed the shared task records; pull requests never have one, so their lookups skip it. */
@@ -100,11 +104,11 @@ export async function lookupGitHubWorkItemForSource(
       : null
   const item =
     target.kind === 'environment'
-      ? await callRuntimeRpc(
+      ? await callRuntimeRpc<Omit<GitHubWorkItem, 'repoId'> | null>(
           target,
           'github.workItem',
           {
-            repo: getGitHubRuntimeRepoId(args.sourceContext, args.repoId),
+            repo: runtimeRepoId(args),
             number: args.number,
             type: args.type
           },
@@ -139,7 +143,7 @@ export async function lookupGitHubWorkItemByOwnerRepoForSource(
   const records = await captureTaskRecords(args)
   const target = getGitHubSourceRuntimeTarget(args.sourceContext)
   const contract =
-    args.type === 'pr' || (args.speculative && target.kind === 'environment')
+    args.type === 'pr'
       ? (args.checkContract ??
         capturePRCheckContract(
           statusReader((await import('@/store/index')).useAppStore),
@@ -150,42 +154,37 @@ export async function lookupGitHubWorkItemByOwnerRepoForSource(
   if (args.accepts?.() === false) {
     return null
   }
-  assertPrefetchHost(args.speculative, target, contract?.sourceRpcOptions)
-  const speculative = args.speculative ? true : undefined
-  const item = await readPreviewAnswer<Omit<GitHubWorkItem, 'repoId'> | null>(
-    args.speculative,
+  const item =
     target.kind === 'environment'
-      ? callRuntimeRpc(
+      ? await callRuntimeRpc<Omit<GitHubWorkItem, 'repoId'> | null>(
           target,
           'github.workItemByOwnerRepo',
           {
-            repo: getGitHubRuntimeRepoId(args.sourceContext, args.repoId),
+            repo: runtimeRepoId(args),
             owner: args.owner,
             ownerRepo: args.repo,
             ...(args.host ? { host: args.host } : {}),
             number: args.number,
             type: args.type,
-            ...(args.preview ? { preview: true, speculative } : {})
+            ...(args.preview ? { preview: true } : {})
           },
           {
             timeoutMs: 30_000,
             ...(args.checkContract ? contract?.rpcOptions : contract?.sourceRpcOptions),
             ...args.rpcOptions,
-            ...(args.speculative ? { background: true } : {}),
             beforeSend: () => {
               const contractOptions = args.checkContract
                 ? contract?.rpcOptions
                 : contract?.sourceRpcOptions
               contractOptions?.beforeSend?.()
               args.rpcOptions?.beforeSend?.()
-              assertPrefetchWanted(args.speculative)
               if (args.accepts?.() === false) {
                 throw new Error('Task source changed.')
               }
             }
           }
         )
-      : window.api.gh.workItemByOwnerRepo({
+      : await window.api.gh.workItemByOwnerRepo({
           repoPath: args.repoPath,
           repoId: args.repoId,
           sourceContext: args.sourceContext,
@@ -194,10 +193,9 @@ export async function lookupGitHubWorkItemByOwnerRepoForSource(
           ...(args.host ? { host: args.host } : {}),
           number: args.number,
           type: args.type,
-          ...(args.preview ? { preview: true, speculative } : {}),
+          ...(args.preview ? { preview: true } : {}),
           ...(args.wakeWslDistro ? { wakeWslDistro: true } : {})
         })
-  )
   if (args.accepts?.() === false) {
     return null
   }
@@ -292,7 +290,10 @@ export async function lookupGitHubWorkItemDetailsForSource(
     }
     throw error
   }
-  if (args.accepts?.() === false || (contract && !contract.sourceCurrent())) {
+  if (args.accepts?.() === false) {
+    return null
+  }
+  if (contract && !contract.sourceCurrent()) {
     return null
   }
   if (result && contract?.complete && contract.current()) {

@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { actsForOwner } from '../../../../shared/bots/access/bot-acts-for'
+import { actsForOwner } from '../../../../shared/bots/bot-acts-for'
 import { lastOrchestrationDbRecovery } from '../../orchestration/db/orchestration-db-file'
 import { loadOrchestrationDbClass } from '../../orchestration/db/orchestration-db-class'
 import {
@@ -51,7 +51,9 @@ export async function resolveChatProjectEnv(
     provider === 'hermes' ||
     !isNativeLocalLocation(location) ||
     !isOrcaSessionId(sessionId) ||
-    location.workspaceKind !== 'git-worktree'
+    location.workspaceKind !== 'git-worktree' ||
+    !store.getProjects ||
+    !store.getProjectHostSetups
   ) {
     return {}
   }
@@ -162,7 +164,7 @@ async function mayReceiveProjectEnv(
     }
   }
   if (db) {
-    const stamp = db.botConversationActsFor.getBotConversationActsFor(root)
+    const stamp = db.getBotConversationActsFor(root)
     if (isRecordedStructuredWorkerSession(root, db) || (stamp && !actsForOwner(stamp.actsFor))) {
       return false
     }

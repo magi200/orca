@@ -78,7 +78,7 @@ export class RemoteServerWindowFanout {
       shareOf,
       drawn,
       groups,
-      drafts: createRemoteOverlayDrafts(this.readOverlay, this.cache.environmentId),
+      drafts: createRemoteOverlayDrafts(this.readOverlay),
       getShownLayout: (key) => this.cache.get(key)
     })
     const sub: WindowSubscription = {

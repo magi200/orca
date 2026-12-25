@@ -26,7 +26,7 @@ import {
   structuredAgentSessionSendsHeld,
   updateStructuredAgentSessionPendingSend,
   type StructuredAgentSessionPendingSend
-} from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
+} from './structured-agent-session-pending-sends'
 
 export type StructuredAgentSessionAttachmentPreparationControls = {
   onProgress?: () => void

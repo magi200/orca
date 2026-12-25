@@ -34,7 +34,7 @@ export type { PureClientPartitionsHooks }
 
 export class RemoteServerPureClientPartitions {
   private readonly lastSeen = new RemoteServerLastSeenStore()
-  readonly overlay = new RemoteServerDesktopOverlayStore(undefined, this.lastSeen.hasGroup)
+  private readonly overlay = new RemoteServerDesktopOverlayStore()
   readonly activePureEnvs = new Set<string>()
   private readonly handoverSettledEnvs = new Set<string>()
   private readonly settledWindowsByEnv = new Map<string, Set<string>>()
@@ -52,7 +52,7 @@ export class RemoteServerPureClientPartitions {
         }
       }
     })
-    this.overlay.initialize(profileDirectory, this.hooks)
+    this.overlay.initialize(profileDirectory)
     this.downgrades.beginLoad(
       Promise.all([this.lastSeen.ready(), this.overlay.ready()]),
       (envId, stillApplies) => {
@@ -84,7 +84,7 @@ export class RemoteServerPureClientPartitions {
     }
   }
 
-  /** Verified old/downgraded server or refused stream: hand offline copy + overlay back before lifting freeze. */
+  /** Verified old/downgraded server or refused stream: hand offline copy + overlay back before lifting freeze (S6). */
   onPureClientDowngraded(environmentId: string, stillApplies?: () => boolean): void {
     if (this.verifiedNonPureEnvs.has(environmentId)) {
       return
@@ -199,7 +199,7 @@ export class RemoteServerPureClientPartitions {
     envId: string,
     windowKey: string,
     patch: PureClientDesktopOverlayPatch,
-    heldOutside?: Parameters<RemoteServerDesktopOverlayStore['applyPatch']>[4]
+    preserveRemovedBrowserTab?: (browserTabId: string) => boolean
   ): boolean {
     if (
       this.verifiedNonPureEnvs.has(envId) ||
@@ -212,7 +212,7 @@ export class RemoteServerPureClientPartitions {
     }
     const liveSet = new Set(this.hooks.getLiveWindowKeys?.() ?? [])
     const isLive = liveSet.size > 0 ? (key: string) => liveSet.has(key) : undefined
-    return this.overlay.applyPatch(envId, windowKey, patch, isLive, heldOutside)
+    return this.overlay.applyPatch(envId, windowKey, patch, isLive, preserveRemovedBrowserTab)
   }
 
   readLastSeenSession = (
@@ -231,8 +231,8 @@ export class RemoteServerPureClientPartitions {
     }
     const workspaces = this.lastSeen.get(envId)
     if (!workspaces) {
+      const overlay = this.overlay.getMerged(envId)
       const base = storedSession ?? this.hooks.readStoredSession?.(toRuntimeExecutionHostId(envId))
-      const overlay = base && this.overlay.getMergedBeforeSettle(envId, base)
       return overlay && base
         ? { session: mergeDesktopOverlayIntoSession(envId, base, overlay), incomplete: false }
         : null

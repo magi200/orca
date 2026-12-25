@@ -1,9 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { abortSignalReason } from '../../concurrency/abort-signal-reason'
-import {
-  REMOTE_RUNTIME_MAX_INBOUND_REQUEST_JSON_BYTES,
-  serializeRemoteRuntimeRpcRequest
-} from '../remote-runtime-memory-limits'
+import { serializeRemoteRuntimeRpcRequest } from '../remote-runtime-memory-limits'
 import {
   prepareRemoteRuntimeRequest,
   releaseRemoteRuntimePreparedRequest,
@@ -64,11 +61,7 @@ export function requestSharedControl<TResult>(args: {
             params,
             envelope,
             idlePassive: args.idlePassive,
-            binaryChannel: args.binaryChannel,
-            // Why: prepareRequest measures oversized candidates, then picks params that fit.
-            maxBytes: args.prepareRequest
-              ? undefined
-              : REMOTE_RUNTIME_MAX_INBOUND_REQUEST_JSON_BYTES
+            binaryChannel: args.binaryChannel
           }),
         args.params,
         args.envelope,

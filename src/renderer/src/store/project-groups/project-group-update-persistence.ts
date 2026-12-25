@@ -1,4 +1,3 @@
-import type { RpcResultByMethod } from '../../../../shared/rpc-contract/rpc-result-by-method'
 import { getNextRootProjectOrder } from '../../../../shared/sidebar-list/sections/root-project-order'
 import type {
   ProjectGroup,
@@ -43,7 +42,7 @@ export async function persistProjectGroupUpdate(
     target.kind === 'local'
       ? await window.api.projectGroups.update({ groupId, updates })
       : (
-          await callRuntimeRpc(
+          await callRuntimeRpc<{ group: ProjectGroup | null }>(
             target,
             'projectGroup.update',
             { groupId, updates },
@@ -94,7 +93,7 @@ export async function persistProjectGroupUpdates(
     target.kind === 'local'
       ? await window.api.projectGroups.updateMany({ mutations })
       : (
-          await callRuntimeRpc<RpcResultByMethod['projectGroup.updateMany']>(
+          await callRuntimeRpc<{ groups: ProjectGroup[] | null }>(
             target,
             'projectGroup.updateMany',
             { mutations },

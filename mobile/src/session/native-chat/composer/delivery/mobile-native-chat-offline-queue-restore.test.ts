@@ -45,7 +45,7 @@ function queuedSend(text: string) {
   return { text, skills: [], skillOrigin: null, images: [], files: [] }
 }
 
-// A structured send that was on its way when OrcaVIP closed; its answer never came.
+// A structured send that was on its way when Orca closed; its answer never came.
 const MID_SEND = {
   id: 'mid-send',
   kind: 'structured',
@@ -67,7 +67,7 @@ async function seedQueue(worktreeId: string, texts: string[], inFlight: unknown[
   )
 }
 
-/** The saved copy of a 'review' send OrcaVIP closed on, forgotten here as a restart forgets it. */
+/** The saved copy of a 'review' send Orca closed on, forgotten here as a restart forgets it. */
 function cutOffMidSend(worktreeId: string, intent: MobileNativeChatSendIntent) {
   const scope = `host\0${worktreeId}\0${TAB}`
   const id = beginMobileNativeChatInFlightSend(
@@ -202,5 +202,18 @@ describe('restoring the offline queue after a restart', () => {
 
     expect(readMobileNativeChatDraftText(`host\0composer\0${TAB}`)).toBe('review')
     expect(queued('composer')).toEqual([['later', 'closed']])
+  })
+
+  it('restores a saved message ahead of a later one when the load lands first', async () => {
+    await seedQueue('loaded', ['first'])
+    await loadMobileNativeChatDrafts('host', 'loaded')
+
+    await sendOffline('loaded', 'second')
+
+    expect(queued('loaded')).toEqual([
+      ['first', 'closed'],
+      ['second', undefined]
+    ])
+    await vi.waitFor(async () => expect(await storedQueue('loaded')).toEqual(['first', 'second']))
   })
 })

@@ -18,6 +18,7 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
 import { resolveGitRouteForHost } from '../../providers/execution-host-provider-dispatch'
+import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
 import { WorktreeCatalogUnavailableError } from '../../../shared/worktree/catalog/worktree-catalog-availability'
 import { listRegisteredWorktreeCatalog } from './worktree-catalog-scan-availability'
 
@@ -28,6 +29,14 @@ type LocalRepoWorktreeListOptions = {
 
 function hasLocalRepoWorktreeListOptions(options: LocalRepoWorktreeListOptions | undefined) {
   return options?.wslDistro !== undefined || options?.signal !== undefined
+}
+
+export function isRepoRoot(repos: Repo[], resolvedTarget: string): boolean {
+  return repos.some(
+    (repo) =>
+      getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
+      areWorktreePathsEqual(repo.path, resolvedTarget)
+  )
 }
 
 export function createFolderWorktree(repo: Repo): GitWorktreeInfo {
@@ -118,7 +127,7 @@ export function isLocalPathInCurrentWorktreeCatalog(
   const peeked = peekWorktreeCatalog(repo, resolveWorktreeScanRuntime(store, repo).runtimeKey)
   return Boolean(
     peeked?.current &&
-    // Worktrees removed outside OrcaVIP never invalidate the catalog, so old rows cannot prove ownership.
+    // Worktrees removed outside Orca never invalidate the catalog, so old rows cannot prove ownership.
     Date.now() - peeked.observation.completedAt <= resolveWorktreeScanCacheTtlMs(repo) &&
     peeked.observation.outcome.kind === 'rows' &&
     peeked.observation.outcome.worktrees.some((worktree) => matchesPath(worktree.path))

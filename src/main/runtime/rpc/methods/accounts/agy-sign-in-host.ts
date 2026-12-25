@@ -17,7 +17,7 @@ import { resolveAgySignInProxyEnv } from './agy-sign-in-proxy'
 type SignInSelectionSlot = {
   readReplacing: () => string | null
   clear: () => void
-  saveCurrent: () => Promise<boolean>
+  saveCurrent: () => Promise<void>
 }
 
 /** Signs agy in where chats on agy's own home run it, with their environment. */
@@ -98,12 +98,11 @@ export function createAgySignInHost(
       }
       const outgoing = completedIntent === 'changeAccount' ? selection.readReplacing() : null
       await loginChange.forgetAgyLoginRead()
-      const saved = completedIntent === 'changeAccount' ? await selection.saveCurrent() : true
+      if (completedIntent === 'changeAccount') {
+        await selection.saveCurrent()
+      }
       await reconcileAgyLoginWatchAfterInAppSignIn()
       void loginChange.refreshAntigravityUsageAfterSignIn(runtime, outgoing)
-      if (!saved) {
-        throw new Error("agy's current login wasn't saved")
-      }
     },
     afterFailedSignIn: () => loginChange.forgetAgyLoginRead()
   }

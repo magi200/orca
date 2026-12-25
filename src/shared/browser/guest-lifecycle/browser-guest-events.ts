@@ -1,7 +1,5 @@
 import type { BrowserExtensionContextMenuPayload } from '../extensions/browser-extension-context-menu-types'
 
-export const BROWSER_GUEST_COPY_CHANNEL = 'orca:guest-copy'
-
 export type BrowserPermissionDeniedEvent = {
   browserPageId: string
   /** Electron permission string (e.g. "media", "notifications"). */
@@ -11,8 +9,8 @@ export type BrowserPermissionDeniedEvent = {
 }
 
 /**
- * The last main-frame request step OrcaVIP saw for an uncommitted load: none (`no-request-seen`),
- * inside OrcaVIP's own request checks (`held`), or handed on to the network (`sent`), where it waits
+ * The last main-frame request step Orca saw for an uncommitted load: none (`no-request-seen`),
+ * inside Orca's own request checks (`held`), or handed on to the network (`sent`), where it waits
  * for a socket, a connection or the server's response. Without a header listener, `held` can't
  * tell whether the request already went on. `unobserved`: the session had no page-request listener
  * when the load started, so no step could be seen.
@@ -39,7 +37,7 @@ export type BrowserPopupEvent = {
   browserPageId: string
   /** Sanitized to origin/host so auth query params never leak into UI state. */
   origin: string
-  /** Whether OrcaVIP opened the target in OrcaVIP, opened it externally, or blocked it as unsafe. */
+  /** Whether Orca opened the target in Orca, opened it externally, or blocked it as unsafe. */
   action: 'opened-in-orca' | 'opened-external' | 'blocked'
 }
 
@@ -52,7 +50,7 @@ export type BrowserDownloadRequestedEvent = {
   totalBytes: number | null
   mimeType: string | null
   savePath: string
-  /** Set when a feature in OrcaVIP took the download (e.g. "Google setup in OrcaVIP"): shown as where it
+  /** Set when a feature in Orca took the download (e.g. "Google setup in Orca"): shown as where it
    *  went instead of savePath, a private file the feature deletes, so there is nothing to open or copy. */
   claimLabel?: string
   status: 'downloading'

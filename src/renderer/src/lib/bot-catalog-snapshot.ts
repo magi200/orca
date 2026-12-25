@@ -1,8 +1,8 @@
 // Each listed host's last bot list, held apart from bot-catalog so store code can read it without importing the store.
 import { askSet, publishAttention } from './bot-catalog-attention'
 import type { Bot } from '../../../shared/bot-types'
-import { botHasSyncedConnector } from '../../../shared/bots/connectors/bot-synced-connector'
-import type { BotListWait, BotListWaits } from '../../../shared/bots/automations/bot-list-waits'
+import { botHasSyncedConnector } from '../../../shared/bots/bot-synced-connector'
+import type { BotListWait, BotListWaits } from '../../../shared/bots/bot-list-waits'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -21,12 +21,11 @@ import {
   type BotHostEntry,
   type BotHostState
 } from './bot-catalog-host-entry'
-import { createListenerSet } from '../../../shared/collections/listener-set'
 
 export type { BotHostConnectorStatus, BotHostState }
 
 const NO_WAITS: readonly BotListWait[] = []
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 // This computer, then each paired server that lists bots, in the server catalog's order.
 const hosts = new Map<ExecutionHostId, BotHostEntry>([
@@ -37,7 +36,7 @@ let liveHostIds: readonly ExecutionHostId[] = hostIds
 let flattened: readonly Bot[] = []
 let roster = flattened
 let hasSyncedBot: boolean | undefined
-// Paired servers whose OrcaVIP is too old to list bots, for the sidebar's update line.
+// Paired servers whose Orca is too old to list bots, for the sidebar's update line.
 let updateNeeded: readonly ExecutionHostId[] = []
 let listingHydrated = false
 
@@ -137,7 +136,7 @@ export function publishBots(
   }
   reflatten()
   publishAttention(hostId, entry, needsYou, pairedServerAskBotIds)
-  listeners.notify()
+  listeners.forEach((listener) => listener())
 }
 
 /** An items notice's counts: the host's bots' Needs you counts change without a list read. */
@@ -150,7 +149,7 @@ export function publishBotNeedsYou(hostId: ExecutionHostId, needsYou: BotNeedsYo
   takeBotHostNeedsYou(entry, needsYou)
   if (entry.needsYou !== before) {
     publishAttention(hostId, entry, before, entry.pairedServerAskBotIds)
-    listeners.notify()
+    listeners.forEach((listener) => listener())
   }
 }
 
@@ -214,7 +213,7 @@ export function setBotHostListing(
   updateNeeded = next.updateNeeded
   reflatten()
   beforePublish?.(becameLive)
-  listeners.notify()
+  listeners.forEach((listener) => listener())
   return becameLive
 }
 
@@ -223,7 +222,7 @@ export function markBotsListFailed(hostId: ExecutionHostId): void {
   const entry = entryOf(hostId)
   if (entry?.listed === 'pending') {
     entry.listed = 'failed'
-    listeners.notify()
+    listeners.forEach((listener) => listener())
   }
 }
 
@@ -255,7 +254,7 @@ export function readBotHostState(hostId: ExecutionHostId): BotHostState | null {
   return entryOf(hostId)?.state ?? null
 }
 
-/** Paired servers whose OrcaVIP is too old to list bots. */
+/** Paired servers whose Orca is too old to list bots. */
 export function readUpdateNeededBotHosts(): readonly ExecutionHostId[] {
   return updateNeeded
 }
@@ -320,7 +319,10 @@ export function readBotPairedServerAsk(
 }
 
 /** Hears later changes to the list without loading it; the sidebar keeps it loaded. */
-export const subscribeToBotChanges = listeners.subscribe
+export function subscribeToBotChanges(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 /** Every listed host's bots, for code outside React; the sidebar keeps them loaded. */
 export function readBots(): readonly Bot[] {

@@ -1,9 +1,6 @@
 import { normalizeMobileSessionTabSelection } from '../../session-tabs/layout/mobile-session-tab-selection'
 import type { RuntimeMobileSessionTabsResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import {
-  dropClosedSurfacesOfListedTabs,
-  dropRetirementProofsForLiveSurfaces
-} from '../../../../shared/workspace-layout/terminal-surfaces/terminal-retirement-proof-ledger'
+import { dropRetirementProofsForLiveSurfaces } from '../../../../shared/workspace-layout/terminal-surfaces/terminal-retirement-proof-ledger'
 import { orderMobileSessionTabsByGroups } from './mobile-session-tab-merge'
 import { createRuntimeMobileTerminalSurfaceTitles } from './runtime-mobile-terminal-surface-title'
 import type {
@@ -53,14 +50,6 @@ export function finalizeRuntimeMobileSessionTabsResult(
       ? {
           retiredTerminalSurfaces: dropRetirementProofsForLiveSurfaces(
             snapshot.retiredTerminalSurfaces,
-            snapshot.tabs
-          )
-        }
-      : {}),
-    ...(snapshot.closedTerminalSurfaces
-      ? {
-          closedTerminalSurfaces: dropClosedSurfacesOfListedTabs(
-            snapshot.closedTerminalSurfaces,
             snapshot.tabs
           )
         }

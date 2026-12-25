@@ -21,7 +21,7 @@ export async function listRuntimeMarkdownDocuments(
       connectionId: context.connectionId
     })
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<MarkdownDocument[]>(
     target,
     'files.listMarkdownDocuments',
     { worktree: toRuntimeWorktreeSelector(context.worktreeId) },
@@ -46,7 +46,7 @@ export async function statRuntimePath(
       ...(options.wakeWslDistro && !context.connectionId ? { wakeWslDistro: true } : {})
     })
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<PathStat>(
     remoteArgs.target,
     'files.stat',
     { worktree: remoteArgs.worktreeSelector, relativePath: remoteArgs.relativePath },

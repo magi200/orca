@@ -8,7 +8,7 @@ import {
   botToolProblemText,
   type BotToolProblem
 } from '../../../../src/shared/bot-tools'
-import { botToolSignInFace } from '../../../../src/shared/bots/tools/bot-tool-sign-in-face'
+import { botToolSignInFace } from '../../../../src/shared/bots/bot-tool-sign-in-face'
 import { LIST_ROW_PADDING, ListGroup, ListRow } from '../../components/list/ListGroup'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { HostUpdateNotice } from '../../host-update-notice/HostUpdateNotice'
@@ -19,7 +19,7 @@ import { SettingsNote, SettingsSection } from '../../settings/settings-screen-fr
 import { spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { botAgentLabel } from '../core/mobile-bot-sheet-copy'
+import { botAgentLabel } from '../mobile-bot-sheet-copy'
 import { botToolRemove, type PhoneOwnTool } from './bot-tool-operations'
 import { MobileBotToolSignInPage } from './MobileBotToolSignInPage'
 import {
@@ -29,8 +29,7 @@ import {
   type ToolsBot
 } from './bot-tool-words'
 import { useBotToolPhoneSignIn } from './use-bot-tool-phone-sign-in'
-import { botMcpAppLine } from '../../../../src/shared/bots/connectors/bot-app-lines'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
+import { botMcpAppLine } from '../../../../src/shared/bots/bot-app-lines'
 import { PushLevels } from '../../components/bottom-drawer/BottomDrawer'
 
 export function MobileBotToolPage(props: {
@@ -137,7 +136,7 @@ export function MobileBotToolPage(props: {
               })
               .catch((caught: unknown) => {
                 setBusy(false)
-                setError(errorMessage(caught))
+                setError(caught instanceof Error ? caught.message : String(caught))
               })
           }}
         />
@@ -149,7 +148,7 @@ export function MobileBotToolPage(props: {
         ? t('bots.tools.wontStart', 'Won’t start')
         : t('bots.tools.unconfirmed', 'Not confirmed')
     const troubleText = botToolProblemText(trouble, t)
-    // OrcaVIP's own sentence is the whole message: show it in full, with nothing to open.
+    // Orca's own sentence is the whole message: show it in full, with nothing to open.
     const ownWords = botToolProblemOwnWords(trouble) && troubleText !== undefined
     if (trouble && readingProblem) {
       return (

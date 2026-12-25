@@ -5,11 +5,9 @@ import type {
   KeybindingMatchOptions
 } from './types'
 import { DEFINITIONS_BY_ID, DIGIT_INDEX_KEY_PATTERN, KEYBINDING_DEFINITIONS } from './definitions'
-import { getKeybindingPlatform } from './definitions-support'
 import { canonicalizeParsedKeybinding, hasModifier, parseKeybinding } from './parser'
 import { digitKeyMatches } from './matching-key'
 import {
-  getActiveKeybindingsInContext,
   getDefaultBindings,
   getEffectiveKeybindingsForAction,
   keybindingIsActiveInContext
@@ -17,8 +15,6 @@ import {
 
 export { keybindingMatchesInput } from './matching-input'
 import { keybindingMatchesInput } from './matching-input'
-
-const ACCENTED_LATIN_LETTER = /^(?!\p{ASCII})\p{Script=Latin}$/u
 
 export function keybindingMatchesAction(
   actionId: KeybindingActionId,
@@ -31,22 +27,11 @@ export function keybindingMatchesAction(
   if (!definition) {
     return false
   }
-  return (
-    getActiveKeybindingsInContext(definition, platform, overrides, options).some((binding) =>
-      keybindingMatchesInput(binding, input, platform)
-    ) &&
-    (overrides?.[actionId] !== undefined || !macOptionTypesLetter(input, platform))
-  )
-}
-
-// Mac Option types letters (Polish Option+Z -> ż); only a chord the user set takes them from the text.
-function macOptionTypesLetter(input: KeybindingInput, platform: NodeJS.Platform): boolean {
-  return (
-    getKeybindingPlatform(platform) === 'darwin' &&
-    hasModifier(input, 'alt') &&
-    !hasModifier(input, 'meta') &&
-    !hasModifier(input, 'control') &&
-    ACCENTED_LATIN_LETTER.test(input.key ?? '')
+  if (!keybindingIsActiveInContext(definition, options)) {
+    return false
+  }
+  return getEffectiveKeybindingsForAction(actionId, platform, overrides).some((binding) =>
+    keybindingMatchesInput(binding, input, platform)
   )
 }
 

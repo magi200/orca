@@ -1,11 +1,9 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
-import { access } from 'node:fs/promises'
-import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
-import { MAX_ORCA_YAML_BYTES } from '../../shared/workspace-setup/orca-yaml-file-limit'
+import { access, readFile } from 'node:fs/promises'
 import { isENOENT } from '../filesystem/local-file-io/filesystem-path-containment'
-import { parseOrcaYaml, parseOrcaYamlFile } from '../../shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { getHookRuntimeTarget, getHookWslContext } from './hook-runtime-target'
@@ -68,7 +66,7 @@ async function getHookShell(): Promise<string> {
 
 // A UNC drive-mount repo's file opens only through its drive path.
 export function loadHooks(repoPath: string): OrcaHooks | null {
-  // An offline bridge project's orca.yaml is reached only over 9P: it has no hooks now.
+  // An offline bridge project's orca.yaml is reached only over 9P (slice 10): it has no hooks now.
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }
@@ -87,30 +85,18 @@ export function loadHooks(repoPath: string): OrcaHooks | null {
 
 /** Single async read returning both presence and parsed hooks; only ENOENT means no file. */
 export async function readHooksFileAsync(
-  repoPath: string,
-  beforeOpen?: () => void,
-  invalidVersion?: string
-) {
+  repoPath: string
+): Promise<{ exists: boolean; hooks: OrcaHooks | null }> {
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return { exists: false, hooks: null }
   }
   try {
-    const options = { regularFileOnly: true, beforeOpen }
-    const { buffer, stats } = await readNodeFileWithinLimit(
-      orcaYamlPath(repoPath),
-      MAX_ORCA_YAML_BYTES,
-      options
-    )
-    const version = [stats.ino, stats.size, stats.mtimeMs, stats.ctimeMs].join(':')
-    const hooks =
-      invalidVersion === version ? undefined : parseOrcaYamlFile(buffer.toString('utf-8'))
-    return hooks === undefined
-      ? { exists: true, hooks: null, unreadable: true as const, invalidVersion: version }
-      : { exists: true, hooks }
+    return {
+      exists: true,
+      hooks: parseOrcaYaml(await readFile(orcaYamlPath(repoPath), 'utf-8'))
+    }
   } catch (error) {
-    return isENOENT(error)
-      ? { exists: false, hooks: null }
-      : { exists: true, hooks: null, unreadable: true as const }
+    return { exists: !isENOENT(error), hooks: null }
   }
 }
 
@@ -121,6 +107,13 @@ export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null
 
 export function hasHooksFile(repoPath: string): boolean {
   return existsSync(orcaYamlPath(repoPath))
+}
+
+export function getEffectiveHooks(
+  repo: WorkspaceHookOwner,
+  worktreePath?: string
+): OrcaHooks | null {
+  return getEffectiveHooksFromConfig(repo, loadHooks(worktreePath ?? repo.path))
 }
 
 export async function getEffectiveHooksAsync(
@@ -146,6 +139,13 @@ function resolveSetupCommandSource(
     return { source: 'both', command: `${yamlSetup}\n${localSetup}` }
   }
   return yamlSetup ? { source: 'yaml', command: yamlSetup } : null
+}
+
+export function getSetupCommandSource(
+  repo: WorkspaceHookOwner,
+  worktreePath?: string
+): { source: 'yaml' | 'local' | 'both'; command: string } | null {
+  return resolveSetupCommandSource(repo, loadHooks(worktreePath ?? repo.path))
 }
 
 export async function getSetupCommandSourceAsync(

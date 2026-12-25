@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { observeElementOffset, useVirtualizer, type Virtualizer } from '@tanstack/react-virtual'
+import { useVirtualizer, type Virtualizer } from '@tanstack/react-virtual'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { DirCache } from '../tree/file-explorer-types'
 import type { FileExplorerRowProjection } from '../tree/file-explorer-row-projection'
@@ -9,13 +9,6 @@ import { useFileExplorerReveal } from '../navigation/useFileExplorerReveal'
 import { appStoreActions } from '@/store/actions'
 
 const estimateFileExplorerRowHeight = (): number => 26
-
-const observeFileExplorerScrollOffset: typeof observeElementOffset = (instance, cb) => {
-  if (instance.scrollElement) {
-    cb(instance.scrollElement.scrollTop, false)
-  }
-  return observeElementOffset(instance, cb)
-}
 
 type UseFileExplorerRowScrollingParams = {
   visibleRowCount: number
@@ -93,7 +86,6 @@ export function useFileExplorerRowScrolling({
   const virtualizer = useVirtualizer({
     count: totalCount,
     getScrollElement,
-    observeElementOffset: observeFileExplorerScrollOffset,
     estimateSize: estimateFileExplorerRowHeight,
     overscan: 10,
     getItemKey,

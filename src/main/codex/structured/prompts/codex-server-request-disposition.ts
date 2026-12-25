@@ -3,6 +3,7 @@ import type {
   CodexAppServerConnection,
   CodexAppServerServerRequest
 } from '../../app-server/codex-app-server-connection-types'
+import './codex-structured-prompt-replies'
 import {
   CODEX_COMMAND_APPROVAL_METHOD,
   CODEX_FILE_CHANGE_APPROVAL_METHOD,
@@ -55,7 +56,7 @@ export function disposeCodexServerRequest(
       connection.respondWithError(
         request.id,
         -32001,
-        `OrcaVIP could not model ${request.method} as a durable prompt`
+        `Orca could not model ${request.method} as a durable prompt`
       )
       break
     case CODEX_MCP_ELICITATION_METHOD:
@@ -73,16 +74,16 @@ export function disposeCodexServerRequest(
       connection.respond(request.id, { decision: 'abort' })
       break
     case CODEX_AUTH_TOKEN_REFRESH_METHOD:
-      connection.respondWithError(request.id, -32001, 'OrcaVIP cannot refresh app-server auth tokens')
+      connection.respondWithError(request.id, -32001, 'Orca cannot refresh app-server auth tokens')
       break
     case CODEX_ATTESTATION_METHOD:
-      connection.respondWithError(request.id, -32001, 'OrcaVIP did not negotiate attestation')
+      connection.respondWithError(request.id, -32001, 'Orca did not negotiate attestation')
       break
     default:
       connection.respondWithError(
         request.id,
         -32000,
-        `OrcaVIP rejected unrecognized blocking request ${request.method}`
+        `Orca rejected unrecognized blocking request ${request.method}`
       )
   }
   return { kind: 'responded', method: request.method }

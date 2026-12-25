@@ -27,19 +27,19 @@ async function rewriteInPlace(path: string): Promise<void> {
 describe('startup qualification of a standalone slot', () => {
   it('admits only a slot directly under the serving profile, or a managed one', async () => {
     const { userDataPath, slotDir } = await createQualifiableOrcadSlot()
-    const profile = { ORCAVIP_USER_DATA: userDataPath }
+    const profile = { ORCA_USER_DATA: userDataPath }
 
     expect(await isQualifiableOrcadSlot(slotDir, profile, undefined)).toBe(true)
     expect(
       await isQualifiableOrcadSlot(
         slotDir,
-        { ORCAVIP_USER_DATA: join(userDataPath, 'other') },
+        { ORCA_USER_DATA: join(userDataPath, 'other') },
         undefined
       )
     ).toBe(false)
     expect(
       await isQualifiableOrcadSlot(
-        join(userDataPath, '.orcavip-remote', 'runtimes'),
+        join(userDataPath, '.orca-remote', 'runtimes'),
         profile,
         undefined
       )
@@ -50,11 +50,11 @@ describe('startup qualification of a standalone slot', () => {
     const alias = `${userDataPath}-alias`
     await symlink(userDataPath, alias)
     cleanups.push(() => rm(alias, { force: true }))
-    const aliased = { ORCAVIP_USER_DATA: alias }
+    const aliased = { ORCA_USER_DATA: alias }
     expect(await isQualifiableOrcadSlot(slotDir, aliased, undefined)).toBe(true)
     expect(
       await isQualifiableOrcadSlot(
-        join(alias, '.orcavip-remote', basename(slotDir)),
+        join(alias, '.orca-remote', basename(slotDir)),
         profile,
         undefined
       )
@@ -67,6 +67,22 @@ describe('startup qualification of a standalone slot', () => {
         undefined
       )
     ).toBe(true)
+  })
+
+  it('vouches once for a slot the full check left untouched', async () => {
+    const { slotDir, version } = await createQualifiableOrcadSlot()
+
+    const { key } = await orcadStartupQualificationUnchangedBy(
+      slotDir,
+      version,
+      async () => 'checked'
+    )
+    expect(key).not.toBeNull()
+    await recordOrcadStartupQualification(slotDir, key!)
+
+    const atLaunch = await orcadStartupQualificationKey(slotDir, version)
+    expect(await consumeOrcadStartupQualification(slotDir, atLaunch)).toBe(true)
+    expect(await consumeOrcadStartupQualification(slotDir, atLaunch)).toBe(false)
   })
 
   it('does not vouch when a file changed while the full check ran', async () => {
@@ -103,6 +119,29 @@ describe('startup qualification of a standalone slot', () => {
         runtime
       )
 
+      expect(await consumeOrcadStartupQualification(slotDir, atLaunch)).toBe(false)
+    }
+  )
+
+  it.each([
+    ['ORCA_USE_RUST_PTY_HOST', { ORCA_USE_RUST_PTY_HOST: '1' }, { ORCA_USE_RUST_PTY_HOST: '0' }],
+    [
+      'ORCA_TERMINAL_HOST_BIN',
+      { ORCA_TERMINAL_HOST_BIN: '/a/orca-terminal-host' },
+      { ORCA_TERMINAL_HOST_BIN: '/b/orca-terminal-host' }
+    ]
+  ] as const)(
+    'invalidates qualification when %s changes',
+    async (_name, initialEnv, changedEnv) => {
+      const { slotDir, version, userDataPath } = await createQualifiableOrcadSlot()
+      const runtime = join(userDataPath, 'node')
+      await writeFile(runtime, '// runtime 1\n')
+      await recordOrcadStartupQualification(
+        slotDir,
+        await orcadStartupQualificationKey(slotDir, version, initialEnv, runtime)
+      )
+
+      const atLaunch = await orcadStartupQualificationKey(slotDir, version, changedEnv, runtime)
       expect(await consumeOrcadStartupQualification(slotDir, atLaunch)).toBe(false)
     }
   )

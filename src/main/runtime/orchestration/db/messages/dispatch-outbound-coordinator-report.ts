@@ -128,7 +128,7 @@ function isWorkerReportCandidate(
   }
   const outcome =
     candidate.threadId && candidate.payload === null
-      ? db.botRequestOutcomes.getBotRequestOutcome(candidate.threadId)
+      ? db.getBotRequestOutcome(candidate.threadId)
       : null
   return outcome === null || outcome === 'answered'
 }

@@ -16,10 +16,7 @@ import {
   NATIVE_CHAT_HIDEABLE_CARD_CLASS
 } from '../../messages/disclosure/NativeChatCardHideButton'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
-import {
-  NATIVE_CHAT_TIMELINE_ICON_ONLY_CLASS,
-  nativeChatTimelineChevronStateClass
-} from '../../messages/events/native-chat-timeline-row'
+import { nativeChatTimelineChevronStateClass } from '../../messages/events/native-chat-timeline-row'
 import { nativeChatEditFileBaseName } from '../../../../../../shared/native-chat/tools/native-chat-edit-model'
 import { NATIVE_CHAT_TURN_DIFF_SHOWN_FILES } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import {
@@ -97,11 +94,7 @@ function TurnDiffFileRow({
         >
           <ChevronRight
             aria-hidden
-            className={cn(
-              'size-3.5',
-              nativeChatTimelineChevronStateClass(open),
-              NATIVE_CHAT_TIMELINE_ICON_ONLY_CLASS
-            )}
+            className={cn('size-3.5', nativeChatTimelineChevronStateClass(open))}
           />
         </Button>
       </div>
@@ -132,7 +125,7 @@ export function NativeChatTurnDiffRollup({
       settingSectionId={NATIVE_CHAT_TURN_DIFF_SETTING_SECTION_ID}
       hiddenMessage={t(
         'components.native-chat.turnDiff.hidden',
-        "OrcaVIP won't show turn diffs anymore"
+        "Orca won't show turn diffs anymore"
       )}
     />
   )

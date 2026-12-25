@@ -3,10 +3,9 @@ import { pathToFileURL } from 'node:url'
 import { createGatedCallCollector } from '../../process-boundaries/gated-call-use-collector.mjs'
 import { runCountRatchet } from '../../ratchet-baseline/ratchet-baseline.mjs'
 import {
-  eventLoopSourceFacts,
-  eventLoopSourceText
-} from '../../process-boundaries/event-loop-source-facts.mjs'
-import { readEventLoopSources } from '../../process-boundaries/main-blocking-import-graph.mjs'
+  getParsedEventLoopSource,
+  readEventLoopSources
+} from '../../process-boundaries/main-blocking-import-graph.mjs'
 
 // Sync fs on Electron main stalls every window (and in the daemon/orcad, every terminal); per-spawn/RPC/focus stat and read sweeps were a recurring lag source (#39805, #35967, #38481).
 
@@ -72,17 +71,22 @@ const collector = createGatedCallCollector(
   'main sync-fs'
 )
 
+export function countSyncFsCalls(rel, source, parsedSource = undefined) {
+  return collector.collectUses(rel, source, parsedSource).count
+}
+
 export async function collectMainSyncFsCounts(root = process.cwd(), sources = undefined) {
   const eventLoopSources = sources ?? (await readEventLoopSources(root))
   const counts = new Map()
   for (const [rel, source] of eventLoopSources) {
-    if (
-      !SCAN_ROOTS.some((scope) => rel.startsWith(`${scope}/`)) ||
-      !collector.couldMatch(rel, source, eventLoopSourceText(eventLoopSources, rel))
-    ) {
+    if (!SCAN_ROOTS.some((scope) => rel.startsWith(`${scope}/`))) {
       continue
     }
-    const { count } = collector.countUses(rel, eventLoopSourceFacts(eventLoopSources, rel).uses)
+    const count = countSyncFsCalls(
+      rel,
+      source,
+      getParsedEventLoopSource(eventLoopSources, rel, source)
+    )
     if (count > 0) {
       counts.set(rel, count)
     }

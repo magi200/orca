@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import { vi } from 'vitest'
-import { SHARE_SCOPED } from '../../../../shared/bots/sharing/bot-share-rpc-methods'
+import { SHARE_SCOPED } from '../../../../shared/bots/bot-share-rpc-methods'
 import type { Bot } from '../../../../shared/bot-types'
 import { MOBILE_RELAY_CLOSE_CODE } from '../../../../shared/remote-runtime/relay/mobile-relay-close-codes'
 import type { DeviceCredentialInstalled } from '../../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
@@ -255,7 +255,7 @@ export async function startShareHostBehindCappedCell(
     peakLinks: () => peakOpen,
     dials,
     renewedFor,
-    /** The owner stops sharing `botId` with `accountId`, as their OrcaVIP does it. */
+    /** The owner stops sharing `botId` with `accountId`, as their Orca does it. */
     revoke: async (botId: string, accountId: string) => {
       granted.delete(grantOf(botId, accountId))
       await server.revokeBotShareDevices(botId, accountId)

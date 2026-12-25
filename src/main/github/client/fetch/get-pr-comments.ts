@@ -12,7 +12,7 @@ import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../.
 import { noteRepositoryRateLimitSpend, repositoryRateLimitGuard } from '../../api/rate-limit'
 import { assertRateLimitBudget } from './../lookup/pr-lookup-rate-limit'
 import { reviewConversationQuery } from './pr-review-threads-query'
-import { readWithRejectedFieldFallback } from './pr-review-thread-subject-fallback'
+import { readWithThreadSubjectFallback } from './pr-review-thread-subject-fallback'
 
 import {
   type parsePRConversationResponse,
@@ -50,7 +50,7 @@ async function readPRComments(
       const reviewThreadsGuard = repositoryRateLimitGuard(ownerRepo, 'graphql', ghOptions)
       const threadsResult = reviewThreadsGuard.blocked
         ? null
-        : await readWithRejectedFieldFallback(ownerRepo, async (without) => {
+        : await readWithThreadSubjectFallback(ownerRepo, async (withThreadSubject) => {
             noteRepositoryRateLimitSpend(ownerRepo, 'graphql', 1, ghOptions)
             try {
               const { stdout } = await ghExecFileAsync(
@@ -58,7 +58,7 @@ async function readPRComments(
                   'api',
                   'graphql',
                   '-f',
-                  `query=${reviewConversationQuery(without)}`,
+                  `query=${reviewConversationQuery(withThreadSubject)}`,
                   '-f',
                   `owner=${ownerRepo.owner}`,
                   '-f',
@@ -84,7 +84,7 @@ async function readPRComments(
         try {
           conversation = await readCompletePRConversation(
             threadsResult.stdout,
-            threadsResult.without,
+            threadsResult.withThreadSubject,
             async (query, variables) => {
               await assertRateLimitBudget('graphql', ownerRepo, ghOptions)
               noteRepositoryRateLimitSpend(ownerRepo, 'graphql', 1, ghOptions)

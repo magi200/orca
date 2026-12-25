@@ -1,5 +1,4 @@
 // The owner's one Composio key on a bot host, as Settings and a bot's Tools show it.
-import type { RpcResultByMethod } from '../../../../../shared/rpc-contract/rpc-result-by-method'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import { botHostTarget } from '@/lib/bot-hosts'
@@ -43,11 +42,7 @@ export function useComposioKey(hostId: ExecutionHostId): ComposioKey | null {
     let live = true
     // One key per computer, read on that computer's host.
     const read = () =>
-      void callRuntimeRpc<RpcResultByMethod['bots.composio.key']>(
-        botHostTarget(hostId),
-        'bots.composio.key',
-        null
-      ).then(
+      void callRuntimeRpc<ComposioKey>(botHostTarget(hostId), 'bots.composio.key', null).then(
         (answer) => {
           notePlace(hostId, answer.events ?? null)
           if (live) {
@@ -68,7 +63,7 @@ export function useComposioKey(hostId: ExecutionHostId): ComposioKey | null {
 
 /**
  * When the host's key project sends its events away from it while its automations wait on them:
- * the computer here that takes them, or '' for one OrcaVIP can't name. Null when they come here.
+ * the computer here that takes them, or '' for one Orca can't name. Null when they come here.
  * Known for the hosts whose key was read (`useComposioKey`).
  */
 export function useComposioEventsHolder(hostId: ExecutionHostId): ExecutionHostId | '' | null {

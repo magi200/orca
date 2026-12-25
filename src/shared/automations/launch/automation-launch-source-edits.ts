@@ -187,9 +187,11 @@ export function foldAutomationSourceEdit(
       retired.delete(key)
     }
   }
-  // Explicit default permission still owns removal of its carrier in the latest record.
-  if (edit.kind === 'choices' && edit.value.permissionMode === 'default') {
-    choices.permissionMode = 'default'
+  if (edit.kind === 'choices') {
+    // Explicit default permission still owns removal of its carrier in the latest record.
+    if (edit.value.permissionMode === 'default') {
+      choices.permissionMode = 'default'
+    }
   }
   if (sources.arguments) {
     sources.arguments =

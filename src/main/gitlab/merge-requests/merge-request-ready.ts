@@ -1,7 +1,10 @@
 import { extractExecError } from '../../git/command-runner/process-capture/exec-error'
 import { parseGlabApiResponse } from '../requests/glab-api-response'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
-import { isRecord } from '#shared/validation/record'
+
+function isResponseObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
 
 function parseDraftResponse(stdout: string): { body: string; status?: number } {
   const status = /^HTTP\/\d+(?:\.\d+)?\s+(\d{3})(?:\s|$)/.exec(stdout)?.[1]
@@ -24,17 +27,17 @@ function isUnsupportedDraftMutation(stdout: string, stderr: string): boolean {
   try {
     const payload: unknown = JSON.parse(response.body)
     return (
-      isRecord(payload) &&
+      isResponseObject(payload) &&
       !payload.data &&
       Array.isArray(payload.errors) &&
       payload.errors.length > 0 &&
       payload.errors.every((error: unknown) => {
-        if (!isRecord(error)) {
+        if (!isResponseObject(error)) {
           return false
         }
         const extensions = error.extensions
         return (
-          (isRecord(extensions) &&
+          (isResponseObject(extensions) &&
             extensions.code === 'undefinedField' &&
             extensions.typeName === 'Mutation' &&
             extensions.fieldName === 'mergeRequestSetDraft') ||
@@ -61,7 +64,7 @@ export async function tryMarkMRReady(
     const output = extractExecError(error)
     // A terminated command cannot confirm that GitLab rejected the operation before execution.
     if (
-      isRecord(error) &&
+      isResponseObject(error) &&
       error.code === 1 &&
       !error.killed &&
       !error.signal &&
@@ -81,16 +84,18 @@ export async function tryMarkMRReady(
     throw failure
   }
   const mutation =
-    isRecord(payload) && isRecord(payload.data) ? payload.data.mergeRequestSetDraft : undefined
+    isResponseObject(payload) && isResponseObject(payload.data)
+      ? payload.data.mergeRequestSetDraft
+      : undefined
   if (
     (response.status !== undefined && response.status !== 200) ||
-    !isRecord(payload) ||
+    !isResponseObject(payload) ||
     (payload.errors !== undefined &&
       (!Array.isArray(payload.errors) || payload.errors.length > 0)) ||
-    !isRecord(mutation) ||
+    !isResponseObject(mutation) ||
     !Array.isArray(mutation.errors) ||
     mutation.errors.length > 0 ||
-    !isRecord(mutation.mergeRequest) ||
+    !isResponseObject(mutation.mergeRequest) ||
     mutation.mergeRequest.iid !== String(iid)
   ) {
     throw failure

@@ -1,5 +1,4 @@
 import { translate } from '@/i18n/i18n'
-import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type { GitDiffResult } from '../../../../../../shared/git/diff/git-diff-compare-types'
 
 // Why: local Electron IPC has no RPC timeout; a hung git diff must become a retryable row error, not permanent "Loading...".
@@ -46,8 +45,7 @@ export function getDiffSectionLoadErrorMessage(error: unknown): string {
       'Diff did not finish loading.'
     )
   }
-  return (
-    readIpcErrorDetail(error) ??
-    translate('auto.components.editor.CombinedDiffViewer.diffLoadFailed', 'Unable to load diff.')
-  )
+  return error instanceof Error && error.message.trim().length > 0
+    ? error.message
+    : translate('auto.components.editor.CombinedDiffViewer.diffLoadFailed', 'Unable to load diff.')
 }

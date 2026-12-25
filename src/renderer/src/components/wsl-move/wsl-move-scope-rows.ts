@@ -53,20 +53,10 @@ export function findWslHostForDistro(
   return null
 }
 
-export function localRepo(catalog: Pick<WslMoveCatalog, 'repos'>, id: string): Repo | undefined {
+function localRepo(catalog: WslMoveCatalog, id: string): Repo | undefined {
   return catalog.repos.find(
     (repo) => repo.id === id && getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
   )
-}
-
-/** Whether this computer still lists the project as its own. */
-export function wslMoveRowIsHere(
-  catalog: Pick<WslMoveCatalog, 'repos' | 'folders'>,
-  ref: WslMoveRowRef
-): boolean {
-  return ref.kind === 'repo'
-    ? localRepo(catalog, ref.id) !== undefined
-    : catalog.folders.some((folder) => folder.id === ref.id && isLocalFolder(folder))
 }
 
 export function wslMoveProjectRows(
@@ -187,13 +177,11 @@ export function wslMoveProjectOfWorkspace(
   return distro ? { ref, distro } : null
 }
 
-export function isLocalRepo(repo: Pick<Repo, 'connectionId' | 'executionHostId'>): boolean {
+function isLocalRepo(repo: Pick<Repo, 'connectionId' | 'executionHostId'>): boolean {
   return getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
 }
 
-export function isLocalFolder(
-  folder: Pick<FolderWorkspace, 'connectionId' | 'executionHostId'>
-): boolean {
+function isLocalFolder(folder: Pick<FolderWorkspace, 'connectionId' | 'executionHostId'>): boolean {
   return (
     (folder.executionHostId ?? LOCAL_EXECUTION_HOST_ID) === LOCAL_EXECUTION_HOST_ID &&
     !folder.connectionId

@@ -9,13 +9,13 @@ import { getFindRequestQuery } from '@/lib/text-search/find-query-bounds'
 type PdfFindProps = {
   isOpen: boolean
   onClose: () => void
-  eventBus: InstanceType<typeof EventBus> | null
+  eventBusRef: React.RefObject<InstanceType<typeof EventBus> | null>
 }
 
 export default function PdfFind({
   isOpen,
   onClose,
-  eventBus
+  eventBusRef
 }: PdfFindProps): React.JSX.Element | null {
   const t = useTranslate()
   const [query, setQuery] = useState('')
@@ -25,6 +25,7 @@ export default function PdfFind({
 
   const dispatchFind = useCallback(
     (type: string, findPrevious = false): void => {
+      const eventBus = eventBusRef.current
       if (!eventBus || !requestQuery) {
         return
       }
@@ -38,7 +39,7 @@ export default function PdfFind({
         findPrevious
       })
     },
-    [eventBus, requestQuery]
+    [eventBusRef, requestQuery]
   )
 
   const findNext = useCallback(() => {
@@ -63,6 +64,7 @@ export default function PdfFind({
 
   // Subscribe before dispatching: PDF.js can report cached counts synchronously.
   useEffect(() => {
+    const eventBus = eventBusRef.current
     if (!eventBus || !isOpen) {
       return
     }
@@ -79,20 +81,21 @@ export default function PdfFind({
       eventBus.off('updatefindmatchescount', handleMatchesCount)
       eventBus.off('updatefindcontrolstate', handleMatchesCount)
     }
-  }, [eventBus, isOpen])
+  }, [eventBusRef, isOpen])
 
   useEffect(() => {
     if (!isOpen) {
       return
     }
     if (!requestQuery) {
+      const eventBus = eventBusRef.current
       if (eventBus) {
         eventBus.dispatch('findbarclose', { source: null })
       }
       return
     }
     dispatchFind('')
-  }, [requestQuery, isOpen, dispatchFind, eventBus])
+  }, [requestQuery, isOpen, dispatchFind, eventBusRef])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

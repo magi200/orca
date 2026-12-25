@@ -63,7 +63,8 @@ export function wireGitHubIssueLinkTitleFill(
     store,
     // Background reads never start a stopped WSL distro; the link just stays untitled.
     readIssueTitle: async (repo, link) => {
-      const { readGitHubRepoUnlessWslStopped } = await import('../repositories/github-repo-routing')
+      const { readGitHubRepoUnlessWslStopped } =
+        await import('../../ipc/source-control/github-repo-routing')
       return readGitHubRepoUnlessWslStopped(
         store,
         repo,

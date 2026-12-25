@@ -4,6 +4,12 @@ import type { GlobalSettings } from '../../../shared/settings/global-settings-ty
 import { setMainUiLanguage } from '../../i18n/main-i18n'
 import { rebuildAppMenu } from '../../menu/register-app-menu'
 import { rebuildSystemTrayMenu } from '../../tray/system-tray'
+import { track } from '../../telemetry/client'
+import { trackAutomaticAccountSwitchingSettingUpdate } from '../../telemetry/automatic-account-switch-limit-telemetry'
+import {
+  SETTINGS_CHANGED_WHITELIST,
+  type SettingsChangedKey
+} from '../../../shared/telemetry/schemas/telemetry-property-schemas'
 import {
   isAgentStatusHooksEnabledForAgent,
   needsFullHookReconcile
@@ -16,11 +22,8 @@ import { applyElectronProxySettings } from '../../network/proxy-settings'
 import { applyBrowserSessionProxies } from '../../browser/sessions/proxy/browser-session-proxy'
 import { applyProxyToElectronUpdaterSession } from '../../updater/lifecycle/electron-updater-proxy-session'
 import { getLoadedBrowserSessionRegistry } from '../../browser/loaded-browser-singletons'
-import {
-  refreshWorktreeRootsAfterUpdate,
-  trackChangedSettings,
-  trackDashboardAndAccountSwitchingUpdate
-} from './shared-settings-side-effects'
+import { prepareLocalWorktreeRootsForRepos } from '../../workspaces/creation/worktree-root-preparation'
+import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/creation/worktree-base-directory-watcher'
 import { haveSameDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import {
   claimHeldHermesRepair,
@@ -29,6 +32,8 @@ import {
   hermesLaunchNeedsPlugin,
   hermesSettingsHome
 } from '../../hermes/hermes-arguments-profile'
+
+const SETTINGS_CHANGED_WHITELIST_SET = new Set<string>(SETTINGS_CHANGED_WHITELIST)
 
 // Electron menus do not react to settings; rebuild appearance checkboxes after writes.
 const APPEARANCE_MENU_KEYS: readonly (keyof GlobalSettings)[] = [
@@ -65,7 +70,15 @@ export async function applySettingsUpdateSideEffects(args: {
 }): Promise<void> {
   const { store, sanitizedArgs, before, result } = args
 
-  trackDashboardAndAccountSwitchingUpdate(args)
+  if (
+    'experimentalAgentDashboardPopout' in sanitizedArgs &&
+    before.experimentalAgentDashboardPopout !== result.experimentalAgentDashboardPopout
+  ) {
+    track('agent_dashboard_enabled', {
+      enabled: result.experimentalAgentDashboardPopout === true
+    })
+  }
+  trackAutomaticAccountSwitchingSettingUpdate(before, result, sanitizedArgs)
   const proxySettingsChanged =
     ('httpProxyUrl' in sanitizedArgs && before.httpProxyUrl !== result.httpProxyUrl) ||
     ('httpProxyBypassRules' in sanitizedArgs &&
@@ -157,9 +170,34 @@ export async function applySettingsUpdateSideEffects(args: {
     rebuildAppMenu()
     rebuildSystemTrayMenu()
   }
-  refreshWorktreeRootsAfterUpdate(args)
+  if (
+    ('workspaceDir' in sanitizedArgs && before.workspaceDir !== result.workspaceDir) ||
+    ('nestWorkspaces' in sanitizedArgs && before.nestWorkspaces !== result.nestWorkspaces)
+  ) {
+    void prepareLocalWorktreeRootsForRepos(store)
+    scheduleCurrentWorktreeBaseDirectoryWatcherSync()
+  }
   if (APPEARANCE_MENU_KEYS.some((key) => key in sanitizedArgs)) {
     rebuildAppMenu()
   }
-  trackChangedSettings(args)
+
+  // Emit only allowlisted keys without raw values; new value kinds require matching schema support.
+  for (const key of Object.keys(sanitizedArgs)) {
+    if (!SETTINGS_CHANGED_WHITELIST_SET.has(key)) {
+      continue
+    }
+    const beforeValue = (before as Record<string, unknown>)[key]
+    const afterValue = (result as Record<string, unknown>)[key]
+    if (beforeValue === afterValue) {
+      continue
+    }
+    if (typeof afterValue !== 'boolean') {
+      // Unsupported value kinds must not be guessed.
+      continue
+    }
+    track('settings_changed', {
+      setting_key: key as SettingsChangedKey,
+      value_kind: 'bool'
+    })
+  }
 }

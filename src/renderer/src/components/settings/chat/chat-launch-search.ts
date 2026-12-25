@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsSearchEntry } from '../search/settings-search'
-import { searchKeywords } from '../search/settings-search-keywords'
+import { translateSearchKeyword } from '../search/settings-search-keywords'
 
 export const CHAT_LAUNCH_DEFAULT_SECTION_ID = 'chat-launch-default'
 
@@ -10,14 +10,16 @@ export function getChatLaunchEntriesByKey(t: Translate = translate) {
     default: {
       targetSectionId: CHAT_LAUNCH_DEFAULT_SECTION_ID,
       title: t('settings.chat.launch.toggle', 'Use Chat UI by default'),
-      keywords: searchKeywords(
-        [
-          ['settings.appearance.chat.title', 'Chat UI'],
-          ['settings.chat.providers.searchCli', 'CLI'],
-          ['settings.chat.providers.searchTerminal', 'terminal']
-        ],
-        t
-      )
+      keywords: [
+        ...translateSearchKeyword('settings.appearance.chat.title', 'Chat UI', undefined, t),
+        ...translateSearchKeyword('settings.chat.providers.searchCli', 'CLI', undefined, t),
+        ...translateSearchKeyword(
+          'settings.chat.providers.searchTerminal',
+          'terminal',
+          undefined,
+          t
+        )
+      ]
     },
     agents: {
       targetSectionId: 'chat-agent-launch',
@@ -26,15 +28,17 @@ export function getChatLaunchEntriesByKey(t: Translate = translate) {
         'settings.chat.launch.agentsDescription',
         'Choose whether each agent opens in Chat UI or its CLI.'
       ),
-      keywords: searchKeywords(
-        [
-          ['settings.appearance.chat.title', 'Chat UI'],
-          ['settings.chat.providers.searchCli', 'CLI'],
-          ['settings.chat.providers.searchTerminal', 'terminal'],
-          ['settings.chat.providers.searchAgents', 'agents']
-        ],
-        t
-      )
+      keywords: [
+        ...translateSearchKeyword('settings.appearance.chat.title', 'Chat UI', undefined, t),
+        ...translateSearchKeyword('settings.chat.providers.searchCli', 'CLI', undefined, t),
+        ...translateSearchKeyword(
+          'settings.chat.providers.searchTerminal',
+          'terminal',
+          undefined,
+          t
+        ),
+        ...translateSearchKeyword('settings.chat.providers.searchAgents', 'agents', undefined, t)
+      ]
     }
   } satisfies Record<string, SettingsSearchEntry>
 }

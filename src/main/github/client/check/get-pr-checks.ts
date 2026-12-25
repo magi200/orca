@@ -53,7 +53,7 @@ async function readPRChecks(
   }
   const fallbackToPRChecks = async (): Promise<PRCheckDetail[]> => {
     await assertRateLimitBudget('graphql', ownerRepo, ghOptions)
-    await acquire(undefined, options?.noCache ? 'work' : 'refresh')
+    await acquire()
     try {
       const readFallback = (fields: string) => {
         const fallbackArgs = ['pr', 'checks', String(prNumber), '--json', fields]
@@ -108,10 +108,10 @@ async function readPRChecks(
       console.warn('getPRChecks skipped GraphQL rollup, falling back to gh pr checks:', err)
     }
     if (canUseGraphQLRollup) {
-      await acquire(undefined, options?.noCache ? 'work' : 'refresh')
+      await acquire()
       try {
         // No gh disk cache: its key ignores the PR head, so it served the previous head's checks after a push, and it never evicts.
-        // OrcaVIP's own head-keyed checks cache and read coalescing bound the request volume.
+        // Orca's own head-keyed checks cache and read coalescing bound the request volume.
         const pages = await readGraphQLPRCheckPages(ownerRepo, prNumber, ghOptions, {
           detailed: true
         })

@@ -1,6 +1,5 @@
 import React from 'react'
 import { FileText, ListChecks, MessageSquare, RefreshCw } from 'lucide-react'
-import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -28,17 +27,9 @@ import {
 import { ChecksPanelLoadingAnnouncement } from '@/components/right-sidebar/checks-panel/presentation/checks-panel-loading-announcement'
 import { ConversationTab } from '../conversation/tab'
 import { ChecksTab } from '../checks/tab'
+import { PRFilesCombinedDiffViewer } from '../files/combined-diff-viewer'
 import { PRFilesLoading } from '../files/files-loading'
 import { getBrokenChecks } from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
-
-// Why: the viewer pulls in Monaco; a static import would make every Tasks open load it.
-const PRFilesCombinedDiffViewer = lazyWithPreload(
-  () =>
-    import('../files/combined-diff-viewer').then((module) => ({
-      default: module.PRFilesCombinedDiffViewer
-    })),
-  { reloadKey: 'pull-request-page-files' }
-)
 
 export function PullRequestPageTabs({
   tab,
@@ -102,7 +93,6 @@ export function PullRequestPageTabs({
   onFixingChecksChange: (fixing: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  React.useEffect(() => PRFilesCombinedDiffViewer.preload(), [])
   const brokenChecksCount = getBrokenChecks(checks).length
   const hasFiles = files.length > 0
   const prRepo = React.useMemo(
@@ -262,8 +252,7 @@ export function PullRequestPageTabs({
               {t('auto.components.PullRequestPage.6ad2c1ab9c', 'No files changed.')}
             </div>
           ) : (
-            <PRFilesCombinedDiffViewer.WithFallback
-              fallback={<PRFilesLoading />}
+            <PRFilesCombinedDiffViewer
               files={files}
               comments={comments}
               repoPath={repoPath ?? ''}

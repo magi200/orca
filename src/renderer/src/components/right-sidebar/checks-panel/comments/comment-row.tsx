@@ -27,11 +27,9 @@ import {
   QueueForAgentButton,
   ResolveButton
 } from './comment-controls'
-import { useUnsentReviewText } from '@/lib/source-control/review/comments/use-unsent-review-text'
 import { isMutablePRConversationComment } from '../../../../../../shared/github/comments/pr-comment-mutability'
 
 export function CommentRow({
-  reviewKey,
   imageUploadAddress,
   comment,
   botAuthorOverrides,
@@ -53,7 +51,6 @@ export function CommentRow({
   onQueueForAgent,
   onOpenLocation
 }: {
-  reviewKey: string
   imageUploadAddress?: GitHubImageIntake['address']
   comment: PRComment
   botAuthorOverrides: ReadonlySet<string>
@@ -83,31 +80,22 @@ export function CommentRow({
   const images = useGitHubImagePending()
   const automated = isBotPRComment(comment, botAuthorOverrides)
   const canMutateComment = isMutablePRConversationComment(comment)
-  const [startedEdit, setStartedEdit] = useState(false)
-  const {
-    body: unsentEdit,
-    edited,
-    setBody: setDraft,
-    sending: submittingEdit,
-    send: sendEdit,
-    discard: discardEdit
-  } = useUnsentReviewText(`${reviewKey}::edit:${comment.id}`)
-  const editing = startedEdit || edited
-  const draft = edited ? unsentEdit : comment.body
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(comment.body)
+  const [submittingEdit, setSubmittingEdit] = useState(false)
 
-  const handleStartEdit = useCallback((): void => setStartedEdit(true), [])
-
-  const closeEdit = useCallback((): void => {
-    setStartedEdit(false)
-    discardEdit()
-  }, [discardEdit])
+  const handleStartEdit = useCallback((): void => {
+    setDraft(comment.body)
+    setEditing(true)
+  }, [comment.body])
 
   const handleCancelEdit = useCallback(
     (event: React.MouseEvent): void => {
       event.stopPropagation()
-      closeEdit()
+      setEditing(false)
+      setDraft(comment.body)
     },
-    [closeEdit]
+    [comment.body]
   )
 
   const handleSaveEdit = useCallback(
@@ -118,16 +106,20 @@ export function CommentRow({
       }
       const trimmedDraft = draft.trim()
       if (!onEditComment || !trimmedDraft || trimmedDraft === comment.body) {
-        closeEdit()
+        setEditing(false)
         return
       }
-      // An untouched draft can differ by its trimmed whitespace; keep it shown while it saves.
-      setDraft(draft)
-      if (await sendEdit(() => onEditComment(comment, trimmedDraft))) {
-        setStartedEdit(false)
+      setSubmittingEdit(true)
+      try {
+        const ok = await onEditComment(comment, trimmedDraft)
+        if (ok) {
+          setEditing(false)
+        }
+      } finally {
+        setSubmittingEdit(false)
       }
     },
-    [closeEdit, comment, draft, images.pendingRef, onEditComment, sendEdit, setDraft]
+    [comment, draft, images.pendingRef, onEditComment]
   )
 
   const handleDelete = useCallback((): void => {
@@ -315,7 +307,7 @@ export function CommentRow({
                   ? { address: imageUploadAddress, onPending: images.onPending }
                   : undefined
               }
-              autoFocus={startedEdit}
+              autoFocus
               aria-label={t(
                 'auto.components.github.project.slug.dialog.Comments.editCommentLabel',
                 'Edit comment'

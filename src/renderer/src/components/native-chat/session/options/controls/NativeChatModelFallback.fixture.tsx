@@ -10,7 +10,7 @@ const head = JSON.stringify({
   to: { model: 'claude-opus-4-8' }
 })
 const raw = {
-  text: 'Claude sent content OrcaVIP cannot display yet',
+  text: 'Claude sent content Orca cannot display yet',
   providerFrame: {
     provider: 'claude',
     kind: 'message:assistant:content:fallback',
@@ -34,7 +34,7 @@ function ModelPicker({ fallbackModel }: { fallbackModel?: string }) {
         setOption: async () => ({ snapshot: [] }),
         invokeAction: async () => ({ snapshot: [] })
       }}
-      isWorking
+      isWorking={true}
       snapshot={[
         {
           id: 'model',

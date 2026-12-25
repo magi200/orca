@@ -30,17 +30,17 @@ export class ProvisioningRuntime extends OrcaRuntimeService {
     return this.getWorktreeTerminalProvisioningHost()
   }
   startStatusOf(paneKey: string) {
-    return this.paneStarts.startStatuses.peek(paneKey)
+    return this.paneStartStatuses.peek(paneKey)
   }
   /** The host window closed and the runtime fell back to serving without one. */
   closeHostWindow() {
-    this.graphLifecycle.headlessFallback.restore()
+    this.restoreHeadlessGraphAuthority()
   }
   writesMainRowsOf(worktreeId: string) {
     return this.mainWritesSessionRows(worktreeId)
   }
   resumeOutcomeOf(paneKey: string) {
-    return this.paneStarts.resumeOutcomes.peek(paneKey)
+    return this.paneResumeOutcomes.peek(paneKey)
   }
   projectionHost() {
     return this.getMobileSessionProjectionHost()
@@ -86,9 +86,6 @@ function createLayoutOwnerRuntime<T extends OrcaRuntimeService>(
         hostIds: readonly string[] = [],
         run: LayoutCommandRunOptions = {}
       ) => {
-        if (run.admit && !run.admit([session])) {
-          return { ok: false, code: 'tab_not_found' }
-        }
         const live = { ...run.live, visibility: run.visibility }
         const change = applyCommandToSession(
           resolveHostId(hostIds[0]),
@@ -102,7 +99,7 @@ function createLayoutOwnerRuntime<T extends OrcaRuntimeService>(
         }
         // As the store does: a start, wake or restart's effects run after the write.
         if (change.value.ok && change.effects) {
-          run.onEffects?.(change.effects, change.value.result)
+          run.onEffects?.(change.effects)
         }
         return change.value
       },
@@ -242,5 +239,5 @@ export async function setupTerminals(
   // The desktop focuses `worktreeId` in the sidebar.
   const focus = (worktreeId: string) =>
     store.setWorkspaceSession({ ...store.getWorkspaceSession(), activeWorktreeId: worktreeId })
-  return { runtime, store, terminals, showInWindow, openEditor, focus }
+  return { runtime, terminals, showInWindow, openEditor, focus }
 }

@@ -17,10 +17,7 @@ import {
 import { computeLocalOrcadBuildHash } from '../../managed-server/install/orcad-local-build-hash'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import {
-  ORCAD_WSL_DISTRO_GUID_ENV,
-  ORCAD_WSL_HOST_ENV
-} from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
+import { ORCAD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 
@@ -33,12 +30,6 @@ const OTHER_LAUNCH = '__ORCA_OTHER_LAUNCH__'
  * (usually an SSH host pointed at the distro, #43632), or unknown when its environment is unreadable.
  */
 export type WslOrcadLaunchMode = 'wsl-host' | 'other' | 'unknown'
-
-export type WslOrcadLaunchFacts = {
-  mode: WslOrcadLaunchMode
-  /** The distro registration a WSL host's launch named; null when it named none. */
-  distroGuid: string | null
-}
 
 type WslContext = OrcadRemoteContext<OrcadHostTarget>
 
@@ -62,21 +53,17 @@ function launchModeCommand(context: WslContext, fullVersion: string): string {
     `*) orcad_le=$(tr '\\0' '\\n' 2>/dev/null < "/proc/$orcad_lp/environ"); ` +
     `if [ -n "$orcad_le" ]; then if printf '%s\\n' "$orcad_le" | ` +
     `grep -qx ${quotePosixShell(`${ORCAD_WSL_HOST_ENV}=1`)}; then echo ${WSL_HOST_LAUNCH}; ` +
-    `printf '%s\\n' "$orcad_le" | grep ${quotePosixShell(`^${ORCAD_WSL_DISTRO_GUID_ENV}=`)} || true; ` +
     `else echo ${OTHER_LAUNCH}; fi; fi;; esac`
   )
 }
 
-const DISTRO_GUID_LINE = new RegExp(`^${ORCAD_WSL_DISTRO_GUID_ENV}=(\\S+)`, 'm')
-
-function parseLaunchFacts(output: string): WslOrcadLaunchFacts {
+function parseLaunchMode(output: string): WslOrcadLaunchMode {
   // A pid file without its newline runs the pid and the answer together.
-  const mode = output.includes(WSL_HOST_LAUNCH)
+  return output.includes(WSL_HOST_LAUNCH)
     ? 'wsl-host'
     : output.includes(OTHER_LAUNCH)
       ? 'other'
       : 'unknown'
-  return { mode, distroGuid: DISTRO_GUID_LINE.exec(output)?.[1]?.toLowerCase() ?? null }
 }
 
 function parsePid(output: string): number | null {
@@ -114,7 +101,7 @@ export async function probeWslActiveOrcad(
   localOrcadDir: string,
   fullVersion: string,
   signal?: AbortSignal
-): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslOrcadLaunchFacts }> {
+): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslOrcadLaunchMode }> {
   const output = await execOrcadRemote(
     { conn: context.connection, host: context.host, signal },
     wslOrcadActiveProbeCommand(context, fullVersion)
@@ -132,6 +119,6 @@ export async function probeWslActiveOrcad(
   return {
     readiness: activeOrcadReadinessFromOutput(context.host, readiness, expectation),
     pid: parsePid(pid),
-    launch: parseLaunchFacts(pid)
+    launch: parseLaunchMode(pid)
   }
 }

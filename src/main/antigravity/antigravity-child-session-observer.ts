@@ -1,5 +1,5 @@
 // Observe Antigravity's local Swarm metadata and subagent transcripts and emit child-session
-// updates into OrcaVIP's shared ACP child-session pipeline.
+// updates into Orca's shared ACP child-session pipeline.
 
 import type {
   AcpChildSessionObserver,
@@ -19,7 +19,7 @@ import {
   type ParentDirectiveQueue,
   type SwarmSyncState
 } from './antigravity-child-directive-handler'
-import { createParentInbox } from './antigravity-parent-inbox'
+import type { PendingInvokeLabel } from './antigravity-child-parent-directives'
 import { AntigravityChildRoster } from './antigravity-child-roster'
 import { isChildTriggerUpdate } from './antigravity-child-transcript-codec'
 import { createAntigravityChildTranscriptEmitter } from './antigravity-child-transcript-emitter'
@@ -64,6 +64,7 @@ export function createAntigravityChildSessionObserver(
     hasSeenSnapshot: false,
     hasBlockedMembers: false
   }
+  const pendingInvokeLabels: PendingInvokeLabel[] = []
   const parentDirectiveQueue: ParentDirectiveQueue = { items: [], index: 0 }
   const roster = new AntigravityChildRoster(providerSessionId, options.maxTrackedChildren)
 
@@ -104,7 +105,7 @@ export function createAntigravityChildSessionObserver(
     brainDir,
     providerSessionId,
     roster,
-    pendingInvokeLabels: [],
+    pendingInvokeLabels,
     killWatch,
     readParentStopAllWatermark: () =>
       readParentTranscriptWatermark(parentTranscriptPath, parentTail),
@@ -113,8 +114,6 @@ export function createAntigravityChildSessionObserver(
     emitStatus: childEmitter.emitStatus,
     pollChildTranscript: childEmitter.pollChildTranscript
   }
-
-  const inbox = createParentInbox(directiveCtx, input.isParentTurnOpen)
 
   const schedule = (): void => {
     if (disposed || !active || !started || paused) {
@@ -133,11 +132,10 @@ export function createAntigravityChildSessionObserver(
     const delay =
       hasPendingReads || currentNow < pendingUntil
         ? (options.activePollMs ?? ACTIVE_POLL_MS)
-        : roster.hasChildInState('swarm', 'idle')
+        : roster.hasIdleSwarm()
           ? (options.idleSwarmPollMs ?? IDLE_SWARM_POLL_MS)
           : null
     if (delay === null) {
-      inbox.close()
       clearTimer()
       active = false
       return
@@ -189,8 +187,7 @@ export function createAntigravityChildSessionObserver(
               parentTranscriptPath,
               parentTail,
               parentDirectiveQueue,
-              childEmitter.flushAllPending,
-              inbox.reconcile
+              childEmitter.flushAllPending
             ))
       } catch {
         // A file can vanish or refuse a read between stat and open; the next tick retries.
@@ -239,7 +236,6 @@ export function createAntigravityChildSessionObserver(
     resumeRequested = false
     killWatchRequested = false
     clearTimer()
-    inbox.close()
     killWatch.close()
   }
 
@@ -298,12 +294,12 @@ export function createAntigravityChildSessionObserver(
       disposed = true
       paused = active = resumeRequested = killWatchRequested = false
       clearTimer()
-      inbox.close()
       killWatch.dispose()
       roster.clear()
-      directiveCtx.pendingInvokeLabels.length = 0
+      pendingInvokeLabels.length = 0
       parentDirectiveQueue.items = []
       parentDirectiveQueue.index = 0
+      parentDirectiveQueue.endOffset = undefined
     },
     readyForTest: seedPromise,
     flushForTest: async () => {

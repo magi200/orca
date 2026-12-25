@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  decodeStructuredValue,
   encodeStructuredValue,
   parseStructuredJson,
   stringifyStructuredJson
@@ -166,5 +167,11 @@ describe('structured-json-codec', () => {
     if (decoded instanceof Set) {
       expect([...decoded]).toEqual(['a', 'b'])
     }
+  })
+
+  it('keeps plain JSON-safe objects and arrays zero-allocation (identity-preserving)', () => {
+    const plain = { type: 'json-message', json: '{"ok":true}', more: false, seq: 42, tags: ['a'] }
+    expect(encodeStructuredValue(plain)).toBe(plain)
+    expect(decodeStructuredValue(plain)).toBe(plain)
   })
 })

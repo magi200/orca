@@ -12,13 +12,11 @@ import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../s
 import { acquire, release } from '../execution/github-operation-slots'
 import { classifyGhError } from '../api/gh-error-classification'
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
-import { extractExecError } from '../../git/command-runner/process-capture/exec-error'
 import {
   codeHostFailure,
   combinedClassifiedFailure
 } from '../../../shared/source-control/code-host-failure-copy'
 import type { ClassifiedError } from '../../../shared/errors/classified-error'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { githubBodyImageUrls, githubBodyMediaHeaders } from '../attachments/body-image-urls'
 
 const ISSUE_IDS_QUERY = `query($owner: String!, $name: String!, $number: Int!, $duplicateOf: Int!, $withDuplicate: Boolean!) {
@@ -34,13 +32,8 @@ const CLOSE_ISSUE_MUTATION = `mutation($issueId: ID!, $stateReason: IssueClosedS
   }
 }`
 
-/** gh before 2.88 has no --duplicate-of; `setClosedIssueReason` runs the mutation that flag would. */
-export function isMissingDuplicateOfFlag(error: unknown): boolean {
-  return /unknown flag:\s*--duplicate-of(?!\S)/.test(extractExecError(error).stderr)
-}
-
 // The same closeIssue mutation gh runs for an open issue; on a closed one it updates the reason in place.
-export async function setClosedIssueReason(
+async function setClosedIssueReason(
   ownerRepo: GitHubApiRepository,
   issueNumber: number,
   reason: GitHubIssueCloseReason,
@@ -145,17 +138,9 @@ export async function updateIssue(
         } else if (reason === 'duplicate') {
           closeArgs.push('--duplicate-of', String(duplicateOf))
         }
-        const wrote = await ghExecFileAsync(closeArgs, ghOptions).then(
-          ({ stderr }) => !/\) is already closed\s*$/m.test(stderr),
-          (err: unknown) => {
-            if (reason === 'duplicate' && isMissingDuplicateOfFlag(err)) {
-              return false
-            }
-            throw err
-          }
-        )
+        const { stderr } = await ghExecFileAsync(closeArgs, ghOptions)
         // Why: gh exits 0 without writing when the issue is already closed, so a new reason needs its own write.
-        if (reason && !wrote) {
+        if (reason && /\) is already closed\s*$/m.test(stderr)) {
           await setClosedIssueReason(ownerRepo, issueNumber, reason, duplicateOf, ghOptions)
         }
       } else {
@@ -163,7 +148,7 @@ export async function updateIssue(
       }
     } catch (err) {
       // Why: gh exits 0 when the issue is already in the target state, so any failure is real.
-      const stderr = errorMessage(err)
+      const stderr = err instanceof Error ? err.message : String(err)
       errors.push(classifyGhError(stderr))
     } finally {
       release()
@@ -194,7 +179,7 @@ export async function updateIssue(
         // Optional display data cannot turn an accepted edit into a failed write.
       }
     } catch (err) {
-      const stderr = errorMessage(err)
+      const stderr = err instanceof Error ? err.message : String(err)
       errors.push(classifyGhError(stderr))
     } finally {
       release()
@@ -230,7 +215,7 @@ export async function updateIssue(
     try {
       await ghExecFileAsync(editArgs, ghOptions)
     } catch (err) {
-      const stderr = errorMessage(err)
+      const stderr = err instanceof Error ? err.message : String(err)
       errors.push(classifyGhError(stderr))
     } finally {
       release()

@@ -3,58 +3,22 @@ import { toast } from 'sonner'
 import BrowserAddressBar from '@/components/browser-pane/assemble-chrome/address-bar/BrowserAddressBar'
 import { resolveBrowserAddressBarSubmission } from '@/components/browser-pane/navigate/browser-address-bar-navigation'
 import { translate } from '@/i18n/i18n'
+import '@/lib/browser/documents/file-preview'
 import { convertBrowserPageToWorkspaceDoc } from '@/lib/browser/documents/file-preview-page-conversion'
 import { resolveWorkspaceDocAddressTarget } from '@/lib/browser/documents/workspace-doc-address-input'
 import { useAppStore } from '@/store/index'
-import { isAbsoluteFilesystemPathInput } from '../../../../../shared/browser/navigation/browser-file-path-url'
-import { browserPageDocLocationsEqual } from '../../../../../shared/browser/workspaces/browser-page-doc-location'
-import type { BrowserPageDocLocation } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import {
-  isWindowsAbsolutePathLike,
-  normalizeRuntimePathForLocalPlatform
-} from '../../../../../shared/file-access/cross-platform-path'
 import { DocPreviewDocumentChip } from './doc-preview-document-chip'
 import type { DocPreviewDocumentIdentity } from './doc-preview-document-identity'
-
-function isExplicitRelativeDocPath(input: string): boolean {
-  return input.startsWith('./') || input.startsWith('.\\')
-}
-
-// Keep POSIX byte-exact (including NFC vs NFD) and fold Windows/WSL path syntax only for Windows paths.
-function isSameWorkspaceDocTarget(
-  target: BrowserPageDocLocation,
-  worktreeId: string,
-  currentFilePath: string
-): boolean {
-  if (
-    browserPageDocLocationsEqual(target, {
-      kind: 'workspace-doc',
-      worktreeId,
-      filePath: currentFilePath
-    })
-  ) {
-    return true
-  }
-  return (
-    target.worktreeId === worktreeId &&
-    isWindowsAbsolutePathLike(target.filePath) &&
-    isWindowsAbsolutePathLike(currentFilePath) &&
-    normalizeRuntimePathForLocalPlatform(target.filePath, 'win32') ===
-      normalizeRuntimePathForLocalPlatform(currentFilePath, 'win32')
-  )
-}
 
 /** Edit the workspace-relative path in place; successful web URL conversion replaces this pane, while refusal leaves it mounted. */
 export function DocPreviewAddressEdit({
   identity,
   previewId,
-  worktreeId,
-  onReload
+  worktreeId
 }: {
   identity: DocPreviewDocumentIdentity
   previewId: string
   worktreeId: string
-  onReload: () => void
 }): React.JSX.Element {
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState('')
@@ -62,27 +26,10 @@ export function DocPreviewAddressEdit({
   const dismissSuggestionsRef = useRef<(() => void) | null>(null)
   const exitTimerRef = useRef<number | null>(null)
 
-  const displayPath = `${identity.directoryPrefix}${identity.fileName}`
-  const editableAddress =
-    displayPath !== identity.absolutePath && !isAbsoluteFilesystemPathInput(displayPath)
-      ? `./${displayPath}`
-      : identity.absolutePath
-
   const beginEdit = useCallback((): void => {
-    setValue(editableAddress)
+    setValue(`${identity.directoryPrefix}${identity.fileName}`)
     setEditing(true)
-  }, [editableAddress])
-
-  const suppressSuggestionsForQuery = useCallback(
-    (query: string): boolean => {
-      if (query === editableAddress || query === identity.absolutePath) {
-        return true
-      }
-      const trimmed = query.trim()
-      return isExplicitRelativeDocPath(trimmed) || isAbsoluteFilesystemPathInput(trimmed)
-    },
-    [editableAddress, identity.absolutePath]
-  )
+  }, [identity.directoryPrefix, identity.fileName])
 
   const exitEdit = useCallback((): void => {
     if (exitTimerRef.current !== null) {
@@ -129,37 +76,15 @@ export function DocPreviewAddressEdit({
 
   const submit = useCallback((): void => {
     const typed = inputRef.current?.value ?? ''
-    if (typed === editableAddress || typed === identity.absolutePath) {
-      exitEdit()
-      onReload()
-      return
-    }
-    const trimmed = typed.trim()
-    const isExplicitRelative = isExplicitRelativeDocPath(trimmed)
-    // Normalize Windows' leading .\ to ./ while keeping interior separators for joinPath.
-    const normalizedDocInput = trimmed.startsWith('.\\') ? `./${trimmed.slice(2)}` : typed
     // Workspace paths retarget the preview or activate the document’s existing tab.
-    const docTarget = resolveWorkspaceDocAddressTarget(
-      useAppStore.getState(),
-      worktreeId,
-      normalizedDocInput
-    )
+    const docTarget = resolveWorkspaceDocAddressTarget(useAppStore.getState(), worktreeId, typed)
     if (docTarget.status === 'workspace-doc') {
-      if (isSameWorkspaceDocTarget(docTarget.docLocation, worktreeId, identity.absolutePath)) {
-        exitEdit()
-        onReload()
-        return
-      }
       convertBrowserPageToWorkspaceDoc(previewId, docTarget.docLocation)
       exitEdit()
       return
     }
     if (docTarget.status === 'unsupported') {
       toast.error(docTarget.message)
-      return
-    }
-    // Keep rejected explicit relative paths in edit mode rather than falling through to web search.
-    if (isExplicitRelative) {
       return
     }
     const submission = resolveBrowserAddressBarSubmission(typed, {
@@ -170,15 +95,7 @@ export function DocPreviewAddressEdit({
       return
     }
     toast.error(submission.loadError.description)
-  }, [
-    editableAddress,
-    exitEdit,
-    identity.absolutePath,
-    navigateToUrl,
-    onReload,
-    previewId,
-    worktreeId
-  ])
+  }, [exitEdit, navigateToUrl, previewId, worktreeId])
 
   if (!editing) {
     return <DocPreviewDocumentChip identity={identity} onBeginEdit={beginEdit} />
@@ -204,8 +121,7 @@ export function DocPreviewAddressEdit({
       <BrowserAddressBar
         pageId={previewId}
         value={value}
-        committedValue={editableAddress}
-        suppressSuggestionsForQuery={suppressSuggestionsForQuery}
+        committedValue={`${identity.directoryPrefix}${identity.fileName}`}
         onLeave={exitEdit}
         onChange={setValue}
         onSubmit={submit}

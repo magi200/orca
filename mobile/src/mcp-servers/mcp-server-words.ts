@@ -1,7 +1,7 @@
 // How an MCP server reads on the phone: its address cut to what a row has room for, and the agents
 // and workspaces it's on for, in the mocks' words.
 import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
-import { botToolSubtitle, botToolTitle } from '../../../src/shared/bots/tools/bot-tool-labels'
+import { botToolSubtitle, botToolTitle } from '../../../src/shared/bots/bot-tool-labels'
 import { MCP_FILE_AGENTS, type McpFileAgent } from '../../../src/shared/mcp-servers/mcp-servers'
 import {
   MCP_SERVER_CATALOG,
@@ -21,7 +21,7 @@ export const MCP_AGENT_FILES: Record<McpFileAgent, string> = {
 export const isMcpFileAgent = (agent: string): agent is McpFileAgent =>
   MCP_FILE_AGENTS.some((fileAgent) => fileAgent === agent)
 
-// Gemini CLI isn't an agent OrcaVIP launches, but its settings can still hold servers.
+// Gemini CLI isn't an agent Orca launches, but its settings can still hold servers.
 const AGENT_NAMES: Partial<Record<string, string>> = { claude: 'Claude Code', gemini: 'Gemini CLI' }
 
 /** An agent as the bots and the mocks name it: "Claude Code", "GitHub Copilot". */

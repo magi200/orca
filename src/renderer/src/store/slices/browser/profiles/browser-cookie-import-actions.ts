@@ -1,8 +1,7 @@
-import type { RpcResultByMethod } from '../../../../../../shared/rpc-contract/rpc-result-by-method'
 import { translate } from '@/i18n/i18n'
 import { hasRuntimeRpcErrorCode } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { captureRuntimeEnvironmentRequestRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
-import type { BrowserSlice } from '../browser-slice-contract'
+import type { BrowserSlice, BrowserSliceGet, BrowserSliceSet } from '../browser-slice-contract'
 import type { BrowserCookieImportResult } from '../../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { BrowserProfileImportFromBrowserResult } from '../../../../../../shared/browser/runtime/runtime-browser-contracts'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -21,7 +20,6 @@ import {
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { clearPairedServerProfileCookies } from './browser-paired-server-cookie-clear'
 import { notifyCookieRefreshSourcesChanged } from '@/lib/browser/cookies/browser-cookie-refresh-events'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 /** Chosen sites use their own method, so a server too old to scope refuses instead of importing all. */
 async function importOnServer(
@@ -31,11 +29,7 @@ async function importOnServer(
   pairingRevision: ReturnType<typeof captureRuntimeEnvironmentRequestRevision>
 ): Promise<BrowserProfileImportFromBrowserResult> {
   try {
-    return await callRuntimeRpc<
-      RpcResultByMethod[
-        | 'browser.profileImportSitesFromBrowser'
-        | 'browser.profileImportFromBrowser']
-    >(
+    return await callRuntimeRpc<BrowserProfileImportFromBrowserResult>(
       { kind: 'environment', environmentId },
       sites ? 'browser.profileImportSitesFromBrowser' : 'browser.profileImportFromBrowser',
       sites ? { ...params, sites: [...sites] } : params,
@@ -47,7 +41,7 @@ async function importOnServer(
         ok: false,
         reason: translate(
           'browser.cookieImport.errors.serverCantImportSites',
-          'Update OrcaVIP on this server to import chosen sites.'
+          'Update Orca on this server to import chosen sites.'
         )
       }
     }
@@ -56,8 +50,8 @@ async function importOnServer(
 }
 
 export function createBrowserCookieImportActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: BrowserSliceSet,
+  get: BrowserSliceGet
 ): Pick<BrowserSlice, 'importCookiesFromBrowser' | 'clearBrowserProfileCookies'> {
   return {
     importCookiesFromBrowser: async (

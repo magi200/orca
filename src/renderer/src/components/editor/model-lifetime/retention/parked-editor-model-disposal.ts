@@ -21,12 +21,9 @@ import {
 import {
   hasEditorFrameFlush,
   hasPendingEditorBufferChange
-} from '@/store/slices/editor/buffers/editor-pending-flush'
-import { getEditorModelOwnerKey } from '@/lib/editor/monaco/editor-model-owner'
-import {
-  toEditorModelUriWith,
-  type EditorModelUriFactory
-} from '@/lib/editor/monaco/editor-model-uri-core'
+} from '../../save/flush/editor-pending-flush'
+import { getEditorModelOwnerKey } from '../identity/editor-model-owner'
+import { toEditorModelUriWith, type EditorModelUriFactory } from '../identity/editor-model-uri-core'
 
 type ModelOwners = {
   epoch: object

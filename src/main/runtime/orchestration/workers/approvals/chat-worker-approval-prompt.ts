@@ -1,5 +1,5 @@
-/** A chat worker's permission prompt is its own journal item: OrcaVIP reads it there and answers it
- *  through the chat's ordinary prompt response, so the worker's chat and OrcaVIP share one record. */
+/** A chat worker's permission prompt is its own journal item: Orca reads it there and answers it
+ *  through the chat's ordinary prompt response, so the worker's chat and Orca share one record. */
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredAgentSessionPayloadFingerprint } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import type { AgentJournalApprovalItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -37,7 +37,7 @@ export const readChatWorkerPrompt: ChatWorkerPromptReader = async (sessionId, it
 }
 
 /** How a reported chat approval closed, from its journal item; null while it is still open, or when
- *  OrcaVIP answered it, since that answer writes its own closing line with the reason. */
+ *  Orca answered it, since that answer writes its own closing line with the reason. */
 export function chatApprovalCloseOutcome(
   prompt: ChatWorkerPrompt | null
 ): WorkerApprovalOutcome | null {
@@ -48,41 +48,14 @@ export function chatApprovalCloseOutcome(
   ) {
     return null
   }
-  return recordedOutcome(prompt, resolution?.state === 'resolved' ? 'worker-chat' : 'unknown')
-}
-
-/** The outcome of OrcaVIP's own answer from before `appStartedAt`, whose closing line a restart cut off;
- *  null for a later answer, which still writes its own. */
-export function interruptedOrcaAnswerOutcome(
-  prompt: ChatWorkerPrompt | null,
-  appStartedAt: number
-): WorkerApprovalOutcome | null {
-  const { state, resolvedBy, resolvedAt } = prompt?.body.resolution ?? {}
-  if (
-    state !== 'resolved' ||
-    !resolvedBy?.startsWith(ORCHESTRATION_APPROVAL_CALLER_PREFIX) ||
-    typeof resolvedAt !== 'number' ||
-    resolvedAt >= appStartedAt
-  ) {
-    return null
-  }
-  return recordedOutcome(
-    prompt,
-    resolvedBy.startsWith(ORCHESTRATION_COORDINATOR_APPROVAL_CALLER_PREFIX)
-      ? 'coordinator'
-      : resolvedBy.startsWith(ORCHESTRATION_PERSON_APPROVAL_CALLER_PREFIX)
-        ? 'person'
-        : 'unknown'
-  )
-}
-
-/** The journal keeps the decision, never a reason. */
-function recordedOutcome(
-  prompt: ChatWorkerPrompt | null,
-  by: WorkerApprovalOutcome['by']
-): WorkerApprovalOutcome {
   const decided = prompt ? workerApprovalDecisionOf(prompt.body) : { decision: null }
-  return { by, ...decided, reason: null, reasonDelivered: false }
+  return {
+    by: resolution?.state === 'resolved' ? 'worker-chat' : 'unknown',
+    decision: decided.decision,
+    ...(decided.forSession ? { forSession: true as const } : {}),
+    reason: null,
+    reasonDelivered: false
+  }
 }
 
 export type ChatWorkerApprovalAnswer =
@@ -102,7 +75,7 @@ export function personOnlyMessage(approvalId: string): string {
   return `The worker's agent lets only a person approve ${approvalId}, so it stays with the user. You can deny it with a reason, or leave it.`
 }
 
-/** Answer as OrcaVIP with the one option the decision may pick; the chat checks the revision it read. */
+/** Answer as Orca with the one option the decision may pick; the chat checks the revision it read. */
 export async function answerChatWorkerApproval(input: {
   sessionId: string
   approvalId: string
@@ -119,7 +92,7 @@ export async function answerChatWorkerApproval(input: {
     return {
       ok: false,
       code: 'approval_refused',
-      message: `OrcaVIP could not read the worker's chat, so ${approvalId} was not answered. Try again.`
+      message: `Orca could not read the worker's chat, so ${approvalId} was not answered. Try again.`
     }
   }
   const notOpen: ChatWorkerApprovalAnswer = {
@@ -137,7 +110,7 @@ export async function answerChatWorkerApproval(input: {
     return {
       ok: false,
       code: 'approval_requires_person',
-      message: `Only a person can allow ${approvalId} for this session, from OrcaVIP or the worker itself. You can allow it once or deny it with a reason, or leave it for the person.`
+      message: `Only a person can allow ${approvalId} for this session, from Orca or the worker itself. You can allow it once or deny it with a reason, or leave it for the person.`
     }
   }
   if (
@@ -157,7 +130,7 @@ export async function answerChatWorkerApproval(input: {
       code: 'approval_option_missing',
       message:
         decision === 'deny'
-          ? `Approval ${approvalId} offers no way to refuse just this request, so OrcaVIP will not pick one. A person must answer it on the worker.`
+          ? `Approval ${approvalId} offers no way to refuse just this request, so Orca will not pick one. A person must answer it on the worker.`
           : decision === 'allowForSession'
             ? `Approval ${approvalId} offers no way to allow it for this session. A person must answer it on the worker.`
             : `Approval ${approvalId} offers no way to allow just this request. A person must answer it on the worker.`
@@ -208,7 +181,7 @@ export async function answerChatWorkerApproval(input: {
           message: `The worker's chat did not take the answer to ${approvalId}: ${result.refusal.message}`
         }
   }
-  // A same-option answer already on record also succeeds; it is this call's only if OrcaVIP recorded it here.
+  // A same-option answer already on record also succeeds; it is this call's only if Orca recorded it here.
   if (result.value.resolution.resolvedBy !== callerKey) {
     return notOpen
   }

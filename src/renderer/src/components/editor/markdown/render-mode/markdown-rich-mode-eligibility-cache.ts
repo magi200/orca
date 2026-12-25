@@ -57,3 +57,7 @@ function getCachedMarkdownRichModeEligibilityDecision(params: {
   }
   return decision
 }
+
+export function resetMarkdownRichModeEligibilityCache(): void {
+  entries.length = 0
+}

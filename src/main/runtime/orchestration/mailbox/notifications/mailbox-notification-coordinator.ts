@@ -53,12 +53,9 @@ export class OrchestrationMailboxNotificationCoordinator<
     this.deps.pointerDelivery.deliverForHandle(handle, reservedTypes)
   }
 
-  /** Mail restored across a restart, offered only to a chat whose agent already runs, unless an
-   *  ordinary delivery has taken it since. */
-  deliverRestoredForHandle(handle: string, ordinary = false): Promise<void> {
-    if (!ordinary) {
-      offerRestoredMailOnlyToRunningAgent(handle)
-    }
+  /** Mail restored across a restart, offered only to a chat whose agent already runs. */
+  deliverRestoredForHandle(handle: string): Promise<void> {
+    offerRestoredMailOnlyToRunningAgent(handle)
     return (
       this.deps.structuredPointerDelivery?.deliverRestoredForHandle(handle) ?? Promise.resolve()
     )
@@ -251,7 +248,6 @@ export class OrchestrationMailboxNotificationCoordinator<
 
   /** Also called when PTY records are pruned without an exit callback. */
   forgetReleasedPointerPty(ptyId: string): void {
-    this.deps.pointerDelivery.holds.forgetPty(ptyId)
     try {
       this.deps.getDb()?.forgetReleasedPointerPty(ptyId)
     } catch {

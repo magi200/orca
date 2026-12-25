@@ -2,13 +2,12 @@
 // upstream screen ships without hand work. This file is the one list of what stands in for native code.
 import { existsSync, readFileSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
-import { basename, join, relative, resolve, sep } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { collectMobileWebAppRoutes } from '../../mobile-web-app/mobile-web-app-route-manifest.mjs'
 import { MOBILE_WEB_PAGE_ROUTES } from './mobile-web-page-routes.mjs'
 import {
   BROWSER_ROUTES,
-  LOADED_AT_START,
   NATIVE_PACKAGES,
   PHONE_MODULES,
   PHONE_PLATFORM_MODULES,
@@ -196,48 +195,20 @@ const browserAppPlugin = {
     // A manifest lists at most 256 files; small pictures travel inside the scripts that show them.
     build.onLoad({ filter: /\.(?:png|webp)$/ }, async (args) => {
       const contents = await readFile(args.path)
-      if (contents.byteLength > INLINE_PICTURE_MAX_BYTES) {
-        return undefined
-      }
-      const type = args.path.endsWith('.webp') ? 'image/webp' : 'image/png'
-      const url = `data:${type};base64,${contents.toString('base64')}`
-      // Both bundlers' file loaders are CommonJS too: `require('./a.png')` is the URL itself.
-      return { contents: `module.exports = ${JSON.stringify(url)}`, loader: 'js' }
+      return contents.byteLength <= INLINE_PICTURE_MAX_BYTES
+        ? { contents, loader: 'dataurl' }
+        : undefined
     })
     // Phone screens may import zod whole, which would ship its messages in every language.
     build.onLoad({ filter: /[\\/]zod[\\/]v4[\\/]locales[\\/]index\.js$/ }, () => ({
       contents: "export { default as en } from './en.js'",
       loader: 'js'
     }))
-    for (const [stem, target] of Object.entries(LOADED_AT_START)) {
-      const file = mustExist(
-        sourceFile(join(mobileDir, stem)),
-        `the phone app no longer has ${stem}, which LOADED_AT_START names`
-      )
-      build.onLoad(
-        { filter: new RegExp(`[\\\\/]${basename(file).replace('.', '\\.')}$`) },
-        async (args) =>
-          resolve(args.path) === file
-            ? { contents: loadAtStart(await readFile(file, 'utf8'), target, stem), loader: 'ts' }
-            : undefined
-      )
-    }
     build.onLoad({ filter: /[\\/]browser-page-routes\.ts$/ }, () => ({
       contents: `export const BROWSER_PAGE_ROUTES = ${JSON.stringify(MOBILE_WEB_PAGE_ROUTES)}`,
       loader: 'js'
     }))
   }
-}
-
-/** Turns the one `await import(target)` of a file into an import at its top. */
-export function loadAtStart(source, target, stem) {
-  const lazy = `await import('${target}')`
-  if (source.split(lazy).length !== 2) {
-    throw new Error(
-      `[browser-app] ${stem} no longer has exactly one ${lazy}; update LOADED_AT_START in ${COVERAGE_FILE}`
-    )
-  }
-  return `import * as loadedAtStart from '${target}'\n${source.replace(lazy, 'loadedAtStart')}`
 }
 
 function unhandled(name, importer, list) {

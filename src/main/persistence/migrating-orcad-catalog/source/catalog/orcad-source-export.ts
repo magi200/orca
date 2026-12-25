@@ -10,7 +10,6 @@ import type {
   OrcadMigrationManifestSource
 } from '../../../../../shared/orcad-migration/orcad-migration-manifest'
 import { assertOrcadMigrationManifestDigest } from '../../../../orcad/migration/orcad-migration-manifest-digest'
-import type { PersistedState } from '../../../../../shared/orca-profiles/persisted-state-types'
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
 import {
   collectOrcadMigrationUntransferredDependencyCensus,
@@ -20,16 +19,11 @@ import {
   collectOrcadMigrationSourceDormantState,
   type OrcadMigrationSourceDormantInspection
 } from '../dormancy/orcad-source-dormant-state'
-import {
-  type OrcadMigrationScrollbackReading,
-  readOrcadMigrationSourceScrollbackChunk
-} from '../scrollback/orcad-source-scrollback-state'
+import { readOrcadMigrationSourceScrollbackChunk } from '../scrollback/orcad-source-scrollback-state'
 import {
   createOrcadMigrationDeltaView,
   type OrcadMigrationDeltaView
 } from './orcad-source-delta-view'
-import { inspectOrcadSourceWorktreeMetadata } from '../worktrees/orcad-source-worktree-metadata'
-import { createOrcadMigrationExportScope } from './orcad-source-scope'
 import { syncOrcadMigrationScrollbackRetention } from '../scrollback/orcad-source-scrollback-retention'
 import { createOrcadMigrationLeaveBehindView } from './orcad-source-leave-behind-view'
 import {
@@ -71,35 +65,17 @@ export class OrcadSourceExportPersistence {
     source: OrcadMigrationManifestSource,
     catalog: OrcadMigrationCatalogPayload,
     destinationEnvironmentId?: string,
-    scrollback?: OrcadMigrationScrollbackReading,
-    /** Reads this view of the saved state instead; it must leave the state it is given as it was.
-     *  Conflicts in `unfolded` still refuse, since a view that joins rows can hide them. */
-    viewOf: (state: PersistedState) => { state: PersistedState; unfolded: PersistedState } = (
-      state
-    ) => ({ state, unfolded: state })
+    daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
   ): OrcadMigrationSourceDormantInspection {
     const runtime = this[orcadSourceExportContext]
-    const { state: view, unfolded } = viewOf(runtime.state)
-    const inspection = collectOrcadMigrationSourceDormantState(
-      view,
+    return collectOrcadMigrationSourceDormantState(
+      runtime.state,
       source,
       catalog,
       runtime.terminalScrollbackSnapshotStorage,
       destinationEnvironmentId,
-      scrollback
+      daemonHistoryLeaf
     )
-    if (view !== unfolded) {
-      const saved = inspectOrcadSourceWorktreeMetadata(
-        unfolded,
-        createOrcadMigrationExportScope({ source, catalog, repos: unfolded.repos })
-      )
-      const { blockedCounts } = inspection
-      blockedCounts['worktree-metadata'] = Math.max(
-        blockedCounts['worktree-metadata'],
-        saved.blockedCount
-      )
-    }
-    return inspection
   }
 
   collectOrcadMigrationSourceDrafts(manifest: OrcadMigrationManifest): OrcadMigrationSourceDrafts {

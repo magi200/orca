@@ -5,6 +5,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import type {
   RuntimeTerminalAttention,
+  RuntimeTerminalListResultWithoutPreview,
   RuntimeTerminalSummaryWithoutPreview
 } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { resolveTerminalPtyOwner } from '../../workspace/ownership/terminal-worktree-route'
@@ -143,7 +144,7 @@ export async function collectHostPtyEvidence(
         return
       }
       try {
-        const result = await callRuntimeRpc(
+        const result = await callRuntimeRpc<RuntimeTerminalListResultWithoutPreview>(
           { kind: 'environment', environmentId: runtimeEnvironmentId },
           'terminal.list',
           {

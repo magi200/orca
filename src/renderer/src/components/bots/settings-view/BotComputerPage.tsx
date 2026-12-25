@@ -1,4 +1,4 @@
-// Where the bot runs, read-only: its computer, the OrcaVIP account that computer runs as, and its folder.
+// Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
 import { Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
 import { useTranslate } from '@/i18n/use-translate'
@@ -9,7 +9,7 @@ import { copyPathText } from '@/lib/clipboard/copy-path-text'
 import type { Bot } from '../../../../../shared/bot-types'
 import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
 import { botFolderDisplay } from '../bot-presentation'
-import { useBotHostLabel } from '../hosts/use-bot-host-label'
+import { useBotHostLabel } from '../use-bot-host-label'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import { SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
 
@@ -47,7 +47,7 @@ export function BotComputerPage({
         ? serverAccount.email
         : undefined
       : ownAccount?.cloud?.email
-    return email ?? t('settings.bots.group.signedOut', 'Signed out of OrcaVIP')
+    return email ?? t('settings.bots.group.signedOut', 'Signed out of Orca')
   }
   return (
     <SettingsInsetGroup
@@ -78,7 +78,7 @@ export function BotComputerPage({
       />
       <SettingsInsetRow
         icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'OrcaVIP account')}
+        title={t('bots.settingsView.orcaAccount', 'Orca account')}
         detail={accountLine()}
       />
       <SettingsInsetRow

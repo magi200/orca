@@ -10,7 +10,7 @@ import type {
   PrepareCodexResumeHomeArgs,
   PreparedCodexResumeHome
 } from './codex-resume'
-import type { GetSelectedCodexHomePath } from '../../../pty/host-env/types'
+import type { GetSelectedCodexHomePath } from './types'
 
 export type PtySpawnCodexResumeDeps = {
   prepareCodexResumeHome: (args: PrepareCodexResumeHomeArgs) => PreparedCodexResumeHome | null
@@ -46,7 +46,7 @@ export type PtySpawnHostEnvArgs = {
   launchAgent: TuiAgent | undefined
   command: string | undefined
   resumeProviderSession: AgentProviderSessionMetadata | undefined
-  /** The lane's spawn env before OrcaVIP's host env. */
+  /** The lane's spawn env before Orca's host env. */
   env: Record<string, string> | undefined
   cwd: string | undefined
   shellOverride: string | undefined

@@ -42,27 +42,24 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
   protected recordPaneAgentExit(
     paneKey: string,
     endedPresence: AgentProcessPresence,
-    status = this.paneAgentIdentity(paneKey)?.status,
-    /** False when the pane ran only a client: no unchosen end leaves a conversation to resume. */
-    ownsConversation = true
+    status = this.paneAgentIdentity(paneKey)?.status
   ): AgentProcessPresence {
-    const paneKeys = this.paneKeyAliases.withAliases(paneKey)
+    const paneKeys = this.paneKeysWithAliases(paneKey)
     const exitedAt = Date.now()
     // The agent's presence ends either way; only a user's end retires its conversation.
-    const prior = this.agentExitedAtByPaneKey.get(this.paneKeyAliases.resolve(paneKey))
+    const prior = this.agentExitedAtByPaneKey.get(this.resolvePaneKeyAlias(paneKey))
     const repeat = repeatsUserEndedExit(prior, endedPresence, exitedAt)
     const proof = this.userEndedAgents.take(paneKeys, exitedAt)
     const userEnded =
       repeat || proof === 'explicit' || (!this.isEnding(exitedAt) && proof === 'mark')
     const { resumeKept: _kept, ...presence } = endedPresence
-    const ended: AgentProcessPresence =
-      userEnded || !ownsConversation ? presence : { ...presence, resumeKept: true }
+    const ended: AgentProcessPresence = userEnded ? presence : { ...presence, resumeKept: true }
     recordAgentExit(this.agentExitedAtByPaneKey, paneKeys, ended, exitedAt)
     // A repeat's resume was retired by its first record.
     if (userEnded && !repeat) {
       this.retirePaneResume(paneKeys, status, exitedAt)
     } else {
-      this.statusPersistence.schedule()
+      this.scheduleStatusPersist()
     }
     return ended
   }
@@ -98,14 +95,20 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
   /** Users' quits seen before their agents' exits were recorded. */
   protected readonly userEndedAgents = new UserEndedAgents()
 
+  protected paneKeysWithAliases(paneKey: string): Set<string> {
+    const stable = this.resolvePaneKeyAlias(paneKey)
+    const aliases = [...this.legacyPaneKeyAliases].filter(([, a]) => a.stablePaneKey === stable)
+    return new Set([stable, paneKey, ...aliases.map(([aliasKey]) => aliasKey)])
+  }
+
   /** A pane main closed still has a resume in every live window. Forget its exact session,
    *  including the old numeric keys, before provider teardown clears that identity. */
   retireUserClosedPaneResume(paneKey: string): void {
-    if (this.paneKeyAliases.resolve(paneKey) !== paneKey || this.preservesStoppingAgent(paneKey)) {
+    if (this.resolvePaneKeyAlias(paneKey) !== paneKey || this.preservesStoppingAgent(paneKey)) {
       return
     }
     this.retirePaneResume(
-      this.paneKeyAliases.withAliases(paneKey),
+      this.paneKeysWithAliases(paneKey),
       this.paneAgentIdentity(paneKey)?.status,
       Date.now()
     )
@@ -121,7 +124,7 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
       const agent = status?.agentType ?? saved?.agent
       const providerSession = status?.providerSession ?? saved?.providerSession
       if (agent && providerSession) {
-        this.subscribers.emitPaneCleared({
+        this.emitPaneStatusCleared({
           paneKey: key,
           refusedResume: {
             agent,
@@ -148,7 +151,7 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
         })
       }
     }
-    this.statusPersistence.schedule()
+    this.scheduleStatusPersist()
   }
 
   /** An end hook, local or relayed, that names a user's quit ends the conversation too. */
@@ -175,7 +178,7 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
       // An end while the app or OS session is ending is not its user's.
       return false
     }
-    const exit = this.agentExitedAtByPaneKey.get(this.paneKeyAliases.resolve(paneKey))
+    const exit = this.agentExitedAtByPaneKey.get(this.resolvePaneKeyAlias(paneKey))
     if (
       exit?.resumeKept &&
       now - exit.at <= USER_END_PROOF_WINDOW_MS &&
@@ -188,7 +191,7 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
     }
     // Only a live agent's end: a later command's mark is not its agent's quit.
     if (this.paneAgentIdentity(paneKey)?.ended === false) {
-      this.userEndedAgents.note(this.paneKeyAliases.withAliases(paneKey), now, explicitQuit)
+      this.userEndedAgents.note(this.paneKeysWithAliases(paneKey), now, explicitQuit)
     }
     return false
   }

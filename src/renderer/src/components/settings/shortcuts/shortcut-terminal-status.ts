@@ -1,11 +1,10 @@
 import {
-  getActiveKeybindingsInContext,
   isKeybindingAllowedInTerminal,
-  isKeybindingPotentialTerminalConflict
+  isKeybindingPotentialTerminalConflict,
+  keybindingIsActiveInContext
 } from '../../../../../shared/keybindings/effective'
 import type {
   KeybindingDefinition,
-  KeybindingOverrides,
   TerminalShortcutPolicy
 } from '../../../../../shared/keybindings/types'
 import { translate } from '@/i18n/i18n'
@@ -18,15 +17,7 @@ export type ShortcutTerminalStatus = {
 
 export function getShortcutTerminalStatus(
   definition: KeybindingDefinition,
-  {
-    platform,
-    keybindings,
-    terminalShortcutPolicy
-  }: {
-    platform: NodeJS.Platform
-    keybindings: KeybindingOverrides
-    terminalShortcutPolicy: TerminalShortcutPolicy
-  },
+  terminalShortcutPolicy: TerminalShortcutPolicy,
   hasEffectiveBinding: boolean,
   t: Translate = translate
 ): ShortcutTerminalStatus | undefined {
@@ -54,14 +45,13 @@ export function getShortcutTerminalStatus(
   if (!isKeybindingPotentialTerminalConflict(definition)) {
     return undefined
   }
-  const activeInTerminal =
-    getActiveKeybindingsInContext(definition, platform, keybindings, {
-      context: 'terminal',
-      terminalShortcutPolicy
-    }).length > 0
+  const activeInTerminal = keybindingIsActiveInContext(definition, {
+    context: 'terminal',
+    terminalShortcutPolicy
+  })
   return activeInTerminal
     ? {
-        label: t('auto.components.settings.ShortcutsPane.2a0e8aeccf', 'OrcaVIP first'),
+        label: t('auto.components.settings.ShortcutsPane.2a0e8aeccf', 'Orca first'),
         description: t(
           'auto.components.settings.ShortcutsPane.dfa8ff612f',
           'Also runs while a terminal or TUI has keyboard focus.'

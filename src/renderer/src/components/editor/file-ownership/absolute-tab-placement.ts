@@ -17,7 +17,6 @@ import {
   hostOpensGrantedFilesInPlace,
   isSshWorkspaceGrantRefusal
 } from '@/runtime/files/grants/runtime-terminal-artifact-grant'
-import { grantPreviewsInPlace } from '@/runtime/files/grants/in-place-file-preview'
 import { grantRestoredHostFile } from './restored-host-file-grant'
 
 /** Where an absolute-path tab reads from: moved to the workspace holding it, granted by its host, or read as it is. */
@@ -30,7 +29,7 @@ type AbsoluteTabPlacementArgs = {
   state: AppState
   /** The workspace the load is for; a conflict review loads a nested workspace's tab. */
   worktreeId: string | null | undefined
-  tab: Pick<OpenFile, 'worktreeId' | 'filePath' | 'terminalArtifactGrantId' | 'readOnly'>
+  tab: Pick<OpenFile, 'worktreeId' | 'filePath' | 'terminalArtifactGrantId'>
   executionHostId: ExecutionHostId
   readTarget: RuntimeClientTarget
   runtimeEnvironmentId: string | undefined
@@ -40,7 +39,7 @@ type AbsoluteTabPlacementArgs = {
  * A tab stays in the workspace it was opened in, even when another workspace holds its file:
  * moving it switched the user's workspace. Anyone who can open a tab can already run anything on
  * the host, so the holding workspace is no boundary. This computer reads the path directly; a
- * server reads it through a grant, and moves the tab only where the grant would lose editing.
+ * server reads it through a grant, and moves the tab only where it cannot grant an editable one.
  */
 export async function placeAbsoluteTab(
   args: AbsoluteTabPlacementArgs
@@ -67,9 +66,6 @@ export async function placeAbsoluteTab(
         const granted = await grantHere(args.readTarget, worktreeId, tab.filePath)
         if (grantServesInPlace(granted)) {
           return granted
-        }
-        if (await grantPreviewsInPlace(readTarget.environmentId, tab.filePath, tab)) {
-          return { ...granted, readOnly: true }
         }
       } catch (error) {
         // Why: moving is permanent, so only the SSH refusal moves; anything else fails retryably.

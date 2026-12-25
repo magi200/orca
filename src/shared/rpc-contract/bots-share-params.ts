@@ -1,7 +1,7 @@
 // Sharing a bot by link: the candidate the owner reviews, publishing it, moving or stopping the link.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { BotShareOutsidePickSchema } from '../bots/sharing/bot-share-skill-picks'
+import { BotShareOutsidePickSchema } from '../bots/bot-share-skill-picks'
 import { requiredString } from './rpc-param-primitives'
 
 /** The most names one part's pick may carry; the picker never sends more. */
@@ -59,7 +59,7 @@ export const BotSharePublish = lazyZodSchema(() =>
   })
 )
 
-/** A link the signed-in account owns; OrcaVIP Cloud refuses any other. It needs no bot on this computer:
+/** A link the signed-in account owns; Orca Cloud refuses any other. It needs no bot on this computer:
  *  a deleted bot's link, or one made on another install, can be stopped too. */
 export const BotShareStop = lazyZodSchema(() =>
   z.object({

@@ -58,18 +58,14 @@ export async function loadMarkdownPreviewImage(
     throw new Error('Unsupported image location')
   }
   const path = link.pathText
-  // GitHub reads a path such as /assets/logo.png from the repository root, not the disk root.
-  // A file: or sandbox: URL also routes to such a path, but names the disk root.
-  const fromRoot = href.startsWith('/') && /^\/(?![\\/])/.test(path)
-  const target = fromRoot ? `.${path}` : path
-  if (isOutsideWorkspace(target) || isOutsideWorkspace(documentPath)) {
+  if (isOutsideWorkspace(path) || isOutsideWorkspace(documentPath)) {
     throw new Error('Image must be inside this workspace')
   }
   const source = documentPath.replaceAll('\\', '/')
-  const directory = fromRoot ? '' : source.slice(0, source.lastIndexOf('/') + 1)
+  const directory = source.slice(0, source.lastIndexOf('/') + 1)
   const relativePath = relativePathInsideRoot(
     '/workspace',
-    resolveRuntimePath(`/workspace/${directory}`, target)
+    resolveRuntimePath(`/workspace/${directory}`, path)
   )
   const artifactKind = relativePath ? classifyMobileArtifact(relativePath) : null
   if (!relativePath || (artifactKind !== 'image' && artifactKind !== 'vector')) {

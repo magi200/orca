@@ -5,13 +5,12 @@ import { resolveFolderWorkspaceHost } from '../../../../shared/folder-workspaces
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { WslMoveRefusedProject } from '../../../../shared/wsl-move/wsl-move-driver-types'
-import { isDrvfsLinuxPath } from '../../../../shared/file-access/wsl-paths'
 import {
-  wslMoveMappedRepoPaths,
-  wslMoveOutsideFolders
-} from '../../../../shared/wsl-move/wsl-move-repo-folders'
+  isDrvfsLinuxPath,
+  resolveWslRepoWorktreeBasePath
+} from '../../../../shared/file-access/wsl-paths'
 import {
+  toWslDistroUncPath,
   wslMoveSourcePathToLinux,
   type WslMappedDrive
 } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
@@ -33,14 +32,6 @@ export type WslMoveScopeRefusal =
   | 'host-path-conflict'
   /** Another project of the same move names its folder first (a UNC path and a mapped drive). */
   | 'move-path-duplicate'
-  /** Some of its saved state can't be exported (wsl-move-driver-blocked-projects). */
-  | 'saved-state-blocked'
-  /** As above, for it or a project one of its automations also runs in. */
-  | 'shared-automation-blocked'
-  /** Its saved state exports alone, but not beside a project that moves. */
-  | 'saved-state-clash'
-  /** Open tabs in a Windows-drive workspace that exists here but the distro can't reach. */
-  | 'outside-workspace-tabs'
 
 /** What the move learned about mapped drives before scoping. */
 export type WslMoveScopeDrives = {
@@ -54,7 +45,7 @@ export type WslMoveScopeDrives = {
 export type WslMoveScope = {
   repoIds: string[]
   folderWorkspaceIds: string[]
-  refused: (WslMoveRefusedProject & { reason: WslMoveScopeRefusal })[]
+  refused: { kind: 'repo' | 'folder-workspace'; id: string; reason: WslMoveScopeRefusal }[]
 }
 
 type WslMoveScopeState = {
@@ -76,22 +67,6 @@ export function collectWslMoveScope(
   const unverifiable = (path: string): boolean =>
     drives.unverifiableLetters?.includes(/^([A-Za-z]):[\\/]/.exec(path)?.[1].toUpperCase() ?? '') ??
     false
-  const outsideRefusal = (repo: Repo): Omit<WslMoveScope['refused'][number], 'kind' | 'id'> => {
-    const outside = wslMoveOutsideFolders(repo, distro, mappedDrives)
-    const folders = outside?.folders.filter((path) => !unverifiable(path)) ?? []
-    const base = outside?.worktreeLocation
-    const worktreeLocation = base && !unverifiable(base) ? base : undefined
-    if (!worktreeLocation && folders.length === 0) {
-      return { reason: 'mapped-drive-unverifiable' }
-    }
-    // Changing the setting is enough when nothing else is outside, so the host isn't offered then.
-    const hostPath = folders.length > 0 ? toLinux(repo.path) : null
-    return {
-      reason: 'mixed-locations',
-      outsideFolders: { ...(worktreeLocation ? { worktreeLocation } : {}), folders },
-      ...(hostPath ? { hostPath } : {})
-    }
-  }
   for (const repo of state.repos) {
     const paths = wslMoveMappedRepoPaths(repo, mappedDrives)
     const local = getRepoExecutionHostId(repo) === 'local'
@@ -110,9 +85,7 @@ export function collectWslMoveScope(
       continue
     }
     const reason = refusalFor(paths, toLinux, !local) ?? git ?? null
-    if (reason === 'mixed-locations') {
-      scope.refused.push({ kind: 'repo', id: repo.id, ...outsideRefusal(repo) })
-    } else if (reason) {
+    if (reason) {
       scope.refused.push({ kind: 'repo', id: repo.id, reason })
     } else {
       scope.repoIds.push(repo.id)
@@ -142,6 +115,39 @@ export function collectWslMoveScope(
   return scope
 }
 
+export function wslMoveRepoPaths(repo: Repo): string[] {
+  return wslMoveMappedRepoPaths(repo, [])
+}
+
+/** Every folder a repo names; relative and Linux bases resolve against its share spelling. */
+export function wslMoveMappedRepoPaths(
+  repo: Repo,
+  mappedDrives: readonly WslMappedDrive[]
+): string[] {
+  const repoPath = toWslDistroUncPath(repo.path, mappedDrives)
+  const base = repo.worktreeBasePath
+    ? resolveWslRepoWorktreeBasePath(repoPath, repo.worktreeBasePath)
+    : undefined
+  return [
+    repo.path,
+    // Resolve relative bases before checking distro ownership.
+    ...(base ? [isRelative(base) ? posixJoinUnc(repoPath, base) : base] : []),
+    ...(repo.folderUpgradeGitRootPath ? [repo.folderUpgradeGitRootPath] : []),
+    ...(repo.customWorktreeVisibilitySources ?? []).map((source) => source.rootPath),
+    ...(repo.externalWorktreeInboxBaselinePaths ?? []),
+    ...(repo.importedExternalWorktreePaths ?? [])
+  ]
+}
+
+/** Drive-relative C:trees stays on Windows. */
+function isRelative(path: string): boolean {
+  return !/^(?:[A-Za-z]:|[\\/])/.test(path)
+}
+
+function posixJoinUnc(repoUnc: string, relative: string): string {
+  return `${repoUnc.replace(/[\\/]+$/, '')}/${relative.replace(/\\/g, '/')}`
+}
+
 function refusalFor(
   paths: readonly string[],
   toLinux: (path: string) => string | null,
@@ -149,11 +155,6 @@ function refusalFor(
 ): WslMoveScopeRefusal | null {
   if (remote) {
     return 'not-local'
-  }
-  const own = toLinux(paths[0])
-  // Its drive path is its way back, wherever its other folders are.
-  if (own !== null && isDrvfsLinuxPath(own.toLowerCase())) {
-    return 'windows-drive'
   }
   const linuxPaths: string[] = []
   for (const path of paths) {

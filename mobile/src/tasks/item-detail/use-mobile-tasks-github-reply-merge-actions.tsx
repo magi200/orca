@@ -231,9 +231,7 @@ export function useMobileTasksGithubReplyMergeActions<
                     repo: `id:${item.source.repoId}`,
                     iid: item.source.number,
                     method,
-                    projectRef: item.source.projectRef,
-                    expectedHeadSha:
-                      detailPayload?.provider === 'gitlab' ? detailPayload.headSha : undefined
+                    projectRef: item.source.projectRef
                   },
                   { timeoutMs: 60_000 }
                 )

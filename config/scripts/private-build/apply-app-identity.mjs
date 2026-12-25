@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { applyRule, editText, locateFile, officialFolderLine } from './app-identity-checks.mjs'
+import { editText, locateFile, officialFolderLine } from './app-identity-checks.mjs'
 import {
   COPIES,
   EDITS,
@@ -48,11 +48,20 @@ for (const file of new Set([
   contents.set(file, { before, windows, text: windows ? before.replaceAll('\r\n', '\n') : before })
 }
 
-for (const rule of RULES) {
-  const { shipped, others, problem } = applyRule(rule, contents)
-  console.log(`${rule.name}: ${shipped} in the app, ${others} elsewhere`)
-  if (problem) {
-    problems.push(problem)
+for (const { name, files, skip, find, to, min } of RULES) {
+  let count = 0
+  for (const [file, entry] of contents) {
+    if (!files.test(file) || skip?.test(file)) {
+      continue
+    }
+    entry.text = entry.text.replace(find, (match) => {
+      count += 1
+      return typeof to === 'function' ? to(match) : to
+    })
+  }
+  console.log(`${name}: ${count}`)
+  if (count < min) {
+    problems.push(`rule "${name}" matched ${count} times, expected at least ${min}`)
   }
 }
 

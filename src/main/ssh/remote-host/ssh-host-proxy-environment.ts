@@ -1,5 +1,4 @@
 import { PROXY_ENVIRONMENT_KEYS } from '../../../shared/network/network-proxy'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   execCommand,
   isSshCommandExitError,
@@ -107,7 +106,7 @@ function describeProbeError(error: unknown): string {
   if (isSshCommandExitError(error)) {
     return `exit ${error.exitCode}`
   }
-  return errorMessage(error)
+  return error instanceof Error ? error.message : String(error)
 }
 
 function parseProxyEnvironment(output: string): Record<string, string> {

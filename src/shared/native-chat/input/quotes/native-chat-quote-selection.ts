@@ -6,7 +6,6 @@ import {
 } from '../../../markdown/markdown-math-selection'
 import {
   selectedTextEntersListItem,
-  selectedTextTouchesCodeBlock,
   type SelectionTextOptions
 } from '../../../markdown/selection-list-markers'
 import {
@@ -65,8 +64,6 @@ export { selectedTextEdges, selectionContentBelongsToRoot }
 export const NATIVE_CHAT_QUOTE_SOURCE_PROPS = { 'data-native-chat-quote-source': '' } as const
 /** The same attribute as react-native-web's `dataSet`, for the phone's chat page. */
 export const NATIVE_CHAT_QUOTE_SOURCE_DATASET = { nativeChatQuoteSource: '' } as const
-/** Marks the phone's code text as code, for its chat page. */
-export const NATIVE_CHAT_CODE_DATASET = { nativeChatCodeContent: '' } as const
 
 const QUOTE_SOURCE_SELECTOR = '[data-native-chat-quote-source]'
 
@@ -97,7 +94,7 @@ export function nativeChatSelectionText(
     ? [...root.querySelectorAll(SECRET_SELECTOR)].filter((node) => range.intersectsNode(node))
     : []
   // The selection's own text has no list markers; CSS draws them.
-  if (range && (options.listMarkers || options.codeFences || secrets.length > 0)) {
+  if (range && (options.listMarkers || secrets.length > 0)) {
     const bounded = root.contains(range.commonAncestorContainer)
       ? range
       : (boundedRangeInRoot(range, root) ?? range)
@@ -243,16 +240,13 @@ export function readNativeChatQuotableSelection(
     }
   } else if (root.contains(range.commonAncestorContainer)) {
     const text = nativeChatSelectionText(selection, root, {
-      listMarkers: selectedTextEntersListItem(edges),
-      codeFences: selectedTextTouchesCodeBlock(edges)
+      listMarkers: selectedTextEntersListItem(edges)
     }).trim()
     return text === '' ? null : { text, range }
   }
   const clamped = clampRangeTo(range, source)
-  const clampedEdges = selectedTextEdges(clamped)
   const text = serializeVisibleRangeText(clamped, source, {
-    listMarkers: selectedTextEntersListItem(clampedEdges),
-    codeFences: selectedTextTouchesCodeBlock(clampedEdges)
+    listMarkers: selectedTextEntersListItem(selectedTextEdges(clamped))
   }).trim()
   return text === '' ? null : { text, range: clamped }
 }

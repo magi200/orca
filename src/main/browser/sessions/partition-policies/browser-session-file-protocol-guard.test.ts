@@ -45,7 +45,7 @@ describe('browser-session-file-protocol-guard', () => {
     // Top-level file:// loads are decided by who started them, not by the URL the tab still shows.
     const mainFrame = (url: string, pageUrl: string, initiatorOrigin?: string): Promise<boolean> =>
       isAllowedBrowserFileRequest({ url, resourceType: 'mainFrame', pageUrl, initiatorOrigin })
-    // OrcaVIP or the user (drop, address bar, host load) has no initiator, even from a tab on a website.
+    // Orca or the user (drop, address bar, host load) has no initiator, even from a tab on a website.
     expect(await mainFrame(indexUrl, '')).toBe(true)
     expect(await mainFrame(indexUrl, 'http://localhost:3000/')).toBe(true)
     expect(await mainFrame(secretUrl, 'http://localhost:3000/')).toBe(true)
@@ -126,6 +126,23 @@ describe('browser-session-file-protocol-guard', () => {
         pageUrl: ''
       })
     ).toBe(false)
+  })
+
+  it('scopes a directory page to that directory and allows names that start with two dots', async () => {
+    tempRoot = await mkdtemp(join(tmpdir(), 'orca-file-guard-'))
+    const previewDir = join(tempRoot, 'preview')
+    await mkdir(previewDir, { recursive: true })
+    const dottedPath = join(previewDir, '..foo.css')
+    const siblingPath = join(tempRoot, 'sibling.css')
+    await Promise.all([writeFile(dottedPath, 'body {}'), writeFile(siblingPath, 'body {}')])
+    const indexUrl = pathToFileURL(join(previewDir, 'index.html')).href
+    const directoryUrl = `${pathToFileURL(previewDir).href}/`
+    const stylesheet = (url: string, pageUrl: string): Promise<boolean> =>
+      isAllowedBrowserFileRequest({ url, resourceType: 'stylesheet', pageUrl })
+
+    expect(await stylesheet(pathToFileURL(dottedPath).href, indexUrl)).toBe(true)
+    expect(await stylesheet(pathToFileURL(dottedPath).href, directoryUrl)).toBe(true)
+    expect(await stylesheet(pathToFileURL(siblingPath).href, directoryUrl)).toBe(false)
   })
 
   it('rejects a file URL on another host before resolving it, so no SMB connection opens', async () => {

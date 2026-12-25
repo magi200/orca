@@ -12,17 +12,13 @@ import {
   type ListenerScanState
 } from './advertised-url-parsing'
 import { WorkspacePortScanOrder } from './workspace-port-scan-order'
-import {
-  AnnouncedExternalOrigins,
-  considerAdvertisedUrl,
-  type CachedAdvertisedUrl
-} from './advertised-url-cache-update'
+import { considerAdvertisedUrl, type CachedAdvertisedUrl } from './advertised-url-cache-update'
 import {
   collectTrackedAdvertisedUrlWorktreeIds,
-  evictAdvertisedUrlsAfterScan,
   listenerScanState,
   lookupBestAdvertisedUrl,
   pruneOrphanedLocalSnapshots,
+  shouldEvictAdvertisedUrlAfterScan,
   updateAdvertisedUrlScanSnapshots,
   type AdvertisedUrlScanSnapshot
 } from './advertised-url-reconciliation'
@@ -68,7 +64,6 @@ export class AdvertisedUrlWatcher {
   private readonly scanSnapshots = new Map<string, AdvertisedUrlScanSnapshot>()
   private readonly validationBaselines = new Map<CacheKey, ListenerScanState>()
   private readonly startupAbsentAllowances = new Set<CacheKey>()
-  private readonly announcedExternalOrigins: AnnouncedExternalOrigins
   private readonly listeners = new Set<(event: WorkspacePortAdvertisedUrlChangedEvent) => void>()
   private readonly now: () => number
   private readonly maxCacheEntries: number
@@ -76,7 +71,6 @@ export class AdvertisedUrlWatcher {
   constructor(options: AdvertisedUrlWatcherOptions = {}) {
     this.now = options.now ?? Date.now
     this.maxCacheEntries = options.maxCacheEntries ?? MAX_CACHE_ENTRIES
-    this.announcedExternalOrigins = new AnnouncedExternalOrigins(this.maxCacheEntries)
   }
 
   onDidChange(listener: (event: WorkspacePortAdvertisedUrlChangedEvent) => void): () => void {
@@ -141,7 +135,6 @@ export class AdvertisedUrlWatcher {
     }
 
     this.scanSnapshots.delete(worktreeId)
-    this.announcedExternalOrigins.forgetWorktree(worktreeId)
     const removedEvents: AdvertisedUrlChangeEvent[] = []
     for (const [key, entry] of this.cache) {
       const entryWorktreeId = worktreeIdFromCacheKey(key, entry.port)
@@ -189,7 +182,6 @@ export class AdvertisedUrlWatcher {
         cache: this.cache,
         validationBaselines: this.validationBaselines,
         startupAbsentAllowances: this.startupAbsentAllowances,
-        announcedExternalOrigins: this.announcedExternalOrigins,
         currentScanState: listeners && listenerScanState(listeners, port),
         maxCacheEntries: this.maxCacheEntries
       })
@@ -260,14 +252,34 @@ export class AdvertisedUrlWatcher {
     source: AdvertisedUrlScanSnapshot['source'],
     observations: ReadonlyMap<string, Map<number, number | undefined>>
   ): void {
-    const removedEvents = evictAdvertisedUrlsAfterScan({
-      source,
-      observations,
-      cache: this.cache,
-      validationBaselines: this.validationBaselines,
-      startupAbsentAllowances: this.startupAbsentAllowances
-    })
-    this.announcedExternalOrigins.forgetListening(observations)
+    const removedEvents: AdvertisedUrlChangeEvent[] = []
+
+    for (const [key, entry] of this.cache) {
+      const worktreeId = worktreeIdFromCacheKey(key, entry.port)
+      const observedByPort = observations.get(worktreeId)
+      if (!observedByPort) {
+        continue
+      }
+      const current = listenerScanState(observedByPort, entry.port)
+
+      if (
+        shouldEvictAdvertisedUrlAfterScan({
+          key,
+          entry,
+          current,
+          validationBaselines: this.validationBaselines,
+          startupAbsentAllowances: this.startupAbsentAllowances
+        })
+      ) {
+        this.cache.delete(key)
+        this.validationBaselines.delete(key)
+        this.startupAbsentAllowances.delete(key)
+        removedEvents.push({ worktreeId, port: entry.port })
+      } else if (entry.validatedListenerPid === undefined) {
+        this.validationBaselines.set(key, current)
+      }
+    }
+
     updateAdvertisedUrlScanSnapshots(this.scanSnapshots, source, observations)
     for (const event of removedEvents) {
       this.emitChange(event)
@@ -314,7 +326,6 @@ export class AdvertisedUrlWatcher {
     this.scanSnapshots.clear()
     this.validationBaselines.clear()
     this.startupAbsentAllowances.clear()
-    this.announcedExternalOrigins.clear()
   }
 }
 

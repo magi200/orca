@@ -2,7 +2,6 @@ import type {
   SshManagedServerUpdateNote,
   SshTarget
 } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 import type { ManagedOrcadAutoUpdateOutcome } from '../../managed-server/lifecycle/orcad-managed-auto-update'
 import type { HostServerUpdateReason } from './ssh-host-server-connect-events'
 import { ORCAD_ACTIVATION_FENCE_BUSY_CODE } from '../../managed-server/activation/orcad-activation-fence-hold'
@@ -45,11 +44,11 @@ export async function checkManagedServerUpdate(
       onUpdating
     })
   } catch (error) {
-    console.warn('[ssh] Could not check the managed OrcaVIP server for an update:', error)
+    console.warn('[ssh] Could not check the managed Orca server for an update:', error)
     return {
       note: {
         state: 'check-failed',
-        detail: errorMessage(error)
+        detail: error instanceof Error ? error.message : String(error)
       },
       reason: 'update_check_failed',
       recorded: false

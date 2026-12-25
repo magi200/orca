@@ -1,11 +1,16 @@
-import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import {
+  AI_VAULT_SCAN_ISSUE_COPY,
   aiVaultScanIssueText,
   type AiVaultScanIssueText
 } from '../../../shared/ai-vault/scanning/ai-vault-scan-issue-copy'
-import { errorMessage } from '../../../shared/errors/error-message'
 
-type WslTranscriptFsFailureCode = 'timeout' | 'capacity' | 'unavailable'
+export const WSL_TRANSCRIPT_FS_SLOW_MESSAGE = AI_VAULT_SCAN_ISSUE_COPY.wslTranscriptFsSlow
+export const WSL_TRANSCRIPT_FS_CAPACITY_MESSAGE = AI_VAULT_SCAN_ISSUE_COPY.wslTranscriptFsCapacity
+const WSL_TRANSCRIPT_FS_DISTRO_NOT_RUNNING_PREFIX = 'WSL transcript files are unavailable because'
+const WSL_TRANSCRIPT_FS_PROCESS_FAILURE_PREFIX =
+  'WSL transcript files are temporarily unavailable because the filesystem helper process failed'
+
+export type WslTranscriptFsFailureCode = 'timeout' | 'capacity' | 'unavailable'
 
 export class WslTranscriptFsError extends Error {
   constructor(
@@ -40,14 +45,14 @@ export function wslTranscriptFsUnavailableError(): WslTranscriptFsError {
 
 /** Helper-process transport fault: nothing was consulted about the mount. */
 export function wslTranscriptFsProcessFailureError(detail: unknown): WslTranscriptFsError {
-  const text = errorMessage(detail)
+  const text = detail instanceof Error ? detail.message : String(detail)
   return codedError(
     'unavailable',
     aiVaultScanIssueText('wslTranscriptFsProcessFailed', { detail: text })
   )
 }
 
-/** Reading would boot the distro, or WSL couldn't say it runs; nothing touched its files. */
+/** Reading would boot the distro (E9), or WSL couldn't say it runs; nothing touched its files. */
 export function wslTranscriptFsDistroNotRunningError(
   distro: string,
   state: 'stopped' | 'unverifiable'
@@ -60,15 +65,18 @@ export function wslTranscriptFsDistroNotRunningError(
   )
 }
 
+export function isWslTranscriptFsRefusalMessage(message: string): boolean {
+  return (
+    message === WSL_TRANSCRIPT_FS_SLOW_MESSAGE ||
+    message.startsWith(WSL_TRANSCRIPT_FS_DISTRO_NOT_RUNNING_PREFIX) ||
+    message === WSL_TRANSCRIPT_FS_CAPACITY_MESSAGE ||
+    message.startsWith(WSL_TRANSCRIPT_FS_PROCESS_FAILURE_PREFIX)
+  )
+}
+
 export function wslTranscriptFsRefusal(error: unknown): WslTranscriptFsError {
   if (error instanceof WslTranscriptFsError) {
     return error
   }
   throw error
-}
-
-/** Windows gave up on a share that never answered (after about 17 s): a stall, not an answer. */
-export function isWslShareStall(error: unknown): boolean {
-  const code = errnoCodeOrUnknown(error)
-  return code === 'ECANCELED' || code === 'ETIMEDOUT'
 }

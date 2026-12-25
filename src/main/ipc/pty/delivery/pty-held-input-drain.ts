@@ -4,12 +4,11 @@ import {
   isTerminalInputTooLarge,
   TERMINAL_INPUT_MAX_BYTES
 } from '../../../../shared/terminal/input/terminal-input'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { isTerminalInputPaused } from '../../../runtime/terminal/input/terminal-input-admission'
 import { windowHearsPty } from '../../../runtime/client/events/window-relay-guard'
 import type { PtyIpcSession } from '../session'
-import { ptyOwnership } from '../../../providers/pty/ownership-state'
-import { tryGetProviderForPty } from '../../../providers/pty/registry'
+import { ptyOwnership } from '../provider/ownership-state'
+import { tryGetProviderForPty } from '../provider/registry'
 import {
   isPtyWindowSlotLive,
   type HeldInputRefusalReason,
@@ -54,7 +53,9 @@ function reportHeldInputRefused(
     id: redactPtyIdForDiagnostics(id),
     chars: notice.chars,
     reason,
-    ...(error !== undefined ? { error: errorMessage(error) } : {})
+    ...(error !== undefined
+      ? { error: error instanceof Error ? error.message : String(error) }
+      : {})
   })
   const notifySlot = isPtyWindowSlotLive(previousSlot)
     ? previousSlot

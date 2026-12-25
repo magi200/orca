@@ -13,9 +13,9 @@ vi.mock('../../../../telemetry/cohort-classifier', () => ({
 
 describe('saved agent status from an older build', () => {
   let userDataPath: string
-  const lastStatusPath = (): string => join(userDataPath, 'orcavip-hooks', 'last-status.json')
+  const lastStatusPath = (): string => join(userDataPath, 'agent-hooks', 'last-status.json')
   const writeLegacyFile = (prompt: string): void => {
-    mkdirSync(join(userDataPath, 'orcavip-hooks'), { recursive: true })
+    mkdirSync(join(userDataPath, 'agent-hooks'), { recursive: true })
     writeFileSync(
       lastStatusPath(),
       JSON.stringify({
@@ -123,6 +123,14 @@ describe('saved agent status from an older build', () => {
     expect(await restoredPrompt()).toBe('saved in rows')
     expect(existsSync(lastStatusPath())).toBe(false)
     expect(await restoredPrompt()).toBe('saved in rows')
+  })
+
+  it('prefers a file an older build wrote after the rows were saved', async () => {
+    writeLegacyFile('first')
+    expect(await restoredPrompt()).toBe('first')
+
+    writeLegacyFile('written by an older build later')
+    expect(await restoredPrompt()).toBe('written by an older build later')
   })
 
   it('does not wipe saved rows when flushStatusPersistSync runs with status hooks disabled', async () => {
