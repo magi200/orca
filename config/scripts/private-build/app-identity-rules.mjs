@@ -191,6 +191,7 @@ export const EDITS = [
   at('serve-bundle-coordination.ts', APP_DATA, `'${slug}')`),
   at('managed-wsl-codex-home-registry.ts', `segment === 'orca'`, `segment === '${slug}'`),
   at('create-project-defaults.ts', `(trimmedHomeDir, 'orca')`, `(trimmedHomeDir, '${slug}')`),
+  at('appimage-extracted-root.ts', `['orca', 'appimage']`, `['${slug}', 'appimage']`),
   at('orca-root-trace-read.ts', `['orca', `, `['${slug}', `),
   at('windows-update-install-directory.ts', `'orca.exe'`, `'${slug}.exe'`),
   at('native/windows-cli-launcher/src/main.rs', 'base.join("orca")', `base.join("${slug}")`),
@@ -384,6 +385,11 @@ export const OFFICIAL_FOLDER_EXCEPTIONS = [
     file: 'external-palette-watcher.ts',
     code: [`join(configHome, 'orca', 'theme.toml')`],
     reason: 'A theme the user writes by hand; it is only read, so both apps may show it.'
+  },
+  {
+    file: 'official-orca.ts',
+    code: [`const OFFICIAL_NAME = 'orca'`, `OFFICIAL_NAME, 'workspaces'`],
+    reason: "Tells official Orca's workspaces apart from this app's own, so they are left alone."
   },
   {
     file: 'settings-file-path.ts',
