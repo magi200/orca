@@ -40,7 +40,7 @@ export function getDefaultCreateProjectParent(homeDir: string): string {
   if (!trimmedHomeDir) {
     return ''
   }
-  return joinCreateProjectPath(joinCreateProjectPath(trimmedHomeDir, 'orca'), 'projects')
+  return joinCreateProjectPath(joinCreateProjectPath(trimmedHomeDir, 'orcavip'), 'projects')
 }
 
 export function getCreateProjectDefaultParentAutoFill({
@@ -95,7 +95,7 @@ export function formatCreateProjectParentSummary({
     !isRemoteHost &&
     isHomeProjectsFallback(trimmedParent)
   ) {
-    return '~/orca/projects'
+    return '~/orcavip/projects'
   }
   return trimmedParent
 }

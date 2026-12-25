@@ -26,11 +26,11 @@ const oneOf =
 /**
  * The settings that live in settings.json. Everything else stays in the profile database.
  *
- * A key missing from the file means Orca's default, so do not list a setting that:
+ * A key missing from the file means OrcaVIP's default, so do not list a setting that:
  * - names a path, command, environment variable, account, permission or secret (dotfiles are public,
  *   and whoever controls the file must not be able to run code);
  * - starts differently for new and existing profiles (NEW_PROFILE_COHORT_SEEDS);
- * - Orca itself changes (such as a last-used choice), or that changes a setting not listed here.
+ * - OrcaVIP itself changes (such as a last-used choice), or that changes a setting not listed here.
  */
 const PORTABLE_SETTING_CHECKS = {
   // Appearance

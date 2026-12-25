@@ -55,7 +55,7 @@ describe('Remaining settings search keywords and gates across locales', () => {
       'verschachteln'
     )
     expect(getGeneralWorkspaceSettingKeywords(GENERAL_SETTING_ANCHORS.worktrees)).toContain(
-      'Nicht-Orca'
+      'Nicht-OrcaVIP'
     )
     expect(getGeneralWorkspaceSettingKeywords(GENERAL_SETTING_ANCHORS.worktrees)).toContain(
       'Anzeigen'
@@ -84,7 +84,7 @@ describe('Remaining settings search keywords and gates across locales', () => {
     await setRendererUiLanguage('ja')
 
     expect(matchesSettingsSearch('ネスト', getGeneralPaneSearchEntries())).toBe(true)
-    expect(matchesSettingsSearch('Orca 以外', getGeneralPaneSearchEntries())).toBe(true)
+    expect(matchesSettingsSearch('OrcaVIP 以外', getGeneralPaneSearchEntries())).toBe(true)
     expect(matchesSettingsSearch('サプライチェーン', [getUpdateDelaySearchEntry()])).toBe(true)
     expect(matchesSettingsSearch('延期', [getUpdateDelaySearchEntry()])).toBe(true)
     expect(matchesSettingsSearch('すべて更新', [getRemoteServerUpdatesSearchEntry()])).toBe(true)
