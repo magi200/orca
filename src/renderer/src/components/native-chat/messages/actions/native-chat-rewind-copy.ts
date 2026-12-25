@@ -1,10 +1,10 @@
 import { translate } from '@/i18n/i18n'
 import { nativeChatRewindOutcomeUnknownCopy } from './native-chat-rewind-outcome-unknown-copy'
-import type {
-  AgentSessionRewindCheckpointUnavailableReason,
-  AgentSessionRewindPartlyRestored
-} from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
-import type { AgentSessionRewindNotice } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
+import type { AgentSessionRewindCheckpointUnavailableReason } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
+import {
+  agentSessionRewindReasonNotice,
+  type AgentSessionRewindNotice
+} from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 
 const copy = {
   unsupported: () =>
@@ -47,7 +47,7 @@ const copy = {
   refused: () =>
     translate(
       'components.native-chat.rewind.refused',
-      "OrcaVIP couldn't go back to this message. Check the conversation before continuing."
+      "Orca couldn't go back to this message. Check the conversation before continuing."
     ),
   unavailable: () =>
     translate(
@@ -57,7 +57,7 @@ const copy = {
   'returned-unknown': () =>
     translate(
       'components.native-chat.rewind.outcomeUnknownReturned',
-      "OrcaVIP couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and OrcaVIP checks the conversation before your next message is sent."
+      "Orca couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Orca checks the conversation before your next message is sent."
     ),
   timeout: () =>
     translate(
@@ -74,16 +74,6 @@ const copy = {
       'components.native-chat.rewind.checkpointUnavailable',
       'The file snapshot for this message is no longer available. Nothing was changed.'
     ),
-  'folder-changed': () =>
-    translate(
-      'components.native-chat.rewind.folderChanged',
-      "OrcaVIP can't confirm this drive letter still leads to the folder the snapshot was taken in. Nothing was changed."
-    ),
-  'folder-unverified': () =>
-    translate(
-      'components.native-chat.rewind.folderUnverified',
-      "OrcaVIP couldn't check where this drive leads. Nothing was changed. Try again. If this keeps happening, restart or update OrcaVIP."
-    ),
   'workspace-busy': () =>
     translate(
       'components.native-chat.rewind.workspaceBusy',
@@ -97,31 +87,26 @@ const copy = {
   'file-restore-failed': () =>
     translate(
       'components.native-chat.rewind.fileRestoreFailed',
-      'OrcaVIP could not restore the workspace files for this message. Nothing was changed.'
+      'Orca could not restore the workspace files for this message. Nothing was changed.'
     ),
   'files-restore-failed-after-rewind': () =>
     translate(
       'components.native-chat.rewind.filesRestoreFailedAfterRewind',
       'Chat was rewound, but workspace files could not be restored. File changes on disk were kept.'
     ),
-  'files-restore-partial-after-rewind': (left) =>
-    left
-      ? translate(
-          'components.native-chat.rewind.filesPartlyRestored',
-          'Chat was rewound, but the files in {{folder}} may be only partly restored. A backup of your previous files was kept in {{backupDir}}.',
-          left
-        )
-      : translate(
-          'components.native-chat.rewind.filesRestorePartialAfterRewind',
-          'Chat was rewound, but workspace file restore and rollback did not finish cleanly. A backup of your previous files was kept on disk.'
-        )
-} satisfies Record<AgentSessionRewindNotice, (left?: AgentSessionRewindPartlyRestored) => string>
+  'files-restore-partial-after-rewind': () =>
+    translate(
+      'components.native-chat.rewind.filesRestorePartialAfterRewind',
+      'Chat was rewound, but workspace file restore and rollback did not finish cleanly. A backup of your previous files was kept on disk.'
+    )
+} satisfies Record<AgentSessionRewindNotice, () => string>
 
-export function sayNativeChatRewind(
-  notice: AgentSessionRewindNotice,
-  left?: AgentSessionRewindPartlyRestored
-): string {
-  return copy[notice](left)
+export function sayNativeChatRewind(notice: AgentSessionRewindNotice): string {
+  return copy[notice]()
+}
+
+export function nativeChatRewindReasonCopy(reason: string | undefined): string {
+  return copy[agentSessionRewindReasonNotice(reason)]()
 }
 
 export function sayNativeChatRewindCheckpointUnavailable(
@@ -132,16 +117,6 @@ export function sayNativeChatRewindCheckpointUnavailable(
       return translate(
         'components.native-chat.rewind.unavailableNonGit',
         'This folder is not a Git repository.'
-      )
-    case 'folder-changed':
-      return translate(
-        'components.native-chat.rewind.unavailableFolderChanged',
-        "OrcaVIP can't confirm this drive letter still leads to the folder the snapshot was taken in."
-      )
-    case 'folder-unverified':
-      return translate(
-        'components.native-chat.rewind.unavailableFolderUnverified',
-        "OrcaVIP couldn't check where this drive leads. Try again. If this keeps happening, restart or update OrcaVIP."
       )
     case 'workspace-busy':
       return translate(

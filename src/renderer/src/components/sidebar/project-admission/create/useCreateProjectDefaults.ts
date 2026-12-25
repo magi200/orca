@@ -260,7 +260,7 @@ export function useCreateProjectDefaults({
     const gen = ++createGitProbeGenRef.current
     setCreateGitAvailability('checking')
     const probe = runtimeEnvironmentId
-      ? callRuntimeRpc(
+      ? callRuntimeRpc<{ available: boolean }>(
           { kind: 'environment', environmentId: runtimeEnvironmentId },
           'repo.gitAvailable',
           undefined,

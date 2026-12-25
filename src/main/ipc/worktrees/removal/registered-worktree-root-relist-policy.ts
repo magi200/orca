@@ -2,7 +2,6 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import { resolveLocalProjectRuntimesForRepos } from '../../../workspaces/execution-host/local-project-runtime-resolution'
 import type { RegisteredWorktreeRootStore as RootStore } from './registered-worktree-root-store'
 import { getWorktreeMirrorDistroForRuntime } from '../../../workspaces/execution-host/project-runtime-git-options'
-import { isWslMovedGitProject } from '../../../workspaces/catalog/wsl-moved-project-worktrees'
 import type { RegisteredOwner } from './registered-worktree-root-owner'
 
 /** The owner fields the policy reads; `undefined` means no owner record yet. */
@@ -18,8 +17,8 @@ export function shouldRelistOwner(owner: RelistCandidate, onlyDirty: boolean): b
   return owner.dirty || owner.listed == null || owner.recovered.size > 0
 }
 
-/** Detect runtime Git changes and projects moved to or from a WSL host; keep repair-pending owners on their last real listing rather than revoking WSL-only roots. */
-export function findOwnersListedThroughAnotherSource(
+/** Detect runtime Git changes; keep repair-pending owners on their last real listing rather than revoking WSL-only roots. */
+export function findOwnersListedThroughAnotherGit(
   store: RootStore,
   repos: ReadonlyMap<string, Repo>,
   owners: ReadonlyMap<string, RegisteredOwner>
@@ -29,9 +28,8 @@ export function findOwnersListedThroughAnotherSource(
     const owner = owners.get(key)
     const runtime = runtimes.get(repo.id)
     return owner?.listed &&
-      (owner.listedFromSaved !== isWslMovedGitProject(repo) ||
-        (runtime?.status !== 'repair-required' &&
-          owner.listedWslDistro !== getWorktreeMirrorDistroForRuntime(runtime)))
+      runtime?.status !== 'repair-required' &&
+      owner.listedWslDistro !== getWorktreeMirrorDistroForRuntime(runtime)
       ? [owner]
       : []
   })

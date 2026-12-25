@@ -13,7 +13,6 @@ import {
 } from './coordinator-stale-base-flag'
 import { isAgentPromptStalledError } from '../../../terminal/input/agent-prompt-submission-verification'
 import { takesNewWork } from '../../db/worker-terminal/worker-terminal-transfer'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 /** `dispatched-unobserved`: the preamble landed but the worker's turn start was never observed. */
 export type TaskDispatchResult = 'dispatched' | 'dispatched-unobserved' | 'stale-base-refused'
@@ -102,7 +101,7 @@ export async function dispatchTaskToWorker(params: {
   })
 
   // Dev workers need orca-dev to reach the dev socket.
-  const devMode = process.env.ORCAVIP_USER_DATA_PATH?.includes('orca-dev')
+  const devMode = process.env.ORCA_USER_DATA_PATH?.includes('orca-dev')
   const cliTarget = runtime.getTerminalOrchestrationCliTarget?.(targetHandle)
   const preamble = buildDispatchPreamble({
     taskId: task.id,
@@ -165,7 +164,7 @@ export async function dispatchTaskToWorker(params: {
       )
       return 'dispatched-unobserved'
     }
-    const updated = db.failDispatch(dispatch.id, errorMessage(err))
+    const updated = db.failDispatch(dispatch.id, err instanceof Error ? err.message : String(err))
     if (updated?.status === 'circuit_broken') {
       params.onCircuitBroken(task.id)
     }

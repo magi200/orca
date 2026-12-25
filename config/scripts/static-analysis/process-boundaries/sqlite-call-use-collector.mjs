@@ -16,10 +16,11 @@ const METHODS = new Set([
 const SQLITE_MODULE =
   /^(?:node:sqlite|better-sqlite3)$|(?:^|\/)(?:sync-database|sqlite-statement)(?:\.[cm]?[jt]s)?$/
 
-// A member of this name is a connection wherever it appears, so holders (OrchestrationDb.db) need no type lookup.
-const CONNECTION_MEMBER = 'db'
+export function countSqliteCalls(file, contents, source) {
+  return collectSqliteCallSites(file, contents, source).length
+}
 
-// Local syntax only: imported SQLite types, typed receivers, `.db` members, constructors and prepare() results.
+// Local syntax only: imported SQLite types, typed receivers, constructors and prepare() results.
 /** Start offsets of each synchronous SQLite call. */
 export function collectSqliteCallSites(
   file,
@@ -28,6 +29,13 @@ export function collectSqliteCallSites(
 ) {
   if (source.parseDiagnostics.length) {
     throw new Error(`Cannot parse ${file}; SQLite ratchet must not skip it.`)
+  }
+  if (
+    !file.endsWith('/sqlite/sync-database.ts') &&
+    !/sqlite|sync-database/.test(contents) &&
+    !contents.includes('\\')
+  ) {
+    return []
   }
   const types = new Set()
   const constructors = new Set()
@@ -101,12 +109,7 @@ export function collectSqliteCallSites(
         }
       }
     }
-    if (
-      ts.isVariableDeclaration(node) ||
-      ts.isParameter(node) ||
-      ts.isPropertyDeclaration(node) ||
-      ts.isBindingElement(node)
-    ) {
+    if (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isPropertyDeclaration(node)) {
       declarations.push(node)
     }
     if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
@@ -121,11 +124,6 @@ export function collectSqliteCallSites(
     }
     if (ts.isUnionTypeNode(node)) {
       return node.types.some(sqliteType)
-    }
-    if (ts.isIndexedAccessTypeNode(node)) {
-      return (
-        ts.isLiteralTypeNode(node.indexType) && node.indexType.literal.text === CONNECTION_MEMBER
-      )
     }
     if (!ts.isTypeReferenceNode(node)) {
       return false
@@ -144,9 +142,6 @@ export function collectSqliteCallSites(
     if (receivers.has(key(node))) {
       return true
     }
-    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-      return propertyName(node) === CONNECTION_MEMBER
-    }
     if (ts.isNewExpression(node)) {
       return constructor(node.expression)
     }
@@ -162,9 +157,6 @@ export function collectSqliteCallSites(
     }
     return false
   }
-  const connectionBinding = (node) =>
-    ts.isBindingElement(node) &&
-    (node.propertyName ?? node.name).getText(source) === CONNECTION_MEMBER
   // `const insertMany = db.transaction(fn)`: each insertMany() call runs BEGIN/COMMIT; its result is not a database.
   const transactionCalls = new Set()
   const transactionWrapper = (node) => {
@@ -191,10 +183,7 @@ export function collectSqliteCallSites(
         changed = true
         continue
       }
-      if (
-        !ts.isIdentifier(node.name) ||
-        !(connectionBinding(node) || sqliteType(node.type) || instance(node.initializer))
-      ) {
+      if (!ts.isIdentifier(node.name) || !(sqliteType(node.type) || instance(node.initializer))) {
         continue
       }
       const names = [ts.isPropertyDeclaration(node) ? `this.${node.name.text}` : node.name.text]

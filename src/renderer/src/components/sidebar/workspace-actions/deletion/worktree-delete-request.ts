@@ -37,14 +37,6 @@ export type WorktreeDeleteWithToastOptions = {
   assertBeforeDispatch?: () => void
 }
 
-/** False only on proof of a replacement: rows can gain an instance id after discovery or migration. */
-export function isSameWorktreeInstance(
-  current: string | undefined,
-  expected: string | undefined
-): boolean {
-  return !current || !expected || current === expected
-}
-
 /** The workspaces that this app did not make; the question has to say so before they may go. */
 export function otherAppWorkspaces<T extends Parameters<typeof maySuggestRemoval>[0]>(
   targets: readonly T[]

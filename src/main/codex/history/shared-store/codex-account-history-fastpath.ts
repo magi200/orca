@@ -31,7 +31,7 @@ export const STORE_DIRECTORIES = ['sessions', 'archived_sessions', 'rollout-migr
 
 // Local logs and scratch; per-home process endpoints (a linked daemon socket would attach an
 // account to the ~/.codex login's daemon); state keyed to the home's own path (encrypted secrets
-// whose keyring passphrase is named from CODEX_HOME, the Windows sandbox setup); resources OrcaVIP
+// whose keyring passphrase is named from CODEX_HOME, the Windows sandbox setup); resources Orca
 // links or copies itself, including the home's own bundled marketplaces inside `.tmp`.
 const PRIVATE_DIRECTORIES = new Set([
   'log',
@@ -63,7 +63,7 @@ export function isSharedDirectoryName(name: string): boolean {
   return (
     !PRIVATE_DIRECTORIES.has(name) &&
     !isMemoryDirectoryName(name) &&
-    !name.startsWith('.orcavip') &&
+    !name.startsWith('.orca') &&
     !name.endsWith(MERGE_PENDING_SUFFIX)
   )
 }
@@ -191,8 +191,7 @@ export async function isCodexAccountHistoryCleanlyLinked(
 
   const linked = await Promise.all(
     [...directoriesToCheck].map((name) =>
-      // A link this process can't follow is left to the full pass.
-      isLinkedDirectory(join(args.accountHome, name), join(args.storeHome, name)).catch(() => false)
+      isLinkedDirectory(join(args.accountHome, name), join(args.storeHome, name))
     )
   )
   if (!linked.every(Boolean)) {

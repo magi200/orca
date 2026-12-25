@@ -27,7 +27,7 @@ import {
   AgentIdentityWorkerClient,
   type AgentIdentityClient
 } from '../identity/agent-identity-worker-client'
-import { AgentHookServerPaneExit } from './server-pane-exit'
+import { AgentHookServerStatusQueries } from './server-status-queries'
 import { structuredStatusLegacyEvent } from './server-structured-status-row'
 
 type SleepingAgentSighting = Pick<
@@ -44,12 +44,12 @@ export type TerminalAgentTranscriptSource = {
 }
 
 /** Terminal agent ids are named when a row is admitted, so walks and publications only copy them. */
-export abstract class AgentHookServerAgentIdentities extends AgentHookServerPaneExit {
+export abstract class AgentHookServerAgentIdentities extends AgentHookServerStatusQueries {
   private identityPath: { from: string | null; path: string | null } = { from: null, path: null }
   protected readonly agentIdentities = new PaneAgentIdentities(
     // Read on every admission, so derived once per status path.
     () => {
-      const from = this.statusPersistence.filePath
+      const from = this.lastStatusFilePath
       if (from !== this.identityPath.from) {
         this.identityPath = { from, path: from ? agentIdentityDatabasePath(from) : null }
       }
@@ -62,7 +62,7 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerPane
   /** The status path names the identity store, so each change ends or starts its authority
    *  here, outside any admission. */
   protected setStatusFilePath(path: string | null): void {
-    this.statusPersistence.filePath = path
+    this.lastStatusFilePath = path
     this.agentIdentities.syncAuthority()
   }
 
@@ -89,8 +89,8 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerPane
     const projections: EnrichedAgentHookEventPayload[] = []
     for (const { place, paneKey, canonicalSubject, identity } of settled) {
       if (canonicalSubject) {
-        const subject = this.canonicalStatus.subjectsByPane.get(paneKey)?.get(canonicalSubject)
-        const status = subject && this.canonicalStatus.store.getParent(subject)?.status
+        const subject = this.canonicalSubjectsByPane.get(paneKey)?.get(canonicalSubject)
+        const status = subject && this.canonicalStatusStore.getParent(subject)?.status
         if (status) {
           projections.push({ ...structuredStatusLegacyEvent(status), agentIdentity: identity })
         }
@@ -173,13 +173,13 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerPane
     const places: { paneKey: string; worktreeId?: string }[] = []
     for (const place of this.agentIdentities.placesOf(id)) {
       // Canonical rows are never hydrated; a legacy row counts only once this runtime observed it,
-      // since a saved status (even Done) cannot prove its process survived OrcaVIP being closed.
+      // since a saved status (even Done) cannot prove its process survived Orca being closed.
       // A sleeping row needs no such proof: it claims only a finished agent in a placed pane.
       const subject = place.canonical
-        ? this.canonicalStatus.subjectsByPane.get(place.paneKey)?.get(place.key)
+        ? this.canonicalSubjectsByPane.get(place.paneKey)?.get(place.key)
         : undefined
       const row = place.canonical
-        ? subject && this.canonicalStatus.store.getParent(subject)?.status
+        ? subject && this.canonicalStatusStore.getParent(subject)?.status
         : this.state.lastStatusByPaneKey.get(place.key)
       const observed = place.canonical || this.runtimeObservedStatusPaneKeys.has(place.key)
       const ended = row && 'agentPresence' in row && row.agentPresence?.ended === true
@@ -204,7 +204,7 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerPane
     return this.agentIdentities.isTerminalIdentity(id)
   }
 
-  /** OrcaVIP ids this host linked to a provider's own session id; unavailable when this identity
+  /** Orca ids this host linked to a provider's own session id; unavailable when this identity
    *  file can't answer that by index; undefined when the store cannot answer now. */
   async terminalAgentIdsOfProviderSession(
     providerSessionId: string
@@ -272,9 +272,9 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerPane
     let best: { key: AgentProviderKey; row: EnrichedAgentHookEventPayload } | null = null
     for (const place of this.agentIdentities.placesOf(id)) {
       const subject = place.canonical
-        ? this.canonicalStatus.subjectsByPane.get(place.paneKey)?.get(place.key)
+        ? this.canonicalSubjectsByPane.get(place.paneKey)?.get(place.key)
         : undefined
-      const status = subject && this.canonicalStatus.store.getParent(subject)?.status
+      const status = subject && this.canonicalStatusStore.getParent(subject)?.status
       const row = place.canonical
         ? status && structuredStatusLegacyEvent(status)
         : // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Main admits enriched legacy rows; the shared view declares their base event type.
@@ -332,12 +332,12 @@ export abstract class AgentHookServerAgentIdentities extends AgentHookServerPane
     paneKey: string,
     readSleeping: () => SleepingAgentSighting | undefined
   ): { sighting: ProviderSessionSighting; id?: OrcaSessionId } | null {
-    const resolved = this.paneKeyAliases.resolve(paneKey)
+    const resolved = this.resolvePaneKeyAlias(paneKey)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Main admits enriched legacy rows; the shared view declares their base event type.
     const legacy = this.state.lastStatusByPaneKey.get(resolved) as
       | EnrichedAgentHookEventPayload
       | undefined
-    const live = legacy ?? this.tmuxStatus.selectedStatus(resolved)
+    const live = legacy ?? this.getTmuxSelectedStatus(resolved)
     if (live && live.restoredUnconfirmed !== true) {
       return live.structuredHost
         ? null

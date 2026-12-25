@@ -174,7 +174,7 @@ export const GitForkSync = lazyZodSchema(() =>
       repo: z.string().trim().min(1),
       host: z.string().trim().optional()
     }),
-    // Safe-auto sync no user asked for: refused on a stopped WSL distro instead of starting it.
+    // Safe-auto sync no user asked for: refused on a stopped WSL distro instead of starting it (E9).
     background: z.boolean().optional()
   })
 )

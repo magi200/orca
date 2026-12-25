@@ -40,7 +40,7 @@ describe('Hermes YAML document edits', () => {
     expect(parse(enabled)).toEqual({
       ...parse(initial),
       plugins: {
-        enabled: ['zeta', 'alpha', 'alpha', 'orcavip-status'],
+        enabled: ['zeta', 'alpha', 'alpha', 'orca-status'],
         disabled: ['blocked'],
         custom: 'off'
       }
@@ -62,6 +62,13 @@ describe('Hermes YAML document edits', () => {
         expect(output.replaceAll('\r\n', '')).not.toContain('\n')
       }
     }
+  })
+
+  it.each([
+    '# existing\r\nplugins:\r\n  enabled: [zeta, orca-status, alpha, alpha]\r\n',
+    'plugins: &plugins\n  enabled: [orca-status]\nother: *plugins\n'
+  ])('returns exact bytes for a semantic no-op', (input) => {
+    expect(updateConfigContent(input, enablePlugin)).toEqual({ content: input })
   })
 
   it.each([
@@ -107,7 +114,7 @@ describe('Hermes YAML document edits', () => {
       plugins: { ...parsed.plugins, enabled },
       terminal: { ...parsed.terminal, client_env_passthrough: passthrough }
     })
-    expect(parse(output)).toEqual(withLists(['orcavip-status'], HERMES_CLIENT_ENV_PASSTHROUGH))
+    expect(parse(output)).toEqual(withLists(['orca-status'], HERMES_CLIENT_ENV_PASSTHROUGH))
     for (const comment of input.match(/#[^\r\n]*/g) ?? []) {
       expect(output).toContain(comment)
     }
@@ -118,6 +125,37 @@ describe('Hermes YAML document edits', () => {
     const removed = updateConfigContent(output, removeOrcaStatusConfig).content ?? ''
     expect(parse(removed)).toEqual(withLists([], []))
   })
+
+  it('adds the passthrough beside an anchored terminal setting', () => {
+    const input =
+      'terminal:\n  docker_env: &env {A: "1"}\n  backend: local\nshared_env: *env\nplugins:\n  enabled: [other]\n'
+    const output = updateConfigContent(input, installOrcaStatusConfig).content ?? ''
+    expect(parse(output)).toMatchObject({
+      terminal: { docker_env: { A: '1' }, backend: 'local' },
+      shared_env: { A: '1' }
+    })
+    expect(parse(output).terminal.client_env_passthrough).toContain('ORCA_AGENT_PANE')
+    expect(output).toContain('docker_env: &env {A: "1"}')
+    expect(output).toContain('shared_env: *env')
+  })
+
+  it.each(['\n', '\r\n'])(
+    'leaves unrelated source bytes intact with unusual indentation (%j)',
+    (eol) => {
+      const prefix =
+        'model:    "001" # spacing\nprompt: >-\n    First\n    Second\n\n# plugins\nplugins:\n    custom: |-\n        Unrelated\n        text\n'.replaceAll(
+          '\n',
+          eol
+        )
+      const input = `${prefix}    enabled: [other] # choices${eol}# ending${eol}`
+      const installed = updateConfigContent(input, enablePlugin).content ?? ''
+      expect(installed.startsWith(prefix)).toBe(true)
+      expect(installed.endsWith(`# ending${eol}`)).toBe(true)
+      const removed = updateConfigContent(installed, disablePlugin).content ?? ''
+      expect(removed.startsWith(prefix)).toBe(true)
+      expect(parse(removed)).toEqual(parse(input))
+    }
+  )
 
   it.each([
     'model: "001"',
@@ -133,7 +171,7 @@ describe('Hermes YAML document edits', () => {
     const parsed = parse(input)
     expect(parse(output)).toEqual({
       ...parsed,
-      plugins: { ...parsed.plugins, enabled: ['orcavip-status'] }
+      plugins: { ...parsed.plugins, enabled: ['orca-status'] }
     })
     for (const comment of input.match(/#[^\r\n]*/g) ?? []) {
       expect(output).toContain(comment)
@@ -142,4 +180,20 @@ describe('Hermes YAML document edits', () => {
       expect(output).toContain('custom: >-\n        First\n        Second\n')
     }
   })
+
+  it.each([
+    [
+      'plugins:\r\n  enabled:\r\n    - other\r\n    # - spare\r\n\r\n\r\nmodel: x\r\n',
+      'plugins:\r\n  enabled:\r\n    - other\r\n    - orca-status\r\n    # - spare\r\n\r\n\r\nmodel: x\r\n'
+    ],
+    [
+      '---\r\n# a\r\n\r\n# b\r\n',
+      '---\r\nplugins:\r\n  enabled:\r\n    - orca-status\r\n# a\r\n\r\n# b\r\n'
+    ]
+  ])(
+    'keeps a CRLF edit free of stray carriage returns when comments follow (%j)',
+    (initial, expected) => {
+      expect(updateConfigContent(initial, enablePlugin).content).toBe(expected)
+    }
+  )
 })

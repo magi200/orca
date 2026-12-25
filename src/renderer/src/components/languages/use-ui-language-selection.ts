@@ -96,11 +96,13 @@ export function useUiLanguageSelection({
     )
     setError(null)
     try {
-      if ((await restorePreviousUiLanguage(() => mounted.current)) && onboarding) {
-        track('onboarding_language_changed', {
-          ...onboardingLanguageMetadata(),
-          selected_language: useAppStore.getState().settings?.uiLanguage ?? 'en'
-        })
+      if (await restorePreviousUiLanguage(() => mounted.current)) {
+        if (onboarding) {
+          track('onboarding_language_changed', {
+            ...onboardingLanguageMetadata(),
+            selected_language: useAppStore.getState().settings?.uiLanguage ?? 'en'
+          })
+        }
       }
     } catch {
       if (mounted.current) {

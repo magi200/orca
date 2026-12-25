@@ -1,4 +1,3 @@
-import { refreshGitBashBeforeCreate } from '@/lib/workspace/creation/setup/refresh-git-bash-before-create'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -16,12 +15,11 @@ import { WORKTREE_CREATE_EXACT_NAME_RUNTIME_CAPABILITY } from '../../../../../sh
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 const SETUP_DECISION_REQUIRED = 'Setup decision required for this repository'
 
 const pendingCreates = new Set<string>()
-const pendingListeners = createListenerSet()
+const pendingListeners = new Set<() => void>()
 let pendingVersion = 0
 
 function pendingKey(folderWorkspace: FolderWorkspace, repo: Repo): string {
@@ -35,10 +33,13 @@ function setPending(key: string, pending: boolean): void {
     pendingCreates.delete(key)
   }
   pendingVersion += 1
-  pendingListeners.notify()
+  pendingListeners.forEach((listener) => listener())
 }
 
-export const subscribeFolderRepoCreates = pendingListeners.subscribe
+export function subscribeFolderRepoCreates(listener: () => void): () => void {
+  pendingListeners.add(listener)
+  return () => pendingListeners.delete(listener)
+}
 
 export function getFolderRepoCreatesVersion(): number {
   return pendingVersion
@@ -62,7 +63,6 @@ export async function createFolderRepoWorktree(
     return
   }
   setPending(key, true)
-  refreshGitBashBeforeCreate()
   try {
     await createWhileStillInFolder(folderWorkspace, repo)
   } finally {
@@ -122,17 +122,38 @@ async function createWhileStillInFolder(
     return
   }
   try {
-    await store.createWorktree({
-      repoId: repo.id,
+    await store.createWorktree(
+      repo.id,
       name,
-      setupDecision: confirmedSetup.setupDecision,
-      telemetrySource: 'sidebar',
-      options: {
+      undefined,
+      confirmedSetup.setupDecision,
+      undefined,
+      'sidebar',
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      {
         executionHostId: hostId,
         branchIntent: 'create-exact',
         ...pickApprovedSetupHashes(confirmedSetup)
       }
-    })
+    )
     toast.success(
       translate(
         'auto.components.rightSidebar.FolderWorkspaceEmptyState.created',

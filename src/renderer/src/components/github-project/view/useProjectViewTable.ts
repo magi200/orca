@@ -111,10 +111,8 @@ export function useProjectViewTable(
     sourceTarget
   )
 
-  // A failed load also writes to the cache, so depending on the cache itself would refetch forever.
-  const hasCachedTable = Boolean(currentCacheKey && projectViewCache[currentCacheKey]?.data)
   useEffect(() => {
-    if (!activeProject || !viewId || !currentCacheKey || hasCachedTable) {
+    if (!activeProject || !viewId || !currentCacheKey || projectViewCache[currentCacheKey]?.data) {
       return
     }
     void doFetch(
@@ -128,7 +126,7 @@ export function useProjectViewTable(
       false,
       currentAppliedOverride
     )
-  }, [activeProject, currentAppliedOverride, currentCacheKey, doFetch, hasCachedTable, viewId])
+  }, [activeProject, currentAppliedOverride, currentCacheKey, doFetch, projectViewCache, viewId])
 
   useEffect(() => {
     if (!activeProject) {

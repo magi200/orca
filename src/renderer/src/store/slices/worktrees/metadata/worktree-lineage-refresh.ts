@@ -1,5 +1,5 @@
-import type { WorktreeWithLineage } from '../../../../../../shared/rpc-contract/workspaces/worktree-rpc-results'
-import type { AppState, AppStoreSet } from '../../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../../types'
 import type {
   WorkspaceLineage,
   WorktreeLineage
@@ -35,7 +35,8 @@ import {
 } from './local-worktree-lineage-refresh'
 import type {
   BackgroundRuntimeRefreshOptions,
-  WorktreeLineageUpdateResult
+  WorktreeLineageUpdateResult,
+  WorktreeWithLineage
 } from '../listing/worktree-slice-types'
 
 /** Per-row baseline the reply is merged against, so any local write since then outranks it. */
@@ -84,7 +85,7 @@ export async function setWorktreeLineageForRuntime(
       ...(await window.api.worktrees.updateLineage({ worktreeId, ...args }))
     }
   }
-  const result = await callRuntimeRpc(
+  const result = await callRuntimeRpc<{ worktree: WorktreeWithLineage }>(
     target,
     'worktree.set',
     {
@@ -161,7 +162,7 @@ export function projectLocalWorktreeLineageUpdate(
 }
 
 export function applyWorktreeLineageUpdate(
-  set: AppStoreSet,
+  set: Parameters<StateCreator<AppState>>[0],
   worktreeId: string,
   result: WorktreeLineageUpdateResult
 ): void {
@@ -199,7 +200,7 @@ export function applyWorktreeLineageUpdate(
 }
 
 export function applyHostLineageRefresh(
-  set: AppStoreSet,
+  set: Parameters<StateCreator<AppState>>[0],
   hostId: ExecutionHostId,
   lineage: HostLineageList,
   lineageAtRequestStart?: LineageAtRequestStart,
@@ -232,7 +233,7 @@ export function applyHostLineageRefresh(
 
 export async function refreshWorktreeLineageForTarget(
   target: RuntimeClientTarget,
-  set: AppStoreSet,
+  set: Parameters<StateCreator<AppState>>[0],
   getState: () => LineageRefreshState,
   options: BackgroundRuntimeRefreshOptions = {}
 ): Promise<void> {

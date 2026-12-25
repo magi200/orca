@@ -24,7 +24,6 @@ import {
   refreshWslBridgeDistroRegistry,
   useWslBridgeDistroRegistry
 } from '@/components/wsl-move/wsl-bridge-distro-registry'
-import { wslMoveSeeWhyNotLabel } from '@/components/wsl-move/wsl-move-scope-refusal-copy'
 import {
   wslBridgeOfflineNextStep,
   type WslBridgeOfflineNextStep
@@ -46,16 +45,13 @@ export function WslBridgeOfflineIndicator({
   distro,
   why,
   only,
-  cannotMove,
   drive,
   onRemove
 }: {
   distro: string
   why: (step: WslBridgeOfflineNextStep) => string
   only: () => WslMoveRowRef | readonly WslMoveRowRef[]
-  /** The move would refuse it as it is. */
-  cannotMove?: boolean
-  /** A Windows drive seen through WSL; `drivePath` null when it has none OrcaVIP can open. */
+  /** A Windows drive seen through WSL; `drivePath` null when it has none Orca can open. */
   drive?: { drivePath: string | null; onConvert: () => void } | null
   onRemove: () => void
 }): React.JSX.Element {
@@ -68,8 +64,7 @@ export function WslBridgeOfflineIndicator({
     drive: !!drive,
     registry,
     settingOn,
-    acceptsNewWork,
-    cannotMove
+    acceptsNewWork
   })
   const step = next === 'drivePath' && !drive?.drivePath ? 'noDrivePath' : next
   const title = drive
@@ -101,7 +96,7 @@ export function WslBridgeOfflineIndicator({
               <div className="text-xs font-normal text-muted-foreground">
                 {t(
                   'wslMove.offline.wayBack',
-                  'To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart OrcaVIP.'
+                  'To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart Orca.'
                 )}
               </div>
             ) : null}
@@ -129,13 +124,11 @@ export function WslBridgeOfflineIndicator({
           </>
         ) : step === 'restart' ? (
           <DropdownMenuItem onSelect={() => restartOrcaFromUi(t)}>
-            {t('wslMove.offline.restart', 'Restart OrcaVIP')}
+            {t('wslMove.offline.restart', 'Restart Orca')}
           </DropdownMenuItem>
-        ) : step === 'move' || step === 'cannotMove' ? (
+        ) : step === 'move' ? (
           <DropdownMenuItem onSelect={() => void moveWslBridgeDistro(distro, only())}>
-            {step === 'move'
-              ? t('wslMove.offline.move', 'Move to {{distro}} host…', { distro })
-              : wslMoveSeeWhyNotLabel(t)}
+            {t('wslMove.offline.move', 'Move to {{distro}} host…', { distro })}
           </DropdownMenuItem>
         ) : step === 'drivePath' && drive?.drivePath ? (
           <DropdownMenuItem onSelect={drive.onConvert}>
@@ -150,7 +143,7 @@ export function WslBridgeOfflineIndicator({
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem variant="destructive" onSelect={onRemove}>
-          {t('wslMove.offline.remove', 'Remove from OrcaVIP…')}
+          {t('wslMove.offline.remove', 'Remove from Orca…')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

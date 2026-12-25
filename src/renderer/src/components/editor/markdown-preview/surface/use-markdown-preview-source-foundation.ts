@@ -30,7 +30,6 @@ import {
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { appStoreActions } from '@/store/actions'
-import { createProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
 
 export function useMarkdownPreviewSourceFoundation({
   content,
@@ -60,7 +59,6 @@ export function useMarkdownPreviewSourceFoundation({
     input.select()
   }, [])
   const matchesRef = useRef<Range[]>([])
-  const [scrollMarks] = useState(createProgrammaticScrollMarks)
   const searchInstanceRef = useRef<MarkdownPreviewSearchInstance>({})
   const lastAppliedInitialAnchorRef = useRef<string | null>(null)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
@@ -224,7 +222,6 @@ export function useMarkdownPreviewSourceFoundation({
     inputRef,
     setSearchInputElement,
     matchesRef,
-    scrollMarks,
     searchInstanceRef,
     lastAppliedInitialAnchorRef,
     isSearchOpen,
@@ -266,3 +263,5 @@ export function useMarkdownPreviewSourceFoundation({
     resolvedSourceRuntimeEnvironmentId
   }
 }
+
+export type MarkdownPreviewSourceFoundation = ReturnType<typeof useMarkdownPreviewSourceFoundation>

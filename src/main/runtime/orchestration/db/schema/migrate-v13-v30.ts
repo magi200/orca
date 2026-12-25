@@ -1,9 +1,3 @@
-import { hasColumn, createMailboxDeliveryIndexesIfPossible } from './schema-column-probes'
-import {
-  migrateLegacyContractStorage,
-  migrateLegacySchedulerLossProvenance
-} from './migrate-legacy-contract-storage'
-import { backfillLegacyQuestionThreads } from './backfill-legacy-question-threads'
 import { migrateMutationReceiptCapacity } from '../mutation-receipts/mutation-receipt-capacity'
 import {
   DISPATCH_PANE_KEY_MATCH_SUFFIX_SQL,
@@ -12,16 +6,12 @@ import {
 import type { OrchestrationDb } from '../orchestration-db'
 import { potentiallyLiveRemoteAttachmentSql } from '../federation/remote-attachment-liveness'
 
-export function applySchemaMigrationsV13ToV30(
-  orchestration: OrchestrationDb,
-  current: number
-): void {
-  const { db } = orchestration
-  if (current < 13 && !hasColumn(db, 'worker_dispatches', 'runtime_epoch')) {
-    db.exec('ALTER TABLE worker_dispatches ADD COLUMN runtime_epoch TEXT')
+export function applySchemaMigrationsV13ToV30(this: OrchestrationDb, current: number): void {
+  if (current < 13 && !this.hasColumn('worker_dispatches', 'runtime_epoch')) {
+    this.db.exec('ALTER TABLE worker_dispatches ADD COLUMN runtime_epoch TEXT')
   }
   if (current < 14) {
-    db.exec(`
+    this.db.exec(`
         CREATE TABLE IF NOT EXISTS federated_dispatches (
           dispatch_id             TEXT PRIMARY KEY,
           environment_id          TEXT NOT NULL,
@@ -64,17 +54,17 @@ export function applySchemaMigrationsV13ToV30(
       `)
   }
   if (current < 15) {
-    if (!hasColumn(db, 'federated_dispatches', 'to_home_imported_sequence')) {
-      db.exec(
+    if (!this.hasColumn('federated_dispatches', 'to_home_imported_sequence')) {
+      this.db.exec(
         'ALTER TABLE federated_dispatches ADD COLUMN to_home_imported_sequence INTEGER NOT NULL DEFAULT 0'
       )
     }
-    if (!hasColumn(db, 'remote_dispatch_attachments', 'to_worker_imported_sequence')) {
-      db.exec(
+    if (!this.hasColumn('remote_dispatch_attachments', 'to_worker_imported_sequence')) {
+      this.db.exec(
         'ALTER TABLE remote_dispatch_attachments ADD COLUMN to_worker_imported_sequence INTEGER NOT NULL DEFAULT 0'
       )
     }
-    db.exec(`
+    this.db.exec(`
         CREATE TABLE IF NOT EXISTS federation_relay_items (
           dispatch_id   TEXT NOT NULL,
           direction     TEXT NOT NULL CHECK(direction IN ('to_home', 'to_worker')),
@@ -93,7 +83,7 @@ export function applySchemaMigrationsV13ToV30(
       `)
   }
   if (current < 16) {
-    db.exec(`
+    this.db.exec(`
         CREATE TABLE IF NOT EXISTS remote_questions (
           message_id        TEXT PRIMARY KEY,
           dispatch_id       TEXT NOT NULL,
@@ -108,57 +98,57 @@ export function applySchemaMigrationsV13ToV30(
           ON remote_questions(dispatch_id, status);
       `)
   }
-  if (current < 17 && !hasColumn(db, 'remote_dispatch_attachments', 'protocol_version')) {
-    db.exec(
+  if (current < 17 && !this.hasColumn('remote_dispatch_attachments', 'protocol_version')) {
+    this.db.exec(
       'ALTER TABLE remote_dispatch_attachments ADD COLUMN protocol_version INTEGER NOT NULL DEFAULT 1'
     )
   }
   if (current < 19) {
-    migrateLegacyContractStorage(db)
+    this.migrateLegacyContractStorage()
   }
   if (current < 20) {
-    backfillLegacyQuestionThreads(orchestration)
+    this.backfillLegacyQuestionThreads()
   }
   if (current < 21) {
-    migrateLegacySchedulerLossProvenance(orchestration)
+    this.migrateLegacySchedulerLossProvenance()
   }
   if (current < 22) {
-    db.exec(`
+    this.db.exec(`
         CREATE INDEX IF NOT EXISTS idx_dispatch_assignee_handle
           ON dispatch_contexts(assignee_handle);
       `)
   }
   if (current < 23) {
-    orchestration.backfillWorkerTerminalResources()
+    this.backfillWorkerTerminalResources()
   }
   if (current < 24) {
-    if (!hasColumn(db, 'tasks', 'created_by_pane_key')) {
-      db.exec('ALTER TABLE tasks ADD COLUMN created_by_pane_key TEXT')
+    if (!this.hasColumn('tasks', 'created_by_pane_key')) {
+      this.db.exec('ALTER TABLE tasks ADD COLUMN created_by_pane_key TEXT')
     }
-    if (!hasColumn(db, 'tasks', 'created_by_process_incarnation')) {
-      db.exec('ALTER TABLE tasks ADD COLUMN created_by_process_incarnation TEXT')
+    if (!this.hasColumn('tasks', 'created_by_process_incarnation')) {
+      this.db.exec('ALTER TABLE tasks ADD COLUMN created_by_process_incarnation TEXT')
     }
-    if (!hasColumn(db, 'tasks', 'created_by_run_generation')) {
-      db.exec('ALTER TABLE tasks ADD COLUMN created_by_run_generation INTEGER')
+    if (!this.hasColumn('tasks', 'created_by_run_generation')) {
+      this.db.exec('ALTER TABLE tasks ADD COLUMN created_by_run_generation INTEGER')
     }
   }
   if (current < 25) {
-    db.exec(`
+    this.db.exec(`
         CREATE INDEX IF NOT EXISTS idx_dispatch_active_assignee_handle
           ON dispatch_contexts(assignee_handle)
           WHERE assignee_handle IS NOT NULL AND status IN ('pending', 'dispatched');
       `)
   }
   if (current < 26) {
-    migrateMutationReceiptCapacity(db)
+    migrateMutationReceiptCapacity(this.db)
   }
-  if (current < 27 && !hasColumn(db, 'federated_dispatches', 'to_home_acknowledged_sequence')) {
-    db.exec(
+  if (current < 27 && !this.hasColumn('federated_dispatches', 'to_home_acknowledged_sequence')) {
+    this.db.exec(
       'ALTER TABLE federated_dispatches ADD COLUMN to_home_acknowledged_sequence INTEGER NOT NULL DEFAULT 0'
     )
   }
   if (current < 28) {
-    db.exec(`
+    this.db.exec(`
         CREATE TABLE IF NOT EXISTS mutation_caller_identities (
           transport           TEXT PRIMARY KEY,
           caller_fingerprint  TEXT NOT NULL UNIQUE
@@ -166,18 +156,20 @@ export function applySchemaMigrationsV13ToV30(
       `)
   }
   // Operator close and crash shared diagnostic text; persist termination_reason for reliable attribution (STA-4603).
-  if (current < 29 && !hasColumn(db, 'dispatch_contexts', 'termination_reason')) {
-    db.exec('ALTER TABLE dispatch_contexts ADD COLUMN termination_reason TEXT')
+  if (current < 29 && !this.hasColumn('dispatch_contexts', 'termination_reason')) {
+    this.db.exec('ALTER TABLE dispatch_contexts ADD COLUMN termination_reason TEXT')
   }
   if (current < 30) {
-    if (!hasColumn(db, 'dispatch_contexts', 'depth')) {
-      db.exec('ALTER TABLE dispatch_contexts ADD COLUMN depth INTEGER NOT NULL DEFAULT 1')
+    if (!this.hasColumn('dispatch_contexts', 'depth')) {
+      this.db.exec('ALTER TABLE dispatch_contexts ADD COLUMN depth INTEGER NOT NULL DEFAULT 1')
     }
-    if (!hasColumn(db, 'remote_dispatch_attachments', 'depth')) {
-      db.exec('ALTER TABLE remote_dispatch_attachments ADD COLUMN depth INTEGER NOT NULL DEFAULT 1')
+    if (!this.hasColumn('remote_dispatch_attachments', 'depth')) {
+      this.db.exec(
+        'ALTER TABLE remote_dispatch_attachments ADD COLUMN depth INTEGER NOT NULL DEFAULT 1'
+      )
     }
     // Recreate partial indexes because IF NOT EXISTS cannot widen their old predicates.
-    db.exec(`
+    this.db.exec(`
         DROP INDEX IF EXISTS idx_remote_dispatch_attachments_active_pane;
         DROP INDEX IF EXISTS idx_remote_dispatch_attachments_active_pane_suffix;
         CREATE INDEX IF NOT EXISTS idx_remote_dispatch_attachments_active_pane
@@ -196,13 +188,13 @@ export function applySchemaMigrationsV13ToV30(
       ['host_scope', 'TEXT']
     ] as const
     for (const [column, definition] of dispatchColumns) {
-      if (!hasColumn(db, 'dispatch_contexts', column)) {
-        db.exec(`ALTER TABLE dispatch_contexts ADD COLUMN ${column} ${definition}`)
+      if (!this.hasColumn('dispatch_contexts', column)) {
+        this.db.exec(`ALTER TABLE dispatch_contexts ADD COLUMN ${column} ${definition}`)
       }
     }
     for (const column of ['endpoint_id', 'endpoint_incarnation'] as const) {
-      if (!hasColumn(db, 'worker_terminal_resources', column)) {
-        db.exec(`ALTER TABLE worker_terminal_resources ADD COLUMN ${column} TEXT`)
+      if (!this.hasColumn('worker_terminal_resources', column)) {
+        this.db.exec(`ALTER TABLE worker_terminal_resources ADD COLUMN ${column} TEXT`)
       }
     }
   }
@@ -212,12 +204,12 @@ export function applySchemaMigrationsV13ToV30(
       ['last_recovery_at', 'TEXT']
     ] as const
     for (const [column, definition] of resourceColumns) {
-      if (!hasColumn(db, 'worker_terminal_resources', column)) {
-        db.exec(`ALTER TABLE worker_terminal_resources ADD COLUMN ${column} ${definition}`)
+      if (!this.hasColumn('worker_terminal_resources', column)) {
+        this.db.exec(`ALTER TABLE worker_terminal_resources ADD COLUMN ${column} ${definition}`)
       }
     }
   }
-  db.exec(`
+  this.db.exec(`
       CREATE INDEX IF NOT EXISTS idx_dispatch_assignee_pane_leaf
         ON dispatch_contexts(${DISPATCH_PANE_KEY_MATCH_SUFFIX_SQL})
         WHERE assignee_pane_key IS NOT NULL AND status IN ('pending', 'dispatched');
@@ -231,5 +223,5 @@ export function applySchemaMigrationsV13ToV30(
         ON dispatch_contexts(assignee_pane_key)
         WHERE assignee_pane_key IS NOT NULL AND status IN ('pending', 'dispatched');
     `)
-  createMailboxDeliveryIndexesIfPossible(db)
+  this.createMailboxDeliveryIndexesIfPossible()
 }

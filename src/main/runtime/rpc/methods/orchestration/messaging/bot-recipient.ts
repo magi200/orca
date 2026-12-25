@@ -1,25 +1,22 @@
 /** Mail that reaches a bot from outside it: by `bot:<name|id>`, its session's address, or the Run its
- * chat coordinates. OrcaVIP resolves the receiving bot first, then reads who the sending turn is for from
+ * chat coordinates. Orca resolves the receiving bot first, then reads who the sending turn is for from
  * its own record, never the model's. */
 
 import type { Bot } from '../../../../../../shared/bot-types'
 import { botOfAddress, parseBotAddress } from '../../../../../../shared/bot-roster'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import { botShareAskerOf } from '../../../../../../shared/bots/bot-home-of'
-import type {
-  BotActingTurn,
-  BotRequestConversation
-} from '../../../../../bots/access/bot-request-asker'
-import { withCarriedAskers } from '../../../../../bots/access/bot-request-askers-of'
+import type { BotActingTurn, BotRequestConversation } from '../../../../../bots/bot-request-asker'
+import { withCarriedAskers } from '../../../../../bots/bot-request-askers-of'
 import type {
   AutomationTriggeredBy,
   BotRequestAsker
-} from '../../../../../../shared/bots/access/bot-acts-for'
+} from '../../../../../../shared/bots/bot-acts-for'
 import {
   BOT_REQUEST_GROUP_WORKER_REFUSAL,
   botNotFound,
   type BotRequestRefusal
-} from '../../../../../bots/requests/bot-request-policy'
+} from '../../../../../bots/bot-request-policy'
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
@@ -180,7 +177,7 @@ export type ActingMail = {
   params?: { type?: string }
   /** Whom a paired computer's sending turn acts for, beside this sender's own. */
   carriedAskers?: readonly BotRequestAsker[]
-  /** Sent by a teammate's OrcaVIP over the share of the bot it reaches: it is their ask, never the
+  /** Sent by a teammate's Orca over the share of the bot it reaches: it is their ask, never the
    *  owner's, and lands in their Home. */
   teammate?: { accountId: string }
 }
@@ -254,7 +251,7 @@ async function readOwnActingSender(
         dispatchId: creator.dispatchId
       }
     }
-    // The owner's own orchestration; a worker whose starter OrcaVIP can't name is no one's.
+    // The owner's own orchestration; a worker whose starter Orca can't name is no one's.
     const known = creator.sessionId !== null || creator.terminalCreated
     return {
       sessionId: null,

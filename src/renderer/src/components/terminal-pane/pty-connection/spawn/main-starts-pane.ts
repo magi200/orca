@@ -2,15 +2,12 @@ import { useAppStore } from '@/store/index'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 import { isRemoteClientLayoutWorkspace } from '@/runtime/workspace-layout/server/server-layout-apply-routes'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PtyConnectionDeps } from '../pty-connection-deps'
-import type { PtyPaneStartup } from '../startup/pty-pane-startup'
-import type { PaneSessionBase } from '../pane-session-field-groups'
 import { paneStartOwner } from '@/store/terminals/tabs/creation/pane-start-owner'
 import { tabStartRunsInMain } from '@/store/terminals/tabs/creation/window-tab-start-in-main'
 
 /** True when this pane belongs to a paired server advertising layout.remoteClient.v1 (server main owns starts/sleep). */
 export function isPureClientPairedPane(session: {
-  deps: PtyConnectionDeps
+  deps: ConnectPanePtySession['deps']
   cacheKey?: string
   runtimeEnvironmentId?: string | null
 }): boolean {
@@ -25,7 +22,7 @@ export function isPureClientPairedPane(session: {
 
 /** Whether main (local or layout.remoteClient.v1 server) starts this pane's terminal. */
 export function mainStartsPane(session: {
-  deps: PtyConnectionDeps
+  deps: ConnectPanePtySession['deps']
   cacheKey?: string
   runtimeEnvironmentId?: string | null
 }): boolean {
@@ -42,12 +39,6 @@ export function mainStartsPane(session: {
   return true
 }
 
-type MainStartsPaneSession = PaneSessionBase &
-  Pick<
-    ConnectPanePtySession,
-    'paneStartup' | 'runtimeEnvironmentId' | 'unservedSshTargetId' | 'legacyRelayBridgePtyId'
-  >
-
 /**
  * The one rule for "main starts and restarts this local pane": main accepted this window's own
  * start of it, or the pane's durable facts (the switch, the workspace's host, the tab's own
@@ -55,8 +46,8 @@ type MainStartsPaneSession = PaneSessionBase &
  * relaunch decides the same.
  */
 export function mainStartsLocalPane(
-  session: MainStartsPaneSession,
-  startup: PtyPaneStartup = session.paneStartup
+  session: ConnectPanePtySession,
+  startup: ConnectPanePtySession['paneStartup'] = session.paneStartup
 ): boolean {
   if (
     session.runtimeEnvironmentId ||
@@ -94,12 +85,8 @@ export function mainRunsPaneStart(paneKey: string): boolean {
   return owner === 'asking' || owner === 'main'
 }
 
-export type MainStartsPane = {
-  mainPaneStartOnReveal?: (() => void) | null
-}
-
 /** A hidden pane's start through main waits for its first view, as a hidden agent resume does (#29459). */
-export function startMainPaneOnFirstView(session: MainStartsPane, start: () => void): void {
+export function startMainPaneOnFirstView(session: ConnectPanePtySession, start: () => void): void {
   session.mainPaneStartOnReveal = () => {
     session.mainPaneStartOnReveal = null
     start()

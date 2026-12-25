@@ -9,12 +9,15 @@ import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/sessi
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { getStructuredAgentSessionPendingSends } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
+import { getStructuredAgentSessionPendingSends } from '@/components/native-chat/session/structured/delivery/structured-agent-session-pending-sends'
 import { getStructuredAgentSessionReadOwner } from '@/components/native-chat/session/structured/read/structured-agent-session-read-owner'
 import type { StructuredAgentSessionAdmission } from '@/components/native-chat/session/structured/read/structured-agent-session-read-owner-contract'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { structuredSessionBackgroundTasksHoldWork } from '../../../../shared/agent-session/view/structured-session-background-tasks-view'
-import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
+import type {
+  AgentSessionStatusSummary,
+  AgentSessionHistoryResult
+} from '../../../../shared/agent-session/agent-session-wire'
 
 function summaryBusy(summary: AgentSessionStatusSummary | null | undefined): boolean {
   return (
@@ -78,7 +81,7 @@ export function admitStructuredAgentSession(
     if (!target) {
       return true
     }
-    const result = await callRuntimeRpc(
+    const result = await callRuntimeRpc<AgentSessionHistoryResult>(
       target,
       'agentSession.history',
       { sessionId: tab.entityId, direction: 'tail', limit: 1 },

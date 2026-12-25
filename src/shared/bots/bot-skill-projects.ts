@@ -1,4 +1,4 @@
-import type { BotAgentSkillsFolder } from './sharing/bot-package'
+import type { BotAgentSkillsFolder } from './bot-package'
 
 /** A linked project's skills as Settings shows them. */
 export type BotSkillProjectView = {
@@ -34,7 +34,7 @@ export type BotOwnSkillsView = {
   }[]
 }
 
-/** Agents that skip the linked skill folders OrcaVIP loads project skills from, so their bots get a list instead. */
+/** Agents that skip the linked skill folders Orca loads project skills from, so their bots get a list instead. */
 export const BOT_AGENTS_LISTING_LINKED_SKILLS: readonly string[] = [
   'grok',
   'antigravity',

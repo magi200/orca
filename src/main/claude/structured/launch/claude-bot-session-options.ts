@@ -1,11 +1,11 @@
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
-import { claudeServerConfigs } from '../../../bots/bot-tools-claude'
+import { claudeLaunchServers } from '../../../bots/bot-tools-claude'
 import { botToolsOffInstruction } from '../../../bots/bot-launch-tools'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import {
   linkedSkillsSection,
-  type LinkedSkills
+  type LinkedSkillProject
 } from '../../../native-chat/native-chat-skill-roots'
 import {
   type ClaudeReadOnlyOptions,
@@ -21,7 +21,7 @@ export async function claudeBotSessionOptions(
     instructions(linkedSkills?: string | null): Promise<string | null>
     readOnly?: ReadOnlySessionMode | null
   },
-  linked: LinkedSkills,
+  linked: readonly LinkedSkillProject[],
   tools: SessionMcpTools,
   { refused, mcpServersDelivery }: Pick<ClaudeLaunchFlags, 'refused' | 'mcpServersDelivery'>
 ): Promise<
@@ -45,7 +45,7 @@ export async function claudeBotSessionOptions(
       : {}),
     ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly) : {}),
     ...(tools.servers.length > 0 && !toolsOff
-      ? { mcpServers: await claudeServerConfigs(tools.servers), mcpServersDelivery }
+      ? { mcpServers: claudeLaunchServers(tools), mcpServersDelivery }
       : {})
   }
 }

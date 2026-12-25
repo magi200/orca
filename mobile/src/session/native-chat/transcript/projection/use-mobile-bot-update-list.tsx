@@ -106,9 +106,15 @@ export function useMobileBotUpdateList(
           <MobileBotUpdateGroupRow
             group={group}
             fontScale={fontScale}
-            renderMember={(row) => (
-              // The stamp is the group's; its sheet says each update's own time.
-              <MobileNativeChatStampContext value={null}>
+            renderMember={(row, stamped) => (
+              // In a sheet each update says its own time, not the group's.
+              <MobileNativeChatStampContext
+                value={
+                  stamped && row.timestamp !== null
+                    ? { from: row.timestamp, to: row.timestamp }
+                    : null
+                }
+              >
                 {renderItem({ item: row, index: projection?.indexOf.get(row.id) ?? 0 })}
               </MobileNativeChatStampContext>
             )}

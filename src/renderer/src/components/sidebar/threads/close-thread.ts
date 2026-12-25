@@ -27,6 +27,7 @@ import type {
   RuntimeMobileSessionTabsResult,
   RuntimeMobileSessionTabCloseResult
 } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { RuntimeTerminalClose } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import {
   captureThreadPane,
   resolveThreadTerminal,
@@ -197,7 +198,7 @@ export async function prepareThreadClose(
             return false
           }
         } else {
-          const result = await callRuntimeRpc(
+          const result = await callRuntimeRpc<{ ok: boolean }>(
             target,
             'agentSession.close',
             { sessionId: chat },
@@ -248,7 +249,7 @@ export async function prepareThreadClose(
         return false
       }
       if (status === 'live') {
-        const result = await callRuntimeRpc(
+        const result = await callRuntimeRpc<{ close: RuntimeTerminalClose }>(
           target,
           'terminal.close',
           { terminal: terminal.handle },

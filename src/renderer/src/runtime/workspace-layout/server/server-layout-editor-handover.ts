@@ -1,11 +1,10 @@
-// Hand desktop-only editors and browser tabs to server main before gating frame drawing; server-only frames would otherwise drop them.
-// Restored editors still named by their pre-server owner are re-owned first: frames name the server's file by its own id and would drop the window's draft.
+// Hand desktop-only editors and browser tabs to server main before gating frame drawing (H5d, L315); server-only frames would otherwise drop them.
+// Restored editors still named by their pre-server owner are re-owned first: frames name the server's file by its own id and would drop the window's draft (L310).
 
 import {
   desktopOnlyBrowserHandovers,
   type DesktopTabHandover
 } from './server-layout-browser-handover'
-import { PrioritySemaphore } from '../../../../../shared/concurrency/priority-semaphore'
 import { readBrowserClientHostId } from '../../browser/client-hosting/browser-client-host-identity'
 import type { AppState } from '@/store/types'
 import { editorTabContent } from '@/store/slices/editor/tabs/editor-tab-open-through-layout-owner'
@@ -61,8 +60,7 @@ function closeServerTab(environmentId: string, key: string, tab: HandedOver): Pr
 function desktopOnlyHandovers(
   state: AppState,
   key: string,
-  layout: PublishedWorkspaceLayout | undefined,
-  ownPairedDeviceId: string | null
+  layout: PublishedWorkspaceLayout | undefined
 ): DesktopTabHandover[] {
   return [
     ...desktopOnlyEditorOpens(state, key, layout).map((open) => ({
@@ -71,7 +69,7 @@ function desktopOnlyHandovers(
       commands: [serverEditorOpen(key, open)],
       closesByLayout: isRowlessEditorView(open.contentType, open.view)
     })),
-    ...desktopOnlyBrowserHandovers(state, key, layout, readBrowserClientHostId(), ownPairedDeviceId)
+    ...desktopOnlyBrowserHandovers(state, key, layout, readBrowserClientHostId())
   ]
 }
 
@@ -137,13 +135,10 @@ function showsDesktopTab(
   )
 }
 
-const MAX_CONCURRENT_HANDOVERS = 4
-
 /** Hand over desktop-only editors before gating. Idempotent reopen succeeds; any refusal (including tab_exists) or failed call retains mirror drawing for this stream. Tabs closed meanwhile must close on server before gating or frames resurrect them. */
 export function createServerEditorHandover(options: {
   environmentId: string
   getState: () => AppState
-  pairedDeviceId?: () => string | null
   serverLayout: (key: string) => PublishedWorkspaceLayout | undefined
   /** A workspace's hand-overs all answered: it may gate now. */
   onAnswered: () => void
@@ -154,8 +149,6 @@ export function createServerEditorHandover(options: {
   const notGateable = new Set<string>()
   /** Workspaces held by a restored file whose route is not known yet. */
   const awaitingRoute = new Set<string>()
-  const slots = new PrioritySemaphore(MAX_CONCURRENT_HANDOVERS)
-  const abort = new AbortController()
   let closed = false
 
   const answered = (key: string): void => {
@@ -228,23 +221,6 @@ export function createServerEditorHandover(options: {
       })
   }
 
-  const sendHandover = (key: string, open: DesktopTabHandover): void => {
-    void slots.acquire(0, abort.signal).then(
-      (release) => {
-        if (closed) {
-          release()
-          return
-        }
-        const finish = answer(key, open)
-        sendInOrder(options.environmentId, key, open.commands, (reply) => {
-          release()
-          finish(reply)
-        })
-      },
-      () => {}
-    )
-  }
-
   return {
     admits: (key) => {
       if (closed || notGateable.has(key) || waiting.has(key)) {
@@ -271,23 +247,11 @@ export function createServerEditorHandover(options: {
         return false
       }
       const tabs = handedOver.get(key)
-      const handovers = desktopOnlyHandovers(
-        state,
-        key,
-        options.serverLayout(key),
-        options.pairedDeviceId?.() ?? null
-      ).filter((open) => !tabs?.has(open.tabId))
-      const opens: DesktopTabHandover[] = []
-      for (const open of handovers) {
-        if (open.commands.length === 0) {
-          const entry = handedOver.get(key) ?? new Map<string, HandedOver>()
-          handedOver.set(key, entry.set(open.tabId, open))
-        } else {
-          opens.push(open)
-        }
-      }
+      const opens = desktopOnlyHandovers(state, key, options.serverLayout(key)).filter(
+        (open) => !tabs?.has(open.tabId)
+      )
       // Handed over, then closed here before the gate: the server's frames would draw it back.
-      const closedSince = [...(handedOver.get(key)?.values() ?? [])].filter(
+      const closedSince = [...(tabs?.values() ?? [])].filter(
         (tab) => !showsDesktopTab(state, key, tab)
       )
       if (opens.length === 0 && closedSince.length === 0) {
@@ -295,11 +259,11 @@ export function createServerEditorHandover(options: {
       }
       waiting.set(key, opens.length + closedSince.length)
       for (const tab of closedSince) {
-        handedOver.get(key)?.delete(tab.tabId)
+        tabs?.delete(tab.tabId)
         closeOnServer(key, tab)
       }
       for (const open of opens) {
-        sendHandover(key, open)
+        sendInOrder(options.environmentId, key, open.commands, answer(key, open))
       }
       return false
     },
@@ -307,7 +271,6 @@ export function createServerEditorHandover(options: {
     hasPending: () => waiting.size > 0 || notGateable.size > 0 || awaitingRoute.size > 0,
     close: () => {
       closed = true
-      abort.abort()
     }
   }
 }

@@ -7,7 +7,7 @@ import {
   SettingsGroupInsetList
 } from '@/components/settings/section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
-import { useBotHostLabel } from '../hosts/use-bot-host-label'
+import { useBotHostLabel } from '../use-bot-host-label'
 import { useHostBots } from '@/lib/bot-catalog'
 import { useBotHostPagesOpen } from '@/lib/bot-host-page'
 import { botLinearCalls } from '@/lib/bot-connector-host-calls'
@@ -16,7 +16,7 @@ import { connectAnotherAccount, useConnectorConnect } from '@/lib/connector-conn
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { refreshBotLinear, useBotLinear } from '@/lib/bot-linear-state'
 import type { ConnectorLinearWorkspace } from '../../../../../shared/connector-bot-linear-contract'
-import { ConnectorDefaultBotPicker } from '../connectors/ConnectorDefaultBotPicker'
+import { ConnectorDefaultBotPicker } from '../ConnectorDefaultBotPicker'
 import { botLinearErrorMessage, linearWorkspaceLabel } from './bot-linear-copy'
 
 function DefaultBotPicker({
@@ -54,7 +54,7 @@ function DefaultBotPicker({
 }
 
 /**
- * Settings › Bots › Linear: the Linear accounts a host's OrcaVIP account is linked as, and each one's
+ * Settings › Bots › Linear: the Linear accounts a host's Orca account is linked as, and each one's
  * default bot. `hostName` names a paired server; null is this computer.
  */
 export function LinearAccountSettings({
@@ -169,12 +169,12 @@ export function LinearAccountSettings({
         {isPairedWebClientWindow()
           ? t(
               'bots.linear.account.linkFromApp',
-              'Link Linear from OrcaVIP on a computer paired to {{host}}.',
+              'Link Linear from Orca on a computer paired to {{host}}.',
               { host: hostName ?? '' }
             )
           : t(
               'bots.linear.account.linkHelp',
-              'To link your Linear account, or move it here from another OrcaVIP account, connect Linear from a bot’s Connectors.'
+              'To link your Linear account, or move it here from another Orca account, connect Linear from a bot’s Connectors.'
             )}
       </p>
     </section>

@@ -1,4 +1,4 @@
-// Restore reownership proposes IDs to main (same-workspace reownership is rename); move frames atomically rekey content.
+// Restore reownership proposes IDs to main (same-workspace reownership is rename); move frames atomically rekey content (F42).
 
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
@@ -12,7 +12,8 @@ import {
   framesShowTabRekeys,
   type TabRekey
 } from '@/runtime/workspace-layout/intents/layout-owner-content-rekeys'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
+import type { AppState } from '../../../types'
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { OpenFile } from '../types/open-file'
 import type {
   RestoredEditorOwnerMigration,
@@ -98,8 +99,8 @@ function moveCommand(
 
 /** Send move and promise its result; return null when impossible/tabless/paired-owned for direct caller fallback. today handles twins main routes paired. */
 export function reparentRestoredEditorThroughLayoutOwner(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: EditorSet,
+  get: EditorGet,
   args: RestoredEditorOwnerMigration,
   activatesTarget: boolean,
   today: () => void

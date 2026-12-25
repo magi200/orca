@@ -1,8 +1,7 @@
 import { useCommentField } from '@/components/diff-comments/use-comment-field'
 import { useGitHubImagePending } from '@/components/github/use-github-image-uploads'
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
-import { useUnsentGitHubText } from '@/components/github/use-unsent-github-text'
-import React, { useCallback, useEffect, useRef } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { LoaderCircle, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -47,7 +46,9 @@ export function GHCommentComposer({
 }): React.JSX.Element {
   const t = useTranslate()
   const images = useGitHubImagePending()
-  const { body, setBody, sending: submitting, send } = useUnsentGitHubText('comment')
+  const [body, setBody] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const submitInFlightRef = useRef(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const mountedRef = useMountedRef()
 
@@ -59,52 +60,55 @@ export function GHCommentComposer({
     el.style.height = 'auto'
     el.style.height = `${Math.max(80, Math.min(el.scrollHeight, 240))}px`
   }, [])
-  // Restored text opens at its height; an empty box keeps its resting one.
-  useEffect(() => {
-    if (textareaRef.current?.value) {
-      autoGrow()
-    }
-  }, [autoGrow])
 
   const handleSubmit = useCallback(async () => {
-    if (images.pendingRef.current) {
+    if (submitInFlightRef.current || images.pendingRef.current) {
       return
     }
     const bodyState = getCommentBodySubmitState(body)
     if (bodyState.status !== 'ready') {
       return
     }
-    const reportFailure = (reason: string | undefined): void => {
-      if (mountedRef.current) {
+    submitInFlightRef.current = true
+    setSubmitting(true)
+    try {
+      const result = await addIssueCommentForRepo({
+        repoPath,
+        repoId: repoId ?? undefined,
+        sourceContext,
+        number: issueNumber,
+        body: bodyState.body,
+        type: itemType,
+        prRepo
+      })
+      if (result.ok) {
+        onCommentAdded(result.comment)
+      }
+      if (!mountedRef.current) {
+        return
+      }
+      if (result.ok) {
+        setBody((current) => (current === body ? '' : current))
+        requestAnimationFrame(autoGrow)
+        // Why: use GitHub's returned comment so the optimistic row shows the real login/avatar without a reopen.
+      } else {
         toast.error(
-          reason ?? translate('auto.components.PullRequestPage.1208347ac0', 'Failed to add comment')
+          codeHostErrorText(result) ??
+            translate('auto.components.PullRequestPage.1208347ac0', 'Failed to add comment')
         )
       }
-    }
-    try {
-      const sent = await send(async () => {
-        const result = await addIssueCommentForRepo({
-          repoPath,
-          repoId: repoId ?? undefined,
-          sourceContext,
-          number: issueNumber,
-          body: bodyState.body,
-          type: itemType,
-          prRepo
-        })
-        if (result.ok) {
-          // Why: use GitHub's returned comment so the optimistic row shows the real login/avatar without a reopen.
-          onCommentAdded(result.comment)
-        } else {
-          reportFailure(codeHostErrorText(result))
-        }
-        return result.ok
-      })
-      if (sent) {
-        requestAnimationFrame(autoGrow)
-      }
     } catch (err) {
-      reportFailure(readIpcErrorDetail(err))
+      if (mountedRef.current) {
+        toast.error(
+          readIpcErrorDetail(err) ??
+            translate('auto.components.PullRequestPage.1208347ac0', 'Failed to add comment')
+        )
+      }
+    } finally {
+      submitInFlightRef.current = false
+      if (mountedRef.current) {
+        setSubmitting(false)
+      }
     }
   }, [
     autoGrow,
@@ -117,7 +121,6 @@ export function GHCommentComposer({
     issueNumber,
     itemType,
     prRepo,
-    send,
     onCommentAdded
   ])
   const field = useCommentField(body)

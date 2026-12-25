@@ -28,7 +28,6 @@ const RETAINED_CONFIG_KEYS: ReadonlyMap<string, StampedGitConfigKey> = new Map([
 export type ParsedGitConfigList = {
   values: Map<StampedGitConfigKey, string>
   diffTextconvDrivers: Set<string>
-  hasBlameIgnoreRevsFile: boolean
   inputFiles: string[]
   originFiles: ReadonlySet<string>
   conditionalIncludeTargets: ReadonlySet<string>
@@ -75,7 +74,6 @@ export function parseStampedGitConfigList(
 ): ParsedGitConfigList {
   const values = new Map<StampedGitConfigKey, string>()
   const diffTextconvDrivers = new Set<string>()
-  let hasBlameIgnoreRevsFile = false
   const inputFiles = new Map<string, string>()
   const originKeys = new Set<string>()
   const originFiles = new Set<string>()
@@ -100,9 +98,6 @@ export function parseStampedGitConfigList(
     const rawKey = newline === -1 ? field : field.slice(0, newline)
     const implicitValue = rawKey === 'lfs.storage' ? '' : 'true'
     const rawValue = newline === -1 ? implicitValue : field.slice(newline + 1)
-    if (rawKey === 'blame.ignorerevsfile' && rawValue !== '') {
-      hasBlameIgnoreRevsFile = true
-    }
     if (rawKey.startsWith('includeif.')) {
       hasConditionalInclude = true
     }
@@ -164,7 +159,6 @@ export function parseStampedGitConfigList(
   return {
     values,
     diffTextconvDrivers,
-    hasBlameIgnoreRevsFile,
     inputFiles: [...inputFiles.values()],
     originFiles,
     conditionalIncludeTargets,
@@ -180,30 +174,20 @@ export function resolveGitConfigPath(value: string, baseDirectory: string): stri
   return path.resolve(baseDirectory, value)
 }
 
-type StampedConfigValues = {
-  /** Retained canonical keys; the last value wins, and a bare key reads as `true`. */
-  values: ReadonlyMap<StampedGitConfigKey, string>
-  /** Driver names defining a non-empty textconv command. */
-  diffTextconvDrivers: ReadonlySet<string>
-  /** Any non-empty ignore-revisions file value; Git interprets the complete multi-value list. */
-  hasBlameIgnoreRevsFile: boolean
-}
-
 export function buildStampedGitConfig(
-  config: StampedConfigValues,
+  values: ReadonlyMap<StampedGitConfigKey, string>,
+  diffTextconvDrivers: ReadonlySet<string>,
   files: readonly string[],
   locations: Pick<ConfigLocations, 'commonDir' | 'hostWorktreePath'>
-): StampedConfigValues & {
-  /** Config origins, include targets, and standard files that could be created. */
+): {
+  values: ReadonlyMap<StampedGitConfigKey, string>
+  diffTextconvDrivers: ReadonlySet<string>
   files: readonly string[]
-  /** info/attributes and the effective global attributes file. */
   attributeFiles: readonly string[]
 } {
-  const { values, diffTextconvDrivers, hasBlameIgnoreRevsFile } = config
   return {
     values,
     diffTextconvDrivers,
-    hasBlameIgnoreRevsFile,
     files,
     attributeFiles: [
       path.join(locations.commonDir, 'info', 'attributes'),
@@ -214,10 +198,7 @@ export function buildStampedGitConfig(
 
 export function isWithinDirectory(filePath: string, directory: string): boolean {
   const relative = path.relative(configFileKey(directory), configFileKey(filePath))
-  return (
-    relative === '' ||
-    (!(relative === '..' || relative.startsWith(`..${path.sep}`)) && !path.isAbsolute(relative))
-  )
+  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative))
 }
 
 export function repoConfigCacheKey(commonDir: string): string {

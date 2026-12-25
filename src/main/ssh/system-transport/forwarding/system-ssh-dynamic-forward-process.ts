@@ -4,7 +4,6 @@ import { StringDecoder } from 'node:string_decoder'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { buildForwardProcessSshArgs, type SystemSshBuildArgsOptions } from '../system-ssh-args'
 import { findSystemSsh } from '../system-ssh-binary'
-import { signalSystemSsh } from '../system-ssh-termination'
 import { waitForSystemSshForwardStop } from './system-ssh-forward-process'
 import { reserveBrowserTunnelOrcaListenerPort } from '../../../browser/network/tunnels/browser-network-tunnel-destination-policy'
 
@@ -51,7 +50,7 @@ export async function startSystemSshDynamicForwardProcess(
   }
   const onAbort = (): void => {
     try {
-      signalSystemSsh(process)
+      process.kill('SIGTERM')
     } catch {
       /* best-effort cancellation */
     }
@@ -84,7 +83,7 @@ export async function startSystemSshDynamicForwardProcess(
     },
     dispose: () => {
       try {
-        signalSystemSsh(process)
+        process.kill('SIGTERM')
       } catch {
         /* best-effort teardown */
       }

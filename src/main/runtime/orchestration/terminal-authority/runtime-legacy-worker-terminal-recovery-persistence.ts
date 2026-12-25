@@ -131,15 +131,13 @@ export class RuntimeLegacyWorkerTerminalRecoveryPersistence {
         candidate.dispatchId,
         'The assigned worker terminal is no longer live after orchestration recovery.'
       )
-      const after = db.getDispatchContextById(candidate.dispatchId)
-      const settled = after?.status
+      const settled = db.getDispatchContextById(candidate.dispatchId)?.status
       // Only a running worker this pass failed; a pending stop ends as asked, and settled rows were told before.
       if (
         lostWorkers &&
         before &&
         ['pending', 'dispatched'].includes(before.status) &&
         worker.state === 'abandoned' &&
-        after?.last_failure !== 'stopped' &&
         (settled === 'failed' || settled === 'circuit_broken')
       ) {
         // Its last output is read from saved history, so the report follows the settlement.
@@ -157,7 +155,7 @@ export class RuntimeLegacyWorkerTerminalRecoveryPersistence {
                 gone: {
                   from: candidate.terminalHandle,
                   reason: 'lost',
-                  cause: 'its terminal was gone when OrcaVIP restarted',
+                  cause: 'its terminal was gone when Orca restarted',
                   lastOutput
                 },
                 settle: () => settled

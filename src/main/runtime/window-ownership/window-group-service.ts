@@ -42,9 +42,7 @@ import {
   ptyTabResolver,
   shareOf,
   pruneMissingGroupClaims,
-  settledGroupLayouts,
-  splitByWorkspaceOf,
-  windowsDrawing
+  splitByWorkspaceOf
 } from './window-group-ownership'
 import {
   editorTabOfFile,
@@ -124,7 +122,7 @@ export class WindowGroupOwnership {
     )
   }
 
-  /** The window drawing the browser tab that shows a page (the extension's page lookup). */
+  /** The window drawing the browser tab that shows a page (R4: the extension's page lookup). */
   ownerOfBrowserPage(ws: WorkspaceIdentity, browserPageId: string): string {
     const layout = this.state.appliedGroups.has(ws) ? this.read(ws) : undefined
     const browserTab = layout?.browserTabs?.find(
@@ -134,7 +132,7 @@ export class WindowGroupOwnership {
     return ownerOfTab(this.state, (key) => this.read(key), ws, tab?.id)
   }
 
-  /** The window showing a file, so opening it again focuses that window's tab. */
+  /** S10: the window showing a file, so opening it again focuses that window's tab. */
   ownerOfFile(
     ws: WorkspaceIdentity,
     file: { filePath: string; runtimeEnvironmentId?: string | null }
@@ -143,9 +141,6 @@ export class WindowGroupOwnership {
     const tabId = layout ? editorTabOfFile(layout, file) : undefined
     return ownerOfTab(this.state, (key) => this.read(key), ws, tabId)
   }
-
-  /** Every window drawing part of the workspace: its owner first, then its tab windows. */
-  windowsDrawing = (ws: WorkspaceIdentity): string[] => windowsDrawing(this.state, ws)
 
   /** True while some group of the workspace is in a tab window. */
   isSplitWorkspace(ws: WorkspaceIdentity): boolean {
@@ -187,12 +182,12 @@ export class WindowGroupOwnership {
     return claims !== undefined && isTabWindowClaims(claims)
   }
 
-  /** Pop one tab out into a new tab window, or move it into a window of its workspace. */
+  /** §6.1: pop one tab out into a new tab window, or move it into a window of its workspace. */
   claimTab(item: TabClaimItem, target: ClaimTarget, opts: ClaimOptions): Promise<ClaimResult> {
     return this.moveTabs({ ...item, tabIds: [item.tabId], target }, opts)
   }
 
-  /** Tabs of one workspace into its window or one of its tab windows. */
+  /** §6.3: tabs of one workspace into its window or one of its tab windows (S9). */
   moveTabs(
     request: Omit<TabsMoveRequest, 'target'> & { readonly target: ClaimTarget; asGroup?: true },
     opts: ClaimOptions
@@ -212,7 +207,7 @@ export class WindowGroupOwnership {
     return this.moveTabs({ ...item, tabIds: group?.tabOrder ?? [], target, asGroup: true }, opts)
   }
 
-  /** Release one group or every claim of a tab window; runs inside the service's mutation queue. */
+  /** §6.2: release one group or every claim of a tab window; runs inside the service's mutation queue. */
   async releaseNow(
     windowKey: string,
     item: WindowClaim | undefined,
@@ -235,7 +230,7 @@ export class WindowGroupOwnership {
   }
 
   /**
-   * Routes a command from a window or client on a split workspace: a tab moving across owners runs
+   * S6/S7 for a command from a window or client on a split workspace: a tab moving across owners runs
    * as a transfer, and a group split beside a claimed group joins its claim. Null when neither applies.
    */
   routeLayoutCommand(
@@ -250,7 +245,7 @@ export class WindowGroupOwnership {
     if (!ws || !layout) {
       return null
     }
-    // A file another window shows is focused there, not opened twice. A sender with no window
+    // S10: a file another window shows is focused there, not opened twice. A sender with no window
     // (the CLI, agents, phones) opens into the owner's groups, so the owner's share is its view.
     const elsewhere =
       command.type === 'openEditorTab'
@@ -275,8 +270,8 @@ export class WindowGroupOwnership {
   }
 
   /**
-   * After a layout write: drop claims on groups that left the layout (a tab window left with none
-   * closes), and tell every window when a claimed group's tabs changed. User-rate only.
+   * After a layout write: drop claims on groups that left the layout (S5; a tab window left with none
+   * closes), and tell every window when a claimed group's tabs changed (§3.4). User-rate only.
    */
   noteLayoutCommitted(): void {
     if (this.state.appliedGroups.size === 0 || this.state.frozenForQuit) {
@@ -325,8 +320,22 @@ export class WindowGroupOwnership {
     return false
   }
 
-  private settledLayouts = () =>
-    settledGroupLayouts(this.state, (ws) => this.ports().layout.hasLayoutPartition?.(ws))
+  /** Split workspaces' layouts, skipping any mid-transfer (its steps briefly leave groups in between). */
+  private settledLayouts(): Map<WorkspaceIdentity, Pick<WorkspaceLayout, 'groups'>> {
+    const layouts = new Map<WorkspaceIdentity, Pick<WorkspaceLayout, 'groups'>>()
+    for (const ws of this.state.appliedGroups.keys()) {
+      if (this.state.isTransferring(ws)) {
+        continue
+      }
+      // A workspace gone from a loaded layout has no groups, so its claims drop (W20).
+      const layout =
+        this.read(ws) ?? (this.ports().layout.hasLayoutPartition?.(ws) ? { groups: [] } : undefined)
+      if (layout) {
+        layouts.set(ws, layout)
+      }
+    }
+    return layouts
+  }
 
   /** The one layout reader; a commit inside a layout write points it at the written layout. */
   private read(ws: WorkspaceIdentity): WorkspaceLayout | undefined {

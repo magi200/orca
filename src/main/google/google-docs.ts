@@ -1,4 +1,4 @@
-// `orca docs read|create|append|replace|comment`. Edits name exact text, never positions: OrcaVIP
+// `orca docs read|create|append|replace|comment`. Edits name exact text, never positions: Orca
 // finds the text in a fresh read and refuses an edit whose text isn't there exactly once (unless
 // --all). With --suggest, edits land as suggestions the doc's owner accepts or rejects in Docs.
 import { z } from 'zod'
@@ -8,7 +8,6 @@ import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slic
 import { pageOfText } from '../../shared/tool-output-limits'
 import { GoogleToolError, parseGoogleJson, type GoogleApi } from './google-api-client'
 import { appendRequests } from './google-docs-markdown'
-import { createDocReplacementPreview } from './google-docs-replacement-preview'
 import { commentsInBudget, openComments } from './google-docs-comments'
 import {
   documentTexts,
@@ -207,38 +206,22 @@ export async function replaceInDoc(
   args: { ref: string; pairs: ReplacePair[]; suggest?: boolean; all?: boolean; matchCase?: boolean }
 ): Promise<DocsWriteView> {
   const doc = await getDocument(api, args.ref)
-  const preview = await createDocReplacementPreview(
-    documentTexts(doc).map(({ text }) => text),
-    args.matchCase === true
-  )
+  const texts = documentTexts(doc)
   const problems: string[] = []
   for (const [index, pair] of args.pairs.entries()) {
     const label =
       args.pairs.length > 1 ? `Pair ${index + 1} ("${short(pair.old)}")` : `"${short(pair.old)}"`
-    const spansBreak = `${label} spans a line break; replace one paragraph at a time.`
     if (pair.old.includes('\n') || pair.old.includes(VERTICAL_TAB)) {
-      problems.push(spansBreak)
+      problems.push(`${label} spans a line break; replace one paragraph at a time.`)
       continue
     }
-    const notInDoc = `${label} isn't in the doc. Copy it exactly from \`orca docs read\`.`
-    const { count, found } = await preview.find(pair.old)
-    const timesInDoc = `${label} is in the doc ${count} times. Quote more of the text around it`
+    const count = findInDocument(texts, pair.old, args.matchCase === true).length
     if (count === 0) {
-      // `docs read` shows a line break in a table cell as `<br>`.
-      const withBreaks = pair.old.replaceAll('<br>', VERTICAL_TAB)
-      const breaks = withBreaks !== pair.old && (await preview.find(withBreaks)).count > 0
-      problems.push(breaks ? spansBreak : notInDoc)
+      problems.push(`${label} isn't in the doc. Copy it exactly from \`orca docs read\`.`)
     } else if (count > 1 && !args.all) {
-      problems.push(`${timesInDoc}, or pass --all.`)
-    } else if (
-      // Suggest mode: how Google matches later pairs against pending suggestions is unverified.
-      !args.suggest &&
-      index < args.pairs.length - 1 &&
-      !(await preview.replace(found, pair.new))
-    ) {
-      // Later pairs can't be checked without this one.
-      problems.push(`${timesInDoc}.`)
-      break
+      problems.push(
+        `${label} is in the doc ${count} times. Quote more of the text around it, or pass --all.`
+      )
     }
   }
   if (problems.length > 0) {

@@ -1,5 +1,4 @@
 import { defineMethod } from '../../../core'
-import { rememberClientWrite } from '../../client-writes/client-write-answers'
 import { normalizeGitLabIssueListArgs } from '../../../../../gitlab/requests/gitlab-preload-args'
 import { toGitLabJobLogExcerptResult } from '../../../../../../shared/source-control/checks/gitlab/gitlab-job-log-excerpt'
 import {
@@ -119,10 +118,8 @@ export const GITLAB_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: CreateIssue,
-    handler: (params, context) =>
-      rememberClientWrite('gitlab.createIssue', params.clientWriteId, context, () =>
-        context.runtime.createGitLabRepoIssue(params.repo, params.title, params.body)
-      )
+    handler: async (params, { runtime }) =>
+      runtime.createGitLabRepoIssue(params.repo, params.title, params.body)
   }),
   defineMethod({
     name: 'gitlab.updateIssue',
@@ -198,13 +195,7 @@ export const GITLAB_METHODS = [
     share: 'not-shared',
     params: MergeMr,
     handler: async (params, { runtime }) =>
-      runtime.mergeGitLabRepoMR(
-        params.repo,
-        params.iid,
-        params.method,
-        params.projectRef,
-        params.expectedHeadSha
-      )
+      runtime.mergeGitLabRepoMR(params.repo, params.iid, params.method, params.projectRef)
   }),
   defineMethod({
     name: 'gitlab.updateMRState',

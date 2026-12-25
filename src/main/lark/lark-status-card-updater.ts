@@ -25,6 +25,7 @@ import type { ClaimedLarkStatusCard, LarkTurnUi } from './lark-status-cards'
 import { recordLarkSentReply } from './lark-topic-history'
 import {
   buildDirectLarkTurnReply,
+  resolveLarkAnswerFooter,
   resolveLarkSettledStatusKind,
   resolveLarkSettledTurnFields
 } from './lark-turn-progress'
@@ -82,8 +83,12 @@ export async function deliverLarkTurnReply(params: {
     if (update && (await update(buildSettledStatusCard({ kind: 'stopped', ...settled })))) {
       return
     }
-    const stopped = buildSettledStatusCard({ kind: 'stopped', ...settled })
-    await deliverLarkCard(client, target, stopped, replyOpts)
+    await deliverLarkCard(
+      client,
+      target,
+      buildSettledStatusCard({ kind: 'stopped', ...settled, footerText: target.botName }),
+      replyOpts
+    )
     return
   }
   // Before the fold, so the answer follows it at once.
@@ -116,13 +121,10 @@ export async function deliverLarkTurnReply(params: {
     })
     return
   }
-  const { botName } = target
-  // The folded card above already shows the time.
-  const tookMs = !folded && outcome === 'answered' ? fill.tookMs : undefined
-  const words = { ...answer, tookMs, botName }
-  const written = { appId, botName, requests: params.requests ?? [] }
+  const footerText = resolveLarkAnswerFooter(target.botName, fill, folded)
+  const written = { appId, botName: target.botName, requests: params.requests ?? [] }
   const sentId = await sendOwnLarkAnswer(written, () =>
-    deliverLarkAnswer(client, target, words, { ...replyOpts, ...legacyInPlace })
+    deliverLarkAnswer(client, target, { ...answer, footerText }, { ...replyOpts, ...legacyInPlace })
   )
   recordLarkSentReply(sentId, answer.plain)
 }

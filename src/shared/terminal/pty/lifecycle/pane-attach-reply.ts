@@ -1,4 +1,4 @@
-// A main-owned pane's view attaches to main's terminal; it never starts one.
+// Layout-owner build: a main-owned pane's view attaches to main's terminal; it never starts one.
 
 /** Built only from these fields: an attach cannot carry a command, env, launch or resume. */
 export type PaneAttachRequest = {

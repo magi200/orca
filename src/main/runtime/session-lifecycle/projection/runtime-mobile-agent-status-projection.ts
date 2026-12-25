@@ -24,7 +24,6 @@ import type {
   RuntimePtyWorktreeRecord
 } from '../../terminal/records/runtime-terminal-state-records'
 import { codexAsyncQuestionOutlivesWorkingTitle } from './codex-async-question-title-hold'
-import { publishedSessionFields } from './published-session-fields'
 
 export function renewRuntimeMobileAgentStatusFromPtyTitle(
   status: AgentStatusEntry | null,
@@ -105,7 +104,8 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
     ...(status.worktreeId ? { worktreeId: status.worktreeId } : {}),
     ...(status.tabId ? { tabId: status.tabId } : {}),
     ...(status.terminalTitle ? { terminalTitle: status.terminalTitle } : {}),
-    ...publishedSessionFields(status),
+    ...(status.providerSession ? { providerSession: status.providerSession } : {}),
+    ...(status.orcaSessionId !== undefined ? { orcaSessionId: status.orcaSessionId } : {}),
     ...(state === 'done' ? completedTurnFields(status) : {})
   })
   const titleConfirmsState =
@@ -164,8 +164,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
 
 export type RuntimeHookAgentRowLookup = {
   providerSession: AgentProviderSessionMetadata | null
-  executionHost: 'shared' | undefined
-  /** The host's OrcaVIP id for that provider session's conversation (see `AgentStatusEntry`). */
+  /** The host's Orca id for that provider session's conversation (see `AgentStatusEntry`). */
   orcaSessionId: string | null | undefined
   providerSessionAgentType: string | null
   providerSessionReceivedAt: number | null
@@ -234,7 +233,6 @@ export function selectRuntimeHookAgentRowForPane(
   }
   return {
     providerSession: session?.providerSession ?? null,
-    executionHost: session?.executionHost,
     orcaSessionId: session?.orcaSessionId,
     providerSessionAgentType: session?.agentType ?? null,
     providerSessionReceivedAt: session?.receivedAt ?? null,

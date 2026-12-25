@@ -3,7 +3,6 @@ import { jsonProperty } from '../../shared/json-stream/json-value-property'
 import type { ProviderRelayAckFlags } from './relayed-provider-cut-keys'
 import { ProviderRelayAckBatch } from './provider-relay-ack-batch'
 import { ProviderRelayCompletion } from './provider-relay-completion'
-import { ProviderRelayHostTracker } from './provider-relay-host-tracker'
 import {
   isRelayChannelEvent,
   ProviderRelayLinePieces,
@@ -41,7 +40,7 @@ export type ProviderRelaySink = {
   ackWanted: (seq: number) => void
   /** The stream to the daemon dropped; the daemon detached this relay. */
   disconnected: (explicit: boolean) => void
-  /** The daemon was stopped or replaced, and the agent with it: no `relayExit` will come. */
+  /** This app stopped the daemon, and the agent with it: no `relayExit` will come. */
   hostStopped: () => void
   /** The owner released this binding, possibly replacing it. */
   unbound: () => void
@@ -54,16 +53,15 @@ export class ProviderRelayChannel {
   readonly linePieces = new ProviderRelayLinePieces()
   private stopEvents: (() => void) | null = null
   private stopDisconnects: (() => void) | null = null
-  private stopHellos: (() => void) | null = null
+  /** The client forgets its daemon's identity on disconnect, before telling us; a reattach compares against this. */
+  private lastDaemonPid: number | null = null
 
   private readonly acks: ProviderRelayAckBatch
   private readonly completion: ProviderRelayCompletion
-  private readonly hosts: ProviderRelayHostTracker
 
   constructor(readonly client: DaemonClient) {
     this.acks = new ProviderRelayAckBatch(client)
     this.completion = new ProviderRelayCompletion(client, (id) => this.list(undefined, [id]))
-    this.hosts = new ProviderRelayHostTracker(client)
   }
 
   get bound(): boolean {
@@ -75,15 +73,24 @@ export class ProviderRelayChannel {
   }
 
   get daemonPid(): number | null {
-    return this.hosts.daemonPid
+    return this.rememberDaemon()
   }
 
   get daemonInstance(): string | null {
     return this.client.getDaemonIdentity()?.launchNonce ?? null
   }
 
+  private rememberDaemon(): number | null {
+    const pid = this.client.getDaemonIdentity()?.pid ?? null
+    if (pid !== null) {
+      this.lastDaemonPid = pid
+    }
+    return pid ?? this.lastDaemonPid
+  }
+
   bind(relayId: string, sink: ProviderRelaySink): () => void {
-    const instance = this.hosts.bind(relayId)
+    this.rememberDaemon()
+    const instance = this.client.getDaemonIdentity()?.launchNonce
     if (instance) {
       retainProviderRelay(instance, relayId)
     }
@@ -104,7 +111,6 @@ export class ProviderRelayChannel {
   release(relayId: string): void {
     const sink = this.sinks.get(relayId)
     this.sinks.delete(relayId)
-    this.hosts.release(relayId)
     this.linePieces.forget(relayId)
     sink?.unbound()
     if (this.sinks.size === 0) {
@@ -296,7 +302,6 @@ export class ProviderRelayChannel {
         sink.disconnected(explicit)
       }
     })
-    this.stopHellos = this.hosts.watch(this.sinks)
   }
 
   hostStopped = (): void => this.sinks.forEach((sink) => sink.hostStopped())
@@ -304,10 +309,8 @@ export class ProviderRelayChannel {
   private stopListening(): void {
     this.stopEvents?.()
     this.stopDisconnects?.()
-    this.stopHellos?.()
     this.stopEvents = null
     this.stopDisconnects = null
-    this.stopHellos = null
   }
 
   private route(event: RelayChannelEvent): void {

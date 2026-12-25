@@ -7,7 +7,6 @@ import { isLostHostAnswer } from '@/runtime/provider-accounts/sign-in/host-sign-
 import type { HostAccountSignInProvider } from '../../../../../../shared/agent-accounts/host-account-sign-in-types'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { createListenerSet } from '../../../../../../shared/collections/listener-set'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 type Addition = { target: RuntimeClientTarget; runtime: LocalAccountRuntime; url: string | null }
 
@@ -53,7 +52,7 @@ export function showHostCancelFailure(error: unknown): void {
   }
   toast.error(
     translate('accounts.hostSignIn.cancelFailed', 'Could not reach the server to cancel yet.'),
-    { description: errorMessage(error) }
+    { description: error instanceof Error ? error.message : String(error) }
   )
 }
 

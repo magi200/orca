@@ -110,7 +110,7 @@ export function loadPRFileContents(args: {
   const runtimeHost = getGitHubSourceRuntimeHost(args.sourceContext)
   request = (
     runtimeHost
-      ? callRuntimeRpc(
+      ? callRuntimeRpc<GitHubPRFileContents>(
           { kind: 'environment', environmentId: runtimeHost.environmentId },
           'github.prFileContents',
           {

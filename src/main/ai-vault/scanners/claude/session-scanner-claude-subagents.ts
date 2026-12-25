@@ -1,5 +1,5 @@
 import { basename, extname, join } from 'node:path'
-import { readTranscriptLines } from '../../../native-chat/transcript-streaming/transcript-stream-lines'
+import { createInterface } from 'node:readline'
 import type {
   AiVaultScanIssue,
   AiVaultSession,
@@ -188,7 +188,7 @@ async function collectSubagentTaskStatuses(parentFilePath: string): Promise<Map<
     { encoding: 'utf-8' },
     SUBAGENT_FS_PRIORITY
   )
-  const lines = readTranscriptLines(input)
+  const lines = createInterface({ input, crlfDelay: Infinity })
   try {
     for await (const line of lines) {
       const hasNotification = line.includes(CLAUDE_TASK_NOTIFICATION_MARKER)
@@ -222,7 +222,8 @@ async function collectSubagentTaskStatuses(parentFilePath: string): Promise<Map<
   } catch {
     // A missing/unreadable parent transcript degrades to recency-only status.
   } finally {
-    // Destroy the gated stream even after read failures.
+    // readline.close() leaves its input open; destroy the gated stream even after read failures.
+    lines.close()
     input.destroy()
   }
   return statuses

@@ -138,7 +138,6 @@ export type PreloadApi = {
   telemetryGetConsentState: TelemetryApi['telemetryGetConsentState']
   telemetryAssignBrowserExtensionsBanner: TelemetryApi['telemetryAssignBrowserExtensionsBanner']
   telemetryAcknowledgeBanner: TelemetryApi['telemetryAcknowledgeBanner']
-  telemetryCountOpen?: TelemetryApi['telemetryCountOpen']
   agentCliAutoUpdate: typeof agentCliAutoUpdateApi
   settings: SettingsApi
   agentAwake: AgentAwakeApi

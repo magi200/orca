@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { availableParallelism } from 'node:os'
-import { posix, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { normalizePath, transformWithOxc, type Plugin } from 'vite'
 import { configDefaults, defaultExclude, defineConfig, type ViteUserConfig } from 'vitest/config'
 import {
@@ -18,22 +18,15 @@ import { gitSigningOffEnv } from './scripts/test-runtime/environment/vitest-git-
 import RuntimeSequencer from './scripts/test-runtime/execution-policy/vitest-runtime-sequencer.mjs'
 import { getNodeRuntimeInclude } from './scripts/test-runtime/sqlite-admission/vitest-node-runtime-files.mjs'
 import { nodeRuntimePool } from './scripts/test-runtime/node-worker/vitest-node-runtime-pool.ts'
-import { selectedUnitFiles } from './scripts/test-runtime/execution-policy/vitest-run-filters.mjs'
+import { readRunFilters } from './scripts/test-runtime/execution-policy/vitest-run-filters.mjs'
 import { createWorkspaceSourceResolver } from './scripts/workspace/source-exports/workspace-source-exports.mjs'
 import { moduleCacheResolutionKey } from './scripts/test-runtime/module-cache/vitest-module-cache-resolution-key.ts'
 import { vitestReactCompiler } from './build-plugins/vitest-react-compiler.ts'
 
-const selectedFiles = selectedUnitFiles()
-const nodeRuntimePaths = process.versions.bun ? getNodeRuntimeInclude({ files: selectedFiles }) : []
+const nodeRuntimePaths = process.versions.bun
+  ? getNodeRuntimeInclude({ filters: readRunFilters() })
+  : []
 const nodeRuntimeInclude = workerFilePatterns(nodeRuntimePaths)
-// A filtered local run routes and globs only the files it can select, not the whole suite.
-const scopedFiles = process.env.CI ? undefined : selectedFiles
-const nodeRuntimeFiles = new Set(nodeRuntimePaths.map((file) => file.replaceAll('\\', '/')))
-const nodeRuntimeGlobs = nodeRuntimePaths.filter((file) => file.includes('*'))
-const isNodeRuntimeFile = (file: string) =>
-  nodeRuntimeFiles.has(file) || nodeRuntimeGlobs.some((glob) => posix.matchesGlob(file, glob))
-const scopedRuntimeFiles = scopedFiles?.filter((file) => !isNodeRuntimeFile(file))
-const runtimeInclude = scopedRuntimeFiles ? workerFilePatterns(scopedRuntimeFiles) : UNIT_INCLUDE
 const balancedShards = process.env.ORCA_BALANCE_UNIT_SHARDS === '1'
 // An Orca terminal publishes its WSL hosts gate to children; empty reads as unset, so tests resolve their own.
 // Direct vitest runs must not reveal or focus windows, as `pnpm test` already ensures.
@@ -62,9 +55,7 @@ const transforms = {
         vitest.logger.printNoTestFound = (filters) => {
           const restored = vitest.projects.map((project) => {
             const { include, exclude } = project.config
-            if (scopedFiles) {
-              project.config.include = UNIT_INCLUDE
-            } else if (include && include.length > UNIT_INCLUDE.length) {
+            if (include && include.length > UNIT_INCLUDE.length) {
               project.config.include = [`(${include.length} worker routing patterns)`]
             }
             if (exclude && exclude.length > testOptions.exclude.length) {
@@ -203,11 +194,7 @@ const nodeProject = {
     ...testOptions,
     name: process.versions.bun ? 'node-runtime' : 'node',
     env: { ...testEnv, ORCA_VITEST_RUNTIME: process.versions.bun ? 'node-runtime' : 'node' },
-    include: !process.versions.bun
-      ? runtimeInclude
-      : scopedFiles
-        ? workerFilePatterns(scopedFiles.filter(isNodeRuntimeFile))
-        : nodeRuntimeInclude,
+    include: process.versions.bun ? nodeRuntimeInclude : UNIT_INCLUDE,
     sequence: { groupOrder: 1 },
     ...(process.versions.bun
       ? { pool: 'node-runtime', poolRunner: nodeRuntimePool }
@@ -222,7 +209,6 @@ const bunProject = {
     name: 'bun',
     env: { ...testEnv, ORCA_VITEST_RUNTIME: 'bun' },
     pool: 'forks',
-    include: runtimeInclude,
     exclude: [...testOptions.exclude, ...nodeRuntimeInclude],
     sequence: { groupOrder: 1 }
   }
@@ -246,17 +232,16 @@ export default defineConfig(() => {
   // Windows workers that keep native addons (process tree, ConPTY) across files die of heap
   // corruption (0xC0000374); production code loads them lazily, so the file scan can't see them.
   const runtimeProject = process.versions.bun ? bunProject : nodeProject
+  const nodeRuntimeFiles = new Set(nodeRuntimePaths.map((file) => file.replaceAll('\\', '/')))
   const sharedWorkerFiles =
     process.env.ORCA_VITEST_ISOLATE_EVERY_FILE === '1' || process.platform === 'win32'
       ? []
       : filesSafeToShareWorker(
           process.cwd(),
-          scopedRuntimeFiles ??
-            globSync(UNIT_INCLUDE, { exclude: testOptions.exclude })
-              .map((file) => file.replaceAll('\\', '/'))
-              .filter((file) => !nodeRuntimeFiles.has(file)),
+          globSync(UNIT_INCLUDE, { exclude: testOptions.exclude })
+            .map((file) => file.replaceAll('\\', '/'))
+            .filter((file) => !nodeRuntimeFiles.has(file)),
           [
-            { find: '#shared', replacement: resolve('src/shared') },
             { find: '@renderer', replacement: resolve('src/renderer/src') },
             { find: '@', replacement: resolve('src/renderer/src') }
           ]

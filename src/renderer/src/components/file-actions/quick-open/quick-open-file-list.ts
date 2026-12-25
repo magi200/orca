@@ -18,7 +18,6 @@ import {
 } from '@/runtime/files/search/runtime-file-search-client'
 import { debounceRuntimeFileRequest } from '@/runtime/files/runtime-file-request-debounce'
 import { splitFileNameFilterTokens } from '../../../../../shared/file-listing/file-name-filter-tokens'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   nextCappedLocalListing,
   type CappedLocalListing
@@ -57,7 +56,7 @@ type RuntimeFileListing = {
 const NO_LISTING: RuntimeFileListing = { requestKey: '', files: [], truncated: false }
 
 export function cleanRuntimeFileListError(error: unknown): string {
-  const raw = errorMessage(error)
+  const raw = error instanceof Error ? error.message : String(error)
   // Main's typed refusals (WslDistroStoppedError: …) arrive with their class name; drop it too.
   return unwrapIpcErrorMessage(raw) ?? raw
 }

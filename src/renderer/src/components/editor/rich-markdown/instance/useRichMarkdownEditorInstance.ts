@@ -21,7 +21,6 @@ export function useRichMarkdownEditorInstance(params: EditorConfigParams): Edito
       createRichMarkdownExtensions({
         codec: params.codec,
         includePlaceholder: true,
-        hidesIndentation: true,
         htmlSuperscriptLinks: true,
         htmlSuperscriptLinkContext: params.htmlSuperscriptLinkContext
       }),

@@ -24,8 +24,7 @@ import {
   type HeldTabDragEnd
 } from '../../../runtime/workspace-layout/commands/tab-drag-layout-owner-hold'
 import { moveTabToGroup } from '../../tab-bar/pane-actions/tab-move-to-pane-column'
-import { readHomeBotLookup, reconciledTabOrder } from '../../bots/home-chat/bot-home-tab-order'
-import { withBotHomeFirstTabIds } from '../../tab-bar/model/pinned-home-tab'
+import { displayedTabOrder } from '../../bots/bot-home-tab-order'
 import {
   reorderWithinDisplayedOrder,
   storedIndexForDisplayedDrop
@@ -100,26 +99,21 @@ export function resolveTabDragDrop({
       return null
     }
 
-    // Resolve the gap in drawn order, but move only the dragged tab in the stored order.
-    const groupTabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
-      (tab) => tab.groupId === targetGroup.id
+    // The bar draws a bot's Home first wherever it is stored, so the drop index follows what is drawn.
+    const displayedOrder = displayedTabOrder(
+      targetGroup.tabOrder,
+      (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
+        (tab) => tab.groupId === targetGroup.id
+      ),
+      worktreeId
     )
-    const storedOrder = reconciledTabOrder(targetGroup.tabOrder, groupTabs)
-    const displayedOrder = withBotHomeFirstTabIds(
-      storedOrder,
-      groupTabs,
-      readHomeBotLookup(worktreeId)
-    )
-    const afterHome = overData.fixedFirst && insertion.unifiedTabId === overData.unifiedTabId
 
     if (activeData.groupId === overData.groupId) {
       const nextOrder = reorderWithinDisplayedOrder(
         displayedOrder,
         activeData.unifiedTabId,
-        insertion.unifiedTabId,
-        insertion.side,
-        storedOrder,
-        afterHome
+        overData.unifiedTabId,
+        insertion.side
       )
       if (!nextOrder) {
         return null
@@ -146,9 +140,8 @@ export function resolveTabDragDrop({
         index: storedIndexForDisplayedDrop(
           targetGroup.tabOrder,
           displayedOrder,
-          insertion.unifiedTabId,
-          insertion.side,
-          afterHome
+          overData.unifiedTabId,
+          insertion.side
         )
       }
     }

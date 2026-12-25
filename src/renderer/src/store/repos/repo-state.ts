@@ -213,9 +213,7 @@ export type RepoSlice = {
   fetchProjectGroups: (options: RuntimeCatalogFetchOptions) => Promise<void>
   fetchProjectGroupsForAllHosts: (options?: AllHostCatalogFetchOptions) => Promise<void>
   fetchFolderWorkspaces: (options: RuntimeCatalogFetchOptions) => Promise<void>
-  fetchFolderWorkspacesForAllHosts: (
-    options?: AllHostCatalogFetchOptions & { withGroups?: boolean }
-  ) => Promise<void>
+  fetchFolderWorkspacesForAllHosts: (options?: AllHostCatalogFetchOptions) => Promise<void>
   addRepo: () => Promise<Repo | null>
   addRepoPath: (
     path: string,

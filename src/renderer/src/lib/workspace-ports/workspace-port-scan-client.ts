@@ -16,8 +16,9 @@ import type {
 import { normalizeExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { WORKSPACE_PORTS_HOST_SCOPED_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
 import { translate } from '@/i18n/i18n'
-import { isRecord } from '#shared/validation/record'
 
+export const WORKSPACE_PORTS_SERVER_SSH_UPDATE_REASON =
+  'Update the server to see ports on its SSH hosts.'
 // Why: call-time so the reason follows the UI language instead of the module's first evaluation.
 const workspacePortsServerSshUpdateReason = (): string =>
   translate(
@@ -41,6 +42,10 @@ const WORKSPACE_PORT_PLATFORMS = new Set<NodeJS.Platform | 'unknown'>([
   'win32'
 ])
 const WORKSPACE_PORT_PROTOCOLS = new Set<WorkspacePort['protocol']>(['http', 'https', 'unknown'])
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object'
+}
 
 function isOptionalString(value: unknown): boolean {
   return value === undefined || typeof value === 'string'
@@ -134,8 +139,7 @@ export async function runWorkspacePortScanForTarget(
         platform: 'unknown',
         scannedAt: Date.now(),
         ports: [],
-        unavailableReason: 'The connected runtime does not support workspace port management yet.',
-        requestFailed: true
+        unavailableReason: 'The connected runtime does not support workspace port management yet.'
       }
     }
     throw error
@@ -165,8 +169,7 @@ function isMethodNotFound(error: unknown): boolean {
 
 /** Ask the owning endpoint for this execution host; older servers scan only themselves and would falsely report server ports for SSH workspaces. */
 export async function scanWorkspacePortsOnExecutionHost(
-  host: HostScopedPortHost,
-  options: { background?: boolean } = {}
+  host: HostScopedPortHost
 ): Promise<WorkspacePortHostScanResult> {
   const { target } = host.route
   if (
@@ -184,7 +187,7 @@ export async function scanWorkspacePortsOnExecutionHost(
       host.route,
       'workspacePorts.scanHost',
       { worktree: toRuntimeWorktreeSelector(host.worktreeId) },
-      { timeoutMs: WORKSPACE_PORT_RPC_TIMEOUT_MS, background: options.background }
+      { timeoutMs: WORKSPACE_PORT_RPC_TIMEOUT_MS }
     )
   } catch (error) {
     if (isMethodNotFound(error)) {

@@ -35,19 +35,6 @@ export const WSL_MOVE_PHASE_VALUES = [
   'destination_committed'
 ] as const
 
-/** Why a move left projects here, or had none to take, when the reason is one worth counting. */
-export const WSL_MOVE_LEFT_OUT_REASON_VALUES = [
-  'outside_workspace_tabs',
-  'saved_state_blocked',
-  'shared_automation_blocked',
-  'saved_state_clash'
-] as const
-
-/** Each reason once, however many projects have it: one row says all of them. */
-const leftOutReasonsSchema = lazyZodSchema(() =>
-  z.array(z.enum(WSL_MOVE_LEFT_OUT_REASON_VALUES)).min(1).max(4)
-)
-
 /** Why a move was put back to zero, or is waiting for its host. */
 export const WSL_MOVE_RESET_REASON_VALUES = [
   'none',
@@ -60,30 +47,6 @@ export const WSL_MOVE_RESET_REASON_VALUES = [
   'commit_rejected',
   'terminals_started',
   'exit_unverifiable',
-  // Failures of the move or its preview that older builds sent as `other`.
-  'window_unavailable',
-  'host_call_dropped',
-  'local_read_failed',
-  'source_changed',
-  'path_collision',
-  'key_collision',
-  // Saved data that failed validation, by what has to be repaired; `saved_state_invalid` is the rest.
-  'saved_automation_invalid',
-  'saved_automation_runs_invalid',
-  'saved_session_invalid',
-  'saved_lineage_invalid',
-  'saved_workspace_invalid',
-  'saved_history_invalid',
-  'saved_window_state_invalid',
-  'saved_project_invalid',
-  // More rows or bytes than a move carries, whatever the data.
-  'saved_limit_exceeded',
-  'saved_state_invalid',
-  // An earlier move of the distro is unfinished, often still finishing.
-  'move_in_flight',
-  'journal_failed',
-  'host_rejected',
-  'pause_failed',
   'other'
 ] as const
 
@@ -107,18 +70,10 @@ export const WSL_MOVE_RECORDED_INITIATOR_VALUES = [...WSL_MOVE_INITIATOR_VALUES,
 export const WSL_MOVE_AGE_BUCKETS = ['lt_1h', '1h_24h', '1d_7d', '7d_30d', 'gte_30d'] as const
 
 // `started` counts attempts (it precedes refusals too) and carries placeholder buckets.
-// `preview_failed` is a preview that threw, before any `started`; a refused preview sends nothing.
 export const wslMoveSchema = lazyZodSchema(() =>
   z
     .object({
-      outcome: z.enum([
-        'started',
-        'finished',
-        'reset',
-        'refused',
-        'waiting_for_host',
-        'preview_failed'
-      ]),
+      outcome: z.enum(['started', 'finished', 'reset', 'refused', 'waiting_for_host']),
       refusal: z.enum(WSL_MOVE_REFUSAL_VALUES),
       phase: z.enum(WSL_MOVE_PHASE_VALUES),
       reset_reason: z.enum(WSL_MOVE_RESET_REASON_VALUES),
@@ -129,13 +84,12 @@ export const wslMoveSchema = lazyZodSchema(() =>
       initiator: z.enum(WSL_MOVE_INITIATOR_VALUES).optional(),
       // Only with a `pause_failed` refusal.
       pause_reason: z.enum(WSL_MOVE_PAUSE_REASON_VALUES).optional(),
-      unproven_chats_bucket: z.enum(WSL_MOVE_UNPROVEN_CHATS_BUCKETS).optional(),
-      left_out_reasons: leftOutReasonsSchema.optional()
+      unproven_chats_bucket: z.enum(WSL_MOVE_UNPROVEN_CHATS_BUCKETS).optional()
     })
     .strict()
 )
 
-/** What woke the move orchestrator for a distro; `timer` is a retry or deferred re-check. */
+/** What woke the move orchestrator (D3a) for a distro; `timer` is a retry or deferred re-check. */
 export const WSL_MOVE_ORCHESTRATOR_TRIGGER_VALUES = [
   'connect',
   'project_opened',
@@ -156,17 +110,15 @@ export const WSL_MOVE_ORCHESTRATOR_TRANSITION_VALUES = [
   'done',
   'distro_gone',
   'distro_replaced',
-  // Not state changes: OrcaVIP's own move waiting for the user (once a day), and its notice.
+  // Not state changes: Orca's own move waiting for the user (once a day), and its notice.
   'away_wait',
   'notice_shown',
   'notice_seen',
   // Its re-check could not tell whether the distro runs (once a day while that lasts).
-  'host_unverified',
-  // A backoff that has failed for a day or more: at most once per distro per run while it lasts.
-  'backoff_over_24h'
+  'host_unverified'
 ] as const
 
-/** Why OrcaVIP's own move waited: input with the window shown, no idle time, or a fresh wake. */
+/** Why Orca's own move waited: input with the window shown, no idle time, or a fresh wake. */
 export const WSL_MOVE_ORCHESTRATOR_PRESENCE_VALUES = [
   'active',
   'idle_unreadable',
@@ -198,7 +150,6 @@ export const wslMoveOrchestratorSchema = lazyZodSchema(() =>
       refusal: z.enum(WSL_MOVE_REFUSAL_VALUES),
       reset_reason: z.enum(WSL_MOVE_RESET_REASON_VALUES),
       pause_reason: z.enum(WSL_MOVE_PAUSE_REASON_VALUES).optional(),
-      left_out_reasons: leftOutReasonsSchema.optional(),
       park_reason: z.enum(WSL_MOVE_ORCHESTRATOR_PARK_REASON_VALUES),
       attempt_bucket: z.enum(WSL_MOVE_ORCHESTRATOR_ATTEMPT_BUCKETS),
       presence: z.enum(WSL_MOVE_ORCHESTRATOR_PRESENCE_VALUES).optional()
@@ -207,7 +158,7 @@ export const wslMoveOrchestratorSchema = lazyZodSchema(() =>
 )
 
 // A moved distro's host connecting or failing to within 7 days of the move: at most one row of
-// each outcome per move per run, from host status changes OrcaVIP already publishes (no polling).
+// each outcome per move per run, from host status changes Orca already publishes (no polling).
 export const wslMoveHostHealthSchema = lazyZodSchema(() =>
   z
     .object({

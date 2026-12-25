@@ -10,10 +10,9 @@ import {
   openJournalDomainDatabase
 } from '../../../native-chat/agent-session-journal/database/journal-domain-database'
 import type Database from '../../../sqlite/sync-database'
-import { writeAgentSessionPastConversations } from './agent-session-past-conversation-rows'
 import type { RetiredAgentSessionClaimKey } from './agent-session-store-state'
 
-type PersistedTestAgentSessionStore = {
+export type PersistedTestAgentSessionStore = {
   /** Every record row as stored, including one this build cannot read. */
   records: Record<string, PersistedAgentSessionRecord>
   operations: Record<string, AgentSessionOperationRow>
@@ -45,8 +44,7 @@ function writePersisted(db: Database.Database, persisted: PersistedTestAgentSess
       'agent_session_operations',
       'agent_session_retired_claim_keys',
       'agent_session_tabs',
-      'agent_session_background',
-      'agent_session_past_conversations'
+      'agent_session_background'
     ]) {
       db.prepare(`DELETE FROM ${table}`).run()
     }
@@ -59,13 +57,7 @@ function writePersisted(db: Database.Database, persisted: PersistedTestAgentSess
       insertRecord.run(sessionId, JSON.stringify(raw ?? null))
     }
     for (const [sessionId, record] of Object.entries(persisted.records)) {
-      const { pastConversations, ...row } = record
-      insertRecord.run(sessionId, JSON.stringify(row))
-      writeAgentSessionPastConversations(
-        db,
-        pastConversations ? [[sessionId, pastConversations]] : [],
-        []
-      )
+      insertRecord.run(sessionId, JSON.stringify(record))
     }
     for (const [key, row] of Object.entries(persisted.operations)) {
       db.prepare(
@@ -95,7 +87,7 @@ function writePersisted(db: Database.Database, persisted: PersistedTestAgentSess
 }
 
 /** Accept live fixtures or raw rows, whose handles already use persisted form. */
-function storedTestAgentSessionRecord(
+export function storedTestAgentSessionRecord(
   record: AgentSessionRecord | PersistedAgentSessionRecord
 ): PersistedAgentSessionRecord {
   return {
@@ -183,4 +175,21 @@ function readPersisted(db: Database.Database): PersistedTestAgentSessionStore {
       .map((row) => ({ tabId: String(row.tab_id), sessionId: String(row.session_id) }))
   }
   return persisted
+}
+
+/** Compare committed text to prove a value/action never changed disk state. */
+export async function readPersistedTestAgentSessionStoreText(
+  stateDirectory: string
+): Promise<string> {
+  return JSON.stringify(await readPersistedTestAgentSessionStore(stateDirectory))
+}
+
+/** Simulate older-build or disk changes outside the open store. */
+export async function editPersistedTestAgentSessionStore(
+  stateDirectory: string,
+  edit: (persisted: PersistedTestAgentSessionStore) => void
+): Promise<void> {
+  const persisted = await readPersistedTestAgentSessionStore(stateDirectory)
+  edit(persisted)
+  await withTestAgentSessionDatabase(stateDirectory, (db) => writePersisted(db, persisted))
 }

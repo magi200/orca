@@ -7,18 +7,15 @@ import type {
   WslMoveCutover,
   WslMoveFocusBeforePause
 } from '../../../../shared/wsl-move/wsl-move-cutover'
-import { errorMessage } from '../../../../shared/errors/error-message'
-import { wslMoveErrorCode } from '../../../../shared/wsl-move/wsl-move-error-code'
 import { journalWslMove } from '../manifest-scope/wsl-move-delta-plan'
-import { hasUnsettledWslMoveDriveTabs } from '../manifest-scope/wsl-move-drive-workspaces'
 import type { WslMoveDriverDeps } from './wsl-move-driver-ports'
-import type { WslMovePrepared } from './wsl-move-driver-plan'
 import {
   exportRequestOf,
   isWslMoveScopeChanged,
   manifestTooLargeRefusal,
-  refusal
-} from './wsl-move-driver-plan-export'
+  refusal,
+  type WslMovePrepared
+} from './wsl-move-driver-plan'
 import { resetWslMoveToZero } from '../cutover-recovery/wsl-move-reset'
 import { wslMoveInFlightAutomationBlockers } from '../quiescence/wsl-move-in-flight-automations'
 import {
@@ -26,11 +23,8 @@ import {
   type WslMoveSleptScrollback
 } from '../terminal-state/wsl-move-slept-scrollback'
 
-// The move's plain errors start with their code; what follows can hold paths.
-const CODE_BEFORE_TEXT = /^[a-z]+_\w+(?=[:\s]|$)/u
-
 export async function journalSleptWslMove(
-  deps: Pick<WslMoveDriverDeps, 'exportManifest' | 'userDataPath' | 'initiator' | 'readCatalog'>,
+  deps: Pick<WslMoveDriverDeps, 'exportManifest' | 'userDataPath' | 'initiator'>,
   prepared: WslMovePrepared,
   migrationId: string,
   startedAt: Date,
@@ -46,20 +40,6 @@ export async function journalSleptWslMove(
     const exported = deps.exportManifest(
       exportRequestOf(prepared, migrationId, startedAt, daemonHistoryLeafOf(slept))
     )
-    const { distro, repoIds, mappedDrives = [] } = prepared.plan
-    const { savedTabs } = deps.readCatalog()
-    if (
-      hasUnsettledWslMoveDriveTabs(
-        savedTabs,
-        distro,
-        mappedDrives,
-        repoIds,
-        prepared.settledDrivePaths
-      )
-    ) {
-      // Opened since the plan, which never checked that the host lists it: the next one does.
-      return refusal('wsl_move_scope_changed')
-    }
     if (exported.blockers.length > 0) {
       return refusal('wsl_move_export_incomplete', { reasons: [...exported.blockers] })
     }
@@ -88,7 +68,7 @@ export async function journalSleptWslMove(
     if (tooLarge) {
       return tooLarge
     }
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     if (message === 'wsl_move_already_in_flight') {
       return refusal('wsl_move_already_in_flight')
     }
@@ -97,8 +77,7 @@ export async function journalSleptWslMove(
     }
     console.warn('[wsl-move] Could not prepare the move:', error)
     return refusal('wsl_move_export_incomplete', {
-      errorCode: wslMoveErrorCode(error) ?? CODE_BEFORE_TEXT.exec(message)?.[0] ?? 'Error',
-      reasons: [`OrcaVIP could not prepare these projects' saved state (${message}).`]
+      reasons: [`Orca could not prepare these projects' saved state (${message}).`]
     })
   }
 }

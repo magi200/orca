@@ -19,8 +19,6 @@ export type JiraPagedResponse<T> = {
   fields?: T[] | Record<string, T>
 }
 
-export type JiraPageRequest = <T>(path: string) => Promise<T>
-
 export type JiraPageItemKey = 'values' | 'issueTypes' | 'comments'
 
 export function asRecord(value: unknown): JiraRecord {
@@ -81,14 +79,14 @@ export async function fetchPagedRecords(
   key: JiraPageItemKey,
   pathForPage: (startAt: number, maxResults: number) => string,
   maxResults = 100,
-  options?: { requestPage?: JiraPageRequest; requireComplete?: boolean }
+  options?: { signal?: AbortSignal; requireComplete?: boolean }
 ): Promise<JiraRecord[]> {
   const records: JiraRecord[] = []
   let startAt = 0
   for (let guard = 0; guard < 100; guard += 1) {
     const path = pathForPage(startAt, maxResults)
-    const response = options?.requestPage
-      ? await options.requestPage<JiraPagedResponse<JiraRecord>>(path)
+    const response = options?.signal
+      ? await jiraRequest<JiraPagedResponse<JiraRecord>>(entry, path, { signal: options.signal })
       : await jiraRequest<JiraPagedResponse<JiraRecord>>(entry, path)
     if (
       options?.requireComplete &&

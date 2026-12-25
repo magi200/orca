@@ -38,7 +38,7 @@ export async function configureGoldenStubAgent(
     async ({ agent, agentArgs, windowsShell }) => {
       const store = window.__store
       if (!store) {
-        throw new Error('OrcaVIP store is unavailable')
+        throw new Error('Orca store is unavailable')
       }
       await store.getState().updateSettings({
         defaultTuiAgent: agent,
@@ -59,7 +59,6 @@ export async function launchGoldenStubAgentFromNewTab(
   const launchOption = page.getByRole('menuitem', { name: menuItemName }).first()
   await expect(launchOption).toBeVisible({ timeout: 15_000 })
   await launchOption.click()
-  await waitForTerminalOutput(page, GOLDEN_STUB_READY_MARKER, 20_000)
-  // Focus after the new agent tab is mounted and ready; focusing earlier can hit the prior tab and abort menu focus handoff.
   await focusActiveTerminalInput(page)
+  await waitForTerminalOutput(page, GOLDEN_STUB_READY_MARKER, 20_000)
 }

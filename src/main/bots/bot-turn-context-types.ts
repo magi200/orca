@@ -19,13 +19,6 @@ export type BotTurnContext = StructuredAgentSessionTurnContext & {
     resumed: boolean,
     recordedKeys?: AgentSessionBotContextKeys
   ) => void
-  /** A worker in the bot's home started: its turns carry only linked-skills updates. */
-  workerLaunched: (
-    sessionId: string,
-    botId: string,
-    section: string | null,
-    delivered: boolean
-  ) => void
   /** The launch's linked-skills section; `delivered` when its instructions carried it. */
   linkedSkillsLaunched: (sessionId: string, section: string | null, delivered: boolean) => void
 }

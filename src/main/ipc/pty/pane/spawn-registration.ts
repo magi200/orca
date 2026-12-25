@@ -11,7 +11,7 @@ import {
   ptyOwnership,
   setAdoptedPtyOwnership,
   setPtyOwnership
-} from '../../../providers/pty/ownership-state'
+} from '../provider/ownership-state'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { finishPtyShutdown, isPtyAlreadyGoneError } from '../provider/liveness'
 import { PtyExitProof } from '../../../pty/process-retirement/pty-exit-proof'

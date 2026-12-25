@@ -54,6 +54,12 @@ export function subscribeAllHostListener(
   return () => listeners.delete(listener)
 }
 
+export function listHostClients(
+  entries: ReadonlyMap<string, { client: RpcClient }>
+): { hostId: string; client: RpcClient }[] {
+  return [...entries].map(([hostId, entry]) => ({ hostId, client: entry.client }))
+}
+
 export function primeHostProfiles(cache: Map<string, HostProfile>, hosts: HostProfile[]): void {
   for (const host of hosts) {
     cache.set(host.id, host)
@@ -92,17 +98,17 @@ export function createHostClientSelectors(
   }
 }
 
-function clientRelayHostReachability(client: RpcClient | undefined): RelayHostReachability {
+export function clientRelayHostReachability(client: RpcClient | undefined): RelayHostReachability {
   const logical = client as Partial<StableLogicalRpcClient> | undefined
   return logical?.getRelayHostReachability?.() ?? 'connecting'
 }
 
-function clientPairingRejected(client: RpcClient | undefined): boolean {
+export function clientPairingRejected(client: RpcClient | undefined): boolean {
   const logical = client as Partial<StableLogicalRpcClient> | undefined
   return logical?.isPairingRejected?.() ?? false
 }
 
-function clientActivePath(client: RpcClient | undefined): MobileConnectionPath {
+export function clientActivePath(client: RpcClient | undefined): MobileConnectionPath {
   const logical = client as Partial<StableLogicalRpcClient> | undefined
   if (typeof logical?.getActivePath !== 'function') {
     return 'lan'
@@ -111,7 +117,7 @@ function clientActivePath(client: RpcClient | undefined): MobileConnectionPath {
   return logical.getPendingPath?.() ?? logical.getActivePath()
 }
 
-function clientPendingPath(client: RpcClient | undefined): MobileConnectionPath | null {
+export function clientPendingPath(client: RpcClient | undefined): MobileConnectionPath | null {
   const logical = client as Partial<StableLogicalRpcClient> | undefined
   return logical?.getPendingPath?.() ?? null
 }

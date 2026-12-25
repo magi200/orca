@@ -4,19 +4,18 @@ import { join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { runProcess } from '@orca/process-host'
 import { getPackagedAppRoot } from '../../runtime/app-launch/packaged-cli-interpreter'
-import { createPluginChildEnv } from './plugin-child-env'
 import { selectPluginTestNode, type PluginTestNode } from './plugin-test-node'
 
 /** Plugin test files `orca plugin test` runs. */
 export const PLUGIN_TEST_FILE = /\.test\.(?:tsx?|mts|jsx?|mjs)$/i
-// Not plugin sources: dependencies, OrcaVIP's own generated files, VCS and build output.
-const SKIPPED_DIRS = new Set(['node_modules', '.orcavip', '.git', 'dist', 'out', 'coverage'])
+// Not plugin sources: dependencies, Orca's own generated files, VCS and build output.
+const SKIPPED_DIRS = new Set(['node_modules', '.orca', '.git', 'dist', 'out', 'coverage'])
 
 /** The app this CLI belongs to: `<Resources>/app.asar.unpacked` when packaged, else the checkout. */
 export const pluginAppRoot = (): string =>
   getPackagedAppRoot() ?? join(__dirname, '..', '..', '..', '..')
 
-/** The files OrcaVIP ships for testing components panels, from the app this CLI belongs to. */
+/** The files Orca ships for testing components panels, from the app this CLI belongs to. */
 export function pluginTestingFiles(appRoot = pluginAppRoot()) {
   const dir = join(appRoot, 'resources', 'plugins', 'declarative')
   return {
@@ -53,7 +52,7 @@ export function pluginTestRunner(dir: string): { runner: PluginTestRunner; entry
   return existsSync(vitest) ? { runner: 'vitest', entry: vitest } : { runner: 'node' }
 }
 
-/** A Vite config that resolves `orca` like the guest's import map and transpiles like OrcaVIP. */
+/** A Vite config that resolves `orca` like the guest's import map and transpiles like Orca. */
 export function pluginVitestConfig(files: ReturnType<typeof pluginTestingFiles>): string {
   const url = (path: string): string => JSON.stringify(pathToFileURL(path).href)
   const path = (value: string): string => JSON.stringify(value)
@@ -83,7 +82,7 @@ export default {
   },
   test: {
     include: ['**/*.test.{ts,tsx,mts,js,jsx,mjs}'],
-    exclude: ['**/node_modules/**', '**/.orcavip/**'],
+    exclude: ['**/node_modules/**', '**/.orca/**'],
     // One runtime instance for the panel and the kit: never let vite-node externalize them.
     server: { deps: { inline: [/resources[\\\\/]plugins[\\\\/]declarative/] } }
   }
@@ -105,13 +104,14 @@ export async function runPluginTests(options: {
   const testing = pluginTestingFiles(options.appRoot)
   const selected = pluginTestRunner(options.dir)
   const node = options.node ?? (await selectPluginTestNode())
+  const env = { ...process.env, ...node.env, ORCA_PLUGIN_TEST_ROOT: options.dir }
   let args: string[]
   if (selected.runner === 'vitest' && selected.entry) {
-    const configDir = join(options.dir, '.orcavip', 'test')
+    const configDir = join(options.dir, '.orca', 'test')
     await mkdir(configDir, { recursive: true })
-    // `.orcavip/` is OrcaVIP's generated folder; it keeps itself out of Git.
-    if (!existsSync(join(options.dir, '.orcavip', '.gitignore'))) {
-      await writeFile(join(options.dir, '.orcavip', '.gitignore'), '*\n')
+    // `.orca/` is Orca's generated folder; it keeps itself out of Git.
+    if (!existsSync(join(options.dir, '.orca', '.gitignore'))) {
+      await writeFile(join(options.dir, '.orca', '.gitignore'), '*\n')
     }
     const config = join(configDir, 'vitest.config.mjs')
     await writeFile(config, pluginVitestConfig(testing))
@@ -125,18 +125,13 @@ export async function runPluginTests(options: {
       ...options.files
     ]
   }
-  const child = await createPluginChildEnv({ ...process.env, ...node.env })
-  try {
-    const result = await runProcess({
-      program: node.program,
-      args,
-      cwd: options.dir,
-      env: { ...child.env, ORCA_PLUGIN_TEST_ROOT: options.dir },
-      timeoutMs: null,
-      stdio: ['ignore', options.quietStdout ? 2 : 'inherit', 'inherit']
-    })
-    return { runner: selected.runner, code: result.code ?? 1, node: node.source }
-  } finally {
-    await child.cleanup()
-  }
+  const result = await runProcess({
+    program: node.program,
+    args,
+    cwd: options.dir,
+    env,
+    timeoutMs: null,
+    stdio: ['ignore', options.quietStdout ? 2 : 'inherit', 'inherit']
+  })
+  return { runner: selected.runner, code: result.code ?? 1, node: node.source }
 }

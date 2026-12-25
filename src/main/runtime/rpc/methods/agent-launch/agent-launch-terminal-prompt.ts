@@ -122,7 +122,6 @@ export async function deliverTerminalAgentLaunchPrompt(args: {
   beforePaste?: (ptyId: string) => Promise<string | undefined>
   writeBeforePaste?: (ptyId: string, data: string) => void
   assertBeforePromptWrite?: () => void
-  assertContinuation?: () => void
 }): Promise<boolean> {
   if (args.text.trim().length === 0) {
     return false
@@ -131,11 +130,10 @@ export async function deliverTerminalAgentLaunchPrompt(args: {
   const guard = createLaunchedAgentWriteGuard(args.runtime, args.agent, {
     unprovableHost: args.unprovableHost
   })
-  const { assertBeforePromptWrite, assertContinuation } = args
+  const { assertBeforePromptWrite } = args
   const checkWrite = async (ptyId: string) => {
     await guard.beforeWrite(ptyId)
     assertBeforePromptWrite?.()
-    assertContinuation?.()
   }
   let prePasteRan = false
   const beforeWrite = async (ptyId: string) => {
@@ -174,15 +172,17 @@ export async function deliverTerminalAgentLaunchPrompt(args: {
       return false
     }
     const created = args.terminalCreation
-    if (assertContinuation && (!created?.ptyId || !created.incarnationId)) {
+    if (
+      args.manualContinuation &&
+      (!created?.ptyId || !created.incarnationId || !args.assertBeforePromptWrite)
+    ) {
       return false
     }
     const sent = await args.runtime.sendTerminalAgentPrompt(args.handle, args.text, {
       inputKind: 'launch',
-      ...(assertContinuation && {
+      ...(args.manualContinuation && {
         expectedBinding: { ptyId: created!.ptyId!, processIncarnation: created!.incarnationId! },
-        assertContinuation,
-        skipSubmitRetry: !!args.manualContinuation,
+        manualContinuation: args.assertBeforePromptWrite,
         withholdSubmitOnDialog: true
       }),
       // A fresh launch's composer was just seen ready; a reused pane's state is only inferred.
@@ -206,13 +206,12 @@ export async function deliverTerminalAgentLaunchPrompt(args: {
           }
         : {})
     })
-    const submit = sent.prompt?.submit
-    if (assertContinuation && submit && 'withheldFor' in submit) {
-      return false
-    }
-    if (args.manualContinuation && sent.accepted) {
-      args.manualContinuation.unconfirmed()
-      return sent.prompt?.stages.includes('turn_started') === true
+    if (args.manualContinuation) {
+      const submit = sent.prompt?.submit
+      if (sent.accepted && (!submit || !('withheldFor' in submit))) {
+        args.manualContinuation.unconfirmed()
+      }
+      return sent.accepted && sent.prompt?.stages.includes('turn_started') === true
     }
     return sent.accepted
   } catch (error) {

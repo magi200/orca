@@ -169,18 +169,20 @@ export function useHomeWorkspaceSections(args: {
 
   const rawSections = useMemo((): Section[] => {
     const plan = (planned: Worktree[], groupMode: typeof view.groupBy) =>
-      buildMobileWorkspacePlan({
+      buildMobileWorkspacePlan(
         t,
-        worktrees: planned,
-        sortMode: view.sortBy,
+        planned,
+        view.sortBy,
         filters,
         search,
         groupMode,
-        pinnedIds: NO_PINS,
+        NO_PINS,
         projectCatalog,
-        workspaceStatuses: view.workspaceStatuses,
+        view.workspaceStatuses,
+        undefined,
+        false,
         repoHostIdByRepoId
-      })
+      )
         .render(collapsedGroups, hostContextOf)
         .map((section) => ({
           ...section,

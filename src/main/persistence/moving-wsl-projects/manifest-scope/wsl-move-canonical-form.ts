@@ -4,7 +4,6 @@ import {
   toWslDistroUncPath,
   wslMappedDriveFileUrlToLinux
 } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export const WSL_MOVE_FREE_TEXT_KEYS: ReadonlySet<string> = new Set([
   'dirtyDraftContent',
@@ -94,14 +93,6 @@ export function createWslMoveStringNormalizer(
   return normalize
 }
 
-/** Its text holds saved keys, which can be paths: report it by class only. */
-export class WslMoveKeyCollisionError extends Error {
-  constructor(earlier: string, key: string) {
-    super(`Two keys name the same thing after the move: ${earlier} and ${key}`)
-    this.name = 'WslMoveKeyCollisionError'
-  }
-}
-
 /** Normalize identities and sorted keys; refuse collisions unless their values match. */
 export function canonicalizeWslMoveValue(
   value: unknown,
@@ -115,7 +106,7 @@ export function canonicalizeWslMoveValue(
   if (Array.isArray(value)) {
     return value.map((item) => canonicalizeWslMoveValue(item, normalize, droppedKeys, freeText))
   }
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return value
   }
   const entries: [string, unknown][] = []
@@ -136,7 +127,7 @@ export function canonicalizeWslMoveValue(
       // Equal aliases can collapse; conflicting rows must refuse.
       const kept = entries.find(([existing]) => existing === normalizedKey)?.[1]
       if (JSON.stringify(kept) !== JSON.stringify(canonical)) {
-        throw new WslMoveKeyCollisionError(earlier, key)
+        throw new Error(`Two keys name the same thing after the move: ${earlier} and ${key}`)
       }
       continue
     }
@@ -145,6 +136,10 @@ export function canonicalizeWslMoveValue(
   }
   entries.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
   return Object.fromEntries(entries)
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function escapeRegExp(value: string): string {

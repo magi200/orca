@@ -8,19 +8,11 @@ import {
   toHostSessionTabId
 } from '../../../../../../shared/workspace-layout/terminal-surface-id'
 import { toRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
+import type { RuntimeTerminalResolvePane } from '../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PaneSessionBase } from '../pane-session-field-groups'
 
-export type PtyKittyFileReader = {
-  cleanupKittyFileReader: () => void
-}
-
-type PtyKittyFileReaderSession = PaneSessionBase &
-  PtyKittyFileReader &
-  Pick<ConnectPanePtySession, 'terminalOwnerUnresolved' | 'runtimeEnvironmentId'>
-
-export function installPtyKittyFileReader(session: PtyKittyFileReaderSession): void {
+export function installPtyKittyFileReader(session: ConnectPanePtySession): void {
   const lifetime = new AbortController()
   const unbind = bindTerminalKittyFileReader(session.pane.terminal, async (request) => {
     const ptyId = session.transport.getPtyId()
@@ -42,7 +34,7 @@ export function installPtyKittyFileReader(session: PtyKittyFileReaderSession): v
           : undefined
     }
     const resolved = await waitForPromiseWithSignal(
-      callRuntimeRpc(
+      callRuntimeRpc<{ terminal: RuntimeTerminalResolvePane }>(
         target,
         'terminal.resolvePane',
         {
@@ -68,7 +60,7 @@ export function installPtyKittyFileReader(session: PtyKittyFileReaderSession): v
       throw new Error('Terminal binding changed')
     }
     const result = await waitForPromiseWithSignal(
-      callRuntimeRpc(
+      callRuntimeRpc<{ base64: string }>(
         target,
         'terminal.readKittyFile',
         {

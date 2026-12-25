@@ -1,17 +1,17 @@
 import { BotChat } from '../../../../shared/rpc-contract/bots-params'
 import type { Bot } from '../../../../shared/bot-types'
-import { botFirstKickoff } from '../../../../shared/bots/create/bot-import'
+import { botFirstKickoff } from '../../../../shared/bots/bot-import'
 import { releaseReplacedHomes } from '../../../bots/bot-home-chat-name'
 import { retryBotKickoff } from '../../../bots/bot-kickoff-retry'
 import { BotSessionRefusedError } from '../../../bots/bot-session-refused-error'
 import { requireStructuredHost, runtimeBotChats } from '../../../bots/bot-chat-session'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
-import { SHARE_BY_BOT } from '../../../../shared/bots/sharing/bot-share-rpc-methods'
+import { SHARE_BY_BOT } from '../../../../shared/bots/bot-share-rpc-methods'
 import { botShareScopeOf } from '../../../bots/team-share/bot-share-chats'
 import { callerHomeOf } from './bots-caller-home'
 
 /** A kickoff retry reads each send's fingerprint first, and the chat from its start only once that
- *  shows OrcaVIP's kickoff (and, on Try again, the owner's sends to check none reached the agent).
+ *  shows Orca's kickoff (and, on Try again, the owner's sends to check none reached the agent).
  *  Naming every send keeps a refused one that left no row. */
 function kickoffReads(runtime: RpcContext['runtime']) {
   const reads = async (id: string) => (await requireStructuredHost(runtime)).journalReads(id)

@@ -1,5 +1,4 @@
 import {
-  automationRunTurnEnded,
   isFinalAutomationRunStatus,
   type AutomationRun,
   type AutomationRunStatus
@@ -24,7 +23,7 @@ export type RunTerminalRetentionDeps = {
   /** Close only this run's pane and PTY; preserve user-created splits. */
   closeRunTerminal: (run: AutomationRun) => Promise<boolean>
   runOwnsWorkspace: (run: AutomationRun) => boolean
-  /** Preserve the resumable tab and other live terminals; return false if the sleep fails. */
+  /** Preserve the resumable tab; return false if another terminal is live or sleep fails. */
   sleepRunWorkspace: (run: AutomationRun) => Promise<boolean>
   /** Clear terminal references while preserving status, error and output; keepPane clears only the PTY. */
   forgetRunTerminal: (run: AutomationRun, keepPane?: boolean) => Promise<void>
@@ -60,7 +59,7 @@ export function createRunTerminalRetention(deps: RunTerminalRetentionDeps): RunT
       return false
     }
     return (
-      (automationRunTurnEnded(run) && !deps.runPaneHoldsLiveWork(run)) ||
+      (run.status === 'completed' && !deps.runPaneHoldsLiveWork(run)) ||
       (await deps.shellAloneAtPrompt(run))
     )
   }
@@ -107,8 +106,8 @@ export function createRunTerminalRetention(deps: RunTerminalRetentionDeps): RunT
         if (!(await mayClose(run, policy.graceMs))) {
           continue
         }
-        // Closing a finished run's own workspace would lose its resumable session.
-        if (automationRunTurnEnded(run) && deps.runOwnsWorkspace(run)) {
+        // Closing a completed run's own workspace would lose its resumable session.
+        if (run.status === 'completed' && deps.runOwnsWorkspace(run)) {
           if (await deps.sleepRunWorkspace(run)) {
             firstSeenAt.delete(run.id)
             releasedCount += 1

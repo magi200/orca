@@ -13,8 +13,6 @@ export type RewindCheckpointRow = {
   cwd: string
   wslDistro: string | null
   gitCommonDir: string | null
-  /** Where the drive letter of `cwd` led at capture; null off a drive letter, or when not known. */
-  folderTarget?: string | null
   status: RewindCheckpointStatus
   capturedAt: number
 }

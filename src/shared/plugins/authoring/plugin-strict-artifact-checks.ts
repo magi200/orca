@@ -16,7 +16,6 @@ import { PLUGIN_FILE_BYTE_ORDER_MARK_ERROR } from '../installation/plugin-file-v
 import type { PluginManifest } from '../manifest/plugin-manifest'
 import { formatPluginSchemaIssues } from '../manifest/plugin-schema-issues'
 import { withoutByteOrderMark } from '../../text/byte-order-mark'
-import { errorMessage } from '../../errors/error-message'
 
 /** Reads a plugin file by its manifest path (always `/`); null when it does not exist. */
 export type PluginArtifactTextReader = (manifestPath: string) => string | null
@@ -28,7 +27,7 @@ const THEME_PARSERS: Record<(typeof THEME_POINTS)[number], (raw: string) => unkn
   iconThemes: (raw) => parsePluginIconThemeArtifact(raw, 'strict')
 }
 
-// Why: OrcaVIP drops an icon theme whose SVG is missing or not an SVG only once a user picks it.
+// Why: Orca drops an icon theme whose SVG is missing or not an SVG only once a user picks it.
 function iconSvgErrors(read: PluginArtifactTextReader, themeText: string | null): string[] {
   if (themeText === null) {
     return []
@@ -49,7 +48,7 @@ function iconSvgErrors(read: PluginArtifactTextReader, themeText: string | null)
   })
 }
 
-// Why: OrcaVIP skips a missing background image silently at runtime, so authors hear about it here.
+// Why: Orca skips a missing background image silently at runtime, so authors hear about it here.
 function themeBackgroundErrors(read: PluginArtifactTextReader, themeText: string | null): string[] {
   if (themeText === null) {
     return []
@@ -74,7 +73,7 @@ function detail(error: unknown, text: string | null): string {
     }
     return formatPluginSchemaIssues(error.issues, input)
   }
-  return errorMessage(error)
+  return error instanceof Error ? error.message : String(error)
 }
 
 function check(read: PluginArtifactTextReader, path: string, parse: (text: string) => void) {
@@ -91,7 +90,7 @@ function check(read: PluginArtifactTextReader, path: string, parse: (text: strin
 }
 
 /**
- * Author-time checks of every content artifact, strictly. Why: OrcaVIP skips unknown theme tokens,
+ * Author-time checks of every content artifact, strictly. Why: Orca skips unknown theme tokens,
  * icon slots and unsafe syntax settings at load, so authors would only learn about a typo here.
  * Protected language-pack copy is a warning instead (see strictPluginArtifactWarnings).
  */
@@ -162,7 +161,7 @@ export function strictPluginArtifactErrors(
   ]
 }
 
-/** Problems OrcaVIP handles safely at load but authors should know about; never block a release. */
+/** Problems Orca handles safely at load but authors should know about; never block a release. */
 export function strictPluginArtifactWarnings(
   manifest: PluginManifest,
   read: PluginArtifactTextReader
@@ -175,7 +174,7 @@ export function strictPluginArtifactWarnings(
     }
     const count = parsed.ignoredProtectedStrings
     return [
-      `contributes.languagePacks "${pack.locale}" (${pack.path}): ${count} protected ${count === 1 ? 'string is' : 'strings are'} ignored; OrcaVIP always shows its own text for security dialogs`
+      `contributes.languagePacks "${pack.locale}" (${pack.path}): ${count} protected ${count === 1 ? 'string is' : 'strings are'} ignored; Orca always shows its own text for security dialogs`
     ]
   })
 }

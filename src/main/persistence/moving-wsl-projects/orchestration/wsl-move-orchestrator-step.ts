@@ -1,11 +1,10 @@
 /**
- * One orchestrator step for a distro: the pending-Remove and replaced-distro checks, the
- * running-distro gate, then the preview and, when it is clear, the move. Every wait re-reads the
- * record, so a choice the user made meanwhile (a release, Not now) wins over the step's stale view.
+ * One orchestrator step for a distro: the pending-Remove and R38 checks, the A1 gate, then the
+ * preview and, when it is clear, the move. Every wait re-reads the record, so a choice the user
+ * made meanwhile (a release, Not now) wins over the step's stale view.
  */
 import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
 import { wslMoveStartFieldsOf } from '../../../../shared/wsl-move/wsl-move-request'
-import { wslMoveErrorCode } from '../../../../shared/wsl-move/wsl-move-error-code'
 import type {
   WslMovePreview,
   WslMoveResult
@@ -43,7 +42,6 @@ import {
   wslMoveIsWaiting
 } from './wsl-move-orchestrator-transitions'
 import { classifyWslMoveOutcome } from './wsl-move-orchestrator-outcome'
-import { settleUnfinishedWslMove } from './wsl-move-orchestrator-settle'
 import { withWslMoveStoredParkTold } from './wsl-move-orchestrator-notice'
 
 export type WslMoveOrchestratorStepContext = {
@@ -81,7 +79,7 @@ export function readWslMoveFinishedMove(
   }
 }
 
-/** The finished move as the replaced-distro check sees it: a new GUID the user's Move accepted counts as its own. */
+/** The finished move as R38 checks it: a new GUID the user's Move accepted counts as its own. */
 export function wslMoveAcceptedFinishedMove(
   record: WslMoveOrchestratorRecord,
   finished: WslMoveFinishedMove
@@ -95,21 +93,24 @@ export function wslMoveAcceptedFinishedMove(
 /** A port that throws is a transient failure, never a lost record. */
 async function settle<T extends WslMovePreview | WslMoveResult>(
   run: () => Promise<T>
-): Promise<T | Extract<WslMoveResult, { outcome: 'reset' }>> {
+): Promise<T | { outcome: 'reset'; migrationId: string; detail: string }> {
   try {
     return await run()
   } catch (error) {
-    const detail = error instanceof Error ? error.message : 'orchestrator_error'
-    return { outcome: 'reset', migrationId: '', detail, errorCode: wslMoveErrorCode(error) }
+    return {
+      outcome: 'reset',
+      migrationId: '',
+      detail: error instanceof Error ? error.message : 'orchestrator_error'
+    }
   }
 }
 
 /**
- * `away`: OrcaVIP's own move was due but the user is at the computer (why); nothing was touched or
+ * `away`: Orca's own move was due but the user is at the computer (why); nothing was touched or
  * spent, and the caller checks again later.
  */
 /**
- * Why OrcaVIP's own step stopped short, to check again soon: the user was at the computer (`away`
+ * Why Orca's own step stopped short, to check again soon: the user was at the computer (`away`
  * names how present), or its re-check could not tell whether the distro runs (`unverified`).
  * `held`: a timer step that learned nothing (no host up), which leaves any re-check as it was.
  */
@@ -169,7 +170,7 @@ export async function runWslMoveOrchestratorStep(
     }
     record = commit(applyWslMoveHostRemovalSettled(record, hostKept, now()))
   }
-  // A timer re-check leaves the replaced-distro check to the triggers, so a deferred move never polls the registry.
+  // A timer re-check leaves R38 to the triggers, so a deferred move never polls the registry.
   const finished = trigger === 'timer' ? null : readWslMoveFinishedMove(ports, distro)
   if (finished === 'unknown') {
     return
@@ -180,7 +181,7 @@ export async function runWslMoveOrchestratorStep(
   if (confirmed !== record) {
     record = commit(confirmed)
   }
-  // The user's Move to a replaced distro's host already answered that check: it goes ahead.
+  // The user's Move to a replaced distro's host already answered R38: it goes ahead.
   if (finished && !context.newHost) {
     const verdict = await ports
       .checkMovedDistro(distro, wslMoveAcceptedFinishedMove(record, finished))
@@ -218,21 +219,13 @@ export async function runWslMoveOrchestratorStep(
   if (lapsed !== record) {
     record = commit(lapsed)
   }
-  if (trigger !== 'user') {
-    const step = { ports, record, changedUnder, commit, apply }
-    const settled = await settleUnfinishedWslMove(step, distro, trigger)
-    if ('end' in settled) {
-      return settled.end
-    }
-    record = settled.record
-  }
   // Stage 2 is off unless its rollout (in code, or a cached policy) reaches this install; the checks
   // above still run for every wake.
   // The user's own move waiting on a retry (a window reload, busy terminals) is not Stage 2.
   if (trigger !== 'user' && !record.userAsked && !ports.autoMovesBridgeProjects()) {
     return
   }
-  // Stage 2 runs for this distro: a forever-park an older build stored from OrcaVIP's own attempts is
+  // Stage 2 runs for this distro: a forever-park an older build stored from Orca's own attempts is
   // told of now (once), never while Stage 2 is off or for a step the user asked for.
   const told = trigger === 'user' ? record : withWslMoveStoredParkTold(record)
   if (told !== record) {
@@ -241,7 +234,7 @@ export async function runWslMoveOrchestratorStep(
   if (!mayStartWslMove(record, trigger, now(), ports.appVersion)) {
     return
   }
-  // Only an explicit user action may wake a distro; every other step needs it running.
+  // A1: only an explicit user action may wake a distro; every other step needs it running.
   // A timer step never connects either (connecting can hold a running distro up), except the
   // re-check of a move that waits (for the user, busy work or a retry): its host may be down or idle.
   const awayRecheck = trigger === 'timer' && context.awayRecheck === true
@@ -250,7 +243,7 @@ export async function runWslMoveOrchestratorStep(
     // Nothing learned about the user or the distro: a re-check waiting for the user stays armed.
     return { held: true }
   }
-  // OrcaVIP's own move sleeps the user's terminals: never while they are at the computer. Before the
+  // Orca's own move sleeps the user's terminals: never while they are at the computer. Before the
   // host is touched or an attempt is spent; the caller checks again later.
   const own = trigger !== 'user' && !record.userAsked
   const present = own ? userPresent(ports) : undefined
@@ -260,7 +253,7 @@ export async function runWslMoveOrchestratorStep(
   if (trigger !== 'user' && (trigger !== 'timer' || !ports.isHostReady(distro))) {
     const seen = record
     const readiness = await ports
-      .prepareHost(distro, () => !changedUnder(seen), own || trigger !== 'project-opened')
+      .prepareHost(distro, () => !changedUnder(seen), trigger === 'timer')
       .catch((): WslMoveHostReadiness => 'unverifiable')
     if (readiness !== 'ready' || changedUnder(record)) {
       // Back at the computer during the read, or no answer yet: either way, the re-check stays.
@@ -270,9 +263,7 @@ export async function runWslMoveOrchestratorStep(
       )
     }
   }
-  // A wake resuming the user's deferred Retry still starts their move.
-  const initiator = trigger === 'user' || record.userAsked ? 'user' : 'auto'
-  const preview = await settle(() => ports.preview(distro, trigger === 'user', initiator))
+  const preview = await settle(() => ports.preview(distro, trigger === 'user'))
   if (changedUnder(record)) {
     return
   }
@@ -294,6 +285,8 @@ export async function runWslMoveOrchestratorStep(
   const started = record
   // The port re-checks this once it has the window's panes, just before the driver claims the run.
   const fromPreview = wslMoveStartFieldsOf(preview.outcome === 'ready' ? preview : null)
+  // A wake resuming the user's deferred Retry still starts their move.
+  const initiator = trigger === 'user' || record.userAsked ? 'user' : 'auto'
   // A re-take's automations turn back on only now, once the port has waited and still starts it:
   // the move carries those of its projects, and the rest ran here before and run here again.
   const retake = record.retakeAutomations
@@ -306,7 +299,7 @@ export async function runWslMoveOrchestratorStep(
     : undefined
   // The port asks this just before the driver claims the run, and the driver again right before it
   // pauses anything: a kill switch that landed during the preview, the pane wait or the driver's
-  // preparation still stops OrcaVIP's own move there, and so does the user's return.
+  // preparation still stops Orca's own move there, and so does the user's return.
   let cameBack: WslMoveOrchestratorStepEnd
   const stillWanted = (): boolean => {
     if (changedUnder(started) || (initiator === 'auto' && !ports.autoMovesBridgeProjects())) {
@@ -340,7 +333,7 @@ export async function runWslMoveOrchestratorStep(
   return undefined
 }
 
-/** Why OrcaVIP's own move waits, or nothing when the user is away and it may go ahead. */
+/** Why Orca's own move waits, or nothing when the user is away and it may go ahead. */
 function userPresent(
   ports: Pick<WslMoveOrchestratorPorts, 'presence'>
 ): WslMoveOrchestratorStepEnd {
@@ -351,8 +344,7 @@ function userPresent(
 const FAILURES: Record<string, WslMoveNewHostFailure> = {
   folders_unreadable: 'folders-unreadable',
   registry_unreadable: 'registry-unreadable',
-  move_running: 'move-running',
-  window_not_saved: 'window-not-saved'
+  move_running: 'move-running'
 }
 
 /** What the offer says after the user's Move could not use the new host; never nothing. */

@@ -17,8 +17,7 @@ export function completedStructuredRewind(
         epoch: prior.epoch,
         ...(prior.sequence !== undefined ? { sequence: prior.sequence } : {}),
         ...(prior.filesRestored !== undefined ? { filesRestored: prior.filesRestored } : {}),
-        ...(prior.filesRollbackIncomplete ? { filesRollbackIncomplete: true } : {}),
-        ...(prior.filesPartlyRestored ? { filesPartlyRestored: prior.filesPartlyRestored } : {})
+        ...(prior.filesRollbackIncomplete ? { filesRollbackIncomplete: true } : {})
       }
     : null
 }

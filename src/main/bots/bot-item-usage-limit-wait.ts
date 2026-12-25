@@ -1,5 +1,5 @@
 // An In progress item whose every live worker stopped on its agent's usage limit is Waiting on the
-// soonest continue, said in the text; once a worker isn't stopped, OrcaVIP's own wait goes back to In
+// soonest continue, said in the text; once a worker isn't stopped, Orca's own wait goes back to In
 // progress. Driven by the chat host's status feed (the same stops the sidebar shows), worker and item
 // changes, and the automation scheduler's existing minute tick for a reset that passes unannounced.
 import type {
@@ -7,7 +7,7 @@ import type {
   AgentSessionStatusSummary
 } from '../../shared/agent-session/agent-session-wire'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
-import { isLiveBotItemWorker } from '../../shared/bots/items/bot-items'
+import { isLiveBotItemWorker } from '../../shared/bots/bot-items'
 import { AUTO_CONTINUE_GRACE_MS, usageLimitStopOf } from '../../shared/bots/bot-usage-limit-stop'
 import type { BotItemLinkJoin } from './bot-items-link-join'
 import type { BotItemsRemote } from './bot-items-ops'
@@ -17,7 +17,7 @@ import {
   onStructuredAgentSessionHostChanged
 } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
-/** A session's stop: its agent, when it ends (OrcaVIP's continue, else the reset) and whether OrcaVIP
+/** A session's stop: its agent, when it ends (Orca's continue, else the reset) and whether Orca
  *  continues it. */
 export type BotUsageLimitCut = { agent: string; at: number; auto: boolean }
 
@@ -57,7 +57,7 @@ export type BotItemUsageLimitDeps = {
   sessionOf: (dispatchId: string) => string | null
   /** A chat session's lineage root, which `sessionOf` answers in. */
   root: (sessionId: string) => string
-  /** Items OrcaVIP moved. */
+  /** Items Orca moved. */
   changed: (items: readonly BotItemRecord[]) => void
 }
 

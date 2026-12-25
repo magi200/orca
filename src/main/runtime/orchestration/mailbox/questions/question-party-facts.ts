@@ -8,7 +8,6 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../addressing/session-lineage/structured-session-lineage'
-import { resolveStructuredWorkerIdentityForRoot } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/orca-session-address-prefix'
 
@@ -30,8 +29,6 @@ export type QuestionPartyReads = {
     working: boolean
   } | null
   terminalHandingOver(ptyId: string): boolean
-  /** False while the bot list isn't loaded. */
-  botDeleted(botId: string): boolean
 }
 
 function openDispatchMailboxes(db: OrchestrationDb, column: string, ids: string[]): string[] {
@@ -59,28 +56,21 @@ export async function readQuestionPartyFacts(
       const live = reads.liveSession(root)
       running.set(party, (await reads.chatRunning(live)) === true)
       const ids = [...new Set([root, live])]
-      // Mail can name a structured worker by its own handle, which reaches the same chat.
-      const worker = resolveStructuredWorkerIdentityForRoot(root, db)
       const runs = ids.flatMap((id) =>
         isOrcaSessionId(id)
           ? db
-              .runsBoundToCoordinator({
-                orcaSessionId: id,
-                paneKey: worker?.paneKey ?? null,
-                terminalHandle: worker?.handle ?? null
-              })
+              .runsBoundToCoordinator({ orcaSessionId: id, paneKey: null, terminalHandle: null })
               .map((run) => `run:${run.id}`)
           : []
       )
-      const all = new Set([
-        ...(worker ? [worker.handle] : []),
+      const all = [
         ...ids.map((id) => `${ORCA_SESSION_ADDRESS_PREFIX}${id}`),
         ...runs,
         ...openDispatchMailboxes(db, 'assignee_orca_session_id', ids)
-      ])
+      ]
       mailboxes.set(
         party,
-        [...all].filter((mailbox) => reads.chatReceiving(mailbox) === live)
+        all.filter((mailbox) => reads.chatReceiving(mailbox) === live)
       )
     } else if (party.startsWith('terminal:')) {
       const handle = party.slice('terminal:'.length)
@@ -105,8 +95,7 @@ export async function readQuestionPartyFacts(
       const ptyId = ptys.get(party)
       return ptyId ? reads.terminalHandingOver(ptyId) : reads.chatHandingOver(mailbox)
     },
-    dispatchParty: (dispatchId) => dispatchParty(db, dispatchId),
-    botDeleted: (botId) => reads.botDeleted(botId)
+    dispatchParty: (dispatchId) => dispatchParty(db, dispatchId)
   }
 }
 

@@ -1,3 +1,4 @@
+import type { RuntimeTerminalSend } from '../../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
 import type { RuntimeTerminalSummary } from '../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import { getUtf8ByteLength } from '../../../../../../shared/text/utf8-byte-limits'
@@ -34,7 +35,7 @@ export async function sendPromptWithLegacyCombinedSend(
   submit = true
 ): Promise<ActiveAgentNotesSendResult> {
   try {
-    const { send } = await callRuntimeRpc(
+    const { send } = await callRuntimeRpc<{ send: RuntimeTerminalSend }>(
       runtimeTarget,
       'terminal.send',
       {
@@ -86,7 +87,7 @@ export async function sendPromptWithGuardedPasteAndEnter(
 
   const pastePayload = `${BRACKETED_PASTE_BEGIN}${sanitizeTerminalPasteText(prompt)}${BRACKETED_PASTE_END}`
   try {
-    const { send } = await callRuntimeRpc(
+    const { send } = await callRuntimeRpc<{ send: RuntimeTerminalSend }>(
       runtimeTarget,
       'terminal.send',
       {
@@ -156,7 +157,7 @@ export async function sendPromptWithGuardedPasteAndEnter(
   }
 
   try {
-    const { send } = await callRuntimeRpc(
+    const { send } = await callRuntimeRpc<{ send: RuntimeTerminalSend }>(
       runtimeTarget,
       'terminal.send',
       {

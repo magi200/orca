@@ -5,9 +5,8 @@ import type { StructuredMailSendRow } from '../../db/messages/structured-mail-se
 import type { StructuredMailboxPointerHost } from '../structured-pointer/structured-mailbox-pointer-host-contract'
 import type { StructuredPointerTarget } from '../structured-pointer/structured-mailbox-pointer-delivery'
 import { structuredMailboxCustody } from '../routing/structured-session-mail-target'
-import { structuredTaskOwed } from './structured-task-owed'
 import { structuredMailWasDeliveredWhole } from './structured-mail-whole'
-import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/submissions/journal-mail-observation'
+import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/journal-mail-observation'
 import { reconcileLifecycleMessage } from '../../workers/lifecycle/lifecycle-reconciliation'
 import type { QueuedMessageOwed } from '../../../../native-chat/agent-session-journal/queued-messages/queued-message-consume-error'
 import { sessionMailTaker } from '../../db/messages/mail-taker'
@@ -126,9 +125,6 @@ export class StructuredMailAuthority {
     db: OrchestrationDb | null,
     claimedDeliveryId?: string
   ): QueuedMessageOwed {
-    if (from.orchestration?.message === 'task') {
-      return structuredTaskOwed(from.orchestration.dispatchId, db)
-    }
     const mail = orchestrationMailNotice(from)
     if (!mail) {
       return 'owed'
@@ -190,7 +186,7 @@ function unreadAmong(db: OrchestrationDb | null, ids: readonly string[]): Set<st
 
 export function hasStructuredMailSends(db: OrchestrationDb | null, mailboxHandle: string): boolean {
   try {
-    return db?.structuredMailSends.hasStructuredMailSend(mailboxHandle) ?? false
+    return db?.hasStructuredMailSend(mailboxHandle) ?? false
   } catch {
     // A database closing under shutdown has nothing left to settle.
     return false
@@ -223,7 +219,7 @@ export function settleStructuredMailAttempt(
   retryRejected = false
 ) {
   const decision = { outstanding: false, released: false, resend: false, renew: false, wake: false }
-  const current = db.structuredMailSends.getStructuredMailSend(row.mailbox_handle, row.message_id)
+  const current = db.getStructuredMailSend(row.mailbox_handle, row.message_id)
   if (
     !current ||
     current.operation_id !== row.operation_id ||
@@ -236,12 +232,12 @@ export function settleStructuredMailAttempt(
   const taker = sessionMailTaker(row.session_id)
   // Taken whole, so read; or left unread, still with this chat when owed here, else with nobody.
   const retire = (consumed: boolean) =>
-    db.structuredMailSends.retireStructuredMailSend(
+    db.retireStructuredMailSend(
       row,
       consumed ? { read: true, taker } : { read: false, taker: owed === 'owed' ? taker : null }
     )
   const release = () => {
-    decision.released = db.structuredMailSends.releaseStructuredMailSend(row)
+    decision.released = db.releaseStructuredMailSend(row)
   }
   // A pointer or in-doubt send left the mail unread: hold it while custody is unreadable, and tell
   // its owner now when the chat lost the mailbox and can no longer `check` it.
@@ -284,7 +280,7 @@ export function settleStructuredMailAttempt(
         (db.getMessageById(row.message_id)?.whole_offer_operation_id === row.operation_id ||
           repoint(row))
       ) {
-        decision.released = db.structuredMailSends.releaseStructuredMailSend(row, true)
+        decision.released = db.releaseStructuredMailSend(row, true)
         break
       }
       retireUnconsumed()
@@ -294,7 +290,7 @@ export function settleStructuredMailAttempt(
       break
     case 'rejected':
       if (state.cancelled) {
-        db.structuredMailSends.retireStructuredMailSend(row, { read: false, taker: null })
+        db.retireStructuredMailSend(row, { read: false, taker: null })
       } else if (owed === 'stale') {
         release()
       } else {
@@ -311,7 +307,7 @@ export function settleStructuredMailAttempt(
         release()
       } else if (observation.withdrawal === 'person' && owed === 'owed') {
         // The person removed it before the agent read it.
-        db.structuredMailSends.retireStructuredMailSend(row, {
+        db.retireStructuredMailSend(row, {
           read: true,
           taker: { kind: 'dropped', why: 'withdrawn' }
         })

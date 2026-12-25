@@ -1,5 +1,5 @@
 import type { NativeChatBlock, NativeChatMessage } from '../../native-chat-types'
-import { foldToolMessages, type NativeChatToolFoldKinds } from '../../tools/native-chat-tool-fold'
+import { foldToolMessages, type NativeChatToolFoldKind } from '../../tools/native-chat-tool-fold'
 import {
   orphanRowId,
   type NativeChatOrphanOrigin
@@ -16,7 +16,7 @@ export type NativeChatFoldUnitFinish = (rows: NativeChatMessage[]) => NativeChat
 
 export function groupNativeChatFoldUnitMembers(
   grouped: readonly NativeChatMessage[],
-  kinds: NativeChatToolFoldKinds
+  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>
 ): NativeChatMessage[][] {
   const members: NativeChatMessage[][] = []
   let active = false
@@ -35,7 +35,7 @@ export function groupNativeChatFoldUnitMembers(
 export function buildNativeChatFoldUnit(
   sources: readonly NativeChatMessage[],
   ids: ReadonlySet<string>,
-  kinds: NativeChatToolFoldKinds,
+  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>,
   before: NativeChatFoldUnit | undefined,
   finish: NativeChatFoldUnitFinish
 ): NativeChatFoldUnit {
@@ -61,7 +61,7 @@ export function buildNativeChatFoldUnit(
 
 export function buildNativeChatFoldUnits(
   grouped: readonly NativeChatMessage[],
-  kinds: NativeChatToolFoldKinds,
+  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>,
   previous: ReadonlyMap<string, NativeChatFoldUnit>,
   finish: NativeChatFoldUnitFinish,
   ids: ReadonlySet<string> = new Set(grouped.map((row) => row.id))
@@ -119,7 +119,7 @@ function onlyChangedSource(
 function substituteProse(
   before: NativeChatFoldUnit,
   sources: readonly NativeChatMessage[],
-  kinds: NativeChatToolFoldKinds
+  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>
 ): NativeChatMessage[] | null {
   if (onlyChangedSource(before, sources) !== 0) {
     return null
@@ -177,7 +177,7 @@ function sameToolShape(
 function substituteTool(
   before: NativeChatFoldUnit,
   sources: readonly NativeChatMessage[],
-  kinds: NativeChatToolFoldKinds
+  kinds: ReadonlyMap<NativeChatMessage, NativeChatToolFoldKind>
 ): NativeChatMessage[] | null {
   const changed = onlyChangedSource(before, sources)
   if (!changed || before.orphans.length > 0) {

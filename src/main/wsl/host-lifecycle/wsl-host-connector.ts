@@ -57,12 +57,12 @@ export function createWslHostConnector(options: {
   /** False once a distro's host is gone: nothing may be spawned for it again. */
   isKnownDistro: (distro: string) => boolean | Promise<boolean>
   runtime: WslHostRuntimeAccess
-  /** The WSL hosts setting; with the bridge offline, off refuses every connect. */
+  /** The WSL hosts setting; with the bridge offline, off refuses every connect (decision 4). */
   isEnabled: () => boolean
 }): WslHostConnector {
   const { isEnabled } = options
   const refuseUnknown = (distro: string): Error =>
-    new Error(`${distro} is no longer a WSL host; OrcaVIP will not start anything for it.`)
+    new Error(`${distro} is no longer a WSL host; Orca will not start anything for it.`)
   // Assigned below; a holder exit cannot arrive before the first ensure.
   let supervisor: WslOrcadLivenessSupervisor | null = null
   const unguardedHolder = createWslDistroHolder({
@@ -112,12 +112,12 @@ export function createWslHostConnector(options: {
     string,
     { promise: Promise<WslOrcadConnection>; noBoot: boolean; intent: boolean }
   >()
-  // Read right before a no-boot reconnect spawns anything in the distro; settled, since a
+  // Read right before a no-boot reconnect spawns anything in the distro (E9); settled, since a
   // list taken while the distro stops still names it.
   const requireRunning = async (distro: string): Promise<boolean> =>
     requireConfirmedRunning(await readSettledConfirmedRunningWslDistros(distro), distro)
   // A ready client can outlive its distro by a moment; only a settled running read lets it skip
-  // the cold check, which never dials a stopped distro. Reads the cache: no probe per call.
+  // the cold check, which never dials a stopped distro (E9). Reads the cache: no probe per call.
   const readyWhileRunning = async (distro: string, environmentId: string): Promise<boolean> =>
     Boolean(await options.runtime.isReady?.(environmentId)) &&
     wasWslDistroLastSeenRunningSettled(distro)
@@ -198,10 +198,7 @@ export function createWslHostConnector(options: {
       // join an Update/Force (its incumbent is on its way out) or, when booting, a no-boot one
       // (it may refuse, and nothing would arm).
       const ownConnect = Boolean(
-        options.intent ||
-        options.setAsideLeftovers ||
-        options.freshPairing ||
-        options.requireVerifiedIdentity
+        options.intent || options.freshPairing || options.requireVerifiedIdentity
       )
       if (pending && !pending.intent && !ownConnect && (noBoot || !pending.noBoot)) {
         // While the pending connect waits out an idle-stopped orcad's exit, `get` still names the

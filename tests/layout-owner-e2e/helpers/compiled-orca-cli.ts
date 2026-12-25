@@ -25,7 +25,7 @@ export async function runCompiledOrcaCli(
     args: [path.join(process.cwd(), 'out', 'cli', 'index.js'), ...args],
     env: {
       ...process.env,
-      ORCAVIP_USER_DATA_PATH: userDataDir,
+      ORCA_USER_DATA_PATH: userDataDir,
       ORCA_DEV_CLI_INVOCATION: '1'
     },
     timeoutMs,

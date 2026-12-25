@@ -3,16 +3,13 @@ import type { WorkspaceVisibleTabType } from '../../../../../../shared/workspace
 import type { WorkspaceSessionState } from '../../../../../../shared/workspace-session/workspace-session-state-types'
 import type { AppState } from '../../../types'
 import {
-  restorableEditorFiles,
-  withoutDraftsOfWorkspaces
+  strandedDraftFiles,
+  type StrandedEditorDrafts
 } from '@/lib/workspace/persistence/stranded-editor-drafts'
-import { unsavedDraftFiles } from '../../../../../../shared/workspace-session/repeated-editor-files'
-import { isMarkdownPreviewTab } from '../../../../../../shared/workspace-layout/editor-tabs/markdown-preview-file-id'
 import type { OpenFile } from '../types/open-file'
 import { reconcileEditorBufferMembership } from '../buffers/editor-buffer-record'
 import { buildEditorBufferViewIndex } from '../buffers/editor-buffer-views'
 import { buildOwnedEditorFileId } from '../file-ids/editor-file-ids'
-import { markdownPreviewSourceLinker } from '../file-ids/markdown-preview-source-links'
 import { resolveHydratedEditorFileSelection } from '../file-ids/hydrated-editor-file-selection'
 import { resolveHydratedEditorFrontmatter } from '../file-ids/hydrated-editor-frontmatter'
 import {
@@ -99,8 +96,8 @@ export function buildHydratedEditorSessionState(
         Object.entries(scoped!.current.editorDrafts).filter(([id]) => keptFileIds.has(id))
       )
     : {}
-  const strandedEditorDrafts = replaceKeys
-    ? withoutDraftsOfWorkspaces(scoped!.current.strandedEditorDrafts, replaceKeys)
+  const strandedEditorDrafts: StrandedEditorDrafts = replaceKeys
+    ? { ...scoped!.current.strandedEditorDrafts }
     : {}
   const usedOpenFileIds = new Set<string>(keptFileIds)
   const legacyFileIndex = new LegacyHydratedEditorFileIndex()
@@ -120,27 +117,24 @@ export function buildHydratedEditorSessionState(
     }
     if (!validWorktreeIds.has(worktreeId)) {
       // Why: unsaved text is never dropped automatically; keep it for recovery and later saves.
-      const drafts = movedOwnerKeys.has(worktreeId) ? [] : unsavedDraftFiles(files)
+      const drafts = movedOwnerKeys.has(worktreeId) ? [] : strandedDraftFiles(files)
       if (drafts.length > 0) {
         strandedEditorDrafts[worktreeId] = drafts
       }
       continue
     }
-    const { restoredFiles, drafts } = restorableEditorFiles(
-      files,
-      session.unifiedTabs?.[worktreeId]
-    )
-    if (drafts.length > 0) {
-      strandedEditorDrafts[worktreeId] = drafts
-    }
-    for (const pf of restoredFiles) {
+    for (const pf of files) {
+      // Split tabs share one OpenFile; repeated records for the same owner are corruption.
+      if (legacyFileIndex.hasOwner(pf, worktreeId)) {
+        continue
+      }
       const legacyId = legacyFileIndex.resolve(pf, worktreeId)
       // Floating/runtime IDs must survive peers disappearing; collision-derived IDs drift when other paths close.
       const ownedId = buildOwnedEditorFileId(pf.filePath, worktreeId, pf.runtimeEnvironmentId)
       const id =
         shouldHydrateWithOwnedEditorFileId(worktreeId, pf.runtimeEnvironmentId) ||
         usedOpenFileIds.has(pf.filePath) ||
-        // Why: a tab OrcaVIP moved to the workspace owning its file names it by its owned id.
+        // Why: a tab Orca moved to the workspace owning its file names it by its owned id (F42).
         savedTabEntityIds(worktreeId).has(ownedId)
           ? ownedId
           : pf.filePath
@@ -174,7 +168,6 @@ export function buildHydratedEditorSessionState(
         runtimeEnvironmentId: pf.runtimeEnvironmentId,
         mirroredFromRuntimeSession: pf.mirroredFromRuntimeSession,
         externalSshTargetId: pf.externalSshTargetId,
-        ...(pf.fromProjectMove ? { fromProjectMove: true } : {}),
         ...(isReadOnly ? { readOnly: true } : {}),
         ...(isReadOnly && pf.liveTail === true ? { liveTail: true } : {}),
         ...(pf.isUntitled === true
@@ -186,20 +179,19 @@ export function buildHydratedEditorSessionState(
     }
   }
 
-  const placedTabFileIdsByWorkspace = new Map<string, Set<string>>()
+  const placedPrTabIdsByWorkspace = new Map<string, Set<string>>()
   for (const [worktreeId, tabs] of Object.entries(session.unifiedTabs ?? {})) {
     if ((replaceKeys && !replaceKeys.has(worktreeId)) || !validWorktreeIds.has(worktreeId)) {
       continue
     }
     for (const tab of tabs) {
-      if (tab.contentType !== 'pull-request' && !isMarkdownPreviewTab(tab)) {
+      if (tab.contentType !== 'pull-request') {
         continue
       }
-      const placed = placedTabFileIdsByWorkspace.get(worktreeId) ?? new Set<string>()
+      const placed = placedPrTabIdsByWorkspace.get(worktreeId) ?? new Set<string>()
       placed.add(tab.entityId)
-      placedTabFileIdsByWorkspace.set(worktreeId, placed)
-      // A preview keeps its place here; main's first frame brings its file.
-      if (tab.contentType !== 'pull-request' || usedOpenFileIds.has(tab.entityId)) {
+      placedPrTabIdsByWorkspace.set(worktreeId, placed)
+      if (usedOpenFileIds.has(tab.entityId)) {
         continue
       }
       const ownerWorktreeId = pullRequestTabWorktreeId(tab.entityId, worktreeId)
@@ -229,7 +221,7 @@ export function buildHydratedEditorSessionState(
     migrations: editorFileIdMigrationsByWorktree
   })
   const filteredActiveFileIdByWorktree = { ...selectedActiveFileIdByWorktree }
-  for (const [worktreeId, placedIds] of placedTabFileIdsByWorkspace) {
+  for (const [worktreeId, placedIds] of placedPrTabIdsByWorkspace) {
     const persisted = persistedActiveFileIdByWorktree[worktreeId]
     if (persisted && placedIds.has(persisted)) {
       filteredActiveFileIdByWorktree[worktreeId] = persisted
@@ -306,7 +298,7 @@ export function buildHydratedEditorSessionState(
     : {}
   return {
     state: {
-      openFiles: openFiles.map(markdownPreviewSourceLinker(openFiles)),
+      openFiles,
       // Why fresh: a restored tab's buffer state comes from the session, not a same-id tab it replaces.
       editorBuffers: reconcileEditorBufferMembership(priorBuffers, openFiles, viewIndex),
       ...viewIndex,

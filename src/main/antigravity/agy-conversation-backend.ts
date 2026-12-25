@@ -8,12 +8,8 @@ import type {
   AcpConversationBackendReplacementReason
 } from '../acp/launch/acp-launch-contract'
 import { ANTIGRAVITY_ACP_DIALECT } from '../acp/acp-dialects/antigravity-dialect'
-import { ANTIGRAVITY_MODEL_VARIANT_FAMILIES } from '../acp/acp-dialects/antigravity-model-families'
 import { acpConcreteModelId, acpCurrentModelAndEffort } from '../acp/options/acp-model-menu'
-import {
-  groupedFamilySelector,
-  groupedSelectorVariants
-} from '../acp/options/acp-option-write-resolution'
+import { groupedSelectorVariants } from '../acp/options/acp-option-write-resolution'
 import { acpSelectChoices, acpSelectByCategory } from '../acp/options/acp-select-choices'
 import { isAntigravityPlaceholderModel } from '../acp/acp-dialects/antigravity-executor-error'
 import { parseAntigravityLevelModelId } from '../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
@@ -108,7 +104,6 @@ function readSessionModels(response: SessionResponse) {
       current,
       concrete: current,
       count: available.length,
-      selectorFor: () => null,
       has: (id: string) => available.some((row) => row.modelId === id)
     }
   }
@@ -140,12 +135,8 @@ function readSessionModels(response: SessionResponse) {
     }
     return false
   }
-  const selectorFor = (id: string) =>
-    selectors.has(id) || !models
-      ? null
-      : groupedFamilySelector(ANTIGRAVITY_MODEL_VARIANT_FAMILIES, id, option, models)
   const has = (id: string) => {
-    if (selectors.has(id) || verified.has(id) || selectorFor(id)) {
+    if (selectors.has(id) || verified.has(id)) {
       return true
     }
     if (!available.some((row) => row.modelId === id) || !matchesVariant(id)) {
@@ -154,7 +145,7 @@ function readSessionModels(response: SessionResponse) {
     verified.add(id)
     return true
   }
-  return { current, concrete, count: choices.length, selectorFor, has }
+  return { current, concrete, count: choices.length, has }
 }
 
 // Movement, restore and recording share the start response, never live option updates.
@@ -205,12 +196,12 @@ function diagnoseReplacementBeforeResume(
       }
     }
     if (recorded !== undefined) {
-      // Pre-fix non-bot sessions on a host with absent MCP config cannot hold stale OrcaVIP servers.
+      // Pre-fix non-bot sessions on a host with absent MCP config cannot hold stale Orca servers.
       return launch.hostMcpConfigAbsent === true && currentHashes.length === 0
         ? undefined
         : { reason: 'mcp-servers-changed', detail: 'pre-mcp-cursor' }
     }
-    // Adopted external conversations never had OrcaVIP MCP servers attached; adding current ones is additive.
+    // Adopted external conversations never had Orca MCP servers attached; adding current ones is additive.
     if (launch.adopted === true) {
       return undefined
     }
@@ -292,12 +283,11 @@ export const AGY_CONVERSATION_BACKEND: AcpConversationBackend = {
     return Boolean(count && ((model && !has(model)) || (current && !has(current))))
   },
   offeredResumeModel: (cursor, response) => {
-    const saved = validCursorModel(readAgyConversationBackend(cursor)?.model)
-    if (!saved) {
+    const model = validCursorModel(readAgyConversationBackend(cursor)?.model)
+    if (!model) {
       return undefined
     }
-    const { has, selectorFor, current, concrete } = sessionModels(response)
-    const model = selectorFor(saved) ?? saved
+    const { has, current, concrete } = sessionModels(response)
     return has(model) ? (model === current ? (concrete ?? model) : model) : undefined
   }
 }

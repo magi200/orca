@@ -12,7 +12,6 @@ import {
   type SearchEngine,
   type SearchUrlOptions
 } from '../../../../../shared/browser/navigation/browser-url'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import type { RuntimeFileListState } from '../../file-actions/quick-open/quick-open-file-list'
 import { openWorkspaceBrowserTab } from '@/lib/browser/workspace/workspace-browser-tab-open'
 import {
@@ -87,7 +86,8 @@ type OpenTabEntryWithOperationsArgs = TabCreateEntryArgs & {
 }
 
 function isExistsError(error: unknown): boolean {
-  return /\bEEXIST\b|already exists|file exists/i.test(errorMessage(error))
+  const message = error instanceof Error ? error.message : String(error)
+  return /\bEEXIST\b|already exists|file exists/i.test(message)
 }
 
 async function createParentDirectoriesForNewFile(args: {

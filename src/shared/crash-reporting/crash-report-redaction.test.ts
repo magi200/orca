@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import {
   containsSecretLike,
   redactSecretLike,
+  sanitizeCrashReportBreadcrumbs,
   sanitizeCrashReportString
 } from './crash-report-redaction'
 
@@ -116,7 +117,7 @@ it.each([
     expected: 'open [redacted-path] and [redacted-path] now'
   },
   {
-    name: "OrcaVIP's own //wsl/<distro> alias",
+    name: "Orca's own //wsl/<distro> alias",
     input: 'remap //wsl/ubuntu/home/alice/repo done',
     expected: 'remap [redacted-path] done'
   },
@@ -149,6 +150,25 @@ it.each([
   expect(sanitizeCrashReportString(once)).toBe(once)
 })
 
+it('caps without splitting an emoji that straddles the limit', () => {
+  const sanitized = sanitizeCrashReportString(`${'a'.repeat(239)}\u{1F600}tail`)
+
+  expect(sanitized).toBe(`${'a'.repeat(239)}...`)
+})
+
+it('caps a breadcrumb name and origin without splitting an emoji', () => {
+  const [breadcrumb] = sanitizeCrashReportBreadcrumbs([
+    {
+      createdAt: '2026-01-01T00:00:00.000Z',
+      name: `${'a'.repeat(79)}\u{1F600}tail`,
+      origin: `${'b'.repeat(79)}\u{1F600}tail`
+    }
+  ])!
+
+  expect(breadcrumb.name).toBe('a'.repeat(79))
+  expect(breadcrumb.origin).toBe('b'.repeat(79))
+})
+
 it.each([
   ['an unquoted uppercase scheme', 'at f (FILE:///Users/alice/secret.log)'],
   ['an unquoted mixed-case scheme', 'at f (File:///home/alice/secret.log)'],
@@ -169,8 +189,8 @@ it.each([
     'darwin',
     'at _i (file:///Users/alice/Orca.app/out/renderer/assets/Terminal-CHo8p2a1.js:1:7269)'
   ],
-  ['linux', 'at _i (file:///home/alice/.local/share/orcavip/assets/client-CXJwj0PF.js:8:27510)'],
-  ['win32 URL', 'at _i (file:///C:/Users/alice/AppData/orcavip/assets/Terminal-CHo8p2a1.js:1:7269)'],
+  ['linux', 'at _i (file:///home/alice/.local/share/orca/assets/client-CXJwj0PF.js:8:27510)'],
+  ['win32 URL', 'at _i (file:///C:/Users/alice/AppData/orca/assets/Terminal-CHo8p2a1.js:1:7269)'],
   ['win32 backslash', 'at _i (C:\\Users\\alice\\AppData\\orca\\Terminal-CHo8p2a1.js:1:7269)']
 ])('redacts a %s stack frame whole', (_platform, frame) => {
   expect(sanitizeCrashReportString(frame, 4_000)).toBe('at _i ([redacted-path])')

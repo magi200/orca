@@ -39,9 +39,6 @@ export function useActivityInboxRowControls(entry: ActivityInboxEntry): {
     handlers?.selection ?? NULL_SELECTION,
     news ? entry.key : NO_PICK_KEY
   )
-  if (entry.gone) {
-    return { readState: 'read', readLabel: t('activityInbox.rowRead', 'Read') }
-  }
   if (!handlers || !news) {
     return {}
   }

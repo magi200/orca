@@ -1,4 +1,4 @@
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { app, ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { constants } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
@@ -44,7 +44,10 @@ import { parseRelayedWslHostEnvironmentId } from '../../../../shared/remote-runt
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { windowsFsPath } from '../../../wsl/filesystem/wsl-unc-drive-fs-path'
 
-export function registerFilesystemMutationHandlers(store: Store, ipc: IpcHandleRegistrar): void {
+export function registerFilesystemMutationHandlers(
+  store: Store,
+  ipc: IpcHandleRegistrar = ipcMain
+): void {
   ipc.handle(
     'fs:createFile',
     async (
@@ -227,7 +230,7 @@ export function registerFilesystemMutationHandlers(store: Store, ipc: IpcHandleR
   ipc.handle(
     'fs:uploadExternalFileToRuntime',
     async (event, args: RuntimeUploadFileStreamRequest): Promise<{ byteLength: number }> => {
-      const userDataPath = getAppEnvironment().getPath('userData')
+      const userDataPath = app.getPath('userData')
       const lifetime = abortWhenRendererGone(event.sender)
       let request: RuntimeUploadFileStreamRequest | undefined
       try {

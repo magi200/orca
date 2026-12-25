@@ -31,7 +31,6 @@ import {
   localPluginPublisher
 } from '../../../shared/plugins/installation/plugin-publisher-derivation'
 import { isSameGitRepository } from '../../../shared/plugins/catalog/plugin-marketplace'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { pluginCatalogTakeoverError, type RegisteredCatalogs } from './plugin-catalog-install-guard'
 import { declaredPublisher, installedPublisherFor } from './plugin-install-publisher'
 
@@ -96,6 +95,7 @@ export async function installBundledPlugin(input: {
       source: { kind: 'bundled', bundleId: input.expectedPluginKey },
       resolvedCommit: null,
       identity: { pluginKey: input.expectedPluginKey },
+      repairCorruptedVersion: true,
       blockedPluginReason: input.blockedPluginReason
     })
   })
@@ -151,7 +151,7 @@ export async function installPluginFromGit(input: {
         blockedPluginReason: input.blockedPluginReason
       })
     } catch (error) {
-      return { ok: false, error: errorMessage(error) }
+      return { ok: false, error: error instanceof Error ? error.message : String(error) }
     } finally {
       await rm(stagingDir, { recursive: true, force: true })
     }
@@ -242,7 +242,7 @@ export async function installPluginFromMarketplace(input: {
         ...(beforePublish ? { beforePublish: () => beforePublish(entry ?? null) } : {})
       })
     } catch (error) {
-      return { ok: false, error: errorMessage(error) }
+      return { ok: false, error: error instanceof Error ? error.message : String(error) }
     } finally {
       await rm(stagingDir, { recursive: true, force: true })
     }
@@ -261,7 +261,7 @@ export async function rollbackInstalledPlugin(input: {
   }
   const blockedReason = input.blockedPluginReason?.(input.pluginKey)
   if (blockedReason) {
-    return { ok: false, error: `plugin is blocked by OrcaVIP's safety list: ${blockedReason}` }
+    return { ok: false, error: `plugin is blocked by Orca's safety list: ${blockedReason}` }
   }
   return serializePluginMutation(input.pluginsDir, async () => {
     const pluginDir = join(input.pluginsDir, input.pluginKey)
@@ -294,7 +294,7 @@ export async function rollbackInstalledPlugin(input: {
       await writePluginRolledBackFrom(pluginDir, candidate.currentContentHash)
       await publishPluginInstall({ pluginsDir: input.pluginsDir, pluginDir, entry: provenance })
     } catch (error) {
-      return { ok: false, error: errorMessage(error) }
+      return { ok: false, error: error instanceof Error ? error.message : String(error) }
     }
     return {
       ok: true,

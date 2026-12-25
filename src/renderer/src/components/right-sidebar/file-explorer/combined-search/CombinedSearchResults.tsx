@@ -38,7 +38,6 @@ export function CombinedSearchResults({
   announcementWorktreeId,
   scopeLabel,
   query,
-  nameQuery,
   rowActions,
   toNode,
   workspaceId,
@@ -46,8 +45,6 @@ export function CombinedSearchResults({
 }: CombinedSearchResultsState & {
   scopeLabel?: string
   query: string
-  /** What the file names matched. */
-  nameQuery: string
   rowActions: NameMatchRowActions
   toNode: ToNode
   workspaceId: string | null
@@ -126,7 +123,7 @@ export function CombinedSearchResults({
                   onActivate={activate}
                   scopeLabel={scopeLabel}
                   // Only rows that read the query get it, so a keystroke leaves the others' memo intact.
-                  query={row.type === 'search-text' ? query : row.type === 'name' ? nameQuery : ''}
+                  query={row.type === 'search-text' || row.type === 'name' ? query : ''}
                   rowActions={rowActions}
                   toNode={toNode}
                   workspaceId={workspaceId}

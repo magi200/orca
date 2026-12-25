@@ -7,10 +7,8 @@ import { useConnectorSetupOpen } from '@/lib/connector-setup-open'
 import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-focus'
 import type { BrowserOpenResult } from '@/lib/browser/navigation/browser-link-destination'
 import { botSlackApps, type Bot } from '../../../../../shared/bot-types'
-import { inAnySlackWorkspace } from '../../../../../shared/bots/slack-orca-setup'
-import type { BotSlackView } from '@/lib/bot-slack-state'
-import { ConnectorSetupDialog, useSetupStepAside } from '../connectors/connector-setup-surface'
-import { OrcaCloudSignInGate, orcaCloudSignInReason } from '../connectors/orca-cloud-sign-in'
+import { ConnectorSetupDialog, useSetupStepAside } from '../connector-setup-surface'
+import { OrcaCloudSignInGate, orcaCloudSignInReason } from '../orca-cloud-sign-in'
 import type { SlackBrowserHandoff, SlackConfigTokenForm } from './SlackConfigTokenForm'
 import { forgetOpenedSlackPages } from './slack-opened-pages'
 
@@ -28,21 +26,11 @@ export type SlackSetupDialogProps = {
 export type SlackSetupFlowProps = {
   bot: Bot
   teamId: string | undefined
+  title: string
   onClose: () => void
   aside: ReturnType<typeof useSetupStepAside>
   tokenBrowser: NonNullable<ComponentProps<typeof SlackConfigTokenForm>['browser']>
   forgetTokenDraft: () => void
-}
-
-export function useSlackSetupTitle(
-  bot: Bot,
-  teamId: string | undefined,
-  view: BotSlackView
-): string {
-  const t = useTranslate()
-  return teamId === undefined && inAnySlackWorkspace(view, botSlackApps(bot).length > 0)
-    ? t('bots.slack.setup.connectAnother', 'Connect another Slack workspace')
-    : t('bots.slack.setup.connect', 'Connect Slack')
 }
 
 /** "Add connector → Slack" for one bot, using a saved workspace token when available. */
@@ -96,9 +84,11 @@ export function SlackSetupDialogSurface({
     }
     return () => forgetOpenedSlackPages({ hostId, id })
   }, [open, hostId, id])
-  // Signed out, no state can be read.
-  const signInTitle = useSlackSetupTitle(bot, teamId, { status: 'loading' })
-  // Away while Slack's page is in OrcaVIP's browser; the flow says when to come back.
+  const title =
+    teamId === undefined && botSlackApps(bot).length > 0
+      ? t('bots.slack.setup.connectAnother', 'Connect another Slack workspace')
+      : t('bots.slack.setup.connect', 'Connect Slack')
+  // Away while Slack's page is in Orca's browser; the flow says when to come back.
   const aside = useSetupStepAside()
   const tokenBrowser = {
     bot: { hostId, id },
@@ -137,13 +127,14 @@ export function SlackSetupDialogSurface({
       {tokenPageOpen ? null : (
         <OrcaCloudSignInGate
           hostId={bot.hostId}
-          title={signInTitle}
+          title={title}
           reason={orcaCloudSignInReason('slack')}
           onCancel={close}
         >
           <Flow
             bot={bot}
             teamId={teamId}
+            title={title}
             onClose={close}
             aside={aside}
             tokenBrowser={tokenBrowser}

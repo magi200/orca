@@ -37,7 +37,7 @@ import { buildKeyedTerminalLayoutEntries } from './main-owned-terminal-layout-ke
 import {
   assignKeyedGlobalField,
   directWorktreeRecordOf,
-  hasRestorableOpenFile,
+  hasEditOpenFile,
   isBrowserWorkspaceStaged,
   isSafeGlobalFocusState
 } from './workspace-session-keyed-globals'
@@ -107,7 +107,7 @@ export function buildWorkspaceSessionKeyedWrite(
       for (const wt of scope) {
         activeTypeWorktrees.add(wt)
         const fileId = snapshot.activeFileIdByWorktree[wt]
-        if (fileId && hasRestorableOpenFile(snapshot.openFiles, wt, fileId)) {
+        if (fileId && hasEditOpenFile(snapshot.openFiles, wt, fileId)) {
           recordSet(field, wt, fileId)
         } else {
           recordRemove(field, wt)
@@ -157,7 +157,7 @@ export function buildWorkspaceSessionKeyedWrite(
       const tabType = snapshot.activeTabTypeByWorktree[wt]!
       if (
         tabType === 'editor' &&
-        !hasRestorableOpenFile(snapshot.openFiles, wt, snapshot.activeFileIdByWorktree[wt])
+        !hasEditOpenFile(snapshot.openFiles, wt, snapshot.activeFileIdByWorktree[wt])
       ) {
         recordRemove(ACTIVE_TAB_TYPE_KEYED_FIELD, wt)
       } else {

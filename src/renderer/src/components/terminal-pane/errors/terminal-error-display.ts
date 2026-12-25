@@ -6,7 +6,7 @@ import {
   humanizeFolderWorkspacePathErrors,
   isFolderWorkspacePathError
 } from '../../../lib/workspace/paths/folder-workspace-path-status'
-import { agentLaunchErrorText } from '@/lib/agent-session/launch/failure/agent-launch-pane-notice-text'
+import { agentLaunchErrorText } from '../launch-outcome/agent-launch-pane-notice-text'
 import { stripClientEnvironmentFooter } from '../../../../../shared/feedback/client-environment-info'
 import { localizeTerminalSpawnHints } from './terminal-spawn-error-display'
 import { localizeWslDistroHoldText } from '../../../runtime/hosts/wsl/wsl-distro-hold-copy'
@@ -136,7 +136,7 @@ export function isPaneOwnerUnverifiedError(error: string): boolean {
   return lines.length > 0 && lines.every((line) => line.includes(PANE_OWNER_UNVERIFIED_MARKER))
 }
 
-/** Held while a daemon this host never asked may still run the pane; quitting OrcaVIP releases it. */
+/** Held while a daemon this host never asked may still run the pane; quitting Orca releases it. */
 export function isPaneOwnerUnaskedDaemonError(error: string): boolean {
   return error.includes(PANE_OWNER_UNASKED_DAEMON_ERROR)
 }
@@ -156,7 +156,7 @@ export function isPaneOwnerRecoveryError(error: string): boolean {
 function humanizeUnreattachableSession(error: string, t: Translate = translate): string {
   const explanation = t(
     'auto.components.terminal.pane.TerminalErrorToast.sessionUnavailable',
-    "OrcaVIP couldn't reattach to this pane's terminal session on the host. Open a new terminal to continue."
+    "Orca couldn't reattach to this pane's terminal session on the host. Open a new terminal to continue."
   )
   // Why a replacer: a translation containing `$&` or `$1` would otherwise be read as a substitution.
   return UNREATTACHABLE_SESSIONS.reduce(
@@ -195,17 +195,17 @@ export function humanizeTerminalError(
     const explanation = isPaneOwnerUnverifiedError(humanized)
       ? t(
           'auto.components.terminal.pane.TerminalErrorToast.42b283ecfc',
-          "OrcaVIP couldn't safely reconnect this terminal because the host couldn't verify its saved session. OrcaVIP left the saved session unchanged. Click Retry to try reconnecting now. If it still cannot reconnect, open a new terminal."
+          "Orca couldn't safely reconnect this terminal because the host couldn't verify its saved session. Orca left the saved session unchanged. Click Retry to try reconnecting now. If it still cannot reconnect, open a new terminal."
         )
       : t(
           'auto.components.terminal.pane.TerminalErrorToast.ownerUnknown',
-          "OrcaVIP couldn't verify this terminal's owner."
+          "Orca couldn't verify this terminal's owner."
         )
     humanized = humanized
       .replaceAll(PANE_OWNER_UNASKED_DAEMON_ERROR, () =>
         t(
           'auto.components.terminal.pane.TerminalErrorToast.ownerUnaskedDaemon',
-          "An older terminal service may still be running this terminal, so OrcaVIP didn't start a second copy. Quit and reopen OrcaVIP to try reconnecting it."
+          "An older terminal service may still be running this terminal, so Orca didn't start a second copy. Quit and reopen Orca to try reconnecting it."
         )
       )
       .replaceAll(PANE_OWNER_UNVERIFIED_MARKER, () => explanation)
@@ -213,7 +213,7 @@ export function humanizeTerminalError(
   humanized = humanized.replaceAll(PANE_OWNER_CHANGED_MARKER, () =>
     t(
       'auto.components.terminal.pane.TerminalErrorToast.ownerUnknown',
-      "OrcaVIP couldn't verify this terminal's owner."
+      "Orca couldn't verify this terminal's owner."
     )
   )
   humanized = humanized.replace(SOURCE_RESTORE_REQUIRED.replaceAll, () =>
@@ -225,7 +225,7 @@ export function humanizeTerminalError(
   humanized = humanized.replace(OWNER_HOST_MISMATCH.replaceAll, () =>
     t(
       'auto.components.terminal.pane.TerminalErrorToast.ownerHostMismatch',
-      "This terminal's saved session belongs to another host connection, so OrcaVIP can't reattach it here. Open a new terminal to continue."
+      "This terminal's saved session belongs to another host connection, so Orca can't reattach it here. Open a new terminal to continue."
     )
   )
   if (humanized.includes(REMOTE_TERMINAL_CLOSED_MARKER)) {

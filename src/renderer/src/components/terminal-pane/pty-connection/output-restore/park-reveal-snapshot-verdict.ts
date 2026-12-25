@@ -6,7 +6,6 @@ import { recordTerminalFreezeBreadcrumb } from '../../render-health/diagnostics/
 import type { PtyBufferSnapshot } from '../../pty-transport/pty-transport-types'
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PaneSessionBase } from '../pane-session-field-groups'
 import { PARK_REVEAL_NO_HOST_IMAGE_WARNING } from './hidden-output-restore-limits'
 import type { HiddenOutputSnapshotResult } from './hidden-output-snapshot-serialize'
 
@@ -16,7 +15,7 @@ export type ParkRevealRetryLedger = 'host' | 'local' | null
 /** The explicit answer that closed the door: only these two ever reach `no-host-image`. */
 export type ParkRevealNoHostImageReason = 'permanently-unavailable' | 'unavailable'
 
-/** Only host-snapshot proves content; unverifiable never means empty, and no-host-image requires an explicit host verdict (docs/agents-md-refs/ssh-execution-boundary.md). */
+/** Only host-snapshot proves content; unverifiable never means empty, and no-host-image requires an explicit host verdict (docs/reference/ssh-execution-boundary.md). */
 export type ParkRevealSnapshotVerdict =
   | { kind: 'host-snapshot'; snapshot: PtyBufferSnapshot }
   /** Timeout, host declined for now, local request-lane gate, or an imageless success. */
@@ -51,25 +50,7 @@ export function classifyParkRevealSnapshot(
   }
 }
 
-export type ParkRevealSnapshotVerdictMembers = {
-  retryUnverifiableParkRevealSnapshot: (ptyId: string, ledger: ParkRevealRetryLedger) => boolean
-  warnParkRevealNoHostImage: (ptyId: string, reason: ParkRevealNoHostImageReason) => boolean
-}
-
-type ParkRevealSnapshotVerdictSession = PaneSessionBase &
-  ParkRevealSnapshotVerdictMembers &
-  Pick<
-    ConnectPanePtySession,
-    | 'canUseHiddenOutputSnapshot'
-    | 'hiddenRestoreBudget'
-    | 'markHiddenOutputRestoreNeeded'
-    | 'beforeTerminalOutputWrite'
-    | 'requestRemoteProgramRedraw'
-  >
-
-export function bindParkRevealSnapshotVerdictActions(
-  session: ParkRevealSnapshotVerdictSession
-): void {
+export function bindParkRevealSnapshotVerdictActions(session: ConnectPanePtySession): void {
   // Reuse the restore loop’s budgets, repaint and loss disclosure; a second retry loop would double its bounds.
   session.retryUnverifiableParkRevealSnapshot = function (
     ptyId: string,
@@ -83,8 +64,10 @@ export function bindParkRevealSnapshotVerdictActions(
       return false
     }
     // Charge the reveal's own probe so the shared budget counts it: 1 + 6 = 7 host requests.
-    if (ledger !== null) {
-      session.hiddenRestoreBudget.chargeRefusal(ledger)
+    if (ledger === 'host') {
+      session.hiddenOutputRestoreRemoteOutcomeAttempts += 1
+    } else if (ledger === 'local') {
+      session.hiddenOutputRestoreLocalGateAttempts += 1
     }
     recordTerminalFreezeBreadcrumb('park-reveal-unverifiable', {
       id: redactPtyIdForDiagnostics(ptyId),

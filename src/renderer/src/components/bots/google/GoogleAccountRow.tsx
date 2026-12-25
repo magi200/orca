@@ -19,7 +19,7 @@ import type {
 import type { GoogleServiceChoice } from '../../../../../shared/google/google-scopes'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { joinSentences } from '../../../../../shared/text/sentence-joining'
-import { STATUS_DOT_CLASSES } from '../connectors/bot-connector-row-parts'
+import { STATUS_DOT_CLASSES } from '../bot-connector-row-parts'
 import {
   googleAccountChoices,
   googleSignInChoices,
@@ -30,7 +30,6 @@ import {
 import { GoogleAddServiceDialog } from './GoogleAddServiceDialog'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { googleAccountApp } from '../../../../../shared/google/google-account-app'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { disconnectGoogle, refreshGoogle } from './google-connect-client'
 import {
   googleFixLabel,
@@ -39,6 +38,10 @@ import {
   googleRowProblem,
   googleServiceLabel
 } from './google-copy'
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
 
 /**
  * One Google account in Settings › Google, styled like the GitHub accounts list: its services or its
@@ -119,7 +122,7 @@ export function GoogleAccountRow({
         revoke
           ? t(
               'bots.google.disconnect.revokeNote',
-              'Bots stop using this account here, and Google cancels OrcaVIP’s access everywhere it was allowed.'
+              'Bots stop using this account here, and Google cancels Orca’s access everywhere it was allowed.'
             )
           : google.accounts.length > 1
             ? t('bots.google.disconnect.removeOneNote', 'Bots stop using this account here.')
@@ -134,7 +137,7 @@ export function GoogleAccountRow({
     })
     if (confirmed) {
       await disconnectGoogle(target, account.email, revoke).catch((error: unknown) =>
-        toast.error(errorMessage(error))
+        toast.error(errorText(error))
       )
     }
   }
@@ -142,7 +145,7 @@ export function GoogleAccountRow({
   const makeDefault = (): void => {
     void callRuntimeRpc(target, 'google.default.set', { account: account.email })
       .then(() => refreshGoogle(target))
-      .catch((error: unknown) => toast.error(errorMessage(error)))
+      .catch((error: unknown) => toast.error(errorText(error)))
   }
 
   return (

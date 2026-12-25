@@ -7,14 +7,13 @@ import {
   subscribeTerminalWebglAddonSettled
 } from '@/lib/pane-manager/terminal-rendering/terminal-webgl-addon-loader'
 import type { ConnectPanePtySession } from './connect-pane-pty-session'
-import type { PaneSessionBase } from './pane-session-field-groups'
 import type { ReattachPayloadContext } from './reattach/reattach-payload-context'
 
 const WEBGL_SETTLE_WAIT_MS = 250
 
-const timedOutWebglWaitSessions = new WeakSet<object>()
+const timedOutWebglWaitSessions = new WeakSet<ConnectPanePtySession>()
 
-function shouldAwaitPaneWebglBeforeMeasure(session: PaneSessionBase): boolean {
+function shouldAwaitPaneWebglBeforeMeasure(session: ConnectPanePtySession): boolean {
   return (
     !session.disposed &&
     !timedOutWebglWaitSessions.has(session) &&
@@ -23,9 +22,7 @@ function shouldAwaitPaneWebglBeforeMeasure(session: PaneSessionBase): boolean {
   )
 }
 
-function awaitPaneWebglSettled(
-  session: Pick<ConnectPanePtySession, 'transportConnectInFlightSince' | 'waitTeardowns' | 'pane'>
-): Promise<void> {
+function awaitPaneWebglSettled(session: ConnectPanePtySession): Promise<void> {
   return new Promise<void>((resolve) => {
     // Keep input-recovery grace active during the bounded WebGL wait so early typing cannot remount a healthy pane.
     const ownedConnectGrace = session.transportConnectInFlightSince === null
@@ -64,26 +61,16 @@ function awaitPaneWebglSettled(
   })
 }
 
-type DeferredWebglConnectWaitSession = PaneSessionBase &
-  Pick<
-    ConnectPanePtySession,
-    | 'structuralReplayCoordinator'
-    | 'suppressStructuralReplayPtyResize'
-    | 'transportConnectInFlightSince'
-    | 'waitTeardowns'
-  >
-
 /** Unsized ANSI addresses the current grid. Snapshots instead supply their own capture dimensions. */
 export function runStructuralReattachAfterWebgl(
-  session: DeferredWebglConnectWaitSession,
+  session: ConnectPanePtySession,
   payload: Pick<
     ReattachPayloadContext,
     'isCurrentReattachPayload' | 'connectResult' | 'prefetchedParkModelSnapshot'
   > &
     Partial<Pick<ReattachPayloadContext, 'ptyId'>>,
   apply: () => Promise<void>,
-  afterRestore: () => Promise<void>,
-  afterPresent?: () => Promise<void>
+  afterRestore: () => Promise<void>
 ): Promise<void> {
   const hasSnapshotDims =
     typeof payload.connectResult?.snapshotCols === 'number' &&
@@ -135,8 +122,7 @@ export function runStructuralReattachAfterWebgl(
     {
       shouldStart: payload.isCurrentReattachPayload,
       shouldRestore: payload.isCurrentReattachPayload,
-      afterRestore,
-      afterPresent
+      afterRestore
     }
   )
 }

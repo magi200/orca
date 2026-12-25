@@ -62,7 +62,7 @@ export async function getGitHubIssueLinkMetadata(
       return null
     }
 
-    await acquire(undefined, 'refresh')
+    await acquire()
     try {
       if (ownerRepo) {
         const { stdout } = await ghExecFileAsync(

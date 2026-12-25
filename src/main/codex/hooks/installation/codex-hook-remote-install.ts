@@ -1,6 +1,5 @@
 import type { SFTPWrapper } from 'ssh2'
 import type { AgentHookInstallStatus } from '../../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   createManagedCommandMatcher,
   removeManagedCommands
@@ -41,8 +40,8 @@ export async function installCodexHooksRemote(
   // WSL must match runtime script paths/commands to avoid trust-key races; SSH uses guest-home scripts.
   const redirectedCodexHome = options?.codexHomeDir?.replace(/\/$/, '')
   const remoteScriptPath = redirectedCodexHome
-    ? `${redirectedCodexHome}/.orcavip/orcavip-hooks/codex-hook.sh`
-    : `${remoteHome.replace(/\/$/, '')}/.orcavip/orcavip-hooks/codex-hook.sh`
+    ? `${redirectedCodexHome}/.orca/agent-hooks/codex-hook.sh`
+    : `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/codex-hook.sh`
   try {
     const config = await readHooksJsonRemote(sftp, remoteConfigPath)
     if (!config) {
@@ -91,7 +90,7 @@ export async function installCodexHooksRemote(
         command,
         timeoutSec: hook.timeout,
         statusMessage: hook.statusMessage,
-        // OrcaVIP's setting overrides Codex's /hooks off switch for this hook, as local installs do.
+        // Orca's setting overrides Codex's /hooks off switch for this hook, as local installs do.
         enabled: true
       })
     }
@@ -129,7 +128,7 @@ export async function installCodexHooksRemote(
           break
         }
         if (attempt === 2) {
-          throw new Error(`${remoteTomlPath} kept changing while OrcaVIP updated it`)
+          throw new Error(`${remoteTomlPath} kept changing while Orca updated it`)
         }
       }
     } catch (error) {
@@ -138,9 +137,9 @@ export async function installCodexHooksRemote(
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: true,
-        detail: `Hooks installed but trust entries could not be written: ${errorMessage(
-          error
-        )}. Run /hooks in Codex on the remote host to approve.`
+        detail: `Hooks installed but trust entries could not be written: ${
+          error instanceof Error ? error.message : String(error)
+        }. Run /hooks in Codex on the remote host to approve.`
       }
     }
 
@@ -157,7 +156,7 @@ export async function installCodexHooksRemote(
       state: 'error',
       configPath: remoteConfigPath,
       managedHooksPresent: false,
-      detail: errorMessage(err)
+      detail: err instanceof Error ? err.message : String(err)
     }
   }
 }

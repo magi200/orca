@@ -9,15 +9,8 @@ export function readLocalImagePreview(
   runtimeContext?: Omit<RuntimeFileOperationArgs, 'connectionId'> & {
     connectionId?: string | null
   },
-  access?: LocalFileAccess,
-  /** The same path under the repository root, which wins when the file exists. */
-  rootPath?: string | null
+  access?: LocalFileAccess
 ): Promise<RendererRuntimeFilePreviewResult> {
-  if (rootPath) {
-    return readLocalImagePreview(rootPath, connectionId, runtimeContext, access).catch(() =>
-      readLocalImagePreview(absolutePath, connectionId, runtimeContext, access)
-    )
-  }
   try {
     if (!runtimeContext) {
       return window.api.fs.readFile({

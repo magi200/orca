@@ -96,11 +96,11 @@ export async function cleanupDeletedBotOrchestration(
     if (!db) {
       return
     }
-    db.botConversationActsFor.deleteBotConversationActsFor({
+    db.deleteBotConversationActsFor({
       sessionIds,
       listHolderPrefix: teammateTabListKey({ botId, accountId: '' })
     })
-    db.botRequests.pruneSettledBotRequests(botId)
+    db.pruneSettledBotRequests(botId)
     if (sessionIds.length === 0) {
       return
     }

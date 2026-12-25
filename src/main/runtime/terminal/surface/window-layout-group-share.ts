@@ -1,4 +1,4 @@
-// Per-window projection of workspaces the window draws only some groups of.
+// Per-window projection of workspaces the window draws only some groups of (stage 2 §2.3).
 
 import { projectLayoutGroups } from '../../../../shared/workspace-layout/client-views/workspace-layout-group-projection'
 import type { EditorDraft } from '../../../../shared/workspace-layout/persistence/workspace-layout-beside'

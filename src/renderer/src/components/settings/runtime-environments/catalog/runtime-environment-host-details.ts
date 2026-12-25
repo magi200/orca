@@ -15,6 +15,7 @@ import {
 } from '../../../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import { TASK_SOURCE_CONTEXT_RUNTIME_CAPABILITY } from '../../../../../../shared/work-items/task-source-runtime-capabilities'
 import type { RuntimeStatus } from '../../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import '@/runtime/hosts/connections/runtime-host-connection-state'
 import {
   runtimeHostConnectionState,
   type RuntimeHostConnectionState as RuntimeServerConnectionState
@@ -43,6 +44,30 @@ export function evaluateHostDetails(status: RuntimeStatus): RuntimeCompatVerdict
   })
 }
 
+export function getHostDetailsSummary(details: RuntimeHostDetails | undefined): string {
+  if (!details || details.status === 'loading') {
+    return translate('auto.components.settings.RuntimeEnvironmentsPane.5120beaac6', 'Checking…')
+  }
+  if (details.status === 'error' && !isTransportConnected(details)) {
+    return translate(
+      'auto.components.settings.RuntimeEnvironmentsPane.c8791efc45',
+      'Status unavailable'
+    )
+  }
+  if (details.runtimeStatus === null && details.compatibility === null) {
+    return translate(
+      'auto.components.settings.RuntimeEnvironmentsPane.serverRuntimeUnavailable',
+      'Orca unavailable'
+    )
+  }
+  if (details.compatibility?.kind === 'blocked') {
+    return details.compatibility.reason === 'client-too-old'
+      ? translate('auto.components.settings.RuntimeEnvironmentsPane.62ac182a27', 'Update client')
+      : translate('auto.components.settings.RuntimeEnvironmentsPane.86ed75bec8', 'Update server')
+  }
+  return translate('auto.components.settings.RuntimeEnvironmentsPane.9a91c4a0eb', 'Compatible')
+}
+
 export function getHostDetailsDescription(
   details: RuntimeHostDetails | undefined,
   t: Translate = translate
@@ -59,7 +84,7 @@ export function getHostDetailsDescription(
   if (details.runtimeStatus === null && details.compatibility === null) {
     const unavailableDescription = t(
       'auto.components.settings.RuntimeEnvironmentsPane.serverRuntimeUnavailableDescription',
-      'SSH transport is connected, but the OrcaVIP runtime did not answer. The host may still be running.'
+      'SSH transport is connected, but the Orca runtime did not answer. The host may still be running.'
     )
     return details.error ? `${unavailableDescription} ${details.error}` : unavailableDescription
   }
@@ -180,7 +205,7 @@ export function getRuntimeServerConnectionLabel(
     case 'runtime-unavailable':
       return t(
         'auto.components.settings.RuntimeEnvironmentsPane.serverRuntimeUnavailable',
-        'OrcaVIP unavailable'
+        'Orca unavailable'
       )
     case 'workspace-window-closed':
       return t(

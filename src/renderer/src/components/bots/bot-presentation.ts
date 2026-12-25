@@ -7,8 +7,8 @@ import {
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { translate } from '@/i18n/i18n'
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
-import { BOT_AVATAR_TOO_BUSY } from '../../../../shared/bots/avatars/bot-avatar-square'
-import { refusedForOlderHostPurposeLimit } from '../../../../shared/bots/create/bot-proposal'
+import { BOT_AVATAR_TOO_BUSY } from '../../../../shared/bots/bot-avatar-square'
+import { refusedForOlderHostPurposeLimit } from '../../../../shared/bots/bot-proposal'
 import { UNSAVED_DRAFTS_REMOVAL_REFUSAL } from '../../../../shared/worktree/removal/removal'
 import {
   agentSessionRefusalFailure,
@@ -22,7 +22,6 @@ import { useAppStore } from '@/store'
 import { GoogleAccountsNeedHostUpdate } from './google/set-bot-google'
 import type { AgentSessionRefusalReference } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { BOT_MEMORY_NO_FACT } from '../../../../shared/bot-memory-quick-add'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** Bots name their agent as the product does ("Claude Code"); the shared catalog's "Claude" stays app-wide. */
 export function botAgentLabel(agent: TerminalAgent): string {
@@ -35,7 +34,7 @@ const IS_WINDOWS = navigator.userAgent.includes('Windows')
 
 /** A bot's home, shown from the user's home rather than as a full path. */
 export function botFolderDisplay(folder: string, windows = IS_WINDOWS): string {
-  return windows ? `%USERPROFILE%\\.orcavip\\bots\\${folder}` : `~/.orcavip/bots/${folder}`
+  return windows ? `%USERPROFILE%\\.orca\\bots\\${folder}` : `~/.orca/bots/${folder}`
 }
 
 /** A bot chat its agent refused, as native chat words it. Its host calls itself this computer, so
@@ -69,7 +68,7 @@ export function botFailureMessage(error: unknown): string | null {
 
 /** The host's own words for a refusal, translated when it sent a code. */
 export function botErrorText(error: unknown): string {
-  const text = botFailureMessage(error) ?? errorMessage(error)
+  const text = botFailureMessage(error) ?? (error instanceof Error ? error.message : String(error))
   return text.trim() || translate('bots.errors.generic', 'Something went wrong. Try again.')
 }
 
@@ -102,7 +101,7 @@ export function botCreateErrorMessage(
     refusedForOlderHostPurposeLimit(error.code, error.message, purpose)
     ? translate(
         'bots.errors.purposeTooLongForHost',
-        "OrcaVIP on {{host}} takes up to 200 characters for what it's for. Shorten it, or update OrcaVIP on {{host}}.",
+        "Orca on {{host}} takes up to 200 characters for what it's for. Shorten it, or update Orca on {{host}}.",
         { host }
       )
     : botErrorMessage(error)
@@ -113,7 +112,7 @@ export function botGroupRenameErrorMessage(error: unknown): string {
   return error instanceof RuntimeRpcCallError && error.code === 'method_not_found' && error.target
     ? translate(
         'bots.groups.renameThreadNeedsHostUpdate',
-        'Update OrcaVIP on {{host}} to rename threads.',
+        'Update Orca on {{host}} to rename threads.',
         { host: structuredAgentSessionTargetPlace(useAppStore.getState(), error.target, translate) }
       )
     : botErrorMessage(error)

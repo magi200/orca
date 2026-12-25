@@ -110,7 +110,6 @@ export class AcpSessionLaneSlot {
           }
         },
         now: input.now,
-        isParentTurnOpen: () => input.lane.openTurnId !== null,
         deferred: input.attaching
       }) ?? null
     const { lane, launch, providerSessionId, pid, setActivity, now } = input

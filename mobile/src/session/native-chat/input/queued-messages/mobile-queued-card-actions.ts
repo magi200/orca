@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import { triggerSelection } from '../../../../platform/haptics/haptics'
-import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 
 /** Which control started a card's action, so that one shows it pending. */
 export type MobileQueuedCardControl = 'send' | 'more' | 'move' | 'deleteAll' | 'resume' | 'sendAll'
@@ -28,7 +27,7 @@ export type MobileQueuedCardActionStore = ReturnType<typeof createMobileQueuedCa
 export function createMobileQueuedCardActionStore() {
   const pending = new Map<string, Map<string, MobileQueuedCardControl>>()
   const shown = new Map<string, ReadonlyMap<string, MobileQueuedCardControl>>()
-  const listeners = createListenerSet()
+  const listeners = new Set<() => void>()
   // Copies only the chat that changed, so other chats' pending actions cost nothing here.
   const publish = (chat: string): void => {
     const keys = pending.get(chat)
@@ -38,11 +37,16 @@ export function createMobileQueuedCardActionStore() {
       pending.delete(chat)
       shown.delete(chat)
     }
-    listeners.notify()
+    listeners.forEach((listener) => listener())
   }
   return {
     read: (chat: string): ReadonlyMap<string, MobileQueuedCardControl> => shown.get(chat) ?? NO_IDS,
-    subscribe: listeners.subscribe,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
     run: (
       chat: string,
       messageId: string,

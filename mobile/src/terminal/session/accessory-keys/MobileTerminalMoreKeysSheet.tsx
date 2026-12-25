@@ -4,10 +4,7 @@ import { createTerminalLiveAccessoryInput } from '../../live-input/terminal-live
 import { isTerminalPhoneDisplayMode } from '../pane-layout/terminal-phone-display-mode'
 import { isMobileTerminalTabRunningAgent } from '../../../session/tabs/mobile-terminal-tab-agent'
 import { TerminalMoreKeysSheet } from './TerminalMoreKeysSheet'
-import {
-  MobileSessionAccessoryKeys,
-  type MobileSessionAccessoryKeysController
-} from './MobileSessionAccessoryKeys'
+import { MobileSessionAccessoryKeys } from './MobileSessionAccessoryKeys'
 import type { MobileSessionController } from '../../../session/use-mobile-session-controller'
 import { PHONE_DOCK_SHORTCUTS, sendPhoneDockShortcut } from './phone-dock-shortcuts'
 
@@ -24,29 +21,6 @@ const AGENT_ROW_KEY_IDS: ReadonlySet<string> = new Set([
 // With the phone's fixed bar, the sheet's own key row carries these and the bar carries Enter.
 const PHONE_SHEET_ROW_KEY_IDS: ReadonlySet<string> = new Set([...TERMINAL_RAIL_KEY_IDS, 'enter'])
 
-export type MobileTerminalMoreKeysSheetController = Pick<
-  MobileSessionController,
-  | 'activeHandle'
-  | 'activeSessionTab'
-  | 'customKeys'
-  | 'setShowCustomKeyModal'
-  | 'setDeleteKeyTarget'
-  | 'visibleBuiltInAccessoryKeys'
-  | 'terminalModes'
-  | 'canPaste'
-  | 'canSend'
-  | 'isAttaching'
-  | 'isAttachmentBusy'
-  | 'attachImage'
-  | 'toggleDisplayMode'
-  | 'handleAccessoryKey'
-  | 'dockKeys'
-  | 'handlePaste'
-  | 'activeHandleRef'
-  | 'prepareAccessoryPress'
-> &
-  MobileSessionAccessoryKeysController
-
 // The ⋯ sheet of the terminal's key row, opened from the row or from the Duo's side rail.
 export function MobileTerminalMoreKeysSheet({
   controller,
@@ -55,7 +29,7 @@ export function MobileTerminalMoreKeysSheet({
   phoneBar,
   onClose
 }: {
-  controller: MobileTerminalMoreKeysSheetController
+  controller: MobileSessionController
   visible: boolean
   /** Opened from the Duo's side rail, which shows its own set of keys. */
   besideRail: boolean

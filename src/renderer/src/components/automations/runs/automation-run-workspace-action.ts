@@ -285,3 +285,5 @@ async function openRunTerminalOnOwner(
   }
   return opened
 }
+
+export type AutomationRunWorkspaceAction = ReturnType<typeof createAutomationRunWorkspaceAction>

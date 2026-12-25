@@ -19,13 +19,7 @@ export function seedAccountList(
     return
   }
   const entry = deps.store.observation(scope.fingerprint)
-  // A listing kept through an unavailable probe is cached display data, not a fresh discovery.
-  // Claude's kept lists carry a stamp; without one the signed-out probe reported the list itself.
-  const kept = entry?.unavailable && (agent !== 'claude' || entry.inputStamp !== undefined)
-  if (!entry || entry.discovered?.complete !== true || kept) {
-    return
-  }
-  if (agent === 'claude' && deps.store.isStale(entry)) {
+  if (!entry || entry.discovered?.complete !== true) {
     return
   }
   const listing = entry.discovered

@@ -1,5 +1,5 @@
 /**
- * A runtime pane whose terminal still runs inside an older OrcaVIP's relay: it reattaches through
+ * A runtime pane whose terminal still runs inside an older Orca's relay: it reattaches through
  * main's legacy relay bridge, and hands every other connect to the managed server's transport.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15, with src/main/ssh/legacy-relay/.
  *
@@ -14,7 +14,7 @@ import { SSH_SESSION_EXPIRED_ERROR } from '../host-ownership/ssh-session-gone-ve
 import {
   legacyRelayBridgedPane,
   onLegacyRelayBridgedPanesChanged
-} from '@/store/terminals/pty/legacy-relay-bridge-panes'
+} from './legacy-relay-bridge-panes'
 import { legacyRelayBridgeUnreachableMessage } from './legacy-relay-bridge-copy'
 
 type Callbacks = Parameters<PtyTransport['connect']>[0]['callbacks']
@@ -139,7 +139,7 @@ export function createLegacyRelayBridgeTransport(ptyId: string, inner: PtyTransp
       api.onReplay((event) => {
         // Main fetched this after dropping the pane's hidden output; it replaces the stale screen.
         if (mode === 'bridge' && (viewer !== null || reattaching) && event.ptyId === ptyId) {
-          callbacks?.onReplayData?.(event.replay)
+          callbacks?.onReplayData?.(event.replay, { clearBeforeReplay: true })
         }
       }),
       api.onExit((event) => {

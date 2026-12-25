@@ -22,7 +22,6 @@ import {
   codeHostFailure,
   classifiedFailure
 } from '../../../shared/source-control/code-host-failure-copy'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 // Distinguish a confirmed empty list from fetch failure.
 export type IssueListResult = {
@@ -37,13 +36,10 @@ export async function getIssue(
   repoPath: string,
   issueNumber: number,
   connectionId?: string | null,
-  localGitOptions: LocalGitExecOptions = {},
-  explicitProject?: ProjectRef
+  localGitOptions: LocalGitExecOptions = {}
 ): Promise<GitLabIssueInfo | null> {
   const knownHosts = await getGlabKnownHosts(connectionId, localGitOptions)
-  const projectRef =
-    explicitProject ??
-    (await getIssueProjectRef(repoPath, knownHosts, connectionId, localGitOptions))
+  const projectRef = await getIssueProjectRef(repoPath, knownHosts, connectionId, localGitOptions)
   // Unresolved SSH projects have no usable local cwd; do not attempt glab repository inference.
   if (!projectRef) {
     return null
@@ -53,9 +49,7 @@ export async function getIssue(
     const { stdout } = await glabExecFileAsync(
       [
         'api',
-        ...(explicitProject
-          ? ['--hostname', explicitProject.host]
-          : glabHostnameArgs(projectRef, connectionId)),
+        ...glabHostnameArgs(projectRef, connectionId),
         `projects/${encodedProject(projectRef.path)}/issues/${issueNumber}`
       ],
       glabRepoExecOptions(repoPath, connectionId, localGitOptions)
@@ -192,7 +186,7 @@ export async function createIssue(
       url: String(data.web_url ?? data.url ?? '')
     }
   } catch (err) {
-    const message = errorMessage(err)
+    const message = err instanceof Error ? err.message : String(err)
     return { ok: false, error: message }
   } finally {
     release()
@@ -256,7 +250,7 @@ export async function addIssueComment(
     }
     return { ok: true, comment }
   } catch (err) {
-    const stderr = errorMessage(err)
+    const stderr = err instanceof Error ? err.message : String(err)
     return classifiedFailure(classifyGlabError(stderr))
   } finally {
     release()

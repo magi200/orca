@@ -25,7 +25,6 @@ import {
 } from '../providers/accounts/host-account-mutation-queue'
 import type { NetworkProxySettings } from '../../shared/network/network-proxy'
 import type { ClaudeSelectionOutcome } from './selection/claude-account-selection-sync'
-import { createSignInTracker } from '../telemetry/account-sign-in-telemetry'
 
 // Sign-in only reads the proxy, so selection and registration never see network fields.
 type ClaudeAccountServiceStore = Omit<ClaudeAccountStore, 'getSettings'> & {
@@ -50,13 +49,9 @@ export class ClaudeAccountService {
   /** A failed change could not restore the earlier selection either: no check may act on what is
    *  saved until a later change settles. */
   private selectionRouteUnknown = false
+  private cancelPendingClaudeLogin: (() => boolean) | null = null
   private pendingSignInLink: Promise<string | null> | null = null
   private openWslSignInLink: ((signInLink: string) => void) | null = null
-  private readonly signIn = createSignInTracker(
-    'claude',
-    () => this.store.getSettings().claudeManagedAccounts
-  )
-  private readonly supersedePendingLogin = this.signIn.supersede
   private readonly selection: ClaudeAccountSelection
   private readonly registration: ClaudeAccountRegistration
 
@@ -150,14 +145,14 @@ export class ClaudeAccountService {
     channel: HostAccountSignInChannel,
     accountId?: string
   ): Promise<ClaudeRateLimitAccountsState> {
-    this.supersedePendingLogin(true)
-    const req: ClaudeSignInRequest = accountId ? { accountId } : { runtime: 'host' }
-    return this.mutateAccounts(() => {
-      const done = this.registration.signIn(req, (f) =>
-        runClaudePastedCodeLogin(f, this.runProxiedLoginCommand, channel, this.signIn.setCancel)
+    this.supersedePendingLogin()
+    return this.mutateAccounts(() =>
+      this.registration.signIn(accountId ? { accountId } : { runtime: 'host' }, (folder) =>
+        runClaudePastedCodeLogin(folder, this.runProxiedLoginCommand, channel, (cancel) => {
+          this.cancelPendingClaudeLogin = cancel
+        })
       )
-      return this.signIn.watch('pasted_code', req, done, channel)
-    })
+    )
   }
 
   waitForSignInLink(): Promise<string | null> {
@@ -165,7 +160,7 @@ export class ClaudeAccountService {
   }
 
   cancelPendingLogin(): boolean {
-    return this.signIn.cancel()
+    return this.cancelPendingClaudeLogin?.() ?? false
   }
 
   /** The desktop supplies an opener; orcad leaves this unset. */
@@ -322,24 +317,25 @@ export class ClaudeAccountService {
     request: ClaudeSignInRequest,
     copyLink: boolean
   ): Promise<ClaudeRateLimitAccountsState> {
-    this.supersedePendingLogin(true)
+    this.supersedePendingLogin()
     // Expose the link promise before queueing so the renderer can request it immediately.
     const signInLink = copyLink ? Promise.withResolvers<string | null>() : null
     this.pendingSignInLink = signInLink?.promise ?? null
     return this.mutateAccounts(async () => {
       try {
-        const done = this.registration.signIn(request, (folder) =>
+        return await this.registration.signIn(request, (folder) =>
           runClaudeLoginSession(
             folder,
             {
               runCommand: this.runProxiedLoginCommand,
-              setCancel: this.signIn.setCancel,
+              setCancel: (cancel) => {
+                this.cancelPendingClaudeLogin = cancel
+              },
               openWslSignInLink: this.openWslSignInLink
             },
             signInLink?.resolve
           )
         )
-        return await this.signIn.watch(copyLink ? 'copy_link' : 'browser', request, done)
       } finally {
         signInLink?.resolve(null)
         if (signInLink && this.pendingSignInLink === signInLink.promise) {
@@ -347,5 +343,14 @@ export class ClaudeAccountService {
         }
       }
     })
+  }
+
+  // User actions cancel before queueing because the pending login holds the queue slot.
+  private supersedePendingLogin(): void {
+    if (this.cancelPendingLogin()) {
+      console.info(
+        '[claude-accounts] Cancelled a pending Claude login superseded by a new request.'
+      )
+    }
   }
 }

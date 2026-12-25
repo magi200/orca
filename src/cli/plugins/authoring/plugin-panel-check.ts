@@ -12,7 +12,6 @@ import { parsePluginManifest } from '../../../shared/plugins/manifest/plugin-man
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 import { PLUGIN_PANEL_CHECK_SCRIPT } from './plugin-panel-check-script'
-import { createPluginChildEnv } from './plugin-child-env'
 import { selectPluginTestNode } from './plugin-test-node'
 import { pluginTestingFiles } from './plugin-test-runner'
 
@@ -33,7 +32,7 @@ export type PluginPanelCheck = {
   summary: string[]
   /** The drawn tree as plain data (handlers as `[handler]`); `orca plugin check --json` only. */
   tree?: unknown
-  /** With `drawnTree`: the validated tree exactly as OrcaVIP draws it, handlers as `{ $callback }`. */
+  /** With `drawnTree`: the validated tree exactly as Orca draws it, handlers as `{ $callback }`. */
   drawnTree?: PluginDeclarativeNode | null
   issues: PluginPanelCheckIssue[]
   warnings: string[]
@@ -74,7 +73,7 @@ export function pluginStackLocation(dir: string, stack: string | undefined): str
   return undefined
 }
 
-// `src/panel.tsx:4:7: Unexpected token`, as OrcaVIP's loaders word transpile and import errors.
+// `src/panel.tsx:4:7: Unexpected token`, as Orca's loaders word transpile and import errors.
 const LOCATED_MESSAGE = /^([^\n:]+\.[a-z]+:\d+:\d+): ([\s\S]*)$/i
 
 /** One issue per distinct problem, located from its message or else its first plugin frame. */
@@ -121,7 +120,7 @@ export type CheckPluginPanelsOptions = {
   panel?: string
   /** Only this scenario of its `.check` file; an unknown name is reported as an issue. */
   scenario?: string
-  /** Also return each render's validated tree as OrcaVIP draws it (`drawnTree`), for replay. */
+  /** Also return each render's validated tree as Orca draws it (`drawnTree`), for replay. */
   drawnTree?: boolean
 }
 
@@ -173,29 +172,25 @@ type CheckChildInput = {
 async function runCheckChild(dir: string, input: CheckChildInput, appRoot?: string) {
   const testing = pluginTestingFiles(appRoot)
   const node = await selectPluginTestNode()
-  const child = await createPluginChildEnv({ ...process.env, ...node.env })
-  try {
-    return await runProcess({
-      program: node.program,
-      args: [
-        '--enable-source-maps',
-        '--import',
-        pathToFileURL(testing.register).href,
-        '--input-type=module',
-        '--eval',
-        PLUGIN_PANEL_CHECK_SCRIPT
-      ],
-      cwd: dir,
-      env: {
-        ...child.env,
-        ORCA_PLUGIN_TEST_ROOT: dir,
-        ORCA_PLUGIN_CHECK_PANELS: JSON.stringify(input)
-      },
-      timeoutMs: 60_000
-    })
-  } finally {
-    await child.cleanup()
-  }
+  return runProcess({
+    program: node.program,
+    args: [
+      '--enable-source-maps',
+      '--import',
+      pathToFileURL(testing.register).href,
+      '--input-type=module',
+      '--eval',
+      PLUGIN_PANEL_CHECK_SCRIPT
+    ],
+    cwd: dir,
+    env: {
+      ...process.env,
+      ...node.env,
+      ORCA_PLUGIN_TEST_ROOT: dir,
+      ORCA_PLUGIN_CHECK_PANELS: JSON.stringify(input)
+    },
+    timeoutMs: 60_000
+  })
 }
 
 /**
@@ -306,7 +301,7 @@ export function formatPluginPanelCheck(check: PluginPanelCheck): string[] {
     `${head}failed`,
     ...check.issues.map(
       (issue) =>
-        `  ${issue.location ?? check.entry}: ${issue.kind === 'refused' ? 'OrcaVIP would refuse this render: ' : ''}${issue.message}`
+        `  ${issue.location ?? check.entry}: ${issue.kind === 'refused' ? 'Orca would refuse this render: ' : ''}${issue.message}`
     ),
     ...check.warnings.map((warning) => `  warning: ${warning}`)
   ]

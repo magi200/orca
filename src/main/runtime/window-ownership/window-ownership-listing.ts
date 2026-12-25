@@ -193,7 +193,7 @@ export function buildWindowOwnershipList(
   return { windows, claims: snapshot.claims, ownerByWorkspace: snapshot.ownerByWorkspace }
 }
 
-/** A window's view; main's comes from the catalog, since main holds no claims. */
+/** A window's view; main's comes from the catalog, since main holds no claims (D3). */
 export function windowViewOf(
   state: WindowOwnershipState,
   ports: WindowOwnershipPorts,

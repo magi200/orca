@@ -13,8 +13,7 @@ import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace
 import type { RuntimeNestedRepoImport } from './runtime-nested-repo-import'
 import type { RuntimeProjectGroupController } from './runtime-project-group-controller'
 import type { RuntimeProjectHostSetupController } from './runtime-project-host-setup-controller'
-import type { RuntimeRepositoryCommands } from './runtime-repository-commands'
-import type { RuntimeReviewCommands } from './runtime-review-commands'
+import type { RuntimeRepositoryForkBackfill } from './runtime-repository-fork-backfill'
 import type { RuntimeRepositoryCloneController } from './runtime-repository-clone-controller'
 import type { RuntimeRepositoryRefQueries } from './runtime-repository-ref-queries'
 import type { RuntimeRepositoryRegistrationController } from './runtime-repository-registration-controller'
@@ -57,7 +56,6 @@ export type RuntimeRepositoryCommandSurface = {
   addRepo: (...args: Parameters<RuntimeRepositoryRegistrationController['add']>) => Promise<Repo>
   createRepo: RuntimeRepositoryRegistrationController['create']
   getDefaultCreateProjectParent: RuntimeRepositoryRegistrationController['defaultCreateParent']
-  findGitRepoRoot: RuntimeRepositoryRegistrationController['findGitRepoRoot']
   cloneRepo: RuntimeRepositoryCloneController['clone']
   cloneRepoForDevice: RuntimeRepositoryCloneController['cloneForDevice']
   cancelRepoCloneForDevice: RuntimeRepositoryCloneController['cancelForDevice']
@@ -79,9 +77,26 @@ export type RuntimeRepositoryCommandSurface = {
   Pick<RuntimeGitHubRepositoryQuerySurface, GitHubRepositoryQueryCommandName>
 
 type RuntimeRepositoryCommandOwners = {
-  repositories: RuntimeRepositoryCommands
+  projectHostSetups: RuntimeProjectHostSetupController
   projectGroups: RuntimeProjectGroupController
-  reviews: Pick<RuntimeReviewCommands, 'hostedReviews' | 'gitHubRepositoryQueries'>
+  nestedRepoImport: Pick<RuntimeNestedRepoImport, keyof RuntimeNestedRepoImport>
+  serverEnvironment: Pick<RuntimeServerEnvironmentCommands, keyof RuntimeServerEnvironmentCommands>
+  repositorySparsePresets: Pick<
+    RuntimeRepositorySparsePresets,
+    keyof RuntimeRepositorySparsePresets
+  >
+  repositoryRegistrations: Pick<
+    RuntimeRepositoryRegistrationController,
+    keyof RuntimeRepositoryRegistrationController
+  >
+  repositoryClones: Pick<RuntimeRepositoryCloneController, keyof RuntimeRepositoryCloneController>
+  repositorySettings: Pick<
+    RuntimeRepositorySettingsController,
+    keyof RuntimeRepositorySettingsController
+  >
+  repositoryRefQueries: Pick<RuntimeRepositoryRefQueries, keyof RuntimeRepositoryRefQueries>
+  hostedReviews: RuntimeHostedReviewSurface
+  gitHubRepositoryQueries: RuntimeGitHubRepositoryQuerySurface
   repositoryHooks: RuntimeRepositoryHooksSurface
   repositoryIssueCommand: RuntimeRepositoryIssueCommandSurface
 }
@@ -92,21 +107,24 @@ export function installRuntimeRepositoryCommandSurface(
       targetIds: string | readonly string[],
       hostId?: ExecutionHostId
     ) => void
+    readonly repositoryForkBackfill: Pick<
+      RuntimeRepositoryForkBackfill,
+      keyof RuntimeRepositoryForkBackfill
+    >
   },
   owners: RuntimeRepositoryCommandOwners
 ): void {
-  const host = owners.repositories.hostSetups
+  const host = owners.projectHostSetups
   const groups = owners.projectGroups
-  const nested = owners.repositories.nestedImport
-  const server = owners.repositories.serverEnvironment
-  const sparse = owners.repositories.sparsePresets
-  const registrations = owners.repositories.registrations
-  const clones = owners.repositories.clones
-  const settings = owners.repositories.settings
-  const refs = owners.repositories.refQueries
-  const reviews = owners.reviews.hostedReviews
-  const queries = owners.reviews.gitHubRepositoryQueries
-  const forkBackfill = owners.repositories.forkBackfill
+  const nested = owners.nestedRepoImport
+  const server = owners.serverEnvironment
+  const sparse = owners.repositorySparsePresets
+  const registrations = owners.repositoryRegistrations
+  const clones = owners.repositoryClones
+  const settings = owners.repositorySettings
+  const refs = owners.repositoryRefQueries
+  const reviews = owners.hostedReviews
+  const queries = owners.gitHubRepositoryQueries
   const hooks = owners.repositoryHooks
   const issueCommand = owners.repositoryIssueCommand
   Object.assign(target, {
@@ -157,7 +175,7 @@ export function installRuntimeRepositoryCommandSurface(
     removeSparsePreset: sparse.remove.bind(sparse),
     addRepo: async (...args: Parameters<typeof registrations.add>) => {
       const { repo, created } = await registrations.add(...args)
-      void forkBackfill.enqueue([repo])
+      void target.repositoryForkBackfill.enqueue([repo])
       // Plain Add project commits here; setup flows that can still roll back start this after linking.
       if (created) {
         void host.restoreOrphanedChats(repo)
@@ -167,20 +185,19 @@ export function installRuntimeRepositoryCommandSurface(
     createRepo: async (...args: Parameters<typeof registrations.create>) => {
       const result = await registrations.create(...args)
       if ('repo' in result) {
-        void forkBackfill.enqueue([result.repo])
+        void target.repositoryForkBackfill.enqueue([result.repo])
       }
       return result
     },
     getDefaultCreateProjectParent: registrations.defaultCreateParent.bind(registrations),
-    findGitRepoRoot: registrations.findGitRepoRoot.bind(registrations),
     cloneRepo: async (...args: Parameters<typeof clones.clone>) => {
       const repo = await clones.clone(...args)
-      void forkBackfill.enqueue([repo])
+      void target.repositoryForkBackfill.enqueue([repo])
       return repo
     },
     cloneRepoForDevice: async (...args: Parameters<typeof clones.cloneForDevice>) => {
       const repo = await clones.cloneForDevice(...args)
-      void forkBackfill.enqueue([repo])
+      void target.repositoryForkBackfill.enqueue([repo])
       return repo
     },
     cancelRepoCloneForDevice: clones.cancelForDevice.bind(clones),

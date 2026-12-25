@@ -2,8 +2,8 @@
 // line, Needs you line and button.
 import type { AgentType } from '../../../../src/shared/agent-status/contracts/agent-status-types'
 import { BOT_MCP_APPS } from '../../../../src/shared/bots/bot-mcp-apps'
-import { botToolTitle } from '../../../../src/shared/bots/tools/bot-tool-labels'
-import type { BotToolSignInFace } from '../../../../src/shared/bots/tools/bot-tool-sign-in-face'
+import { botToolTitle } from '../../../../src/shared/bots/bot-tool-labels'
+import type { BotToolSignInFace } from '../../../../src/shared/bots/bot-tool-sign-in-face'
 import type { Translate } from '../../i18n/mobile-i18n'
 
 export type ToolsBot = { id: string; name: string; agent: AgentType }
@@ -29,7 +29,7 @@ export function botToolSignInLine(
     case 'finishing':
       return t('bots.tools.face.finishing', 'Finishing sign-in…')
     case 'update-needed':
-      return t('bots.tools.face.updateHost', 'Update OrcaVIP on {{host}}', { host: hostName })
+      return t('bots.tools.face.updateHost', 'Update Orca on {{host}}', { host: hostName })
     case 'unreachable':
       return t('bots.tools.face.cantReach', 'Can’t reach')
     case 'unsupported':

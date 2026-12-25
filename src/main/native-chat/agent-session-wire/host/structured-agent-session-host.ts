@@ -50,8 +50,10 @@ export class StructuredAgentSessionHost {
     (sessionId) => this.restartResume.onAgentStarted(sessionId),
     (sessionId) => {
       this.background.publish(sessionId)
-      const pending = this.conversationDelivery?.hasPendingOffAccount(sessionId)
-      if (pending && !this.clientDelivery.childWorkOpen(sessionId)) {
+      if (
+        this.conversationDelivery?.hasPendingOffAccount(sessionId) &&
+        !this.clientDelivery.childWorkOpen(sessionId)
+      ) {
         this.conversationDelivery.retryOffAccount(sessionId)
       }
     },
@@ -294,7 +296,7 @@ export class StructuredAgentSessionHost {
 
   readonly continuationContext: ReturnType<typeof contextReader>
 
-  /** Opens the conversation at rest, starting no agent; OrcaVIP's own notes write through it. */
+  /** Opens the conversation at rest, starting no agent; Orca's own notes write through it. */
   conversation = (sessionId: string) => this.lifetime.conversation(sessionId)
   observeConversationPublications = this.sessions.observeConversationPublications
   forkBoundary: Background['forkBoundary'] = (...a) => this.background.forkBoundary(...a)
@@ -344,7 +346,6 @@ export class StructuredAgentSessionHost {
   subscribeTurnCompletions = this.clientDelivery.subscribeTurnCompletions
   private readonly idleCompaction = usageLimit.startIdleCompaction(this.mutationContext, this)
   readStatusSummary = this.clientDelivery.readStatusSummary
-  willAskAgain = this.clientDelivery.turnCompletionFeed.reopened.willAsk
   /** The usage-limit continue as the journal stands now, ahead of the next status publish. */
   readUsageLimitContinue = async (id: string) =>
     this.usageLimitContinue.readState(id, await this.clientDelivery.readUsageLimitCut(id, true))

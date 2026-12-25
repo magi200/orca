@@ -17,7 +17,7 @@ import type { ProjectExecutionRuntimeResolution } from '../../../../shared/execu
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
 import { areWorktreePathsEqual } from '../../../git/worktrees/catalog/worktree-path-comparison'
-import { mergeWorktree } from '../../../workspaces/catalog/worktree-metadata-merge'
+import { mergeWorktree } from '../../../ipc/worktrees/metadata/worktree-metadata-merge'
 import { pruneLineageForMissingRepoWorktrees } from '../../../workspaces/catalog/worktree-lineage-pruning'
 import { getLocalWorktreeScanGeneration } from '../../../workspaces/catalog/local-worktree-scan-generation'
 import {
@@ -84,10 +84,7 @@ export function worktreeRowMemoRepoKey(repo: Repo): string {
 
 /** Publish last-known persisted rows on unreachable/stalled scans, matching disconnected SSH listing behavior. */
 export function listStoredWorktreeRowsForRepo(
-  store: Pick<
-    RepoWorktreeRowStore,
-    'getRepos' | 'getAllWorktreeMeta' | 'getAllWorktreeMetaForHost'
-  >,
+  store: RepoWorktreeRowStore,
   repo: Repo,
   repoOwnerCount = store.getRepos().filter((candidate) => candidate.id === repo.id).length
 ): GitWorktreeInfo[] {

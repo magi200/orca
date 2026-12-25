@@ -27,7 +27,7 @@ export type BrowserTabLiveRowReads = Pick<
   BrowserManager,
   | 'getPageIdsOfTab'
   | 'getBrowserPageLoadError'
-  | 'rowState'
+  | 'getBrowserPageRemoteTabFaviconUrl'
   | 'getBrowserPageCertificateFailure'
   | 'getBrowserPageAudioRowFields'
   | 'isBrowserTabAudioMuted'
@@ -82,6 +82,6 @@ function readShownPage(
     loading: guest.isLoadingMainFrame(),
     canGoBack: guest.navigationHistory.canGoBack(),
     canGoForward: guest.navigationHistory.canGoForward(),
-    faviconUrl: reads.rowState.getBrowserPageRemoteTabFaviconUrl(browserPageId)
+    faviconUrl: reads.getBrowserPageRemoteTabFaviconUrl(browserPageId)
   })
 }

@@ -112,6 +112,12 @@ describe('redactor — JSON web tokens', () => {
     const fakeToken = `eyJ${'FAKEheader'.repeat(2)}.${'FAKEpayload'.repeat(2)}.${'FAKEsig'.repeat(2)}`
     expect(redactString(`aeyJx ${fakeToken}.tail`)).toBe('aeyJx [redacted:jwt].tail')
   })
+
+  it('scans a long run of token prefixes without rescanning it', () => {
+    const text = 'eyJ'.repeat(100_000)
+
+    expect(redactString(text)).toBe(text)
+  })
 })
 
 describe('redactor — attribute-key blocklist', () => {
@@ -221,7 +227,7 @@ describe('redactor — server-mode path redaction', () => {
       expected: 'open [redacted:path] and [redacted:path] now'
     },
     {
-      name: "OrcaVIP's own //wsl/<distro> alias",
+      name: "Orca's own //wsl/<distro> alias",
       input: 'remap //wsl/ubuntu/home/alice/repo done',
       expected: 'remap [redacted:path] done'
     },

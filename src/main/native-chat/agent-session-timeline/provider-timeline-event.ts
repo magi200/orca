@@ -3,7 +3,6 @@
 // Settled rows never regress; external Stop cancels text/prompts but leaves calls for provider settlement.
 // Each provider child gets a new generation; session.ended rejects all later events.
 
-import type { AgentSessionTurnRetryActivity } from '../../../shared/agent-session/agent-session-wire'
 import type { AgentSessionContextUsage } from '../../../shared/agent-session/conversation-context/agent-session-context-usage'
 import type {
   AgentJournalApprovalItem,
@@ -37,7 +36,7 @@ export type ProviderTimelineJoin = {
   scopeItems?: readonly string[]
 }
 
-/** A withdrawal with no cause records `aborted`: OrcaVIP cannot tell why the agent dropped it. */
+/** A withdrawal with no cause records `aborted`: Orca cannot tell why the agent dropped it. */
 export type ProviderTimelineWithdrawalCause = Extract<
   AgentJournalPromptCancelCause,
   'turnEnded' | 'agentEnded'
@@ -73,10 +72,8 @@ export type ProviderTimelineEvent =
       state: 'completed' | 'interrupted'
       /** Absent provider verdict remains unknown. */
       outcome?: AgentJournalTurnOutcome
-      /** A cancellation OrcaVIP made only to take a newer message (AgentJournalTurnLifecycle). */
+      /** A cancellation Orca made only to take a newer message (AgentJournalTurnLifecycle). */
       steered?: true
-      /** Silence ended it, not the agent (AgentJournalTurnLifecycle). */
-      endInferred?: true
       durationMs?: number
     }
   /** Background-task messages outlive their initiating call/turn and become unverifiable on session end. */
@@ -122,13 +119,7 @@ export type ProviderTimelineEvent =
   | { type: 'request.subject'; request: string; subject: AgentJournalApprovalSubject }
   /** Use the named turn, otherwise open turn, otherwise last turn. */
   | ({ type: 'context.usage'; usage: AgentSessionContextUsage } & Joined)
-  | {
-      type: 'activity'
-      text: string | null
-      retry?: AgentSessionTurnRetryActivity
-      /** Scope live activity updates/clears to one open provider turn so a late callback cannot touch a newer turn. */
-      turn?: string
-    }
+  | { type: 'activity'; text: string | null }
   /** Unmodeled traffic uses the bounded fallback row. */
   | ({ type: 'provider.frame'; frameKind: string; payload: unknown } & Produced & Joined)
   /** Record only host-provable session-end outcomes. */

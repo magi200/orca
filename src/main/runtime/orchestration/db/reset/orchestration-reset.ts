@@ -21,7 +21,7 @@ export function runResetTransaction(
     const watermark = readRemovedWorkWatermark(this.db)
     if (removesDispatches) {
       // Their paired coordinator learns of it from its queue, which the reset keeps.
-      this.peerRuns.queueRemovedPeerRunDispatches('reset on the server running it')
+      this.queueRemovedPeerRunDispatches('reset on the server running it')
     }
     this.db.exec(statements)
     this.db.exec('COMMIT')
@@ -80,7 +80,7 @@ export function resetAll(this: OrchestrationDb): void {
 }
 
 export function resetTasks(this: OrchestrationDb): ResetRemovedWork | undefined {
-  // Messages survive, and so do replies waiting for a paired OrcaVIP to pull them; close threads so orphaned questions cannot masquerade as generic replies.
+  // Messages survive, and so do replies waiting for a paired Orca to pull them; close threads so orphaned questions cannot masquerade as generic replies.
   const watermark = this.runResetTransaction(
     `
     ${OWE_REMOTE_RUN_CANCELS_SQL}

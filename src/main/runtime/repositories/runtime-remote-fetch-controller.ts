@@ -9,8 +9,6 @@ import {
   setRepoRefMaintenanceBusyProbe
 } from '../../git/refs/maintenance/local-repo-ref-maintenance'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { fetchDespiteSubmoduleFailure } from '../../../shared/git/fetch/git-fetch-submodule-failure'
-import { abortSignalWithTimeout } from '../../lib/abort-signal-with-timeout'
 import { setBoundedMapEntry } from './remote-fetch-cache'
 import { withRepositoryGitCause } from '../../git/repository-git-cause'
 import { probeExactCommitRef } from '../../git/worktrees/creation/worktree-base-ref-probe'
@@ -128,14 +126,11 @@ export class RuntimeRemoteFetchController {
         gitOptions,
         { family: 'fetch', reason: 'remote-fetch', cache: 'miss' },
         () =>
-          fetchDespiteSubmoduleFailure(['fetch', remote], (args) =>
-            gitExecFileAsync(args, {
-              cwd: repoPath,
-              ...gitOptions,
-              timeout: REMOTE_FETCH_TIMEOUT_MS,
-              admissionSignal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS)
-            })
-          )
+          gitExecFileAsync(['fetch', remote], {
+            cwd: repoPath,
+            ...gitOptions,
+            timeout: REMOTE_FETCH_TIMEOUT_MS
+          })
       )
         .then((): RemoteFetchResult => {
           this.rememberFreshFetchCompletedAt(key)
@@ -243,9 +238,7 @@ export class RuntimeRemoteFetchController {
     gitOptions: LocalGitExecOptions & Pick<GitExecOptions, 'signal' | 'canStart'>,
     timeout = REMOTE_FETCH_TIMEOUT_MS
   ): Promise<RemoteFetchResult> {
-    // `timeout` starts at spawn; a stalled lock holder must not block the remote's queue forever.
-    const admissionSignal = abortSignalWithTimeout(gitOptions.signal, timeout)
-    return runRemoteTrackingBaseFetch(repoPath, base, { ...gitOptions, admissionSignal }, timeout)
+    return runRemoteTrackingBaseFetch(repoPath, base, gitOptions, timeout)
       .then((): RemoteFetchResult => {
         this.rememberFreshFetchCompletedAt(key)
         return { ok: true }

@@ -70,13 +70,7 @@ export function createClipboardPublisher(deps: ClipboardTextPublisherDeps) {
       }
     })
   }
-  /** `shouldWrite` runs in the queue right before the write, false dropping it; `afterWrite` right after it. */
-  function publishText(
-    text: unknown,
-    kind: ClipboardTextWriteKind = 'terminal',
-    shouldWrite?: () => boolean | Promise<boolean>,
-    afterWrite?: () => unknown
-  ): Promise<void> {
+  function publishText(text: unknown, kind: ClipboardTextWriteKind = 'terminal'): Promise<void> {
     if (typeof text !== 'string') {
       return Promise.reject(new Error('Clipboard text must be a string'))
     }
@@ -96,12 +90,8 @@ export function createClipboardPublisher(deps: ClipboardTextPublisherDeps) {
     return enqueue(async () => {
       try {
         const safeText = await deps.validate(text)
-        if (shouldWrite && !(await shouldWrite())) {
-          return
-        }
         if (!wayland) {
           await deps.write(safeText, kind)
-          await afterWrite?.()
           return
         }
         const program = await deps.helperPath()
@@ -122,7 +112,6 @@ export function createClipboardPublisher(deps: ClipboardTextPublisherDeps) {
         if (!clearFirst) {
           deps.clearCache()
         }
-        await afterWrite?.()
       } finally {
         count -= 1
         queuedCodeUnits -= text.length
@@ -156,7 +145,7 @@ function publisherPath(): string | Promise<string> {
   ) {
     return source
   }
-  // A detached owner must not execute pages from an AppImage mount after OrcaVIP exits.
+  // A detached owner must not execute pages from an AppImage mount after Orca exits.
   stagedPublisher ??= stageClipboardPublisher(source, app.getPath('userData')).catch(
     (error: unknown) => {
       stagedPublisher = undefined

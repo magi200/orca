@@ -1,15 +1,13 @@
+import { stat } from 'node:fs/promises'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import {
-  AgentSessionPreSpawnError,
-  launchPreparationFailure
-} from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { AgentSessionPreSpawnError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { AgentSessionRecordStore } from '../records/agent-session-record-store'
-import { isChatFolder } from '../records/agent-session-passive-read-folder'
+import { agentSessionPinnedLaunchDirectory } from '../records/agent-session-record-launch-directory'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { isFloatingWorkspaceId } from '../../../../shared/workspace/identity/floating-workspace-worktree'
 import { isLocalBotHomeDirectory } from '../../../workspaces/cleanup/chat-history/deleted-bot-home-paths'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { wslMovedChatLaunchFolder } from '../../../persistence/moving-wsl-projects/desktop-state/wsl-moved-chat-drive-refresh'
 import { WORKSPACE_SELECTOR_NOT_FOUND } from '../../workspaces/catalog/workspace-selector-candidates'
 
 /** Resuming a missing floating launch directory elsewhere would change the conversation. */
@@ -28,6 +26,18 @@ export type AgentSessionLaunchDirectoryDeps = {
   resolveWorkspacePath: (workspaceId: string) => Promise<string>
 }
 
+async function isDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory()
+  } catch (error) {
+    // Only absence means the folder is gone; a permission or I/O failure is reported as itself.
+    if (isDefinitiveAbsence(error)) {
+      return false
+    }
+    throw error
+  }
+}
+
 /** Resume a pinned folder (a floating chat's, or the sub-folder an adopted conversation ran in) and
  * refuse if it disappeared. Unpinned worktree/folder ids resolve by id; legacy unpinned floating
  * records are repaired on launch. */
@@ -35,24 +45,14 @@ export async function resolveAgentSessionLaunchDirectory(
   deps: AgentSessionLaunchDirectoryDeps,
   record: AgentSessionRecord
 ): Promise<string> {
-  const pinned = record.launchDirectory
-  const { workspaceId, executionHostId } = record.location
-  const movedFolder =
-    executionHostId === LOCAL_EXECUTION_HOST_ID
-      ? await wslMovedChatLaunchFolder(workspaceId, pinned).catch((error) => {
-          throw launchPreparationFailure(error)
-        })
-      : null
+  const pinned = agentSessionPinnedLaunchDirectory(record)
   if (pinned !== undefined) {
-    const folder = movedFolder ?? pinned
-    if (!(await isChatFolder(folder))) {
-      throw agentSessionLaunchFolderMissing(folder)
+    if (!(await isDirectory(pinned))) {
+      throw agentSessionLaunchFolderMissing(pinned)
     }
-    return folder
+    return pinned
   }
-  if (movedFolder !== null) {
-    return movedFolder
-  }
+  const { workspaceId, executionHostId } = record.location
   const resolved = await deps.resolveWorkspacePath(workspaceId).catch((error) => {
     // A failed scan can miss a live checkout too, so the saved catalog must also say it is gone.
     throw error instanceof Error &&

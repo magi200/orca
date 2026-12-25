@@ -5,43 +5,144 @@ import {
 } from '../../../shared/agent-hook-listener/listener-state'
 import { moveAgentToolCallInputs } from '../tool-events/agent-tool-input-cache'
 import { AGENT_STATUS_2A_CURRENT_PRODUCER_MODE } from '../../../shared/agent-status/transport/agent-status-legacy-adapter'
-import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import {
-  isServerRow,
-  type AgentHookAuthorityAttestation,
-  type PaneKeyAliasPersistenceListener
-} from './server-types'
-import type { LaunchAuthority } from './launch-authority'
-import type { PaneKeyAliases } from './pane-key-aliases'
+  canRegisterPaneKeyAlias,
+  isOpaqueRemintedPaneKey
+} from '../../../shared/workspace-layout/pane-key-alias'
+import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
+import { PANE_KEY_ALIASES_MAX } from './server-constants'
+import { isServerRow, type PaneKeyAliasPersistenceListener } from './server-types'
+import type { LegacyPaneKeyAliasEntry } from '../../../shared/orca-profiles/persisted-state-types'
 import { isValidPaneKey } from './server-status-identity'
-import { AgentHookServerStatusRetries } from './server-status-retries'
+import { AgentHookServerAuthorityEvidence } from './server-authority-evidence'
 
-export abstract class AgentHookServerAuthorityAliases extends AgentHookServerStatusRetries {
+export abstract class AgentHookServerAuthorityAliases extends AgentHookServerAuthorityEvidence {
   setPaneKeyAliasPersistenceListener(listener: PaneKeyAliasPersistenceListener | null): void {
-    this.paneKeyAliases.setPersistenceListener(listener)
+    this.paneKeyAliasPersistenceListener = listener
   }
 
   resolvePaneAuthorityOwner(paneKey: string): string {
-    return this.paneKeyAliases.resolve(paneKey)
+    return this.resolvePaneKeyAlias(paneKey)
   }
 
-  canTransferPaneAuthority(...args: Parameters<PaneKeyAliases['canTransferFrom']>): boolean {
-    return this.paneKeyAliases.canTransferFrom(...args)
+  protected getPersistedPaneKeyAliases(): LegacyPaneKeyAliasEntry[] {
+    return Array.from(this.legacyPaneKeyAliases.entries()).flatMap(([legacyPaneKey, entry]) =>
+      entry.ptyId
+        ? [
+            {
+              ptyId: entry.ptyId,
+              legacyPaneKey,
+              stablePaneKey: entry.stablePaneKey,
+              updatedAt: entry.updatedAt
+            }
+          ]
+        : []
+    )
   }
 
-  registerPaneKeyAlias(...args: Parameters<PaneKeyAliases['register']>): void {
-    this.paneKeyAliases.register(...args)
+  protected notifyPaneKeyAliasPersistenceListener(): void {
+    this.paneKeyAliasPersistenceListener?.(this.getPersistedPaneKeyAliases())
   }
 
-  attestCompatibilityAuthority(
-    candidate: Parameters<LaunchAuthority['attest']>[0]
-  ): AgentHookAuthorityAttestation | null {
-    return this.launchAuthority.attest(candidate)
+  protected boundPaneKeyAliases(): void {
+    while (this.legacyPaneKeyAliases.size > PANE_KEY_ALIASES_MAX) {
+      // Bound memory and cleanup work for untrusted renderer aliases.
+      const oldestKey = this.legacyPaneKeyAliases.keys().next().value
+      if (!oldestKey) {
+        break
+      }
+      this.legacyPaneKeyAliases.delete(oldestKey)
+    }
+  }
+
+  protected getPhysicalPaneKeyForAuthority(paneKey: string, ptyId?: string): string {
+    const ownerPaneKey = this.resolvePaneKeyAlias(paneKey)
+    let fallbackPaneKey = paneKey
+    for (const [physicalPaneKey, entry] of this.legacyPaneKeyAliases) {
+      if (
+        entry.stablePaneKey === ownerPaneKey &&
+        (!ptyId || !entry.ptyId || entry.ptyId === ptyId)
+      ) {
+        if (entry.authorityVerified) {
+          return physicalPaneKey
+        }
+        fallbackPaneKey = physicalPaneKey
+      }
+    }
+    return fallbackPaneKey
+  }
+
+  canTransferPaneAuthority(
+    fromPaneKey: string,
+    ptyId: string | undefined,
+    ownsPty: (physicalPaneKey: string, ptyId: string) => boolean
+  ): boolean {
+    if (!isValidPaneKey(fromPaneKey)) {
+      return false
+    }
+    const ownerPaneKey = this.resolvePaneKeyAlias(fromPaneKey)
+    const physicalPaneKey = this.getPhysicalPaneKeyForAuthority(fromPaneKey, ptyId)
+    const alias = this.legacyPaneKeyAliases.get(physicalPaneKey)
+    if (ptyId) {
+      return Boolean(
+        (alias?.authorityVerified && alias.ptyId === ptyId) ||
+        ownsPty(physicalPaneKey, ptyId) ||
+        (ownerPaneKey !== physicalPaneKey && ownsPty(ownerPaneKey, ptyId))
+      )
+    }
+    // Status does not prove PTY ownership; ID-less moves require a verified alias.
+    return alias?.authorityVerified === true
+  }
+
+  registerPaneKeyAlias(
+    legacyPaneKey: string,
+    stablePaneKey: string,
+    ptyId?: string,
+    updatedAt = Date.now(),
+    options?: { overwriteExisting?: boolean; authorityVerified?: boolean }
+  ): void {
+    const fromPaneKey = legacyPaneKey.trim()
+    const toPaneKey = stablePaneKey.trim()
+    if (!canRegisterPaneKeyAlias(fromPaneKey, toPaneKey)) {
+      return
+    }
+    const existing = this.legacyPaneKeyAliases.get(fromPaneKey)
+    if (existing && options?.overwriteExisting === false) {
+      return
+    }
+    // Remint tokens lack tab identity; first ownership wins to prevent cross-tab reuse.
+    if (existing && existing.stablePaneKey !== toPaneKey && isOpaqueRemintedPaneKey(fromPaneKey)) {
+      return
+    }
+    const normalizedPtyId =
+      typeof ptyId === 'string' && ptyId.trim().length > 0 ? ptyId.trim() : existing?.ptyId
+    const normalizedUpdatedAt =
+      Number.isFinite(updatedAt) && updatedAt > 0 ? updatedAt : (existing?.updatedAt ?? Date.now())
+    const authorityVerified = options?.authorityVerified ?? false
+    if (
+      existing &&
+      existing.stablePaneKey === toPaneKey &&
+      existing.ptyId === (normalizedPtyId ?? null) &&
+      existing.updatedAt === normalizedUpdatedAt &&
+      existing.authorityVerified === authorityVerified
+    ) {
+      return
+    }
+    this.legacyPaneKeyAliases.set(fromPaneKey, {
+      stablePaneKey: toPaneKey,
+      ptyId: normalizedPtyId ?? null,
+      updatedAt: normalizedUpdatedAt,
+      authorityVerified
+    })
+    this.boundPaneKeyAliases()
+    if (normalizedPtyId) {
+      this.notifyPaneKeyAliasPersistenceListener()
+    }
   }
 
   /** Undoes the move `ptyId` made out of `physicalPaneKey`: its status and later posts land there again. */
   returnPaneAuthority(physicalPaneKey: string, ptyId: string): void {
-    const alias = this.paneKeyAliases.get(physicalPaneKey)
+    const alias = this.legacyPaneKeyAliases.get(physicalPaneKey)
     if (alias?.ptyId !== ptyId) {
       return
     }
@@ -49,36 +150,21 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerSta
       this.transferPaneAuthority(alias.stablePaneKey, physicalPaneKey, ptyId)
       return
     }
-    this.paneKeyAliases.delete(physicalPaneKey)
-    this.paneKeyAliases.notifyPersistence()
+    this.legacyPaneKeyAliases.delete(physicalPaneKey)
+    this.notifyPaneKeyAliasPersistenceListener()
   }
 
   transferPaneAuthority(
     fromPaneKey: string,
     toPaneKey: string,
     ptyId?: string,
-    updatedAt?: number,
+    updatedAt = Date.now(),
     options?: { authorityVerified?: boolean; emitStatusRowMutation?: boolean }
   ): void {
     if (!isValidPaneKey(fromPaneKey) || !isValidPaneKey(toPaneKey)) {
       return
     }
-    const from = this.paneKeyAliases.resolve(fromPaneKey)
-    this.movePaneStatus(fromPaneKey, toPaneKey, ptyId, updatedAt, options)
-    // A pane that reported at its new address first keeps its row there, but its model wait still moves.
-    if (from !== toPaneKey) {
-      this.modelWaits.movePane(from, toPaneKey)
-    }
-  }
-
-  private movePaneStatus(
-    fromPaneKey: string,
-    toPaneKey: string,
-    ptyId?: string,
-    updatedAt = Date.now(),
-    options?: { authorityVerified?: boolean; emitStatusRowMutation?: boolean }
-  ): void {
-    const aliases = this.paneKeyAliases
+    const aliases = this.legacyPaneKeyAliases
     const own = aliases.get(fromPaneKey)
     const from = own?.stablePaneKey ?? fromPaneKey
     const requested = ptyId?.trim()
@@ -106,13 +192,33 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerSta
       return
     }
     const tabId = parsePaneKey(toPaneKey)?.tabId
-    const authorityMoved = this.launchAuthority.moveCommitment(
-      from,
-      toPaneKey,
-      tabId,
-      previousStatus !== undefined
-    )
-    this.paneGate.moveToken(from, toPaneKey)
+    const move = <T>(map: Map<string, T>, replace = true) => {
+      const value = map.get(from)
+      if (value !== undefined) {
+        map.delete(from)
+        if (replace) {
+          map.set(toPaneKey, value)
+        }
+      }
+      return value
+    }
+    const commitments = this.persistedAuthorityCommitmentsByPaneKey
+    const tokens = this.hydratedLaunchTokenHashByPaneKey
+    const restarts = this.restartedStatusLaunchTokenHashByPaneKey
+    // A destination's own launch evidence must stay together when the source has no row.
+    const keepAuthority =
+      from !== toPaneKey && !previousStatus && (commitments.has(toPaneKey) || tokens.has(toPaneKey))
+    const token = move(tokens, !keepAuthority)
+    const commitment = commitments.get(from)
+    if (commitment) {
+      commitments.delete(from)
+      if (!keepAuthority) {
+        commitments.set(toPaneKey, Object.freeze({ ...commitment, paneKey: toPaneKey, tabId }))
+      }
+    }
+    if (!move(restarts)) {
+      restarts.delete(toPaneKey)
+    }
     const saveAlias = () => {
       aliases.delete(toPaneKey)
       former.delete(toPaneKey)
@@ -126,22 +232,22 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerSta
         aliases.delete(key)
         aliases.set(key, entry)
       }
-      this.paneKeyAliases.evictOldest()
-      this.paneFences.reopenPane(toPaneKey)
-      this.paneKeyAliases.notifyPersistence()
+      this.boundPaneKeyAliases()
+      this.closedAgentStatusPaneKeys.delete(toPaneKey)
+      this.notifyPaneKeyAliasPersistenceListener()
     }
     // The terminal can report at its new address before its first hook arrives under the old one.
     if (keepRow) {
       saveAlias()
-      if (authorityMoved) {
-        this.statusPersistence.schedule()
+      if (commitment || token) {
+        this.scheduleStatusPersist()
       }
       return
     }
     for (const key of former) {
-      this.paneFences.takeRestartId(key)
+      this.takeRetiredPaneRestartId(key)
     }
-    this.paneFences.takeRestartId(toPaneKey)
+    this.takeRetiredPaneRestartId(toPaneKey)
     movePaneCacheState(this.state, from, toPaneKey)
     moveAgentToolCallInputs(from, toPaneKey)
     const movedStatus = getRow(toPaneKey)
@@ -166,17 +272,34 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerSta
       agentExit.paneKeys.add(toPaneKey)
       this.agentExitedAtByPaneKey.set(toPaneKey, agentExit)
     }
-    this.rowTiming.movePane(from, toPaneKey)
+    move(this.activeHookTurnCompletedAtByPaneKey)
     this.programStatusFacets.move(from, toPaneKey)
     this.hookSilenceRechecks.move(from, toPaneKey)
     this.programStatusFacetRepublishes.move(from, toPaneKey)
-    this.launchAuthority.moveObservation(from, toPaneKey, tabId)
-    this.promptSentTelemetry.move(from, toPaneKey)
+    move(this.evidenceObservedAtByPaneKey)
+    const authorityObservation = this.currentAuthorityObservations.get(from)
+    if (authorityObservation) {
+      this.currentAuthorityObservations.delete(from)
+      this.currentAuthorityObservations.set(
+        toPaneKey,
+        Object.freeze({ ...authorityObservation, paneKey: toPaneKey, tabId })
+      )
+    }
+    move(this.promptSentDedupeByPaneKey)
     this.clearAssistantMessageRetry(from)
     if (from !== toPaneKey) {
-      this.transcriptPolls.movePane(from, toPaneKey, previousStatus, transferredStatus)
+      if (previousStatus && transferredStatus) {
+        this.replaceTranscriptPollRow(previousStatus, transferredStatus)
+      }
+      this.transcriptPollScheduler.move(from, toPaneKey)
       this.claudeHelperKills.move(from, toPaneKey, previousStatus, transferredStatus)
-      this.interrupts.moveClaudeDismissal(from, toPaneKey)
+      this.claudePermissionDismissals.move(from, toPaneKey)
+      const replay = this.replayTranscriptPolls.get(from)
+      this.replayTranscriptPolls.delete(from)
+      this.replayTranscriptPolls.delete(toPaneKey)
+      if (replay && replay.original === transferredStatus) {
+        this.replayTranscriptPolls.set(toPaneKey, replay)
+      }
     }
     saveAlias()
     this.commitStatusRowMutation(
@@ -184,8 +307,8 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerSta
       transferredStatus,
       options?.emitStatusRowMutation !== false
     )
-    if (previousStatus || authorityMoved) {
-      this.statusPersistence.schedule()
+    if (previousStatus || commitment || token) {
+      this.scheduleStatusPersist()
       this.notifyStatusChangeListeners()
     }
   }

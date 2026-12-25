@@ -11,7 +11,6 @@ import {
   type NotificationHandler,
   type RequestHandler
 } from './ssh-channel-multiplexer-core'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 type SshMultiplexerRequestOptions = {
   signal?: AbortSignal
@@ -30,7 +29,7 @@ function sshMuxRequestTimeoutError(method: string, timeoutMs: number): Error {
   })
 }
 
-/** Timeout or connection loss can hide completed host work. Both mean unverifiable, never absent; callers must classify this broader outcome (docs/agents-md-refs/ssh-execution-boundary.md). */
+/** Timeout or connection loss can hide completed host work. Both mean unverifiable, never absent; callers must classify this broader outcome (docs/reference/ssh-execution-boundary.md). */
 export function isSshRequestOutcomeUnverifiable(error: unknown): boolean {
   const code = error instanceof Error ? (error as Error & { code?: unknown }).code : undefined
   return code === SSH_MUX_REQUEST_TIMEOUT_CODE || code === 'CONNECTION_LOST'
@@ -262,7 +261,7 @@ export class SshChannelMultiplexer extends SshChannelMultiplexerCore {
         id: msg.id,
         error: {
           code: (err as { code?: number }).code ?? -32000,
-          message: errorMessage(err)
+          message: err instanceof Error ? err.message : String(err)
         }
       })
     }
@@ -302,7 +301,9 @@ export class SshChannelMultiplexer extends SshChannelMultiplexerCore {
       } catch (err) {
         // Contain subscriber exceptions inside the SSH stream callback so they cannot crash main.
         console.warn(
-          `[ssh-mux] Notification handler failed for ${msg.method}: ${errorMessage(err)}`
+          `[ssh-mux] Notification handler failed for ${msg.method}: ${
+            err instanceof Error ? err.message : String(err)
+          }`
         )
       }
     }
@@ -315,7 +316,9 @@ export class SshChannelMultiplexer extends SshChannelMultiplexerCore {
         } catch (err) {
           // A malformed file/PTY notification must not kill the mux when its consumer throws.
           console.warn(
-            `[ssh-mux] Method notification handler failed for ${msg.method}: ${errorMessage(err)}`
+            `[ssh-mux] Method notification handler failed for ${msg.method}: ${
+              err instanceof Error ? err.message : String(err)
+            }`
           )
         }
       }

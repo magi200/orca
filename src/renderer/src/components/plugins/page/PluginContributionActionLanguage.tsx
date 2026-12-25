@@ -3,7 +3,6 @@
 import type { PluginLanguagePackRegistration } from '../../../../../shared/plugins/artifacts/plugin-language-pack-artifact'
 import { isUsablePluginLanguagePack } from '../../../../../shared/plugins/languages/plugin-language-pack-usability'
 import type { UiLanguage } from '../../../../../shared/i18n/ui-language'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
@@ -25,7 +24,7 @@ function applyUiLanguage(uiLanguage: UiLanguage): Promise<boolean> {
           'auto.components.settings.PluginContributionActionLanguage.failed',
           'Could not switch language'
         ),
-        { description: errorMessage(cause) }
+        { description: cause instanceof Error ? cause.message : String(cause) }
       )
       return false
     }

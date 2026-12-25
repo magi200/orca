@@ -29,7 +29,6 @@ import {
   resolveMainLayoutStatusPty,
   selectRuntimeHookAgentRowForPane
 } from './runtime-mobile-agent-status-projection'
-import { replacePublishedSessionFields } from './published-session-fields'
 import { finalizeRuntimeMobileSessionTabsResult } from './runtime-mobile-session-result-finalization'
 import { withStructuredChatStatus } from './runtime-mobile-structured-tab-status'
 import type { RuntimeMobileSessionProjectionHost } from './runtime-mobile-session-projection-contract'
@@ -76,7 +75,7 @@ export function projectRuntimeMobileSessionTabs(
         ...tab,
         title: liveTab?.title || tab.title,
         url: liveTab?.url || tab.url,
-        // Bridge active means BrowserView/webContents, not OrcaVIP tab; retain renderer session focus.
+        // Bridge active means BrowserView/webContents, not Orca tab; retain renderer session focus.
         isActive: tab.isActive
       })
       continue
@@ -166,12 +165,13 @@ export function projectRuntimeMobileSessionTabs(
     )
     const hookSessionMatchesRenderer =
       !rendererStatusAgent || !hookSessionAgent || rendererStatusAgent === hookSessionAgent
-    const useHookSession = Boolean(
+    const hookProviderSession =
       hookAgentStatus?.providerSession &&
       hookSessionMatchesRenderer &&
       (!tab.agentStatus?.providerSession ||
         (hookAgentStatus.providerSessionReceivedAt ?? -1) >= tab.agentStatus.updatedAt)
-    )
+        ? hookAgentStatus.providerSession
+        : tab.agentStatus?.providerSession
     const nativeStatusPty = liveLeafPty ?? mobileStatusPty
     const statusPty = nativeStatusPty
       ? getPtyDisplayRecord(nativeStatusPty, host.getTitleDisplayClear(nativeStatusPty.ptyId))
@@ -204,9 +204,10 @@ export function projectRuntimeMobileSessionTabs(
       : renewRuntimeMobileAgentStatusFromPtyTitle(
           tab.agentStatus
             ? normalizeCompatibleAgentStatusEntryForOwner(
-                useHookSession
-                  ? replacePublishedSessionFields(tab.agentStatus, hookAgentStatus)
-                  : tab.agentStatus,
+                {
+                  ...tab.agentStatus,
+                  ...(hookProviderSession ? { providerSession: hookProviderSession } : {})
+                },
                 ownerAgent,
                 ownerOptions
               )

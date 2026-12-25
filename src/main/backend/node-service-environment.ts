@@ -16,22 +16,14 @@ export function createDesktopBackendEnvironment(config: BackendBootstrap) {
     },
     getAppPath: () => config.appPath,
     getVersion: () => config.build,
-    isPackaged: () => config.isPackaged,
-    getPreferredSystemLanguages: () => config.preferredSystemLanguages ?? [],
-    isAppReady: () => true
+    isPackaged: () => config.isPackaged
   })
 }
 
 export function createNodeServiceEnvironment(
   host: Pick<
     AppEnvironment,
-    | 'getPath'
-    | 'getAppPath'
-    | 'getVersion'
-    | 'isPackaged'
-    | 'getCliLauncherPath'
-    | 'getPreferredSystemLanguages'
-    | 'isAppReady'
+    'getPath' | 'getAppPath' | 'getVersion' | 'isPackaged' | 'getCliLauncherPath'
   >
 ): {
   environment: AppEnvironment

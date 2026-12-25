@@ -1,7 +1,6 @@
 /** Read hourly-build keyring keys for one-time file migration without modifying the keyring. */
 import { runProcess } from '@orca/process-host'
 import type { ProcessResult, ProcessSpec } from '@orca/process-host/process-spec'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 const SERVICE = 'orca-headless-secret-store'
 // Locked keychains must not hang startup.
@@ -49,7 +48,7 @@ export function resolveOrcadLegacyKeyringReader(
       }
     } catch (error) {
       return {
-        failure: errorMessage(error)
+        failure: error instanceof Error ? error.message : String(error)
       }
     }
   }

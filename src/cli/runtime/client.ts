@@ -36,10 +36,7 @@ import { ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY } from '../../shared/orchestr
 import { buildRuntimeRequestEnvelope } from './connection/runtime-request-envelope'
 import type { RemoteRuntimeCompatGate } from './connection/remote-runtime-compat-gate'
 import { OrchestrationRequestEvidence } from '../orchestration/identity/orchestration-compatibility-envelope'
-import {
-  resolveRemoteReplyTimeoutMs,
-  resolveRuntimeMethodTimeoutMs
-} from './connection/runtime-request-timeout'
+import { resolveRuntimeMethodTimeoutMs } from './connection/runtime-request-timeout'
 import {
   buildOrchestrationRecoveryCommand,
   resolveOrchestrationCliExecutable
@@ -186,7 +183,6 @@ export class RuntimeClient {
           method,
           params,
           timeoutMs: effectiveTimeoutMs,
-          responseTimeoutMs: resolveRemoteReplyTimeoutMs(method, effectiveTimeoutMs, options),
           signal: options?.signal,
           envelope,
           requestSelection: options?.requestSelection,
@@ -295,7 +291,7 @@ export class RuntimeClient {
     if (!capabilities.includes(ORCHESTRATION_CONTRACT_RUNTIME_CAPABILITY)) {
       throw new RuntimeClientError(
         'orchestration_migration_required',
-        'The connected OrcaVIP runtime does not support the current orchestration contract. No effects were applied.',
+        'The connected Orca runtime does not support the current orchestration contract. No effects were applied.',
         orchestrationMigrationData('runtime_capability_missing')
       )
     }

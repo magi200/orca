@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { lstat, mkdir, readlink, rename, rm } from 'node:fs/promises'
+import { chmod, copyFile, lstat, mkdir, readlink, rename, rm, symlink } from 'node:fs/promises'
 import path from 'node:path'
+import { isAbsentFsError } from './git-checkpoint-attributes-guard'
 import {
   assertParentContainedInRoot,
+  canSafelyOverwriteForRollback,
   copyFileNoFollow,
   filesHaveSameBytes,
   pathStatFingerprint,
@@ -10,12 +12,6 @@ import {
   snapshotDirectoryTree,
   snapshotPolicyFilesForPath
 } from './git-checkpoint-file-identity'
-import {
-  rollbackBackupEntries,
-  type BackupEntry,
-  type EntryLocation
-} from './git-checkpoint-raw-backup-rollback'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 export type ApprovedDirectorySnapshot = {
   rootIdentity: string
@@ -24,6 +20,23 @@ export type ApprovedDirectorySnapshot = {
   gitInfoExcludePath?: string | null
   extraPolicyFiles?: readonly string[]
 }
+
+type EntryLocation = {
+  baseDir: string
+  hostBaseDir: string
+  relPath: string
+  hostPath: string
+  wslDistro?: string | null
+  commitOid?: string
+  expectedBlobOid?: string
+  blockingAncestor?: boolean
+}
+
+type BackupEntry =
+  | (EntryLocation & { kind: 'absent' })
+  | (EntryLocation & { kind: 'file'; backupPath: string; mode: number; preFingerprint: string })
+  | (EntryLocation & { kind: 'moved'; backupPath: string })
+  | (EntryLocation & { kind: 'symlink'; target: string; preFingerprint: string })
 
 /**
  * Byte-for-byte working-tree backup taken right before files are overwritten or cleaned.
@@ -90,7 +103,7 @@ export class RawWorkspaceBackup {
     try {
       info = await lstat(hostPath, { bigint: true })
     } catch (error) {
-      if (isDefinitiveAbsence(error)) {
+      if (isAbsentFsError(error)) {
         await this.captureBlockingAncestor(baseDir, relPath, wslDistro)
       }
       this.entries.set(hostPath, {
@@ -263,10 +276,42 @@ export class RawWorkspaceBackup {
     }
   }
 
-  rollback(
-    assertFolderHolds?: () => Promise<void>
-  ): Promise<{ failed: number; errors: unknown[] }> {
-    return rollbackBackupEntries([...this.entries.values()], assertFolderHolds)
+  /** Best-effort per-entry rollback (LIFO); enforces workspace containment and byte-exact ownership. */
+  async rollback(): Promise<{ failed: number; errors: unknown[] }> {
+    const errors: unknown[] = []
+    for (const entry of [...this.entries.values()].toReversed()) {
+      try {
+        const verdict = await canSafelyOverwriteForRollback(entry)
+        if (verdict === 'already-original') {
+          continue
+        }
+        if (verdict === 'conflict') {
+          errors.push(
+            new Error(`Skipped rollback for unproven/concurrently modified path: ${entry.hostPath}`)
+          )
+          continue
+        }
+        await assertParentContainedInRoot(entry.hostBaseDir, entry.hostPath)
+        if (entry.kind === 'absent') {
+          await rm(entry.hostPath, { recursive: true, force: true })
+          continue
+        }
+        await mkdir(path.dirname(entry.hostPath), { recursive: true })
+        await assertParentContainedInRoot(entry.hostBaseDir, entry.hostPath)
+        await rm(entry.hostPath, { recursive: true, force: true })
+        if (entry.kind === 'moved') {
+          await rename(entry.backupPath, entry.hostPath)
+        } else if (entry.kind === 'symlink') {
+          await symlink(entry.target, entry.hostPath)
+        } else {
+          await copyFile(entry.backupPath, entry.hostPath)
+          await chmod(entry.hostPath, entry.mode)
+        }
+      } catch (error) {
+        errors.push(error)
+      }
+    }
+    return { failed: errors.length, errors }
   }
 
   async cleanup(): Promise<void> {

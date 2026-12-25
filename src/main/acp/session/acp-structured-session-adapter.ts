@@ -148,8 +148,7 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
         msgOptions.mailModelCommand(command, steersMail, session.turns),
         input.admitFreshInput
           ? this.children.staleModels.forSend(input, fallback, this.deps.freshlyListsModel)
-          : undefined,
-        input.body.origin === 'connector'
+          : undefined
       )
       if (!prepared.applied) {
         return rejectedAcpDispatch(session)

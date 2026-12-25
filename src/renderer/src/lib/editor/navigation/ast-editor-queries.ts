@@ -102,10 +102,7 @@ export async function collectDocumentHighlightsForSymbol(
       const declKeys = new Set<string>()
       const bareName =
         grammarId === 'php' && symbolName.startsWith('$') ? symbolName.slice(1) : symbolName
-      // Not `captures()`: it is quadratic when many matches share a node, as in a large `module.exports = {...}`.
-      for (const capture of grammar.query
-        .matches(tree.rootNode)
-        .flatMap((match) => match.captures)) {
+      for (const capture of grammar.query.captures(tree.rootNode)) {
         if (
           capture.name === 'name' &&
           (capture.node.text === symbolName || capture.node.text === bareName)

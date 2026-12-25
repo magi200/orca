@@ -4,7 +4,6 @@ import { useAppStore } from '@/store'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { subscribeEditorRuntimeFileWatch } from '../components/editor/external-changes/watching/editor-runtime-file-watch'
 import type { FsChangedPayload } from '../../../shared/file-watch/filesystem-change-event'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   getEditorExternalWatchTargetKey,
   selectEditorExternalWatchTargets,
@@ -49,7 +48,7 @@ function warnExternalWatchFailure(target: EditorExternalWatchTarget, err: unknow
     worktreeId: target.worktreeId,
     worktreePath: target.worktreePath,
     connectionId: target.connectionId,
-    error: errorMessage(err)
+    error: err instanceof Error ? err.message : String(err)
   })
 }
 
@@ -151,7 +150,7 @@ export function useEditorExternalWatch(): void {
         (worktreePath, error) =>
           console.warn('[filesystem-watch] failed to rewatch worktree after backend restart', {
             worktreePath,
-            error: errorMessage(error)
+            error: error instanceof Error ? error.message : String(error)
           }),
         (worktreePath, status) => {
           symlinkedFolders.noteSettled(worktreePath, heldWatchRoots)

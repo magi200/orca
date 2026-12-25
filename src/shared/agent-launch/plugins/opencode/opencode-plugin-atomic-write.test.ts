@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -72,7 +73,7 @@ describe('opencode-plugin-atomic-write', () => {
     const pluginsDir = join(testDir, 'plugins')
     mkdirSync(pluginsDir, { recursive: true })
     const realFile = join(testDir, 'dotfiles-plugin.js')
-    const linkFile = join(pluginsDir, 'orcavip-opencode-status.js')
+    const linkFile = join(pluginsDir, 'orca-opencode-status.js')
 
     realWrite(realFile, 'initial content', 'utf8')
     symlinkSync(realFile, linkFile)
@@ -84,6 +85,32 @@ describe('opencode-plugin-atomic-write', () => {
     expect(lstatSync(linkFile).isSymbolicLink()).toBe(true)
     expect(readFileSync(realFile, 'utf8')).toBe('updated content')
     expect(readFileSync(linkFile, 'utf8')).toBe('updated content')
+
+    rmSync(testDir, { recursive: true, force: true })
+  })
+
+  it('preserves dangling symlink and creates destination target in canonical mode', () => {
+    if (process.platform === 'win32') {
+      return
+    }
+    const testDir = mkdtempSync(join(tmpdir(), 'opencode-dangling-symlink-'))
+    const pluginsDir = join(testDir, 'plugins')
+    mkdirSync(pluginsDir, { recursive: true })
+    const missingTarget = join(testDir, 'dotfiles-plugin.js')
+    const linkFile = join(pluginsDir, 'orca-opencode-status.js')
+
+    symlinkSync(missingTarget, linkFile)
+    expect(existsSync(missingTarget)).toBe(false)
+    expect(lstatSync(linkFile).isSymbolicLink()).toBe(true)
+
+    expect(resolveCanonicalPluginWritePath(linkFile)).toBe(missingTarget)
+
+    writeCanonicalOpenCodePluginAtomically(linkFile, 'dangling resolved content')
+
+    expect(lstatSync(linkFile).isSymbolicLink()).toBe(true)
+    expect(existsSync(missingTarget)).toBe(true)
+    expect(readFileSync(missingTarget, 'utf8')).toBe('dangling resolved content')
+    expect(readFileSync(linkFile, 'utf8')).toBe('dangling resolved content')
 
     rmSync(testDir, { recursive: true, force: true })
   })
@@ -145,7 +172,7 @@ describe('opencode-plugin-atomic-write', () => {
     const pluginsDir = join(testDir, 'overlay', 'plugins')
     mkdirSync(pluginsDir, { recursive: true })
     const userPlugin = join(testDir, 'user-plugin.js')
-    const overlayPlugin = join(pluginsDir, 'orcavip-opencode-status.js')
+    const overlayPlugin = join(pluginsDir, 'orca-opencode-status.js')
 
     realWrite(userPlugin, 'user original source', 'utf8')
     symlinkSync(userPlugin, overlayPlugin)
@@ -156,6 +183,32 @@ describe('opencode-plugin-atomic-write', () => {
     expect(lstatSync(overlayPlugin).isFile()).toBe(true)
     expect(readFileSync(overlayPlugin, 'utf8')).toBe('orca status source')
     expect(readFileSync(userPlugin, 'utf8')).toBe('user original source')
+
+    rmSync(testDir, { recursive: true, force: true })
+  })
+
+  it('resolves long dangling symlink chains and creates target without replacing intermediate links', () => {
+    if (process.platform === 'win32') {
+      return
+    }
+    const testDir = mkdtempSync(join(tmpdir(), 'opencode-long-symlinks-'))
+    const missingTarget = join(testDir, 'final-target.js')
+    let current = missingTarget
+    const links: string[] = []
+    for (let i = 0; i < 15; i++) {
+      const nextLink = join(testDir, `link-${i}.js`)
+      symlinkSync(current, nextLink)
+      current = nextLink
+      links.push(nextLink)
+    }
+
+    writeCanonicalOpenCodePluginAtomically(current, 'long chain content')
+
+    expect(existsSync(missingTarget)).toBe(true)
+    expect(readFileSync(missingTarget, 'utf8')).toBe('long chain content')
+    for (const link of links) {
+      expect(lstatSync(link).isSymbolicLink()).toBe(true)
+    }
 
     rmSync(testDir, { recursive: true, force: true })
   })

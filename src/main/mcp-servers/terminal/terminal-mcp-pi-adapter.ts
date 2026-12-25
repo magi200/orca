@@ -1,4 +1,4 @@
-// Pi's terminal: an extension OrcaVIP loads with it registers the host list's servers for that run.
+// Pi's terminal: an extension Orca loads with it registers the host list's servers for that run.
 import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { piMcpServersConfig, piMcpServersExtensionSource } from '../../bots/bot-tools-pi'
@@ -24,7 +24,7 @@ import {
 export const PI_TERMINAL_MCP_SERVERS_ENV = 'ORCA_PI_MCP_SERVERS'
 const PI_TERMINAL_MCP_EXTENSION_FILE = 'orca-mcp-servers.ts'
 
-/** Writes OrcaVIP's marked extension into the Pi agent dir; a user's own file of that name stays. */
+/** Writes Orca's marked extension into the Pi agent dir; a user's own file of that name stays. */
 async function installPiMcpExtension(agentDir: string): Promise<boolean> {
   const dir = join(agentDir, 'extensions')
   const path = join(dir, PI_TERMINAL_MCP_EXTENSION_FILE)
@@ -47,7 +47,7 @@ async function installPiMcpExtension(agentDir: string): Promise<boolean> {
   }
 }
 
-/** Pi loads OrcaVIP's marked extension from its agent dir; it adds the servers only for a run that
+/** Pi loads Orca's marked extension from its agent dir; it adds the servers only for a run that
  *  sets its variable. A WSL guest's agent dir is the guest's own, so there Pi is handed the
  *  extension by path (`--extension`), at a launch file it reads through its drive mount. */
 // `pi.registerMcpServer`, which the extension needs (as Pi bot tools do).
@@ -59,12 +59,13 @@ export const pi: TerminalMcpAdapter = {
   wsl: true,
   async deliver(launch, executable) {
     const platform = platformOf(launch)
-    const shaped = await shimmed(launch.servers, platform)
     const delivered = (command?: string): TerminalMcpDelivery => ({
       delivered: true,
       ...(command ? { command } : {}),
       env: {
-        [PI_TERMINAL_MCP_SERVERS_ENV]: piMcpServersConfig(shaped)
+        [PI_TERMINAL_MCP_SERVERS_ENV]: piMcpServersConfig(
+          launch.servers.map((server) => shimmed(server, platform))
+        )
       },
       tokenInEnv: true
     })
@@ -74,7 +75,7 @@ export const pi: TerminalMcpAdapter = {
       launch,
       executable,
       { version: PI_REGISTERS_MCP_SERVERS_VERSION },
-      `Update Pi${launch.wsl ? ' in WSL' : ''} to ${PI_REGISTERS_MCP_SERVERS_VERSION} or later to use OrcaVIP’s servers in its terminal`
+      `Update Pi${launch.wsl ? ' in WSL' : ''} to ${PI_REGISTERS_MCP_SERVERS_VERSION} or later to use Orca’s servers in its terminal`
     )
     if (refused && !refused.delivered && refused.agentWide) {
       return refused

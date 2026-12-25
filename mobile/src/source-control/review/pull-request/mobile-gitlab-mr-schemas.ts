@@ -50,7 +50,6 @@ export const gitlabProjectRefSchema = z
 export const prConflictSummarySchema = z
   .looseObject({
     baseRef: prText('baseRef'),
-    baseRemote: prText('baseRemote'),
     baseCommit: prText('baseCommit'),
     commitsBehind: prCount('commitsBehind'),
     files: salvagedOptional('files', salvagingArray(z.string())),
@@ -58,7 +57,6 @@ export const prConflictSummarySchema = z
   })
   .transform((summary) => ({
     baseRef: summary.baseRef ?? '',
-    ...(summary.baseRemote ? { baseRemote: summary.baseRemote } : {}),
     baseCommit: summary.baseCommit ?? '',
     commitsBehind: summary.commitsBehind ?? 0,
     files: summary.files ?? [],

@@ -1,7 +1,5 @@
-import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import type { MailboxDeliveryHold } from '../../orchestration/mailbox/delivery-hold/mailbox-delivery-hold'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
-import { mailVerdictAtComposer } from './command-code-mail-composer'
 import { readTerminalWaitText } from './terminal-wait-tail-state'
 import { evaluateTuiIdle, isTuiIdleReadyVerdict, type TuiIdleVerdict } from './tui-idle-evidence'
 import { ptyTuiIdleEvidence, type TuiIdleEvidenceSource } from './tui-idle-evidence-source'
@@ -36,18 +34,16 @@ export function terminalDeliveryRefusal(input: {
 export function rankTerminalDeliveryRefusal(
   source: TuiIdleEvidenceSource,
   pty: RuntimePtyWorktreeRecord,
-  recognizedAgent: boolean,
-  paneAgent: TerminalAgent | null = null
+  recognizedAgent: boolean
 ): MailboxDeliveryHold | null {
   const evidence = ptyTuiIdleEvidence(source, pty, () => readTerminalWaitText(pty))
   // Why no blocked reader or cursor-draft veto: a lingering tail prompt would spin rechecks, and
-  // delivery runs `ptyDeliveryHold` first so its draft hold owns ready-lane draft checks.
-  const ranked = evaluateTuiIdle({
+  // delivery runs `ptyDeliveryHold` first so its capped draft hold owns ready-lane draft checks.
+  const verdict = evaluateTuiIdle({
     ...evidence,
     readTailBlockedReason: () => null,
     readComposerHoldsDraft: undefined
   })
-  const verdict = mailVerdictAtComposer(ranked, pty, paneAgent, source)
   return terminalDeliveryRefusal({
     verdict,
     recognizedAgent,

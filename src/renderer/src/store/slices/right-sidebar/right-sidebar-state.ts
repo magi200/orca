@@ -1,12 +1,11 @@
 import { replaceRecordEntries } from '../../record-transitions/keyed-record-transitions'
+import type { EditorGet, EditorSet } from '../editor/types/editor-set-get'
 import type {
   ActiveRightSidebarTab,
   ActivityBarPosition,
   RightSidebarExplorerView
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
-import { escapeRegex } from '../../../../../shared/text/regex-escaping'
 import { defaultFileSearchState } from '../editor/search/file-search-state'
-import type { AppStoreGet, AppStoreSet } from '../../types'
 
 // Why: never reset or reused, so a scan admitted before any seed can always tell it is stale,
 // even after the seed is consumed or the workspace's search state is purged and recreated.
@@ -58,7 +57,7 @@ export type RightSidebarState = {
   setActivityBarPosition: (position: ActivityBarPosition) => void
 }
 
-export function createRightSidebarState(set: AppStoreSet, _get: AppStoreGet): RightSidebarState {
+export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightSidebarState {
   return {
     rightSidebarOpen: false,
     rightSidebarOpenBeforeBots: null,
@@ -173,11 +172,9 @@ export function createRightSidebarState(set: AppStoreSet, _get: AppStoreGet): Ri
           return next
         }
 
-        const current = s.fileSearchStateByWorktree[s.activeWorktreeId] || defaultFileSearchState()
-        const seedText = payload?.query?.trim() ? payload.query : null
-        // Why: seeds are selected text, which regex mode would read as a pattern (`items[0]`, `getTotal(`).
-        const query = seedText && current.useRegex ? escapeRegex(seedText) : seedText
+        const query = payload?.query?.trim() ? payload.query : null
         const includePattern = payload?.includePattern?.trim() ? payload.includePattern : null
+        const current = s.fileSearchStateByWorktree[s.activeWorktreeId] || defaultFileSearchState()
         // Why: any folder glob seeds; the live draft, not the committed store query, decides the rerun.
         const shouldSeed = Boolean(query || includePattern)
         const shouldFocus = !shouldSeed

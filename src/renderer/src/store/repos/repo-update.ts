@@ -1,4 +1,5 @@
-import type { AppState, AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
@@ -106,8 +107,8 @@ export function getRepoUpdateChains(get: () => AppState): Map<string, Promise<bo
 }
 
 export function createRepoUpdateActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<RepoSlice, 'updateRepo'> {
   return {
     updateRepo: async (projectId, updates, options) => {
@@ -153,7 +154,7 @@ export function createRepoUpdateActions(
                   ...(ownerHasExplicitHost ? { hostId: ownerHostId } : {})
                 })
               : (
-                  await callRuntimeRpc(
+                  await callRuntimeRpc<{ repo: Repo }>(
                     target,
                     'repo.update',
                     { repo: projectId, updates: repoUpdateForRuntimeRpc(sanitizedUpdates) },

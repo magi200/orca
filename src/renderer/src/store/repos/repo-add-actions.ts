@@ -1,5 +1,6 @@
+import type { StateCreator } from 'zustand'
 import { toast } from 'sonner'
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getRepoKind, isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import { getRepoHostIdentity } from '../../../../shared/repository/repo-host-identity'
@@ -28,15 +29,14 @@ import {
 } from './pending-runtime-repo-removals'
 import { RuntimeRpcCallError } from '../../runtime/rpc/calls/runtime-rpc-result'
 import { readWslHostWindowsDriveRefusal } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { showWslHostWindowsDriveRefusal } from '@/lib/workspace/creation/wsl-host-windows-drive-refusal-toast'
 import { selectWslHostEnvironmentUnavailableReason } from '@/runtime/hosts/wsl/wsl-host-connect-gate'
 import { oneClickAddHost, pickDefaultWslHostFolder } from './pick-default-wsl-host-folder'
 import { showAddProjectFailure } from './wsl-host-ready-for-add'
 
 export function createRepoAddActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<RepoSlice, 'addRepoPath' | 'addRepo' | 'addNonGitFolder'> {
   return {
     addRepoPath: async (path, kind = 'git', options) => {
@@ -64,7 +64,7 @@ export function createRepoAddActions(
             // Queued behind any replayed removal, so a re-add of the same project is never undone.
             repo = await runExclusiveForRuntimeEnvironment(environmentId, async () => {
               const added = (
-                await callRuntimeRpc(
+                await callRuntimeRpc<{ repo: Repo }>(
                   target,
                   'repo.add',
                   {
@@ -84,7 +84,7 @@ export function createRepoAddActions(
             })
           }
         } catch (err) {
-          const message = errorMessage(err)
+          const message = err instanceof Error ? err.message : String(err)
           if (kind !== 'git' || !message.includes('Not a valid git repository')) {
             throw err
           }

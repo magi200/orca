@@ -34,7 +34,7 @@ export function createRemoteDispatchAttachment(
         'The authenticated Run-home peer does not match the attachment request.'
       )
     }
-    const existingReceipt = this.mutationReceipts.getMutationReceipt(
+    const existingReceipt = this.getMutationReceipt(
       params.mutationReceipt.callerFingerprint,
       params.mutationReceipt.requestId
     )

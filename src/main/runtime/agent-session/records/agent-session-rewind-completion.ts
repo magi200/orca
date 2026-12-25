@@ -116,8 +116,7 @@ export function commitAgentSessionRewindCompletion(
         epoch: cursor.epoch,
         ...(rewind.contextClearOperationId ? { sequence: cursor.sequence } : {}),
         ...(rewind.filesRestored !== undefined ? { filesRestored: rewind.filesRestored } : {}),
-        ...(rewind.filesRollbackIncomplete ? { filesRollbackIncomplete: true } : {}),
-        ...(rewind.filesPartlyRestored ? { filesPartlyRestored: rewind.filesPartlyRestored } : {})
+        ...(rewind.filesRollbackIncomplete ? { filesRollbackIncomplete: true } : {})
       }
     }
   })

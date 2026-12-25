@@ -11,7 +11,6 @@ import { paneHasStateClaims } from '../../../shared/agent-hook-listener/pane-sta
 import type { RefusedPaneResume } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { UnprovenAgentExits } from './unproven-agent-exits'
 import { agentProviderSessionsEqual } from '../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import { outlivesPaneCommand } from './pane-agent-identity'
 
 export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
   abstract checkAgentPresence(paneKey: string): Promise<AgentProcessVerdict | null>
@@ -24,13 +23,13 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
     paneKey: string,
     options?: Pick<EndedProcessReconciliationOptions, 'confirmedExit'> & { launchRetired?: true }
   ): void {
-    const resolved = this.paneKeyAliases.resolve(paneKey)
+    const resolved = this.resolvePaneKeyAlias(paneKey)
     if (options?.launchRetired) {
       this.noticeLaunchlessCommandMark(resolved)
       return
     }
     const identity = this.paneAgentIdentity(paneKey)
-    const shared = outlivesPaneCommand(identity)
+    const shared = identity?.executionHost === 'shared'
     // A command mark can come from a shell nested in a live agent; one with no process to probe
     // ends only on the host's word that the pane's shell is alone.
     const verifiable = this.hasVerifiableAgentProcess(paneKey)
@@ -50,11 +49,11 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
     // A stopped agent (Ctrl-Z) refuses the proof, and a later mark proves its quit.
     this.unprovenExits.launchRetired(resolved, unprovable && awaitsHost, awaitsHost)
     for (const key of untouched) {
-      this.tmuxStatus.clearPane(key)
+      this.clearTmuxInnerSubjects(key)
       this.clearPaneProcessState(key)
     }
     if (authorityChanged) {
-      this.statusPersistence.schedule()
+      this.scheduleStatusPersist()
       this.notifyStatusChangeListeners()
     }
   }
@@ -81,14 +80,14 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
 
   hasVerifiableAgentProcess(paneKey: string): boolean {
     const presence = this.state.lastStatusByPaneKey.get(
-      this.paneKeyAliases.resolve(paneKey)
+      this.resolvePaneKeyAlias(paneKey)
     )?.agentPresence
     return presence?.process !== undefined && !presence.ended
   }
 
   /** Shells without command marks need the owning host's process-tree proof. */
   async reconcilePaneProcessExit(paneKey: string): Promise<void> {
-    const resolved = this.paneKeyAliases.resolve(paneKey)
+    const resolved = this.resolvePaneKeyAlias(paneKey)
     // A verifiable process answers for itself (exited, stopped or live); the quiet shell proves
     // nothing. A command mark's proof owns a tracked pane; reconciling here would forget it.
     const tracked = this.unprovenExits.has(resolved)
@@ -102,7 +101,7 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
     // An ended agent needs no proof.
     const confirmedExit =
       identity?.ended === false &&
-      !outlivesPaneCommand(identity) &&
+      identity.executionHost !== 'shared' &&
       agent &&
       (await this.terminalPaneLifecycle?.confirmProcessExit?.(resolved, agent))
     if (this.state.lastStatusByPaneKey.get(resolved) !== row) {
@@ -127,16 +126,14 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
 
   /** Include latches that can revive work even when the visible row is done. */
   protected hasLiveClaimsForPaneKey(paneKey: string): boolean {
-    return (
-      Boolean(this.tmuxStatus.selectedStatus(paneKey)) || paneHasStateClaims(this.state, paneKey)
-    )
+    return Boolean(this.getTmuxSelectedStatus(paneKey)) || paneHasStateClaims(this.state, paneKey)
   }
 
   /** The host refused `paneKey`'s saved resume because a native chat is its conversation's home:
    *  forget the pane's claim here, with no resumable remnant, and tell renderers to forget theirs. */
   forgetRefusedPaneResume(paneKey: string, refused: RefusedPaneResume): void {
     // A moved pane's row, and the renderer's state for it, live under its owner's key.
-    const ownerKey = this.paneKeyAliases.resolve(paneKey)
+    const ownerKey = this.resolvePaneKeyAlias(paneKey)
     const row = this.state.lastStatusByPaneKey.get(ownerKey)
     const clear = { paneKey: ownerKey, refusedResume: refused }
     if (
@@ -152,18 +149,17 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
       agentProviderSessionsEqual(refused.agent, row.providerSession, refused.providerSession)
     ) {
       this.dropStatusEntry(ownerKey, { preserveResumeIdentity: false })
-      this.subscribers.emitPaneCleared(clear)
+      this.emitPaneStatusCleared(clear)
       return
     }
     // Renderers only: the pane's row is another conversation's, which other subscribers keep.
-    this.subscribers.paneStatusCleared?.(clear)
+    this.onPaneStatusCleared?.(clear)
   }
 
   /** Drop every status/cache claim attributable to a closed tab prefix. */
   dropStatusEntriesByTabPrefix(tabId: string): void {
-    this.modelWaits.dropTab(tabId)
-    this.paneFences.closeTab(tabId)
-    this.tmuxStatus.clearTab(tabId)
+    this.markTabClosedForAgentStatus(tabId)
+    this.clearTmuxTabSubjects(tabId)
     this.unprovenExits.forgetWhere((key) => paneCacheKeyMatchesTab(key, tabId))
     const paneKeysToClear = new Set<string>()
     const statusPaneKeysToClear = new Set<string>()
@@ -208,28 +204,28 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
         paneKeysToClear.add(paneKey)
       }
     }
-    for (const paneKey of this.promptSentTelemetry.trackedPaneKeys()) {
+    for (const paneKey of this.promptSentDedupeByPaneKey.keys()) {
       if (paneCacheKeyMatchesTab(paneKey, tabId)) {
         paneKeysToClear.add(paneKey)
       }
     }
-    for (const commitment of this.launchAuthority.restored) {
+    for (const commitment of this.hydratedAuthorityCommitments) {
       if (paneCacheKeyMatchesTab(commitment.paneKey, tabId)) {
         paneKeysToClear.add(commitment.paneKey)
       }
     }
     let aliasChanged = false
-    for (const [legacyPaneKey, entry] of this.paneKeyAliases) {
+    for (const [legacyPaneKey, entry] of this.legacyPaneKeyAliases) {
       if (paneCacheKeyMatchesTab(entry.stablePaneKey, tabId)) {
-        this.paneKeyAliases.delete(legacyPaneKey)
+        this.legacyPaneKeyAliases.delete(legacyPaneKey)
         paneKeysToClear.add(legacyPaneKey)
         paneKeysToClear.add(entry.stablePaneKey)
-        this.paneFences.closePane(legacyPaneKey)
-        this.paneFences.closePane(entry.stablePaneKey)
+        this.markPaneClosedForAgentStatus(legacyPaneKey)
+        this.markPaneClosedForAgentStatus(entry.stablePaneKey)
         aliasChanged = true
       }
     }
-    const authorityChanged = this.launchAuthority.revokeRestored(paneKeysToClear)
+    const authorityChanged = this.revokeHydratedAuthorityForPaneKeys(paneKeysToClear)
     let statusChanged = false
     for (const paneKey of paneKeysToClear) {
       if (this.state.lastStatusByPaneKey.has(paneKey)) {
@@ -238,11 +234,12 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
       this.clearAssistantMessageRetry(paneKey)
       this.clearTranscriptPoll(paneKey)
       clearPaneCacheState(this.state, paneKey)
-      this.rowTiming.forgetPane(paneKey)
+      this.activeHookTurnCompletedAtByPaneKey.delete(paneKey)
       this.runtimeObservedStatusPaneKeys.delete(paneKey)
-      this.launchAuthority.observed.delete(paneKey)
-      this.promptSentTelemetry.forget(paneKey)
-      this.paneGate.restartTokens.delete(paneKey)
+      this.currentAuthorityObservations.delete(paneKey)
+      this.promptSentDedupeByPaneKey.delete(paneKey)
+      this.restartedStatusLaunchTokenHashByPaneKey.delete(paneKey)
+      this.evidenceObservedAtByPaneKey.delete(paneKey)
       this.programStatusFacets.delete(paneKey)
       this.hookSilenceRechecks.cancel(paneKey)
       this.programStatusFacetRepublishes.cancel(paneKey)
@@ -255,20 +252,20 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
       }
     }
     if (aliasChanged) {
-      this.paneKeyAliases.notifyPersistence()
+      this.notifyPaneKeyAliasPersistenceListener()
     }
     for (const row of statusRowsToClear) {
       this.commitStatusRowMutation(row, undefined)
     }
     if (statusChanged || authorityChanged) {
-      this.statusPersistence.schedule()
+      this.scheduleStatusPersist()
       this.notifyStatusChangeListeners()
     } else if (exitsChanged) {
-      this.statusPersistence.schedule()
+      this.scheduleStatusPersist()
     }
     // Subscribers must release pane-scoped state when the tab closes.
     for (const paneKey of statusPaneKeysToClear) {
-      this.subscribers.emitPaneCleared({ paneKey })
+      this.emitPaneStatusCleared({ paneKey })
     }
   }
 
@@ -282,13 +279,13 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
       forgetAgentExit?: true
     }
   ): void {
-    const resolvedPaneKey = this.paneKeyAliases.resolve(paneKey)
+    const resolvedPaneKey = this.resolvePaneKeyAlias(paneKey)
     this.unprovenExits.forget(resolvedPaneKey)
     if (options?.forgetAgentExit) {
       this.forgetAgentExit(paneKey)
     }
     if (!options?.preserveTmuxInnerSubjects) {
-      this.tmuxStatus.clearPane(resolvedPaneKey)
+      this.clearTmuxInnerSubjects(resolvedPaneKey)
     }
     const paneKeys = new Set([paneKey, resolvedPaneKey])
     // Why: only persist when a status entry was actually evicted; dropping prompt/tool caches doesn't change the file.
@@ -299,9 +296,9 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
     this.clearPaneProcessState(resolvedPaneKey)
     clearPaneStatusCacheState(this.state, resolvedPaneKey)
     let clearedAlias = false
-    for (const [legacyPaneKey, alias] of this.paneKeyAliases) {
+    for (const [legacyPaneKey, alias] of this.legacyPaneKeyAliases) {
       if (alias.stablePaneKey === resolvedPaneKey) {
-        this.paneKeyAliases.delete(legacyPaneKey)
+        this.legacyPaneKeyAliases.delete(legacyPaneKey)
         paneKeys.add(legacyPaneKey)
         paneKeys.add(alias.stablePaneKey)
         this.clearPaneProcessState(legacyPaneKey)
@@ -309,18 +306,18 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
         clearedAlias = true
       }
     }
-    const authorityChanged = this.launchAuthority.revokeRestored(paneKeys)
+    const authorityChanged = this.revokeHydratedAuthorityForPaneKeys(paneKeys)
     if (clearedAlias) {
-      this.paneKeyAliases.notifyPersistence()
+      this.notifyPaneKeyAliasPersistenceListener()
     }
     if (options?.emitStatusRowMutation !== false) {
       this.commitStatusRowMutation(previousStatus, undefined)
     }
     if (hadStatus || authorityChanged) {
       this.runtimeObservedStatusPaneKeys.delete(resolvedPaneKey)
-      this.statusPersistence.schedule()
+      this.scheduleStatusPersist()
       this.notifyStatusChangeListeners()
-      this.subscribers.emitPaneCleared({
+      this.emitPaneStatusCleared({
         paneKey: resolvedPaneKey,
         statusUnavailable: options?.statusUnavailable
       })

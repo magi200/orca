@@ -17,16 +17,16 @@ import { statRuntimePath } from '@/runtime/files/metadata/runtime-file-metadata-
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { relativePathInsideRoot } from '../../../../../../shared/file-access/cross-platform-path'
-import { beginLinkOpenRequest, takeLinkOpenOrder } from '@/lib/links/link-open-request'
+import { beginLinkOpenRequest } from '@/lib/links/link-open-request'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { onWorkspaceActivation } from '@/lib/workspace/activation/workspace-activation-signal'
 import { findLocalLinkOwnerWorktree } from '@/store/slices/editor/markdown/markdown-link-owner-worktree'
-import { openMarkdownExternalUrl } from '@/lib/editor/markdown/markdown-external-url-open'
+import { openMarkdownExternalUrl } from '../../markdown/link-routing/markdown-external-url-open'
 import {
   absolutePathToFileUri,
   resolveMarkdownLinkTarget
-} from '@/lib/editor/markdown/markdown-internal-links'
+} from '../../markdown/link-routing/markdown-internal-links'
 import { resolveMarkdownPreviewHref } from '../../markdown/link-routing/markdown-preview-links'
 import { findMarkdownPreviewTargetWorktree } from './markdown-preview-source-routing'
 import {
@@ -34,7 +34,6 @@ import {
   markdownPreviewLinkEditorOpener
 } from './markdown-preview-system-link-action'
 import { openMarkdownFileLinkWithSystemDefault } from '../../markdown/link-routing/markdown-file-link-system-open'
-import { preferRepositoryRootHref } from '../../markdown/link-routing/markdown-repository-root-link'
 import {
   openRemoteMarkdownPreviewLink,
   openResolvedMarkdownPreviewTarget
@@ -98,7 +97,7 @@ export function handleMarkdownPreviewLinkAuxClick({
 
 export async function handleMarkdownPreviewLinkClick({
   event,
-  href: rawHref,
+  href,
   filePath,
   context
 }: {
@@ -107,7 +106,7 @@ export async function handleMarkdownPreviewLinkClick({
   filePath: string
   context: MarkdownPreviewLinkContext
 }): Promise<void> {
-  if (!rawHref) {
+  if (!href) {
     return
   }
 
@@ -124,18 +123,12 @@ export async function handleMarkdownPreviewLinkClick({
     scrollToAnchor
   } = context
 
-  if (rawHref.startsWith('#')) {
-    void scrollToAnchor(rawHref.slice(1))
+  if (href.startsWith('#')) {
+    void scrollToAnchor(href.slice(1))
     return
   }
 
-  // Why: taken before the lookup, so a slow host cannot put this click ahead of a newer one.
-  const clickOrder = takeLinkOpenOrder()
-  const activeAtClick = useAppStore.getState().activeWorktreeId
-  const source = { ...context, sourceFilePath: filePath, worktreeId: sourceRoutingWorktreeId }
-  const href = await preferRepositoryRootHref(rawHref, source, useAppStore.getState)
-
-  if (handleMarkdownPreviewSystemLinkClick({ event, href, filePath, context, clickOrder })) {
+  if (handleMarkdownPreviewSystemLinkClick({ event, href, filePath, context })) {
     return
   }
 
@@ -150,6 +143,10 @@ export async function handleMarkdownPreviewLinkClick({
       worktreeId: sourceRoutingWorktreeId,
       sourceOwner
     })
+    return
+  }
+
+  if (target.protocol !== 'file:') {
     return
   }
 
@@ -172,20 +169,8 @@ export async function handleMarkdownPreviewLinkClick({
     return
   }
 
-  const isCurrent = beginLinkOpenRequest(clickOrder)
-  if (!isCurrent()) {
-    return
-  }
-  const targetWorktree =
-    sourceOwner.kind === 'ssh'
-      ? null
-      : findMarkdownPreviewTargetWorktree(
-          worktreesByRepo,
-          absolutePath,
-          sourceWorktree,
-          sourceOwner
-        )
-  if (sourceOwner.kind === 'ssh' || (sourceOwner.kind === 'runtime' && !targetWorktree)) {
+  const isCurrent = beginLinkOpenRequest()
+  if (sourceOwner.kind === 'ssh') {
     // Why: desktop fs:stat rejects direct ssh connectionId; route SSH links through their served runtime channel.
     await openRemoteMarkdownPreviewLink({
       sourceOwner,
@@ -199,7 +184,26 @@ export async function handleMarkdownPreviewLinkClick({
     })
     return
   }
+  const targetWorktree = findMarkdownPreviewTargetWorktree(
+    worktreesByRepo,
+    absolutePath,
+    sourceWorktree,
+    sourceOwner
+  )
   if (!targetWorktree) {
+    if (sourceOwner.kind === 'runtime') {
+      await openRemoteMarkdownPreviewLink({
+        sourceOwner,
+        sourceRoutingWorktreeId,
+        worktreeRoot,
+        absolutePath,
+        lineTarget,
+        anchor,
+        context,
+        isCurrent
+      })
+      return
+    }
     if (sourceRoutingWorktreeId && worktreeRoot) {
       void activateMarkdownLink(href, {
         sourceFilePath: filePath,
@@ -236,7 +240,8 @@ export async function handleMarkdownPreviewLinkClick({
     return
   }
   // Why: not every switch signals, and comparing only afterwards misses a round trip.
-  let wentElsewhere = useAppStore.getState().activeWorktreeId !== activeAtClick
+  const activeAtClick = useAppStore.getState().activeWorktreeId
+  let wentElsewhere = false
   const stopWatching = onWorkspaceActivation(() => {
     wentElsewhere = true
   })

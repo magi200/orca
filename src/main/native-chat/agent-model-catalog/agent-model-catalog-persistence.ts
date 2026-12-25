@@ -1,13 +1,10 @@
 import { join } from 'node:path'
-import {
-  githubCacheWriterRetired,
-  writeKeyedRowCacheOffMain
-} from '../../persistence/loading-store/github-cache/github-cache-writer-client'
 import { KeyedJsonRowCache } from '../../sqlite/row-cache/keyed-json-row-cache'
 import { nextRetryDelayMs } from '../../sqlite/row-cache/row-cache-failure'
 import type { AgentModelCatalogEntry } from './agent-model-catalog-entry'
 import { AgentModelCatalogInternPool } from './agent-model-catalog-intern'
 import {
+  catalogRow,
   catalogRowKey,
   decodeCatalogRowJson,
   encodeCatalogRow,
@@ -39,27 +36,17 @@ export function createAgentModelCatalogFilePersistence(
   // Stored state or an older build's file could not be read: this session saves nothing,
   // leaving both for the next start. Rediscovery refills memory meanwhile.
   let cold = false
-  const legacyPath = join(directory, 'agent-model-catalog.json')
   const cache = new KeyedJsonRowCache(join(directory, 'agent-model-catalog.db'), {
     schemaVersion: SCHEMA_VERSION,
     // Earlier builds rewrote this whole file (megabytes) per change; it is imported once, then removed.
-    legacyPath
+    legacyPath: join(directory, 'agent-model-catalog.json')
   })
-  const target = { path: cache.path, schemaVersion: SCHEMA_VERSION, legacyPath }
   let pending: (() => readonly AgentModelCatalogEntry[]) | null = null
   let pendingDirtyKeys: Set<string> | 'full' | null = null
   let needsFullRewrite = false
   let timer: ReturnType<typeof setTimeout> | null = null
-  let loadInFlight: Promise<AgentModelCatalogEntry[]> | null = null
   let flushInFlight: Promise<void> | null = null
   let retryDelayMs = SAVE_COALESCE_MS
-
-  const writeAll = async (entries: readonly AgentModelCatalogEntry[], importReceipt?: string) =>
-    writeKeyedRowCacheOffMain({
-      ...target,
-      rows: await Promise.all(entries.map(encodeCatalogRow)),
-      importReceipt
-    })
 
   const schedule = (delayMs: number): void => {
     timer ??= setTimeout(() => void flush(), delayMs)
@@ -68,10 +55,8 @@ export function createAgentModelCatalogFilePersistence(
 
   const runFlush = async (): Promise<void> => {
     while (pending && !cold) {
-      cancelScheduledFlush()
       const snapshot = pending
-      let dirty = needsFullRewrite ? 'full' : pendingDirtyKeys
-      needsFullRewrite = false
+      const dirty = pendingDirtyKeys
       pending = null
       pendingDirtyKeys = null
       try {
@@ -87,17 +72,9 @@ export function createAgentModelCatalogFilePersistence(
               changes.set(key, (await encodeCatalogRow(entry)).json)
             }
           }
-          const result = await writeKeyedRowCacheOffMain({
-            ...target,
-            changes: [...changes],
-            reinsertKeys: [...dirty]
-          })
-          if (result === 'needs-full-rows') {
-            dirty = 'full'
-            await writeAll(snapshot())
-          }
+          cache.patch(changes, () => entries.map(catalogRow), { reinsertKeys: dirty })
         } else {
-          await writeAll(entries)
+          cache.write(await Promise.all(entries.map(encodeCatalogRow)))
         }
         retryDelayMs = SAVE_COALESCE_MS
       } catch {
@@ -131,10 +108,6 @@ export function createAgentModelCatalogFilePersistence(
 
   const flush = async (): Promise<void> => {
     cancelScheduledFlush()
-    while (loadInFlight) {
-      await loadInFlight.catch(() => {})
-      cancelScheduledFlush()
-    }
     while (flushInFlight || (pending && !cold)) {
       if (!flushInFlight) {
         flushInFlight = runFlush().finally(() => {
@@ -149,58 +122,53 @@ export function createAgentModelCatalogFilePersistence(
   }
 
   return {
-    load() {
-      const run = (async () => {
-        const pool = new AgentModelCatalogInternPool()
-        const rawRows: string[] = []
-        const loaded = cache.loadStreamed(
-          (raw) => parseLegacyCatalogEntries(raw, SCHEMA_VERSION),
-          ({ json }) => {
-            rawRows.push(json)
-          }
-        )
-        if (loaded.kind === 'unavailable') {
-          cold = true
-          return loaded.legacy ?? []
+    async load() {
+      const pool = new AgentModelCatalogInternPool()
+      const rawRows: string[] = []
+      const loaded = cache.loadStreamed(
+        (raw) => parseLegacyCatalogEntries(raw, SCHEMA_VERSION),
+        ({ json }) => {
+          rawRows.push(json)
         }
-        if (loaded.kind === 'rows') {
-          if (loaded.rebuilt) {
-            return []
+      )
+      if (loaded.kind === 'unavailable') {
+        cold = true
+        return loaded.legacy ?? []
+      }
+      if (loaded.kind === 'rows') {
+        if (loaded.rebuilt) {
+          return []
+        }
+        const entries: AgentModelCatalogEntry[] = []
+        for (const raw of rawRows) {
+          if (needsCatalogRowCompression(raw)) {
+            needsFullRewrite = true
           }
-          const entries: AgentModelCatalogEntry[] = []
-          for (const raw of rawRows) {
-            if (needsCatalogRowCompression(raw)) {
-              needsFullRewrite = true
+          try {
+            const entry = parseCatalogEntry(JSON.parse(await decodeCatalogRowJson(raw)), pool)
+            if (entry) {
+              entries.push(entry)
             }
-            try {
-              const entry = parseCatalogEntry(JSON.parse(await decodeCatalogRowJson(raw)), pool)
-              if (entry) {
-                entries.push(entry)
-              }
-            } catch {
-              // Ignore malformed persisted rows just like parseKeyedJsonRows.
-            }
+          } catch {
+            // Ignore malformed persisted rows just like parseKeyedJsonRows.
           }
-          return entries
         }
-        try {
-          // An older build's file is newer than the rows: save it now, which removes the file.
-          await writeAll(loaded.value, loaded.receipt)
-        } catch {
-          cold = true
-        }
-        return loaded.value
-      })().finally(() => {
-        if (loadInFlight === run) {
-          loadInFlight = null
-        }
-      })
-      loadInFlight = run
-      return run
+        return entries
+      }
+      try {
+        // An older build's file is newer than the rows: save it now, which removes the file.
+        cache.write(await Promise.all(loaded.value.map(encodeCatalogRow)), {
+          importReceipt: loaded.receipt
+        })
+      } catch {
+        cold = true
+      }
+      return loaded.value
     },
     save(snapshot, changedEntries) {
       pending = snapshot
-      if (!changedEntries) {
+      if (!changedEntries || needsFullRewrite) {
+        needsFullRewrite = false
         pendingDirtyKeys = 'full'
       } else if (pendingDirtyKeys !== 'full') {
         pendingDirtyKeys ??= new Set()
@@ -211,11 +179,11 @@ export function createAgentModelCatalogFilePersistence(
       schedule(SAVE_COALESCE_MS)
     },
     flush,
-    /** Saves what is pending once and waits for any retiring writer to release the database. */
+    /** Saves what is pending once and releases the database; a later save writes per call. */
     async close() {
       await flush()
       cancelScheduledFlush()
-      await githubCacheWriterRetired()
+      cache.close()
     }
   }
 }

@@ -10,14 +10,12 @@ import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
  *  source's name; older forks were saved as "<source> fork". */
 export type AgentSessionForkNaming = { sessionId: string; plainName?: true }
 
-/** The "Forked from" row's link: the source, whether it is itself a fork, whether this host has
- *  no readable record of it (then the row names no chat to open), and whether its scheduled tasks
- *  were left out of the copy. */
+/** The "Forked from" row's link: the source, whether it is itself a fork, and whether this host
+ *  has no readable record of it (then the row names no chat to open). */
 export type AgentSessionForkedFromMark = {
   sessionId: string
   sourceForked?: true
   sourceMissing?: true
-  sourceKeepsSchedules?: true
 }
 
 export type AgentSessionForkNameFacts = {

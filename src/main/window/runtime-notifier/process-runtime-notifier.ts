@@ -2,7 +2,7 @@ import type { RuntimeMobileSessionTabMove } from '../../../shared/remote-runtime
 import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import { OWNERSHIP_CREATED_ELSEWHERE_CHANNEL } from '../../../shared/window-ownership/window-ownership-contracts'
 import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
-import { runWorktreeChangeInvalidators } from '../../workspaces/catalog/worktree-change-invalidators'
+import { runWorktreeChangeInvalidators } from '../../ipc/worktrees/listing/worktree-change-invalidators'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import {
   getRuntimeTrackedWindowSet,
@@ -60,8 +60,6 @@ export function ensureProcessRuntimeNotifier(
     mcpServersChanged: () => targets.sendToAllFull('runtime:mcpServersChanged'),
     workspaceCleanupRunFinished: (run) =>
       targets.sendToAllFull('workspaceCleanup:runFinished', run),
-    codexHistorySizeChanged: () =>
-      targets.sendToAllFull('workspaceCleanup:codexHistorySizeChanged'),
     restartOffersChanged: () => targets.sendToAllFull('agentStatus:restartOffersChanged', {}),
     resolveLegacyWorkerTerminalRecovery: (paneKey, resolution, ptyId) =>
       targets.sendToAllFull('agentStatus:legacyWorkerTerminalRecovery', {
@@ -160,10 +158,10 @@ export function ensureProcessRuntimeNotifier(
         worktreeId,
         ...options
       }),
-    closeSessionTab: (tabId, worktreeId, options) => {
+    closeSessionTab: (tabId, worktreeId) => {
       const ownerWindow = targets.resolveWindowForWorktreeTab(worktreeId, tabId)
       return ownerWindow
-        ? requestSessionTabCloseFromRenderer(ownerWindow, tabId, worktreeId, options)
+        ? requestSessionTabCloseFromRenderer(ownerWindow, tabId, worktreeId)
         : Promise.reject(new Error('renderer_unavailable'))
     },
     moveSessionTab: (worktreeId: string, move: RuntimeMobileSessionTabMove) =>
@@ -202,7 +200,8 @@ export function ensureProcessRuntimeNotifier(
         ...(navigation ? { navigation } : {}),
         ...(oldPath ? { oldPath } : {})
       }),
-    workspaceSleepChanged: targets.sendWorkspaceSleep,
+    workspaceSleepChanged: (notice) =>
+      targets.sendToWorktreeOwner(notice.worktreeId, 'ui:workspaceSleep', notice),
     resumeSleepingAgents: (worktreeId, paneKey, prepareOnly, launchToken) => {
       const ownerWindow = targets.resolveWindowForWorktreePane(worktreeId, paneKey)
       if (!ownerWindow) {
@@ -217,8 +216,12 @@ export function ensureProcessRuntimeNotifier(
         launchToken
       )
     },
-    clientHostedBrowserRowsChanged: (rows) =>
-      targets.sendToWorktreeOwner(rows.worktreeId, 'runtime:clientHostedBrowserRowsChanged', rows),
+    clientHostedBrowserRowsChanged: (event) =>
+      targets.sendToWorktreeOwner(
+        event.worktreeId,
+        'runtime:clientHostedBrowserRowsChanged',
+        event
+      ),
 
     renameTerminal: (tabId, title, _worktreeId, options) =>
       targets.sendToTabOwner(tabId, 'ui:renameTerminal', { tabId, title, ...options }),
@@ -258,12 +261,11 @@ export function ensureProcessRuntimeNotifier(
         browserPageId,
         hasRemoteViewers
       }),
-    emulatorAutoAttach: (worktreeId, info, openTab, split) =>
+    emulatorAutoAttach: (worktreeId, info, openTab) =>
       targets.sendToWorktreeOwner(worktreeId, 'ui:emulatorAutoAttach', {
         worktreeId,
         info,
-        ...(openTab === false ? { openTab } : {}),
-        ...(split ? { split } : {})
+        ...(openTab === false ? { openTab } : {})
       }),
     emulatorPaneFocus: (worktreeId) =>
       targets.sendToWorktreeOwner(worktreeId, 'emulator:pane-focus', { worktreeId }),

@@ -16,7 +16,6 @@ import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/
 import type { NativeChatPickerState } from '@/components/native-chat/composer/pickers/use-native-chat-picker-state'
 import { findNativeChatTabOwnerWorktreeId } from '@/components/native-chat/pane/ownership/native-chat-tab-owner'
 import {
-  textAfterPickedCommand,
   writeNativeChatComposerText,
   type NativeChatComposerInput
 } from '../editor/native-chat-composer-input'
@@ -27,7 +26,7 @@ const FORK_DRAFT = /^\/fork(?:\s+([\s\S]*))?$/i
 const FORK_DRAFT_MATCH = /^\s*\/fork(?:\s|$)/i
 const MCP_DRAFT = /^\/mcp\s*$/i
 
-/** OrcaVIP’s /resume, /usage and /fork rows in this app’s words. */
+/** Orca’s /resume, /usage and /fork rows in this app’s words. */
 export function withNativeChatResumeCommand(
   commands: readonly SlashCommandSuggestion[],
   accountUsage = false,
@@ -67,9 +66,9 @@ export function parseNativeChatResumeDraft(draft: string): string | null {
 
 export type NativeChatResumeCommand = {
   matchesDraft: (draft: string) => boolean
-  /** Opens Session History for a `/resume` draft; false means the draft is not OrcaVIP's. */
+  /** Opens Session History for a `/resume` draft; false means the draft is not Orca's. */
   consume: (draft: string) => boolean
-  /** Choosing the draft-leading OrcaVIP row runs it; mid-prompt it stays an ordinary completion. */
+  /** Choosing the draft-leading Orca row runs it; mid-prompt it stays an ordinary completion. */
   interceptPick: <TItem extends NativeChatPickerItem>(
     pick: (item: TItem) => void
   ) => (item: TItem) => void
@@ -109,7 +108,8 @@ export function useNativeChatResumeCommand(args: {
   const fork = structuredTransport?.fork
   const mcp = structuredTransport?.mcpPanel
   const openPanel = useCallback(
-    (rest: string, panel: { open: () => void } | undefined): void => {
+    (draft: string, panel: { open: () => void } | undefined): void => {
+      const rest = draft.replace(/^\/\S+\s*/, '')
       // Focus before opening so closing the modal returns to the editor even after a Send click.
       textareaRef.current?.focus()
       panel?.open()
@@ -221,9 +221,9 @@ export function useNativeChatResumeCommand(args: {
         return false
       }
       if (/^\/usage\s*$/i.test(draft)) {
-        openPanel('', usage)
+        openPanel(draft, usage)
       } else if (MCP_DRAFT.test(draft)) {
-        openPanel('', mcp)
+        openPanel(draft, mcp)
       } else if (fork && FORK_DRAFT.test(draft.trim())) {
         runFork(draft)
       } else {
@@ -238,7 +238,7 @@ export function useNativeChatResumeCommand(args: {
     <TItem extends NativeChatPickerItem>(pick: (item: TItem) => void) =>
       (item: TItem) => {
         const leading = autocomplete.mode === 'slash' && autocomplete.dispatchable
-        // An explicit OrcaVIP command pick overrides an earlier same-named skill pick.
+        // An explicit Orca command pick overrides an earlier same-named skill pick.
         if (leading && item.kind === 'command' && item.orcaOwned) {
           if (
             item.name !== 'resume' &&
@@ -250,23 +250,18 @@ export function useNativeChatResumeCommand(args: {
             return
           }
           clearSkillOrigin()
-          const rest = textAfterPickedCommand(textareaRef.current, item).trimStart()
           if (item.name === 'usage' || item.name === 'mcp') {
-            openPanel(rest, item.name === 'usage' ? usage : mcp)
+            openPanel(textareaRef.current?.value ?? '', item.name === 'usage' ? usage : mcp)
             return
           }
           if (item.name === 'fork') {
-            runFork(`/fork ${rest}`)
+            // The picked token may be partial (`/fo`) with text already typed past it.
+            const rest = (textareaRef.current?.value ?? '').replace(/^\/\S*/, '')
+            runFork(`/fork${rest}`)
             return
           }
           // The caret can sit right after `/resume` with a search already typed past it.
-          const search = parseNativeChatResumeDraft(textareaRef.current?.value ?? '')
-          if (search === null && rest) {
-            // Text past a partial `/res` was no search yet; opening would clear it.
-            pick(item)
-            return
-          }
-          open(search ?? '')
+          open(parseNativeChatResumeDraft(textareaRef.current?.value ?? '') ?? '')
           return
         }
         pick(item)

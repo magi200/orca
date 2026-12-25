@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import {
   filterWorkspaceSpaceRows,
   isWorkspaceSpaceRowReadyToDelete,
@@ -148,41 +148,32 @@ export function useWorkspaceSpaceManagerProjection(args: {
     setGitStatusByWorktreeIdentity
   ])
 
-  // Filtering must not restart the queue, so its workers re-rank it when the filter changes.
-  const visibleIdentitiesRef = useRef<ReadonlySet<string>>(new Set())
-  useEffect(() => {
-    visibleIdentitiesRef.current = new Set(
+  // Status results must not restart the queue that produced them.
+  const gitStatusCandidates = useMemo(() => {
+    const visibleWorktreeIdentities = new Set(
       filterWorkspaceSpaceRows(sourceRows, query, onlyDeletable).map(
         getWorkspaceSpaceWorktreeIdentity
       )
     )
-  }, [sourceRows, query, onlyDeletable])
+    return getWorkspaceSpaceGitStatusRefreshCandidates(sourceRows, {
+      activeWorktreeId,
+      activeExecutionHostId: activeWorkspaceExecutionHostId,
+      visibleWorktreeIdentities
+    })
+  }, [sourceRows, query, onlyDeletable, activeWorktreeId, activeWorkspaceExecutionHostId])
 
   useEffect(() => {
-    const rankVisibleFirst = (worktrees: readonly WorkspaceSpaceWorktree[]) =>
-      getWorkspaceSpaceGitStatusRefreshCandidates(worktrees, {
-        activeWorktreeId,
-        activeExecutionHostId: activeWorkspaceExecutionHostId,
-        visibleWorktreeIdentities: visibleIdentitiesRef.current
-      })
-    let rankedIdentities = visibleIdentitiesRef.current
-    let candidates = rankVisibleFirst(sourceRows)
+    const candidates = gitStatusCandidates
     if (candidates.length === 0) {
       return
     }
 
-    const takeNext = (): WorkspaceSpaceWorktree | undefined => {
-      if (rankedIdentities !== visibleIdentitiesRef.current) {
-        rankedIdentities = visibleIdentitiesRef.current
-        candidates = rankVisibleFirst(candidates)
-      }
-      return candidates.shift()
-    }
-
     let cancelled = false
+    let nextIndex = 0
     const runWorker = async (): Promise<void> => {
       while (!cancelled) {
-        const worktree = takeNext()
+        const worktree = candidates[nextIndex]
+        nextIndex += 1
         if (!worktree) {
           return
         }
@@ -195,7 +186,7 @@ export function useWorkspaceSpaceManagerProjection(args: {
     return () => {
       cancelled = true
     }
-  }, [refreshWorkspaceGitStatus, sourceRows, activeWorktreeId, activeWorkspaceExecutionHostId])
+  }, [refreshWorkspaceGitStatus, gitStatusCandidates])
 
   const zoomedWorktree =
     sourceRows.find(

@@ -1,5 +1,5 @@
 // The bot items file: forward-only migrations by `user_version`, each one transaction, and its rows'
-// shapes. A newer OrcaVIP's file opens read-only unless every step this build lacks left its floor alone.
+// shapes. A newer Orca's file opens read-only unless every step this build lacks left its floor alone.
 import type SyncDatabase from '../sqlite/sync-database'
 import {
   migrateSqliteSchema,
@@ -21,7 +21,7 @@ import type {
   BotItemChatKind,
   BotItemLinkKind,
   BotItemStatus
-} from '../../shared/bots/items/bot-items'
+} from '../../shared/bots/bot-items'
 
 /** Steps 1-4, which v1.4.287 and earlier know; nothing more goes here. */
 const BOT_ITEMS_STEPS_THROUGH_4: readonly SqliteMigration[] = [
@@ -288,7 +288,7 @@ export type BotItemRecord = {
   chatId: string
   source: BotItemSource
   madeBy: BotItemMadeBy | null
-  /** The teammates it is for, by OrcaVIP account, sorted; null: the owner's. */
+  /** The teammates it is for, by Orca account, sorted; null: the owner's. */
   actsForAccounts: readonly string[] | null
   title: string
   description: string | null

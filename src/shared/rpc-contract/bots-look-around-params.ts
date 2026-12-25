@@ -4,8 +4,8 @@ import {
   LOOK_AROUND_EVERY_CHOICES,
   LOOK_AROUND_FOCUS_MAX_LENGTH,
   SUGGESTION_LIMITS
-} from '../bots/look-around/bot-look-around'
-import { OFFER_SOURCES } from '../bots/connectors/bot-connector-offer'
+} from '../bots/bot-look-around'
+import { OFFER_SOURCES } from '../bots/bot-connector-offer'
 import { OptionalString, requiredString } from './rpc-param-primitives'
 
 const text = (max: number, missing: string) => z.string().trim().min(1, missing).max(max)
@@ -55,9 +55,10 @@ export const BotLookAroundSet = lazyZodSchema(() =>
   })
 )
 
+export type BotSuggestParams = z.infer<typeof BotSuggest>
 export type BotLookAroundSetParams = z.infer<typeof BotLookAroundSet>
 
-/** `orca bot connectors --offer`: the bot asks OrcaVIP to show its owner a Connect card in this chat. */
+/** `orca bot connectors --offer`: the bot asks Orca to show its owner a Connect card in this chat. */
 export const BotConnectorOffer = lazyZodSchema(() =>
   z
     .object({
@@ -70,6 +71,8 @@ export const BotConnectorOffer = lazyZodSchema(() =>
       path: ['workspace']
     })
 )
+
+export type BotConnectorOfferParams = z.infer<typeof BotConnectorOffer>
 
 export const BotConnectors = lazyZodSchema(() =>
   z.object({

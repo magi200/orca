@@ -214,17 +214,14 @@ export function groupedSelectorVariants(
   return result
 }
 
-/** The one selector grouping a bare family's `:<level>` variants: all of them, or just `levels`. */
-export function groupedFamilySelector(
+function groupedFamilySelector(
   families: AcpModelVariantFamilies,
   family: string,
   option: SelectOption,
-  models: SessionModelState,
-  levels = families
-    .efforts(family, acpListedModels(null, models))
-    ?.efforts.map(({ value }) => value)
+  models: SessionModelState
 ): string | null {
-  if (!levels?.length) {
+  const efforts = families.efforts(family, acpListedModels(null, models))?.efforts
+  if (!efforts?.length) {
     return null
   }
   const choices = acpSelectChoices(option)
@@ -236,7 +233,7 @@ export function groupedFamilySelector(
     models.availableModels
   )) {
     // The next option write applies effort, so the selector has to cover the whole family.
-    if (levels.every((level) => variants.get(level)?.modelId === `${family}:${level}`)) {
+    if (efforts.every(({ value }) => variants.get(value)?.modelId === `${family}:${value}`)) {
       if (match !== null) {
         return null
       }
@@ -244,30 +241,6 @@ export function groupedFamilySelector(
     }
   }
   return match
-}
-
-/** A saved bare or `:<level>` id as the grouped selector that now lists it, at the pinned effort or its level. */
-export function acpGroupedSelection(
-  { modelVariantFamilies: families }: Pick<AcpDialect, 'modelVariantFamilies'>,
-  configOptions: readonly SessionConfigOption[],
-  models: SessionModelState | null,
-  value: string,
-  pinnedEffort?: string
-): { model: string; effort?: string } | null {
-  const option = acpSelectByCategory(configOptions, 'model')
-  if (
-    !families ||
-    !option ||
-    !models ||
-    acpListedModels(option, null).some(({ id }) => id === value)
-  ) {
-    return null
-  }
-  const split = families.splitCurrent(value, acpListedModels(null, models))
-  const levels = split ? [split.effort] : undefined
-  const model = groupedFamilySelector(families, split?.model ?? value, option, models, levels)
-  const effort = pinnedEffort ?? split?.effort
-  return model ? { model, ...(effort ? { effort } : {}) } : null
 }
 
 /** Concrete model id this session runs, resolving a family+effort pair against offered models. */

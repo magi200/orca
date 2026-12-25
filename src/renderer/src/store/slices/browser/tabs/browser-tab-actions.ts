@@ -1,6 +1,5 @@
 import { queueKagiPrivateInitialNavigation } from '@/lib/kagi-private-initial-navigation'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { translate } from '@/i18n/i18n'
 import {
   assertManagedBrowserMaterializationAllowed,
@@ -14,7 +13,7 @@ import {
 import { getBrowserSessionProfileHostId } from '../hosts/browser-host-state'
 import { resolveNewBrowserTabProfile } from '../profiles/browser-new-tab-profile'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { admitBrowserPageMount } from '@/store/slices/browser/pages/browser-page-mount-admission'
+import { admitBrowserPageMount } from '@/components/browser-pane/host-guest/retention/browser-page-mount-admission'
 import {
   getRegisteredPairedBrowserTabCreator,
   loadPairedBrowserTabCreator
@@ -23,12 +22,11 @@ import { resolveCreationTarget } from '../../tabs/tab-group-state'
 import { openBrowserTabThroughLayoutOwner } from './browser-tab-open-through-layout-owner'
 import { browserTabOpenView } from './browser-tab-open-view'
 import { resolveWebRuntimeBrowserClientTargetGroup } from '@/runtime/browser/creation/web-runtime-browser-client-target-group'
-import type { BrowserSlice } from '../browser-slice-contract'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
+import type { BrowserSlice, BrowserSliceGet, BrowserSliceSet } from '../browser-slice-contract'
 
 export function createBrowserTabActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: BrowserSliceSet,
+  get: BrowserSliceGet
 ): Pick<
   BrowserSlice,
   | 'createBrowserTab'
@@ -217,7 +215,10 @@ export function createBrowserTabActions(
           }
         } catch (error) {
           // Why: browser.headless.v1 remotes succeed above, so a failure here is real; surface it instead of a confusing local-tab fallback (split ownership).
-          console.warn('[browser] remote browser tab creation failed:', errorMessage(error))
+          console.warn(
+            '[browser] remote browser tab creation failed:',
+            error instanceof Error ? error.message : String(error)
+          )
           throw error
         }
         throw new Error('The paired runtime could not create a managed browser tab.')
@@ -258,7 +259,10 @@ export function createBrowserTabActions(
             profileId: profileId ?? 'default'
           })
         } catch (error) {
-          console.warn('[browser] remote profile tab creation failed:', errorMessage(error))
+          console.warn(
+            '[browser] remote profile tab creation failed:',
+            error instanceof Error ? error.message : String(error)
+          )
           return false
         }
       }

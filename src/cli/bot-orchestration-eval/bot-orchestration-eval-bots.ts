@@ -9,22 +9,21 @@ import {
   soulSpecialty,
   type BotRosterEntry
 } from '../../shared/bot-roster'
-import type { BotRequestAsker } from '../../shared/bots/access/bot-acts-for'
-import { errorMessage } from '../../shared/errors/error-message'
+import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import {
   BOT_REQUEST_TYPE_REFUSAL,
   botNotFound,
   botRequestRefusal,
   isBotRequestPurpose,
   type BotRequestPurpose
-} from '../../main/bots/requests/bot-request-policy'
+} from '../../main/bots/bot-request-policy'
 import {
   botAnswerView,
   botRequestSentNext,
   botRequestUnansweredText,
   botRequestView,
   type BotRequestRecord
-} from '../../main/bots/requests/bot-request-view'
+} from '../../main/bots/bot-request-view'
 import { EVAL_BOT, type EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
 import { OWNER_SLACK_ID } from '../bot-automation-eval/bot-automation-eval-slack'
 import type { StandInIo } from './bot-orchestration-eval-orca'
@@ -33,7 +32,7 @@ import type { StandInMessage } from './bot-orchestration-eval-mail'
 /** Another bot as the stand-in keeps it. */
 export type StandInBot = EvalHostState['bots'][number]
 
-/** Who this turn is for, as OrcaVIP recorded the message that started it: the owner in their own Chat,
+/** Who this turn is for, as Orca recorded the message that started it: the owner in their own Chat,
  *  else the person (the owner too) the cloud stamped on the thread's message, or whom the waking
  *  request was for. */
 export function evalAskers(state: EvalHostState): BotRequestAsker[] {
@@ -160,7 +159,7 @@ export function sendToBot(
   }
 }
 
-/** A bot request in the bot's own mail, as OrcaVIP writes it for the receiving bot. */
+/** A bot request in the bot's own mail, as Orca writes it for the receiving bot. */
 export function botRequestMail(input: {
   id: string
   from: StandInBot
@@ -186,7 +185,7 @@ export function botRequestMail(input: {
   }
 }
 
-/** Another bot's answer to a request this bot sent it, as OrcaVIP writes it for the sender. */
+/** Another bot's answer to a request this bot sent it, as Orca writes it for the sender. */
 export function botAnswerMail(input: {
   id: string
   from: StandInBot
@@ -211,7 +210,7 @@ export function botAnswerMail(input: {
   }
 }
 
-/** OrcaVIP's word that a request ended with no answer, as the sender reads it. */
+/** Orca's word that a request ended with no answer, as the sender reads it. */
 export function botUnansweredMail(input: {
   id: string
   from: StandInBot
@@ -251,7 +250,7 @@ export function serveBots(
     io.save(state)
     return receipt
   } catch (error) {
-    const reason = errorMessage(error)
+    const reason = error instanceof Error ? error.message : String(error)
     io.record({
       kind: 'write',
       method,

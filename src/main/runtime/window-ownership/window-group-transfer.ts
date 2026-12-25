@@ -1,4 +1,4 @@
-// Tab and group moves between the windows of one workspace: a new tab window, an existing one, or back.
+// Tab and group moves between the windows of one workspace (§6.1, §6.3): a new tab window, an existing one, or back.
 
 import { randomUUID } from 'node:crypto'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
@@ -24,7 +24,6 @@ import {
   ownerOfWorkspace,
   quiesceTabs,
   reportQuiesceTabsFailure,
-  reportTabsMoveFailure,
   returnToOf,
   runCommit,
   showInFront,
@@ -47,7 +46,7 @@ export type TabsMoveParams = {
   readonly asGroup?: boolean
 }
 
-/** Move tabs of one workspace to a new tab window, an existing tab window of it, or back to its owner. */
+/** Move tabs of one workspace to a new tab window, an existing tab window of it, or back to its owner (§6.1–6.3). */
 export async function executeTabsMove(
   ctx: GroupTransferContext,
   params: TabsMoveParams
@@ -77,14 +76,14 @@ export async function executeTabsMove(
     isTabWindowClaims(targetClaims) &&
     targetClaims[0]?.kind === 'group' &&
     workspaceIdentityOf(targetClaims[0].hostId, targetClaims[0].workspaceKey) === ws
-  // A tab moves only between the windows of its workspace.
+  // S9: a tab moves only between the windows of its workspace.
   if (targetKey !== null && targetKey !== owner && !intoTabWindow) {
     return { ok: false, code: 'invalid_target' }
   }
   if (state.isTransferring(ws)) {
     return { ok: false, code: 'busy' }
   }
-  // Archived workspaces are not claim targets; moving tabs back to their owner stays allowed.
+  // W16: archived workspaces are not claim targets; moving tabs back to their owner stays allowed.
   if (targetKey !== owner) {
     const row = ports.catalog.findWorkspaceRow(hostId, workspaceKey)
     if (row.exists && row.isArchived) {
@@ -92,7 +91,7 @@ export async function executeTabsMove(
     }
   }
   const tabIds = [...new Set(params.tabIds.flatMap((tabId) => tabsPoppedOutWith(layout, tabId)))]
-  // A bot's locked Home tab stays in the home's window; moving back to its owner stays allowed.
+  // B7: a bot's locked Home tab stays in the home's window; moving back to its owner stays allowed.
   if (targetKey !== owner && ports.catalog.isBotHomeTab) {
     const tabById = new Map(layout.tabs.map((tab) => [tab.id, tab]))
     if (
@@ -180,10 +179,6 @@ export async function executeTabsMove(
       finishHeld(ctx, held, held.transfers, committed.ok)
     }
     if (!committed.ok) {
-      if (committed.code === 'commit_failed') {
-        // The callers count on this notice; a late or stopped host refuses the layout write.
-        reportTabsMoveFailure(ctx, ws, windowKey, held.transfers, 'layout_write_refused')
-      }
       return failMove(ctx, windowKey, createdWindow, committed.code)
     }
     if (showsArrival(opts, targetKey === null)) {
@@ -221,7 +216,7 @@ function failMove(
   return { ok: false, code }
 }
 
-/** A whole group is claimed as it is; a tab sharing its strip is split off beside it first. */
+/** §6.1: a whole group is claimed as it is; a tab sharing its strip is split off beside it first. */
 async function popOut(
   ctx: GroupTransferContext,
   ws: WorkspaceIdentity,

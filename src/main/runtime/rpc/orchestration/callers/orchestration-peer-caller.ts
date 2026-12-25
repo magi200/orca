@@ -12,7 +12,7 @@ import {
 const NO_EFFECTS = { effectsApplied: false } as const
 
 /**
- * A call a paired OrcaVIP makes as the coordinator of one of its Runs here. Admitted from the
+ * A call a paired Orca makes as the coordinator of one of its Runs here. Admitted from the
  * authenticated runtime pairing, never from a param, and synchronously: its Run is written in the
  * frame's first turn, so a later frame of the same conversation (a cancel) always finds it.
  * The declared caller field then names the peer, as a session's names the session.
@@ -53,7 +53,7 @@ export function admitOrchestrationPeerCall(
   const caller = peerCoordinatorCaller(
     runtime
       .getOrchestrationDb()
-      .peerRuns.admitPeerRun({ peerFingerprint: fingerprint, peerRun: peerRun.data }),
+      .admitPeerRun({ peerFingerprint: fingerprint, peerRun: peerRun.data }),
     peerRun.data.coordinatorApprovalsEnabled === true
   )
   // Terminal attestation and pane keys name callers on the host that has them, never this one.

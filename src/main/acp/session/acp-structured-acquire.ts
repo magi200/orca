@@ -200,7 +200,7 @@ export async function acquireAcpStructuredSession(input: {
       onFailed: (reason) =>
         input.forceClose(
           sessionId,
-          `OrcaVIP stopped ${agentName} after its chat journal refused a write (${reason})`
+          `Orca stopped ${agentName} after its chat journal refused a write (${reason})`
         )
     })
     slot.open({
@@ -261,7 +261,6 @@ export async function acquireAcpStructuredSession(input: {
           acquire: run,
           signal,
           allowAutoFallback: openOptions?.allowAutoFallback,
-          onStartingMcpServers: openOptions?.onStartingMcpServers,
           deps,
           generation,
           launch: observedLaunch,

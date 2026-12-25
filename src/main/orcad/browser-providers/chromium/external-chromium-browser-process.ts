@@ -11,8 +11,11 @@ import {
   type ExternalChromiumLaunch
 } from './external-chromium-browser-session'
 import { normalizeBrowserNavigationUrl } from '../../../../shared/browser/navigation/browser-url'
-import { ExternalChromiumIntercepts } from './external-chromium-intercepts'
-import { externalChromiumWaitCommand } from './external-chromium-command-arguments'
+import {
+  externalChromiumCommandArguments,
+  externalChromiumWaitCommand,
+  normalizeExternalChromiumCommandResult
+} from './external-chromium-command-arguments'
 import type { ExternalChromiumPageRecord as PageRecord } from './external-chromium-tab-projection'
 import { ExternalChromiumTabRegistry } from './external-chromium-tab-registry'
 import { withExternalChromiumPageCdp } from './external-chromium-page-cdp'
@@ -34,18 +37,12 @@ export class ExternalChromiumBrowserProcess {
   private readonly session: ExternalChromiumBrowserSession
   private readonly tabs: ExternalChromiumTabRegistry
   private readonly childFrameScopedPages = new Set<string>()
-  private readonly intercepts = new ExternalChromiumIntercepts()
   private readonly heldButtons = { mask: 0 }
   private queue: Promise<void> = Promise.resolve()
   private available = false
 
   constructor(agentBrowserPath: string, launch: ExternalChromiumLaunch, statePath: string) {
-    const onLaunch = (relaunched: boolean): void => {
-      this.tabs.resetOffline(relaunched)
-      if (!relaunched) {
-        this.intercepts.clear()
-      }
-    }
+    const onLaunch = (relaunched: boolean): void => this.tabs.resetOffline(relaunched)
     this.session = new ExternalChromiumBrowserSession(agentBrowserPath, launch, statePath, onLaunch)
     this.tabs = new ExternalChromiumTabRegistry(
       this.session,
@@ -87,7 +84,6 @@ export class ExternalChromiumBrowserProcess {
     await this.enqueue(async () => {
       await this.session.stop()
       this.tabs.clear()
-      this.intercepts.clear()
       this.childFrameScopedPages.clear()
       this.heldButtons.mask = 0
     })
@@ -168,12 +164,9 @@ export class ExternalChromiumBrowserProcess {
     if (switched) {
       this.childFrameScopedPages.clear()
     }
-    const { url: beforeUrl, targetId } = selectedTab ?? {}
+    const beforeUrl = selectedTab?.url
     if (typeof params.expectUrl !== 'string') {
-      return this.runOnPage(this.session, page, method, params, {
-        beforeUrl,
-        targetId
-      })
+      return this.runOnPage(this.session, page, method, params, { beforeUrl })
     }
     const guard = new ExpectedPageUrlGuard(params.expectUrl, page.publicPageId)
     const verifyExpectedUrl = this.expectedUrlVerifier(guard, page, method)
@@ -205,9 +198,11 @@ export class ExternalChromiumBrowserProcess {
     page: PageRecord,
     method: string,
     params: Record<string, unknown>,
-    options: { verifyExpectedUrl?: () => Promise<void>; beforeUrl?: string; targetId?: string }
+    {
+      verifyExpectedUrl,
+      beforeUrl
+    }: { verifyExpectedUrl?: () => Promise<void>; beforeUrl?: string }
   ): Promise<unknown> {
-    const { verifyExpectedUrl, beforeUrl, targetId } = options
     if (method === 'browserSnapshot') {
       return captureExternalChromiumSnapshot({
         session: this.session,
@@ -241,9 +236,6 @@ export class ExternalChromiumBrowserProcess {
     }
     if (method === 'browserEval') {
       return session.run(agentBrowserEvalCommand(String(params.expression ?? '')))
-    }
-    if (method === 'browserInterceptEnable') {
-      return this.intercepts.enable(session, params, targetId)
     }
     if (method === 'browserWait') {
       const { args, processTimeoutMs } = externalChromiumWaitCommand(params)
@@ -304,16 +296,22 @@ export class ExternalChromiumBrowserProcess {
       await verifyExpectedUrl()
       session = this.session
     }
-    return runExternalChromiumCommandTrackingFrame(
+    const command = externalChromiumCommandArguments(method, params, this.tabs.offlineMode(page))
+    if (!command) {
+      throw new BrowserError(
+        'browser_command_unavailable',
+        `${method} is not supported by this browser provider.`
+      )
+    }
+    const result = await runExternalChromiumCommandTrackingFrame(
       session,
       this.childFrameScopedPages,
       this.heldButtons,
       page.agentPageId,
       method,
-      params,
-      this.intercepts,
-      this.tabs.offlineMode(page),
+      command,
       (offline) => this.tabs.recordOfflineChange(page, offline, toggled)
     )
+    return normalizeExternalChromiumCommandResult(method, params, result)
   }
 }

@@ -29,8 +29,6 @@ type Watch = ChatWorkerModelWaitReportState & {
   retried: boolean
   earlyWaitingReported: boolean
   quietReported: boolean
-  /** Silence, not the agent, ended the last turn: it may still be working. */
-  endInferred?: boolean
   cancelTimer?: () => void
   unsubscribe: () => void
 }
@@ -54,8 +52,7 @@ export class ChatWorkerModelWait {
   ) {}
 
   /** A chat's working edge starts its watch, if a worker Dispatch is open on it; an idle edge ends
-   *  it, unless only silence ended the turn. An attention edge (a prompt waiting on a person) keeps
-   *  it: the prompt row pauses it. */
+   *  it. An attention edge (a prompt waiting on a person) keeps it: the prompt row pauses it. */
   observe(sessionId: string, status: 'working' | 'attention' | 'idle' | null): void {
     const existing = this.watches.get(sessionId)
     if (status === 'attention') {
@@ -66,7 +63,7 @@ export class ChatWorkerModelWait {
       }
       return
     }
-    if (status !== 'working' && !(status === 'idle' && existing?.endInferred)) {
+    if (status !== 'working') {
       this.end(sessionId)
       return
     }
@@ -127,9 +124,6 @@ export class ChatWorkerModelWait {
     }
   }
 
-  /** Only silence ended its last turn: this watch, not a stop report, speaks for it. */
-  turnEndInferred = (sessionId: string) => this.watches.get(sessionId)?.endInferred === true
-
   /** The chat's work is settled: its watch ends whatever edge comes next. */
   end(sessionId: string): void {
     const watch = this.watches.get(sessionId)
@@ -182,12 +176,10 @@ export class ChatWorkerModelWait {
           watch.tools.clear()
           watch.retried = false
           watch.stopSuppressed = false
-          watch.endInferred = false
           this.recordActivity(watch)
         } else if (turn.state !== 'running' && item.itemId === watch.turnItemId) {
           watch.turnItemId = undefined
           watch.tools.clear()
-          watch.endInferred = turn.endInferred === true
           this.recordActivity(watch)
         }
       }

@@ -3,8 +3,11 @@ import {
   getLegacyStatusListingOrder,
   type HookListenerState
 } from '../../../shared/agent-hook-listener/listener-state'
-import { serializeAgentStatusSubject } from '../../../shared/agent-status/contracts/agent-status-subject'
-import type { CanonicalStatusRows } from './canonical-status-rows'
+import {
+  serializeAgentStatusSubject,
+  type AgentStatusSubject
+} from '../../../shared/agent-status/contracts/agent-status-subject'
+import type { AgentStatusStore } from '../../../shared/agent-status/store/agent-status-store'
 import type { EnrichedAgentHookEventPayload } from './server-types'
 import { structuredStatusLegacyEvent } from './server-structured-status-row'
 import type { ProgramStatusFacetStore } from './program-status/facet-store'
@@ -19,14 +22,16 @@ export function combinedAgentStatusEntries(
     /** A canonical terminal status's id, assigned when it was committed; absent for outputs
      *  that carry no id. */
     canonicalIdentity?: (subjectKey: string) => RowAgentIdentity | undefined
-    canonicalStatus: CanonicalStatusRows
+    canonicalStatusStore: Pick<AgentStatusStore, 'getParents' | 'getParent'>
+    canonicalSubjectsByPane: ReadonlyMap<string, ReadonlyMap<string, AgentStatusSubject>>
+    canonicalListingOrder: ReadonlyMap<string, number>
   },
   paneKey?: string
 ): EnrichedAgentHookEventPayload[] {
   if (
     paneKey !== undefined &&
     !source.state.lastStatusByPaneKey.has(paneKey) &&
-    !source.canonicalStatus.subjectsByPane.has(paneKey)
+    !source.canonicalSubjectsByPane.has(paneKey)
   ) {
     return []
   }
@@ -46,9 +51,9 @@ export function combinedAgentStatusEntries(
   }
   const parents =
     paneKey === undefined
-      ? source.canonicalStatus.store.getParents()
-      : [...(source.canonicalStatus.subjectsByPane.get(paneKey)?.values() ?? [])].flatMap(
-          (subject) => source.canonicalStatus.store.getParent(subject) ?? []
+      ? source.canonicalStatusStore.getParents()
+      : [...(source.canonicalSubjectsByPane.get(paneKey)?.values() ?? [])].flatMap(
+          (subject) => source.canonicalStatusStore.getParent(subject) ?? []
         )
   for (const parent of parents) {
     if (!parent.status || isTmuxInnerSubject(parent.subject)) {
@@ -62,7 +67,7 @@ export function combinedAgentStatusEntries(
         : source.canonicalIdentity(subjectKey)
     rows.push({
       entry: agentIdentity ? { ...entry, agentIdentity } : entry,
-      order: source.canonicalStatus.listingOrder.get(subjectKey) ?? UNORDERED_STATUS_ROW
+      order: source.canonicalListingOrder.get(subjectKey) ?? UNORDERED_STATUS_ROW
     })
   }
   return rows.sort((a, b) => a.order - b.order).map(({ entry }) => entry)

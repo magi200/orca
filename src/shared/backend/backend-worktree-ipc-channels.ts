@@ -84,8 +84,7 @@ export const CATALOG_BROADCASTS = [
   'worktrees:unreadChanged',
   'worktrees:branchAutoRenameAttempt',
   'createWorktree:progress',
-  'workspaceCleanup:runFinished',
-  'workspaceCleanup:codexHistorySizeChanged'
+  'workspaceCleanup:runFinished'
 ] as const
 
 export const REPO_CATALOG_IPC_INVOKE_CHANNELS = (

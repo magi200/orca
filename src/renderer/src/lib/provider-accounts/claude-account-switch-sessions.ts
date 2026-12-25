@@ -1,7 +1,10 @@
 import { useAppStore } from '@/store/index'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { ClaudeHostRunningSessionsMove } from '../../../../shared/agent-accounts/managed-account-types'
+import type {
+  ClaudeAccountSelectResult,
+  ClaudeHostRunningSessionsMove
+} from '../../../../shared/agent-accounts/managed-account-types'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { claudeAccountSwitchCopy } from './account-switch-copy'
 import {
@@ -13,10 +16,7 @@ import {
   warnUncheckedSessions
 } from './claude-account-switch-toasts'
 import { getClaudeAccountLabel } from './claude-account-label'
-import {
-  applySmartSwitchSessions,
-  restartSessionsWithoutUnsentText
-} from './account-switch-smart-sessions'
+import { applySmartSwitchSessions } from './account-switch-smart-sessions'
 import {
   claudeAccountSwitchPromptStore,
   queueClaudeRestarts,
@@ -75,9 +75,6 @@ export async function handleRunningClaudeSessionsAfterSwitch(args: {
   after: ClaudeAccountSnapshot
   /** Switched from a phone or the CLI, where no one can answer a dialog on this computer. */
   madeElsewhere?: true
-  /** With `madeElsewhere`: the terminals that may have unsent text, and when main read them. */
-  unsentPtyIds?: readonly string[]
-  promptsReadAt?: number
   /** What a server did with its own running sessions; absent from older servers. */
   hostMove?: ClaudeHostRunningSessionsMove
 }): Promise<'show-confirmation' | 'handled'> {
@@ -96,7 +93,7 @@ export async function handleRunningClaudeSessionsAfterSwitch(args: {
           return undefined
         }
         // Answers the Ask the server left open; it does nothing once a later switch has replaced it.
-        const reply = await callRuntimeRpc(
+        const reply = await callRuntimeRpc<ClaudeAccountSelectResult>(
           owner,
           'accounts.selectClaude',
           {
@@ -239,33 +236,24 @@ export async function handleRunningClaudeSessionsAfterSwitch(args: {
   }
   const listed = sessions.elsewhere.length + sessions.cantMove.length
   const review = listed > 0 ? () => openReview() : undefined
-  if (policy === 'restart' && !args.madeElsewhere) {
+  if (policy === 'restart') {
     queueClaudeRestarts(sessions.onAccount.map((candidate) => candidate.ptyId))
     const restarting = sessions.onAccount.length + (hostMove?.restarting ?? 0)
     // The host's terminals have no rows here, so Review lists only this window's.
     announceRestart(restarting, nextAccountLabel, listed + (hostMove?.notMoved ?? 0), review)
     return 'handled'
   }
-  const move = {
+  applySmartSwitchSessions({
     copy: claudeAccountSwitchCopy(),
     sessions: sessions.onAccount,
-    ...labels,
+    nextAccountLabel,
     extraRestarting: hostMove?.restarting ?? 0,
     otherNotMoved: listed + (hostMove?.notMoved ?? 0),
     review,
     toastId: HELD_TOAST_ID,
     isCurrent: () => generation === switchGeneration,
     queueRestarts: queueClaudeRestarts
-  }
-  if (args.madeElsewhere) {
-    restartSessionsWithoutUnsentText({
-      ...move,
-      unsentPtyIds: args.unsentPtyIds ?? [],
-      promptsReadAt: args.promptsReadAt
-    })
-  } else {
-    applySmartSwitchSessions(move)
-  }
+  })
   if (hostMove?.canRestart) {
     announceHostMove(hostMove, before, after, restartUnheld, toastId)
   }

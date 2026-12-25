@@ -1,11 +1,7 @@
 import { hasUnsentBrowserNotes } from '@/store/slices/browser/annotations/browser-page-annotation'
 import { isLocalSessionTabCloseOwned } from '@/runtime/web-session-tabs-sync/closing/local-session-tab-close-owner'
+import { closeMobileSessionTabInStore } from '@/runtime/web-session-tabs-sync/closing/mobile-session-tab-close'
 import {
-  checkUnsavedTextOfSessionTab,
-  closeMobileSessionTabInStore
-} from '@/runtime/web-session-tabs-sync/closing/mobile-session-tab-close'
-import {
-  EDITOR_TAB_UNSAVED_DRAFT_ERROR,
   SESSION_TAB_CLOSE_CANCELED_ERROR,
   SESSION_TAB_CLOSE_FAILED_ERROR,
   SESSION_TAB_NOT_FOUND_ERROR,
@@ -56,7 +52,7 @@ export function registerSessionTabIpcBridge(unsubs: (() => void)[]): void {
   )
 
   unsubs.push(
-    window.api.ui.onSessionTabCloseRequest(({ requestId, tabId, worktreeId, expiresAt, force }) => {
+    window.api.ui.onSessionTabCloseRequest(({ requestId, tabId, worktreeId, expiresAt }) => {
       const localTabId = resolveWindowTabIdForHostTab(worktreeId, tabId)
       const store = useAppStore.getState()
       const browserTarget = resolveBrowserSessionTabTarget(store, worktreeId, localTabId)
@@ -112,25 +108,13 @@ export function registerSessionTabIpcBridge(unsubs: (() => void)[]): void {
         return
       }
       const visibleId = browserTarget?.workspaceId ?? localTabId
-      const closeUnlessPinned = (): void => {
-        cancelConfirmation = guardPinnedTabClose({
-          isPinned: isUnifiedTabPinned(store, worktreeId, visibleId),
-          tabLabel: resolvePinnedTabLabel(store, worktreeId, visibleId),
-          onClose: closeAndRespond,
-          onCancel: () => respond(SESSION_TAB_CLOSE_CANCELED_ERROR),
-          unsentNotes: browserTarget
-            ? hasUnsentBrowserNotes(store, browserTarget.workspaceId)
-            : false
-        })
-      }
-      if (browserTarget || force) {
-        closeUnlessPinned()
-        return
-      }
-      // Whoever asked may be away from this window, so its Save dialog could wait unseen.
-      checkUnsavedTextOfSessionTab(localTabId, (holdsUnsavedText) =>
-        holdsUnsavedText ? respond(EDITOR_TAB_UNSAVED_DRAFT_ERROR) : closeUnlessPinned()
-      )
+      cancelConfirmation = guardPinnedTabClose({
+        isPinned: isUnifiedTabPinned(store, worktreeId, visibleId),
+        tabLabel: resolvePinnedTabLabel(store, worktreeId, visibleId),
+        onClose: closeAndRespond,
+        onCancel: () => respond(SESSION_TAB_CLOSE_CANCELED_ERROR),
+        unsentNotes: browserTarget ? hasUnsentBrowserNotes(store, browserTarget.workspaceId) : false
+      })
     })
   )
 

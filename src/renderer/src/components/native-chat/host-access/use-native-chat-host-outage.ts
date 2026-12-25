@@ -7,10 +7,6 @@ import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/e
 import { runtimeHostContactFromSnapshot } from '../../../../../shared/remote-runtime/host-status/runtime-host-contact'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
-import {
-  isRemovedRelayedWslHost,
-  subscribeRelayedWslHosts
-} from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 import { NativeChatHostOutageContext } from './native-chat-host-outage-owner'
@@ -49,9 +45,6 @@ export function useNativeChatHostOutage(
     const wsl = environmentId === null ? undefined : wslHostStatuses[environmentId]
     return wsl?.state === 'distro-stopped' ? wsl.distro : null
   })
-  // Its status goes with it, which alone reads as a host still being checked.
-  const readRemoved = useCallback(() => isRemovedRelayedWslHost(environmentId), [environmentId])
-  const removed = useSyncExternalStore(subscribeRelayedWslHosts, readRemoved, readRemoved)
   const hostLabel = useAppStore((s) =>
     environmentId === null
       ? null
@@ -73,7 +66,7 @@ export function useNativeChatHostOutage(
   const read = useCallback(() => readNativeChatHostOutage(environmentId), [environmentId])
   const earned = useSyncExternalStore(subscribe, read, read)
   const earnedHere = earned?.environmentId === environmentId ? earned.kind : null
-  const shown = removed || kind === 'offline' ? 'offline' : kind === null ? null : earnedHere
+  const shown = kind === 'offline' ? 'offline' : kind === null ? null : earnedHere
   return useMemo(() => {
     if (environmentId === null) {
       return null
@@ -84,11 +77,6 @@ export function useNativeChatHostOutage(
     }
     return shown === null || hostLabel === null
       ? null
-      : {
-          kind: shown,
-          environmentId,
-          hostLabel,
-          canReconnect: shown === 'offline' && !refused && !removed
-        }
-  }, [environmentId, hostLabel, refused, removed, shown, stoppedDistro])
+      : { kind: shown, environmentId, hostLabel, canReconnect: shown === 'offline' && !refused }
+  }, [environmentId, hostLabel, refused, shown, stoppedDistro])
 }

@@ -11,7 +11,6 @@ import type {
   HelperStopOutcome,
   WorkerStopReceipt
 } from '../../../../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { stopSingleWorker, type StopMutation } from './stop/single-worker-stop'
 import { settleRestartCutStart } from '../../../../orchestration/workers/turn-stops/awaiting-worker-start-report'
 import { closeStoppedWorkerTerminals } from './release/worker-bound-terminal-close'
@@ -36,12 +35,8 @@ export function stopWorkerAndHelpers(
 ): Promise<WorkerStopReceipt> {
   return dedupeWorkerStop(runtime, dispatchId, async () => {
     const stopped = await stopSingleWorker(runtime, dispatchId, mutation)
-    const db = runtime.getOrchestrationDb()
-    // An unproven stop whose process is gone ends its worker as abandoned.
-    const ended =
-      stopped.state === 'stopped' || db.getWorkerDispatch(dispatchId)?.state === 'abandoned'
-    if (ended && !stopped.alreadySettled) {
-      await closeStoppedWorkerTerminals(runtime, db, dispatchId)
+    if (stopped.state === 'stopped' && !stopped.alreadySettled) {
+      await closeStoppedWorkerTerminals(runtime, runtime.getOrchestrationDb(), dispatchId)
     }
     return withStoppedHelpers(runtime, dispatchId, mutation, stopped)
   })
@@ -109,7 +104,7 @@ async function stopHelpers(
             ...listUnderKeptOpen(db, dispatchId, dispatchId)
           ]
         }
-        const lastError = errorMessage(error)
+        const lastError = error instanceof Error ? error.message : String(error)
         return [
           { ...helper, outcome: 'unconfirmed', state, lastError },
           ...(await stopHelpers(runtime, dispatchId, mutation))

@@ -5,8 +5,7 @@ import {
   parseRoutableExecutionHostId,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
-import type { RpcMethodName } from '../../../shared/rpc-contract/rpc-params-catalog.generated'
-import { botHostKey } from '../../../shared/bots/hosts/bot-host-key'
+import { botHostKey } from '../../../shared/bots/bot-host-key'
 import type { RuntimeClientTarget } from '../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { readLiveBotHostIds } from './bot-catalog-snapshot'
@@ -70,7 +69,7 @@ export function botTarget(bot: BotOnHost): RuntimeClientTarget {
 /** A runtime call about one bot, on the host that runs it. */
 export function callBotRpc<TResult>(
   bot: BotOnHost,
-  method: RpcMethodName,
+  method: string,
   ...rest: [params?: unknown, options?: Parameters<typeof callRuntimeRpc>[3]]
 ): Promise<TResult> {
   return callRuntimeRpc<TResult>(botTarget(bot), method, ...rest)

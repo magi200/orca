@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store'
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import type { PortForwardEntry } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
@@ -12,7 +11,7 @@ import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import {
   sshWorkspaceBrowserRouteKey,
   verifiedPartitionByRoute
-} from '@/store/slices/browser/profiles/ssh-workspace-browser-verified-routes'
+} from './ssh-workspace-browser-verified-routes'
 import { appStoreActions } from '@/store/actions'
 
 export type SshWorkspaceBrowserRouteErrorKind = 'forwarding-blocked' | 'ssh-unavailable' | 'unknown'
@@ -78,9 +77,7 @@ export function useSshWorkspaceBrowserRoute(
   tryWithoutProbe: () => void
   browseFromThisDevice: () => void
 } {
-  const executionHostId = useAppStoreFields(workspaceOwnerKeys, (s) =>
-    getExecutionHostIdForWorktree(s, worktreeId)
-  )
+  const executionHostId = useAppStore((s) => getExecutionHostIdForWorktree(s, worktreeId))
   const browserSshWorkspaceRoutingEnabled = useAppStoreKey(
     'settings',
     (settings) => settings?.browserSshWorkspaceRoutingEnabled

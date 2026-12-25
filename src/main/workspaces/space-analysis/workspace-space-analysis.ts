@@ -17,7 +17,6 @@ import {
   type WorkspaceSpaceAnalyzeOptions,
   type WorkspaceSpaceScanLimiters
 } from './workspace-space-repo-scan'
-import { withoutWslMovedRepos } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 
 const REPO_SCAN_CONCURRENCY = 2
 const LOCAL_WORKTREE_SCAN_CONCURRENCY = 1
@@ -98,7 +97,7 @@ export async function analyzeWorkspaceSpace(
 ): Promise<WorkspaceSpaceAnalysis> {
   throwIfWorkspaceSpaceScanAborted(options.signal)
   const scannedAt = Date.now()
-  const allRepos = withoutWslMovedRepos(store.getRepos())
+  const allRepos = store.getRepos()
   const reposToScan = options.hostOwnedOnly ? allRepos.filter(isRepoOnCatalogHost) : allRepos
   const progress: WorkspaceSpaceScanProgress = {
     scanId: options.scanId ?? String(scannedAt),

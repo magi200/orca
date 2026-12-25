@@ -1,4 +1,3 @@
-import type { RpcResultByMethod } from '../../../../shared/rpc-contract/rpc-result-by-method'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { GhAccountBinding } from '../../../../shared/github/accounts/account-binding'
@@ -25,7 +24,7 @@ export function addIssueCommentForRepo(args: {
 }): Promise<Awaited<ReturnType<typeof window.api.gh.addIssueComment>>> {
   const runtimeHost = getGitHubSourceRuntimeHost(args.sourceContext)
   if (runtimeHost) {
-    return callRuntimeRpc<RpcResultByMethod['github.addIssueComment']>(
+    return callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.addIssueComment>>>(
       { kind: 'environment', environmentId: runtimeHost.environmentId },
       'github.addIssueComment',
       {
@@ -77,7 +76,7 @@ export function addPRReviewCommentForRepo(args: {
 }): Promise<Awaited<ReturnType<typeof window.api.gh.addPRReviewComment>>> {
   const runtimeHost = getGitHubSourceRuntimeHost(args.sourceContext)
   if (runtimeHost) {
-    return callRuntimeRpc<RpcResultByMethod['github.addPRReviewComment']>(
+    return callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.addPRReviewComment>>>(
       { kind: 'environment', environmentId: runtimeHost.environmentId },
       'github.addPRReviewComment',
       {
@@ -135,7 +134,7 @@ export function addPRReviewCommentReplyForRepo(args: {
 }): Promise<Awaited<ReturnType<typeof window.api.gh.addPRReviewCommentReply>>> {
   const runtimeHost = getGitHubSourceRuntimeHost(args.sourceContext)
   if (runtimeHost) {
-    return callRuntimeRpc<RpcResultByMethod['github.addPRReviewCommentReply']>(
+    return callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.addPRReviewCommentReply>>>(
       { kind: 'environment', environmentId: runtimeHost.environmentId },
       'github.addPRReviewCommentReply',
       {
@@ -228,7 +227,7 @@ export function setPRFileViewedForRepo(args: {
       path: args.path,
       viewed: args.viewed
     }
-    return callRuntimeRpc(target, 'github.setPRFileViewed', params, {
+    return callRuntimeRpc<boolean>(target, 'github.setPRFileViewed', params, {
       timeoutMs: 30_000,
       ...(expectedGhAccount !== undefined
         ? {

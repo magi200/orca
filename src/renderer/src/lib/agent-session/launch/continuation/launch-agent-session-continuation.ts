@@ -27,7 +27,7 @@ import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-def
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
 import { workspaceNavigationToastAction } from '@/lib/workspace/activation/workspace-navigation-toast-action'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
-import { botOfHomeWorkspace } from '../../../../../../shared/bots/workspaces/bot-homes'
+import { botOfHomeWorkspace } from '../../../../../../shared/bots/bot-homes'
 import { readHostBots } from '@/lib/bot-catalog-snapshot'
 import { callBotRpc } from '@/lib/bot-hosts'
 import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
@@ -274,7 +274,7 @@ function notifyDeliveryUnconfirmed(agentLabel: string, prompt: string): void {
   toast.warning(
     translate(
       'components.agentSessionContinuation.deliveryUnconfirmed',
-      'OrcaVIP could not confirm {{agent}} received the session context. Check the new session, and paste it yourself if its input is empty.',
+      'Orca could not confirm {{agent}} received the session context. Check the new session, and paste it yourself if its input is empty.',
       { agent: agentLabel }
     ),
     copyPromptToastAction(prompt)

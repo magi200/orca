@@ -3,8 +3,8 @@
 import {
   BOT_OFFER_DISMISS_ANSWER,
   BotOfferAnswerParams
-} from '../../../../shared/bots/requests/bot-offer-answers'
-import { SHARE_BY_BOT } from '../../../../shared/bots/sharing/bot-share-rpc-methods'
+} from '../../../../shared/bots/bot-offer-answers'
+import { SHARE_BY_BOT } from '../../../../shared/bots/bot-share-rpc-methods'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import type { OrcaRuntimeService } from '../../orca-runtime'
@@ -53,7 +53,7 @@ export const BOT_OFFER_ANSWER_METHOD = defineMethod({
   share: SHARE_BY_BOT,
   params: BotOfferAnswerParams,
   handler: async ({ botId, sessionId, text }, context) => {
-    ownerOnly(context, 'Only your owner answers offer cards, in OrcaVIP.')
+    ownerOnly(context, 'Only your owner answers offer cards, in Orca.')
     if (context.callerScope?.kind === 'bot-share') {
       if (text !== BOT_OFFER_DISMISS_ANSWER) {
         throw new InvalidArgumentError('Only the owner can accept offer cards.')

@@ -13,6 +13,7 @@ type WorktreeRefreshActions = Pick<
   | 'fetchAllWorktrees'
   | 'awaitOwnerWorktreeVisibilityDefaultsHydration'
   | 'fetchReposForAllHosts'
+  | 'fetchProjectGroupsForAllHosts'
   | 'fetchFolderWorkspacesForAllHosts'
   | 'pruneLastVisitedTimestamps'
   | 'fetchWorktreeLineage'
@@ -64,9 +65,12 @@ export async function refreshStartupWorktrees(
           onHostLoaded: (hostId) => (hostId === 'local' ? localRefresh : refreshHost(hostId))
         })
       ),
-      timeRendererStartupStep('workspace-catalog-refresh', () =>
-        actions.fetchFolderWorkspacesForAllHosts({ withGroups: true })
-      ),
+      timeRendererStartupStep('workspace-catalog-refresh', async () => {
+        await actions.fetchProjectGroupsForAllHosts()
+        if (!isCancelled()) {
+          await actions.fetchFolderWorkspacesForAllHosts()
+        }
+      }),
       localRefresh
     ])
     for (const outcome of outcomes) {
@@ -89,7 +93,9 @@ export async function refreshStartupWorktrees(
     // A paired machine that vouches for its WSL hosts only after this load lists them then.
     watchRelayVouchingMachines(() => {
       void actions.fetchReposForAllHosts()
-      void actions.fetchFolderWorkspacesForAllHosts({ withGroups: true })
+      void actions
+        .fetchProjectGroupsForAllHosts()
+        .then(() => actions.fetchFolderWorkspacesForAllHosts())
     })
     // Lineage decorates rows; it must not keep discovery feedback pending.
     // One lineage list per store: the focused store's full list, every other store's cross-machine links.

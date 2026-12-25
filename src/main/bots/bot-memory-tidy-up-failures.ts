@@ -1,6 +1,6 @@
 // When a nightly memory tidy-up's failures turn it off, and which reach the owner: only runs since
 // the owner last turned it on count, so an old streak never ends a new one.
-import { botTidyUp } from '../../shared/bots/soul-memory/bot-tidy-up'
+import { botTidyUp } from '../../shared/bots/bot-tidy-up'
 import type { Bot } from '../../shared/bot-types'
 import {
   failedLooksInARow,
@@ -23,7 +23,7 @@ export function tidyUpFailureLimitReached(
   return failedLooksInARow(tidyUpRunsSinceOn(state, bot)) >= LOOK_FAILURES_TO_TURN_OFF
 }
 
-/** Whether OrcaVIP, not the owner, turned it off: the error it stopped on, else null. */
+/** Whether Orca, not the owner, turned it off: the error it stopped on, else null. */
 export function tidyUpTurnedOff(state: BotTidyUpState, bot: Pick<Bot, 'tidyUp'>): string | null {
   return !botTidyUp(bot).on && tidyUpFailureLimitReached(state, bot)
     ? (state.runs.at(-1)?.error ?? null)

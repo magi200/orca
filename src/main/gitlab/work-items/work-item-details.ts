@@ -128,7 +128,7 @@ async function fetchIssueDetails(
   const issueRaw = JSON.parse(issueRes.stdout) as GitLabRawIssue
   const item: Omit<GitLabWorkItem, 'repoId'> = (() => {
     const full = mapIssueToWorkItem(issueRaw, projectRef.path, projectRef)
-    // The renderer supplies OrcaVIP repoId; main knows only the repository path.
+    // The renderer supplies Orca repoId; main knows only the repository path.
     const { repoId: _repoId, ...rest } = full
     return rest
   })()
@@ -180,23 +180,26 @@ async function fetchMRDetails(
   })()
   const rawPipeline = mrRaw.head_pipeline ?? mrRaw.pipeline
   const pipelineId = rawPipeline?.id
-  const pipelineJobsRead =
+  const pipelineJobs =
     typeof pipelineId === 'number'
-      ? fetchPipelineJobs(repoPath, projectRef, pipelineId, connectionId, localGitOptions).catch(
-          (error: unknown) => {
-            // A partial job list must fail the read so Checks and the dialog keep what they showed.
-            if (error instanceof GitLabIncompletePaginationError) {
-              throw error
-            }
-            return []
+      ? await fetchPipelineJobs(
+          repoPath,
+          projectRef,
+          pipelineId,
+          connectionId,
+          localGitOptions
+        ).catch((error: unknown) => {
+          // A partial job list must fail the read so Checks and the dialog keep what they showed.
+          if (error instanceof GitLabIncompletePaginationError) {
+            throw error
           }
-        )
+          return []
+        })
       : undefined
   // Checks needs pipeline/discussion data without the dialog's optional review enrichment.
   const includeReviewDetails = options.includeReviewDetails !== false
   // A failed file read leaves files unset so it never poses as an MR with no changed files.
-  const [pipelineJobs, reviewers, approvalState, files] = await Promise.all([
-    pipelineJobsRead,
+  const [reviewers, approvalState, files] = await Promise.all([
     includeReviewDetails
       ? fetchMRReviewers(repoPath, projectRef, iid, connectionId, localGitOptions).catch(() =>
           (mrRaw.reviewers ?? []).map(mapGitLabUser).filter((u): u is GitLabAssignableUser => !!u)

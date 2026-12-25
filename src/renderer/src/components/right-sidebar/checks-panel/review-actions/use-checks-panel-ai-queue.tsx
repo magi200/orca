@@ -17,7 +17,6 @@ import {
 } from '../../../../../../shared/source-control/review-comments/pr-comments-resolution-prompt'
 import { parseGitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
 import type { PRCommentGroup } from '../../../../../../shared/source-control/review-comments/pr-comment-groups'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { useTranslate } from '@/i18n/use-translate'
 
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
@@ -153,7 +152,6 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
       prompt: buildResolvePullRequestConflictsPrompt({
         reviewKind: activeConflictReview.provider === 'gitlab' ? 'MR' : 'PR',
         baseRef: activeConflictReview.conflictSummary?.baseRef,
-        baseRemote: activeConflictReview.conflictSummary?.baseRemote,
         entries: conflictFiles.map((path) => ({ path })),
         worktreePath: activeWorktreePath ?? null
       }),
@@ -188,7 +186,7 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
     try {
       ownerHostId = forgeOwnerHostIdForWorkspace(repo, activeWorktree)
     } catch (err) {
-      toast.error(errorMessage(err))
+      toast.error(err instanceof Error ? err.message : String(err))
       return
     }
     // Why: pr.prRepo can be missing while comments are still visible; fall back to the PR URL.
@@ -266,7 +264,7 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
         (githubResolveTarget || gitlabTarget) && selectedGroups.some(isResolvablePRCommentGroup)
           ? t(
               'auto.components.right.sidebar.ChecksPanel.5c1e8f0a7d',
-              'Review the prompt before starting an agent. After the prompt is delivered, OrcaVIP resolves the selected host threads.'
+              'Review the prompt before starting an agent. After the prompt is delivered, Orca resolves the selected host threads.'
             )
           : t(
               'auto.components.right.sidebar.ChecksPanel.abf59262fb',

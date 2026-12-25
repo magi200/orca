@@ -16,3 +16,5 @@ export const BotWorkForget = lazyZodSchema(() =>
     callerSessionId: requiredString('Run this from the conversation whose work to forget.')
   })
 )
+
+export type BotWorkListParams = z.infer<typeof BotWorkList>

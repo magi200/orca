@@ -1,4 +1,4 @@
-import { closeStartupQueryAuthorityForPty } from '../../../providers/pty/registry'
+import { closeStartupQueryAuthorityForPty } from '../provider/registry'
 import { mainDeliveryBreadcrumbs } from './debug'
 import { toDroppedOutputSentinel } from './pending'
 import {

@@ -161,7 +161,6 @@ export function useNativeChatQuestionAttachments({
 
   const pendingChips = useMemo<NativeChatPendingAttachmentChips>(
     () => ({
-      has: (id) => itemsRef.current.some((item) => item.id === id),
       begin: (_previewUrl, pendingName) => begin(pendingName ?? pastedImageName()),
       resolve: (id, path, connectionId) => update(id, path, connectionId),
       drop: (id) => update(id, null),

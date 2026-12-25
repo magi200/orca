@@ -8,7 +8,6 @@ import {
   providerDiagnostic,
   withProviderDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
-import { errorMessage } from '../../../shared/errors/error-message'
 import * as appControls from './claude-agent-sdk-mcp-app-controls'
 
 export class ClaudeControlRequestError extends Error {
@@ -101,7 +100,7 @@ export function claudeQuerySessionRenamer(
 
 export type ClaudeControlOptions = { timeoutMs?: number }
 
-// OrcaVIP owns the deadline; null disables it. Query closure remains a transport failure.
+// Orca owns the deadline; null disables it. Query closure remains a transport failure.
 export function runClaudeControl<T>(
   subtype: string,
   run: () => Promise<T>,
@@ -111,7 +110,7 @@ export function runClaudeControl<T>(
   const request = Promise.resolve()
     .then(run)
     .catch((error: unknown) => {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       if (
         error instanceof ClaudeControlRequestError ||
         error instanceof ClaudeControlRequestTimeoutError ||
@@ -258,7 +257,11 @@ export type ClaudeControlSurface = {
   setPromptSuggestionsPaused?: (paused: boolean, options?: ClaudeControlOptions) => Promise<void>
 }
 
-type InterruptingQuery = Pick<ClaudeControlSurface, 'interrupt'>
+type InterruptingQuery = {
+  interrupt: (options?: {
+    cancelQueued?: boolean
+  }) => Promise<SDKControlInterruptResponse | undefined>
+}
 
 export function createClaudeControlSurface(query: ClaudeControlQuery): ClaudeControlSurface {
   const run: RunControl = (subtype, invoke, timeoutMs = CLAUDE_DEFAULT_REQUEST_TIMEOUT_MS) => {

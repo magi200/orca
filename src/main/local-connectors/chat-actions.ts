@@ -3,7 +3,7 @@ import type { Bot } from '../../shared/bot-types'
 import type {
   BotConnectorWorkspace,
   LocalChatConnectorState
-} from '../../shared/bots/connectors/bot-connectors-view'
+} from '../../shared/bots/bot-connectors-view'
 import type {
   ConnectorActionArgs,
   ConnectorActionResponse,
@@ -27,7 +27,7 @@ export type LocalActionContext = {
 
 export type LocalChatActions = {
   readonly source: LocalConnectorSource
-  /** Workspaces/accounts connected for this bot without calling OrcaVIP Cloud. */
+  /** Workspaces/accounts connected for this bot without calling Orca Cloud. */
   places(bot: Bot, runtime: LocalChatActionRuntime): Promise<BotConnectorWorkspace[]>
   /** Live capability summary intersecting implemented handlers and this bot's live grants. */
   capabilities(bot: Bot, runtime: LocalChatActionRuntime): Promise<LocalChatConnectorState | null>

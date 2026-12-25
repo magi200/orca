@@ -1,5 +1,5 @@
-import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import type { TerminalModelWait } from '../../../agent-hooks/server/terminal-model-waits'
+import { RuntimeReplacedPaneStop } from './replaced-pane-stop'
+import type { TerminalModelWait } from '../../../agent-hooks/server/server-model-wait'
 import {
   claudeCompactingOnScreen,
   claudeReplyScreen,
@@ -17,42 +17,30 @@ import {
 } from '../../orchestration/workers/turn-stops/worker-model-wait-stalls'
 import {
   workerTurnStopDispatchId,
-  type WorkerTurnStopDispatch,
-  type WorkerTurnStopReportDeps
+  type WorkerTurnStopDispatch
 } from '../../orchestration/workers/turn-stops/worker-turn-stop-report'
 
 // Claude draws a streaming reply a line at a time: a slow stream (rig: about 3 tokens a second)
 // drew no new line within 4 s, so the second look waits long enough for one.
 const SCREEN_RECHECK_MS = 20_000
 
-export type TerminalWorkerModelWaitHost = {
-  getDb(): OrchestrationDb | null
-  getTerminalHandleForPaneKey(paneKey: string): string | null
-  resolvePtyId(handle: string): string | null | undefined
-  readLogicalScreenLines(ptyId: string): readonly string[] | null
-  reportDeps: WorkerTurnStopReportDeps
-}
-
 /** A terminal Claude worker whose hooks went quiet in model time: its screen says whether a reply is
- *  still arriving. */
-export class TerminalWorkerModelWait {
-  private readonly stallScreenBaselines = new Map<string, string>()
+ *  still arriving. True keeps the stopwatch running. */
+export abstract class RuntimeTerminalWorkerModelWait extends RuntimeReplacedPaneStop {
+  private stallScreenBaselines?: Map<string, string>
 
-  constructor(private readonly host: TerminalWorkerModelWaitHost) {}
-
-  /** True keeps the stopwatch running. */
-  async observe(paneKey: string, wait: TerminalModelWait): Promise<boolean> {
-    const handle = this.host.getTerminalHandleForPaneKey(paneKey)
-    const ptyId = handle ? this.host.resolvePtyId(handle) : undefined
+  async observeWorkerModelWait(paneKey: string, wait: TerminalModelWait): Promise<boolean> {
+    const handle = this.getTerminalHandleForPaneKey(paneKey)
+    const ptyId = handle ? this.resolveLeafForHandle(handle)?.ptyId : undefined
     if (!handle || !ptyId || !this.modelWaitTarget(handle, paneKey)) {
       return false
     }
     // Streaming only if both looks saw the reply grow: one redraw (Claude restarting a stalled
     // request redraws its status) changes the screen once, a reply keeps changing it.
-    const looks: (readonly string[] | null)[] = [this.host.readLogicalScreenLines(ptyId)]
+    const looks: (readonly string[] | null)[] = [this.readLiveTerminalLogicalScreenLines(ptyId)]
     for (let look = 1; look < 3; look++) {
       await new Promise((resolve) => setTimeout(resolve, SCREEN_RECHECK_MS))
-      looks.push(this.host.readLogicalScreenLines(ptyId))
+      looks.push(this.readLiveTerminalLogicalScreenLines(ptyId))
     }
     const [first, middle, after] = looks
     // An unreadable screen (a pending hydration) proves nothing either way: look again next time.
@@ -80,7 +68,7 @@ export class TerminalWorkerModelWait {
       return true
     }
     const currentDispatchId = workerTurnStopDispatchId(currentTarget)
-    const baseline = this.stallScreenBaselines.get(currentDispatchId)
+    const baseline = this.stallScreenBaselines?.get(currentDispatchId)
     if (
       baseline !== undefined &&
       readWorkerModelWaitStall(currentDispatchId) !== undefined &&
@@ -119,7 +107,7 @@ export class TerminalWorkerModelWait {
     const target = this.modelWaitTarget(handle, paneKey)
     if (target) {
       const dispatchId = workerTurnStopDispatchId(target)
-      this.stallScreenBaselines.delete(dispatchId)
+      this.stallScreenBaselines?.delete(dispatchId)
       clearWorkerModelWaitStall(dispatchId)
     }
   }
@@ -133,7 +121,7 @@ export class TerminalWorkerModelWait {
     screenBaseline: string
   ): void {
     // Re-read: the Dispatch may have settled while the screen and transcript were read.
-    const db = this.host.getDb()
+    const db = this._orchestrationDb
     if (!db) {
       return
     }
@@ -151,7 +139,7 @@ export class TerminalWorkerModelWait {
         ...(recordStall
           ? {
               onStallRecorded: (clear: () => void) => {
-                const baselines = this.stallScreenBaselines
+                const baselines = (this.stallScreenBaselines ??= new Map())
                 baselines.set(dispatchId, screenBaseline)
                 wait.onCleared?.(() => {
                   if (baselines.get(dispatchId) === screenBaseline) {
@@ -163,13 +151,13 @@ export class TerminalWorkerModelWait {
             }
           : {})
       },
-      this.host.reportDeps
+      this.workerTurnStopReportDeps
     )
   }
 
   /** The pane's open Dispatch, local or at its Run home; a start still deciding reports itself. */
   private modelWaitTarget(handle: string, paneKey: string): WorkerTurnStopDispatch | null {
-    const db = this.host.getDb()
+    const db = this._orchestrationDb
     const dispatch = db?.getActiveDispatchForTerminal(handle, paneKey)
     if (db && dispatch) {
       const state = db.getWorkerDispatch(dispatch.id)?.state

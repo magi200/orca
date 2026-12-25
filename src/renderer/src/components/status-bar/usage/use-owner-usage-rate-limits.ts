@@ -1,4 +1,3 @@
-import type { RpcResultByMethod } from '../../../../../shared/rpc-contract/rpc-result-by-method'
 import { visibleAccountHostId } from '@/lib/workspace/ownership/visible-account-surface'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
@@ -57,7 +56,7 @@ async function requestRemoteAccountsRefresh(
   explicitProvider?: ExplicitUsageRefreshProvider
 ): Promise<ProviderAccountsSnapshot> {
   const send = (provider?: ExplicitUsageRefreshProvider) =>
-    callRuntimeRpc<RpcResultByMethod['accounts.list']>(
+    callRuntimeRpc<ProviderAccountsSnapshot>(
       { kind: 'environment', environmentId: ownerId },
       'accounts.list',
       {
@@ -82,7 +81,7 @@ async function requestRemoteAccountsRefresh(
   }
 }
 
-/** A remote host (SSH-managed server or paired OrcaVIP) that owns the shown usage. */
+/** A remote host (SSH-managed server or paired Orca) that owns the shown usage. */
 export type RemoteUsageOwner = {
   environmentId: string | null
   /** Set when this desktop stands in for a WSL host's distro, whose accounts it manages. */

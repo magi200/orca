@@ -33,14 +33,13 @@ export function readClaudeCatalogObservation(
   const fastModeSupport = claudeFastModeSupport(models)
   const usesKeychain =
     process.platform === 'darwin' && !CLAUDE_AUTH_ENV_VARS.some((key) => env[key])
-  const accountKnown =
-    record(record(replies.get('orca-signin-discovery'))?.account) !== null &&
-    record(record(settings)?.effective) !== null
   return {
     models: wireClaudeModels(models),
     origin: 'probe',
-    complete: isCompleteClaudeModelListing(listing) && configured !== undefined && accountKnown,
-    accountKnown,
+    complete: isCompleteClaudeModelListing(listing) && configured !== undefined,
+    accountKnown:
+      record(record(replies.get('orca-signin-discovery'))?.account) !== null &&
+      record(record(settings)?.effective) !== null,
     ...(usesKeychain ? { canPersistVerification: false } : {}),
     ...(fastModeSupport ? { fastModeSupport } : {}),
     ...(configured ? { configured } : {}),

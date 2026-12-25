@@ -10,7 +10,6 @@ export type JournalSendAdmission = {
   fromPerson: boolean
   fromAgent: boolean
   steerIntoTurnItemId?: string
-  steerWithRunningTurnOptions?: true
   deliveryMode: 'queue' | 'steer'
   queueOnly?: true
   continuationOfTurnItemId?: string

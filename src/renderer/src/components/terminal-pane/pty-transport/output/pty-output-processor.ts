@@ -41,6 +41,7 @@ export type PtyOutputProcessorOptions = Pick<
 export type ProcessPtyOutputOptions = {
   replayingBufferedData?: boolean
   suppressAttentionEvents?: boolean
+  clearBeforeReplay?: boolean
   pendingEscapeTailAnsi?: string
   kittyKeyboardFlags?: number
   snapshotSeq?: number
@@ -201,6 +202,7 @@ export function createPtyOutputProcessor({
     const programStatus = scanProgramStatus(data)
     if (options.replayingBufferedData && callbacks.onReplayData) {
       const replayMeta = {
+        ...(options.clearBeforeReplay === false ? { clearBeforeReplay: false } : {}),
         ...(options.pendingEscapeTailAnsi
           ? { pendingEscapeTailAnsi: options.pendingEscapeTailAnsi }
           : {}),
@@ -229,7 +231,7 @@ export function createPtyOutputProcessor({
     } else {
       callbacks.onData?.(data)
     }
-    if (options.replayingBufferedData) {
+    if (options.replayingBufferedData && options.clearBeforeReplay !== false) {
       titleScanTail = ''
     }
     // Why only activity: the execution host owns OSC 7501 rows, their lifetime and hook precedence.
@@ -255,7 +257,9 @@ export function createPtyOutputProcessor({
       sideEffects.pause()
       titleObserver.clearStaleTitleTimer()
     },
+    clearStaleTitleTimer: titleObserver.clearStaleTitleTimer,
     flushPendingSideEffects: sideEffects.flush,
+    resetBellDetector: () => bellDetector.reset(),
     resetAgentStatusCarry: () => {
       processAgentStatusChunk = createAgentStatusOscProcessor()
       scanProgramStatus = createProgramStatusSideEffectScanner()

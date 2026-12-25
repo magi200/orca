@@ -12,8 +12,7 @@ const SESSION_TAB_CLOSE_RESPONSE_GRACE_MS = 5_000
 export async function requestSessionTabCloseFromRenderer(
   mainWindow: BrowserWindow,
   tabId: string,
-  worktreeId: string,
-  options: { force?: boolean } = {}
+  worktreeId: string
 ): Promise<void> {
   const response = await requestRendererReply<SessionTabCloseResponse>(mainWindow, {
     requestChannel: 'ui:sessionTabCloseRequest',
@@ -21,8 +20,7 @@ export async function requestSessionTabCloseFromRenderer(
     payload: {
       tabId,
       worktreeId,
-      expiresAt: Date.now() + SESSION_TAB_CLOSE_CONFIRMATION_MS,
-      ...(options.force ? { force: true } : {})
+      expiresAt: Date.now() + SESSION_TAB_CLOSE_CONFIRMATION_MS
     } satisfies Omit<SessionTabCloseRequest, 'requestId'>,
     timeoutMs: SESSION_TAB_CLOSE_CONFIRMATION_MS + SESSION_TAB_CLOSE_RESPONSE_GRACE_MS,
     timeoutError: SESSION_TAB_CLOSE_TIMEOUT_ERROR

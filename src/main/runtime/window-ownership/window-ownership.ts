@@ -1,5 +1,5 @@
+import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { ItemGoneEvent } from '../../../shared/window-ownership/window-claim-mutations'
-import type { WindowItemRemap } from '../../../shared/window-ownership/window-claim-workspace-migration'
 import type {
   PrunedRestoreClaimsResult,
   RestoredWindowClaimRecord
@@ -9,6 +9,7 @@ import {
   type WindowClaim,
   type WindowOwnershipSnapshot,
   type WindowOwnershipView,
+  type WindowWorkspaceRef,
   type WorkspaceIdentity
 } from '../../../shared/window-ownership/window-claims'
 import type {
@@ -64,10 +65,7 @@ import { WorkspaceTransferLocks } from './workspace-transfer-locks'
 import type { RuntimeRehydrationBarrier } from './runtime-rehydration-barrier'
 import { executeWindowClaim } from './window-ownership-transfer'
 import { executeWindowClaimBatch } from './window-ownership-transfer-batch'
-import {
-  runMigrateLocalWorktreeIds,
-  runRemapWindowItems
-} from './window-ownership-workspace-migration'
+import { runMigrateLocalWorktreeIds } from './window-ownership-workspace-migration'
 import {
   createNoopWindowOwnershipPorts,
   mergeWindowOwnershipPorts
@@ -90,7 +88,7 @@ export class WindowOwnershipService {
     new WorkspaceTransferLocks((locked) => this.ports.windows.sendTransfersChanged?.(locked))
   )
   private readonly reconciler: WindowMembershipReconciler
-  /** Tab windows: pop-out, moves between a workspace's windows, Move back, routing across owners. */
+  /** Tab windows: pop-out, moves between a workspace's windows, Move back, S6/S7 routing (stage 2). */
   readonly groups: WindowGroupOwnership
   readonly runtimeRehydration: RuntimeRehydrationBarrier
 
@@ -146,7 +144,8 @@ export class WindowOwnershipService {
   listWindows = (): WindowOwnershipListResult => buildWindowOwnershipList(this.state, this.ports)
   listMoveDestinations = (item: unknown): WindowMoveDestinationsResult =>
     computeWindowMoveDestinations(this.state, this.ports, item)
-  describeClaimTitle = (claim: WindowClaim): string | null => this.describeClaimsTitle([claim])
+  describeClaimTitle = (claim: WindowClaim): string | null =>
+    describeOwnedClaimsTitle(this.ports, [claim])
   describeClaimsTitle = (claims: readonly WindowClaim[]): string | null =>
     describeOwnedClaimsTitle(this.ports, claims)
   describeWindowTitle = (windowKey: string): string =>
@@ -160,7 +159,8 @@ export class WindowOwnershipService {
     runFocusWindowOrReopenMain(this.ports, windowKey, (deadKey, expectedRendererId) =>
       this.handleWindowRendererGone(deadKey, expectedRendererId)
     )
-  activeWorkspaceOf = (windowKey: string) => this.getWindowView(windowKey).activeWorkspace
+  activeWorkspaceOf = (windowKey: string): WindowWorkspaceRef | null =>
+    windowViewOf(this.state, this.ports, windowKey).activeWorkspace
   getWindowView = (windowKey: string): WindowOwnershipView =>
     windowViewOf(this.state, this.ports, windowKey)
   updateWindowView = (windowKey: string, patch: Partial<WindowOwnershipView>): void => {
@@ -267,8 +267,6 @@ export class WindowOwnershipService {
 
   migrateLocalWorktreeIds = (ids: readonly (readonly [string, string])[] | undefined): boolean =>
     runMigrateLocalWorktreeIds(this.state, this.ports, ids)
-  remapItems = (remap: WindowItemRemap): boolean =>
-    runRemapWindowItems(this.state, this.ports, remap)
 
   dropAllBotClaims = (): Promise<void> =>
     this.state.hasBotClaims()
@@ -282,8 +280,11 @@ export class WindowOwnershipService {
 
   reconcileNewProjectWorkspacesIfDirty = (): boolean =>
     this.reconciler.reconcileNewProjectWorkspacesIfDirty()
-  reconcileCreatedWorktree: WindowMembershipReconciler['reconcileCreatedWorktree'] = (...args) =>
-    this.reconciler.reconcileCreatedWorktree(...args)
+  reconcileCreatedWorktree = (
+    hostId: ExecutionHostId,
+    workspaceKey: string,
+    instanceId?: string
+  ): Promise<void> => this.reconciler.reconcileCreatedWorktree(hostId, workspaceKey, instanceId)
   scheduleMembershipReconcile = (): void => this.reconciler.schedule()
   reconcileMembershipNow = (): Promise<void> => this.reconciler.reconcileNow()
   freezeForQuit = (): void => {

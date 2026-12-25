@@ -32,7 +32,7 @@ const mainWorktree: Worktree = {
 }
 
 function linkedWorktree(name: string): Worktree {
-  const path = `/Users/me/orcavip/workspaces/orca/${name}`
+  const path = `/Users/me/orca/workspaces/orca/${name}`
   return {
     ...mainWorktree,
     id: `orca::${path}`,
@@ -43,12 +43,12 @@ function linkedWorktree(name: string): Worktree {
   }
 }
 
-function dialogFixture(linkedNames: readonly string[], modalData: Record<string, string> = {}) {
+function dialogFixture(linkedNames: readonly string[]) {
   return defineFixture({
     width: 640,
     store: {
       activeModal: 'confirm-remove-folder',
-      modalData: { repoId: repo.id, displayName: repo.displayName, hostId: 'local', ...modalData },
+      modalData: { repoId: repo.id, displayName: repo.displayName, hostId: 'local' },
       repos: [repo],
       worktreesByRepo: { [repo.id]: [mainWorktree, ...linkedNames.map(linkedWorktree)] }
     },
@@ -65,5 +65,3 @@ export const noWorkspaces = dialogFixture([])
 export const oneWorkspace = dialogFixture(['fix-login'])
 
 export const severalWorkspaces = dialogFixture(['fix-login', 'docs-refresh', 'perf-sweep'])
-
-export const alsoOnWslHost = dialogFixture([], { alsoOnWslHost: 'Ubuntu' })

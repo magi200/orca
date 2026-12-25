@@ -18,8 +18,14 @@ export function getWorkerAutoReleaseDescription(t: Translate = translate): strin
 
 export function getWorkerAutoReleaseSearchKeywords(): string[] {
   return searchKeywords([
-    ['auto.components.settings.orchestration.search.741dfc03fa', 'worker'],
-    ['auto.components.settings.OrchestrationPane.workerAutoReleaseKeywordClose', 'close'],
-    ['auto.components.settings.OrchestrationPane.workerAutoReleaseKeywordRelease', 'release']
+    { key: 'auto.components.settings.orchestration.search.741dfc03fa', fallback: 'worker' },
+    {
+      key: 'auto.components.settings.OrchestrationPane.workerAutoReleaseKeywordClose',
+      fallback: 'close'
+    },
+    {
+      key: 'auto.components.settings.OrchestrationPane.workerAutoReleaseKeywordRelease',
+      fallback: 'release'
+    }
   ])
 }

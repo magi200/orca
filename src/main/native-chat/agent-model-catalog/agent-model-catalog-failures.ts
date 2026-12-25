@@ -2,7 +2,6 @@ import type {
   AgentSessionAccountKind,
   AgentSessionUnavailable
 } from '../../../shared/agent-session/failures/agent-session-availability'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { AgentModelCatalogUnavailableError } from './agent-model-catalog-unavailable'
 import { isAgentSessionPreSpawnError } from '../agent-session-wire/providers/structured-agent-session-adapter-errors'
 
@@ -192,7 +191,7 @@ export class AgentModelCatalogFailures {
     }
     this.failures.set(fingerprint, {
       agent,
-      detail: errorMessage(error),
+      detail: error instanceof Error ? error.message : String(error),
       failedAt: this.now(),
       ...(holdMs !== AGENT_MODEL_CATALOG_FAILURE_TTL_MS ? { holdMs } : {}),
       ...(unavailable ? { unavailable } : {})

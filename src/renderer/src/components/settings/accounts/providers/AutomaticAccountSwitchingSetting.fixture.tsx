@@ -138,7 +138,7 @@ function AccountsSwitchFixture({ initialEnabled }: { initialEnabled: boolean }):
         <SettingsSection
           id="accounts"
           title="AI provider accounts"
-          description="Optional. OrcaVIP works with your existing provider logins; add accounts only if you want OrcaVIP to help switch between them."
+          description="Optional. Orca works with your existing provider logins; add accounts only if you want Orca to help switch between them."
           forceVisible
         >
           <SettingsSectionStack
@@ -169,7 +169,7 @@ export const switchOff720 = defineFixture({
 
 export const switchOn720 = defineFixture({
   width: 720,
-  render: () => <AccountsSwitchFixture initialEnabled />
+  render: () => <AccountsSwitchFixture initialEnabled={true} />
 })
 
 export const switchOff1024 = defineFixture({
@@ -179,5 +179,5 @@ export const switchOff1024 = defineFixture({
 
 export const switchOn1024 = defineFixture({
   width: 1024,
-  render: () => <AccountsSwitchFixture initialEnabled />
+  render: () => <AccountsSwitchFixture initialEnabled={true} />
 })

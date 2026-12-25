@@ -5,9 +5,7 @@ import { parseExecutionHostId } from '../../../../../../shared/execution-host/ex
 import { subscribeWslDistroRunning } from '@/runtime/hosts/wsl/wsl-distro-running-signal'
 import { wslStatusRefusals, type WslReadRefusals } from './wsl-status-refusals'
 
-type StatusScheduler = {
-  readonly current: { refreshNow: (options?: { bypassPacing?: boolean }) => void } | null
-}
+type StatusScheduler = { readonly current: { refreshNow: () => void } | null }
 
 /** A status read before the runtime host answered (a relaunch) came back empty; read again once it does. */
 export function useRefreshOnHostContact(
@@ -29,16 +27,15 @@ export function useRefreshOnHostContact(
   }, [environmentId, scheduler, canFetch])
 }
 
-/** Re-reads a status a stopped WSL distro refused once that distro runs (maybe started outside OrcaVIP). */
+/** Re-reads a status a stopped WSL distro refused once that distro runs (maybe started outside Orca). */
 export function useWslStatusRecovery(
   worktreeId: string | null | undefined,
   scheduler: StatusScheduler,
   canFetch: { readonly current: boolean }
 ): void {
-  useWslRefusalRecovery(wslStatusRefusals, worktreeId, (fromRestart) => {
+  useWslRefusalRecovery(wslStatusRefusals, worktreeId, () => {
     if (canFetch.current && isWindowVisible()) {
-      // Backend restart lost its in-memory WSL watch, so bypass unfocused pacing to re-arm it.
-      scheduler.current?.refreshNow(fromRestart ? { bypassPacing: true } : undefined)
+      scheduler.current?.refreshNow()
     }
   })
 }
@@ -47,7 +44,7 @@ export function useWslStatusRecovery(
 export function useWslRefusalRecovery(
   refusals: WslReadRefusals,
   worktreeId: string | null | undefined,
-  reread: (fromRestart?: boolean) => void
+  reread: () => void
 ): void {
   const rereadRef = useRef(reread)
   // Kept current from an effect, not render; the subscription below outlives renders.
@@ -58,11 +55,11 @@ export function useWslRefusalRecovery(
     if (!worktreeId) {
       return
     }
-    const refresh = (fromRestart: boolean): void => rereadRef.current(fromRestart)
+    const refresh = (): void => rereadRef.current()
     // Only the distro that refused this read re-reads it, never every observed worktree.
     const stopListening = subscribeWslDistroRunning((distro) => {
       if (refusals.hear(worktreeId, distro)) {
-        refresh(distro === null)
+        refresh()
       }
     })
     const stopWatching = refusals.watch(worktreeId, refresh)

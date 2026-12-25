@@ -1,8 +1,8 @@
 import { getRepoHostIdentityForParts } from '../../../shared/repository/repo-host-identity'
 import { createRepoRowExecutionHostLookup } from '../../../shared/execution-host/worktree-execution-host-resolution'
-import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
-import type { RuntimeStore } from '../construction/runtime-store-contract'
-import type { RuntimeManagedWorktreeQueries } from './catalog/runtime-managed-worktree-queries'
+import type { RuntimeWorkspaceCatalog } from './catalog/workspace-catalog'
+import type { OrcaRuntimeWithListManagedWorktrees } from './managed-workspace-operations'
+import type { OrcaRuntimeWithTransitionGraphReloadToTerminalState } from '../session-graph/session-graph-authority'
 import {
   getConnectionExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
@@ -11,54 +11,72 @@ import {
 import type { ResolvedWorktree } from './catalog/runtime-worktree-path-identity'
 import { resolveWorktreeHostRouting } from './catalog/worktree-launch-host-repo'
 import { findRuntimeWorkspaceFileOwner } from '../../../shared/file-access/runtime-workspace-file-owner'
+import { RuntimePreallocatedTerminalHandles } from '../terminal/identity/preallocated-terminal-handles'
 import { worktreeMetaIdentityKey } from '../../../shared/worktree/identity'
 
-export type FileTargetRequest =
+type FileTargetRequest =
   | { workspaceId: string; relativePath: string }
   | { absolutePath: string; executionHostId: ExecutionHostId; alias?: string }
 
-export type RuntimeWorkspaceFileTargetHost = {
-  getStore(): RuntimeStore | null
-  listResolvedWorktrees(): Promise<ResolvedWorktree[]>
-  peekResolvedWorktrees(): readonly ResolvedWorktree[] | undefined
-  buildVisibilityMatchers: RuntimeManagedWorktreeQueries['buildVisibilityMatchers']
-  isWorktreeVisible: RuntimeManagedWorktreeQueries['isVisible']
-  resolveFolderWorkspaceConnectionId(workspace: FolderWorkspace): string | null
-  folderWorkspaceToResolvedWorktree(workspace: FolderWorkspace): ResolvedWorktree
-}
+export abstract class OrcaRuntimeWithResolveKnownWorkspaceFileTarget extends RuntimePreallocatedTerminalHandles {
+  protected abstract listResolvedWorktrees(
+    ...args: Parameters<RuntimeWorkspaceCatalog['listResolvedWorktrees']>
+  ): ReturnType<RuntimeWorkspaceCatalog['listResolvedWorktrees']>
 
-export class RuntimeWorkspaceFileTargetLookup {
-  constructor(private readonly host: RuntimeWorkspaceFileTargetHost) {}
+  protected abstract buildRuntimeVisibilitySourceMatchersByRepoId(
+    ...args: Parameters<
+      OrcaRuntimeWithListManagedWorktrees['buildRuntimeVisibilitySourceMatchersByRepoId']
+    >
+  ): ReturnType<OrcaRuntimeWithListManagedWorktrees['buildRuntimeVisibilitySourceMatchersByRepoId']>
 
-  async resolveKnown(absolutePath: string, executionHostId: ExecutionHostId) {
-    return this.find(await this.host.listResolvedWorktrees(), {
+  protected abstract isRuntimeWorktreeVisible(
+    ...args: Parameters<OrcaRuntimeWithListManagedWorktrees['isRuntimeWorktreeVisible']>
+  ): ReturnType<OrcaRuntimeWithListManagedWorktrees['isRuntimeWorktreeVisible']>
+
+  protected abstract resolveFolderWorkspaceConnectionId(
+    ...args: Parameters<
+      OrcaRuntimeWithTransitionGraphReloadToTerminalState['resolveFolderWorkspaceConnectionId']
+    >
+  ): ReturnType<
+    OrcaRuntimeWithTransitionGraphReloadToTerminalState['resolveFolderWorkspaceConnectionId']
+  >
+
+  protected async resolveKnownWorkspaceFileTarget(
+    absolutePath: string,
+    executionHostId: ExecutionHostId
+  ) {
+    return this.findWorkspaceFileTarget(await this.listResolvedWorktrees(), {
       absolutePath,
       executionHostId
     })
   }
 
-  peekPublished(request: FileTargetRequest) {
-    const worktrees = this.host.peekResolvedWorktrees()
-    const target = this.find(worktrees ?? [], request)
+  peekPublishedWorkspaceFileTarget(request: FileTargetRequest) {
+    const snapshot = this.resolvedWorktrees.peek()
+    const target = this.findWorkspaceFileTarget(snapshot?.worktrees ?? [], request)
     // Only a published list can establish that a file is outside every workspace.
-    return target ?? (worktrees ? null : undefined)
+    return target ?? (snapshot ? null : undefined)
   }
 
-  private find(resolvedWorktrees: readonly ResolvedWorktree[], request: FileTargetRequest) {
+  private findWorkspaceFileTarget(
+    resolvedWorktrees: readonly ResolvedWorktree[],
+    request: FileTargetRequest
+  ) {
     const targets = new Map<
       string,
       { worktree: ResolvedWorktree; executionHostId: ExecutionHostId }
     >()
-    const repos = this.host.getStore()?.getRepos() ?? []
+    const repos = this.store?.getRepos() ?? []
     const repoOwners = createRepoRowExecutionHostLookup(repos)
-    const visibilitySourceMatchersByRepoId = this.host.buildVisibilityMatchers(resolvedWorktrees)
+    const visibilitySourceMatchersByRepoId =
+      this.buildRuntimeVisibilitySourceMatchersByRepoId(resolvedWorktrees)
     for (const worktree of resolvedWorktrees) {
       const routing = resolveWorktreeHostRouting(repos, worktree, repoOwners)
       if (routing.kind === 'ambiguous') {
         continue
       }
       if (
-        !this.host.isWorktreeVisible(
+        !this.isRuntimeWorktreeVisible(
           worktree,
           routing.kind === 'resolved'
             ? visibilitySourceMatchersByRepoId.get(
@@ -78,10 +96,10 @@ export class RuntimeWorkspaceFileTargetLookup {
       }
       targets.set(`${target.executionHostId}\0${worktree.id}`, target)
     }
-    for (const folderWorkspace of this.host.getStore()?.getFolderWorkspaces?.() ?? []) {
+    for (const folderWorkspace of this.store?.getFolderWorkspaces?.() ?? []) {
       try {
-        const candidateConnectionId = this.host.resolveFolderWorkspaceConnectionId(folderWorkspace)
-        const worktree = this.host.folderWorkspaceToResolvedWorktree(folderWorkspace)
+        const candidateConnectionId = this.resolveFolderWorkspaceConnectionId(folderWorkspace)
+        const worktree = this.folderWorkspaceToResolvedWorktree(folderWorkspace)
         const target = {
           worktree,
           executionHostId: getConnectionExecutionHostId(candidateConnectionId)

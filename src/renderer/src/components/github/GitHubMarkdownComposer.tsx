@@ -3,12 +3,12 @@ import 'katex/dist/katex.min.css'
 import '@/assets/rich-markdown-editor.css'
 import { useEditor, type Editor } from '@tiptap/react'
 
+import Placeholder from '@tiptap/extension-placeholder'
 import { Paperclip } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { createRichMarkdownExtensions } from '@/components/editor/rich-markdown/schema/rich-markdown-extensions'
-import { RichMarkdownPlaceholder } from '@/components/editor/rich-markdown/schema/rich-markdown-placeholder'
 import { RichMarkdownToolbar } from '@/components/editor/rich-markdown/commands/RichMarkdownToolbar'
 import {
   getLinkBubblePosition,
@@ -128,7 +128,10 @@ function GitHubRichMarkdownComposer({
     () => [
       ...createRichMarkdownExtensions({ codec, allowBase64Images: false, imageErrorLink: true }),
       images.extension,
-      RichMarkdownPlaceholder.configure({ placeholder })
+      Placeholder.configure({
+        includeChildren: true,
+        placeholder
+      })
     ],
     [codec, placeholder, images.extension]
   )

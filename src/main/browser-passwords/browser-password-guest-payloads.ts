@@ -7,7 +7,6 @@ import type {
   BrowserPasswordGuestRect,
   BrowserPasswordGuestSubmitted
 } from '../../shared/browser/passwords/browser-passwords-types'
-import { isPlainRecord } from '#shared/validation/plain-record'
 
 // Why every guest payload is re-checked here: the preload runs in a page process that page code
 // may have compromised, so main treats its messages as untrusted input.
@@ -21,6 +20,12 @@ const FORM_KINDS: readonly string[] = [
 const MAX_SHORT_TEXT = 2048
 const MAX_SECRET_TEXT = 1000
 const MAX_FORMS = 50
+
+type Payload = Record<string, unknown>
+
+function isRecord(value: unknown): value is Payload {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function isText(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= max
@@ -39,7 +44,7 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 function readRect(value: unknown): BrowserPasswordGuestRect | null {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const { x, y, width, height } = value
@@ -49,7 +54,7 @@ function readRect(value: unknown): BrowserPasswordGuestRect | null {
 }
 
 export function readBrowserPasswordFormSummary(value: unknown): BrowserPasswordFormSummary | null {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const { formSignature, kind, usernameFieldName, passwordFieldName, action } = value
@@ -74,7 +79,7 @@ export function readBrowserPasswordFormSummary(value: unknown): BrowserPasswordF
 export function readBrowserPasswordFormSummaries(
   value: unknown
 ): BrowserPasswordFormSummary[] | null {
-  if (!isPlainRecord(value) || !Array.isArray(value.forms) || value.forms.length > MAX_FORMS) {
+  if (!isRecord(value) || !Array.isArray(value.forms) || value.forms.length > MAX_FORMS) {
     return null
   }
   const forms = value.forms.map(readBrowserPasswordFormSummary)
@@ -83,7 +88,7 @@ export function readBrowserPasswordFormSummaries(
 
 export function readBrowserPasswordCapture(value: unknown): BrowserPasswordGuestCapture | null {
   const summary = readBrowserPasswordFormSummary(value)
-  if (!summary || !isPlainRecord(value)) {
+  if (!summary || !isRecord(value)) {
     return null
   }
   const { username, password, newPassword } = value
@@ -104,7 +109,7 @@ export function readBrowserPasswordCapture(value: unknown): BrowserPasswordGuest
 
 export function readBrowserPasswordSubmitted(value: unknown): BrowserPasswordGuestSubmitted | null {
   const capture = readBrowserPasswordCapture(value)
-  if (!capture || !isPlainRecord(value)) {
+  if (!capture || !isRecord(value)) {
     return null
   }
   const { source } = value
@@ -116,7 +121,7 @@ export function readBrowserPasswordSubmitted(value: unknown): BrowserPasswordGue
 export function readBrowserPasswordFieldFocused(
   value: unknown
 ): BrowserPasswordGuestFieldFocused | null {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const { fieldToken, formSignature, role, viewportWidth } = value
@@ -134,7 +139,7 @@ export function readBrowserPasswordFieldFocused(
 }
 
 export function readBrowserPasswordToken(value: unknown, key: string): string | null {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const token = value[key]
@@ -142,7 +147,7 @@ export function readBrowserPasswordToken(value: unknown, key: string): string | 
 }
 
 export function readBrowserPasswordFillResult(value: unknown): BrowserPasswordFillResult | null {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const { requestId, ok, reason } = value

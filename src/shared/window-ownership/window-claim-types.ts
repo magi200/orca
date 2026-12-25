@@ -63,11 +63,11 @@ export type WindowClaims = {
   readonly claims: readonly WindowClaim[]
   /** Stable monotonic display number assigned once on open (Main = 1, secondary >= 2). */
   readonly windowNumber?: number
-  /** Enclosing window owning this nested window, if any. */
+  /** Enclosing window owning this nested window according to O1, if any. */
   readonly parentWindowKey?: string
 }
 
-/** True for the app-wide floating terminal workspace claim (ephemeral secondary claim only). */
+/** True for the app-wide floating terminal workspace claim (W11: ephemeral secondary claim only). */
 export function isFloatingTerminalWindowClaim(claim: WindowClaim): boolean {
   return (
     claim.kind === 'workspace' &&
@@ -154,12 +154,6 @@ export function projectIdentityOf(hostId: ExecutionHostId, repoId: string): Proj
   return composeWorktreeHostIdentity(hostId, repoId) as unknown as ProjectIdentity
 }
 
-/** The item a workspace claim on `ws` names. */
-export function workspaceClaimItem(ws: WorkspaceIdentity): ClaimItemIdentity {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the same prefix and identity claimItemIdentity encodes.
-  return `workspace:${ws}` as ClaimItemIdentity
-}
-
 export function claimItemIdentity(claim: WindowClaim): ClaimItemIdentity {
   let raw: string
   switch (claim.kind) {
@@ -167,7 +161,8 @@ export function claimItemIdentity(claim: WindowClaim): ClaimItemIdentity {
       raw = `project:${projectIdentityOf(claim.hostId, claim.repoId)}`
       break
     case 'workspace':
-      return workspaceClaimItem(workspaceIdentityOf(claim.hostId, claim.workspaceKey))
+      raw = `workspace:${workspaceIdentityOf(claim.hostId, claim.workspaceKey)}`
+      break
     case 'group':
       raw = `group:${encodeURIComponent(claim.hostId)}|${encodeURIComponent(claim.workspaceKey)}|${encodeURIComponent(claim.groupId)}`
       break
@@ -285,7 +280,7 @@ export function cloneWindowClaim(claim: WindowClaim): WindowClaim {
   }
 }
 
-/** True for any claim other than the ephemeral app-wide floating terminal. */
+/** True for any claim other than the ephemeral app-wide floating terminal (W11). */
 export function isNonFloatingWindowClaim(claim: WindowClaim): boolean {
   return !isFloatingTerminalWindowClaim(claim)
 }
@@ -316,7 +311,7 @@ export function persistedKindForWindowClaims(
   return primary.kind === 'group' ? 'tab' : primary.kind
 }
 
-/** True for a tab window's claims: group claims only, all of one workspace. */
+/** True for a tab window's claims: group claims only, all of one workspace (S3). */
 export function isTabWindowClaims(claims: readonly WindowClaim[]): boolean {
   const first = claims[0]
   if (first?.kind !== 'group') {

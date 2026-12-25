@@ -12,18 +12,12 @@ export type CodexSharedServerProblemFacts = {
   readAuthMode: () => Promise<NonNullable<ProblemProps['auth_mode']>>
 }
 
-export const MAX_CODEX_SERVER_STARTS_PER_MODE = 10
-
 let launchTelemetry:
   | ((mode: CodexServerMode, reason?: CodexServerFallbackReason) => void)
   | undefined
-type StartedTracker = (mode: CodexServerMode, relayed: boolean) => boolean
-let startedTelemetry: StartedTracker | undefined
-const startedCounts = new Map<CodexServerMode, number>()
 type ProblemTracker = (
   reason: CodexSharedServerProblemReason,
-  facts: CodexSharedServerProblemFacts,
-  counted?: boolean
+  facts: CodexSharedServerProblemFacts
 ) => void
 let problemTelemetry: ProblemTracker | undefined
 
@@ -32,30 +26,20 @@ export function dedupeCodexSharedServerProblemTelemetry(
   track: (props: ProblemProps) => boolean
 ): ProblemTracker {
   const tracked = new Set<string>()
-  return (reason, facts, counted) => {
-    if (!isEnabled()) {
+  return (reason, facts) => {
+    const key = `${reason}:${facts.props.stage}`
+    if (tracked.has(key) || !isEnabled()) {
       return
     }
-    const skipDedupe = counted === true && facts.props.stage === 'running'
-    const key = `${reason}:${facts.props.stage}`
-    if (!skipDedupe) {
-      if (tracked.has(key)) {
-        return
-      }
-      tracked.add(key)
-    }
+    tracked.add(key)
     void facts
       .readAuthMode()
       .then((auth_mode) => {
-        if (!track({ reason, ...facts.props, auth_mode }) && !skipDedupe) {
+        if (!track({ reason, ...facts.props, auth_mode })) {
           tracked.delete(key)
         }
       })
-      .catch(() => {
-        if (!skipDedupe) {
-          tracked.delete(key)
-        }
-      })
+      .catch(() => tracked.delete(key))
   }
 }
 
@@ -76,42 +60,16 @@ export function reportCodexServerLaunch(
   }
 }
 
-export function setCodexServerStartedTelemetry(tracker: StartedTracker | undefined): void {
-  startedTelemetry = tracker
-  startedCounts.clear()
-}
-
-export function reportCodexServerStarted(mode: CodexServerMode, relayed: boolean): boolean {
-  if (!startedTelemetry) {
-    return false
-  }
-  const count = startedCounts.get(mode) ?? 0
-  if (count >= MAX_CODEX_SERVER_STARTS_PER_MODE) {
-    return false
-  }
-  try {
-    if (!startedTelemetry(mode, relayed)) {
-      return false
-    }
-    startedCounts.set(mode, count + 1)
-    return true
-  } catch (error) {
-    console.warn('[codex-app-server] failed to record server start', error)
-    return false
-  }
-}
-
 export function setCodexSharedServerProblemTelemetry(tracker: ProblemTracker | undefined): void {
   problemTelemetry = tracker
 }
 
 export function reportCodexSharedServerProblem(
   reason: CodexSharedServerProblemReason,
-  facts: CodexSharedServerProblemFacts,
-  counted?: boolean
+  facts: CodexSharedServerProblemFacts
 ): void {
   try {
-    problemTelemetry?.(reason, facts, counted)
+    problemTelemetry?.(reason, facts)
   } catch (error) {
     console.warn('[codex-app-server] failed to record shared server problem', error)
   }

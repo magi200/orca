@@ -12,11 +12,7 @@ import type { AgentProviderSessionMetadata } from '../../../../shared/agent-sess
 import type { ProgramStatusFacet } from '../../../../shared/program-status/facet'
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { mapExplicitAgentStateToRuntimeTerminalStatus } from './runtime-worktree-status-projection'
-import {
-  mainAgentDoneAt,
-  mainAgentState
-} from '../../../../shared/agent-status/lifecycle/main-agent-status'
-import { publishedSessionFields } from '../../session-lifecycle/projection/published-session-fields'
+import { mainAgentState } from '../../../../shared/agent-status/lifecycle/main-agent-status'
 
 /** One hook-server row projected into the shape the runtime's own readers consume. */
 export type RuntimeAgentRowSnapshot = {
@@ -32,7 +28,6 @@ export type RuntimeAgentRowSnapshot = {
   updatedAt: number
   evidenceObservedAt?: number
   providerSession?: AgentProviderSessionMetadata
-  executionHost?: 'shared'
   orcaSessionId?: string | null
   programStatus?: ProgramStatusFacet
 }
@@ -137,8 +132,6 @@ export function selectFreshExplicitAgentStatus(args: HookRowJoin): {
   stateStartedAt: number
   /** When the main agent's own turn began; null while it rests, even if child work keeps the row working. */
   mainAgentWorkingStartedAt: number | null
-  /** When the main agent's last turn ended; null while it runs or before its first. */
-  mainAgentRestedAt: number | null
 } | null {
   const row = selectFreshExplicitAgentStatusRow(args)
   if (!row) {
@@ -151,10 +144,7 @@ export function selectFreshExplicitAgentStatus(args: HookRowJoin): {
     updatedAt: row.receivedAt,
     stateStartedAt,
     mainAgentWorkingStartedAt:
-      mainAgentState(row) === 'working' ? (row.mainAgent?.stateStartedAt ?? stateStartedAt) : null,
-    mainAgentRestedAt: row.sessionBoundary
-      ? null
-      : (mainAgentDoneAt({ ...row, stateStartedAt }) ?? null)
+      mainAgentState(row) === 'working' ? (row.mainAgent?.stateStartedAt ?? stateStartedAt) : null
   }
 }
 
@@ -202,7 +192,8 @@ export function selectFreshAgentRowForMobileTab(args: {
     stateStartedAt: match.stateStartedAt ?? match.receivedAt,
     ...pickHostTurnEnd(match),
     updatedAt: match.receivedAt,
-    ...publishedSessionFields(match),
+    ...(match.providerSession ? { providerSession: match.providerSession } : {}),
+    ...(match.orcaSessionId !== undefined ? { orcaSessionId: match.orcaSessionId } : {}),
     ...(match.programStatus ? { programStatus: match.programStatus } : {}),
     ...(match.evidenceObservedAt !== undefined
       ? { evidenceObservedAt: match.evidenceObservedAt }

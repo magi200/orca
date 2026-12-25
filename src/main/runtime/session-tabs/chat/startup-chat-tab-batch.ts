@@ -23,6 +23,7 @@ import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import {
   chatTabLayoutCommand,
+  resolveVisibleActiveGroupId,
   type ChatTabChange,
   type ChatTabLayoutCommand
 } from './agent-session-tab-layout'
@@ -137,13 +138,13 @@ export function buildPartitionChatTabBatches(
         if (eligible && !eligible()) {
           return null
         }
-        return chatTabLayoutCommand(
-          workspace,
+        const effectiveActiveGroupId = resolveVisibleActiveGroupId(
           activeGroupId,
           worktreeId,
           change,
           routing.ownerPlacementVisibilityFor
         )
+        return chatTabLayoutCommand(workspace, effectiveActiveGroupId, worktreeId, change)
       },
       admitClose: (session, command) => {
         const tab = session.unifiedTabs?.[worktreeId]?.find(
@@ -196,7 +197,7 @@ export async function applyQueuedChatTabBatch(
   return true
 }
 
-/** Queue every entry's chat-tab changes together. */
+/** Queue main-owned chat-tab entries together, or apply them directly on windowless hosts with the switch off. */
 export function applyWindowlessChatTabEntries(
   entries: readonly { worktreeId: string; changes: readonly ChatTabChange[] }[],
   eligible: ((change: ChatTabChange) => boolean) | undefined,

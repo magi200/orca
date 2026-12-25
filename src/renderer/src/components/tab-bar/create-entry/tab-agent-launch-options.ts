@@ -1,4 +1,4 @@
-import { terminalPendingReason } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
+import { terminalPendingReason } from '../../agent/launch-menu/new-tab-agent-menu-model'
 import { searchAgentPickerSetups } from '../../../../../shared/agent-launch/picker/agent-launch-picker-search'
 import type {
   AgentPickerDraft,
@@ -12,7 +12,10 @@ import {
   entrySetupLabel
 } from '../../agent/launch-menu/agent-menu-row-presentation'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
-import type { NewTabAgentMenuRow } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import {
+  orderAgentLaunchPickerAgents,
+  type NewTabAgentMenuRow
+} from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import { normalizeMatchQuery, tokenizeMatchValue } from './query-token-match'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { Translate } from '@/i18n/use-translate'
@@ -53,6 +56,14 @@ function getCatalogEntry(agent: TuiAgent): {
   searchAliases?: readonly string[]
 } | null {
   return getAgentCatalog().find((entry) => entry.id === agent) ?? null
+}
+
+export function orderTabLaunchAgents(
+  defaultAgent: TuiAgent | 'blank' | null | undefined,
+  detected: readonly TuiAgent[],
+  disabled?: Iterable<unknown> | null
+): TuiAgent[] {
+  return orderAgentLaunchPickerAgents(defaultAgent, detected, disabled)
 }
 
 export function buildTabAgentLaunchOptions(

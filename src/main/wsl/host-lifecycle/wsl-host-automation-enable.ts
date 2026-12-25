@@ -6,10 +6,7 @@ import {
 } from '../../../shared/remote-runtime/pairing/pairing'
 import { getPreferredPairingOffer } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import {
-  migrationRequestsToAnsweringServer,
-  type ServerMigrationRequest
-} from '../../managed-server/migration/catalog/orcad-migration-request'
+import { sendSupportedMigrationRequest } from '../../managed-server/migration/catalog/orcad-migration-request'
 import { getWslHostService } from './wsl-host-service-instance'
 import { untilWslMoveTurnAborted } from '../../persistence/moving-wsl-projects/cutover-recovery/wsl-move-host-automations-lock'
 import type { WslMoveMovedAutomation } from '../../persistence/moving-wsl-projects/desktop-state/wsl-move-host-automations-rewrite'
@@ -27,7 +24,7 @@ export const ShownAutomationSchema = lazyZodSchema(() =>
 export type WslHostAutomationApi = (
   method: 'automation.show' | 'automation.update',
   params: unknown
-) => ReturnType<ServerMigrationRequest>
+) => ReturnType<typeof sendSupportedMigrationRequest>
 
 /** The host's automation API, never booting its distro; throws when the host is not reachable. */
 export async function openWslHostAutomationApi(
@@ -48,8 +45,12 @@ export async function openWslHostAutomationApi(
   if (!pairing) {
     throw new Error('orcad_migration_pairing_code_invalid')
   }
-  const request = migrationRequestsToAnsweringServer(pairing, signal ? { signal } : {})
-  return (method, params) => bounded(request(method, params))
+  const options = {
+    ...(environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}),
+    ...(signal ? { signal } : {})
+  }
+  return (method, params) =>
+    bounded(sendSupportedMigrationRequest(pairing, method, params, options))
 }
 
 export async function enableWslHostAutomations(

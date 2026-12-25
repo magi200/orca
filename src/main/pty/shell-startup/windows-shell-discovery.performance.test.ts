@@ -51,6 +51,8 @@ vi.mock('../../windows/windows-native-registry', () => ({
     throw new Error('native registry unavailable in test')
   }
 }))
+
+import { isWindowsShellAloneInJob } from '../../providers/foreground/windows/shell-alone-in-job'
 import {
   DeferredLocalPtyLaunchPlan,
   createLocalPtyLaunchPlan
@@ -65,13 +67,14 @@ import { HOST_CAPABILITY_METHODS } from '../../runtime/rpc/methods/host-manageme
 import { resolveSetupRunnerShellAsync } from '../../workspace-hooks/worktree-runner-script'
 import {
   isGitBashAvailableAsync,
-  readCachedGitBashAvailability,
+  isGitForWindowsBashLauncherPathAsync,
   refreshGitBashAvailabilityAsync,
   resolveGitBashPathAsync,
   setGitBashAvailabilityCacheForTests
 } from './git-bash'
 
 const DEFAULT_BASH = 'C:\\Program Files\\Git\\bin\\bash.exe'
+const CUSTOM_BASH = 'D:\\CustomGit\\bin\\bash.exe'
 const CUSTOM_MARKERS = new Set([
   'D:\\CustomGit\\usr\\bin\\bash.exe',
   'D:\\CustomGit\\cmd\\git.exe',
@@ -144,7 +147,7 @@ describe('Windows shell discovery operation-count contract (#57994)', () => {
       expect(cold).toEqual(Array(count).fill(DEFAULT_BASH))
       expect(fsSpies.access).toHaveBeenCalledTimes(1)
 
-      // A concurrent warm burst shares one fresh search, so no launch uses a removed Git Bash.
+      // Warm reads across callers perform 0 additional FS calls.
       fsSpies.access.mockClear()
       const warm = await Promise.all(
         Array.from({ length: count }, (_, index) =>
@@ -152,16 +155,9 @@ describe('Windows shell discovery operation-count contract (#57994)', () => {
         )
       )
       expect(warm.every(Boolean)).toBe(true)
-      expect(fsSpies.access).toHaveBeenCalledTimes(1)
-
-      // Polled reads stay on the cache.
-      fsSpies.access.mockClear()
-      for (let i = 0; i < count; i += 1) {
-        expect(readCachedGitBashAvailability()).toBe(true)
-      }
       expect(fsSpies.access).toHaveBeenCalledTimes(0)
 
-      // Profiles, spawn and setup each search once, with 0 sync existsSync calls.
+      // Converted main callers reuse the warm async cache with 0 sync existsSync calls.
       const profiles = await getLocalPtyProfiles()
       expect(profiles.some((profile) => profile.path === DEFAULT_BASH)).toBe(true)
       const deferred = createLocalPtyLaunchPlan(
@@ -175,9 +171,8 @@ describe('Windows shell discovery operation-count contract (#57994)', () => {
       expect(
         await resolveSetupRunnerShellAsync({ terminalWindowsShell: 'git-bash' }, 'win32')
       ).toEqual({ family: 'posix' })
-      expect(fsSpies.access).toHaveBeenCalledTimes(3)
+      expect(fsSpies.access).toHaveBeenCalledTimes(0)
 
-      fsSpies.access.mockClear()
       // Explicit IPC/RPC fresh checks join concurrent callers into 1 scan regardless of N.
       const gitBashCapability = HOST_CAPABILITY_METHODS.find(
         (method) => method.name === 'host.gitBash.isAvailable'
@@ -192,6 +187,51 @@ describe('Windows shell discovery operation-count contract (#57994)', () => {
       )
       expect(refreshed).toEqual(Array(count).fill(true))
       expect(fsSpies.access).toHaveBeenCalledTimes(1)
+      expect(fsSpies.existsSync).toHaveBeenCalledTimes(0)
+    }
+  )
+
+  it.each([10, 100])(
+    'keeps foreground launcher checks at 0 FS on fast paths and O(1) memoized access across %i polls',
+    async (count) => {
+      const twoBashRows = [
+        { pid: 100, ppid: 1, name: 'bash.exe', creationTimeMs: 1 },
+        { pid: 101, ppid: 100, name: 'bash.exe', creationTimeMs: 2 }
+      ]
+      const twoJob = new Set([100, 101])
+
+      // Lexical fast path and job-size-1 fast path perform 0 access calls.
+      for (let i = 0; i < count; i += 1) {
+        expect(
+          await isWindowsShellAloneInJob(100, DEFAULT_BASH, twoJob, async () => twoBashRows)
+        ).toBe(true)
+        expect(
+          await isWindowsShellAloneInJob(
+            100,
+            CUSTOM_BASH,
+            new Set([100]),
+            async () => [],
+            undefined,
+            true
+          )
+        ).toBe(true)
+      }
+      expect(fsSpies.access).toHaveBeenCalledTimes(0)
+
+      // Custom root cold concurrent burst + repeated warm polls perform 3 marker checks total.
+      const concurrent = await Promise.all(
+        Array.from({ length: count }, () =>
+          isWindowsShellAloneInJob(100, CUSTOM_BASH, twoJob, async () => twoBashRows)
+        )
+      )
+      expect(concurrent).toEqual(Array(count).fill(true))
+      expect(fsSpies.access).toHaveBeenCalledTimes(3)
+
+      fsSpies.access.mockClear()
+      for (let i = 0; i < count; i += 1) {
+        expect(await isGitForWindowsBashLauncherPathAsync(CUSTOM_BASH)).toBe(true)
+      }
+      expect(fsSpies.access).toHaveBeenCalledTimes(0)
       expect(fsSpies.existsSync).toHaveBeenCalledTimes(0)
     }
   )

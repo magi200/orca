@@ -5,14 +5,12 @@ import {
   KEYBINDING_REASON_COPY
 } from '../../../../../shared/keybindings/keybinding-diagnostic-copy'
 import { normalizeKeybindingArrayForAction } from '../../../../../shared/keybindings/normalization'
-import { settleKeybindingConflicts } from '../../../../../shared/keybindings/profile-defaults'
 import type {
   KeybindingActionId,
   KeybindingFileDiagnostic,
   KeybindingOverrides,
   KeybindingPlatform
 } from '../../../../../shared/keybindings/types'
-import { isPlainRecord } from '../../../../../shared/validation/plain-record'
 
 export type WebKeybindingDocument = {
   version: 1
@@ -22,6 +20,10 @@ export type WebKeybindingDocument = {
 
 export const WEB_KEYBINDING_PLATFORMS: readonly KeybindingPlatform[] = ['darwin', 'linux', 'win32']
 
+export function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
 export function normalizeStoredWebOverrides(
   value: unknown,
   section: string,
@@ -30,7 +32,7 @@ export function normalizeStoredWebOverrides(
   if (value === undefined) {
     return {}
   }
-  if (!isPlainRecord(value)) {
+  if (!isJsonObject(value)) {
     diagnostics.push(
       keybindingFileDiagnostic({ severity: 'error', section }, 'sectionNotObject', { section })
     )
@@ -85,7 +87,7 @@ export function normalizeWebPlatformOverrides(
   if (value === undefined) {
     return {}
   }
-  if (!isPlainRecord(value)) {
+  if (!isJsonObject(value)) {
     diagnostics.push(
       keybindingFileDiagnostic({ severity: 'error', section: 'platforms' }, 'platformsNotObject')
     )
@@ -122,13 +124,16 @@ export function removeConflictingWebOverrides(
   let next = { ...overrides }
   for (let attempt = 0; attempt < 20; attempt++) {
     const conflicts = findKeybindingConflicts(platform, next, { ignoredActionIds })
-    const { ignored: conflictingOverrides, yielded } = settleKeybindingConflicts(
-      platform,
-      conflicts,
-      next
-    )
+    const conflictingOverrides = new Set<KeybindingActionId>()
+    for (const conflict of conflicts) {
+      for (const actionId of conflict.actionIds) {
+        if (Object.hasOwn(next, actionId)) {
+          conflictingOverrides.add(actionId)
+        }
+      }
+    }
     if (conflictingOverrides.size === 0) {
-      return { ...next, ...yielded }
+      return next
     }
     next = { ...next }
     for (const actionId of conflictingOverrides) {

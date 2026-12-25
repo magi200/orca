@@ -10,15 +10,12 @@ import type { BridgeInitRoute } from '../mobile-web-shell/bridge/protocol/bridge
 import { BRIDGE_OPEN_ROUTE_PARAM } from '../mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
 import { usePageBridgeClient } from '../transport/connection/client-context.web'
 import { createRefusalReporter, handOffRoute, servedHere } from './route-handoff.web'
-import { isSameScreen, paramExecutionHost } from './host-stack-route-match'
-import { replaceBotRequest } from '../session/session-pane-intent'
+import { paramExecutionHost } from './host-stack-route-match'
 import { isStandaloneSessionHref } from './host-stack-navigation'
 
 type StackState = ReturnType<typeof Navigator.useContext>['state']
-type StackRoute = { name: string; params: Record<string, string> }
+type StackRoute = { name: string; params?: object }
 type OpenSplice = { target: string; state: object }
-
-const HOST_PATH = /^\/h\/[^/?]+/
 
 function openTargetOf(route: BridgeInitRoute | null | undefined): string {
   return route?.params?.[BRIDGE_OPEN_ROUTE_PARAM] ?? ''
@@ -26,8 +23,8 @@ function openTargetOf(route: BridgeInitRoute | null | undefined): string {
 
 // The document's host owns its client, profile and grants, so another host's target never opens inside it.
 function isThisHost(client: BridgeRpcClient, target: string): boolean {
-  const host = client.getShellSession()?.route?.pathname.match(HOST_PATH)?.[0]
-  return host !== undefined && target.match(HOST_PATH)?.[0] === host
+  const host = client.getShellSession()?.route?.pathname.match(/^\/h\/[^/]+/)?.[0]
+  return host !== undefined && target.startsWith(`${host}/`)
 }
 
 function opensInDocument(client: BridgeRpcClient, target: string): boolean {
@@ -49,13 +46,12 @@ function stackRouteForHref(
     return null
   }
   while (state?.routes !== undefined) {
-    const route: { name: string; params?: object; state?: typeof state } | undefined =
-      state.routes.at(-1)
+    const route: (StackRoute & { state?: typeof state }) | undefined = state.routes.at(-1)
     if (route === undefined) {
       return null
     }
     if (routeNames.includes(route.name)) {
-      return { name: route.name, params: { ...route.params } }
+      return { name: route.name, params: route.params }
     }
     state = route.state
   }
@@ -85,40 +81,6 @@ function planOpenSplice(
   return { target, state: { ...state, index: routes.length - 1, routes } }
 }
 
-// Rebuild the stack the lost document reported, then open the shell's target over it as `place` would on a live one.
-// All of the stack or none: a gap would send Back to the wrong screen.
-function planTrailSplice(
-  state: StackState,
-  linking: ExpoLinkingOptions | undefined,
-  route: BridgeInitRoute | null | undefined,
-  opensHere: (target: string) => boolean
-): OpenSplice | null {
-  if (!route?.trail || state.routes.length !== 1) {
-    return null
-  }
-  const resolve = (href: string): StackRoute | null =>
-    opensHere(href) ? stackRouteForHref(href, linking, state.routeNames) : null
-  const routes = route.trail.map(resolve).filter((entry) => entry !== null)
-  const top = routes.at(-1)
-  if (!top || routes.length !== route.trail.length) {
-    return null
-  }
-  const target = openTargetOf(route)
-  const opened = target === '' ? null : resolve(target)
-  if (opened && opened.name === top.name && isSameScreen(top, opened)) {
-    routes[routes.length - 1] = { ...top, params: { ...top.params, ...opened.params } }
-  } else if (opened) {
-    if (isStandaloneSessionHref(target)) {
-      routes.pop()
-    }
-    routes.push(opened)
-  }
-  return {
-    target: opened ? target : '',
-    state: { ...state, index: routes.length - 1, routes }
-  }
-}
-
 function decodedPathnameOf(href: string): string {
   try {
     return decodeURIComponent(new URL(href, 'orca-page://document').pathname)
@@ -139,13 +101,9 @@ export function useShellOpenTarget(): boolean {
   const container = useNavigationContainerRef()
   const { state, navigation } = Navigator.useContext()
   const linking = use(RouterConfigContext)?.linking
-  const [splice] = useState(() => {
-    const opensHere = (target: string): boolean => opensInDocument(client, target)
-    return (
-      planTrailSplice(state, linking, client.getShellSession()?.route, opensHere) ??
-      planOpenSplice(state, linking, opensHere)
-    )
-  })
+  const [splice] = useState(() =>
+    planOpenSplice(state, linking, (target) => opensInDocument(client, target))
+  )
   const [opening, setOpening] = useState(splice !== null)
 
   // Seeded navigation state can no longer be rewritten by the router, so splice before the first paint.
@@ -171,9 +129,7 @@ export function useShellOpenTarget(): boolean {
           (params.expectedPeerFingerprint ?? '')
       ) {
         if (Object.keys(params).length > 0) {
-          router.setParams(
-            replaceBotRequest(current.searchParams.get('expectedBotRuntimeId'), params)
-          )
+          router.setParams(params)
         }
         return
       }

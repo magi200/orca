@@ -15,7 +15,7 @@ import {
   type BotItemLinkView,
   type BotItemPullRequest,
   type BotItemWorkerState
-} from '../../shared/bots/items/bot-items'
+} from '../../shared/bots/bot-items'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { IssueInfo, PRInfo } from '../../shared/github/pull-requests/pull-request-types'
 import type { BotItemLinkRecord } from './bot-items-schema'
@@ -33,8 +33,6 @@ export type BotItemAutomations = () => readonly (Pick<
   'id' | 'name' | 'enabled' | 'on'
 > &
   Partial<Pick<Automation, 'once' | 'bot' | 'createdAt' | 'dtstart' | 'nextRunAt'>>)[]
-
-type AutomationsById = ReadonlyMap<string, ReturnType<BotItemAutomations>[number]>
 
 type CacheEntry<T> = { data: T; fetchedAt: number }
 
@@ -57,7 +55,7 @@ function urlIndex<T extends { url: string }>(key: (url: string) => string) {
   }
 }
 
-const prsByUrl = urlIndex<PRInfo>((url) => url.toLowerCase())
+const prsByUrl = urlIndex<PRInfo>((url) => url)
 const issuesByUrl = urlIndex<IssueInfo>((url) => url.toLowerCase())
 
 export type WorkerRead = LinkedWorkerState & { pr: BotItemPullRequest | null }
@@ -148,15 +146,10 @@ export class BotItemLinkJoin {
       openPrOnly,
       includeReports: false
     })
-    const automationsById = this.automationsById(links)
-    return links.map((link) => this.linkView(link, workers.get(link.ref), automationsById))
-  }
-
-  /** One read of the host's automations for all of `links`: each read copies and sorts them all. */
-  automationsById(links: readonly BotItemLinkRecord[]): AutomationsById | undefined {
-    return links.some((link) => link.kind === 'automation')
+    const automationsById = links.some((link) => link.kind === 'automation')
       ? new Map(this.automations().map((entry) => [entry.id, entry]))
       : undefined
+    return links.map((link) => this.linkView(link, workers.get(link.ref), automationsById))
   }
 
   /** A write to these Dispatches' rows, or a paired server's verdict on them: their kept reads go (all, on
@@ -199,7 +192,7 @@ export class BotItemLinkJoin {
   }
 
   private cacheEntryByUrl(url: string): CacheEntry<PRInfo> | null {
-    return prsByUrl(this.githubCache().pr).get(url.toLowerCase()) ?? null
+    return prsByUrl(this.githubCache().pr).get(url) ?? null
   }
 
   /** A `pr:` link with no worker, matched against the cache by URL; no match shows a plain link. */
@@ -237,7 +230,7 @@ export class BotItemLinkJoin {
   linkView(
     link: BotItemLinkRecord,
     read: WorkerRead | undefined,
-    automationsById?: AutomationsById
+    automationsById?: ReadonlyMap<string, ReturnType<BotItemAutomations>[number]>
   ): BotItemLinkView {
     switch (link.kind) {
       case 'dispatch': {

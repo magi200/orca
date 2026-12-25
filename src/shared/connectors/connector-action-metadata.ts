@@ -19,8 +19,7 @@ export const CONNECTOR_POST_METHOD_NAMES = [
   'connector.reply',
   'connector.react',
   'connector.leaveThread',
-  'connector.wakeReplyPlace',
-  'connector.postOwner'
+  'connector.wakeReplyPlace'
 ] as const
 
 // The most files one `orca bot reply` posts with its words.

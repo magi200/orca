@@ -61,7 +61,7 @@ async function commitActionDiffRefs(
   return [operationHead]
 }
 
-// git commit's status trailer for an empty commit; OrcaVIP pins Git output to English.
+// git commit's status trailer for an empty commit; Orca pins Git output to English.
 const NOTHING_TO_COMMIT = /^(?:nothing (?:added )?to commit|no changes added to commit)\b/m
 
 // `git ls-files -u` records contain `<mode> <oid> <stage>\t`; unanchored matching ignores WSL login-shell noise even without a trailing newline.
@@ -189,20 +189,8 @@ export async function applyCommit(
       ['show', '--no-show-signature', '--no-patch', '--format=%P', commitId, '--'],
       execution
     )
-    const parentIds = parents.trim().split(/\s+/).filter(Boolean)
-    if (parentIds.length > 1) {
+    if (parents.trim().split(/\s+/).filter(Boolean).length > 1) {
       return { outcome: 'refused', message: `Can't ${operation} a merge commit from here` }
-    }
-    if (operation === 'revert' && parentIds.length === 0) {
-      const { stdout: rawCommit } = await gitExecFileAsync(['cat-file', '-p', commitId], execution)
-      const header = rawCommit.split(/\r?\n\r?\n/, 1)[0] ?? ''
-      if (/^parent /m.test(header)) {
-        return {
-          outcome: 'refused',
-          message:
-            "Can't revert a shallow-clone boundary commit because its parent isn't in local history. Fetch more history first."
-        }
-      }
     }
     const readHead = async () =>
       gitExecFileAsync(['rev-parse', '--verify', '--quiet', 'HEAD'], execution)

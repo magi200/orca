@@ -31,8 +31,6 @@ export type RowWriteOptions = {
   importReceipt?: string
   busyTimeoutMs?: number
   reinsertKeys?: ReadonlySet<string>
-  /** Apply `changes` to rows read in this transaction when the file is non-empty. */
-  patchReadBaseline?: boolean
 }
 
 export type StoredRow = { seq: number; hash: string }

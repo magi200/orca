@@ -18,6 +18,9 @@ import {
   type AutomationRunFailure
 } from '../../../shared/automations/history/automation-run-failure-copy'
 
+export const NO_DISPATCH_HOST = AUTOMATION_RUN_FAILURE_COPY.noDispatchHost
+export const WSL_MOVE_IN_PROGRESS = AUTOMATION_RUN_FAILURE_COPY.wslMoveInProgress
+export const WSL_MOVE_OWNED_BY_HOST = AUTOMATION_RUN_FAILURE_COPY.wslMoveOwnedByHost
 export const MISSED_RUN = AUTOMATION_RUN_FAILURE_COPY.missedGraceWindow
 
 function targetFailure({
@@ -51,7 +54,7 @@ export function describeScheduledRefusal(input: {
 }
 
 /**
- * A scheduled run never starts a stopped (or unverifiable) WSL distro; Run now is the user's
+ * E9: a scheduled run never starts a stopped (or unverifiable) WSL distro; Run now is the user's
  * act. A host-path project whose Git runs in WSL names its distro through the project runtime.
  */
 export async function describeStoppedWslDistroRefusal(
@@ -68,7 +71,7 @@ export async function describeStoppedWslDistroRefusal(
   }
   const blocked = await blockedWslDistroForPath(target.cwd, wslDistro)
   if (blocked?.state === 'offline') {
-    // An offline bridge project: no start lifts it, so the copy names Move or Remove.
+    // An offline bridge project (slice 10): no start lifts it, so the copy names Move or Remove.
     return automationRunFailure(blocked.drive ? 'wslBridgeOfflineDrive' : 'wslBridgeOffline', {
       distro: blocked.distro
     })
@@ -114,18 +117,17 @@ export async function recordRefusedAutomationRun(input: {
 export async function recordUnevaluableAutomation(input: {
   runs: AutomationRunWriter
   automation: Automation
-  scheduledFor: number
   error: unknown
 }): Promise<void> {
-  const { automation, scheduledFor } = input
+  const { automation } = input
   const failure = automationRunFailure('unevaluableSchedule')
   try {
     // Keep nextRunAt for automatic retry after repair; fold repeated failures to avoid row churn.
-    if (await input.runs.repeatSkip(automation.id, failure.error, scheduledFor)) {
+    if (await input.runs.repeatSkip(automation.id, failure.error, automation.nextRunAt)) {
       return
     }
     console.error('[automations] failed to evaluate automation:', automation.id, input.error)
-    const run = await input.runs.createRun(automation, scheduledFor)
+    const run = await input.runs.createRun(automation, automation.nextRunAt)
     if (run.status !== 'pending') {
       return
     }
@@ -162,7 +164,7 @@ export function missedBeyondGrace(input: {
   return lateMs > graceMs + LATE_START_TOLERANCE_MS
 }
 
-/** A missed event folds into the previous missed row, so events missed while OrcaVIP was off read as one. */
+/** A missed event folds into the previous missed row, so events missed while Orca was off read as one. */
 export async function recordMissedRun(input: {
   runs: AutomationRunWriter
   automation: Automation

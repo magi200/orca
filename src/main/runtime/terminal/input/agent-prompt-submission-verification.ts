@@ -19,8 +19,6 @@ export type AgentPromptActivity = Readonly<{
   workingSequence: number
   /** Hook turn start, pinned across same-state pings and available without a window/title. */
   explicitWorkingStartedAt: number | null
-  /** When hooks say the main agent's last turn ended; null while one runs or none is known. */
-  explicitRestedAt: number | null
   /** Post-Enter pane bytes can prove delivery when no turn-start edge is observable. */
   outputSequence: number
   status: 'working' | 'permission' | 'idle' | null
@@ -31,21 +29,15 @@ export type AgentPromptWaitTextCache = {
   waitText?: string
 }
 
-export type AgentPromptTurnStartEvidence = {
-  workingSequence: number
-  restedAt: number | null
-} & (
-  | { kind: 'lifecycle'; workingStartedAt: number | null }
+export type AgentPromptTurnStartEvidence =
+  | { kind: 'lifecycle'; workingSequence: number }
   | { kind: 'hook'; workingStartedAt: number }
-)
 
 type AgentPromptVerificationOptions = {
   baseline: AgentPromptActivity
   readActivity: () => AgentPromptActivity
   /** Accept only a turn start reserved for this request. */
   acceptTurnStart?: (evidence: AgentPromptTurnStartEvidence) => boolean
-  /** Whether the turn that started since `baseline` belongs to a prompt written before this one. */
-  isEarlierPromptTurn?: (baseline: AgentPromptActivity, current: AgentPromptActivity) => boolean
   /** Hook evidence is valid only when the baseline was captured before this request's Enter. */
   allowHookEvidence?: boolean
   /** Existing-turn output proves legacy delivery, but not a durable new-turn receipt. */
@@ -61,18 +53,10 @@ export function resolveAgentPromptEffectTimeoutMs(agent: TerminalAgent | null | 
     : AGENT_PROMPT_EFFECT_TIMEOUT_MS
 }
 
-export type TerminalSendSettlementAgent = 'antigravity' | 'claude' | 'codex' | 'dsh' | 'kimi'
-
 export function isTerminalSendSettlementAgent(
-  agent: TerminalAgent | null | undefined,
-  reportsTurnStart: boolean
-): agent is TerminalSendSettlementAgent {
-  // Not every Kimi reports its turns; from a silent one, a delivered brief would read as unobserved.
-  if (agent === 'kimi') {
-    return reportsTurnStart
-  }
-  // dsh's turn start arrives as its UserPromptSubmit hook or its terminal status; a brief it never takes stays unobserved.
-  return agent === 'antigravity' || agent === 'claude' || agent === 'codex' || agent === 'dsh'
+  agent: TerminalAgent | null | undefined
+): agent is 'antigravity' | 'claude' | 'codex' {
+  return agent === 'antigravity' || agent === 'claude' || agent === 'codex'
 }
 
 export function buildAcceptedAgentPromptDelivery(args: {
@@ -83,17 +67,13 @@ export function buildAcceptedAgentPromptDelivery(args: {
   generation: number
   baseline: AgentPromptActivity
   submit: RuntimeTerminalPromptSubmit
-  /** Whether the program now in the pane has reported a status of its own. */
-  reportsStatus: boolean
 }): {
-  settlementAgent: TerminalSendSettlementAgent | null
+  settlementAgent: 'antigravity' | 'claude' | 'codex' | null
   inputAccepted: RuntimeTerminalPromptDelivery
 } {
-  // A busy Kimi queues the brief and stays 'working', so it never reports that turn's start.
-  const reportsTurnStart = args.reportsStatus && args.baseline.status !== 'working'
-  const settlementAgent = isTerminalSendSettlementAgent(args.foregroundAgent, reportsTurnStart)
+  const settlementAgent = isTerminalSendSettlementAgent(args.foregroundAgent)
     ? args.foregroundAgent
-    : isTerminalSendSettlementAgent(args.launchAgent, reportsTurnStart)
+    : isTerminalSendSettlementAgent(args.launchAgent)
       ? args.launchAgent
       : null
   return {
@@ -145,59 +125,40 @@ export async function verifyAgentPromptSubmission(
   throwIfAgentPromptAborted(options.signal)
   assertPromptNotBlocked(options.baseline, options.baseline)
 
-  let baseline = options.baseline
-  const effectSeen = (): boolean => {
+  const deadline = Date.now() + (options.timeoutMs ?? AGENT_PROMPT_EFFECT_TIMEOUT_MS)
+  while (Date.now() < deadline) {
     const current = options.readActivity()
     assertSamePromptGeneration(options.baseline, current)
     assertPromptNotBlocked(options.baseline, current)
-    if (options.isEarlierPromptTurn?.(baseline, current)) {
-      // The agent queued this prompt behind that turn, as if it had been sent while it ran.
-      baseline = current
-      return false
+    if (
+      agentPromptEffectAccepted(
+        options.baseline,
+        current,
+        options.acceptTurnStart,
+        options.allowHookEvidence,
+        options.allowOutputEvidence
+      )
+    ) {
+      return
     }
-    return agentPromptEffectAccepted(
-      baseline,
+    await waitForAgentPromptPoll(options.signal, options.pollMs)
+  }
+
+  const current = options.readActivity()
+  assertSamePromptGeneration(options.baseline, current)
+  assertPromptNotBlocked(options.baseline, current)
+  if (
+    agentPromptEffectAccepted(
+      options.baseline,
       current,
       options.acceptTurnStart,
       options.allowHookEvidence,
       options.allowOutputEvidence
     )
-  }
-
-  const deadline = Date.now() + (options.timeoutMs ?? AGENT_PROMPT_EFFECT_TIMEOUT_MS)
-  while (Date.now() < deadline) {
-    if (effectSeen()) {
-      return
-    }
-    await waitForAgentPromptPoll(options.signal, options.pollMs)
-  }
-  if (effectSeen()) {
+  ) {
     return
   }
   throw new Error(AGENT_PROMPT_STALLED_ERROR)
-}
-
-/** True once a turn started, or a permission prompt or new process makes another Enter unsafe. */
-export async function agentPromptSettledWithin(
-  held: Pick<AgentPromptVerificationOptions, 'baseline' | 'readActivity' | 'isEarlierPromptTurn'>,
-  timeoutMs: number,
-  signal: AbortSignal | undefined,
-  pollMs?: number
-): Promise<boolean> {
-  try {
-    await verifyAgentPromptSubmission({
-      baseline: held.baseline,
-      readActivity: held.readActivity,
-      isEarlierPromptTurn: held.isEarlierPromptTurn,
-      allowOutputEvidence: false,
-      timeoutMs,
-      pollMs,
-      signal
-    })
-    return true
-  } catch (error) {
-    return !isAgentPromptStalledError(error)
-  }
 }
 
 function agentPromptEffectAccepted(
@@ -207,24 +168,19 @@ function agentPromptEffectAccepted(
   allowHookEvidence = true,
   allowOutputEvidence = true
 ): boolean {
-  const {
-    workingSequence,
-    explicitWorkingStartedAt: workingStartedAt,
-    explicitRestedAt: restedAt
-  } = current
-  if (
-    workingSequence > baseline.workingSequence &&
-    (acceptTurnStart?.({ kind: 'lifecycle', workingSequence, workingStartedAt, restedAt }) ?? true)
-  ) {
-    return true
+  if (current.workingSequence > baseline.workingSequence) {
+    return (
+      acceptTurnStart?.({
+        kind: 'lifecycle',
+        workingSequence: current.workingSequence
+      }) ?? true
+    )
   }
   if (allowHookEvidence && observedHookWorkingAfterBaseline(baseline, current)) {
     return (
       acceptTurnStart?.({
         kind: 'hook',
-        workingSequence,
-        workingStartedAt: current.explicitWorkingStartedAt!,
-        restedAt
+        workingStartedAt: current.explicitWorkingStartedAt!
       }) ?? true
     )
   }

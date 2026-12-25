@@ -16,7 +16,7 @@ export function routeQuestionAnsweredInference(
   if (!request.codexSkip) {
     return Promise.resolve(false)
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<{ applied: boolean }>(
     owner.target,
     'terminal.inferCodexQuestionSkip',
     { terminal: owner.terminal, prompt: request.baselinePrompt },

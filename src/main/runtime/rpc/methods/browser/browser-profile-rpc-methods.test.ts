@@ -5,7 +5,7 @@ import { BROWSER_PROFILE_METHODS } from './browser-profile-rpc-methods'
 
 const CLEARS = ['browser.profileClearCookies', 'browser.profileClearDefaultCookies']
 
-it("clears a profile's cookies for the person's OrcaVIP, never for an agent's CLI", async () => {
+it("clears a profile's cookies for the person's Orca, never for an agent's CLI", async () => {
   const cases: [RpcCallerIdentity, boolean][] = [
     [{ kind: 'local-cli' }, false],
     [{ kind: 'paired-device', deviceId: 'server-agent', agent: true }, false],
@@ -33,4 +33,17 @@ it("clears a profile's cookies for the person's OrcaVIP, never for an agent's CL
       }
     }
   }
+})
+
+it('trims a new profile label and refuses a blank one, like the create dialogs', () => {
+  const params = BROWSER_PROFILE_METHODS.find(
+    (entry) => entry.name === 'browser.profileCreate'
+  )!.params!
+  expect(params.parse({ label: '  Work  ', scope: 'isolated' })).toEqual({
+    label: 'Work',
+    scope: 'isolated'
+  })
+  expect(() => params.parse({ label: '   ', scope: 'isolated' })).toThrow(
+    'Missing required --label'
+  )
 })

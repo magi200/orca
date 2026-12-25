@@ -75,7 +75,7 @@ export function prepareMobileNativeChatSource(
 
 export function withMobileNativeChatHarness(
   source: Source,
-  lookup: (id: string) => Source | undefined,
+  sources: ReadonlyMap<string, Source>,
   agent: AgentType,
   before: Source | undefined
 ): Source {
@@ -83,7 +83,9 @@ export function withMobileNativeChatHarness(
     return source
   }
   const parent =
-    source.parentId !== null && source.parentId !== undefined ? lookup(source.parentId) : undefined
+    source.parentId !== null && source.parentId !== undefined
+      ? sources.get(source.parentId)
+      : undefined
   const parentCommand = parent?.skill ? nativeChatCommandName(parent.skill) : null
   if (before?.skill === source.skill && before.parentCommand === parentCommand) {
     return source
@@ -103,19 +105,18 @@ function verifiedMobileNativeChatCommands(agent: AgentType): Set<string> {
 export function prepareMobileNativeChatSources(
   input: readonly NativeChatMessage[],
   agent: AgentType,
-  positions: ReadonlyMap<string, number>,
-  prior?: readonly (Source | undefined)[]
-): Source[] {
+  previous?: { sources: ReadonlyMap<string, Source> }
+): Map<string, Source> {
   const commands = verifiedMobileNativeChatCommands(agent)
-  const sources = input.map((row, index) =>
-    prepareMobileNativeChatSource(row, agent, prior?.[index], commands)
-  )
-  const lookup = (id: string): Source | undefined => {
-    const index = positions.get(id)
-    return index === undefined ? undefined : sources[index]
+  const sources = new Map<string, Source>()
+  for (const candidate of input) {
+    sources.set(
+      candidate.id,
+      prepareMobileNativeChatSource(candidate, agent, previous?.sources.get(candidate.id), commands)
+    )
   }
-  for (const [index, source] of sources.entries()) {
-    sources[index] = withMobileNativeChatHarness(source, lookup, agent, prior?.[index])
+  for (const [id, source] of sources) {
+    sources.set(id, withMobileNativeChatHarness(source, sources, agent, previous?.sources.get(id)))
   }
   return sources
 }

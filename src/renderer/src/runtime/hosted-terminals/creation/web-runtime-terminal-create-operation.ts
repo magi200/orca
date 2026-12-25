@@ -4,7 +4,6 @@ import { createAgentSessionTerminalOptions } from './agent-launch/agent-session-
 import { publishedTerminalColorQueryReplyColors } from '../../../components/terminal-pane/appearance/terminal-view-attributes-publisher'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeMobileSessionCreateTerminalResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { agentProviderSessionForHostEnsure } from './agent-launch/agent-session-ensure-provider-session'
 import { translate } from '../../../i18n/i18n'
 import { agentResumeHostAuthorityCapability } from './agent-launch/agent-resume-host-authority-capability'
@@ -66,7 +65,7 @@ export async function createWebRuntimeSessionTerminalResult(
         status: 'failed',
         message: translate(
           'auto.runtime.webRuntimeSession.remoteHostDisconnected',
-          'The workspace is not connected to a remote OrcaVIP host.'
+          'The workspace is not connected to a remote Orca host.'
         )
       }
     }
@@ -283,7 +282,7 @@ export async function createWebRuntimeSessionTerminalResult(
     }
   } catch (error) {
     releaseTerminalCreateSelection(selection)
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     console.warn(
       hostCreated
         ? '[web-runtime-session] terminal created but reconciliation failed:'

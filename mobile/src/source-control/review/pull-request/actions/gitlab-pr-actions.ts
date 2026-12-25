@@ -132,8 +132,7 @@ export function createGitLabPrActionMutations(
       fetchMergeGitLabMR(client, worktreeId, {
         iid: args.prNumber,
         method: args.method,
-        projectRef,
-        expectedHeadSha: args.expectedHeadSha
+        projectRef
       }),
     setPRAutoMerge: async () => ({
       ok: false,

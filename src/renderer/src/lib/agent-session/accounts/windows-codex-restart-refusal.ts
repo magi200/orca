@@ -107,7 +107,7 @@ export async function notifyWindowsCodexRestartKeptOldAccount(
 export function notifyKeptOldAccount(
   ptyId: string,
   replacedPtyId: string | null,
-  startup: { command?: string; agent?: unknown; launchAgent?: unknown } | null | undefined,
+  startup: { agent?: unknown; launchAgent?: unknown } | null | undefined,
   transportOptions?: { launchAgent?: unknown }
 ): Promise<boolean> {
   return notifyWindowsCodexRestartKeptOldAccount(
@@ -131,7 +131,7 @@ export function showWindowsCodexRestartRefusal(ptyId: string): true {
 export function windowsCodexRestartRefusalText(t = translate): string {
   return t(
     'terminal.codexRestart.sharedWindowsHistory',
-    'OrcaVIP can’t safely restart Codex with shared history on Windows. Try Restart again, or open a new Codex pane on the selected account.'
+    'Orca can’t safely restart Codex with shared history on Windows. Try Restart again, or open a new Codex pane on the selected account.'
   )
 }
 
@@ -146,7 +146,7 @@ export function isWindowsCodexRestartKeptRunning(error: string): boolean {
 export function handleWindowsCodexRestartError(
   message: string,
   claimedReplacedPtyId: string | null,
-  session: Pick<ConnectPanePtySession, 'settlePaneAttachAttempt' | 'reportError'>,
+  session: ConnectPanePtySession,
   onKept: () => void
 ): boolean {
   if (claimedReplacedPtyId && isWindowsCodexRestartKeptRunning(message)) {

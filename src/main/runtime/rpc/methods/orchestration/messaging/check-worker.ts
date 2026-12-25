@@ -164,7 +164,7 @@ export async function checkWorkerMailbox(args: WorkerMailboxCheckInput) {
     params.format || params.inject
       ? {
           formatted: messages
-            .map((message) => formatMessageBanner(message, { senderRecords: db }))
+            .map((message) => formatMessageBanner(message, { peerMail: db }))
             .join('\n\n')
         }
       : {}

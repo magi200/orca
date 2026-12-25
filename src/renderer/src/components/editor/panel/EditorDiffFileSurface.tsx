@@ -1,16 +1,10 @@
 import { DiffTooLargeNotice } from '../diff/large-files/DiffTooLargeNotice'
 import { useTranslate } from '@/i18n/use-translate'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
+import type { GitDiffResult } from '../../../../../shared/git/diff/git-diff-compare-types'
 import { getDiffContentSignature } from '../diff/sections/diff-content-signature'
 import { DiffViewer, ImageDiffViewer, MarkdownPreview } from '../editor-lazy-views'
 import { ExternalFileChangeBanner } from '../external-changes/ExternalFileChangeBanner'
-import { EditorFileLoadErrorView } from '../loading/EditorFileLoadErrorView'
-import {
-  HOST_STARTED,
-  USER_RETRY,
-  type DiffContent,
-  type ReloadContentOptions
-} from '../loading/editor-panel-content-types'
 import { MarkdownPreviewSizeGate } from '../markdown-preview/render-tree/MarkdownPreviewSizeGate'
 import type { useMarkdownDocuments } from '../markdown/documents/useMarkdownDocuments'
 
@@ -35,7 +29,7 @@ export function EditorDiffFileSurface({
   reloadContent
 }: {
   activeFile: OpenFile
-  diffContent: DiffContent | undefined
+  diffContent: GitDiffResult | undefined
   editBuffer: string | undefined
   resolvedLanguage: string
   sideBySide: boolean
@@ -49,7 +43,7 @@ export function EditorDiffFileSurface({
   markdownDocuments: MarkdownDocumentsController
   onContentChange: (content: string) => void
   onSave: (content: string) => Promise<boolean>
-  reloadContent: (file: OpenFile, options?: ReloadContentOptions) => void
+  reloadContent: (file: OpenFile) => void
 }): React.JSX.Element {
   const t = useTranslate()
   if (!diffContent) {
@@ -57,18 +51,6 @@ export function EditorDiffFileSurface({
       <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
         {t('auto.components.editor.EditorContent.c88c73a0d3', 'Loading diff...')}
       </div>
-    )
-  }
-
-  // The failed diff's text is the error message, which an editable diff could save into the file.
-  if (diffContent.loadError && editBuffer === undefined) {
-    return (
-      <EditorFileLoadErrorView
-        message={diffContent.loadError}
-        worktreeId={activeFile.worktreeId}
-        onRetry={() => reloadContent(activeFile, USER_RETRY)}
-        onHostStarted={() => reloadContent(activeFile, HOST_STARTED)}
-      />
     )
   }
 

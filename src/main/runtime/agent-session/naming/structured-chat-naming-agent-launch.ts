@@ -22,8 +22,7 @@ export async function chatNamingAgentTarget(
   const spec = acpLaunchSpecFor(record.provider)
   if (spec) {
     env = spec.account.environment(record.accountHome, env)
-    const launchEnv = resolveTuiAgentLaunchEnv(record.provider, settings)
-    const deleted = spec.scrubEnvironment?.(env, process.env, undefined, launchEnv) ?? []
+    const deleted = spec.scrubEnvironment?.(env, process.env) ?? []
     const targetEnv: NodeJS.ProcessEnv = { ...env }
     for (const key of deleted) {
       targetEnv[key] = undefined

@@ -1,42 +1,17 @@
+import { cancelScheduledHiddenOutputRestore } from './hidden-output-restore-scheduler'
 import { shouldWritePtyOutputForeground } from '../output/foreground-output-visibility'
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type {
-  HiddenOutputRestore,
-  PaneSessionBase,
-  PaneStreamAdmission
-} from '../pane-session-field-groups'
 
-export type HiddenOutputRestoreAbandon = {
-  deferHiddenOutputRestoreLossToReveal: () => boolean
-  abandonHiddenOutputRestoreAndDrainPendingForeground: (
-    expectedPtyId: string,
-    opts?: {
-      quiet?: boolean
-      rearm?: boolean
-      snapshotPending?: boolean
-      preserveReplayState?: boolean
-    }
-  ) => void
-}
-
-type HiddenOutputRestoreAbandonSession = PaneSessionBase &
-  HiddenOutputRestore &
-  PaneStreamAdmission &
-  Pick<
-    ConnectPanePtySession,
-    'canUseHiddenOutputSnapshot' | 'hiddenStartupRendererQueryPending' | 'hiddenRendererStateDirty'
-  >
-
-export function bindAbandonHiddenOutputRestore(session: HiddenOutputRestoreAbandonSession): void {
+export function bindAbandonHiddenOutputRestore(session: ConnectPanePtySession): void {
   // Background abandonment would swallow loss disclosure; retain recovery and spent counters so reveal tries once, then heals or banners visibly.
   session.deferHiddenOutputRestoreLossToReveal = function (): boolean {
     if (shouldWritePtyOutputForeground(session.deps.isVisibleRef.current)) {
       return false
     }
     // Cancel the throttled old deadline before it can invalidate reveal’s fresh snapshot.
-    session.hiddenRestore.cancelForegroundDeadline()
-    session.hiddenRestore.oweAgain()
+    session.clearHiddenOutputRestoreForegroundDeadlineTimer()
+    session.hiddenOutputRestoreNeeded = true
     return true
   }
 
@@ -51,7 +26,7 @@ export function bindAbandonHiddenOutputRestore(session: HiddenOutputRestoreAband
   ): void {
     if (
       session.transport.getPtyId() !== expectedPtyId ||
-      session.hiddenRestore.ptyId !== expectedPtyId
+      session.hiddenOutputRestorePtyId !== expectedPtyId
     ) {
       session.resetHiddenOutputRestoreIfPtyChanged()
       return
@@ -63,25 +38,41 @@ export function bindAbandonHiddenOutputRestore(session: HiddenOutputRestoreAband
       session.rearmHiddenOutputRestoreInsteadOfWarning(expectedPtyId, 'abandon-deadline', {
         snapshotPending: opts.snapshotPending === true
       })
-    const hadPendingOverflow = session.hiddenRestoreQueue.takeOverflow()
-    const pendingChunks = session.hiddenRestoreQueue.takeAll()
-    const { replayingSnapshot } = session.hiddenRestore
-    session.hiddenRestore.abandon()
-    session.hiddenRestoreBudget.resetDeferredRetries()
+    const pendingChunks = session.hiddenOutputRestorePendingOverflow
+      ? []
+      : session.hiddenOutputRestorePendingChunks.slice()
+    const hadPendingOverflow = session.hiddenOutputRestorePendingOverflow
+    const replayingSnapshot = session.hiddenOutputRestoreReplayingSnapshot
+    session.hiddenOutputRestoreReplayingSnapshot = null
+    session.hiddenOutputRestoreUnhideSeq = null
+    session.hiddenOutputRestoreGeneration += 1
     if (
       session.hiddenOutputSnapshotScrollRestore?.valid &&
       session.hiddenOutputSnapshotScrollRestore.ptyId === expectedPtyId
     ) {
       // Why: flood abandonment stops recovery bookkeeping, but its already-queued replay must keep the rebuild bracket and final pin.
-      session.hiddenOutputSnapshotScrollRestore.generation = session.hiddenRestore.generation
+      session.hiddenOutputSnapshotScrollRestore.generation = session.hiddenOutputRestoreGeneration
     }
+    session.hiddenOutputRestoreInFlight = null
+    session.hiddenOutputRestoreNeeded = false
+    session.hiddenOutputRestorePtyId = null
+    session.hiddenOutputRestorePendingChunks = []
+    session.hiddenOutputRestorePendingChars = 0
+    session.hiddenOutputRestorePendingOverflow = false
+    session.hiddenOutputRestoreFreshSnapshotNeeded = false
+    session.hiddenOutputRestoreRetryDeferred = false
+    session.hiddenOutputRestoreScheduled = false
     session.hiddenStartupRendererQueryPending = ''
     session.hiddenRendererStateDirty = false
+    cancelScheduledHiddenOutputRestore(session.pane.terminal)
+    session.clearHiddenOutputRestoreDeferredRetryTimer()
+    session.clearHiddenOutputRestoreForegroundDeadlineTimer()
+    session.hiddenOutputRestoreDeferredRetryAttempts = 0
 
     // Why quiet: flood cuts abandon deliberately and repaint post-flood, so the "restore unavailable" warning would be noise the repaint wipes.
     if (!opts.quiet && !rearmedRestore) {
       // Final loss disclosure cancels earlier backpressure repaint so it cannot reopen recovery and duplicate the banner.
-      session.restoreFlood.cancelRepaint()
+      session.clearHiddenOutputRestoreFloodRepaintTimer()
       session.writeRestoreUnavailableWarning()
     }
     // Intact replay tails must reach queued live bytes without a parser or rendition reset.
@@ -91,7 +82,7 @@ export function bindAbandonHiddenOutputRestore(session: HiddenOutputRestoreAband
     if (hadPendingOverflow) {
       return
     }
-    const replayedSeq = replayingSnapshot?.seq ?? null
+    const replayedSeq = typeof replayingSnapshot?.seq === 'number' ? replayingSnapshot.seq : null
     const pendingWrites: { data: string; chunk: (typeof pendingChunks)[number] }[] = []
     for (const chunk of pendingChunks) {
       session.answerSnapshotCoveredQueries(chunk, replayedSeq)
@@ -99,15 +90,18 @@ export function bindAbandonHiddenOutputRestore(session: HiddenOutputRestoreAband
         replayedSeq === null ? chunk.data : session.getChunkDataAfterSnapshot(chunk, replayedSeq)
       pendingWrites.push({ data: sliced ?? chunk.data, chunk })
     }
-    if (replayingSnapshot) {
-      session.restoredSnapshot.set(
+    if (replayingSnapshot && replayedSeq !== null) {
+      session.setRestoredSnapshotBaseline(
         expectedPtyId,
         replayingSnapshot,
-        replayingSnapshot.paintsContent
+        replayingSnapshot.paintsContent === true
       )
       for (const chunk of pendingChunks) {
-        if (typeof chunk.seq === 'number') {
-          session.restoredSnapshot.advanceTo(chunk.seq)
+        if (typeof chunk.seq === 'number' && session.restoredSnapshotExpectedStartSeq !== null) {
+          session.restoredSnapshotExpectedStartSeq = Math.max(
+            session.restoredSnapshotExpectedStartSeq,
+            chunk.seq
+          )
         }
       }
     }

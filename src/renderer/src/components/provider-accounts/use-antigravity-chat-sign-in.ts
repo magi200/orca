@@ -192,23 +192,22 @@ export function useAntigravityChatSignInControls(props: {
     copyLabel: t('accounts.antigravity.chatCopyLink', 'Copy sign-in link'),
     signInDisabled: props.disabled || pending || status !== 'known' || otherClients(flow),
     recoveryDisabled: props.disabled || pending || otherClients(flow),
-    startForAccount: ({ changeAccount = false, retry = false } = {}) => {
+    startForAccount: (changeAccount: boolean) => {
       onStart?.()
       act(() =>
         startAntigravityChatSignIn(owner, changeAccount ? 'changeAccount' : intent, {
-          openBrowser: false,
-          retry
+          openBrowser: false
         })
       )
     },
     start: () => {
       onStart?.()
-      act(() => startAntigravityChatSignIn(owner, intent, { retry: action === 'retry' }))
+      act(() => startAntigravityChatSignIn(owner, intent))
     },
-    /** Signs agy in again on an existing or expired Google account; the host saves both logins. */
+    /** Signs agy in to another Google account; the host saves both logins. */
     addAccount: () => {
       onStart?.()
-      act(() => startAntigravityChatSignIn(owner, 'changeAccount', { signInAgain: true }))
+      act(() => startAntigravityChatSignIn(owner, 'changeAccount'))
     },
     cancel: () => act(() => cancelAntigravityChatSignIn(owner)),
     dismissError: () => clearAntigravityChatSignInError(owner),

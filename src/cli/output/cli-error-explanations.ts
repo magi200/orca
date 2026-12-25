@@ -1,6 +1,5 @@
 import { RuntimeClientError } from '../runtime/connection/types'
 import { readableWslDistroCliRefusal } from '../hosts/wsl-distro-cli-refusal'
-import { errorMessage } from '../../shared/errors/error-message'
 
 // The host refuses an ended terminal with only its wire code.
 const BARE_CODE_EXPLANATIONS: ReadonlyMap<string, string> = new Map([
@@ -10,7 +9,7 @@ const BARE_CODE_EXPLANATIONS: ReadonlyMap<string, string> = new Map([
 
 /** An error's message in words: bare codes and raw WSL holds become sentences. */
 export function readableCliErrorMessage(error: unknown): string {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   return readableWslDistroCliRefusal(explainBareCode(error, message) ?? message)
 }
 

@@ -6,25 +6,13 @@ export type PureClientDesktopBrowserTabMeta = {
   readonly sessionPartition?: string | null
 }
 
-/** The tab each group shows in one workspace; the server's layout never carries it. */
-export type PureClientTabSelection = {
-  readonly activeGroupId?: string
-  readonly groups: Readonly<
-    Record<string, { readonly activeTabId: string; readonly recentTabIds: readonly string[] }>
-  >
-}
-
 /** Desktop-only state for a pure-client paired server that never lives on the server:
- *  local webview pages (browserRuntimeEnvironmentId === null), unsaved editor drafts and shown tabs. */
+ *  local webview pages (browserRuntimeEnvironmentId === null) and unsaved editor drafts. */
 export type PureClientDesktopOverlay = {
   readonly browserPagesByWorkspace?: Readonly<Record<string, readonly BrowserPage[]>>
   readonly browserTabMetaByWorkspace?: Readonly<Record<string, PureClientDesktopBrowserTabMeta>>
   readonly openFilesWithDrafts?: Readonly<Record<string, readonly PersistedOpenFile[]>>
-  readonly tabSelectionByWorktree?: Readonly<Record<string, PureClientTabSelection>>
 }
-
-/** `startedHere`: typed into a clean copy, by a window that never had the text main stores for the file. */
-export type PureClientDraft = PersistedOpenFile & { readonly startedHere?: true }
 
 /** Incremental per-window delta sent from a renderer to main's desktop overlay store. */
 export type PureClientDesktopOverlayPatch = {
@@ -32,11 +20,8 @@ export type PureClientDesktopOverlayPatch = {
   readonly browserPagesRemove?: readonly string[]
   readonly browserTabMetaSet?: Readonly<Record<string, PureClientDesktopBrowserTabMeta>>
   readonly browserTabMetaRemove?: readonly string[]
-  readonly draftsSet?: Readonly<Record<string, PureClientDraft>>
+  readonly draftsSet?: Readonly<Record<string, PersistedOpenFile>>
   readonly draftsRemove?: readonly string[]
-  /** Of `draftsRemove`: saved or discarded here, so no other window's tab takes the text over. */
-  readonly draftsEnded?: readonly string[]
-  readonly tabSelectionSet?: Readonly<Record<string, PureClientTabSelection>>
 }
 
 /** Stable per-tab key for an editor draft inside a pure-client desktop overlay patch. */

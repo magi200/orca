@@ -24,7 +24,7 @@ export async function listRuntimeSparsePresets(
   if (target.kind !== 'environment') {
     return window.api.sparsePresets.list({ repoId })
   }
-  const result = await callRuntimeRpc(
+  const result = await callRuntimeRpc<{ presets: SparsePreset[] }>(
     target,
     'repo.sparsePresets',
     { repo: `id:${repoId}` },
@@ -41,7 +41,7 @@ export async function saveRuntimeSparsePreset(
   if (target.kind !== 'environment') {
     return window.api.sparsePresets.save(args)
   }
-  const result = await callRuntimeRpc(
+  const result = await callRuntimeRpc<{ preset: SparsePreset }>(
     target,
     'repo.saveSparsePreset',
     {
@@ -77,7 +77,7 @@ export async function removeRuntimeSparsePreset(
       throw new Error(
         translate(
           'sparsePreset.updateServerToRemove',
-          'Update OrcaVIP on this project’s server to remove its presets.'
+          'Update Orca on this project’s server to remove its presets.'
         )
       )
     }

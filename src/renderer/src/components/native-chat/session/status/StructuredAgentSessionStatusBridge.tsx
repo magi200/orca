@@ -16,18 +16,18 @@ import {
   getStructuredAgentSessionTabsInWorkspace,
   structuredTabsShowingConversation,
   type StructuredTab
-} from '@/runtime/native-chat/tab-inventory/structured-agent-session-tabs'
+} from './structured-agent-session-tabs'
 import { readTabMapChanges } from '@/store/record-transitions/keyed-record-change-reads'
 import {
   readBotBackgroundSessionTabs,
   subscribeBotBackgroundSessionTabs,
   withBotSessions
-} from '../../../bots/chats/bot-background-sessions'
+} from '../../../bots/bot-background-sessions'
 import {
   createTabOwnerCache,
   ownerInputChanged,
   ownerInputs
-} from '@/runtime/native-chat/tab-inventory/structured-agent-session-tab-owner-cache'
+} from './structured-agent-session-tab-owner-cache'
 import {
   createStructuredSessionMembership,
   type HostGroup,

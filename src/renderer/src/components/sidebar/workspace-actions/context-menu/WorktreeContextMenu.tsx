@@ -13,3 +13,4 @@ const WorktreeContextMenu = React.memo(function WorktreeContextMenu(
 })
 
 export default WorktreeContextMenu
+import './worktree-context-menu-policy'

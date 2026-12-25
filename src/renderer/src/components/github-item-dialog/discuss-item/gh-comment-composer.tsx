@@ -10,7 +10,6 @@ import { GitHubMarkdownComposer } from '@/components/github/GitHubMarkdownCompos
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
 import { getCommentBodySubmitState } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { addIssueCommentForRepo } from '@/components/github/github-work-item-comment-mutations'
-import { useUnsentGitHubText } from '@/components/github/use-unsent-github-text'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../shared/github/repositories/repository-identity'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
@@ -39,7 +38,8 @@ export function GHCommentComposer({
   onCommentAdded: (comment: PRComment) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { body, setBody, sending: submitting, send } = useUnsentGitHubText('comment')
+  const [body, setBody] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const [uploading, setUploading] = useState(false)
   const mountedRef = useMountedRef()
 
@@ -51,35 +51,43 @@ export function GHCommentComposer({
     if (bodyState.status !== 'ready') {
       return
     }
-    const reportFailure = (reason: string | undefined): void => {
-      if (mountedRef.current) {
+    setSubmitting(true)
+    try {
+      const result = await addIssueCommentForRepo({
+        repoPath,
+        repoId: repoId ?? undefined,
+        sourceContext,
+        number: issueNumber,
+        body: bodyState.body,
+        type: itemType,
+        prRepo
+      })
+      if (result.ok) {
+        onCommentAdded(result.comment)
+      }
+      if (!mountedRef.current) {
+        return
+      }
+      if (result.ok) {
+        setBody('')
+        // Why: use GitHub's returned comment so the optimistic row shows the real login/avatar immediately.
+      } else {
         toast.error(
-          reason ??
+          codeHostErrorText(result) ??
             translate('auto.components.GitHubItemDialog.082515176a', 'Failed to add comment')
         )
       }
-    }
-    try {
-      await send(async () => {
-        const result = await addIssueCommentForRepo({
-          repoPath,
-          repoId: repoId ?? undefined,
-          sourceContext,
-          number: issueNumber,
-          body: bodyState.body,
-          type: itemType,
-          prRepo
-        })
-        if (result.ok) {
-          // Why: use GitHub's returned comment so the optimistic row shows the real login/avatar immediately.
-          onCommentAdded(result.comment)
-        } else {
-          reportFailure(codeHostErrorText(result))
-        }
-        return result.ok
-      })
     } catch (err) {
-      reportFailure(readIpcErrorDetail(err))
+      if (mountedRef.current) {
+        toast.error(
+          readIpcErrorDetail(err) ??
+            translate('auto.components.GitHubItemDialog.082515176a', 'Failed to add comment')
+        )
+      }
+    } finally {
+      if (mountedRef.current) {
+        setSubmitting(false)
+      }
     }
   }, [
     body,
@@ -91,7 +99,6 @@ export function GHCommentComposer({
     issueNumber,
     itemType,
     prRepo,
-    send,
     onCommentAdded
   ])
   const field = useCommentField(body)

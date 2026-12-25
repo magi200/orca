@@ -23,14 +23,8 @@ import {
 import { structuredStatusLegacyEvent } from './server-structured-status-row'
 import { childWorkBackgroundCommands } from '../../../shared/agent-status/lifecycle/agent-background-wait'
 import { AgentHookServerIngestTerminal } from './server-ingest-terminal'
-import { StructuredChildWork } from './structured-child-work'
 
 export abstract class AgentHookServerIngestStructured extends AgentHookServerIngestTerminal {
-  readonly structuredChildWork = new StructuredChildWork(
-    () => this.canonicalStatus.store,
-    this.canonicalStatus.subjectsByPane
-  )
-
   withSavedStructuredStatusGroup(
     visit: (sink: StructuredAgentSessionStatusPublisher) => void
   ): void {
@@ -84,10 +78,10 @@ export abstract class AgentHookServerIngestStructured extends AgentHookServerIng
     ) {
       throw new Error('Structured status does not match its trusted owner subject')
     }
-    const previous = this.canonicalStatus.store.getParent(parsed)
+    const previous = this.canonicalStatusStore.getParent(parsed)
     if (!summary.status) {
       if (!previous || previous.status) {
-        this.canonicalStatus.store.applyMutation({
+        this.canonicalStatusStore.applyMutation({
           parent: { subject: parsed, firstObservedAt: previous?.firstObservedAt ?? Date.now() }
         })
         if (previous?.status) {
@@ -98,7 +92,7 @@ export abstract class AgentHookServerIngestStructured extends AgentHookServerIng
     }
     const priorStatus = previous?.status
     // Read canonical children; the summary's task list loses information.
-    const childWork = this.canonicalStatus.store.getChildren(parsed)
+    const childWork = this.canonicalStatusStore.getChildren(parsed)
     const agentStatus = structuredAgentSessionAgentStatus({
       status: summary.status,
       childWork,
@@ -121,7 +115,7 @@ export abstract class AgentHookServerIngestStructured extends AgentHookServerIng
     if (this.state.lastStatusByPaneKey.has(paneKey)) {
       throw new Error('Structured status address conflicts with legacy evidence')
     }
-    const snapshot = this.canonicalStatus.store.getRevision()
+    const snapshot = this.canonicalStatusStore.getRevision()
     const observedAt = Math.max(Date.now(), priorStatus?.receivedAt ?? 0)
     const status: AgentStatusIpcPayload = {
       paneKey,
@@ -166,14 +160,22 @@ export abstract class AgentHookServerIngestStructured extends AgentHookServerIng
         observedAt: summary.updatedAt
       }
     }
-    const publication = this.canonicalStatus.store.applyMutation({
+    const publication = this.canonicalStatusStore.applyMutation({
       parent: { subject: parsed, status, firstObservedAt: previous?.firstObservedAt ?? Date.now() }
     })
     if (!publication) {
       return
     }
-    this.canonicalStatus.list(paneKey, parsed)
-    const committed = this.canonicalStatus.store.getParent(parsed)?.status
+    const key = serializeAgentStatusSubject(parsed)
+    const subjects =
+      this.canonicalSubjectsByPane.get(paneKey) ??
+      new Map<string, AgentStatusStructuredSessionSubject>()
+    subjects.set(key, parsed)
+    this.canonicalSubjectsByPane.set(paneKey, subjects)
+    if (!this.canonicalListingOrder.has(key)) {
+      this.canonicalListingOrder.set(key, this.nextStatusListingOrder())
+    }
+    const committed = this.canonicalStatusStore.getParent(parsed)?.status
     if (!committed) {
       throw new Error('Committed structured status is missing')
     }
@@ -192,11 +194,11 @@ export abstract class AgentHookServerIngestStructured extends AgentHookServerIng
     if (!parsed || parsed.kind !== 'structured-session') {
       throw new Error('Structured status removal requires its exact owner subject')
     }
-    const previous = this.canonicalStatus.store.getParent(parsed)
+    const previous = this.canonicalStatusStore.getParent(parsed)
     if (!previous) {
       return
     }
-    const publication = this.canonicalStatus.store.applyMutation({
+    const publication = this.canonicalStatusStore.applyMutation({
       removeParent: parsed
     })
     if (!publication) {
@@ -213,14 +215,14 @@ export abstract class AgentHookServerIngestStructured extends AgentHookServerIng
     notify: () => void
   ): void {
     const key = serializeAgentStatusSubject(subject)
-    this.canonicalStatus.listingOrder.delete(key)
-    const subjects = this.canonicalStatus.subjectsByPane.get(previous.paneKey)
+    this.canonicalListingOrder.delete(key)
+    const subjects = this.canonicalSubjectsByPane.get(previous.paneKey)
     subjects?.delete(key)
     if (subjects?.size === 0) {
-      this.canonicalStatus.subjectsByPane.delete(previous.paneKey)
+      this.canonicalSubjectsByPane.delete(previous.paneKey)
     }
     this.commitStatusRowMutation(structuredStatusLegacyEvent(previous), undefined)
     notify()
-    this.subscribers.drops.emit(previous.paneKey)
+    this.emitStatusDropped(previous.paneKey)
   }
 }

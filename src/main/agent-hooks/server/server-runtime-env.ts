@@ -7,80 +7,58 @@ import {
   ORCA_HOOK_PROTOCOL_VERSION,
   ORCA_HOOK_RAW_JSON_TRANSPORT
 } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { AgentHookServerIngestRemote } from './server-ingest-remote'
 
-/** How agents in this host's terminals reach the hook server: their environment, and the endpoint file it names. */
-export class HookServerRuntimeEnv {
-  private dir: string | null = null
-  private filePath: string | null = null
-  private written = false
-
-  constructor(
-    private readonly host: {
-      transport: () => { port: number; token: string; env: string }
-      statusHooksEnabled: () => boolean
-    }
-  ) {}
-
+export abstract class AgentHookServerRuntimeEnv extends AgentHookServerIngestRemote {
   buildPtyEnv(awaitingHookDecision = false): Record<string, string> {
-    const { port, token, env: hookEnv } = this.host.transport()
-    if ((!this.host.statusHooksEnabled() && !awaitingHookDecision) || port <= 0 || !token) {
+    if ((!this.statusHooksEnabled && !awaitingHookDecision) || this.port <= 0 || !this.token) {
       return {}
     }
     const env: Record<string, string> = {
-      ORCAVIP_AGENT_HOOK_PORT: String(port),
-      ORCAVIP_AGENT_HOOK_TOKEN: token,
-      ORCAVIP_AGENT_HOOK_ENV: hookEnv,
-      ORCAVIP_AGENT_HOOK_VERSION: ORCA_HOOK_PROTOCOL_VERSION,
-      ORCAVIP_AGENT_HOOK_OPENCODE_TUI: '1',
-      ORCAVIP_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT
+      ORCA_AGENT_HOOK_PORT: String(this.port),
+      ORCA_AGENT_HOOK_TOKEN: this.token,
+      ORCA_AGENT_HOOK_ENV: this.env,
+      ORCA_AGENT_HOOK_VERSION: ORCA_HOOK_PROTOCOL_VERSION,
+      ORCA_AGENT_HOOK_OPENCODE_TUI: '1',
+      ORCA_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT
     }
     // Hooks read the endpoint on invocation; dev instances must not steal each other's hooks.
-    if (this.written && this.filePath) {
-      env.ORCAVIP_AGENT_HOOK_ENDPOINT = this.filePath
+    if (this.endpointFileWritten && this.endpointFilePathCache) {
+      env.ORCA_AGENT_HOOK_ENDPOINT = this.endpointFilePathCache
     }
     return env
   }
 
-  get endpointDir(): string | null {
-    return this.dir
-  }
-
   get endpointFilePath(): string | null {
-    return this.filePath
+    return this.endpointFilePathCache
   }
 
-  writeEndpointFile(): void {
-    if (!this.dir || !this.filePath) {
+  get lastStatusPath(): string | null {
+    return this.lastStatusFilePath
+  }
+
+  protected maybeWriteEndpointFile(): void {
+    if (!this.endpointDir || !this.endpointFilePathCache) {
       return
     }
-    this.written = false
-    const ok = writeEndpointFile(this.dir, this.filePath, {
-      ...this.host.transport(),
+    this.endpointFileWritten = false
+    const ok = writeEndpointFile(this.endpointDir, this.endpointFilePathCache, {
+      port: this.port,
+      token: this.token,
+      env: this.env,
       version: ORCA_HOOK_PROTOCOL_VERSION,
       openCodeTui: true,
       transport: ORCA_HOOK_RAW_JSON_TRANSPORT
     })
-    this.written = ok
+    this.endpointFileWritten = ok
   }
 
-  /** Returns the endpoint directory. */
-  configureEndpointPaths(userDataPath: string, endpointNamespace?: string): string {
+  protected configureEndpointPaths(userDataPath: string, endpointNamespace?: string): void {
     // Dev endpoints are per instance; packaged endpoints stay stable for PTY reconnect.
-    this.dir = endpointNamespace
-      ? join(userDataPath, 'orcavip-hooks', endpointNamespace)
-      : join(userDataPath, 'orcavip-hooks')
-    this.filePath = join(this.dir, getEndpointFileName())
-    return this.dir
-  }
-
-  /** Stops offering the file to new terminals; the file itself stays on disk. */
-  withdrawEndpointFile(): void {
-    this.written = false
-  }
-
-  reset(): void {
-    this.dir = null
-    this.filePath = null
-    this.written = false
+    this.endpointDir = endpointNamespace
+      ? join(userDataPath, 'agent-hooks', endpointNamespace)
+      : join(userDataPath, 'agent-hooks')
+    this.endpointFilePathCache = join(this.endpointDir, getEndpointFileName())
+    this.setStatusFilePath(join(this.endpointDir, 'last-status.json'))
   }
 }

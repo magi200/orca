@@ -89,9 +89,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
     interactionReadyRef.current = acceptsPicks
     lockSnapshotRef.current = lockSnapshot
   })
-  const publishedPick = newLaunch && !args.hasTurn ? matchingLaunch.publishedPick : undefined
-  const pickerOptions = launch?.explicitOptions ?? publishedPick
-  const renderedView = optionView(optionState, launchSeedOptions, pickerOptions)
+  const renderedView = optionView(optionState, launchSeedOptions, launch?.explicitOptions)
   const optionSnapshot = structuredAgentSessionOptionAvailability({
     controller,
     view: renderedView,
@@ -123,7 +121,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
   })
 
   const readWriteContext = () => {
-    const view = optionView(optionStateRef.current, launchSeedOptions, pickerOptions)
+    const view = optionView(optionStateRef.current, launchSeedOptions, launch?.explicitOptions)
     return {
       controller,
       record: optionStateRef.current.record,
@@ -167,12 +165,12 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
       return {
         snapshot: lockSnapshotRef.current(
           structuredAgentSessionShownSnapshot(
-            optionView(optionStateRef.current, launchSeedOptions, pickerOptions)
+            optionView(optionStateRef.current, launchSeedOptions, launch?.explicitOptions)
           )
         )
       }
     },
-    [pickerOptions, launchSeedOptions, optionStateRef, optionView, setStructuredOption]
+    [launch?.explicitOptions, launchSeedOptions, optionStateRef, optionView, setStructuredOption]
   )
   const { demandModelCatalog } = hostCatalog
   // The updated CLI lists the models it was too old for.
@@ -227,7 +225,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
     optionSnapshot,
     optionSurface,
     setStructuredOption,
-    sendSource: { optionStateRef, optionView, takesSendOptions, takesSelection, publishedPick },
+    sendSource: { optionStateRef, optionView, takesSendOptions, takesSelection },
     unavailable: hostCatalog.unavailable
   }
 }

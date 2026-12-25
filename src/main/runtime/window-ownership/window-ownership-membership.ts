@@ -10,16 +10,14 @@ import {
   type WindowClaims
 } from '../../../shared/window-ownership/window-claims'
 import { resolveWorkspaceOwners } from '../../../shared/window-ownership/window-owner-resolution'
-import { withServerProjectRows } from './server-project-rows'
 import type { WindowMembershipInput } from './window-ownership-ports'
 import type { WindowOwnershipState } from './window-ownership-state'
 
 export function planWindowMembership(
   windows: readonly WindowClaims[],
-  catalog: WindowMembershipInput,
+  input: WindowMembershipInput,
   state: Pick<WindowOwnershipState, 'applied' | 'claimByWorkspace' | 'claimByItem'>
 ) {
-  const input = { ...catalog, rows: withServerProjectRows(windows, catalog, state.applied) }
   const roots = hasMembershipClaim(windows)
     ? resolveWindowClaimMembershipRoots(input, windows)
     : EMPTY_WORKSPACE_MEMBERSHIP_ROOTS

@@ -6,7 +6,7 @@ import {
   type WorkspaceSelection
 } from '@/lib/workspace/ownership/active-workspace-host'
 import { useAppStore } from '@/store'
-import { ConnectorSetupLoadingDialog } from '../connectors/ConnectorSetupLoadingDialog'
+import { ConnectorSetupLoadingDialog } from '../ConnectorSetupLoadingDialog'
 import {
   closeSlackSetup,
   transferSlackSetupToBrowserWorkspace,

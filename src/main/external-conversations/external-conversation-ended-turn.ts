@@ -40,10 +40,10 @@ export type EndedChatTurn = {
   /** The turn's opening message by position, for when `opener` can't be resolved. */
   latestOpener?: AgentJournalRenderItem | null
   /** The turn row's journal key, the connector deliveries it answered, and the root prose written
-   *  inside it, and whether a tool call inside it may have acted. */
+   *  inside it (design item 125), and whether a tool call inside it may have acted. */
   turnItemId?: string
   turnStartedAt?: number
-  /** The turn's row says OrcaVIP cancelled it only to take a newer message. */
+  /** The turn's row says Orca cancelled it only to take a newer message. */
   steered?: true
   stamps?: ConnectorReplyStamp[]
   turnProse?: string
@@ -53,7 +53,7 @@ export type EndedChatTurn = {
   /** The turn answered a message besides its opener (a steer, a joined bot request): no one asker. */
   turnAnsweredOthers?: boolean
   turnHasLocalSteer?: true
-  /** A paired device OrcaVIP can't place as the owner typed a message the turn answered (its opener,
+  /** A paired device Orca can't place as the owner typed a message the turn answered (its opener,
    *  or a steer the provider took into it): the turn is never the owner's. */
   typedByAnother?: true
   /** Conversations with a live follow-up handed into this turn or a later turn already open. */
@@ -217,14 +217,14 @@ function outboxTurn(
     opener,
     turnItemId
   )
-  const mayYield = lifecycle?.steered === true || !prose.trim() || !botProse.trim()
-  const supersededEmpty = mayYield
+  const emptyCandidate = !prose.trim() || !botProse.trim()
+  const supersededEmpty = emptyCandidate
     ? supersededEmptyConversations(fullJournal, turnItemId, opener?.itemId)
     : undefined
-  const nonLiveMessageIds = mayYield
+  const nonLiveMessageIds = emptyCandidate
     ? nonLiveSubmissionMessageIds(fullJournal.submissions)
     : undefined
-  const startedMessageIds = mayYield ? startedSubmissionMessageIds(fullJournal) : undefined
+  const startedMessageIds = emptyCandidate ? startedSubmissionMessageIds(fullJournal) : undefined
   const hasLocalSteer = answered.some(
     ({ itemId, body }) =>
       itemId !== opener?.itemId &&

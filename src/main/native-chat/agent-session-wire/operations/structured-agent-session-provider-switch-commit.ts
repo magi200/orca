@@ -1,11 +1,14 @@
-import * as pc from './structured-agent-session-provider-switch-permission-check'
+import {
+  providerSwitchPermissionCheck,
+  retrySupersededProviderSwitch,
+  type ProviderSwitchCommitTarget
+} from './structured-agent-session-provider-switch-permission-check'
 // Commit an in-chat harness switch once the outgoing harness owes no work.
 
 import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import * as bo from '../../../telemetry/bot-outcomes'
 import { attachParamsForRecord } from '../acquisition/structured-agent-session-attach'
 import type {
   StructuredAgentSessionHostDeps,
@@ -30,12 +33,12 @@ import {
 
 export type ProviderSwitchSource = 'explicit' | 'default-follow'
 
-export type ProviderSwitchedHook = ((
+export type ProviderSwitchedHook = (
   record: AgentSessionRecord,
   previousProvider: StructuredAgentId,
   typedBy?: AgentJournalMessageItem['typedBy'],
   source?: ProviderSwitchSource
-) => Promise<void> | void) & { isOwnerHomeSwitch?: bo.BotOwnerHomeSwitchCheck<AgentSessionRecord> }
+) => Promise<void> | void
 
 export type ProviderSwitchHostContext = Pick<
   StructuredAgentSessionMutationContext,
@@ -154,12 +157,12 @@ export async function sessionOwesWorkForProviderSwitch(
   )
 }
 
-async function commitProviderSwitchRecord(
+export async function commitProviderSwitchOnRecord(
   context: ProviderSwitchHostContext,
   sessionId: string,
   session: StructuredAgentSessionHostSession,
   record: AgentSessionRecord,
-  target: pc.ProviderSwitchCommitTarget
+  target: ProviderSwitchCommitTarget
 ): Promise<AgentSessionRecord | null> {
   // An earlier switch's divider lands first, so a new switch never replaces one still owed.
   await writeOwedProviderSwitchDivider(session.journal, record)
@@ -226,13 +229,12 @@ async function commitProviderSwitchRecord(
           now
         }
       },
-      pc.providerSwitchPermissionCheck(context.deps, sessionId, record, target)
+      providerSwitchPermissionCheck(context.deps, sessionId, record, target)
     )
-    .catch(pc.retrySupersededProviderSwitch)
+    .catch(retrySupersededProviderSwitch)
   if (!updated) {
     return null
   }
-  bo.markBotComposerSwitchCommitted(record)
   const providerChanged = record.provider !== target.provider
   if (providerChanged) {
     context.clearPromptSuggestion?.(sessionId)
@@ -259,29 +261,21 @@ async function commitProviderSwitchRecord(
     context.publish(sessionId, session.journal)
   }
   context.publishWorkChanged(sessionId)
-  let [homeSyncFailed, typedBy, isConnector] = [false, target.typedBy, false]
-  const onSw = context.deps.onProviderSwitched
-  if (onSw) {
+  if (context.deps.onProviderSwitched) {
     try {
-      const sub =
+      const submitted =
         target.typedBy === undefined && target.clientMessageId
           ? await session.journal.reads.itemBody(agentJournalSubmissionKey(target.clientMessageId))
           : undefined
-      typedBy = target.typedBy ?? (sub?.kind === 'message' ? sub.typedBy : undefined)
-      isConnector = sub?.kind === 'message' && sub.origin === 'connector'
-      await onSw(updated, record.provider, typedBy, target.source)
+      const typedBy =
+        target.typedBy ?? (submitted?.kind === 'message' ? submitted.typedBy : undefined)
+      await context.deps.onProviderSwitched(updated, record.provider, typedBy, target.source)
     } catch (error: unknown) {
-      homeSyncFailed = true
       console.warn('[agent-session] onProviderSwitched failed:', error)
     }
   }
-  const fail = homeSyncFailed ? ('home_sync_failed' as const) : undefined
-  bo.reportBotComposerSwitchCommit(onSw, record, target, { tb: typedBy, conn: isConnector, fail })
   return updated
 }
-
-export const commitProviderSwitchOnRecord: typeof commitProviderSwitchRecord = (...a) =>
-  commitProviderSwitchRecord(...a).catch(bo.onBotComposerSwitchError(a[0].deps, a[3], a[4]))
 
 export function createHostProviderSwitchHooks(
   input: Pick<

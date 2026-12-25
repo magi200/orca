@@ -4,7 +4,11 @@ import type { PtyFencedTerminationRequest } from '../../../../shared/terminal/pt
 import { reconcileDaemonRouterSessions } from './daemon-router-session-reconciliation'
 import type { DaemonPtyAdapter } from '../adapter/daemon-pty-adapter'
 import { DaemonPtyAdapterSubscriptionFanout } from './daemon-pty-adapter-subscription-fanout'
-import type { IPtyProvider, PtySpawnOptions } from '../../../providers/pty/provider-contract'
+import type {
+  IPtyProvider,
+  PtyProviderBufferSnapshotOptions,
+  PtySpawnOptions
+} from '../../../providers/pty/provider-contract'
 import type { PtyBackgroundStreamEvent } from '../../../providers/pty/events'
 import type { PtySpawnResult } from '../../../providers/pty/spawn-result'
 import type { TerminalProcessInspection as PtyProcessInspection } from '../../../../shared/terminal/pty/lifecycle/terminal-process-inspection'
@@ -20,10 +24,10 @@ import { attachOrHold, routeSpawnOrHold } from './daemon-router-newer-daemon-hol
 import { findLegacySessionOwner } from './daemon-router-legacy-owner'
 import { retireExitedLegacyAdapter, type ExitedLegacyVerdict } from './daemon-router-exited-legacy'
 import { DaemonDrainedLegacyRetirement } from './daemon-router-drained-legacy'
+import type { WriteSettlement } from '../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 import type { TerminalOscColorQueryReplyColors } from '../../../../shared/terminal/protocol/queries/terminal-osc-color-reply'
-import { RoutedPtyProvider } from './routed-pty-provider'
 
-export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
+export class DaemonPtyRouter implements IPtyProvider {
   private current: DaemonPtyAdapter
   private legacy: DaemonPtyAdapter[]
   private sessionAdapters = new Map<string, DaemonPtyAdapter>()
@@ -39,7 +43,6 @@ export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
     legacy: DaemonPtyAdapter[]
     onLegacyRetainedForChats?: (adapter: DaemonPtyAdapter) => void
   }) {
-    super()
     this.current = opts.current
     // Drop generations that finished retiring during an async restart handoff before mounting them.
     this.legacy = opts.legacy.filter((adapter) => adapter.hasRetiredForIdle?.() !== true)
@@ -123,7 +126,7 @@ export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
   }
 
   supportsGitCredentialGuardHost(sessionId?: string): boolean {
-    const adapter = sessionId ? this.providerFor(sessionId) : this.current
+    const adapter = sessionId ? this.adapterFor(sessionId) : this.current
     return adapter.supportsGitCredentialGuardHost()
   }
 
@@ -154,7 +157,7 @@ export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
   }
 
   async attach(id: string): ReturnType<IPtyProvider['attach']> {
-    return await this.providerFor(id).attach(id)
+    return await this.adapterFor(id).attach(id)
   }
 
   hasPty(id: string): boolean {
@@ -165,23 +168,60 @@ export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
     return this.current.hasPty(id) || this.legacy.some((adapter) => adapter.hasPty(id))
   }
 
+  getPtyAvailability(id: string): boolean | null {
+    return this.adapterFor(id).getPtyAvailability(id)
+  }
+
   probePtyLiveness = async (id: string): Promise<boolean | null> => this.ownerResolver.probe(id)
 
+  write = (id: string, data: string): boolean => this.adapterFor(id).write(id, data)
+  writeWithSettlement = (id: string, data: string): Promise<WriteSettlement> =>
+    this.adapterFor(id).writeWithSettlement(id, data)
+  resize: IPtyProvider['resize'] = (id, cols, rows, cell) =>
+    this.adapterFor(id).resize(id, cols, rows, cell)
+  pauseProducer = (id: string): void => this.adapterFor(id).pauseProducer(id)
+  resumeProducer = (id: string): void => this.adapterFor(id).resumeProducer(id)
+  setPtyBackgrounded = (id: string, background: boolean): void =>
+    this.adapterFor(id).setPtyBackgrounded(id, background)
   shutdown = (id: string, opts: Parameters<IPtyProvider['shutdown']>[1]) =>
     shutdownRoutedDaemonSession(
       id,
       opts,
-      this.providerFor(id),
+      this.adapterFor(id),
       this.current,
       this.sessionAdapters,
       this.ownerResolver
     )
+  sendSignal = async (id: string, signal: string): Promise<void> =>
+    this.adapterFor(id).sendSignal(id, signal)
+  getCwd = (id: string): Promise<string> => this.adapterFor(id).getCwd(id)
+  getInitialCwd = (id: string): Promise<string> => this.adapterFor(id).getInitialCwd(id)
+  getAppliedSize = async (id: string): Promise<{ cols: number; rows: number } | null> =>
+    (await this.adapterFor(id).getAppliedSize?.(id)) ?? null
+  getBufferSnapshot = (id: string, opts?: PtyProviderBufferSnapshotOptions) =>
+    this.adapterFor(id).getBufferSnapshot(id, opts)
+  supportsVisibleProjectionSnapshot = (id: string): boolean =>
+    this.adapterFor(id).supportsVisibleProjectionSnapshot()
   canProvideAuthoritativeBufferSnapshot = (id: string): boolean =>
-    this.providerFor(id).canProvideAuthoritativeBufferSnapshot(id)
+    this.adapterFor(id).canProvideAuthoritativeBufferSnapshot(id)
+  clearBuffer = async (id: string): Promise<void> => this.adapterFor(id).clearBuffer(id)
+  resetInputModes = async (id: string): Promise<void> => this.adapterFor(id).resetInputModes(id)
+  reportFocusLost = async (id: string): Promise<void> => this.adapterFor(id).reportFocusLost?.(id)
+  prepareInput = (id: string): Promise<void> | undefined => this.adapterFor(id).prepareInput(id)
+  requestRepaint = async (id: string): Promise<void> => this.adapterFor(id).requestRepaint?.(id)
+  closeStartupQueryAuthority = async (id: string): Promise<number> =>
+    (await this.adapterFor(id).closeStartupQueryAuthority?.(id)) ?? 0
   setColorQueryReplyColors = (colors: TerminalOscColorQueryReplyColors): void => {
     for (const adapter of this.allAdapters()) {
       adapter.setColorQueryReplyColors(colors)
     }
+  }
+  acknowledgeDataEvent = (id: string, charCount: number): void =>
+    this.adapterFor(id).acknowledgeDataEvent(id, charCount)
+  hasChildProcesses = (id: string): Promise<boolean> => this.adapterFor(id).hasChildProcesses(id)
+
+  async getForegroundProcess(id: string): Promise<string | null> {
+    return this.adapterFor(id).getForegroundProcess(id)
   }
 
   supportsForegroundObservation(id: string): boolean {
@@ -193,6 +233,14 @@ export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
     options?: Parameters<DaemonPtyAdapter['inspectProcess']>[1]
   ): Promise<PtyProcessInspection> {
     return this.targetInspection.inspectProcess(id, options)
+  }
+
+  async confirmForegroundProcess(id: string): Promise<string | null> {
+    return this.adapterFor(id).confirmForegroundProcess(id)
+  }
+
+  async confirmShellForeground(id: string): Promise<boolean> {
+    return (await this.adapterFor(id).confirmShellForeground?.(id)) ?? false
   }
 
   async serialize(ids: string[]): Promise<string> {
@@ -249,11 +297,11 @@ export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
   }
 
   ackColdRestore(sessionId: string): void {
-    this.providerFor(sessionId).ackColdRestore(sessionId)
+    this.adapterFor(sessionId).ackColdRestore(sessionId)
   }
 
   clearTombstone(sessionId: string): void {
-    this.providerFor(sessionId).clearTombstone(sessionId)
+    this.adapterFor(sessionId).clearTombstone(sessionId)
   }
 
   async reconcileOnStartup(
@@ -297,7 +345,7 @@ export class DaemonPtyRouter extends RoutedPtyProvider implements IPtyProvider {
     return this.allAdapters()
   }
 
-  protected providerFor(sessionId: string): DaemonPtyAdapter {
+  private adapterFor(sessionId: string): DaemonPtyAdapter {
     return this.sessionAdapters.get(sessionId) ?? this.current
   }
 

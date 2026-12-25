@@ -4,7 +4,7 @@ import {
   getTerminalNoticeLifetime,
   retireTerminalNoticeLifetime,
   type TerminalNoticeLifetime
-} from '@/store/terminals/retirement/terminal-notice-lifetime'
+} from '../provider-notices/terminal-notice-lifetime'
 import type { PtyTransport } from '../pty-transport/pty-transport-types'
 import { terminalPaneHasOtherOwner } from './terminal-pane-retirement-ownership'
 

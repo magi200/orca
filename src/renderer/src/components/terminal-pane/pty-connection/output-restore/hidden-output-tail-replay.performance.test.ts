@@ -6,10 +6,7 @@ import { deliverPulledPtyModelRestoreMarkers } from '../../pty-transport/deliver
 import { TerminalStreamPosition } from '../../pty-transport/delivery/terminal-stream-position'
 import { replayIntoTerminal } from '../../snapshots/replay-guard'
 import { bindModelRestoreNeededSubscription } from '../output/model-restore-needed-subscription'
-import {
-  bindHiddenOutputRestoreDemand,
-  initializeHiddenOutputRestoreState
-} from './hidden-output-restore-state'
+import { bindHiddenOutputRestoreDemand } from './hidden-output-restore-state'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
 const PTY = 'pty-perf-1'
@@ -48,10 +45,22 @@ describe('hidden output tail replay perf contract', () => {
       agentCompletionCoordinator: { observeHiddenOutputActivity: () => {} },
       modelRestoreSubscribedPtyId: null,
       unregisterModelRestoreNeeded: null,
+      hiddenOutputRestoreNeeded: false,
+      hiddenOutputRestoreInFlight: null,
+      hiddenOutputRestoreScheduled: false,
+      hiddenOutputRestoreRetryDeferred: false,
+      hiddenOutputRestorePendingChunks: [],
+      hiddenOutputRestorePendingOverflow: false,
+      hiddenOutputRestorePtyId: null,
+      hiddenOutputRestoreLatestDropEpisode: null,
+      hiddenOutputRestoreDisclosedGap: null,
       hiddenRendererStateDirty: false,
       hiddenStartupRendererQueryPending: '',
       deferredReattachLiveData: null,
       pendingReplayData: null,
+      restoredSnapshotBaselinePtyId: null,
+      restoredSnapshotBaselineSeq: null,
+      restoredSnapshotExpectedStartSeq: null,
       isHiddenDeliveryGateManagedPty: () => true,
       canUseHiddenOutputSnapshot: () => true,
       isForegroundRestoreBackpressureContext: () => false,
@@ -67,7 +76,6 @@ describe('hidden output tail replay perf contract', () => {
       requestHiddenOutputRestoreIfNeeded: requestSnapshotRestore,
       ackHiddenOutputRestoreApplied: ackRestoreApplied
     })
-    initializeHiddenOutputRestoreState(session)
     bindHiddenOutputRestoreDemand(session)
     bindModelRestoreNeededSubscription(session)(PTY)
 

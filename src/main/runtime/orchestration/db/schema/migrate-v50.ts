@@ -1,5 +1,4 @@
-import type Database from '../../../../sqlite/sync-database'
-import { hasColumn } from './schema-column-probes'
+import type { OrchestrationDb } from '../orchestration-db'
 
 const COLUMNS = [
   // Who took a question, as the read that took it named them; kept once set.
@@ -19,17 +18,17 @@ const COLUMNS = [
 ] as const
 
 /** Who took each agent question and whether its asker is still owed a notice, the question a worker
- *  was started for, and the questions this OrcaVIP asked a paired one. Each part is skipped when present. */
-export function migrateV50(db: Database.Database, current: number): void {
+ *  was started for, and the questions this Orca asked a paired one. Each part is skipped when present. */
+export function migrateV50(this: OrchestrationDb, current: number): void {
   if (current >= 50) {
     return
   }
   for (const [table, column, type] of COLUMNS) {
-    if (!hasColumn(db, table, column)) {
-      db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
+    if (!this.hasColumn(table, column)) {
+      this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
     }
   }
-  db.exec(`
+  this.db.exec(`
     CREATE TABLE IF NOT EXISTS peer_questions_out (
       message_id        TEXT PRIMARY KEY,
       conversation_id   TEXT NOT NULL,

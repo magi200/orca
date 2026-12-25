@@ -5,19 +5,27 @@ import { requestTerminalPaneRecovery } from '../../render-health/recovery/termin
 import { registerStaleDocumentVisibilityRecovery } from '../../viewport/visibility/stale-document-visibility'
 import { warnTerminalLifecycleAnomaly } from '../../layout/reconciliation/terminal-lifecycle-diagnostics'
 import { registerTerminalBacklogRecovery } from '@/lib/pane-manager/terminal-output/pane-terminal-output-queue-registry'
+import {
+  cancelScheduledHiddenOutputRestore,
+  scheduleHiddenOutputRestore
+} from './hidden-output-restore-scheduler'
 import { resolveHiddenRestoreScrollbackRows } from '../../snapshots/terminal-hidden-restore-scrollback'
 
-import { HIDDEN_OUTPUT_RESTORE_MAX_LOOP_ITERATIONS } from './hidden-output-restore-limits'
+import {
+  HIDDEN_OUTPUT_RESTORE_MAX_LOOP_ITERATIONS,
+  HIDDEN_OUTPUT_RESTORE_REMOTE_OUTCOME_MAX_ATTEMPTS,
+  HIDDEN_OUTPUT_RESTORE_LOCAL_GATE_MAX_ATTEMPTS
+} from './hidden-output-restore-limits'
 import { shouldWritePtyOutputForeground } from '../output/foreground-output-visibility'
 import { restoredSnapshotPaintsPrintableContent } from '../../snapshots/restored-snapshot-coverage'
 
-import type { HiddenOutputRestoreRequestSession } from './hidden-output-restore-request-session'
+import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import {
   classifyHiddenOutputSnapshotReject,
   type HiddenOutputSnapshotResult
 } from './hidden-output-snapshot-serialize'
 
-export function bindHiddenOutputRestoreRequest(session: HiddenOutputRestoreRequestSession): void {
+export function bindHiddenOutputRestoreRequest(session: ConnectPanePtySession): void {
   session.requestHiddenOutputRestoreIfNeeded = function (opts?: {
     bypassScheduler?: boolean
   }): boolean {
@@ -38,55 +46,70 @@ export function bindHiddenOutputRestoreRequest(session: HiddenOutputRestoreReque
       return false
     }
     session.resetHiddenOutputRestoreIfPtyChanged()
-    const ptyId = session.hiddenRestore.ptyId ?? session.transport.getPtyId()
-    if (!session.hiddenRestore.needed && session.hiddenRestoreQueue.chunks.length === 0) {
+    const ptyId = session.hiddenOutputRestorePtyId ?? session.transport.getPtyId()
+    if (
+      !session.hiddenOutputRestoreNeeded &&
+      session.hiddenOutputRestorePendingChunks.length === 0
+    ) {
       return false
     }
     if (!session.canUseHiddenOutputSnapshot(ptyId)) {
       return false
     }
-    session.hiddenRestore.claim(ptyId)
-    if (session.hiddenRestore.inFlight) {
+    session.hiddenOutputRestorePtyId = ptyId
+    if (session.hiddenOutputRestoreInFlight) {
       session.armHiddenOutputRestoreForegroundDeadline()
       return true
     }
     if (!opts?.bypassScheduler) {
-      if (!session.isActiveSplitPane?.()) {
-        const scheduledGeneration = session.hiddenRestore.generation
-        // Why: resume can reveal many split panes at once; spread inactive replays across frames so xterm scrollback replay doesn't block return.
-        session.hiddenRestore.waitForTurn(() => {
-          if (
-            session.disposed ||
-            session.hiddenRestore.generation !== scheduledGeneration ||
-            session.hiddenRestore.ptyId !== ptyId ||
-            session.transport.getPtyId() !== ptyId ||
-            !session.canUseHiddenOutputSnapshot(ptyId) ||
-            (!session.hiddenRestore.needed && session.hiddenRestoreQueue.chunks.length === 0) ||
-            !shouldWritePtyOutputForeground(session.deps.isVisibleRef.current)
-          ) {
-            // Return false when nothing replayed so the scheduler can use this frame for another pane.
-            return false
-          }
-          return session.requestHiddenOutputRestoreIfNeeded({ bypassScheduler: true }) === true
-        })
+      const priority = session.isActiveSplitPane() ? 'active' : 'inactive'
+      if (priority === 'inactive') {
+        if (!session.hiddenOutputRestoreScheduled) {
+          session.hiddenOutputRestoreScheduled = true
+          const scheduledPtyId = ptyId
+          const scheduledGeneration = session.hiddenOutputRestoreGeneration
+          // Why: resume can reveal many split panes at once; spread inactive replays across frames so xterm scrollback replay doesn't block return.
+          scheduleHiddenOutputRestore(
+            session.pane.terminal,
+            (): boolean => {
+              session.hiddenOutputRestoreScheduled = false
+              if (
+                session.disposed ||
+                session.hiddenOutputRestoreGeneration !== scheduledGeneration ||
+                session.hiddenOutputRestorePtyId !== scheduledPtyId ||
+                session.transport.getPtyId() !== scheduledPtyId ||
+                !session.canUseHiddenOutputSnapshot(scheduledPtyId) ||
+                (!session.hiddenOutputRestoreNeeded &&
+                  session.hiddenOutputRestorePendingChunks.length === 0) ||
+                !shouldWritePtyOutputForeground(session.deps.isVisibleRef.current)
+              ) {
+                // Return false when nothing replayed so the scheduler can use this frame for another pane.
+                return false
+              }
+              return session.requestHiddenOutputRestoreIfNeeded({ bypassScheduler: true }) === true
+            },
+            priority
+          )
+        }
         return true
       }
-      session.hiddenRestore.cancelTurn()
+      cancelScheduledHiddenOutputRestore(session.pane.terminal)
+      session.hiddenOutputRestoreScheduled = false
     }
-    session.hiddenRestore.cancelRetry()
-    session.hiddenRestore.allowRetry()
+    session.clearHiddenOutputRestoreDeferredRetryTimer()
+    session.hiddenOutputRestoreRetryDeferred = false
 
-    const hiddenOutputRestoreTask = (async () => {
+    session.hiddenOutputRestoreInFlight = (async () => {
       // Backstop (rc.7.perf loop): bound how many snapshot fetch+replay rounds one task burns before yielding to the live stream.
       let restoreIterations = 0
       while (!session.disposed) {
-        const currentPtyId = session.hiddenRestore.ptyId
+        const currentPtyId = session.hiddenOutputRestorePtyId
         if (currentPtyId === null) {
           session.clearHiddenOutputRestoreState()
           return
         }
         if (!session.canUseHiddenOutputSnapshot(currentPtyId)) {
-          if (session.hiddenRestore.ptyId === currentPtyId) {
+          if (session.hiddenOutputRestorePtyId === currentPtyId) {
             session.clearHiddenOutputRestoreState()
           }
           // Mid-restore remote PTY swaps change streams; they do not prove hidden-byte loss.
@@ -98,15 +121,15 @@ export function bindHiddenOutputRestoreRequest(session: HiddenOutputRestoreReque
           return
         }
         if (session.transport.getPtyId() !== currentPtyId) {
-          if (session.hiddenRestore.ptyId === currentPtyId) {
+          if (session.hiddenOutputRestorePtyId === currentPtyId) {
             session.clearHiddenOutputRestoreState()
           }
           return
         }
-        const restoreGeneration = session.hiddenRestore.generation
+        const restoreGeneration = session.hiddenOutputRestoreGeneration
         // Captured before the fetch: the snapshot can only cover drops main reported by now.
-        const coveredDropEpisode: number | null = session.hiddenDropEpisodes.latest
-        session.hiddenRestore.beginSnapshot()
+        const coveredDropEpisode: number | null = session.hiddenOutputRestoreLatestDropEpisode
+        session.hiddenOutputRestoreNeeded = false
         let snapshotResult: HiddenOutputSnapshotResult
         try {
           snapshotResult = await session.serializeHiddenOutputSnapshot(currentPtyId, {
@@ -120,19 +143,31 @@ export function bindHiddenOutputRestoreRequest(session: HiddenOutputRestoreReque
         if (session.disposed) {
           return
         }
-        const restoreGenerationChanged = session.hiddenRestore.generation !== restoreGeneration
+        const restoreGenerationChanged = session.hiddenOutputRestoreGeneration !== restoreGeneration
         const restorePtyChanged =
           session.transport.getPtyId() !== currentPtyId ||
-          session.hiddenRestore.ptyId !== currentPtyId
+          session.hiddenOutputRestorePtyId !== currentPtyId
         if (restoreGenerationChanged || restorePtyChanged) {
           // Why: the snapshot belongs to the requested PTY; after reattach it's stale, and a stale generation may be an abandoned timeout superseded by a newer restore.
-          if (restorePtyChanged && session.hiddenRestore.ptyId === currentPtyId) {
+          if (restorePtyChanged && session.hiddenOutputRestorePtyId === currentPtyId) {
             session.clearHiddenOutputRestoreState()
           }
           return
         }
         if (snapshotResult.kind === 'retry-worthy') {
-          if (session.hiddenRestoreBudget.chargeRefusal(snapshotResult.source)) {
+          let budgetExhausted: boolean
+          if (snapshotResult.source === 'host') {
+            session.hiddenOutputRestoreRemoteOutcomeAttempts += 1
+            budgetExhausted =
+              session.hiddenOutputRestoreRemoteOutcomeAttempts >=
+              HIDDEN_OUTPUT_RESTORE_REMOTE_OUTCOME_MAX_ATTEMPTS
+          } else {
+            session.hiddenOutputRestoreLocalGateAttempts += 1
+            budgetExhausted =
+              session.hiddenOutputRestoreLocalGateAttempts >=
+              HIDDEN_OUTPUT_RESTORE_LOCAL_GATE_MAX_ATTEMPTS
+          }
+          if (budgetExhausted) {
             if (!session.deferHiddenOutputRestoreLossToReveal()) {
               session.abandonHiddenOutputRestoreAndDrainPendingForeground(currentPtyId, {
                 rearm: false
@@ -140,7 +175,8 @@ export function bindHiddenOutputRestoreRequest(session: HiddenOutputRestoreReque
             }
             return
           }
-          session.hiddenRestore.oweAfterMissedSnapshot()
+          session.hiddenOutputRestoreNeeded = true
+          session.hiddenOutputRestoreFreshSnapshotNeeded = false
           session.noteHiddenOutputRestoreFloodBackpressure()
           session.abandonHiddenOutputRestoreAndDrainPendingForeground(currentPtyId, { quiet: true })
           return
@@ -154,43 +190,49 @@ export function bindHiddenOutputRestoreRequest(session: HiddenOutputRestoreReque
           return
         }
         if (snapshotResult.kind === 'unknown-legacy-host') {
-          session.hiddenRestore.markLegacyHost(currentPtyId)
+          session.hiddenOutputRestoreLegacyPtyId = currentPtyId
           session.armHiddenOutputRestoreForegroundDeadline()
         }
         if (snapshotResult.kind !== 'snapshot') {
-          session.hiddenRestore.oweAfterMissedSnapshot()
-          session.hiddenRestore.deferRetry()
+          session.hiddenOutputRestoreNeeded = true
+          session.hiddenOutputRestoreFreshSnapshotNeeded = false
+          session.hiddenOutputRestoreRetryDeferred = true
           session.scheduleHiddenOutputRestoreDeferredRetry()
           return
         }
         const snapshot = snapshotResult.snapshot
-        session.hiddenRestoreBudget.reset()
+        session.hiddenOutputRestoreDeferredRetryAttempts = 0
+        session.hiddenOutputRestoreAbandonCycles = 0
+        session.hiddenOutputRestoreRemoteOutcomeAttempts = 0
+        session.hiddenOutputRestoreLocalGateAttempts = 0
         restoreIterations += 1
         await session.applyMainBufferSnapshot(snapshot)
         if (
           session.disposed ||
-          session.hiddenRestore.generation !== restoreGeneration ||
-          session.hiddenRestore.ptyId !== currentPtyId ||
+          session.hiddenOutputRestoreGeneration !== restoreGeneration ||
+          session.hiddenOutputRestorePtyId !== currentPtyId ||
           session.transport.getPtyId() !== currentPtyId
         ) {
           return
         }
         // Why: everything at/before snapshot.seq is now painted; chunks still draining from main's ACK backlog below it are duplicates to suppress.
-        session.restoredSnapshot.set(
+        session.setRestoredSnapshotBaseline(
           currentPtyId,
           snapshot,
           restoredSnapshotPaintsPrintableContent(snapshot)
         )
         session.ackHiddenOutputRestoreApplied(currentPtyId, coveredDropEpisode)
-        const needsFreshSnapshot = session.hiddenRestore.finishReplay(snapshot.seq)
+        const needsFreshSnapshot = unhideCoverage.consumeSnapshotRequirement(session, snapshot.seq)
         const drainOutcome = session.drainPendingLiveChunksAfterSnapshot(snapshot.seq)
         if (drainOutcome === 'drained' && !needsFreshSnapshot) {
-          session.hiddenRestore.complete()
+          session.hiddenOutputRestoreNeeded = false
+          session.hiddenOutputRestorePtyId = null
+          session.clearHiddenOutputRestoreForegroundDeadlineTimer()
           return
         }
         if (!shouldWritePtyOutputForeground(session.deps.isVisibleRef.current)) {
           // Why: hidden bytes arriving during the snapshot aren't in renderer memory; leave recovery pending for reveal, don't loop snapshots in a throttled tab.
-          session.hiddenRestore.oweAgain()
+          session.hiddenOutputRestoreNeeded = true
           return
         }
         if (drainOutcome === 'overflow') {
@@ -213,29 +255,36 @@ export function bindHiddenOutputRestoreRequest(session: HiddenOutputRestoreReque
           session.abandonHiddenOutputRestoreAndDrainPendingForeground(currentPtyId, { quiet: true })
           return
         }
-        session.hiddenRestore.oweAgain()
+        session.hiddenOutputRestoreNeeded = true
       }
     })()
-    const trackedHiddenOutputRestore: Promise<void> = hiddenOutputRestoreTask.finally(() => {
+    const hiddenOutputRestoreTask = session.hiddenOutputRestoreInFlight
+    let trackedHiddenOutputRestore: Promise<void>
+    trackedHiddenOutputRestore = hiddenOutputRestoreTask.finally(() => {
       unhideCoverage.repairUnhandledMarker(session, trackedHiddenOutputRestore, ptyId)
-      session.hiddenRestore.settle(trackedHiddenOutputRestore)
+      if (session.hiddenOutputRestoreInFlight === trackedHiddenOutputRestore) {
+        session.hiddenOutputRestoreInFlight = null
+      }
       // Never re-arm disposed tasks from finally; their immediate exit would create a heap-exhausting promise loop.
       if (session.disposed) {
         return
       }
-      if (session.hiddenRestoreQueue.blocksOutput) {
-        session.hiddenRestore.oweAgain()
+      if (
+        session.hiddenOutputRestorePendingChunks.length > 0 ||
+        session.hiddenOutputRestorePendingOverflow
+      ) {
+        session.hiddenOutputRestoreNeeded = true
         session.armHiddenOutputRestoreForegroundDeadline()
       }
       if (
-        !session.hiddenRestore.retryDeferred &&
-        session.hiddenRestore.needed &&
+        !session.hiddenOutputRestoreRetryDeferred &&
+        session.hiddenOutputRestoreNeeded &&
         shouldWritePtyOutputForeground(session.deps.isVisibleRef.current)
       ) {
         session.requestHiddenOutputRestoreIfNeeded()
       }
     })
-    session.hiddenRestore.track(trackedHiddenOutputRestore)
+    session.hiddenOutputRestoreInFlight = trackedHiddenOutputRestore
     return true
   }
 

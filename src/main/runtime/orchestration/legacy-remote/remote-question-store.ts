@@ -155,7 +155,6 @@ export function registerFederatedQuestion(
     dispatchId: string
   }
 ): void {
-  this.workerDockSources.changedDispatchProgress(params.dispatchId)
   this.db
     .prepare(
       `INSERT OR IGNORE INTO question_threads (

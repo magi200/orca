@@ -1,6 +1,6 @@
 import type { GitHistoryRefs } from '../git/history/git-history-types'
 import type { BotChatFold } from '../bots/bot-chat-tree'
-import type { BotItemActivityMark } from '../bots/items/bot-item-activity-marks'
+import type { BotItemActivityMark } from '../bots/bot-item-activity-marks'
 import type { JiraQuickFilterState } from '../jira/jira-quick-filters'
 import type { BrowserDevToolsDockLayout } from '../browser/devtools/browser-devtools-dock'
 import type { JiraSavedFilterState } from '../jira/jira-saved-filters'
@@ -38,8 +38,8 @@ import type {
 import type { WorkspaceStatusDefinition } from '../worktree/types'
 import type { PersistedAutomationHostFilter } from '../automations/ownership/automation-host-filter'
 import type { PendingRuntimeRepoRemoval } from '../remote-runtime/host-catalog/pending-runtime-repo-removal'
-import type { BotFolderMirror } from '../bots/folders/bot-folder-mirror'
-import type { BotSidebarView } from '../bots/sidebar/bot-sidebar-view'
+import type { BotFolderMirror } from '../bots/bot-folder-mirror'
+import type { BotSidebarView } from '../bots/bot-sidebar-view'
 
 export type PersistedUIState = {
   gitGraphFiltersByWorktree?: Record<string, GitHistoryRefs>
@@ -124,8 +124,6 @@ export type PersistedUIState = {
   botsVisibleHostIds?: VisibleWorkspaceHostIds
   /** A bot chat's manual fold in Activity and the sidebar, by `botChatFoldKey`. Absent means none. */
   botChatFolds?: Record<string, BotChatFold>
-  /** Groups whose Items tab shows Everywhere, by `botHostKey`. Absent means every group shows its own work. */
-  botGroupItemsEverywhere?: string[]
   /** Activity's per-item read/clear/unread marks on bots' Needs you items, keyed host\0bot\0uid; this device's own. */
   botItemActivityMarks?: Record<string, BotItemActivityMark>
   /**
@@ -221,7 +219,7 @@ export type PersistedUIState = {
   /** Launches started since onboarding closed, counted only while onboardingSettled is false. */
   launchesSinceOnboardingClosed?: number
   onboardingLastLaunchId?: string
-  /** Whether OrcaVIP already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
+  /** Whether Orca already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
   notificationPermissionRequested?: boolean
   /** Once the "your sessions won't be interrupted" reassurance card is seen, never show it again. */
   updateReassuranceSeen?: boolean
@@ -233,7 +231,7 @@ export type PersistedUIState = {
   activityClearedAtByPaneKey?: Record<string, number>
   /** Renderer ui:set explicit unread turn stamps survive restart alongside acknowledgments and cutoffs. */
   manuallyUnreadTurnsByPaneKey?: Record<string, number>
-  /** Each workspace teammate's own three Activity marks above, by OrcaVIP account; the owner's stay above. */
+  /** Each workspace teammate's own three Activity marks above, by Orca account; the owner's stay above. */
   teammateActivityMarks?: Record<
     string,
     {
@@ -250,7 +248,7 @@ export type PersistedUIState = {
   setupGuideBrowserMilestoneLegacyComplete?: boolean
   /** User-dismissed browser import toolbar hint; import stays available from Settings > Browser and the overflow menu. */
   browserImportHintHidden?: boolean
-  /** Why: Windows-only. Set once on first hide to tray so the "OrcaVIP is still running" notice shows only once. */
+  /** Why: Windows-only. Set once on first hide to tray so the "Orca is still running" notice shows only once. */
   trayMinimizeNoticeShown?: boolean
   /** Set by the OSC 52 default-on migration when it overrode a persisted `false`; the renderer shows one notice and clears it. */
   osc52ClipboardDefaultOnNoticePending?: boolean
@@ -329,7 +327,7 @@ export type PersistedUIState = {
   starNagAppVersion?: string | null
   /** Next agents-since-baseline threshold that fires the star-nag; starts at 35, doubles per dismissal without starring. */
   starNagNextThreshold?: number
-  /** Once the user has starred OrcaVIP (any entry point), permanently suppress the nag. */
+  /** Once the user has starred Orca (any entry point), permanently suppress the nag. */
   starNagCompleted?: boolean
   /** Timestamp until which nonterminal dismissals suppress threshold prompts (force-show bypasses for dev/testing). */
   starNagDeferredUntil?: number | null
@@ -351,7 +349,7 @@ export type PersistedUIState = {
   customPets?: CustomPet[]
   /** Pet overlay size in CSS pixels (square); clamped to [PET_SIZE_MIN, PET_SIZE_MAX] on read. */
   petSize?: number
-  /** Shows the pet in its own always-on-top window instead of inside OrcaVIP. */
+  /** Shows the pet in its own always-on-top window instead of inside Orca. */
   petOutsideWindow?: boolean
   /** Where that window's pet stands (bottom center, screen DIPs). Desktop-only. */
   petWindowAnchor?: { x: number; y: number } | null

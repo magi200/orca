@@ -10,6 +10,10 @@ import {
 } from '../../../../../shared/workspace-layout/terminal-surfaces/terminal-tab-close'
 import { makePaneKey, parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { toHostSessionPaneKey } from '../../../../../shared/workspace-layout/terminal-surface-id'
+import type {
+  RuntimeTerminalListResultWithoutPreview,
+  RuntimeTerminalResolvePane
+} from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { PendingClose, SavedThread, SidebarThread } from './thread-record'
 
@@ -123,7 +127,7 @@ export async function resolveThreadTerminal(
     throw new Error('Missing terminal pane')
   }
   const paneKey = toHostSessionPaneKey(pane)
-  const { terminal } = await callRuntimeRpc(
+  const { terminal } = await callRuntimeRpc<{ terminal: RuntimeTerminalResolvePane }>(
     target,
     'terminal.resolvePane',
     { paneKey, worktreeId: record.workspace },
@@ -160,7 +164,7 @@ export async function verifyThreadTerminal(
   revision: number | undefined
 ) {
   const list = (limit: number, handles?: string[]) =>
-    callRuntimeRpc(
+    callRuntimeRpc<RuntimeTerminalListResultWithoutPreview>(
       target,
       'terminal.list',
       {

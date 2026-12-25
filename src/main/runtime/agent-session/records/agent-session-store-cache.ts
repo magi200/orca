@@ -10,8 +10,7 @@ import { attributeAgentSessionRuntime } from './agent-session-runtime-attributio
 import {
   agentSessionStoreRowChanges,
   type AgentSessionStoreRowWrites
-} from '../../../native-chat/agent-session-journal/writing/journal-writer-store-row-changes'
-import { addAgentSessionPastConversations } from './agent-session-past-conversations'
+} from '../../../native-chat/agent-session-journal/journal-writer-store-row-changes'
 import type { AgentSessionStoreState } from './agent-session-store-state'
 import { changesAgentSenderIdentity } from './agent-session-sender-identity-revision'
 import {
@@ -29,14 +28,7 @@ export function applyAgentSessionStoreCacheRows(
     if (!isReadableAgentSessionStoreRecord(id, saved)) {
       throw new Error('the writer returned an unreadable record')
     }
-    const past = draft.records.get(id)?.pastConversations
-    draft.records.set(id, {
-      ...decodePersistedAgentSessionRecord(saved).record,
-      ...(past ? { pastConversations: past } : {})
-    })
-  }
-  for (const [id, added] of writes.pastConversations) {
-    draft.records.set(id, addAgentSessionPastConversations(draft.records.get(id)!, added))
+    draft.records.set(id, decodePersistedAgentSessionRecord(saved).record)
   }
   for (const id of writes.records.remove) {
     draft.records.delete(id)

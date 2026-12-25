@@ -1,5 +1,4 @@
 // Every host's group list as a hook, apart from bot-group-catalog so tab bars can read it without the store.
-import type { RpcResultByMethod } from '../../../shared/rpc-contract/rpc-result-by-method'
 import { useSyncExternalStore } from 'react'
 import type { BotGroup } from '../../../shared/bots/bot-group'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
@@ -37,7 +36,7 @@ export function refreshBotHostGroups(hostId: ExecutionHostId, signal?: AbortSign
   const read = Promise.resolve()
     .then(async () => {
       const result = await waitForPromiseWithSignal(
-        callRuntimeRpc<RpcResultByMethod['bots.groups.list']>(
+        callRuntimeRpc<{ groups: BotGroup[] }>(
           botHostTarget(hostId),
           'bots.groups.list',
           {},

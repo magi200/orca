@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
 import type { IMessageAccess } from '../../../../../shared/connector-imessage-contract'
-import { SignedInAs } from '../connectors/connector-connect-parts'
+import { SignedInAs } from '../connector-connect-parts'
 
 export function Access({
   access,
@@ -50,7 +50,7 @@ export function Access({
                 <p className="text-xs text-muted-foreground">
                   {t(
                     'bots.imessage.diskHint',
-                    'This grants broad file access. OrcaVIP opens the Messages database read-only.'
+                    'This grants broad file access. Orca opens the Messages database read-only.'
                   )}
                 </p>
               </div>
@@ -73,7 +73,7 @@ export function Access({
                   {t('bots.imessage.automation', 'Messages Automation')}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {t('bots.imessage.send', 'Let OrcaVIP ask Messages to send replies.')}
+                  {t('bots.imessage.send', 'Let Orca ask Messages to send replies.')}
                 </p>
               </div>
               <Button
@@ -96,10 +96,10 @@ export function Access({
         <p className="text-xs text-muted-foreground">
           {t(
             'bots.imessage.restartHint',
-            'If you already allowed OrcaVIP, restart it to apply the change.'
+            'If you already allowed Orca, restart it to apply the change.'
           )}{' '}
           <Button variant="link" size="inlineText" onClick={() => void window.api.app.relaunch()}>
-            {t('bots.imessage.restart', 'Restart OrcaVIP')}
+            {t('bots.imessage.restart', 'Restart Orca')}
           </Button>
         </p>
       )}
@@ -159,7 +159,7 @@ export function Access({
           </summary>
           {t(
             'bots.imessage.limits',
-            'Full Disk Access covers other files too. Messages Automation can send as you. OrcaVIP keeps the chat transcript and tracks message IDs for seven days. Only text in one direct conversation is supported.'
+            'Full Disk Access covers other files too. Messages Automation can send as you. Orca keeps the chat transcript and tracks message IDs for seven days. Only text in one direct conversation is supported.'
           )}
         </details>
       </div>

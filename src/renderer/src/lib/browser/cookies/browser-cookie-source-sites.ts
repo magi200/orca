@@ -23,7 +23,7 @@ export async function listBrowserCookieImportSourceSites(args: {
     return window.api.browser.sessionListSourceSites(source)
   }
   try {
-    return await callRuntimeRpc(
+    return await callRuntimeRpc<BrowserCookieSourceSitesResult>(
       { kind: 'environment', environmentId },
       'browser.profileListSourceSites',
       source,
@@ -36,7 +36,7 @@ export async function listBrowserCookieImportSourceSites(args: {
       reason: hasRuntimeRpcErrorCode(error, 'method_not_found')
         ? translate(
             'browser.cookieImport.errors.serverCantImportSites',
-            'Update OrcaVIP on this server to import chosen sites.'
+            'Update Orca on this server to import chosen sites.'
           )
         : (readIpcErrorDetail(error) ?? String(error))
     }

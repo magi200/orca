@@ -1,11 +1,11 @@
-// The stand-in host's work record: OrcaVIP's own BotWorkRecord over a store file beside the stand-in's
+// The stand-in host's work record: Orca's own BotWorkRecord over a store file beside the stand-in's
 // state, reading workers and workspaces from that state. The `orca` stand-in records starts and
 // answers `bot work`; the thread runner reads the turn note.
 import { join } from 'node:path'
 import { BotWorkRecord, type BotTurnAddress } from '../../main/bots/bot-work-record'
 import { BotWorkStore } from '../../main/bots/bot-work-store'
 import { inProcessBotWork } from '../../main/bots/bot-work-ops'
-import type { BotWorkListResult } from '../../shared/bots/work/bot-work-list'
+import type { BotWorkListResult } from '../../shared/bots/bot-work-list'
 import type { BotWorkWorker } from '../../main/bots/bot-work-types'
 import type { OrchestrationSessionWorkerState } from '../../shared/orchestration-session-workers'
 import type { EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
@@ -65,7 +65,7 @@ function evalWorker(state: EvalHostState, dispatchId: string): BotWorkWorker | n
   }
 }
 
-/** OrcaVIP's own work record, reading the stand-in's state as it is on each call; `dispose` releases
+/** Orca's own work record, reading the stand-in's state as it is on each call; `dispose` releases
  *  its store file. */
 export function evalWorkRecord(
   read: () => EvalHostState,

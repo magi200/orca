@@ -97,12 +97,8 @@ export function readClaudeBackgroundAgentTasks(hookPayload: Record<string, unkno
       taskStatus.length > 0 && CLAUDE_TERMINAL_BACKGROUND_TASK_STATUSES.has(taskStatus)
     if (taskType.length === 0) {
       truncated = true
-      // Qwen Code rows omit `type`; `paused` marks an agent a restart interrupted, and resuming it sends SubagentStart.
-      const isQwenAgent = typeof obj.agent_type === 'string' && obj.agent_type.trim().length > 0
-      if (!isTerminal && !(isQwenAgent && taskStatus === 'paused')) {
+      if (!isTerminal) {
         runningNonAgentTasks.push({})
-      } else if (isQwenAgent && typeof obj.id === 'string' && obj.id.trim().length > 0) {
-        tasks.push({ id: obj.id.trim(), running: false, teammate: false })
       }
       continue
     }

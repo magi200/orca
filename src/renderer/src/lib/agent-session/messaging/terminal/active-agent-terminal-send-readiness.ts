@@ -1,9 +1,9 @@
+import type { RuntimeTerminalAgentStatus } from '../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { hasRuntimeRpcErrorCode } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import type { ActiveAgentNotesSendFailureCode } from './active-agent-note-send-result'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import {
   runtimeFailureCode,
   TERMINAL_RUNTIME_FAILURE_CODES
@@ -30,7 +30,7 @@ export async function getTerminalAgentSendReadiness(
   options: { allowLegacyFallback: boolean }
 ): Promise<TerminalAgentSendReadinessResult> {
   try {
-    const { agentStatus } = await callRuntimeRpc(
+    const { agentStatus } = await callRuntimeRpc<{ agentStatus: RuntimeTerminalAgentStatus }>(
       runtimeTarget,
       'terminal.agentStatus',
       { terminal: terminalHandle },
@@ -68,7 +68,7 @@ async function getLegacyTerminalAgentSendStatus(
   terminalHandle: string
 ): Promise<TerminalAgentSendReadinessResult> {
   try {
-    const { isRunningAgent } = await callRuntimeRpc(
+    const { isRunningAgent } = await callRuntimeRpc<{ isRunningAgent: boolean }>(
       runtimeTarget,
       'terminal.isRunningAgent',
       { terminal: terminalHandle },
@@ -98,7 +98,7 @@ export function isRuntimeTimeout(error: unknown): boolean {
   if (hasRuntimeRpcErrorCode(error, 'runtime_timeout')) {
     return true
   }
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   return message.includes('timeout')
 }
 

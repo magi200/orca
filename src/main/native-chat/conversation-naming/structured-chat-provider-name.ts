@@ -1,17 +1,11 @@
 import { normalizeAgentSessionConversationName } from '../../../shared/agent-session/conversation-naming/agent-session-conversation-name'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import { agentSessionProviderHandleChainHead } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import {
-  clampConversationNameFirstPrompt,
-  conversationNameSeed
-} from '../../../shared/source-control/ai/generation/conversation-name-generation'
-import { isOrcaContextTitle } from './orca-context-title'
 import { keepsAutomaticGeneration } from './structured-chat-automatic-generation'
 import type { StructuredChatNamingDeps } from './structured-chat-naming-types'
 
 const DEFERRED_PROVIDER_TITLE_ENTRIES = 64
 const FALLBACK_CONTEXT_ENTRIES = 256
-const FIRST_MESSAGE_NAME_ENTRIES = 256
 
 const contextId = (record: Pick<AgentSessionRecord, 'providerContextBoundary'>) =>
   record.providerContextBoundary?.operationId ?? null
@@ -42,14 +36,7 @@ function rememberBounded<K, V>(map: Map<K, V>, key: K, value: V, limit: number):
 export function createStructuredChatProviderNamer(
   deps: Pick<
     StructuredChatNamingDeps,
-    | 'getStore'
-    | 'getSettings'
-    | 'workerTaskTitle'
-    | 'isWorkerChat'
-    | 'isBotHomeChat'
-    | 'isBotHomeName'
-    | 'readOwnTitle'
-    | 'readJournalFirstPrompt'
+    'getStore' | 'getSettings' | 'workerTaskTitle' | 'isWorkerChat' | 'isBotHomeChat'
   >,
   forget: (sessionId: string) => void,
   refresh: (workspaceId: string, sessionId: string) => void,
@@ -58,19 +45,13 @@ export function createStructuredChatProviderNamer(
   const fallbackContexts = new Map<string, string | null>()
   const deferredTitles = new Map<string, { context: string | null; name: string }>()
 
-  // Spares a chat already named by its agent the reads on every later turn.
-  const firstMessageNames = new Map<string, { context: string | null; name: string | null }>()
-
   const isDisallowed = (
     settings: ReturnType<StructuredChatNamingDeps['getSettings']>,
-    record: AgentSessionRecord,
-    name: string
+    record: AgentSessionRecord
   ): boolean =>
     settings.nativeChatAutoName === false ||
-    isOrcaContextTitle(name) ||
     record.conversationNameSource === 'user' ||
     deps.isBotHomeChat?.(record) === true ||
-    deps.isBotHomeName?.(record, name) === true ||
     deps.isWorkerChat?.(record) === true ||
     Boolean(!record.providerContextBoundary && deps.workerTaskTitle(record))
 
@@ -102,7 +83,7 @@ export function createStructuredChatProviderNamer(
         return false
       }
       const settings = deps.getSettings()
-      if (isDisallowed(settings, record, normalized)) {
+      if (isDisallowed(settings, record)) {
         return false
       }
       const context = contextId(record)
@@ -127,51 +108,6 @@ export function createStructuredChatProviderNamer(
       return (await applyName(store, record, normalized, undefined)) !== null
     },
 
-    /** Replaces a name made of the first message with the title the chat's agent saved itself. */
-    adoptOwnTitle: async (record: AgentSessionRecord): Promise<void> => {
-      const { sessionId, conversationName } = record
-      const context = contextId(record)
-      const replaceable = (title: string): boolean => {
-        const settings = deps.getSettings()
-        const current = deps.getStore()?.getRecord(sessionId)
-        return (
-          !!current &&
-          current.conversationName === conversationName &&
-          contextId(current) === context &&
-          !isDisallowed(settings, current, title) &&
-          !keepsAutomaticGeneration(settings, current) &&
-          !hasExplicitRequest(sessionId)
-        )
-      }
-      const known = firstMessageNames.get(sessionId)
-      const cached = known?.context === context ? known : undefined
-      if (
-        conversationName === undefined ||
-        (cached && cached.name !== conversationName) ||
-        !replaceable(conversationName)
-      ) {
-        return
-      }
-      const title = normalizeAgentSessionConversationName(await deps.readOwnTitle?.(sessionId))
-      if (title === null || title === conversationName) {
-        return
-      }
-      if (!cached) {
-        const prompt = clampConversationNameFirstPrompt(
-          await deps.readJournalFirstPrompt(sessionId)
-        )
-        const name = conversationNameSeed(prompt) === conversationName ? conversationName : null
-        rememberBounded(firstMessageNames, sessionId, { context, name }, FIRST_MESSAGE_NAME_ENTRIES)
-        if (name === null) {
-          return
-        }
-      }
-      const store = deps.getStore()
-      if (store && replaceable(title)) {
-        await applyName(store, record, title, conversationName)
-      }
-    },
-
     allowAutomaticFallback: async (
       record: AgentSessionRecord
     ): Promise<AgentSessionRecord | null> => {
@@ -192,7 +128,7 @@ export function createStructuredChatProviderNamer(
         candidate === null ||
         current.conversationName !== undefined ||
         contextId(current) !== context ||
-        isDisallowed(deps.getSettings(), current, candidate)
+        isDisallowed(deps.getSettings(), current)
       ) {
         if (deferred && deferredTitles.get(record.sessionId) === deferred) {
           deferredTitles.delete(record.sessionId)

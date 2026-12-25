@@ -6,19 +6,17 @@ import {
 } from './core'
 import { withoutMethodsThisHostDoesNotServe } from './methods/terminal/session-terminal-scrollback'
 
-export type LazyRpcMethodGroup<
-  Methods extends readonly RpcAnyMethodDeclaration[] = readonly RpcAnyMethodDeclaration[]
-> = {
+export type LazyRpcMethodGroup = {
   readonly matches: (methodName: string) => boolean
   readonly streamingNames?: readonly string[]
-  readonly load: () => Promise<Methods>
+  readonly load: () => Promise<readonly RpcAnyMethodDeclaration[]>
 }
 
-export function prefixRpcMethodGroup<Methods extends readonly RpcAnyMethodDeclaration[]>(
+export function prefixRpcMethodGroup(
   prefixes: readonly string[],
-  load: () => Promise<Methods>,
+  load: () => Promise<readonly RpcAnyMethodDeclaration[]>,
   options?: { exactNames?: readonly string[]; streamingNames?: readonly string[] }
-): LazyRpcMethodGroup<Methods> {
+): LazyRpcMethodGroup {
   const exact = options?.exactNames ? new Set(options.exactNames) : null
   return {
     matches: (name) =>

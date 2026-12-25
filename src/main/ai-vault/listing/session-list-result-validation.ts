@@ -90,8 +90,7 @@ const aiVaultSessionSchema = lazyZodSchema(() =>
     structuredSession: z
       .object({
         sessionId: z.string().min(1).max(512),
-        workspaceId: z.string().min(1).max(512),
-        agent: z.string().optional().catch(undefined)
+        workspaceId: z.string().min(1).max(512)
       })
       .optional(),
     subagent: z

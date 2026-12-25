@@ -1,9 +1,8 @@
-// `bots.create`: the owner's New bot, in OrcaVIP (desktop or phone). A bot only proposes one
+// `bots.create`: the owner's New bot, in Orca (desktop or phone). A bot only proposes one
 // (`bots.createOffer`); creating from its card records the new bot against that card.
-import type { Bot } from '../../../../shared/bot-types'
 import { BotCreate } from '../../../../shared/rpc-contract/bots-params'
-import { botFirstKickoff } from '../../../../shared/bots/create/bot-import'
-import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/workspaces/bot-made-for-workspaces'
+import { botFirstKickoff } from '../../../../shared/bots/bot-import'
+import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/bot-made-for-workspaces'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { ownerOnly } from './bots-caller-gates'
 import { createBotFromShare } from '../../../bots/sharing/bot-share-create'
@@ -22,12 +21,12 @@ export const BOT_CREATE_METHOD = defineMethod({
   ) => {
     const { runtime } = context
     runtime.bots.assertEnabled()
-    // A bot proposes new bots (`bot create --offer`); only its owner creates one, in OrcaVIP.
+    // A bot proposes new bots (`bot create --offer`); only its owner creates one, in Orca.
     ownerOnly(
       context,
       'A bot can’t create a bot. Propose one with `orca bot create --offer`; your owner creates it from the card.'
     )
-    let bot: Bot
+    let bot
     if (fromShare) {
       bot = await createBotFromShare(botShareCreateDeps(runtime), { ...params, fromShare })
     } else if (fromOffer) {

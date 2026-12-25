@@ -1,47 +1,34 @@
 import { isRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { recordTerminalFreezeBreadcrumb } from '../../render-health/diagnostics/terminal-freeze-breadcrumbs'
 import { redactPtyIdForDiagnostics } from '../../../../../../shared/terminal/pty/diagnostics/pty-delivery-diagnostics'
+import { cancelScheduledHiddenOutputRestore } from './hidden-output-restore-scheduler'
 import { isRemoteExecutionHostPtyId } from '../../../../../../shared/execution-host/remote-execution-host-pty-id'
 
+import {
+  HIDDEN_OUTPUT_RESTORE_FOREGROUND_TIMEOUT_MS,
+  HIDDEN_OUTPUT_RESTORE_REARM_MAX
+} from './hidden-output-restore-limits'
 import { shouldWritePtyOutputForeground } from '../output/foreground-output-visibility'
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type {
-  HiddenOutputRestore,
-  PaneSessionBase,
-  PaneStreamAdmission
-} from '../pane-session-field-groups'
+import type { PendingHiddenOutputRestoreChunk } from './pending-hidden-output-restore-chunk'
 
-export type HiddenOutputRestoreDrain = {
-  drainPendingLiveChunksAfterSnapshot: (
-    snapshotSeq: number | undefined
-  ) => 'drained' | 'overflow' | 'refetch'
-  armHiddenOutputRestoreForegroundDeadline: () => void
-  rearmHiddenOutputRestoreInsteadOfWarning: (
-    ptyId: string,
-    reason: string,
-    opts?: { snapshotPending?: boolean }
-  ) => boolean
-}
-
-type HiddenOutputRestoreDrainSession = PaneSessionBase &
-  HiddenOutputRestore &
-  PaneStreamAdmission &
-  Pick<ConnectPanePtySession, 'noteHiddenOutputRestoreFloodBackpressure'>
-
-export function bindHiddenOutputRestoreDrain(session: HiddenOutputRestoreDrainSession): void {
+export function bindHiddenOutputRestoreDrain(session: ConnectPanePtySession): void {
   // 'drained' = painted all queued bytes; 'overflow' = queue blew its cap (stream outran fetch+replay); 'refetch' = offsets unmappable, need a fresher snapshot.
   session.drainPendingLiveChunksAfterSnapshot = function (
     snapshotSeq: number | undefined
   ): 'drained' | 'overflow' | 'refetch' {
-    if (session.hiddenRestoreQueue.takeOverflow()) {
+    if (session.hiddenOutputRestorePendingOverflow) {
+      session.hiddenOutputRestorePendingOverflow = false
       discardPendingLiveChunksSalvagingQueries()
       return 'overflow'
     }
     // A chunk skipped after a gap left output only a fresher snapshot can repaint.
     let skippedAfterGap = false
-    while (session.hiddenRestoreQueue.chunks.length > 0) {
-      const chunks = session.hiddenRestoreQueue.takeAll()
+    while (session.hiddenOutputRestorePendingChunks.length > 0) {
+      const chunks = session.hiddenOutputRestorePendingChunks
+      session.hiddenOutputRestorePendingChunks = []
+      session.hiddenOutputRestorePendingChars = 0
       for (const [index, chunk] of chunks.entries()) {
         const data = session.getChunkDataAfterSnapshot(chunk, snapshotSeq)
         if (data === null) {
@@ -54,8 +41,11 @@ export function bindHiddenOutputRestoreDrain(session: HiddenOutputRestoreDrainSe
         }
         session.answerSnapshotCoveredQueries(chunk, snapshotSeq)
         // Why: advance the continuity point so reconciliation neither re-drops drained chunks as duplicates nor misreads the next live chunk as a gap.
-        if (typeof chunk.seq === 'number') {
-          session.restoredSnapshot.advanceTo(chunk.seq)
+        if (typeof chunk.seq === 'number' && session.restoredSnapshotExpectedStartSeq !== null) {
+          session.restoredSnapshotExpectedStartSeq = Math.max(
+            session.restoredSnapshotExpectedStartSeq,
+            chunk.seq
+          )
         }
         if (data) {
           const admitted = session.admitStreamBytes(data, chunk, { repairsOwnSkips: true })
@@ -67,7 +57,8 @@ export function bindHiddenOutputRestoreDrain(session: HiddenOutputRestoreDrainSe
           session.recordRendererOrderedSeq(chunk)
         }
       }
-      if (session.hiddenRestoreQueue.takeOverflow()) {
+      if (session.hiddenOutputRestorePendingOverflow) {
+        session.hiddenOutputRestorePendingOverflow = false
         discardPendingLiveChunksSalvagingQueries()
         return 'overflow'
       }
@@ -76,48 +67,89 @@ export function bindHiddenOutputRestoreDrain(session: HiddenOutputRestoreDrainSe
   }
 
   function discardPendingLiveChunksSalvagingQueries(): void {
-    for (const chunk of session.hiddenRestoreQueue.takeAll()) {
+    const discarded = session.hiddenOutputRestorePendingChunks
+    session.hiddenOutputRestorePendingChunks = []
+    session.hiddenOutputRestorePendingChars = 0
+    for (const chunk of discarded) {
       session.salvageRendererQueriesFromDiscardedRestoreData(chunk.data)
     }
   }
 
+  session.clearPendingLiveChunksDuringRestore = function (): void {
+    session.hiddenOutputRestorePendingChunks = []
+    session.hiddenOutputRestorePendingChars = 0
+    session.hiddenOutputRestorePendingOverflow = false
+    session.hiddenOutputRestoreFreshSnapshotNeeded = false
+    session.hiddenOutputRestoreRetryDeferred = false
+    session.hiddenOutputRestoreScheduled = false
+    cancelScheduledHiddenOutputRestore(session.pane.terminal)
+    session.clearHiddenOutputRestoreDeferredRetryTimer()
+    session.clearHiddenOutputRestoreForegroundDeadlineTimer()
+    session.hiddenOutputRestoreDeferredRetryAttempts = 0
+  }
+
+  session.clearHiddenOutputRestoreDeferredRetryTimer = function (): void {
+    if (session.hiddenOutputRestoreDeferredRetryTimer === null) {
+      return
+    }
+    clearTimeout(session.hiddenOutputRestoreDeferredRetryTimer)
+    session.hiddenOutputRestoreDeferredRetryTimer = null
+  }
+  session.cleanupHiddenOutputRestoreDeferredRetry =
+    session.clearHiddenOutputRestoreDeferredRetryTimer
+
+  session.clearHiddenOutputRestoreForegroundDeadlineTimer = function (): void {
+    if (session.hiddenOutputRestoreForegroundDeadlineTimer === null) {
+      return
+    }
+    clearTimeout(session.hiddenOutputRestoreForegroundDeadlineTimer)
+    session.hiddenOutputRestoreForegroundDeadlineTimer = null
+  }
+  session.cleanupHiddenOutputRestoreForegroundDeadline =
+    session.clearHiddenOutputRestoreForegroundDeadlineTimer
+
   session.armHiddenOutputRestoreForegroundDeadline = function (): void {
-    const { ptyId } = session.hiddenRestore
     if (
       session.disposed ||
-      session.hiddenRestore.foregroundDeadlineArmed ||
+      session.hiddenOutputRestoreForegroundDeadlineTimer !== null ||
       !shouldWritePtyOutputForeground(session.deps.isVisibleRef.current) ||
-      (isRemoteRuntimePtyId(ptyId) &&
-        !session.hiddenRestore.isLegacyHost(ptyId) &&
+      (isRemoteRuntimePtyId(session.hiddenOutputRestorePtyId) &&
+        session.hiddenOutputRestoreLegacyPtyId !== session.hiddenOutputRestorePtyId &&
         typeof session.transport.serializeBufferOutcome === 'function') ||
-      !session.hiddenRestoreQueue.blocksOutput
+      (session.hiddenOutputRestorePendingChunks.length === 0 &&
+        !session.hiddenOutputRestorePendingOverflow)
     ) {
       return
     }
+    const ptyId = session.hiddenOutputRestorePtyId
     if (ptyId === null || session.transport.getPtyId() !== ptyId) {
       return
     }
-    const deadlineGeneration = session.hiddenRestore.generation
+    const deadlineGeneration = session.hiddenOutputRestoreGeneration
     // Why: only foreground output blocked behind recovery gets a deadline; hidden-time restore work has no user impact.
-    session.hiddenRestore.armForegroundDeadline(() => {
+    session.hiddenOutputRestoreForegroundDeadlineTimer = setTimeout(() => {
+      session.hiddenOutputRestoreForegroundDeadlineTimer = null
       if (
         session.disposed ||
-        session.hiddenRestore.generation !== deadlineGeneration ||
-        session.hiddenRestore.ptyId !== ptyId ||
+        session.hiddenOutputRestoreGeneration !== deadlineGeneration ||
+        session.hiddenOutputRestorePtyId !== ptyId ||
         !shouldWritePtyOutputForeground(session.deps.isVisibleRef.current)
       ) {
         return
       }
       // A painted snapshot awaiting fit proves recovery answered, regardless of live queue size.
-      const replayed = session.hiddenRestore.replayingSnapshot
+      const replayed = session.hiddenOutputRestoreReplayingSnapshot
       let preserveReplayState = false
       if (replayed) {
-        session.restoredSnapshot.set(ptyId, replayed, replayed.paintsContent)
+        session.setRestoredSnapshotBaseline(ptyId, replayed, replayed.paintsContent === true)
         const needsRepaint =
-          session.hiddenRestoreQueue.overflowed ||
-          session.hiddenRestore.needsSnapshotAfter(replayed.seq) ||
-          session.hiddenRestoreQueue.chunks.some(
-            (chunk) => session.getChunkDataAfterSnapshot(chunk, replayed.seq) === null
+          session.hiddenOutputRestorePendingOverflow ||
+          session.hiddenOutputRestoreFreshSnapshotNeeded ||
+          (session.hiddenOutputRestoreUnhideSeq !== null &&
+            replayed.seq < session.hiddenOutputRestoreUnhideSeq) ||
+          session.hiddenOutputRestorePendingChunks.some(
+            (chunk: PendingHiddenOutputRestoreChunk) =>
+              session.getChunkDataAfterSnapshot(chunk, replayed.seq) === null
           )
         preserveReplayState = !needsRepaint
         if (needsRepaint) {
@@ -126,10 +158,10 @@ export function bindHiddenOutputRestoreDrain(session: HiddenOutputRestoreDrainSe
       }
       session.abandonHiddenOutputRestoreAndDrainPendingForeground(ptyId, {
         quiet: replayed !== null,
-        snapshotPending: replayed === null && session.hiddenRestore.inFlight !== null,
+        snapshotPending: replayed === null && session.hiddenOutputRestoreInFlight !== null,
         preserveReplayState
       })
-    })
+    }, HIDDEN_OUTPUT_RESTORE_FOREGROUND_TIMEOUT_MS)
   }
 
   // Arm one quiet host/main repaint before resetting the PTY ID, matching other flood-abandon paths.
@@ -142,14 +174,16 @@ export function bindHiddenOutputRestoreDrain(session: HiddenOutputRestoreDrainSe
     if (!isRemoteExecutionHostPtyId(ptyId) && opts.snapshotPending !== true) {
       return false
     }
-    const cycle = session.hiddenRestoreBudget.spendQuietRearm()
-    if (cycle === null) {
+    if (session.hiddenOutputRestoreAbandonCycles >= HIDDEN_OUTPUT_RESTORE_REARM_MAX) {
+      // Reset budgets after disclosed stalls so one outage cannot make every later unverifiable snapshot immediately banner.
+      session.hiddenOutputRestoreAbandonCycles = 0
       return false
     }
+    session.hiddenOutputRestoreAbandonCycles += 1
     recordTerminalFreezeBreadcrumb('restore-abandon-rearm', {
       id: redactPtyIdForDiagnostics(ptyId),
       reason,
-      cycle
+      cycle: session.hiddenOutputRestoreAbandonCycles
     })
     session.noteHiddenOutputRestoreFloodBackpressure()
     session.writeAbandonedRestoreGap()

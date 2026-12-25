@@ -102,10 +102,6 @@ export function getSelectedTextForFileSearch(): string | null {
   if (typeof window === 'undefined') {
     return null
   }
-  // The search's own fields already hold its query and filters, so selecting them seeds nothing.
-  if (document.activeElement?.hasAttribute('data-file-search-input')) {
-    return null
-  }
 
   return normalizeSelectedTextForFileSearch(window.getSelection()?.toString())
 }

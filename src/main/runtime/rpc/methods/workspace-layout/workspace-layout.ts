@@ -2,10 +2,7 @@ import {
   withoutGitGraph,
   type LayoutClientVisibility
 } from '../../../../../shared/workspace-layout/client-views/workspace-layout-client-visibility'
-import {
-  DESKTOP_TAB_KEPT_AT,
-  type BrowserTabClientHost
-} from '../../../../../shared/browser/client-hosting/browser-tab-client-host'
+import type { BrowserTabClientHost } from '../../../../../shared/browser/client-hosting/browser-tab-client-host'
 import {
   readsGitGraph,
   createGitGraphFrameProjection
@@ -44,7 +41,7 @@ export const WORKSPACE_LAYOUT_METHODS = [
     handler: async (params, context, emitFrame) => {
       const { runtime, connectionId, windowKey, signal, clientCapabilities, pairedDeviceId } =
         context
-      // Main's and secondary windows' first snapshot waits for the restore reserve.
+      // Main's and secondary windows' first snapshot waits for the restore reserve (§6.5 step 4).
       if (windowKey !== undefined) {
         await runtime.windowOwnership.ready
         if (signal?.aborted) {
@@ -234,13 +231,13 @@ function withCallerClientHost<T extends { type: string; clientHost?: BrowserTabC
           browserHostClientId: command.clientHost.browserHostClientId,
           pairedDeviceId,
           desktopOnly: true,
-          savedAt: DESKTOP_TAB_KEPT_AT
+          savedAt: Date.now()
         }
       : undefined
   }
 }
 
-/** Main mints ids except those already drawn by the window (tabs and startup-split panes). */
+/** Layout-owner builds only: main mints ids except those already drawn by the window (tabs and startup-split panes). */
 export const LAYOUT_APPLY_METHODS = [
   defineLayoutWriteMethod({
     name: 'layout.apply',

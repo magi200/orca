@@ -1,4 +1,5 @@
 import { getLinearSourceScope } from '@/store/slices/linear/linear-slice-scope'
+import '@/store/slices/linear/linear-issue-read'
 import { confirmLinearIssueWrite } from '@/store/slices/linear/linear-issue-write-publication'
 import {
   taskProviderErrorMessage,

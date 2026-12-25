@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
 import {
@@ -13,7 +14,6 @@ import { sameAccountHome } from './structured-agent-session-usage-limit-relaunch
 import type {
   AutomaticAccountSwitchCut,
   AutomaticSwitchAdapter,
-  AutomaticSwitchStop,
   AutomaticSwitchProvider
 } from '../../../providers/accounts/automatic-switch-adapter'
 import { createAutomaticSwitchNoteWriter } from '../structured-agent-session-orca-note'
@@ -22,9 +22,8 @@ import {
   eligibleAccountSwitchCut
 } from './structured-agent-session-switch-verdicts'
 
-import { AutomaticSwitchLimitReachedDeduper } from '../../../telemetry/automatic-account-switch-limit-telemetry'
+import { trackChatAccountSwitchAttempt } from '../../../telemetry/automatic-account-switch-telemetry'
 import {
-  switchRuntimeCurrent,
   switchVerdictCutKey,
   takeDeferredSwitchCuts
 } from './structured-agent-session-switch-eligibility'
@@ -58,12 +57,7 @@ export function createAccountSwitchController(
   // Skip re-probing unchanged cuts across 10s sweeps until state changes or backoff elapses.
   const UNCHANGED_SKIP_MS = 300_000
   const FAILURE_SKIP_MS = 60_000
-  type Report = ReturnType<AutomaticSwitchLimitReachedDeduper['batch']>
-  const skipped = new Map<
-    AutomaticSwitchProvider,
-    { stamp: string; until: number; report: Report }
-  >()
-  const limits = new AutomaticSwitchLimitReachedDeduper()
+  const skipped = new Map<AutomaticSwitchProvider, { stamp: string; until: number }>()
   const verdicts = createAccountSwitchVerdicts(context, reobserveTurnEnd, warn, readLoadedCut)
   const notes = createAutomaticSwitchNoteWriter(host, (id) => isUsageLimitChatOpen(store, id), warn)
   const begin = (
@@ -95,7 +89,7 @@ export function createAccountSwitchController(
     let acquireCommit:
       | { id: string; provider: AutomaticSwitchProvider; signal?: AbortSignal }
       | undefined
-    const check = ({ id, record, cut }: AutomaticAccountSwitchCut) => {
+    const isCurrent = ({ id, record, cut }: AutomaticAccountSwitchCut) => {
       const live = record ? store.getRecord(id) : null
       return (
         record !== undefined &&
@@ -107,6 +101,7 @@ export function createAccountSwitchController(
         live.location.executionHostId === record.location.executionHostId &&
         live.location.workspaceId === record.location.workspaceId &&
         live.location.wslDistro === record.location.wslDistro &&
+        live.lease?.runtimeFence === record.lease?.runtimeFence &&
         live.launchedAccount?.fence === record.launchedAccount?.fence &&
         live.launchedAccount?.accountId === record.launchedAccount?.accountId &&
         (live.launchedAccount?.accountHome === record.launchedAccount?.accountHome ||
@@ -118,6 +113,7 @@ export function createAccountSwitchController(
             ))) &&
         sameAccountHome(live.accountHome, record.accountHome) &&
         live.launchDirectory === record.launchDirectory &&
+        isDeepStrictEqual(live.providerHandleChain, record.providerHandleChain) &&
         live.options?.model === record.options?.model &&
         isUsageLimitChatOpen(store, id) &&
         !cancelsCut(live.usageLimitContinueCancel, cut) &&
@@ -130,11 +126,9 @@ export function createAccountSwitchController(
           live.location.workspaceId,
           live.location.executionHostId,
           live.sleptAt === undefined
-        ) &&
-        switchRuntimeCurrent(record, live, () => attributionCurrent(id))
+        )
       )
     }
-    const isCurrent = (candidate: AutomaticAccountSwitchCut) => check(candidate) === true
     return {
       collect: (id: string, cut: HostUsageLimitCut) => {
         const entry = eligibleAccountSwitchCut(
@@ -149,9 +143,7 @@ export function createAccountSwitchController(
           const list = cuts.get(entry.record.provider) ?? []
           list.push(entry)
           cuts.set(entry.record.provider, list)
-          return true
         }
-        return false
       },
       apply: async () => {
         await notes.flush(active)
@@ -161,13 +153,9 @@ export function createAccountSwitchController(
         let movedAny = false
         for (const { provider, adapter, cuts: batch } of switchBatches(adapters, cuts)) {
           const currentAfter = adapter.after()
-          const candidates = batch.filter((candidate) => {
-            const current = candidate.cut.turnEndedAt > currentAfter && check(candidate)
-            if (current === 'defer') {
-              deferredKeys.add(switchVerdictCutKey(candidate.id, candidate.cut))
-            }
-            return current === true
-          })
+          const candidates = batch.filter(
+            (candidate) => candidate.cut.turnEndedAt > currentAfter && isCurrent(candidate)
+          )
           if (!candidates.length || !active()) {
             skipped.delete(provider)
             continue
@@ -183,29 +171,22 @@ export function createAccountSwitchController(
             .join(',')}`
           const record = (
             batchCuts: readonly AutomaticAccountSwitchCut[],
-            report: Report,
             moved?: Extract<typeof result, AutomaticAccountSwitchCut>
           ) => {
             const changed = verdicts.recordCandidates(
               batchCuts,
               moved,
-              (c) => {
-                const current = check(c)
-                if (current !== true) {
-                  return current
-                }
-                return attributionCurrent(c.id) ? isMovedBySwitch(c.id, c.cut) : 'defer'
-              },
+              (c) =>
+                isCurrent(c) && (attributionCurrent(c.id) ? isMovedBySwitch(c.id, c.cut) : 'defer'),
               deferredKeys,
               processedKeys,
-              released,
-              report
+              released
             )
             movedAny ||= changed
           }
           const prior = skipped.get(provider)
           if (prior && prior.stamp === stamp && now < prior.until) {
-            record(candidates, prior.report)
+            record(candidates)
             continue
           }
           const commitAtCut = <T>(trigger: AutomaticAccountSwitchCut, run: () => Promise<T>) =>
@@ -219,7 +200,7 @@ export function createAccountSwitchController(
                   ? readLoadedCut(trigger.id)
                   : readSavedUsageLimitSweepCut(journalDatabase, trigger.id))
                 if (!read || read.fence !== trigger.cut.fence || !isCurrent(trigger)) {
-                  return stop('person_or_newer_work')
+                  return undefined
                 }
                 const sameSignedOut = trigger.onward
                   ? read.signedOut?.at === trigger.onward.signedOutAt &&
@@ -234,7 +215,7 @@ export function createAccountSwitchController(
                   read.switchOnly === trigger.cut.switchOnly &&
                   read.turnEndedAt === trigger.cut.turnEndedAt &&
                   usageLimitContinueIdentity(read) === usageLimitContinueIdentity(trigger.cut)
-                return currentCut ? await run() : stop('person_or_newer_work')
+                return currentCut ? await run() : undefined
               } finally {
                 guard?.end()
                 acquireCommit = undefined
@@ -244,20 +225,9 @@ export function createAccountSwitchController(
             candidateKeys.forEach((key) => deferredKeys.add(key))
             continue
           }
-          let stopped: AutomaticSwitchStop | undefined
-          const stop = (reason: AutomaticSwitchStop): undefined => {
-            stopped ??= reason
-          }
           let failed = false
           const result = await adapter
-            .switch({
-              provider,
-              hostId: store.hostId,
-              cuts: candidates,
-              isCurrent,
-              commitAtCut,
-              stop
-            })
+            .switch({ provider, hostId: store.hostId, cuts: candidates, isCurrent, commitAtCut })
             .catch((error) => {
               failed = true
               warn(error)
@@ -265,7 +235,7 @@ export function createAccountSwitchController(
             })
           const moved = result && !('reasons' in result) ? result : undefined
           const decided = takeDeferredSwitchCuts(result, candidates, candidateKeys, deferredKeys)
-          const report = limits.batch(result, stopped, failed, context.now)
+          trackChatAccountSwitchAttempt(provider, store.hostId, decided, result, failed)
           const canNote = (cut: AutomaticAccountSwitchCut) =>
             cut.cut.turnEndedAt > adapter.after() &&
             isCurrent(cut) &&
@@ -276,19 +246,18 @@ export function createAccountSwitchController(
               : true
           if (moved) {
             skipped.delete(provider)
-            record(candidates, report, moved)
+            record(candidates, moved)
             if (active()) {
               await notes.writeResult(moved, adapter.label, canNote)
             }
           } else {
             if (wroteReasons && adapter.idle() && (failed || adapter.after() === currentAfter)) {
               skipped.set(provider, {
-                report,
                 stamp,
                 until: now + (failed ? FAILURE_SKIP_MS : UNCHANGED_SKIP_MS)
               })
             }
-            record(decided, report)
+            record(decided)
           }
         }
         await verdicts.reconcilePass(pendingAtStart, processedKeys, deferredKeys, released, {
@@ -298,5 +267,5 @@ export function createAccountSwitchController(
       }
     }
   }
-  return { ...verdicts, begin, limits }
+  return { ...verdicts, begin }
 }

@@ -1,5 +1,5 @@
 /**
- * What OrcaVIP's own moves (Stage 2) did while the user was away: what moved, that one stopped for
+ * What Orca's own moves (Stage 2) did while the user was away: what moved, that one stopped for
  * good and needs them, or that the projects left can't move without them. The move reloads the
  * window when it commits and runs while nobody watches, so a passing toast would be missed: the
  * notice stays until dismissed, across reloads and restarts, because main keeps it on the record
@@ -8,7 +8,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type {
-  WslMoveNoticeSkipped,
   WslMoveOrchestratorNotice,
   WslMoveOrchestratorRecord
 } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
@@ -18,13 +17,13 @@ import { wslMoveOrchestratorLine } from './wsl-move-orchestrator-copy'
 const NOTICE_ID = 'wsl-move-auto-notice:'
 /** The notices this window shows, by toast id, so one main cleared is taken down too. */
 const shown = new Set<string>()
-/** Projects a shown notice lists that this window had no name for (its lists may load after it). */
-const unnamed = new Map<string, WslMoveNoticeSkipped['kind']>()
+/** Repos a shown notice lists that this window had no name for (its lists may load after it). */
+const unnamed = new Set<string>()
 
-/** Whether a project a shown notice could not name has a name now: only then is it redrawn. */
-export function wslAutoMoveNoticesGainNames(nameOf: WslAutoMoveNoticeProjectName): boolean {
-  for (const [id, kind] of unnamed) {
-    if (nameOf(id, kind) !== undefined) {
+/** Whether a repo a shown notice could not name has a name now: only then is it redrawn. */
+export function wslAutoMoveNoticesGainNames(nameOf: WslAutoMoveNoticeRepoName): boolean {
+  for (const id of unnamed) {
+    if (nameOf(id) !== undefined) {
       return true
     }
   }
@@ -35,120 +34,41 @@ function seen(distro: string): void {
   void window.api.wslMove.orchestratorUserAction({ distro, action: 'notice-seen' })
 }
 
-/** A project's name in this window's lists; undefined until they load, or once it is gone. */
-export type WslAutoMoveNoticeProjectName = (
-  id: string,
-  kind?: WslMoveNoticeSkipped['kind']
-) => string | undefined
+/** A repo's name in this window's lists; undefined until they load, or once it is gone. */
+export type WslAutoMoveNoticeRepoName = (repoId: string) => string | undefined
 
 const NAMES_SHOWN = 3
 
-function isPathConflict({ reason }: WslMoveNoticeSkipped): boolean {
-  return reason === 'host-path-conflict' || reason === 'move-path-duplicate'
-}
-
-/** What the move left on this computer, and what the user can do about each kind of reason. */
+/**
+ * The repos the move left on this computer because their folder is already a project on the host
+ * (or became one with this move), and what the user can do: the move never takes them on its own.
+ */
 function skippedText(
   distro: string,
   notice: Extract<WslMoveOrchestratorNotice, { kind: 'moved' | 'left-behind' }>,
-  nameOf: WslAutoMoveNoticeProjectName
+  nameOf: WslAutoMoveNoticeRepoName
 ): string | null {
   const skipped = notice.skipped ?? []
-  const conflicts = skipped.filter(isPathConflict)
-  const blocked = skipped.filter((project) => !isPathConflict(project))
-  const parts = [
-    pathConflictText(distro, conflicts, nameOf),
-    savedStateText(distro, blocked, nameOf),
-    unlistedText(distro, notice.skippedMore ?? 0)
-  ].filter((part) => part !== null)
-  return parts.length > 0 ? parts.join(' ') : null
-}
-
-/** The listed projects' names, or null before this window can name any. */
-function namesText(
-  skipped: readonly WslMoveNoticeSkipped[],
-  count: number,
-  limit: number,
-  nameOf: WslAutoMoveNoticeProjectName
-): string | null {
-  const shown = skipped.flatMap(({ id, kind }) => nameOf(id, kind) ?? []).slice(0, limit)
+  const count = skipped.length + (notice.skippedMore ?? 0)
+  if (count === 0) {
+    return null
+  }
+  const known = skipped.flatMap(({ id }) => nameOf(id) ?? [])
+  const shown = known.slice(0, NAMES_SHOWN)
   const others = count - shown.length
-  if (shown.length === 0) {
-    return null
-  }
-  return others > 0
-    ? translate(
-        'wslMove.orchestrator.autoMovedNoticeSkippedNamesMore',
-        '{{names}} and {{others}} more',
-        { names: shown.join(', '), others }
-      )
-    : shown.join(', ')
-}
-
-/** Projects past the stored list: only their number was kept, not why each stayed. */
-function unlistedText(distro: string, count: number): string | null {
-  return count > 0
-    ? translate(
-        'wslMove.orchestrator.autoMovedNoticeUnlisted',
-        '{{count}} more projects also stayed on this computer. Move projects on the {{distro}} host in Settings says why.',
-        {
-          count,
-          distro,
-          defaultValue_one:
-            '{{count}} more project also stayed on this computer. Move projects on the {{distro}} host in Settings says why.'
-        }
-      )
-    : null
-}
-
-function savedStateText(
-  distro: string,
-  skipped: readonly WslMoveNoticeSkipped[],
-  nameOf: WslAutoMoveNoticeProjectName
-): string | null {
-  if (skipped.length === 0) {
-    return null
-  }
-  const count = skipped.length
-  const names = namesText(skipped, count, skipped.length, nameOf)
-  return names
-    ? translate(
-        'wslMove.orchestrator.autoMovedNoticeBlockedNamed',
-        '{{count}} projects stayed on this computer because OrcaVIP can’t move some of their saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.',
-        {
-          count,
-          names,
-          distro,
-          defaultValue_one:
-            '{{count}} project stayed on this computer because OrcaVIP can’t move some of its saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.'
-        }
-      )
-    : translate(
-        'wslMove.orchestrator.autoMovedNoticeBlocked',
-        '{{count}} projects stayed on this computer because OrcaVIP can’t move some of their saved data yet. Move projects on the {{distro}} host in Settings says why.',
-        {
-          count,
-          distro,
-          defaultValue_one:
-            '{{count}} project stayed on this computer because OrcaVIP can’t move some of its saved data yet. Move projects on the {{distro}} host in Settings says why.'
-        }
-      )
-}
-
-/**
- * The projects whose folder is already a project on the host (or became one with this move): the
- * move never takes them on its own.
- */
-function pathConflictText(
-  distro: string,
-  skipped: readonly WslMoveNoticeSkipped[],
-  nameOf: WslAutoMoveNoticeProjectName
-): string | null {
-  if (skipped.length === 0) {
-    return null
-  }
-  const count = skipped.length
-  const names = namesText(skipped, count, NAMES_SHOWN, nameOf)
+  const names =
+    shown.length === 0
+      ? null
+      : others > 0
+        ? translate(
+            'wslMove.orchestrator.autoMovedNoticeSkippedNamesMore',
+            '{{names}} and {{others}} more',
+            {
+              names: shown.join(', '),
+              others
+            }
+          )
+        : shown.join(', ')
   return names
     ? translate(
         'wslMove.orchestrator.autoMovedNoticeSkippedNamed',
@@ -176,7 +96,7 @@ function pathConflictText(
 function noticeText(
   record: WslMoveOrchestratorRecord,
   notice: WslMoveOrchestratorNotice,
-  nameOf: WslAutoMoveNoticeProjectName
+  nameOf: WslAutoMoveNoticeRepoName
 ) {
   const { distro } = record
   if (notice.kind === 'moved') {
@@ -188,7 +108,7 @@ function noticeText(
     return {
       title: translate(
         'wslMove.orchestrator.autoMovedNotice',
-        'OrcaVIP moved your {{distro}} projects to its WSL host while you were away.',
+        'Orca moved your {{distro}} projects to its WSL host while you were away.',
         { distro }
       ),
       description: skipped ? `${moved} ${skipped}` : moved
@@ -212,7 +132,7 @@ function noticeText(
   return {
     title: translate(
       'wslMove.orchestrator.autoStoppedNotice',
-      'OrcaVIP stopped moving your {{distro}} projects on its own.',
+      'Orca stopped moving your {{distro}} projects on its own.',
       { distro }
     ),
     description:
@@ -228,7 +148,7 @@ function noticeText(
 /** Shows each record's notice once (by id), and takes down any main no longer holds. */
 export function showWslAutoMoveNotices(
   records: Iterable<WslMoveOrchestratorRecord>,
-  nameOf: WslAutoMoveNoticeProjectName = () => undefined
+  nameOf: WslAutoMoveNoticeRepoName = () => undefined
 ): void {
   const current = new Set<string>()
   unnamed.clear()
@@ -238,9 +158,9 @@ export function showWslAutoMoveNotices(
       continue
     }
     if (notice.kind !== 'needs-attention') {
-      for (const { id, kind } of notice.skipped ?? []) {
-        if (nameOf(id, kind) === undefined) {
-          unnamed.set(id, kind)
+      for (const { id } of notice.skipped ?? []) {
+        if (nameOf(id) === undefined) {
+          unnamed.add(id)
         }
       }
     }

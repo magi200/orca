@@ -37,6 +37,7 @@ const ROW_ACTIONS: NameMatchRowActions = {
   duplicate: noop,
   requestDelete: noop,
   dragStart: noop,
+  canOpenInOrcaBrowser: () => false,
   deleteShortcutLabel: '⌘⌫',
   connectionId: null,
   runtimeDownloadContext: null
@@ -327,7 +328,6 @@ export function CombinedSearchHarness({
           <div className="absolute inset-0 flex min-h-0 flex-col bg-sidebar">
             <CombinedSearchResults
               query={query}
-              nameQuery={query}
               scopeLabel={scopeLabel}
               model={model}
               activeIndex={activeIndex}

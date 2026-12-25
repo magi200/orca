@@ -89,17 +89,21 @@ export async function openQuickOpenFile(
   if (target.kind === 'environment' && isAbsolute) {
     let literal: RuntimeTerminalPathResolution | undefined
     if (rawQuery && rawQuery.trim() !== selectedPath) {
-      literal = await callRuntimeRpc(target, 'files.resolveTerminalPath', {
-        worktree: toRuntimeWorktreeSelector(worktreeId),
-        pathText: rawQuery.trim()
-      })
+      literal = await callRuntimeRpc<RuntimeTerminalPathResolution>(
+        target,
+        'files.resolveTerminalPath',
+        {
+          worktree: toRuntimeWorktreeSelector(worktreeId),
+          pathText: rawQuery.trim()
+        }
+      )
       assertCurrent()
       literalSelected = literal.exists
     }
     const resolved =
       literalSelected && literal
         ? literal
-        : await callRuntimeRpc(target, 'files.resolveTerminalPath', {
+        : await callRuntimeRpc<RuntimeTerminalPathResolution>(target, 'files.resolveTerminalPath', {
             worktree: toRuntimeWorktreeSelector(worktreeId),
             pathText: filePath
           })

@@ -1,6 +1,8 @@
+import { ipcMain } from 'electron'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import {
+  BROWSER_EXTENSION_WEB_STORE_CHANNEL,
   isChromeWebStoreUrl,
   type ChromeWebStoreReply
 } from '../../../../shared/browser/extensions/browser-extension-webstore'
@@ -65,7 +67,7 @@ const defaultLookups: StoreSenderLookups = {
 }
 
 /**
- * The caller must be the top frame of an OrcaVIP browser tab, in a session that runs
+ * The caller must be the top frame of an Orca browser tab, in a session that runs
  * extensions, whose document is exactly https://chromewebstore.google.com.
  */
 export function resolveChromeWebStoreFrame(
@@ -147,7 +149,7 @@ async function dispatch(
       // Why: the store only asks to enable; turning extensions on or off stays in Settings.
       return enabled && isBrowserExtensionEnabledInProfile(frame.profileId, extensionId)
         ? {}
-        : { error: 'Turn extensions on or off in OrcaVIP Settings' }
+        : { error: 'Turn extensions on or off in Orca Settings' }
     }
   }
 }
@@ -161,4 +163,9 @@ export function handleChromeWebStoreBridgeRequest(
     return { error: 'Not allowed' } satisfies ChromeWebStoreReply
   }
   return dispatch(frame, request)
+}
+
+export function installChromeWebStoreBridgeHost(): void {
+  ipcMain.removeHandler(BROWSER_EXTENSION_WEB_STORE_CHANNEL)
+  ipcMain.handle(BROWSER_EXTENSION_WEB_STORE_CHANNEL, handleChromeWebStoreBridgeRequest)
 }

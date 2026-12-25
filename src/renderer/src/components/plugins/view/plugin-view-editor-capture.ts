@@ -8,7 +8,7 @@ import {
   subscribePluginEditorCapture,
   type PluginEditorCaptureStatus
 } from '@/components/editor/plugin-editors/plugin-editor-capture-status'
-import { flushEditorFrames } from '@/store/slices/editor/buffers/editor-pending-flush'
+import { flushEditorFrames } from '@/components/editor/save/flush/editor-pending-flush'
 import { useAppStore } from '@/store'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { nextPaintedFrames, waitForColorScheme } from './plugin-view-panel-settle'
@@ -90,7 +90,7 @@ export async function captureOpenEditor(
     return refuse(
       requestId,
       'editor_flush_failed',
-      'The open editor did not hand over its latest edits, so OrcaVIP did not reload it for the shot. Save or wait, then shoot again.'
+      'The open editor did not hand over its latest edits, so Orca did not reload it for the shot. Save or wait, then shoot again.'
     )
   }
   const wantDark = capture.colorScheme === undefined ? null : capture.colorScheme === 'dark'
@@ -127,7 +127,7 @@ export async function captureOpenEditor(
       message:
         frame === 'error'
           ? 'The editor could not be loaded.'
-          : 'The editor stopped responding to OrcaVIP.'
+          : 'The editor stopped responding to Orca.'
     }
   }
   const subscription = load.met

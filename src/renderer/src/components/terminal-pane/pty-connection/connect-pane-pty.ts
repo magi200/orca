@@ -22,7 +22,6 @@ import type { AgentType } from '../../../../../shared/agent-status/contracts/age
 import { resolveExplicitTerminalTitleAgentType } from '../../../../../shared/agent-status/title/terminal-title-agent-type'
 
 import { shouldWritePtyOutputForeground } from './output/foreground-output-visibility'
-import { initializeHiddenOutputRestoreState } from './output-restore/hidden-output-restore-state'
 import { exposeE2eTerminalPtyOutputDebug } from './instrumentation/e2e-terminal-pty-harness'
 
 import type { ConnectPanePtySession } from './connect-pane-pty-session'
@@ -93,8 +92,9 @@ export function connectPanePty(
   session.tabGeneration = terminalTab?.generation ?? 0
   // Recovery belongs to this xterm instance; late requests cannot replace its already-remounted successor.
   session.terminalRecoveryGeneration = captureTabRecoveryGeneration(terminalTab)
-  session.terminalRecoveryInstance = registerTerminalPaneRecoveryInstance(deps.tabId, pane.leafId)
+  session.terminalRecoveryInstance = registerTerminalPaneRecoveryInstance(session.deps.tabId)
   session.mountFollowsTerminalPark = session.deps.mountFollowsTerminalPark
+  session.authoritativeReattachGeneration = 0
   exposeE2eTerminalPtyOutputDebug()
   session.disposed = false
   session.structuralReplayCoordinator = createTerminalStructuralReplayCoordinator(
@@ -109,7 +109,9 @@ export function connectPanePty(
   session.pendingHiddenSnapshotFit = null
   session.pendingReattachFit = null
   session.cancelFreshSpawnFollowReset = (): void => {}
-  initializeHiddenOutputRestoreState(session)
+  session.cleanupHiddenOutputRestoreDeferredRetry = (): void => {}
+  session.cleanupHiddenOutputRestoreForegroundDeadline = (): void => {}
+  session.cleanupHiddenOutputRestoreFloodRepaint = (): void => {}
   session.flushRemoteProgramRedraw = (): void => {}
   session.resetRendererOrderedSeqForPtyExit = () => {}
   session.cleanupStartupDraftPasteTimers = (): void => {}

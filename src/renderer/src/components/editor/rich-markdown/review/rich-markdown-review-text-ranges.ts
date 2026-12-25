@@ -1,7 +1,6 @@
 import type { Editor } from '@tiptap/react'
 import type { RichMarkdownAnnotationHighlightRange } from './rich-markdown-annotation-highlight'
 import { forEachRichMarkdownVisibleTextSegment } from './rich-markdown-visible-text-map'
-import { isWhitespaceCode } from '../../../../../../shared/text/whitespace-code'
 
 type TextPosition = { from: number; to: number } | null
 
@@ -83,7 +82,7 @@ function normalizeSelectedText(value: string): string {
   let previousWasWhitespace = false
   for (let index = 0; index < value.length; index += 1) {
     const code = value.charCodeAt(index)
-    if (isWhitespaceCode(code)) {
+    if (isRichMarkdownWhitespace(code)) {
       if (normalized.length > 0 && !previousWasWhitespace) {
         normalized += ' '
       }
@@ -102,7 +101,7 @@ function processRawTextChar(
   matchState: MatchState
 ): void {
   const code = char.value.charCodeAt(0)
-  if (isWhitespaceCode(code)) {
+  if (isRichMarkdownWhitespace(code)) {
     if (!normalizationState.previousWasWhitespace) {
       processNormalizedTextChar({ value: ' ', pos: char.pos }, matchState)
     }
@@ -195,4 +194,20 @@ function positionsToRanges(positions: TextPosition[]): RichMarkdownAnnotationHig
     ranges.push({ from: rangeFrom, to: rangeTo })
   }
   return ranges
+}
+
+function isRichMarkdownWhitespace(code: number): boolean {
+  return (
+    code === 32 ||
+    (code >= 9 && code <= 13) ||
+    code === 160 ||
+    code === 5760 ||
+    (code >= 8192 && code <= 8202) ||
+    code === 8232 ||
+    code === 8233 ||
+    code === 8239 ||
+    code === 8287 ||
+    code === 12288 ||
+    code === 65279
+  )
 }

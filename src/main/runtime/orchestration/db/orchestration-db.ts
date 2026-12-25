@@ -37,16 +37,6 @@ import { installWorkerDockSchema } from './schema/worker-dock-schema'
 import { installOrchestrationCacheRevisions } from './cache-revisions/orchestration-cache-revisions'
 import { installUnreadWorkerReportDispatchesSchema } from './messages/unread-worker-report-dispatches-schema'
 import { installOpenBotRequestsSchema } from './bot-requests/bot-request-open-index'
-import { BotGroupDb } from './bot-groups/bot-group-store-db'
-import { BotConversationActsForStore } from './bot-requests/bot-conversation-acts-for-store'
-import { BotRequestOutcomeStore } from './bot-requests/bot-request-outcomes'
-import { BotRequestStore } from './bot-requests/bot-request-store'
-import { BotRunResendStore } from './bot-requests/bot-run-resend-store'
-import { PeerMailStore } from './federation/peer-mail-store'
-import { MailWakeAttemptStore } from './messages/mail-wake-attempt-store'
-import { StructuredMailSendStore } from './messages/structured-mail-send-store'
-import { MutationReceiptStore } from './mutation-receipts/mutation-receipt-store'
-import { PeerRunStore } from './peer-runs/peer-run-store'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
 import { registerOrchestrationDbClass } from './orchestration-db-class'
 
@@ -63,6 +53,7 @@ class OrchestrationDbCore {
   hasAnyDispatchContextsCache: boolean | undefined
   // Invalidated on any worker_terminal_resources write via TEMP triggers.
   armedAutoReleasePaneIdentities: Set<string> | null = null
+  localMutationCallerFingerprint: string | undefined
   // Restart recovery reads durable re-armed rows; only the post-transaction notification queue is in memory.
   pendingMailHandBacks: MailHandBack[] = []
   /** The runtime's wake for mail a settlement handed to a Run, called once the transaction ends. */
@@ -98,17 +89,6 @@ class OrchestrationDbCore {
   /** In-memory listeners woken when `orchestration.brief` stamps `brief_fetched_at`. */
   readonly briefFetchedListeners = new Map<string, Set<(fetchedAt: string) => void>>()
 
-  readonly botGroups: BotGroupDb
-  readonly botRequests: BotRequestStore
-  readonly botRequestOutcomes: BotRequestOutcomeStore
-  readonly botConversationActsFor: BotConversationActsForStore
-  readonly botRunResends: BotRunResendStore
-  readonly mailWakeAttempts: MailWakeAttemptStore
-  readonly structuredMailSends: StructuredMailSendStore
-  readonly peerMail: PeerMailStore
-  readonly peerRuns: PeerRunStore
-  readonly mutationReceipts: MutationReceiptStore
-
   constructor(dbPath: (string & {}) | ':memory:') {
     try {
       this.open(dbPath)
@@ -134,23 +114,6 @@ class OrchestrationDbCore {
         throw retryError
       }
     }
-    // After the open, which may have replaced the connection.
-    const { db } = this
-    const orchestration = this as unknown as OrchestrationDb
-    this.botGroups = new BotGroupDb(db)
-    this.botRequests = new BotRequestStore(db, orchestration)
-    this.botRequestOutcomes = new BotRequestOutcomeStore(db, orchestration)
-    this.botConversationActsFor = new BotConversationActsForStore(db)
-    this.botRunResends = new BotRunResendStore(db)
-    this.mailWakeAttempts = new MailWakeAttemptStore(db)
-    this.structuredMailSends = new StructuredMailSendStore(db, orchestration)
-    this.peerMail = new PeerMailStore(db, orchestration)
-    this.peerRuns = new PeerRunStore(db, orchestration)
-    this.mutationReceipts = new MutationReceiptStore(
-      db,
-      () => this.receiptWriteListener?.(),
-      () => this.crewChanges.notify()
-    )
   }
 
   private open(dbPath: string): void {
@@ -171,12 +134,13 @@ class OrchestrationDbCore {
       PRAGMA analysis_limit = 400;
       PRAGMA optimize = 0x10002;
     `)
-    createTables(this.db)
+    createTables.call(this as unknown as OrchestrationDb)
     // Read before migrate, which drops the capture triggers it may need to rebuild around.
     const removedWorkCaptureWasIntact = isRemovedWorkCaptureIntact(this.db)
-    migrate(this as unknown as OrchestrationDb)
+    migrate.call(this as unknown as OrchestrationDb)
     migratePairedServerAccessFromAllowances(this.db)
-    installWorkerDockSchema(this.db)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: attached schema methods are installed before any DB instance is constructed.
+    installWorkerDockSchema.call(this as unknown as OrchestrationDb)
     this.workerDockSources = new WorkerDockSourcePresence(this.db)
     refreshOutstandingDeliveryTrigger(this.db)
     installWorkerTerminalPriorOwnerIndex(this)
@@ -192,8 +156,8 @@ class OrchestrationDbCore {
     installUnreadWorkerReportDispatchesSchema(this.db)
     installOpenBotRequestsSchema(this.db)
     reconcileSettledWorkerDispatches(this.db)
-    createCoordinatorMailRoutingTrigger(this.db)
-    rememberCurrentRunCoordinatorHandles(this.db)
+    createCoordinatorMailRoutingTrigger.call(this as unknown as OrchestrationDb)
+    rememberCurrentRunCoordinatorHandles.call(this as unknown as OrchestrationDb)
     installOrchestrationCacheRevisions(this.db)
     installWorkerStatusNotice(
       this.db,

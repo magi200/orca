@@ -58,3 +58,7 @@ export function createNestedRepoImportTargetResolver(): NestedRepoImportTargetRe
       resolveWithCache(repoPath, localCache, (path) => listWorktreeGraph(path))
   }
 }
+
+export async function resolveLocalNestedRepoImportTargetPath(repoPath: string): Promise<string> {
+  return createNestedRepoImportTargetResolver().resolveLocal(repoPath)
+}

@@ -1,6 +1,7 @@
 import { withoutBlockedFullAccess } from '../permissions/agent-full-access-args'
 import { withFreshOmpLaunch, isFreshOmpLaunchCommand } from './omp-fresh-launch'
 import { withOmpDraftCleanup } from './omp-draft-launch'
+import '../../agent-status/process/shell-process-detection'
 import type { SleepingAgentLaunchConfig } from '../../agent-session/lifecycle/agent-session-resume'
 import {
   clearEnvCommand,
@@ -17,7 +18,6 @@ import { planHermesStartupQuery } from './hermes-startup-query'
 import { inlineAgentDraftFitsPlatform } from './agent-draft-platform-limit'
 import type { TuiAgent } from '../catalog/tui-agent'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
-import type { AgentLaunchOptionInputs } from '../../agent-session/options/launch/agent-session-option-launch'
 import { resolveAgentLaunchCommand } from './tui-agent-launch-command'
 import { withPlanPowerShellCallOperator } from './powershell-call-operator'
 import { argvPromptSeparator } from './argv-prompt-separator'
@@ -37,7 +37,7 @@ export type AgentStartupPlan = {
   sessionOptions?: Record<string, SessionOptionValue>
 }
 
-type AgentStartupPlanArgs = AgentLaunchOptionInputs & {
+type AgentStartupPlanArgs = {
   agent: TuiAgent
   prompt: string
   cmdOverrides: Partial<Record<TuiAgent, string>>
@@ -46,12 +46,14 @@ type AgentStartupPlanArgs = AgentLaunchOptionInputs & {
   allowEmptyPromptLaunch?: boolean
   agentArgs?: string | null
   agentEnv?: Record<string, string> | null
+  sessionOptions?: Record<string, SessionOptionValue>
+  sessionOptionsOverrideAgentArgs?: boolean
   /** Remote Linux deploys orca, so skip the local-only orca-ide rename. */
   isRemote?: boolean
-  /** OrcaVIP types into this launch after start, so a startup update prompt would take that input. */
+  /** Orca types into this launch after start, so a startup update prompt would take that input. */
   suppressStartupUpdatePrompt?: boolean
   antigravityAgentViewOnStart?: true
-  /** OrcaVIP pastes a prompt or draft into this launch after start rather than carrying it on the line. */
+  /** Orca pastes a prompt or draft into this launch after start rather than carrying it on the line. */
   pastesPromptAfterStart?: boolean
 }
 
@@ -77,11 +79,10 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     shell,
     agentArgs: usesQuery ? null : args.agentArgs,
     sessionOptions: args.sessionOptions,
-    listedEfforts: args.listedEfforts,
     sessionOptionsOverrideAgentArgs: args.sessionOptionsOverrideAgentArgs,
     isRemote: args.isRemote,
     suppressStartupUpdatePrompt: args.suppressStartupUpdatePrompt,
-    // Agent View on Start takes whatever OrcaVIP types or pastes after start; an argv prompt reaches the composer.
+    // Agent View on Start takes whatever Orca types or pastes after start; an argv prompt reaches the composer.
     suppressAntigravityAgentView:
       args.antigravityAgentViewOnStart &&
       Boolean(args.suppressStartupUpdatePrompt || args.pastesPromptAfterStart)
@@ -181,7 +182,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     }
     return {
       agent,
-      // Hermes chat --query owns readiness/submission; OrcaVIP only bounds and quotes its native invocation.
+      // Hermes chat --query owns readiness/submission; Orca only bounds and quotes its native invocation.
       launchCommand: queryPlan.command,
       expectedProcess: config.expectedProcess,
       followupPrompt: null,

@@ -1,9 +1,8 @@
 import {
   getTerminalNoticeLifetime,
   retireTerminalNoticeLifetime
-} from '@/store/terminals/retirement/terminal-notice-lifetime'
+} from '@/components/terminal-pane/provider-notices/terminal-notice-lifetime'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import { withoutSleepingSessionsOfTab } from './sleeping-session-tab-retirement'
 import { sweepRetiredTerminalTabState } from './retired-terminal-tab-state-sweep'
 import { getRecentlyClosedTabPosition } from '../../slices/tabs/recently-closed-tab-position'
 import { pushClosedTerminalTabSnapshot } from '../tabs/recently-closed-terminal-tabs'
@@ -11,7 +10,7 @@ import { pushRecentlyClosedTabKind } from '../../slices/tabs/recently-closed-tab
 // Use store-free registry to avoid reentering slice creation through terminal-parked-tab-watchers.
 import { retireParkedTerminalTab } from '@/components/terminal-pane/parking/output-watchers/terminal-parked-watcher-registry'
 import { buildTerminalTabRetirementPlan } from './terminal-tab-retirement'
-import type { TerminalSlice } from '../terminal-state'
+import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../terminal-state'
 import { startTerminalTabProviderRetirement } from './terminal-tab-close-providers'
 import { stopLegacyRelayBridgedShellsForTab } from './legacy-relay-bridged-tab-close'
 import { commitTerminalSurfaceClose } from './terminal-surface-close-intent'
@@ -27,11 +26,10 @@ import { settleAgentLaunchPaneStart } from '@/lib/agent-session/launch/pane/agen
 import { settleAttentionRemovedBy } from '../../slices/workspace-attention/attention-removal-follow-up'
 import { runAsAutomaticDeselection } from '../../workspaces/selection/active-worktree-deselection-intent'
 import { recordDraft, tabBucketDraft } from '../../record-transitions/keyed-record-transitions'
-import type { AppStoreGet, AppStoreSet } from '../../types'
 
 export function createTerminalTabCloseActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: TerminalStoreSet,
+  get: TerminalStoreGet
 ): Pick<TerminalSlice, 'closeTab'> {
   return {
     closeTab: (tabId, opts) => {
@@ -162,9 +160,15 @@ export function createTerminalTabCloseActions(
             s.lastTerminalInputAtByPaneKey,
             tabId
           )
-          const nextSleepingAgentSessionsByPaneKey = retiresSession
-            ? withoutSleepingSessionsOfTab(s.sleepingAgentSessionsByPaneKey, tabId)
-            : s.sleepingAgentSessionsByPaneKey
+          const sleepingDraft = recordDraft(s.sleepingAgentSessionsByPaneKey)
+          if (retiresSession) {
+            for (const [paneKey, record] of Object.entries(s.sleepingAgentSessionsByPaneKey)) {
+              if (paneKey.startsWith(`${tabId}:`) || record.tabId === tabId) {
+                sleepingDraft.delete(paneKey)
+              }
+            }
+          }
+          const nextSleepingAgentSessionsByPaneKey = sleepingDraft.finish()
           const nextPendingStartupByTabId = omitAddressedByTabId(s.pendingStartupByTabId)
           const nextAutomaticAgentResumeClaimsByTabId = omitByTabId(
             s.automaticAgentResumeClaimsByTabId
@@ -272,17 +276,16 @@ export function createTerminalTabCloseActions(
           retireTerminalNoticeLifetime(lifetime)
         }
       }
-      // Main records the close through layout.apply.
-      if (
-        intentReason &&
-        closingWorktreeId &&
-        opts?.remoteCloseOwnedByHost !== true &&
-        !recordTerminalTabCloseThroughLayoutOwner(get(), closingWorktreeId, tabId, intentReason)
-      ) {
-        commitTerminalSurfaceClose(closingWorktreeId, { kind: 'tab', tabId }, intentReason)
+      if (intentReason && closingWorktreeId && opts?.remoteCloseOwnedByHost !== true) {
+        // Main records the close through layout.apply.
+        if (
+          !recordTerminalTabCloseThroughLayoutOwner(get(), closingWorktreeId, tabId, intentReason)
+        ) {
+          commitTerminalSurfaceClose(closingWorktreeId, { kind: 'tab', tabId }, intentReason)
+        }
       }
       // Why only a user close: it is the explicit abandon. Other closes keep the drafts until their
-      // workspace is removed in OrcaVIP; drafts have no budget that retires them.
+      // workspace is removed in Orca; drafts have no budget that retires them.
       if (closeReason === 'user') {
         deleteNativeChatComposerDraftsForTab(tabId)
         dropNativeChatPendingAttachmentsForTab(tabId)

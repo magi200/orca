@@ -298,11 +298,10 @@ export function cancelBrowserPasskeyRequestsForPage(
   }
   flushPendingNoticeSync(browserPageId)
   const published = publishedByPageId.get(browserPageId)
-  if (
-    requestId !== undefined &&
-    (!published || published.renderer.id !== sender.id || published.requestId !== requestId)
-  ) {
-    return false
+  if (requestId !== undefined) {
+    if (!published || published.renderer.id !== sender.id || published.requestId !== requestId) {
+      return false
+    }
   }
   let cancelled = false
   let ownedBySender = published?.renderer.id === sender.id

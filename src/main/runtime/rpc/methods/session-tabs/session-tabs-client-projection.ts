@@ -14,7 +14,6 @@ function narrowSnapshotToAgentSessions(
 ): RuntimeMobileSessionTabsResult {
   const {
     retiredTerminalSurfaces: _retiredTerminals,
-    closedTerminalSurfaces: _closedTerminals,
     clientHostedPagesUnreconciled: _unreconciledPages,
     ...projected
   } = projectAgentSessionTabsSnapshot(snapshot)

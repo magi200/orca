@@ -4,12 +4,12 @@ import { useSyntheticPaneTitlePruning } from '../../titles/use-synthetic-pane-ti
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useAppStore } from '../../../../store/index'
 
-import { serializeTerminalLayout } from '@/lib/terminal/layout/terminal-layout-dom-serialization'
+import { serializeTerminalLayout } from '../terminal-layout-dom-serialization'
 import { mergeCapturedLeafState } from '../../snapshots/merge-captured-leaf-state'
 import {
   hasPendingPaneStart,
   resolveTerminalLayoutActiveLeafId
-} from '@/lib/terminal/layout/terminal-layout-active-leaf'
+} from '../ownership/terminal-layout-active-leaf'
 import { isRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
 
 import type { TerminalPaneStartupController } from '../../controller/use-terminal-pane-startup-actions'

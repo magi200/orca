@@ -12,7 +12,6 @@ import {
   resolveGrokSessionsDir
 } from '../../shared/agent-hook-listener/providers/grok/grok-session-paths'
 import { removeTree } from '../../shared/file-write/windows-transient-lock-removal'
-import { CODEX_DISABLE_PLUGINS_ARGS } from '../codex-cli/codex-read-only-app-server-args'
 import {
   findSourceControlAgentBinary,
   spawnSourceControlAgent
@@ -75,7 +74,6 @@ function agentArgs(agent: AvatarImageAgent, cwd: string, prompt: string): string
       '--ephemeral',
       '-s',
       'read-only',
-      ...CODEX_DISABLE_PLUGINS_ARGS,
       '-c',
       'model_reasoning_effort="low"',
       '-C',

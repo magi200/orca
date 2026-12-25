@@ -58,7 +58,7 @@ function unreachableConnector(): WslHostConnector & { stopCalls: number } {
 }
 
 // #49180: a host whose server can't be reached must never be stuck listed.
-describe('removing a WSL host whose server OrcaVIP cannot reach', () => {
+describe('removing a WSL host whose server Orca cannot reach', () => {
   let userDataPath: string
   beforeEach(() => {
     userDataPath = mkdtempSync(join(tmpdir(), 'orca-wsl-removal-'))
@@ -123,6 +123,16 @@ describe('removing a WSL host whose server OrcaVIP cannot reach', () => {
       reasonCode: 'serverIdentityReset'
     })
     expect(store).toEqual({ removed: [record.environmentId], pending: [] })
+  })
+
+  it('keeps an older sealed port refusal pending, as any unproven stop', async () => {
+    const connector = unreachableConnector()
+    connector.stopServer = async () => {
+      throw OrcadManagedIdentityError.foreignPort(6800, 'socket closed (4003)', true)
+    }
+    const removal = await removeWslHostServer(userDataPath, connector, record)
+    expect(removal.removed).toBe(false)
+    expect(store.pending).toEqual([record.environmentId])
   })
 
   it('forgets it without contacting the distro', async () => {

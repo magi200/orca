@@ -8,8 +8,7 @@ type QueueEntry = {
   reject: (error: Error) => void
 }
 
-type Kind = 'work' | 'refresh'
-const queues: Record<Kind, QueueEntry[]> = { work: [], refresh: [] }
+const queue: QueueEntry[] = []
 
 function githubOperationAbortError(): Error {
   const error = new Error('GitHub operation aborted')
@@ -17,7 +16,7 @@ function githubOperationAbortError(): Error {
   return error
 }
 
-export function acquire(signal?: AbortSignal, kind: Kind = 'work'): Promise<void> {
+export function acquire(signal?: AbortSignal): Promise<void> {
   if (signal?.aborted) {
     return Promise.reject(githubOperationAbortError())
   }
@@ -26,7 +25,6 @@ export function acquire(signal?: AbortSignal, kind: Kind = 'work'): Promise<void
     return Promise.resolve()
   }
   return new Promise((resolve, reject) => {
-    const queue = queues[kind]
     const entry: QueueEntry = {
       signal,
       reject,
@@ -49,12 +47,8 @@ export function acquire(signal?: AbortSignal, kind: Kind = 'work'): Promise<void
   })
 }
 
-export function hasSpareSlot(): boolean {
-  return running < MAX_CONCURRENT - 1
-}
-
 export function release(): void {
   running -= 1
-  const next = queues.work.shift() ?? queues.refresh.shift()
+  const next = queue.shift()
   next?.start()
 }

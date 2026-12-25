@@ -68,15 +68,13 @@ let selectionSignedInOver: { flowId: string; replacing: string | null } | null =
 
 /** Keeps agy's current login among the saved accounts, so adding another can't lose it; a host
  *  signed out has nothing to save. */
-async function saveCurrentAgyLogin(): Promise<boolean> {
+async function saveCurrentAgyLogin(): Promise<void> {
   const replacing = selectionSignedInOver?.replacing ?? undefined
   selectionSignedInOver = null
   try {
     await (await getAntigravityAccountService({ runtime: 'host' })).addCurrentAccount({ replacing })
-    return true
   } catch (error) {
     console.warn("[antigravity] agy's current login wasn't saved:", error)
-    return false
   }
 }
 
@@ -188,27 +186,25 @@ export const ANTIGRAVITY_ACCOUNT_METHODS = [
     name: 'accounts.antigravityChatSignInStart',
     ...notShared('accounts-admin'),
     params: paramsSchema.AntigravityChatSignInStartParams,
-    handler: async ({ intent, signInAgain }, ctx) => {
+    handler: async ({ intent }, ctx) => {
       const owner = signInOwner(ctx)
       // Adding an account replaces agy's login, so the one it has is saved first, without an email
       // when Google won't name it; a failed save refuses the sign-in rather than lose that login.
       const host = agySignInHost(ctx.runtime, intent)
       if (intent !== 'changeAccount') {
-        return chatSignIn.startAntigravityChatSignIn(host, owner, intent, signInAgain)
+        return chatSignIn.startAntigravityChatSignIn(host, owner, intent)
       }
       const accounts = await getAntigravityAccountService({ runtime: 'host' })
       let held = await accounts.listAccounts()
       const cur = held.currentAccount
-      const expired = Boolean(cur && antigravityLoginIsDead(cur))
-      if (cur && !expired) {
+      if (cur && !antigravityLoginIsDead(cur)) {
         held = await accounts.addCurrentAccount({ keepUnidentified: true })
       }
       const replacing =
         cur && held.activeAccountId && held.activeAccountId === held.selectedAccountId
           ? held.activeAccountId
           : null
-      const repeat = Boolean(signInAgain || expired)
-      const started = chatSignIn.startAntigravityChatSignIn(host, owner, intent, repeat)
+      const started = chatSignIn.startAntigravityChatSignIn(host, owner, intent)
       // A refused request throws above, and one that rejoins the running flow keeps its record.
       if (selectionSignedInOver?.flowId !== started.flowId) {
         selectionSignedInOver = { flowId: started.flowId, replacing }

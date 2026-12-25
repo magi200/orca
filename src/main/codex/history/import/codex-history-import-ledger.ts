@@ -4,7 +4,6 @@ import { dirname } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
 import { renameFileWithWindowsRetryAsync } from '../../../../shared/file-write/windows-retry-file-operations'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 /** One import folder's day folder (or `archived_sessions`) as last read; older ledgers' `waiting` is ignored. */
 export type ImportedFolder = {
@@ -39,18 +38,22 @@ function emptyLedger(): ImportLedger {
   return { version: 1, sources: {} }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function isImportedFolder(value: unknown): value is ImportedFolder {
-  return isPlainRecord(value) && (value.mtimeNs === undefined || typeof value.mtimeNs === 'string')
+  return isRecord(value) && (value.mtimeNs === undefined || typeof value.mtimeNs === 'string')
 }
 
 function isImportedSource(value: unknown): value is ImportedSource {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     typeof value.identity === 'string' &&
     (value.seeding === undefined || value.seeding === true) &&
     Array.isArray(value.handled) &&
     value.handled.every((name) => typeof name === 'string') &&
-    isPlainRecord(value.folders) &&
+    isRecord(value.folders) &&
     Object.values(value.folders).every(isImportedFolder)
   )
 }
@@ -84,7 +87,7 @@ async function loadImportLedger(path: string): Promise<ImportLedger> {
   }
   try {
     const parsed: unknown = JSON.parse(text)
-    if (!isPlainRecord(parsed) || parsed.version !== 1 || !isPlainRecord(parsed.sources)) {
+    if (!isRecord(parsed) || parsed.version !== 1 || !isRecord(parsed.sources)) {
       return { ...emptyLedger(), recovered: true }
     }
     const sources: Record<string, ImportedSource> = {}

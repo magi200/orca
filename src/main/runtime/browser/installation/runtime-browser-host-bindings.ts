@@ -1,50 +1,62 @@
 import type { AgentBrowserBridge } from '../../../browser/agent-browser/agent-browser-bridge'
 import type { BrowserBackend } from '../../../browser/browser-backend'
+import { RuntimeWorkspaceNavigation } from '../../workspaces/startup/runtime-workspace-navigation'
 
-/** The host's browser parts: the agent bridge, installed or loaded on first use, and the offscreen backend. */
-export class RuntimeBrowserHostBindings {
-  offscreenBackend: BrowserBackend | null = null
-  private bridge: AgentBrowserBridge | null = null
-  private bridgeLoader: (() => Promise<AgentBrowserBridge>) | null = null
-  private bridgeLoading: Promise<AgentBrowserBridge | null> | null = null
+export abstract class RuntimeBrowserHostBindings extends RuntimeWorkspaceNavigation {
+  private agentBrowserBridgeLoader: (() => Promise<AgentBrowserBridge>) | null = null
+  private agentBrowserBridgePromise: Promise<AgentBrowserBridge | null> | null = null
 
-  get agentBridge(): AgentBrowserBridge | null {
-    return this.bridge
+  // Why: browser profiles change in main's session registry, outside runtime methods.
+  notifyBrowserProfilesChanged(): void {
+    this.notifier?.browserProfilesChanged?.()
+    this.emitClientEvent({ type: 'browserProfilesChanged' })
   }
 
-  setAgentBridge(bridge: AgentBrowserBridge | null): void {
-    this.bridge = bridge
-    this.bridgeLoader = null
-    this.bridgeLoading = null
+  setAgentBrowserBridge(bridge: AgentBrowserBridge | null): void {
+    this.agentBrowserBridge = bridge
+    this.agentBrowserBridgeLoader = null
+    this.agentBrowserBridgePromise = null
   }
 
-  setAgentBridgeLoader(loader: (() => Promise<AgentBrowserBridge>) | null): void {
-    this.bridgeLoader = loader
-    this.bridgeLoading = null
+  setAgentBrowserBridgeLoader(loader: (() => Promise<AgentBrowserBridge>) | null): void {
+    this.agentBrowserBridgeLoader = loader
+    this.agentBrowserBridgePromise = null
   }
 
-  ensureAgentBridge(): Promise<AgentBrowserBridge | null> {
-    if (this.bridge) {
-      return Promise.resolve(this.bridge)
+  getAgentBrowserBridge(): AgentBrowserBridge | null {
+    return this.agentBrowserBridge
+  }
+
+  ensureAgentBrowserBridge(): Promise<AgentBrowserBridge | null> {
+    if (this.agentBrowserBridge) {
+      return Promise.resolve(this.agentBrowserBridge)
     }
-    const loader = this.bridgeLoader
+    const loader = this.agentBrowserBridgeLoader
     if (!loader) {
       return Promise.resolve(null)
     }
-    if (!this.bridgeLoading) {
+    if (!this.agentBrowserBridgePromise) {
       const pending = loader()
         .then((bridge) => {
-          this.bridge = bridge
+          this.agentBrowserBridge = bridge
           return bridge
         })
         .catch((error: unknown) => {
-          if (this.bridgeLoading === pending) {
-            this.bridgeLoading = null
+          if (this.agentBrowserBridgePromise === pending) {
+            this.agentBrowserBridgePromise = null
           }
           throw error
         })
-      this.bridgeLoading = pending
+      this.agentBrowserBridgePromise = pending
     }
-    return this.bridgeLoading
+    return this.agentBrowserBridgePromise
+  }
+
+  setOffscreenBrowserBackend(backend: BrowserBackend | null): void {
+    this.offscreenBrowserBackend = backend
+  }
+
+  getOffscreenBrowserBackend(): BrowserBackend | null {
+    return this.offscreenBrowserBackend
   }
 }

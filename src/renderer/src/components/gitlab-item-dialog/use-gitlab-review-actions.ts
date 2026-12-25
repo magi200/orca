@@ -5,17 +5,9 @@ import { toast } from 'sonner'
 import { getCommentBodySubmitState } from '@/lib/source-control/review/comments/comment-body-submit-state'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
-import type {
-  GitLabAssignableUser,
-  GitLabMRReviewersUpdateResult,
-  GitLabWorkItem
-} from '../../../../shared/gitlab/gitlab-types'
+import type { GitLabAssignableUser, GitLabWorkItem } from '../../../../shared/gitlab/gitlab-types'
 import { getGitLabContextLineOldNumber } from '../../../../shared/gitlab/mr-inline-comment-position'
-import {
-  dedupeGitLabUsers,
-  gitLabUserKey,
-  showGitLabMutationError
-} from './gitlab-item-dialog-parts'
+import { dedupeGitLabUsers, showGitLabMutationError } from './gitlab-item-dialog-parts'
 import type { GitLabDialogRepoSelector } from './gitlab-item-dialog-types'
 import type { GitLabItemDialogState } from './use-gitlab-item-dialog-state'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
@@ -52,7 +44,7 @@ export function useGitLabReviewActions(
     setReviewerOptionsLoading(true)
     const ownsResult = claimDetailsOwner()
     try {
-      // Opened by the user's reviewer-picker click, so it may start a stopped WSL distro.
+      // Opened by the user's reviewer-picker click, so it may start a stopped WSL distro (E9).
       const users = await gitLabApiFor(repoSelector).listAssignableUsers({
         ...repoSelector,
         wakeWslDistro: true
@@ -79,52 +71,32 @@ export function useGitLabReviewActions(
     setReviewerOptionsLoading
   ])
 
-  const handleChangeReviewer = useCallback(
-    async (reviewer: GitLabAssignableUser, requested: boolean): Promise<void> => {
+  const handleSetReviewers = useCallback(
+    async (nextReviewers: GitLabAssignableUser[]): Promise<void> => {
       if (!repoSelector || !item || !details || item.type !== 'mr') {
         return
       }
-      const target = {
-        ...repoSelector,
-        iid: item.number,
-        projectRef: details.item.projectRef ?? item.projectRef ?? null
+      const reviewerIds = nextReviewers
+        .map((reviewer) => reviewer.id)
+        .filter((id): id is number => typeof id === 'number')
+      if (reviewerIds.length !== nextReviewers.length) {
+        toast.error(
+          translate(
+            'auto.components.GitLabItemDialog.ceaf7c30c7',
+            'Reviewer id is unavailable for this GitLab user.'
+          )
+        )
+        return
       }
       setReviewerUpdating(true)
       const ownsResult = claimDetailsOwner()
       try {
-        // GitLab replaces the whole list, so start from who is on it now, not when the dialog opened.
-        const fresh = await gitLabApiFor(repoSelector).workItemDetails({ ...target, type: 'mr' })
-        if (!fresh?.reviewers) {
-          if (ownsResult()) {
-            toast.error(
-              translate(
-                'auto.components.GitLabItemDialog.gitlabActionFailed',
-                'GitLab action failed.'
-              )
-            )
-          }
-          return
-        }
-        const currentReviewers = dedupeGitLabUsers(fresh.reviewers)
-        const reviewerKey = gitLabUserKey(reviewer)
-        const others = currentReviewers.filter((row) => gitLabUserKey(row) !== reviewerKey)
-        const nextReviewers = requested ? [...others, reviewer] : others
-        const reviewerIds = nextReviewers.flatMap((row) => row.id ?? [])
-        if (reviewerIds.length !== nextReviewers.length) {
-          if (ownsResult()) {
-            toast.error(
-              translate(
-                'auto.components.GitLabItemDialog.ceaf7c30c7',
-                'Reviewer id is unavailable for this GitLab user.'
-              )
-            )
-          }
-          return
-        }
-        const alreadyDone = nextReviewers.length === currentReviewers.length
-        const result: GitLabMRReviewersUpdateResult = alreadyDone
-          ? { ok: true, reviewers: currentReviewers }
-          : await gitLabApiFor(repoSelector).updateMRReviewers({ ...target, reviewerIds })
+        const result = await gitLabApiFor(repoSelector).updateMRReviewers({
+          ...repoSelector,
+          iid: item.number,
+          reviewerIds,
+          projectRef: details.item.projectRef ?? item.projectRef ?? null
+        })
         if (!ownsResult()) {
           return
         }
@@ -259,8 +231,7 @@ export function useGitLabReviewActions(
           ...repoSelector,
           iid: item.number,
           discussionId: threadId,
-          resolved,
-          projectRef: item.projectRef
+          resolved
         })
         if (res.ok) {
           if (mountedRef.current) {
@@ -293,8 +264,8 @@ export function useGitLabReviewActions(
   )
 
   return {
-    handleChangeReviewer,
     handleResolveDiscussion,
+    handleSetReviewers,
     handleSubmitInlineComment,
     loadGitLabReviewerOptions
   }

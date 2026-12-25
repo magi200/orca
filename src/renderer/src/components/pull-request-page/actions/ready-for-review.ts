@@ -34,7 +34,7 @@ export async function markPullRequestReadyForReview(args: {
         GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY,
         GITHUB_MARK_PR_READY_UPDATE_REQUIRED_MESSAGE
       )
-      result = await callRuntimeRpc(
+      result = await callRuntimeRpc<typeof result>(
         args.mergeTarget,
         'github.markPRReadyForReview',
         {
