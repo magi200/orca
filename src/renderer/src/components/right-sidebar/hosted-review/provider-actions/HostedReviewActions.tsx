@@ -24,6 +24,7 @@ import {
   isGitHubPRStackMergeQueueRequired,
   resolveGitHubPRStackMergeDecision
 } from '../../../../../../shared/github/pull-requests/merge/pull-request-stack-merge'
+import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
 import { runWorktreeDelete } from '../../../sidebar/workspace-actions/deletion/delete-worktree-flow'
 import { getDeleteStateForWorktreeHost } from '../../../sidebar/workspace-actions/deletion/worktree-delete-state-host-match'
 import { presentGitLabMRMergeState } from './gitlab-mr-merge-state'
@@ -34,6 +35,7 @@ import {
   MergedReviewActions
 } from './HostedReviewStateActions'
 import { useHostedReviewActions, type HostedReviewActionInfo } from './use-hosted-review-actions'
+import type { HostedReviewActionState } from './use-hosted-review-action-state'
 import {
   RIGHT_SIDEBAR_MERGE_PRIMARY_BUTTON_CLASS,
   RIGHT_SIDEBAR_PRIMARY_BUTTON_LABEL_CLASS,
@@ -50,12 +52,14 @@ export default function HostedReviewActions({
   githubPR,
   repo,
   worktree,
+  actionState,
   onRefreshReview
 }: {
   review: HostedReviewActionInfo
   githubPR?: PRInfo | null
   repo: Repo
   worktree: Worktree
+  actionState: HostedReviewActionState
   onRefreshReview: () => Promise<void>
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -152,11 +156,8 @@ export default function HostedReviewActions({
     () => resolveGitHubPRMergeMethods(isGitLab ? null : (githubPR?.mergeMethodSettings ?? null)),
     [githubPR?.mergeMethodSettings, isGitLab]
   )
+  const { merging, readying, stateUpdating, actionError } = actionState
   const {
-    merging,
-    readying,
-    stateUpdating,
-    actionError,
     handleMerge,
     handleAutoMerge,
     handleMarkReadyForReview,
@@ -171,6 +172,7 @@ export default function HostedReviewActions({
     reviewLabel,
     defaultMergeMethod: mergeMethods.defaultMethod,
     autoMergeAction: mergePresentation.autoMergeAction,
+    actionState,
     onRefreshReview
   })
   const isUpdatingReviewState = stateUpdating !== null
@@ -360,11 +362,13 @@ export default function HostedReviewActions({
     // Why: a merge can report failure yet land; the reread then shows merged and the write's error must stay visible.
     return (
       <div className="flex flex-col items-start gap-1.5">
-        <MergedReviewActions
-          isMainWorktree={worktree.isMainWorktree}
-          isDeletingWorktree={isDeletingWorktree}
-          onDeleteWorktree={handleDeleteWorktree}
-        />
+        {belongsToOfficialOrca(worktree.path, worktree) ? null : (
+          <MergedReviewActions
+            isMainWorktree={worktree.isMainWorktree}
+            isDeletingWorktree={isDeletingWorktree}
+            onDeleteWorktree={handleDeleteWorktree}
+          />
+        )}
         <HostedReviewActionError message={actionError} />
       </div>
     )

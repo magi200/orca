@@ -76,7 +76,7 @@ export type OpenFile = {
   lastKnownDiskSignature?: string
   /** Blocks saves while a restored tab's filesystem authority is being replaced. */
   pendingOwnerMigration?: boolean
-  // Transient OrcaVIP move echo proof; survives atomic rekey, operationId supersedes prior verifications after re-move.
+  // Transient Orca move echo proof; survives atomic rekey, operationId supersedes prior verifications after re-move.
   pendingSelfMoveEcho?: { operationId: string; targetPath: string }
   /** Why: diff bodies are cached in EditorPanel; bump this on re-select so the panel refetches instead of reusing a stale snapshot. */
   diffContentReloadNonce?: number
@@ -104,7 +104,7 @@ export type OpenFile = {
 
 export type MarkdownViewMode = 'source' | 'rich' | 'preview'
 
-// Why: orthogonal to MarkdownViewMode; 'changes' renders diff-vs-HEAD in place of the editor without a separate tab. See reviews/changes-view-mode-plan.md.
+// Why: orthogonal to MarkdownViewMode; 'changes' renders diff-vs-HEAD in place of the editor without a separate tab.
 export type EditorViewMode = 'edit' | 'changes'
 
 /** Enough state to restore a tab via `openFile` after `closeFile`. */

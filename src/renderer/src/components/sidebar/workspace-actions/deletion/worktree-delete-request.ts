@@ -3,6 +3,7 @@ import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { PreservedBranchCleanup } from '../../../../../../shared/git/branches/preserved-branch-cleanup'
 import { normalizeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
 
 export type WorktreeBatchDeleteOptions = {
@@ -29,6 +30,14 @@ export type WorktreeDeleteWithToastOptions = {
   confirmedDiscards?: ConfirmedUnsavedDiscards
   /** Throws when the confirmed workspace is gone; runs before every destructive send. */
   assertBeforeDispatch?: () => void
+}
+
+/** False only on proof of a replacement: rows can gain an instance id after discovery or migration. */
+export function isSameWorktreeInstance(
+  current: string | undefined,
+  expected: string | undefined
+): boolean {
+  return !current || !expected || current === expected
 }
 
 export function toWorktreeDeleteIdentities(
@@ -65,7 +74,11 @@ export function resolveWorktreeBatchDeleteTargets(
     if (typeof request !== 'string' && (!target || target.instanceId !== request.instanceId)) {
       return null
     }
-    if (target && (options.includeMainWorktrees || !target.isMainWorktree)) {
+    if (
+      target &&
+      (options.includeMainWorktrees ||
+        (!target.isMainWorktree && !belongsToOfficialOrca(target.path, target)))
+    ) {
       targets.push(target)
     }
   }

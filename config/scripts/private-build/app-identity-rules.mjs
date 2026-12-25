@@ -164,11 +164,11 @@ export const RULES = [
     min: 3
   },
   {
-    name: 'projects folder in parts',
+    name: 'workspaces and projects folders in parts',
     files: /^src\//,
-    find: /'orca'(?=,\s*'projects\b)/g,
+    find: /'orca'(?=,\s*'(?:workspaces|projects)\b)/g,
     to: `'${slug}'`,
-    min: 1
+    min: 3
   },
   {
     name: 'default port',
@@ -190,8 +190,10 @@ export const EDITS = [
   at('profile/metadata.ts', APP_DATA, `'${slug}')`, 3),
   at('serve-bundle-coordination.ts', APP_DATA, `'${slug}')`),
   at('managed-wsl-codex-home-registry.ts', `segment === 'orca'`, `segment === '${slug}'`),
-  at('worktree-logic.ts', `'orca', 'workspaces'`, `'${slug}', 'workspaces'`),
   at('create-project-defaults.ts', `(trimmedHomeDir, 'orca')`, `(trimmedHomeDir, '${slug}')`),
+  at('create-project-defaults.ts', `[\\\\/]orca[\\\\/]projects$`, `[\\\\/]${slug}[\\\\/]projects$`),
+  at('appimage-extracted-root.ts', `['orca', 'appimage']`, `['${slug}', 'appimage']`),
+  at('onboarding-agent-surface-cohort.test.ts', `join(home, 'orca')`, `join(home, '${slug}')`, 3),
   at('orca-root-trace-read.ts', `['orca', `, `['${slug}', `),
   at('windows-update-install-directory.ts', `'orca.exe'`, `'${slug}.exe'`),
   at('native/windows-cli-launcher/src/main.rs', 'base.join("orca")', `base.join("${slug}")`),
@@ -385,6 +387,11 @@ export const OFFICIAL_FOLDER_EXCEPTIONS = [
     file: 'external-palette-watcher.ts',
     code: [`join(configHome, 'orca', 'theme.toml')`],
     reason: 'A theme the user writes by hand; it is only read, so both apps may show it.'
+  },
+  {
+    file: 'official-orca.ts',
+    code: [`const OFFICIAL_NAME = 'orca'`, `OFFICIAL_NAME, 'workspaces'`],
+    reason: "Tells official Orca's workspaces apart from this app's own, so they are left alone."
   },
   {
     file: 'settings-file-path.ts',

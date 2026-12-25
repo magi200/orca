@@ -55,7 +55,7 @@ export type OrcaProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'rec
 export type OrcaProfileAuthStatus = {
   activeProfileId: string
   configured: boolean
-  /** Configured OrcaVIP Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
+  /** Configured Orca Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
   signInOrigin?: string
   state: OrcaProfileAuthState
   persistence: OrcaCloudSessionPersistence
@@ -111,7 +111,7 @@ export type SwitchOrcaProfileArgs = {
   profileId: string
 }
 
-/** A committed switch or move always quits; relaunch-failed means the user must reopen OrcaVIP. */
+/** A committed switch or move always quits; relaunch-failed means the user must reopen Orca. */
 export type OrcaProfileAppExit = 'relaunching' | 'relaunch-failed'
 
 export type SwitchOrcaProfileResult = {
@@ -214,12 +214,19 @@ export type CreateCloudLinkedOrcaProfileResult =
       error: string
     }
 
-export type SignOutCurrentOrcaProfileResult = {
-  status: 'signed-out'
-  auth: OrcaProfileAuthStatus
-  activeProfileId: string
-  profiles: OrcaProfileSummary[]
+export type SignOutCurrentOrcaProfileArgs = {
+  /** Signs out only while this account is the linked one; any other account is left alone. */
+  expectedUserId: string
 }
+
+export type SignOutCurrentOrcaProfileResult =
+  | {
+      status: 'signed-out'
+      auth: OrcaProfileAuthStatus
+      activeProfileId: string
+      profiles: OrcaProfileSummary[]
+    }
+  | { status: 'account-changed'; auth: OrcaProfileAuthStatus }
 
 export type SelectOrcaProfileOrgArgs = {
   orgId: string

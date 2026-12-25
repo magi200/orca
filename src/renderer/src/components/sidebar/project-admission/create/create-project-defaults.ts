@@ -40,33 +40,7 @@ export function getDefaultCreateProjectParent(homeDir: string): string {
   if (!trimmedHomeDir) {
     return ''
   }
-  return joinCreateProjectPath(joinCreateProjectPath(trimmedHomeDir, 'orcavip'), 'projects')
-}
-
-export function getCreateProjectDefaultParentAutoFill({
-  step,
-  createParent,
-  activeRuntimeEnvironmentId,
-  defaultParent,
-  createStepAutoFilled
-}: {
-  step: string
-  createParent: string
-  activeRuntimeEnvironmentId: string | null | undefined
-  defaultParent?: string
-  createStepAutoFilled: boolean
-}): { parent: string } | null {
-  if (step !== 'create' || createStepAutoFilled || createParent) {
-    return null
-  }
-  if (activeRuntimeEnvironmentId?.trim()) {
-    return null
-  }
-  const parent = defaultParent ?? ''
-  if (!parent) {
-    return null
-  }
-  return { parent }
+  return joinCreateProjectPath(joinCreateProjectPath(trimmedHomeDir, 'orca'), 'projects')
 }
 
 export function formatCreateProjectParentSummary({
@@ -95,7 +69,7 @@ export function formatCreateProjectParentSummary({
     !isRemoteHost &&
     isHomeProjectsFallback(trimmedParent)
   ) {
-    return '~/orcavip/projects'
+    return '~/orca/projects'
   }
   return trimmedParent
 }

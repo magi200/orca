@@ -8,7 +8,10 @@ import {
   LOCAL_ENVIRONMENT
 } from '../../hosts/local-environment-selector'
 import { renderCommand } from '../recovery/orchestration-mutation-recovery'
-import { resolveOrchestrationCliExecutable } from '../recovery/orchestration-recovery-command'
+import {
+  forwardedWorkerStartServer,
+  resolveOrchestrationCliExecutable
+} from '../recovery/orchestration-recovery-command'
 import type { WorkerStartAgentReceipt } from './worker-start-agent-view'
 
 const RECEIPT_READ_TIMEOUT_MS = 5_000
@@ -36,27 +39,36 @@ export async function reconcileWorkerStartTimeout(
     return undefined
   }
   const request = data.orchestrationRequestId
-  const on = 'server' in data && typeof data.server === 'string' ? data.server : undefined
-  const response = await client
-    .call<OrchestrationMutationRequestShowResult>(
-      'orchestration.requestShow',
-      { request, ...(on ? { on } : {}) },
-      { timeoutMs: RECEIPT_READ_TIMEOUT_MS }
-    )
-    .catch(() => undefined)
+  const showRequest = (server: string | undefined) =>
+    client
+      .call<OrchestrationMutationRequestShowResult>(
+        'orchestration.requestShow',
+        { request, ...(server ? { on: server } : {}) },
+        { timeoutMs: RECEIPT_READ_TIMEOUT_MS }
+      )
+      .catch(() => undefined)
+  let on = 'server' in data && typeof data.server === 'string' ? data.server : undefined
+  let response = await showRequest(on)
+  const forwardedTo =
+    !on && response?.result.state === 'absent' ? forwardedWorkerStartServer(flags) : undefined
+  if (forwardedTo) {
+    on = forwardedTo
+    response = await showRequest(on)
+  }
   const record = response?.result
   if (!response || record?.requestId !== request || record.method !== 'orchestration.workerStart') {
     return undefined
   }
   const receipt = record.receipt
-  if (record.state === 'completed' && isWorkerStartReceipt(receipt)) {
+  // This Orca has not recorded a start only the server reports, so it cannot be kept open or listed here yet.
+  if (record.state === 'completed' && !forwardedTo && isWorkerStartReceipt(receipt)) {
     return { ...response, result: receipt }
   }
   const dispatchId = record.state === 'pending' ? acceptedDispatchId(receipt) : undefined
   if (!dispatchId) {
     return undefined
   }
-  // An --on start ran on the caller's OrcaVIP; an ambient ORCA_ENVIRONMENT must not reroute its query.
+  // An --on start ran on the caller's Orca; an ambient ORCA_ENVIRONMENT must not reroute its query.
   const target = flags.has('on')
     ? ['--environment', 'local']
     : client.environmentSelector
@@ -75,7 +87,7 @@ export async function reconcileWorkerStartTimeout(
   ]
   const connection = client.isRemote && !client.environmentSelector ? ' using the same pairing' : ''
   const step = `Run ${renderCommand(queryCommand)}${connection} to check this worker's launch.`
-  const message = `OrcaVIP accepted worker ${dispatchId}. Its launch outcome is still unconfirmed. ${step}`
+  const message = `Orca accepted worker ${dispatchId}. Its launch outcome is still unconfirmed. ${step}`
   const originalRecovery = 'recovery' in data ? data.recovery : undefined
   const recoveredData = {
     ...data,

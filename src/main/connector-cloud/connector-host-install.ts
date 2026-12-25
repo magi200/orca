@@ -8,9 +8,15 @@ import { ConnectorBotGoogle } from './connector-bot-google'
 import { getGoogleConnect, onGoogleAccountWritten } from '../google/google-connect-slot'
 import type { ConnectorRuntimeKind } from './connector-machine'
 import { connectorAccount, connectorAccountCloudCall } from './connector-token-mint'
-import { botAccessHost } from '../bots/bot-access-host'
-import { botAccessSeenFile, createBotAccessRequestWatch } from '../bots/bot-access-request-watch'
-import { notifyBotCouldNotFinish, runtimeBotOwnerNotice } from '../bots/bot-could-not-finish'
+import { botAccessHost } from '../bots/access/bot-access-host'
+import {
+  botAccessSeenFile,
+  createBotAccessRequestWatch
+} from '../bots/access/bot-access-request-watch'
+import {
+  notifyBotCouldNotFinish,
+  runtimeBotOwnerNotice
+} from '../bots/automations/bot-could-not-finish'
 import { WebhookHostService } from '../webhooks/webhook-host-service'
 import { installComposioUpkeep } from '../runtime/rpc/methods/bots-composio-upkeep'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
@@ -53,7 +59,7 @@ export type ConnectorHost = {
 
 /**
  * Sets the runtime's connector before any account hook can fire. Install even while signed out:
- * the connector is null only without OrcaVIP Cloud auth config, so a later sign-in needs no reinstall.
+ * the connector is null only without Orca Cloud auth config, so a later sign-in needs no reinstall.
  */
 export function installConnectorHost({
   runtime,
@@ -82,7 +88,7 @@ export function installConnectorHost({
   const botFolder = (botId: string): string | null => {
     const bot = store.getBots().find((entry) => entry.id === botId)
     const folder = store.getFolderWorkspaces().find((entry) => entry.id === bot?.folderWorkspaceId)
-    // Bot homes live under this host's ~/.orcavip/bots; a remote path is never written as a local one.
+    // Bot homes live under this host's ~/.orca/bots; a remote path is never written as a local one.
     return folder && !folder.connectionId ? folder.folderPath : null
   }
   const webhooks = new WebhookHostService({
@@ -132,7 +138,7 @@ export function installConnectorHost({
     })
   )
   const stops: (() => void)[] = []
-  // Only a host with OrcaVIP Cloud makes webhooks, as it alone hosts the connector.
+  // Only a host with Orca Cloud makes webhooks, as it alone hosts the connector.
   const connector = runtime.getConnectorCloud()
   const phoneAccess = createPhoneAccountAccess(runtime, kind, authConfig, userDataPath, account)
   runtime.phoneAccess = phoneAccess
@@ -189,7 +195,7 @@ export function installConnectorHost({
       }
     })
   )
-  // A team turning bots on or off, OrcaVIP Cloud answering again, or a sign-in: each is a real step for the
+  // A team turning bots on or off, Orca Cloud answering again, or a sign-in: each is a real step for the
   // pictures, so one that failed to send goes then.
   stops.push(onTeamFeatureBlockChanged(ORCA_CLOUD_TEAM_POLICY_FLAGS.bots, () => avatars.changed()))
   if (connector) {

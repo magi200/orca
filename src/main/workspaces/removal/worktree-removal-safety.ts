@@ -14,6 +14,8 @@ import { lstat, stat, readFile, realpath } from 'node:fs/promises'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type { GitWorktreeInfo } from '../../../shared/worktree/types'
 import { NESTED_WORKTREE_REMOVAL_PREFIX } from '../../../shared/worktree/removal/nested-removal'
+import { isSeparateFromOfficialOrca } from '../../../shared/orca-profiles/official-orca'
+import { hasOwnCreationRecord } from '../../../shared/worktree/visibility/own-creation-record'
 import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
 import {
   containsPath,
@@ -240,7 +242,7 @@ export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
     return true
   }
 
-  // Users can create ordinary Git worktrees under OrcaVIP's root; path shape alone does not prove ownership.
+  // Users can create ordinary Git worktrees under Orca's root; path shape alone does not prove ownership.
   return false
 }
 
@@ -257,6 +259,9 @@ function hasCurrentOrcaCreationProvenance(
 function hasLegacyOrcaCreationEvidence(
   meta: UnregisteredOrcaCleanupMeta | null | undefined
 ): boolean {
+  if (isSeparateFromOfficialOrca()) {
+    return hasOwnCreationRecord(meta)
+  }
   return Boolean(
     meta?.createdAt ||
     meta?.createdWithAgent ||

@@ -21,6 +21,7 @@ import { isResourceSessionActivationKey } from '../session-actions/resource-sess
 import { ChatRows } from './resource-usage-chat-row'
 import { firstRuntimePaneTitle } from '../workspace-attribution/resource-session-labels'
 import { useAppStore } from '@/store/index'
+import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ConnectorAvatar } from '@/components/ConnectorAvatar'
 import { readLiveRuntimePaneTitles } from '@/store/keyed-subscriptions/live-tab-title-store'
@@ -52,6 +53,11 @@ export function RuntimePaneTitlesProvider({
 
 const ROW_NAME_CLS = 'min-w-0 flex-1 truncate'
 
+function useLiveSessionTitle(tabId: string, fallback: string): string {
+  const baseline = React.useContext(RuntimePaneTitlesContext)[tabId]
+  return firstRuntimePaneTitle(useLiveRuntimePaneTitles(tabId, baseline)) || fallback
+}
+
 /** A label named by a live pane title; a title change re-renders just these labels. */
 function LiveTitleLabel({
   tabId,
@@ -60,9 +66,7 @@ function LiveTitleLabel({
   tabId: string
   fallback: string
 }): React.JSX.Element {
-  const baseline = React.useContext(RuntimePaneTitlesContext)[tabId]
-  const liveTitles = useLiveRuntimePaneTitles(tabId, baseline)
-  const label = firstRuntimePaneTitle(liveTitles) || fallback
+  const label = useLiveSessionTitle(tabId, fallback)
   return (
     <span className={ROW_NAME_CLS} title={label}>
       {label}
@@ -196,8 +200,8 @@ function LiveTitleKillButton({
   session: UnifiedSessionRow
   onKill: (session: UnifiedSessionRow) => void
 }): React.JSX.Element {
-  const liveTitle = firstRuntimePaneTitle(React.useContext(RuntimePaneTitlesContext)[tabId])
-  return <SessionKillButton name={liveTitle || session.label} session={session} onKill={onKill} />
+  const name = useLiveSessionTitle(tabId, session.label)
+  return <SessionKillButton name={name} session={session} onKill={onKill} />
 }
 
 function BrowserRow({
@@ -255,7 +259,11 @@ export const WorktreeRow = React.memo(function WorktreeRow({
     worktree.worktreeId === ORPHAN_WORKTREE_ID || worktree.repoId === UNATTRIBUTED_REPO_ID
   const isNavigable = !isSynthetic && !worktree.teammate
   // Why: Delete needs a sidebar worktree record; hidden for synthetic/SSH-only rows and the active worktree, but the row stays navigable.
-  const showWorktreeActions = !isSynthetic && storeRecord !== null && !isActive
+  const showWorktreeActions =
+    !isSynthetic &&
+    storeRecord !== null &&
+    !isActive &&
+    !belongsToOfficialOrca(storeRecord.path, storeRecord)
   const isMainWorktree = storeRecord?.isMainWorktree ?? false
   const rowLabel = storeRecord?.displayName?.trim() || worktree.worktreeName
 

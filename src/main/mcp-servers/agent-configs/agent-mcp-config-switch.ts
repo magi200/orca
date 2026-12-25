@@ -4,6 +4,7 @@ import {
   agentMcpConfigEntryDisabled,
   type AgentMcpConfigDialect
 } from '../../../shared/mcp/agent-mcp-config-entry'
+import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export type AgentMcpEntryState = {
   disabled: boolean
@@ -13,11 +14,8 @@ export type AgentMcpEntryState = {
   orcaOwned?: true
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
 /**
- * A raw entry's on/off switch and OrcaVIP bridge ownership. OpenCode 1 deep-merges its files, so a
+ * A raw entry's on/off switch and Orca bridge ownership. OpenCode 1 deep-merges its files, so a
  * later entry omitting its own switch or transport keeps the earlier file's.
  */
 export function agentMcpEntryState(
@@ -25,7 +23,7 @@ export function agentMcpEntryState(
   dialect: AgentMcpConfigDialect,
   listedOff = false
 ): AgentMcpEntryState {
-  const entry = isRecord(raw) ? raw : null
+  const entry = isPlainRecord(raw) ? raw : null
   const disabled = listedOff || (entry !== null && agentMcpConfigEntryDisabled(entry, dialect))
   const keepsEarlierSwitch =
     dialect === 'opencode-v1' &&

@@ -1,6 +1,8 @@
 import {
+  getRuntimePathBasename,
   normalizeRuntimePathForComparison,
-  relativePathInsideRoot
+  relativePathInsideRoot,
+  resolveRuntimePath
 } from '../../file-access/cross-platform-path'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
 import {
@@ -19,6 +21,11 @@ import {
 } from './visibility-sources'
 import { isLegacyRepoForExternalWorktreeVisibility } from './external-worktree-visibility'
 import { shouldShowWorktree } from './worktree-visibility-resolution'
+import { belongsToOfficialOrca, hasOwnCreationRecord } from './own-creation-record'
+import {
+  isInOfficialOrcaWorkspaces,
+  isSeparateFromOfficialOrca
+} from '../../orca-profiles/official-orca'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { OrcaWorkspaceLayout } from '../paths/orca-workspace-layout'
 import type { Repo } from '../../repository/repo-types'
@@ -55,7 +62,12 @@ export function buildKnownOrcaWorkspaceLayouts(
   appendWorkspaceLayouts(layouts, wslLayouts)
 
   const seen = new Set<string>()
+  const separate = isSeparateFromOfficialOrca()
   return layouts.filter((layout) => {
+    // Saved from when both apps shared that folder; what else lies in it is official Orca's.
+    if (separate && isInOfficialOrcaWorkspaces(layout.path)) {
+      return false
+    }
     const key = `${normalizeRuntimePathForComparison(layout.path)}:${layout.nestWorkspaces}`
     if (seen.has(key)) {
       return false
@@ -95,7 +107,7 @@ function buildWslWorkspaceLayouts(
   if (!linuxHome) {
     return []
   }
-  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orcavip/workspaces`
+  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orca/workspaces`
   const historicalModes = (settings.workspaceDirHistory ?? []).map(
     (layout) => layout.nestWorkspaces
   )
@@ -141,12 +153,20 @@ export function classifyWorktreeOwnership(args: {
     }
   }
 
+  if (belongsToOfficialOrca(args.worktree.path, args.meta)) {
+    return 'external'
+  }
+
   if (isUnderFlatOrUntrustedOrcaRoot(args.worktree.path, args.knownOrcaLayouts)) {
     return 'unknown-legacy'
   }
 
+  if (isUnderBlankWorkspaceDirRoot(args)) {
+    return 'unknown-legacy'
+  }
+
   if (canClassifyAsExternal(args.worktree.path, args.knownOrcaLayouts)) {
-    // An OrcaVIP-shaped path alone cannot prove creation; users can git worktree add there.
+    // An Orca-shaped path alone cannot prove creation; users can git worktree add there.
     return 'external'
   }
 
@@ -225,6 +245,9 @@ export function areRuntimePathsEqual(leftPath: string, rightPath: string): boole
 }
 
 export function hasStrongOrcaMetadata(meta: WorktreeMeta | undefined): boolean {
+  if (isSeparateFromOfficialOrca()) {
+    return hasOwnCreationRecord(meta)
+  }
   return Boolean(
     meta?.orcaCreatedAt ||
     meta?.orcaCreationWorkspaceLayout ||
@@ -251,6 +274,26 @@ function isUnderFlatOrUntrustedOrcaRoot(
     }
   }
   return false
+}
+
+/** A blank nested workspaceDir put worktrees in <repo>/<repoName>; hiding those as external reads as lost work (#23896). */
+function isUnderBlankWorkspaceDirRoot(args: {
+  repo: Pick<Repo, 'path'>
+  worktree: Pick<Worktree, 'path'>
+  settings: Pick<GlobalSettings, 'workspaceDirHistory'>
+}): boolean {
+  if (
+    !args.settings.workspaceDirHistory?.some(
+      (layout) => layout.path === '' && layout.nestWorkspaces
+    )
+  ) {
+    return false
+  }
+  const repoName = getRuntimePathBasename(args.repo.path).replace(/\.git$/, '')
+  return (
+    relativePathInsideRoot(resolveRuntimePath(args.repo.path, repoName), args.worktree.path) !==
+    null
+  )
 }
 
 function canClassifyAsExternal(

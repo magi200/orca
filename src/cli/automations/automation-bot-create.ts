@@ -47,7 +47,8 @@ const NOT_WITH_BOT_FLAGS = [
   'workspace-mode',
   'base-branch',
   'reuse-session',
-  'fresh-session'
+  'fresh-session',
+  'setup'
 ]
 
 const NOT_WITH_BOT_REFUSALS: Record<string, string> = {
@@ -152,7 +153,7 @@ function parseResultsTo(raw: string | undefined): AutomationBotResultsTo | undef
 }
 
 // A run started only by Slack, GitHub or Linear events answers in that event's thread unless told
-// otherwise, where the host's OrcaVIP Cloud can bind the thread.
+// otherwise, where the host's Orca Cloud can bind the thread.
 function defaultResultsTo(
   runsIn: AutomationBotRunsIn,
   on: readonly AutomationEventTrigger[] | undefined,

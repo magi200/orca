@@ -8,17 +8,16 @@ import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provi
 import { ANTIGRAVITY_AGY_CHAT_HOME_FOLDER } from './antigravity-agy-orca-home'
 import { ANTIGRAVITY_CHAT_HOME_FOLDER } from './antigravity-chat-home'
 import { linkAntigravityFolder } from './antigravity-chat-user-skills'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+import { hasErrorCode } from '../../shared/errors/errno-code'
 
 export const ANTIGRAVITY_PLUGIN_BIN_DIR = 'plugin_bin'
 const ORCA_FALLBACK_PLUGIN_BIN_DIR = 'agy-plugin-bin'
 const SWAP_BACKUP_PREFIX = `.${ANTIGRAVITY_PLUGIN_BIN_DIR}.`
 const SWAP_BACKUP_SUFFIX = '.old'
 
-const hasCode = (e: unknown, ...c: readonly string[]) =>
-  typeof e === 'object' && e !== null && 'code' in e && c.includes(String(e.code))
-
 const statSafe = <T>(p: Promise<T>): Promise<T | null> =>
-  p.catch((e: unknown) => (hasCode(e, 'ENOENT', 'ENOTDIR') ? null : Promise.reject(e)))
+  p.catch((e: unknown) => (isDefinitiveAbsence(e) ? null : Promise.reject(e)))
 
 export const isAntigravityPluginBinBackup = (name: string): boolean =>
   name.startsWith(SWAP_BACKUP_PREFIX) && name.endsWith(SWAP_BACKUP_SUFFIX)
@@ -29,7 +28,7 @@ function targetIsOutsideSlot(slotReal: string, targetReal: string, plat: NodeJS.
   return rel === '..' || rel.startsWith('../') || rel.startsWith('..\\') || isAbsolute(rel)
 }
 
-/** True when any shared `plugin_bin` folder (host canonical, OrcaVIP-owned homes, or OrcaVIP fallback)
+/** True when any shared `plugin_bin` folder (host canonical, Orca-owned homes, or Orca fallback)
  *  resolves to or inside `slotPluginBin`. Fails closed on unexpected realpath errors so cleanup
  *  still strips secrets and never deletes an unreadable alias. */
 export async function isCanonicalPluginBinAliasedInSlot(
@@ -80,7 +79,7 @@ export async function isCanonicalPluginBinAliasedInSlot(
   }
 }
 
-/** Shares canonical `plugin_bin` (or an OrcaVIP-owned fallback outside `agy-sessions` when canonical
+/** Shares canonical `plugin_bin` (or an Orca-owned fallback outside `agy-sessions` when canonical
  *  is absent) without creating a missing canonical home; swaps legacy slot copies atomically. */
 export async function linkAntigravitySlotPluginBin(input: {
   slotDir: string
@@ -96,7 +95,7 @@ export async function linkAntigravitySlotPluginBin(input: {
   if (!(await statSafe(fs.lstat(target)))) {
     // Non-recursive for canonical so a vanished canonical dir is never recreated behind MCP sharing.
     await fs.mkdir(target, { recursive: !useCanonical, mode: 0o700 }).catch((e: unknown) => {
-      if (!hasCode(e, 'EEXIST', 'ENOENT', 'ENOTDIR')) {
+      if (!hasErrorCode(e, 'EEXIST') && !isDefinitiveAbsence(e)) {
         throw e
       }
     })

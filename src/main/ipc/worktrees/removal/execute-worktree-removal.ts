@@ -27,8 +27,7 @@ import {
   cleanupStoredWorktreeCompanions
 } from '../../../runtime/workspaces/task-folder/project-worktree-companion-cleanup'
 import { resolveWorktreeRemovalHomeForHost } from '../../../workspaces/removal/worktree-removal-execution-host-route'
-import { getEffectiveHooksAsync } from '../../../workspace-hooks/hooks'
-import { getWorktreeSharedLinkPathsAsync } from '../../../git/worktrees/content-paths/worktree-shared-directories'
+import { readWorktreeRemovalConfig } from '../../../git/worktrees/content-paths/worktree-shared-directories'
 import { hasEffectiveArchiveScriptAsync } from '../../../workspace-hooks/archive-hook-config-lookup'
 import type {
   ArchiveHookOverride,
@@ -38,6 +37,7 @@ import { withWorktreeRemoveStageSpan } from '../../../observability/instrumentat
 import { cleanupUnusedWorktreePushTargetRemote, notifyWorktreesChanged } from '../worktree-remote'
 import { invalidateAuthorizedRootsCache } from './registered-worktree-roots-cache'
 import type { RemoveWorktreeArgs } from '../ipc-context-schemas'
+import { assertNotOfficialOrcaWorkspace } from '../../../../shared/worktree/visibility/own-creation-record'
 import type { WorktreeIpcContext } from '../worktree-ipc-context'
 import { rememberPreservedBranchCleanupTarget } from './preserved-branch-cleanup'
 import {
@@ -72,18 +72,19 @@ export async function executeWorktreeRemoval(
   assertWorktreeRemovalOnline(repo, worktreePath)
   const { mainWindow, store, runtime } = context
   assertLocalWorktreeRemovalServed(repo, repoId, removalHostId)
+  const removedMeta = resolveWorktreeRemovalMetadata(store, repoId, args.worktreeId, removalHostId)
+  assertNotOfficialOrcaWorkspace(worktreePath, removedMeta)
   const localWorktreeGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
   const hasLocalWorktreeGitOptions = Object.keys(localWorktreeGitOptions).length > 0
   // Resolve hooks and shared link paths before listing worktrees so no async I/O runs between listing and preflight.
-  const [hooks, preloadedLinkedPaths] = await Promise.all([
-    getEffectiveHooksAsync(repo),
-    getWorktreeSharedLinkPathsAsync(repo)
-  ])
+  const { hooks, linkedPaths, archiveOnlyInCheckout } = await readWorktreeRemovalConfig(
+    repo,
+    worktreePath
+  )
   const registeredWorktrees = await listGitWorktreesStrict(
     repo.path,
     hasLocalWorktreeGitOptions ? localWorktreeGitOptions : undefined
   )
-  const removedMeta = resolveWorktreeRemovalMetadata(store, repoId, args.worktreeId, removalHostId)
   const removedPushTarget = removedMeta?.pushTarget
   const registeredWorktree = await findRegisteredWorktreeReleasingDiedAddLock(
     repo.path,
@@ -274,6 +275,8 @@ export async function executeWorktreeRemoval(
         })
       }
     }
+  } else if (archiveOnlyInCheckout) {
+    archiveHookSkipped = { reason: 'checkout-only' }
   }
 
   const archiveHookOutcome = {
@@ -302,7 +305,7 @@ export async function executeWorktreeRemoval(
     deleteBranch,
     canReusePrelisted ? registeredWorktrees : undefined,
     archiveHookOutcome,
-    preloadedLinkedPaths,
+    archiveHookRan || archiveHookOverride ? undefined : linkedPaths,
     // A hook may rewrite the marker, so only a removal without one keeps the earlier pin.
     willCheckOrRunArchiveHook ? undefined : forcedProbe?.accepted
   )

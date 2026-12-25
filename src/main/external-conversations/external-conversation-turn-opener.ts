@@ -57,11 +57,11 @@ export async function readEndedChatTurnOpener(
   return rows ? endedChatTurnOpener(rows, turnId) : undefined
 }
 
-/** Mail a turn opens as its conversation's own ask, as OrcaVIP proved when it delivered it: reports to
+/** Mail a turn opens as its conversation's own ask, as Orca proved when it delivered it: reports to
  *  the Run the chat coordinates from workers its conversation's turns started, and answers to requests
  *  those turns sent other bots, the owner's answers to item questions those turns asked, and the runs
  *  of waits those turns made. Any other mail (another bot's own mail, other item mail, a worker an
- *  OrcaVIP-raised turn started) answers in OrcaVIP. */
+ *  Orca-raised turn started) answers in Orca. */
 export function isConversationReport(body: AgentJournalRenderItem['body']): boolean {
   if (body.kind !== 'message') {
     return false
@@ -75,7 +75,7 @@ export function isConversationReport(body: AgentJournalRenderItem['body']): bool
   }
   const notice = orchestrationMailNotice(body.from)
   const senders = body.from?.senders ?? []
-  // Only senders OrcaVIP proved; unknown lineage is any other chat's mail.
+  // Only senders Orca proved; unknown lineage is any other chat's mail.
   return Boolean(
     notice &&
     senders.length > 0 &&
@@ -169,12 +169,11 @@ export function stampedRequests(
     .flatMap((stamp) => [stamp.deliveryId, ...(stamp.carried ?? [])])
 }
 
-/** Whether a request of this Lark chat opened its session's running turn. */
-export function opensLarkRequest(
-  link: Pick<ExternalConversationLink, 'source' | 'externalId' | 'sessionId'>,
-  turnOpener: (sessionId: string) => AgentJournalRenderItem | null
+/** Whether `opener` is this conversation's own request, whose answer the reply outbox sends it. */
+export function opensRequest(
+  link: Pick<ExternalConversationLink, 'source' | 'externalId'>,
+  opener: AgentJournalRenderItem | null
 ): boolean {
-  const opener = link.source === 'lark' ? turnOpener(link.sessionId) : null
   return !!opener && stampedRequests(connectorReplyStampsOf(opener, [opener]), link).length > 0
 }
 

@@ -11,12 +11,12 @@ import {
 import type { Bot } from '../../shared/bot-types'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { botHomeRootOf, type BotHomeHost } from './bot-home-chat-name'
-import { botHomeOfChat } from './bot-conversation-acts-for'
+import { botHomeOfChat } from './access/bot-conversation-acts-for'
 import { botHome, botHomeActsFor, botHomeKey, type BotHomeOf } from '../../shared/bots/bot-home-of'
 import { botHomeLifecycle, type BotHomeHandover } from './bot-home-lifecycle'
 import type { ChatStatusLineHost } from './bot-chat-status-line'
-import { botStructuredHost, requireStructuredHost } from './bot-structured-host'
-export { requireStructuredHost } from './bot-structured-host'
+import { botStructuredHost, requireStructuredHost } from './hosts/bot-structured-host'
+export { requireStructuredHost } from './hosts/bot-structured-host'
 import {
   botMessageBody,
   deliver,
@@ -184,9 +184,9 @@ export function botChatSessions(deps: BotChatDependencies) {
   }
 
   /** Held through admission, so a reset cannot retire the Home between choosing and sending. Queues
-   *  behind a running turn. `from` is absent for a person; `bot-created` is OrcaVIP's own first turn;
+   *  behind a running turn. `from` is absent for a person; `bot-created` is Orca's own first turn;
    *  `card-answer` is an owner's click on a card, which the chat draws as nothing; `took-over` is
-   *  OrcaVIP's turn handing the bot a workspace.
+   *  Orca's turn handing the bot a workspace.
    *  Returns the Chat it went to, and the fingerprint of the body it sent, which a queued card keeps
    *  until it is edited. */
   const send = (

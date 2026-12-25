@@ -40,7 +40,7 @@ import type {
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnOutcome } from '../../shared/agent-status/lifecycle/agent-turn-outcome'
 import { watchBotTurnEnds } from './bot-run-turn-watch'
-import { turnFailed } from './bot-background-run'
+import { turnFailed } from './automations/bot-background-run'
 import { agentSessionFailureFact } from '../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../shared/agent-session/failures/agent-session-failure-words'
 import { structuredAgentSessionRefusalLine } from '../../shared/agent-session/requests/structured-agent-session-turn-failure'
@@ -442,7 +442,7 @@ it('a run whose turn was cut before recording an outcome ends interrupted, not u
     fence: 1
   })
   journal.accept('run', codexAcceptedSend('chat', codexEcho(0), echoes.sentVia('run')))
-  // As the host records a turn whose agent exited with OrcaVIP.
+  // As the host records a turn whose agent exited with Orca.
   journal.writeTurn('interrupted', undefined, agentJournalSubmissionKey('run'))
   const host = {
     subscribeTurnCompletions: () => () => {},
