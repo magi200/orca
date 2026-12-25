@@ -40,12 +40,13 @@ if (part === 'quiet') {
 
 if (part === 'install') {
   if (!(await offered())) {
-    await tap(port, 'Help')
+    // The gear at the bottom left opens a menu.
+    await tap(port, 'Settings')
     await new Promise((resolve) => setTimeout(resolve, 1000))
-    await picture('2-help')
+    await picture('2-menu')
     await tap(port, 'Check for Updates')
     await until('The offer after asking', offered, 60)
-    console.log('OK   Offered after Help > Check for Updates')
+    console.log('OK   Offered after Settings (the gear) > Check for Updates')
   }
   await until('The card', async () => (await card()).includes('Update'), 60)
   console.log('Card:', await card())
