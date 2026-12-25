@@ -76,7 +76,7 @@ describe('phone page served to browsers', () => {
   })
 
   // Raw requests: fetch would normalize the traversal away and inflate the body.
-  const get = (path: string, encoding = 'identity', host = 'pc.local:6868') =>
+  const get = (path: string, encoding = 'identity', host = 'pc.local:6768') =>
     new Promise<{ status: number; encoding: string | undefined; policy: string; body: Buffer }>(
       (resolve, reject) => {
         httpRequest(
@@ -121,12 +121,26 @@ describe('phone page served to browsers', () => {
     }
   })
 
+  it('keeps the address an icon already on a Home Screen opens', async () => {
+    const manifest: unknown = JSON.parse((await get('/mobile-web/app.webmanifest')).body.toString())
+    expect(manifest).toMatchObject({ id: '/mobile-web', start_url: '/mobile-web', scope: '/' })
+    expect((await get('/mobile-web')).status).toBe(200)
+  })
+
+  it('tells the page the same build id its manifest has', async () => {
+    const page = (await get('/mobile-web')).body.toString()
+    const manifest = (await get('/mobile-web/manifest.json')).body.toString()
+    const tagged = /<meta name="orca-build" content="([0-9a-f]{64})"/.exec(page)?.[1]
+    expect(tagged).toBeDefined()
+    expect(JSON.parse(manifest).buildId).toBe(tagged)
+  })
+
   it('lets the page run only its own scripts and reach only this computer', async () => {
     for (const path of ['/mobile-web', '/h/web/session/wt-1']) {
       const directives = (await get(path)).policy.split('; ')
       expect(directives).toContain("default-src 'none'")
       expect(directives).toContain("script-src 'self'")
-      expect(directives).toContain("connect-src 'self' ws://pc.local:6868 wss://pc.local:6868")
+      expect(directives).toContain("connect-src 'self' ws://pc.local:6768 wss://pc.local:6768")
       expect(directives).toContain("frame-ancestors 'none'")
     }
     const forged = await get('/mobile-web', 'identity', "x; script-src 'unsafe-inline'")

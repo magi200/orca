@@ -15,6 +15,7 @@ import {
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
+import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 
 type SkillFolder = readonly [link: readonly string[], target: readonly string[]]
 
@@ -153,23 +154,15 @@ async function linksTo(link: string, target: string, platform: NodeJS.Platform):
   return norm(linked) === norm(target)
 }
 
-function isMissing(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    'code' in error &&
-    (error.code === 'ENOENT' || error.code === 'ENOTDIR')
-  )
-}
-
 function ignoreMissing(error: unknown): undefined {
-  if (isMissing(error)) {
+  if (isDefinitiveAbsence(error)) {
     return undefined
   }
   throw error
 }
 
 /** agy reads user-wide rules from its home's GEMINI.md; a copy (Windows can't link a file without
- *  privileges) brings `~/.gemini/GEMINI.md` to chats on a home OrcaVIP owns. Never fails the launch. */
+ *  privileges) brings `~/.gemini/GEMINI.md` to chats on a home Orca owns. Never fails the launch. */
 export async function copyAntigravityUserRules(chatHome: string, userHome: string): Promise<void> {
   const rules = join(chatHome, 'GEMINI.md')
   const source = join(userHome, '.gemini', 'GEMINI.md')
@@ -183,7 +176,7 @@ export async function copyAntigravityUserRules(chatHome: string, userHome: strin
     await rm(temporary, { force: true }).catch(() => undefined)
     const sourceGone = await stat(source).then(
       () => false,
-      (cause: unknown) => isMissing(cause)
+      (cause: unknown) => isDefinitiveAbsence(cause)
     )
     if (sourceGone) {
       // Rules removed from `~/.gemini` stop applying here too.

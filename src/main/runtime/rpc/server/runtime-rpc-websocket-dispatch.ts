@@ -1,8 +1,7 @@
 import type { WebSocket } from 'ws'
 import { callerScopeOf, devicePrincipalOf } from './pairing/device-principal'
 import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
-import type { RpcContext, RpcRequest } from '../core'
-import type { DeviceEntry } from './pairing/device-entry'
+import type { RpcRequest } from '../core'
 import type { WebSocketTransport } from '../transports/websocket/ws-transport'
 import { RuntimeRpcShareDispatch } from './runtime-rpc-share-dispatch'
 import type { RpcBinarySender } from '../transports/rpc-binary-sender'
@@ -16,6 +15,7 @@ import {
   runtimeClientRelayCapabilities
 } from './runtime-client-relay-dispatch'
 import { WorktreeRemove } from '../../../../shared/rpc-contract/workspaces/worktree-params'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { routeOwnerDeviceViewRequest } from '../../../bots/team-share/teammate-peer-view-request'
 
 export class RuntimeRpcWebSocketDispatch extends RuntimeRpcShareDispatch {
@@ -50,7 +50,7 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcShareDispatch {
         }
       } catch (error) {
         // Ambiguous ownership must answer the phone instead of leaving it waiting.
-        return refuse('invalid_argument', error instanceof Error ? error.message : String(error))
+        return refuse('invalid_argument', errorMessage(error))
       }
     }
     // Phone workspace tags cannot choose routing; only this Mac's table does.
@@ -197,7 +197,7 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcShareDispatch {
       return
     }
     request = admitted.request
-    const raw = admitted.rawMessage
+    let raw = admitted.rawMessage
     // Use authenticated scope for dispatcher permissions, never request scope.
     const transport = authenticatedSocket?.transport
     const callerScope = callerScopeOf(
@@ -222,6 +222,16 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcShareDispatch {
       if (this.webLoginServers.refuses(device, request)) {
         const why = 'This server is not offered in the web app.'
         return reply(JSON.stringify(this.buildError(request.id, 'forbidden', why)))
+      }
+      const allowed = this.webLoginServers.phoneUpdateCall(device, request)
+      if (!allowed) {
+        const refusal = 'remote_update_manual_required'
+        return reply(JSON.stringify(this.buildError(request.id, refusal, refusal)))
+      }
+      if (allowed !== request) {
+        request = allowed
+        // A relayed call goes on as its text, so that loses what was named too.
+        raw = JSON.stringify(request)
       }
       const localRequest = this.relayMobileRequest(
         request,
@@ -275,12 +285,5 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcShareDispatch {
       },
       this.pairedDeviceContext(device, authenticatedSocket, ws)
     )
-  }
-
-  // Pairing lives above this class in the server chain; RuntimeRpcMobilePairing provides it.
-  protected delegatedPhoneServerOffers(
-    _device: DeviceEntry
-  ): RpcContext['delegatedPhoneServerOffers'] {
-    return undefined
   }
 }

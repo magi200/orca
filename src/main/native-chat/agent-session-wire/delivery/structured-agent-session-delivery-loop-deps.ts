@@ -12,7 +12,7 @@ import type { StructuredAgentSessionAdapter } from '../providers/structured-agen
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 import type { StructuredAgentSessionObservedWork } from '../observations/structured-agent-session-observed-work'
-import type { JournalWorkReader } from '../../agent-session-journal/journal-work-read'
+import type { JournalWorkReader } from '../../agent-session-journal/current-work/journal-work-read'
 import type { StructuredAgentSessionRanRecorder } from '../options/structured-agent-session-ran-options'
 import type { StructuredAgentSessionTurnContext } from '../structured-agent-session-turn-context'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
@@ -105,7 +105,7 @@ export type StructuredAgentSessionDeliveryLoopDeps = {
 export type LaunchToolsRefresh = 'due' | 'not-due' | 'pending'
 
 /**
- * `launchTools.outdated` (no I/O) says OrcaVIP wrote some tools a chat may use since its child launched;
+ * `launchTools.outdated` (no I/O) says Orca wrote some tools a chat may use since its child launched;
  * only `changed` says they are this chat's, so an edit to tools it doesn't get never restarts it.
  * Owed work is read once, and only when a refresh could follow.
  */

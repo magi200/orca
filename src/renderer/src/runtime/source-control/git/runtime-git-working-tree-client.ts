@@ -5,7 +5,6 @@ import {
 import { resolveLocalWorktreePath, type RuntimeGitContext } from './runtime-git-client-context'
 import type { ConflictResolution } from '../../../../../shared/source-control/listing/source-control-entry-actions'
 import type {
-  BulkDiscardReply,
   BulkDiscardResult,
   DiscardStagedResult
 } from '../../../../../shared/source-control/listing/source-control-discard-all-sequence'
@@ -62,7 +61,7 @@ export async function resolveRuntimeGitConflict(
       throw new Error(
         translate(
           'auto.runtime.runtimeGitWorkingTreeClient.resolveConflictNeedsNewerHost',
-          'Resolving conflicts needs a newer OrcaVIP on this host. Update OrcaVIP on that host.'
+          'Resolving conflicts needs a newer Orca on this host. Update Orca on that host.'
         )
       )
     }
@@ -172,7 +171,7 @@ export async function discardStagedRuntimeGitPaths(
           filePaths: [],
           stagedPaths
         })
-      : await callRuntimeRpc<BulkDiscardReply>(
+      : await callRuntimeRpc(
           target,
           'git.bulkDiscard',
           { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePaths: [], stagedPaths },
@@ -182,7 +181,7 @@ export async function discardStagedRuntimeGitPaths(
     throw new Error(
       translate(
         'auto.runtime.runtimeGitWorkingTreeClient.discardStagedNeedsNewerHost',
-        'Safe staged discard needs a newer OrcaVIP on this host. Update OrcaVIP, or use Unstage and review the changes before discarding.'
+        'Safe staged discard needs a newer Orca on this host. Update Orca, or use Unstage and review the changes before discarding.'
       )
     )
   }
@@ -201,7 +200,7 @@ export async function bulkDiscardRuntimeGitPaths(
           filePaths,
           connectionId: context.connectionId
         })
-      : await callRuntimeRpc<BulkDiscardReply>(
+      : await callRuntimeRpc(
           target,
           'git.bulkDiscard',
           { worktree: toRuntimeWorktreeSelector(context.worktreeId), filePaths },
@@ -245,7 +244,7 @@ export async function getRuntimeGitRemoteFileUrl(
       connectionId: context.connectionId
     })
   }
-  return callRuntimeRpc<string | null>(
+  return callRuntimeRpc(
     target,
     'git.remoteFileUrl',
     {
@@ -272,7 +271,7 @@ export async function getRuntimeGitRemoteCommitUrl(
       connectionId: context.connectionId
     })
   }
-  return callRuntimeRpc<string | null>(
+  return callRuntimeRpc(
     target,
     'git.remoteCommitUrl',
     { worktree: toRuntimeWorktreeSelector(context.worktreeId), sha: args.sha, wakeWslDistro: true },

@@ -11,9 +11,12 @@ import { pinFixtureLanguage, waitForFixtureLanguage } from '../skill-fixture-lan
 import { BrowserAction } from '../../feature-wall/setup/browser/FeatureWallBrowserAction'
 import { BundledSkillInstallStatus } from './BundledSkillInstallStatus'
 import { BundledSkillReplaceHint } from './BundledSkillReplaceHint'
-import { bundledSkillSetupAttentionMessage } from './bundled-skill-setup-result-copy'
+import { bundledSkillSetupAttentionMessage } from '@/lib/skills/presentation/bundled-skill-setup-result-copy'
 import { summarizeBundledSkillOutcomes } from '../../../../../shared/skills/bundled/bundled-skill-summary'
-import { skillBackupLocation, type SkillBackupHost } from '../freshness/skill-backup-location'
+import {
+  skillBackupLocation,
+  type SkillBackupHost
+} from '@/lib/skills/presentation/skill-backup-location'
 
 const HOME = '/home/dev'
 const REMOTE: SkillBackupHost = { kind: 'remote', name: 'build-box' }
@@ -79,7 +82,7 @@ function replaceButtonFixture(host: SkillBackupHost) {
         >
           <Button type="button" variant="outline" size="sm">
             <Download className="size-3.5" />
-            Replace with OrcaVIP’s
+            Replace with Orca’s
           </Button>
         </BundledSkillReplaceHint>
       </div>
@@ -186,7 +189,7 @@ function attentionLineFixture(language: BuiltInUiLanguage = 'en') {
   })
 }
 
-/** Settings' line for a copy OrcaVIP won't replace (a former skill name). */
+/** Settings' line for a copy Orca won't replace (a former skill name). */
 export const attentionLine = attentionLineFixture()
 /** The longest locales beside Retry at the Settings row width. */
 export const attentionLineGerman = attentionLineFixture('de')

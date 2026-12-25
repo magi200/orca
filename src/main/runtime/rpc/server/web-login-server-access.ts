@@ -8,6 +8,12 @@ import type { DeviceEntry } from './pairing/device-entry'
 /** Marks the device rows a web sign-in made, so a pairing QR on screen never reuses or replaces one. */
 export const WEB_LOGIN_DEVICE_CREATOR = 'web-login'
 
+const UPDATE_STARTS: ReadonlySet<string> = new Set([
+  'updater.check',
+  'updater.download',
+  'updater.install'
+])
+
 type RelayHosts = NonNullable<RpcContext['mobileRelayHosts']> &
   Pick<MobileRelayHostCatalog, 'relayReady'>
 
@@ -27,16 +33,45 @@ export class WebLoginServerAccess {
 
   /** A browser's row, a key it moved to, or a device it paired in turn. */
   isWebDevice(device: DeviceEntry): boolean {
+    return this.originOf(device) === 'web-login'
+  }
+
+  manualUpdateOnly(device: DeviceEntry): boolean {
+    return device.scope === 'mobile' && this.originOf(device) === null
+  }
+
+  /**
+   * The update call a phone may make, or null. It must come from a web sign-in here, or from a code
+   * made here at a paired computer's request, and only ever asks for the newest release: what it names is dropped.
+   */
+  phoneUpdateCall(device: DeviceEntry, request: RpcRequest): RpcRequest | null {
+    if (!UPDATE_STARTS.has(request.method)) {
+      return request
+    }
+    if (this.manualUpdateOnly(device)) {
+      return null
+    }
+    return request.method === 'updater.check' ? { ...request, params: {} } : request
+  }
+
+  private originOf(device: DeviceEntry): 'web-login' | 'paired-computer' | null {
     const seen = new Set<string>()
     for (let row: DeviceEntry | null = device; row && !seen.has(row.deviceId);) {
       if (row.createdByDeviceId === WEB_LOGIN_DEVICE_CREATOR) {
-        return true
+        return 'web-login'
+      }
+      if (row.scope === 'runtime') {
+        return 'paired-computer'
+      }
+      if (row.parentDeviceId !== undefined) {
+        // Relayed in by a paired computer, which passes on every phone of its own, also one that scanned a code.
+        return null
       }
       seen.add(row.deviceId)
-      const from: string | undefined = row.forkedFrom ?? row.parentDeviceId ?? row.createdByDeviceId
+      const from: string | undefined = row.forkedFrom ?? row.createdByDeviceId
       row = from === undefined ? null : this.getDevice(from)
     }
-    return false
+    return null
   }
 
   /** Whether the call names a server, in any of the ways a phone may, that this device may not reach. */

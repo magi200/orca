@@ -13,13 +13,14 @@ import {
 } from '../../../../../shared/mobile-web-bundle/manifest-contract'
 import {
   MOBILE_WEB_BROWSER_MANIFEST_PATH,
-  MOBILE_WEB_BROWSER_PATH
+  MOBILE_WEB_BROWSER_PATH,
+  MOBILE_WEB_BUILD_META
 } from '../../../../../shared/mobile-web-bundle/mobile-web-browser-path'
 import { loadBrowserAppBundle } from '../../methods/mobile-delivery/browser-app-bundle'
 import type { BundledMobileWebBundle } from '../../methods/mobile-delivery/bundled-mobile-web-bundle'
 import { MOBILE_WEB_APP_ICONS_BASE64 } from './mobile-web-app-icons'
 
-const APP_NAME = 'OrcaVIP'
+const APP_NAME = 'My Orca'
 const APP_BACKGROUND = '#0a0a0a'
 const APP_MANIFEST_PATH = `${MOBILE_WEB_BROWSER_PATH}/app.webmanifest`
 const ICON_PATHS = new Map([
@@ -29,6 +30,7 @@ const ICON_PATHS = new Map([
 // The page writes its route into the address bar, so a reload asks for it by that route.
 const PAGE_ROUTE_PREFIX = '/h/'
 
+// iOS reads this once, as the icon is added, so `id`, `start_url` and `scope` must never change.
 // start_url names no pairing, so neither the icon nor a synced bookmark carries a credential.
 const APP_MANIFEST = JSON.stringify({
   id: MOBILE_WEB_BROWSER_PATH,
@@ -142,7 +144,13 @@ async function answer(
     )
     response.setHeader('X-Frame-Options', 'DENY')
     response.setHeader('Referrer-Policy', 'no-referrer')
-    end(request, response, 200, 'text/html; charset=utf-8', installableEntry(html))
+    end(
+      request,
+      response,
+      200,
+      'text/html; charset=utf-8',
+      installableEntry(html, bundle.manifest.buildId)
+    )
     return true
   }
   if (pathname === MOBILE_WEB_BROWSER_MANIFEST_PATH) {
@@ -167,10 +175,11 @@ async function answer(
   return true
 }
 
-function installableEntry(html: string): string {
+function installableEntry(html: string, buildId: string): string {
+  const build = `<meta name="${MOBILE_WEB_BUILD_META}" content="${buildId}" />`
   return html
     .replace(/(<meta name="viewport" content=")[^"]*/, `$1${VIEWPORT}`)
-    .replace('</head>', `${HEAD_TAGS}\n</head>`)
+    .replace('</head>', `${HEAD_TAGS}\n${build}\n</head>`)
 }
 
 function end(

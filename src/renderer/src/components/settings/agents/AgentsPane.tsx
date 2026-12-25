@@ -116,6 +116,13 @@ export function AgentsPane({
           updateSettings={updateSettings}
           hostScope={hostScope}
         />
+        {!isPairedWebClientWindow() ? (
+          <CodexTerminalServerIsolationSetting
+            settings={settings}
+            updateSettings={updateSettings}
+            hostScope={hostScope}
+          />
+        ) : null}
         {showDeleteAgentHistory && !isPairedWebClientWindow() ? (
           <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
         ) : null}
@@ -141,13 +148,7 @@ export function AgentsPane({
           hostScope={hostScope}
         />
         {!isPairedWebClientWindow() ? (
-          <>
-            <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
-            <CodexTerminalServerIsolationSetting
-              settings={settings}
-              updateSettings={updateSettings}
-            />
-          </>
+          <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
         <AgentGeneratedTabTitlesSetting settings={settings} updateSettings={updateSettings} />
         {!isPairedWebClientWindow() ? (
@@ -307,7 +308,7 @@ export function AgentCliUpdateCheckSetting({
       t('agentCliUpdate.policy', 'Your team manages updates')
     )
   ) : mode === 'off' ? (
-    t('agentCliUpdate.offHelp', 'OrcaVIP won’t check for CLI updates')
+    t('agentCliUpdate.offHelp', 'Orca won’t check for CLI updates')
   ) : mode === 'auto' && !paired ? (
     t('agentCliUpdate.automaticHelp', 'Update supported CLIs between sessions')
   ) : (

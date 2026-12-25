@@ -1,4 +1,4 @@
-/** Stores mail to a bot with OrcaVIP's record of the request beside it, after the checks pass. */
+/** Stores mail to a bot with Orca's record of the request beside it, after the checks pass. */
 
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import { loadGroupMember } from '../../../../../bots/bot-group-runtime-registry'
@@ -11,15 +11,16 @@ import {
 } from '../../../../../bots/bot-held-chat-request'
 import { admitInNewChat, sessionAddress } from './bot-request-conversation'
 import { ownerChatCard } from './bot-request-owner-card'
-import { botRequestPayload, type BotRequestRecord } from '../../../../../bots/bot-request-view'
-import { requestAskersOf } from '../../../../../bots/bot-request-askers-of'
+import { botRequestPayload } from '../../../../../bots/requests/bot-request-view'
+import type { BotRequestRecord } from '../../../../../bots/requests/bot-request-view'
+import { requestAskersOf } from '../../../../../bots/access/bot-request-askers-of'
 import type { BotRequestAdmission } from '../../../../orchestration/db/bot-requests/bot-request-store'
 import {
   BOT_REQUEST_TYPE_REFUSAL,
   botNotFound,
   botRequestRefusal,
   isBotRequestPurpose
-} from '../../../../../bots/bot-request-policy'
+} from '../../../../../bots/requests/bot-request-policy'
 import { generateId } from '../../../../orchestration/db/generated-id'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { RunRow } from '../../../../orchestration/db/orchestration-records'
@@ -42,7 +43,7 @@ import { resolveBareOrchestrationRecipient } from './recipient-routing'
 import { sessionCallerOf } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { handoffMailbox } from '../../../../orchestration/dock/worker-dock-delegations'
 import { statusNoteInstead } from './bot-status-note'
-import { groupRequestChat } from './bot-group-request-chat'
+import { assertOwnGroupSeat, groupRequestChat } from './bot-group-request-chat'
 import type { SendBotRequestArgs, SendParamsInput } from './bot-request-send-args'
 
 /** Mail that reaches a bot, by any address, is held to who the sending turn is for; null for other mail. */
@@ -73,10 +74,9 @@ export async function sendToBot(
   }
   const receiving = mail.newChat ? { ...found, newChat: true } : found
   const callerSessionId = sessionCallerOf(context.orchestrationCaller)?.sessionId
-  if (mail.to.includes('bot-group-member-') && !isBotGroupMemberSession(callerSessionId)) {
-    throw new Error(
-      'Group bot sessions accept peer requests only from current members of their own group.'
-    )
+  await loadGroupMember(runtime, receiving.chat)
+  if (mail.to.includes('bot-group-member-')) {
+    assertOwnGroupSeat(runtime, callerSessionId, receiving)
   }
   const acting = await readActingSender(runtime, db, callerSessionId, mail, receiving)
   if (!acting) {
@@ -123,6 +123,7 @@ async function admitBotRequestMail(
   const inGroup = isBotGroupMemberSession(acting.sessionId)
   /** Checked now and again just before storing, after every wait, against the bot as it is then. */
   const check = (landsInOtherChat: boolean) => {
+    assertOwnGroupSeat(runtime, acting.worker ? null : acting.sessionId, receiving)
     const bot = runtime.bots.list().find((entry) => entry.id === receiving.bot.id)
     const refusal = bot
       ? botRequestRefusal({
@@ -215,7 +216,7 @@ async function admitBotRequestMail(
   if (blocked) {
     return blockedReceipt(blocked).receipt
   }
-  // The whole payload is OrcaVIP's, so the receiving bot never reads the sender's own fields as these.
+  // The whole payload is Orca's, so the receiving bot never reads the sender's own fields as these.
   const questionLinked =
     record.fromBotId !== null &&
     record.fromBotId === record.toBotId &&

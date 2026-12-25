@@ -16,7 +16,6 @@ import {
   type CodexChildToolCall
 } from './codex-child-work-translation'
 import { readRecord } from '../../app-server/codex-item-field-readers'
-import '../items/codex-structured-item-translation'
 import { readCodexThreadItem } from '../items/codex-thread-item-identity'
 import {
   codexThreadWaitsOnUser,
@@ -293,7 +292,7 @@ export class CodexChildWorkEvidence {
       ...(facts.totalTokens !== undefined ? { totalTokens: facts.totalTokens } : {}),
       ...(lastMessage ? { lastMessage } : {}),
       ...(spawner && spawner !== this.primaryThreadId ? { ownerId: spawner } : {}),
-      // `turn/interrupt` reaches a child thread's turn on every Codex OrcaVIP runs.
+      // `turn/interrupt` reaches a child thread's turn on every Codex Orca runs.
       stoppable: true
     }
   }

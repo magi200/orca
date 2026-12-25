@@ -4,6 +4,7 @@ import { RemoteServerUpdaterStatusError } from '../../../../../src/shared/remote
 import type { RpcClientContextValue } from '../../../transport/connection/rpc-client-context-contract'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { parseExecutionHostId } from '../../../../../src/shared/execution-host/execution-host'
+import { errorMessage } from '../../../../../src/shared/errors/error-message'
 import { scopeRpcClientToExecutionHost } from '../../../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { translate } from '../../../i18n/mobile-i18n'
 import { hostUpdaterFailureText } from './host-orca-update-failure-copy'
@@ -23,7 +24,7 @@ const SAME_TICK_MS = 250
 // A server the computer reaches is updated through the computer's connection, so its key names both.
 const SERVER_KEY_SEPARATOR = '\u0000'
 
-/** The store key for the computer's own OrcaVIP, or for a server the computer reaches. */
+/** The store key for the computer's own Orca, or for a server the computer reaches. */
 export function hostOrcaUpdateKey(hostId: string, server?: RuntimeExecutionHostId): string {
   return server ? `${hostId}${SERVER_KEY_SEPARATOR}${server}` : hostId
 }
@@ -38,7 +39,7 @@ export function hostOrcaUpdateTarget(key: string): {
   return { hostId, server: parsed?.kind === 'runtime' ? parsed.id : null }
 }
 
-/** Whether a key belongs to this paired computer: its own OrcaVIP or one of its servers. */
+/** Whether a key belongs to this paired computer: its own Orca or one of its servers. */
 export function hostOrcaUpdateKeyOwnedBy(key: string, hostId: string): boolean {
   return hostOrcaUpdateTarget(key).hostId === hostId
 }
@@ -70,9 +71,16 @@ export async function readSnapshot(
 export function stageTransport(
   connections: RpcClientContextValue,
   hostId: string,
-  alive: () => boolean
+  alive: () => boolean,
+  onInstallRefused?: () => void
 ): RemoteServerUpdateStageTransport {
-  const client = () => connectedClient(connections, hostId)
+  const client = () => {
+    // Ownership can end during the final runtime read just before install.
+    if (!alive()) {
+      throw new Error('host_removed')
+    }
+    return connectedClient(connections, hostId)
+  }
   let last: { snapshot: RemoteServerUpdaterSnapshot; at: number } | null = null
   return {
     getRuntimeStatus: async (_id, timeoutMs, options) => {
@@ -92,8 +100,13 @@ export function stageTransport(
     check: async (_id, options) =>
       updaterCheck.interpret(await updaterCheck.request(client(), options)),
     download: async () => updaterDownload.interpret(await updaterDownload.request(client())),
-    install: async (_id, options) =>
-      updaterInstall.interpret(await updaterInstall.request(client(), options ?? {})),
+    install: async (_id, options) => {
+      const result = await updaterInstall.request(client(), options ?? {})
+      if (result.ok === false) {
+        onInstallRefused?.()
+      }
+      return updaterInstall.interpret(result)
+    },
     // A removed computer ends the stage at its next tick instead of polling out its deadline.
     wait: (milliseconds) =>
       new Promise((resolve, reject) =>
@@ -103,8 +116,6 @@ export function stageTransport(
     describeError: (error) =>
       error instanceof RemoteServerUpdaterStatusError
         ? hostUpdaterFailureText(error.status, translate)
-        : error instanceof Error
-          ? error.message
-          : String(error)
+        : errorMessage(error)
   }
 }

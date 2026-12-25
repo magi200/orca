@@ -17,15 +17,15 @@ fn main() {
         return;
     }
 
-    // Set by config/scripts/build-windows-cli-launcher.mjs from package.json, so
+    // Set by config/scripts/native-build/windows/build-windows-cli-launcher.mjs from package.json, so
     // the launcher always reports the release it shipped in.
     let version = env::var("ORCA_LAUNCHER_VERSION")
         .expect("ORCA_LAUNCHER_VERSION must be set; build through build-windows-cli-launcher.mjs");
     let (major, minor, patch) = numeric_version_parts(&version);
 
     let mut resource = winresource::WindowsResource::new();
-    resource.set("ProductName", "OrcaVIP");
-    resource.set("FileDescription", "OrcaVIP CLI Launcher");
+    resource.set("ProductName", "Orca");
+    resource.set("FileDescription", "Orca CLI Launcher");
     resource.set("CompanyName", "Stably AI");
     resource.set(
         "LegalCopyright",

@@ -32,7 +32,7 @@ function setupFakeCheckout(dir, checkoutLabel) {
   mkdirSync(path.join(dir, 'out', 'cli'), { recursive: true })
   writeFileSync(
     path.join(dir, 'out', 'cli', 'index.js'),
-    `process.stdout.write(JSON.stringify({ checkout: ${JSON.stringify(checkoutLabel)}, argv: process.argv.slice(2), profile: process.env.ORCAVIP_USER_DATA_PATH, cliCommand: process.env.ORCA_CLI_COMMAND, devInvocation: process.env.ORCA_DEV_CLI_INVOCATION }))`
+    `process.stdout.write(JSON.stringify({ checkout: ${JSON.stringify(checkoutLabel)}, argv: process.argv.slice(2), profile: process.env.ORCA_USER_DATA_PATH, cliCommand: process.env.ORCA_CLI_COMMAND, devInvocation: process.env.ORCA_DEV_CLI_INVOCATION }))`
   )
   return path.join(dir, launcherFile)
 }
@@ -86,7 +86,7 @@ describe.skipIf(process.platform === 'win32')(
             PATH: basePath,
             HOME: path.join(root, 'home'),
             ORCA_CLI_COMMAND: sessionCli,
-            ORCAVIP_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+            ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
             ORCA_DEV_USER_DATA_PATH: profile,
             ORCA_APP_EXECUTABLE: path.join(root, 'Electron')
           },
@@ -121,7 +121,7 @@ describe.skipIf(process.platform === 'win32')(
           PATH: basePath,
           HOME: path.join(root, 'home'),
           ORCA_CLI_COMMAND: sessionCli,
-          ORCAVIP_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+          ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
           ORCA_APP_EXECUTABLE: path.join(root, 'Electron')
         },
         encoding: 'utf8'
@@ -147,7 +147,7 @@ describe.skipIf(process.platform === 'win32')(
             HOME: path.join(root, 'home'),
             ORCA_CLI_COMMAND: sessionCli,
             ORCA_DEV_PROFILE: 'shared',
-            ORCAVIP_USER_DATA_PATH: path.join(root, 'real-app-profile')
+            ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile')
           },
           encoding: 'utf8'
         }
@@ -168,12 +168,12 @@ describe.skipIf(process.platform === 'win32')(
         {
           name: 'stale-wrapper-shim',
           content: (profileDir) =>
-            `#!/usr/bin/env bash\nexport ORCAVIP_USER_DATA_PATH=${JSON.stringify(profileDir)}\nexport ORCA_DEV_CLI_INVOCATION=1\nexport ORCA_APP_EXECUTABLE=${JSON.stringify(path.join(checkoutA, 'Electron'))}\nexport ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nexec node ${JSON.stringify(checkoutACli)} "$@"\n`
+            `#!/usr/bin/env bash\nexport ORCA_USER_DATA_PATH=${JSON.stringify(profileDir)}\nexport ORCA_DEV_CLI_INVOCATION=1\nexport ORCA_APP_EXECUTABLE=${JSON.stringify(path.join(checkoutA, 'Electron'))}\nexport ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nexec node ${JSON.stringify(checkoutACli)} "$@"\n`
         },
         {
           name: 'stale-dev-launcher-shim',
           content: (profileDir) =>
-            `#!/usr/bin/env bash\nset -euo pipefail\nELECTRON='${nodeExecutable.replaceAll("'", `'"'"'`)}'\nCLI='${checkoutACli.replaceAll("'", `'"'"'`)}'\nexport ORCAVIP_USER_DATA_PATH='${profileDir.replaceAll("'", `'"'"'`)}'\nif [ -z "\${ORCA_APP_EXECUTABLE:-}" ]; then\n  export ORCA_APP_EXECUTABLE="$ELECTRON"\n  export ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nfi\nexport ORCA_NODE_OPTIONS="\${NODE_OPTIONS-}"\nexport ORCA_NODE_REPL_EXTERNAL_MODULE="\${NODE_REPL_EXTERNAL_MODULE-}"\nunset NODE_OPTIONS\nunset NODE_REPL_EXTERNAL_MODULE\nELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"\n`
+            `#!/usr/bin/env bash\nset -euo pipefail\nELECTRON='${nodeExecutable.replaceAll("'", `'"'"'`)}'\nCLI='${checkoutACli.replaceAll("'", `'"'"'`)}'\nexport ORCA_USER_DATA_PATH='${profileDir.replaceAll("'", `'"'"'`)}'\nif [ -z "\${ORCA_APP_EXECUTABLE:-}" ]; then\n  export ORCA_APP_EXECUTABLE="$ELECTRON"\n  export ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT=1\nfi\nexport ORCA_NODE_OPTIONS="\${NODE_OPTIONS-}"\nexport ORCA_NODE_REPL_EXTERNAL_MODULE="\${NODE_REPL_EXTERNAL_MODULE-}"\nunset NODE_OPTIONS\nunset NODE_REPL_EXTERNAL_MODULE\nELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"\n`
         }
       ]
 
@@ -189,7 +189,7 @@ describe.skipIf(process.platform === 'win32')(
             PATH: basePath,
             HOME: path.join(root, 'home'),
             ORCA_CLI_COMMAND: sessionCli,
-            ORCAVIP_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+            ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
             ORCA_DEV_USER_DATA_PATH: staleProfile,
             ORCA_APP_EXECUTABLE: path.join(checkoutB, 'Electron')
           },
@@ -231,7 +231,7 @@ describe.skipIf(process.platform === 'win32')(
           PATH: basePath,
           HOME: path.join(root, 'home'),
           ORCA_CLI_COMMAND: sessionCli,
-          ORCAVIP_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+          ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
           ORCA_DEV_USER_DATA_PATH: trickyProfile,
           ORCA_APP_EXECUTABLE: path.join(checkoutA, 'Electron')
         },
@@ -270,7 +270,7 @@ describe.skipIf(process.platform === 'win32')(
           PATH: basePath,
           HOME: path.join(root, 'home'),
           ORCA_CLI_COMMAND: sessionCli,
-          ORCAVIP_USER_DATA_PATH: path.join(root, 'real-app-profile'),
+          ORCA_USER_DATA_PATH: path.join(root, 'real-app-profile'),
           ORCA_DEV_USER_DATA_PATH: profileP,
           ORCA_APP_EXECUTABLE: path.join(checkoutA, 'Electron')
         },

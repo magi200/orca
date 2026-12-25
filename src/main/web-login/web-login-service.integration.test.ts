@@ -354,3 +354,37 @@ it('takes back a device made on a PC that was unticked meanwhile, and names a PC
   expect((await site.service.view()).leftoversOn).toEqual(['Second PC'])
   expect((await site.service.view()).sessions[0]?.computers).toEqual([])
 })
+
+it('keeps the alert choices of a device for its own cookie and key alone', async () => {
+  const site = await startSite()
+  const [first, second] = [await site.enter(), await site.enter()]
+  const alerts = { onlyWhenDesktopAway: true, onlyWhenAgentNeedsInput: true }
+  const save = (deviceToken: string, headers: Record<string, string>) =>
+    site.post('/web-login/alerts', { deviceToken, alerts }, headers).then(({ status }) => status)
+  const choicesOf = async ({ cookie }: { cookie: string }) =>
+    z
+      .object({ alerts: z.unknown() })
+      .parse(stateOf(await site.send('GET', '/web-login/state', { cookie }))).alerts
+  const fresh = { onlyWhenDesktopAway: false, onlyWhenAgentNeedsInput: false }
+
+  for (const path of ['alerts', 'push-test', 'viewing']) {
+    const body = { deviceToken: second.deviceToken, alerts, paneKey: 'x', sentAt: 1 }
+    const { cookie } = first
+    expect((await site.post(`/web-login/${path}`, body)).status).toBe(401)
+    expect((await site.post(`/web-login/${path}`, body, { cookie })).status).toBe(401)
+    expect(
+      (
+        await site.post(
+          `/web-login/${path}`,
+          { ...body, deviceToken: first.deviceToken },
+          { cookie, origin: 'https://evil.example' }
+        )
+      ).status
+    ).toBe(403)
+  }
+  expect(await choicesOf(first)).toEqual(fresh)
+
+  expect(await save(first.deviceToken, { cookie: first.cookie })).toBe(200)
+  expect(await choicesOf(first)).toEqual(alerts)
+  expect(await choicesOf(second)).toEqual(fresh)
+})

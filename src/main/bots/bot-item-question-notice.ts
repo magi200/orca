@@ -7,7 +7,7 @@ import { formatBotItemNumber, type BotItem } from '../../shared/bots/bot-items'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import type { RuntimeMobileNotificationController } from '../runtime/push/notifications/runtime-mobile-notification-controller'
-import type { BotOwnerNoticeDeps } from './bot-could-not-finish'
+import type { BotOwnerNoticeDeps } from './automations/bot-could-not-finish'
 import type { BotItemsRemote } from './bot-items-ops'
 import type { BotItemEventRecord } from './bot-items-schema'
 import { botOwnerNoticeText } from './bot-owner-notice-copy'
@@ -23,7 +23,8 @@ export function notifyBotItemQuestion(
   bot: Bot | undefined,
   item: BotItem,
   write: readonly BotItemEventRecord[],
-  actsForAccounts: readonly string[] | null = null
+  actsForAccounts: readonly string[] | null = null,
+  askedBySessionId?: string
 ): void {
   const asked = askingMove(write)
   if (!asked) {
@@ -44,7 +45,8 @@ export function notifyBotItemQuestion(
     body: [`${formatBotItemNumber(item.number)} ${item.title}`, line].filter(Boolean).join(' · '),
     worktreeId: folderWorkspaceKey(bot.folderWorkspaceId),
     paneKey: botItemPaneKey(item.uid),
-    botId: bot.id
+    botId: bot.id,
+    ...(askedBySessionId ? { raisedBySessionId: askedBySessionId } : {})
   })
 }
 

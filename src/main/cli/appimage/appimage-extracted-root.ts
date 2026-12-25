@@ -43,7 +43,7 @@ export {
   type AppImageExtractRunner
 }
 
-const CACHE_DIR_SEGMENTS = ['orcavip', 'appimage'] as const
+const CACHE_DIR_SEGMENTS = ['orca', 'appimage'] as const
 const EXTRACT_OUTPUT_DIR = 'squashfs-root'
 const MAX_GENERATION_ATTEMPTS = 2
 const EXTRACTION_STAGING_PREFIX = '.extract-'
@@ -246,7 +246,7 @@ async function extractAppImageGeneration(
   descriptor: AppImageDescriptor
 ): Promise<boolean> {
   const namespacePath = dirname(root.rootPath)
-  await mkdir(namespacePath, { recursive: true })
+  await mkdir(namespacePath, { recursive: true, mode: 0o700 })
   const stagingPath = await mkdtemp(join(namespacePath, EXTRACTION_STAGING_PREFIX))
   const stopTracking = trackAppImageExtraction(stagingPath)
   try {

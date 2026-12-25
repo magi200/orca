@@ -15,7 +15,7 @@ import {
   SLACK_CONFIG_REFRESH_TOKEN_PREFIX,
   slackConfigTokenKind
 } from '../../../../../shared/connector-bot-slack-contract'
-import { ConnectorPageBrowserPicker } from '../ConnectorPageBrowserPicker'
+import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPicker'
 
 export type SlackBrowserHandoff = (
   opening: Promise<boolean>,
@@ -254,7 +254,7 @@ export function SlackConfigTokenForm({
           <p className="text-sm text-muted-foreground">
             {t(
               'bots.slack.token.kept',
-              'OrcaVIP Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
+              'Orca Cloud keeps this token encrypted so your next bots in this workspace can reuse it.'
             )}
           </p>
         </>

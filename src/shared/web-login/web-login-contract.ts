@@ -5,6 +5,9 @@ export const WEB_LOGIN_SIGN_IN_PATH = `${WEB_LOGIN_PATH}/sign-in`
 export const WEB_LOGIN_SIGN_OUT_PATH = `${WEB_LOGIN_PATH}/sign-out`
 export const WEB_LOGIN_LINK_COMPUTER_PATH = `${WEB_LOGIN_PATH}/link-computer`
 export const WEB_LOGIN_PUSH_PATH = `${WEB_LOGIN_PATH}/push`
+export const WEB_LOGIN_PUSH_TEST_PATH = `${WEB_LOGIN_PATH}/push-test`
+export const WEB_LOGIN_ALERTS_PATH = `${WEB_LOGIN_PATH}/alerts`
+export const WEB_LOGIN_VIEWING_PATH = `${WEB_LOGIN_PATH}/viewing`
 /** The other PC's socket, carried by this one: `/web-login/pc/<environment id>`. */
 export const WEB_LOGIN_COMPUTER_SOCKET_PREFIX = `${WEB_LOGIN_PATH}/pc/`
 export const WEB_LOGIN_SERVICE_WORKER_PATH = '/mobile-web/sw.js'
@@ -15,6 +18,19 @@ export const WEB_LOGIN_MAX_PASSWORD_CHARS = 256
 /** Where a visitor's real address comes from; only the named front is ever believed. */
 export const WEB_LOGIN_FRONTS = ['none', 'cloudflare', 'proxy-protocol'] as const
 export type WebLoginFront = (typeof WEB_LOGIN_FRONTS)[number]
+
+/** Which alerts one signed-in device wants; the phone app's own two choices. */
+export type WebAlertChoices = { onlyWhenDesktopAway: boolean; onlyWhenAgentNeedsInput: boolean }
+/** Unlike the phone app, a web device hears of everything until its owner narrows it. */
+export const DEFAULT_WEB_ALERT_CHOICES: WebAlertChoices = {
+  onlyWhenDesktopAway: false,
+  onlyWhenAgentNeedsInput: false
+}
+
+/** How long the PC trusts that a chat is on screen without hearing of it again. */
+export const WEB_VIEWING_LEASE_MS = 45_000
+/** How often a visible chat is told again; short, so an alert held for it is settled soon. */
+export const WEB_VIEWING_RENEWAL_MS = 10_000
 
 export type WebLoginComputer = { id: string; name: string; linked: boolean }
 
@@ -27,6 +43,7 @@ export type WebLoginPublicState = {
     computers: WebLoginComputer[]
     vapidPublicKey: string
     pushOn: boolean
+    alerts: WebAlertChoices
   } | null
 }
 
@@ -42,7 +59,15 @@ export type WebLoginSignInRequest = {
 export type WebLoginErrorCode = 'invalid' | 'wait' | 'busy' | 'signed-out' | 'unreachable'
 export type WebLoginGrant = { deviceToken: string; publicKeyB64: string }
 
-export type WebPushSubscriptionInput = { endpoint: string; p256dh: string; auth: string }
+export type WebPushSubscriptionInput = {
+  endpoint: string
+  p256dh: string
+  auth: string
+  /** The app's language, which a service worker has no way to read. */
+  language?: string
+}
+/** `gone`: the push service dropped this browser's subscription. */
+export type WebPushTestResult = 'sent' | 'off' | 'gone' | 'wait' | 'failed'
 
 /** What a tap on a notification opens. Travels encrypted to the browser, never in a request URL. */
 export type WebPushTarget = {
@@ -53,8 +78,11 @@ export type WebPushTarget = {
   executionHost?: string
 }
 export type WebPushMessage = {
-  kind: 'needs-input' | 'finished' | 'other'
+  kind: 'needs-input' | 'finished' | 'other' | 'test'
+  /** The bot or project; absent when that PC did not say. */
+  placeName?: string
   computerName: string
+  language?: string
   target: WebPushTarget
 }
 

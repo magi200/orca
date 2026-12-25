@@ -6,6 +6,7 @@ import type {
   BrowserExtensionListResult,
   InstalledBrowserExtension
 } from '../../../shared/browser/extensions/browser-extension-types'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { browserSessionRegistry } from '../sessions/profiles/browser-session-registry'
 import { openBrowserExtensionOptionsPage } from './tabs-and-windows/browser-extension-options-page'
 import { getBrowserExtensionInstallStore } from './installation/browser-extension-install-store'
@@ -75,7 +76,7 @@ async function settle(action: () => Promise<void>): Promise<BrowserExtensionActi
     await action()
     return { ok: true }
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    return { ok: false, error: errorMessage(error) }
   }
 }
 
@@ -154,7 +155,7 @@ async function clearBrowserExtensionDataEverywhere(extensionId: string): Promise
   )
 }
 
-/** Removes the extension from every profile (OrcaVIP installs once, enables per profile), data included. */
+/** Removes the extension from every profile (Orca installs once, enables per profile), data included. */
 export function removeBrowserExtension(extensionId: string): Promise<BrowserExtensionActionResult> {
   // Why the lock: an update committing mid-removal would reinstall the extension.
   return settle(() =>
@@ -227,7 +228,7 @@ export function reloadUnpackedBrowserExtension(
   )
 }
 
-/** Developer "Load unpacked…": loaded from OrcaVIP's copy, enabled for the profile it was added from. */
+/** Developer "Load unpacked…": loaded from Orca's copy, enabled for the profile it was added from. */
 export function addUnpackedBrowserExtension(
   browserProfileId: string,
   directory: string

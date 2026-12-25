@@ -30,8 +30,10 @@ import { uncoverApp } from '../launch-cover'
 import { OrcaQueryProvider } from '../phone-app/orca-query-provider'
 import { RpcClientProvider } from '../phone-app/client-context'
 import { ScreenStack, type ScreenKind } from '../screen-stack'
+import { NewBuildNotice } from '../new-build-notice'
 import { SessionKeeper } from '../session-keeper'
 import { browserStorage } from '../stand-ins/async-storage'
+import { ComputerUpdateKeeper } from '../updates/computer-update-keeper'
 
 const KINDS: Record<string, ScreenKind> = {
   'mobile-onboarding': 'sheet',
@@ -54,11 +56,13 @@ export default function BrowserRootLayout() {
                 <Navigator>
                   <ScreenStack depth={1} animated kindOf={kindOf} />
                 </Navigator>
+                <NewBuildNotice />
               </SideSafeArea>
             </SideRailProvider>
           </BrowserSafeArea>
           <LaunchPlaceRestore stored={storedLaunchPlace} />
           <SessionKeeper />
+          <ComputerUpdateKeeper />
           <LaunchScreen />
         </PageClientCtx.Provider>
       </OrcaQueryProvider>

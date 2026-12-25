@@ -1,58 +1,32 @@
 // The sign-in's web addresses. Before a sign-in only the public page files and `state` answer.
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http'
-import { z } from 'zod'
 import {
+  WEB_LOGIN_ALERTS_PATH,
   WEB_LOGIN_LINK_COMPUTER_PATH,
-  WEB_LOGIN_MAX_PASSWORD_CHARS,
   WEB_LOGIN_PUSH_PATH,
+  WEB_LOGIN_PUSH_TEST_PATH,
   WEB_LOGIN_SERVICE_WORKER_PATH,
   WEB_LOGIN_SIGN_IN_PATH,
   WEB_LOGIN_SIGN_OUT_PATH,
   WEB_LOGIN_STATE_PATH,
+  WEB_LOGIN_VIEWING_PATH,
   type WebLoginComputer,
   type WebLoginErrorCode,
   type WebLoginGrant,
-  type WebLoginPublicState
+  type WebLoginPublicState,
+  type WebPushTestResult
 } from '../../shared/web-login/web-login-contract'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { WebLoginAttemptLimiter } from './web-login-attempt-limiter'
 import { KNOWN_BROWSER_COOKIE, readCookie, SESSION_COOKIE, setCookies } from './web-login-cookies'
 import { PasswordCheckBusyError, verifyPassword } from './web-login-password'
-import { isPushServiceEndpoint } from './push/web-push-sender'
 import { WEB_PUSH_SERVICE_WORKER } from './push/web-push-service-worker'
+import { Alerts, LinkComputer, Proof, Push, SignIn, Viewing } from './web-login-request-schemas'
 import { openSealedMessage, type OpenedMessage } from './web-login-sealed-message'
 import { mintSecret, openSecret, type WebLoginSession, type WebLoginStore } from './web-login-store'
 import { matchTotpStep } from './web-login-totp'
 
 const MAX_BODY_BYTES = 16 * 1024
-
-const SignIn = lazyZodSchema(() =>
-  z.object({
-    name: z.string().max(200),
-    password: z.string().max(WEB_LOGIN_MAX_PASSWORD_CHARS),
-    code: z.string().max(20),
-    deviceName: z.string().max(200)
-  })
-)
-const proof = () => ({ deviceToken: z.string().min(1).max(200) })
-const Proof = lazyZodSchema(() => z.object(proof()))
-const LinkComputer = lazyZodSchema(() =>
-  z.object({ ...proof(), computer: z.string().min(1).max(200) })
-)
-const Push = lazyZodSchema(() =>
-  z.object({
-    ...proof(),
-    subscription: z
-      .object({
-        endpoint: z.string().max(2_000).refine(isPushServiceEndpoint),
-        // An uncompressed P-256 point and 16 random bytes, in base64url.
-        p256dh: z.string().regex(/^B[\w-]{86}$/),
-        auth: z.string().regex(/^[\w-]{22}$/)
-      })
-      .nullable()
-  })
-)
 
 export type WebLoginApiOptions = {
   store: WebLoginStore
@@ -68,6 +42,8 @@ export type WebLoginApiOptions = {
   computersFor: (session: WebLoginSession) => Promise<WebLoginComputer[]>
   linkComputer: (session: WebLoginSession, computer: string) => Promise<WebLoginGrant>
   setPush: (session: WebLoginSession, push: WebLoginSession['push']) => void
+  testPush: (session: WebLoginSession) => Promise<WebPushTestResult>
+  setViewing: (session: WebLoginSession, paneKey: string | null, sentAt: number) => void
   signOut: (session: WebLoginSession) => void
 }
 
@@ -129,7 +105,8 @@ export class WebLoginApi {
             computerName: this.options.computerName,
             computers: await this.options.computersFor(session),
             vapidPublicKey: this.options.vapidPublicKey(),
-            pushOn: session.push !== null
+            pushOn: session.push !== null,
+            alerts: session.alerts
           }
         : null
     }
@@ -194,6 +171,23 @@ export class WebLoginApi {
       } else {
         refuse(response, 502, 'unreachable')
       }
+      return
+    }
+    if (path === WEB_LOGIN_PUSH_TEST_PATH) {
+      json(response, 200, message.reply({ result: await this.options.testPush(session) }))
+      return
+    }
+    const viewing = path === WEB_LOGIN_VIEWING_PATH ? Viewing.safeParse(message.value) : null
+    if (viewing?.success) {
+      this.options.setViewing(session, viewing.data.paneKey, viewing.data.sentAt)
+      json(response, 200, message.reply({ ok: true }))
+      return
+    }
+    const alerts = path === WEB_LOGIN_ALERTS_PATH ? Alerts.safeParse(message.value) : null
+    if (alerts?.success) {
+      this.options.store.patchSession(session.id, { alerts: alerts.data.alerts })
+      await this.options.store.saved()
+      json(response, 200, message.reply({ ok: true }))
       return
     }
     const push = path === WEB_LOGIN_PUSH_PATH ? Push.safeParse(message.value) : null

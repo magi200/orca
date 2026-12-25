@@ -1,4 +1,4 @@
-// One poll client against a fake OrcaVIP Cloud, with a fresh profile folder and fake timers per test.
+// One poll client against a fake Orca Cloud, with a fresh profile folder and fake timers per test.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,10 +19,6 @@ export const settle = async (ms = 0): Promise<void> => {
   for (let step = 0; step < 50; step++) {
     await vi.advanceTimersByTimeAsync(ms / 50)
   }
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 /** Call once per test file, at its top. */

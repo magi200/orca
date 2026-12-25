@@ -144,7 +144,7 @@ function scheduleWslLinuxPathCanonicalization(
   )
 }
 
-// A background probe must not start a stopped distro (E9); a user act for it passes the gate.
+// A background probe must not start a stopped distro; a user act for it passes the gate.
 async function runCanonicalizeExec(distro: string, args: string[]): Promise<string> {
   const blocked = await blockedWslDistroForExec(distro)
   if (blocked) {
@@ -217,8 +217,8 @@ export function createCodexWslRuntimeHookInstallPlan(
   return {
     configPath: pathWin32.join(runtimeHomePath, 'hooks.json'),
     tomlPath: pathWin32.join(runtimeHomePath, 'config.toml'),
-    scriptPath: pathWin32.join(runtimeHomePath, '.orcavip', 'orcavip-hooks', 'codex-hook.sh'),
-    commandScriptPath: pathPosix.join(linuxRuntimeHome, '.orcavip', 'orcavip-hooks', 'codex-hook.sh'),
+    scriptPath: pathWin32.join(runtimeHomePath, '.orca', 'agent-hooks', 'codex-hook.sh'),
+    commandScriptPath: pathPosix.join(linuxRuntimeHome, '.orca', 'agent-hooks', 'codex-hook.sh'),
     trustConfigPath: pathPosix.join(linuxRuntimeHome, 'hooks.json'),
     wslDistro: distro,
     linuxRuntimeHome

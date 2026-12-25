@@ -54,7 +54,7 @@ export async function manualUpdateResult(
   if (current) {
     return { ok: true }
   }
-  // Names the copy OrcaVIP reads, so an update that landed in another install (e.g. one shadowed by an
+  // Names the copy Orca reads, so an update that landed in another install (e.g. one shadowed by an
   // earlier PATH entry) is visible in the failure view.
   const location =
     updated.realPath === updated.program
@@ -73,5 +73,10 @@ export async function manualUpdateResult(
     endedOnItsOwn: result.stoppedBecause === null
   }).catch(() => '')
   // First, where every client's failure view starts: an updater's own output can run long.
-  return { ok: false, output: [reason, ran].filter(Boolean).join('\n\n'), command }
+  return {
+    ok: false,
+    output: [reason, ran].filter(Boolean).join('\n\n'),
+    command,
+    ...(latest ? { latestVersion: latest } : {})
+  }
 }

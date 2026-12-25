@@ -77,6 +77,8 @@ export type StructuredAttentionMobileDeliveryDeps = {
   ) => void
   /** Withdraws a notification this host delivered; a no-op for one it never sent. */
   reconcile: (state: StructuredAttentionState) => void
+  /** The owner notice the ending turn raised and nobody answered yet; reading it forgets it. */
+  takeOpenNotice?: (sessionId: string) => string | undefined
   reconcileQuestion?: (
     scope: AgentSessionExecutionLocation,
     sessionId: string,
@@ -173,6 +175,9 @@ export function createStructuredAttentionMobileDelivery(
       summary: AgentSessionStatusSummary | undefined,
       questionId?: string
     ): void => {
+      // Before any early return: a quiet end must not leave its notice to the next turn.
+      const openNoticeId =
+        edge.type === 'completion' ? deps.takeOpenNotice?.(edge.completion.sessionId) : undefined
       const news = agentSessionAttentionNews(edge)
       if (!news) {
         return
@@ -241,7 +246,7 @@ export function createStructuredAttentionMobileDelivery(
         ...(isBotSession ? { agentBotSession: true as const } : {})
       }
       const { title, body } = questionId
-        ? { title: 'OrcaVIP', body: 'An agent needs your attention. Open OrcaVIP to view.' }
+        ? { title: 'Orca', body: 'An agent needs your attention. Open Orca to view.' }
         : buildNotificationOptions(
             notificationNeedsSlackReplyCheck(request) && deps.repliesInSlack?.(sessionId)
               ? { ...request, agentRepliesInSlack: true }
@@ -266,6 +271,7 @@ export function createStructuredAttentionMobileDelivery(
         notificationId: attentionKey,
         attentionKey,
         ...(origin ? { structuredOrigin: origin } : {}),
+        ...(openNoticeId ? { openNoticeId } : {}),
         agentState: news.agentState
       }
       deps.dispatch(

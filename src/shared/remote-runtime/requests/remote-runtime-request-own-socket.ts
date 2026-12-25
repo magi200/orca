@@ -36,6 +36,7 @@ import type {
 } from '../rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
 import { isSafeTimerDelayMs, MAX_TIMER_DELAY_MS } from '../../concurrency/timer-delay'
+import { errorMessage } from '../../errors/error-message'
 
 /** One call on a socket of its own: dial, E2EE, auth, the call, close. */
 export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
@@ -104,7 +105,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
         finishError(
           new RemoteRuntimeClientError(
             'runtime_timeout',
-            'Timed out waiting for the remote OrcaVIP runtime to respond.',
+            'Timed out waiting for the remote Orca runtime to respond.',
             {
               pairingStage: router.pairingStage,
               data: keyedRequestUnsent ? { requestSent: false } : undefined
@@ -191,7 +192,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
               if (request === null) {
                 throw new RemoteRuntimeClientError(
                   'remote_runtime_unavailable',
-                  'Remote OrcaVIP runtime request was released before it could be sent.'
+                  'Remote Orca runtime request was released before it could be sent.'
                 )
               }
               const frame = handshake.channel.sealText(request)
@@ -239,7 +240,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
             remoteRuntimeConnectOptions({ maxPayload: REMOTE_RUNTIME_MAX_WEBSOCKET_FRAME_BYTES })
           )
         } catch (error) {
-          const message = error instanceof Error ? error.message : String(error)
+          const message = errorMessage(error)
           return finishError(
             new RemoteRuntimeClientError('invalid_argument', `Invalid remote endpoint: ${message}`)
           )

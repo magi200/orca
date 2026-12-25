@@ -58,6 +58,8 @@ async function startSite(front: WebLoginFront = 'cloudflare') {
     computersFor: async () => [],
     linkComputer: () => Promise.reject(new Error('none')),
     setPush: () => {},
+    testPush: async () => 'off',
+    setViewing: () => {},
     signOut: (session) => store.removeSessions(new Set([session.id]))
   })
   const listener = new WebLoginListener({

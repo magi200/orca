@@ -43,17 +43,22 @@ function readStubEvents(logFile: string): StubEvent[] {
     .filter(Boolean)
     .flatMap((line) => {
       const r: unknown = JSON.parse(line)
-      if (typeof r === 'object' && r !== null && 'pid' in r && 'event' in r) {
-        if (typeof r.pid === 'number' && typeof r.event === 'string') {
-          const ok = 'confirmed' in r && typeof r.confirmed === 'boolean' ? r.confirmed : undefined
-          return [{ pid: r.pid, event: r.event, confirmed: ok }]
-        }
+      if (
+        typeof r === 'object' &&
+        r !== null &&
+        'pid' in r &&
+        'event' in r &&
+        typeof r.pid === 'number' &&
+        typeof r.event === 'string'
+      ) {
+        const ok = 'confirmed' in r && typeof r.confirmed === 'boolean' ? r.confirmed : undefined
+        return [{ pid: r.pid, event: r.event, confirmed: ok }]
       }
       return []
     })
 }
 
-test('Pi chat keeps running mid-text, mid-tool, and in a dialog across OrcaVIP restart', async (// oxlint-disable-next-line no-empty-pattern -- Owns its app launches through a restart session.
+test('Pi chat keeps running mid-text, mid-tool, and in a dialog across Orca restart', async (// oxlint-disable-next-line no-empty-pattern -- Owns its app launches through a restart session.
 {}, testInfo) => {
   // Launches two Electron instances back-to-back with a live daemon relay hand-off between them.
   test.setTimeout(180_000)

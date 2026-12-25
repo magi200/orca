@@ -32,7 +32,7 @@ function showCodexTerminalServerIsolationNotice(): void {
   toast.info(
     translate(
       'terminal.codexTerminalServerIsolationNotice.title',
-      'OrcaVIP now runs Codex without its shared server'
+      'Orca now runs Codex without its shared server'
     ),
     {
       // Why a stable id: a late sync that resets the flag can't stack a second toast.
@@ -53,6 +53,8 @@ function showCodexTerminalServerIsolationNotice(): void {
           store.openSettingsTarget({
             pane: 'agents',
             repoId: null,
+            // The notice describes this machine's setting, whatever host the Settings picker last showed.
+            hostScope: { kind: 'local' },
             sectionId: CODEX_TERMINAL_SERVER_ISOLATION_SETTINGS_TARGET_ID
           })
         }

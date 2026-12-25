@@ -78,6 +78,7 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
         const transaction = db.transaction(STORE, 'readwrite')
         const rows = transaction.objectStore(STORE)
         const done = committed(transaction)
+        let conflict = false
         if (table === 'cache') {
           const cached = IDBKeyRange.bound(['cache'], ['cache', []])
           const count = rows.count(cached)
@@ -88,6 +89,19 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
             apply()
           }
         } else {
+          // Check and replace in one transaction so a stale tab cannot overwrite a newer draft.
+          for (const op of ops) {
+            if (op.expected !== undefined) {
+              const current = rows.get([table, hostId, op.key])
+              current.onsuccess = () => {
+                const stored: unknown = current.result ?? null
+                if (stored !== null && stored !== op.expected && stored !== op.value) {
+                  conflict = true
+                  transaction.abort()
+                }
+              }
+            }
+          }
           apply()
         }
         function apply() {
@@ -99,8 +113,12 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
             }
           }
         }
-        await done
-        return { written: true }
+        await done.catch((error: unknown) => {
+          if (!conflict) {
+            throw error
+          }
+        })
+        return conflict ? { written: false, refusal: 'unavailable' } : { written: true }
       } catch {
         opened = null
         return { written: false, refusal: 'unavailable' }
@@ -168,6 +186,9 @@ export function eraseBrowserShellDeviceRowsOf(
         (computer !== null && String(key[2]).includes(computer)))
   )
 }
+
+export const browserShellDeviceRowsErased = (hostId: string): boolean =>
+  erased || removedHosts.has(hostId)
 
 export function keepBrowserShellDeviceRowsOf(hostId: string): void {
   removedHosts.delete(hostId)

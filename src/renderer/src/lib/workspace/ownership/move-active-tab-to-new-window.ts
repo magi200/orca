@@ -26,7 +26,7 @@ export function moveActiveTabToNewWindow(): void {
   const activeTab = tabId
     ? (state.unifiedTabsByWorktree[worktreeId] ?? []).find((tab) => tab.id === tabId)
     : undefined
-  // The only tab of a tab window already has a window of its own; a locked bot Home tab never pops out alone (B7).
+  // The only tab of a tab window already has a window of its own; a locked bot Home tab never pops out alone.
   const isLastInTabWindow =
     currentWindowKind() === 'tab' && (state.unifiedTabsByWorktree[worktreeId]?.length ?? 0) <= 1
   if (!tabId || !hostId || isLastInTabWindow || (activeTab && isBotChatTab(activeTab, state))) {
@@ -39,7 +39,7 @@ export function moveActiveTabToNewWindow(): void {
           result.code === 'host_outdated'
             ? translate(
                 'tabWindow.hostOutdated',
-                'Update OrcaVIP on this workspace’s server to move its tabs between windows.'
+                'Update Orca on this workspace’s server to move its tabs between windows.'
               )
             : translate('tabWindow.failed', 'Could not move to that window.')
         )

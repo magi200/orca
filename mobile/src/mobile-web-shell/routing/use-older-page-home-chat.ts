@@ -4,7 +4,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   parseRoutableExecutionHostId
 } from '../../../../src/shared/execution-host/execution-host'
-import { ensureBotHomeChat } from '../../bots/host-bots-read'
+import { ensureBotHomeChat } from '../../bots/core/host-bots-read'
 import type { HostStatusReply } from '../../transport/hosts/host-status-reply-schema'
 import { useHostClient } from '../../transport/connection/host-client-hooks'
 import { MOBILE_WEB_PAGE_VERSION_CONFIRMS_HOME_CHAT } from '../../transport/web-bundle/mobile-web-bundle-compat'
@@ -13,6 +13,7 @@ import {
   BRIDGE_OPEN_ROUTE_PARAM,
   type BridgeClearableRouteParam
 } from '../bridge/page-lifecycle/bridge-route-update'
+import type { HomeChatWriteCheck } from '../host-bridge/bridge-host-verdict-hold'
 import type { BridgeInitRoute } from '../bridge/protocol/bridge-init-route'
 
 type Params = Readonly<Record<string, string>>
@@ -67,8 +68,7 @@ export function useOlderPageHomeChat(args: {
   route: BridgeInitRoute
   held: boolean
   hostStatus: HostStatusReply | null
-  /** The listed chat once the host didn't confirm it: nothing held may be sent there. */
-  replacedChat: string | null
+  check: HomeChatWriteCheck
   onRouteParamClear: (param: BridgeClearableRouteParam, value: string) => void
 } {
   const { route, hostId, pageVersion } = args
@@ -113,7 +113,7 @@ export function useOlderPageHomeChat(args: {
   return {
     route: pageRoute,
     held,
-    replacedChat: confirmed && listedId !== confirmed.sessionId ? listedId : null,
+    check: { pending: held ? listedId : null, confirmed: confirmed?.sessionId ?? null },
     hostStatus: held ? null : args.hostStatus,
     onRouteParamClear: (param, value) => {
       const asked = route.params?.[param]

@@ -4,7 +4,7 @@ import {
   processReadAgent,
   type TitleDerivedPaneForeground
 } from '@/components/sidebar/workspace-card/activity/title-derived-pane-agent-identity'
-import { collectLeafIdsInReplayCreationOrder } from '@/components/terminal-pane/layout/terminal-layout-leaf-traversal'
+import { collectLeafIdsInReplayCreationOrder } from '@/lib/terminal/layout/terminal-layout-leaf-traversal'
 import { detectAgentStatusFromTitle } from '../../../../../shared/agent-status/title/agent-title-status'
 import { tabHasLivePty } from '../../../../../shared/workspace-layout/terminal-surfaces/tab-has-live-pty'
 import {
@@ -37,7 +37,7 @@ type WorktreeStatusHeuristicOptions = {
   /** An awake chat tab has no PTY until its first message, but the user sees an open session. */
   hasStructuredChat?: boolean
   agentStatusPaneIdsByTabId?: Record<string, ReadonlySet<string>>
-  /** Stale rows suppress OrcaVIP's generated permission labels; native title fallback stays live. */
+  /** Stale rows suppress Orca's generated permission labels; native title fallback stays live. */
   stalePaneIdsByTabId?: Record<string, ReadonlySet<string>>
   terminalLayoutsByTabId?: Record<string, TerminalLayoutSnapshot | undefined>
   terminalLayoutRootsByTabId?: Record<string, TerminalPaneLayoutNode | null | undefined>

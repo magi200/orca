@@ -8,6 +8,7 @@ import {
   browserHostIdOf,
   clearBrowserShellPairing
 } from '../mobile-web-shell/browser-shell/browser-shell-pairing'
+import { subscribeMobileUiLanguage } from '../i18n/mobile-i18n'
 import { loadHostCatalog } from '../host-catalog/host-store'
 import { useRpcClientContext } from '../transport/connection/client-context'
 import type { ConnectionState } from '../transport/connection/connection-state'
@@ -15,6 +16,7 @@ import { appNavigator } from './app-navigation'
 import { appSession, checkSession } from './app-session'
 import { keepLinking, renewLink } from './computer-list'
 import { forgetComputerPage } from './computer-pages'
+import { lookForNewBuild } from './newer-build'
 
 /** Follows the sign-in while the app is open: lost or refused connections, new keys and tapped notifications. */
 export function SessionKeeper(): null {
@@ -26,6 +28,9 @@ export function SessionKeeper(): null {
       void queryClient.invalidateQueries()
     }
     const heard = (hostId: string, state: ConnectionState) => {
+      if (state === 'connected' && hostId === browserHostIdOf(null)) {
+        void lookForNewBuild()
+      }
       if (state === 'auth-failed' && hostId !== browserHostIdOf(null)) {
         renewLink(hostId, linked)
       } else if (state === 'auth-failed' || state === 'disconnected' || state === 'reconnecting') {
@@ -66,9 +71,11 @@ export function SessionKeeper(): null {
 
   useEffect(() => {
     const { home, login } = appSession()
+    let stopLanguage = () => {}
     if (login) {
       onNotificationTap((href) => appNavigator()?.open(href))
       refreshPush(home, login)
+      stopLanguage = subscribeMobileUiLanguage(() => refreshPush(home, login))
     }
     // Removed computers leave nothing of theirs open; without a sign-in the key goes too.
     const forgetRemoved = () =>
@@ -83,7 +90,11 @@ export function SessionKeeper(): null {
           clearBrowserShellPairing()
         }
       })
-    return clients.subscribeAllHosts(forgetRemoved)
+    const stopHosts = clients.subscribeAllHosts(forgetRemoved)
+    return () => {
+      stopLanguage()
+      stopHosts()
+    }
   }, [clients])
   return null
 }

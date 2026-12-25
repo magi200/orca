@@ -10,7 +10,10 @@ import { SkillUpdateRow } from './SkillUpdateRow'
 import { useIntlLocale } from '@/i18n/use-translate'
 import type { BuiltInUiLanguage } from '../../../../../shared/i18n/ui-language'
 import { pinFixtureLanguage, waitForFixtureLanguage } from '../skill-fixture-language'
-import { skillBackupLocation, type SkillBackupHost } from './skill-backup-location'
+import {
+  skillBackupLocation,
+  type SkillBackupHost
+} from '@/lib/skills/presentation/skill-backup-location'
 
 // Seeded data only: a made-up home.
 const HOME = '/home/dev'
@@ -93,7 +96,7 @@ function rowFixture(
   })
 }
 
-/** An older OrcaVIP release whose folder also holds agents/: the case that used to read "edited". */
+/** An older Orca release whose folder also holds agents/: the case that used to read "edited". */
 export const olderReleaseWithExtras = rowFixture([leave(SHARED, WITH_EXTRAS, {})])
 
 export const olderReleaseNarrow = rowFixture([leave(SHARED, WITH_EXTRAS, {})], false, 400)
@@ -131,7 +134,7 @@ export const replacedResultRemote = rowFixture(
   REPLACED
 )
 
-/** A real edit to SKILL.md: the same neutral reason, because OrcaVIP can't tell the cases apart. */
+/** A real edit to SKILL.md: the same neutral reason, because Orca can't tell the cases apart. */
 export const realEdit = rowFixture([leave(SHARED, SKILL_ONLY, {})])
 
 /** A link that Replace would move by itself: no whole-folder line. */
