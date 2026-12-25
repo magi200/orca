@@ -23,67 +23,23 @@ import {
   type AcceptedImpact,
   type ComputerUpdatePlan
 } from './computer-update-plan'
+import {
+  lastingFailure,
+  refusedInstall,
+  show,
+  updateRuns,
+  type Finished,
+  type UpdateFailure
+} from './computer-update-state'
 
 const LOOK_AGAIN_MS = 2_000
 const INSTALL_TAKES_MS = 3 * 60_000
 const UPDATER_STARTS_MS = 2 * 60_000
 const CHECK_TAKES_MS = 60_000
+// A phone that slept past the plan's time gets this long to reach the computer again.
+const LAST_LOOK_MS = 60_000
+const WAITS_BEAT_MS = 60_000
 const MAX_TROUBLES = 6
-
-export type UpdateFailure =
-  | 'by-hand'
-  | 'policy'
-  | 'refused'
-  | 'check'
-  | 'download'
-  | 'install'
-  | 'not-installed'
-  | 'not-back'
-  | 'stopped'
-
-export type ComputerUpdateState =
-  | { at: 'queued' }
-  /** Under way; upstream's entry for the computer says which stage. */
-  | { at: 'working' }
-  | { at: 'away'; since: number }
-  | { at: 'ask-again' }
-  | { at: 'failed'; why: UpdateFailure; details: string | null }
-  | { at: 'done'; version: string }
-  | { at: 'current'; version: string; held: boolean }
-
-type Finished = Extract<ComputerUpdateState, { at: 'ask-again' | 'failed' | 'done' | 'current' }>
-
-const states = new Map<string, ComputerUpdateState>()
-const listeners = new Set<() => void>()
-
-export const computerUpdateState = (hostId: string): ComputerUpdateState | null =>
-  states.get(hostId) ?? null
-
-export function subscribeComputerUpdates(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-function show(hostId: string, state: ComputerUpdateState | null): void {
-  if (states.get(hostId)?.at === state?.at && state?.at !== 'failed') {
-    return
-  }
-  if (state) {
-    states.set(hostId, state)
-  } else {
-    states.delete(hostId)
-  }
-  for (const listener of listeners) {
-    listener()
-  }
-}
-
-export const updateRuns = (hostId: string): boolean => {
-  const at = states.get(hostId)?.at
-  return at === 'queued' || at === 'working' || at === 'away'
-}
 
 /** Forgets how the last update ended, once the person has read it. */
 export function settleComputerUpdate(hostId: string): void {
@@ -103,20 +59,6 @@ const clientOf = (connections: RpcClientContextValue, hostId: string): RpcClient
 
 const textOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
-/** Failures no further try will change. */
-function lastingFailure(error: string | null): UpdateFailure | null {
-  switch (error) {
-    case 'remote_update_manual_required':
-      return 'by-hand'
-    case 'remote_update_policy_blocked':
-    case 'remote_update_server_policy_blocked':
-      return 'policy'
-    case null:
-    default:
-      return null
-  }
-}
-
 async function takeToNewest(
   connections: RpcClientContextValue,
   hostId: string,
@@ -131,13 +73,18 @@ async function takeToNewest(
   let checkedAt = 0
   let updaterMissingSince: number | null = null
   let troubles = 0
+  let overdueSince: number | null = null
   // Any step may find the plan gone: this browser was signed out, or the computer taken away.
   while (planExists(hostId)) {
-    if (Date.now() - plan.startedAt > PLAN_LASTS_MS) {
-      return failed(states.get(hostId)?.at === 'away' ? 'not-back' : 'stopped')
-    }
+    const overdue = Date.now() - plan.startedAt > PLAN_LASTS_MS
     const client = clientOf(connections, hostId)
     if (!client || !(await readHostOrcaUpdate(client, hostId))) {
+      if (overdue) {
+        overdueSince ??= Date.now()
+        if (Date.now() - overdueSince > LAST_LOOK_MS) {
+          return failed('not-back')
+        }
+      }
       show(hostId, { at: 'away', since: Date.now() })
       await pause()
       continue
@@ -164,11 +111,15 @@ async function takeToNewest(
       if (status.state === 'error') {
         return failed('install', status.message)
       }
-      if (Date.now() - asked.at > INSTALL_TAKES_MS) {
+      if (overdue || Date.now() - asked.at > INSTALL_TAKES_MS) {
         return failed('not-installed')
       }
       await pause()
       continue
+    }
+
+    if (overdue) {
+      return asked ? { at: 'done', version: appVersion } : failed('stopped')
     }
 
     const offered = offeredOrcaVersion(snapshot)
@@ -250,12 +201,24 @@ async function takeStep(
       ? troubleWith(connections, hostId, 'install')
       : 'restarted'
   }
-  // It may have been asked for with only the answer lost, unless no connection was there to ask over.
-  if (entry?.phase === 'downloaded' || entry?.error === 'host_not_connected') {
+  // Otherwise it may have been asked for with only the answer lost.
+  const refused = refusedInstall(entry?.error ?? null)
+  const neverAsked =
+    entry?.phase === 'downloaded' || entry?.error === 'remote_update_runtime_changed'
+  if (refused || neverAsked || entry?.error === 'host_not_connected') {
     plan.asked.pop()
     writePlan(hostId, planExists(hostId) ? plan : null)
   }
-  return entry?.phase === 'downloaded' ? 'trouble' : troubleWith(connections, hostId, 'install')
+  if (neverAsked) {
+    return 'trouble'
+  }
+  return refused
+    ? {
+        at: 'failed',
+        why: lastingFailure(entry?.error ?? null) ?? 'install',
+        details: entry?.error ?? null
+      }
+    : troubleWith(connections, hostId, 'install')
 }
 
 /** Tells the computer's own failure from a connection that dropped, which is only tried again. */
@@ -278,6 +241,7 @@ async function troubleWith(
 
 // One computer at a time: the others are reached through the one that serves the page.
 let line: Promise<void> = Promise.resolve()
+let inLine = 0
 
 function run(
   connections: RpcClientContextValue,
@@ -286,7 +250,20 @@ function run(
   ended: (state: Finished) => void
 ): void {
   show(hostId, { at: 'queued' })
+  // The plan's time runs from its turn; kept fresh meanwhile, so a page loaded again still has it.
+  const restartsClock = () => {
+    if (planExists(hostId)) {
+      plan.startedAt = Date.now()
+      writePlan(hostId, plan)
+    }
+  }
+  const waiting = inLine > 0 ? setInterval(restartsClock, WAITS_BEAT_MS) : null
+  inLine += 1
   line = line.then(async () => {
+    if (waiting !== null) {
+      clearInterval(waiting)
+      restartsClock()
+    }
     const holder = {}
     connections.acquire(hostId, holder)
     try {
@@ -300,6 +277,7 @@ function run(
       }
     } finally {
       connections.release(hostId, holder)
+      inLine -= 1
     }
   })
 }

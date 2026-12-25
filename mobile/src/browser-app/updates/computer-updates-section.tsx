@@ -20,7 +20,7 @@ import {
   subscribeComputerUpdates,
   updateRuns,
   type ComputerUpdateState
-} from './computer-update'
+} from './computer-update-state'
 import { checkComputer } from './computer-update-check'
 import { ComputerUpdateSheet } from './computer-update-sheet'
 

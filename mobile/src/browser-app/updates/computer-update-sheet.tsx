@@ -14,9 +14,10 @@ import { browserHostIdOf } from '../../mobile-web-shell/browser-shell/browser-sh
 import { spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useWebAppCopy, type WebAppCopy, type WebAppCopyKey } from '../web-app-copy'
-import { settleComputerUpdate, startComputerUpdate, type UpdateFailure } from './computer-update'
+import { settleComputerUpdate, startComputerUpdate } from './computer-update'
 import { computerUpdateEnded } from './computer-update-keeper'
 import type { AcceptedImpact } from './computer-update-plan'
+import type { UpdateFailure } from './computer-update-state'
 import { stageLine, useComputerUpdateState } from './computer-updates-section'
 
 const ROWS_SHOWN = 5
