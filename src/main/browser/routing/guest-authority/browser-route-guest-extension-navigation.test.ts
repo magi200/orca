@@ -123,7 +123,8 @@ describe('browser route guest chrome-extension:// navigation boundary', () => {
     const navigated = await navigateBrowserRouteGuest(
       state.registration!,
       `chrome-extension://${EXT_A}/app.html`,
-      routeState
+      routeState,
+      () => true
     )
     expect(navigated).toBe(false)
     expect(state.guest.loadURL).not.toHaveBeenCalled()

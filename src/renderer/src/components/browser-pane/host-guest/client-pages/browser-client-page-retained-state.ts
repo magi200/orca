@@ -7,6 +7,7 @@ export type BrowserClientRetainedRendererPage = {
   webview: Electron.WebviewTag
   status: 'attaching' | 'attached' | 'retiring'
   webContentsId: number | null
+  metadataRevision: number
   attachmentObserved: boolean
   visibleAttachment: { container: HTMLElement; stopTrackingViewport: () => void } | null
   mount: Promise<{ webContentsId: number }>

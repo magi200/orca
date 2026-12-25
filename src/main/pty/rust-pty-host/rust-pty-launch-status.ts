@@ -1,5 +1,4 @@
 import type { RustNativeDaemonLaunchDetail } from '../../../shared/telemetry/schemas/telemetry-daemon-runtime-event-schemas'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type RustPtyHostLaunchReason =
   | 'ok'
@@ -112,7 +111,7 @@ export function resetRustPtyHostLaunchStatus(): void {
 
 function safeErrorMessage(error: unknown): string {
   try {
-    return errorMessage(error)
+    return error instanceof Error ? error.message : String(error)
   } catch {
     return ''
   }

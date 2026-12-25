@@ -18,7 +18,7 @@ import {
   stopDevApp,
   waitForStoreReady
 } from '../../../config/scripts/windows-apphang-repro/electron-dev-session.mjs'
-import { stopCopyDaemonsConfirmed } from '../../../config/scripts/performance/fleet-gate/fleet-gate-copies.mjs'
+import { stopCopyDaemons } from '../../../config/scripts/performance/fleet-gate/fleet-gate-copies.mjs'
 import {
   createCompletedOnboardingProfile,
   safeRemoveLocalDirectory
@@ -87,7 +87,7 @@ function createLocalRepoFixture(worktreeCount) {
   mkdirSync(repoPath, { recursive: true })
   git(repoPath, 'init', '--initial-branch=main')
   git(repoPath, 'config', 'user.email', 'bench@orca.local')
-  git(repoPath, 'config', 'user.name', 'OrcaVIP Bench')
+  git(repoPath, 'config', 'user.name', 'Orca Bench')
   writeFileSync(path.join(repoPath, 'README.md'), '# cold-park resource fixture\n')
   git(repoPath, 'add', '.')
   git(repoPath, 'commit', '-m', 'init', '--no-gpg-sign')
@@ -102,7 +102,7 @@ function createLocalRepoFixture(worktreeCount) {
 
 async function setupWorkspaces(page, fixture) {
   return await runWithTimeout(
-    'fixture registration in OrcaVIP',
+    'fixture registration in Orca',
     () =>
       page.evaluate(
         async ({ repoPath, importedWorktreePaths }) => {
@@ -423,16 +423,18 @@ async function main() {
       report.appLogsTail = launched.logs.slice(-40)
     }
     // The terminal daemon runs detached in its own process group, so stopping the app never reaches it.
-    const stop =
-      userDataDir && process.platform !== 'win32' ? await stopCopyDaemonsConfirmed(userDataDir) : {}
-    if (stop.error) {
-      report.cleanupErrors.push(`kept ${userDataDir} (daemon cleanup unconfirmed): ${stop.error}`)
+    if (userDataDir && process.platform !== 'win32') {
+      try {
+        await stopCopyDaemons(userDataDir)
+      } catch (error) {
+        report.cleanupErrors.push(error instanceof Error ? error.message : String(error))
+      }
     }
     if (!args.keep) {
       if (fixture) {
         safeRemoveLocalDirectory(fixture.baseDir, report.cleanupErrors)
       }
-      if (userDataDir && !stop.error) {
+      if (userDataDir) {
         safeRemoveLocalDirectory(userDataDir, report.cleanupErrors)
       }
     }

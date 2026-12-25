@@ -1,8 +1,7 @@
 /**
  * Once a move has paused a project, its workspaces' session stays exactly as the quiesce left it:
  * that slept state is what the move carries to the host, so a later renderer write must neither
- * change nor drop it, except the text of unsaved files, which the move's checksum leaves out:
- * people keep typing while it copies. Every other workspace's rows, and the global fields, are taken as written.
+ * change nor drop it. Every other workspace's rows, and the global fields, are taken as written.
  * Once the host owns the project, its native chat tabs are taken as written too.
  */
 import { WORKSPACE_SESSION_FIELD_OWNERSHIP } from '../../../../shared/workspace-session/workspace-session-host-field-ownership'
@@ -24,11 +23,8 @@ import {
   isWslMoveFenceReadable,
   hasWslMoveFrozenSessions,
   isWslMoveWorkspaceHostOwned,
-  isWslMoveWorkspaceSessionFrozen,
-  readableWslMoveFence,
-  wslMoveProjectRefForWorkspace
+  isWslMoveWorkspaceSessionFrozen
 } from '../quiescence/wsl-move-scope-guard'
-import { openFilesWithUnsavedText, type UnsavedTextTaken } from './wsl-move-unsaved-text'
 import { hostOwnedChatTabRows } from '../desktop-state/wsl-move-host-owned-chat-tabs'
 import {
   canProveRepoIdsNotWslMoved,
@@ -42,8 +38,7 @@ export function keepWslMoveFrozenSessions(
   prior: WorkspaceSessionState | undefined,
   isFrozen: (workspaceId: string) => boolean,
   // Committed moves only: the project's existing chats stay on this computer and keep working.
-  acceptsChatTabs: (workspaceId: string) => boolean = () => false,
-  unsavedTextTaken: (workspaceId: string) => UnsavedTextTaken = () => 'none'
+  acceptsChatTabs: (workspaceId: string) => boolean = () => false
 ): WorkspaceSessionState {
   const frozen = new Set<string>()
   for (const workspaceId of workspaceIdsNamedByPartition(next)) {
@@ -61,12 +56,7 @@ export function keepWslMoveFrozenSessions(
   }
   const merged = withoutWorkspaces(next, frozen)
   if (prior) {
-    const openFilesByWorktree = openFilesWithUnsavedText(
-      prior.openFilesByWorktree,
-      next.openFilesByWorktree,
-      (workspaceId) => (frozen.has(workspaceId) ? unsavedTextTaken(workspaceId) : 'none')
-    )
-    keepPriorRows(merged, { ...prior, openFilesByWorktree }, frozen)
+    keepPriorRows(merged, prior, frozen)
   }
   for (const workspaceId of frozen) {
     const chatRows = acceptsChatTabs(workspaceId)
@@ -128,28 +118,8 @@ export function keepWslMoveFrozenSessionsForStore(
     isWslMoveWorkspaceSessionFrozen,
     (workspaceId) =>
       isWslMoveWorkspaceHostOwned(workspaceId) &&
-      (provable || Object.hasOwn(next.unifiedTabs ?? {}, workspaceId)),
-    unsavedTextTakenDuringMove
+      (provable || Object.hasOwn(next.unifiedTabs ?? {}, workspaceId))
   )
-}
-
-/**
- * Windows list a project's files until its commit. A page loaded after that lists none, so a save
- * without text no longer means the file was saved; only a page from before the commit still has new
- * text, which counts until the host's copy is written.
- */
-function unsavedTextTakenDuringMove(workspaceId: string): UnsavedTextTaken {
-  if (!isWslMoveWorkspaceHostOwned(workspaceId)) {
-    return 'all'
-  }
-  const ref = wslMoveProjectRefForWorkspace(workspaceId)
-  const pending = readableWslMoveFence()?.sessionSeedPending
-  const isPending =
-    ref &&
-    ('repoId' in ref
-      ? pending?.repoIds.has(ref.repoId)
-      : pending?.folderWorkspaceIds.has(ref.folderWorkspaceId))
-  return isPending ? 'new' : 'none'
 }
 
 /** A folder key names no path, so any folder may be in WSL. */

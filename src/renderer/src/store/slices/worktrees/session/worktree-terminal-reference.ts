@@ -6,6 +6,7 @@ import {
 import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import type { WorktreeSlice } from '../worktree-slice-contract'
+import type { WorktreeSliceGet } from '../listing/worktree-slice-types'
 import { branchName } from '@/lib/source-control/branches/branch-name'
 import {
   getWorkspaceAttachmentObservedOrigin,
@@ -25,7 +26,6 @@ import { readHostedReviewForRepo } from '@/lib/source-control/review/hosted-revi
 import { lookupGitHubWorkItemByOwnerRepoForSource } from '@/lib/work-items/github/github-work-item-source-lookup'
 import { buildTaskSourceContextFromRepo } from '../../../../../../shared/work-items/task-source-context'
 import { PrioritySemaphore } from '../../../../../../shared/concurrency/priority-semaphore'
-import type { AppStoreGet } from '../../../types'
 
 function terminalReviewSourceKey(repo: Repo | null | undefined): string {
   const host = repo && parseExecutionHostId(getRepoExecutionHostId(repo))
@@ -42,7 +42,7 @@ function terminalReviewSourceKey(repo: Repo | null | undefined): string {
 }
 
 export function createObserveTerminalGitHubPullRequestLink(
-  get: AppStoreGet
+  get: WorktreeSliceGet
 ): WorktreeSlice['observeTerminalGitHubPullRequestLink'] {
   const pending = new Set<string>()
   const confirmations = new PrioritySemaphore(3)

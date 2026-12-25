@@ -173,16 +173,12 @@ describe('readHooksFileAsync', () => {
     await expect(readHooksFileAsync(repoDir)).resolves.toEqual({ exists: false, hooks: null })
   })
 
-  it('identifies transient read failures so they can be retried sooner', async () => {
+  it('returns exists=true and hooks=null when orca.yaml is unreadable (non-ENOENT)', async () => {
     const repoDir = makeTempRepo()
     // Directory at orca.yaml yields EISDIR, not ENOENT, on every platform.
     mkdirSync(join(repoDir, 'orca.yaml'))
 
-    await expect(readHooksFileAsync(repoDir)).resolves.toEqual({
-      exists: true,
-      hooks: null,
-      unreadable: true
-    })
+    await expect(readHooksFileAsync(repoDir)).resolves.toEqual({ exists: true, hooks: null })
   })
 
   it('returns exists=true and parsed hooks for a valid orca.yaml', async () => {

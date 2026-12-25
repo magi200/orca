@@ -7,7 +7,6 @@ import {
 import type { TerminalOscSpecialColorSlot } from '../../../../../shared/terminal/protocol/queries/terminal-osc-appearance-query'
 import { writeXtermParseBarrier } from '../terminal-output/xterm-parse-barrier'
 import { runGuardedWriteCompletionStep } from '../terminal-output/xterm-write-callback-guard'
-import { isRecord } from '#shared/validation/record'
 
 type XtermColor = { css: string; rgba: number }
 type XtermColorSet = Record<TerminalOscSpecialColorSlot, XtermColor> & { ansi: XtermColor[] }
@@ -17,6 +16,10 @@ type XtermThemeService = {
   modifyColors: (callback: (colors: XtermColorSet) => void) => void
 }
 type ColorSlot = number | TerminalOscSpecialColorSlot
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
 
 function isXtermColorSet(value: unknown): value is XtermColorSet {
   return (

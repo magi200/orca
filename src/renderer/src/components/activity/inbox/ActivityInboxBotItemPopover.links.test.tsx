@@ -194,7 +194,7 @@ const openMailto = vi.fn(async (_url: string) => {})
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) OrcaVIP' })
+  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Orca' })
   windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
   Object.defineProperty(window, 'api', {
     configurable: true,
@@ -314,7 +314,6 @@ describe('ActivityInboxBotItemPopover link dismissal', () => {
       <PopoverLinkHarness onOpenChangeSpy={onOpenChange}>
         <BotItemChatLink
           bot={fixtureCos}
-          item={{ uid: 'item-1', chat: { id: 'sess-1', kind: 'thread', title: null } }}
           chat={{ sessionId: 'sess-1', isHome: false, gone: false }}
           title="PR triage chat"
         />
@@ -558,7 +557,6 @@ describe('ActivityInboxBotItemPopover link dismissal', () => {
         <PopoverLinkHarness>
           <BotItemChatLink
             bot={fixtureCos}
-            item={{ uid: 'item-1', chat: { id: 'sess-focus', kind: 'thread', title: null } }}
             chat={{ sessionId: 'sess-focus', isHome: false, gone: false }}
             title="Home Chat"
           />

@@ -240,7 +240,7 @@ describe('deferred ACP permission mode lifecycle', () => {
     expect(hasDeferredAcpPermissionMode(fake.session)).toBe(false)
   })
 
-  it('waits on turns.whenIdle while an OrcaVIP prompt is running, then applies immediately at turn end', async () => {
+  it('waits on turns.whenIdle while an Orca prompt is running, then applies immediately at turn end', async () => {
     let running = true
     const idle = Promise.withResolvers<void>()
     const fake = makeFakeSession('ask')
@@ -724,7 +724,7 @@ describe('Hermes mid-turn reopen end-to-end through AcpStructuredSessionAdapter'
     )
     agent.close()
 
-    // Reopen while Hermes gateway is mid-turn under `initialNativeMode` and OrcaVIP wants `wantedMode`.
+    // Reopen while Hermes gateway is mid-turn under `initialNativeMode` and Orca wants `wantedMode`.
     agent = new AcpScriptedAgent()
     bindAgent(agent)
     currentMode = initialNativeMode

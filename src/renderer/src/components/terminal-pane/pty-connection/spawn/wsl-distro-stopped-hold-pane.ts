@@ -2,7 +2,6 @@ import { takeRecentWorkspaceSwitchWake } from '@/lib/workspace/activation/worksp
 import { holdPaneForStoppedWslDistro } from '../../session-restore/wsl-distro/wsl-distro-stopped-hold-state'
 import { recordPtyConnectDiagnostic } from '../instrumentation/pty-connect-diagnostics'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PaneSessionBase } from '../pane-session-field-groups'
 import {
   parseWslDistroHold,
   type WslDistroHoldState
@@ -18,7 +17,7 @@ const CLEAR_HELD_SCREEN = '\x1b[0m\x1b[2J\x1b[3J\x1b[H'
  * passive, so main holds it unless the distro runs. Never on a server, whose host decides.
  */
 export function wslRestoreStartArgs(
-  session: PaneSessionBase & Pick<ConnectPanePtySession, 'runtimeEnvironmentId'>,
+  session: ConnectPanePtySession,
   userAct: boolean
 ): { wslPassiveRestore?: true } {
   if (
@@ -31,22 +30,12 @@ export function wslRestoreStartArgs(
   return { wslPassiveRestore: true }
 }
 
-type WslDistroStoppedHoldPaneSession = PaneSessionBase &
-  Pick<
-    ConnectPanePtySession,
-    | 'startFreshSpawn'
-    | 'runtimeEnvironmentId'
-    | 'transportStreamGeneration'
-    | 'writeReplayData'
-    | 'waitTeardowns'
-  >
-
 /**
  * A restored pane's fresh start, passive unless the user's own act brought it here: main holds it
  * while the distro is stopped, and the pane waits for Start, which runs it as the user's.
  */
 export function passiveFreshStartOptions(
-  session: WslDistroStoppedHoldPaneSession,
+  session: ConnectPanePtySession,
   start: () => Promise<unknown> = () => session.startFreshSpawn()
 ): FreshSpawnOptions {
   if (wslRestoreStartArgs(session, false).wslPassiveRestore !== true) {
@@ -65,7 +54,7 @@ export function passiveFreshStartOptions(
 
 /** Hold the pane read-only with its saved screen until the user's Start reconnects it. */
 export function holdForStoppedWslDistro(
-  session: WslDistroStoppedHoldPaneSession,
+  session: ConnectPanePtySession,
   /** The saved session whose screen paints while held; null for a fresh start, which has none. */
   sessionId: string | null,
   hold: { distro: string; state: WslDistroHoldState },

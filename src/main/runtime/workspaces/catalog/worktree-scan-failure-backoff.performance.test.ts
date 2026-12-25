@@ -59,7 +59,6 @@ describe('runtime worktree scan failure backoff performance contract', () => {
   it('exponentially backs off repeated ENOENT scans and resets immediately on explicit invalidation', async () => {
     const repo = makeRepo()
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [repo],
       getRepo: (id) => (id === repo.id ? repo : undefined),
       setWorktreeMeta: (_target, patch) => mergeWorktreeMetaForWrite(undefined, patch)
@@ -95,7 +94,6 @@ describe('runtime worktree scan failure backoff performance contract', () => {
   it('backs off timing-out giant repo scans based on duration and consecutive failures', async () => {
     const repo = makeRepo()
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [repo],
       getRepo: (id) => (id === repo.id ? repo : undefined),
       setWorktreeMeta: (_target, patch) => mergeWorktreeMetaForWrite(undefined, patch)

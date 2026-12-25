@@ -125,12 +125,12 @@ export function AiVaultPanelSearch({
   } else if (unavailable === 'no-service') {
     message = t(
       'sessionSearch.panel.noService',
-      'Search is unavailable on this computer. It may need an OrcaVIP update or a runtime with search support.'
+      'Search is unavailable on this computer. It may need an Orca update or a runtime with search support.'
     )
   } else if (unavailable === 'unsupported-agent') {
     message = t(
       'sessionSearch.panel.unsupportedAgent',
-      'This computer does not support history search for the selected agent. Update OrcaVIP on that computer or select another agent.'
+      'This computer does not support history search for the selected agent. Update Orca on that computer or select another agent.'
     )
   } else if (unavailable === 'scope-unknown') {
     message = t(
@@ -147,14 +147,17 @@ export function AiVaultPanelSearch({
       'sessionSearch.panel.changed',
       'The index changed while searching. Search again for current results.'
     )
-  } else if (
-    response?.kind === 'results' &&
-    (response.truncated.candidates || response.truncated.query || response.truncated.snippets > 0)
-  ) {
-    message = t(
-      'sessionSearch.panel.truncated',
-      'Some results or matching text were limited. Narrow your search for more precise results.'
-    )
+  } else if (response?.kind === 'results') {
+    if (
+      response.truncated.candidates ||
+      response.truncated.query ||
+      response.truncated.snippets > 0
+    ) {
+      message = t(
+        'sessionSearch.panel.truncated',
+        'Some results or matching text were limited. Narrow your search for more precise results.'
+      )
+    }
   }
   if (
     !message &&

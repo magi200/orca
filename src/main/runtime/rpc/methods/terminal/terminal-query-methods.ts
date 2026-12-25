@@ -112,7 +112,7 @@ export const TERMINAL_QUERY_METHODS = [
     share: 'not-shared',
     params: TerminalRecoverPane,
     handler: async (params, { runtime }) => ({
-      terminal: await runtime.terminalPaneRecovery.recover(
+      terminal: await runtime.recoverTerminalPane(
         params.paneKey,
         params.worktreeId,
         params.expectedTerminal
@@ -236,7 +236,7 @@ export const TERMINAL_QUERY_METHODS = [
     share: 'not-shared',
     params: TerminalReadKittyFile,
     handler: async (params, { runtime, signal, clientKind, requestId }) => {
-      const result = await runtime.kittyFiles.read(params.terminal, params, signal)
+      const result = await runtime.readKittyFile(params.terminal, params, signal)
       const budget = remoteFileContentBudget(clientKind, requestId)
       if (budget !== undefined && remoteRpcResultExceedsContentBudget(result, budget)) {
         throw new Error('Kitty image file exceeds the connection reply limit')

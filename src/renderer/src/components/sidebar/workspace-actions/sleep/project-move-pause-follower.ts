@@ -4,7 +4,6 @@ import {
   type ProjectMovePauseResponse
 } from '../../../../../../shared/project/move/project-move-pause'
 import type { WorkspaceSleepNotice } from '../../../../../../shared/workspace/lifecycle/workspace-sleep'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { useAppStore } from '@/store'
 import { buildWorkspaceSessionPayload } from '@/lib/workspace/persistence/workspace-session'
 import { persistWorkspaceSessionByHost } from '@/lib/workspace/persistence/workspace-session-host-persistence'
@@ -107,7 +106,7 @@ export function createProjectMovePauseFollower(
         respond({
           ...envelope,
           phase: 'error',
-          error: errorMessage(error)
+          error: error instanceof Error ? error.message : String(error)
         })
       }
     },

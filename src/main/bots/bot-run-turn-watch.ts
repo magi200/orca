@@ -1,6 +1,5 @@
 // A bot automation run's turn: started before its prompt is sent, it ends when the run's own turn does.
 import { randomUUID } from 'node:crypto'
-import type { AgentJournalCursor } from '../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalTurnOutcome } from '../../shared/agent-status/lifecycle/agent-turn-outcome'
 import type {
   AgentJournalSubmission,
@@ -20,7 +19,7 @@ import type { AgentSessionSubscribeEvent } from '../../shared/agent-session/agen
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { createKeyedTrailingEdgeCoalescer } from '../runtime/client/events/keyed-trailing-edge-coalescer'
 import { observeStructuredSend } from '../native-chat/agent-session-wire/delivery/structured-agent-session-send-observation'
-import type { BackgroundRunPower } from './automations/bot-background-run'
+import type { BackgroundRunPower } from './bot-background-run'
 import { createBackgroundWait, resolveRunBackgroundWork } from './bot-run-background-work'
 import { followCarriedSend } from './bot-run-send-follow'
 import { chatClosedOnItsOwnTurn, watchChatClosingOnItsOwnTurn } from './bot-run-chat-own-close'
@@ -51,7 +50,7 @@ export type BotTurnEnd =
       refused?: true
       /** Run-owned background work outlasted the awake-time wait cap; settled with latest prose. */
       backgroundTimedOut?: true
-      /** Its turn was cut before recording an outcome, as when its agent exits with OrcaVIP. */
+      /** Its turn was cut before recording an outcome, as when its agent exits with Orca. */
       interrupted?: true
     }
   | { unavailable: BotRunUnavailable }
@@ -91,10 +90,7 @@ async function readRunTurn(
   signal: AbortSignal,
   waitForBackground: boolean,
   capExpired: boolean
-): Promise<BotTurnEnd | { waitingSince: AgentJournalCursor | undefined } | null> {
-  const liveWork = () => host.reads?.readBackgroundWork?.(send.sessionId)
-  // Work that ends during the journal read may open a follow-up turn that read missed.
-  const liveBefore = waitForBackground ? liveWork() : undefined
+): Promise<BotTurnEnd | 'waiting-background' | null> {
   // Omit tool output so long chats do not decode tool payloads while keeping unsettled sends for soleInput.
   const observed = await observeStructuredSend(host, send, { withoutToolOutput: true }, { signal })
   const queued = observed.card !== null
@@ -149,7 +145,12 @@ async function readRunTurn(
       : unavailable('unread')
   }
   if (waitForBackground && !shared && !cut && outcome === 'success') {
-    return resolveRunBackgroundWork(observed.journal, sent, [liveBefore, liveWork()], capExpired)
+    return resolveRunBackgroundWork(
+      observed.journal,
+      sent,
+      host.reads?.readBackgroundWork?.(send.sessionId).blocking ?? false,
+      capExpired
+    )
   }
   const reply = shared ? undefined : structuredAgentSessionTurnReply(items, sent.itemId)
   return {
@@ -227,7 +228,7 @@ function watchSession(host: BotTurnHost, options?: WatchOptions): BotTurnWatch {
   let ended = false
   let wake = (): void => {}
   let disposeJournal = (): void => {}
-  const stopped = () => new Error('OrcaVIP stopped watching this run before it reported completion.')
+  const stopped = () => new Error('Orca stopped watching this run before it reported completion.')
   const unsubscribeCompletions = host.subscribeTurnCompletions({
     id: `bot-run:${randomUUID()}`,
     emit: (event) => {
@@ -261,6 +262,7 @@ function watchSession(host: BotTurnHost, options?: WatchOptions): BotTurnWatch {
       watchChatClosingOnItsOwnTurn(send, abort.signal)
       let changes = 0
       let lastWorkSignature: string | undefined
+      let waitingBackground = false
       const journalChanged = createKeyedTrailingEdgeCoalescer(() => {
         changes += 1
         wake()
@@ -269,7 +271,7 @@ function watchSession(host: BotTurnHost, options?: WatchOptions): BotTurnWatch {
         enabled: waitForBackground,
         limitMs: bgLimitMs,
         power: options?.power,
-        onClear: (waiting) => !ended && ((changes += 1), waiting && wake()),
+        onClear: () => !ended && ((changes += 1), waitingBackground && wake()),
         onExpire: () => !ended && ((changes += 1), wake())
       })
       disposeJournal = () => (journalChanged.dispose(), bgWait.stop())
@@ -318,8 +320,9 @@ function watchSession(host: BotTurnHost, options?: WatchOptions): BotTurnWatch {
             waitForBackground,
             bgWait.expired()
           ).catch(() => unavailable('unread'))
-          if (end && 'waitingSince' in end) {
-            bgWait.arm(end.waitingSince)
+          waitingBackground = end === 'waiting-background'
+          if (end === 'waiting-background') {
+            bgWait.arm()
           } else if (end && !ended) {
             return end
           }

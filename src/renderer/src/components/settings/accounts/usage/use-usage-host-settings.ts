@@ -4,7 +4,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 /** The usage settings the host's own poller reads beside its saved MiniMax/GLM keys. */
 export type UsageHostSettings = Partial<
@@ -103,7 +102,7 @@ export function useUsageHostSettings(
                 'auto.components.settings.useUsageHostSettings.updateFailedNoName',
                 'Could not update the setting on the remote server.'
               ),
-          { description: errorMessage(error) }
+          { description: error instanceof Error ? error.message : String(error) }
         )
       }
     }

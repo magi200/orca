@@ -14,8 +14,6 @@ type Dependencies = {
   getController(): RuntimePtyController | null
   getPty(ptyId: string): RuntimePtyWorktreeRecord | null
   touchSnapshot(ptyId: string): void
-  /** Drops the PTY's idle when it came from the ready screen of an agent other than `inFront`. */
-  releaseScreenIdle(ptyId: string, inFront: TerminalAgent | null): void
   finishDelayedSnapshot(ptyId: string, changed: boolean): void
   /** Main's attach of a surviving session, while in flight; it can restore the launch's agent. */
   pendingAttach(ptyId: string): Promise<unknown> | undefined
@@ -189,7 +187,6 @@ export class RuntimePtyForegroundAgent {
     }
     pty.foregroundAgent = agent
     this.deps.touchSnapshot(ptyId)
-    this.deps.releaseScreenIdle(ptyId, agent)
     return true
   }
 
@@ -237,7 +234,7 @@ export class RuntimePtyForegroundAgent {
     }
     const epoch = this.foregroundEpochs.get(ptyId) ?? {}
     this.foregroundEpochs.set(ptyId, epoch)
-    // A surviving session's attach restores the agent OrcaVIP launched in it, which then needs no scan.
+    // A surviving session's attach restores the agent Orca launched in it, which then needs no scan.
     const attach = this.deps.pendingAttach(ptyId)
     if (attach) {
       await withTimeoutResult(attach, PENDING_ATTACH_WAIT_MS)

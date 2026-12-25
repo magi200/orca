@@ -8,7 +8,6 @@ import {
   isWebTerminalSurfaceTabId,
   toHostSessionTabId
 } from '../../../../../shared/workspace-layout/terminal-surface-id'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   captureRuntimeEnvironmentCall,
   isWebRuntimeSessionActive
@@ -59,7 +58,10 @@ export async function updateWebRuntimePaneLayout(args: {
     unwrapRuntimeRpcResult(response as RuntimeRpcResponse<{ updated: true }>)
     return true
   } catch (error) {
-    console.warn('[web-runtime-session] failed to update pane layout:', errorMessage(error))
+    console.warn(
+      '[web-runtime-session] failed to update pane layout:',
+      error instanceof Error ? error.message : String(error)
+    )
     return false
   }
 }

@@ -69,7 +69,6 @@ beforeEach(async () => {
   repos = []
   runtime = new OrcaRuntimeService(
     partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => repos,
       getRepo: (id) => repos.find((repo) => repo.id === id),
       setWorktreeMeta: (_target, patch) => mergeWorktreeMetaForWrite(undefined, patch)

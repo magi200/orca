@@ -10,11 +10,7 @@ export class RelayAgentPresence {
   private readonly pending = new WeakMap<AgentHookEventPayload, Promise<void>>()
   private readonly claudeContinuations = new ClaudeSessionContinuationTracker()
 
-  constructor(
-    private readonly state: Pick<HookListenerState, 'lastStatusByPaneKey'>,
-    /** Restates the pane's current row, which may be newer than the one a check started on. */
-    private readonly publish: (event: AgentHookEventPayload) => void
-  ) {}
+  constructor(private readonly state: Pick<HookListenerState, 'lastStatusByPaneKey'>) {}
 
   cancel(paneKey?: string): void {
     if (paneKey === undefined) {
@@ -24,27 +20,30 @@ export class RelayAgentPresence {
     }
   }
 
-  check(paneKey: string): Promise<void> {
-    const row = this.current(paneKey)
-    if (!row) {
+  check(
+    row: AgentHookEventPayload | undefined,
+    current: () => AgentHookEventPayload | undefined,
+    publish: (event: AgentHookEventPayload) => void
+  ): Promise<void> {
+    if (!row || current() !== row) {
       return Promise.resolve()
     }
     const existing = this.pending.get(row)
     if (existing) {
       return existing
     }
-    const check = this.followClaudeSessionContinuation(row)
-      .then(() => this.probe(this.current(paneKey)))
+    const check = this.followClaudeSessionContinuation(row, current, publish)
+      .then(() => this.probe(current(), current, publish))
       .finally(() => this.pending.delete(row))
     this.pending.set(row, check)
     return check
   }
 
-  private current(paneKey: string): AgentHookEventPayload | undefined {
-    return this.state.lastStatusByPaneKey.get(paneKey)
-  }
-
-  private probe(owner: AgentHookEventPayload | undefined): Promise<void> {
+  private probe(
+    owner: AgentHookEventPayload | undefined,
+    current: () => AgentHookEventPayload | undefined,
+    publish: (event: AgentHookEventPayload) => void
+  ): Promise<void> {
     if (!owner?.agentPresence?.process || owner.agentPresence.ended) {
       return Promise.resolve()
     }
@@ -53,19 +52,16 @@ export class RelayAgentPresence {
     const check = probeAgentProcessPresence(presence.process, undefined, undefined, (observed) => {
       suspended = observed
     }).then((verdict) => {
-      if (verdict === 'exited' && this.current(owner.paneKey) === owner) {
-        this.publish({
+      if (verdict === 'exited' && current() === owner) {
+        publish({
           ...owner,
           isReplay: undefined,
           hookEventName: 'AgentProcessExit',
           agentPresence: { ...presence, ended: true }
         })
-      } else if (
-        this.current(owner.paneKey) === owner &&
-        (suspended === true) !== (presence.suspended === true)
-      ) {
+      } else if (current() === owner && (suspended === true) !== (presence.suspended === true)) {
         const { suspended: _suspended, ...unsuspended } = presence
-        this.publish({
+        publish({
           ...owner,
           isReplay: undefined,
           hookEventName: undefined,
@@ -79,15 +75,19 @@ export class RelayAgentPresence {
   }
 
   /** Same rebinding as the client's hook server (#24117); the relay owns this host's transcripts. */
-  private async followClaudeSessionContinuation(row: AgentHookEventPayload): Promise<void> {
+  private async followClaudeSessionContinuation(
+    row: AgentHookEventPayload,
+    current: () => AgentHookEventPayload | undefined,
+    publish: (event: AgentHookEventPayload) => void
+  ): Promise<void> {
     const next = await resolvePaneClaudeContinuation(
       this.claudeContinuations,
       this.state.lastStatusByPaneKey,
       row.paneKey,
-      () => this.current(row.paneKey) === row
+      () => current() === row
     )
-    if (next && this.current(row.paneKey) === row) {
-      this.publish({
+    if (next && current() === row) {
+      publish({
         ...row,
         providerSession: next,
         isReplay: true,

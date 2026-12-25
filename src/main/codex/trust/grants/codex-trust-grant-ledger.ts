@@ -3,6 +3,7 @@ import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesy
 import { dirname, join } from 'node:path'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { resolveOrcaManagedCodexHomePath } from '../../configuration/homes/codex-home-paths'
+import '../toml/config-toml-trust'
 import { normalizeCodexTrustProjectPath as getCodexTrustGrantHomeKey } from '../identity/codex-trust-identity'
 
 // Cache verified grants per home to avoid repeating launch-blocking RPCs.
@@ -29,7 +30,7 @@ type CodexTrustGrantLedgerFile = {
   homes: Record<string, CodexTrustGrantLedgerHome>
 }
 
-// Reading grants must not create OrcaVIP's managed home.
+// Reading grants must not create Orca's managed home.
 export function getCodexTrustGrantLedgerPath(): string {
   return join(dirname(resolveOrcaManagedCodexHomePath()), 'trust-grant-ledger.json')
 }

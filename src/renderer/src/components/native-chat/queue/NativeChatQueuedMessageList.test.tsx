@@ -145,14 +145,14 @@ it('fits the live synchronous card, caps the queue while it is open, and submits
     const answerInputRef = useRef<HTMLTextAreaElement>(null)
     return (
       <TooltipProvider>
-        <div data-native-chat-root="true">
+        <div data-native-chat-root="">
           <NativeChatDock>
             <NativeChatQueuedMessageList controller={queue} chatWorktreeId={null} />
             <NativeChatStructuredPromptCard
               prompt={prompt}
               promptResponse={{ respond, holds: () => false }}
               onCancel={() => {}}
-              shouldFocus
+              shouldFocus={false}
               answerInputRef={answerInputRef}
             />
           </NativeChatDock>
@@ -170,11 +170,7 @@ it('fits the live synchronous card, caps the queue while it is open, and submits
   await act(async () => {})
   expect(screen.getByRole('button', { name: '+3 more' })).toBeTruthy()
 
-  const questionCard = view.container.querySelector<HTMLElement>(
-    '[data-native-chat-question-card]'
-  )!
-  questionCard.focus()
-  fireEvent.keyDown(questionCard, { key: 'ArrowRight' })
+  fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
   fireEvent.click(screen.getByRole('button', { name: /full scope/i }))
   fireEvent.click(screen.getByRole('button', { name: 'Next' }))
   expect(respond).not.toHaveBeenCalled()

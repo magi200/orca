@@ -148,18 +148,7 @@ export function nativeChatTurnDiffs(
   )
 }
 
-/** The turn whose changed files wait for it to settle, on desktop and the phone alike. Work that is
- *  only the queue starting its next send (`queueSendsNext`) has already settled the turn before it. */
-export function nativeChatUnsettledTurnKey(
-  liveTurnKey: string | undefined,
-  working: boolean,
-  queueSendsNext = false
-): string | undefined {
-  return working && !queueSendsNext ? liveTurnKey : undefined
-}
-
-/** Files the phone card shows before "Show N more"; matches desktop's `NATIVE_CHAT_TURN_DIFF_SHOWN_FILES`. */
-export const NATIVE_CHAT_TURN_DIFF_FILE_LIMIT = 5
+export const NATIVE_CHAT_TURN_DIFF_FILE_LIMIT = 20
 
 /** Compare recorded inputs so unrelated streaming turns do not repaint existing outcome cards. */
 export function sameNativeChatTurnDiff(

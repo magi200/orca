@@ -6,7 +6,6 @@ import {
 
 const store = {
   getRepos: () => [],
-  getProjectGroups: () => [],
   getAllWorktreeMeta: () => ({}),
   getAllWorktreeMetaForHost: () => ({})
 }

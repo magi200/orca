@@ -17,7 +17,6 @@ import {
   codeHostFailure,
   type CodeHostFailure
 } from '../../../../shared/source-control/code-host-failure-copy'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type SubmitPRReviewInput = {
   prNumber: number
@@ -48,7 +47,7 @@ function githubFailureText(err: unknown): string {
     // Not a GitHub JSON body (network or auth failure); stderr carries the reason.
   }
   const text = [stderr.trim(), ...reasons].filter(Boolean).join(' — ')
-  return text || errorMessage(err)
+  return text || (err instanceof Error ? err.message : String(err))
 }
 
 function reviewFailure(text: string): CodeHostFailure {

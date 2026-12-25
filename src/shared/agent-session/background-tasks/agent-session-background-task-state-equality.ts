@@ -19,7 +19,6 @@ export function backgroundTaskStatesEqual(
     left.supportsTaskStop !== right.supportsTaskStop ||
     left.supportsStopAll !== right.supportsStopAll ||
     left.incomplete !== right.incomplete ||
-    left.lastSendAt !== right.lastSendAt ||
     left.workerDock?.revision !== right.workerDock?.revision ||
     left.workerDock?.open !== right.workerDock?.open
   ) {
@@ -28,7 +27,6 @@ export function backgroundTaskStatesEqual(
   return (
     agentSessionBackgroundTasksEqual(left.tasks, right.tasks) &&
     agentSessionBackgroundTasksEqual(left.settledTasks, right.settledTasks) &&
-    agentChildWorkViewsEqual(left.children, right.children) &&
-    agentChildWorkViewsEqual(left.finishedRuns, right.finishedRuns)
+    agentChildWorkViewsEqual(left.children, right.children)
   )
 }

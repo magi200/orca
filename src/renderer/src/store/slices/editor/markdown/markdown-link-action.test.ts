@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMarkdownLinkAction } from './markdown-link-action'
-import { beginLinkOpenRequest, takeLinkOpenOrder } from '@/lib/links/link-open-request'
 import type * as editorFocusReveal from '../focus/editor-focus-reveal'
-import type { AppStoreGet } from '../../../types'
+import type { EditorGet } from '../types/editor-set-get'
 
 const statRuntimePathMock = vi.fn()
 const scheduleEditorLineRevealMock = vi.fn()
@@ -35,7 +34,7 @@ const openFile = vi.fn()
 const setPendingMarkdownAnchor = vi.fn()
 const setMarkdownViewMode = vi.fn()
 
-function click(rawHref: string, clickOrder = takeLinkOpenOrder()): Promise<void> {
+function click(rawHref: string): Promise<void> {
   const state = {
     activeGroupIdByWorktree: { 'wt-1': 'group-1' },
     // Why: a link outside the worktree opens only once the catalog proves the source is local.
@@ -52,9 +51,9 @@ function click(rawHref: string, clickOrder = takeLinkOpenOrder()): Promise<void>
     setMarkdownViewMode
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the action reads only the members above.
-  const get = (() => state) as unknown as AppStoreGet
+  const get = (() => state) as unknown as EditorGet
   const { activateMarkdownLink } = createMarkdownLinkAction(vi.fn(), get)
-  return activateMarkdownLink(clickOrder, rawHref, {
+  return activateMarkdownLink(rawHref, {
     sourceFilePath: '/repo/docs/index.md',
     worktreeId: 'wt-1',
     worktreeRoot: '/repo',
@@ -167,23 +166,5 @@ describe('activateMarkdownLink', () => {
       }),
       expect.anything()
     )
-  })
-
-  it('leaves a newer open alone when an older click only now reaches the file system', async () => {
-    const olderClick = takeLinkOpenOrder()
-    const newerIsCurrent = beginLinkOpenRequest()
-
-    await click('guide.md', olderClick)
-
-    expect(newerIsCurrent()).toBe(true)
-    expect(openFile).not.toHaveBeenCalled()
-  })
-
-  it('opens only the last of two clicks that waited together', async () => {
-    const [first, second] = [takeLinkOpenOrder(), takeLinkOpenOrder()]
-
-    await Promise.all([click('first.md', first), click('second.md', second)])
-
-    expect(openFile.mock.calls.map(([file]) => file.filePath)).toEqual(['/repo/docs/second.md'])
   })
 })

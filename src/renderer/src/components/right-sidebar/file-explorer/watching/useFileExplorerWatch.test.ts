@@ -806,12 +806,11 @@ describe('independent cache and expansion publications', () => {
 
     await emit('/r', [{ kind: 'create', absolutePath: path, isDirectory: true }])
     act(() => {
-      useAppStore.setState({ expandedDirs: { [worktreeId]: new Set(['/r/p', path]) } })
+      useAppStore.setState({ expandedDirs: { [worktreeId]: new Set([path]) } })
     })
     expect(hook.result.current.dirCache).toBe(cache)
     await emit('/r', [{ kind: 'overflow', absolutePath: '/r' }])
     await answer(takeRead('/r'), ['p'])
-    await answer(takeRead('/r/p'), ['c'])
     await answer(takeRead(path), ['new.ts'])
     expect(names(hook, path)).toEqual(['new.ts'])
   })

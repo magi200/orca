@@ -231,3 +231,13 @@ export function acknowledgeLatestSkillUpdateRun(): void {
     acknowledgeSkillUpdateRun(latestTargetKey)
   }
 }
+
+/** @internal - tests need a clean module between cases. */
+export function _resetSkillUpdateRunStore(): void {
+  for (const slot of slots.values()) {
+    clearSuccessTimer(slot)
+  }
+  slots.clear()
+  listeners.clear()
+  latestTargetKey = null
+}

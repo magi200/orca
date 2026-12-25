@@ -241,20 +241,21 @@ export async function getMergeRequestForBranch(
       [detail.stderr, detail.stdout, error instanceof Error ? error.message : ''].join('\n')
     ).type
     if (
-      (kind === 'not_found' ||
-        kind === 'permission_denied' ||
-        /HTTP\s+401|unauthorized/i.test(
-          [detail.stderr, detail.stdout, error instanceof Error ? error.message : ''].join('\n')
-        )) &&
-      membershipTargetId !== undefined
+      kind === 'not_found' ||
+      kind === 'permission_denied' ||
+      /HTTP\s+401|unauthorized/i.test(
+        [detail.stderr, detail.stdout, error instanceof Error ? error.message : ''].join('\n')
+      )
     ) {
-      forgetMergedMRCommitMembership({
-        targetProjectId: membershipTargetId,
-        repoPath,
-        project: projectRef,
-        connectionId,
-        localGitOptions
-      })
+      if (membershipTargetId !== undefined) {
+        forgetMergedMRCommitMembership({
+          targetProjectId: membershipTargetId,
+          repoPath,
+          project: projectRef,
+          connectionId,
+          localGitOptions
+        })
+      }
     }
     if (throwOnFailure) {
       throw error

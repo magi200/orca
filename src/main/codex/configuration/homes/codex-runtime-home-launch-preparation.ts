@@ -169,7 +169,7 @@ export function createCodexRuntimeHomeLaunchPreparation(deps: {
           isHooksEnabled,
           launchesCodex,
           mirrorHomes ? configPreparation : undefined,
-          !hooksEnabled && (!!birthProof || readAgentHookAdmissionPhase(settings) === 'waiting')
+          !hooksEnabled && (!!birthProof || readAgentHookAdmissionPhase(settings) !== null)
         )
         if (status.state === 'error') {
           console.warn(

@@ -15,35 +15,9 @@ import {
 import { subscribeAgentTaskCompleteTrackingEnabled } from './agent-task-complete-settings'
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { TerminalBellCompletionArbitration } from './terminal-bell-completion-arbitration'
-import type { PaneSessionBase } from '../pane-session-field-groups'
-
-export type AgentTaskCompleteNotify = {
-  agentTaskCompleteSettingsUnsubscribe: (() => void) | null
-  agentTaskCompleteNotificationGraceTimer: ReturnType<typeof setTimeout> | null
-  agentTaskCompleteNotificationMaxTimer: ReturnType<typeof setTimeout> | null
-  agentTaskCompleteStatusUnsubscribe: (() => void) | null
-  scheduleAgentTaskCompleteNotification: (
-    title: string,
-    options?: {
-      allowDoneDetailAfterGrace?: boolean
-      agentStatusSnapshot?: AgentCompletionStatusSnapshot
-      agentCompletionSource?: AgentCompletionDispatchMeta['source']
-    }
-  ) => void
-}
-
-export type BurstBellSession = Pick<
-  ConnectPanePtySession,
-  | 'hasPendingAgentTaskCompleteNotification'
-  | 'pendingTerminalBellNotification'
-  | 'clearTerminalBellNotificationTimer'
-  | 'hookOwnedIdleAbsorbsBell'
-  | 'agentTaskCompleteNotificationMaxTimer'
->
 
 /** Hook-owned idle absorbs the burst’s current or late BEL through the completion max wait, like claimed title completion. */
-export function absorbBurstBellForHookOwnedIdle(session: BurstBellSession): void {
+export function absorbBurstBellForHookOwnedIdle(session: ConnectPanePtySession): void {
   if (session.hasPendingAgentTaskCompleteNotification()) {
     return
   }
@@ -57,12 +31,7 @@ export function absorbBurstBellForHookOwnedIdle(session: BurstBellSession): void
   }, AGENT_TASK_COMPLETE_NOTIFICATION_MAX_WAIT_MS)
 }
 
-type AgentTaskCompleteNotifySession = PaneSessionBase &
-  AgentTaskCompleteNotify &
-  TerminalBellCompletionArbitration &
-  Pick<ConnectPanePtySession, 'agentCompletionCoordinator'>
-
-export function installAgentTaskCompleteNotify(session: AgentTaskCompleteNotifySession): void {
+export function installAgentTaskCompleteNotify(session: ConnectPanePtySession): void {
   session.scheduleAgentTaskCompleteNotification = (
     title: string,
     options: {

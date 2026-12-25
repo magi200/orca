@@ -7,6 +7,7 @@ import {
   removeManagedCommands
 } from '../agent-hooks/installation/commands/managed-hook-command-matching'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
+import { isPlainObject } from '../agent-hooks/installation/configuration/hooks-json-read'
 import {
   MANAGED_HOOK_TIMEOUT_MILLISECONDS,
   MANAGED_HOOK_TIMEOUT_SECONDS,
@@ -17,7 +18,6 @@ import {
   wrapWindowsBatchHookCommand,
   wrapWindowsDirectCmdHookCommand
 } from '../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
-import { isPlainRecord } from '../../shared/validation/plain-record'
 
 const KIRO_SCRIPT_BASE = 'kiro-hook'
 
@@ -37,9 +37,9 @@ export function isKiroHooksConfigSupported(config: Record<string, unknown>): boo
     return true
   }
   if (Array.isArray(config.hooks)) {
-    return config.hooks.every(isPlainRecord)
+    return config.hooks.every(isPlainObject)
   }
-  if (!isPlainRecord(config.hooks)) {
+  if (!isPlainObject(config.hooks)) {
     return false
   }
   const hooks = config.hooks
@@ -84,7 +84,7 @@ export function getKiroRemoteManagedCommand(scriptPath: string): string {
 }
 
 /** V3 runs hook files through Node's shell (cmd.exe on Windows) and ignores unread stdin, so chats and
- *  other non-pane sessions exit in that shell without starting OrcaVIP's script or a stdin drain. */
+ *  other non-pane sessions exit in that shell without starting Orca's script or a stdin drain. */
 export function getKiroStandaloneManagedCommand(scriptPath: string): string {
   if (process.platform !== 'win32') {
     return getKiroRemoteStandaloneManagedCommand(scriptPath)
@@ -92,7 +92,7 @@ export function getKiroStandaloneManagedCommand(scriptPath: string): string {
   // cmd.exe runs a bare .cmd path in-process, and the script exits on its own pane guard.
   return (
     wrapWindowsDirectCmdHookCommand(scriptPath) ??
-    `if defined ORCAVIP_PANE_KEY ${wrapWindowsBatchHookCommand(scriptPath)}`
+    `if defined ORCA_PANE_KEY ${wrapWindowsBatchHookCommand(scriptPath)}`
   )
 }
 
@@ -115,7 +115,7 @@ function buildManagedDefinition(event: string, command: string): HookDefinition 
 /** List-form entry, as in V3 hook files and agents `kiro-cli agent upgrade` rewrote. */
 export function buildKiroListHook(trigger: string, command: string): Record<string, unknown> {
   return {
-    name: `orcavip-agent-status-${trigger}`,
+    name: `orca-agent-status-${trigger}`,
     trigger,
     ...(KIRO_TOOL_EVENTS.has(trigger) ? { matcher: '*' } : {}),
     action: { type: 'command', command },
@@ -127,9 +127,9 @@ export function kiroListHookRunsManagedCommand(
   entry: unknown,
   isManagedCommand: (command: string | undefined) => boolean
 ): boolean {
-  const action = isPlainRecord(entry) ? entry.action : undefined
+  const action = isPlainObject(entry) ? entry.action : undefined
   return (
-    isPlainRecord(action) &&
+    isPlainObject(action) &&
     !hasNonEmptySiblingArgs(action) &&
     typeof action.command === 'string' &&
     isManagedCommand(action.command)
@@ -140,7 +140,7 @@ function managedListHookEvent(
   entry: unknown,
   isManagedCommand: (command: string | undefined) => boolean
 ): string | null {
-  if (!isPlainRecord(entry) || !kiroListHookRunsManagedCommand(entry, isManagedCommand)) {
+  if (!isPlainObject(entry) || !kiroListHookRunsManagedCommand(entry, isManagedCommand)) {
     return null
   }
   return KIRO_HOOK_EVENTS.find((event) => event === entry.trigger) ?? null
@@ -149,7 +149,7 @@ function managedListHookEvent(
 // An upgraded agent carries `permissions`; object-form hooks would knock it out of the universal format.
 function usesListHooks(config: Record<string, unknown>): boolean {
   return (
-    Array.isArray(config.hooks) || (config.hooks === undefined && isPlainRecord(config.permissions))
+    Array.isArray(config.hooks) || (config.hooks === undefined && isPlainObject(config.permissions))
   )
 }
 
@@ -164,7 +164,7 @@ function applyManagedKiroListHooks(
     if (event === null) {
       return [entry]
     }
-    // Refresh the first OrcaVIP entry per event where it sits; drop duplicates.
+    // Refresh the first Orca entry per event where it sits; drop duplicates.
     return missing.delete(event) ? [buildKiroListHook(event, command)] : []
   })
   return [...kept, ...[...missing].map((event) => buildKiroListHook(event, command))]
@@ -184,8 +184,8 @@ function withHooks(
 function splitDefinitions(value: unknown): { definitions: HookDefinition[]; other: unknown[] } {
   const entries = Array.isArray(value) ? value : []
   return {
-    definitions: entries.filter(isPlainRecord),
-    other: entries.filter((entry) => !isPlainRecord(entry))
+    definitions: entries.filter(isPlainObject),
+    other: entries.filter((entry) => !isPlainObject(entry))
   }
 }
 
@@ -198,7 +198,7 @@ function hasManagedDefinition(
   )
 }
 
-/** Preserve user hooks while converging to one OrcaVIP hook per event. */
+/** Preserve user hooks while converging to one Orca hook per event. */
 export function applyManagedKiroHooks(
   config: Record<string, unknown>,
   command: string,
@@ -208,7 +208,7 @@ export function applyManagedKiroHooks(
     const entries = Array.isArray(config.hooks) ? config.hooks : []
     return { ...config, hooks: applyManagedKiroListHooks(entries, command, isManagedCommand) }
   }
-  const hooks: Record<string, unknown> = isPlainRecord(config.hooks) ? { ...config.hooks } : {}
+  const hooks: Record<string, unknown> = isPlainObject(config.hooks) ? { ...config.hooks } : {}
   for (const event of KIRO_HOOK_EVENTS) {
     const { definitions, other } = splitDefinitions(hooks[event])
     hooks[event] = [
@@ -232,7 +232,7 @@ export function removeManagedKiroHooks(
     return hooks.length === original.length ? config : withHooks(config, hooks)
   }
   if (
-    !isPlainRecord(original) ||
+    !isPlainObject(original) ||
     !Object.values(original).some((value) => hasManagedDefinition(value, isManagedCommand))
   ) {
     return config
@@ -257,12 +257,12 @@ export function readManagedKiroHookEvents(
   config: unknown,
   isManagedCommand: (command: string | undefined) => boolean
 ): Set<string> {
-  if (isPlainRecord(config) && Array.isArray(config.hooks)) {
+  if (isPlainObject(config) && Array.isArray(config.hooks)) {
     return new Set(
       config.hooks.flatMap((entry) => managedListHookEvent(entry, isManagedCommand) ?? [])
     )
   }
-  const hooks = isPlainRecord(config) && isPlainRecord(config.hooks) ? config.hooks : {}
+  const hooks = isPlainObject(config) && isPlainObject(config.hooks) ? config.hooks : {}
   return new Set(
     KIRO_HOOK_EVENTS.filter((event) => hasManagedDefinition(hooks[event], isManagedCommand))
   )

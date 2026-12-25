@@ -6,7 +6,6 @@ import {
   readClaudePermissionMode,
   readClaudeReportedPermissionMode
 } from '../startup/claude-structured-init-proof'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export type ClaudeFullAccessPolicy = {
   /** Each raw stdout chunk, no later than the SDK reads it. */
@@ -24,17 +23,21 @@ export type ClaudeFullAccessPolicy = {
   retained: () => { partialChars: number; requests: number }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 /** Auto-approves exactly where the chat's latest pick is Full access and Claude, in wire order,
  *  runs Full access or Plan entered from it: a Full access launch is that pick, or a kept agent's
  *  live pick (`live`: watching from that pick, so Claude's mode is unknown until it reports).
  *  The SDK answers permission requests straight from its reader while ordinary frames queue
- *  behind OrcaVIP's pausable consumer, and a stdout chunk is read ahead of the requests in it,
+ *  behind Orca's pausable consumer, and a stdout chunk is read ahead of the requests in it,
  *  so each request keeps the mode in effect at its own position in the stream. */
 export function createClaudeFullAccessPolicy(
   providerSessionId: string,
   live = false,
-  /** OrcaVIP learned Claude refuses bypass. Claude reports no change while it stays in Plan, so a
-   *  refusal OrcaVIP never reads (settings changed mid-Plan) shows only once Plan ends. */
+  /** Orca learned Claude refuses bypass. Claude reports no change while it stays in Plan, so a
+   *  refusal Orca never reads (settings changed mid-Plan) shows only once Plan ends. */
   bypassRefused: () => boolean = () => false
 ): ClaudeFullAccessPolicy {
   const decoder = new StringDecoder('utf8')
@@ -52,9 +55,9 @@ export function createClaudeFullAccessPolicy(
 
   const remember = (request: unknown): void => {
     if (
-      !isPlainRecord(request) ||
+      !isRecord(request) ||
       request.type !== 'control_request' ||
-      !isPlainRecord(request.request) ||
+      !isRecord(request.request) ||
       request.request.subtype !== 'can_use_tool'
     ) {
       return
@@ -84,7 +87,7 @@ export function createClaudeFullAccessPolicy(
     } catch {
       return
     }
-    if (!isPlainRecord(frame)) {
+    if (!isRecord(frame)) {
       return
     }
     if (frame.type === 'control_request') {
@@ -93,8 +96,8 @@ export function createClaudeFullAccessPolicy(
     }
     if (frame.type === 'control_response') {
       // Initialize's reply resends requests still waiting for an answer.
-      const response = isPlainRecord(frame.response) ? frame.response : null
-      // Initialize's reply also names the mode Claude opened in, ahead of any Plan OrcaVIP restores.
+      const response = isRecord(frame.response) ? frame.response : null
+      // Initialize's reply also names the mode Claude opened in, ahead of any Plan Orca restores.
       const opened = readClaudeOpenedPermissionMode(response?.response)
       if (mode === undefined && opened !== null && opened !== 'plan') {
         beforePlan = readClaudePermissionMode(opened)
@@ -141,7 +144,7 @@ export function createClaudeFullAccessPolicy(
     allows: (requestId) => {
       const atRequest = modeAtRequest.get(requestId)
       modeAtRequest.delete(requestId)
-      // A request OrcaVIP never saw on the wire has no position, so it never inherits a later mode.
+      // A request Orca never saw on the wire has no position, so it never inherits a later mode.
       return picked && (atRequest === 'plan' ? !bypassRefused() : (atRequest ?? false))
     },
     mode: () => mode,

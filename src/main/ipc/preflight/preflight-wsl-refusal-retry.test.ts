@@ -10,12 +10,9 @@ vi.mock('../../browser/hidden-helper-window', () => ({
   isHiddenHelperContents: () => helpers.visibleOnlyHelper
 }))
 vi.mock('../../window/visibility/main-window-visibility', () => ({
-  hasMainWindowBeenShown: () => windows.shown,
-  isMainWindowVisible: () => windows.visible
+  hasMainWindowBeenShown: () => windows.shown
 }))
 vi.mock('electron', () => ({
-  app: {},
-  BaseWindow: {},
   BrowserWindow: {
     getAllWindows: () => [
       {
@@ -54,7 +51,6 @@ vi.mock('../../wsl/discovery/wsl-distro-registration-check', () => ({
   }
 }))
 
-await import('../../window/app-window-routing')
 const { broadcastWhenRefusedWslDistroRuns, PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL } =
   await import('./preflight-wsl-refusal-retry')
 const { resetRendererReasksForTests } = await import('./wsl-renderer-reask-deferrals')
@@ -90,9 +86,9 @@ afterEach(() => {
 const refuse = (distro: string, inUse?: () => ReadonlySet<string>) =>
   broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError(distro), { key: 'fs-read', inUse })
 
-it('tells renderers a refusing distro runs once it is started outside OrcaVIP, with no OrcaVIP act', async () => {
+it('tells renderers a refusing distro runs once it is started outside Orca, with no Orca act', async () => {
   await refuse('orca-qa-f4')
-  // Started from another app: nothing in OrcaVIP touched it.
+  // Started from another app: nothing in Orca touched it.
   running.distros = ['orca-qa-f4']
 
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)
@@ -202,7 +198,7 @@ it('never polls for a launch whose window was never shown, though Windows calls 
   expect((await refuseEveryMinuteFor12Minutes()).pollLists).toBe(0)
 })
 
-it('never polls when the only visible window is a hidden helper (a page OrcaVIP loads for itself)', async () => {
+it('never polls when the only visible window is a hidden helper (a page Orca loads for itself)', async () => {
   helpers.visibleOnlyHelper = true
   expect((await refuseEveryMinuteFor12Minutes()).pollLists).toBe(0)
 })

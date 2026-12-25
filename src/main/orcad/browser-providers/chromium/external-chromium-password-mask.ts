@@ -1,3 +1,4 @@
+import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import {
   agentBrowserEvalCommand,
   parseAgentBrowserTabs,
@@ -12,7 +13,6 @@ import {
   collectSnapshotPasswordCandidates
 } from './external-chromium-snapshot-line-mask'
 import { runExternalChromiumWithinBudget } from './external-chromium-command-budget'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const MAX_REF_CHECKS = 128
 const PASSWORD_PROBE_TIMEOUT_MS = 2_000
@@ -35,7 +35,7 @@ type SnapshotMaskOptions = {
 function readAttrValue(result: unknown): string {
   return typeof result === 'string'
     ? result
-    : isPlainRecord(result) && typeof result.value === 'string'
+    : isRecord(result) && typeof result.value === 'string'
       ? result.value
       : ''
 }
@@ -114,7 +114,7 @@ async function resolvePasswordMaskTargets(
     }
   }
   const reflessStep = reflessStepIndex === -1 ? undefined : steps[reflessStepIndex]
-  const reflessResult = isPlainRecord(reflessStep?.result)
+  const reflessResult = isRecord(reflessStep?.result)
     ? reflessStep.result.result
     : reflessStep?.result
   const maskReflessNonInput =
@@ -178,7 +178,7 @@ async function maskSnapshotPayload(
   if (typeof snapshot === 'string') {
     return maskSnapshotText(session, snapshot, maskOpts)
   }
-  if (!isPlainRecord(snapshot)) {
+  if (!isRecord(snapshot)) {
     return snapshot
   }
   if (snapshot.kind === 'full' && typeof snapshot.tree === 'string') {
@@ -187,7 +187,7 @@ async function maskSnapshotPayload(
   }
   if (
     snapshot.kind === 'delta' &&
-    isPlainRecord(snapshot.treeChange) &&
+    isRecord(snapshot.treeChange) &&
     Array.isArray(snapshot.treeChange.lines)
   ) {
     const rawLines = snapshot.treeChange.lines
@@ -227,7 +227,7 @@ async function maskExecPayloadRecord(
   let next = record
   if (
     typeof record.snapshot === 'string' ||
-    (isPlainRecord(record.snapshot) && typeof record.snapshot.kind === 'string')
+    (isRecord(record.snapshot) && typeof record.snapshot.kind === 'string')
   ) {
     const payload: ExternalChromiumSnapshotPayload =
       typeof record.snapshot === 'string'
@@ -268,7 +268,7 @@ export async function maskExternalChromiumExecSnapshotResult(
     const nextSteps: unknown[] = []
     for (let i = 0; i < result.length; i += 1) {
       const step = result[i]
-      if (!isPlainRecord(step) || !isPlainRecord(step.result)) {
+      if (!isRecord(step) || !isRecord(step.result)) {
         nextSteps.push(step)
         continue
       }
@@ -288,7 +288,7 @@ export async function maskExternalChromiumExecSnapshotResult(
   }
   if (
     (command[0] === 'snapshot' || (command[0] === 'diff' && command[1] === 'snapshot')) &&
-    isPlainRecord(result)
+    isRecord(result)
   ) {
     return maskExecPayloadRecord(session, result, false, deadline)
   }

@@ -136,7 +136,7 @@ export function overrideBridgeWebContentsLookup(
     configurable: true,
     enumerable: true,
     writable: true,
-    value(id: number) {
+    value: function (id: number) {
       const target: unknown = webContentsFromIdMock(id)
       return target &&
         typeof target === 'object' &&

@@ -3,8 +3,11 @@ import type {
   AgentJournalRenderItem
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { BotMemoryRecord } from './bot-memory-record'
-import { botMemoryLineFact } from '../../shared/bot-memory-line-fact'
-import { botMemoryChange, onlyBotMemoryFactsChanged } from '../../shared/bot-memory-lines'
+import {
+  botMemoryChange,
+  onlyBotMemoryFactsChanged,
+  parseBotMemoryFacts
+} from '../../shared/bot-memory-lines'
 import {
   botMemoryUpdatedNoteBody,
   type BotMemoryUpdatedNote
@@ -26,7 +29,7 @@ export function botTurnMemoryReceipt(
 ): ReturnType<typeof botMemoryUpdatedNoteBody> | null {
   const change = botMemoryChange(before.memory ?? '', memory ?? '')
   const words = (lines: typeof change.added): string[] =>
-    lines.map(({ line }) => botMemoryLineFact(line).text)
+    lines.map(({ line }) => parseBotMemoryFacts(line)[0]?.text ?? line)
   const changedTopics = [...new Set([...before.topics.keys(), ...topics.keys()])]
     .filter((name) => before.topics.get(name)?.fingerprint !== topics.get(name)?.fingerprint)
     .map((name) => `memory/${name}`)

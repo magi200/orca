@@ -6,21 +6,19 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useWorkspaceHostName } from '../../worktree/execution-hosts/use-workspace-host-name'
 import type { MobileSessionController } from '../use-mobile-session-controller'
 
-export type MobileSessionTabRenameModalController = Pick<
-  MobileSessionController,
-  | 'hostId'
-  | 'renameTarget'
-  | 'setRenameTarget'
-  | 'handleRename'
-  | 'terminalRenameWrite'
-  | 'chatRenameWrite'
->
-
 /** Renames a terminal or a chat; the desktop's name is the one every client shows. */
 export function MobileSessionTabRenameModal({
   controller
 }: {
-  controller: MobileSessionTabRenameModalController
+  controller: Pick<
+    MobileSessionController,
+    | 'hostId'
+    | 'renameTarget'
+    | 'setRenameTarget'
+    | 'handleRename'
+    | 'terminalRenameWrite'
+    | 'chatRenameWrite'
+  >
 }) {
   const t = useMobileTranslation()
   const { hostId, renameTarget, setRenameTarget, handleRename } = controller

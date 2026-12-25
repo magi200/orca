@@ -220,7 +220,6 @@ export function MarkdownPreviewSurface({
                   activeMatchIndex={foundation.activeMatchIndex}
                   searchInstance={foundation.searchInstanceRef.current}
                   scrollCacheKey={scrollCacheKey}
-                  scrollMarks={foundation.scrollMarks}
                   activeAnnotationBlockKey={foundation.activeAnnotationBlockKey}
                 />
               ) : documentState.status === 'error' ? (

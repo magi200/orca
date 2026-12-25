@@ -1,5 +1,6 @@
 import { terminalLinkTooltipPlacement } from './terminal-input/terminal-link-tooltip-placement'
 import type { ManagedPaneInternal } from './pane-manager-types'
+import './pane-layout/pane-tree-ops'
 import { safeFit } from './terminal-fit/pane-fit'
 import {
   attachPaneFitResizeObserver,
@@ -101,7 +102,7 @@ export function openTerminal(
   if (ligatures) {
     attachLigatures(pane)
   }
-  // Deferred attachment restores OrcaVIP's DA1 handler after the addon registers its own.
+  // Deferred attachment restores Orca's DA1 handler after the addon registers its own.
   if (inlineImages) {
     attachInlineImages(pane)
   }

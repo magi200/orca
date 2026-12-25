@@ -29,6 +29,10 @@ import type {
   BrowserUserAgentMode
 } from '../../../shared/browser/identity/browser-user-agent-mode'
 import type {
+  BrowserClientPageMetadataParams,
+  BrowserClientPageMetadataPublishOutcome
+} from '../../../shared/browser/client-hosting/browser-client-page-metadata-protocol'
+import type {
   BrowserLocalPagePrompt,
   BrowserPagePromptResponse,
   BrowserPagePromptResult
@@ -75,7 +79,6 @@ import type {
 export type BrowserApi = {
   /** Absent on clients that host no browser guests, including web clients. */
   readClientHostId?: () => string | null
-  onClientPageGuestDestroyed?: (callback: (webContentsId: number) => void) => () => void
   onClientPageRendererRequest?: (
     callback: (
       request: BrowserClientPageRendererRequest
@@ -141,7 +144,7 @@ export type BrowserApi = {
     browserPageId: string
     direction: BrowserPageZoomDirection
   }) => Promise<BrowserPageSiteDisplay | null>
-  /** Null makes the site match OrcaVIP's theme again. */
+  /** Null makes the site match Orca's theme again. */
   setPageSiteColorScheme: (args: {
     browserPageId: string
     colorScheme: BrowserSiteColorScheme | null
@@ -155,6 +158,11 @@ export type BrowserApi = {
     state: BrowserViewportScrollState
   }) => void
   setAnnotationViewportBridge: (args: BrowserSetAnnotationViewportBridgeArgs) => Promise<boolean>
+  /** Uses the owning runtime's host lease. */
+  publishClientPageMetadata: (args: {
+    environmentId: string
+    params: BrowserClientPageMetadataParams
+  }) => Promise<BrowserClientPageMetadataPublishOutcome>
   onGuestLoadFailed: (
     callback: (args: { browserPageId: string; loadError: BrowserLoadError }) => void
   ) => () => void

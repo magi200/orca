@@ -1,4 +1,4 @@
-/** Keep focus decisions free of DOM/events for node tests. */
+/** Keep focus decisions free of DOM/events for node tests; gate rationale lives in focus-follows-mouse-design.md. */
 
 export type FocusFollowsMouseInput = {
   featureEnabled: boolean

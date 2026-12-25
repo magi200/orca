@@ -42,16 +42,6 @@ function createMemorySftp(
       }
       cb(enoent(path))
     },
-    lstat(
-      path: string,
-      cb: (err: Error | null, stats?: { isSymbolicLink: () => boolean }) => void
-    ) {
-      if (files.has(path)) {
-        cb(null, { isSymbolicLink: () => false })
-        return
-      }
-      cb(enoent(path))
-    },
     ext_openssh_rename(src: string, dst: string, cb: (err: Error | null) => void) {
       const value = files.get(src)
       if (value === undefined) {
@@ -144,7 +134,7 @@ describe('HermesHookService', () => {
 
       expect(status.state).toBe('partial')
       expect(status.managedHooksPresent).toBe(false)
-      expect(status.detail).toContain('not OrcaVIP-managed')
+      expect(status.detail).toContain('not Orca-managed')
       expect(readFileSync(join(pluginDir, fileName), 'utf-8')).toBe(userContent)
       const sibling = fileName === '__init__.py' ? 'plugin.yaml' : '__init__.py'
       expect(existsSync(join(pluginDir, sibling))).toBe(false)
@@ -238,7 +228,7 @@ describe('HermesHookService', () => {
       )
     ).toEqual(files)
 
-    // Hermes would refuse these, so OrcaVIP writes nothing for them.
+    // Hermes would refuse these, so Orca writes nothing for them.
     for (const args of ['-p ghost', '-p missing', '-p "Bad Name"', '-p "']) {
       await installWith(args)
     }
@@ -327,7 +317,7 @@ describe('HermesHookService', () => {
     expect(existsSync(missing)).toBe(false)
   })
 
-  it('installs the plugin files into an active profile that already enables orcavip-status', async () => {
+  it('installs the plugin files into an active profile that already enables orca-status', async () => {
     const root = makeTempHome()
     const home = join(root, 'profiles', 'soros')
     const pluginDir = join(home, 'plugins', HERMES_PLUGIN_NAME)
@@ -345,7 +335,7 @@ describe('HermesHookService', () => {
       terminal: { client_env_passthrough: expect.arrayContaining(['ORCA_AGENT_PANE']) }
     })
 
-    // A terminal section OrcaVIP cannot edit safely must not keep the plugin out.
+    // A terminal section Orca cannot edit safely must not keep the plugin out.
     const anchored = join(root, 'profiles', 'anchored')
     const anchoredConfig = `plugins:\n  enabled: [${HERMES_PLUGIN_NAME}]\nterminal: &t\n  cwd: .\n`
     mkdirSync(anchored, { recursive: true })
@@ -401,7 +391,7 @@ describe('HermesHookService', () => {
 
     expect(status.state).toBe('partial')
     expect(status.managedHooksPresent).toBe(false)
-    expect(status.detail).toContain('not OrcaVIP-managed')
+    expect(status.detail).toContain('not Orca-managed')
     expect(files.get(initPath)).toBe(userInit)
     expect(files.get(configPath)).toBe(originalConfig)
   })

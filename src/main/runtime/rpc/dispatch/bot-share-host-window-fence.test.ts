@@ -6,12 +6,10 @@ import { OrcaRuntimeService } from '../../orca-runtime'
 import { z } from 'zod'
 import { RpcDispatcher } from '../dispatcher'
 import { defineMethod, type RpcAnyMethodDeclaration } from '../core'
-import { loadAllRpcMethods } from '../methods/rpc-method-registry'
+import { ALL_RPC_METHODS } from '../methods/rpc-method-registry'
 import { callerScopeOf } from '../server/pairing/device-principal'
 import { reachesHostWindow } from '../../../bots/team-share/teammate-rules'
 import { getRuntimeBrowserPageRegistry } from '../../browser/client-pages/runtime-browser-page-registry'
-
-const ALL_RPC_METHODS = await loadAllRpcMethods()
 
 const callerOf = (runtime: OrcaRuntimeService) => ({
   pageDeviceOf: (page: string) => {

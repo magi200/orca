@@ -150,7 +150,7 @@ export function useBotSidebarArrangement(
   asleepIds: ReadonlySet<string>,
   sortSignals: ReadonlyMap<string, BotPreviewSignal>,
   poppedOutIds?: ReadonlySet<string>,
-  options?: { readonly ignoreFilters?: boolean; readonly pinned?: ReadonlySet<string> }
+  options?: { readonly ignoreFilters?: boolean }
 ): Entry[] {
   const ignoreFilters = options?.ignoreFilters === true
   const view = useAppStoreKey('botSidebarView')
@@ -200,12 +200,7 @@ export function useBotSidebarArrangement(
     withoutPoppedOutBots(
       withoutSharedBots(
         filterBotSidebarEntriesByHost(
-          // A pinned bot outlasts Hide paused. Only ids leave these copies.
-          entries.map((entry, index) =>
-            entry.kind === 'bot' && options?.pinned?.has(entry.id)
-              ? { ...entry, index, bot: { ...entry.bot, paused: false } }
-              : { ...entry, index }
-          ),
+          entries.map((entry, index) => ({ ...entry, index })),
           effectiveVisibleHostIds,
           isShared
         ),

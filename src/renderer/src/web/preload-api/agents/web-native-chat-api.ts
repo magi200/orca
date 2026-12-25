@@ -3,7 +3,6 @@ import type {
   NativeChatAppendedMessages
 } from '../../../../../preload/api/native-chat/native-chat-api'
 import { buildNativeChatUnsubscribe } from '../../../../../shared/native-chat/transcript/streaming/native-chat-stream-unsubscribe'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   parseRuntimeNativeChatReadSessionResult,
   parseRuntimeNativeChatTurnLifecycle
@@ -162,7 +161,7 @@ export function createWebNativeChatApi(): NativeChatApi {
               type: 'snapshot',
               messages: [],
               hasMore: false,
-              error: errorMessage(err)
+              error: err instanceof Error ? err.message : String(err)
             })
           }
         })

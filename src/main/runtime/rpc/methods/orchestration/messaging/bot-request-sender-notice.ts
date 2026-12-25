@@ -1,5 +1,5 @@
 /** Telling a bot request's sender how it ended: the outcome and its notice commit together, by the
- *  route the request came on, and only to a sender OrcaVIP can verify. */
+ *  route the request came on, and only to a sender Orca can verify. */
 
 import type { MessageRow } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -12,18 +12,18 @@ import {
   answeredOnCard,
   botRequestUnansweredText,
   type BotRequestRecord
-} from '../../../../../bots/requests/bot-request-view'
+} from '../../../../../bots/bot-request-view'
 import {
   botRequestHeldText,
   botRequestNotStartedText,
   type BotRequestNotStarted
-} from '../../../../../bots/requests/bot-request-pending-view'
+} from '../../../../../bots/bot-request-pending-view'
 import {
   claimBotRequestHeldNotice,
   claimBotRequestPendingNotice
 } from '../../../../orchestration/db/bot-requests/bot-request-pending-notices'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
-import { awaitsAnswer } from '../../../../../bots/requests/bot-request-policy'
+import { awaitsAnswer } from '../../../../../bots/bot-request-policy'
 import { botRequestRecord } from './bot-request-record'
 import { resolveBareOrchestrationRecipient, resolveReplyRecipient } from './recipient-routing'
 import { mayNameSession } from './session-recipient'
@@ -159,7 +159,7 @@ type Notice = {
 }
 
 /** Sends a notice by the route the request came on: over its paired conversation, from the bot's
- *  own address, or to its local sender once OrcaVIP can verify it. The claim and the mail commit
+ *  own address, or to its local sender once Orca can verify it. The claim and the mail commit
  *  together. */
 function deliverNotice(
   runtime: OrcaRuntimeService,
@@ -253,7 +253,7 @@ function reachableSender(
   } catch (error) {
     if (error instanceof OrchestrationError) {
       const from = request.from_handle
-      // The notice keeps main's routing for a sender working another OrcaVIP's Task: it reads it after.
+      // The notice keeps main's routing for a sender working another Orca's Task: it reads it after.
       // Only a bare sender's resolution gives these codes for an attachment.
       const bare = !from.startsWith('run:') && !from.startsWith('dispatch:')
       if (bare && isLegacyAttachmentRefusal(error)) {

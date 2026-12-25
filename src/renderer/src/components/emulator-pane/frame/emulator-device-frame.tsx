@@ -5,17 +5,13 @@ import {
   useRef,
   useState,
   type PointerEvent,
-  type RefObject,
   type WheelEvent
 } from 'react'
 import {
   fitDeviceFrameToPane,
-  resolveMirroredDisplayGeometry,
   resolveVisualStreamGeometry,
   resolveDeviceFrameKind,
-  type DeviceFrameStyle,
   type EmulatorDeviceVisualOrientation,
-  type EmulatorStreamOrientation,
   type StreamSize
 } from './emulator-device-frame-layout'
 import {
@@ -32,12 +28,9 @@ import { PhoneHardwareButtons } from './emulator-phone-hardware-buttons'
 import { EmulatorScreenSurface } from '../streaming/emulator-screen-surface'
 import { useEmulatorControlStream } from '../streaming/use-emulator-control-stream'
 import { scrcpyDeviceIdFromStreamUrl } from '../streaming/emulator-scrcpy-stream-url'
-import { cn } from '@/lib/class-names'
 import { useElementSize } from '@/hooks/use-element-size'
 import { useEmulatorScreenKeyboard } from '../input/use-emulator-screen-keyboard'
-import type { EmulatorKeyboardCapture } from '../input/emulator-keyboard-submenu'
 import { useWindowStreamVisible as useEmulatorStreamWindowVisible } from '../../../lib/window-activity/use-window-stream-visibility'
-import { createHeldTouchWheelGuard } from '../input/held-touch-wheel-guard'
 import { useEmulatorWheelGesture } from '../input/use-emulator-wheel-gesture'
 
 type EmulatorDeviceFrameProps = {
@@ -50,9 +43,6 @@ type EmulatorDeviceFrameProps = {
   loading: boolean
   isLive: boolean
   visualOrientation: EmulatorDeviceVisualOrientation
-  reportedOrientationRef: RefObject<EmulatorStreamOrientation | null>
-  keyboardCaptureRef: RefObject<EmulatorKeyboardCapture | null>
-  frameStyle: DeviceFrameStyle
   /** False when backgrounded; parks the stream with the pane's visibility. */
   isActive: boolean
   onTap: (x: number, y: number) => void
@@ -77,9 +67,6 @@ export function EmulatorDeviceFrame({
   loading,
   isLive,
   visualOrientation,
-  reportedOrientationRef,
-  keyboardCaptureRef,
-  frameStyle,
   isActive,
   onTap,
   onGesture,
@@ -101,22 +88,14 @@ export function EmulatorDeviceFrame({
   }
   const canInteract = isLive && !loading && !streamError
   const scrcpyDeviceId = scrcpyDeviceIdFromStreamUrl(previewUrl)
-  const controlStream = useEmulatorControlStream(
-    wsUrl,
-    canInteract,
-    scrcpyDeviceId,
-    reportedOrientationRef
-  )
+  const controlStream = useEmulatorControlStream(wsUrl, canInteract, scrcpyDeviceId)
   const { connected, reportedOrientation, sendTouch } = controlStream
   const visualStreamGeometry = useMemo(
-    () =>
-      scrcpyDeviceId
-        ? resolveMirroredDisplayGeometry(streamSize, visualOrientation)
-        : resolveVisualStreamGeometry(streamSize, visualOrientation, reportedOrientation),
-    [reportedOrientation, scrcpyDeviceId, streamSize, visualOrientation]
+    () => resolveVisualStreamGeometry(streamSize, visualOrientation, reportedOrientation),
+    [reportedOrientation, streamSize, visualOrientation]
   )
   // serve-sim takes touches in raw panel coordinates, so input undoes the picture's turn.
-  const inputRotation = visualStreamGeometry.streamRotation
+  const inputRotation = scrcpyDeviceId ? 0 : visualStreamGeometry.streamRotation
   const {
     enableKeyboardCapture,
     handleBlur,
@@ -126,12 +105,7 @@ export function EmulatorDeviceFrame({
     keyboardProxyRef,
     onKeyboardProxyCompositionEnd,
     onKeyboardProxyInput
-  } = useEmulatorScreenKeyboard({
-    ...controlStream,
-    canInteract,
-    captureRef: keyboardCaptureRef,
-    worktreeId
-  })
+  } = useEmulatorScreenKeyboard({ ...controlStream, canInteract, worktreeId })
 
   const mapEventToScreenPoint = useCallback(
     (event: ScreenCoordinateEvent): EmulatorScreenPoint | null =>
@@ -151,7 +125,6 @@ export function EmulatorDeviceFrame({
     [onGesture]
   )
 
-  const [dropsWheelForHeldTouch] = useState(createHeldTouchWheelGuard)
   const { cancel: cancelWheelGesture, queue: queueWheelGesture } =
     useEmulatorWheelGesture(sendTouch)
   useEffect(cancelWheelGesture, [cancelWheelGesture, canInteract, connected, inputRotation, wsUrl])
@@ -325,12 +298,9 @@ export function EmulatorDeviceFrame({
         return
       }
       event.preventDefault()
-      if (dropsWheelForHeldTouch(activePointerIdRef.current !== null, event.timeStamp)) {
-        return
-      }
       queueWheelGesture(delta)
     },
-    [canInteract, dropsWheelForHeldTouch, inputRotation, queueWheelGesture, visualStreamGeometry]
+    [canInteract, inputRotation, queueWheelGesture, visualStreamGeometry]
   )
 
   const handleStreamSize = useCallback((size: NonNullable<StreamSize>) => {
@@ -349,15 +319,15 @@ export function EmulatorDeviceFrame({
   const windowVisibleForStream = useEmulatorStreamWindowVisible()
   const showStream = isActive && isLive && windowVisibleForStream && Boolean(previewUrl)
   const streamAspectRatio = streamSize ? streamSize.width / streamSize.height : 9 / 19
-  // An iOS simulator's orientation follows successful rotate requests even if portrait-locked apps keep portrait pixels.
+  // Physical orientation follows successful rotate requests even if portrait-locked apps keep portrait pixels.
   const screenAspectRatio = visualStreamGeometry.aspectRatio
   const frameKind = useMemo(
     () => resolveDeviceFrameKind(deviceName, streamAspectRatio),
     [deviceName, streamAspectRatio]
   )
   const frameLayout = useMemo(
-    () => fitDeviceFrameToPane(paneSize, screenAspectRatio, frameKind, frameStyle),
-    [frameKind, frameStyle, screenAspectRatio, paneSize]
+    () => fitDeviceFrameToPane(paneSize, screenAspectRatio, frameKind),
+    [frameKind, screenAspectRatio, paneSize]
   )
 
   return (
@@ -373,15 +343,10 @@ export function EmulatorDeviceFrame({
           height: frameLayout ? `${frameLayout.height}px` : undefined
         }}
       >
-        {frameLayout?.kind === 'phone' && frameStyle !== 'none' ? (
-          <PhoneHardwareButtons layout={frameLayout} />
-        ) : null}
+        {frameLayout?.kind === 'phone' ? <PhoneHardwareButtons layout={frameLayout} /> : null}
         <div
           data-orca-emulator-frame="true"
-          className={cn(
-            'relative overflow-hidden bg-black',
-            frameStyle !== 'none' && 'shadow-lg ring-1 ring-black/25'
-          )}
+          className="relative overflow-hidden bg-black shadow-lg ring-1 ring-black/25"
           style={{
             left: frameLayout ? `${frameLayout.hardwareOutset}px` : undefined,
             width: frameLayout ? `${frameLayout.shellWidth}px` : '100%',

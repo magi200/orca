@@ -219,7 +219,7 @@ export function useAppStartupHydration(onOnboardingLoaded: (state: OnboardingSta
           if (cancelled) {
             return
           }
-          // Prune after catalogs hydrate or valid visits disappear; seed missing active-workspace recency.
+          // Prune after catalogs hydrate or valid visits disappear; seed missing active-workspace recency (docs/cmd-j-empty-query-ordering.md).
           timeRendererStartupSyncStep('visit-timestamp-prune', () => {
             actions.pruneLastVisitedTimestamps()
             actions.seedActiveWorktreeLastVisitedIfMissing()

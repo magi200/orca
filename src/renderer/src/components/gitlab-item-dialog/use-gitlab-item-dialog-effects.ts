@@ -24,12 +24,7 @@ export function useGitLabItemDetailsEffect(
     setLoading(true)
     setError(null)
     void gitLabApiFor(repoSelector)
-      .workItemDetails({
-        ...repoSelector,
-        iid: item.number,
-        type: item.type,
-        projectRef: item.projectRef
-      })
+      .workItemDetails({ ...repoSelector, iid: item.number, type: item.type })
       .then((data) => {
         if (stale) {
           return

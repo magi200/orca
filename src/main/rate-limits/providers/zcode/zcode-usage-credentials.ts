@@ -7,7 +7,6 @@ import {
   type ZcodeCredentialHost
 } from '../../../zcode/zcode-v2-plan-credentials'
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const SUPPORTED_HOSTS = new Set(['api.z.ai', 'open.bigmodel.cn', 'dev.bigmodel.cn'])
 const CREDENTIAL_IDENTITY_KEY = randomBytes(32)
@@ -23,8 +22,12 @@ export type ZcodeUsageCredentialRead =
   | { status: 'error'; reason?: 'os-keychain' }
   | { status: 'ok'; credentials: ZcodeUsageCredentials; source: string }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function readRecord(value: unknown): Record<string, unknown> | null {
-  return isPlainRecord(value) ? value : null
+  return isRecord(value) ? value : null
 }
 
 function readMainProvider(model: unknown): string | null {

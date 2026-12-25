@@ -4,7 +4,6 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { PRComment } from '../../../../shared/github/comments/comment-types'
 import { mapGraphQLReactionGroups } from '../../comments/comment-reactions'
-import { hiddenCommentFields } from '../../comments/hidden-comment-fields'
 import {
   tailDiffHunk,
   tailOriginalDiffHunk
@@ -24,8 +23,6 @@ const commentSchema = lazyZodSchema(() =>
     submittedAt: z.string().nullish(),
     url: z.string(),
     viewerDidAuthor: z.boolean().nullish().catch(undefined),
-    isMinimized: z.boolean().nullish().catch(undefined),
-    minimizedReason: z.string().nullish().catch(undefined),
     reactionGroups: z
       .array(
         z.object({
@@ -116,7 +113,6 @@ async function mapGraphQLComment(
     url: comment.url,
     isBot: comment.author?.__typename === 'Bot',
     ...(comment.viewerDidAuthor === true ? { viewerDidAuthor: true } : {}),
-    ...hiddenCommentFields(comment),
     reactionSubjectId: comment.id,
     reactions: mapGraphQLReactionGroups(comment.reactionGroups)
   }
@@ -308,4 +304,12 @@ export async function parseRestPRCommentPage(
     })
   }
   return { comments, rawIds: rows.map((row) => row.id), hasMore: rows.length >= 100 }
+}
+
+export async function parseRestPRComments(
+  stdout: string,
+  reviews: boolean,
+  viewerLogin: string | null
+): Promise<PRComment[]> {
+  return (await parseRestPRCommentPage(stdout, reviews, viewerLogin)).comments
 }

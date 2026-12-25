@@ -25,6 +25,7 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     isVisible,
     terminalManager,
     toggleNativeChatForLeaf,
+    paneTitles,
     paneTransportsRef,
     resolveTitleAgentForLeaf,
     setTerminalError,
@@ -76,6 +77,8 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     activePane?.id ?? null
   )
   const visibleLaunchRefusal = agentLaunchPaneOutcomeForLeaf(terminalTab, activePane?.leafId)
+  const menuPaneHasCustomTitle =
+    contextMenu.menuPaneId !== null && Boolean(paneTitles[contextMenu.menuPaneId])
 
   const {
     menuAgentSessionId,
@@ -133,6 +136,7 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     showSshReconnectOverlay,
     visibleLaunchRefusal,
     visibleTerminalError,
+    menuPaneHasCustomTitle,
     menuAgentIds: { sessionId: menuAgentSessionId, agentIdAvailable: menuAgentIdAvailable },
     chatLeafStillMounted,
     chatPane,
@@ -153,3 +157,6 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     handleContextMenuResumeInChat
   }
 }
+
+export type TerminalPaneProjectionController = TerminalPaneMobileController &
+  ReturnType<typeof useTerminalPaneProjection>

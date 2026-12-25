@@ -57,7 +57,7 @@ import { isWslDistroWitnessedRunning } from '../execution/wsl-running-witness'
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 
 /**
- * How the stop reaches OrcaVIP when `wsl --terminate` lands during a loop self-test: its note (holder
+ * How the stop reaches Orca when `wsl --terminate` lands during a loop self-test: its note (holder
  * exit, bridge) one turn after the loop's wsl.exe ends, or never (an adopted holder, no bridges).
  */
 type StopOrder = 'note-after-exit' | 'no-note'
@@ -336,7 +336,7 @@ describeOnPosix('WSL liveness transport and the stop fence', () => {
   })
 })
 
-// QA: `wsl --terminate` with no OrcaVIP wsl.exe in the distro leaves no note or mark, so a
+// QA (F22): `wsl --terminate` with no Orca wsl.exe in the distro leaves no note or mark, so a
 // background sequence's next wsl.exe must wait for a running list probed after it was asked for.
 describeOnPosix('a background wsl.exe after a stop nothing reported yet', () => {
   let distroId = 0

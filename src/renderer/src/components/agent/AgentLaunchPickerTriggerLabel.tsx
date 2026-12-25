@@ -6,7 +6,6 @@ import { AgentDefaultContextMenu } from './agent-combobox-items'
 import { cn } from '@/lib/class-names'
 import type { Translate } from '@/i18n/use-translate'
 import type { AgentPickerSurface } from '../../../../shared/agent-launch/picker/agent-launch-picker'
-import { isTypedCharacterKey } from './use-agent-launch-picker-typed-query'
 
 /** Where an agent opens, as the field and its accessible name say it. */
 export function agentSurfaceName(surface: AgentPickerSurface, t: Translate): string {
@@ -107,7 +106,14 @@ export function AgentLaunchPickerTrigger({
               onTriggerEnter()
               return
             }
-            if (settled && isTypedCharacterKey(event) && /\S/.test(event.key)) {
+            if (
+              settled &&
+              !event.metaKey &&
+              !event.ctrlKey &&
+              !event.altKey &&
+              event.key.length === 1 &&
+              /\S/.test(event.key)
+            ) {
               event.preventDefault()
               onTypeahead(event.key)
             }

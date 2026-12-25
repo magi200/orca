@@ -1,4 +1,5 @@
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { applyManualRepoOrder } from '../../../../shared/repository/manual-repo-order'
 import { reconcileCatalogRows } from '../../../../shared/collections/catalog-row-reconcile'
@@ -42,8 +43,8 @@ import {
 } from './wsl-moved-repo-ui-retention'
 
 export function createRepoCatalogActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<RepoSlice, 'recordSshRepoReadoptions' | 'fetchRepos' | 'awaitLocalRepoCatalogSettlement'> {
   return {
     recordSshRepoReadoptions: (readoptions) =>

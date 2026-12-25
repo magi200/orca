@@ -202,15 +202,12 @@ export function useNativeChatSubagentView({
           : noteStreamedTextRevisedList(subagentOwnRows(ownRows), savedOwn),
     [agentId, ownRows, savedOwn, savedOwnRows]
   )
-  const unread = view?.unread === true
   const endingKey = useMemo(
     () =>
       nativeChatSubagentEndingKey(
-        agentId === null || unread
-          ? null
-          : nativeChatSubagentEnding({ entry, handoff, rows: own, history })
+        agentId === null ? null : nativeChatSubagentEnding({ entry, handoff, rows: own, history })
       ),
-    [agentId, entry, handoff, history, own, unread]
+    [agentId, entry, handoff, history, own]
   )
   const endingRow = useMemo(() => {
     if (agentId === null) {
@@ -252,7 +249,6 @@ export function useNativeChatSubagentView({
     [agentId, entries, savedMessages, subagentStructure]
   )
   const open = view?.open
-  const prompt = view?.prompt ?? handoff?.prompt
   const sheetWaiting = view?.sheet?.waiting
   return {
     agentId,
@@ -272,7 +268,9 @@ export function useNativeChatSubagentView({
               onShow={() => view.sheet?.showWaiting(sheetWaiting)}
             />
           ) : null}
-          {prompt ? <NativeChatSubagentPrompt agentId={agentId} prompt={prompt} /> : null}
+          {handoff?.prompt ? (
+            <NativeChatSubagentPrompt agentId={agentId} prompt={handoff.prompt} />
+          ) : null}
         </>
       ),
     /** Drawn above a subagent's own transcript in its sheet. */

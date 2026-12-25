@@ -242,7 +242,6 @@ export default defineConfig(() => {
             .map((file) => file.replaceAll('\\', '/'))
             .filter((file) => !nodeRuntimeFiles.has(file)),
           [
-            { find: '#shared', replacement: resolve('src/shared') },
             { find: '@renderer', replacement: resolve('src/renderer/src') },
             { find: '@', replacement: resolve('src/renderer/src') }
           ]

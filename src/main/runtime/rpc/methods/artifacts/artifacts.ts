@@ -13,7 +13,7 @@ export const ARTIFACT_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: null,
-    handler: (_params, { runtime }) => runtime.artifacts.availableOnMobile()
+    handler: (_params, { runtime }) => runtime.mobileArtifactsAvailable()
   }),
   defineMethod({
     name: 'artifacts.mobileList',
@@ -21,11 +21,11 @@ export const ARTIFACT_METHODS = [
     share: 'not-shared',
     params: MobileArtifactListParams,
     handler: async ({ cursor }, { runtime }) => {
-      if (!runtime.artifacts.availableOnMobile()) {
+      if (!runtime.mobileArtifactsAvailable()) {
         return { status: 'disabled' }
       }
-      const result = await runtime.artifacts.list({ cursor })
-      if (!runtime.artifacts.availableOnMobile()) {
+      const result = await runtime.listArtifacts({ cursor })
+      if (!runtime.mobileArtifactsAvailable()) {
         return { status: 'disabled' }
       }
       if (result.status !== 'ok') {
@@ -54,48 +54,48 @@ export const ARTIFACT_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: ListOptions,
-    handler: (params, { runtime }) => runtime.artifacts.list(params)
+    handler: (params, { runtime }) => runtime.listArtifacts(params)
   }),
   defineMethod({
     name: 'artifacts.getPublishedLink',
     permission: 'workspace',
     share: 'not-shared',
     params: SourceRequest,
-    handler: (params, { runtime }) => runtime.artifacts.getPublishedLink(params)
+    handler: (params, { runtime }) => runtime.getPublishedArtifactLink(params)
   }),
   defineMethod({
     name: 'artifacts.share',
     permission: 'workspace',
     share: 'not-shared',
     params: WriteRequest,
-    handler: (params, { runtime }) => runtime.artifacts.share(params)
+    handler: (params, { runtime }) => runtime.shareArtifact(params)
   }),
   defineMethod({
     name: 'artifacts.publish',
     permission: 'workspace',
     share: 'not-shared',
     params: WriteRequest,
-    handler: (params, { runtime }) => runtime.artifacts.publish(params)
+    handler: (params, { runtime }) => runtime.publishArtifact(params)
   }),
   defineMethod({
     name: 'artifacts.update',
     permission: 'workspace',
     share: 'not-shared',
     params: WriteRequest,
-    handler: (params, { runtime }) => runtime.artifacts.update(params)
+    handler: (params, { runtime }) => runtime.updateArtifact(params)
   }),
   defineMethod({
     name: 'artifacts.unshare',
     permission: 'workspace',
     share: 'not-shared',
     params: SourceRequest,
-    handler: (params, { runtime }) => runtime.artifacts.unshare(params)
+    handler: (params, { runtime }) => runtime.unshareArtifact(params)
   }),
   defineMethod({
     name: 'artifacts.delete',
     permission: 'workspace',
     share: 'not-shared',
     params: ArtifactsDeleteParams,
-    handler: (params, { runtime }) => runtime.artifacts.delete(params.id, params)
+    handler: (params, { runtime }) => runtime.deleteArtifact(params.id, params)
   })
 ]

@@ -64,12 +64,9 @@ function classify(err: unknown): OutboundFileRefusalReason {
 
 function fileFailure(err: unknown): TelegramFileFailure {
   const failed = classify(err)
-  if (!(err instanceof TelegramApiError)) {
-    return { failed }
-  }
-  // A limit OrcaVIP itself applied carries no code, so a code marks Telegram's own answer.
-  const code = err.errorCode === undefined ? '' : `${err.errorCode} `
-  return { failed, failedDetail: `${code}${err.description}` }
+  return err instanceof TelegramApiError
+    ? { failed, failedDetail: err.description.replace(/^Bad Request:\s*/i, '') }
+    : { failed }
 }
 
 export async function sendTelegramFiles(

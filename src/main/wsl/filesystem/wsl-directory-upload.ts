@@ -1,4 +1,4 @@
-/** Prefer guest-mounted source, otherwise stream tar. Stage and verify Windows-side digests before per-file atomic promotion; serialize with flock when available. */
+/** D1: prefer guest-mounted source, otherwise stream tar. Stage and verify Windows-side digests before per-file atomic promotion; serialize with flock when available. */
 import { createHash, randomBytes } from 'node:crypto'
 import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'

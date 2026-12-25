@@ -60,7 +60,7 @@ function readFirstPaneSize(
   return runtime['firstPaneSize'](pane)
 }
 
-describe('multi-window graph merge', () => {
+describe('multi-window graph merge (M1)', () => {
   it('merges mounted leaves, grid sizes, and active groups per window into one graph for phones and clients', async () => {
     const { runtime } = setupTwoWorkspaces()
     runtime.attachWindow(1)

@@ -24,8 +24,7 @@ it.each([
   ['`@Injectable()` on @Bob', '`@Injectable()` on `@Bob`'],
   ['让 @Bob、@Sage Bot', '让 `@Bob`、`@Sage Bot`'],
   ['(@Bob) or @types/@Sage Bot', '(`@Bob`) or `@types`/`@Sage Bot`'],
-  ['(@Injectable())', '(`@Injectable()`)'],
-  ['```\ncode\n```@Bob and @everyone', '```\ncode\n````@Bob` and `@everyone`']
+  ['(@Injectable())', '(`@Injectable()`)']
 ])(
   'addresses the answer %j to its asker alone, never to a name it or its quote spells',
   (answer, sent) => {

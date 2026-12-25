@@ -12,8 +12,7 @@ function isRestoredPane(value: unknown): value is RestoredPane {
     'tabId' in value &&
     typeof value.tabId === 'string' &&
     'leafId' in value &&
-    typeof value.leafId === 'string' &&
-    (!('passive' in value) || value.passive === true)
+    typeof value.leafId === 'string'
   )
 }
 

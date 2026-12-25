@@ -9,7 +9,6 @@ import type {
   ComputerProviderCapabilities,
   ComputerSnapshotResult
 } from '../../../shared/computer/computer-use-runtime-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   actionCapabilityKey,
   bridgeTool,
@@ -243,7 +242,7 @@ export class DesktopScriptProviderClient {
       } catch (error) {
         throw new RuntimeClientError(
           'accessibility_error',
-          `desktop provider returned invalid JSON: ${errorMessage(error)}`
+          `desktop provider returned invalid JSON: ${error instanceof Error ? error.message : String(error)}`
         )
       }
       return checkedBridgeResponse(response, stderr)

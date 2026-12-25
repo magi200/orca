@@ -15,9 +15,13 @@ import {
 } from '../../../../shared/perf-notices/perf-notice-settings'
 import { canShowPerfNotice } from './perf-notice-ledger'
 import { isDiskAlmostFull } from '../../../../shared/diagnostics/perf-notice-signals'
-import { ORCA_CHAT_HISTORY_NOTICE_BYTES } from '../../../../shared/workspace-cleanup/orca-chat-history-disk-usage'
+import {
+  ORCA_CHAT_HISTORY_NOTICE_BYTES,
+  type OrcaChatHistoryDiskUsage
+} from '../../../../shared/workspace-cleanup/orca-chat-history-disk-usage'
 import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
+import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-orca-chats'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 
 const MINUTE = 60_000
@@ -96,9 +100,12 @@ async function nextNotice(
   tracking.chatHistoryCheckedAt = now
   const target = runtimeTargetForOwnerEnvironment(null)
   const usage = await withTimeout(
-    callRuntimeRpc(target, 'workspaceCleanup.orcaChatHistoryDiskUsage', undefined, {
-      timeoutMs: CHAT_HISTORY_TIMEOUT_MS
-    }),
+    callRuntimeRpc<OrcaChatHistoryDiskUsage>(
+      target,
+      'workspaceCleanup.orcaChatHistoryDiskUsage',
+      undefined,
+      { timeoutMs: CHAT_HISTORY_TIMEOUT_MS }
+    ),
     CHAT_HISTORY_TIMEOUT_MS,
     null
   )
@@ -114,7 +121,7 @@ async function nextNotice(
   }
   tracking.chatHistoryMeasuredAt = Date.now()
   const preview = await withTimeout(
-    callRuntimeRpc(target, 'workspaceCleanup.oldOrcaChats', undefined, {
+    callRuntimeRpc<OldOrcaChatsPreview | null>(target, 'workspaceCleanup.oldOrcaChats', undefined, {
       timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
     }),
     OLD_CHATS_MEASURE_TIMEOUT_MS,

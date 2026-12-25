@@ -1,7 +1,6 @@
 // The MCP Apps requests a host may offer: messages, model context, downloads and display modes.
 
 import { sliceAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
-import { isPlainRecord } from '#shared/validation/plain-record'
 
 type Params = Record<string, unknown>
 
@@ -29,6 +28,9 @@ type Reply = {
   answer: (run: () => Promise<unknown>) => void
   fail: (code: number, message: string) => void
 }
+
+const isRecord = (value: unknown): value is Params =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export function mcpAppExtraCapabilities(extras: McpAppHostExtras): Params {
   return {
@@ -62,7 +64,7 @@ export function readMcpAppDownloads(contents: unknown): McpAppDownload[] | undef
   }
   const files: McpAppDownload[] = []
   for (const entry of contents) {
-    if (isPlainRecord(entry) && entry.type === 'resource' && isPlainRecord(entry.resource)) {
+    if (isRecord(entry) && entry.type === 'resource' && isRecord(entry.resource)) {
       const { resource } = entry
       const name = downloadName(resource.uri, resource.name)
       if (typeof resource.text === 'string') {
@@ -72,11 +74,7 @@ export function readMcpAppDownloads(contents: unknown): McpAppDownload[] | undef
       } else {
         return undefined
       }
-    } else if (
-      isPlainRecord(entry) &&
-      entry.type === 'resource_link' &&
-      typeof entry.uri === 'string'
-    ) {
+    } else if (isRecord(entry) && entry.type === 'resource_link' && typeof entry.uri === 'string') {
       files.push({ kind: 'link', name: downloadName(entry.uri, entry.name), uri: entry.uri })
     } else {
       return undefined
@@ -101,7 +99,7 @@ export function answerMcpAppExtraRequest(
       // The SDK sends an array of content blocks; the spec text shows one block.
       const blocks: unknown[] = Array.isArray(params.content) ? params.content : [params.content]
       const texts = blocks.map((block) =>
-        isPlainRecord(block) && block.type === 'text' && typeof block.text === 'string'
+        isRecord(block) && block.type === 'text' && typeof block.text === 'string'
           ? block.text
           : null
       )
@@ -121,7 +119,7 @@ export function answerMcpAppExtraRequest(
       const { content, structuredContent } = params
       if (
         (content !== undefined && !Array.isArray(content)) ||
-        (structuredContent !== undefined && !isPlainRecord(structuredContent))
+        (structuredContent !== undefined && !isRecord(structuredContent))
       ) {
         reply.fail(-32602, 'Model context needs content blocks or an object of structured content.')
         return true

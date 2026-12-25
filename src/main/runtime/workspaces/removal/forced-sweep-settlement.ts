@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { describeError } from './unstopped-pty-verification'
 
 // Give timed-out shutdowns a brief handle-release grace without granting Force Delete a second full budget.
 export const ABANDONED_SWEEP_GRACE_MS = 2_000
@@ -80,7 +80,7 @@ export async function settleSweepsForForcedRemoval(
   const detail = [
     ...reasons.filter((candidate) => candidate !== deadlineError),
     ...reasons.filter((candidate) => candidate === deadlineError)
-  ].map(errorMessage)
+  ].map(describeError)
   if (stillRunning) {
     // Bound the grace, but report surviving handles: Windows/WSL deletion may remain incomplete.
     detail.push(

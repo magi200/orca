@@ -1,5 +1,3 @@
-import { errorMessage } from '../../../shared/errors/error-message'
-
 type OrcaCloudSessionInvalidationListener = () => void
 
 const listeners = new Set<OrcaCloudSessionInvalidationListener>()
@@ -21,7 +19,7 @@ export function emitOrcaCloudSessionInvalidated(): void {
     } catch (error) {
       console.warn(
         '[orca-profiles] Cloud session invalidation listener failed:',
-        errorMessage(error)
+        error instanceof Error ? error.message : String(error)
       )
     }
   }

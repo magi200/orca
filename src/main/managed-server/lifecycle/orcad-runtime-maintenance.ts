@@ -4,8 +4,6 @@ import type {
   OrcadManagedDeployResult,
   OrcadManagedPastLiveTerminals
 } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
-import { track } from '../../telemetry/client'
-import { observeManagedUpdatePromise } from '../../telemetry/remote-outcome-rollup'
 
 import { materializeOrcadArtifact } from '../../orcad/artifact-slots/orcad-artifact-materializer'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
@@ -57,7 +55,7 @@ export async function updateManagedOrcadEnvironment(
   const { pastLiveTerminals } = args
   // Update anyway keeps Update's version admission even if a caller also passed force.
   const intent = args.force && !pastLiveTerminals ? 'force' : 'update'
-  const run = withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
+  return await withManagedOrcadLifecycle(userDataPath, args.selector, async (managed) => {
     const admitIntent = admitOrcadRecordForIntent(intent, getAppEnvironment().getVersion())
     // Checked under the host fence: another desktop may have activated a build since the confirm.
     const admitRecord: NonNullable<OrcadDeployOptions['admitRecord']> = pastLiveTerminals
@@ -82,9 +80,6 @@ export async function updateManagedOrcadEnvironment(
     }
     return result
   })
-  return observeManagedUpdatePromise(run, args.signal, (p) =>
-    track('remote_server_update_result', p)
-  )
 }
 
 export async function runManagedOrcadUpdate(

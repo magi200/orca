@@ -24,15 +24,11 @@ import {
   ContextMenuSeparator,
   ContextMenuShortcut
 } from '@/components/ui/context-menu'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
-import { useShallow } from '@/store/shallow'
-import {
-  canShowWorkspaceFileBrowserAction,
-  filePreviewKeys,
-  openFileInBrowserTab
-} from '@/lib/browser/documents/file-preview'
+import { openFileInBrowserTab } from '@/lib/browser/documents/file-preview'
 import { useTranslate } from '@/i18n/use-translate'
 import { LocalOnlyMenuHint } from '@/components/ui/local-only-menu-hint'
 import {
@@ -65,6 +61,7 @@ type FileExplorerRowContextMenuProps = Pick<
   | 'deleteShortcutLabel'
   | 'connectionId'
   | 'runtimeDownloadContext'
+  | 'canOpenInOrcaBrowser'
   | 'canCollapseFolderSubtree'
   | 'targetDir'
   | 'targetDepth'
@@ -82,27 +79,13 @@ type FileExplorerRowContextMenuProps = Pick<
   | 'onFindInFolder'
 >
 
-export function FileExplorerRowContextMenu(
-  props: FileExplorerRowContextMenuProps
-): React.JSX.Element {
-  return (
-    <ContextMenuContent
-      className="min-w-64"
-      onPointerUpCapture={preventSecondaryMenuSelection}
-      onCloseAutoFocus={(e) => e.preventDefault()}
-    >
-      <FileExplorerRowActions {...props} />
-    </ContextMenuContent>
-  )
-}
-
-// Search rows keep the menu shell mounted. Only a mounted portal needs actions and shortcuts.
-function FileExplorerRowActions({
+export function FileExplorerRowContextMenu({
   node,
   isExpanded,
   deleteShortcutLabel,
   connectionId,
   runtimeDownloadContext,
+  canOpenInOrcaBrowser,
   canCollapseFolderSubtree,
   targetDir,
   targetDepth,
@@ -121,6 +104,7 @@ function FileExplorerRowActions({
 }: FileExplorerRowContextMenuProps): React.JSX.Element {
   const t = useTranslate()
   const openMarkdownPreview = appStoreActions.openMarkdownPreview
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
   const copyPathShortcutLabel = useShortcutLabel('fileExplorer.copyPath')
   const copyRelativePathShortcutLabel = useShortcutLabel('fileExplorer.copyRelativePath')
   const findInFolderShortcutLabel = useShortcutLabel('sidebar.search.toggle')
@@ -130,21 +114,10 @@ function FileExplorerRowActions({
     runtimeDownloadContext
   )
   const showCopyFileAction = shouldShowCopyFileAction(node, connectionId, selectionSize)
-  const { activeWorktreeId, canOpenInOrcaBrowser, revealOwner } = useAppStoreFields(
-    filePreviewKeys,
-    useShallow((state) => {
-      const { activeWorktreeId } = state
-      return {
-        activeWorktreeId,
-        canOpenInOrcaBrowser:
-          !node.isDirectory &&
-          !!activeWorktreeId &&
-          canShowWorkspaceFileBrowserAction(state, activeWorktreeId, node.path),
-        revealOwner: getWorkspaceFileRevealOwner(state, activeWorktreeId, {
-          connectionId,
-          runtimeEnvironmentId: runtimeEnvironmentIdOrLocalUnlessTwin(state, activeWorktreeId)
-        })
-      }
+  const revealOwner = useAppStore((s) =>
+    getWorkspaceFileRevealOwner(s, s.activeWorktreeId, {
+      connectionId,
+      runtimeEnvironmentId: runtimeEnvironmentIdOrLocalUnlessTwin(s, s.activeWorktreeId)
     })
   )
   const revealBlocked = isRevealOrEditorOpenBlocked(revealOwner)
@@ -173,7 +146,11 @@ function FileExplorerRowActions({
   }, [connectionId, node])
 
   return (
-    <>
+    <ContextMenuContent
+      className="min-w-64"
+      onPointerUpCapture={preventSecondaryMenuSelection}
+      onCloseAutoFocus={(e) => e.preventDefault()}
+    >
       <ContextMenuItem
         disabled={writesBlocked}
         onSelect={() => onStartNew('file', targetDir, targetDepth)}
@@ -237,10 +214,10 @@ function FileExplorerRowActions({
           {t('auto.components.right.sidebar.FileExplorerRow.1d8e182c32', 'View File')}
         </ContextMenuItem>
       )}
-      {canOpenInOrcaBrowser && (
+      {!node.isDirectory && activeWorktreeId && canOpenInOrcaBrowser && (
         <ContextMenuItem onSelect={handleOpenInOrcaBrowser}>
           <Globe />
-          {t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in OrcaVIP Browser')}
+          {t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in Orca Browser')}
         </ContextMenuItem>
       )}
       {!node.isDirectory && activeWorktreeId && detectLanguage(node.path) === 'markdown' && (
@@ -303,6 +280,6 @@ function FileExplorerRowActions({
         {t('auto.components.right.sidebar.FileExplorerRow.addc01145f', 'Delete')}
         <ContextMenuShortcut>{deleteShortcutLabel}</ContextMenuShortcut>
       </ContextMenuItem>
-    </>
+    </ContextMenuContent>
   )
 }

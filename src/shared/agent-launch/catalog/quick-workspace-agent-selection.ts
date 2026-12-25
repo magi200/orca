@@ -44,10 +44,10 @@ export function resolveQuickWorkspaceAgentSelection({
   detectedAgentIds,
   disabledTuiAgents,
   offeredAgentIds,
-  keepUnavailableOverride = false
+  selectedChoiceUnresolved = false
 }: {
   offeredAgentIds?: ReadonlySet<TuiAgent> | null
-  keepUnavailableOverride?: boolean
+  selectedChoiceUnresolved?: boolean
   quickAgentOverride: TuiAgent | null | undefined
   preferredQuickAgent: TuiAgent | null
   detectedAgentIds: Iterable<TuiAgent> | null
@@ -64,7 +64,7 @@ export function resolveQuickWorkspaceAgentSelection({
   }
   if (
     isTuiAgentEnabled(quickAgentOverride, disabledTuiAgents) &&
-    (keepUnavailableOverride ||
+    (selectedChoiceUnresolved ||
       offeredAgentIds?.has(quickAgentOverride) ||
       isQuickWorkspaceAgentAvailable(quickAgentOverride, detectedAgentIds, disabledTuiAgents))
   ) {

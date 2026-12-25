@@ -43,7 +43,7 @@ const catalog = {
     { id: 'ssh', path: '\\\\wsl.localhost\\Ubuntu\\srv\\ssh', connectionId: 'target-1' }
   ],
   getFolderWorkspaces: () => [{ folderPath: '\\\\wsl.localhost\\Debian\\notes' }],
-  getAllWorktreeMeta: () => ({ [`r1::${WORKTREE}`]: {}, 'ssh::\\\\wsl.localhost\\Ubuntu\\x': {} })
+  getAllWorktreeMeta: () => ({ [`r1::${WORKTREE}`]: {}, ['ssh::\\\\wsl.localhost\\Ubuntu\\x']: {} })
 }
 
 const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
@@ -157,7 +157,7 @@ describe('the offline end state for leftover bridge projects', () => {
     })
 
     it('covers a Task Folder root and its members only while their owner is offline', () => {
-      const TASKS = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\orcavip\\workspaces'
+      const TASKS = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\orca\\workspaces'
       setWslBridgeOfflineProjectRoots(() =>
         wslBridgeOfflineProjectRoots({
           getRepos: () => [
@@ -167,7 +167,7 @@ describe('the offline end state for leftover bridge projects', () => {
           getFolderWorkspaces: () => [],
           getAllWorktreeMeta: () => ({
             [`r1::${TASKS}\\multi\\app`]: { taskFolderRoot: `${TASKS}\\multi` },
-            'notes::C:\\notes::workspace:1': { taskFolderRoot: `${TASKS}\\notes-task` }
+            ['notes::C:\\notes::workspace:1']: { taskFolderRoot: `${TASKS}\\notes-task` }
           })
         })
       )
@@ -178,7 +178,7 @@ describe('the offline end state for leftover bridge projects', () => {
     })
 
     it("names a Windows-drive project's workspace inside the distro as such, not as a project to move", () => {
-      const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\orcavip\\workspaces\\web-feature'
+      const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\orca\\workspaces\\web-feature'
       setWslBridgeOfflineProjectRoots(() =>
         wslBridgeOfflineProjectRoots({
           ...catalog,

@@ -162,7 +162,7 @@ export class RuntimeFileAccess {
   ): Promise<PathExistenceResult[]> {
     validatePathExistenceBatch(relativePaths)
     const targets = await resolveFileExplorerPaths(this.host, worktreeSelector, relativePaths)
-    // Link checks on render and retry timers: never start a stopped WSL distro.
+    // Link checks on render and retry timers: never start a stopped WSL distro (E9).
     if (targets[0]) {
       await assertRuntimeReadWslDistroRunning(targets[0])
     }
@@ -184,7 +184,7 @@ export class RuntimeFileAccess {
       return []
     }
     const wsl = parseWslPath(target.worktree.path)
-    // Link checks on render and retry timers: never start a stopped WSL distro.
+    // Link checks on render and retry timers: never start a stopped WSL distro (E9).
     if (wsl) {
       await assertRuntimeReadWslDistroRunning(target)
     }

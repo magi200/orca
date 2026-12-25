@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { JiraProjectReference } from '../../../../../shared/jira/jira-project-reference'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { taskSourceRuntimeTarget } from '@/lib/work-items/task-source-runtime-target'
 import { useAppStore } from '@/store/index'
 import { useJiraProjectInventory } from '../../task-page/jira/project-selection/use-jira-project-inventory'
@@ -56,7 +55,7 @@ export function RepositoryJiraProjectSection({
         )
       }
     } catch (caught) {
-      setError(errorMessage(caught))
+      setError(caught instanceof Error ? caught.message : String(caught))
     } finally {
       setSaving(false)
     }
@@ -71,8 +70,8 @@ export function RepositoryJiraProjectSection({
       )}
       keywords={searchKeywords(
         [
-          ['components.RepositoryJiraProjectSection.keywordJira', 'jira'],
-          ['auto.components.settings.repository.search.6469de5368', 'project'],
+          { key: 'components.RepositoryJiraProjectSection.keywordJira', fallback: 'jira' },
+          { key: 'auto.components.settings.repository.search.6469de5368', fallback: 'project' },
           repo.displayName
         ],
         t

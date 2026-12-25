@@ -2,7 +2,6 @@
 // never on generic child views, exports, mirrors, legacy tasks or phone frames, and never the command.
 
 import type { AgentChildWorkView } from '../../agent-status/child-work/agent-status-child-work-view'
-import { isPlainRecord } from '../../validation/plain-record'
 
 /** One command child's exact invocation; the detail read and every check name all three. */
 export type AgentSessionCommandDetailTuple = {
@@ -23,8 +22,12 @@ export function commandDetailTupleOf(view: AgentChildWorkView): AgentSessionComm
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function exactTuple(value: unknown): AgentSessionCommandDetailTuple | null {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const { childWorkId, invocationId, generation } = value

@@ -13,7 +13,6 @@ import {
 } from '../../../../shared/rpc-contract/agent-activity/agent-activity-params'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 type HostRead = {
   reading: boolean
@@ -89,13 +88,17 @@ function hostRemoved(environmentId: string): boolean {
   return removed !== undefined && isRemovedRuntimeEnvironmentId(environmentId, removed)
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 /** Only well-formed contexts under bounded keys, at most the host-side cap; a malformed reply reads as none. */
 export function parseRemoteAgentOrchestration(
   result: unknown
 ): Record<string, AgentStatusOrchestrationContext> {
   const contexts: Record<string, AgentStatusOrchestrationContext> = Object.fromEntries([])
-  const raw = isPlainRecord(result) ? result.contexts : undefined
-  if (!isPlainRecord(raw)) {
+  const raw = isRecord(result) ? result.contexts : undefined
+  if (!isRecord(raw)) {
     return contexts
   }
   let count = 0
@@ -114,7 +117,7 @@ export function parseRemoteAgentOrchestration(
 }
 
 function parseRevision(result: unknown): number | null {
-  if (!isPlainRecord(result)) {
+  if (!isRecord(result)) {
     return null
   }
   return typeof result.revision === 'number' &&
@@ -152,7 +155,7 @@ async function readHost(environmentId: string, read: HostRead, attempt: number):
     // A host removed mid-read must not leave its lineage behind.
     if (!hostRemoved(environmentId)) {
       const revision = parseRevision(result)
-      const unchanged = isPlainRecord(result) && result.unchanged === true
+      const unchanged = isRecord(result) && result.unchanged === true
       if (unchanged && sinceRevision !== undefined) {
         if (revision !== null) {
           read.revision = revision

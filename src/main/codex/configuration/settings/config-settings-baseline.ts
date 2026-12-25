@@ -8,7 +8,6 @@ import {
   writeFileAtomicallyIfUnchanged
 } from '../../../filesystem/atomic-file-publication'
 import type { CodexRegistrationPromotion } from './config-plugin-registration-promotion'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 /**
  * Tab edits a one-way WSL build (v1.4.27x) kept as marked lines in the managed copy instead of
@@ -51,9 +50,7 @@ export type CodexSettingsBaseline = {
   /** MCP server names the last mirror copied from the canonical source. */
   mcpServers: ReadonlySet<string>
   mcpServerRoot: boolean
-  /** Folder refusals the last mirror copied from ~/.codex; any other refusal is the runtime's own. */
-  mirroredRefusals: ReadonlySet<string>
-  /** False for baselines from before OrcaVIP recorded which plugin tables it mirrored. */
+  /** False for baselines from before Orca recorded which plugin tables it mirrored. */
   tracksRegistrations?: boolean
   /** Read-only: kept values a one-way WSL build left; the next two-way pass promotes them and drops this. */
   guestCarryForward?: CodexGuestCarryForward
@@ -73,7 +70,6 @@ type StoredSettingsBaseline = {
   registrations?: Record<string, Record<string, string>>
   mcpServers?: string[]
   mcpServerRoot?: boolean
-  mirroredRefusals?: string[]
   guestCarryForward?: StoredGuestCarryForward
   nativeSource?: boolean
 }
@@ -128,10 +124,9 @@ function readParsedCodexSettingsBaseline(
       settings,
       conflicts,
       registrations: readStoredRegistrations(parsed.registrations),
-      mcpServers: readStoredNames(parsed.mcpServers),
+      mcpServers: readStoredMcpServers(parsed.mcpServers),
       // Older mirrors owned the whole MCP root; retain that removal policy for one pass.
       mcpServerRoot: parsed.mcpServers === undefined || parsed.mcpServerRoot === true,
-      mirroredRefusals: readStoredNames(parsed.mirroredRefusals),
       // Version 3 came with registration tracking.
       tracksRegistrations: parsed.version === 3,
       nativeSource: parsed.nativeSource === true,
@@ -146,22 +141,22 @@ function readParsedCodexSettingsBaseline(
 
 // A malformed record still marks the home as regenerated, so nothing is carried twice.
 function readStoredGuestCarryForward(stored: unknown): CodexGuestCarryForward {
-  if (!isPlainRecord(stored)) {
+  if (!isRecord(stored)) {
     return EMPTY_GUEST_CARRY_FORWARD
   }
   const { settings, registrations } = stored
   return {
     settings: new Map(
-      Object.entries(isPlainRecord(settings) ? settings : {}).filter(
+      Object.entries(isRecord(settings) ? settings : {}).filter(
         (entry): entry is [string, { raw: string; system: string | null }] =>
-          isPlainRecord(entry[1]) &&
+          isRecord(entry[1]) &&
           typeof entry[1].raw === 'string' &&
           (typeof entry[1].system === 'string' || entry[1].system === null)
       )
     ),
     registrations: (Array.isArray(registrations) ? registrations : []).filter(
       (entry: unknown): entry is CodexGuestCarriedRegistration =>
-        isPlainRecord(entry) &&
+        isRecord(entry) &&
         (typeof entry.system === 'string' || entry.system === null) &&
         (typeof entry.identity === 'string' || entry.identity === null) &&
         isStoredRegistrationPromotion(entry.promotion)
@@ -170,7 +165,7 @@ function readStoredGuestCarryForward(stored: unknown): CodexGuestCarryForward {
 }
 
 function isStoredRegistrationPromotion(value: unknown): value is CodexRegistrationPromotion {
-  if (!isPlainRecord(value) || typeof value.key !== 'string') {
+  if (!isRecord(value) || typeof value.key !== 'string') {
     return false
   }
   return value.kind === 'append'
@@ -180,7 +175,11 @@ function isStoredRegistrationPromotion(value: unknown): value is CodexRegistrati
         (typeof value.raw === 'string' || value.raw === null)
 }
 
-function readStoredNames(stored: string[] | undefined): ReadonlySet<string> {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function readStoredMcpServers(stored: string[] | undefined): ReadonlySet<string> {
   return new Set((stored ?? []).filter((name): name is string => typeof name === 'string'))
 }
 
@@ -233,9 +232,6 @@ export function writeCodexSettingsBaseline(
   if (baseline.mcpServerRoot) {
     file.mcpServerRoot = true
   }
-  if (baseline.mirroredRefusals.size > 0) {
-    file.mirroredRefusals = [...baseline.mirroredRefusals]
-  }
   if (baseline.nativeSource) {
     file.nativeSource = true
   }
@@ -258,31 +254,18 @@ export function writeCodexSettingsBaseline(
   writeFileAtomically(baselinePath, serialized, { mode: 0o600 })
 }
 
-/** Returns null to leave the file alone. */
-type StoredBaselineEdit = (stored: StoredSettingsBaseline) => StoredSettingsBaseline | null
-
 /**
  * Drop the native-source mark a clean pass trusted once a later check finds otherwise. Skipped
  * unless the baseline still carries that mark, so a newer pass's record always wins.
  */
-export const retireCodexNativeSourceMark: StoredBaselineEdit = ({ nativeSource, ...next }) =>
-  nativeSource === true ? next : null
-
-/** Record the refusals a one-way refresh copied; the rest of the baseline must not advance. */
-export function recordMirroredCodexRefusals(
-  mirroredRefusals: ReadonlySet<string>
-): StoredBaselineEdit {
-  return (stored) => ({ ...stored, mirroredRefusals: [...mirroredRefusals] })
-}
-
-export function editStoredCodexBaseline(runtimeHomePath: string, edit: StoredBaselineEdit): void {
+export function retireCodexNativeSourceMark(runtimeHomePath: string): void {
   const baselinePath = getCodexSettingsBaselinePath(runtimeHomePath)
   const existing = readAgentStateFileSync(baselinePath)
   const parsed: unknown = JSON.parse(existing)
-  const next = isStoredSettingsBaseline(parsed) ? edit(parsed) : null
-  if (!next) {
+  if (!isStoredSettingsBaseline(parsed) || parsed.nativeSource !== true) {
     return
   }
+  const { nativeSource: _retired, ...next } = parsed
   // Its content comes from this read, so a baseline another thread saved since must win.
   writeFileAtomicallyIfUnchanged(baselinePath, existing, `${JSON.stringify(next, null, 2)}\n`, {
     mode: 0o600

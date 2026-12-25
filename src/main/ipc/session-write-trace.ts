@@ -17,10 +17,7 @@ import {
   visibleSessionHostIds
 } from '../persistence/migrating-orcad-catalog/retained-source/orcad-retained-source-session'
 import { isFrozenOrcadSourceSessionPartition } from '../persistence/migrating-orcad-catalog/source/catalog/orcad-source-visibility'
-import {
-  isWslMoveUnsavedTextSaved,
-  isWslMoveWindowWriteHeld
-} from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
+import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import { refusesWindowWrites } from '../persistence/window-session-write'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { applyRemoteDesktopOverlayPatch } from '../runtime/workspace-layout/remote-server-overlay-drafts'
@@ -43,7 +40,7 @@ export function isSessionPartitionFenced(
     refusesWindowWrites(hostId) ||
     isFrozenOrcadSourceSessionPartition(store, hostId) ||
     Boolean(runtime.remoteServerLayouts?.isRuntimePartitionFrozen(hostId)) ||
-    (isWslMoveWindowWriteHeld() && !isWslMoveUnsavedTextSaved())
+    isWslMoveWindowWriteHeld()
   )
 }
 

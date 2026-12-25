@@ -6,7 +6,8 @@ import { useAppStore } from '@/store/index'
 import { replaceTabBuckets } from '@/store/record-transitions/keyed-record-transitions'
 import { useAgentRowConversationName } from './use-agent-row-conversation-name'
 import { rowConversationName } from '../snapshot/dashboard-card-labels'
-import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
+import { dashboardSnapshotReuseInputs } from '../snapshot/dashboard-snapshot-reuse'
+import type { DashboardAgentRow } from './dashboard-agent-row'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 
@@ -73,6 +74,7 @@ describe('dashboard live terminal title naming', () => {
     }
 
     const emptyChatNames = new Map()
+    const emptyRuntimeStatuses = new Map()
     const { result } = renderHook(() => useAgentRowConversationName(row))
     expect(result.current).toBe('Fix login')
     expect(
@@ -85,6 +87,12 @@ describe('dashboard live terminal title naming', () => {
         useAppStore.getState().unifiedTabsByWorktree
       )
     ).toBe('Fix login')
+
+    const beforeReuse = dashboardSnapshotReuseInputs({
+      ...useAppStore.getState(),
+      runtimeStatusByEnvironmentId: emptyRuntimeStatuses,
+      chatNames: emptyChatNames
+    })
 
     let globalPubs = 0
     const unsub = useAppStore.subscribe(() => {
@@ -107,5 +115,12 @@ describe('dashboard live terminal title naming', () => {
         useAppStore.getState().unifiedTabsByWorktree
       )
     ).toBe('Fix logout')
+
+    const afterReuse = dashboardSnapshotReuseInputs({
+      ...useAppStore.getState(),
+      runtimeStatusByEnvironmentId: emptyRuntimeStatuses,
+      chatNames: emptyChatNames
+    })
+    expect(afterReuse).not.toEqual(beforeReuse)
   })
 })

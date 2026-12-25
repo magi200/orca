@@ -17,7 +17,6 @@ import {
   isSpendWithoutLimit,
   hasUsageData
 } from '../../../../../shared/agent-usage/display/usage-provider-windows'
-import { usageAfterReset } from '../../../../../shared/agent-usage/display/usage-after-reset'
 import { createPoolGroupLabelIndex } from '../../../../../shared/agent-usage/display/grouped-usage-pool'
 import { formatPlanLabel } from './usage-roster-formatting'
 import { getUsageRowProviderName } from './usage-chip-title'
@@ -274,9 +273,7 @@ export function UsageRosterPanel({
     })
   )
   // Why primary-only: a spent Fable/MCP window must not push a healthy provider to the top.
-  const sorted = sortUsageRosterProviders(
-    providers.map((provider) => usageAfterReset(provider, now))
-  )
+  const sorted = sortUsageRosterProviders(providers)
 
   const refreshContext = React.useMemo(
     () =>
@@ -318,8 +315,6 @@ export function UsageRosterPanel({
       </div>
       <div className="border-t border-border/70" />
       {sorted.map((p) => {
-        // Why: actions follow the raw reading; a passed reset changes only the numbers drawn.
-        const reading = providers.find(({ provider }) => provider === p.provider) ?? p
         const hasAnyWindow = hasUsageData(p)
         const state = getUsageRosterRowState(p, hasAnyWindow, t, statusBarUsageMode)
         const showSignInAction =
@@ -330,7 +325,7 @@ export function UsageRosterPanel({
           actionsAvailable &&
           !showSignInAction &&
           Boolean(onRefreshProvider) &&
-          needsUsageRefresh(reading, now)
+          needsUsageRefresh(p, now)
         const buildRow = (action?: React.ReactNode): React.ReactNode => (
           <UsageRow
             noteId={noteId}
@@ -357,7 +352,7 @@ export function UsageRosterPanel({
             </DropdownMenuItem>
           )
         }
-        const custom = actionsAvailable ? renderRow?.(reading, rowNode, buildRow) : null
+        const custom = actionsAvailable ? renderRow?.(p, rowNode, buildRow) : null
         if (custom) {
           return (
             <UsageProviderRefreshContext.Provider key={p.provider} value={refreshContext}>

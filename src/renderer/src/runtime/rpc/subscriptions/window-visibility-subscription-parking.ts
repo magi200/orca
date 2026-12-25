@@ -5,11 +5,11 @@ import {
 } from '@/lib/window-activity/window-park-visibility'
 import {
   clearSubscriptionEntryRetry as clearRetry,
+  clearSubscriptionEntryStart as clearStart,
   createWindowVisibilitySubscriptionEntry,
   unsubscribeSubscriptionEntry as unsubscribeEntry,
   type SubscriptionEntry
 } from './window-visibility-subscription-entry'
-import { createWindowVisibilityStartQueue } from './window-visibility-start-queue'
 import {
   createWindowVisibilityWakes,
   type WakeableWindowVisibilitySubscriptionParking
@@ -70,8 +70,6 @@ export function installWindowVisibilitySubscriptionParking(
   // A window hidden from the start has no hide event; its mirrors' rows predate this at most.
   const installedAtMs = Date.now()
   const entries = specs.map(createWindowVisibilitySubscriptionEntry)
-  const staggerMs = Math.max(0, options.visibilityResumeStaggerMs ?? 0)
-  const startQueue = createWindowVisibilityStartQueue(staggerMs, startEntry)
   const wakes = createWindowVisibilityWakes({
     entries,
     // A shown window's streams are live and park on their own grace once it hides.
@@ -80,7 +78,6 @@ export function installWindowVisibilitySubscriptionParking(
     visibilityGeneration: () => visibilityGeneration,
     isEffectivelyVisible: () => effectiveVisible,
     onVisibilityResume: options.onVisibilityResume,
-    takeQueuedStart: (index) => startQueue.remove(entries[index]),
     start: (index) => startEntry(entries[index], specs[index]),
     stop: (index) => stopEntry(index)
   })
@@ -126,7 +123,7 @@ export function installWindowVisibilitySubscriptionParking(
       !entry.desired ||
       entry.pending ||
       entry.retryTimer !== null ||
-      startQueue.has(entry) ||
+      entry.startTimer !== null ||
       entry.unsubscribe
     ) {
       return
@@ -193,6 +190,8 @@ export function installWindowVisibilitySubscriptionParking(
   }
 
   const startAll = (isVisibilityResume: boolean): void => {
+    // A shown window's streams are the user's again, including ones a wake opened.
+    entries.forEach((entry) => (entry.background = false))
     const restartingSpecIndexes = entries.flatMap((entry, index) => (entry.desired ? [] : [index]))
     if (isVisibilityResume && restartingSpecIndexes.length > 0) {
       options.onVisibilityResume?.({ visibilityGeneration, restartingSpecIndexes })
@@ -208,20 +207,39 @@ export function installWindowVisibilitySubscriptionParking(
           return (priority?.(left) ?? 0) - (priority?.(right) ?? 0) || left - right
         })
       : restartingSpecIndexes
+    const staggerMs = Math.max(0, options.visibilityResumeStaggerMs ?? 0)
     if (!isVisibilityResume || staggerMs === 0) {
       for (const index of startOrder) {
         startEntry(entries[index], specs[index])
       }
       return
     }
-    startQueue.startAll(startOrder.map((index) => [entries[index], specs[index]] as const))
+    const startNext = (position: number): void => {
+      const index = startOrder[position]
+      if (index === undefined) {
+        return
+      }
+      const entry = entries[index]
+      entry.startTimer = null
+      if (disposed || !entry.desired) {
+        return
+      }
+      startEntry(entry, specs[index])
+      const nextIndex = startOrder[position + 1]
+      if (nextIndex === undefined) {
+        return
+      }
+      const nextEntry = entries[nextIndex]
+      nextEntry.startTimer = setTimeout(() => startNext(position + 1), staggerMs)
+    }
+    startNext(0)
   }
   function stopEntry(index: number): void {
     const entry = entries[index]
     entry.desired = false
     entry.generation += 1
     entry.retryAttempt = 0
-    startQueue.remove(entry)
+    clearStart(entry)
     clearRetry(entry)
     unsubscribeEntry(entry, specs[index])
   }
@@ -241,8 +259,6 @@ export function installWindowVisibilitySubscriptionParking(
   const reconcileVisibility = (): void => {
     if (getWindowParkVisible()) {
       cancelPark()
-      // A shown window's streams are the user's again, including ones a wake opened.
-      entries.forEach((entry) => (entry.background = false))
       const hiddenMs = hiddenSinceMs === null ? null : Date.now() - hiddenSinceMs
       hiddenSinceMs = null
       if (!effectiveVisible) {

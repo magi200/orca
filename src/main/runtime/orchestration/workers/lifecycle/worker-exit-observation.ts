@@ -127,11 +127,10 @@ export function observeWorkerEnd(
     deps.usageLimitStall?.release(dispatch.id)
     return
   }
-  const bounceKind = end.gone.closedBy ? 'closed' : 'ended'
   // A stop asked for earlier (unconfirmed, or by a runtime before a restart) settles the Dispatch as failed, but sends no mail.
   if (isWorkerStopRequested(state?.state)) {
     db.failDispatch(dispatch.id, end.error, end.options)
-    bounceUnreadWorkerMail(db, dispatch.id, end.error, deps.notify, bounceKind)
+    bounceUnreadWorkerMail(db, dispatch.id, end.error, deps.notify, 'ended')
     deps.usageLimitStall?.release(dispatch.id)
     return
   }
@@ -152,7 +151,7 @@ export function observeWorkerEnd(
       },
       deps
     )
-    bounceUnreadWorkerMail(db, dispatch.id, end.error, deps.notify, bounceKind)
+    bounceUnreadWorkerMail(db, dispatch.id, end.error, deps.notify, 'ended')
     deps.usageLimitStall?.release(dispatch.id)
   } finally {
     if (!sent) {
@@ -179,15 +178,7 @@ export function armPendingGoneReportRetry(
       isPotentiallyLiveRemoteAttachment(db.getRemoteDispatchAttachment(dispatchId))
     )
   }
-  // A failing read must not lose the retry: each try reads again and backs off.
-  const mayHavePendingReport = () => {
-    try {
-      return hasPendingReport()
-    } catch {
-      return true
-    }
-  }
-  if (deps.retryGoneReport && mayHavePendingReport()) {
+  if (deps.retryGoneReport && hasPendingReport()) {
     deps.retryGoneReport(
       dispatchId,
       async () =>

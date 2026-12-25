@@ -22,7 +22,7 @@ const inventory = prefixRpcMethodGroup(
   { exactNames: ['bots.list', 'mcpServers.sessions.stale'] }
 )
 
-export const LAZY_BOT_RPC_METHOD_GROUPS = [
+export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   inventory,
   prefixRpcMethodGroup(
     ['bots.', 'botShare.', 'sharedBots.', 'mcpServers.', 'webhooks.'],
@@ -36,10 +36,7 @@ export const LAZY_BOT_RPC_METHOD_GROUPS = [
       return BOT_RPC_METHODS.filter((method) => !inventory.matches(method.name))
     },
     { exactNames: ['worktree.releaseBotHome'] }
-  )
-] as const satisfies readonly LazyRpcMethodGroup[]
-
-export const LAZY_INTEGRATION_RPC_METHOD_GROUPS = [
+  ),
   prefixRpcMethodGroup(['connector.'], async () => {
     const [{ CONNECTOR_METHODS }, { CONNECTOR_SLACK_MIRROR_METHODS }] = await Promise.all([
       import('./connectors/connector'),
@@ -125,4 +122,4 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS = [
     ['managedServer.'],
     async () => (await import('./host-management/managed-server')).MANAGED_SERVER_METHODS
   )
-] as const satisfies readonly LazyRpcMethodGroup[]
+]

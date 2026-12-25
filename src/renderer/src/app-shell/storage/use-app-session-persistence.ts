@@ -23,7 +23,6 @@ import {
 import { showShutdownCheckpointFailureToast } from '../shutdown/shutdown-checkpoint-failure-toast'
 import { isPairedWebClientWindow } from '../chrome/desktop-window-chrome'
 import { createShutdownCheckpointPersist } from '../shutdown/shutdown-checkpoint-persist'
-import { filesWithUnsavedEdits } from '../../components/editor/save/flush/edits-dropped-on-close'
 import { shutdownBufferCaptures } from '../../components/terminal-pane/snapshots/shutdown-buffer-captures'
 import {
   dispatchWindowCloseRequest,
@@ -111,20 +110,19 @@ export function useAppSessionPersistence(): void {
           }
         }
       },
-      // Persist in-memory provider session IDs for cold resume after daemon death (#5232); main captures its own panes during quit staging.
+      // Persist in-memory provider session IDs for cold resume after daemon death (#5232); layout-owner main captures its own panes during quit staging.
       captureSleepingAgentSessions: () => {},
       // Reread after capture setters populate scrollback; the earlier gating snapshot lacks it.
       buildSessionSnapshots: () => {
         const freshState = useAppStore.getState()
         const { snapshots } = buildWorkspaceSessionHostSnapshots(
-          // Title-only changes trigger no save, so this is where the shown titles reach disk.
-          buildWorkspaceSessionPayload(freshState, { shownTitles: true }),
+          buildWorkspaceSessionPayload(freshState),
           freshState
         )
         return snapshots
       },
       buildUiPatch: () => buildActiveViewUnloadPatch(useAppStore.getState()),
-      hasDirtyOpenFiles: () => filesWithUnsavedEdits(useAppStore.getState()).length > 0,
+      hasDirtyOpenFiles: () => useAppStore.getState().openFiles.some((file) => file.isDirty),
       // Allow quit fallback too; SIGKILL to escape a blocked quit loses more state (#15352).
       isDegradableShutdownInProgress: () =>
         isIntentionalAppRestartInProgress() || isWindowCloseCheckpointInProgress(),

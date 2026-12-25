@@ -23,7 +23,7 @@ function windowsConfigPaths(configHome: string): string[] {
   return [path.win32.join(base, 'config'), path.win32.join(base, 'config.ghostty')]
 }
 
-// Ghostty never reads APPDATA, but older OrcaVIP builds looked there, so a config kept only there still imports.
+// Ghostty never reads APPDATA, but older Orca builds looked there, so a config kept only there still imports.
 function windowsRoamingConfigPaths(): string[] {
   return platform() === 'win32' && process.env.APPDATA
     ? windowsConfigPaths(process.env.APPDATA)
@@ -76,4 +76,9 @@ export async function findGhosttyConfigPaths(): Promise<string[]> {
   const found = await existingFiles(getGhosttyConfigPaths())
   // Fallback only: discovered files merge with later ones overriding, so Roaming must not shadow Ghostty's own config.
   return found.length > 0 ? found : existingFiles(windowsRoamingConfigPaths())
+}
+
+export async function findGhosttyConfigPath(): Promise<string | null> {
+  const paths = await findGhosttyConfigPaths()
+  return paths[0] ?? null
 }

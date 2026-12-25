@@ -3,7 +3,6 @@ import { normalizeStoredTaskSourceContext } from '../../work-items/task-source-c
 import { normalizeWorkspaceAttachments } from '../../workspace-attachments/workspace-attachment-normalization'
 import { normalizeWorkspaceLinkedItem } from '../../workspace-attachments/workspace-linked-item'
 import type { WorktreeMeta } from '../meta-types'
-import { isPlainRecord } from '../../validation/plain-record'
 
 /** A producer's `workspaceMetadata` position: records with `seq` at or below it are in what it read. */
 export type WorkspaceMetadataCursor = { epoch: string; seq: number }
@@ -40,9 +39,13 @@ export function workspaceMetadataSetRow(meta: WorktreeMeta): WorkspaceMetadataSe
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 /** A well-formed record, or null when an older or malformed producer sent something else. */
 export function readWorkspaceMetadataSet(value: unknown): WorkspaceMetadataSet | null {
-  if (!isPlainRecord(value) || !isPlainRecord(value.row)) {
+  if (!isRecord(value) || !isRecord(value.row)) {
     return null
   }
   const { kind, domain, epoch, seq, id, repoId, worktreeId, row } = value

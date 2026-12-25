@@ -121,7 +121,7 @@ export function resolveRelayedWorktreesForPhone(
   const isAsleepRecord = (entry: EphemeralVmRuntimeRecord) =>
     entry.runtimeEnvironmentId === environmentId &&
     isEphemeralVmSuspended(entry) &&
-    // An answering server verified after suspend (e.g. resumed outside OrcaVIP) wins over a stale record.
+    // An answering server verified after suspend (e.g. resumed outside Orca) wins over a stale record.
     (checkedAt === null || (typeof entry.updatedAt === 'number' && checkedAt <= entry.updatedAt))
   const asleep =
     latest && isAsleepRecord(latest)

@@ -1,3 +1,4 @@
+import '@/lib/agent-session/launch/structured-agent-session-launch-intent'
 import {
   StructuredAgentSessionCreateRefusalError,
   StructuredAgentSessionCreateAbandonedError

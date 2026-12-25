@@ -24,7 +24,7 @@ export function useRepositoryIssueCommand({
   issueCommandSaveError: string | null
   /** The host could not read the command, so it is unknown; editing would overwrite it. */
   issueCommandReadOnly: boolean
-  /** The stopped WSL distro that kept the command unread. */
+  /** The stopped WSL distro that kept the command unread (E9). */
   issueCommandStoppedDistro: string | null
   commitIssueCommand: () => Promise<void>
 } {

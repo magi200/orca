@@ -97,7 +97,6 @@ const base: Omit<Args, 'queuedMessages'> = {
   submissions: [],
   hasPendingPrompt: false,
   isWorking: false,
-  sendsWait: false,
   steerInterrupts: false,
   stopping: false,
   transcriptShown: true,
@@ -192,7 +191,6 @@ it('reads no queue IDs on a same-revision publication while a send is unconfirme
     }
     const live: Partial<Args> = {
       isWorking: true,
-      sendsWait: true,
       turnId: 'turn-1',
       sending: [lost]
     }

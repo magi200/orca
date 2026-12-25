@@ -11,7 +11,6 @@ import {
 } from 'react-native'
 import {
   Clipboard,
-  CornerDownLeft,
   Delete,
   GamepadDirectional,
   History,
@@ -50,8 +49,7 @@ import { MobileTerminalDirectionPad } from './MobileTerminalDirectionPad'
 import { MobileTerminalHistorySheet } from './MobileTerminalHistorySheet'
 import {
   isActiveTerminalBracketedPaste,
-  sendTerminalHistoryText,
-  type TerminalHistorySendController
+  sendTerminalHistoryText
 } from './send-terminal-history-text'
 import { TOOLBAR_LEADING_OFFSET, terminalToolbarStylesSheet } from './terminal-toolbar-styles'
 import { agentKeysWidth, toolbarFillKeyIds, toolbarItemsWidth } from './terminal-toolbar-fill-keys'
@@ -65,26 +63,7 @@ const ACTION_ICONS: Record<TerminalToolbarActionId, LucideIcon> = {
   paste: Clipboard,
   history: History
 }
-const KEY_ICONS = new Map<string, LucideIcon>([
-  ['backspace', Delete],
-  ['enter', CornerDownLeft]
-])
 const MODIFIER_LABELS: Record<TerminalToolbarModifierId, string> = { ctrl: 'Ctrl', alt: 'Alt' }
-
-export type MobileTerminalToolbarController = Pick<
-  MobileSessionController,
-  | 'canPaste'
-  | 'canSend'
-  | 'customKeys'
-  | 'dockKeys'
-  | 'handlePaste'
-  | 'handleAccessoryKey'
-  | 'setDeleteKeyTarget'
-  | 'toolbarItemIds'
-  | 'cancelAccessoryRepeat'
-  | 'activeHandle'
-> &
-  TerminalHistorySendController
 
 /**
  * The phone terminal's one control: a pill of keys and actions in the user's order, with the mic and
@@ -105,7 +84,7 @@ export function MobileTerminalToolbar({
   smartKeys,
   onSmartKey
 }: {
-  controller: MobileTerminalToolbarController
+  controller: MobileSessionController
   touch: ReturnType<typeof useTerminalKeyRowTouch>
   scrollRef: RefObject<ScrollViewInstance | null>
   /** A built-in key's press handling: fires on release, ⌫ and arrows repeat while held. */
@@ -283,7 +262,6 @@ export function MobileTerminalToolbar({
     if (!key) {
       return null
     }
-    const KeyIcon = KEY_ICONS.get(id)
     return (
       <Pressable
         key={id}
@@ -292,7 +270,7 @@ export function MobileTerminalToolbar({
         accessibilityRole="button"
         accessibilityLabel={terminalAccessoryKeyAccessibilityLabel(key, t) ?? key.label}
       >
-        {KeyIcon ? icon(KeyIcon) : label(key.label)}
+        {id === 'backspace' ? icon(Delete) : label(key.label)}
       </Pressable>
     )
   }

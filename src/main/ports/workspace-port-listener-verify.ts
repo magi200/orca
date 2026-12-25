@@ -1,7 +1,6 @@
 import { readdir, readFile, readlink } from 'node:fs/promises'
 import { darwinListenerVerifier } from './darwin-listener-verify'
 import { parseProcNetTcp, type ProcNetListener } from './linux-proc-net-listeners'
-import { isFileMissing } from '../../shared/errors/errno-code'
 
 export type VerifyPortListenerInput = {
   port: number
@@ -29,6 +28,15 @@ export function isValidListenerIdentity(
   socketId: string | undefined
 ): boolean {
   return isValidPid(pid) && isValidSocketId(socketId)
+}
+
+function errorCode(error: unknown): string | undefined {
+  return typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    typeof error.code === 'string'
+    ? error.code
+    : undefined
 }
 
 /** Fast-path proof that a scanned listener still owns `port`; false falls back to verifyListener. */
@@ -125,7 +133,7 @@ async function readProcNetAllListeners(): Promise<readonly ProcNetListener[] | n
     readFile('/proc/net/tcp6', 'utf-8').then(
       (content) => ({ ok: true as const, rows: parseProcNetTcp(content, undefined) }),
       (error) => ({
-        ok: isFileMissing(error),
+        ok: errorCode(error) === 'ENOENT',
         rows: []
       })
     )

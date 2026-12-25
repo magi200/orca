@@ -1,7 +1,6 @@
 import { accessSync, constants, existsSync, statSync } from 'node:fs'
 import { posix, win32 } from 'node:path'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { buildSshArgs, type SystemSshBuildArgsOptions } from '../system-ssh-args'
 import { findSystemSsh } from '../system-ssh-binary'
 import {
@@ -130,7 +129,7 @@ export async function runSftpBatch(
   } catch (error) {
     // A client that cannot start moved no payload; permit fallback.
     throw new SftpSubsystemUnavailableError(
-      `sftp client at ${sftpPath} could not be started: ${errorMessage(error)}`
+      `sftp client at ${sftpPath} could not be started: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   if (result.code === 0) {

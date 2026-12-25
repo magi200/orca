@@ -10,7 +10,7 @@ const CMD_PREFIX = [...CMD_FLAGS, '2>nul'] as const
 const NEUTRAL_REPLY = ['||', '(echo', '{}&', 'exit', '0)'] as const
 const GUARDED_EXIST_PREFIX = [
   ...CMD_FLAGS,
-  ...`(if not defined ORCAVIP_PANE_KEY if not defined ${ORCA_SCRUB_SAFE_PANE_ENV} (echo {}& exit 0)) & if exist`.split(
+  ...`(if not defined ORCA_PANE_KEY if not defined ${ORCA_SCRUB_SAFE_PANE_ENV} (echo {}& exit 0)) & if exist`.split(
     ' '
   )
 ] as const

@@ -18,30 +18,7 @@ import {
 } from '../terminal/key-input/terminal-custom-keys'
 import type { MobileSessionTabReconciliationModel } from './tabs/use-mobile-session-tab-reconciliation'
 
-type MobileSessionLifecycleScope = Pick<
-  MobileSessionTabReconciliationModel,
-  | 'hostId'
-  | 'connState'
-  | 'customKeys'
-  | 'setCustomKeys'
-  | 'setVisibleBuiltInIds'
-  | 'setDirectionPadEnabled'
-  | 'setSmartRailEnabled'
-  | 'setToolbarItemIds'
-  | 'setHostEndpoint'
-  | 'setHostName'
-  | 'connStateRef'
-  | 'terminalRefs'
-  | 'initializedHandlesRef'
-  | 'terminalResume'
-  | 'activeHandleRef'
-  | 'visibleTerminalHandlesRef'
-  | 'scheduleDelayedAction'
-  | 'unsubscribeTerminal'
-  | 'subscribeToTerminal'
->
-
-export function useMobileSessionLifecycle(scope: MobileSessionLifecycleScope) {
+export function useMobileSessionLifecycle(scope: MobileSessionTabReconciliationModel) {
   const shellStorage = useShellStorage()
   const padAvailable = useDirectionPadAvailable()
   const [customKeysLoaded, setCustomKeysLoaded] = useState(false)

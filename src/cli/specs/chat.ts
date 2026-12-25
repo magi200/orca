@@ -5,7 +5,6 @@ export const CHAT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['chat', 'rename'],
     summary: 'Rename a chat tab',
-    rootHelp: { section: 'Chats' },
     usage: 'orca chat rename [--session <id>] --name <text> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'session', 'name'],
     notes: [

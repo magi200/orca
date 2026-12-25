@@ -47,7 +47,6 @@ export function CursorAccountsSection(): React.JSX.Element {
   const t = useTranslate()
   const refreshCursorRateLimits = appStoreActions.refreshCursorRateLimits
   const cursorUsage = useAppStoreKey('rateLimits', (rateLimits) => rateLimits.cursor)
-  const statusRevision = useAppStoreKey('rateLimits', (state) => state.cursorStatusRevision ?? 0)
   const [status, setStatus] = useState<CursorAccountStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -58,7 +57,7 @@ export function CursorAccountsSection(): React.JSX.Element {
   const loadStatus = useCallback(async (): Promise<void> => {
     const generation = latestLoad.current + 1
     latestLoad.current = generation
-    const apply = (next: CursorAccountStatus | null): void => {
+    const apply = (next: CursorAccountStatus): void => {
       if (latestLoad.current !== generation) {
         return
       }
@@ -81,12 +80,12 @@ export function CursorAccountsSection(): React.JSX.Element {
     }
   }, [])
 
-  // Another window can refresh sign-in while the usage timestamp stays unchanged.
-  const usageUpdatedAt = cursorUsage?.updatedAt ?? 0
+  // Background usage updates can change sign-in state; reload status on arrival.
   useEffect(() => {
     void loadStatus()
-  }, [loadStatus, usageUpdatedAt, statusRevision])
+  }, [loadStatus, cursorUsage?.updatedAt])
 
+  // Let the snapshot effect reload status once; each extra read touches an externally owned keychain item.
   const handleRefreshUsage = async (): Promise<void> => {
     setRefreshing(true)
     try {
@@ -129,7 +128,7 @@ export function CursorAccountsSection(): React.JSX.Element {
       }
       description={t(
         'auto.components.settings.CursorAccountsSection.subtitle',
-        'OrcaVIP reads plan usage from your local Cursor login without changing it.'
+        'Orca reads plan usage from your local Cursor login without changing it.'
       )}
       action={
         <a
@@ -156,10 +155,6 @@ export function CursorAccountsSection(): React.JSX.Element {
             <p className="text-xs text-muted-foreground">
               {t('auto.components.settings.CursorAccountsSection.loading', 'Loading…')}
             </p>
-          ) : status === null ? (
-            <p className="text-xs text-muted-foreground">
-              {t('auto.components.status.bar.UsageRosterPanel.notChecked', 'No reading yet')}
-            </p>
           ) : signedIn ? (
             <>
               <p className="truncate text-xs font-medium">
@@ -172,20 +167,20 @@ export function CursorAccountsSection(): React.JSX.Element {
                   ? sourceLabel
                     ? t(
                         'auto.components.settings.CursorAccountsSection.signedInFrom',
-                        'Signed in. OrcaVIP reads the session stored in {{source}}.',
+                        'Signed in. Orca reads the session stored in {{source}}.',
                         { source: sourceLabel }
                       )
                     : t(
                         'auto.components.settings.CursorAccountsSection.signedInGeneric',
-                        'Signed in. OrcaVIP reads the Cursor session stored on this computer.'
+                        'Signed in. Orca reads the Cursor session stored on this computer.'
                       )
                   : t(
                       'auto.components.settings.CursorAccountsSection.expired',
-                      'Sign-in expired — run cursor-agent login on the computer running OrcaVIP, then click Refresh usage.'
+                      'Sign-in expired — run cursor-agent login on the computer running Orca, then click Refresh usage.'
                     )}
               </p>
             </>
-          ) : status.error ? null : (
+          ) : (
             <>
               <p className="text-xs font-medium">
                 {t(

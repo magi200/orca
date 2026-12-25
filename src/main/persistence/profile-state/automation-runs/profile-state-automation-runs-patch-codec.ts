@@ -1,11 +1,10 @@
-import { hashProfileStatePayload } from '../documents/profile-state-document-validation'
+import { hashProfileStatePayload, isRecord } from '../documents/profile-state-document-validation'
 import { ProfileStateWriterError } from '../writer/profile-state-writer-errors'
 import type {
   AutomationRunsPatchInput,
   ProfileStateAutomationRunPatchEntry,
   ProfileStateAutomationRunsPatch
 } from './profile-state-automation-runs-model'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export const PROFILE_STATE_AUTOMATION_RUNS_PATCH_FALLBACK_CODE =
   'profile-state-automation-runs-patch-fallback'
@@ -38,14 +37,14 @@ export function isEmptyProfileStateAutomationRunsPatch(
 }
 
 function isPatchEntry(value: unknown): value is ProfileStateAutomationRunPatchEntry {
-  return isPlainRecord(value) && typeof value.id === 'string' && typeof value.payload === 'string'
+  return isRecord(value) && typeof value.id === 'string' && typeof value.payload === 'string'
 }
 
 export function isProfileStateAutomationRunsPatch(
   value: unknown
 ): value is ProfileStateAutomationRunsPatch {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     Array.isArray(value.deletes) &&
     value.deletes.every((id: unknown) => typeof id === 'string') &&
     Array.isArray(value.updates) &&
@@ -64,7 +63,7 @@ export function serializeAutomationRunsPatch(
     if (payload === undefined) {
       throw new Error('Automation run is not serializable')
     }
-    const id = isPlainRecord(run) && typeof run.id === 'string' ? run.id : undefined
+    const id = isRecord(run) && typeof run.id === 'string' ? run.id : undefined
     if (id === undefined) {
       throw new Error('Automation run patch entry is missing a valid string id')
     }
@@ -101,7 +100,7 @@ export function validateAutomationRunsPatchEntries(patch: ProfileStateAutomation
     } catch {
       throw new Error(`Automation run patch payload is invalid JSON: ${entry.id}`)
     }
-    if (!isPlainRecord(parsed) || parsed.id !== entry.id) {
+    if (!isRecord(parsed) || parsed.id !== entry.id) {
       throw new Error(`Automation run patch identity mismatch: ${entry.id}`)
     }
     return {

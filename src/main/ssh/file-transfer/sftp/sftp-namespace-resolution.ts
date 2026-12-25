@@ -1,4 +1,4 @@
-// Map differing shell/SFTP namespaces, such as Synology /var/services/homes/alice vs /homes/alice.
+// Map differing shell/SFTP namespaces, such as Synology /var/services/homes/alice vs /homes/alice. See docs/ssh-relay-sftp-namespace.md.
 
 import type { SFTPWrapper } from 'ssh2'
 import {
@@ -7,7 +7,6 @@ import {
 } from '../../remote-host/ssh-remote-platform'
 import type { RemoteHostPlatform } from '../../remote-host/ssh-remote-platform'
 import { redactRelayInstallMarkerTokens } from '../../../managed-server/install/remote-install-marker'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type SftpNamespacePathMapping = {
   homeRelativeNamespaceRoot: string
@@ -160,7 +159,11 @@ export async function resolveSftpTransferPath(
   try {
     reportedStartPath = await realpathSftp(sftp, '.')
   } catch (err) {
-    logRetainedShellPath('REALPATH', errorMessage(err), shellAbsolutePath)
+    logRetainedShellPath(
+      'REALPATH',
+      err instanceof Error ? err.message : String(err),
+      shellAbsolutePath
+    )
     return shellAbsolutePath
   }
   const startPath = normalizeSftpStartPath(reportedStartPath)

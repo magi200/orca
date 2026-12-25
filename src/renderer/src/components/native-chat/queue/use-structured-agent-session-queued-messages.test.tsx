@@ -76,7 +76,6 @@ it('sends one full ordered snapshot, preserves cards on a lost reply and retries
     submissions: [],
     hasPendingPrompt: false,
     isWorking: false,
-    sendsWait: false,
     steerInterrupts: false,
     stopping: false,
     transcriptShown: false,
@@ -110,7 +109,7 @@ it('sends one full ordered snapshot, preserves cards on a lost reply and retries
   expect(view.result.current.sendAll?.block).toBe('editing')
   view.rerender({ ...args, hasPendingPrompt: true })
   expect(view.result.current.sendAll?.block).toBe('prompt')
-  view.rerender({ ...args, isWorking: true, sendsWait: true })
+  view.rerender({ ...args, isWorking: true })
   expect(view.result.current.sendAll?.block).toBe('working')
   view.rerender(args)
   const send = view.result.current.sendAll!.send
@@ -159,7 +158,6 @@ function pendingQueueArgs(
     submissions: [],
     hasPendingPrompt: false,
     isWorking: true,
-    sendsWait: true,
     steerInterrupts: false,
     stopping: false,
     transcriptShown: true,

@@ -16,13 +16,11 @@ import {
   HOST_ACCOUNT_REAUTH_RUNTIME_CAPABILITY,
   HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY
 } from '../../../../../shared/remote-runtime/protocol/account-runtime-capabilities'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { CODEX_LOGIN_CANCELLED_MESSAGE } from '../../../../../shared/agent-accounts/codex/codex-auth-errors'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { runtimeEnvironmentCapabilityProof } from '../../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { captureRuntimeEnvironmentRequestRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 type EnvironmentTarget = Extract<RuntimeClientTarget, { kind: 'environment' }>
 
@@ -47,10 +45,16 @@ type Attempt = {
 }
 
 const attempts = new Map<string, Attempt>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 const keyOf = (owner: EnvironmentTarget, provider: HostAccountSignInProvider): string =>
   `${owner.environmentId}\u0000${provider}`
+
+function notify(): void {
+  for (const listener of listeners) {
+    listener()
+  }
+}
 
 function transportFor(
   owner: EnvironmentTarget,
@@ -59,7 +63,7 @@ function transportFor(
   pinnedRuntimeId: string | undefined
 ): HostAccountSignInTransport {
   const call = (
-    method: RpcMethodName,
+    method: string,
     params: unknown,
     timeoutMs = CALL_TIMEOUT_MS,
     expectedEnvironmentRuntimeId?: string
@@ -92,8 +96,8 @@ async function follow(attempt: Attempt): Promise<HostAccountSignInStatus> {
   if (!proof.supported) {
     throw new Error(
       attempt.accountId
-        ? 'This server runs an older OrcaVIP that cannot re-authenticate accounts from here. Update OrcaVIP on that server, or remove the account and add it again.'
-        : 'This server runs an older OrcaVIP that cannot add accounts from here. Update OrcaVIP on that server, or run `orca account add` in a terminal there.'
+        ? 'This server runs an older Orca that cannot re-authenticate accounts from here. Update Orca on that server, or remove the account and add it again.'
+        : 'This server runs an older Orca that cannot add accounts from here. Update Orca on that server, or run `orca account add` in a terminal there.'
     )
   }
   if (attempt.cancelRequested) {
@@ -108,7 +112,7 @@ async function follow(attempt: Attempt): Promise<HostAccountSignInStatus> {
       pairingRevision,
       attempt.accountId ? proof.runtimeId : undefined
     ),
-    listeners.notify
+    notify
   )
   attempt.run = run
   return run.run()
@@ -157,7 +161,7 @@ function runHostAccountSignIn(
     })
     .finally(() => {
       attempts.delete(key)
-      listeners.notify()
+      notify()
     })
   attempt.done = done
   return done
@@ -183,7 +187,10 @@ export function hasHostAccountSignIn(
   return owner.kind === 'environment' && attempts.has(keyOf(owner, provider))
 }
 
-export const subscribeHostAccountSignIns = listeners.subscribe
+export function subscribeHostAccountSignIns(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 export function readHostAccountSignIn(
   owner: RuntimeClientTarget,
@@ -243,7 +250,7 @@ export async function cancelHostAccountSignIn(
     return false
   }
   attempt.cancelRequested = true
-  listeners.notify()
+  notify()
   await attempt.run?.cancel()
   return true
 }

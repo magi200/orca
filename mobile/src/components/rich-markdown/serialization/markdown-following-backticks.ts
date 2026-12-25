@@ -211,8 +211,10 @@ export function createFollowingBacktickRuns(
             flushChunks(textChunks, false)
           }
           if (visitContents(tag, breaks)) {
-            if ((tag === 'a' || (itemMode && (tag === 'p' || tag === 'div'))) && snapshot) {
-              map.set(node, snapshot)
+            if (tag === 'a' || (itemMode && (tag === 'p' || tag === 'div'))) {
+              if (snapshot) {
+                map.set(node, snapshot)
+              }
             }
             if (tag === 'img' || tag === 'a') {
               for (const attr of attrValues(node, tag)) {

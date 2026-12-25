@@ -6,8 +6,8 @@ import type {
 import { structuredAgentTurnAnchors } from '../native-chat/transcript/turns/native-chat-turn-membership'
 import {
   botGroupSendOperation,
+  carriedOnStretch,
   indexTurnTakeovers,
-  joinContinuedTurns,
   takeoverStretch,
   type BotGroupTakesOver,
   type BotGroupTurnStretch,
@@ -57,8 +57,7 @@ function buildBotGroupJournalIndex(
   takesOver?: BotGroupTakesOver,
   visibleOperations?: ReadonlySet<string>
 ) {
-  const openedBy = new Map<string, string>()
-  turnAnchors.forEach((anchor, turn) => openedBy.set(anchor, turn))
+  const openedBy = new Map([...turnAnchors].map(([turn, anchor]) => [anchor, turn]))
   const items = new Map<string, AgentJournalRenderItem>()
   const byTurn = new Map<string, AgentJournalRenderItem[]>()
   const workers = new Map<string, AgentJournalRenderItem>()
@@ -79,12 +78,9 @@ function buildBotGroupJournalIndex(
     }
     const turnId = item.body.kind === 'turn' ? item.itemId : scope
     if (turnId) {
-      const rows = byTurn.get(turnId)
-      if (rows) {
-        rows.push(item)
-      } else {
-        byTurn.set(turnId, [item])
-      }
+      const rows = byTurn.get(turnId) ?? []
+      rows.push(item)
+      byTurn.set(turnId, rows)
     }
   }
   const readOperation = (operationId: string) => {
@@ -109,18 +105,7 @@ function buildBotGroupJournalIndex(
     takesOver,
     continues.length > 0
   )
-  const carriedOn = new Map<string, AgentJournalRenderItem[][]>()
-  let turnPresence: Map<readonly AgentJournalRenderItem[], boolean> | undefined
-  function hasTurn(rows: readonly AgentJournalRenderItem[]): boolean {
-    turnPresence ??= new Map()
-    const known = turnPresence.get(rows)
-    if (known !== undefined) {
-      return known
-    }
-    const recorded = rows.some((row) => row.body.kind === 'turn')
-    turnPresence.set(rows, recorded)
-    return recorded
-  }
+  const carriedOn = new Map<string, string[]>()
   const continuationOwners = new Map<string, string>()
   const answeredTurns = continues.length ? indexAnsweredTurns(turnAnchors, openers) : undefined
   for (const send of continues) {
@@ -130,12 +115,7 @@ function buildBotGroupJournalIndex(
     if (opener) {
       const takeover = takeoversOf(answered, byTurn.get(answered) ?? []).at(-1)
       const operation = takeover?.operationId ?? botGroupSendOperation(opener)
-      const rows = byTurn.get(turnId)
-      if (rows) {
-        const turns = carriedOn.get(operation) ?? []
-        turns.push(rows)
-        carriedOn.set(operation, turns)
-      }
+      carriedOn.set(operation, [...(carriedOn.get(operation) ?? []), turnId])
       continuationOwners.set(turnId, operation)
     }
   }
@@ -208,14 +188,11 @@ function buildBotGroupJournalIndex(
     )
   }
   return {
-    readTurn: (operationId: string, workerDispatchIds?: readonly string[]) => {
-      const cut = readTurn(operationId, workerDispatchIds)
-      const turns = carriedOn.get(operationId)
-      return turns ? joinContinuedTurns(cut, turns, hasTurn) : cut
-    },
-    // Paging only needs one row and must ignore workers retained by stretch.
-    hasTurnRows: (id: string) =>
-      readTurn(id).items.length > 0 || carriedOn.get(id)?.some(hasTurn) === true,
+    readTurn: (operationId: string, workerDispatchIds?: readonly string[]) =>
+      (carriedOn.get(operationId) ?? []).reduce(
+        (cut, turnId) => carriedOnStretch(cut, byTurn.get(turnId) ?? []),
+        readTurn(operationId, workerDispatchIds)
+      ),
     readOperation,
     hasTurnRecord: (id: string) =>
       scopedTurnRecords?.has(id) === true || isTurnRecord(items.get(id)),
@@ -229,10 +206,7 @@ function isTurnRecord(item: AgentJournalRenderItem | undefined): boolean {
   )
 }
 
-export type BotGroupJournalLookup = Omit<
-  ReturnType<typeof buildBotGroupJournalIndex>,
-  'readTurn' | 'hasTurnRows'
->
+export type BotGroupJournalLookup = Omit<ReturnType<typeof buildBotGroupJournalIndex>, 'readTurn'>
 
 /** Native chat's own turn attribution, read per group operation: the operation's turn rows plus
  *  the workers it started. */
@@ -301,7 +275,9 @@ export function createBotGroupJournalIndexer() {
     }
     const itemsForOperation = (id: string, workers?: readonly string[]) =>
       stretch(id, workers).items
-    return Object.assign(itemsForOperation, lookup, { stretch })
+    // Paging checks the turn alone without replacing its retained rows including workers.
+    const hasTurnRows = (id: string) => readTurn(id).items.length > 0
+    return Object.assign(itemsForOperation, lookup, { stretch, hasTurnRows })
   }
 }
 

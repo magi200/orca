@@ -3,7 +3,6 @@
 // with the route's other reads.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { BotItem, BotItemEvent } from '../../../../src/shared/bots/bot-items'
-import type { BotItemShowRead } from '../../../../src/shared/bots/bot-item-schema'
 import { mergeBotItemEvents } from '../../../../src/shared/bots/bot-item-merge'
 import { addBotItemViewReread } from '../../../../src/shared/bots/bot-item-view-rereads'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -23,21 +22,6 @@ export type PhoneBotItemView = {
 
 type Loaded = { uid: string; item: BotItem; events: BotItemEvent[]; earlierCursor: string | null }
 
-const loadedFrom = (uid: string, page: BotItemShowRead): Loaded => ({
-  uid,
-  item: page.item,
-  events: page.events,
-  earlierCursor: page.earlierCursor ?? null
-})
-
-let seed: { itemKey: string; page: BotItemShowRead } | null = null
-
-/** Hands an item's newest page, just read to find it, to the one view about to open on it, which
- *  shows it at once and reads what changed since. */
-export function seedPhoneBotItemView(itemKey: string, page: BotItemShowRead): void {
-  seed = { itemKey, page }
-}
-
 export function usePhoneBotItemView({
   client,
   itemKey,
@@ -50,18 +34,10 @@ export function usePhoneBotItemView({
   uid: string
   reads: number
 }): PhoneBotItemView {
-  const [loaded, setLoaded] = useState<Loaded | null>(() =>
-    seed?.itemKey === itemKey ? loadedFrom(uid, seed.page) : null
-  )
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [failure, setFailure] = useState<{ uid: string; notFound: boolean } | null>(null)
   const [attempt, setAttempt] = useState(0)
   const current = useRef<Loaded | null>(null)
-  // Every render, so a seed for the item already open is dropped too, never shown on a later open.
-  useEffect(() => {
-    if (seed?.itemKey === itemKey) {
-      seed = null
-    }
-  })
   useLayoutEffect(() => {
     current.current = loaded?.uid === uid ? loaded : null
   }, [loaded, uid])
@@ -79,7 +55,12 @@ export function usePhoneBotItemView({
           return
         }
         if (page.kind === 'read') {
-          setLoaded(loadedFrom(uid, page.value))
+          setLoaded({
+            uid,
+            item: page.value.item,
+            events: page.value.events,
+            earlierCursor: page.value.earlierCursor ?? null
+          })
           setFailure(null)
         } else {
           setFailure({ uid, notFound: page.notFound })

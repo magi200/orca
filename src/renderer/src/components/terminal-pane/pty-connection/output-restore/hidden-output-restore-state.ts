@@ -1,9 +1,4 @@
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type {
-  PaneSessionBase,
-  HiddenOutputRestore,
-  HiddenRestoreProgress
-} from '../pane-session-field-groups'
 import { shouldWritePtyOutputForeground } from '../output/foreground-output-visibility'
 import { cancelTerminalScrollIntentBufferRebuildCompletions } from '@/lib/pane-manager/terminal-scroll/terminal-scroll-intent-rebuild'
 import {
@@ -12,59 +7,8 @@ import {
 } from './hidden-output-restore-limits'
 import { discardTerminalOutput } from '@/lib/pane-manager/terminal-output/pane-terminal-output-queue-registry'
 import { hasHiddenGraphicsOutputGap } from '../output/hidden-graphics-delivery'
-import type { PendingHiddenOutputRestoreChunk } from './pending-hidden-output-restore-chunk'
 
-export type HiddenOutputRestoreState = {
-  hiddenOutputRestoreDisclosedGap: { ptyId: string; episode: number } | null
-  hiddenOutputRestoreReplayingSnapshot: {
-    pendingDeliveryStartSeq?: number
-    seq: number
-    paintsContent: boolean
-  } | null
-  hiddenOutputSnapshotScrollRestore: {
-    ptyId: string | null
-    generation: number
-    valid: boolean
-    started: boolean
-  } | null
-  restoredSnapshotBaselineSeq: number | null
-  restoredSnapshotBaselinePtyId: string | null
-  restoredSnapshotExpectedStartSeq: number | null
-  restoredSnapshotDeliveryWindowStartSeq: number | null
-  hiddenOutputRestoreInFlight: Promise<void> | null
-  hiddenOutputRestoreLegacyPtyId: string | null
-  hiddenOutputRestoreFloodRepaintTimer: ReturnType<typeof setTimeout> | null
-  cancelHiddenOutputSnapshotScrollRestore: () => void
-  hiddenOutputRestoreDeferredRetryTimer: ReturnType<typeof setTimeout> | null
-  scheduleHiddenOutputRestoreDeferredRetry: () => void
-  clearHiddenOutputRestoreState: () => void
-  cancelSnapshotScrollRestore: () => void
-  hiddenOutputRestoreForegroundDeadlineTimer: ReturnType<typeof setTimeout> | null
-  hiddenOutputRestoreFloodSuppressedUntil: number
-  cancelHiddenOutputRestoreFloodRepaintPark: (() => void) | null
-  hiddenOutputRestoreFreshSnapshotNeeded: boolean
-  hiddenOutputRestoreNeeded: boolean
-  hiddenOutputRestoreLatestDropEpisode: number | null
-  hiddenOutputRestoreRemoteOutcomeAttempts: number
-  hiddenOutputRestoreLocalGateAttempts: number
-  hiddenOutputRestorePendingChunks: PendingHiddenOutputRestoreChunk[]
-  hiddenOutputRestorePendingOverflow: boolean
-  hiddenOutputRestoreRetryDeferred: boolean
-  hiddenOutputRestoreScheduled: boolean
-  hiddenOutputRestoreDeferredRetryAttempts: number
-  hiddenOutputRestoreAbandonCycles: number
-  certifiedDeadRestoreRecoveryRequested: boolean
-  hiddenOutputRestoreGeneration: number
-  hiddenOutputRestorePendingChars: number
-  hiddenOutputRestorePtyId: string | null
-  markHiddenOutputRestoreNeeded: () => void
-  markHiddenOutputRestoreAfterGap: (ptyId?: string | null, generation?: number) => boolean
-  resetHiddenOutputRestoreIfPtyChanged: () => void
-}
-
-export function initializeHiddenOutputRestoreState(
-  session: HiddenOutputRestoreState & Pick<ConnectPanePtySession, 'hiddenOutputRestoreUnhideSeq'>
-): void {
+export function initializeHiddenOutputRestoreState(session: ConnectPanePtySession): void {
   session.hiddenOutputRestoreNeeded = false
   session.hiddenOutputRestoreInFlight = null
   session.hiddenOutputRestorePendingChunks = []
@@ -106,19 +50,7 @@ export function initializeHiddenOutputRestoreState(
   session.restoredSnapshotDeliveryWindowStartSeq = null
 }
 
-type HiddenOutputRestoreDemandSession = HiddenOutputRestorePtyResetSession &
-  HiddenRestoreProgress &
-  Pick<
-    ConnectPanePtySession,
-    | 'canUseHiddenOutputSnapshot'
-    | 'requestHiddenOutputRestoreIfNeeded'
-    | 'markHiddenOutputRestoreAfterGap'
-    | 'transportStreamGeneration'
-    | 'revokeHiddenGraphicsAfterGap'
-    | 'legacyRelayBridgePtyId'
-  >
-
-export function bindHiddenOutputRestoreDemand(session: HiddenOutputRestoreDemandSession): void {
+export function bindHiddenOutputRestoreDemand(session: ConnectPanePtySession): void {
   session.markHiddenOutputRestoreNeeded = function (): void {
     const ptyId = session.transport.getPtyId()
     if (!session.canUseHiddenOutputSnapshot(ptyId)) {
@@ -159,11 +91,7 @@ export function bindHiddenOutputRestoreDemand(session: HiddenOutputRestoreDemand
   }
 }
 
-type HiddenOutputRestoreResetSession = PaneSessionBase &
-  HiddenOutputRestore &
-  Pick<ConnectPanePtySession, 'hiddenStartupRendererQueryPending' | 'hiddenRendererStateDirty'>
-
-export function bindHiddenOutputRestoreReset(session: HiddenOutputRestoreResetSession): void {
+export function bindHiddenOutputRestoreReset(session: ConnectPanePtySession): void {
   session.scheduleHiddenOutputRestoreDeferredRetry = function (): void {
     if (
       session.disposed ||
@@ -229,18 +157,7 @@ export function bindHiddenOutputRestoreReset(session: HiddenOutputRestoreResetSe
   session.cancelHiddenOutputSnapshotScrollRestore = session.cancelSnapshotScrollRestore
 }
 
-type HiddenOutputRestorePtyResetSession = PaneSessionBase &
-  Pick<
-    ConnectPanePtySession,
-    | 'resetHiddenOutputRestoreIfPtyChanged'
-    | 'hiddenOutputRestorePtyId'
-    | 'clearHiddenOutputRestoreState'
-    | 'clearRestoredSnapshotBaseline'
-    | 'clearPaneMode2031State'
-    | 'resetHiddenOutputRestoreFloodSuppression'
-  >
-
-export function bindHiddenOutputRestorePtyReset(session: HiddenOutputRestorePtyResetSession): void {
+export function bindHiddenOutputRestorePtyReset(session: ConnectPanePtySession): void {
   session.resetHiddenOutputRestoreIfPtyChanged = function (): void {
     if (session.hiddenOutputRestorePtyId === null) {
       return

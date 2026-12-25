@@ -4,7 +4,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { runWithFinally } from '@/lib/run-with-finally'
 import {
   loadAntigravityAccountSwitchSessions,
-  warnRunningAntigravityTerminalsUnchecked,
   readAntigravityRunningSessionsPolicy
 } from '@/lib/provider-accounts/antigravity-account-switch-prompt'
 import {
@@ -84,7 +83,7 @@ function resolveAntigravityTarget(
   return { runtime: 'host' }
 }
 
-/** What saved-account rows say when agy's live login drifted from OrcaVIP's selection. */
+/** What saved-account rows say when agy's live login drifted from Orca's selection. */
 function antigravityDriftNotes(state: AntigravityAccountState | null): {
   launchesUse: string | null
   changed: boolean
@@ -242,9 +241,6 @@ function AntigravitySwitcherForOwner({
           ) {
             announceAntigravityAccountSwitch(next, accountId, runtimeTarget.runtime === 'host')
           }
-          if (!sessions) {
-            warnRunningAntigravityTerminalsUnchecked(next)
-          }
         } catch (cause) {
           console.error('Failed to switch Antigravity account from status bar:', cause)
           announceAntigravityAccountSwitchFailure(cause)
@@ -308,9 +304,8 @@ function AntigravitySwitcherForOwner({
 
   const liveReadingRow = liveAccountId ? rows.find((row) => row.id === liveAccountId) : undefined
   const activeRow = rows.find((row) => row.active)
-  const chatBilling = antigravityChatBillingSource(antigravity.usageMetadata?.chatBilledMethod, t)
   const accountLabel =
-    chatBilling?.name ??
+    antigravityChatBillingSource(antigravity.usageMetadata?.chatBilledMethod, t)?.name ??
     liveReadingRow?.inlineLabel ??
     antigravity.usageMetadata?.account?.email ??
     activeRow?.inlineLabel ??
@@ -385,7 +380,7 @@ function AntigravitySwitcherForOwner({
         <AccountSwitchSection
           heading={t('auto.components.status.bar.AccountSwitchList.accounts', 'Accounts')}
           targets={rows}
-          panelShowsActiveAccount={Boolean(accountLabel) && !chatBilling}
+          panelShowsActiveAccount={Boolean(accountLabel)}
           onOpenSettings={openAccountSettings}
         >
           {rows.map((row) => (

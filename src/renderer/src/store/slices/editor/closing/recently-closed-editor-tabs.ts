@@ -1,5 +1,6 @@
 import { closedEditorFileSnapshot } from './closed-editor-file-snapshot'
 import { workspaceEditorFiles } from '../tabs/workspace-editor-files'
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { EditorSlice } from '../types/editor-slice'
 import {
   createRecentlyClosedTabPositionIndex,
@@ -25,12 +26,12 @@ import {
   afterPendingTabs,
   hasPendingEntityTab
 } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
+import type { AppState } from '../../../types'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 
 export function createRecentlyClosedEditorTabs(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: EditorSet,
+  get: EditorGet
 ): Pick<EditorSlice, 'reopenClosedEditorTab' | 'closeAllFiles'> {
   return {
     reopenClosedEditorTab: (worktreeId) => {

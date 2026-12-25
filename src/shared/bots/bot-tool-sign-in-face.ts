@@ -12,15 +12,12 @@ export type BotToolSignInFace =
   | 'finishing'
   | 'unreachable'
   | 'unsupported'
-  /** The bot's host runs an OrcaVIP that can't sign in for this device. */
+  /** The bot's host runs an Orca that can't sign in for this device. */
   | 'update-needed'
 
 /** The face of a tool's sign-in; null when it has none to show (a command, a public server). */
 export function botToolSignInFace(
-  tool: {
-    signIn?: { state: BotToolSignInStatus['state']; problem?: BotToolSignInProblem }
-    keyMissing?: true
-  },
+  tool: { signIn?: { state: BotToolSignInStatus['state']; problem?: BotToolSignInProblem } },
   problem: BotToolProblem | undefined,
   started: boolean,
   failure: string | undefined,
@@ -28,8 +25,8 @@ export function botToolSignInFace(
 ): BotToolSignInFace | null {
   const signIn = tool.signIn
   if (!signIn) {
-    // The agent's CLI signs in; its check reports a missing sign-in. A missing key outranks a kept check.
-    return problem?.kind === 'sign-in' && !tool.keyMissing ? 'needs-sign-in' : null
+    // The agent's CLI signs in; its check reports a missing sign-in.
+    return problem?.kind === 'sign-in' ? 'needs-sign-in' : null
   }
   if (started) {
     return finishing ? 'finishing' : 'waiting'

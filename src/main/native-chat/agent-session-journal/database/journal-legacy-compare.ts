@@ -17,7 +17,6 @@ import {
   recordJournalLegacyFailure,
   writeMeta
 } from './journal-legacy-reconcile-marks'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type JournalLegacyCompare = { sessionId: string; revision: string }
 
@@ -80,7 +79,7 @@ function originalFailure(error: unknown): { error: string } {
   if (isSqliteStorageFailure(error)) {
     throw error
   }
-  return { error: errorMessage(error) }
+  return { error: error instanceof Error ? error.message : String(error) }
 }
 
 /** Ignored when a later open marked a newer revision; a failed compare is absorbed like a chat. */
@@ -94,7 +93,7 @@ export function settleJournalLegacyCompare(
   }
   deleteMeta(db, key)
   if ('error' in compare) {
-    console.warn('[agent-session-journal] keeping an older OrcaVIP chat failed', compare.error)
+    console.warn('[agent-session-journal] keeping an older Orca chat failed', compare.error)
     recordJournalLegacyFailure(db, {
       sessionId: compare.sessionId,
       revision: compare.revision,
@@ -133,7 +132,7 @@ function heldCards(db: Database.Database, id: string): Set<string> {
   )
 }
 
-/** A message the older OrcaVIP queued and never sent has no item, only its card. */
+/** A message the older Orca queued and never sent has no item, only its card. */
 function heldEveryItem(
   held: { items: Map<string, number>; cards: Set<string> },
   pages: Iterable<JournalDomainImportPage>
@@ -156,7 +155,7 @@ function heldEveryItem(
 }
 
 /**
- * A forgotten chat takes the revision its compare or copy waited on, so an older OrcaVIP's unchanged
+ * A forgotten chat takes the revision its compare or copy waited on, so an older Orca's unchanged
  * copy never brings it back; a forgotten copy drops its mapping, so no key outlives it.
  */
 export function absorbForgottenJournalLegacyChat(db: Database.Database, sessionId: string): void {

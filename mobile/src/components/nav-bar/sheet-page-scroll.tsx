@@ -9,7 +9,6 @@ import {
   type RefObject
 } from 'react'
 import { ScrollView, type ScrollViewInstance, type StyleProp, type ViewStyle } from 'react-native'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
 
 /** One scroll view whose pages swap in place: each new page header starts it at the top. Drawers reset it. */
 export const SheetPageScrollContext = createContext<RefObject<ScrollViewInstance | null> | null>(
@@ -32,14 +31,21 @@ type SheetPageFooterSlot = {
 
 function createSheetPageFooterSlot(): SheetPageFooterSlot {
   let node: ReactNode = null
-  const listeners = createListenerSet()
+  const listeners = new Set<() => void>()
   return {
     get: () => node,
     set: (next) => {
       node = next
-      listeners.notify()
+      for (const listener of listeners) {
+        listener()
+      }
     },
-    subscribe: listeners.subscribe
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    }
   }
 }
 

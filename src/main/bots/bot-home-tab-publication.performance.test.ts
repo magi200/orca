@@ -86,8 +86,7 @@ function makeFleetHeadlessRig(workspaceCount: number) {
     getWorkspaceSessionHostIds: () => ['local'],
     getMobileClientTabSelections: () => clientSelections,
     getRepo: () => undefined,
-    getRepos: () => [],
-    getProjectGroups: () => []
+    getRepos: () => []
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless OrcaRuntimeService perf contract.
   const runtime = new OrcaRuntimeService(storeStub as never)

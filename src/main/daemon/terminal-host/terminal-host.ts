@@ -253,14 +253,16 @@ export class TerminalHost {
     sessionId: string,
     options?: TerminalHostProcessInspectionOptions
   ): Promise<TerminalHostProcessInspection> {
-    return inspectTerminalHostSession(sessionId, options, {
-      sessions: this.sessions,
-      retired: this.retiredIncarnations,
-      authorityGeneration: this.authorityGeneration,
-      nextObservationEpoch: () => ++this.observationEpoch,
-      foregroundExitWatches: this.foregroundExitWatches,
-      owners: this.agentSessionOwners
-    })
+    return inspectTerminalHostSession(
+      this.sessions,
+      this.retiredIncarnations,
+      sessionId,
+      options,
+      this.authorityGeneration,
+      () => ++this.observationEpoch,
+      this.foregroundExitWatches,
+      this.agentSessionOwners
+    )
   }
 
   async confirmForegroundProcess(sessionId: string): Promise<string | null> {

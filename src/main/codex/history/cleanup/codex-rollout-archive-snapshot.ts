@@ -2,7 +2,6 @@ import { readdir, realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { codexPhysicalRolloutId } from '../../../native-chat/transcript-history/codex/codex-rollout-history-source'
-import { hasErrorCode } from '../../../../shared/errors/errno-code'
 
 export type ResolvedRoot = { kind: 'path'; path: string } | { kind: 'failed' }
 
@@ -63,6 +62,10 @@ export async function resolveCodexSubdirRoots(args: {
   return { paths, complete }
 }
 
+function isNotDirectoryError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOTDIR'
+}
+
 /**
  * Names-only pre-scan snapshot of existing `archived_sessions/` directories taken before walking
  * `sessions/`. Does not cache symlink resolutions so Phase 2 still follows root symlink changes.
@@ -106,7 +109,7 @@ export async function snapshotArchivedRolloutRoots(args: {
     try {
       names = await readdir(realPath)
     } catch (error) {
-      if (hasErrorCode(error, 'ENOTDIR')) {
+      if (isNotDirectoryError(error)) {
         continue
       }
       args.scannedRoots.set(realPath, false)
@@ -129,11 +132,11 @@ export async function snapshotArchivedRolloutRoots(args: {
 /** Detects pre-scan archived rollouts that were not settled into `seen` during the sweep. */
 export function hasMissingPreScanArchivedRollout(args: {
   before: ArchivedRootSnapshot | undefined
-  linklessTopLevelNames: ReadonlySet<string>
+  nonFileTopLevelNames: ReadonlySet<string>
   incompleteRolloutIds: ReadonlySet<string>
   seen: ReadonlySet<string>
 }): boolean {
-  const { before, linklessTopLevelNames, incompleteRolloutIds, seen } = args
+  const { before, nonFileTopLevelNames, incompleteRolloutIds, seen } = args
   if (!before) {
     return false
   }
@@ -142,7 +145,7 @@ export function hasMissingPreScanArchivedRollout(args: {
     if (
       id !== null &&
       !seen.has(id) &&
-      !linklessTopLevelNames.has(name) &&
+      !nonFileTopLevelNames.has(name) &&
       !incompleteRolloutIds.has(id)
     ) {
       return true
@@ -158,7 +161,7 @@ export function hasMissingPreScanArchivedRollout(args: {
 export function findUnseenUnwalkedArchiveRoots(args: {
   archiveSnapshot: PreScanArchiveSnapshots
   reconciledArchivedRoots: ReadonlySet<string>
-  linklessTopLevelNamesByRoot?: ReadonlyMap<string, ReadonlySet<string>>
+  topLevelNonFilesByRoot?: ReadonlyMap<string, ReadonlySet<string>>
   seen: ReadonlySet<string>
 }): string[] {
   const unseenPaths: string[] = []
@@ -166,10 +169,10 @@ export function findUnseenUnwalkedArchiveRoots(args: {
     if (args.reconciledArchivedRoots.has(prePath)) {
       continue
     }
-    const linklessNames = args.linklessTopLevelNamesByRoot?.get(prePath)
+    const nonFiles = args.topLevelNonFilesByRoot?.get(prePath)
     for (const name of before.rolloutNames) {
       const id = codexPhysicalRolloutId(name)
-      if (id && !args.seen.has(id) && !linklessNames?.has(name)) {
+      if (id && !args.seen.has(id) && !nonFiles?.has(name)) {
         unseenPaths.push(prePath)
         break
       }

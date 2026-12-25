@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import { realpath } from 'node:fs/promises'
 import type { FileHandle } from 'node:fs/promises'
-import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import type {
   RuntimeFileStatLike,
   TerminalFileContentBlocks,
@@ -33,27 +32,17 @@ export async function readFileHandleBufferBounded(
 
 export const TERMINAL_ARTIFACT_CONTENT_BLOCK_BYTES = 64 * 1024
 
-/** A whole number of blocks; hashing one slice twice stays within a few ms. */
-const HASH_SLICE_BYTES = 16 * TERMINAL_ARTIFACT_CONTENT_BLOCK_BYTES
-
-/** The whole-file digest, plus per-block ones so a page is checked without re-hashing the file. */
-export async function hashTerminalArtifactContent(
-  buffer: Buffer
-): Promise<{ contentDigest: string; contentBlocks: TerminalFileContentBlocks }> {
-  const whole = createHash('sha256')
+/** Per-block digests, so one page is checked against the grant without re-hashing the file. */
+export function terminalArtifactContentBlocks(buffer: Buffer): TerminalFileContentBlocks {
   const digests: string[] = []
   for (let start = 0; start < buffer.byteLength; start += TERMINAL_ARTIFACT_CONTENT_BLOCK_BYTES) {
-    if (start > 0 && start % HASH_SLICE_BYTES === 0) {
-      await yieldToEventLoop()
-    }
-    const block = buffer.subarray(start, start + TERMINAL_ARTIFACT_CONTENT_BLOCK_BYTES)
-    whole.update(block)
-    digests.push(terminalArtifactContentDigest(block))
+    digests.push(
+      terminalArtifactContentDigest(
+        buffer.subarray(start, start + TERMINAL_ARTIFACT_CONTENT_BLOCK_BYTES)
+      )
+    )
   }
-  return {
-    contentDigest: whole.digest('hex'),
-    contentBlocks: { byteLength: buffer.byteLength, digests }
-  }
+  return { byteLength: buffer.byteLength, digests }
 }
 
 /** Pin all returnable bytes; size-rejected files need no digest. Binary is null where unread. */
@@ -74,7 +63,8 @@ export async function localTerminalArtifactContentDigest(
     size === 0 ? LOCAL_PREVIEWABLE_BINARY_MAX_BYTES + 1 : size + 1
   )
   return {
-    ...(await hashTerminalArtifactContent(buffer)),
+    contentDigest: terminalArtifactContentDigest(buffer),
+    contentBlocks: terminalArtifactContentBlocks(buffer),
     binary: isBinaryBuffer(buffer)
   }
 }

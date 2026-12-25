@@ -17,7 +17,6 @@ import {
   normalizeHostedReviewHeadRef
 } from '../../../../../../src/shared/source-control/hosted-review/hosted-review-refs'
 import { hostedReviewProviderSupportsDraft } from '../../../../../../src/shared/source-control/hosted-review/hosted-review-contracts'
-import { errorMessage } from '../../../../../../src/shared/errors/error-message'
 import {
   hostedReviewCopy,
   mobileHostedReviewCreateIntentProgressMessage
@@ -192,7 +191,7 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
       }
     } catch (err) {
       if (generation === generationRef.current) {
-        setMessage({ text: errorMessage(err), error: true })
+        setMessage({ text: err instanceof Error ? err.message : String(err), error: true })
       }
     } finally {
       if (generation === generationRef.current) {
@@ -261,7 +260,7 @@ export function PrCreateSheet({ tab }: { tab: MobilePrTab }) {
       tab.closeSheetThen(() => tab.onCreateSettled?.({ created, committed: outcome.committed }))
     } catch (err) {
       triggerError()
-      setMessage({ text: errorMessage(err), error: true })
+      setMessage({ text: err instanceof Error ? err.message : String(err), error: true })
     } finally {
       createInFlightRef.current = false
       setCreating(false)

@@ -2,7 +2,6 @@ import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rp
 import type { RuntimeTerminalClose } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { unwrapRuntimeRpcResult } from '../../rpc/calls/runtime-rpc-result'
 import { parseRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { isWebRuntimeSessionActive } from '../../web-session-tabs-sync/identity/web-runtime-session-environment'
 import { redrawServerLayoutWorkspace } from '../../workspace-layout/server/server-layout-apply-routes'
 
@@ -38,7 +37,10 @@ export function closeWebRuntimeTerminal(
       if (worktreeId) {
         redrawServerLayoutWorkspace(environmentId, worktreeId)
       }
-      console.warn('[web-runtime-session] failed to close terminal pane:', errorMessage(error))
+      console.warn(
+        '[web-runtime-session] failed to close terminal pane:',
+        error instanceof Error ? error.message : String(error)
+      )
     })
   return true
 }

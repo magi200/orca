@@ -19,11 +19,7 @@ import type { StructuredAgentSessionForkSource } from '../../../src/shared/agent
 import type { NativeChatMessage } from '../../../src/shared/native-chat/native-chat-types'
 import { nativeChatMessageCopyText } from '../../../src/shared/native-chat/transcript/messages/native-chat-message-copy-text'
 import { MobileNativeChatForkedFromContext } from './native-chat/transcript/notices/mobile-native-chat-notice-context'
-import {
-  forkMobileStructuredChat,
-  startMobileChatWithMessage,
-  type MobileStructuredChatForkScope
-} from './mobile-structured-chat-fork'
+import { forkMobileStructuredChat, startMobileChatWithMessage } from './mobile-structured-chat-fork'
 import {
   applyQueuedMobileCreatedSessionDraft,
   MOBILE_DATA_IMAGE_URL_RE,
@@ -38,17 +34,8 @@ import {
 import { resolveMobileNativeChatSessionId } from './native-chat/conversation/mobile-native-chat-eligibility'
 import type { MobileSessionController } from './use-mobile-session-controller'
 
-export type prepareMessageDraftController = Pick<
-  MobileSessionController,
-  | 'showToast'
-  | 'nativeChatController'
-  | 'activeSessionTab'
-  | 'client'
-  | 'getActiveWorktreeConnectionId'
->
-
 async function prepareMessageDraft(
-  controller: prepareMessageDraftController,
+  controller: MobileSessionController,
   message: NativeChatMessage,
   phoneAttachments: boolean
 ): Promise<{ draft: MobileCreatedSessionMessageDraft; fallbackText: string } | null> {
@@ -133,28 +120,12 @@ async function prepareMessageDraft(
   }
 }
 
-export type MobileNativeChatForkProviderController = Pick<
-  MobileSessionController,
-  | 'client'
-  | 'nativeChatController'
-  | 'openNativeSession'
-  | 'worktreeId'
-  | 'activeSessionTab'
-  | 'hostId'
-  | 'showToast'
-  | 'hostCapabilities'
-  | 'connState'
-  | 'handleCreateTerminal'
-> &
-  prepareMessageDraftController &
-  MobileStructuredChatForkScope
-
 /** The chat's "Fork from this response" and the chat a "Forked from" divider opens. */
 export function MobileNativeChatForkProvider({
   controller,
   children
 }: {
-  controller: MobileNativeChatForkProviderController
+  controller: MobileSessionController
   children: React.ReactNode
 }): React.JSX.Element {
   const { client, nativeChatController: chat, openNativeSession, worktreeId } = controller

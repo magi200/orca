@@ -53,7 +53,7 @@ describe('connectorTurnActivityLine', () => {
     ['Read', '~morgan/a.ts', 'Reading a.ts'],
     ['Read', 'C:\\Documents and Settings\\morgan\\a.ts', 'Reading a.ts']
   ])('shortens local paths to file names for %s (%s)', (toolName, toolInput, expected) => {
-    const line = connectorTurnActivityLine(toolName, toolInput)?.text
+    const line = connectorTurnActivityLine(toolName, toolInput)
     expect(line).toBe(expected)
     expect(line).not.toContain(INVENTED_USER)
     expect(line).not.toMatch(/\/Users\/|\/home\/|[A-Za-z]:\\Users\\|\/mnt\/[a-z]\/Users\//i)
@@ -61,7 +61,6 @@ describe('connectorTurnActivityLine', () => {
 
   const lineFor = (name: string, input: Record<string, unknown>) =>
     connectorTurnActivityLine(name, describeToolInput(input), connectorTurnCommand(name, input))
-      ?.text
 
   it.each([
     ['its description', 'Checking the open reports', 'Checking the open reports'],
@@ -85,18 +84,6 @@ describe('connectorTurnActivityLine', () => {
   ])('shows a command as %s', (_case, description, expected) => {
     const command = 'example-tool --list reports'
     expect(lineFor('Bash', { command, description })).toBe(expected)
-  })
-
-  it("does not take an agent's words for OrcaVIP's own", () => {
-    const input = { command: 'ls', description: 'Running a command' }
-    const command = connectorTurnCommand('Bash', input)
-    expect(connectorTurnActivityLine('Bash', undefined, command)).toEqual({
-      text: 'Running a command'
-    })
-    expect(connectorTurnActivityLine('Bash', undefined, {})).toEqual({
-      text: 'Running a command',
-      own: { line: 'Running a command' }
-    })
   })
 
   it('hides a long command with a path repeated as its description', () => {
@@ -139,7 +126,7 @@ describe('connectorTurnActivityLine', () => {
     ['example-tool --user morgan (List users)', undefined, 'Using a tool'],
     ['mcp-tool --user my__secret__name', undefined, 'Using a tool']
   ])('shows no command from a row that only has its text (%s)', (name, input, expected) => {
-    expect(connectorTurnActivityLine(name, input)?.text).toBe(expected)
+    expect(connectorTurnActivityLine(name, input)).toBe(expected)
   })
 
   it.each([
@@ -159,7 +146,7 @@ describe('connectorTurnActivityLine', () => {
         title,
         describeToolInput(input) || undefined,
         connectorTurnCommand(title, input)
-      )?.text
+      )
       expect(line).toBe('Using a tool')
     }
   })
@@ -200,7 +187,7 @@ describe('connectorTurnActivityLine', () => {
       ['Read', 'src/shared/connectors/connector-turn-activity-line.ts']
     ]
     for (const [toolName, toolInput] of samples) {
-      const line = connectorTurnActivityLine(toolName, toolInput)?.text ?? ''
+      const line = connectorTurnActivityLine(toolName, toolInput)!
       expect(redactLocalPaths(line)).toBe(line)
       expect(line).not.toContain(INVENTED_USER)
     }
@@ -212,12 +199,11 @@ describe('connectorTurnActivityLine', () => {
     ['/Users/morgan', undefined, 'Using a tool'],
     ['API_KEY=sk-1234567890abcdef', undefined, 'Using a tool'],
     ['mcp__/Users/morgan/srv__run_check', undefined, 'Using srv (run check)'],
-    ['mcp__API_KEY=sk-1234567890abcdef__run', undefined, 'Using a tool'],
-    ['constructor', 'demo.ts', 'Using constructor']
+    ['mcp__API_KEY=sk-1234567890abcdef__run', undefined, 'Using a tool']
   ])(
     'shortens local paths and hides secrets in tool names (%s)',
     (toolName, toolInput, expected) => {
-      const line = connectorTurnActivityLine(toolName, toolInput)?.text
+      const line = connectorTurnActivityLine(toolName, toolInput)
       expect(line).toBe(expected)
       expect(line).not.toContain(INVENTED_USER)
     }

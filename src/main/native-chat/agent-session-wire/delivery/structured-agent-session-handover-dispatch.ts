@@ -22,7 +22,6 @@ import {
   agentSessionFailureFact,
   providerDiagnosticOf
 } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** Adapter throws may be lost replies; never resend. Only explicit rejection proves non-delivery. */
 export async function dispatchSafely(
@@ -87,11 +86,11 @@ export async function dispatchSafely(
         )
       }
     }
-    return { state: 'unknown', reason: errorMessage(error) }
+    return { state: 'unknown', reason: error instanceof Error ? error.message : String(error) }
   }
 }
 
-/** `sent`, and where OrcaVIP's context ends in it. Its `quoted` spans place the quotes in `own`'s
+/** `sent`, and where Orca's context ends in it. Its `quoted` spans place the quotes in `own`'s
  *  words, so they go only where those words can be found in `sent`. */
 export function dispatchedBody(
   own: AgentJournalMessageItem,
@@ -108,7 +107,7 @@ export function dispatchedBody(
   return { body: unplaced }
 }
 
-/** Where OrcaVIP's context ends in `sent`: every prepend keeps the person's own blocks after it, or
+/** Where Orca's context ends in `sent`: every prepend keeps the person's own blocks after it, or
  *  merges a words-only message into one text block ending with its words. */
 export function prependedContextOf(
   own: AgentJournalMessageItem,

@@ -100,7 +100,7 @@ export function getBotHomes<B extends BotHomeOwner, W extends BotHomeWorkspace>(
   return rows
 }
 
-export function indexBotHomes<W extends BotHomeWorkspace>(
+function indexBotHomes<W extends BotHomeWorkspace>(
   bots: readonly BotHomeOwner[],
   folderWorkspaces: readonly W[]
 ): Map<string, Map<ExecutionHostId, W | null>> {

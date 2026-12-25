@@ -1,4 +1,4 @@
-// A background read refused so it would not boot a stopped WSL distro. The text is the contract:
+// A background read refused so it would not boot a stopped WSL distro (E9). The text is the contract:
 // it reaches the renderer through IPC and remote clients as a plain `runtime_error` message.
 
 /** `retryStartsIt`: false where the surface's Retry is itself background and can't start it. */
@@ -9,7 +9,7 @@ export function wslDistroStoppedMessage(distro: string, retryStartsIt = true): s
 }
 
 export function wslDistroUnverifiableMessage(distro: string): string {
-  return `WSL didn't answer whether '${distro}' is running, so OrcaVIP left it alone. Retry in a moment.`
+  return `WSL didn't answer whether '${distro}' is running, so Orca left it alone. Retry in a moment.`
 }
 
 /** The stable code an offline-bridge refusal carries in its text (only text crosses IPC and RPC). */
@@ -21,7 +21,7 @@ const DRIVE_MARK = '(windows-drive)'
 const DRIVE_PROJECT_MARK = '(drive-project-workspace)'
 
 /**
- * A local bridge project once the bridge is offline. Not a not-running refusal: no act
+ * A local bridge project once the bridge is offline (slice 10). Not a not-running refusal: no act
  * lifts it, so nothing offers to start the distro or waits for it to run.
  */
 export function wslBridgeOfflineMessage(
@@ -30,11 +30,11 @@ export function wslBridgeOfflineMessage(
   driveProject = false
 ): string {
   if (driveProject && !drive) {
-    return `${WSL_BRIDGE_OFFLINE_CODE} '${distro}' ${DRIVE_PROJECT_MARK}: this workspace is inside WSL, which OrcaVIP no longer opens from Windows. Remove it from OrcaVIP (its files stay in WSL), or open it from a WSL terminal.`
+    return `${WSL_BRIDGE_OFFLINE_CODE} '${distro}' ${DRIVE_PROJECT_MARK}: this workspace is inside WSL, which Orca no longer opens from Windows. Remove it from Orca (its files stay in WSL), or open it from a WSL terminal.`
   }
   return drive
-    ? `${WSL_BRIDGE_OFFLINE_CODE} '${distro}' ${DRIVE_MARK}: Windows-drive projects opened through this WSL distro are offline. Open them at their Windows drive path, or remove them from OrcaVIP.`
-    : `${WSL_BRIDGE_OFFLINE_CODE} '${distro}': projects in this WSL distro opened from Windows are offline. Move them to the ${distro} host, or remove them from OrcaVIP.`
+    ? `${WSL_BRIDGE_OFFLINE_CODE} '${distro}' ${DRIVE_MARK}: Windows-drive projects opened through this WSL distro are offline. Open them at their Windows drive path, or remove them from Orca.`
+    : `${WSL_BRIDGE_OFFLINE_CODE} '${distro}': projects in this WSL distro opened from Windows are offline. Move them to the ${distro} host, or remove them from Orca.`
 }
 
 const escapeMark = (mark: string): string => mark.replace(/[()]/g, '\\$&')
@@ -99,10 +99,4 @@ export function wslNotRunningRefusalDistro(error: unknown): string | null {
 export function isWslDistroStoppedRefusal(error: unknown): boolean {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
   return NOT_RUNNING_REFUSAL.exec(message)?.[1] !== undefined
-}
-
-/** A stopped refusal reworded for a surface whose Retry can't start the distro; null for any other error. */
-export function wslStoppedRefusalWithoutRetry(error: unknown): string | null {
-  const distro = NOT_RUNNING_REFUSAL.exec(messageOf(error))?.[1]
-  return distro === undefined ? null : wslDistroStoppedMessage(distro, false)
 }

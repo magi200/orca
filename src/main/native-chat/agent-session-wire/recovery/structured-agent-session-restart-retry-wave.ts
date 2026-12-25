@@ -7,7 +7,6 @@ import type { ContinuationSubmission } from './structured-agent-session-continua
 
 const actionRequired = new Set([
   'conversationOpenElsewhere',
-  'conversationHeldByOrcaServer',
   'accountSwitchInProgress',
   'agentSwitchFailed',
   'queueFull'

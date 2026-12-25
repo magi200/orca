@@ -48,17 +48,6 @@ export function collectDeregisteredRepoIds(state: PersistedState): Set<string> {
       addWorkspaceSessionWorktreeOwners(session, retainCollector)
     }
   }
-  const sessions: (WorkspaceSessionState | undefined)[] = [
-    state.workspaceSession,
-    ...Object.values(state.workspaceSessionsByHostId ?? {})
-  ]
-  // A server that owns its layout leaves no partition here, only the active workspace's host.
-  for (const session of sessions) {
-    if (isPairedHost(session?.activeWorkspaceExecutionHostId)) {
-      retainOwner(session?.activeWorktreeId)
-      retainOwner(session?.activeWorkspaceKey)
-    }
-  }
   for (const [worktreeId, meta] of Object.entries(state.worktreeMeta)) {
     if (isPairedHost(meta.hostId)) {
       retainOwner(worktreeId)
@@ -133,6 +122,10 @@ export function collectDeregisteredRepoIds(state: PersistedState): Set<string> {
       addWorktreeId(worktreeId)
     }
   }
+  const sessions: (WorkspaceSessionState | undefined)[] = [
+    state.workspaceSession,
+    ...Object.values(state.workspaceSessionsByHostId ?? {})
+  ]
   for (const session of sessions) {
     if (!session) {
       continue
@@ -152,10 +145,8 @@ export function collectDeregisteredRepoIds(state: PersistedState): Set<string> {
     }
     // These references bypass owner-indexed pruning and need explicit collection.
     for (const ownerKey of [
-      // Unstamped, it may be a paired workspace; a local one also leaves a visit entry.
-      ...(session.activeWorkspaceExecutionHostId
-        ? [session.activeWorktreeId, session.activeWorkspaceKey]
-        : []),
+      session.activeWorktreeId,
+      session.activeWorkspaceKey,
       ...(session.activeWorktreeIdsOnShutdown ?? [])
     ]) {
       if (ownerKey) {

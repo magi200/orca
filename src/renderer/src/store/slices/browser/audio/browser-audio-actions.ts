@@ -1,8 +1,7 @@
-import type { BrowserSlice } from '../browser-slice-contract'
+import type { BrowserSlice, BrowserSliceGet, BrowserSliceSet } from '../browser-slice-contract'
 import { omitRecordKeys } from '../../worktrees/teardown/record-key-omission'
 import { setRemoteBrowserPageAudioMuted } from '../hosts/browser-remote-audio-mute'
 import { isBrowserPagePlacedOnThisDesktop } from '../hosts/browser-host-state'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 const remoteMuteGenerationByTabId = new Map<string, symbol>()
 
@@ -11,8 +10,8 @@ export function forgetPendingBrowserMute(tabId: string): void {
 }
 
 export function createBrowserAudioActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: BrowserSliceSet,
+  get: BrowserSliceGet
 ): Pick<BrowserSlice, 'setBrowserPageAudible' | 'setBrowserTabAudioMuted'> {
   return {
     setBrowserPageAudible: (pageId, audible) => {

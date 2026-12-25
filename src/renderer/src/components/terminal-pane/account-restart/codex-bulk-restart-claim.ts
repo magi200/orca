@@ -5,7 +5,6 @@ import {
 import { resolveAgentAccountRestartResumeStartup } from '@/lib/agent-session/accounts/agent-account-restart-startup'
 import { isLocalCodexSelectionLaneKey } from '@/lib/agent-session/accounts/codex-pane-selection-lane'
 import { classifyPaneLocalIdleState } from '@/lib/provider-accounts/account-switch-smart-sessions'
-import { callOffRestartTypedIn } from '@/lib/provider-accounts/restart-typing-hold'
 import type { AppState } from '@/store/types'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import type { LocatedCodexPane } from './detached/located-codex-pane'
@@ -88,24 +87,22 @@ export function verifyCodexBulkRestartConsentAtClaim(
   return { allowed: true, focusOnRestart: consent.focusOnRestart }
 }
 
-/** Last check before a detached restart is claimed: false reopens a stale Codex prompt, or keeps a
- *  Claude terminal someone has typed in. */
+/** Verifies detached-pane Codex consent before claim; reopens prompt and returns false when stale. */
 export function allowDetachedCodexPaneClaim(
   state: AppState,
   located: LocatedCodexPane,
   ptyId: string
 ): boolean {
-  const { worktreeId, tab, leafId } = located
   if (state.pendingPaneAccountRestarts[ptyId] !== 'codex') {
-    return !leafId || !callOffRestartTypedIn(ptyId, { worktreeId, tabId: tab.id, leafId })
+    return true
   }
   const { allowed } = verifyCodexBulkRestartConsentAtClaim(state, {
     ptyId,
-    worktreeId,
-    tabId: tab.id,
-    leafId,
-    startupCwd: tab.startupCwd ?? null,
-    shellOverride: tab.shellOverride
+    worktreeId: located.worktreeId,
+    tabId: located.tab.id,
+    leafId: located.leafId,
+    startupCwd: located.tab.startupCwd ?? null,
+    shellOverride: located.tab.shellOverride
   })
   if (!allowed) {
     state.reopenCodexRestartPrompt(ptyId)

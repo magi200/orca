@@ -6,17 +6,16 @@ import { openBotHostPageOrSay } from '@/lib/bot-host-page'
 import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-focus'
 import type { ConnectorBrowser } from '@/lib/connector-page-browser-policy'
 import type { Bot } from '../../../../../shared/bot-types'
-import { botToolSignInFailureWords } from '../../../../../shared/bot-tool-sign-in'
-import { BotToolFinishSignIn } from '../tools/BotToolFinishSignIn'
-import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPicker'
-import { botToolSignInBrowserChoices, updateLine } from '../tools/bot-tool-sign-in-action'
+import { BotToolFinishSignIn } from '../BotToolFinishSignIn'
+import { ConnectorPageBrowserPicker } from '../ConnectorPageBrowserPicker'
+import { botToolSignInBrowserChoices, updateLine } from '../bot-tool-sign-in-action'
 import {
   openBotToolSignInPage,
   removeBotTool,
   botToolErrorMessage,
   useBotToolHostSignIn,
   useBotToolSignIn
-} from '../tools/bot-tools-client'
+} from '../bot-tools-client'
 import {
   BotAppBrowserWait,
   BotAppOutcome,
@@ -47,14 +46,13 @@ export function ToolSignInFailed({
 }): React.JSX.Element {
   const t = useTranslate()
   const signIn = useBotToolSignIn(bot, phase.name)
-  const failed = phase.owned ? signIn.failure : undefined
-  const failure = failed?.code
+  const failure = phase.owned ? signIn.failure : undefined
   const unsupported = failure === 'unsupported'
   const title = unsupported
     ? t('bots.apps.unsupported', 'This app isn’t supported yet')
     : failure === 'needs-update'
       ? updateLine(t, signIn.hostName)
-      : failure === 'unavailable' && !failed?.privateOrigin
+      : failure === 'unavailable'
         ? t('bots.apps.cantReach', 'Can’t reach {{app}}', { app })
         : t('bots.apps.couldNotSignIn', 'Couldn’t sign in to {{app}}', { app })
   const line =
@@ -62,16 +60,14 @@ export function ToolSignInFailed({
       ? t('bots.apps.accessNotAllowed', 'Access wasn’t allowed.')
       : failure === 'expired'
         ? t('bots.apps.signInExpired', 'The sign-in expired.')
-        : failed?.code === 'no-keyring' || failed?.privateOrigin
-          ? botToolSignInFailureWords(failed, signIn.hostName ?? '', t)
-          : unsupported || failure === 'unavailable' || failure === 'needs-update'
-            ? null
-            : (phase.error ??
-              t(
-                'bots.apps.custom.failedLine',
-                '{{app}} is on {{bot}} but not signed in. Try again, or remove it in Settings › Tools.',
-                { app, bot: bot.name }
-              ))
+        : unsupported || failure === 'unavailable' || failure === 'needs-update'
+          ? null
+          : (phase.error ??
+            t(
+              'bots.apps.custom.failedLine',
+              '{{app}} is on {{bot}} but not signed in. Try again, or remove it in Settings › Tools.',
+              { app, bot: bot.name }
+            ))
   return (
     <>
       <BotAppStepHeader onClose={onClose} />
@@ -124,7 +120,7 @@ export function ToolSignIn({
   logo: React.ReactNode
   title: string
   onPaste: (paste: boolean) => void
-  /** OrcaVIP's own sign-in: a fresh one, since its page can't be opened twice. */
+  /** Orca's own sign-in: a fresh one, since its page can't be opened twice. */
   onOpenAgain?: (destination?: ConnectorBrowser) => void
   onEnded: (outcome: string | undefined) => void
   onClose: () => void
@@ -144,7 +140,7 @@ export function ToolSignIn({
       onEnded(outcome)
     }
   }, [active, outcome, onEnded])
-  // Once the page opens inside OrcaVIP's browser, step aside so this modal doesn't cover it.
+  // Once the page opens inside Orca's browser, step aside so this modal doesn't cover it.
   React.useEffect(() => {
     if (!routedUrl) {
       return

@@ -2,7 +2,6 @@ import { randomBytes } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { RustNativeDaemonLaunchDetail } from '../../../shared/telemetry/schemas/telemetry-daemon-runtime-event-schemas'
-import { errorMessage } from '../../../shared/errors/error-message'
 import type { RustPtyHostEndpoint } from '../../pty/rust-pty-host/rust-pty-host-endpoint'
 import { trackRustNativeDaemonLaunch } from '../../telemetry/rust-native-daemon-telemetry'
 import { isUnknownRequestTypeError } from '../endpoint/identity/daemon-endpoint-errors'
@@ -198,7 +197,7 @@ export function stagingEndpointsFor(runtimeDir: string, socketPath: string) {
       try {
         await ensureDaemonSocketDirAsync(stagingSocket)
       } catch (error) {
-        const detail = errorMessage(error)
+        const detail = error instanceof Error ? error.message : String(error)
         throw new Error(`Staging daemon socket directory preparation failed: ${detail}`, {
           cause: error
         })

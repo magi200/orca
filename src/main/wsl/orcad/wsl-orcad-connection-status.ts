@@ -9,7 +9,7 @@ import type { WslHostCopyParams } from '../../../shared/remote-runtime/wsl-hosts
 import type { WslLivenessUnverifiableReason } from './wsl-orcad-liveness-verdict'
 import type { InstallLockWait } from '../../managed-server/install/remote-install-lock'
 
-/** The WSL host service publishes terminal verdicts proven by the distro; null leaves ownership to orcad, whose reconnect census reports surviving daemon sessions. */
+/** C7 publishes terminal verdicts proven by the distro; null leaves ownership to orcad, whose reconnect census reports surviving daemon sessions. */
 export type WslOrcadConnectionStatus =
   | {
       state: 'connecting'
@@ -48,8 +48,6 @@ export type WslOrcadConnectionStatus =
       reasonCode?: string
       reasonParams?: WslHostCopyParams
       terminals: 'exited' | 'unverifiable'
-      /** Offer "Set aside old server files…". */
-      leftoverServerFiles?: true
       /** A connect the host deferred: what Update or Force would retry, since nothing serves. */
       deferredUpdate?: WslHostDeferredUpdate
     }
@@ -90,9 +88,7 @@ export type WslOrcadConnectIntent = {
   intent?: WslHostUpdateIntent
   /** Update past live terminals, pinned to the build the user saw deferred. */
   pastLiveTerminals?: WslHostPastLiveTerminals
-  /** The user's "Set aside and connect": the launch may move the last server's files aside. */
-  setAsideLeftovers?: boolean
-  /** Only reconnect a distro confirmed running; a runtime call must never boot one. */
+  /** E9: only reconnect a distro confirmed running; a runtime call must never boot one. */
   noBoot?: boolean
   /** A poll or runtime call, not the user's act: never launches past a held lasting refusal. */
   background?: boolean
@@ -102,9 +98,9 @@ export type WslOrcadConnectIntent = {
   requireRunning?: (distro: string) => Promise<boolean>
   /** Ends the connect's deploy and its wsl.exe calls (a migration trial's cap). */
   signal?: AbortSignal
-  /** The distro was replaced (new registry GUID); pair with its new server as an Add does. */
+  /** R38: the distro was replaced (new registry GUID); pair with its new server as an Add does. */
   freshPairing?: boolean
-  /** Refuse unless the server's identity is verified (an unanswered check is not enough). */
+  /** R38: refuse unless the server's identity is verified (an unanswered check is not enough). */
   requireVerifiedIdentity?: boolean
 }
 

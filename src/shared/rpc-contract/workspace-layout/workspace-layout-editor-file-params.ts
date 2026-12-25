@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import type { EditorTabView } from '../../editor/views/editor-tab-view-types'
-import { isPlainRecord } from '../../validation/plain-record'
 
 function baseEditorFileFields() {
   return {
@@ -34,11 +33,14 @@ const EDITOR_VIEW_MODES: ReadonlySet<unknown> = new Set<EditorTabView['mode']>([
   'pull-request'
 ])
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
 function isEditorTabView(value: unknown): value is EditorTabView {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     EDITOR_VIEW_MODES.has(value.mode) &&
-    (value.mode !== 'edit' || isPlainRecord(value.conflict))
+    (value.mode !== 'edit' || isRecord(value.conflict))
   )
 }
 
@@ -46,10 +48,6 @@ function isEditorTabView(value: unknown): value is EditorTabView {
 export const EditorViewRecord = lazyZodSchema(() =>
   z.object({
     view: z.custom<EditorTabView>(isEditorTabView, 'Invalid editor tab view'),
-    file: z.object({
-      ...baseEditorFileFields(),
-      // Why: a folder workspace shows its child repos' files; without it the file loses its repo.
-      worktreeId: z.string().min(1).optional()
-    })
+    file: z.object(baseEditorFileFields())
   })
 )

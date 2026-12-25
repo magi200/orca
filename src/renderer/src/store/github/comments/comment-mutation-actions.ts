@@ -1,4 +1,5 @@
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
 import type {
   GitHubCommentResult,
@@ -24,8 +25,8 @@ import {
 } from '../work-items/work-item-routing'
 
 export const createCommentMutationActions = (
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<GitHubSlice, 'addPRReviewCommentReply' | 'setPRCommentReaction'> => ({
   addPRReviewCommentReply: async (repoPath, prNumber, commentId, body, options) => {
     try {
@@ -56,7 +57,7 @@ export const createCommentMutationActions = (
       )
       const result: GitHubCommentResult =
         requestContext.target.kind === 'environment'
-          ? await callRuntimeRpc(
+          ? await callRuntimeRpc<GitHubCommentResult>(
               { kind: 'environment', environmentId: requestContext.target.environmentId },
               'github.addPRReviewCommentReply',
               {
@@ -176,7 +177,7 @@ export const createCommentMutationActions = (
         )
         ok =
           requestContext.target.kind === 'environment'
-            ? await callRuntimeRpc(
+            ? await callRuntimeRpc<boolean>(
                 { kind: 'environment', environmentId: requestContext.target.environmentId },
                 'github.setPRCommentReaction',
                 {

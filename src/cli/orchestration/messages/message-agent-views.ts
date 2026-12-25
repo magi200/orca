@@ -22,13 +22,11 @@ export type MessageView = {
   priority?: string
   readOnly?: true
   handled?: boolean
-  questionStatus?: 'pending' | 'answered' | 'closed'
-  askerTold?: 'unanswered' | 'dropped'
   /** What to do after a finished task's report, with its command; the runtime chooses it. */
   followUp?: string
   /** The open item a finished worker was started for, and how to update it. */
   forItem?: string
-  // Kept nested so sender-written payload can never stand in for OrcaVIP's own fields.
+  // Kept nested so sender-written payload can never stand in for Orca's own fields.
   payload?: Record<string, unknown> | string
 }
 
@@ -52,8 +50,6 @@ export function toMessageView(
       ? { readOnly: true as const }
       : {}),
     ...(options.recipient && message.read !== undefined ? { handled: message.read === 1 } : {}),
-    ...(message.question_status ? { questionStatus: message.question_status } : {}),
-    ...(message.question_told ? { askerTold: message.question_told } : {}),
     ...(message.follow_up && !isLegacyReadOnlyMessage(message, options.legacyCompatibilityActive)
       ? { followUp: formatReportFollowUpLine(message.follow_up, orchestrationCliName()) }
       : {}),
@@ -104,9 +100,7 @@ export function formatMessageViewText(view: MessageView, actionLine?: string): s
       ? `[${view.priority.toUpperCase()}]`
       : '',
     view.readOnly ? '[legacy, read-only]' : '',
-    view.handled === false ? '[unhandled]' : '',
-    view.questionStatus ? `[${view.questionStatus}]` : '',
-    view.askerTold ? `[asker told: ${view.askerTold}]` : ''
+    view.handled === false ? '[unhandled]' : ''
   ].filter(Boolean)
   const lines = [
     `${view.id} ${view.type} from ${view.from}${view.to ? ` to ${view.to}` : ''}${flags.length ? ` ${flags.join(' ')}` : ''}`
