@@ -25,7 +25,6 @@ import {
 } from './computer-update-plan'
 import {
   lastingFailure,
-  refusedInstall,
   show,
   updateRuns,
   type Finished,
@@ -193,7 +192,10 @@ async function takeStep(
   const step = { version: downloaded.entry.targetVersion, at: Date.now() }
   plan.asked.push(step)
   writePlan(hostId, plan)
-  await restartHostOrcaUpdate(connections, hostId)
+  let refused = false
+  await restartHostOrcaUpdate(connections, hostId, () => {
+    refused = true
+  })
   const { entry } = readHostOrcaUpdateState(hostId)
   if (entry?.phase === 'updated' || entry?.install) {
     // Asked for: back on the new version, or the next looks tell how it went.
@@ -202,7 +204,6 @@ async function takeStep(
       : 'restarted'
   }
   // Otherwise it may have been asked for with only the answer lost.
-  const refused = refusedInstall(entry?.error ?? null)
   const neverAsked =
     entry?.phase === 'downloaded' || entry?.error === 'remote_update_runtime_changed'
   if (refused || neverAsked || entry?.error === 'host_not_connected') {

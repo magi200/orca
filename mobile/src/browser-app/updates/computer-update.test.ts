@@ -29,7 +29,7 @@ function computer() {
     connected: boolean
     failDownload: boolean
     takesInstall: boolean
-    refusesInstall: string | null
+    refusesInstall: string | Error | null
     downloadMs: number
     onInstall: () => void
   } = {
@@ -92,6 +92,9 @@ function computer() {
         pc.asked.push(`${method} ${JSON.stringify(params ?? null)}`)
       }
       if (method === 'updater.install' && pc.refusesInstall) {
+        if (pc.refusesInstall instanceof Error) {
+          throw pc.refusesInstall
+        }
         return { id: method, ok: false, error: { code: 'x', message: pc.refusesInstall } }
       }
       return { id: method, ok: true, result: answer(method) }
@@ -235,6 +238,7 @@ it('says the computer is not back when it stays away past the time limit', async
 })
 
 it.each([
+  ['This server is already updating.', 'install'],
   ['remote_update_version_mismatch', 'install'],
   ['remote_update_not_downloaded', 'install'],
   ['remote_update_manual_required', 'by-hand'],
@@ -250,7 +254,7 @@ it.each([
 
 it('waits for the outcome, asking only once, when the answer to the install was lost', async () => {
   const { pc, connections } = computer()
-  pc.refusesInstall = 'connection closed'
+  pc.refusesInstall = new Error('connection closed')
   startComputerUpdate(connections, HOST, 'Desk', NOTHING_RUNS, () => {})
   await vi.advanceTimersByTimeAsync(60_000)
   expect(computerUpdateState(HOST)?.at).toBe('working')
