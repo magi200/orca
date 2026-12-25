@@ -73,7 +73,7 @@ describe('createWebWorkspaceSessionApi', () => {
   it('reopens the active workspace after a reload while a server is paired', async () => {
     saveStoredWebRuntimeEnvironment({
       id: 'web-env-1',
-      name: 'Orca Server',
+      name: 'OrcaVIP Server',
       createdAt: 1,
       updatedAt: 1,
       lastUsedAt: null,

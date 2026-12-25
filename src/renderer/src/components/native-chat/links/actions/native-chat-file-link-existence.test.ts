@@ -47,7 +47,7 @@ const flush = async (): Promise<void> => {
 const initialState = useAppStore.getState()
 const originalWindow = globalThis.window
 
-const remoteWorktreePath = '/home/dev/.local/share/orca/bots/helper'
+const remoteWorktreePath = '/home/dev/.local/share/orcavip/bots/helper'
 const localWorktreePath = '/Users/dev/projects/orca'
 
 function linkFor(text: string) {

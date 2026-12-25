@@ -1,4 +1,4 @@
-// OpenCode's terminal: inline OPENCODE_CONFIG_CONTENT carries Orca's servers without overwriting
+// OpenCode's terminal: inline OPENCODE_CONFIG_CONTENT carries OrcaVIP's servers without overwriting
 // entries the user already defined there.
 import {
   isAgentExecutableToken,

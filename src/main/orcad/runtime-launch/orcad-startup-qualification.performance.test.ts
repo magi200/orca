@@ -53,14 +53,14 @@ vi.mock('@orca/process-host', async (importOriginal) => ({
   })
 }))
 
-const original = { script: process.argv[1], userData: process.env.ORCA_USER_DATA }
+const original = { script: process.argv[1], userData: process.env.ORCAVIP_USER_DATA }
 const aliases: string[] = []
 afterEach(async () => {
   await Promise.all(aliases.splice(0).map((alias) => rm(alias, { force: true })))
   process.argv[1] = original.script
-  process.env.ORCA_USER_DATA = original.userData
+  process.env.ORCAVIP_USER_DATA = original.userData
   if (original.userData === undefined) {
-    delete process.env.ORCA_USER_DATA
+    delete process.env.ORCAVIP_USER_DATA
   }
   state.slotDir = ''
 })
@@ -79,12 +79,12 @@ describe.skipIf(process.platform === 'win32')('startup qualification read contra
       const count = slot.artifacts.length
       state.slotDir = slot.slotDir
       process.argv[1] = join(slot.slotDir, 'orcad-server.js')
-      process.env.ORCA_USER_DATA = slot.userDataPath
+      process.env.ORCAVIP_USER_DATA = slot.userDataPath
       if (configuredAs === 'a symlink') {
         // The server still resolves its own slot through the link.
-        process.env.ORCA_USER_DATA = `${slot.userDataPath}-alias`
-        await symlink(slot.userDataPath, process.env.ORCA_USER_DATA)
-        aliases.push(process.env.ORCA_USER_DATA)
+        process.env.ORCAVIP_USER_DATA = `${slot.userDataPath}-alias`
+        await symlink(slot.userDataPath, process.env.ORCAVIP_USER_DATA)
+        aliases.push(process.env.ORCAVIP_USER_DATA)
       }
 
       // Staging: the candidate's own full check vouches for the slot it leaves behind.

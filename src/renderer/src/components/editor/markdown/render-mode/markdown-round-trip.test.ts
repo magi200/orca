@@ -117,7 +117,7 @@ describe('rich markdown round trip', () => {
     ).toBe('<details>\n<summary>Switch ![i](x.png)</summary>\n\nBody\n\n</details>')
   })
 
-  it('writes the Orca class on a toggle only when its source has it', () => {
+  it('writes the OrcaVIP class on a toggle only when its source has it', () => {
     const toggle = (tag: string, body: string): string =>
       `${tag}\n<summary>Logs</summary>\n\n${body}\n\n</details>`
     const styled = '<details class="orca-details" data-orca-toggle="heading-2" open>'
