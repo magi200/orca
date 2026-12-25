@@ -5,6 +5,7 @@ import {
 } from '../../../shared/orca-profiles/orca-cloud-team-policy'
 import { logActiveWorkspaceChanges } from './active-workspace-change-log'
 import { bindAppRuntimeStatusStore } from './slices/runtime-status/views/app-runtime-status-binding'
+import { registerKnownPairedComputers } from '@/runtime/hosts/known-paired-computers'
 import { bindAppKeyedStores } from './keyed-subscriptions/keyed-store-sync'
 import { withStatusTransaction } from './status-transaction/status-transaction-boundary'
 import { withBrowserInitializationPresentations } from './slices/browser/hosts/browser-initialization-presentation-store'
@@ -179,6 +180,7 @@ export const useAppStore = createChunkedStore<AppState>()(
 )
 
 bindAppRuntimeStatusStore(useAppStore)
+registerKnownPairedComputers(() => useAppStore.getState().runtimeEnvironments)
 bindAppKeyedStores(useAppStore)
 setAgentFullAccessPolicy(() =>
   isOrcaCloudTeamFeatureBlocked(
