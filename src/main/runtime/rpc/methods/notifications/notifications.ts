@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import { createNotificationStreamFilter } from './notification-stream-policy'
+import { withNotificationPlace } from '../../../push/notifications/notification-place'
 import { defineStreamingMethod, defineMethod, type RpcContext } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
@@ -55,12 +56,12 @@ export const NOTIFICATION_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: NotificationsSubscribeParams,
-    handler: async (params, { runtime, connectionId }, emit) => {
+    handler: async (params, { runtime, connectionId, clientKind }, emit) => {
       const shouldEmit = createNotificationStreamFilter(params?.includeDesktopSuppressed)
       await new Promise<void>((resolve) => {
         const unsubscribe = runtime.onNotificationDispatched((event) => {
           if (shouldEmit(event)) {
-            emit(event)
+            emit(clientKind === 'runtime' ? withNotificationPlace(runtime, event) : event)
           }
         })
 
