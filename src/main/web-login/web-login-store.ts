@@ -3,7 +3,10 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { WEB_LOGIN_FRONTS } from '../../shared/web-login/web-login-contract'
+import {
+  DEFAULT_WEB_ALERT_CHOICES,
+  WEB_LOGIN_FRONTS
+} from '../../shared/web-login/web-login-contract'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
 import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
@@ -40,7 +43,18 @@ const State = lazyZodSchema(() =>
           z.string(),
           z.object({ deviceId: z.string(), name: z.string().default('') })
         ),
-        push: z.object({ endpoint: z.string(), p256dh: z.string(), auth: z.string() }).nullable()
+        push: z
+          .object({
+            endpoint: z.string(),
+            p256dh: z.string(),
+            auth: z.string(),
+            language: z.string().optional()
+          })
+          .nullable(),
+        // Devices signed in before these choices existed get the default, too.
+        alerts: z
+          .object({ onlyWhenDesktopAway: z.boolean(), onlyWhenAgentNeedsInput: z.boolean() })
+          .default(DEFAULT_WEB_ALERT_CHOICES)
       })
     ),
     pendingRevokes: z.array(
@@ -169,7 +183,8 @@ export class WebLoginStore {
       createdAt: at,
       lastUsedAt: at,
       computers: {},
-      push: null
+      push: null,
+      alerts: DEFAULT_WEB_ALERT_CHOICES
     }
     this.update({ sessions: [...this.current.sessions, session] })
     return session
