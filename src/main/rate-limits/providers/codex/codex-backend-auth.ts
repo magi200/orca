@@ -98,7 +98,7 @@ export async function readCodexBackendTokens(
 export function codexBackendAuthHeaders(tokens: CodexBackendTokens): Record<string, string> {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${tokens.accessToken}`,
-    'User-Agent': 'Orca',
+    'User-Agent': 'OrcaVIP',
     'OpenAI-Beta': 'codex-1',
     originator: 'orca'
   }

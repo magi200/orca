@@ -128,8 +128,8 @@ describe('a pruned Bots filter the Bots menu cannot show', () => {
         kind: 'ssh',
         sshTargetId: 'box',
         sshTargetGeneration: 1,
-        localPort: 6768,
-        remotePort: 6768
+        localPort: 6868,
+        remotePort: 6868
       }
     })
     const store = createTestStore()
@@ -150,8 +150,8 @@ describe('a pruned Bots filter the Bots menu cannot show', () => {
         kind: 'ssh',
         sshTargetId: 'box',
         sshTargetGeneration: 1,
-        localPort: 6768,
-        remotePort: 6768
+        localPort: 6868,
+        remotePort: 6868
       }
     })
     const store = createTestStore()

@@ -420,11 +420,11 @@ describe('hooks telemetry on the real hook server', () => {
     captured.length = 0
     await startTelemetry(createTestStore({ savedState: saved }))
     const spoolRoot = makeTempDir('orca-hook-spool-')
-    mkdirSync(join(spoolRoot, 'agent-hooks', 'spool'), { recursive: true })
+    mkdirSync(join(spoolRoot, 'orcavip-hooks', 'spool'), { recursive: true })
     // ast-grep-ignore: test-no-wall-clock -- the spool drops records older than a week by the real clock
     const receivedAt = Date.now()
     writeFileSync(
-      join(spoolRoot, 'agent-hooks', 'spool', 'pane.jsonl'),
+      join(spoolRoot, 'orcavip-hooks', 'spool', 'pane.jsonl'),
       `${JSON.stringify({ source: 'claude', paneKey: PANE, tabId: 'tab-1', worktreeId: 'wt-1', receivedAt, payload: { hook_event_name: 'SessionStart', source: 'startup', session_id: 's-r' } })}\n`
     )
     const server = await createServer(spoolRoot)

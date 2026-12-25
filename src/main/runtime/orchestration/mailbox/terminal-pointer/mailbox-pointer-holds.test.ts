@@ -107,7 +107,7 @@ async function setUp() {
     await title('zsh')
     await title(WORKING)
   }
-  /** Output that repeats no title, until Orca gives up on the working one. */
+  /** Output that repeats no title, until OrcaVIP gives up on the working one. */
   const titleGoesStale = async () => {
     runtime.onPtyData(PTY_ID, 'thinking', 1)
     await vi.advanceTimersByTimeAsync(3_100)

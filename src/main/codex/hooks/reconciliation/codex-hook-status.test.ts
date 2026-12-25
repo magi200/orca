@@ -44,7 +44,7 @@ it.each([
   'reports an edit Codex would hash differently at an approved $eventName slot',
   ({ eventName, same, changed }) => {
     const root = mkdtempSync(join(tmpdir(), 'orca-hook-status-'))
-    vi.stubEnv('ORCA_USER_DATA_PATH', root)
+    vi.stubEnv('ORCAVIP_USER_DATA_PATH', root)
     try {
       const home = getManagedCodexHookHome(root)
       const command = buildCodexHookCommand(getManagedScriptPath())
@@ -81,7 +81,7 @@ it.each([
           expect(status.state).toBe(expected)
           if (expected === 'partial') {
             expect(status.detail).toContain(
-              `Managed hook differs from Orca's for events: ${eventName}`
+              `Managed hook differs from OrcaVIP's for events: ${eventName}`
             )
             if (answer.kind === 'pending') {
               expect(status.detail).toContain(answer.failure)

@@ -132,7 +132,7 @@ describe('Move to a replaced distro’s host, through the real plan and registry
 
   it('says why a running distro’s host would not connect, and keeps the offer', async () => {
     seedWslMoveCutover(rig.userDataPath, movedUnderOldGuid('m0', ['repo-1']))
-    const refusal = new Error('orcad_identity_mismatch: not this host’s Orca server')
+    const refusal = new Error('orcad_identity_mismatch: not this host’s OrcaVIP server')
     const { ports, orchestrator } = start({ host: refusal })
     await moveToHost(orchestrator)
     expect(stateOf(orchestrator, 'Ubuntu')).toEqual({

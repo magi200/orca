@@ -24,7 +24,7 @@ vi.mock('./wsl-move-entry', () => ({ openWslMoveDialogFor: mocks.openWslMoveDial
 const { moveWslBridgeDistro } = await import('./wsl-bridge-move-distro')
 
 const RAW =
-  'Command "sed -n \'s/.*"publicKeyB64".*/\\1/p\' < "$HOME/.orca/orca-e2ee-keypair.json"" failed (exit 4294967295): Catastrophic failure\r\nError code: Wsl/Service/E_UNEXPECTED'
+  'Command "sed -n \'s/.*"publicKeyB64".*/\\1/p\' < "$HOME/.orcavip/orca-e2ee-keypair.json"" failed (exit 4294967295): Catastrophic failure\r\nError code: Wsl/Service/E_UNEXPECTED'
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -84,8 +84,8 @@ describe('moveWslBridgeDistro', () => {
 describe('shortWslFailureReason', () => {
   it("keeps WSL's reason and code, and drops a bare command line", () => {
     expect(shortWslFailureReason(RAW)).toBe('Catastrophic failure (Wsl/Service/E_UNEXPECTED)')
-    expect(shortWslFailureReason('Command "cat ~/.orca/x" failed (exit 1): ')).toBeNull()
-    expect(shortWslFailureReason('Command "cat ~/.orca/x" timed out')).toBeNull()
+    expect(shortWslFailureReason('Command "cat ~/.orcavip/x" failed (exit 1): ')).toBeNull()
+    expect(shortWslFailureReason('Command "cat ~/.orcavip/x" timed out')).toBeNull()
     expect(shortWslFailureReason('The distro is busy.')).toBe('The distro is busy.')
     expect(shortWslFailureReason(`${'a'.repeat(199)}😀 tail`)).toBe('a'.repeat(199))
   })

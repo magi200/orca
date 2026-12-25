@@ -10,7 +10,7 @@ export function getOrcaUninstallStepStates(
   step: OrcaUninstallStep
 ): OrcaUninstallEntryState[] {
   switch (step) {
-    case 'agent-hooks':
+    case 'orcavip-hooks':
       return plan.agents.map((entry) => entry.state)
     case 'cli-command':
       return plan.cliCommand ? [plan.cliCommand.state] : []
@@ -38,7 +38,7 @@ export function markOrcaUninstallStepFailed(
     idOf: (entry: T) => string
   ): T[] => entries.map((entry) => (only && !only.includes(idOf(entry)) ? entry : fail(entry)))
   switch (step) {
-    case 'agent-hooks':
+    case 'orcavip-hooks':
       return { ...plan, agents: failListed(plan.agents, (entry) => entry.agent) }
     case 'cli-command':
       return { ...plan, cliCommand: plan.cliCommand && fail(plan.cliCommand) }

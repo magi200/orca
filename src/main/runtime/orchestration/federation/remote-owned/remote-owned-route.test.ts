@@ -150,7 +150,7 @@ describe('request-show --on', () => {
     )
   }
 
-  it('reads a receipt this Orca holds here, without asking the server', async () => {
+  it('reads a receipt this OrcaVIP holds here, without asking the server', async () => {
     db.beginMutationReceipt({
       callerFingerprint: db.getOrCreateLocalMutationCallerFingerprint(),
       requestId: 'req_legacy',
