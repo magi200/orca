@@ -22,6 +22,7 @@ import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { runWorktreeChangeInvalidators } from '../../../ipc/worktrees/listing/worktree-change-invalidators'
 import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
+import { markRestoredCheckout } from '../../../workspaces/ownership/settle-own-checkouts'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { resolveWorktreeRemovalRepoOwner } from '../../../workspaces/removal/worktree-removal-repo-owner'
 import { resolveWorktreeRemovalRoute } from '../../../workspaces/removal/worktree-removal-execution-host-route'
@@ -199,6 +200,7 @@ export async function recreateArchivedCheckout(
   await (sparse?.length
     ? addSparseWorktree(repo.path, path, branch, sparse, undefined, false, addOptions)
     : addWorktree(repo.path, path, branch, undefined, false, false, addOptions))
+  await markRestoredCheckout(path, gitOptions.wslDistro)
   runWorktreeChangeInvalidators(repo.id)
   return materializeWorktreeContentPaths(repo, path, gitOptions, untimed)
 }
