@@ -76,7 +76,7 @@ vi.mock('../profile/metadata', async (load) => ({
   ...(await load<typeof ProfileMetadata>()),
   readMetadata: () => {
     if (!world.desktop) {
-      throw new Error('Orca is not running')
+      throw new Error('OrcaVIP is not running')
     }
     return { runtimeId: 'desktop' }
   }
@@ -101,7 +101,7 @@ vi.mock('../connection/transport', () => ({
 
 const CONNECT_FAILED = {
   code: 'remote_runtime_unavailable',
-  message: 'Could not connect to the remote Orca runtime.'
+  message: 'Could not connect to the remote OrcaVIP runtime.'
 }
 let userDataPath: string
 let port: number
@@ -129,7 +129,7 @@ async function closedPort(): Promise<number> {
 beforeEach(async () => {
   userDataPath = mkdtempSync(join(tmpdir(), 'orca-cli-wsl-reconnect-'))
   port = await closedPort()
-  const ports = { localPort: port, remotePort: 6768 }
+  const ports = { localPort: port, remotePort: 6868 }
   addWslHostEnvironment(userDataPath, {
     id: 'wsl:ubuntu',
     name: 'Ubuntu (WSL)',

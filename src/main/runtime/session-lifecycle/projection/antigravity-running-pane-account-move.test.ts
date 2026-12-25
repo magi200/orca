@@ -42,7 +42,7 @@ function selectHostAccount(accountId: string): void {
   AGY_HOST_SELECTION.note({ selectedAccountId: accountId, accounts: [] })
 }
 
-/** One local terminal running agy in conversation `conv` (or one Orca doesn't know, with null);
+/** One local terminal running agy in conversation `conv` (or one OrcaVIP doesn't know, with null);
  *  `events` records stops and relaunches. */
 async function runtimeWithAgyTerminal(
   options: {
@@ -147,7 +147,7 @@ async function runtimeWithAgyTerminal(
     options.isWsl
   )
   if (!conversation) {
-    // An agy Orca launched, before any hook named its conversation.
+    // An agy OrcaVIP launched, before any hook named its conversation.
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the PTY record map is the runtime's own; only its launch agent is set.
     const records = runtime as unknown as { ptysById: Map<string, { launchAgent: string }> }
     records.ptysById.get(AGY)!.launchAgent = 'antigravity'

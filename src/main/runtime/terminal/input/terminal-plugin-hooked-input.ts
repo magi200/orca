@@ -37,7 +37,7 @@ export type PluginHookedTerminalInputHost = {
   ): Promise<RuntimeTerminalSend>
 }
 
-/** Text and prompts Orca writes to terminals pass plugin hooks first (`terminal.send`,
+/** Text and prompts OrcaVIP writes to terminals pass plugin hooks first (`terminal.send`,
  *  `agent.prompt.before`), in order per terminal; with no plugin listing one, a write adds no
  *  await. */
 export class PluginHookedTerminalInput {
