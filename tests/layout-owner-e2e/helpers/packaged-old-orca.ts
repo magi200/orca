@@ -41,7 +41,7 @@ export const packagedExecutableMissing = !packagedExecutable || !existsSync(pack
 // CI must fail rather than silently skip old-release coverage when the pinned release is absent.
 if (process.env.CI && packagedExecutableMissing) {
   throw new Error(
-    `${PACKAGED_EXECUTABLE_ENV} must point at an existing released Orca executable in CI (got ${JSON.stringify(packagedExecutable ?? '')})`
+    `${PACKAGED_EXECUTABLE_ENV} must point at an existing released OrcaVIP executable in CI (got ${JSON.stringify(packagedExecutable ?? '')})`
   )
 }
 
@@ -154,7 +154,7 @@ export async function launchPackagedPairedClient(args: {
     ])
     // A capability check against a missing list would pass vacuously.
     if (!status.capabilities) {
-      throw new Error(`packaged Orca ${version} reported no runtime capabilities`)
+      throw new Error(`packaged OrcaVIP ${version} reported no runtime capabilities`)
     }
     const launched = app
     return {
@@ -209,7 +209,7 @@ export async function runPackagedOrcaCli(
   const result = await runProcess({
     program: executablePath,
     args: [packagedCliEntry(executablePath), ...args],
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ORCA_USER_DATA_PATH: userDataDir },
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ORCAVIP_USER_DATA_PATH: userDataDir },
     timeoutMs,
     maxOutputBytes: 4 * 1024 * 1024
   })

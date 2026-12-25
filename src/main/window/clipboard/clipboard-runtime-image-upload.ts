@@ -13,7 +13,7 @@ function sendClipboardUploadCall(
   runtimeEnvironmentId: string,
   method: string,
   params: unknown,
-  /** Cleanup nobody asked for: it must never wake a host Orca stopped idle. */
+  /** Cleanup nobody asked for: it must never wake a host OrcaVIP stopped idle. */
   background = false
 ): ReturnType<typeof callRuntimeEnvironment> {
   // The paste itself; its later chunks only follow it.

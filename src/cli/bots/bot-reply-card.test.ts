@@ -45,7 +45,7 @@ async function makeTempDir(): Promise<string> {
 afterEach(async () => {
   vi.restoreAllMocks()
   delete process.env.ORCA_AGENT_SESSION_ID
-  delete process.env.ORCA_PANE_KEY
+  delete process.env.ORCAVIP_PANE_KEY
   delete process.env.ORCA_CLI_CWD
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop()!
