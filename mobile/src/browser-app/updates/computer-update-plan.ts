@@ -78,3 +78,35 @@ export function newPlan(name: string, accepted: AcceptedImpact): ComputerUpdateP
           }
   }
 }
+
+export function canLockPlan(): boolean {
+  try {
+    return !!navigator.locks
+  } catch {
+    return false
+  }
+}
+
+// A tab resuming an update waits for its owner to close. A second press never queues another install.
+export async function ownPlan(
+  hostId: string,
+  fresh: ComputerUpdatePlan | null,
+  run: (plan: ComputerUpdatePlan) => Promise<void>
+): Promise<boolean> {
+  return navigator.locks.request(keyOf(hostId), { ifAvailable: fresh !== null }, async (lock) => {
+    if (!lock) {
+      return false
+    }
+    const plan = readPlan(hostId) ?? fresh
+    if (!plan) {
+      writePlan(hostId, null)
+      return false
+    }
+    writePlan(hostId, plan)
+    if (!planExists(hostId)) {
+      throw new Error('Update plan unavailable')
+    }
+    await run(plan)
+    return true
+  })
+}

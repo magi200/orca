@@ -18,7 +18,7 @@ import {
   newPlan,
   PLAN_LASTS_MS,
   planExists,
-  readPlan,
+  ownPlan,
   writePlan,
   type AcceptedImpact,
   type ComputerUpdatePlan
@@ -243,13 +243,12 @@ async function troubleWith(
 let line: Promise<void> = Promise.resolve()
 let inLine = 0
 
-function run(
+function enqueue(
   connections: RpcClientContextValue,
   hostId: string,
   plan: ComputerUpdatePlan,
   ended: (state: Finished) => void
-): void {
-  show(hostId, { at: 'queued' })
+): Promise<void> {
   // The plan's time runs from its turn; kept fresh meanwhile, so a page loaded again still has it.
   const restartsClock = () => {
     if (planExists(hostId)) {
@@ -259,7 +258,7 @@ function run(
   }
   const waiting = inLine > 0 ? setInterval(restartsClock, WAITS_BEAT_MS) : null
   inLine += 1
-  line = line.then(async () => {
+  const turn = line.then(async () => {
     if (waiting !== null) {
       clearInterval(waiting)
       restartsClock()
@@ -280,6 +279,24 @@ function run(
       inLine -= 1
     }
   })
+  line = turn.catch(() => {})
+  return turn
+}
+
+function run(
+  connections: RpcClientContextValue,
+  hostId: string,
+  fresh: ComputerUpdatePlan | null,
+  ended: (state: Finished) => void
+): void {
+  show(hostId, { at: 'queued' })
+  void ownPlan(hostId, fresh, (plan) => enqueue(connections, hostId, plan, ended))
+    .then((ran) => {
+      if (!ran) {
+        show(hostId, null)
+      }
+    })
+    .catch(() => show(hostId, { at: 'failed', why: 'by-hand', details: null }))
 }
 
 /** Starts on the person's press; more presses while it runs change nothing. */
@@ -293,9 +310,7 @@ export function startComputerUpdate(
   if (updateRuns(hostId)) {
     return
   }
-  const plan = newPlan(name, accepted)
-  writePlan(hostId, plan)
-  run(connections, hostId, plan, ended)
+  run(connections, hostId, newPlan(name, accepted), ended)
 }
 
 /** Carries on after the page was loaded again. */
@@ -307,10 +322,5 @@ export function resumeComputerUpdate(
   if (updateRuns(hostId) || !planExists(hostId)) {
     return
   }
-  const plan = readPlan(hostId)
-  if (plan) {
-    run(connections, hostId, plan, ended)
-  } else {
-    writePlan(hostId, null)
-  }
+  run(connections, hostId, null, ended)
 }

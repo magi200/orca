@@ -21,6 +21,7 @@ import {
   updateRuns,
   type ComputerUpdateState
 } from './computer-update-state'
+import { canLockPlan } from './computer-update-plan'
 import { checkComputer } from './computer-update-check'
 import { ComputerUpdateSheet } from './computer-update-sheet'
 
@@ -78,6 +79,7 @@ function ComputerUpdateRow({
   )
   // Older computers, and a page opened by a pairing link, can't be updated from here.
   const updatable =
+    canLockPlan() &&
     appSession().login !== null &&
     canUpdateOrcaFromPhone(status?.capabilities ?? [], status?.remoteUpdateSupport)
   const look = (force: boolean) => {
