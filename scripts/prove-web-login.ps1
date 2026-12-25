@@ -17,7 +17,16 @@ function Test-OnlyHere([string]$When) {
   $own = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.AddressState -eq 'Preferred' }).IPAddress
   Check ($own.Count -gt 0 -and -not ($own | Where-Object { Test-Connect $_ 6880 })) "$When, this PC's $($own.Count) other addresses do not answer on 6880"
 }
-function Invoke-Proof([string]$Part) { node "$PSScriptRoot/web-login-proof.mjs" $Part $pfx $shots; Check ($LASTEXITCODE -eq 0) "Sign-in proof: $Part" }
+function Invoke-Proof([string]$Part) {
+  node "$PSScriptRoot/web-login-proof.mjs" $Part $pfx $shots
+  $passed = $LASTEXITCODE -eq 0
+  if (-not $passed) {
+    # Tells an app that stopped from one whose debugging port never opened.
+    Get-AppProcesses $OrcaVip | ForEach-Object { Write-Host "     running: $($_.Id) since $($_.StartTime.ToString('HH:mm:ss'))" }
+    Get-NetTCPConnection -LocalPort $OrcaVip.Debug, 6880 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "     port $($_.LocalPort): $($_.State), process $($_.OwningProcess)" }
+  }
+  Check $passed "Sign-in proof: $Part"
+}
 
 $certificate = New-SelfSignedCertificate -DnsName orca.example -CertStoreLocation Cert:\LocalMachine\My
 $pfx = "$env:RUNNER_TEMP\front.pfx"
