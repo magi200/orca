@@ -197,7 +197,7 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcShareDispatch {
       return
     }
     request = admitted.request
-    const raw = admitted.rawMessage
+    let raw = admitted.rawMessage
     // Use authenticated scope for dispatcher permissions, never request scope.
     const transport = authenticatedSocket?.transport
     const callerScope = callerScopeOf(
@@ -213,7 +213,25 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcShareDispatch {
       }
       // A phone relayed in from another desktop already got that desktop's default host.
       if (isUntaggedTrackerCall(request) && authenticatedSocket && !device.parentDeviceId) {
-        request = await withDefaultScopeServer(request, this.runtime, this.mobileRelayHostCatalog)
+        request = await withDefaultScopeServer(
+          request,
+          this.runtime,
+          this.webLoginServers.hostsFor(device, this.mobileRelayHostCatalog)
+        )
+      }
+      if (this.webLoginServers.refuses(device, request)) {
+        const why = 'This server is not offered in the web app.'
+        return reply(JSON.stringify(this.buildError(request.id, 'forbidden', why)))
+      }
+      const allowed = this.webLoginServers.phoneUpdateCall(device, request)
+      if (!allowed) {
+        const refusal = 'remote_update_manual_required'
+        return reply(JSON.stringify(this.buildError(request.id, refusal, refusal)))
+      }
+      if (allowed !== request) {
+        request = allowed
+        // A relayed call goes on as its text, so that loses what was named too.
+        raw = JSON.stringify(request)
       }
       const localRequest = this.relayMobileRequest(
         request,
