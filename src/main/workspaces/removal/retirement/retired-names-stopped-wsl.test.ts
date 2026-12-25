@@ -1,4 +1,4 @@
-// Listing retired names (the new-workspace dialog) is no user act: it never probes a stopped distro's home (E9).
+// Listing retired names (the new-workspace dialog) is no user act: it never probes a stopped distro's home.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type * as DistroGate from '../../../wsl/discovery/wsl-background-distro-gate'
 import type * as DistroCatalog from '../../../wsl/discovery/distro-catalog'
@@ -47,7 +47,7 @@ it.each([
     store,
     own,
     [own, peer],
-    { nestWorkspaces: false, workspaceDir: 'C:\\orcavip\\workspaces', wslMirrorDistro: 'Ubuntu' },
+    { nestWorkspaces: false, workspaceDir: 'C:\\orca\\workspaces', wslMirrorDistro: 'Ubuntu' },
     { passive: true }
   )
 

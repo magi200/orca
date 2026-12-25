@@ -19,8 +19,8 @@ import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { withCallerHome } from '../runtime/rpc/methods/automations/runs-in-caller-chat'
 import type { BotRunFields } from '../bots/bot-run-message-body'
-import { readBotActingTurn } from '../bots/bot-request-asker'
-import { firstMessageActsFor } from '../bots/first-message-acts-for'
+import { readBotActingTurn } from '../bots/access/bot-request-asker'
+import { firstMessageActsFor } from '../bots/access/first-message-acts-for'
 import { deliverBotRunResult, type BotRunDeliveryDependencies } from '../bots/bot-run-results'
 import { makeTestBot } from '../bots/bot.test-fixture'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
@@ -55,7 +55,7 @@ const aliceShare: BotAccountShare = {
 const bot = makeTestBot({ chatSessionId: 'owner-home', shares: [aliceShare] })
 const personName = (accountId: string) => (accountId === ALICE_ID ? 'Alice' : null)
 
-// Chats of the agent: whom each acts for, as OrcaVIP recorded it.
+// Chats of the agent: whom each acts for, as Orca recorded it.
 const ACTS_FOR: Record<string, BotRequestAsker[]> = {
   'alice-chat': [alice],
   'owner-chat': OWNER
@@ -190,7 +190,7 @@ function runMessage(run: AutomationRunMessage, itemId = 'm1'): AgentJournalRende
 const FACTS = { id: 'a-1', name: 'Morning check' } as AutomationRunMessage['automation']
 
 const lookups = (conversationActsFor: readonly BotRequestAsker[]) => ({
-  isBotRequest: () => false,
+  requestIdsOf: () => [],
   botRequestActsFor: () => null,
   conversationActsFor,
   conversationWorkspaceId: null,
@@ -327,7 +327,7 @@ describe('wait deadline and 7-day expiry prompts', () => {
       run: { trigger: 'scheduled', scheduledFor: expiryAt }
     })
     expect(expired.text).toBe(
-      `Check the build.\n\n[OrcaVIP: nothing you were waiting for came within 7 days (expired ${new Date(expiryAt).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
+      `Check the build.\n\n[Orca: nothing you were waiting for came within 7 days (expired ${new Date(expiryAt).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
     )
     expect(expired.run?.automationRun?.wait).toEqual({ kind: 'deadline', at: expiryAt })
 
@@ -337,7 +337,7 @@ describe('wait deadline and 7-day expiry prompts', () => {
       run: { trigger: 'scheduled', scheduledFor: explicitBy }
     })
     expect(deadline.text).toBe(
-      `Check the build.\n\n[OrcaVIP: the deadline ${new Date(explicitBy).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
+      `Check the build.\n\n[Orca: the deadline ${new Date(explicitBy).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
     )
     expect(deadline.run?.automationRun?.wait).toEqual({ kind: 'deadline', at: explicitBy })
   })

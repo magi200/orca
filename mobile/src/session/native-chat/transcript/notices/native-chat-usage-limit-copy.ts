@@ -1,6 +1,6 @@
 import type { AgentSessionUsageLimit } from '../../../../../../src/shared/agent-session/failures/agent-session-usage-limit'
 import type { Translate } from '../../../../i18n/mobile-i18n'
-import { mobileUsageLimitClock } from '../../../../bots/mobile-usage-limit-copy'
+import { mobileUsageLimitClock } from '../../../../bots/core/mobile-usage-limit-copy'
 
 /** A reset as the card says it: "3:40 PM" today, "Mon 9:00 AM" this week. */
 export function nativeChatUsageLimitClock(at: number, locale: string): string {
@@ -28,25 +28,6 @@ export function nativeChatUsageLimitText(
     : t('chat.usageLimit.reached', '{{agent}} hit its usage limit.', { agent })
 }
 
-/** The card's title: the limit alone, since the chat already names its agent. */
-export function nativeChatUsageLimitTitle(
-  limit: AgentSessionUsageLimit | undefined,
-  t: Translate
-): string {
-  switch (limit?.window) {
-    case 'session':
-      return t('chat.usageLimit.titleSession', 'Session limit')
-    case 'weekly':
-      return t('chat.usageLimit.titleWeekly', 'Weekly limit')
-    case 'weeklyModel':
-      return t('chat.usageLimit.titleWeeklyModel', 'Weekly model limit')
-    case 'credits':
-      return t('chat.usageLimit.titleCredits', 'Extra usage limit')
-    case undefined:
-      return t('chat.usageLimit.title', 'Usage limit')
-  }
-}
-
 /** The limit as something that happened, for its line or card. */
 export function nativeChatUsageLimitReached(
   limit: AgentSessionUsageLimit | undefined,
@@ -66,7 +47,7 @@ export function nativeChatUsageLimitReached(
   }
 }
 
-/** The card's muted time: the reset OrcaVIP waits for, on the account the chat moved to when that
+/** The card's muted time: the reset Orca waits for, on the account the chat moved to when that
  *  one is out too, or "Reset" once it passed. Null when the host gave no time. */
 export function nativeChatUsageLimitMeta(
   status: { at: number | undefined; passed: boolean; limitedAccount: string | undefined },

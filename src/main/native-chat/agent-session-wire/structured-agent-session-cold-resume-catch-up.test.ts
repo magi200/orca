@@ -17,7 +17,7 @@ import {
   closeTestAgentSessionDatabase,
   openTestAgentSessionDatabase
 } from '../../runtime/agent-session/records/agent-session-record-store-test-harness'
-import { AgentSessionJournal } from '../agent-session-journal/journal-store'
+import { AgentSessionJournal } from '../agent-session-journal/store/journal-store'
 import { refuseQueuedCommand } from './delivery/structured-agent-session-queued-command-refusal'
 import { STRUCTURED_AGENT_SESSION_COMPACT_COMMAND } from './operations/structured-agent-session-command-turn'
 import {
@@ -114,7 +114,7 @@ it('carries bounded earlier history once into a host restart continuation after 
       const carried = messageWords(first.outgoing(continuationBody))
       expect(carried).toContain('Inspect the build scripts and summarize failures.')
       expect(carried).toContain('Checking package.json and CI scripts now.')
-      expect(carried).toContain('OrcaVIP restarted.')
+      expect(carried).toContain('Orca restarted.')
       await first.taken(2)
 
       const followUpBody = userMessage('Continue with the next check.')

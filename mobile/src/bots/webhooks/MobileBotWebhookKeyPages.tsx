@@ -26,8 +26,9 @@ import { useClipboardWriter } from '../../platform/clipboard/clipboard'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { MobileBotTextButton } from '../MobileBotTextButton'
+import { MobileBotTextButton } from '../core/MobileBotTextButton'
 import type { PhoneWebhook } from './mobile-webhook-operations'
+import { createListenerSet } from '../../../../src/shared/collections/listener-set'
 
 // A made secret is copied, never shown.
 const SECRET_MASK = '••••••••'
@@ -101,7 +102,7 @@ type MadeSecret = { adapter: WebhookAdapterId; secret: string }
 // A save in flight, then its made secret until the ready page is done, outlive the page so leaving
 // mid-Generate neither loses the secret nor lets a reopened page start a second one.
 const secretSaves = new Map<string, MadeSecret | 'saving'>()
-const secretSaveListeners = new Set<() => void>()
+const secretSaveListeners = createListenerSet()
 
 function setSecretSave(hookId: string, save: MadeSecret | 'saving' | null): void {
   if (save) {
@@ -109,23 +110,18 @@ function setSecretSave(hookId: string, save: MadeSecret | 'saving' | null): void
   } else {
     secretSaves.delete(hookId)
   }
-  secretSaveListeners.forEach((listener) => listener())
-}
-
-function onSecretSaves(listener: () => void): () => void {
-  secretSaveListeners.add(listener)
-  return () => secretSaveListeners.delete(listener)
+  secretSaveListeners.notify()
 }
 
 /** The first of these hooks with a made secret its owner isn't done with. */
 export function useWaitingWebhookSecret(hooks: readonly PhoneWebhook[]): string | null {
   return useSyncExternalStore(
-    onSecretSaves,
+    secretSaveListeners.subscribe,
     () => hooks.find((hook) => typeof secretSaves.get(hook.hookId) === 'object')?.hookId ?? null
   )
 }
 
-/** Add or change the signing secret: pick the sender, then paste its secret or have OrcaVIP make one. */
+/** Add or change the signing secret: pick the sender, then paste its secret or have Orca make one. */
 export function MobileBotWebhookSecret(props: {
   hook: PhoneWebhook
   busy: boolean
@@ -161,7 +157,9 @@ export function MobileBotWebhookSecret(props: {
   const [secret, setSecret] = useState('')
   const [pickingSender, setPickingSender] = useState(false)
   // A made secret is copied, never shown, and kept only until its ready page is done.
-  const saved = useSyncExternalStore(onSecretSaves, () => secretSaves.get(props.hook.hookId))
+  const saved = useSyncExternalStore(secretSaveListeners.subscribe, () =>
+    secretSaves.get(props.hook.hookId)
+  )
   const generated = typeof saved === 'object' ? saved : null
   const busy = props.busy || saved === 'saving'
   const finish = () => {
@@ -271,7 +269,7 @@ export function MobileBotWebhookSecret(props: {
           generates && !choosesMode
             ? t(
                 'bots.webhooks.secret.generateNote',
-                'OrcaVIP makes this secret. You copy it into {{sender}} next.',
+                'Orca makes this secret. You copy it into {{sender}} next.',
                 { sender }
               )
             : undefined
@@ -287,7 +285,7 @@ export function MobileBotWebhookSecret(props: {
       {choosesMode ? (
         <MobileSegmentedControl
           segments={[
-            { value: 'generate', label: t('bots.webhooks.secret.modeGenerate', 'OrcaVIP makes one') },
+            { value: 'generate', label: t('bots.webhooks.secret.modeGenerate', 'Orca makes one') },
             { value: 'paste', label: t('bots.webhooks.secret.modePaste', 'Paste the sender’s') }
           ]}
           selected={mode}
@@ -302,7 +300,7 @@ export function MobileBotWebhookSecret(props: {
           <SettingsNote>
             {t(
               'bots.webhooks.secret.generateNote',
-              'OrcaVIP makes this secret. You copy it into {{sender}} next.',
+              'Orca makes this secret. You copy it into {{sender}} next.',
               { sender }
             )}
           </SettingsNote>

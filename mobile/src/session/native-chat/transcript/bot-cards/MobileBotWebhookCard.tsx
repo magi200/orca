@@ -15,8 +15,8 @@ import {
   BOT_CATALOG_CHANGE_KINDS,
   BOT_CHANGE_KINDS
 } from '../../../../../../src/shared/bots/bot-change-scope'
-import { startHostBotRefresh } from '../../../../bots/host-bot-refresh'
-import { useHostBotById } from '../../../../bots/host-bot-store'
+import { startHostBotRefresh } from '../../../../bots/core/host-bot-refresh'
+import { useHostBotById } from '../../../../bots/core/host-bot-store'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { useClipboardWriter } from '../../../../platform/clipboard/clipboard'
@@ -207,7 +207,7 @@ export function MobileBotWebhookCard({
               ? t('chat.botCards.webhook.urlInSettings', 'In {{bot}}’s settings, under Webhooks', {
                   bot: hookBot.name
                 })
-              : t('chat.botCards.webhook.urlOnComputer', 'Copy its URL from OrcaVIP on a computer')
+              : t('chat.botCards.webhook.urlOnComputer', 'Copy its URL from Orca on a computer')
           }
           fontScale={fontScale}
         />

@@ -8,7 +8,7 @@ import {
 } from '../../../wsl/host-lifecycle/wsl-bridge-offline'
 import { assertCompanionMembersCleanForRemoval } from './project-worktree-companion-cleanup'
 
-const ROOT = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orcavip\\workspaces\\task'
+const ROOT = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orca\\workspaces\\task'
 const member: TaskFolderMemberCheckout = {
   memberId: 'api',
   kind: 'git',
@@ -18,7 +18,7 @@ const member: TaskFolderMemberCheckout = {
   checkoutPath: `${ROOT}\\api`
 }
 const DOCS = '\\\\wsl.localhost\\Ubuntu\\home\\me\\docs'
-const DRIVE_ROOT = 'C:\\Users\\me\\orcavip\\workspaces\\task'
+const DRIVE_ROOT = 'C:\\Users\\me\\orca\\workspaces\\task'
 const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
 
 describe('removing an offline Task Folder', () => {

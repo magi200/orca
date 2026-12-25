@@ -8,7 +8,7 @@ import {
   type BotHomeOf
 } from '../../../../shared/bots/bot-home-of'
 import { actingTeammateOf } from '../../../bots/team-share/bot-share-chats'
-import { botHomeOfChat } from '../../../bots/bot-conversation-acts-for'
+import { botHomeOfChat } from '../../../bots/access/bot-conversation-acts-for'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { composioSetupHomes } from '../../../composio/composio-setup-homes'
@@ -20,7 +20,7 @@ import { InvalidArgumentError, type RpcContext } from '../core'
 export type SetupKind = 'google' | 'composio'
 
 export const SETUP_HOME_UNKNOWN =
-  'OrcaVIP doesn’t know whose chat this setup is in. Start it again from Connectors.'
+  'Orca doesn’t know whose chat this setup is in. Start it again from Connectors.'
 export const OUTSIDE_AGENT_CHAT = "Run this from the agent's chat."
 export const SETUP_HOME_NOT_YOURS =
   'This agent’s setup is running in someone else’s Home. Start it again once it’s done.'

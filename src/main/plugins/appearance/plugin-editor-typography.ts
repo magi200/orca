@@ -6,7 +6,7 @@ import {
   type PluginEditorTypography
 } from '../../../shared/plugins/workers/plugin-host-api-editor-typography'
 
-/** What `editor.readTypography` reads: this OrcaVIP's own profile, never a remote host's. */
+/** What `editor.readTypography` reads: this Orca's own profile, never a remote host's. */
 export type PluginEditorTypographySource = {
   read(): PluginEditorTypography
 }
@@ -32,15 +32,6 @@ export function createPluginEditorTypographySource(
     read: () =>
       resolvePluginEditorTypography(store.getSettings(), store.getUI().editorFontZoomLevel)
   }
-}
-
-/** The source `editor.readTypography` reads, with `editor.typography.changed` emitted to `events`. */
-export function bindPluginEditorTypography(
-  store: EditorTypographyStore,
-  events: () => PluginEvents | null
-): PluginEditorTypographySource {
-  watchPluginEditorTypography({ store, events })
-  return createPluginEditorTypographySource(store)
 }
 
 /**

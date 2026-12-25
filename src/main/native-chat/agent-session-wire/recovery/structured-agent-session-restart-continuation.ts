@@ -1,4 +1,4 @@
-// Continue interrupted work only after opt-in; verify prior actions and attribute the instruction to OrcaVIP.
+// Continue interrupted work only after opt-in; verify prior actions and attribute the instruction to Orca.
 
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -22,7 +22,7 @@ import {
   type AgentSessionMutationResult,
   type AgentSessionSendResult
 } from '../../../../shared/agent-session/agent-session-wire'
-import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
+import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
 import { AgentSessionPreDispatchError } from '../operations/structured-agent-session-operation-settlement'
 import { continuationEnvelopeOf } from './structured-agent-session-restart-continuation-envelope'
 import type { AgentSessionResumeMarker } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'

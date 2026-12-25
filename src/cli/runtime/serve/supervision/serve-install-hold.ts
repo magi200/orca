@@ -16,11 +16,11 @@ export const SERVE_INSTALL_HOLD_REASON_TEXT: Record<
   Extract<ServeInstallEvidence, { kind: 'hold' }>['reason'],
   string
 > = {
-  'bundle-missing': 'the OrcaVIP executable is missing, likely mid-install',
-  'installer-running': "macOS's updater (ShipIt) is replacing this OrcaVIP app",
+  'bundle-missing': 'the Orca executable is missing, likely mid-install',
+  'installer-running': "macOS's updater (ShipIt) is replacing this Orca app",
   'installer-unknown':
-    "could not check whether macOS's updater (ShipIt) is replacing this OrcaVIP app",
-  'install-park': 'the OrcaVIP desktop app paused this server to install an update'
+    "could not check whether macOS's updater (ShipIt) is replacing this Orca app",
+  'install-park': 'the Orca desktop app paused this server to install an update'
 }
 
 type ListProcesses = () => Promise<string | null>

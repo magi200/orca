@@ -1,5 +1,5 @@
 // A phone that a computer opened by sign-in, over real encrypted connections and real signatures: how
-// long it stays connected, beside one paired by QR code. OrcaVIP Cloud is a stand-in.
+// long it stays connected, beside one paired by QR code. Orca Cloud is a stand-in.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,7 +10,7 @@ import type * as z from 'zod'
 import type { WebSocket } from 'ws'
 import type { Bot } from '../../shared/bot-types'
 import { ShareAcceptDelivery } from '../../shared/connector-share-contract'
-import { acceptBotShare } from '../bots/bot-team-share-deliveries'
+import { acceptBotShare } from '../bots/sharing/bot-team-share-deliveries'
 import { withTeamSharingOn } from '../bots/team-share/team-sharing-switch.test-fixture'
 import { DeliverAgainError } from '../connector-cloud/connector-deliver-again'
 import { openBotTeamShareOffer, openComputerCode } from '../../shared/bots/bot-team-share-seal'
@@ -390,7 +390,7 @@ describe('a phone opened by sign-in, once connected', () => {
     await io(() => terminal.ended)
     expect(terminal.ended).toBe(true)
     expect(rows()).toHaveLength(1)
-    // Its pass still counts and OrcaVIP Cloud lists nothing, yet it gets no new code.
+    // Its pass still counts and Orca Cloud lists nothing, yet it gets no new code.
     asks = [{ ...openAsk(), requestId: 'open-2' }]
     answers = []
     await register()
@@ -459,7 +459,7 @@ describe('a phone opened by sign-in, once connected', () => {
     expect(await qr.status()).toBe('ok')
   })
 
-  it('leaves this computer when OrcaVIP Cloud’s full list may have left it out', async () => {
+  it('leaves this computer when Orca Cloud’s full list may have left it out', async () => {
     await openPhone()
     const qr = await qrPhone()
     removed = Array.from({ length: 200 }, (_, index) => `rtf_${index}`)
@@ -551,7 +551,7 @@ describe('a phone opened by sign-in, once connected', () => {
         .list()
         .map((row) => row.accountPhone?.sessionId ?? row.scope)
 
-    /** The accept as OrcaVIP Cloud hands it over; answers with the device it made. */
+    /** The accept as Orca Cloud hands it over; answers with the device it made. */
     const accept = async (asked: object, key = nacl.sign.keyPair()) => {
       let sealed = ''
       const delivery = ShareAcceptDelivery.parse({
@@ -669,7 +669,7 @@ describe('a phone opened by sign-in, once connected', () => {
         sessionId: 'rtf_bob',
         phoneKey: b64(phone.publicKey)
       })
-      expect(restarted['teammatePhones'].refuses(accountPhone, 'status.get')).toBe(true)
+      expect(restarted['teammateDevices'].phones.refuses(accountPhone, 'status.get')).toBe(true)
     })
 
     it('is cut off and deleted when its sign-in ends, and nothing else is', async () => {
@@ -856,7 +856,9 @@ describe('a phone opened by sign-in, once connected', () => {
       )
       const damaged = new BotShareDeviceStore(root, () => true).get(deviceId)!
       expect(damaged.accountPhone).toEqual({ accountId: '', sessionId: '', phoneKey: '' })
-      expect(server['teammatePhones'].refuses(damaged.accountPhone, 'status.get')).toBe(true)
+      expect(server['teammateDevices'].phones.refuses(damaged.accountPhone, 'status.get')).toBe(
+        true
+      )
       expect(await access.teammates.check(damaged.accountPhone!, bobs())).toBe('not_this_account')
     })
   })

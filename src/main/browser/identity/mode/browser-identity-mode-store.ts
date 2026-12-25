@@ -7,6 +7,7 @@ import type {
   BrowserIdentityModeStatus,
   BrowserUserAgentMode
 } from '../../../../shared/browser/identity/browser-user-agent-mode'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   BROWSER_IDENTITY_MODE_VERSION,
   browserIdentityModeRecordPath,
@@ -108,7 +109,7 @@ export async function setBrowserIdentityMode(
           code: 'browser_identity_reset_required',
           message:
             current.state === 'future'
-              ? 'Browser identity data was written by a newer OrcaVIP; update OrcaVIP, or reset it explicitly to overwrite it.'
+              ? 'Browser identity data was written by a newer Orca; update Orca, or reset it explicitly to overwrite it.'
               : `Browser identity data is ${current.state}; reset it explicitly to overwrite it.`
         },
         identity: current
@@ -121,7 +122,7 @@ export async function setBrowserIdentityMode(
         ok: false,
         error: {
           code: 'browser_identity_backup_failed',
-          message: error instanceof Error ? error.message : String(error)
+          message: errorMessage(error)
         },
         identity: current
       }
@@ -142,7 +143,7 @@ export async function setBrowserIdentityMode(
       ok: false,
       error: {
         code: 'browser_identity_write_failed',
-        message: error instanceof Error ? error.message : String(error)
+        message: errorMessage(error)
       },
       identity: current
     }

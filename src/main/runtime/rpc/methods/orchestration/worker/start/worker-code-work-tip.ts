@@ -2,6 +2,7 @@
 // work itself.
 import { isBotGroupMemberSession } from '../../../../../../../shared/bots/bot-group'
 import { BotItemError } from '../../../../../../bots/bot-item-error'
+import { botOfSession } from '../../../../../../bots/bot-session-tabs'
 import { sessionCallerOf } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import type { RpcContext } from '../../../../core'
 import { itemsWriter, type BotItemWriter } from '../../../bots-items-caller'
@@ -21,9 +22,13 @@ async function prepareClaim({
   orchestrationCaller
 }: TipContext): Promise<(() => Promise<boolean>) | false> {
   const sessionId = sessionCallerOf(orchestrationCaller)?.sessionId
-  const chat = sessionId ? ownChat(runtime, sessionId) : null
+  // First, as `ownChat` reads the database and most starts come after the tip.
+  if (!sessionId || botOfSession(runtime.bots, sessionId)?.codeWorkTip === 'shown') {
+    return false
+  }
+  const chat = ownChat(runtime, sessionId)
   const bot = chat?.bot
-  if (!bot || bot.codeWorkTip === 'shown') {
+  if (!bot) {
     return false
   }
   if (!bot.codeWorkTip) {
@@ -46,8 +51,8 @@ async function prepareClaim({
   }
 }
 
-/** Whether the owner asked the running turn in their own chat in OrcaVIP or a direct message,
- *  whoever else may read it. Each check names what is allowed, so a place OrcaVIP can't tell is not. */
+/** Whether the owner asked the running turn in their own chat in Orca or a direct message,
+ *  whoever else may read it. Each check names what is allowed, so a place Orca can't tell is not. */
 async function answersOwnerDirectly(
   runtime: TipContext['runtime'],
   { sessionId, actor }: BotItemWriter

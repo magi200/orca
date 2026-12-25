@@ -11,6 +11,7 @@ import {
 import { dropInheritedOrcaHistFile } from './worktree-history-file-path'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 import { toLinuxPath } from '../../../shared/file-access/wsl-paths'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { getHistoryRoot, getHistoryRootWsl } from './terminal-history-paths'
 import { hashWorktreeId } from './terminal-history-id'
 
@@ -65,9 +66,7 @@ export function ensureHistoryDir(worktreeHash: string, wslDistro?: string): stri
     mkdirSync(dir, { recursive: true, mode: 0o700 })
     return dir
   } catch (err) {
-    console.warn(
-      `[pty:history] Failed to create history directory: ${err instanceof Error ? err.message : String(err)}`
-    )
+    console.warn(`[pty:history] Failed to create history directory: ${errorMessage(err)}`)
     return null
   }
 }
@@ -210,7 +209,7 @@ export function injectHistoryEnv(
   cwd: string,
   options: { wslDistro?: string | null } = {}
 ): HistoryInjectionResult {
-  // Nested OrcaVIP launches inherit this value; clear it before any early return to prevent history leaks.
+  // Nested Orca launches inherit this value; clear it before any early return to prevent history leaks.
   delete spawnEnv.ORCA_HISTFILE
   dropInheritedOrcaFishHistory(spawnEnv)
   dropInheritedOrcaHistFile(spawnEnv)
@@ -228,7 +227,7 @@ export function injectHistoryEnv(
     return result
   }
 
-  // Preserve caller-provided history settings after dropping inherited OrcaVIP values.
+  // Preserve caller-provided history settings after dropping inherited Orca values.
   if (shell === 'fish' ? spawnEnv.fish_history : spawnEnv.HISTFILE) {
     return result
   }
@@ -272,7 +271,7 @@ export function injectWslFishHistoryEnv(
   worktreeId: string,
   wslDistro: string
 ): string | null {
-  // Drop inherited OrcaVIP sessions even when the caller did not run injectHistoryEnv first.
+  // Drop inherited Orca sessions even when the caller did not run injectHistoryEnv first.
   dropInheritedOrcaFishHistory(spawnEnv)
   if (spawnEnv.fish_history) {
     return null

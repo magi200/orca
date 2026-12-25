@@ -126,7 +126,7 @@ function writeJournal(
   })
 }
 
-describe("a D1c conversion's worktree links at startup", () => {
+describe("a drive-path conversion's worktree links at startup", () => {
   it('rewrites both links of a pair, only after the profile commit', async () => {
     await run()
     expect(drive.atCommit).toEqual([`${RECORD_FROM}\n`])
@@ -167,7 +167,7 @@ describe("a D1c conversion's worktree links at startup", () => {
     drive.files.delete(WORKTREE)
     await run()
     expect(linksDone()).toBe(true)
-    // Later, `git worktree repair` in WSL brings the old link back: OrcaVIP never rewrites it now.
+    // Later, `git worktree repair` in WSL brings the old link back: Orca never rewrites it now.
     drive.files.set(WORKTREE, `gitdir: ${WORKTREE_FROM}\n`)
     await run()
     expect(drive.files.get(RECORD)).toBe(`${RECORD_FROM}\n`)
@@ -192,7 +192,7 @@ describe("a D1c conversion's worktree links at startup", () => {
     drive.files.set(WORKTREE, 'gitdir: /mnt/c/elsewhere/.git/worktrees/wt\n')
     await run()
     expect(linksDone()).toBe(false)
-    // A WSL `git worktree repair` brings A's old link back; OrcaVIP must not touch A now.
+    // A WSL `git worktree repair` brings A's old link back; Orca must not touch A now.
     drive.files.set(WORKTREE, `gitdir: ${WORKTREE_FROM}\n`)
     await run()
     expect(drive.files.get(RECORD)).toBe(`${RECORD_FROM}\n`)

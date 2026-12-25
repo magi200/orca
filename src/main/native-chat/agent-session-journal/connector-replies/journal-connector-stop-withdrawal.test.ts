@@ -9,9 +9,9 @@ import { agentSessionSendBodyFingerprint } from '../../../../shared/agent-sessio
 import { ensureAgentSessionAttachmentClaimTables } from '../../agent-session-attachments/agent-session-attachment-claims'
 import Database from '../../../sqlite/sync-database'
 import type { JournalStopEvent } from '../durable-rows/journal-row-schema'
-import { applyJournalDomainControlCommand } from '../journal-domain-control-command'
-import { applyJournalDomainDispatch } from '../journal-domain-dispatch'
-import { migrateJournalDomainSchema } from '../journal-domain-schema'
+import { applyJournalDomainControlCommand } from '../writing/journal-domain-control-command'
+import { applyJournalDomainDispatch } from '../dispatch/journal-domain-dispatch'
+import { migrateJournalDomainSchema } from '../database/journal-domain-schema'
 import { applyJournalDomainSubmission } from '../journal-domain-submission-admission'
 import { readJournalConnectorReplies } from './journal-connector-replies-read'
 
@@ -151,7 +151,7 @@ it('keeps a send a person’s Stop took back as stopped, even after a later Stop
   expect(outcomeOf('d1')).toBe('withdrawn')
 })
 
-it('leaves a send OrcaVIP’s own stop rejected to be reported as it failed', () => {
+it('leaves a send Orca’s own stop rejected to be reported as it failed', () => {
   send('d1')
   handOver('d1')
   stop('host-stop', NOW + 1)

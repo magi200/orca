@@ -17,6 +17,7 @@ import { resolveLocalServeRuntime } from '../startup/serve-orcad-launch'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { PACKAGED_APP_ROOT_NAME } from '../supervision/serve-supervisor-relocation'
 import type { SupervisedOrcadBootBlocked } from './serve-orcad-slot-resolution'
+import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 /** The build a supervised server falls back to: a server tarball, or the Linux desktop package that started it. */
 export type SupervisedOrcadBase = {
@@ -59,7 +60,7 @@ export function readBootBase(
     code: 'orcad_boot_base_unreadable',
     slot: null,
     retry: true,
-    diagnostic: `The installed OrcaVIP package could not be read, so nothing was started: ${errorMessage(error)}`
+    diagnostic: `The installed Orca package could not be read, so nothing was started: ${errorMessage(error)}`
   }))
 }
 
@@ -71,14 +72,14 @@ async function readPackageBase(
   const pkg: unknown = JSON.parse(await readFile(join(appRoot, 'out', 'package.json'), 'utf8'))
   const appVersion = pkg && typeof pkg === 'object' && 'version' in pkg ? pkg.version : null
   if (typeof appVersion !== 'string' || !isValidAppVersion(appVersion)) {
-    throw new Error(`the installed OrcaVIP package names no valid version (${String(appVersion)}).`)
+    throw new Error(`the installed Orca package names no valid version (${String(appVersion)}).`)
   }
   const manifest = await readFile(
     join(dirname(appRoot), 'orcad-template', ORCAD_TEMPLATE_MANIFEST_FILENAME),
     'utf8'
   ).catch(async (error: unknown) => {
     // Local builds may ship no server, so Electron serves them, unless this profile already took an update.
-    if (isMissing(error) && !(await hasActivationState(userDataPath))) {
+    if (isFileMissing(error) && !(await hasActivationState(userDataPath))) {
       return null
     }
     throw error
@@ -109,9 +110,6 @@ async function readPackageBase(
   }
 }
 
-const isMissing = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
-
 /** Unsure is never absent: only a confirmed-missing marker lets the package fall back to Electron. */
 async function hasActivationState(userDataPath: string): Promise<boolean> {
   const remote = join(userDataPath, ORCAD_REMOTE_DIRNAME)
@@ -121,7 +119,7 @@ async function hasActivationState(userDataPath: string): Promise<boolean> {
       stat(join(remote, name)).then(
         () => true,
         (error: unknown) => {
-          if (isMissing(error)) {
+          if (isFileMissing(error)) {
             return false
           }
           throw error

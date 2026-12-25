@@ -44,6 +44,13 @@ function revealCaret(view: EditorView): void {
   }
 }
 
+function clearUnfocusedCaret(field: HTMLElement): void {
+  const selection = document.getSelection()
+  if (document.activeElement !== field && field.contains(selection?.anchorNode ?? null)) {
+    selection?.removeAllRanges()
+  }
+}
+
 export function MobileNativeChatComposerField(props: MobileNativeChatComposerFieldProps) {
   const { value, skillToken, dictationPreview, placeholder, ref, mentionBots, draftScopeKey } =
     props
@@ -53,14 +60,17 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
   const mountRef = useRef<HTMLDivElement>(null)
   const [pills] = useState(promptDoc.createBotPillViews)
   const [editor, setEditor] = useState<Editor | null>(null)
+  const liveEditor = useRef<Editor | null>(null)
   const [composition] = useState(createPromptComposition)
   const draftScope = useRef(draftScopeKey)
   const initial = useRef({ value, imageCount })
+  const reported = useRef(false)
 
   const reportSelection = useEffectEvent((view: EditorView) => {
+    reported.current = true
     const { doc, selection: sel } = view.state
     const start = promptDoc.promptTextOffset(doc, sel.from)
-    const end = promptDoc.promptTextOffset(doc, sel.to)
+    const end = sel.empty ? start : promptDoc.promptTextOffset(doc, sel.to)
     props.onSelectionChange?.({
       nativeEvent: { selection: { start, end }, text: promptDoc.promptText(doc) }
     })
@@ -141,6 +151,9 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
         props.onFocus?.()
       } else {
         TextInput.State?.currentlyFocusedField?.()
+        if (props.onAcceptSuggestion) {
+          clearUnfocusedCaret(view.dom)
+        }
         props.onBlur?.()
       }
     }
@@ -209,6 +222,7 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
       TextInput.State?.focusTextInput?.(asTextInput(dom))
     }
     instance.on('transaction', ({ transaction }) => transacted(instance.view, transaction))
+    liveEditor.current = instance
     setEditor(instance)
     return () => {
       chatDraftFields.delete(dom)
@@ -218,6 +232,7 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
       if (document.activeElement === dom) {
         TextInput.State?.blurTextInput?.(asTextInput(dom))
       }
+      liveEditor.current = null
       setEditor(null)
       composition.destroy()
       instance.destroy()
@@ -225,11 +240,13 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
     }
   }, [pills])
 
+  // Read off the ref, not state, so parents' mount effects already find the field.
   useLayoutEffect(() => {
-    if (!editor || !ref) {
+    const instance = liveEditor.current
+    if (!instance || !ref) {
       return
     }
-    ref.current = asTextInput(editor.view.dom)
+    ref.current = asTextInput(instance.view.dom)
     return () => {
       ref.current = null
     }
@@ -241,6 +258,8 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
       return
     }
     const switched = draftScope.current !== draftScopeKey
+    // Nobody has put a caret in this draft yet, so an edit from outside must not claim one at its start.
+    const untouched = !switched && !reported.current && promptDoc.promptText(view.state.doc) !== ''
     draftScope.current = draftScopeKey
     let sync = promptDoc.draftSyncTransaction(view.state, value, imageCount)
     if ((view.composing || composition.text || composition.pending) && (sync || switched)) {
@@ -254,7 +273,7 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
     if (switched || (sync && value === '')) {
       promptDoc.resetHistory(view)
     }
-    let applied = Boolean(sync)
+    let applied = Boolean(sync) && !untouched
     if (selection) {
       const { doc, selection: sel } = view.state
       const from = promptDoc.promptTextPosition(doc, selection.start, 'after')
@@ -322,6 +341,11 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
   })
 
   const offersSuggestion = props.onAcceptSuggestion !== undefined
+  useLayoutEffect(() => {
+    if (editor && offersSuggestion) {
+      clearUnfocusedCaret(editor.view.dom)
+    }
+  }, [editor, offersSuggestion])
   const hintColor =
     typeof placeholderTextColor === 'string' ? placeholderTextColor : colors.textMuted
   return (

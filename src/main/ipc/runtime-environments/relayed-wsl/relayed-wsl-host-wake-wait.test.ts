@@ -1,5 +1,5 @@
 // A person's call to a relayed WSL host waits through the host's wake (20-25 s), listed idle or
-// not, and outlasting even that is answered in words. Only a person's call waits longer (E9).
+// not, and outlasting even that is answered in words. Only a person's call waits longer.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/relay/mobile-desktop-relay-contract'
 import { toRelayedWslHostEnvironmentId } from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
@@ -58,7 +58,7 @@ vi.mock('./relayed-wsl-host-connection', () => ({
       if (timesOut.value) {
         throw new RemoteRuntimeClientError(
           'runtime_timeout',
-          'Timed out waiting for the remote OrcaVIP runtime to respond.'
+          'Timed out waiting for the remote Orca runtime to respond.'
         )
       }
       return { id: 'r', ok: true, result: {}, _meta: { runtimeId: 'windows-runtime' } }
@@ -153,7 +153,7 @@ describe('a call to a relayed WSL host its machine lists idle', () => {
     const failure = await call({ wake: true }).catch((error: unknown) => error)
     expect(failure).toMatchObject({
       code: 'runtime_timeout',
-      message: 'Timed out waiting for the remote OrcaVIP runtime to respond.'
+      message: 'Timed out waiting for the remote Orca runtime to respond.'
     })
     expect(isRecoverableRemoteRuntimeConnectionError(toRemoteRuntimeClientErrorLike(failure))).toBe(
       true

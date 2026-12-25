@@ -129,7 +129,7 @@ async function observeChatProgram(
   return chatProgram.installable?.() ? 'installable' : 'missing'
 }
 
-/** True when a chat start would fail until OrcaVIP installs the agent's chat program on this host. */
+/** True when a chat start would fail until Orca installs the agent's chat program on this host. */
 export async function structuredAgentChatProgramNeedsInstall(
   agent: string,
   runtime: HealthRuntime
@@ -173,6 +173,30 @@ export async function structuredAgentChatProgramInstalled(
 ): Promise<boolean> {
   const metadata = structuredAgentRuntimeMetadata(agent)
   return metadata ? isChatProgramAvailableOnHost(metadata, runtime) : false
+}
+
+/** `agents`' chat programs as this host has them now, from the shell facts the snapshot last captured. */
+export function structuredAgentChatPrograms(
+  agents: readonly string[],
+  runtime: HealthRuntime
+): Promise<ReadonlyMap<string, AgentSessionAgentAvailability['chatProgram']>> {
+  const looked = STRUCTURED_AGENT_RUNTIME_METADATA.filter(({ definition }) =>
+    agents.includes(definition.agent)
+  )
+  return withCliCommandLookupPass(
+    async () =>
+      new Map(
+        await Promise.all(
+          looked.map(
+            async (metadata) =>
+              [
+                metadata.definition.agent,
+                await observeChatProgram(metadata, runtime, true)
+              ] as const
+          )
+        )
+      )
+  )
 }
 
 /** One-shot check of installed structured chat programs without spawning or starting the shared monitor. */

@@ -71,6 +71,7 @@ beforeEach(async () => {
   const runtime = new OrcaRuntimeService(
     partialRuntimeStore({
       getRepos: () => [repo],
+      getProjects: () => [],
       getRepo: () => repo,
       getAllWorktreeMeta: () => metas,
       getWorktreeMeta: (key) => metas[key],

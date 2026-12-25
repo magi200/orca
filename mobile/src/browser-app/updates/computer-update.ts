@@ -1,6 +1,7 @@
 // Takes a computer from the version it runs to the newest one, step by step, after one confirmation.
 // Every step is upstream's own: the computer's updater checks, downloads, verifies and installs.
 import { hasReachedAppVersion } from '../../../../src/shared/app-lifecycle/identity/app-version'
+import { errorMessage } from '../../../../src/shared/errors/error-message'
 import { restartImpactShown } from '../../host-screen/identity/updates/host-orca-restart-impact'
 import {
   discardHostOrcaUpdate,
@@ -56,8 +57,6 @@ const clientOf = (connections: RpcClientContextValue, hostId: string): RpcClient
     ? (connections.getAllClients().find((entry) => entry.hostId === hostId)?.client ?? null)
     : null
 
-const textOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
-
 async function takeToNewest(
   connections: RpcClientContextValue,
   hostId: string,
@@ -95,7 +94,7 @@ async function takeToNewest(
     const snapshot = readHostOrcaUpdateState(hostId).snapshot!
     const { appVersion, runtimeId, status, support } = snapshot
     if (!support.automatic) {
-      // It loads a moment after the computer's OrcaVIP starts.
+      // It loads a moment after the computer's Orca starts.
       updaterMissingSince ??= Date.now()
       if (
         support.reason !== 'updater-unavailable' ||
@@ -147,9 +146,9 @@ async function takeToNewest(
         } catch (error) {
           signal.throwIfAborted()
           troubles += 1
-          const why = lastingFailure(textOf(error))
+          const why = lastingFailure(errorMessage(error))
           if (why || troubles > MAX_TROUBLES) {
-            return failed(why ?? 'check', textOf(error))
+            return failed(why ?? 'check', errorMessage(error))
           }
         }
       }
@@ -263,7 +262,11 @@ function run(
     connections.acquire(hostId, holder)
     try {
       const end = await takeToNewest(connections, hostId, plan, signal).catch(
-        (error: unknown): Finished => ({ at: 'failed', why: 'stopped', details: textOf(error) })
+        (error: unknown): Finished => ({
+          at: 'failed',
+          why: 'stopped',
+          details: errorMessage(error)
+        })
       )
       if (signal.aborted) {
         return

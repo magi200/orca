@@ -47,7 +47,7 @@ export const LEGACY_JOURNAL_RETIREMENT_ERRORS = [
   'conversion',
   // The store or the file could not be read or written.
   'storage',
-  // A check that waits on something to settle, such as a chat an older OrcaVIP wrote.
+  // A check that waits on something to settle, such as a chat an older Orca wrote.
   'pending',
   'other'
 ] as const
@@ -86,11 +86,11 @@ export const LEGACY_JOURNAL_RETIREMENT_DEFERS = [
   'none',
   // This process does not hold the profile lock, so it cannot check the store.
   'not_owner',
-  // Without a running version, retirement cannot establish that OrcaVIP was updated.
+  // Without a running version, retirement cannot establish that Orca was updated.
   'no_version',
   // This version copied the chats, or is older: deletion waits for an update.
   'same_version',
-  // An older OrcaVIP wrote the file since; the next launch takes that in first.
+  // An older Orca wrote the file since; the next launch takes that in first.
   'not_reconciled',
   // The file's storage can't be locked safely, so it is never deleted there.
   'unsupported_storage',
@@ -119,8 +119,6 @@ const COUNT_BUCKETS = [
   '1001_10000',
   'gt_10000'
 ] as const
-export type LegacyJournalRetirementCountBucket = (typeof COUNT_BUCKETS)[number]
-
 export const LEGACY_JOURNAL_RETIREMENT_BYTES_BUCKETS = [
   'unknown',
   'lt_100mb',

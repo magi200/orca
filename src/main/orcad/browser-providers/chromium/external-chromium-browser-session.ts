@@ -51,6 +51,7 @@ const AgentBrowserTabsResult = lazyZodSchema(() =>
 const AgentBrowserStep = lazyZodSchema(() =>
   z.object({
     success: z.boolean(),
+    code: z.string().nullish(),
     result: z.unknown().optional(),
     error: z.string().nullable().optional()
   })
@@ -234,7 +235,7 @@ export class ExternalChromiumBrowserSession {
 
   async run(
     command: readonly string[],
-    // Raw CLI tokens permit global options. Use only for OrcaVIP-authored or passthrough lines.
+    // Raw CLI tokens permit global options. Use only for Orca-authored or passthrough lines.
     options: RunOptions = {}
   ): Promise<unknown> {
     const { envelope, stderr } = await this.execute(
@@ -252,7 +253,7 @@ export class ExternalChromiumBrowserSession {
   /** Runs commands in one helper process; `bail` stops at the first failed step. */
   async runSteps(
     commands: readonly (readonly string[])[],
-    options: { bail?: boolean; timeoutMs?: number; signal?: AbortSignal } = {}
+    options: RunOptions & { bail?: boolean } = {}
   ): Promise<AgentBrowserStep[]> {
     const { envelope, stderr } = await this.execute(
       [...AGENT_BROWSER_BATCH_ARGS, ...(options.bail ? ['--bail'] : [])],

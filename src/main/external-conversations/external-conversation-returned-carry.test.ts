@@ -12,19 +12,19 @@ import type { AgentJournalMessageItem } from '../../shared/agent-session/journal
 import { agentSessionSendBodyFingerprint } from '../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { ensureAgentSessionAttachmentClaimTables } from '../native-chat/agent-session-attachments/agent-session-attachment-claims'
 import Database from '../sqlite/sync-database'
-import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/journal-domain-schema'
+import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/database/journal-domain-schema'
 import { applyJournalDomainSubmission } from '../native-chat/agent-session-journal/journal-domain-submission-admission'
-import { applyJournalDomainGenerationSettlement } from '../native-chat/agent-session-journal/journal-domain-generation-settlement'
-import { readJournalDomainReturnedCards } from '../native-chat/agent-session-journal/journal-domain-queue-reads'
+import { applyJournalDomainGenerationSettlement } from '../native-chat/agent-session-journal/item-lifecycle/journal-domain-generation-settlement'
+import { readJournalDomainReturnedCards } from '../native-chat/agent-session-journal/queued-messages/journal-domain-queue-reads'
 import { journalDomainQueueRow } from '../native-chat/agent-session-journal/journal-domain-queue-rows'
 import {
   journalDomainCarriedCards,
   settleJournalDomainCarriedCards
-} from '../native-chat/agent-session-journal/journal-domain-carried-cards'
+} from '../native-chat/agent-session-journal/queued-messages/journal-domain-carried-cards'
 import { readJournalConnectorReplies } from '../native-chat/agent-session-journal/connector-replies/journal-connector-replies-read'
 import type { ConnectorMessageAsker } from '../../shared/connector-message-asker'
 import { actsForOwner, OWNER_ACTS_FOR } from '../../shared/bots/bot-acts-for'
-import { readBotActingTurn } from '../bots/bot-request-asker'
+import { readBotActingTurn } from '../bots/access/bot-request-asker'
 import { carriedFields, carriedMessages } from './external-conversation-returned-carry'
 
 // The real journal writer: a Slack message whose start failed, then the conversation's next message.
@@ -200,7 +200,7 @@ it('carries the failed root with its image ahead of the next message, once', () 
   expect(next.body.blocks).toEqual([
     {
       type: 'text',
-      text: '[OrcaVIP: sent 2027-01-15T08:00:00.000Z, 2 minutes before it reached you]\nwhat is in this screenshot?'
+      text: '[Orca: sent 2027-01-15T08:00:00.000Z, 2 minutes before it reached you]\nwhat is in this screenshot?'
     },
     { type: 'image-ref', path: '/a/shot.png' },
     { type: 'text', text: 'it is signed in now' }
@@ -321,7 +321,7 @@ function insertOldCard(): void {
   )
 }
 
-it('reads a returned card an earlier OrcaVIP saved', () => {
+it('reads a returned card an earlier Orca saved', () => {
   insertOldCard()
   const next = sendNext('next', 'ping')
   expect(next.body.blocks).toEqual([
@@ -333,7 +333,7 @@ it('reads a returned card an earlier OrcaVIP saved', () => {
   expect(returnedIds()).toEqual([])
 })
 
-it('carries an earlier OrcaVIP’s card ahead of a newer one', () => {
+it('carries an earlier Orca’s card ahead of a newer one', () => {
   insertOldCard()
   failedStart('new', asked('d-new', 'newer'), 'notSignedIn', NOW + 60_000)
   // The newer failure sits ahead of it in the queue.
@@ -356,11 +356,11 @@ it('a message that carried others and failed again keeps each sent line on its o
   expect(third.body.blocks).toEqual([
     {
       type: 'text',
-      text: '[OrcaVIP: sent 2027-01-15T08:00:00.000Z, 1 minute before it reached you]\none'
+      text: '[Orca: sent 2027-01-15T08:00:00.000Z, 1 minute before it reached you]\none'
     },
     {
       type: 'text',
-      text: '[OrcaVIP: sent 2027-01-15T08:01:00.000Z, 2 minutes before it reached you]\ntwo'
+      text: '[Orca: sent 2027-01-15T08:01:00.000Z, 2 minutes before it reached you]\ntwo'
     },
     { type: 'text', text: 'three' }
   ])
@@ -380,7 +380,7 @@ const OWNER = person('U_OWNER', 'owner')
 function turnActsForOwner(body: AgentJournalMessageItem): boolean {
   const item = { itemId: 'turn-opener', revision: 1, sequence: 1, observedAt: 1, body }
   const turn = readBotActingTurn([item], {
-    isBotRequest: () => false,
+    requestIdsOf: () => [],
     botRequestActsFor: () => null,
     conversationActsFor: OWNER_ACTS_FOR,
     conversationWorkspaceId: 'T1'
@@ -401,7 +401,7 @@ it('a member’s request the owner’s message carries never acts for the owner,
   expect(turnActsForOwner(again.body)).toBe(false)
 })
 
-it('a carrying message an earlier OrcaVIP saved, with no carried askers, reads as before', () => {
+it('a carrying message an earlier Orca saved, with no carried askers, reads as before', () => {
   const owners = asked('d-o', 'me too', THREAD, [], OWNER)
   expect(
     turnActsForOwner({ ...owners, carriedCards: [{ messageId: 'm', fingerprint: 'f' }] })
@@ -447,7 +447,7 @@ it('a chain of failed starts from two senders keeps one stamp each, newest first
   expect(stamps.every((each) => each.length <= 2)).toBe(true)
 })
 
-it('a card an earlier OrcaVIP saved with repeated stamps carries each sender once', () => {
+it('a card an earlier Orca saved with repeated stamps carries each sender once', () => {
   const dana = person('U_DANA', 'member')
   failedStart('old', {
     ...asked('d-old', 'old', THREAD, [], OWNER),

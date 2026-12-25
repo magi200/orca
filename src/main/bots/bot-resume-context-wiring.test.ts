@@ -1,4 +1,4 @@
-// End-to-end bot turn context persistence across idle eviction, compaction, OrcaVIP restart, and firstRun.
+// End-to-end bot turn context persistence across idle eviction, compaction, Orca restart, and firstRun.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -44,7 +44,7 @@ const SOUL_V1 = '# Pip\n\nKeep status updates to three lines.\n'
 const SOUL_V2 = '# Pip\n\nInclude the deploy SHA in every update.\n'
 const MEMORY_V1 = '- 2026-11-01 canary runs on Tuesdays\n'
 const RECENT_DIGEST = {
-  text: '[OrcaVIP: your other chats active in the last 48 h]\nchat-tango  "Release check"',
+  text: '[Orca: your other chats active in the last 48 h]\nchat-tango  "Release check"',
   key: 'digest-v1'
 }
 
@@ -101,7 +101,7 @@ async function setupWiredBotChat(options?: {
       undefined,
       options?.lists ?? (async () => ({ chats: RECENT_DIGEST })),
       undefined,
-      undefined,
+      () => botState,
       options?.turnEndWaitMs
     )
   }
@@ -293,10 +293,9 @@ async function setupWiredBotChat(options?: {
     await rig!.crashRestartHostFromDisk()
     turnContext = makeTurnContext()
     wireFeeds()
-    const record = rig!.store.getRecord(SESSION)
-    expect(record).toBeDefined()
+    expect(rig!.store.getRecord(SESSION)).toBeDefined()
     if (options?.legacyNoKeys) {
-      await rig!.store.updateRecord(SESSION, { kind: 'clear-bot-context-keys' })
+      await rig!.store.updateRecord(SESSION, { kind: 'context-compacted' })
     }
   }
 
@@ -431,7 +430,7 @@ it('delivers first-run rules via launchUpdate for kickoff, takeover, card-answer
   await rig!.dispose()
   rig = undefined
   const takeover = await setupWiredBotChat({ soul: starterSoul('Pip'), firstRun: true })
-  const tookOverTurn = await takeover.deliverAndComplete('OrcaVIP handed you workspace ws-alpha.', {
+  const tookOverTurn = await takeover.deliverAndComplete('Orca handed you workspace ws-alpha.', {
     kind: 'took-over',
     tookOver: { workspace: 'ws-alpha', goal: 'Check CI', home: true }
   })
@@ -550,7 +549,7 @@ it('persists agent-authored SOUL.md and MEMORY.md edits so an external revert be
   )
   await chat.settleTurnEnd(3)
 
-  // Externally revert both files to v1 while OrcaVIP is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
+  // Externally revert both files to v1 while Orca is stopped/restarting: resume sees persisted v2 !== disk v1 and resends v1.
   await chat.writeSoul(SOUL_V1)
   await chat.writeMemory(MEMORY_V1)
   await chat.restartOrca()
@@ -565,6 +564,7 @@ it('does not let an in-flight turn taken receipt overwrite a compaction clear', 
   const chat = await setupWiredBotChat()
   await chat.sendAndComplete(textMsg('Initial'))
   await chat.writeSoul(SOUL_V2)
+  chat.bot().name = 'Juno'
 
   // Hold dispatch open while a compaction commits in flight, then release dispatch so taken runs after compaction.
   const dispatchEntered = Promise.withResolvers<void>()
@@ -584,7 +584,7 @@ it('does not let an in-flight turn taken receipt overwrite a compaction clear', 
   // Pre-compaction keys from the racing turn must not be written back.
   expect(rig!.store.getRecord(SESSION)?.botContextKeys).toBeUndefined()
   const next = await chat.sendAndComplete(textMsg('After racing compaction'))
-  expect(next).toContain('Your SOUL.md was updated')
+  expect(next).toContain('Your name is Juno.')
   expect(next).toContain(SOUL_V2.trim())
   expect(next).toContain('Your MEMORY.md changed')
 })

@@ -1,4 +1,4 @@
-// Settings › OrcaVIP Account › Linked accounts: the Slack, GitHub and Linear people linked to the account,
+// Settings › Orca Account › Linked accounts: the Slack, GitHub and Linear people linked to the account,
 // several per service. Presentational; LinkedAccountsSettings feeds it the host's state.
 import { useMemo, useState, type ComponentType } from 'react'
 import { Loader2, Plus } from 'lucide-react'
@@ -15,7 +15,7 @@ import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsSubsectionHeader } from '@/components/settings/form-controls/SettingsFormControls'
 import { SETTINGS_GROUP_SCROLL_ROW_LIMIT } from '@/components/settings/section-layout/SettingsGroup'
-import { BOT_CONNECTORS } from '@/components/bots/bot-connectors'
+import { BOT_CONNECTORS } from '@/components/bots/connectors/bot-connectors'
 import {
   CONNECTOR_LINK_SOURCES,
   type ConnectorLink,

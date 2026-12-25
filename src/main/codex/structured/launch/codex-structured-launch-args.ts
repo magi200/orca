@@ -1,3 +1,5 @@
+import { CODEX_DISABLE_PLUGINS_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
+import { codexOrcaHooksOffArgs } from './codex-structured-orca-hooks-off'
 import { CODEX_PERMISSION_CONFIG_ROOTS } from '../../../../shared/agent-launch/permissions/agent-permission-args'
 import { parse as parseToml } from 'smol-toml'
 import { parseTomlKeyPath } from '../../configuration/toml/config-toml-key-path'
@@ -70,7 +72,7 @@ function isPermissionConfig(value: string): boolean {
   return CODEX_PERMISSION_CONFIG_ROOTS.some((root) => root === key)
 }
 
-/** Accept only root CLI options; OrcaVIP sets permissions on the thread RPC. */
+/** Accept only root CLI options; Orca sets permissions on the thread RPC. */
 export function codexStructuredLaunchArgs(tokens: readonly string[]): string[] {
   const args: string[] = []
   for (let index = 0; index < tokens.length; index += 1) {
@@ -111,10 +113,26 @@ export function codexStructuredLaunchArgs(tokens: readonly string[]): string[] {
   return args
 }
 
+/** Builds the app-server argv: hooks-off precedes user args so user hooks.state wins, while read-only disables plugins last so initialize cannot clone marketplaces before thread/start. */
+export function codexAppServerArgs(
+  prefixArgs: readonly string[],
+  codexHome: string,
+  userArgs: readonly string[],
+  readOnly: boolean
+): string[] {
+  return [
+    ...prefixArgs,
+    ...codexOrcaHooksOffArgs(codexHome),
+    ...userArgs,
+    ...(readOnly ? CODEX_DISABLE_PLUGINS_ARGS : []),
+    'app-server'
+  ]
+}
+
 /**
  * The MCP server names the user's own `-c`/`--config` overrides set (`mcp_servers.<name>.…`, or a
  * whole `mcp_servers={…}` table, which replaces the ones before it), applied in order as Codex
- * does. Codex loads them beside config.toml, so a server from OrcaVIP of the same name would merge
+ * does. Codex loads them beside config.toml, so a server from Orca of the same name would merge
  * into one of them.
  */
 export function codexArgsMcpServerNames(tokens: readonly string[]): string[] {

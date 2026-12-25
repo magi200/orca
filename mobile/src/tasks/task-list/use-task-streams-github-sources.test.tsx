@@ -22,6 +22,7 @@ import { useMobileTasksTaskListLoading } from './use-mobile-tasks-task-list-load
 import { useTaskStreams } from './use-task-streams'
 import { taskStreams } from './task-streams'
 import type { TasksTab } from './task-view'
+import { isRecord } from '../../../../src/shared/validation/record'
 
 vi.mock('react-native', () => ({
   StyleSheet: { create: <T,>(styles: T) => styles },
@@ -78,10 +79,6 @@ const PLAIN_SOURCES: GitHubRepoSources = {
   prs: { owner: 'bob', repo: 'plain' },
   originCandidate: { owner: 'bob', repo: 'plain' },
   upstreamCandidate: null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function makeClient(options: {
@@ -616,7 +613,7 @@ describe('useTaskStreams GitHub fork repo sources on For you (STA-32760)', () =>
       hasGitHubIssueSourceChoice({
         issues: { owner: 'org', repo: 'orca' },
         prs: { owner: 'org', repo: 'orca' },
-        originCandidate: { owner: 'Org', repo: 'OrcaVIP', host: 'github.com' },
+        originCandidate: { owner: 'Org', repo: 'Orca', host: 'github.com' },
         upstreamCandidate: { owner: 'org', repo: 'orca' }
       })
     ).toBe(false)

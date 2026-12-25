@@ -1,5 +1,5 @@
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
-import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
+import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 import { rebuildOrcadManagedTunnel } from './orcad-managed-tunnel'
 import { requireManagedOrcadEnvironment } from './orcad-managed-runtime-context'
 
@@ -28,6 +28,6 @@ export async function followLaunchedServerPort(
     await rebuildOrcadManagedTunnel(userDataPath, environmentId)
   } catch (error) {
     // Server already launched; if tunnel rebuild fails, the next connect can forward its bound port.
-    console.warn('[ssh] Could not forward to the relaunched managed OrcaVIP server:', error)
+    console.warn('[ssh] Could not forward to the relaunched managed Orca server:', error)
   }
 }

@@ -1,4 +1,4 @@
-// A read-only Claude session (a bot's look-around or tidy-up): every tool call is decided by OrcaVIP.
+// A read-only Claude session (a bot's look-around or tidy-up): every tool call is decided by Orca.
 import type { HookCallback, Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
 import {
   LOOK_AROUND_DISALLOWED_TOOLS,
@@ -36,8 +36,6 @@ function preToolUse(mode: ReadOnlySessionMode): HookCallback {
     }
   }
 }
-
-export const claudeReadOnlyPreToolUse: HookCallback = preToolUse('look-around')
 
 export type ClaudeReadOnlyOptions = Pick<
   ClaudeAgentSdkOptions,

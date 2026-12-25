@@ -14,7 +14,7 @@ export type SystemPackage = {
   installedVersion: string
   /** The version the upgrade command installs, from the package lists already on this host. */
   candidateVersion: string
-  /** What the user runs; the package manager needs root, so OrcaVIP can't run it. */
+  /** What the user runs; the package manager needs root, so Orca can't run it. */
   upgradeCommand: string
 }
 
@@ -95,10 +95,13 @@ export const SYSTEM_PACKAGE_MANAGERS: Record<'pacman' | 'apt' | 'dnf' | 'apk', M
         const heading = /^ {2}(\S+):$/.exec(line)
         if (heading) {
           version = cliVersion(heading[1])
-        } else if (version && /^ {4}[^\s@]/.test(line) && !line.includes('lib/apk/db/installed')) {
-          if (!candidateVersion || compareAppVersions(version, candidateVersion) > 0) {
-            candidateVersion = version
-          }
+        } else if (
+          version &&
+          /^ {4}[^\s@]/.test(line) &&
+          !line.includes('lib/apk/db/installed') &&
+          (!candidateVersion || compareAppVersions(version, candidateVersion) > 0)
+        ) {
+          candidateVersion = version
         }
       }
       return { candidateVersion }

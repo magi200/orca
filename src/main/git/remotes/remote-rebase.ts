@@ -78,7 +78,7 @@ async function gitPullRebaseFromBaseUnlocked(
         }
       }
       // Why: concurrent fetches can replace FETCH_HEAD and remote-tracking refs between fetch and rebase.
-      rebaseRef = `refs/orcavip/rebase/${randomUUID()}`
+      rebaseRef = `refs/orca/rebase/${randomUUID()}`
       const fetchArgs = [
         '--end-of-options',
         source.remoteName,

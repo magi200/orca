@@ -5,7 +5,6 @@ import {
 } from '@/lib/workspace-ports/server-port-forward-support'
 import { isLoopbackBrowserUrl } from '../../../../../shared/browser/navigation/loopback-browser-url'
 import {
-  isLoopbackHttpUrl,
   parseLoopbackUrlWithPort,
   type LocalhostWorktreeLabelRoute
 } from '../../../../../shared/workspace/ports/localhost-worktree-labels'
@@ -26,7 +25,7 @@ export type LocalhostLinkWorktree = {
   projectId?: string
 }
 
-// Why: a remote process's loopback URL names its own host; only that host's OrcaVIP browser reaches it,
+// Why: a remote process's loopback URL names its own host; only that host's Orca browser reaches it,
 // unless its SSH host or paired server forwards its ports here, where the system browser opens the forward.
 export function isRemoteLoopbackHttpLink(
   url: string | undefined,
@@ -42,7 +41,7 @@ export function isRemoteLoopbackHttpLink(
           sourceOwner.executionHostId
         ))) &&
     url !== undefined &&
-    isLoopbackHttpUrl(url)
+    isLoopbackBrowserUrl(url)
   )
 }
 

@@ -11,12 +11,10 @@ export type MobilePromptedAgentLaunch =
   | { kind: 'prompt-not-sent'; prompt: string; opens: LaunchedAgentOpens; warning?: string }
   /** Nothing started; `message` says why. */
   | { kind: 'not-started'; message: string }
-  /** Nothing started: the computer's OrcaVIP is too old to start an agent from a phone. */
+  /** Nothing started: the computer's Orca is too old to start an agent from a phone. */
   | { kind: 'host-update' }
   /** The agent may be running; do not launch again until the user has looked. */
   | { kind: 'unconfirmed'; message: string }
-
-export const AGENT_PROMPT_NOT_SENT_MESSAGE = "The agent started, but the prompt wasn't sent."
 
 // A chat's pane key is derived as a notification's is, so the session finds the tab the same way.
 export function launchedAgentOpens(result: AgentLaunchResult): LaunchedAgentOpens {

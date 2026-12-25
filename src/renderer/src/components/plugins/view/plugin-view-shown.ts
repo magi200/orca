@@ -1,4 +1,4 @@
-import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
+import { canShowRightSidebarForView } from '@/store/slices/right-sidebar/right-sidebar-visibility'
 import type { AppState } from '@/store/types'
 
 /** Why the panel is not on screen now, or null when it is the open right-sidebar tab. */
@@ -7,7 +7,7 @@ export function pluginPanelNotShownReason(
   tabKey: string
 ): string | null {
   if (!canShowRightSidebarForView(state.activeView) || !state.activeWorktreeId) {
-    return 'OrcaVIP is not showing a workspace'
+    return 'Orca is not showing a workspace'
   }
   if (!state.rightSidebarOpen) {
     return 'the right sidebar is closed'
