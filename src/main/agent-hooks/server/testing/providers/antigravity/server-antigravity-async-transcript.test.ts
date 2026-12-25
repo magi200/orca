@@ -547,7 +547,7 @@ it('drains queued per-pane Antigravity hooks without N*timeout growth when the f
 })
 
 it('replays spooled Antigravity hooks on AgentHookServer without sync fs calls on transcript_full.jsonl', async () => {
-  const endpointFile = server.buildPtyEnv().ORCA_AGENT_HOOK_ENDPOINT
+  const endpointFile = server.buildPtyEnv().ORCAVIP_AGENT_HOOK_ENDPOINT
   expect(endpointFile).toBeTruthy()
   const endpointDir = dirname(endpointFile!)
   server.stop()

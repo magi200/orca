@@ -10,7 +10,7 @@ import { ensurePersistedStructuredAgentSessionHostUnlessRefused } from '../../ag
 import { defineMethod, InvalidArgumentError, notShared, type RpcContext } from '../core'
 import { botNamed, namedOrCallerBot } from './bots-caller-bot'
 
-/** Whether the call does the owner's work: their Orca or terminal, or a chat or worker started for them. */
+/** Whether the call does the owner's work: their OrcaVIP or terminal, or a chat or worker started for them. */
 function callsForOwner(context: RpcContext, askingChatId: string | undefined): boolean {
   const { runtime } = context
   const bots = runtime.bots.list()
