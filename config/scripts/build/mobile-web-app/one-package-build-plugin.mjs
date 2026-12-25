@@ -1,4 +1,4 @@
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -68,15 +68,6 @@ const PACKAGE_BUILD_REDIRECTS = [
     to: 'react-native-svg/lib/module/elements.web.js'
   },
   {
-    // These subpaths resolve to the CommonJS build, which keeps all of sha2 (sha512 too); the esm one shakes.
-    from: '@noble/hashes/sha256',
-    to: '@noble/hashes/esm/sha256.js'
-  },
-  {
-    from: '@noble/hashes/utils',
-    to: '@noble/hashes/esm/utils.js'
-  },
-  {
     // react-native-web pins an older color parser than expo-router's; every importer takes expo-router's,
     // the one react-native ships to the phone app, so both parse a color alike.
     from: '@react-native/normalize-colors',
@@ -115,6 +106,21 @@ async function viaDependency(build, via, dependency) {
   return { resolveDir: dirname(path), own }
 }
 
+// These subpaths resolve to the CommonJS build, which keeps all of sha2 (sha512 too); the esm one shakes.
+// Files of mobile/'s own copy, so src/shared importers don't bring a second one from the root.
+function mobileHashModules() {
+  const folder = join(mobileDir, 'node_modules', '@noble', 'hashes', 'esm')
+  return new Map(
+    ['sha256', 'utils', 'hkdf'].map((name) => {
+      const file = join(folder, `${name}.js`)
+      if (!existsSync(file)) {
+        throw new Error(`${PACKAGE_BUILD_PLUGIN_NAME}: ${file} no longer exists`)
+      }
+      return [`@noble/hashes/${name}`, realpathSync(file)]
+    })
+  )
+}
+
 export const packageBuildPlugin = {
   name: PACKAGE_BUILD_PLUGIN_NAME,
   setup(build) {
@@ -128,13 +134,18 @@ export const packageBuildPlugin = {
           'react-native-reanimated/lib/module/createAnimatedComponent/AnimatedComponent.js'
         )
     }
+    const hashModules = mobileHashModules()
     const filter = new RegExp(
-      `^(?:${PACKAGE_BUILD_REDIRECTS.map(({ from }) => escapeRegExp(from)).join('|')})$`
+      `^(?:${[...hashModules.keys(), ...PACKAGE_BUILD_REDIRECTS.map(({ from }) => from)].map(escapeRegExp).join('|')})$`
     )
     build.onResolve({ filter }, async (args) => {
       // A redirect to its own specifier comes back through here; let esbuild resolve that one.
       if (args.pluginData?.[PACKAGE_BUILD_PLUGIN_NAME]) {
         return undefined
+      }
+      const hashModule = hashModules.get(args.path)
+      if (hashModule) {
+        return { path: hashModule, sideEffects: false }
       }
       const redirect = PACKAGE_BUILD_REDIRECTS.find(
         ({ from, importer }) => from === args.path && (!importer || importer.test(args.importer))
