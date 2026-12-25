@@ -23,7 +23,7 @@ export const tapEmulatorLabel: CommandHandler = async (ctx) => {
   await assertHostCapability(
     ctx,
     EMULATOR_AX_FRAME_TAP_CAPABILITY,
-    'The Orca running these emulators is too old for `emulator tap --label`. Nothing was sent; update Orca there and try again.'
+    'The OrcaVIP running these emulators is too old for `emulator tap --label`. Nothing was sent; update OrcaVIP there and try again.'
   )
   const target = await getEmulatorCommandTarget(flags, cwd, client)
   const tree = await client.call('emulator.ax', target)
@@ -41,7 +41,7 @@ export const waitForEmulatorLabel: CommandHandler = async (ctx) => {
   await assertHostCapability(
     ctx,
     EMULATOR_AX_FRAME_TAP_CAPABILITY,
-    'The Orca running these emulators is too old for `emulator wait`. Nothing was sent; update Orca there and try again.'
+    'The OrcaVIP running these emulators is too old for `emulator wait`. Nothing was sent; update OrcaVIP there and try again.'
   )
   const target = await getEmulatorCommandTarget(flags, cwd, client)
   const readTree = (readTimeoutMs: number) =>

@@ -20,7 +20,7 @@ import { loadBrowserAppBundle } from '../../methods/mobile-delivery/browser-app-
 import type { BundledMobileWebBundle } from '../../methods/mobile-delivery/bundled-mobile-web-bundle'
 import { MOBILE_WEB_APP_ICONS_BASE64 } from './mobile-web-app-icons'
 
-const APP_NAME = 'My Orca'
+const APP_NAME = 'OrcaVIP'
 const APP_BACKGROUND = '#0a0a0a'
 const APP_MANIFEST_PATH = `${MOBILE_WEB_BROWSER_PATH}/app.webmanifest`
 const ICON_PATHS = new Map([

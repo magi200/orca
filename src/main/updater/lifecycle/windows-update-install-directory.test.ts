@@ -9,8 +9,8 @@ const roots: string[] = []
 function installLayout(directory: string): string {
   mkdirSync(join(directory, 'locales'), { recursive: true })
   mkdirSync(join(directory, 'resources'), { recursive: true })
-  writeFileSync(join(directory, 'Orca.exe'), '')
-  writeFileSync(join(directory, 'Uninstall Orca.exe'), '')
+  writeFileSync(join(directory, 'OrcaVIP.exe'), '')
+  writeFileSync(join(directory, 'Uninstall OrcaVIP.exe'), '')
   return directory
 }
 
@@ -28,7 +28,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
     expect(
       resolveWindowsUpdateInstallDirectory(
         'win32',
-        join(installLayout(join(root, 'moved')), 'Orca.exe')
+        join(installLayout(join(root, 'moved')), 'OrcaVIP.exe')
       )
     ).toBe(join(root, 'moved'))
     // GetTempFileName does not zero-pad its hex counter, so $PLUGINSDIR can be nsk1D.tmp.
@@ -36,7 +36,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
       expect(
         resolveWindowsUpdateInstallDirectory(
           'win32',
-          join(installLayout(join(root, pluginsDirectory, 'old-install')), 'Orca.exe')
+          join(installLayout(join(root, pluginsDirectory, 'old-install')), 'OrcaVIP.exe')
         )
       ).toBeUndefined()
     }
@@ -51,7 +51,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
     ]) {
       const staged = installLayout(join(root, ...segments))
       expect(
-        resolveWindowsUpdateInstallDirectory('win32', join(staged, 'Orca.exe'), [])
+        resolveWindowsUpdateInstallDirectory('win32', join(staged, 'OrcaVIP.exe'), [])
       ).toBeUndefined()
     }
   })
