@@ -60,7 +60,7 @@ describe('a Lark group turn nobody @mentioned the assistant for (real service)',
     ['with a mention', 'quiet', 'Done'],
     ['in a direct chat', 'quiet', 'Done'],
     ['while the card is being posted', 'quiet', 'Done'],
-    ['while Orca is closed', 'quiet', 'Done'],
+    ['while OrcaVIP is closed', 'quiet', 'Done'],
     ['answered with other messages', 'unattributed', 'Done'],
     ['taken back by a Stop before it', 'stop_covered', 'Stopped']
   ])(
@@ -76,7 +76,7 @@ describe('a Lark group turn nobody @mentioned the assistant for (real service)',
       }
       t.step(1, 'Reading notes')
       await until(() => expect(t.cards()).toMatchObject([{ working: true }]))
-      if (when === 'while Orca is closed') {
+      if (when === 'while OrcaVIP is closed') {
         const filledAt = 1_800_000_900_000
         t.rows()[0]!.fill = { outcome: 'quiet', answerDeliveryId: 'om_1', filledAt }
         await w.restart([])
@@ -260,7 +260,7 @@ describe('a Lark group turn nobody @mentioned the assistant for (real service)',
     expect(t.cards()).toMatchObject([{ working: false, deleted: false }])
   })
 
-  it('keeps one card when a message joins the turn and Orca dates the turn anew', async () => {
+  it('keeps one card when a message joins the turn and OrcaVIP dates the turn anew', async () => {
     const { t } = await world()
     await t.send('om_1')
     t.start(1, ['om_1'])
@@ -317,7 +317,7 @@ describe('a Lark group turn nobody @mentioned the assistant for (real service)',
     await until(() => expect(t.cards()[1]?.working).toBe(false))
   })
 
-  it('stops the turn its card belongs to, and says a turn stopped in Orca before any card', async () => {
+  it('stops the turn its card belongs to, and says a turn stopped in OrcaVIP before any card', async () => {
     const { t, cancel } = await world()
     await t.send('om_1')
     t.start(1, ['om_1'])
@@ -336,7 +336,7 @@ describe('a Lark group turn nobody @mentioned the assistant for (real service)',
   })
 
   it.each(['before the card', 'during the post', 'after it'])(
-    'one card and the answer when Orca restarts %s',
+    'one card and the answer when OrcaVIP restarts %s',
     async (when) => {
       const { t, faults, restart } = await world()
       await t.send('om_1')
@@ -555,7 +555,7 @@ describe('a Lark group turn nobody @mentioned the assistant for (real service)',
     expect(t.cards()).toEqual([])
   })
 
-  it('shows a card for a message sent into a turn typed in Orca', async () => {
+  it('shows a card for a message sent into a turn typed in OrcaVIP', async () => {
     const { t } = await world()
     await t.send('om_1')
     t.start(1, [])

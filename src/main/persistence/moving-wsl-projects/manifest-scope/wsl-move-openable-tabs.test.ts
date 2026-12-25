@@ -34,7 +34,7 @@ const openTabs = (extra: Partial<Repo>, meta?: Partial<WorktreeMeta>) =>
     }).tabsByWorktree
   )
 
-it('keeps the tabs of a workspace Orca made outside the distro', () => {
+it('keeps the tabs of a workspace OrcaVIP made outside the distro', () => {
   expect(openTabs({}, { orcaCreatedAt: 1 })).toEqual([OUTSIDE])
 })
 

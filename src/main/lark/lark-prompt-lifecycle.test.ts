@@ -150,7 +150,7 @@ describe('Lark prompt lifecycle', () => {
     return { server, service, stateStore, fake }
   }
 
-  it('shows the words of a question only Orca can answer as they were written, one option per line', async () => {
+  it('shows the words of a question only OrcaVIP can answer as they were written, one option per line', async () => {
     const { server, fake } = await createHarness()
     fake.emit({
       kind: 'prompt',
@@ -174,10 +174,10 @@ describe('Lark prompt lifecycle', () => {
     expect(card.body.elements[0].content).toBe(
       '1\\. Which branch?\nmain\n\\- old\\_one\n\n2\\. Which \\*checks\\*?\n\\*\\*Lint\\*\\*\n@all\nplan'
     )
-    expect(card.body.elements[1].content).toBe('Answer in Orca to continue.')
+    expect(card.body.elements[1].content).toBe('Answer in OrcaVIP to continue.')
   })
 
-  it('posts prompts without an in-memory turn and masks Orca-raised prompts in groups', async () => {
+  it('posts prompts without an in-memory turn and masks OrcaVIP-raised prompts in groups', async () => {
     const { server, stateStore, fake } = await createHarness()
     const dmExternalId = larkConversationExternalId(APP_SCOUT, 'oc_dm_no_turn')
     stateStore.upsertThread({
@@ -254,7 +254,7 @@ describe('Lark prompt lifecycle', () => {
       ).toBe(true)
     )
 
-    // Group prompt raised in Orca is masked without leaking tool/summary/options.
+    // Group prompt raised in OrcaVIP is masked without leaking tool/summary/options.
     fake.emit({
       kind: 'prompt',
       conversation: { source: 'lark', externalId: groupExternalId },
@@ -275,7 +275,7 @@ describe('Lark prompt lifecycle', () => {
           (op) =>
             op.kind === 'reply' &&
             op.targetId === 'om_group_root_saved' &&
-            op.content?.includes('Needs attention in Orca.')
+            op.content?.includes('Needs attention in OrcaVIP.')
         )
       ).toBe(true)
     )
@@ -290,7 +290,7 @@ describe('Lark prompt lifecycle', () => {
     ).toHaveLength(1)
   })
 
-  it('greys out open cards when answered in Orca, superseded, turn-ended, or clicked while stale', async () => {
+  it('greys out open cards when answered in OrcaVIP, superseded, turn-ended, or clicked while stale', async () => {
     const { server, service, fake } = await createHarness()
     const externalId = larkConversationExternalId(APP_SCOUT, 'oc_dm_retire')
     const base = {
@@ -299,7 +299,7 @@ describe('Lark prompt lifecycle', () => {
       paneKey: 'pane:dm'
     }
 
-    // 1) Answered in Orca (approval with option label).
+    // 1) Answered in OrcaVIP (approval with option label).
     const approval: ConnectorPrompt = {
       promptId: 'prompt_orca_ans',
       kind: 'approval',
@@ -327,7 +327,7 @@ describe('Lark prompt lifecycle', () => {
     expect(approvalCard.body?.elements?.some((el: { tag?: string }) => el.tag === 'button')).toBe(
       false
     )
-    expect(approvalPatch.content).toContain('✓ **Allow** · Answered in Orca')
+    expect(approvalPatch.content).toContain('✓ **Allow** · Answered in OrcaVIP')
     expect(
       service.router.promptCards.find(`${APP_SCOUT}:${approvalOp.messageId}`) !== undefined
     ).toBe(false)
@@ -365,7 +365,7 @@ describe('Lark prompt lifecycle', () => {
     )!
     expect(JSON.parse(supPatch.content ?? '{}').header?.template).toBe('grey')
     expect(supPatch.content).toContain('This prompt is no longer pending.')
-    expect(supPatch.content).not.toContain('Answered in Orca')
+    expect(supPatch.content).not.toContain('Answered in OrcaVIP')
     expect(service.router.promptCards.find(`${APP_SCOUT}:${firstOp.messageId}`) !== undefined).toBe(
       false
     )
@@ -418,7 +418,7 @@ describe('Lark prompt lifecycle', () => {
     )!
     expect(JSON.parse(endPatch.content ?? '{}').header?.template).toBe('grey')
     expect(endPatch.content).toContain('This prompt is no longer pending.')
-    expect(endPatch.content).not.toContain('Answered in Orca')
+    expect(endPatch.content).not.toContain('Answered in OrcaVIP')
     expect(
       service.router.promptCards.find(`${APP_SCOUT}:${secondOp.messageId}`) !== undefined
     ).toBe(false)
@@ -497,7 +497,7 @@ describe('Lark prompt lifecycle', () => {
       service.router.promptCards.find(`${APP_SCOUT}:${staleOpenOp.messageId}`) !== undefined
     ).toBe(false)
   })
-  it('closes a card answered in Orca mid-post and refuses stale taps without reopening', async () => {
+  it('closes a card answered in OrcaVIP mid-post and refuses stale taps without reopening', async () => {
     const { server, fake } = await createHarness()
     const externalId = larkConversationExternalId(APP_SCOUT, 'oc_dm_race')
     const base = {

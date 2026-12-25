@@ -45,7 +45,7 @@ afterEach(() => {
 function transpileToCommonJs(source: string): string {
   const withoutImportMeta = source.replaceAll(
     'import.meta.url',
-    JSON.stringify(pathToFileURL('/orca-sentinel/plugins/orca-opencode-status.js').href)
+    JSON.stringify(pathToFileURL('/orca-sentinel/plugins/orcavip-opencode-status.js').href)
   )
   return ts.transpileModule(withoutImportMeta, {
     compilerOptions: {
@@ -100,7 +100,7 @@ function loadEmittedModule(
   options: { env: Record<string, string | undefined>; argv?: string[] }
 ): SentinelRuntime {
   const fsCalls = vi.fn((op: string, path: string) => {
-    throw new Error(`unexpected ${op}(${path}) outside Orca`)
+    throw new Error(`unexpected ${op}(${path}) outside OrcaVIP`)
   })
   const fsMock = {
     statSync: (path: string) => fsCalls('statSync', path),
@@ -108,13 +108,13 @@ function loadEmittedModule(
     existsSync: (path: string) => fsCalls('existsSync', path)
   }
   const fetchMock = vi.fn(async () => {
-    throw new Error('unexpected fetch outside Orca')
+    throw new Error('unexpected fetch outside OrcaVIP')
   })
   const setTimeoutMock = vi.fn(() => {
-    throw new Error('unexpected setTimeout outside Orca')
+    throw new Error('unexpected setTimeout outside OrcaVIP')
   })
   const setIntervalMock = vi.fn(() => {
-    throw new Error('unexpected setInterval outside Orca')
+    throw new Error('unexpected setInterval outside OrcaVIP')
   })
   const env: Record<string, string | undefined> = { ...options.env }
   const module: { exports: Record<string, unknown> } = { exports: {} }
@@ -135,7 +135,7 @@ function loadEmittedModule(
       platform: 'linux',
       cwd: () => '/tmp/worktree',
       kill: () => {
-        throw new Error('unexpected process.kill outside Orca')
+        throw new Error('unexpected process.kill outside OrcaVIP')
       }
     },
     fetch: fetchMock,
@@ -157,9 +157,9 @@ function loadEmittedModule(
 }
 
 const ENDPOINT_ONLY_ENV = {
-  ORCA_AGENT_HOOK_ENDPOINT: '/nonexistent/sentinel/endpoint.env',
-  ORCA_AGENT_HOOK_PORT: '4321',
-  ORCA_AGENT_HOOK_TOKEN: 'secret-token'
+  ORCAVIP_AGENT_HOOK_ENDPOINT: '/nonexistent/sentinel/endpoint.env',
+  ORCAVIP_AGENT_HOOK_PORT: '4321',
+  ORCAVIP_AGENT_HOOK_TOKEN: 'secret-token'
 }
 
 const MANAGED_DATA = '/managed'
@@ -182,12 +182,12 @@ function managedXdgEnv(
   }
 }
 
-describe('Amp plugin outside Orca', () => {
+describe('Amp plugin outside OrcaVIP', () => {
   it.each([undefined, ''])(
-    'registers zero handlers and never allows tool.call when ORCA_PANE_KEY is %j',
+    'registers zero handlers and never allows tool.call when ORCAVIP_PANE_KEY is %j',
     (paneKey) => {
       const runtime = loadEmittedModule(getAmpPluginSource(), {
-        env: { ...ENDPOINT_ONLY_ENV, ...(paneKey !== undefined ? { ORCA_PANE_KEY: paneKey } : {}) }
+        env: { ...ENDPOINT_ONLY_ENV, ...(paneKey !== undefined ? { ORCAVIP_PANE_KEY: paneKey } : {}) }
       })
       const on = vi.fn()
       const factory = requireCallable(runtime.exports.default, 'amp default export')
@@ -201,17 +201,17 @@ describe('Amp plugin outside Orca', () => {
   )
 })
 
-describe('Pi / OMP / Prime Agent extensions outside Orca', () => {
+describe('Pi / OMP / Prime Agent extensions outside OrcaVIP', () => {
   it.each(['pi', 'omp', 'prime-agent'] as const)(
-    '%s agent-status registers nothing and leaves owner state untouched without ORCA_PANE_KEY',
+    '%s agent-status registers nothing and leaves owner state untouched without ORCAVIP_PANE_KEY',
     (kind) => {
       vi.useFakeTimers()
       for (const paneKey of [undefined, '']) {
         const harness = createAgentStatusExtensionHarness({
           kind,
           env: {
-            ORCA_PANE_KEY: paneKey,
-            ORCA_AGENT_HOOK_ENDPOINT: '/nonexistent/sentinel/endpoint.env',
+            ORCAVIP_PANE_KEY: paneKey,
+            ORCAVIP_AGENT_HOOK_ENDPOINT: '/nonexistent/sentinel/endpoint.env',
             ORCA_PI_STATUS_OWNED: '9999',
             ORCA_PRIME_AGENT_STATUS_OWNED: '9999',
             ORCA_OMP_PREFILL: 'draft prompt'
@@ -236,9 +236,9 @@ describe('Pi / OMP / Prime Agent extensions outside Orca', () => {
     const harness = createAgentStatusExtensionHarness({
       kind: 'pi',
       env: {
-        ORCA_PANE_KEY: undefined,
+        ORCAVIP_PANE_KEY: undefined,
         ORCA_STRUCTURED_SESSION: '1',
-        ORCA_AGENT_HOOK_ENDPOINT: '/nonexistent/sentinel/endpoint.env'
+        ORCAVIP_AGENT_HOOK_ENDPOINT: '/nonexistent/sentinel/endpoint.env'
       }
     })
 
@@ -262,10 +262,10 @@ describe('Pi / OMP / Prime Agent extensions outside Orca', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('does not admit bare-shell OMP under ORCA_STRUCTURED_SESSION without ORCA_PANE_KEY', () => {
+  it('does not admit bare-shell OMP under ORCA_STRUCTURED_SESSION without ORCAVIP_PANE_KEY', () => {
     const harness = createAgentStatusExtensionHarness({
       kind: 'pi',
-      env: { ORCA_PANE_KEY: undefined, ORCA_STRUCTURED_SESSION: '1' },
+      env: { ORCAVIP_PANE_KEY: undefined, ORCA_STRUCTURED_SESSION: '1' },
       argv: ['node', '/usr/local/bin/omp']
     })
 
@@ -274,7 +274,7 @@ describe('Pi / OMP / Prime Agent extensions outside Orca', () => {
   })
 
   it.each(['pi', 'omp'] as const)(
-    '%s standalone prefill registers nothing outside Orca',
+    '%s standalone prefill registers nothing outside OrcaVIP',
     (kind) => {
       const runtime = loadEmittedModule(getPiPrefillExtensionSource(kind), {
         env: { ORCA_PI_PREFILL: 'hello', ORCA_OMP_PREFILL: 'hello' }
@@ -289,13 +289,13 @@ describe('Pi / OMP / Prime Agent extensions outside Orca', () => {
   )
 })
 
-describe('OpenCode / OpenCode 2 / MiMo plugins outside Orca', () => {
+describe('OpenCode / OpenCode 2 / MiMo plugins outside OrcaVIP', () => {
   it.each([
     ['opencode', getOpenCodePluginSource()],
     ['opencode2', getOpenCode2PluginSource()],
     ['mimo', getOpenCodeFamilyPluginSource('/hook/mimo-code', { emitSessionStart: false })]
   ])(
-    '%s v1 and v2 entrypoints register nothing without ORCA_PANE_KEY or managed XDG',
+    '%s v1 and v2 entrypoints register nothing without ORCAVIP_PANE_KEY or managed XDG',
     async (_name, source) => {
       for (const apiMode of ['v1', 'v2'] as const) {
         const runtime = loadEmittedModule(source, {
@@ -343,7 +343,7 @@ describe('OpenCode / OpenCode 2 / MiMo plugins outside Orca', () => {
     }
   )
 
-  it('gates derived legacy OpenCode attach TUI outside Orca', async () => {
+  it('gates derived legacy OpenCode attach TUI outside OrcaVIP', async () => {
     const dir = createTempFixtureDir('orca-opencode-tui-')
     const pluginsDir = join(dir, 'plugins')
     writeOpenCodeTuiPlugin(pluginsDir, ORCA_OPENCODE_PLUGIN_FILE, getOpenCodePluginSource())
@@ -421,7 +421,7 @@ describe('OpenCode / OpenCode 2 / MiMo plugins outside Orca', () => {
         env: managedXdgEnv({
           ...ENDPOINT_ONLY_ENV,
           ORCA_OPENCODE_AGENT: 'opencode2',
-          ...(paneKey !== undefined ? { ORCA_PANE_KEY: paneKey } : {})
+          ...(paneKey !== undefined ? { ORCAVIP_PANE_KEY: paneKey } : {})
         }),
         argv: ['opencode', 'serve']
       })
