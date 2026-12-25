@@ -1,5 +1,5 @@
 // What happens around a phone opened by sign-in: the person is told of it once, and once it is removed
-// here, or listed by Orca Cloud as ended, it may no longer open this computer.
+// here, or listed by OrcaVIP Cloud as ended, it may no longer open this computer.
 import { MAX_REMOVED_SESSIONS } from '../../shared/connector-computer-contract'
 import type { AccountPhone } from '../runtime/rpc/server/pairing/device-entry'
 import type { AccountPhonesStore } from './account-phones-store'
@@ -8,7 +8,7 @@ import type { AccountPhonesStore } from './account-phones-store'
 const REPORT_AGAIN_MS = 60_000
 
 export class SignedInPhones {
-  // As Orca Cloud last listed them; the ones removed here are in the store.
+  // As OrcaVIP Cloud last listed them; the ones removed here are in the store.
   private listed: readonly string[] = []
   // When each phone was last reported, on the clock that doesn't step.
   private readonly reportedAt = new Map<string, number>()
@@ -57,7 +57,7 @@ export class SignedInPhones {
     }
   }
 
-  /** Cuts a phone off here at once and for good, then signs it out of Orca. False while the sign-in
+  /** Cuts a phone off here at once and for good, then signs it out of OrcaVIP. False while the sign-in
    *  service has not taken that yet: each register asks again. */
   async remove(phone: AccountPhone): Promise<boolean> {
     const { store } = this.deps
