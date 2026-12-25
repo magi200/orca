@@ -45,6 +45,7 @@ type PairedDeviceContext = Pick<
   RpcDispatchStreamingOptions,
   | 'updateClientCapabilities'
   | 'deviceSelf'
+  | 'manualUpdateOnly'
   | 'renewPhonePass'
   | 'mobileRelayHosts'
   | 'peerDesktops'
@@ -99,6 +100,7 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcBotShareDevices {
               ...this.desktopAccountSelf(device, authenticatedSocket.connectionId)
             }
           : undefined,
+      manualUpdateOnly: this.webLoginServers.manualUpdateOnly(device),
       renewPhonePass: authenticatedSocket
         ? (token) => this.accountPhones.renew(device.accountPhone, token)
         : undefined,
