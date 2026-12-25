@@ -62,20 +62,3 @@ export const serverNotAnswering = defineFixture({
   },
   render: () => <WslHostRow {...props} />
 })
-
-/** OrcaVIP can't tell whether an earlier server stopped (#80537): the row offers to set its files aside. */
-export const leftoverServerFiles = defineFixture({
-  width: 720,
-  render: () => (
-    <WslHostRow
-      {...props}
-      status={{
-        ...props.status,
-        state: 'failed',
-        detail:
-          'OrcaVIP’s server did not start because OrcaVIP could not prove that no earlier server still owns the server data folder (this server version, probe UNKNOWN) (launch check U:UNKNOWN). Nothing was started or changed.',
-        leftoverServerFiles: true
-      }}
-    />
-  )
-})

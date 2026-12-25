@@ -478,7 +478,7 @@ function requireExactMembership(rows: SqlRow[], membership: CellAdmissionMembers
 
 function membershipEntries(
   membership: CellAdmissionMembership
-): [CellAdmissionState, string[]][] {
+): Array<[CellAdmissionState, string[]]> {
   return [
     ['existing-only', membership.existingOnly],
     ['migration-only', membership.migrationOnly],

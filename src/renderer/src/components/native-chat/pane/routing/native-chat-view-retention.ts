@@ -1,3 +1,5 @@
+import { useCallback, useSyncExternalStore } from 'react'
+
 // Why: a hidden chat view holds its transcript DOM, fibers and editor; keeping visited ones grows memory with use.
 // A hidden chat's view state is kept per tab instead, so it remounts as the reader left it.
 export const RETAINED_HIDDEN_CHAT_VIEWS = 0
@@ -86,3 +88,12 @@ class ChatViewRetention {
 }
 
 export const chatViewRetention = new ChatViewRetention()
+
+/** This layer's retained tabs as a stable key; only a change to one of its own tabs wakes it. */
+export function useRetainedChatViewKey(ownedTabIds: ReadonlySet<string>): string {
+  const subscribe = useCallback(
+    (listener: () => void) => chatViewRetention.subscribe(ownedTabIds, listener),
+    [ownedTabIds]
+  )
+  return useSyncExternalStore(subscribe, () => chatViewRetention.retainedAmong(ownedTabIds))
+}

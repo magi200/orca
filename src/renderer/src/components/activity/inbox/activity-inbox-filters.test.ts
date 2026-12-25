@@ -271,6 +271,9 @@ describe('filterActivityInboxEntries', () => {
     const goneAccess = makeAccessEntry({ gone: true })
     expect(unreadsOnly([goneItem, goneUnread, goneAccess])).toEqual([])
     expect(unreadsOnly([goneItem, goneUnread], new Set(['item:gone']))).toEqual(['item:gone'])
+    // A read outcome kept this visit stays too.
+    const readOutcome = makeAgentEntry({ state: 'done', read: true })
+    expect(unreadsOnly([readOutcome], new Set([readOutcome.key]))).toEqual([readOutcome.key])
   })
 
   it('lists everything with Unreads off', () => {
@@ -305,12 +308,10 @@ describe('keptListedOnOpen', () => {
     ])
   })
 
-  it('drops an opened outcome once read and keeps a live ask only while it needs attention', () => {
-    const kept = new Set(keptListedOnOpen(makeAgentEntry()))
-    expect(unreadsOnly([makeAgentEntry({ read: true })], kept)).toEqual([])
+  it('keeps an opened agent listed, and no access request', () => {
     const agent = makeAgentEntry({ state: 'waiting', ask: true, todo: true, read: true })
-    expect(unreadsOnly([agent], new Set(keptListedOnOpen(agent)))).toEqual([agent.key])
-    expect(shownOnceGone(agent)).toEqual([])
+    expect(keptListedOnOpen(agent)).toEqual([agent.key])
+    expect(shownOnceGone(agent)).toEqual([agent.key])
     expect(keptListedOnOpen(makeAccessEntry())).toEqual([])
   })
 })

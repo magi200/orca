@@ -28,7 +28,6 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { detectRepoLocalMetadata } from '../../repository-icons/repo-icon-autodetect'
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
@@ -137,7 +136,7 @@ export function registerRepoCloneHandlers(
               } catch (err) {
                 await cleanupClaimedCloneTarget(resolvedClonePath, claimedTarget)
                 throwIfSignalAborted(pendingController.signal)
-                const message = errorMessage(err)
+                const message = err instanceof Error ? err.message : String(err)
                 throw new Error(`Clone failed: ${message}`)
               }
             } finally {

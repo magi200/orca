@@ -8,7 +8,7 @@ const readTimeout = () => new Error(POSTGRES_READ_TIMEOUT_MESSAGE)
 
 class FakePoolClient extends EventEmitter {
   readonly statements: string[] = []
-  readonly released: (Error | boolean | undefined)[] = []
+  readonly released: Array<Error | boolean | undefined> = []
 
   constructor(private readonly timesOut: (sql: string) => boolean) {
     super()

@@ -22,7 +22,6 @@ import type {
   CookiePriority
 } from './storage/cookie-store-contracts'
 import type { SourcePartitionRead } from './sources/browser-cookie-source-partition'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type ImportedCookieFields = {
   url: string
@@ -158,7 +157,7 @@ function isFatalCookieStoreError(err: unknown): boolean {
   if (err instanceof CookieSessionFatalError) {
     return true
   }
-  const message = errorMessage(err)
+  const message = err instanceof Error ? err.message : String(err)
   return /debugger is not attached|target closed|webcontents.*destroyed/i.test(message)
 }
 

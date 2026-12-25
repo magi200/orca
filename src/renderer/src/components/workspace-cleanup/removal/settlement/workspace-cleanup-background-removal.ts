@@ -13,7 +13,6 @@ import type {
 } from '@/store/slices/workspace-cleanup/workspace-cleanup-removal'
 import { translate } from '@/i18n/i18n'
 import { getWorkspaceCleanupCandidateHostId } from '../../../../../../shared/workspace-cleanup/workspace-cleanup-host-identity'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import {
   createCleanupPathLengthOrder,
   getSkippedAncestorMessage,
@@ -22,8 +21,6 @@ import {
 } from './workspace-cleanup-ancestor-skips'
 import { createPostBatchLateSettlementReporter } from './workspace-cleanup-post-batch-late-settlement'
 import {
-  appendRemovedRows,
-  type RemovedRows,
   createWorkspaceCleanupErrorFailure,
   getWorkspaceCleanupTimeoutFailure,
   trackWorkspaceCleanupLateSettlement,
@@ -99,7 +96,8 @@ export function startWorkspaceCleanupBackgroundRemoval({
     return
   }
 
-  const removed: RemovedRows = { removedIds: [], removedIdentities: [] }
+  const removedIds: string[] = []
+  const removedIdentities: string[] = []
   const failures: WorkspaceCleanupFailure[] = []
   const keptReplacementFolders: WorkspaceCleanupKeptReplacementFolder[] = []
   const preservedBranches: NonNullable<WorkspaceCleanupRemoveResult['preservedBranches']> = []
@@ -115,7 +113,7 @@ export function startWorkspaceCleanupBackgroundRemoval({
     onProgress({
       totalCount: candidates.length,
       processedCount,
-      removedCount: removed.removedIds.length,
+      removedCount: removedIds.length,
       failedCount: failures.length
     })
   }
@@ -235,7 +233,8 @@ export function startWorkspaceCleanupBackgroundRemoval({
                 removeArrayEntry(failures, timeoutFailure)
                 pendingSettlementFailures.delete(timeoutFailure)
                 provisionallyBlocked.delete(candidate)
-                appendRemovedRows(removed, lateResult)
+                removedIds.push(...lateResult.removedIds)
+                removedIdentities.push(...(lateResult.removedIdentities ?? []))
                 keptReplacementFolders.push(...(lateResult.keptReplacementFolders ?? []))
                 preservedBranches.push(...(lateResult.preservedBranches ?? []))
                 reportFailures(lateResult.failures)
@@ -253,7 +252,8 @@ export function startWorkspaceCleanupBackgroundRemoval({
             continue
           }
           const result = outcome.result
-          appendRemovedRows(removed, result)
+          removedIds.push(...result.removedIds)
+          removedIdentities.push(...(result.removedIdentities ?? []))
           keptReplacementFolders.push(...(result.keptReplacementFolders ?? []))
           preservedBranches.push(...(result.preservedBranches ?? []))
           reportFailures(result.failures)
@@ -293,7 +293,8 @@ export function startWorkspaceCleanupBackgroundRemoval({
     )
     blockerIndex.clear()
     const result: WorkspaceCleanupRemoveResult = {
-      ...removed,
+      removedIds,
+      removedIdentities,
       failures,
       ...(keptReplacementFolders.length > 0 ? { keptReplacementFolders } : {}),
       ...(preservedBranches.length > 0 ? { preservedBranches } : {})
@@ -315,7 +316,7 @@ export function startWorkspaceCleanupBackgroundRemoval({
         'Workspace cleanup failed'
       ),
       {
-        description: errorMessage(error)
+        description: error instanceof Error ? error.message : String(error)
       }
     )
   })

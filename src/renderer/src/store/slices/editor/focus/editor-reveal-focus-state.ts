@@ -1,9 +1,9 @@
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { EditorSlice } from '../types/editor-slice'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export function createEditorRevealFocusState(
-  set: AppStoreSet,
-  _get: AppStoreGet
+  set: EditorSet,
+  _get: EditorGet
 ): Pick<
   EditorSlice,
   | 'pendingEditorReveal'

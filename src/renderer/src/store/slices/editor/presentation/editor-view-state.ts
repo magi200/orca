@@ -1,3 +1,5 @@
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
+
 import type { EditorViewMode, MarkdownViewMode } from '../types/open-file'
 import type { MarkdownDefaultViewMode } from '../../../../../../shared/editor/markdown/markdown-default-view-mode'
 import { markdownViewModesForNewDefault } from '../markdown/markdown-default-view-mode-action'
@@ -6,7 +8,6 @@ import {
   clampCombinedDiffFileTreeWidth,
   COMBINED_DIFF_FILE_TREE_DEFAULT_WIDTH
 } from '../../../../../../shared/source-control/diff/combined-diff-file-tree-width'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export type EditorViewState = {
   markdownViewMode: Record<string, MarkdownViewMode>
@@ -26,7 +27,7 @@ export type EditorViewState = {
   setCombinedDiffFileTreeWidth: (width: number) => void
 }
 
-export function createEditorViewState(set: AppStoreSet, get: AppStoreGet): EditorViewState {
+export function createEditorViewState(set: EditorSet, get: EditorGet): EditorViewState {
   return {
     markdownViewMode: {},
     setMarkdownViewMode: (fileId, mode) =>

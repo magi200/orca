@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithApplyTrackedPtyTitle } from './terminal-title-observation'
+import { OrcaRuntimeWithCreateTerminalSideEffectCommandCodeDetector } from './terminal-derived-agent-facts'
 import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
 import { getDisplayPromptLifecycle } from '../../workspaces/process-listing/runtime-worktree-status-projection'
 import { findLastCompleteOscTitleRange } from './terminal-osc-title-range'
@@ -18,7 +18,7 @@ import {
   takeEndpointLossesForAttach
 } from './provider-sequence-reconciliation'
 
-export abstract class OrcaRuntimeWithRecordAgentPromptLifecycleState extends OrcaRuntimeWithApplyTrackedPtyTitle {
+export abstract class OrcaRuntimeWithRecordAgentPromptLifecycleState extends OrcaRuntimeWithCreateTerminalSideEffectCommandCodeDetector {
   private readonly ptyLifecycleCancellation = new Map<string, AbortController>()
   private readonly publishedOutputRings = new TerminalPublishedOutputRings()
 
@@ -112,7 +112,7 @@ export abstract class OrcaRuntimeWithRecordAgentPromptLifecycleState extends Orc
 
   protected advancePtyLifecycleGeneration(ptyId: string): void {
     this.ptyLifecycleGenerationById.set(ptyId, this.nextPtyLifecycleGeneration++)
-    this.providerBuffers.dropModeScan(ptyId)
+    this.providerModeSnapshotScansByPtyId.delete(ptyId)
     const cancellation = this.ptyLifecycleCancellation.get(ptyId)
     this.ptyLifecycleCancellation.delete(ptyId)
     cancellation?.abort()
@@ -129,13 +129,10 @@ export abstract class OrcaRuntimeWithRecordAgentPromptLifecycleState extends Orc
     const pty = this.ptysById.get(ptyId)
     if (pty) {
       pty.outputObservedSince = null
-      // Foreground reads judged the previous process.
-      pty.screenIdleRefusals = 0
-      pty.screenIdleUnnamed = false
     }
     // Why: a provider response belongs to the process generation that issued
     // it; a respawn must neither reuse its frame nor join its in-flight call.
-    this.providerBuffers.dropAcquisitions(ptyId)
+    this.providerBufferAcquisitionsByPtyId.delete(ptyId)
     this.forgetProviderVisibleState(ptyId)
     // A phone that saw the previous process gets a fresh snapshot, never a resume across the respawn.
     this.resetPublishedTerminalOutputCoverage(ptyId)
@@ -220,14 +217,15 @@ export abstract class OrcaRuntimeWithRecordAgentPromptLifecycleState extends Orc
       }
       this.providerModeTrackersByPtyId.delete(ptyId)
       this.wslDistroByPtyId.delete(ptyId)
-      this.terminalCwds.forgetReported(ptyId)
+      this.terminalCwdByPtyId.delete(ptyId)
+      this.terminalFileUriHostnameByPtyId.delete(ptyId)
       const pty = this.ptysById.get(ptyId)
       if (pty) {
         this.terminalIdentity.setPtyWslDistro(pty, null)
       }
       if (replacesExistingRuntimeGeneration && postSpawnSequence === 0) {
         // The replaced process's live facet says nothing about its successor.
-        this.agentStatusPublisher.clearLiveFacet(ptyId)
+        this.clearLiveProgramStatusFacet(ptyId)
         this.resetTrackedTerminalStateForProviderGeneration(ptyId)
       }
     }

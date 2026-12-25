@@ -1,5 +1,4 @@
 import { GITHUB_BODY_MEDIA_TYPE, githubBodyImageUrls } from '../attachments/body-image-urls'
-import { hiddenCommentFields } from '../comments/hidden-comment-fields'
 import type {
   GitHubIssueTimelineItem,
   PRComment
@@ -100,8 +99,7 @@ export async function getIssueDetailsViaGraphQL(
             createdAt: comment.createdAt ?? '',
             url: comment.url ?? '',
             isBot: comment.author?.__typename === 'Bot',
-            ...(comment.viewerDidAuthor === true ? { viewerDidAuthor: true } : {}),
-            ...hiddenCommentFields(comment)
+            ...(comment.viewerDidAuthor === true ? { viewerDidAuthor: true } : {})
           }))
       )
     const { comments, add } = collectIssueComments(fresh)

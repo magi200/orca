@@ -8,7 +8,6 @@ import { WSL_HOST_ADD_REFUSAL_COPY } from '../../../../../../shared/remote-runti
 export async function addWslHostDistro(args: {
   distro: string
   startIfStopped: boolean
-  setAsideLeftovers?: boolean
 }): Promise<WslHostAddResult> {
   const api = window.api.runtimeEnvironments?.wslHosts
   if (!api) {

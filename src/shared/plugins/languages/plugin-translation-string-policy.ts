@@ -1,8 +1,6 @@
-import { isPlainRecord } from '../../validation/plain-record'
-
-/** Absolute cap for any one translation, including keys this OrcaVIP has no English text for. */
+/** Absolute cap for any one translation, including keys this Orca has no English text for. */
 export const PLUGIN_TRANSLATION_MAX_CHARACTERS = 8192
-// Why relative: a pack speaks with OrcaVIP's voice, so it must not turn "Retry" into a paragraph of instructions.
+// Why relative: a pack speaks with Orca's voice, so it must not turn "Retry" into a paragraph of instructions.
 const SOURCE_LENGTH_FLOOR = 64
 const SOURCE_LENGTH_MULTIPLIER = 4
 const PLURAL_SUFFIX_RE = /_(?:zero|one|two|few|many|other)$/
@@ -11,6 +9,10 @@ const BIDI_CONTROL_RE = /\p{Bidi_Control}/u
 
 /** English text a pack entry translates; plural forms English lacks map to its `_other` form. */
 export type EnglishSourceLookup = (path: string) => string | undefined
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 export function englishSourceLookup(english: Record<string, unknown>): EnglishSourceLookup {
   const entries = new Map<string, string>()
@@ -21,7 +23,7 @@ export function englishSourceLookup(english: Record<string, unknown>): EnglishSo
       const path = prefix ? `${prefix}.${key}` : key
       if (typeof value === 'string') {
         entries.set(path, value)
-      } else if (isPlainRecord(value)) {
+      } else if (isRecord(value)) {
         stack.push([value, path])
       }
     }

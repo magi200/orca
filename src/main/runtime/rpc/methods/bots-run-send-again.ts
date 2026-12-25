@@ -1,4 +1,4 @@
-// `bots.sendRunAgain`: the owner's Send again on a run that couldn't start. OrcaVIP sends the text its
+// `bots.sendRunAgain`: the owner's Send again on a run that couldn't start. Orca sends the text its
 // card kept, with the same run, to the chat the card is in, once ever: the first attempt spends the run
 // in the orchestration database before it sends, and any later one, from any client or after a
 // restart, is refused.
@@ -7,7 +7,6 @@ import type { AgentJournalItemBody } from '../../../../shared/agent-session/jour
 import type { AgentJournalAutomationRunNotStartedItem } from '../../../../shared/agent-journal-orca-card-items'
 import { readAutomationRunMessage } from '../../../../shared/automations/automation-run-message'
 import { runKeyedSerializedOperation } from '../../../../shared/concurrency/keyed-serialized-operations'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { requireStructuredHost, runtimeBotChats } from '../../../bots/bot-chat-session'
 import type { BotRunFields } from '../../../bots/bot-run-message-body'
@@ -102,7 +101,7 @@ export const BOT_RUN_SEND_AGAIN_METHOD = defineMethod({
   handler: async ({ botId, sessionId, runId }, context) => {
     const { runtime } = context
     runtime.bots.assertEnabled()
-    ownerOnly(context, 'Only your owner sends a run again, in OrcaVIP.')
+    ownerOnly(context, 'Only your owner sends a run again, in Orca.')
     const bot = runtime.bots.list().find((entry) => entry.id === botId)
     if (!bot) {
       throw new InvalidArgumentError('bot_not_found')
@@ -119,7 +118,7 @@ export const BOT_RUN_SEND_AGAIN_METHOD = defineMethod({
                 .sessionId
             }
           } catch (error) {
-            throw new InvalidArgumentError(errorMessage(error))
+            throw new InvalidArgumentError(error instanceof Error ? error.message : String(error))
           }
         }
       },

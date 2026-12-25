@@ -1,4 +1,4 @@
-// Each host account's Discord links and servers as OrcaVIP Cloud reports them, read on demand and
+// Each host account's Discord links and servers as Orca Cloud reports them, read on demand and
 // shared by every Discord surface for that host (createConnectorHostState).
 import { useEffect, useState } from 'react'
 import {
@@ -12,6 +12,7 @@ import { botsExpect } from './bot-catalog-snapshot'
 import { botDiscordCalls } from './bot-connector-host-calls'
 import { connectorReturnUrl } from './browser-return-watch'
 import {
+  type AwaitConnectorOptions,
   type ConnectorAwait,
   type ConnectorWait,
   createConnectorHostState
@@ -27,6 +28,8 @@ export type BotDiscordView =
 
 export type DiscordAwait = ConnectorAwait
 export type DiscordWait = ConnectorWait
+export type AwaitDiscordOptions = AwaitConnectorOptions
+
 let lastCallbackOriginUrl: string | null = null
 
 /** Extracts the connector callback URL from a Discord authorize URL so browser returns refresh faster. */
@@ -70,7 +73,7 @@ const discord = createConnectorHostState<BotDiscordView>({
   loading: { status: 'loading' },
   ask: askDiscord,
   connector: 'discord',
-  // Done once linked, with OrcaVIP in every server a bot answers in.
+  // Done once linked, with Orca in every server a bot answers in.
   setupOf: (view, hostId) => {
     if (view.status !== 'ready') {
       return view.status === 'off' ? 'done' : 'unfinished'

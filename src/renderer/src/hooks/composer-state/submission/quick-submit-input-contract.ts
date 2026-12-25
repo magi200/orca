@@ -12,7 +12,6 @@ export type QuickSubmitPreparationInput = Pick<
   | 'loadHookCheckForRepo'
   | 'name'
   | 'note'
-  | 'parentBranchPrefill'
   | 'prepareQuickSubmitSource'
   | 'repoId'
   | 'resolvedSetupDecision'

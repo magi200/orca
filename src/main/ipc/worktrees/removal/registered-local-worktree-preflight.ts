@@ -21,9 +21,7 @@ import {
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
 import {
   assertRegisteredLocalWorktreePreflight,
-  readRegisteredWorktreeForRemoval,
-  readIgnoredWorktreeLinks,
-  untrackedWorktreeLinks
+  readRegisteredWorktreeForRemoval
 } from './registered-worktree-removal-reads'
 import { findExistingWorktreeSymlinkPaths } from '../../../git/worktrees/content-paths/worktree-symlink-detection'
 import { nativeWindowsMarkerMissing } from '../../../git/worktrees/removal/windows-worktree-removal'
@@ -36,15 +34,15 @@ import {
 } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import { hasLinkedWorktreeSubmoduleStore } from '../../../git/worktrees/removal/prunable-worktree-registration-removal'
 import { assertGitCanRemoveMarker } from '../../../workspaces/removal/symlinked-git-marker'
-import { removeWorktreeLinkedPaths } from '../../../workspaces/linked-paths/worktree-symlinks'
+import { removeWorktreeLinkedPaths } from '../linked-paths/worktree-symlinks'
 import { CLIENT_REMOVAL_HOME } from '../../../workspaces/removal/worktree-removal-home-guard'
 import {
   assertNoNestedRegisteredWorktree,
   findRegisteredDeletableWorktree
 } from '../../../workspaces/removal/worktree-removal-safety'
-import { formatWorktreeRemovalError } from '../../../workspaces/paths/worktree-logic'
+import { formatWorktreeRemovalError } from '../paths/worktree-logic'
 import { staleExistingWorktreeGuidance } from '../../../workspaces/removal/local-worktree-removal-recovery'
-import { isAlreadyRemovedWorktreePath } from '../../../workspaces/removal/worktree-removal-filesystem'
+import { isAlreadyRemovedWorktreePath } from './worktree-removal-filesystem'
 
 export function assertPreflightUnlocked(
   row: GitWorktreeInfo,
@@ -203,11 +201,10 @@ export async function prepareRegisteredLocalWorktreeRemoval(args: {
   const guard = reads.guard()
   // After the archive hook had its chance to restore the gitdir file, before any teardown.
   assertGitCanRemoveMarker(canonicalWorktreePath, guard.gitdir)
+  const ignoredLinkedPaths = force
+    ? []
+    : await findExistingWorktreeSymlinkPaths(canonicalWorktreePath, linkedPaths, localOptions)
   const markerMissing = await nativeWindowsMarkerMissing(canonicalWorktreePath, localOptions)
-  const ignoredLinkedPaths =
-    force || markerMissing || guard.markerOptions.forbidAnyMarker
-      ? []
-      : await readIgnoredWorktreeLinks(repo, canonicalWorktreePath, linkedPaths, localOptions)
   const preflight = (markerOptions = guard.markerOptions, forcedCheck?: () => void) =>
     assertRegisteredLocalWorktreePreflight(
       repo.path,
@@ -266,11 +263,10 @@ export async function prepareRegisteredLocalWorktreeRemoval(args: {
     removeLinkedPaths: () =>
       removeVerifiedWorktreeLinkedPaths(
         canonicalWorktreePath,
-        force ? linkedPaths : ignoredLinkedPaths,
+        linkedPaths,
         guard,
         markerMissing,
-        localOptions,
-        force ? undefined : repo
+        localOptions
       )
   }
 }
@@ -281,8 +277,7 @@ export async function removeVerifiedWorktreeLinkedPaths(
   linkedPaths: readonly string[],
   guard: AcceptedCheckoutGuard,
   markerMissing: boolean,
-  localOptions: LocalProjectWorktreeGitOptions,
-  removalRepo?: Repo
+  localOptions: LocalProjectWorktreeGitOptions
 ): Promise<void> {
   if (
     !markerMissing &&
@@ -290,19 +285,6 @@ export async function removeVerifiedWorktreeLinkedPaths(
     linkedPaths.length > 0 &&
     (await isAcceptedMarkerStillPresent(canonicalWorktreePath, guard.gitdir, localOptions))
   ) {
-    if (!removalRepo) {
-      return removeWorktreeLinkedPaths(canonicalWorktreePath, linkedPaths)
-    }
-    const untracked = await untrackedWorktreeLinks(canonicalWorktreePath, linkedPaths, localOptions)
-    if (
-      untracked.length &&
-      (await isAcceptedMarkerStillPresent(canonicalWorktreePath, guard.gitdir, localOptions))
-    ) {
-      const current = await findExistingWorktreeSymlinkPaths(canonicalWorktreePath, untracked, {
-        ...localOptions,
-        removalRepo
-      })
-      await removeWorktreeLinkedPaths(canonicalWorktreePath, current)
-    }
+    await removeWorktreeLinkedPaths(canonicalWorktreePath, linkedPaths)
   }
 }

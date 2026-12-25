@@ -294,7 +294,7 @@ describe('switch-on graph installs and title authority', () => {
     expect(source.tabs).not.toBe(tabsRef)
     expect(source.tabs.get(TAB_B)?.title).toBe('Edited In Place')
 
-    // A distinct marked immutable tab object with the same tabId must replace the previous copy.
+    // A distinct marked immutable tab object with the same tabId must replace the previous copy (kills M14).
     const immutableUpdated = markImmutableSyncedTab({
       tabId: TAB_A,
       worktreeId: WORKTREE_ID,
@@ -628,7 +628,7 @@ describe('switch-on graph installs and title authority', () => {
     })
     const versionBefore = runtime.mobileSessionTabsByWorktree.get(RENDERER_WT)!.snapshotVersion
 
-    // Graph-only pane title change with no mobileSessionTabs frame must bump snapshotVersion.
+    // Graph-only pane title change with no mobileSessionTabs frame must bump snapshotVersion (kills M12).
     await runtime.syncWindowGraph(1, {
       tabs: [tab],
       leaves: [{ ...leaf, paneTitle: 'Updated Pane' }],

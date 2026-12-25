@@ -5,7 +5,6 @@ import {
   decodeStructuredValue,
   encodeStructuredValue
 } from '../../shared/runtime/structured-json-codec'
-import { errorMessage } from '../../shared/errors/error-message'
 import type { BackendNativePort } from './backend-message-port'
 
 type BackendIpcEnvelope =
@@ -125,7 +124,10 @@ export function createBackendChildIpcParent(): BackendParentChannel | undefined 
         process.send(encodeEnvelope(envelope))
       } catch (error) {
         if (process.connected) {
-          console.warn('[backend-ipc-port] failed to send child IPC envelope:', errorMessage(error))
+          console.warn(
+            '[backend-ipc-port] failed to send child IPC envelope:',
+            error instanceof Error ? error.message : String(error)
+          )
         }
       }
     }
@@ -195,7 +197,10 @@ export function createBackendParentIpcBridge(child: ChildProcess): {
         child.send(encodeEnvelope(envelope))
       } catch (error) {
         if (child.connected) {
-          console.warn('[backend-ipc-port] failed to send IPC envelope:', errorMessage(error))
+          console.warn(
+            '[backend-ipc-port] failed to send IPC envelope:',
+            error instanceof Error ? error.message : String(error)
+          )
         }
       }
     }

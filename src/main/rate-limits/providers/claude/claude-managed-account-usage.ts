@@ -126,7 +126,7 @@ function readLogin(
     signal: options.signal,
     authPreparation,
     includeResetGrants: false,
-    explicit: options.explicit === true,
+    explicit: false,
     requestedAt: options.requestedAt,
     paceBeforeDispatch: options.paceBeforeDispatch,
     shouldCancelBeforeSend: options.shouldCancelBeforeSend,

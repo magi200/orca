@@ -11,18 +11,9 @@ import { createLegacyRelayBridgeTransport } from '../../pty-transport/legacy-rel
 import { legacyRelayBridgePtyIdForPane } from '../../pty-transport/legacy-relay/legacy-relay-bridge-panes'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import { installPanePredictiveEcho } from '../predictive-echo/pane-predictive-echo-controller'
-import type { PtyTransport, IpcPtyTransportOptions } from '../../pty-transport/pty-transport-types'
-import type { AgentLaunchPreferences } from '../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
+import type { PtyTransport } from '../../pty-transport/pty-transport-types'
 
-export type PaneTransportBootstrap = {
-  legacyRelayBridgePtyId: string | null
-  terminalTheme: ConnectPanePtySession['pane']['terminal']['options']['theme']
-  terminalColorQueryReplies: IpcPtyTransportOptions['terminalColorQueryReplies']
-  agentLaunchPreferences: AgentLaunchPreferences | undefined
-  transportOptions: IpcPtyTransportOptions
-}
-
-/** COMPAT(legacy-relay-bridge, revisit 2027-01-15): a pane an older OrcaVIP's relay still runs. */
+/** COMPAT(legacy-relay-bridge, revisit 2027-01-15): a pane an older Orca's relay still runs. */
 function withLegacyRelayBridge(session: ConnectPanePtySession, inner: PtyTransport): PtyTransport {
   const leafId = session.deps.restoredLeafId ?? session.pane.leafId
   const ptyId = legacyRelayBridgePtyIdForPane({

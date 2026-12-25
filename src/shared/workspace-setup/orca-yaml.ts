@@ -191,13 +191,8 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
 }
 
 export function parseOrcaYaml(content: string): OrcaHooks | null {
-  return parseOrcaYamlFile(content) ?? null
-}
-
-// A parse failure can be a partially written file. A valid file without hooks can stay cached.
-export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined {
   if (!isOrcaYamlTextWithinLimit(content)) {
-    return undefined
+    return null
   }
 
   let root: unknown
@@ -210,11 +205,11 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
       uniqueKeys: true
     })
     if (document.errors.length > 0 || !isOrcaYamlConversionWithinLimit(document)) {
-      return undefined
+      return null
     }
     root = document.toJS({ maxAliasCount: MAX_ORCA_YAML_ALIAS_COUNT })
   } catch {
-    return undefined
+    return null
   }
 
   const record: OrcaYamlTopLevel | null = asRecord(root)

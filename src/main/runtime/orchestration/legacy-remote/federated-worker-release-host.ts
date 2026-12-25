@@ -1,5 +1,4 @@
 import { describeUnconfirmedAgentStop } from '../../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import type { RemoteDispatchAttachmentRow } from '../db/orchestration-records'
 import type {
   WorkerTerminalArchiveRow,
@@ -81,7 +80,7 @@ async function requestRemoteAttachmentRelease(
       state: 'retained',
       processAction: 'none',
       archive: null,
-      lastError: errorMessage(error)
+      lastError: error instanceof Error ? error.message : String(error)
     }
   }
   if (attachment.stage === 'released') {
@@ -224,7 +223,7 @@ async function completeRemoteAttachmentRelease(
       reason: 'identity_unproven',
       processAction: 'none',
       archive: archiveSummary(retained),
-      lastError: errorMessage(error)
+      lastError: error instanceof Error ? error.message : String(error)
     }
   }
   // Decide on the current row: a release that joined during the archive read may have cleared the deadline.

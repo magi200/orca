@@ -25,7 +25,6 @@ import {
   requireActiveEnvironment
 } from '../../runtime/client/web-runtime-session'
 import { noopUnsubscribe } from '../web-storage'
-import { isPlainRecord } from '../../../../../shared/validation/plain-record'
 
 const SCAN_STREAM_METHOD = 'workspaceCleanup.scanStream'
 // Broad scans across large fleets can take minutes; unary fallback has no progress ticks.
@@ -47,9 +46,13 @@ function stampScanResultOwner<
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function isWorkspaceCleanupScanResult(value: unknown): value is WorkspaceCleanupScanResult {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     typeof value.scannedAt === 'number' &&
     Array.isArray(value.candidates) &&
     Array.isArray(value.errors)
@@ -58,7 +61,7 @@ function isWorkspaceCleanupScanResult(value: unknown): value is WorkspaceCleanup
 
 function isWorkspaceCleanupScanProgress(value: unknown): value is WorkspaceCleanupScanProgress {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     typeof value.scanId === 'string' &&
     typeof value.scannedWorktreeCount === 'number' &&
     typeof value.totalWorktreeCount === 'number' &&
@@ -67,7 +70,7 @@ function isWorkspaceCleanupScanProgress(value: unknown): value is WorkspaceClean
 }
 
 function readScanStreamFrame(result: unknown): WorkspaceCleanupScanStreamFrame | null {
-  if (!isPlainRecord(result)) {
+  if (!isRecord(result)) {
     return null
   }
   if (result.kind === 'progress' && isWorkspaceCleanupScanProgress(result.progress)) {
@@ -83,7 +86,7 @@ function toScanError(error: unknown): Error {
   if (error instanceof Error) {
     return error
   }
-  if (isPlainRecord(error) && typeof error.message === 'string' && error.message.length > 0) {
+  if (isRecord(error) && typeof error.message === 'string' && error.message.length > 0) {
     return new Error(error.message)
   }
   return new Error(String(error))
@@ -129,7 +132,7 @@ function scanPairedHost(
       new Error(
         translate(
           'components.workspace.cleanup.scan.pairedServerDisconnected',
-          'The paired OrcaVIP server is disconnected.'
+          'The paired Orca server is disconnected.'
         )
       )
     )
@@ -289,8 +292,7 @@ export function createWorkspaceCleanupApi(): NonNullable<Partial<PreloadApi>['wo
     beginRemovalSnapshotPruneBatch: undefined,
     recordRemovalSnapshotPrune: undefined,
     finishRemovalSnapshotPruneBatch: undefined,
-    // A paired server's notices arrive on the runtime client-event stream.
-    onRunFinished: () => noopUnsubscribe,
-    onCodexHistorySizeChanged: () => noopUnsubscribe
+    // Paired server run-finished notices arrive on the runtime client-event stream.
+    onRunFinished: () => noopUnsubscribe
   }
 }

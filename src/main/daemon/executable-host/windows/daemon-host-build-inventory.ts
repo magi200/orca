@@ -6,6 +6,7 @@ import { hashDaemonHostFileAsync } from './daemon-host-file-hash-cache'
 import { DAEMON_HOST_FS_CONCURRENCY, listDaemonHostTree } from './daemon-host-tree-walk'
 import {
   inventoryRootsAsync,
+  isRecord,
   isSafeRelativePath,
   type CodeFileSource
 } from './daemon-host-inventory-roots'
@@ -19,7 +20,6 @@ import {
   toPosixRelative,
   type DaemonHostSources
 } from './daemon-host-manifest'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export const DAEMON_HOST_MARKER_NAME = '.materialized.json'
 
@@ -87,7 +87,7 @@ export async function collectDaemonHostBuildInventoryAsync(
 
 function isBuildFile(value: unknown): value is DaemonHostBuildFile {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     isSafeRelativePath(value.path) &&
     typeof value.sha256 === 'string' &&
     /^[a-f0-9]{64}$/.test(value.sha256)
@@ -100,7 +100,7 @@ export async function readDaemonHostBuildMarker(
   try {
     const parsed: unknown = JSON.parse(await readFile(join(root, DAEMON_HOST_MARKER_NAME), 'utf8'))
     if (
-      !isPlainRecord(parsed) ||
+      !isRecord(parsed) ||
       typeof parsed.version !== 'string' ||
       typeof parsed.completedAt !== 'string' ||
       typeof parsed.fingerprint !== 'string' ||

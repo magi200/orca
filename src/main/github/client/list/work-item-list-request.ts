@@ -12,8 +12,7 @@ import { WORK_ITEM_PR_LIST_JSON_FIELDS, type MainWorkItem } from './../map/work-
 import {
   WORK_ITEM_NUMBER_SORT_QUALIFIER,
   buildWorkItemSearch,
-  quoteGitHubSearchValue,
-  wrapTopLevelOrSearchText
+  quoteGitHubSearchValue
 } from './work-item-search-query'
 export type WorkItemRestGate = <T>(task: () => Promise<T>) => Promise<T>
 
@@ -84,10 +83,8 @@ export function buildWorkItemListRequest(args: {
   if (query.reviewedBy) {
     searchParts.push(`reviewed-by:${quoteGitHubSearchValue(query.reviewedBy)}`)
   }
-  const freeText = query.freeText.trim()
-  if (freeText) {
-    // Keep a top-level OR inside preceding PR filters and before sort:created-desc.
-    searchParts.push(wrapTopLevelOrSearchText(freeText))
+  if (query.freeText) {
+    searchParts.push(query.freeText)
   }
 
   // Rich PR fields require gh pr list; align its creation sort with numbered issue searches.

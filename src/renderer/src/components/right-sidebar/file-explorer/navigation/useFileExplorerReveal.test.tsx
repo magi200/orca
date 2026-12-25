@@ -132,6 +132,7 @@ describe('inline actions owned by an explorer reveal', () => {
             connectionId: null,
             runtimeDownloadContext: null,
             deleteShortcutLabel: '',
+            canOpenInOrcaBrowser: () => false,
             openNode: ignore,
             pinNode: ignore,
             startNewInTree: ignore,

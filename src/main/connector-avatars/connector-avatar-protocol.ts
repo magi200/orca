@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { protocol } from 'electron'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { CONNECTOR_AVATAR_SCHEME, connectorAvatarUrlOf } from '../../shared/connector-avatar-scheme'
 import { fetchWithElectronManualRedirects } from '../host/electron-manual-redirect-fetch'
@@ -38,4 +39,8 @@ export async function handleConnectorAvatarRequest(
       'X-Content-Type-Options': 'nosniff'
     }
   })
+}
+
+export function installConnectorAvatarProtocolHandler(): void {
+  protocol.handle(CONNECTOR_AVATAR_SCHEME, (request) => handleConnectorAvatarRequest(request))
 }

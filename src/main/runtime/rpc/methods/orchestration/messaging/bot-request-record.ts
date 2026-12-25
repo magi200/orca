@@ -1,8 +1,7 @@
 // The record this host wrote beside a bot request when it admitted it.
-import { BOT_SIDE_CHAT_NOTICE_SENDER } from '../../../../orchestration/db/messages/message-orca-provenance'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { BotRequestRecord } from '../../../../../bots/requests/bot-request-view'
-import type { BotRequestActsFor } from '../../../../../bots/access/bot-request-asker'
+import type { BotRequestRecord } from '../../../../../bots/bot-request-view'
+import type { BotRequestActsFor } from '../../../../../bots/bot-request-asker'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { runtimeChatHost } from '../../../../../external-conversations/external-conversation-chat'
 import type { ActingSender } from './bot-recipient'
@@ -21,23 +20,6 @@ export function botRequestRecord(db: OrchestrationDb, messageId: string): BotReq
   } catch {
     return null
   }
-}
-
-// No caller can send as the notice's sender, so its list is OrcaVIP's own.
-const NOTICE_REQUESTS_SQL = `SELECT listed.value AS id FROM messages n
-  CROSS JOIN json_each(n.payload, '$.incomingRequestIds') listed
-  WHERE n.id = ? AND n.from_handle = ?`
-
-/** The bot requests a mail stands for: a request itself, or those a replaced Home Chat's handover
- *  notice lists. All it lists, wherever they are now: a turn on the notice acts for their askers even
- *  once another Chat has them. */
-export function requestIdsOfMail(db: OrchestrationDb, messageId: string): string[] {
-  return db.getBotRequest(messageId)
-    ? [messageId]
-    : db.db
-        .prepare(NOTICE_REQUESTS_SQL)
-        .all(messageId, BOT_SIDE_CHAT_NOTICE_SENDER)
-        .flatMap(({ id }) => (typeof id === 'string' ? [id] : []))
 }
 
 /** Whom a request acts for, and the event that started its chain, as this host recorded it; null
@@ -94,8 +76,8 @@ export function answersRequest(
   return id ? { answersRequest: id } : {}
 }
 
-/** Who sent a request: this OrcaVIP's own bot, or a sender on a paired computer (either side of the
- *  pairing). That bot is no bot of this OrcaVIP's, so only its name is kept, beside its computer. */
+/** Who sent a request: this Orca's own bot, or a sender on a paired computer (either side of the
+ *  pairing). That bot is no bot of this Orca's, so only its name is kept, beside its computer. */
 export function botRequestSender(
   { bot, sessionless }: Pick<ActingSender, 'bot' | 'sessionless'>,
   {

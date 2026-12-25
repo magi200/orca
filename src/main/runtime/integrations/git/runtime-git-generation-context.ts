@@ -115,7 +115,6 @@ export function linkedIssueMetaForTarget(
   return {
     linkedIssue: liveGitHubIssue === undefined ? target.worktree.linkedIssue : liveGitHubIssue,
     linkedGitLabIssue: target.worktree.linkedGitLabIssue,
-    linkedWorkItem: target.worktree.linkedWorkItem,
-    linkedItems: target.worktree.linkedItems
+    linkedWorkItem: target.worktree.linkedWorkItem
   }
 }

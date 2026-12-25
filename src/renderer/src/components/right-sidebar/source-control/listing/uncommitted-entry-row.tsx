@@ -234,13 +234,7 @@ export const UncommittedEntryRow = React.memo(function UncommittedEntryRow({
             </span>
           </>
         )}
-        <div
-          className={cn(
-            SOURCE_CONTROL_ROW_ACTION_OVERLAY_CLASS,
-            // Leaves the conflict badge's slot free so its tooltip stays reachable.
-            entry.conflictStatus && 'pr-7 pl-1'
-          )}
-        >
+        <div className={SOURCE_CONTROL_ROW_ACTION_OVERLAY_CLASS}>
           {conflictResolutions.map((resolution) => (
             <ActionButton
               key={resolution}

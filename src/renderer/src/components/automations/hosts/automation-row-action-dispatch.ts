@@ -10,7 +10,6 @@ import type {
 } from '../../../../../shared/automations/history/automation-run'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import type { AutomationDestination } from '../../../../../shared/automations/ownership/automation-owner-precondition'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   automationActionAvailability,
   capturedAutomationOwner,
@@ -21,7 +20,6 @@ import {
   deleteOwnedAutomation,
   listOwnedAutomationRuns,
   listOwnedAutomationRunsPage,
-  rerunOwnedAutomation,
   runOwnedAutomationNow,
   showOwnedAutomation,
   updateOwnedAutomation,
@@ -98,7 +96,7 @@ async function dispatch<TValue>(
     return {
       ok: false,
       notice: {
-        message: errorMessage(error),
+        message: error instanceof Error ? error.message : String(error),
         recovery: 'retry',
         severity: 'failure'
       }
@@ -159,21 +157,6 @@ export async function dispatchAutomationRunNow(
     row,
     'run',
     (availability) => runOwnedAutomationNow(availability, row.automationId),
-    legacy
-  )
-}
-
-export async function dispatchAutomationRerun(
-  context: AutomationDispatchContext,
-  row: AutomationDispatchRow,
-  runId: string,
-  legacy: () => Promise<AutomationRun>
-): Promise<AutomationDispatchResult<AutomationRun>> {
-  return await dispatch(
-    context,
-    row,
-    'run',
-    (availability) => rerunOwnedAutomation(availability, row.automationId, runId),
     legacy
   )
 }

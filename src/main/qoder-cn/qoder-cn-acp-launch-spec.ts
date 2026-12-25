@@ -96,9 +96,7 @@ export const QODER_CN_LAUNCH_SPEC: AcpLaunchSpec = {
   env: {},
   dialect: QODER_CN_ACP_DIALECT,
   loginCommand: agentSessionSetupFor('qoder-cn')?.loginCommand ?? [],
-  account: directoryAccountBinding('QODERCN_CONFIG_DIR', (homePath, env) =>
-    qoderUserConfigDir(env, homePath, '.qoder-cn')
-  ),
+  account: directoryAccountBinding('QODERCN_CONFIG_DIR', (homePath) => join(homePath, '.qoder-cn')),
   installDirectories: ({ homePath }) => qoderCnInstallDirectories(homePath),
   modelDiscovery: {
     kind: 'command',

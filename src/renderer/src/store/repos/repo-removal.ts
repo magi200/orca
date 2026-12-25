@@ -1,5 +1,6 @@
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import {
   getWorktreeVisitKey,
@@ -39,8 +40,8 @@ import { getKnownRepoWorktreeIds } from './repo-worktree-ids'
 
 /** removeProject body; createRepoSlice keeps the enclosing-removal scope eager and loads this on first use. */
 export function createRemoveProjectBody(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1],
   removedSshProjects?: Promise<ReadonlySet<string>>
 ): Pick<RepoSlice, 'removeProject'> {
   const actions: Pick<RepoSlice, 'removeProject'> = {

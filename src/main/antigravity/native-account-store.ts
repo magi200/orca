@@ -21,7 +21,6 @@ import {
 } from './native-account-usage-reading'
 import { sanitizeDriftingAccountIds } from './native-account-drift'
 import { sanitizeRemovedLoginGrants } from './native-account-removed-logins'
-import { isPlainRecord } from '../../shared/validation/plain-record'
 
 export type { StoredAntigravityUsage }
 
@@ -32,7 +31,7 @@ export type StoredAntigravityAccount = AntigravityAccountSummary & {
   /** When usage last found this login signed out; a later saved credential (`updatedAt`) or ok reading clears it. */
   signedOutAt?: number
 }
-/** agy's login as OrcaVIP last read it, keyed by the fingerprint its keychain item had then, so a
+/** agy's login as Orca last read it, keyed by the fingerprint its keychain item had then, so a
  *  later listing can name it without reading the secret, which may raise a keychain dialog. */
 export type VerifiedAntigravityLogin = {
   fingerprint: string
@@ -56,12 +55,12 @@ export type AntigravityAccountVault = {
   accountOrder?: string[]
   selectedAccountId: string | null
   pendingAutomaticSelection?: string
-  /** Saved accounts whose OrcaVIP-started agy processes ran under `selectedAccountId` and may have
+  /** Saved accounts whose Orca-started agy processes ran under `selectedAccountId` and may have
    *  written their login back before a launch verified `selectedAccountId`. */
   driftingAccountIds?: string[]
   /** Grant digests of removed accounts, so a login agy writes back isn't saved again by a switch. */
   removedLoginGrants?: string[]
-  /** Older builds drop it when they write the vault; OrcaVIP then reads the login again on request. */
+  /** Older builds drop it when they write the vault; Orca then reads the login again on request. */
   verifiedLogin?: VerifiedAntigravityLogin
 }
 export type AntigravityAccountStore = {
@@ -72,9 +71,13 @@ export type AntigravityAccountStore = {
 const MAX_VAULT_BYTES = 4 * 1024 * 1024
 const ASYNC_VAULT_CRYPTO_TIMEOUT_MS = 10_000
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function isAccount(value: unknown): value is StoredAntigravityAccount {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     typeof value.id === 'string' &&
     value.id.length > 0 &&
     (value.email === null || typeof value.email === 'string') &&
@@ -100,7 +103,7 @@ function sanitizeStoredDisplayName(value: unknown): string | undefined {
 
 function isVerifiedLogin(value: unknown): value is VerifiedAntigravityLogin {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     typeof value.fingerprint === 'string' &&
     (value.createdAt === undefined || typeof value.createdAt === 'string') &&
     nullableString(value.email) &&
@@ -137,15 +140,15 @@ async function ensureVaultProtection(
   secrets: SecretStore,
   timeoutMs: number
 ): Promise<AsyncSecretProtectionAdapter | null> {
-  const adapter = process.platform === 'darwin' ? secrets.asyncProtection : undefined
-  if (adapter) {
-    const available = await withVaultCryptoDeadline(adapter.isProtectedAsync(), timeoutMs).catch(
-      () => false
-    )
+  if (process.platform === 'darwin' && secrets.asyncProtection) {
+    const available = await withVaultCryptoDeadline(
+      secrets.asyncProtection.isProtectedAsync(),
+      timeoutMs
+    ).catch(() => false)
     if (!available) {
-      throw new Error(`${PROTECTION_UNAVAILABLE_ERROR} ${adapter.describeRefusal()}`)
+      throw new Error(PROTECTION_UNAVAILABLE_ERROR)
     }
-    return adapter
+    return secrets.asyncProtection
   }
   // A gap alone is not a refusal: a headless server seals with a key kept beside its credential
   // directory and always reports that gap, so gating on the gap makes saving impossible there (#50266).
@@ -200,7 +203,7 @@ export function createEncryptedAntigravityAccountStore(
           const value: unknown = JSON.parse(decrypted)
           stage = 'account validation'
           if (
-            !isPlainRecord(value) ||
+            !isRecord(value) ||
             !Array.isArray(value.accounts) ||
             !value.accounts.every(isAccount) ||
             (value.selectedAccountId !== null && typeof value.selectedAccountId !== 'string')

@@ -28,11 +28,17 @@ export function getCoordinatorApprovalsDescription(
 
 export function getCoordinatorApprovalsSearchKeywords(): string[] {
   return searchKeywords([
-    ['auto.components.settings.orchestration.search.21c28ccdf7', 'coordinator'],
-    ['auto.components.settings.OrchestrationPane.coordinatorApprovalsKeywordApprove', 'approve'],
-    [
-      'auto.components.settings.OrchestrationPane.coordinatorApprovalsKeywordPermission',
-      'permission'
-    ]
+    {
+      key: 'auto.components.settings.orchestration.search.21c28ccdf7',
+      fallback: 'coordinator'
+    },
+    {
+      key: 'auto.components.settings.OrchestrationPane.coordinatorApprovalsKeywordApprove',
+      fallback: 'approve'
+    },
+    {
+      key: 'auto.components.settings.OrchestrationPane.coordinatorApprovalsKeywordPermission',
+      fallback: 'permission'
+    }
   ])
 }

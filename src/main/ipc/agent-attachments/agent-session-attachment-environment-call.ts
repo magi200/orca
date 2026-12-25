@@ -1,7 +1,7 @@
 // One `agentSessionAttachment.*` call on the host that holds a chat's attachment store.
-import type { AgentSessionAttachmentUploadTarget } from '#shared/agent-session/agent-session-attachments'
-import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
-import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
+import type { AgentSessionAttachmentUploadTarget } from '../../../shared/agent-session/agent-session-attachments'
+import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { parseRelayedWslHostEnvironmentId } from '../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import {
   isRuntimeEnvironmentManuallyDisconnected,
   RUNTIME_MANUALLY_DISCONNECTED_MESSAGE
@@ -38,7 +38,7 @@ export function environmentCall(context: AttachmentCallContext): AgentSessionAtt
     }
     const timeoutMs = options?.timeoutMs ?? ATTACHMENT_CALL_TIMEOUT_MS
     const signal = options?.abort ? undefined : (options?.signal ?? context.signal)
-    // The abort is cleanup nobody asked for: it must never wake a host OrcaVIP stopped idle.
+    // The abort is cleanup nobody asked for: it must never wake a host Orca stopped idle.
     const background = options?.abort === true
     // A WSL host relayed through a paired machine goes on that machine's relay, naming the host.
     const response = await (relayedWslHostCall(context.userDataPath, {

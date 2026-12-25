@@ -1,6 +1,5 @@
 import type { TerminalForegroundObservation } from './terminal-foreground-observation'
 import type { RemoteForegroundEvidence } from '../foreground/foreground-process-evidence'
-import { errorMessage } from '../../../errors/error-message'
 
 /** Keep unverifiable distinct from no-children; legacy booleans collapsed failed inspection and Windows relay defaults into false, bypassing close guards. */
 export type PtyChildProcessVerdict = 'children' | 'no-children' | 'unverifiable'
@@ -79,7 +78,7 @@ export function isClientOnlyUnverifiableInspection(
 export function classifyTerminalProcessInspectionFailure(
   error: unknown
 ): ClientOnlyUnverifiableReason | null {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   const code =
     error && typeof error === 'object' && 'code' in error
       ? String((error as { code?: unknown }).code)

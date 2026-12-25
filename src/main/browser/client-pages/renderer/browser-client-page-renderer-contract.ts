@@ -4,18 +4,13 @@ import type {
   BrowserClientPageRetiredGuest
 } from '../../../../shared/browser/client-hosting/browser-client-page-renderer-protocol'
 
-export type BrowserClientPageMountOptions = {
-  metadataRevision?: number
-  restoresHistory?: boolean
-}
-
 export type BrowserClientPageRenderer = {
   rendererWebContentsId: number
   isCurrent(): boolean
   mountPage(
     page: Readonly<BrowserClientPageRendererIdentity>,
     signal: AbortSignal,
-    options?: BrowserClientPageMountOptions
+    metadataRevision?: number
   ): Promise<{ webContentsId: number }>
   rekeyPage?(
     previous: Readonly<BrowserClientPageRendererIdentity>,

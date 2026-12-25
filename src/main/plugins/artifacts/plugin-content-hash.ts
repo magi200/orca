@@ -3,7 +3,6 @@ import { createReadStream } from 'node:fs'
 import { lstat, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { pluginPathSegmentError } from '../../../shared/plugins/installation/plugin-path-safety'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { isNestedWorktree } from './plugin-nested-worktree'
 
 // Immutable installs use sorted path/content hashes and reject symlinks to stay self-contained.
@@ -18,7 +17,7 @@ type PluginFile = { path: string; size: number }
 // .git, so nothing they run escapes the content hash.
 export const DEV_FOLDER_SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
   '.git',
-  '.orcavip',
+  '.orca',
   'node_modules'
 ])
 
@@ -130,7 +129,7 @@ export async function hashPluginTree(
     for (const file of files) {
       // Normalize separators so the same tree hashes identically on Windows.
       const rel = relative(root, file.path).replaceAll('\\', '/')
-      // Why lowercased: macOS and Windows open `OrcaVIP-Plugin.json` for `orca-plugin.json`.
+      // Why lowercased: macOS and Windows open `Orca-Plugin.json` for `orca-plugin.json`.
       if (options.only && !options.only.has(rel.toLowerCase())) {
         continue
       }
@@ -156,7 +155,7 @@ export async function hashPluginTree(
       totalBytes
     }
   } catch (error) {
-    return { ok: false, error: errorMessage(error) }
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
 }
 

@@ -32,38 +32,17 @@ export function terminalHandleRecovery(
     selector && !workerStart ? escapeTerminalControlCharacters(selector.value, true) : undefined
   if (selector && (workerStart || terminalHandle)) {
     const server = terminalListServerFlag(selector.serverFlag, selector.environmentId)
-    const list = `Run \`${command} terminal list${server}\` to see the current handles`
-    if (!terminalHandle) {
-      nextSteps.push(`Check both the worker and coordinator terminal handles. ${list}.`)
-    } else if (needsTerminalPane(context)) {
-      // Hosts send the same code for an ended terminal and a running one that has no pane.
-      nextSteps.push(
-        `No terminal pane matches --terminal ${JSON.stringify(terminalHandle)} on this server. ${list}; one marked orphaned is still running but has no pane.`
-      )
-    } else {
-      nextSteps.push(
-        `No live terminal matches --terminal ${JSON.stringify(terminalHandle)} on this server. ${list}.`
-      )
-    }
+    const check = terminalHandle
+      ? `No live terminal matches --terminal ${JSON.stringify(terminalHandle)} on this server.`
+      : 'Check both the worker and coordinator terminal handles.'
+    nextSteps.push(`${check} Run \`${command} terminal list${server}\` to see the current handles.`)
   }
   if (context.remoteServerSelected === false) {
     nextSteps.push(
-      `Terminal handles belong to the OrcaVIP server that issued them. If this handle came from a paired server (for example \`${command} terminal list --environment <server>\`), pass the same --environment <server> to this command.`
+      `Terminal handles belong to the Orca server that issued them. If this handle came from a paired server (for example \`${command} terminal list --environment <server>\`), pass the same --environment <server> to this command.`
     )
   }
   return nextSteps.length ? { terminalHandle, nextSteps } : undefined
-}
-
-function needsTerminalPane({ commandPath, terminalWholeTab }: CliErrorContext): boolean {
-  if (commandPath?.[0] !== 'terminal') {
-    return false
-  }
-  const command = commandPath[1]
-  return (
-    command === 'split' ||
-    command === 'set-pane-title' ||
-    (command === 'close' && terminalWholeTab === true)
-  )
 }
 
 function terminalListServerFlag(flag?: string, environmentId?: string): string {

@@ -1,5 +1,5 @@
 /**
- * The move orchestrator's production ports and IPC. Dark: with the internal WSL hosts gate
+ * The move orchestrator's production ports and IPC (D3a). Dark: with the internal WSL hosts gate
  * closed, or until a WSL host service exists, nothing is constructed and the IPC answers empty.
  * Automatic starts also stop when ORCA_WSL_MOVE_AUTO=0; explicit user actions still run.
  */
@@ -22,10 +22,6 @@ import {
 } from './wsl-move-new-host-wiring'
 import { moveProjectsToWslHost } from '../../persistence/moving-wsl-projects/wsl-move-driver'
 import { previewWslMove } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-preview'
-import {
-  readUnsettledWslMove,
-  settleWslMoveOnly
-} from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-settle'
 import { wslMoveDistroMappedDrivesLastKnown } from './wsl-move-mapped-drive-ports'
 import { onNextWslMappedDriveAnswer } from '../../wsl/filesystem/wsl-mapped-drive-last-known'
 import { wslMovedDistroVerdict } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-moved-distro-check'
@@ -77,7 +73,7 @@ export const WSL_MOVE_ORCHESTRATOR_HANDLER_CHANNELS = [
 ] as const
 
 const COMMITTED_FROM = WSL_MOVE_CUTOVER_PHASES.indexOf('destination-committed')
-// Restore after a replaced distro is retired: an older window's `restore` is refused like any unknown action.
+// The R38 Restore is retired: an older window's `restore` is refused like any unknown action.
 const USER_ACTIONS: WslMoveOrchestratorUserAction[] = [
   'retry',
   'not-now',
@@ -115,7 +111,8 @@ function createOrchestrator(
     autoMoveEnabled: () => wslMoveAutoStartsEnabled(store.getSettings()),
     // Stage 2: the code's rollout for this install, unless a cached policy decides it.
     autoMovesBridgeProjects: () => wslMoveAutoMovesBridgeProjectsFor(store),
-    prepareHost: (...request) => prepareWslMoveOrchestratorHost(userDataPath, ...request),
+    prepareHost: (distro, stillWanted, onTimer) =>
+      prepareWslMoveOrchestratorHost(userDataPath, distro, stillWanted, onTimer),
     isDistroInUse: async (distro, check) =>
       await isDistroInUse(store, userDataPath, distro, () =>
         wslMoveDistroMappedDrivesLastKnown(store, distro, check)
@@ -147,8 +144,6 @@ function createOrchestrator(
       )
     },
     finishedMove: (distro) => finishedWslMove(userDataPath, distro),
-    unsettledMove: (distro) => readUnsettledWslMove(userDataPath, distro),
-    settleMove: (distro) => settleWslMoveOnly(driverDeps(), distro),
     movedDistros: () => movedWslDistros(userDataPath),
     releaseForNewHost: (distro) =>
       releaseWslMovesForNewHostNow(store, userDataPath, distro, driverDeps),
@@ -187,17 +182,17 @@ export function registerWslMoveOrchestrator(
     const orchestrator = currentWslMoveOrchestrator()
     return !wslHostsGateOpen() ? [] : orchestrator?.choicesLoaded ? orchestrator.list() : null
   })
-  // The window opened, or restored, a bridge project of this distro; the orchestrator checks it is running.
+  // T2: the window opened a bridge project of this distro; the orchestrator checks it is running.
   ipcMain.handle(
     'wslMoveOrchestrator:projectOpened',
-    (event: { sender?: WebContents }, distro: unknown, byUser: unknown): void => {
+    (event: { sender?: WebContents }, distro: unknown): void => {
       // Before construction it is held and replayed: the window sends it once per distro change.
       if (
         wslHostsOptedIn(store.getSettings()) &&
         isMainWindow(event.sender) &&
         typeof distro === 'string'
       ) {
-        noteWslMoveProjectOpened(distro, byUser === true)
+        noteWslMoveProjectOpened(distro)
       }
     }
   )
@@ -259,7 +254,7 @@ export function registerWslMoveOrchestrator(
     (created) => {
       // The constructor adopts the sidecar without publishing; parked or failed records show now.
       publish(created.list(), created.choicesLoaded)
-      // A distro replaced while OrcaVIP was closed is offered now, from the registry alone.
+      // A distro replaced while Orca was closed is offered now, from the registry alone.
       void created
         .recheckMovedDistros()
         .catch((error: unknown) => console.warn('[wsl-move] Could not check moved distros', error))

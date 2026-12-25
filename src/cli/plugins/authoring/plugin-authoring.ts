@@ -19,7 +19,6 @@ import { checkPluginPanels, formatPluginPanelCheck } from './plugin-panel-check'
 import { checkPluginEditors, formatPluginEditorCheck } from './plugin-editor-check'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { PLUGIN_INVALID_CODE } from '../../../shared/plugins/approval/plugin-cli-approval'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { formatPluginGrantLines } from '../plugin-grant-lines'
 import { resolveInvokedCliCommand } from '../../orchestration/recovery/runtime-compatibility'
 
@@ -36,7 +35,7 @@ function formatGrants(report: PluginValidationReport): string[] {
   return [
     ...formatPluginGrantLines(plugin),
     plugin.needsApproval
-      ? '  Loading or enabling it needs --approve <fingerprint>; OrcaVIP prints the fingerprint.'
+      ? '  Loading or enabling it needs --approve <fingerprint>; Orca prints the fingerprint.'
       : '  Content only: loads without approval.'
   ]
 }
@@ -62,7 +61,10 @@ async function readTarget<T extends PluginValidationReport>(
   try {
     return await read(path)
   } catch (error) {
-    throw new RuntimeClientError('invalid_argument', errorMessage(error))
+    throw new RuntimeClientError(
+      'invalid_argument',
+      error instanceof Error ? error.message : String(error)
+    )
   }
 }
 
@@ -126,23 +128,26 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
     } catch (error) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `cannot write typings into ${dir}: ${errorMessage(error)}`
+        `cannot write typings into ${dir}: ${error instanceof Error ? error.message : String(error)}`
       )
     }
     printPluginResult(
       ctx,
       { path: dir, files },
       [
-        `Wrote OrcaVIP plugin typings into ${dir}:`,
+        `Wrote Orca plugin typings into ${dir}:`,
         ...files.map((file) => `  ${file}`),
-        'Extend them from tsconfig.json: { "extends": "./.orcavip/types/tsconfig.json" }'
+        'Extend them from tsconfig.json: { "extends": "./.orca/types/tsconfig.json" }'
       ].join('\n')
     )
   },
   'plugin test': async (ctx) => {
     const dir = resolveLocalPluginPath(ctx, optionalString(ctx.flags, 'dir') ?? '.', 'test')
     const files = await findPluginTestFiles(dir).catch((error: unknown) => {
-      throw new RuntimeClientError('invalid_argument', `cannot read ${dir}: ${errorMessage(error)}`)
+      throw new RuntimeClientError(
+        'invalid_argument',
+        `cannot read ${dir}: ${error instanceof Error ? error.message : String(error)}`
+      )
     })
     if (files.length === 0) {
       throw new RuntimeClientError('invalid_argument', `No *.test.ts(x) files under ${dir}.`, {

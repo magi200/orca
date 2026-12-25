@@ -11,8 +11,6 @@ export type MobileJiraConnection = {
   selection: JiraSiteSelection | null
   credentialError: string | null
   unavailableReason: string | null
-  /** The phone chose this site, so a status read already out must not put the old one back. */
-  sitePicked?: true
 }
 
 const DISCONNECTED: MobileJiraConnection = {
@@ -30,7 +28,7 @@ export function extractJiraConnection(result: unknown): MobileJiraConnection {
       ...DISCONNECTED,
       unavailableReason: translate(
         'tasks.jiraConnect.updateHost',
-        'Update OrcaVIP on this host to browse Jira on mobile.'
+        'Update Orca on this host to browse Jira on mobile.'
       )
     }
   }

@@ -23,22 +23,18 @@ vi.mock('./interrupted-removal-stopped-distro', () => ({
     record.repoId === 'wsl-runtime-repo' ? 'Ubuntu' : null
 }))
 
-import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { InterruptedWorktreeRemovals } from './interrupted-worktree-removals'
+import { OrcaRuntimeWithResolveWorktreeRemovalTarget } from '../workspace-removal-target'
 
 it('hands startup resume the stopped-distro check for each interrupted removal', async () => {
-  const unused = (): never => {
-    throw new Error('starting the resume does not reach this')
+  const host = {
+    store: {},
+    localRemovalJobHost: () => ({}),
+    endUnsharedTeammateWorkspaces: async () => {}
   }
-  new InterruptedWorktreeRemovals({
-    getStore: () => partialRuntimeStore({}),
-    endUnsharedTeammateWorkspaces: async () => {},
-    stopPtys: unused,
-    getJobPorts: unused,
-    purge: unused,
-    emitWorktreeLifecycle: unused,
-    publish: unused
-  }).finishAll()
+  OrcaRuntimeWithResolveWorktreeRemovalTarget.prototype.finishInterruptedWorktreeRemovals.call(
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the method reads only these members.
+    host as unknown as OrcaRuntimeWithResolveWorktreeRemovalTarget
+  )
 
   const record: WorktreeRemovalRecord = {
     worktreeId: 'wsl-runtime-repo::C:\\src\\app-feature',

@@ -10,7 +10,6 @@ import type {
   DaemonProcessEvidence,
   ExactDaemonIncarnation
 } from '../endpoint/identity/daemon-incarnation-evidence-types'
-import { isFileMissing } from '../../../shared/errors/errno-code'
 
 export type DaemonAuditContext = {
   protocolGeneration: number
@@ -184,7 +183,7 @@ async function inspectDaemonEndpointState(
     const stats = await lstat(context.endpoint)
     return stats.isSocket() ? 'socket' : 'non-socket'
   } catch (error) {
-    return isFileMissing(error) ? 'missing' : 'unknown'
+    return hasErrorCode(error, 'ENOENT') ? 'missing' : 'unknown'
   }
 }
 
@@ -208,4 +207,8 @@ function combineEvidenceSources(
     DaemonEvidenceSource,
     ...DaemonEvidenceSource[]
   ]
+}
+
+function hasErrorCode(error: unknown, code: string): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === code
 }

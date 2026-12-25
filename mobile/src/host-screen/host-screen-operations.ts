@@ -4,7 +4,6 @@ import {
   hostPlatformSchema,
   hostRepoCatalogSnapshotSchema,
   hostScreenUnreadReplySchema,
-  worktreeRemovalReplySchema,
   hostSshTargetSummariesSchema,
   hostViewSettingsSchema,
   worktreeArchiveHookTrustSchema
@@ -119,14 +118,14 @@ export const worktreeArchiveHookTrustRead = bindDeferredRpcOperation(
   })
 )
 
-// Refusal or a kept workspace restores the row; an archive-hook refusal offers Delete Anyway.
+// Deletion reads acceptance only; refusal restores the row and an archive-hook refusal offers Delete Anyway.
 export const worktreeRemove = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'worktree.remove-or-skip',
     method: 'worktree.rm',
     acceptance: 'success-result-or-skip',
     barrier: 'after-caller-barrier',
-    read: rpcResultVariant('worktree-removed', worktreeRemovalReplySchema)
+    read: rpcResultVariant('worktree-removed', hostScreenUnreadReplySchema)
   })
 )
 

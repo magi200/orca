@@ -6,8 +6,10 @@ import {
   isWindowVisible
 } from '@/lib/window-activity/window-visibility-interval'
 import { sourceControlConnectionId, useSourceControlScope } from '../panel/worktree-scope'
-import { wslBranchCompareRefusals } from './wsl-status-refusals'
-import { readSourceControlBranchCompare, type ReviewCompareBase } from './read-branch-compare'
+import {
+  getRuntimeGitBranchCompareNotingWslRefusal,
+  wslBranchCompareRefusals
+} from './wsl-status-refusals'
 import { useWslRefusalRecovery } from './use-refresh-on-host-contact'
 import { useAppStore } from '@/store/index'
 import { createLoadingBranchCompareSummary } from '@/store/slices/editor/git/branch-compare-state'
@@ -46,7 +48,6 @@ export function useSourceControlBranchCompare({
   activeWorktreeId,
   worktreePath,
   compareBaseRef,
-  reviewCompareBase,
   isFolder,
   branchName,
   isBranchVisible,
@@ -57,7 +58,6 @@ export function useSourceControlBranchCompare({
   activeWorktreeId: string | null
   worktreePath: string | null
   compareBaseRef: string | null
-  reviewCompareBase: ReviewCompareBase | null
   isFolder: boolean
   branchName: string
   isBranchVisible: boolean
@@ -93,7 +93,7 @@ export function useSourceControlBranchCompare({
           preserveExistingSummary: !!summary && summary.baseRef === compareBaseRef
         })
       try {
-        const result = await readSourceControlBranchCompare(
+        const result = await getRuntimeGitBranchCompareNotingWslRefusal(
           {
             // Compare on the repo owner, which may differ from the focused host.
             target: requireGitOwnerTarget(activeRepoTarget),
@@ -102,8 +102,7 @@ export function useSourceControlBranchCompare({
             connectionId: sourceControlConnectionId(scope, activeWorktreeId)
           },
           compareBaseRef,
-          reviewCompareBase,
-          kind
+          kind === 'interval' ? 'background' : 'interactive'
         )
         useAppStore.getState().setGitBranchCompareResult(activeWorktreeId, requestKey, result)
       } catch (error) {
@@ -122,16 +121,7 @@ export function useSourceControlBranchCompare({
         })
       }
     },
-    [
-      scope,
-      activeRepoTarget,
-      activeWorktreeId,
-      branchName,
-      compareBaseRef,
-      isFolder,
-      reviewCompareBase,
-      worktreePath
-    ]
+    [scope, activeRepoTarget, activeWorktreeId, branchName, compareBaseRef, isFolder, worktreePath]
   )
 
   const clearBranchComparePollTimer = useCallback((): void => {

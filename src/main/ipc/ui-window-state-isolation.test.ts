@@ -229,14 +229,6 @@ function invokeSetUI(win: FakeBrowserWindow, payload: Partial<PersistedUIState>)
   handler({ sender: win.webContents }, payload)
 }
 
-const WORKER_DISPLAY = {
-  projectBadge: false,
-  projectName: false,
-  agentIcon: true,
-  timestamp: true,
-  status: true
-}
-
 describe('multi-window per-window UI state isolation and restore', () => {
   let profileDir: string
 
@@ -296,7 +288,6 @@ describe('multi-window per-window UI state isolation and restore', () => {
         hideSleepingBots: false,
         hideSharedBots: false,
         hidePoppedOutBots: false,
-        workerDisplay: WORKER_DISPLAY,
         hideSleepingWorkers: false
       },
       nextValue: {
@@ -305,7 +296,6 @@ describe('multi-window per-window UI state isolation and restore', () => {
         hideSleepingBots: true,
         hideSharedBots: false,
         hidePoppedOutBots: false,
-        workerDisplay: { ...WORKER_DISPLAY, projectName: true, status: false },
         hideSleepingWorkers: true
       }
     },
@@ -372,7 +362,6 @@ describe('multi-window per-window UI state isolation and restore', () => {
         hideSleepingBots: false,
         hideSharedBots: false,
         hidePoppedOutBots: false,
-        workerDisplay: WORKER_DISPLAY,
         hideSleepingWorkers: true
       }
     })
@@ -403,7 +392,6 @@ describe('multi-window per-window UI state isolation and restore', () => {
       hideSleepingBots: false,
       hideSharedBots: false,
       hidePoppedOutBots: false,
-      workerDisplay: WORKER_DISPLAY,
       hideSleepingWorkers: true
     })
 
@@ -434,7 +422,6 @@ describe('multi-window per-window UI state isolation and restore', () => {
         hideSleepingBots: true,
         hideSharedBots: false,
         hidePoppedOutBots: false,
-        workerDisplay: WORKER_DISPLAY,
         hideSleepingWorkers: false
       },
       botsVisibleHostIds: ['local']
@@ -481,7 +468,6 @@ describe('multi-window per-window UI state isolation and restore', () => {
       hideSleepingBots: true,
       hideSharedBots: false,
       hidePoppedOutBots: false,
-      workerDisplay: WORKER_DISPLAY,
       hideSleepingWorkers: false
     })
     expect(bPush.botsVisibleHostIds).toEqual(['local'])

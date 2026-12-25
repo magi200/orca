@@ -23,7 +23,7 @@ import {
   registerAgentHookHandlers,
   type AgentHookIpcRegistrar
 } from '../ipc/agent-hooks/agent-hooks'
-import { getPtyIdForPaneKey } from '../pty/pane/key-state'
+import { getPtyIdForPaneKey } from '../ipc/pty/pane/key-state'
 import type { Store } from '../persistence/loading-store/store'
 import { bindAgentAwakeToHookStatus } from '../power/agent-awake-hook-status-binding'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -188,13 +188,13 @@ export function registerBackendCoreIpcHandlers(opts: RegisterBackendCoreIpcOptio
   })
   const hookChannels = channelsByPrefix('hooks:').filter((channel) => channel !== 'hooks:check')
   registerLazyBackendIpcGroup(registrar, hookChannels, async (ipc) => {
-    const [inspect, files, { broadcastWhenWslDistroRunning }] = await Promise.all([
+    const [inspect, files] = await Promise.all([
       import('../ipc/hooks/register-worktree-hook-inspection-handler'),
-      import('../ipc/hooks/register-worktree-hook-file-handlers'),
-      import('../ipc/preflight/preflight-wsl-refusal-retry')
+      import('../ipc/hooks/register-worktree-hook-file-handlers')
     ])
     inspect.registerWorktreeHookInspectionHandler({ store }, ipc)
-    files.registerWorktreeHookFileHandlers({ store }, ipc, broadcastWhenWslDistroRunning)
+    // Main owns the WSL distro retry watcher so backend restarts never drop a pending retry.
+    files.registerWorktreeHookFileHandlers({ store }, ipc)
   })
   const getFolderWorkspacePathsById = () =>
     folderWorkspacePathsFromList(store.getFolderWorkspaces())

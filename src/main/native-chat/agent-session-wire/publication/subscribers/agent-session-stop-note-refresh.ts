@@ -12,10 +12,7 @@ import {
   deliverToSubscriber,
   type SubscriberDeliveryPort
 } from './agent-session-subscriber-catch-up'
-import {
-  followSubscriberFrame,
-  type SubscriberFrameCapture
-} from './agent-session-subscriber-frame-capture'
+import type { SubscriberFrameCapture } from './agent-session-subscriber-frame-capture'
 import { sameJournalCursor } from '../../../agent-session-journal/replay/journal-cursor'
 import type { Subscriber } from './agent-session-subscribe-input'
 
@@ -29,12 +26,13 @@ export async function resumeSubscriber(
   hostNow: number,
   refreshForkMarkers: () => Promise<void>
 ): Promise<void> {
-  let frame: Awaited<ReturnType<typeof deliverToSubscriber>>
-  const caughtUp = deliverToSubscriber(port, { subscriber, journal, hostNow, emitCheckpoint: true })
-  await followSubscriberFrame(
-    caughtUp.then((delivered) => (frame = delivered)),
-    refreshForkMarkers
-  )
+  let frame = await deliverToSubscriber(port, {
+    subscriber,
+    journal,
+    hostNow,
+    emitCheckpoint: true
+  })
+  await refreshForkMarkers()
   while (
     frame &&
     (await refreshDerivedStopNotes(port, subscriber, journal, hostNow, frame)) === 'moved'

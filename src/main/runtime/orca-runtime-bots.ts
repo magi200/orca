@@ -1,16 +1,15 @@
-import type { RuntimeAutomationCommandSurface } from './integrations/automations/runtime-automation-command-surface'
 import type { BotSessionHooks } from '../bots/bot-turn-ended'
 import { UNSET_BOT_SESSION_HOOKS } from '../bots/bot-session-hooks-unset'
 import { join } from 'node:path'
 import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/contracts/agent-status-types'
-import type { BotAccessRequestWatch } from '../bots/access/bot-access-request-watch'
+import type { BotAccessRequestWatch } from '../bots/bot-access-request-watch'
 import type { ConnectorGitHubInstallations } from '../connector-cloud/connector-github-installations'
 import type { InstalledTelegramHost, TelegramHostService } from '../telegram/telegram-host-install'
 import type { IMessageHost } from '../imessage/imessage-host'
 import type { InstalledLarkHost, LarkHostService } from '../lark/lark-host-install'
 import { BotChangeNotices } from '../bots/bot-change-notices'
-import { deleteAutomationsOfBot } from '../bots/automations/bot-automations-removal'
-import { syncBotAutomationAgents } from '../bots/automations/bot-automation-agent-sync'
+import { deleteAutomationsOfBot } from '../bots/bot-automations-removal'
+import { syncBotAutomationAgents, type BotAutomationSync } from '../bots/bot-automation-agent-sync'
 import { BotController } from '../bots/bot-controller'
 import {
   BotLookAroundStore,
@@ -32,11 +31,11 @@ import { BotsDbWorkerClient } from '../bots/db-worker/bots-db-worker-client'
 import { profileAccountUserId } from '../orca-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import { OrcaRuntimeWithBotTeamShare } from './orca-runtime-bot-team-share'
-import { watchBotSettingsChangeSources } from '../bots/settings/bot-settings-change-sources'
+import { watchBotSettingsChangeSources } from '../bots/bot-settings-change-sources'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
-import type { BotChatTreeIndex } from '../bots/chat-tree/bot-chat-tree-index'
-import { BotChatTreeWorkerCache } from '../bots/chat-tree/bot-chat-tree-worker-cache'
-import { pairedBotRosterCache } from '../bots/hosts/paired-bot-rosters'
+import type { BotChatTreeIndex } from '../bots/bot-chat-tree-index'
+import { BotChatTreeWorkerCache } from '../bots/bot-chat-tree-worker-cache'
+import { pairedBotRosterCache } from '../bots/paired-bot-rosters'
 import type { DispatchRowChange } from './orchestration/db/worker-status-notice'
 import { runtimeBotItems } from '../bots/runtime-bot-items'
 import { botItemOfReport } from '../bots/bot-item-report-fact'
@@ -161,7 +160,7 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
     return this.shareServices.picks()
   }
 
-  /** The desktop app hands in its OrcaVIP Cloud client and where shared bots download; the headless
+  /** The desktop app hands in its Orca Cloud client and where shared bots download; the headless
    *  runtime has none. */
   setBotShareClient(client: BotShareClientSource, download: BotShareDownloadPolicy): void {
     this.shareServices.setClient(client, download)
@@ -278,8 +277,8 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
     }
   }
 
-  declare deleteAutomation: RuntimeAutomationCommandSurface['deleteAutomation']
-  declare updateAutomations: RuntimeAutomationCommandSurface['updateAutomations']
+  abstract deleteAutomation(id: string): Promise<{ removed: boolean; id: string }>
+  abstract updateAutomations(entries: BotAutomationSync['entries']): BotAutomationSync['results']
   abstract notifyMcpServersChanged(): void
 
   protected abstract leaveBotGroups(botId: string): Promise<void>

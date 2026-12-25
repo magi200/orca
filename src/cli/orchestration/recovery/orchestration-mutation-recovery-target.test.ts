@@ -5,13 +5,13 @@ import { parseArgs } from '../../arguments/args'
 
 const SEND = ['orca', 'orchestration', 'send', '--type', 'worker_done', '--subject', 'done']
 
-function recover(originalCommand: string[], options: { unsent?: boolean; method?: string } = {}) {
+function recover(originalCommand: string[]) {
   const error = orchestrationMutationRecoveryError(
     new RuntimeClientError('runtime_timeout', 'Timed out.', {
       orchestrationRequestId: 'request_1',
       originalCommand
     }),
-    { ...options, flags: parseArgs(originalCommand.slice(1)).flags }
+    { flags: parseArgs(originalCommand.slice(1)).flags }
   )
   if (!(error instanceof RuntimeClientError)) {
     throw new Error('expected a recovery error')
@@ -19,7 +19,7 @@ function recover(originalCommand: string[], options: { unsent?: boolean; method?
   return error
 }
 
-describe('recovery guidance inspects the OrcaVIP the command chose', () => {
+describe('recovery guidance inspects the Orca the command chose', () => {
   it.each([
     ['a named environment', ['--environment', 'devbox'], ['--environment', 'devbox']],
     ['an explicit local route', ['--environment', 'local'], ['--environment', 'local']],
@@ -46,33 +46,6 @@ describe('recovery guidance inspects the OrcaVIP the command chose', () => {
     })
   })
 
-  it.each([
-    ['a sent start on the paired server', [], {}, ['--on', 'devbox']],
-    ['an unsent start here', [], { unsent: true }, []],
-    ['a bot item start here', ['--item', '7'], {}, []],
-    ['a session reuse here', ['--terminal', 'term_1'], {}, []]
-  ])('looks up worker-start --on for %s', (_case, extraFlags, options, receiptTarget) => {
-    const command = ['orca', 'orchestration', 'worker-start', '--on', 'devbox', ...extraFlags]
-
-    expect(
-      recover(command, { ...options, method: 'orchestration.workerStart' }).data
-    ).toMatchObject({
-      recovery: {
-        queryCommand: [
-          'orca',
-          'orchestration',
-          'request-show',
-          '--request',
-          'request_1',
-          '--environment',
-          'local',
-          ...receiptTarget,
-          '--json'
-        ]
-      }
-    })
-  })
-
   it('names no target when the command chose none', () => {
     expect(recover(SEND).data).toMatchObject({
       recovery: {
@@ -81,7 +54,7 @@ describe('recovery guidance inspects the OrcaVIP the command chose', () => {
     })
   })
 
-  it('withholds a default-target query when a pairing code chose the OrcaVIP, and never repeats the code', () => {
+  it('withholds a default-target query when a pairing code chose the Orca, and never repeats the code', () => {
     const error = recover([...SEND, '--pairing-code=private-code'])
 
     expect(error.data).toMatchObject({

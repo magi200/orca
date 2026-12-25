@@ -2,16 +2,15 @@
 // starts and settles every call it took. Tagged with the account, as the turn outbox is.
 import { readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { isMissingFileError } from '../runtime/rpc/server/pairing/device-registry-corruption'
 import { NewerAgentHooks } from './webhook-host-newer-agent-hooks'
 import {
   LedgerHook,
   StoredLedger,
-  WebhookCallEnd,
   type LedgerCall,
   type LedgerCallState,
   type LedgerIntent
 } from './webhook-host-ledger-schemas'
-import { isFileMissing } from '../../shared/errors/errno-code'
 
 export type { LedgerCall, LedgerCallState, LedgerHook, LedgerIntent }
 
@@ -27,12 +26,9 @@ const emptyLedger = (account: string): StoredLedger => ({
 })
 
 export class WebhookHostLedger {
-  /** A call just ended without a run. */
-  onOver: ((call: LedgerCall) => void) | null = null
   private stored: StoredLedger | null = null
   // The last write failed: memory holds what disk lacks, so the next save writes even if unchanged.
   private unsaved = false
-  private savingTold: Promise<void> | null = null
   private readonly newerAgentHooks: NewerAgentHooks<LedgerHook>
 
   constructor(
@@ -75,7 +71,7 @@ export class WebhookHostLedger {
       const parsed = StoredLedger.safeParse(JSON.parse(readFileSync(this.path, 'utf8')))
       return parsed.success ? parsed.data : null
     } catch (error) {
-      if (!isFileMissing(error)) {
+      if (!isMissingFileError(error)) {
         console.warn('[webhooks] the host ledger was unreadable; starting a new one')
       }
       return null
@@ -217,31 +213,12 @@ export class WebhookHostLedger {
     if (!call) {
       return undefined
     }
-    // Once a run started or took the call in, the cloud needs no word of how that run ends.
-    const waited = call.state === 'received' || call.state === 'waiting_capacity'
-    const end = waited ? WebhookCallEnd.safeParse(change.state).data : undefined
-    Object.assign(call, change, { updatedAt: now, ...(end ? { over: end } : {}) })
+    Object.assign(call, change, { updatedAt: now })
     if (change.state !== 'waiting_capacity') {
       delete call.retryAt
     }
     this.write()
-    if (end) {
-      this.onOver?.(call)
-    }
     return call
-  }
-
-  /** The cloud knows the call is over. One write saves all that one answer confirms. */
-  told(callId: string): void {
-    const call = this.call(callId)
-    if (!call?.over) {
-      return
-    }
-    delete call.over
-    this.savingTold ??= Promise.resolve().then(() => {
-      this.savingTold = null
-      this.write()
-    })
   }
 
   /**

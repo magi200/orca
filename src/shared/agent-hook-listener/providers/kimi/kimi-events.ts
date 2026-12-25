@@ -17,14 +17,6 @@ export function isKimiUserInputTool(toolName: string | undefined): boolean {
   return toolName?.replaceAll(/[^a-z0-9]/gi, '').toLowerCase() === 'askuserquestion'
 }
 
-/** A subagent's Stop names its own journal under `agents/<id>/`; the lead's is `agents/main/`. */
-function isKimiSubagentStop(hookPayload: Record<string, unknown>): boolean {
-  const agentDir = /[\\/]agents[\\/]([^\\/]+)[\\/][^\\/]+$/.exec(
-    readString(hookPayload, 'transcript_path') ?? ''
-  )?.[1]
-  return agentDir !== undefined && agentDir !== 'main'
-}
-
 // Normalize Claude-shaped events while retaining Kimi attribution.
 export function normalizeKimiEvent(
   state: HookListenerState,
@@ -47,10 +39,6 @@ export function normalizeKimiEvent(
           sessionBoundary: true
         })
       : null
-  }
-
-  if (eventName === 'Stop' && isKimiSubagentStop(hookPayload)) {
-    return null
   }
 
   const toolName = readString(hookPayload, 'tool_name')
@@ -77,10 +65,7 @@ export function normalizeKimiEvent(
   const snapshot = resolveToolState(
     state,
     paneKey,
-    extractToolFields('kimi', eventName, {
-      ...hookPayload,
-      last_assistant_message: hookPayload.last_assistant_message ?? hookPayload.response_text
-    }),
+    extractToolFields('kimi', eventName, hookPayload),
     { resetOnNewTurn: isNewTurnEvent('kimi', eventName) }
   )
 

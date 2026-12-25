@@ -1,5 +1,3 @@
-import { hasChatGptCredential } from './codex-credential-fields'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -103,12 +101,6 @@ export class CodexAccountIdentity {
         workspaceLabel: null,
         workspaceAccountId: null
       }
-    }
-    if (
-      identity.chatgptUserId &&
-      (!isPlainRecord(parsed) || !hasChatGptCredential(parsed.tokens))
-    ) {
-      return { ...identity, chatgptUserId: null }
     }
     return identity
   }

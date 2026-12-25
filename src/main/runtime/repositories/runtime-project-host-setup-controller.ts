@@ -23,7 +23,7 @@ import { getProjectHostSetupForRepo } from '../../../shared/project/host-setup/p
 import type { RepositoryMetadataOwner } from '../../workspaces/catalog/imported-folder-project-link'
 import { invalidateAuthorizedRootsCache } from '../../ipc/worktrees/removal/registered-worktree-roots-cache'
 import { SshHostNotServedError } from '../../providers/ssh-host-not-served-error'
-import { runWorktreeChangeInvalidators } from '../../workspaces/catalog/worktree-change-invalidators'
+import { runWorktreeChangeInvalidators } from '../../ipc/worktrees/listing/worktree-change-invalidators'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { readAllWorktreeMetaForRepo } from '../../persistence/host-qualified-worktree-meta'
 import {
@@ -77,15 +77,15 @@ export class RuntimeProjectHostSetupController {
   constructor(private readonly deps: RuntimeProjectHostSetupDependencies) {}
 
   listProjects(): Project[] {
-    return this.deps.getStore()?.getProjects() ?? []
+    return this.deps.getStore()?.getProjects?.() ?? []
   }
 
   updateProject(projectId: string, updates: ProjectUpdateArgs['updates']): Project {
     const store = this.deps.getStore()
-    if (!store) {
+    if (!store?.updateProject) {
       throw new Error('runtime_unavailable')
     }
-    const existing = store.getProjects().find((entry) => entry.id === projectId)
+    const existing = store.getProjects?.().find((entry) => entry.id === projectId)
     assertWslMoveReposWritable(store, existing?.sourceRepoIds ?? [])
     const finishMembersTelemetry = trackProjectMembersUpdate(existing)
     const project = store.updateProject(projectId, updates)
@@ -99,7 +99,7 @@ export class RuntimeProjectHostSetupController {
   }
 
   listSetups(): ProjectHostSetup[] {
-    return this.deps.getStore()?.getProjectHostSetups() ?? []
+    return this.deps.getStore()?.getProjectHostSetups?.() ?? []
   }
 
   /** What clients may list; internal lookups keep the full store, as `listSetups` does. */
@@ -109,7 +109,7 @@ export class RuntimeProjectHostSetupController {
 
   createSetup(args: ProjectHostSetupCreateArgs): ProjectHostSetupCreateResult {
     const store = this.deps.getStore()
-    if (!store) {
+    if (!store?.createProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
     assertWslMoveHostSetupWritable(store, args)
@@ -185,15 +185,17 @@ export class RuntimeProjectHostSetupController {
   // Refuse unavailable/WSL-moving projects before any Git probe.
   updateSetup(args: ProjectHostSetupUpdateArgs): Promise<ProjectHostSetupUpdateResult> {
     const store = this.deps.getStore()
-    if (!store) {
+    const updateProjectHostSetup = store?.updateProjectHostSetup?.bind(store)
+    if (!store || !updateProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
     assertWslMoveHostSetupIdWritable(store, args)
-    return this.finishSetupUpdate(store, args)
+    return this.finishSetupUpdate(store, updateProjectHostSetup, args)
   }
 
   private async finishSetupUpdate(
     store: RuntimeStore,
+    updateProjectHostSetup: NonNullable<RuntimeStore['updateProjectHostSetup']>,
     args: ProjectHostSetupUpdateArgs
   ): Promise<ProjectHostSetupUpdateResult> {
     const { updateProjectHostSetupWithProvenKind } =
@@ -202,7 +204,7 @@ export class RuntimeProjectHostSetupController {
       store,
       (setupArgs) => {
         assertWslMoveHostSetupIdWritable(store, setupArgs)
-        return store.updateProjectHostSetup(setupArgs)
+        return updateProjectHostSetup(setupArgs)
       },
       args,
       true
@@ -226,7 +228,7 @@ export class RuntimeProjectHostSetupController {
 
   deleteSetup(args: ProjectHostSetupDeleteArgs): ProjectHostSetupDeleteResult {
     const store = this.deps.getStore()
-    if (!store) {
+    if (!store?.deleteProjectHostSetup) {
       throw new Error('runtime_unavailable')
     }
     assertWslMoveHostSetupIdWritable(store, args)

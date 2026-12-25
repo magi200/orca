@@ -1,4 +1,4 @@
-// A worker whose turn ended while OrcaVIP was down, or whose chat the run that just ended cut and OrcaVIP did
+// A worker whose turn ended while Orca was down, or whose chat the run that just ended cut and Orca did
 // not continue, raised no live edge. One pass at startup observes each as a live edge would: a terminal
 // as its live stop, so a rest already reported is not reported again, and a chat as the restart left it.
 // Other chats are not opened.
@@ -53,9 +53,9 @@ export type RestartWorkerStopReportDeps = {
 }
 
 const CUT_BY: Record<StructuredAgentSessionRestartCut['cause'], string> = {
-  crash: 'OrcaVIP crashed during its turn',
-  quit: 'OrcaVIP quit during its turn',
-  update: 'OrcaVIP restarted to update during its turn'
+  crash: 'Orca crashed during its turn',
+  quit: 'Orca quit during its turn',
+  update: 'Orca restarted to update during its turn'
 }
 
 export function openDispatchIds(db: OrchestrationDb): string[] {
@@ -65,7 +65,7 @@ export function openDispatchIds(db: OrchestrationDb): string[] {
     .flatMap((row) => (typeof row.id === 'string' ? [row.id] : []))
 }
 
-/** A chat worker OrcaVIP did not continue: reported as the restart left it, never as an idle finish. */
+/** A chat worker Orca did not continue: reported as the restart left it, never as an idle finish. */
 async function reportCutChat(
   deps: RestartWorkerStopReportDeps,
   chats: NonNullable<RestartWorkerStopReportDeps['chats']>,
@@ -164,7 +164,7 @@ export function reportDismissedCutWorkers(
       observeCutWorkerGone(deps, { kind: 'local', dispatch: worker.dispatch }, sessionId, cut, {
         from: worker.from,
         cause: cut.continuationUnconfirmed
-          ? `${CUT_BY[cut.cause]}; OrcaVIP asked its agent to continue but never saw it start, and its restart offer was dismissed`
+          ? `${CUT_BY[cut.cause]}; Orca asked its agent to continue but never saw it start, and its restart offer was dismissed`
           : `${CUT_BY[cut.cause]}, and its restart offer was dismissed`,
         lastOutput: deps.lastOutput(sessionId)
       })
@@ -228,11 +228,8 @@ export async function reportWorkerStopsAcrossRestart(
     // No receipt outlives a restart: a start still undecided is decided now, as its live report would be.
     if (state === 'starting' || state === 'start_unknown') {
       visit(dispatchId, async () => {
-        try {
-          await deps.reportUnconfirmedStart(dispatchId)
-        } finally {
-          armPendingGoneReportRetry(db, dispatchId, deps.reportDeps)
-        }
+        await deps.reportUnconfirmedStart(dispatchId)
+        armPendingGoneReportRetry(db, dispatchId, deps.reportDeps)
       })
       continue
     }
@@ -274,15 +271,10 @@ export async function reportWorkerStopsAcrossRestart(
     const session = db.getDispatchContextById(dispatchId)?.assignee_orca_session_id
     if (!session || (awaitingDecision && !awaitingDecision.has(session))) {
       visit(dispatchId, () => {
-        let sent = false
-        try {
-          sent = reconsiderWorkerRest(db, dispatchId, deps.reportDeps)
-        } finally {
-          if (!sent && pendingGone) {
-            armPendingGoneReportRetry(db, dispatchId, deps.reportDeps)
-          }
-        }
         // An escalation that goes out only now promises a continue too.
+        if (!reconsiderWorkerRest(db, dispatchId, deps.reportDeps) && pendingGone) {
+          armPendingGoneReportRetry(db, dispatchId, deps.reportDeps)
+        }
         deps.armUsageLimitStall?.(dispatchId)
       })
     }

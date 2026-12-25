@@ -7,11 +7,10 @@ import {
   type ConnectorOffer,
   type ConnectorOfferSource
 } from '../../../../../src/shared/bots/bot-connector-offer'
-import { useHostBotById, useHostBotsEntry } from '../../../bots/core/host-bot-store'
-import { useBotPanelOpener } from '../../../bots/items/bot-item-open'
-import { botLinearWorkspaces } from '../../../../../src/shared/bot-types'
+import { useHostBotById, useHostBotsEntry } from '../../../bots/host-bot-store'
+import { useBotPanelOpener } from '../../../bots/bot-item-open'
 import type { ConnectorPage } from '../../../bots/connectors/connector-pages'
-import type { PhoneBot } from '../../../bots/core/host-bots-operations'
+import type { PhoneBot } from '../../../bots/host-bots-operations'
 import { useMobileBotCardHost } from './bot-cards/mobile-bot-card-host'
 import { CHAT_CARD_ICON } from './kit/mobile-native-chat-card-layout'
 import { MobileNativeChatCard, mobileNativeChatSavedForLater } from './kit/MobileNativeChatCard'
@@ -21,7 +20,7 @@ import {
 } from './kit/MobileNativeChatNotificationRow'
 import { MobileNativeChatSettledLine } from './kit/MobileNativeChatSettledLine'
 import { useMobileBotOfferAnswer } from './bot-cards/use-mobile-bot-offer-answer'
-import { MobileConnectorLogo } from '../../../bots/connectors/MobileConnectorSourceIcon'
+import { MobileConnectorLogo } from '../../../bots/MobileConnectorSourceIcon'
 import { GH_AUTH_LOGIN } from '../../../bots/connectors/MobileGhSignedOutLine'
 import { usePhoneGitHubAccount } from '../../../bots/connectors/use-phone-connector-account'
 import { ghSignedOut } from '../../../../../src/shared/connector-bot-github-contract'
@@ -53,22 +52,6 @@ export function connectorOfferConnected(bot: PhoneBot | null, offer: ConnectorCa
       github: bot.github ?? null
     },
     { source: offer.source, workspace: offer.workspace }
-  )
-}
-
-/** Whether an older host's Slack or Linear offer (a workspace, no `addAccess`) may still have it to add:
- *  Linear's are matched by name; the phone doesn't know Slack's. */
-function namesUnaddedWorkspace(bot: PhoneBot | null, offer: ConnectorCardOffer): boolean {
-  const wanted = offer.workspace?.toLowerCase()
-  if (!bot || !wanted || (offer.source !== 'slack' && offer.source !== 'linear')) {
-    return false
-  }
-  return (
-    offer.source === 'slack' ||
-    !botLinearWorkspaces(bot).some(
-      (entry) =>
-        entry.workspaceName.toLowerCase() === wanted || entry.urlKey?.toLowerCase() === wanted
-    )
   )
 }
 
@@ -130,7 +113,7 @@ export function MobileNativeChatConnectorOfferRow({
   const [copied, setCopied] = useState(false)
   const name = CONNECTOR_OFFER_NAMES[offer.source]
   const connected = connectorOfferConnected(bot, offer)
-  // The offer is in the bot's own chat, so the chat's host runs it. Google events don't go through OrcaVIP Cloud.
+  // The offer is in the bot's own chat, so the chat's host runs it. Google events don't go through Orca Cloud.
   const host = useMobileBotCardHost()
   const cloudStatus = useHostBotsEntry(host?.hostKey ?? null)?.connectorStatus
   const paused = connected && offer.source !== 'google' && cloudStatus === 'signed-out'
@@ -153,7 +136,6 @@ export function MobileNativeChatConnectorOfferRow({
   const addsWorkspace =
     workspace !== undefined && connectorOfferConnected(bot, { ...offer, workspace: undefined })
   const addsAccess = offer.addAccess === true && offer.source !== 'google'
-  const mayAddWorkspace = !answer.dismissed && namesUnaddedWorkspace(bot, offer)
   const named = workspace ? `${name} · ${workspace}` : name
   const mark = <MobileConnectorLogo source={offer.source} size={NOTIFICATION_MARK} />
   const icon = <MobileConnectorLogo source={offer.source} size={CHAT_CARD_ICON} />
@@ -163,7 +145,7 @@ export function MobileNativeChatConnectorOfferRow({
       <MobileNativeChatNotificationRow
         leading={mark}
         title={named}
-        warning={t('bots.connectorOffer.paused', 'Paused until {{host}} signs in to OrcaVIP.', {
+        warning={t('bots.connectorOffer.paused', 'Paused until {{host}} signs in to Orca.', {
           host: host?.hostLabel
         })}
         wraps
@@ -207,10 +189,10 @@ export function MobileNativeChatConnectorOfferRow({
       />
     )
   }
-  // OrcaVIP on the computer connects it where this phone has no page for it.
+  // Orca on the computer connects it where this phone has no page for it.
   const elsewhere = openSetup
     ? null
-    : t('chat.botCards.google.connect.inOrca', 'In OrcaVIP on your computer')
+    : t('chat.botCards.google.connect.inOrca', 'In Orca on your computer')
   if (connected && addsAccess) {
     return (
       <MobileNativeChatCard
@@ -269,12 +251,6 @@ export function MobileNativeChatConnectorOfferRow({
             label={t('bots.connectorOffer.connectedCapsule', '{{service}} connected', {
               service: named
             })}
-            action={
-              mayAddWorkspace && openSetup
-                ? { label: t('bots.connectors.addWorkspace', 'Add workspace'), onPress: openSetup }
-                : null
-            }
-            wraps={mayAddWorkspace}
             fontScale={fontScale}
           />
         ) : null

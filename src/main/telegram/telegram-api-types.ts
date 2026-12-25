@@ -76,7 +76,7 @@ export type TelegramMessage = {
   entities?: TelegramMessageEntity[]
   caption_entities?: TelegramMessageEntity[]
   media_group_id?: string
-  /** Set by OrcaVIP, not Telegram: every item of a folded album, this one included. */
+  /** Set by Orca, not Telegram: every item of a folded album, this one included. */
   album?: TelegramMessage[]
   photo?: TelegramPhotoSize[]
   document?: TelegramDocument
@@ -102,8 +102,6 @@ export type TelegramUpdate = {
   edited_message?: TelegramMessage
   channel_post?: TelegramMessage
   callback_query?: TelegramCallbackQuery
-  /** Set by folding: the updates an album arrived as, in order. */
-  albumUpdates?: TelegramUpdate[]
 }
 
 export type TelegramWebhookInfo = {

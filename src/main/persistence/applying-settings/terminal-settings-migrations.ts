@@ -1,6 +1,5 @@
 import { homedir } from 'node:os'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { getDefaultWorkspaceDir } from '../../../shared/orca-profiles/constants'
 import type { OrcaWorkspaceLayout } from '../../../shared/worktree/paths/orca-workspace-layout'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
 import {
@@ -22,19 +21,17 @@ import { expandLeadingHomePath } from '../../filesystem/home-path-expansion'
 import { normalizeWorkspaceDirInput } from '../../../shared/worktree/paths/workspace-dir-input'
 import type { RetiredGlobalSettings } from './retired-global-settings'
 
-/** A blank, raw ~ or padded absolute path resolves inside each repo (#23896, #34944, STA-14308); normalize at the store boundary. */
+/** A raw ~ or padded absolute path resolves inside each repo (#34944, STA-14308); normalize at the store boundary. */
 export function normalizeWorkspaceDirSetting(
   settings: Partial<GlobalSettings>
 ): Partial<GlobalSettings> {
   return typeof settings.workspaceDir === 'string'
     ? {
         ...settings,
-        workspaceDir: settings.workspaceDir.trim()
-          ? expandLeadingHomePath(
-              normalizeWorkspaceDirInput(settings.workspaceDir, process.platform === 'win32'),
-              homedir()
-            )
-          : getDefaultWorkspaceDir(homedir())
+        workspaceDir: expandLeadingHomePath(
+          normalizeWorkspaceDirInput(settings.workspaceDir, process.platform === 'win32'),
+          homedir()
+        )
       }
     : settings
 }
@@ -109,10 +106,10 @@ export function readLegacyTerminalScrollbackSettings(
     : {}
 }
 
-// OrcaVIP's own agy and its retired ACP server lived here; users install agy themselves now.
+// Orca's own agy and its retired ACP server lived here; users install agy themselves now.
 const RETIRED_AGY_COPY = /[\\/]agent-runtimes[\\/](?:agy|antigravity)[\\/]/i
 
-/** Whether the program `command` runs (never an argument) is in OrcaVIP's retired agy folders. */
+/** Whether the program `command` runs (never an argument) is in Orca's retired agy folders. */
 function runsRetiredAgyCopy(command: string): boolean {
   // PowerShell needs `&` before a quoted path; the path after it is the program.
   const input = command.trim().replace(/^&\s*/, '')
@@ -121,7 +118,7 @@ function runsRetiredAgyCopy(command: string): boolean {
   return parsed.ok && RETIRED_AGY_COPY.test(parsed.binary)
 }
 
-/** An Antigravity Command naming OrcaVIP's deleted copy would leave terminals launching nothing. */
+/** An Antigravity Command naming Orca's deleted copy would leave terminals launching nothing. */
 function withoutRetiredAgyCommand(
   overrides: GlobalSettings['agentCmdOverrides'] | undefined
 ): GlobalSettings['agentCmdOverrides'] | undefined {

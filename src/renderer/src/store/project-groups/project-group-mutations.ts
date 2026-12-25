@@ -1,5 +1,6 @@
 import { initializeNewRootProjectGroupOrder } from './project-group-update-persistence'
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { selectProjectGroupRemovalTargets } from './project-group-removal-targets'
@@ -22,7 +23,6 @@ import { mergeProjectCompatibilityForHostRepoChange } from '../repos/repo-catalo
 import { applyProjectGroupDeleteCascade } from './project-group-removal-state'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
-import { notifyProjectMoveFailed } from './project-move-failure-toast'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 
@@ -38,9 +38,15 @@ function notifyProjectGroupOnOtherHost(): void {
   )
 }
 
+function notifyProjectMoveFailed(error?: unknown): void {
+  toast.error(translate('auto.store.slices.repos.moveProjectFailed', 'Could not move project'), {
+    description: readIpcErrorMessage(error)
+  })
+}
+
 export function createProjectGroupMutationActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<
   RepoSlice,
   | 'createProjectGroup'
@@ -209,7 +215,7 @@ export function createProjectGroupMutationActions(
         if (stillExists) {
           failedProjectRemovals.push({
             projectId,
-            reason: 'Project remained in OrcaVIP after removeProject completed.'
+            reason: 'Project remained in Orca after removeProject completed.'
           })
         } else {
           removedProjectIds.push(projectId)
@@ -285,7 +291,7 @@ export function createProjectGroupMutationActions(
         return true
       } catch (err) {
         console.error('Failed to move repo to group:', err)
-        return fail(() => notifyProjectMoveFailed(readIpcErrorMessage(err)))
+        return fail(() => notifyProjectMoveFailed(err))
       }
     }
   }

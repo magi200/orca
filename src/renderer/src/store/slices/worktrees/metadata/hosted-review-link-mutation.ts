@@ -1,4 +1,6 @@
-import type { AppStoreSet } from '../../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../../types'
+import type { WorktreeSlice } from '../worktree-slice-contract'
 import {
   clearCopyReviewLinks,
   deleteCopyTombstones,
@@ -271,7 +273,7 @@ export function sanitizeHostedReviewLinksForBranchClears<
 }
 
 export function applyHostedReviewLinkClear(
-  set: AppStoreSet,
+  set: Parameters<StateCreator<AppState, [], [], WorktreeSlice>>[0],
   worktreeId: string,
   copy: WorktreeCopyClear,
   updates: HostedReviewClearUpdates = CLEARED_HOSTED_REVIEW_LINK_UPDATES

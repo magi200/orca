@@ -34,7 +34,7 @@ export type TaskFolderSourceControlRoute = {
 const UNSERVED_RELAY_METHOD =
   /^Method '[^']+' is not served by this computer, so it is not relayed$/
 
-/** Only an explicit unknown-method refusal, by the host or the computer relaying to it, proves an older OrcaVIP. */
+/** Only an explicit unknown-method refusal, by the host or the computer relaying to it, proves an older Orca. */
 export function isUnknownTaskFolderMethodError(error: unknown): boolean {
   if (!error || typeof error !== 'object' || !('code' in error)) {
     return false
@@ -65,7 +65,7 @@ export function getTaskFolderStatus(
       ...(wakeWslDistro ? { wakeWslDistro: true } : {})
     })
   }
-  return callRuntimeRpc<MultiRepoWorkspaceStatusSnapshot>(
+  return callRuntimeRpc(
     route.target,
     'git.taskFolderStatus',
     {
@@ -93,7 +93,7 @@ export function commitTaskFolderMember(
   if (route.target.kind === 'local') {
     return window.api.projects.commitCompanionMember({ worktreeId: route.worktreeId, ...args })
   }
-  return callRuntimeRpc<{ commitHash: string; committedStagedOnly: boolean; statusToken?: string }>(
+  return callRuntimeRpc(
     route.target,
     'git.taskFolderCommitMember',
     { worktree: toRuntimeWorktreeSelector(route.worktreeId), ...args },
@@ -123,7 +123,7 @@ export function pushTaskFolderMember(
     })
   }
   const needsOptions = options.pushTarget || options.forceWithLease || options.setUpstream
-  return callRuntimeRpc<{ branch: string; remote: string; compareUrl: string | null }>(
+  return callRuntimeRpc(
     route.target,
     needsOptions ? 'git.taskFolderPushReviewedMember' : 'git.taskFolderPushMember',
     {
@@ -144,7 +144,7 @@ export function getTaskFolderMemberDiff(
   if (route.target.kind === 'local') {
     return window.api.projects.getCompanionFileDiff({ worktreeId: route.worktreeId, ...args })
   }
-  return callRuntimeRpc<{ diff: string }>(
+  return callRuntimeRpc(
     route.target,
     'git.taskFolderMemberDiff',
     { worktree: toRuntimeWorktreeSelector(route.worktreeId), ...args },

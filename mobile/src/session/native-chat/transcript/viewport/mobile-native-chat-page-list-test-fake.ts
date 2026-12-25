@@ -235,7 +235,6 @@ export function PageListTestHarness({
   rows,
   resolveRow,
   turnLive,
-  currentKey,
   header = null,
   onFollowing,
   onTail
@@ -244,8 +243,6 @@ export function PageListTestHarness({
   rows: readonly NativeChatMessage[]
   resolveRow?: Parameters<typeof MobileNativeChatPageList>[0]['resolveRow']
   turnLive?: boolean
-  /** The key a row has now, for one that was drawn under an earlier key. */
-  currentKey?: (key: string) => string
   header?: ReactElement | null
   onFollowing?: (isFollowing: () => boolean) => void
   onTail?: (tail: MobileNativeChatTailFollow) => void
@@ -263,10 +260,10 @@ export function PageListTestHarness({
     () => ({
       scope,
       keyOf: (row: NativeChatMessage) => row.id,
-      current: currentKey ?? ((key: string) => key),
+      current: (key: string) => key,
       placement: () => 'row'
     }),
-    [scope, currentKey]
+    [scope]
   )
   const listRef = useRef<MobileNativeChatListHandle | null>(null)
   return createElement(MobileNativeChatPageList, {

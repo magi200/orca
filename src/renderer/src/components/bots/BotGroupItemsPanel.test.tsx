@@ -129,7 +129,6 @@ vi.mock('./use-bot-group-items', () => ({
 }))
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   mockedGroups = []
   mockedItems = [planned]
   cleanup()
@@ -170,7 +169,6 @@ it('hides rows from another group under group scope and labels them under Everyw
   })
   mockedGroups = [harbor, cinder]
   mockedItems = [cinderItem]
-  vi.stubGlobal('api', { ui: { set: async () => {} } })
 
   render(<BotGroupItemsPanel group={harbor} />, { wrapper: TooltipProvider })
   expect(screen.queryByText('Pick retention window for Cinder logs')).toBeNull()

@@ -10,7 +10,6 @@ import {
   toHostFsPath
 } from './git-checkpoint-path-containment'
 import { resolveCheckpointGitCommonDir } from './git-checkpoint-repo-probe'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 export const MAX_SYMLINK_EXPANSIONS = 40
 const PATH_SEP_RE = process.platform === 'win32' ? /[\\/]+/ : /\/+/
@@ -35,6 +34,15 @@ export type InspectSymlinkChainOptions = {
   maxExpansions?: number
 }
 
+export function fsErrorCode(error: unknown): unknown {
+  return typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+}
+
+export function isAbsentFsError(error: unknown): boolean {
+  const code = fsErrorCode(error)
+  return code === 'ENOENT' || code === 'ENOTDIR'
+}
+
 export function canonicalGitAttributesIndexPath(relPath: string): string {
   return relPath.replace(/(^|\/)\.gitattributes$/i, '$1.gitattributes')
 }
@@ -43,7 +51,7 @@ export async function statIfPresent(hostPath: string) {
   try {
     return await lstat(hostPath, { bigint: true })
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isAbsentFsError(error)) {
       return null
     }
     throw error
@@ -183,7 +191,7 @@ export async function inspectSymlinkChain(
     try {
       info = await lstat(prefix)
     } catch (error) {
-      if (isDefinitiveAbsence(error)) {
+      if (isAbsentFsError(error)) {
         return result(path.resolve(await canonicalizeParent(prefix), segment, ...pending), false)
       }
       throw error
@@ -221,7 +229,7 @@ export async function inspectSymlinkChain(
 
   const current = path.join(root, ...resolvedSegments)
   const finalPath = await realpath(current).catch((error) => {
-    if (isDefinitiveAbsence(error)) {
+    if (isAbsentFsError(error)) {
       return current
     }
     throw error
@@ -284,7 +292,7 @@ export async function guardGitInfoAttributes(input: {
   const commonDirHost = toHostFsPath(gitCommonDir, input.wslDistro)
   const infoAttrsHost = toHostFsPath(infoAttrsGitPath, input.wslDistro)
   const realCommonDir = await realpath(commonDirHost).catch((error) => {
-    if (isDefinitiveAbsence(error)) {
+    if (isAbsentFsError(error)) {
       return path.resolve(commonDirHost)
     }
     throw error

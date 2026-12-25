@@ -31,7 +31,7 @@ const PANE_BLOCKERS = new Set<WslMoveBlocker['kind']>([
   'agent-not-resumable'
 ])
 
-/** Opens the busy terminal so the user can stop it there; OrcaVIP never ends it for them. */
+/** Opens the busy terminal so the user can stop it there; Orca never ends it for them. */
 export function showBlockingTerminal(paneKey: string): void {
   const pane = parsePaneKey(paneKey)
   const { tabsByWorktree } = useAppStore.getState()
@@ -66,7 +66,7 @@ export function showBlockingChat({ sessionId, workspaceId }: WslMoveBlockingChat
     void toast(
       translate(
         'wslMove.orchestrator.chatNotOpened',
-        'OrcaVIP could not open that chat. Check again to refresh.'
+        'Orca could not open that chat. Check again to refresh.'
       )
     )
   void openExistingStructuredSession(
@@ -112,7 +112,7 @@ export function WslMoveOrchestratorStatusLine({
   distro: string
   /** The host row's environment: Add on host adds moved projects' folders there. */
   environmentId: string
-  /** The host row's own Remove, offered for a gone or replaced distro in place of the retired Restore. */
+  /** The host row's own Remove; R38 offers it in place of the retired Restore. */
   onRemoveHost: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()

@@ -50,7 +50,7 @@ describe('continueStructuredAgentSessionsAtLaunch', () => {
     expect([...settled.cutByLastRun]).toEqual(['cut-chat'])
   })
 
-  it('skips explicitly closed chats while preserving visible, background, and newer-OrcaVIP offers', async () => {
+  it('skips explicitly closed chats while preserving visible, background, and newer-Orca offers', async () => {
     const { launch, adoptCrashCuts } = deps(false)
     launch.store = {
       listHeldSessionIds: () => ['visible-chat', 'closed-chat', 'background-chat'],
@@ -92,13 +92,10 @@ it('answers each paired client once without taking the run from the window or an
   const { launch, continueAfterRestart } = deps(true)
   continueAfterRestart.mockImplementation(async (...args: unknown[]) => {
     const options = args[3]
-    if (
-      options &&
-      typeof options === 'object' &&
-      'onReserved' in options &&
-      typeof options.onReserved === 'function'
-    ) {
-      options.onReserved([row])
+    if (options && typeof options === 'object' && 'onReserved' in options) {
+      if (typeof options.onReserved === 'function') {
+        options.onReserved([row])
+      }
     }
     return { resumed: [], continued: [] }
   })

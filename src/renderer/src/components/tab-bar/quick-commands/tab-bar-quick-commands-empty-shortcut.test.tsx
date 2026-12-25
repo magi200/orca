@@ -33,7 +33,7 @@ function EmptyRemoteHostHarness({
         <TabBarQuickCommandsButton
           worktreeId={worktreeId}
           groupId={GROUP_ID}
-          isFocused
+          isFocused={true}
           overflowMenuOpen={overflowOpen}
           onOverflowMenuOpenChange={setOverflowOpen}
         />

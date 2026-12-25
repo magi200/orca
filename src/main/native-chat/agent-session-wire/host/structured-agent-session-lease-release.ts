@@ -9,7 +9,6 @@ import {
   releaseStoredAgentSessionOwnerAfterSurfaceClose
 } from '../../../runtime/agent-session/ownership/agent-session-surface-release-transition'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
-import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentSessionEndedEvent } from '../providers/structured-agent-session-adapter'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
@@ -64,7 +63,6 @@ export async function releaseStoredStructuredAgentSessionOwnerAfterExit(input: {
   exitReason?: string
   unexpectedExitJournal?: AgentSessionJournal
   cleanIdleEvict?: boolean
-  failure?: AgentSessionFailureFact
 }): Promise<AgentSessionRecord> {
   const record = input.store.getRecord(input.sessionId)
   if (
@@ -96,8 +94,7 @@ export async function releaseStoredStructuredAgentSessionOwnerAfterExit(input: {
     ...(input.exitObservedAt === undefined ? {} : { exitObservedAt: input.exitObservedAt }),
     ...(input.exitReason ? { exitReason: input.exitReason } : {}),
     ...(canResumeByMail ? { resumeByMail: true } : {}),
-    ...(evictedIdle ? { evictedIdle: true } : {}),
-    ...(input.failure?.kind === 'hostDiskFull' ? { hostDiskFull: true } : {})
+    ...(evictedIdle ? { evictedIdle: true } : {})
   })
 }
 
@@ -149,8 +146,7 @@ export async function releaseExitedStructuredAgentSessionOwner(
           }
         : {}),
       ...(exit.deathEvidenceKind ? { deathEvidenceKind: exit.deathEvidenceKind } : {}),
-      ...(exit.outcomeLost ? { outcomeLost: true } : {}),
-      ...(exit.failure ? { failure: exit.failure } : {})
+      ...(exit.outcomeLost ? { outcomeLost: true } : {})
     })
     released = true
   } catch (error) {

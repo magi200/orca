@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import { readHostPlaces, type HostPlaces } from './project-admission-operations'
+import {
+  admissionErrorMessage,
+  readHostPlaces,
+  type HostPlaces
+} from './project-admission-operations'
 import type { ProjectAdmissionHost } from './use-project-admission-hosts'
-import { errorMessage } from '../../../src/shared/errors/error-message'
 
 /**
  * Each computer's home and default parent, read once a Clone or New repository view needs them and kept for
@@ -22,7 +25,7 @@ export function useHostPlaces(
     setFailure(null)
     readHostPlaces(host).then(
       (read) => live && setPlaces((known) => new Map(known).set(host.key, read)),
-      (error: unknown) => live && setFailure({ key: host.key, error: errorMessage(error) })
+      (error: unknown) => live && setFailure({ key: host.key, error: admissionErrorMessage(error) })
     )
     return () => {
       live = false

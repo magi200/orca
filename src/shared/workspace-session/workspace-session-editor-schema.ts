@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
-const persistedEditorFileSchema = lazyZodSchema(() =>
+export const persistedOpenFileSchema = lazyZodSchema(() =>
   z.object({
     filePath: z.string(),
     relativePath: z.string(),
@@ -17,11 +17,5 @@ const persistedEditorFileSchema = lazyZodSchema(() =>
     liveTail: z.boolean().optional(),
     isUntitled: z.boolean().optional(),
     deleteUntouchedOnClose: z.boolean().optional()
-  })
-)
-
-export const persistedOpenFileSchema = lazyZodSchema(() =>
-  persistedEditorFileSchema.extend({
-    strandedDrafts: z.array(persistedEditorFileSchema).optional()
   })
 )

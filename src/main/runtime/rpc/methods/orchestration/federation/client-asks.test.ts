@@ -1,5 +1,5 @@
 import { mkdtempSync, rmSync } from 'node:fs'
-import { BOT_REQUEST_UNREAD_NOTE_PAIRED } from '../../../../../bots/requests/bot-request-pending-view'
+import { BOT_REQUEST_UNREAD_NOTE_PAIRED } from '../../../../../bots/bot-request-pending-view'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -263,7 +263,7 @@ describe('agents here messaging agents on a paired computer', () => {
 
     expect(told()).toHaveLength(1)
     expect(told()[0]).toMatch(
-      /^Client A was removed from this OrcaVIP's paired computers\. Your question msg_/
+      /^Client A was removed from this Orca's paired computers\. Your question msg_/
     )
     expect(await ask()).toMatchObject({ ok: false, error: { code: 'remote_runtime_unavailable' } })
   })

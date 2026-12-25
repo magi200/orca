@@ -250,7 +250,7 @@ describe('structured mail: one turn per wake', () => {
     const card = [...chat.cards.values()][0]!.body
     expect(card.blocks[0]).toMatchObject({
       text: expect.stringMatching(
-        /^\[OrcaVIP: 5 messages, oldest first; a later message from the same sender may supersede/
+        /^\[Orca: 5 messages, oldest first; a later message from the same sender may supersede/
       )
     })
   })
@@ -508,7 +508,7 @@ describe('structured mail: one turn per wake', () => {
       const [block] = card.body.blocks
       return block?.type === 'text' ? block.text : ''
     })
-    expect(whole).toContain('[OrcaVIP: 2 messages')
+    expect(whole).toContain('[Orca: 2 messages')
     for (const text of pointers) {
       expect(text).toMatch(/^You have 2 orchestration messages \(.*\)\. Run/)
     }
@@ -628,6 +628,7 @@ describe('structured mail: one turn per wake', () => {
     it('folds what arrives meanwhile into one card once the waiting card is handed over', async () => {
       const delivery = lane(db, chat)
       const first = await arrive(delivery, send('a'))
+      const reads = vi.spyOn(db, 'getUndeliveredUnreadMessages')
       const later = [
         await arrive(delivery, send('b')),
         await arrive(delivery, send('c', 'question')),
@@ -635,6 +636,8 @@ describe('structured mail: one turn per wake', () => {
       ]
       expect(chat.handed()).toEqual([[first]])
       expect(later.map((id) => db.getMessageById(id)?.delivered_at)).toEqual([null, null, null])
+      // A held arrival reads escalations alone, by their own index, never the mail it holds.
+      expect(reads.mock.calls.filter(([, types]) => types === undefined)).toHaveLength(0)
       chat.takeWaiting()
       delivery.onJournalActivity(SESSION)
       await drain()

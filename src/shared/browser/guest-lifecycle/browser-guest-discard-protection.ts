@@ -1,5 +1,4 @@
 import type { BrowserLoadStallEvent } from './browser-guest-events'
-import { errorMessage } from '../../errors/error-message'
 export const BROWSER_GUEST_PROTECTION_CHALLENGE = 'browser:guest-protection-challenge'
 export const BROWSER_GUEST_PROTECTION_REPORT = 'browser:guest-protection-report'
 export const BROWSER_GUEST_UNLOAD_TIMEOUT_MS = 5_000
@@ -40,7 +39,7 @@ export type BrowserPageAttachFailureReason =
 export function browserPageAttachFailureReason(
   error: unknown
 ): BrowserPageAttachFailureReason | undefined {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   for (const reason of ['keychain_locked', 'keychain_unavailable'] as const) {
     if (message.endsWith(`browser_session_cookie_restore_unread:${reason}`)) {
       return reason
@@ -61,7 +60,6 @@ type BrowserPageAttachFailedEvent = {
 
 export type BrowserGuestDiscardApi = {
   reportGuestVisibility: (report: BrowserGuestVisibilityReport) => void
-  reportGuestReadFavicon: (report: BrowserGuestReadFavicon) => void
   onGuestIdleDiscardDue: (callback: (request: BrowserGuestIdleDiscardRequest) => void) => () => void
   refuseGuestIdleDiscard: (request: BrowserGuestIdleDiscardRequest) => void
   preparePageAttach: (args: {
@@ -107,20 +105,11 @@ export type BrowserGuestIdleDiscardToken = {
   /** Which request of this visibility episode; a late acknowledgment must not settle a newer one. */
   attempt?: number
 }
-/** A hosted page's loopback icon, which its pane read inside the guest. */
-export type BrowserGuestReadFavicon = {
-  browserPageId: string
-  webContentsId: number
-  documentUrl: string
-  faviconUrl: string | null
-}
-
 export type BrowserGuestVisibilityReport = {
   browserPageId: string
   webContentsId: number
   generation: number
   visible: boolean | null
-  documentToolsActive?: boolean
 }
 export type BrowserGuestIdleDiscardRequest = BrowserGuestVisibilityReport & {
   policyToken: BrowserGuestIdleDiscardToken

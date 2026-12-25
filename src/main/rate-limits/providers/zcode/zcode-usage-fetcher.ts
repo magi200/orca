@@ -25,12 +25,15 @@ import {
   type ZcodeTeamScope
 } from './zcode-team-plan'
 import { mapZcodeQuotaLimits } from './zcode-usage-mapping'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const API_TIMEOUT_MS = 15_000
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function readRecord(value: unknown): Record<string, unknown> | null {
-  return isPlainRecord(value) ? value : null
+  return isRecord(value) ? value : null
 }
 
 function unavailable(error: string): ProviderRateLimits {

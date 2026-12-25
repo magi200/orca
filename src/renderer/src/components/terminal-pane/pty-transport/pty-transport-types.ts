@@ -75,6 +75,7 @@ export type PtyBufferSnapshot = {
 
 /** Metadata for one authoritative replay payload. */
 export type PtyReplayDataMeta = {
+  clearBeforeReplay?: boolean
   pendingEscapeTailAnsi?: string
   /** Owner-proven Kitty flags at snapshotSeq; omission remains unknown rather than known zero. */
   kittyKeyboardFlags?: number
@@ -140,7 +141,7 @@ export type PtyConnectResult = TerminalLaunchResult & {
   pendingEscapeTailAnsi?: string
 }
 
-export type PtyCallbacks = {
+type PtyCallbacks = {
   onLaunchResult?: (result: TerminalAttachmentLaunchResult) => void
   /** Called before an adopted PTY can publish buffered/live bytes. */
   onReattachDetermined?: () => void
@@ -154,8 +155,7 @@ export type PtyCallbacks = {
   onError?: (message: string, errors?: string[]) => void
   onErrorCleared?: (message: string) => void
   onExit?: (code: number) => void
-  /** `inputClosed`: the program may still run, but no remount can give it input again. */
-  onWriteUnavailable?: (inputClosed?: boolean) => void
+  onWriteUnavailable?: () => void
   onRecoveryStateChange?: (state: PtyTransportRecoveryState) => void
   /** `dropsReported`: the host sends onPausedOutputDropped, so a pause without one lost nothing. */
   onOutputPauseChanged?: (paused: boolean, supported: boolean, dropsReported?: boolean) => void
@@ -200,9 +200,9 @@ export type PtyTransport = {
     sessionId?: string
     /** Declare hidden before spawn bytes so main’s gate/model responder owns queries from byte zero; remote runtimes ignore this local-only field. */
     initiallyHidden?: boolean
-    /** Attach to `sessionId` or start nothing; main starts the pane. */
+    /** Layout-owner build: attach to `sessionId` or start nothing; main starts the pane. */
     attachOnlyView?: true
-    /** Attach to whatever main holds for this pane, sending no start input. */
+    /** Layout-owner build: attach to whatever main holds for this pane, sending no start input. */
     attachPane?: { onReply: (reply: PaneAttachReply<unknown>) => void }
     /** Skip the incarnation-blind early pre-handler exit shortcut so reused PTY IDs verify host incarnation first. */
     verifyPreHandlerExitIncarnation?: true
@@ -230,6 +230,7 @@ export type PtyTransport = {
     existingPtyId: string
     cols?: number
     rows?: number
+    isAlternateScreen?: boolean
     callbacks: PtyCallbacks
   }) => void
   disconnect: () => void

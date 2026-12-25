@@ -31,7 +31,6 @@ import {
   qualifiedPluginKey,
   type PluginManifest
 } from '../../../shared/plugins/manifest/plugin-manifest'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type PluginFolderSummary = {
   pluginKey: string
@@ -99,7 +98,7 @@ async function contentErrors(root: string, manifest: PluginManifest): Promise<st
   return errors
 }
 
-/** The checks `pnpm validate:plugin` runs, plus every file OrcaVIP reads at load. Offline; never runs plugin code. */
+/** The checks `pnpm validate:plugin` runs, plus every file Orca reads at load. Offline; never runs plugin code. */
 export async function validatePluginTarget(target: string): Promise<PluginValidationReport> {
   const file = resolveTargetFile(target)
   const root = dirname(file)
@@ -110,7 +109,7 @@ export async function validatePluginTarget(target: string): Promise<PluginValida
   try {
     ;({ raw, errors: encodingErrors } = parsePluginFileText(readFileSync(file, 'utf8')))
   } catch (error) {
-    const detail = errorMessage(error)
+    const detail = error instanceof Error ? error.message : String(error)
     return { path: root, file, kind, valid: false, errors: [`invalid JSON: ${detail}`] }
   }
   const errors = validatePluginFile(name, raw, catalogFileReader(root))

@@ -1,6 +1,5 @@
 import { mapWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
 import { PeerRunCancelResult } from '../../../../../shared/orchestration/remote-owned-wire'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
@@ -29,7 +28,7 @@ const CANCEL_TIMEOUT_MS = 120_000
 // Enough to keep one slow server from holding every other owed action back.
 const RESEND_CONCURRENCY = 4
 
-/** Codes that mean the server never answered, or this OrcaVIP never sent: a resend keeps its key. */
+/** Codes that mean the server never answered, or this Orca never sent: a resend keeps its key. */
 const NO_ANSWER_CODES = new Set([
   ...REMOTE_SERVER_UNREACHABLE_CODES,
   'invalid_runtime_response',
@@ -40,7 +39,7 @@ const NO_ANSWER_CODES = new Set([
   'remote_link_closed'
 ])
 
-/** Whether the server got the call and answered it, rather than this OrcaVIP never reaching it. */
+/** Whether the server got the call and answered it, rather than this Orca never reaching it. */
 export function serverAnswered(error: unknown): boolean {
   return error instanceof OrchestrationError && !NO_ANSWER_CODES.has(error.code)
 }
@@ -100,7 +99,7 @@ export async function sendOwedRemoteStop(
     if (!(await closeOnPairingChange(runtime, link, error))) {
       deferRemoteDispatchStop(runtime.getOrchestrationDb(), record, {
         answered: serverAnswered(error),
-        error: errorMessage(error),
+        error: error instanceof Error ? error.message : String(error),
         retryAt: remoteResendRetryAt(record.stop_retries, now())
       })
     }
@@ -166,12 +165,12 @@ export async function sendOwedRemoteRunCancel(
     settle({
       closed: false,
       answered: serverAnswered(error),
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     })
   }
 }
 
-/** Everything this OrcaVIP owes one server, resent from its pull loop until the server answers for it. */
+/** Everything this Orca owes one server, resent from its pull loop until the server answers for it. */
 export async function resendOwedRemoteActions(
   runtime: RemoteOwnedRuntime,
   db: OrchestrationDb,

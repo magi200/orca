@@ -4,7 +4,6 @@ import { RuntimeClientError } from './runtime-client-error'
 import { ComputerTreeBaselines } from './computer-snapshot-tree-diff'
 import type { ComputerProviderCapabilities } from '../../shared/computer/computer-use-runtime-types'
 import { computerTypeTextTargetUnsupportedMessage } from '../../shared/computer/computer-use-type-text-target'
-import { errorMessage } from '../../shared/errors/error-message'
 
 type SidecarRequest = {
   id: number
@@ -55,7 +54,7 @@ async function dispatch(method: string, params: Record<string, unknown>): Promis
 
   switch (method) {
     case 'capabilities': {
-      return withSidecarObservation(await provider.capabilities())
+      return withTreeDiffCapability(await provider.capabilities())
     }
     case 'listApps': {
       return await provider.listApps()
@@ -110,17 +109,13 @@ async function dispatch(method: string, params: Record<string, unknown>): Promis
   }
 }
 
-function withSidecarObservation(
+function withTreeDiffCapability(
   capabilities: ComputerProviderCapabilities
 ): ComputerProviderCapabilities {
   const { supports } = capabilities
   return {
     ...capabilities,
-    supports: {
-      ...supports,
-      // Older helpers claim element frames, but no provider returns any.
-      observation: { ...supports.observation, elementFrames: false, treeDiff: true }
-    }
+    supports: { ...supports, observation: { ...supports.observation, treeDiff: true } }
   }
 }
 
@@ -146,7 +141,7 @@ function errorToResponse(error: unknown): { code: string; message: string } {
   }
   return {
     code: 'accessibility_error',
-    message: errorMessage(error)
+    message: error instanceof Error ? error.message : String(error)
   }
 }
 

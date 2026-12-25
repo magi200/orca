@@ -62,7 +62,6 @@ import {
   argvRequestsBackgroundOpen,
   BACKGROUND_OPEN_ARG
 } from '../shared/app-lifecycle/launch/background-open-argv'
-import { errorMessage } from '../shared/errors/error-message'
 import {
   consumePendingOpenMobilePairing,
   dispatchMobilePairingUiOpen,
@@ -165,7 +164,7 @@ const handleMacAppActivation = createMacAppActivationHandler({
   requestActivation: requestDesktopActivation
 })
 
-// Before anything spawns: no child may inherit OrcaVIP's std handles.
+// Before anything spawns: no child may inherit Orca's std handles.
 clearWindowsStdHandleInheritance()
 installWindowsIsolatedSpawner()
 // A relaunch or installer inherits the parent's published WSL gate state; this process recomputes.
@@ -237,9 +236,9 @@ if (preflightReady) {
         handleMacAppActivation
       })
     } catch (error) {
-      const detail = errorMessage(error)
+      const detail = error instanceof Error ? error.message : String(error)
       const message =
-        formatProfileStateStartupFailure(error) ?? `OrcaVIP could not finish starting: ${detail}`
+        formatProfileStateStartupFailure(error) ?? `Orca could not finish starting: ${detail}`
       const failureClass = profileStateStartupFailureClass(error)
       if (failureClass !== undefined) {
         recordDurableCrashBreadcrumb(
@@ -304,7 +303,7 @@ if (preflightReady) {
               formatProfileStateStartupFailure(error, translateMain) ??
               translateMain(
                 'startupFailure.finishFailed',
-                'OrcaVIP could not finish starting: {{detail}}',
+                'Orca could not finish starting: {{detail}}',
                 { detail }
               ),
             ...(failureClass === 'recovery-required' || failureClass === 'ambiguous-authority'

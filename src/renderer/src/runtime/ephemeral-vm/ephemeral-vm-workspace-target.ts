@@ -16,7 +16,6 @@ import {
   PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
   WORKTREE_PROVISIONED_ROOT_RUNTIME_CAPABILITY
 } from '../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { translate } from '@/i18n/i18n'
 import { ephemeralVmErrorText } from '@/runtime/ephemeral-vm/ephemeral-vm-error-copy'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -88,7 +87,7 @@ export async function prepareEphemeralVmWorkspaceTarget(
       await assertRuntimeEnvironmentCapability(
         environmentId,
         PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
-        'The recipe-created OrcaVIP server does not support project setup.'
+        'The recipe-created Orca server does not support project setup.'
       )
       if (checkoutMode === 'provisioned-root') {
         await assertRuntimeEnvironmentCapability(
@@ -96,7 +95,7 @@ export async function prepareEphemeralVmWorkspaceTarget(
           WORKTREE_PROVISIONED_ROOT_RUNTIME_CAPABILITY,
           translate(
             'auto.lib.ephemeralVm.provisionedRootNeedsUpdate',
-            'The OrcaVIP server on this VM cannot adopt a provisioned root. Update OrcaVIP on the VM.'
+            'The Orca server on this VM cannot adopt a provisioned root. Update Orca on the VM.'
           )
         )
       }
@@ -121,7 +120,7 @@ export async function prepareEphemeralVmWorkspaceTarget(
     await cleanupProvisionedRuntime(provisioned.runtime.id)
     return {
       ok: false,
-      error: errorMessage(error),
+      error: error instanceof Error ? error.message : String(error),
       stderr: provisioned.stderr
     }
   }

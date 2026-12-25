@@ -3,7 +3,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { BotHostOutage } from '../connectors/use-bot-host-outage'
+import type { BotHostOutage } from '../use-bot-host-outage'
 import type { BotSlackSetupStep } from './slack-setup-step'
 import {
   SlackSetupProblemStep,
@@ -81,7 +81,7 @@ describe('Connect Slack error states', () => {
 
   it('offers Reconnect once the server stopped retrying', () => {
     const view = show({ kind: 'failed', code: 'cloud_error' }, offline)
-    expect(view.text).toContain('OrcaVIP can’t reach build-box.')
+    expect(view.text).toContain('Orca can’t reach build-box.')
     expect(view.buttons).toEqual(['Details', 'Close', 'Reconnect'])
   })
 

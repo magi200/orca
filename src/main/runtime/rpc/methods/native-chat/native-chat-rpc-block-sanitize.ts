@@ -13,7 +13,6 @@ import type {
   NativeChatSubagentState
 } from '../../../../../shared/native-chat/native-chat-types'
 import { boundSubagentEntryId } from '../../../../native-chat/subagent-entry-id-bounds'
-import { claudePhoneEditPatch } from '../../../../native-chat/transcript-decoding/claude-edit-patch'
 import { sliceAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
 import type { RpcContext } from '../../core'
 import { sanitizeNativeChatRpcImageBlock } from './native-chat-rpc-image-block'
@@ -48,13 +47,8 @@ export function sanitizeNativeChatRpcBlock(
       : block
   }
   if (block.type === 'tool-result') {
-    const editPatch = block.editPatch && claudePhoneEditPatch(block.editPatch)
-    return block.output.length > MOBILE_BLOCK_CHAR_CAP || editPatch !== block.editPatch
-      ? {
-          ...block,
-          output: clip(block.output, MOBILE_BLOCK_CHAR_CAP),
-          ...(editPatch ? { editPatch } : {})
-        }
+    return block.output.length > MOBILE_BLOCK_CHAR_CAP
+      ? { ...block, output: clip(block.output, MOBILE_BLOCK_CHAR_CAP) }
       : block
   }
   if (block.type === 'tool-call') {

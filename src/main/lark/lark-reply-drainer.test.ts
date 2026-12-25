@@ -5,8 +5,7 @@ import type { AgentTurnOutcome } from '../../shared/agent-status/lifecycle/agent
 import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
 import { FakeLarkServer } from './__tests__/fake-lark-server'
 import { larkReplyAccount } from './lark-message-text'
-import { LarkReplyDrainer } from './lark-reply-drainer'
-import type { LarkReplyDrainerDeps } from './lark-reply-drainer-deps'
+import { LarkReplyDrainer, type LarkReplyDrainerDeps } from './lark-reply-drainer'
 import { LarkRestClient } from './lark-rest-client'
 import { LarkStateStore } from './lark-state-store'
 import { acquireStatusCardUpdate, deletePendingStatusCard } from './lark-status-card-patch'
@@ -570,28 +569,28 @@ describe('LarkReplyDrainer', () => {
       'failure',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       false
     ],
     [
       'interruption',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       false
     ],
     [
       'superseded',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       false
     ],
     [
       'unconfirmed',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       false
     ],
     ['cancellation', 'Partial leaked text.', 'Stopped · 7s', 'Stopped · 7s', false],
@@ -601,7 +600,7 @@ describe('LarkReplyDrainer', () => {
       'superseded',
       'Partial leaked text.',
       'Failed · 7s',
-      'The agent on OrcaVIP stopped before it answered. Send again to retry.',
+      'The agent on Orca stopped before it answered. Send again to retry.',
       true
     ]
   ] as const)(
@@ -747,7 +746,7 @@ describe('LarkReplyDrainer', () => {
         if (stopReason === 'cancellation') {
           expect(direct.sent).toEqual([])
           expect(JSON.stringify(direct.patched[0])).toContain(expectedText)
-          expect(JSON.stringify(direct.patched[0])).not.toContain('Stopped on OrcaVIP.')
+          expect(JSON.stringify(direct.patched[0])).not.toContain('Stopped on Orca.')
         } else {
           expect(direct.sent).toHaveLength(1)
           expect(JSON.stringify(direct.sent[0])).toContain(expectedText)

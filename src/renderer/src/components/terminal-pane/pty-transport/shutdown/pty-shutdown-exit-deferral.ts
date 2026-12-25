@@ -8,15 +8,12 @@ import { shouldApplyHostSleepPhase } from './pty-shutdown-host-generation'
 
 export type PtyShutdownSettlement = 'committed' | 'rolled-back'
 
-type DeferredExit = (settlement: PtyShutdownSettlement) => void
-const deferredExitCallbacksByPtyId = new Map<string, Set<DeferredExit>>()
+const deferredExitCallbacksByPtyId = new Map<
+  string,
+  Set<(settlement: PtyShutdownSettlement) => void>
+>()
 const committedExitExpiresAtByPtyId = new Map<string, number>()
-type ReleaseStoppedPtys = {
-  captured: (id: string) => boolean
-  release?: (ids: Set<string>) => void
-  keepIdentifiers?: boolean
-}
-const committedPendingSettlements = new Map<string, Set<ReleaseStoppedPtys> | undefined>()
+const committedPendingSettlements = new Set<string>()
 const hostSleepDispositionByPtyId = new Map<
   string,
   {
@@ -108,13 +105,9 @@ export function markCommittedPtyShutdowns(ptyIds: readonly string[]): void {
   pruneCommittedExitGuards()
 }
 
-export function noteCommittedPtyShutdownSettlements(
-  ptyIds: readonly string[],
-  release?: ReleaseStoppedPtys
-): void {
+export function noteCommittedPtyShutdownSettlements(ptyIds: readonly string[]): void {
   for (const ptyId of ptyIds) {
-    const prior = committedPendingSettlements.get(ptyId)
-    committedPendingSettlements.set(ptyId, release ? (prior ?? new Set()).add(release) : prior)
+    committedPendingSettlements.add(ptyId)
   }
 }
 
@@ -122,29 +115,9 @@ export function hasCommittedPtyShutdownSettlement(ptyId: string): boolean {
   return committedPendingSettlements.has(ptyId)
 }
 
-// A completed sleep owns its wake hints. Other stops retire any shared bindings.
 export function clearCommittedPtyShutdownSettlements(ptyIds: readonly string[]): void {
-  const releases = new Map<(ids: Set<string>) => void, Set<string>>()
   for (const ptyId of ptyIds) {
-    const callbacks = committedPendingSettlements.get(ptyId)
     committedPendingSettlements.delete(ptyId)
-    // An older snapshot cannot clear the exit guard for a confirmed stop of a newer process.
-    const owners = callbacks && [...callbacks].filter((entry) => entry.captured(ptyId))
-    if (owners?.some((entry) => entry.keepIdentifiers)) {
-      continue
-    }
-    for (const { release } of owners?.length ? owners : (callbacks ?? [])) {
-      if (release) {
-        releases.set(release, (releases.get(release) ?? new Set<string>()).add(ptyId))
-      }
-    }
-  }
-  for (const [release, batch] of releases) {
-    try {
-      release(batch)
-    } catch (error) {
-      console.error('[terminal] could not release a stopped PTY', error)
-    }
   }
 }
 
@@ -165,7 +138,11 @@ export function consumeCommittedPtyShutdownExit(
       return true
     }
   }
-  return committedExitExpiresAtByPtyId.delete(ptyId)
+  if (!committedExitExpiresAtByPtyId.has(ptyId)) {
+    return false
+  }
+  committedExitExpiresAtByPtyId.delete(ptyId)
+  return true
 }
 
 export function isHostPtySleepPending(
@@ -286,7 +263,10 @@ function hostSleepPtyKey(runtimeEnvironmentId: string, ptyId: string): string {
   return `${runtimeEnvironmentId}\0${ptyId}`
 }
 
-export function deferPtyShutdownExit(ptyId: string, callback: DeferredExit): void {
+export function deferPtyShutdownExit(
+  ptyId: string,
+  callback: (settlement: PtyShutdownSettlement) => void
+): void {
   const callbacks = deferredExitCallbacksByPtyId.get(ptyId) ?? new Set()
   callbacks.add(callback)
   deferredExitCallbacksByPtyId.set(ptyId, callbacks)

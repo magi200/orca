@@ -93,8 +93,7 @@ export function structuredAgentSessionCatalogOwnerInputs(
     selectFolderWorkspaces(state),
     state.projectGroups,
     state.runtimeEnvironments,
-    state.runtimeEnvironmentCatalogHydrated,
-    state.wslMovedProjects
+    state.runtimeEnvironmentCatalogHydrated
   ]
 }
 
@@ -113,7 +112,6 @@ export function snapshotStructuredAgentSessionOwnerInputs(
     settings: state.settings,
     restoredRuntimeHostIdByWorkspaceSessionKey: state.restoredRuntimeHostIdByWorkspaceSessionKey,
     removedRuntimeEnvironmentIds: state.removedRuntimeEnvironmentIds,
-    wslMovedProjects: state.wslMovedProjects,
     activeWorktreeId: state.activeWorktreeId,
     activeWorkspaceExecutionHostId: state.activeWorkspaceExecutionHostId
   }
@@ -136,13 +134,31 @@ export function sameStructuredAgentSessionOwnerInputs(
     left.restoredRuntimeHostIdByWorkspaceSessionKey ===
       right.restoredRuntimeHostIdByWorkspaceSessionKey &&
     left.removedRuntimeEnvironmentIds === right.removedRuntimeEnvironmentIds &&
-    left.wslMovedProjects === right.wslMovedProjects &&
     left.activeWorktreeId === right.activeWorktreeId &&
     left.activeWorkspaceExecutionHostId === right.activeWorkspaceExecutionHostId
   )
 }
 
-export { workspaceOwnerInputs as structuredAgentSessionOwnerInputs } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+/** Inputs to the legacy workspace-owner resolver, compared before scanning chat tabs. */
+export function structuredAgentSessionOwnerInputs(
+  state: WorktreeRuntimeOwnerState,
+  worktreeOwners: unknown = selectWorktreesByRepo(state)
+): unknown[] {
+  return [
+    state.repos,
+    worktreeOwners,
+    selectDetectedWorktreesByRepo(state),
+    selectFolderWorkspaces(state),
+    state.projectGroups,
+    state.runtimeEnvironments,
+    state.runtimeEnvironmentCatalogHydrated,
+    state.settings,
+    state.restoredRuntimeHostIdByWorkspaceSessionKey,
+    state.removedRuntimeEnvironmentIds,
+    state.activeWorktreeId,
+    state.activeWorkspaceExecutionHostId
+  ]
+}
 
 /** The host a runtime target serves, for bookkeeping keyed by host. */
 export function executionHostIdForStructuredTarget(target: RuntimeClientTarget): ExecutionHostId {

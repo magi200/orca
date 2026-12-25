@@ -212,7 +212,7 @@ describe('orchestration.brief RPC and CLI command', () => {
       'orca_session_id:11111111-1111-4111-8111-111111111111'
     )
     if (!foreignSessionId) {
-      throw new Error('Expected valid OrcaVIP session address')
+      throw new Error('Expected valid Orca session address')
     }
     await expect(
       callBrief(
@@ -286,7 +286,7 @@ describe('orchestration.brief RPC and CLI command', () => {
       'orca_session_id:33333333-3333-4333-8333-333333333333'
     )
     if (!coordSessionId || !workerSessionId) {
-      throw new Error('Expected valid OrcaVIP session addresses')
+      throw new Error('Expected valid Orca session addresses')
     }
     const sessionRun = db.createRun({
       objective: 'Session brief access run',

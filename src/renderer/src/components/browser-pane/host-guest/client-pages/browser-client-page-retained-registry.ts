@@ -10,8 +10,9 @@ import {
   type BrowserClientPageRetiredGuest
 } from '../../../../../../shared/browser/client-hosting/browser-client-page-renderer-protocol'
 import {
-  createBrowserClientPageRetainedElements,
+  createBrowserClientPageRetainedHost,
   createBrowserClientPageRetainedRoot,
+  createBrowserClientPageWebview,
   hasBrowserClientPageAttachedGuest,
   readBrowserClientPageAttachedGuestId
 } from './browser-client-page-retained-elements'
@@ -20,8 +21,7 @@ import { takeFreedBrowserClientPageRevision } from './browser-client-page-freed-
 import { retireBrowserGuestMetadata } from '../metadata/browser-guest-metadata-cache'
 import {
   resolveBrowserClientPageRetainedLimits,
-  type BrowserClientPageRetainedLimits,
-  type BrowserClientPageRetainedOptions
+  type BrowserClientPageRetainedLimits
 } from './browser-client-page-retained-limits'
 import {
   retainBrowserClientPagePaint,
@@ -50,14 +50,22 @@ export class BrowserClientPageRetainedRegistry {
   private root: HTMLDivElement | null = null
   private disposed = false
 
-  constructor(private readonly options: BrowserClientPageRetainedOptions) {
+  constructor(
+    private readonly options: {
+      document: Document
+      createWebview?: () => Electron.WebviewTag
+      onPageMounted?: (page: { browserPageId: string; pageHostGeneration: number }) => void
+      maxPages?: number
+      maxPagesPerPartition?: number
+      attachTimeoutMs?: number
+    }
+  ) {
     this.limits = resolveBrowserClientPageRetainedLimits(options)
   }
 
   mountPage(
     candidate: RendererPageIdentity,
-    initialMetadataRevision?: number,
-    restoresHistory?: boolean
+    initialMetadataRevision?: number
   ): Promise<{ webContentsId: number }> {
     let identity: RendererPageIdentity
     try {
@@ -93,7 +101,7 @@ export class BrowserClientPageRetainedRegistry {
     if ((this.partitionCounts.get(identity.partition) ?? 0) >= this.limits.maxPagesPerPartition) {
       return Promise.reject(new Error('browser_client_page_renderer_partition_capacity'))
     }
-    return this.createPage(identity, key, initialMetadataRevision, restoresHistory).mount
+    return this.createPage(identity, key, initialMetadataRevision).mount
   }
 
   attachPage(
@@ -130,15 +138,6 @@ export class BrowserClientPageRetainedRegistry {
     )
   }
 
-  guestDestroyed(webContentsId: number): void {
-    for (const page of this.pages.values()) {
-      if (page.webContentsId === webContentsId) {
-        this.handleDestroyed(page)
-        return
-      }
-    }
-  }
-
   getMemoryProfile(): BrowserClientPageRendererMemoryProfile {
     return snapshotBrowserClientPageRendererMemoryProfile(this.pages, this.partitionCounts.size)
   }
@@ -161,14 +160,15 @@ export class BrowserClientPageRetainedRegistry {
   private createPage(
     identity: RendererPageIdentity,
     key: string,
-    initialMetadataRevision = 0,
-    restoresHistory = false
+    initialMetadataRevision = 0
   ): RetainedPage {
-    const { host, webview } = createBrowserClientPageRetainedElements({
-      ...this.options,
-      identity,
-      restoresHistory
+    const host = createBrowserClientPageRetainedHost(this.options.document, identity.browserPageId)
+    const webview = createBrowserClientPageWebview({
+      createWebview: this.options.createWebview,
+      document: this.options.document,
+      identity
     })
+
     let resolveMount!: RetainedPage['resolveMount']
     let rejectMount!: RetainedPage['rejectMount']
     const mount = new Promise<{ webContentsId: number }>((resolve, reject) => {
@@ -180,8 +180,7 @@ export class BrowserClientPageRetainedRegistry {
     const releasePreparation = observeBrowserClientPageBootstrap(
       webview,
       () => page.status === 'attaching',
-      () => this.finishAttachment(page),
-      restoresHistory
+      () => this.finishAttachment(page)
     )
     const onDestroyed = (): void => this.handleDestroyed(page)
     const onRendererGone = (): void => this.fenceRendererLoss(page)

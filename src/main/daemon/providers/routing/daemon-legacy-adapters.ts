@@ -1,4 +1,5 @@
 import { readdir, unlink } from 'node:fs/promises'
+import { hasErrorCode } from '../../endpoint/identity/daemon-process-inspection'
 import { shortDaemonSocketDir } from '../../endpoint/publication/daemon-socket-endpoint-path'
 import {
   getDaemonHistoryDir as getHistoryDir,
@@ -18,7 +19,6 @@ import {
 } from '../../protocol/daemon-protocol-version'
 import type { CrossProtocolHandoverOptions } from '../../launch/daemon-live-handover-gate'
 import { tryCrossProtocolDaemonHandover } from '../../launch/daemon-live-handover'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 export type DiscoveredLegacyDaemonEndpoint = {
   protocolVersion: number
@@ -37,7 +37,7 @@ async function readPresentArtifactNames(
   try {
     runtimeEntries = await readdir(runtimeDir)
   } catch (error) {
-    return isFileMissing(error) ? 'missing' : null
+    return hasErrorCode(error, 'ENOENT') ? 'missing' : null
   }
   const names = new Set(runtimeEntries)
   const uid = process.getuid?.()
@@ -47,7 +47,7 @@ async function readPresentArtifactNames(
         names.add(entry)
       }
     } catch (error) {
-      if (!isFileMissing(error)) {
+      if (!hasErrorCode(error, 'ENOENT')) {
         return null
       }
     }

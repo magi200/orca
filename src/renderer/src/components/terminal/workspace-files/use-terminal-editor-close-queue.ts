@@ -2,8 +2,6 @@ import { useCallback, useRef } from 'react'
 import { useAppStore } from '../../../store/index'
 import { needsSavePromptOnClose } from '@/store/slices/editor/buffers/editor-buffer-close-rule'
 import { runAfterEditorFramesFlush } from '../../editor/save/flush/editor-pending-flush'
-import { filesWithUnsavedEdits } from '../../editor/save/flush/edits-dropped-on-close'
-import { restoreViewBeforeClosePrompts } from './view-before-close-prompts'
 import { appendUniqueOpenFileIds } from './unsaved-close-queue'
 import { isPinnedActiveEditorTab } from '../workbench/terminal-workspace-model'
 import {
@@ -36,38 +34,37 @@ export function useTerminalEditorCloseQueue(controller: TerminalEditorCloseFound
     (fileId: string) => closeTabIds.current.get(fileId),
     []
   )
-  /** A closing window only asks about its files; a queued tab was asked to close. */
-  const isWindowClosePrompt = useCallback(
-    (fileId: string) =>
-      windowCloseAfterDirtyRef.current !== null &&
-      !pendingEditorCloseQueueRef.current.includes(fileId),
-    [pendingEditorCloseQueueRef, windowCloseAfterDirtyRef]
-  )
-  const waitForFileClosed = useCallback((fileId: string, timeoutMs: number, tabId?: string) => {
-    let stopWaiting = (): void => {}
-    const closed = new Promise<boolean>((resolve) => {
-      const settle = (isClosed: boolean): void => {
-        stopWaiting()
-        resolve(isClosed)
+  const waitForFileClosed = useCallback(
+    (fileId: string, timeoutMs: number, tabId?: string): Promise<boolean> => {
+      const isClosed = (state: ReturnType<typeof useAppStore.getState>) =>
+        tabId
+          ? !editorPlacementIndex(state.unifiedTabsByWorktree).workspaceByTabId.has(tabId)
+          : !openFileIndex(state.openFiles).has(fileId)
+      if (isClosed(useAppStore.getState())) {
+        return Promise.resolve(true)
       }
-      const settleIfClosed = (state: ReturnType<typeof useAppStore.getState>): void => {
-        const isOpen = tabId
-          ? editorPlacementIndex(state.unifiedTabsByWorktree).workspaceByTabId.has(tabId)
-          : openFileIndex(state.openFiles).has(fileId)
-        if (!isOpen) {
-          settle(true)
+      return new Promise((resolve) => {
+        let unsub: (() => void) | null = null
+        const timeoutId = window.setTimeout(() => {
+          unsub?.()
+          resolve(false)
+        }, timeoutMs)
+        unsub = useAppStore.subscribe((state) => {
+          if (isClosed(state)) {
+            window.clearTimeout(timeoutId)
+            unsub?.()
+            resolve(true)
+          }
+        })
+        if (isClosed(useAppStore.getState())) {
+          window.clearTimeout(timeoutId)
+          unsub?.()
+          resolve(true)
         }
-      }
-      const timeoutId = window.setTimeout(() => settle(false), timeoutMs)
-      const unsubscribe = useAppStore.subscribe(settleIfClosed)
-      stopWaiting = () => {
-        window.clearTimeout(timeoutId)
-        unsubscribe()
-      }
-      settleIfClosed(useAppStore.getState())
-    })
-    return { closed, stopWaiting }
-  }, [])
+      })
+    },
+    []
+  )
 
   const settleQueuedClose = useCallback(
     (fileId: string) => {
@@ -114,24 +111,13 @@ export function useTerminalEditorCloseQueue(controller: TerminalEditorCloseFound
   }, [closeFile, inFlightSaveFileIdRef, pendingEditorCloseQueueRef, settleQueuedClose])
 
   const advanceEditorCloseQueue = useCallback(() => {
-    const pendingWindowClose = windowCloseAfterDirtyRef.current
-    let nextFileId = getNextQueuedEditorClose()
-    if (!nextFileId && inFlightSaveFileIdRef.current) {
-      return
-    }
-    if (!nextFileId && pendingWindowClose) {
-      closeTabIds.current.clear()
-      nextFileId = filesWithUnsavedEdits(useAppStore.getState())[0]?.id ?? null
-    }
+    const nextFileId = getNextQueuedEditorClose()
     if (nextFileId) {
       const state = useAppStore.getState()
       const file = openFileIndex(state.openFiles).get(nextFileId)
       const tabId = closeTabIds.current.get(nextFileId)
       const tab = tabId ? editorCloseTarget(state, tabId).tab : undefined
       const workspaceId = tab?.worktreeId ?? file?.worktreeId ?? state.activeWorktreeId
-      if (workspaceId && pendingWindowClose?.stateBefore.has(workspaceId) === false) {
-        pendingWindowClose.stateBefore.set(workspaceId, state)
-      }
       if (workspaceId && workspaceId !== state.activeWorktreeId) {
         selectWorkspaceSurface(state, workspaceId)
       }
@@ -144,14 +130,13 @@ export function useTerminalEditorCloseQueue(controller: TerminalEditorCloseFound
       return
     }
     setSaveDialogFileId(null)
+    const pendingWindowClose = windowCloseAfterDirtyRef.current
     if (pendingWindowClose) {
       windowCloseAfterDirtyRef.current = null
-      restoreViewBeforeClosePrompts(useAppStore.getState(), pendingWindowClose.stateBefore)
       proceedToNativeWindowClose(pendingWindowClose.isQuitting)
     }
   }, [
     getNextQueuedEditorClose,
-    inFlightSaveFileIdRef,
     proceedToNativeWindowClose,
     setActiveFile,
     setActiveTabType,
@@ -160,7 +145,10 @@ export function useTerminalEditorCloseQueue(controller: TerminalEditorCloseFound
   ])
 
   const queueEditorCloseRequests = useCallback(
-    (fileIds: string[]) => {
+    (fileIds: string[], pendingWindowClose?: { isQuitting: boolean }) => {
+      if (pendingWindowClose) {
+        windowCloseAfterDirtyRef.current = pendingWindowClose
+      }
       const state = useAppStore.getState()
       if (pendingEditorCloseQueueRef.current.length === 0) {
         closeTabIds.current.clear()
@@ -170,7 +158,7 @@ export function useTerminalEditorCloseQueue(controller: TerminalEditorCloseFound
         if (!file) {
           return []
         }
-        if (tab) {
+        if (tab && !pendingWindowClose) {
           closeTabIds.current.set(file.id, tab.id)
         } else {
           closeTabIds.current.delete(file.id)
@@ -184,7 +172,7 @@ export function useTerminalEditorCloseQueue(controller: TerminalEditorCloseFound
       )
       advanceEditorCloseQueue()
     },
-    [advanceEditorCloseQueue, pendingEditorCloseQueueRef]
+    [advanceEditorCloseQueue, pendingEditorCloseQueueRef, windowCloseAfterDirtyRef]
   )
 
   const handleCloseFile = useCallback(
@@ -226,7 +214,6 @@ export function useTerminalEditorCloseQueue(controller: TerminalEditorCloseFound
 
   return {
     queuedEditorCloseTabId,
-    isWindowClosePrompt,
     waitForFileClosed,
     settleQueuedClose,
     getNextQueuedEditorClose,

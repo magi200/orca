@@ -1,12 +1,14 @@
 import { shallow } from '@/store/shallow'
 import type { AppState } from '@/store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { useAppStoreWithHostStatusesWhen } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import '@/lib/workspace/ownership/connection-context'
 import {
   getConnectionIdForWorktreeCopy,
   getConnectionIdFromState
 } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
+import '@/store/slices/ssh/runtime-environment-ssh'
 import {
   selectRuntimeAwareSshConnectionGeneration,
   selectRuntimeAwareSshStatus
@@ -193,13 +195,11 @@ export function useWorktreeHostConnection(
     executionHostId
   }: { browserRouteTargetId?: string | null; executionHostId?: ExecutionHostId | null } = {}
 ): WorktreeHostConnection {
-  return useAppStoreWithHostStatusesWhen(
-    browserRouteTargetId !== null,
+  return useAppStoreWithHostStatuses(
     (state, statuses) =>
       browserRouteTargetId === undefined
         ? selectWorktreeHostConnectionPhase(state, statuses, worktreeId, executionHostId)
         : resolveBrowserRouteHostConnection(state, statuses, worktreeId, browserRouteTargetId),
-    LOCAL_HOST_CONNECTION,
     shallow
   )
 }

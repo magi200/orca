@@ -1,7 +1,6 @@
 import { ipcMain } from 'electron'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import type {
-  HeldTargetUsageLogins,
   RateLimitRuntimeTarget,
   RateLimitState,
   RuntimeTargetUsageProvider,
@@ -88,8 +87,7 @@ export function registerRateLimitHandlers(
       _event,
       target: RateLimitRuntimeTarget,
       providers: TargetUsageReadProvider[],
-      explicit?: boolean,
-      heldLogins?: HeldTargetUsageLogins
+      explicit?: boolean
     ) =>
       rateLimits.readUsageForRuntimeTarget(
         target,
@@ -101,8 +99,7 @@ export function registerRateLimitHandlers(
             codex: getSelectedCodexAccountIdForTarget(settings, target)
           }
         },
-        explicit === true,
-        heldLogins
+        explicit === true
       )
   )
   // Isolated from Claude/Codex so slow WSL agy probes never delay fast OAuth/account reads.

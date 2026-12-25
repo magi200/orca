@@ -32,7 +32,7 @@ const mainWorktree: Worktree = {
 }
 
 function linkedWorktree(name: string): Worktree {
-  const path = `/Users/me/orcavip/workspaces/orca/${name}`
+  const path = `/Users/me/orca/workspaces/orca/${name}`
   return {
     ...mainWorktree,
     id: `orca::${path}`,

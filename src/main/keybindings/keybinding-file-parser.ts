@@ -20,7 +20,6 @@ import type {
   KeybindingPlatform,
   KeybindingValidationResult
 } from '../../shared/keybindings/types'
-import { errorMessage } from '../../shared/errors/error-message'
 
 export type JsonObject = Record<string, unknown>
 
@@ -68,7 +67,7 @@ export function readJsonDocument(path: string): {
     return {
       exists: true,
       document: null,
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   }
 }

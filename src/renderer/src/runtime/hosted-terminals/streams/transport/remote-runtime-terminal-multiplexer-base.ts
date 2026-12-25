@@ -1,4 +1,3 @@
-import { TerminalEventStreamIds } from '../frames/terminal-event-stream-ids'
 import type { RuntimeRpcResponse } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { pairingEnvironmentId } from '../../../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import { isRecoverableRemoteRuntimeConnectionError } from '../../../../../../shared/remote-runtime/remote-runtime-client-error-classification'
@@ -31,7 +30,6 @@ export abstract class RemoteRuntimeTerminalMultiplexerBase {
   readonly pairingId: string
   private readonly registration
   private readonly environmentRevision
-  protected readonly eventStreamIds = new TerminalEventStreamIds()
   protected readonly streams = new Map<number, RemoteRuntimeMultiplexedTerminalState>()
   protected subscription: RuntimeEnvironmentSubscriptionHandle | null = null
   protected connectPromise: Promise<void> | null = null
@@ -46,10 +44,7 @@ export abstract class RemoteRuntimeTerminalMultiplexerBase {
     private readonly releaseIfCurrent: (
       environmentId: string,
       multiplexer: RemoteRuntimeTerminalMultiplexerBase
-    ) => void,
-    /** Set when this carries one terminal only (see the registry). */
-    protected readonly soleTerminal = false,
-    protected readonly onSharedStreamCut?: (environmentId: string) => void
+    ) => void
   ) {
     this.pairingId = pairingEnvironmentId(environmentId)
     this.registration = getRuntimeEnvironmentRegistration(this.pairingId)
@@ -136,7 +131,7 @@ export abstract class RemoteRuntimeTerminalMultiplexerBase {
                 this.failConnection(Object.assign(new Error(error.message), { code: error.code }))
               }
             },
-            onClose: () => this.handleClose('Remote OrcaVIP runtime closed the connection.')
+            onClose: () => this.handleClose('Remote Orca runtime closed the connection.')
           }
         )
         .then((subscription) => {
@@ -221,7 +216,6 @@ export abstract class RemoteRuntimeTerminalMultiplexerBase {
     if (closingSubscription) {
       unsubscribeRuntimeEnvironmentForE2e(closingSubscription)
     }
-    this.eventStreamIds.clear()
     this.streams.clear()
     // Why: close callbacks may resubscribe synchronously; release first so every replacement shares the new environment multiplexer.
     this.releaseIfCurrent(this.environmentId, this)
@@ -233,16 +227,6 @@ export abstract class RemoteRuntimeTerminalMultiplexerBase {
         stream.callbacks.onError?.(message)
       }
     }
-  }
-
-  protected addStream(stream: RemoteRuntimeMultiplexedTerminalState): void {
-    this.streams.set(stream.streamId, stream)
-    this.eventStreamIds.track(stream)
-  }
-
-  protected removeStream(stream: RemoteRuntimeMultiplexedTerminalState): void {
-    this.eventStreamIds.forget(stream)
-    this.streams.delete(stream.streamId)
   }
 
   protected closeIfIdle(): void {

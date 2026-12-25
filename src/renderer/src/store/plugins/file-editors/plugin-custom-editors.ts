@@ -13,7 +13,6 @@ import {
   installedPluginDisplayNames,
   isLivePlugin,
   keyedPluginContribution,
-  loadedPluginList,
   usePluginListDerived
 } from '../catalog/plugin-contribution-catalog'
 import { usePluginFramesIsolated } from '../frames/plugin-frame-isolation'
@@ -47,7 +46,7 @@ export function collectActivePluginCustomEditors(
     )
 }
 
-/** Editors that open this file, `default` priority first. A plugin never opens an OrcaVIP-core file
+/** Editors that open this file, `default` priority first. A plugin never opens an Orca-core file
  *  type by default, so there its editors are only offered. Defaults go by match, as syntaxes do
  *  (an exact name, then the longest extension), then by plugin key, not list order. */
 export function customEditorsForFile(
@@ -77,14 +76,6 @@ export function customEditorsForFile(
     ...matching.filter((editor) => editor.priority === 'default').sort(byMatch),
     ...matching.filter((editor) => editor.priority !== 'default')
   ]
-}
-
-/** Whether an enabled bytes editor could write this file; rejects when the plugin list is unavailable. */
-export async function bytesCustomEditorClaims(filePath: string): Promise<boolean> {
-  const plugins = await loadedPluginList()
-  return collectActivePluginCustomEditors(plugins).some(
-    (editor) => editor.contentKind === 'bytes' && matchPluginFile(filePath, editor) !== null
-  )
 }
 
 /** The editor a file shows: the user's pick while it still exists, else the first default one. */

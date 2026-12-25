@@ -11,10 +11,8 @@ import {
 } from '@/store/terminals/pty/terminal-tab-recovery-ledger'
 
 import type { TerminalPaneRecoveryReason } from '../../../../../../shared/workspace-layout/terminal-tab-types'
-import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
 import { armTerminalInputQuarantine } from '../../input/terminal-input-quarantine'
 import { notifyTerminalInputNotSent } from '../../input/terminal-input-not-sent-notice'
-import { offerManualRecovery, withdrawManualRecovery } from './manual-recovery-offer'
 
 // Renderer death can leave the PTY alive; remount rebuilds xterm and reattaches/replays without restarting the shell (#2836, #8104). Store budget/epoch on the durable tab row, with only concrete xterm registration module-local.
 
@@ -28,7 +26,8 @@ type RecoveryRequest = {
   /** Identifies the concrete mounted xterm making the request. Disposal
    *  invalidates delayed work even when the tab's recovery epoch is unchanged. */
   terminalRecoveryInstanceId?: number
-  /** Defaults to 'automatic'. 'user' marks one Reconnect click on the capped-recovery banner. */
+  /** Defaults to 'automatic'. 'user' marks the explicit Retry in the error
+   *  toast, which is itself the new trigger a settled failure waits for. */
   trigger?: TerminalRecoveryTrigger
   /** Remote input-undeliverable recovery needs owner-proven liveness; local unknowns cannot permit disconnected churn. Live owner write rejection already proves contact and skips this gate. */
   requireAuthoritativeLiveness?: boolean
@@ -39,11 +38,7 @@ type RecoveryRequest = {
   hasUndeliveredInput?: () => boolean
 }
 
-/** Mounted xterms; a pane at the cap keeps its latest declined request, set before its liveness probe, for the banner's Reconnect. */
-const activeRecoveryInstances = new Map<
-  number,
-  { paneKey: string; cappedRequest: RecoveryRequest | null }
->()
+const activeTerminalRecoveryInstanceIds = new Set<number>()
 const pendingRetryByTabId = new Map<
   string,
   {
@@ -90,23 +85,16 @@ export function captureTerminalPaneRecoveryGeneration(tabId: string): number {
   return captureTabRecoveryGeneration(locateTerminalTab(state.tabsByWorktree, tabId)?.tab)
 }
 
-export function registerTerminalPaneRecoveryInstance(
-  tabId: string,
-  leafId: string
-): {
+export function registerTerminalPaneRecoveryInstance(tabId: string): {
   id: number
-  withdrawManualOffer: () => void
   unregister: () => void
 } {
   const id = ++nextTerminalRecoveryInstanceId
-  const paneKey = makePaneKey(tabId, leafId)
-  activeRecoveryInstances.set(id, { paneKey, cappedRequest: null })
+  activeTerminalRecoveryInstanceIds.add(id)
   return {
     id,
-    withdrawManualOffer: () => withdrawCappedRequest(id),
     unregister: () => {
-      activeRecoveryInstances.delete(id)
-      withdrawManualRecovery(paneKey, id)
+      activeTerminalRecoveryInstanceIds.delete(id)
       const pendingRetry = pendingRetryByTabId.get(tabId)
       pendingRetry?.requestsByInstanceId.delete(id)
       if (pendingRetry?.requestsByInstanceId.size === 0) {
@@ -123,7 +111,7 @@ function isCurrentTerminalRecoveryRequest(request: RecoveryRequest): boolean {
       request.terminalRecoveryGeneration ===
         captureTerminalPaneRecoveryGeneration(request.tabId)) &&
     (request.terminalRecoveryInstanceId === undefined ||
-      activeRecoveryInstances.has(request.terminalRecoveryInstanceId))
+      activeTerminalRecoveryInstanceIds.has(request.terminalRecoveryInstanceId))
   )
 }
 
@@ -170,69 +158,13 @@ function cancelPendingRecoveryRetry(tabId: string): void {
   }
 }
 
-/** Asked only for 'input-undeliverable': owner write rejection already proves contact, and local probes cannot speak for its PTY IDs. */
-async function livenessPermitsInputRecovery(request: RecoveryRequest): Promise<boolean> {
-  if (!request.ptyId) {
-    return false
-  }
-  try {
-    const live = await window.api.pty.hasPty(request.ptyId)
-    return live !== false && (live === true || !request.requireAuthoritativeLiveness)
-  } catch {
-    // Local liveness uncertainty permits remount; a dead PTY still falls back to existing exited-pane rendering.
-    return !request.requireAuthoritativeLiveness
-  }
-}
-
-async function offerManualRecoveryPastCap(request: RecoveryRequest): Promise<void> {
-  const instanceId = request.terminalRecoveryInstanceId
-  const instance = instanceId === undefined ? undefined : activeRecoveryInstances.get(instanceId)
-  const needsProbe = request.reason === 'input-undeliverable'
-  // Why: every key typed into a capped pane declines again; one probe or offer covers them all.
-  if (instanceId === undefined || !instance || (needsProbe && instance.cappedRequest)) {
-    return
-  }
-  instance.cappedRequest = request
-  if (needsProbe) {
-    const permitted = await livenessPermitsInputRecovery(request)
-    // Why: the probe may outlive this xterm, or the pane may have rebound meanwhile.
-    if (instance.cappedRequest !== request || !isCurrentTerminalRecoveryRequest(request)) {
-      return
-    }
-    if (!permitted) {
-      instance.cappedRequest = null
-      return
-    }
-  }
-  offerManualRecovery(instance.paneKey, instanceId)
-}
-
-function withdrawCappedRequest(instanceId: number | undefined): void {
-  const instance = instanceId === undefined ? undefined : activeRecoveryInstances.get(instanceId)
-  if (instanceId !== undefined && instance?.cappedRequest) {
-    instance.cappedRequest = null
-    withdrawManualRecovery(instance.paneKey, instanceId)
-  }
-}
-
-/** One user click past the cap: one remount, under the declined request's own checks. */
-export async function reconnectCappedTerminalPane(instanceId: number): Promise<boolean> {
-  const request = activeRecoveryInstances.get(instanceId)?.cappedRequest
-  return request ? requestTerminalPaneRecovery({ ...request, trigger: 'user' }) : false
-}
-
 function handleDeclinedRecovery(request: RecoveryRequest, decline: TerminalRecoveryDecline): false {
-  // Why: a click buys one remount, so it never becomes a scheduled one.
-  if (request.trigger === 'user') {
-    return false
-  }
   if (decline.declinedBy === 'window-cap') {
     // Cap firing means the outcome gate admitted a loop; preserve that diagnostic signal.
     recordRendererCrashBreadcrumb('terminal_pane_recovery_window_cap', {
       tabId: request.tabId,
       reason: request.reason
     })
-    void offerManualRecoveryPastCap(request)
   }
   if (shouldScheduleRecoveryRetry(request, decline)) {
     scheduleRecoveryRetry(request, decline.retryInMs)
@@ -244,7 +176,7 @@ function handleDeclinedRecovery(request: RecoveryRequest, decline: TerminalRecov
 export async function requestTerminalPaneRecovery(request: RecoveryRequest): Promise<boolean> {
   if (
     request.terminalRecoveryInstanceId !== undefined &&
-    !activeRecoveryInstances.has(request.terminalRecoveryInstanceId)
+    !activeTerminalRecoveryInstanceIds.has(request.terminalRecoveryInstanceId)
   ) {
     return false
   }
@@ -275,11 +207,25 @@ export async function requestTerminalPaneRecovery(request: RecoveryRequest): Pro
       return handleDeclinedRecovery(request, admission)
     }
   }
-  if (request.reason === 'input-undeliverable' && !(await livenessPermitsInputRecovery(request))) {
-    if (request.trigger === 'user') {
-      withdrawCappedRequest(request.terminalRecoveryInstanceId)
+  // Owner write rejection already proves contact; local probes cannot speak for these PTY IDs.
+  if (request.reason === 'input-undeliverable') {
+    if (!request.ptyId) {
+      return false
     }
-    return false
+    try {
+      const live = await window.api.pty.hasPty(request.ptyId)
+      if (live === false) {
+        return false
+      }
+      if (request.requireAuthoritativeLiveness && live !== true) {
+        return false
+      }
+    } catch {
+      if (request.requireAuthoritativeLiveness) {
+        return false
+      }
+      // Local liveness uncertainty permits remount; a dead PTY still falls back to existing exited-pane rendering.
+    }
   }
   // Why before the remount: it retires the transports that know what was typed.
   const undeliveredInput = request.endpointReplaced && request.hasUndeliveredInput?.() === true

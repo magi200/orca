@@ -10,9 +10,11 @@ import { readHostBots, updateBot } from '@/lib/bot-catalog'
 import { botDiscordCalls } from '@/lib/bot-connector-host-calls'
 import {
   clearPendingDiscordInstall,
+  readPendingDiscordInstall,
   refreshBotDiscord,
   rememberDiscordInstallReturnUrl,
   resumeDiscordInstallWatch,
+  startDiscordInstallWatch,
   useBotDiscordFresh,
   useDiscordAwait,
   type DiscordWait
@@ -32,12 +34,12 @@ import {
   ConnectorSetupHeader,
   SignedInAs,
   connectorSetupFor
-} from '../connectors/connector-connect-parts'
-import { useConfirmConnectorSignOut } from '../connectors/connector-sign-out-confirm'
-import { signedOutHere } from '@/lib/host-copy/bot-host-copy'
+} from '../connector-connect-parts'
+import { useConfirmConnectorSignOut } from '../connector-sign-out-confirm'
+import { signedOutHere } from '../bot-host-copy'
 import { botErrorMessage } from '../bot-presentation'
-import type { useSetupStepAside } from '../connectors/connector-setup-surface'
-import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../connectors/orca-cloud-sign-in'
+import type { useSetupStepAside } from '../connector-setup-surface'
+import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../orca-cloud-sign-in'
 import { useBotHostLabel } from '../use-bot-host-label'
 import { botDiscordErrorMessage } from './bot-discord-copy'
 import {
@@ -49,11 +51,11 @@ import type { DiscordBrowserHandoff } from './DiscordSetupMount'
 import { DiscordSetupDoneView } from './DiscordTryItPreview'
 import {
   botDiscordSetupStep,
+  discordInstallBaseline,
   discordWorkspaceCapInfo,
   findNewlyConnectedDiscordGuild,
   withDiscordServer
 } from './discord-setup-step'
-import { useDiscordInstallBaseline } from './use-discord-install-baseline'
 
 export const DISCORD = { id: 'discord', Icon: DiscordIcon } as const
 
@@ -93,12 +95,7 @@ export function BotDiscordSetupFlow({
     (next: Partial<DiscordInstallUiState>) => setUi((p) => ({ ...p, ...next })),
     []
   )
-  const {
-    baselineRef,
-    capture: captureBaseline,
-    startWatch,
-    reset: resetBaseline
-  } = useDiscordInstallBaseline(bot, waitRef)
+  const baselineRef = useRef<ReadonlySet<string> | null>(null)
   const fetchedGuildsRef = useRef(false)
   const attachingRef = useRef(false)
 
@@ -156,7 +153,10 @@ export function BotDiscordSetupFlow({
     }
     if (view.status === 'ready') {
       const guilds = view.discord.guilds
-      const pending = !baselineRef.current && freshReady ? captureBaseline(guilds) : null
+      const pending = baselineRef.current ? null : readPendingDiscordInstall(bot.hostId, bot.id)
+      if (!baselineRef.current && (pending || freshReady)) {
+        baselineRef.current = discordInstallBaseline(bot, guilds, pending, readHostBots(bot.hostId))
+      }
       if (baselineRef.current) {
         if (!attachFailed && findNewlyConnectedDiscordGuild(guilds, baselineRef.current, guildId)) {
           return
@@ -197,9 +197,7 @@ export function BotDiscordSetupFlow({
     mintInvite,
     view,
     patch,
-    waitRef,
-    baselineRef,
-    captureBaseline
+    waitRef
   ])
 
   const attachServer = useCallback(
@@ -234,14 +232,19 @@ export function BotDiscordSetupFlow({
     if (fresh) {
       void attachServer({ guildId: fresh.guildId, guildName: fresh.name })
     }
-  }, [inInstall, attachFailed, view, guildId, attachServer, baselineRef])
+  }, [inInstall, attachFailed, view, guildId, attachServer])
 
   const startInstallWatch = () => {
     if (!ui.link) {
       return
     }
     setAttachFailed(false)
-    startWatch(ui.link.expiresAt)
+    waitRef.current = startDiscordInstallWatch(
+      bot.hostId,
+      baselineRef.current
+        ? { botId: bot.id, baselineGuildIds: baselineRef.current, expiresAt: ui.link.expiresAt }
+        : null
+    )
   }
 
   const joinExisting = async (entry: ConnectorDiscordGuildListEntry) => {
@@ -308,7 +311,7 @@ export function BotDiscordSetupFlow({
                   if (await confirmSignOut(readHostBots(bot.hostId), signOut)) {
                     stopWait()
                     clearPendingDiscordInstall(bot.hostId)
-                    resetBaseline()
+                    baselineRef.current = null
                     fetchedGuildsRef.current = false
                     patch({ waiting: false, error: null, joinable: [], joiningGuildId: null })
                     await signIn.anotherAccount(

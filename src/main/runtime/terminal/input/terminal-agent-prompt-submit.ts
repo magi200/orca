@@ -9,7 +9,6 @@ import type {
   RuntimeTerminalSend
 } from '../../../../shared/terminal/runtime/runtime-terminal-send-contract'
 import type { AgentTransitionDetector } from '../../../agent-hooks/observations/agent-transition-detector'
-import { HookSilentSendGuard } from './terminal-hook-silent-send-guard'
 import { OrcaRuntimeWithWriteTerminalAgentPrompt } from './terminal-agent-prompt'
 import {
   AgentPromptPermissionReturnedError,
@@ -18,17 +17,6 @@ import {
 
 export abstract class OrcaRuntimeWithSubmitTerminalAgentPrompt extends OrcaRuntimeWithWriteTerminalAgentPrompt {
   private readonly agentPromptSubmissionQueues = new Map<string, PrioritySemaphore>()
-
-  readonly hookSilentSendGuard = new HookSilentSendGuard({
-    getPtyId: (handle) => this.getTerminalAgentStatusPtyId(handle),
-    getForegroundProcess: async (ptyId) =>
-      (await this.readPtyForegroundProcessFromController(ptyId))?.process,
-    getPaneKey: (handle) => this.getPaneKeyForTerminalHandle(handle),
-    getHandlesForPty: (ptyId) => this.getExistingTerminalHandlesForPtyId(ptyId),
-    getHookRows: (paneKey, handle) => this.publicPaneStatusFn?.(paneKey, handle) ?? [],
-    getPaneAgent: (ptyId) => this.getPaneTerminalAgent(ptyId),
-    getTitle: (handle, ptyId) => this.getTerminalAgentStatusSnapshot(handle, ptyId).title
-  })
 
   abstract readonly agentTransitions: Pick<AgentTransitionDetector, 'subscribe'>
 

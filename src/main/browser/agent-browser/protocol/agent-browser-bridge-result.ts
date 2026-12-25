@@ -3,18 +3,16 @@ import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-tex
 import {
   parseAgentBrowserJsonOutput,
   UnreadableAgentBrowserReply,
-  type OnBrowserLaunch,
   type AgentBrowserEnvelope
 } from './agent-browser-batch-command'
 
 export function translateResult(
   stdout: string,
-  options?: { cliArgv?: boolean },
-  onLaunch?: OnBrowserLaunch
+  options?: { cliArgv?: boolean }
 ): { ok: true; result: unknown } | { ok: false; error: { code: string; message: string } } {
   let parsed: AgentBrowserEnvelope
   try {
-    parsed = parseAgentBrowserJsonOutput(stdout, options, onLaunch)
+    parsed = parseAgentBrowserJsonOutput(stdout, options)
   } catch {
     throw new UnreadableAgentBrowserReply(
       `Unexpected output from agent-browser: ${sliceAtCodeUnitLimit(stdout, 1000)}`

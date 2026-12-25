@@ -13,14 +13,12 @@ import {
 } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { lock } from '../../shared/filesystem/file-lock'
-import { errorMessage } from '../../shared/errors/error-message'
 import {
   durableWriteTempPath,
   writeFileDurableIfCurrent,
   writeTempFileDurable
 } from '../filesystem/durable-file-write'
 import { isHardLinkUnsupported } from '../filesystem/hard-link-unsupported-error'
-import { hasErrorCode, isFileMissing } from '../../shared/errors/errno-code'
 
 export type SettingsFileRead =
   | { kind: 'ok'; text: string }
@@ -28,12 +26,16 @@ export type SettingsFileRead =
   | { kind: 'missing'; text?: string }
   | { kind: 'unreadable'; error?: string }
 
+function errorCode(error: unknown): unknown {
+  return error instanceof Error && 'code' in error ? error.code : undefined
+}
+
 export async function readSettingsFile(path: string): Promise<SettingsFileRead> {
   try {
     const text = await readFile(path, 'utf8')
     return text.trim() === '' ? { kind: 'missing', text } : { kind: 'ok', text }
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (errorCode(error) === 'ENOENT') {
       // A link to a dotfiles folder that is not there yet must not read as "no settings".
       const isLink = await lstat(path).then(
         (entry) => entry.isSymbolicLink(),
@@ -43,11 +45,11 @@ export async function readSettingsFile(path: string): Promise<SettingsFileRead> 
         ? { kind: 'unreadable', error: 'The file it links to does not exist' }
         : { kind: 'missing' }
     }
-    return { kind: 'unreadable', error: errorMessage(error) }
+    return { kind: 'unreadable', error: error instanceof Error ? error.message : String(error) }
   }
 }
 
-/** Two OrcaVIP processes on one computer can share the file. The lock sits beside the link itself. */
+/** Two Orca processes on one computer can share the file. The lock sits beside the link itself. */
 export async function withSettingsFileLock<T>(path: string, run: () => Promise<T>): Promise<T> {
   await mkdir(dirname(path), { recursive: true })
   const release = await lock(path, {
@@ -61,13 +63,13 @@ export async function withSettingsFileLock<T>(path: string, run: () => Promise<T
   }
 }
 
-/** Creates the file unless another program just did. OrcaVIP's own processes hold the lock. */
+/** Creates the file unless another program just did. Orca's own processes hold the lock. */
 async function publishNewFile(temp: string, path: string): Promise<boolean> {
   try {
     await link(temp, path)
     return true
   } catch (error) {
-    if (hasErrorCode(error, 'EEXIST')) {
+    if (errorCode(error) === 'EEXIST') {
       return false
     }
     if (!isHardLinkUnsupported(error)) {

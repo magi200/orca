@@ -32,7 +32,6 @@ import {
   wslDriveUncRefusedSplitBy
 } from './wsl-drive-unc-project-scope'
 import { wslUncDrivePathToWindows } from '../../../shared/file-access/wsl-paths'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { rewriteWslDriveUncState, wslDriveUncRewriteRoots } from './wsl-drive-unc-state-rewrite'
 import type { WindowsDriveMount } from './wsl-guest-drive-mountinfo'
 
@@ -259,11 +258,15 @@ function refused(blockers: WslDriveUncConversionBlocker[]): WslDriveUncConversio
 }
 
 function stateConflict(error: unknown): WslDriveUncConversionBlocker {
-  const detail = errorMessage(error)
+  const detail = describe(error)
   if (error instanceof WslDriveUncKeyCollisionError) {
     return { kind: 'state-conflict', detail, cause: 'differing-saved-data', key: error.key }
   }
   return detail === 'wsl_drive_unc_project_split'
     ? { kind: 'state-conflict', detail, cause: 'project-split' }
     : { kind: 'state-conflict', detail }
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }

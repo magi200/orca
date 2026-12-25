@@ -1,9 +1,9 @@
-import type { TabsSlice } from './tabs-slice-contract'
+import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
 import { findTabAndWorktree, findTabByEntityInGroup } from './tab-group-state'
 import { recordRecentTabActivation } from './tab-selection-history'
 import { selectActiveTabForWorktree } from './active-tab-selection'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
 import {
   clearCreatedTabSelectionsForWorktree,
   expectCreatedTabSelection,
@@ -113,8 +113,8 @@ export function tabActivationPatch(
 }
 
 export function createTabsFocusActions(
-  _set: AppStoreSet,
-  get: AppStoreGet
+  _set: TabsSliceSet,
+  get: TabsSliceGet
 ): Pick<TabsSlice, 'getTab' | 'getActiveTab' | 'findTabForEntityInGroup' | 'activateTab'> & {
   invalidateGroupFocus: (worktreeId: string) => void
 } {

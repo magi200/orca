@@ -1,9 +1,12 @@
 import type { AcpLaunchSpec } from './acp-launch-contract'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function appendedPrompt(antigravity: Record<string, unknown>): string | undefined {
   const prompt = antigravity.systemPrompt
-  return isPlainRecord(prompt) && typeof prompt.append === 'string' ? prompt.append : undefined
+  return record(prompt) && typeof prompt.append === 'string' ? prompt.append : undefined
 }
 
 /** Later layers win, but Antigravity takes one appended prompt, so every layer's text is kept. */
@@ -16,7 +19,7 @@ export function acpSessionStartMeta(
     const base = meta.antigravity
     const added = layer?.antigravity
     meta = { ...meta, ...layer }
-    if (isPlainRecord(base) && isPlainRecord(added)) {
+    if (record(base) && record(added)) {
       const append = [appendedPrompt(base), appendedPrompt(added)].filter(Boolean).join('\n\n')
       meta.antigravity = { ...base, ...added, ...(append ? { systemPrompt: { append } } : {}) }
     }
@@ -28,7 +31,7 @@ export function acpSessionStartMeta(
 function withoutAntigravitySystemPrompt(
   meta: Readonly<Record<string, unknown>> | undefined
 ): Readonly<Record<string, unknown>> | undefined {
-  if (!meta || !isPlainRecord(meta.antigravity) || !('systemPrompt' in meta.antigravity)) {
+  if (!meta || !record(meta.antigravity) || !('systemPrompt' in meta.antigravity)) {
     return meta
   }
   const { systemPrompt: _dropped, ...antigravity } = meta.antigravity

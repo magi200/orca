@@ -10,7 +10,6 @@ import {
   prepareAnswerDelivery,
   serializedCardByteLength
 } from './lark-cards'
-import { larkCardText } from './lark-card-words'
 import { recordLarkTurnActivity, type LarkTurnActivityState } from './lark-turn-progress'
 
 describe('Lark Card JSON 2.0 builder', () => {
@@ -21,7 +20,7 @@ describe('Lark Card JSON 2.0 builder', () => {
       canStop: true,
       stopValue
     })
-    expect(initial.config.summary).toMatchObject({ content: 'Working…' })
+    expect(initial.config.summary).toEqual({ content: 'Working…' })
 
     const card = buildStatusCard({
       statusText: 'Editing README.md',
@@ -67,7 +66,7 @@ describe('Lark Card JSON 2.0 builder', () => {
                     type: 'default',
                     size: 'tiny',
                     icon: { tag: 'standard_icon', token: 'stop_outlined', color: 'grey' },
-                    text: expect.objectContaining({ tag: 'plain_text', content: 'Stop' }),
+                    text: { tag: 'plain_text', content: 'Stop' },
                     behaviors: [{ type: 'callback', value: stopValue }]
                   }
                 ]
@@ -147,10 +146,10 @@ describe('Lark Card JSON 2.0 builder', () => {
     )
   })
 
-  it('builds a clean answer card with answer preview summary', async () => {
+  it('builds a clean answer card with answer preview summary and grey footer', async () => {
     const markdown =
       'The nightly export timed out after **120 s** because the query scans all historical rows.\n\n- **Cause:** Missing date filter.'
-    const card = await buildAnswerCard({ markdown, botName: 'Scout' })
+    const card = await buildAnswerCard({ markdown, footerText: 'Scout' })
 
     expect(card.schema).toBe('2.0')
     expect(card.config).toEqual({
@@ -161,14 +160,10 @@ describe('Lark Card JSON 2.0 builder', () => {
           'The nightly export timed out after 120 s because the query scans all historical rows. Cause: Missing date filter.'
       }
     })
-    expect(card.body.elements).toEqual([{ tag: 'markdown', content: markdown }])
-
-    const timed = await buildAnswerCard({ markdown: '```\n```', tookMs: 95_000, botName: 'Scout' })
-    expect(timed.config.summary).toEqual({ content: 'Scout' })
-    expect(timed.body.elements[1]).toMatchObject({
-      content: '<font color="grey">Took 1m 35s</font>',
-      i18n_content: { zh_cn: '<font color="grey">用时 1 分 35 秒</font>' }
-    })
+    expect(card.body.elements).toEqual([
+      { tag: 'markdown', content: markdown },
+      { tag: 'markdown', content: '<font color="grey">Scout</font>' }
+    ])
   })
 
   it('tracks only the latest activity line and replaces or clears explicit plan steps', () => {
@@ -250,14 +245,15 @@ describe('Lark Card JSON 2.0 builder', () => {
       ' | - : '.repeat(500)
     ]
     for (const input of adversarialInputs) {
-      const card = await buildAnswerCard({ markdown: input, botName: 'Scout' })
+      const card = await buildAnswerCard({ markdown: input, footerText: 'Scout' })
       const previewBytes = Buffer.byteLength(card.config.summary?.content.replace(/…$/, '') ?? '')
       expect(previewBytes).toBeGreaterThan(0)
       expect(previewBytes).toBeLessThanOrEqual(120)
     }
 
     const blankLinesCard = await buildAnswerCard({
-      markdown: `a\n${' \n'.repeat(1021)}x   outside the first 2048 characters`
+      markdown: `a\n${' \n'.repeat(1021)}x   outside the first 2048 characters`,
+      footerText: 'Scout'
     })
     expect(blankLinesCard.config.summary?.content).toBe('a x')
 
@@ -266,7 +262,7 @@ describe('Lark Card JSON 2.0 builder', () => {
       '| --- | :---: | ---: |',
       '| Billing | OK | 42 ms |'
     ].join('\n')
-    const tableCard = await buildAnswerCard({ markdown: tableMarkdown, botName: 'Scout' })
+    const tableCard = await buildAnswerCard({ markdown: tableMarkdown, footerText: 'Scout' })
     expect(tableCard.config.summary?.content).toBe('Service Status Latency Billing OK 42 ms')
     expect(tableCard.config.summary?.content).not.toContain('|')
     expect(tableCard.config.summary?.content).not.toContain('---')
@@ -281,7 +277,8 @@ describe('Lark Card JSON 2.0 builder', () => {
       options: [
         { id: 'allow', label: 'Allow', style: 'primary' },
         { id: 'deny', label: 'Deny', style: 'danger' }
-      ]
+      ],
+      footerText: 'Scout'
     })
     expect(prompt.schema).toBe('2.0')
     expect(prompt.header?.template).toBe('orange')
@@ -290,7 +287,8 @@ describe('Lark Card JSON 2.0 builder', () => {
 
     const resolved = buildResolvedPromptCard({
       title: 'Run shell command?',
-      note: { content: '✓ **Allow** · Ada' }
+      resolutionText: 'Answered by Ada: Allow',
+      footerText: 'Scout'
     })
     expect(resolved.body.elements.filter((el) => el.tag === 'button')).toHaveLength(0)
     expect(resolved.header?.template).toBe('grey')
@@ -299,7 +297,7 @@ describe('Lark Card JSON 2.0 builder', () => {
   it('keeps short answers inline and switches answers >24 KB to reply.md file upload with bounded summary card', async () => {
     const shortDelivery = await prepareAnswerDelivery({
       markdown: 'All checks passed.',
-      tookMs: 4_000
+      footerText: 'Scout · Took 4s'
     })
     expect(shortDelivery.mode).toBe('card')
 
@@ -308,7 +306,7 @@ describe('Lark Card JSON 2.0 builder', () => {
 
     const longDelivery = await prepareAnswerDelivery({
       markdown: longMarkdown,
-      tookMs: 14_000
+      footerText: 'Scout · Took 14s'
     })
     expect(longDelivery.mode).toBe('file_upload')
     if (longDelivery.mode === 'file_upload') {
@@ -362,6 +360,19 @@ describe('Lark Card JSON 2.0 builder', () => {
     warn.mockRestore()
   })
 
+  it('drops an oversized footer so the summary card stays within the limit', async () => {
+    const delivery = await prepareAnswerDelivery({
+      markdown: 'ok'.repeat(20_000),
+      footerText: 'x'.repeat(LARK_CARD_MAX_BYTES)
+    })
+    expect(delivery.mode).toBe('file_upload')
+    if (delivery.mode === 'file_upload') {
+      expect(serializedCardByteLength(delivery.summaryCard)).toBeLessThanOrEqual(
+        LARK_CARD_MAX_BYTES
+      )
+    }
+  })
+
   it('clips oversized prompt card bodies and titles so approval cards stay within the 24 KB safety cap', () => {
     const oversizedCommand = `python3 -c "${'echo hi; '.repeat(5_000)}"`
     expect(Buffer.byteLength(oversizedCommand, 'utf-8')).toBeGreaterThan(LARK_CARD_MAX_BYTES)
@@ -373,7 +384,8 @@ describe('Lark Card JSON 2.0 builder', () => {
       options: [
         { id: 'allow', label: 'Allow', style: 'primary' },
         { id: 'deny', label: 'Deny', style: 'default' }
-      ]
+      ],
+      footerText: 'Scout'
     })
     expect(serializedCardByteLength(card)).toBeLessThanOrEqual(LARK_CARD_MAX_BYTES)
     const bodyEl = card.body.elements[0]
@@ -412,111 +424,11 @@ describe('Lark Card JSON 2.0 builder', () => {
     expect(String(bodyEl?.content)).toContain('prod-eu-central')
   })
 
-  it('drops the translations, not the buttons, when a card with them is too big', () => {
-    const card = buildPromptCard({
-      promptId: 'p',
-      kind: 'approval',
-      title: larkCardText((words) => words.approve),
-      body: 'pnpm build',
-      options: Array.from({ length: 30 }, (_, index) => ({
-        id: `${index}${'x'.repeat(560)}`,
-        label: 'Allow',
-        own: 'allow' as const
-      }))
-    })
-    expect(serializedCardByteLength(card)).toBeLessThanOrEqual(LARK_CARD_MAX_BYTES)
-    expect(JSON.stringify(card)).not.toContain('i18n_content')
-    expect(card.body.elements.filter((el) => el.tag === 'button')).toHaveLength(30)
-    expect(card.body.elements[0]).toEqual({ tag: 'markdown', content: 'pnpm build' })
-  })
-
-  it('sends a card in English when its translations would push the escaped request over 30 KB', () => {
-    const card = buildPromptCard({
-      promptId: 'p'.repeat(40),
-      externalId: 'e'.repeat(56),
-      kind: 'approval',
-      title: larkCardText((words) => `${words.approve} ${'t'.repeat(235)}`),
-      body: '',
-      options: Array.from({ length: 12 }, (_, i) => ({
-        id: JSON.stringify({ name: 'a'.repeat(210), data: Array(180).fill('b'), i }),
-        label: `Pick ${i}`
-      }))
-    })
-    expect(Buffer.byteLength(JSON.stringify({ content: JSON.stringify(card) }))).toBeLessThan(
-      30_000
-    )
-    expect(card.body.elements.filter((el) => el.tag === 'button')).toHaveLength(12)
-  })
-
-  it('drops the translations before it cuts the numbered choices', () => {
-    const labels = Array.from({ length: 18 }, (_, i) => `${'x'.repeat(920)} choice ${i}`)
-    const card = buildPromptCard({
-      promptId: 'p'.repeat(40),
-      externalId: 'e'.repeat(56),
-      kind: 'question',
-      title: larkCardText((words) => words.question),
-      body: 'Pick',
-      options: labels.map((label, i) => ({ id: String(i + 1), label }))
-    })
-    expect(serializedCardByteLength(card)).toBeLessThanOrEqual(LARK_CARD_MAX_BYTES)
-    for (const label of labels) {
-      expect(String(card.body.elements[0]?.content)).toContain(label)
-    }
-  })
-
-  it('cuts choices full of quotes until the escaped request fits, and keeps every button', () => {
-    const card = buildPromptCard({
-      promptId: 'p'.repeat(40),
-      externalId: 'e'.repeat(56),
-      kind: 'approval',
-      title: larkCardText((words) => `${words.approve} ${'t'.repeat(235)}`),
-      body: '',
-      options: Array.from({ length: 13 }, (_, i) => ({
-        id: String(i).padStart(34, 'o'),
-        label: JSON.stringify([...Array<string>(200).fill('ab'), String(i)])
-      }))
-    })
-    expect(Buffer.byteLength(JSON.stringify({ content: JSON.stringify(card) }))).toBeLessThan(
-      30_000
-    )
-    expect(card.body.elements.filter((el) => el.tag === 'button')).toHaveLength(13)
-    expect(String(card.body.elements[0]?.content)).toMatch(/^1\. .*…$/s)
-  })
-
-  it("translates OrcaVIP's own lines and options, never the agent's in the same words", () => {
-    const own = JSON.stringify(
-      buildPromptCard({
-        promptId: 'p',
-        kind: 'approval',
-        title: 'Review',
-        body: '',
-        options: [{ id: 'allow', label: 'Allow', own: 'allow' }]
-      })
-    )
-    const theirs = JSON.stringify(
-      buildPromptCard({
-        promptId: 'p',
-        kind: 'question',
-        title: 'Question',
-        body: '',
-        options: [{ id: 'allow', label: 'Allow' }]
-      })
-    )
-    expect(own).toContain('允许')
-    expect(theirs).not.toContain('i18n_content')
-    expect(JSON.stringify(buildStatusCard({ statusText: 'Working…' }))).not.toContain('处理中')
-    expect(
-      JSON.stringify(
-        buildStatusCard({ statusText: 'Running a command', own: { line: 'Running a command' } })
-      )
-    ).toContain('正在运行命令')
-  })
-
-  it('bounds oversized resolved prompt card titles and quote-heavy text within LARK_CARD_MAX_BYTES', () => {
+  it('bounds oversized resolved prompt card titles and quote-heavy actor names within LARK_CARD_MAX_BYTES', () => {
     const resolved = buildResolvedPromptCard({
       title: `Question ${'H'.repeat(40_000)}`,
-      text: '"'.repeat(20_000),
-      note: { content: 'Ada' }
+      resolutionText: `Answered by ${'"'.repeat(20_000)}: **Yes**`,
+      footerText: 'F'.repeat(1_000)
     })
     expect(serializedCardByteLength(resolved)).toBeLessThanOrEqual(LARK_CARD_MAX_BYTES)
     expect(resolved.header?.title.content).toMatch(/…$/)
@@ -547,14 +459,14 @@ describe('Lark Card JSON 2.0 builder', () => {
         wide_screen_mode: true,
         update_multi: true,
         width_mode: 'compact',
-        summary: expect.objectContaining({ content: 'Done · 2m 14s' })
+        summary: { content: 'Done · 2m 14s' }
       },
       body: {
         elements: [
           {
             tag: 'div',
             icon: { tag: 'standard_icon', token: 'yes_outlined', color: 'green' },
-            text: expect.objectContaining({ tag: 'plain_text', content: 'Done · 2m 14s', lines: 1 })
+            text: { tag: 'plain_text', content: 'Done · 2m 14s', lines: 1 }
           }
         ]
       }
@@ -566,14 +478,14 @@ describe('Lark Card JSON 2.0 builder', () => {
         wide_screen_mode: true,
         update_multi: true,
         width_mode: 'compact',
-        summary: expect.objectContaining({ content: 'Stopped · 18s' })
+        summary: { content: 'Stopped · 18s' }
       },
       body: {
         elements: [
           {
             tag: 'div',
             icon: { tag: 'standard_icon', token: 'stop_outlined', color: 'grey' },
-            text: expect.objectContaining({ tag: 'plain_text', content: 'Stopped · 18s', lines: 1 })
+            text: { tag: 'plain_text', content: 'Stopped · 18s', lines: 1 }
           }
         ]
       }
@@ -585,27 +497,23 @@ describe('Lark Card JSON 2.0 builder', () => {
         wide_screen_mode: true,
         update_multi: true,
         width_mode: 'compact',
-        summary: expect.objectContaining({ content: 'Failed · 41s' })
+        summary: { content: 'Failed · 41s' }
       },
       body: {
         elements: [
           {
             tag: 'div',
             icon: { tag: 'standard_icon', token: 'warning_outlined', color: 'red' },
-            text: expect.objectContaining({ tag: 'plain_text', content: 'Failed · 41s', lines: 1 })
+            text: { tag: 'plain_text', content: 'Failed · 41s', lines: 1 }
           }
         ]
       }
     })
 
-    expect(buildSettledStatusCard({ kind: 'done' }).config.summary).toMatchObject({
-      content: 'Done'
-    })
-    expect(buildSettledStatusCard({ kind: 'stopped' }).config.summary).toMatchObject({
+    expect(buildSettledStatusCard({ kind: 'done' }).config.summary).toEqual({ content: 'Done' })
+    expect(buildSettledStatusCard({ kind: 'stopped' }).config.summary).toEqual({
       content: 'Stopped'
     })
-    expect(buildSettledStatusCard({ kind: 'failed' }).config.summary).toMatchObject({
-      content: 'Failed'
-    })
+    expect(buildSettledStatusCard({ kind: 'failed' }).config.summary).toEqual({ content: 'Failed' })
   })
 })

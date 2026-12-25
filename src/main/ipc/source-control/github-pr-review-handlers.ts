@@ -1,7 +1,6 @@
 import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
 import { OptionalGhAccountExpectation } from '../../../shared/rpc-contract/github/github-repo-target-params'
-import { registerIpcHandlers, type IpcHandleRegistrar } from '../lazy-ipc-group'
-import type { GitHubPRReviewChannel } from '../../../shared/github/github-ipc-channels'
+import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../shared/github/repositories/repository-identity'
 import type { TaskSourceContext } from '../../../shared/work-items/task-source-context'
 import {
@@ -17,12 +16,10 @@ import {
 } from './github-repo-routing'
 import { broadcastGitHubWorkItemMutation } from '../../github/work-items/github-work-item-mutation-port'
 
-export function registerGitHubPRReviewHandlers(
-  store: Store,
-  ipc: IpcHandleRegistrar<GitHubPRReviewChannel>
-): void {
-  registerIpcHandlers(ipc, {
-    'gh:setPRFileViewed': async (
+export function registerGitHubPRReviewHandlers(store: Store, ipc: IpcHandleRegistrar): void {
+  ipc.handle(
+    'gh:setPRFileViewed',
+    async (
       event,
       args: {
         repoPath: string
@@ -64,8 +61,12 @@ export function registerGitHubPRReviewHandlers(
         )
       }
       return ok
-    },
-    'gh:addPRReviewCommentReply': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:addPRReviewCommentReply',
+    async (
       event,
       args: {
         repoPath: string
@@ -117,8 +118,12 @@ export function registerGitHubPRReviewHandlers(
         )
       }
       return result
-    },
-    'gh:addPRReviewComment': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:addPRReviewComment',
+    async (
       event,
       args: {
         repoPath: string
@@ -180,5 +185,5 @@ export function registerGitHubPRReviewHandlers(
       }
       return result
     }
-  })
+  )
 }

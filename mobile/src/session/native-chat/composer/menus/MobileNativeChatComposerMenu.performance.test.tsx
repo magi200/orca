@@ -81,14 +81,14 @@ vi.mock('lucide-react-native', () => ({
   Terminal: () => null
 }))
 
-vi.mock('../../../../bots/avatars/MobileBotAvatar', () => ({
+vi.mock('../../../../bots/MobileBotAvatar', () => ({
   MobileBotAvatar: () => {
     counts.botRowsMounted += 1
     return null
   }
 }))
 
-vi.mock('../../../../bots/chat-tree/MobileBotChatLeading', () => ({
+vi.mock('../../../../bots/MobileBotChatLeading', () => ({
   ChatBadgedIcon: () => null
 }))
 

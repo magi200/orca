@@ -25,9 +25,7 @@ import {
 } from './core'
 import { defineLayoutWriteMethod } from './layout-write-method'
 import { LAYOUT_APPLY_METHODS } from './methods/workspace-layout/workspace-layout'
-import { loadAllRpcMethods } from './methods/rpc-method-registry'
-
-const ALL_RPC_METHODS = await loadAllRpcMethods()
+import { ALL_RPC_METHODS } from './methods/rpc-method-registry'
 
 const WS = WORKTREE_ID
 const OTHER_LEAF = '33333333-3333-4333-8333-333333333333'

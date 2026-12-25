@@ -1,5 +1,4 @@
 import { OrcaRuntimeWithMarkPtyLivenessUnverifiable } from './terminal-input-floor'
-import { pickMostRecentActor } from './mobile-subscriber-picks'
 import type { RuntimeTerminalDriverState } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { clampTerminalViewport } from '../../../../shared/terminal/viewport/terminal-viewport'
 
@@ -31,7 +30,7 @@ export abstract class OrcaRuntimeWithMobileTookFloor extends OrcaRuntimeWithMark
     }
     const prev = previousFloor ?? this.getDriver(ptyId)
     const currentMode = this.getMobileDisplayMode(ptyId)
-    const pinnedDesktop = this.mobileDisplayModes.isPinnedToDesktop(ptyId)
+    const pinnedDesktop = this.mobileDisplayModes.get(ptyId) === 'desktop'
     // Mobile input clears temporary desktop holds and passive defaults while preserving explicit width choices.
     if (pinnedDesktop) {
       if (this.savedPhoneFitBaseline(ptyId)) {
@@ -46,7 +45,7 @@ export abstract class OrcaRuntimeWithMobileTookFloor extends OrcaRuntimeWithMark
       }
     } else if (prev.kind === 'desktop' || currentMode === 'desktop') {
       if (currentMode === 'desktop') {
-        this.mobileDisplayModes.commit(ptyId, 'auto')
+        this.commitMobileDisplayMode(ptyId, 'auto')
       }
       await this.applyMobileDisplayMode(ptyId)
     }
@@ -74,9 +73,10 @@ export abstract class OrcaRuntimeWithMobileTookFloor extends OrcaRuntimeWithMark
       return { updated: false, applied: false }
     }
     if (claim) {
-      if (!this.mobileDisplayModes.releaseDesktopRestoreHold(ptyId)) {
+      if (this.mobileDisplayModes.get(ptyId) !== 'desktop-restore-hold') {
         return { updated: true, applied: false }
       }
+      this.mobileDisplayModes.delete(ptyId)
       const sz = this.lastRendererSizes.get(ptyId) ?? this.getTerminalSize(ptyId)
       sub.previousCols ??= sz?.cols ?? null
       sub.previousRows ??= sz?.rows ?? null
@@ -93,7 +93,7 @@ export abstract class OrcaRuntimeWithMobileTookFloor extends OrcaRuntimeWithMark
       return { updated: true, applied: false }
     }
     // Drive PTY dims by the most-recent-actor (just updated to this client).
-    const winner = pickMostRecentActor(inner!)
+    const winner = this.pickMostRecentActor(inner!)
     if (!winner) {
       return { updated: false, applied: false }
     }
@@ -118,7 +118,8 @@ export abstract class OrcaRuntimeWithMobileTookFloor extends OrcaRuntimeWithMark
     clientId: string,
     viewport: { cols: number; rows: number }
   ): Promise<boolean> {
-    const choice = this.mobileDisplayModes.holdChoice(ptyId)
+    const choice = this.mobileDisplayModeChoices.get(ptyId) ?? Symbol()
+    this.mobileDisplayModeChoices.set(ptyId, choice)
     const floor = this.beginMobileInputFloor(ptyId, clientId)
     const releaseFreshLayout = this.freshSubscribeGuard.acquire(ptyId)
     try {
@@ -132,7 +133,7 @@ export abstract class OrcaRuntimeWithMobileTookFloor extends OrcaRuntimeWithMark
         result.ok &&
         live &&
         this.layouts.get(ptyId) === result.state &&
-        this.mobileDisplayModes.currentChoice(ptyId) === choice
+        this.mobileDisplayModeChoices.get(ptyId) === choice
       ) {
         live.wasResizedToPhone = true
         await floor?.commit()
