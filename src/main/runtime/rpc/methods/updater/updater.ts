@@ -17,7 +17,8 @@ export const UPDATER_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: null,
-    handler: (_params, { runtime }) => getRemoteServerUpdaterSnapshot(runtime.getRuntimeId())
+    handler: (_params, { runtime, manualUpdateOnly }) =>
+      getRemoteServerUpdaterSnapshot(runtime.getRuntimeId(), manualUpdateOnly)
   }),
   defineMethod({
     name: 'updater.check',

@@ -36,6 +36,10 @@ export class WebLoginServerAccess {
     return this.originOf(device) === 'web-login'
   }
 
+  manualUpdateOnly(device: DeviceEntry): boolean {
+    return device.scope === 'mobile' && this.originOf(device) === null
+  }
+
   /**
    * The update call a phone may make, or null. It must come from a web sign-in here, or from a code
    * made here at a paired computer's request, and only ever asks for the newest release: what it names is dropped.
@@ -44,7 +48,7 @@ export class WebLoginServerAccess {
     if (!UPDATE_STARTS.has(request.method)) {
       return request
     }
-    if (this.originOf(device) === null) {
+    if (this.manualUpdateOnly(device)) {
       return null
     }
     return request.method === 'updater.check' ? { ...request, params: {} } : request

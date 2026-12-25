@@ -56,6 +56,14 @@ it('lets only a signed-in browser start an update', () => {
   expect(call('scanned', 'updater.getStatus')).not.toBeNull()
 })
 
+it('advertises manual updates to exactly the phones denied an install', () => {
+  for (const device of rows) {
+    expect(access.manualUpdateOnly(device), device.deviceId).toBe(
+      !['desk', 'signed-in', 'signed-in-key', 'through-desk'].includes(device.deviceId)
+    )
+  }
+})
+
 it('drops every version and channel a browser names', () => {
   const named = {
     targetTag: 'v1.0.0',
