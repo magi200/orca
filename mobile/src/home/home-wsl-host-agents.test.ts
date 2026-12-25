@@ -378,7 +378,7 @@ describe('Home WSL host agents', () => {
 
     const both = ['A:pane-1', 'B:pane-b']
     const seedA = [
-      { id: 'A', lastKnownInstallationId: 'install-a', endpoint: 'ws://10.0.0.1:6768' }
+      { id: 'A', lastKnownInstallationId: 'install-a', endpoint: 'ws://10.0.0.1:6868' }
     ]
     seedHostInstallations(seedA)
     expect(activeKeys(own, { A: 'connected', B: 'connected' })).toEqual(both)

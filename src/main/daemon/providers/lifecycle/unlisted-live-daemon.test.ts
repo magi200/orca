@@ -61,7 +61,7 @@ it('finds nothing when only the listed daemon runs', async () => {
   await expect(findUnlistedLiveDaemon(dir)).resolves.toBeNull()
 })
 
-it('finds an older daemon Orca is not connected to', async () => {
+it('finds an older daemon OrcaVIP is not connected to', async () => {
   await run(OLDER)
   await expect(findUnlistedLiveDaemon(dir)).resolves.toBe('older')
 })

@@ -75,7 +75,7 @@ function buildArchiveFixture(count: number): {
   cachePath: string
 } {
   root = mkdtempSync(join(tmpdir(), `orca-codex-archive-perf-${count}-`))
-  vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
   const home = join(root, 'codex')
   mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
   const target = write(
