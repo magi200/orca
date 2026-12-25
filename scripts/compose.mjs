@@ -30,15 +30,21 @@ git('remote', 'add', 'fork', `https://github.com/${fork}.git`)
 git('fetch', '-q', '--depth=1', '--no-tags', 'upstream', `${onMain ? 'refs/heads/main' : `refs/tags/${tag}`}:refs/base`)
 const base = git('rev-parse', 'refs/base^{commit}')
 
+const STACK_DEPTH = 300
+
 // Never with a blob filter: git then asks the fork for files it has just merged itself, and dies on the refusal.
 function stackCommits(ref, local) {
-  git('fetch', '-q', '--depth=60', '--no-tags', 'fork', `${ref}:${local}`)
+  git('fetch', '-q', `--depth=${STACK_DEPTH}`, '--no-tags', 'fork', `${ref}:${local}`)
   const commits = []
+  let complete = false
   for (const commit of git('rev-list', '--first-parent', local).split('\n')) {
     const [id] = trailer(repo, commit, 'Private-Patch')
-    if (!id) break
+    complete = !id
+    if (complete) break
     commits.unshift({ commit, id })
   }
+  // Otherwise the oldest patches would be left out without a word.
+  if (!complete) throw new Error(`${ref} has ${STACK_DEPTH} patch commits or more; raise STACK_DEPTH`)
   if (commits.length === 0) throw new Error(`${ref} has no commit with a Private-Patch trailer`)
   return commits
 }
