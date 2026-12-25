@@ -16,3 +16,14 @@ public static class Rights {
   }
 }
 '@
+# The desktop's own shell starts programs without administrator rights, as a click on an icon does.
+function Get-Desktop([int]$Seconds = 150) {
+  $deadline = (Get-Date).AddSeconds($Seconds)
+  do {
+    $hwnd = 0
+    $desktop = (New-Object -ComObject Shell.Application).Windows().FindWindowSW(0, $null, 8, [ref]$hwnd, 1)
+    if ($desktop) { return $desktop.Document.Application }
+    Start-Sleep -Seconds 2
+  } while ((Get-Date) -lt $deadline)
+  throw 'The desktop never came'
+}
