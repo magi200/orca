@@ -12,6 +12,7 @@ import { type ActiveTaskStreamEntry, useTaskStreamCacheSync } from './task-strea
 import { githubQueryStateBucket, type HostedTaskStateBucket } from './task-stream-state-match'
 import { useStreamFailures } from './task-stream-failures'
 import { useTaskStreamPagination } from './use-task-stream-pagination'
+import { useTabSettled } from './use-tab-settled'
 import { useTaskSources } from './use-task-sources'
 import { useTaskStreamServerReposSync } from './use-task-stream-server-repos-sync'
 import {
@@ -87,7 +88,6 @@ export function useTaskStreams(model: ProviderLoadActionsModel) {
     fetchGitHubItemsBatch: model.fetchGitHubItemsBatch,
     fetchGitHubItemsPage: model.fetchGitHubItemsPage,
     jiraConnection: model.jiraConnection,
-    linearTeams: model.linearTeams,
     repos: model.repos ?? model.serverRepoList ?? [],
     selectedGitLabTodoRepoId: model.selectedGitLabTodoRepoId,
     selectedLinearTeamIds: model.selectedLinearTeamIds,
@@ -130,16 +130,16 @@ export function useTaskStreams(model: ProviderLoadActionsModel) {
     invalidateTaskStreams: invalidateCachedStreams,
     patchTaskItems,
     retainStreamEpochRead
-  } = useTaskStreamCacheSync({
+  } = useTaskStreamCacheSync(
     queryClient,
     hostId,
     clientRef,
     inFlight,
-    setItems: model.setItems,
+    model.setItems,
     activeListStateRef,
     activeStreamsRef,
-    onCanceledActiveStreams: refreshCanceledStreams
-  })
+    refreshCanceledStreams
+  )
   const pagination = useTaskStreamPagination(model, {
     getInvalidationEpoch: getStreamInvalidationEpoch,
     hasMoreByStream: held.hasMoreByStream,
@@ -258,7 +258,7 @@ export function useTaskStreams(model: ProviderLoadActionsModel) {
       readStreamsRef.current ? readStreamsRef.current(options) : Promise.resolve(),
     []
   )
-  const { lastServerRepoSyncRef } = useTaskStreamServerReposSync(
+  const { effectiveRepoKey, lastServerRepoSyncRef } = useTaskStreamServerReposSync(
     model,
     queryClient,
     readStreams,
@@ -288,6 +288,13 @@ export function useTaskStreams(model: ProviderLoadActionsModel) {
     failures[hashKey(taskStreamKey(hostId, stream.params))]
   const settled =
     ready && streams.every((stream, index) => held.rows[index] !== undefined || failureOf(stream))
+  const streamsSettled = useTabSettled({
+    tabKey: `${hostId}\n${tasksView}\n${taskState}\n${tasksView === 'for-you' ? '' : searchText}\n${effectiveRepoKey}`,
+    live: taskStateHydrated,
+    settled,
+    hasRows: model.items.length > 0 || held.rows.some((rows) => rows && rows.length > 0)
+  })
+
   return {
     ...model,
     ...pagination.model,
@@ -299,8 +306,7 @@ export function useTaskStreams(model: ProviderLoadActionsModel) {
     githubRepoSources,
     searchText,
     streamRows,
-    /** Every source has rows or an error, so a tab with none is empty rather than unread. */
-    streamsSettled: tasksView === 'board' || settled,
+    streamsSettled: tasksView === 'board' || streamsSettled,
     streamsReading: reading,
     streamNotice: pagination.streamLoadMoreNotice || (streams.map(failureOf).find(Boolean) ?? ''),
     lastServerRepoSyncRef,

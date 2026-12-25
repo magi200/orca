@@ -5,7 +5,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getWorktreeBaseFallbackNotice,
   subscribeWorktreeBaseFallbackNotice
-} from '@/store/slices/worktrees/create/worktree-base-fallback-notice'
+} from './worktree-base-fallback-notice'
 
 const WorktreeBaseFallbackDialogSurface = lazy(() => import('./WorktreeBaseFallbackDialogSurface'))
 

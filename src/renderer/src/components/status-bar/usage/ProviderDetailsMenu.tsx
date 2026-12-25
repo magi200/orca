@@ -18,7 +18,6 @@ import { ProviderIdentityCard } from '../accounts/ProviderIdentityCard'
 import { UsageDisplayToggle } from './usage-meter'
 import { ProviderLetterBadge, ProviderSegment } from './StatusBarProviderSegment'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from '../composition/status-bar-context-menu-policy'
-import { useUsageAfterReset } from './useResetCountdownClock'
 import { canRefreshProviderUsage } from './usage-row-actions'
 import { appStoreActions } from '@/store/actions'
 import { isUsageDialogTarget, useStatusBarMenuFocusHandoff } from './status-bar-menu-handoff'
@@ -73,7 +72,6 @@ export function ProviderDetailsMenu({
   )
   const menuFocusHandoff = useStatusBarMenuFocusHandoff()
   const refreshContext = useContext(UsageProviderRefreshContext)
-  const { limits: chipLimits } = useUsageAfterReset(asSubmenu ? null : provider)
 
   const handleOpenChange = (nextOpen: boolean): void => {
     if (nextOpen) {
@@ -172,10 +170,10 @@ export function ProviderDetailsMenu({
             className="inline-flex items-center cursor-pointer rounded px-1 py-0.5 hover:bg-accent/70"
             aria-label={ariaLabel}
           >
-            {!chipLimits ? null : iconOnly ? (
-              <ProviderLetterBadge p={chipLimits} />
+            {!provider ? null : iconOnly ? (
+              <ProviderLetterBadge p={provider} />
             ) : (
-              <ProviderSegment p={chipLimits} display={usagePercentageDisplay} />
+              <ProviderSegment p={provider} display={usagePercentageDisplay} />
             )}
           </button>
         )}

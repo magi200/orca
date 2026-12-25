@@ -16,18 +16,18 @@ const DEFAULT_ARCH_LAYOUTS = [
     arch: 'x64',
     unpackedDir: 'dist/win-unpacked',
     updateManifest: 'dist/latest.yml',
-    installerName: 'orcavip-windows-setup.exe'
+    installerName: 'orca-windows-setup.exe'
   },
   {
     arch: 'arm64',
     unpackedDir: 'dist/win-arm64-unpacked',
     updateManifest: 'dist/latest-arm64.yml',
-    installerName: 'orcavip-windows-setup-arm64.exe'
+    installerName: 'orca-windows-setup-arm64.exe'
   }
 ]
 
 const REQUIRED_UNPACKED_FILES = [
-  'OrcaVIP.exe',
+  'Orca.exe',
   'resources/bin/orca.exe',
   'resources/bin/orca-agent-hook.exe',
   'resources/bin/orca-terminal-host.exe',
@@ -207,8 +207,8 @@ export function runWindowsSigningPreflight({
     }
 
     const listedRelPaths = readSigningList(listPath)
-    if (!listedRelPaths.includes('OrcaVIP.exe')) {
-      errors.push(`[${arch}] inner-signing-list-${arch}.txt does not include OrcaVIP.exe`)
+    if (!listedRelPaths.includes('Orca.exe')) {
+      errors.push(`[${arch}] inner-signing-list-${arch}.txt does not include Orca.exe`)
     }
     if (!listedRelPaths.some((p) => p.endsWith('conpty_console_list.node'))) {
       errors.push(

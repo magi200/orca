@@ -6,7 +6,6 @@ import {
   getConfiguredBranchRemoteUpstream,
   hasConfiguredBranchPushTarget
 } from './git-configured-branch-target'
-import { tracksOwnBranchOutsideOrigin } from './git-branch-tracked-remote'
 import { resolveConfiguredGitPushTarget } from './git-push-target-resolution'
 import { splitRemoteBranchName } from './git-remote-branch-name'
 import { parseGitRevListAheadBehindCounts } from '../refs/git-rev-list-output'
@@ -168,11 +167,7 @@ async function resolveEffectiveGitUpstreamForBranch(
     }
   }
 
-  if (
-    currentBranchName &&
-    (await remoteTrackingRefExists(runGit, 'origin', currentBranchName)) &&
-    !(await tracksOwnBranchOutsideOrigin(runGit, currentBranchName))
-  ) {
+  if (currentBranchName && (await remoteTrackingRefExists(runGit, 'origin', currentBranchName))) {
     return {
       upstreamName: `origin/${currentBranchName}`,
       remoteName: 'origin',

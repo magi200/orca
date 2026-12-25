@@ -70,9 +70,6 @@ export function toWslHostStatus(
         : status.state === 'failed'
           ? (status.deferredUpdate ?? null)
           : null,
-    ...(status.state === 'failed' && status.leftoverServerFiles
-      ? { leftoverServerFiles: true }
-      : {}),
     ...(record.pendingStop ? { removalPending: true } : {})
   }
 }

@@ -3,7 +3,7 @@ import type {
   LinearWorkspace,
   LinearViewer
 } from '../../../../../shared/linear/workspace-types'
-import type { LinearSlice } from './linear-slice-contract'
+import type { LinearSlice, LinearSliceGet, LinearSliceSet } from './linear-slice-contract'
 import { linearStatus } from '@/runtime/linear/runtime-linear-client'
 import {
   getInflightStatusRequest,
@@ -21,11 +21,10 @@ import {
   isCurrentLinearRuntimeContext,
   type LinearReadScope
 } from './linear-slice-scope'
-import type { AppStoreGet, AppStoreSet } from '../../types'
 
 export function publishLinearAccountStatus(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: LinearSliceSet,
+  get: LinearSliceGet,
   scope: LinearReadScope,
   status: LinearConnectionStatus,
   affectedWorkspaceIds?: readonly string[]
@@ -79,8 +78,8 @@ export function publishLinearAccountStatus(
 }
 
 export function acknowledgeLinearAccount(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: LinearSliceSet,
+  get: LinearSliceGet,
   scope: LinearReadScope,
   viewer: LinearViewer,
   workspace?: LinearWorkspace
@@ -117,8 +116,8 @@ export function acknowledgeLinearAccount(
 }
 
 export function removeLinearAccountWorkspaces(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: LinearSliceSet,
+  get: LinearSliceGet,
   scope: LinearReadScope,
   workspaceIds: readonly string[]
 ): void {
@@ -135,8 +134,8 @@ export function removeLinearAccountWorkspaces(
 }
 
 export function readLinearAccountStatus(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: LinearSliceSet,
+  get: LinearSliceGet,
   scope: LinearReadScope,
   afterRead = true,
   force = false
@@ -208,8 +207,8 @@ export function readLinearAccountStatus(
 }
 
 export function createLinearStatusActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: LinearSliceSet,
+  get: LinearSliceGet
 ): Pick<LinearSlice, 'checkLinearConnection'> {
   return {
     checkLinearConnection: async (force = false) => {

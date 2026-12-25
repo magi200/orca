@@ -8,7 +8,6 @@ import type {
   ManagedRuntimeOperation,
   ManagedRuntimeProgram
 } from '../../shared/agent-launch/installation/managed-runtime-install'
-import { errorMessage } from '../../shared/errors/error-message'
 import type { MainHttpClient } from '../network/http-client'
 import { RevisionedState, type RevisionClock } from '../runtime/events/revisioned-state'
 import {
@@ -30,7 +29,7 @@ export type ManagedRuntimeInstallationDeps = {
   hostHasBuild?: () => boolean
   /** Told the release launches resolve to each time this reads the disk; null when none is whole. */
   onRelease?: (folder: string | null) => void
-  /** False while OrcaVIP shouldn't keep this copy current; absent means it should. */
+  /** False while Orca shouldn't keep this copy current; absent means it should. */
   updatesEnabled?: () => boolean
   /** Reject unless no host workload uses this runtime. */
   fence: (work: () => Promise<void>) => Promise<void>
@@ -42,6 +41,10 @@ export type ManagedRuntimeInstallationDeps = {
 }
 
 type Run = { id: string; controller: AbortController; committed: boolean } & AutomaticRunFlags
+
+let releasesRevision = 0
+/** Rises whenever an install or removal settles, so answers that read Orca's copies retire. */
+export const managedRuntimeReleasesRevision = (): number => releasesRevision
 
 type ReleaseChangeListener = (agent: string, releaseChanged: boolean) => void
 const releaseChangeListeners = new Set<ReleaseChangeListener>()
@@ -142,7 +145,7 @@ export class ManagedRuntimeInstallation {
       ...(damaged && { damaged: true }),
       canRemove: release !== null || broken.length > 0,
       source,
-      // A copy OrcaVIP isn't keeping current offers its own Update.
+      // A copy Orca isn't keeping current offers its own Update.
       ...(((this.runtime.refreshPin && this.deps.updatesEnabled?.() !== false) || pinPending) && {
         updatesAutomatically: true as const
       })
@@ -243,6 +246,7 @@ export class ManagedRuntimeInstallation {
       if (settles) {
         // Reread the disk now so onRelease learns the outcome even when no client is watching.
         void this.status(false).catch(() => {})
+        releasesRevision += 1
         const releaseChanged = patch.phase === 'succeeded' || operation.kind === 'remove'
         releaseChangeListeners.forEach((listener) => listener(this.agent, releaseChanged))
       }
@@ -309,7 +313,7 @@ export class ManagedRuntimeInstallation {
       await this.autoUpdater.forget().catch(() => undefined)
       this.publish(run, { phase: 'succeeded' })
     } catch (error) {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       this.publish(run, { phase: 'failed', error: message })
     } finally {
       this.running = this.running === run ? null : this.running

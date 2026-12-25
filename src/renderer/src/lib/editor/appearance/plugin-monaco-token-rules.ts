@@ -1,6 +1,6 @@
 import type * as Monaco from 'monaco-editor'
 
-/** A VS Code theme's `tokenColors` entry, as plugin themes and OrcaVIP's bundled themes write it. */
+/** A VS Code theme's `tokenColors` entry, as plugin themes and Orca's bundled themes write it. */
 type TokenColorRule = {
   scope?: string | readonly string[]
   settings: { foreground?: string; fontStyle?: string }
@@ -18,6 +18,9 @@ const MARKDOWN_NESTED_SCOPES: Record<string, readonly string[]> = {
   'markup.quote': [],
   'meta.separator': []
 }
+
+/** Scopes the markdown tokenizer emits for themes even where the built-in colors leave them plain. */
+export const MARKDOWN_THEMABLE_SCOPES = Object.keys(MARKDOWN_NESTED_SCOPES)
 
 // Monaco's languages and the plugin-syntax legend emit Monaco token names, not TextMate scopes, so
 // each name reads the scope a VS Code theme would color it by. Longest Monaco prefix wins; a name

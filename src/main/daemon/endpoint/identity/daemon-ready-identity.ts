@@ -5,7 +5,6 @@ import {
   readBootIdentity
 } from '../../../agent-hooks/installation/locking/managed-hook-owner-identity'
 import type { DaemonFileLog } from '../../observability/daemon-file-log'
-import { isRecord } from '#shared/validation/record'
 
 /** Self-reported identity avoids relying on launcher PIDs that may belong to wrappers. */
 export type DaemonReadyIdentity = {
@@ -56,6 +55,10 @@ export async function readDaemonProcessIncarnation(
   } catch {
     return null
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 export function parseDaemonReadyIdentity(message: unknown): DaemonReadyIdentity | null {

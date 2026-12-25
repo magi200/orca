@@ -51,14 +51,14 @@ export type MobileGitHistoryPageRequest = {
   skip: number
 }
 
-/** The key a tap opening Commits (or a route pushed to it) notes, so the list's first read may start a stopped WSL distro. */
+/** The key a tap opening Commits (or a route pushed to it) notes for the list's first read (E9). */
 export const gitHistoryOpenKey = (worktreeId: string) => userOpenKey('git-history', worktreeId)
 
 export async function fetchMobileGitHistory(
   client: UnvalidatedRpcRequestPort,
   worktreeId: string,
   page?: MobileGitHistoryPageRequest,
-  /** A user act (opening the list, Refresh, Retry) may start a stopped WSL distro. */
+  /** A user act (opening the list, Refresh, Retry) may start a stopped WSL distro (E9). */
   wakeWslDistro = false
 ): Promise<MobileGitHistoryResult> {
   const params = {

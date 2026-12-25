@@ -109,7 +109,7 @@ export function buildManagedWorktreeCreateArgs(
       : {}),
     // Only user-visible creates offer offline fallback; automation retains the network error.
     ...(hostAutomationCreate ? {} : { allowLocalBaseFallback: true }),
-    // An automation's create is background work: its terminals never start a stopped WSL distro.
+    // An automation's create is background work: its terminals never start a stopped WSL distro (E9).
     ...(hostAutomationCreate ? {} : { wslUserAct: true as const }),
     startup: params.startupCommand
       ? {

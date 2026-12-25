@@ -98,7 +98,7 @@ export class RemoteRuntimeTerminalMultiplexer extends RemoteRuntimeTerminalBinar
         }
       })
     }
-    this.addStream(state)
+    this.streams.set(streamId, state)
 
     const stream: RemoteRuntimeMultiplexedTerminal = {
       streamId,
@@ -144,7 +144,7 @@ export class RemoteRuntimeTerminalMultiplexer extends RemoteRuntimeTerminalBinar
             state,
             translate('auto.runtime.remoteTerminal.streamClosed', 'Remote terminal stream closed.')
           )
-          this.removeStream(state)
+          this.streams.delete(streamId)
           this.closeIfIdle()
         }
       }
@@ -190,7 +190,7 @@ export class RemoteRuntimeTerminalMultiplexer extends RemoteRuntimeTerminalBinar
     } catch (error) {
       const terminalError = error instanceof Error ? error : new Error(String(error))
       if (this.streams.get(streamId) === state) {
-        this.removeStream(state)
+        this.streams.delete(streamId)
         disposeRemoteTerminalStreamState(state, terminalError.message)
         this.closeIfIdle()
       }

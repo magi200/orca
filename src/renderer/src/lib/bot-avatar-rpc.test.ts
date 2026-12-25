@@ -14,7 +14,7 @@ vi.mock('./bot-hosts', async (importOriginal) => ({
   ...(await importOriginal<typeof BotHosts>()),
   callBotRpc: mocks.rpc
 }))
-vi.mock('@/components/bots/avatars/bot-avatar-upload', () => ({ pairedHostAvatarPng: mocks.fit }))
+vi.mock('@/components/bots/bot-avatar-upload', () => ({ pairedHostAvatarPng: mocks.fit }))
 vi.mock('@/app-shell/platform/web-client-location', () => ({
   isWebClientLocation: mocks.webClient
 }))
@@ -35,7 +35,7 @@ it('sends the picture as is to the desktop own runtime', async () => {
 })
 
 it('fits the picture for every host reached over a paired connection', async () => {
-  // OrcaVIP Web's 'local' host is the server it is paired with.
+  // Orca Web's 'local' host is the server it is paired with.
   expect(await sentPng('runtime:env')).toMatchObject({ png: 'fitted:png' })
   vi.clearAllMocks()
   expect(await sentPng('local', true)).toMatchObject({ png: 'fitted:png' })

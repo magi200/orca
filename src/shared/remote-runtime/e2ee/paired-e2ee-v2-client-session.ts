@@ -11,7 +11,6 @@ import type {
   PairedE2EEPrimitives,
   PairedE2EEV2KeySchedule
 } from './paired-e2ee-primitives'
-import { equalBytes } from './e2ee-byte-arrays'
 
 export type PairedE2EEV2ClientSessionArgs = {
   primitives: PairedE2EEPrimitives
@@ -216,4 +215,15 @@ export class PairedE2EEV2ClientSession {
       return null
     }
   }
+}
+
+function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
+  if (left.length !== right.length) {
+    return false
+  }
+  let difference = 0
+  for (let index = 0; index < left.length; index++) {
+    difference |= left[index]! ^ right[index]!
+  }
+  return difference === 0
 }

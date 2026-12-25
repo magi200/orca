@@ -23,7 +23,6 @@ import {
   spawnRelayedCodexAppServerConnection
 } from '../../app-server/codex-app-server-connection'
 import { codexLaunchToolsKey } from '../../app-server/codex-app-server-relay'
-import { trackSeparateCodexServer } from '../../app-server/codex-separate-server-telemetry'
 import {
   reportCodexServerLaunch,
   reportCodexSharedServerProblem,
@@ -119,17 +118,19 @@ export function codexConnectionOpener(
     ...(appBound ? { only: 'reattach' as const } : {}),
     toolsKey: () => codexLaunchToolsKey(launch.threadConfig)
   })
-  const own = (fallbackReason?: CodexServerFallbackReason): CodexConnectionOpen => {
-    const mode = wantsShared ? 'fallback' : 'dedicated'
-    const reason = wantsShared ? fallbackReason : undefined
-    const open = trackSeparateCodexServer(launchOwn, launch.codexVersion, mode, reason)
-    return async (connectionLaunch, handlers) => {
+  const own =
+    (fallbackReason?: CodexServerFallbackReason): CodexConnectionOpen =>
+    async (connectionLaunch, handlers) => {
       if (launch.checkNamed) {
         connectionLaunch.beforeSpawn = launch.checkNamed
       }
-      return open(connectionLaunch, handlers)
+      const connection = await launchOwn(connectionLaunch, handlers)
+      reportCodexServerLaunch(
+        wantsShared ? 'fallback' : 'dedicated',
+        wantsShared ? fallbackReason : undefined
+      )
+      return connection
     }
-  }
   // A run kept on a shared server is reattached there whatever the setting says now.
   const currentPooledRun = () => codexPooledRunOf(sessionId)
   const pooledRun = currentPooledRun()
@@ -230,12 +231,9 @@ export function codexConnectionOpener(
         if (error instanceof CodexSharedServerUncontainedError && !stopped) {
           // The chat's own server from here: recovery may signal it.
           sharedOpeners.delete(open)
-          return trackSeparateCodexServer(
-            spawnCodexAppServerConnection,
-            launch.codexVersion,
-            'fallback',
-            'uncontained'
-          )(connectionLaunch, handlers)
+          const connection = await spawnCodexAppServerConnection(connectionLaunch, handlers)
+          reportCodexServerLaunch('fallback', 'uncontained')
+          return connection
         }
         if (!stopped) {
           reportCodexSharedServerProblem(

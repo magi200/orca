@@ -23,7 +23,6 @@ import { leaseAppImageGenerationForCurrentProcess } from './appimage-generation-
 import { APPIMAGE_COPY_DAEMON_WAIT_MS, rememberRunningAppImageCopy } from './appimage-running-copy'
 import { withAppImageRegistrationLock } from './appimage-registration-lock'
 import { probeAppImageCache } from './appimage-serve-preparation'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export { APPIMAGE_COPY_DAEMON_WAIT_MS }
 // Why `nice` alone: without an explicit I/O class, Linux derives a best-effort I/O priority from it.
@@ -158,7 +157,7 @@ export async function preExtractDownloadedAppImageUpdate(
       `the update ${basename(downloadedFile)}`
     )
   } catch (error) {
-    log(`[appimage-copy] Not unpacking the update: ${errorMessage(error)}`)
+    log(`[appimage-copy] Not unpacking the update: ${describe(error)}`)
     return false
   } finally {
     downloadDescriptor.close()
@@ -211,7 +210,7 @@ async function preExtract(
     log(`[appimage-copy] Unpacked ${subject} in ${Math.round((Date.now() - startedAt) / 1000)}s`)
     return true
   } catch (error) {
-    log(`[appimage-copy] Could not unpack ${subject}: ${errorMessage(error)}`)
+    log(`[appimage-copy] Could not unpack ${subject}: ${describe(error)}`)
     return false
   }
 }
@@ -227,6 +226,10 @@ async function pruneIdleGenerations(
       pruneAppImageExtractedRoots(keepRootPath)
     )
   } catch (error) {
-    log(`[appimage-copy] Could not prune older AppImage copies: ${errorMessage(error)}`)
+    log(`[appimage-copy] Could not prune older AppImage copies: ${describe(error)}`)
   }
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }

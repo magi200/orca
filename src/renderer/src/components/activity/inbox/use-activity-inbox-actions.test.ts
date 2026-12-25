@@ -13,8 +13,9 @@ function agentEntry(key: string): Extract<ActivityInboxEntry, { kind: 'agent' }>
   return { kind: 'agent', key, at: 1_000, thread, ask: false, read: false, bot: null }
 }
 
-// Mirrors ActivityInbox with Unreads on: the rows it lists once they read.
+// Mirrors ActivityInbox with Unreads on: the kept set it builds, and the rows it lists once they read.
 function renderInbox(shownEntries: ActivityInboxEntry[]) {
+  const kept = new Set<string>()
   const markThreadsRead = vi.fn()
   const markAllThreadsRead = vi.fn()
   const { result } = renderHook(() =>
@@ -25,7 +26,8 @@ function renderInbox(shownEntries: ActivityInboxEntry[]) {
       threadActions: { markThreadsRead, markThreadsUnread: vi.fn(), markAllThreadsRead },
       selection: createActivityInboxSelection(),
       unreadsOnly: true,
-      popoverItemKey: null,
+      keptWhileUnreadsOnly: kept,
+      keepListed: (keys) => keys.forEach((key) => kept.add(key)),
       openedKey: null,
       setOpened: vi.fn(),
       setPopoverItem: vi.fn()
@@ -34,7 +36,7 @@ function renderInbox(shownEntries: ActivityInboxEntry[]) {
   const listedOnceRead = (): string[] =>
     filterActivityInboxEntries(
       shownEntries.map((entry) => ({ ...entry, read: true })),
-      { unreadsOnly: true, popoverItemKey: null, statusFilter: 'all', searchQuery: '' }
+      { unreadsOnly: true, keptWhileUnreadsOnly: kept, statusFilter: 'all', searchQuery: '' }
     ).map((entry) => entry.key)
   return { actions: result.current, markThreadsRead, markAllThreadsRead, listedOnceRead }
 }
@@ -69,11 +71,11 @@ describe('useActivityInboxActions under Unreads', () => {
     expect(inbox.listedOnceRead()).toEqual([])
   })
 
-  it('drops an opened agent and lets a later result on the same pane leave on U', () => {
+  it('keeps the row you opened listed once it reads', () => {
     const entry = agentEntry('agent:a')
     const inbox = renderInbox([entry])
-    expect(inbox.actions.openEntry(entry)).toBe(true)
-    expect(inbox.listedOnceRead()).toEqual([])
-    expect(inbox.actions.toggleReadByKey('agent:a')).toBe(true)
+    inbox.actions.openEntry(entry)
+    expect(inbox.listedOnceRead()).toEqual(['agent:a'])
+    expect(inbox.actions.toggleReadByKey('agent:a')).toBe(false)
   })
 })

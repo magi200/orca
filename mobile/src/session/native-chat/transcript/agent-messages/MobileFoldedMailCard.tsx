@@ -1,4 +1,4 @@
-import { MobileBotAvatar } from '../../../../bots/avatars/MobileBotAvatar'
+import { MobileBotAvatar } from '../../../../bots/MobileBotAvatar'
 import { useMobileAgentMessageBotAvatar } from './mobile-agent-message-bot-avatar'
 import { memo, useContext, useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -209,7 +209,7 @@ function MobileFoldedMailItemRow({
   const [bodyOpen, setBodyOpen] = useState(false)
   const hasBody = item.body.length > 0
   const canOpen = Boolean(openSender && agentMessageSenderCanOpen(item.sender))
-  // Scripts and OrcaVIP's own senders have a plain address: nothing to open.
+  // Scripts and Orca's own senders have a plain address: nothing to open.
   const { terminalHandle, orcaSessionId } = item.sender.party
 
   const rowContent = (

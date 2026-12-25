@@ -3,7 +3,7 @@ import { hostCopyStatusRowText } from '@/lib/host-copy/host-copy-text'
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
 import { NativeChatPiGoalEventRow } from './NativeChatPiGoalEventRow'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
-import { BotTidyUpLine } from '@/components/bots/soul-memory/BotTidyUpLine'
+import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
 import { BotTurnedOffLine } from '@/components/bots/BotTurnedOffLine'
 import { nativeChatBotCard } from '../../native-chat-bot-cards'
 import { nativeChatSwitchNoticeText } from './native-chat-switch-notice-text'
@@ -286,7 +286,7 @@ export function NativeChatNoticeRow({
       </Details.NativeChatDetailsDisclosure>
     )
   }
-  // Name OrcaVIP and its host as the stop cause; without host context, preserve the original words.
+  // Name Orca and its host as the stop cause; without host context, preserve the original words.
   const { orcaStop } = block
   const { hostLabel, remoteHost, continueAvailable, wslDistro } = orcaStopView
   // A paired server with no name to show is still a remote server; its id is not a name.

@@ -4,10 +4,11 @@
  */
 import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
 import { wslMoveOrchestratorAnswerOf } from '../../../../shared/wsl-move/wsl-move-orchestrator-answer'
-import type {
-  WslBridgeDistroProjects,
-  WslBridgeMovePrompt,
-  WslBridgeMovePromptInput
+import {
+  wslBridgeDistros,
+  wslBridgeProjectCount,
+  type WslBridgeMovePrompt,
+  type WslBridgeMovePromptInput
 } from './wsl-bridge-move-prompt-eligibility'
 import { wslMoveOrchestratorDistroKey } from './wsl-move-orchestrator-status'
 
@@ -32,10 +33,8 @@ export type WslBridgeDistroRegistry = {
 
 export type WslBridgeRemovalNoticeInput = Pick<
   WslBridgeMovePromptInput,
-  'records' | 'recordsLoaded'
+  'repos' | 'folders' | 'settings' | 'records' | 'recordsLoaded'
 > & {
-  /** Already counted (`wslBridgeDistroProjects`), so deciding notices never walks the catalog. */
-  distroProjects: ReadonlyMap<string, WslBridgeDistroProjects>
   /** The user's WSL hosts switch. */
   settingOn: boolean
   /** Main's bridge offline state; with the switch off, the offline indicator offers Restart instead. */
@@ -62,7 +61,7 @@ function parkedBeyondPrompt(record: WslMoveOrchestratorRecord | undefined): bool
     return false
   }
   // No automatic trigger starts an answered distro, so backoff and done stay put; a running move
-  // (moving, deferred, waiting-for-host) and the gone, replaced or restored distro states keep their own host-row copy.
+  // (moving, deferred, waiting-for-host) and the R38 states keep their own host-row copy.
   const settled = ['idle', 'pending', 'parked', 'backoff', 'done'].includes(state.kind)
   if (settled && wslMoveOrchestratorAnswerOf(record)?.choice === 'not-asked') {
     return true
@@ -96,7 +95,7 @@ export function wslBridgeRemovalNotices(
 ): WslBridgeRemovalNotice[] {
   const dismissed = new Set(input.dismissed)
   const notices: WslBridgeRemovalNotice[] = []
-  for (const [distroKey, { distro, projects }] of input.distroProjects) {
+  for (const [distroKey, distro] of wslBridgeDistros(input)) {
     // An unregistered distro can't become a host, so Turn on or Move… would only fail.
     if (input.registry && !input.registry.registered.has(distroKey)) {
       continue
@@ -106,7 +105,8 @@ export function wslBridgeRemovalNotices(
       continue
     }
     const key = wslBridgeRemovalNoticeKey(distroKey, cohort)
-    if (projects > 0 && !dismissed.has(key)) {
+    const projects = dismissed.has(key) ? 0 : wslBridgeProjectCount(input, distro)
+    if (projects > 0) {
       notices.push({ distro, key, projects, cohort })
     }
   }

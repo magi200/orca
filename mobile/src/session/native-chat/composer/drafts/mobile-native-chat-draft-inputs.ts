@@ -5,17 +5,13 @@ import type { AgentJournalSkillRef } from '../../../../../../src/shared/agent-se
 import type { PendingNativeChatImage } from '../attachments/mobile-native-chat-image-attachment'
 import type { PendingNativeChatFile } from '../attachments/mobile-native-chat-file-attachment'
 import { saveMobileNativeChatDraft } from './mobile-native-chat-draft-persistence'
-import type {
-  MobileNativeChatSavedTargetSelection,
-  MobileNativeChatUnconfirmedPost
-} from './mobile-native-chat-saved-drafts'
+import type { MobileNativeChatSavedTargetSelection } from './mobile-native-chat-saved-drafts'
 import { MobileNativeChatDraftDestination } from './mobile-native-chat-draft-destination'
 export { MobileNativeChatDraftDestination }
 import type {
   MobileDictationAnchor,
   MobileDictationPreview
 } from '../../../../dictation/mobile-dictation-text-insertion'
-import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 
 export type MobileNativeChatDraftInputs = {
   images: readonly PendingNativeChatImage[]
@@ -24,7 +20,6 @@ export type MobileNativeChatDraftInputs = {
   pending?: number
   targetSelection?: MobileNativeChatSavedTargetSelection
   targetSelectionTouched?: true
-  unconfirmedPost?: MobileNativeChatUnconfirmedPost
 }
 const empty: MobileNativeChatDraftInputs = { images: [], files: [], skills: [] }
 const drafts = new Map<string, MobileNativeChatDraftInputs>()
@@ -225,7 +220,14 @@ export function captureMobileNativeChatTextDestination():
 }
 
 const focusedComposerScopes = new Set<string>()
-const composerFocusListeners = createListenerSet()
+const composerFocusListeners = new Set<() => void>()
+
+function subscribeComposerFocus(listener: () => void): () => void {
+  composerFocusListeners.add(listener)
+  return () => {
+    composerFocusListeners.delete(listener)
+  }
+}
 
 export function setMobileComposerFocused(scope: string | null | undefined, focused: boolean): void {
   if (!scope || focusedComposerScopes.has(scope) === focused) {
@@ -236,12 +238,12 @@ export function setMobileComposerFocused(scope: string | null | undefined, focus
   } else {
     focusedComposerScopes.delete(scope)
   }
-  composerFocusListeners.notify()
+  composerFocusListeners.forEach((listener) => listener())
 }
 
 export function useMobileComposerFocused(scope: string | null | undefined): boolean {
   const read = (): boolean => (scope ? focusedComposerScopes.has(scope) : false)
-  return useSyncExternalStore(composerFocusListeners.subscribe, read, read)
+  return useSyncExternalStore(subscribeComposerFocus, read, read)
 }
 
 /** Tracks live composer focus (separate from dictation's sticky destination) and clears on hide/unmount. */

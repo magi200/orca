@@ -3,7 +3,6 @@ import { OrchestrationDb } from '../../db/orchestration-db'
 import { OrcaRuntimeService } from '../../../orca-runtime'
 import { partialRuntimeStore } from '../../../construction/test-context/runtime-store-partial-fixture'
 import { getDefaultWorkspaceSession } from '../../../../../shared/orca-profiles/constants'
-import type { SleptAgentPanes } from './slept-agent-panes'
 import type { RuntimeNotifier } from '../../../client/events/runtime-notifier-contract'
 import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import {
@@ -12,12 +11,8 @@ import {
 } from '../../../../../shared/workspace/lifecycle/sleeping-mail-change'
 
 type Internals = {
-  sleptAgents: SleptAgentPanes
-  sleptAgentWakes: {
-    waits: { size: number }
-    wakes: Map<string, unknown>
-    holds(paneKey: string): boolean
-  }
+  wokenHandlePtyId(handle: string): string | null
+  sleptWaits: { size: number }
   recordPtyWorktree(ptyId: string, worktreeId: string, options: { connected: boolean }): void
   requestSleptMailboxWake(mailbox: string): void
   terminalIdentity: {
@@ -26,6 +21,9 @@ type Internals = {
     handleTouches: { listeners: { size: number } }
   }
   terminalWait: { wait(handle: string): Promise<unknown> }
+  sleptPaneState(...args: unknown[]): unknown
+  holdsSleptPaneWake(paneKey: string): boolean
+  sleptAgentWakes: Map<string, unknown>
   leaves: ReadonlyMap<string, unknown>
 }
 
@@ -169,8 +167,8 @@ it.each([100, 1_000])(
           .catch(() => undefined)
       )
       await flush()
-      expect(internals.sleptAgentWakes.waits.size).toBe(count)
-      const checks = vi.spyOn(internals.sleptAgents, 'wokenPtyId')
+      expect(internals.sleptWaits.size).toBe(count)
+      const checks = vi.spyOn(internals, 'wokenHandlePtyId')
 
       for (let event = 0; event < 10; event += 1) {
         internals.recordPtyWorktree(`unrelated-${event}`, 'folder:unrelated', { connected: true })
@@ -194,7 +192,7 @@ it.each([100, 1_000])(
       cancel.abort()
       await Promise.all(waiting)
       // Cancelled waits leave nothing pending and nothing listening.
-      expect(internals.sleptAgentWakes.waits.size).toBe(0)
+      expect(internals.sleptWaits.size).toBe(0)
       expect(internals.terminalIdentity.handleTouches.listeners.size).toBe(0)
       vi.spyOn(internals.terminalWait, 'wait').mockImplementation(async (handle) => ({
         handle,
@@ -221,7 +219,7 @@ it.each([100, 1_000])(
       await flush()
       await Promise.all(joined)
       expect(checks.mock.calls.length).toBeLessThanOrEqual(2 * count)
-      expect(internals.sleptAgentWakes.waits.size).toBe(0)
+      expect(internals.sleptWaits.size).toBe(0)
     } finally {
       cancel.abort()
       runtime.setNotifier(null)
@@ -254,8 +252,8 @@ it.each([100, 1_000])(
       let leafVisits = 0
       let checking = false
       const counting = new WeakSet<object>()
-      const check = internals.sleptAgents.paneState
-      vi.spyOn(internals.sleptAgents, 'paneState').mockImplementation((...args) => {
+      const check = internals.sleptPaneState
+      vi.spyOn(internals, 'sleptPaneState').mockImplementation((...args) => {
         const leaves = internals.leaves
         if (!counting.has(leaves)) {
           counting.add(leaves)
@@ -266,7 +264,7 @@ it.each([100, 1_000])(
           ] as const) {
             Object.defineProperty(leaves, name, {
               configurable: true,
-              *value() {
+              value: function* () {
                 for (const item of { [Symbol.iterator]: () => iterate.call(leaves) }) {
                   leafVisits += checking ? 1 : 0
                   yield item
@@ -277,7 +275,7 @@ it.each([100, 1_000])(
         }
         checking = true
         try {
-          return check.apply(internals.sleptAgents, args)
+          return check.apply(runtime, args)
         } finally {
           checking = false
         }
@@ -286,7 +284,7 @@ it.each([100, 1_000])(
       // The saved sleep records stay, as during a reload, so every removed pane's wait re-checks.
       await runtime.syncWindowGraph(1, graphOf(records.slice(0, count / 2)))
       await flush()
-      expect(internals.sleptAgents.paneState).toHaveBeenCalledTimes(count / 2)
+      expect(internals.sleptPaneState).toHaveBeenCalledTimes(count / 2)
       expect(leafVisits).toBeLessThanOrEqual(count)
       cancel.abort()
       await Promise.all(waiting)
@@ -316,13 +314,13 @@ it.each([100, 1_000])(
           ?.catch(() => undefined)
       }
       await flush()
-      expect(internals.sleptAgentWakes.wakes.size).toBe(count)
-      const visits = vi.spyOn(internals.sleptAgentWakes.wakes, 'values')
+      expect(internals.sleptAgentWakes.size).toBe(count)
+      const visits = vi.spyOn(internals.sleptAgentWakes, 'values')
       for (const record of records) {
-        internals.sleptAgentWakes.holds(record.paneKey)
+        internals.holdsSleptPaneWake(record.paneKey)
       }
-      expect(internals.sleptAgentWakes.holds(records[0].paneKey)).toBe(true)
-      expect(internals.sleptAgentWakes.holds(records[count].paneKey)).toBe(false)
+      expect(internals.holdsSleptPaneWake(records[0].paneKey)).toBe(true)
+      expect(internals.holdsSleptPaneWake(records[count].paneKey)).toBe(false)
       expect(visits).not.toHaveBeenCalled()
     } finally {
       runtime.setNotifier(null)

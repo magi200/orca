@@ -119,6 +119,13 @@ export function shouldCommitChecksPanelGitStatusSnapshot(
   return currentContextKey === requestContextKey
 }
 
+export function shouldCoalesceChecksPanelGitStatusSnapshotRefresh(
+  inFlightContextKey: string | null,
+  requestContextKey: string
+): boolean {
+  return inFlightContextKey === requestContextKey
+}
+
 export function shouldClearChecksPanelGitStatusSnapshot(
   snapshot: ChecksPanelGitStatusSnapshot | null,
   contextKey: string

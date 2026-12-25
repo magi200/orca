@@ -59,7 +59,7 @@ it('records a local self-named command as unverified provenance in bot mail', as
     from: 'qa-gate',
     for: 'your owner',
     sentBy:
-      'A local command or process without an identified OrcaVIP session supplied its own sender name. OrcaVIP cannot verify who typed it; it may be automated.'
+      'A local command or process without an identified Orca session supplied its own sender name. Orca cannot verify who typed it; it may be automated.'
   })
 
   await mail.send(RANGER_THREAD, { to: 'bot:Docs', type: 'handoff', body: 'Review' })

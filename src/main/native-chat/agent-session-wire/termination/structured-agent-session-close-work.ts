@@ -4,8 +4,8 @@ import {
   personSentAfter,
   type JournalSqlReads
 } from '../../agent-session-journal/journal-sql-reads'
-import { copyJournalCurrentWorkAuthority } from '../../agent-session-journal/status/journal-observer-read'
-import { journalSqlWorkAnswerIsCurrent } from '../../agent-session-journal/current-work/journal-sql-work-answer'
+import { copyJournalCurrentWorkAuthority } from '../../agent-session-journal/journal-observer-read'
+import { journalSqlWorkAnswerIsCurrent } from '../../agent-session-journal/journal-sql-work-answer'
 import { captureHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
 import { structuredAgentSessionOwnerUnverifiable } from '../observations/structured-agent-session-work-policy'
 import { sameProviderChild } from '../host/structured-agent-session-provider-child'
@@ -45,8 +45,6 @@ export async function admitClosingStructuredAgentSession(
     runtimeState.acquireAborts.has(sessionId) ||
     host.childWorkOpen(sessionId) ||
     (!!child && (child.phase === 'starting' || !!child.close))
-  const nothingInFlight = () =>
-    current() && !ownedWork() && !runtimeState.hasPendingIngress(sessionId)
   const finish = (state: StructuredAgentSessionCloseWork['state']) =>
     cutClosingStructuredAgentSession(
       host,
@@ -57,7 +55,9 @@ export async function admitClosingStructuredAgentSession(
     const stillUnloadedAndIdle = () => {
       const record = deps.store.getConversation(sessionId)
       return (
-        nothingInFlight() &&
+        current() &&
+        !ownedWork() &&
+        !runtimeState.hasPendingIngress(sessionId) &&
         record?.ownerObservation.claimStatus === 'released' &&
         !structuredAgentSessionOwnerUnverifiable({ record, child: null })
       )
@@ -123,22 +123,16 @@ export async function admitClosingStructuredAgentSession(
         ) {
           state = 'busy'
         } else if (
-          nothingInFlight() &&
+          current() &&
+          !ownedWork() &&
+          !runtimeState.hasPendingIngress(sessionId) &&
           authority.record &&
           authority.record.ownerObservation.claimStatus !== 'conflicted' &&
           !structuredAgentSessionOwnerUnverifiable({
             record: authority.record,
             child: child && { fence: child.fence }
           }) &&
-          (!(authority.replaced && authority.record.currentFence <= authority.replaced.fence) ||
-            // A released claim left no owner for the replaced run's fence to stand for, but a chat
-            // waiting to be continued after a restart looks the same: only its restart record tells.
-            (!child &&
-              !authority.replaced.kept &&
-              authority.record.ownerObservation.claimStatus === 'released' &&
-              !(await deps.recoveryCapsule?.holds(sessionId)) &&
-              nothingInFlight() &&
-              journalSqlWorkAnswerIsCurrent(journal, capture, authority, answer))) &&
+          !(authority.replaced && authority.record.currentFence <= authority.replaced.fence) &&
           !(child && session.lastEndedChild && sameProviderChild(child, session.lastEndedChild))
         ) {
           state = 'idle'

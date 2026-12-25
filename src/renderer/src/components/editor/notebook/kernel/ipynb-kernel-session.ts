@@ -9,11 +9,10 @@ import type {
   KernelStartResult,
   PythonEnvironment
 } from '../../../../../../shared/editor/notebooks/notebook-kernel-types'
-import { applyNotebookOutput, resetNotebookDisplays } from './ipynb-display-updates'
+import { applyKernelOutput } from './ipynb-kernel-outputs'
 import { fenced, noticeOutput, startRun, stopRuns } from './ipynb-kernel-runs'
 import {
   getSession,
-  queueCells,
   runningCellKey,
   setEnvironment,
   store,
@@ -54,10 +53,7 @@ function pump(filePath: string): void {
   if (session.status !== 'ready' || !next || runningCellKey(session) !== null) {
     return
   }
-  updateSession(filePath, ({ runs }) => ({
-    queue,
-    runs: { ...runs, [next.key]: startRun(next.code) }
-  }))
+  updateSession(filePath, ({ runs }) => ({ queue, runs: { ...runs, [next.key]: startRun() } }))
   void window.api.notebook.execute({ filePath, code: next.code })
 }
 
@@ -94,7 +90,7 @@ async function start(filePath: string, rootPath: string | null = null): Promise<
   const startToken = Symbol()
   currentStarts.set(filePath, startToken)
   // Set starting before awaiting discovery so concurrent runs queue instead of launching duplicate kernels.
-  updateSession(filePath, ({ runs }) => ({ status: 'starting', runs: resetNotebookDisplays(runs) }))
+  updateSession(filePath, () => ({ status: 'starting' }))
   let result: KernelStartResult | null
   try {
     const environment =
@@ -153,7 +149,13 @@ export async function runCells(
   cells: QueuedCell[],
   rootPath: string | null
 ): Promise<void> {
-  updateSession(filePath, (session) => ({ queue: queueCells(session, cells) }))
+  updateSession(filePath, (session) => {
+    const running = runningCellKey(session)
+    const fresh = cells.filter(
+      (cell) => cell.key !== running && !session.queue.some((queued) => queued.key === cell.key)
+    )
+    return { queue: [...session.queue, ...fresh] }
+  })
   const { status, setup } = getSession(filePath)
   if (status === 'ready') {
     pump(filePath)
@@ -306,9 +308,9 @@ function handleFrame({ filePath, frame }: KernelFrameEvent): void {
     pump(filePath)
     return
   }
-  const runs = applyNotebookOutput(session.runs, key, frame.type, frame.content)
-  if (runs !== session.runs) {
-    updateSession(filePath, () => ({ runs }))
+  const next = applyKernelOutput(session.runs[key], frame.type, frame.content)
+  if (next !== session.runs[key]) {
+    updateSession(filePath, ({ runs }) => ({ runs: { ...runs, [key]: next } }))
   }
 }
 

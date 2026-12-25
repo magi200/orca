@@ -1,4 +1,4 @@
-import { OrcaRuntimeWithTransitionGraphReloadToTerminalState } from '../../session-graph/session-graph-authority'
+import { OrcaRuntimeWithBrowserWorkspaceRouting } from '../../browser/client-pages/runtime-browser-workspace-routing'
 
 import {
   floatingWorkspaceToWorktree,
@@ -44,12 +44,12 @@ import { triggerWorktreeLaunchPushTargetMaterialization } from './runtime-termin
 import { resolveCreatedWorktreeTerminalTarget } from './runtime-created-worktree-terminal-target'
 import { ephemeralSetupTerminalSelectorId } from '../../../../shared/workspace-setup/ephemeral-setup-terminal-worktree-id'
 const AGENT_HOOK_RUNTIME_ENV_KEYS = [
-  'ORCAVIP_AGENT_HOOK_PORT',
-  'ORCAVIP_AGENT_HOOK_TOKEN',
-  'ORCAVIP_AGENT_HOOK_ENV',
-  'ORCAVIP_AGENT_HOOK_VERSION',
-  'ORCAVIP_AGENT_HOOK_TRANSPORT',
-  'ORCAVIP_AGENT_HOOK_ENDPOINT'
+  'ORCA_AGENT_HOOK_PORT',
+  'ORCA_AGENT_HOOK_TOKEN',
+  'ORCA_AGENT_HOOK_ENV',
+  'ORCA_AGENT_HOOK_VERSION',
+  'ORCA_AGENT_HOOK_TRANSPORT',
+  'ORCA_AGENT_HOOK_ENDPOINT'
 ] as const
 
 export type TerminalWorkspaceCreationEvidence = [
@@ -75,7 +75,7 @@ function withoutWorktreeLineage(worktree: Worktree): ResolvedWorktree {
   }
 }
 
-export abstract class OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktree extends OrcaRuntimeWithTransitionGraphReloadToTerminalState {
+export abstract class OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktree extends OrcaRuntimeWithBrowserWorkspaceRouting {
   protected resolveBrowserNetworkExecutionHostForWorktree(worktree?: {
     id: string
     repoId?: string
@@ -108,7 +108,7 @@ export abstract class OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
     const parsed = parseWorkspaceKey(selector.startsWith('id:') ? selector.slice(3) : selector)
     return parsed?.type === 'folder'
       ? folderWorkspaceKey(parsed.folderWorkspaceId)
-      : this.workspaceSelection.resolveEmulatorId(selector)
+      : this.resolveEmulatorWorkspaceId(selector)
   }
 
   // Floating terminals and chats must use the panel's configured floating directory.
@@ -175,7 +175,7 @@ export abstract class OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
       }
     }
 
-    const folderScope = await this.workspaceSelection.folderLaunchScope(
+    const folderScope = await this.resolveFolderWorkspaceLaunchScope(
       selector,
       options,
       resolvedFolder,

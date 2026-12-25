@@ -13,7 +13,6 @@ import {
   AI_VAULT_TITLE_FIT,
   type AiVaultSearchNamedSession
 } from './ai-vault-search-title-match'
-import { isPlainRecord } from '../../validation/plain-record'
 
 const VALID_AGENTS: ReadonlySet<string> = new Set<string>(AI_VAULT_AGENTS)
 const VALID_SORTS: ReadonlySet<string> = new Set<string>(AI_VAULT_SEARCH_SORTS)
@@ -67,6 +66,10 @@ function sinceAsStoredInstant(since: string): string {
   return new Date(cutoffMs).toISOString()
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function copyCheckedStrings(
   value: unknown,
   check: (item: string) => boolean,
@@ -91,7 +94,7 @@ function copyCheckedStrings(
 }
 
 function parseFilters(raw: unknown): NonNullable<AiVaultSearchRequest['filters']> {
-  if (!isPlainRecord(raw)) {
+  if (!isRecord(raw)) {
     throw new Error('Invalid search filters.')
   }
   const filters: NonNullable<AiVaultSearchRequest['filters']> = {}
@@ -133,7 +136,7 @@ function parseNamedSessions(raw: unknown): AiVaultSearchNamedSession[] {
   }
   return raw.map((entry: unknown) => {
     if (
-      !isPlainRecord(entry) ||
+      !isRecord(entry) ||
       typeof entry.agent !== 'string' ||
       entry.agent.length < 1 ||
       entry.agent.length > 64 ||
@@ -155,7 +158,7 @@ function parseNamedSessions(raw: unknown): AiVaultSearchNamedSession[] {
 }
 
 function parseWithin(raw: unknown): AiVaultSearchScopeIdentity {
-  if (!isPlainRecord(raw)) {
+  if (!isRecord(raw)) {
     throw new Error('Invalid search scope identity.')
   }
   if (
@@ -182,7 +185,7 @@ function parseWithin(raw: unknown): AiVaultSearchScopeIdentity {
  * it never loads Zod (~12 MB RSS) during startup, scanning, or background indexing.
  */
 export function parseAiVaultSearchRequest(raw: unknown): AiVaultSearchRequest {
-  if (!isPlainRecord(raw) || typeof raw.query !== 'string') {
+  if (!isRecord(raw) || typeof raw.query !== 'string') {
     throw new Error('Invalid search request.')
   }
   const result: AiVaultSearchRequest = { query: raw.query }

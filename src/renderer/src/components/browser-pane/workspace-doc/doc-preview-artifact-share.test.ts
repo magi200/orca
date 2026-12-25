@@ -30,7 +30,6 @@ import {
   type RuntimeRpcRequest
 } from '@/runtime/files/runtime-file-client-test-harness'
 import { readDocPreviewArtifactRequest } from './doc-preview-artifact-share'
-import { isRecord } from '#shared/validation/record'
 
 installRuntimeFileClientEnvironment()
 
@@ -51,6 +50,10 @@ function htmlBytes(targetLength: number): Buffer {
   const repeated = unit.repeat(Math.floor(targetLength / Buffer.byteLength(unit)))
   const pad = Math.max(0, targetLength - Buffer.byteLength(repeated))
   return Buffer.from(`${repeated}${'x'.repeat(pad)}`, 'utf8')
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function asParams(value: unknown): Record<string, unknown> {
@@ -348,7 +351,7 @@ describe('HTML preview artifact sharing', () => {
 
     expect(toastMocks.error).toHaveBeenCalledWith('Could not share artifact', {
       description:
-        "OrcaVIP couldn't read this file. Check that it still exists and you can open it, then try again."
+        "Orca couldn't read this file. Check that it still exists and you can open it, then try again."
     })
     expect(consoleError).toHaveBeenCalledWith('Failed to publish artifact:', {
       code: 'unreadable',

@@ -15,7 +15,7 @@ import {
 
 /**
  * Ends lost PTYs as host loss so their panes can cold-restore: every PTY of a daemon kept from an
- * older OrcaVIP (no respawn) that never comes back, and each PTY a respawned replacement does not list.
+ * older Orca (no respawn) that never comes back, and each PTY a respawned replacement does not list.
  * Why (#38432): when a kept daemon died, nothing ended its PTYs, so every pane stayed "connected"
  * on a frozen frame and input went nowhere.
  */
@@ -148,7 +148,7 @@ export abstract class DaemonPtyPreservedHostLoss extends DaemonPtyDaemonRecovery
           // The drop detached these streams; panes re-attach as they do on the current daemon.
           const ids = [...this.sessionsAwaitingDaemonRecovery]
           for (const id of ids) {
-            this.emitWriteUnavailable({ id, lostConnection: this.lastLostConnection })
+            this.emitWriteUnavailable(id, this.lastLostConnection)
           }
         }
       })

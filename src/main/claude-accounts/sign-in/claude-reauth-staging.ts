@@ -15,12 +15,12 @@ import type { ClaudeAccountSelectionTarget } from '../selection/runtime-selectio
 import { deleteClaudeKeychainCredentials } from '../runtime-auth/keychain'
 import { claudeStateFileAsync, invalidateClaudeFolderLoginCache } from './claude-account-folder'
 import {
+  isPlainRecord,
   transferStagedClaudeCredentials,
   writeGuestSecretFile,
   writeSecretFileAtomically
 } from './claude-reauth-credentials'
 import { readClaudeStateObjectAsync } from './claude-state-login'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const REAUTH_STAGING_PREFIX = '.reauth-'
 const SETTINGS_FILE = 'settings.json'
@@ -152,7 +152,7 @@ export async function commitClaudeReauthStagingFolder(
     !stagingState.value ||
     !isPlainRecord(stagingState.value.oauthAccount)
   ) {
-    throw new Error('Claude login completed, but OrcaVIP could not read the new account state.')
+    throw new Error('Claude login completed, but Orca could not read the new account state.')
   }
   const nextOAuth = stagingState.value.oauthAccount
   const realStateFile = await claudeStateFileAsync(realFolder.readPath)

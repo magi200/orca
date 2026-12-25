@@ -45,7 +45,7 @@ export class OrcadWindowsCommandLineError extends Error {
   readonly code = ORCAD_WINDOWS_COMMAND_LINE_UNSAFE_CODE
   constructor(value: string) {
     super(
-      `OrcaVIP cannot pass ${JSON.stringify(value)} to node.exe on this Windows host: it contains ` +
+      `Orca cannot pass ${JSON.stringify(value)} to node.exe on this Windows host: it contains ` +
         'a character cmd.exe or PowerShell would expand.'
     )
     this.name = 'OrcadWindowsCommandLineError'
@@ -156,26 +156,6 @@ export function orcadWindowsHomeOpCommand(
   return orcadWindowsHostOpCommand(host, orcadRemoteBaseDir(host, remoteHome), op, args)
 }
 
-export type WindowsPreparationStep =
-  | 'windows_script_write'
-  | 'windows_script_exec'
-  | 'windows_script_marker'
-  | 'windows_node_prepare'
-  | 'windows_script_probe'
-
-const prepSteps = new WeakMap<object, WindowsPreparationStep>()
-export const tagWindowsPreparationError = <T>(e: T, step: WindowsPreparationStep): T => {
-  if (typeof e === 'object' && e !== null && !prepSteps.has(e)) {
-    prepSteps.set(e, step)
-  }
-  return e
-}
-export const readWindowsPreparationStep = (e: unknown): WindowsPreparationStep | null =>
-  typeof e === 'object' && e !== null ? (prepSteps.get(e) ?? null) : null
-const failAs = (step: WindowsPreparationStep) => (e: unknown) => {
-  throw tagWindowsPreparationError(e, step)
-}
-
 const stagedHostScripts = new WeakMap<OrcadHostTransport, Set<string>>()
 
 /** Content-addressed scripts publish atomically so concurrent readers never see truncated code. */
@@ -216,21 +196,14 @@ export async function installOrcadWindowsHostScript(
     })
     return answer.trim().split(/\r?\n/u).at(-1) === ORCAD_WINDOWS_HOST_SCRIPT_PRESENT
   }
-  if (!(await runOp(scriptPath, 'script-present', []).catch(failAs('windows_script_probe')))) {
+  if (!(await runOp(scriptPath, 'script-present', []))) {
     const partial = `${scriptPath}.${randomUUID()}.partial`
-    await target.conn
-      .writeFile(partial, ORCAD_WINDOWS_HOST_SCRIPT, {
-        hostPlatform: target.host,
-        signal: target.signal
-      })
-      .catch(failAs('windows_script_write'))
-    if (
-      !(await runOp(partial, 'script-install', [scriptPath]).catch(failAs('windows_script_exec')))
-    ) {
-      throw tagWindowsPreparationError(
-        new Error(`Could not stage the orcad host script at ${scriptPath}.`),
-        'windows_script_marker'
-      )
+    await target.conn.writeFile(partial, ORCAD_WINDOWS_HOST_SCRIPT, {
+      hostPlatform: target.host,
+      signal: target.signal
+    })
+    if (!(await runOp(partial, 'script-install', [scriptPath]))) {
+      throw new Error(`Could not stage the orcad host script at ${scriptPath}.`)
     }
   }
   staged.add(scriptPath)

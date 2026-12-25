@@ -195,16 +195,13 @@ export function clearIpynbOutputs(content: NotebookSource): string {
   return edits.length ? editIpynbJson(notebook, edits) : notebook.sourceText
 }
 
-/** Gives every supported cell its own nbformat 4.5 id, as Jupyter does; a repeated id keeps its first cell. */
+/** Gives every supported cell an nbformat 4.5 id, as Jupyter does when it upgrades a 4.4 notebook. */
 export function withIpynbCellIds(content: NotebookSource): string {
   const notebook = readNotebook(content)
-  const seen = new Set<string>()
   const edits: CellEdits = []
   for (const [i, cell] of notebook.cells.entries()) {
-    if (cell.id === null || seen.has(cell.id)) {
+    if (cell.id === null) {
       edits[notebook.visibleIndices[i]] = { id: createBrowserUuid() }
-    } else {
-      seen.add(cell.id)
     }
   }
   return edits.length

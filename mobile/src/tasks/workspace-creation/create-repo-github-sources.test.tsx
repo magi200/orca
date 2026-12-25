@@ -12,7 +12,6 @@ import {
   findMatchingTwinGitHubSources,
   useCreateRepoGitHubSources
 } from './create-repo-github-sources'
-import { isRecord } from '../../../../src/shared/validation/record'
 
 type RecordedCall = { method: string; params: Record<string, unknown> | undefined }
 
@@ -70,6 +69,10 @@ const SERVER_ALICE_FORK: RepoSummary = {
     remoteName: 'upstream',
     remoteUrl: 'https://github.com/org/project.git'
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function makeClient(

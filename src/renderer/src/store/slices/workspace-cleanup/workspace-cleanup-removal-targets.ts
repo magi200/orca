@@ -76,7 +76,7 @@ function ambiguousHostFailure(
       reasonCode: 'host-owner-unclear',
       message: translate(
         'auto.store.slices.workspace.cleanup.hostUnresolved',
-        'OrcaVIP cannot tell which host owns this workspace. Refresh projects and review it again.'
+        'Orca cannot tell which host owns this workspace. Refresh projects and review it again.'
       )
     }
   }
@@ -291,14 +291,16 @@ export function evaluateWorkspaceCleanupPreflight(
     )
   }
   const approvedCandidate = target.approvedCandidate
-  if (approvedCandidate && hasWorkspaceCleanupRiskEscalated(candidate, approvedCandidate)) {
-    return failure(
-      translate(
-        'auto.store.slices.workspace.cleanup.changedSinceConfirmation',
-        'Workspace changed after confirmation. Refresh to review it before removing.'
-      ),
-      'changed-since-confirmation'
-    )
+  if (approvedCandidate) {
+    if (hasWorkspaceCleanupRiskEscalated(candidate, approvedCandidate)) {
+      return failure(
+        translate(
+          'auto.store.slices.workspace.cleanup.changedSinceConfirmation',
+          'Workspace changed after confirmation. Refresh to review it before removing.'
+        ),
+        'changed-since-confirmation'
+      )
+    }
   }
   const sameIdSurvivingHostId = [...(identitiesByWorktreeId.get(target.worktreeId) ?? [])]
     .filter((identity) => identity !== candidateIdentity)

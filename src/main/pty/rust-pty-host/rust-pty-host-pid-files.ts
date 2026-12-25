@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { isRecord } from '#shared/validation/record'
+import { isRecord } from './rust-pty-wire'
 
 export const TERMINAL_HOST_PID_FILE_RE = /^pty-host-v\d+\.pid$/
 

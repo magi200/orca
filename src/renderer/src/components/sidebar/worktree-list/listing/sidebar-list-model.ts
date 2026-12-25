@@ -59,7 +59,6 @@ export type SectionRowsArgs = {
   pinnedDisplayPolicy: PinnedWorktreeDisplayPolicy
   defaultHostId: ExecutionHostId
   worktrees: Worktree[]
-  doneLaneOrder: readonly string[]
   repos: readonly Repo[]
   repoMap: Map<string, Repo>
   worktreeMap: Map<string, Worktree>

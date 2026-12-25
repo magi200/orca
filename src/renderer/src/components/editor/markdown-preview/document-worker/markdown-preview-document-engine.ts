@@ -2,6 +2,7 @@ import type { Root } from 'hast'
 import { isPierreHighlightsReady } from '@/lib/syntax-highlighting/pierre-highlights-loader'
 import { yieldToEventLoop } from '../../../../../../shared/concurrency/event-loop-yield'
 import { isClipboardTextByteLengthOverLimit } from '../../../../../../shared/clipboard/clipboard-text'
+import '../search/markdown-preview-search'
 import {
   findTextMatchRanges,
   isTextSearchQueryTooLarge as isMarkdownPreviewSearchQueryTooLarge
@@ -27,16 +28,13 @@ import {
   type MarkdownPreviewDocumentMatch
 } from './markdown-preview-document-types'
 
-function hasMermaidLabel(classes: string): boolean {
-  return classes.includes('language-mermaid') || /^language-mermaid(?:,|$)/i.test(classes)
-}
-
 function collectTextNodes(node: Root | Root['children'][number], values: string[]): void {
   if (
     node.type === 'element' &&
     (node.tagName === 'math' ||
       node.tagName === 'svg' ||
-      (node.tagName === 'code' && hasMermaidLabel(node.properties.className?.toString() ?? '')))
+      (node.tagName === 'code' &&
+        node.properties.className?.toString().includes('language-mermaid')))
   ) {
     return
   }

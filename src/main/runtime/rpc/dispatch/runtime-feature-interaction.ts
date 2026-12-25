@@ -40,8 +40,8 @@ export function getRuntimeFeatureInteractionId(
   ) {
     return 'computer-use'
   }
-  // Read-only lookups (opening a chat, resolving its workspace, forking it) are not orchestration use.
-  if (method === 'orchestration.partyLocation' || method === 'orchestration.sessionActiveRuns') {
+  // A read-only location lookup (opening a chat, resolving a chat's workspace) is not orchestration use.
+  if (method === 'orchestration.partyLocation') {
     return null
   }
   return method.startsWith('orchestration.') ? 'agent-orchestration' : null

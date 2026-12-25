@@ -15,8 +15,7 @@ export type LarkBridgeDeps = {
   listConnectedAppIds: () => string[]
   getBotNameForApp: (appId: string) => string
   resolveLocalBotName?: (appId: string) => string | undefined
-  /** Null for somebody whose name isn't known. */
-  resolveActorName?: (appId: string, openId: string) => string | null
+  resolveActorName?: (appId: string, openId: string) => string
   getRouter: () => LarkRouter
   getInstallationId?: (appId: string) => string | undefined
   replyJournal?: () => ConnectorReplyJournal | null

@@ -1,4 +1,3 @@
-import { skillInvocationTexts } from '../messages/native-chat-command-envelope'
 import {
   pendingPiecesRepresentedByUserRow,
   prepareGluedPendingPiece,
@@ -38,7 +37,6 @@ export type PendingReconcileEntry = {
   exactSeen: number
   gluedReduced: number
   retired: boolean
-  foldedMatchId?: string
   piece?: GluedPendingPiece
 }
 
@@ -127,21 +125,9 @@ function claimPathlessImageRow(
   return Boolean(row)
 }
 
-// A folded send uses its row once and contributes no exact occurrence to later identical sends.
-function claimFoldedSend(entries: PendingReconcileEntry[], index: number): void {
-  const retired = entries[index]!
-  retired.retired = true
-  for (let later = index + 1; later < entries.length; later++) {
-    const candidate = entries[later]!
-    if (!candidate.retired && candidate.matchKey === retired.matchKey) {
-      candidate.gluedReduced += 1
-    }
-  }
-}
-
 /** Normalize each transcript user row once and reconcile exact and glued sends in transcript order. */
 export function reconcilePendingSends<T extends NativeChatPendingSend>(
-  pending: readonly T[],
+  pending: T[],
   messages: readonly NativeChatMessage[],
   claimedImageRows: Set<string>,
   claimedExactRows: Set<string>,
@@ -189,10 +175,6 @@ export function reconcilePendingSends<T extends NativeChatPendingSend>(
     if (claimedGluedRows.has(row.id)) {
       continue
     }
-    const skillKeys = skillInvocationTexts(row.message, row.normalizedText)?.map(
-      (text) => `text:${text}`
-    )
-    let rejectedMatch: PendingReconcileEntry | undefined
     let claimedByExact = false
     let matchedWholeSend = false
     for (const state of entries) {
@@ -203,45 +185,22 @@ export function reconcilePendingSends<T extends NativeChatPendingSend>(
       if (!rowIsAfterBoundary(row, entry, state.boundaryIndex, false)) {
         continue
       }
-      const matches = skillKeys
-        ? skillKeys.includes(state.contentKey)
-        : nativeChatUserMessageContentKeyFromText(
-            row.message,
-            row.normalizedText,
-            entry.imagePaths,
-            state.pathPrefixes
-          ) === state.contentKey
-      if (!matches) {
-        continue
-      }
-      state.exactSeen += 1
-      const needed = Math.max(1, state.baseOccurrence - state.gluedReduced)
-      if (entry.delivery === 'rejected') {
-        if (state.exactSeen >= needed) {
-          rejectedMatch ??= state
-        }
+      const rowKey = nativeChatUserMessageContentKeyFromText(
+        row.message,
+        row.normalizedText,
+        entry.imagePaths,
+        state.pathPrefixes
+      )
+      if (rowKey !== state.contentKey) {
         continue
       }
       matchedWholeSend = true
+      state.exactSeen += 1
+      const needed = Math.max(1, state.baseOccurrence - state.gluedReduced)
       if (state.exactSeen >= needed) {
-        if (skillKeys || state.gluedReduced > 0) {
-          state.foldedMatchId = row.id
-        }
-        if (skillKeys) {
-          // One Claude invocation can represent either spelling, never both.
-          claimedGluedRows.add(row.id)
-          claimFoldedSend(entries, state.index)
-          break
-        }
         state.retired = true
         claimedByExact = true
       }
-    }
-    // A prompt card can interrupt the write after Enter landed. Prefer a live duplicate if present.
-    if (!matchedWholeSend && rejectedMatch && !claimedExactRows.has(row.id)) {
-      rejectedMatch.retired = true
-      claimedGluedRows.add(row.id)
-      continue
     }
     if (claimedByExact) {
       claimedExactRows.add(row.id)
@@ -259,12 +218,7 @@ export function reconcilePendingSends<T extends NativeChatPendingSend>(
       if (!rowIsAfterBoundary(row, entry, state.boundaryIndex, true)) {
         continue
       }
-      state.piece ??= prepareGluedPendingPiece(
-        state.index,
-        entry.text,
-        state.pathPrefixes,
-        entry.delivery === 'rejected'
-      )
+      state.piece ??= prepareGluedPendingPiece(state.index, entry.text, state.pathPrefixes)
       if (state.piece.text.length > 0 || state.piece.pathPrefixes.length > 0) {
         openPieces.push(state.piece)
       }
@@ -286,11 +240,14 @@ export function reconcilePendingSends<T extends NativeChatPendingSend>(
       if (!piece) {
         continue
       }
-      // A rejected write already reduced its later duplicates when the failure arrived.
-      if (pending[piece.index]!.delivery === 'rejected') {
-        entries[piece.index]!.retired = true
-      } else {
-        claimFoldedSend(entries, piece.index)
+      const retiredState = entries[piece.index]!
+      retiredState.retired = true
+      // A glued delivery does not emit a separate exact row, so later identical sends need one fewer exact row.
+      for (let later = piece.index + 1; later < entries.length; later += 1) {
+        const candidate = entries[later]!
+        if (!candidate.retired && candidate.matchKey === retiredState.matchKey) {
+          candidate.gluedReduced += 1
+        }
       }
     }
   }

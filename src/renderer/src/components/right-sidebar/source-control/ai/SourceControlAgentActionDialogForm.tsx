@@ -4,7 +4,7 @@ import {
   canonicalSourceControlActionSelection,
   type SelectedSourceControlActionRecipe
 } from '../../../../../../shared/source-control/ai/recipes/source-control-action-selection'
-import { Info, RefreshCw, Settings, Sparkles, TriangleAlert } from 'lucide-react'
+import { Info, RefreshCw, RotateCcw, Settings, Sparkles, TriangleAlert } from 'lucide-react'
 import { AgentLaunchPicker } from '@/components/agent/AgentLaunchPicker'
 import { sourceControlPickerDraft } from '../../../../lib/source-control/ai/source-control-agent-launch-picker'
 import { Button } from '@/components/ui/button'
@@ -24,7 +24,6 @@ import type { SourceControlAiWriteTarget } from '../../../../../../shared/source
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
-import { SourceControlPromptTemplateReset } from './SourceControlPromptTemplateReset'
 import { SourceControlActionVariableChips } from '../../../source-control/SourceControlActionVariableChips'
 import { sourceControlActionRecipeSaveMatchesTarget } from './source-control-action-recipe-match'
 import type {
@@ -246,15 +245,23 @@ export function SourceControlAgentActionDialogForm({
               <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
                 {t(
                   'auto.components.right.sidebar.SourceControlAgentActionDialogForm.5c75b24735',
-                  'Customize what the agent receives before OrcaVIP starts it.'
+                  'Customize what the agent receives before Orca starts it.'
                 )}
               </p>
             </div>
-            <SourceControlPromptTemplateReset
-              template={commandTemplate}
-              defaultTemplate={defaultCommandTemplate}
-              onChange={onCommandTemplateChange}
-            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              disabled={commandTemplate === defaultCommandTemplate}
+              onClick={() => onCommandTemplateChange(defaultCommandTemplate)}
+            >
+              <RotateCcw className="size-3.5" />
+              {t(
+                'auto.components.right.sidebar.SourceControlAgentActionDialogForm.7ec6abbf2a',
+                'Reset'
+              )}
+            </Button>
           </div>
           <textarea
             id="source-control-agent-command-input"
@@ -279,7 +286,7 @@ export function SourceControlAgentActionDialogForm({
               <span>
                 {t(
                   'auto.components.right.sidebar.SourceControlAgentActionDialogForm.23280cbab1',
-                  "This template does not include {basePrompt}, so the agent will not receive OrcaVIP's default prompt."
+                  "This template does not include {basePrompt}, so the agent will not receive Orca's default prompt."
                 )}
               </span>
             </p>

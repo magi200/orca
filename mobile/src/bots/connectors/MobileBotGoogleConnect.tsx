@@ -24,7 +24,7 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { RpcRefusedError } from '../../transport/rpc/rpc-refused-error'
 import { hostCopyDataCode } from '../../../../src/shared/host-copy/host-copy-error'
 import { hostCopyCodeText } from '../../session/native-chat/host-copy-text'
-import type { PhoneBot } from '../core/host-bots-operations'
+import type { PhoneBot } from '../host-bots-operations'
 import {
   googleBotSet,
   googleClientImport,
@@ -257,7 +257,7 @@ export function MobileBotGoogleConnect(props: {
           accessibilityRole="radio"
         />
         <ListRow
-          title={t('bots.google.hostChoice.orca', 'OrcaVIP hosted')}
+          title={t('bots.google.hostChoice.orca', 'Orca hosted')}
           subtitle={t('bots.google.hostChoice.orcaNote', 'Sign in with Google.')}
           value={t('bots.google.hostChoice.soon', 'Soon')}
           disabled

@@ -73,7 +73,11 @@ function testGitEnv(): NodeJS.ProcessEnv {
 }
 
 function git(cwd: string, args: string[]): string {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', env: testGitEnv() }).trim()
+  return execFileSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    env: testGitEnv()
+  }).trim()
 }
 
 function createRealGitRepoAndWorktree(options?: {
@@ -355,7 +359,6 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
       handedOver = false
     ) => {
       const store = partialRuntimeStore({
-        getProjects: () => [],
         getRepos: () => [repo],
         getBots: () => [bot],
         getGitHubCache: () => ({ pr: prCache, issue: {} }),
@@ -461,11 +464,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
       }
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture provides only lastActivityAt.
       const meta = { lastActivityAt: settledBase } as unknown as WorktreeMeta
-      const store = partialRuntimeStore({
-        getProjects: () => [],
-        getRepos: () => [wt.repo],
-        getWorktreeMeta: () => meta
-      })
+      const store = partialRuntimeStore({ getRepos: () => [wt.repo], getWorktreeMeta: () => meta })
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of host services exercised by cleanup.
       const runtime = {
         getWorktreePs: async () => ({ truncated: false, worktrees: [summary] }),
@@ -605,7 +604,6 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
       : null
     let duringGitScan: (() => void) | undefined
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [repo],
       getWorktreeMeta: (id) => metadata?.state.worktreeMeta[id],
       peekWorktreeMetaForHost: (id, hostId) =>

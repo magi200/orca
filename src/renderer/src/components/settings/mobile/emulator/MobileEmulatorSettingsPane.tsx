@@ -6,7 +6,6 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
 import { Label } from '../../../ui/label'
-import { AndroidGraphicsSetting } from './AndroidGraphicsSetting'
 import { EmulatorOpeningSettings } from './EmulatorOpeningSettings'
 import { MobileEmulatorAgentControlRow } from './MobileEmulatorAgentControlRow'
 import { MobileEmulatorAvailabilityDetails } from './MobileEmulatorAvailabilityDetails'
@@ -22,8 +21,6 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { emulatorErrorText, emulatorMessageText } from '@/lib/simulator/launch/emulator-error-copy'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { appStoreActions } from '@/store/actions'
-import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 type SimulatorDeviceRow = {
   name: string
@@ -165,7 +162,7 @@ export function MobileEmulatorSettingsPane({
           )}
           description={t(
             'auto.components.settings.MobileEmulatorSettingsPane.bc39d0f115',
-            'Configure mobile emulator support for OrcaVIP and coding agents.'
+            'Configure mobile emulator support for Orca and coding agents.'
           )}
           keywords={getMobileEmulatorSearchEntries().flatMap((entry) => entry.keywords ?? [])}
           className="divide-y divide-border"
@@ -243,12 +240,6 @@ export function MobileEmulatorSettingsPane({
             updateSettings={updateSettings}
           />
 
-          <AndroidGraphicsSetting
-            settings={settings}
-            enabled={enabled}
-            updateSettings={updateSettings}
-          />
-
           <div id={MOBILE_EMULATOR_SETTING_ANCHORS.androidClipboard}>
             <SettingsSwitchRow
               label={t('emulator.clipboard.label', 'Copy from Android to this computer')}
@@ -263,23 +254,6 @@ export function MobileEmulatorSettingsPane({
               }
             />
           </div>
-
-          {getShortcutPlatform() === 'darwin' && !isWebClientLocation() ? (
-            <div id={MOBILE_EMULATOR_SETTING_ANCHORS.iosClipboard}>
-              <SettingsSwitchRow
-                label={t('emulator.iosClipboard.label', 'Copy from iOS Simulator to this computer')}
-                description={t(
-                  'emulator.iosClipboard.description',
-                  'Sync copied simulator text to this computer for newly opened simulators.'
-                )}
-                checked={settings.mobileEmulatorIosClipboardSync === true}
-                disabled={!enabled}
-                onChange={(checked) =>
-                  void updateSettings({ mobileEmulatorIosClipboardSync: checked })
-                }
-              />
-            </div>
-          ) : null}
         </SearchableSetting>
       </SettingsGroup>
 
@@ -292,7 +266,7 @@ export function MobileEmulatorSettingsPane({
           )}
           description={t(
             'auto.components.settings.MobileEmulatorSettingsPane.19d39113b6',
-            'Let coding agents control the active mobile emulator with OrcaVIP CLI commands.'
+            'Let coding agents control the active mobile emulator with Orca CLI commands.'
           )}
           keywords={getMobileEmulatorSearchEntries()[3]?.keywords}
         >

@@ -63,6 +63,7 @@ export function FileExplorerFilesTreePane({
   const {
     scrollRef,
     runtimeDownloadContext,
+    canOpenWorkspaceFileBrowserForPath,
     statusByRelativePath,
     folderStatusByRelativePath,
     deletion,
@@ -204,6 +205,7 @@ export function FileExplorerFilesTreePane({
           sourceWorkspaceId={tree.sourceWorkspaceId}
           dirCache={tree.shownDirCache}
           runtimeDownloadContext={runtimeDownloadContext}
+          canOpenInOrcaBrowser={canOpenWorkspaceFileBrowserForPath}
           onClick={handleRowClick}
           onDoubleClick={handleDoubleClick}
           onViewFile={handleClick}

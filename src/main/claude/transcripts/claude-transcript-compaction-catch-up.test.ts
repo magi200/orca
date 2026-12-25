@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { agentJournalItemKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentJournalItemBody } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { JournalHistoryItem } from '../../native-chat/agent-session-journal/history/journal-history-items'
+import type { JournalHistoryItem } from '../../native-chat/agent-session-journal/journal-history-items'
 import { claudeCompactionIdentity } from '../structured/journal/claude-journal-compactions'
 import { createClaudeTranscriptImportPlan } from './claude-transcript-import-plan'
 import {
@@ -136,7 +136,7 @@ describe('Claude compaction rows on transcript catch-up', () => {
     expect(unseen.compactions.map((row) => agentJournalItemKey(row.identity))).toEqual([liveKey])
   })
 
-  it('leaves boundaries OrcaVIP already showed, or could have, to the live writer', async () => {
+  it('leaves boundaries Orca already showed, or could have, to the live writer', async () => {
     // Older builds saved /compact under the command's own key and no automatic row at all.
     const savedTurn = await catchUp(
       [prompt('u1', null, 1), boundary('b1', 'u1', 2)],
@@ -163,12 +163,12 @@ describe('Claude compaction rows on transcript catch-up', () => {
     )
     expect(beforeSaved.keys).not.toContain(liveKey)
 
-    // OrcaVIP's /compact wrote its own row live, which catch-up cannot see before the command row.
+    // Orca's /compact wrote its own row live, which catch-up cannot see before the command row.
     const manual = await catchUp([prompt('u1', null, 1), ...manualCompact('u1')], [])
     expect(manual.compactions).toEqual([])
   })
 
-  it("adds nothing for OrcaVIP's own /compact, including what its hooks printed", async () => {
+  it("adds nothing for Orca's own /compact, including what its hooks printed", async () => {
     const userRow = (text: string): AgentJournalItemBody => ({
       kind: 'message',
       role: 'user',

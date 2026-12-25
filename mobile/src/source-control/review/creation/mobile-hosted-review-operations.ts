@@ -3,7 +3,6 @@ import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { UnvalidatedRpcRequestPort } from '../../../transport/rpc/unvalidated-rpc-request-port'
 import type { RpcSendParams } from '../../../../../src/shared/rpc-contract/rpc-send-params'
 import { hostedReviewBaseNeedsExactRefSupport } from '../../../../../src/shared/source-control/hosted-review/hosted-review-refs'
-import { hostedReviewCreateReplyBudget } from '../../../../../src/shared/source-control/hosted-review/hosted-review-create-timeout'
 import {
   HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY,
   HOSTED_REVIEW_EXACT_BASE_UPDATE_REQUIRED_MESSAGE
@@ -57,9 +56,8 @@ export async function sendMobileHostedReviewCreate(
   sender: UnvalidatedRpcRequestPort,
   params: RpcSendParams<'hostedReview.create'>
 ): ReturnType<typeof hostedReviewCreateRun.request> {
-  const replyBudget = hostedReviewCreateReplyBudget(params.provider)
   if (!hostedReviewBaseNeedsExactRefSupport(params.base)) {
-    return hostedReviewCreateRun.request(sender, params, replyBudget)
+    return hostedReviewCreateRun.request(sender, params)
   }
   if (!isRpcClient(sender)) {
     throw new Error(HOSTED_REVIEW_EXACT_BASE_UPDATE_REQUIRED_MESSAGE)
@@ -98,7 +96,6 @@ export async function sendMobileHostedReviewCreate(
     return await hostedReviewCreateRun.request(client, params, {
       ...options,
       timeoutMs: 60_000,
-      ...replyBudget,
       envelope: { expectedRuntimeSource: { sourceId, runtimeId: status.runtimeId } }
     })
   } finally {

@@ -21,7 +21,6 @@ import type { RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 import type { RuntimeRpcPairing } from '../runtime-rpc-pairing'
 import {
   pairingUnavailable,
-  RELAY_PAIRING_REQUEST_SUPERSEDED,
   type MobilePairingOffer,
   type MobilePairingOfferArgs,
   type MobilePairingOfferAvailable,
@@ -41,7 +40,7 @@ const NO_PAIRING_ADDRESS_GUIDANCE =
   'No reachable network address is available for pairing. Connect to Wi‑Fi or Tailscale, or pick an address manually.'
 
 const LOOPBACK_PINNED_GUIDANCE =
-  'This OrcaVIP listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.'
+  'This Orca listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.'
 
 function isLoopbackPinned(server: PairingOfferServer): boolean {
   return pinnedListenerAddress(server.getNetworkExposureBindHost()) === null
@@ -57,7 +56,7 @@ function noPairingAddress(
   return pairingUnavailable(
     'invalid_advertised_endpoint',
     scope === 'mobile'
-      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through OrcaVIP Relay.`
+      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Orca Relay.`
       : LOOPBACK_PINNED_GUIDANCE
   )
 }
@@ -86,9 +85,7 @@ export async function requestMobilePairingOffer(
     address?: string
     connectionMode?: MobilePairingConnectionMode
     localPath?: boolean
-    isCurrent?: () => boolean
     rotate?: boolean
-    rotateFromDeviceId?: string
     // Unset leaves the offer without an expiry, as headless serve/orcad mint today.
     offerTtlMs?: number
     createdByDeviceId?: string
@@ -100,9 +97,6 @@ export async function requestMobilePairingOffer(
 > {
   const relayOnly = args.connectionMode !== 'local-only' && args.localPath === false
   const ip = relayOnly ? null : await pairingAddress(server, args.address, lookup)
-  if (args.isCurrent?.() === false) {
-    return RELAY_PAIRING_REQUEST_SUPERSEDED
-  }
   // Relay works without a direct candidate; LAN-only must refuse when none is usable.
   if (!ip && args.connectionMode === 'local-only') {
     return noPairingAddress(server, 'mobile')
@@ -110,13 +104,11 @@ export async function requestMobilePairingOffer(
   // Reuse never-scanned tokens until explicit rotation; authenticated entries remain independent.
   const offer = await server.createMobilePairingOffer({
     address: ip,
-    isCurrent: args.isCurrent,
     connectionMode: args.connectionMode,
     // A Relay offer with no direct candidate advertises nothing a phone could dial, so it never
     // widens the listener beyond loopback for it, now or at a later launch (#36632, #53751).
     ...(ip ? {} : { exposure: 'as-bound' as const, reach: 'relay' as const }),
     rotate: args.rotate,
-    rotateFromDeviceId: args.rotateFromDeviceId,
     name: `Mobile ${new Date().toLocaleDateString()}`,
     offerTtlMs: args.offerTtlMs,
     createdByDeviceId: args.createdByDeviceId
@@ -180,15 +172,15 @@ function ownerRelayGuidance(
     return null
   }
   if (failure.code === 'relay_signed_out') {
-    return 'OrcaVIP Relay needs this host signed in to OrcaVIP. Run `orca auth login` here, then retry.'
+    return 'Orca Relay needs this host signed in to Orca. Run `orca auth login` here, then retry.'
   }
   if (failure.code === 'relay_not_entitled') {
-    return 'OrcaVIP Relay isn’t included with the OrcaVIP account this host is signed in to.'
+    return 'Orca Relay isn’t included with the Orca account this host is signed in to.'
   }
   if (failure.stage === 'provider_missing') {
-    return 'OrcaVIP Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
+    return 'Orca Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
   }
-  return loopbackPinned ? 'OrcaVIP Relay could not create a pairing invite. Retry.' : null
+  return loopbackPinned ? 'Orca Relay could not create a pairing invite. Retry.' : null
 }
 
 export async function createOwnerPairingOffer(

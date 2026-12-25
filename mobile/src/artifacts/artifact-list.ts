@@ -7,7 +7,7 @@ const item = z
     shareUrl: z
       .string()
       .regex(
-        /^https:\/\/(?:share\.onorca\.dev|share\.orcavip\.dev|share-staging\.onorca\.dev|staging\.share\.onorca\.dev)\/a\/[A-Za-z0-9_-]{1,128}$/
+        /^https:\/\/(?:share\.onorca\.dev|share\.orca\.dev|share-staging\.onorca\.dev|staging\.share\.onorca\.dev)\/a\/[A-Za-z0-9_-]{1,128}$/
       ),
     artifact: z.object({
       slug: z.string().min(1),

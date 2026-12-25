@@ -121,7 +121,7 @@ function createLazyWorktreeActions(
   const createWorktree = deferred((actions) => actions.createWorktree)
   return {
     // Snapshot at call time: the parent falls back to the active workspace, which can change while the chunk loads.
-    createWorktree: (call) => createWorktree(get(), call),
+    createWorktree: (...args) => createWorktree(get(), ...args),
     removeWorktree: createRemoveWorktree(
       set,
       get,

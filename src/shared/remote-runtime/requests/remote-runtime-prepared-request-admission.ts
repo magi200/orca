@@ -78,6 +78,17 @@ export function releaseRemoteRuntimePreparedRequest(pending: PendingPreparedRequ
   pending.preparedRequest = null
 }
 
+export function getRemoteRuntimeRequestAdmissionEvidence(): {
+  pendingRequestCount: number
+  retainedBytes: number
+} {
+  let retainedBytes = 0
+  for (const admission of processRequestAdmissions) {
+    retainedBytes += admission.retainedBytes
+  }
+  return { pendingRequestCount: processRequestAdmissions.size, retainedBytes }
+}
+
 export function toRemoteRuntimeRequestError(error: unknown): Error {
   if (error instanceof Error) {
     return error

@@ -58,7 +58,7 @@ export function useGitLabDetailsEditing(
     setLabelOptionsLoading(true)
     const ownsResult = claimDetailsOwner()
     try {
-      // Opened by the user's Edit click, so it may start the repo's stopped WSL distro.
+      // Opened by the user's Edit click, so it may start the repo's stopped WSL distro (E9).
       const labels = await gitLabApiFor(repoSelector).listLabels({
         ...repoSelector,
         wakeWslDistro: true
@@ -163,7 +163,6 @@ export function useGitLabDetailsEditing(
       const res = await gitLabApiFor(repoSelector).updateMR({
         ...repoSelector,
         iid: item.number,
-        projectRef: item.projectRef,
         updates
       })
       if (res.ok) {

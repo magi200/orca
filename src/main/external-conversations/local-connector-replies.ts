@@ -22,8 +22,6 @@ type Filled = JournalConnectorReplyRow & { fill: NonNullable<JournalConnectorRep
 
 export const LOCAL_REPORT_DELIVERY_PREFIX = 'report:'
 export const LOCAL_POST_DELIVERY_PREFIX = 'post:'
-/** A post that says the bot left its thread; kept within the post prefix, which older builds know. */
-const LOCAL_LEAVE_LINE_DELIVERY_PREFIX = `${LOCAL_POST_DELIVERY_PREFIX}left-`
 
 /** True for outbox rows not tied to an inbound platform message (reports, mid-turn replies, post-first). */
 export function isLocalDirectDeliveryId(deliveryId: string): boolean {
@@ -42,21 +40,6 @@ export function localPostDeliveryId(postId: string, account: string, externalId:
   return `${LOCAL_POST_DELIVERY_PREFIX}${hash}`
 }
 
-/** `localPostDeliveryId` for a leave line, so a drain can tell it from a bot's own post (42 chars). */
-export function localLeaveLineDeliveryId(
-  postId: string,
-  account: string,
-  externalId: string
-): string {
-  return localPostDeliveryId(postId, account, externalId).replace(
-    LOCAL_POST_DELIVERY_PREFIX,
-    LOCAL_LEAVE_LINE_DELIVERY_PREFIX
-  )
-}
-
-export const isLocalLeaveLineDeliveryId = (deliveryId: string): boolean =>
-  deliveryId.startsWith(LOCAL_LEAVE_LINE_DELIVERY_PREFIX)
-
 /** Writes one pre-filled proactive post row to the shared durable reply outbox; idempotent per postId. */
 export async function enqueueLocalPostRow(
   journal: ConnectorReplyJournal | null | undefined,
@@ -66,13 +49,11 @@ export async function enqueueLocalPostRow(
     conversation: ConversationKey
     sessionId: string
     text: string
-    leaveLine?: true
   }
 ): Promise<boolean> {
-  const deliveryIdOf = input.leaveLine ? localLeaveLineDeliveryId : localPostDeliveryId
   return enqueueLocalFilledReply(journal, {
     account: input.account,
-    deliveryId: deliveryIdOf(input.postId, input.account, input.conversation.externalId),
+    deliveryId: localPostDeliveryId(input.postId, input.account, input.conversation.externalId),
     conversation: input.conversation,
     sessionId: input.sessionId,
     prose: capAnswer(input.text, JOURNAL_CONNECTOR_REPLY_PROSE_BYTES),
@@ -224,7 +205,7 @@ export function localFailureText(
 export function localReplyText(
   fill: Filled['fill'],
   botName?: string,
-  hostName = 'OrcaVIP'
+  hostName = 'Orca'
 ): string | null {
   const { outcome, prose, toolsRan } = fill
   if (outcome === 'quiet' || outcome === 'unattributed' || outcome === 'stop_covered') {
@@ -243,7 +224,7 @@ export async function drainLocalReplies(
   source: string,
   page: JournalConnectorReplyRow[],
   deliver: (first: Filled, ids: string[]) => Promise<boolean>,
-  onFailure?: (error: unknown, first: Filled) => void,
+  onFailure?: (error: unknown) => void,
   afterSent?: (first: Filled, ids: string[]) => void
 ): Promise<void> {
   const groups = new Map<string, Filled[]>()
@@ -265,7 +246,7 @@ export async function drainLocalReplies(
       if (!onFailure) {
         throw error
       }
-      onFailure(error, group[0])
+      onFailure(error)
     }
   }
 }
@@ -294,8 +275,7 @@ export function localLeaveLineJournalDeps(
         postId: replyIdOf(link, turnId),
         conversation: { source: link.source, externalId: link.externalId },
         sessionId: link.sessionId,
-        text,
-        leaveLine: true
+        text
       })
       if (saved) {
         wake()

@@ -1,4 +1,3 @@
-import type { RuntimeManagedWorktreeQueries } from '../workspaces/catalog/runtime-managed-worktree-queries'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -8,8 +7,10 @@ import type { LocalProjectGhExecOptions } from '../../workspaces/execution-host/
 import { OrcaRuntimeWithPreservedBranchCleanup } from './runtime-host-services'
 import { createRuntimeFileWatcherRemoval } from '../workspaces/removal/runtime-file-watcher-removal'
 import { resolveChatScratchSelectorFolder } from '../files/chat-scratch-file-root'
+import type { RuntimeStore } from './runtime-store-contract'
 import type { ResolvedWorktree } from '../workspaces/catalog/runtime-worktree-path-identity'
 import type { Repo } from '../../../shared/repository/repo-types'
+import type { RuntimeRepoSelector } from '../workspaces/catalog/runtime-repo-selector'
 import type { LayoutApplyReply } from '../../../shared/workspace-layout/workspace-layout-command-types'
 import type { WindowLayoutCommand } from '../terminal/layout/runtime-layout-apply'
 import { createRuntimeDiffOpener } from '../files/diff-open-through-layout-owner'
@@ -50,12 +51,6 @@ export abstract class OrcaRuntimeWithFileCommands extends OrcaRuntimeWithPreserv
     executionHostId: ExecutionHostId
     relativePath: string
   } | null>
-  protected abstract isRuntimeWorktreeVisible(
-    ...args: Parameters<RuntimeManagedWorktreeQueries['isVisible']>
-  ): boolean
-  protected abstract buildRuntimeVisibilitySourceMatchersByRepoId(
-    ...args: Parameters<RuntimeManagedWorktreeQueries['buildVisibilityMatchers']>
-  ): ReturnType<RuntimeManagedWorktreeQueries['buildVisibilityMatchers']>
   abstract resolveTerminalCwd(handle: string): Promise<string | null>
   abstract resolveTerminalFileUriHostname(handle: string): string | null
   protected abstract resolveRuntimeGitTarget(worktreeSelector: string): Promise<{
@@ -84,6 +79,10 @@ export abstract class OrcaRuntimeWithFileCommands extends OrcaRuntimeWithPreserv
       }
     | undefined
   protected abstract getLocalGitExecutionOptionArgs(repo: Repo): [] | [LocalProjectGhExecOptions]
+
+  abstract requireStore(): RuntimeStore
+
+  protected abstract resolveRepoSelector(selector: RuntimeRepoSelector): Promise<Repo>
 
   /** See RuntimeFileCommandHost; a runtime with bots records their MEMORY.md saves. */
   beforeEditorSave(_path: string): Promise<((saved: string) => void) | null> {
@@ -176,7 +175,4 @@ export abstract class OrcaRuntimeWithFileCommands extends OrcaRuntimeWithPreserv
   forgetFileWatchersAfterRemoval = this.fileWatcherRemoval.forget
 
   acquireFileWatcherRemoval = this.fileWatcherRemoval.acquire
-
-  // Workspaces whose Setup tab opened before the agent tab that belongs ahead of it.
-  protected readonly workspacesAwaitingAgentTab = new Set<string>()
 }

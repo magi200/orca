@@ -12,6 +12,14 @@ type AuditEligibilityCommonProperties = Omit<
   'exact_incarnation'
 >
 
+export function trackDaemonAuditEligibility(observation: DaemonAuditObservation): void {
+  try {
+    track('daemon_audit_eligibility', auditEligibilityProperties(observation, hashLaunchNonce))
+  } catch {
+    // Audit telemetry cannot affect daemon availability.
+  }
+}
+
 export function createDaemonAuditEligibilityTracker(
   // Use monotonic time so clock corrections cannot postpone heartbeats.
   monotonicNowMs: () => number = () => performance.now()

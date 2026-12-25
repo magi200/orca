@@ -5,9 +5,9 @@ import {
   type CommitMessageAgentRuntimeTarget
 } from './commit-message-agent-environment'
 
-const WSL_CONFIG_DIR = '/home/user/.local/share/orcavip/claude-profiles/wsl-account/home'
+const WSL_CONFIG_DIR = '/home/user/.local/share/orca/claude-profiles/wsl-account/home'
 const HOST_CONFIG_DIR =
-  'C:\\Users\\user\\AppData\\Roaming\\orcavip\\claude-profiles\\host-account\\home'
+  'C:\\Users\\user\\AppData\\Roaming\\orca\\claude-profiles\\host-account\\home'
 
 /** Mirrors the desktop resolvers: an untargeted call follows the account policy, here WSL. */
 function accountPolicyResolvers(): CommitMessageAgentEnvironmentResolvers {
@@ -26,7 +26,7 @@ function accountPolicyResolvers(): CommitMessageAgentEnvironmentResolvers {
     prepareForCodexLaunch: async (target) =>
       isWsl(target)
         ? '\\\\wsl.localhost\\Ubuntu\\home\\user\\.local\\share\\orca\\codex-home'
-        : 'C:\\Users\\user\\AppData\\Roaming\\orcavip\\codex-runtime-home\\host-account'
+        : 'C:\\Users\\user\\AppData\\Roaming\\orca\\codex-runtime-home\\host-account'
   }
 }
 
@@ -44,7 +44,7 @@ describe('prepareLocalCommitMessageAgentEnv', () => {
 
     const env = prepared.ok ? prepared.env : undefined
     expect(env?.CODEX_HOME).toBe(
-      'C:\\Users\\user\\AppData\\Roaming\\orcavip\\codex-runtime-home\\host-account'
+      'C:\\Users\\user\\AppData\\Roaming\\orca\\codex-runtime-home\\host-account'
     )
   })
 

@@ -180,7 +180,7 @@ function startBrowserAutomation(
     }
     return response.result
   })
-  // Only OrcaVIP-managed emulator helpers belong to workspaces; external serve-sim stays independent. macOS capability gates live in CLI/runtime.
+  // Only Orca-managed emulator helpers belong to workspaces; external serve-sim stays independent. macOS capability gates live in CLI/runtime.
   runtime.setEmulatorBridgeLoader(async () => {
     const { EmulatorBridge } = await import('../emulator/emulator-bridge')
     const bridge = new EmulatorBridge()

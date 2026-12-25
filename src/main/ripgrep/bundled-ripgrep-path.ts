@@ -1,4 +1,5 @@
-import { existsSync, realpathSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
@@ -18,6 +19,8 @@ import {
 const PATH_RIPGREP_COMMAND = 'rg'
 
 const resolvedPaths = new Map<BundledRipgrepPlatform, string | null>()
+const contentKeys = new Map<BundledRipgrepPlatform, string | null>()
+
 function isPackagedApp(): boolean {
   return hasAppEnvironment() && getAppEnvironment().isPackaged()
 }
@@ -61,7 +64,19 @@ function realpathOrSelf(path: string): string {
   }
 }
 
-/** Absolute path to OrcaVIP's own ripgrep for `platform`, or null when this install lacks it. */
+// Hash failure must not break relay deployment; this key only gates upload.
+function hashBinary(binaryPath: string | null): string | null {
+  if (!binaryPath) {
+    return null
+  }
+  try {
+    return createHash('sha256').update(readFileSync(binaryPath)).digest('hex').slice(0, 16)
+  } catch {
+    return null
+  }
+}
+
+/** Absolute path to Orca's own ripgrep for `platform`, or null when this install lacks it. */
 export function resolveBundledRipgrepPath(platform: BundledRipgrepPlatform): string | null {
   if (!resolvedPaths.has(platform)) {
     const found = candidatePaths(platform).find((path) => existsSync(path))
@@ -86,7 +101,7 @@ export function bundledRipgrepCommand(options: { wsl?: boolean } = {}): string {
   return candidatePaths(platform ?? `${os}-${process.arch}`)[0] ?? PATH_RIPGREP_COMMAND
 }
 
-/** Guest uname selects Linux rg architecture, which can differ from Windows OrcaVIP; wslpath honors custom automount roots.
+/** Guest uname selects Linux rg architecture, which can differ from Windows Orca; wslpath honors custom automount roots.
  * Inaccessible installs follow missing-tool handling. */
 export function bundledRipgrepWslSpawnOptions(command: string): { wslShellCommand?: string } {
   const ripgrepRoot = command.replace(/[\\/][^\\/]+[\\/][^\\/]+$/, '')
@@ -98,9 +113,17 @@ export function bundledRipgrepWslSpawnOptions(command: string): { wslShellComman
   }
 }
 
+/** Hash shipped bytes so package changes, rebuilds and signing changes invalidate SSH upload caches. */
+export function bundledRipgrepContentKey(platform: BundledRipgrepPlatform): string | null {
+  if (!contentKeys.has(platform)) {
+    contentKeys.set(platform, hashBinary(resolveBundledRipgrepPath(platform)))
+  }
+  return contentKeys.get(platform) ?? null
+}
+
 // No git/readdir fallback: partial listings would hide damaged installs or security-software blocks.
 export function bundledRipgrepUnavailableError(): Error {
   return new Error(
-    "OrcaVIP's bundled search tool (ripgrep) could not start. Reinstall OrcaVIP, or allow it in your security software."
+    "Orca's bundled search tool (ripgrep) could not start. Reinstall Orca, or allow it in your security software."
   )
 }

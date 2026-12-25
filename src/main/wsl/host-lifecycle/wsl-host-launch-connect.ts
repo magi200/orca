@@ -1,7 +1,7 @@
 /**
  * #49559: at launch, connect each WSL host the user left on (the default) whose distro already
- * runs. One running-list read decides; a stopped or unconfirmed distro is never booted
- * (#20184/#27684). Its host connects the next time any read confirms the distro running. A connect
+ * runs. One running-list read decides; a stopped or unconfirmed distro is never booted (E9,
+ * #20184/#27684). Its host connects the next time any read confirms the distro running. A connect
  * that failed is tried again with a backoff while the distro runs (#78581).
  * Every attempt is a plain no-boot connect with no intent, so it never forces an update, never
  * passes a refused build and never withdraws a Remove.
@@ -62,31 +62,6 @@ const RESTING_STATES = new Set<WslHostStatus['state']>(['distro-stopped', 'idle'
 // One launch per service: a second call (a re-registered window) attempts nothing.
 const launched = new WeakSet<WslHostConnector>()
 
-/** The user, or OrcaVIP until the user acts, left this host off: no connect nobody asked for. */
-export function wslHostLeftOff(
-  record: WslHostDeploymentRecord,
-  status: WslHostStatus | undefined,
-  /** The caller's own connect failed, so a Failed status is its own. */
-  retry = false
-): 'opted-out' | 'idle-stopped' | 'update-pending' | null {
-  if (record.connectOnLaunch === false) {
-    return 'opted-out'
-  }
-  // OrcaVIP stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
-  // a host held after one is never re-dialed from here.
-  if (isWslHostIdleStopped(record.environmentId)) {
-    return 'idle-stopped'
-  }
-  // An update this run deferred waits on the user's Update or Force. In memory only: at launch the
-  // connect itself re-decides (downgrades refused, live terminals defer).
-  // Failed on a temporary deferral means the running server didn't answer: a retry may adopt it.
-  const unanswered =
-    retry &&
-    status?.state === 'failed' &&
-    isWaitingOrcadUpdateDeferral(status.deferredUpdate?.code ?? '')
-  return status?.deferredUpdate && !unanswered ? 'update-pending' : null
-}
-
 /** Why the launch leaves this host alone; null when it may try. Spawns nothing. */
 export function wslHostLaunchSkip(
   port: Pick<WslHostLaunchPort, 'deps' | 'connector' | 'mayWake' | 'status'>,
@@ -94,14 +69,28 @@ export function wslHostLaunchSkip(
   /** The launch's own connect failed, so a Failed status is its own. */
   retry = false
 ): WslHostLaunchSkip | null {
-  // Turned off in Settings → Remote OrcaVIP servers: the row disables Connect, so launch connects nothing.
+  if (record.connectOnLaunch === false) {
+    return 'opted-out'
+  }
+  // Turned off in Settings → Remote Orca servers: the row disables Connect, so launch connects nothing.
   if (!port.deps.isEnabled() || !port.mayWake(record)) {
     return 'gated'
   }
+  // Orca stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
+  // a host held after one is never re-dialed from here.
+  if (isWslHostIdleStopped(record.environmentId)) {
+    return 'idle-stopped'
+  }
   const status = port.status(record.environmentId)
-  const leftOff = wslHostLeftOff(record, status, retry)
-  if (leftOff) {
-    return leftOff
+  // An update this run deferred waits on the user's Update or Force. In memory only: at launch the
+  // connect itself re-decides (downgrades refused, live terminals defer).
+  // Failed on a temporary deferral means the running server didn't answer: a retry may adopt it.
+  const unanswered =
+    retry &&
+    status?.state === 'failed' &&
+    isWaitingOrcadUpdateDeferral(status.deferredUpdate?.code ?? '')
+  if (status?.deferredUpdate && !unanswered) {
+    return 'update-pending'
   }
   // Something else (a focus, the user's Connect, liveness) already connected or decided it.
   const resting =

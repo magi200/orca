@@ -14,7 +14,7 @@ export type BrowserExtensionCaller = {
   frame?: Electron.WebFrameMain
   /** Captured by the isolated preload when the page invokes the bridge. */
   userGesture?: boolean
-  /** Set for calls from OrcaVIP's worker shim (the extension's service worker). */
+  /** Set for calls from Orca's worker shim (the extension's service worker). */
   fromWorker?: boolean
 }
 
@@ -83,7 +83,7 @@ export async function ensureBrowserExtensionNamespacesRegistered(): Promise<void
   await namespaceLoadPromise
 }
 
-/** Add an API by registering it here and listing it in the preload's API surface. */
+/** Wave 2+ adds an API by registering here and listing it in the preload's API surface. */
 export function registerBrowserExtensionNamespace(
   name: string,
   namespace: BrowserExtensionNamespace
@@ -93,6 +93,10 @@ export function registerBrowserExtensionNamespace(
 
 export function getBrowserExtensionNamespace(name: string): BrowserExtensionNamespace | null {
   return namespaces.get(name) ?? null
+}
+
+export function listBrowserExtensionNamespaces(): [string, BrowserExtensionNamespace][] {
+  return [...namespaces.entries()]
 }
 
 type GrantedPermissionsLookup = (

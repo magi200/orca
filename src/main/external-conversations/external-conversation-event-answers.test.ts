@@ -142,7 +142,7 @@ it('names the requests a turn opened with, and at its end those that joined it, 
   )
 })
 
-it('names the requests a paused turn goes on with, and none for a turn typed in OrcaVIP', () => {
+it('names the requests a paused turn goes on with, and none for a turn typed in Orca', () => {
   const origin = [stamp('lark', 'om_1'), stamp('lark', 'om_2')]
   const claim = { origin, cutTurnId: 'turn-1', cutKind: 'usage_limit' as const }
   const resumed = chat('lark', { connectorClaim: claim })
@@ -167,7 +167,7 @@ it('hears a Lark turn by its request alone, after a restart and right after anot
     { kind: 'snapshot', turnId: 1_000, answers: ['om_1'] },
     { kind: 'activity', turnId: 1_000, answers: ['om_1'] }
   ])
-  // A leftover turn that answered no request: its words stay in OrcaVIP.
+  // A leftover turn that answered no request: its words stay in Orca.
   end({ turnItemId: 'turn-1', stamps: [], lastAssistantMessage: 'Cleaned up.' })
   await vi.waitFor(() => {
     observe(4_000)
@@ -175,9 +175,12 @@ it('hears a Lark turn by its request alone, after a restart and right after anot
   })
 })
 
-it('hears no turn typed in OrcaVIP', () => {
-  for (const source of ['slack', 'lark'] as const) {
-    const { told, observe } = chat(source, {}, false)
+it('hears no unmarked turn of a Slack chat, nor one typed in Orca', () => {
+  for (const [source, fields] of [
+    ['slack', { connectorDelivery: stamp('slack', 'Ev1') }],
+    ['lark', {}]
+  ] as const) {
+    const { told, observe } = chat(source, fields, false)
     observe()
     expect(told).toMatchObject([{ kind: 'snapshot', turnId: null }])
   }
@@ -214,11 +217,11 @@ it('says a turn paused when recovery recorded its pause first, not one another t
   expect((await paused('turn-1', 'continue-1')).paused).toBe(false)
 })
 
-it('hears a turn whose opening message comes after its row reads working', async () => {
-  for (const [source, dated] of [
-    ['lark', 4_000],
-    ['lark', 4_050],
-    ['slack', 4_000]
+it('hears a Lark turn whose opening message comes after its row reads working', async () => {
+  for (const [source, dated, heard] of [
+    ['lark', 4_000, ['turn-started', 'activity']],
+    ['lark', 4_050, ['turn-started', 'activity']],
+    ['slack', 4_000, []]
   ] as const) {
     const fields = { connectorDelivery: stamp(source, 'om_2') }
     const { told, observe, end } = chat(source, fields, false)
@@ -227,6 +230,6 @@ it('hears a turn whose opening message comes after its row reads working', async
     expect(told).toHaveLength(1)
     observe(dated)
     observe(dated)
-    expect(told.slice(1).map(({ kind }) => kind)).toEqual(['turn-started', 'activity'])
+    expect(told.slice(1).map(({ kind }) => kind)).toEqual(heard)
   }
 })

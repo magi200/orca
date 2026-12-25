@@ -24,16 +24,15 @@ export async function agentCliAutoUpdateOffer(
   if (!cli || !targetVersion) {
     return
   }
-  const mode = effectiveAgentCliUpdateMode(settings, getActiveAgentCliPolicy())
   const candidate = {
-    explicitAuto:
-      mode === 'auto' &&
-      settings.agentCliUpdateMode === 'auto' &&
-      settings.checkAgentCliUpdates !== false &&
-      settings.agentCliAutoUpdateDefault !== 'on',
     remote,
     agent: 'claude',
-    settings: { ...settings, ...agentCliUpdateSettingsForMode(mode) },
+    settings: {
+      ...settings,
+      ...agentCliUpdateSettingsForMode(
+        effectiveAgentCliUpdateMode(settings, getActiveAgentCliPolicy())
+      )
+    },
     release: { fresh: true, value: targetVersion },
     userEnv: await hostShellEnvironment()
   }

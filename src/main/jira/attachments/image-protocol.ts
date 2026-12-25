@@ -1,3 +1,4 @@
+import { protocol } from 'electron'
 import { JIRA_IMAGE_SCHEME, jiraImageReference } from '../../../shared/jira/jira-attachment-image'
 import type { AttachmentImageBytes } from './image-cache'
 
@@ -40,4 +41,8 @@ export async function handleJiraImageRequest(
   } catch {
     return new Response(null, { status: 404 })
   }
+}
+
+export function installJiraImageProtocolHandler(): void {
+  protocol.handle(JIRA_IMAGE_SCHEME, handleJiraImageRequest)
 }

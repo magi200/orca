@@ -11,7 +11,6 @@ import type {
   CsvWorkerResponse,
   CsvWorkerValue
 } from './csv-preview-worker-protocol'
-import { errorMessage } from '../../../../../../../shared/errors/error-message'
 
 let index: CsvByteIndex | null = null
 let delimiter = ','
@@ -53,7 +52,7 @@ self.onmessage = (event: MessageEvent<CsvWorkerRequest>): void => {
     const response: CsvWorkerResponse = {
       id,
       ok: false,
-      error: errorMessage(error),
+      error: error instanceof Error ? error.message : String(error),
       code: error instanceof CsvPreviewError ? error.code : undefined
     }
     self.postMessage(response)

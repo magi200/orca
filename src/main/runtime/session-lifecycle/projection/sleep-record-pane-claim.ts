@@ -1,4 +1,4 @@
-import type { PaneResumeStartup } from './pane-owned-resume'
+import type { PaneResumeStartup } from './agent-session-resume-ownership'
 import {
   isPaneSleepRecord,
   type AgentProviderSessionMetadata,

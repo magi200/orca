@@ -14,7 +14,6 @@ import type {
   NestedRepoScanResult,
   ProjectGroupImportResult
 } from '../../../../../../shared/project/groups/project-group-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import type { WorktreeFetchOptions } from '@/store/slices/worktrees/listing/worktree-fetch-options'
 import type { RepoSlice } from '@/store/repos/repo-state'
 import { worktreeRefreshOptions } from '../host-selection/add-repo-runtime-owner'
@@ -115,6 +114,10 @@ export function useAddRepoNestedImportFlow({
       }
       const foundCount = nestedScan.repos.length
       const selectedCount = nestedSelectedPaths.size
+      const selectedProjectPaths = getSelectedNestedRepoPathsInScanOrder(
+        nestedScan,
+        nestedSelectedPaths
+      )
       const runtimeKind = nestedRuntimeKind ?? getNestedRepoRuntimeKind(nestedConnectionId)
       const gen = ++nestedImportGenRef.current
       setIsAdding(true)
@@ -156,7 +159,7 @@ export function useAddRepoNestedImportFlow({
             const result = await importNestedRepos({
               parentPath: nestedScan.selectedPath,
               groupName: nestedGroupName,
-              projectPaths: getSelectedNestedRepoPathsInScanOrder(nestedScan, nestedSelectedPaths),
+              projectPaths: selectedProjectPaths,
               ...(nestedConnectionId ? { connectionId: nestedConnectionId } : {}),
               ...(nestedImportScanId ? { scanId: nestedImportScanId } : {}),
               runtimeEnvironmentId: nestedRuntimeEnvironmentId,
@@ -220,7 +223,7 @@ export function useAddRepoNestedImportFlow({
             }
           } catch (err) {
             if (gen === nestedImportGenRef.current) {
-              toast.error(errorMessage(err))
+              toast.error(err instanceof Error ? err.message : String(err))
             }
           }
         },

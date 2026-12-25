@@ -215,11 +215,10 @@ export function resolveSettingsTargetRepoId(
   }
   let best: string | null = null
   for (const repoId of repoIds) {
-    if (
-      (sectionId === `repo-${repoId}` || sectionId.startsWith(`repo-${repoId}-`)) &&
-      (best === null || repoId.length > best.length)
-    ) {
-      best = repoId
+    if (sectionId === `repo-${repoId}` || sectionId.startsWith(`repo-${repoId}-`)) {
+      if (best === null || repoId.length > best.length) {
+        best = repoId
+      }
     }
   }
   return best

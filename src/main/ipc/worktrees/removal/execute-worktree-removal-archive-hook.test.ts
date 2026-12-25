@@ -81,8 +81,6 @@ function makeCtx(
       removeWorktreeMeta: noop,
       getAllWorktreeMeta: () => ({}),
       getRepos: () => [repo],
-      getRepo: () => repo,
-      getProjectHostSetups: () => [],
       getProfileStorageDirectory: () => scratchDir
     },
     runtime: {

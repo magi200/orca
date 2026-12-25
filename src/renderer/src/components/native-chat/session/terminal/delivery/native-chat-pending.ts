@@ -6,12 +6,11 @@ import {
 } from '../../../../../../../shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
 import type { NativeChatLaunchPrompt } from '@/components/native-chat/drafts/native-chat-launch-prompt'
 import {
+  advancedNativeChatUserContentCounts,
   assignNativeChatPendingOccurrence,
-  normalizeNativeChatPendingText,
+  matchingNativeChatUserContentCounts,
   nativeChatPendingContentKey
 } from '../../../../../../../shared/native-chat/transcript/pending-sends/native-chat-pending-occurrence'
-import { normalizedNativeChatUserMessageText } from '../../../../../../../shared/native-chat/transcript/images/native-chat-image-transcript-markers'
-import { skillInvocationTexts } from '../../../../../../../shared/native-chat/transcript/messages/native-chat-command-envelope'
 
 export type NativeChatPendingSendScope = {
   paneKey: string
@@ -57,37 +56,21 @@ export function appendPendingSendCache(
   return writePendingSendCache(scope, [...existing, next])
 }
 
-function launchPromptLanded(
-  entry: NativeChatLaunchPrompt,
-  messages: readonly NativeChatMessage[],
-  requireReply: boolean
-): boolean {
-  const text = normalizeNativeChatPendingText(entry.text)
-  let ready = !requireReply
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const message = messages[i]!
-    if (message.timestamp !== null && message.timestamp < entry.createdAt) {
-      continue
-    }
-    if (message.role !== 'user') {
-      ready = true
-    } else if (ready && text) {
-      const row = normalizedNativeChatUserMessageText(message)
-      const invocation = skillInvocationTexts(message, row)
-      if (invocation ? invocation.includes(text) : !message.skillInvocation && row === text) {
-        return true
-      }
-    }
-  }
-  return false
-}
-
 // Synthetic launch ids never match real turns; reconcile normalized user text instead.
 export function launchPromptAsMessage(
   entry: NativeChatLaunchPrompt | null,
   existingMessages: NativeChatMessage[] = []
 ): NativeChatMessage | null {
-  if (!entry || launchPromptLanded(entry, existingMessages, false)) {
+  if (!entry) {
+    return null
+  }
+  // A new session’s timestampless matching row can only represent its launch prompt.
+  const represented = matchingNativeChatUserContentCounts(
+    existingMessages.filter(
+      (message) => message.timestamp === null || message.timestamp >= entry.createdAt
+    )
+  )
+  if ((represented.get(nativeChatPendingContentKey(entry)) ?? 0) > 0) {
     return null
   }
   return {
@@ -104,7 +87,12 @@ export function shouldPruneLaunchPrompt(
   entry: NativeChatLaunchPrompt,
   messages: NativeChatMessage[]
 ): boolean {
-  return launchPromptLanded(entry, messages, true)
+  const relevant = messages.filter(
+    (message) => message.timestamp === null || message.timestamp >= entry.createdAt
+  )
+  return (
+    (advancedNativeChatUserContentCounts(relevant).get(nativeChatPendingContentKey(entry)) ?? 0) > 0
+  )
 }
 
 export function nextNativeChatPendingSendId(now = Date.now()): string {

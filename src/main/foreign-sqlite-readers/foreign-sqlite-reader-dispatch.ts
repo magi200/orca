@@ -12,7 +12,6 @@ import { readCodexGoneRunRollout } from './readers/codex-gone-run-rollout'
 import { readCodexThreadGoalStatus } from './readers/codex-thread-goal-status'
 import { readCodexStateDbBackfillInWorker } from './readers/codex-state-db-backfill'
 import { readCodexStateDbIndexedThreads } from '../codex/history/index/codex-state-db'
-import { errorMessage } from '../../shared/errors/error-message'
 
 /** Structured-clone requests may carry unknown kinds despite the static type. */
 export function handleForeignSqliteReaderRequest(
@@ -83,7 +82,7 @@ export function handleForeignSqliteReaderRequest(
             (err: unknown): ForeignSqliteReaderResponse => ({
               id,
               ok: false,
-              error: errorMessage(err)
+              error: err instanceof Error ? err.message : String(err)
             })
           )
       case 'browserHistory':
@@ -98,7 +97,7 @@ export function handleForeignSqliteReaderRequest(
     return {
       id,
       ok: false,
-      error: errorMessage(err)
+      error: err instanceof Error ? err.message : String(err)
     }
   }
 }

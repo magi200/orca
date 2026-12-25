@@ -3,10 +3,9 @@ import type { BackgroundMountTerminalWorktreeDetail } from '@/constants/terminal
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { requestSleepingAgentWakeOnMount } from '@/lib/agent-session/resume/sleeping-agent-wake-requests'
 import { carryActivationAdmissionDrained } from './activation-deferred-tab-admission'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 const pendingMounts = new Map<string, BackgroundMountTerminalWorktreeDetail>()
-const requestListeners = createListenerSet()
+const requestListeners = new Set<() => void>()
 let hasRequestedMount = false
 
 function mergePendingMount(detail: BackgroundMountTerminalWorktreeDetail): void {
@@ -42,7 +41,9 @@ export function requestBackgroundTerminalWorktreeMount(
   mergePendingMount(detail)
   if (!hasRequestedMount) {
     hasRequestedMount = true
-    requestListeners.notify()
+    for (const listener of requestListeners) {
+      listener()
+    }
   }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
@@ -71,7 +72,10 @@ export function takeAllPendingBackgroundTerminalWorktreeMounts(): BackgroundMoun
   return pending
 }
 
-export const subscribeBackgroundTerminalWorktreeMountRequests = requestListeners.subscribe
+export function subscribeBackgroundTerminalWorktreeMountRequests(listener: () => void): () => void {
+  requestListeners.add(listener)
+  return () => requestListeners.delete(listener)
+}
 
 export function hasRequestedBackgroundTerminalWorktreeMount(): boolean {
   return hasRequestedMount

@@ -47,7 +47,6 @@ export {
 }
 export function startNativeChatDraftLoad() {}
 export function installActiveWorktreeRemovalSuccessor() {}
-export function recordRendererCrashBreadcrumb() {}
 export const useFloatingWorkspacePanel = () => ({})
 export const useOnboardingAndFeatureTips = () => ({})
 const state = { activePendingCreationId: null, pendingWorktreeCreations: {} }

@@ -1,4 +1,3 @@
-import { warnRunningAntigravityTerminalsUnchecked } from './antigravity-account-switch-prompt'
 import { createLazyEventBridge } from '@/hooks/ipc-events/lazy-event-bridge'
 
 export function registerAntigravityAccountSwitchIpcBridge(unsubs: (() => void)[]): void {
@@ -12,12 +11,10 @@ export function registerAntigravityAccountSwitchIpcBridge(unsubs: (() => void)[]
     'antigravity-account-switch-sessions'
   )
   unsubs.push(
-    subscribe((change) =>
-      sessions.runConsumed(
-        ({ handleRunningAntigravityTerminalsAfterSwitch }) =>
-          handleRunningAntigravityTerminalsAfterSwitch(change, true),
-        () => warnRunningAntigravityTerminalsUnchecked({ runningTerminals: change }, true)
-      )
+    subscribe(
+      sessions.bind(({ handleRunningAntigravityTerminalsAfterSwitch }, change) => {
+        void handleRunningAntigravityTerminalsAfterSwitch(change, true)
+      })
     ),
     sessions.dispose
   )

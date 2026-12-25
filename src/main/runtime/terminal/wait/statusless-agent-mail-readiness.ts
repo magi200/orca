@@ -1,9 +1,5 @@
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
 import {
-  isMailboxTerminalTakingInput,
-  type OrchestrationMailboxTerminal
-} from '../../orchestration/mailbox/routing/mailbox-owner'
-import {
   mergeDeferredReservedTypesByMailbox,
   type DeferredReservedTypesByMailbox
 } from '../../orchestration/mailbox/terminal-pointer/mailbox-pointer-state'
@@ -12,37 +8,15 @@ import {
   dismissAntigravityMailAnnouncement,
   type AntigravityMailAnnouncementDismissDeps
 } from './antigravity-mail-announcement-dismiss'
-import {
-  isCommandCodeScreenSettled,
-  isScreenIdleAgent,
-  showsQuietCommandCodeComposer
-} from './command-code-mail-composer'
 import type { RuledScreen } from './screen-input-veto'
 import { readTerminalWaitText } from './terminal-wait-tail-state'
 import { hasQuietReadyScreen } from './tui-idle-evidence'
 import { ptyTuiIdleEvidence, type TuiIdleEvidenceSource } from './tui-idle-evidence-source'
 
 const MAX_DISCOVERY_ATTEMPTS = 3
-const MAX_SCREEN_IDLE_REFUSALS = 3
-
-// agy and Command Code omit status titles; Codex reports OSC 7501 only on change, so it is silent at rest after a reattach.
-function isStatuslessAtRestAgent(
-  ptyId: string,
-  agent: TerminalAgent | null,
-  deps: Pick<QuietComposerDeps, 'hostReadsForeground'>
-): agent is 'antigravity' | 'codex' | 'command-code' {
-  return (
-    agent === 'antigravity' ||
-    agent === 'codex' ||
-    (isScreenIdleAgent(agent) && deps.hostReadsForeground(ptyId))
-  )
-}
-
-/** Its foreground reads never named the agent, so its ready screen admits nothing until new mail. */
-export function isScreenIdleRefused(
-  pty: Pick<RuntimePtyWorktreeRecord, 'screenIdleRefusals'>
-): boolean {
-  return (pty.screenIdleRefusals ?? 0) >= MAX_SCREEN_IDLE_REFUSALS
+// agy omits status titles; Codex reports OSC 7501 only on change, so it is silent at rest after a reattach.
+function isStatuslessAtRestAgent(agent: TerminalAgent | null): agent is 'antigravity' | 'codex' {
+  return agent === 'antigravity' || agent === 'codex'
 }
 
 /** Tracks bounded foreground-agent discovery attempts per PTY with per-attempt tokens so stale
@@ -117,8 +91,6 @@ export class StatuslessAgentDiscoveryRetries {
 
 export type QuietComposerDeps = {
   getPaneTerminalAgent: (ptyId: string) => TerminalAgent | null
-  /** False where no foreground read can name an agent: WSL panes and Windows SSH hosts. */
-  hostReadsForeground: (ptyId: string) => boolean
   readCaughtUpRuledScreen: (ptyId: string) => RuledScreen | null
   tuiIdleEvidenceSource: TuiIdleEvidenceSource
 }
@@ -130,12 +102,6 @@ export type StatuslessMailAdmissionDeps = QuietComposerDeps & {
   isAgentSettledForDelivery: (ptyId: string) => boolean
   markLiveIdleWithoutDelivering: (ptyId: string, title: string) => void
   armDeliveryRecheck: (ptyId: string, reservedByMailbox?: DeferredReservedTypesByMailbox) => void
-  /** Offers it once, when the pane's text next goes quiet; `screenSettled` when it already is. */
-  armDeliveryRecheckOnQuietText: (
-    ptyId: string,
-    screenSettled: boolean,
-    reservedByMailbox?: DeferredReservedTypesByMailbox
-  ) => void
   discoveryRetries: StatuslessAgentDiscoveryRetries
 }
 
@@ -145,20 +111,14 @@ export function isStatuslessPty(
   return !pty.lastAgentStatusObservedLive || pty.lastAgentStatus === null
 }
 
-/** Whether a statusless agy, Codex or Command Code pane shows its own quiet, caught-up ready composer. */
-function hasQuietStatuslessComposer(
+/** Whether a statusless agy or Codex pane shows its own quiet, caught-up ready composer. */
+export function hasQuietStatuslessComposer(
   pty: RuntimePtyWorktreeRecord,
   deps: QuietComposerDeps
 ): boolean {
   const agent = deps.getPaneTerminalAgent(pty.ptyId)
-  if (
-    !isStatuslessAtRestAgent(pty.ptyId, agent, deps) ||
-    !deps.readCaughtUpRuledScreen(pty.ptyId)
-  ) {
+  if (!isStatuslessAtRestAgent(agent) || !deps.readCaughtUpRuledScreen(pty.ptyId)) {
     return false
-  }
-  if (isScreenIdleAgent(agent)) {
-    return showsQuietCommandCodeComposer(pty, deps.tuiIdleEvidenceSource)
   }
   const evidence = ptyTuiIdleEvidence(deps.tuiIdleEvidenceSource, pty, () =>
     readTerminalWaitText(pty)
@@ -171,29 +131,13 @@ function hasQuietStatuslessComposer(
   )
 }
 
-/** Whether a receipt may call the pane ready for mail. A screen idle may not once a foreground read
- *  failed to name its agent, until one does. */
-export function isPaneTakingMail(
-  terminal: OrchestrationMailboxTerminal,
-  pty: RuntimePtyWorktreeRecord | undefined,
-  deps: QuietComposerDeps
-): boolean {
-  if (!pty || (!pty.screenIdleAgent && !isStatuslessPty(pty))) {
-    return isMailboxTerminalTakingInput(terminal)
-  }
-  if (pty.screenIdleUnnamed && isScreenIdleAgent(deps.getPaneTerminalAgent(pty.ptyId))) {
-    return false
-  }
-  return Boolean(pty.screenIdleAgent) || hasQuietStatuslessComposer(pty, deps)
-}
-
 type StatuslessMailPreparationOptions = {
   freshTrigger: boolean
   reservedByMailbox?: DeferredReservedTypesByMailbox
   onIdentified: (reservedByMailbox?: DeferredReservedTypesByMailbox) => void
 }
 
-/** Admit a statusless agy, Codex or Command Code terminal with deliverable mail once its quiet composer settles,
+/** Admit a statusless agy or Codex terminal with deliverable mail once its quiet composer settles,
  *  or arm a recheck / bounded foreground discovery when it is not ready or not yet identified. */
 export function prepareUnverifiedStatuslessMail(
   ptyId: string,
@@ -205,7 +149,7 @@ export function prepareUnverifiedStatuslessMail(
     return
   }
   const agent = deps.getPaneTerminalAgent(ptyId)
-  if (agent !== null && !isStatuslessAtRestAgent(ptyId, agent, deps)) {
+  if (agent !== null && !isStatuslessAtRestAgent(agent)) {
     return
   }
   if (!deps.hasDeliverableMail(ptyId, options.reservedByMailbox)) {
@@ -227,7 +171,7 @@ export function prepareUnverifiedStatuslessMail(
         return
       }
       const { shouldRetry, reservedByMailbox } = outcome
-      if (isStatuslessAtRestAgent(ptyId, currentAgent, deps)) {
+      if (isStatuslessAtRestAgent(currentAgent)) {
         options.onIdentified(reservedByMailbox)
       } else if (
         shouldRetry &&
@@ -245,25 +189,11 @@ export function prepareUnverifiedStatuslessMail(
     return
   }
   deps.discoveryRetries.reset(ptyId)
-  if (options.freshTrigger) {
-    pty.screenIdleRefusals = 0
-  }
-  if (isScreenIdleRefused(pty)) {
-    return
-  }
-  // Read first: a screen that settles between the two reads must be read again.
-  const readsScreenIdle = isScreenIdleAgent(agent)
-  const screenSettled =
-    readsScreenIdle && isCommandCodeScreenSettled(pty, deps.tuiIdleEvidenceSource)
-  const composerReady = hasQuietStatuslessComposer(pty, deps)
-  if (composerReady && deps.isAgentSettledForDelivery(ptyId)) {
+  if (hasQuietStatuslessComposer(pty, deps) && deps.isAgentSettledForDelivery(ptyId)) {
     // With no live status, the agent's own ready paint must also authorize the notice's Enter.
     deps.markLiveIdleWithoutDelivering(ptyId, pty.lastOscTitle ?? '')
-    pty.screenIdleAgent = readsScreenIdle ? agent : null
-  } else if (readsScreenIdle && !composerReady) {
-    deps.armDeliveryRecheckOnQuietText(ptyId, screenSettled, options.reservedByMailbox)
   } else {
-    // Neither agy nor Codex reports its draft or dialog clearing, so poll the held pane until it reads ready.
+    // Neither agent reports its draft or dialog clearing, so poll the held pane until it reads ready.
     deps.armDeliveryRecheck(ptyId, options.reservedByMailbox)
   }
 }

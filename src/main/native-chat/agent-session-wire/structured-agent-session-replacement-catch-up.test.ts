@@ -17,8 +17,8 @@ import {
   closeTestAgentSessionDatabase,
   openTestAgentSessionDatabase
 } from '../../runtime/agent-session/records/agent-session-record-store-test-harness'
-import { AgentSessionJournal } from '../agent-session-journal/store/journal-store'
-import { JournalReaderAdmission } from '../agent-session-journal/sql-reader/journal-sql-reader-admission'
+import { AgentSessionJournal } from '../agent-session-journal/journal-store'
+import { JournalReaderAdmission } from '../agent-session-journal/journal-sql-reader-admission'
 import { journalSqlReads } from '../agent-session-journal/journal-sql-reads'
 import {
   createReplacementCatchUpFailureTracker,
@@ -331,9 +331,9 @@ it('carries the earlier journal once for a replacement, including after it has b
         kind: 'status',
         tone: 'warning',
         presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
-        text: 'Earlier messages could not be included right now. Restart OrcaVIP to retry loading them.'
+        text: 'Earlier messages could not be included right now. Restart Orca to retry loading them.'
       })
-      // Fresh in-memory tracker (simulating OrcaVIP restart) retries cleanly and delivers catch-up on recovery.
+      // Fresh in-memory tracker (simulating Orca restart) retries cleanly and delivers catch-up on recovery.
       readerRecovered = true
       const afterRestartTracker = createReplacementCatchUpFailureTracker()
       const afterRestart = structuredAgentSessionRideAlong(

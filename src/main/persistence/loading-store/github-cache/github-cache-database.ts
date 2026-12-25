@@ -6,7 +6,6 @@ import {
 } from '../../../sqlite/row-cache/keyed-json-row-cache'
 import type { KeyedJsonRowCacheOptions } from '../../../sqlite/row-cache/keyed-json-row-plan'
 import { getGithubCacheFile } from '../user-data-path'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 type GitHubCache = PersistedState['githubCache']
 type GitHubCacheKind = keyof GitHubCache
@@ -114,9 +113,13 @@ export function githubCacheRowsOf(cache: GitHubCache): KeyedJsonRow[] {
 /** The shape check the sidecar reader always applied; unusable sidecars are rejected. */
 function parseGitHubCacheSidecar(text: string): GitHubCache | null {
   const parsed: unknown = JSON.parse(text)
-  if (!isPlainRecord(parsed) || !isPlainRecord(parsed.pr) || !isPlainRecord(parsed.issue)) {
+  if (!isRecord(parsed) || !isRecord(parsed.pr) || !isRecord(parsed.issue)) {
     return null
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: same shape check the sidecar reader always applied; entries stay opaque cache payloads.
   return parsed as GitHubCache
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

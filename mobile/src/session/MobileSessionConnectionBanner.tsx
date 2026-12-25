@@ -11,26 +11,12 @@ const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20 }
 })
 
-export type MobileSessionConnectionBannerController = Pick<
-  MobileSessionController,
-  | 'connectionEscalated'
-  | 'showConnectionRetry'
-  | 'presentedConnState'
-  | 'hostRequestStalled'
-  | 'hostId'
-  | 'forceReconnectHost'
-  | 'showOfflineState'
-  | 'statusDot'
-  | 'connectionStatusLabel'
-  | 'terminalSummary'
->
-
 /** Non-blocking banner overlaid below the session header when a connection issue escalates, goes offline, or active reads stall. */
 export const MobileSessionConnectionBanner = memo(function MobileSessionConnectionBanner({
   controller: c,
   connectionIssue
 }: {
-  controller: MobileSessionConnectionBannerController
+  controller: MobileSessionController
   connectionIssue: boolean
 }) {
   const t = useMobileTranslation()

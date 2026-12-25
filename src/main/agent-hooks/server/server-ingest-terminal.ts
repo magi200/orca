@@ -97,7 +97,7 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
       typeof event.connectionId === 'string' && event.connectionId.trim().length > 0
         ? event.connectionId.trim()
         : null
-    const worktreeId = this.rowFiling.workspaceFor(
+    const worktreeId = this.filedHookWorkspace(
       paneKey,
       event.worktreeId?.trim() || undefined,
       connectionId
@@ -254,7 +254,7 @@ export abstract class AgentHookServerIngestTerminal extends AgentHookServerInges
         this.emitEnrichedStatus(previous)
       }
       if (hookOwnsAgent && previous) {
-        this.interrupts.settleClaudePromptBlocked(previous)
+        this.settleClaudePromptBlocked(previous)
       }
       return
     }

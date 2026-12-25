@@ -7,10 +7,7 @@ import {
   overlayEnvironmentVariables,
   readEnvironmentVariable
 } from '../../shared/shell/launch/environment-overlay'
-import {
-  quoteCmdDoubleQuoted,
-  quotePosixShellUnlessPlain
-} from '../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShellUnlessPlain } from '../../shared/shell/launch/shell-argument-quoting'
 import { resolvePathEnvKey } from '../pty/environment/windows-path-segment-merge'
 import { windowsPathSegmentKey } from '../startup/shell-environment/windows-shell-path-ownership'
 import { getSystem32Dir } from '../windows/windows-command-paths'
@@ -99,21 +96,12 @@ export async function agentCliUpdaterLaunch(
 
 /** The update as the user types it, led by the owning folder only where their PATH leads elsewhere. */
 export function agentCliUpdateCommand(
-  cli: Pick<OwnAgentCli, 'command' | 'packageManager' | 'windowsNpmPrefix'>,
+  cli: Pick<OwnAgentCli, 'command' | 'packageManager'>,
   plan: AgentCliUpdatePlan
 ): string {
   const manager = cli.packageManager
   if (!manager) {
-    if (plan.runnable) {
-      return [cli.command, ...plan.args].join(' ')
-    }
-    const { windowsNpmPrefix: prefix } = cli
-    return prefix
-      ? plan.command.replace(
-          /^npm install -g /,
-          (install) => `${install}--prefix ${quoteCmdDoubleQuoted(prefix)} `
-        )
-      : plan.command
+    return plan.runnable ? [cli.command, ...plan.args].join(' ') : plan.command
   }
   const command = plan.runnable
     ? [quotePosixShellUnlessPlain(basename(manager.link)), ...plan.args].join(' ')

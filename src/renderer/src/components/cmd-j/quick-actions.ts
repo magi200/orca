@@ -9,7 +9,7 @@ import {
   FileText,
   FolderPlus,
   Globe,
-  Columns2,
+  PanelRightClose,
   Play,
   SquareTerminal,
   Trash2
@@ -154,7 +154,7 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
       'auto.components.cmd.j.quick.actions.newBrowserTabSplitRightDescription',
       'Open a browser tab in a new split to the right.'
     ),
-    icon: Columns2,
+    icon: PanelRightClose,
     verbKeywords: [
       translate('auto.components.cmd.j.quick.actions.verbs.browserRight', 'browser right'),
       translate('auto.components.cmd.j.quick.actions.verbs.splitBrowser', 'split browser'),

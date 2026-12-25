@@ -1,4 +1,4 @@
-// Keep each phase to one PowerShell invocation: Windows EDR scores spawn bursts.
+// Keep each phase to one PowerShell invocation; see docs/reference/windows-edr-posture.md.
 import {
   pinnedNodeRuntimeAsset,
   NODE_RUNTIME_PIN,

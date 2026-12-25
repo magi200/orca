@@ -13,7 +13,7 @@ export function openLocalPreviewGrantFile(
   grant: Pick<PreviewGrant, 'preview' | 'mimeType'>,
   target: LocalPreviewTarget,
   store: Store
-): Promise<Awaited<ReturnType<typeof openLocalRegularFile>> & { filePath: string }> {
+): ReturnType<typeof openLocalRegularFile> {
   return guardWslUncPathAccess(target.filePath, async () => {
     const filePath = await resolveLocalFileRequestPath(target.filePath, target.access, store)
     if (
@@ -22,6 +22,6 @@ export function openLocalPreviewGrantFile(
     ) {
       throw new Error('Preview is no longer available')
     }
-    return { ...(await openLocalRegularFile(filePath)), filePath }
+    return openLocalRegularFile(filePath)
   })
 }

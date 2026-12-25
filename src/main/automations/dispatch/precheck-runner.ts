@@ -29,7 +29,10 @@ type AutomationPrecheckExecutionTarget =
       connectionId: string
     }
 
-type TailBuffer = { content: string; truncated: boolean }
+type TailBuffer = {
+  content: string
+  truncated: boolean
+}
 
 function appendTail(buffer: TailBuffer, chunk: string): TailBuffer {
   const content = `${buffer.content}${chunk}`
@@ -128,14 +131,13 @@ export function killWindowsPrecheckProcessTree(child: ChildProcess): void {
 
 async function runLocalPrecheck(
   precheck: AutomationPrecheck,
-  target: Extract<AutomationPrecheckExecutionTarget, { type: 'local' }>,
-  env?: Readonly<Record<string, string>>
+  target: Extract<AutomationPrecheckExecutionTarget, { type: 'local' }>
 ): Promise<AutomationPrecheckResult> {
   const startedAt = Date.now()
   try {
     const runner = await resolveHookCommand(precheck.command, { failFast: false })
     try {
-      return await spawnLocalPrecheck(precheck, target, runner.command, startedAt, env)
+      return await spawnLocalPrecheck(precheck, target, runner.command, startedAt)
     } finally {
       await runner.cleanup?.()
     }
@@ -148,8 +150,7 @@ function spawnLocalPrecheck(
   precheck: AutomationPrecheck,
   target: Extract<AutomationPrecheckExecutionTarget, { type: 'local' }>,
   command: string,
-  startedAt: number,
-  env?: Readonly<Record<string, string>>
+  startedAt: number
 ): Promise<AutomationPrecheckResult> {
   const timeoutMs = precheck.timeoutSeconds * 1000
   return new Promise((resolve) => {
@@ -164,7 +165,7 @@ function spawnLocalPrecheck(
       detached: process.platform !== 'win32',
       // Nothing writes precheck input; an open stdin pipe hangs commands that read to EOF.
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: env ? { ...process.env, ...env } : process.env,
+      env: process.env,
       shell: true,
       windowsHide: true
     })
@@ -319,12 +320,10 @@ async function runSshPrecheck(
 export async function runAutomationPrecheck(args: {
   precheck: AutomationPrecheck
   target: AutomationPrecheckExecutionTarget
-  /** Extra process env for local prechecks (e.g. bot chat identity for `orca slack`). */
-  env?: Readonly<Record<string, string>>
   signal?: AbortSignal
 }): Promise<AutomationPrecheckResult> {
   if (args.target.type === 'ssh') {
     return await runSshPrecheck(args.precheck, args.target, args.signal)
   }
-  return await runLocalPrecheck(args.precheck, args.target, args.env)
+  return await runLocalPrecheck(args.precheck, args.target)
 }

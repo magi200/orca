@@ -5,14 +5,12 @@ export type TurnCompletionAudience =
   | 'legacy'
   | 'prompt-aware'
   | 'held-aware'
-  | 'reopened'
   | 'every-reply'
 
 export function hearsTurnCompletionEdge(
   subscriber: {
     includePrompts?: boolean
     includeHeld?: boolean
-    includeReopened?: boolean
     onReplyWaits?: unknown
   },
   audience: TurnCompletionAudience
@@ -26,8 +24,6 @@ export function hearsTurnCompletionEdge(
       return subscriber.includePrompts === true
     case 'held-aware':
       return subscriber.includeHeld === true
-    case 'reopened':
-      return subscriber.includeReopened === true
     case 'every-reply':
       return subscriber.onReplyWaits !== undefined
   }

@@ -21,7 +21,9 @@ import {
 import { RuntimeTerminalWriter } from '../../../runtime/terminal/input/runtime-terminal-writer'
 import { createTerminalWriteGuards } from '../../../runtime/terminal/input/terminal-input-admission'
 import { countIo, expectIoAtScale } from '../../../../shared/testing/operation-count.test-support'
-import { isRecord } from '#shared/validation/record'
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
 
 async function startDaemonWithSession() {
   const dir = mkdtempSync(join(tmpdir(), 'daemon-focus-prep-'))

@@ -3,7 +3,7 @@ import { OrcaRuntimeService } from '../../orca-runtime'
 
 class CommandStartRuntime extends OrcaRuntimeService {
   get trackedCommandStarts(): number {
-    return this.shellCommandMarks['startedAt'].size
+    return this.commandStartedAtByPtyId.size
   }
 }
 

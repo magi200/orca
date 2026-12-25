@@ -15,7 +15,7 @@ export function getMobileTerminalActionSheetActions<
   isTabChatView: (tabId: string) => boolean
   nativeChatTranscriptIsLocalReadable: boolean
   onToggleChat: (tabId: string) => void
-  /** Resume in new chat, for a terminal whose conversation a chat can take over. */
+  /** Continue in chat, for a terminal whose conversation a chat can take over. */
   chatContinuationActions: ActionSheetAction[]
   isPhoneMode: (handle: string) => boolean
   onToggleDisplayMode: (handle: string) => void

@@ -95,7 +95,7 @@ export async function resolveRepoSlug(repo: Repo): Promise<string | null> {
     try {
       const result =
         target.kind === 'environment'
-          ? await callRuntimeRpc(
+          ? await callRuntimeRpc<{ owner: string; repo: string; host?: string } | null>(
               target,
               'github.repoSlug',
               { repo: repo.id },
@@ -113,7 +113,7 @@ export async function resolveRepoSlug(repo: Repo): Promise<string | null> {
         noteRepoSlugReadRefused(cacheKey)
         return null
       }
-      // GHES auth can change outside OrcaVIP; retry negative results after a bounded quiet period.
+      // GHES auth can change outside Orca; retry negative results after a bounded quiet period.
       return commit(null)
     }
   })()

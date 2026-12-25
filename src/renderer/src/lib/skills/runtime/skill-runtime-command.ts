@@ -205,7 +205,7 @@ function isRemoteRuntimeEnvironmentFocused(): boolean {
   return Boolean(useAppStore.getState().settings?.activeRuntimeEnvironmentId?.trim())
 }
 
-export function getSkillCommandPlatform(): NodeJS.Platform {
+function getSkillCommandPlatform(): NodeJS.Platform {
   const platform =
     typeof window === 'undefined' ? undefined : window.api?.platform?.get?.()?.platform
   if (platform) {

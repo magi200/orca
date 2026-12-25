@@ -14,6 +14,7 @@ import {
   onBrowserGuestPaintRetentionChange
 } from '../retention/browser-page-paint-retention-terms'
 import type { BrowserClientRetainedRendererPage } from './browser-client-page-retained-state'
+import { keepFreedBrowserClientPageRevision } from './browser-client-page-freed-pages'
 
 function isBrowserClientPageContainerSized(
   container: HTMLElement | undefined
@@ -197,6 +198,7 @@ export function forgetBrowserClientPageGuestActivity(
   page: BrowserClientRetainedRendererPage,
   pages: Iterable<BrowserClientRetainedRendererPage>
 ): void {
+  keepFreedBrowserClientPageRevision(page)
   if (browserGuestActivity.get(page.identity.browserPageId)?.webview !== page.webview) {
     return
   }

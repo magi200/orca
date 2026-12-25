@@ -1,5 +1,4 @@
 import { REPO_CLONE_CANCEL_METHODS } from './repo-clone-cancel-methods'
-import { REPO_CREATE_METHODS } from './repo-create-methods'
 import { notShared, defineMethod } from '../../core'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { isRepoHidden } from '../../../../../shared/project/catalog/hidden-projects'
@@ -19,10 +18,14 @@ import {
 } from '../../../../../shared/rpc-contract/github/github-repo-target-params'
 import { hostQualifiedRepoSelector } from '../../../workspaces/catalog/runtime-repo-selector'
 import { repoHooksCheckIsBackground } from '../../../../../shared/workspace-setup/hooks/repo-hooks-check-wake'
-import { projectRepoVisibilityForClient } from '../../workspace-client-views/repo-visibility-projection'
+import {
+  projectRepoResultVisibilityForClient,
+  projectRepoVisibilityForClient
+} from '../../workspace-client-views/repo-visibility-projection'
 import {
   RepoClone,
   RepoCloneTarget,
+  RepoCreate,
   RepoHooksCheck,
   RepoHooksRead,
   RepoIssueCommandWrite,
@@ -128,7 +131,29 @@ export const REPO_METHODS = [
       repo: projectRepoVisibilityForClient(await context.runtime.addSshRepo(params), context)
     })
   }),
-  ...REPO_CREATE_METHODS,
+  defineMethod({
+    name: 'repo.create',
+    ...notShared('workspace'),
+    params: RepoCreate,
+    handler: async (params, context) =>
+      projectRepoResultVisibilityForClient(
+        await context.runtime.createRepo(params.parentPath, params.name, params.kind),
+        context
+      )
+  }),
+  // Older hosts answer method_not_found; clients then fall back to <host home>/orca/projects.
+  defineMethod({
+    name: 'repo.defaultCreateParent',
+    ...notShared('workspace'),
+    params: null,
+    handler: (_params, { runtime }) => ({ parentPath: runtime.getDefaultCreateProjectParent() })
+  }),
+  defineMethod({
+    name: 'repo.gitAvailable',
+    ...notShared('workspace'),
+    params: null,
+    handler: async (_params, { runtime }) => ({ available: await runtime.isGitAvailable() })
+  }),
   defineMethod({
     name: 'repo.clone',
     ...notShared('workspace'),

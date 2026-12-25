@@ -1,9 +1,8 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 function describeSpeechModelDownloadError(error: unknown): string {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   // Strip Electron’s invoke wrapper so download errors show the underlying cause.
   return message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '')
 }

@@ -11,7 +11,6 @@ import {
   type PreservedBranchForceDeleteFailure,
   type PreservedBranchForceDeleteRefusalCode
 } from '../../../../../../shared/git/branches/preserved-branch-force-delete-refusal'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 type RendererRefusalCode = 'cleanup_not_pending' | 'host_multiple_pending'
 
@@ -51,7 +50,7 @@ export function toPreservedBranchForceDeleteFailure(
   branchName: string,
   { fromElectronIpc = false }: { fromElectronIpc?: boolean } = {}
 ): PreservedBranchForceDeleteFailure {
-  const error = errorMessage(err)
+  const error = err instanceof Error ? err.message : String(err)
   if (err instanceof PreservedBranchRendererRefusal) {
     return { ok: false, error, detail: error.trim(), refusalCode: err.refusalCode }
   }

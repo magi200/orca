@@ -1,9 +1,7 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
-import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { useStateByKey } from '@/hooks/use-state-by-key'
 
 type ChecksPanelBranchActionsInput = Pick<
   ChecksPanelControllerState,
@@ -13,14 +11,15 @@ type ChecksPanelBranchActionsInput = Pick<
   | 'fetchUpstreamStatus'
   | 'isPublishingBranch'
   | 'isRemoteOperationActive'
+  | 'isSyncingBranch'
   | 'ownerTarget'
   | 'pullBranch'
   | 'pushBranch'
   | 'setGitStatusRefreshNonce'
   | 'setIsPublishingBranch'
+  | 'setIsSyncingBranch'
   | 'syncBranch'
-> &
-  Pick<ChecksPanelContextState, 'worktreeActionKey'>
+>
 
 export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput) {
   const {
@@ -30,22 +29,19 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
     fetchUpstreamStatus,
     isPublishingBranch,
     isRemoteOperationActive,
+    isSyncingBranch,
     ownerTarget,
     pullBranch,
     pushBranch,
     setGitStatusRefreshNonce,
     setIsPublishingBranch,
-    syncBranch,
-    worktreeActionKey
+    setIsSyncingBranch,
+    syncBranch
   } = model
-  const [isSyncingBranch, setIsSyncingBranch] = useStateByKey<boolean>(worktreeActionKey, false)
-  const [isForcePushingBranch, setIsForcePushingBranch] = useStateByKey<boolean>(
-    worktreeActionKey,
-    false
-  )
-  const [isPullingBranch, setIsPullingBranch] = useStateByKey<boolean>(worktreeActionKey, false)
+  const [isForcePushingBranch, setIsForcePushingBranch] = useState(false)
+  const [isPullingBranch, setIsPullingBranch] = useState(false)
   // Claimed synchronously so Pull and Force Push cannot overlap before busy state renders.
-  const pullOrForcePushInFlightRef = useRef(new Set<string>())
+  const pullOrForcePushInFlightRef = useRef(false)
   const pushBeforeCreatePullRequest = useCallback(async (): Promise<boolean> => {
     if (!activeWorktreeId || !activeWorktree?.path) {
       return false
@@ -182,12 +178,12 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
       isPullingBranch ||
       isForcePushingBranch ||
       isRemoteOperationActive ||
-      pullOrForcePushInFlightRef.current.has(worktreeActionKey)
+      pullOrForcePushInFlightRef.current
     ) {
       return
     }
     const connectionId = activeConnectionId ?? undefined
-    pullOrForcePushInFlightRef.current.add(worktreeActionKey)
+    pullOrForcePushInFlightRef.current = true
     setIsPullingBranch(true)
     await runWithFinally(
       async () => {
@@ -204,7 +200,7 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
         }
       },
       () => {
-        pullOrForcePushInFlightRef.current.delete(worktreeActionKey)
+        pullOrForcePushInFlightRef.current = false
         setGitStatusRefreshNonce((value) => value + 1)
         setIsPullingBranch(false)
       }
@@ -218,9 +214,7 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
     isRemoteOperationActive,
     ownerTarget,
     pullBranch,
-    setGitStatusRefreshNonce,
-    setIsPullingBranch,
-    worktreeActionKey
+    setGitStatusRefreshNonce
   ])
   const handleForcePushBranch = useCallback(async (): Promise<void> => {
     if (
@@ -229,12 +223,12 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
       isForcePushingBranch ||
       isPullingBranch ||
       isRemoteOperationActive ||
-      pullOrForcePushInFlightRef.current.has(worktreeActionKey)
+      pullOrForcePushInFlightRef.current
     ) {
       return
     }
     const connectionId = activeConnectionId ?? undefined
-    pullOrForcePushInFlightRef.current.add(worktreeActionKey)
+    pullOrForcePushInFlightRef.current = true
     setIsForcePushingBranch(true)
     await runWithFinally(
       async () => {
@@ -259,7 +253,7 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
         }
       },
       () => {
-        pullOrForcePushInFlightRef.current.delete(worktreeActionKey)
+        pullOrForcePushInFlightRef.current = false
         setGitStatusRefreshNonce((value) => value + 1)
         setIsForcePushingBranch(false)
       }
@@ -274,9 +268,7 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
     isRemoteOperationActive,
     ownerTarget,
     pushBranch,
-    setGitStatusRefreshNonce,
-    setIsForcePushingBranch,
-    worktreeActionKey
+    setGitStatusRefreshNonce
   ])
 
   return {
@@ -285,7 +277,6 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
     handleSyncBranch,
     handlePullBranch,
     handleForcePushBranch,
-    isSyncingBranch,
     isPullingBranch,
     isForcePushingBranch
   }

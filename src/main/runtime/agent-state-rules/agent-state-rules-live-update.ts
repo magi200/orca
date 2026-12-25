@@ -4,7 +4,6 @@ import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment
 import { readFetchResponseTextWithinLimit } from '../../../shared/network/fetch-response-body'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { getVersionChannel, MAIN_RELEASE_REPO } from '../../../shared/updater/release-channel'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { getMainHttpClient } from '../../network/http-client'
 import { writePluginFileAtomically } from '../../plugins/installation/plugin-atomic-file-write'
 import {
@@ -65,6 +64,10 @@ function warn(message: string): void {
   console.warn(`[agent-state-rules] ${message}`)
 }
 
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 function parseOrWarn(
   label: string,
   text: string,
@@ -89,7 +92,7 @@ async function readBundleFile(
   } catch (error) {
     const missing = error instanceof Error && 'code' in error && error.code === 'ENOENT'
     if (!missing || warnIfMissing) {
-      warn(`${label} unreadable: ${errorMessage(error)}`)
+      warn(`${label} unreadable: ${describeError(error)}`)
     }
     return null
   }
@@ -166,7 +169,7 @@ export class AgentStateRulesLiveUpdater {
     try {
       await writePluginFileAtomically(this.cachePath(run.channel), text)
     } catch (error) {
-      warn(`downloaded rules not cached: ${errorMessage(error)}`)
+      warn(`downloaded rules not cached: ${describeError(error)}`)
     }
   }
 
@@ -189,7 +192,7 @@ export class AgentStateRulesLiveUpdater {
       }
       return await readFetchResponseTextWithinLimit(response, AGENT_STATE_RULES_BUNDLE_MAX_BYTES)
     } catch (error) {
-      warn(`download failed: ${errorMessage(error)}`)
+      warn(`download failed: ${describeError(error)}`)
       return null
     }
   }

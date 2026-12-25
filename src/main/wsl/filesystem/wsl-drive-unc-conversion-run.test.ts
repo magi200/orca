@@ -62,7 +62,7 @@ function deps(mounts: [] | null) {
   }
 }
 
-describe('starting a drive-path conversion', () => {
+describe('starting a D1c conversion', () => {
   it('refuses as retryable when the distro mounts could not be read, before pausing', async () => {
     const result = await startWslDriveUncConversion(deps(null), {
       distro: 'Ubuntu',

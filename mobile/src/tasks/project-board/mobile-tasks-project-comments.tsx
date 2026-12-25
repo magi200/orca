@@ -1,4 +1,3 @@
-import { hiddenCommentLabel } from '../../../../src/shared/github/comments/hidden-comment-label'
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
 import { View, Text, Pressable } from 'react-native'
 import type { ReactNode } from 'react'
@@ -99,15 +98,13 @@ export function renderMobileTasksProjectComments(model: ConnectionPresentationMo
                     ? t('tasks.projectComments.resolvedThreadBy', 'Resolved thread by {{author}}', {
                         author: commentAuthor(root, t)
                       })
-                    : root.hiddenReason
-                      ? hiddenCommentLabel(root.hiddenReason, commentAuthor(root, t), t)
-                      : t(
-                          'tasks.projectComments.resolvedCommentBy',
-                          'Resolved comment by {{author}}',
-                          {
-                            author: commentAuthor(root, t)
-                          }
-                        )}
+                    : t(
+                        'tasks.projectComments.resolvedCommentBy',
+                        'Resolved comment by {{author}}',
+                        {
+                          author: commentAuthor(root, t)
+                        }
+                      )}
                 </Text>
                 <Text style={styles.detailSectionMeta}>
                   {count > 1

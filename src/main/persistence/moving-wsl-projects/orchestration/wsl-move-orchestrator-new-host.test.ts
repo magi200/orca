@@ -19,7 +19,7 @@ import {
   useNewHostRig
 } from './wsl-move-orchestrator-new-host.test-support'
 
-describe('Move to a replaced distro’s host, through the real plan and registry', () => {
+describe('R38 Move to a replaced distro’s host, through the real plan and registry', () => {
   const { rig, chain, rowOf, start, moveToHost, hostGuid } = useNewHostRig()
 
   it('accepts a host holding everything under the registry’s new GUID, so the offer settles', async () => {
@@ -132,7 +132,7 @@ describe('Move to a replaced distro’s host, through the real plan and registry
 
   it('says why a running distro’s host would not connect, and keeps the offer', async () => {
     seedWslMoveCutover(rig.userDataPath, movedUnderOldGuid('m0', ['repo-1']))
-    const refusal = new Error('orcad_identity_mismatch: not this host’s OrcaVIP server')
+    const refusal = new Error('orcad_identity_mismatch: not this host’s Orca server')
     const { ports, orchestrator } = start({ host: refusal })
     await moveToHost(orchestrator)
     expect(stateOf(orchestrator, 'Ubuntu')).toEqual({

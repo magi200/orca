@@ -13,7 +13,6 @@ import type { RelayRecoveryLog } from '../../diagnostics/connection/mobile-relay
 import * as recoveryPresentation from '../relay/mobile-relay-recovery-presentation'
 import * as relayDiagnosticLog from '../../diagnostics/connection/mobile-relay-diagnostic-log'
 import type { ConnectionState } from './connection-state'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
 
 export type SupervisorOperationOwner = 'none' | 'relay' | 'direct-probe'
 
@@ -83,14 +82,17 @@ export function createDialAbortController(): {
   subscribe: (check: () => void) => () => void
 } {
   let currentEpoch = 0
-  const listeners = createListenerSet()
+  const listeners = new Set<() => void>()
   return {
     epoch: () => currentEpoch,
     abortAll: () => {
       currentEpoch += 1
-      listeners.notify()
+      listeners.forEach((listener) => listener())
     },
-    subscribe: listeners.subscribe
+    subscribe: (check) => {
+      listeners.add(check)
+      return () => listeners.delete(check)
+    }
   }
 }
 

@@ -1,12 +1,10 @@
-import { hasInProcessTerminalSessions } from '../../providers/pty/kill-all'
+import { hasInProcessTerminalSessions } from '../../ipc/pty/provider/kill-all'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { hasPlainSshTerminalSessions } from '../../ssh/plain-ssh-terminal/plain-ssh-terminal-sessions'
-import { hasPendingOrchestrationRequests } from '../../runtime/orchestration/pending-orchestration-requests'
 
-/** Whether an automatic restart would interrupt work owned by this process. */
+/** Whether restarting for an automatic update would terminate live in-process terminals or native chats. */
 export function hasAutomaticInstallBlockingWork(): boolean {
   return (
-    hasPendingOrchestrationRequests() ||
     hasInProcessTerminalSessions() ||
     hasPlainSshTerminalSessions() ||
     (getStructuredAgentSessionHost()?.reads.agentsStoppedByQuit().length ?? 0) > 0

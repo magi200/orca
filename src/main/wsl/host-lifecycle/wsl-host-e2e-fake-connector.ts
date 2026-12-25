@@ -85,7 +85,7 @@ export function createFakeWslHostConnector(
   ): Promise<WslOrcadConnection> => {
     // Same guard as the real connector: nothing starts for a host that is gone.
     if (!(await options.isKnownDistro(distro))) {
-      throw new Error(`${distro} is no longer a WSL host; OrcaVIP will not start anything for it.`)
+      throw new Error(`${distro} is no longer a WSL host; Orca will not start anything for it.`)
     }
     if (isStopped(distro)) {
       if (intent?.noBoot || !config.distrosFile) {
@@ -158,7 +158,7 @@ export function createFakeWslHostConnector(
     // Use real terminal RPCs against the headless fixture server for removal proof; fake only decommission.
     stopServer: async (distro, environmentId) => {
       // As the real connector: the fake distro always runs, so an unbridged server is reconnected
-      // to stop it, rather than read as stopped (a re-enable connects nothing).
+      // to stop it, rather than read as stopped (a re-enable connects nothing since E9).
       if (!active.get(key(distro))) {
         await connect(distro)
       }

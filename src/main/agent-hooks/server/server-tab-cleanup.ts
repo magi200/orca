@@ -11,7 +11,6 @@ import { paneHasStateClaims } from '../../../shared/agent-hook-listener/pane-sta
 import type { RefusedPaneResume } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { UnprovenAgentExits } from './unproven-agent-exits'
 import { agentProviderSessionsEqual } from '../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import { outlivesPaneCommand } from './pane-agent-identity'
 
 export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
   abstract checkAgentPresence(paneKey: string): Promise<AgentProcessVerdict | null>
@@ -30,7 +29,7 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
       return
     }
     const identity = this.paneAgentIdentity(paneKey)
-    const shared = outlivesPaneCommand(identity)
+    const shared = identity?.executionHost === 'shared'
     // A command mark can come from a shell nested in a live agent; one with no process to probe
     // ends only on the host's word that the pane's shell is alone.
     const verifiable = this.hasVerifiableAgentProcess(paneKey)
@@ -102,7 +101,7 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
     // An ended agent needs no proof.
     const confirmedExit =
       identity?.ended === false &&
-      !outlivesPaneCommand(identity) &&
+      identity.executionHost !== 'shared' &&
       agent &&
       (await this.terminalPaneLifecycle?.confirmProcessExit?.(resolved, agent))
     if (this.state.lastStatusByPaneKey.get(resolved) !== row) {
@@ -159,7 +158,6 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
 
   /** Drop every status/cache claim attributable to a closed tab prefix. */
   dropStatusEntriesByTabPrefix(tabId: string): void {
-    this.modelWaits.dropTab(tabId)
     this.markTabClosedForAgentStatus(tabId)
     this.clearTmuxTabSubjects(tabId)
     this.unprovenExits.forgetWhere((key) => paneCacheKeyMatchesTab(key, tabId))
@@ -206,7 +204,7 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
         paneKeysToClear.add(paneKey)
       }
     }
-    for (const paneKey of this.promptSentTelemetry.trackedPaneKeys()) {
+    for (const paneKey of this.promptSentDedupeByPaneKey.keys()) {
       if (paneCacheKeyMatchesTab(paneKey, tabId)) {
         paneKeysToClear.add(paneKey)
       }
@@ -239,7 +237,7 @@ export abstract class AgentHookServerTabCleanup extends AgentHookServerCleanup {
       this.activeHookTurnCompletedAtByPaneKey.delete(paneKey)
       this.runtimeObservedStatusPaneKeys.delete(paneKey)
       this.currentAuthorityObservations.delete(paneKey)
-      this.promptSentTelemetry.forget(paneKey)
+      this.promptSentDedupeByPaneKey.delete(paneKey)
       this.restartedStatusLaunchTokenHashByPaneKey.delete(paneKey)
       this.evidenceObservedAtByPaneKey.delete(paneKey)
       this.programStatusFacets.delete(paneKey)

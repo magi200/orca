@@ -181,8 +181,10 @@ export function useBotAutomationDeleteFocus({
     const reveal = revealing.current
     if (reveal && newShown) {
       revealing.current = null
-      if (mayHandOff(reveal) && !tryFocus(reveal, newButton.current)) {
-        fallback(reveal)
+      if (mayHandOff(reveal)) {
+        if (!tryFocus(reveal, newButton.current)) {
+          fallback(reveal)
+        }
       }
       if (document.activeElement !== newButton.current) {
         setNewShown(false)

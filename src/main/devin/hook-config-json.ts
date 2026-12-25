@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser'
+import { isPlainObject } from '../agent-hooks/installation/configuration/hooks-json-read'
 import {
   readCrashNulFilledHookConfigBackup,
   toHookConfigSource
@@ -7,7 +8,6 @@ import {
 import type { HooksConfig } from '../agent-hooks/installation/configuration/hook-config-schema'
 import { editJsoncPath } from '../../shared/json/jsonc-edit'
 import { withoutByteOrderMark } from '../../shared/text/byte-order-mark'
-import { isPlainRecord } from '../../shared/validation/plain-record'
 
 /** Devin documents config.json as JSONC; stock JSON.parse rejects comments. */
 export function readDevinHooksConfig(
@@ -49,7 +49,7 @@ export function serializeDevinHooksConfig(
 
   const previous: unknown = parseJsonc(withoutByteOrderMark(originalText))
   const previousHooks =
-    isPlainRecord(previous) && isPlainRecord(previous.hooks) ? previous.hooks : {}
+    isPlainObject(previous) && isPlainObject(previous.hooks) ? previous.hooks : {}
   const nextHooks = nextConfig.hooks ?? {}
 
   let text = originalText
@@ -80,7 +80,7 @@ export function parseDevinHooksConfigText(
   if (parsed === undefined) {
     return null
   }
-  return isPlainRecord(parsed) ? parsed : null
+  return isPlainObject(parsed) ? parsed : null
 }
 
 /** Devin imports Claude hooks by default, so surface that overlap explicitly. */
@@ -104,7 +104,7 @@ function isClaudeConfigImportEnabled(raw: unknown): boolean {
   if (Array.isArray(raw)) {
     return raw.includes('claude')
   }
-  if (!isPlainRecord(raw)) {
+  if (!isPlainObject(raw)) {
     return false
   }
   return raw.claude !== false

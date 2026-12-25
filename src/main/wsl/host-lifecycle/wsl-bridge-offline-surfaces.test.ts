@@ -1,4 +1,4 @@
-// The offline bridge's surfaces around the chokepoint: a folder workspace's terminal, Remove and its
+// Slice 10, the surfaces around the chokepoint: a folder workspace's terminal, Remove and its
 // archive step, the WSL hosts switch off in main, and the capability the window reads.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as ChildProcess from 'node:child_process'
@@ -8,7 +8,7 @@ const isDaemonSessionProvenLive = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('../../runtime/terminal/stop/terminal-update-admission', () => ({
   isDaemonSessionProvenLive
 }))
-// Counts every process OrcaVIP could start (wsl.exe included) and every 9P stat or read.
+// Counts every process Orca could start (wsl.exe included) and every 9P stat or read.
 const spawned = vi.hoisted(() => vi.fn())
 vi.mock('node:child_process', async (importOriginal) => {
   const actual = await importOriginal<typeof ChildProcess>()

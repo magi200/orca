@@ -1,4 +1,3 @@
-import { useChatTabOwner } from '@/runtime/native-chat/naming/structured-conversation-name'
 import React, { useCallback, useMemo } from 'react'
 import { useTabStripOverflowNavigation } from './strip/tab-strip-overflow-navigation'
 import { useTabStripDragScrollHandlers } from './strip/tab-strip-drag-scroll'
@@ -22,7 +21,10 @@ import {
   useSharedBotHostShells,
   useSharedBotOwnerAgents
 } from '../bots/sharing/use-shared-bot-menu-reads'
-import { useIsSharedBotHost } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
+import {
+  sharedBotHostOf,
+  useSharedBotHosts
+} from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTabStripScrollMemory } from './strip/tab-strip-scroll-memory'
 import type { ClientHostedBrowserRow } from '../../../../shared/browser/client-hosting/client-hosted-browser-rows'
@@ -61,6 +63,7 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
   const { worktreeId, groupId, onPinFile } = props
   const runtime = useTabBarRuntimeModel({ worktreeId, groupId })
   const botGroup = useBotGroupForWorkspace(worktreeId)
+  useSharedBotHosts()
   const createMenu = useTabBarCreateMenuShell()
   const projectedItems = useTabBarItemProjection({
     props,
@@ -70,18 +73,13 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
     generatedTabTitlesEnabled: runtime.generatedTabTitlesEnabled,
     statusByRelativePath: runtime.statusByRelativePath
   })
-  const legacyOwner = useChatTabOwner(
-    props.agentSessionTabs?.find(
-      (tab) => tab.executionHostId == null && tab.worktreeId === worktreeId
-    )
-  )
   const bots = useWorkspaceAgents(worktreeId)
   // One catalog subscription: the page's agent (as useBotForWorkspace finds it) and each chat's Home lookup.
   const bot = findBotByWorkspace(bots, worktreeId)
-  const sharedBot = useIsSharedBotHost(bot?.hostId)
+  const sharedBot = bot !== null && sharedBotHostOf(bot.hostId) !== null
   const ownerAgents = useSharedBotOwnerAgents(bot, sharedBot, createMenu.newTabMenuOpen)
   const hostShells = useSharedBotHostShells(bot, sharedBot, createMenu.newTabMenuOpen, worktreeId)
-  // Pinned Home detection and tab rows share the same host-specific lookup.
+  // Each chat asks for the bot on its own host, as its row does, so a mixed-host group never borrows another's Home.
   // Null on a strip no bot calls home (any Git worktree, bots off), which then skips the walk over its tabs.
   // A tab saved without a host joins the lookup only once this app's records own the workspace.
   const hostlessLocal = useHostlessChatsAreLocal(bots, worktreeId)
@@ -134,8 +132,6 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
   }
   const itemActions = useTabBarItemActions({
     props,
-    orderedItems,
-    pinnedHomeId,
     togglePinned,
     toggleTabViewMode: runtime.toggleTabViewMode
   })
@@ -197,8 +193,6 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
       tabStripDragScroll,
       activeClientHostedBrowserRowId,
       itemActions,
-      homeBotFor,
-      legacyOwner,
       surfaceRef,
       bot,
       sharedBot: sharedBot ? { ownerAgents, hostShells } : null,

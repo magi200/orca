@@ -149,8 +149,7 @@ export async function launchFederatedWorkerAgent(args: {
           id: result.worktree.id,
           name: result.worktree.displayName,
           createdAt: result.worktree.createdAt ?? Date.now(),
-          hostScope: repoWorktreeHostScope(repoInfo),
-          baseRef: result.worktree.baseRef
+          hostScope: repoWorktreeHostScope(repoInfo)
         })
         db.recordRemoteAttachmentStage({
           dispatchId: params.dispatchId,

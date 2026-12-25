@@ -1,6 +1,6 @@
 // One "Connect Linear" / "Connect GitHub" / Sign in with Slack trip per host and source, as every setup surface sees it.
-// The host runs the trip as its own OrcaVIP account; this window opens its page in this computer's
-// regular browser (returning via an `orca://` deep link) or in the server's own OrcaVIP browser tab.
+// The host runs the trip as its own Orca account; this window opens its page in this computer's
+// regular browser (returning via an `orca://` deep link) or in the server's own Orca browser tab.
 import { refreshAfterConnectorConnect } from './connector-connect-refresh'
 import {
   CONNECTOR_TRIP_CANCELLED as CANCELLED,
@@ -9,7 +9,7 @@ import {
   waitForConnectorTrip
 } from './bot-connector-host-calls'
 import { botHostHasPageBot, openBotHostPage } from './bot-host-page'
-import { CONNECT_NO_BOT, CONNECT_NOT_ROUTED } from '@/lib/host-copy/bot-host-copy'
+import { CONNECT_NO_BOT, CONNECT_NOT_ROUTED } from '@/components/bots/bot-host-copy'
 import type { BotRef } from './bot-hosts'
 import type { HttpLinkDestination } from './browser/navigation/http-link-routing'
 import { openConnectorPageIn } from './connector-page-browser-open'
@@ -87,7 +87,7 @@ export async function startConnectorConnect(
     destination?: ConnectorBrowser
     /** The surface starting it, which alone carries on once it links (see useResumeAfterConnect). */
     owner?: string
-    /** Where the page opened, e.g. so a dialog in front of OrcaVIP's browser can step aside. */
+    /** Where the page opened, e.g. so a dialog in front of Orca's browser can step aside. */
     onOpened?: (destination: HttpLinkDestination) => void
     /** GitHub: the trip adds access, for `workspace` if named (see ConnectorConnectStartRequest). */
     addAccess?: { workspace?: string }
@@ -230,7 +230,7 @@ export async function startConnectorConnect(
     await settle(hostId, source, request, { ok: true, value: result.value })
     return
   }
-  // No loopback on the host: the trip ends at the client loopback or "Open OrcaVIP", or expires.
+  // No loopback on the host: the trip ends at the client loopback or "Open Orca", or expires.
   setTimeout(
     () => {
       forgetPairedConnectorReturn(source, pairedReturn)
@@ -269,7 +269,7 @@ export async function connectAnotherAccount(
   await startConnectorConnect(hostId, source, { ...options, switchAccount: true })
 }
 
-/** The "Open OrcaVIP" fallback's result, redeemed at once on the host whose trip it ended. */
+/** The "Open Orca" fallback's result, redeemed at once on the host whose trip it ended. */
 export async function redeemConnectorLink(
   source: ConnectorConnectSource,
   result: string,

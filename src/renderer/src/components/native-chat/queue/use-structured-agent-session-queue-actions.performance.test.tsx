@@ -78,7 +78,6 @@ const args = (queuedMessages: AgentSessionQueuedMessage[]): Args => ({
   submissions: [],
   hasPendingPrompt: false,
   isWorking: true,
-  sendsWait: true,
   turnId: 'turn-1',
   steerInterrupts: false,
   stopping: false,

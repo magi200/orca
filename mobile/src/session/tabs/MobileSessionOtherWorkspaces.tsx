@@ -21,11 +21,7 @@ import {
   type StackNavigation
 } from '../agent-launch/launched-agent-opener'
 import { BRIDGE_OPEN_INTENT_ROUTE_PARAM } from '../../mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
-import {
-  nextPaneIntent,
-  replaceBotRequest,
-  SESSION_PANE_INTENT_PARAM
-} from '../session-pane-intent'
+import { nextPaneIntent, SESSION_PANE_INTENT_PARAM } from '../session-pane-intent'
 import { holdSessionLeave } from '../session-leave-guard'
 import { otherWorkspaceRows } from './mobile-session-other-workspaces'
 import type { MobileSessionSidebar } from './use-mobile-session-sidebar'
@@ -102,18 +98,17 @@ export function MobileSessionOtherWorkspaces({
                   )
             const entry = host.stack[below]
             if (entry?.key && here?.key && host.key) {
-              const held = stringParams(entry).expectedBotRuntimeId
-              if (row.paneKey || held) {
+              if (row.paneKey) {
                 navigation.dispatch({
                   type: 'SET_PARAMS',
                   target: host.key,
                   source: entry.key,
                   payload: {
-                    params: replaceBotRequest(held, {
-                      paneKey: row.paneKey ?? '',
+                    params: {
+                      paneKey: row.paneKey,
                       botItem: '',
                       [SESSION_PANE_INTENT_PARAM]: nextPaneIntent()
-                    })
+                    }
                   }
                 })
               }

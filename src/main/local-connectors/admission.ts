@@ -135,6 +135,10 @@ export class LocalConnectorAdmission {
     )
   }
 
+  clearTeammateContext(accountId: string): void {
+    deletePrefixed(this.teammateLines, `${accountId}:`)
+  }
+
   clearAccount(accountId: string): void {
     const prefix = `${accountId}:`
     this.botAsks.clear(prefix)

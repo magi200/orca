@@ -7,7 +7,7 @@ import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../../shared/bot-types'
-import { BotAvatar } from '../avatars/BotAvatar'
+import { BotAvatar } from '../BotAvatar'
 import { SettingsInsetGroup } from '../settings-view/BotSettingsRows'
 import { botShareFlagLabel } from './bot-share-flags'
 import type { BotShareFlagSpot } from '../../../../../shared/bots/bot-share-flag-spots'
@@ -143,7 +143,7 @@ export function BotShareUpdatedLine({
   )
 }
 
-/** OrcaVIP Cloud didn't answer, so whether the bot has a link is unknown; Publish waits on Retry. */
+/** Orca Cloud didn't answer, so whether the bot has a link is unknown; Publish waits on Retry. */
 export function BotShareOfflineRow({
   error,
   onRetry,

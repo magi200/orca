@@ -1,5 +1,3 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
-
 /** A selected workspace's stream that its host refused or ended, as the active subscription saw it. */
 export type SessionTabsStreamEnd = { environmentId: string; worktreeId: string }
 
@@ -44,7 +42,10 @@ export function noteSessionTabsStreamFrame(
 }
 
 export function warnSessionTabsSubscribeFailed(error: unknown): void {
-  console.warn('[web-session-tabs-sync] failed to subscribe:', errorMessage(error))
+  console.warn(
+    '[web-session-tabs-sync] failed to subscribe:',
+    error instanceof Error ? error.message : String(error)
+  )
 }
 
 export function warnSessionTabsUnsubscribeFailed(error: unknown): void {

@@ -26,8 +26,6 @@ import { readBotGroups, subscribeToBotGroupChanges } from '@/lib/bot-group-catal
 import { withKeptBotHomes } from '@/lib/bot-host-kept-homes'
 import { selectBotsListed, selectProjectsListed } from './sidebar-section-visibility'
 import { getHostKeyedBotSidebarEntries } from '@/components/bots/bot-sidebar-entry-keys'
-import { hydrateBotPins, readBotPins, useBotPins } from '@/components/bots/bot-pins'
-import { askSet } from '@/lib/bot-catalog-attention'
 import { getKnownSidebarWorktreeById } from '@/components/sidebar/worktree-list/navigation/folder-reveal'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
@@ -151,10 +149,8 @@ function ownerInputs(
   state: AppState,
   statuses: RuntimeStatuses,
   bots: readonly Bot[],
-  groups: readonly BotGroup[],
-  pins = readBotPins()
+  groups: readonly BotGroup[]
 ): SidebarWorkspaceOwnerInputs {
-  const pinned = askSet(pins.keys)
   const entries = ownerEntries(bots, groups, selectFolderWorkspaces(state) ?? [], readBotHostIds())
   const botsEnabled = selectBotsListed(state)
   const hideBotCreatedWorkspaces =
@@ -168,7 +164,7 @@ function ownerInputs(
     entryKey: entry.entryKey,
     home: entry.home,
     hidden:
-      (hidePausedBots && entry.paused && !pinned.has(entry.entryKey)) ||
+      (hidePausedBots && entry.paused) ||
       (hideShared && entry.kind === 'bot' && isSharedBotHost(entry.hostId)) ||
       (hidePoppedOut &&
         getWorkspaceMarkerWindowKey(folderWorkspaceKey(entry.home.id), entry.hostId) !== null) ||
@@ -200,15 +196,14 @@ function targetFrom(
   state: AppState,
   statuses: RuntimeStatuses,
   bots: readonly Bot[],
-  groups: readonly BotGroup[],
-  pins = readBotPins()
+  groups: readonly BotGroup[]
 ): SidebarRevealTarget {
   const activeWorkspaceId = getActiveSidebarWorkspaceId(
     state.activeWorkspaceKey,
     state.activeWorktreeId
   )
   const target = resolveSidebarRevealTarget({
-    ...ownerInputs(state, statuses, bots, groups, pins),
+    ...ownerInputs(state, statuses, bots, groups),
     activeView: state.activeView,
     activeWorkspaceId,
     activeHostId: state.activeWorkspaceExecutionHostId ?? null,
@@ -222,8 +217,6 @@ function targetFrom(
 
 /** What "Reveal current" points at right now, for a click or a command. */
 export function readSidebarRevealTarget(): SidebarRevealTarget {
-  // Can come before any list has loaded the saved pins.
-  hydrateBotPins()
   return targetFrom(useAppStore.getState(), readRuntimeStatuses(), readBots(), readBotGroups())
 }
 
@@ -232,7 +225,6 @@ export function readSidebarWorkspaceOwner(
   workspaceId: string,
   hostId: ExecutionHostId | null | undefined
 ): SidebarWorkspaceOwner {
-  hydrateBotPins()
   return resolveSidebarWorkspaceOwner(
     ownerInputs(useAppStore.getState(), readRuntimeStatuses(), readBots(), readBotGroups()),
     workspaceId,
@@ -267,13 +259,12 @@ export function useSidebarRevealUnavailableReason(): SidebarRevealNoneReason | n
     readBotListsVersion,
     readBotListsVersion
   )
-  const pins = useBotPins(true)
   const select = useCallback(
     (state: AppState, statuses: RuntimeStatuses): SidebarRevealNoneReason | null => {
-      const target = targetFrom(state, statuses, bots, groups, pins)
+      const target = targetFrom(state, statuses, bots, groups)
       return target.section === 'none' ? target.reason : null
     },
-    [bots, groups, pins]
+    [bots, groups]
   )
   return useAppStoreWithHostStatuses(select)
 }

@@ -23,7 +23,7 @@ describe('bot reply --file CLI wiring', () => {
     dir = mkdtempSync(join(tmpdir(), 'orca-bot-reply-files-'))
     logs = []
     vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION_ID)
-    vi.stubEnv('ORCAVIP_PANE_KEY', undefined)
+    vi.stubEnv('ORCA_PANE_KEY', undefined)
     vi.stubEnv('ORCA_AGENT_PANE', undefined)
     vi.stubEnv('ORCA_CLI_CWD', undefined)
     vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {

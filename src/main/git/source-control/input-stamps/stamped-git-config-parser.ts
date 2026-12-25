@@ -198,10 +198,7 @@ export function buildStampedGitConfig(
 
 export function isWithinDirectory(filePath: string, directory: string): boolean {
   const relative = path.relative(configFileKey(directory), configFileKey(filePath))
-  return (
-    relative === '' ||
-    (!(relative === '..' || relative.startsWith(`..${path.sep}`)) && !path.isAbsolute(relative))
-  )
+  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative))
 }
 
 export function repoConfigCacheKey(commonDir: string): string {

@@ -27,11 +27,10 @@ import { readBrowserAttachmentFile } from '@/lib/files/drop/browser-attachment-f
 import { callEnvironmentEnvelope } from '../../runtime/client/web-runtime-calls'
 import { resolveEnvironment } from '../../runtime/client/web-runtime-session'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { translate } from '@/i18n/i18n'
 
 const ATTACHMENT_CALL_TIMEOUT_MS = 30_000
-const SERVER_CHANGED = 'The paired OrcaVIP server changed while the request was in progress.'
+const SERVER_CHANGED = 'The paired Orca server changed while the request was in progress.'
 const activeWebUploads = new Map<string, AbortController>()
 const webProgressListeners = new Set<(event: AgentSessionAttachmentUploadProgressEvent) => void>()
 
@@ -294,7 +293,7 @@ export async function uploadBrowserFilesToWebAgentSessionAttachments(
           }
           return () => result.uploaded.push({ sourcePath, path: stored.path, sourceIndex })
         } catch (error) {
-          const reason = errorMessage(error)
+          const reason = error instanceof Error ? error.message : String(error)
           return () => result.failed.push({ sourcePath, reason, sourceIndex })
         }
       }

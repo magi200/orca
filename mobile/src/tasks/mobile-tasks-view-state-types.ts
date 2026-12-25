@@ -63,6 +63,13 @@ export type LinearWorkspace = {
   displayName?: string
 }
 
+export type LinearStatusResponse = {
+  connected?: boolean
+  workspaces?: LinearWorkspace[]
+  selectedWorkspaceId?: string | 'all' | null
+  activeWorkspaceId?: string | null
+}
+
 export type GitHubIssueType = {
   id: string
   name: string

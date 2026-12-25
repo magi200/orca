@@ -8,7 +8,6 @@ import { DialogCancel } from '@/components/ui/dialog-parts'
 import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 async function saveDeletionPreference(
   save: () => Promise<void>,
@@ -84,7 +83,7 @@ export function DeleteWorktreeDialogFooter({
         (error) => {
           toast.error(
             t('workspaceDeletion.preferenceSaveFailed', 'Could not save deletion preference'),
-            { description: errorMessage(error) }
+            { description: error instanceof Error ? error.message : String(error) }
           )
         }
       )

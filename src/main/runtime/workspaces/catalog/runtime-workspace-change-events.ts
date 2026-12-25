@@ -5,21 +5,19 @@ import type { AutomationsChangedPayload } from '../../../../shared/remote-runtim
 import type { WorkspaceCleanupRunFinishedEvent } from '../../../../shared/workspace-cleanup/workspace-cleanup-run'
 import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../../../ipc/worktrees/creation/worktree-base-directory-watcher'
 import { wakeFolderRepoGitUpgradeWatch } from '../../../ipc/worktrees/listing/folder-repo-git-upgrade-wake'
-import { runWorktreeChangeInvalidators } from '../../../workspaces/catalog/worktree-change-invalidators'
+import { runWorktreeChangeInvalidators } from '../../../ipc/worktrees/listing/worktree-change-invalidators'
 import type { WorktreeSortOrderUpdate } from '../../../../shared/worktree/metadata/sort-order-update'
 import type { WorkspaceMetadataSet } from '../../../../shared/worktree/metadata/workspace-metadata-set'
-import { RuntimeClientState } from '../../client/runtime-client-state'
+import { NativeChatLaunchDraftOwner } from '../../agent-session/launch/native-chat-launch-draft-owner'
 
 type CatalogDesktopSink = Pick<
   RuntimeNotifier,
-  | 'reposChanged'
-  | 'worktreesChanged'
-  | 'workspaceMetadataSet'
-  | 'workspaceCleanupRunFinished'
-  | 'codexHistorySizeChanged'
+  'reposChanged' | 'worktreesChanged' | 'workspaceMetadataSet' | 'workspaceCleanupRunFinished'
 >
 
-export abstract class RuntimeWorkspaceChangeEvents extends RuntimeClientState {
+export abstract class RuntimeWorkspaceChangeEvents extends NativeChatLaunchDraftOwner {
+  protected abstract pruneUnregisteredWorktreeScans(): void
+
   notifyWorktreesChanged(
     repoId: string,
     options?: {
@@ -70,7 +68,7 @@ export abstract class RuntimeWorkspaceChangeEvents extends RuntimeClientState {
   }
 
   protected notifyReposChanged(): void {
-    this.repoScans.pruneUnregistered()
+    this.pruneUnregisteredWorktreeScans()
     wakeFolderRepoGitUpgradeWatch()
     const desktop = this.notifier ?? this.catalogDesktopSink
     desktop?.reposChanged()
@@ -95,12 +93,5 @@ export abstract class RuntimeWorkspaceChangeEvents extends RuntimeClientState {
     const desktop = this.notifier ?? this.catalogDesktopSink
     desktop?.workspaceCleanupRunFinished?.(run)
     this.emitClientEvent({ type: 'workspaceCleanupRunFinished', run })
-  }
-
-  /** This host freed Codex history outside a cleanup run; clients showing its size re-read it. */
-  notifyCodexHistorySizeChanged(): void {
-    const desktop = this.notifier ?? this.catalogDesktopSink
-    desktop?.codexHistorySizeChanged?.()
-    this.emitClientEvent({ type: 'codexHistorySizeChanged' })
   }
 }

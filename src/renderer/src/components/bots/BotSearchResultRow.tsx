@@ -33,8 +33,8 @@ import {
   BotAvatarStatusBadge,
   botAvatarBadgeCutout,
   useBotAvatarBadgeSleeping
-} from './avatars/bot-avatar-status-badge'
-import { BotAvatar } from './avatars/BotAvatar'
+} from './bot-avatar-status-badge'
+import { BotAvatar } from './BotAvatar'
 import { BotGroupFaces } from './BotGroupFaces'
 import { BotGroupContextMenuBody, BotRowContextMenuBody } from './BotRowContextMenu'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'

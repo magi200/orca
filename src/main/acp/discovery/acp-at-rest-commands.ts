@@ -137,7 +137,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               signal
             )
             check()
-            // The account picks the spec: agy on a home OrcaVIP owns needs that home's own args.
+            // The account picks the spec: agy on a home Orca owns needs that home's own args.
             const launchSpec = invocation.spec
             const launch = {
               ...invocation,
@@ -246,14 +246,13 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               })
             )
             discovery.answer.then(answer, fail)
-            const outcome = await discovery.completion
-            const close = outcome.result
-            const unproven = close?.tree ? close.tree !== 'exited' : close?.killDelivered === true
-            if ('error' in outcome || close?.root !== 'exited' || unproven) {
+            const evidence = await discovery.completion
+            const close = evidence.result
+            if (evidence.error || close?.root !== 'exited' || close.tree !== 'exited') {
               deps.logger?.warn('ACP command discovery close evidence', {
                 scope: 'acp-command-discovery',
                 result: close,
-                error: outcome.error
+                error: evidence.error
               })
             }
             // Managed root completion ends this disposable owner; tree findings stay diagnostic.

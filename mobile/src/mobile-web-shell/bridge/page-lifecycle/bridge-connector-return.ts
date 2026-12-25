@@ -2,7 +2,7 @@
  * Shell <-> page connector return link protocol:
  * - Page -> shell (`connectorReturnClaim` notify, behind `connectorReturn` grant): whole-state list
  *   of connector sources this document is currently waiting on, so the native app routes an
- *   "Open OrcaVIP" deep link strictly to the originating document that started the trip.
+ *   "Open Orca" deep link strictly to the originating document that started the trip.
  * - Shell -> page (`connectorReturn` frame, gated by `ready.connectorReturnFrames`): one parsed
  *   `orca://<source>/link?t=<token>` forwarded to the claiming document.
  */
@@ -13,7 +13,6 @@ import {
   type ConnectorLinkDeepLink,
   type ConnectorLinkSource
 } from '../../../../../src/shared/connectors/connector-return-link-url'
-import { createListenerSet } from '../../../../../src/shared/collections/listener-set'
 
 export const BRIDGE_CONNECTOR_RETURN_FRAME = 'connectorReturn'
 export const BRIDGE_CONNECTOR_RETURN_CLAIM_NOTIFY = 'connectorReturnClaim'
@@ -35,7 +34,7 @@ export const BRIDGE_CONNECTOR_RETURN_CLAIM_NOTIFY_FIELDS = {
 } as const
 
 const listeners = new Set<(link: ConnectorLinkDeepLink) => void>()
-const waitStartListeners = createListenerSet()
+const waitStartListeners = new Set<() => void>()
 let waitingCheck: (() => boolean) | null = null
 
 /** Page side: runs `listener` each time the shell forwards a connector return link. */
@@ -65,10 +64,15 @@ export function isPageConnectorReturnWaiting(): boolean {
 }
 
 /** Page side: fires when a phone-browser trip starts waiting or redeeming, to withdraw a safe swap hold. */
-export const onPageConnectorReturnWaitStart = waitStartListeners.subscribe
+export function onPageConnectorReturnWaitStart(listener: () => void): () => void {
+  waitStartListeners.add(listener)
+  return () => waitStartListeners.delete(listener)
+}
 
 export function emitPageConnectorReturnWaitStart(): void {
-  waitStartListeners.notify()
+  for (const listener of waitStartListeners) {
+    listener()
+  }
 }
 
 export type PageConnectorReturnClaims = {

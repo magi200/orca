@@ -10,7 +10,7 @@ import {
   TUI_AGENT_DISPLAY_NAMES
 } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { translate } from '@/i18n/i18n'
-import { searchKeywords, uniqueKeywords } from '../search/settings-search-keywords'
+import { translateSearchKeyword, uniqueKeywords } from '../search/settings-search-keywords'
 import { botsSearchKeywords } from '../workspace-cleanup/workspace-cleanup-settings-search'
 
 type StaticKeybindingActionId = Exclude<
@@ -147,7 +147,7 @@ const STATIC_TITLE_COPY = {
   'terminal.focusPreviousPane': () =>
     translate('keybindings.title.terminalFocusPreviousPane', 'Focus previous pane'),
   'terminal.equalizePaneSizes': () =>
-    translate('keybindings.title.terminalEqualizePaneSizes', 'Equalize panes'),
+    translate('keybindings.title.terminalEqualizePaneSizes', 'Equalize pane sizes'),
   'terminal.expandPane': () =>
     translate('keybindings.title.terminalExpandPane', 'Expand / collapse pane'),
   'terminal.setTitle': () => translate('keybindings.title.128cce6e6d', 'Set title…'),
@@ -164,8 +164,9 @@ const STATIC_TITLE_COPY = {
     translate('keybindings.title.terminalCopySessionId', 'Copy Session ID'),
   'terminal.closePane': () => translate('keybindings.title.terminalClosePane', 'Close active pane'),
   'terminal.splitRight': () =>
-    translate('keybindings.title.terminalSplitRight', 'Split pane right'),
-  'terminal.splitDown': () => translate('keybindings.title.terminalSplitDown', 'Split pane down'),
+    translate('keybindings.title.terminalSplitRight', 'Split terminal right'),
+  'terminal.splitDown': () =>
+    translate('keybindings.title.terminalSplitDown', 'Split terminal down'),
   'terminal.switchInputSource': () =>
     translate(
       'keybindings.title.terminalSwitchInputSource',
@@ -206,14 +207,18 @@ const FORMER_TITLE_KEYWORDS_BY_ID = new Map<string, () => string[]>([
   [
     'worktree.palette',
     () =>
-      searchKeywords([['keybindings.searchKeyword.worktreePaletteFormerTitle', 'Switch worktree']])
+      translateSearchKeyword(
+        'keybindings.searchKeyword.worktreePaletteFormerTitle',
+        'Switch worktree'
+      )
   ],
   [
     'tab.openQuickCommandsMenu',
     () =>
-      searchKeywords([
-        ['keybindings.searchKeyword.quickCommandsMenuFormerTitle', 'Toggle Quick Commands menu']
-      ])
+      translateSearchKeyword(
+        'keybindings.searchKeyword.quickCommandsMenuFormerTitle',
+        'Toggle Quick Commands menu'
+      )
   ]
 ])
 

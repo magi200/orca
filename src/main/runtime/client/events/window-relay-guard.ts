@@ -62,7 +62,6 @@ export const WINDOW_RELAY_TABLE: { [M in NotifierMethod]-?: WindowRelayRow<M> } 
   mcpServersChanged: 'host',
   accountSelectedElsewhere: 'host',
   workspaceCleanupRunFinished: 'host',
-  codexHistorySizeChanged: 'host',
   restartOffersChanged: 'host',
   sleepingMailChanged: 'host',
   // The owner's Agents-list read marks, across workspaces; a teammate writes none (teammate-rules.ts).
@@ -73,7 +72,6 @@ export const WINDOW_RELAY_TABLE: { [M in NotifierMethod]-?: WindowRelayRow<M> } 
   publishAgentLaunchTab: act((request) => ({ worktreeId: request.worktreeId }), true),
   agentLaunchPaneVerdict: notice((event) => ({ worktreeId: event.worktreeId })),
   agentHookNotice: notice((ptyId) => ({ ptyId })),
-  agentHeldForUnsentText: notice((ptyId) => ({ ptyId })),
   rememberLaunchRecipe: notice((_recipe, worktreeId) => ({ worktreeId })),
   resolveLegacyWorkerTerminalRecovery: notice((_paneKey, _resolution, ptyId) => ({ ptyId })),
   splitTerminal: act((_tabId, _paneRuntimeId, opts) => ({ worktreeId: opts.worktreeId })),

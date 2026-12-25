@@ -1,14 +1,12 @@
-import { hasPersistedStructuredAgentSessionStore as hasPersistedStructuredAgentSessionStoreOnDisk } from '../../agent-session/records/agent-session-record-store-slot'
-import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
-import { OrcaRuntimeWithGetWorktreePs } from '../../workspaces/process-listing/workspace-process-listing'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { resolveStructuredAgentSessionForkIntent } from '../../../native-chat/agent-session-wire/acquisition/structured-agent-session-fork-intent'
 import {
   captureStructuredAgentCliSource,
   structuredAgentCliSourceFromEvidence
 } from '../../../native-chat/conversation-adoption/structured-agent-cli-source'
+import type { OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce as RestoreStructuredAgentSessionTabsOnceMethods } from './structured-session-tab-restoration'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { StructuredSessionResumeCheck } from './structured-session-resume-check'
+import { OrcaRuntimeWithStructuredResumeFolderCheck } from './structured-session-resume-folder-check'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   resolveCommittedStructuredAgentSessionAdoptionIntent,
@@ -21,13 +19,12 @@ import type { AgentSessionAttachParams } from '../../../native-chat/agent-sessio
 import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session/launch/structured-agent-launch-support'
 import { structuredAgentCreateSupportAt } from '../../agent-session/launch/structured-agent-create-support-at'
 import type { StructuredAgentCreateSupportOptions } from '../../agent-session/launch/structured-agent-create-support-at'
-import {
-  requireRegisteredStructuredAgent,
-  structuredAgentRuntimeMetadata
-} from '../../agent-session/installation/structured-agent-runtime-metadata'
+import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import { structuredLaunchSeedOptions } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import { hasPersistedStructuredAgentSessionStore as hasPersistedStructuredAgentSessionStoreOnDisk } from '../../agent-session/records/agent-session-record-store-slot'
 import { ensureStructuredAgentSessionHostUnlessRefused } from '../../agent-session/installation/structured-agent-session-host-refusal'
 import { ensureStructuredAgentSessionHostAfterStartupOpen } from '../../agent-session/installation/structured-agent-session-runtime'
+import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { isFloatingWorkspaceSelector } from '../../../../shared/workspace/identity/floating-workspace-worktree'
 import { folderIdOfSelector } from '../../../../shared/workspace/identity/workspace-scope'
 import {
@@ -37,18 +34,14 @@ import {
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 
-export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport extends OrcaRuntimeWithGetWorktreePs {
-  protected abstract restoreStructuredAgentSessionTabsOnce(): Promise<void>
-
-  readonly structuredResumeCheck = new StructuredSessionResumeCheck({
-    requireStore: () => this.requireStore(),
-    prepareHostAgentLaunch: (agent) => this.accounts.prepareHostAgentLaunch(agent),
-    resolveWorkspacePath: async (selector) =>
-      (await this.resolveRuntimeFileTarget(selector)).worktree.path,
-    getLaunchEnv: (...args) => this.structuredAgentLaunchEnv(...args),
-    resolveLocation: (...args) => this.structuredSessionLocations.resolve(...args),
-    getAccountHomeResolver: (...args) => this.structuredAccountHomes.resolverFor(...args)
-  })
+export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport extends OrcaRuntimeWithStructuredResumeFolderCheck {
+  protected abstract restoreStructuredAgentSessionTabsOnce(
+    ...args: Parameters<
+      RestoreStructuredAgentSessionTabsOnceMethods['restoreStructuredAgentSessionTabsOnce']
+    >
+  ): ReturnType<
+    RestoreStructuredAgentSessionTabsOnceMethods['restoreStructuredAgentSessionTabsOnce']
+  >
 
   /** A workspace, or a repo a workspace is about to be created in, which runs where the repo does. */
   async getStructuredAgentSessionCreateSupport(
@@ -60,7 +53,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
     const at = { ...options, agent, runtime: this, accountHome }
     if (typeof place === 'string') {
       const target = () => this.resolveRuntimeFileTarget(place)
-      const location = await this.structuredSessionLocations.resolve(place)
+      const location = await this.resolveStructuredAgentSessionLocation(place)
       return structuredAgentCreateSupportAt({
         ...at,
         location,
@@ -68,8 +61,19 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
       })
     }
     const repo = await this.resolveRepoSelector(place.repo)
-    const location = this.structuredSessionLocations.ofRepo(repo)
+    const location = this.structuredAgentSessionLocationForRepo(repo)
     return structuredAgentCreateSupportAt({ ...at, location, workspacePath: async () => repo.path })
+  }
+
+  /** Use this runtime's registered definition to pin account home; reads/create must not install the host just to inspect it. */
+  protected requireRegisteredStructuredAgent(agent: StructuredAgentId) {
+    const definition = structuredAgentRuntimeMetadata(agent)?.definition
+    if (!definition) {
+      throw agentSessionRefusalError('structured_agent_session_unsupported', {
+        reason: 'hostUnsupported'
+      })
+    }
+    return definition
   }
 
   /** Share new-chat selection between create and createSupport so client pickers show what create will run. */
@@ -94,7 +98,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
         })
       } catch (ownerConflict) {
         // Refuse transfer from a live terminal or the chat's first send starts a second writer.
-        await this.cliWriterGuard.assertResumeWritersExited(input.agent, input.resumeFrom)
+        await this.assertStructuredResumeTerminalWritersExited(input.agent, input.resumeFrom)
         throw ownerConflict
       }
     }
@@ -123,11 +127,11 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
           ...input,
           forkFrom: input.forkFrom,
           host: getStructuredAgentSessionHost(),
-          location: await this.structuredSessionLocations.resolve(input.worktree)
+          location: await this.resolveStructuredAgentSessionLocation(input.worktree)
         })
       : await this.resolveStructuredAgentSessionIntent(
           { ...input, structuredAgentCliSourceEvidence },
-          this.structuredAccountHomes.resolverFor(
+          this.structuredAgentAccountHomeResolver(
             input.agent,
             input.worktree,
             'launch',
@@ -176,8 +180,8 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
       input.agent,
       input.seedSource ?? 'configured'
     )
-    const location = await this.structuredSessionLocations.resolve(input.worktree)
-    const definition = requireRegisteredStructuredAgent(input.agent)
+    const location = await this.resolveStructuredAgentSessionLocation(input.worktree)
+    const definition = this.requireRegisteredStructuredAgent(input.agent)
     const host = getStructuredAgentSessionHost()
     const committedReplay = resolveCommittedStructuredAgentSessionAdoptionIntent({
       host,
@@ -190,7 +194,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
     }
     const resumeFrom = input.resumeFrom
     if (resumeFrom) {
-      await this.cliWriterGuard.assertResumeWritersExited(input.agent, resumeFrom)
+      await this.assertStructuredResumeTerminalWritersExited(input.agent, resumeFrom)
     }
     const workspaceCwd = resumeFrom
       ? (await this.resolveRuntimeFileTarget(input.worktree)).worktree.path
@@ -215,7 +219,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
             prepareCodexResume: this.prepareAiVaultSessionResumeFn ?? undefined,
             selectedAccountHome,
             launchEnv: await resolveHostStructuredAgentLaunchEnvironment(input.agent, settings),
-            workspaceCwd
+            workspaceCwd: workspaceCwd
           })
         : null
     return {

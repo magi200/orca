@@ -309,3 +309,5 @@ export function useMobileAgentHistoryState(params: MobileAgentHistoryStateParams
     retry
   }
 }
+
+export type MobileAgentHistoryState = ReturnType<typeof useMobileAgentHistoryState>

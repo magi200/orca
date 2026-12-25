@@ -12,9 +12,9 @@ import {
   parkServeSupervisorsForInstall,
   serveInstallRefusalMessage
 } from '../lifecycle/serve-supervisor-install-park'
-import { UpdaterInstallSupport } from '../lifecycle/updater-install-support'
+import { UpdaterPackageRecovery } from '../linux-package/updater-package-recovery'
 
-export abstract class UpdaterMacInstallPreflight extends UpdaterInstallSupport {
+export abstract class UpdaterMacInstallPreflight extends UpdaterPackageRecovery {
   protected async preflightMacInstall(pendingVersion: string): Promise<boolean> {
     if (process.platform !== 'darwin') {
       return true

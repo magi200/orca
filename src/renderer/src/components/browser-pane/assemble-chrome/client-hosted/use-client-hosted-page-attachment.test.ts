@@ -59,6 +59,7 @@ beforeEach(() => {
         }
         return {
           webview: document.createElement('webview'),
+          nextMetadataRevision: () => 1,
           detach: () => {}
         }
       },

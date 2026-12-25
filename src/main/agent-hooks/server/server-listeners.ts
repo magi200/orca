@@ -17,7 +17,6 @@ import type {
 import { toAgentStatusIpcPayload } from './server-status-identity'
 import { combinedAgentStatusEntries } from './combined-agent-status-entries'
 import { PaneTimers } from './program-status/pane-timers'
-import { ProviderSessionStatusRows } from './provider-session-status-rows'
 import { ProgramStatusFacetStore } from './program-status/facet-store'
 import { AgentHookServerAgentIdentities } from './server-agent-identities'
 import { publishedOrcaSessionId } from '../identity/pane-agent-identities'
@@ -34,10 +33,6 @@ export abstract class AgentHookServerListeners extends AgentHookServerAgentIdent
   protected readonly hookSilenceRechecks = new PaneTimers()
   /** Coalesce facet-only ticks that arrive at PTY chunk rate. */
   protected readonly programStatusFacetRepublishes = new PaneTimers()
-  protected readonly providerSessionStatusRows = new ProviderSessionStatusRows({
-    snapshot: () => this.getStatusSnapshot(),
-    snapshotForPane: (paneKey) => this.getStatusSnapshotForPane(paneKey)
-  })
 
   setStartupPromptClaimListener(
     listener: (body: unknown) => boolean | 'pending',
@@ -69,7 +64,7 @@ export abstract class AgentHookServerListeners extends AgentHookServerAgentIdent
 
   protected override resetCanonicalStatus(): void {
     super.resetCanonicalStatus()
-    this.providerSessionStatusRows.invalidate()
+    this.statusQueryIndex = null
     this.agentIdentities.dropCanonical()
     this.providerRowsByTab = null
   }
@@ -241,6 +236,11 @@ export abstract class AgentHookServerListeners extends AgentHookServerAgentIdent
         ? this.combinedStatusEntries(paneKey)
         : [paneKey, handlePaneKey].flatMap((key) => this.combinedStatusEntries(key))
     return entries.length === 0 ? [] : entries.map(toAgentStatusIpcPayload)
+  }
+
+  getPublicStatusSnapshotForPane(paneKey: string, terminalHandle?: string | null) {
+    const rows = this.getStatusRowsForPaneOrHandle(paneKey, terminalHandle)
+    return rows.length === 0 ? rows : rows.filter((row) => row.providerSessionOnly !== true)
   }
 
   getStatusSnapshotForPane(paneKey: string): AgentStatusIpcPayload[] {

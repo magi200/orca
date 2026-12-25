@@ -21,7 +21,6 @@ import { tunneledOrcadPairingCode } from './orcad-tunneled-pairing'
 import { OrcadManagedPairingRepairFailedError } from './orcad-managed-pairing-repair-failure'
 import { quotePosixShellUnlessPlain } from '../../../shared/shell/launch/shell-argument-quoting'
 import { RUNTIME_SERVER_REPLACED_STATUS_CODE } from '../../../shared/remote-runtime/host-status/runtime-host-status'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 /** Unreachable proves no identity; unpaired is a refusal sealed by the pinned server key. */
 export type OrcadTunnelIdentity =
@@ -56,8 +55,8 @@ export class OrcadManagedIdentityError extends Error {
   ): OrcadManagedIdentityError {
     return new OrcadManagedIdentityError(
       'foreign-port',
-      `the server on remote port ${remotePort} is not this host’s OrcaVIP server ` +
-        '(another OrcaVIP may be using that port)',
+      `the server on remote port ${remotePort} is not this host’s Orca server ` +
+        '(another Orca may be using that port)',
       detail,
       sealed
     )
@@ -73,10 +72,10 @@ export class OrcadManagedIdentityError extends Error {
     const selector = quotePosixShellUnlessPlain(environment.id)
     return new OrcadManagedIdentityError(
       'replaced-server',
-      `${environmentName} is not the OrcaVIP server this desktop paired with (OrcaVIP now connects ` +
+      `${environmentName} is not the Orca server this desktop paired with (Orca now connects ` +
         'to the host as a different SSH user, or the server was reinstalled), so reconnecting ' +
         `won’t restore access. To pair with the host’s current server, open the ⋯ menu on ` +
-        `${environmentName} in Settings › Remote OrcaVIP Servers and choose Forget… (or run ` +
+        `${environmentName} in Settings › Remote Orca Servers and choose Forget… (or run ` +
         `\`orca environment forget --environment ${selector} --yes\`), then click ` +
         'Connect on the SSH host',
       detail
@@ -114,7 +113,7 @@ export class OrcadManagedIdentityError extends Error {
 
 function wslHostServerExplanation(distro: string): string {
   return (
-    `the OrcaVIP server in ${distro} is not the one this desktop paired with (it was ` +
+    `the Orca server in ${distro} is not the one this desktop paired with (it was ` +
     'reinstalled or its identity was reset), so reconnecting won’t restore access. Remove ' +
     'the WSL host and add it again'
   )
@@ -139,7 +138,7 @@ export class OrcadManagedPairingRejectedError extends Error {
   readonly code = ORCAD_PAIRING_REJECTED_CODE
   constructor(detail: string) {
     super(
-      `${ORCAD_PAIRING_REJECTED_CODE}: this host’s OrcaVIP server no longer accepts ` +
+      `${ORCAD_PAIRING_REJECTED_CODE}: this host’s Orca server no longer accepts ` +
         `this desktop's pairing (its saved devices were reset, or this desktop was removed ` +
         `there), so reconnecting alone won't restore access: ${detail}`
     )
@@ -160,7 +159,7 @@ export function orcadIdentityRefusal(
 const FOREIGN_CLOSE_CODES = new Set([4001, 4003])
 
 export function classifyOrcadTunnelIdentityFailure(error: unknown): OrcadTunnelIdentity {
-  const detail = errorMessage(error)
+  const detail = error instanceof Error ? error.message : String(error)
   // Only sealed access-grant refusals prove the pinned server answered.
   if (
     error instanceof RemoteRuntimeClientError &&
@@ -220,7 +219,7 @@ export function deployedOrcadTunnelChecks(
         ? verifyOrcadPairingIdentity(pairedRuntimeConnectionFromOffer(pairing), {
             runtimeId: readiness.runtimeId || null
           })
-        : { verdict: 'foreign', detail: 'This host’s OrcaVIP server published an invalid pairing.' }
+        : { verdict: 'foreign', detail: 'This host’s Orca server published an invalid pairing.' }
     }
   }
 }

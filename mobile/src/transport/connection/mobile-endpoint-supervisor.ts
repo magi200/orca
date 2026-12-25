@@ -65,10 +65,7 @@ export class MobileEndpointSupervisor {
     this.logRelay = createRelayRecoveryLog(dependencies.now, dependencies.onLog)
     this.relayReconnect = new RelayReconnectController(
       dependencies,
-      (retry) =>
-        retry && this.operationOwner === 'none' && this.directGrace.retryRace(retry)
-          ? this.recoverRelay(true, true)
-          : this.recoverRelay(),
+      this.recoverRelay.bind(this),
       () =>
         this.logRelay('retry paused until a screen opens this host, app resume, or network change')
     )
@@ -96,9 +93,12 @@ export class MobileEndpointSupervisor {
       this.relayRotationPending = true
       void this.recoverRelay(true)
     })
-    this.directGrace = new MobileRelayDirectGraceTimer(dependencies, shared, hostId, () => {
-      void this.recoverRelay(true, true)
-    })
+    this.directGrace = new MobileRelayDirectGraceTimer(
+      dependencies,
+      shared,
+      hostId,
+      () => void this.recoverRelay(true, true)
+    )
     this.sessionEstablisher = createSupervisorSessionEstablisher({
       ...shared,
       hostId,

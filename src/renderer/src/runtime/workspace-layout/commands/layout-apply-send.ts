@@ -121,7 +121,7 @@ export type WindowLayoutCommand =
       preview?: true
       /** Editor tabs holding an unsaved draft: a preview among them is not replaced. */
       dirtyTabIds?: string[]
-      /** Absent from a switch-on open: main stamps the tab's time. */
+      /** Absent from a switch-on open: main stamps the tab's time (ledger L186). */
       createdAt?: number
       split?: NewGroupSplit
     }
@@ -178,7 +178,7 @@ export type WindowLayoutCommand =
       recordOnly?: true
     }
   /** Main starts the pane if its terminal is not live; the window then attaches. */
-  | { type: 'startPane'; tabId: string; paneKey: string; automatic?: true }
+  | { type: 'startPane'; tabId: string; paneKey: string }
   /** Main stops the pane's terminal and starts it again; the window then attaches. */
   | { type: 'restartPane'; tabId: string; paneKey: string; launchAgent?: TuiAgent }
   | { type: 'wake'; tabId: string; paneKeys: [string] }
@@ -194,8 +194,6 @@ export type LayoutApplyHandlers = {
   apply: (result: LayoutCommandResult, origin: LayoutApplyOrigin) => void
   asToday: () => void
   refused?: (code: WindowRefusalCode) => void
-  /** A sleeping recipe VM refused the command unsent: `done(true)` sends it again, `done(false)` is `call_failed`. */
-  awaitVm?: (environmentId: string, done: (up: boolean) => void) => void
   /** Main replied over RPC; its matching frame may still be awaited. */
   replied?: () => void
   /** The window already drew the change: frames keep its tabs as drawn until the answer is in. */
@@ -259,25 +257,27 @@ export function sendLayoutApply(
       release()
     }
   }
+  const onReplied = handlers.replied
+    ? () => {
+        replied()
+        handlers.replied?.()
+      }
+    : replied
   callLayoutApply(
     target,
     worktreeId,
     server?.command ?? translateLocalGroupRatios(worktreeId, command),
     answer,
-    () => {
-      replied()
-      handlers.replied?.()
-    },
+    onReplied,
     server ? undefined : handlers.call,
-    server?.route.environmentId,
-    handlers.awaitVm
+    server?.route.environmentId
   )
   return true
 }
 
 /**
  * Sends one intent to a paired server's main, never this window's: a workspace's editor tabs
- * handed over before that server's frames draw it.
+ * handed over before that server's frames draw it (H5d).
  */
 export function sendToServerMain(
   environmentId: string,

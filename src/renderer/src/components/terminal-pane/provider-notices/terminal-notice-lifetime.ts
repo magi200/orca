@@ -6,7 +6,6 @@ export type TerminalNoticeStart = {
 }
 export type TerminalNoticeLifetime = {
   readonly ptyId: string
-  readonly reattached: boolean
   incarnationId?: string
   retired: boolean
   readonly dismissed: Set<TerminalNotice>
@@ -27,7 +26,7 @@ export function isTerminalNoticeLifetimeCurrent(lifetime: TerminalNoticeLifetime
 /** Only the current successful fresh/reattach owner may admit a process. */
 export function admitTerminalNoticeLifetime(
   ptyId: string,
-  options: { incarnationId?: string; fresh?: boolean; reattached?: boolean } = {}
+  options: { incarnationId?: string; fresh?: boolean } = {}
 ): TerminalNoticeLifetime {
   const current = lifetimes.get(ptyId)
   if (
@@ -45,7 +44,6 @@ export function admitTerminalNoticeLifetime(
   }
   const lifetime: TerminalNoticeLifetime = {
     ptyId,
-    reattached: options.reattached ?? (!options.fresh && !options.incarnationId),
     ...(options.incarnationId ? { incarnationId: options.incarnationId } : {}),
     retired: false,
     dismissed: new Set()

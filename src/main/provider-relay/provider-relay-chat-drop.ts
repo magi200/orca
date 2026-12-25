@@ -38,15 +38,16 @@ export async function stopListedDedicatedProviderRelay(chatKey: string): Promise
   } catch {
     closeFailed = true
   }
-  // Require explicit affirmative tree-close proof; older daemons returning `{}` fail closed.
-  if (
-    !closeFailed &&
-    (typeof closeResult !== 'object' ||
+  if (!closeFailed) {
+    // Require explicit affirmative tree-close proof; older daemons returning `{}` fail closed.
+    if (
+      typeof closeResult !== 'object' ||
       closeResult === null ||
       !('closed' in closeResult) ||
-      closeResult.closed !== true)
-  ) {
-    return false
+      closeResult.closed !== true
+    ) {
+      return false
+    }
   }
   const remaining = await relay.channel.list(undefined, [relay.info.relayId]).catch(() => null)
   if (!remaining) {

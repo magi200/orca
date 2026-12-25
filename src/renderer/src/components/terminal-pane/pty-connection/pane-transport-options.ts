@@ -2,6 +2,7 @@ import { measurePtyCellSize } from './geometry/pty-cell-size'
 import { useAppStore } from '@/store'
 import { resolveWindowsShellOverride } from '@/lib/pane-manager/terminal-protocol/windows-pty-compatibility'
 import { notifyTerminalTypingDiscardedBeforeBind } from '../input/terminal-input-not-sent-notice'
+import { terminalShowsReplayedHistory } from '../snapshots/replayed-history-terminals'
 import { isWebTerminalSurfaceTabId } from '../../../../../shared/workspace-layout/terminal-surface-id'
 import { mirroredPaneResumeHint } from './startup/mirrored-pane-resume-hint'
 import { shouldRetainDisposedPaneSpawn } from './spawn/disposed-spawn-retention'
@@ -11,26 +12,19 @@ import { requestTerminalPaneRecovery } from '../render-health/recovery/terminal-
 import type { IpcPtyTransportOptions } from '../pty-transport/pty-transport-types'
 import { commandSessionOptions } from '@/lib/agent-session/launch/startup/command-session-options'
 import type { ConnectPanePtySession } from './connect-pane-pty-session'
-import type { PtyPaneStartup } from './startup/pty-pane-startup'
-import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
-import type { PaneSessionBase, PaneTerminalEvents } from './pane-session-field-groups'
-import type { PaneTransportBootstrap } from './host-ownership/pane-transport-bootstrap'
 
 /** A split waiting on its inherited cwd, or remounted with handed-off keys; it holds keys as before. */
-export function isDeferredSplitInputHold(session: Pick<ConnectPanePtySession, 'deps'>): boolean {
+export function isDeferredSplitInputHold(session: ConnectPanePtySession): boolean {
   return Boolean(session.deps.cwdPromise || session.deps.preconnectInput?.length)
 }
 
-export type PaneHasStartupWorkSession = PaneSessionBase &
-  Pick<ConnectPanePtySession, 'runtimeEnvironmentId' | 'paneStartup' | 'getSleepingRecordForPane'>
-
 /** Startup command, agent resume, or main-owned launch that runs after PTY binding. */
-export function paneHasStartupWork(session: PaneHasStartupWorkSession): boolean {
+export function paneHasStartupWork(session: ConnectPanePtySession): boolean {
   return paneHasKnownStartupWork(session) || mainStartsPane(session)
 }
 
 /** Spawn env alone is not post-bind work; a plain paired terminal types as a plain shell does (#39852). */
-function startupPlansPostBindWork(startup: PtyPaneStartup): boolean {
+function startupPlansPostBindWork(startup: ConnectPanePtySession['paneStartup']): boolean {
   return Boolean(
     startup &&
     (startup.command !== undefined ||
@@ -42,9 +36,7 @@ function startupPlansPostBindWork(startup: PtyPaneStartup): boolean {
   )
 }
 
-function paneHasKnownStartupWork(
-  session: Pick<ConnectPanePtySession, 'paneStartup' | 'getSleepingRecordForPane' | 'cacheKey'>
-): boolean {
+function paneHasKnownStartupWork(session: ConnectPanePtySession): boolean {
   const state = useAppStore.getState()
   return Boolean(
     startupPlansPostBindWork(session.paneStartup) ||
@@ -56,22 +48,20 @@ function paneHasKnownStartupWork(
 /** Hold pre-bind keys only for plain/deferred shells. Flushing ahead of startup work could run a prompt
  * as a shell command or corrupt the launch; agent panes retain a draft (agent-pre-ready-typed-draft.ts).
  * Why not mainStartsPane: main sends its startup work at spawn, before this pane attaches, so held keys follow it. */
-function holdsInputUntilConnect(
-  session: Pick<ConnectPanePtySession, 'paneStartup' | 'getSleepingRecordForPane' | 'cacheKey'>
-): boolean {
+function holdsInputUntilConnect(session: ConnectPanePtySession): boolean {
   return !paneHasKnownStartupWork(session)
 }
 
 /**
- * Whether the pane may show an old terminal: it mirrors a host's tab. Before its first connect, also:
- * its leaf names a terminal or it shows output. Those are not re-read at bind, where the fresh create
- * causes both.
+ * Whether the pane may show an old terminal: it mirrors a host's tab, or saved history was replayed
+ * into it (a cleared binding can still replay). Before its first connect, also: its leaf names a
+ * terminal or it shows output. Those are not re-read at bind, where the fresh create causes both.
  */
-function paneMayShowOldTerminal(
-  session: PaneSessionBase & Pick<ConnectPanePtySession, 'restoredPtyIdForTransport'>,
-  atBind: boolean
-): boolean {
-  if (isWebTerminalSurfaceTabId(session.deps.tabId)) {
+function paneMayShowOldTerminal(session: ConnectPanePtySession, atBind: boolean): boolean {
+  if (
+    isWebTerminalSurfaceTabId(session.deps.tabId) ||
+    terminalShowsReplayedHistory(session.pane.terminal)
+  ) {
     return true
   }
   if (atBind) {
@@ -85,7 +75,7 @@ function paneMayShowOldTerminal(
   )
 }
 
-function terminalShowsOutput(terminal: ManagedPane['terminal']): boolean {
+function terminalShowsOutput(terminal: ConnectPanePtySession['pane']['terminal']): boolean {
   const buffer = terminal.buffer?.active
   if (!buffer) {
     return false
@@ -101,32 +91,7 @@ function terminalShowsOutput(terminal: ManagedPane['terminal']): boolean {
   return false
 }
 
-export type PaneTransportOptionsSession = PaneTerminalEvents &
-  PaneHasStartupWorkSession &
-  PaneTransportBootstrap &
-  Pick<
-    ConnectPanePtySession,
-    | 'shellOverride'
-    | 'noteTerminalInputForPty'
-    | 'worktreeConnectionId'
-    | 'executionHostId'
-    | 'interruptedLine'
-    | 'paneEnv'
-    | 'shouldDeliverStartupViaTerminalPaste'
-    | 'projectRuntime'
-    | 'launchToken'
-    | 'onExit'
-    | 'onPtySpawn'
-    | 'onPtyRebind'
-    | 'terminalRecoveryGeneration'
-    | 'terminalRecoveryInstance'
-    | 'mainSideEffectAuthority'
-    | 'restoredPtyIdForTransport'
-  >
-
-export function buildPaneTransportOptions(
-  session: PaneTransportOptionsSession
-): IpcPtyTransportOptions {
+export function buildPaneTransportOptions(session: ConnectPanePtySession): IpcPtyTransportOptions {
   const holdsInput = holdsInputUntilConnect(session)
   const isWindows = typeof navigator !== 'undefined' && navigator.userAgent.includes('Windows')
   const localEffectiveShell = isWindows

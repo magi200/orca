@@ -3,6 +3,9 @@ import {
   AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-runtime-capabilities'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
+import { getDecorativeAgentTitleSignature } from '../../../../../../shared/agent-status/title/agent-decorative-title-signature'
+import { parsePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
+import { findRegisteredTerminalTab } from '@/runtime/hosted-terminals/mounted-surfaces/mounted-terminal-tab-registry'
 import {
   isAiVaultTitleAgent,
   sameAiVaultSessionTitle
@@ -19,7 +22,6 @@ import {
 import { getTerminalTabOwnerWorktreeIds } from '@/store/terminals/ownership/terminal-tab-owner-index'
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
 import type { AiVaultTitleRequest } from './ai-vault-tab-title-requests'
-import { owningPaneId, titleKey } from './ai-vault-owning-pane-title'
 import { collectAgentPaneConversations } from '../../identity/pane-agent-conversations'
 
 export function aiVaultTitleRequestKey(request: AiVaultTitleRequest): string {
@@ -214,6 +216,11 @@ export function titleRefreshInterval(
   return missing || supportsSessionTitleRefresh(statuses, request) ? 20_000 : 5 * 60_000
 }
 
+function titleKey(title: string): string {
+  const folded = title.replace('[ . ] Action Required', '[ ! ] Action Required')
+  return getDecorativeAgentTitleSignature(folded) ?? folded
+}
+
 function changedPaneTitleTabIds(state: AppState, previous: AppState): Iterable<string> {
   const current = state.runtimePaneTitlesByTabId ?? {}
   const prior = previous.runtimePaneTitlesByTabId ?? {}
@@ -238,8 +245,11 @@ function owningPaneTitleChanged(
   worktreeId: string,
   request: AiVaultTitleRequest
 ): boolean {
-  const paneId = owningPaneId(tabId, worktreeId, request)
-  if (paneId === null) {
+  const leafId = parsePaneKey(request.paneKey)?.leafId
+  const paneId = leafId
+    ? findRegisteredTerminalTab(tabId, worktreeId)?.tab.getManager()?.getNumericIdForLeaf(leafId)
+    : null
+  if (paneId === null || paneId === undefined) {
     return false
   }
   const current = state.runtimePaneTitlesByTabId?.[tabId]?.[paneId] ?? ''

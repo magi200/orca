@@ -1,7 +1,6 @@
 import React from 'react'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { AgentMarkIcon } from '../activity/AgentMarkIcon'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
 import type { SlotAgentLine } from '../slots/worktree-card-slot-agent-signals'
@@ -35,25 +34,21 @@ export function lineAgent(lines: readonly SlotAgentLine[]): SlotAgentLine | null
   return best
 }
 
-/** Which agent a one-line card runs. With none known the space stays while a sibling's logo needs it. */
+/** Which agent a one-line card runs. With none known the space stays, so names line up. */
 export function WorktreeCardLineAgent({
   card,
   status
 }: {
   card: WorktreeCardController
   status: TitleStatus
-}): React.JSX.Element | null {
-  const shown = useAppStoreKey('botSidebarView', (view) => view.workerDisplay.agentIcon)
-  if (!shown) {
-    return null
-  }
+}): React.JSX.Element {
   const line = lineAgent(status.slotAgentSignals.lines)
   const agentType = line?.agent.agentType ?? card.worktree.createdWithAgent
   const label = agentType && formatAgentTypeLabel(agentType)
   return (
     <span
       {...(label ? { role: 'img', 'aria-label': label, title: label } : { 'aria-hidden': true })}
-      data-worktree-card-line-agent={agentType ? 'logo' : ''}
+      data-worktree-card-line-agent=""
       className="inline-flex size-3.5 shrink-0 items-center justify-center"
     >
       {agentType ? (

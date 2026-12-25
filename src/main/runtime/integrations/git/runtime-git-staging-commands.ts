@@ -15,7 +15,7 @@ export class RuntimeGitStagingCommands {
 
   async stageRuntimeGitPath(worktreeSelector: string, filePath: string): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePath = normalizeRuntimeGitRelativePath(filePath, target)
+    const relativePath = normalizeRuntimeGitRelativePath(filePath)
     await requireRuntimeGitProvider(target).stageFile(target.worktree.path, relativePath)
     return { ok: true }
   }
@@ -26,7 +26,7 @@ export class RuntimeGitStagingCommands {
     resolution: ConflictResolution
   ): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePath = normalizeRuntimeGitRelativePath(filePath, target)
+    const relativePath = normalizeRuntimeGitRelativePath(filePath)
     await requireRuntimeGitProvider(target).resolveConflict(
       target.worktree.path,
       relativePath,
@@ -37,7 +37,7 @@ export class RuntimeGitStagingCommands {
 
   async unstageRuntimeGitPath(worktreeSelector: string, filePath: string): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePath = normalizeRuntimeGitRelativePath(filePath, target)
+    const relativePath = normalizeRuntimeGitRelativePath(filePath)
     await requireRuntimeGitProvider(target).unstageFile(target.worktree.path, relativePath)
     return { ok: true }
   }
@@ -48,7 +48,7 @@ export class RuntimeGitStagingCommands {
     scope?: GitStageWorktreeScope
   ): Promise<{ ok: true } & Partial<GitStageWorktreeScopeReceipt>> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path, target))
+    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path))
     // Why: every provider throws when its host did not run the scoped stage, so success is a receipt.
     await requireRuntimeGitProvider(target).bulkStageFiles(
       target.worktree.path,
@@ -63,7 +63,7 @@ export class RuntimeGitStagingCommands {
     filePaths: string[]
   ): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path, target))
+    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path))
     await requireRuntimeGitProvider(target).bulkUnstageFiles(target.worktree.path, relativePaths)
     return { ok: true }
   }
@@ -76,13 +76,11 @@ export class RuntimeGitStagingCommands {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
     const provider = requireRuntimeGitProvider(target)
     if (stagedPaths) {
-      const relativeStagedPaths = stagedPaths.map((path) =>
-        normalizeRuntimeGitRelativePath(path, target)
-      )
+      const relativeStagedPaths = stagedPaths.map((path) => normalizeRuntimeGitRelativePath(path))
       const result = await provider.discardStagedChanges(target.worktree.path, relativeStagedPaths)
       return { ok: true, discardedStaged: true, ...result }
     }
-    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path, target))
+    const relativePaths = filePaths.map((path) => normalizeRuntimeGitRelativePath(path))
     const { refused } = await provider.bulkDiscardChanges(target.worktree.path, relativePaths)
     return {
       ok: true,
@@ -95,7 +93,7 @@ export class RuntimeGitStagingCommands {
 
   async discardRuntimeGitPath(worktreeSelector: string, filePath: string): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const relativePath = normalizeRuntimeGitRelativePath(filePath, target)
+    const relativePath = normalizeRuntimeGitRelativePath(filePath)
     await requireRuntimeGitProvider(target).discardChanges(target.worktree.path, relativePath)
     return { ok: true }
   }

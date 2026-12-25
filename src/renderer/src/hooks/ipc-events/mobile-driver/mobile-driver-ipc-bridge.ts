@@ -140,12 +140,13 @@ export function registerMobileDriverIpcBridge(
   unsubs.push(
     window.api.runtime.onBrowserDriverChanged((event) => {
       // Check runtime scope first so the local path pays zero floating-membership checks.
-      if (
-        isRuntimeEnvironmentActive() &&
-        getDriverForBrowserPage(event.browserPageId).kind === 'idle' &&
-        !getLocalFloatingBrowserPageIds().has(event.browserPageId)
-      ) {
-        return
+      if (isRuntimeEnvironmentActive()) {
+        if (
+          getDriverForBrowserPage(event.browserPageId).kind === 'idle' &&
+          !getLocalFloatingBrowserPageIds().has(event.browserPageId)
+        ) {
+          return
+        }
       }
       if (startedInRemoteRuntime && !floatingBrowserDriversHydrated) {
         pendingFloatingBrowserDriverEvents.push(event)
