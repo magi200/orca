@@ -3,16 +3,14 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { RpcClientContextValue } from '../../transport/connection/rpc-client-context-contract'
 import { browserStorage } from '../stand-ins/async-storage'
-import {
-  computerUpdateState,
-  resumeComputerUpdate,
-  settleComputerUpdate,
-  startComputerUpdate
-} from './computer-update'
+import { resumeComputerUpdate, settleComputerUpdate, startComputerUpdate } from './computer-update'
+import { readPlan } from './computer-update-plan'
+import { computerUpdateState } from './computer-update-state'
 
 vi.mock('react-native', () => ({ Platform: { OS: 'web' } }))
 
 const HOST = 'web'
+const SPARE = 'web-spare'
 const NOTHING_RUNS = {
   state: 'ready' as const,
   impact: { chats: [], terminalPtyIds: [], plainSshTerminals: [] }
@@ -31,6 +29,8 @@ function computer() {
     connected: boolean
     failDownload: boolean
     takesInstall: boolean
+    refusesInstall: string | null
+    downloadMs: number
     onInstall: () => void
   } = {
     version: '1.4.321',
@@ -41,6 +41,8 @@ function computer() {
     connected: true,
     failDownload: false,
     takesInstall: true,
+    refusesInstall: null,
+    downloadMs: 0,
     onInstall: () => {}
   }
   const answer = (method: string) => {
@@ -48,9 +50,15 @@ function computer() {
       const version = next[pc.version]
       pc.status = version ? { state: 'available', version } : { state: 'not-available' }
     } else if (method === 'updater.download') {
-      pc.status = pc.failDownload
-        ? { state: 'error', message: 'checksum mismatch', failurePhase: 'download' }
-        : { state: 'downloaded', version: next[pc.version] }
+      const version = next[pc.version]
+      if (pc.failDownload) {
+        pc.status = { state: 'error', message: 'checksum mismatch', failurePhase: 'download' }
+      } else if (pc.downloadMs > 0) {
+        pc.status = { state: 'downloading', version, percent: 1 }
+        setTimeout(() => (pc.status = { state: 'downloaded', version }), pc.downloadMs)
+      } else {
+        pc.status = { state: 'downloaded', version }
+      }
     } else if (method === 'updater.restartImpact') {
       return { chats: pc.chats, terminalPtyIds: [], plainSshTerminals: [] }
     } else if (method === 'updater.install') {
@@ -83,19 +91,27 @@ function computer() {
       if (method !== 'updater.getStatus' && method !== 'updater.restartImpact') {
         pc.asked.push(`${method} ${JSON.stringify(params ?? null)}`)
       }
+      if (method === 'updater.install' && pc.refusesInstall) {
+        return { id: method, ok: false, error: { code: 'x', message: pc.refusesInstall } }
+      }
       return { id: method, ok: true, result: answer(method) }
     },
     getState: () => (pc.connected ? 'connected' : 'reconnecting'),
     notifyForeground: () => {}
   }
+  return { pc, client, connections: connectionsTo({ [HOST]: client }) }
+}
+
+type Client = { getState: () => string }
+
+function connectionsTo(clients: Record<string, Client>): RpcClientContextValue {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the driver only looks up, holds and asks the client.
-  const connections = {
-    getAllClients: () => [{ hostId: HOST, client }],
-    getState: () => client.getState(),
-    acquire: () => client,
+  return {
+    getAllClients: () => Object.entries(clients).map(([hostId, client]) => ({ hostId, client })),
+    getState: (hostId: string) => clients[hostId]?.getState(),
+    acquire: (hostId: string) => clients[hostId],
     release: () => {}
   } as unknown as RpcClientContextValue
-  return { pc, connections }
 }
 
 const installs = (asked: readonly string[]) => asked.filter((call) => call.includes('install'))
@@ -108,6 +124,7 @@ afterEach(async () => {
   localStorage.clear()
   await vi.advanceTimersByTimeAsync(60 * 60_000)
   settleComputerUpdate(HOST)
+  settleComputerUpdate(SPARE)
   vi.useRealTimers()
 })
 
@@ -184,4 +201,67 @@ it('waits out a computer that goes away, also when the page was loaded again mea
   await vi.advanceTimersByTimeAsync(60_000)
   expect(computerUpdateState(HOST)).toEqual({ at: 'done', version: '1.4.323-vip.1' })
   expect(installs(pc.asked)).toHaveLength(1)
+})
+
+it('looks at the computer before giving up when the phone slept past the time limit', async () => {
+  const { pc, connections } = computer()
+  pc.onInstall = () => {
+    pc.onInstall = () => {}
+    pc.connected = false
+    vi.setSystemTime(Date.now() + 31 * 60_000)
+    setTimeout(() => (pc.connected = true), 3.5 * 60_000)
+  }
+  startComputerUpdate(connections, HOST, 'Desk', NOTHING_RUNS, () => {})
+  await vi.advanceTimersByTimeAsync(5 * 60_000)
+  expect(computerUpdateState(HOST)).toEqual({ at: 'done', version: '1.4.322' })
+  expect(installs(pc.asked)).toHaveLength(1)
+})
+
+it('says the computer is not back when it stays away past the time limit', async () => {
+  const { pc, connections } = computer()
+  pc.onInstall = () => (pc.connected = false)
+  startComputerUpdate(connections, HOST, 'Desk', NOTHING_RUNS, () => {})
+  await vi.advanceTimersByTimeAsync(29 * 60_000)
+  expect(computerUpdateState(HOST)?.at).toBe('away')
+  await vi.advanceTimersByTimeAsync(5 * 60_000)
+  expect(computerUpdateState(HOST)).toMatchObject({ at: 'failed', why: 'not-back' })
+})
+
+it.each([
+  ['remote_update_version_mismatch', 'install'],
+  ['remote_update_not_downloaded', 'install'],
+  ['remote_update_manual_required', 'by-hand'],
+  ['remote_update_policy_blocked', 'policy']
+])('ends at once when the computer refuses the install with %s', async (code, why) => {
+  const { pc, connections } = computer()
+  pc.refusesInstall = code
+  startComputerUpdate(connections, HOST, 'Desk', NOTHING_RUNS, () => {})
+  await vi.advanceTimersByTimeAsync(20_000)
+  expect(computerUpdateState(HOST)).toMatchObject({ at: 'failed', why })
+  expect(installs(pc.asked)).toHaveLength(1)
+})
+
+it('waits for the outcome, asking only once, when the answer to the install was lost', async () => {
+  const { pc, connections } = computer()
+  pc.refusesInstall = 'connection closed'
+  startComputerUpdate(connections, HOST, 'Desk', NOTHING_RUNS, () => {})
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(computerUpdateState(HOST)?.at).toBe('working')
+  await vi.advanceTimersByTimeAsync(5 * 60_000)
+  expect(computerUpdateState(HOST)).toMatchObject({ at: 'failed', why: 'not-installed' })
+  expect(installs(pc.asked)).toHaveLength(1)
+})
+
+it('starts a waiting computer’s time at its turn, and keeps it for a page loaded again', async () => {
+  const first = computer()
+  const second = computer()
+  first.pc.downloadMs = 40 * 60_000
+  const both = connectionsTo({ [HOST]: first.client, [SPARE]: second.client })
+  startComputerUpdate(both, HOST, 'Desk', NOTHING_RUNS, () => {})
+  startComputerUpdate(both, SPARE, 'Spare', NOTHING_RUNS, () => {})
+  await vi.advanceTimersByTimeAsync(29 * 60_000)
+  expect(computerUpdateState(SPARE)).toEqual({ at: 'queued' })
+  expect(Date.now() - (readPlan(SPARE)?.startedAt ?? 0)).toBeLessThan(2 * 60_000)
+  await vi.advanceTimersByTimeAsync(20 * 60_000)
+  expect(computerUpdateState(SPARE)).toEqual({ at: 'done', version: '1.4.323-vip.1' })
 })

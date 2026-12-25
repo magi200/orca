@@ -4,7 +4,7 @@ import {
   readHostOrcaUpdateState
 } from '../../host-screen/identity/updates/host-orca-update'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import { updateRuns } from './computer-update'
+import { updateRuns } from './computer-update-state'
 
 const CHECK_EVERY_MS = 10 * 60_000
 const LOOK_AGAIN_MS = 1_500
