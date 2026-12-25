@@ -98,6 +98,7 @@ function deviceStoreBackend(workspace: Workspace, legacyKey: string): DurableDra
   const row = deviceStoreDraftBackend(store, workspace.row.key)
   return {
     startEarlyWrite: store.startEarlyWrite,
+    readBack: row.readBack,
     read: async () => {
       const [stored, legacy] = await Promise.all([
         row.read(),

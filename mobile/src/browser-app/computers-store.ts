@@ -13,6 +13,7 @@ export function createComputersStore(
   const hostOf = (keys: readonly string[]): string | null => splitHostRowKey(keys[0] ?? '').hostId
   return {
     available: onScreen.available,
+    compareDrafts: true,
     read: (table, keys) => {
       const hostId = hostOf(keys)
       return hostId === null

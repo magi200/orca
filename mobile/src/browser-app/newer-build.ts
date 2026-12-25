@@ -2,7 +2,7 @@ import {
   MOBILE_WEB_BROWSER_MANIFEST_PATH,
   MOBILE_WEB_BUILD_META
 } from '../../../src/shared/mobile-web-bundle/mobile-web-browser-path'
-import { saveAllDraftRows } from '../drafts/durable-draft-rows'
+import { prepareDraftReload } from '../drafts/durable-draft-rows'
 import { hasPendingInactiveWork } from '../mobile-web-shell/bridge/page-lifecycle/bridge-app-inactive'
 import { createPageSwapSafety } from '../mobile-web-shell/bridge/page-lifecycle/page-swap-safety'
 import { browserShellCopy } from '../mobile-web-shell/browser-shell/browser-shell-copy'
@@ -93,9 +93,54 @@ const nothingToLose = () =>
   !pickedOnThisScreen() &&
   attachmentsAreSaved()
 
+async function finishReload(mode: 'automatic' | 'button' | 'anyway'): Promise<LoadNewBuildAnswer> {
+  const page = document.body
+  if (page.inert) {
+    return 'busy'
+  }
+  let navigating = false
+  try {
+    page.inert = true
+    const verified = await within(SAVE_MS, prepareDraftReload(), () => false)
+    if (mode !== 'anyway') {
+      if (uploadOrDictationRuns()) {
+        return 'busy'
+      }
+      if (
+        !verified() ||
+        pickedOnThisScreen() ||
+        !attachmentsAreSaved() ||
+        !textsAreSaved(typing.drafts())
+      ) {
+        return 'unsaved'
+      }
+    }
+    if (mode === 'automatic') {
+      navigating = nothingToLose() && reloadByItself()
+    } else {
+      window.location.reload()
+      navigating = true
+    }
+    return navigating ? 'loading' : 'unsaved'
+  } catch {
+    return 'unsaved'
+  } finally {
+    // Keep the old editor locked until navigation commits, with an escape if the browser cancels it.
+    const unlock = () => {
+      page.inert = false
+    }
+    if (navigating) {
+      window.addEventListener('pageshow', unlock, { once: true })
+      setTimeout(unlock, READ_MS)
+    } else {
+      unlock()
+    }
+  }
+}
+
 async function reloadIfSafe(): Promise<void> {
-  if (nothingToLose() && (await within(SAVE_MS, saveAllDraftRows(), false)) && nothingToLose()) {
-    reloadByItself()
+  if (nothingToLose()) {
+    await finishReload('automatic')
   }
 }
 
@@ -148,34 +193,17 @@ export async function loadNewBuild(anyway: boolean): Promise<LoadNewBuildAnswer>
   if (!anyway && uploadOrDictationRuns()) {
     return 'busy'
   }
-  const [saved] = await Promise.all([
-    within(SAVE_MS, saveAllDraftRows(), false),
-    sentRequestsSettle(SAVE_MS)
-  ])
+  await sentRequestsSettle(SAVE_MS)
   // Reloading while the computer is away would leave the app on the browser's error page.
   if ((await readBuildId()) === null) {
     return 'unreachable'
   }
-  if (!anyway) {
-    if (uploadOrDictationRuns()) {
-      return 'busy'
-    }
-    if (
-      !saved ||
-      pickedOnThisScreen() ||
-      !attachmentsAreSaved() ||
-      !textsAreSaved(typing.drafts())
-    ) {
-      return 'unsaved'
-    }
-  }
-  window.location.reload()
-  return 'loading'
+  return finishReload(anyway ? 'anyway' : 'button')
 }
 
 /** Screens of a replaced build are gone from the computer; its new page works. */
 export async function reloadOrShowStopped(): Promise<void> {
-  if ((await look()) && (await within(SAVE_MS, saveAllDraftRows(), false)) && reloadByItself()) {
+  if ((await look()) && (await finishReload('automatic')) === 'loading') {
     return
   }
   showStoppedPanel(browserShellCopy('startFailed'))

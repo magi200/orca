@@ -25,6 +25,7 @@ export type PageDeviceStoreWriteResult =
 // Without the grant (an older shell) every call answers unavailable, and callers keep the value in
 // memory as they did before the store existed.
 export type PageDeviceStore = {
+  readonly compareDrafts?: boolean
   readonly available: () => boolean
   readonly startEarlyWrite?: (
     key: string,
