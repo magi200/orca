@@ -195,7 +195,8 @@ jobs:
           npm pack --silent app-builder-lib@26.15.3 && tar -xzf app-builder-lib-*.tgz package/templates/nsis/include/StdUtils.nsh
           gh release download nsis-resources-3.4.1 --repo electron-userland/electron-builder-binaries -p 'nsis-resources-3.4.1.7z'
           7z x -y -oresources nsis-resources-3.4.1.7z > /dev/null
-      - shell: pwsh
+      # Only the older PowerShell can make a small program for it.
+      - shell: powershell
         run: ./scripts/prove-relaunch.ps1 -MakeNsis 'C:\Program Files (x86)\NSIS\makensis.exe' -StdUtils "$PWD\parts\package\templates\nsis\include\StdUtils.nsh" -Plugins "$PWD\parts\resources\plugins\x86-unicode" -Relaunch "$PWD\parts\orca-relaunch.nsh" -Work "$env:RUNNER_TEMP\relaunch"
 
   linux-host:
