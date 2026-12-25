@@ -26,6 +26,7 @@ import {
 } from '../../mobile-web-app/mobile-web-app-route-manifest.mjs'
 import { MOBILE_WEB_PAGE_ROUTES } from './mobile-web-page-routes.mjs'
 import { readMobileIosMinimum } from './mobile-web-ios-minimum.mjs'
+import { applyBrowserAppOptions, browserAppFlavor } from './browser-app-flavor.mjs'
 import { reactNativeSvgWebPlugin } from './react-native-svg-web-plugin.mjs'
 import { packageBuildPlugin } from './one-package-build-plugin.mjs'
 import {
@@ -60,8 +61,7 @@ import {
 
 const projectDir = fileURLToPath(new URL('../../../..', import.meta.url))
 const mobileDir = join(projectDir, 'mobile')
-const defaultAppDir = join(mobileDir, 'app')
-const entryPoint = join(mobileDir, 'web-entry', 'index.tsx')
+const entryPoint = browserAppFlavor?.entryPoint ?? join(mobileDir, 'web-entry', 'index.tsx')
 // Use packager guard’s output directory or independent constants can drift into missing packaged bundles.
 const { MOBILE_WEB_BUNDLE_DIR: defaultOutDir } = createRequire(import.meta.url)(
   '../../desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle.cjs'
@@ -241,7 +241,7 @@ const hairlineDevicePixelPlugin = {
 
 /** Split out so a test can read the options MOBILE_WEB_APP_SHIMS claims, without a build. */
 export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
-  return {
+  return applyBrowserAppOptions({
     // Fixed so no absolute path of this checkout can reach the output.
     absWorkingDir: mobileDir,
     entryPoints: [entryPoint],
@@ -326,7 +326,7 @@ export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
       // Only a switch asked for: an off build stays byte-identical, and its switch reads off.
       ...turnedOnDarkBuildDefines()
     }
-  }
+  })
 }
 
 // Hash final output bytes leaf-first, rewriting dependency names before hashing importers.
@@ -458,7 +458,7 @@ export function pageScriptCount(metafile) {
 }
 
 // esbuild keeps a whole namespace used as a value: `import { z }` or `z.core` ships ~200 KB of zod locale tables.
-const ZOD_LOCALE_TABLE_INPUT = /\/zod\/v4\/locales\/(?!en\.js$)[^/]+$/
+const ZOD_LOCALE_TABLE_INPUT = /\/zod\/v4\/locales\/(?!(?:en|index)\.js$)[^/]+$/
 
 function assertNoZodLocaleTables(metafile) {
   const leaked = Object.values(metafile.outputs).flatMap(({ inputs }) =>
@@ -502,8 +502,8 @@ export async function buildMobileWebAppScripts(routes) {
   return { ...result, catalogKeep }
 }
 
-export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
-  const routes = await collectMobileWebAppRoutes(appDir)
+export async function bundleMobileWebApp({ appDir = join(mobileDir, 'app') } = {}) {
+  const routes = await (browserAppFlavor?.collectRoutes ?? collectMobileWebAppRoutes)(appDir)
   await assertRoutesCarryNoSynchronousExports(routes)
   const result = await buildMobileWebAppScripts(routes)
   assertNoZodLocaleTables(result.metafile)
@@ -607,7 +607,7 @@ export async function buildMobileWebAppBundle({
     '<link rel="icon" href="data:," />\n' +
     `<title>Orca</title>\n${MOBILE_WEB_APP_ROOT_RESET}\n${MOBILE_WEB_APP_NATIVE_PARITY_STYLE}\n<style id="orca-scrollbars">${scrollbarStyle}</style>\n</head>\n<body>\n<div id="root"></div>\n` +
     `<script type="module" src="/${scriptAsset.path}"></script>\n</body>\n</html>\n`
-  const indexBytes = Buffer.from(html, 'utf8')
+  const indexBytes = Buffer.from(browserAppFlavor?.decorateHtml(html) ?? html, 'utf8')
   const indexAsset = {
     bytes: indexBytes,
     path: MOBILE_WEB_BUNDLE_ENTRYPOINT,
