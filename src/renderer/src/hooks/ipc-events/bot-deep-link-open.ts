@@ -14,7 +14,7 @@ import {
   CONNECTOR_SETTINGS_PANE,
   connectorConnectedMessage,
   connectorTripErrorMessage
-} from '@/components/bots/connector-trip-copy'
+} from '@/components/bots/connectors/connector-trip-copy'
 import { redeemConnectorLink } from '@/lib/connector-connect-state'
 import { isConnectorSetupOpen } from '@/lib/connector-setup-open'
 import { botHostTarget } from '@/lib/bot-hosts'
@@ -63,7 +63,7 @@ export function openBotLink(outcome: BotDeepLinkOutcome): void {
   } else if (outcome.kind === 'access-request') {
     void openAccessRequestLink(outcome.token)
   } else if (outcome.kind === 'connector-link') {
-    // The "Open OrcaVIP" fallback of a connect trip: redeemed at once; an open setup dialog carries on.
+    // The "Open Orca" fallback of a connect trip: redeemed at once; an open setup dialog carries on.
     const { source, token } = outcome
     if (source === 'slack' && !readTeamSharingOffered()) {
       return

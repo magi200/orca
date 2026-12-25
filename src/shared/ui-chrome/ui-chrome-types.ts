@@ -12,7 +12,7 @@ export type OpenInApplication = {
 export type SourceControlViewMode = 'list' | 'tree'
 export type SourceControlGroupOrder = 'changes-first' | 'staged-first' | 'untracked-first'
 
-// Why 'match-terminal' stays: it mirrors the app theme slots for older OrcaVIP (syncLegacyMatchTerminalSidebar);
+// Why 'match-terminal' stays: it mirrors the app theme slots for older Orca (syncLegacyMatchTerminalSidebar);
 // this version's sidebar treats it as 'default'.
 export type LeftSidebarAppearanceMode = 'default' | 'match-terminal' | 'tinted'
 
@@ -47,7 +47,7 @@ export type WorktreeCardProperty =
   | 'cli'
   | 'comment'
   | 'ports'
-  // Inline agent-activity list rendered in each workspace card; on by default (see DEFAULT_WORKTREE_CARD_PROPERTIES in shared/constants.ts).
+  // Inline agent-activity list rendered in each workspace card; on by default (see DEFAULT_WORKTREE_CARD_PROPERTIES in src/shared/worktree/row-display/card-properties.ts).
   | 'inline-agents'
   // Execution-host pill, shown only when the visible workspaces span more than one host; on by default.
   | 'host'

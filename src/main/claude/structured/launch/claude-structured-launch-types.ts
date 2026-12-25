@@ -11,6 +11,7 @@ export type ClaudeStructuredSdkOptions = Pick<
   | 'systemPrompt'
   | 'settingSources'
   | 'supportedDialogKinds'
+  | 'perTaskStopAffordance'
   | 'additionalDirectories'
   | 'plugins'
   | 'model'
@@ -27,7 +28,7 @@ export type ClaudeStructuredSdkOptions = Pick<
   >
 
 export type ClaudeStructuredLaunch = {
-  /** Always OrcaVIP's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
+  /** Always Orca's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
   pathToClaudeCodeExecutable: string
   prefixArgs?: readonly string[]
   /** The launch carries grants this run issued; it keeps today's launch and is never relayed. */

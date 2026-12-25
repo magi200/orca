@@ -1,7 +1,11 @@
 import { isAbsolute, join } from 'node:path'
 import { accessSync, constants } from 'node:fs'
 import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
+import { stripInternalCompileCacheEnv } from '../../../shared/runtime/internal-compile-cache-env'
 import { RuntimeClientError } from '../connection/types'
+
+// Node has already read these; clear them before the CLI can start a child that inherits them.
+stripInternalCompileCacheEnv()
 
 const electron = process.env.ORCA_CLI_ELECTRON_EXECUTABLE
 delete process.env.ORCA_CLI_ELECTRON_EXECUTABLE
@@ -30,7 +34,7 @@ export function reenterPackagedElectron(): void {
   if (!execve) {
     throw new RuntimeClientError(
       'unsupported_runtime',
-      'The installed OrcaVIP runtime is unavailable. Reinstall OrcaVIP and try again.'
+      'The installed Orca runtime is unavailable. Reinstall Orca and try again.'
     )
   }
   const entryScript =
@@ -43,7 +47,7 @@ export function reenterPackagedElectron(): void {
   } catch {
     throw new RuntimeClientError(
       'app_not_found',
-      'The installed OrcaVIP app is unavailable. Reinstall OrcaVIP and try again.'
+      'The installed Orca app is unavailable. Reinstall Orca and try again.'
     )
   }
   execve.call(

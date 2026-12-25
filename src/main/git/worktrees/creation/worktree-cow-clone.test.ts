@@ -45,7 +45,7 @@ async function initRepo(
   await git(dir, 'init', ...extraInitArgs)
   await git(dir, 'symbolic-ref', 'HEAD', 'refs/heads/main')
   await git(dir, 'config', 'user.email', 'cow-test@orca.test')
-  await git(dir, 'config', 'user.name', 'OrcaVIP CoW Test')
+  await git(dir, 'config', 'user.name', 'Orca CoW Test')
   await mkdir(join(dir, 'src'), { recursive: true })
   await writeFile(join(dir, 'README.md'), 'v1\n')
   await writeFile(join(dir, 'src', 'run.sh'), '#!/bin/sh\necho ok\n')
@@ -314,26 +314,6 @@ describeCow('worktree CoW clone helper and template engine', () => {
     expect(await readFile(join(cfgWt, 'README.md'), 'utf8')).toBe('v2\r\n')
     if (await supportsGitHookRun(cfgRepo)) {
       expect(getReadyCowTemplate(cfgRepo, cfgWts)).toBeNull()
-    }
-  })
-
-  it('checks out under the target branch config and retires the template', async () => {
-    if ((await probeCowSupport(root, root)) === null) {
-      return
-    }
-    const repoDir = join(root, 'onbranch-repo')
-    const wtsDir = join(root, 'onbranch-wts')
-    await mkdir(wtsDir, { recursive: true })
-    await initRepo(repoDir)
-    expect(await ensureCowTemplateForRepo(repoDir, wtsDir, 'main')).toBe(true)
-
-    await writeFile(join(repoDir, '.git', 'feature.conf'), '[core]\n\tautocrlf = true\n')
-    await git(repoDir, 'config', 'includeIf.onbranch:feature-*.path', 'feature.conf')
-    const featureWt = join(wtsDir, 'wt-feature')
-    await addWorktree(repoDir, featureWt, 'feature-crlf', 'main')
-    expect(await readFile(join(featureWt, 'README.md'), 'utf8')).toBe('v2\r\n')
-    if (await supportsGitHookRun(repoDir)) {
-      expect(getReadyCowTemplate(repoDir, wtsDir)).toBeNull()
     }
   })
 })

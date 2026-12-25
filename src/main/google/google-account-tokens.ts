@@ -1,4 +1,4 @@
-// Keeps each Google account's access token fresh on this host (Google's last an hour), with no OrcaVIP
+// Keeps each Google account's access token fresh on this host (Google's last an hour), with no Orca
 // Cloud involvement, through the same host login refresh Linear uses. Google's refresh needs the
 // client secret, so each saved account keeps its own. A grant Google ended moves the account to
 // Reconnect instead of failing each call.
@@ -22,7 +22,7 @@ const GRANT_ENDED: Record<string, string> = {
   invalid_client: CLIENT_GONE,
   unauthorized_client: CLIENT_GONE,
   deleted_client: CLIENT_GONE,
-  admin_policy_enforced: "Your Google Workspace admin's policy blocked OrcaVIP's access.",
+  admin_policy_enforced: "Your Google Workspace admin's policy blocked Orca's access.",
   org_internal: "This account isn't in the organization the Google client is limited to."
 }
 
@@ -97,10 +97,13 @@ export async function refreshGoogleAccount(
   const record = await readGoogleAccount(key)
   if (!record) {
     throw new GoogleAccountUnavailableError(
-      `${email} isn't connected on this computer. Connect it in OrcaVIP.`
+      `${email} isn't connected on this computer. Connect it in Orca.`
     )
   }
-  if (outcome === 'offline' && (!record.accessToken || record.expiresAt <= deps.now())) {
+  if (
+    (outcome === 'offline' || outcome === 'refused') &&
+    (!record.accessToken || record.expiresAt <= deps.now())
+  ) {
     throw new GoogleAccountUnavailableError(
       `Couldn't reach Google to renew ${email}'s sign-in. Try again in a moment.`
     )
@@ -116,7 +119,7 @@ export async function googleAccessToken(
   const record = await refreshGoogleAccount(email, deps)
   if (record.status !== 'connected' || !record.accessToken) {
     throw new GoogleAccountUnavailableError(
-      `${record.reason ?? 'Google access ended.'} Reconnect ${record.email} in OrcaVIP.`
+      `${record.reason ?? 'Google access ended.'} Reconnect ${record.email} in Orca.`
     )
   }
   return record.accessToken

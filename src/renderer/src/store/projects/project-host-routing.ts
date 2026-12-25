@@ -62,7 +62,7 @@ export function assertNotSshProjectHost(
   )
 }
 
-/** This computer's SSH host has no OrcaVIP server yet; Connect sets one up. */
+/** This computer's SSH host has no Orca server yet; Connect sets one up. */
 export class SshProjectHostWithoutServerError extends Error {
   constructor(
     readonly targetId: string,
@@ -98,7 +98,7 @@ async function assertProjectHostSetupRuntimeCapability(target: RuntimeClientTarg
   await assertRuntimeEnvironmentCapability(
     target.environmentId,
     PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
-    'The selected OrcaVIP server does not support project host setup yet. Update OrcaVIP on the server and try again.',
+    'The selected Orca server does not support project host setup yet. Update Orca on the server and try again.',
     15_000
   )
 }
@@ -137,12 +137,7 @@ export async function fetchProjectHostSetupCompatibility(
         params,
         CATALOG_READ_TIMEOUTS
       ),
-      callRuntimeRpc<{ setups: ProjectHostSetup[] }>(
-        target,
-        'projectHostSetup.list',
-        undefined,
-        CATALOG_READ_TIMEOUTS
-      )
+      callRuntimeRpc(target, 'projectHostSetup.list', undefined, CATALOG_READ_TIMEOUTS)
     ])
     return {
       ...adoptEndpointProjectCatalog(target, projectResponse.projects, setupResponse.setups),
@@ -166,14 +161,14 @@ export async function assertProjectHostSetupMutationRuntimeCapabilities(
     await assertRuntimeEnvironmentCapability(
       target.environmentId,
       PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY,
-      'Update OrcaVIP on this host to link folder projects.',
+      'Update Orca on this host to link folder projects.',
       15_000
     )
   }
   await assertRuntimeEnvironmentCapability(
     target.environmentId,
     WORKSPACE_RUN_CONTEXT_RUNTIME_CAPABILITY,
-    'The selected OrcaVIP server does not support explicit workspace run hosts yet. Update OrcaVIP on the server and try again.',
+    'The selected Orca server does not support explicit workspace run hosts yet. Update Orca on the server and try again.',
     15_000
   )
 }

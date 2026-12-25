@@ -3,8 +3,8 @@ import { getPresentNonBlankStringFlag, getRequiredStringFlag } from '../argument
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
-import { parseOrcaSessionAddress } from '../../shared/agent-session/identity/orca-session-address'
-import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
+import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
 type ChatRenameResult = { name: string | null; applied: boolean }
 
@@ -55,7 +55,7 @@ function explainRenameRefusal(error: unknown, sessionId: string): unknown {
   ) {
     return new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot rename chats from the CLI. Update OrcaVIP on that host, or check that it has chats turned on.'
+      'This Orca host cannot rename chats from the CLI. Update Orca on that host, or check that it has chats turned on.'
     )
   }
   return error

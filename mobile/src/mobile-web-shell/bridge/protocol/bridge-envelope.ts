@@ -224,7 +224,7 @@ const BridgeHostMessageSchema = z.union([
     // A newer build waits on this round's answers: only then does a safe answer owe a retraction.
     reloading: z.literal(true).optional()
   }),
-  // One "Open OrcaVIP" connector return link forwarded from the native app to the claiming document.
+  // One "Open Orca" connector return link forwarded from the native app to the claiming document.
   z.object({ v: versionSchema, ...BRIDGE_CONNECTOR_RETURN_FRAME_FIELDS }),
   // One press on the shell's key rail. Sent only to a page granted the rail, which knows the frame.
   z.object({
@@ -276,7 +276,7 @@ const BridgeHostMessageSchema = z.union([
     refreshTerminalShortcuts: salvagedOptional('refreshTerminalShortcuts', z.boolean()).optional(),
     /**
      * The allowlisted keys the shell holds a value for that `storage` could not carry, because the
-     * app's value is over the page's own cap (ruling 33.6).
+     * app's value is over the page's own cap.
      *
      * Advisory, not the enforcement. The shell refuses a write to one of these on its own side
      * too, because a page served from an older desktop bundle ignores this field entirely and

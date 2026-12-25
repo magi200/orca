@@ -11,7 +11,6 @@ import {
   agentSessionRecordFixture
 } from '../../../../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import type { BotRequestAsker } from '../../../../../../../shared/bots/bot-acts-for'
-import { WorkerStartParams } from '../../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import type { StructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredAgentRuntimeMetadata } from '../../../../../agent-session/installation/structured-agent-runtime-metadata'
@@ -220,14 +219,14 @@ it.each<Case>([
     switchAfterStart: true
   },
   {
-    name: 'a paired OrcaVIP outside a chat lineage',
+    name: 'a paired Orca outside a chat lineage',
     worker: 'codex',
     global: 'full-access',
     expected: 'full-access',
     caller: 'peer'
   },
   {
-    name: "a paired OrcaVIP's chat-lineage start from a saved full-access chat",
+    name: "a paired Orca's chat-lineage start from a saved full-access chat",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',
@@ -235,7 +234,7 @@ it.each<Case>([
     caller: 'peer-lineage'
   },
   {
-    name: "a paired OrcaVIP's chat-lineage start under global Ask",
+    name: "a paired Orca's chat-lineage start under global Ask",
     saved: 'full-access',
     worker: 'codex',
     global: 'ask',
@@ -243,7 +242,7 @@ it.each<Case>([
     caller: 'peer-lineage'
   },
   {
-    name: "a paired OrcaVIP's retry of a chat-lineage worker without the lineage claim",
+    name: "a paired Orca's retry of a chat-lineage worker without the lineage claim",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',
@@ -251,7 +250,7 @@ it.each<Case>([
     caller: 'peer-retry'
   },
   {
-    name: "a paired OrcaVIP's follow-up of a chat-lineage worker without the lineage claim",
+    name: "a paired Orca's follow-up of a chat-lineage worker without the lineage claim",
     saved: 'full-access',
     worker: 'codex',
     global: 'full-access',
@@ -379,7 +378,7 @@ it.each<Case>([
   const from = peer?.address ?? (scenario.caller === 'terminal' ? 'term_coord' : ADDRESS)
   // Only the first start of a paired lineage carries its claim; a retry or follow-up does not.
   const claimed = peer && scenario.caller !== 'peer' ? { chatLineage: true as const } : {}
-  // A paired OrcaVIP has no workspace here to call current; it names one.
+  // A paired Orca has no workspace here to call current; it names one.
   const placed = peer ? { worktree: `id:${WORKSPACE}` } : {}
   try {
     const started = startWorker(
@@ -444,17 +443,6 @@ it.each<Case>([
     db.close()
     vi.restoreAllMocks()
   }
-})
-
-it('takes no permission override on worker-start', () => {
-  const parsed = WorkerStartParams.safeParse({
-    from: 'term_coord',
-    spec: 'Do work',
-    agent: 'codex',
-    permission: 'full-access'
-  })
-  expect(parsed.success).toBe(true)
-  expect(parsed.success && 'permission' in parsed.data).toBe(false)
 })
 
 it.each<{

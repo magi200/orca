@@ -136,6 +136,7 @@ export function MobileNativeChatComposer({
   })
   const menu = useMobileNativeChatComposerMenu({
     value,
+    attached: { draft: draftScopeKey, images: attachments },
     onChangeText: (text) => {
       if (editSession && draftScopeKey) {
         pruneMobileNativeChatDraftSkills(
@@ -190,7 +191,6 @@ export function MobileNativeChatComposer({
     getComposerEditGeneration
   })
   const sending = delivery.sending
-  const sessionOptionDispatching = sessionOptions?.controller.pendingId != null
   const filesUploading = files.some((file) => file.path === null)
   const micLive = micActive || micStarting === true || micProcessing === true
   // An attachment alone is a valid send (desktop parity), so it rides even with no text.
@@ -202,7 +202,7 @@ export function MobileNativeChatComposer({
     !isAttaching &&
     !filesUploading &&
     !micLive &&
-    !sessionOptionDispatching
+    sessionOptions?.controller.pendingId == null
 
   const handleSend = async (
     intent?: MobileNativeChatSendIntent,
@@ -211,7 +211,7 @@ export function MobileNativeChatComposer({
     if (
       !canSend ||
       delivery.inFlight() ||
-      // Before goal mode too, so an OrcaVIP command never becomes an objective.
+      // Before goal mode too, so an Orca command never becomes an objective.
       orca.consume(value) ||
       goal.consumeBareGoal(value, () => onChangeText(''))
     ) {

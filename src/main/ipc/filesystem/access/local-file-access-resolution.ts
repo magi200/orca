@@ -13,7 +13,7 @@ import {
   type ResolveAuthorizedPathOptions
 } from './filesystem-auth'
 import { isDescendantOrEqualAsync } from '../../../filesystem/local-file-io/filesystem-path-containment'
-import { getFloatingWorkspaceFileRoots } from '../../worktrees/floating-workspace-directory'
+import { getFloatingWorkspaceFileRoots } from '../../../workspaces/paths/floating-workspace-directory'
 import { isDeviceNamespacePath, isNetworkSharePath } from './automatic-load-path-text'
 import { isWindowsReservedDeviceName } from '../../../filesystem/windows-entry-name'
 import { NOT_A_REGULAR_FILE_MESSAGE } from '../../../filesystem/local-file-io/local-regular-file-read'
@@ -252,7 +252,7 @@ function declaredKindRule(
     case 'project-folder-link':
       return operation === 'list'
         ? (targetPath) =>
-            // Why project roots only: OrcaVIP's floating folder is not a project a link can lead out of.
+            // Why project roots only: Orca's floating folder is not a project a link can lead out of.
             resolveProjectFolderLinkPath(targetPath, (path) => resolveAuthorizedPath(path, store))
         : undefined
   }

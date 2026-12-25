@@ -65,7 +65,7 @@ export function createTerminalAttentionSurface(
         : hasLivePtyForNotification(state, subject.workspaceId, subject.surfaceKey),
     admitSurface: (subject, liveness) => {
       if (ownerWindowClosed) {
-        // Delegated closed-main workspaces hold no local tabs under D7; main already verified the hook.
+        // Delegated closed-main workspaces hold no local tabs here; main already verified the hook.
         const tabId = getPaneKeyTabId(subject.surfaceKey)
         return tabId !== null
           ? { admitted: true, groupId: tabId }
@@ -75,7 +75,7 @@ export function createTerminalAttentionSurface(
     },
     isSurfaceViewed: (subject) =>
       !ownerWindowClosed && isViewedTerminalPane(state, subject.workspaceId, subject.surfaceKey),
-    // Why: in-app selection alone is not viewing — a backgrounded OrcaVIP, Settings or an away user still need unread.
+    // Why: in-app selection alone is not viewing — a backgrounded Orca, Settings or an away user still need unread.
     isWorkspaceViewed: (workspaceId) =>
       !ownerWindowClosed && isWorkspaceOnScreen(state, workspaceId),
     isWorkspaceActive: (workspaceId) =>

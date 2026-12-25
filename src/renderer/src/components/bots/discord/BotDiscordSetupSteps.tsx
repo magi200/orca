@@ -10,11 +10,12 @@ import { focusOpenedBrowserLink } from '@/lib/browser/navigation/browser-link-fo
 import { connectorBrowserChoices, type ConnectorBrowser } from '@/lib/connector-page-browser-policy'
 import type { Bot } from '../../../../../shared/bot-types'
 import type {
+  ConnectorDiscordGuild,
   ConnectorDiscordGuildListEntry,
   ConnectorDiscordInstallResponse
 } from '../../../../../shared/connector-bot-discord-contract'
-import { ConnectWaiting, StepCard } from '../connector-connect-parts'
-import { ConnectorPageBrowserPicker } from '../ConnectorPageBrowserPicker'
+import { ConnectWaiting, StepCard } from '../connectors/connector-connect-parts'
+import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPicker'
 import { botDiscordErrorMessage } from './bot-discord-copy'
 import type { BotDiscordSetupStep } from './discord-setup-step'
 
@@ -67,10 +68,50 @@ function InviteUrlRow({
       <p className="text-xs text-muted-foreground">
         {t(
           'bots.discord.setup.inviteNoteUntil',
-          'Works once, until {{time}}. OrcaVIP leaves any unrecognized server automatically.',
+          'Works once, until {{time}}. Orca leaves any unrecognized server automatically.',
           { time }
         )}
       </p>
+    </div>
+  )
+}
+
+function ServerAddList<T extends { guildId: string; name: string }>({
+  label,
+  servers,
+  joiningGuildId,
+  onAdd
+}: {
+  label: string
+  servers: readonly T[]
+  joiningGuildId: string | null
+  onAdd: (server: T) => void
+}) {
+  const t = useTranslate()
+  if (servers.length === 0) {
+    return null
+  }
+  return (
+    <div className="space-y-1.5">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      {servers.map((s) => (
+        <div
+          key={s.guildId}
+          className="flex items-center gap-2.5 rounded-md border border-border bg-background px-2.5 py-1.5"
+        >
+          <DiscordIcon className="size-4 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</span>
+          <Button
+            size="xs"
+            variant="outline"
+            disabled={joiningGuildId !== null}
+            onClick={() => onAdd(s)}
+          >
+            {joiningGuildId === s.guildId && <Loader2 className="size-3 animate-spin" />}
+            {t('bots.discord.setup.addToServer', 'Add')}
+          </Button>
+        </div>
+      ))}
     </div>
   )
 }
@@ -80,6 +121,7 @@ export function DiscordTwoStepView({
   hostName,
   step,
   ui,
+  offered,
   discordAwait,
   actions
 }: {
@@ -87,10 +129,13 @@ export function DiscordTwoStepView({
   hostName: string | null
   step: Extract<BotDiscordSetupStep, { kind: 'link' | 'install' }>
   ui: DiscordInstallUiState
+  /** Connected while setup was closed. */
+  offered: ConnectorDiscordGuild[]
   discordAwait: DiscordAwait
   actions: {
     close: () => void
     link: (d: ConnectorBrowser) => void
+    addOffered: (entry: ConnectorDiscordGuild) => void
     join: (entry: ConnectorDiscordGuildListEntry) => void
     beforeInviteOpen: (
       d: ConnectorBrowser,
@@ -109,7 +154,7 @@ export function DiscordTwoStepView({
     const label =
       discordAwait === 'unchanged'
         ? t('bots.discord.setup.stillWaiting', 'Still waiting for Discord install…')
-        : t('bots.discord.setup.waitingInstall', 'Finish adding OrcaVIP to your server in Discord…')
+        : t('bots.discord.setup.waitingInstall', 'Finish adding Orca to your server in Discord…')
     return (
       <div className="space-y-4">
         <ConnectWaiting
@@ -143,7 +188,7 @@ export function DiscordTwoStepView({
             <p className="pl-7 text-xs leading-relaxed text-muted-foreground">
               {t(
                 'bots.discord.setup.step1Desc',
-                'Sign in with Discord in your own browser so OrcaVIP knows which Discord account owns {{name}}. This step is personal and cannot be shared.',
+                'Sign in with Discord in your own browser so Orca knows which Discord account owns {{name}}. This step is personal and cannot be shared.',
                 { name: bot.name }
               )}
             </p>
@@ -158,44 +203,31 @@ export function DiscordTwoStepView({
             <p className="pl-7 text-xs leading-relaxed text-muted-foreground">
               {t(
                 'bots.discord.setup.step2Desc',
-                'Install the OrcaVIP app into a server, or share a one-time invite with a server admin.'
+                'Install the Orca app into a server, or share a one-time invite with a server admin.'
               )}
             </p>
           ) : (
             <div className="space-y-3 pl-7">
-              {ui.joinable.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    {t('bots.discord.setup.existingServers', 'Already installed in')}
-                  </p>
-                  {ui.joinable.map((s) => (
-                    <div
-                      key={s.guildId}
-                      className="flex items-center gap-2.5 rounded-md border border-border bg-background px-2.5 py-1.5"
-                    >
-                      <DiscordIcon className="size-4 shrink-0 text-muted-foreground" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</span>
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        disabled={ui.joiningGuildId !== null}
-                        onClick={() => actions.join(s)}
-                      >
-                        {ui.joiningGuildId === s.guildId && (
-                          <Loader2 className="size-3 animate-spin" />
-                        )}
-                        {t('bots.discord.setup.addToServer', 'Add')}
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <ServerAddList
+                label={t('bots.discord.setup.newServers', 'New since your invite')}
+                servers={offered}
+                joiningGuildId={ui.joiningGuildId}
+                onAdd={actions.addOffered}
+              />
+              <ServerAddList
+                label={t('bots.discord.setup.existingServers', 'Already installed in')}
+                servers={ui.joinable.filter(
+                  (s) => !offered.some((entry) => entry.guildId === s.guildId)
+                )}
+                joiningGuildId={ui.joiningGuildId}
+                onAdd={actions.join}
+              />
               {canInstall ? (
                 <>
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     {t(
                       'bots.discord.setup.step2InviteHint',
-                      'Installs the OrcaVIP app only — never links anyone’s Discord account. Approve it yourself or send this one-time invite to a server admin.'
+                      'Installs the Orca app only — never links anyone’s Discord account. Approve it yourself or send this one-time invite to a server admin.'
                     )}
                   </p>
                   {ui.minting ? (

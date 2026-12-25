@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { installedAgentRefusal } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { PreflightAgentModels } from '../../../../../shared/rpc-contract/preflight/preflight-params'
-import { getPreflightWslTarget } from '../../../../ipc/preflight/preflight-runtime-target'
+import { getPreflightWslTarget } from '../../../../preflight/preflight-runtime-target'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import type { RpcContext } from '../../core'
 import { requireStructuredAgentAudience } from '../structured-sessions/creation/structured-agent-session-gate'
@@ -21,17 +21,17 @@ export function readWorkspaceAgentModels(
       if (host.kind !== 'local' || getPreflightWslTarget(host.context)) {
         throw new OrchestrationError(
           'capability_unsupported',
-          'This workspace runs agents outside the native OrcaVIP host. Query an OrcaVIP runtime running on its execution host.'
+          'This workspace runs agents outside the native Orca host. Query an Orca runtime running on its execution host.'
         )
       }
       // A catalog read with an unresolved folder can return the host account's models.
-      const workspacePath = await ctx.runtime.resolveStructuredAgentCatalogWorkspacePath(
+      const workspacePath = await ctx.runtime.modelCatalogWorkspaceFolder.resolve(
         `id:${params.worktreeId}`
       )
       if (!workspacePath || workspacePath !== path) {
         throw new OrchestrationError(
           'resource_server_mismatch',
-          'OrcaVIP could not verify the workspace folder for this model catalog.'
+          'Orca could not verify the workspace folder for this model catalog.'
         )
       }
       const { agents, settings } = await readInstalledAgentsOnHost(ctx.runtime, host, agent)

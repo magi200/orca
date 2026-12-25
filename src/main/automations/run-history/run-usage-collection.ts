@@ -1,8 +1,9 @@
 import type { AutomationUsageClient } from '../../../shared/backend/backend-service-contract'
 import type { Automation } from '../../../shared/automations/automation-definition'
-import type {
-  AutomationRun,
-  AutomationRunUsage
+import {
+  automationRunTurnEnded,
+  type AutomationRun,
+  type AutomationRunUsage
 } from '../../../shared/automations/history/automation-run'
 import { agentSessionProviderHandleChainHead } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { Store } from '../../persistence/loading-store/store'
@@ -81,7 +82,7 @@ export async function collectAutomationRunUsage({
   ): AutomationRunUsage =>
     createUnavailableAutomationUsage(collectedAt, provider, unavailableReason, unavailableMessage)
 
-  if (!automation || run.status !== 'completed') {
+  if (!automation || !automationRunTurnEnded(run)) {
     return unavailable(
       getAutomationUsageProvider(automation?.agentId),
       'run_not_finished',
@@ -129,7 +130,7 @@ export async function collectAutomationRunUsage({
         unavailable('codex', 'scan_failed', 'Codex usage was unavailable when this run finished.')
       )
   }
-  return unavailable(null, 'provider_unsupported', 'This agent does not report usage to OrcaVIP yet.')
+  return unavailable(null, 'provider_unsupported', 'This agent does not report usage to Orca yet.')
 }
 
 export async function writeAutomationRunUsage(input: {

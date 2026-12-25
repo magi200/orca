@@ -4,6 +4,7 @@ import type {
   EnvironmentDoctorCheckStatus
 } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
 import { stripCredentialsFromMessage } from '../../shared/git/remotes/git-remote-error'
+import { errorMessage } from '../../shared/errors/error-message'
 
 export type EnvironmentDoctorCommandResult = {
   code: number | null
@@ -34,7 +35,7 @@ export type EnvironmentDoctorDeps = {
   exists: (path: string) => Promise<boolean>
   isDirectory: (path: string) => Promise<boolean>
   freeBytes: (path: string) => Promise<number | null>
-  /** Runs scripts.setup the way OrcaVIP's setup runner does; only called with runSetup. */
+  /** Runs scripts.setup the way Orca's setup runner does; only called with runSetup. */
   runSetupScript: (args: {
     worktreePath: string
     rootPath: string
@@ -63,7 +64,7 @@ export async function runSafely(
     return {
       code: null,
       stdout: '',
-      stderr: error instanceof Error ? error.message : String(error),
+      stderr: errorMessage(error),
       timedOut: false
     }
   }

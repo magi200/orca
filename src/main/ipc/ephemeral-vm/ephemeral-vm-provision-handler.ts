@@ -33,6 +33,7 @@ import {
   pickEphemeralVmFailureCode,
   type EphemeralVmFailure
 } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-failure-copy'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export type EphemeralVmProvisionIpcResult =
   | {
@@ -48,7 +49,7 @@ export type EphemeralVmProvisionIpcResult =
       connectionType: 'ssh'
       runtime: EphemeralVmProvisionedRuntimeRecord
       sshTargetId: string
-      /** The managed OrcaVIP server the host runs; its workspace lives there. */
+      /** The managed Orca server the host runs; its workspace lives there. */
       environmentId?: string
       expectedRefHead?: string
       stderr: string
@@ -218,7 +219,7 @@ export async function handleEphemeralVmProvision(
         }).catch(() => undefined)
         return {
           ok: false,
-          error: error instanceof Error ? error.message : String(error),
+          error: errorMessage(error),
           stdout: redactEphemeralVmRecipeDiagnosticText(result.start.stdout),
           stderr: redactEphemeralVmRecipeDiagnosticText(result.start.stderr)
         }
@@ -241,7 +242,7 @@ export async function handleEphemeralVmProvision(
       }).catch(() => undefined)
       return {
         ok: false,
-        error: error instanceof Error ? error.message : String(error),
+        error: errorMessage(error),
         stdout: redactEphemeralVmRecipeDiagnosticText(result.start.stdout),
         stderr: redactEphemeralVmRecipeDiagnosticText(result.start.stderr)
       }

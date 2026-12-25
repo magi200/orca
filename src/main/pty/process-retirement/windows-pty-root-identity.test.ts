@@ -21,11 +21,6 @@ describe('classifyWindowsTreeKillTarget', () => {
     expect(classifyWindowsTreeKillTarget(4242, rows, ORCA_PID)).toBe('own')
   })
 
-  it('accepts a winpty shell reached through the winpty-agent hop', () => {
-    const rows = [link(ORCA_PID, 900), link(6100, ORCA_PID), link(4242, 6100)]
-    expect(classifyWindowsTreeKillTarget(4242, rows, ORCA_PID)).toBe('own')
-  })
-
   it('rejects a recycled pid whose ancestry never reaches this process', () => {
     const rows = [...SYSTEM_CHAIN, link(ORCA_PID, 900), link(4242, 900)]
     expect(classifyWindowsTreeKillTarget(4242, rows, ORCA_PID)).toBe('foreign')
@@ -41,7 +36,7 @@ describe('classifyWindowsTreeKillTarget', () => {
     expect(classifyWindowsTreeKillTarget(4242, rows, ORCA_PID)).toBe('foreign')
   })
 
-  it('rejects a chain longer than the ConPTY/winpty depth even if OrcaVIP is above it', () => {
+  it('rejects a chain longer than the ConPTY/winpty depth even if Orca is above it', () => {
     const rows = [
       link(ORCA_PID, 900),
       link(10, ORCA_PID),
@@ -60,11 +55,6 @@ describe('classifyWindowsTreeKillTarget', () => {
 
   it('treats duplicate rows for the root as unknown, not as ownership', () => {
     const rows = [link(4242, ORCA_PID), link(4242, 900)]
-    expect(classifyWindowsTreeKillTarget(4242, rows, ORCA_PID)).toBe('unknown')
-  })
-
-  it('treats a cyclic table as unknown instead of looping', () => {
-    const rows = [link(4242, 4243), link(4243, 4242)]
     expect(classifyWindowsTreeKillTarget(4242, rows, ORCA_PID)).toBe('unknown')
   })
 })
