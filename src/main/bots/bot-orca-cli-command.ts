@@ -1,4 +1,4 @@
-// How a bot's instructions name this app's Orca CLI, and how Look around reads that name back.
+// How a bot's instructions name this app's OrcaVIP CLI, and how Look around reads that name back.
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { ORCA_CLI_SHELL_LAUNCHER } from '../../shared/cli/orca-cli-display-command'

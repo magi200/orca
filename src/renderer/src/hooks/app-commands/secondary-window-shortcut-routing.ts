@@ -172,7 +172,7 @@ export function createSecondaryWindowShortcutRouter(
     if (decision === 'consume') {
       return true
     }
-    // Why here, as in main's router: only a global plugin command replaces what Orca would run, except on a punctuation key.
+    // Why here, as in main's router: only a global plugin command replaces what OrcaVIP would run, except on a punctuation key.
     const pluginCommand = findPluginCommandForKeybinding(
       state.pluginCommands,
       input,
