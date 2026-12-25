@@ -1,4 +1,4 @@
-/** How this copy of Orca was installed; decides the last step the user takes to delete the app. */
+/** How this copy of OrcaVIP was installed; decides the last step the user takes to delete the app. */
 export type OrcaUninstallInstallKind =
   | 'mac-app'
   | 'mac-homebrew'
@@ -9,7 +9,7 @@ export type OrcaUninstallInstallKind =
 
 /** One part of the cleanup, run in this order. */
 export type OrcaUninstallStep =
-  | 'agent-hooks'
+  | 'orcavip-hooks'
   | 'cli-command'
   | 'background-service'
   | 'hook-scripts'
@@ -17,7 +17,7 @@ export type OrcaUninstallStep =
   | 'terminal-daemon'
 
 export const ORCA_UNINSTALL_STEPS: readonly OrcaUninstallStep[] = [
-  'agent-hooks',
+  'orcavip-hooks',
   'cli-command',
   'background-service',
   'hook-scripts',
@@ -27,12 +27,12 @@ export const ORCA_UNINSTALL_STEPS: readonly OrcaUninstallStep[] = [
 ]
 
 /**
- * `kept-shared`: another Orca build still uses it, so it stays.
- * `needs-user`: Orca can't do it from here (an offline SSH host); the entry names what to run.
+ * `kept-shared`: another OrcaVIP build still uses it, so it stays.
+ * `needs-user`: OrcaVIP can't do it from here (an offline SSH host); the entry names what to run.
  */
 export type OrcaUninstallEntryState = 'present' | 'removed' | 'kept-shared' | 'needs-user' | 'error'
 
-/** A file Orca changes; `orcaData` is set when it sits in Orca's own data folder. */
+/** A file OrcaVIP changes; `orcaData` is set when it sits in OrcaVIP's own data folder. */
 export type OrcaUninstallPath = {
   /** The full path, with the home folder shown as `~`. */
   path: string
@@ -42,7 +42,7 @@ export type OrcaUninstallPath = {
 
 export type OrcaUninstallAgentEntry = {
   agent: string
-  /** Every file Orca changes or deletes for this agent. */
+  /** Every file OrcaVIP changes or deletes for this agent. */
   paths: OrcaUninstallPath[]
   state: OrcaUninstallEntryState
   /** One short line, e.g. "Permission denied". */
@@ -78,7 +78,7 @@ export type OrcaUninstallPlan = {
   hosts: OrcaUninstallHostEntry[]
   /** This machine's terminal daemon, present only while one is running; stopping it ends open terminals. */
   terminalDaemon: OrcaUninstallSimpleEntry | null
-  /** Set when another Orca build (stable, RC or dev) still uses the shared hooks. */
+  /** Set when another OrcaVIP build (stable, RC or dev) still uses the shared hooks. */
   otherOrcaBuildName: string | null
   /** The app bundle, AppImage or install folder to reveal, when there is one. */
   appPath: string | null

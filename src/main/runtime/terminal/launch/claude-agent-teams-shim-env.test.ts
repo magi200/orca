@@ -44,7 +44,7 @@ describe('resolveClaudeAgentTeamsShimBin', () => {
     expect(resolved).toBe(realBin)
   })
 
-  it('skips directories on PATH when resolving the default Orca CLI command', () => {
+  it('skips directories on PATH when resolving the default OrcaVIP CLI command', () => {
     const root = makeTempDir()
     const shadowDir = join(root, 'shadow')
     const binDir = join(root, 'bin')

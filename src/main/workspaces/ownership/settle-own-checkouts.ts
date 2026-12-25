@@ -120,7 +120,7 @@ export async function settleOwnCheckouts(
 }
 
 /** Before a delete, whoever asks for it. A confirmation given for this app's own workspace does not cover
- *  what replaced it, and official Orca's are never deleted. */
+ *  what replaced it, and official OrcaVIP's are never deleted. */
 export async function assertMayDeleteCheckout(
   store: OwnershipStore,
   repo: Repo,

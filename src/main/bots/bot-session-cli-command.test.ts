@@ -6,7 +6,7 @@ import { BOT_ORCA_CLI } from './bot-orca-cli-command'
 import { botSessionInstructions } from './bot-session-instructions'
 import { makeTestBot } from './bot.test-fixture'
 
-const LAUNCHER = '/opt/Orca/resources/bin/orca'
+const LAUNCHER = '/opt/OrcaVIP/resources/bin/orca'
 const LOCAL = { executionHostId: 'local', wslDistro: null } as const
 
 const hostPlatform = Object.getOwnPropertyDescriptor(process, 'platform')
@@ -44,14 +44,14 @@ async function instructions(
 
 it('gives a plain launcher path only to a local Codex session on macOS and Linux', async () => {
   expect(await instructions(LAUNCHER, 'codex', LOCAL)).toContain(
-    'Run Orca CLI commands as `/opt/Orca/resources/bin/orca` (written `orca` below).'
+    'Run OrcaVIP CLI commands as `/opt/OrcaVIP/resources/bin/orca` (written `orca` below).'
   )
 
   const today = await instructions(null, 'codex', LOCAL)
   if (BOT_ORCA_CLI !== 'orca') {
-    expect(today).toContain('Run Orca CLI commands as `"${ORCA_CLI_COMMAND:-orca}"`')
+    expect(today).toContain('Run OrcaVIP CLI commands as `"${ORCA_CLI_COMMAND:-orca}"`')
   }
-  expect(await instructions('/Applications/My Orca.app/bin/orca', 'codex', LOCAL)).toBe(today)
+  expect(await instructions('/Applications/OrcaVIP.app/bin/orca', 'codex', LOCAL)).toBe(today)
   expect(await instructions("/opt/o'r$c(a)/orca", 'codex', LOCAL)).toBe(today)
   expect(await instructions(LAUNCHER, 'codex', { ...LOCAL, executionHostId: 'ssh:box' })).toBe(
     today

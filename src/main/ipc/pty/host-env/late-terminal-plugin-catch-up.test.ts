@@ -47,7 +47,7 @@ it.each(cases)(
       { profileBornThisLoad: true, getSettings, updateSettingsAndFlush: async () => {} },
       { isServeMode: false, rootTrace: 'absent', readFootprint: () => footprint.promise }
     )
-    const file = join(root, 'plugins', 'orca-opencode-status.js')
+    const file = join(root, 'plugins', 'orcavip-opencode-status.js')
     const state = createRuntimePtySpawnState(
       { ...makeRuntimePtySpawnTestDeps(), getSettings },
       { cols: 80, rows: 24, cwd: root }
