@@ -17,7 +17,7 @@ Install-App (Resolve-Path $OfficialInstaller).Path
 Install-App (Resolve-Path $PreviousInstaller).Path
 Assert-App $OrcaVip
 $main = Start-App $OfficialOrca -Seconds 25
-$daemons = @(Get-Process orca-terminal-daemon -ErrorAction SilentlyContinue).Id
+$services = @(Get-Process orca-terminal-host -ErrorAction SilentlyContinue | ForEach-Object Id)
 $asar = Get-Asar $OfficialOrca
 $officialVersion = Get-AppVersion $OfficialOrca
 
@@ -50,6 +50,6 @@ foreach ($next in $Published) {
 Step 'Official Orca meanwhile'
 $still = Get-Process -Id $main -ErrorAction SilentlyContinue
 Check ($still -and $still.StartTime -lt $first) "The same official Orca is still running (process $main)"
-Check (-not ($daemons | Where-Object { -not (Get-Process -Id $_ -ErrorAction SilentlyContinue) })) "Its terminal service too ($($daemons.Count))"
+Check ($services -and @(Get-Process -Id $services -ErrorAction SilentlyContinue).Count -eq $services.Count) "Its terminal service too ($($services.Count))"
 Check ((Get-Asar $OfficialOrca) -eq $asar -and (Get-AppVersion $OfficialOrca) -eq $officialVersion) "Its program is unchanged ($officialVersion)"
 Complete-Proof
