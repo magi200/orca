@@ -12,7 +12,10 @@ import {
   startBotSession
 } from '../../../../../bots/bot-chat-session'
 import { showBotSessionTab } from '../../../../../bots/bot-session-tab-show'
-import { botRequestChatTitle, type BotRequestRecord } from '../../../../../bots/bot-request-view'
+import {
+  botRequestChatTitle,
+  type BotRequestRecord
+} from '../../../../../bots/requests/bot-request-view'
 import { teammateTabListKey } from '../../../../../bots/team-share/teammate-rules'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
@@ -46,7 +49,7 @@ async function requestConversation(
 
 /** Admits a reserved request into a chat of its own; when it goes nowhere the chat is closed again
  *  and the reservation given back. The chat gets a tab in the bot's home and lists under the bot like
- *  a chat opened from the tab bar, whoever it acts for: the owner's OrcaVIP holds it either way, in the
+ *  a chat opened from the tab bar, whoever it acts for: the owner's Orca holds it either way, in the
  *  list of the `teammate` who sent it, else the owner's. */
 export async function admitInNewChat(
   runtime: OrcaRuntimeService,

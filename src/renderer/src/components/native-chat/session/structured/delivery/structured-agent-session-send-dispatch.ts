@@ -1,10 +1,10 @@
 import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { attemptStructuredAgentSessionSend } from './structured-agent-session-send-attempt'
+import { attemptStructuredAgentSessionSend } from '@/lib/agent-session/messaging/structured-agent-session-send-attempt'
 import {
   findStructuredAgentSessionPendingSend,
   updateStructuredAgentSessionPendingSend,
   type StructuredAgentSessionPendingSend
-} from './structured-agent-session-pending-sends'
+} from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
 import {
   beginSend,
   finish,
@@ -24,7 +24,6 @@ async function attempt(entry: StructuredAgentSessionPendingSend): Promise<void> 
   const outcome = await attemptStructuredAgentSessionSend({
     entry,
     target: runtime.target,
-    signal: runtime.abort.signal,
     reconcile: runtime.activity.settle,
     beforeIssue: () => {
       runtime.activity.issue()

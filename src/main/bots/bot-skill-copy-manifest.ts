@@ -1,4 +1,4 @@
-// Manifest persistence and digest verification for OrcaVIP-managed bot skill copies.
+// Manifest persistence and digest verification for Orca-managed bot skill copies.
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -7,8 +7,9 @@ import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-fi
 import { realFolderUnderRoot } from '../filesystem/real-folder-under-root'
 import { createSettledFileCache, type RecordedSkillTreeStat } from './bot-skill-copy-stat-cache'
 import { compareCodeUnits, digestSkillTree, inspectPathState } from './bot-skill-copy-tree'
+import { isPlainRecord } from '../../shared/validation/plain-record'
 
-const COPIES_MANIFEST_DIR = '.orcavip'
+const COPIES_MANIFEST_DIR = '.orca'
 const COPIES_MANIFEST_FILE = 'bot-skill-copies.json'
 const COPIES_MANIFEST_VERSION = 1
 const SHA256_HEX = /^[a-f0-9]{64}$/u
@@ -109,12 +110,8 @@ function isValidSkillEntryName(name: string): boolean {
   )
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function parseTreeStat(value: unknown): RecordedSkillTreeStat | undefined {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return undefined
   }
   const { fingerprint, fileCount, totalBytes, maxTimestampMs, verifiedAtMs } = value
@@ -167,7 +164,11 @@ function parseCleanupBackups(
   }
   const byName = new Map<string, ManagedSkillCopyBackupCleanup>()
   for (const item of value) {
-    if (!isRecord(item) || typeof item.name !== 'string' || !isValidBackupName(item.name, name)) {
+    if (
+      !isPlainRecord(item) ||
+      typeof item.name !== 'string' ||
+      !isValidBackupName(item.name, name)
+    ) {
       return null
     }
     if (item.name === pendingBackup) {
@@ -192,7 +193,7 @@ function parseCopyEntry(name: string, value: unknown): ManagedSkillCopyEntry | n
   if (typeof value === 'string' && SHA256_HEX.test(value)) {
     return { digest: value }
   }
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return null
   }
   const { digest, previousDigest, pendingBackup, cleanupBackups } = value
@@ -271,9 +272,9 @@ export async function readManagedSkillCopies(
     return miss(isDefinitiveAbsence(error))
   }
   if (
-    !isRecord(parsed) ||
+    !isPlainRecord(parsed) ||
     parsed.version !== COPIES_MANIFEST_VERSION ||
-    !isRecord(parsed.entries)
+    !isPlainRecord(parsed.entries)
   ) {
     return miss(false)
   }
@@ -305,7 +306,7 @@ export async function writeManagedSkillCopies(
     }
     return
   }
-  // Refuse to publish untracked copies when `.orcavip` is not a real folder we can record into.
+  // Refuse to publish untracked copies when `.orca` is not a real folder we can record into.
   if (state === 'other') {
     throw new Error('bot-skill-copies-manifest-unavailable')
   }

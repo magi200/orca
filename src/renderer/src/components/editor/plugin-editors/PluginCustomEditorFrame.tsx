@@ -21,7 +21,7 @@ import {
   countCustomEditorMergingView,
   useCustomEditorOutsideMerge
 } from './use-custom-editor-outside-merge'
-import { registerEditorFrameFlush } from '../save/flush/editor-pending-flush'
+import { registerEditorFrameFlush } from '@/store/slices/editor/buffers/editor-pending-flush'
 import { useCustomEditorReloadFlush } from './use-custom-editor-reload-flush'
 import { PluginEditorNeedsDesktopNotice } from './PluginEditorNeedsDesktopNotice'
 import {
@@ -290,7 +290,7 @@ export default function PluginCustomEditorFrame({
               )
             : t(
                 'auto.components.editor.PluginCustomEditorFrame.editsHeld',
-                '{{value0}} is sending changes too quickly; OrcaVIP applies the latest one shortly.',
+                '{{value0}} is sending changes too quickly; Orca applies the latest one shortly.',
                 { value0: editor.title }
               )}
         </div>

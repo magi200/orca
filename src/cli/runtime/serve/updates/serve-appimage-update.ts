@@ -11,6 +11,7 @@ import type { SupervisedAppImageUpdate } from '../supervision/serve-supervised-s
 import { SERVE_SUPERVISOR_APP_ROOT_ENV } from '../supervision/serve-supervisor-relocation'
 import { SERVE_APPIMAGE_RELAUNCH_ENV } from '../../../../shared/remote-runtime/serve-supervisor/serve-update-handoff'
 import { appImageEphemeralRootOf } from '../../../../shared/desktop-distribution/appimage/appimage-ephemeral-root'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** A file this recently written may still be mid-copy; executing half an AppImage fails. */
 export const APPIMAGE_SETTLE_MS = 2_000
@@ -49,7 +50,7 @@ export function resolveAppImageBuildWatch(
   return appImagePath && runningKey ? { appImagePath, runningKey } : null
 }
 
-/** Always set, so a value inherited from an OrcaVIP server cannot claim a watch this supervisor lacks. */
+/** Always set, so a value inherited from an Orca server cannot claim a watch this supervisor lacks. */
 export function withServeAppImageRelaunch(
   env: NodeJS.ProcessEnv,
   relaunchTarget: string | null
@@ -103,7 +104,7 @@ export async function restartFromNewAppImage(
   watch: AppImageBuildWatch,
   deps: AppImageRestartDeps
 ): Promise<string> {
-  deps.log(`[serve] ${watch.appImagePath} holds a new OrcaVIP build; restarting from it.`)
+  deps.log(`[serve] ${watch.appImagePath} holds a new Orca build; restarting from it.`)
   const env = appImageEnv(deps.env)
   // Probe FUSE support first to keep mount failures from causing a service restart loop.
   const refusal = await (deps.probe ?? probeAppImage)(watch.appImagePath, env)
@@ -121,7 +122,7 @@ export async function restartFromNewAppImage(
     deps.beforeExec?.(candidateKey)
     deps.execve(watch.appImagePath, [watch.appImagePath, ...deps.argv.slice(2)], env)
   } catch (error) {
-    return error instanceof Error ? error.message : String(error)
+    return errorMessage(error)
   }
   return 'the new build could not be started'
 }
@@ -141,7 +142,7 @@ async function probeAppImage(appImagePath: string, env: NodeJS.ProcessEnv): Prom
     const detail = result.timedOut ? 'timed out' : result.stderr.trim().split('\n')[0]
     return `the new AppImage does not run here (${detail || `exit ${result.code}`})`
   } catch (error) {
-    return `the new AppImage does not run here (${error instanceof Error ? error.message : String(error)})`
+    return `the new AppImage does not run here (${errorMessage(error)})`
   }
 }
 

@@ -12,11 +12,11 @@ import type { AutomationWorkspaceProvenance, GitWorktreeInfo } from '../../../sh
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
 import { getProjectHostSetupWorktreeMeta } from '../../../shared/project/host-setup/project-host-setup-lookup'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
-import { getWorktreeCreationLayout } from '../../ipc/worktrees/paths/worktree-logic'
+import { getWorktreeCreationLayout } from '../paths/worktree-logic'
 import {
   resolveWorktreeCreateDisplayNameMeta,
   resolveWorktreeCreateDisplayNameRequest
-} from '../../ipc/worktrees/creation/worktree-display-name'
+} from '../creation/worktree-display-name'
 import { pushTargetWithLocalBranch } from '../../git/remotes/worktree-push-target-ownership'
 
 export type ProvisionedRootRequest = Pick<
@@ -89,13 +89,13 @@ export function verifyProvisionedRootCheckout(args: {
   }
   const requestedBranch = request.branchNameOverride ?? request.name
   if (gitWorktree.branch !== `refs/heads/${requestedBranch}`) {
-    throw new Error("The recipe projectRoot is not checked out on OrcaVIP's requested branch.")
+    throw new Error("The recipe projectRoot is not checked out on Orca's requested branch.")
   }
   if (request.baseBranch && !request.expectedRefHead) {
     throw new Error('The requested provisioned-root ref identity is missing.')
   }
   if (request.expectedRefHead && gitWorktree.head !== request.expectedRefHead) {
-    throw new Error("The recipe projectRoot was not created from OrcaVIP's requested ref.")
+    throw new Error("The recipe projectRoot was not created from Orca's requested ref.")
   }
   return gitWorktree
 }

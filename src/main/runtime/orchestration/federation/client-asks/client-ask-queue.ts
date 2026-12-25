@@ -1,11 +1,15 @@
-// Asks and replies this OrcaVIP's agents send agents on a paired computer wait in the relay queue
-// (`to_worker` on this OrcaVIP's home conversation) until that computer pulls them; it acknowledges
+// Asks and replies this Orca's agents send agents on a paired computer wait in the relay queue
+// (`to_worker` on this Orca's home conversation) until that computer pulls them; it acknowledges
 // what it took. When the pairing they were sent under ends, their askers are told once.
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { forgetPeerQuestionOut, tellUnpairedPeerQuestions } from '../peer-mail/peer-questions-out'
 import { notifyPeerMailQueued } from '../peer-mail/peer-mail-waiters'
 import { clientDeviceEnvironmentPattern, CLIENT_ENVIRONMENT_PREFIX } from './client-ask-environment'
+import {
+  recordReplacedClientPairing,
+  replacedAnotherClientPairing
+} from '../../db/federation/replaced-client-pairings-store'
 import { forgetClientAskDevice } from './client-ask-listeners'
 
 export type ClientItemKind = 'client_ask' | 'client_reply' | 'client_ask_withdraw'
@@ -89,6 +93,17 @@ export function settleReplacedClientPairing(
     .all(params.previousPairing, `${CLIENT_ENVIRONMENT_PREFIX}%`)
     .map((row) => String(row.environment_id))
     .filter((id) => id.endsWith(suffix))
+  // Only a pairing some conversation here can follow, so a computer naming others can't grow this.
+  if (
+    environmentIds.length > 0 ||
+    replacedAnotherClientPairing(db, params.installationId, params.previousPairing)
+  ) {
+    recordReplacedClientPairing(db, {
+      installationId: params.installationId,
+      fingerprint: params.previousPairing,
+      replacedBy: params.currentFingerprint
+    })
+  }
   endClientPairings(
     runtime,
     environmentIds,
@@ -135,7 +150,7 @@ function settleRemovedClientDevice(
       ? null
       : {
           serverName: device.name,
-          reason: `${device.name} was removed from this OrcaVIP's paired computers.`
+          reason: `${device.name} was removed from this Orca's paired computers.`
         }
   )
 }

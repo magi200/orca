@@ -1,4 +1,5 @@
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { getSystemSshBuildArgsFromOperationOptions } from '../system-ssh-args'
 import { spawnSystemSshCommand } from '../system-ssh-command'
 import {
@@ -214,12 +215,12 @@ async function writeOneStdinChunk(
 
 /** Expose the host-side cause/remedy so users do not retry a network that cannot fix 5.1 stdin. */
 export function explainWindowsPowerShellStdinFailure(error: unknown): unknown {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   if (!/timed out/i.test(message)) {
     return error
   }
   return new Error(
-    `${message}\nWindows PowerShell 5.1 can lose a redirected stdin permanently when a read finds it momentarily empty, so this write cannot be made reliable from the client. Enable the sftp subsystem on the host (sshd_config: "Subsystem sftp sftp-server.exe"), or install PowerShell 7, and OrcaVIP will use it automatically.`,
+    `${message}\nWindows PowerShell 5.1 can lose a redirected stdin permanently when a read finds it momentarily empty, so this write cannot be made reliable from the client. Enable the sftp subsystem on the host (sshd_config: "Subsystem sftp sftp-server.exe"), or install PowerShell 7, and Orca will use it automatically.`,
     { cause: error instanceof Error ? error : undefined }
   )
 }

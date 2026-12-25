@@ -1,5 +1,5 @@
 // Starts each bot's nightly Tidy-up, after Look around's runner: a tool-free conversation in the
-// bot's home whose reply is a draft, which OrcaVIP checks and writes through the memory record, so the
+// bot's home whose reply is a draft, which Orca checks and writes through the memory record, so the
 // run is one History row whose Undo puts MEMORY.md back. Files in memory/ are written first.
 import { randomUUID } from 'node:crypto'
 import { botMemoryDate } from '../../shared/bot-memory-lines'
@@ -11,7 +11,7 @@ import {
   runGate,
   type RunStart,
   watchBackgroundRun
-} from './bot-background-run'
+} from './automations/bot-background-run'
 import { withoutBackgroundRun } from './bot-look-around-state'
 import type { BotMemoryHistoryRow } from '../../shared/bots/bot-memory-history'
 import {

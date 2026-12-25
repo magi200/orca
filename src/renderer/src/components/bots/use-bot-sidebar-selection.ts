@@ -9,6 +9,7 @@ import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import type { BotSidebarEntry as BotSidebarListEntry } from '../../../../shared/bots/bot-sidebar-entries'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
+import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 
 export type BotSidebarSelectionEntry = BotSidebarListEntry<Bot, BotGroup, FolderWorkspace>
 
@@ -29,9 +30,19 @@ const getBotSidebarScope = (): Element | null => document.querySelector('[data-b
 /** Multi-selection state for the Bots sidebar, scoped independently from Projects. */
 export function useBotSidebarSelection(args: {
   readonly entries: readonly BotSidebarSelectionEntry[]
-  readonly activeEntryId: string | null
+  readonly activeWorkspaceId: string | null
+  readonly activeGroupId: string | null | undefined
 }) {
-  const { entries, activeEntryId } = args
+  const { entries, activeWorkspaceId, activeGroupId } = args
+  const activeEntryId = useMemo(
+    () =>
+      entries.find((entry) =>
+        entry.kind === 'group'
+          ? activeGroupId === entry.group.id
+          : activeWorkspaceId === folderWorkspaceKey(entry.home.id)
+      )?.id ?? null,
+    [entries, activeGroupId, activeWorkspaceId]
+  )
 
   const selection = useListMultiSelection({
     items: entries,

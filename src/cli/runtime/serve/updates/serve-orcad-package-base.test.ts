@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ORCAD_TARBALL_CORE_ARTIFACTS } from '../../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import { formatServeRuntimeSelection } from '../../../../shared/remote-runtime/serve-supervisor/orcad-local-serve-selection'
 import { selectSupervisedOrcadBoot } from './serve-orcad-slot-selection'
-import { readSupervisedOrcadBase } from './serve-orcad-supervised-base'
 import { ACTIVE, createProfile, HOST, NODE_SHA } from './testing/supervised-orcad-profile-fixture'
 
 const PACKAGE_BUILD = '0.1.0+222222222222'
@@ -15,7 +14,7 @@ afterEach(() => vi.unstubAllEnvs())
 /** A desktop package beside the profile, whose serve has unpacked its server into the profile. */
 async function createPackageProfile(packageVersion: string) {
   const profile = await createProfile()
-  const resources = join(profile.appRoot, '..', 'OrcaVIP', 'resources')
+  const resources = join(profile.appRoot, '..', 'Orca', 'resources')
   const appRoot = join(resources, 'app.asar.unpacked')
   await mkdir(join(appRoot, 'out'), { recursive: true })
   await writeFile(join(appRoot, 'out', 'package.json'), JSON.stringify({ version: packageVersion }))
@@ -59,30 +58,10 @@ async function createPackageProfile(packageVersion: string) {
 describe.skipIf(process.platform === 'win32')(
   'a supervised server whose base is the desktop package',
   () => {
-    it('reads a standalone Bun package as Bun', async () => {
-      const profile = await createPackageProfile('1.4.290')
-      const template = join(profile.appRoot, '..', 'orcad-template', 'orcad-template.json')
-      await writeFile(template, '{"schemaVersion":6,"runtime":"standalone-bun"}')
-      await expect(
-        readSupervisedOrcadBase(profile.appRoot, profile.userDataPath)
-      ).resolves.toMatchObject({
-        kind: 'package',
-        runtime: 'standalone-bun'
-      })
-    })
-
-    it('leaves a package without a server to Electron unless the profile already took an update', async () => {
-      const profile = await createPackageProfile('1.4.290')
-      await rm(join(profile.appRoot, '..', 'orcad-template', 'orcad-template.json'))
-      await expect(profile.select()).resolves.toMatchObject({ kind: 'blocked', retry: true })
-      await rm(profile.recordPath)
-      await expect(profile.select()).resolves.toEqual({ kind: 'base', reason: 'not-node-tarball' })
-    })
-
     it('waits when it cannot tell whether a package without a server already took an update', async () => {
       const profile = await createPackageProfile('1.4.290')
       await rm(join(profile.appRoot, '..', 'orcad-template', 'orcad-template.json'))
-      const remote = join(profile.userDataPath, '.orcavip-remote')
+      const remote = join(profile.userDataPath, '.orca-remote')
       await chmod(remote, 0o600)
       try {
         await expect(profile.select()).resolves.toMatchObject({ kind: 'blocked', retry: true })

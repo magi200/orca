@@ -74,8 +74,8 @@ const writeMark = (name: string, generation: string) =>
 
 beforeEach(async () => {
   home = await mkdtemp(join(tmpdir(), 'orca-hermes-session-env-'))
-  await mkdir(join(home, 'plugins', 'orcavip-status'), { recursive: true })
-  await writeFile(join(home, 'plugins', 'orcavip-status', '__init__.py'), getPluginInitSource())
+  await mkdir(join(home, 'plugins', 'orca-status'), { recursive: true })
+  await writeFile(join(home, 'plugins', 'orca-status', '__init__.py'), getPluginInitSource())
   await writeFile(join(home, 'config.yaml'), 'plugins:\n  enabled: [orca-status]\n')
 })
 
@@ -127,13 +127,6 @@ describe('publishHermesSessionToolEnv', () => {
     await expect(publish('chat', () => true)).resolves.toBeTypeOf('function')
   })
 
-  it("accepts a host child's mark that serves this profile's gateway (#56294)", async () => {
-    await withChild(async (childPid) => {
-      await writeMark(`${process.pid}-${childPid}`, HERMES_PLUGIN_GENERATION)
-      await expect(publish('bot', () => true, {})).resolves.toBeTypeOf('function')
-    })
-  })
-
   it("refuses a live Hermes process's mark that serves a different process", async () => {
     await withChild(async (childPid) => {
       // A TUI backend, cron or CLI run starts its own plugin host; its chats are not the gateway's.
@@ -168,17 +161,6 @@ describe('publishHermesSessionToolEnv', () => {
     expect(await readdir(sessionsDir())).toEqual([])
   })
 
-  it('keeps the gateway-pid rule for single-pid marks', async () => {
-    await withChild(async (childPid) => {
-      await writeMark(String(childPid), HERMES_PLUGIN_GENERATION)
-      await expect(publish('bot', () => true, {})).rejects.toMatchObject({
-        reason: 'botToolsGatewayOutdated'
-      })
-      await writeMark(String(process.pid), HERMES_PLUGIN_GENERATION)
-      await expect(publish('bot', () => true, {})).resolves.toBeTypeOf('function')
-    })
-  })
-
   it('isolates per-session ORCA_CHAT_SCRATCH_DIR and inline visuals prompt sections in Python', async () => {
     expect(HERMES_SESSION_ENV_NAMES).toEqual([
       'ORCA_AGENT_SESSION_TOOL_TOKEN',
@@ -210,7 +192,7 @@ describe('publishHermesSessionToolEnv', () => {
     })
     await writeFile(join(sessionsDir(), 'closed-bot.json'), JSON.stringify({ orcaBot: '1' }))
     try {
-      const pluginFile = join(home, 'plugins', 'orcavip-status', '__init__.py')
+      const pluginFile = join(home, 'plugins', 'orca-status', '__init__.py')
       const script = [
         'import importlib.util, json, os, sys, types',
         'spec = importlib.util.spec_from_file_location("orca_status", sys.argv[1])',

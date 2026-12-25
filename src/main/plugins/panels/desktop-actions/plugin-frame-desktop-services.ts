@@ -38,7 +38,7 @@ export function getPluginDesktopFrameServices(): PluginDesktopFrameServices | nu
   return services
 }
 
-/** The host window whose frame made the call; accepts registered full windows too (F6). */
+/** The host window whose frame made the call; accepts registered full windows too. */
 function callingWindow(scope: PluginHostCallScope): BrowserWindow {
   const sender =
     scope.callerWebContentsId === undefined
@@ -55,7 +55,7 @@ function callingWindow(scope: PluginHostCallScope): BrowserWindow {
   return window
 }
 
-/** Where a host confirmation shows: the calling frame's window; for workers, OrcaVIP's focused
+/** Where a host confirmation shows: the calling frame's window; for workers, Orca's focused
  *  full window, else the first one the person can see. */
 function confirmationWindow(
   scope: PluginHostCallScope,
@@ -177,7 +177,7 @@ export function installPluginDesktopFrameServices(
       }
       // The prompt may have stayed open while the plugin was disabled or removed.
       scope.assertActive()
-      // Why: only a click on OrcaVIP's Link or Markdown link control follows the link setting; a
+      // Why: only a click on Orca's Link or Markdown link control follows the link setting; a
       // frame's own call (often sign-in) keeps the system browser, with its accounts.
       const { click } = scope
       const parsed = new URL(url)

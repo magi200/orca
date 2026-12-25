@@ -28,7 +28,7 @@ function setup(id: string, hostId: ProjectHostSetup['hostId'], path: string): Pr
 
 const setups = [
   setup('a', 'local', '/Users/dev/orca'),
-  setup('b', 'local', '/Users/dev/orcavip/workspaces/orca'),
+  setup('b', 'local', '/Users/dev/orca/workspaces/orca'),
   setup('c', 'ssh:openclaw', '/home/dev/orca')
 ]
 

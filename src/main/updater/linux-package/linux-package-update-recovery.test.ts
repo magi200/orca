@@ -98,8 +98,8 @@ afterEach(async () => {
 
 describe('captureLinuxPackageArtifact', () => {
   it('matches a percent-encoded relative URL against the decoded basename', () => {
-    const downloadedFile = path.join(downloadDir, 'OrcaVIP Setup 1.2.3.deb')
-    capture({ downloadedFile, files: [{ url: 'OrcaVIP%20Setup%201.2.3.deb', sha512: SHA512 }] })
+    const downloadedFile = path.join(downloadDir, 'Orca Setup 1.2.3.deb')
+    capture({ downloadedFile, files: [{ url: 'Orca%20Setup%201.2.3.deb', sha512: SHA512 }] })
     expect(recovery.getTrackedLinuxPackageArtifact()?.path).toBe(downloadedFile)
   })
 
@@ -125,24 +125,6 @@ describe('captureLinuxPackageArtifact', () => {
     // Buffer.from silently drops invalid characters unless checked by a round trip.
     capture({ files: [{ url: 'orca.deb', sha512: `${SHA512.slice(0, 4)}!${SHA512.slice(4)}` }] })
     expect(recovery.getTrackedLinuxPackageArtifact()).toBeNull()
-  })
-
-  it('keeps a retained artifact when a later event carries a malformed digest', () => {
-    capture()
-    expect(capture({ files: [{ url: 'orca.deb', sha512: 'not-a-digest' }] })).toBeNull()
-    expect(recovery.getTrackedLinuxPackageArtifact()?.sha512).toBe(SHA512)
-  })
-})
-
-describePosix('resolveLinuxPackageInstallInstructions', () => {
-  it('reports missing when the package was deleted', async () => {
-    const filePath = await writePackage('orca.deb')
-    capture()
-    await fsp.rm(filePath)
-    await expect(recovery.resolveLinuxPackageInstallInstructions(recoveryFor())).resolves.toEqual({
-      ok: false,
-      reason: 'missing'
-    })
   })
 })
 

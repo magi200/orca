@@ -8,16 +8,13 @@ import { join } from 'node:path'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import type { HooksConfig } from '../../../agent-hooks/installation/configuration/hook-config-schema'
 import { resolveHooksJsonWritePath } from '../../../agent-hooks/installation/configuration/hook-config-write-path'
-import {
-  isPlainObject,
-  readHooksJsonWithRaw
-} from '../../../agent-hooks/installation/configuration/hooks-json-read'
+import { readHooksJsonWithRaw } from '../../../agent-hooks/installation/configuration/hooks-json-read'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
-import '../../trust/toml/config-toml-trust'
 import {
   getExplicitHomeCodexHookSourcePath as getCodexExplicitHomeHookSourcePath,
   normalizeCodexTrustSourcePath as normalizeCodexHookSourcePath
 } from '../../trust/identity/codex-trust-identity'
+import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export function getRealHomeHooksJsonPath(): string {
   return join(getSystemCodexHomePath(), 'hooks.json')
@@ -39,7 +36,7 @@ function getRealHomeHookStateDir(userDataPath: string): string {
 
 export class HooksJsonChangedError extends Error {
   constructor() {
-    super('Codex hooks.json changed since OrcaVIP read it')
+    super('Codex hooks.json changed since Orca read it')
     this.name = 'HooksJsonChangedError'
   }
 }
@@ -53,18 +50,18 @@ export function readRealHomeHooksFileProblem(): { detail: string; unparsable: bo
   return isAddableHooksFile(config)
     ? null
     : {
-        detail: `OrcaVIP cannot add its hook to ${hooksJsonPath}, so OrcaVIP shows no status for ~/.codex`,
+        detail: `Orca cannot add its hook to ${hooksJsonPath}, so Orca shows no status for ~/.codex`,
         unparsable: unparsable === true
       }
 }
 
-// Reject shapes Codex skips so adding OrcaVIP hooks cannot clobber unsupported user data.
+// Reject shapes Codex skips so adding Orca hooks cannot clobber unsupported user data.
 export function isAddableHooksFile(config: HooksConfig | null): config is HooksConfig {
   return (
     config !== null &&
     Object.keys(config).every((key) => key === 'hooks' || key === 'description') &&
     (config.hooks === undefined ||
-      (isPlainObject(config.hooks) && Object.values(config.hooks).every(Array.isArray)))
+      (isPlainRecord(config.hooks) && Object.values(config.hooks).every(Array.isArray)))
   )
 }
 

@@ -1,6 +1,6 @@
 /**
  * Keeps each drive letter's saved answer true without opening the drive: the classifier reads the
- * registry and the connection list, never the share, so a stopped distro stays stopped.
+ * registry and this logon's drive names, never the share, so a stopped distro stays stopped.
  */
 import { getCachedWslDistros } from '../discovery/distro-catalog'
 import {
@@ -10,7 +10,11 @@ import {
 } from '../discovery/wsl-installation'
 import { classifyDriveLetters, driveLetterClassifiedAt } from './drive-letter-kinds'
 import { wslMappedDriveLastKnownShare } from './wsl-mapped-drive-last-known'
-import { wslMappedDriveLetterForCheck } from './wsl-mapped-drive-last-known-read'
+import {
+  isWslBackedPath,
+  isWslShare,
+  wslMappedDriveLetterForCheck
+} from './wsl-mapped-drive-last-known-read'
 
 // A drive remapped after this long is noticed by the next gate that reads a path on it.
 const REVERIFY_MAX_AGE_MS = 5 * 60_000
@@ -29,6 +33,26 @@ function noWslDistros(installation = peekWslInstallation()): boolean {
  */
 export function noWslForMappedDrives(): boolean {
   return !mayHaveWsl(peekWslInstallation())
+}
+
+/** Verify the whole search path together. Even a stat on a WSL share can start its distro. */
+export async function windowsSearchPathMayReachWsl(paths: readonly string[]): Promise<boolean> {
+  if (paths.some(isWslBackedPath)) {
+    return true
+  }
+  const letters = paths.map(wslMappedDriveLetterForCheck).filter((letter) => letter !== null)
+  if (!letters.length || noWslForMappedDrives()) {
+    return false
+  }
+  const startedAt = Date.now()
+  await classifyDriveLetters(letters, undefined, REVERIFY_MAX_AGE_MS, startedAt)
+  return letters.some((letter) => {
+    if ((driveLetterClassifiedAt(letter) ?? -1) < startedAt) {
+      return true
+    }
+    const answer = wslMappedDriveLastKnownShare(letter, REVERIFY_MAX_AGE_MS)
+    return answer?.lookup !== 'read' || isWslShare(answer.share)
+  })
 }
 
 // An unreadable registry can't rule WSL out: an unanswered drive may map there.
@@ -94,7 +118,7 @@ export function recheckWslMappedDriveInBackground(
  * Launch: a project or folder's letter with no saved answer, or one whose last lookup failed, is
  * classified before any scan can read it, since the gates only know a drive maps into WSL from
  * that answer. Every other letter (answered ones, and those only worktree records or terminal tabs
- * name) is classified in the same run without waiting (a drive remapped while OrcaVIP was closed).
+ * name) is classified in the same run without waiting (a drive remapped while Orca was closed).
  * Only a host whose registry shows WSL, or can't be read, waits: elsewhere no drive can map into
  * a distro, so readiness never waits on the service queries that would prove it.
  */

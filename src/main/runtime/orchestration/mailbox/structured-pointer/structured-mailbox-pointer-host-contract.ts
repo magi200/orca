@@ -1,6 +1,7 @@
 import type { ChatMailPlace } from '../../../../../shared/connectors/external-conversation-link'
 import type { AgentMessageSource } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { MailOwnershipRow } from '../../db/messages/undelivered-inbox-query'
 import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
 import type { OrchestrationMessageWaiter } from '../terminal-pointer/mailbox-pointer-eligibility'
 import type { StructuredPointerTarget } from './structured-mailbox-pointer-delivery'
@@ -16,7 +17,7 @@ import type { ReportFollowUpAction } from '../../../../../shared/orchestration/m
 import type {
   JournalMailAttempt,
   JournalMailObservation
-} from '../../../../native-chat/agent-session-journal/journal-mail-observation'
+} from '../../../../native-chat/agent-session-journal/submissions/journal-mail-observation'
 
 export type StructuredPointerSendOutcome =
   /** The chat's queue took it, as it takes a person's message sent while the agent works. */
@@ -56,6 +57,8 @@ export type StructuredMailboxPointerHost = {
   /** A send would start a turn now: nothing running and nothing holding the queue. False when that
    *  can't be read. */
   idle?: (sessionId: string) => Promise<boolean>
+  /** Codex is writing its answer, so only urgent mail goes in now. */
+  writingAnswer?: (sessionId: string) => boolean
   /** Current lease fence; `null` when no record backs the session any more. */
   currentFence: (sessionId: string) => number | null
   /** Coalesced journal publications of a session; returns the unsubscribe. */
@@ -66,17 +69,19 @@ export type StructuredMailboxPointerHost = {
   mailHeld?: StructuredMailOwner['mailHeld']
   /** The chat's agent is running, not still starting. */
   agentReady?: (sessionId: string) => boolean
-  /** No agent runs in this chat and OrcaVIP removed its workspace: mail can never start it. */
+  /** Restored mail may go to this chat now: its agent runs, or recovery may start it. */
+  takesRestoredMail?: (sessionId: string, mailboxHandle: string) => boolean
+  /** No agent runs in this chat and Orca removed its workspace: mail can never start it. */
   chatGone?: (sessionId: string) => boolean
 }
 
 /** A session owner's rules for the mail it receives: what one turn carries, and admitting it. */
 export type StructuredMailOwner = {
-  narrowBatch: (
+  narrowBatch: <T extends MailOwnershipRow>(
     sessionId: string,
-    messages: MessageRow[],
+    messages: T[],
     mailboxHandle?: string
-  ) => { messages: MessageRow[]; ended: string[]; held?: true }
+  ) => { messages: T[]; ended: string[]; held?: true }
   beforeSend: (input: Parameters<StructuredMailboxPointerHost['send']>[0]) => void
   /** The session takes no mail now (a paused bot's chat): it stays unread, and waiting cards stay queued. */
   mailHeld: (sessionId: string, mailboxHandle?: string) => boolean
@@ -94,7 +99,7 @@ export type StructuredMailReportItem = (
   message: MessageRow
 ) => Promise<BotItemReportFact | null>
 
-/** The owning bot of an OrcaVIP-authored item-mail message, read synchronously from persisted payload metadata; null when absent. */
+/** The owning bot of an Orca-authored item-mail message, read synchronously from persisted payload metadata; null when absent. */
 export type StructuredMailItemOwner = (message: MessageRow) => BotItemOwner | null
 
 export type StructuredPointerDeliveryDependencies<TWaiter extends OrchestrationMessageWaiter> = {
@@ -119,11 +124,11 @@ export type StructuredPointerDeliveryDependencies<TWaiter extends OrchestrationM
   replyFollowUp?: StructuredMailFollowUp
   /** The item a finished worker's report names, read at each delivery. */
   reportItem?: StructuredMailReportItem
-  /** The owning bot of OrcaVIP-authored item mail, read at each delivery. */
+  /** The owning bot of Orca-authored item mail, read at each delivery. */
   itemOwner?: StructuredMailItemOwner
   /** The chat's bound conversation and whether its answer to this mail lands there; null if unbound. */
   conversationPlace?: (sessionId: string, from: AgentMessageSource) => ChatMailPlace | null
-  /** What OrcaVIP calls a sender now, snapshotted onto the message; null when it has no name. */
+  /** What Orca calls a sender now, snapshotted onto the message; null when it has no name. */
   senderSnapshotReader?: () => SenderSnapshotResolver
   senderSnapshot: SenderSnapshotResolver
   /** Backoff schedule for retrying transient start/admission failures; defaults to exponential backoff. */

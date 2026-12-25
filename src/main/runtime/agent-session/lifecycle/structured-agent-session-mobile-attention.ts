@@ -32,7 +32,7 @@ import { isBotGroupMemberSession, type BotGroup } from '../../../../shared/bots/
 import {
   buildNotificationOptions,
   notificationNeedsSlackReplyCheck
-} from '../../../ipc/notifications/notification-options'
+} from '../../../notifications/notification-options'
 import type { MobileNotificationDispatchEvent } from '../../push/notifications/runtime-mobile-notification-controller'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
@@ -246,7 +246,7 @@ export function createStructuredAttentionMobileDelivery(
         ...(isBotSession ? { agentBotSession: true as const } : {})
       }
       const { title, body } = questionId
-        ? { title: 'OrcaVIP', body: 'An agent needs your attention. Open OrcaVIP to view.' }
+        ? { title: 'Orca', body: 'An agent needs your attention. Open Orca to view.' }
         : buildNotificationOptions(
             notificationNeedsSlackReplyCheck(request) && deps.repliesInSlack?.(sessionId)
               ? { ...request, agentRepliesInSlack: true }

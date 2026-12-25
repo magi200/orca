@@ -3,7 +3,7 @@ import { PowerOff } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { startWslHostAndReloadProjects } from '@/runtime/hosts/wsl/wsl-host-user-start'
-import { getWslHostsTurnedOffLabel } from '../../host-admission/wsl/wsl-host-row-status'
+import { getWslHostsTurnedOffLabel } from '@/runtime/hosts/wsl/wsl-host-row-status'
 import {
   handleRepoHeaderActionPointerDown,
   stopRepoHeaderKeyboardToggle
@@ -49,7 +49,7 @@ export function RepoWslHostsTurnedOffIndicator({
             <div className="text-muted-foreground">
               {t(
                 'auto.components.sidebar.RepoScanUnavailableIndicator.wslHostsOffConnectHint',
-                "While they're off, OrcaVIP connects this host only when you ask. Click to connect it; this starts its distro if it's stopped."
+                "While they're off, Orca connects this host only when you ask. Click to connect it; this starts its distro if it's stopped."
               )}
             </div>
           </div>

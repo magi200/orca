@@ -43,7 +43,7 @@ import {
 } from './mobile-new-tab-agent-options'
 
 const WORKSPACE_ON_OTHER_RUNTIME_MESSAGE =
-  'This workspace runs on another OrcaVIP server. Pair that server directly to see its agents.'
+  'This workspace runs on another Orca server. Pair that server directly to see its agents.'
 
 export class MobileWorkspaceOnOtherRuntimeError extends Error {
   constructor() {
@@ -178,7 +178,7 @@ async function loadDetectedAgents(
   if (cachedMatch && probe.cachedRepos) {
     repos = probe.cachedRepos
   } else {
-    const repoResponse = await newTabRepoListRead.request(client)
+    const repoResponse = await newTabRepoListRead.request(client, { deferInlineIcons: true })
     repos = newTabRepoListRead.interpret(repoResponse)
   }
   const matchingRepos = repos.filter((candidate) => candidate.id === repoId)

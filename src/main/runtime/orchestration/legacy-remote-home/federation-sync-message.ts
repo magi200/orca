@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   MESSAGE_TYPES,
   type MessagePriority,
@@ -20,7 +21,7 @@ export type RelayedMessage = {
   type: MessageType
   priority: MessagePriority
   threadId: string | null
-  /** The message a reply answers; an older worker's OrcaVIP omits it. */
+  /** The message a reply answers; an older worker's Orca omits it. */
   replyTo?: string
   payload: string | null
 }
@@ -83,7 +84,7 @@ export function parseFederatedLifecycle(
     return {
       kind: 'rejected',
       code: 'invalid_payload',
-      reason: error instanceof Error ? error.message : String(error)
+      reason: errorMessage(error)
     }
   }
   if (payload.dispatchId !== dispatchId || payload.taskId !== taskId) {

@@ -7,20 +7,12 @@ import {
 } from '@/components/shared/kill-all-terminal-surfaces'
 import { waitForWorkspaceSessionReady } from '@/lib/workspace/activation/worktree-agent-activation-gate'
 import { useAppStore } from '../../../store/index'
+import { showStopAllFailure } from './stop-all-sessions-failure-toast'
 
 let stopAllInFlight = false
 
-function showStopAllFailure(): void {
-  toast.error(
-    translate(
-      'quitAndStopAllSessions.failed',
-      "Couldn't stop every terminal session, so OrcaVIP stayed open."
-    )
-  )
-}
-
 // Why stricter than a Settings warning: quitting past any of these would leave a tab or session
-// that comes back, or keeps running, after OrcaVIP exits.
+// that comes back, or keeps running, after Orca exits.
 function stoppedEverySession(summary: KillAllTerminalSurfacesSummary): boolean {
   return (
     summary.daemon.status === 'fulfilled' &&

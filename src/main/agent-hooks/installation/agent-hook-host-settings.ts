@@ -3,7 +3,7 @@ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { titleHasAgentName } from '../../../shared/agent-status/title/agent-name-token-match'
 import type { HookServerStartOptions } from '../server/server-types'
 import type * as LazyWslHookRelay from '../wsl-relay/lazy-wsl-hook-relay'
-import { getPtyIdForPaneKey } from '../../ipc/pty/pane/key-state'
+import { getPtyIdForPaneKey } from '../../pty/pane/key-state'
 import { wslLocalPtyPresence } from '../wsl-relay/wsl-local-pty-presence'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { AgentHookServer } from '../server/agent-hook-server'
@@ -130,7 +130,7 @@ export function ptyHookSettings(
       }
       hooks.waitingPlugins.set(id, files)
       if (files.probing) {
-        // OMP already has an OrcaVIP-owned fallback independent of PATH.
+        // OMP already has an Orca-owned fallback independent of PATH.
         void catchUpPlugins({ omp: files.omp }, getSettings).catch(() => {})
         const found = await files.probing
         if (hooks.waitingPlugins.get(id) !== files) {

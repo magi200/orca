@@ -2,7 +2,7 @@ import {
   getTerminalNoticeLifetime,
   isTerminalNoticeLifetimeCurrent,
   type TerminalNoticeLifetime
-} from '../terminal-notice-lifetime'
+} from '@/store/terminals/retirement/terminal-notice-lifetime'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -135,7 +135,7 @@ export function CodexSharedServerBanner({
             <>
               {t(
                 'terminal.codexSharedServerBanner.openedBeforeUpdateBody',
-                'This terminal was opened before OrcaVIP started giving each Codex its own server.'
+                'This terminal was opened before Orca started giving each Codex its own server.'
               )}{' '}
               <PaneBannerLearnMore onClick={() => showDialog('oldTerminal')} />
             </>
