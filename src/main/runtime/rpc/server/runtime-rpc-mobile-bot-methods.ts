@@ -1,6 +1,6 @@
 /** Bot, bot Google panel and webhook methods a phone may call, run on the bot's own host; spread into the execution-host routes.
  *  The paired phone is the owner, so it calls every bot method the desktop does. bots.access.*
- *  answers are logged with the phone's device (decision D3). */
+ *  answers are logged with the phone's device. */
 export const MOBILE_BOT_RPC_METHODS = [
   'bots.access.decide',
   'bots.access.list',
@@ -137,9 +137,9 @@ export const MOBILE_BOT_RPC_METHODS = [
   'google.client.import',
   'google.default.set',
   'google.disconnect',
-  // Pasted back only when nothing could show its page in OrcaVIP's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
+  // Pasted back only when nothing could show its page in Orca's browser (CONNECTOR_SIGN_IN_ON_PHONE_RUNTIME_CAPABILITY).
   'google.finishSignIn',
-  // Its page opens in OrcaVIP's browser on the host, whose own loopback takes the return.
+  // Its page opens in Orca's browser on the host, whose own loopback takes the return.
   'google.signIn.cancel',
   'google.signIn.start',
   'google.signIn.wait',

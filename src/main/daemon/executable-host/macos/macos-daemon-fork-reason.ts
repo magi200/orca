@@ -1,5 +1,6 @@
 import { posix } from 'node:path'
 import type { ForkFallbackValue } from '../../../../shared/terminal/daemon/daemon-tcc-denial-capture'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type MacDaemonForkReason = Exclude<ForkFallbackValue, 'none' | 'unknown'>
 
@@ -31,7 +32,7 @@ export function fallBackToFork(
   deadlineMs: number
 ): { kind: 'fallback'; reason: MacDaemonForkReason } {
   if (Date.now() > deadlineMs) {
-    const base = error instanceof Error ? error.message : String(error)
+    const base = errorMessage(error)
     throw new Error(`macOS launchd fallback failed (${reason}): ${base}`, { cause: error })
   }
   setLastMacDaemonForkReason(reason)
@@ -51,7 +52,7 @@ export function macDaemonForkDowngradesLaunchd(
 
 /**
  * Fail-closed check: returns true unless the incumbent identity positively proves it was NOT
- * launched from the macOS stable-bundle (`OrcaVIP Agents.app`) launchd helper.
+ * launched from the macOS stable-bundle (`Orca Agents.app`) launchd helper.
  */
 export function isMacLaunchdIncumbentIdentity(
   identity: { providerSpawn?: boolean; spawnerExecPath?: string | null } | null | undefined,

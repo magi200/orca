@@ -119,7 +119,7 @@ async function memoryWriter(
 
 // The bot's own SOUL.md or MEMORY.md edit is what its next turn already knows; any other change
 // stays unrecorded so the next turn sends it. A MEMORY.md change made during the turn is the
-// bot's own, however it wrote it, unless OrcaVIP saw another writer: a record change (another
+// bot's own, however it wrote it, unless Orca saw another writer: a record change (another
 // chat's turn end, Settings, Forget, Undo, tidy-up) or an overlapping turn without a matching edit.
 // One made before the turn started is never its own. SOUL.md, which has no record, counts only
 // the turn's edit rows.
@@ -173,10 +173,14 @@ export function endBotTurnMemory(
         // memory/ by the MEMORY.md rule, with no record: the turn's own when it ran alone, from
         // the files the agent had at its start.
         const hadTopics = given.get(sessionId)?.topics
-        if (edited && hadTopics && botMemoryTopicsKey(hadTopics) === topicsAtStart) {
-          if (botMemoryTopicsKey(topics) !== topicsAtStart && (await alone())) {
-            update(sessionId, { topics })
-          }
+        if (
+          edited &&
+          hadTopics &&
+          botMemoryTopicsKey(hadTopics) === topicsAtStart &&
+          botMemoryTopicsKey(topics) !== topicsAtStart &&
+          (await alone())
+        ) {
+          update(sessionId, { topics })
         }
         // Not known yet: everything in the file is new.
         const before = recorded ?? ''

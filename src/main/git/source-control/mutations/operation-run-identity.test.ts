@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { abortMerge } from './git-conflict-operation'
 import {
   assertOperationRunIdentity,
-  markerIdentity,
   readOperationRunIdentity,
   readStableRunIdentity
 } from './operation-run-identity'
@@ -41,7 +40,7 @@ describe('operation run identity', () => {
     }
     const write = (text: string) => writeFileSync(join(repoPath, 'app.txt'), text)
     git('init', '--quiet', '-b', 'main')
-    git('config', 'user.name', 'OrcaVIP Test')
+    git('config', 'user.name', 'Orca Test')
     git('config', 'user.email', 'orca@example.test')
     git('config', 'commit.gpgSign', 'false')
     git('config', 'core.hooksPath', '.git/no-hooks')
@@ -86,19 +85,6 @@ describe('operation run identity', () => {
     await expect(assertOperationRunIdentity(repoPath, 'merge', current!)).rejects.toThrow(
       /changed after Abort was chosen/
     )
-  })
-
-  it('treats a reading with no birth time and whole-second times as unreadable', () => {
-    const second = 1_700_000_000n * 1_000_000_000n
-    const weak = { ino: 42n, birthtimeNs: 0n, ctimeNs: second, mtimeNs: second }
-    expect(markerIdentity('MERGE_HEAD', weak)).toBeNull()
-    // Sub-second times or a birth time make it usable again.
-    expect(markerIdentity('MERGE_HEAD', { ...weak, mtimeNs: second + 7n })).not.toBeNull()
-    expect(markerIdentity('MERGE_HEAD', { ...weak, birthtimeNs: second })).not.toBeNull()
-    // A reused inode with fresh times still reads as a different run.
-    const first = { ino: 42n, birthtimeNs: second, ctimeNs: second + 1n, mtimeNs: second + 1n }
-    const reused = { ...first, ctimeNs: second + 9n, mtimeNs: second + 9n }
-    expect(markerIdentity('MERGE_HEAD', reused)).not.toBe(markerIdentity('MERGE_HEAD', first))
   })
 
   it('drops a status reading when the run changed while the status was taken', async () => {

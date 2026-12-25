@@ -30,7 +30,7 @@ import { useCatalogAppThemes, type CatalogAppTheme } from './use-catalog-app-the
 import {
   disambiguatedContentPluginNames,
   disambiguatedPluginContentLabels
-} from '../../../plugins/presentation/plugin-name-disambiguation'
+} from '@/lib/plugins/plugin-name-disambiguation'
 
 type BuiltInTheme = GlobalSettings['theme']
 
@@ -159,7 +159,7 @@ export function AppearanceThemeControl({
   )
 }
 
-/** The app theme painted while OrcaVIP is in one mode: built-in, the terminal's colors, or any
+/** The app theme painted while Orca is in one mode: built-in, the terminal's colors, or any
  *  enabled plugin theme of that mode. */
 export function AppearanceThemeSlotSelect({
   base,

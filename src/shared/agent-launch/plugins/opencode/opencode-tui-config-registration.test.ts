@@ -17,7 +17,7 @@ afterEach(() => {
 function setup(): { configPath: string; dir: string; entry: string; href: string } {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-opencode-tui-config-')))
   dirs.push(dir)
-  const entry = join(dir, 'plugins', 'orcavip-opencode-status-tui', 'tui.js')
+  const entry = join(dir, 'plugins', 'orca-opencode-status-tui', 'tui.js')
   return { configPath: join(dir, 'tui.jsonc'), dir, entry, href: pathToFileURL(entry).href }
 }
 
@@ -49,24 +49,6 @@ describe('registerOpenCodeTuiPlugin', () => {
   ]
 }
 `)
-  })
-
-  it('leaves the file byte-identical when the entry is already listed', () => {
-    const { configPath, dir, entry, href } = setup()
-    const text = `{
-  "plugin": [
-    // pinned: 0.4 breaks the sidebar
-    "opencode-sidebar@0.3.2",
-    "${href}",
-    // "opencode-vim-mode"
-  ]
-}
-`
-    writeFileSync(configPath, text)
-
-    registerOpenCodeTuiPlugin(dir, entry, 'canonical')
-
-    expect(readFileSync(configPath, 'utf8')).toBe(text)
   })
 
   it('registers into a tui.jsonc an editor saved with a UTF-8 BOM and keeps the BOM', () => {

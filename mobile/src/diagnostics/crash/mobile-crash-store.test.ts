@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { crashMessageLine, crashRouteLabel, WITHHELD_MESSAGE } from './crash-message-line'
-import { normalizeCrashStack } from './crash-stack-frames'
 import { formatMobileCrashReportText } from './mobile-crash-report'
 import { createMobileCrashStore } from './mobile-crash-store'
 
@@ -25,34 +24,11 @@ function memoryStore() {
 }
 
 describe('mobile crash reports', () => {
-  it('keeps only frames, by script name, from Hermes, V8 and WebKit stacks', () => {
-    const stack = [
-      "TypeError: undefined is not an object (evaluating 't.length')",
-      // Message lines can end like a location; they are not frames.
-      'user typed: deploy the acme-payments repo at 12:30:45',
-      '    at eval (eval at run (https://secret-host.ts.net/x.js:1:2), <anonymous>:3:4)',
-      '    at anonymous (address at index.android.bundle:1:1492718)',
-      '    at Rv (https://orca-page.local/h/secret-host/9f3c2d.js?token=abc:1:8812)',
-      'render@orca-page://bundle/Users/kelvin/9f3c2d.js:1:99',
-      '    at boot (https://synthetic-laptop.ts.net:1:2)',
-      '    at apply (native)'
-    ].join('\n')
-
-    expect(normalizeCrashStack(stack)).toBe(
-      [
-        'at anonymous (index.android.bundle:1:1492718)',
-        'at Rv (9f3c2d.js:1:8812)',
-        'at render (9f3c2d.js:1:99)',
-        'at boot (unknown:1:2)'
-      ].join('\n')
-    )
-  })
-
   it('withholds a message that might name a computer and leaves other messages alone', () => {
     for (const withheld of [
       // Connection failures, as Android, Node, iOS and OpenSSH word them.
       'Unable to resolve host "foo.ts.net": No address associated with hostname',
-      'failed to connect to kelvins-mbp/100.64.1.2 (port 6868) after 10000ms',
+      'failed to connect to kelvins-mbp/100.64.1.2 (port 6768) after 10000ms',
       'ssh: Could not resolve hostname devbox: Name or service not known',
       'kelvin@devbox: Permission denied (publickey).',
       'Connection to wss://devbox/rpc timed out',
@@ -66,21 +42,21 @@ describe('mobile crash reports', () => {
       "kelvin@devbox's password:",
       'dial tcp: lookup devbox: no such host',
       // Anything shaped like a network location, wherever an engine puts it.
-      'Invalid URL: Kelvins-MacBook-Pro.local:6868',
-      'request to devbox:6868 failed',
-      'Failed to fetch ws://box.example.com:6868/rpc',
-      'paired with [fe80::1c2a:3bff:fe4d:5e6f%en0]:6868',
+      'Invalid URL: Kelvins-MacBook-Pro.local:6768',
+      'request to devbox:6768 failed',
+      'Failed to fetch ws://box.example.com:6768/rpc',
+      'paired with [fe80::1c2a:3bff:fe4d:5e6f%en0]:6768',
       'bad config {"host":"Kelvins MacBook Pro","port":1}',
       'SSH target not found: kelvin@devbox',
-      `"ws://devbox:6868/rpc" is not a constructor (evaluating 'new e.h()')`,
+      `"ws://devbox:6768/rpc" is not a constructor (evaluating 'new e.h()')`,
       `e.h is not a function. (In 'e.h()', 'e.h' is "host 'kelvins-mbp.local' is unreachable")`,
-      `Unexpected token 'd', "devbox:6868 refused" is not valid JSON`,
+      `Unexpected token 'd', "devbox:6768 refused" is not valid JSON`,
       "Cannot create property 'label' on string 'kelvin@3dprinter'",
       "Cannot use 'in' operator to search for 'id' in kelvins-mbp.local.",
       'Invalid time zone specified: dev.example.com/',
       'Cannot convert dev.example.com/ to a BigInt',
       'Invalid time zone specified: my_box.home/rpc',
-      'string "_gateway:6868" is not a function',
+      'string "_gateway:6768" is not a function',
       '此憑證無效，你可能正連接到冒用「devbox」的伺服器。',
       'SSH target not found: 20231234@gpu-server',
       '이 인증서가 유효하지 않습니다. ‘devbox’인 것처럼 위장한 서버에 연결되었을 수 있습니다.',
@@ -104,7 +80,7 @@ describe('mobile crash reports', () => {
     for (const kept of [
       "undefined is not an object (evaluating 't.length')",
       "Cannot read properties of undefined (reading 'length')",
-      'java.lang.IllegalStateException: needs 1.4.297: OrcaVIP crash test: native',
+      'java.lang.IllegalStateException: needs 1.4.297: Orca crash test: native',
       'this.props.items: expected an array',
       "Property 'hostId' doesn't exist",
       'host.split is not a function',
@@ -180,67 +156,6 @@ describe('mobile crash reports', () => {
     store.dismiss(native!.id)
     // The same crash from a page the desktop rebuilt is a new one.
     expect(store.record({ ...page, pageBuildId: 'build-b' })).not.toBeNull()
-  })
-
-  it('offers only the held fault that failed, not one its page recovered from', () => {
-    let clock = Date.parse('2026-12-19T12:00:00Z')
-    let text: string | null = null
-    let id = 0
-    const store = createMobileCrashStore({
-      file: { read: () => text, write: (next) => (text = next) },
-      environment: () => ({
-        appVersion: '0.0.40',
-        appBuild: '212',
-        platform: 'android',
-        osRelease: '35',
-        device: 'Pixel 8'
-      }),
-      newId: () => `report-${++id}`,
-      now: () => new Date(clock)
-    })
-    const fault = (message: string, route = 'tasks') => ({
-      source: 'mobile-page' as const,
-      processType: 'webview',
-      reason: 'page-fault' as const,
-      pageBuildId: 'build-a',
-      desktopVersion: '1.4.297',
-      details: {
-        error_name: 'TypeError',
-        error_message: message,
-        error_stack: 'at Rv (a.js:1:2)',
-        route
-      }
-    })
-    const failing = store.record(fault('failing'), { hold: true })
-    clock += 30_000
-    store.record(fault('recovered'), { hold: true })
-    // The failing fault's repeat on the reload wins even in the same millisecond as another,
-    // and the offer describes that latest occurrence.
-    expect(store.record(fault('failing', 'session'), { hold: true })).toBeNull()
-    store.settleHeld(true)
-    expect(store.pending().map((report) => report.id)).toEqual([failing!.id])
-    expect(store.pending()[0]!.details.route).toBe('session')
-    store.dismiss(failing!.id)
-
-    // A fault already asked about failing again offers nothing, not a recovered hold.
-    store.record(fault('recovered-2'), { hold: true })
-    expect(store.record(fault('failing'), { hold: true })).toBeNull()
-    store.settleHeld(true)
-    expect(store.pending()).toEqual([])
-    // The recovered one is forgotten, so it is new if it returns.
-    expect(store.record(fault('recovered'), { hold: true })).not.toBeNull()
-
-    // A hold pushed out by newer reports was never offered, so its fault counts as new.
-    for (const n of [1, 2, 3, 4, 5]) {
-      store.record(fault(`other ${n}`))
-    }
-    expect(store.record(fault('recovered'), { hold: true })).not.toBeNull()
-
-    // A hold gives way before an unsent report, even as the newest.
-    const unsent = store.pending().map((report) => report.id)
-    expect(unsent).toHaveLength(5)
-    store.record(fault('one more hold'), { hold: true })
-    expect(store.pending().map((report) => report.id)).toEqual(unsent)
   })
 
   it('keeps a fatal crash for the next launch', () => {

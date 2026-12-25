@@ -77,7 +77,7 @@ export type HostedReviewForBranchArgs = {
   currentHeadOid?: string | null
   /** Only selected-worktree surfaces set active: O(1) checks refresh per minute; O(N) lists refresh more slowly within the shared API budget (#11532). */
   active?: boolean
-  /** Desktop IPC only: an explicit Refresh, which may start a stopped WSL distro (E9). */
+  /** Desktop IPC only: an explicit Refresh, which may start a stopped WSL distro. */
   wakeWslDistro?: boolean
   /** Ask for a HostedReviewForBranchOutcome; older hosts drop it and answer with the bare review. */
   reportReadOutcome?: boolean
@@ -152,7 +152,7 @@ export type CreateHostedReviewErrorCode =
   | 'push_failed'
   | 'unknown'
 
-/** An OrcaVIP-authored create failure that clients can show in their own language. */
+/** An Orca-authored create failure that clients can show in their own language. */
 export type CreateHostedReviewFailureReason =
   | NonNullable<HostedReviewCreationBlockedReason>
   | 'branch_changed'
@@ -266,7 +266,7 @@ export type HostedReviewCreationEligibilityArgs = {
   linkedGiteaPR?: number | null
   /** Worktree HEAD; a merged review whose head differs is not the branch's review. */
   currentHeadOid?: string | null
-  /** The user's Create PR: it may start the repo's stopped WSL distro (E9). */
+  /** The user's Create PR: it may start the repo's stopped WSL distro. */
   wakeWslDistro?: boolean
 }
 

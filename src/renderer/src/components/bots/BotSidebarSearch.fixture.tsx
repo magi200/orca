@@ -11,7 +11,7 @@ import SidebarNav from '../sidebar/chrome/SidebarNav'
 import SidebarHeader from '../sidebar/chrome/SidebarHeader'
 import SidebarToolbar from '../sidebar/chrome/SidebarToolbar'
 import { SidebarBotsSection } from './SidebarBotsSection'
-import { setBotPurpose } from './bot-purpose-cache'
+import { setBotPurpose } from './create/bot-purpose-cache'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { useRef } from 'react'
 import type { VirtualizedScrollAnchor } from '@/lib/list-interaction/virtualized-scrolling/useVirtualizedScrollAnchor'
@@ -82,7 +82,7 @@ function store(hidePausedBots: boolean, bots: Bot[] = BOTS) {
         id: owner.folderWorkspaceId,
         projectGroupId: 'bots',
         name: owner.name,
-        folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+        folderPath: `/home/me/.orca/bots/${owner.folder}`
       })
     )
   }
@@ -309,7 +309,7 @@ function capped(
           id: owner.folderWorkspaceId,
           projectGroupId: 'bots',
           name: owner.name,
-          folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+          folderPath: `/home/me/.orca/bots/${owner.folder}`
         })
       )
     },
@@ -326,7 +326,7 @@ function capped(
           className="flex flex-col overflow-hidden bg-worktree-sidebar text-worktree-sidebar-foreground"
           style={{ height: options.windowHeight ?? 700 }}
         >
-          <div className="h-9 shrink-0 px-4 py-2 text-xs">OrcaVIP</div>
+          <div className="h-9 shrink-0 px-4 py-2 text-xs">Orca</div>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <SidebarContentViewport>
               <SidebarNav />

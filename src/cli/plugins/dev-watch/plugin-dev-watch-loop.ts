@@ -1,5 +1,6 @@
 import type { DevLoadResult, LogsResult } from '../plugin-runtime'
 import type { PluginHostListEntry } from '../../../shared/plugins/plugin-list-entry'
+import { errorMessage } from '../../../shared/errors/error-message'
 import type {
   PluginDevWatchApproval,
   PluginDevWatchEvent,
@@ -18,7 +19,7 @@ import {
   type PluginDevWatchShotHost
 } from './plugin-dev-watch-shot'
 
-/** What the loop asks of the OrcaVIP host; the handler binds it to RPC for one folder. */
+/** What the loop asks of the Orca host; the handler binds it to RPC for one folder. */
 export type PluginDevWatchHost = {
   refreshTypes(): Promise<string[]>
   /** `approvalFingerprint` overrides `--approve` once the person approved at the prompt. */
@@ -88,7 +89,7 @@ function findEntry(
   return strays.length === 1 ? strays[0] : undefined
 }
 
-/** A check that renders still fails while OrcaVIP itself does not run the plugin. */
+/** A check that renders still fails while Orca itself does not run the plugin. */
 function checkEvent(
   pluginKey: string,
   result: PluginDevWatchCheckResult,
@@ -103,10 +104,6 @@ function checkEvent(
     pluginStatus: snapshot.status,
     ...(snapshot.error ? { pluginError: snapshot.error } : {})
   }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 /** `--shot`: picks the panel once; an unknown `--shot-panel` unloads what this run loaded and fails. */

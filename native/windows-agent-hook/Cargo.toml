@@ -5,7 +5,7 @@ edition = "2021"
 publish = false
 
 # Why `orca-agent-hook`: it ships as resources\bin\orca-agent-hook.exe and installs under the
-# same name in ~/.orcavip/orcavip-hooks, so the name that runs matches the PE's OriginalFilename.
+# same name in ~/.orca/agent-hooks, so the name that runs matches the PE's OriginalFilename.
 [[bin]]
 name = "orca-agent-hook"
 path = "src/main.rs"
@@ -21,3 +21,5 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+# Keeps build-machine paths out of shipped binaries; needs Cargo 1.101+.
+trim-paths = "object"

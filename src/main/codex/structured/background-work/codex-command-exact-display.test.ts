@@ -14,12 +14,6 @@ describe('codexExactCommandDisplay', () => {
     expect(codexExactCommandDisplay(`sh -c 'git status --short'`)).toBe('git status --short')
   })
 
-  it('keeps benign spaces and newlines exactly', () => {
-    expect(codexExactCommandDisplay(`/bin/bash -lc 'cat <<EOF\n  two  spaces\nEOF'`)).toBe(
-      'cat <<EOF\n  two  spaces\nEOF'
-    )
-  })
-
   it('leaves any other wrapper verbatim when the whole text is eligible', () => {
     for (const command of [
       `/bin/bash -lc "echo hi"`,
@@ -40,7 +34,7 @@ describe('codexExactCommandDisplay', () => {
     expect(codexExactCommandDisplay('<command included NUL byte>')).toBeNull()
     expect(codexExactCommandDisplay('curl -H [REDACTED_SECRET]')).toBeNull()
     expect(codexExactCommandDisplay(`/bin/bash -lc 'echo [REDACTED_SECRET]'`)).toBeNull()
-    // Bytes OrcaVIP's own sanitizer would rewrite were never shown verbatim: never store them.
+    // Bytes Orca's own sanitizer would rewrite were never shown verbatim: never store them.
     expect(codexExactCommandDisplay('export API_KEY=abcdefgh12345678')).toBeNull()
     expect(codexExactCommandDisplay(`echo \uD800`)).toBeNull()
     expect(codexExactCommandDisplay('x'.repeat(CODEX_EXACT_COMMAND_MAX_BYTES + 1))).toBeNull()

@@ -1,6 +1,6 @@
 import { answersThroughOutbox } from '../../shared/agent-session/journal/journal-connector-reply'
 // The ends of chat turns their conversation didn't ask for: one adopted for its prompt tells how it
-// went and never what it said; an OrcaVIP-typed turn of a chat posting to Slack posts its reply too.
+// went and never what it said; an Orca-typed turn of a chat posting to Slack posts its reply too.
 import type { NativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type { ChatNews } from './external-conversation-chat'
 import type { ConversationEvent } from './external-conversation-events'
@@ -128,7 +128,7 @@ function turnTimesOf(ended: ChatTurnEnd['ended']): { tookMs?: number; turnStarte
 }
 
 export type ChatTurnReplies = {
-  /** Fills the reply outbox rows an ended turn answered (design item 125). */
+  /** Fills the reply outbox rows an ended turn answered. */
   replyFill?: () => ConversationReplyFill | null
 }
 
@@ -146,7 +146,7 @@ export type RepliedTurnEnd = 'told' | 'not-covered' | 'unsafe'
 
 /**
  * A turn that answered requests admitted through the reply outbox: their rows are filled, and a
- * conversation they cover hears the turn's state only (design item 125 §3). A usage-limit-cut
+ * conversation they cover hears the turn's state only. A usage-limit-cut
  * report turn reuses the same pause check and state-only emit with no outbox rows.
  */
 export async function endRepliedTurn(
@@ -230,7 +230,7 @@ export async function endRepliedTurn(
         liveLink.externalId === link.externalId))
   ) {
     // The cloud keeps the thread's failure from whichever of this and the reply lands last.
-    // Paused with a time the app shows: the thread says when it picks the work up (Phase 1 §4).
+    // Paused with a time the app shows: the thread says when it picks the work up.
     end.emit({
       ...end.ended,
       ...end.turnFor(turn),
@@ -344,8 +344,8 @@ export function retryAskerOf(
   ) {
     return {}
   }
-  // OrcaVIP's own ask, like its continuations: no person's name on it, so the chat never shows it as
-  // theirs, and it acts for someone OrcaVIP can't name, never the owner.
+  // Orca's own ask, like its continuations: no person's name on it, so the chat never shows it as
+  // theirs, and it acts for someone Orca can't name, never the owner.
   const { connectorConversation } = opener
   return {
     askedBy: { origin: 'connector', ...(connectorConversation ? { connectorConversation } : {}) }

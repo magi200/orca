@@ -26,7 +26,7 @@ import type { HostWorkspaceFile } from '../../host-files/terminal-host-workspace
 import { captureEditorOpenLinkIntent } from '@/store/slices/editor/tabs/editor-open-target-group'
 import { beginLinkOpenRequest as reserveDetectedFilePathOpenTurn } from '@/lib/links/link-open-request'
 import { openTerminalHtmlFileInBrowser } from './terminal-file-link-browser-open'
-import { refuseOpenInGroupRequest } from './terminal-file-open-in-group-toast'
+import { refuseOpenInGroupRequest } from '@/lib/files/open/terminal-file-open-in-group-toast'
 import { isExplicitEditorScopeKept, openLinkedFileInEditor } from './terminal-file-link-editor-open'
 import { resolveLinkedFileEditorTarget } from '../../host-files/terminal-file-editor-target'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -117,7 +117,7 @@ export function openDetectedFilePath(
       }
     }
 
-    // Every route below asks the link's host; a distro last seen stopped is not asked (E9). Only a
+    // Every route below asks the link's host; a distro last seen stopped is not asked. Only a
     // click that reports failures says so: a bare dotted word (`console.log`) claims no file.
     if (refuseStoppedWslHostFile(fileContext, mappedFilePath, Boolean(deps.onOpenFailure))) {
       return
@@ -173,7 +173,7 @@ export function openDetectedFilePath(
         : downloadRemoteTerminalFile(fileContext, mappedFilePath, hostGrant))
       return
     }
-    // Remote hints promise OrcaVIP before resolution; explicit group requests must reach HTML branch to be refused.
+    // Remote hints promise Orca before resolution; explicit group requests must reach HTML branch to be refused.
     const pageDestination = htmlPageDestination(mappedFilePath, deps, {
       systemDefault: canOpenWithSystemDefault && !clientLocal && hostGrant === null,
       explicitGroupRequest,
@@ -229,7 +229,7 @@ export function openDetectedFilePath(
       return
     }
 
-    // Route local HTML to OrcaVIP browser, including system-browser opens OS could not launch.
+    // Route local HTML to Orca browser, including system-browser opens OS could not launch.
     // Why: a read-only grant comes from a host that re-grants only to the printing terminal, so preview reads would fail.
     // An explicit editor open skips the page route, so an HTML file really opens as source.
     if (!explicitEditor && isHtmlFilePath(mappedFilePath) && !hostGrant?.readOnly) {
@@ -258,7 +258,7 @@ export function openDetectedFilePath(
     }
 
     if (explicitBrowser) {
-      // The action promised the OrcaVIP Browser; opening the editor instead would hide that it failed.
+      // The action promised the Orca Browser; opening the editor instead would hide that it failed.
       reportBrowserOpenFailure()
       return
     }

@@ -6,10 +6,11 @@ import type {
 import { stripPoolDirectionSuffix } from '../../../../shared/agent-usage/display/grouped-usage-pool'
 import { selectAntigravitySummaryBuckets } from '../../../../shared/agent-usage/rate-limits/antigravity-usage-buckets'
 import { deriveMostConstrainedWindow } from '../../rate-limit-bucket-summary'
+import { isRecord } from '#shared/validation/record'
 
 /** Parse command.data from agy print envelopes (verified 1.2.11); response text rounds fractions and loses ids/disabled flags. */
 
-// agy names windows; OrcaVIP maps them to minutes.
+// agy names windows; Orca maps them to minutes.
 const WEEKLY_WINDOW_MINUTES = 10_080
 const SESSION_WINDOW_MINUTES = 300
 
@@ -54,10 +55,6 @@ type RawBucket = {
   remaining_fraction?: unknown
   reset_time?: unknown
   disabled?: unknown
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function readString(value: unknown): string | null {

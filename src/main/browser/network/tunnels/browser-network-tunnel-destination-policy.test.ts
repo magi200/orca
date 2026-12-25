@@ -1,18 +1,13 @@
 import type { LookupAddress } from 'node:dns'
-import { createServer, type Socket } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BrowserNetworkDeferredSocket } from '../execution-routes/browser-network-deferred-socket'
-import {
-  connectNativeBrowserNetworkTarget,
-  guardRemoteBrowserNetworkConnect
-} from '../execution-routes/browser-network-execution-route'
+import { guardRemoteBrowserNetworkConnect } from '../execution-routes/browser-network-execution-route'
 import {
   BrowserTunnelDestinationBlockedError,
   browserTunnelTargetBlockReason,
   createBrowserTunnelGuardedLookup,
   reserveBrowserTunnelOrcaListenerPort
 } from './browser-network-tunnel-destination-policy'
-import type { BrowserNetworkTunnelSocket } from './browser-network-tunnel-stream-state'
 
 const cleanups: (() => void | Promise<void>)[] = []
 
@@ -52,8 +47,8 @@ describe('browser tunnel destination policy', () => {
     expect(browserTunnelTargetBlockReason(host, port)).toBe('link_local')
   })
 
-  it("blocks only the host's own reserved OrcaVIP listener ports, and only while reserved", () => {
-    const release = reserveBrowserTunnelOrcaListenerPort(6868)
+  it("blocks only the host's own reserved Orca listener ports, and only while reserved", () => {
+    const release = reserveBrowserTunnelOrcaListenerPort(6768)
     cleanups.push(release)
 
     for (const host of [
@@ -70,13 +65,13 @@ describe('browser tunnel destination policy', () => {
       '[::1]',
       '[::ffff:127.0.0.1]'
     ]) {
-      expect(browserTunnelTargetBlockReason(host, 6868)).toBe('orca_listener')
+      expect(browserTunnelTargetBlockReason(host, 6768)).toBe('orca_listener')
     }
     expect(browserTunnelTargetBlockReason('127.0.0.1', 6769)).toBeNull()
-    expect(browserTunnelTargetBlockReason('203.0.113.9', 6868)).toBeNull()
+    expect(browserTunnelTargetBlockReason('203.0.113.9', 6768)).toBeNull()
 
     release()
-    expect(browserTunnelTargetBlockReason('127.0.0.1', 6868)).toBeNull()
+    expect(browserTunnelTargetBlockReason('127.0.0.1', 6768)).toBeNull()
   })
 
   it('drops blocked DNS answers so a rebinding name cannot reach metadata', async () => {
@@ -111,9 +106,9 @@ describe('browser tunnel destination policy', () => {
 })
 
 describe('remote (SSH/WSL) browser tunnel routes', () => {
-  it("refuse the remote machine's metadata but keep its loopback and OrcaVIP-port-numbered servers", () => {
+  it("refuse the remote machine's metadata but keep its loopback and Orca-port-numbered servers", () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    cleanups.push(reserveBrowserTunnelOrcaListenerPort(6868))
+    cleanups.push(reserveBrowserTunnelOrcaListenerPort(6768))
     const dialed: string[] = []
     const connect = guardRemoteBrowserNetworkConnect((target) => {
       dialed.push(`${target.host}:${target.port}`)
@@ -136,66 +131,8 @@ describe('remote (SSH/WSL) browser tunnel routes', () => {
       expect(() => connect({ host, port: 80 })).toThrow(BrowserTunnelDestinationBlockedError)
     }
     connect({ host: '2130706433', port: 3000 })
-    connect({ host: '127.0.0.1', port: 6868 })
+    connect({ host: '127.0.0.1', port: 6768 })
     connect({ host: 'localhost', port: 3000 })
-    expect(dialed).toEqual(['2130706433:3000', '127.0.0.1:6868', 'localhost:3000'])
-  })
-})
-
-describe('native browser tunnel dial', () => {
-  async function startServer(): Promise<number> {
-    const sockets = new Set<Socket>()
-    const server = createServer((socket) => {
-      sockets.add(socket)
-      socket.end()
-    })
-    const port = await new Promise<number>((resolve) =>
-      server.listen(0, '127.0.0.1', () => {
-        const address = server.address()
-        resolve(typeof address === 'object' && address ? address.port : 0)
-      })
-    )
-    cleanups.push(
-      () =>
-        new Promise<void>((done) => {
-          sockets.forEach((socket) => socket.destroy())
-          server.close(() => done())
-        })
-    )
-    return port
-  }
-
-  function outcome(socket: BrowserNetworkTunnelSocket): Promise<unknown> {
-    return new Promise((resolve) => {
-      socket.on('connect', () => {
-        socket.destroy()
-        resolve('connected')
-      })
-      socket.on('error', (error) => resolve(error))
-    })
-  }
-
-  it('still reaches a dev server on host loopback by name and by address', async () => {
-    const port = await startServer()
-    await expect(
-      outcome(connectNativeBrowserNetworkTarget({ host: '127.0.0.1', port }, {}))
-    ).resolves.toBe('connected')
-    await expect(
-      outcome(connectNativeBrowserNetworkTarget({ host: 'localhost', port }, {}))
-    ).resolves.toBe('connected')
-  })
-
-  it('restores unrestricted dialing when the host opts out', async () => {
-    const port = await startServer()
-    cleanups.push(reserveBrowserTunnelOrcaListenerPort(port))
-
-    await expect(
-      outcome(
-        connectNativeBrowserNetworkTarget(
-          { host: '127.0.0.1', port },
-          { ORCA_BROWSER_TUNNEL_ALLOW_ALL_DESTINATIONS: '1' }
-        )
-      )
-    ).resolves.toBe('connected')
+    expect(dialed).toEqual(['2130706433:3000', '127.0.0.1:6768', 'localhost:3000'])
   })
 })

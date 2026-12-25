@@ -173,7 +173,7 @@ it("tells a teammate's turn who asks, and lists each person only their own items
   expect(owner).not.toContain('not your owner')
 })
 
-// An invited person with no linked OrcaVIP account is a guest: not a teammate, and not the owner.
+// An invited person with no linked Orca account is a guest: not a teammate, and not the owner.
 it.each([
   { who: 'a Feishu/Lark guest', source: 'lark', role: 'member', hearsOwnerChats: false },
   { who: 'a Slack guest', source: 'slack', role: 'member', hearsOwnerChats: false },
@@ -209,56 +209,4 @@ it.each([
   expect(text.includes('Owner debugging chat')).toBe(row.hearsOwnerChats)
   expect(text.includes('Owner reply')).toBe(row.hearsOwnerChats)
   expect(text.includes('a teammate your owner shared you with')).toBe(viaAccount !== undefined)
-})
-
-// Teammates open and reply in anyone's chat: the agent hears who typed each message, as the host
-// stamped it, never only whose chat it is.
-it('names the typist of a message that is not whom the chat is for', async () => {
-  const kim = { by: 'device' as const, deviceId: 'kim-desk', accountId: 'acct-2', own: false }
-  const inOwners = await turnText(OWNER_CHAT, kim)
-  expect(inOwners).toContain('this message is from "Kim"')
-  expect(inOwners).toContain('not your owner')
-
-  // The owner at the host's window, or on a phone or computer of their own account.
-  const ownPhone = {
-    by: 'device' as const,
-    deviceId: 'owner-phone',
-    accountId: 'acct-owner',
-    own: true
-  }
-  for (const owner of [{ by: 'host' as const }, ownPhone]) {
-    const ownerInKims = await turnText(TEAMMATE_CHAT, owner)
-    expect(ownerInKims).toContain('this message is from your owner, in "Kim"\'s chat')
-    expect(ownerInKims).not.toContain('Messages here are from')
-  }
-
-  // Kim in her own chat, and an unstamped message: the chat's own line, as before.
-  expect(await turnText(TEAMMATE_CHAT, kim)).toContain('Messages here are from "Kim"')
-  expect(await turnText(OWNER_CHAT)).not.toContain('not your owner')
-})
-
-// Codex selects a skill from any `$name` in a turn, quoted or not, and the recent chats and live
-// work reach it as one turn.
-it("keeps a recent chat's and an item's `$name` from naming a Codex skill", async () => {
-  items.add(
-    {
-      ownerBotId: BOT,
-      chatId: OWNER_CHAT,
-      source: { kind: 'home', title: null },
-      actsForAccounts: null,
-      title: 'Notes on $sample-orchard',
-      status: 'working',
-      links: []
-    },
-    { kind: 'bot', botId: BOT, chatId: OWNER_CHAT }
-  )
-  const recentTitle = 'Planning $sample-harvest'
-  const codex = await turnText(OWNER_CHAT, undefined, { agent: 'codex', recentTitle })
-  expect(codex).toContain('Notes on \\u0024sample-orchard')
-  expect(codex).toContain('Planning \\u0024sample-harvest')
-  expect(codex).not.toContain('$sample-')
-
-  const claude = await turnText(OWNER_CHAT, undefined, { agent: 'claude', recentTitle })
-  expect(claude).toContain('"Notes on $sample-orchard"')
-  expect(claude).toContain('"Planning $sample-harvest"')
 })

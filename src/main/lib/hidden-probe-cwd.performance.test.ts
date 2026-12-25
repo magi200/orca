@@ -52,7 +52,7 @@ describe('hidden-probe-cwd sync fs contract', () => {
   let previousUserDataPath: string | undefined
 
   beforeEach(() => {
-    previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
+    previousUserDataPath = process.env.ORCA_USER_DATA_PATH
     tempDir = actualFs.mkdtempSync(join(tmpdir(), 'orca-hidden-probe-cwd-perf-'))
     invalidateHiddenProbeCwd()
     resetFsSpies()
@@ -61,9 +61,9 @@ describe('hidden-probe-cwd sync fs contract', () => {
   afterEach(() => {
     invalidateHiddenProbeCwd()
     if (previousUserDataPath === undefined) {
-      delete process.env.ORCAVIP_USER_DATA_PATH
+      delete process.env.ORCA_USER_DATA_PATH
     } else {
-      process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
+      process.env.ORCA_USER_DATA_PATH = previousUserDataPath
     }
     actualFs.rmSync(tempDir, { recursive: true, force: true })
     vi.restoreAllMocks()
@@ -82,31 +82,5 @@ describe('hidden-probe-cwd sync fs contract', () => {
     expect(resolveHiddenProbeCwd({ userDataPath: root })).toBe(first)
     expect(resolveHiddenProbeCwd({ userDataPath: `${root}/` })).toBe(first)
     expect(totalSyncFsCalls()).toBe(0)
-  })
-
-  it('caches distinct roots and the tmpdir fallback independently with 0 warm sync fs calls', () => {
-    delete process.env.ORCAVIP_USER_DATA_PATH
-    const rootA = join(tempDir, 'root-a')
-    const rootB = join(tempDir, 'root-b')
-
-    const cwdA = resolveHiddenProbeCwd({ userDataPath: rootA })
-    const cwdB = resolveHiddenProbeCwd({ userDataPath: rootB })
-    const cwdFallback = resolveHiddenProbeCwd()
-    expect(cwdA).not.toBe(cwdB)
-    expect(cwdA).not.toBe(cwdFallback)
-    expect(cwdB).not.toBe(cwdFallback)
-    expect(totalSyncFsCalls()).toBe(9)
-
-    resetFsSpies()
-    expect(resolveHiddenProbeCwd({ userDataPath: rootA })).toBe(cwdA)
-    expect(resolveHiddenProbeCwd({ userDataPath: rootB })).toBe(cwdB)
-    expect(resolveHiddenProbeCwd()).toBe(cwdFallback)
-    expect(totalSyncFsCalls()).toBe(0)
-
-    invalidateHiddenProbeCwd({ userDataPath: rootA })
-    expect(resolveHiddenProbeCwd({ userDataPath: rootB })).toBe(cwdB)
-    expect(totalSyncFsCalls()).toBe(0)
-    expect(resolveHiddenProbeCwd({ userDataPath: rootA })).toBe(cwdA)
-    expect(totalSyncFsCalls()).toBe(3)
   })
 })

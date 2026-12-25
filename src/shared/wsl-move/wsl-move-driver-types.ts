@@ -42,7 +42,7 @@ export type WslMoveBlockerKind =
 
 export type WslMoveBlockerAction = 'wait' | 'end' | 'skip-project' | 'clear-scrollback'
 
-/** Stands in for the chats when OrcaVIP could not read any of them, so it names none to open. */
+/** Stands in for the chats when Orca could not read any of them, so it names none to open. */
 export const WSL_MOVE_UNREAD_CHATS_ID = 'native-chats'
 
 export type WslMoveBlockingChat = { sessionId: string; workspaceId: string; title: string | null }
@@ -52,7 +52,7 @@ export type WslMoveBlocker = {
   kind: WslMoveBlockerKind
   ids: string[]
   actions: WslMoveBlockerAction[]
-  /** Set when the ids are native chats. A field, not a kind: an older OrcaVIP reads the saved list. */
+  /** Set when the ids are native chats. A field, not a kind: an older Orca reads the saved list. */
   chats?: WslMoveBlockingChat[]
 }
 
@@ -70,7 +70,7 @@ export type WslMoveRefusalCode =
   /** The distro has no connected WSL host. */
   | 'wsl_move_host_unavailable'
   /**
-   * The host's server cannot take this move: it runs an older OrcaVIP and must update first, or
+   * The host's server cannot take this move: it runs an older Orca and must update first, or
    * (a `detail`) it runs this version but something other than the WSL host may have started it.
    */
   | 'wsl_move_host_update_required'
@@ -102,10 +102,10 @@ export type WslMovePreview =
       /** On the host already with no move to show for it. */
       heldByHost: WslMoveRowRef[]
       /** Projects that touch the distro but cannot move, with the reason. */
-      refused: { kind: 'repo' | 'folder-workspace'; id: string; reason: string }[]
+      refused: WslMoveRefusedProject[]
       /** Empty when the move can start now. */
       blockers: WslMoveBlocker[]
-      /** Set when the host's browser would start signed out; listed, never a blocker (R44). */
+      /** Set when the host's browser would start signed out; listed, never a blocker. */
       browserLoginsNotCarried?: WslMoveBrowserCookieFreshPartitionReason
       /** Drive letters mapped into the distro that this preview read; the start sends them back. */
       mappedDrives?: WslMappedDrive[]
@@ -119,7 +119,7 @@ export type WslMoveScopeCounts = { workspaces: number; terminals: number; chats:
 export type WslMoveRefusal = {
   outcome: 'refused'
   code: WslMoveRefusalCode
-  /** User-facing, for `wsl_move_manifest_too_large`. */
+  /** User-facing, for `wsl_move_manifest_too_large` and `connect_failed`. */
   message?: string
   blockers?: WslMoveBlocker[]
   /** User-facing, for `wsl_move_export_incomplete`, and the workspaces `wsl_move_pause_failed` left awake. */
@@ -132,7 +132,7 @@ export type WslMoveRefusal = {
   /** With `exit_other_daemon`. */
   otherDaemon?: WslMoveOtherDaemon
   /** With `wsl_move_nothing_new`: the projects that can't move, and why. */
-  refused?: { kind: 'repo' | 'folder-workspace'; id: string; reason: string }[]
+  refused?: WslMoveRefusedProject[]
 }
 
 export type WslMoveResult =
@@ -147,7 +147,7 @@ export type WslMoveResult =
        */
       reloadRequired: true
       /**
-       * Automations the host has not turned back on yet; OrcaVIP retries until it confirms. The
+       * Automations the host has not turned back on yet; Orca retries until it confirms. The
        * dialog must say they are off on the host for now, never hide it.
        */
       automationsPending?: string[]
@@ -179,6 +179,8 @@ export type WslMoveRefusedProject = {
   kind: 'repo' | 'folder-workspace'
   id: string
   reason: string
+  /** With `outside-workspace-tabs`: the workspace folders whose tabs keep it here. */
+  outsideWorkspaces?: string[]
 }
 
 /** The dialog's stepper; `phase` is the journal's, once the move has one. */
@@ -208,7 +210,7 @@ export type WslMoveProgressEvent = {
    * for the window to give back while nothing else is selected.
    */
   focusBeforePause?: WslMoveFocusBeforePause
-  /** `auto`: OrcaVIP's own move (Stage 2), which never opens the move dialog. */
+  /** `auto`: Orca's own move (Stage 2), which never opens the move dialog. */
   initiator?: WslMoveInitiator
 }
 

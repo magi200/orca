@@ -33,6 +33,7 @@ import { tookOverPrompt } from '../../native-chat/took-over-notice'
 import { BOT_CREATED_STATUS_LABEL } from '../../bot-created-kickoff'
 import { stripQuietBotMarker } from '../../bot-quiet-result'
 import { antigravityUserDisplayText } from '../view/messages/antigravity-orca-context-prefix'
+import { claudeSavedPromptBlocks } from '../view/messages/claude-saved-prompt'
 
 export { rootAssistantProse }
 
@@ -201,14 +202,15 @@ export function latestStructuredAgentSessionPrompt(
   if (!item || body?.kind !== 'message') {
     return ''
   }
-  // OrcaVIP's kickoff to a new bot is not the owner's words; a hand-over's goal is.
+  // Orca's kickoff to a new bot is not the owner's words; a hand-over's goal is.
   if (body.origin === 'bot-created') {
     return BOT_CREATED_STATUS_LABEL
   }
   const agyUser = antigravityUserDisplayText(item)
   return agyUser !== undefined
     ? (agyUser ?? '')
-    : (tookOverPrompt(body) ?? messageProse(connectorMessageShownBlocks(body)))
+    : (tookOverPrompt(body) ??
+        messageProse(claudeSavedPromptBlocks(item) ?? connectorMessageShownBlocks(body)))
 }
 
 export function latestStructuredAgentSessionUserItem(
