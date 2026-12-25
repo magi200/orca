@@ -1,6 +1,8 @@
 import { Pressable, Text, View } from 'react-native'
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { folderIdOfSelector } from '../../../../src/shared/workspace/identity/workspace-scope'
+import { getOfficialOrcaName } from '../../../../src/shared/orca-profiles/official-orca'
+import { maySuggestRemoval } from '../../../../src/shared/worktree/visibility/own-creation-record'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
@@ -106,6 +108,15 @@ export function WorkspaceDeleteConfirmSheet(props: {
                 }
               )}
         </Text>
+        {isFolder || maySuggestRemoval(row) ? null : (
+          <Text style={[styles.confirmMessage, styles.confirmLoss]}>
+            {t(
+              'hostScreen.deleteConfirm.otherApp',
+              'Orca did not make this workspace. {{official}} may still be using it.',
+              { official: getOfficialOrcaName() }
+            )}
+          </Text>
+        )}
         {row.recipeEnvironment ? (
           <Text style={styles.confirmMessage}>
             {row.recipeEnvironment.destroys === false

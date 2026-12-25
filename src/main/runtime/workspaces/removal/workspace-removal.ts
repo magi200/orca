@@ -119,8 +119,11 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           )
         }
         await cleanup?.drained
+        await mods.assertMayDeleteRemovalTarget(store, removalTarget, repo, {
+          hostId: targetHostId,
+          confirmedOtherApp: options.confirmedOtherApp
+        })
         mods.assertRuntimeWorktreeRemovalRepoUnchanged(store, removalTarget)
-        await mods.assertRemovalTargetNotOfficialOrca(store, removalTarget, repo, targetHostId)
         this.assertNoLiveChildWorker(removalTarget.id, cleanupHostId)
         const purgeRemovedWorktree = (): Promise<void> =>
           this.purgeRemovedWorktree(store, removalTarget.id, removalTarget.repoId, cleanupHostId)
