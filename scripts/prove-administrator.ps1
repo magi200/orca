@@ -110,6 +110,8 @@ if ($How -eq 'web') {
   Invoke-App "(await window.api.settings.set({ automaticUpdateMode: 'auto', automaticUpdates: true }), true)" | Out-Null
   Start-Sleep -Seconds 3
   Close-App
+  # The kept background service still holds the port of the app that started it.
+  $OrcaVip.Debug = 9340
   $asked = Get-Date
   # The update may come at any moment from here.
   Open-App $Rights -Seconds 3
@@ -155,12 +157,14 @@ if ($First) {
   Save-Screen '4-refused'
   # Its window can only be read with the debugging port, so quit it and open it in the same way.
   Close-App
+  # The kept background service still holds the port of the app that started it.
+  $OrcaVip.Debug = 9341
   Open-App 'normal'
   $words = "document.body.innerText.split('\n').filter((line) => /couldn|administrator|not sent|reach this/i.test(line)).join(' | ')"
   Write-Host "     the chat shows: $(Invoke-App $words)"
   node "$PSScriptRoot/tap.mjs" $OrcaVip.Debug 'Details' | Out-Host
   Start-Sleep -Seconds 2
-  $details = Invoke-App $words
+  $details = "$(Invoke-App $words)"
   Write-Host "     after a click on Details: $details"
   Check ($details -match 'administrator') 'Behind Details it says to open it as administrator'
   Save-Screen '4-details'
