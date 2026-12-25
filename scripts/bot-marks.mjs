@@ -44,7 +44,7 @@ const row = async (name) => {
 }
 const open = async (name) => press(port, await row(name))
 const shows = (text) => evaluate(port, `[...document.querySelectorAll('body *')].some((element) =>
-  !element.childElementCount && element.textContent.trim() === ${JSON.stringify(text)} && element.checkVisibility())`)
+  [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.data.trim() === ${JSON.stringify(text)}) && element.checkVisibility())`)
 const settle = () => new Promise((resolve) => setTimeout(resolve, 1000))
 /** Without the page itself on the screen, "nothing is marked" would say nothing. */
 async function settings() {
@@ -79,4 +79,5 @@ await expectMarks('Settings over Ada', [], 0)
 await back()
 await open('Ada')
 await expectMarks('Ada again', ['Ada', 'chat of Ada'])
+
 process.exit(failed ? 1 : 0)
