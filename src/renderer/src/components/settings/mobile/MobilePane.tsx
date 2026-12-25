@@ -14,6 +14,7 @@ import { MachineNameField } from '../../machine-identity/MachineNameField'
 import { MobilePairingQrSection } from './pairing/MobilePairingQrSection'
 import { MobilePairedDevicesSection } from './pairing/MobilePairedDevicesSection'
 import { MobileAutoRestoreFitSection } from './MobileAutoRestoreFitSection'
+import { WebLoginSection } from './web-login/WebLoginSection'
 import { MobilePairingConnectionOptions } from '../../mobile/pairing/MobilePairingConnectionOptions'
 import { MobilePairingSetupSection } from './pairing/MobilePairingSetupSection'
 import { MobileRelayMintFailureNotice } from '../../mobile/mobile-relay-mint-failure-notice'
@@ -422,6 +423,8 @@ export function MobilePane(): React.JSX.Element {
           onRevokeDevice={(deviceId) => void revokeDevice(deviceId)}
         />
       </div>
+
+      {window.api.webLogin ? <WebLoginSection api={window.api.webLogin} /> : null}
 
       <div data-settings-row="" className="py-4">
         <MobileAutoRestoreFitSection
