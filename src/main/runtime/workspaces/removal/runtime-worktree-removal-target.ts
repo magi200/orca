@@ -1,3 +1,4 @@
+import { homedir } from 'node:os'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
   parseExactWorktreeIdSelector,
@@ -181,7 +182,7 @@ export async function assertRemovalTargetNotOfficialOrca(
   }
   const readRecord = () => removalTargetMeta(store, target.id, hostId)
   if (!repo) {
-    assertNotOfficialOrcaWorkspace(target.path, readRecord())
+    assertNotOfficialOrcaWorkspace(target.path, readRecord(), homedir())
     return
   }
   // An offline workspace's files are never read.
