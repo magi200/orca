@@ -276,3 +276,79 @@ it('starts a waiting computer’s time at its turn, and keeps it for a page load
   await vi.advanceTimersByTimeAsync(20 * 60_000)
   expect(computerUpdateState(SPARE)).toEqual({ at: 'done', version: '1.4.323-vip.1' })
 })
+
+it('fences the install after losing ownership during the final impact read', async () => {
+  const { pc, client, connections } = computer()
+  const lost = Promise.withResolvers<boolean>()
+  const resume = Promise.withResolvers<void>()
+  let first = true
+  vi.stubGlobal('navigator', {
+    locks: {
+      request: async (_key: string, _opts: unknown, run: (lock: object) => Promise<boolean>) => {
+        if (!first) {
+          return run({})
+        }
+        first = false
+        return Promise.race([run({}), lost.promise])
+      }
+    }
+  })
+  const request = client.sendRequest
+  client.sendRequest = async (method, params) => {
+    if (method === 'updater.restartImpact' && readPlan(HOST)?.asked.length) {
+      await resume.promise
+    }
+    return request(method, params)
+  }
+  startComputerUpdate(connections, HOST, 'Desk', NOTHING_RUNS, () => {})
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(readPlan(HOST)?.asked.map((step) => step.version)).toEqual(['1.4.322'])
+  lost.reject(new DOMException('suspended', 'AbortError'))
+  await vi.advanceTimersByTimeAsync(3000)
+  resume.resolve()
+  await vi.advanceTimersByTimeAsync(15000)
+  expect(installs(pc.asked)).toEqual([])
+  expect(computerUpdateState(HOST)?.at).toBe('working')
+  expect(readPlan(HOST)?.asked.map((step) => step.version)).toEqual(['1.4.322'])
+})
+
+it('does not install twice when a suspended lock callback outlives its ownership', async () => {
+  const first = computer()
+  const second = computer()
+  first.pc.downloadMs = 16_000
+  first.pc.takesInstall = second.pc.takesInstall = false
+  const lost = Promise.withResolvers<boolean>()
+  const released = Promise.withResolvers<void>()
+  let requests = 0
+  vi.stubGlobal('navigator', {
+    locks: {
+      request: async (_key: string, _opts: unknown, run: (lock: object) => Promise<boolean>) => {
+        const turn = ++requests
+        if (turn === 1) {
+          return Promise.race([run({}), lost.promise])
+        }
+        if (turn === 2) {
+          await lost.promise.catch(() => {})
+          return run({}).finally(released.resolve)
+        }
+        await released.promise
+        return run({})
+      }
+    }
+  })
+  startComputerUpdate(first.connections, HOST, 'Desk', NOTHING_RUNS, () => {})
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(first.pc.status.state).toBe('downloading')
+  vi.resetModules()
+  const other = await import('./computer-update')
+  other.resumeComputerUpdate(second.connections, HOST, () => {})
+  lost.reject(new DOMException('suspended', 'AbortError'))
+  await vi.advanceTimersByTimeAsync(30_000)
+  expect(installs([...second.pc.asked, ...first.pc.asked])).toEqual([
+    'updater.install {"expectedVersion":"1.4.322"}'
+  ])
+  expect(installs(first.pc.asked)).toEqual([])
+  expect(requests).toBe(3)
+  expect(computerUpdateState(HOST)?.at).not.toBe('failed')
+  expect(readPlan(HOST)?.asked.map((step) => step.version)).toEqual(['1.4.322'])
+})

@@ -5,6 +5,7 @@ import { restartImpactShown } from '../../host-screen/identity/updates/host-orca
 import {
   discardHostOrcaUpdate,
   downloadHostOrcaUpdate,
+  forgetHostOrcaUpdates,
   readHostOrcaUpdate,
   readHostOrcaUpdateState,
   restartHostOrcaUpdate,
@@ -37,7 +38,6 @@ const UPDATER_STARTS_MS = 2 * 60_000
 const CHECK_TAKES_MS = 60_000
 // A phone that slept past the plan's time gets this long to reach the computer again.
 const LAST_LOOK_MS = 60_000
-const WAITS_BEAT_MS = 60_000
 const MAX_TROUBLES = 6
 
 /** Forgets how the last update ended, once the person has read it. */
@@ -61,7 +61,8 @@ const textOf = (error: unknown): string => (error instanceof Error ? error.messa
 async function takeToNewest(
   connections: RpcClientContextValue,
   hostId: string,
-  plan: ComputerUpdatePlan
+  plan: ComputerUpdatePlan,
+  signal: AbortSignal
 ): Promise<Finished | null> {
   const failed = (why: UpdateFailure, details: string | null = null): Finished => ({
     at: 'failed',
@@ -74,10 +75,12 @@ async function takeToNewest(
   let troubles = 0
   let overdueSince: number | null = null
   // Any step may find the plan gone: this browser was signed out, or the computer taken away.
-  while (planExists(hostId)) {
+  while (!signal.aborted && planExists(hostId)) {
     const overdue = Date.now() - plan.startedAt > PLAN_LASTS_MS
     const client = clientOf(connections, hostId)
-    if (!client || !(await readHostOrcaUpdate(client, hostId))) {
+    const reached = client && (await readHostOrcaUpdate(client, hostId))
+    signal.throwIfAborted()
+    if (!client || !reached) {
       if (overdue) {
         overdueSince ??= Date.now()
         if (Date.now() - overdueSince > LAST_LOOK_MS) {
@@ -138,9 +141,11 @@ async function takeToNewest(
       } else if (status.state !== 'checking') {
         try {
           updaterCheck.interpret(await updaterCheck.request(client, {}))
+          signal.throwIfAborted()
           checkedRuntime = runtimeId
           checkedAt = Date.now()
         } catch (error) {
+          signal.throwIfAborted()
           troubles += 1
           const why = lastingFailure(textOf(error))
           if (why || troubles > MAX_TROUBLES) {
@@ -152,7 +157,8 @@ async function takeToNewest(
       continue
     }
 
-    const ended = await takeStep(connections, hostId, plan)
+    const ended = await takeStep(connections, hostId, plan, signal)
+    signal.throwIfAborted()
     if (ended === 'trouble') {
       troubles += 1
       if (troubles > MAX_TROUBLES) {
@@ -173,11 +179,13 @@ async function takeToNewest(
 async function takeStep(
   connections: RpcClientContextValue,
   hostId: string,
-  plan: ComputerUpdatePlan
+  plan: ComputerUpdatePlan,
+  signal: AbortSignal
 ): Promise<Finished | 'restarted' | 'trouble' | null> {
   discardHostOrcaUpdate(hostId)
   settleHostOrcaUpdate(hostId)
   await downloadHostOrcaUpdate(connections, hostId, plan.name)
+  signal.throwIfAborted()
   const downloaded = readHostOrcaUpdateState(hostId)
   if (downloaded.entry?.phase !== 'downloaded' || !downloaded.entry.targetVersion) {
     return troubleWith(connections, hostId, 'download')
@@ -196,6 +204,7 @@ async function takeStep(
   await restartHostOrcaUpdate(connections, hostId, () => {
     refused = true
   })
+  signal.throwIfAborted()
   const { entry } = readHostOrcaUpdateState(hostId)
   if (entry?.phase === 'updated' || entry?.install) {
     // Asked for: back on the new version, or the next looks tell how it went.
@@ -240,50 +249,6 @@ async function troubleWith(
     : 'trouble'
 }
 
-// One computer at a time: the others are reached through the one that serves the page.
-let line: Promise<void> = Promise.resolve()
-let inLine = 0
-
-function enqueue(
-  connections: RpcClientContextValue,
-  hostId: string,
-  plan: ComputerUpdatePlan,
-  ended: (state: Finished) => void
-): Promise<void> {
-  // The plan's time runs from its turn; kept fresh meanwhile, so a page loaded again still has it.
-  const restartsClock = () => {
-    if (planExists(hostId)) {
-      plan.startedAt = Date.now()
-      writePlan(hostId, plan)
-    }
-  }
-  const waiting = inLine > 0 ? setInterval(restartsClock, WAITS_BEAT_MS) : null
-  inLine += 1
-  const turn = line.then(async () => {
-    if (waiting !== null) {
-      clearInterval(waiting)
-      restartsClock()
-    }
-    const holder = {}
-    connections.acquire(hostId, holder)
-    try {
-      const end = await takeToNewest(connections, hostId, plan).catch(
-        (error: unknown): Finished => ({ at: 'failed', why: 'stopped', details: textOf(error) })
-      )
-      writePlan(hostId, null)
-      show(hostId, end)
-      if (end) {
-        ended(end)
-      }
-    } finally {
-      connections.release(hostId, holder)
-      inLine -= 1
-    }
-  })
-  line = turn.catch(() => {})
-  return turn
-}
-
 function run(
   connections: RpcClientContextValue,
   hostId: string,
@@ -291,9 +256,38 @@ function run(
   ended: (state: Finished) => void
 ): void {
   show(hostId, { at: 'queued' })
-  void ownPlan(hostId, fresh, (plan) => enqueue(connections, hostId, plan, ended))
+  void ownPlan(hostId, fresh, async (plan, signal) => {
+    const cancelStage = () => forgetHostOrcaUpdates((key) => key === hostId, { evenIfBusy: true })
+    signal.addEventListener('abort', cancelStage)
+    const holder = {}
+    connections.acquire(hostId, holder)
+    try {
+      const end = await takeToNewest(connections, hostId, plan, signal).catch(
+        (error: unknown): Finished => ({ at: 'failed', why: 'stopped', details: textOf(error) })
+      )
+      if (signal.aborted) {
+        return
+      }
+      writePlan(hostId, null)
+      show(hostId, end)
+      if (end) {
+        ended(end)
+      }
+    } finally {
+      signal.removeEventListener('abort', cancelStage)
+      connections.release(hostId, holder)
+    }
+  })
     .then((ran) => {
-      if (!ran) {
+      if (ran === 'lost') {
+        show(hostId, { at: 'queued' })
+        const resume = () => run(connections, hostId, null, ended)
+        if (document.visibilityState === 'hidden') {
+          document.addEventListener('visibilitychange', resume, { once: true })
+        } else {
+          setTimeout(resume, LOOK_AGAIN_MS)
+        }
+      } else if (!ran) {
         show(hostId, null)
       }
     })

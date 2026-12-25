@@ -73,7 +73,13 @@ export function stageTransport(
   alive: () => boolean,
   onInstallRefused?: () => void
 ): RemoteServerUpdateStageTransport {
-  const client = () => connectedClient(connections, hostId)
+  const client = () => {
+    // Ownership can end during the final runtime read just before install.
+    if (!alive()) {
+      throw new Error('host_removed')
+    }
+    return connectedClient(connections, hostId)
+  }
   let last: { snapshot: RemoteServerUpdaterSnapshot; at: number } | null = null
   return {
     getRuntimeStatus: async (_id, timeoutMs, options) => {
