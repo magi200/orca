@@ -73,7 +73,7 @@ export function worktreeSetSelectorNextSteps(
     return forms.length ? [`Did you mean ${forms.join(', ')} for ${flag}?`] : []
   }
   return [
-    `OrcaVIP could not find the worktree selector "${worktree}" or the parent selector "${parent}". The server did not identify which selector failed.`,
+    `Orca could not find the worktree selector "${worktree}" or the parent selector "${parent}". The server did not identify which selector failed.`,
     ...suggestions('--worktree', worktree),
     ...suggestions('--parent-worktree', parent),
     `Check both selectors with ${listing}.`
@@ -104,7 +104,7 @@ export function worktreeSelectorRecovery(
     validSelectorForms: WORKTREE_SELECTOR_FORMS,
     suggestions,
     nextSteps: [
-      `No OrcaVIP workspace matched the worktree selector "${selector}".`,
+      `No Orca workspace matched the worktree selector "${selector}".`,
       ...(suggestions.length > 0 ? [`Did you mean: ${suggestions.join(', ')}`] : []),
       `Valid selector forms: ${WORKTREE_SELECTOR_FORMS.join(', ')}.`,
       `List the exact values, folder workspaces included, with ${worktreeListing(context)}. A bare repository id is not a worktree id.`
@@ -142,5 +142,5 @@ export async function withWorktreeSelectorRecovery<T>(
 }
 
 export const parentCwdNextSteps = (selector?: string): string[] => [
-  `The parent selector "${selector}" could not be resolved. Run from an OrcaVIP-managed worktree or pass an explicit parent selector.`
+  `The parent selector "${selector}" could not be resolved. Run from an Orca-managed worktree or pass an explicit parent selector.`
 ]

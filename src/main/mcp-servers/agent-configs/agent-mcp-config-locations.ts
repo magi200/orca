@@ -11,7 +11,7 @@ import {
   openCodeDiscoveryConfigLocations
 } from './opencode-mcp-config-locations'
 
-/** The agents whose own MCP config OrcaVIP reads, in the order merged rows name them. */
+/** The agents whose own MCP config Orca reads, in the order merged rows name them. */
 export const MCP_CONFIG_AGENTS = [
   'claude',
   'codex',
@@ -31,7 +31,7 @@ export type AgentMcpConfigLocation = {
   agent: McpConfigAgent
   path: string
   format: 'json' | 'toml'
-  /** A repo's own file is shared with the team, so OrcaVIP never moves servers out of it. */
+  /** A repo's own file is shared with the team, so Orca never moves servers out of it. */
   scope: 'user' | 'project'
   /** In-memory config text read from env (e.g. `OPENCODE_CONFIG_CONTENT`) instead of disk. */
   inlineText?: string
@@ -41,14 +41,14 @@ export type AgentMcpConfigContext = {
   homeDir: string
   env: NodeJS.ProcessEnv
   platform: NodeJS.Platform
-  /** `env` is one session's launch environment, not OrcaVIP's own. */
+  /** `env` is one session's launch environment, not Orca's own. */
   forLaunch?: boolean
 }
 
 const envDir = (context: AgentMcpConfigContext, name: string): string | undefined =>
   readEnvironmentVariable(context.env, name, context.platform)?.trim() || undefined
 
-/** Codex's own home: a CODEX_HOME the user set, never one OrcaVIP launched this process with. */
+/** Codex's own home: a CODEX_HOME the user set, never one Orca launched this process with. */
 export function codexSourceHome(context: AgentMcpConfigContext): string {
   const codexHome = readEnvironmentVariable(context.env, 'CODEX_HOME', context.platform)?.trim()
   return codexHome && hasCustomCodexHomeOverride(context.env, context.platform)
@@ -85,7 +85,7 @@ async function userFiles(
   const { homeDir, env } = context
   switch (agent) {
     case 'claude':
-      // A config dir OrcaVIP injected for a managed account is not the user's own.
+      // A config dir Orca injected for a managed account is not the user's own.
       return [await claudeGlobalConfigFile(context, readUserClaudeConfigDir(env, context.platform))]
     case 'codex':
       return [join(codexSourceHome(context), 'config.toml')]
@@ -106,7 +106,7 @@ async function userFiles(
     case 'amp':
       return [join(xdgConfigHome(context), 'amp', 'settings.json')]
     case 'antigravity': {
-      // Only an OrcaVIP-owned chat home (`--gemini-dir`) relocates the file; agy ignores GEMINI_HOME.
+      // Only an Orca-owned chat home (`--gemini-dir`) relocates the file; agy ignores GEMINI_HOME.
       const geminiHome = context.forLaunch ? env.GEMINI_HOME?.trim() : undefined
       const chatHome =
         geminiHome && antigravityOrcaHomeFolder({ variable: 'GEMINI_HOME', path: geminiHome })

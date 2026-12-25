@@ -1,4 +1,4 @@
-// Each host account's Discord links and servers as OrcaVIP Cloud reports them, read on demand and
+// Each host account's Discord links and servers as Orca Cloud reports them, read on demand and
 // shared by every Discord surface for that host (createConnectorHostState).
 import { useEffect, useState } from 'react'
 import {
@@ -73,7 +73,7 @@ const discord = createConnectorHostState<BotDiscordView>({
   loading: { status: 'loading' },
   ask: askDiscord,
   connector: 'discord',
-  // Done once linked, with OrcaVIP in every server a bot answers in.
+  // Done once linked, with Orca in every server a bot answers in.
   setupOf: (view, hostId) => {
     if (view.status !== 'ready') {
       return view.status === 'off' ? 'done' : 'unfinished'

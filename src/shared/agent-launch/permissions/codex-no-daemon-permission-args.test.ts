@@ -41,7 +41,7 @@ describe('Codex --no-daemon launch argument analysis', () => {
     expect(editAgentPickerPermission(entry, once, 'auto').arguments).toBe(expected)
   })
 
-  it('lifts every OrcaVIP-written Codex permission recipe after --no-daemon', () => {
+  it('lifts every Orca-written Codex permission recipe after --no-daemon', () => {
     for (const choice of agentPermissionChoices('codex')) {
       const recipe = agentPermissionArgs('codex', choice)
       if (recipe) {

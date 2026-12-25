@@ -244,7 +244,7 @@ export async function invokeElectronSidecarScreencast(input: {
   if (!canStream) {
     throw new BrowserError(
       'browser_screencast_unavailable',
-      'The installed OrcaVIP app that runs this server’s browser does not support screencast.'
+      'The installed Orca app that runs this server’s browser does not support screencast.'
     )
   }
   if (!isSidecarScreencastStreamOptions(rawStream)) {

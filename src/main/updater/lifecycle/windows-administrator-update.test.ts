@@ -7,13 +7,13 @@ import {
 
 vi.mock('electron', () => ({ app: {} }))
 
-const KEPT = ['--updated', '--orca-keep-administrator', '/S', '--force-run', '/D=D:\\Apps\\OrcaVIP']
-const DROPPED = ['--updated', '/S', '--force-run', '/D=D:\\Apps\\OrcaVIP']
+const KEPT = ['--updated', '--orca-keep-administrator', '/S', '--force-run', '/D=D:\\Apps\\Orca']
+const DROPPED = ['--updated', '/S', '--force-run', '/D=D:\\Apps\\Orca']
 
 async function installerArgs(...answers: (boolean | null)[]): Promise<string[]> {
   const launched: string[][] = []
   const updater = Object.assign(Object.create(NsisUpdater.prototype), {
-    installDirectory: 'D:\\Apps\\OrcaVIP',
+    installDirectory: 'D:\\Apps\\Orca',
     downloadedUpdateHelper: { file: 'C:\\cache\\orca-setup.exe', packageFile: null },
     spawnLog: async (_command: string, args: string[]) => {
       launched.push(args)

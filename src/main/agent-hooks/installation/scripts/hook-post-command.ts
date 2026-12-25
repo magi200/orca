@@ -14,7 +14,7 @@ export {
   type PosixFormHookPostOptions
 } from './posix-hook-curl-config'
 
-const PACK_HOOK_METADATA = `printf '%s\\037%s\\037%s\\037%s\\037%s\\037%s' "$ORCAVIP_PANE_KEY" "$ORCA_TAB_ID" "$ORCA_AGENT_LAUNCH_TOKEN" "$ORCA_WORKTREE_ID" "$ORCAVIP_AGENT_HOOK_ENV" "$ORCAVIP_AGENT_HOOK_VERSION" | base64 | tr -d '\\n'`
+const PACK_HOOK_METADATA = `printf '%s\\037%s\\037%s\\037%s\\037%s\\037%s' "$ORCA_PANE_KEY" "$ORCA_TAB_ID" "$ORCA_AGENT_LAUNCH_TOKEN" "$ORCA_WORKTREE_ID" "$ORCA_AGENT_HOOK_ENV" "$ORCA_AGENT_HOOK_VERSION" | base64 | tr -d '\\n'`
 
 /** Defines the pane's file in the endpoint's metadata cache: `orca_hook_cache_file` names it,
  *  `orca_hook_cache_read` reads its two lines (packed header, agent process) and `orca_hook_cache_write`
@@ -24,12 +24,12 @@ export function buildPosixHookMetadataCacheLines(): string[] {
   return [
     'orca_hook_cache_file() {',
     '  orca_hook_cache_path=',
-    // A stale variable must not create state for an absent OrcaVIP installation.
-    '  [ -r "${ORCAVIP_AGENT_HOOK_ENDPOINT:-}" ] || return 1',
-    '  orca_hook_cache_id=$ORCAVIP_PANE_KEY',
+    // A stale variable must not create state for an absent Orca installation.
+    '  [ -r "${ORCA_AGENT_HOOK_ENDPOINT:-}" ] || return 1',
+    '  orca_hook_cache_id=$ORCA_PANE_KEY',
     // Name it like the spool file, which may sit on a Windows drive under WSL.
     '  while :; do case "$orca_hook_cache_id" in *[/:]*) orca_hook_cache_id="${orca_hook_cache_id%%[/:]*}_${orca_hook_cache_id#*[/:]}" ;; *) break ;; esac; done',
-    `  orca_hook_cache_path="\${ORCAVIP_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_METADATA_CACHE_DIR}/pane-$orca_hook_cache_id"`,
+    `  orca_hook_cache_path="\${ORCA_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_METADATA_CACHE_DIR}/pane-$orca_hook_cache_id"`,
     '}',
     // Older scripts read only the first line, and rewrite the file without the second.
     'orca_hook_cache_read() {',
@@ -52,7 +52,7 @@ export function buildPosixHookMetadataCacheLines(): string[] {
     '}',
     'orca_hook_pack_metadata() {',
     // Length prefixes keep different inputs from forming the same key.
-    '  orca_hook_meta_key="${#ORCAVIP_PANE_KEY}:$ORCAVIP_PANE_KEY ${#ORCA_TAB_ID}:$ORCA_TAB_ID ${#ORCA_AGENT_LAUNCH_TOKEN}:$ORCA_AGENT_LAUNCH_TOKEN ${#ORCA_WORKTREE_ID}:$ORCA_WORKTREE_ID ${#ORCAVIP_AGENT_HOOK_ENV}:$ORCAVIP_AGENT_HOOK_ENV ${#ORCAVIP_AGENT_HOOK_VERSION}:$ORCAVIP_AGENT_HOOK_VERSION"',
+    '  orca_hook_meta_key="${#ORCA_PANE_KEY}:$ORCA_PANE_KEY ${#ORCA_TAB_ID}:$ORCA_TAB_ID ${#ORCA_AGENT_LAUNCH_TOKEN}:$ORCA_AGENT_LAUNCH_TOKEN ${#ORCA_WORKTREE_ID}:$ORCA_WORKTREE_ID ${#ORCA_AGENT_HOOK_ENV}:$ORCA_AGENT_HOOK_ENV ${#ORCA_AGENT_HOOK_VERSION}:$ORCA_AGENT_HOOK_VERSION"',
     '  orca_hook_meta_file= orca_hook_meta_curl= orca_hook_cache_agent=',
     '  if orca_hook_cache_file; then',
     '    orca_hook_meta_file=$orca_hook_cache_path',
@@ -99,11 +99,11 @@ export function buildPosixAgentHookPostCommand(
   const indent = options.indent ?? '  '
   // Only Claude's and Codex's scripts capture this; the host checks the attachment before trusting it.
   const tmux = source === 'claude' || source === 'codex'
-  // Names the decision format the script prints; absent, OrcaVIP never waits on plugins.
+  // Names the decision format the script prints; absent, Orca never waits on plugins.
   const decisionLine = options.decisionHeaderVar
     ? `-H "X-Orca-Hook-Decision: \${${options.decisionHeaderVar}:-}" \\`
     : null
-  const url = `"http://127.0.0.1:\${ORCAVIP_AGENT_HOOK_PORT}/hook/${source}"`
+  const url = `"http://127.0.0.1:\${ORCA_AGENT_HOOK_PORT}/hook/${source}"`
   const packMetadata = options.cachedMetadata
     ? ['  orca_hook_pack_metadata && {']
     : [`  orca_hook_metadata=$(${PACK_HOOK_METADATA}) &&`, '  [ -n "$orca_hook_metadata" ] && {']
@@ -138,11 +138,11 @@ export function buildPosixAgentHookPostCommand(
     ...cfgFlags.map((flag) => `${lineIndent}${indent}${flag} \\`),
     `${lineIndent}${indent}-H "Content-Type: application/x-www-form-urlencoded" \\`,
     ...(decisionLine ? [`${lineIndent}${indent}${decisionLine}`] : []),
-    `${lineIndent}${indent}--data-urlencode "paneKey=\${ORCAVIP_PANE_KEY}" \\`,
+    `${lineIndent}${indent}--data-urlencode "paneKey=\${ORCA_PANE_KEY}" \\`,
     `${lineIndent}${indent}--data-urlencode "tabId=\${ORCA_TAB_ID}" \\`,
     `${lineIndent}${indent}--data-urlencode "worktreeId=\${ORCA_WORKTREE_ID}" \\`,
-    `${lineIndent}${indent}--data-urlencode "env=\${ORCAVIP_AGENT_HOOK_ENV}" \\`,
-    `${lineIndent}${indent}--data-urlencode "version=\${ORCAVIP_AGENT_HOOK_VERSION}" \\`,
+    `${lineIndent}${indent}--data-urlencode "env=\${ORCA_AGENT_HOOK_ENV}" \\`,
+    `${lineIndent}${indent}--data-urlencode "version=\${ORCA_AGENT_HOOK_VERSION}" \\`,
     `${lineIndent}${indent}--data-urlencode "agentProcess=\${orca_agent_process:-}" \\`,
     ...(tmux ? [`${lineIndent}${indent}--data-urlencode "tmuxPane=\${orca_tmux_pane:-}" \\`] : []),
     `${lineIndent}${indent}--data-urlencode "payload@-"${suffix}`
@@ -158,7 +158,7 @@ export function buildPosixAgentHookPostCommand(
         '        if [ -n "$orca_win_tok_cfg" ] && [ -n "$orca_win_meta_cfg" ]; then',
         ...rawJsonInvoke(['-K "$orca_win_tok_cfg"', '-K "$orca_win_meta_cfg"'], '          '),
         '        else',
-        ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCAVIP_AGENT_HOOK_TOKEN"', '          '),
+        ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCA_AGENT_HOOK_TOKEN"', '          '),
         '          umask 077',
         '          orca_win_tmp_cfg=$(mktemp "${TMPDIR:-/tmp}/.orca-hook-curl.XXXXXX" 2>/dev/null) &&',
         `          printf 'header = "X-Orca-Agent-Hook-Token: %s"\\nheader = "X-Orca-Agent-Hook-Meta: %s"\\n' "$orca_curl_tok" "$orca_hook_metadata" > "$orca_win_tmp_cfg" 2>/dev/null &&`,
@@ -185,7 +185,7 @@ export function buildPosixAgentHookPostCommand(
         resolveCurlFdLine(`${rawJsonPosixIndent}  `),
         ...escapeCurlConfigValueLines(
           'orca_curl_tok',
-          '"$ORCAVIP_AGENT_HOOK_TOKEN"',
+          '"$ORCA_AGENT_HOOK_TOKEN"',
           `${rawJsonPosixIndent}  `
         ),
         ...rawJsonInvoke(
@@ -200,7 +200,7 @@ export function buildPosixAgentHookPostCommand(
         resolveCurlFdLine(rawJsonPosixIndent),
         ...escapeCurlConfigValueLines(
           'orca_curl_tok',
-          '"$ORCAVIP_AGENT_HOOK_TOKEN"',
+          '"$ORCA_AGENT_HOOK_TOKEN"',
           rawJsonPosixIndent
         ),
         ...rawJsonInvoke(
@@ -215,7 +215,7 @@ export function buildPosixAgentHookPostCommand(
     ? [
         `  case ${rawCurlCommand} in`,
         '    (*.exe)',
-        ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCAVIP_AGENT_HOOK_TOKEN"', '      '),
+        ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCA_AGENT_HOOK_TOKEN"', '      '),
         ...escapeCurlConfigValueLines(
           'orca_curl_launch',
           '"${ORCA_AGENT_LAUNCH_TOKEN:-}"',
@@ -237,7 +237,7 @@ export function buildPosixAgentHookPostCommand(
   const formPosixIndent = options.windowsCurlFallback ? '      ' : '  '
   const formPosixBody = [
     resolveCurlFdLine(formPosixIndent),
-    ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCAVIP_AGENT_HOOK_TOKEN"', formPosixIndent),
+    ...escapeCurlConfigValueLines('orca_curl_tok', '"$ORCA_AGENT_HOOK_TOKEN"', formPosixIndent),
     ...escapeCurlConfigValueLines(
       'orca_curl_launch',
       '"${ORCA_AGENT_LAUNCH_TOKEN:-}"',
@@ -252,7 +252,7 @@ export function buildPosixAgentHookPostCommand(
   ]
 
   return [
-    `if [ "\${ORCAVIP_AGENT_HOOK_TRANSPORT:-}" = "${ORCA_HOOK_RAW_JSON_TRANSPORT}" ] && command -v base64 >/dev/null 2>&1 && command -v tr >/dev/null 2>&1; then`,
+    `if [ "\${ORCA_AGENT_HOOK_TRANSPORT:-}" = "${ORCA_HOOK_RAW_JSON_TRANSPORT}" ] && command -v base64 >/dev/null 2>&1 && command -v tr >/dev/null 2>&1; then`,
     ...packMetadata,
     ...(options.cachedMetadata || options.windowsCurlFallback
       ? resolveEndpointCurlConfigLines('    ')

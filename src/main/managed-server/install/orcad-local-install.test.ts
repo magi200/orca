@@ -99,7 +99,7 @@ const executableName = orcadStandaloneExecutable(target)
 async function stagedSources(standalone = true) {
   const root = await makeTempDir('orca-local-install-')
   const source = join(root, 'source')
-  const slot = join(root, '.orcavip-remote', `orcad-${version}`)
+  const slot = join(root, '.orca-remote', `orcad-${version}`)
   const conn = createLocalOrcadHostTransport({ signal: new AbortController().signal })
   await mkdir(source)
   if (standalone) {
@@ -152,7 +152,7 @@ async function seedRecordedRuntime(
   )
 }
 
-describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
+describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
   it.skipIf(process.platform !== 'linux')(
     'waits through repeated gate contention without replaying the fenced work',
     async () => {
@@ -288,7 +288,7 @@ describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
       await utimes(lock, stale, stale)
       await expect(
         acquireInstallLock(options.conn, slot, host, { owner, waitTimeoutMs: 0 })
-      ).rejects.toThrow(`Cannot verify the owner of stale OrcaVIP install lock ${lock}`)
+      ).rejects.toThrow(`Cannot verify the owner of stale Orca install lock ${lock}`)
       expect((await lstat(lock)).ino).toBe(inode)
     }
   )
@@ -318,7 +318,7 @@ describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
       }
 
       await expect(installOrcadBundle({ ...options, conn }, version, slot)).rejects.toThrow(
-        `Could not lock local OrcaVIP upload owner ${stage}.owner`
+        `Could not lock local Orca upload owner ${stage}.owner`
       )
       expect((await lstat(stage)).isDirectory()).toBe(true)
       expect((await lstat(`${stage}.owner`)).isFile()).toBe(true)
@@ -677,7 +677,7 @@ describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
           slot
         )
       ).rejects.toThrow(
-        `Complete OrcaVIP slot ${slot} pins Node digest ${stored} rather than candidate ${candidate}.`
+        `Complete Orca slot ${slot} pins Node digest ${stored} rather than candidate ${candidate}.`
       )
       expect(await readFile(join(slot, '.runtime-node'), 'utf8')).toBe(`${stored}\n`)
       expect(await readFile(join(slot, '.install-complete'), 'utf8')).toBe('original')
@@ -754,7 +754,7 @@ describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
     const root = await makeTempDir('orca-node-promotion-abort-')
     const controller = new AbortController()
     const host = getRemoteHostPlatform('linux-x64')
-    const slotDir = join(root, '.orcavip-remote', 'orcad-0.1.0+111111111111')
+    const slotDir = join(root, '.orca-remote', 'orcad-0.1.0+111111111111')
     const bundledNode = join(root, 'bundled-node')
     const entered = join(root, 'self-test-entered')
     const script = `#!/bin/sh\nprintf started > ${quotePosixShell(entered)}\nexec sleep 30\n`
@@ -770,7 +770,7 @@ describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
       expectedNodeVersion: '24.99.1'
     })
     const rejected = expect(promoting).rejects.toMatchObject({ name: 'AbortError' })
-    const storeDir = join(root, '.orcavip-remote', 'runtimes')
+    const storeDir = join(root, '.orca-remote', 'runtimes')
     try {
       await vi.waitFor(async () => expect(await readFile(entered, 'utf8')).toBe('started'))
       expect(await readdir(storeDir)).toContain('.store-lock')
@@ -786,7 +786,7 @@ describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
     async () => {
       const root = await makeTempDir('orca-local-install-abort-')
       const source = join(root, 'source')
-      const slot = join(root, '.orcavip-remote', 'orcad-0.1.0+111111111111')
+      const slot = join(root, '.orca-remote', 'orcad-0.1.0+111111111111')
       const target = 'linux-x64-glibc'
       await mkdir(source)
       // A standalone fixture avoids the unrelated Node archive acquisition path.

@@ -241,7 +241,7 @@ export function getRepositoryGitHooksSearchParts(
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.bc7e504b8e',
-          '.orcavip/issue-command'
+          '.orca/issue-command'
         )
       ]
     }
