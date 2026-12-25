@@ -7,9 +7,13 @@ import {
   type BotItemCommentImage,
   type BotItemLinkKind,
   type BotItemStatus
-} from '../../shared/bots/bot-items'
-import { BotItemAskSchema, botItemAskText, type BotItemAsk } from '../../shared/bots/bot-item-ask'
-import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
+} from '../../shared/bots/items/bot-items'
+import {
+  BotItemAskSchema,
+  botItemAskText,
+  type BotItemAsk
+} from '../../shared/bots/items/bot-item-ask'
+import type { BotRequestAsker } from '../../shared/bots/access/bot-acts-for'
 import { BotItemError } from './bot-item-error'
 import type { BotItemMadeBy, BotItemRecord, BotItemSource } from './bot-items-schema'
 import type { BotItemSlackOrigin } from './bot-item-slack-origin'
@@ -99,7 +103,7 @@ export type BotItemAddInput = {
   uid?: string
   /** Made by another bot, or another chat of this one, through a bot request. */
   madeBy?: BotItemMadeBy
-  /** The teammates it is for, by OrcaVIP account (`botItemPeopleOfChat`); null or absent: the owner's. */
+  /** The teammates it is for, by Orca account (`botItemPeopleOfChat`); null or absent: the owner's. */
   actsForAccounts?: readonly string[] | null
   title: string
   description?: string

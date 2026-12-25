@@ -1,12 +1,12 @@
 import type { ConnectorTurnActivity } from './connector-turn-activity-contract'
-// Mirror of cloud/packages/connector-contract/src for the machine side of the OrcaVIP Cloud connector.
+// Mirror of cloud/packages/connector-contract/src for the machine side of the Orca Cloud connector.
 // Copies, not imports: the CLI compiles src/shared with rootDir src, so it can't reach cloud files.
 import type { ConnectorPrompt } from '../connector-prompt-contract'
 export * from '../connector-prompt-contract'
 export * from '../connector-item-ask-contract'
 export * from './connector-failure-contract'
 import type { ConnectorFailure } from './connector-failure-contract'
-import type { AgentCard } from '../bots/agent-card-contract'
+import type { AgentCard } from '../bots/sharing/agent-card-contract'
 import type { ConnectorWebhookTrigger } from '../connector-webhook-contract'
 import type { ConnectorWorkLink } from '../connector-work-link-contract'
 import type { AutomationConnectorEventTrigger } from '../automation-event-triggers'
@@ -40,7 +40,7 @@ export { CONNECTOR_PATHS } from './connector-cloud-paths'
  *  cloud contract; checked by connector-mirrored-constants.test.ts). */
 export { CONNECTOR_CONNECT_SOURCES, type ConnectorConnectSource } from './connector-return-link-url'
 
-/** An operation fenced to an OrcaVIP account that is no longer active. */
+/** An operation fenced to an Orca account that is no longer active. */
 export const CONNECT_ACCOUNT_CHANGED = 'account_changed'
 
 export const CONNECTOR_FEATURES = [
@@ -107,7 +107,7 @@ export type ConnectorBot = {
   handle?: string
   /** Workspaces of a shared-app source (Linear, GitHub installations) it answers in, with who may ask there. */
   sharedAppWorkspaces?: ConnectorBotWorkspace[]
-  /** The OrcaVIP accounts and invited emails it is shared with; absent, it isn't shared. */
+  /** The Orca accounts and invited emails it is shared with; absent, it isn't shared. */
   sharedWith?: ConnectorBotShare[]
   /** What it is for, shown to the people it is shared with; absent when it says nothing. */
   botPurpose?: string
@@ -151,7 +151,7 @@ export type ConnectorAck =
 
 type PaneEvent = { conversation: ConnectorConversation; paneKey: string }
 
-/** A chat turn's cause: a connector delivery, or someone typing in OrcaVIP (not mirrored back). */
+/** A chat turn's cause: a connector delivery, or someone typing in Orca (not mirrored back). */
 export const CONNECTOR_TURN_ORIGINS = ['delivery', 'local'] as const
 export type ConnectorTurnOrigin = (typeof CONNECTOR_TURN_ORIGINS)[number]
 
@@ -163,7 +163,7 @@ export type ConnectorEvent =
   | (PaneEvent & {
       kind: 'prompt'
       prompt: ConnectorPrompt
-      /** Answered in OrcaVIP; a connector that predates it reads the prompt as still shown, as before. */
+      /** Answered in Orca; a connector that predates it reads the prompt as still shown, as before. */
       answered?: true
       answeredWith?: string
     })
@@ -181,7 +181,7 @@ export type ConnectorEvent =
       failure?: ConnectorFailure
       /** Its conversation's bot work's pull requests; a cloud that doesn't read them drops them. */
       links?: ConnectorWorkLink[]
-      /** An OrcaVIP-typed turn of a chat posting to Slack: its reply posts too (`slack.mirror`). */
+      /** An Orca-typed turn of a chat posting to Slack: its reply posts too (`slack.mirror`). */
       mirror?: true
       /** Whom the turn acts for when no delivery started it; an older cloud ignores it. */
       turnFor?: ConnectorTurnFor
@@ -225,9 +225,9 @@ export type ConnectorEvent =
         prompt: ConnectorPrompt | null
         // The pane's latest turn; a turn end older than it changes nothing.
         turnId?: number
-        /** Absent while this OrcaVIP hasn't read them yet. */
+        /** Absent while this Orca hasn't read them yet. */
         workersRunning?: boolean
-        /** Counts for a cloud listing `workers.status`; absent while this OrcaVIP hasn't read them yet. */
+        /** Counts for a cloud listing `workers.status`; absent while this Orca hasn't read them yet. */
         workers?: { open: number; active: number; tasks?: number }
       })[]
     }

@@ -26,11 +26,7 @@ import {
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 import { formatBotAsks, type BotAsksResult } from './bot-asks-format'
 import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
-
-export function formatBot(bot: Bot): string {
-  return `${bot.name} (${bot.agent}${bot.paused ? ', paused' : ''})  id: ${bot.id}`
-}
+import { orcaCloudNeedsSignIn } from '../../shared/bots/hosts/host-orca-sign-in'
 
 export function callBots<TResult>(
   client: HandlerContext['client'],
@@ -41,8 +37,8 @@ export function callBots<TResult>(
   return params === undefined ? client.call<TResult>(method) : client.call<TResult>(method, params)
 }
 
-/** bots.list; webhooks says whether the host's OrcaVIP Cloud takes webhooks, absent without one;
- *  connectorStatus 'signed-out' or 'needs-sign-in' that the host isn't signed in to OrcaVIP Cloud. */
+/** bots.list; webhooks says whether the host's Orca Cloud takes webhooks, absent without one;
+ *  connectorStatus 'signed-out' or 'needs-sign-in' that the host isn't signed in to Orca Cloud. */
 export type BotsListResult = {
   bots: Bot[]
   webhooks?: boolean
@@ -51,11 +47,11 @@ export type BotsListResult = {
   githubWorkflows?: boolean
   githubCiFinished?: boolean
   connectorStatus?: string
-  /** The host's name when it is a headless OrcaVIP server; null with a window; absent from an older host. */
+  /** The host's name when it is a headless Orca server; null with a window; absent from an older host. */
   signInServer?: string | null
 }
 
-/** The bot, with what its host's OrcaVIP Cloud takes. */
+/** The bot, with what its host's Orca Cloud takes. */
 export type HostBot = Bot &
   Pick<
     BotConnectors,
@@ -69,7 +65,7 @@ export type HostBot = Bot &
     threadReplies: boolean
   }
 
-/** The bot named by id or name (any case), with what its host's OrcaVIP Cloud takes. */
+/** The bot named by id or name (any case), with what its host's Orca Cloud takes. */
 export async function findBot(
   client: HandlerContext['client'],
   selector: string
@@ -154,7 +150,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This OrcaVIP cannot close chats yet. Update OrcaVIP and try again.'
+          'This Orca cannot close chats yet. Update Orca and try again.'
         )
       }
       throw error
@@ -204,7 +200,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       const unreachable = (value.unreachable ?? []).map((server) =>
         formatUnreachableBotServer(server.name)
       )
-      // Computers paired to this OrcaVIP: a server's agents reach their bots with --on-client.
+      // Computers paired to this Orca: a server's agents reach their bots with --on-client.
       const clients = (value.clients ?? []).map(formatPairedClient)
       return value.bots.length === 0
         ? [

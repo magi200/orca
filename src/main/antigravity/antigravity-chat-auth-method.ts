@@ -1,9 +1,10 @@
 import { AntigravityChatAuthConfigSchema } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { antigravityChatSignIn } from './antigravity-chat-account'
 import { assertAntigravityChatAuthPublished } from './antigravity-chat-auth-publication'
+import { createListenerSet } from '../../shared/collections/listener-set'
 
 /** Whether new chats run on agy's own home and login: only the Google account method. Every other
- *  choice, a malformed one, or one still being saved runs on OrcaVIP's home, whose settings.json
+ *  choice, a malformed one, or one still being saved runs on Orca's home, whose settings.json
  *  names the method agy then uses. */
 export function savedChatAuthMethod(value: unknown): string | null {
   try {
@@ -41,11 +42,11 @@ export function savedChatAuthOverridesAgyHost(
 
 let lastRunsInOrcaHome = false
 let agyOrcaHomeRevision = 0
-const agyOrcaHomeListeners = new Set<() => void>()
+const agyOrcaHomeListeners = createListenerSet()
 
 export const lastAntigravityChatRunsInOrcaHome = (): boolean => lastRunsInOrcaHome
 
-/** Where new chats run on this host for the saved method: agy's own home (true) or OrcaVIP's. */
+/** Where new chats run on this host for the saved method: agy's own home (true) or Orca's. */
 export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
   const personal = savedChatAuthIsPersonal(savedAuth)
   lastRunsInOrcaHome = !personal
@@ -54,25 +55,19 @@ export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
 
 export const antigravityAgyOrcaHomeRevision = (): number => agyOrcaHomeRevision
 
-export function onAntigravityAgyOrcaHomeChanged(listener: () => void): () => void {
-  agyOrcaHomeListeners.add(listener)
-  return () => agyOrcaHomeListeners.delete(listener)
-}
+export const onAntigravityAgyOrcaHomeChanged = agyOrcaHomeListeners.subscribe
 
 export function onAntigravityChatApiKeyChanged(): void {
   agyOrcaHomeRevision += 1
-  agyOrcaHomeListeners.forEach((listener) => listener())
+  agyOrcaHomeListeners.notify()
 }
 
-const chatAuthChangeListeners = new Set<() => void>()
+const chatAuthChangeListeners = createListenerSet()
 
-export function onAntigravityChatAuthChanged(listener: () => void): () => void {
-  chatAuthChangeListeners.add(listener)
-  return () => chatAuthChangeListeners.delete(listener)
-}
+export const onAntigravityChatAuthChanged = chatAuthChangeListeners.subscribe
 
 export function emitAntigravityChatAuthChanged(): void {
-  chatAuthChangeListeners.forEach((listener) => listener())
+  chatAuthChangeListeners.notify()
 }
 
 export function publishAntigravitySignInAuth(auth: 'signedIn' | 'signedOut' | 'unknown'): void {

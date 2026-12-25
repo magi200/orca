@@ -1,6 +1,6 @@
 // Shared seeded data and probes for the BotItemLinkChips fixtures: invented repos, people and PRs only.
 import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
-import type { BotItemLinkView } from '../../../../../shared/bots/bot-items'
+import type { BotItemLinkView } from '../../../../../shared/bots/items/bot-items'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { githubRepoIdentityKey } from '../../../../../shared/github/repositories/repository-identity-key'
@@ -135,7 +135,7 @@ export const store = {
       id: fixtureCos.folderWorkspaceId,
       projectGroupId: 'bots',
       name: fixtureCos.name,
-      folderPath: '/home/fixture/.orcavip/bots/cos'
+      folderPath: '/home/fixture/.orca/bots/cos'
     })
   ]
 }

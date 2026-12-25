@@ -1,10 +1,9 @@
-// A bot's tool credentials: each HTTP tool's real address with its saved headers, a source OrcaVIP fills
-// per call, or OrcaVIP's own sign-in to the app. Each entry is sealed whole on the host, bound to its bot
-// folder and id, so the bot's agent only ever gets OrcaVIP's relay address and its own token.
+// A bot's tool credentials: each HTTP tool's real address with its saved headers, a source Orca fills
+// per call, or Orca's own sign-in to the app. Each entry is sealed whole on the host, bound to its bot
+// folder and id, so the bot's agent only ever gets Orca's relay address and its own token.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync, rmSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import { announceBotToolCredentialsEnded } from './bot-tool-credential-ended'
@@ -22,10 +21,11 @@ import {
   BotToolOAuthRecordSchema,
   type BotToolOAuthRecord
 } from './tool-oauth/bot-tool-oauth-record'
+import { orcaUserDir } from '../credentials/orca-user-directory'
 
 export type { BotToolOAuthRecord }
 
-/** Where the headers come from: saved values, or a source OrcaVIP fills per request (a hub's key). */
+/** Where the headers come from: saved values, or a source Orca fills per request (a hub's key). */
 export type BotToolCredential = {
   url: string
   headers: Record<string, string>
@@ -33,7 +33,7 @@ export type BotToolCredential = {
 }
 
 /**
- * OrcaVIP's own sign-in to an app. `grant` names the sign-in: it changes when the account is replaced or
+ * Orca's own sign-in to an app. `grant` names the sign-in: it changes when the account is replaced or
  * signed out, never when a token is refreshed. `revision` changes on every commit, tokens included.
  */
 export type BotToolOAuthEntry = {
@@ -50,8 +50,7 @@ export function useBotToolCredentialsRoot(root: string | null): void {
   rootOverride = root
 }
 
-const credentialsRoot = (): string =>
-  rootOverride ?? join(homedir(), '.orcavip', 'bot-tool-credentials')
+const credentialsRoot = (): string => rootOverride ?? join(orcaUserDir(), 'bot-tool-credentials')
 
 export const botToolCredentialsPath = (folder: string): string =>
   join(
@@ -79,7 +78,7 @@ const entryOf = (stored: Stored, id: string): Entry | null =>
   Object.hasOwn(stored, id) ? stored[id]!.entry : null
 
 /**
- * Publishes `next` only while the file still holds `expected`, so a write from another OrcaVIP on the
+ * Publishes `next` only while the file still holds `expected`, so a write from another Orca on the
  * same home folder is never overwritten with what this one read before it. Answers whether it did.
  */
 function publish(folder: string, expected: string | null, next: StoredFile): boolean {
@@ -182,7 +181,7 @@ function oauthOf(entry: Entry | null): BotToolOAuthEntry | null {
 
 /**
  * Changes for an editor's stale check and the tools revision: saved values for headers, but only the
- * address and sign-in for an app OrcaVIP signs in to, so a refreshed token restarts no chat.
+ * address and sign-in for an app Orca signs in to, so a refreshed token restarts no chat.
  */
 export function botToolCredentialsFingerprint(folder: string, ids: ReadonlySet<string>): string {
   return JSON.stringify([...botToolCredentialFingerprints(folder, ids)()])

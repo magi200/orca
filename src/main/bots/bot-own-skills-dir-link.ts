@@ -1,6 +1,6 @@
 import { lstat, mkdir, readdir, readlink, rmdir, symlink, unlink } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/bot-package'
+import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/sharing/bot-package'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { realFolderUnderRoot } from '../filesystem/real-folder-under-root'
 import { inspectPathState, normalizeSkillEntryKey, sameSkillPath } from './bot-skill-copy-tree'
@@ -131,7 +131,7 @@ export async function syncSkillsDirLink(
 }
 
 /** Removes the links `createSkillLink` made in `targetDir` whose skills/<entry> is gone. Only a link
- *  pointing at exactly that folder is OrcaVIP's; any other file, folder or link is left alone. */
+ *  pointing at exactly that folder is Orca's; any other file, folder or link is left alone. */
 export async function pruneDanglingSkillLinks(
   realHome: string,
   targetDir: string,

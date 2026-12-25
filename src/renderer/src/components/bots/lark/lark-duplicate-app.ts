@@ -1,4 +1,4 @@
-// Checks every listed host's bots so two OrcaVIP computers never share one Feishu/Lark App ID.
+// Checks every listed host's bots so two Orca computers never share one Feishu/Lark App ID.
 import { readBots } from '@/lib/bot-catalog'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
@@ -8,7 +8,7 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
-import { selectBotComputerLabel } from '../use-bot-host-label'
+import { selectBotComputerLabel } from '../hosts/use-bot-host-label'
 import { LARK_SETUP_ERR, type LarkAppAlreadyLinkedError } from './lark-setup-step'
 
 function remoteComputerName(hostId: ExecutionHostId, label: string | null): string | null {

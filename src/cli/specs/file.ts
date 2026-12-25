@@ -9,6 +9,10 @@ export const FILE_COMMAND_SPECS: CommandSpec[] = [
     path: ['file', 'open'],
     summary:
       'Open a file as a tab in its worktree without changing your view; --focus brings you to it',
+    rootHelp: {
+      section: 'Files',
+      summary: 'Open a file as a tab, view stays put (--focus brings you to it)'
+    },
     usage:
       'orca file open <path> [--line <n> [--column <n>]] [--worktree <selector>] [--focus] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'path', 'line', 'column', 'worktree', 'focus'],
@@ -16,7 +20,7 @@ export const FILE_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       '--line and --column use 1-based positions; --column requires --line. Without --focus, the position is applied when you select the file. Markdown opens in source view for positioning. Older hosts open the file without positioning.',
       'The file opens as a tab in that worktree without changing what you are looking at, even in the worktree on screen. --focus brings you to it; agents should pass --focus only when the user asked to see the file.',
-      'The path may be relative to the selected worktree or an absolute path inside that worktree. A leading ./ or ../ resolves from the current directory locally. When --worktree is omitted, local CLI calls infer the current OrcaVIP worktree from cwd.',
+      'The path may be relative to the selected worktree or an absolute path inside that worktree. A leading ./ or ../ resolves from the current directory locally. When --worktree is omitted, local CLI calls infer the current Orca worktree from cwd.',
       FILE_OPEN_SYMLINK_HINT,
       'A server with no app window (`orca serve`, orcad) cannot open tabs, so this fails with renderer_unavailable and opens nothing.'
     ],
@@ -30,6 +34,10 @@ export const FILE_COMMAND_SPECS: CommandSpec[] = [
     path: ['file', 'diff'],
     summary:
       'Open a file diff as a tab in its worktree without changing your view; --focus brings you to it',
+    rootHelp: {
+      section: 'Files',
+      summary: 'Open a file diff as a tab, view stays put (--focus brings you to it)'
+    },
     usage: 'orca file diff <path> [--staged] [--worktree <selector>] [--focus] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'path', 'staged', 'worktree', 'focus'],
     positionalArgs: ['path'],
@@ -47,6 +55,10 @@ export const FILE_COMMAND_SPECS: CommandSpec[] = [
     path: ['file', 'open-changed'],
     summary:
       'Open all git-changed files as tabs without changing your view; --focus brings you to them',
+    rootHelp: {
+      section: 'Files',
+      summary: 'Open changed files as tabs, view stays put (--focus brings you there)'
+    },
     usage:
       'orca file open-changed [--mode edit|diff|both] [--worktree <selector>] [--focus] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'mode', 'worktree', 'focus'],

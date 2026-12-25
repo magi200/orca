@@ -4,7 +4,8 @@ import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from '../agent-hooks/installation
 import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import { buildHookProcessCapture } from '../agent-hooks/installation/scripts/hook-process-capture'
 import {
-  buildWindowsHookEnvironmentGuardLines,
+  buildWindowsCmdPaneEarlyExitLine,
+  buildWindowsHookCoordinateGuardLines,
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 
@@ -19,10 +20,10 @@ export function getAntigravityTuiStateScript(
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
-      'if "%ORCAVIP_PANE_KEY%"=="" exit /b 0',
+      buildWindowsCmdPaneEarlyExitLine(),
       `set "ORCA_ANTIGRAVITY_EVENT=${ANTIGRAVITY_TUI_CONVERSATION_EVENT}"`,
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-      ...buildWindowsHookEnvironmentGuardLines(),
+      ...buildWindowsHookCoordinateGuardLines(),
       `if exist "%~dp0${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME}" (`,
       `  "%~dp0${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME}" antigravity >nul 2>nul`,
       `  if errorlevel ${ANTIGRAVITY_NATIVE_HANDLED_EXIT_CODE} if not errorlevel ${ANTIGRAVITY_NATIVE_HANDLED_EXIT_CODE + 1} exit /b 0`,
@@ -31,9 +32,9 @@ export function getAntigravityTuiStateScript(
       'set "ELECTRON_RUN_AS_NODE=1"',
       'set "BUN_BE_BUN=1"',
       'set "BUN_OPTIONS="',
-      `if not defined ORCAVIP_AGENT_HOOK_NODE set "ORCAVIP_AGENT_HOOK_NODE=${windowsRuntimePath.replaceAll('%', '%%')}"`,
+      `if not defined ORCA_AGENT_HOOK_NODE set "ORCA_AGENT_HOOK_NODE=${windowsRuntimePath.replaceAll('%', '%%')}"`,
       'pushd "%~dp0" >nul 2>nul || exit /b 0',
-      '"%ORCAVIP_AGENT_HOOK_NODE%" "%~dp0antigravity-hook-post.cjs" >nul 2>nul',
+      '"%ORCA_AGENT_HOOK_NODE%" "%~dp0antigravity-hook-post.cjs" >nul 2>nul',
       'popd >nul 2>nul',
       'exit /b 0',
       ''
@@ -42,24 +43,24 @@ export function getAntigravityTuiStateScript(
 
   return [
     '#!/bin/sh',
-    '[ -n "${ORCAVIP_PANE_KEY:-}" ] || exit 0',
+    '[ -n "${ORCA_PANE_KEY:-}" ] || exit 0',
     'payload=',
     'while IFS= read -r orca_line || [ -n "$orca_line" ]; do payload="${payload}${orca_line}"; [ "${#payload}" -le 65536 ] || exit 0; done',
     'case "$payload" in *\'"agent_state":"idle"\'*|*\'"agent_state": "idle"\'*) ;; *) exit 0 ;; esac',
     'orca_conv_id=',
     'case "$payload" in *\'"conversation_id":"\'*) orca_conv_id=${payload#*\'"conversation_id":"\'} ; orca_conv_id=${orca_conv_id%%\'"\'*} ;; *\'"conversation_id": "\'*) orca_conv_id=${payload#*\'"conversation_id": "\'} ; orca_conv_id=${orca_conv_id%%\'"\'*} ;; esac',
     'case "$orca_conv_id" in [0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]-[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]-[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]-[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]-[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]) ;; *) exit 0 ;; esac',
-    '[ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
-    '[ -n "$ORCAVIP_AGENT_HOOK_PORT" ] && [ -n "$ORCAVIP_AGENT_HOOK_TOKEN" ] || exit 0',
+    '[ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ] && . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    '[ -n "$ORCA_AGENT_HOOK_PORT" ] && [ -n "$ORCA_AGENT_HOOK_TOKEN" ] || exit 0',
     'orca_stamp_file=',
-    'orca_stamp_val="${ORCAVIP_AGENT_HOOK_PORT}:${ORCA_HOOK_AGENT_PID:-}:${orca_conv_id}"',
-    'if [ -r "${ORCAVIP_AGENT_HOOK_ENDPOINT:-}" ]; then',
-    '  orca_stamp_id=$ORCAVIP_PANE_KEY',
+    'orca_stamp_val="${ORCA_AGENT_HOOK_PORT}:${ORCA_HOOK_AGENT_PID:-}:${orca_conv_id}"',
+    'if [ -r "${ORCA_AGENT_HOOK_ENDPOINT:-}" ]; then',
+    '  orca_stamp_id=$ORCA_PANE_KEY',
     '  while :; do case "$orca_stamp_id" in *[/:]*) orca_stamp_id="${orca_stamp_id%%[/:]*}_${orca_stamp_id#*[/:]}" ;; *) break ;; esac; done',
     '  case "$orca_stamp_id" in',
     "    ''|*[!A-Za-z0-9._-]*) ;;",
     '    *)',
-    `      orca_stamp_dir="\${ORCAVIP_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_METADATA_CACHE_DIR}"`,
+    `      orca_stamp_dir="\${ORCA_AGENT_HOOK_ENDPOINT%/*}/${AGENT_HOOK_METADATA_CACHE_DIR}"`,
     '      orca_stamp_file="${orca_stamp_dir}/agy-conv-${orca_stamp_id}"',
     '      orca_stamp_prev=',
     '      [ -r "$orca_stamp_file" ] && IFS= read -r orca_stamp_prev <"$orca_stamp_file" 2>/dev/null || :',
@@ -73,11 +74,11 @@ export function getAntigravityTuiStateScript(
       pathname: '/hook/antigravity',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCAVIP_PANE_KEY}',
+        'paneKey=${ORCA_PANE_KEY}',
         'tabId=${ORCA_TAB_ID}',
         'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCAVIP_AGENT_HOOK_ENV}',
-        'version=${ORCAVIP_AGENT_HOOK_VERSION}',
+        'env=${ORCA_AGENT_HOOK_ENV}',
+        'version=${ORCA_AGENT_HOOK_VERSION}',
         'hook_event_name=${ORCA_ANTIGRAVITY_EVENT}',
         'agentProcess=${orca_agent_process}',
         'tmuxPane=${orca_tmux_pane}'

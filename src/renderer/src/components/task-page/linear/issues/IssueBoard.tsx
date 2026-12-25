@@ -8,7 +8,6 @@ import {
   shouldOfferLinearIssueFetchMore
 } from './task-page-linear-issue-empty-state'
 import { Button } from '@/components/ui/button'
-import { LinearIcon } from '@/components/task-page/task-page-localized-options'
 import { isIntegrationCredentialDecryptionError } from '../../../../../../shared/secure-storage/integration-credential-errors'
 import {
   clampLinearIssueListLimit,
@@ -17,6 +16,7 @@ import {
 import { GITHUB_TASK_HEADER_SURFACE_CLASS, LINEAR_ITEM_LIMIT } from '../../task-page-source-context'
 import { TaskPageLinearIssueBoardColumns } from './IssueBoardColumns'
 import { TaskPageLinearIssueTable } from './IssueTable'
+import { LinearIcon } from '@/components/icons/LinearIcon'
 export function TaskPageLinearIssueBoard({
   model
 }: {
@@ -152,7 +152,7 @@ export function TaskPageLinearIssueBoard({
                 }
                 return t(
                   'auto.components.TaskPage.linearEmptyHasWorktree',
-                  'No Linear tickets are linked to an OrcaVIP workspace yet. Start work from a Linear issue to see it here.'
+                  'No Linear tickets are linked to an Orca workspace yet. Start work from a Linear issue to see it here.'
                 )
               }
               const emptyKind = resolveLinearIssueEmptyKind({

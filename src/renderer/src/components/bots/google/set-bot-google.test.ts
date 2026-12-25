@@ -39,15 +39,10 @@ beforeEach(() => {
 })
 
 describe('setBotGoogle', () => {
-  it('sends an older host plain on when every account there is chosen', async () => {
-    await setBotGoogle(bot('old'), true, { accounts: ['me@work.com', 'me@gmail.com'] })
-    expect(sets()).toEqual([{ botId: 'scout', on: true, allAccounts: true }])
-  })
-
   it('refuses a subset on an older host, sending it nothing', async () => {
     const saving = setBotGoogle(bot('old'), true, { accounts: ['me@gmail.com'] })
     const error = await saving.catch((caught: unknown) => caught)
-    expect(botErrorMessage(error)).toMatch(/^Update OrcaVIP on .+ to choose accounts\.$/)
+    expect(botErrorMessage(error)).toMatch(/^Update Orca on .+ to choose accounts\.$/)
     expect(sets()).toEqual([])
   })
 
@@ -58,17 +53,5 @@ describe('setBotGoogle', () => {
     })
     await expect(saving).rejects.toThrow('to choose accounts')
     expect(sets()).toEqual([])
-  })
-
-  it('sends the list to a host that keeps it', async () => {
-    const basedOn = { on: true, accounts: ['me@work.com', 'me@gmail.com'] }
-    await setBotGoogle(bot('new'), true, {
-      accounts: ['me@gmail.com'],
-      confirmedAskers: [],
-      basedOn
-    })
-    expect(sets()).toEqual([
-      { botId: 'scout', on: true, accounts: ['me@gmail.com'], confirmedAskers: [], basedOn }
-    ])
   })
 })

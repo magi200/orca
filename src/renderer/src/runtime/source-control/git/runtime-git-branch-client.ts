@@ -21,16 +21,16 @@ export async function switchRuntimeGitBranch(
   try {
     const params = { worktree: toRuntimeWorktreeSelector(context.worktreeId ?? ''), target }
     return await (beforeSend
-      ? callRuntimeRpc<RuntimeGitSwitchResult>(context.target, 'git.switchBranch', params, {
+      ? callRuntimeRpc(context.target, 'git.switchBranch', params, {
           beforeSend
         })
-      : callRuntimeRpc<RuntimeGitSwitchResult>(context.target, 'git.switchBranch', params))
+      : callRuntimeRpc(context.target, 'git.switchBranch', params))
   } catch (error) {
     if (error instanceof RuntimeRpcCallError && error.code === 'method_not_found') {
       throw new Error(
         translate(
           'sourceControl.branchPicker.updateHost',
-          'Update OrcaVIP on {{host}} to switch branches from here.',
+          'Update Orca on {{host}} to switch branches from here.',
           { host: hostLabel }
         )
       )

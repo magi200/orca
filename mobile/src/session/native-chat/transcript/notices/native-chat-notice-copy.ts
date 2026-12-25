@@ -7,6 +7,10 @@ export function nativeChatNoticeCopy(t: Translate) {
     compaction: t('chat.notice.compaction', 'Context compacted'),
     contextCleared: t('chat.notice.contextCleared', 'Context cleared'),
     forkedFrom: t('chat.notice.forkedFrom', 'Forked from'),
+    forkedFromSchedules: t(
+      'chat.notice.forkedFromSchedules',
+      'Scheduled tasks stayed with the original chat.'
+    ),
     plan: t('chat.notice.plan', 'Plan'),
     botCreated: t('chat.notice.botCreated', 'Bot created')
   }
@@ -59,7 +63,7 @@ export function nativeChatHostStatusCopy(t: Translate) {
     ),
     'dsh-sandbox-kept': t(
       'chat.hostStatus.dshSandboxKept',
-      'This chat was saved with the DeepSeek Harness sandbox on, so commands and file changes start in the sandbox. With Full access, OrcaVIP automatically approves requests to run outside it. To work without the sandbox, start a new chat.'
+      'This chat was saved with the DeepSeek Harness sandbox on, so commands and file changes start in the sandbox. With Full access, Orca automatically approves requests to run outside it. To work without the sandbox, start a new chat.'
     )
   }
 }

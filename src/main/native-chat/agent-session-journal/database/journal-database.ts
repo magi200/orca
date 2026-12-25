@@ -11,7 +11,7 @@ import {
 } from './journal-database-schema'
 import { ensurePRWatchTables } from '../../../github/pr-watch/pr-watch-tables'
 import { JournalUnreleasedSchemaError } from '../replay/journal-open-failure'
-import { readForgottenJournalChats } from '../journal-forgotten-chats'
+import { readForgottenJournalChats } from '../maintenance/journal-forgotten-chats'
 import { ensureQueuedMessagesTable } from '../queued-messages/queued-message-schema'
 import { ensureCommandReceiptsTable } from '../writing/command-receipt-schema'
 import { ensureAgentSessionAttachmentClaimTables } from '../../agent-session-attachments/agent-session-attachment-claims'
@@ -84,7 +84,7 @@ export function openJournalDatabase(dbPath: string): OpenJournalDatabase {
   try {
     if (stored !== 0 && stored < JOURNAL_DB_OLDEST_RELEASED_VERSION) {
       throw new JournalUnreleasedSchemaError(
-        `chat journal ${dbPath} uses unreleased schema ${stored}, written by an unreleased development build of OrcaVIP. OrcaVIP can't load its chats. Moving the file aside lets OrcaVIP start a new one, but that loses every chat's history, tabs and ownership records stored in it.`
+        `chat journal ${dbPath} uses unreleased schema ${stored}, written by an unreleased development build of Orca. Orca can't load its chats. Moving the file aside lets Orca start a new one, but that loses every chat's history, tabs and ownership records stored in it.`
       )
     }
     configureJournalPragmas(probe, stored)

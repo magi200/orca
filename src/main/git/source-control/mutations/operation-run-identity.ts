@@ -6,8 +6,8 @@ import {
   type GitConflictOperation
 } from '../../../../shared/git/status/git-status-types'
 import type { GitRuntimeOptions } from '../../command-runner/git-runtime-options'
-import { isMissingGitAdminEntry } from '../../../../shared/git/metadata/git-common-directory'
 import { resolveGitDir } from '../resolve-git-dir'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 
 /**
  * The first rebase dir that exists. With `missingOnly`, only a dir that is missing lets the next
@@ -22,7 +22,7 @@ async function statRebaseDir(
       return { dir, info: await stat(path.join(gitDir, dir), { bigint: true }) }
     } catch (error) {
       // Only one backend's directory exists.
-      if (missingOnly && !isMissingGitAdminEntry(error)) {
+      if (missingOnly && !isDefinitiveAbsence(error)) {
         return null
       }
     }
@@ -112,7 +112,7 @@ export async function readOperationRunIdentity(
   try {
     return markerIdentity(marker, await stat(path.join(gitDir, marker), { bigint: true }))
   } catch (error) {
-    if (operation === 'merge' || !isMissingGitAdminEntry(error)) {
+    if (operation === 'merge' || !isDefinitiveAbsence(error)) {
       return null
     }
   }
@@ -137,7 +137,7 @@ export function markerIdentity(marker: string, info: MarkerStat): string | null 
  * Refuses an abort the user confirmed for an earlier run: the confirmation was bound to the
  * identity Source Control showed, and a different (or unreadable) one means the run changed.
  * A request without one (an older client) isn't checked.
- * Residual: OrcaVIP's locks serialize OrcaVIP's own Git work only, so a process outside OrcaVIP can still
+ * Residual: Orca's locks serialize Orca's own Git work only, so a process outside Orca can still
  * swap runs between this check and Git starting the abort. That interval is usually short but
  * not bounded: routing, environment setup and subprocess admission can queue before Git starts.
  */

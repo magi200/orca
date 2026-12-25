@@ -1,9 +1,10 @@
-// A worker a paired server runs as its own (worker-start --on): known here only by this OrcaVIP's
+// A worker a paired server runs as its own (worker-start --on): known here only by this Orca's
 // record of it, as worker-show reads it, never by a call there.
 import { buildOrchestrationTaskDisplayMetadata } from '../../shared/orchestration/orchestration-task-display'
 import type { OrchestrationSessionWorkerState } from '../../shared/orchestration-session-workers'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import {
+  ABANDONED_HERE,
   isRemoteDispatchTerminal,
   type RemoteDispatchRow
 } from '../runtime/orchestration/db/remote-owned/remote-dispatch-records'
@@ -19,10 +20,13 @@ type ServerOwnedRuntime = Pick<
 >
 
 function workerState(
-  record: Pick<RemoteDispatchRow, 'status' | 'worker_state'>,
+  record: Pick<RemoteDispatchRow, 'status' | 'worker_state' | 'task_settled_here'>,
   reporting: boolean
 ): OrchestrationSessionWorkerState {
   if (!isRemoteDispatchTerminal(record)) {
+    if (record.task_settled_here === ABANDONED_HERE) {
+      return 'stopped'
+    }
     // A re-made pairing stops the server reporting it here, so its last state proves nothing.
     return reporting ? 'working' : 'unverifiable'
   }
@@ -41,7 +45,7 @@ function epochMs(timestamp: string): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
-function projectServerOwnedWorker(
+export function projectServerOwnedWorker(
   record: ServerOwnedWorkerRow,
   hostName: string | null
 ): BotWorkWorker {
@@ -70,12 +74,12 @@ function projectServerOwnedWorker(
           progressUpdatedAt: progress.updatedAt ? epochMs(progress.updatedAt) : null
         }
       : {}),
-    stopped: record.worker_state === 'stopped' || record.worker_state === 'abandoned',
+    stopped: state === 'stopped',
     // Its Dispatch failed there before any worker ran.
     startFailed: record.worker_state === null && record.status === 'failed',
     host: record.environment_id,
     hostName,
-    // The workspace is the server's; this OrcaVIP's record doesn't name it.
+    // The workspace is the server's; this Orca's record doesn't name it.
     worktreeId: null,
     startedAt: epochMs(record.created_at) ?? Date.now(),
     settledAt: state === 'working' || state === 'unverifiable' ? null : epochMs(record.updated_at)
@@ -114,12 +118,4 @@ export async function readServerOwnedWorkers(
     out.set(id, projectServerOwnedWorker(row, await hostName))
   }
   return out
-}
-
-/** The worker a server runs for this OrcaVIP's Dispatch, or null when no server runs it. */
-export async function readServerOwnedWorker(
-  runtime: ServerOwnedRuntime,
-  dispatchId: string
-): Promise<BotWorkWorker | null> {
-  return (await readServerOwnedWorkers(runtime, [dispatchId])).get(dispatchId) ?? null
 }

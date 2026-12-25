@@ -1,7 +1,7 @@
 import { defineFixture, type ComponentFixture } from '../../../component-fixtures/component-fixture'
 import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
-import { makeTestBotItem } from '../../../../../shared/bots/bot-item.test-fixture'
-import type { BotItem, BotItemEvent } from '../../../../../shared/bots/bot-items'
+import { makeTestBotItem } from '../../../../../shared/bots/items/bot-item.test-fixture'
+import type { BotItem, BotItemEvent } from '../../../../../shared/bots/items/bot-items'
 import { botRefKey } from '@/lib/bot-hosts'
 import { updateNativeChatComposerDraft } from '../../native-chat/drafts/native-chat-composer-draft-store'
 import { BotItemBody } from './BotItemView'
@@ -169,7 +169,7 @@ function replying(
       folderWorkspaces: [
         makeFolderWorkspace({
           id: sampleBot.folderWorkspaceId,
-          folderPath: '/home/me/.orcavip/bots/sample-bot'
+          folderPath: '/home/me/.orca/bots/sample-bot'
         })
       ]
     },

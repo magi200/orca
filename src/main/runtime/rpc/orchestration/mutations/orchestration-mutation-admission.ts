@@ -38,8 +38,8 @@ export async function openMutationReceiptAccess(
   const callerFingerprint =
     callerFingerprintOverride ??
     (requireExisting
-      ? db.getLocalMutationCallerFingerprint()
-      : db.getOrCreateLocalMutationCallerFingerprint())
+      ? db.mutationReceipts.getLocalMutationCallerFingerprint()
+      : db.mutationReceipts.getOrCreateLocalMutationCallerFingerprint())
   if (!callerFingerprint) {
     throw retryNotReplayable(requestId, 'receipt_absent')
   }
@@ -58,7 +58,7 @@ async function refuseUnsupportedFreshAgentSend(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This OrcaVIP host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
     )
   }
 }
@@ -68,7 +68,7 @@ export function beginAtomicWorkerReceipt(
   identity: { callerFingerprint: string; requestId: string; method: string; payloadHash: string },
   requireExisting: boolean
 ) {
-  const row = db.getMutationReceipt(identity.callerFingerprint, identity.requestId)
+  const row = db.mutationReceipts.getMutationReceipt(identity.callerFingerprint, identity.requestId)
   if (!row) {
     if (requireExisting) {
       throw retryNotReplayable(identity.requestId, 'receipt_absent')

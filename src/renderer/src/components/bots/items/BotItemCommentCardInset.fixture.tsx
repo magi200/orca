@@ -1,8 +1,8 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
-import { makeTestBotItem } from '../../../../../shared/bots/bot-item.test-fixture'
-import type { BotItemAsk } from '../../../../../shared/bots/bot-item-ask'
-import type { BotItemEvent } from '../../../../../shared/bots/bot-items'
+import { makeTestBotItem } from '../../../../../shared/bots/items/bot-item.test-fixture'
+import type { BotItemAsk } from '../../../../../shared/bots/items/bot-item-ask'
+import type { BotItemEvent } from '../../../../../shared/bots/items/bot-items'
 import { BotItemCommentCard } from './BotItemCommentCard'
 import type { BotItemQuickReplyActions } from './use-bot-item-question-steps'
 
@@ -42,7 +42,7 @@ function Card({ event }: { event: BotItemEvent }): React.JSX.Element {
 
 const FIX: BotItemAsk = {
   context: [
-    'Some users cannot start a session when a tool is connected: OrcaVIP mixes up two ways of connecting to it.',
+    'Some users cannot start a session when a tool is connected: Orca mixes up two ways of connecting to it.',
     '',
     '- A fix was written, but review found more problems.',
     '- You allowed us to repair failing tests without another review.'

@@ -3,8 +3,8 @@ import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
 import { stubBots } from '../../../component-fixtures/fixture-bots'
 import { mascotAvatar } from '../../../../../shared/bot-avatar'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
-import { makeTestBotItem } from '../../../../../shared/bots/bot-item.test-fixture'
-import type { BotItem } from '../../../../../shared/bots/bot-items'
+import { makeTestBotItem } from '../../../../../shared/bots/items/bot-item.test-fixture'
+import type { BotItem } from '../../../../../shared/bots/items/bot-items'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { botRefKey } from '@/lib/bot-hosts'
 import { updateNativeChatComposerDraft } from '../../native-chat/drafts/native-chat-composer-draft-store'
@@ -45,7 +45,7 @@ export const pastedImage = defineFixture({
     folderWorkspaces: [
       makeFolderWorkspace({
         id: fixtureCos.folderWorkspaceId,
-        folderPath: '/home/me/.orcavip/bots/cos'
+        folderPath: '/home/me/.orca/bots/cos'
       })
     ]
   },
@@ -56,7 +56,7 @@ export const pastedImage = defineFixture({
       { text: '', images: [] },
       'immediate'
     )
-    window.api.ui.saveClipboardImageAsTempFile = async () => '/home/me/.orcavip/attachments/image.png'
+    window.api.ui.saveClipboardImageAsTempFile = async () => '/home/me/.orca/attachments/image.png'
   },
   interact: pasteImage,
   render: () => (
@@ -151,7 +151,7 @@ export const posted = defineFixture({
           at: 1_700_000_000_000,
           data: {
             text: 'The dialog clips here [Image #1] on narrow windows.',
-            images: [{ path: '/home/me/.orcavip/attachments/image.png', name: 'image.png', bytes: 70 }]
+            images: [{ path: '/home/me/.orca/attachments/image.png', name: 'image.png', bytes: 70 }]
           }
         }
       }}
@@ -166,9 +166,9 @@ const PICKER_SKILLS = ['release-notes', 'triage'].map((name) => ({
   providers: ['claude'],
   sourceKind: 'repo',
   sourceLabel: 'Repository',
-  rootPath: '/home/me/.orcavip/bots/cos/.claude/skills',
-  directoryPath: `/home/me/.orcavip/bots/cos/.claude/skills/${name}`,
-  skillFilePath: `/home/me/.orcavip/bots/cos/.claude/skills/${name}/SKILL.md`,
+  rootPath: '/home/me/.orca/bots/cos/.claude/skills',
+  directoryPath: `/home/me/.orca/bots/cos/.claude/skills/${name}`,
+  skillFilePath: `/home/me/.orca/bots/cos/.claude/skills/${name}/SKILL.md`,
   installed: true,
   updatedAt: null
 }))
@@ -176,7 +176,7 @@ const PICKER_SKILLS = ['release-notes', 'triage'].map((name) => ({
 const PICKER_SKILL_SOURCE = {
   id: 'repo-claude',
   label: 'Repository',
-  path: '/home/me/.orcavip/bots/cos/.claude/skills',
+  path: '/home/me/.orca/bots/cos/.claude/skills',
   sourceKind: 'repo',
   providers: ['claude'],
   owner: 'claude'

@@ -2,9 +2,9 @@
 import {
   BOT_SHARE_ERRORS,
   type BotShareErrorCode
-} from '../../../../src/shared/bots/bot-share-errors'
-import type { BotShareFlag } from '../../../../src/shared/bots/bot-package'
-import type { BotShareFlagSpot } from '../../../../src/shared/bots/bot-share-flag-spots'
+} from '../../../../src/shared/bots/sharing/bot-share-errors'
+import type { BotShareFlag } from '../../../../src/shared/bots/sharing/bot-package'
+import type { BotShareFlagSpot } from '../../../../src/shared/bots/sharing/bot-share-flag-spots'
 import { translate, type Translate } from '../../i18n/mobile-i18n'
 import { botShareErrorCode } from './bot-share-operations'
 
@@ -41,11 +41,11 @@ function copyFor(code: BotShareErrorCode): string {
         'This link was updated somewhere else. Open Share bot again to see it.'
       )
     case BOT_SHARE_ERRORS.unavailable:
-      return translate('bots.share.error.unavailable', 'OrcaVIP Cloud doesn’t accept bot shares yet.')
+      return translate('bots.share.error.unavailable', 'Orca Cloud doesn’t accept bot shares yet.')
     case BOT_SHARE_ERRORS.avatarRefused:
       return translate(
         'bots.share.error.avatarRefused',
-        'OrcaVIP Cloud refused the bot’s picture. Pick another picture, then try again.'
+        'Orca Cloud refused the bot’s picture. Pick another picture, then try again.'
       )
     case BOT_SHARE_ERRORS.tooLarge:
       return translate(
@@ -53,16 +53,16 @@ function copyFor(code: BotShareErrorCode): string {
         'This bot is too large to share. Leave out some memory or skills, then try again.'
       )
     case BOT_SHARE_ERRORS.signIn:
-      return translate('bots.share.signIn', 'Sign in to OrcaVIP to share.')
+      return translate('bots.share.signIn', 'Sign in to Orca to share.')
     case BOT_SHARE_ERRORS.reconnect:
-      return translate('bots.share.reconnect', 'Sign in to OrcaVIP again to share.')
+      return translate('bots.share.reconnect', 'Sign in to Orca again to share.')
     case BOT_SHARE_ERRORS.unreachable:
       return translate(
         'bots.share.error.unreachable',
-        "Couldn't reach OrcaVIP Cloud. Check your connection and try again."
+        "Couldn't reach Orca Cloud. Check your connection and try again."
       )
     case BOT_SHARE_ERRORS.newerSchema:
-      return translate('bots.share.error.newerSchema', 'Update OrcaVIP to open this shared bot.')
+      return translate('bots.share.error.newerSchema', 'Update Orca to open this shared bot.')
     case BOT_SHARE_ERRORS.packageInvalid:
       return translate(
         'bots.share.error.packageInvalid',

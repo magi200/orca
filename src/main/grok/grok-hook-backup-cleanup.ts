@@ -5,15 +5,15 @@ import {
   writeTempFileDurable
 } from '../filesystem/durable-file-write'
 import type { HooksConfig } from '../agent-hooks/installation/configuration/hook-config-schema'
-import { hasErrorCode } from '../daemon/endpoint/identity/daemon-process-inspection'
 import { isOrcaOwnedRemnant, removeManagedGrokHookEntries } from './grok-hook-config-cleanup'
 import { readGrokHookConfigSnapshot } from './grok-hook-config-file'
 import { getGrokManagedScriptFileName } from './grok-hook-script'
+import { isFileMissing } from '../../shared/errors/errno-code'
 
 type BackupAction = { kind: 'delete' } | { kind: 'rewrite'; contents: string } | null
 
-/** Our writes keep a rolling `.bak` of the hook file, which still names OrcaVIP's script after
- * removal: delete it when only OrcaVIP's entries were in it, otherwise strip just those. */
+/** Our writes keep a rolling `.bak` of the hook file, which still names Orca's script after
+ * removal: delete it when only Orca's entries were in it, otherwise strip just those. */
 function backupAction(config: HooksConfig | null, raw: string | null): BackupAction {
   if (!config || raw === null) {
     return null
@@ -28,7 +28,7 @@ function backupAction(config: HooksConfig | null, raw: string | null): BackupAct
 }
 
 function warnUnlessMissing(error: unknown): void {
-  if (!hasErrorCode(error, 'ENOENT')) {
+  if (!isFileMissing(error)) {
     console.warn('[grok] could not clean the hook backup:', error)
   }
 }

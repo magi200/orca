@@ -131,7 +131,7 @@ const compactionMarkerSchema = lazyZodSchema(() =>
   z.object({
     status: z.enum(['started', 'completed', 'failed']),
     messageId: z.string(),
-    // Only the /compact OrcaVIP sent; an auto-compaction from a queued prompt reports in the same drain.
+    // Only the /compact Orca sent; an auto-compaction from a queued prompt reports in the same drain.
     reason: z.literal('manual'),
     error: z.looseObject({ type: z.string(), message: z.string() }).optional().catch(undefined)
   })
@@ -221,6 +221,8 @@ export const OPENCODE_ACP_DIALECT: AcpDialect = {
 /** OpenCode live ACP dialect: Kilo and Mimo reuse `OPENCODE_ACP_DIALECT` without reactive wakes. */
 export const OPENCODE_REACTIVE_ACP_DIALECT: AcpDialect = {
   ...OPENCODE_ACP_DIALECT,
+  // A plugin permission hook's `message`.
+  permissionContentIsReason: true,
   pinInitialModel: true,
   reactiveWakeups: true,
   // Settle pinned shells on reactive wake until upstream adds completion notices (anomalyco/opencode#67647).

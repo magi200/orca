@@ -131,7 +131,7 @@ export async function readBrowserCookieRefreshSource(
     if (desktop !== null || !fallbackEnvironmentId) {
       return desktop?.source ?? null
     }
-    const response = await callRuntimeRpc<{ source: BrowserCookieRefreshSource | null }>(
+    const response = await callRuntimeRpc(
       { kind: 'environment', environmentId: fallbackEnvironmentId },
       'browser.profileCookieRefreshSource',
       { profileId: route.profileId },
@@ -179,7 +179,7 @@ export async function runBrowserCookieRefresh(
       desktop !== null
         ? desktop
         : fallbackEnvironmentId
-          ? await callRuntimeRpc<BrowserCookieImportResult>(
+          ? await callRuntimeRpc(
               { kind: 'environment', environmentId: fallbackEnvironmentId },
               'browser.profileRefreshCookies',
               { profileId: route.profileId, includeChanged },
@@ -192,7 +192,7 @@ export async function runBrowserCookieRefresh(
                 ok: false as const,
                 reason: translate(
                   'browser.cookieRefresh.errors.serverCantRefresh',
-                  'Update OrcaVIP on this server to refresh imported cookies.'
+                  'Update Orca on this server to refresh imported cookies.'
                 )
               }
             })

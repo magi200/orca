@@ -2,12 +2,12 @@
 // (SOUL.md, the final MEMORY.md, attributed notes, skill documents), its picture, and the source it came
 // from. The review shows exactly this and Create writes exactly this; nothing re-reads the archive.
 import { createHash } from 'node:crypto'
-import type { BotPackageV1, BotShareFlag } from '../../../shared/bots/bot-package'
+import type { BotPackageV1, BotShareFlag } from '../../../shared/bots/sharing/bot-package'
 import {
   BOT_SHARE_MEMORY_INDEX,
   type BotShareReview
-} from '../../../shared/bots/bot-share-received'
-import { scanBotText } from '../../../shared/bots/bot-text-scan'
+} from '../../../shared/bots/sharing/bot-share-received'
+import { scanBotText } from '../../../shared/bots/sharing/bot-text-scan'
 import { BOT_MEMORY_SEED } from '../bot-home'
 import { scanBotPackage, type BotPackageContent } from './bot-package-content'
 import { BOT_DISPLAY_NAME_MAX, compareCodeUnits, landingLine } from './bot-package-transport'
@@ -45,7 +45,7 @@ function attributionName(publisher: string | null): string {
 }
 
 /** Prepares a canonical package for one recipient, once: its notes say who shared them, and MEMORY.md
- *  lists them. `droppedKeys` are bot.json fields the package carried that OrcaVIP doesn't use. */
+ *  lists them. `droppedKeys` are bot.json fields the package carried that Orca doesn't use. */
 export function prepareRecipientContent(
   content: BotPackageContent,
   source: BotShareSource,

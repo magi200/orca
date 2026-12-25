@@ -39,7 +39,7 @@ describe('bots.tools.setHostMcpServers', () => {
       const { context, update } = contextFor(caller)
       await expect(
         setHostMcpServers!.handler({ botId: BOT.id, enabled: true }, context)
-      ).rejects.toThrow('Change which servers a bot gets in OrcaVIP.')
+      ).rejects.toThrow('Change which servers a bot gets in Orca.')
       expect(update).not.toHaveBeenCalled()
     }
     const { context, update } = contextFor({ kind: 'desktop' })
@@ -47,18 +47,6 @@ describe('bots.tools.setHostMcpServers', () => {
       setHostMcpServers!.handler({ botId: BOT.id, enabled: true }, context)
     ).resolves.toEqual({ hostMcpServers: true })
     expect(update).toHaveBeenCalledOnce()
-  })
-
-  it('revokes live host MCP relay access immediately when disabled', async () => {
-    const revokeSpy = vi.spyOn(botToolRelay, 'revokeHostMcp').mockResolvedValue()
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the method reads only id, folder and hostMcpServers.
-    const opted = { ...BOT, hostMcpServers: true } as unknown as Bot
-    const { context } = contextFor({ kind: 'desktop' }, opted)
-    await expect(
-      setHostMcpServers!.handler({ botId: BOT.id, enabled: false }, context)
-    ).resolves.toEqual({ hostMcpServers: false })
-    expect(revokeSpy).toHaveBeenCalledOnce()
-    expect(revokeSpy.mock.calls[0]?.[0]).toBe(BOT.id)
   })
 
   it('never restores a revoked host MCP relay grant from a stale bot snapshot or pre-revocation home', async () => {

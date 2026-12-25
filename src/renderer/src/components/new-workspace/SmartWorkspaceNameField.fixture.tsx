@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
 import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { localPreflightContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
+import { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending-workspace-emoji-shortcodes'
 import { useAppStore } from '@/store'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { buildTaskSourceContextFromRepo } from '../../../../shared/work-items/task-source-context'
@@ -106,7 +107,7 @@ const jiraProjectsFixture: JiraProject[] = [
   {
     id: '100',
     key: 'ORCA',
-    name: 'OrcaVIP Desktop',
+    name: 'Orca Desktop',
     siteId: 'site-1',
     siteName: 'stably.atlassian.net'
   },
@@ -229,6 +230,7 @@ function seedSourceProviders(): void {
 
 function ComposerSurfacePreview({ initialQuery = '' }: { initialQuery?: string }) {
   const [value, setValue] = useState(initialQuery)
+  const [pendingEmojiShortcodes] = useState(() => new PendingWorkspaceEmojiShortcodes())
   const [selectedSource, setSelectedSource] =
     useState<SmartWorkspaceNameFieldProps['selectedSource']>(null)
   return (
@@ -244,6 +246,7 @@ function ComposerSurfacePreview({ initialQuery = '' }: { initialQuery?: string }
           onRepoChange={() => {}}
           value={value}
           onValueChange={setValue}
+          pendingEmojiShortcodes={pendingEmojiShortcodes}
           onGitHubItemSelect={() => {}}
           onGitLabItemSelect={() => {}}
           onBranchSelect={() => {}}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
-import type { NativeChatLaunchDraft } from '@/components/native-chat/drafts/native-chat-launch-prompt'
+import type { NativeChatLaunchDraft } from '@/lib/agent-session/launch/prompt/native-chat-launch-prompt'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import {
   launchDraftResolvedByTranscript,
@@ -120,7 +120,7 @@ export function useNativeChatLaunchDraftAdoption(args: {
     if (!ownsTabWideLaunchDraft) {
       return
     }
-    // Mark before copying so composer text that declined an OrcaVIP seed keeps declining it after clearing.
+    // Mark before copying so composer text that declined an Orca seed keeps declining it after clearing.
     useAppStore.getState().markNativeChatLaunchDraftAdopted(terminalTabId)
     if (draft === '' || draft === launchDraft.replacesText) {
       // Do not persist the untouched copy; after reload its seed can no longer replace the TUI input.

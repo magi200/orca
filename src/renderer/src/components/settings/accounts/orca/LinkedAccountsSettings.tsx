@@ -1,11 +1,11 @@
-// Linked accounts for a host's OrcaVIP account: this computer's, or a paired server's (`hostName`).
+// Linked accounts for a host's Orca account: this computer's, or a paired server's (`hostName`).
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { SettingsSubsectionHeader } from '@/components/settings/form-controls/SettingsFormControls'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { connectorTripErrorMessage } from '@/components/bots/connector-trip-copy'
+import { connectorTripErrorMessage } from '@/components/bots/connectors/connector-trip-copy'
 import { connectorLinksCalls } from '@/lib/bot-connector-host-calls'
 import { refreshBotDiscord, useBotDiscord } from '@/lib/bot-discord-state'
 import { refreshBotGitHub } from '@/lib/bot-github-state'
@@ -36,14 +36,14 @@ function linksErrorMessage(code: string, hostName: string | null): string {
   switch (code) {
     case 'signed_out':
       return hostName
-        ? translate('settings.linkedAccounts.signedOutOnHost', 'Sign {{host}} in to OrcaVIP again.', {
+        ? translate('settings.linkedAccounts.signedOutOnHost', 'Sign {{host}} in to Orca again.', {
             host: hostName
           })
-        : translate('settings.linkedAccounts.signedOut', 'Sign in to OrcaVIP again.')
+        : translate('settings.linkedAccounts.signedOut', 'Sign in to Orca again.')
     case 'cloud_unreachable':
       return translate(
         'settings.linkedAccounts.unreachable',
-        'OrcaVIP Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     default:
       return translate('bots.errors.generic', 'Something went wrong. Try again.')
@@ -87,7 +87,7 @@ function useTrip(
 
 type LinkedAccountsProps = { hostId: ExecutionHostId; hostName: string | null }
 
-/** Hidden, and never asks the host, until this account's OrcaVIP Cloud takes shares. */
+/** Hidden, and never asks the host, until this account's Orca Cloud takes shares. */
 export function LinkedAccountsSettings(props: LinkedAccountsProps): React.JSX.Element | null {
   return useTeamSharingOffered() ? <LinkedAccountsGate {...props} /> : null
 }

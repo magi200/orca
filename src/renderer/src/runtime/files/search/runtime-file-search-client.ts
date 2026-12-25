@@ -31,7 +31,7 @@ import { translate } from '@/i18n/i18n'
 function quickOpenRemoteUpdateRequiredMessage(): string {
   return translate(
     'auto.runtime.errors.quickOpenUpdateRequired',
-    'Quick Open search requires a newer paired OrcaVIP host. Update the remote host and reconnect.'
+    'Quick Open search requires a newer paired Orca host. Update the remote host and reconnect.'
   )
 }
 
@@ -66,7 +66,7 @@ export async function searchRuntimeFiles(
     }
   }
   const { rootPath: _rootPath, searchLane: _searchLane, ...runtimeOptions } = options
-  return callRuntimeRpc<SearchResult>(
+  return callRuntimeRpc(
     target,
     'files.search',
     {
@@ -111,7 +111,7 @@ export async function listRuntimeFiles(
   }
   let includeIgnored = args.includeIgnored
   if (includeIgnored === false || args.followSymlinks || args.candidatePaths !== undefined) {
-    const capability = await callRuntimeRpc<RuntimeFileListResult>(
+    const capability = await callRuntimeRpc(
       target,
       'files.searchPaths',
       {
@@ -153,7 +153,7 @@ export async function listRuntimeFiles(
       }
     }
   }
-  return callRuntimeRpc<string[]>(
+  return callRuntimeRpc(
     target,
     'files.listAll',
     {
@@ -240,7 +240,7 @@ export async function searchRuntimeFilePaths(
   }
   let result: RuntimeFileListResult
   try {
-    result = await callRuntimeRpc<RuntimeFileListResult>(
+    result = await callRuntimeRpc(
       target,
       'files.searchPaths',
       {

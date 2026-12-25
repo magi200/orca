@@ -6,7 +6,7 @@ import type { JournalSqlDatabase } from '../../../native-chat/agent-session-jour
 import type {
   AutomationQueuedCard,
   AutomationQueuedPrompts
-} from '../../../native-chat/agent-session-journal/journal-message-chats'
+} from '../../../native-chat/agent-session-journal/chat-reads/journal-message-chats'
 import { DeletedChats, type DeletedChat } from '../../../native-chat/chat-deletion/deleted-chats'
 import type { AgentSessionChatForget, AgentSessionIdleForget } from './agent-session-record-forget'
 import {
@@ -26,6 +26,12 @@ export async function readDeletedChats(
     throw new Error('journal reader returned no deleted chats')
   }
   return result.chats
+}
+
+/** `conversations` runs in the store's queue, once every earlier commit is published: chats deleted
+ *  together each see the other already gone, and an adoption that landed first is kept. */
+export type AgentSessionChatDeletion = Omit<AgentSessionChatForget, 'conversations'> & {
+  conversations: () => AgentSessionChatForget['conversations']
 }
 
 export abstract class AgentSessionRecordForgets extends AgentSessionRecordTabs {
@@ -58,7 +64,7 @@ export abstract class AgentSessionRecordForgets extends AgentSessionRecordTabs {
   hasLoadedLocalFolderWorkspace = (workspaceId: string): boolean =>
     this.loadedLocalFolderWorkspaceIds.has(workspaceId)
 
-  /** The chats that hold a message by this id: a send OrcaVIP lost track of, found again by its id. */
+  /** The chats that hold a message by this id: a send Orca lost track of, found again by its id. */
   chatsHoldingMessage = async (messageId: string): Promise<string[]> => {
     const read = await this.journalDatabase.readers.database({ kind: 'message-chats', messageId })
     if (read.kind !== 'message-chats') {
@@ -108,7 +114,7 @@ export abstract class AgentSessionRecordForgets extends AgentSessionRecordTabs {
     }
   }
 
-  /** Told when a chat an older OrcaVIP saved has been copied in, so a skipped deletion can retry. */
+  /** Told when a chat an older Orca saved has been copied in, so a skipped deletion can retry. */
   onChatCopied = (listener: (sessionId: string) => void): (() => void) =>
     this.journalDatabase.conversions.onCopied(listener)
 
@@ -121,7 +127,7 @@ export abstract class AgentSessionRecordForgets extends AgentSessionRecordTabs {
     stillWanted: () => Promise<boolean>,
     commitStarting?: () => void
   ): Promise<boolean | 'uncopied'> => {
-    // Cleanup never copies a chat an older OrcaVIP saved: it waits until idle conversion has copied it,
+    // Cleanup never copies a chat an older Orca saved: it waits until idle conversion has copied it,
     // so nothing here waits for idle, holds a lane meanwhile, or writes during a low-disk backoff.
     // A chat never opened in this store has nothing to copy and is deleted as before.
     const copy = await this.journalDatabase.readers.database({
@@ -198,7 +204,7 @@ export abstract class AgentSessionRecordForgets extends AgentSessionRecordTabs {
   /** Deletes every session of a chat for good with their tabs and its tombstone, in one commit, or
    *  none: each must be at rest. The caller holds every session's conversation lane; each journal
    *  lane is held here after any conversion. */
-  forgetChat = (forget: AgentSessionChatForget): Promise<boolean> => {
+  forgetChat = (forget: AgentSessionChatDeletion): Promise<boolean> => {
     const inJournalLanes = (ids: readonly string[]): Promise<boolean> => {
       const [first, ...rest] = ids
       return first === undefined
@@ -208,19 +214,22 @@ export abstract class AgentSessionRecordForgets extends AgentSessionRecordTabs {
     return inJournalLanes(forget.sessionIds)
   }
 
-  private async commitChatForget(forget: AgentSessionChatForget): Promise<boolean> {
-    const forgotten = await this.commitStoreCommand({
-      kind: 'forget-chat',
-      ...forget,
-      legacyTabIds: this.transactions.legacySessionTabIds
+  private async commitChatForget({
+    conversations,
+    ...forget
+  }: AgentSessionChatDeletion): Promise<boolean> {
+    let deleted: AgentSessionChatForget = { ...forget, conversations: [] }
+    const forgotten = await this.transactions.commandIfNeeded(() => {
+      deleted = { ...forget, conversations: conversations() }
+      return {
+        kind: 'forget-chat',
+        ...deleted,
+        legacyTabIds: this.transactions.legacySessionTabIds
+      }
     })
     if (forgotten) {
-      this.deletedChats.add({
-        chatId: forget.chatId,
-        sessionIds: [...forget.sessionIds],
-        conversations: [...forget.conversations]
-      })
+      this.deletedChats.add(deleted)
     }
-    return forgotten
+    return forgotten === true
   }
 }

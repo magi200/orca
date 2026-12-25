@@ -1,7 +1,7 @@
-import { TIDY_UP_EVERY_CHOICES, TidyUpTimeSchema } from '../bots/bot-tidy-up'
+import { TIDY_UP_EVERY_CHOICES, TidyUpTimeSchema } from '../bots/soul-memory/bot-tidy-up'
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { BOT_IMPORT_REPLY_MAX, BotImportFromSchema } from '../bots/bot-import'
+import { BOT_IMPORT_REPLY_MAX, BotImportFromSchema } from '../bots/create/bot-import'
 import { AGENT_CHAT_PERMISSION_MODES } from '../agent-launch/permissions/agent-chat-permission-mode'
 import {
   BOT_AGENTS,
@@ -22,13 +22,19 @@ import {
   BotSlackAppSchema
 } from '../bot-types'
 import { SettableBotAvatar } from './bot-avatar-params'
-import { BotAvatarColorSchema } from '../bots/bot-avatar-color'
-import { BotStoredOutfitSchema } from '../bots/bot-avatar-outfit'
-import { HANDED_WORKSPACES_MAX, HandedWorkspaceSchema } from '../bots/bot-made-for-workspaces'
-import { BotProposalSchema, BotProposalSeedSchema } from '../bots/bot-proposal'
-import { BotLookAroundSchema } from '../bots/bot-look-around'
-import { BotLaunchSchema } from '../bots/bot-launch'
-import { BOT_OFFER_ALREADY_ANSWERED, BotOfferAnswerUpdateSchema } from '../bots/bot-offer-answers'
+import { BotAvatarColorSchema } from '../bots/avatars/bot-avatar-color'
+import { BotStoredOutfitSchema } from '../bots/avatars/bot-avatar-outfit'
+import {
+  HANDED_WORKSPACES_MAX,
+  HandedWorkspaceSchema
+} from '../bots/workspaces/bot-made-for-workspaces'
+import { BotProposalSchema, BotProposalSeedSchema } from '../bots/create/bot-proposal'
+import { BotLookAroundSchema } from '../bots/look-around/bot-look-around'
+import { BotLaunchSchema } from '../bots/chats/bot-launch'
+import {
+  BOT_OFFER_ALREADY_ANSWERED,
+  BotOfferAnswerUpdateSchema
+} from '../bots/requests/bot-offer-answers'
 import { OptionalBoolean, OptionalString, requiredString } from './rpc-param-primitives'
 import { ACCESS_REQUEST_TOKEN_PATTERN } from '../connector-bot-access-contract'
 
@@ -105,14 +111,14 @@ export const BotCreate = lazyZodSchema(() =>
   })
 )
 
-/** `orca bot create --offer`: a card in the calling bot's chat proposing a new bot; OrcaVIP picks its mascot. */
+/** `orca bot create --offer`: a card in the calling bot's chat proposing a new bot; Orca picks its mascot. */
 export const BotCreateOfferRequest = lazyZodSchema(() =>
   BotProposalSchema.omit({ mascot: true, destination: true })
     .extend({
       callerSessionId: requiredString("Run this from a bot's chat."),
       on: z
         .string()
-        .refine((value) => value.trim().length > 0, 'Missing saved OrcaVIP server for --on.')
+        .refine((value) => value.trim().length > 0, 'Missing saved Orca server for --on.')
         .optional()
     })
     .refine(({ on, worktrees }) => on === undefined || !worktrees?.length, {
@@ -257,7 +263,7 @@ export const BotAccessDecide = lazyZodSchema(() =>
   })
 )
 
-/** The owner's "Review in OrcaVIP" link (orca://bot/<botId>/access-request): its single-use token, and the bot it names. */
+/** The owner's "Review in Orca" link (orca://bot/<botId>/access-request): its single-use token, and the bot it names. */
 export const BotAccessRedeem = lazyZodSchema(() =>
   z.object({
     token: z.string().regex(ACCESS_REQUEST_TOKEN_PATTERN),

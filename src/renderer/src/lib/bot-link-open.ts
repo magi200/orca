@@ -1,17 +1,17 @@
-// "Open in OrcaVIP" and "Review in OrcaVIP" across this computer and every paired server, as the phone resolves them.
+// "Open in Orca" and "Review in Orca" across this computer and every paired server, as the phone resolves them.
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../shared/bot-types'
-import { BOT_ACCESS_LINK_COPY } from '../../../shared/bots/bot-access-link-copy'
+import { BOT_ACCESS_LINK_COPY } from '../../../shared/bots/access/bot-access-link-copy'
 import {
   redeemOnFirstHost,
   resolveAccessRequestNotHere,
   resolveBotLink,
   type BotLinkHostAnswer,
   type BotLinkResolution
-} from '../../../shared/bots/bot-link-resolution'
+} from '../../../shared/bots/links/bot-link-resolution'
 import { openBotItemNumber, runBotItemLinkOpen } from '@/components/bots/items/bot-item-open'
 import type { BotAccessRedeemOutcome } from '../../../shared/connector-bot-access-contract'
 import {
@@ -35,7 +35,7 @@ import {
 } from './agent-session/open/activate-ai-vault-structured-session'
 import { pairedBotThreadOpenDeps } from './agent-session/open/open-existing-structured-session'
 import { activateStructuredAgentSessionById } from './agent-session/structured-agent-session-tab-activation'
-import { isHome } from '../../../shared/bots/bot-homes'
+import { isHome } from '../../../shared/bots/workspaces/bot-homes'
 import type { BotDeepLink } from '../../../shared/bot-deep-link'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -238,7 +238,7 @@ async function resolveBotLinkHome(
 }
 
 /** An agent's link to its tracked work: that item in its bot's Items tab, on whichever computer
- *  lists the bot. Anyone else's OrcaVIP has no such bot: only its owner can open it. */
+ *  lists the bot. Anyone else's Orca has no such bot: only its owner can open it. */
 export function openBotLinkItem(botId: string, number: number): Promise<void> {
   const log = (outcome: BotDeepLinkOutcomeLog, error?: unknown): void =>
     logBotDeepLinkOutcome('bot-item', outcome, { botId, botItem: number }, error)
@@ -253,7 +253,7 @@ export function openBotLinkItem(botId: string, number: number): Promise<void> {
         toast.info(
           translate(
             'bots.deepLink.itemNotOwner',
-            "This work is tracked in its owner's OrcaVIP. Only the agent's owner can open it."
+            "This work is tracked in its owner's Orca. Only the agent's owner can open it."
           )
         )
         return log('missing')
@@ -283,12 +283,14 @@ export function openBotLinkItem(botId: string, number: number): Promise<void> {
   ).catch((error: unknown) => log('failed', error))
 }
 
-/** The owner's "Review in OrcaVIP": each connected computer in turn, until the one with the request's bot takes it. */
+/** The owner's "Review in Orca": each connected computer in turn, until the one with the request's bot takes it. */
 export async function openAccessRequestLink(token: string): Promise<void> {
-  const outcome = await redeemOnFirstHost(readLiveBotHostIds(), (hostId) =>
-    callRuntimeRpc<BotAccessRedeemOutcome>(botHostTarget(hostId), 'bots.access.redeem', {
-      token
-    }).catch((): BotAccessRedeemOutcome => ({ kind: 'failed' }))
+  const outcome = await redeemOnFirstHost(
+    readLiveBotHostIds(),
+    (hostId): Promise<BotAccessRedeemOutcome> =>
+      callRuntimeRpc(botHostTarget(hostId), 'bots.access.redeem', {
+        token
+      }).catch((): BotAccessRedeemOutcome => ({ kind: 'failed' }))
   )
   if (outcome.kind === 'redeemed') {
     return reviewAccessRequest({ ...outcome.request, hostId: outcome.hostId })

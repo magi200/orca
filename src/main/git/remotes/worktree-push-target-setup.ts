@@ -1,3 +1,4 @@
+import { fetchDespiteSubmoduleFailure } from '../../../shared/git/fetch/git-fetch-submodule-failure'
 import type { GitPushTarget } from '../../../shared/worktree/types'
 import {
   findGitRemoteNameByFetchUrl,
@@ -157,7 +158,7 @@ export async function prepareWorktreePushTargetWithExec(
     )
     if (existingRemote) {
       remoteName = existingRemote
-      // Reused OrcaVIP remotes retain ownership so removing the final worktree can reclaim them.
+      // Reused Orca remotes retain ownership so removing the final worktree can reclaim them.
       remoteCreated = isRemoteCreatedByKnownWorktree(existingRemote)
       // Reused remotes may still track every fork branch; keep this branch within the bounded refspec.
       await ensureRemoteTracksBranchNarrowly(execGit, repoPath, remoteName, target.branchName)
@@ -198,14 +199,14 @@ export async function prepareWorktreePushTargetWithExec(
   }
 
   try {
-    await execGit(
+    await fetchDespiteSubmoduleFailure(
       [
         'fetch',
         '--end-of-options',
         remoteName,
         buildNarrowForkFetchRefspec(remoteName, target.branchName)
       ],
-      repoPath
+      (args) => execGit(args, repoPath)
     )
   } catch (error) {
     // Failed creation has no future removal event; roll back only this call's remote, preserving reused siblings.

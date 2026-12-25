@@ -140,6 +140,8 @@ export type AiVaultSession = {
   messageCount: number
   totalTokens: number
   previewMessages: AiVaultSessionPreviewMessage[]
+  /** The preview is empty because nothing read it, not because the conversation has no messages. */
+  previewMessagesUnread?: boolean
   /** The opening ask fell outside the newest-N window; first-prompt readers must not search the surviving preview. */
   previewMessagesTruncated?: boolean
   /** Bounded opening-prompt identity for Antigravity history joins; never a rolling preview. */
@@ -162,6 +164,8 @@ export type AiVaultSession = {
   structuredSession?: {
     sessionId: string
     workspaceId: string
+    /** The chat's agent now; present only when this row's file is from a conversation the chat has left. */
+    agent?: string
   }
   /** The client's pairing with the listing server when it listed this row; host mutations are fenced to it. */
   hostPairingRevision?: number
@@ -251,7 +255,7 @@ export type AiVaultListArgs = {
   /** An automatic refresh (focus, a new session), not the user: it is no use of an idle host and
    *  never wakes one. A host never receives it; it only tags this client's call to the host. */
   background?: boolean
-  /** A person asked for this one host's list (Refresh, a host pick): it may start the host if OrcaVIP
+  /** A person asked for this one host's list (Refresh, a host pick): it may start the host if Orca
    *  stopped it idle, as the person's other calls do. Never set with `background`. */
   wake?: boolean
 }

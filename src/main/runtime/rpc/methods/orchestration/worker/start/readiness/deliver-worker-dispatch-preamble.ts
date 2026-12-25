@@ -20,7 +20,11 @@ import {
 } from '../../../../../../orchestration/workers/launch/dispatch-brief-delivery'
 import { resolveDeliveryDispatchCliTarget } from '../../../../../../orchestration/workers/launch/orchestration-cli-command'
 import { sendAgentTurn } from '../../../../../../orchestration/turn-delivery/send-agent-turn'
-import { createWorkerBriefWriteGuard } from '../../../../../../terminal/wait/launched-agent-write-guard'
+import {
+  createWorkerBriefWriteGuard,
+  sendGuardedWorkerBrief
+} from '../../../../../../terminal/wait/launched-agent-write-guard'
+import { mayWorkerTakeBrief } from '../../../../../../orchestration/db/worker-dispatch/worker-awaiting-agent-stage'
 import { sendStructuredWorkerPreamble } from '../../../structured-workers/orchestration-structured-worker-session'
 import { chatAssigneeOf } from '../../../chat-assignee-admission'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
@@ -59,7 +63,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   structuredTurnStart?: WorkerTurnStartObservation
 }> {
   const { runtime, structuredSession, terminalHandle } = args
-  // A reused structured worker is a chat too, though its handle is not an OrcaVIP session ID.
+  // A reused structured worker is a chat too, though its handle is not an Orca session ID.
   const chat = structuredSession
     ? null
     : chatAssigneeOf(resolveDispatchAssigneeParty(terminalHandle, args.db))
@@ -75,8 +79,8 @@ export async function deliverWorkerDispatchPreamble(args: {
     dispatchId: args.dispatchId,
     taskSpec: args.taskSpec,
     coordinatorHandle: orcaSessionIdOrHandle(args.coordinatorHandle, args.db),
-    coordinatedFrom: args.db.getPeerRun(args.runId)?.home_label,
-    // Its mailbox stays keyed by the handle; its commands name its OrcaVIP session ID, which binds to it.
+    coordinatedFrom: args.db.peerRuns.getPeerRun(args.runId)?.home_label,
+    // Its mailbox stays keyed by the handle; its commands name its Orca session ID, which binds to it.
     workerHandle:
       structuredSession && isOrcaSessionId(structuredSession.identity.sessionId)
         ? formatOrcaSessionAddress(canonicalOrcaSessionId(structuredSession.identity.sessionId))
@@ -121,9 +125,9 @@ export async function deliverWorkerDispatchPreamble(args: {
                 verdict: 'unobserved',
                 agentStarting: true,
                 reason:
-                  "The worker's agent hasn't finished starting. OrcaVIP holds the task and hands it " +
+                  "The worker's agent hasn't finished starting. Orca holds the task and hands it " +
                   `over once the agent is up. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, ` +
-                  'OrcaVIP sends an error report.'
+                  'Orca sends an error report.'
               }
             : {
                 verdict: 'unobserved',
@@ -136,18 +140,6 @@ export async function deliverWorkerDispatchPreamble(args: {
   }
   // A shell back at its prompt also reads as ready, so the brief needs the agent found in front.
   const briefGuard = createWorkerBriefWriteGuard(runtime, args.launchedAgent, !!args.launchedAgent)
-  // A stop or abandon mid-delivery hands the terminal back: nothing more of the brief goes in.
-  const assertStarting = (): void => {
-    if (args.db.getWorkerDispatch(args.dispatchId)?.state !== 'starting') {
-      throw new Error('request_aborted')
-    }
-  }
-  const beforeWrite = async (ptyId: string): Promise<void> => {
-    assertStarting()
-    await briefGuard?.beforeWrite(ptyId)
-    // The foreground read awaits, and a stop can land meanwhile.
-    assertStarting()
-  }
   const usesBriefPointer = shouldUseWindowsDispatchBriefPointer({
     runsOnNativeWindows: cliTarget.runsOnNativeWindows
   })
@@ -172,23 +164,25 @@ export async function deliverWorkerDispatchPreamble(args: {
         body: preamble,
         operationId: args.requestId
       }
-  try {
-    const sent = await sendAgentTurn({
-      kind: 'terminal',
-      runtime,
-      handle: terminalHandle,
-      beforeWrite,
-      // Its receipt names a withheld Enter, so the coordinator is told why the brief waits.
-      withholdSubmitOnDialog: true,
-      turn
-    })
-    return { prompt: sent.prompt }
-  } finally {
-    briefGuard?.dispose()
-  }
+  const sent = await sendGuardedWorkerBrief(
+    briefGuard,
+    () => mayWorkerTakeBrief(args.db.getWorkerDispatch(args.dispatchId)),
+    (write) =>
+      sendAgentTurn({
+        kind: 'terminal',
+        runtime,
+        handle: terminalHandle,
+        ...write,
+        // Its receipt names a withheld Enter, so the coordinator is told why the brief waits.
+        withholdSubmitOnDialog: true,
+        refuseComposerDraft: !args.launchedAgent,
+        turn
+      })
+  )
+  return { prompt: sent.prompt }
 }
 
-/** The startup ceiling after which OrcaVIP fails a structured agent's start, as a person reads it. */
+/** The startup ceiling after which Orca fails a structured agent's start, as a person reads it. */
 export function agentStartCeilingText(): string {
   const minutes = STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS / 60_000
   return Number.isInteger(minutes)
@@ -213,8 +207,7 @@ function chatTaskTurnStart(delivery: ChatTaskDelivery): WorkerTurnStartObservati
         queued: true,
         reason:
           "The task is waiting as a card in the chat's queue and is sent when the queue reaches " +
-          'it. If the worker then reports, this Dispatch settles normally. worker-abandon ' +
-          'settles the Dispatch but does not remove the card from the chat.'
+          'it. If the worker then reports, this Dispatch settles normally.'
       }
   }
 }

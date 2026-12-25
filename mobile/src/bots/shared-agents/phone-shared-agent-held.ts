@@ -1,5 +1,5 @@
 // A phone's messages to a shared agent whose host is away: sealed to the host's key, signed with the
-// phone's key, and held in OrcaVIP Cloud with its share credential. Their states come from OrcaVIP Cloud's
+// phone's key, and held in Orca Cloud with its share credential. Their states come from Orca Cloud's
 // read of that share's held messages; a refused one can be sent again.
 import nacl from 'tweetnacl'
 import { z } from 'zod'
@@ -10,12 +10,12 @@ import {
   sharedBotHeldChat,
   sharedBotHeldChatId,
   type SharedBotHeldChat
-} from '../../../../src/shared/bots/shared-bot-held-routing'
+} from '../../../../src/shared/bots/shared-with-me/shared-bot-held-routing'
 import {
   newSharedBotChatId,
   type SharedBotHeldState,
   type SharedBotHeldView
-} from '../../../../src/shared/bots/shared-bot-hosts'
+} from '../../../../src/shared/bots/shared-with-me/shared-bot-hosts'
 import type { RpcResponse } from '../../../../src/shared/remote-runtime/rpc/rpc-response-shape'
 import { MAX_HELD_MESSAGE_CHARS } from '../../../../src/shared/connector-share-contract'
 import type { SharedHostLink } from '../../../../src/shared/remote-runtime/relay/client/shared-host-relay-link'
@@ -30,10 +30,10 @@ import type {
   PhoneSharedAgentStore
 } from './phone-shared-agent-store'
 
-// OrcaVIP Cloud's requestWaitMs: a held message not delivered by then is dropped.
+// Orca Cloud's requestWaitMs: a held message not delivered by then is dropped.
 export const HELD_WAIT_MS = 24 * 60 * 60 * 1000
 
-/** `unshared`: OrcaVIP Cloud knows no such share for this credential any more (revoked). */
+/** `unshared`: Orca Cloud knows no such share for this credential any more (revoked). */
 export type HoldResult = 'held' | 'too-large' | 'unshared' | 'failed'
 
 // A new chat started live under the id its held messages name, and the session the host gave it.
@@ -213,9 +213,9 @@ export class PhoneSharedAgentHeld {
   }
 
   /**
-   * Reads the share's held states. A message OrcaVIP Cloud lists keeps its state; one it doesn't is gone
+   * Reads the share's held states. A message Orca Cloud lists keeps its state; one it doesn't is gone
    * (delivered and aged out) once a read that began after it was held answers. No clock is compared.
-   * False when OrcaVIP Cloud didn't answer.
+   * False when Orca Cloud didn't answer.
    */
   async refresh(entry: PhoneSharedAgent): Promise<boolean> {
     if (entry.held.length === 0) {

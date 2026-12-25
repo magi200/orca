@@ -18,7 +18,7 @@ import {
   useWslHostsAcceptNewWork,
   useWslHostsPaused
 } from '@/runtime/hosts/wsl/use-wsl-hosts-enabled'
-import { getWslHostsPausedShortLabel } from '@/components/sidebar/host-admission/wsl/wsl-host-row-status'
+import { getWslHostsPausedShortLabel } from '@/runtime/hosts/wsl/wsl-host-row-status'
 import { WslDistroSubmenuRow } from './WslDistroSubmenuRow'
 import { stepSubmenuOptionFocus } from './submenu-option-focus'
 import { pointerHeadsFor, useDelayedSubmenuClose } from './use-delayed-submenu-close'
@@ -278,11 +278,11 @@ export function AddHostSubmenuRow({
               icon={<Cloud className="size-3.5 shrink-0 text-muted-foreground" />}
               label={t(
                 'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServer',
-                'Add Remote OrcaVIP Server'
+                'Add Remote Orca Server'
               )}
               detail={t(
                 'auto.components.NewWorkspaceComposerCard.addRemoteOrcaServerHint',
-                'OrcaVIP on another computer'
+                'Orca on another computer'
               )}
               armed={hoveredKey === 'remote'}
               current={false}

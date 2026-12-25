@@ -1,3 +1,5 @@
+import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import {
   hasReplayAccountIdentity,
@@ -53,7 +55,7 @@ export type StructuredAgentRuntimeCatalogEntry =
   | { kind: 'pi' | 'codex' | 'claude'; metadata: StructuredAgentRuntimeMetadata }
   | { kind: 'acp'; metadata: StructuredAgentRuntimeMetadata; spec: AcpLaunchSpec }
 
-// Why the host's data folder: a start runs OrcaVIP's installed release before PATH.
+// Why the host's data folder: a start runs Orca's installed release before PATH.
 function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
   const { agent, managedRuntime } = spec
   return {
@@ -64,7 +66,7 @@ function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
       return { ...(await resolveAcpLaunchCommandAsync(spec, env, options)), env }
     },
     ...(managedRuntime ? { installable: () => managedRuntime.pin() !== null } : {}),
-    // Hosts without the user's own install can install OrcaVIP's copy.
+    // Hosts without the user's own install can install Orca's copy.
     ...(isManagedAgentCli(agent) ? { installable: () => managedAgentCli(agent).available() } : {}),
     ...(spec.hostBackend
       ? {
@@ -84,7 +86,7 @@ function cliChatProgram(agent: 'claude' | 'codex'): StructuredAgentChatProgram {
       const options = { pathEnv, ...(homePath ? { homePath } : {}) }
       return { ...(await resolveStructuredAgentCommandAsync(agent, commandSettings, options)), env }
     },
-    // Hosts without the user's own install can install OrcaVIP's copy.
+    // Hosts without the user's own install can install Orca's copy.
     installable: () => managedAgentCli(agent).available()
   }
 }
@@ -125,7 +127,7 @@ function acpMetadata(spec: AcpLaunchSpec): StructuredAgentRuntimeMetadata {
         }
       : {}),
     // New chats and their model catalog prefer a compatible host program, which a chat's account
-    // home then pins; reads such as OrcaVIP's own sign-in keep the agent's account.
+    // home then pins; reads such as Orca's own sign-in keep the agent's account.
     resolveAccountHome: async (
       { launchEnv, purpose, permissionMode },
       { stateDirectory, hostLaunchEnvironment, hostSettings, launchArgs }
@@ -259,4 +261,15 @@ export function supportedStructuredSeedOptions(
   return Object.fromEntries(
     Object.entries(options ?? {}).filter(([key]) => definition?.restingOptions.acceptsKey(key))
   )
+}
+
+/** Use the registered definition to pin account home; reads/create must not install the host just to inspect it. */
+export function requireRegisteredStructuredAgent(agent: StructuredAgentId) {
+  const definition = structuredAgentRuntimeMetadata(agent)?.definition
+  if (!definition) {
+    throw agentSessionRefusalError('structured_agent_session_unsupported', {
+      reason: 'hostUnsupported'
+    })
+  }
+  return definition
 }

@@ -119,7 +119,7 @@ async function openInExternalEditor(
 /**
  * Open a linked file with the OS default app unless that would run it. Launchable binaries and
  * bundles are revealed; launchable text (scripts) opens only in a known editor and is
- * otherwise revealed, or with `textInEditor` left to the caller to show in OrcaVIP. Main decides; the
+ * otherwise revealed, or with `textInEditor` left to the caller to show in Orca. Main decides; the
  * renderer only learns the outcome.
  */
 async function openWithSystemDefault(
@@ -129,7 +129,7 @@ async function openWithSystemDefault(
   textInEditor: boolean,
   location?: RuntimeFileOpenPosition
 ): Promise<ShellOpenFileResult> {
-  // Why owned resolution: a WSL host's file opens in place through its `\\wsl.localhost` share (D5).
+  // Why owned resolution: a WSL host's file opens in place through its `\\wsl.localhost` share.
   const target = await resolveOwnedPathTarget(pathValue, ownerHostId, store)
   if (!target.ok) {
     return 'failed'
@@ -217,7 +217,7 @@ export function registerShellHandlers(
     'shell:openFileUri',
     async (_event, rawUri: string, ownerHostId: unknown): Promise<ShellOpenFileResult> => {
       const filePath = localFileUriPath(rawUri)
-      // Callers of this channel show `open-in-editor` results in an OrcaVIP editor tab.
+      // Callers of this channel show `open-in-editor` results in an Orca editor tab.
       return filePath === null
         ? 'failed'
         : openWithSystemDefault(store, filePath, ownerHostId, true)

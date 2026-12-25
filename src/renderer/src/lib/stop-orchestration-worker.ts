@@ -10,6 +10,7 @@ import {
   isHelperStopDone
 } from '../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
 import type { RuntimeClientTarget } from '../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 const WorkerStopReceipt = z.object({
   state: z.string().nullish(),
@@ -46,8 +47,8 @@ export async function stopOrchestrationWorker(
     response = await requestWorkerStop(dispatchId, target)
   } catch (error) {
     // Unknown means unconfirmed: a stop that failed may still have reached the host and stopped the
-    // worker, so OrcaVIP never says it didn't. The error's own words say what went wrong.
-    notStopped(error instanceof Error ? error.message : String(error))
+    // worker, so Orca never says it didn't. The error's own words say what went wrong.
+    notStopped(errorMessage(error))
     return
   }
   const unconfirmed = unconfirmedStop(response)
@@ -103,7 +104,7 @@ async function requestWorkerStop(
 function helperTitle(name: string | undefined): string {
   return translate(
     'components.native-chat.workers.stopHelperUnconfirmed',
-    'OrcaVIP couldn’t confirm a helper of {{agent}} stopped.',
+    'Orca couldn’t confirm a helper of {{agent}} stopped.',
     { agent: name || translate('auto.lib.activateAiVaultStructuredSession.theAgent', 'the agent') }
   )
 }
@@ -112,7 +113,7 @@ function notStopped(
   reason: string | null,
   title = translate(
     'components.native-chat.workers.stopUnconfirmed',
-    'OrcaVIP couldn’t confirm the worker stopped.'
+    'Orca couldn’t confirm the worker stopped.'
   )
 ): void {
   toast.error(title, reason ? { description: reason } : undefined)

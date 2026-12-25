@@ -31,11 +31,11 @@ async function supportsSelectedNames(
   )
 }
 
-/** `unsupported`: the host answered its status and predates the capability ("Update OrcaVIP on
+/** `unsupported`: the host answered its status and predates the capability ("Update Orca on
  *  the server"). A failed probe is not this; it rejects like any other error. */
 export type BundledSkillPlanResult =
   | { kind: 'plan'; plan: BundledSkillPlan }
-  /** `connect-host`: an SSH host no OrcaVIP server serves yet; never planned on this machine. */
+  /** `connect-host`: an SSH host no Orca server serves yet; never planned on this machine. */
   | { kind: 'unsupported'; reason: BundledSkillUnsupportedReason }
 
 export type BundledSkillUnsupportedReason = 'update-server' | 'connect-host'
@@ -73,12 +73,9 @@ export async function planBundledSkillsOnTarget(
   ) {
     return { kind: 'unsupported', reason: 'update-server' }
   }
-  const plan = await callRuntimeRpc<BundledSkillPlan>(
-    pairing.target,
-    'skills.planBundledOrca',
-    request,
-    { timeoutMs: BUNDLED_SKILL_PLAN_TIMEOUT_MS }
-  )
+  const plan = await callRuntimeRpc(pairing.target, 'skills.planBundledOrca', request, {
+    timeoutMs: BUNDLED_SKILL_PLAN_TIMEOUT_MS
+  })
   return { kind: 'plan', plan }
 }
 
@@ -101,9 +98,9 @@ export async function executeBundledSkillsOnTarget(
   }
   const pairing = captureRuntimeTargetPairing(target)
   if (!(await supportsSelectedNames(target.environmentId, request.names))) {
-    throw new Error('Update OrcaVIP on the server to install renamed OrcaVIP skills.')
+    throw new Error('Update Orca on the server to install renamed Orca skills.')
   }
-  return callRuntimeRpc<BundledSkillInstallResult>(
+  return callRuntimeRpc(
     pairing.target,
     'skills.executeBundledOrca',
     { planDigest, request },
@@ -135,7 +132,7 @@ export async function autoUpdateBundledSkillsOnTarget(
   if (!proof.supported || !(await supportsSelectedNames(target.environmentId, names))) {
     return null
   }
-  return callRuntimeRpc<BundledSkillInstallResult>(
+  return callRuntimeRpc(
     { kind: 'environment', environmentId: target.environmentId },
     'skills.autoUpdateBundledOrca',
     request,

@@ -8,6 +8,7 @@ import {
   type SecretStore
 } from '../../shared/secure-storage/secret-store'
 import { providerRelayRoute } from '../provider-relay/provider-relay-route'
+import { hasErrorCode, isFileMissing } from '../../shared/errors/errno-code'
 
 const SECRET_FILE = 'mcp-server-set-key.sealed'
 const SECRET_HEX = /^[0-9a-f]{64}$/
@@ -21,7 +22,7 @@ let inFlightDaemonKey: Promise<Buffer> | null = null
 
 /**
  * This install's key for `mcpServerSetKey`: 32 random bytes kept in userData sealed by the OS
- * keychain through OrcaVIP's secret store, so the file itself needs no privacy. Where nothing can seal
+ * keychain through Orca's secret store, so the file itself needs no privacy. Where nothing can seal
  * it (a host with no keychain, such as an SSH host or a keyring-less Linux desktop), the key belongs
  * to the daemon start new chats go to: derived in memory from that authenticated start's private
  * token and its launch nonce, so an agent it kept still matches after the app or orcad restarts, a
@@ -88,9 +89,6 @@ export function _resetMcpServerSetKeySecretForTests(): void {
   inFlightDaemonKey = null
 }
 
-const hasCode = (error: unknown, code: string): boolean =>
-  error instanceof Error && 'code' in error && error.code === code
-
 function sealingStore(): SecretStore | null {
   if (!hasSecretStore()) {
     return null
@@ -109,7 +107,7 @@ async function readSealed(store: SecretStore, path: string): Promise<Buffer | nu
   try {
     sealed = await readFile(path)
   } catch (error) {
-    if (hasCode(error, 'ENOENT')) {
+    if (isFileMissing(error)) {
       return null
     }
     throw error
@@ -143,7 +141,7 @@ async function loadSecret(): Promise<Buffer | null> {
     await link(staging, path)
     return fresh
   } catch (error) {
-    if (!hasCode(error, 'EEXIST')) {
+    if (!hasErrorCode(error, 'EEXIST')) {
       throw error
     }
     const winner = await readSealed(store, path)
