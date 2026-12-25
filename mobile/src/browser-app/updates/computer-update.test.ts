@@ -118,6 +118,12 @@ const installs = (asked: readonly string[]) => asked.filter((call) => call.inclu
 
 beforeEach(() => {
   vi.useFakeTimers()
+  vi.stubGlobal('navigator', {
+    locks: {
+      request: async (_key: string, _opts: unknown, run: (lock: object) => Promise<boolean>) =>
+        run({})
+    }
+  })
   localStorage.clear()
 })
 afterEach(async () => {
@@ -125,6 +131,7 @@ afterEach(async () => {
   await vi.advanceTimersByTimeAsync(60 * 60_000)
   settleComputerUpdate(HOST)
   settleComputerUpdate(SPARE)
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
