@@ -129,10 +129,10 @@ describe('removeWorktree replacement checkout outcome', () => {
     expect(normal.fetchWorktrees).not.toHaveBeenCalled()
   })
 
-  it('records the distro an offline-bridge refusal names so the toast can offer Remove from Orca', async () => {
+  it('records the distro an offline-bridge refusal names so the toast can offer Remove from OrcaVIP', async () => {
     const { store } = setupWorktreeRemovalStore(async () => {
       throw new Error(
-        "Error invoking remote method 'worktrees:remove': Error: WSL_BRIDGE_OFFLINE 'Ubuntu': projects in this WSL distro opened from Windows are offline. Move them to the Ubuntu host, or remove them from Orca."
+        "Error invoking remote method 'worktrees:remove': Error: WSL_BRIDGE_OFFLINE 'Ubuntu': projects in this WSL distro opened from Windows are offline. Move them to the Ubuntu host, or remove them from OrcaVIP."
       )
     })
 

@@ -91,7 +91,7 @@ async function runSnapshot(store: MemorySnapshotStore): Promise<MemorySnapshot> 
     enumerateHostProcesses({ withStartTimes: hasAgentProcessRegistrations() }),
     collectHostMemory()
   ])
-  // Orca itself is always running, so an empty process table means the ps/CIM sweep failed.
+  // OrcaVIP itself is always running, so an empty process table means the ps/CIM sweep failed.
   if (processIndex.byPid.size === 0) {
     throw new Error('memory_snapshot_unavailable: host process list unavailable')
   }
@@ -101,7 +101,7 @@ async function runSnapshot(store: MemorySnapshotStore): Promise<MemorySnapshot> 
     browser: browserProcesses,
     hasBrowserProcesses
   } = readElectronAppMetrics(getAppEnvironment(), processIndex)
-  // Orca started from one of its own terminals is already counted as the app.
+  // OrcaVIP started from one of its own terminals is already counted as the app.
   const claimed = new Set<number>([process.pid])
   const registered = partitionRegisteredPtys()
   // Registered PTYs whose process already exited are dropped from rows and intentionally not counted as unmeasured.

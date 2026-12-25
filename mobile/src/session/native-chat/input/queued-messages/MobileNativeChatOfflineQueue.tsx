@@ -56,7 +56,7 @@ export function MobileNativeChatOfflineQueue({
         send.paused === 'failed'
           ? t('chat.offlineQueue.failed', "Couldn't send — tap Send to retry")
           : send.paused === 'closed'
-            ? t('chat.offlineQueue.closed', 'Not sent before Orca closed')
+            ? t('chat.offlineQueue.closed', 'Not sent before OrcaVIP closed')
             : behindPaused
               ? t('chat.offlineQueue.behind', 'Waiting — a message ahead needs attention')
               : switchesTo

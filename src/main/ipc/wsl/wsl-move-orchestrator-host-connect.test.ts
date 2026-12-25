@@ -233,7 +233,7 @@ it.each([
       store.connectOnLaunch = false
     }
   ],
-  ['Orca stopped idle', () => noteWslHostIdleStop(environmentId)],
+  ['OrcaVIP stopped idle', () => noteWslHostIdleStop(environmentId)],
   [
     'waiting for an update',
     () =>

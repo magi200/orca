@@ -72,16 +72,16 @@ describe('SidebarUpdatePill', () => {
       automaticDownload
     })
     chk(null, IDLE)
-    chk({ label: 'Orca ready', title: 'Orca v1.5.0 ready' }, READY)
+    chk({ label: 'OrcaVIP ready', title: 'OrcaVIP v1.5.0 ready' }, READY)
     chk({ label: 'Downloading 43%' }, dl(42.6))
     chk({ label: 'Preparing…' }, { ...READY, installing: true })
-    chk({ phase: 'failed', label: 'Orca failed' }, err({ userInitiated: true }))
+    chk({ phase: 'failed', label: 'OrcaVIP failed' }, err({ userInitiated: true }))
     chk(
       { canDismiss: false, dismissAppVer: null },
       { ...READY, requiredByTeam: true },
       { dis: '1.5.0' }
     )
-    chk({ label: 'Orca update', action: null }, { ...AVAIL, externallyManaged: true })
+    chk({ label: 'OrcaVIP update', action: null }, { ...AVAIL, externallyManaged: true })
     chk({ appKind: 'ready-man', action: null }, err({ version: '1.5.0', installOnQuit: true }))
     const block = { reason: 'running-instances' as const, instances: [] }
     chk({ appKind: 'wait', action: null }, err({ installBlock: block }))
@@ -89,7 +89,7 @@ describe('SidebarUpdatePill', () => {
     chk(null, dl(33, true))
     chk(null, READY, { web: true })
     chk(
-      { label: 'Orca ready', action: { kind: 'restart', label: 'Restart', disabled: true } },
+      { label: 'OrcaVIP ready', action: { kind: 'restart', label: 'Restart', disabled: true } },
       READY,
       { localCliBusy: true }
     )
@@ -170,7 +170,7 @@ describe('SidebarUpdatePill', () => {
     expect(quitAndInstall).toHaveBeenCalledTimes(1)
 
     setSt({ updateStatus: AVAIL, agentCliUpdates: new Map() })
-    fireEvent.click(btn('Orca update'))
+    fireEvent.click(btn('OrcaVIP update'))
     fireEvent.click(await fBtn('Later'))
     expect(useAppStore.getState().dismissedUpdateVersion).toBe('1.5.0')
     unmount()

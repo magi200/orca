@@ -15,8 +15,8 @@ import {
 } from './hermes-managed-plugin-session-env'
 export { HERMES_VISUALS_PROMPT_SECTION_ID }
 
-export const HERMES_PLUGIN_NAME = 'orca-status'
-export const HERMES_PLUGIN_MARKER = 'Managed by Orca. Do not edit; changes may be overwritten.'
+export const HERMES_PLUGIN_NAME = 'orcavip-status'
+export const HERMES_PLUGIN_MARKER = 'Managed by OrcaVIP. Do not edit; changes may be overwritten.'
 
 export const HERMES_EVENTS = [
   'on_session_start',
@@ -40,10 +40,10 @@ export const HERMES_SESSION_ENV_NAMES: readonly string[] = [
   NATIVE_CHAT_SCRATCH_DIR_ENV
 ]
 
-/** Where, under the profile's home, Orca writes each chat's tool environment, named
+/** Where, under the profile's home, OrcaVIP writes each chat's tool environment, named
  *  `<session id>.json`: outside the plugin, so removing the plugin never strips a running chat. */
 export const HERMES_SESSION_ENV_DIR = SHARED_TOOL_PROCESS_SESSION_FILES[0].dir
-/** The Hermes session ids Orca writes and the plugin reads as file names. */
+/** The Hermes session ids OrcaVIP writes and the plugin reads as file names. */
 export const HERMES_SESSION_ID_PATTERN = SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 
 export function getPluginManifest(): string {
@@ -51,8 +51,8 @@ export function getPluginManifest(): string {
     `# ${HERMES_PLUGIN_MARKER}`,
     `name: ${HERMES_PLUGIN_NAME}`,
     'version: 1.0.0',
-    'description: "Reports Hermes Agent lifecycle events to Orca and runs each Orca chat\'s tools as that chat."',
-    'author: "Orca"',
+    'description: "Reports Hermes Agent lifecycle events to OrcaVIP and runs each OrcaVIP chat\'s tools as that chat."',
+    'author: "OrcaVIP"',
     'kind: standalone',
     'provides_hooks:',
     ...HERMES_EVENTS.map((event) => `  - ${event}`),
@@ -98,14 +98,14 @@ except ImportError:
     _bound_session_value = None
 
 EVENTS = ${JSON.stringify(HERMES_EVENTS)}
-# Why: the gateway runs every chat's tools, so its own environment names no chat. Orca writes each
+# Why: the gateway runs every chat's tools, so its own environment names no chat. OrcaVIP writes each
 # chat's here, by Hermes session id; only these names go through Hermes' bash wrapper (Windows'
 # bash -c caps at ~8 KiB), and \`orca\` loads the rest from the session file before connecting.
 SESSION_ENV_NAMES = ${JSON.stringify(HERMES_SESSION_ENV_NAMES)}
-# <home>/plugins/orca-status/__init__.py -> <home>/<sessions dir>
+# <home>/plugins/orcavip-status/__init__.py -> <home>/<sessions dir>
 SESSION_ENV_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "${HERMES_SESSION_ENV_DIR}")
 # Why: under \`plugins.isolation: host\` Hermes loads plugins in a child, so the mark name pairs the
-# served gateway pid with this writer's pid; Orca filters by served pid without reading other marks.
+# served gateway pid with this writer's pid; OrcaVIP filters by served pid without reading other marks.
 _LOADED_SUFFIX = (
     "%d-%d" % (os.getppid(), os.getpid())
     if os.environ.get("HERMES_PLUGIN_HOST_PROCESS") == "1"
@@ -180,13 +180,13 @@ def _pane_env() -> Optional[dict[str, str]]:
     if client_env is None:
         return None
     env = dict(client_env)
-    env.setdefault("ORCA_PANE_KEY", env.get("${ORCA_SCRUB_SAFE_PANE_ENV}", ""))
+    env.setdefault("ORCAVIP_PANE_KEY", env.get("${ORCA_SCRUB_SAFE_PANE_ENV}", ""))
     env.setdefault("ORCA_AGENT_LAUNCH_TOKEN", env.get("${ORCA_SCRUB_SAFE_LAUNCH_ENV}", ""))
     return env
 
 
 def _endpoint_env(env: dict[str, str]) -> dict[str, str]:
-    endpoint = env.get("ORCA_AGENT_HOOK_ENDPOINT", "")
+    endpoint = env.get("ORCAVIP_AGENT_HOOK_ENDPOINT", "")
     if endpoint and os.path.isfile(endpoint):
         try:
             with open(endpoint, "r", encoding="utf-8") as f:
@@ -209,9 +209,9 @@ def _post_to_orca(payload: dict[str, Any]) -> None:
     if pane_env is None:
         return
     env = _endpoint_env(pane_env)
-    port = env.get("ORCA_AGENT_HOOK_PORT", "")
-    token = env.get("ORCA_AGENT_HOOK_TOKEN", "")
-    pane_key = env.get("ORCA_PANE_KEY", "")
+    port = env.get("ORCAVIP_AGENT_HOOK_PORT", "")
+    token = env.get("ORCAVIP_AGENT_HOOK_TOKEN", "")
+    pane_key = env.get("ORCAVIP_PANE_KEY", "")
     if not port or not token or not pane_key:
         return
     body = {
@@ -219,8 +219,8 @@ def _post_to_orca(payload: dict[str, Any]) -> None:
         "launchToken": env.get("ORCA_AGENT_LAUNCH_TOKEN", ""),
         "tabId": env.get("ORCA_TAB_ID", ""),
         "worktreeId": env.get("ORCA_WORKTREE_ID", ""),
-        "env": env.get("ORCA_AGENT_HOOK_ENV", ""),
-        "version": env.get("ORCA_AGENT_HOOK_VERSION", ""),
+        "env": env.get("ORCAVIP_AGENT_HOOK_ENV", ""),
+        "version": env.get("ORCAVIP_AGENT_HOOK_VERSION", ""),
         "payload": payload,
     }
     data = json.dumps(body, separators=(",", ":")).encode("utf-8")
@@ -278,10 +278,10 @@ def _make_hook(event_name: str) -> Callable[..., None]:
 def register(ctx: Any) -> None:
     for event_name in EVENTS:
         ctx.register_hook(event_name, _make_hook(event_name))
-    # Hermes before 0.23.1 has no per-session env: its chats' tools keep no Orca identity.
+    # Hermes before 0.23.1 has no per-session env: its chats' tools keep no OrcaVIP identity.
     if not hasattr(ctx, "register_session_env"):
         return
-    # Orca reads this process's mark to know its tools get this plugin's session env, so the mark
+    # OrcaVIP reads this process's mark to know its tools get this plugin's session env, so the mark
     # exists only while the env is registered: gone before a retry, and when Hermes unloads it.
     _unmark_loaded()
     try:

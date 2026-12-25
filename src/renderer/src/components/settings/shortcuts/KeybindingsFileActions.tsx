@@ -73,7 +73,7 @@ export function KeybindingsFileActions(): React.JSX.Element {
         readIpcErrorDetail(error) ??
           t(
             'auto.components.settings.KeybindingsFileActions.dd532a01ce',
-            'Failed to open keybindings in Orca.'
+            'Failed to open keybindings in OrcaVIP.'
           )
       )
     }
@@ -120,7 +120,7 @@ export function KeybindingsFileActions(): React.JSX.Element {
         onClick={() => void editKeybindingsInOrca()}
       >
         <FileText className="size-3" />
-        {t('auto.components.settings.KeybindingsFileActions.ad58206841', 'Edit file in Orca')}
+        {t('auto.components.settings.KeybindingsFileActions.ad58206841', 'Edit file in OrcaVIP')}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

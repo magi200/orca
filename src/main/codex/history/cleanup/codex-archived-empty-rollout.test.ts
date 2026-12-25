@@ -82,7 +82,7 @@ describe('empty archived Codex rollouts', () => {
       }
       for (const referenceScope of ['backfill', 'workspace'] as const) {
         root = mkdtempSync(join(tmpdir(), 'orca-codex-archive-empty-'))
-        vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
+        vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
         const home = join(root, 'codex')
         mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })
         const target = write(join(home, ...DATED, NAMED(2801)), paginatedRollout('/gone'))
@@ -114,7 +114,7 @@ describe('empty archived Codex rollouts', () => {
     'still protects the parent when an empty archived rollout shares its id with a fork in %s',
     async (location) => {
       root = mkdtempSync(join(tmpdir(), 'orca-codex-archive-empty-twin-'))
-      vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
+      vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
       const homes = [join(root, 'codex-a'), join(root, 'codex-b')]
       for (const home of homes) {
         mkdirSync(join(home, 'thread-writer-locks'), { recursive: true })

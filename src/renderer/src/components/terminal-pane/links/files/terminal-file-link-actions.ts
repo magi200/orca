@@ -126,7 +126,7 @@ async function lookUpLiveCwdPath(deps: LiveCwdLink, paneCwdPath: string): Promis
   }
 }
 
-/** The file-link popover's rows (open in Orca, default app, reveal), shared by terminal and chat. */
+/** The file-link popover's rows (open in OrcaVIP, default app, reveal), shared by terminal and chat. */
 export function buildFileLinkActions(
   filePath: string,
   line: number | null,
@@ -178,7 +178,7 @@ export function buildFileLinkActions(
               openDetectedFilePath(filePath, line, column, { ...deps, openWithSystemDefault: true })
           }
         : null
-      : // Why: "Open folder" may list it in Orca, so a local folder keeps its own OS row.
+      : // Why: "Open folder" may list it in OrcaVIP, so a local folder keeps its own OS row.
         looksLikeFolder && !canOpenWithSystemDefault
         ? null
         : opensInPlace

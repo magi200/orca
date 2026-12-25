@@ -148,10 +148,10 @@ describe('phone task formatters', () => {
       GITHUB_CONNECTION_CHANGED
     )
     expect(localizeGitHubTargetError(GITHUB_TARGET_CHECK_TIMED_OUT, zhT)).toBe(
-      '確認執行中的 Orca 伺服器時逾時。'
+      '確認執行中的 OrcaVIP 伺服器時逾時。'
     )
     expect(localizeGitHubTargetError(GITHUB_DESKTOP_UPDATE_REQUIRED, zhT)).toBe(
-      '請更新電腦版 Orca，才能編輯此項目或載入其存放庫選項。'
+      '請更新電腦版 OrcaVIP，才能編輯此項目或載入其存放庫選項。'
     )
     expect(localizeGitHubTargetError('Other error', zhT)).toBeNull()
 
@@ -174,7 +174,7 @@ describe('phone task formatters', () => {
     })
     expect(failed).toEqual({
       kind: 'error',
-      message: 'Orca 伺服器連線已變更。請重試。'
+      message: 'OrcaVIP 伺服器連線已變更。請重試。'
     })
   })
 })

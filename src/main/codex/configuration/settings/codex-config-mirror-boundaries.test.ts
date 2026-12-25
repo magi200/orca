@@ -100,7 +100,7 @@ trusted_hash = "backslash"
 [hooks.state.'${home.replaceAll('\\', '/')}/config.toml:pre_tool_use:0:0']
 trusted_hash = "slash"
 `
-  const runtimeHome = String.raw`C:\Users\me\.orca\codex`
+  const runtimeHome = String.raw`C:\Users\me\.orcavip\codex`
   const systemHome = String.raw`C:\Users\me\.codex`
   const system = `model = "new"\n${variants(systemHome)}`
   const mergeWindows = (runtime: string): string =>
@@ -110,7 +110,7 @@ trusted_hash = "slash"
     }).content
   const merged = mergeWindows(`model = "old"\n${variants(runtimeHome)}`)
   expect(merged.indexOf('"backslash"')).toBeLessThan(merged.indexOf('"slash"'))
-  expect(merged).toContain(String.raw`[hooks.state.'C:\Users\me\.orca\codex\config.toml`)
+  expect(merged).toContain(String.raw`[hooks.state.'C:\Users\me\.orcavip\codex\config.toml`)
   expect(merged).not.toContain(String.raw`.codex\config.toml`)
   expect(mergeWindows(merged)).toBe(merged)
 })

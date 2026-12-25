@@ -48,7 +48,7 @@ export type BotGroupTurnStretch = {
   openerKeepsTurn?: true
   /** Another post on this page already shows the running turn. */
   workingElsewhere?: true
-  /** Orca is carrying on an answer that had ended, so its saved end no longer holds. */
+  /** OrcaVIP is carrying on an answer that had ended, so its saved end no longer holds. */
   carryingOn?: true
 }
 
@@ -118,7 +118,7 @@ function keepBeforeContinuation({ body }: AgentJournalRenderItem): boolean {
   return body.kind !== 'turn' && !(body.kind === 'status' && body.failure)
 }
 
-/** A cut answer carried on in Orca's own later turn. Only the final turn keeps its end or failure. */
+/** A cut answer carried on in OrcaVIP's own later turn. Only the final turn keeps its end or failure. */
 export function carriedOnStretch(
   cut: BotGroupTurnStretch,
   rows: readonly AgentJournalRenderItem[],
