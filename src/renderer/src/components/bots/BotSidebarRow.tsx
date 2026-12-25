@@ -18,6 +18,7 @@ import {
   useBotAvatarBadgeSleeping
 } from './avatars/bot-avatar-status-badge'
 import { BotBatchContextMenuContent } from './sidebar/ordering/BotBatchContextMenu'
+import { BOT_CURRENT_ROW_CLASS_NAME } from './sidebar/rows/bot-current-row'
 import { BotSidebarRowMenuContent } from './BotRowContextMenu'
 import { BOT_ROW_END_CLASS_NAME, BotRowText, type BotRowFold } from './sidebar/rows/BotRowText'
 import type {
@@ -183,6 +184,7 @@ export function BotSidebarRow({
         <div
           data-worktree-card-surface="true"
           data-worktree-card-active={isActive ? 'primary' : undefined}
+          data-bot-current-row={isActive ? '' : undefined}
           data-worktree-card-v2-active-paint={v2ActivePaint ? '' : undefined}
           data-worktree-card-selected={(isMultiSelected && !isActive) || undefined}
           data-bot-window-marker={windowMarkerKey ?? undefined}
@@ -192,6 +194,7 @@ export function BotSidebarRow({
           className={cn(
             BOT_SIDEBAR_ROW_CLASS_NAME,
             BOT_ROW_END_CLASS_NAME.card,
+            BOT_CURRENT_ROW_CLASS_NAME,
             // Two lines' height, so a bot with no activity yet doesn't grow on its first.
             'min-h-12',
             isWindowMarker
@@ -253,6 +256,7 @@ export function BotSidebarRow({
                 )}
                 // The name takes focus only while it can be renamed; otherwise the row still can.
                 tabIndex={actionsDisabled ? 0 : undefined}
+                aria-current={actionsDisabled && isActive ? 'true' : undefined}
                 onFocus={(event) => setKeyboardFocus(event.target.matches(':focus-visible'))}
                 onBlur={() => setKeyboardFocus(false)}
               >
@@ -278,7 +282,12 @@ export function BotSidebarRow({
                     displayName={name}
                     showUnreadEmphasis={isUnread}
                     dimReadTitle={!isWindowMarker}
-                    className="text-[13px] leading-5"
+                    current={isActive}
+                    className={cn(
+                      'text-[13px] leading-5',
+                      // Full strength when open; only unread is bolder.
+                      isActive && !isUnread && 'font-medium text-foreground'
+                    )}
                     editingClassName="flex-1"
                     editingPresentation="field"
                     inputClassName="h-5 focus-visible:ring-inset"
