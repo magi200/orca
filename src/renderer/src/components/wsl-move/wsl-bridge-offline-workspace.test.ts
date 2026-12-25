@@ -3,7 +3,7 @@ import { selectWslBridgeOfflineWorkspaceDistro } from './wsl-bridge-offline'
 
 const OFFLINE = { wslBridgeOffline: true }
 const DRIVE_PROJECT = { path: 'C:\\src\\web' }
-const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orca\\workspaces\\web-feature'
+const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orcavip\\workspaces\\web-feature'
 const UBUNTU_HOME = '\\\\wsl.localhost\\Ubuntu\\home\\me'
 const NO_SHARES = { owner: null, workspace: null }
 
@@ -12,7 +12,7 @@ describe("a Windows-drive project's workspace while the bridge is offline", () =
     ['inside WSL', MIRRORED, NO_SHARES],
     [
       'on a drive letter mapped into WSL',
-      'W:\\orca\\workspaces\\web-feature',
+      'W:\\orcavip\\workspaces\\web-feature',
       { owner: null, workspace: UBUNTU_HOME }
     ]
   ])('names the distro of a workspace %s', (_case, path, shares) => {

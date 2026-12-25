@@ -366,7 +366,7 @@ export default function PairScanScreen() {
         <View style={[styles.cameraFoot, { paddingBottom: insets.bottom + spacing.lg }]}>
           <CameraFootFade />
           <Text style={styles.cameraHint}>
-            {t('app.pairScan.pointAtCode', 'Point at the code in Orca on your computer')}
+            {t('app.pairScan.pointAtCode', 'Point at the code in OrcaVIP on your computer')}
           </Text>
           <Pressable
             style={({ pressed }) => [styles.cameraPaste, pressed && pressedStyle]}

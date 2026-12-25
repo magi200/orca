@@ -22,7 +22,7 @@ const probes = new Map<string, { expiresAt: number; result: Promise<OpenCodeCliC
 const CACHE_TTL_MS = 60_000
 const MAX_CACHED_PROBES = 128
 const PANE_IDENTITY_ENV_KEYS = new Set([
-  'ORCA_PANE_KEY',
+  'ORCAVIP_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_TERMINAL_HANDLE',
