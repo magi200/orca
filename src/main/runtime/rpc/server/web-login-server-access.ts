@@ -37,8 +37,8 @@ export class WebLoginServerAccess {
   }
 
   /**
-   * The update call a phone may make, or null. It must come from a web sign-in, here or on a paired
-   * computer that vouches for it, and only ever asks for the newest release: what it names is dropped.
+   * The update call a phone may make, or null. It must come from a web sign-in here, or from a code
+   * made here at a paired computer's request, and only ever asks for the newest release: what it names is dropped.
    */
   phoneUpdateCall(device: DeviceEntry, request: RpcRequest): RpcRequest | null {
     if (!UPDATE_STARTS.has(request.method)) {
@@ -59,8 +59,12 @@ export class WebLoginServerAccess {
       if (row.scope === 'runtime') {
         return 'paired-computer'
       }
+      if (row.parentDeviceId !== undefined) {
+        // Relayed in by a paired computer, which passes on every phone of its own, also one that scanned a code.
+        return null
+      }
       seen.add(row.deviceId)
-      const from: string | undefined = row.forkedFrom ?? row.parentDeviceId ?? row.createdByDeviceId
+      const from: string | undefined = row.forkedFrom ?? row.createdByDeviceId
       row = from === undefined ? null : this.getDevice(from)
     }
     return null
