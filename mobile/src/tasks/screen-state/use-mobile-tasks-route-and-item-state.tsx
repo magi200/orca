@@ -184,8 +184,10 @@ export function useMobileTasksRouteAndItemState() {
   const [showFilterSheet, setShowFilterSheet] = useState(false)
   const [showCreateTask, setShowCreateTask] = useState(false)
   const [showCreateTargetPicker, setShowCreateTargetPicker] = useState(false)
-  const { createTitle, setCreateTitle, createBody, setCreateBody } =
-    useTaskCreateDraft(showCreateTask)
+  const { createTitle, setCreateTitle, createBody, setCreateBody } = useTaskCreateDraft(
+    hostId,
+    showCreateTask
+  )
   const [createRepoId, setCreateRepoId] = useState<string | null>(null)
   const [createTeamId, setCreateTeamId] = useState<string | null>(null)
   const [creatingTask, setCreatingTask] = useState(false)
@@ -204,7 +206,10 @@ export function useMobileTasksRouteAndItemState() {
     itemState.readDetailPayload,
     itemState.reconcilePrFileConnection
   )
-  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(itemSelection.actionItem)
+  const [itemCommentDraft, setItemCommentDraft] = useTaskCommentDraft(
+    hostId,
+    itemSelection.actionItem
+  )
   const [mergeMethodTaskItem, setMergeMethodTaskItem] = useState<
     Extract<TaskItem, { provider: 'github' }> | Extract<TaskItem, { provider: 'gitlab' }> | null
   >(null)

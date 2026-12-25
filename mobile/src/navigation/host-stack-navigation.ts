@@ -108,7 +108,7 @@ function opensInHostStack(target: HostStackRouteTarget): boolean {
 }
 
 // A session or group room keeps its host's list beneath it so Back lands there, unless the session is standalone.
-function opensOverHostList(target: HostStackRouteTarget): boolean {
+export function opensOverHostList(target: HostStackRouteTarget): boolean {
   return opensInHostStack(target) && target.params[STANDALONE_SESSION_PARAM] !== '1'
 }
 
