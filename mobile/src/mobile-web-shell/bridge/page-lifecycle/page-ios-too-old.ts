@@ -34,12 +34,12 @@ export function iosTooOldCopy(userAgent: string): IosTooOldCopy {
     message: cannotUpdate
       ? translate(
           'webShell.iosTooOld.cannotUpdate',
-          'Orca needs iOS {{version}} or newer, which this device can’t install.',
+          'OrcaVIP needs iOS {{version}} or newer, which this device can’t install.',
           { version: IOS_MINIMUM }
         )
       : translate(
           'webShell.iosTooOld.update',
-          'Orca needs iOS {{version}} or newer. Update it in Settings > General > Software Update.',
+          'OrcaVIP needs iOS {{version}} or newer. Update it in Settings > General > Software Update.',
           { version: IOS_MINIMUM }
         ),
     detail: version
@@ -53,7 +53,7 @@ export function iosTooOldCopy(userAgent: string): IosTooOldCopy {
         )
       : translate(
           'webShell.iosTooOld.noUpdateOffered',
-          'If no update is offered, Orca can’t run on this device.'
+          'If no update is offered, OrcaVIP can’t run on this device.'
         )
   }
 }

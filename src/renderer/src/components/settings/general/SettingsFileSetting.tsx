@@ -63,11 +63,11 @@ export function SettingsFileSettingView({
                     {unreadable
                       ? t(
                           'settings.general.settingsFile.unreadable',
-                          'Orca can’t read this file, so your last settings stay in use.'
+                          'OrcaVIP can’t read this file, so your last settings stay in use.'
                         )
                       : t(
                           'settings.general.settingsFile.unwritable',
-                          'Orca can’t save to this file.'
+                          'OrcaVIP can’t save to this file.'
                         )}
                     {status.pendingCount > 0
                       ? ` ${t(

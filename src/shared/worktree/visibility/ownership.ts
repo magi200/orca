@@ -62,7 +62,7 @@ export function buildKnownOrcaWorkspaceLayouts(
   const seen = new Set<string>()
   const separate = isSeparateFromOfficialOrca()
   return layouts.filter((layout) => {
-    // Saved from when both apps shared that folder; what else lies in it is official Orca's.
+    // Saved from when both apps shared that folder; what else lies in it is official OrcaVIP's.
     if (separate && isInOfficialOrcaWorkspaces(layout.path)) {
       return false
     }
@@ -105,7 +105,7 @@ function buildWslWorkspaceLayouts(
   if (!linuxHome) {
     return []
   }
-  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orca/workspaces`
+  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orcavip/workspaces`
   const historicalModes = (settings.workspaceDirHistory ?? []).map(
     (layout) => layout.nestWorkspaces
   )
@@ -160,7 +160,7 @@ export function classifyWorktreeOwnership(args: {
   }
 
   if (canClassifyAsExternal(args.worktree.path, args.knownOrcaLayouts)) {
-    // An Orca-shaped path alone cannot prove creation; users can git worktree add there.
+    // An OrcaVIP-shaped path alone cannot prove creation; users can git worktree add there.
     return 'external'
   }
 

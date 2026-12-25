@@ -6,7 +6,7 @@ const orcadDeployment = {
   sshTargetId: 'ssh-1',
   sshTargetGeneration: 1,
   localPort: 59360,
-  remotePort: 6768
+  remotePort: 6868
 }
 
 it('counts only another SSH-managed entry with the same decoded host key as a twin', () => {

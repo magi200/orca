@@ -6,7 +6,7 @@ import { useConfirmationDialog } from '../dismiss/confirmation/confirmation-dial
 import { persistConfirmationSkipPreference } from '../dismiss/confirmation/confirmation-skip-preference'
 import type { PairedMobileDevice } from './paired-mobile-devices'
 
-/** Asks before a phone is removed. One signed in to Orca is signed out everywhere, so it always asks. */
+/** Asks before a phone is removed. One signed in to OrcaVIP is signed out everywhere, so it always asks. */
 export function useConfirmPhoneRemoval(): (
   devices: readonly PairedMobileDevice[],
   deviceId: string
@@ -31,7 +31,7 @@ export function useConfirmPhoneRemoval(): (
         description: phone.signedIn
           ? translate(
               'auto.components.mobile.phoneRemoval.description',
-              'It will be signed out of Orca and can’t open your computers anymore.'
+              'It will be signed out of OrcaVIP and can’t open your computers anymore.'
             )
           : translate(
               'auto.components.mobile.phoneRemoval.pairedDescription',
@@ -52,7 +52,7 @@ export function useConfirmPhoneRemoval(): (
   )
 }
 
-/** `stillSignedIn`: this computer cut it off, but Orca has yet to sign it out for the others. */
+/** `stillSignedIn`: this computer cut it off, but OrcaVIP has yet to sign it out for the others. */
 export function toastPhoneRemoved(stillSignedIn?: boolean): void {
   if (!stillSignedIn) {
     toast.success(translate('auto.components.mobile.phoneRemoval.removed', 'Phone removed'))
@@ -63,7 +63,7 @@ export function toastPhoneRemoved(stillSignedIn?: boolean): void {
     {
       description: translate(
         'auto.components.mobile.phoneRemoval.stillSignedIn',
-        'Orca couldn’t sign the phone out yet, so it can still open your other computers. Orca will keep trying.'
+        'OrcaVIP couldn’t sign the phone out yet, so it can still open your other computers. OrcaVIP will keep trying.'
       )
     }
   )
