@@ -7,7 +7,6 @@ import {
 } from '../../../../src/shared/agent-accounts/host-account-sign-in-types'
 import type { HostAccountSignInTransport } from '../../../../src/shared/agent-accounts/host-account-sign-in-run'
 import { CODEX_LOGIN_CANCELLED_MESSAGE } from '../../../../src/shared/agent-accounts/codex/codex-auth-errors'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
 import { translate } from '../../i18n/mobile-i18n'
 import { hostCopyCodeText } from '../../session/native-chat/host-copy-text'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
@@ -76,7 +75,7 @@ async function answered<T>(
   interpret: (reply: RpcResponse) => T
 ): Promise<T> {
   const reply = await sent.catch((error: unknown) => {
-    throw new LostAnswer(errorMessage(error))
+    throw new LostAnswer(error instanceof Error ? error.message : String(error))
   })
   return interpret(reply)
 }

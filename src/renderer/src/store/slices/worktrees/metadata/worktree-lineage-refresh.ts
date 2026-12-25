@@ -1,4 +1,5 @@
-import type { AppState, AppStoreSet } from '../../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../../types'
 import type {
   WorkspaceLineage,
   WorktreeLineage
@@ -161,7 +162,7 @@ export function projectLocalWorktreeLineageUpdate(
 }
 
 export function applyWorktreeLineageUpdate(
-  set: AppStoreSet,
+  set: Parameters<StateCreator<AppState>>[0],
   worktreeId: string,
   result: WorktreeLineageUpdateResult
 ): void {
@@ -199,7 +200,7 @@ export function applyWorktreeLineageUpdate(
 }
 
 export function applyHostLineageRefresh(
-  set: AppStoreSet,
+  set: Parameters<StateCreator<AppState>>[0],
   hostId: ExecutionHostId,
   lineage: HostLineageList,
   lineageAtRequestStart?: LineageAtRequestStart,
@@ -232,7 +233,7 @@ export function applyHostLineageRefresh(
 
 export async function refreshWorktreeLineageForTarget(
   target: RuntimeClientTarget,
-  set: AppStoreSet,
+  set: Parameters<StateCreator<AppState>>[0],
   getState: () => LineageRefreshState,
   options: BackgroundRuntimeRefreshOptions = {}
 ): Promise<void> {

@@ -48,7 +48,7 @@ export class RuntimeStagedFileSaves {
   constructor(
     private readonly host: Pick<
       RuntimeFileCommandHost,
-      'requireStore' | 'resolveRuntimeFileTarget' | 'beforeEditorSave'
+      'requireStore' | 'resolveRuntimeFileTarget'
     >,
     private readonly saves = new StagedFileSaves({ stagingDir: profileStagingDir })
   ) {}
@@ -86,17 +86,9 @@ export class RuntimeStagedFileSaves {
   commit(
     owner: string,
     saveId: string,
-    precondition: FileWriteDiskPrecondition | undefined,
-    teammate = false
+    precondition: FileWriteDiskPrecondition | undefined
   ): Promise<FileWriteResult> {
-    const beforeEditorSave = teammate ? undefined : this.host.beforeEditorSave
-    return this.saves.commit(
-      owner,
-      saveId,
-      precondition,
-      (path) => this.authorize(path, 'save'),
-      beforeEditorSave ? (path) => beforeEditorSave(path) : undefined
-    )
+    return this.saves.commit(owner, saveId, precondition, (path) => this.authorize(path, 'save'))
   }
 
   commitUpload(owner: string, saveId: string): Promise<void> {

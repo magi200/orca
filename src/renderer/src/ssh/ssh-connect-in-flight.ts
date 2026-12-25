@@ -1,12 +1,22 @@
 import { useCallback, useSyncExternalStore } from 'react'
-import { createListenerSet } from '../../../shared/collections/listener-set'
 
 // Store connecting status arrives one IPC hop late. Share target-keyed locks across surfaces to prevent duplicate credential prompts; acquisition IDs keep late releases from clearing newer locks.
 const inFlightLockIds = new Map<string, number>()
 let lastLockId = 0
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
-export const subscribeSshConnectInFlight = listeners.subscribe
+function emit(): void {
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
+export function subscribeSshConnectInFlight(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
 
 function acquire(targetId: string): number {
   const held = inFlightLockIds.get(targetId)
@@ -15,7 +25,7 @@ function acquire(targetId: string): number {
   }
   lastLockId += 1
   inFlightLockIds.set(targetId, lastLockId)
-  listeners.notify()
+  emit()
   return lastLockId
 }
 
@@ -24,7 +34,7 @@ function releaseOwned(targetId: string, lockId: number): void {
     return
   }
   inFlightLockIds.delete(targetId)
-  listeners.notify()
+  emit()
 }
 
 export function beginSshConnect(targetId: string): void {
@@ -35,7 +45,7 @@ export function endSshConnect(targetId: string): void {
   if (!inFlightLockIds.delete(targetId)) {
     return
   }
-  listeners.notify()
+  emit()
 }
 
 export function isSshConnectInFlight(targetId: string): boolean {

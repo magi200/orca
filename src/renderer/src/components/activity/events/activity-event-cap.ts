@@ -137,3 +137,7 @@ export function capActivityEventsWithHistory(events: ActivityEvent[]): CappedAct
     working
   }
 }
+
+export function capActivityEvents(events: ActivityEvent[]): ActivityEvent[] {
+  return capActivityEventsWithHistory(events).events
+}

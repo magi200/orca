@@ -7,7 +7,6 @@ import {
 } from '../../../shared/worktree/create-types'
 import { assertWorktreeUnlockedForRemoval } from '../../../shared/worktree/removal/removal'
 import { StructuredSessionTeardownRefusedError } from '../../../shared/worktree/removal/structured-session-teardown-refusal'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
 import {
   containsPath,
@@ -101,7 +100,7 @@ export async function removeNestedWorktreePlanChildren(
           ? ` Branches kept after earlier deletions: ${preserved.map((item) => item.branchName).join(', ')}.`
           : ''
       throw new Error(
-        `Could not delete nested worktree ${child.path}: ${errorMessage(error)}${kept}`,
+        `Could not delete nested worktree ${child.path}: ${error instanceof Error ? error.message : String(error)}${kept}`,
         { cause: error }
       )
     }
@@ -117,7 +116,7 @@ export function withNestedPreservedBranches(
   if (preserved.length === 0) {
     return error
   }
-  const message = `${errorMessage(error)} Branches kept after nested deletions: ${preserved.map((item) => item.branchName).join(', ')}.`
+  const message = `${error instanceof Error ? error.message : String(error)} Branches kept after nested deletions: ${preserved.map((item) => item.branchName).join(', ')}.`
   // The parent's own gate refused; keep its proof. A child's refusal above stays a plain Error.
   if (error instanceof StructuredSessionTeardownRefusedError) {
     return new StructuredSessionTeardownRefusedError(message, error.data.observation, {

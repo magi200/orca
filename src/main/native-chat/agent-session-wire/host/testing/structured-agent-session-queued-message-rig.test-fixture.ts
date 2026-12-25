@@ -73,7 +73,6 @@ export async function createQueuedMessageTestRig(
   const makeHost = () =>
     new StructuredAgentSessionHost({
       agents: claudeAndCodexDeclared(),
-      checkpointFolder: (_location, folder) => folder,
       logger: createStructuredAgentSessionLogger(),
       store,
       adapter: provider.adapter,

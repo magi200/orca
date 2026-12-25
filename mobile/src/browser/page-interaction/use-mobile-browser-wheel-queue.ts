@@ -12,7 +12,6 @@ import {
   type BrowserWheelDelta,
   type BrowserZoomState
 } from './browser-touch-geometry'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 type WheelTarget = {
   base: BrowserPageParams
@@ -173,7 +172,7 @@ export function useMobileBrowserWheelQueue(args: BrowserWheelQueueArgs) {
         }
         setError(null)
       } catch (error) {
-        const message = errorMessage(error)
+        const message = error instanceof Error ? error.message : String(error)
         if (
           queue === wheelGenerationRef.current &&
           shouldSurfaceBrowserError(message) &&

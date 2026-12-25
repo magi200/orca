@@ -10,8 +10,7 @@ export function directHost(
   offer: PairingOffer,
   hostId: string,
   name: string,
-  lastConnected: number,
-  openedBy?: string
+  lastConnected: number
 ): HostProfile {
   return {
     id: hostId,
@@ -19,8 +18,7 @@ export function directHost(
     endpoint: offer.endpoint,
     deviceToken: offer.deviceToken,
     publicKeyB64: offer.publicKeyB64,
-    lastConnected,
-    openedBy
+    lastConnected
   }
 }
 

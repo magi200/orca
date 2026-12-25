@@ -1,11 +1,10 @@
 import { replaceTabBuckets } from '@/store/record-transitions/keyed-record-transitions'
 import { getTerminalTabOwnerWorktreeIds } from '../../ownership/terminal-tab-owner-index'
 import type { TerminalTab } from '../../../../../../shared/workspace-layout/terminal-tab-types'
-import type { TerminalSlice } from '../../terminal-state'
-import type { AppStoreSet } from '../../../types'
+import type { TerminalSlice, TerminalStoreSet } from '../../terminal-state'
 
 export function createTerminalTabAgentLaunchPaneActions(
-  set: AppStoreSet
+  set: TerminalStoreSet
 ): Pick<TerminalSlice, 'setTabAgentLaunchPane'> {
   return {
     setTabAgentLaunchPane: (tabId, launchPane, options) => {

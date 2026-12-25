@@ -1,6 +1,5 @@
 import { invalidateTerminalParkingInputs } from '../../terminal-pane/parking/terminal-parking-input-events'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 /** Each stage is its own task so a slow pointer sweep never stacks mount, style/layout and WebGL into one long frame. */
 export type TerminalPrewarmStage =
@@ -13,7 +12,7 @@ export type TerminalPrewarmClient = 'hover' | 'neighbor'
 
 // Each client holds a small fixed budget (hover 1, neighbor 2), so at most three extra worktrees stay mounted.
 const worktreeIdsByClient = new Map<TerminalPrewarmClient, readonly string[]>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 export function setTerminalPrewarmWorktrees(
   client: TerminalPrewarmClient,
@@ -30,7 +29,9 @@ export function setTerminalPrewarmWorktrees(
   for (const id of new Set([...current, ...worktreeIds])) {
     invalidateTerminalParkingInputs(id)
   }
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 /** Every prewarmed worktree with the clients holding it. */
@@ -85,7 +86,10 @@ export function subscribeHeldTerminalPrewarmWorktrees(listener: () => void): () 
   return () => heldListeners.delete(listener)
 }
 
-export const subscribeTerminalPrewarmWorktrees = listeners.subscribe
+export function subscribeTerminalPrewarmWorktrees(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 export type TerminalPrewarmTabMountPlan = {
   allowedTabIds: Set<string>

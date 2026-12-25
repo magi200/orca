@@ -1,6 +1,6 @@
 // One run of Connect Slack on the phone, the desktop's use-bot-slack-setup for a paired computer's bot: its
 // steps from the cloud's state, the token form, and Slack's install page in the phone's browser. Slack returns
-// to OrcaVIP Cloud, not the computer, so the phone finishes it and watches the bot's state for the install.
+// to Orca Cloud, not the computer, so the phone finishes it and watches the bot's state for the install.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   settleSlackSetup,
@@ -8,7 +8,6 @@ import {
   slackOrcaStart,
   slackOrcaWorkspace,
   slackSetupTeamIds,
-  type SlackAdminPress,
   type SlackOrcaStep
 } from '../../../../src/shared/bots/slack-orca-setup'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -37,7 +36,7 @@ type SetUpOptions = {
   unasked?: true
   /** The waiting step whose Continue was pressed: its fresh link opens at once. */
   orca?: SlackOrcaStep
-  press?: SlackAdminPress
+  ask?: true
 }
 
 export function usePhoneSlackSetup(props: {
@@ -47,7 +46,7 @@ export function usePhoneSlackSetup(props: {
   teamId: string | undefined
   /** The bot is already in a Slack workspace, so none means another. */
   inSlack: boolean
-  /** Workspaces other bots on this host are in (most recent first), whose tokens OrcaVIP Cloud keeps. */
+  /** Workspaces other bots on this host are in (most recent first), whose tokens Orca Cloud keeps. */
   knownTeams: readonly string[]
   slack: { view: PhoneSlackView; refresh: () => Promise<PhoneSlackView> }
   hostName: string
@@ -55,10 +54,11 @@ export function usePhoneSlackSetup(props: {
 }): {
   step: PhoneSlackSetupStep
   retry: () => void
-  setUp: (teamId: string, press?: SlackAdminPress) => void
+  /** `ask`: has Slack ask the admin. */
+  setUp: (teamId: string, ask?: true) => void
   /** Today's way for this bot alone. */
   connectOnly: (teamId: string) => void
-  /** Opens Slack's page of OrcaVIP, with a fresh link after the first. */
+  /** Opens Slack's page of Orca, with a fresh link after the first. */
   continueInSlack: () => void
   /** A workspace none of the host's bots is in: its token first. */
   pasteToken: () => void
@@ -91,8 +91,8 @@ export function usePhoneSlackSetup(props: {
   }
 
   const setUp = useCallback(
-    // `unasked`: OrcaVIP goes on by itself, so no page is asked for.
-    async (teamId: string, { only, unasked, orca, press }: SetUpOptions = {}) => {
+    // `unasked`: Orca goes on by itself, so no page is asked for.
+    async (teamId: string, { only, unasked, orca, ask }: SetUpOptions = {}) => {
       // A cancelled setup sends nothing more.
       if (!client || !alive.current) {
         return
@@ -103,7 +103,7 @@ export function usePhoneSlackSetup(props: {
       } else {
         show(orca ? { ...orca, busy: true } : { kind: 'setting-up' })
       }
-      const viaOrca = { viaOrca: true, adminRequest: press === 'ask' ? 'send' : 'offer' } as const
+      const viaOrca = { viaOrca: true, adminRequest: ask ? 'send' : 'offer' } as const
       const params = { botId, teamId, ...(only ? {} : viaOrca) }
       const result = await settleSlackSetup(
         teamId,
@@ -112,7 +112,7 @@ export function usePhoneSlackSetup(props: {
             () => slackSetUpApp.request(client, params, { failWhenDisconnected: true }),
             slackSetUpApp.interpret
           ),
-        { current: () => alive.current, onAdding: adding, unasked, press }
+        { current: () => alive.current, onAdding: adding, unasked }
       )
       if (result === null) {
         return
@@ -323,7 +323,7 @@ export function usePhoneSlackSetup(props: {
   return {
     step: shown,
     retry: () => void start(),
-    setUp: (teamId, press) => void setUp(teamId, { press }),
+    setUp: (teamId, ask) => void setUp(teamId, { ask }),
     connectOnly: (teamId) => void setUp(teamId, { only: true }),
     continueInSlack,
     pasteToken: () => show({ kind: 'token', reconnect: false, error: null }),

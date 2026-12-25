@@ -42,11 +42,9 @@ const MANAGED_NAMES = [
   'daemon-host-terminals'
 ].join('|')
 
-/** `min` is the fewest places the text must be found in the files that ship, so an upstream move of one stops
- *  the build. Tests are renamed too but never counted: upstream adds and removes thousands at a time, and enough
- *  of them would hide a rename that no longer reaches the app. A `testsOnly` rule has nothing to rename there. */
+/** `min` is the fewest places the text must be found, so an upstream move of one stops the build. */
 export const RULES = [
-  { name: 'own name', files: TEXT, find: /\bMy Orca\b/g, to: product, min: 16 },
+  { name: 'own name', files: TEXT, find: /\bMy Orca\b/g, to: product, min: 3 },
   {
     name: 'product name',
     files: TEXT,
@@ -54,15 +52,15 @@ export const RULES = [
     skip: /^src\/main\/orca-profiles\/managed-policy\//,
     find: /(?<!X-|@|TERM_PROGRAM: '|TERM_PROGRAM: "|"name": ")\bOrca\b(?!\\{0,2}\.app\b| Computer Use| Menu Bar|-Desktop')/g,
     to: product,
-    min: 40000
+    min: 20000
   },
-  { name: 'app id', files: CODE, find: /\bcom\.stablyai\.orca\b/g, to: appId, min: 24 },
+  { name: 'app id', files: CODE, find: /\bcom\.stablyai\.orca\b/g, to: appId, min: 5 },
   {
     name: 'home folder',
     files: CODE,
     find: /(?<![\w)\]}$?.])\.orca(?=-(?:remote|relay|wsl)\b|(?![\w-]))/g,
     to: `.${slug}`,
-    min: 300
+    min: 500
   },
   // Official Orca claims and deletes any hook whose script sits in a folder called agent-hooks.
   {
@@ -70,21 +68,21 @@ export const RULES = [
     files: /^(src|native|tests)\//,
     find: /(?<![\w[-]|(?:main|ipc|api|components|methods|wsl-guest|relay|shared|src|agent-hooks|\.|\.\.)\/)agent-hooks(?![\w\]-])(?!\/(?:installation|server|identity|observations|wsl-relay|transport|first-work|tool-events)\b)/g,
     to: `${slug}-hooks`,
-    min: 75
+    min: 100
   },
   {
     name: 'environment',
     files: CODE,
     find: /\bORCA_(?=AGENT_HOOK_|USER_DATA\b|USER_DATA_PATH\b|PANE_KEY\b)/g,
     to: `${slug.toUpperCase()}_`,
-    min: 560
+    min: 1000
   },
   {
     name: 'managed files',
     files: CODE,
     find: new RegExp(`(?<![\\w-])orca-(?=(?:${MANAGED_NAMES})(?!\\w))`, 'g'),
     to: `${slug}-`,
-    min: 56
+    min: 100
   },
   { name: 'SSH sockets', files: CODE, find: /(?<=\/tmp\/)orca-ssh-/g, to: `${slug}-ssh-`, min: 4 },
   {
@@ -92,7 +90,7 @@ export const RULES = [
     files: /^(src|tests)\//,
     find: /(?<=['"`\s/])orca-status(?=\.json|['"`/\s])/g,
     to: `${slug}-status`,
-    min: 11
+    min: 10
   },
   {
     name: 'status block',
@@ -106,7 +104,7 @@ export const RULES = [
     files: /^src\/main\/(claude|copilot)\//,
     find: /\borca\.json\b|(?<=custom:)orca\b/g,
     to: (match) => match.replace('orca', slug),
-    min: 6
+    min: 5
   },
   {
     name: 'shortcut owner',
@@ -120,7 +118,7 @@ export const RULES = [
     files: /^(src|native|tests)\//,
     find: /\brefs\/orca\//g,
     to: `refs/${slug}/`,
-    min: 5
+    min: 6
   },
   {
     name: 'git ref folder',
@@ -134,7 +132,7 @@ export const RULES = [
     files: CODE,
     find: /(?<=\.local\/share\/|\.cache\/|\.config[}]?\/|Application Support\/|XDG_(?:DATA|CACHE|CONFIG)_HOME[^\s"'`]{0,24}\/)orca(?=[/'"`}\s]|\.$|$)/gm,
     to: slug,
-    min: 23
+    min: 20
   },
   {
     name: 'Linux folders in parts',
@@ -149,22 +147,21 @@ export const RULES = [
     files: CODE,
     find: /(?<=(?:%APPDATA%|Roaming|Programs)(?:\\\\|\\|\/))orca(?=[\\/"'`])/g,
     to: slug,
-    min: 1
+    min: 5
   },
   {
     name: 'folders in tests',
     files: /\.test\.|test-(?:fixtures?|harness|support)\./,
     find: /(?<=(?:'Application Support'|'share'|'Roaming'|'\.config'|'\.cache'|[aA]ppData(?:Path)?|xdg-?\w*'?|'Programs'),\s*)'orca'|(?<=(?:xdg-data|xdg-config|app-?data|Application Support)\/)orca(?=[/'"`])/gi,
     to: (match) => match.replace('orca', slug),
-    testsOnly: true,
-    min: 1
+    min: 10
   },
   {
     name: 'workspaces and projects folders',
     files: /^(src|mobile\/src)\//,
     find: /(?<=[~}/\\]|\/)orca(?=[/\\]+(?:workspaces|projects)\b)/g,
     to: slug,
-    min: 7
+    min: 3
   },
   {
     name: 'workspaces and projects folders in parts',
@@ -179,7 +176,7 @@ export const RULES = [
     find: /\b6768\b/g,
     to: String(port),
     skip: /shard-timings|\.svg$/,
-    min: 10
+    min: 20
   }
 ]
 
@@ -196,7 +193,7 @@ export const EDITS = [
   at('create-project-defaults.ts', `(trimmedHomeDir, 'orca')`, `(trimmedHomeDir, '${slug}')`),
   at('create-project-defaults.ts', `[\\\\/]orca[\\\\/]projects$`, `[\\\\/]${slug}[\\\\/]projects$`),
   at('appimage-extracted-root.ts', `['orca', 'appimage']`, `['${slug}', 'appimage']`),
-  at('onboarding-agent-surface-cohort.test.ts', `join(home, 'orca')`, `join(home, '${slug}')`),
+  at('onboarding-agent-surface-cohort.test.ts', `join(home, 'orca')`, `join(home, '${slug}')`, 3),
   at('orca-root-trace-read.ts', `['orca', `, `['${slug}', `),
   at('windows-update-install-directory.ts', `'orca.exe'`, `'${slug}.exe'`),
   at('native/windows-cli-launcher/src/main.rs', 'base.join("orca")', `base.join("${slug}")`),
@@ -265,6 +262,7 @@ export function getRegisteredLauncherPath(
     }
 `
   ),
+  at('runtime-compatibility.test.ts', `\\\\bin\\\\${product}.exe`, `\\\\bin\\\\Orca.exe`),
   at(
     'config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs',
     `'resources', 'bin', 'orca.exe'`,

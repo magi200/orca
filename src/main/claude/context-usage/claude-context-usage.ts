@@ -11,7 +11,6 @@ import type { AgentJournalItemIdentity } from '../../../shared/agent-session/jou
 import type { ClaudeStreamJsonConnection } from '../claude-stream-json-connection'
 import type { ClaudeJournalTranslator } from '../structured/journal/claude-journal-translator-contract'
 import { baseModelId } from '../../../shared/agent-session/options/model-catalog/model-id-label'
-import { isRecord } from '#shared/validation/record'
 
 export const CLAUDE_CONTEXT_USAGE_TIMEOUT_MS = 5_000
 
@@ -23,6 +22,10 @@ export type ClaudeContextReportListener = (
   target: ClaudeContextReportTarget,
   askedAt: number
 ) => void
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
 
 function count(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null

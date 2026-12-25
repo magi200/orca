@@ -211,16 +211,17 @@ export function resolvePanelEdgePaneColumnSplit({
     return null
   }
 
-  if (
-    isSourcePane &&
-    !canDropTabIntoPaneBody({
-      activeDrag,
-      groupsByWorktree,
-      overGroupId: targetGroupId,
-      worktreeId
-    })
-  ) {
-    return null
+  if (isSourcePane) {
+    if (
+      !canDropTabIntoPaneBody({
+        activeDrag,
+        groupsByWorktree,
+        overGroupId: targetGroupId,
+        worktreeId
+      })
+    ) {
+      return null
+    }
   }
 
   return { groupId: targetGroupId, zone }

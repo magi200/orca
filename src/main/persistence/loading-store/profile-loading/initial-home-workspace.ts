@@ -4,14 +4,17 @@ import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environm
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { defaultProjectsDirectory } from '../../../runtime/repositories/default-create-project-parent'
 import { createLocalProjectRecord } from '../../../workspaces/catalog/local-project-record'
-import { hasErrorCode, isFileMissing } from '../../../../shared/errors/errno-code'
+
+function isErrnoCode(error: unknown, code: string): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === code
+}
 
 async function createDirectory(path: string): Promise<boolean> {
   try {
     await mkdir(path)
     return true
   } catch (error) {
-    if (hasErrorCode(error, 'EEXIST')) {
+    if (isErrnoCode(error, 'EEXIST')) {
       return false
     }
     throw error
@@ -31,7 +34,7 @@ async function hasGitMarker(parent: string): Promise<boolean> {
     await lstat(join(parent, '.git'))
     return true
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (isErrnoCode(error, 'ENOENT')) {
       return false
     }
     throw error
@@ -84,8 +87,8 @@ async function createHomeFolder(): Promise<HomeReservation> {
     await assertUntouched(reservation)
     return reservation
   } catch (error) {
-    console.warn('[startup] Default projects directory unavailable, trying ~/OrcaVIP Home:', error)
-    const reservation: HomeReservation = [await reserveWorkspaceFolder(home, 'OrcaVIP Home')]
+    console.warn('[startup] Default projects directory unavailable, trying ~/Orca Home:', error)
+    const reservation: HomeReservation = [await reserveWorkspaceFolder(home, 'Orca Home')]
     await assertUntouched(reservation)
     return reservation
   }

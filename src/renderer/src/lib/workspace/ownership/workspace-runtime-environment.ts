@@ -1,4 +1,4 @@
-import { useAppStoreFieldsWhen } from '../../../store/use-app-store-keys'
+import { useAppStoreFields } from '../../../store/use-app-store-keys'
 import type { AppState } from '../../../store/types'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { workspaceOwnerHostId, workspaceRowOwnerKeys } from './workspace-row-owner-host'
@@ -14,10 +14,7 @@ export function selectWorkspaceRuntimeEnvironmentId(
 export function useWorkspaceRuntimeEnvironmentId(
   worktreeId: string | null | undefined
 ): string | null {
-  return useAppStoreFieldsWhen(
-    Boolean(worktreeId),
-    workspaceRowOwnerKeys,
-    (state) => selectWorkspaceRuntimeEnvironmentId(state, worktreeId),
-    null
+  return useAppStoreFields(workspaceRowOwnerKeys, (state) =>
+    selectWorkspaceRuntimeEnvironmentId(state, worktreeId)
   )
 }

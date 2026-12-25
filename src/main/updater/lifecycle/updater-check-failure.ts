@@ -1,26 +1,25 @@
 import { isBenignCheckFailure } from '../releases/updater-fallback'
 import { ReleaseFeedPreflightError } from './updater-state'
 import type { CheckFailureSource } from './updater-state'
-import { getCheckFailureKey } from '../releases/prerelease-fallback'
 import { UpdaterReleaseFeed } from '../releases/updater-release-feed'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 
-function isRetryableReleaseFeedPreflightFailure(sourceError: unknown): boolean {
-  return (
-    sourceError instanceof ReleaseFeedPreflightError &&
-    (sourceError.reason === 'release-not-ready' || sourceError.reason === 'manifest-unavailable')
-  )
-}
-
-function isStableReleaseNotReadyFailure(sourceError: unknown): boolean {
-  return (
-    sourceError instanceof ReleaseFeedPreflightError &&
-    sourceError.reason === 'release-not-ready' &&
-    sourceError.releaseChannel === 'default'
-  )
-}
-
 export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
+  protected isRetryableReleaseFeedPreflightFailure(sourceError: unknown): boolean {
+    return (
+      sourceError instanceof ReleaseFeedPreflightError &&
+      (sourceError.reason === 'release-not-ready' || sourceError.reason === 'manifest-unavailable')
+    )
+  }
+
+  protected isStableReleaseNotReadyFailure(sourceError: unknown): boolean {
+    return (
+      sourceError instanceof ReleaseFeedPreflightError &&
+      sourceError.reason === 'release-not-ready' &&
+      sourceError.releaseChannel === 'default'
+    )
+  }
+
   protected async sendCheckFailureStatus(
     message: string,
     userInitiated?: boolean,
@@ -38,8 +37,21 @@ export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
       this.sendSettledCheckStatus({ state: 'error', message, userInitiated })
       return
     }
-    const failureKey = getCheckFailureKey(message, userInitiated)
-    if (this.prereleaseFallback.consumeSuppressedPromise(source, failureKey)) {
+    const failureKey = this.getCheckFailureKey(message, userInitiated)
+    if (
+      source === 'promise' &&
+      this.pendingPrereleaseFallback?.suppressedPrimaryPromiseFailureKey === failureKey
+    ) {
+      this.pendingPrereleaseFallback.suppressedPrimaryPromiseFailureKey = null
+      this.clearPrereleaseFallbackContextIfSettled()
+      return
+    }
+    if (
+      source === 'fallback-promise' &&
+      this.pendingPrereleaseFallback?.suppressedFallbackPromiseFailureKey === failureKey
+    ) {
+      this.pendingPrereleaseFallback.suppressedFallbackPromiseFailureKey = null
+      this.clearPrereleaseFallbackContextIfSettled()
       return
     }
     if (
@@ -58,7 +70,10 @@ export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
     }
 
     const handleFailure = async (): Promise<void> => {
-      if (isBenignCheckFailure(message) || isRetryableReleaseFeedPreflightFailure(sourceError)) {
+      if (
+        isBenignCheckFailure(message) ||
+        this.isRetryableReleaseFeedPreflightFailure(sourceError)
+      ) {
         // Transient feed failures need retries; persisting their timestamp would suppress the next startup check.
         console.warn('[updater] benign check failure:', message)
         this.clearAvailableUpdateContext()
@@ -68,16 +83,16 @@ export abstract class UpdaterCheckFailure extends UpdaterReleaseFeed {
           this.sendSettledCheckStatus({
             state: 'error',
             ...updaterCodedMessage(
-              isStableReleaseNotReadyFailure(sourceError)
+              this.isStableReleaseNotReadyFailure(sourceError)
                 ? 'releaseNotReady'
                 : 'updateServerUnreachable'
             ),
             userInitiated: true
           })
         } else {
-          if (isRetryableReleaseFeedPreflightFailure(sourceError)) {
+          if (this.isRetryableReleaseFeedPreflightFailure(sourceError)) {
             // Keep the campaign pending through transient probe failures so the short retry can surface it.
-            this.nudgeCampaign.deferUntilRetry()
+            this.deferPendingUpdateNudgeUntilRetry()
           }
           this.sendSettledCheckStatus({ state: 'idle' })
         }

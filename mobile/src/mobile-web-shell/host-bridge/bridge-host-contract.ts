@@ -1,4 +1,4 @@
-import type { DesktopBound, HomeChatWriteCheck } from './bridge-host-verdict-hold'
+import type { DesktopBound } from './bridge-host-verdict-hold'
 import type { BridgeAppFrame } from '../bridge/page-lifecycle/bridge-app-resumed'
 import type {
   ConnectorLinkDeepLink,
@@ -136,7 +136,7 @@ export type BridgeHostOptions = {
   // Required for native interception: only a live claim owns Back. Document-ending paths publish false so callers need not infer staleness.
   onPageBackClaim: (claimed: boolean) => void
   // Where a host-area page from an older desktop navigated inside its own document; the native route never moves for those hops.
-  onPageLocation: (href: string, trail?: string[]) => void
+  onPageLocation: (href: string) => void
   // The page's answer to sendAppResumed: whether reloading it onto a newer build now loses nothing.
   onPageSwapSafe?: (safe: boolean, round: number) => void
   /** The page shows a terminal with its key row, or stopped; false also arrives each time a
@@ -151,7 +151,7 @@ export type BridgeHostOptions = {
   /** Active chat composer bar bounds for native interactive keyboard dismissal, or null when inactive/document ends. */
   onChatDismissZone?: (zone: BridgeChatDismissZone | null) => void
   /**
-   * The page applied a one-shot route param and is asking for it to be erased, naming
+   * The page applied a one-shot route param and is asking for it to be erased (ruling 34), naming
    * the value it applied. The holder of that param compares before it clears: a tap that has moved
    * on since leaves a newer value here, and a clear naming the older one is not for it.
    */
@@ -169,10 +169,10 @@ export type BridgeHost = {
   publishStorage: () => void
   /** Re-sends `init` when the verdict opens or closes, so the page reads `connected` and the proven status. */
   publishHostStatus: () => void
-  /** Holds what would write to a Home Chat the host hasn't confirmed; call before the verdict opens. */
-  checkHomeChat: (check: HomeChatWriteCheck) => void
+  /** Fails what waits for the verdict to write to this chat; call before the verdict opens. */
+  refuseHeldWritesTo: (sessionId: string) => void
   receive: (json: string) => void
-  // Hold same-screen param updates even when posting fails; repair from the next ready without delivery tracking. Different pathnames require remount; the page clears consumed params.
+  // Hold same-screen param updates even when posting fails; repair from the next ready without delivery tracking. Different pathnames require remount; the page clears consumed params (rulings 33.1/34).
   publishRoute: (next: BridgeInitRoute) => void
   publishSafeAreaInsets: (next: BridgeSafeAreaInsets) => void
   publishKeyboardInset: (next: number) => void
@@ -196,7 +196,7 @@ export type BridgeHost = {
   /** Tells a page that reads it that the app is leaving the foreground, or is back from the
    *  background (it answers through onPageSwapSafe); nothing for older pages. */
   sendAppFrame: (frame: BridgeAppFrame) => void
-  /** Hands the page one "Open OrcaVIP" connector return link. False for older pages or an undeliverable view. */
+  /** Hands the page one "Open Orca" connector return link. False for older pages or an undeliverable view. */
   sendConnectorReturn: (link: ConnectorLinkDeepLink) => boolean
   // Transfer the session’s Back state on client-driven host rebuild; the mounted page never reclaims it. Ending sessions simply discard it.
   readSessionBack: () => BridgeSessionBack

@@ -1,5 +1,4 @@
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
-import { hostedReviewCreateErrorText } from '../../source-control/hosted-review-create-error-text'
 import { hostedReviewSshConnectionId } from '../../source-control/hosted-review-execution-host'
 import { readHostedReviewTemplate } from '../../source-control/pull-request-template'
 import type {
@@ -32,12 +31,12 @@ function execErrorMessage(error: unknown): string {
   return String(error)
 }
 
-export function classifyCreateMRError(error: unknown): CreateHostedReviewResult {
+function classifyCreateMRError(error: unknown): CreateHostedReviewResult {
   const message = execErrorMessage(error)
   if (message) {
     console.warn('createGitLabMergeRequest failed:', message)
   }
-  const lower = hostedReviewCreateErrorText(message)
+  const lower = message.toLowerCase()
   if (
     lower.includes('not logged') ||
     lower.includes('not authenticated') ||

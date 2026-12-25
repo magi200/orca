@@ -5,7 +5,6 @@ import type {
   WorkspaceSpaceAnalysis,
   WorkspaceSpaceWorktree
 } from '../../../shared/workspace-disk-space/workspace-space-types'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export const WORKSPACE_SPACE_SNAPSHOT_VERSION = 2
 
@@ -25,9 +24,13 @@ function analysisRepoKey(entry: { repoId: string; executionHostId?: ExecutionHos
   return JSON.stringify([entry.executionHostId, entry.repoId])
 }
 
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export function isPersistableWorktreeRow(value: unknown): value is WorkspaceSpaceWorktree {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     typeof value.worktreeId === 'string' &&
     typeof value.repoId === 'string' &&
     (value.executionHostId === undefined || typeof value.executionHostId === 'string') &&
@@ -40,7 +43,7 @@ export function isPersistableWorktreeRow(value: unknown): value is WorkspaceSpac
 
 function isWorkspaceSpaceAnalysis(value: unknown): value is WorkspaceSpaceAnalysis {
   return (
-    isPlainRecord(value) &&
+    isRecord(value) &&
     typeof value.scannedAt === 'number' &&
     typeof value.totalSizeBytes === 'number' &&
     Array.isArray(value.repos) &&
@@ -51,7 +54,7 @@ function isWorkspaceSpaceAnalysis(value: unknown): value is WorkspaceSpaceAnalys
 
 export function parseWorkspaceSpaceSnapshot(parsed: unknown): WorkspaceSpaceAnalysis | null {
   if (
-    !isPlainRecord(parsed) ||
+    !isRecord(parsed) ||
     parsed.version !== WORKSPACE_SPACE_SNAPSHOT_VERSION ||
     !isWorkspaceSpaceAnalysis(parsed.analysis)
   ) {

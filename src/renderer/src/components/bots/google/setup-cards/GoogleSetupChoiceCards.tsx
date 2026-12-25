@@ -19,7 +19,6 @@ import {
   googleSetupChoiceChangeable,
   googleSetupChoiceLocked
 } from '../../../../../../shared/google/google-setup-card-view'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { importGoogleApp } from '../google-connect-client'
 import { GoogleServicePicker } from '../GoogleServicePicker'
 import { useGoogleClientFile } from '../use-google-client-file'
@@ -55,7 +54,7 @@ function useAnswer(bot: BotRef, card: GoogleSetupCard, run: GoogleSetupRun) {
       await answerGoogleSetup(bot, card, values, run)
       setReopened(false)
     } catch (error) {
-      toast.error(errorMessage(error))
+      toast.error(error instanceof Error ? error.message : String(error))
     } finally {
       setBusy(false)
     }

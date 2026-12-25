@@ -32,3 +32,7 @@ export function advanceRuntimeEnvironmentTransportGeneration(environmentId: stri
     listener(environmentId)
   }
 }
+
+export function _getRuntimeEnvironmentTransportGenerationCacheSize(): number {
+  return generationByEnvironment.size
+}

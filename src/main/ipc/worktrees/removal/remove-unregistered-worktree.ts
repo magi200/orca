@@ -38,7 +38,7 @@ import {
   removeDeletedCheckoutMetadataAndTransientState,
   stopPtysForDestructiveWorktreeRemoval
 } from './worktree-removal-ownership'
-import { isAlreadyRemovedWorktreePath } from '../../../workspaces/removal/worktree-removal-filesystem'
+import { isAlreadyRemovedWorktreePath } from './worktree-removal-filesystem'
 import { hasEffectiveArchiveScriptAsync } from '../../../workspace-hooks/archive-hook-config-lookup'
 
 export async function removeUnregisteredWorktree(
@@ -59,12 +59,13 @@ export async function removeUnregisteredWorktree(
     !args.requireMissingCheckout &&
     canCleanupUnregisteredOrcaWorktreeDirectory({
       meta: removedMeta
-    }) &&
-    !isDangerousWorktreeRemovalPath(worktreePath, repo.path, removalHome)
+    })
   ) {
-    orphanGuard = await proveOrphanedCheckoutGuard(worktreePath, localWorktreeGitOptions, () =>
-      provesLocalOrphanedWorktree(worktreePath, repo.path, localWorktreeGitOptions, removalHome)
-    )
+    if (!isDangerousWorktreeRemovalPath(worktreePath, repo.path, removalHome)) {
+      orphanGuard = await proveOrphanedCheckoutGuard(worktreePath, localWorktreeGitOptions, () =>
+        provesLocalOrphanedWorktree(worktreePath, repo.path, localWorktreeGitOptions, removalHome)
+      )
+    }
   }
   const canCleanOrphanedDirectory = orphanGuard !== null
   const native = usesNativeWindowsRemoval(worktreePath, localWorktreeGitOptions)
@@ -150,7 +151,7 @@ export async function removeUnregisteredWorktree(
         return { replacementCheckoutAtPath: true }
       }
     }
-    // Persisted metadata proves an already-missing path was OrcaVIP-owned; cleanup needs no force.
+    // Persisted metadata proves an already-missing path was Orca-owned; cleanup needs no force.
     await cleanupStoredWorktreeCompanions(store, args.worktreeId, worktreePath, {
       discardSubmoduleWork: args.allowUnverifiedPtyStop,
       force: args.force,

@@ -5,10 +5,7 @@ import {
 } from '../../../../shared/agent-launch/catalog/pi-agent-kind'
 import { readSessionShellStartupEnvVar } from '../../../pty/shell-startup/shell-startup-env'
 import { getAgentLaunchExecutableName } from '../../../../shared/agent-launch/startup/agent-command-line-intent'
-import {
-  AGENT_HOOK_RUNTIME_ENV_KEYS,
-  ORCA_AGENT_SESSION_CALLER_ENV_KEYS
-} from '../../../pty/host-env/spawn-env-keys'
+import { AGENT_HOOK_RUNTIME_ENV_KEYS, ORCA_AGENT_SESSION_CALLER_ENV_KEYS } from './spawn-env-keys'
 import {
   ORCA_HOST_CREDENTIAL_ENV_KEYS,
   PARENT_AGENT_SESSION_STAMP_ENV_KEYS
@@ -193,7 +190,7 @@ export function resolveOpenCodeSourceConfigDir(
     return sourceDir
   }
 
-  // Matching public/private paths identify OrcaVIP-owned state, not user config to mirror into child Orcas.
+  // Matching public/private paths identify Orca-owned state, not user config to mirror into child Orcas.
   if (configDir && orcaConfigDir && configDir === orcaConfigDir) {
     return undefined
   }

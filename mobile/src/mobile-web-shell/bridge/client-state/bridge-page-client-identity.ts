@@ -1,5 +1,3 @@
-import { isPlainRecord } from '../../../../../src/shared/validation/plain-record'
-
 // Swap the page placeholder for the socket’s authenticated identity; terminal.send rejects query replies naming a different client.id.
 
 // Keep the placeholder stable so resent messages fingerprint the same caller.
@@ -17,8 +15,12 @@ export class BridgePageClientIdentityUnavailableError extends Error {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function claimsPageIdentity(value: unknown): boolean {
-  return isPlainRecord(value) && value.id === BRIDGE_PAGE_CLIENT_ID
+  return isRecord(value) && value.id === BRIDGE_PAGE_CLIENT_ID
 }
 
 // Preserve the original object/absent params when no placeholder is present for exact replay. Missing device identity throws on both request/subscription paths.
@@ -26,7 +28,7 @@ export function substituteBridgePageClientIdentity(
   params: unknown,
   clientIdentity: string | null
 ): unknown {
-  if (!isPlainRecord(params)) {
+  if (!isRecord(params)) {
     return params
   }
   const claimed = IDENTITY_FIELDS.filter((field) => claimsPageIdentity(params[field]))
@@ -39,7 +41,7 @@ export function substituteBridgePageClientIdentity(
   const next = { ...params }
   for (const field of claimed) {
     const held = params[field]
-    next[field] = isPlainRecord(held) ? { ...held, id: clientIdentity } : held
+    next[field] = isRecord(held) ? { ...held, id: clientIdentity } : held
   }
   return next
 }

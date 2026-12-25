@@ -1,8 +1,5 @@
 import { useEffect } from 'react'
-import type {
-  EmulatorPaneSession,
-  SimulatorDeviceRow
-} from '@/lib/simulator/runtime/emulator-pane-types'
+import type { EmulatorPaneSession, SimulatorDeviceRow } from './emulator-pane-types'
 
 /** The pane's own Shut down, or main's word that a CLI shutdown or kill ended the session. */
 export const EMULATOR_SESSION_ENDED_EVENT = 'orca:emulator-session-ended'

@@ -23,7 +23,7 @@ import { TerminalPaneLazyOverlays } from './TerminalPaneLazyOverlays'
 import type { TerminalPaneController } from './use-terminal-pane-controller'
 // oxfmt-ignore
 import { canCloseTerminalPane, terminalPaneCloseLabel } from '../layout/close/terminal-pane-close-affordance'
-import { useAppStoreFieldsWhen, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
@@ -82,6 +82,7 @@ export function TerminalPaneSurface({
     managedPanes,
     managerRef,
     menuAgentIds,
+    menuPaneHasCustomTitle,
     openQuickCommandEditor,
     paneCount,
     paneTitleBackground,
@@ -111,18 +112,15 @@ export function TerminalPaneSurface({
     titleUsesLightSurface,
     visibleQuickCommandHosts,
     visibleLaunchRefusal,
-    visibleTerminalError,
     worktreeId
   } = controller
   // Why: an SSH, runtime, or not-yet-known host must not be described with this client's OS/shell.
-  const paneOnClient = useAppStoreFieldsWhen(
-    Boolean(visibleTerminalError),
+  const paneOnClient = useAppStoreFields(
     workspaceOwnerKeys,
-    (state) => getKnownExecutionHostIdForWorktree(state, worktreeId) === LOCAL_EXECUTION_HOST_ID,
-    false
+    (state) => getKnownExecutionHostIdForWorktree(state, worktreeId) === LOCAL_EXECUTION_HOST_ID
   )
   const errorReplacedByStartCard = useWslHostStartCardReplacesPaneError(
-    visibleTerminalError ? worktreeId : null,
+    worktreeId,
     activePaneRuntimeEnvironmentId
   )
   const hasPaneHeader = showsPaneHeaders({ showSplitButton })
@@ -294,6 +292,9 @@ export function TerminalPaneSurface({
                 : openQuickCommandEditor({ type: 'global' }, hostId)
             }
             onToggleExpand={contextMenu.onToggleExpand}
+            onSetTitle={contextMenu.onSetTitle}
+            onClearPaneTitle={contextMenu.onClearPaneTitle}
+            canClearPaneTitle={menuPaneHasCustomTitle}
             onCopyTerminalId={() => void contextMenu.onCopyTerminalId()}
             onCopyPaneId={contextMenu.onCopyPaneId}
             {...terminalPaneMenuAgentIdProps(contextMenu, menuAgentIds)}

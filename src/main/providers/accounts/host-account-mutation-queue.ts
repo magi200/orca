@@ -51,11 +51,7 @@ export function hostSelectionId(
         null)
 }
 
-/** Settles once usage-limited agents were offered the picked account; undefined when none are. */
-type Picked = (
-  provider: OrderedAccountProvider | 'antigravity',
-  accountId: string | null
-) => Promise<unknown> | undefined
+type Picked = (provider: OrderedAccountProvider | 'antigravity', accountId: string | null) => void
 export const manualHostSelections = new WeakMap<object, Picked>()
 
 const KEY = 'accounts'
@@ -96,7 +92,7 @@ export class HostAccountMutationQueue {
             ...this.pickedAccountMarkCleared(settings, picked)
           })
           if (committed && kind === 'select') {
-            void manualHostSelections.get(this.store)?.(this.provider, picked)
+            manualHostSelections.get(this.store)?.(this.provider, picked)
           }
         }
       }

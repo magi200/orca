@@ -29,7 +29,7 @@ import {
   getWslHostServerFilesMissingLabel,
   getWslHostsPausedLabel,
   getWslHostsTurnedOffLabel
-} from '@/runtime/hosts/wsl/wsl-host-row-status'
+} from '../../../sidebar/host-admission/wsl/wsl-host-row-status'
 import { Button } from '../../../ui/button'
 import { WslMoveUnfinishedNotice } from '../../../wsl-move/WslMoveUnfinishedNotice'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
@@ -37,7 +37,7 @@ import { WslHostRow } from './WslHostRow'
 import { useWslHostConnectOnLaunch } from './use-wsl-host-connect-on-launch'
 import { WslHostsEnabledSetting } from './WslHostsEnabledSetting'
 
-/** Settings → OrcaVIP servers: the WSL hosts switch and the distros added as hosts (Windows). */
+/** Settings → Orca servers: the WSL hosts switch and the distros added as hosts (Windows). */
 export function WslHostsSection({
   onChanged
 }: {
@@ -111,7 +111,7 @@ export function WslHostsSection({
                 ? getWslHostsPausedLabel(t)
                 : t(
                     'auto.components.settings.wslHosts.description',
-                    'Each distro runs its own OrcaVIP server. Click Start, open a terminal or connect here to start a stopped distro.'
+                    'Each distro runs its own Orca server. Click Start, open a terminal or connect here to start a stopped distro.'
                   ))}
           </p>
         </div>

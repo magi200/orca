@@ -15,6 +15,8 @@ import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { wslBridgeOffline } from './wsl-bridge-offline'
 
 export const WSL_HOSTS_DISABLED_MESSAGE = WSL_HOST_ADD_REFUSAL_COPY.turnedOff
+export const WSL_HOST_SERVER_FILES_MISSING_MESSAGE = WSL_HOST_ADD_REFUSAL_COPY.serverFilesMissing
+
 type WslHostAddRefusal = Extract<WslHostAddResult, { ok: false }>
 
 /** A refusal whose English `message` and translation code come from one table. */
@@ -30,7 +32,7 @@ export function wslHostAddRefusal(
 export const WSL_HOST_REMOVING_MESSAGE = 'This WSL host is being removed.'
 
 export function wslHostNotConnectedMessage(distro: string): string {
-  return `The WSL host ${distro} isn’t connected. If it’s stopped, click Start; otherwise open one of its projects or connect it in Settings → Remote OrcaVIP Servers.`
+  return `The WSL host ${distro} isn’t connected. If it’s stopped, click Start; otherwise open one of its projects or connect it in Settings → Remote Orca Servers.`
 }
 
 /** Shown on a relayed client once a stop is confirmed: only the desktop starts a distro. */
@@ -64,15 +66,15 @@ export function wslHostUnavailableForPhoneMessage(
 }
 
 export function wslHostRemovalPendingMessage(distro: string): string {
-  return `OrcaVIP didn’t finish removing the WSL host ${distro}. Remove it again in Settings → Remote OrcaVIP Servers, or connect it to keep it.`
+  return `Orca didn’t finish removing the WSL host ${distro}. Remove it again in Settings → Remote Orca Servers, or connect it to keep it.`
 }
 
 /**
  * Why a saved host can't run now. The WSL hosts setting governs new work only (Stage 1): with it
  * off, saved hosts keep serving their projects, as in serve-only. Once the bridge is offline,
- * off means off: every connect is refused, the user's own Connect included.
+ * off means off (decisions 1 and 4): every connect is refused, the user's own Connect included.
  */
-/** With the bridge offline, the switch off refuses every connect and runtime call. */
+/** With the bridge offline, the switch off refuses every connect and runtime call (decision 4). */
 export function wslHostSwitchedOffRefusal(gate: {
   isEnabled: () => boolean
 }): WslHostAddRefusal | null {
@@ -87,7 +89,7 @@ export function wslHostRunRefusal(gate: {
   if (switchedOff) {
     return switchedOff
   }
-  // Reject missing packaged templates before the deploy emits an opaque deep failure.
+  // Reject missing packaged templates before C4 deploy emits an opaque deep failure.
   return gate.hasServerFiles()
     ? null
     : wslHostAddRefusal('server-files-missing', 'serverFilesMissing')
@@ -114,10 +116,6 @@ export function admitWslHostDistro(args: {
 }): { distro: WslHostDistroCandidate } | WslHostAddRefusal {
   const distro = args.candidates.find((candidate) => sameWslDistro(candidate.name, args.requested))
   if (!distro) {
-    // An unreadable registry lists nothing; "not installed" would send the user to reinstall a working distro.
-    if (args.candidates.length === 0) {
-      return wslHostAddRefusal('failed', 'distroListUnavailable')
-    }
     return wslHostAddRefusal('failed', 'notRegistered', { distro: args.requested })
   }
   if (distro.version === 1) {

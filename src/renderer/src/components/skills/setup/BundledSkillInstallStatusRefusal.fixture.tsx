@@ -5,7 +5,7 @@ import type {
   BundledSkillOpOutcome
 } from '../../../../../shared/skills/bundled/bundled-skill-plan'
 import { summarizeBundledSkillOutcomes } from '../../../../../shared/skills/bundled/bundled-skill-summary'
-import type { SkillBackupHost } from '@/lib/skills/presentation/skill-backup-location'
+import type { SkillBackupHost } from '../freshness/skill-backup-location'
 import { BundledSkillInstallStatus } from './BundledSkillInstallStatus'
 
 const SKILLS = '/Users/sam/.agents/skills'
@@ -166,7 +166,7 @@ function AfterRefresh(): React.JSX.Element {
           })
         ],
         [],
-        { retry: () => {}, message: "Needs attention · This copy differs from OrcaVIP's" }
+        { retry: () => {}, message: "Needs attention · This copy differs from Orca's" }
       )}
     </div>
   )

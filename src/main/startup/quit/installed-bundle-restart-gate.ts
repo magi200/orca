@@ -1,5 +1,3 @@
-import { createListenerSet } from '../../../shared/collections/listener-set'
-
 export type InstalledBundleRestartGateDeps = {
   isInstalledBundleReplaced: () => Promise<boolean>
   isQuitting: () => boolean
@@ -31,14 +29,16 @@ export function createInstalledBundleRestartGate(
   let quitting = false
   // Only a confirmed replacement holds back reloads; a slow or negative check must not strand the window.
   let reloadSuppressed = false
-  const releaseListeners = createListenerSet()
+  const releaseListeners = new Set<() => void>()
 
   const releaseReloadHold = (): void => {
     if (!reloadSuppressed) {
       return
     }
     reloadSuppressed = false
-    releaseListeners.notify()
+    for (const listener of releaseListeners) {
+      listener()
+    }
   }
 
   const requestRestart = async (): Promise<void> => {
@@ -92,7 +92,10 @@ export function createInstalledBundleRestartGate(
       quitting = false
       releaseReloadHold()
     },
-    onReloadHoldReleased: releaseListeners.subscribe,
+    onReloadHoldReleased: (listener) => {
+      releaseListeners.add(listener)
+      return () => releaseListeners.delete(listener)
+    },
     isReloadSuppressed: () => reloadSuppressed
   }
 }

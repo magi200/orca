@@ -10,7 +10,6 @@ import {
   Sparkles
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { SpinnerFrame } from '@/components/ui/LoadingSpinner'
 import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
 import type { ConflictReview } from './conflict-summary'
 import {
@@ -174,9 +173,12 @@ export function PRTriageStrip({
     return (
       <div className="border-b border-border px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
-          <SpinnerFrame>
-            <LoaderCircle className={cn('block size-3.5 shrink-0', CHECK_COLOR.pending)} />
-          </SpinnerFrame>
+          <LoaderCircle
+            className={cn(
+              'size-3.5 shrink-0 animate-spin motion-reduce:animate-none',
+              CHECK_COLOR.pending
+            )}
+          />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[11px] font-medium text-foreground">
               {t(
@@ -188,7 +190,7 @@ export function PRTriageStrip({
             <div className="truncate text-[10px] text-muted-foreground">
               {t(
                 'auto.components.right.sidebar.checks.panel.content.5856874b59',
-                'OrcaVIP will refresh checks while this panel stays open.'
+                'Orca will refresh checks while this panel stays open.'
               )}
             </div>
           </div>

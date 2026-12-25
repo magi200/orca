@@ -2,7 +2,7 @@
  * Reads whose own params already say nobody asked for them: a background admission tier (git
  * status safety ticks, interval branch compares, unselected review reads) or a timer's
  * stale-while-revalidate read the user did not refresh (PR and checks polls). They are no use of an
- * idle WSL host and never wake one OrcaVIP stopped idle (#46567).
+ * idle WSL host and never wake one Orca stopped idle (#46567).
  */
 export function isBackgroundRuntimeRead(params: unknown): boolean {
   if (typeof params !== 'object' || params === null) {
@@ -28,7 +28,7 @@ export function isBackgroundRuntimeCall(tagged: boolean | undefined, params: unk
 // keep the host from ever idling. For this long after, a catch-up read of that host with no gesture
 // on it is background; a person's own read, and any write, stays use. The window is a heuristic: long
 // enough for the burst, short enough that a person's next read soon counts again. The host is awake
-// (it admitted the stream), so a background read never needs to wake it.
+// (it admitted the stream), so a background read never needs to wake it (E9).
 export const RELAYED_CATCH_UP_READ_MS = 15_000
 const catchUpUntil = new Map<string, number>()
 

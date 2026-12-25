@@ -211,11 +211,7 @@ function buildEntryWithSuccess(
     if (source !== 'discovery' || success.models.length === 0) {
       return null
     }
-    // A signed-out probe misses the models an account or its endpoint adds.
-    if (
-      (success.complete !== true || success.unavailable) &&
-      previous?.discovered?.complete === true
-    ) {
+    if (success.complete !== true && previous?.discovered?.complete === true) {
       return previous
     }
     const choice = configuredCatalogChoice(

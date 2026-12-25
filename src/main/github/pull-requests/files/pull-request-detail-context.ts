@@ -76,8 +76,6 @@ const filesSchema = lazyZodSchema(() =>
         z
           .object({
             path: z.string(),
-            additions: z.number().catch(0),
-            deletions: z.number().catch(0),
             viewerViewedState: z.enum(['VIEWED', 'UNVIEWED', 'DISMISSED']).nullable()
           })
           .nullable()
@@ -89,7 +87,6 @@ const filesSchema = lazyZodSchema(() =>
 export type PRFileViewedStatesResult = {
   pullRequestId: string
   viewedStates: Map<string, GitHubPRFileViewedState>
-  lineCounts: Map<string, { additions: number; deletions: number }>
 }
 type PRDetailContext = {
   participants: GitHubAssignableUser[]
@@ -135,7 +132,6 @@ async function readPRDetailContext(
   }
   const result: Partial<PRDetailContext> = {}
   const viewedStates = new Map<string, GitHubPRFileViewedState>()
-  const lineCounts: PRFileViewedStatesResult['lineCounts'] = new Map()
   let after: string | null = null
   let reviewCursor: string | undefined
   try {
@@ -227,16 +223,13 @@ async function readPRDetailContext(
         break
       }
       for (const file of files.data.files.nodes) {
-        if (file?.path) {
-          lineCounts.set(file.path, { additions: file.additions, deletions: file.deletions })
-        }
         if (file?.path && file.viewerViewedState) {
           viewedStates.set(file.path, file.viewerViewedState)
         }
       }
       const page = files.data.files.pageInfo
       if (!page.hasNextPage || pageIndex === 2) {
-        result.viewedStates = { pullRequestId: files.data.id, viewedStates, lineCounts }
+        result.viewedStates = { pullRequestId: files.data.id, viewedStates }
         if (reviewCursor) {
           after = null
           continue

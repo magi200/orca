@@ -1,5 +1,5 @@
 // A server page's Agents: a switch per installed agent. Grok, Cursor, Droid and Antigravity only read
-// their own MCP file, so OrcaVIP asks once before it keeps servers there.
+// their own MCP file, so Orca asks once before it keeps servers there.
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,7 @@ import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirm
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import { botToolErrorMessage } from '@/components/bots/tools/bot-tools-client'
+import { botToolErrorMessage } from '@/components/bots/bot-tools-client'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { McpAgentFiles, McpFileAgent } from '../../../../../shared/mcp-servers/mcp-servers'
@@ -98,7 +98,7 @@ export function McpServerAgentsGroup({
   const isOn = (agent: string): boolean => !server.agentsOff.includes(agent)
   const allOn = agents.every(isOn)
 
-  /** Lets OrcaVIP keep servers in the agent's own file first, when it never has. */
+  /** Lets Orca keep servers in the agent's own file first, when it never has. */
   const consented = async (agent: string): Promise<boolean> => {
     if (!isMcpFileAgent(agent) || agentFiles[agent]) {
       return true
@@ -108,12 +108,12 @@ export function McpServerAgentsGroup({
     const ok = await askFileConsent(
       () =>
         confirm({
-          title: t('settings.mcpServers.fileAgent.title', 'Let OrcaVIP edit {{agent}}’s MCP file?', {
+          title: t('settings.mcpServers.fileAgent.title', 'Let Orca edit {{agent}}’s MCP file?', {
             agent: label
           }),
           description: t(
             'settings.mcpServers.fileAgent.line',
-            'OrcaVIP manages its servers in {{agent}}’s settings ({{file}}) and leaves your entries intact.',
+            'Orca manages its servers in {{agent}}’s settings ({{file}}) and leaves your entries intact.',
             { agent: label, file: AGENT_FILES[agent] }
           ),
           confirmLabel: t('settings.mcpServers.fileAgent.allow', 'Allow'),
@@ -186,7 +186,7 @@ export function McpServerAgentsGroup({
             !problemText && isOn(agent) && isMcpFileAgent(agent) && !agentFiles[agent]
               ? t(
                   'settings.mcpServers.fileAgent.terminalsWait',
-                  'Not in {{agent}} terminals until OrcaVIP can edit its MCP file',
+                  'Not in {{agent}} terminals until Orca can edit its MCP file',
                   { agent: label }
                 )
               : null

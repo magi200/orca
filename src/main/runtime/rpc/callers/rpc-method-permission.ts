@@ -5,11 +5,11 @@ export type RpcMethodPermission =
   /** Projects, worktrees, terminals, files, git, browser, orchestration and integrations; equals
    *  running commands as this host's user. */
   | 'workspace'
-  /** Drives this machine's own desktop: clicks, keys and app state outside OrcaVIP. */
+  /** Drives this machine's own desktop: clicks, keys and app state outside Orca. */
   | 'desktop-control'
   /** Adds, removes or switches agent and integration accounts and their credentials. */
   | 'accounts-admin'
-  /** Changes OrcaVIP settings. */
+  /** Changes Orca settings. */
   | 'settings-write'
   /** Installs, publishes or removes agent skills. */
   | 'skills-admin'
@@ -25,3 +25,14 @@ export const RUNTIME_DEVICE_GRANTS = [
   'desktop-control'
 ] as const satisfies readonly RpcMethodPermission[]
 export type RuntimeDeviceGrant = (typeof RUNTIME_DEVICE_GRANTS)[number]
+
+export const RPC_METHOD_PERMISSIONS: readonly RpcMethodPermission[] = [
+  'workspace',
+  'desktop-control',
+  'accounts-admin',
+  'settings-write',
+  'skills-admin',
+  'pairing-admin',
+  'host-admin',
+  'device-self'
+]

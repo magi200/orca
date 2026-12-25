@@ -101,9 +101,7 @@ export function renderMobileTasksSearchControl(
         }
         const nextQuery =
           provider === 'github' ? scopeGitHubTaskSearch(query, githubKind) : query.trim()
-        if (provider !== 'github') {
-          setQuery(nextQuery)
-        }
+        setQuery(nextQuery)
         setAppliedQuery(nextQuery)
         if (provider === 'linear') {
           persistTaskResumeState({ linearQuery: nextQuery.trim() })

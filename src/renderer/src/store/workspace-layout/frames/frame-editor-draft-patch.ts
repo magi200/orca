@@ -1,4 +1,4 @@
-// Hydrate editor drafts and disk signatures carried on layout frames, clearing dropped workspaces and adopting late main updates without clobbering local typing (REVIEW-55988).
+// Hydrate editor drafts and disk signatures carried on layout frames, clearing dropped workspaces and adopting late main updates without clobbering local typing (REVIEW-55988 H1-H4).
 
 import type { EditorDraft } from '../../../../../shared/workspace-layout/persistence/workspace-layout-beside'
 import { writeEditorBuffer } from '../../slices/editor/buffers/editor-buffer-record'
@@ -16,7 +16,6 @@ export type FrameEditorDraftStoreState = Pick<AppState, 'openFiles'> &
       | 'editorBufferIdOf'
       | 'editorBufferViews'
       | 'frameEditorDraftsByFileId'
-      | 'strandedEditorDrafts'
     >
   >
 
@@ -171,11 +170,12 @@ export function buildLayoutFrameEditorDraftPatch(params: {
       const nextBaseline = frameDraftBaselineOf(builtFile, built.editorDrafts)
       const prevBaseline = baselines?.[file.id]
       const localBaseline = localDraftBaselineOf(file, editorDrafts)
-      // No baseline yet: opened here while another window held the file and its draft.
-      const untouchedHere = prevBaseline
-        ? !prevBaseline.locallyEdited && sameDraftBaseline(localBaseline, prevBaseline.draft)
-        : !file.isDirty && editorDrafts[file.id] === undefined
-      if (untouchedHere && !sameDraftBaseline(nextBaseline, prevBaseline?.draft ?? null)) {
+      if (
+        prevBaseline !== undefined &&
+        !prevBaseline.locallyEdited &&
+        sameDraftBaseline(localBaseline, prevBaseline.draft) &&
+        !sameDraftBaseline(nextBaseline, prevBaseline.draft)
+      ) {
         const bufferPatch = {
           isDirty: nextBaseline !== null,
           lastKnownDiskSignature: nextBaseline?.lastKnownDiskSignature

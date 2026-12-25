@@ -8,7 +8,6 @@ import type { AgentSessionAccountKind } from '../../../../../shared/agent-sessio
 import { sayAgentSessionFailureTranslated } from '../messages/notices/agent-session-failure-words-text'
 import {
   isNativeChatFailureRowResolved,
-  NativeChatHostSetupContext,
   useNativeChatHostSetupView
 } from './native-chat-host-setup'
 import {
@@ -17,7 +16,6 @@ import {
   type NativeChatSignInButton,
   type NativeChatSignInNoticeView
 } from './native-chat-sign-in-notice'
-import { useNativeChatFailedTurnSetup } from './use-native-chat-failed-turn-setup'
 
 const TEXT = 'min-w-0 flex-1 select-text py-px leading-5 [overflow-wrap:anywhere]'
 
@@ -51,10 +49,9 @@ export function NativeChatSignInRow({
           surface === 'composer' ? 'text-foreground' : 'text-chat-foreground-faint'
         )}
       >
-        {view.steps ??
-          (view.signedIn
-            ? t('components.native-chat.signInNotice.signedIn', 'Signed in. Send again.')
-            : sentence)}
+        {view.signedIn
+          ? t('components.native-chat.signInNotice.signedIn', 'Signed in. Send again.')
+          : (view.steps ?? sentence)}
       </p>
       {view.button && !view.signedIn ? <SignInButton button={view.button} /> : null}
     </div>
@@ -105,27 +102,15 @@ export function NativeChatTranscriptSignInNotice({
   className?: string
 }): React.ReactNode {
   const t = useTranslate()
-  const chatSetup = useNativeChatHostSetupView()
+  const setup = useNativeChatHostSetupView()
   const agent = agentName ?? sayAgentSessionFailureTranslated('theAgent')
   // A resolved failure is history, and the composer's Sign in already fixes a current one.
-  const settled = chatSetup?.signInInComposer || isNativeChatFailureRowResolved(chatSetup, rowId)
-  const setup = useNativeChatFailedTurnSetup(chatSetup, {
-    rowId,
-    account,
-    settled,
-    sent
-  })
-  const plain = settled || setup === undefined
+  const plain = setup?.signInInComposer || isNativeChatFailureRowResolved(setup, rowId)
   const view = plain
     ? null
     : nativeChatSignInNoticeView({ kind: 'notSignedIn', agent, account, setup }, t)
   if (!plain && !view) {
-    // Its button reads the setup from context, so it too acts on this row's account.
-    return (
-      <NativeChatHostSetupContext value={setup ?? null}>
-        {fallback(false)}
-      </NativeChatHostSetupContext>
-    )
+    return fallback(false)
   }
   return (
     <div className={cn('min-w-0 space-y-2', className)}>

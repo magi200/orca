@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { basename, join, posix } from 'node:path'
 import { decode, encode } from '@jridgewell/sourcemap-codec'
-import { build } from './rolldown-esbuild-adapter.mjs'
+import * as esbuild from 'esbuild'
 
 // Beside out/mobile-web, never in it: the phone downloads every file in that tree.
 export const MOBILE_WEB_SOURCE_MAP_DIR_NAME = 'mobile-web-sourcemaps'
@@ -10,16 +10,9 @@ export const MOBILE_WEB_SOURCE_MAP_INDEX = 'index.json'
 const isMap = (path) => path.endsWith('.map')
 
 /** Builds with maps and takes them out of the result, so the rest of the build sees the outputs it always has. */
-export async function buildWithSourceMaps(options, chunks) {
+export async function buildWithSourceMaps(options) {
   // External: the scripts carry no comment and keep their bytes.
-  const result = await build(
-    {
-      ...options,
-      sourcemap: 'external',
-      sourcesContent: false
-    },
-    chunks
-  )
+  const result = await esbuild.build({ ...options, sourcemap: 'external', sourcesContent: false })
   const sourceMaps = new Map(
     result.outputFiles
       .filter((file) => isMap(file.path))
@@ -66,7 +59,7 @@ function repoSourcePath(source, { sourceRoot, projectDir }) {
   return namespaced ? `${namespaced[1]}:${relative}` : relative
 }
 
-/** A map for the shipped bytes: the bundler wrote it for the script before its banner went and its imports were renamed. */
+/** A map for the shipped bytes: esbuild wrote it for the script before its banner went and its imports were renamed. */
 function mapForShippedScript(mapText, { file, droppedLines, edits, ...paths }) {
   const map = JSON.parse(mapText)
   const lines = decode(map.mappings).slice(droppedLines)
@@ -92,7 +85,7 @@ function mapForShippedScript(mapText, { file, droppedLines, edits, ...paths }) {
   })
 }
 
-// The bundler mapped each script as it emitted it; shipping drops some banners and renames every import.
+// esbuild mapped each script as it emitted it; shipping drops some banners and renames every import.
 /** The maps, or none with a warning: they are published for crash reports, and the page ships without them. */
 export function shippedSourceMapsOrNone(...args) {
   try {
@@ -134,7 +127,7 @@ function shippedSourceMaps(result, outputFiles, renamed, projectDir) {
               .filter((name) => renamed.has(name))
               .map((from) => ({ from, to: renamed.get(from).name }))
           ),
-          // The bundler writes sources relative to its outdir, mobile/dist.
+          // esbuild writes sources relative to its outdir, mobile/dist.
           sourceRoot: 'mobile/dist',
           projectDir
         })

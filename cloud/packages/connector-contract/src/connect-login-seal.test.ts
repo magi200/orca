@@ -27,4 +27,8 @@ describe('connect login seal', () => {
     expect(openConnectLogin(key, sealed.toString('base64url'))).toBeNull()
     expect(openConnectLogin(key, 'short')).toBeNull()
   })
+
+  it('refuses to seal to anything but an X25519 key', () => {
+    expect(() => sealConnectLogin('not-a-key', login)).toThrow()
+  })
 })

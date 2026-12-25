@@ -11,7 +11,6 @@ import {
 } from '../sessions/session-handover-state'
 import { Session } from '../sessions/session'
 import type { TerminalHostHandoverAccess } from './terminal-host-handover'
-import { isRecord } from '#shared/validation/record'
 
 const READ_CHUNK_BYTES = 64 * 1024
 
@@ -61,6 +60,10 @@ export function isHandoverBundleHeader(value: unknown): value is TerminalHostHan
     value.version === 2 ||
     (value.version === 1 && 'sessions' in value && Array.isArray(value.sessions))
   )
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 export function isValidHandoverRecord(value: unknown): value is HandoverSessionRecord {

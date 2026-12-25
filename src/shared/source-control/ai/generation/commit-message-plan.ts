@@ -135,12 +135,7 @@ export function planCommitMessageGeneration(
         ...textGenerationFailure('planModelWithoutThinking', { model: model.label })
       }
     }
-    // Levels guessed from an unlisted model's ID cannot rule out one the CLI itself reported.
-    if (
-      spec.models.includes(model) &&
-      model.thinkingLevels &&
-      !model.thinkingLevels.some((l) => l.id === input.thinkingLevel)
-    ) {
+    if (model.thinkingLevels && !model.thinkingLevels.some((l) => l.id === input.thinkingLevel)) {
       return {
         ok: false,
         ...textGenerationFailure('planThinkingLevelInvalid', {

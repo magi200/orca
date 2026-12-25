@@ -15,12 +15,11 @@ import {
   type PersonWorkspaceKey
 } from '../../../../shared/workspace/identity/person-workspace-key'
 import { toRuntimeWorktreeSelector } from '../rpc/targets/runtime-worktree-selector'
-import { createListenerSet } from '../../../../shared/collections/listener-set'
 
 const seenByKey = new Map<PersonWorkspaceKey, ReadonlySet<string>>()
 const freshKeys = new Set<PersonWorkspaceKey>()
 const changedAtByKey = new Map<PersonWorkspaceKey, number>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
 
 export type TeammateTabChanges = {
@@ -35,7 +34,9 @@ let published: TeammateTabChanges = { fresh: new Set(), changedAt: new Map() }
 
 function publish(): void {
   published = { fresh: new Set(freshKeys), changedAt: new Map(changedAtByKey) }
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 function isViewed(key: PersonWorkspaceKey): boolean {
@@ -151,5 +152,11 @@ export function useTeammateTabChanges(
       }
     }
   }, [joined, host])
-  return useSyncExternalStore(listeners.subscribe, () => published)
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => published
+  )
 }

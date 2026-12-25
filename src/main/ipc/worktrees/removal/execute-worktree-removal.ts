@@ -4,7 +4,7 @@ import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-ty
 import {
   assertLocalWorktreeRemovalServed,
   assertWorktreeRemovalOnline
-} from '../../../workspaces/removal/local-worktree-removal-admission'
+} from './local-worktree-removal-admission'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { listWorktreesStrict as listGitWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
@@ -26,7 +26,8 @@ import {
   cleanupStoredWorktreeCompanions
 } from '../../../runtime/workspaces/task-folder/project-worktree-companion-cleanup'
 import { resolveWorktreeRemovalHomeForHost } from '../../../workspaces/removal/worktree-removal-execution-host-route'
-import { readWorktreeRemovalConfig } from '../../../git/worktrees/content-paths/worktree-shared-directories'
+import { getEffectiveHooksAsync } from '../../../workspace-hooks/hooks'
+import { getWorktreeSharedLinkPathsAsync } from '../../../git/worktrees/content-paths/worktree-shared-directories'
 import { hasEffectiveArchiveScriptAsync } from '../../../workspace-hooks/archive-hook-config-lookup'
 import type {
   ArchiveHookOverride,
@@ -45,13 +46,13 @@ import {
 } from './worktree-removal-ownership'
 import { removeFolderWorkspace } from './remove-folder-workspace'
 import { removeUnregisteredWorktree } from './remove-unregistered-worktree'
-import { probeForcedWslCheckout } from '../../../workspaces/removal/registered-worktree-removal-reads'
+import { probeForcedWslCheckout } from './registered-worktree-removal-reads'
 import { captureArchiveHookCheckoutGuard } from './archive-hook-checkout-guard'
 import {
   assertPreflightUnlocked,
   verifyStaleRemoval,
   runRegisteredArchiveHook
-} from '../../../workspaces/removal/registered-local-worktree-preflight'
+} from './registered-local-worktree-preflight'
 import { removeRegisteredLocalWorktree } from './remove-registered-local-worktree'
 import { retryFailedLocalWorktreeRemoval } from './retry-failed-local-worktree-removal'
 import { retryFailedRemovalUnlessRegistered } from '../../../workspaces/removal/worktree-removal-leftover'
@@ -83,10 +84,10 @@ export async function executeWorktreeRemoval(
   })
   const hasLocalWorktreeGitOptions = Object.keys(localWorktreeGitOptions).length > 0
   // Resolve hooks and shared link paths before listing worktrees so no async I/O runs between listing and preflight.
-  const { hooks, linkedPaths, archiveOnlyInCheckout } = await readWorktreeRemovalConfig(
-    repo,
-    worktreePath
-  )
+  const [hooks, preloadedLinkedPaths] = await Promise.all([
+    getEffectiveHooksAsync(repo),
+    getWorktreeSharedLinkPathsAsync(repo)
+  ])
   const registeredWorktrees = await listGitWorktreesStrict(
     repo.path,
     hasLocalWorktreeGitOptions ? localWorktreeGitOptions : undefined
@@ -281,8 +282,6 @@ export async function executeWorktreeRemoval(
         })
       }
     }
-  } else if (archiveOnlyInCheckout) {
-    archiveHookSkipped = { reason: 'checkout-only' }
   }
 
   const archiveHookOutcome = {
@@ -311,7 +310,7 @@ export async function executeWorktreeRemoval(
     deleteBranch,
     canReusePrelisted ? registeredWorktrees : undefined,
     archiveHookOutcome,
-    archiveHookRan || archiveHookOverride ? undefined : linkedPaths,
+    preloadedLinkedPaths,
     // A hook may rewrite the marker, so only a removal without one keeps the earlier pin.
     willCheckOrRunArchiveHook ? undefined : forcedProbe?.accepted
   )

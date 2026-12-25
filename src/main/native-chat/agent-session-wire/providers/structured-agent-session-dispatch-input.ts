@@ -2,11 +2,11 @@ import { StructuredAgentSessionInputNotAdmitted } from '../delivery/structured-a
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
+import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
 import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
 import type { StructuredAgentSessionAdmitFreshInput } from '../delivery/structured-agent-session-input-admission'
 
-/** What OrcaVIP put ahead of the person's own message: whole leading blocks, or the leading
+/** What Orca put ahead of the person's own message: whole leading blocks, or the leading
  *  characters of the one text block their words were merged into. */
 export type AgentSessionPrependedContext = { blocks: number } | { textChars: number }
 
@@ -16,7 +16,7 @@ export type StructuredAgentSessionDispatchInput = {
   sessionId: string
   clientMessageId: string
   body: AgentJournalMessageItem
-  /** OrcaVIP's context at the head of `body`, so the adapter can tell it from the person's words. */
+  /** Orca's context at the head of `body`, so the adapter can tell it from the person's words. */
   prependedContext?: AgentSessionPrependedContext
   /** Apply immutable submission choices only to this dispatch. */
   executionOptions?: AgentSessionExecutionOptions

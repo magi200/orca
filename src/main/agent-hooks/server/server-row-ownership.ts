@@ -1,5 +1,3 @@
-import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { AgentProviderSessionMetadata } from '../../../shared/agent-session/lifecycle/agent-session-resume'
 import { sameAgentStatusTerminalOwner } from '../../../shared/agent-status/identity/agent-status-terminal-owner'
 import { structuralValuesEqualIgnoringUndefined } from '../../../shared/collections/structural-value-equality'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
@@ -70,17 +68,7 @@ export abstract class AgentHookServerRowOwnership extends AgentHookServerListene
   /** Set only for the direct applyNormalizedStatus call of applyRestatedStatus. */
   protected restatingStatus = false
   /** Set only while restating a person's Yes on a Claude permission dialog, which the hold would refuse. */
-  private settlingClaudePermission = false
-
-  protected whileSettlingClaudePermission<T>(settles: boolean, restate: () => T): T {
-    this.settlingClaudePermission = settles
-    try {
-      return restate()
-    } finally {
-      // A refused restatement never reaches the update that consumes the flag; never let it reach a real hook.
-      this.settlingClaudePermission = false
-    }
-  }
+  protected settlingClaudePermission = false
 
   /** Read and clear the one-shot restatement flags so nested updates never inherit them. */
   protected takeRestatement(): { restated: boolean; settlesClaudePermission: boolean } {
@@ -93,7 +81,7 @@ export abstract class AgentHookServerRowOwnership extends AgentHookServerListene
     return taken
   }
 
-  /** OrcaVIP's own restatement of a row (an inferred settle, a timer or poll republish) carries the
+  /** Orca's own restatement of a row (an inferred settle, a timer or poll republish) carries the
    *  row's evidence; only the agent's own events may name or replace the pane's owner. */
   protected applyRestatedStatus(
     incoming: AgentHookEventPayload
@@ -115,27 +103,7 @@ export abstract class AgentHookServerRowOwnership extends AgentHookServerListene
 
   _resetRowOwnershipForTests(): void {
     this.paneKeyByTerminalHandle.clear()
-    this.providerSessionStatusRows.invalidate()
-  }
-
-  getPublicStatusSnapshotForPane(paneKey: string, terminalHandle?: string | null) {
-    const rows = this.getStatusRowsForPaneOrHandle(paneKey, terminalHandle)
-    return rows.length === 0 ? rows : rows.filter((row) => row.providerSessionOnly !== true)
-  }
-
-  getProviderSessionSourceRowsForTab(tabId: string): AgentStatusIpcPayload[] {
-    return this.providerSessionStatusRows.forTab(tabId)
-  }
-
-  getProviderSessionSourceRowsForSessionId(sessionId: string): AgentStatusIpcPayload[] {
-    return this.providerSessionStatusRows.forSessionId(sessionId)
-  }
-
-  getProviderSessionSourceRowsForSession(
-    agent: string,
-    session: AgentProviderSessionMetadata
-  ): AgentStatusIpcPayload[] {
-    return this.providerSessionStatusRows.forSession(agent, session)
+    this.statusQueryIndex = null
   }
 
   subscribeStatusRowMutations(listener: StatusRowMutationListener): () => void {
@@ -186,7 +154,7 @@ export abstract class AgentHookServerRowOwnership extends AgentHookServerListene
     }
     for (const key of new Set([before?.paneKey, after?.paneKey])) {
       if (key) {
-        this.providerSessionStatusRows.updatePane(key)
+        this.updateStatusQueryIndex(key)
       }
     }
     if (!emit || semanticRowsEqual(before, after)) {
@@ -200,7 +168,7 @@ export abstract class AgentHookServerRowOwnership extends AgentHookServerListene
   }
 
   /** A Codex question, or a wait over one, keeps its row identical across hooks, so their arrival renews its freshness.
-   *  OrcaVIP's own restatements, polls and replays are no evidence that the agent still runs. */
+   *  Orca's own restatements, polls and replays are no evidence that the agent still runs. */
   protected commitAppliedStatusRow(
     before: EnrichedAgentHookEventPayload | null | undefined,
     row: EnrichedAgentHookEventPayload,

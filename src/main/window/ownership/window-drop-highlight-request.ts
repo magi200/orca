@@ -8,10 +8,12 @@ import {
   type WindowDropTab,
   type WindowMovePlanAvailability
 } from '../../../shared/window-ownership/window-ownership-contracts'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
 
 function parseWindowDropLabel(raw: unknown): WindowDropLabel | null {
-  if (!isPlainRecord(raw)) {
+  if (!isRecord(raw)) {
     return null
   }
   if (raw.kind === 'name') {
@@ -31,7 +33,7 @@ function parseWindowDropLabel(raw: unknown): WindowDropLabel | null {
 }
 
 function parseWindowDropTab(raw: unknown): WindowDropTab | null {
-  if (!isPlainRecord(raw) || typeof raw.workspaceKey !== 'string') {
+  if (!isRecord(raw) || typeof raw.workspaceKey !== 'string') {
     return null
   }
   const hostId = parseExactHostId(raw.hostId)
@@ -42,7 +44,7 @@ function parseWindowDropTab(raw: unknown): WindowDropTab | null {
 
 export function parseWindowDropHighlightRequest(raw: unknown): WindowDropHighlightRequest | null {
   if (
-    !isPlainRecord(raw) ||
+    !isRecord(raw) ||
     typeof raw.x !== 'number' ||
     !Number.isFinite(raw.x) ||
     typeof raw.y !== 'number' ||
@@ -63,7 +65,7 @@ export function parseWindowDropHighlightRequest(raw: unknown): WindowDropHighlig
   }
   const items: WindowDropHighlightItem[] = []
   for (const entry of raw.items) {
-    if (!isPlainRecord(entry)) {
+    if (!isRecord(entry)) {
       return null
     }
     const claim = parseWindowClaim(entry.claim)
@@ -74,7 +76,7 @@ export function parseWindowDropHighlightRequest(raw: unknown): WindowDropHighlig
     if (entry.availability !== undefined) {
       const a = entry.availability
       if (
-        !isPlainRecord(a) ||
+        !isRecord(a) ||
         typeof a.available !== 'boolean' ||
         (a.allowReleaseWhenUnavailable !== undefined &&
           typeof a.allowReleaseWhenUnavailable !== 'boolean') ||

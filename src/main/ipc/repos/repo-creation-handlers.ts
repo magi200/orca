@@ -26,7 +26,6 @@ import {
   repoCreateFailure,
   type RepoCreateFailure
 } from '../../../shared/repository/creation/repo-create-failure-copy'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { emitRepoAdded } from './repo-added-telemetry'
 import { notifyReposChanged } from './repos-changed-notification'
 import { addLocalRepoFromPath } from './local-repo-registration'
@@ -137,7 +136,7 @@ export function registerRepoCreationHandlers(
           code === 'ENOENT' ||
           (code === undefined && err instanceof Error && /ENOENT/.test(err.message))
         if (!looksLikeEnoent) {
-          const message = errorMessage(err)
+          const message = err instanceof Error ? err.message : String(err)
           return repoCreateFailure('targetInaccessible', { detail: message })
         }
       }
@@ -149,7 +148,7 @@ export function registerRepoCreationHandlers(
             return repoCreateFailure('targetNotEmpty', { name })
           }
         } catch (err) {
-          const message = errorMessage(err)
+          const message = err instanceof Error ? err.message : String(err)
           return repoCreateFailure('readDirectoryFailed', { detail: message })
         }
       } else {
@@ -169,7 +168,7 @@ export function registerRepoCreationHandlers(
               return { repo: raceWinner }
             }
           }
-          const message = errorMessage(err)
+          const message = err instanceof Error ? err.message : String(err)
           return repoCreateFailure('createDirectoryFailed', {
             detail: message
           })
@@ -198,7 +197,7 @@ export function registerRepoCreationHandlers(
               force: true
             }).catch(() => {})
           }
-          const message = errorMessage(err)
+          const message = err instanceof Error ? err.message : String(err)
           if (
             step === 'commit' &&
             /Please tell me who you are|user\.name|user\.email/i.test(message)

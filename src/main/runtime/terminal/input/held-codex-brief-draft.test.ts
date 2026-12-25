@@ -32,7 +32,7 @@ const SPEC = `# Codex 中文多行说明书派发复现
 
 ## 验收标准
 1. 如果你能够立即开始执行并创建 \`repro_ack.txt\`，说明本次派发成功提交；
-2. 如果你没有收到回车提交指令而停留在输入框等待状态，我们将抓取最后 20 行终端画面（已确认不含任何隐私数据）提供给 OrcaVIP 维护者用于修复匹配逻辑。
+2. 如果你没有收到回车提交指令而停留在输入框等待状态，我们将抓取最后 20 行终端画面（已确认不含任何隐私数据）提供给 Orca 维护者用于修复匹配逻辑。
 `
 
 // The composer rows as Codex painted them: its own wraps (one between `执行：` and `- 第一步` was
@@ -65,7 +65,7 @@ const COMPOSER_ROWS = [
   '## 验收标准',
   '1. 如果你能够立即开始执行并创建 `repro_ack.txt`，说明本次派发成功提交；',
   '2. 如果你没有收到回车提交指令而停留在输入框等待状态，我们将抓取最后 20 行终端画面（已确认不含',
-  '任何隐私数据）提供给 OrcaVIP 维护者用于修复匹配逻辑。'
+  '任何隐私数据）提供给 Orca 维护者用于修复匹配逻辑。'
 ]
 const HEADER_ROWS = 3
 const SCROLL_INDICATOR_COLUMN = 97
@@ -101,7 +101,7 @@ async function paintScrolledComposer(
       : `\x1b[${row};3H${text}`
   })
   await emulator.write(
-    `\x1b[2J\x1b[1;3H>_ OpenAI Codex (v0.172.0)\x1b[2;6H~\\orcavip\\workspaces\\orca-codex-repro\\codex-zh-repro-1${rows.join('')}`
+    `\x1b[2J\x1b[1;3H>_ OpenAI Codex (v0.172.0)\x1b[2;6H~\\orca\\workspaces\\orca-codex-repro\\codex-zh-repro-1${rows.join('')}`
   )
   return emulator
 }
@@ -114,7 +114,7 @@ it.each([0, 5])(
 
     expect(screen.lines).toEqual([
       '  >_ OpenAI Codex (v0.172.0)',
-      '     ~\\orcavip\\workspaces\\orca-codex-repro\\codex-zh-repro-1',
+      '     ~\\orca\\workspaces\\orca-codex-repro\\codex-zh-repro-1',
       '›'
     ])
     expect(screen.draft?.startsWith(COMPOSER_ROWS[firstRow])).toBe(true)
@@ -122,6 +122,14 @@ it.each([0, 5])(
     expect(isHeldAgentPromptDraft(screen.draft, `${BRIEF}\n补充一句用户自己的话`, 1)).toBe(false)
     // Only the tail shows, so it is not the user's whole typed text.
     expect(readTerminalComposerTypedText(terminal.getCursorLineContext())).toBeNull()
+  }
+)
+
+it.each(['typed', 'none'] as const)(
+  'keeps a footerless row with a %s scroll arrow out of the composer',
+  async (scrollIndicator) => {
+    const screen = projectTerminalVisibleLines(await paintScrolledComposer(0, scrollIndicator))
+    expect(screen.draft).toBeUndefined()
   }
 )
 
@@ -149,6 +157,16 @@ const chip = (text: string, windows = false): string =>
   `[Pasted Content ${[...text].length + (windows ? 2 * (text.split('\n').length - 1) + 1 : 0)} chars]`
 const cutAt = (marker: string): number => PADDED_BRIEF.indexOf(marker) + marker.length - 2
 
+it('holds a Codex brief flushed as chips only', () => {
+  const at = cutAt('Padding line 15: this')
+  const head = PADDED_BRIEF.slice(0, at)
+  const tail = PADDED_BRIEF.slice(at)
+  expect(isHeldAgentPromptDraft(chip(PADDED_BRIEF), PADDED_BRIEF, 1)).toBe(true)
+  expect(isHeldAgentPromptDraft(chip(PADDED_BRIEF, true), PADDED_BRIEF, 1)).toBe(true)
+  expect(isHeldAgentPromptDraft(`${chip(head)}${chip(tail)}`, PADDED_BRIEF, 1)).toBe(true)
+  expect(isHeldAgentPromptDraft(`${chip(PADDED_BRIEF)} #2`, PADDED_BRIEF, 1)).toBe(true)
+})
+
 it.each([
   ['text then chip', 'Do only this task, yourself'],
   ['text then chip', 'Padding line 29: this'],
@@ -166,6 +184,31 @@ it.each([
   const short =
     order === 'text then chip' ? `${head}${chip(tail.slice(40))}` : `${chip(head.slice(40))}${tail}`
   expect(isHeldAgentPromptDraft(short, PADDED_BRIEF, 1)).toBe(false)
+})
+
+it('reads a mixed draft whose chip Codex wrapped at its spaces as the held brief', async () => {
+  const at = cutAt('Do only this task, yourself')
+  const head = PADDED_BRIEF.slice(0, at)
+  const rows = `${head}[Pasted`
+    .split('\n')
+    .flatMap((line) => line.match(/.{1,96}/g) ?? [''])
+    .concat(`Content ${PADDED_BRIEF.slice(at).length} chars]`)
+  emulator = new HeadlessEmulator({ cols: 100, rows: rows.length + 6 })
+  const painted = rows.map(
+    (text, index) => `\x1b[${index + 2};${index ? 3 : 1}H${index ? '' : '\x1b[1m›\x1b[22m '}${text}`
+  )
+  const cursor = `\x1b[${rows.length + 1};${rows.at(-1)!.length + 3}H`
+  await emulator.write(
+    `\x1b[2J\x1b[1;3H>_ OpenAI Codex (v0.172.0)${painted.join('')}\x1b[${rows.length + 3};3Hgpt-5.5 medium · Context 0% used${cursor}`
+  )
+  const { draft } = projectTerminalVisibleLines(emulator)
+
+  expect(draft).toContain('[Pasted\nContent')
+  expect(isHeldAgentPromptDraft(draft, PADDED_BRIEF, 1)).toBe(true)
+  // A composer scrolled past the brief's start still shows a long run of it before the chip.
+  const chipAt = draft!.indexOf('[Pasted')
+  expect(isHeldAgentPromptDraft(draft!.slice(chipAt - 200), PADDED_BRIEF, 1)).toBe(true)
+  expect(isHeldAgentPromptDraft(draft!.slice(chipAt - 10), PADDED_BRIEF, 1)).toBe(false)
 })
 
 it('rejects a mixed draft holding text that is not the brief', () => {

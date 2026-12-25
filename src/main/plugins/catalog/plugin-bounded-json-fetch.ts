@@ -1,5 +1,3 @@
-import { errorMessage } from '../../../shared/errors/error-message'
-
 /** GETs a public JSON file with a byte cap and timeout; no cookies, no query, no identifiers. */
 export async function fetchBoundedJson(
   fetcher: typeof fetch,
@@ -47,6 +45,8 @@ export async function fetchBoundedJson(
   try {
     return JSON.parse(new TextDecoder().decode(bytes))
   } catch (error) {
-    throw new Error(`invalid ${label} response: ${errorMessage(error)}`)
+    throw new Error(
+      `invalid ${label} response: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
 }

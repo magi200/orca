@@ -1,34 +1,38 @@
 import { JSONWorker } from 'monaco-editor/esm/vs/language/json/jsonWorker.js'
-import { decodeURIComponentOrOriginal } from '../../../../../shared/text/lenient-uri-decoding'
 
-// VS Code's JSONC files whose tools accept comments; bare settings.json/keybindings.json stay strict because Claude Code and OrcaVIP parse them as plain JSON.
+// VS Code's JSONC files whose tools accept comments; bare settings.json/keybindings.json stay strict because Claude Code and Orca parse them as plain JSON.
 const JSONC_MODEL_PATH =
   /(?:\.jsonc|(?:^|[/\\])(?:[jt]sconfig(?:[.-][^/\\]*)?\.json|\.vscode[/\\][^/\\]+\.json|\.?devcontainer\.json|\.eslintrc(?:\.json)?|\.babelrc(?:\.json)?|babel\.config\.json|\.jshintrc|typedoc\.json))$/i
 const DIFF_MODEL_URI = /^(?:diff|diff-section):/i
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
 
 // Editor and diff tab ids lead with the worktree id, whose root may itself end in `.jsonc`; other keys (absolute file paths) count whole.
 function diffTabKeyPathPieces(key: string): string[] {
   const fileId = key.replace(/^external-change-compare:/, '')
   if (/^editor(?:-diff)?:/.test(fileId)) {
     // `editor:<worktree>:<runtime>:<path>` and `editor-diff:<worktree>:<runtime>:<source>:<path>`, each piece URI-encoded.
-    return fileId.split(':').slice(2).map(decodeURIComponentOrOriginal)
+    return fileId.split(':').slice(2).map(safeDecode)
   }
   const diffMarker = fileId.indexOf('::diff::')
   if (diffMarker === -1) {
     return fileId.split(':')
   }
-  // `<worktree>::diff::<source>::<path>`; a branch diff's source also names its base ref, which can end like a file name.
-  return fileId
-    .slice(diffMarker)
-    .replace(/^::diff::branch::.*?::/, '')
-    .split(':')
+  // `<worktree>::diff::<source>::<path>`
+  return fileId.slice(diffMarker).split(':')
 }
 
 function isJsoncModel(uri: string): boolean {
   if (!DIFF_MODEL_URI.test(uri)) {
-    return JSONC_MODEL_PATH.test(decodeURIComponentOrOriginal(uri))
+    return JSONC_MODEL_PATH.test(safeDecode(uri))
   }
-  const pieces = decodeURIComponentOrOriginal(uri).split(':')
+  const pieces = safeDecode(uri).split(':')
   if (uri.startsWith('diff-section:')) {
     // `diff-section:<worktree>:<area>:<path>:<generation>:<side>`; Monaco unescapes the worktree's colons, so read the path from the end.
     return JSONC_MODEL_PATH.test(pieces.at(-3) ?? '')
@@ -37,9 +41,9 @@ function isJsoncModel(uri: string): boolean {
   return pieces
     .slice(2)
     .some((piece) =>
-      diffTabKeyPathPieces(
-        decodeURIComponentOrOriginal(piece.replace(/~([0-9a-fA-F]{2})/g, '%$1'))
-      ).some((part) => JSONC_MODEL_PATH.test(part))
+      diffTabKeyPathPieces(safeDecode(piece.replace(/~([0-9a-fA-F]{2})/g, '%$1'))).some((part) =>
+        JSONC_MODEL_PATH.test(part)
+      )
     )
 }
 

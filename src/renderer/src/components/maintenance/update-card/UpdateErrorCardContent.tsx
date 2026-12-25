@@ -93,7 +93,6 @@ export function UpdateErrorCardContent({
       {deferLabel}
     </Button>
   ) : null
-  const hasFooter = Boolean(primaryAction || deferLabel || releaseUrl || footnote)
   const isCompatibility = variant === 'http1Compatibility'
   const isSecurity = variant === 'security'
   const Icon = isCompatibility
@@ -142,7 +141,7 @@ export function UpdateErrorCardContent({
 
       {blockers && blockers.length > 0 && (
         <ul
-          aria-label={t('updates.installBlock.instancesLabel', 'Instances using OrcaVIP')}
+          aria-label={t('updates.installBlock.instancesLabel', 'Instances using Orca')}
           className="space-y-2"
         >
           {blockers.map(({ pid, kind }) => (
@@ -153,8 +152,8 @@ export function UpdateErrorCardContent({
                   : kind === 'server'
                     ? t('updates.installBlock.serverLabel', 'Background server')
                     : kind === 'window'
-                      ? t('updates.installBlock.windowLabel', 'Other OrcaVIP window')
-                      : t('updates.installBlock.instanceLabel', 'Other OrcaVIP instance')}
+                      ? t('updates.installBlock.windowLabel', 'Other Orca window')
+                      : t('updates.installBlock.instanceLabel', 'Other Orca instance')}
               </span>
               <span className="font-mono text-muted-foreground">
                 {t('updates.installBlock.processId', 'PID {{pid}}', { pid })}
@@ -196,7 +195,7 @@ export function UpdateErrorCardContent({
         </div>
       ) : null}
 
-      <div className={hasFooter ? 'flex flex-col gap-2' : 'hidden'}>
+      <div className="flex flex-col gap-2">
         <div className={compactActions ? 'flex justify-end gap-2 *:flex-none' : 'flex gap-2'}>
           {compactActions && deferButton}
           {primaryAction && (

@@ -7,21 +7,8 @@ import {
 } from '../../../../../../shared/terminal/protocol/queries/terminal-color-scheme-protocol'
 import { maybePushMode2031Flip } from '../../emulation/terminal-mode-2031-replies'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PaneSessionBase } from '../pane-session-field-groups'
 
-export type PaneMode2031State = {
-  observeLiveMode2031Chunk: (data: string) => void
-  clearPaneMode2031State: () => void
-  handleHiddenMode2031SubscribeFact: () => void
-  catchUpMode2031: () => void
-  handleHiddenMode2031UnsubscribeFact: () => void
-}
-
-type LivePaneMode2031ObservationSession = PaneMode2031ResetSession &
-  PaneMode2031State &
-  Pick<ConnectPanePtySession, 'isHiddenDeliveryGateManagedPty'>
-
-export function bindLivePaneMode2031Observation(session: LivePaneMode2031ObservationSession): void {
+export function bindLivePaneMode2031Observation(session: ConnectPanePtySession): void {
   // DECSET 2031 subscribes silently; late replies paint junk after fish withdraws it (#9993). Scan raw chunks because xterm batching hides per-chunk subscription state.
   session.observeLiveMode2031Chunk = function (data: string): void {
     // Gate-managed PTYs never see these bytes; main's '2031-subscribe' fact records them.
@@ -51,10 +38,7 @@ export function bindLivePaneMode2031Observation(session: LivePaneMode2031Observa
   }
 }
 
-type PaneMode2031ResetSession = PaneSessionBase &
-  Pick<ConnectPanePtySession, 'clearPaneMode2031State' | 'mode2031ReplyScanState'>
-
-export function bindPaneMode2031Reset(session: PaneMode2031ResetSession): void {
+export function bindPaneMode2031Reset(session: ConnectPanePtySession): void {
   session.clearPaneMode2031State = function (): void {
     session.deps.paneMode2031Ref.current.delete(session.pane.id)
     session.deps.paneLastThemeModeRef.current.delete(session.pane.id)
@@ -63,10 +47,7 @@ export function bindPaneMode2031Reset(session: PaneMode2031ResetSession): void {
   }
 }
 
-export function bindHiddenPaneMode2031Facts(
-  session: LivePaneMode2031ObservationSession &
-    Pick<ConnectPanePtySession, 'remoteOutputGatedPtyId'>
-): void {
+export function bindHiddenPaneMode2031Facts(session: ConnectPanePtySession): void {
   // Gated panes see no subscription bytes; record the fact for later theme flips without replying to subscribe (#9993).
   session.handleHiddenMode2031SubscribeFact = (): void => {
     const ptyId = session.transport.getPtyId()

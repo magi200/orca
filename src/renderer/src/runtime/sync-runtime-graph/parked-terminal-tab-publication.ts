@@ -1,5 +1,10 @@
 import { syncedPaneTitleFields } from '@/store/terminals/tabs/presentation/renderer-owned-pane-title'
 import {
+  getEagerPtyBufferHandle,
+  getEagerPtyBufferIds,
+  hasEagerPtyBuffers
+} from '@/components/terminal-pane/pty-transport/delivery/pty-dispatcher'
+import {
   collectParkedTerminalWatcherPtyIds,
   getParkedTerminalWatcherPaneIdsByPtyId
 } from '@/components/terminal-pane/parking/output-watchers/terminal-parked-watcher-registry'
@@ -15,7 +20,7 @@ import { collectLiveUnmountedTerminalTabs } from './parked-terminal-tab-candidat
 import { resolveRuntimeTerminalTitle } from './sync-projections'
 import type { RuntimeRendererSyncWindowGraph } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 
-// Unmounted parked tabs publish saved leaves only with live watcher proof.
+// Unmounted automation/parked tabs publish saved leaves only with live eager-buffer/watcher proof.
 export function appendParkedTerminalTabsToGraph(
   graph: RuntimeRendererSyncWindowGraph,
   state: AppState,
@@ -23,12 +28,13 @@ export function appendParkedTerminalTabsToGraph(
   generatedTitlesEnabled: boolean
 ): void {
   const parkedWatcherPtyIds = collectParkedTerminalWatcherPtyIds()
-  if (parkedWatcherPtyIds.size === 0) {
+  if (parkedWatcherPtyIds.size === 0 && !hasEagerPtyBuffers()) {
     return
   }
   const candidateTabs = collectLiveUnmountedTerminalTabs(
     state,
     parkedWatcherPtyIds,
+    getEagerPtyBufferIds(),
     ambiguousTerminalTabIds
   )
   for (const { worktreeId, tab } of candidateTabs) {
@@ -50,7 +56,7 @@ export function appendParkedTerminalTabsToGraph(
         typeof ptyId === 'string' &&
         ptyId.length > 0 &&
         isTerminalLeafId(leafId) &&
-        parkedWatcherPtyIds.has(ptyId)
+        (Boolean(getEagerPtyBufferHandle(ptyId)) || parkedWatcherPtyIds.has(ptyId))
     )
     if (liveLeaves.length === 0) {
       continue

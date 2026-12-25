@@ -22,7 +22,7 @@ export type PlacementCell = {
   polledAt: number | null
   seats: number
   bookings: number
-  // Cell-reported placement ceiling; undefined from a cell too old to report it.
+  // Cell-reported placement ceiling; undefined from a cell that predates step 5.
   ceiling?: number
   intakePerSec: number
   intakeTokens: number

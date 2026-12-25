@@ -26,7 +26,7 @@ export function rewatchLocal(
   return next
 }
 
-/** Told only to a watch that routes prompts by who raised them: a prompt OrcaVIP raised, and the start
+/** Told only to a watch that routes prompts by who raised them: a prompt Orca raised, and the start
  *  and end of a turn its conversation didn't ask for but was shown for its prompt. */
 function audienceOnly(event: ConversationEvent): boolean {
   return event.kind === 'prompt'
@@ -34,7 +34,7 @@ function audienceOnly(event: ConversationEvent): boolean {
     : (event.kind === 'turn-started' || event.kind === 'turn-ended') && event.adopted === true
 }
 
-/** A snapshot entry as a watch without the audience sees it: no OrcaVIP-raised prompt, and no state of
+/** A snapshot entry as a watch without the audience sees it: no Orca-raised prompt, and no state of
  *  a turn shown only for its prompt. */
 function withoutAudienceOnly(entry: ConversationSnapshot['conversations'][number]) {
   const prompt = entry.prompt?.raisedBy === 'orca' ? null : entry.prompt
@@ -128,9 +128,8 @@ function standingPrompts(listener: ConversationWatchListener): ConversationWatch
     }
     listener(event)
     if (event.kind === 'snapshot') {
-      for (const { trace, prompt, ...entry } of event.conversations) {
-        if (prompt && !trace?.waitsForAgent) {
-          const { conversation, worktreeId, paneKey, answers } = entry
+      for (const { conversation, worktreeId, paneKey, prompt, answers } of event.conversations) {
+        if (prompt) {
           restated.set(paneKey, prompt.promptId)
           listener({ kind: 'prompt', conversation, worktreeId, paneKey, prompt, answers })
         }

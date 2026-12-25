@@ -1,4 +1,5 @@
 // Desktop uses renderer geometry while phones watch passively; phone uses its owner viewport and suppresses desktop fit.
+// See docs/mobile-terminal-layout-state-machine.md.
 export type TerminalResizeEvent = {
   cols: number
   rows: number
@@ -31,8 +32,6 @@ export type LayoutQueueEntry = {
     waiters: ((r: ApplyLayoutResult) => void)[]
   }[]
 }
-
-export type PendingRestoreTimer = { timer: ReturnType<typeof setTimeout>; clientId: string }
 
 export type PendingSoftLeaverEntry = {
   reportFocusLost?: () => void

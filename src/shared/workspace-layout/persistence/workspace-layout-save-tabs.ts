@@ -12,7 +12,6 @@ import type {
   LayoutTerminalTab,
   WorkspaceLayout
 } from '../workspace-layout-model'
-import { markdownPreviewLabel } from '../editor-tabs/markdown-preview-file-id'
 import { tabExecutionHostId } from '../editor-tabs/workspace-layout-tab-host'
 
 const SHARED_OPTIONAL_FIELDS = [
@@ -26,7 +25,7 @@ export type WorkspaceSaveScope = {
   workspaceKey: string
   worktreeId: string
   hostId: ExecutionHostId
-  workspace: Pick<WorkspaceLayout, 'worktreeId' | 'tabs' | 'editorFiles' | 'editorViews'>
+  workspace: Pick<WorkspaceLayout, 'worktreeId' | 'tabs' | 'editorFiles'>
   leaves: Readonly<Record<string, LayoutLeaf>>
   facts: Pick<LayoutContentFacts, 'tabLabels' | 'terminalRows' | 'scrollback' | 'browserTabs'>
   view: DesktopLayoutView
@@ -86,13 +85,10 @@ export function saveTabBarEntry(
   scope: WorkspaceSaveScope
 ): Tab {
   const { workspaceKey, facts } = scope
-  const view = scope.workspace.editorViews?.[tab.id]
   const label =
     tab.kind === 'terminal'
       ? terminalTitle(tab, facts)
-      : facts.tabLabels[workspaceKey]?.[tab.id] ||
-        // A paired client's open brings no label, and a restart reads a folder's relative path from it.
-        (view?.view.mode === 'markdown-preview' ? markdownPreviewLabel(view.file.relativePath) : '')
+      : (facts.tabLabels[workspaceKey]?.[tab.id] ?? '')
   const lastFocusedAt = scope.view.lastFocusedAt[workspaceKey]?.[tab.id]
   return {
     id: tab.id,

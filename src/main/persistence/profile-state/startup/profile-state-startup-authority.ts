@@ -26,8 +26,6 @@ export type ProfileStateStartupAuthorityOptions = Omit<
 > & {
   runtime: ProfileStateStartupRuntime
   initializeHomeWorkspace?: boolean
-  /** See StoreRuntimeOptions.leaveUsageSharingUnset. */
-  leaveUsageSharingUnset?: boolean
   onboardingAgentSurfaceLaunch?: 'interactive' | 'background'
   storageAuthority: AutomationStorageAuthority
   onPersistenceFailure?: (error: Error) => void
@@ -88,7 +86,7 @@ export async function createProfileStateStoreForStartup(
       onFailure:
         options.onPersistenceFailure ??
         ((error) =>
-          console.error('[persistence] Saving has stopped. Restart OrcaVIP before continuing.', error))
+          console.error('[persistence] Saving has stopped. Restart Orca before continuing.', error))
     }
   )
   // Before any window or client hydrates sessions, or a fresh tab under `C:/` strands the old ones

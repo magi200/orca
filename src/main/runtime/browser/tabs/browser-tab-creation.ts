@@ -15,7 +15,7 @@ import {
 } from './browser-tab-create-publication'
 import { browserSessionRegistry } from '../../../browser/sessions/profiles/browser-session-registry'
 import { BrowserError } from '../../../browser/browser-error'
-import { waitForTabRegistration } from '../../../browser/guest-lifecycle/browser-tab-registration-wait'
+import { waitForTabRegistration } from '../../../ipc/browser/browser-tab-registration-wait'
 import type { RuntimeBrowserCommandHost } from '../commands/browser-command-contracts'
 import type { RuntimeBrowserCommandTargets } from '../commands/browser-command-targets'
 import {
@@ -132,7 +132,7 @@ export class RuntimeBrowserTabCreation {
     if (params.split && params.placement?.kind === 'client') {
       throw new BrowserError(
         'invalid_argument',
-        'Opening a browser tab in a split pane needs an OrcaVIP desktop window on this host.'
+        'Opening a browser tab in a split pane needs an Orca desktop window on this host.'
       )
     }
     if (params.placement?.kind === 'client') {

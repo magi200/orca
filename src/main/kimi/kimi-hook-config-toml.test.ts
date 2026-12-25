@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest'
+import { createManagedCommandMatcher } from '../agent-hooks/installation/commands/managed-hook-command-matching'
+import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
 import {
   applyManagedKimiHooks,
+  buildManagedKimiHooksBlock,
+  KIMI_HOOK_EVENTS,
+  inspectManagedKimiHooks,
   removeManagedKimiHooks,
   type ManagedCommandMatcher
 } from './kimi-hook-config-toml'
 
 const COMMAND =
-  "if [ -x '/home/u/.orcavip/orcavip-hooks/kimi-hook.sh' ]; then /bin/sh '/home/u/.orcavip/orcavip-hooks/kimi-hook.sh'; fi"
+  "if [ -x '/home/u/.orca/agent-hooks/kimi-hook.sh' ]; then /bin/sh '/home/u/.orca/agent-hooks/kimi-hook.sh'; fi"
 const isManaged = (command: string | undefined): boolean =>
-  typeof command === 'string' && command.includes('orcavip-hooks/kimi-hook.sh')
-const START_MARKER = '# >>> orcavip-managed-kimi-hooks (managed by OrcaVIP; do not edit) >>>'
+  typeof command === 'string' && command.includes('agent-hooks/kimi-hook.sh')
+const START_MARKER = '# >>> orca-managed-kimi-hooks (managed by Orca; do not edit) >>>'
 
 function install(
   configText: string,
@@ -25,7 +30,7 @@ function install(
 
 /** Drops only the `# <<< ... <<<` line, the hand-edit that orphans the block. */
 function deleteEndMarker(text: string): string {
-  return text.replace(/\r?\n# <<< orcavip-managed-kimi-hooks <<<(?=\r?\n|$)/, '')
+  return text.replace(/\r?\n# <<< orca-managed-kimi-hooks <<<(?=\r?\n|$)/, '')
 }
 
 // #18861: an orphaned start marker used to make every following byte "managed".
@@ -52,7 +57,7 @@ describe('orphaned managed block ownership (#18861)', () => {
     expect(text).toContain('command = "node my-own-hook.mjs"')
     expect(text).toContain('default_model = "x"')
     expect(text).not.toContain(START_MARKER)
-    expect(text).not.toContain('orcavip-hooks/kimi-hook.sh')
+    expect(text).not.toContain('agent-hooks/kimi-hook.sh')
   })
 
   it('reclaims a genuinely managed orphan table but stops at the first user line', () => {
@@ -90,6 +95,25 @@ describe('orphaned managed block ownership (#18861)', () => {
     expect(text).toContain('args = [')
     expect(text).not.toContain(START_MARKER)
   })
+
+  // TOML gaps do not end tables; removing a partial run would orphan later keys.
+  it('fails closed when more keys follow a gap inside the table', () => {
+    for (const gap of ['', '# note']) {
+      const orphan = [
+        START_MARKER,
+        '[[hooks]]',
+        'event = "Stop"',
+        `command = "${COMMAND.replaceAll('"', '')}"`,
+        gap,
+        'timeout = 10',
+        ''
+      ].join('\n')
+      const { text } = removeManagedKimiHooks(orphan, isManaged)
+      expect(text).toContain('timeout = 10')
+      expect(text).toContain('[[hooks]]')
+      expect(text).not.toContain(START_MARKER)
+    }
+  })
 })
 
 describe('CRLF configs', () => {
@@ -101,7 +125,7 @@ describe('CRLF configs', () => {
     const { text, changed } = removeManagedKimiHooks(orphaned, isManaged)
     expect(changed).toBe(true)
     expect(text).toContain('api_key = "sk-secret"')
-    expect(text).not.toContain('orcavip-hooks/kimi-hook.sh')
+    expect(text).not.toContain('agent-hooks/kimi-hook.sh')
     expect(text).not.toMatch(/[^\r]\n/)
   })
 })
@@ -118,6 +142,36 @@ describe('inline hooks array', () => {
     expect(applyManagedKimiHooks(inline, COMMAND, isManaged)).toBeNull()
     expect(applyManagedKimiHooks('[hooks]\nx = 1\n', COMMAND, isManaged)).toBeNull()
   })
+
+  it('drops the block older installs appended beside the inline array', () => {
+    const broken = `${inline}\n${buildManagedKimiHooksBlock(COMMAND)}\n`
+    expect(applyManagedKimiHooks(broken, COMMAND, isManaged)).toEqual({
+      text: inline,
+      installed: false
+    })
+  })
+})
+
+describe('TOML basic-string command ownership', () => {
+  const posixCommand = wrapPosixHookCommand('/home/u/.orca/agent-hooks/kimi-hook.sh')
+  const isManagedPosix = createManagedCommandMatcher('kimi-hook.sh')
+  const installPosix = (configText: string): string =>
+    install(configText, posixCommand, isManagedPosix)
+
+  it('counts every event in the POSIX block Orca writes', () => {
+    const { events } = inspectManagedKimiHooks(
+      buildManagedKimiHooksBlock(posixCommand),
+      isManagedPosix
+    )
+    expect([...events].sort()).toEqual([...KIMI_HOOK_EVENTS].sort())
+  })
+
+  it('replaces the POSIX block on a second install instead of appending another', () => {
+    const first = installPosix('default_model = "x"\n')
+    const reinstalled = installPosix(deleteEndMarker(first))
+    expect(reinstalled).toBe(first)
+    expect(reinstalled.match(/^\[\[hooks\]\]$/gm)).toHaveLength(9)
+  })
 })
 
 it('round-trips hook examples in a user template when removing the real block', () => {
@@ -126,8 +180,8 @@ it('round-trips hook examples in a user template when removing the real block', 
     START_MARKER,
     '[[hooks]]',
     'event = "Stop"',
-    'command = "/home/u/.orcavip/orcavip-hooks/kimi-hook.sh"',
-    '# <<< orcavip-managed-kimi-hooks <<<',
+    'command = "/home/u/.orca/agent-hooks/kimi-hook.sh"',
+    '# <<< orca-managed-kimi-hooks <<<',
     "'''",
     ''
   ].join('\r\n')
@@ -138,7 +192,7 @@ it('round-trips hook examples in a user template when removing the real block', 
 it('never splices a command-owned header away from a multiline value it cannot delimit', () => {
   const text = [
     '[[hooks]]',
-    'command = "/home/u/.orcavip/orcavip-hooks/kimi-hook.sh"',
+    'command = "/home/u/.orca/agent-hooks/kimi-hook.sh"',
     'notes = """',
     '[[hooks]]',
     'event = "Stop"',

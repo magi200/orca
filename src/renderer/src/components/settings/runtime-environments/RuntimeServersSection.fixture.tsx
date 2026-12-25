@@ -30,9 +30,9 @@ function environment(id: string, name: string, address: string): PublicKnownRunt
 }
 
 const servers = [
-  environment('dev-box', 'dev-box', 'ws://192.0.2.12:6868'),
-  environment('gpu-runner', 'gpu-runner', 'ws://192.0.2.13:6868'),
-  environment('home-desktop', 'home-desktop', 'ws://192.0.2.14:6868')
+  environment('dev-box', 'dev-box', 'ws://192.0.2.12:6768'),
+  environment('gpu-runner', 'gpu-runner', 'ws://192.0.2.13:6768'),
+  environment('home-desktop', 'home-desktop', 'ws://192.0.2.14:6768')
 ]
 
 function update(
@@ -133,8 +133,8 @@ function Section({
     <SettingsSection
       id="servers"
       forceVisible
-      title="Remote OrcaVIP servers"
-      description={web ? 'Connect to a saved OrcaVIP server.' : 'Work on another machine from here.'}
+      title="Remote Orca servers"
+      description={web ? 'Connect to a saved Orca server.' : 'Work on another machine from here.'}
       fullWidthDescriptionOnNarrow
     >
       <div className="space-y-6">
@@ -275,11 +275,11 @@ const disconnectedDetails: RuntimeHostDetails = {
 }
 const unreachableDetails: RuntimeHostDetails = {
   ...disconnectedDetails,
-  error: 'connect ECONNREFUSED 192.0.2.13:6868'
+  error: 'connect ECONNREFUSED 192.0.2.13:6768'
 }
 const wslDefault: PublicKnownRuntimeEnvironment = {
-  ...environment('wsl-ubuntu', 'Ubuntu (WSL)', 'ws://192.0.2.16:6868'),
-  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6868, remotePort: 6868 }
+  ...environment('wsl-ubuntu', 'Ubuntu (WSL)', 'ws://192.0.2.16:6768'),
+  orcadDeployment: { kind: 'wsl', distro: 'Ubuntu', localPort: 6768, remotePort: 6768 }
 }
 const LONG_COMPUTER_NAME = 'design-review-workstation-with-a-very-long-computer-name'
 
@@ -309,7 +309,7 @@ export const unlistedDefault = sectionFixture({ activeId: wslDefault.id, savedOn
 export const missingDefault = sectionFixture({ activeId: 'retired-server' })
 export const longComputerName = sectionFixture({ machineName: LONG_COMPUTER_NAME, links: 1 })
 const longNameServers = [
-  environment('long', LONG_NAME, 'ws://192.0.2.15:6868'),
+  environment('long', LONG_NAME, 'ws://192.0.2.15:6768'),
   ...servers.slice(1)
 ]
 export const longServerName = sectionFixture({ environments: longNameServers })
@@ -317,7 +317,7 @@ const manyServers = [
   ...servers,
   ...Array.from({ length: 9 }, (_, index) => {
     const name = `test-runner-${index + 1}`
-    return environment(name, name, `ws://192.0.2.${index + 20}:6868`)
+    return environment(name, name, `ws://192.0.2.${index + 20}:6768`)
   })
 ]
 const longListOptions = {

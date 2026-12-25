@@ -14,6 +14,16 @@ describe('normalizeWslColdRestoreCwd after a project runtime flip', () => {
     ).toBe('C:\\repo')
   })
 
+  it('keeps a Windows-host pane in its own recovered Windows folder', () => {
+    expect(
+      normalizeWslColdRestoreCwd({
+        recoveredCwd: 'C:\\repo\\src',
+        requestedCwd: 'C:\\repo',
+        platform: 'win32'
+      })
+    ).toBe('C:\\repo\\src')
+  })
+
   it('keeps a WSL pane in its recovered distro folder', () => {
     expect(
       normalizeWslColdRestoreCwd({
@@ -23,5 +33,15 @@ describe('normalizeWslColdRestoreCwd after a project runtime flip', () => {
         platform: 'win32'
       })
     ).toBe(wslHistoryCwd)
+  })
+
+  it('leaves recovered folders alone off Windows', () => {
+    expect(
+      normalizeWslColdRestoreCwd({
+        recoveredCwd: '//wsl.localhost/Ubuntu/home/me',
+        requestedCwd: '/home/me',
+        platform: 'linux'
+      })
+    ).toBe('//wsl.localhost/Ubuntu/home/me')
   })
 })

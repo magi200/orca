@@ -5,10 +5,6 @@ import {
   chatPaneKey
 } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import { getAgentPaneExecutionHost } from '../agent-status/pane-authority/agent-pane-execution-host'
-import {
-  composeWorktreeHostIdentity,
-  getWorktreeIdFromHostIdentity
-} from '../../../../../shared/worktree/host-qualified-identity'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
   completionPaneKeysByTabId,
@@ -146,16 +142,14 @@ export function workspaceMarkerPaneKeysForHost(
   )
 }
 
-/** Tab ids, then pane keys, of the live markers on the host; lazy, since one usually answers. */
-export function* workspaceLiveMarkerKeysForHost(
+export function workspaceHasLiveMarkerForHost(
   state: AppState,
   workspaceId: string,
   executionHostId?: ExecutionHostId | null
-): Generator<string> {
-  for (const id of workspaceMarkerTabIdsForHost(state, workspaceId, executionHostId ?? undefined)) {
-    if (state.unreadTerminalTabs[id]) {
-      yield id
-    }
+): boolean {
+  const tabIds = workspaceMarkerTabIdsForHost(state, workspaceId, executionHostId ?? undefined)
+  if ([...tabIds].some((id) => Boolean(state.unreadTerminalTabs[id]))) {
+    return true
   }
   const completions = completionPaneKeysByTabId(state.unreadAgentCompletionPanes)
   const liveKeys = workspaceMarkerTabs(state, workspaceId).flatMap((tab) =>
@@ -165,28 +159,8 @@ export function* workspaceLiveMarkerKeysForHost(
         ? [chatPaneKey(tab.sessionId)]
         : []
   )
-  yield* workspaceMarkerPaneKeysForHost(state, workspaceId, executionHostId ?? undefined, liveKeys)
-}
-
-/** Whether a live marker still holds the flag; one another client's read covered does not. */
-export function workspaceFlagHeldByMarkerForHost(
-  state: AppState,
-  workspaceId: string,
-  executionHostId?: ExecutionHostId | null
-): boolean {
-  const readElsewhere = (key: string): boolean => {
-    const readIn = state.unreadMarkersReadElsewhere[key]
-    if (!readIn) {
-      return false
-    }
-    return executionHostId
-      ? readIn.has(composeWorktreeHostIdentity(executionHostId, workspaceId))
-      : [...readIn].some((identity) => getWorktreeIdFromHostIdentity(identity) === workspaceId)
-  }
-  for (const key of workspaceLiveMarkerKeysForHost(state, workspaceId, executionHostId)) {
-    if (!readElsewhere(key)) {
-      return true
-    }
-  }
-  return false
+  return (
+    workspaceMarkerPaneKeysForHost(state, workspaceId, executionHostId ?? undefined, liveKeys)
+      .size > 0
+  )
 }

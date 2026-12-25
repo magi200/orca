@@ -8,19 +8,6 @@ export async function loadStoredHostProfiles(): Promise<StoredHostProfile[] | nu
   return parseStoredHostProfiles(await AsyncStorage.getItem(STORED_HOST_PROFILES_STORAGE_KEY))
 }
 
-/** What another sign-in brought counts as not there, whether or not it is still stored. */
-export async function withoutOtherSignIns<T extends Pick<HostProfile, 'openedBy'>>(
-  hosts: T[]
-): Promise<T[]> {
-  if (!hosts.some((host) => host.openedBy)) {
-    return hosts
-  }
-  const { phoneAccount } = await import('../account/phone-account')
-  await phoneAccount.load()
-  const current = phoneAccount.signInKey()
-  return hosts.filter((host) => !host.openedBy || host.openedBy === current)
-}
-
 export async function readStoredHostProfilesForMutation(): Promise<StoredHostProfile[]> {
   try {
     const parsed = await loadStoredHostProfiles()
@@ -48,8 +35,7 @@ export function toStoredHostProfile(host: HostProfile): StoredHostProfile {
     lastKnownInstallationId,
     endpoint,
     publicKeyB64,
-    lastConnected,
-    openedBy
+    lastConnected
   } = host
   return {
     id,
@@ -61,8 +47,7 @@ export function toStoredHostProfile(host: HostProfile): StoredHostProfile {
     ...(lastKnownInstallationId !== undefined ? { lastKnownInstallationId } : {}),
     endpoint,
     publicKeyB64,
-    lastConnected,
-    ...(openedBy !== undefined ? { openedBy } : {})
+    lastConnected
   }
 }
 

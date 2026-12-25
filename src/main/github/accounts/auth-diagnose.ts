@@ -6,7 +6,6 @@ import type {
   GhAuthAccount,
   GhAuthEnvToken
 } from '../../../shared/github/accounts/auth-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 function toGhAuthEnvToken(label: string): GhAuthEnvToken | null {
   if (
@@ -111,7 +110,7 @@ export async function diagnoseGhAuth(
         : ''
     raw = `${stdout}\n${stderr}`
     if (!raw.trim()) {
-      const message = errorMessage(err)
+      const message = err instanceof Error ? err.message : String(err)
       if (/ENOENT|not found|command not found/i.test(message)) {
         ghAvailable = false
       }

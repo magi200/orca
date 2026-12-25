@@ -52,7 +52,6 @@ type Props = {
   /** A centred Cancel row in its own group, for a question that must offer a way out. */
   cancelLabel?: string
   onClose: () => void
-  onDismissChange?: (dismissing: boolean) => void
   /** Runs once the sheet has slid away, after any closeBeforePress action. */
   onAfterClose?: () => void
 }
@@ -247,7 +246,6 @@ export function ActionSheetModal({
   actions,
   cancelLabel,
   onClose,
-  onDismissChange,
   onAfterClose
 }: Props) {
   const pendingActionRef = useRef<(() => void) | null>(null)
@@ -266,7 +264,6 @@ export function ActionSheetModal({
     <BottomDrawer
       visible={visible}
       onClose={onClose}
-      onDismissChange={onDismissChange}
       onAfterClose={() => {
         // Wait for iOS sheet window to unmount before presenting another native modal.
         const pendingAction = pendingActionRef.current

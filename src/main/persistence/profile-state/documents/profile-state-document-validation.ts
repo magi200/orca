@@ -1,5 +1,4 @@
 import * as crypto from 'node:crypto'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export type ProfileStateDocument = {
   domain: string
@@ -53,7 +52,7 @@ export function parseProfileStateRoot(rawJson: string): Record<string, unknown> 
   } catch {
     throw new ProfileStateDocumentCorruptionError('Profile state JSON is invalid', null)
   }
-  if (!isPlainRecord(parsed)) {
+  if (!isRecord(parsed)) {
     throw new ProfileStateDocumentCorruptionError('Profile state JSON root must be an object', null)
   }
   return parsed
@@ -64,7 +63,7 @@ export function validateProfileStateDocumentRow(
   options: { validateJson?: boolean; retainParsedValue?: boolean } = {}
 ): ProfileStateDocument & { value?: unknown } {
   if (
-    !isPlainRecord(row) ||
+    !isRecord(row) ||
     typeof row.domain !== 'string' ||
     typeof row.payload !== 'string' ||
     typeof row.domain_version !== 'number' ||
@@ -114,4 +113,8 @@ export function validateProfileStateDocumentRow(
     contentHash: row.content_hash,
     ...(options.retainParsedValue ? { value } : {})
   }
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

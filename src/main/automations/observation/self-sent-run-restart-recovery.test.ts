@@ -15,7 +15,7 @@ import { agentSessionMessagePayload } from '../../../shared/agent-session/reques
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { selfSentRunReceipt, sendRunPromptKeptAtRestart } from './self-sent-run-restart-recovery'
 
-// OrcaVIP quit while a self-sent run's prompt waited for its agent to start: after the restart, the run finds
+// Orca quit while a self-sent run's prompt waited for its agent to start: after the restart, the run finds
 // its chat by the prompt's id and sends the kept prompt exactly once, however often recovery runs.
 let rig: QueuedMessageTestRig | null = null
 const live = new AbortController().signal
@@ -65,7 +65,7 @@ async function sendRunPrompt(chat: QueuedMessageTestRig): Promise<void> {
   expect(sent).toMatchObject({ ok: true })
 }
 
-/** OrcaVIP quit while the run's prompt waited for its agent to start. */
+/** Orca quit while the run's prompt waited for its agent to start. */
 async function quitBeforeTheAgentGotIt(): Promise<QueuedMessageTestRig> {
   const chat = await createQueuedMessageTestRig({
     starting: true,
@@ -115,7 +115,29 @@ it('sends a run prompt kept at restart once, straight from a cold start', async 
   })
 })
 
-/** Restarts again, as OrcaVIP does after the person acted on the kept prompt. */
+it('never sends a kept prompt once Orca is quitting', async () => {
+  const chat = await quitBeforeTheAgentGotIt()
+  const quitting = new AbortController()
+  quitting.abort()
+  await expect(sendRunPromptKeptAtRestart(runtimeOf(chat), run, quitting.signal)).rejects.toThrow()
+  expect(await sendsOf(chat)).toEqual([])
+})
+
+it('leaves a prompt queued behind a running turn to the queue, and still finds its chat', async () => {
+  rig = await createQueuedMessageTestRig({ probeOwner: async () => ({ outcome: 'pid-absent' }) })
+  setStructuredAgentSessionHost(rig.host)
+  await rig.workingSend()
+  await sendRunPrompt(rig)
+  // Restarting holds it like a kept prompt, but the restart never cut a send of it.
+  await restartAgain(rig)
+  const runtime = runtimeOf(rig)
+  expect(await selfSentRunReceipt(runtime, run)).toMatchObject({ kind: 'chat', sessionId: SESSION })
+  await sendRunPromptKeptAtRestart(runtime, run, live)
+  expect(await rig.drafts()).toEqual([expect.objectContaining({ messageId, state: 'waiting' })])
+  expect(await sendsOf(rig)).toEqual([])
+})
+
+/** Restarts again, as Orca does after the person acted on the kept prompt. */
 async function restartAgain(chat: QueuedMessageTestRig): Promise<void> {
   await chat.crashRestartHostFromDisk()
   setStructuredAgentSessionHost(chat.host)
@@ -126,6 +148,27 @@ it('never resends a kept prompt the person Stopped after recovery sent it', asyn
   chat.holdNextStart()
   await sendRunPromptKeptAtRestart(runtimeOf(chat), run, live)
   expect(await chat.stop()).toMatchObject({ ok: true })
+  await restartAgain(chat)
+  await sendRunPromptKeptAtRestart(runtimeOf(chat), run, live)
+  expect(await sendsOf(chat)).toHaveLength(1)
+})
+
+it('never sends a kept prompt its agent refused', async () => {
+  const chat = await quitBeforeTheAgentGotIt()
+  chat.holdNextStart()
+  await sendRunPromptKeptAtRestart(runtimeOf(chat), run, live)
+  await chat.settleRejected(await chat.handoffId(messageId), 'refused')
+  expect(await chat.drafts()).toEqual([expect.objectContaining({ messageId, state: 'returned' })])
+  await restartAgain(chat)
+  await sendRunPromptKeptAtRestart(runtimeOf(chat), run, live)
+  expect(await sendsOf(chat)).toHaveLength(1)
+})
+
+it('never resends a kept prompt whose chat the person closed after recovery sent it', async () => {
+  const chat = await quitBeforeTheAgentGotIt()
+  chat.holdNextStart()
+  await sendRunPromptKeptAtRestart(runtimeOf(chat), run, live)
+  await chat.host.close(SESSION, 'user-close')
   await restartAgain(chat)
   await sendRunPromptKeptAtRestart(runtimeOf(chat), run, live)
   expect(await sendsOf(chat)).toHaveLength(1)

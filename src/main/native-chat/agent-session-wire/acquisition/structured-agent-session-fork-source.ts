@@ -1,4 +1,3 @@
-import { agentSessionPinnedLaunchDirectory } from '../../../runtime/agent-session/records/agent-session-record-launch-directory'
 import { agentSessionRecordShownName } from '../../../runtime/agent-session/records/agent-session-record-shown-name'
 import { isInheritedAgentSessionItem } from '../../../../shared/agent-session/lifecycle/records/agent-session-fork'
 import {
@@ -155,7 +154,7 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
       )
     let selected = boundary(capability)
     const inherited = isInheritedAgentSessionItem(snapshot.items, anchor, input.throughItemId)
-    // OrcaVIP copies a reply the agent's own copy cannot reach (an inherited one goes to the original
+    // Orca copies a reply the agent's own copy cannot reach (an inherited one goes to the original
     // unless this chat has no conversation yet) or past its available tip.
     if (
       (capability === 'checkpoint' &&
@@ -202,7 +201,7 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
     }
     const admissions = host.deps.store.admittedSendCount(record.sessionId)
     const cwd =
-      agentSessionPinnedLaunchDirectory(record) ??
+      record.launchDirectory ??
       (await host.deps.resolveWorkspacePath?.(record.location.workspaceId))
     if (!cwd) {
       fail(

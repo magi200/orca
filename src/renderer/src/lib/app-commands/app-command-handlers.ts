@@ -1,4 +1,4 @@
-import * as rightSidebarVisibility from '@/store/slices/right-sidebar/right-sidebar-visibility'
+import * as rightSidebarVisibility from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
 import { isFloatingWorkspacePanelFocused } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
@@ -15,12 +15,9 @@ import {
   getRenderedLineageChipKeys,
   resolveChildWorkspacesToggleGroupKey
 } from '../../components/sidebar/workspace-card/identity/child-workspaces-toggle-target'
-import { requestTerminalTabRename } from '@/lib/workspace/tabs/terminal-tab-rename-request'
+import { requestTerminalTabRename } from '../../components/tab-bar/terminal-tabs/terminal-tab-rename-request'
 import { useAppStore } from '../../store/index'
-import {
-  leaveRailPageForWorkspaces,
-  showWorkspaceListThen
-} from '../../components/app-rail/app-rail-navigation'
+import { showWorkspaceListThen } from '../../components/app-rail/app-rail-navigation'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { usePluginCommands } from '@/store/plugins/catalog/plugin-contribution-catalog'
@@ -34,6 +31,7 @@ import type {
   PhysicalModifierToken
 } from '../../../../shared/keybindings/types'
 import { shortcutPlatform } from '../../app-shell/chrome/app-window-chrome'
+import '../../hooks/app-commands/use-app-shortcut-actions'
 import type { useAppShortcutActions } from '../../hooks/app-commands/use-app-shortcut-actions'
 
 type AppStoreState = ReturnType<typeof useAppStore.getState>
@@ -84,7 +82,7 @@ export function createAppCommandHandlers(
   state: AppShortcutState,
   input?: ShortcutDispatchInput,
   keybindingContext: KeybindingContext = 'app',
-  /** A plugin's `commands.run`: OrcaVIP's own action, never a plugin replacement (no loops). */
+  /** A plugin's `commands.run`: Orca's own action, never a plugin replacement (no loops). */
   builtInOnly = false
 ): Map<KeybindingActionId, () => boolean> {
   const {
@@ -258,8 +256,14 @@ export function createAppCommandHandlers(
           return false
         }
         return claim('workspace.openBoard', () => {
-          leaveRailPageForWorkspaces(useAppStore)
-          window.dispatchEvent(new CustomEvent(TOGGLE_WORKSPACE_BOARD_EVENT))
+          const toggleBoard = (): void => {
+            window.dispatchEvent(new CustomEvent(TOGGLE_WORKSPACE_BOARD_EVENT))
+          }
+          if (showWorkspaceListThen(useAppStore, toggleBoard)) {
+            return
+          }
+          useAppStore.getState().setSidebarOpen(true)
+          toggleBoard()
         })
       }
     ],

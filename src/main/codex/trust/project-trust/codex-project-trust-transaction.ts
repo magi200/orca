@@ -1,8 +1,4 @@
 import {
-  isAbsentTrustPath,
-  isDirectTrustPath
-} from '../../../agent-launch/trust/agent-trust-path-absence'
-import {
   readRawTomlConfig as readRawConfig,
   writeTomlConfigAtomically
 } from '../../configuration/toml/config-toml-atomic-write'
@@ -11,7 +7,6 @@ import { stripLeadingBom } from '../toml/config-toml-trust'
 import {
   findProjectTrustRemovedBytes,
   hasProjectTrustEntry,
-  refusesProjectTrust,
   removeProjectTrustContent,
   upsertProjectTrustContent
 } from '../toml/config-toml-project-trust'
@@ -33,12 +28,7 @@ import { canonicalizeAgentTrustPath } from '../../../agent-launch/trust/agent-tr
 
 const PUBLISH_ATTEMPTS = 3
 
-type ConfigEdit = {
-  configPath: string
-  raw: string | null
-  updated: string
-  record: CreatedTrustRecord | null
-}
+type ConfigEdit = { raw: string | null; updated: string; record: CreatedTrustRecord | null }
 
 function openLedger(ledgerPath: string): AgentTrustOwnershipLedger {
   return createAgentTrustOwnershipLedger(() => ledgerPath, normalizeCodexTrustProjectPath)
@@ -48,21 +38,16 @@ function sameRecord(a: CreatedTrustRecord, b: CreatedTrustRecord): boolean {
   return a.configPath === b.configPath && a.written === b.written
 }
 
-/** Null when the config refuses the folder. */
-function planGrant(configPath: string, projectPath: string): ConfigEdit | null {
+function planGrant(configPath: string, projectPath: string): ConfigEdit {
   // Only confirmed absence permits seeding an empty config.
   const raw = readRawConfig(configPath)
   const existing = raw === null ? '' : stripLeadingBom(raw)
-  if (refusesProjectTrust(existing, projectPath)) {
-    return null
-  }
   const updated = upsertProjectTrustContent(existing, projectPath, 'trusted')
   // Null also when the project is an inline or dotted entry: the upsert then adds no table.
   const written = hasProjectTrustEntry(existing, projectPath)
     ? null
     : findProjectTrustRemovedBytes(updated, projectPath)
   return {
-    configPath,
     raw,
     updated: updated === existing ? (raw ?? '') : updated,
     record: written === null ? null : { configPath, projectPath, written }
@@ -72,49 +57,25 @@ function planGrant(configPath: string, projectPath: string): ConfigEdit | null {
 /**
  * Publishes the edit, redoing it from a fresh read when another writer changed the file first.
  * `recordAhead` runs before every publication so its record is in the ledger before its table.
- * Returns the edit that landed, or null when the config now refuses the folder or it was replaced.
  */
 function publishEdit(
+  configPath: string,
   edit: ConfigEdit,
-  projectPath: string,
-  recordAhead: (record: CreatedTrustRecord | null) => void,
-  isCurrent?: () => boolean
-): ConfigEdit | null {
-  let current: ConfigEdit | null = edit
+  replan: () => ConfigEdit,
+  recordAhead: (record: CreatedTrustRecord | null) => void
+): CreatedTrustRecord | null {
+  let current = edit
   for (let attempt = 0; attempt < PUBLISH_ATTEMPTS; attempt++) {
-    if (current.updated === current.raw) {
-      return current
+    if (current.updated === (current.raw ?? '') && current.raw !== null) {
+      return current.record
     }
     recordAhead(current.record)
-    if (
-      writeTomlConfigAtomically(current.configPath, current.updated, current.raw, {
-        backup: true,
-        isCurrent
-      })
-    ) {
-      return current
+    if (writeTomlConfigAtomically(configPath, current.updated, current.raw)) {
+      return current.record
     }
-    if (isCurrent && !isCurrent()) {
-      return null
-    }
-    current = planGrant(current.configPath, projectPath)
-    if (current === null) {
-      return null
-    }
+    current = replan()
   }
-  throw new Error(`${edit.configPath} kept changing while OrcaVIP updated its project trust`)
-}
-
-/** Restores the original bytes, or takes out only OrcaVIP's table once another writer edited the file. */
-function withdrawEdit(edit: ConfigEdit, projectPath: string, ledgerPath: string): void {
-  const { configPath, raw, updated } = edit
-  if (raw === updated) {
-    return
-  }
-  // Without a backup: the grant's own publication already kept the original bytes.
-  if (!writeTomlConfigAtomically(configPath, raw ?? '', updated, { backup: false })) {
-    removeOrcaCreatedProjectTrust(configPath, projectPath, ledgerPath)
-  }
+  throw new Error(`${configPath} kept changing while Orca updated its project trust`)
 }
 
 /** The records the ledger added, or null when it could not be published. */
@@ -132,26 +93,26 @@ function applyLedger(
 }
 
 /**
- * Writes `trusted` into each config in order, or into none when any config marks the folder
- * untrusted or cannot be read to tell. Records the tables it is about to create before publishing
- * any config, so a worker stopped mid-grant still leaves cleanup evidence; a record whose table
- * never landed is harmless, removal forgets it on a byte mismatch.
+ * Writes `trusted` into each config in order. Records the tables it is about to create before
+ * publishing any config, so a worker stopped mid-grant still leaves cleanup evidence; a record
+ * whose table never landed is harmless, removal forgets it on a byte mismatch.
  */
 export function grantCodexProjectTrust(
   configFiles: readonly string[],
   workspacePath: string,
-  ledgerPath: string,
-  isCurrent?: () => boolean
+  ledgerPath: string
 ): void {
   // Codex checks the starting folder before its repository root; no Git-layout lookup is needed.
   const projectPath = canonicalizeAgentTrustPath(workspacePath)
-  const edits: ConfigEdit[] = []
-  for (const configPath of configFiles) {
-    const edit = planGrant(configPath, projectPath)
-    if (edit === null) {
-      return
+  const edits: { configPath: string; edit: ConfigEdit }[] = []
+  let failure: unknown
+  try {
+    for (const configPath of configFiles) {
+      edits.push({ configPath, edit: planGrant(configPath, projectPath) })
     }
-    edits.push(edit)
+  } catch (error) {
+    // Why: configs before the unreadable one are still granted, as when each was written in turn.
+    failure = error
   }
   // Records the ledger now holds for this grant, and the subset this grant added.
   const recorded: CreatedTrustRecord[] = []
@@ -175,31 +136,23 @@ export function grantCodexProjectTrust(
       added.push(...newlyAdded)
     }
   }
-  recordAhead(edits.flatMap(({ record }) => (record ? [record] : [])))
-  const published: ConfigEdit[] = []
-  let failure: unknown
+  recordAhead(edits.flatMap(({ edit }) => (edit.record ? [edit.record] : [])))
+  const landed: CreatedTrustRecord[] = []
   try {
-    for (const edit of edits) {
-      const landed = publishEdit(
+    for (const { configPath, edit } of edits) {
+      const record = publishEdit(
+        configPath,
         edit,
-        projectPath,
-        (ahead) => recordAhead(ahead ? [ahead] : []),
-        isCurrent
+        () => planGrant(configPath, projectPath),
+        (ahead) => recordAhead(ahead ? [ahead] : [])
       )
-      if (landed === null) {
-        // Why popped after: a table that could not be withdrawn keeps its record for cleanup.
-        for (const done of published.toReversed()) {
-          withdrawEdit(done, projectPath, ledgerPath)
-          published.pop()
-        }
-        break
+      if (record) {
+        landed.push(record)
       }
-      published.push(landed)
     }
   } catch (error) {
-    failure = error
+    failure ??= error
   }
-  const landed = published.flatMap(({ record }) => (record ? [record] : []))
   const forget = added.filter((record) => !landed.some((other) => sameRecord(record, other)))
   const record = landed.filter((record) => !recorded.some((other) => sameRecord(record, other)))
   if (forget.length > 0 || record.length > 0) {
@@ -217,28 +170,22 @@ export function listCodexProjectTrustOwnedConfigs(
   return openLedger(ledgerPath).listConfigFiles(projectPath)
 }
 
-// Why: the separator below a table belongs to what follows it, not to the table OrcaVIP wrote.
+// Why: the separator below a table belongs to what follows it, not to the table Orca wrote.
 function withoutTrailingSeparator(bytes: string): string {
   return bytes.replace(/[\r\n]+$/, '')
 }
 
-/** Removes the table only while it still holds exactly what OrcaVIP wrote; throws to keep the record for a retry. */
+/** Removes the table only while it still holds exactly what Orca wrote; throws to keep the record for a retry. */
 export function removeOrcaCreatedProjectTrust(
   configPath: string,
   projectPath: string,
-  ledgerPath: string,
-  stillRemoved?: () => boolean
+  ledgerPath: string
 ): void {
   const ledger = openLedger(ledgerPath)
   for (let attempt = 0; attempt < PUBLISH_ATTEMPTS; attempt++) {
-    if (stillRemoved && (!stillRemoved() || !isDirectTrustPath(configPath))) {
-      return
-    }
     const raw = readRawConfig(configPath)
     if (raw === null) {
-      if (isAbsentTrustPath(configPath) && (!stillRemoved || stillRemoved())) {
-        ledger.forget(configPath, projectPath)
-      }
+      ledger.forget(configPath, projectPath)
       return
     }
     const content = stripLeadingBom(raw)
@@ -249,30 +196,16 @@ export function removeOrcaCreatedProjectTrust(
       currentTable === null ||
       withoutTrailingSeparator(currentTable) !== withoutTrailingSeparator(ownedTable)
     ) {
-      // Why: the bytes at the path are no longer what OrcaVIP wrote, so the record no longer vouches
+      // Why: the bytes at the path are no longer what Orca wrote, so the record no longer vouches
       // for the table — dropping it keeps a later pass from deleting someone else's replacement.
-      if (
-        !stillRemoved ||
-        (stillRemoved() &&
-          isDirectTrustPath(configPath) &&
-          readRawConfig(configPath) === raw &&
-          stillRemoved())
-      ) {
-        ledger.forget(configPath, projectPath)
-      }
+      ledger.forget(configPath, projectPath)
       return
     }
     const updated = removeProjectTrustContent(content, projectPath)
-    if (stillRemoved && !stillRemoved()) {
-      return
-    }
-    if (
-      updated === content ||
-      writeTomlConfigAtomically(configPath, updated, raw, { backup: true, isCurrent: stillRemoved })
-    ) {
+    if (updated === content || writeTomlConfigAtomically(configPath, updated, raw)) {
       ledger.forget(configPath, projectPath)
       return
     }
   }
-  throw new Error(`${configPath} kept changing while OrcaVIP removed its project trust`)
+  throw new Error(`${configPath} kept changing while Orca removed its project trust`)
 }

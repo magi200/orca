@@ -67,8 +67,7 @@ export function getNotificationNavigationTarget(
   const invalidGroupExecutionHost =
     hasExecutionHost &&
     rawExecutionHost?.trim() !== LOCAL_EXECUTION_HOST_ID &&
-    executionHost?.kind !== 'runtime' &&
-    executionHost?.kind !== 'ssh'
+    executionHost?.kind !== 'runtime'
   const sharedEnvironmentId =
     executionHost?.kind === 'runtime' &&
     shareIdOfSharedHostEnvironment(executionHost.environmentId) !== null

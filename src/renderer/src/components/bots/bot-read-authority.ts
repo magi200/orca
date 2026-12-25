@@ -1,7 +1,6 @@
 // Which host incarnation answered a bot read: a delete it authorizes may only reach that same incarnation.
 import { botTarget, callBotRpc, type BotOnHost } from '@/lib/bot-hosts'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
-import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 export type BotReadAuthority =
@@ -45,7 +44,7 @@ export function sameBotReadAuthority(a: BotReadAuthority, b: BotReadAuthority): 
 /** One bot RPC fenced to the incarnation captured before it was sent, with that incarnation. */
 export async function callBotRpcWithAuthority<TResult>(
   bot: BotOnHost,
-  method: RpcMethodName,
+  method: string,
   params: unknown
 ): Promise<{ result: TResult; authority: BotReadAuthority }> {
   const authority = captureBotReadAuthority(botTarget(bot))

@@ -35,7 +35,7 @@ export async function prepareCodexPinnedLaunchHome(
       await reconcileCodexHooksForLaunch()
     } else if (enabled) {
       await codexHookService.installForLaunchPrep(home, true, isHooksEnabled)
-    } else if (readAgentHookAdmissionPhase(settings) !== 'waiting') {
+    } else if (readAgentHookAdmissionPhase(settings) === null) {
       await codexHookService.refreshRuntimeUserHooksForLaunchPrep(home)
     } else {
       const homes = { runtimeHomePath: home, systemHomePath }

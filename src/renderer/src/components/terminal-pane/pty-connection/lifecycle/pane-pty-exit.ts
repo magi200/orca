@@ -1,10 +1,9 @@
 import {
   getTerminalNoticeLifetime,
   retireTerminalNoticeLifetime
-} from '@/store/terminals/retirement/terminal-notice-lifetime'
+} from '../../provider-notices/terminal-notice-lifetime'
 import { scheduleRuntimeGraphSync } from '@/runtime/sync-runtime-graph/graph-sync-scheduler'
 import { useAppStore } from '@/store'
-import { isPaneSleepingInView } from '@/lib/workspace/sleep/worktree-sleep-intent'
 import {
   consumeCommittedPtyShutdownExit,
   deferPtyShutdownExit,
@@ -12,9 +11,9 @@ import {
 } from '../../pty-transport/shutdown/pty-shutdown-exit-deferral'
 import { POST_REPLAY_MODE_RESET } from '../../../../../../shared/terminal/protocol/input-modes/terminal-mode-reset-profiles'
 import { isProvenProcessExit } from '../../../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
+import '@/lib/agent-session/resume/sleeping-agent-pane-ownership'
 import { noteArmsHibernatedPaneWake } from './hibernated-pane-wake'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PanePtyExitSession, PanePtyExitStateSession } from './pane-pty-exit-session'
 import {
   isPtyExitHostLost,
   isPtyExitReplacedByRestart
@@ -24,13 +23,7 @@ import { noteHiddenAgentResumePtyEnded } from '../spawn/hidden-agent-resume-defe
 import { expectExitedSolePaneClose, expectExitedSplitPaneClose } from './exited-split-pane-close'
 import { handlePaneWslDistroNotFoundExit } from './pane-wsl-distro-not-found'
 
-export type PanePtyExit = {
-  handledExitPtyId: string | null
-  onExit: (ptyId: string, exitCode?: number, opts?: { preserveRendererBinding?: boolean }) => void
-  focusSurvivingPtyPaneAfterKeptExit: () => void
-}
-
-export function initializePanePtyExit(session: PanePtyExitStateSession): void {
+export function initializePanePtyExit(session: ConnectPanePtySession): void {
   session.focusSurvivingPtyPaneAfterKeptExit = (): void => {
     if (session.manager.getActivePane()?.id !== session.pane.id) {
       return
@@ -66,17 +59,14 @@ export function initializePanePtyExit(session: PanePtyExitStateSession): void {
 }
 
 /** A tab's sole pane keeps a dead terminal it freshly spawned and the user never typed into. */
-function keepsUntouchedFreshPane(
-  session: Pick<ConnectPanePtySession, 'spawnedFreshPtyId' | 'lastTerminalInputAt'>,
-  ptyId: string
-): boolean {
+function keepsUntouchedFreshPane(session: ConnectPanePtySession, ptyId: string): boolean {
   return session.spawnedFreshPtyId === ptyId && !Number.isFinite(session.lastTerminalInputAt)
 }
 
 /** Bound consecutive host-loss respawns so a crash-looping PTY host cannot spin a visible pane. */
 const HOST_LOST_REPLACEMENT_COOLDOWN_MS = 10_000
 
-export function bindPanePtyExit(session: PanePtyExitSession): void {
+export function bindPanePtyExit(session: ConnectPanePtySession): void {
   let lastHostLostReplacementAt = -Infinity
   session.onExit = (
     ptyId: string,
@@ -124,8 +114,6 @@ export function bindPanePtyExit(session: PanePtyExitSession): void {
       session.predictiveEcho?.setForegroundProgram(null)
     }
     session.handledExitPtyId = ptyId
-    // A replacement can reuse this id, so the notice must go with the process, not the id.
-    session.deps.clearPaneProcessExit?.(session.pane.id, ptyId)
     noteHiddenAgentResumePtyEnded(session)
     const processExitState =
       session.processExitStateByPtyId.get(ptyId) ?? session.currentProcessExitState
@@ -212,9 +200,7 @@ export function bindPanePtyExit(session: PanePtyExitSession): void {
         if (session.pendingHibernatedWakeTarget && !pendingWakeMatches) {
           session.pendingHibernatedWakeTarget = null
         }
-        const isRevealed =
-          session.deps.isVisibleRef.current && !isPaneSleepingInView(session.cacheKey)
-        if (isRevealed || pendingWakeMatches) {
+        if (session.deps.isVisibleRef.current || pendingWakeMatches) {
           // Consume wake after exit if reveal/mobile activation already raced arming; a second user event must not be required.
           queueMicrotask(() => {
             session.consumeHibernatedAgentWake()

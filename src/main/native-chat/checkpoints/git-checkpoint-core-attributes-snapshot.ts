@@ -1,11 +1,10 @@
 import { constants as fsConstants } from 'node:fs'
 import { open, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { fsErrorCode, isAbsentFsError } from './git-checkpoint-attributes-guard'
 import { readCommitBlob, type CommitTreeEntry } from './git-checkpoint-commit-attributes-io'
 import type { CheckpointGitTarget } from './git-checkpoint-env'
 import { toHostFsPath } from './git-checkpoint-path-containment'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
-import { hasErrorCode } from '../../../shared/errors/errno-code'
 
 export const MAX_CORE_ATTRIBUTES_BYTES = 16 * 1024 * 1024
 const COPY_CHUNK_BYTES = 64 * 1024
@@ -50,7 +49,7 @@ export async function copyBoundedCoreAttributes(
   try {
     info = await stat(hostSourcePath)
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isAbsentFsError(error)) {
       return false
     }
     throw error
@@ -64,7 +63,7 @@ export async function copyBoundedCoreAttributes(
   try {
     src = await open(hostSourcePath, fsConstants.O_RDONLY | (fsConstants.O_NONBLOCK ?? 0))
   } catch (error) {
-    if (isDefinitiveAbsence(error) || hasErrorCode(error, 'EISDIR')) {
+    if (isAbsentFsError(error) || fsErrorCode(error) === 'EISDIR') {
       return false
     }
     throw error

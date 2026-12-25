@@ -9,7 +9,6 @@ import { gitStreamStdout } from '../../command-runner/git-stream-stdout'
 import { createAbortError } from '../../command-runner/process-capture/abort-error'
 import { openDirectory } from '../../../../shared/open-directory'
 import { withRepositoryGitCause } from '../../repository-git-cause'
-import { listHiddenTrackedEdits } from './hidden-tracked-edits'
 import { isRegenerableEntry, isRegenerablePath } from './regenerable-local-paths'
 import {
   dropProjectOutputPaths,
@@ -45,13 +44,12 @@ type ComparisonBudget = {
 }
 
 /**
- * Ignored files `git worktree remove` would delete that the main checkout has no identical copy of,
- * plus tracked edits hidden from `git status`.
+ * Ignored files `git worktree remove` would delete that the main checkout has no identical copy of.
  * Regenerable output and symlinks are never at risk; the git listing and the file comparisons each get the deadline.
  */
 export async function readWorktreeAtRiskLocalFiles(args: {
   worktreePath: string
-  /** Identical copies here are recoverable; null counts every ignored file and skips hidden tracked edits. */
+  /** Identical copies here are recoverable; null counts every ignored file. */
   mainCheckoutPath: string | null
   gitOptions?: GitRuntimeOptions
   deadlineMs?: number
@@ -62,18 +60,11 @@ export async function readWorktreeAtRiskLocalFiles(args: {
   }
   const deadlineMs = args.deadlineMs ?? DEFAULT_DEADLINE_MS
   // Git's own timer starts after admission, so queueing behind other git work cannot cut the listing short.
-  const [listing, hiddenEdits] = await withRepositoryGitCause(
+  const listing = await withRepositoryGitCause(
     args.worktreePath,
     args.gitOptions ?? {},
     { family: 'status', reason: 'at-risk-files', cache: 'uncached' },
-    () =>
-      Promise.all([
-        listIgnoredPaths(args.worktreePath, args.gitOptions, deadlineMs),
-        // Submodule removal passes null and refuses on any result; hidden edits only warn.
-        args.mainCheckoutPath === null
-          ? []
-          : listHiddenTrackedEdits(args.worktreePath, args.gitOptions, deadlineMs)
-      ])
+    () => listIgnoredPaths(args.worktreePath, args.gitOptions, deadlineMs)
   )
   const signal = abortSignalWithTimeout(parentSignal, deadlineMs)
   // File reads cannot all take a signal; racing the deadline keeps a stalled mount from hanging the scan.
@@ -109,7 +100,7 @@ export async function readWorktreeAtRiskLocalFiles(args: {
   }
   const atRiskPaths: string[] = []
   let unverified = false
-  for (const relativePath of [...listedPaths, ...hiddenEdits]) {
+  for (const relativePath of listedPaths) {
     if (!hasBudgetLeft(budget)) {
       unverified = true
       break

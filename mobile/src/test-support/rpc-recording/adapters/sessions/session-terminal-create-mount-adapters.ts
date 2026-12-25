@@ -37,6 +37,7 @@ export function sessionTerminalCreateMountAdapters(
       let createError = ''
       const terminalsRef = { current: terminals }
       const activeHandleRef = { current: activeHandle }
+      const activeSessionTabIdRef: { current: string | null } = { current: null }
       const activeSessionTabTypeRef: { current: MobileSessionTabType | null } = {
         current: 'terminal'
       }
@@ -65,6 +66,7 @@ export function sessionTerminalCreateMountAdapters(
               activeHandle = typeof update === 'function' ? update(activeHandle) : update
             },
             activeSessionTabId,
+            activeSessionTabIdRef,
             setActiveSessionTabId: (update) => {
               activeSessionTabId =
                 typeof update === 'function' ? update(activeSessionTabId) : update
@@ -79,10 +81,10 @@ export function sessionTerminalCreateMountAdapters(
               createError = typeof update === 'function' ? update(createError) : update
             },
             deviceTokenRef,
+            initializedHandlesRef,
             activeHandleRef,
             activeSessionTabTypeRef,
             pendingSelectionRef,
-            sessionTabsRef: { current: [] },
             scheduleDelayedAction: (fn: () => void, ms: number) => {
               effect('schedule-delayed-action', { delayMs: ms })
               delayedActionTimers.add(setTimeout(fn, ms))
@@ -113,6 +115,7 @@ export function sessionTerminalCreateMountAdapters(
             worktreeId = String(args.worktreeId)
             activeSessionTabId =
               typeof args.activeSessionTabId === 'string' ? args.activeSessionTabId : null
+            activeSessionTabIdRef.current = activeSessionTabId
             deviceTokenRef.current = typeof args.deviceToken === 'string' ? args.deviceToken : null
             return hook.mount()
           }

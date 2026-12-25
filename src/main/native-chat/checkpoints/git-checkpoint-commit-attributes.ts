@@ -1,6 +1,7 @@
 import { lstat, readlink } from 'node:fs/promises'
 import {
   inspectSymlinkChain,
+  isAbsentFsError,
   MAX_SYMLINK_EXPANSIONS,
   type WorktreeRootBounds
 } from './git-checkpoint-attributes-guard'
@@ -22,7 +23,6 @@ import {
 } from './git-checkpoint-core-attributes-snapshot'
 import type { CheckpointGitTarget } from './git-checkpoint-env'
 import { resolveContainedHostTarget, toHostFsPath } from './git-checkpoint-path-containment'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 export type CheckpointCoreAttributesResult = {
   gitArgs: readonly string[]
@@ -161,7 +161,7 @@ export async function prepareCheckpointCoreAttributesArgs(input: {
     try {
       info = await lstat(hostTarget.hostPath)
     } catch (error) {
-      if (isDefinitiveAbsence(error)) {
+      if (isAbsentFsError(error)) {
         return fallbackResult()
       }
       throw error

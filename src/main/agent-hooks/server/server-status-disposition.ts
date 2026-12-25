@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 
 import {
-  isHookRootEvidenceUnavailable,
   needsHookRootEvidence,
   readHookProcessVerdict
 } from '../../../shared/agent-hook-listener/presence/agent-hook-owner-presence'
@@ -24,9 +23,9 @@ import type {
   RetiredPaneAlias,
   RetiredPaneFence
 } from './server-types'
-import { AgentHookServerStatusInference } from './server-status-inference'
+import { AgentHookServerCodexQuestionSkip } from './server-codex-question-skip'
 
-export abstract class AgentHookServerStatusDisposition extends AgentHookServerStatusInference {
+export abstract class AgentHookServerStatusDisposition extends AgentHookServerCodexQuestionSkip {
   protected markTabClosedForAgentStatus(tabId: string): void {
     // Refresh insertion order so only the oldest closed tabs are evicted.
     this.closedAgentStatusTabIds.delete(tabId)
@@ -101,7 +100,7 @@ export abstract class AgentHookServerStatusDisposition extends AgentHookServerSt
   protected resolveLocalHookStatusDisposition(
     source: AgentHookSource,
     event: AgentHookEventPayload,
-    hasRootEvidenceReader: boolean
+    rootEvidenceUnavailable: boolean
   ): { disposition: 'accept' | 'restart' | 'suppress'; liftRestartTokenFence?: () => void } {
     return this.resolveHookStatusDisposition(event.paneKey, {
       source,
@@ -113,9 +112,7 @@ export abstract class AgentHookServerStatusDisposition extends AgentHookServerSt
       payloadAgentType: event.payload.agentType,
       agentPresence: event.agentPresence,
       isLocal: true,
-      rootEvidenceUnavailable:
-        !hasRootEvidenceReader ||
-        isHookRootEvidenceUnavailable(this.state, this.resolvePaneKeyAlias(event.paneKey), event)
+      rootEvidenceUnavailable
     })
   }
 

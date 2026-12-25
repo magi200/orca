@@ -5,7 +5,6 @@ import { NativeChatBackgroundTasksStatus } from '../NativeChatBackgroundTasksSta
 import { workerDockFixturePane } from './worker-dock-pane-fixture'
 import { RealComposer, running } from './worker-dock-stack-fixture'
 import type { WorkerDockRowView } from './WorkerDockRow'
-import type { AgentSessionBackgroundTask } from '../../../../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
 
 // Dev-only: a chat's island with delegated chats, at the narrowest pane, folded and open, with
 // and without its own workers.
@@ -26,28 +25,23 @@ const five = [
   chat('chat-untitled', 1)
 ]
 
-const NO_COMMANDS: AgentSessionBackgroundTask[] = []
-
 function Tray({
   open,
   rows,
-  elsewhere,
-  commands = NO_COMMANDS
+  elsewhere
 }: {
   open: boolean
   rows: readonly WorkerDockRowView[]
   elsewhere: readonly WorkerDockElsewhereEntry[]
-  /** This chat's own background commands, with its Stop all. */
-  commands?: AgentSessionBackgroundTask[]
 }) {
   const [expanded, setExpanded] = useState(open)
   return (
     <NativeChatBackgroundTasksStatus
       sessionId={SOURCE}
-      tasks={commands}
+      tasks={[]}
       settledTasks={[]}
       supportsTaskStop
-      offersStopAll={commands.length > 0}
+      offersStopAll={false}
       stoppingTaskIds={new Set()}
       stoppingAll={false}
       indicatorActive
@@ -134,25 +128,3 @@ export const unlocatedOnlyOpen320 = pane(
   [],
   [{ source: 'chat-unlocated', sessionId: 'chat-unlocated', running: 2, title: 'Moved chat' }]
 )
-
-const command: AgentSessionBackgroundTask = {
-  id: 'fixture-shell-1',
-  kind: 'command',
-  description: 'npm run dev',
-  state: 'working',
-  startedAt: Date.now() - 5 * 60_000,
-  stoppable: true
-}
-const commandAndElsewhere = (open: boolean) =>
-  defineFixture({
-    width: 420,
-    render: () =>
-      workerDockFixturePane(
-        <Tray open={open} rows={[]} elsewhere={five.slice(1, 2)} commands={[command]} />,
-        undefined,
-        { composer: <RealComposer /> }
-      )
-  })
-/** H: only a background command of its own, and one other chat. */
-export const commandAndElsewhereFolded420 = commandAndElsewhere(false)
-export const commandAndElsewhereOpen420 = commandAndElsewhere(true)

@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { getFolderWorkspaceStatusRequestDependencies } from '@/store/folder-workspaces/folder-path-status'
-import { shallow } from '@/store/shallow'
-import { appStoreActions } from '@/store/actions'
-import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { useShallow } from '@/store/shallow'
+import { useAppStore } from '@/store'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useFolderWorkspacePathStatusCacheExpiryTick } from '@/lib/workspace/paths/folder-workspace-path-status-cache-expiry'
 import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
@@ -28,9 +27,7 @@ function createFolderPathStatusDependenciesSelector(requests: ReadonlyMap<string
   let connectionIds: string[] = []
   let membership = ''
   let result = EMPTY_DEPENDENCIES
-  return (
-    state: Pick<AppState, 'repos' | 'projectGroups' | 'folderWorkspaces' | 'sshConnectionStates'>
-  ) => {
+  return (state: AppState) => {
     if (requests.size === 0) {
       return EMPTY_DEPENDENCIES
     }
@@ -76,36 +73,6 @@ function createFolderPathStatusDependenciesSelector(requests: ReadonlyMap<string
   }
 }
 
-type PathStatuses = AppState['folderWorkspacePathStatuses']
-const NO_PATH_WARNINGS: PathStatuses = {}
-const readNoPathWarning = (): null => null
-
-// Only negative results affect warnings, activation and workspace creation.
-function createPathWarningsSelector() {
-  const cache = new WeakMap<PathStatuses, PathStatuses>()
-  let warnings = NO_PATH_WARNINGS
-  return (entries: PathStatuses): PathStatuses => {
-    const cached = cache.get(entries)
-    if (cached) {
-      return cached
-    }
-    let next: PathStatuses | undefined
-    for (const key in entries) {
-      const entry = entries[key]
-      if (entry?.status.exists === false) {
-        next ??= {}
-        next[key] = entry
-      }
-    }
-    const result = next ?? NO_PATH_WARNINGS
-    if (!shallow(warnings, result)) {
-      warnings = result
-    }
-    cache.set(entries, warnings)
-    return warnings
-  }
-}
-
 // Refresh rendered folder paths and ignore expired negative results while reprobes run.
 export function useFolderWorkspacePathStatusRows(args: {
   allRepoIds: string[]
@@ -114,13 +81,19 @@ export function useFolderWorkspacePathStatusRows(args: {
   folderWorkspaces: readonly FolderWorkspace[]
 }) {
   const { allRepoIds, repoMap, projectGroups, folderWorkspaces } = args
-  const [selectPathWarnings] = useState(createPathWarningsSelector)
-  const warnings = useAppStoreKey('folderWorkspacePathStatuses', selectPathWarnings)
   const {
+    folderWorkspacePathStatuses,
     fetchFolderWorkspacePathStatus,
     getFolderWorkspacePathStatusCacheKey,
     getFreshFolderWorkspacePathStatus
-  } = appStoreActions
+  } = useAppStore(
+    useShallow((s) => ({
+      folderWorkspacePathStatuses: s.folderWorkspacePathStatuses,
+      fetchFolderWorkspacePathStatus: s.fetchFolderWorkspacePathStatus,
+      getFolderWorkspacePathStatusCacheKey: s.getFolderWorkspacePathStatusCacheKey,
+      getFreshFolderWorkspacePathStatus: s.getFreshFolderWorkspacePathStatus
+    }))
+  )
   const folderPathStatusRepoMembershipKey = useMemo(
     () =>
       allRepoIds
@@ -131,7 +104,9 @@ export function useFolderWorkspacePathStatusRows(args: {
         .join('\0'),
     [allRepoIds, repoMap]
   )
-  const folderPathStatusCacheExpiryTick = useFolderWorkspacePathStatusCacheExpiryTick(warnings)
+  const folderPathStatusCacheExpiryTick = useFolderWorkspacePathStatusCacheExpiryTick(
+    folderWorkspacePathStatuses
+  )
   const projectGroupByIdForFolderPathStatus = useMemo(
     () => new Map(projectGroups.map((group) => [group.id, group])),
     [projectGroups]
@@ -177,10 +152,7 @@ export function useFolderWorkspacePathStatusRows(args: {
     () => createFolderPathStatusDependenciesSelector(requests),
     [requests]
   )
-  const dependencies = useAppStoreFields(
-    ['repos', 'projectGroups', 'folderWorkspaces', 'sshConnectionStates'],
-    selectDependencies
-  )
+  const dependencies = useAppStore(selectDependencies)
   useEffect(() => {
     for (const { request, options } of requests.values()) {
       void fetchFolderWorkspacePathStatus(request, { force: true, ...options })
@@ -195,27 +167,24 @@ export function useFolderWorkspacePathStatusRows(args: {
     getFolderWorkspacePathStatusCacheKey,
     projectGroups
   ])
-  // Invalidate warnings on routing changes or expiry, even while a check is pending.
+  // Why: status writes and expiry ticks renew the getter so an expired negative status can't keep
+  // folder workspaces disabled while a refresh is in flight.
   const getCachedFolderWorkspacePathStatus = useMemo(
     () =>
-      warnings === NO_PATH_WARNINGS
-        ? readNoPathWarning
-        : recomputeOn(
-            [dependencies, folderPathStatusCacheExpiryTick],
-            () => (request: FolderPathStatusRequest) => {
-              const options = getFolderPathStatusRouteOptions(request)
-              if (!options || !warnings[getFolderWorkspacePathStatusCacheKey(request, options)]) {
-                return null
-              }
-              return getFreshFolderWorkspacePathStatus(request, options)
-            }
-          ),
+      recomputeOn(
+        [folderWorkspacePathStatuses, folderPathStatusCacheExpiryTick],
+        () => (request: FolderPathStatusRequest) => {
+          const options = getFolderPathStatusRouteOptions(request)
+          if (!options) {
+            return null
+          }
+          return getFreshFolderWorkspacePathStatus(request, options)
+        }
+      ),
     [
-      warnings,
-      dependencies,
+      folderWorkspacePathStatuses,
       folderPathStatusCacheExpiryTick,
       getFolderPathStatusRouteOptions,
-      getFolderWorkspacePathStatusCacheKey,
       getFreshFolderWorkspacePathStatus
     ]
   )

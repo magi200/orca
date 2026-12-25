@@ -1,6 +1,5 @@
-/** Chat approvals OrcaVIP reported open. Each closes as soon as its journal item settles: answered in
- *  the worker's own chat, or gone. OrcaVIP's own answers write their closing lines themselves, except
- *  one a restart cut off. */
+/** Chat approvals Orca reported open. Each closes as soon as its journal item settles: answered in
+ *  the worker's own chat, or gone. Orca's own answers write their closing lines themselves. */
 import type { JournalPublication } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-conversations'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { subscribeForRedrive } from '../../mailbox/structured-pointer/structured-session-journal-redrive'
@@ -8,7 +7,6 @@ import { structuredMailboxCustody } from '../../mailbox/routing/structured-sessi
 import type { WorkerTurnStopReportDeps } from '../turn-stops/worker-turn-stop-report'
 import {
   chatApprovalCloseOutcome,
-  interruptedOrcaAnswerOutcome,
   readChatWorkerPrompt,
   type ChatWorkerPromptReader
 } from './chat-worker-approval-prompt'
@@ -100,9 +98,7 @@ export class ChatWorkerApprovalWatch {
       if (prompt === undefined || prompt?.body.resolution.state === 'pending') {
         continue
       }
-      const appStartedAt = Date.now() - process.uptime() * 1000
-      const outcome =
-        chatApprovalCloseOutcome(prompt) ?? interruptedOrcaAnswerOutcome(prompt, appStartedAt)
+      const outcome = chatApprovalCloseOutcome(prompt)
       const db = this.deps.getDb()
       if (outcome && !db) {
         // Keep it: the next journal change retries once the database is back.

@@ -15,23 +15,23 @@ export function getKeepScreenOnDescription(
   return needsScreenOn
     ? t(
         'settings.keepScreenOn.descriptionRequired',
-        'This computer can go to sleep when its screen turns off, so OrcaVIP keeps the screen on whenever it keeps the computer awake.'
+        'This computer can go to sleep when its screen turns off, so Orca keeps the screen on whenever it keeps the computer awake.'
       )
     : t(
         'settings.keepScreenOn.description',
-        'The screen stays on while OrcaVIP keeps this computer awake. When this is off, the screen can turn off and lock.'
+        'The screen stays on while Orca keeps this computer awake. When this is off, the screen can turn off and lock.'
       )
 }
 
 export function getKeepScreenOnSearchKeywords(t?: Translate): string[] {
   return searchKeywords(
     [
-      ['settings.keepScreenOn.keywordScreen', 'screen'],
-      ['settings.keepScreenOn.keywordLock', 'lock'],
-      ['auto.components.settings.agents.search.ff8de8a2ad', 'display'],
-      ['auto.components.settings.agents.search.66b6b82eb4', 'awake'],
-      ['auto.components.settings.agents.search.dbc8aca6b0', 'sleep'],
-      ['auto.components.settings.agents.search.0d1c334987', 'lid']
+      { key: 'settings.keepScreenOn.keywordScreen', fallback: 'screen' },
+      { key: 'settings.keepScreenOn.keywordLock', fallback: 'lock' },
+      { key: 'auto.components.settings.agents.search.ff8de8a2ad', fallback: 'display' },
+      { key: 'auto.components.settings.agents.search.66b6b82eb4', fallback: 'awake' },
+      { key: 'auto.components.settings.agents.search.dbc8aca6b0', fallback: 'sleep' },
+      { key: 'auto.components.settings.agents.search.0d1c334987', fallback: 'lid' }
     ],
     t
   )

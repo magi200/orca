@@ -17,7 +17,9 @@ import type { WorkspaceLayoutModel } from '../../../../shared/workspace-layout/w
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { loadPaneCommandLayout, type PaneCommandIds } from './pane-admission-slice-load'
 import { isReplayingFullSlicedOracle, noteSliceUsedForOracle } from './sliced-command-load-oracle'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /** A slice saves only its own records, so a map it first fills or empties patches key by key; replacing or dropping it would lose other workspaces' entries. */
 export function patchSlicedSession(
@@ -30,7 +32,7 @@ export function patchSlicedSession(
   const emptied: string[] = []
   for (const field of new Set([...Object.keys(before), ...Object.keys(after)])) {
     const [was, is] = [sides[0][field], sides[1][field]]
-    if ((was === undefined && isPlainRecord(is)) || (isPlainRecord(was) && is === undefined)) {
+    if ((was === undefined && isRecord(is)) || (isRecord(was) && is === undefined)) {
       sides[0][field] ??= {}
       sides[1][field] ??= {}
       if (is === undefined) {
@@ -48,7 +50,7 @@ export function patchSlicedSession(
   const fields: Record<string, unknown> = patched
   const dropped = emptied.filter((field) => {
     const map = fields[field]
-    return isPlainRecord(map) && Object.keys(map).length === 0
+    return isRecord(map) && Object.keys(map).length === 0
   })
   const sliceKeys = [...new Set([...workspaceKeys(from), ...workspaceKeys(to)])]
   if (dropped.length === 0) {

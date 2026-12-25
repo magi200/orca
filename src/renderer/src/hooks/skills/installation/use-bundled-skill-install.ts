@@ -1,12 +1,12 @@
 import {
   reportPreservedEdits,
   reportUncertainOutcome
-} from '@/lib/skills/presentation/skill-update-backup-warnings'
-import { bundledSkillSetupAttentionMessage } from '@/lib/skills/presentation/bundled-skill-setup-result-copy'
+} from '@/components/skills/freshness/skill-update-backup-warnings'
+import { bundledSkillSetupAttentionMessage } from '@/components/skills/setup/bundled-skill-setup-result-copy'
 import {
   bundledSkillSetupChanges,
   type BundledSkillSetupChanges
-} from '@/lib/skills/presentation/bundled-skill-setup-copy'
+} from '@/components/skills/setup/bundled-skill-setup-copy'
 import { useCallback, useRef, useState } from 'react'
 import {
   bundledSkillInstallAction,
@@ -32,11 +32,12 @@ import {
   type BundledSkillUnsupportedReason
 } from '@/runtime/skills/bundled/runtime-bundled-skills-client'
 import { notifyInstalledAgentSkillsChanged } from '../discovery/installed-agent-skill-discovery'
+import { useActiveProjectSkillRuntime } from '../runtime/useActiveProjectSkillRuntime'
 import { useMountedRef } from '../../useMountedRef'
 import {
   skillBackupHost,
   type SkillBackupHost
-} from '@/lib/skills/presentation/skill-backup-location'
+} from '@/components/skills/freshness/skill-backup-location'
 
 export type BundledSkillInstallState =
   | { kind: 'idle' }
@@ -49,7 +50,7 @@ export type BundledSkillInstallState =
       /** The host this run wrote on, so its backup paths say where they are. */
       backupHost?: SkillBackupHost
     }
-  /** An older server ("Update OrcaVIP on the server"), or an SSH host no server serves yet. */
+  /** An older server ("Update Orca on the server"), or an SSH host no server serves yet. */
   | { kind: 'unsupported'; reason: BundledSkillUnsupportedReason }
   /** The request itself failed; nothing says what reached the disk. */
   | { kind: 'failed'; message: string }
@@ -81,11 +82,12 @@ export function bundledSkillInstallNeedsAttention(state: BundledSkillInstallStat
 }
 
 /** Install for every detected agent on the planned owner host; remote installs must never fall back to this client. */
-export function useBundledSkillInstall(options: {
-  onFinished?: () => void
-  target: BundledSkillTarget | null
-}): BundledSkillInstall {
-  const { onFinished, target } = options
+export function useBundledSkillInstall(
+  options: { onFinished?: () => void; target?: BundledSkillTarget | null } = {}
+): BundledSkillInstall {
+  const { onFinished } = options
+  const activeTarget = useActiveProjectSkillRuntime().bundledSkillTarget
+  const target = options.target === undefined ? activeTarget : options.target
   const targetKey = target ? bundledSkillTargetKey(target) : null
   const registration = useBundledSkillRegistration(target)
   const [attempts, setAttempts] = useState<ReadonlyMap<string, InstallAttempt>>(new Map())

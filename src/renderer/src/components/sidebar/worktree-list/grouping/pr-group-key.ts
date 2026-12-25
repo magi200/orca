@@ -1,4 +1,3 @@
-import { reviewRepositoryOf } from '@/lib/source-control/review/review-owner'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { PRGroupKey } from '../../../../../../shared/workspace-view/workspace-pr-groups'
@@ -15,13 +14,7 @@ export function getPRGroupKey(
   prCache: PRCacheView | null
 ): PRGroupKey {
   return prGroupOfReviewFact(
-    prCache
-      ? readWorkspaceReviewFact(
-          worktree,
-          reviewRepositoryOf(repoMap, worktree) ?? undefined,
-          prCache
-        )
-      : null
+    prCache ? readWorkspaceReviewFact(worktree, repoMap.get(worktree.repoId), prCache) : null
   )
 }
 

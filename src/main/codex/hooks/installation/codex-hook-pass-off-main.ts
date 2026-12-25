@@ -1,5 +1,4 @@
 import type { AgentHookInstallStatus } from '../../../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   adoptFileObservation,
   captureFileObservation
@@ -149,6 +148,6 @@ function hookPassUnavailable(runtimeHomePath: string, error: unknown): AgentHook
     state: 'error',
     configPath: getConfigPath(runtimeHomePath),
     managedHooksPresent: false,
-    detail: `Codex hooks could not be written: ${errorMessage(error)}`
+    detail: `Codex hooks could not be written: ${error instanceof Error ? error.message : String(error)}`
   }
 }

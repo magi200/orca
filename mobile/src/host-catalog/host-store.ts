@@ -67,15 +67,11 @@ async function loadHostListSnapshot(): Promise<hostListLoads.HostListSnapshot> {
 
 export async function resolvePairingHostIdentity(
   publicKeyB64: string,
-  newHostId: string,
-  openedBy?: string
+  newHostId: string
 ): Promise<{ id: string; name: string }> {
   await hostListMutationsSettled()
   const hosts = await readStoredHostProfilesForMutation()
-  // An entry keeps its origin: the same computer from another one gets its own.
-  const match = hosts.find(
-    (host) => host.publicKeyB64 === publicKeyB64 && host.openedBy === openedBy
-  )
+  const match = hosts.find((host) => host.publicKeyB64 === publicKeyB64)
   return match
     ? { id: match.id, name: match.name }
     : { id: newHostId, name: getNextHostNameFromHosts(hosts) }
@@ -156,18 +152,11 @@ export async function savePairedHost(
   const stored = toStoredHostProfile(validated)
   const duplicateHostIds = new Set<string>()
   let updatedExistingHost = false
-  let isPairedByCode = false
   let cleanupIntentRecordedBeforeMetadata = false
   let tokenCommittedBeforeMetadata = false
   try {
     await mutateStoredHosts(async (hosts) => {
       const index = hosts.findIndex((h) => h.id === stored.id)
-      isPairedByCode =
-        Boolean(stored.openedBy) &&
-        hosts.some((h) => h.publicKeyB64 === stored.publicKeyB64 && !h.openedBy)
-      if (isPairedByCode) {
-        return hosts
-      }
       for (const candidate of hosts) {
         if (candidate.id !== stored.id && candidate.publicKeyB64 === stored.publicKeyB64) {
           duplicateHostIds.add(candidate.id)
@@ -210,10 +199,6 @@ export async function savePairedHost(
       }
     }
     throw error
-  }
-  if (isPairedByCode) {
-    // It stays the person's own, whichever pairing is saved last.
-    return scheduleUnpairedHostCredentialCleanup(stored.id).catch(() => undefined)
   }
   if (!tokenCommittedBeforeMetadata) {
     // Surface token-write failure in the catalog so recovery can retain the host.

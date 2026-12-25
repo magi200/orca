@@ -3,9 +3,8 @@
 import { botRefKey, type BotRef } from '@/lib/bot-hosts'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import { showBotItem } from '@/components/bots/items/use-bot-items'
-import type { BotItem } from '#shared/bots/bot-items'
-import { botItemsNoticeParts } from '#shared/bots/bot-items-notice-parts'
-import { createListenerSet } from '#shared/collections/listener-set'
+import type { BotItem } from '../../../../../shared/bots/bot-items'
+import { botItemsNoticeParts } from '../../../../../shared/bots/bot-items-notice-parts'
 
 type LiveItem = {
   item: BotItem | null
@@ -29,7 +28,7 @@ type LiveBot = {
 const IDLE_LIMIT = 200
 const liveItems = new Map<string, LiveItem>()
 const liveBots = new Map<string, LiveBot>()
-const cacheListeners = createListenerSet()
+const cacheListeners = new Set<() => void>()
 const resolvedAskKeys = new Set<string>()
 const readLegacyKeys = new Set<string>()
 
@@ -53,7 +52,12 @@ export function setAskResolved(askKey: string, done: boolean): void {
   }
 }
 
-export const subscribeLiveReadCache = cacheListeners.subscribe
+export function subscribeLiveReadCache(listener: () => void): () => void {
+  cacheListeners.add(listener)
+  return () => {
+    cacheListeners.delete(listener)
+  }
+}
 
 function ensureLiveItem(key: string): LiveItem {
   const entry = liveItems.get(key) ?? {
@@ -130,7 +134,9 @@ async function readLiveItem(entry: LiveItem, bot: BotRef, uid: string): Promise<
       for (const listener of entry.listeners) {
         listener()
       }
-      cacheListeners.notify()
+      for (const listener of cacheListeners) {
+        listener()
+      }
     }
   } catch (error) {
     entry.current = false

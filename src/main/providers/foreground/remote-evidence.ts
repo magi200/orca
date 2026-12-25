@@ -1,5 +1,5 @@
 import { hasControllingTty } from '../../../shared/terminal/pty/native-process/posix-controlling-terminal'
-import { recognizeForegroundCandidates } from '../../../shared/agent-status/process/foreground-process-selection'
+import { recognizeAgentProcessFromCommandLine } from '../../../shared/agent-status/process/agent-process-recognition'
 import { isShellProcess } from '../../../shared/agent-status/process/shell-process-detection'
 import { getFirstCommandToken } from '../../../shared/shell/command-resolution/command-token-scanner'
 import type {
@@ -83,31 +83,40 @@ export function resolveRemoteForegroundEvidenceFromRows(
     return { ...metadata, verdict: 'unverifiable', reason: 'fence_incomplete' }
   }
   const foreground = descendants.filter((row) => row.pgid === root.tpgid && row.tty === root.tty)
-  const recognized = recognizeForegroundCandidates(foreground, [root, ...descendants])
+  const recognized = foreground
+    .map((row) => ({ row, name: recognizeAgentProcessFromCommandLine(row.command) }))
+    .filter(
+      (
+        entry
+      ): entry is {
+        row: ProcessTableRow
+        name: NonNullable<ReturnType<typeof recognizeAgentProcessFromCommandLine>>
+      } => Boolean(entry.name)
+    )
   // One agent can hold two rows (npm Codex: node codex.js spawning native codex; Gemini relaunching itself in node):
   // that names it, and the outermost row is its fence. Two different agents prove neither.
-  if (new Set(recognized.map((entry) => entry.recognized.agent)).size > 1) {
+  if (new Set(recognized.map((entry) => entry.name.agent)).size > 1) {
     return { ...metadata, verdict: 'unverifiable', reason: 'ambiguous_foreground_group' }
   }
-  const outermost = recognized[0]
+  const candidate = recognized[0]
   const fence: PosixFence = {
     platform: 'posix',
     shellPid: root.pid,
     shellStartTime: root.startTime,
     tty: root.tty,
     foregroundPgid: root.tpgid,
-    ...(outermost?.candidate.startTime
-      ? { process: { pid: outermost.candidate.pid, startTime: outermost.candidate.startTime } }
+    ...(candidate?.row.startTime
+      ? { process: { pid: candidate.row.pid, startTime: candidate.row.startTime } }
       : {})
   }
-  if (outermost && !outermost.candidate.startTime) {
+  if (candidate && !candidate.row.startTime) {
     return { ...metadata, verdict: 'unverifiable', reason: 'candidate_start_time_missing' }
   }
   if (options.onCommandLines) {
     options.onCommandLines(
       selectLiveForegroundCommandLines(
         foreground,
-        recognized.map((entry) => entry.candidate),
+        recognized.map((entry) => entry.row),
         request.fallbackProcess
       )
     )
@@ -115,7 +124,7 @@ export function resolveRemoteForegroundEvidenceFromRows(
   return {
     ...metadata,
     verdict: 'live',
-    processName: outermost?.recognized.processName ?? null,
+    processName: candidate?.name.processName ?? null,
     fence
   }
 }

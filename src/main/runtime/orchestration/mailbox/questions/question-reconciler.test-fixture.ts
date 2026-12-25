@@ -16,7 +16,6 @@ export function startRestingQuestionReconciler(
       chatHandingOver: () => false,
       terminal: () => null,
       terminalHandingOver: () => false,
-      botDeleted: () => false,
       ...reads
     },
     notices,

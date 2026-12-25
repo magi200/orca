@@ -1,12 +1,12 @@
 // A bot's `send --type status` to another bot or its own other chat wakes no one: where its work
-// stands lives on an item, so OrcaVIP records it there and the other bot reads it when it needs it.
+// stands lives on an item, so Orca records it there and the other bot reads it when it needs it.
 import {
   BOT_ITEM_OPEN_STATUSES,
   isOpenBotItemStatus
 } from '../../../../../../shared/bots/bot-items'
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import type { OrchestrationPartyIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
-import { botRequestRefusal, botNotFound } from '../../../../../bots/requests/bot-request-policy'
+import { botRequestRefusal, botNotFound } from '../../../../../bots/bot-request-policy'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotItemRecord } from '../../../../../bots/bot-items-schema'
@@ -53,7 +53,7 @@ function isRecordedStatus(
   )
 }
 
-/** The bot whose own status send this is, when OrcaVIP records it instead of sending it; null for any
+/** The bot whose own status send this is, when Orca records it instead of sending it; null for any
  *  other mail. Read before `--item` routing and `--file` claims, which a recorded status skips. */
 export async function recordedStatusSender(
   runtime: OrcaRuntimeService,

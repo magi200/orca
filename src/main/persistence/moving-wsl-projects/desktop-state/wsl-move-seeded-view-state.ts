@@ -7,29 +7,18 @@
  */
 import type { ClosedTerminalTabTombstone } from '../../../../shared/workspace-layout/terminal-surfaces/closed-terminal-tab-tombstones'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import {
-  holdsUnsavedText,
-  unsavedDraftFiles,
-  withUnsavedTexts
-} from '../../../../shared/workspace-session/repeated-editor-files'
 import { ownedEditorFileId } from '../../../../shared/workspace-session/workspace-session-pane-ownership'
+import { isHostBoundOpenFile } from '../../migrating-orcad-catalog/source/worktrees/orcad-source-draft-rename'
 import type { WslMoveRewriteScope } from './wsl-move-rewrite-scope'
-import { wslMoveUnsavedEdits } from './wsl-move-unsaved-edits'
 
-type ViewStateScope = Pick<
-  WslMoveRewriteScope,
-  'inScope' | 'isShownWorktree' | 'worktreeId' | 'path'
-> & {
+type ViewStateScope = Pick<WslMoveRewriteScope, 'inScope' | 'worktreeId' | 'path'> & {
   /** The environment the moved files open under on this desktop: their editor ids name it. */
   destinationEnvironmentId: string
 }
 
 type LocalViewState = Pick<
   WorkspaceSessionState,
-  | 'openFilesByWorktree'
-  | 'activeFileIdByWorktree'
-  | 'markdownFrontmatterVisible'
-  | 'closedTerminalTabTombstonesByTabId'
+  'openFilesByWorktree' | 'markdownFrontmatterVisible' | 'closedTerminalTabTombstonesByTabId'
 >
 
 /** `seed` with this desktop's view state of `seededWorkspaceIds` laid over it; null if unchanged. */
@@ -46,7 +35,7 @@ export function withWslMoveSeededViewState(
     const hostKey = scope.worktreeId(owner)
     return seededWorkspaceIds.has(hostKey) ? hostKey : null
   }
-  const drafts = withDrafts(seed, local, scope, seededWorkspaceIds)
+  const drafts = withDrafts(seed, local, scope, seeded)
   const frontmatter = withFrontmatter(seed, local, scope, seeded)
   const tombstones = withClosedTabTombstones(seed, local, seeded)
   if (!drafts && !frontmatter && !tombstones) {
@@ -66,26 +55,40 @@ function withDrafts(
   seed: WorkspaceSessionState,
   local: LocalViewState,
   scope: ViewStateScope,
-  seededWorkspaceIds: ReadonlySet<string>
+  seeded: SeededKey
 ): WorkspaceSessionState['openFilesByWorktree'] | null {
   const openFilesByWorktree = { ...seed.openFilesByWorktree }
   let changed = false
-  for (const [hostKey, edits] of Object.entries(wslMoveUnsavedEdits(local, scope))) {
-    if (!seededWorkspaceIds.has(hostKey)) {
+  for (const [owner, files] of Object.entries(local.openFilesByWorktree ?? {})) {
+    const hostKey = seeded(owner)
+    if (!hostKey) {
       continue
     }
-    openFilesByWorktree[hostKey] = (openFilesByWorktree[hostKey] ?? []).map((held) => {
-      const edit = edits.find((file) => file.filePath === held.filePath)
-      if (!edit || holdsUnsavedText(held)) {
-        return held
+    for (const file of files) {
+      if (file.dirtyDraftContent === undefined || isHostBoundOpenFile(file)) {
+        continue
       }
-      changed = true
-      // Owned by the host now, as the SSH move's draft rename makes it, so saves reach the host.
-      return withUnsavedTexts(
-        { ...held, runtimeEnvironmentId: scope.destinationEnvironmentId },
-        unsavedDraftFiles([edit])
+      const hostPath = scope.path(file.filePath)
+      const held = openFilesByWorktree[hostKey] ?? []
+      const index = held.findIndex(
+        (entry) => entry.filePath === hostPath && entry.dirtyDraftContent === undefined
       )
-    })
+      if (index === -1) {
+        continue
+      }
+      const next = [...held]
+      // Owned by the host now, as the SSH move's draft rename makes it, so saves reach the host.
+      next[index] = {
+        ...held[index],
+        runtimeEnvironmentId: scope.destinationEnvironmentId,
+        dirtyDraftContent: file.dirtyDraftContent,
+        ...(file.lastKnownDiskSignature !== undefined
+          ? { lastKnownDiskSignature: file.lastKnownDiskSignature }
+          : {})
+      }
+      openFilesByWorktree[hostKey] = next
+      changed = true
+    }
   }
   return changed ? openFilesByWorktree : null
 }

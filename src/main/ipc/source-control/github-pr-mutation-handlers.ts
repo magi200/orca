@@ -1,7 +1,6 @@
 import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
 import { OptionalGhAccountExpectation } from '../../../shared/rpc-contract/github/github-repo-target-params'
-import { registerIpcHandlers, type IpcHandleRegistrar } from '../lazy-ipc-group'
-import type { GitHubPRMutationChannel } from '../../../shared/github/github-ipc-channels'
+import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../shared/github/repositories/repository-identity'
 import type { GitHubPullRequestStateUpdate } from '../../../shared/work-items/issue-mutation-types'
 import { markPRReadyForReview } from '../../github/client/update/pr-ready'
@@ -20,7 +19,7 @@ import {
   getGitHubLocalGitOptionArgs,
   getGitHubRepoConnectionId,
   type GitHubRepoScopedArgs
-} from '../../github/repositories/github-repo-routing'
+} from './github-repo-routing'
 import { broadcastGitHubWorkItemMutation } from '../../github/work-items/github-work-item-mutation-port'
 
 function broadcastSuccessfulPRMutation(
@@ -35,18 +34,12 @@ function broadcastSuccessfulPRMutation(
   }
 }
 
-export function registerGitHubPRMutationHandlers(
-  store: Store,
-  ipc: IpcHandleRegistrar<GitHubPRMutationChannel>
-): void {
-  registerIpcHandlers(ipc, {
-    'gh:updatePRTitle': async (
+export function registerGitHubPRMutationHandlers(store: Store, ipc: IpcHandleRegistrar): void {
+  ipc.handle(
+    'gh:updatePRTitle',
+    async (
       event,
-      args: GitHubRepoScopedArgs & {
-        prNumber: number
-        title: string
-        prRepo?: GitHubOwnerRepo | null
-      }
+      args: { repoPath: string; prNumber: number; title: string; prRepo?: GitHubOwnerRepo | null }
     ) => {
       const repo = assertRegisteredGitHubRepo(args, store)
       const ok = await updatePRTitle(
@@ -59,8 +52,12 @@ export function registerGitHubPRMutationHandlers(
       )
       broadcastSuccessfulPRMutation(ok, repo.path, repo.id, args.prNumber, event.sender.id)
       return ok
-    },
-    'gh:mergePR': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:mergePR',
+    async (
       event,
       args: GitHubRepoScopedArgs & {
         prNumber: number
@@ -81,8 +78,12 @@ export function registerGitHubPRMutationHandlers(
       )
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
       return result
-    },
-    'gh:setPRAutoMerge': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:setPRAutoMerge',
+    async (
       event,
       args: GitHubRepoScopedArgs & {
         prNumber: number
@@ -103,8 +104,12 @@ export function registerGitHubPRMutationHandlers(
       )
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
       return result
-    },
-    'gh:updatePRState': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:updatePRState',
+    async (
       event,
       args: GitHubRepoScopedArgs & {
         prNumber: number
@@ -130,8 +135,12 @@ export function registerGitHubPRMutationHandlers(
       )
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
       return result
-    },
-    'gh:markPRReadyForReview': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:markPRReadyForReview',
+    async (
       event,
       args: GitHubRepoScopedArgs & {
         prNumber: number
@@ -155,8 +164,12 @@ export function registerGitHubPRMutationHandlers(
       )
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
       return result
-    },
-    'gh:rerunPRChecks': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:rerunPRChecks',
+    async (
       _event,
       args: GitHubRepoScopedArgs & {
         prNumber: number
@@ -180,8 +193,12 @@ export function registerGitHubPRMutationHandlers(
         getGitHubRepoConnectionId(repo),
         ...getGitHubLocalGitOptionArgs(store, repo)
       )
-    },
-    'gh:requestPRReviewers': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:requestPRReviewers',
+    async (
       event,
       args: GitHubRepoScopedArgs & {
         prNumber: number
@@ -200,8 +217,12 @@ export function registerGitHubPRMutationHandlers(
       )
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
       return result
-    },
-    'gh:removePRReviewers': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:removePRReviewers',
+    async (
       event,
       args: GitHubRepoScopedArgs & {
         prNumber: number
@@ -220,8 +241,12 @@ export function registerGitHubPRMutationHandlers(
       )
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
       return result
-    },
-    'gh:submitPRReview': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:submitPRReview',
+    async (
       event,
       args: GitHubRepoScopedArgs & {
         prNumber: number
@@ -249,5 +274,5 @@ export function registerGitHubPRMutationHandlers(
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
       return result
     }
-  })
+  )
 }

@@ -68,7 +68,7 @@ export function startScreencastViewerEvents(
     stops.push(
       params.downloadCopyStreams === 1 && pairedDeviceId
         ? watchDownloadsWithCopies(page.browserPageId, pairedDeviceId, emit)
-        : browserManager.downloads.watch(page.browserPageId, emit)
+        : browserManager.watchDownloads(page.browserPageId, emit)
     )
   }
   // The print() calls this viewer's own input makes.
@@ -100,7 +100,7 @@ function watchDownloadsWithCopies(
   emit: (event: BrowserScreencastResult) => void
 ): () => void {
   let stopped = false
-  const stop = browserManager.downloads.watch(browserPageId, (event) => {
+  const stop = browserManager.watchDownloads(browserPageId, (event) => {
     // A client-hosted page's download went to its workspace, and a claimed one is deleted once
     // its feature reads it: neither is a file this host keeps.
     if (

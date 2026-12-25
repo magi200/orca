@@ -23,7 +23,7 @@ import {
   useWslHostsPaused
 } from '../../../../runtime/hosts/wsl/use-wsl-hosts-enabled'
 import { sidebarHostDisplayLabel } from '../../worktree-list/controls/sidebar-host-options'
-import { getWslHostsPausedShortLabel } from '@/runtime/hosts/wsl/wsl-host-row-status'
+import { getWslHostsPausedShortLabel } from '../../host-admission/wsl/wsl-host-row-status'
 import {
   canConnectAddRepoHost,
   canSelectAddRepoHost
@@ -254,7 +254,7 @@ export function AddProjectHostSubmenu({
                     <span className="text-[11px] text-muted-foreground">
                       {t(
                         'auto.components.sidebar.AddRepoHostSelector.addRemoteServerDetail',
-                        'OrcaVIP on another computer, no SSH needed.'
+                        'Orca on another computer, no SSH needed.'
                       )}
                     </span>
                   </span>
@@ -276,7 +276,7 @@ export function AddProjectHostSubmenu({
                       <span className="text-[11px] text-muted-foreground">
                         {t(
                           'auto.components.sidebar.AddRepoHostSelector.addWslHostDetailNative',
-                          'Run an OrcaVIP server inside a WSL 2 distro.'
+                          'Run an Orca server inside a WSL 2 distro.'
                         )}
                       </span>
                     </span>

@@ -6,7 +6,7 @@ import {
   flushEditorViewsForSave,
   flushPendingEditorBuffer,
   hasPendingEditorBufferChange
-} from '@/store/slices/editor/buffers/editor-pending-flush'
+} from '../save/flush/editor-pending-flush'
 import { getDuplicateDirtySavePaths, restartSaveTargets } from './editor-autosave-state-projections'
 import type { AppStoreApi, EditorSaveQueue } from '../save/queue/editor-save-queue-contract'
 import type {

@@ -16,7 +16,6 @@ import { formatGetAppState, formatListWindows } from './computer-format'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { errorMessage } from '../../shared/errors/error-message'
 
 export type ComputerWaitCondition =
   | { kind: 'text'; value: string }
@@ -174,7 +173,7 @@ async function assertDisabledStateSupported(
     // Why: without the trait every element reads as enabled, so the wait would pass at once.
     throw new RuntimeClientError(
       'unsupported_capability',
-      `The ${result.provider} computer-use provider on this host does not report disabled elements, so --enabled cannot be checked. Update OrcaVIP on that host, or wait with --text instead.`
+      `The ${result.provider} computer-use provider on this host does not report disabled elements, so --enabled cannot be checked. Update Orca on that host, or wait with --text instead.`
     )
   }
 }
@@ -201,7 +200,7 @@ async function pollUntil<T>(
       if (code === 'runtime_timeout' && Date.now() - startedAt >= timeoutMs) {
         miss = 'the last read did not answer before the deadline'
       } else if (code && NOT_YET_CODES.has(code)) {
-        miss = `${code}: ${errorMessage(error)}`
+        miss = `${code}: ${error instanceof Error ? error.message : String(error)}`
       } else {
         throw error
       }

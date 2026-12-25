@@ -10,11 +10,9 @@ const projections = new WeakMap<
   Electron.WebContents,
   {
     read: () => BrowserGuestMetadata | null
-    peek: () => BrowserGuestMetadata | null
     publish: () => void
   }
 >()
-const observers = new Set<(browserPageId: string) => void>()
 const sessionHolds = new WeakSet<Electron.WebContents>()
 
 export function setBrowserGuestSessionHold(guest: Electron.WebContents, held: boolean): void {
@@ -24,23 +22,6 @@ export function setBrowserGuestSessionHold(guest: Electron.WebContents, held: bo
     sessionHolds.delete(guest)
   }
   publishBrowserGuestMetadata(guest)
-}
-
-/** Every page whose guest details change, whichever window shows it, if any does. */
-export function observeBrowserGuestMetadata(observer: (browserPageId: string) => void): () => void {
-  observers.add(observer)
-  return () => observers.delete(observer)
-}
-
-export function notifyBrowserGuestMetadataObservers(browserPageId: string): void {
-  for (const observer of observers) {
-    observer(browserPageId)
-  }
-}
-
-/** The last observed details, without announcing a new revision to the window. */
-export function peekBrowserGuestMetadata(guest: Electron.WebContents): BrowserGuestMetadata | null {
-  return projections.get(guest)?.peek() ?? null
 }
 
 export function readBrowserGuestMetadata(guest: Electron.WebContents): BrowserGuestMetadata | null {
@@ -123,7 +104,6 @@ export function installBrowserGuestMetadata({
     next.revision = ++revision
     previous = next
     send(next)
-    notifyBrowserGuestMetadataObservers(next.browserPageId)
     return next
   }
   const onNavigate = (_event: Electron.Event, url: string): void => {
@@ -162,11 +142,6 @@ export function installBrowserGuestMetadata({
     }
     loading = true
     publish('start')
-    // Loading was already announced, before the guest had named where it is going.
-    const browserPageId = resolveOwner()
-    if (browserPageId) {
-      notifyBrowserGuestMetadataObservers(browserPageId)
-    }
   }
   const onStartLoading = (): void => {
     if (guest.isLoadingMainFrame() && !isChromiumInternalErrorUrl(guest.getURL())) {
@@ -206,7 +181,6 @@ export function installBrowserGuestMetadata({
       loading = guest.isLoadingMainFrame() || isBrowserPageFirstLoadHeld(guest)
       return publish()
     },
-    peek: () => read(),
     publish: () => {
       publish()
     }

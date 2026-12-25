@@ -7,7 +7,7 @@ import { afterPendingTabs } from '@/runtime/workspace-layout/intents/layout-owne
 import {
   hasEditorFrameFlush,
   runAfterEditorFramesFlush
-} from '@/store/slices/editor/buffers/editor-pending-flush'
+} from '../../editor/save/flush/editor-pending-flush'
 import { closeTerminalTab } from './terminal-tab-actions'
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
 import { closeWorkspaceBrowserTab } from '@/lib/browser/workspace/workspace-browser-tab-close'

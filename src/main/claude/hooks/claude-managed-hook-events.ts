@@ -105,11 +105,11 @@ export type ManagedHookEvent = {
 
 export type ClaudeManagedHookPlan = {
   install: readonly ManagedHookEvent[]
-  /** Retire only OrcaVIP entries, preserving user hooks. */
+  /** Retire only Orca entries, preserving user hooks. */
   retire: readonly ManagedHookEvent[]
-  /** Retire removes only OrcaVIP's entry; leave preserves the entire slot. */
+  /** Retire removes only Orca's entry; leave preserves the entire slot. */
   statusLine: 'install' | 'retire' | 'leave'
-  /** Events whose `async` the plan owns (true: Claude runs it without waiting; it only notifies OrcaVIP). */
+  /** Events whose `async` the plan owns (true: Claude runs it without waiting; it only notifies Orca). */
   asyncByEvent?: Readonly<Record<string, boolean>>
 }
 
@@ -121,19 +121,17 @@ export function getClaudeManagedHookPlan(
       claudeKnowsHookEvent(claudeVersion, event.eventName) &&
       (!('installFrom' in event) || claudeVersionReaches(claudeVersion, event.installFrom))
   )
-  const versionKnown = parseClaudeCliVersion(claudeVersion) !== null
   // A failed version probe must not retire entries installed using a known version.
-  const retire = versionKnown
-    ? CLAUDE_MANAGED_EVENTS.filter((event) => !install.includes(event))
-    : []
+  const retire =
+    parseClaudeCliVersion(claudeVersion) === null
+      ? []
+      : CLAUDE_MANAGED_EVENTS.filter((event) => !install.includes(event))
   return {
     install,
     retire,
     statusLine: claudeKnowsStatusLine(claudeVersion) ? 'install' : 'retire',
-    // Claude holds the model request for a blocking prompt hook; an unknown version keeps any installed async choice.
-    ...(versionKnown
-      ? { asyncByEvent: { UserPromptSubmit: claudeRunsAsyncPromptHook(claudeVersion) } }
-      : {})
+    // Claude holds the model request for a blocking prompt hook; the listener orders a prompt event that lands late.
+    asyncByEvent: { UserPromptSubmit: claudeRunsAsyncPromptHook(claudeVersion) }
   }
 }
 

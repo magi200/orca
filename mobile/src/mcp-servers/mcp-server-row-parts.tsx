@@ -4,7 +4,7 @@ import { Image, Text, View } from 'react-native'
 import { Globe, Lock, SquareTerminal } from 'lucide-react-native'
 import type { BotToolDetails } from '../../../src/shared/bot-tools'
 import { composioLogoUrl } from '../../../src/shared/composio/composio-apps'
-import { MobileConnectorLogo } from '../bots/connectors/MobileConnectorSourceIcon'
+import { MobileConnectorLogo } from '../bots/MobileConnectorSourceIcon'
 import { LIST_ROW_PADDING } from '../components/list/ListGroup'
 import type { Translate } from '../i18n/mobile-i18n'
 import { radii, spacing, typography } from '../theme/mobile-theme'
@@ -32,7 +32,7 @@ export function McpServerMark({
 
 export function McpAppLogo({ slug }: { slug: string }) {
   const styles = useThemedStyles(stylesSheet)
-  // OrcaVIP's own marks follow the theme; Composio's GitHub logo is black on the dark page.
+  // Orca's own marks follow the theme; Composio's GitHub logo is black on the dark page.
   if (slug === 'github' || slug === 'linear') {
     return <MobileConnectorLogo source={slug} size={LOGO} />
   }
@@ -81,7 +81,7 @@ export function McpDetailRow({
   )
 }
 
-/** How a server OrcaVIP doesn't sign in to runs: its command or address, with secrets as names only. */
+/** How a server Orca doesn't sign in to runs: its command or address, with secrets as names only. */
 export function mcpDetailRows(details: BotToolDetails, t: Translate) {
   const { server } = details
   if ('url' in server) {

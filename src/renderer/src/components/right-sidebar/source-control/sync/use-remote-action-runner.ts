@@ -18,8 +18,6 @@ import { refreshSourceControlAfterRemoteAction, resolveRemoteActionError } from 
 import { orcaRebaseMarkerFromResult } from './orca-rebase-marker'
 import type { SourceControlStatusRefresh } from './use-status-refresh'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
-import { runGitRemoteOutcome } from '@/diagnostics/telemetry/workflow-outcomes'
 
 export type SourceControlRemoteActionKind =
   | 'push'
@@ -134,27 +132,25 @@ export function useSourceControlRemoteActionRunner({
           try {
             if (kind === 'publish' || kind === 'push' || kind === 'force_push') {
               if (memberPush && memberReview) {
-                const op = kind === 'force_push' ? 'force_push' : 'push'
                 const end = appStoreActions.beginRemoteOperation(kind, target.worktreeId)
-                const tel = () => useAppStore.getState().settings?.telemetry
-                await runGitRemoteOutcome(tel, op, (markPush) =>
-                  runWithFinally(async () => {
-                    const proof = options?.memberProof ?? memberReview.capture?.()
-                    if (proof && !options?.target && !options?.memberProof) {
-                      const opts = { kind: 'push' as const, upstream: displayedUpstream }
-                      await verifyMemberProof(proof, target, head, branchName, entries, opts)
-                    }
-                    const forceWithLease =
-                      kind === 'force_push' ? reviewedPushLease(displayedUpstream) : false
-                    markPush()
-                    const req = {
+                await runWithFinally(async () => {
+                  const proof = options?.memberProof ?? memberReview.capture?.()
+                  if (proof && !options?.target && !options?.memberProof) {
+                    await verifyMemberProof(proof, target, head, branchName, entries, {
+                      kind: 'push',
+                      upstream: displayedUpstream
+                    })
+                  }
+                  await memberReview.push(
+                    {
                       pushTarget: target.pushTarget,
-                      forceWithLease,
+                      forceWithLease:
+                        kind === 'force_push' ? reviewedPushLease(displayedUpstream) : false,
                       setUpstream: kind === 'publish'
-                    }
-                    await memberReview.push(req, proof)
-                  }, end)
-                )
+                    },
+                    proof
+                  )
+                }, end)
               } else {
                 await pushBranch(
                   target.worktreeId,
@@ -255,7 +251,7 @@ export function useSourceControlRemoteActionRunner({
             const actionError: SourceControlActionError = {
               kind,
               message: resolveRemoteActionError(kind, error),
-              rawError: errorMessage(error),
+              rawError: error instanceof Error ? error.message : String(error),
               syncPushStage: kind === 'sync' ? isSyncPushStageError(error) : false,
               branchName: failureBranchName,
               worktreePath: target.worktreePath,

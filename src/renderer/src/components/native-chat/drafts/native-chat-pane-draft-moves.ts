@@ -1,5 +1,6 @@
 import { ReverseIndexedMap } from '../../../../../shared/collections/reverse-indexed-map'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
   deferredRemovals,
   dirtyScopes,
@@ -16,7 +17,7 @@ import type {
   CopiedPaneDraft,
   NativeChatComposerDraftOwner
 } from './native-chat-composer-draft-storage'
-import { parseDraftPane } from './native-chat-draft-scope'
+import { nativeChatDraftScopeSupportsStagedRemoteUploads } from './native-chat-draft-scope'
 
 const PREFIX = 'orca:nativeChatPendingPaneMoves:v1:'
 type Recovery = {
@@ -119,7 +120,11 @@ function removeCheckpoint(key: string): void {
 }
 
 function isPaneScope(scope: unknown): scope is string {
-  return typeof scope === 'string' && !!parseDraftPane(scope)
+  return (
+    typeof scope === 'string' &&
+    !!parsePaneKey(scope) &&
+    !nativeChatDraftScopeSupportsStagedRemoteUploads(scope)
+  )
 }
 
 function readRecovery(): Recoveries {
@@ -165,7 +170,7 @@ function readRecovery(): Recoveries {
       if (
         isPaneScope(other) &&
         !candidates.has(other) &&
-        parseDraftPane(other)?.leafId === parseDraftPane(scope)?.leafId
+        parsePaneKey(other)?.leafId === parsePaneKey(scope)?.leafId
       ) {
         candidates.set(other, candidate)
       }

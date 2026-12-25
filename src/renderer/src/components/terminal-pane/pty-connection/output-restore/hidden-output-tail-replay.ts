@@ -10,12 +10,6 @@ import { isPaneReplaying, waitForTerminalReplayWritesParsed } from '../../snapsh
 import { shouldWritePtyOutputForeground } from '../output/foreground-output-visibility'
 import { hasHiddenGraphicsOutputGap } from '../output/hidden-graphics-delivery'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type {
-  PaneSessionBase,
-  PaneSnapshotReplay,
-  HiddenRestoreProgress,
-  RestoredSnapshotBaseline
-} from '../pane-session-field-groups'
 
 const SYNCHRONIZED_OUTPUT_MODE = '\x1b[?2026'
 
@@ -28,31 +22,8 @@ function isWellFormedTail(tail: PtyHiddenOutputTail): boolean {
   )
 }
 
-export type HiddenOutputTailReplaySession = PaneSessionBase &
-  PaneSnapshotReplay &
-  HiddenRestoreProgress &
-  RestoredSnapshotBaseline &
-  Pick<
-    ConnectPanePtySession,
-    | 'hasReceivedPtyOutput'
-    | 'transportStreamGeneration'
-    | 'ackHiddenOutputRestoreApplied'
-    | 'isHiddenDeliveryGateManagedPty'
-    | 'hiddenOutputRestoreScheduled'
-    | 'hiddenOutputRestoreRetryDeferred'
-    | 'hiddenOutputRestorePendingChunks'
-    | 'hiddenOutputRestorePendingOverflow'
-    | 'isForegroundRestoreBackpressureContext'
-    | 'hiddenRendererStateDirty'
-    | 'hiddenStartupRendererQueryPending'
-    | 'deferredReattachLiveData'
-    | 'pendingReplayData'
-    | 'shouldProtectNativeWindowsSynchronizedOutput'
-    | 'synchronizedForegroundOutputActive'
-  >
-
 function canContinueFromHiddenTail(
-  session: HiddenOutputTailReplaySession,
+  session: ConnectPanePtySession,
   ptyId: string,
   tail: PtyHiddenOutputTail
 ): boolean {
@@ -97,7 +68,7 @@ function canContinueFromHiddenTail(
 
 /** True when the tail was written and the episode needs no snapshot; its ACK follows the parse. */
 export function replayHiddenOutputTail(
-  session: HiddenOutputTailReplaySession,
+  session: ConnectPanePtySession,
   ptyId: string,
   hiddenDropEpisode: number,
   tail: PtyHiddenOutputTail

@@ -14,7 +14,6 @@ import {
 import { parseWebPairingInput } from './web-pairing'
 import { WebRuntimeClient } from '../runtime/client/web-runtime-client'
 import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { useTranslate } from '@/i18n/use-translate'
 import { readWebDeviceKeySupport } from '../runtime/security/web-device-key-support'
 import { webSessionPairingGuidance } from './web-pairing-security-guidance'
@@ -34,7 +33,7 @@ export default function WebConnect({
   const t = useTranslate()
   const existingEnvironment = readStoredWebRuntimeEnvironment()
   const [name, setName] = useState(
-    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'OrcaVIP Server'
+    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Orca Server'
   )
   const [pairingCode, setPairingCode] = useState(initialPairingInput ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +49,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.invalidPairingInput',
-          'Enter a valid OrcaVIP pairing URL or pairing code.'
+          'Enter a valid Orca pairing URL or pairing code.'
         )
       )
       return
@@ -59,7 +58,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.mobileScopeRejected',
-          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this OrcaVIP server → New Link.'
+          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
         )
       )
       return
@@ -68,7 +67,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.mixedContentWebSocket',
-          'This HTTPS page cannot connect to a plain ws:// OrcaVIP server. Open the web client over HTTP or pair with a wss:// endpoint.'
+          'This HTTPS page cannot connect to a plain ws:// Orca server. Open the web client over HTTP or pair with a wss:// endpoint.'
         )
       )
       return
@@ -91,7 +90,7 @@ export default function WebConnect({
         setError(
           t(
             'auto.web.WebConnect.mobileScopeRejected',
-            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this OrcaVIP server → New Link.'
+            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
           )
         )
         return
@@ -103,7 +102,7 @@ export default function WebConnect({
       })
       onConnected()
     } catch (err) {
-      setError(errorMessage(err))
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       client.close()
       setConnecting(false)
@@ -141,12 +140,12 @@ export default function WebConnect({
           </div>
           <div className="min-w-0">
             <h1 className="text-base font-semibold leading-6">
-              {t('auto.web.WebConnect.e3bcd082ac', 'Connect to OrcaVIP')}
+              {t('auto.web.WebConnect.e3bcd082ac', 'Connect to Orca')}
             </h1>
             <p className="mt-1 text-sm leading-5 text-muted-foreground">
               {t(
                 'auto.web.WebConnect.3affe7de3a',
-                'Paste a pairing URL from an OrcaVIP server that this browser can reach.'
+                'Paste a pairing URL from an Orca server that this browser can reach.'
               )}
             </p>
           </div>
@@ -235,8 +234,7 @@ export default function WebConnect({
             ) : (
               <Cable size={15} aria-hidden />
             )}
-            {/* Page translation replaces bare text nodes, which crashes the icon swap beside them. */}
-            <span>{t('auto.web.WebConnect.b411ec0069', 'Connect')}</span>
+            {t('auto.web.WebConnect.b411ec0069', 'Connect')}
           </Button>
         </div>
       </div>

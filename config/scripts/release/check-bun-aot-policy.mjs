@@ -5,6 +5,7 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import {
+  BUN_AOT_HELPERS_OFF_WITHOUT_POLICY,
   BUN_AOT_POLICY_MAX_BYTES,
   BUN_AOT_ROLLOUT_PLATFORMS,
   parseBunAotRolloutPolicy,
@@ -17,9 +18,6 @@ export const BUN_AOT_POLICY_CHANNELS = ['next', 'stable', 'v2/next', 'v2/stable'
 
 // Helpers with a switch of their own, read by apps after 1.4.320.
 export const BUN_AOT_STAGED_HELPER_CHANNELS = ['staged-helpers/next', 'staged-helpers/stable']
-
-// Every app that reads these names has the slow daemon.
-const SLOW_DAEMON_HELPERS = ['macos-daemon', 'terminal-daemon']
 
 function platformsEqual(left, right) {
   for (const platform of BUN_AOT_ROLLOUT_PLATFORMS) {
@@ -61,7 +59,7 @@ export function validateBunAotPolicyChange({ channel, baseRaw, candidateRaw }) {
   if (isStagedHelpers && !isDeepStrictEqual(candidateParsed.policy, JSON.parse(candidateRaw))) {
     throw new Error(`${relPath} has a helper or field that apps would ignore`)
   }
-  for (const helper of isStagedHelpers ? SLOW_DAEMON_HELPERS : []) {
+  for (const helper of isStagedHelpers ? BUN_AOT_HELPERS_OFF_WITHOUT_POLICY : []) {
     const entry = candidateParsed.policy.helpers[helper]
     if (entry && entry.killSwitch !== true) {
       throw new Error(

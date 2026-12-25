@@ -21,7 +21,10 @@ import {
   type WindowWorkspaceRef
 } from './window-claim-types'
 import { cloneSplitSelection, parseSplitSelection } from './window-split-selection'
-import { isPlainRecord } from '../validation/plain-record'
+
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 export function parseExactHostId(value: unknown): ExecutionHostId | null {
   if (typeof value !== 'string') {
@@ -37,7 +40,7 @@ export function isNonEmptyString(value: unknown): value is string {
 
 function parseReturnTo(raw: unknown): GroupClaimReturnTo | null {
   if (
-    !isPlainRecord(raw) ||
+    !isPlainObject(raw) ||
     !isNonEmptyString(raw.groupId) ||
     (raw.beforeTabId !== null && !isNonEmptyString(raw.beforeTabId))
   ) {
@@ -48,7 +51,7 @@ function parseReturnTo(raw: unknown): GroupClaimReturnTo | null {
 
 /** Parse one persisted claim strictly across project, workspace, group, and bot kinds. */
 export function parseWindowClaim(raw: unknown): WindowClaim | null {
-  if (!isPlainRecord(raw)) {
+  if (!isPlainObject(raw)) {
     return null
   }
   const hostId = parseExactHostId(raw.hostId)
@@ -107,13 +110,13 @@ export function parseWindowClaim(raw: unknown): WindowClaim | null {
 }
 
 function parseWindowOwnershipView(raw: unknown): WindowOwnershipView | null {
-  if (!isPlainRecord(raw)) {
+  if (!isPlainObject(raw)) {
     return null
   }
   let activeWorkspace: WindowWorkspaceRef | null
   if (raw.activeWorkspace === null) {
     activeWorkspace = null
-  } else if (isPlainRecord(raw.activeWorkspace)) {
+  } else if (isPlainObject(raw.activeWorkspace)) {
     const hostId = parseExactHostId(raw.activeWorkspace.hostId)
     if (!hostId || !isNonEmptyString(raw.activeWorkspace.workspaceKey)) {
       return null
@@ -160,7 +163,7 @@ function parseMixedClaimsEntries(
   const entries: PersistedMixedWindowClaim[] = []
   for (const item of raw) {
     if (
-      !isPlainRecord(item) ||
+      !isPlainObject(item) ||
       typeof item.index !== 'number' ||
       !Number.isInteger(item.index) ||
       item.index <= 0
@@ -264,7 +267,7 @@ export function encodeWindowOwnershipPayload(
 /** Strict decoder: unknown version, malformed claim, empty claims, duplicate items, group claims mixed
  * with other kinds or spanning workspaces, or project claims mixed with other non-floating kinds return null. */
 export function decodeWindowOwnershipPayload(raw: unknown): WindowOwnershipPayload | null {
-  if (!isPlainRecord(raw) || raw.v !== WINDOW_OWNERSHIP_PAYLOAD_VERSION) {
+  if (!isPlainObject(raw) || raw.v !== WINDOW_OWNERSHIP_PAYLOAD_VERSION) {
     return null
   }
   if (!Array.isArray(raw.claims) || raw.claims.length === 0) {

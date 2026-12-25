@@ -1,10 +1,9 @@
-// How each bot request ended, as OrcaVIP saw it: answered by mail, posted where the asker asked, ended
+// How each bot request ended, as Orca saw it: answered by mail, posted where the asker asked, ended
 // with no answer, or dropped unread. The first outcome stands, but for an answer, which may follow
-// any; OrcaVIP tells the sender at most once, and passes on one answer.
+// any; Orca tells the sender at most once, and passes on one answer.
 import { ORCHESTRATION_UNBOUND_RUN_ID } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import type { MessageRow } from '../orchestration-records'
 import type { OrchestrationDb } from '../orchestration-db'
-import { noteQuestionEdge } from '../messages/question-edges'
 import { BOT_REQUEST_QUALIFIED_COLUMNS, type BotRequestRow } from './bot-request-store'
 
 export const BOT_REQUEST_OUTCOMES = ['answered', 'posted', 'unanswered', 'dropped'] as const
@@ -36,17 +35,13 @@ export function recordBotRequestOutcome(
 
 /** Any outcome ends what its asker may still be owed, so nothing decided later sends it again. */
 function settleAwaitedQuestion(db: OrchestrationDb, messageId: string): void {
-  const { changes } = db.db
+  db.db
     .prepare('UPDATE bot_requests SET awaiting = NULL WHERE message_id = ? AND awaiting = 1')
     .run(messageId)
-  // A handoff never awaits: it holds its parent until its chat stops, not until its outcome.
-  if (changes > 0) {
-    noteQuestionEdge({ kind: 'settled', id: messageId })
-  }
 }
 
 /** Records a bot's answer by mail: the first, or the one after its post in the thread (`posted`);
- *  a late one after OrcaVIP said it couldn't still stands. Null for a later reply, which still reaches
+ *  a late one after Orca said it couldn't still stands. Null for a later reply, which still reaches
  *  the asker but leaves the outcome as it was. */
 export function recordBotAnswer(
   this: OrchestrationDb,

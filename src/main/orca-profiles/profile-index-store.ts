@@ -247,6 +247,10 @@ export function ensureActiveOrcaProfile(
   return buildActiveOrcaProfileState(index, activeProfile, userDataPath)
 }
 
+export function isDefaultLocalOrcaProfileId(profileId: string): boolean {
+  return profileId === DEFAULT_LOCAL_ORCA_PROFILE_ID
+}
+
 export function getOrcaProfileListState(
   userDataPath = getProfileUserDataPath()
 ): OrcaProfileListState {

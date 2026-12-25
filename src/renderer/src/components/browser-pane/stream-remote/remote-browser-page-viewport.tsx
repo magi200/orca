@@ -35,7 +35,7 @@ import { BrowserNewTabPage } from '../new-tab/BrowserNewTabPage'
 import {
   shouldShowRemoteBrowserNewTabPage,
   useRemoteBrowserPendingInitialOpen
-} from '@/lib/browser/navigation/remote-browser-initial-open'
+} from './remote-browser-initial-open'
 import {
   canReconnectRemoteBrowserStream,
   type RemoteBrowserStreamStatus

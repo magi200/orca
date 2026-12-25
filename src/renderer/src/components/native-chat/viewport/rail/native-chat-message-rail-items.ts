@@ -1,7 +1,6 @@
 // Index loaded prompts by virtualizer slots; older outline prompts have no slot until paging loads them.
 
 import {
-  isPersonWrittenNativeChatMessage,
   nativeChatTurnReplyPreviews,
   nativeChatUserMessagePreview
 } from '../../../../../../shared/agent-session/view/messages/agent-session-conversation-outline'
@@ -108,10 +107,19 @@ export function buildNativeChatRailItems(
     for (let index = 0; index < (updates?.length ?? 1); index++) {
       const message = updates ? updates[index]! : slot.message
       // Exclude withdrawn sends.
-      if (!isPersonWrittenNativeChatMessage(message) || message.stoppedBeforeStart === true) {
+      if (
+        message.role !== 'user' ||
+        message.orcaNotice !== undefined ||
+        message.from !== undefined ||
+        message.stoppedBeforeStart === true
+      ) {
         continue
       }
-      const preview = nativeChatUserMessagePreview(message)
+      const run = message.automationRun
+      // A run's tick names its automation, never the prompt as if the owner wrote it.
+      const preview = run
+        ? { text: run.automation.name, imageCount: 0 }
+        : nativeChatUserMessagePreview(message)
       const hasImages = preview.imageCount > 0
       const prior = previous[items.length]
       items.push(

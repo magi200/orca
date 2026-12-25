@@ -917,7 +917,7 @@ function Assert-OrcaInputAllowed($Process) {
     $ownLevel = [OrcaDesktopWin32]::GetProcessIntegrityLevel($PID)
     # Why: UIPI silently drops input to a higher-integrity process; unknown levels proceed as before.
     if ($targetLevel -lt 0 -or $ownLevel -lt 0 -or $targetLevel -le $ownLevel) { return }
-    throw "target_elevated: $(Get-OrcaAppName $Process) runs as administrator, so Windows blocks input to it from OrcaVIP; no input was sent"
+    throw "target_elevated: $(Get-OrcaAppName $Process) runs as administrator, so Windows blocks input to it from Orca; no input was sent"
 }
 
 function Get-OrcaWindowFrame([IntPtr]$WindowHandle, $RootElement) {
@@ -2044,7 +2044,7 @@ function Invoke-OrcaLaunchApp($Operation) {
         if ($name.Contains($fragment.Replace(" ", ""))) { throw "appBlocked(`"$name`")" }
     }
     $activate = [bool]$Operation.activate
-    # Why: OrcaVIP runs this script with ELECTRON_RUN_AS_NODE=1, which would start an Electron app as bare Node.
+    # Why: Orca runs this script with ELECTRON_RUN_AS_NODE=1, which would start an Electron app as bare Node.
     Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
     $startedAt = (Get-Date).AddSeconds(-1)
     try {
@@ -2077,7 +2077,7 @@ function Get-OrcaHandshake {
         supports = [pscustomobject]@{
             apps = [pscustomobject]@{ list = $true; bundleIds = $false; pids = $true; launch = $true }
             windows = [pscustomobject]@{ list = $true; targetById = $true; targetByIndex = $true; focus = $false; moveResize = $false }
-            observation = [pscustomobject]@{ screenshot = $true; annotatedScreenshot = $false; elementFrames = $false; ocr = $false; disabledState = $true }
+            observation = [pscustomobject]@{ screenshot = $true; annotatedScreenshot = $false; elementFrames = $true; ocr = $false; disabledState = $true }
             actions = [pscustomobject]@{
                 click = $true
                 typeText = $true
@@ -2883,9 +2883,6 @@ function Invoke-OrcaOperation($Operation) {
                 }
                 $pointerNeed = "element $($Operation.element.index) has no Invoke, Select or Toggle action, so clicking it needs the real mouse"
                 $alternative = "For a text field, use set-value instead."
-                if (@(Get-OrcaExpandCollapseActions $element) -contains "Expand") {
-                    $alternative += " This element lists Expand, so try perform-secondary-action --action Expand first."
-                }
             }
             $clickHandle = $handle
             $clickRoot = $root

@@ -30,16 +30,11 @@ export function filterUsageSessions<
   })
 }
 
-/** Rows for exactly `day`; every scanner keeps daily rows sorted by day, oldest first. */
-export function dailyRowsOn<T extends { day: string }>(rows: readonly T[], day: string): T[] {
-  let end = rows.length
-  // A clock moved back over midnight leaves rows for the next day.
-  while (end > 0 && rows[end - 1].day > day) {
-    end--
-  }
-  let start = end
-  while (start > 0 && rows[start - 1].day === day) {
+/** Rows on or after `day`; every scanner keeps daily rows sorted by day, oldest first. */
+export function dailyRowsFrom<T extends { day: string }>(rows: readonly T[], day: string): T[] {
+  let start = rows.length
+  while (start > 0 && rows[start - 1].day >= day) {
     start--
   }
-  return rows.slice(start, end)
+  return rows.slice(start)
 }

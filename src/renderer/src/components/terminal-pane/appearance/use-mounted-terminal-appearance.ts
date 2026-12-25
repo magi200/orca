@@ -39,14 +39,15 @@ export function useMountedTerminalAppearance(
     ) {
       return
     }
-    applyTerminalAppearance(manager, {
-      settings: currentSettings,
-      systemPrefersDark: systemPrefersDarkRef.current,
-      paneTransports: deps.paneTransportsRef.current,
-      effectiveMacOptionAsAlt: deps.effectiveMacOptionAsAltRef.current,
-      paneMode2031: deps.paneMode2031Ref.current,
-      paneLastThemeMode: deps.paneLastThemeModeRef.current
-    })
+    applyTerminalAppearance(
+      manager,
+      currentSettings,
+      systemPrefersDarkRef.current,
+      deps.paneTransportsRef.current,
+      deps.effectiveMacOptionAsAltRef.current,
+      deps.paneMode2031Ref.current,
+      deps.paneLastThemeModeRef.current
+    )
   }, [
     deps.mountedManager,
     deps.settings,

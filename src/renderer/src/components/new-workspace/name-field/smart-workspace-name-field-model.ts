@@ -1,4 +1,3 @@
-import type { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending-workspace-emoji-shortcodes'
 import type React from 'react'
 import type { useAppStore } from '@/store'
 import type { parseGitHubIssueOrPRLink } from '../../../../../shared/github/repositories/links'
@@ -6,6 +5,7 @@ import type { GitHubWorkItem } from '../../../../../shared/github/work-items/wor
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import type { JiraIssue, JiraSite } from '../../../../../shared/jira/jira-types'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
+import type { BaseRefSearchResult } from '../../../../../shared/repository/repo-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type {
   SmartNameMode,
@@ -14,11 +14,6 @@ import type {
 
 export type RepoOption = ReturnType<typeof useAppStore.getState>['repos'][number]
 
-export type JiraIssueSelectOptions = {
-  /** Linked in the background rather than by a row pick, so it must not undo the user's own input. */
-  automatic?: boolean
-}
-
 export type SmartWorkspaceNameFieldProps = {
   repos: readonly RepoOption[]
   selectedRepo?: RepoOption | null
@@ -26,17 +21,12 @@ export type SmartWorkspaceNameFieldProps = {
   onRepoChange: (repoId: string) => void
   value: string
   onValueChange: (value: string) => void
-  pendingEmojiShortcodes: PendingWorkspaceEmojiShortcodes
   onGitHubItemSelect: (item: GitHubWorkItem) => void
   /** Optional; when omitted, GitLab paste-URL detection is silently skipped. */
   onGitLabItemSelect?: (item: GitLabWorkItem) => void
   onBranchSelect: (refName: string, localBranchName: string) => void
   onLinearIssueSelect: (issue: LinearIssue) => void
-  onJiraIssueSelect?: (
-    issue: JiraIssue,
-    sourceContext: TaskSourceContext,
-    options?: JiraIssueSelectOptions
-  ) => void
+  onJiraIssueSelect?: (issue: JiraIssue, sourceContext: TaskSourceContext) => void
   onOpenJiraSettings?: () => void
   selectedSource: SmartWorkspaceNameSelection | null
   onClearSelectedSource: () => void
@@ -82,6 +72,16 @@ export type CrossRepoPrompt = {
 export type RepoSlugTarget = {
   repo: RepoOption
   sourceContext: TaskSourceContext | null | undefined
+}
+
+export type SmartWorkspaceNameFieldSearchState = {
+  debouncedQuery: string
+  githubItems: GitHubWorkItem[]
+  gitlabItems: GitLabWorkItem[]
+  branches: BaseRefSearchResult[]
+  branchResultsSource: { repoId: string; query: string } | null
+  linearIssues: LinearIssue[]
+  jiraIssues: JiraIssue[]
 }
 
 export const EMPTY_REPO_SEARCH_REPOS: readonly RepoOption[] = []
