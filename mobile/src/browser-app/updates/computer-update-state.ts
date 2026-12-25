@@ -71,16 +71,3 @@ export function lastingFailure(error: string | null): UpdateFailure | null {
       return null
   }
 }
-
-const INSTALL_REFUSALS: ReadonlySet<string> = new Set([
-  'remote_update_manual_required',
-  'remote_update_policy_blocked',
-  'remote_update_server_policy_blocked',
-  'remote_update_version_mismatch',
-  'remote_update_not_available',
-  'remote_update_not_downloaded'
-])
-
-/** The computer said no to the install, so nothing was started there. */
-export const refusedInstall = (error: string | null): boolean =>
-  error !== null && INSTALL_REFUSALS.has(error)
