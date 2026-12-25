@@ -15,7 +15,7 @@ vi.mock('../windows/windows-native-registry', () => ({
   })
 }))
 
-// Data values Windows 11 25H2 wrote when io.github.magi200.orcavip was added to, then removed from, the
+// Data values Windows 11 25H2 wrote when com.stablyai.orca was added to, then removed from, the
 // Priority only list through the shell's QuietHours service.
 const LISTS_ORCA =
   '43 42 01 00 0A 02 01 00 2A 06 FB 8A 91 D9 06 2A 2B 0E 3E 43 42 01 00 C2 0A 01 CD 14 06 02 05 ' +
@@ -32,12 +32,12 @@ describe('Windows Focus Assist Priority only', () => {
   beforeAll(() => Object.defineProperty(process, 'platform', { value: 'win32' }))
   afterAll(() => Object.defineProperty(process, 'platform', { value: platform }))
 
-  it('lets the sound play when the priority list names OrcaVIP', async () => {
+  it('lets the sound play when the priority list names Orca', async () => {
     readPriorityOnlyProfile.mockReturnValue(bytes(LISTS_ORCA))
     await expect(isOrcaSilencedByFocus()).resolves.toBe(false)
   })
 
-  it('keeps the sound muted when the priority list omits OrcaVIP', async () => {
+  it('keeps the sound muted when the priority list omits Orca', async () => {
     readPriorityOnlyProfile.mockReturnValue(bytes(LISTS_NO_APPS))
     await expect(isOrcaSilencedByFocus()).resolves.toBe(true)
   })

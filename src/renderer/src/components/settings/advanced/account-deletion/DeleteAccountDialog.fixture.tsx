@@ -64,7 +64,7 @@ const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
     hookScripts: null,
     hosts: [],
     terminalDaemon: {
-      location: '~/Library/Application Support/orcavip/daemon',
+      location: '~/Library/Application Support/orca/daemon',
       state: 'present',
       detail: null
     },
@@ -119,7 +119,7 @@ export const advancedSection = defineFixture({
       <SettingsGroup title="Uninstall">
         <OrcaUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
       </SettingsGroup>
-      <SettingsGroup title="OrcaVIP account">
+      <SettingsGroup title="Orca account">
         <DeleteAccountSection />
       </SettingsGroup>
     </div>

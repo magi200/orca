@@ -91,7 +91,7 @@ export class AcpStructuredChildren {
     })
   }
 
-  /** OrcaVIP ends the run itself: its turn ends interrupted now, so a reply the agent still sends
+  /** Orca ends the run itself: its turn ends interrupted now, so a reply the agent still sends
    *  before it exits can't settle it, then the child stops. */
   interrupt(sessionId: string, reason: string): void {
     const session = this.sessions.get(sessionId)
@@ -270,7 +270,7 @@ export class AcpStructuredChildren {
   }
 
   /** Taken when the process exit is first seen, so a start settling meanwhile cannot miss it. A
-   *  connection OrcaVIP closed first keeps that cause; only a bare exit is the agent's own. */
+   *  connection Orca closed first keeps that cause; only a bare exit is the agent's own. */
   recordExit(
     sessionId: string,
     generation: string,
@@ -304,7 +304,7 @@ export class AcpStructuredChildren {
     ) {
       return
     }
-    // OrcaVIP refusing what the agent wrote outranks the exit its cleanup then causes.
+    // Orca refusing what the agent wrote outranks the exit its cleanup then causes.
     this.recordEnding(session, error)
     if (!isAcpReadySession(session)) {
       session.historyCatchUp?.abort()

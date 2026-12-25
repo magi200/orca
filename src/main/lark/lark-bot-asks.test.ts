@@ -275,7 +275,7 @@ describe('another bot asking on Feishu/Lark', () => {
     })
     expect(asker).not.toHaveProperty('app')
     expect(connectorAskerPrompt('lark', asker!).text).toContain(
-      `who has access (not your owner) · written for them by their OrcaVIP bot <@${PIP.seenByOther}|Pip>`
+      `who has access (not your owner) · written for them by their Orca bot <@${PIP.seenByOther}|Pip>`
     )
   })
 
@@ -366,9 +366,9 @@ describe('another bot asking on Feishu/Lark', () => {
     }
   })
 
-  it('takes an interim reply of a turn typed in OrcaVIP as the app, which nobody asked', async () => {
+  it('takes an interim reply of a turn typed in Orca as the app, which nobody asked', async () => {
     const h = await samAsksPip()
-    await ask(h, { id: await says(h, 0, 'reply', 'typed in OrcaVIP'), threadId: 'omt_pip' })
+    await ask(h, { id: await says(h, 0, 'reply', 'typed in Orca'), threadId: 'omt_pip' })
     await personAsks(h, 2)
   })
 
