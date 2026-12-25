@@ -100,5 +100,30 @@ if (mode === 'swapped') {
   check(all === 'neither', `Cleanup does not list a checkout that replaced one of its own (${all})`)
 }
 
+// What the window itself does: refused as long as nobody was asked, and after its question the workspace goes.
+if (mode === 'chosen') {
+  const row = await until('the workspace in the list', async () => (await listed()).find((entry) => same(entry.path, own)), 30)
+  const refusal = await app(`await window.api.worktrees.remove({ worktreeId: ${JSON.stringify(row.id)}, force: true }).then((reply) => JSON.stringify(reply), (error) => error.message)`)
+  check(/Only a person can delete it/.test(refusal) && existsSync(path.join(own, 'secret.env')), `Without the question the window may not delete it either (${refusal})`)
+  const item = JSON.stringify(`[data-worktree-id=${JSON.stringify(row.id)}] [data-worktree-context-menu-scope]`)
+  await until('its Delete', () => app(`(async () => {
+    const row = document.querySelector(${item})
+    if (!row) return null
+    row.scrollIntoView({ block: 'center' })
+    const { x, y } = row.getBoundingClientRect()
+    row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: x + 20, clientY: y + 10 }))
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    const entry = [...document.querySelectorAll('[role="menu"] [role^="menuitem"]')].find((found) => found.textContent.trim().startsWith('Delete'))
+    entry?.click()
+    return Boolean(entry)
+  })()`), 60)
+  const dialog = `document.querySelector('[role="dialog"], [role="alertdialog"]')`
+  const question = await until('the question', () => app(`${dialog}?.textContent || null`), 20)
+  check(question.includes('OrcaVIP did not make this workspace. Official Orca may still be using it.'), `The question says whose it may be (${question.slice(0, 220)})`)
+  check(existsSync(path.join(own, 'secret.env')), 'Nothing is deleted while it asks')
+  await app(`([...${dialog}.querySelectorAll('button')].find((button) => button.textContent.trim().startsWith('Delete')).click(), true)`)
+  check(await until('the workspace to go', () => !existsSync(path.join(own, 'secret.env')), 60), 'After a person confirmed, it is deleted')
+}
+
 if (mode === 'unchanged') check(existsSync(official) && JSON.stringify(filesOf(official)) === readFileSync(notes, 'utf8'), "Official Orca's workspace is as before the update")
 process.exitCode = failed ? 1 : 0

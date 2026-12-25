@@ -138,12 +138,26 @@ Step 'Workspaces of both apps in the old folder'
 Test-Workspaces 'after'
 $refused = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$officialWorkspace", '--force'
 Check (-not $refused.ok -and $refused.error.message -match 'left it in place') "Deleting official Orca's by command is refused ($($refused.error.message))"
+# Another app's workspace in a folder that somebody chose, with files that Git does not have.
+$chosen = "$env:RUNNER_TEMP\chosen\orca\workspaces\proof-project\their-ws"
+Set-Content "$project\.git\info\exclude" 'secret.env'
+git -C $project worktree add -q --detach $chosen
+Set-Content "$chosen\secret.env" 'only copy'
+Set-Content "$chosen\uncommitted.txt" 'only copy'
+foreach ($options in @(), @('--force')) {
+  $refused = Invoke-Cli $OrcaVip (@('worktree', 'rm', '--worktree', "path:$chosen") + $options)
+  Check (-not $refused.ok -and $refused.error.message -match 'Only a person can delete it') "The command line may not delete another app's workspace in a chosen folder $options ($($refused.error.message))"
+  Check ((Get-Content "$chosen\secret.env") -eq 'only copy' -and (Get-Content "$chosen\uncommitted.txt") -eq 'only copy') 'Its ignored and its uncommitted file are still there'
+}
+Test-Workspaces 'chosen' $chosen
 # Another checkout where OrcaVIP once had one: its old record must not count for it.
 $swapped = New-Workspace $OrcaVip 'swapped'
 Start-Sleep -Seconds 5
 git -C $project worktree remove --force $swapped
 git -C $project worktree add -q --detach $swapped
 Test-Workspaces 'swapped' $swapped
+$refused = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$swapped", '--force'
+Check (-not $refused.ok -and $refused.error.message -match 'left it in place') "The command line may not delete it ($($refused.error.message))"
 Check (Test-Path "$swapped\.git") 'It is still there'
 if ($updates) {
   # Its records go with the project; its workspaces must still be known.
