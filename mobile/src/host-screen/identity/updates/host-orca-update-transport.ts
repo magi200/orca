@@ -71,9 +71,16 @@ export async function readSnapshot(
 export function stageTransport(
   connections: RpcClientContextValue,
   hostId: string,
-  alive: () => boolean
+  alive: () => boolean,
+  onInstallRefused?: () => void
 ): RemoteServerUpdateStageTransport {
-  const client = () => connectedClient(connections, hostId)
+  const client = () => {
+    // Ownership can end during the final runtime read just before install.
+    if (!alive()) {
+      throw new Error('host_removed')
+    }
+    return connectedClient(connections, hostId)
+  }
   let last: { snapshot: RemoteServerUpdaterSnapshot; at: number } | null = null
   return {
     getRuntimeStatus: async (_id, timeoutMs, options) => {
@@ -93,8 +100,13 @@ export function stageTransport(
     check: async (_id, options) =>
       updaterCheck.interpret(await updaterCheck.request(client(), options)),
     download: async () => updaterDownload.interpret(await updaterDownload.request(client())),
-    install: async (_id, options) =>
-      updaterInstall.interpret(await updaterInstall.request(client(), options ?? {})),
+    install: async (_id, options) => {
+      const result = await updaterInstall.request(client(), options ?? {})
+      if (result.ok === false) {
+        onInstallRefused?.()
+      }
+      return updaterInstall.interpret(result)
+    },
     // A removed computer ends the stage at its next tick instead of polling out its deadline.
     wait: (milliseconds) =>
       new Promise((resolve, reject) =>
