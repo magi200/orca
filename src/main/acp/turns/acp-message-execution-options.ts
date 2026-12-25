@@ -33,7 +33,7 @@ import {
 export type AcpStaleModelRecycle = {
   /** Claims the one recycle a send's message, or with `model` the chat's model, allows. */
   claim: (model?: string) => boolean
-  /** Whether Orca's fresh catalog lists `model`; throws if a Stop withdrew the send meanwhile. */
+  /** Whether OrcaVIP's fresh catalog lists `model`; throws if a Stop withdrew the send meanwhile. */
   freshlyListed: (model: string) => Promise<boolean>
 }
 
@@ -218,7 +218,7 @@ export async function prepareAcpMessageOptions(
   return { applied: true, ...(options.model ? { confirmedModel: options.model } : {}) }
 }
 
-/** Only a model Orca's fresh catalog lists may be missing from this process's own list. */
+/** Only a model OrcaVIP's fresh catalog lists may be missing from this process's own list. */
 async function recyclesUnlisted(
   session: AcpStructuredSession,
   staleModel: AcpStaleModelRecycle | undefined,
@@ -287,7 +287,7 @@ function offeredEffort(session: AcpStructuredSession, effort: string | undefined
     : effort
 }
 
-/** Orca's own words name the agent and the next step; the agent's reply stays a diagnostic. */
+/** OrcaVIP's own words name the agent and the next step; the agent's reply stays a diagnostic. */
 function modelCommandRefusal(
   error: AcpModelCommandRefusedError,
   value: string,

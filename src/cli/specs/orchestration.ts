@@ -73,7 +73,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     usage:
       'orca orchestration check [--terminal <handle>] [--run <run_id>] [--dispatch <dispatch_id>] [--ack <delivery_id>] [--unread | --peek | --all] [--types <type,...>] [--format] [--wait] [--timeout-ms <n>] [--retry-request <id>] [--json]\n' +
       "  default: return the bound Run's oldest unread FIFO batch and mark it handled.\n" +
-      '  --ack: optional; acknowledges a batch from an older Orca that does not mark it.\n' +
+      '  --ack: optional; acknowledges a batch from an older OrcaVIP that does not mark it.\n' +
       '  --peek: return only unread messages without marking them read.\n' +
       '  --all: return recent messages for the handle; does not mark read.\n' +
       '  --wait: block until a matching message arrives or --timeout-ms expires.\n' +
@@ -136,7 +136,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'Rows preview each body in 200 characters and keep only payload ids; --full prints them whole.',
       'With --json, result.messages[] uses from, optional to, and boolean handled. The from field omits the dispatch: prefix. With --full --json, read from_handle, optional to_handle, and SQLite integer read (0 or 1).',
-      'Without --terminal or --run it lists every mailbox on this Orca. --run <run_id> keeps all mail in that Run, including mail to its workers; --terminal run:<run_id> keeps only the coordinator mailbox.',
+      'Without --terminal or --run it lists every mailbox on this OrcaVIP. --run <run_id> keeps all mail in that Run, including mail to its workers; --terminal run:<run_id> keeps only the coordinator mailbox.',
       '--pending-questions keeps worker questions no one has answered, even after a check handled them. A worker question shows questionStatus (pending, answered or closed); askerTold means its worker was already told to decide itself, and a pending one still takes your reply.'
     ]
   },
@@ -226,7 +226,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'request', 'on'],
     notes: [
       'Read-only: it never starts, retries, or settles anything, so it is safe to run after any lost response.',
-      'completed means the mutation landed and --retry-request replays the recorded outcome instead of starting a second one. pending means the original mutation is still running or Orca restarted before recording its outcome; wait for a live original command, otherwise replay with --retry-request.',
+      'completed means the mutation landed and --retry-request replays the recorded outcome instead of starting a second one. pending means the original mutation is still running or OrcaVIP restarted before recording its outcome; wait for a live original command, otherwise replay with --retry-request.',
       'absent means this runtime holds no receipt for that request under your caller identity: it never arrived, it failed before recording anything, or the receipt was pruned. Absent is not proof that nothing happened.',
       'A command about a worker on a paired server keeps its receipt on that server; --on <server> asks there.'
     ]
@@ -254,7 +254,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['orchestration', 'ask'],
-    summary: 'Ask the coordinator a question; Orca wakes you with the answer',
+    summary: 'Ask the coordinator a question; OrcaVIP wakes you with the answer',
     rootHelp: { section: 'Orchestration', order: -2, summary: 'Ask the coordinator a question' },
     usage:
       'orca orchestration ask (--question <text> | --resume <message_id>) [--to <run:id>] [--run <run_id>] [--options <csv>] [--wait] [--timeout-ms <n>] [--from <handle>] [--retry-request <id>] [--json]',
@@ -273,7 +273,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     ],
     identityFlagRoles: { from: 'caller' },
     notes: [
-      'From a worker, a new question goes to its coordinator and ask returns at once: end your turn, and Orca wakes you with the answer as mail. A worker that already finished waits for the answer instead. --wait and --resume block until the answer instead; --timeout-ms accepts 1 to 1800000 ms per wait (default 600000 = 10 minutes, max 30 minutes), and a timeout leaves the question pending.'
+      'From a worker, a new question goes to its coordinator and ask returns at once: end your turn, and OrcaVIP wakes you with the answer as mail. A worker that already finished waits for the answer instead. --wait and --resume block until the answer instead; --timeout-ms accepts 1 to 1800000 ms per wait (default 600000 = 10 minutes, max 30 minutes), and a timeout leaves the question pending.'
     ]
   },
   ...ORCHESTRATION_GATE_COMMAND_SPECS,

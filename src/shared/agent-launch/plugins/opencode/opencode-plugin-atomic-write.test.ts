@@ -72,7 +72,7 @@ describe('opencode-plugin-atomic-write', () => {
     const pluginsDir = join(testDir, 'plugins')
     mkdirSync(pluginsDir, { recursive: true })
     const realFile = join(testDir, 'dotfiles-plugin.js')
-    const linkFile = join(pluginsDir, 'orca-opencode-status.js')
+    const linkFile = join(pluginsDir, 'orcavip-opencode-status.js')
 
     realWrite(realFile, 'initial content', 'utf8')
     symlinkSync(realFile, linkFile)
@@ -145,7 +145,7 @@ describe('opencode-plugin-atomic-write', () => {
     const pluginsDir = join(testDir, 'overlay', 'plugins')
     mkdirSync(pluginsDir, { recursive: true })
     const userPlugin = join(testDir, 'user-plugin.js')
-    const overlayPlugin = join(pluginsDir, 'orca-opencode-status.js')
+    const overlayPlugin = join(pluginsDir, 'orcavip-opencode-status.js')
 
     realWrite(userPlugin, 'user original source', 'utf8')
     symlinkSync(userPlugin, overlayPlugin)

@@ -286,7 +286,7 @@ async function loadDiff(
   // own text, so it still needs the HEAD side; a binary result makes no such claim.
   if (rightBlob.failed && result.kind === 'text' && !compareAgainstHead) {
     throw new Error(
-      `Could not read ${filePath}. Another program may be using it, or Orca may lack permission.`
+      `Could not read ${filePath}. Another program may be using it, or OrcaVIP may lack permission.`
     )
   }
   // Converted output and the LFS store can change independently of the stamp.

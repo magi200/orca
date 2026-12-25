@@ -8,7 +8,7 @@ export type ManagedDataAccountSummary = {
   label: string
   integrations: string[]
   createdAt: number
-  /** Set when Orca saw a sign-in fail on this profile; cleared when it signs in again. */
+  /** Set when OrcaVIP saw a sign-in fail on this profile; cleared when it signs in again. */
   signedOutAt?: number
 }
 
@@ -116,7 +116,7 @@ export type ClaudeManagedAccountSummary = {
   createdAt: number
   updatedAt: number
   lastAuthenticatedAt: number
-  /** Its folder holds no login yet, e.g. an account saved by an older Orca; it needs a sign-in. */
+  /** Its folder holds no login yet, e.g. an account saved by an older OrcaVIP; it needs a sign-in. */
   needsSignIn?: true
   /** Its folder holds a login for another identity; the saved account stays untouched until re-signed in. */
   mismatchedLogin?: ClaudeMismatchedFolderLogin
@@ -152,7 +152,7 @@ export type ClaudeRateLimitAccountsState = {
   systemDefaultOrganizationUuid?: string
   /** The host folder System default launches use, when accounts exist. */
   systemDefaultHome?: string
-  /** An older Orca's copy-based switching once wrote an account's login into System default. */
+  /** An older OrcaVIP's copy-based switching once wrote an account's login into System default. */
   systemDefaultMayBeCopied?: boolean
   /** The host's System default Claude login is missing, expired, or refused as signed out. */
   systemDefaultNeedsSignIn?: ClaudeSystemDefaultSignInIssue

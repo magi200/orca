@@ -8,7 +8,7 @@ const SEALED = {
   ORCA_TERMINAL_HANDLE: 'structworker_a',
   ORCA_BOT_TOOLS_TOKEN: 'bot-a-secret',
   ORCA_STRUCTURED_SESSION: '1',
-  ORCA_USER_DATA_PATH: '/orca-data',
+  ORCAVIP_USER_DATA_PATH: '/orca-data',
   ORCA_CLI_COMMAND: '/orca-data/cli/bin/orca',
   ORCA_ENVIRONMENT: ''
 }
@@ -45,7 +45,7 @@ describe('SharedToolProcessSession', () => {
       ORCA_TERMINAL_HANDLE: null,
       ORCA_BOT_TOOLS_TOKEN: null,
       ORCA_STRUCTURED_SESSION: '1',
-      ORCA_USER_DATA_PATH: '/orca-data',
+      ORCAVIP_USER_DATA_PATH: '/orca-data',
       ORCA_CLI_COMMAND: '/orca-data/cli/bin/orca',
       ORCA_ENVIRONMENT: ''
     })

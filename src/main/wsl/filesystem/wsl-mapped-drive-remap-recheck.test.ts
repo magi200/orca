@@ -139,7 +139,7 @@ describe('a drive saved as a running distro share', () => {
     await classifiedAsUbuntu(['L'], { persistent: true })
     await readStorm(2, ['L'])
     expect(runProcess).not.toHaveBeenCalled()
-    // Outside Orca: `net use L: /delete`, `net use L: \\wsl.localhost\Debian /persistent:yes`.
+    // Outside OrcaVIP: `net use L: /delete`, `net use L: \\wsl.localhost\Debian /persistent:yes`.
     persistent.set('L', DEBIAN)
     classifierSays(`L||${DEBIAN}`)
     // Past the second a read of the old value serves.

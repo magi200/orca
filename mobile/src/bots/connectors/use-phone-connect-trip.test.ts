@@ -1,6 +1,6 @@
-// The phone's connect trip, through its real hook and RPC operations: a page Orca's browser can show (the
+// The phone's connect trip, through its real hook and RPC operations: a page OrcaVIP's browser can show (the
 // host's own, or a paired computer's relayed here) keeps today's trip; only where nothing can, on a host that
-// takes it back, the page moves to this phone's browser and "Open Orca"'s link redeems on that host alone.
+// takes it back, the page moves to this phone's browser and "Open OrcaVIP"'s link redeems on that host alone.
 import { createElement } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -143,7 +143,7 @@ it('drops a replaced fallback start that finishes in flight without opening or c
   expect(client.requests.slice(answered)).toEqual([])
 })
 
-it('routes GitHub Open Orca links strictly to the claiming document, resists stray links, and blocks resume swap through redemption', async () => {
+it('routes GitHub Open OrcaVIP links strictly to the claiming document, resists stray links, and blocks resume swap through redemption', async () => {
   const previousDocument = globalThis.document
   // Minimal idle DOM stub so createPageSwapSafety answers true when no trip is active.
   const idleDoc = {
