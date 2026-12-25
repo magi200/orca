@@ -14,6 +14,7 @@ export async function evaluate(port, expression) {
       await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = () => reject(new Error('no debugger')) })
       const reply = await new Promise((resolve, reject) => {
         setTimeout(() => reject(new Error('no reply')), 30_000).unref()
+        socket.onclose = () => reject(new Error('the app closed'))
         socket.onmessage = ({ data }) => resolve(JSON.parse(data))
         socket.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: `(async () => (${expression}))()`, awaitPromise: true, returnByValue: true } }))
       })
