@@ -126,6 +126,7 @@ function ComputerUpdateRow({
         visible={open}
         hostId={hostId}
         name={name}
+        connected={client !== null}
         onClose={() => setOpen(false)}
       />
     </>
