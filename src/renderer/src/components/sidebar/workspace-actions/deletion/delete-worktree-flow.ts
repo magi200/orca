@@ -72,7 +72,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
     : matchingRepos.length === 1
       ? matchingRepos[0]
       : null
-  // An offline workspace's files can't be reached from Windows; Orca can only forget it.
+  // An offline workspace's files can't be reached from Windows; OrcaVIP can only forget it.
   const offlineDistro = isPairedWebClientWindow() ? null : wslOfflineWorkspaceDistro(state, target)
   if (offlineDistro) {
     openWslOfflineWorkspaceForget(state, target, offlineDistro)

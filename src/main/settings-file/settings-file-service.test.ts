@@ -251,7 +251,7 @@ describe('settings.json', () => {
     expect(fileValues()).toEqual({ terminalFontSize: 12 })
   })
 
-  it('writes a change on the next launch when Orca stopped before saving the file', async () => {
+  it('writes a change on the next launch when OrcaVIP stopped before saving the file', async () => {
     writeFileSync(path, '{"terminalFontSize": 18}')
     const first = await launch()
     first.store.updateSettings({ terminalFontSize: 22 })
@@ -326,7 +326,7 @@ describe('settings.json', () => {
     expect(fileValues()).toEqual({ theme: 'dark', terminalFontSize: 20 })
   })
 
-  it('keeps the full last known settings in the profile for an older Orca', async () => {
+  it('keeps the full last known settings in the profile for an older OrcaVIP', async () => {
     writeFileSync(path, '{"terminalFontSize": 18}')
     await launch()
     await quit()

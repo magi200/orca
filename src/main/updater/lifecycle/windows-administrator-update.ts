@@ -5,7 +5,7 @@ const KEEP_ADMINISTRATOR_ARG = '--orca-keep-administrator'
 
 type SpawnInstaller = (command: string, args?: string[], ...rest: unknown[]) => Promise<boolean>
 
-/** The installer reopens Orca without administrator rights, which this app's terminal service refuses. */
+/** The installer reopens OrcaVIP without administrator rights, which this app's terminal service refuses. */
 export async function keepAdministratorAcrossUpdate(
   updater: object,
   administrator: Promise<boolean | null> = getWindowsAdministratorStatus()
