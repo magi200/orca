@@ -176,10 +176,10 @@ describe('TelegramCredentialStore', () => {
     expect(readFileSync(filePath).equals(futurePayload)).toBe(true)
   })
 
-  it('keeps standard-profile Telegram credential and state paths under ~/.orcavip/telegram', () => {
+  it('keeps standard-profile Telegram credential and state paths under ~/.orca/telegram', () => {
     const fakeAppData = join(tmpdir(), 'orca-app-data-standard-telegram')
     setAppEnvironment({
-      getPath: (name) => (name === 'appData' ? fakeAppData : join(fakeAppData, 'OrcaVIP')),
+      getPath: (name) => (name === 'appData' ? fakeAppData : join(fakeAppData, 'Orca')),
       getAppPath: () => fakeAppData,
       getVersion: () => '0.0.0-test',
       isPackaged: () => false,
@@ -189,15 +189,15 @@ describe('TelegramCredentialStore', () => {
     })
 
     for (const userDataPath of [
-      join(fakeAppData, 'OrcaVIP'),
+      join(fakeAppData, 'Orca'),
       join(fakeAppData, 'orca-dev'),
-      join(homedir(), '.orcavip')
+      join(homedir(), '.orca')
     ]) {
       expect(defaultTelegramCredentialStorePath(userDataPath)).toBe(
-        join(homedir(), '.orcavip', 'telegram', 'bots.enc')
+        join(homedir(), '.orca', 'telegram', 'bots.enc')
       )
       expect(defaultTelegramStatePath(userDataPath)).toBe(
-        join(homedir(), '.orcavip', 'telegram', 'state.json')
+        join(homedir(), '.orca', 'telegram', 'state.json')
       )
       const service = new TelegramHostService({
         userDataPath,
@@ -206,8 +206,8 @@ describe('TelegramCredentialStore', () => {
         host: () => ({}),
         isEnabled: () => false
       })
-      expect(service.credentialStore.path).toBe(join(homedir(), '.orcavip', 'telegram', 'bots.enc'))
-      expect(service.stateStore.path).toBe(join(homedir(), '.orcavip', 'telegram', 'state.json'))
+      expect(service.credentialStore.path).toBe(join(homedir(), '.orca', 'telegram', 'bots.enc'))
+      expect(service.stateStore.path).toBe(join(homedir(), '.orca', 'telegram', 'state.json'))
       service.stop()
     }
   })

@@ -14,7 +14,7 @@ export type PluginCreateResult = {
   template: PluginTemplateName
   pluginKey: string
   files: string[]
-  /** Generated, gitignored typings (`.orcavip/types`), for templates written in TypeScript. */
+  /** Generated, gitignored typings (`.orca/types`), for templates written in TypeScript. */
   typeFiles: string[]
 }
 

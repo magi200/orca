@@ -23,7 +23,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const resources = join(app, mac ? 'Resources' : 'resources')
       const name = mac ? 'orca' : 'orca-ide'
       const launcher = join(resources, 'bin', name)
-      const electron = join(app, mac ? 'MacOS/OrcaVIP' : 'orca-ide')
+      const electron = join(app, mac ? 'MacOS/Orca' : 'orca-ide')
       const metadata = join(resources, 'app.asar.unpacked/out/package.json')
       for (const file of [launcher, electron, metadata]) {
         mkdirSync(dirname(file), { recursive: true })
@@ -38,7 +38,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
           env: {
             HOME: home,
             PATH: process.env.PATH,
-            ORCAVIP_USER_DATA_PATH: custom,
+            ORCA_USER_DATA_PATH: custom,
             ORCA_BACKGROUND_LAUNCH: '1'
           },
           encoding: 'utf8'
@@ -64,10 +64,10 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       writeFileSync(join(runtime, 'orca-runtime.libsqlite3.dylib'), '')
     }
 
-    it('reads the version once and falls back to the capital-OrcaVIP runtime', () => {
+    it('reads the version once and falls back to the capital-Orca runtime', () => {
       const { custom, config, run } = fixture()
       mkdirSync(join(custom, 'runtime/bun-aot'), { recursive: true })
-      install(join(config, 'OrcaVIP'), '$@')
+      install(join(config, 'Orca'), '$@')
       const { stdout, stderr, status } = run()
       expect(status).toBe(0)
       expect(stdout.trim()).toBe('--orca-internal-child cli status')
@@ -92,10 +92,10 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
     it('keeps platform precedence when the default profiles are distinct', ({ skip }) => {
       const { config, run } = fixture()
       install(join(config, 'orca'), 'lower')
-      if (existsSync(join(config, 'OrcaVIP'))) {
+      if (existsSync(join(config, 'Orca'))) {
         skip()
       }
-      install(join(config, 'OrcaVIP'), 'upper')
+      install(join(config, 'Orca'), 'upper')
       expect(run().stdout.trim()).toBe(platform === 'darwin' ? 'upper' : 'lower')
     })
 

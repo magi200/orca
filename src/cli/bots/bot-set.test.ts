@@ -72,7 +72,7 @@ it('sends atomic setupEdit for agent/model/effort, handles resets and older-host
   })
   const originalExitCode = process.exitCode
   const output = vi.spyOn(console, 'log').mockImplementation(() => {})
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', profile)
+  vi.stubEnv('ORCA_USER_DATA_PATH', profile)
   vi.stubEnv('ORCA_SESSION_TOOL_TOKEN', undefined)
   vi.stubEnv('ORCA_TERMINAL_HANDLE', undefined)
   try {
@@ -151,7 +151,7 @@ it('sends atomic setupEdit for agent/model/effort, handles resets and older-host
     hostMode = 'older-host'
     expect(await set('--agent', 'codex')).toMatchObject({
       ok: false,
-      error: { code: 'incompatible_runtime', message: expect.stringContaining('Update OrcaVIP') }
+      error: { code: 'incompatible_runtime', message: expect.stringContaining('Update Orca') }
     })
     expect(seenUpdates.length).toBe(updatesBeforeOlder + 1)
     expect(bot.agent).toBe('claude')

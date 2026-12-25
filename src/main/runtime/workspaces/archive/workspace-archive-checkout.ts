@@ -36,6 +36,7 @@ import type {
   RemoveManagedWorktreeOptions,
   RuntimeWorktreeRemovalTarget
 } from '../catalog/runtime-worktree-selection'
+import { markRestoredCheckout } from '../../../workspaces/ownership/settle-own-checkouts'
 import { materializeWorktreeContentPaths } from '../creation/runtime-local-worktree-materialization'
 
 /** Archive only a live, linked Git checkout on a branch; anything else has nothing to restore. */
@@ -199,6 +200,7 @@ export async function recreateArchivedCheckout(
   await (sparse?.length
     ? addSparseWorktree(repo.path, path, branch, sparse, undefined, false, addOptions)
     : addWorktree(repo.path, path, branch, undefined, false, false, addOptions))
+  await markRestoredCheckout(path, gitOptions.wslDistro)
   runWorktreeChangeInvalidators(repo.id)
   return materializeWorktreeContentPaths(repo, path, gitOptions, untimed)
 }

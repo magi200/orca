@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { getOfficialOrcaWorkspaceDir } from '../../orca-profiles/official-orca'
 import type { WorktreeMeta } from '../meta-types'
-import { belongsToOfficialOrca, maySuggestRemoval } from './own-creation-record'
+import {
+  assertNotOfficialOrcaWorkspace,
+  belongsToOfficialOrca,
+  maySuggestRemoval
+} from './own-creation-record'
 import { buildKnownOrcaWorkspaceLayouts, classifyWorktreeOwnership } from './ownership'
 
 // Under upstream's own name both folders are one; the rule is judged as the separate app.
@@ -54,7 +58,7 @@ describe.each([true, false])('the old shared folder, nested: %s', (nestWorkspace
       knownOrcaLayouts: buildKnownOrcaWorkspaceLayouts(settings, repo)
     })
 
-  it("keeps this app's workspaces and leaves official OrcaVIP's alone", () => {
+  it("keeps this app's workspaces and leaves official Orca's alone", () => {
     expect(ownership(own)).toBe('orca-managed')
     expect(ownership(seen)).toBe('external')
     expect(ownership()).toBe('external')
@@ -70,11 +74,31 @@ describe.each([true, false])('the old shared folder, nested: %s', (nestWorkspace
 it.each([
   path,
   `${getOfficialOrcaWorkspaceDir('C:\\Users\\me')}\\app\\feature`,
-  `//wsl.localhost/Ubuntu${path}`
-])('gives %s to official OrcaVIP unless this app has it on record', (place) => {
+  `//wsl.localhost/Ubuntu${path}`,
+  ...['/Users/me', '/root', '/mnt/c/Users/me'].map(
+    (home) => `${getOfficialOrcaWorkspaceDir(home)}/app/feature`
+  )
+])('gives %s to official Orca unless this app has it on record', (place) => {
   expect(belongsToOfficialOrca(place, undefined)).toBe(true)
   expect(belongsToOfficialOrca(place, seen)).toBe(true)
   expect(belongsToOfficialOrca(place, own)).toBe(false)
+})
+
+it.each([
+  `${getOfficialOrcaWorkspaceDir('D:\\')}\\app\\feature`,
+  `${getOfficialOrcaWorkspaceDir('/srv')}/app/feature`
+])('does not take %s, a folder somebody chose, for the default of official Orca', (place) => {
+  expect(belongsToOfficialOrca(place, undefined)).toBe(false)
+  expect(() => assertNotOfficialOrcaWorkspace(place, undefined, '/home/me')).not.toThrow()
+  expect(maySuggestRemoval(undefined)).toBe(false)
+})
+
+it('knows the default folder in a home that lies somewhere else', () => {
+  const place = `${getOfficialOrcaWorkspaceDir('/srv/people/me')}/app/feature`
+  expect(() => assertNotOfficialOrcaWorkspace(place, undefined, '/srv/people/me')).toThrow(
+    `git worktree remove "${place}"`
+  )
+  expect(() => assertNotOfficialOrcaWorkspace(place, own, '/srv/people/me')).not.toThrow()
 })
 
 it('leaves other folders to the person who asks, but suggests only recorded workspaces', () => {

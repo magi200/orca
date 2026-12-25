@@ -67,7 +67,7 @@ export type BotToolSignInAttempt = {
   completeFromCallback(query: URLSearchParams): Promise<void>
 }
 
-/** What OrcaVIP registers as: a public native client (RFC 8252) for one exact redirect. */
+/** What Orca registers as: a public native client (RFC 8252) for one exact redirect. */
 function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetadata) {
   const methods = metadata.token_endpoint_auth_methods_supported
   const method = methods?.includes('none')
@@ -76,7 +76,7 @@ function clientMetadata(redirectUri: string, metadata: AuthorizationServerMetada
       ? 'client_secret_post'
       : undefined
   return {
-    client_name: 'OrcaVIP',
+    client_name: 'Orca',
     redirect_uris: [redirectUri],
     response_types: ['code'],
     ...(method ? { token_endpoint_auth_method: method } : {})
@@ -93,7 +93,7 @@ function requestedScope(server: BotToolAuthServer): string | undefined {
 }
 
 /**
- * Registers OrcaVIP for `scope`. After an OAuth error (e.g. `invalid_client_metadata`) it asks again
+ * Registers Orca for `scope`. After an OAuth error (e.g. `invalid_client_metadata`) it asks again
  * without `refresh_token`, where the server's list omits it, then without a scope.
  */
 async function registerOrcaClient(
@@ -168,7 +168,7 @@ export async function beginBotToolSignIn(
   const stored = entry.record
   const wanted = requestedScope(need)
   const declaresNone = declaresNoScope(need.metadata)
-  // OrcaVIP's document where it signs in with one, else a registration: reused only for the issuer and
+  // Orca's document where it signs in with one, else a registration: reused only for the issuer and
   // exact redirect it was made for, and only if it holds every scope now wanted.
   const client: OAuthClientInformationMixed =
     (await documentClient(need.metadata, signal)) ??

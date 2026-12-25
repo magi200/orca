@@ -68,14 +68,14 @@ function postRawHookPath(target: AgentHookServer, body: Body, rawPath: string): 
     const req = httpRequest(
       {
         host: '127.0.0.1',
-        port: Number(env.ORCAVIP_AGENT_HOOK_PORT),
+        port: Number(env.ORCA_AGENT_HOOK_PORT),
         method: 'POST',
         path: rawPath,
         headers: {
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(payload),
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         }
       },
       (res) => {
@@ -165,12 +165,12 @@ describe('agent hook server main-path trim', () => {
     expect(large.status).toBe(204)
 
     const env = server.buildPtyEnv()
-    const oversized = fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook/claude`, {
+    const oversized = fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook/claude`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Connection: 'close',
-        'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+        'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
       },
       body: Buffer.alloc(HOOK_REQUEST_MAX_BYTES + 1, 97)
     })

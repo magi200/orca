@@ -69,7 +69,7 @@ export function botSharePrincipalOf(
   }
 }
 
-/** The one place a share device's scope is stamped: who it acts for, and whether its OrcaVIP (by the
+/** The one place a share device's scope is stamped: who it acts for, and whether its Orca (by the
  *  capabilities its handshake sent) works in the agent's workspaces. A chat-only phone's saved mark
  *  decides alone: nothing it claims is read. */
 export function botShareCallerScopeOf(

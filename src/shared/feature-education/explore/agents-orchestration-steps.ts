@@ -1,4 +1,4 @@
-// Per-step copy for the agents-orchestration tile in the Explore OrcaVIP modal.
+// Per-step copy for the agents-orchestration tile in the Explore Orca modal.
 
 export type AgentsStepId = 'statuses' | 'usage' | 'orchestration'
 
@@ -22,7 +22,7 @@ export const AGENTS_STEPS: readonly AgentsStep[] = [
     id: 'orchestration',
     name: 'Orchestration',
     subtitle: 'Orchestration',
-    description: 'Enable agents to manage and coordinate OrcaVIP workspaces to execute larger tasks.'
+    description: 'Enable agents to manage and coordinate Orca workspaces to execute larger tasks.'
   },
   {
     id: 'usage',

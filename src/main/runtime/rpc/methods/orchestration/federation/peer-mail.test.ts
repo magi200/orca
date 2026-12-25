@@ -56,7 +56,7 @@ const OWNERS_TURN = {
 
 type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
 
-describe('agent mail between paired OrcaVIP servers', () => {
+describe('agent mail between paired Orca servers', () => {
   let dir: string
   let a: Side
   let b: Side
@@ -82,7 +82,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
       vi.stubEnv(`ORCA_RUNTIME_SOURCE_${name}`, '')
     }
     const userDataPath = join(dir, side === a ? 'cli-a' : 'cli-b')
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', userDataPath)
+    vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
     if (!cliServers.has(side)) {
       mkdirSync(userDataPath, { recursive: true })
       const server = new OrcaRuntimeRpcServer({
@@ -365,7 +365,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
     expect(turnActsForOwner({ askers: record.askers })).toBe(true)
   })
 
-  it('still names a person a newer OrcaVIP describes in ways it does not know, and ignores fields it does not know', async () => {
+  it('still names a person a newer Orca describes in ways it does not know, and ignores fields it does not know', async () => {
     receivingBotHome()
     const { conversation_id } = a.db.openHomePeerMailConversation({
       environmentId: 'env_b',
@@ -393,7 +393,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
           mood: 1
         }
       ],
-      // A field from a newer OrcaVIP, as an older one reads `askers`.
+      // A field from a newer Orca, as an older one reads `askers`.
       fromLaterOrca: { depth: 2 }
     })
     expect(result).toMatchObject({ ok: true })
@@ -766,7 +766,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
     ).toHaveLength(1)
   })
 
-  it('refuses mail to a worker another OrcaVIP coordinates', async () => {
+  it('refuses mail to a worker another Orca coordinates', async () => {
     vi.spyOn(b.db, 'findActiveRemoteAttachmentForPane').mockImplementation((paneKey) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
       paneKey === B_PANE ? ({ dispatch_id: 'ctx_remote', state: 'ready' } as never) : undefined
@@ -813,7 +813,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
     expect(mailFor(b, 'term_b').map((message) => message.subject)).toEqual(['Second', 'Re: First'])
   })
 
-  it('acknowledges a reply replayed after this OrcaVIP reset its mail', async () => {
+  it('acknowledges a reply replayed after this Orca reset its mail', async () => {
     await mutation(a, 'orchestration.send', {
       from: 'term_a',
       on: 'devB',
