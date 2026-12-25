@@ -29,6 +29,20 @@ function Get-Sample {
     'settings' = Invoke-App '(({ theme, terminalFontSize }) => ({ theme, terminalFontSize }))(await window.api.settings.get())'
   }
 }
+# One workspace of the project per app, both in the folder that official Orca uses.
+function New-Workspace($App, [string]$Name) {
+  $made = Invoke-Cli $App 'worktree', 'create', '--repo', "path:$project", '--name', $Name, '--setup', 'skip'
+  $folder = $made.result.worktree.path
+  Check ([bool]($made.ok -and $folder -and (Test-Path $folder))) "$($App.Name) made the workspace $Name $(if ($folder) { $folder } else { $made | ConvertTo-Json -Depth 6 -Compress })"
+  if (-not $folder) { Complete-Proof }
+  Set-Content (Join-Path $folder "$Name.txt") $Name
+  git -C $folder add .; git -C $folder -c user.name=ci -c user.email=ci@localhost commit -q -m $Name
+  $folder
+}
+function Test-Workspaces([string]$Mode) {
+  node "$PSScriptRoot/workspaces.mjs" $Mode $project $ownWorkspace $officialWorkspace "$env:RUNNER_TEMP\official-workspace.json" | Out-Host
+  Check ($LASTEXITCODE -eq 0) "Workspaces: $Mode"
+}
 function Test-Sample([string]$When) {
   $now = Get-Sample
   foreach ($kind in $sample.Keys) {
@@ -57,6 +71,10 @@ git -C $project init -q; git -C $project -c user.name=ci -c user.email=ci@localh
 $made = Invoke-App "await window.api.runtime.call({ method: 'bots.create', params: { name: 'Proof bot', agent: 'claude' } }).then(({ ok, error }) => ({ ok, error }))"
 Check ($made -match '"ok":true') "Made a bot $(if ($made -notmatch '"ok":true') { $made })"
 Check ((Invoke-Cli $OrcaVip 'repo', 'add', '--path', $project).ok) 'Added a project'
+Check ((Invoke-Cli $OfficialOrca 'repo', 'add', '--path', $project).ok) 'Added the same project to official Orca'
+$ownWorkspace = New-Workspace $OrcaVip 'vip-ws'
+$officialWorkspace = New-Workspace $OfficialOrca 'official-ws'
+Test-Workspaces 'before'
 Invoke-App "(await window.api.settings.set({ theme: 'light', terminalFontSize: 17 }), true)" | Out-Null
 # The code is a key; never print it, this log is public.
 $offer = Invoke-Cli $OfficialOrca 'pair', '--address', '127.0.0.1' | ConvertTo-Json -Depth 8
@@ -115,6 +133,16 @@ if ($SignIn -eq 'on') {
 Test-Sample 'After installing over it'
 node "$PSScriptRoot/smoke-phone-page.mjs"
 Check ($LASTEXITCODE -eq 0) '/mobile-web on 6868 works and pairs as before'
+
+Step 'Workspaces of both apps in the old folder'
+Test-Workspaces 'after'
+$refused = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$officialWorkspace", '--force'
+Check (-not $refused.ok -and $refused.error.message -match 'left it in place') "Deleting official Orca's by command is refused ($($refused.error.message))"
+$removed = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$ownWorkspace", '--force'
+Check ($removed.ok -and -not (Test-Path $ownWorkspace)) "OrcaVIP removes its own $(if (-not $removed.ok) { $removed | ConvertTo-Json -Depth 6 -Compress })"
+Check ((New-Workspace $OrcaVip 'new-ws') -like "$env:USERPROFILE\orcavip\workspaces\*") 'A new workspace is made in its own folder'
+Test-Workspaces 'unchanged'
+
 Close-Window
 Compare-Belongings $OfficialOrca $official (Get-Belongings $OfficialOrca) -When 'After installing and using the new build'
 
@@ -122,6 +150,9 @@ Step 'The computer paired before, which runs another version'
 Start-App $OfficialOrca -Seconds 20 | Out-Null
 Start-App $OrcaVip -Seconds 20 | Out-Null
 $theirs = Invoke-Cli $OrcaVip 'repo', 'list', '--environment', 'official'
+Test-Workspaces 'unchanged'
+$kept = Invoke-Cli $OfficialOrca 'worktree', 'rm', '--worktree', "path:$officialWorkspace", '--force'
+Check ($kept.ok -and -not (Test-Path $officialWorkspace)) "Official Orca still has its workspace and can remove it itself $(if (-not $kept.ok) { $kept | ConvertTo-Json -Depth 6 -Compress })"
 Check ($theirs.ok -eq $true) "OrcaVIP $version reads from it (Orca $(Get-AppVersion $OfficialOrca)) $(if (-not $theirs.ok) { $theirs | ConvertTo-Json -Depth 6 -Compress })"
 Close-Window
 Stop-App $OfficialOrca
