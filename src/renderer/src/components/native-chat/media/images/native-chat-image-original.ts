@@ -9,25 +9,10 @@ import {
   needsNativeChatImageInspection
 } from './native-chat-image-thumbnail-queue'
 
-/** Chromium decodes an image painted before all its bytes arrive inside the commit, freezing scroll. */
-function preloadImage(src: string, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve) => {
-    const image = new Image()
-    image.onload = image.onerror = () => resolve()
-    image.src = src
-    // Holding the loaded image here lets the visible one reuse it.
-    signal.addEventListener('abort', () => {
-      image.src = ''
-    })
-  })
-}
-
-/** A file reread can replace the blob URL after its tile joined the viewer. `preload` holds the
- *  image back until all its bytes are in. */
+/** A file reread can replace the blob URL after its tile joined the viewer. */
 export function useNativeChatImageOriginal(
   src: string | undefined,
-  validatedSrc?: string,
-  preload = false
+  validatedSrc?: string
 ): { src: string | undefined; blocked: boolean } {
   const pending = src !== validatedSrc && needsNativeChatImageInspection(src) ? src : undefined
   const [result, setResult] = useState<{ src: string; blocked: boolean }>()
@@ -39,16 +24,13 @@ export function useNativeChatImageOriginal(
       return
     }
     const controller = new AbortController()
-    void generateThumbnailWithSlot(pending, null, controller.signal).then(async ({ blocked }) => {
-      if (preload && !blocked) {
-        await preloadImage(pending, controller.signal)
-      }
+    void generateThumbnailWithSlot(pending, null, controller.signal).then(({ blocked }) => {
       if (!controller.signal.aborted) {
         setResult({ src: pending, blocked })
       }
     })
     return () => controller.abort()
-  }, [pending, preload])
+  }, [pending])
   if (pending && result?.src !== pending) {
     return { src: undefined, blocked: false }
   }

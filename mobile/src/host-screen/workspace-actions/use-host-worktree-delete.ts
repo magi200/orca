@@ -7,7 +7,7 @@ export function removeHostErrorMessage(unavailable: boolean): string {
   return unavailable
     ? translate(
         'host.removalRefusal.useAppHostList',
-        'Remove this host from the host list in the OrcaVIP app.'
+        'Remove this host from the host list in the Orca app.'
       )
     : translate(
         'hostScreen.worktreeActions.removeHostFailed',
@@ -53,8 +53,7 @@ export function useHostWorktreeDelete(args: {
   state: HostScreenState
 }) {
   const { client, clientForRow, fetchWorktrees, state } = args
-  const { reportDeleteFailure, reportWorktreeKept, ...deleteFailure } =
-    useWorktreeDeleteFailure(client)
+  const { reportDeleteFailure, ...deleteFailure } = useWorktreeDeleteFailure(client)
   const {
     clientRef,
     desktopRepos,
@@ -113,9 +112,7 @@ export function useHostWorktreeDelete(args: {
         }
         triggerError()
         restoreRow(item, clients)
-        if (result.kept) {
-          reportWorktreeKept(clients.desktopClient, item, result.kept)
-        } else if (result.refusal?.code === ARCHIVE_HOOK_FAILED_REMOVAL_CODE) {
+        if (result.refusal?.code === ARCHIVE_HOOK_FAILED_REMOVAL_CODE) {
           setArchiveHookFailure({
             rowClient: clients.rowClient,
             desktopClient: clients.desktopClient,
@@ -138,7 +135,7 @@ export function useHostWorktreeDelete(args: {
         void fetchWorktrees()
       }
     },
-    [fetchWorktrees, hideRow, reportDeleteFailure, reportWorktreeKept, restoreRow]
+    [fetchWorktrees, hideRow, reportDeleteFailure, restoreRow]
   )
 
   // Every attempt, Delete Anyway included, re-reads the script: it may have changed since approval.

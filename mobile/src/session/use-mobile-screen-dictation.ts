@@ -32,7 +32,6 @@ import type {
   MobileDictationScreenRoute,
   MobileScreenDictationScope
 } from './mobile-screen-dictation-scope'
-import { errorMessage } from '../../../src/shared/errors/error-message'
 
 // A screen's side of the page's one dictation: start it here, show it in place while this screen is in front, and insert where it started.
 export function useMobileScreenDictation(
@@ -83,12 +82,12 @@ export function useMobileScreenDictation(
     shown ? host.getDictation : host.getIdleDictation
   )
   const busyElsewhere = useSyncExternalStore(host.subscribe, host.getUnderway) && !shown
-  // A refusal only a newer OrcaVIP fixes names this screen's computer, or the server it runs on.
+  // A refusal only a newer Orca fixes names this screen's computer, or the server it runs on.
   const hostUpdate = useHostUpdateToast(hostId)
   // Share dictation error handling for start rejection and live errors so disabled host setup always opens the setup sheet.
   const reportDictationFailure = useCallback(
     (err: unknown) => {
-      const message = errorMessage(err)
+      const message = err instanceof Error ? err.message : String(err)
       if (isDictationSetupRequiredError(message)) {
         setShowDictationSetup(true)
         return
@@ -96,7 +95,7 @@ export function useMobileScreenDictation(
       triggerError()
       showToast({
         message: dictationFailureMessage(message, translate, hostUpdate.message),
-        // A refusal only a newer OrcaVIP fixes carries the shared notice's Update.
+        // A refusal only a newer Orca fixes carries the shared notice's Update.
         action: isDictationHostUpdateRefusal(message) ? hostUpdate.action : null
       })
     },

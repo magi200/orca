@@ -10,8 +10,7 @@ import type { EmulatorEvent } from './content-creation-ipc-bridge'
 export function applyEmulatorAutoAttach({
   worktreeId,
   info,
-  openTab,
-  split
+  openTab
 }: EmulatorEvent<'onAutoAttach'>): void {
   const publish = (): void => {
     window.dispatchEvent(
@@ -30,12 +29,6 @@ export function applyEmulatorAutoAttach({
   }
   ensureSimulatorTab(worktreeId, {
     surfacePane: false,
-    ...(split
-      ? {
-          split: split.direction,
-          ...(split.besideGroupId ? { targetGroupId: split.besideGroupId } : {})
-        }
-      : {}),
     executionHostId: LOCAL_EXECUTION_HOST_ID
   })
   // A watcher can find an already-mounted simulator; publish stream info without reattaching it.

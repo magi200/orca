@@ -1,9 +1,3 @@
-import { BrowserError } from '../../../browser/browser-error'
-import type { ExternalChromiumIntercepts } from './external-chromium-intercepts'
-import {
-  externalChromiumCommandArguments,
-  normalizeExternalChromiumCommandResult
-} from './external-chromium-command-arguments'
 import { resolvePassthroughFrameScopeEffect } from '../../../browser/agent-browser/observation/agent-browser-snapshot-dom-fallback'
 import {
   agentBrowserOfflineChange,
@@ -96,18 +90,9 @@ export async function runExternalChromiumCommandTrackingFrame(
   heldButtons: ExternalChromiumHeldButtonsState,
   agentPageId: string,
   method: string,
-  params: Record<string, unknown>,
-  intercepts: ExternalChromiumIntercepts,
-  offlineMode: AgentBrowserOfflineState,
+  command: string[],
   recordOfflineChange: (offline: AgentBrowserOfflineState) => void
 ): Promise<unknown> {
-  const command = externalChromiumCommandArguments(method, params, offlineMode)
-  if (!command) {
-    throw new BrowserError(
-      'browser_command_unavailable',
-      `${method} is not supported by this browser provider.`
-    )
-  }
   const isExec = method === 'browserExec'
   // The URL guard can time out before dispatch, and snapshot masking can time out after the reply.
   let awaitingReply = false
@@ -129,19 +114,13 @@ export async function runExternalChromiumCommandTrackingFrame(
     if (offline !== undefined) {
       recordOfflineChange(offline)
     }
-    if (isExec || method === 'browserInterceptDisable') {
-      await intercepts.record(command, result, firstCurrentStep)
-    }
     if (isExec) {
       updateExternalChromiumChildFrameScope(scopedPages, agentPageId, command, result)
       updateHeldButtonsFromPassthroughExec(heldButtons, command, result)
       return await maskExternalChromiumExecSnapshotResult(session, method, command, result)
     }
-    return normalizeExternalChromiumCommandResult(method, params, result)
+    return result
   } catch (error) {
-    if (awaitingReply && (isExec || method === 'browserInterceptDisable')) {
-      await intercepts.onFailure(command, error)
-    }
     if (awaitingReply && (await unconfirmedOfflineWrite(command, error))) {
       recordOfflineChange('unknown')
     }

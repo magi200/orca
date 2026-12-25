@@ -5,12 +5,7 @@ import {
   MAX_OPTION_LABEL,
   AgentSessionOptions
 } from './structured-agent-session-message-params'
-import {
-  Identifier,
-  SessionId,
-  WorkspaceIdentifier,
-  WorktreeIdentifier
-} from './structured-agent-session-identifiers'
+import { Identifier, SessionId } from './structured-agent-session-identifiers'
 import { AGENT_SESSION_ID_MAX_LENGTH as MAX_ID_LENGTH } from '../../agent-session/agent-session-wire'
 import { CREATE_TAB_FIELDS } from './structured-agent-session-create-tab-params'
 import { isStructuredAgentId } from '../../agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
@@ -54,7 +49,7 @@ export const ExecutionLocation = lazyZodSchema(() =>
     .object({
       executionHostId: ExecutionHostId,
       wslDistro: Identifier('Invalid WSL distro').nullable(),
-      workspaceId: WorkspaceIdentifier,
+      workspaceId: Identifier('Invalid workspace id'),
       workspaceKind: z.enum(['git-worktree', 'folder'])
     })
     .strict()
@@ -87,7 +82,7 @@ export const AttachParams = lazyZodSchema(() =>
 export const CreateSupportParams = lazyZodSchema(() =>
   z
     .object({
-      worktree: WorktreeIdentifier,
+      worktree: Identifier('Invalid worktree selector'),
       agent: StructuredAgent,
       resumeFrom: ResumeWriterAdmission.optional()
     })
@@ -140,7 +135,7 @@ export const CreateIntentParams = lazyZodSchema(() =>
   z
     .object({
       envelope: MutationEnvelope,
-      worktree: WorktreeIdentifier,
+      worktree: Identifier('Invalid worktree selector'),
       agent: StructuredAgent,
       ...SOURCE_FIELDS,
       ...CREATE_TAB_FIELDS,
@@ -200,16 +195,6 @@ export const QueuedMessageActionParams = lazyZodSchema(() =>
       messageId: Identifier('Invalid queued message id')
     })
     .strict()
-)
-
-/** Older clients and host-initiated sends only identify the card. */
-export const QueuedMessageSendParams = lazyZodSchema(() =>
-  QueuedMessageActionParams.extend({
-    expectedBodyFingerprint: z
-      .string()
-      .regex(/^[0-9a-f]{64}$/)
-      .optional()
-  })
 )
 
 /** Resume dispatch after Stop/restart pauses; gated like queued draft actions. */

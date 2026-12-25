@@ -57,6 +57,22 @@ export type OnIncumbentReplacedCallback = (
   details?: OnIncumbentReplacedDetails
 ) => void
 
+export type DaemonLauncher = (
+  socketPath: string,
+  tokenPath: string,
+  pidPath?: string,
+  launchNonce?: string,
+  signal?: AbortSignal,
+  /** null permits discovery only. Ordinary startup has no restart approval. */
+  restartOwner?: DaemonEndpointIdentity | null,
+  isRestartCanceled?: () => boolean,
+  replaceReason?: DaemonReplaceReason,
+  onIncumbentReplaced?: OnIncumbentReplacedCallback,
+  knownOwner?: DaemonPidOwner | null,
+  restartOwnerStopped?: boolean,
+  getKnownOwner?: () => DaemonPidOwner | null
+) => Promise<DaemonProcessHandle>
+
 export type DaemonEnsureRunningOptions = {
   /** Intentional replacement cause forwarded directly to the launcher without global state. */
   replaceReason?: DaemonReplaceReason
@@ -71,19 +87,6 @@ export type DaemonEnsureRunningOptions = {
   /** True when manual restart cleanup already verified exact exit of restartOwner. */
   restartOwnerStopped?: boolean
 }
-
-type DaemonLaunchOptions = Omit<DaemonEnsureRunningOptions, 'clearHandleOnAdmit'> & {
-  socketPath: string
-  tokenPath: string
-  pidPath?: string
-  launchNonce?: string
-  signal?: AbortSignal
-  /** null permits discovery only. Ordinary startup has no restart approval. */
-  restartOwner?: DaemonEndpointIdentity | null
-  isRestartCanceled?: () => boolean
-}
-
-export type DaemonLauncher = (options: DaemonLaunchOptions) => Promise<DaemonProcessHandle>
 
 export type DaemonSpawnerOptions = {
   runtimeDir: string

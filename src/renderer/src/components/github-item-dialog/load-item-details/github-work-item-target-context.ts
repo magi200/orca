@@ -55,7 +55,9 @@ export function useGitHubItemTargetIdentity({
   )
   const resource = useMemo(
     () =>
-      workItem && repository ? { repository, type: workItem.type, number: workItem.number } : null,
+      workItem && repository
+        ? { repository: repository, type: workItem.type, number: workItem.number }
+        : null,
     [workItem, repository]
   )
   const operationScope = bindingKey ?? owner.scope

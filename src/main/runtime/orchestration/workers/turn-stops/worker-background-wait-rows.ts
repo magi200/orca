@@ -12,9 +12,7 @@ import {
 type StatusRows = {
   getStatusSnapshotForPane: (paneKey: string) => readonly AgentStatusIpcPayload[]
 }
-type ChildWorkRows = {
-  structuredChildWork: Pick<typeof agentHookServer.structuredChildWork, 'recordsForPane'>
-}
+type ChildWorkRows = Pick<typeof agentHookServer, 'getStructuredChildWorkForPane'>
 
 /** A chat whose turn its own background tasks (or a pending self-wake fallback) hold open. */
 export function chatWaitsOnBackground(
@@ -31,8 +29,8 @@ export function chatWaitsOnBackground(
 
 /** For other agents a background command (a dev server) outlives its turn and explains no silence. */
 function chatRunsInTurnBackgroundCommand(rows: ChildWorkRows, sessionId: string): boolean {
-  return rows.structuredChildWork
-    .recordsForPane(chatPaneKey(sessionId))
+  return rows
+    .getStructuredChildWorkForPane(chatPaneKey(sessionId))
     .some(
       (child) =>
         child.kind === 'command' &&

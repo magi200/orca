@@ -246,11 +246,12 @@ export function MobileNativeChatPageList({
     }
   }, [drawAndFetch, keepPlace, sendPin])
 
+  const scope = useCallback(() => latest.current.rowKeys.scope, [])
   useMobileNativeChatPageListHandle(ref, {
     scroller,
     write,
     sendPin,
-    latest,
+    scope,
     setDrawn,
     touching,
     isFollowing,

@@ -1,5 +1,6 @@
 import { getGitHubLabelColor } from '../../../../../shared/github/work-items/label-colors'
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
 import type { GitHubProjectRow } from '../../../../../shared/github/projects/project-types'
 import { applyRowPatch } from './project-cache'
@@ -24,8 +25,8 @@ export type ProjectRowContentPatch = {
 
 /** Synchronous optimistic row edit; the async project row mutations load on first use. */
 export const createProjectRowContentAction = (
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<GitHubSlice, 'patchProjectRowContent'> => ({
   patchProjectRowContent: (cacheKey, rowId, patch) => {
     const state = get()

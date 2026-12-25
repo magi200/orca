@@ -2,7 +2,6 @@ import { RelayHttpError } from '../director/relay-http-client'
 import { RelayHostProofClockSkewError } from '../control-channel/relay-host-proof'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import { connectionFailure } from '../../../network/connection-failure'
-import { RetryAfterFloor } from '../../../network/retry-after-floor'
 import type { RelayControlRecovery } from './relay-coordinated-broker'
 
 // Lowercase reason tokens must form valid relay_<reason> mint-failure codes.
@@ -101,12 +100,12 @@ export class RelayReadinessWaiters {
   /** True when work settles first; false on deadline or release. */
   async until(
     work: Promise<unknown> | ((signal: AbortSignal) => Promise<unknown>),
-    budget: RetryAfterFloor
+    deadline: number
   ): Promise<boolean> {
     const controller = new AbortController()
     const released = new Error('Relay readiness wait released')
     const release = (): void => controller.abort(released)
-    const timer = setTimeout(release, budget.remainingMs())
+    const timer = setTimeout(release, Math.max(0, deadline - Date.now()))
     this.releases.add(release)
     try {
       const pending = typeof work === 'function' ? work(controller.signal) : work
@@ -126,7 +125,7 @@ export class RelayReadinessWaiters {
   /** Waits out one control recovery attempt; false at once when the next one starts too late. */
   async untilAttempt(
     recovery: RelayControlRecovery,
-    budget: RetryAfterFloor,
+    deadline: number,
     mode: RelayRecoveryWait
   ): Promise<boolean> {
     if (mode === 'none') {
@@ -136,10 +135,10 @@ export class RelayReadinessWaiters {
       recovery.expediteRecovery()
     }
     const nextAttemptAt = recovery.recoveryRetryAt
-    if (nextAttemptAt !== null && nextAttemptAt - Date.now() > budget.remainingMs()) {
+    if (nextAttemptAt !== null && nextAttemptAt > deadline) {
       return false
     }
-    return await this.until((signal) => recovery.recoveryAttemptSettled(signal), budget)
+    return await this.until((signal) => recovery.recoveryAttemptSettled(signal), deadline)
   }
 
   async waitForReady(
@@ -153,14 +152,12 @@ export class RelayReadinessWaiters {
       retrySettled: () => Promise<void>
     }
   ): Promise<void> {
-    // On both clocks, so a wall clock set back cannot stretch the wait.
-    const budget = new RetryAfterFloor()
-    budget.set(waitMs)
+    const deadline = Date.now() + waitMs
     // Pull a backed-off reconnect forward once per wait, never into a loop against the director.
     let recoveryWait: RelayRecoveryWait = throughRecovery ? 'expedite' : 'none'
     while (!state.isDone()) {
       const pending = state.latestReconcile()
-      if (!(await this.until(pending, budget))) {
+      if (!(await this.until(pending, deadline))) {
         break
       }
       if (pending !== state.latestReconcile()) {
@@ -168,17 +165,17 @@ export class RelayReadinessWaiters {
       }
       const recovery = state.controlRecovery()
       if (recovery?.isRecovering()) {
-        if (!(await this.untilAttempt(recovery, budget, recoveryWait))) {
+        if (!(await this.untilAttempt(recovery, deadline, recoveryWait))) {
           break
         }
         recoveryWait = 'wait'
         continue
       }
       const retryAt = state.retryAt()
-      if (state.isDone() || retryAt === null || retryAt - Date.now() > budget.remainingMs()) {
+      if (state.isDone() || retryAt === null || retryAt > deadline) {
         break
       }
-      const retried = await this.until(state.retrySettled(), budget)
+      const retried = await this.until(state.retrySettled(), deadline)
       if (!retried || pending === state.latestReconcile()) {
         break
       }

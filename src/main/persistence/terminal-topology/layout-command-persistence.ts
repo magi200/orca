@@ -5,7 +5,6 @@ import type {
   CommandOf,
   LayoutApplyOutcome,
   LayoutCommand,
-  LayoutCommandResult,
   LayoutEffects,
   LayoutRefusalCode
 } from '../../../shared/workspace-layout/workspace-layout-command-types'
@@ -86,7 +85,7 @@ const layoutCommandPersistenceContext = Symbol('LayoutCommandPersistence')
 type LayoutCommandPersistenceContext = {
   runtime: LayoutCommandRuntime
   sessions: SessionHostPartitionOperations
-  /** Retries the profile write of a terminal close that failed to save. */
+  /** Retry failed profile writes later in layout-owner builds. */
   writeLater?: () => void
   leadChatOf?: LayoutLiveContext['leadChatOf']
 }
@@ -112,7 +111,7 @@ export class LayoutCommandPersistence {
       live?: LayoutLiveContext
       visibility?: LayoutClientVisibility
       stopBeforeWrite?: (ptyIds: readonly string[]) => boolean
-      onEffects?: (effects: LayoutEffects, result: LayoutCommandResult) => void
+      onEffects?: (effects: LayoutEffects) => void
       onApplied?: LayoutCommandRun['onApplied']
       /** Force save-first durability even for layout-only commands (e.g. paired-server ownership commits). */
       durable?: boolean
@@ -162,7 +161,7 @@ export class LayoutCommandPersistence {
     }
     return applied.then((outcome) => {
       if (outcome.ok && effects) {
-        run.onEffects?.(effects, outcome.result)
+        run.onEffects?.(effects)
       }
       return outcome
     })

@@ -249,7 +249,6 @@ describe('bot worktree auto-cleanup mandatory safety invariants', () => {
       'repo-1::bot/shared-folder-wt': { data: makePR({ headSha: headOid }), fetchedAt: NOW }
     }
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [repo],
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
       getBots: () => [{ id: 'bot-1', folderWorkspaceId: 'fw-bot-1' } as Bot],
@@ -461,7 +460,6 @@ describe('bot worktree auto-cleanup mandatory safety invariants', () => {
       }
     }
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [repo],
       getWorktreeMeta: (id) => (id === worktreeId ? meta : undefined),
       listAutomations: () => [automation],

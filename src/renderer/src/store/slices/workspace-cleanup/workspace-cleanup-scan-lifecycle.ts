@@ -24,7 +24,6 @@ import {
   isLatestWorkspaceCleanupScan
 } from './workspace-cleanup-scan-progress'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   cancelWorkspaceCleanupHostScan,
   scanWorkspaceCleanupHosts
@@ -143,7 +142,7 @@ export async function scanWorkspaceCleanup(
   try {
     return await promise
   } catch (error) {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     if (isLatestWorkspaceCleanupScan(scanToken)) {
       set({
         workspaceCleanupError: message,

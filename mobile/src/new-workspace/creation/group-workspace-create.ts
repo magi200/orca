@@ -3,7 +3,6 @@
 import * as z from 'zod'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import { folderWorkspaceKey } from '../../../../src/shared/workspace/identity/workspace-scope'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
 import { translate } from '../../i18n/mobile-i18n'
 import { readAgentLaunchCreateOutcome } from '../../session/agent-launch/agent-launch-request'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -85,7 +84,7 @@ export async function createGroupWorkspace(args: {
     }
   } catch (error) {
     return {
-      error: errorMessage(error),
+      error: error instanceof Error ? error.message : String(error),
       uncertain: isRpcDeliveryUnknown(error)
     }
   }

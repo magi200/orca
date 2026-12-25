@@ -4,6 +4,7 @@ import type { OrcadMigrationManifest } from '../../../../../shared/orcad-migrati
 import { computeOrcadMigrationManifestSha256 } from '../../../../orcad/migration/orcad-migration-manifest-digest'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../core'
+import '../rpc-method-registry'
 import { ORCAD_MIGRATION_METHODS } from './orcad-migration'
 
 function manifest(): OrcadMigrationManifest {
@@ -47,12 +48,13 @@ function migrationMethod(
 }
 
 function context(
-  stageCatalog: ReturnType<typeof vi.fn>,
-  overrides: Partial<RpcContext> = {}
+  stageOrcadMigrationCatalog: ReturnType<typeof vi.fn>,
+  overrides: Partial<RpcContext> = {},
+  runtimeOverrides: Record<string, unknown> = {}
 ): RpcContext {
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the migration methods call only the runtime members stubbed here.
-    runtime: { orcadMigration: { stageCatalog } } as unknown as OrcaRuntimeService,
+    runtime: { stageOrcadMigrationCatalog, ...runtimeOverrides } as unknown as OrcaRuntimeService,
     clientKind: 'runtime',
     pairedDeviceId: 'paired-desktop',
     ...overrides

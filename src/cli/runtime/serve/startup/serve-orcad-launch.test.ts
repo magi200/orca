@@ -139,7 +139,7 @@ describe('orcadServeProcessSpec', () => {
       userDataDir: '/remote/profile',
       nodePath: '/remote/node',
       bindHost: '127.0.0.1',
-      port: 6868
+      port: 6768
     }
     const linuxHost = {
       relayPlatform: 'linux-x64' as const,

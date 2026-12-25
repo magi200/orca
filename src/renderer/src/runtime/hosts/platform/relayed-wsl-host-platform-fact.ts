@@ -52,7 +52,7 @@ export function relayedWslHostUnavailable(
       contact.verdict === 'unverifiable' && RELAYED_WSL_MACHINE_CONTACT_PENDING.has(contact.reason)
     const reason = translate(
       'auto.lib.executionHostFacts.relayedWslHostMachineOffline',
-      'OrcaVIP on {{machine}} isn’t connected. Reconnect to it, then try again.',
+      'Orca on {{machine}} isn’t connected. Reconnect to it, then try again.',
       { machine }
     )
     return withheld(reason, 'reconnectServer', pending)
@@ -60,7 +60,7 @@ export function relayedWslHostUnavailable(
   if (view?.needsUpdate) {
     const reason = translate(
       'auto.lib.executionHostFacts.relayedWslHostNeedsUpdate',
-      'Update OrcaVIP in this WSL host on {{machine}} to launch agents on it from here.',
+      'Update Orca in this WSL host on {{machine}} to launch agents on it from here.',
       { machine }
     )
     return withheld(reason, 'updateServer')
@@ -68,13 +68,13 @@ export function relayedWslHostUnavailable(
   if (view?.stopped) {
     const reason = translate(
       'auto.lib.executionHostFacts.relayedWslHostStopped',
-      'This WSL host is stopped. Start it in OrcaVIP on {{machine}}, then try again.',
+      'This WSL host is stopped. Start it in Orca on {{machine}}, then try again.',
       { machine }
     )
     return withheld(reason, 'reconnectServer')
   }
   // Before relay: its machine lists a host it stopped idle as unrelayable, yet it only sleeps.
-  // Still withheld, so nothing automatic reaches it; a person's act wakes it first.
+  // Still withheld, so nothing automatic reaches it (E9); a person's act wakes it first.
   if (view?.idle) {
     return {
       ...withheld(relayedWslHostAsleepMessage(view), 'wakeHost'),
@@ -84,7 +84,7 @@ export function relayedWslHostUnavailable(
   if (view && view.relay !== 'ready') {
     const reason = translate(
       'auto.lib.executionHostFacts.relayedWslHostUnreachable',
-      '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in OrcaVIP on {{machine}}, then try again.',
+      '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Orca on {{machine}}, then try again.',
       { machine }
     )
     return withheld(reason, 'reconnectServer')

@@ -29,6 +29,8 @@ export type GoogleRuleTarget<Rule extends AutomationGoogleTrigger = AutomationGo
   rule: Rule
 }
 
+export type GoogleRunEvent = { automationId: string; event: AutomationRunEvent }
+
 export type GoogleRuleSources = {
   automations(): readonly Pick<Automation, 'id' | 'enabled' | 'bot' | 'on'>[]
   bots(): readonly Pick<Bot, 'id' | 'google' | 'googleAccounts'>[]

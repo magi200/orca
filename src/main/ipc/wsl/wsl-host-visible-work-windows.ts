@@ -1,4 +1,4 @@
-/** Each window reports its own open WSL host work; the service sees their union. */
+/** E9: each window reports its own open WSL host work; the service sees their union. */
 export class WslHostVisibleWorkByWindow {
   private readonly byWindow = new Map<number, readonly string[]>()
 

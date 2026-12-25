@@ -28,8 +28,6 @@ const SPAWN_TIMEOUT_MS = 5000
 export type LoginShellEnvironmentCapture = {
   status: 'captured' | 'fallback'
   env: NodeJS.ProcessEnv
-  /** On a cached read that came before any result: the first capture, still running. */
-  firstRun?: Promise<LoginShellEnvironmentCapture>
 }
 
 type CachedEnvironment = {
@@ -85,7 +83,8 @@ const POWERSHELL_ENVIRONMENT_DUMP =
 
 function shellProbe(shell: string): string[] | null {
   if (process.platform !== 'win32') {
-    const command = `printf '\\0${START_MARKER}\\0'; /usr/bin/env -0; printf '\\0${END_MARKER}\\0'`
+    const command =
+      `printf '\\0${START_MARKER}\\0'; /usr/bin/env -0; ` + `printf '\\0${END_MARKER}\\0'`
     return ['-ilc', command]
   }
   if (resolveWindowsShellStartupFamily(shell) === 'posix') {
@@ -301,7 +300,7 @@ export function captureLoginShellEnvironment(
   }
   const { running, last } = entry
   if (options.cachedOnly) {
-    return Promise.resolve(last ?? { ...fellBack, firstRun: running?.capture })
+    return Promise.resolve(last ?? fellBack)
   }
   if (options.startedAfter !== undefined) {
     if (running && running.startedAt >= options.startedAfter) {

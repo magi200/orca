@@ -1,4 +1,4 @@
-/** Hosts with open work across windows. Holding the set never connects anything by itself. */
+/** E9: hosts with open work across windows. Holding the set never connects anything by itself. */
 import type { WslHostConnector } from './wsl-host-connector-contract'
 import type { WslHostStatusBoard } from './wsl-host-status-board'
 

@@ -80,7 +80,7 @@ export function workspaceCleanupApplyResultCopy(
   }
   const continues = t(
     'workspaceCleanup.setup.continues',
-    'OrcaVIP will keep deleting workspaces that match your cleanup rules.'
+    'Orca will keep deleting workspaces that match your cleanup rules.'
   )
   if (deleted > 0 || kept > 0) {
     return {
@@ -144,7 +144,7 @@ export async function applyWorkspaceCleanupRules({
   }
   window.addEventListener('pagehide', close, { once: true })
   const result = await withTimeout<WorkspaceCleanupApplyResult | null>(
-    callRuntimeRpc({ kind: 'local' }, 'workspaceCleanup.applyRules', {
+    callRuntimeRpc<WorkspaceCleanupApplyResult>({ kind: 'local' }, 'workspaceCleanup.applyRules', {
       rules,
       expectedRules,
       worktreeIds,

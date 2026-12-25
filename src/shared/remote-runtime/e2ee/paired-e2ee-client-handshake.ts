@@ -3,7 +3,6 @@ import type { TeammateViewAuth } from '../pairing/teammate-view-auth'
 import type { MobileE2EETransport, MobileE2EEV2Cipher } from './mobile-e2ee-v2-contract'
 import type { PairedE2EEKeyPair, PairedE2EEPrimitives } from './paired-e2ee-primitives'
 import { PairedE2EEV2ClientSession } from './paired-e2ee-v2-client-session'
-import { isRecord } from '../../validation/record'
 
 export type PairedE2EEFraming = 'legacy' | 'v2'
 
@@ -28,7 +27,7 @@ export type PairedE2EEDeviceKeyCredential = {
 )
 
 export const PAIRED_E2EE_HOST_KEY_MISMATCH_MESSAGE =
-  'Remote OrcaVIP runtime identity does not match the pinned host key. If the server was reinitialized or replaced, generate a new pairing code on the server and re-pair this client.'
+  'Remote Orca runtime identity does not match the pinned host key. If the server was reinitialized or replaced, generate a new pairing code on the server and re-pair this client.'
 
 export type PairedE2EEReadyVerdict =
   | 'accepted'
@@ -316,6 +315,10 @@ function parseJsonOrUndefined(text: string, parseJson: (text: string) => unknown
   } catch {
     return undefined
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function readStringField(value: unknown, field: string): string | null {

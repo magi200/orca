@@ -222,7 +222,7 @@ export function filterAutomationListRows(
   )
 }
 
-/** External jobs have no OrcaVIP agent or bot, so an agent or bot filter excludes them. */
+/** External jobs have no Orca agent or bot, so an agent or bot filter excludes them. */
 export function filterExternalAutomationListEntries(
   entries: readonly ExternalAutomationListEntry[],
   filter: AutomationListFilter,
@@ -265,4 +265,28 @@ export function sortAutomationListViewItems(
     return left.id.localeCompare(right.id)
   })
   return next
+}
+
+/** The rendered list: filter each collection with its own rules, then sort as one. */
+export function applyAutomationListView({
+  rows,
+  externalEntries,
+  filter,
+  sort,
+  locale
+}: {
+  rows: readonly AutomationListRow[]
+  externalEntries: readonly ExternalAutomationListEntry[]
+  filter: AutomationListFilter
+  sort: AutomationListSort | null
+  locale: string
+}): AutomationListViewItem[] {
+  return sortAutomationListViewItems(
+    buildAutomationListViewItems({
+      rows: filterAutomationListRows(rows, filter),
+      externalEntries: filterExternalAutomationListEntries(externalEntries, filter)
+    }),
+    sort,
+    locale
+  )
 }

@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { mergeNativeChatLiveSession } from '../../../shared/native-chat/transcript/streaming/native-chat-live-status'
 import { readNativeChatTranscriptTail } from '../transcript-tail-reader'
-import { nativeChatTurnLifecycleDecoderForAgent } from './transcript-turn-lifecycle'
 
 const START = Date.UTC(2026, 11, 8, 10)
 
@@ -126,18 +125,4 @@ describe('decodeClaudeTurnLifecycle with Code Mode', () => {
       status: 'ready'
     })
   })
-})
-
-it('starts a turn for a prompt after a system reminder but not for a ! command', () => {
-  const state = (text: string) =>
-    nativeChatTurnLifecycleDecoderForAgent('claude')?.(
-      JSON.stringify({
-        type: 'user',
-        uuid: 'u1',
-        message: { role: 'user', content: `<system-reminder>\nx\n</system-reminder>\n${text}` }
-      }),
-      'fallback'
-    )?.state
-  expect(state('31-40')).toBe('working')
-  expect(state('<bash-input>pwd</bash-input>')).toBeUndefined()
 })

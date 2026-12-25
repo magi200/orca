@@ -51,7 +51,7 @@ export function AccountStartScreen() {
           />
           <Text style={styles.or}>{t('account.start.or', 'or')}</Text>
           <AccountButton
-            label={t('account.signIn.title', 'Sign in to OrcaVIP')}
+            label={t('account.signIn.title', 'Sign in to Orca')}
             onPress={() => router.push('/sign-in')}
           />
         </>
@@ -62,7 +62,7 @@ export function AccountStartScreen() {
         {t('account.start.title', 'Your agents,\non your phone')}
       </Text>
       <Text style={[text.message, text.centred, styles.message]}>
-        {t('account.start.message', 'Scan the code in OrcaVIP on your computer, or sign in.')}
+        {t('account.start.message', 'Scan the code in Orca on your computer, or sign in.')}
       </Text>
       {/* Large text needs the room more than a centred logo. */}
       {largeText ? null : <View style={styles.headerBalance} />}

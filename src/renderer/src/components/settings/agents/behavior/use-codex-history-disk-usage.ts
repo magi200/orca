@@ -5,11 +5,6 @@ import {
   runtimeTargetForOwnerEnvironment
 } from '@/runtime/rpc/targets/runtime-client-target'
 import { onWorkspaceCleanupRunFinished } from '@/components/workspace-cleanup/events/workspace-cleanup-run-finished-window-event'
-import { onCodexHistorySizeChanged } from '@/lib/codex-history-size-changed-window-event'
-import {
-  LOCAL_EXECUTION_HOST_ID,
-  toRuntimeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
 import {
   getWindowParkVisible,
   subscribeWindowParkVisibility
@@ -34,7 +29,7 @@ export function useCodexHistoryDiskUsage(
     getWindowParkVisible,
     getWindowParkVisible
   )
-  // `revision` counts notices that history may have been freed; each is read at most once.
+  // `revision` counts cleanup runs that may have freed history; each is read at most once.
   const [revision, setRevision] = useState(0)
   const [state, setState] = useState<{
     ownerKey: string
@@ -43,22 +38,15 @@ export function useCodexHistoryDiskUsage(
   } | null>(null)
   const readRevision = state?.ownerKey === ownerKey ? state.revision : null
 
-  useEffect(() => {
-    const readAgain = (): void => setRevision((value) => value + 1)
-    const stopRuns = onWorkspaceCleanupRunFinished((detail) => {
-      if ((detail.environmentId ?? 'local') === ownerKey) {
-        readAgain()
-      }
-    })
-    const stopSizes = onCodexHistorySizeChanged(
-      readAgain,
-      environmentId ? toRuntimeExecutionHostId(environmentId) : LOCAL_EXECUTION_HOST_ID
-    )
-    return () => {
-      stopRuns()
-      stopSizes()
-    }
-  }, [environmentId, ownerKey])
+  useEffect(
+    () =>
+      onWorkspaceCleanupRunFinished((detail) => {
+        if ((detail.environmentId ?? 'local') === ownerKey) {
+          setRevision((value) => value + 1)
+        }
+      }),
+    [ownerKey]
+  )
 
   useEffect(() => {
     // A hidden window or row waits; it reads once when shown if a run finished meanwhile.
@@ -70,7 +58,7 @@ export function useCodexHistoryDiskUsage(
     const consumerId = createNonSecureContextUuid()
     let current = true
     let settled = false
-    void callRuntimeRpc(
+    void callRuntimeRpc<CodexHistoryDiskUsage>(
       target,
       'workspaceCleanup.codexHistoryDiskUsage',
       { consumerId },

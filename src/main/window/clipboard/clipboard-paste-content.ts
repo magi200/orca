@@ -10,7 +10,6 @@ import {
   type ClipboardPasteContent,
   type ReadClipboardPasteContentOptions
 } from '../../../shared/clipboard/clipboard-paste-content'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 /** One clipboard.read() per paste: on macOS each read waits on the pasteboard, and a stalled source app holds main for each one. */
 export async function readClipboardPasteContent(
@@ -40,7 +39,7 @@ export async function readClipboardPasteContent(
     const hasImage = (await readClipboardImageSource(reader)) !== null
     return { text, filePaths, linkHtml, hasImage }
   } catch (error) {
-    const imageProbeError = errorMessage(error)
+    const imageProbeError = error instanceof Error ? error.message : String(error)
     return { text, filePaths, linkHtml, hasImage: false, imageProbeError }
   }
 }

@@ -4,8 +4,7 @@ import {
   SHARE,
   installMappedDriveClassifierHarness,
   type RunResult,
-  type WslSetup,
-  logonMaps
+  type WslSetup
 } from './wsl-mapped-drive-classifier-test-harness'
 
 const { readState, runProcess } = vi.hoisted(() => ({
@@ -72,7 +71,6 @@ describe('mid-session rechecks', () => {
     const lastKnown = await import('./wsl-mapped-drive-last-known')
     lastKnown.seedWslMappedDriveAnswers([{ letter: 'D', share: null, at: 1, lookup: 'read' }])
     classifierSays(`D||${SHARE}`)
-    await logonMaps({})
     const startup = await import('./wsl-mapped-drive-startup')
     await startup.loadWslMappedDriveStartup('/nonexistent/orca-user-data')
     const gate = await import('./wsl-unc-access-gate')

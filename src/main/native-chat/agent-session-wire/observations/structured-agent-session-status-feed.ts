@@ -1,10 +1,9 @@
-import { StructuredAgentSessionAcceptedSends } from './structured-agent-session-accepted-sends'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { createSavedStructuredStatusGroup } from './structured-agent-session-saved-status'
 import type { AgentChildWorkEvidence } from '../../../../shared/agent-status/child-work/agent-status-child-work-evidence'
 import type { AgentChildWorkView } from '../../../../shared/agent-status/child-work/agent-status-child-work-view'
-import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
-import type { SqlAgentSessionJournal } from '../../agent-session-journal/store/journal-sql-store'
+import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
+import type { SqlAgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
 import { createStructuredAgentSessionStatusReader } from './structured-agent-session-status-reader'
 import { StructuredAgentSessionStatusSubscriptions } from './structured-agent-session-status-subscriptions'
 import {
@@ -46,7 +45,7 @@ export class StructuredAgentSessionStatusFeed {
   private readonly broadcast = this.subscriptions.broadcast
   // Live chats and shown tabs (all closed chats on stores that can't list tabs); names come from records.
   private readonly published = new Map<string, StatusPublication>()
-  private readonly acceptedSends = new StructuredAgentSessionAcceptedSends()
+  private readonly acceptedSends = new Map<string, string>()
   private readonly publishQueue: StructuredAgentSessionStatusPublishQueue
   readonly journalProjection
 
@@ -98,7 +97,7 @@ export class StructuredAgentSessionStatusFeed {
 
   /** Drop sink roster membership; a live chat keeps its row with refreshed child projections. */
   forget(sessionId: string): void {
-    this.acceptedSends.forget(sessionId)
+    this.acceptedSends.delete(sessionId)
     try {
       this.ownership.forget(sessionId)
     } catch (error) {
@@ -189,7 +188,7 @@ export class StructuredAgentSessionStatusFeed {
     options?: { replay?: boolean }
   ): void {
     const record = this.deps.getConversation(sessionId)
-    this.retireSettledChildrenOnNewTurn(sessionId, session, projection)
+    this.retireSettledChildrenOnNewTurn(sessionId, session, projection.acceptedSendKey)
     const switchCut = projection.signedOutContinue ?? projection.usageLimitCut
     const switchHold = this.deps.switchHoldsEnd?.(sessionId, switchCut) ?? false
     const pendingSwitch = switchHold !== false && switchHold !== 'moved'
@@ -262,15 +261,16 @@ export class StructuredAgentSessionStatusFeed {
   private retireSettledChildrenOnNewTurn(
     sessionId: string,
     session: StatusFeedSession,
-    projection: StructuredAgentSessionJournalProjection
+    acceptedSendKey: string
   ): void {
-    const started = this.acceptedSends.observe(sessionId, projection, this.deps.now)
-    if (started) {
-      this.ownership.admitChildWork(this.deps, sessionId, session, [started])
+    const previous = this.acceptedSends.get(sessionId)
+    this.acceptedSends.set(sessionId, acceptedSendKey)
+    if (previous !== undefined && acceptedSendKey !== previous) {
+      this.ownership.admitChildWork(this.deps, sessionId, session, [
+        { type: 'turn-started', observedAt: this.deps.now() }
+      ])
     }
   }
-
-  lastSendAt = (sessionId: string) => this.acceptedSends.lastAt(sessionId)
 
   /** Exclude per-tick usage from global broadcasts; chat background channels retain it. */
   private childWorkFields = (

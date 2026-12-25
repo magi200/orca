@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import {
   getGitDiffEncodingOptions,
   type GitDiffEncodingOptions
@@ -49,7 +50,7 @@ import {
 
 export function registerFilesystemGitStatusHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   const { store, gitStatusCancellations } = context
   ipc.handle(
@@ -94,7 +95,7 @@ export function registerFilesystemGitStatusHandlers(
           : []
         const actStartedAt = performance.now()
         const status = await runAsWslUserAct(wakeDistros, async () => {
-          // Background poll: its Git or UNC read would boot a stopped WSL distro.
+          // Background poll: its Git or UNC read would boot a stopped WSL distro (E9).
           await assertWslUncPathRunning(args.worktreePath)
           const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
           // Reuse one registered-worktree lookup for frequent status polls and repo metadata reads.
@@ -148,7 +149,7 @@ export function registerFilesystemGitStatusHandlers(
       }
     ): Promise<GitStatusResult> => {
       requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
-      // Re-read on every status change: a background poll, so it never starts a stopped WSL distro.
+      // Re-read on every status change: a background poll (E9).
       return readWorktreeGitUnlessWslStopped(
         store,
         args.worktreePath,
@@ -208,7 +209,7 @@ export function registerFilesystemGitStatusHandlers(
       args: { worktreePath: string; connectionId?: string }
     ): Promise<GitConflictOperation> => {
       requireReachableGitRoute(getConnectionExecutionHostId(args.connectionId))
-      // A 3 s poll for inactive worktrees: its UNC reads would boot a stopped WSL distro.
+      // A 3 s poll for inactive worktrees: its UNC reads would boot a stopped WSL distro (E9).
       await assertWslUncPathRunning(args.worktreePath)
       const worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
       const gitOptions = getLocalGitOptionsForRegisteredWorktree(

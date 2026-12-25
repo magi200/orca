@@ -33,7 +33,7 @@ import {
 export type AcpStaleModelRecycle = {
   /** Claims the one recycle a send's message, or with `model` the chat's model, allows. */
   claim: (model?: string) => boolean
-  /** Whether OrcaVIP's fresh catalog lists `model`; throws if a Stop withdrew the send meanwhile. */
+  /** Whether Orca's fresh catalog lists `model`; throws if a Stop withdrew the send meanwhile. */
   freshlyListed: (model: string) => Promise<boolean>
 }
 
@@ -91,9 +91,7 @@ export async function prepareAcpMessageOptions(
   /** The agent's own model command when its model option is absent or rejects the value. */
   modelCommand?: (value: string) => Promise<void>,
   /** Recycles the child once when a degraded process rejects a model as unknown. */
-  staleModel?: AcpStaleModelRecycle,
-  /** Nobody picked options for a chat app's message, so an effort the model lacks is left out. */
-  leavesOutRefusedEffort = false
+  staleModel?: AcpStaleModelRecycle
 ): Promise<{ applied: boolean; confirmedModel?: string }> {
   if (session.turns?.steerCancel.is('recycling')) {
     return { applied: true }
@@ -112,9 +110,6 @@ export async function prepareAcpMessageOptions(
       confirmsListedEffortAtSend(session.spec.agent) &&
       session.options.refusesEffort(value)
     ) {
-      if (leavesOutRefusedEffort) {
-        continue
-      }
       const detail = `the selected model has no ${value} reasoning effort. Choose another effort and send again`
       throw withProviderDiagnostic(
         new AgentSessionOptionRejectedError(detail),
@@ -218,7 +213,7 @@ export async function prepareAcpMessageOptions(
   return { applied: true, ...(options.model ? { confirmedModel: options.model } : {}) }
 }
 
-/** Only a model OrcaVIP's fresh catalog lists may be missing from this process's own list. */
+/** Only a model Orca's fresh catalog lists may be missing from this process's own list. */
 async function recyclesUnlisted(
   session: AcpStructuredSession,
   staleModel: AcpStaleModelRecycle | undefined,
@@ -287,20 +282,19 @@ function offeredEffort(session: AcpStructuredSession, effort: string | undefined
     : effort
 }
 
-/** OrcaVIP's own words name the agent and the next step; the agent's reply stays a diagnostic. */
+/** Orca's own words name the agent and the next step; the agent's reply stays a diagnostic. */
 function modelCommandRefusal(
   error: AcpModelCommandRefusedError,
   value: string,
   agentUpdate: string | undefined
 ): Error {
-  const { refused, detail, unlisted } = error.reply
+  const { refused, detail } = error.reply
   const fact =
     refused === 'notSignedIn'
       ? agentSessionFailureFact('notSignedIn')
       : agentSessionFailureFact('modelUnavailable', {
           detail: providerDiagnostic(value, 'log'),
-          ...(agentUpdate ? { agentUpdate } : {}),
-          ...(unlisted ? { modelConfirmedGone: true as const } : {})
+          ...(agentUpdate ? { agentUpdate } : {})
         })
   return withProviderDiagnostic(
     new AgentSessionOptionRejectedError(error, 'optionRejected', fact),

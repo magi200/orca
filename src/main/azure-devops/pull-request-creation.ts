@@ -12,7 +12,6 @@ import {
   normalizeHostedReviewBaseRef,
   normalizeHostedReviewHeadRef
 } from '../../shared/source-control/hosted-review/hosted-review-refs'
-import { errorMessage } from '../../shared/errors/error-message'
 import {
   HostedReviewApiRequestError,
   requestHostedReviewJson
@@ -98,8 +97,12 @@ function azureBranchRef(branch: string): string {
   return `refs/heads/${branch.replace(/^refs\/heads\//, '')}`
 }
 
+function apiErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 function classifyCreateError(error: unknown): CreateHostedReviewResult {
-  const message = errorMessage(error)
+  const message = apiErrorMessage(error)
   if (message) {
     console.warn('createAzureDevOpsPullRequest failed:', message)
   }

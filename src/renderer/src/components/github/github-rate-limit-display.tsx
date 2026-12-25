@@ -101,7 +101,7 @@ export function useGitHubRateLimitSnapshot(
         const params = force ? { force: true } : undefined
         const res =
           target.kind === 'environment'
-            ? await callRuntimeRpc(target, 'github.rateLimit', params ?? {}, {
+            ? await callRuntimeRpc<GetRateLimitResult>(target, 'github.rateLimit', params ?? {}, {
                 timeoutMs: 30_000
               })
             : ((await window.api.gh.rateLimit(params)) as GetRateLimitResult | undefined)
@@ -202,7 +202,7 @@ export function GitHubRateLimitPanel({
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.github.github.rate.limit.display.d5e5de9070',
-              'OrcaVIP uses REST, Search, and GraphQL through the GitHub CLI.'
+              'Orca uses REST, Search, and GraphQL through the GitHub CLI.'
             )}
           </p>
         </div>

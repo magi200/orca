@@ -7,7 +7,6 @@ import { TERMINAL_WEBVIEW_FRAME_STYLES } from './terminal-webview-frame-styles'
 import type { TerminalWebViewCommand } from './terminal-webview-messages'
 import type { TerminalWebDocument } from '../document/terminal-web-document-mount'
 import { useTerminalWebViewController } from './use-terminal-webview-controller'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 type Props = TerminalWebViewProps
 
@@ -16,7 +15,7 @@ function describeTerminalDocumentStartupError(error: unknown): string {
     'terminal.webView.documentStartFailed',
     'terminal document failed to start - {{message}}',
     {
-      message: errorMessage(error)
+      message: error instanceof Error ? error.message : String(error)
     }
   )
 }

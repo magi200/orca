@@ -21,7 +21,7 @@ import {
   readBotConversationActsFor,
   readBotConversationActsForMany,
   type BotConversationActsForSources
-} from '../access/bot-conversation-acts-for'
+} from '../bot-conversation-acts-for'
 import { chatWorkPerson, type WorkPerson } from './chat-work-person'
 
 export { chatWorkPerson, type WorkPerson }

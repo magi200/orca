@@ -1,5 +1,5 @@
 // Tapping a commit may start the host's stopped WSL distro; a shell remount of the same page, or a
-// reconnect's re-read, must not.
+// reconnect's re-read, must not (E9).
 import { createElement } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, it, vi } from 'vitest'

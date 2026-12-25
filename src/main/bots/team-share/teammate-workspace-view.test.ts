@@ -108,8 +108,8 @@ beforeEach(() => {
   runtime = new OrcaRuntimeService(fake(store))
   // The host's cached worktree scan, which the set reads.
   vi.spyOn(
-    fake<{ snapshot: () => Promise<unknown> }>(runtime.worktreeCatalog),
-    'snapshot'
+    fake<{ listResolvedWorktreeSnapshot: () => Promise<unknown> }>(runtime),
+    'listResolvedWorktreeSnapshot'
   ).mockImplementation(async () => ({
     worktrees: scanned.map((id) => worktree(id, id.split('::')[0])),
     platformByRepoId: new Map()
@@ -138,8 +138,8 @@ beforeEach(() => {
     })
   )
   vi.spyOn(runtime, 'restoreStructuredAgentSessionTabs').mockResolvedValue(undefined)
-  vi.spyOn(runtime.sessionTabsInventory, 'supportsAuthority').mockReturnValue(false)
-  vi.spyOn(runtime.sessionTabsInventory, 'listAll').mockResolvedValue([
+  vi.spyOn(runtime, 'supportsAuthoritativeSessionTabsInventory').mockReturnValue(false)
+  vi.spyOn(runtime, 'listAllMobileSessionTabs').mockResolvedValue([
     tabs(HOME, [ALICES_CHAT, OWNERS_CHAT]),
     tabs(WORKER, [OWNERS_WORKSPACE_CHAT]),
     tabs(OWNERS, [])
@@ -237,7 +237,7 @@ const StreamedEvent = z.looseObject({
 })
 
 describe('a workspace teammate on a shared agent', () => {
-  it('is admitted to workspace methods only when its OrcaVIP works in workspaces, never to the owner’s own', async () => {
+  it('is admitted to workspace methods only when its Orca works in workspaces, never to the owner’s own', async () => {
     expect(await call(CHATS_ONLY, 'repo.list', {})).toMatchObject({ code: 'forbidden' })
     expect(await call(TEAMMATE, 'repo.list', {})).toHaveProperty('result')
     for (const method of ['notifications.subscribe', 'accounts.subscribe', 'settings.set']) {
@@ -561,7 +561,7 @@ async function openTabStream(scope: RpcCallerScope) {
     feed = fake(listener)
     return () => {}
   })
-  vi.spyOn(runtime.sessionTabsInventory, 'listAllWithChangeSequence').mockResolvedValue(
+  vi.spyOn(runtime, 'listAllMobileSessionTabsWithChangeSequence').mockResolvedValue(
     fake({ snapshots: [tabs(HOME, [ALICES_CHAT]), tabs(WORKER, [])], changeSequence: 1 })
   )
   const frames: z.infer<typeof StreamedTabs>[] = []

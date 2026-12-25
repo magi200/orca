@@ -5,6 +5,8 @@ import {
   REMOTE_RUNTIME_RECOVERY_DELAYS_MS
 } from './remote-runtime-pty-recovery-limits'
 
+import './remote-runtime-pty-control-ready-revivers'
+
 export type RemoteRuntimePtyRecoveryPhase =
   | 'idle'
   | 'recovering'

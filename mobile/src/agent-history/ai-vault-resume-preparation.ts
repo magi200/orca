@@ -75,13 +75,13 @@ export function aiVaultResumeRefusalText(
     case 'agent_session_ownership_unknown':
       return translate(
         'session.aiVaultResumePreparation.ownershipUnknown',
-        'OrcaVIP could not confirm who owns this {{agent}} conversation. Refresh Session History and try again.',
+        'Orca could not confirm who owns this {{agent}} conversation. Refresh Session History and try again.',
         options
       )
     case 'execution_owner_reconciling':
       return translate(
         'session.aiVaultResumePreparation.preparationRefused',
-        'OrcaVIP could not prepare this {{agent}} conversation. Start a new chat to continue.',
+        'Orca could not prepare this {{agent}} conversation. Start a new chat to continue.',
         options
       )
     default:

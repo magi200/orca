@@ -20,7 +20,7 @@ import { SettingsNote, SettingsSection } from '../../settings/settings-screen-fr
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { useRouteCapability } from '../../worktree/execution-hosts/use-route-capability'
 import { BOTS_GOOGLE_PHONE_SIGN_IN_RUNTIME_CAPABILITY } from '../../../../src/shared/bot-runtime-capabilities'
-import type { PhoneBot } from '../core/host-bots-operations'
+import type { PhoneBot } from '../host-bots-operations'
 import type { GoogleSignInAsk } from './connector-pages'
 import { googleBotSet } from './bot-connector-account-operations'
 import {
@@ -186,7 +186,7 @@ export function MobileBotGooglePage(props: {
       : t('bots.google.headline.endedOnHost', 'Google access ended. Sign in again on {{host}}.', {
           host: hostName
         })
-    // Google's own reason, when it gave one, follows OrcaVIP's sentence.
+    // Google's own reason, when it gave one, follows Orca's sentence.
     const endedText = (account: GoogleAccount) =>
       account.googleError ? `${ended}\n${account.googleError}` : ended
     // An ended sign-in's one fix, in the slot its services had.

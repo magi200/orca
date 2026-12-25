@@ -4,7 +4,7 @@ import {
   type SessionTabsFrameCacheInputs
 } from './session-tabs-inventory-frame-coalescer'
 import { createMobileSessionTabsDelivery } from './mobile-session-tabs-delivery'
-import { RuntimeMobileSessionTabNotifications } from './mobile-session-tab-notifications'
+import { OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab } from '../restoration/mobile-session-publication-preservation'
 import type { BrowserTabInfo } from '../../../../shared/browser/runtime/runtime-browser-contracts'
 import type { RuntimeMobileSessionMarkdownTab } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import type {
@@ -18,14 +18,9 @@ import { readCreatedWorkspaceLaunch } from '../../../agent-launch/agent-launch-c
 import type { AgentSenderRevision } from '../../../../shared/orchestration/mailbox/agent-sender-associations'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import type { SessionTabListName } from '../../client/navigation/client-session-tab-selection'
-import {
-  tabListOfPty,
-  toWireTabList,
-  toWireWorkspaceId,
-  windowOwns
-} from '../person/person-workspace-target'
+import { toWireTabList, toWireWorkspaceId, windowOwns } from '../person/person-workspace-target'
 
-export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends RuntimeMobileSessionTabNotifications {
+export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab {
   private readonly sessionTabsFrameCoalescer = new SessionTabsInventoryFrameCoalescer()
 
   protected abstract readSessionTabsFrameCacheInputs(): SessionTabsFrameCacheInputs
@@ -102,11 +97,8 @@ export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends Ru
           sequence,
           delivery
         ),
-      source: (worktree) =>
-        this.mobileSessionTabsByWorktree.deliverySource(
-          list === 'host' ? worktree : tabListOfPty({ worktreeId: worktree, holder: list })
-        ),
-      epoch: () => this.sessionTabsInventoryPublication.getAuthoritativeEpoch(),
+      source: (worktree) => this.sessionTabListDeliverySource(list, worktree),
+      epoch: () => this.getAuthoritativeSessionTabsInventoryEpoch(),
       releaseHistory: () => this.releaseAgentSenderHistoryIfUnobserved()
     })
   }
@@ -166,14 +158,14 @@ export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends Ru
         publicPaneStatusFn: this.publicPaneStatusFn,
         frameCacheInputs: this.readSessionTabsFrameCacheInputs(),
         getLeafKey: (tabId, leafId) => this.getLeafKey(tabId, leafId),
-        getUnpersistedTrackedTitleForPty: (ptyId) => this.terminalTitles.unpersisted(ptyId),
-        getPtyTitleDisplayClear: (ptyId) => this.terminalTitles.displayClear(ptyId),
+        getUnpersistedTrackedTitleForPty: (ptyId) => this.getUnpersistedTrackedTitleForPty(ptyId),
+        getPtyTitleDisplayClear: (ptyId) => this.getPtyTitleDisplayClear(ptyId),
         readPaneAgentIdentity: (paneKey) => this.readPaneAgentIdentity(paneKey),
         getListedBrowserTabsByPageId: (w) => this.getListedBrowserTabsByPageId(w),
         getMobileSessionProjectionHost: () => this.getMobileSessionProjectionHost(),
         toMobileSessionTabsResult: (s, h) => this.toMobileSessionTabsResult(s, h),
         senders: this.agentProjections.senders,
-        projectSessionTabsCensus: (f, n, a) => this.clientTabLists.projectCensus(f, n, a),
+        projectSessionTabsCensus: (f, n, a) => this.projectSessionTabsCensus(f, n, a),
         releaseAgentSenderHistoryIfUnobserved: () => this.releaseAgentSenderHistoryIfUnobserved()
       },
       readSnapshots,
@@ -189,7 +181,7 @@ export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends Ru
     options?: { includeInitialSurfaceLaunch?: true; includeAgentSenders?: boolean }
   ): Promise<RuntimeMobileSessionTabsResult> {
     const consume = (): RuntimeMobileSessionTabsResult => {
-      const own = this.clientTabLists.ownFrame(
+      const own = this.ownSessionTabListFrame(
         worktreeId,
         clientNavigationId,
         options?.includeAgentSenders,
@@ -204,7 +196,7 @@ export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends Ru
         : (() => {
             // A windowless desktop has no publisher coming, so its hydrated absence is the answer.
             const publishedEpoch =
-              this.sessionTabsInventoryPublication.getAuthoritativeEpoch() ??
+              this.getAuthoritativeSessionTabsInventoryEpoch() ??
               (this.authoritativeWindowId === null ? this.rendererGraphEpoch : null)
             if (publishedEpoch === null) {
               this.notifyEmptyWorktreeOnPublication(worktreeId)
@@ -253,10 +245,10 @@ export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends Ru
       return
     }
     this.worktreesAwaitingSessionTabsPublication.add(worktreeId)
-    const stopWaiting = this.sessionTabsInventoryPublication.onPublished(() => {
-      stopWaiting()
+    const onPublished = (): void => {
+      this.sessionTabsInventoryWaiters.delete(onPublished)
       this.worktreesAwaitingSessionTabsPublication.delete(worktreeId)
-      const publishedEpoch = this.sessionTabsInventoryPublication.getAuthoritativeEpoch()
+      const publishedEpoch = this.getAuthoritativeSessionTabsInventoryEpoch()
       if (
         publishedEpoch === null ||
         [...this.mobileSessionTabsByWorktree.keys()].some((id) => worktreeIdsEqual(id, worktreeId))
@@ -265,7 +257,8 @@ export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends Ru
       }
       const result = this.emptyMobileSessionTabsResult(worktreeId, publishedEpoch, false)
       this.createMobileSessionTabsDelivery()(result, ++this.mobileSessionTabsChangeSequence)
-    })
+    }
+    this.sessionTabsInventoryWaiters.add(onPublished)
   }
 
   protected emitMobileSessionTabsSnapshotToClient(
@@ -274,7 +267,7 @@ export abstract class OrcaRuntimeWithScheduleMobileSessionTabsChanged extends Ru
     follow = false,
     // The client's own list in this workspace: a teammate's in their Home, else the host's.
     deliver = this.createMobileSessionTabsDelivery(
-      this.sessionTabListOwners.listNameOf(clientNavigationId, projected.worktree)
+      this.sessionTabListOf(clientNavigationId, projected.worktree)
     )
   ): void {
     deliver(

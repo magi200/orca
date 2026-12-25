@@ -48,7 +48,7 @@
       "errors": {
         "ownerSilent": "Bu oturum açma işlemini başlatan cihaz yanıt vermeyi bıraktı.",
         "superseded": "Bu sunucudaki bir hesap değişikliği oturum açma işlemini durdurdu. Yeniden başlatın.",
-        "noPrompt": "Sunucudaki oturum açma komutu bir dakika içinde oturum açma bağlantısı göstermedi. Sunucudaki OrcaVIP'yı güncelleyin, ardından tekrar deneyin.",
+        "noPrompt": "Sunucudaki oturum açma komutu bir dakika içinde oturum açma bağlantısı göstermedi. Sunucudaki Orca'yı güncelleyin, ardından tekrar deneyin.",
         "failed": "Oturum açılamadı. Yeniden deneyin."
       },
       "starting": "{{host}} üzerinde oturum açma başlatılıyor…",
@@ -164,7 +164,7 @@
       "stepProgress": "{{total}} adımın {{step}}. adımı"
     },
     "notifications": {
-      "description": "Uygulama kapalıyken bile ajan uyarıları alın. Uyarılar OrcaVIP'nın anlık bildirim hizmeti ve Apple veya Google üzerinden iletilir."
+      "description": "Uygulama kapalıyken bile ajan uyarıları alın. Uyarılar Orca'nın anlık bildirim hizmeti ve Apple veya Google üzerinden iletilir."
     },
     "pair": {
       "backToHome": "Ana ekrana dön",
@@ -184,20 +184,20 @@
     "pairScan": {
       "connecting": "Bağlanılıyor…",
       "invalidPairingCode": "Geçerli bir eşleştirme kodu değil — bilgisayarınızdan kopyalayıp yeniden yapıştırın",
-      "invalidQrCode": "Geçerli bir OrcaVIP QR kodu değil",
+      "invalidQrCode": "Geçerli bir Orca QR kodu değil",
       "openSettings": "Ayarları Aç",
       "pairingFailed": "Eşleştirme yapılamadı: {{error}}",
       "pasteCodeMessage": "Bilgisayarınızda QR kodunun altında gösterilen kodu kopyalayın.",
       "pasteCodePlaceholder": "orca://pair?code=... veya kodu yapıştırın",
       "pasteCodeTitle": "Eşleştirme kodunu yapıştır",
-      "runtimeAccessLink": "Bu bağlantı başka bir OrcaVIP uygulaması için. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodu tarayın veya sunucunuzda orca pair --mobile komutunu çalıştırın.",
+      "runtimeAccessLink": "Bu bağlantı başka bir Orca uygulaması için. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodu tarayın veya sunucunuzda orca pair --mobile komutunu çalıştırın.",
       "couldNotPair": "Eşleştirilemedi",
       "pasteCode": "Kodu yapıştır",
       "retry": "Yeniden deneyin",
       "cameraOff": "Kamera kapalı",
       "allowCameraOrPaste": "Tarama için kameraya izin verin veya kodu yapıştırın.",
       "allowCamera": "Kameraya izin ver",
-      "pointAtCode": "Kamerayı bilgisayarınızdaki OrcaVIP'da gösterilen koda yöneltin",
+      "pointAtCode": "Kamerayı bilgisayarınızdaki Orca'da gösterilen koda yöneltin",
       "scanCode": "Kodu tara",
       "downloadCodeScanned": "Bu indirme kodu. Bilgisayarınızda Ayarlar → Mobil bölümündeki eşleştirme kodunu tarayın."
     },
@@ -224,7 +224,7 @@
       "weightMedium": "Orta",
       "fontPickerTitle": "Terminal yazı tipi",
       "fontsOnDevice": "Bu cihazda",
-      "fontsIncluded": "OrcaVIP ile gelenler",
+      "fontsIncluded": "Orca ile gelenler",
       "systemMono": "Sistemin eş aralıklı yazı tipi",
       "defaultFont": "Varsayılan",
       "resetFont": "Yazı tipi ayarlarını sıfırla",
@@ -258,15 +258,15 @@
   },
   "appMove": {
     "play": {
-      "title": "OrcaVIP artık Google Play'de",
+      "title": "Orca artık Google Play'de",
       "description": "Bu uygulama çalışmaya devam ediyor, ancak güncellemeler artık Google Play üzerinden geliyor. Geçiş birkaç dakika sürer.",
-      "installTitle": "OrcaVIP'yı Google Play'den yükleyin",
+      "installTitle": "Orca'yı Google Play'den yükleyin",
       "installDescription": "Bunu şimdi, nerede olursanız olun yapabilirsiniz.",
       "openGooglePlay": "Google Play'i aç",
       "cantUseGooglePlay": "Google Play'i kullanamıyorum"
     },
     "download": {
-      "title": "Yeni OrcaVIP uygulamasını edinin",
+      "title": "Yeni Orca uygulamasını edinin",
       "description": "Bu uygulama çalışmaya devam ediyor, ancak güncellemeler ve güvenlik düzeltmeleri artık yeni uygulama üzerinden geliyor. Geçiş birkaç dakika sürer.",
       "installTitle": "Yeni uygulamayı indirin",
       "installDescription": "Telefonunuz sorarsa tarayıcınızın uygulama yüklemesine izin verin.",
@@ -275,7 +275,7 @@
       "keepThisVersionNote": "Güvenlik düzeltmelerini kaçıracaksınız. Size bir hafta sonra hatırlatacağız."
     },
     "pairTitle": "Bilgisayarınızla eşleştirin",
-    "pairDescription": "Bilgisayarınızdaki OrcaVIP'da Ayarlar → Mobil bölümüne gidin ve kodu tarayın.",
+    "pairDescription": "Bilgisayarınızdaki Orca'da Ayarlar → Mobil bölümüne gidin ve kodu tarayın.",
     "deleteTitle": "Bu uygulamayı silin",
     "deleteDescription": "Yeni uygulama ajanlarınızı gösterdiğinde. O zamana kadar bunu kullanmaya devam edin.",
     "dataKept": "Ajanlarınız, sohbetleriniz ve çalışma alanlarınız bilgisayarınızda kayıtlı, bu yüzden hepsini yeni uygulamada göreceksiniz.",
@@ -327,13 +327,13 @@
       "connectionNotSecure": "Bağlantı güvenli değil",
       "certificateNameMismatch": "Sertifika {{value0}} ile eşleşmiyor.",
       "certificateDateInvalid": "{{value0}} için sertifika, geçerli tarih ve saatte geçerli değil.",
-      "certificateAuthorityInvalid": "OrcaVIP, {{value0}} için sertifikayı veren yetkiliye güvenmiyor.",
-      "certificateVerificationFailed": "OrcaVIP, {{value0}} için sertifikayı doğrulayamadı.",
+      "certificateAuthorityInvalid": "Orca, {{value0}} için sertifikayı veren yetkiliye güvenmiyor.",
+      "certificateVerificationFailed": "Orca, {{value0}} için sertifikayı doğrulayamadı.",
       "proceedUnsafe": "Yine de Devam Et (Güvenli Değil)",
       "connecting": "Bağlanıyor…",
       "certificateChallengeExpired": "Bu sertifika onayının süresi doldu. Yeni bir onay istemek için sayfayı yeniden deneyin.",
       "certificateChallengeChanged": "Sertifika isteği değişti. Sayfayı yeniden deneyin ve yeni uyarıyı inceleyin.",
-      "certificateProceedFailed": "OrcaVIP bu sertifika isteğini onaylayamadı. Sayfayı yeniden deneyin ve tekrar deneyin.",
+      "certificateProceedFailed": "Orca bu sertifika isteğini onaylayamadı. Sayfayı yeniden deneyin ve tekrar deneyin.",
       "certificateChallengeUnavailable": "Bu sertifika isteği artık kullanılamıyor. Yeni bir istek için sayfayı yeniden deneyin.",
       "thisAddress": "bu adres"
     },
@@ -380,7 +380,7 @@
       "refresh": "Yenile"
     },
     "stream": {
-      "updateApp": "Tarayıcı sekmelerini burada görüntülemek için OrcaVIP uygulamasını güncelleyin.",
+      "updateApp": "Tarayıcı sekmelerini burada görüntülemek için Orca uygulamasını güncelleyin.",
       "hostCannotStream": "Bu cihaz tarayıcı sekmelerini buraya aktaramıyor.",
       "checking": "Masaüstü tarayıcı aktarım desteği denetleniyor.",
       "pageUnavailable": "Tarayıcı sayfası henüz kullanılamıyor.",
@@ -514,7 +514,7 @@
       "copyFailed": "Görsel kopyalanamadı",
       "saveFailed": "Görsel kaydedilemedi",
       "shareFailed": "Görsel paylaşılamadı",
-      "photosAccessDenied": "Ayarlar'da OrcaVIP'nın fotoğraf eklemesine izin verin",
+      "photosAccessDenied": "Ayarlar'da Orca'nın fotoğraf eklemesine izin verin",
       "imageTooLarge": "Bu görsel çok büyük",
       "previousImage": "Önceki görsel",
       "nextImage": "Sonraki görsel",
@@ -637,13 +637,13 @@
     },
     "orcaStop": {
       "canContinue": "Bu konuşmada devam edebilirsiniz.",
-      "crash": "Bu yanıt hazırlanırken {{machine}} üzerindeki OrcaVIP beklenmedik biçimde durdu.",
-      "quit": "Bu yanıt hazırlanırken {{machine}} üzerindeki OrcaVIP kapatıldı.",
+      "crash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Orca beklenmedik biçimde durdu.",
+      "quit": "Bu yanıt hazırlanırken {{machine}} üzerindeki Orca kapatıldı.",
       "reboot": "Bu yanıt sürerken {{machine}} yeniden başlatıldı.",
       "rebootUnnamed": "Bu yanıt sürerken uzak sunucu yeniden başlatıldı.",
-      "remote": "Bu yanıt hazırlanırken {{machine}} üzerindeki OrcaVIP durdu.",
+      "remote": "Bu yanıt hazırlanırken {{machine}} üzerindeki Orca durdu.",
       "unnamedServer": "uzak sunucu",
-      "update": "Bu yanıt hazırlanırken {{machine}} üzerindeki OrcaVIP bir güncelleme için yeniden başlatıldı."
+      "update": "Bu yanıt hazırlanırken {{machine}} üzerindeki Orca bir güncelleme için yeniden başlatıldı."
     },
     "interruptedContinue": {
       "failed": "Bu sohbete devam edilemedi. Yeniden deneyin veya bir mesaj gönderin.",
@@ -658,7 +658,7 @@
     },
     "permission": {
       "needsAccessTo": "Erişim gereken konum: ",
-      "newerVersionRequired": "Bu istek için OrcaVIP'nın daha yeni bir sürümü gerekiyor.",
+      "newerVersionRequired": "Bu istek için Orca'nın daha yeni bir sürümü gerekiyor.",
       "planFile": "Plan dosyası: {{filePath}}",
       "reason": "Neden: ",
       "denyAndSend": "Reddet ve gönder",
@@ -717,7 +717,7 @@
       "waitingFor": "{{host}} geri geldiğinde gönderilecek",
       "waiting": "Masaüstü geri geldiğinde gönderilecek",
       "behind": "Bekliyor — öndeki bir mesajın ilgilenilmesi gerekiyor",
-      "closed": "OrcaVIP kapanmadan önce gönderilmedi",
+      "closed": "Orca kapanmadan önce gönderilmedi",
       "member": "Bu mesajı grup sohbetinde gönderin.",
       "unsent": "Gönderilmedi"
     },
@@ -981,6 +981,11 @@
       "switchAccount": "Hesap değiştir",
       "accounts": "Hesaplar",
       "accountUnavailable": "Bu sohbet başka bir hesaba taşınamaz. Bunun yerine sohbeti başka bir ajana devredin.",
+      "title": "Kullanım sınırı",
+      "titleSession": "Oturum sınırı",
+      "titleWeekly": "Haftalık sınır",
+      "titleWeeklyModel": "Haftalık model sınırı",
+      "titleCredits": "Ek kullanım sınırı",
       "metaReset": "Sıfırlandı",
       "metaResets": "Sıfırlanma zamanı: {{time}}",
       "metaLimitedAccount": "{{account}} · {{time}}",
@@ -1071,16 +1076,16 @@
       "historyLimit": "Bu sohbet geri dönülemeyecek kadar uzun. Hiçbir şey değiştirilmedi.",
       "providerRefused": "Ajan bu mesaja dönemedi.",
       "proofMismatch": "Ajanın geçmişi bu sohbetle eşleşmedi. Devam etmeden önce sohbeti kontrol edin.",
-      "outcomeUnknown": "OrcaVIP, sohbette önceki bir mesaja dönülüp dönülmediğini doğrulayamadı. Bir sonraki mesajınız gönderilmeden önce kontrol edecek.",
-      "refused": "OrcaVIP bu mesaja dönemedi. Devam etmeden önce sohbeti kontrol edin.",
+      "outcomeUnknown": "Orca, sohbette önceki bir mesaja dönülüp dönülmediğini doğrulayamadı. Bir sonraki mesajınız gönderilmeden önce kontrol edecek.",
+      "refused": "Orca bu mesaja dönemedi. Devam etmeden önce sohbeti kontrol edin.",
       "unavailable": "Sohbet bağlantısının tamamlanmasını bekleyin.",
-      "outcomeUnknownReturned": "OrcaVIP, sohbette bu mesaja dönülüp dönülmediğini doğrulayamadı. Mesajınız yazma kutusuna geri getirildi. OrcaVIP, bir sonraki mesajınız gönderilmeden önce sohbeti kontrol edecek.",
+      "outcomeUnknownReturned": "Orca, sohbette bu mesaja dönülüp dönülmediğini doğrulayamadı. Mesajınız yazma kutusuna geri getirildi. Orca, bir sonraki mesajınız gönderilmeden önce sohbeti kontrol edecek.",
       "timeout": "Bu mesaja dönüldükten sonra sohbet güncellenmedi. Son durumu görmek için sohbeti yeniden açın.",
       "pending": "Sohbetin önceki mesaja dönmesini bekleyin.",
       "checkpointUnavailable": "Bu mesajın dosya anlık görüntüsü artık kullanılamıyor. Hiçbir şey değiştirilmedi.",
       "workspaceBusy": "Bu çalışma alanında başka bir sohbet etkin. Dosyaları geri almak için önce onu durdurun veya dosya değişikliklerini koruyun.",
       "gitIndexLocked": "Bu çalışma alanında Git meşgul (.git/index.lock kilitli). Diğer Git işleminin bitmesini bekleyip yeniden deneyin.",
-      "fileRestoreFailed": "OrcaVIP, bu mesaja ait çalışma alanı dosyalarını geri yükleyemedi. Hiçbir şey değiştirilmedi.",
+      "fileRestoreFailed": "Orca, bu mesaja ait çalışma alanı dosyalarını geri yükleyemedi. Hiçbir şey değiştirilmedi.",
       "unavailableNonGit": "Bu klasör bir Git repository'si değil.",
       "unavailableWorkspaceBusy": "Bu çalışma alanında başka bir sohbet etkin. Dosyaları geri almak için önce onu durdurun.",
       "unavailableCaptureFailed": "Bu mesajın dosya anlık görüntüsü kaydedilemedi.",
@@ -1165,14 +1170,14 @@
       "pasteHint": "Tarayıcı yüklenmeyen bir sayfaya yönlendiğinde adresi kopyalayıp buraya yapıştırın.",
       "manage": "MCP sunucularını yönet",
       "stillFailing": "Yeniden bağlandıktan sonra hâlâ başarısız.",
-      "needsNewerOrca": "MCP sunucularını burada yönetmek için {{host}} üzerindeki OrcaVIP'yı güncelleyin.",
+      "needsNewerOrca": "MCP sunucularını burada yönetmek için {{host}} üzerindeki Orca'yı güncelleyin.",
       "pasteHintCopyLink": "Tarayıcı otomatik olarak açılamadı. “Bağlantıyı kopyala” düğmesine dokunun, bağlantıyı tarayıcınızda açın, ardından son adresi buraya yapıştırın."
     },
     "restartNote": {
-      "continued": "OrcaVIP, yeniden başlatmanın ardından ajandan devam etmesini istedi.",
-      "refused": "OrcaVIP yeniden başlatmanın ardından bu sohbeti sürdüremedi. Devam etmek için bir mesaj gönderin.",
-      "unconfirmed": "OrcaVIP yeniden başlatmanın ardından ajandan devam etmesini istedi ancak devam ettiğini doğrulayamadı. Yeni bir mesaj göndermeden önce son yanıtını kontrol edin.",
-      "notConnected": "OrcaVIP yeniden başlatmanın ardından bu sohbete yeniden bağlanamadığı için ajandan devam etmesini istemedi."
+      "continued": "Orca, yeniden başlatmanın ardından ajandan devam etmesini istedi.",
+      "refused": "Orca yeniden başlatmanın ardından bu sohbeti sürdüremedi. Devam etmek için bir mesaj gönderin.",
+      "unconfirmed": "Orca yeniden başlatmanın ardından ajandan devam etmesini istedi ancak devam ettiğini doğrulayamadı. Yeni bir mesaj göndermeden önce son yanıtını kontrol edin.",
+      "notConnected": "Orca yeniden başlatmanın ardından bu sohbete yeniden bağlanamadığı için ajandan devam etmesini istemedi."
     },
     "agentMessage": {
       "open": "{{name}} öğesini aç",
@@ -1317,7 +1322,7 @@
           "guideBrowser": "Tarayıcımda bana yol göster",
           "doItNote": "{{bot}} adımları uygular",
           "guideBrowserHow": "Buradan adım adım izleyerek siz tıklarsınız",
-          "guideHereHow": "OrcaVIP içinden siz tıklarsınız",
+          "guideHereHow": "Orca içinden siz tıklarsınız",
           "stays": "Oturum bilgileriniz bilgisayarınızda kalır."
         },
         "progress": {
@@ -1328,7 +1333,7 @@
         "connect": {
           "signIn": "Google’da oturum aç",
           "finish": "Tamamlamak için oturum açın",
-          "inOrca": "Bilgisayarınızdaki OrcaVIP’da",
+          "inOrca": "Bilgisayarınızdaki Orca’da",
           "orOnComputer": "{{email}} hesabını kullanmak için bilgisayarınızda oturum açın.",
           "signedInAs": "{{email}} olarak oturum açtınız.",
           "whichAccount": "{{bot}} hangi hesabı kullanmalı?"
@@ -1350,7 +1355,7 @@
           "checkAgain": "Yeniden kontrol et",
           "continue": "Devam et",
           "startOver": "Baştan başla",
-          "orOnComputer": "Bilgisayarınızdaki OrcaVIP’da {{action}}"
+          "orOnComputer": "Bilgisayarınızdaki Orca’da {{action}}"
         },
         "otherAccount": "Hesap değiştir",
         "letMe": "Bu işlemi ben yapayım",
@@ -1391,11 +1396,11 @@
           "client": {
             "type": "Application type olarak <b>Desktop app</b> seçin, ardından <b>Create</b> düğmesine tıklayın.",
             "agent": "<b>Use this client for an AI-powered agent</b> seçeneği görünüyorsa işaretleyin.",
-            "download": "<b>Download JSON</b> düğmesine tıklayın. OrcaVIP anahtarı kaydeder."
+            "download": "<b>Download JSON</b> düğmesine tıklayın. Orca anahtarı kaydeder."
           },
           "branding": {
             "accept": "<b>I agree</b> kutusunu işaretleyin, ardından <b>Create</b> düğmesine tıklayın",
-            "app": "Uygulama adı <b>OrcaVIP</b>",
+            "app": "Uygulama adı <b>Orca</b>",
             "begin": "<b>Get started</b> düğmesine tıklayın",
             "emails": "<b>support</b> ve <b>contact</b> için kendi e-posta adresiniz",
             "isEither": "Audience olarak Gmail için <b>External</b>, iş için <b>Internal</b>",
@@ -1407,7 +1412,7 @@
           "stoppedWhy": "Kurulum durduruldu: {{reason}}",
           "stopped": "Kurulum durduruldu.",
           "yourTurn": "Sıra sizde: {{step}}.",
-          "noKey": "OrcaVIP’nın önce uygulama anahtarına ihtiyacı var.",
+          "noKey": "Orca’nın önce uygulama anahtarına ihtiyacı var.",
           "keyGone": "Uygulama anahtarı artık çalışmıyor: Google Cloud’dan kaldırılmış.",
           "keyOtherProject": "Kayıtlı anahtar {{project}} projesine değil, {{keyProject}} projesine ait.",
           "otherAccount": "{{signedIn}} hesabıyla oturum açtınız; bu kurulum {{wanted}} hesabı içindi.",
@@ -1415,7 +1420,7 @@
           "needsPermission": "Son adım: {{services}} hizmetlerine izin verin. Google her hizmet için bir kutu gösterir; hepsini işaretleyin.",
           "apiOff": "{{services}} hizmetleri Google Cloud’da kapalı.",
           "adminBlocked": "Şirketinizin Google yöneticisi şu hizmetleri engelledi: {{services}}.",
-          "checkFailed": "OrcaVIP şu hizmetleri kontrol edemedi: {{services}}.",
+          "checkFailed": "Orca şu hizmetleri kontrol edemedi: {{services}}.",
           "pausedHere": "Burada duraklatıldı. Şu ana kadarki işlemler kaydedildi."
         },
         "adminRequest": "Lütfen Admin console’da (Security › API controls › Manage third-party app access) bu Google uygulamasını Trusted olarak işaretleyin: {{clientId}}",
@@ -1446,7 +1451,7 @@
       "importDone": {
         "title": "{{name}}, {{app}} uygulamasından aktarıldı",
         "unchanged": "{{app}} uygulamasında hiçbir şey değişmedi.",
-        "soulOnComputer": "Botun kişilik ve bellek dosyalarını bilgisayarınızda OrcaVIP ile açın."
+        "soulOnComputer": "Botun kişilik ve bellek dosyalarını bilgisayarınızda Orca ile açın."
       },
       "composio": {
         "setUpTitle": "{{app}} için Composio’da bir kez kurulum yapmanız gerekir",
@@ -1474,7 +1479,7 @@
         "goneDetail": "Botun Araçlar bölümünden yeniden kurun.",
         "readyAs": "{{label}} olarak bağlısınız. Uygulamalarınızın oturum bilgilerini Composio saklar.",
         "custody": "Uygulamalarınızın oturum bilgilerini Composio saklar.",
-        "browseOnComputer": "Daha fazla uygulama görmek için bilgisayarınızda OrcaVIP’yı açıp botun Araçlar bölümüne gidin.",
+        "browseOnComputer": "Daha fazla uygulama görmek için bilgisayarınızda Orca’yı açıp botun Araçlar bölümüne gidin.",
         "browse": "Daha fazla uygulamaya göz at"
       },
       "webhookSetup": {
@@ -1484,7 +1489,7 @@
         "sampleCall": "Örnek çağrı",
         "send": "Gönder"
       },
-      "finishOnComputer": "Bilgisayarınızdaki OrcaVIP’da tamamlayın"
+      "finishOnComputer": "Bilgisayarınızdaki Orca’da tamamlayın"
     },
     "eventRow": {
       "running": "Çalışıyor",
@@ -1673,27 +1678,7 @@
       "taskCount_one": "{{count}} görev",
       "taskCount_other": "{{count}} görev",
       "workerCount_one": "{{count}} alt ajan",
-      "workerCount_other": "{{count}} alt ajan",
-      "workflow": "İş akışı",
-      "doneCount": "{{count}} tamamlandı",
-      "endedTitle": "Bitti",
-      "workflowsSection": "İş akışları",
-      "workflowFailed": "Başarısız",
-      "workflowRunning": "Çalışıyor",
-      "workflowQueued": "Sırada",
-      "workflowStopped": "Durduruldu",
-      "workflowUnknown": "Durum bilinmiyor",
-      "workflowNotRun": "Çalıştırılmadı",
-      "workflowDone": "Tamamlandı",
-      "workflowAgents": "Ajanlar",
-      "workflowMore": "+{{count}} tane daha",
-      "workflowRunFailed": "Çalıştırma başarısız oldu",
-      "workflowProgress": "Görevlendirilen {{total}} ajandan {{done}} tanesi tamamlandı",
-      "workflowCount_one": "{{count}} iş akışı",
-      "workflowCount_other": "{{count}} iş akışı",
-      "workflowPhaseNumber": "Aşama {{number}}",
-      "workflowNotListed": "{{count}} tane daha listelenmedi",
-      "workflowPhasePosition": "Aşama {{position}}/{{phases}}"
+      "workerCount_other": "{{count}} alt ajan"
     },
     "liveLine": {
       "waitingOnCommands_one": "{{count}} komutun tamamlanması bekleniyor",
@@ -1748,7 +1733,7 @@
     "offline": {
       "waitingFor": "{{host}} bekleniyor",
       "waiting": "Cihaz bekleniyor",
-      "message": "Cihazın uyanık ve OrcaVIP’nın çalışıyor olduğunu kontrol edin.",
+      "message": "Cihazın uyanık ve Orca’nın çalışıyor olduğunu kontrol edin.",
       "reconnect": "Yeniden bağlan"
     },
     "noMatch": {
@@ -1782,7 +1767,7 @@
       "repair": "Yeniden eşleştir"
     },
     "desktopLinkPairing": {
-      "message": "Bu telefon başka bir OrcaVIP uygulaması için olan bir bağlantıyla eşleştirildiğinden sohbetleri gizli. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodla yeniden eşleştirin veya sunucunuzda orca pair --mobile komutunu çalıştırın.",
+      "message": "Bu telefon başka bir Orca uygulaması için olan bir bağlantıyla eşleştirildiğinden sohbetleri gizli. Bilgisayarınızda Ayarlar → Mobil bölümündeki kodla yeniden eşleştirin veya sunucunuzda orca pair --mobile komutunu çalıştırın.",
       "repair": "Yeniden eşleştir",
       "title": "Sohbetler bu telefonda gizli"
     },
@@ -1981,7 +1966,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "Yeniden kontrol et",
-      "connectHint": "OrcaVIP masaüstü uygulamasında Ayarlar → Entegrasyonlar bölümüne Jira sitenizi ekleyin, ardından yeniden kontrol edin.",
+      "connectHint": "Orca masaüstü uygulamasında Ayarlar → Entegrasyonlar bölümüne Jira sitenizi ekleyin, ardından yeniden kontrol edin.",
       "credentialUnreadable": "Jira bağlantısı kayıtlı ancak okunamıyor: {{credentialError}}"
     },
     "markdownBlocks": {
@@ -2066,22 +2051,22 @@
     },
     "protocolBlockScreen": {
       "backToHosts": "Sunucular bölümüne dön",
-      "getVersion": "OrcaVIP {{version}} Sürümünü İndir",
-      "mobileTooOldAppStore": "Bu sunucu, OrcaVIP Mobile'ın daha yeni bir sürümünü gerektiriyor. OrcaVIP Mobile'ı App Store üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
-      "mobileTooOldGooglePlay": "Bu sunucu, OrcaVIP Mobile'ın daha yeni bir sürümünü gerektiriyor. OrcaVIP Mobile'ı Google Play üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
-      "mobileTooOldGitHubReleases": "Bu sunucu, OrcaVIP Mobile'ın daha yeni bir sürümünü gerektiriyor. OrcaVIP Mobile'ı GitHub Releases üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
+      "getVersion": "Orca {{version}} Sürümünü İndir",
+      "mobileTooOldAppStore": "Bu sunucu, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı App Store üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
+      "mobileTooOldGooglePlay": "Bu sunucu, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı Google Play üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
+      "mobileTooOldGitHubReleases": "Bu sunucu, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı GitHub Releases üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
       "openAppStore": "App Store'u Aç",
       "openGooglePlay": "Google Play'i Aç",
       "openGitHubReleases": "GitHub Releases Sayfasını Aç",
       "refreshRecoveryNote": "Bu mesaj görünmeye devam ederse bu sunucuyu kaldırıp yeniden eşleştirin.",
       "refreshWorkspaceBody": "Bu sunucu için önbelleğe alınan çalışma alanı, sunucunun beklediğinden daha eski. Güncel sürümü indirmek için bu sunucuya yeniden bağlanın.",
-      "desktopUpdateFeature": "Bu telefon için bilgisayarda daha yeni bir OrcaVIP sürümü gerekiyor. Orada OrcaVIP’yı açın ve güncellemeleri kontrol edin.",
+      "desktopUpdateFeature": "Bu telefon için bilgisayarda daha yeni bir Orca sürümü gerekiyor. Orada Orca’yı açın ve güncellemeleri kontrol edin.",
       "refreshWorkspaceTitle": "Mobil çalışma alanını yenileyin",
-      "updateMobileTitle": "OrcaVIP Mobile'ı güncelleyin",
+      "updateMobileTitle": "Orca Mobile'ı güncelleyin",
       "updateRecoveryNote": "Zaten güncellediniz mi? Sunucular bölümüne dönüp bağlantıyı yenileyin. Bu mesaj görünmeye devam ederse bu sunucuyu kaldırıp yeniden eşleştirin.",
-      "workspaceNeedsUpdateAppStore": "Bu sunucunun mobil çalışma alanı, OrcaVIP Mobile'ın daha yeni bir sürümünü gerektiriyor. OrcaVIP Mobile'ı App Store üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
-      "workspaceNeedsUpdateGooglePlay": "Bu sunucunun mobil çalışma alanı, OrcaVIP Mobile'ın daha yeni bir sürümünü gerektiriyor. OrcaVIP Mobile'ı Google Play üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
-      "workspaceNeedsUpdateGitHubReleases": "Bu sunucunun mobil çalışma alanı, OrcaVIP Mobile'ın daha yeni bir sürümünü gerektiriyor. OrcaVIP Mobile'ı GitHub Releases üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin."
+      "workspaceNeedsUpdateAppStore": "Bu sunucunun mobil çalışma alanı, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı App Store üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
+      "workspaceNeedsUpdateGooglePlay": "Bu sunucunun mobil çalışma alanı, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı Google Play üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin.",
+      "workspaceNeedsUpdateGitHubReleases": "Bu sunucunun mobil çalışma alanı, Orca Mobile'ın daha yeni bir sürümünü gerektiriyor. Orca Mobile'ı GitHub Releases üzerinden güncelleyin, ardından bu sunucuya bağlanmayı tekrar deneyin."
     },
     "richMarkdownEditor": {
       "imageUrl": "Görsel URL'si",
@@ -2308,8 +2293,7 @@
         "permissionAcceptEditsDescription": "Dosya düzenlemelerini ve dosya komutlarını onaylar; diğer işlemler için sorar",
         "permissionAutoDescription": "Onay isteklerini sizin yerinize değerlendirir",
         "permissionFullAccessCodexDescription": "Asla sormaz; tüm dosyaları düzenleyebilir ve ağı kullanabilir",
-        "permissionFullAccessDescription": "Asla sormaz; sohbetlerde ask kurallarınız ve kancalarınız için bile",
-        "permissionFullAccessSharedDescription": "Düzenleme veya komutlardan önce asla sormaz",
+        "permissionFullAccessDescription": "Düzenleme veya komutlardan önce asla sormaz",
         "permissionAgentSettings": "{{agent}} ayarları",
         "permissionFromAgentSettings": "{{mode}}, {{agent}} ayarlarından",
         "mcpSkillConnecting": "Bağlanıyor… Hazır olduğunda becerileri görünür.",
@@ -2354,15 +2338,15 @@
         "switch": "Bu sohbeti Slack’te paylaş",
         "delete": "Slack’ten sil",
         "channel": "{{channel}} kanalındaki yazışmaya da gönderilir",
-        "detailChannel": "{{channel}} kanalındaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar OrcaVIP’da kalır.",
-        "detailExternal": "Çalışma alanınızın dışından katılanlar dâhil, {{channel}} kanalındaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar OrcaVIP’da kalır.",
+        "detailChannel": "{{channel}} kanalındaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
+        "detailExternal": "Çalışma alanınızın dışından katılanlar dâhil, {{channel}} kanalındaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
         "detailFallback": "Mesajlar adınız belirtilerek {{bot}} hesabından gönderilir. Kendi hesabınızdan göndermek için Slack’te ayarı güncelleyin.",
-        "detailOwnDm": "Mesajlarınız ve {{bot}} botunun yanıtları bu özel yazışmada görünür. Yazışmayı yalnızca siz görebilirsiniz. Araç çağrıları ve alt ajanlar OrcaVIP’da kalır.",
+        "detailOwnDm": "Mesajlarınız ve {{bot}} botunun yanıtları bu özel yazışmada görünür. Yazışmayı yalnızca siz görebilirsiniz. Araç çağrıları ve alt ajanlar Orca’da kalır.",
         "detailRemoved": "{{bot}} kanaldan kaldırıldı.",
         "detailRemovedFrom": "{{bot}}, {{channel}} kanalından kaldırıldı.",
-        "detailSomeonesDm": "Mesajlarınız ve {{bot}} botunun yanıtları, bu özel yazışmadaki kişi tarafından görülebilir. Araç çağrıları ve alt ajanlar OrcaVIP’da kalır.",
-        "detailTheirDm": "Mesajlarınız ve {{bot}} botunun yanıtları, {{name}} tarafından özel yazışmada görülebilir. Araç çağrıları ve alt ajanlar OrcaVIP’da kalır.",
-        "detailThread": "Kanaldaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar OrcaVIP’da kalır.",
+        "detailSomeonesDm": "Mesajlarınız ve {{bot}} botunun yanıtları, bu özel yazışmadaki kişi tarafından görülebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
+        "detailTheirDm": "Mesajlarınız ve {{bot}} botunun yanıtları, {{name}} tarafından özel yazışmada görülebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
+        "detailThread": "Kanaldaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
         "detailUnavailable": "Bu Slack yazışması silinmiş veya kanalı arşivlenmiş.",
         "failed": "Slack’e gönderilmedi",
         "failedEmpty": "Slack’e gönderilmedi · Gönderilecek içerik yok",
@@ -2371,9 +2355,9 @@
         "headingChannel": "{{channel}} kanalındaki Slack yazışması",
         "headingDm": "Slack özel iletisi",
         "headingThread": "Slack konuşma dizisi",
-        "off": "Yalnızca OrcaVIP’da",
-        "offNotInChannel": "Yalnızca OrcaVIP’da · Kanalda değil",
-        "offUnavailable": "Yalnızca OrcaVIP’da · Yazışmaya erişilemiyor",
+        "off": "Yalnızca Orca’da",
+        "offNotInChannel": "Yalnızca Orca’da · Kanalda değil",
+        "offUnavailable": "Yalnızca Orca’da · Yazışmaya erişilemiyor",
         "ownDm": "{{bot}} ile özel yazışmanıza da gönderilir",
         "posting": "Slack’e gönderiliyor…",
         "shortChannel": "{{channel}} ileti dizisi",
@@ -2533,7 +2517,7 @@
       "disconnected": "Bağlantı kesildi",
       "hostFallback": "Sunucu",
       "hostOffline": "{{host}} çevrimdışı",
-      "hostOfflineDetail": "Bilgisayarınızın uyanık, OrcaVIP'nın çalışır durumda ve oturumunuzun açık olduğunu kontrol edin",
+      "hostOfflineDetail": "Bilgisayarınızın uyanık, Orca'nın çalışır durumda ve oturumunuzun açık olduğunu kontrol edin",
       "labelWithHint": "{{label}} — {{hint}}",
       "pairingInvalid": "Eşleştirme geçersiz — bilgisayarınızla yeniden eşleştirin",
       "relayAccessRefreshDetail": "Relay erişimini yenilemek için {{host}} ile aynı ağda bir kez bağlanın. Relay hâlâ reddederse yeniden eşleştirin",
@@ -2542,7 +2526,7 @@
       "relayAccessRefused": "Relay, {{host}} için erişimi reddetti",
       "relayConnectFailed": "Relay üzerinden bağlanılamadı",
       "relayUnreachable": "Relay'e ulaşılamadı",
-      "signInDetail": "Yeniden bağlanmak için bilgisayarınızda OrcaVIP'da oturum açın",
+      "signInDetail": "Yeniden bağlanmak için bilgisayarınızda Orca'da oturum açın",
       "signInRequired": "{{host}} üzerinde oturum açılması gerekiyor",
       "tailscaleHint": "Tailscale'i kontrol edin"
     },
@@ -2590,7 +2574,7 @@
         "reconnecting": "Yeniden bağlanılıyor",
         "authFailed": "Yeniden eşleştirme gerekiyor"
       },
-      "sendReport": "Raporu OrcaVIP'ya gönder",
+      "sendReport": "Raporu Orca'ya gönder",
       "sendHint": "Gizlendi: Terminal içeriği veya kimlik bilgileri hiçbir zaman eklenmez.",
       "connectionLog": "Bağlantı günlüğü",
       "pickComputer": "{{name}} için bağlantı günlüğü; bilgisayar seçin",
@@ -2613,18 +2597,18 @@
       "title": "Çalışma alanı güncellemeleri"
     },
     "troubleshootCommonIssues": {
-      "allowNotifications": "Sistem ayarlarında OrcaVIP bildirimlerine izin verildiğini ve Focus veya Do Not Disturb modunun kapalı olduğunu kontrol edin.",
+      "allowNotifications": "Sistem ayarlarında Orca bildirimlerine izin verildiğini ve Focus veya Do Not Disturb modunun kapalı olduğunu kontrol edin.",
       "checkTailnet": "Bilgisayarınızın uyku modunda olmadığını ve tailnet ağınızda bağlı göründüğünü kontrol edin.",
       "disableVpn": "Bu VPN'i devre dışı bırakın veya bölünmüş tünellemeyi / \"Allow LAN\" seçeneğini etkinleştirin.",
       "linuxFirewall": "Linux: sudo ufw allow {{port}}",
       "keepTailscaleOn": "100.x.x.x veya *.ts.net gibi sunucu adreslerine Tailscale üzerinden bağlanılır — Tailscale'i AÇIK tutun.",
-      "macosFirewall": "macOS: System Settings → Network → Firewall — OrcaVIP'ya izin verin.",
+      "macosFirewall": "macOS: System Settings → Network → Firewall — Orca'ya izin verin.",
       "notificationNetwork": "Hücresel bağlantıyı veya başka bir Wi-Fi ağını deneyin. Ağ değiştirdikten sonra bildirimler geliyorsa ağınız iletimi geciktiriyor olabilir.",
-      "openDesktop": "Bağlantıları kabul edebilmesi için bilgisayarınızda OrcaVIP açık olmalıdır.",
+      "openDesktop": "Bağlantıları kabul edebilmesi için bilgisayarınızda Orca açık olmalıdır.",
       "pairAfterUpdate": "Güncellemeden sonra QR koduyla yeniden eşleştirme yapmanız gerekebilir.",
       "reconnectWifi": "Her iki cihazda da WiFi ağına yeniden bağlanmayı deneyin.",
       "restartBothApps": "Zaman aşımı devam ederse her iki uygulamayı da yeniden başlatın.",
-      "restartDesktop": "OrcaVIP'yı yeniden başlatmayı deneyin — mobil bağlantı sunucusu uygulama açıldığında başlar.",
+      "restartDesktop": "Orca'yı yeniden başlatmayı deneyin — mobil bağlantı sunucusu uygulama açıldığında başlar.",
       "restartTailscale": "iOS/Android'de tünel bağlantısı fark edilmeden takılabilir: Tailscale uygulamasında Tailscale'i kapatıp yeniden açın.",
       "restrictedNetwork": "Kurum/okul ağları P2P bağlantılarını engelleyebilir — kişisel erişim noktasını deneyin.",
       "retryHost": "Sunucu listesine dönün ve yeniden denemek için sunucunuza dokunun.",
@@ -2633,10 +2617,10 @@
       "updateTailscale": "Tailscale uygulamasını güncelleyin — son sürümler yeniden bağlanma hatalarını giderir.",
       "vpnRouting": "Tailscale dışındaki VPN'ler yerel trafiği uzak bir sunucu üzerinden yönlendirebilir.",
       "wifiSignal": "Telefonunuzdaki WiFi sinyal gücünü kontrol edin.",
-      "windowsFirewall": "Windows: Defender Firewall → Allow app — OrcaVIP'yı Private ağlarda etkinleştirin.",
+      "windowsFirewall": "Windows: Defender Firewall → Allow app — Orca'yı Private ağlarda etkinleştirin.",
       "notificationsIssue": "Bildirimler gelmiyor",
       "wifiIssue": "Aynı Wi-Fi ağına bağlı değil",
-      "desktopIssue": "OrcaVIP bilgisayarda çalışmıyor",
+      "desktopIssue": "Orca bilgisayarda çalışmıyor",
       "timeoutIssue": "Bağlantı zaman aşımına uğruyor",
       "tailscaleIssue": "Tailscale bilgisayara ulaşamıyor",
       "vpnIssue": "Başka bir VPN açık",
@@ -2722,36 +2706,36 @@
       "checkNetworkAndDesktop": "Yerel/VPN ağını kontrol edin ve masaüstünün uyanık olduğunu doğrulayın.",
       "connectedHost": "Bağlı ana bilgisayar",
       "directTimeout": "Kaydedilen doğrudan uç nokta bağlantı zaman aşımından önce yanıt vermedi.",
-      "handshakeTimeout": "Uç nokta açıldı ancak şifreli OrcaVIP el sıkışması tamamlanmadı.",
-      "handshakeTimeoutNextStep": "Masaüstünde uyumlu bir OrcaVIP sürümünün çalıştığını doğrulayın ve yeniden deneyin.",
+      "handshakeTimeout": "Uç nokta açıldı ancak şifreli Orca el sıkışması tamamlanmadı.",
+      "handshakeTimeoutNextStep": "Masaüstünde uyumlu bir Orca sürümünün çalıştığını doğrulayın ve yeniden deneyin.",
       "healthy": "Bağlantı sağlıklı.",
       "healthyViaPath": "{{path}} üzerinden bağlantı sağlıklı.",
-      "keepOpenRetryAuto": "OrcaVIP'yı açık tutun; kurtarma işlemi otomatik olarak yeniden deneyecektir.",
+      "keepOpenRetryAuto": "Orca'yı açık tutun; kurtarma işlemi otomatik olarak yeniden deneyecektir.",
       "livenessTimeout": "{{path}}, kimliği doğrulanmış durum denetimlerine yanıt vermeyi durdurdu.",
-      "livenessTimeoutNextStep": "OrcaVIP eski oturumu kapattı ve kurtarmayı başlattı.",
+      "livenessTimeoutNextStep": "Orca eski oturumu kapattı ve kurtarmayı başlattı.",
       "noActionNeeded": "Herhangi bir işlem gerekmiyor.",
       "pathLanDirect": "LAN/doğrudan",
       "pathTailscaleDirect": "Tailscale/doğrudan",
       "relayCredentialRefused": "Relay bu cihazın Relay kimlik bilgisini reddetti (kapanış kodu {{code}}).",
       "relayCredentialRefusedNextStep": "Relay erişimini yenilemek için masaüstünün ağına bir kez bağlanın veya yeniden eşleştirin.",
       "relayDialBeforeCell": "Hücre yanıt vermeden önce Relay araması başarısız oldu.",
-      "relayDialClosedNextStep": "Relay kurtarma işlemi yeniden denerken OrcaVIP'yı açık tutun.",
+      "relayDialClosedNextStep": "Relay kurtarma işlemi yeniden denerken Orca'yı açık tutun.",
       "relayDialClosedRetry": "Relay aramayı {{code}} koduyla kapattı; kurtarma yeniden deneyecek.",
       "relayHostOffline": "Relay yanıt verdi ancak masaüstü bağlı değil (kapanış kodu {{code}}, ana bilgisayar çevrimdışı).",
-      "relayHostOfflineNextStep": "Masaüstünün uyanık olduğunu, OrcaVIP'nın çalıştığını ve OrcaVIP Cloud'da oturum açık olduğunu kontrol edin.",
+      "relayHostOfflineNextStep": "Masaüstünün uyanık olduğunu, Orca'nın çalıştığını ve Orca Cloud'da oturum açık olduğunu kontrol edin.",
       "relayPending": "Relay kurtarma seçildi ancak henüz daha belirli bir hata kaydedilmedi.",
       "relayPendingNextStep": "Bir sonraki kurtarma olayı kaydedilirken bu sayfayı açık tutun.",
-      "relayRecoveryInProgress": "Relay kurtarma devam ediyor; yeniden denerken OrcaVIP'yı açık tutun.",
+      "relayRecoveryInProgress": "Relay kurtarma devam ediyor; yeniden denerken Orca'yı açık tutun.",
       "relayResumeRejected": "Relay kaydedilen devam ettirme kimlik bilgisini reddetti.",
       "relaySessionFailed": "Etkin Relay oturumu beklenmedik şekilde kapandı.",
-      "relaySessionFailedNextStep": "OrcaVIP, Relay kurtarmayı başlattı; olay geçmişi hücre kapanış nedenini içerir.",
+      "relaySessionFailedNextStep": "Orca, Relay kurtarmayı başlattı; olay geçmişi hücre kapanış nedenini içerir.",
       "relayUnavailable": "Relay hizmeti geçici olarak kullanılamıyordu.",
-      "relayUnavailableRetry": "Relay hizmeti geçici olarak kullanılamıyordu ve OrcaVIP'dan {{delay}} sonra yeniden denemesini istedi.",
+      "relayUnavailableRetry": "Relay hizmeti geçici olarak kullanılamıyordu ve Orca'dan {{delay}} sonra yeniden denemesini istedi.",
       "relayUnreachable": "Telefon Relay hücresine ulaşamadı (aktarım kapanışı {{code}}).",
       "relayUnreachableNextStep": "Bu telefonun ağ bağlantısını kontrol edin; Relay kurtarma otomatik olarak yeniden dener.",
       "repairPhone": "Bu telefonu yeniden eşleştirin.",
       "suspendedDial": "Bağlantı süre sonu bildirimi gecikti; uygulama askıya alınmış olabilir.",
-      "suspendedDialNextStep": "OrcaVIP bağlantıyı kontrol etmek için yeniden arıyor. Yeniden denerken uygulamayı açık tutun.",
+      "suspendedDialNextStep": "Orca bağlantıyı kontrol etmek için yeniden arıyor. Yeniden denerken uygulamayı açık tutun.",
       "tailscaleTimeout": "Kaydedilen Tailscale uç noktası bağlantı zaman aşımından önce yanıt vermedi.",
       "unknown": "Kaydedilen olaylardan tek bir hata nedeni belirlenemiyor.",
       "unknownNextStep": "Bir sonraki bağlantı denemesinden sonra tanılamayı çalıştırın ve raporu yeniden kopyalayın."
@@ -2764,17 +2748,17 @@
   },
   "dictation": {
     "setup": {
-      "alreadyActive": "Dikte şu anda bilgisayarda veya başka bir telefonda kullanılıyor. Aynı anda birden fazla cihazdan dikte etmek için bilgisayardaki OrcaVIP'yı güncelleyin.",
+      "alreadyActive": "Dikte şu anda bilgisayarda veya başka bir telefonda kullanılıyor. Aynı anda birden fazla cihazdan dikte etmek için bilgisayardaki Orca'yı güncelleyin.",
       "cloudModelNeedsKey": "OpenAI anahtarı gerekli",
       "openAiCompatibleLabel": "OpenAI uyumlu",
       "inUseNeedsUpdate": "Dikte şu anda başka bir cihazda kullanılıyor. Her iki cihazdan da dikte etmek için {{update}}.",
       "deleteFailed": "Model silinemedi",
-      "desktopUpdateRequired": "Mobil ses ayarlarını kullanmak için eşleştirilmiş bilgisayardaki OrcaVIP uygulamasını güncelleyin.",
+      "desktopUpdateRequired": "Mobil ses ayarlarını kullanmak için eşleştirilmiş bilgisayardaki Orca uygulamasını güncelleyin.",
       "downloadFailed": "İndirme başlatılamadı",
       "loadFailed": "Dikte modelleri yüklenemedi",
       "modelBusy": "Başka bir cihaz farklı bir konuşma modeliyle dikte ediyor. O bitince tekrar deneyin.",
       "repairRequired": "Dikteyi kullanmak için bu telefonu bilgisayarla yeniden eşleştirin.",
-      "serverUpdateRequired": "Sesli dikteyi kullanmak için bu sunucudaki OrcaVIP'yı güncelleyin.",
+      "serverUpdateRequired": "Sesli dikteyi kullanmak için bu sunucudaki Orca'yı güncelleyin.",
       "sessionLimit": "Bu bilgisayarda çok fazla cihaz dikte ediyor. Biri bitince tekrar deneyin.",
       "sessionLost": "Diktenin bilgisayarla bağlantısı kesildi. Yeniden deneyin.",
       "updateFailed": "Dikte ayarları güncellenemedi",
@@ -2892,7 +2876,7 @@
       "share": "Paylaş",
       "shareFailed": "{{name}} paylaşılamadı",
       "shareTooLarge": "256 MB’tan büyük dosyalar telefondan paylaşılamaz",
-      "shareHostOutdated": "Dosya paylaşmak için bu çalışma alanının çalıştığı yerde OrcaVIP’yı güncelleyin",
+      "shareHostOutdated": "Dosya paylaşmak için bu çalışma alanının çalıştığı yerde Orca’yı güncelleyin",
       "uploadHere": "Buraya yükle",
       "uploadFiles": "Dosya yükle",
       "noFreeCopyName": "{{name}} kopyası için boş ad yok"
@@ -2936,7 +2920,7 @@
       "loadFailed": "Medya yüklenemedi",
       "loading": "Medya yükleniyor…",
       "needsNewerOrca": "Medya önizlemesi daha yeni bir sürüm gerektirir.",
-      "updateRequired": "Bu çalışma alanındaki medyaları oynatmak için OrcaVIP Mobile'ı güncelleyin",
+      "updateRequired": "Bu çalışma alanındaki medyaları oynatmak için Orca Mobile'ı güncelleyin",
       "unsupportedCodec": "Bu medya dosyası oynatılamıyor. Codec'i bu cihazda desteklenmiyor olabilir.",
       "changed": "Dosya indirme sırasında değişti. Önizlemeyi yeniden deneyin"
     },
@@ -3010,19 +2994,19 @@
       "open": "PDF aç",
       "openFailed": "Bu PDF açılamadı",
       "opening": "PDF açılıyor…",
-      "updateRequired": "PDF'leri açmak için OrcaVIP Mobile'ı güncelleyin",
+      "updateRequired": "PDF'leri açmak için Orca Mobile'ı güncelleyin",
       "needsNewerOrca": "PDF açmak daha yeni bir sürüm gerektirir.",
       "noViewer": "Bu telefonda PDF açabilen bir uygulama yok"
     },
     "documentPreview": {
       "openFailed": "Bu belge açılamadı",
-      "updateRequired": "Office belgelerini açmak için OrcaVIP Mobile'ı güncelleyin",
+      "updateRequired": "Office belgelerini açmak için Orca Mobile'ı güncelleyin",
       "opening": "Belge açılıyor…",
       "open": "Belgeyi aç",
       "needsNewerOrca": "Office belgelerini açmak daha yeni bir sürüm gerektirir.",
       "noViewer": "Bu telefonda bu belgeyi açabilen bir uygulama yok",
       "tooLarge": "256 MB’tan büyük dosyalar telefonda açılamaz",
-      "attachmentNeedsUpdate": "Sohbet eklerini başka bir uygulamada açmak için OrcaVIP Mobile'ı güncelleyin."
+      "attachmentNeedsUpdate": "Sohbet eklerini başka bir uygulamada açmak için Orca Mobile'ı güncelleyin."
     },
     "unsavedEditsOffer": {
       "changedSince": "Düzenlemelerinizden ({{time}}) sonra masaüstünde değişti",
@@ -3049,14 +3033,14 @@
   },
   "home": {
     "appUpdateCard": {
-      "dismissAccessibilityLabel": "OrcaVIP {{version}} güncellemesini gizle",
-      "title": "OrcaVIP {{version}} sürümü mevcut",
-      "updateAccessibilityLabel": "OrcaVIP {{version}} sürümü mevcut, güncellemek için dokunun",
+      "dismissAccessibilityLabel": "Orca {{version}} güncellemesini gizle",
+      "title": "Orca {{version}} sürümü mevcut",
+      "updateAccessibilityLabel": "Orca {{version}} sürümü mevcut, güncellemek için dokunun",
       "update": "Güncelle"
     },
     "emptyState": {
       "connectComputer": "Bilgisayarınızı bağlayın",
-      "openSettingsMobile": "Bilgisayarınızda OrcaVIP'yı açın, ardından Ayarlar → Mobil bölümüne gidin."
+      "openSettingsMobile": "Bilgisayarınızda Orca'yı açın, ardından Ayarlar → Mobil bölümüne gidin."
     },
     "automationsTab": {
       "connectDesktop": "Otomasyonları görüntülemek ve çalıştırmak için {{desktop}} ile bağlantı kurun.",
@@ -3123,10 +3107,10 @@
     },
     "bots": {
       "noBotsTitle": "Henüz bot yok",
-      "offOneBody": "Botları açmak için {{host}} üzerinde OrcaVIP’yı açın ve Ayarlar › Botlar › Botları etkinleştir yolunu izleyin.",
-      "offServerBody": "{{host}} üzerindeki botları açmak için {{desktop}} üzerinde OrcaVIP’yı açın ve Ayarlar › Botlar › Botları etkinleştir yolunu izleyin.",
+      "offOneBody": "Botları açmak için {{host}} üzerinde Orca’yı açın ve Ayarlar › Botlar › Botları etkinleştir yolunu izleyin.",
+      "offServerBody": "{{host}} üzerindeki botları açmak için {{desktop}} üzerinde Orca’yı açın ve Ayarlar › Botlar › Botları etkinleştir yolunu izleyin.",
       "offManyTitle": "Bilgisayarlarınızda botlar kapalı",
-      "offManyBody": "Botları açmak için her bilgisayarda OrcaVIP’yı açın ve Ayarlar › Botlar › Botları etkinleştir yolunu izleyin.",
+      "offManyBody": "Botları açmak için her bilgisayarda Orca’yı açın ve Ayarlar › Botlar › Botları etkinleştir yolunu izleyin.",
       "waits": {
         "questions_one": "{{count}} soru",
         "questions_other": "{{count}} soru",
@@ -3235,12 +3219,12 @@
       "name": "Ad",
       "updateStepsServiceManager": "Paket yöneticisi veya hizmet yöneticisiyle güncelleyin.",
       "updateStepsSourceCheckout": "Kaynak kodun bulunduğu Git çalışma kopyasından güncelleyin.",
-      "updateStepsServer": "Sunucuda OrcaVIP’yı güncelleyip yeniden başlatın.",
-      "orcaVersion": "OrcaVIP sürümü",
+      "updateStepsServer": "Sunucuda Orca’yı güncelleyip yeniden başlatın.",
+      "orcaVersion": "Orca sürümü",
       "computerNotFound": "Bu bilgisayar bu telefonda bulunmuyor.",
       "editComputer": "Sunucuyu düzenle",
       "removeComputer": "Sunucuyu kaldır",
-      "updateStepsDesktop": "Bilgisayarda OrcaVIP'yı açın ve güncellemeleri denetleyin.",
+      "updateStepsDesktop": "Bilgisayarda Orca'yı açın ve güncellemeleri denetleyin.",
       "computerRemoved": "Bu sunucu bu telefondan kaldırıldı.",
       "couldNotLoad": "Sunucu yüklenemedi.",
       "couldNotSave": "Sunucu kaydedilemedi.",
@@ -3265,17 +3249,17 @@
       "title": "Güncellemeler",
       "updateAll": "Tümünü güncelle",
       "doneNote": "Güncellenen satırlar, bu ekranı bir sonraki açışınızda listeden kalkar.",
-      "orca": "OrcaVIP",
+      "orca": "Orca",
       "updatingTo": "{{version}} sürümüne güncelleniyor…",
       "hide": "Gizle",
       "version": "Sürüm",
-      "updateOrca": "OrcaVIP'yı güncelle",
-      "restarting": "{{host}} üzerinde OrcaVIP yeniden başlatılıyor…",
+      "updateOrca": "Orca'yı güncelle",
+      "restarting": "{{host}} üzerinde Orca yeniden başlatılıyor…",
       "notBack": "{{host}} henüz yeniden bağlanmadı",
       "mayStillInstall": "Kurulum hâlâ sürüyor olabilir.",
       "checkAgain": "Yeniden kontrol et",
       "couldntUpdate": "Güncellenemedi",
-      "restartOrca": "OrcaVIP'yı yeniden başlat",
+      "restartOrca": "Orca'yı yeniden başlat",
       "downloading": "İndiriliyor",
       "percent": "%{{percent}}",
       "download": "İndir",
@@ -3284,12 +3268,12 @@
       "failedPolicy": "Güncelleme politikanız bu güncellemeye izin vermiyor.",
       "failedServerPolicy": "Bu sunucunun yönetici ilkesi bu güncellemeye izin vermiyor.",
       "failedVersionMismatch": "İndirilen güncelleme, yüklenmeden önce değişti. Yeniden denemeden önce tekrar kontrol edin.",
-      "failedRuntimeChanged": "OrcaVIP son kontrolden bu yana yeniden başlatıldı. Yeniden denemeden önce tekrar kontrol edin.",
+      "failedRuntimeChanged": "Orca son kontrolden bu yana yeniden başlatıldı. Yeniden denemeden önce tekrar kontrol edin.",
       "failedGone": "Bilgisayar artık bu güncellemeyi sunmuyor.",
       "failedDownload": "İndirme kesintiye uğradı.",
       "failedTimeout": "Bilgisayar güncellemeyle ilgili yanıt vermeyi bıraktı.",
       "failedOffline": "Bilgisayarla bağlantı kesildi.",
-      "impactUnknown": "Orada nelerin çalıştığı kontrol edilemedi. OrcaVIP'nın kendi çalıştırdığı ajanlar ve terminaller duracak.",
+      "impactUnknown": "Orada nelerin çalıştığı kontrol edilemedi. Orca'nın kendi çalıştırdığı ajanlar ve terminaller duracak.",
       "willRestart": "Yeniden başlatılacaklar",
       "moreRestart": "{{number}} tane daha",
       "sshTerminal": "SSH terminali",
@@ -3297,35 +3281,35 @@
       "terminals_one": "{{count}} terminal",
       "terminals_other": "{{count}} terminal",
       "upToDate": "Güncel",
-      "alreadyCurrent": "OrcaVIP güncel",
+      "alreadyCurrent": "Orca güncel",
       "olderThanClient": "Bu uygulamadan daha eski",
       "olderThanHost": "{{host}} sürümünden daha eski",
       "serverUpdateAnyway": "{{server}} yine de güncellensin mi?",
       "updateAnyway": "Yine de güncelle",
       "notNow": "Şimdi değil",
       "updateAnywayLegacyChats": "Mevcut sohbetler ve terminaller çalışmaya devam edebilir. Bu eski sunucu, güncelleme sırasında gönderilen mesajların iletimini kesintiye uğratabilir. Yeni mesaj göndermeden önce güncellemenin bitmesini bekleyin.",
-      "updateAnywayUncounted": "OrcaVIP bu sunucudaki terminalleri sayamadı. Güncelleme yalnızca sunucuda terminal arka plan hizmeti çalışmıyorsa sürer. OrcaVIP sunucusunun doğrudan çalıştırdığı terminaller kapanır.",
-      "updateAnywayCounted": "Bu sunucuda terminaller çalışıyor. Güncelleme boyunca çalışmaya devam ederler ve OrcaVIP sunucusu yeniden başladığında bölmeleri yeniden bağlanır.",
+      "updateAnywayUncounted": "Orca bu sunucudaki terminalleri sayamadı. Güncelleme yalnızca sunucuda terminal arka plan hizmeti çalışmıyorsa sürer. Orca sunucusunun doğrudan çalıştırdığı terminaller kapanır.",
+      "updateAnywayCounted": "Bu sunucuda terminaller çalışıyor. Güncelleme boyunca çalışmaya devam ederler ve Orca sunucusu yeniden başladığında bölmeleri yeniden bağlanır.",
       "serverUpdatedTo": "{{server}}, {{version}} sürümüne güncellendi",
       "updateComputerFirst": "Önce {{computer}} bilgisayarını güncelleyin",
       "updateInstructions": "Güncelleme talimatları:",
       "failure": {
-        "restartToInstallFailedMac": "Güncellemeyi yüklemek için yeniden başlatılamadı. OrcaVIP’dan çıkıp yeniden açın, ardından tekrar deneyin.",
-        "installerStartFailed": "Güncelleme yükleyicisi başlatılamadı. OrcaVIP açık kalmaya devam ediyor.",
-        "runningInstancesCheckFailed": "Çalışan diğer OrcaVIP örnekleri kontrol edilemedi. OrcaVIP açık kalmaya devam ediyor. Tekrar deneyin. Kontrol başarısız olmaya devam ederse diğer OrcaVIP örneklerini ve arka plandaki orca serve sunucularını kapatın, ardından güncellemenin çıkışta yüklenmesi için OrcaVIP’dan çıkın. Sonrasında OrcaVIP’yı yeniden açın.",
-        "serveRestartPrepareFailed": "Denetlenen sunucu yeniden başlatması hazırlanamadı. OrcaVIP çalışmaya devam ediyor.",
-        "serveNotSupervised": "Bu orca serve işlemi güncelleme destekli bir denetleyici tarafından başlatılmadı. Çalışır durumda bırakın ve OrcaVIP’yı servis yöneticisi üzerinden güncelleyin.",
+        "restartToInstallFailedMac": "Güncellemeyi yüklemek için yeniden başlatılamadı. Orca’dan çıkıp yeniden açın, ardından tekrar deneyin.",
+        "installerStartFailed": "Güncelleme yükleyicisi başlatılamadı. Orca açık kalmaya devam ediyor.",
+        "runningInstancesCheckFailed": "Çalışan diğer Orca örnekleri kontrol edilemedi. Orca açık kalmaya devam ediyor. Tekrar deneyin. Kontrol başarısız olmaya devam ederse diğer Orca örneklerini ve arka plandaki orca serve sunucularını kapatın, ardından güncellemenin çıkışta yüklenmesi için Orca’dan çıkın. Sonrasında Orca’yı yeniden açın.",
+        "serveRestartPrepareFailed": "Denetlenen sunucu yeniden başlatması hazırlanamadı. Orca çalışmaya devam ediyor.",
+        "serveNotSupervised": "Bu orca serve işlemi güncelleme destekli bir denetleyici tarafından başlatılmadı. Çalışır durumda bırakın ve Orca’yı servis yöneticisi üzerinden güncelleyin.",
         "serveUpdateIncomplete": "Sunucu güncellemesi tamamlanamadı: {{reason}}"
       }
     },
     "updateNotice": {
-      "toast": "{{host}} üzerinde daha yeni bir OrcaVIP sürümü gerekiyor",
+      "toast": "{{host}} üzerinde daha yeni bir Orca sürümü gerekiyor",
       "update": "Güncelle",
       "howToUpdate": "Nasıl güncellenir",
-      "title": "{{host}} üzerindeki OrcaVIP'yı güncelle"
+      "title": "{{host}} üzerindeki Orca'yı güncelle"
     },
     "removalRefusal": {
-      "useAppHostList": "Bu ana makineyi OrcaVIP uygulamasındaki ana makine listesinden kaldırın."
+      "useAppHostList": "Bu ana makineyi Orca uygulamasındaki ana makine listesinden kaldırın."
     },
     "routeNotice": {
       "worktreeMissing": "Bu çalışma alanı artık bu ana makinede mevcut değil."
@@ -3357,8 +3341,8 @@
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "“{{name}}” ({{branch}}) silinsin mi?",
-      "deleteDestroysEnvironment": "OrcaVIP'nın bunun için oluşturduğu \"{{environment}}\" ortamı da, içindeki commit edilmemiş değişiklikler ve çalışan terminallerle birlikte yok edilir.",
-      "deleteKeepsEnvironment": "OrcaVIP'nın bunun için oluşturduğu \"{{environment}}\" ortamı çalışmaya devam eder: tarifinde yok etme adımı yok.",
+      "deleteDestroysEnvironment": "Orca'nın bunun için oluşturduğu \"{{environment}}\" ortamı da, içindeki commit edilmemiş değişiklikler ve çalışan terminallerle birlikte yok edilir.",
+      "deleteKeepsEnvironment": "Orca'nın bunun için oluşturduğu \"{{environment}}\" ortamı çalışmaya devam eder: tarifinde yok etme adımı yok.",
       "pin": "Sabitle",
       "removeHost": "Sunucuyu Kaldır",
       "removeHostMessage": "“{{name}}” kaldırılsın mı? Daha sonra yeniden eşleştirebilirsiniz.",
@@ -3382,7 +3366,7 @@
       "closed": "Kapalı",
       "createdByAutomation": "Otomasyon tarafından oluşturuldu",
       "createdByNamedAutomation": "“{{name}}” otomasyonu tarafından oluşturuldu",
-      "createdFromCli": "OrcaVIP CLI ile oluşturuldu",
+      "createdFromCli": "Orca CLI ile oluşturuldu",
       "draft": "Taslak",
       "merged": "Merge edildi",
       "openLink": "{{label}} bağlantısını aç",
@@ -3475,7 +3459,7 @@
       "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "Yok sayılan dosyalar tam olarak kontrol edilemedi",
       "removeTitle": "Çalışma alanını kaldır",
-      "removeFolderMessage": "“{{name}}” OrcaVIP’dan kaldırılsın mı? Diskteki klasör korunur."
+      "removeFolderMessage": "“{{name}}” Orca’dan kaldırılsın mı? Diskteki klasör korunur."
     },
     "hostBottomBar": {
       "workspaceOptions": "Çalışma alanı seçenekleri",
@@ -3488,7 +3472,7 @@
       "hostNotFound": "Sunucu bulunamadı"
     },
     "serverOwnPairing": {
-      "updateDesktop": "{{server}} erişilebilir kalsın diye {{desktop}} üzerindeki OrcaVIP'yı güncelleyin.",
+      "updateDesktop": "{{server}} erişilebilir kalsın diye {{desktop}} üzerindeki Orca'yı güncelleyin.",
       "failed": "{{server}} ile bağlantı kurulamadı. {{desktop}} uyanıkken yeniden deneyin.",
       "thisServer": "Bu sunucu",
       "keepReachable": "{{server}} erişilebilir kalsın",
@@ -3530,7 +3514,7 @@
       "loading": "Yükleniyor"
     },
     "createdSetupReview": {
-      "hostUnsupported": "Onaylandı. Mevcut çalışma alanında kurulumu çalıştırmak için alanın bulunduğu bilgisayarda OrcaVIP’yı güncelleyin.",
+      "hostUnsupported": "Onaylandı. Mevcut çalışma alanında kurulumu çalıştırmak için alanın bulunduğu bilgisayarda Orca’yı güncelleyin.",
       "changedAgain": "Kurulum çalıştırılmadı: Bu çalışma alanının orca.yaml dosyası, siz inceledikten sonra yeniden değişti.",
       "runFailed": "Kurulum başlatılamadı."
     },
@@ -3554,7 +3538,7 @@
   "notifications": {
     "desktopChannel": {
       "name": "Masaüstü Bildirimleri",
-      "silentName": "OrcaVIP sessiz bildirimleri"
+      "silentName": "Orca sessiz bildirimleri"
     },
     "notificationDeliverySection": {
       "sound": "Bildirim sesi",
@@ -3584,7 +3568,7 @@
       "skipNotifications": "Bildirimleri şimdilik atla",
       "useChatUi": "Sohbet Arayüzünü kullan",
       "sessionViewLine": "Bunu istediğiniz zaman Ayarlar → Sohbet bölümünden değiştirebilirsiniz.",
-      "notificationsLine": "OrcaVIP'nın anlık bildirim hizmeti, bilgisayarınız boştayken bir ajan işi bitirdiğinde veya size ihtiyaç duyduğunda bu telefonu bilgilendirir."
+      "notificationsLine": "Orca'nın anlık bildirim hizmeti, bilgisayarınız boştayken bir ajan işi bitirdiğinde veya size ihtiyaç duyduğunda bu telefonu bilgilendirir."
     }
   },
   "pullRequest": {
@@ -3732,7 +3716,8 @@
       "stateClosed": "Kapalı",
       "stateDraft": "Taslak",
       "stateMerged": "Merge edildi",
-      "stateOpen": "Açık"
+      "stateOpen": "Açık",
+      "unavailable": "Kontroller kullanılamıyor"
     },
     "prSidebarCreateEmptyState": {
       "branchNotLinked": "{{branch}} branch'i açık bir PR'a bağlı değil.",
@@ -4025,13 +4010,24 @@
     },
     "aiVaultResumePreparation": {
       "openInChat": "Bu {{agent}} konuşması bir sohbette açık. Açmak için Oturum Geçmişi'ni yenileyin.",
-      "ownershipUnknown": "OrcaVIP, bu {{agent}} konuşmasının kime ait olduğunu doğrulayamadı. Oturum Geçmişi'ni yenileyip tekrar deneyin.",
-      "preparationRefused": "OrcaVIP'da bu {{agent}} konuşması hazırlanamadı. Devam etmek için yeni bir sohbet başlatın.",
+      "ownershipUnknown": "Orca, bu {{agent}} konuşmasının kime ait olduğunu doğrulayamadı. Oturum Geçmişi'ni yenileyip tekrar deneyin.",
+      "preparationRefused": "Orca'da bu {{agent}} konuşması hazırlanamadı. Devam etmek için yeni bir sohbet başlatın.",
       "prepareFailed": "Bu eski Codex oturumu hazırlanamadı. Oturumu sürdürmeyi yeniden deneyin."
     },
     "backgroundTask": {
       "agent": "Arka plan ajanı",
       "command": "Arka plan komutu",
+      "countAgents_one": "{{count}} ajan",
+      "countAgents_other": "{{count}} ajan",
+      "countMonitors_one": "{{count}} izleyici",
+      "countMonitors_other": "{{count}} izleyici",
+      "countShellCommandOne": "1 kabuk komutu",
+      "countShell_one": "{{count}} kabuk",
+      "countShell_other": "{{count}} kabuk",
+      "countTasks_one": "{{count}} görev",
+      "countTasks_other": "{{count}} görev",
+      "countWorkflows_one": "{{count}} iş akışı",
+      "countWorkflows_other": "{{count}} iş akışı",
       "detailsUnavailable": "Bu oturum için görev ayrıntıları kullanılamıyor.",
       "outputFile": "Çıktı: {{value0}}",
       "groupAgents": "Ajanlar",
@@ -4039,17 +4035,35 @@
       "groupShell": "Kabuk",
       "groupTasks": "Görevler",
       "groupWorkflows": "İş akışları",
+      "headerTotalCount_one": "{{count}} arka plan görevi",
+      "headerTotalCount_other": "{{count}} arka plan görevi",
       "monitor": "Arka plan izleyicisi",
+      "monitoring": "Arka plan görevleri izleniyor",
       "reasonBlocked": "başarısız",
       "reasonWaiting": "onay gerekiyor",
       "stateBlocked": "engellendi",
+      "stateBlockedCount_one": "{{value0}} engellendi",
+      "stateBlockedCount_other": "{{value0}} engellendi",
       "stateDone": "tamamlandı",
+      "stateDoneCount_one": "{{value0}} tamamlandı",
+      "stateDoneCount_other": "{{value0}} tamamlandı",
       "stateIdle": "durduruldu",
+      "stateIdleCount_one": "{{value0}} durduruldu",
+      "stateIdleCount_other": "{{value0}} durduruldu",
       "stateMonitoring": "izliyor",
+      "stateMonitoringCount_one": "{{value0}} izliyor",
+      "stateMonitoringCount_other": "{{value0}} izliyor",
       "stateUnverifiable": "durum bilgisi alınamıyor",
+      "stateUnverifiableCount_one": "Durum bilgisi alınamıyor: {{value0}}",
+      "stateUnverifiableCount_other": "Durum bilgisi alınamıyor: {{value0}}",
       "stateWaiting": "bekliyor",
+      "stateWaitingCount_one": "{{value0}} bekliyor",
+      "stateWaitingCount_other": "{{value0}} bekliyor",
       "stateWorking": "çalışıyor",
+      "stateWorkingCount_one": "{{value0}} çalışıyor",
+      "stateWorkingCount_other": "{{value0}} çalışıyor",
       "stop": "Durdur",
+      "stopAll": "Arka plan görevlerini durdur",
       "stopTask": "Durdur: {{value0}}",
       "task": "Arka plan görevi",
       "workflow": "Arka plan iş akışı"
@@ -4106,7 +4120,7 @@
     },
     "failure": {
       "accountSwitchInProgress": "Bu ana makinede {{agent}} yapılandırması değiştiriliyor. İşlem tamamlandıktan sonra yeniden deneyin.",
-      "agentCommandNotRunnable": "Ayarlar → Ajanlar bölümündeki {{agent}} Komut ayarı, OrcaVIP'nın bulabileceği bir program yolu veya adı olmalı; argüman ya da değişken içermemelidir. Değiştirin veya sıfırlayın.",
+      "agentCommandNotRunnable": "Ayarlar → Ajanlar bölümündeki {{agent}} Komut ayarı, Orca'nın bulabileceği bir program yolu veya adı olmalı; argüman ya da değişken içermemelidir. Değiştirin veya sıfırlayın.",
       "agentCommandFailed": "Ayarlar → Ajanlar bölümündeki {{agent}} Komut ayarı {{agent}} uygulamasını başlatmadı: {{detail}}. Değiştirin veya sıfırlayın.",
       "antigravityAccountTypeUnsupported": "Antigravity seçilen hesap türünü desteklemiyor. Antigravity'yi güncelleyin veya Ayarlar bölümünde hesap türünü değiştirin.",
       "antigravityCloudProjectMissing": "Google Agent Platform için bir Google Cloud projesi gerekir. `gcloud config set project <id>` komutunu çalıştırın veya Ayarlar bölümünde bir proje girin.",
@@ -4170,16 +4184,16 @@
       "emptyMessage": "Bu mesaj boş olduğu için gönderilmedi.",
       "fullAccessAsRoot": "{{agent}}, root olarak çalışırken Tam erişim iznini kullanmaz. Bu sohbeti çalıştıran bilgisayarda Ayarlar → Ajanlar bölümünden {{agent}} için başka bir izin seçin, ardından yeni bir sohbet başlatın.",
       "botToolsNeedStatusHooks": "{{agent}} botları ajan durumu hook'larına ihtiyaç duyar: bir botun araçları bunlar sayesinde bot olarak çalışır. Ayarlar → Ajanlar bölümünden {{agent}} için açın, ardından yeni bir sohbet başlatın.",
-      "botToolsGatewayOutdated": "{{agent}} ağ geçidi hâlâ OrcaVIP eklentisinin eski bir sürümüyle çalışıyor, bu yüzden bu botun araçları bot olarak çalışamıyor. `hermes gateway stop` komutunu çalıştırın, ardından yeni bir sohbet başlatın.",
+      "botToolsGatewayOutdated": "{{agent}} ağ geçidi hâlâ Orca eklentisinin eski bir sürümüyle çalışıyor, bu yüzden bu botun araçları bot olarak çalışamıyor. `hermes gateway stop` komutunu çalıştırın, ardından yeni bir sohbet başlatın.",
       "historyInOtherAccount": "Bu sohbetin geçmişi başka bir Claude hesabında. Devam etmek için o hesaba geri dönün.",
       "historyTooLarge": "Bu konuşmanın geçmişi burada geri yüklenemeyecek kadar büyük.",
-      "hostFault": "OrcaVIP bir sorunla karşılaştığı için bu işlem gerçekleşmedi.",
-      "hostFaultTryAgain": "OrcaVIP bir sorunla karşılaştığı için bu işlem gerçekleşmedi. Tekrar deneyin.",
-      "hostRestarted": "Bu mesaj gönderilmeden önce OrcaVIP yeniden başlatıldı.",
-      "hostStopped": "{{agent}} başlatma aşamasında kaldığı için OrcaVIP onu durdurdu.",
+      "hostFault": "Orca bir sorunla karşılaştığı için bu işlem gerçekleşmedi.",
+      "hostFaultTryAgain": "Orca bir sorunla karşılaştığı için bu işlem gerçekleşmedi. Tekrar deneyin.",
+      "hostRestarted": "Bu mesaj gönderilmeden önce Orca yeniden başlatıldı.",
+      "hostStopped": "{{agent}} başlatma aşamasında kaldığı için Orca onu durdurdu.",
       "interactiveAgentNotSignedIn": "Bu sohbetin çalıştığı bilgisayarda `{{loginCommand}}` komutunu çalıştırıp `{{slashCommand}}` komutunu kullanarak {{agent}} oturumu açın.",
       "launchFolderMissing": "Bu sohbetin çalıştığı klasör artık yok. Sohbete devam etmek için klasörü geri yükleyin.",
-      "launchPreparationFailed": "OrcaVIP, bu sohbetin çalıştığı bilgisayarda {{agent}} için başlatma hazırlıklarını tamamlayamadı.",
+      "launchPreparationFailed": "Orca, bu sohbetin çalıştığı bilgisayarda {{agent}} için başlatma hazırlıklarını tamamlayamadı.",
       "managedAccountEnvOverride": "Bu Claude başlatma işlemi kendi Anthropic oturum değişkenlerini tanımlıyor. Yönetilen bir Claude hesabını kullanmak için bunları kaldırın.",
       "managedAccountUnsupported": "WSL'de bir Claude hesabı eklenmiş olsa da Claude sohbetleri Windows'ta bir Claude hesabı gerektirir.",
       "modelUnavailable": "{{agent}}, {{detail}} modelini kullanamadı. Başka bir model seçip yeniden gönderin.",
@@ -4216,7 +4230,7 @@
       "quitTerminalAgent": "Sohbete burada devam etmek için o ajandan çıkın.",
       "runCommandAgain": "/{{command}} komutunu yeniden çalıştırın.",
       "runCommandWhenDone": "Tamamlandığında /{{command}} komutunu çalıştırın.",
-      "runtimeNotInstalled": "Bu sohbetin çalıştığı bilgisayarda {{agent}} yüklü değil. OrcaVIP'nın güncel bir sürümünde sohbet içinden yükleyin.",
+      "runtimeNotInstalled": "Bu sohbetin çalıştığı bilgisayarda {{agent}} yüklü değil. Orca'nın güncel bir sürümünde sohbet içinden yükleyin.",
       "autoPermissionUnavailable": "{{agent}} bu bilgisayarda veya hesapta “Benim yerime onayla” seçeneğini sunmuyor. Başka bir izin seçin, ardından mesajınızı göndermeyi yeniden deneyin.",
       "sendAgainToTryOnceMore": "Tekrar denemek için mesajınızı yeniden gönderin.",
       "sendToTryAgain": "Tekrar denemek için mesajınızı gönderin.",
@@ -4242,7 +4256,7 @@
       "usageLimitWindowWeeklyModel": "haftalık model",
       "waitForBackgroundTasks": "Arka plan görevlerinin tamamlanmasını bekleyin.",
       "waitForStart": "Ajanın başlatılmasının tamamlanmasını bekleyin.",
-      "writeFailed": "OrcaVIP bu mesajı ajana iletemediği için mesaj gönderilmedi.",
+      "writeFailed": "Orca bu mesajı ajana iletemediği için mesaj gönderilmedi.",
       "pluginInputRequired": "{{agent}} durdu çünkü \"{{plugin}}\" eklentisi bir terminal bölmesinde girdi bekliyor. Sohbet oturumları için eklentiyi devre dışı bırakın veya görevi bir {{agent}} terminalinde çalıştırın.",
       "forkOriginalMissing": "{{agent}} bu yanıtı asıl sohbette bulamadı. Asıl sohbeti açıp oradan dallandırın.",
       "forkOriginalUnavailable": "{{agent}} bu yanıtı asıl sohbette dallandıramıyor. Asıl sohbeti açıp oradan dallandırın.",
@@ -4319,7 +4333,7 @@
       "goal": "Hedef belirle"
     },
     "nativeChatCliFork": {
-      "continueInTerminal": "Terminalde bir kopya aç"
+      "continueInTerminal": "Terminalde devam et"
     },
     "nativeChatFloatingControls": {
       "scrollToLatest": "En sona kaydır"
@@ -4550,7 +4564,7 @@
     },
     "useCloseActions": {
       "closeFailed": "Sekme kapatılamadı. Tekrar deneyin.",
-      "closeFailedDesktopNotReady": "Sekme kapatılamadı. OrcaVIP bilgisayarınızda hâlâ yükleniyor. Birazdan tekrar deneyin.",
+      "closeFailedDesktopNotReady": "Sekme kapatılamadı. Orca bilgisayarınızda hâlâ yükleniyor. Birazdan tekrar deneyin.",
       "chatNameEmpty": "Sohbet adı boş olamaz",
       "chatRenameChangedElsewhere": "Sohbet başka bir yerde yeniden adlandırıldı.",
       "chatRenameNotConfirmed": "Tekrar deneyin."
@@ -4579,7 +4593,7 @@
     "useDiffReviewController": {
       "loadFailed": "İnceleme yüklenemedi",
       "missingWorktree": "Worktree eksik",
-      "commitMissing": "Commit dosyalarını burada açmak için OrcaVIP uygulamasını güncelleyin."
+      "commitMissing": "Commit dosyalarını burada açmak için Orca uygulamasını güncelleyin."
     },
     "useDiffReviewDiffLoading": {
       "loadFailed": "Diff yüklenemedi"
@@ -4657,7 +4671,7 @@
       "liveInputInterrupted": "Canlı giriş kesildi. Alan temizlendi; devam etmeden önce terminali kontrol edin."
     },
     "useStartup": {
-      "wakeAgents": "Uykudaki ajanları uyandırmak için sunucuda OrcaVIP'yı açın."
+      "wakeAgents": "Uykudaki ajanları uyandırmak için sunucuda Orca'yı açın."
     },
     "useTerminalCreateActions": {
       "createFailed": "Terminal oluşturulamadı",
@@ -4692,10 +4706,10 @@
       "attachmentExpired": "Bu ekin süresi doldu.",
       "backgroundTasksRunning": "Arka plan görevleri hâlâ çalışıyor.",
       "cancelNotSaved": "Bu soru veya onay isteği iptal edilemedi.",
-      "cannotRunHere": "OrcaVIP bu ajanı burada bir sohbette çalıştıramıyor.",
-      "capacity": "Bu sohbeti çalıştıran bilgisayardaki OrcaVIP istek sınırına ulaştı. O bilgisayarda OrcaVIP'yı güncelleyip yeniden deneyin.",
-      "chatNotFound": "OrcaVIP'da bu sohbet bulunamadı.",
-      "chatSavedByNewerOrca": "Bu sohbet daha yeni bir OrcaVIP sürümüyle kaydedilmiş.",
+      "cannotRunHere": "Orca bu ajanı burada bir sohbette çalıştıramıyor.",
+      "capacity": "Bu sohbeti çalıştıran bilgisayardaki Orca istek sınırına ulaştı. O bilgisayarda Orca'yı güncelleyip yeniden deneyin.",
+      "chatNotFound": "Orca'da bu sohbet bulunamadı.",
+      "chatSavedByNewerOrca": "Bu sohbet daha yeni bir Orca sürümüyle kaydedilmiş.",
       "clearAfterAnswer": "Ajanın sorusuna veya onay isteğine yanıt verin, ardından /clear komutunu çalıştırın.",
       "clearAfterRetry": "Önceki mesajınızı yeniden göndermeyi deneyin, ardından /clear komutunu çalıştırın.",
       "clearAfterSending": "Önceki mesajınız hâlâ gönderiliyor. Gönderildikten sonra /clear komutunu çalıştırın.",
@@ -4708,13 +4722,13 @@
       "conversationCleared": "Bu konuşma temizlendi.",
       "goalsUnsupported": "Bu ajan hedefleri desteklemiyor.",
       "goalsDisabled": "Hedefler bu ajanın yapılandırmasında kapalı olduğundan hedef değiştirilmedi.",
-      "historyUnavailable": "OrcaVIP şu anda bu sohbetin geçmişini açamadı.",
+      "historyUnavailable": "Orca şu anda bu sohbetin geçmişini açamadı.",
       "diskFull": "Bu sohbeti çalıştıran bilgisayarın diski dolu.",
       "freeDiskSpace": "Bu diskte yer açın, ardından tekrar deneyin.",
       "savedInOtherFolder": "Bu konuşma başka bir klasöre kaydedildi.",
-      "historyUnreadable": "OrcaVIP bu sohbetin kayıtlı geçmişini okuyamadı.",
+      "historyUnreadable": "Orca bu sohbetin kayıtlı geçmişini okuyamadı.",
       "historyUnusable": "Bu sohbet yüklenemiyor.",
-      "hostReconciling": "OrcaVIP yeniden başlatma sonrasında bu sohbeti hâlâ kontrol ediyor.",
+      "hostReconciling": "Orca yeniden başlatma sonrasında bu sohbeti hâlâ kontrol ediyor.",
       "messageNotSaved": "Mesajınız kaydedilemedi.",
       "messageTooLarge": "Tek mesaj için 256 KB sınırını aşıyor.",
       "messagesUnsettled": "Daha önce gönderdiğiniz bir mesajın iletildiği henüz doğrulanmadı.",
@@ -4731,7 +4745,7 @@
       "notDoneStopTasks": "Arka plan görevleri durdurulamadı.",
       "openCurrentConversation": "Devam etmek için mevcut konuşmayı açın.",
       "optionRejected": "Ajan bu ayarı kabul etmedi.",
-      "outcomeUnknown": "OrcaVIP ne olduğunu doğrulayamadı. Sohbeti kontrol edin.",
+      "outcomeUnknown": "Orca ne olduğunu doğrulayamadı. Sohbeti kontrol edin.",
       "ownerUnproven": "Bu sohbetteki önceki ajan hâlâ çalışıyor olabilir.",
       "pendingWork": "Bu komutu kullanmadan önce bekleyen işlerin tamamlanmasını ve mesajların iletilmesini bekleyin.",
       "promptPending": "Ajan, bir soruya yanıt veya onay bekliyor.",
@@ -4740,33 +4754,33 @@
       "quitTerminalAgent": "Sohbete burada devam etmek için o ajandan çıkın.",
       "reattachFile": "Kaldırıp yeniden ekleyin.",
       "reattachFiles": "Kaldırıp yeniden ekleyin.",
-      "recordFailed": "OrcaVIP bunu sohbet geçmişine kaydedemedi.",
-      "recordUnreadable": "OrcaVIP'da bu sohbetin kayıtlı durumu okunamadı.",
+      "recordFailed": "Orca bunu sohbet geçmişine kaydedemedi.",
+      "recordUnreadable": "Orca'da bu sohbetin kayıtlı durumu okunamadı.",
       "reopenChat": "Yeniden kontrol etmek için sohbeti tekrar açın.",
       "restartFailed": "Ajan yeniden başlatılamadı.",
       "runClearWhenDone": "Tamamlandığında /clear komutunu çalıştırın.",
       "runCompactWhenDone": "Tamamlandığında /compact komutunu çalıştırın.",
-      "savedByNewerOrca": "Sohbetler daha yeni bir OrcaVIP sürümüyle kaydedildi.",
-      "sendOutcomeLost": "OrcaVIP mesajınızın ajana ulaştığını doğrulayamadı. Sohbeti kontrol edip gerekirse yeniden gönderin.",
+      "savedByNewerOrca": "Sohbetler daha yeni bir Orca sürümüyle kaydedildi.",
+      "sendOutcomeLost": "Orca mesajınızın ajana ulaştığını doğrulayamadı. Sohbeti kontrol edip gerekirse yeniden gönderin.",
       "settleEarlierMessage": "Önceki mesajınızın iletilmesini bekleyin veya yeniden deneyin.",
       "shortenMessage": "Kısaltın veya bölün, ardından yeniden gönderin.",
       "shrinkQueue": "Kuyruktaki bir mesajı silin veya birinin gönderilmesini bekleyin, ardından yeniden deneyin.",
       "startNewChat": "Devam etmek için yeni bir sohbet başlatın.",
       "terminalAgentHoldsChat": "Bu sohbet bir terminal ajanında hâlâ açık.",
       "tryAgain": "Tekrar deneyin.",
-      "requestLimit": "OrcaVIP bir istek sınırına ulaştı.",
+      "requestLimit": "Orca bir istek sınırına ulaştı.",
       "tryAgainComposerSend": "Yeniden gönderin.",
       "turnActive": "Ajan hâlâ yanıt veriyor.",
-      "unreachable": "OrcaVIP ajana ulaşamadı.",
-      "unsupported": "Bu işlem, sohbetin çalıştığı bilgisayarda daha yeni bir OrcaVIP sürümü gerektiriyor. Oradaki OrcaVIP'yı güncelleyip tekrar deneyin.",
-      "updateOrcaToKeepUsing": "Kullanmaya devam etmek için OrcaVIP'yı güncelleyin.",
-      "updateOrcaToOpenChat": "Açmak için OrcaVIP'yı güncelleyin.",
+      "unreachable": "Orca ajana ulaşamadı.",
+      "unsupported": "Bu işlem, sohbetin çalıştığı bilgisayarda daha yeni bir Orca sürümü gerektiriyor. Oradaki Orca'yı güncelleyip tekrar deneyin.",
+      "updateOrcaToKeepUsing": "Kullanmaya devam etmek için Orca'yı güncelleyin.",
+      "updateOrcaToOpenChat": "Açmak için Orca'yı güncelleyin.",
       "waitForBackgroundTasks": "Arka plan görevlerinin tamamlanmasını bekleyin.",
       "waitForCommand": "/compact veya /clear işleminin tamamlanmasını bekleyin.",
       "waitForStart": "Ajanın başlatılmasının tamamlanmasını bekleyin.",
       "waitForTurn": "Ajanın yanıtını tamamlamasını bekleyin veya durdurun.",
       "waitMoment": "Biraz bekleyin.",
-      "mailOwnerUnconfirmed": "OrcaVIP bu mesajın hâlâ bu sohbet için olduğunu doğrulayamadı.",
+      "mailOwnerUnconfirmed": "Orca bu mesajın hâlâ bu sohbet için olduğunu doğrulayamadı.",
       "pickDropsApprovals": "Bu ajan işlem yapmadan önce onay isteyemiyor ve bu sohbet onay gerektiriyor; bu nedenle sohbet kendi ajanıyla devam ediyor.",
       "pickUnavailable": "Bu ajan, sohbetin çalıştığı bilgisayarda kullanılamıyor; bu nedenle sohbet kendi ajanıyla devam ediyor. Ajanı o bilgisayara yükleyin veya başka bir ajan seçin.",
       "workerTaskOpen": "Bu sohbette hâlâ açık bir çalışan görevi var.",
@@ -4821,15 +4835,15 @@
     },
     "structuredOpen": {
       "worktreeDeleted": "Çalışma ağacı silindi.",
-      "projectRemoved": "Proje OrcaVIP’dan kaldırıldı.",
+      "projectRemoved": "Proje Orca’dan kaldırıldı.",
       "folderWorkspaceRemoved": "Klasör çalışma alanı kaldırıldı.",
       "goneGeneric": "Ajanın sohbeti artık bu cihazda olmadığı için burada yeniden açılamıyor.",
       "unknownGeneric": "Ajanın sohbeti bu cihazda bulunamadı. Bilgisayara yeniden bağlanıp tekrar deneyin.",
-      "unsupportedGeneric": "Ajanın sohbetini yeniden açmak için OrcaVIP’yı güncelleyin.",
+      "unsupportedGeneric": "Ajanın sohbetini yeniden açmak için Orca’yı güncelleyin.",
       "unreachableGeneric": "Ajanın sohbeti henüz kullanılamıyor. Birazdan tekrar deneyin.",
       "gone": "{{agent}} ajanının sohbeti artık bu cihazda olmadığı için burada yeniden açılamıyor.",
       "unknown": "{{agent}} ajanının sohbeti bu cihazda bulunamadı. Bilgisayarına yeniden bağlanıp tekrar deneyin.",
-      "unsupported": "{{agent}} ajanının sohbetini yeniden açmak için OrcaVIP’yı güncelleyin.",
+      "unsupported": "{{agent}} ajanının sohbetini yeniden açmak için Orca’yı güncelleyin.",
       "unreachable": "{{agent}} ajanının sohbeti henüz kullanılamıyor. Birazdan tekrar deneyin.",
       "paneUnavailable": "Ajanın bölmesi artık kullanılamıyor."
     },
@@ -4895,7 +4909,7 @@
       "outsideWorkspace": "Bu dosya çalışma alanının dışında. Görüntülemek için masaüstü uygulamasında açın."
     },
     "linkActionSheet": {
-      "openInOrca": "OrcaVIP tarayıcısında aç",
+      "openInOrca": "Orca tarayıcısında aç",
       "openInBrowser": "Sistem tarayıcısında aç",
       "copyLink": "Bağlantıyı kopyala"
     },
@@ -4932,16 +4946,21 @@
     },
     "terminalChatContinuation": {
       "busy": "Başka bir sohbet veya terminal açılıyor. Bekleyin, sonra tekrar deneyin.",
-      "continueInChat": "Yeni sohbette sürdür",
+      "continueInChat": "Sohbette devam et",
       "failed": "Sohbette devam edilemedi. {{detail}}",
       "failedAfterClose": "Sohbette devam edilemedi. {{detail}} Konuşma Ajan Geçmişi'nde.",
       "otherJob": "Bu terminalde {{process}} çalışıyor. Kapatın, ardından sohbette devam edin.",
-      "terminalChanged": "OrcaVIP kontrol ederken bu terminal değişti. Tekrar deneyin.",
+      "terminalChanged": "Orca kontrol ederken bu terminal değişti. Tekrar deneyin.",
       "tryAgain": "Tekrar deneyin.",
       "unavailable": "{{agent}} sohbetleri bu bilgisayarda kullanılamıyor.",
-      "uncheckable": "OrcaVIP bu terminalde neyin çalıştığını kontrol edemedi. Tekrar deneyin.",
-      "unconfirmed": "OrcaVIP sohbetin açıldığını doğrulayamadı. Tekrar denemeden önce sekmelerinizi kontrol edin.",
+      "uncheckable": "Orca bu terminalde neyin çalıştığını kontrol edemedi. Tekrar deneyin.",
+      "unconfirmed": "Orca sohbetin açıldığını doğrulayamadı. Tekrar denemeden önce sekmelerinizi kontrol edin.",
       "workerTaskOpen": "Bu terminalde hâlâ açık bir çalışan görevi var. Görev bittikten sonra tekrar deneyin."
+    },
+    "textSizeSheet": {
+      "chatTitle": "Sohbet metni",
+      "size": "Boyut",
+      "moreChat": "Daha fazla metin ayarı"
     },
     "terminalToolbar": {
       "directionPad": "Yön tuşları",
@@ -5002,11 +5021,11 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Bağlantı açılamadı. Yeniden deneyin.",
-      "socialProfile": "X'te OrcaVIP",
-      "sourceCode": "OrcaVIP kaynak kodu",
+      "socialProfile": "X'te Orca",
+      "sourceCode": "Orca kaynak kodu",
       "tagline": "100 kat daha üretken geliştiriciler için açık kaynaklı ajan IDE'si",
       "title": "Hakkında",
-      "website": "OrcaVIP web sitesi"
+      "website": "Orca web sitesi"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Kontrol edilemedi",
@@ -5022,7 +5041,7 @@
       "lastCheckedMinutes_other": "Son kontrol: {{count}} dk önce",
       "neverChecked": "Hiçbir zaman",
       "upToDate": "Güncel",
-      "updateToVersion": "OrcaVIP {{version}} sürümüne güncelle"
+      "updateToVersion": "Orca {{version}} sürümüne güncelle"
     },
     "appearance": {
       "language": {
@@ -5052,7 +5071,7 @@
     },
     "browserSettingsScreen": {
       "askEachTime": "Her seferinde sor",
-      "desktopBrowser": "Masaüstündeki OrcaVIP tarayıcısı",
+      "desktopBrowser": "Masaüstündeki Orca tarayıcısı",
       "loadFailed": "Tarayıcı tercihleri yüklenemedi. Yeniden deneyin.",
       "openLinks": "Bağlantıları aç",
       "phoneBrowser": "Telefon tarayıcısı",
@@ -5091,15 +5110,15 @@
       "needsNewerOrca": "Bu telefondaki bildirimler daha yeni bir sürüm gerektirir."
     },
     "notificationDisplayTest": {
-      "accepted": "OrcaVIP'nın anlık bildirim hizmeti tarafından kabul edildi. Bildirimin gelip gelmediğini kontrol edin.",
+      "accepted": "Orca'nın anlık bildirim hizmeti tarafından kabul edildi. Bildirimin gelip gelmediğini kontrol edin.",
       "connectDesktop": "Bir masaüstü bilgisayara bağlanın ve yeniden deneyin.",
       "description": "Anlık bildirim iletimini veya kullanılamıyorsa yerel bir bildirimi test edin.",
       "desktopUnreachable": "Masaüstü bilgisayara ulaşılamadı. Yeniden deneyin.",
       "loadFailed": "Eşleştirilmiş masaüstü bilgisayarlar yüklenemedi.",
       "pairDesktop": "Bir masaüstü bilgisayarla eşleştirin ve yeniden deneyin.",
-      "pushServiceFailed": "OrcaVIP'nın anlık bildirim hizmeti üzerinden gönderilemedi. Yeniden deneyin.",
-      "hostClockSkew": "{{host}} bilgisayarının saati {{seconds}} saniye kaymış, bu yüzden OrcaVIP’nın anlık bildirim hizmeti onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
-      "hostClockSkewDuration": "{{host}} bilgisayarının saati {{duration}} kaymış, bu yüzden OrcaVIP’nın anlık bildirim hizmeti onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
+      "pushServiceFailed": "Orca'nın anlık bildirim hizmeti üzerinden gönderilemedi. Yeniden deneyin.",
+      "hostClockSkew": "{{host}} bilgisayarının saati {{seconds}} saniye kaymış, bu yüzden Orca’nın anlık bildirim hizmeti onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
+      "hostClockSkewDuration": "{{host}} bilgisayarının saati {{duration}} kaymış, bu yüzden Orca’nın anlık bildirim hizmeti onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
       "rateLimited": "Çok fazla bildirim gönderildi. Daha sonra yeniden deneyin.",
       "sendButton": "Test bildirimi gönder",
       "sendFailed": "Anlık bildirim testi gönderilemedi.",
@@ -5109,11 +5128,11 @@
       "localTitle": "Test bildirimi",
       "localBody": "Bu telefondan yerel bildirim testi.",
       "localScheduled": "{{reason}} Yerel test planlandı. Bildirimi kontrol edin. Bu test yalnızca gösterimi denetler; ajan uyarılarının iletimini doğrulamaz.",
-      "disabled": "OrcaVIP bildirimleri kapalı. Bildirimleri açıp tekrar deneyin.",
+      "disabled": "Orca bildirimleri kapalı. Bildirimleri açıp tekrar deneyin.",
       "osDisabled": "Sistem ayarlarında bildirimler kapalı. Bildirimlere izin verip tekrar deneyin.",
       "noToken": "Bu telefonda kullanılabilir anlık bildirim belirteci yok.",
       "registrationPending": "Bu masaüstünde anlık bildirim kaydı henüz hazır değil. Kısa süre sonra tekrar deneyin.",
-      "liveFallbackScheduled": "{{reason}} Yerel test planlandı. Bildirimi kontrol edin. OrcaVIP çalışır ve bağlı durumdayken canlı uyarılar alınabilir.",
+      "liveFallbackScheduled": "{{reason}} Yerel test planlandı. Bildirimi kontrol edin. Orca çalışır ve bağlı durumdayken canlı uyarılar alınabilir.",
       "needsNewerOrca": "Anlık bildirimler daha yeni bir sürüm gerektirir."
     },
     "notificationSettingsScreen": {
@@ -5221,11 +5240,11 @@
         "edited": "Düzenlendi: {{fact}}",
         "forgot": "Unutuldu: {{fact}}",
         "forgotMany": "{{count}} satır unutuldu",
-        "kept": "OrcaVIP · {{chat}} bunun üzerine yazdı",
+        "kept": "Orca · {{chat}} bunun üzerine yazdı",
         "keptMany": "Başka sohbetlerin üzerine yazdığı {{count}} satır korundu",
         "keptOne": "Başka bir sohbetin üzerine yazdığı satır korundu",
         "owner": "Siz, Ayarlar üzerinden",
-        "cli": "OrcaVIP CLI üzerinden",
+        "cli": "Orca CLI üzerinden",
         "secret": "{{author}} · Gizli bilgi içerdiği için geri alınamaz",
         "tidied_one": "{{count}} satır düzenlendi",
         "tidied_other": "{{count}} satır düzenlendi",
@@ -5233,12 +5252,12 @@
         "undo": "Geri al"
       },
       "githubStatus": {
-        "notInstalled": "OrcaVIP kurulu değil",
+        "notInstalled": "Orca kurulu değil",
         "unlinked": "Bağlı değil"
       },
       "linearStatus": {
         "unlinked": "Bağlı değil",
-        "notInstalled": "OrcaVIP kurulu değil"
+        "notInstalled": "Orca kurulu değil"
       },
       "memoryAlreadySaved": "Bu bilgi zaten bellekte.",
       "memoryNoFact": "Önce birkaç kelime yazın."
@@ -5336,8 +5355,7 @@
     },
     "commitRunners": {
       "actionFailed": "Kaynak kontrolü işlemi gerçekleştirilemedi",
-      "commitFailed": "Commit'lenemedi",
-      "unconfirmed": "Doğrulanamadı. Tekrar commit yapmadan önce commit'leri kontrol edin."
+      "commitFailed": "Commit'lenemedi"
     },
     "conflictAbort": {
       "abortMerge": "Merge'i iptal et",
@@ -5501,7 +5519,6 @@
       "discardButton": "At",
       "discardConfirmMessage": "“{{path}}” dosyasındaki değişiklikler atılsın mı? Bu işlem geri alınamaz.",
       "discardTitle": "Değişikliği At",
-      "loadBranchesFailed": "Branch’ler yüklenemedi",
       "openPrMessage": "Tarayıcınızda açılsın mı?",
       "openPrWithWarning": "Tarayıcınızda açılsın mı?\n\n{{warning}}",
       "prCreatedTitle": "Pull Request Oluşturuldu",
@@ -5514,7 +5531,7 @@
     "prCreate": {
       "authRequired": "Bir {{reviewLabel}} oluşturmadan önce kimliğinizi doğrulayın.",
       "baseNotOnRemote": "Bir {{reviewLabel}} oluşturmadan önce temel branch'i push edin.",
-      "createdNotRefreshed": "{{titleLabel}} oluşturuldu ancak OrcaVIP tarafından henüz yenilenemedi.",
+      "createdNotRefreshed": "{{titleLabel}} oluşturuldu ancak Orca tarafından henüz yenilenemedi.",
       "defaultBranch": "Bir {{reviewLabel}} oluşturmadan önce bir özellik branch'ine geçin.",
       "detachedHead": "Bir {{reviewLabel}} oluşturmadan önce bir branch'i checkout edin.",
       "dirty": "Bir {{reviewLabel}} oluşturmadan önce değişiklikleri commit'leyin.",
@@ -5522,7 +5539,7 @@
       "existingNumber": "{{titleLabel}} #{{number}} zaten açık.",
       "existingReview": "Bu branch için zaten bir {{reviewLabel}} var.",
       "forkHeadUnsupported": "Bu fork'tan {{reviewLabel}} oluşturulması desteklenmiyor.",
-      "lookupUnconfirmed": "Bu branch için zaten bir {{reviewLabel}} olup olmadığı OrcaVIP tarafından doğrulanamadı. Birazdan yeniden deneyin.",
+      "lookupUnconfirmed": "Bu branch için zaten bir {{reviewLabel}} olup olmadığı Orca tarafından doğrulanamadı. Birazdan yeniden deneyin.",
       "needsSync": "Bir {{reviewLabel}} oluşturmadan önce bu branch'i senkronize edin.",
       "noUpstream": "Bir {{reviewLabel}} oluşturmadan önce commit'leri yayımlayın.",
       "notReady": "Bu branch henüz bir {{reviewLabel}} için hazır değil.",
@@ -5621,7 +5638,7 @@
       "antigravityInvalidEvents": "Antigravity geçersiz JSON olayları döndürdü.",
       "antigravityInvalidResult": "Antigravity geçersiz bir sonuç döndürdü.",
       "antigravityNoFinalResult": "Antigravity nihai bir sonuç döndürmedi.",
-      "kimiUnreadableOutput": "Kimi, OrcaVIP'nın okuyamadığı bir çıktı döndürdü. Yeniden deneyin.",
+      "kimiUnreadableOutput": "Kimi, Orca'nın okuyamadığı bir çıktı döndürdü. Yeniden deneyin.",
       "kimiSessionOccupied": "Bu oturum başka bir istemcide etkin olduğundan Kimi'de kullanılamadı. Oturumu orada durdurun veya o istemciden çıkın, ardından yeniden deneyin.",
       "kimiInterrupted": "Kimi, metin oluşturmayı tamamlamadan kesintiye uğradı. Yeniden deneyin.",
       "kimiFailed": "Kimi'de metin oluşturma tamamlanamadı. Yeniden denemeden önce hatayı kontrol etmek için çalıştırma sunucusunda Kimi'yi açın.",
@@ -5656,7 +5673,7 @@
       "agentBinaryNotFound": "PATH içinde {{binary}} bulunamadı. Yapay zekâ destekli commit mesajlarını kullanmak için {{label}} aracını yükleyin.",
       "timedOut": "Oluşturma işlemi {{seconds}} saniye sonra zaman aşımına uğradı.",
       "outputTooLarge": "{{label}} CLI komutu çok fazla çıktı üretti. Ajanın CLI yapılandırmasını kontrol edip yeniden deneyin.",
-      "windowsBatchUnsafeArguments": "{{label}}, çok satırlı istemi argüman olarak alamayan bir Windows toplu iş betiği üzerinden çalışır. Ayarlar bölümünde ajanın yürütülebilir dosyasını belirtin veya OrcaVIP'nın istemi stdin üzerinden göndermesi için {prompt} içermeyen özel bir komut kullanın.",
+      "windowsBatchUnsafeArguments": "{{label}}, çok satırlı istemi argüman olarak alamayan bir Windows toplu iş betiği üzerinden çalışır. Ayarlar bölümünde ajanın yürütülebilir dosyasını belirtin veya Orca'nın istemi stdin üzerinden göndermesi için {prompt} içermeyen özel bir komut kullanın.",
       "cliTerminated": "{{label}} CLI komutu tamamlanmadan sonlandırıldı.",
       "cliTerminatedWithDetail": "{{label}} CLI komutu tamamlanmadan sonlandırıldı: {{detail}}",
       "cliFailed": "{{label}} CLI komutu {{exitCode}} hata koduyla sonlandı.",
@@ -5715,7 +5732,7 @@
       "commitFailed": "Commit'lenemedi"
     },
     "conflictActions": {
-      "needsNewerHost": "Birleştirme çakışmalarını telefonunuzdan çözmek için bu çalışma alanının çalıştığı bilgisayarda OrcaVIP’yı güncelleyin.",
+      "needsNewerHost": "Birleştirme çakışmalarını telefonunuzdan çözmek için bu çalışma alanının çalıştığı bilgisayarda Orca’yı güncelleyin.",
       "markResolved": "Çözüldü olarak işaretle",
       "keepFile": "Dosyayı koru",
       "keepDeletion": "Silmeyi koru",
@@ -5734,7 +5751,7 @@
       "createFailed": "{{repo}} içinde worktree oluşturulamadı.",
       "loadReposRetry": "Repository'leri yükle",
       "setupChoiceTitle": "Kurulumu atlayarak yeniden denensin mi?",
-      "setupChoiceMessage": "OrcaVIP, {{repo}} içindeki son worktree'nin oluşturulduğunu doğrulayamadı. Yeniden denemek için kurulum seçiminizi belirtmeniz gerekiyor. Bu denemede worktree, repository'nin kurulum adımları çalıştırılmadan oluşturulacak.",
+      "setupChoiceMessage": "Orca, {{repo}} içindeki son worktree'nin oluşturulduğunu doğrulayamadı. Yeniden denemek için kurulum seçiminizi belirtmeniz gerekiyor. Bu denemede worktree, repository'nin kurulum adımları çalıştırılmadan oluşturulacak.",
       "setupChoiceSkip": "Kurulum olmadan yeniden dene",
       "checking": "{{repo}} için bir worktree zaten oluşturulmuş olabilir. Klasör kontrol ediliyor…"
     },
@@ -5824,9 +5841,9 @@
       "failedToLoadJobLog": "İş günlüğü yüklenemedi",
       "requestFailed": "İstek başarısız oldu",
       "unableToLoadPrDetails": "Pull request ayrıntıları yüklenemedi.",
-      "connectionChanged": "OrcaVIP sunucu bağlantısı değişti. Yeniden deneyin.",
-      "targetCheckTimedOut": "Yürütücü OrcaVIP sunucusu doğrulanırken zaman aşımına uğradı.",
-      "desktopUpdateRequired": "Bu öğeyi düzenlemek veya depo seçeneklerini yüklemek için OrcaVIP masaüstünü güncelleyin."
+      "connectionChanged": "Orca sunucu bağlantısı değişti. Yeniden deneyin.",
+      "targetCheckTimedOut": "Yürütücü Orca sunucusu doğrulanırken zaman aşımına uğradı.",
+      "desktopUpdateRequired": "Bu öğeyi düzenlemek veya depo seçeneklerini yüklemek için Orca masaüstünü güncelleyin."
     },
     "createReviewFailure": {
       "baseAndTitleRequired": "Temel branch ve başlık gereklidir.",
@@ -5910,7 +5927,7 @@
       "searchProjects": "Proje ara",
       "subtitle": "Görevler sayfası için bir proje görünümü seçin.",
       "title": "GitHub Projects",
-      "unsupportedLayout": "OrcaVIP bu GitHub Projects düzenini henüz desteklemiyor.",
+      "unsupportedLayout": "Orca bu GitHub Projects düzenini henüz desteklemiyor.",
       "view": "Proje Görünümü"
     },
     "githubViewControls": {
@@ -6093,7 +6110,7 @@
       "show": "Göster"
     },
     "projectDetailDrawer": {
-      "addRepositoryFromDesktop": "{{repository}} OrcaVIP'ya eklenmemiş. Bu repository'yi masaüstü uygulamasından ekleyin, ardından mobilde Görevler bölümünü yenileyin.",
+      "addRepositoryFromDesktop": "{{repository}} Orca'ya eklenmemiş. Bu repository'yi masaüstü uygulamasından ekleyin, ardından mobilde Görevler bölümünü yenileyin.",
       "clearType": "Türü temizle",
       "closeItem": "Öğeyi kapat",
       "copyGitHubLink": "GitHub bağlantısını kopyala",
@@ -6104,7 +6121,7 @@
       "issueType": "Sorun türü",
       "loadingIssueTypes": "Sorun türleri yükleniyor…",
       "mergePullRequest": "Pull request'i merge et",
-      "mergeRepositoryRequirement": "Merge için bu repository'nin OrcaVIP'da olması gerekir.",
+      "mergeRepositoryRequirement": "Merge için bu repository'nin Orca'da olması gerekir.",
       "noIssueTypes": "Bu repository için sorun türü yapılandırılmamış.",
       "noType": "Tür yok",
       "openInGitHub": "GitHub'da aç",
@@ -6112,11 +6129,11 @@
       "projectSubtitle": "GitHub Projesi · {{repository}}{{itemNumber}}",
       "pullRequest": "Pull request",
       "reopenItem": "Öğeyi yeniden aç",
-      "repositoryNotInOrca": "Repository OrcaVIP'da değil",
+      "repositoryNotInOrca": "Repository Orca'da değil",
       "status": "Durum",
       "type": "Tür",
       "workspaceCreationRequirement": "Çalışma alanları yalnızca GitHub sorunlarından ve pull request'lerinden oluşturulabilir.",
-      "notInOrca": "OrcaVIP'da değil",
+      "notInOrca": "Orca'da değil",
       "cloneTo": "{{host}} üzerine klonla",
       "chooseItsFolder": "Klasörünü seç…"
     },
@@ -6399,8 +6416,8 @@
       "storageHint": "Belirtecin bu ana bilgisayarda saklanır, işletim sistemi destekliyorsa şifrelenir.",
       "createToken": "API belirteci oluştur",
       "failed": "Bağlantı başarısız",
-      "serverNeedsUpdate": "Bu sunucunun önce OrcaVIP güncellemesi alması gerekiyor. Bunun yerine Jira’yı OrcaVIP masaüstünden bağla.",
-      "updateHost": "Mobilde Jira’ya göz atmak için bu ana makinede OrcaVIP’yı güncelleyin."
+      "serverNeedsUpdate": "Bu sunucunun önce Orca güncellemesi alması gerekiyor. Bunun yerine Jira’yı Orca masaüstünden bağla.",
+      "updateHost": "Mobilde Jira’ya göz atmak için bu ana makinede Orca’yı güncelleyin."
     },
     "github": {
       "needsNewerOrca": "GitHub öğelerini düzenlemek için daha yeni bir sürüm gerekiyor.",
@@ -6421,7 +6438,6 @@
     "listErrors": {
       "connectJiraFailed": "Jira’ya bağlanılamadı",
       "connectLinearFailed": "Linear’a bağlanılamadı",
-      "createIssueUnconfirmed": "Doğrulanamadı. Tekrar oluşturmadan önce sorunları kontrol edin.",
       "createLinearIssueFailed": "Linear sorunu oluşturulamadı",
       "createProviderIssueFailed": "{{provider}} sorunu oluşturulamadı",
       "createTaskFailed": "Görev oluşturulamadı",
@@ -6435,7 +6451,7 @@
     },
     "projectBoard": {
       "addProjectFailed": "Proje eklenemedi.",
-      "addRepoBeforeCreateWorkspace": "Çalışma alanı oluşturmadan önce proje öğesinin deposunu OrcaVIP’ya ekleyin.",
+      "addRepoBeforeCreateWorkspace": "Çalışma alanı oluşturmadan önce proje öğesinin deposunu Orca’ya ekleyin.",
       "commentNotDeletableOnMobile": "Bu proje yorumu mobilden silinemez.",
       "commentNotEditableOnMobile": "Bu proje yorumu mobilden düzenlenemez.",
       "deleteCommentFailed": "Yorum silinemedi",
@@ -6576,11 +6592,11 @@
       "renderProcessGone": "Çalışma alanı yanıt vermeyi durdurdu.",
       "statusUnreadable": "Bu sunucunun durumu okunamadı. Geri dönüp yeniden açın.",
       "tryAgain": "Tekrar dene",
-      "isolationUnavailableAndroid": "OrcaVIP için Android System WebView veya Chrome 99 ya da daha yeni bir sürüm gerekir. Play Store’dan güncelleyin veya Geliştirici seçenekleri > WebView uygulaması bölümünden daha yeni bir sürüm seçin.",
+      "isolationUnavailableAndroid": "Orca için Android System WebView veya Chrome 99 ya da daha yeni bir sürüm gerekir. Play Store’dan güncelleyin veya Geliştirici seçenekleri > WebView uygulaması bölümünden daha yeni bir sürüm seçin.",
       "webViewInUse": "Bu cihazda {{name}} {{version}} var.",
       "downloadingLatestApp": "Uygulamanın son sürümü indiriliyor",
       "downloadProgressFromHost": "{{host}} sunucusundan · {{progress}}",
-      "sameBuildFailed": "Bilgisayarınız hâlâ aynı uygulama derlemesini sunuyor. Bilgisayarınızda OrcaVIP’yı güncelleyin veya tanılamayı kontrol edin.",
+      "sameBuildFailed": "Bilgisayarınız hâlâ aynı uygulama derlemesini sunuyor. Bilgisayarınızda Orca’yı güncelleyin veya tanılamayı kontrol edin.",
       "generationUnreadableDetail": "Önbellekteki uygulama dosyaları okunamadı.",
       "pageFaultDetail": "Uygulama açılırken bir hatayla karşılaştı.",
       "documentLoadTimeoutDetail": "Uygulamanın yüklenmesi çok uzun sürdü.",
@@ -6589,9 +6605,9 @@
       "diagnostics": "Tanılama"
     },
     "pageRouteUnavailable": {
-      "updateTitle": "OrcaVIP’yı güncelleyin",
-      "updateMessage": "Bu ekran için telefonunuzda veya {{host}} üzerinde daha yeni bir OrcaVIP sürümü gerekiyor.",
-      "updateMessageNoHost": "Bu ekran için daha yeni bir OrcaVIP sürümü gerekiyor.",
+      "updateTitle": "Orca’yı güncelleyin",
+      "updateMessage": "Bu ekran için telefonunuzda veya {{host}} üzerinde daha yeni bir Orca sürümü gerekiyor.",
+      "updateMessageNoHost": "Bu ekran için daha yeni bir Orca sürümü gerekiyor.",
       "serverTitle": "Bu sunucuya ulaşılamıyor",
       "serverMessage": "Telefonunuz bu çalışma alanının sunucusuna {{host}} üzerinden ulaşamıyor.",
       "updateFeature": "Bu ekran daha yeni bir sürüm gerektirir."
@@ -6600,12 +6616,12 @@
       "megabytes": "{{received}} / {{total}} MB"
     },
     "iosTooOld": {
-      "update": "OrcaVIP için iOS {{version}} veya daha yeni bir sürüm gerekir. Ayarlar > Genel > Yazılım Güncelleme bölümünden güncelleyin.",
-      "cannotUpdate": "OrcaVIP için iOS {{version}} veya daha yeni bir sürüm gerekir ancak bu cihaz bunu yükleyemez.",
-      "noUpdateOffered": "Güncelleme sunulmuyorsa OrcaVIP bu cihazda çalışamaz."
+      "update": "Orca için iOS {{version}} veya daha yeni bir sürüm gerekir. Ayarlar > Genel > Yazılım Güncelleme bölümünden güncelleyin.",
+      "cannotUpdate": "Orca için iOS {{version}} veya daha yeni bir sürüm gerekir ancak bu cihaz bunu yükleyemez.",
+      "noUpdateOffered": "Güncelleme sunulmuyorsa Orca bu cihazda çalışamaz."
     },
     "shellTooOld": {
-      "title": "Bu çalışma alanını açmak için OrcaVIP’yı güncelleyin",
+      "title": "Bu çalışma alanını açmak için Orca’yı güncelleyin",
       "body": "Uygulamanın bu sürümü indirdiği çalışma alanını açamıyor."
     }
   },
@@ -6630,9 +6646,9 @@
     "desktopWslHostNotice": {
       "yourComputer": "bilgisayarınız",
       "distroHost": "WSL dağıtımı {{distro}}",
-      "stopped": "Dağıtım durdurulduğu için {{host}} üzerindeki projeler kullanılamıyor. Dağıtımı başlatmak için {{computer}} üzerinde OrcaVIP’yı açın.",
-      "updateNeeded": "OrcaVIP sunucusunun güncellenmesi gerektiği için {{host}} üzerindeki projeler kullanılamıyor. Sunucuyu güncellemek için {{computer}} üzerinde OrcaVIP’yı açın.",
-      "notConnected": "{{computer}} bu ana makineye bağlı olmadığı için {{host}} üzerindeki projeler kullanılamıyor. Bağlanmak için {{computer}} üzerinde OrcaVIP’yı açın."
+      "stopped": "Dağıtım durdurulduğu için {{host}} üzerindeki projeler kullanılamıyor. Dağıtımı başlatmak için {{computer}} üzerinde Orca’yı açın.",
+      "updateNeeded": "Orca sunucusunun güncellenmesi gerektiği için {{host}} üzerindeki projeler kullanılamıyor. Sunucuyu güncellemek için {{computer}} üzerinde Orca’yı açın.",
+      "notConnected": "{{computer}} bu ana makineye bağlı olmadığı için {{host}} üzerindeki projeler kullanılamıyor. Bağlanmak için {{computer}} üzerinde Orca’yı açın."
     },
     "agentRowDisplay": {
       "blocked": "Engellendi",
@@ -6656,12 +6672,12 @@
       "permission": "Dikkat gerekiyor"
     },
     "hostWorkspaceListStates": {
-      "checkHost": "Bilgisayarınızın uyanık ve OrcaVIP'nın çalışır durumda olduğunu kontrol edin",
+      "checkHost": "Bilgisayarınızın uyanık ve Orca'nın çalışır durumda olduğunu kontrol edin",
       "empty": "Çalışma alanı yok",
       "tapPlusToStart": "Başlatmak için + simgesine dokunun",
       "loadFailed": "Bu sunucudan çalışma alanları yüklenemedi",
       "pairingRefused": "Eşleştirme reddedildi",
-      "pairAgain": "Bilgisayarınızdaki OrcaVIP'dan yeniden eşleştirin.",
+      "pairAgain": "Bilgisayarınızdaki Orca'dan yeniden eşleştirin.",
       "clearFilters": "Filtreleri temizle",
       "noFilterMatches": "Filtrelerle eşleşen çalışma alanı yok",
       "reopen": "Güncellemek için yeniden açın",
@@ -6695,8 +6711,8 @@
       "ctrlC": "Ctrl+C"
     },
     "bridge": {
-      "envelopeUngranted": "bu uygulama sürümü ek istek alanları gönderemez; OrcaVIP uygulamasını güncelleyin",
-      "requestOversized": "Bu işlem OrcaVIP’ya ulaşmak için tek seferde fazla veri gönderiyor. Daha az dosyayla deneyin."
+      "envelopeUngranted": "bu uygulama sürümü ek istek alanları gönderemez; Orca uygulamasını güncelleyin",
+      "requestOversized": "Bu işlem Orca’ya ulaşmak için tek seferde fazla veri gönderiyor. Daha az dosyayla deneyin."
     }
   },
   "automations": {
@@ -6783,7 +6799,7 @@
       "invalidDestination": "Bu yetkili sunucuda o ana makine artık kullanılamıyor. Bir ana makine seçip tekrar deneyin.",
       "agentDiscoveryUnavailable": "Bu proje ana makinesinde aracı keşfi kullanılamıyor. Kaydedilen aracı seçimleri korunur.",
       "agentVerificationUnavailable": "Bu ana makine projenin aracılarını doğrulayamıyor. Ana makineyi güncelleyip tekrar deneyin.",
-      "hostUnavailable": "Bu ana makinede otomasyonlar kullanılamıyor. Ana makinedeki OrcaVIP’yı güncelleyip yeniden bağlanın.",
+      "hostUnavailable": "Bu ana makinede otomasyonlar kullanılamıyor. Ana makinedeki Orca’yı güncelleyip yeniden bağlanın.",
       "hostUnreachable": "Bu ana makineye ulaşılamadı. Yeniden bağlanıp mevcut durumunu kontrol etmek için yenileyin.",
       "actionFailed": "Bu işlem ana makinede tamamlanamadı. Yenileyip tekrar deneyin.",
       "dispatched": "Gönderildi",
@@ -6863,19 +6879,19 @@
       "workspaceHostAmbiguous": "Çalışma alanı birden fazla ana bilgisayara yayıldığından tek bir sahibi yok."
     },
     "runFailures": {
-      "noDispatchHost": "Otomasyonu başlatmak için kullanılabilir bir OrcaVIP penceresi yoktu.",
-      "unevaluableSchedule": "OrcaVIP bu otomasyonu değerlendiremedi ve bu çalıştırmayı atladı.",
+      "noDispatchHost": "Otomasyonu başlatmak için kullanılabilir bir Orca penceresi yoktu.",
+      "unevaluableSchedule": "Orca bu otomasyonu değerlendiremedi ve bu çalıştırmayı atladı.",
       "noRunnableHost": "Bu otomasyonun çalışacağı bir sunucu yok.",
-      "wslMoveInProgress": "Bu otomasyonun projesi WSL ana makinesine taşınıyor. Bu nedenle OrcaVIP bu çalıştırmayı atladı. Taşıma tamamlandığında çalıştırmalar devam edecek.",
-      "wslMoveOwnedByHost": "Bu otomasyonun projesi artık WSL ana makinesinde çalışıyor ve bu otomasyon da orada ana makine tarafından çalıştırılıyor. OrcaVIP artık bu yerel kopyayı çalıştırmıyor.",
+      "wslMoveInProgress": "Bu otomasyonun projesi WSL ana makinesine taşınıyor. Bu nedenle Orca bu çalıştırmayı atladı. Taşıma tamamlandığında çalıştırmalar devam edecek.",
+      "wslMoveOwnedByHost": "Bu otomasyonun projesi artık WSL ana makinesinde çalışıyor ve bu otomasyon da orada ana makine tarafından çalıştırılıyor. Orca artık bu yerel kopyayı çalıştırmıyor.",
       "managedHostServer": "{{host}} üzerine taşınması gerekiyor",
-      "missedGraceWindow": "OrcaVIP'nın bir sonraki kontrolünde bu çalıştırma, kaçırılan çalıştırmalar için tanınan tolerans süresini aşmıştı.",
+      "missedGraceWindow": "Orca'nın bir sonraki kontrolünde bu çalıştırma, kaçırılan çalıştırmalar için tanınan tolerans süresini aşmıştı.",
       "targetMissing": "Otomasyon sunucusu artık kayıtlı olmadığından bu otomasyonun çalışacağı bir yer yok.",
       "targetReplaced": "Otomasyon sunucusu kaldırılıp yeniden kaydedildiği için bu otomasyonun çalıştırılmadan önce yeniden ilişkilendirilmesi gerekiyor.",
-      "workspaceHostAmbiguous": "Otomasyonun çalışma alanı birden fazla sunucuya yayıldığı için OrcaVIP hangi sunucuda çalıştırılacağını belirleyemiyor.",
-      "legacyTwinHosts": "Bu otomasyon, OrcaVIP hangi sunucuda çalıştığını izlemeye başlamadan önce kaydedilmiş ve projesi birden fazla sunucuda bulunuyor. Otomasyonu açın ve çalışması gereken sunucuyu seçin.",
+      "workspaceHostAmbiguous": "Otomasyonun çalışma alanı birden fazla sunucuya yayıldığı için Orca hangi sunucuda çalıştırılacağını belirleyemiyor.",
+      "legacyTwinHosts": "Bu otomasyon, Orca hangi sunucuda çalıştığını izlemeye başlamadan önce kaydedilmiş ve projesi birden fazla sunucuda bulunuyor. Otomasyonu açın ve çalışması gereken sunucuyu seçin.",
       "targetUnavailable": "Otomasyonun çalıştırma hedefi artık kullanılamıyor.",
-      "remoteSchedulingUnavailable": "Bu OrcaVIP istemcisinden uzak sunucu otomasyonlarını zamanlama henüz kullanılamıyor. Bu otomasyonu uzak sunucuda çalıştırın veya kalıcı uzak zamanlama kullanıma sunulduğunda OrcaVIP'yı güncelleyin.",
+      "remoteSchedulingUnavailable": "Bu Orca istemcisinden uzak sunucu otomasyonlarını zamanlama henüz kullanılamıyor. Bu otomasyonu uzak sunucuda çalıştırın veya kalıcı uzak zamanlama kullanıma sunulduğunda Orca'yı güncelleyin.",
       "projectSetupMissing": "Proje artık seçili otomasyon sunucusunda kurulu değil.",
       "targetSetupMismatch": "Otomasyonun çalıştırma hedefi artık projenin seçili sunucu kurulumuyla eşleşmiyor.",
       "repoUnavailable": "Seçili otomasyon sunucusunun repository'si artık kullanılamıyor.",
@@ -6887,7 +6903,7 @@
       "agentNeverStarted": "İstem gönderildikten sonra otomasyon ajanı hiç başlatılmadı.",
       "agentNoCompletion": "Otomasyon ajanı tamamlanma bildirimi göndermedi.",
       "agentInterrupted": "Ajan bu çalıştırmayı tamamlayamadan kesintiye uğradı.",
-      "watchTimedOut": "OrcaVIP, 6 saat boyunca tamamlanma sinyali gelmeyince bu çalıştırmayı izlemeyi durdurdu.",
+      "watchTimedOut": "Orca, 6 saat boyunca tamamlanma sinyali gelmeyince bu çalıştırmayı izlemeyi durdurdu.",
       "projectSetupState": {
         "notSetUp": "Proje seçili otomasyon sunucusunda kurulu değil.",
         "settingUp": "Proje seçili otomasyon sunucusunda hâlâ kuruluyor.",
@@ -6895,20 +6911,20 @@
         "unsupported": "Seçili otomasyon sunucusu bu projeyi desteklemiyor."
       },
       "wslDistroStopped": "WSL dağıtımı {{distro}} durdurulmuş, bu yüzden bu zamanlanmış çalıştırma onu başlatmadı. Dağıtımı başlatın veya Şimdi çalıştır'ı kullanın; dağıtım çalıştığı sürece sonraki çalıştırmalar devam eder.",
-      "wslBridgeOffline": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya OrcaVIP'dan kaldırın.",
-      "wslBridgeOfflineDrive": "{{distro}} üzerinden açılan Windows sürücüsü projeleri çevrimdışı. Bunları Windows sürücü yolundan açın veya OrcaVIP'dan kaldırın.",
-      "botsOff": "Botlar Ayarlar’da kapalı olduğu için OrcaVIP bu çalıştırmayı atladı.",
-      "botsOffByTeam": "Botlar ekibiniz tarafından kapatıldığı için OrcaVIP bu çalıştırmayı atladı.",
+      "wslBridgeOffline": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Orca'dan kaldırın.",
+      "wslBridgeOfflineDrive": "{{distro}} üzerinden açılan Windows sürücüsü projeleri çevrimdışı. Bunları Windows sürücü yolundan açın veya Orca'dan kaldırın.",
+      "botsOff": "Botlar Ayarlar’da kapalı olduğu için Orca bu çalıştırmayı atladı.",
+      "botsOffByTeam": "Botlar ekibiniz tarafından kapatıldığı için Orca bu çalıştırmayı atladı.",
       "botMissing": "Bu otomasyonun adına çalıştığı bot artık yok.",
       "botFolderMissing": "Botun klasörü artık kullanılamıyor.",
-      "botPaused": "{{bot}} duraklatıldığı için OrcaVIP bu çalıştırmayı atladı.",
-      "earlierRunQueued": "Önceki zamanlanmış bir çalıştırma hâlâ başlamayı beklediğinden OrcaVIP bunu atladı.",
+      "botPaused": "{{bot}} duraklatıldığı için Orca bu çalıştırmayı atladı.",
+      "earlierRunQueued": "Önceki zamanlanmış bir çalıştırma hâlâ başlamayı beklediğinden Orca bunu atladı.",
       "sessionBusy": "Oturum meşgul",
       "precheckDidNotExit": "Ön kontrol {{seconds}} sn içinde bitmedi.",
       "newWorkspaceDidNotStart": "Yeni çalışma alanı ve ajanı {{seconds}} sn içinde başlamadı.",
       "chatDidNotTakeRun": "Ajanın sohbeti bu çalıştırmayı {{seconds}} sn içinde almadı.",
       "terminalDidNotStart": "Ajanın terminali {{seconds}} sn içinde başlamadı.",
-      "runCancelled": "OrcaVIP bitişini görmeden önce iptal edildi.",
+      "runCancelled": "Orca bitişini görmeden önce iptal edildi.",
       "agentDidNotReceiveQueuedPrompt": "{{agent}} kuyruğa alınan bu istemi almadı. Tekrar çalıştırmadan önce sohbeti açın.",
       "agentCouldNotConfirmPromptOpenChatRunningItAgain": "{{agent}} bu çalıştırmanın istemini doğrulayamadı. Tekrar çalıştırmadan önce sohbeti açın.",
       "agentCouldNotConfirmPromptOpenChat": "{{agent}} bu çalıştırmanın istemini doğrulayamadı. Tekrar çalıştırmadan önce sohbeti açın.",
@@ -6916,10 +6932,10 @@
       "agentInterruptedOpenChat": "{{agent}} kesintiye uğradı. Sohbeti açın veya otomasyonu yeniden çalıştırın.",
       "agentDidNotComplete": "{{agent}} bu çalıştırmayı tamamlamadı. Sohbeti açıp tekrar deneyin.",
       "agentDidNotStartSlept": "{{agent}} başlamadı (bilgisayar uyku moduna geçmiş veya başlatma zaman aşımına uğramış olabilir), bu nedenle bu çalıştırmanın istemini hiç almadı. Otomasyonu yeniden çalıştırın.",
-      "agentResultNotRecorded": "Bu çalıştırmanın sonucu kaydedilmeden önce OrcaVIP yeniden başlatıldı. Nasıl sonlandığını görmek için {{agent}} sohbetini açın.",
+      "agentResultNotRecorded": "Bu çalıştırmanın sonucu kaydedilmeden önce Orca yeniden başlatıldı. Nasıl sonlandığını görmek için {{agent}} sohbetini açın.",
       "agentCommandMissing": "Otomasyon ajanı başlamadı; bu ana makine komutunu çalıştıramadı ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} 6 saat içinde bir sonuç bildirmedi. Tekrar çalıştırmadan önce sohbeti açın.",
-      "agentUnconfirmedAfterRestart": "{{agent}} OrcaVIP yeniden başlatıldıktan sonra bu çalıştırmayı doğrulayamadı. Tekrar çalıştırmadan önce çalışma alanını açın.",
+      "agentUnconfirmedAfterRestart": "{{agent}} Orca yeniden başlatıldıktan sonra bu çalıştırmayı doğrulayamadı. Tekrar çalıştırmadan önce çalışma alanını açın.",
       "agentStoppedReporting": "{{agent}} bu çalıştırmanın sonucunu bildirmeyi durdurdu. Tekrar çalıştırmadan önce sohbeti açın.",
       "blocked": {
         "trustWorkspace": "Ajan bu klasöre güvendiğinizi onaylamanızı bekliyor.",
@@ -7089,7 +7105,7 @@
             "cursor": {
               "expired": {
                 "label": "Oturum açma süresi doldu",
-                "message": "OrcaVIP'nın çalıştığı bilgisayarda bir terminalde cursor-agent login komutunu çalıştırın, ardından kullanım bilgilerini yeniden yüklemeyi deneyin."
+                "message": "Orca'nın çalıştığı bilgisayarda bir terminalde cursor-agent login komutunu çalıştırın, ardından kullanım bilgilerini yeniden yüklemeyi deneyin."
               }
             },
             "usage": {
@@ -7100,8 +7116,8 @@
             "7ad719c4bf": "Sınırlı",
             "e740f92596": "Yenileme başarısız oldu",
             "2c35eca8d4": "Kullanım alınamadı",
-            "d1b7f509ac": "OrcaVIP'yı çalıştıran bilgisayarda bir terminalde grok komutunu çalıştırın ve başlamasını bekleyin. İstenirse oturum açmayı tamamlayın, ardından kullanım bilgilerini almayı yeniden deneyin. Sohbet mesajı göndermenize gerek yok.",
-            "a37e8c15d4": "OrcaVIP'yı çalıştıran bilgisayarda bir terminalde kimi'yi çalıştırın, başlamasını bekleyin, ardından kullanımı tekrar deneyin.",
+            "d1b7f509ac": "Orca'yı çalıştıran bilgisayarda bir terminalde grok komutunu çalıştırın ve başlamasını bekleyin. İstenirse oturum açmayı tamamlayın, ardından kullanım bilgilerini almayı yeniden deneyin. Sohbet mesajı göndermenize gerek yok.",
+            "a37e8c15d4": "Orca'yı çalıştıran bilgisayarda bir terminalde kimi'yi çalıştırın, başlamasını bekleyin, ardından kullanımı tekrar deneyin.",
             "3d3c9c0c1f": "Claude kullanımı, canlı Claude terminali kimlik bilgilerini döndürdükten sonra yenilenecek.",
             "42fdd4da1d": "Claude oturumu yenileniyor. Ajan oturumları hâlâ açık olabilir.",
             "c06c1d215d": "Ağ isteği başarısız olduğu için Claude kullanımı yenilenemedi.",
@@ -7116,7 +7132,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "Yenilemek için Vibe’ı çalıştırın",
-                "message": "OrcaVIP’nın çalıştığı bilgisayarda bir terminal açıp vibe komutunu çalıştırın. Başlamasını bekleyip kullanımı tekrar sorgulayın."
+                "message": "Orca’nın çalıştığı bilgisayarda bir terminal açıp vibe komutunu çalıştırın. Başlamasını bekleyip kullanımı tekrar sorgulayın."
               }
             }
           },
@@ -7151,7 +7167,7 @@
           "kimiCredentialsMissingToken": "Kimi kimlik bilgileri dosyasında erişim belirteci yok",
           "kimiQuotaWindowsMissing": "Kimi kullanım yanıtında kota dönemleri belirtilmedi",
           "wslKimiHomeUnavailable": "{{distro}} dağıtımında Kimi ana dizinine erişilemiyor",
-          "kimiSessionExpiredLocal": "Kimi oturumunun süresi doldu. kimi komutunu OrcaVIP’nın çalıştığı bilgisayarda çalıştırın, ardından kullanım bilgilerini yeniden almayı deneyin.",
+          "kimiSessionExpiredLocal": "Kimi oturumunun süresi doldu. kimi komutunu Orca’nın çalıştığı bilgisayarda çalıştırın, ardından kullanım bilgilerini yeniden almayı deneyin.",
           "kimiSessionExpiredWsl": "Kimi oturumunun süresi doldu. kimi komutunu WSL ({{distro}}) içinde çalıştırın, ardından kullanım bilgilerini yeniden almayı deneyin.",
           "kimiSessionExpiredWslDefault": "Kimi oturumunun süresi doldu. kimi komutunu varsayılan WSL dağıtımında çalıştırın, ardından kullanım bilgilerini yeniden almayı deneyin.",
           "kimiUsageUnauthorizedHttp": "Kimi kullanım isteği için yetki yok (HTTP {{status}})",
@@ -7159,7 +7175,7 @@
           "grokNotSignedIn": "Grok’ta oturum açılmamış. grok login komutunu çalıştırın.",
           "grokAuthInvalid": "Grok kimlik doğrulama dosyası geçersiz",
           "grokAuthUnreadable": "Grok kimlik doğrulama dosyası okunamadı",
-          "grokSignInExpired": "Grok oturumunun süresi doldu. OrcaVIP’nın çalıştığı bilgisayarda grok komutunu çalıştırın ve istenirse oturum açın. Sohbet mesajı göndermeniz gerekmez.",
+          "grokSignInExpired": "Grok oturumunun süresi doldu. Orca’nın çalıştığı bilgisayarda grok komutunu çalıştırın ve istenirse oturum açın. Sohbet mesajı göndermeniz gerekmez.",
           "grokBillingConfigMissing": "Grok faturalandırma yanıtında yapılandırma bilgisi yok",
           "grokBillingUsageMissing": "Grok faturalandırma yanıtında kredi kullanımı bilgisi yok",
           "grokUsageUnauthorizedHttp": "Grok kullanım isteği için yetki yok (HTTP {{status}})",
@@ -7239,7 +7255,7 @@
           "antigravityRateLimited": "Antigravity kullanımı şu anda kullanılamıyor. Antigravity API’si bu hesap için hız sınırı uyguluyor.",
           "antigravityNotEntitled": "Antigravity kullanımı kullanılamıyor. Bu hesap oturum açmış ancak Antigravity kotasına hak sahibi değil.",
           "antigravityServerError": "Antigravity kullanımı şu anda kullanılamıyor. Antigravity API’si sunucu hatası döndürdü.",
-          "antigravityUsageCommandUnsupported": "Antigravity kullanımı kullanılamıyor. Antigravity CLI’nin bu sürümü `/usage` komutunu bir komut yerine istem olarak yanıtlıyor; bu yüzden OrcaVIP kota harcamamak için sormayı durdurdu. `agy` aracını güncelleyip OrcaVIP’yı yeniden başlatın.",
+          "antigravityUsageCommandUnsupported": "Antigravity kullanımı kullanılamıyor. Antigravity CLI’nin bu sürümü `/usage` komutunu bir komut yerine istem olarak yanıtlıyor; bu yüzden Orca kota harcamamak için sormayı durdurdu. `agy` aracını güncelleyip Orca’yı yeniden başlatın.",
           "antigravityCliStartFailed": "Antigravity kullanımı kullanılamıyor. Antigravity CLI başlatılamadı: {{error}}.",
           "antigravityUnsupportedSystemProxy": "Antigravity kullanımı kullanılamıyor. İşletim sistemi proxy’si `agy` tarafından desteklenmeyen bir protokol (SOCKS4/QUIC) kullanıyor. Ayarlar → Gelişmiş → Ağ altında bir HTTP, HTTPS veya SOCKS5 proxy yapılandırın.",
           "antigravityConflictingSystemProxy": "Antigravity kullanımı kullanılamıyor. İşletim sistemi PAC proxy’si Antigravity’nin kota ve OAuth uç noktalarını farklı proxy’ler üzerinden yönlendiriyor ve `agy` bunları aynı anda temsil edemiyor. Ayarlar → Gelişmiş → Ağ altında tek bir proxy yapılandırın.",
@@ -7250,7 +7266,6 @@
           "antigravityNoQuotaReported": "Antigravity kullanımı kullanılamıyor. Antigravity CLI herhangi bir kota bildirmedi.",
           "antigravityNoQuotaReportedExit": "Antigravity kullanımı kullanılamıyor. Antigravity CLI herhangi bir kota bildirmedi (çıkış {{code}}).",
           "antigravitySignedOut": "Antigravity kullanımı kullanılamıyor. Bu hesabın kotasını bildirmek için `agy` ile oturum açın.",
-          "antigravityAccountUnconfirmed": "Antigravity kullanımı kullanılamıyor. OrcaVIP, kullanımın hangi hesaba ait olduğunu doğrulayamadı. Yeniden denemek için kullanımı yenileyin.",
           "antigravityRefreshCancelled": "Antigravity kullanım yenilemesi iptal edildi.",
           "antigravityCliTooOld": "Antigravity kullanımı için agy {{minVersion}} veya daha yeni bir sürüm gerekir (bulunan: {{detectedVersion}}). Kotayı durum çubuğunda görmek için agy CLI'ı güncelleyin.",
           "antigravityCliVersionUnreadable": "agy CLI sürümü okunamadığı için Antigravity kullanımı gösterilemiyor. agy'yi {{minVersion}} veya daha yeni bir sürüme güncelleyin.",
@@ -7278,7 +7293,7 @@
       "reorder": "Yeniden sırala…"
     },
     "list": {
-      "updateOrcaOn": "{{host}} üzerindeki OrcaVIP'yı güncelle",
+      "updateOrcaOn": "{{host}} üzerindeki Orca'yı güncelle",
       "cantReach": "{{host}} yanıt vermiyor. Yeniden bağlandığında botları görünür.",
       "waitingFor": "{{host}} bekleniyor…",
       "notConnected": "{{host}} bağlı değil. Bilgisayarınızda kontrol edin.",
@@ -7290,7 +7305,7 @@
       "offline": "Çevrimdışı",
       "offEnd": "{{host}} üzerinde botlar kapalı.",
       "readFailed": "{{host}} üzerindeki Bots yüklenemedi. Yeniden denemek için aşağı çekin.",
-      "updateToSee": "Botlarını görmek için {{host}} üzerinde OrcaVIP’yı güncelleyin.",
+      "updateToSee": "Botlarını görmek için {{host}} üzerinde Orca’yı güncelleyin.",
       "showMore": "{{count}} tane daha göster",
       "showMoreBots_one": "{{count}} bot daha göster",
       "showMoreBots_other": "{{count}} bot daha göster",
@@ -7401,8 +7416,8 @@
     },
     "accessDecide": {
       "expired": "Bu istek zaten yanıtlanmış veya süresi dolmuş.",
-      "grantedNotAdded": "Erişim verildi ancak {{person}} henüz listede görünmüyor. OrcaVIP bu kişiyi ekleyecek.",
-      "signedOut": "İstekleri yanıtlamak için bilgisayarınızda OrcaVIP oturumu açın.",
+      "grantedNotAdded": "Erişim verildi ancak {{person}} henüz listede görünmüyor. Orca bu kişiyi ekleyecek.",
+      "signedOut": "İstekleri yanıtlamak için bilgisayarınızda Orca oturumu açın.",
       "whatTheyCanDoMany": "Yapabilecekleri işlemler"
     },
     "tabs": {
@@ -7447,10 +7462,10 @@
     },
     "host": {
       "errors": {
-        "signedOut": "{{service}} bağlantısını kurmak için {{host}} üzerinde OrcaVIP Cloud oturumu açın.",
-        "accountChanged": "{{host}} üzerindeki OrcaVIP oturumu değişti. Baştan başlayın.",
-        "notRouted": "{{service}} sayfasının {{host}} üzerindeki OrcaVIP tarayıcısında açılması gerekiyor. {{host}} bağlantısını yeniden kurup baştan başlayın.",
-        "updateMobile": "Bu telefondan {{service}} bağlantısı kurmak için OrcaVIP Mobile'ı güncelleyin."
+        "signedOut": "{{service}} bağlantısını kurmak için {{host}} üzerinde Orca Cloud oturumu açın.",
+        "accountChanged": "{{host}} üzerindeki Orca oturumu değişti. Baştan başlayın.",
+        "notRouted": "{{service}} sayfasının {{host}} üzerindeki Orca tarayıcısında açılması gerekiyor. {{host}} bağlantısını yeniden kurup baştan başlayın.",
+        "updateMobile": "Bu telefondan {{service}} bağlantısı kurmak için Orca Mobile'ı güncelleyin."
       }
     },
     "slack": {
@@ -7461,11 +7476,11 @@
         "slackUnavailable": "Slack yanıt vermedi. Yeniden deneyin.",
         "slackRefused": "Slack uygulamanın kurulmasına izin vermedi.",
         "slackRefusedReason": "Slack uygulamanın kurulmasına izin vermedi: {{reason}}",
-        "unknownBot": "Bu bot henüz OrcaVIP Cloud’da görünmüyor. Bir dakika sonra yeniden deneyin.",
+        "unknownBot": "Bu bot henüz Orca Cloud’da görünmüyor. Bir dakika sonra yeniden deneyin.",
         "wrongWorkspace": "Bu botun Slack uygulaması başka bir çalışma alanında. Önce uygulamayı Slack’ten kaldırın.",
         "notInstalled": "Önce bu botu Slack’e ekleyin.",
-        "unreachable": "OrcaVIP Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "orcaLimit": "OrcaVIP şu anda bu Slack çalışma alanına daha fazla bot ekleyemiyor. Yine de yalnızca bu botu bağlayabilirsiniz."
+        "unreachable": "Orca Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+        "orcaLimit": "Orca şu anda bu Slack çalışma alanına daha fazla bot ekleyemiyor. Yine de yalnızca bu botu bağlayabilirsiniz."
       },
       "setup": {
         "checking": "Slack denetleniyor…",
@@ -7484,7 +7499,7 @@
         "approve": "Slack’te onayla",
         "waiting": "Slack bekleniyor…",
         "newLink": "Yeni bağlantı al",
-        "uncertain": "Slack, {{name}} adlı bir uygulama oluşturmuş olabilir ancak OrcaVIP bu uygulamayı kullanamıyor. Uygulama Slack’in uygulama ayarlarında görünüyorsa silip kurulumu yeniden başlatın.",
+        "uncertain": "Slack, {{name}} adlı bir uygulama oluşturmuş olabilir ancak Orca bu uygulamayı kullanamıyor. Uygulama Slack’in uygulama ayarlarında görünüyorsa silip kurulumu yeniden başlatın.",
         "uncertainChecked": "Slack’i kontrol ettim: Böyle bir uygulama yok veya uygulamayı sildim",
         "again": "Yeniden kur",
         "tryIt": "Herhangi bir kanalda veya doğrudan mesajda deneyin",
@@ -7514,10 +7529,10 @@
       "postAs": {
         "title": "Şu adla yayımla",
         "changeOn": "{{host}} üzerinde değiştir",
-        "orcaUser": "OrcaVIP kullanıcısı",
-        "viaOrca": "{{name}} (OrcaVIP aracılığıyla)",
+        "orcaUser": "Orca kullanıcısı",
+        "viaOrca": "{{name}} (Orca aracılığıyla)",
         "sample": "Ardından yayına alın",
-        "linePlain": "OrcaVIP’dan bir Slack ileti dizisini yanıtladığınızda {{name}} olarak paylaşılır.",
+        "linePlain": "Orca’dan bir Slack ileti dizisini yanıtladığınızda {{name}} olarak paylaşılır.",
         "approve": "Slack’te onayla",
         "waitingOn": "{{name}} kimliğine geçmek için {{installer}} kişisinin Slack’te onay vermesi gerekiyor.",
         "waiting": "{{name}} kimliğine geçmek için Slack’te onay gerekiyor."
@@ -7530,7 +7545,7 @@
         "label": "Yapılandırma yenileme belirteci",
         "paste": "Yapıştır",
         "accessPasted": "Bu, erişim belirteci (Access Token). Yanındaki yenileme belirtecini (Refresh Token) kopyalayın.",
-        "kept": "OrcaVIP Cloud bu belirteci şifreli olarak saklar; böylece bu çalışma alanındaki sonraki botlarınız onu yeniden kullanabilir.",
+        "kept": "Orca Cloud bu belirteci şifreli olarak saklar; böylece bu çalışma alanındaki sonraki botlarınız onu yeniden kullanabilir.",
         "step2Title": "Çalışma alanını seçin",
         "step3Title": "Refresh Token’ı yapıştırın"
       },
@@ -7544,14 +7559,14 @@
         "workspace": "Çalışma alanı"
       },
       "reconnect": {
-        "whyNeeded": "OrcaVIP’nın bu çalışma alanı için çalışan bir Slack belirteci yok.",
+        "whyNeeded": "Orca’nın bu çalışma alanı için çalışan bir Slack belirteci yok.",
         "continue": "Devam et",
         "stopped": "Slack, {{host}} sunucusunun kullandığı belirteci artık kabul etmiyor."
       },
       "orca": {
         "only": "Yalnızca {{name}} botunu bağla",
-        "already": "{{workspace}} için Slack’te OrcaVIP zaten var. {{name}} botunu eklemek için orada İzin Ver’e basın.",
-        "waitingDetail": "Kurulumu Slack’te tamamlayın. OrcaVIP’yı bir yöneticinin onaylaması gerekiyorsa onaydan sonra buraya dönün.",
+        "already": "{{workspace}} için Slack’te Orca zaten var. {{name}} botunu eklemek için orada İzin Ver’e basın.",
+        "waitingDetail": "Kurulumu Slack’te tamamlayın. Orca’yı bir yöneticinin onaylaması gerekiyorsa onaydan sonra buraya dönün.",
         "continue": "Slack’te devam et",
         "adding": "{{name}} Slack’e ekleniyor…",
         "ownApproval": "Slack, {{name}} için ayrı onay istiyor."
@@ -7560,8 +7575,7 @@
         "ask": "Yöneticinize sorun",
         "asked": "Slack yöneticiniz bilgilendirildi.",
         "check": "Yeniden kontrol et",
-        "denied": "Slack buna izin vermedi. Bunu yalnızca Slack yöneticiniz değiştirebilir.",
-        "noAnswer": "Slack yöneticiniz henüz yanıt vermedi."
+        "denied": "Slack buna izin vermedi. Bunu yalnızca Slack yöneticiniz değiştirebilir."
       }
     },
     "cloudSignIn": {
@@ -7678,7 +7692,7 @@
       "search": "Projelerde ara",
       "noMatch": "Aramanızla eşleşen proje yok.",
       "remoteShort": "Başka bir sunucuda",
-      "missingShort": "Artık OrcaVIP’da yok",
+      "missingShort": "Artık Orca’da yok",
       "remove": "Kaldır",
       "removeProject": "{{project}} projesini kaldır"
     },
@@ -7711,14 +7725,14 @@
       "errors": {
         "off": "Linear desteği yakında geliyor.",
         "replaced": "Linear bağlantısı tamamlanmadı. Sonradan başlatılan bir Linear veya GitHub bağlantısı bu işlemin yerini almış olabilir. Baştan başlayın.",
-        "wrongAccount": "Oturum açma işlemi başka bir OrcaVIP hesabından başlatılmış. Linear’ı bu hesaptan yeniden bağlayın.",
-        "alreadyLinked": "Bu OrcaVIP hesabı, o çalışma alanında başka bir Linear kullanıcısına bağlı. Önce Linear sayfasındaki ⋯ menüsünden bağlantıyı kaldırın.",
+        "wrongAccount": "Oturum açma işlemi başka bir Orca hesabından başlatılmış. Linear’ı bu hesaptan yeniden bağlayın.",
+        "alreadyLinked": "Bu Orca hesabı, o çalışma alanında başka bir Linear kullanıcısına bağlı. Önce Linear sayfasındaki ⋯ menüsünden bağlantıyı kaldırın.",
         "notAMember": "Linear çalışma alanından kişi seçebilmek için o alanın tam üyesi olmanız gerekir.",
         "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
         "unavailable": "Linear yanıt vermedi. Yeniden deneyin."
       },
       "connection": {
-        "removeNote": "{{workspace}} çalışma alanındaki kişiler artık bota sorun atayamaz. Botun Linear kullanıcı listesi temizlenir. OrcaVIP bu çalışma alanında kurulu kalır.",
+        "removeNote": "{{workspace}} çalışma alanındaki kişiler artık bota sorun atayamaz. Botun Linear kullanıcı listesi temizlenir. Orca bu çalışma alanında kurulu kalır.",
         "removeConfirm": "Kaldır",
         "finishSetup": "Kurulumu tamamla"
       },
@@ -7727,7 +7741,7 @@
         "isOn": "{{name}} Linear’a bağlı",
         "checking": "Linear denetleniyor…",
         "retry": "Yeniden deneyin",
-        "install": "OrcaVIP henüz {{workspace}} çalışma alanında kurulu değil. Bir Linear yöneticisinin OrcaVIP’yı herkes için bir kez kurması yeterlidir.",
+        "install": "Orca henüz {{workspace}} çalışma alanında kurulu değil. Bir Linear yöneticisinin Orca’yı herkes için bir kez kurması yeterlidir.",
         "copyForAdmin": "Yönetici bağlantısını kopyala",
         "installing": "Kurulum bekleniyor…",
         "connectTitle": "Linear'ı bağla",
@@ -7737,7 +7751,7 @@
       },
       "connect": {
         "another": "Başka bir çalışma alanı kullan",
-        "stuck": "Linear’da “Could not find OAuth client” hatasını mı görüyorsunuz? OrcaVIP’nın Linear uygulaması henüz bu çalışma alanına açık değil. Uygulamanın sahibi olan çalışma alanının bir yöneticisi, uygulamayı herkese açık hâle getirmeli.",
+        "stuck": "Linear’da “Could not find OAuth client” hatasını mı görüyorsunuz? Orca’nın Linear uygulaması henüz bu çalışma alanına açık değil. Uygulamanın sahibi olan çalışma alanının bir yöneticisi, uygulamayı herkese açık hâle getirmeli.",
         "pick": "Bir Linear çalışma alanı seçin.",
         "handoffPick": "Çalışma alanını seçip Authorize’a tıklayın.",
         "signIn": "Linear’da oturum aç",
@@ -7761,8 +7775,8 @@
       "errors": {
         "off": "GitHub desteği yakında geliyor.",
         "replaced": "GitHub bağlantısı tamamlanmadı. Sonradan başlatılan bir Linear veya GitHub bağlantısı bu işlemin yerini almış olabilir. Baştan başlayın.",
-        "wrongAccount": "Oturum açma işlemi başka bir OrcaVIP hesabından başlatılmış. Bu OrcaVIP hesabından GitHub ile yeniden oturum açın.",
-        "alreadyLinked": "Bu OrcaVIP hesabı başka bir GitHub kullanıcısına bağlı. Önce GitHub sayfasındaki ⋯ menüsünden bağlantıyı kaldırın.",
+        "wrongAccount": "Oturum açma işlemi başka bir Orca hesabından başlatılmış. Bu Orca hesabından GitHub ile yeniden oturum açın.",
+        "alreadyLinked": "Bu Orca hesabı başka bir GitHub kullanıcısına bağlı. Önce GitHub sayfasındaki ⋯ menüsünden bağlantıyı kaldırın.",
         "unavailable": "GitHub yanıt vermedi. Yeniden deneyin."
       },
       "setup": {
@@ -7771,7 +7785,7 @@
         "checking": "GitHub denetleniyor…",
         "retry": "Yeniden deneyin",
         "installing": "Kurulumun tamamlanması veya kuruluş sahiplerinden birinin onay vermesi bekleniyor…",
-        "install": "OrcaVIP uygulamasını kur",
+        "install": "Orca uygulamasını kur",
         "finish": "Tamam",
         "connectTitle": "GitHub’a bağlan",
         "close": "Kapat",
@@ -7782,7 +7796,7 @@
         "pushesOnHost": "{{name}}, {{host}} üzerinden kendi Git kimlik bilgilerini kullanarak kod gönderir."
       },
       "connection": {
-        "removeNote": "Kullanıcılar artık GitHub üzerinden bota istekte bulunamaz. Botun GitHub kullanıcı listesi temizlenir. OrcaVIP uygulaması kurulu kalır.",
+        "removeNote": "Kullanıcılar artık GitHub üzerinden bota istekte bulunamaz. Botun GitHub kullanıcı listesi temizlenir. Orca uygulaması kurulu kalır.",
         "removeConfirm": "Kaldır",
         "finishSetup": "Kurulumu tamamla",
         "refresh": "Yenile",
@@ -7797,13 +7811,13 @@
       "addMore": "Repository veya kuruluş ekle",
       "checkingInstalls": "GitHub’daki değişiklikler kontrol ediliyor…",
       "connect": {
-        "readsOnly": "OrcaVIP yalnızca GitHub kullanıcı adınızı ve kullanıcı kimliğinizi okur.",
-        "requested": "Kuruluş sahiplerinden birine OrcaVIP uygulaması için onay isteği gönderildi.",
-        "notInstalled": "OrcaVIP uygulaması henüz hiçbir repository'nizde kurulu değil.",
+        "readsOnly": "Orca yalnızca GitHub kullanıcı adınızı ve kullanıcı kimliğinizi okur.",
+        "requested": "Kuruluş sahiplerinden birine Orca uygulaması için onay isteği gönderildi.",
+        "notInstalled": "Orca uygulaması henüz hiçbir repository'nizde kurulu değil.",
         "handoffPick": "Oturum açıp repository'leri seçin.",
         "signIn": "GitHub’da oturum aç",
         "pickSubtitle": "Çalışabileceği repository'leri seçin",
-        "ipAllowList": "Kuruluşunuzun IP izin listesi OrcaVIP'yı engelliyor. GitHub kuruluş ayarlarınızda IP allow list altında \"Enable IP allow list configuration for installed GitHub Apps\" seçeneğini açın."
+        "ipAllowList": "Kuruluşunuzun IP izin listesi Orca'yı engelliyor. GitHub kuruluş ayarlarınızda IP allow list altında \"Enable IP allow list configuration for installed GitHub Apps\" seçeneğini açın."
       },
       "allRepositoriesShort": "tüm repository'ler",
       "ghSignedOut": {
@@ -7812,13 +7826,13 @@
       }
     },
     "connect": {
-      "finishOnHost": "{{host}} üzerinde OrcaVIP’yı açıp {{service}} bağlantısını tamamlayın.",
+      "finishOnHost": "{{host}} üzerinde Orca’yı açıp {{service}} bağlantısını tamamlayın.",
       "otherComputer": "Başka bir bilgisayardaki bot",
       "askEachTime": "Hangi bot olduğunu sor",
       "account": "Hesap",
       "linkedAs": "Bağlı hesap",
       "defaultBot": "İsteklerim için varsayılan bot",
-      "opensOnHost": "{{host}} üzerindeki OrcaVIP tarayıcısında açılır.",
+      "opensOnHost": "{{host}} üzerindeki Orca tarayıcısında açılır.",
       "signedInAs": "{{who}} olarak oturum açıldı",
       "continueOn": "{{host}} üzerinde devam et",
       "openSignInPage": "Oturum açma sayfasını aç",
@@ -7846,7 +7860,7 @@
         "description": "{{bot}} botunun Gmail, Takvim ve Drive hesaplarınıza nasıl giriş yapacağını seçin.",
         "self": "Kendi sunucunuzda",
         "selfNote": "Kendi Google uygulamanız.",
-        "orca": "OrcaVIP’da barındırılıyor",
+        "orca": "Orca’da barındırılıyor",
         "orcaNote": "Google ile oturum açın.",
         "soon": "Yakında"
       },
@@ -7895,7 +7909,7 @@
       },
       "disconnect": {
         "title": "{{email}} bağlantısı kesilsin mi?",
-        "revokeNote": "Botlar bu hesabı burada kullanmayı bırakır ve Google, OrcaVIP’nın izin verildiği her yerdeki erişimini iptal eder.",
+        "revokeNote": "Botlar bu hesabı burada kullanmayı bırakır ve Google, Orca’nın izin verildiği her yerdeki erişimini iptal eder.",
         "removeOneNote": "Botlar bu hesabı burada kullanmayı bırakır.",
         "removeNote": "Botlar bu hesabı burada kullanmayı bırakır. Bot ayarları korunur; “Google’a bağlan” ile hesabı yeniden açabilirsiniz.",
         "promotes": "{{email}} varsayılan hesap olur.",
@@ -7911,7 +7925,7 @@
       "addAccount": "Başka bir hesap ekle",
       "signIn": "Google’da oturum aç",
       "handoff": "Hesabınızı seçip Allow’a tıklayın.",
-      "signInWarning": "Bu uygulama size ait ve yepyeni olduğu için Google bir uyarı gösterecek. Advanced’e, ardından Go to OrcaVIP’ya tıklayın ve sonraki ekrandaki tüm kutuları işaretleyin.",
+      "signInWarning": "Bu uygulama size ait ve yepyeni olduğu için Google bir uyarı gösterecek. Advanced’e, ardından Go to Orca’ya tıklayın ve sonraki ekrandaki tüm kutuları işaretleyin.",
       "signInRun": {
         "failed": "Google oturum açma işlemi başarısız oldu. Yeniden deneyin."
       }
@@ -7921,29 +7935,29 @@
       "pairRequired": "Bu bağlantıyı açmak için bu telefonu bir bilgisayarla eşleyin, ardından bağlantıyı yeniden açın.",
       "pairAction": "Bilgisayar eşleyin",
       "openFailed": "Bu bağlantı açılamadı",
-      "ambiguous": "Bu bot {{names}} üzerinde. İstediğiniz bilgisayarda OrcaVIP’yı açıp sohbete gidin.",
-      "ambiguousUnnamed": "Bu bot birden fazla bilgisayarda. İstediğiniz bilgisayarda OrcaVIP’yı açıp sohbete gidin.",
+      "ambiguous": "Bu bot {{names}} üzerinde. İstediğiniz bilgisayarda Orca’yı açıp sohbete gidin.",
+      "ambiguousUnnamed": "Bu bot birden fazla bilgisayarda. İstediğiniz bilgisayarda Orca’yı açıp sohbete gidin.",
       "computer": "bilgisayarınız",
-      "updateNeeded": "Bu bağlantıyı açmak için {{names}} üzerinde OrcaVIP’yı güncelleyin.",
-      "updateNeededUnnamed": "Bu bağlantıyı açmak için bilgisayarınızda OrcaVIP’yı güncelleyin.",
-      "unreachable": "{{names}} ile bağlantı kurulamadı. Birinde OrcaVIP’nın çalıştığından emin olun ve yeniden deneyin.",
-      "unreachableUnnamed": "Bilgisayarınızla bağlantı kurulamadı. Orada OrcaVIP’nın çalıştığından emin olun ve yeniden deneyin.",
-      "unreachableUnnamedMany": "Bilgisayarlarınızla bağlantı kurulamadı. Birinde OrcaVIP’nın çalıştığından emin olun ve yeniden deneyin.",
+      "updateNeeded": "Bu bağlantıyı açmak için {{names}} üzerinde Orca’yı güncelleyin.",
+      "updateNeededUnnamed": "Bu bağlantıyı açmak için bilgisayarınızda Orca’yı güncelleyin.",
+      "unreachable": "{{names}} ile bağlantı kurulamadı. Birinde Orca’nın çalıştığından emin olun ve yeniden deneyin.",
+      "unreachableUnnamed": "Bilgisayarınızla bağlantı kurulamadı. Orada Orca’nın çalıştığından emin olun ve yeniden deneyin.",
+      "unreachableUnnamedMany": "Bilgisayarlarınızla bağlantı kurulamadı. Birinde Orca’nın çalıştığından emin olun ve yeniden deneyin.",
       "missing": "Eşlenmiş bilgisayarlarınızda bu bot yok.",
       "offline": "{{name}} çevrimdışı. Yeniden bağlandığında bağlantıyı tekrar açın.",
       "offlineUnnamed": "Bilgisayarınız çevrimdışı. Yeniden bağlandığında bağlantıyı tekrar açın.",
       "chatOpenFailed": "{{name}} bu sohbeti açamadı. Bağlantıyı yeniden deneyin.",
       "chatOpenFailedUnnamed": "Bilgisayarınız bu sohbeti açamadı. Bağlantıyı yeniden deneyin.",
-      "unreachableSingle": "{{name}} ile bağlantı kurulamadı. Orada OrcaVIP’nın çalıştığından emin olun ve yeniden deneyin.",
+      "unreachableSingle": "{{name}} ile bağlantı kurulamadı. Orada Orca’nın çalıştığından emin olun ve yeniden deneyin.",
       "workspaceUnavailable": "Bu sohbetin çalışma alanı artık {{name}} üzerinde kullanılamıyor.",
       "workspaceUnavailableUnnamed": "Bu sohbetin çalışma alanı artık bilgisayarınızda kullanılamıyor.",
-      "updateOrca": "OrcaVIP’yı güncelle",
+      "updateOrca": "Orca’yı güncelle",
       "openRequestFailed": "İstek açılamadı",
       "botNotFound": "Bot bulunamadı",
       "openOn": "{{name}} öğesini şurada aç",
       "needsNewerOrca": "Bu bağlantıyı açmak daha yeni bir sürüm gerektirir.",
       "itemNotOpened": "Bu açılamıyor",
-      "itemNotOwner": "Bu iş, sahibinin OrcaVIP’sında izleniyor. Yalnızca ajanın sahibi açabilir.",
+      "itemNotOwner": "Bu iş, sahibinin Orca’sında izleniyor. Yalnızca ajanın sahibi açabilir.",
       "itemMissing": "O öğe bu bilgisayarda yok."
     },
     "settings": {
@@ -7970,8 +7984,8 @@
       "whoCanAsk": "Kimler sorabilir",
       "deleteBot": "Botu sil…",
       "accountChecking": "Kontrol ediliyor…",
-      "signedOut": "OrcaVIP oturumu kapatıldı",
-      "orcaAccount": "OrcaVIP hesabı",
+      "signedOut": "Orca oturumu kapatıldı",
+      "orcaAccount": "Orca hesabı",
       "folder": "Klasör",
       "copyPath": "Yolu kopyala",
       "withAccess": "{{service}}: erişimi olan {{people}}",
@@ -7981,7 +7995,7 @@
       "model": "Model",
       "effort": "Çaba",
       "modelDefault": "Varsayılan",
-      "signInChanged": "OrcaVIP oturumu değişti",
+      "signInChanged": "Orca oturumu değişti",
       "sameAsChatsDetail": "Sohbet izin ayarınızı kullanır.",
       "needsPermissionDetail": "Bot veya bir çalışan onayınıza ihtiyaç duyduğunda.",
       "taskCompleteDetail": "Bir ileti dizisi, otomasyon veya çalışan tamamlandığında.",
@@ -8046,7 +8060,7 @@
       "back": "Ayarlara dön"
     },
     "connectorOffer": {
-      "paused": "{{host}} üzerinde OrcaVIP oturumu açılana kadar duraklatıldı.",
+      "paused": "{{host}} üzerinde Orca oturumu açılana kadar duraklatıldı.",
       "connect": "{{service}} hizmetine bağlan"
     },
     "groups": {
@@ -8139,7 +8153,7 @@
       "remoteMayAnswer": "{{computer}} üzerinde hâlâ yanıt verebilir.",
       "remoteShortened": "Kısaltıldı. Yanıtın tamamı {{computer}} üzerinde.",
       "needsLocalBot": "Bu grubun bu bilgisayarda en az bir botu olmalı.",
-      "remoteOnComputer": "Başka bilgisayarlardaki botları eklemek veya kaldırmak için {{host}} üzerinde OrcaVIP’yı açın.",
+      "remoteOnComputer": "Başka bilgisayarlardaki botları eklemek veya kaldırmak için {{host}} üzerinde Orca’yı açın.",
       "peerNeedsNewerOrca": "Botlarını bir gruba eklemek için daha yeni bir sürüm gerekiyor.",
       "stoppedBeforeReply": "Yanıt vermeden önce durduruldu",
       "noReply": "Yanıt vermeden sona erdi",
@@ -8172,7 +8186,7 @@
       },
       "blank": "Boş bot",
       "blankLine": "İlk sohbette bota görevini anlatın.",
-      "byOrca": "{{category}} · OrcaVIP tarafından hazırlandı",
+      "byOrca": "{{category}} · Orca tarafından hazırlandı",
       "originTemplateNamed": "{{template}} şablonundan",
       "noMatch": "“{{query}}” ile eşleşen şablon yok",
       "pr-review": {
@@ -8226,8 +8240,8 @@
       "unreviewed-work": {
         "name": "İncelenmemiş ajan çalışmaları",
         "line": "Ajanların tamamladığı ve henüz kimsenin incelemediği işlerin günlük listesi.",
-        "firstChat": "Ajanın çalışmasını tamamladığı, ancak değişiklikleri henüz ne incelediğiniz ne de pull request'e dönüştürdüğünüz çalışma alanlarını listeler. OrcaVIP, bir ajan sizi beklediğinde zaten haber verir; burada tamamlanan işleri görürsünüz.",
-        "watches": "OrcaVIP çalışma alanlarınız",
+        "firstChat": "Ajanın çalışmasını tamamladığı, ancak değişiklikleri henüz ne incelediğiniz ne de pull request'e dönüştürdüğünüz çalışma alanlarını listeler. Orca, bir ajan sizi beklediğinde zaten haber verir; burada tamamlanan işleri görürsünüz.",
+        "watches": "Orca çalışma alanlarınız",
         "does": "Ajanın işini bitirdiği ancak değişikliklerin henüz ne incelendiği ne de pull request olarak açıldığı çalışma alanlarını listeler.",
         "reports": "Hafta içi saat 09.00'da, burada",
         "example1": "mobile-pairing dün tamamlandı. 340 satırlık bir diff var; pull request açılmadı.",
@@ -8243,7 +8257,7 @@
         "name": "Çalışma alanı temizliği",
         "line": "Tamamlanmış veya terk edilmiş çalışma alanlarını bulur ve kaldırmayı önerir.",
         "firstChat": "Pull request'i merge edilmiş veya iki haftadır değişmemiş çalışma alanlarını, henüz commit edilmemiş değişiklikleriyle birlikte listeler. Yalnızca seçtiklerinizi kaldırır.",
-        "watches": "OrcaVIP çalışma alanlarınız ve bunların pull request'leri",
+        "watches": "Orca çalışma alanlarınız ve bunların pull request'leri",
         "does": "Tamamlanmış ya da terk edilmiş çalışma alanlarıyla commit edilmemiş değişiklikleri listeler. Yalnızca seçtiğiniz alanları kaldırır.",
         "reports": "Cuma günleri saat 16.00'da, burada",
         "example1": "6 çalışma alanında iş tamamlandı: İlgili pull request'ler bu hafta merge edildi.",
@@ -8930,7 +8944,7 @@
       "resume": "Devam ettir",
       "pause": "Duraklat",
       "more": "Diğer işlemler",
-      "orphanedNote": "{{bot}} botunun OrcaVIP'sı bu otomasyonu artık listelemiyor, bu yüzden çağrılar çalıştırılmıyor.",
+      "orphanedNote": "{{bot}} botunun Orca'sı bu otomasyonu artık listelemiyor, bu yüzden çağrılar çalıştırılmıyor.",
       "url": "URL",
       "copy": "Kopyala",
       "copyUrl": "URL'yi kopyala",
@@ -8967,9 +8981,9 @@
         "changeTitle": "İmzalama sırrını değiştir",
         "addTitle": "İmzalama sırrı ekle",
         "sender": "Gönderici",
-        "modeGenerate": "OrcaVIP bir tane oluşturur",
+        "modeGenerate": "Orca bir tane oluşturur",
         "modePaste": "Göndericininkini yapıştır",
-        "generateNote": "Bu sırrı OrcaVIP oluşturur. Ardından onu {{sender}} içine kopyalarsınız.",
+        "generateNote": "Bu sırrı Orca oluşturur. Ardından onu {{sender}} içine kopyalarsınız.",
         "paste": "{{sender}} sırrı",
         "save": "Kaydet",
         "saved": "İmzalama sırrı kaydedildi",
@@ -9090,9 +9104,9 @@
       "reading": "Kurulumunuz tanınıyor…",
       "read": "Kurulumunuz tanınıyor",
       "namesMore": "{{names}} ve {{count}} tane daha",
-      "projectsReading": "Projeler: OrcaVIP'da neleriniz olduğuna bakılıyor…",
+      "projectsReading": "Projeler: Orca'da neleriniz olduğuna bakılıyor…",
       "projectsDone": "Projelerinize bakıldı",
-      "projectsNone": "OrcaVIP'da henüz proje yok",
+      "projectsNone": "Orca'da henüz proje yok",
       "projectsOne": "1 proje bulundu: {{names}}",
       "projectsMany": "{{count}} proje bulundu: {{names}}",
       "githubReading": "GitHub: açık PR'larınız okunuyor…",
@@ -9122,7 +9136,7 @@
     "picture": {
       "invalid": "Bu görsel kullanılamadı. PNG veya JPG bir görsel seçin.",
       "permissionDenied": "Fotoğraflara erişim izni reddedildi",
-      "unreadable": "OrcaVIP bu görseli okuyamıyor. PNG veya JPEG deneyin.",
+      "unreadable": "Orca bu görseli okuyamıyor. PNG veya JPEG deneyin.",
       "colorSky": "Gök Mavisi",
       "colorWhite": "Beyaz",
       "colorPink": "Pembe",
@@ -9197,7 +9211,7 @@
         "needsSignIn": "Giriş gerekli",
         "finishInBrowser": "Tarayıcıda tamamla",
         "finishing": "Oturum açma tamamlanıyor…",
-        "updateHost": "{{host}} üzerindeki OrcaVIP'yı güncelle",
+        "updateHost": "{{host}} üzerindeki Orca'yı güncelle",
         "cantReach": "Ulaşılamıyor",
         "unsupported": "Bu uygulama henüz desteklenmiyor"
       },
@@ -9216,7 +9230,7 @@
         "step2": "Adresi kopyalayın",
         "step2Detail": "Son sayfa yüklenmeyecek. Bu normaldir. Adresini kopyalayın.",
         "step3": "Buraya yapıştırın",
-        "step3Detail": "OrcaVIP, oturum açma işlemini {{host}} üzerinde tamamlar.",
+        "step3Detail": "Orca, oturum açma işlemini {{host}} üzerinde tamamlar.",
         "title": "{{app}} oturumu aç",
         "pastePlaceholder": "Adresi yapıştırın",
         "open": "Oturum açma sayfasını aç",
@@ -9241,7 +9255,7 @@
         "unsupported": "Bu uygulama henüz desteklenmiyor.",
         "unavailable": "Bu uygulamaya ulaşılamıyor. Adresi kontrol edip yeniden deneyin.",
         "noTool": "Bu botta artık o araç yok.",
-        "desktopOnly": "{{host}} üzerindeki OrcaVIP’dan oturum açın.",
+        "desktopOnly": "{{host}} üzerindeki Orca’dan oturum açın.",
         "denied": "Erişime izin verilmedi.",
         "expired": "Oturum açmanın süresi doldu. Yeniden deneyin.",
         "couldNotSignIn": "Oturum açılamadı. Yeniden deneyin."
@@ -9408,10 +9422,10 @@
       "files": "Dosyalar"
     },
     "failures": {
-      "itemsReadOnly": "Bu OrcaVIP, öğelerinizi en son değiştiren OrcaVIP’dan daha eski. Öğeleri düzenlemek için OrcaVIP’yı güncelleyin.",
+      "itemsReadOnly": "Bu Orca, öğelerinizi en son değiştiren Orca’dan daha eski. Öğeleri düzenlemek için Orca’yı güncelleyin.",
       "lookUnfinished": "Son göz atma tamamlanmadı.",
       "lookTimedOut": "Son göz atma {{minutes}} dk sonra durduruldu.",
-      "lookInterrupted": "Son göz atma sırasında OrcaVIP durdu.",
+      "lookInterrupted": "Son göz atma sırasında Orca durdu.",
       "lookCouldNotStart": "Son göz atma başlatılamadı.",
       "lookAsleep": "Bu bilgisayar uykudayken son göz atma kaçırıldı.",
       "tidyUpUnfinished": "Son toparlama tamamlanmadı.",
@@ -9420,11 +9434,11 @@
       "tidyUpAsleep": "Bu bilgisayar uykudayken son toparlama kaçırıldı.",
       "tidyUpUnreadChats": "Son toparlama sohbetlerini okuyamadığı için çalışmadı.",
       "tidyUpNoDraft": "Son toparlama yeni bir MEMORY.md ile yanıt vermedi.",
-      "tidyUpNoOps": "Son toparlamanın yanıtı, OrcaVIP'nın okuyabileceği bir değişiklik listesi değildi.",
-      "tidyUpAllSkipped": "OrcaVIP son toparlamanın istediği her değişikliği atladı, bu yüzden hiçbir şey değişmedi. ({{detail}})",
+      "tidyUpNoOps": "Son toparlamanın yanıtı, Orca'nın okuyabileceği bir değişiklik listesi değildi.",
+      "tidyUpAllSkipped": "Orca son toparlamanın istediği her değişikliği atladı, bu yüzden hiçbir şey değişmedi. ({{detail}})",
       "tidyUpNotListLines": "Son toparlama çalışmadı: MEMORY.md'de liste satırı olmayan birkaç satırdan fazlası var ve toparlama yalnızca liste satırlarını okur.",
-      "tidyUpMovedOnly": "Son toparlama durum satırlarını memory/journal/ klasörüne taşıdı, ancak OrcaVIP yanıtın geri kalanını kullanamadı. ({{detail}})",
-      "tidyUpBadTopic": "Son toparlama, OrcaVIP'nın yazamadığı bir konu dosyası belirtti, bu yüzden hiçbir şey değişmedi.",
+      "tidyUpMovedOnly": "Son toparlama durum satırlarını memory/journal/ klasörüne taşıdı, ancak Orca yanıtın geri kalanını kullanamadı. ({{detail}})",
+      "tidyUpBadTopic": "Son toparlama, Orca'nın yazamadığı bir konu dosyası belirtti, bu yüzden hiçbir şey değişmedi.",
       "tidyUpTooLong": "Son toparlamanın MEMORY.md dosyası {{max}} satırı aştı ve kısalmadı, bu yüzden hiçbir şey değişmedi.",
       "tidyUpTooManyRemoved": "Son toparlama aynı anda çok fazla satır çıkardı, bu yüzden hiçbir şey değişmedi.",
       "tidyUpTooManyAdded": "Son toparlama aynı anda çok fazla yeni satır ekledi, bu yüzden hiçbir şey değişmedi.",
@@ -9438,9 +9452,9 @@
       "toolSavedValueGone": "Bu kayıtlı değer artık kullanılamıyor. Yeniden girin veya satırını kaldırın.",
       "toolValueMissing": "Her satıra bir değer girin veya satırı kaldırın.",
       "toolCredentialsUnreadable": "Botun kayıtlı araç kimlik bilgileri okunamıyor. Aracın değerlerini yeniden girin.",
-      "toolSignInManaged": "Bu araçta oturumu OrcaVIP açar. Bunun yerine oturumunu açın veya kapatın.",
-      "toolCredentialsRaced": "Botun araç kimlik bilgileri başka bir OrcaVIP'da değişti. Tekrar deneyin.",
-      "toolSourceManaged": "Bu aracı OrcaVIP yönetiyor. Kurduğunuz yerden değiştirin.",
+      "toolSignInManaged": "Bu araçta oturumu Orca açar. Bunun yerine oturumunu açın veya kapatın.",
+      "toolCredentialsRaced": "Botun araç kimlik bilgileri başka bir Orca'da değişti. Tekrar deneyin.",
+      "toolSourceManaged": "Bu aracı Orca yönetiyor. Kurduğunuz yerden değiştirin.",
       "toolValuesUnmoved": "Bir araç hâlâ kayıtlı değerlerini tutuyor. Taşımak için botun araçlarını yeniden açın.",
       "googleAccountsChanged": "Google hesapları siz açtıktan sonra değişti. Hesapları kontrol edip yeniden kaydedin.",
       "toolCodexCheckFailed": "Codex araçları denetleyemedi veya bağlayamadı. Kurulumunu kontrol edip tekrar deneyin.",
@@ -9456,7 +9470,7 @@
       "toolSignInEnded": "Oturum açma zaten sona ermiş veya zaman aşımına uğramıştı. Bağlan ile yeniden başlatın.",
       "toolNotFound": "Bu botta {{name}} adlı bir araç yok.",
       "toolNeedsNoSignIn": "{{name}} kayıtlı değerlerini kullanır ve oturum açması gerekmez.",
-      "toolSignInAgentUnsupported": "OrcaVIP, {{name}} için yalnızca Claude Code ve Codex'te oturum açar. Bunun yerine oturum açma değerleriyle ekleyin.",
+      "toolSignInAgentUnsupported": "Orca, {{name}} için yalnızca Claude Code ve Codex'te oturum açar. Bunun yerine oturum açma değerleriyle ekleyin.",
       "toolCodexNoSignInPage": "Codex, {{name}} için bir oturum açma sayfası vermedi.",
       "toolClaudeSignInFailed": "Claude, {{name}} için oturum açmayı başlatamadı.",
       "toolClaudeNoSignInPage": "Claude, {{name}} için bir oturum açma sayfası açmadı.",
@@ -9475,7 +9489,7 @@
       "groupNeedsLocalBot": "Bu grubun bu bilgisayarda en az bir bota ihtiyacı var.",
       "groupNameTaken": "{{name}} zaten bu grupta. Bahsetmelerin karışmaması için üyelerin farklı adları olmalı.",
       "groupPostFromHost": "Başka bilgisayarlarda botları olan bir gruba göndermek için {{host}} kullanın.",
-      "groupPeerTooOld": "Botlarını bir gruba eklemek için {{host}} üzerindeki OrcaVIP'yı güncelleyin.",
+      "groupPeerTooOld": "Botlarını bir gruba eklemek için {{host}} üzerindeki Orca'yı güncelleyin.",
       "groupRelayedWslHost": "Başka bir bilgisayarın WSL ana bilgisayarındaki botlar yalnızca aynı ana bilgisayardaki botlarla bir grupta olabilir.",
       "attachmentUnreadable": "{{name}} okunamıyor.",
       "attachmentTooLarge": "{{name}}, {{maxMb}} MB'tan büyük.",
@@ -9503,7 +9517,7 @@
       "groupRemoteUnreachableRetry": "{{host}} cihazına ulaşılamadı. {{detail}} Yeniden denemek için tekrar gönderin.",
       "composioKeyCantCreateSessions": "Bu Composio anahtarı oturum oluşturamıyor. {{permission}} izni gerekir.",
       "composioKeyNeedsPermission": "Bu Composio anahtarında bir izin eksik. {{permission}} izni gerekir.",
-      "composioKeyMissingPermission": "Bu Composio anahtarında OrcaVIP'nın ihtiyaç duyduğu bir izin eksik."
+      "composioKeyMissingPermission": "Bu Composio anahtarında Orca'nın ihtiyaç duyduğu bir izin eksik."
     },
     "automations": {
       "paused": "Duraklatıldı",
@@ -9690,9 +9704,9 @@
       "safetyCheck": "Güvenlik denetimi",
       "done": "Tamam",
       "waitingSignIn": "Tarayıcınızda oturum açmanız bekleniyor",
-      "signInFor": "{{host}} üzerinde OrcaVIP oturumu açar.",
+      "signInFor": "{{host}} üzerinde Orca oturumu açar.",
       "cancelSignIn": "Oturum açmayı iptal et",
-      "signIn": "Paylaşmak için OrcaVIP’da oturum açın.",
+      "signIn": "Paylaşmak için Orca’da oturum açın.",
       "signInToPublish": "Yayımlamak için oturum aç",
       "reload": "Yeniden yükle",
       "updateLink": "Bağlantıyı güncelle",
@@ -9749,14 +9763,14 @@
         "prepareAgain": "Bu arada bot başka bir pencereden paylaşıldı. “Botu paylaş”ı yeniden açın.",
         "stopped": "Bu bağlantı devre dışı bırakıldı. Yeni bağlantı oluşturmak için yeniden yayımlayın.",
         "moved": "Bu bağlantı başka bir yerde güncellendi. Güncel hâlini görmek için “Botu paylaş”ı yeniden açın.",
-        "unavailable": "OrcaVIP Cloud henüz bot paylaşımını desteklemiyor.",
-        "avatarRefused": "OrcaVIP Cloud botun görselini kabul etmedi. Başka bir görsel seçip yeniden deneyin.",
+        "unavailable": "Orca Cloud henüz bot paylaşımını desteklemiyor.",
+        "avatarRefused": "Orca Cloud botun görselini kabul etmedi. Başka bir görsel seçip yeniden deneyin.",
         "tooLarge": "Bu bot paylaşılamayacak kadar büyük. Bazı bellek dosyalarını veya becerileri paylaşım dışında bırakıp yeniden deneyin.",
-        "unreachable": "OrcaVIP Cloud'a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "newerSchema": "Bu paylaşılan botu açmak için OrcaVIP'yı güncelleyin.",
+        "unreachable": "Orca Cloud'a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+        "newerSchema": "Bu paylaşılan botu açmak için Orca'yı güncelleyin.",
         "packageInvalid": "Bu paylaşılan bot açılamadı. Paylaşan kişiden yeni bir bağlantı isteyin."
       },
-      "reconnect": "Paylaşmak için OrcaVIP’da yeniden oturum açın.",
+      "reconnect": "Paylaşmak için Orca’da yeniden oturum açın.",
       "flag": {
         "secret": "Gizli bilgi",
         "pipeToShell": "İndirilen bir betiği çalıştırır",
@@ -9870,7 +9884,7 @@
       "takesOverList": "{{names}} için yönetimi devralır. Ajanları çalışmaya devam eder.",
       "runsOn": "Çalıştığı cihaz",
       "cantReach": "{{host}} yanıt vermiyor. Başka bir bilgisayar seçin.",
-      "otherAccount": "{{host}} kendi OrcaVIP hesabını ({{email}}) kullanır. Bu bilgisayardaki botlar, bu hesap adına paylaşım yapar ve bağlantı kurar.",
+      "otherAccount": "{{host}} kendi Orca hesabını ({{email}}) kullanır. Bu bilgisayardaki botlar, bu hesap adına paylaşım yapar ve bağlantı kurar.",
       "agent": "Ajan",
       "computer": "Bilgisayar",
       "computerMessage": "Botun çalıştığı yer.",
@@ -9878,7 +9892,7 @@
       "noAgent": "Yok",
       "noChatAgents": "{{host}} üzerinde kullanılabilir sohbet ajanı yok.",
       "botsOffOn": "{{host}} üzerinde botlar kapalı",
-      "updateDesktopFirst": "Önce {{host}} üzerinde OrcaVIP’yı güncelleyin",
+      "updateDesktopFirst": "Önce {{host}} üzerinde Orca’yı güncelleyin",
       "checking": "Kontrol ediliyor…",
       "longerPurposeNeedsNewerOrca": "Ne için olduğu 200 karakteri aşıyor. Kısaltın ya da daha uzunları için güncelleyin.",
       "agentAsked": "{{bot}}, {{agent}} ajanını istedi.",
@@ -9965,7 +9979,7 @@
   },
   "hostMutation": {
     "renameOffline": "{{host}} çevrimdışı. Metniniz, kaydedebilene kadar burada kalır.",
-    "renameUnconfirmed": "Henüz doğrulanmadı. {{host}} yeniden bağlandığında OrcaVIP adı kontrol edecek.",
+    "renameUnconfirmed": "Henüz doğrulanmadı. {{host}} yeniden bağlandığında Orca adı kontrol edecek.",
     "saving": "Kaydediliyor",
     "serverUnreachable": "Sunucusuna ulaşılamıyor."
   },
@@ -10039,7 +10053,7 @@
       "clear": "Temizle"
     },
     "activity": {
-      "needsWindow": "Güncellenemedi. {{desktop}} üzerinde OrcaVIP’yı açın.",
+      "needsWindow": "Güncellenemedi. {{desktop}} üzerinde Orca’yı açın.",
       "failed": "Ajan listesi güncellenemedi."
     },
     "filterSheet": {
@@ -10117,8 +10131,8 @@
     "signIn": "Oturum aç",
     "projectsOnly": "Yalnızca {{projects}}",
     "moreFor": "{{name}} için diğer işlemler",
-    "moveToOrca": "OrcaVIP'ya taşı",
-    "copyToOrca": "OrcaVIP'ya kopyala",
+    "moveToOrca": "Orca'ya taşı",
+    "copyToOrca": "Orca'ya kopyala",
     "signInAgain": "Yeniden oturum aç",
     "signOut": "Oturumu kapat",
     "workspaces": "Çalışma alanları",
@@ -10152,14 +10166,14 @@
     "restartAction": "Yeniden başlat",
     "restarted": "{{count}} oturum yeniden başlatıldı",
     "agentFileTitle": "{{server}}, {{agent}} için açılsın mı?",
-    "agentFileMessage": "OrcaVIP, MCP sunucularınızı {{agent}} ajanının ayar dosyasında ({{file}}) tutacak. Kendi girdileriniz olduğu gibi kalır.",
-    "agentFilesMessage": "OrcaVIP, MCP sunucularınızı bu ajanların ayar dosyalarında tutacak. Kendi girdileriniz olduğu gibi kalır.",
+    "agentFileMessage": "Orca, MCP sunucularınızı {{agent}} ajanının ayar dosyasında ({{file}}) tutacak. Kendi girdileriniz olduğu gibi kalır.",
+    "agentFilesMessage": "Orca, MCP sunucularınızı bu ajanların ayar dosyalarında tutacak. Kendi girdileriniz olduğu gibi kalır.",
     "allow": "İzin ver",
     "removeTitle": "{{name}} kaldırılsın mı?",
     "removeMessageSavedData": "Bu sunucuyu kullanan oturumlar erişimi hemen kaybedebilir. Bu işlem, bu sunucu için kaydedilmiş üstbilgileri, ortam değişkenlerini veya oturum açma bilgilerini silebilir. Bu durumda erişimi geri almak için bunları yeniden girmeniz veya yeniden oturum açmanız gerekebilir.",
     "remove": "Kaldır",
-    "moveTitle": "{{name}}, OrcaVIP'ya taşınsın mı?",
-    "moveMessage": "OrcaVIP, bu ana makinenin MCP sunucu listesinde yeni veya mevcut bir girdi kullanır. Uygun kopyaları {{agents}} ayarlarından kaldırmaya çalışır. OrcaVIP, bir ayar dosyasından girdi kaldırmadan önce o dosyayı yedekler.",
+    "moveTitle": "{{name}}, Orca'ya taşınsın mı?",
+    "moveMessage": "Orca, bu ana makinenin MCP sunucu listesinde yeni veya mevcut bir girdi kullanır. Uygun kopyaları {{agents}} ayarlarından kaldırmaya çalışır. Orca, bir ayar dosyasından girdi kaldırmadan önce o dosyayı yedekler.",
     "move": "Taşı",
     "workspacesCount": "{{count}} çalışma alanı",
     "workspacesAllButCount": "{{count}} hariç tümü",
@@ -10268,42 +10282,42 @@
   },
   "hostCopy": {
     "transcriptUnavailable": "Döküm kullanılamıyor",
-    "mcpServerRemoved": "OrcaVIP bu sunucuyu kaldırdı. Bir sonraki mesajınız sohbeti bu sunucu olmadan yeniden başlatacaktır.",
+    "mcpServerRemoved": "Orca bu sunucuyu kaldırdı. Bir sonraki mesajınız sohbeti bu sunucu olmadan yeniden başlatacaktır.",
     "antigravitySigningInSelectLater": "Antigravity oturum açıyor. Tamamlandıktan sonra bir hesap seçin.",
     "antigravityIdentifyUnreachable": "Antigravity hesabını tanımlamak için Google’a ulaşılamadı; hiçbir şey kaydedilmedi.",
     "antigravityKeychainUnanswered": "Anahtar zinciri yanıt vermedi. Kilidini açıp tekrar deneyin.",
-    "antigravityKeychainDenied": "OrcaVIP’nın anahtar zincirindeki agy oturumuna erişimi reddedildi. Hesapları göstermek veya değiştirmek için istendiğinde izin verin.",
+    "antigravityKeychainDenied": "Orca’nın anahtar zincirindeki agy oturumuna erişimi reddedildi. Hesapları göstermek veya değiştirmek için istendiğinde izin verin.",
     "antigravityMultipleSignInRequests": "Antigravity birden fazla Google oturum açma isteği başlattı.",
     "orcaAccountOrgPolicyInvalid": "Bu cihazda geçersiz bir kuruluş politikası var ({{error}}). BT yöneticinizle iletişime geçin.",
     "orcaAccountOrgNotApproved": "Bu cihaz kuruluşunuz tarafından yönetiliyor. Onaylı bir kuruluşa ait hesapla oturum açın.",
     "gitAmInProgress": "Commit yapmadan önce devam eden git am işlemini tamamlayın veya iptal edin.",
     "noMergeInProgress": "Devam eden bir birleştirme yok.",
-    "googleSignInNetwork": "OrcaVIP bu bilgisayardan Google’a ulaşamadı. VPN, proxy veya HTTPS denetiminizi kontrol edip tekrar deneyin.",
-    "googleSignInInvalidClient": "Google bu uygulamanın istemci gizli anahtarını reddetti. İstemci dosyasını yeniden indirip OrcaVIP’ya aktarın.",
-    "googleSignInInvalidGrant": "Google bu oturum açma işleminin zaten kullanıldığını veya süresinin dolduğunu bildiriyor. OrcaVIP’da yeniden başlatın.",
-    "googleSignInRefused": "Google oturum açma işlemini tamamlamadı. OrcaVIP’da yeniden başlatın.",
+    "googleSignInNetwork": "Orca bu bilgisayardan Google’a ulaşamadı. VPN, proxy veya HTTPS denetiminizi kontrol edip tekrar deneyin.",
+    "googleSignInInvalidClient": "Google bu uygulamanın istemci gizli anahtarını reddetti. İstemci dosyasını yeniden indirip Orca’ya aktarın.",
+    "googleSignInInvalidGrant": "Google bu oturum açma işleminin zaten kullanıldığını veya süresinin dolduğunu bildiriyor. Orca’da yeniden başlatın.",
+    "googleSignInRefused": "Google oturum açma işlemini tamamlamadı. Orca’da yeniden başlatın.",
     "googleSignInNoAccount": "Google hangi hesabın oturum açtığını bildirmedi. Tekrar deneyin.",
     "googleSignInNoRefreshToken": "Google kalıcı bir oturum döndürmedi. Tekrar deneyin.",
-    "googleSignInSaveFailed": "OrcaVIP, Google hesabını bu bilgisayara kaydedemedi. Tekrar deneyin.",
-    "googleSignInExpired": "Google oturum açma işleminin süresi doldu. OrcaVIP’da yeniden başlatın.",
+    "googleSignInSaveFailed": "Orca, Google hesabını bu bilgisayara kaydedemedi. Tekrar deneyin.",
+    "googleSignInExpired": "Google oturum açma işleminin süresi doldu. Orca’da yeniden başlatın.",
     "googleSignInCancelled": "Google oturum açma işlemi iptal edildi.",
-    "googleSignInPortUnavailable": "OrcaVIP, Google’ın geri döneceği yerel bir bağlantı noktası açamadı.",
-    "googleSignInFailed": "Google oturum açma işlemi başarısız oldu. OrcaVIP’da yeniden başlatın.",
+    "googleSignInPortUnavailable": "Orca, Google’ın geri döneceği yerel bir bağlantı noktası açamadı.",
+    "googleSignInFailed": "Google oturum açma işlemi başarısız oldu. Orca’da yeniden başlatın.",
     "googleSignInNotStarted": "Google oturum açma işlemi başlamadı.",
     "desktopClientSteps": "Google Cloud Console’da Kimlik Bilgileri’ni ({{page}}) açın, Kimlik bilgisi oluştur › OAuth istemci kimliği › Masaüstü uygulaması yolunu seçin ve ardından \"OAuth istemcisi oluşturuldu\" iletişim kutusunda JSON indir’e tıklayın.",
     "googleClientFileTooLarge": "Bu dosya bir Google istemci dosyası olmak için fazla büyük. {{steps}}",
     "googleClientFileNotJson": "Bu bir Google istemci dosyası değil (JSON değil). {{steps}}",
     "googleClientFileNotClient": "Bu bir Google istemci dosyası değil. {{steps}}",
     "googleClientFileServiceAccount": "Bu, bir kişinin oturum açması için kullanılamayan bir hizmet hesabı anahtarıdır. Bunun yerine bir Masaüstü uygulaması istemcisi seçin. {{steps}}",
-    "googleClientFileSavedSignIn": "Bu bir istemci dosyası değil, kayıtlı bir Google oturumudur. Paylaşmayın; OrcaVIP oturumunuzu kendi açar. {{steps}}",
+    "googleClientFileSavedSignIn": "Bu bir istemci dosyası değil, kayıtlı bir Google oturumudur. Paylaşmayın; Orca oturumunuzu kendi açar. {{steps}}",
     "googleClientFileWebClient": "Bu bir Web uygulaması istemcisidir. Masaüstü uygulaması istemcisi seçin. {{steps}}",
     "googleClientFileNotOAuth": "Bu bir Google OAuth istemci dosyası değil. {{steps}}",
     "googleClientFileNoSecret": "Bu Masaüstü uygulaması istemci dosyasında istemci gizli anahtarı yok. Google bunu yalnızca istemci oluşturduktan hemen sonra indirdiğiniz dosyaya ekler. {{steps}}",
     "googleClientFileDamaged": "Bu Masaüstü uygulaması istemci dosyası hasarlı. {{steps}}",
     "googleReadinessUnreachable": "Google’a ulaşılamadı.",
-    "claudeUnrenderableContent": "Claude, OrcaVIP’nın henüz görüntüleyemediği içerik gönderdi",
+    "claudeUnrenderableContent": "Claude, Orca’nın henüz görüntüleyemediği içerik gönderdi",
     "commandNotStarted": "Komut henüz başlamadı.",
-    "piDialogTooLarge": "Pi çok büyük veya açık iletişim kutusu sınırını aşan bir iletişim kutusu istedi, bu nedenle OrcaVIP bunu iptal etti."
+    "piDialogTooLarge": "Pi çok büyük veya açık iletişim kutusu sınırını aşan bir iletişim kutusu istedi, bu nedenle Orca bunu iptal etti."
   },
   "activity": {
     "access": {
@@ -10403,11 +10417,11 @@
     "error": "Artifact'ler yüklenemedi",
     "disabled": "Bu bilgisayarda artifact paylaşımı kapalı.",
     "unconfigured": "Bu bilgisayarda artifact'ler yapılandırılmamış.",
-    "signInHint": "{{host}} üzerinde OrcaVIP'da oturum açın, ardından yeniden deneyin.",
+    "signInHint": "{{host}} üzerinde Orca'da oturum açın, ardından yeniden deneyin.",
     "noResults": "Yüklenen artifact'lerde eşleşme yok",
     "clear": "Aramayı temizle",
     "empty": "Henüz artifact yok",
-    "emptyHint": "OrcaVIP'dan yayımladığınız HTML ve Markdown dosyaları burada görünür.",
+    "emptyHint": "Orca'dan yayımladığınız HTML ve Markdown dosyaları burada görünür.",
     "retryMore": "Daha fazlasını yüklemeyi yeniden dene",
     "more": "Daha fazla artifact yükle",
     "expired": "Bağlantının süresi doldu",
@@ -10416,8 +10430,8 @@
   },
   "crashReport": {
     "sent": "Çökme raporu gönderildi.",
-    "uiErrorTitle": "OrcaVIP'da kurtarılabilir bir arayüz hatası oluştu",
-    "closedTitle": "OrcaVIP beklenmedik şekilde kapandı",
+    "uiErrorTitle": "Orca'da kurtarılabilir bir arayüz hatası oluştu",
+    "closedTitle": "Orca beklenmedik şekilde kapandı",
     "uiErrorDescription": "Hata veren arayüz bölümünü anlamamıza yardımcı olmak için gizliliğinizi koruyan bir tanılama raporu gönderin.",
     "closedSummary": "Bunu düzeltebilmemiz için gizliliği koruyan bir rapor gönderin.",
     "uiErrorNotesPlaceholder": "İsteğe bağlı: bu arayüz hatasından önce ne yapıyordunuz?",

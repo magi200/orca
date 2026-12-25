@@ -43,7 +43,7 @@ function connectPipe(path: string, nonce: string, fd: number): Promise<Socket> {
   })
 }
 
-export function toErrorPayload(error: unknown): WorkerThreadChildErrorPayload {
+function toErrorPayload(error: unknown): WorkerThreadChildErrorPayload {
   if (!(error instanceof Error)) {
     return { message: String(error) }
   }

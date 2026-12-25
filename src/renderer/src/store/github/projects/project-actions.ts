@@ -1,5 +1,6 @@
 import { translate } from '@/i18n/i18n'
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
 import type { GetProjectViewTableResult } from '../../../../../shared/github/projects/project-result-types'
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
@@ -19,8 +20,8 @@ import {
 import { createProjectFieldActions } from './project-field-mutations'
 
 export const createProjectActions = (
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<
   GitHubSlice,
   'fetchProjectViewTable' | 'updateProjectFieldValue' | 'clearProjectFieldValue'
@@ -72,7 +73,12 @@ export const createProjectActions = (
       try {
         const envelope =
           target.kind === 'environment'
-            ? await callRuntimeRpc(target, 'github.project.viewTable', args, { timeoutMs: 60_000 })
+            ? await callRuntimeRpc<GetProjectViewTableResult>(
+                target,
+                'github.project.viewTable',
+                args,
+                { timeoutMs: 60_000 }
+              )
             : await window.api.gh.getProjectViewTable(args)
         if (envelope.ok) {
           // Board rows are partial and unversioned: they can only ask task records to verify.

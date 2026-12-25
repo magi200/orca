@@ -5,15 +5,9 @@ import {
 } from '@/store/keyed-subscriptions/live-tab-title-store'
 import { titleAfterConfirmedShell } from '../../../../../../shared/workspace-layout/terminal-surfaces/terminal-pane-title-reset'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PaneSessionBase } from '../pane-session-field-groups'
-
-export type ConfirmedShellAgentTitleSession = PaneSessionBase &
-  Pick<ConnectPanePtySession, 'neutralTerminalTitle' | 'manager'>
 
 // Clear only agent-named titles on confirmed shell return; plain codex/grok can leave OSC titles the shell never repaints.
-export function clearStaleAgentTabTitleOnConfirmedShell(
-  session: ConfirmedShellAgentTitleSession
-): void {
+export function clearStaleAgentTabTitleOnConfirmedShell(session: ConnectPanePtySession): void {
   const state = useAppStore.getState()
   const currentTitle = readLiveRuntimePaneTitle(
     state.runtimePaneTitlesByTabId,

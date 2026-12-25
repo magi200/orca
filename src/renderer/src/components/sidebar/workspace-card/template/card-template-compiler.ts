@@ -11,7 +11,6 @@ import {
   type CardTemplate,
   type CardTemplateNode
 } from '../../../../../../shared/workspace-cards/card-template-schema'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 /** A layout primitive drawn as a host element. */
 export type CardHostElement = {
@@ -92,7 +91,10 @@ class Compiler<Context> {
     try {
       return compileCardExpression(source).evaluate
     } catch (error) {
-      throw new CardTemplateCompileError(errorMessage(error), path)
+      throw new CardTemplateCompileError(
+        error instanceof Error ? error.message : String(error),
+        path
+      )
     }
   }
 

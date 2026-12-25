@@ -1,7 +1,6 @@
 // Capable streams stamp tabsRevision and may encode updated tabs as previous-frame indexes or full tabs.
 // Bases are per-worktree/per-stream; non-tab fields stay whole, and legacy clients see neither delta nor revision.
 import { SESSION_TABS_TAB_DELTA_RUNTIME_CAPABILITY } from '../protocol/session-tabs-runtime-capabilities'
-import { isPlainRecord } from '../../validation/plain-record'
 
 export type SessionTabsTabDeltaRef = number | Record<string, unknown>
 
@@ -67,7 +66,7 @@ export function createSessionTabsTabDeltaEncoder(
     full,
     update: (frame) => {
       const previous = sentByWorktree.get(frame.worktree)
-      const tabs = frame.tabs.filter(isPlainRecord)
+      const tabs = frame.tabs.filter(isRecord)
       if (frame.removed === true || !previous || tabs.length !== frame.tabs.length) {
         return full(frame)
       }
@@ -115,7 +114,7 @@ export function createSessionTabsTabDeltaDecoder(): {
       if (
         !base ||
         typeof tabsRevision !== 'number' ||
-        !isPlainRecord(tabsDelta) ||
+        !isRecord(tabsDelta) ||
         tabsDelta.baseRevision !== base.revision ||
         !Array.isArray(tabsDelta.tabs)
       ) {
@@ -128,7 +127,7 @@ export function createSessionTabsTabDeltaDecoder(): {
             return null
           }
           tabs.push(base.tabs[ref])
-        } else if (isPlainRecord(ref)) {
+        } else if (isRecord(ref)) {
           tabs.push(ref)
         } else {
           return null
@@ -147,7 +146,7 @@ export function createSessionTabsTabDeltaDecoder(): {
   }
   return {
     decode: (result) => {
-      if (!isPlainRecord(result)) {
+      if (!isRecord(result)) {
         return { ok: true, result }
       }
       if (result.type === 'snapshots' && Array.isArray(result.snapshots)) {
@@ -155,7 +154,7 @@ export function createSessionTabsTabDeltaDecoder(): {
         tabsByWorktree.clear()
         const snapshots: unknown[] = []
         for (const snapshot of result.snapshots) {
-          const restored = isPlainRecord(snapshot) ? restoreEntry(snapshot) : snapshot
+          const restored = isRecord(snapshot) ? restoreEntry(snapshot) : snapshot
           if (restored === null) {
             return { ok: false }
           }
@@ -170,4 +169,8 @@ export function createSessionTabsTabDeltaDecoder(): {
       return restored === null ? { ok: false } : { ok: true, result: restored }
     }
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

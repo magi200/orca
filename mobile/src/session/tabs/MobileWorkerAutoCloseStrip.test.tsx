@@ -4,10 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WorkerAutoCloseState } from '../../../../src/shared/orchestration/workers/worker-auto-close'
 import { HostRouteNoticeBanner } from '../../components/host-connection/HostRouteNoticeBanner'
 import { applyMobileColorScheme, paletteForScheme, radii } from '../../theme/mobile-theme'
-import {
-  MobileWorkerAutoCloseStrip,
-  type MobileWorkerAutoCloseStripController
-} from './MobileWorkerAutoCloseStrip'
+import type { MobileSessionController } from '../use-mobile-session-controller'
+import { MobileWorkerAutoCloseStrip } from './MobileWorkerAutoCloseStrip'
 
 vi.mock('react-native', () => ({
   View: 'View',
@@ -60,8 +58,11 @@ function styleOf(node: ReactTestInstance): Record<string, unknown> {
   return Object.assign({}, ...[resolved].flat(Infinity).filter(Boolean))
 }
 
-function makeController(): MobileWorkerAutoCloseStripController {
-  return {
+function makeController(): MobileSessionController {
+  const stub: Pick<
+    MobileSessionController,
+    'client' | 'connState' | 'sessionTabs' | 'activeSessionTabId'
+  > = {
     client: null,
     connState: 'connected',
     sessionTabs: [
@@ -76,6 +77,8 @@ function makeController(): MobileWorkerAutoCloseStripController {
     ],
     activeSessionTabId: 'tab-1'
   }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: MobileWorkerAutoCloseStrip only reads client, connState, sessionTabs, and activeSessionTabId.
+  return stub as MobileSessionController
 }
 
 describe('MobileWorkerAutoCloseStrip', () => {

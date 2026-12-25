@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { awaitWindowsHostGitEnvironmentReady } from '../../../git/command-runner/host-routing/windows-host-git-environment'
 import { getRemoteCommitUrl, getRemoteFileUrl } from '../../../git/remotes/repo-remote-queries'
@@ -10,7 +11,7 @@ import { getConnectionExecutionHostId } from '../../../../shared/execution-host/
 
 export function registerFilesystemGitUrlHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   const { store } = context
   ipc.handle(

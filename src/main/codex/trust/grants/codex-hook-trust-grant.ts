@@ -59,6 +59,10 @@ const diagnostics = {
   verifyFailed: 0,
   lastFallbackReason: null as CodexTrustGrantFallbackReason | null
 }
+export type CodexTrustGrantDiagnostics = typeof diagnostics
+
+export const getCodexTrustGrantDiagnostics = (): CodexTrustGrantDiagnostics => ({ ...diagnostics })
+
 type GrantSessionRunner = (
   request: CodexHookTrustGrantRequest
 ) => Promise<CodexHookTrustGrantSessionResult>
@@ -173,7 +177,7 @@ async function runGrantAttempt(
   hostKey: CodexAppServerHostKey,
   beforeSession: (() => void) | undefined
 ): Promise<CodexManagedTrustGrantOutcome> {
-  // Callers settle OrcaVIP's own hash-bound keys; restoring config would undo concurrent user saves.
+  // Callers settle Orca's own hash-bound keys; restoring config would undo concurrent user saves.
   const attempt: GrantAttempt = {
     plan,
     expected,

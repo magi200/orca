@@ -1,5 +1,5 @@
 /**
- * What converting a UNC Windows-drive project to its drive path does with each saved field;
+ * What converting a UNC Windows-drive project to its drive path (D1c) does with each saved field;
  * src/main/wsl/filesystem/wsl-drive-unc-state-rewrite.ts applies it.
  */
 import type { PersistedState } from '../orca-profiles/persisted-state-types'
@@ -60,7 +60,7 @@ export const WSL_DRIVE_UNC_STATE_DISPOSITIONS = {
   featureInteractionTelemetryBuckets: 'keep',
   codexResetCreditAttemptLedger: 'keep',
   chatUiLaunchTipAudience: 'keep',
-  // A bot's home is an OrcaVIP-owned folder, never a converted project.
+  // A bot's home is an Orca-owned folder, never a converted project.
   bots: 'keep',
   botsNewerAgents: 'keep',
   botsUnreadable: 'keep',

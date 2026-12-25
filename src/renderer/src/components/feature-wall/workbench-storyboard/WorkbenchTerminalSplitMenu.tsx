@@ -68,7 +68,10 @@ export function WorkbenchTerminalSplitMenu(props: {
           <SplitRightIcon />
         </span>
         <span className="whitespace-nowrap leading-none">
-          {t('auto.components.feature.wall.WorkbenchAnimatedVisual.e370fa8c2b', 'Split Pane Right')}
+          {t(
+            'auto.components.feature.wall.WorkbenchAnimatedVisual.e370fa8c2b',
+            'Split Terminal Right'
+          )}
         </span>
         <span className="font-mono text-[11px] text-muted-foreground">
           {props.splitRightShortcutLabel}
@@ -79,7 +82,10 @@ export function WorkbenchTerminalSplitMenu(props: {
           <SplitDownIcon />
         </span>
         <span className="whitespace-nowrap leading-none">
-          {t('auto.components.feature.wall.WorkbenchAnimatedVisual.ca2cfbf188', 'Split Pane Down')}
+          {t(
+            'auto.components.feature.wall.WorkbenchAnimatedVisual.ca2cfbf188',
+            'Split Terminal Down'
+          )}
         </span>
         <span className="font-mono text-[11px] text-muted-foreground">
           {props.splitDownShortcutLabel}

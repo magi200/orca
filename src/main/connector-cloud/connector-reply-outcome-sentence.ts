@@ -4,7 +4,7 @@ import type { JournalConnectorReplyOutcome } from '../../shared/agent-session/jo
 const NO_ANSWER = 'No reply was written. Ask again if you still need one.'
 const TOOLS_RAN_NOTE = 'Some actions may have run; check before asking again.'
 
-/** What the thread reads for an outcome with no prose. */
+/** What the thread reads for an outcome with no prose (design §5). */
 export function outcomeSentence(
   outcome: JournalConnectorReplyOutcome,
   hostName: string,
@@ -24,9 +24,9 @@ export function outcomeSentence(
     case 'stop_covered':
       return `Stopped on ${hostName}.`
     case 'cleared':
-      return 'The chat was cleared in OrcaVIP before this was answered. Ask again.'
+      return 'The chat was cleared in Orca before this was answered. Ask again.'
     case 'not_found':
-      return `OrcaVIP on ${hostName} no longer has this request. Ask again.`
+      return `Orca on ${hostName} no longer has this request. Ask again.`
     case 'unattributed':
       return `Done on ${hostName}, answered together with the earlier messages.`
   }

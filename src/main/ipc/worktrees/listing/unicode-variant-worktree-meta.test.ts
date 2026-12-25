@@ -95,12 +95,8 @@ describe('worktree metadata saved under another Unicode spelling of a listed pat
     const { store, repo } = setup()
     const saved = store.setWorktreeMeta(local(nfdId), { preserveBranchOnDelete: true })
     class RemovalRuntime extends OrcaRuntimeService {
-      constructor(owner: Store) {
-        super(owner)
-        vi.spyOn(this.worktreeCatalog, 'listRepo').mockResolvedValue({
-          ok: true,
-          worktrees: gitRows
-        })
+      protected override async listRepoWorktreesForListing() {
+        return { ok: true, worktrees: gitRows }
       }
     }
     const target = await new RemovalRuntime(store).resolveWorktreeRemovalTarget(`id:${nfdId}`)
@@ -120,12 +116,8 @@ describe('worktree metadata saved under another Unicode spelling of a listed pat
         isMainWorktree: false
       }))
       class ChurnRuntime extends OrcaRuntimeService {
-        constructor(owner: Store) {
-          super(owner)
-          vi.spyOn(this.worktreeCatalog, 'listRepo').mockResolvedValue({
-            ok: true,
-            worktrees: churnRows
-          })
+        protected override async listRepoWorktreesForListing() {
+          return { ok: true, worktrees: churnRows }
         }
       }
       const churnRuntime = new ChurnRuntime(store)
@@ -144,12 +136,8 @@ describe('worktree metadata saved under another Unicode spelling of a listed pat
     // Full listing runs while the non-ASCII checkout is absent (only ASCII main worktree listed).
     expect(adoptUnicodeVariantWorktreeMeta(store, repo, [{ path: repo.path }])).toBe(false)
     class RestoredRuntime extends OrcaRuntimeService {
-      constructor(owner: Store) {
-        super(owner)
-        vi.spyOn(this.worktreeCatalog, 'listRepo').mockResolvedValue({
-          ok: true,
-          worktrees: gitRows
-        })
+      protected override async listRepoWorktreesForListing() {
+        return { ok: true, worktrees: gitRows }
       }
     }
     const target = await new RestoredRuntime(store).resolveWorktreeRemovalTarget(`id:${nfcId}`)

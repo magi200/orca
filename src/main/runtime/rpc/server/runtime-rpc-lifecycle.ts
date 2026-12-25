@@ -101,7 +101,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         this.queueRelayPhonesChanged()
         // A connector that said hello before this (orca serve) says it again, now with hostKey.
         this.runtime.notifyBotShareHostKeyReady()
-        // Phone credential removals a quit left queued go to OrcaVIP Cloud again.
+        // Phone credential removals a quit left queued go to Orca Cloud again.
         void this.phoneCredentialOutbox.drain()
         this.hostDescriptor = await loadHostDescriptor(this.userDataPath)
         publishHostDescriptor(this.runtime.getRuntimeId(), this.hostDescriptor)
@@ -253,7 +253,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       onReady: (socket, firstPairedDevice) => {
         connectionLog.record('connected', socket)
         this.accountPhones.connected(socket)
-        this.teammateDevices.phones.connected(socket)
+        this.teammatePhones.connected(socket)
         if (socket.transport.transport === 'direct') {
           this.authenticatedSourceRecorder.note(socket.transport.sourceClass)
         }
@@ -303,7 +303,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
         if (!socket) {
           return
         }
-        this.dispatchAborts.abortAll(socket.ws)
+        this.abortWebSocketDispatches(socket.ws)
         this.stagedReplies.dropSocket(socket.ws)
         this.mobileDesktopRelay?.closePhoneConnection(socket.connectionId)
         this.binaryChannels.closeSocket(socket.connectionId)

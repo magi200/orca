@@ -19,44 +19,7 @@ import { useMobileAttachmentInputLeaseGate } from './use-mobile-attachment-input
 import { useMobileTerminalPaste } from '../../terminal/session/input-controls/use-mobile-terminal-paste'
 import type { MobileSessionAccessorySelectionModel } from '../../terminal/session/accessory-keys/use-mobile-session-accessory-selection'
 
-type MobileSessionAttachmentsScope = Pick<
-  MobileSessionAccessorySelectionModel,
-  | 'worktreeId'
-  | 'client'
-  | 'connState'
-  | 'hostCapabilities'
-  | 'activeHandle'
-  | 'pendingDiffNotesDelivery'
-  | 'showCreateTabDrawer'
-  | 'selectModeActive'
-  | 'setCanPaste'
-  | 'ptyModesRef'
-  | 'deviceTokenRef'
-  | 'clientRef'
-  | 'connStateRef'
-  | 'terminalRefs'
-  | 'activeHandleRef'
-  | 'activeSessionTabTypeRef'
-  | 'flushPendingLiveInputBeforeExternalSend'
-  | 'canSend'
-  | 'showToast'
-  | 'nativeChatScopeKey'
-  | 'nativeChatSendError'
-  | 'nativeChatInputLeaseReadyRef'
-  | 'nativeChatInputLeaseReady'
-  | 'nativeChatController'
-  | 'getActiveWorktreeConnectionId'
-  | 'refreshCanPaste'
-  | 'activeSessionTab'
-  | 'activeSessionTabIdRef'
-  | 'agentSessionHostSupport'
-  | 'hostId'
-  | 'terminalsLoaded'
-  | 'sendTerminalUserInput'
-  | 'sendTerminalUserInputChunks'
->
-
-export function useMobileSessionAttachments(scope: MobileSessionAttachmentsScope) {
+export function useMobileSessionAttachments(scope: MobileSessionAccessorySelectionModel) {
   const {
     worktreeId,
     client,

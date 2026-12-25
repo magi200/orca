@@ -72,20 +72,6 @@ function antigravityLimits(
   }
 }
 
-function chatBilledLimits(
-  chatBilledMethod: 'gemini-api-key' | 'agent-platform'
-): ProviderRateLimits {
-  return {
-    provider: 'antigravity',
-    session: null,
-    weekly: null,
-    updatedAt: NOW - 5 * 60_000,
-    error: null,
-    status: 'unavailable',
-    usageMetadata: { chatBilledMethod }
-  }
-}
-
 type SampleAccount = {
   id: string
   email: string | null
@@ -109,21 +95,17 @@ function makeSummary(account: SampleAccount): AntigravityAccountSummary {
 
 function buildFixture({
   accounts,
-  asSubmenu = false,
-  chatBilledMethod
+  asSubmenu = false
 }: {
   accounts: SampleAccount[]
   asSubmenu?: boolean
-  chatBilledMethod?: 'gemini-api-key' | 'agent-platform'
 }) {
   const active = accounts[0]
-  const activeLimits = chatBilledMethod
-    ? chatBilledLimits(chatBilledMethod)
-    : antigravityLimits(
-        active?.geminiPercent ?? 100,
-        active?.claudePercent ?? 0,
-        active ? { id: active.id, email: active.email } : { id: null, email: 'kelvin@example.com' }
-      )
+  const activeLimits = antigravityLimits(
+    active?.geminiPercent ?? 100,
+    active?.claudePercent ?? 0,
+    active ? { id: active.id, email: active.email } : { id: null, email: 'kelvin@example.com' }
+  )
   const antigravityAccounts: AntigravityAccountUsage[] = accounts.map((account, index) => ({
     accountId: account.id,
     email: account.email,
@@ -246,7 +228,3 @@ export const namedAccounts = buildFixture({ accounts: NAMED_ACCOUNTS })
 export const singleAccount = buildFixture({ accounts: MULTI_ACCOUNTS.slice(0, 1) })
 export const noSavedAccounts = buildFixture({ accounts: [] })
 export const submenu = buildFixture({ accounts: MULTI_ACCOUNTS, asSubmenu: true })
-export const chatApiKeySingleAccount = buildFixture({
-  accounts: MULTI_ACCOUNTS.slice(0, 1),
-  chatBilledMethod: 'gemini-api-key'
-})

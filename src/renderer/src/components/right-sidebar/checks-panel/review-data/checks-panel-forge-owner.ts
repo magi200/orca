@@ -1,5 +1,4 @@
 import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -8,7 +7,8 @@ import { useAppStore } from '@/store/index'
 
 /** A failed checks/comments read, naming the machine that answered so a sign-in error is actionable. */
 export function checksPanelLoadErrorMessage(error: unknown, ownerHostId: string): string {
-  const detail = readIpcErrorDetail(error) ?? errorMessage(error)
+  const detail =
+    readIpcErrorDetail(error) ?? (error instanceof Error ? error.message : String(error))
   let machine: string
   try {
     const target = forgeCredentialTarget({ repoOwnerExecutionHostId: ownerHostId })

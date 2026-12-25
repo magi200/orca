@@ -4,7 +4,6 @@ import type {
   AgentHookInstallState,
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { errorMessage } from '../../shared/errors/error-message'
 import {
   hooksJsonErrorStatus,
   parseHooksJsonText,
@@ -41,7 +40,7 @@ function getExistingFileStatus(
     return hooksJsonErrorStatus(
       'kiro',
       configPath,
-      'Could not parse the OrcaVIP Kiro hooks file',
+      'Could not parse the Orca Kiro hooks file',
       unparsable
     )
   }
@@ -50,7 +49,7 @@ function getExistingFileStatus(
     return standaloneStatus(
       configPath,
       'error',
-      `Left the Kiro hooks file at OrcaVIP's path untouched: ${conflict}`,
+      `Left the Kiro hooks file at Orca's path untouched: ${conflict}`,
       readManagedKiroStandaloneTriggers(file).size > 0
     )
   }
@@ -68,7 +67,7 @@ function buildStandaloneHooksStatus(
   if (raw === null) {
     return config
       ? standaloneStatus(configPath, 'not_installed', null)
-      : standaloneStatus(configPath, 'error', 'Could not read the OrcaVIP Kiro hooks file')
+      : standaloneStatus(configPath, 'error', 'Could not read the Orca Kiro hooks file')
   }
   return getExistingFileStatus(configPath, config, unparsable)
 }
@@ -82,7 +81,7 @@ export function installKiroStandaloneHooks(command: string): AgentHookInstallSta
   const configPath = getKiroStandaloneHooksFilePath()
   const snapshot = readHooksJsonWithRaw(configPath)
   const { raw, config } = snapshot
-  // A file someone else wrote at OrcaVIP's name keeps its hooks.
+  // A file someone else wrote at Orca's name keeps its hooks.
   if (config && (raw === null || getKiroStandaloneHooksFileConflict(config) === null)) {
     const next = buildKiroStandaloneHooksFile(command)
     writeHooksJson(configPath, next)
@@ -107,7 +106,7 @@ export async function installKiroStandaloneHooksRemote(
     await writeHooksJsonRemote(sftp, configPath, buildKiroStandaloneHooksFile(command))
     return standaloneStatus(configPath, 'installed', null, true)
   } catch (err) {
-    return standaloneStatus(configPath, 'error', errorMessage(err))
+    return standaloneStatus(configPath, 'error', err instanceof Error ? err.message : String(err))
   }
 }
 

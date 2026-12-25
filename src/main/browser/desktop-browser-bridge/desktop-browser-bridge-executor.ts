@@ -9,7 +9,6 @@ import {
   type DesktopBrowserBridgeRequest
 } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import { normalizeBrowserNavigationUrl } from '../../../shared/browser/navigation/browser-url'
-import { errorMessage } from '../../../shared/errors/error-message'
 import type { RpcResponse } from '../../runtime/rpc/core'
 import { BrowserError } from '../browser-error'
 import { assertTeamAllowsBrowserUse } from '../browser-team-policy'
@@ -102,7 +101,7 @@ export async function executeDesktopBrowserBridgeRequest(
     if (signal?.aborted) {
       throw new BridgeRefusal(
         DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE,
-        'The OrcaVIP desktop stopped sharing its browser before this command ran.'
+        'The Orca desktop stopped sharing its browser before this command ran.'
       )
     }
     deps.markWorkspaceDriven(workspaceId)
@@ -130,7 +129,7 @@ export async function executeDesktopBrowserBridgeRequest(
       deps.audit({ ...audit, outcome: 'failed', code: error.code })
       return { ok: false, error: { code: error.code, message: error.message } }
     }
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     deps.audit({ ...audit, outcome: 'failed', code: 'runtime_error' })
     return { ok: false, error: { code: 'runtime_error', message } }
   }
@@ -229,7 +228,7 @@ async function scopeRequest(
   if (!requestedWorkspaceId && !page) {
     throw new BridgeRefusal(
       DESKTOP_BROWSER_BRIDGE_SCOPE_CODE,
-      'Run this command inside a workspace on this host, or pass --worktree, so OrcaVIP knows which workspace’s browser tabs it may use.'
+      'Run this command inside a workspace on this host, or pass --worktree, so Orca knows which workspace’s browser tabs it may use.'
     )
   }
   const workspaceId = await deps.resolveWorkspace({ workspaceId: requestedWorkspaceId, page })

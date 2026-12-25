@@ -4,13 +4,13 @@ import {
   throwIfSignalAborted,
   waitForPromiseWithSignal
 } from '../../../../shared/concurrency/abort-signal-reason'
+import { isMissingGitAdminEntry } from '../../../../shared/git/metadata/git-common-directory'
 import {
   CheckoutIdentityRefusal,
   differentCheckoutAtPathError,
   isLockedWorktreeRemovalError,
   isSubmoduleWorktreeRemovalRefusal
 } from '../../../../shared/worktree/removal/removal'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { removeHostEmptyDirectory } from '../../../filesystem/host-tree-removal'
 import { parseWslPath } from '../../../wsl/filesystem/unc-path-access'
 import {
@@ -25,7 +25,6 @@ import {
   stageAndDisposeLinkedWorktreeAdminDir,
   verifyRegistrationRemovedFromGit
 } from './missing-worktree-registration-removal'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 
 const RMDIR_REMAINS_CODES = new Set(['ENOTEMPTY', 'EEXIST', 'EACCES', 'EPERM', 'EBUSY'])
 
@@ -88,7 +87,7 @@ export async function hasLinkedWorktreeSubmoduleStore(
     await waitForPromiseWithSignal(lstat(join(adminDir, 'modules')), options.signal)
     return true
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingGitAdminEntry(error)) {
       return false
     }
     throw error
@@ -227,7 +226,7 @@ function shouldRethrowFallbackError(error: unknown, signal?: AbortSignal): boole
   if (signal?.aborted || error instanceof CheckoutIdentityRefusal) {
     return true
   }
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   return isLockedWorktreeRemovalError(message) || isSubmoduleWorktreeRemovalRefusal(message)
 }
 

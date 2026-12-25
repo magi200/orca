@@ -28,8 +28,6 @@ export type DesktopSidebarFactSources = {
     RuntimeStore,
     | 'getRepos'
     | 'getProjectGroups'
-    | 'getProjectGroup'
-    | 'getProjectHostSetups'
     | 'getFolderWorkspaces'
     | 'getSshTargets'
     | 'getAllWorktreeMeta'

@@ -170,9 +170,7 @@ export async function wakeReusedSleptAgent(
   if (placed.structuredSession || workerChat) {
     return null
   }
-  const incarnation = runtime.sleptAgents.paneForHandle(placed.terminalHandle)
-    ? runtime.getTerminalProcessIncarnation(placed.terminalHandle)
-    : null
+  const incarnation = runtime.sleptAgentProcessIncarnation(placed.terminalHandle)
   await runtime.wakeSleptAgentHandle(placed.terminalHandle, { timeoutMs })
   return incarnation
 }
@@ -195,7 +193,7 @@ async function settleReadinessWait(
     wait.blockedReason
       ? await agentStartupBlockedMessage(runtime, setupStage.terminalHandle, wait.blockedReason)
       : unobserved
-        ? `OrcaVIP lost sight of Setup (${wait.reason}), so it never sent the brief; Setup may still be running.`
+        ? `Orca lost sight of Setup (${wait.reason}), so it never sent the brief; Setup may still be running.`
         : structuredSession
           ? `Setup did not finish before the structured worker started (${wait.status}).`
           : `Agent did not become ready (${wait.status}).`,

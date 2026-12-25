@@ -23,12 +23,12 @@ import {
   sameBotPersonPick,
   type BotChatPersonPick
 } from '../../../../../shared/bots/bot-chat-people'
-import { BotAvatar } from '../avatars/BotAvatar'
+import { BotAvatar } from '../BotAvatar'
 import {
   BotPersonPickItems,
   botPersonPickName,
   type BotPersonPickLabelled
-} from '../access/BotPersonPickItems'
+} from '../BotPersonPickItems'
 import type { BotGroupItemsScope } from '../../../../../shared/bots/bot-group-items-scope'
 import { isBotItemFilterOn, type BotItemFilter } from '../../../../../shared/bots/bot-item-groups'
 
@@ -219,13 +219,7 @@ export function BotItemsFilterButton({
   )
 }
 
-export function BotItemsFilterChip({
-  name,
-  onRemove
-}: {
-  name: string
-  onRemove: () => void
-}): React.JSX.Element {
+function FilterChip({ name, onRemove }: { name: string; onRemove: () => void }): React.JSX.Element {
   const t = useTranslate()
   return (
     <span className="inline-flex h-6 min-w-0 items-center gap-1 rounded-md border border-input pl-2 pr-0.5 text-xs">
@@ -264,10 +258,10 @@ export function BotItemsFilterChips({
   return (
     <div className="flex flex-wrap gap-1 px-2">
       {other && people && own ? (
-        <BotItemsFilterChip name={other} onRemove={() => people.onPick(own.pick)} />
+        <FilterChip name={other} onRemove={() => people.onPick(own.pick)} />
       ) : null}
       {filter.needsYou ? (
-        <BotItemsFilterChip
+        <FilterChip
           name={t('bots.items.status.needsYou', 'Needs you')}
           onRemove={() => onFilter({ ...filter, needsYou: false })}
         />

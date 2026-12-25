@@ -1,4 +1,4 @@
-// A paired machine's relayed WSL host its machine stopped idle: a person's New Terminal wakes
+// A paired machine's relayed WSL host its machine stopped idle (E9): a person's New Terminal wakes
 // it and then opens the terminal; nothing automatic ever reaches it, and a host still listed idle
 // after the wake is refused as asleep, never let past its check.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -158,7 +158,7 @@ describe('a terminal on a relayed WSL host its machine stopped idle', () => {
     expect(relist).toHaveBeenCalledOnce()
     expect(outcome).toMatchObject({
       status: 'failed',
-      message: expect.stringMatching(/OrcaVIP on hostbox isn’t connected/)
+      message: expect.stringMatching(/Orca on hostbox isn’t connected/)
     })
   })
 
@@ -215,7 +215,7 @@ describe('a terminal on a relayed WSL host its machine stopped idle', () => {
   it('opens nothing when the wake failed, and says so once', async () => {
     rpc.mockRejectedValue(new Error('unreachable'))
     const outcome = await terminal(true)
-    const failed = 'Couldn’t wake Ubuntu on hostbox. Check it in OrcaVIP on hostbox.'
+    const failed = 'Couldn’t wake Ubuntu on hostbox. Check it in Orca on hostbox.'
     expect(relist).not.toHaveBeenCalled()
     expect(create).not.toHaveBeenCalled()
     expect(outcome).toEqual({ status: 'failed', message: failed })
@@ -230,7 +230,7 @@ describe('a terminal on a relayed WSL host its machine stopped idle', () => {
     expect(create).not.toHaveBeenCalled()
     expect(outcome).toMatchObject({
       status: 'failed',
-      message: expect.stringMatching(/OrcaVIP on hostbox isn’t connected/)
+      message: expect.stringMatching(/Orca on hostbox isn’t connected/)
     })
   })
 
@@ -241,7 +241,7 @@ describe('a terminal on a relayed WSL host its machine stopped idle', () => {
     expect(create).not.toHaveBeenCalled()
     expect(outcome).toMatchObject({
       status: 'failed',
-      message: expect.stringMatching(/Update OrcaVIP/)
+      message: expect.stringMatching(/Update Orca/)
     })
   })
 })

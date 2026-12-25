@@ -247,8 +247,7 @@ export class DaemonClient {
         this.request<{ canceled: boolean }>(
           'cancelCreateOrAttach',
           { sessionId, requestId },
-          // Outlasts the caller's two waits, so a late answer still counts.
-          NOTIFY_SETTLEMENT_TIMEOUT_MS * 3
+          NOTIFY_SETTLEMENT_TIMEOUT_MS
         )
     })
   }

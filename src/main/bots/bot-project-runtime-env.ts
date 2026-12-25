@@ -1,8 +1,4 @@
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import type { Bot } from '../../shared/bot-types'
-import { readEnvironmentVariable } from '../../shared/shell/launch/environment-overlay'
-import { claudeAutoMemoryInUse } from '../claude/configuration/claude-auto-memory-use'
-import type { SessionEnvLaunch } from '../runtime/agent-session/launch/structured-session-env-resolver'
 import {
   resolveProjectRuntimeContext,
   type ProjectRuntimeContextStore,
@@ -77,30 +73,20 @@ export function getBotProjectDisabledSkills(
   )
 }
 
-const DISABLE_AUTO_MEMORY_ENV = 'CLAUDE_CODE_DISABLE_AUTO_MEMORY'
-
-/** Resolves a bot session's project envVars, and keeps a Claude bot to OrcaVIP's memory unless Claude's
- *  own is in use. Never seals owner secrets into long-lived bot processes. */
+/** Resolves a bot session's project envVars. Never seals owner secrets into long-lived bot processes. */
 export async function resolveBotSessionEnv(
   bot: Pick<Bot, 'id' | 'projectId' | 'projectSecretGrants' | 'skillProjects'> | null,
-  store: BotProjectRuntimeEnvStore | undefined,
-  provider: AgentSessionRecord['provider'],
-  launch: SessionEnvLaunch | undefined,
-  platform: NodeJS.Platform = process.platform
+  store: BotProjectRuntimeEnvStore | undefined
 ): Promise<Record<string, string>> {
-  if (!bot) {
+  if (!bot?.projectId) {
     return {}
   }
-  const { env } = await resolveBotProjectRuntimeEnv({ bot, store, isOwnerTurn: false })
-  if (
-    provider !== 'claude' ||
-    !launch?.configDir ||
-    readEnvironmentVariable(env, DISABLE_AUTO_MEMORY_ENV, platform) !== undefined ||
-    (await claudeAutoMemoryInUse(launch.configDir, launch.cwd))
-  ) {
-    return env
-  }
-  return { ...env, [DISABLE_AUTO_MEMORY_ENV]: '1' }
+  const resolved = await resolveBotProjectRuntimeEnv({
+    bot,
+    store,
+    isOwnerTurn: false
+  })
+  return resolved.env
 }
 
 /** Resolves a Bot's Project envVars and granted secrets. Fails closed if an owner-turn granted secret is unbound or fails resolution. */

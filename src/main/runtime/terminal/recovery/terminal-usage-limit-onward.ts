@@ -7,7 +7,6 @@ import { runTrackedTerminalAccountSwitch } from '../../../telemetry/automatic-ac
 import type {
   AutomaticAccountSwitchCut,
   AutomaticAccountSwitchResult,
-  AutomaticAccountSwitchSourceProof,
   AutomaticSwitchAdapter,
   AutomaticSwitchOnwardCause,
   AutomaticSwitchProvider,
@@ -16,7 +15,6 @@ import type {
 } from '../../../providers/accounts/automatic-switch-adapter'
 import {
   TERMINAL_LIMIT_FOLLOWUP_TIMEOUT_MS as FOLLOWUP_MS,
-  UNSENT_INPUT,
   type AutomaticPaneMover
 } from '../../session-lifecycle/projection/automatic-pane-move'
 import {
@@ -159,15 +157,10 @@ export function maybeRememberTerminalOnward(
   rememberTerminalOnward(map, paneKey, provider, terminal, pty, source, cut, originalId)
 }
 
-export type TerminalSwitchOnward = Pick<
-  ActiveTerminalOnward,
-  'originalId' | 'originalCut' | 'signedOutAt' | 'cause' | 'resetsAt'
->
-
 export function withTerminalOnwardCut(
   base: AutomaticAccountSwitchCut,
   originalCut: AutomaticAccountSwitchCut['cut'],
-  onward: TerminalSwitchOnward | undefined,
+  onward: ActiveTerminalOnward | undefined,
   onwardAccountId: string | undefined
 ): AutomaticAccountSwitchCut {
   if (!onward || !onwardAccountId) {
@@ -248,12 +241,7 @@ export async function moveLimitedTerminalPane(args: {
       adapter.targetHold?.(target, limit.group, deps.now()) === undefined
   })
   if (!moveResult.moved) {
-    return moveResult.reason === UNSENT_INPUT
-      ? {
-          outcome: 'unmoved',
-          reasonText: 'It stayed on this account because its prompt has unsent text.'
-        }
-      : { outcome: 'unmoved' }
+    return { outcome: 'unmoved' }
   }
   if (moveResult.followupAccepted && args.worker?.stopStarted) {
     await args.worker.workerBound
@@ -281,9 +269,8 @@ export async function runTerminalSwitch(args: {
   limit: AutomaticSwitchTerminalLimit
   turnEndedAt: number
   account: string | null
-  onward: TerminalSwitchOnward | undefined
+  onward: ActiveTerminalOnward | undefined
   onwardAccount: string | undefined
-  sourceProof?: AutomaticAccountSwitchSourceProof
   hostLaunchHome: TerminalUsageLimitDeps['hostLaunchHome']
   isCurrent: () => boolean
 }): Promise<AutomaticAccountSwitchResult | undefined> {
@@ -293,7 +280,7 @@ export async function runTerminalSwitch(args: {
   }
   const base = buildTerminalSwitchCut({ ...args, terminal: args.adapter.terminal!, home })
   const cut = withTerminalOnwardCut(
-    args.sourceProof ? { ...base, sourceProof: args.sourceProof } : base,
+    base,
     args.onward?.originalCut ?? base.cut,
     args.onward,
     args.onwardAccount

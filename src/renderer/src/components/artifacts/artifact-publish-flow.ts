@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import type {
+  ArtifactCloudOperation,
   ArtifactPublishResult,
   ArtifactWriteRequest
 } from '../../../../shared/artifacts/artifacts'
@@ -88,7 +89,11 @@ export async function publishArtifactFromSurface(
       return null
     }
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const result = await callRuntimeRpc(LOCAL_RUNTIME, 'artifacts.publish', request)
+      const result = await callRuntimeRpc<ArtifactCloudOperation<ArtifactPublishResult>>(
+        LOCAL_RUNTIME,
+        'artifacts.publish',
+        request
+      )
       if (result.status === 'ok') {
         showArtifactPublishedToast(result.value)
         return result.value
@@ -109,7 +114,7 @@ export async function publishArtifactFromSurface(
       toast.error(
         translate(
           'auto.components.artifacts.artifact-publish-flow.bba20daa6d',
-          'Sign in to OrcaVIP and try again.'
+          'Sign in to Orca and try again.'
         )
       )
       return null
@@ -175,7 +180,7 @@ function artifactPreparationErrorDescription(code: ArtifactPublishPreparationErr
     case 'unreadable':
       return translate(
         'auto.components.artifacts.artifact-publish-flow.e2ed5acd8c',
-        "OrcaVIP couldn't read this file. Check that it still exists and you can open it, then try again."
+        "Orca couldn't read this file. Check that it still exists and you can open it, then try again."
       )
     case 'visual-unreadable':
       return translate(

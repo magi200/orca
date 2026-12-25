@@ -26,9 +26,17 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerAut
   }
 
   protected getPersistedPaneKeyAliases(): LegacyPaneKeyAliasEntry[] {
-    return [...this.legacyPaneKeyAliases].flatMap(
-      ([legacyPaneKey, { ptyId, stablePaneKey, updatedAt }]) =>
-        ptyId ? [{ ptyId, legacyPaneKey, stablePaneKey, updatedAt }] : []
+    return Array.from(this.legacyPaneKeyAliases.entries()).flatMap(([legacyPaneKey, entry]) =>
+      entry.ptyId
+        ? [
+            {
+              ptyId: entry.ptyId,
+              legacyPaneKey,
+              stablePaneKey: entry.stablePaneKey,
+              updatedAt: entry.updatedAt
+            }
+          ]
+        : []
     )
   }
 
@@ -150,27 +158,12 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerAut
     fromPaneKey: string,
     toPaneKey: string,
     ptyId?: string,
-    updatedAt?: number,
+    updatedAt = Date.now(),
     options?: { authorityVerified?: boolean; emitStatusRowMutation?: boolean }
   ): void {
     if (!isValidPaneKey(fromPaneKey) || !isValidPaneKey(toPaneKey)) {
       return
     }
-    const from = this.resolvePaneKeyAlias(fromPaneKey)
-    this.movePaneStatus(fromPaneKey, toPaneKey, ptyId, updatedAt, options)
-    // A pane that reported at its new address first keeps its row there, but its model wait still moves.
-    if (from !== toPaneKey) {
-      this.modelWaits.movePane(from, toPaneKey)
-    }
-  }
-
-  private movePaneStatus(
-    fromPaneKey: string,
-    toPaneKey: string,
-    ptyId?: string,
-    updatedAt = Date.now(),
-    options?: { authorityVerified?: boolean; emitStatusRowMutation?: boolean }
-  ): void {
     const aliases = this.legacyPaneKeyAliases
     const own = aliases.get(fromPaneKey)
     const from = own?.stablePaneKey ?? fromPaneKey
@@ -292,12 +285,21 @@ export abstract class AgentHookServerAuthorityAliases extends AgentHookServerAut
         Object.freeze({ ...authorityObservation, paneKey: toPaneKey, tabId })
       )
     }
-    this.promptSentTelemetry.move(from, toPaneKey)
+    move(this.promptSentDedupeByPaneKey)
     this.clearAssistantMessageRetry(from)
     if (from !== toPaneKey) {
-      this.transcriptPolls.movePane(from, toPaneKey, previousStatus, transferredStatus)
+      if (previousStatus && transferredStatus) {
+        this.replaceTranscriptPollRow(previousStatus, transferredStatus)
+      }
+      this.transcriptPollScheduler.move(from, toPaneKey)
       this.claudeHelperKills.move(from, toPaneKey, previousStatus, transferredStatus)
-      this.interrupts.moveClaudeDismissal(from, toPaneKey)
+      this.claudePermissionDismissals.move(from, toPaneKey)
+      const replay = this.replayTranscriptPolls.get(from)
+      this.replayTranscriptPolls.delete(from)
+      this.replayTranscriptPolls.delete(toPaneKey)
+      if (replay && replay.original === transferredStatus) {
+        this.replayTranscriptPolls.set(toPaneKey, replay)
+      }
     }
     saveAlias()
     this.commitStatusRowMutation(

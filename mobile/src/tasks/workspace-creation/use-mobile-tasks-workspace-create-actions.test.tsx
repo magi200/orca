@@ -198,7 +198,7 @@ describe('useMobileTasksWorkspaceCreateActions agent.launch routing', () => {
     })
 
     await act(async () => {
-      await actions.createWorkspace({ item: taskItem, agentOverride: 'pi' })
+      await actions.createWorkspace(taskItem, undefined, undefined, 'pi')
     })
 
     const launchCall = calls.find((call) => call.method === 'agent.launchReplay')
@@ -285,7 +285,7 @@ describe('useMobileTasksWorkspaceCreateActions agent.launch routing', () => {
     })
 
     await act(async () => {
-      await actions.createWorkspace({ item: taskItem, agentOverride: 'pi' })
+      await actions.createWorkspace(taskItem, undefined, undefined, 'pi')
     })
 
     expect(
@@ -346,11 +346,16 @@ describe('useMobileTasksWorkspaceCreateActions agent.launch routing', () => {
     })
 
     await act(async () => {
-      await actions.createWorkspace({
-        item: taskItem,
-        agentOverride: 'pi',
-        branchNameOverride: 'feature/fixed'
-      })
+      await actions.createWorkspace(
+        taskItem,
+        undefined,
+        undefined,
+        'pi',
+        undefined,
+        undefined,
+        undefined,
+        'feature/fixed'
+      )
     })
 
     expect(createCalls).toBe(1)
@@ -461,7 +466,7 @@ describe('useMobileTasksWorkspaceCreateActions hosted review start point', () =>
 
       const actions = mountCreateActions({ client, hostCapabilities: [], onPush: () => {} })
       await act(async () => {
-        await actions.createWorkspace({ item, agentOverride: 'blank' })
+        await actions.createWorkspace(item, undefined, undefined, 'blank')
       })
 
       expect(calls.find((call) => call.method === resolveMethod)?.params).toEqual(resolveParams)
@@ -506,7 +511,7 @@ describe('useMobileTasksWorkspaceCreateActions hosted review start point', () =>
 
     const actions = mountCreateActions({ client, hostCapabilities: [], onPush: () => {} })
     await act(async () => {
-      await actions.createWorkspace({ item: githubCase.item, agentOverride: 'blank' })
+      await actions.createWorkspace(githubCase.item, undefined, undefined, 'blank')
     })
 
     expect(createCalls).toBe(1)

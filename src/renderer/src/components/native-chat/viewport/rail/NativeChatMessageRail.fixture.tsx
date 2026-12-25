@@ -12,7 +12,7 @@ const PROMPTS = [
   'Check the build on Windows before lunch',
   'Can you explain how paging older history works in the transcript window and where the rail fits?',
   'Fix the typo in the settings page',
-  'Draft the release notes for Friday'
+  'Draft release notes for the bots page'
 ]
 
 function chat(count: number): NativeChatMessage[] {
@@ -37,35 +37,6 @@ function chat(count: number): NativeChatMessage[] {
     )
   }
   return rows
-}
-
-/** A daily chat: a person's message after every six automation runs. */
-function chatWithRuns(count: number): NativeChatMessage[] {
-  return chat(count).map((row, index) => {
-    const turn = Math.floor(index / 2)
-    if (row.role !== 'user' || turn % 7 === 0) {
-      return row
-    }
-    const name = turn % 2 === 0 ? 'Morning inbox check' : 'Build status'
-    return {
-      ...row,
-      automationRun: {
-        runId: `run-${turn}`,
-        automation: {
-          id: name,
-          name,
-          enabled: true,
-          nextRunAt: STARTED_AT,
-          updatedAt: STARTED_AT,
-          dtstart: STARTED_AT,
-          rrule: 'FREQ=DAILY',
-          workspaceId: null
-        },
-        trigger: 'scheduled',
-        instructionsLength: 0
-      }
-    }
-  })
 }
 
 function sessionOf(rows: NativeChatMessage[]): NativeChatLiveSession {
@@ -113,18 +84,20 @@ async function filterFor(frame: HTMLElement, query: string): Promise<void> {
 
 function Chat({
   count,
-  rows = chat(count),
   height = 640,
   composer = false
 }: {
   count: number
-  rows?: NativeChatMessage[]
   height?: number
   composer?: boolean
 }): React.JSX.Element {
   return (
     <div className="flex flex-col" style={{ height }}>
-      <NativeChatMessageList session={sessionOf(rows)} isWorking={false} expandSignal={false} />
+      <NativeChatMessageList
+        session={sessionOf(chat(count))}
+        isWorking={false}
+        expandSignal={false}
+      />
       {composer ? (
         <div className="relative h-24 shrink-0 border-t border-border bg-background p-3 text-sm text-muted-foreground">
           Ask anything
@@ -137,12 +110,6 @@ function Chat({
 export const longChatPreview = defineFixture({
   width: 760,
   render: () => <Chat count={180} />,
-  interact: hoverRail
-})
-
-export const automationRunsPreview = defineFixture({
-  width: 760,
-  render: () => <Chat count={43} rows={chatWithRuns(43)} />,
   interact: hoverRail
 })
 

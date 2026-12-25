@@ -1,16 +1,13 @@
-import { isLazyChunkLoadError, loadChunkWithRetry } from '@/app-shell/startup/lazy-with-retry'
-
 /**
  * Keeps already-async store actions off the boot graph until first use. Create one per store
  * instance so test store resets never share a loaded factory. `onLoadFailure` settles an action
- * whose callers rely on it never rejecting when its chunk still fails to load after retries.
+ * whose callers rely on it never rejecting when its chunk fails to load.
  */
 export function createLazyActionGroup<T>(
-  load: () => Promise<T>,
-  reloadKey = 'lazy-action-group'
+  load: () => Promise<T>
 ): <A extends unknown[], R>(
   pick: (actions: T) => (...args: A) => Promise<R>,
-  onLoadFailure?: (error: unknown, args: NoInfer<A>) => NoInfer<R>
+  onLoadFailure?: (error: unknown) => R
 ) => (...args: A) => Promise<R> {
   let loaded: T | null = null
   let loading: Promise<T> | null = null
@@ -24,14 +21,12 @@ export function createLazyActionGroup<T>(
         return pick(loaded)(...args)
       }
       queued += 1
-      // No reload recovery: it would discard the very action the user is waiting on.
-      loading ??= loadChunkWithRetry(load, { reloadKey, canRecover: () => false }).then(
+      loading ??= load().then(
         (actions) => (loaded = actions),
         (error: unknown) => {
           // A transient chunk-load failure must not poison later calls.
           loading = null
-          // The contained error only says recovery was skipped; callers show the browser's reason.
-          throw isLazyChunkLoadError(error) ? error.cause : error
+          throw error
         }
       )
       return loading.then(
@@ -47,7 +42,7 @@ export function createLazyActionGroup<T>(
         (error: unknown) => {
           queued -= 1
           if (onLoadFailure) {
-            return onLoadFailure(error, args)
+            return onLoadFailure(error)
           }
           throw error
         }

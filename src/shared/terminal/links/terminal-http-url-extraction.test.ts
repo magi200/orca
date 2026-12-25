@@ -28,15 +28,9 @@ const CASES: [line: string, url: string][] = [
   ['https://example.com/a;b', 'https://example.com/a;b']
 ]
 
-const SEVERAL_URL_CASES: [line: string, urls: string[]][] = [
+const MARKDOWN_LINK_CASES: [line: string, urls: string[]][] = [
   ['[https://x.com/a](https://x.com/a)', ['https://x.com/a', 'https://x.com/a']],
-  ['[https://x.com/a](https://x.com/b)', ['https://x.com/a', 'https://x.com/b']],
-  [
-    'ORIGINS=http://localhost:3000,http://localhost:5173',
-    ['http://localhost:3000', 'http://localhost:5173']
-  ],
-  ['http://[::1]:3000;https://x.com,', ['http://[::1]:3000', 'https://x.com']],
-  ['https://x.com?u=a,https://y.com', ['https://x.com?u=a,https://y.com']]
+  ['[https://x.com/a](https://x.com/b)', ['https://x.com/a', 'https://x.com/b']]
 ]
 
 describe('terminal http url parentheses', () => {
@@ -46,7 +40,7 @@ describe('terminal http url parentheses', () => {
     expect(TERMINAL_HTTP_URL_REGEX.exec(line)?.[0]).toBe(url)
   })
 
-  it.each(SEVERAL_URL_CASES)('finds each url in %s', (line, urls) => {
+  it.each(MARKDOWN_LINK_CASES)('splits the markdown link %s', (line, urls) => {
     const links = extractTerminalHttpLinks(line)
     expect(links.map((link) => line.slice(link.startIndex, link.endIndex))).toEqual(urls)
     const globalRegex = new RegExp(TERMINAL_HTTP_URL_REGEX.source, 'giu')

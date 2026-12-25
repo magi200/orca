@@ -18,7 +18,7 @@ import {
   resolveRunningWslDistros,
   type RunningWslDistroReadOptions
 } from './wsl-running-distro-cache'
-import { wslHomeProbeArgs, wslHomeProbeCache } from './wsl-home-probe'
+import { getWslHomeAsync, wslHomeProbeArgs, wslHomeProbeCache } from './wsl-home-probe'
 import { getCachedWslHome, rememberWslHome } from './wsl-home-cache'
 import { toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import { notifyWslDiscoveryChanged } from './wsl-discovery-change'
@@ -301,4 +301,12 @@ export function getWslHome(distro: string): string | null {
   } catch {
     return null
   }
+}
+
+/** UNC home roots for distros that are running at discovery time. */
+export async function listRunningWslHomeDirsAsync(): Promise<string[]> {
+  const homes = await Promise.all(
+    (await listRunningWslDistrosAsync()).map((distro) => getWslHomeAsync(distro))
+  )
+  return homes.filter((home): home is string => Boolean(home))
 }

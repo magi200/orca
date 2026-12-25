@@ -1,10 +1,19 @@
-import { Maximize2, Minimize2, Rows2, PanelsTopLeft, Columns2, X } from 'lucide-react'
+import {
+  Copy,
+  Maximize2,
+  Minimize2,
+  PanelBottomClose,
+  PanelsTopLeft,
+  PanelRightClose,
+  Pencil,
+  X
+} from 'lucide-react'
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut
 } from '@/components/ui/dropdown-menu'
-import { CopyIdSubmenu } from '@/components/terminal-pane/clipboard/CopyIdSubmenu'
+import { ClearPaneTitleMenuItem } from '@/components/terminal-pane/titles/ClearPaneTitleMenuItem'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatContextMenuActions } from './use-native-chat-context-menu'
 
@@ -20,15 +29,15 @@ export function NativeChatPaneMenuItems({
     <>
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={actions.onSplitRight}>
-        <Columns2 />
-        {t('auto.components.terminal.pane.TerminalContextMenu.20e565d865', 'Split Pane Right')}
+        <PanelRightClose />
+        {t('auto.components.terminal.pane.TerminalContextMenu.20e565d865', 'Split Terminal Right')}
         {splitShortcutLabels ? (
           <DropdownMenuShortcut>{splitShortcutLabels.right}</DropdownMenuShortcut>
         ) : null}
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={actions.onSplitDown}>
-        <Rows2 />
-        {t('auto.components.terminal.pane.TerminalContextMenu.98bccf4fa2', 'Split Pane Down')}
+        <PanelBottomClose />
+        {t('auto.components.terminal.pane.TerminalContextMenu.98bccf4fa2', 'Split Terminal Down')}
         {splitShortcutLabels ? (
           <DropdownMenuShortcut>{splitShortcutLabels.down}</DropdownMenuShortcut>
         ) : null}
@@ -36,7 +45,7 @@ export function NativeChatPaneMenuItems({
       {actions.canEqualizePaneSizes ? (
         <DropdownMenuItem onSelect={actions.onEqualizePaneSizes}>
           <PanelsTopLeft />
-          {t('auto.components.terminal.pane.TerminalContextMenu.06c2b0f043', 'Equalize Panes')}
+          {t('auto.components.terminal.pane.TerminalContextMenu.06c2b0f043', 'Equalize Pane Sizes')}
         </DropdownMenuItem>
       ) : null}
       {actions.canExpandPane ? (
@@ -48,22 +57,27 @@ export function NativeChatPaneMenuItems({
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuSeparator />
-      <CopyIdSubmenu>
-        {actions.canCopyAgentSessionId ? (
-          <DropdownMenuItem onSelect={actions.onCopyAgentSessionId}>
-            {t('components.terminalPane.TerminalContextMenu.copySessionId', 'Copy Session ID')}
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem onSelect={actions.onCopyTerminalId}>
-          {t(
-            'auto.components.terminal.pane.TerminalContextMenu.copyTerminalId',
-            'Copy Terminal ID'
-          )}
+      <DropdownMenuItem onSelect={actions.onSetTitle}>
+        <Pencil />
+        {t('auto.components.terminal.pane.TerminalContextMenu.39809d152f', 'Set Title…')}
+      </DropdownMenuItem>
+      {actions.canClearPaneTitle ? (
+        <ClearPaneTitleMenuItem onSelect={actions.onClearPaneTitle} />
+      ) : null}
+      {actions.canCopyAgentSessionId ? (
+        <DropdownMenuItem onSelect={actions.onCopyAgentSessionId}>
+          <Copy />
+          {t('components.terminalPane.TerminalContextMenu.copySessionId', 'Copy Session ID')}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={actions.onCopyPaneId}>
-          {t('auto.components.terminal.pane.TerminalContextMenu.2cf85a6a55', 'Copy Pane ID')}
-        </DropdownMenuItem>
-      </CopyIdSubmenu>
+      ) : null}
+      <DropdownMenuItem onSelect={actions.onCopyTerminalId}>
+        <Copy />
+        {t('auto.components.terminal.pane.TerminalContextMenu.copyTerminalId', 'Copy Terminal ID')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={actions.onCopyPaneId}>
+        <Copy />
+        {t('auto.components.terminal.pane.TerminalContextMenu.2cf85a6a55', 'Copy Pane ID')}
+      </DropdownMenuItem>
       {actions.canClosePane ? (
         <>
           <DropdownMenuSeparator />

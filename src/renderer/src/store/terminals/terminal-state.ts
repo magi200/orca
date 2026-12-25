@@ -29,6 +29,8 @@ import type {
   AutomaticAgentResumeClaim,
   CodexRestartNotice
 } from './terminal-contracts'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { TerminalActions } from './terminal-actions'
 import type { AgentPaneLaunchRequest } from '../../../../shared/agent-launch/contracts/agent-pane-launch-request'
 import type { PairedTerminalTabCloseIntentSlice } from './retirement/paired-terminal-tab-close-intent-actions'
@@ -152,6 +154,9 @@ export type TerminalState = {
   deferredSshSessionIdsByTabId: Record<string, string>
 }
 export type TerminalSlice = TerminalState & TerminalActions & PairedTerminalTabCloseIntentSlice
+
+export type TerminalStoreSet = Parameters<StateCreator<AppState, [], [], AppState>>[0]
+export type TerminalStoreGet = Parameters<StateCreator<AppState, [], [], AppState>>[1]
 
 export type TerminalPaneStart = { status: PaneStartStatus; reason?: string; exitCode?: number }
 /** `ptyGeneration` tells two starts under one terminal id apart (a daemon session id is reused). */

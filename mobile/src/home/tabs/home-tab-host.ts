@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import type { HostCatalogEntry, HostProfile } from '../../host-catalog/host-profile'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
 
 export type HomeTabHostId = 'usage' | 'automations'
 
@@ -57,7 +56,7 @@ let snapshot: Record<HomeTabHostId, HomeTabHostEntry> = {
   automations: INITIAL_ENTRY
 }
 
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 const writeRevision: Record<HomeTabHostId, number> = { usage: 0, automations: 0 }
 // Last value confirmed on disk per tab; stays stale after a rejected write so re-picking retries.
 const persistedId: Record<HomeTabHostId, string | null | undefined> = {
@@ -83,7 +82,16 @@ function setTabEntry(tab: HomeTabHostId, next: HomeTabHostEntry): void {
     return
   }
   snapshot = { ...snapshot, [tab]: next }
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
+function subscribeHomeTabHosts(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 function enqueueTabWrite(tab: HomeTabHostId, task: () => Promise<void>): Promise<void> {
@@ -274,7 +282,7 @@ export function useHomeTabHost(
   options: UseHomeTabHostOptions
 ): { host: HostProfile | null; loading: boolean; pick: (hostId: string) => void } {
   const getSnapshot = useCallback(() => snapshot[tab], [tab])
-  const entry = useSyncExternalStore(listeners.subscribe, getSnapshot)
+  const entry = useSyncExternalStore(subscribeHomeTabHosts, getSnapshot)
   useEffect(() => {
     void hydrateHomeTabHosts()
   }, [])

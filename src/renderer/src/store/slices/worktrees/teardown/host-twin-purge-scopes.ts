@@ -10,6 +10,7 @@ import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/w
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import type { WorktreePurgeTarget } from './worktree-purge-target'
 import { getFolderWorkspaceHostId } from '../../../../../../shared/folder-workspaces/folder-workspace-host-id'
+import '../../../project-groups/project-group-owner-routing'
 import { getRepoHostSummaries } from '../listing/worktree-host-ownership'
 import { selectFolderWorkspaces } from '../../../workspaces/catalog/workspace-record-fields'
 import { getPtyExecutionHost } from '../../../../../../shared/terminal/pty/lifecycle/terminal-execution-host'

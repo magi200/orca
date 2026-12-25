@@ -1,13 +1,12 @@
-import type { HeadlessTerminalRecovery } from '../../../terminal/view/headless-terminal-recovery'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROWS_DEFAULT } from '../../../../../shared/terminal/replay/terminal-scrollback-policy'
 
 type HeadlessCopySource = Pick<
   OrcaRuntimeService,
-  'getPtyOutputSequence' | 'serializeRendererTerminalBuffer'
-> & {
-  headlessTerminalRecovery: Pick<HeadlessTerminalRecovery, 'replaceFromRendererSnapshot'>
-}
+  | 'getPtyOutputSequence'
+  | 'serializeRendererTerminalBuffer'
+  | 'replaceHeadlessTerminalFromRendererSnapshotForRecovery'
+>
 
 /**
  * After a phone-sized seed is published, re-seed main's copy at desktop depth: desktop reveals repaint
@@ -36,7 +35,7 @@ export async function deepenHeadlessCopyToDesktopDepth(
     ) {
       return false
     }
-    runtime.headlessTerminalRecovery.replaceFromRendererSnapshot(ptyId, desktop)
+    runtime.replaceHeadlessTerminalFromRendererSnapshotForRecovery(ptyId, desktop)
     return true
   } catch {
     return false

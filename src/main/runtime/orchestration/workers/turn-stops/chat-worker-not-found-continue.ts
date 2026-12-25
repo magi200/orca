@@ -189,13 +189,13 @@ export async function runAntigravityNotFoundContinue(
       }
       if (
         input.isDispatchOpen() &&
-        (!result.replayed || readAutoContinuedRequestId(db, dispatch.id) === null) &&
-        !input.recordContinued() &&
-        input.isDispatchOpen()
+        (!result.replayed || readAutoContinuedRequestId(db, dispatch.id) === null)
       ) {
-        await new Promise((resolve) => setImmediate(resolve))
-        if (input.isDispatchOpen() && readAutoContinuedRequestId(db, dispatch.id) === null) {
-          input.recordContinued()
+        if (!input.recordContinued() && input.isDispatchOpen()) {
+          await new Promise((resolve) => setImmediate(resolve))
+          if (input.isDispatchOpen() && readAutoContinuedRequestId(db, dispatch.id) === null) {
+            input.recordContinued()
+          }
         }
       }
       return result.replayed ? 'already-continued-this-turn' : 'continued'

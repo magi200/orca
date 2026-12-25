@@ -28,13 +28,12 @@ import {
   MobileStateView
 } from '../../../../components/feedback/MobileStateView'
 import { PrThreadRow, type PrAskToFix } from './PrThreadRow'
-import { useIsFoldedComment } from './use-is-folded-comment'
 import { usePrThreadActions } from './use-mobile-pr-comment-actions'
 import { PrThreadScreen } from './PrThreadScreen'
 import { PRCommentComposer } from './PRCommentComposer'
 import { NotReady, ScreenFrame, type ScreenProps } from '../pr-tab-screen-frame'
 import { livePrDetails, readyPrData } from '../use-mobile-pr-tab'
-import { shownRowCount, visibleWithOverflow } from '../../../../../../src/shared/list-overflow'
+import { visibleWithOverflow } from '../../../../../../src/shared/list-overflow'
 import { formatReviewNumber } from '../mobile-gitlab-mr-adapter'
 
 type CommentsFilter = 'unresolved' | 'all'
@@ -49,7 +48,6 @@ export function PrCommentsScreen({ tab, onBack, bottomInset = 0, onOpenFile }: S
   const details = livePrDetails(data?.details ?? null)
   const now = useNow(60_000)
   const groups = useMemo(() => groupPRComments(details?.comments ?? []), [details])
-  const isFolded = useIsFoldedComment(groups)
   const unresolved = groups.filter(isUnresolvedThread)
   const [defaultFilter] = useState<CommentsFilter>(() =>
     unresolved.length > 0 ? 'unresolved' : 'all'
@@ -86,11 +84,11 @@ export function PrCommentsScreen({ tab, onBack, bottomInset = 0, onOpenFile }: S
   )
   const notBot = (group: PRCommentGroup) =>
     !hideBots || !isBotPRComment(getPRCommentGroupRoot(group), tab.botAuthorOverrides)
-  const open = (filter === 'unresolved' ? unresolved : groups.filter((g) => !isFolded(g)))
+  const open = (filter === 'unresolved' ? unresolved : groups.filter((g) => !isResolvedGroup(g)))
     .filter(notBot)
     // Unresolved threads lead; conversation comments follow in timeline order.
     .sort((a, b) => Number(isUnresolvedThread(b)) - Number(isUnresolvedThread(a)))
-  const resolved = filter === 'all' ? groups.filter(isFolded).filter(notBot) : []
+  const resolved = filter === 'all' ? groups.filter(isResolvedGroup).filter(notBot) : []
   const openPage = visibleWithOverflow(open, limit)
   const resolvedPage = visibleWithOverflow(resolved, resolvedLimit)
   const { commentActions } = tab
@@ -283,7 +281,7 @@ export function PrCommentsScreen({ tab, onBack, bottomInset = 0, onOpenFile }: S
           {openPage.visible.map(row)}
           {openPage.hiddenCount > 0 ? (
             <ShowMore
-              count={shownRowCount(openPage.hiddenCount, COMMENT_PAGE)}
+              count={Math.min(openPage.hiddenCount, COMMENT_PAGE)}
               onPress={() => setLimit((value) => value + COMMENT_PAGE)}
             />
           ) : null}
@@ -298,7 +296,7 @@ export function PrCommentsScreen({ tab, onBack, bottomInset = 0, onOpenFile }: S
               {showResolved ? resolvedPage.visible.map(row) : null}
               {showResolved && resolvedPage.hiddenCount > 0 ? (
                 <ShowMore
-                  count={shownRowCount(resolvedPage.hiddenCount, COMMENT_PAGE)}
+                  count={Math.min(resolvedPage.hiddenCount, COMMENT_PAGE)}
                   onPress={() => setResolvedLimit((value) => value + COMMENT_PAGE)}
                 />
               ) : null}
@@ -395,6 +393,10 @@ function ShowMore({ count, onPress }: { count: number; onPress: () => void }) {
 
 function isUnresolvedThread(group: PRCommentGroup): boolean {
   return group.kind === 'thread' && group.root.isResolved !== true
+}
+
+function isResolvedGroup(group: PRCommentGroup): boolean {
+  return getPRCommentGroupRoot(group).isResolved === true
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({

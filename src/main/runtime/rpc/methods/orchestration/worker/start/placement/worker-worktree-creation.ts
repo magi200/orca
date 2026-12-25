@@ -86,7 +86,7 @@ export async function resolveWorkerWorktreeCreationTarget(args: {
       if (error instanceof Error && error.message === 'selector_not_found') {
         throw new OrchestrationError(
           'invalid_argument',
-          `The dispatching terminal's workspace could not be resolved to a git worktree OrcaVIP manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
+          `The dispatching terminal's workspace could not be resolved to a git worktree Orca manages, which --worktree ${requestedWorktree} needs; run from one, or pass --worktree new-top-level --repo <selector>.`
         )
       }
       throw error
@@ -242,8 +242,7 @@ export async function createWorkerWorktree(args: {
     id: created.worktree.id,
     name: created.worktree.displayName,
     createdAt: created.worktree.createdAt ?? Date.now(),
-    hostScope: repoWorktreeHostScope(repo),
-    baseRef: created.worktree.baseRef
+    hostScope: repoWorktreeHostScope(repo)
   })
   db.recordWorkerStage({
     dispatchId,
@@ -300,7 +299,9 @@ export async function createWorkerWorktree(args: {
       leafId: terminal.leafId
     })
   }
-  const setupTerminal = effects.find(({ kind, role }) => kind === 'terminal' && role === 'setup')
+  const setupTerminal = effects.find(
+    (effect) => effect.kind === 'terminal' && effect.role === 'setup'
+  )
   effects.push({
     kind: 'setup',
     action: effectiveDecision,

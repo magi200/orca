@@ -1,4 +1,4 @@
-// The runtime's main surfaces, which answer pane questions from main's layout
+// Layout-owner builds: the runtime's main surfaces, which answer pane questions from main's layout
 // and write the session.tabs rows of the workspaces main owns.
 
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -9,6 +9,7 @@ import {
   type WorkspaceIdentityHostHint
 } from '../../window-ownership/workspace-identity-resolution'
 import * as surfaceWorkspaceLookup from '../../window-ownership/runtime-surface-workspace-lookup'
+import type { OrcaRuntimeWithTouchMobileSessionTabsForWorktree as TouchMobileSessionTabsForWorktreeMethods } from '../../session-tabs/restoration/mobile-session-membership'
 import { OrcaRuntimeWithSyncWindowGraph } from '../../session-graph/session-window-graph'
 import {
   collectRuntimeBrowserPageIds,
@@ -23,12 +24,13 @@ import type { WorkspaceLayoutReads } from './workspace-layout-stream'
 import type { MainSessionTabRows } from '../../session-tabs/layout/main-session-tab-rows'
 import {
   HEADLESS_RUNTIME_WINDOW_ID,
+  type RuntimeMobileSessionTabsSnapshot,
   type RuntimeRendererSyncWindowGraph,
   type RuntimeSyncWindowGraph
 } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { PaneStartStatuses } from './pane-start-statuses'
 import { isHeadlessBuiltPublication } from '../../session-tabs/publication/mobile-session-snapshot-equality'
-import type { HeadlessMobileTabPreservation } from '../../session-tabs/restoration/mobile-session-preservation'
+import type { OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab as PublicationPreservationMethods } from '../../session-tabs/restoration/mobile-session-publication-preservation'
 import type { BrowserTabLiveRowFields } from '../../../browser/guest-lifecycle/manager/browser-tab-live-row-fields'
 import { getRuntimeBrowserPageRegistry } from '../../browser/client-pages/runtime-browser-page-registry'
 import { runtimeBrowserEngineSessionTabs } from '../../browser/installation/runtime-browser-commands-factory'
@@ -46,10 +48,9 @@ const MAIN_REPUBLISH = { includeAgentSenders: false, republishedByMain: true } a
 
 export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWindowGraph {
   abstract get workspaceLayoutReads(): WorkspaceLayoutReads
-  protected abstract readonly headlessTabPreservation: HeadlessMobileTabPreservation
   declare protected readonly paneStartStatuses: PaneStartStatuses
 
-  /** The window's graph with main's own panes merged across all live windows. */
+  /** Layout-owner builds: the window's graph with main's own panes merged across all live windows. */
   protected withMainSurfaces(
     windowId: number,
     graph: RuntimeSyncWindowGraph | RuntimeRendererSyncWindowGraph,
@@ -148,7 +149,7 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
     const stored =
       this.mobileSessionTabsByWorktree.get(worktreeId) ??
       emptyMobileSessionTabsSnapshot(worktreeId, instanceId, this.mainRowsEpoch(undefined))
-    this.headlessBrowserTabs.reconcile(worktreeId, stored)
+    this.reconcileHeadlessMobileSessionBrowserTabs(worktreeId, stored)
     return true
   }
 
@@ -238,18 +239,16 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
       },
       fenceRows: (rows) => {
         this.nativeChatDraftResolutions.reconcile(rows)
-        return this.sessionSurfaceMembership.fenceSnapshot(
+        return this.applyMobileSessionRetirementFences(
           this.nativeChatDraftResolutions.applyFence(rows)
         )
       },
       fenceRowsReadOnly: (rows) =>
-        this.sessionSurfaceMembership.fenceSnapshot(
-          this.nativeChatDraftResolutions.applyFence(rows)
-        ),
+        this.applyMobileSessionRetirementFences(this.nativeChatDraftResolutions.applyFence(rows)),
       viewOf: (worktreeId) => this.windowPublishers.views.viewOf(worktreeId, this.hasHostWindow()),
       publicationEpoch: (previous) => this.mainRowsEpoch(previous),
       worktreeInstanceId: (worktreeId) => this.store?.getWorktreeMeta?.(worktreeId)?.instanceId,
-      keepsRuntimePage: (held, row) => this.headlessTabPreservation.keeps(held, row),
+      keepsRuntimePage: (held, row) => this.shouldPreserveHeadlessMobileSessionTab(held, row),
       runtimePageIds: (worktreeId) => this.runtimeBrowserPageIds(worktreeId),
       livePage: (row) => this.readBrowserTabLiveRow(row.browserWorkspaceId, row.browserPageId),
       externalRowChanges: (since) => this.externalRowChanges(since),
@@ -269,6 +268,21 @@ export abstract class OrcaRuntimeWithMainSurfaces extends OrcaRuntimeWithSyncWin
       engineSessionTabs: backend ? undefined : runtimeBrowserEngineSessionTabs(worktreeId)
     })
   }
+
+  protected abstract applyMobileSessionRetirementFences(
+    ...args: Parameters<
+      TouchMobileSessionTabsForWorktreeMethods['applyMobileSessionRetirementFences']
+    >
+  ): ReturnType<TouchMobileSessionTabsForWorktreeMethods['applyMobileSessionRetirementFences']>
+
+  protected abstract shouldPreserveHeadlessMobileSessionTab(
+    ...args: Parameters<PublicationPreservationMethods['shouldPreserveHeadlessMobileSessionTab']>
+  ): ReturnType<PublicationPreservationMethods['shouldPreserveHeadlessMobileSessionTab']>
+
+  protected abstract reconcileHeadlessMobileSessionBrowserTabs(
+    worktreeId: string,
+    existing: RuntimeMobileSessionTabsSnapshot
+  ): void
 
   resolveWorkspaceIdentity(
     worktreeId: string,

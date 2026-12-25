@@ -127,7 +127,7 @@ export function terminalFileSourceHost(
   if (!context?.worktreeId) {
     return 'local'
   }
-  const fixedRoute = getFixedWorkspaceOperationRoute(context.worktreeId, state)
+  const fixedRoute = getFixedWorkspaceOperationRoute(context.worktreeId)
   if (fixedRoute) {
     return routeExecutionHostId(fixedRoute)
   }

@@ -15,7 +15,6 @@ import {
 import {
   getPRCommentGroupActionState,
   isPRCommentGroupQueueableForAI,
-  isPRCommentGroupSentWithAll,
   partitionPRCommentGroupsForTriage,
   sortPRCommentGroupsByRecency
 } from '@/lib/source-control/review/comments/pr-comment-action-state'
@@ -179,10 +178,6 @@ export function useCommentsListState({
   const canShowResolveWithAI = Boolean(
     onResolveSelectedCommentsWithAI && selectableGroups.length > 0
   )
-  const sendAllGroups = React.useMemo(
-    () => selectableGroups.filter(isPRCommentGroupSentWithAll),
-    [selectableGroups]
-  )
   const selectedCommentQueueCount = selectedGroups.length
 
   useEffect(() => {
@@ -326,7 +321,7 @@ export function useCommentsListState({
     botAuthorOverrides,
     commentCounts,
     isSelectingForAI,
-    sendAllGroups,
+    selectableGroups,
     selectedGroups,
     selectedCommentQueueCount,
     clearSelection,

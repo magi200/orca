@@ -50,7 +50,7 @@ describe('shared-runtime-construction', () => {
     })
 
     await expect(
-      runtime.artifacts.share({
+      runtime.shareArtifact({
         sourceKey: '/r.md',
         fileName: 'r.md',
         content: '# R\n',
@@ -60,7 +60,7 @@ describe('shared-runtime-construction', () => {
       message: 'Publishing is off for build-box.',
       data: {
         nextSteps: [
-          'In OrcaVIP Settings > Artifacts, select build-box and turn on "Allow publishing public artifact links".',
+          'In Orca Settings > Artifacts, select build-box and turn on "Allow publishing public artifact links".',
           'Run the command again.'
         ]
       }

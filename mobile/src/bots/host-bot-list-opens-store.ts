@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react'
-import { createListenerSet } from '../../../src/shared/collections/listener-set'
 
 /** The Paused bots section's key among a host's opens. */
 export const HOST_BOTS_PAUSED_OPEN_KEY = 'bots-paused'
@@ -8,7 +7,12 @@ export const HOST_BOTS_PAUSED_OPEN_KEY = 'bots-paused'
 // Everything starts folded on a phone; kept while the app runs.
 const NONE: ReadonlySet<string> = new Set()
 let opens: ReadonlyMap<string, ReadonlySet<string>> = new Map()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 export function toggleHostBotListOpen(hostId: string, key: string): void {
   const next = new Set(opens.get(hostId))
@@ -16,10 +20,10 @@ export function toggleHostBotListOpen(hostId: string, key: string): void {
     next.add(key)
   }
   opens = new Map(opens).set(hostId, next)
-  listeners.notify()
+  listeners.forEach((listener) => listener())
 }
 
 export function useHostBotListOpens(hostId: string | undefined): ReadonlySet<string> {
   const read = () => (hostId ? (opens.get(hostId) ?? NONE) : NONE)
-  return useSyncExternalStore(listeners.subscribe, read, read)
+  return useSyncExternalStore(subscribe, read, read)
 }

@@ -6,7 +6,6 @@ import {
 } from '../../../../../src/shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
-import { errorMessage } from '../../../../../src/shared/errors/error-message'
 import {
   managedServerStatusRead,
   managedServerUpdate,
@@ -166,7 +165,7 @@ export async function runManagedServerUpdate(
     }
   } catch (error) {
     // A lost reply proves nothing: the desktop may still have updated it, so the read below decides.
-    lost = { phase: 'failed', reason: errorMessage(error) }
+    lost = { phase: 'failed', reason: error instanceof Error ? error.message : String(error) }
     const failed = lost
     write(key, owner, (update) => ({ ...update, run: failed }))
   }
@@ -237,7 +236,7 @@ export function managedServerUpdateDue(update: ManagedServerUpdate): boolean {
 }
 
 /**
- * The computer has no newer build to deploy, yet offers itself an OrcaVIP the server is short of: the
+ * The computer has no newer build to deploy, yet offers itself an Orca the server is short of: the
  * server gets that version only once the computer updates. Read from the computer's own offer and
  * the server's last status, both on this screen.
  */

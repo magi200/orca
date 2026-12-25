@@ -15,8 +15,7 @@ export const LINEAR_ISSUE_LIST_METHOD = defineMethod({
       return runtime.linearMcpIssueList(params)
     }
     return runtime.linearListIssues(params?.filter, params?.limit, params?.workspaceId, {
-      attributeFilter: params?.attributeFilter,
-      teamIds: params?.teamIds
+      attributeFilter: params?.attributeFilter
     })
   }
 })

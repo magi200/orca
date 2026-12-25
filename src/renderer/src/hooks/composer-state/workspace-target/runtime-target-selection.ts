@@ -4,6 +4,7 @@ import {
   useNewWorkspaceCreateTargetOptions
 } from './use-composer-project-options'
 import { useEffect, useMemo, useRef } from 'react'
+import '@/components/sidebar/workspace-creation/folder/folder-workspace-source-repos'
 import { getFolderSourceRepos } from '../../../../../shared/folder-workspaces/folder-workspace-source-repos'
 // oxfmt-ignore
 import { parseExecutionHostId, getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -16,7 +17,7 @@ import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
 import { CLIENT_PLATFORM } from '@/lib/workspace/creation/new-workspace'
 import { getLocalRepoProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
 // oxfmt-ignore
-import { resolveRepoExecutionHostPlatform } from '@/runtime/hosts/platform/execution-host-facts'
+import { resolveExecutionHostAgentStartupShell, resolveRepoExecutionHostPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { repoIsRemote } from '../../../../../shared/agent-launch/startup/agent-launch-remote'
@@ -198,6 +199,11 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
   // SSH deploys the shim as orca; Linux’s local orca-ide rename must not affect remote commands.
   const selectedRepoIsRemote = selectedRepo ? repoIsRemote(selectedRepo) : false
 
+  const selectedRepoStartupShell = resolveExecutionHostAgentStartupShell(
+    selectedRepoAgentLaunchFact,
+    settings?.terminalWindowsShell
+  )
+
   const selectedRepoProjectId =
     selectedWorkspaceTarget.status === 'ready' ? selectedWorkspaceTarget.target.projectId : null
 
@@ -315,6 +321,7 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     selectedRepoHookContextKey,
     selectedRepoAgentLaunchFact,
     selectedRepoIsRemote,
+    selectedRepoStartupShell,
     selectedRepoProjectId,
     selectedProjectId,
     selectedProjectHostSetupId,

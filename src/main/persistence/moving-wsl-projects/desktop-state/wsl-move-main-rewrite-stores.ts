@@ -14,10 +14,7 @@ import type {
 } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { Store } from '../../loading-store/store'
 import { wslMoveAutomationHostFilterUpdate } from './wsl-move-automation-filter-rewrite'
-import {
-  registerWslMoveDesktopRewriteStore,
-  WSL_MOVE_HOST_SESSION_SEED_STORE_ID
-} from './wsl-move-desktop-rewrite-stores'
+import { registerWslMoveDesktopRewriteStore } from './wsl-move-desktop-rewrite-stores'
 import { wslMoveRewriteScope, type WslMoveRewriteScope } from './wsl-move-rewrite-scope'
 import { withWslMoveSeededViewState } from './wsl-move-seeded-view-state'
 import {
@@ -47,7 +44,6 @@ export function registerWslMoveMainRewriteStores(profile: WslMoveMainRewriteProf
   registerWslMoveDesktopRewriteStore({
     id: 'ui-routing',
     side: 'main',
-    windowState: true,
     run: (context) => {
       holdWslMoveWindowWrites()
       const ui = profile.getUI()
@@ -68,7 +64,6 @@ export function registerWslMoveMainRewriteStores(profile: WslMoveMainRewriteProf
   registerWslMoveDesktopRewriteStore({
     id: 'session-globals',
     side: 'main',
-    windowState: true,
     run: (context) => {
       holdWslMoveWindowWrites()
       applyWslMoveSessionFocus(
@@ -81,9 +76,8 @@ export function registerWslMoveMainRewriteStores(profile: WslMoveMainRewriteProf
     flush
   })
   registerWslMoveDesktopRewriteStore({
-    id: WSL_MOVE_HOST_SESSION_SEED_STORE_ID,
+    id: 'host-session-seed',
     side: 'main',
-    windowState: true,
     run: (context) => {
       holdWslMoveWindowWrites()
       const seeded = applyWslMoveHostSessionSeed(

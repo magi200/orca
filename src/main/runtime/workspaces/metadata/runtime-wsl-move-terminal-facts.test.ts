@@ -57,7 +57,6 @@ function relaunchedRuntime(
   const runtime = new OrcaRuntimeService(
     withDurableRuntimeStore(
       partialRuntimeStore({
-        getProjectGroups: () => [],
         getFolderWorkspaces: () => [workspace],
         getFolderWorkspace: () => workspace,
         getWorkspaceSession: () => session,
@@ -76,13 +75,13 @@ function relaunchedRuntime(
 }
 
 const livePtyIds = (runtime: OrcaRuntimeService): string[] =>
-  runtime.wslMoveTerminals.list([WORKSPACE]).map((terminal) => terminal.ptyId)
+  runtime.listWslMoveLiveTerminals([WORKSPACE]).map((terminal) => terminal.ptyId)
 
 describe("a WSL move's terminal census", () => {
   it('records a restored pane the window has not reopened, for the gate to judge', async () => {
     const runtime = relaunchedRuntime(async () => [{ id: PTY, cwd: folder, title: '' }])
     expect(livePtyIds(runtime)).toEqual([])
-    await expect(runtime.wslMoveTerminals.refresh()).resolves.toBe(true)
+    await expect(runtime.refreshWslMoveLiveTerminals()).resolves.toBe(true)
     expect(livePtyIds(runtime)).toEqual([PTY])
   })
 
@@ -90,13 +89,13 @@ describe("a WSL move's terminal census", () => {
     const runtime = relaunchedRuntime(async () => {
       throw new Error('daemon gone')
     })
-    await expect(runtime.wslMoveTerminals.refresh()).resolves.toBe(false)
+    await expect(runtime.refreshWslMoveLiveTerminals()).resolves.toBe(false)
   })
 
   it('fails, within the inventory list budget, when the daemon never answers', async () => {
     vi.useFakeTimers()
     const runtime = relaunchedRuntime(() => new Promise(() => {}))
-    const census = runtime.wslMoveTerminals.refresh()
+    const census = runtime.refreshWslMoveLiveTerminals()
     await vi.advanceTimersByTimeAsync(PTY_CONTROLLER_LIST_TIMEOUT_MS + 1)
     await expect(census).resolves.toBe(false)
   })
@@ -108,7 +107,7 @@ describe('the census right after a Sleep', () => {
     const listProcesses = vi.fn(async () => [{ id: PTY, cwd: folder, title: '' }])
     listProcesses.mockImplementationOnce(() => new Promise(() => {}))
     const runtime = relaunchedRuntime(listProcesses)
-    const census = runtime.wslMoveTerminals.refreshAfterSleep()
+    const census = runtime.refreshWslMoveLiveTerminalsAfterSleep()
     await vi.advanceTimersByTimeAsync(5_000)
     await expect(census).resolves.toBe(true)
     expect(livePtyIds(runtime)).toEqual([PTY])
@@ -122,7 +121,7 @@ describe('the census right after a Sleep', () => {
       await runtime.onPtyExit('pty-closing', 0)
       return []
     })
-    const census = runtime.wslMoveTerminals.refreshAfterSleep()
+    const census = runtime.refreshWslMoveLiveTerminalsAfterSleep()
     await vi.advanceTimersByTimeAsync(1_000)
     await expect(census).resolves.toBe(true)
     expect(livePtyIds(runtime)).toEqual([PTY])
@@ -131,7 +130,7 @@ describe('the census right after a Sleep', () => {
   it('gives up when the terminals stay unreadable', async () => {
     vi.useFakeTimers()
     const runtime = relaunchedRuntime(() => new Promise(() => {}))
-    const census = runtime.wslMoveTerminals.refreshAfterSleep()
+    const census = runtime.refreshWslMoveLiveTerminalsAfterSleep()
     await vi.advanceTimersByTimeAsync(15_000)
     await expect(census).resolves.toBe(false)
   })

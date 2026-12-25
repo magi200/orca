@@ -1,5 +1,4 @@
 import type { HostMachine } from '../../../../shared/execution-host/host-machine-line'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 // Firmware placeholders vendors leave in DMI/CIM model fields.
 const PLACEHOLDER_MODEL =
@@ -46,10 +45,14 @@ function isVirtualMachine(...fields: unknown[]): boolean {
   return fields.some((field) => typeof field === 'string' && VIRTUAL_MACHINE.test(field))
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function parseJsonRecord(stdout: string): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(stdout)
-    return isPlainRecord(parsed) ? parsed : null
+    return isRecord(parsed) ? parsed : null
   } catch {
     return null
   }
@@ -59,7 +62,7 @@ function parseJsonRecord(stdout: string): Record<string, unknown> | null {
 export function parseMacHardwareProfile(stdout: string): HostMachine | null {
   const items = parseJsonRecord(stdout)?.SPHardwareDataType
   const item: unknown = Array.isArray(items) ? items[0] : undefined
-  if (!isPlainRecord(item)) {
+  if (!isRecord(item)) {
     return null
   }
   const model = cleanModelName(item.machine_name)

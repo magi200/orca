@@ -32,7 +32,7 @@ export class RuntimeRepositoryIssueCommand {
     }
     const connectionId = getRepoDialableSshTargetId(repo)
     if (!connectionId) {
-      // A paired client's Settings render must not start this host's stopped distro.
+      // A paired client's Settings render must not start this host's stopped distro (E9).
       return readIssueCommandUnlessWslStopped(repo.path, {
         ...options,
         gitOptions: () => this.deps.getLocalGitArgs(repo)[0] ?? {}
@@ -43,7 +43,7 @@ export class RuntimeRepositoryIssueCommand {
       localContent: null,
       sharedContent: null,
       effectiveContent: null,
-      localFilePath: joinWorktreeRelativePath(repo.path, '.orcavip/issue-command'),
+      localFilePath: joinWorktreeRelativePath(repo.path, '.orca/issue-command'),
       source: 'none' as const
     }
   }

@@ -6,10 +6,9 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatMessage } from '../../../../../../../shared/native-chat/native-chat-types'
 import {
+  pendingSendsAsMessages,
   prunePendingSends,
-  rejectNativeChatPendingSend,
   releaseEmptyTranscriptClaims,
-  visibleNativeChatPendingSends,
   type NativeChatPendingSend
 } from '../../../../../../../shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
 import {
@@ -100,7 +99,10 @@ export function useNativeChatPendingDelivery(args: {
     [save]
   )
   const reject = useCallback(
-    (id: string) => save((entries) => rejectNativeChatPendingSend(entries, id)),
+    (id: string) =>
+      save((entries) =>
+        entries.map((entry) => (entry.id === id ? { ...entry, delivery: 'rejected' } : entry))
+      ),
     [save]
   )
   const holdUnconfirmed = useCallback(
@@ -144,26 +146,27 @@ export function useNativeChatPendingDelivery(args: {
       () => {
         const now = Date.now()
         save((entries) => {
-          // Other writes may already own a matching transcript row.
-          const visible = visibleNativeChatPendingSends(
-            releaseEmptyTranscriptClaims(entries, sessionId),
-            messages
+          const due = entries.filter(
+            (entry) =>
+              entry.writeUnconfirmedAt !== undefined &&
+              !entry.delivery &&
+              entry.writeUnconfirmedAt + NATIVE_CHAT_UNCONFIRMED_SEND_HOLD_MS <= now
           )
-          const due = new Set(
-            visible
-              .filter(
-                (entry) =>
-                  entry.writeUnconfirmedAt !== undefined &&
-                  !entry.delivery &&
-                  entry.writeUnconfirmedAt + NATIVE_CHAT_UNCONFIRMED_SEND_HOLD_MS <= now
-              )
-              .map((entry) => entry.id)
+          if (due.length === 0) {
+            return entries
+          }
+          const unmatched = new Set(
+            pendingSendsAsMessages(releaseEmptyTranscriptClaims(due, sessionId), messages).map(
+              (message) => message.id
+            )
           )
-          if (due.size === 0) {
+          if (unmatched.size === 0) {
             return entries
           }
           return entries.map((entry) =>
-            due.has(entry.id) ? { ...entry, delivery: 'unconfirmed' as const } : entry
+            due.includes(entry) && unmatched.has(`pending:${entry.id}`)
+              ? { ...entry, delivery: 'unconfirmed' as const }
+              : entry
           )
         })
       },

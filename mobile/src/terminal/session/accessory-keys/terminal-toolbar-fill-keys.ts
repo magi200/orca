@@ -30,10 +30,7 @@ export function toolbarItemsWidth(
       case 'modifier':
         return sum + labelItemWidth(item.id === 'ctrl' ? 'Ctrl' : 'Alt')
       case 'key':
-        // Enter draws as an icon, so its word doesn't widen it.
-        return (
-          sum + labelItemWidth(item.id === 'enter' ? '' : (TOOLBAR_KEY_LABELS.get(item.id) ?? ''))
-        )
+        return sum + labelItemWidth(TOOLBAR_KEY_LABELS.get(item.id) ?? '')
       case 'custom':
         return (
           sum + labelItemWidth(customKeys.get(item.customId)?.label ?? '', CUSTOM_LABEL_MAX_WIDTH)

@@ -15,6 +15,7 @@ type FolderSubmitOrchestrationInput = Pick<
   | 'revealSetupChoice'
   | 'clearNewWorkspaceDraft'
   | 'createFolderWorkspace'
+  | 'decisions'
   | 'disabledTuiAgents'
   | 'folderCreateDisabled'
   | 'folderSourceRepos'
@@ -47,7 +48,6 @@ import {
   getWorkspaceCreateErrorToastMessage
 } from '@/lib/workspace/creation/workspace-create-error-format'
 import { toast } from 'sonner'
-import { canResolveFolderSmartGitHubSubmit } from '../composer-decisions'
 
 // Setup trust and the folder create pipeline load on submit; a failed load reports like any create error.
 const loadWorkspaceSetupTrust = () =>
@@ -67,6 +67,7 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
     revealSetupChoice,
     clearNewWorkspaceDraft,
     createFolderWorkspace,
+    decisions,
     disabledTuiAgents,
     folderCreateDisabled,
     folderSourceRepos,
@@ -87,6 +88,7 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
     taskSourceContext,
     telemetrySource
   } = input
+  const { canResolveFolderSmartGitHubSubmit } = decisions
 
   const submitFolderTarget = useCallback(
     async (requestedAgent: TuiAgent | null, options?: QuickSubmitOptions): Promise<void> => {
@@ -234,6 +236,7 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
       revealSetupChoice,
       clearNewWorkspaceDraft,
       createFolderWorkspace,
+      canResolveFolderSmartGitHubSubmit,
       disabledTuiAgents,
       folderCreateDisabled,
       folderTargetIsRemote,

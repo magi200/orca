@@ -2,7 +2,6 @@ import type { CodexAppServerServerRequest } from '../../app-server/codex-app-ser
 import { disposeCodexServerRequest } from '../prompts/codex-server-request-disposition'
 import type { CodexJournalTranslationAdmission } from '../journal/codex-structured-journal-contracts'
 import * as codexRewind from '../threads/codex-structured-rewind'
-import { noteCodexAnswerWriting } from '../turns/codex-answer-writing'
 import type { CodexSession, CodexStructuredSessionEvent } from './codex-structured-session-state'
 import { readCodexThreadId } from '../../app-server/codex-structured-thread-facts'
 
@@ -48,20 +47,15 @@ export function deliverCodexNotification(
   }
   const threadId = readCodexThreadId(params) ?? session.threadId
   // Settle echoes in the translator, where replay-stable ordinals are assigned.
-  const event = {
-    type: 'notification' as const,
+  return emit(session, {
+    type: 'notification',
     sessionId,
     threadId,
     method,
     params,
     ...(observedAt !== undefined ? { observedAt } : {}),
     ...(dispatchSequenceAtReceipt !== undefined ? { dispatchSequenceAtReceipt } : {})
-  }
-  const admission = emit(session, event)
-  if (admission.accepted) {
-    noteCodexAnswerWriting(session, event)
-  }
-  return admission
+  })
 }
 
 export function deliverCodexServerRequest(
@@ -112,7 +106,7 @@ export function deliverCodexServerRequest(
     session.connection.respondWithError(
       request.id,
       -32001,
-      `OrcaVIP could not durably record ${request.method} prompt (${admission.reason})`
+      `Orca could not durably record ${request.method} prompt (${admission.reason})`
     )
   }
   return admission

@@ -1,5 +1,4 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import EmulatorPane from './EmulatorPane'
 
 // Same shape the AVD launcher and scrcpy download surface: a raw path with no break points.
@@ -23,9 +22,5 @@ export const longError = defineFixture({
       throw new Error('The emulator error must wrap inside the pane')
     }
   },
-  render: () => (
-    <ConfirmationDialogProvider>
-      <EmulatorPane worktreeId="fixture-worktree" isActive={false} />
-    </ConfirmationDialogProvider>
-  )
+  render: () => <EmulatorPane worktreeId="fixture-worktree" isActive={false} />
 })

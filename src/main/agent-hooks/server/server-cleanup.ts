@@ -18,7 +18,6 @@ import { discardCodexPaneOwner } from '../../../shared/agent-hook-listener/provi
 import type { EnrichedAgentHookEventPayload } from './server-types'
 
 import { endedPresenceOf } from './agent-exit-evidence'
-import { outlivesPaneCommand } from './pane-agent-identity'
 
 export type EndedProcessReconciliationOptions = {
   endedPresence?: AgentProcessPresence
@@ -34,12 +33,8 @@ export type EndedProcessReconciliationOptions = {
 export abstract class AgentHookServerCleanup extends AgentHookServerPaneSleep {
   /** Resume identity survives teardown without claiming live work. */
   protected toRetainedProviderSessionRow(
-    row: EnrichedAgentHookEventPayload | null | undefined
+    entry: EnrichedAgentHookEventPayload | null | undefined
   ): EnrichedAgentHookEventPayload | null {
-    // An ended attach proves nothing about the pane's next program: it must be proven again.
-    const entry = row?.attachedFrom
-      ? { ...row, executionHost: undefined, ...row.attachedFrom, attachedFrom: undefined }
-      : row
     if (
       !entry?.providerSession ||
       !entry.payload.agentType ||
@@ -105,18 +100,13 @@ export abstract class AgentHookServerCleanup extends AgentHookServerPaneSleep {
         // outlives the command that finished at the pane's shell.
         (options?.confirmedExit &&
         (!previous?.agentPresence?.process || previous.connectionId !== null) &&
-        !outlivesPaneCommand(identityOf())
+        identityOf()?.executionHost !== 'shared'
           ? previous
             ? endedPresenceOf(previous)
             : { agent: identityOf()?.status.agentType ?? 'unknown', ended: true }
           : undefined)
       const recorded = endedPresence
-        ? this.recordPaneAgentExit(
-            paneKey,
-            endedPresence,
-            identityOf()?.status,
-            !previous?.attachedFrom
-          )
+        ? this.recordPaneAgentExit(paneKey, endedPresence, identityOf()?.status)
         : undefined
       if (!this.hasLiveClaimsForPaneKey(resolvedPaneKey)) {
         untouched.push(resolvedPaneKey)
@@ -286,7 +276,7 @@ export abstract class AgentHookServerCleanup extends AgentHookServerPaneSleep {
     this.runtimeObservedStatusPaneKeys.delete(resolvedPaneKey)
     this.currentAuthorityObservations.delete(resolvedPaneKey)
     if (existing.payload.state === 'done') {
-      this.promptSentTelemetry.forget(resolvedPaneKey)
+      this.promptSentDedupeByPaneKey.delete(resolvedPaneKey)
     }
     return existing
   }

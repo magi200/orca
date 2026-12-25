@@ -3,6 +3,7 @@ import {
   buildEditorActiveResult,
   resolveEditorOpenTargetGroupId
 } from '../tabs/editor-open-target-group'
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { EditorSlice } from '../types/editor-slice'
 import { resolveEditorFileIdForOwner } from '../file-ids/editor-file-ids'
 import { editorOpenOwner } from './editor-open-owner'
@@ -15,11 +16,10 @@ import {
   openWorkspaceEditorItem,
   removeEditorStateForReplacedPreview
 } from '../tabs/workspace-editor-item'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export function createOpenConflictFile(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: EditorSet,
+  get: EditorGet
 ): Pick<EditorSlice, 'openConflictFile'> {
   return {
     openConflictFile: (worktreeId, worktreePath, entry, language, options) => {

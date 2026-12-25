@@ -1,4 +1,5 @@
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
   dirtyScopes,
   hasLocalChange,
@@ -6,7 +7,7 @@ import {
   type UnconfirmedDraftChange
 } from './native-chat-composer-draft-memory'
 import type { StoredNativeChatComposerDraft as Draft } from './native-chat-composer-draft-storage'
-import { parseDraftPane } from './native-chat-draft-scope'
+import { nativeChatDraftScopeSupportsStagedRemoteUploads } from './native-chat-draft-scope'
 
 type EditBase = {
   before: Draft | null
@@ -45,7 +46,7 @@ export function firstPaneDraftWrite(record?: Draft): string | undefined {
 
 /** Only the draft before a run of deferred edits matters, never the intermediate keystrokes. */
 export function rememberPaneEdit(scope: string, draft: Draft, before?: Draft): void {
-  if (!parseDraftPane(scope)) {
+  if (nativeChatDraftScopeSupportsStagedRemoteUploads(scope) || !parsePaneKey(scope)) {
     return
   }
   const original = before && originals.get(before)

@@ -5,7 +5,6 @@ import {
   ownWorkspaceKeys
 } from '@/lib/workspace/ownership/own-workspace-entries'
 import { e2eConfig } from '@/app-shell/startup/e2e-config'
-import { unseenMovedText } from '@/store/slices/editor/hydration/moved-project-edits'
 import { isEditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import type { AppState } from '@/store/types'
 import type { LayoutFrameSlices } from '@/store/workspace-layout/frames/workspace-layout-frame-slices'
@@ -56,8 +55,7 @@ export function verifyOpenFilesLazyScan(
   built: LayoutFrameSlices,
   keys: readonly string[],
   actualFiles: readonly AppState['openFiles'][number][],
-  pendingEntities: ReadonlySet<string>,
-  isSplitAcrossWindows: (key: string) => boolean
+  pendingEntities: ReadonlySet<string>
 ): void {
   if (
     !isRendererLayoutCacheOracleEnabled() ||
@@ -93,12 +91,9 @@ export function verifyOpenFilesLazyScan(
       (file) =>
         builtFileIds.has(file.id) ||
         stillShown.has(file.id) ||
+        !shown.has(file.id) ||
         pendingEntities.has(file.id) ||
-        eagerUnframed.has(file.id) ||
-        (!shown.has(file.id) &&
-          (built.groupsByWorktree[file.worktreeId] === undefined ||
-            unseenMovedText(file, state.editorDrafts) === undefined ||
-            isSplitAcrossWindows(file.worktreeId)))
+        eagerUnframed.has(file.id)
     ),
     ...built.openFiles.filter((file) => !heldFileIds.has(file.id))
   ]

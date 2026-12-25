@@ -1,9 +1,8 @@
 import { isAgentInputMovingFocus } from '../../browser-pane/host-guest/input/agent-input-focus-guard'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 let activeTabStripPointerGestureCount = 0
 let activeRevealTabStripPointerGestureCount = 0
-const releaseListeners = createListenerSet()
+const releaseListeners = new Set<() => void>()
 const forgivenEmbedderWindowEvents = new WeakSet<Event>()
 
 function isGuestHoldingKeyboard(
@@ -73,7 +72,10 @@ export function createEmbedderWindowFocusGuard(
   }
 }
 
-export const onTabStripPointerGestureRelease = releaseListeners.subscribe
+export function onTabStripPointerGestureRelease(listener: () => void): () => void {
+  releaseListeners.add(listener)
+  return () => releaseListeners.delete(listener)
+}
 
 export function beginTabStripPointerGesture(revealFocusedSlotOnRelease = true): () => void {
   activeTabStripPointerGestureCount += 1
@@ -95,7 +97,9 @@ export function beginTabStripPointerGesture(revealFocusedSlotOnRelease = true): 
       )
     }
     if (activeTabStripPointerGestureCount === 0) {
-      releaseListeners.notify()
+      for (const listener of releaseListeners) {
+        listener()
+      }
     }
   }
 }

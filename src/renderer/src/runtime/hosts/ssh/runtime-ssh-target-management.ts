@@ -1,4 +1,3 @@
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   SSH_TARGET_MANAGEMENT_RUNTIME_CAPABILITY,
@@ -13,7 +12,7 @@ import { runtimeEnvironmentSupportsCapability } from '../../rpc/compatibility/ru
 /** The paired server predates server SSH management; the caller shows "update the server". */
 export class RuntimeSshTargetManagementUnsupportedError extends Error {
   constructor() {
-    super('Update this OrcaVIP server to manage its SSH hosts from here.')
+    super('Update this Orca server to manage its SSH hosts from here.')
     this.name = 'RuntimeSshTargetManagementUnsupportedError'
   }
 }
@@ -28,7 +27,7 @@ export function runtimeSupportsSshTargetManagement(environmentId: string): Promi
 // Check every call; old-server refusal never permits local fallback because client SSH hosts are another machine’s.
 async function callSshTargetManagement<T>(
   environmentId: string,
-  method: RpcMethodName,
+  method: string,
   params?: unknown,
   timeoutMs?: number
 ): Promise<T> {
@@ -58,6 +57,26 @@ export function addRuntimeSshTarget(
   target: SshEditableTargetInput
 ): Promise<SshEditableTargetAddResult> {
   return callSshTargetManagement(environmentId, 'ssh.addTarget', { target })
+}
+
+export async function updateRuntimeSshTarget(
+  environmentId: string,
+  targetId: string,
+  target: SshEditableTargetInput
+): Promise<SshEditableTarget> {
+  const result = await callSshTargetManagement<{ target: SshEditableTarget }>(
+    environmentId,
+    'ssh.updateTarget',
+    { targetId, target }
+  )
+  return result.target
+}
+
+export async function removeRuntimeSshTarget(
+  environmentId: string,
+  targetId: string
+): Promise<void> {
+  await callSshTargetManagement(environmentId, 'ssh.removeTarget', { targetId })
 }
 
 export type RuntimeSshDirectoryListing = {

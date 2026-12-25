@@ -1,6 +1,10 @@
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
 import { agentSessionProviderHandleChainHead } from '../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import type { ProviderRateLimits } from '../../shared/agent-usage/rate-limits/rate-limit-types'
+import type {
+  ProviderRateLimits,
+  RateLimitRuntimeTarget
+} from '../../shared/agent-usage/rate-limits/rate-limit-types'
+import { getOptionalEmailAccountInlineLabel } from '../../shared/agent-accounts/managed-account-display-names'
 import * as order from '../../shared/agent-accounts/next-account-in-order'
 import * as codec from '../../shared/agent-accounts/account-cooldown-codec'
 import { normalizeProviderAccountOrder } from '../../shared/agent-accounts/provider-account-order'
@@ -13,7 +17,7 @@ import {
 import { readAgyConversationBackend } from './agy-conversation-backend'
 import type { AntigravityAccountVault, StoredAntigravityAccount } from './native-account-store'
 import type { AntigravityNativeCredential } from './native-credential-codec'
-import { antigravityOAuthGrant } from './native-account-usage-schema'
+import { antigravityOAuthGrant, storedAntigravityReading } from './native-account-usage-schema'
 import { pickAutomaticSwitchSkipReason } from '../providers/accounts/automatic-switch-reason'
 
 export type AgyQuotaGroup = 'gemini' | '3p' | 'all'
@@ -181,6 +185,29 @@ export function readAgySwitchBackups(
     backups,
     noBackupReason: pickAutomaticSwitchSkipReason(flags)
   }
+}
+
+export function pickAgySwitchCandidate(
+  backups: readonly { account: StoredAntigravityAccount }[],
+  cooldowns: Readonly<Record<string, number>> | undefined,
+  group: AgyQuotaGroup,
+  target: RateLimitRuntimeTarget,
+  now: number,
+  staleMs: number
+): { accountId: string; label: string } | undefined {
+  for (const { account } of backups) {
+    if (
+      isAgyAccountCoolingDown(cooldowns, account.id, group, now) ||
+      agyReadingVetoesGroup(storedAntigravityReading(account, target), group, now, staleMs)
+    ) {
+      continue
+    }
+    return {
+      accountId: account.id,
+      label: getOptionalEmailAccountInlineLabel(account, 'Google account')
+    }
+  }
+  return undefined
 }
 
 type AgySwitchCutLike = {

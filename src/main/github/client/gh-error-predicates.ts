@@ -1,5 +1,4 @@
 import type { PRRefreshOutcome } from '../../../shared/github/pull-requests/refresh/pull-request-refresh-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   classifyPRRefreshError,
   safePRRefreshErrorMessage
@@ -11,7 +10,7 @@ import {
   parseRetryAfterMs
 } from '../../git/command-runner/process-capture/exec-error'
 export function isNoPullRequestError(err: unknown): boolean {
-  const message = errorMessage(err)
+  const message = err instanceof Error ? err.message : String(err)
   return /no pull requests? found|could not find.*pull request/i.test(message)
 }
 

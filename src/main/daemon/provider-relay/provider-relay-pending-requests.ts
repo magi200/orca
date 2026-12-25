@@ -1,10 +1,13 @@
-import { isPlainRecord } from '#shared/validation/plain-record'
 import { ProviderRelayAnsweredRequests } from './provider-relay-answered-requests'
 import type { ProviderRelayRecord } from '../protocol/daemon-provider-relay-protocol'
 import { ProviderRelayKeptState } from './provider-relay-kept-state'
 import * as lineGate from './provider-relay-pending-line-gate'
 import { mayHideKey } from './provider-relay-pending-line-gate'
-import { parseObject, ProviderRelayStartApprovals } from './provider-relay-start-approvals'
+import {
+  isObject,
+  parseObject,
+  ProviderRelayStartApprovals
+} from './provider-relay-start-approvals'
 
 export { mayHideKey }
 
@@ -186,7 +189,7 @@ export class ProviderRelayPendingRequests {
       return
     }
     if (method === lineGate.RESOLVED_METHOD) {
-      const key = isPlainRecord(message.params) ? lineGate.rpcId(message.params.requestId) : null
+      const key = isObject(message.params) ? lineGate.rpcId(message.params.requestId) : null
       if (key) {
         this.release(key)
       }
@@ -213,7 +216,7 @@ export class ProviderRelayPendingRequests {
       if (key) {
         this.working.delete(key)
         const sid =
-          isPlainRecord(message.result) && typeof message.result.sessionId === 'string'
+          isObject(message.result) && typeof message.result.sessionId === 'string'
             ? message.result.sessionId || undefined
             : undefined
         this.kept.observeAnswer(key, 'result' in message, record, sid)
@@ -333,7 +336,7 @@ export class ProviderRelayPendingRequests {
         this.initializeKey = lineGate.rpcId(message.id)
       }
       const sid =
-        isPlainRecord(message.params) && typeof message.params.sessionId === 'string'
+        isObject(message.params) && typeof message.params.sessionId === 'string'
           ? message.params.sessionId || undefined
           : undefined
       this.kept.observeRequest(id, message.id, message.method, line, sid)
@@ -341,11 +344,7 @@ export class ProviderRelayPendingRequests {
     }
     if (message.type === 'control_request') {
       const { request } = message
-      if (
-        isPlainRecord(request) &&
-        request.subtype === 'initialize' &&
-        this.initializeKey === null
-      ) {
+      if (isObject(request) && request.subtype === 'initialize' && this.initializeKey === null) {
         this.initializeKey = lineGate.controlId(message.request_id)
       }
       return null
@@ -356,7 +355,7 @@ export class ProviderRelayPendingRequests {
   private responseKey(message: JsonObject): string | null {
     if (message.type === 'control_response') {
       const { response } = message
-      return isPlainRecord(response) ? lineGate.controlId(response.request_id) : null
+      return isObject(response) ? lineGate.controlId(response.request_id) : null
     }
     return 'result' in message || 'error' in message ? lineGate.rpcId(message.id) : null
   }

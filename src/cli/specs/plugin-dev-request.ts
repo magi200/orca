@@ -5,12 +5,11 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 export const PLUGIN_DEV_HOOK_COMMAND_SPEC: CommandSpec = {
   path: ['plugin', 'dev', 'hook'],
   summary: "Run a hook through a development plugin's worker and print what the chain decided",
-  rootHelp: { section: 'Plugins', order: 3, summary: "Run a hook through a dev plugin's worker" },
   usage: 'orca plugin dev hook <dir|plugin-key> <hook> --data <json> [--json]',
   allowedFlags: [...GLOBAL_FLAGS, 'target', 'event', 'data'],
   positionalArgs: ['target', 'event'],
   notes: [
-    "Runs the worker's `orca.hooks.on` handlers with that plugin as the only one in the chain, under the same deadline and checks as a real hook; nothing in OrcaVIP acts on the result. The plugin must be an approved development plugin listing the hook in contributes.hooks.",
+    "Runs the worker's `orca.hooks.on` handlers with that plugin as the only one in the chain, under the same deadline and checks as a real hook; nothing in Orca acts on the result. The plugin must be an approved development plugin listing the hook in contributes.hooks.",
     "--data is the hook's event as JSON (the host API reference lists them). Prints `{ pluginKey, event, decision }`, where decision is `{ kind: 'continue', event }` or `{ kind: 'deny', reason }`. A timeout or throw counts as passing and shows in `orca plugin logs`."
   ],
   examples: [
@@ -22,11 +21,6 @@ export const PLUGIN_DEV_HOOK_COMMAND_SPEC: CommandSpec = {
 export const PLUGIN_DEV_REQUEST_COMMAND_SPEC: CommandSpec = {
   path: ['plugin', 'dev', 'request'],
   summary: "Call a development plugin's worker handler the way a panel's plugin.request does",
-  rootHelp: {
-    section: 'Plugins',
-    order: 3,
-    summary: "Call a dev plugin's worker handler like a panel"
-  },
   usage:
     'orca plugin dev request <dir|plugin-key> <name> [--data <json>] [--panel <id>] [--timeout-ms <ms>] [--json]',
   allowedFlags: [...GLOBAL_FLAGS, 'target', 'name', 'data', 'panel', 'timeout-ms'],

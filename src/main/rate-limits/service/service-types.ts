@@ -44,7 +44,7 @@ export type OpenCodeGoRateLimitConfig = {
 }
 
 export type OpenCodeGoResolvedConfig = OpenCodeGoRateLimitConfig & {
-  /** Explicit OrcaVIP override; empty means fall back to OpenCode's own store and env. */
+  /** Explicit Orca override; empty means fall back to OpenCode's own store and env. */
   apiKey: string
   /** Set when the saved override exists but cannot be decrypted. */
   apiKeyError: string | null
@@ -169,6 +169,10 @@ export function isSystemDefaultClaudeAuth(
   }
   const provenance = authPreparation?.provenance
   return provenance === 'system' || Boolean(provenance?.endsWith(':system'))
+}
+
+export function toErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
 export function normalizeClaudeConfigDir(dir: string | null | undefined): string | null {

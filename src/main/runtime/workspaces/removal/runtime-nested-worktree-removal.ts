@@ -27,9 +27,7 @@ import {
   captureCheckoutGuardForRemovalTarget,
   worktreeRemovalTargetFromKnownCheckout
 } from './runtime-worktree-removal-target'
-import type { ResolveWorktreeRemovalTargetOptions } from './runtime-worktree-removal-target'
-import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
+import { OrcaRuntimeWithRemoveManagedWorktree } from './workspace-removal'
 
 async function listRuntimeRemovalWorktrees(
   store: RuntimeStore,
@@ -183,49 +181,31 @@ async function removeRuntimeApprovedNestedWorktrees(args: {
   }
 }
 
-export type RuntimeNestedWorktreeRemovalHost = {
-  getStore(): RuntimeStore | null
-  requireStore(): RuntimeStore
-  getPtys(): ReadonlyMap<string, RuntimePtyWorktreeRecord>
-  getTerminalHandles(ptyId: string): readonly string[]
-  getHandleRecords(): ReadonlyMap<string, { readonly ptyId: string | null }>
-  getOrchestrationDb(): OrchestrationDb | null
-  resolveRemovalTarget(
-    selector: string,
-    requiredHostId?: ExecutionHostId,
-    options?: ResolveWorktreeRemovalTargetOptions
-  ): Promise<RuntimeWorktreeRemovalTarget>
-  removeManagedWorktree(
-    selector: string,
-    options: RemoveManagedWorktreeOptions
-  ): Promise<RemoveWorktreeResult & { warning?: string }>
-}
-
-/** Removes a worktree together with the worktrees nested inside it, once the caller approved the list. */
-export class RuntimeNestedWorktreeRemoval {
-  constructor(private readonly host: RuntimeNestedWorktreeRemovalHost) {}
-
+export abstract class RuntimeNestedWorktreeRemoval extends OrcaRuntimeWithRemoveManagedWorktree {
   assertNoLiveChildWorker(targetIds: string | readonly string[], hostId?: ExecutionHostId): void {
     assertNoLiveChildWorkerForRuntime(
-      this.host.getStore(),
-      this.host.getPtys().values(),
-      (ptyId) => this.host.getTerminalHandles(ptyId),
-      this.host.getHandleRecords(),
-      () => this.host.getOrchestrationDb(),
+      this.store,
+      this.ptysById.values(),
+      (ptyId) => this.getExistingTerminalHandlesForPtyId(ptyId),
+      this.handles,
+      () => this.getExistingOrchestrationDb(),
       targetIds,
       hostId
     )
   }
 
-  async preview(worktreeSelector: string, hostId?: string): Promise<GitWorktreeInfo[]> {
+  async previewNestedManagedWorktreeRemoval(
+    worktreeSelector: string,
+    hostId?: string
+  ): Promise<GitWorktreeInfo[]> {
     const cleanupHostId = parseExecutionHostId(hostId)?.id
-    const target = await this.host.resolveRemovalTarget(worktreeSelector, cleanupHostId, {
+    const target = await this.resolveWorktreeRemovalTarget(worktreeSelector, cleanupHostId, {
       skipCheckoutGuard: true
     })
-    return previewRuntimeNestedWorktreeRemoval(this.host.requireStore(), target, cleanupHostId)
+    return previewRuntimeNestedWorktreeRemoval(this.requireStore(), target, cleanupHostId)
   }
 
-  async remove(
+  async removeManagedWorktreeWithNested(
     worktreeSelector: string,
     approved: readonly NestedWorktreeRemovalApproval[],
     options: RemoveManagedWorktreeOptions = {}
@@ -233,9 +213,9 @@ export class RuntimeNestedWorktreeRemoval {
     const { resolvedTarget, ...removalOptions } = options
     const cleanupHostId = parseExecutionHostId(options.hostId)?.id
     const target =
-      resolvedTarget ?? (await this.host.resolveRemovalTarget(worktreeSelector, cleanupHostId))
+      resolvedTarget ?? (await this.resolveWorktreeRemovalTarget(worktreeSelector, cleanupHostId))
     const hostId = worktreeRemovalTargetHost(target, cleanupHostId)
-    const store = this.host.requireStore()
+    const store = this.requireStore()
     return removeRuntimeApprovedNestedWorktrees({
       store,
       target,
@@ -246,7 +226,7 @@ export class RuntimeNestedWorktreeRemoval {
         this.assertNoLiveChildWorker(ids, targetHostId),
       // The parent's nested-worktree guard re-lists, so each child must be gone before the next step.
       removeChild: (worktreeId, child, checkoutGuard) =>
-        this.host.removeManagedWorktree(`id:${worktreeId}`, {
+        this.removeManagedWorktree(`id:${worktreeId}`, {
           ...removalOptions,
           resolvedTarget: {
             ...worktreeRemovalTargetFromKnownCheckout(
@@ -260,7 +240,7 @@ export class RuntimeNestedWorktreeRemoval {
           waitForBackgroundRemoval: true
         }),
       removeTarget: () =>
-        this.host.removeManagedWorktree(worktreeSelector, { ...options, resolvedTarget: target })
+        this.removeManagedWorktree(worktreeSelector, { ...options, resolvedTarget: target })
     })
   }
 }

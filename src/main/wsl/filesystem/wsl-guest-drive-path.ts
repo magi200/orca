@@ -55,7 +55,7 @@ export function wslGuestShellPaths(
       const name = `orca_drive_${letter}`
       return (
         `${name}=$(wslpath -u '${letter.toUpperCase()}:\\' 2>/dev/null) && case "$${name}" in /*) ;; *) false ;; esac || ` +
-        `{ echo "OrcaVIP could not find drive ${letter.toUpperCase()}: in this WSL distro" >&2; exit ${Math.trunc(failureExitCode)}; }; `
+        `{ echo "Orca could not find drive ${letter.toUpperCase()}: in this WSL distro" >&2; exit ${Math.trunc(failureExitCode)}; }; `
       )
     })
     .join('')
@@ -65,6 +65,11 @@ export function wslGuestShellPaths(
 /** A WSL UNC path as its Linux path; a literal `//wsl$/x` off Windows is an ordinary directory. */
 export function guestUncPath(path: string): string {
   return (process.platform === 'win32' ? parseWslUncPath(path)?.linuxPath : null) ?? path
+}
+
+/** True when any value needs the guest to resolve a drive mount. */
+export function hasWindowsDrivePath(paths: readonly string[]): boolean {
+  return paths.some((path) => DRIVE_PATH.test(path))
 }
 
 /**
@@ -102,7 +107,7 @@ export async function resolveWslGuestPaths(
     roots.length !== letters.length ||
     roots.some((root) => !root.startsWith('/'))
   ) {
-    throw new Error(`OrcaVIP could not find the Windows drive mount in WSL distro ${distro}.`)
+    throw new Error(`Orca could not find the Windows drive mount in WSL distro ${distro}.`)
   }
   const rootFor = new Map(letters.map((letter, index) => [letter, roots[index]]))
   return unc.map((path) => {

@@ -42,7 +42,7 @@ export async function persistProjectGroupUpdate(
     target.kind === 'local'
       ? await window.api.projectGroups.update({ groupId, updates })
       : (
-          await callRuntimeRpc(
+          await callRuntimeRpc<{ group: ProjectGroup | null }>(
             target,
             'projectGroup.update',
             { groupId, updates },

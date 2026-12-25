@@ -21,7 +21,6 @@ import type {
   PluginGitSourceResolution
 } from '../../../shared/plugins/installation/plugin-git-resolution'
 import { GitCommandTimeoutError } from '../../../shared/git/commands/git-command-timeout'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { runPluginGit } from './plugin-git-repository'
 import { PLUGIN_GIT_LS_REMOTE_TEMP_PREFIX } from './plugin-git-temp-sweep'
 
@@ -206,7 +205,7 @@ export async function resolvePluginGitSource(input: {
     return {
       ok: false,
       reason: 'unreachable',
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   } finally {
     await rm(temporaryRoot, { recursive: true, force: true })

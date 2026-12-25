@@ -6,7 +6,6 @@ import { loadWorkspaceLayout } from './workspace-layout-load'
 import { nameBasedLoadContext } from './workspace-layout-minted-ids'
 import { stableJson } from './workspace-layout-load-report'
 import { saveWorkspaceLayout } from './workspace-layout-save'
-import { errorMessage } from '../../errors/error-message'
 
 const ORDER = ['sortOrder', '$order']
 const TAB_FACTS = [
@@ -49,6 +48,8 @@ export const KNOWN_LOAD_CHANGES: ReadonlySet<string> = new Set([
   'entry.isPreview',
   'file.isPreview',
   'file.worktreeId',
+  // Switch-off drops untitled flags on load, matching main; switch-on keeps them in the model.
+
   'browser.worktreeId',
   'sleeping.worktreeId',
   'closedTab.worktreeId',
@@ -123,7 +124,7 @@ export function checkLayoutRoundTrip(
     }
     return { findings, firstLoadChanges }
   } catch (error) {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     return { findings: [{ kind: 'threw', message }], firstLoadChanges }
   }
 }

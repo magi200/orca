@@ -100,7 +100,7 @@ vi.mock('../runtime/agent-session/environment/structured-agent-shell-environment
   })
 }))
 
-vi.mock('../command-path/command-path-directory-worker-client', () => ({
+vi.mock('../ipc/command-path/command-path-directory-worker-client', () => ({
   readDetectionDirectoryViaWorker: vi.fn(async () => null)
 }))
 

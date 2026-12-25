@@ -1,4 +1,4 @@
-// Mounting a launch-restored pane's view must not run push-target Git in its stopped WSL distro.
+// Mounting a launch-restored pane's view must not run push-target Git in its stopped WSL distro (E9).
 import { expect, it, vi } from 'vitest'
 
 const { trigger } = vi.hoisted(() => ({ trigger: vi.fn() }))

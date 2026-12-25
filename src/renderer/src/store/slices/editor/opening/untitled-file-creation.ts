@@ -12,8 +12,8 @@ import type { UntitledMarkdownFileInfo } from '@/lib/editor/file-operations/crea
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { EditorFileOperationProvenance } from '@/lib/editor/file-operations/editor-file-operation-provenance'
 import { resolveCreationTarget } from '../../tabs/tab-group-state'
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { EditorSlice } from '../types/editor-slice'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export type UntitledFileCreationContext = {
   worktreePath: string
@@ -31,7 +31,7 @@ export type UntitledFileCreationContext = {
 /** Creates an untitled file at the owning workspace's root on its own host (local, SSH or a
  *  runtime) and opens it; null from `create` means the user cancelled. */
 export async function createUntitledFileInActiveWorkspace(
-  get: AppStoreGet,
+  get: EditorGet,
   groupId: string | undefined,
   create: (context: UntitledFileCreationContext) => Promise<UntitledMarkdownFileInfo | null>,
   failureMessage: string
@@ -83,7 +83,7 @@ export async function createUntitledFileInActiveWorkspace(
 
 /** Floating files live in this app's own scratch directory, never on the focused runtime. */
 async function createUntitledFloatingFile(
-  get: AppStoreGet,
+  get: EditorGet,
   groupId: string | undefined,
   create: (context: UntitledFileCreationContext) => Promise<UntitledMarkdownFileInfo | null>,
   failureMessage: string
@@ -117,7 +117,7 @@ async function createUntitledFloatingFile(
 
 /** Seeds `untitled<extension>` in the workspace that owns `groupId`. */
 async function openSeededUntitledFile(
-  get: AppStoreGet,
+  get: EditorGet,
   extension: string,
   readContent: () => Promise<string>,
   groupId?: string
@@ -150,8 +150,8 @@ async function openSeededUntitledFile(
 }
 
 export function createPluginNewFileActions(
-  _set: AppStoreSet,
-  get: AppStoreGet
+  _set: EditorSet,
+  get: EditorGet
 ): Pick<EditorSlice, 'openNewPluginFileInActiveWorkspace' | 'openBlankFileInActiveWorkspace'> {
   return {
     openNewPluginFileInActiveWorkspace: async (newFile, groupId) => {

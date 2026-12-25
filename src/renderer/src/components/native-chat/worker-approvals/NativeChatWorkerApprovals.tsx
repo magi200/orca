@@ -37,7 +37,6 @@ import {
   isOrcaSessionId
 } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { WorkerApprovalAnswerDecision } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 // The person's own Deny: the worker gets this, word for word where its agent takes a message.
 const OWNER_DENY_REASON = 'Denied by the owner.'
@@ -168,7 +167,7 @@ export function NativeChatWorkerApprovalStack({
         toast.error(
           t('components.native-chat.approval.answerFailed', '{{name}}: {{detail}}', {
             name,
-            detail: errorMessage(error)
+            detail: error instanceof Error ? error.message : String(error)
           })
         )
       })
@@ -359,7 +358,7 @@ function useSecondClock(active: boolean): number {
   return now
 }
 
-/** The chat's address its workers report to, when it can coordinate: an OrcaVIP session on its host. */
+/** The chat's address its workers report to, when it can coordinate: an Orca session on its host. */
 export function nativeChatWorkerApprovalParty(pane: { sessionId: string }): string | null {
   return isOrcaSessionId(pane.sessionId) ? formatOrcaSessionAddress(pane.sessionId) : null
 }

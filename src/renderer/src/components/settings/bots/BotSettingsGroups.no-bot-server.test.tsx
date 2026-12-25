@@ -209,8 +209,7 @@ describe('Settings › Bots for a paired server', () => {
     const labels = buttonLabels()
     expect(labels).not.toContain('Connect Google')
     expect(labels).not.toContain('Finish setup')
-    // Slack's alone: a pasted token needs no page.
-    expect(count('Reconnect', labels)).toBe(1)
+    expect(labels).not.toContain('Reconnect')
     // What needs no page stays.
     expect(count('Unlink', labels)).toBe(3)
     expect(labels).toContain('Forget')
@@ -233,10 +232,10 @@ describe('Settings › Bots for a paired server', () => {
     labels = buttonLabels()
     expect(labels).not.toContain('Connect Google')
     expect(labels).not.toContain('Finish setup')
-    expect(count('Reconnect', labels)).toBe(1)
+    expect(labels).not.toContain('Reconnect')
   })
 
-  it('with no bot, a Google account Google signed out adds no Reconnect', async () => {
+  it('with no bot, a Google account Google signed out offers no Reconnect', async () => {
     GOOGLE_ACCOUNTS.push({
       email: 'alex@acme.dev',
       status: 'reconnect',
@@ -245,7 +244,7 @@ describe('Settings › Bots for a paired server', () => {
     })
     await showServer()
     expect(container.textContent).toContain('alex@acme.dev')
-    expect(count('Reconnect', buttonLabels())).toBe(1)
+    expect(buttonLabels()).not.toContain('Reconnect')
 
     await serverBotsBecome([botOn(SERVER, 'server-bot')])
     // Slack, Linear, both GitHub users, and the Google account.

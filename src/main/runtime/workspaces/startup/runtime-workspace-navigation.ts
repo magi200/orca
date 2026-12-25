@@ -6,22 +6,12 @@ import {
   navigationTargetsHost
 } from '../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import { toRuntimeActivateWorktreeEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
-import type {
-  ActivateWorktreeContext,
-  RuntimeNotifier
-} from '../../client/events/runtime-notifier-contract'
-import type { RuntimeClientEventBus } from '../../client/events/runtime-client-event-bus'
+import type { ActivateWorktreeContext } from '../../client/events/runtime-notifier-contract'
+import { RuntimeWorkspaceCatalogEvents } from '../catalog/runtime-workspace-catalog-events'
 
-export type RuntimeWorkspaceNavigationHost = {
-  getNotifier(): Pick<RuntimeNotifier, 'activateWorktree'> | null
-  emitClientEvent: RuntimeClientEventBus['emit']
-}
-
-export class RuntimeWorkspaceNavigation {
-  constructor(private readonly host: RuntimeWorkspaceNavigationHost) {}
-
+export abstract class RuntimeWorkspaceNavigation extends RuntimeWorkspaceCatalogEvents {
   /** `setup` and `defaultTabs` go to the host window only: main tried and failed to start them. */
-  activate(
+  protected notifyActivateWorktree(
     repoId: string,
     worktreeId: string,
     setup?: CreateWorktreeResult['setup'],
@@ -33,7 +23,7 @@ export class RuntimeWorkspaceNavigation {
   ): void {
     const navigation = navigationTarget ?? 'host'
     if (navigationTargetsHost(navigation)) {
-      this.activateOnHost(
+      this.notifyHostActivateWorktree(
         repoId,
         worktreeId,
         setup,
@@ -44,11 +34,17 @@ export class RuntimeWorkspaceNavigation {
       )
     }
     if (navigationTargetsClients(navigation)) {
-      this.activateOnClients(repoId, worktreeId, startup, navigation, providesInitialSurface)
+      this.notifyClientsActivateWorktree(
+        repoId,
+        worktreeId,
+        startup,
+        navigation,
+        providesInitialSurface
+      )
     }
   }
 
-  activateOnHost(
+  protected notifyHostActivateWorktree(
     repoId: string,
     worktreeId: string,
     setup?: CreateWorktreeResult['setup'],
@@ -57,28 +53,26 @@ export class RuntimeWorkspaceNavigation {
     providesInitialSurface?: boolean,
     context?: ActivateWorktreeContext
   ): boolean {
-    const sent = this.host
-      .getNotifier()
-      ?.activateWorktree(
-        repoId,
-        worktreeId,
-        setup,
-        startup,
-        defaultTabs,
-        providesInitialSurface,
-        context
-      )
+    const sent = this.notifier?.activateWorktree(
+      repoId,
+      worktreeId,
+      setup,
+      startup,
+      defaultTabs,
+      providesInitialSurface,
+      context
+    )
     return sent === true
   }
 
-  activateOnClients(
+  protected notifyClientsActivateWorktree(
     repoId: string,
     worktreeId: string,
     startup?: WorktreeStartupLaunch,
     navigation: RuntimeNavigationTarget = 'clients',
     providesInitialSurface?: boolean
   ): void {
-    this.host.emitClientEvent(
+    this.emitClientEvent(
       toRuntimeActivateWorktreeEvent(
         repoId,
         worktreeId,

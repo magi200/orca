@@ -1,15 +1,10 @@
-// A coordinator that will never read again hands its Runs to the chat that reads its mail now, so their
-// workers' later reports and asks reach someone instead of waiting on a closed chat or terminal.
+// A chat that will never read again hands its Runs to the chat that reads its mail now, so their
+// workers' later reports and asks reach someone instead of waiting on a closed chat.
 import {
   formatOrcaSessionAddress,
   type OrcaSessionId
 } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type { OrchestrationDb } from '../orchestration-db'
-import {
-  mailboxAddressOf,
-  runCoordinatorKey,
-  type OrchestrationCoordinatorKey
-} from '../../addressing/orchestration-caller-identity'
 import { noteRunQuestionTakers } from '../questions/run-question-takers'
 
 /** Unread Run mail an earlier coordinator was pointed at is pointed at again, for whoever reads the
@@ -27,13 +22,17 @@ export function repointUnreadRunMail(db: OrchestrationDb, runId: string): void {
 }
 
 /** Every Run `from` coordinates now coordinated from `to`, keeping `to`'s own Runs; true when any moved. */
-export function handOverCoordinatorRuns(
+export function handOverCoordinatorChatRuns(
   db: OrchestrationDb,
-  from: OrchestrationCoordinatorKey,
+  from: OrcaSessionId,
   to: OrcaSessionId
 ): boolean {
-  const runs = db.runsBoundToCoordinator(from)
-  if (runs.length === 0 || from.orcaSessionId === to) {
+  const runs = db.runsBoundToCoordinator({
+    orcaSessionId: from,
+    paneKey: null,
+    terminalHandle: null
+  })
+  if (runs.length === 0 || from === to) {
     return false
   }
   const changed = new Set<string>([formatOrcaSessionAddress(to)])
@@ -41,10 +40,7 @@ export function handOverCoordinatorRuns(
   try {
     for (const run of runs) {
       const mailbox = `run:${run.id}`
-      const address = mailboxAddressOf(runCoordinatorKey(run))
-      if (address !== null && db.routeAllUnreadDirectMessagesToRunMailbox(run.id, address) > 0) {
-        changed.add(address)
-      }
+      db.routeAllUnreadDirectMessagesToRunMailbox(run.id, formatOrcaSessionAddress(from))
       db.db
         .prepare(
           `UPDATE runs
@@ -65,9 +61,7 @@ export function handOverCoordinatorRuns(
     throw error
   }
   // The Runs' workers other chats started move between these docks' Other chats rows.
-  if (from.orcaSessionId !== null) {
-    db.workerDockSources.invalidate(from.orcaSessionId)
-  }
+  db.workerDockSources.invalidate(from)
   db.workerDockSources.invalidate(to)
   db.crewChanges.notify(
     Object.assign(new Set(['topology'] as const), { trafficAddresses: changed })
@@ -77,16 +71,4 @@ export function handOverCoordinatorRuns(
     db.runCoordinatorBoundListener?.(run.id)
   }
   return true
-}
-
-export function handOverCoordinatorChatRuns(
-  db: OrchestrationDb,
-  from: OrcaSessionId,
-  to: OrcaSessionId
-): boolean {
-  return handOverCoordinatorRuns(
-    db,
-    { orcaSessionId: from, paneKey: null, terminalHandle: null },
-    to
-  )
 }

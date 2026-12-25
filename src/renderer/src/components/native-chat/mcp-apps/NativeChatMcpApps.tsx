@@ -28,10 +28,6 @@ function readAppVersion(): Promise<string> {
 
 type Loaded = { snapshot: McpAppSnapshot; appVersion: string } | 'unavailable' | null
 
-function appKey(app: NativeChatMcpAppRef) {
-  return JSON.stringify([app.itemId, app.server, app.tool, app.resourceUri, app.version])
-}
-
 /** Mount near the viewport, then keep the frame mounted so the app's state survives scrolling away. */
 function NativeChatMcpApp({
   owner,
@@ -50,16 +46,9 @@ function NativeChatMcpApp({
   if (!isVisible && loaded === 'unavailable') {
     setLoaded(null)
   }
-  const identity = appKey(app)
   const row = useMemo<McpAppRow>(
-    () => ({
-      target: owner.target,
-      sessionId: owner.sessionId,
-      itemId: app.itemId,
-      appKey: identity,
-      version: app.version
-    }),
-    [app.itemId, app.version, identity, owner.sessionId, owner.target]
+    () => ({ target: owner.target, sessionId: owner.sessionId, itemId: app.itemId }),
+    [app.itemId, owner.sessionId, owner.target]
   )
 
   useEffect(() => {
@@ -153,7 +142,7 @@ export function NativeChatMcpApps({
   return (
     <>
       {apps.map((app) => (
-        <NativeChatMcpApp key={appKey(app)} owner={owner} app={app} />
+        <NativeChatMcpApp key={app.itemId} owner={owner} app={app} />
       ))}
     </>
   )

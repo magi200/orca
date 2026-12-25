@@ -24,12 +24,15 @@ import {
   getLinearPriorityLabel,
   hostedBranchSummary
 } from './mobile-tasks-hosted-review'
-import { isPlainRecord } from '../../../../src/shared/validation/plain-record'
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function lookup(catalog: Record<string, unknown>, key: string): string | undefined {
   let cursor: unknown = catalog
   for (const part of key.split('.')) {
-    if (!isPlainRecord(cursor)) {
+    if (!isRecord(cursor)) {
       return undefined
     }
     cursor = cursor[part]
@@ -148,10 +151,10 @@ describe('phone task formatters', () => {
       GITHUB_CONNECTION_CHANGED
     )
     expect(localizeGitHubTargetError(GITHUB_TARGET_CHECK_TIMED_OUT, zhT)).toBe(
-      '確認執行中的 OrcaVIP 伺服器時逾時。'
+      '確認執行中的 Orca 伺服器時逾時。'
     )
     expect(localizeGitHubTargetError(GITHUB_DESKTOP_UPDATE_REQUIRED, zhT)).toBe(
-      '請更新電腦版 OrcaVIP，才能編輯此項目或載入其存放庫選項。'
+      '請更新電腦版 Orca，才能編輯此項目或載入其存放庫選項。'
     )
     expect(localizeGitHubTargetError('Other error', zhT)).toBeNull()
 
@@ -174,7 +177,7 @@ describe('phone task formatters', () => {
     })
     expect(failed).toEqual({
       kind: 'error',
-      message: 'OrcaVIP 伺服器連線已變更。請重試。'
+      message: 'Orca 伺服器連線已變更。請重試。'
     })
   })
 })

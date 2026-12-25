@@ -29,13 +29,7 @@ export function createAgentCliAutoUpdateFollower(
       }
       detachIfIdle()
     } else {
-      settle(
-        '',
-        agent,
-        status === 'failed'
-          ? { ok: false, output: state.detail, latestVersion: state.targetVersion }
-          : { ok: true }
-      )
+      settle('', agent, status === 'failed' ? { ok: false, output: state.detail } : { ok: true })
       detachIfIdle()
     }
   }

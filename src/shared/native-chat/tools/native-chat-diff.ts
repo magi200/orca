@@ -1,6 +1,6 @@
 import { countLinesLikeSplit } from '../../source-control/diff/large-diff-render-limit'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
-import { isPlainRecord } from '../../validation/plain-record'
+import { isRecord } from '../../agent-status/child-work/agent-status-child-work-value-guards'
 
 export type NativeChatDiffLineKind = 'add' | 'del' | 'context' | 'meta'
 
@@ -192,7 +192,7 @@ export function diffFromToolCall(
   input: unknown,
   maxLines = DEFAULT_MAX_DIFF_LINES
 ): NativeChatDiffLine[] | null {
-  if (!EDIT_TOOL_NAMES.has(name) || !isPlainRecord(input)) {
+  if (!EDIT_TOOL_NAMES.has(name) || !isRecord(input)) {
     return null
   }
   const patchText = patchTextFromToolInput(input, maxLines)
@@ -209,7 +209,7 @@ export function diffFromToolCall(
     if (truncated || changed.length > maxLines) {
       break
     }
-    if (!isPlainRecord(edit)) {
+    if (!isRecord(edit)) {
       continue
     }
     const oldLines = toLines(edit.old_string ?? edit.oldString ?? edit.old, maxLines, remainingOld)

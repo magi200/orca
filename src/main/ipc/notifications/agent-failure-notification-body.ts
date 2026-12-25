@@ -21,8 +21,7 @@ const AGENT_FAILURE_WRITE_NOTICE_COPY_IDS: ReadonlySet<AgentSessionFailureCopyId
   'waitForBackgroundTasks',
   'agentStarting',
   'waitForStart',
-  'agentStillWorking',
-  'freeDiskSpace'
+  'agentStillWorking'
 ])
 
 function agentFailureCopyKey(id: AgentSessionFailureCopyId): string {

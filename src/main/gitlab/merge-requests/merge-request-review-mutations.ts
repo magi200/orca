@@ -18,7 +18,6 @@ import {
   codeHostFailure,
   classifiedFailure
 } from '../../../shared/source-control/code-host-failure-copy'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export async function addMRComment(
   repoPath: string,
@@ -68,7 +67,7 @@ export async function addMRComment(
           }
         }
       } catch (err) {
-        return { ok: false, error: errorMessage(err) }
+        return { ok: false, error: err instanceof Error ? err.message : String(err) }
       } finally {
         release()
       }
@@ -150,7 +149,7 @@ export async function addMRInlineComment(
           }
         }
       } catch (err) {
-        const msg = errorMessage(err)
+        const msg = err instanceof Error ? err.message : String(err)
         return classifiedFailure(classifyGlabError(msg))
       } finally {
         release()
@@ -198,7 +197,7 @@ export async function resolveMRDiscussion(
         )
         return { ok: true }
       } catch (err) {
-        const msg = errorMessage(err)
+        const msg = err instanceof Error ? err.message : String(err)
         return classifiedFailure(classifyGlabError(msg))
       } finally {
         release()
@@ -265,7 +264,7 @@ export async function updateMRReviewers(
             .filter((u): u is GitLabAssignableUser => !!u)
         }
       } catch (err) {
-        const msg = errorMessage(err)
+        const msg = err instanceof Error ? err.message : String(err)
         return classifiedFailure(classifyGlabError(msg))
       } finally {
         release()

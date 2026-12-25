@@ -1,11 +1,10 @@
 import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { TabsSlice } from './tabs-slice-contract'
+import type { TabsSlice, TabsSliceSet } from './tabs-slice-contract'
 import { updateSplitRatio } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 import { replaceRecordEntries } from '../../record-transitions/keyed-record-transitions'
-import type { AppStoreSet } from '../../types'
 
 export function createTabsSplitRatioActions(
-  set: AppStoreSet
+  set: TabsSliceSet
 ): Pick<TabsSlice, 'setTabGroupSplitRatio'> {
   return {
     setTabGroupSplitRatio: (worktreeId, nodePath, ratio) => {

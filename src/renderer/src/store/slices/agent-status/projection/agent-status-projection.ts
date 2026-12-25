@@ -9,8 +9,8 @@ import type {
   AgentStatusChange,
   AgentStatusChangeListener
 } from '../contracts/agent-status-contract'
-import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
-import type { WorktreeAgentActivitySummary } from '@/store/slices/agent-status/projection/worktree-agent-activity-summary'
+import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import type { WorktreeAgentActivitySummary } from '@/components/sidebar/workspace-card/activity/worktree-agent-activity-summary'
 import type { WorktreeAttention } from '../../../../../../shared/sidebar-list/sorting/smart-attention'
 import type { TabAgentPane } from '@/lib/agent-session/tab-identity/tab-agent-status-index'
 import {
@@ -42,8 +42,7 @@ import { notifyProjectionListeners } from './agent-status-projection-notify'
 import { KeyedChangeJournal } from '../../../../../../shared/collections/keyed-change-journal'
 
 const EMPTY_DASHBOARD_ROWS: DashboardAgentRow[] = []
-type PreparedAgentProjection = { changed: boolean; commit: () => void }
-const UNCHANGED: PreparedAgentProjection = { changed: false, commit: () => {} }
+export const NOOP_AGENT_PROJECTION_COMMIT = (): void => {}
 
 /** Live keyed derivatives; historical views capture explicitly. */
 export class AgentStatusProjection {
@@ -211,21 +210,10 @@ export class AgentStatusProjection {
     changes: readonly AgentStatusChange[],
     refreshKeys: readonly string[] = [],
     fullResync = false
-  ): PreparedAgentProjection {
+  ): () => void {
     const data = this.data
     if (isAgentStatusProjectionNoop(data, state, changes, refreshKeys, fullResync)) {
-      const previous = data.inputs
-      const { unifiedTabsByWorktree } = state
-      if (!previous || previous.unifiedTabsByWorktree === unifiedTabsByWorktree) {
-        return UNCHANGED
-      }
-      // Accept non-chat edits at commit so later writes don't rescan the same tab buckets.
-      return {
-        changed: false,
-        commit: () => {
-          data.inputs = { ...previous, unifiedTabsByWorktree }
-        }
-      }
+      return NOOP_AGENT_PROJECTION_COMMIT
     }
     const topology = stageProjectionTopology(data, state, changes, refreshKeys)
     const publishTerminalTypes = stageTerminalLeafAgentTypes(data, state, topology.changedKeys)
@@ -238,7 +226,7 @@ export class AgentStatusProjection {
       changes
     )
     const publishCounts = stageProjectionCounts(data, state, rows.prepared)
-    const commit = (): void => {
+    return () => {
       const changed = new Set(topology.changedKeys)
       for (const [key, next] of rows.prepared) {
         changed.add(key)
@@ -279,6 +267,5 @@ export class AgentStatusProjection {
         data.touchedWorktrees.clear()
       }
     }
-    return { changed: true, commit }
   }
 }

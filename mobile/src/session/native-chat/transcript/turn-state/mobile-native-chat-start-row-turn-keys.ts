@@ -1,6 +1,6 @@
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
 
-/** OrcaVIP writes a worker's start row itself, so the journal gives it no turn; it belongs to the turn it
+/** Orca writes a worker's start row itself, so the journal gives it no turn; it belongs to the turn it
  *  sits inside, between that turn's rows (or after them, while nothing newer has a turn). */
 export function mobileNativeChatStartRowTurnKeys(
   rows: readonly NativeChatMessage[],

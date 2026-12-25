@@ -18,7 +18,7 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import { SidebarBotsSection } from '../SidebarBotsSection'
-import { SharedBotPendingPage } from './SharedBotPendingPage'
+import { SharedBotPendingPage } from '../SharedBotPendingPage'
 import { BotChatsTab } from '../BotChatsPanel'
 
 function ownBot(id: string, name: string, mascot: BotMascotId, createdAt: number): Bot {
@@ -105,7 +105,7 @@ const STORE = {
       id: owner.folderWorkspaceId,
       projectGroupId: 'bots',
       name: owner.name,
-      folderPath: `/home/me/.orcavip/bots/${owner.folder}`
+      folderPath: `/home/me/.orca/bots/${owner.folder}`
     })
   )
 }

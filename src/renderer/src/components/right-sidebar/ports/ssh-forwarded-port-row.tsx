@@ -1,9 +1,7 @@
 import React, { useCallback, useState } from 'react'
 import { Copy, ExternalLink, Pencil, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
 import { cn } from '@/lib/class-names'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { getPortOpenBrowserTooltipLabel } from '@/lib/workspace-ports/workspace-port-browser-open'
 import {
   addressForPortForwardEntry,
@@ -34,9 +32,7 @@ export function SshForwardedPortRow({
     setRemoving(true)
     try {
       await removePortForward(owner, entry.id)
-    } catch (error) {
-      toast.error(readIpcErrorDetail(error) ?? String(error))
-    }
+    } catch {}
     if (mountedRef.current) {
       setRemoving(false)
     }
@@ -106,11 +102,6 @@ export function SshForwardedPortRow({
         })
       : openBrowserLabel
   )
-  const copyLabel = t('auto.components.right.sidebar.PortsPanel.1004af16ab', 'Copy {{value0}}', {
-    value0: forwardedAddress
-  })
-  const editLabel = t('auto.components.right.sidebar.PortsPanel.b3548e59f4', 'Edit')
-  const removeLabel = t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')
 
   return (
     <div className="group flex items-center gap-2 py-1 px-1 -mx-1 rounded hover:bg-accent/50 transition-colors">
@@ -141,7 +132,6 @@ export function SshForwardedPortRow({
           type="button"
           className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
           onClick={handleOpenBrowserButtonClick}
-          aria-label={openBrowserTitle}
           title={openBrowserTitle}
         >
           <ExternalLink size={13} />
@@ -150,8 +140,9 @@ export function SshForwardedPortRow({
           type="button"
           className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
           onClick={handleCopyButtonClick}
-          aria-label={copyLabel}
-          title={copyLabel}
+          title={t('auto.components.right.sidebar.PortsPanel.1004af16ab', 'Copy {{value0}}', {
+            value0: forwardedAddress
+          })}
         >
           <Copy size={13} />
         </button>
@@ -159,8 +150,7 @@ export function SshForwardedPortRow({
           type="button"
           className="p-1 rounded hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
           onClick={handleEditButtonClick}
-          aria-label={editLabel}
-          title={editLabel}
+          title={t('auto.components.right.sidebar.PortsPanel.b3548e59f4', 'Edit')}
         >
           <Pencil size={13} />
         </button>
@@ -172,8 +162,7 @@ export function SshForwardedPortRow({
           )}
           onClick={handleRemoveButtonClick}
           disabled={removing}
-          aria-label={removeLabel}
-          title={removeLabel}
+          title={t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')}
         >
           <Trash2 size={13} />
         </button>

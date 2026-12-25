@@ -79,8 +79,10 @@ export async function waitForAgentReady(
       }
 
       // Non-shell children can be startup ls/git; delay this weakest signal and reject it while foreground remains a shell.
-      if (attempt >= 4 && !isShellProcess(foreground) && process.hasChildProcesses) {
-        return { ready: true, reason: 'child-process' }
+      if (attempt >= 4 && !isShellProcess(foreground)) {
+        if (process.hasChildProcesses) {
+          return { ready: true, reason: 'child-process' }
+        }
       }
     } catch {
       // Swallow transient PTY inspection errors and keep polling.

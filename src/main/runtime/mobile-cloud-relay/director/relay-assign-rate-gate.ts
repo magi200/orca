@@ -1,5 +1,3 @@
-import { RetryAfterFloor } from '../../../network/retry-after-floor'
-
 // Enforce the director's 5s host limit below all retry/reconcile paths, which can otherwise retry immediately.
 const ASSIGN_MIN_INTERVAL_MS = 5_000
 const ASSIGN_INTERVAL_JITTER_MS = 500
@@ -20,16 +18,32 @@ export class RelayAssignRateLimitedError extends Error {
   }
 }
 
+export type RelayAssignRateGateOptions = {
+  now?: () => number
+  // Test sleeps must advance now or the clock-rereading loop never terminates.
+  sleep?: (ms: number) => Promise<void>
+  random?: () => number
+}
+
 export function relayAssignRateKey(directorUrl: string, relayHostId: string): string {
   return `${directorUrl} ${relayHostId}`
 }
 
 export class RelayAssignRateGate {
-  private readonly floors = new Map<string, RetryAfterFloor>()
+  private readonly now: () => number
+  private readonly sleep: (ms: number) => Promise<void>
+  private readonly random: () => number
+  private readonly nextPermittedAt = new Map<string, number>()
   private readonly tails = new Map<string, Promise<void>>()
 
+  constructor(options: RelayAssignRateGateOptions = {}) {
+    this.now = options.now ?? Date.now
+    this.sleep = options.sleep ?? ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)))
+    this.random = options.random ?? Math.random
+  }
+
   get trackedKeyCount(): number {
-    return this.floors.size
+    return this.nextPermittedAt.size
   }
 
   async reserve(key: string, isCurrent?: () => boolean): Promise<void> {
@@ -49,7 +63,7 @@ export class RelayAssignRateGate {
         if (stale) {
           break
         }
-        const waitMs = this.floors.get(key)?.remainingMs() ?? 0
+        const waitMs = (this.nextPermittedAt.get(key) ?? 0) - this.now()
         if (waitMs <= 0) {
           break
         }
@@ -57,8 +71,7 @@ export class RelayAssignRateGate {
           this.pruneExpired()
           throw new RelayAssignRateLimitedError(waitMs)
         }
-        const sliceMs = Math.min(waitMs, ASSIGN_WAIT_SLICE_MS)
-        await new Promise<void>((resolve) => setTimeout(resolve, sliceMs))
+        await this.sleep(Math.min(waitMs, ASSIGN_WAIT_SLICE_MS))
       }
       if (!stale) {
         this.book(key)
@@ -79,23 +92,25 @@ export class RelayAssignRateGate {
     if (retryAfterMs <= 0) {
       return
     }
-    this.extend(key, retryAfterMs)
+    const until = this.now() + retryAfterMs
+    if (until > (this.nextPermittedAt.get(key) ?? 0)) {
+      this.nextPermittedAt.set(key, until)
+    }
   }
 
   private book(key: string): void {
-    this.extend(key, ASSIGN_MIN_INTERVAL_MS + Math.floor(Math.random() * ASSIGN_INTERVAL_JITTER_MS))
-  }
-
-  private extend(key: string, ms: number): void {
-    const floor = this.floors.get(key) ?? new RetryAfterFloor()
-    floor.extend(ms)
-    this.floors.set(key, floor)
+    const until =
+      this.now() + ASSIGN_MIN_INTERVAL_MS + Math.floor(this.random() * ASSIGN_INTERVAL_JITTER_MS)
+    if (until > (this.nextPermittedAt.get(key) ?? 0)) {
+      this.nextPermittedAt.set(key, until)
+    }
   }
 
   private pruneExpired(): void {
-    for (const [key, floor] of this.floors) {
-      if (floor.remainingMs() === 0) {
-        this.floors.delete(key)
+    const now = this.now()
+    for (const [key, until] of this.nextPermittedAt) {
+      if (until <= now) {
+        this.nextPermittedAt.delete(key)
       }
     }
   }
