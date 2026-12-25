@@ -24,6 +24,7 @@ export {
 export { cleanupUnusedWorktreePushTargetRemote } from '../../../ipc/worktrees/worktree-remote'
 export { archiveMarkStep } from '../archive/workspace-archive-checkout'
 export {
+  assertRemovalTargetNotOfficialOrca,
   assertRuntimeWorktreeRemovalRepoUnchanged,
   assertRuntimeWorktreeRemovalTargetUnchanged
 } from './runtime-worktree-removal-target'
