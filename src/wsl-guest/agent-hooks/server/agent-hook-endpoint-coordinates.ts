@@ -8,8 +8,8 @@ import {
 } from '../../../shared/agent-hook-listener/configuration/agent-hook-types'
 
 // Use a per-user relay directory so shared hosts isolate endpoint files with mode 0700.
-const RELAY_HOOKS_DIR_NAME = '.orca-relay'
-const RELAY_HOOKS_SUBDIR = 'agent-hooks'
+const RELAY_HOOKS_DIR_NAME = '.orcavip-relay'
+const RELAY_HOOKS_SUBDIR = 'orcavip-hooks'
 
 export function defaultEndpointDir(): string {
   return join(homedir(), RELAY_HOOKS_DIR_NAME, RELAY_HOOKS_SUBDIR)
@@ -27,15 +27,15 @@ export function buildRelayHookPtyEnv(coordinates: {
     return {}
   }
   const env: Record<string, string> = {
-    ORCA_AGENT_HOOK_PORT: String(coordinates.port),
-    ORCA_AGENT_HOOK_TOKEN: coordinates.token,
-    ORCA_AGENT_HOOK_ENV: coordinates.env,
-    ORCA_AGENT_HOOK_VERSION: ORCA_HOOK_PROTOCOL_VERSION,
-    ORCA_AGENT_HOOK_OPENCODE_TUI: '1',
-    ORCA_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT
+    ORCAVIP_AGENT_HOOK_PORT: String(coordinates.port),
+    ORCAVIP_AGENT_HOOK_TOKEN: coordinates.token,
+    ORCAVIP_AGENT_HOOK_ENV: coordinates.env,
+    ORCAVIP_AGENT_HOOK_VERSION: ORCA_HOOK_PROTOCOL_VERSION,
+    ORCAVIP_AGENT_HOOK_OPENCODE_TUI: '1',
+    ORCAVIP_AGENT_HOOK_TRANSPORT: ORCA_HOOK_RAW_JSON_TRANSPORT
   }
   if (coordinates.endpointFileWritten) {
-    env.ORCA_AGENT_HOOK_ENDPOINT = coordinates.endpointFilePath
+    env.ORCAVIP_AGENT_HOOK_ENDPOINT = coordinates.endpointFilePath
   }
   return env
 }

@@ -22,7 +22,7 @@ describe.skipIf(process.platform === 'win32')('WSL Codex settings sync inside th
   beforeEach(() => {
     home.path = realpathSync(mkdtempSync(join(tmpdir(), 'orca-wsl-sync-')))
     systemHome = join(home.path, '.codex')
-    runtimeHome = join(home.path, '.local/share/orca/codex-accounts/acct/home')
+    runtimeHome = join(home.path, '.local/share/orcavip/codex-accounts/acct/home')
     mkdirSync(systemHome, { recursive: true })
     mkdirSync(runtimeHome, { recursive: true })
   })

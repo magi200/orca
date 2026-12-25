@@ -87,7 +87,7 @@ async function start(agent: 'codex' | 'claude' = 'codex') {
     )
   const agentWait = async (requestId: string, timeoutMs = 500): Promise<AgentWaitResult> =>
     resultOf<AgentWaitResult>(await dispatch('agent.wait', { requestId, timeoutMs }))
-  /** Orca quits and starts again over the same orchestration database and chat records.
+  /** OrcaVIP quits and starts again over the same orchestration database and chat records.
    *  `whileClosed` edits the saved chat between the two, when no host holds its position. */
   const restart = async (whileClosed?: () => Promise<void>): Promise<void> => {
     await current.host.flushAllStreamedEvents()

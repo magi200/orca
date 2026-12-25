@@ -3,9 +3,9 @@ import { clearEnvCommand } from '../../../../agent-launch/startup/tui-agent-star
 import { withClaudeAgentViewPlugin } from './claude-agent-view-launch'
 
 const MAC_PLUGIN_DIR =
-  '/Users/dev/Library/Application Support/orca/claude-agent-view/843c8369f39e6a9d4c63/orca-agent-view'
+  '/Users/dev/Library/Application Support/orcavip/claude-agent-view/843c8369f39e6a9d4c63/orcavip-agent-view'
 const WIN_PLUGIN_DIR =
-  'C:\\Users\\Jo Smith\\AppData\\Roaming\\orca\\claude-agent-view\\abc\\orca-agent-view'
+  'C:\\Users\\Jo Smith\\AppData\\Roaming\\orcavip\\claude-agent-view\\abc\\orcavip-agent-view'
 
 describe('withClaudeAgentViewPlugin', () => {
   it('leaves --plugin-dir out of claude auth login (#74369)', () => {

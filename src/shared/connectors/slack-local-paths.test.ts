@@ -52,7 +52,7 @@ describe('redactLocalPaths', () => {
   it('reduces bare paths to the file name, in prose and code', () => {
     expect(
       redactLocalPaths(
-        'Saved to /Users/ada/.orca/reports/x/report.html, also `~/notes/plan.md`.\n```\ncat /tmp/run/out.log\n```'
+        'Saved to /Users/ada/.orcavip/reports/x/report.html, also `~/notes/plan.md`.\n```\ncat /tmp/run/out.log\n```'
       )
     ).toBe('Saved to report.html, also `plan.md`.\n```\ncat out.log\n```')
   })

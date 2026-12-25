@@ -211,7 +211,7 @@ function namedReasons(
     const why =
       reason === 'saved-state-clash'
         ? ['its saved data clashes with another project in this move']
-        : (details ?? ["Orca can't move some of its saved data yet"])
+        : (details ?? ["OrcaVIP can't move some of its saved data yet"])
     return why.map(
       (detail) => `${nameOf({ kind: kind === 'repo' ? 'repo' : 'folder', id })}: ${detail}`
     )

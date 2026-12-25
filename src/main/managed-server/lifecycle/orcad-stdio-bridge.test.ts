@@ -63,7 +63,7 @@ async function roundTrip(
 function posixHome(withRuntime: boolean): string {
   const home = mkdtempSync(join(scratch, 'home-'))
   if (withRuntime) {
-    const bin = join(home, '.orca-remote', 'runtimes', 'node-abc', 'bin')
+    const bin = join(home, '.orcavip-remote', 'runtimes', 'node-abc', 'bin')
     mkdirSync(bin, { recursive: true })
     symlinkSync(process.execPath, join(bin, 'node'))
   }

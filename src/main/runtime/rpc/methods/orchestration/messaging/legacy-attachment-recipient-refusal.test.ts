@@ -1,4 +1,4 @@
-// A terminal working another Orca's Task reads only that Task's mail, so mail addressed to its
+// A terminal working another OrcaVIP's Task reads only that Task's mail, so mail addressed to its
 // handle on this server is refused before any row is written, never stored where nothing reads it.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RpcContext } from '../../../core'
@@ -16,7 +16,7 @@ const DISPATCH = 'ctx_legacy_home'
 const WORKTREE = 'repo::shared'
 const REFUSED = { effectsApplied: false }
 
-describe('mail to a terminal working another Orca Task', () => {
+describe('mail to a terminal working another OrcaVIP Task', () => {
   const harness = createOrchestrationRpcHarness()
   let db: OrchestrationDb
   let runtime: OrcaRuntimeService
@@ -77,7 +77,7 @@ describe('mail to a terminal working another Orca Task', () => {
     attachLegacy()
     await expect(send(LEGACY)).rejects.toMatchObject({
       code: 'capability_unsupported',
-      message: `${LEGACY} is working a Task for another Orca; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
+      message: `${LEGACY} is working a Task for another OrcaVIP; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
       data: REFUSED
     })
     delete livePanes[LEGACY]

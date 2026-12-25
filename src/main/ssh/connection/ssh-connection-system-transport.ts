@@ -56,7 +56,7 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
     let interacted = false
     let extendProbeTimeout: (() => void) | null = null
     const askpassBridge = this.systemSshAskpassBridge
-    // Without askpass (Windows), OpenSSH cannot tell Orca that it asked for a security key touch.
+    // Without askpass (Windows), OpenSSH cannot tell OrcaVIP that it asked for a security key touch.
     const mayHideTouch = !askpassBridge && this.systemSshPath !== null
     askpassBridge?.beginProbe({
       onInteractionStart: () => {

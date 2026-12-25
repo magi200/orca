@@ -27,19 +27,19 @@ async function rewriteInPlace(path: string): Promise<void> {
 describe('startup qualification of a standalone slot', () => {
   it('admits only a slot directly under the serving profile, or a managed one', async () => {
     const { userDataPath, slotDir } = await createQualifiableOrcadSlot()
-    const profile = { ORCA_USER_DATA: userDataPath }
+    const profile = { ORCAVIP_USER_DATA: userDataPath }
 
     expect(await isQualifiableOrcadSlot(slotDir, profile, undefined)).toBe(true)
     expect(
       await isQualifiableOrcadSlot(
         slotDir,
-        { ORCA_USER_DATA: join(userDataPath, 'other') },
+        { ORCAVIP_USER_DATA: join(userDataPath, 'other') },
         undefined
       )
     ).toBe(false)
     expect(
       await isQualifiableOrcadSlot(
-        join(userDataPath, '.orca-remote', 'runtimes'),
+        join(userDataPath, '.orcavip-remote', 'runtimes'),
         profile,
         undefined
       )
@@ -50,11 +50,11 @@ describe('startup qualification of a standalone slot', () => {
     const alias = `${userDataPath}-alias`
     await symlink(userDataPath, alias)
     cleanups.push(() => rm(alias, { force: true }))
-    const aliased = { ORCA_USER_DATA: alias }
+    const aliased = { ORCAVIP_USER_DATA: alias }
     expect(await isQualifiableOrcadSlot(slotDir, aliased, undefined)).toBe(true)
     expect(
       await isQualifiableOrcadSlot(
-        join(alias, '.orca-remote', basename(slotDir)),
+        join(alias, '.orcavip-remote', basename(slotDir)),
         profile,
         undefined
       )

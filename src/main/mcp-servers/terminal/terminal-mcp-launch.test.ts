@@ -110,7 +110,7 @@ describe('the host list in an agent terminal', () => {
         type: 'stdio',
         command: launcher,
         args: ['mcp', 'exec', 'id-pg-000001', '--agent', 'claude', '--workspace', 'repo-1::/r'],
-        env: { ORCA_USER_DATA_PATH: expect.any(String) }
+        env: { ORCAVIP_USER_DATA_PATH: expect.any(String) }
       },
       plain: { type: 'http', url: 'https://plain.example.test/mcp' }
     })

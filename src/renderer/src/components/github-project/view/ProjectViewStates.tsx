@@ -75,7 +75,7 @@ function ProjectViewTab({
           ? view.name
           : t(
               'auto.components.github.project.ProjectViewWrapper.2edf5e7e77',
-              "{{value0}} — Orca doesn't support {{value1}} project views yet. File a feature request at {{value2}}.",
+              "{{value0}} — OrcaVIP doesn't support {{value1}} project views yet. File a feature request at {{value2}}.",
               { value0: view.name, value1: layoutLabel, value2: ORCA_FEATURE_REQUEST_URL }
             )
       }
@@ -97,7 +97,7 @@ function ProjectViewTab({
   }
   const message = t(
     'projectViews.unsupported.layoutNotSupported',
-    "Orca doesn't support {{layout}} project views yet.",
+    "OrcaVIP doesn't support {{layout}} project views yet.",
     { layout: layoutLabel }
   )
   return (
@@ -121,7 +121,7 @@ function ProjectViewTab({
             {message}{' '}
             {t(
               'projectViews.unsupported.switchLayout',
-              'Switch to a Table, Board, or Roadmap view to work with this project in Orca.'
+              'Switch to a Table, Board, or Roadmap view to work with this project in OrcaVIP.'
             )}
           </p>
           <Button
@@ -245,11 +245,11 @@ export function ProjectItemsEmptyState({
           <span>
             {t(
               'projectViews.empty.unmatchedRepos',
-              "{{count}} items are hidden because their repositories aren't added to Orca or couldn't be matched to a GitHub remote.",
+              "{{count}} items are hidden because their repositories aren't added to OrcaVIP or couldn't be matched to a GitHub remote.",
               {
                 count: unmatched,
                 defaultValue_one:
-                  "{{count}} item is hidden because its repository isn't added to Orca or couldn't be matched to a GitHub remote."
+                  "{{count}} item is hidden because its repository isn't added to OrcaVIP or couldn't be matched to a GitHub remote."
               }
             )}
           </span>
@@ -258,11 +258,11 @@ export function ProjectItemsEmptyState({
           <span>
             {t(
               'projectViews.empty.unselectedRepos',
-              "{{count}} items are hidden because their repositories aren't selected in Orca.",
+              "{{count}} items are hidden because their repositories aren't selected in OrcaVIP.",
               {
                 count: unselected,
                 defaultValue_one:
-                  "{{count}} item is hidden because its repository isn't selected in Orca."
+                  "{{count}} item is hidden because its repository isn't selected in OrcaVIP."
               }
             )}
           </span>

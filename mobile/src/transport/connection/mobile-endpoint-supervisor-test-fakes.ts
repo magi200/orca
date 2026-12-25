@@ -187,7 +187,7 @@ export const relay = {
 export const host: HostProfile = {
   id: 'host-1',
   name: 'Blue Whale',
-  endpoint: 'ws://192.168.1.10:6768',
+  endpoint: 'ws://192.168.1.10:6868',
   deviceToken: 'device-token',
   publicKeyB64: 'A'.repeat(44),
   lastConnected: 1,
