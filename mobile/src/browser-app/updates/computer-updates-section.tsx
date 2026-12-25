@@ -5,7 +5,6 @@ import { canUpdateOrcaFromPhone } from '../../host-descriptors/host-orca-update-
 import type { HostOrcaUpdate } from '../../host-screen/identity/updates/host-orca-update'
 import { offeredOrcaVersion } from '../../host-screen/identity/updates/host-orca-update-snapshot'
 import { useHostOrcaUpdate } from '../../host-screen/identity/updates/use-host-orca-update'
-import { MobileBotTextButton } from '../../bots/MobileBotTextButton'
 import { ListRow } from '../../components/list/ListGroup'
 import { SettingsSection } from '../../settings/settings-screen-frame'
 import { startRuntimeStatusProbe } from '../../transport/connection/runtime-status-probe'
@@ -14,6 +13,7 @@ import type { HostStatusReply } from '../../transport/hosts/host-status-reply-sc
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { hasReachedAppVersion } from '../../../../src/shared/app-lifecycle/identity/app-version'
 import { appSession } from '../app-session'
+import { TextButton } from '../text-button'
 import { useWebAppCopy, type WebAppCopy } from '../web-app-copy'
 import {
   computerUpdateState,
@@ -113,7 +113,7 @@ function ComputerUpdateRow({
         onPress={run || canStart ? () => setOpen(true) : updatable ? () => look(true) : undefined}
         accessory={
           !run && canStart ? (
-            <MobileBotTextButton
+            <TextButton
               accent
               label={copy('update')}
               accessibilityLabel={`${copy('update')}: ${name}`}

@@ -1,11 +1,11 @@
 import { useState, useSyncExternalStore } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { MobileBotTextButton } from '../bots/MobileBotTextButton'
 import { NAV_BAR_HEIGHT } from '../components/nav-bar/NavBar'
 import { radii, spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { loadNewBuild, newBuildOffer, type LoadNewBuildAnswer } from './newer-build'
+import { TextButton } from './text-button'
 import { useWebAppCopy, type WebAppCopyKey } from './web-app-copy'
 
 const SAYS: Record<LoadNewBuildAnswer, WebAppCopyKey> = {
@@ -39,8 +39,8 @@ function Offer() {
         <Text style={styles.text}>{copy(answer ? SAYS[answer] : 'newBuild')}</Text>
         {answer === 'loading' ? null : (
           <View style={styles.actions}>
-            <MobileBotTextButton label={copy('later')} onPress={newBuildOffer.putOff} />
-            <MobileBotTextButton
+            <TextButton label={copy('later')} onPress={newBuildOffer.putOff} />
+            <TextButton
               accent
               label={copy(answer === 'unsaved' ? 'updateAnyway' : 'update')}
               onPress={() => load(answer === 'unsaved')}
