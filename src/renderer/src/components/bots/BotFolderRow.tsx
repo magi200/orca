@@ -24,6 +24,7 @@ import { isSecondaryAppWindow } from '@/lib/workspace/ownership/window-ownership
 import { useWindowOwnershipIndex } from '@/lib/workspace/ownership/window-ownership-index'
 import { poppedOutBotEntryKeys } from './bot-sidebar-entry-keys'
 import { FolderMenuContext, FolderGlyph, folderTint } from './BotFolderMenu'
+import { BOT_CURRENT_ROW_CLASS_NAME } from './bot-current-row'
 import { BOT_ROW_END_CLASS_NAME, BotRowText } from './BotRowText'
 import { BOT_SIDEBAR_ROW_CLASS_NAME } from './BotSidebarRow'
 import type { BotSidebarSelectionEntry as Entry } from './use-bot-sidebar-selection'
@@ -132,6 +133,7 @@ export function BotFolderRow({
   onPointerDown,
   dragging,
   filtered,
+  holdsOpenRow = false,
   showFilterHint = true
 }: {
   row: FolderRow<Entry>
@@ -140,12 +142,16 @@ export function BotFolderRow({
   onPointerDown?: PointerEventHandler<HTMLElement>
   dragging: boolean
   filtered: boolean
+  /** One of its members is open. */
+  holdsOpenRow?: boolean
   showFilterHint?: boolean
 }) {
   const t = useTranslate()
   const menu = useContext(FolderMenuContext)
   const { folder, members } = row
   const elsewhere = poppedOutBotEntryKeys(members, useWindowOwnershipIndex())
+  // Unfolded, the member's own row shows it.
+  const current = holdsOpenRow && folder.folded
   const unread = folder.folded && members.some((e) => e.home.isUnread)
   return (
     <div data-bot-folder={folder.id} className={cn('rounded-lg', dragging && 'opacity-50')}>
@@ -156,9 +162,11 @@ export function BotFolderRow({
             className={cn(
               BOT_SIDEBAR_ROW_CLASS_NAME,
               BOT_ROW_END_CLASS_NAME.card,
-              'worktree-sidebar-card-hover'
+              BOT_CURRENT_ROW_CLASS_NAME,
+              !current && 'worktree-sidebar-card-hover'
             )}
             data-bot-folder-header=""
+            data-bot-current-row={current ? '' : undefined}
             data-project-group-header-drag-handle={onPointerDown ? '' : undefined}
             onPointerDown={onPointerDown}
             onClick={() => toggleBotFolder(folder)}
@@ -237,8 +245,13 @@ export function BotFolderRow({
                   // Pointer events fall to the row, so a drag can start on the name.
                   'pointer-events-none min-w-0 truncate rounded-sm text-left text-[13px] leading-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                   // A read bot's grey, and an unread one's weight.
-                  unread ? 'font-semibold text-foreground' : 'font-normal text-foreground/80'
+                  unread
+                    ? 'font-semibold text-foreground'
+                    : current
+                      ? 'font-medium text-foreground'
+                      : 'font-normal text-foreground/80'
                 )}
+                aria-current={current ? 'true' : undefined}
                 aria-expanded={!folder.folded}
               >
                 {folder.name}

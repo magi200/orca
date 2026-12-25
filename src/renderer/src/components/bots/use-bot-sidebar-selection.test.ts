@@ -15,7 +15,7 @@ const ENTRIES = ['a', 'b', 'c'].map(makeEntry)
 describe('useBotSidebarSelection', () => {
   it('clears only the selection a batch action started from', () => {
     const { result } = renderHook(() =>
-      useBotSidebarSelection({ entries: ENTRIES, activeWorkspaceId: null, activeGroupId: null })
+      useBotSidebarSelection({ entries: ENTRIES, activeEntryId: null })
     )
     const row = (index: number) => result.current.selectionForEntry(ENTRIES[index]!)
     const toggle = (index: number) =>
