@@ -14,6 +14,7 @@ import {
   MAC_DEFERRED_STAGING_TIMEOUT_MS,
   type UpdateInstallTrigger
 } from '../lifecycle/updater-state'
+import { askAdministratorForUpdate } from '../lifecycle/windows-administrator-update'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
 import {
@@ -138,6 +139,7 @@ export class UpdateInstaller {
         if (!canProceed()) {
           return
         }
+        await askAdministratorForUpdate()
         await commitServeSupervisorPark(() => getMacUpdateRunningInstances())
         // Deferred staging begins inside the native install call below.
         await (quitTimeInstall.isMacStagingDeferred() ? prepareRestart() : null)
