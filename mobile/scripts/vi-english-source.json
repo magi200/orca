@@ -943,6 +943,7 @@
   "hostScreen.deleteConfirm.ignoredUnchecked": "fc065352b864",
   "hostScreen.deleteConfirm.removeTitle": "bd60a47d3c43",
   "hostScreen.deleteConfirm.removeFolderMessage": "2984e4559b95",
+  "hostScreen.deleteConfirm.otherApp": "83adcc67b452",
   "hostScreen.hostScreenOverlays.deleteConfirmMessage": "77446a040998",
   "hostScreen.hostScreenOverlays.deleteDestroysEnvironment": "d6db98d4015d",
   "hostScreen.hostScreenOverlays.deleteKeepsEnvironment": "f64367110eee",
