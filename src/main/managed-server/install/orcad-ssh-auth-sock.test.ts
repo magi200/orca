@@ -129,7 +129,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
       XDG_RUNTIME_DIR: join(dir, 'rt-a'),
       SSH_AUTH_SOCK: sock1
     })
-    const activePointer = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir).replace(/\.sock$/, '.active')}`
+    const activePointer = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir).replace(/\.sock$/, '.active')}`
     cleanups.push(() => {
       rmSync(launchedSock, { force: true })
       rmSync(`${launchedSock}.owner`, { force: true })
@@ -137,7 +137,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
       rmSync(activePointer, { force: true })
     })
     expect(launchedSock).toBe(
-      `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
+      `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
     )
     expect(Buffer.byteLength(launchedSock, 'utf8')).toBeLessThanOrEqual(
       ORCAD_SSH_AUTH_SOCK_MAX_BYTES
@@ -234,7 +234,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
 
     // A symlink pointing to a directory at the refresh destination is rejected instead of moving a temp link inside it.
     const dirDestUd = join(dir, 'dir-dest-ud')
-    const dirDestLink = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(dirDestUd)}`
+    const dirDestLink = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(dirDestUd)}`
     const targetDir = join(dir, 'target-dir')
     mkdirSync(targetDir, { recursive: true })
     symlinkSync(targetDir, dirDestLink)
@@ -247,7 +247,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
 
     // Pre-existing regular file at the refresh destination is never overwritten or deleted.
     const fileDestUd = join(dir, 'file-dest-ud')
-    const fileDestPath = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(fileDestUd)}`
+    const fileDestPath = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(fileDestUd)}`
     writeFileSync(fileDestPath, 'keep-me')
     cleanups.push(() => rmSync(fileDestPath, { force: true }))
     const fileRefreshCmd = orcadRefreshSshAuthSockCommand(LINUX_HOST, fileDestUd)!
@@ -258,7 +258,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
   })
 
   it('refreshes the shared symlink only on persistent forwarding transports and heals dead sockets', async () => {
-    expect(orcadRefreshSshAuthSockCommand(WIN_HOST, 'C:\\Users\\test\\.orca')).toBeNull()
+    expect(orcadRefreshSshAuthSockCommand(WIN_HOST, 'C:\\Users\\test\\.orcavip')).toBeNull()
     if (process.platform === 'win32') {
       return
     }
@@ -269,7 +269,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
     const sock2 = join(dir, 's2.sock')
     const stopSock1 = await listenUnixSocket(sock1)
     await listenUnixSocket(sock2)
-    const link = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
+    const link = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
     cleanups.push(() => {
       rmSync(link, { force: true })
       rmSync(`${link}.owner`, { force: true })
@@ -300,7 +300,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
 
     // Distinct SSH targets in the same process get distinct owner IDs, and a deferred target takes over once the prior owner dies.
     const competingUd = join(dir, 'competing-ud')
-    const competingLink = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(competingUd)}`
+    const competingLink = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(competingUd)}`
     cleanups.push(() => {
       rmSync(competingLink, { force: true })
       rmSync(`${competingLink}.owner`, { force: true })
