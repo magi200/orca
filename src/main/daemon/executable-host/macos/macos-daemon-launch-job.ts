@@ -27,7 +27,7 @@ export function buildMacDaemonLaunchJob(
 ): Record<string, unknown> {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    ORCA_USER_DATA_PATH: options.userDataPath,
+    ORCAVIP_USER_DATA_PATH: options.userDataPath,
     ORCA_PROVIDER_HOST: '1'
   }
   // Plain Node does not use Electron’s Node-mode switch or inherited IPC descriptors.
@@ -48,7 +48,7 @@ export function buildMacDaemonLaunchJob(
     RunAtLoad: true,
     KeepAlive: false,
     AbandonProcessGroup: true,
-    // Associate plist-launched jobs with Orca for Local Network access.
+    // Associate plist-launched jobs with OrcaVIP for Local Network access.
     AssociatedBundleIdentifiers: [LOCAL_BUILD_COMPATIBILITY_CONTRACT.appId],
     ProcessType: 'Interactive',
     // launchd disables cloud-file downloads for jobs unless asked; shells need them like Terminal.app.
