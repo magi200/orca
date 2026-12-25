@@ -28,7 +28,7 @@ export type PaneTransportBootstrap = {
   transportOptions: IpcPtyTransportOptions
 }
 
-/** COMPAT(legacy-relay-bridge, revisit 2027-01-15): a pane an older OrcaVIP's relay still runs. */
+/** COMPAT(legacy-relay-bridge, revisit 2027-01-15): a pane an older Orca's relay still runs. */
 function withLegacyRelayBridge(
   session: PaneSessionBase & Pick<ConnectPanePtySession, 'legacyRelayBridgePtyId'>,
   inner: PtyTransport

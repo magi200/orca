@@ -69,11 +69,11 @@ export type FleetLiveness =
         | 'host_unavailable'
         /** The host answered and lacks the fleet-snapshot capability; contact was never lost. */
         | 'capability_unsupported'
-        /** OrcaVIP's own fleet budget ran out before it asked the host anything. */
+        /** Orca's own fleet budget ran out before it asked the host anything. */
         | 'home_budget_exhausted'
         /** The host answered and could not tell; contact was never lost. */
         | 'host_indeterminate'
-        /** The saved environment now identifies a different OrcaVIP server. */
+        /** The saved environment now identifies a different Orca server. */
         | 'peer_changed'
         /** The Dispatch settled with no worker row, so no process was ever supervised. */
         | 'unsupervised_settled'
@@ -131,7 +131,7 @@ export type OrchestrationFleetWorker = {
      *  otherwise, and from older hosts. */
     backgroundWait?: AgentBackgroundWait
     /** Working, but its model has been silent past the model-wait limit. Absent otherwise, after an
-     *  OrcaVIP restart until the silence is seen again, and from older hosts. */
+     *  Orca restart until the silence is seen again, and from older hosts. */
     modelWait?: FleetModelWait
   }
   outcome: FleetWorkerOutcome
@@ -142,7 +142,7 @@ export type OrchestrationFleetWorker = {
     lastObservedAt: number | null
   }
   resource: FleetResourceProjection
-  /** When OrcaVIP releases this settled worker's terminal on its own, from the host that owns it. */
+  /** When Orca releases this settled worker's terminal on its own, from the host that owns it. */
   autoReleaseAt?: string
   nextAction: FleetNextAction
   attention: OrchestrationFleetAttention

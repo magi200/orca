@@ -134,8 +134,8 @@ beforeEach(() => {
   fakeHomeDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4823-home-'))
   userDataDir = realFs.mkdtempSync(join(tmpdir(), 'orca-sta4823-data-'))
   runtimeHomePath = join(userDataDir, 'codex-runtime-home', 'home')
-  previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
-  process.env.ORCAVIP_USER_DATA_PATH = userDataDir
+  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+  process.env.ORCA_USER_DATA_PATH = userDataDir
   homedirMock.mockReturnValue(fakeHomeDir)
   getPathMock.mockImplementation((name: string) => {
     if (name === 'userData') {
@@ -154,9 +154,9 @@ afterEach(() => {
   realFs.rmSync(fakeHomeDir, { recursive: true, force: true })
   realFs.rmSync(userDataDir, { recursive: true, force: true })
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCAVIP_USER_DATA_PATH
+    delete process.env.ORCA_USER_DATA_PATH
   } else {
-    process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
+    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
   }
   vi.clearAllMocks()
 })

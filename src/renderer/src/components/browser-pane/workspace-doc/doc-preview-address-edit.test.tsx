@@ -166,8 +166,8 @@ describe('DocPreviewAddressEdit', () => {
   it.each([
     {
       label: 'remote root',
-      filePath: `${WORKTREE_ROOT}/OrcaVIP-UI-review-5.html`,
-      expectedPrefill: './OrcaVIP-UI-review-5.html'
+      filePath: `${WORKTREE_ROOT}/Orca-UI-review-5.html`,
+      expectedPrefill: './Orca-UI-review-5.html'
     },
     {
       label: 'spaced path',
@@ -202,11 +202,11 @@ describe('DocPreviewAddressEdit', () => {
   )
 
   it('retargets sibling ./ and Windows .\\ edits and keeps rejected explicit relative paths out of web fallback', () => {
-    const filePath = `${WORKTREE_ROOT}/OrcaVIP-UI-review-5.html`
+    const filePath = `${WORKTREE_ROOT}/Orca-UI-review-5.html`
     const convertBrowserPage = seedRemoteWorkspace({ filePath })
     const { onReload } = renderToolbar({ filePath })
 
-    for (const editedPath of ['./OrcaVIP-UI-review-6.html', '.\\OrcaVIP-UI-review-6.html']) {
+    for (const editedPath of ['./Orca-UI-review-6.html', '.\\Orca-UI-review-6.html']) {
       convertBrowserPage.mockClear()
       const input = beginAddressEdit()
       fireEvent.change(input, { target: { value: editedPath } })
@@ -219,7 +219,7 @@ describe('DocPreviewAddressEdit', () => {
           docLocation: {
             kind: 'workspace-doc',
             worktreeId: WORKTREE_ID,
-            filePath: `${WORKTREE_ROOT}/OrcaVIP-UI-review-6.html`
+            filePath: `${WORKTREE_ROOT}/Orca-UI-review-6.html`
           }
         },
         undefined
@@ -240,7 +240,7 @@ describe('DocPreviewAddressEdit', () => {
   })
 
   it('exits edit mode on a single Escape when unchanged and reverts then exits after a suppressed edit', () => {
-    const filePath = `${WORKTREE_ROOT}/OrcaVIP-UI-review-5.html`
+    const filePath = `${WORKTREE_ROOT}/Orca-UI-review-5.html`
     seedRemoteWorkspace({ filePath })
     renderToolbar({ filePath })
 
@@ -252,13 +252,13 @@ describe('DocPreviewAddressEdit', () => {
     const editedInput = beginAddressEdit()
     fireEvent.change(editedInput, { target: { value: './foo.html' } })
     fireEvent.keyDown(editedInput, { key: 'Escape' })
-    expect(getAddressInput().value).toBe('./OrcaVIP-UI-review-5.html')
+    expect(getAddressInput().value).toBe('./Orca-UI-review-5.html')
     fireEvent.keyDown(getAddressInput(), { key: 'Escape' })
     expect(screen.queryByRole('combobox')).toBeNull()
   })
 
   it('triggers inline completion for web URLs on real insertText typing while suppressing explicit document paths', () => {
-    const filePath = `${WORKTREE_ROOT}/OrcaVIP-UI-review-5.html`
+    const filePath = `${WORKTREE_ROOT}/Orca-UI-review-5.html`
     seedRemoteWorkspace({
       filePath,
       browserUrlHistory: [
@@ -293,8 +293,8 @@ describe('DocPreviewAddressEdit', () => {
     expect(screen.getByRole('listbox')).toBeTruthy()
 
     // Explicit document query stays unsuggested and uncompleted.
-    typeAtEnd(input, './OrcaVIP')
-    expect(input.value).toBe('./OrcaVIP')
+    typeAtEnd(input, './Orca')
+    expect(input.value).toBe('./Orca')
     expect(input.getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByRole('listbox')).toBeNull()
   })

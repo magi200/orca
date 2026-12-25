@@ -46,7 +46,7 @@ function extractWaitForOldProcessScript(): string {
 // Both suites run POSIX shell scripts that only ever execute on Linux installs.
 describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper patch', () => {
   it('relaunches once the old process is gone, including without procfs', () => {
-    // The outer shell plays the old OrcaVIP process: it starts the helper with its own pid and exits,
+    // The outer shell plays the old Orca process: it starts the helper with its own pid and exits,
     // so Linux reparents the helper; macOS has no /proc and must relaunch straight away.
     const output = execFileSync(
       '/bin/sh',
@@ -93,7 +93,7 @@ describe.skipIf(process.platform === 'win32')('Linux after-install.sh packaging 
     const root = scratchRoot()
     const outside = join(root, 'outside')
     installTree(outside)
-    symlinkSync(outside, join(root, 'opt', 'OrcaVIP'))
+    symlinkSync(outside, join(root, 'opt', 'Orca'))
 
     runAfterInstall(root)
 
@@ -105,7 +105,7 @@ describe.skipIf(process.platform === 'win32')('Linux after-install.sh packaging 
     const root = scratchRoot()
     const outside = join(root, 'outside')
     installTree(outside)
-    const install = join(root, 'opt', 'OrcaVIP')
+    const install = join(root, 'opt', 'Orca')
     mkdirSync(install)
     symlinkSync(join(outside, 'resources'), join(install, 'resources'))
 

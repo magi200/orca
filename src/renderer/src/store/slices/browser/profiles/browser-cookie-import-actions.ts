@@ -42,7 +42,7 @@ async function importOnServer(
         ok: false,
         reason: translate(
           'browser.cookieImport.errors.serverCantImportSites',
-          'Update OrcaVIP on this server to import chosen sites.'
+          'Update Orca on this server to import chosen sites.'
         )
       }
     }

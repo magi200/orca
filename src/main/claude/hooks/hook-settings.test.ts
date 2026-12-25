@@ -29,7 +29,7 @@ const PROFILES = [
   'C:\\Users\\Jane & Doe',
   'C:\\Users\\José'
 ]
-// Every Windows form OrcaVIP writes: exec form, Claude before exec form, no exe, PowerShell shell.
+// Every Windows form Orca writes: exec form, Claude before exec form, no exe, PowerShell shell.
 const FORMS = [
   { name: 'exec form', settings: CLAUDE_HOOK_SETTINGS, exe: true, execForm: true },
   { name: 'pre-exec-form Claude', settings: CLAUDE_HOOK_SETTINGS, exe: true, execForm: false },
@@ -42,9 +42,9 @@ describe('Windows Claude-compatible hook ownership', () => {
   afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
 
   it.each(FORMS.flatMap((form) => PROFILES.map((profile) => ({ ...form, profile }))))(
-    'keeps one OrcaVIP entry per event across installs and removes it: $name, $profile',
+    'keeps one Orca entry per event across installs and removes it: $name, $profile',
     ({ settings, exe, execForm, profile }) => {
-      const agentHooks = win32.join(profile, '.orcavip', 'orcavip-hooks')
+      const agentHooks = win32.join(profile, '.orca', 'agent-hooks')
       const scriptFileName = `${settings.scriptBaseName}.cmd`
       const scriptPath = win32.join(agentHooks, scriptFileName)
       const exePath = win32.join(agentHooks, 'orca-agent-hook.exe')
@@ -52,7 +52,7 @@ describe('Windows Claude-compatible hook ownership', () => {
         getManagedEventHook(eventName, scriptPath, settings, exe ? exePath : null, { execForm })
       const install = (config: HooksConfig): HooksConfig =>
         applyManagedHooks(config, hookFor, scriptFileName, plan, false)
-      // OrcaVIP never writes these invocations of its exe, so they stay with the user.
+      // Orca never writes these invocations of its exe, so they stay with the user.
       const userHooks: HookCommandConfig[] = [
         { type: 'command', command: exePath, args: ['claude', scriptPath, '--log'] },
         { type: 'command', command: exePath, args: ['codex', scriptPath] },
@@ -91,7 +91,7 @@ describe('Windows Claude-compatible hook ownership', () => {
   ])(
     'writes the safe Windows entry and migrates every older form: $profile',
     ({ profile, direct }) => {
-      const agentHooks = win32.join(profile, '.orcavip', 'orcavip-hooks')
+      const agentHooks = win32.join(profile, '.orca', 'agent-hooks')
       const scriptPath = win32.join(agentHooks, 'claude-hook.cmd')
       const exePath = win32.join(agentHooks, 'orca-agent-hook.exe')
       const directHook: HookCommandConfig = {
@@ -128,7 +128,7 @@ describe('Windows Claude-compatible hook ownership', () => {
               '/d',
               '/v:off',
               '/c',
-              ...'(if not defined ORCAVIP_PANE_KEY if not defined ORCA_AGENT_PANE (echo {}& exit 0)) & if exist'.split(
+              ...'(if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE (echo {}& exit 0)) & if exist'.split(
                 ' '
               ),
               paneGuardArg,

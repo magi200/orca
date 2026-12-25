@@ -30,7 +30,7 @@ import { localDiskSftp } from '../agent-hooks/installation/remote/local-disk-sft
 import { AntigravityHookService } from './hook-service'
 
 const configPath = (): string => join(home.dir, '.gemini', 'config', 'hooks.json')
-const oldCommand = '/old/.orcavip/orcavip-hooks/antigravity-hook.sh'
+const oldCommand = '/old/.orca/agent-hooks/antigravity-hook.sh'
 
 function seed(raw: string): void {
   mkdirSync(dirname(configPath()), { recursive: true })
@@ -41,7 +41,7 @@ function seedWindowsLaunchers(): void {
   if (process.platform !== 'win32') {
     return
   }
-  const dir = join(home.dir, '.orcavip', 'orcavip-hooks')
+  const dir = join(home.dir, '.orca', 'agent-hooks')
   mkdirSync(dir, { recursive: true })
   for (const name of [
     'antigravity-hook.cmd',
@@ -68,7 +68,7 @@ afterEach(() => {
 describe('Antigravity startup hook refresh', () => {
   it('refreshes stale owned commands in place and keeps user entries byte-for-byte', async () => {
     seedWindowsLaunchers()
-    seed(`{ "orcavip-status": {
+    seed(`{ "orca-status": {
   "PreToolUse": [{"command":"echo shadowed user"}],
   "PreToolUse": [{ "matcher" : "*", "hooks": [
     { "type" : "command", "command" : "echo user", "timeout":1e1 },
@@ -87,12 +87,12 @@ describe('Antigravity startup hook refresh', () => {
     expect(raw).toContain('"Stop": [{ "command": "echo untouched", "label": "\\u0041" }]')
     expect(raw).toContain('"other-bundle": { "Stop" : [ {"command":"echo other"} ] }')
     const config = JSON.parse(raw)
-    expect(Object.keys(config['orcavip-status'])).toEqual(['PreToolUse', 'Stop'])
-    const hook = config['orcavip-status'].PreToolUse[0].hooks[1]
+    expect(Object.keys(config['orca-status'])).toEqual(['PreToolUse', 'Stop'])
+    const hook = config['orca-status'].PreToolUse[0].hooks[1]
     expect(hook.async).toBe(true)
     expect(hook.command).not.toContain('/old/')
-    expect(config['orcavip-status'].PreToolUse[0].hooks[2]).not.toHaveProperty('args')
-    expect(config['orcavip-status'].PreToolUse[0].hooks[2].command).not.toContain('/old/')
+    expect(config['orca-status'].PreToolUse[0].hooks[2]).not.toHaveProperty('args')
+    expect(config['orca-status'].PreToolUse[0].hooks[2].command).not.toContain('/old/')
     if (process.platform !== 'win32') {
       const result = spawnSync('/bin/sh', ['-c', hook.command], {
         input: '{}',
@@ -110,7 +110,7 @@ describe('Antigravity startup hook refresh', () => {
   it('rejects a concurrent edit instead of replacing the newer file', async () => {
     seedWindowsLaunchers()
     seed(
-      `{"orcavip-status":{"PreToolUse":[{"hooks":[{"type":"command","command":${JSON.stringify(oldCommand)}}]}]}}`
+      `{"orca-status":{"PreToolUse":[{"hooks":[{"type":"command","command":${JSON.stringify(oldCommand)}}]}]}}`
     )
     const read = vi.mocked(fsPromises.readFile).getMockImplementation()!
     let changed = false
@@ -124,7 +124,7 @@ describe('Antigravity startup hook refresh', () => {
     })
 
     await expect(new AntigravityHookService().refreshManagedScripts()).rejects.toThrow(
-      'changed while OrcaVIP was updating it'
+      'changed while Orca was updating it'
     )
 
     expect(readFileSync(configPath(), 'utf8')).toBe('{ "user saved": "newer configuration" }\n')
@@ -141,16 +141,16 @@ describe('Antigravity startup hook refresh', () => {
         rmSync(
           join(
             home.dir,
-            '.orcavip',
-            'orcavip-hooks',
+            '.orca',
+            'agent-hooks',
             missing === 'core' ? 'antigravity-hook.cmd' : 'antigravity-pre-tool-use.cmd'
           )
         )
         const guard =
-          "if (Test-Path -LiteralPath 'C:/old/.orcavip/orcavip-hooks/antigravity-hook.ps1' -PathType Leaf) { & 'C:/old/.orcavip/orcavip-hooks/antigravity-hook.ps1'; exit $LASTEXITCODE }; exit 0"
+          "if (Test-Path -LiteralPath 'C:/old/.orca/agent-hooks/antigravity-hook.ps1' -PathType Leaf) { & 'C:/old/.orca/agent-hooks/antigravity-hook.ps1'; exit $LASTEXITCODE }; exit 0"
         const command = `powershell -NoProfile -EncodedCommand ${Buffer.from(guard, 'utf16le').toString('base64')}`
         seed(
-          `{ "orcavip-status": { "PreToolUse": [{ "matcher": "*", "hooks": [{"type":"command", "command": ${JSON.stringify(command)}}] }] } }\n`
+          `{ "orca-status": { "PreToolUse": [{ "matcher": "*", "hooks": [{"type":"command", "command": ${JSON.stringify(command)}}] }] } }\n`
         )
         const raw = readFileSync(configPath(), 'utf8')
         await new AntigravityHookService().refreshManagedScripts()
@@ -212,7 +212,7 @@ describe('Antigravity startup hook refresh', () => {
 
     // Make the existing remote config need a write so writeTextFileRemoteAtomic stages a temp file.
     const stale = JSON.parse(readFileSync(remoteConfigPath, 'utf8'))
-    stale['orcavip-status'].PreInvocation[0].command = oldCommand
+    stale['orca-status'].PreInvocation[0].command = oldCommand
     writeFileSync(remoteConfigPath, `${JSON.stringify(stale, null, 2)}\n`)
 
     let injected = false
@@ -222,7 +222,7 @@ describe('Antigravity startup hook refresh', () => {
           injected = true
           const userEdit = JSON.parse(readFileSync(remoteConfigPath, 'utf8'))
           userEdit['user-task'] = { Stop: [{ type: 'command', command: 'echo remote-user' }] }
-          userEdit['orcavip-status'].Stop[0].timeout = 90
+          userEdit['orca-status'].Stop[0].timeout = 90
           writeFileSync(remoteConfigPath, `${JSON.stringify(userEdit, null, 2)}\n`)
         }
       }
@@ -234,10 +234,10 @@ describe('Antigravity startup hook refresh', () => {
     expect(merged['user-task']).toEqual({
       Stop: [{ type: 'command', command: 'echo remote-user' }]
     })
-    expect(merged['orcavip-status'].Stop[0].timeout).toBe(90)
+    expect(merged['orca-status'].Stop[0].timeout).toBe(90)
 
     const staleForRace = JSON.parse(readFileSync(remoteConfigPath, 'utf8'))
-    staleForRace['orcavip-status'].PreInvocation[0].command = oldCommand
+    staleForRace['orca-status'].PreInvocation[0].command = oldCommand
     writeFileSync(remoteConfigPath, `${JSON.stringify(staleForRace, null, 2)}\n`)
 
     let counter = 0
@@ -266,23 +266,23 @@ describe('Antigravity startup hook refresh', () => {
     try {
       const service = new AntigravityHookService()
       const legacyReadToEnd = wrapWindowsHookCommand(
-        'C:\\Users\\Jane Doe\\.orcavip\\orcavip-hooks\\antigravity-pre-tool-use.cmd'
+        'C:\\Users\\Jane Doe\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd'
       )
       const [psExe, ...psArgs] = legacyReadToEnd.split(' ')
       const safeGuardScript =
-        "if (Test-Path -LiteralPath 'C:/Users/Jane Doe/.orcavip/orcavip-hooks/antigravity-pre-tool-use.cmd' -PathType Leaf) { & 'C:/Users/Jane Doe/.orcavip/orcavip-hooks/antigravity-pre-tool-use.cmd'; exit $LASTEXITCODE }; exit 0"
+        "if (Test-Path -LiteralPath 'C:/Users/Jane Doe/.orca/agent-hooks/antigravity-pre-tool-use.cmd' -PathType Leaf) { & 'C:/Users/Jane Doe/.orca/agent-hooks/antigravity-pre-tool-use.cmd'; exit $LASTEXITCODE }; exit 0"
       const safePsArgs = [
         '-NoProfile',
         '-EncodedCommand',
         Buffer.from(safeGuardScript, 'utf16le').toString('base64')
       ]
       const customPsArgs = [...psArgs, '--custom']
-      const orphanedCmdArgs = ['/c', 'C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-stop.cmd']
-      const foreignCmdArgs = ['/c', 'C:\\team\\orcavip-hooks\\antigravity-stop.cmd']
+      const orphanedCmdArgs = ['/c', 'C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-stop.cmd']
+      const foreignCmdArgs = ['/c', 'C:\\team\\agent-hooks\\antigravity-stop.cmd']
 
       seed(
         `${JSON.stringify({
-          'orcavip-status': {
+          'orca-status': {
             PreToolUse: [
               {
                 matcher: '*',
@@ -303,7 +303,7 @@ describe('Antigravity startup hook refresh', () => {
 
       await service.refreshManagedScripts()
 
-      const after = JSON.parse(readFileSync(configPath(), 'utf8'))['orcavip-status']
+      const after = JSON.parse(readFileSync(configPath(), 'utf8'))['orca-status']
       expect(after.PreToolUse[0].hooks[0]).not.toHaveProperty('args')
       expect(after.PreToolUse[0].hooks[0].command).toMatch(/if exist |-EncodedCommand /i)
       expect(after.PreToolUse[0].hooks[0].command).not.toBe(legacyReadToEnd)

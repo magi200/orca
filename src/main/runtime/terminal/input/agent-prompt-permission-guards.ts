@@ -123,7 +123,7 @@ export class AgentPromptPermissionGuards {
     }
   }
 
-  /** OrcaVIP's own notice, waiting for its Enter or left behind without one: the sender can't clear it. */
+  /** Orca's own notice, waiting for its Enter or left behind without one: the sender can't clear it. */
   private holdsOwnMailNotice(ptyId: string): boolean {
     if (this.host.hasMailFlight(ptyId)) {
       return true

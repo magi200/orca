@@ -1,8 +1,8 @@
 // Pushes what the phone app would be pushed, to browsers that asked for it.
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { botAccessRequestIdOfNotice } from '../../../shared/bots/access/bot-access-request'
-import { botItemUidOfPaneKey } from '../../../shared/bots/chats/bot-notification-pane-keys'
+import { botAccessRequestIdOfNotice } from '../../../shared/bots/bot-access-request'
+import { botItemUidOfPaneKey } from '../../../shared/bots/bot-notification-pane-keys'
 import { isAgentSessionQuestionAttentionKey } from '../../../shared/agent-session/view/agent-session-attention'
 import {
   allowsMobilePushDelivery,

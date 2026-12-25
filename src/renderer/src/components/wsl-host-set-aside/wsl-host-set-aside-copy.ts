@@ -17,7 +17,7 @@ export function getSetAsideAccessibleLabel(distro: string, t: Translate = transl
 export function getSetAsideNeededLabel(distro: string, t: Translate = translate): string {
   return t(
     'sidebar.wslHosts.setAside.needed',
-    'OrcaVIP can’t tell whether an earlier server in {{distro}} has stopped.',
+    'Orca can’t tell whether an earlier server in {{distro}} has stopped.',
     { distro }
   )
 }

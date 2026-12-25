@@ -20,7 +20,7 @@ const PINNED_DIR_FLAGS =
 function assertInsideRealRoot(realRoot: string, realTarget: string, label: string): void {
   const rel = relative(realRoot, realTarget)
   if (!rel || rel.startsWith('..') || isAbsolute(rel)) {
-    throw new Error(`Directory escapes OrcaVIP home: ${label}`)
+    throw new Error(`Directory escapes Orca home: ${label}`)
   }
 }
 
@@ -147,7 +147,7 @@ export async function openPinnedSubdirectory(
     currentPath = resolvedStep
   }
   if ((await realFolderUnderRoot(realHome, realHome, segments)) !== 'real') {
-    throw new Error(`Directory escapes OrcaVIP home: ${join(realHome, ...segments)}`)
+    throw new Error(`Directory escapes Orca home: ${join(realHome, ...segments)}`)
   }
   const pinnedStats = await lstat(currentPath)
   return {
@@ -242,7 +242,7 @@ export async function readBoundedUserFile(
   }
 }
 
-/** Writes `content` into `<home>/<subDir>/<fileName>` safely within the OrcaVIP home if changed. */
+/** Writes `content` into `<home>/<subDir>/<fileName>` safely within the Orca home if changed. */
 export async function writeBoundedUserBytes(
   home: string,
   subDir: string,
@@ -276,7 +276,7 @@ export async function writeBoundedUserBytes(
   }
 }
 
-/** Syncs a bounded user config file into an OrcaVIP-owned agy home; removes a stale copy when absent. */
+/** Syncs a bounded user config file into an Orca-owned agy home; removes a stale copy when absent. */
 export async function syncBoundedUserFile(
   home: string,
   subDir: string,

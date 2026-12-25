@@ -426,7 +426,7 @@ describe('Claude background task follow-up routing (shared provenance + Slack)',
     expect(h.postedReplies()).toEqual([])
   })
 
-  it('7. Home (bot-chat) even with persistedAdopted and OrcaVIP-started turns in a Slack chat never post', async () => {
+  it('7. Home (bot-chat) even with persistedAdopted and Orca-started turns in a Slack chat never post', async () => {
     const home = await createRealHarness({ botKind: 'bot-chat' })
     await home.startBg('home')
     home.setLink({ adoptedTurn: { itemId: 'other-prompt-turn', at: NOW + 1_000 } })
@@ -434,7 +434,7 @@ describe('Claude background task follow-up routing (shared provenance + Slack)',
     expect(home.postedReplies()).toEqual([])
 
     const slack = await createRealHarness({ botKind: 'bot' })
-    await slack.startBg('local', { body: localOpenerBody('Local OrcaVIP background task') })
+    await slack.startBg('local', { body: localOpenerBody('Local Orca background task') })
     await slack.wake('wake-local-2', 'bg_local', 'toolu_local', 'Private local result.')
     expect(slack.postedReplies()).toEqual([])
   })

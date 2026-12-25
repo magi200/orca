@@ -1,7 +1,7 @@
 // Share Windows/guest relay paths, methods and exit codes (STA-1515).
 
 /** Guest-side install dir for the relay bundle, relative to `$HOME`. */
-export const WSL_HOOK_RELAY_DIR = '.orcavip-wsl/hook-relay'
+export const WSL_HOOK_RELAY_DIR = '.orca-wsl/hook-relay'
 export const WSL_HOOK_RELAY_BUNDLE_NAME = 'wsl-agent-hook-relay.js'
 export const WSL_HOOK_RELAY_VERSION_FILE = '.version'
 
@@ -44,7 +44,7 @@ export type WslFsStat = { mode: number; uid: number; gid: number }
 /** Restart-stable per-instance endpoint directory. Rewrite the same file so surviving agents discover fresh port/token values. */
 export function wslHookRelayEndpointDir(guestHome: string, instanceKey: string): string {
   const home = guestHome.endsWith('/') ? guestHome.slice(0, -1) : guestHome
-  return `${home}/.orcavip-wsl/orcavip-hooks/instance-${instanceKey}`
+  return `${home}/.orca-wsl/agent-hooks/instance-${instanceKey}`
 }
 
 /** Keep instance keys shell/path-inert on both sides of the boundary. */

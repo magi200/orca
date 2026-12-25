@@ -28,7 +28,7 @@ export type LinuxBareOrcaDispatcherOptions = {
   homePath?: string
   /** Trusted caller override; production requires the complete AppImage runtime identity. */
   appImagePath?: string | null
-  /** Test seam — defaults to $XDG_CACHE_HOME/orcavip/appimage. */
+  /** Test seam — defaults to $XDG_CACHE_HOME/orca/appimage. */
   appImageCacheRootPath?: string
   /** Test seam — defaults to running the AppImage's own `--appimage-extract`. */
   appImageExtractRunner?: (appImagePath: string, cwd: string) => Promise<void>
@@ -47,7 +47,7 @@ export type LinuxBareOrcaDispatcherResult = {
   target: string | null
 }
 
-// Team launchers invoke bare `orca`, and a login shell can drop OrcaVIP's PATH entry ahead of it.
+// Team launchers invoke bare `orca`, and a login shell can drop Orca's PATH entry ahead of it.
 // A regular file avoids the installer's legacy-symlink cleanup.
 export async function installLinuxBareOrcaDispatcher(
   options: LinuxBareOrcaDispatcherOptions
@@ -76,7 +76,7 @@ export function buildBareOrcaCliScript(launcherPath: string): string {
 }
 
 /**
- * OrcaVIP's own children reach this app's CLI, or a clear error once it is gone, never another `orca`
+ * Orca's own children reach this app's CLI, or a clear error once it is gone, never another `orca`
  * (GNOME's screen reader shares the name). Anyone else gets the next real `orca` on PATH first.
  */
 export function buildBareOrcaDispatcherScript(launcherPath: string): string {
@@ -84,15 +84,15 @@ export function buildBareOrcaDispatcherScript(launcherPath: string): string {
     '#!/usr/bin/env bash',
     `launcher=${quotePosixShellDoubleQuotedApostrophe(launcherPath)}`,
     'gone() {',
-    `  printf 'orca: OrcaVIP is no longer installed at %s. Remove %s to stop this message.\\n' "$launcher" "\${BASH_SOURCE[0]}" >&2`,
+    `  printf 'orca: Orca is no longer installed at %s. Remove %s to stop this message.\\n' "$launcher" "\${BASH_SOURCE[0]}" >&2`,
     '  exit 127',
     '}',
-    // An agent's `orca …` must never start a talking screen reader, even once OrcaVIP is gone.
-    'if [ -n "${ORCA_CLI_BIN_DIR-}${ORCAVIP_PANE_KEY-}${ORCAVIP_USER_DATA_PATH-}" ]; then',
+    // An agent's `orca …` must never start a talking screen reader, even once Orca is gone.
+    'if [ -n "${ORCA_CLI_BIN_DIR-}${ORCA_PANE_KEY-}${ORCA_USER_DATA_PATH-}" ]; then',
     '  [ -x "$launcher" ] && exec "$launcher" "$@"',
     '  gone',
     'fi',
-    // Skip every OrcaVIP dispatcher, not just this one, so none can hand the call back to OrcaVIP;
+    // Skip every Orca dispatcher, not just this one, so none can hand the call back to Orca;
     // the real target runs with nothing added to its environment. Relative entries depend on the
     // caller's folder, so only absolute ones count.
     'IFS=: read -r -a path_dirs <<< "${PATH-}"',
@@ -113,7 +113,7 @@ export function buildBareOrcaDispatcherScript(launcherPath: string): string {
   ].join('\n')
 }
 
-/** Removes only OrcaVIP's own dispatcher; a user's `orca` at that path is left alone. */
+/** Removes only Orca's own dispatcher; a user's `orca` at that path is left alone. */
 export async function removeLinuxBareOrcaDispatcher(homePath = homedir()): Promise<boolean> {
   const dispatcherPath = join(homePath, '.local', 'bin', 'orca')
   if (!(await isOwnedDispatcher(dispatcherPath))) {

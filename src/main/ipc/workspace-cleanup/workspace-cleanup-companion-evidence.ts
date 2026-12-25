@@ -209,7 +209,7 @@ async function readCompanionEvidence(
     ),
     id: companionEvidenceId(worktree.id, member.relativePath),
     baseRef: await repoReads.baseRefOf(companion, worktree),
-    // OrcaVIP records activity once for the whole workspace.
+    // Orca records activity once for the whole workspace.
     lastActivityAt: worktree.lastActivityAt
   }
   // Only the reuse key compares activity.

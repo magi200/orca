@@ -75,6 +75,6 @@ export async function deleteMobileRelayDirectUpgradeJournal(hostId: string): Pro
 
 function requireNativeSecretStore(): void {
   if (Platform.OS === 'web') {
-    throw new Error('OrcaVIP Relay upgrade state requires a native secret store')
+    throw new Error('Orca Relay upgrade state requires a native secret store')
   }
 }

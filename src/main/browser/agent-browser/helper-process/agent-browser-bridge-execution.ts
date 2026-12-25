@@ -312,7 +312,7 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeRout
       })
       return new BrowserError(
         'browser_error',
-        `The agent-browser helper was refused by OrcaVIP's browser proxy (${message}). The helper session was reset; retry the command.`
+        `The agent-browser helper was refused by Orca's browser proxy (${message}). The helper session was reset; retry the command.`
       )
     }
     return new BrowserError(fallbackCode, message)

@@ -23,7 +23,7 @@ self.addEventListener('push', (event) => {
   const texts = TEXT[/^vi\\b/i.test(message.language || self.navigator.language || '') ? 'vi' : 'en'];
   const [state, sentence] = texts[message.kind] || texts.other;
   const { placeName, computerName } = message;
-  event.waitUntil(self.registration.showNotification(placeName || computerName || 'OrcaVIP', {
+  event.waitUntil(self.registration.showNotification(placeName || computerName || 'My Orca', {
     body: placeName ? [state, computerName].filter(Boolean).join(' · ') : sentence,
     icon: '/mobile-web/icon-180.png',
     tag: message.kind === 'test' ? 'test' : [target.computer, target.worktreeId, target.paneKey].join('|'),

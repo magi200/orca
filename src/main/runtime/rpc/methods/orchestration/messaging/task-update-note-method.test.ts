@@ -296,7 +296,7 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
         peerRun: {
           conversationId: 'peer_conv_1',
           runId: 'home_run_1',
-          label: 'Home OrcaVIP'
+          label: 'Home Orca'
         }
       })
       const parsedPeer = method.params?.parse({ run: peerRun.run_id, note: 'peer note' })

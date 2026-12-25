@@ -1,15 +1,15 @@
 ---
 name: orchestration
 description: >-
-  Run work in separate OrcaVIP worker agents and get their results back. Use when
-  the user invokes /orchestration, asks for OrcaVIP workers or supervision
+  Run work in separate Orca worker agents and get their results back. Use when
+  the user invokes /orchestration, asks for Orca workers or supervision
   (monitor, task DAGs, ask/reply, decision gates), or asks to split,
   parallelize or fan out code changes across agents, worktrees or branches;
-  use OrcaVIP workers for those. Also use when the work needs a different agent
-  (such as Codex from Claude) or its own OrcaVIP workspace: "Have Codex (or
-  Claude) review this and report back" means an OrcaVIP worker of that agent.
+  use Orca workers for those. Also use when the work needs a different agent
+  (such as Codex from Claude) or its own Orca workspace: "Have Codex (or
+  Claude) review this and report back" means an Orca worker of that agent.
   Also use when you are a dispatched worker (a prompt with Task and Dispatch
-  IDs: ask, worker_done). Unless the user asks for OrcaVIP workers or a named
+  IDs: ask, worker_done). Unless the user asks for Orca workers or a named
   agent, searches, reads and research in your workspace stay with your own
   subagents, even in parallel. Use `orca-cli` to hand work off
   with nothing expected back ("hand off", "handover", "give this to another
@@ -17,11 +17,11 @@ description: >-
   worktree management, and reading or waiting on terminals.
 ---
 
-# OrcaVIP orchestration
+# Orca orchestration
 
 If your prompt has a preamble with Task and Dispatch IDs, you are a worker:
 follow the preamble. To ask your coordinator, run `ask`, then end your turn;
-OrcaVIP wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
+Orca wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
 If asked, quote the settings line or report unknown. Never infer effort from numeric `reasoning_effort`.
 
 ## Recipe
@@ -41,11 +41,11 @@ If send, reply or worker-start fails, do only what the CLI prints and keep that 
 ORCA orchestration worker-start --environment local --spec "<task>" --worktree current --agent <agent>
 ```
 
-`--environment local` keeps a command on this machine's OrcaVIP whatever
+`--environment local` keeps a command on this machine's Orca whatever
 `ORCA_ENVIRONMENT` or a pairing code in your shell selects. Put it on every
 start you mean to run here, and on the commands that create or list that
 Run's Tasks and workers (`run-create`, `task-create`, `task-list`,
-`worker-list`) so they reach the same OrcaVIP; a start on a paired server takes
+`worker-list`) so they reach the same Orca; a start on a paired server takes
 `--on <server>` instead.
 
 For one Task's latest Dispatch, run
@@ -53,7 +53,7 @@ For one Task's latest Dispatch, run
 every Task's ID and status in a Run, including undispatched ones, run
 `ORCA orchestration task-list --environment local --run <run_id>`.
 
-`<agent>` is an OrcaVIP agent id: one the user named, else the agent you are
+`<agent>` is an Orca agent id: one the user named, else the agent you are
 running as when the worker shares your execution host. Otherwise, such as a
 different SSH/WSL host or `--on`, ask the user. `worker-start` does not check
 that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
@@ -63,9 +63,9 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   another, so start each group from one shell command: load
   the `parallel-start` reference for the POSIX and PowerShell forms.
   Then **end your turn**. "Report back" and
-  "tell me when it's done" still mean end your turn; OrcaVIP wakes you and you
+  "tell me when it's done" still mean end your turn; Orca wakes you and you
   report then.
-- If a receipt has `next`, follow it. When OrcaVIP has nothing for you, end your
+- If a receipt has `next`, follow it. When Orca has nothing for you, end your
   turn.
 - `--worktree current` uses your workspace (folder projects stay in `current` or
   an existing workspace selector; `new-child` and `new-top-level` create Git
@@ -103,7 +103,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   A finished or closed worker you started in this Run can take direct follow-up
   work too—locally or on a paired server advertising
   `orchestration.remote-owned-workers.v1`—instead of starting a second worker
-  with `worker-start`: OrcaVIP continues it in place or reopens its saved
+  with `worker-start`: Orca continues it in place or reopens its saved
   conversation/thread as a follow-up Task that reports with `worker_done` (do
   not pass `--on` for a Dispatch follow-up). Use the default `--type status`
   (or `dispatch`/`handoff`), not `--type question` (which refuses finished
@@ -141,14 +141,14 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
 Never:
 
 - Poll or run watch scripts: a script's plain `check` takes your mail, so it is
-  hidden from you and OrcaVIP has nothing to wake you with. OrcaVIP wakes you.
+  hidden from you and Orca has nothing to wake you with. Orca wakes you.
 - Steer or read through a worker's terminal: a worker may be a chat with none.
   Use `send` to steer and
   `ORCA orchestration worker-read --dispatch <dispatch_id>` to read its recent
   output; both work for every worker.
 - Make checkouts yourself; let `worker-start` create a worker's workspace.
 
-## When OrcaVIP wakes you
+## When Orca wakes you
 
 - In a chat, each message arrives whole as its own message: act on it. A wake
   that names a `check` command (a terminal, or one message too large for a chat

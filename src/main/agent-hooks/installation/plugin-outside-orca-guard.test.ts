@@ -18,7 +18,7 @@ afterEach(() => {
 function transpileToCommonJs(source: string): string {
   const withoutImportMeta = source.replaceAll(
     'import.meta.url',
-    JSON.stringify(pathToFileURL('/orca-sentinel/plugins/orcavip-opencode-status.js').href)
+    JSON.stringify(pathToFileURL('/orca-sentinel/plugins/orca-opencode-status.js').href)
   )
   return ts.transpileModule(withoutImportMeta, {
     compilerOptions: {
@@ -49,7 +49,7 @@ function loadEmittedModule(
   options: { env: Record<string, string | undefined>; argv?: string[] }
 ): SentinelRuntime {
   const fsCalls = vi.fn((op: string, path: string) => {
-    throw new Error(`unexpected ${op}(${path}) outside OrcaVIP`)
+    throw new Error(`unexpected ${op}(${path}) outside Orca`)
   })
   const fsMock = {
     statSync: (path: string) => fsCalls('statSync', path),
@@ -57,13 +57,13 @@ function loadEmittedModule(
     existsSync: (path: string) => fsCalls('existsSync', path)
   }
   const fetchMock = vi.fn(async () => {
-    throw new Error('unexpected fetch outside OrcaVIP')
+    throw new Error('unexpected fetch outside Orca')
   })
   const setTimeoutMock = vi.fn(() => {
-    throw new Error('unexpected setTimeout outside OrcaVIP')
+    throw new Error('unexpected setTimeout outside Orca')
   })
   const setIntervalMock = vi.fn(() => {
-    throw new Error('unexpected setInterval outside OrcaVIP')
+    throw new Error('unexpected setInterval outside Orca')
   })
   const env: Record<string, string | undefined> = { ...options.env }
   const module: { exports: Record<string, unknown> } = { exports: {} }
@@ -84,7 +84,7 @@ function loadEmittedModule(
       platform: 'linux',
       cwd: () => '/tmp/worktree',
       kill: () => {
-        throw new Error('unexpected process.kill outside OrcaVIP')
+        throw new Error('unexpected process.kill outside Orca')
       }
     },
     fetch: fetchMock,
@@ -106,17 +106,17 @@ function loadEmittedModule(
 }
 
 const ENDPOINT_ONLY_ENV = {
-  ORCAVIP_AGENT_HOOK_ENDPOINT: '/nonexistent/sentinel/endpoint.env',
-  ORCAVIP_AGENT_HOOK_PORT: '4321',
-  ORCAVIP_AGENT_HOOK_TOKEN: 'secret-token'
+  ORCA_AGENT_HOOK_ENDPOINT: '/nonexistent/sentinel/endpoint.env',
+  ORCA_AGENT_HOOK_PORT: '4321',
+  ORCA_AGENT_HOOK_TOKEN: 'secret-token'
 }
 
-describe('Amp plugin outside OrcaVIP', () => {
+describe('Amp plugin outside Orca', () => {
   it.each([undefined, ''])(
-    'registers zero handlers and never allows tool.call when ORCAVIP_PANE_KEY is %j',
+    'registers zero handlers and never allows tool.call when ORCA_PANE_KEY is %j',
     (paneKey) => {
       const runtime = loadEmittedModule(getAmpPluginSource(), {
-        env: { ...ENDPOINT_ONLY_ENV, ...(paneKey !== undefined ? { ORCAVIP_PANE_KEY: paneKey } : {}) }
+        env: { ...ENDPOINT_ONLY_ENV, ...(paneKey !== undefined ? { ORCA_PANE_KEY: paneKey } : {}) }
       })
       const on = vi.fn()
       const factory = requireCallable(runtime.exports.default, 'amp default export')

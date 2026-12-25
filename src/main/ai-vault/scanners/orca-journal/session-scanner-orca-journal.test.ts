@@ -24,7 +24,7 @@ import {
 import { installChats } from '../../structured-sessions/structured-session-ownership.test-support'
 import { resetTranscriptConsumersForTests } from '../../transcripts/session-transcript-consumers'
 
-describe('OrcaVIP journal session scanner & search indexing', () => {
+describe('Orca journal session scanner & search indexing', () => {
   let root: string
 
   beforeEach(async () => {
@@ -43,7 +43,7 @@ describe('OrcaVIP journal session scanner & search indexing', () => {
 
   afterAll(disposeRealOrcaJournalWorker)
 
-  it('suppresses unowned and unprojected OrcaVIP journal hits before relay redaction strips filePath', async () => {
+  it('suppresses unowned and unprojected Orca journal hits before relay redaction strips filePath', async () => {
     const dbPath = '/tmp/agent-sessions.sqlite'
     const journalPath = `${dbPath}#orca-journal:orca-mobile-deleted`
     const nativePath = '/tmp/.claude/projects/ws/native-1.jsonl'

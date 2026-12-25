@@ -76,7 +76,7 @@ function persistedStructuredWorkerPaneKeyIsValid(
   )
 }
 
-/** The OrcaVIP session id a `structured:<sessionId>` incarnation names; null for any other. */
+/** The Orca session id a `structured:<sessionId>` incarnation names; null for any other. */
 export function structuredWorkerOrcaSessionIdForIncarnation(
   processIncarnation: string | null | undefined
 ): OrcaSessionId | null {

@@ -51,7 +51,7 @@ import { ProjectBoundBotMcpScopes } from '../bots/project-bound-bot-mcp-scopes'
 export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithRepositoryCommands {
   /** The RPC server's teammate devices of shared bots, set as it is made; null without one. */
   botShareDevices: BotShareDevices | null = null
-  /** Phones opened by sign-in; null on a host without OrcaVIP Cloud. */
+  /** Phones opened by sign-in; null on a host without Orca Cloud. */
   phoneAccess: Pick<PhoneAccountAccess, 'renew' | 'phones' | 'teammates'> | null = null
 
   private readonly shareHostKeyListeners = new Set<() => void>()
@@ -69,7 +69,7 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithRepositoryComma
     }
   }
 
-  /** This host's signed-in OrcaVIP Cloud calls, set where its connector installs (desktop, serve, orcad). */
+  /** This host's signed-in Orca Cloud calls, set where its connector installs (desktop, serve, orcad). */
   botCloudAuth: BotInviteCloudCall | null = null
 
   /** Set at construction (orcad: as its account installs); a profile switch publishes another
@@ -192,7 +192,7 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithRepositoryComma
     return this.shareServices.picks()
   }
 
-  /** The desktop app hands in its OrcaVIP Cloud client and where shared bots download; the headless
+  /** The desktop app hands in its Orca Cloud client and where shared bots download; the headless
    *  runtime has none. */
   setBotShareClient(client: BotShareClientSource, download: BotShareDownloadPolicy): void {
     this.shareServices.setClient(client, download)

@@ -111,7 +111,7 @@ export function orcadLaunchCommand(
   const recordSession = detach === 'nohup' && recordsOrcadLaunchSshSession(host)
   const launchEnv = [
     `ORCA_VERSION=${quotePosixShell(spec.fullVersion)}`,
-    'ORCAVIP_USER_DATA="$orcad_ud"',
+    'ORCA_USER_DATA="$orcad_ud"',
     ...orcadManagedLaunchEnv(spec).map(([name, value]) => `${name}=${quotePosixShell(value)}`)
   ]
   const selectRt = selectOrcadSlotRuntimeCommand(host, spec.remoteInstallDir, spec.nodePath, {

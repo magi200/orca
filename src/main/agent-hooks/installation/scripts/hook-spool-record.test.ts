@@ -32,9 +32,9 @@ describe('POSIX hook spool record', () => {
           env: {
             PATH: '/usr/bin:/bin',
             LC_ALL: 'en_US.UTF-8',
-            ORCAVIP_PANE_KEY: 'tab1:pa\nne\r',
+            ORCA_PANE_KEY: 'tab1:pa\nne\r',
             ORCA_WORKTREE_ID: 'w"\\x',
-            ORCAVIP_AGENT_HOOK_ENDPOINT: endpoint
+            ORCA_AGENT_HOOK_ENDPOINT: endpoint
           },
           input: '{\n  "hook_event_name": "Stop",\n  "msg": "a\\nb"\n}\n',
           timeoutMs: 5000

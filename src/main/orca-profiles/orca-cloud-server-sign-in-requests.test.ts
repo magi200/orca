@@ -130,7 +130,7 @@ describe('server sign-in requests', () => {
     vi.stubGlobal('fetch', answer(status, json))
 
     await expect(pollServerSignInRequest(CONFIG, CLAIM, signal())).rejects.toThrow(
-      `OrcaVIP Cloud answered ${status} while waiting for approval. Start again.`
+      `Orca Cloud answered ${status} while waiting for approval. Start again.`
     )
   })
 

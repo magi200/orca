@@ -43,7 +43,7 @@ export function wslOfflineWorkspaceDistro(
   )
 }
 
-/** Offers Remove from OrcaVIP: an offline workspace's files can't be reached, so OrcaVIP only forgets it. */
+/** Offers Remove from Orca: an offline workspace's files can't be reached, so Orca only forgets it. */
 export function openWslOfflineWorkspaceForget(
   state: Pick<AppState, 'openModal'>,
   target: Pick<Worktree, 'id' | 'instanceId' | 'hostId' | 'displayName'>,

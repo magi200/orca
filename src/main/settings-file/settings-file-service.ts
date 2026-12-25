@@ -119,14 +119,14 @@ export class SettingsFileService {
     }
   }
 
-  /** Applies edits made outside OrcaVIP and retries changes that could not be saved. */
+  /** Applies edits made outside Orca and retries changes that could not be saved. */
   refresh(): Promise<void> {
     return this.enqueue(async () => {
       if (this.closed) {
         return
       }
       const read = await this.read()
-      // A file missing while OrcaVIP runs may be mid-checkout; wait for a change or a restart.
+      // A file missing while Orca runs may be mid-checkout; wait for a change or a restart.
       if (read.kind === 'ok') {
         await this.writePending()
       }
@@ -309,7 +309,7 @@ export class SettingsFileService {
     for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
       const read = await this.read()
       if (read.kind === 'unreadable') {
-        // Never replace text OrcaVIP cannot understand; a fixed file is written on the next read.
+        // Never replace text Orca cannot understand; a fixed file is written on the next read.
         return
       }
       if (read.kind === 'missing') {
@@ -323,7 +323,7 @@ export class SettingsFileService {
         const text = editSettingsFile(current ?? '', settingsFileEdits(edits), renames)
         const parsed = parseSettingsFile(text)
         if (!parsed.ok) {
-          throw new Error('OrcaVIP could not edit settings.json')
+          throw new Error('Orca could not edit settings.json')
         }
         if (!(await replaceSettingsFile(this.path, text, current))) {
           // Another program wrote the file meanwhile: read its version and patch that instead.
@@ -337,6 +337,6 @@ export class SettingsFileService {
       this.status = { ...this.status, writeError: undefined }
       return
     }
-    throw new Error('settings.json keeps changing while OrcaVIP saves it')
+    throw new Error('settings.json keeps changing while Orca saves it')
   }
 }

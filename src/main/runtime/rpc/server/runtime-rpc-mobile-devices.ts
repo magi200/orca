@@ -193,7 +193,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
       }
       this.runtime.forgetClientNavigationState(deviceId)
       if (device.scope === 'runtime') {
-        // Asks this OrcaVIP's agents sent that computer under this pairing will not be answered.
+        // Asks this Orca's agents sent that computer under this pairing will not be answered.
         settleRemovedPairedClient(this.runtime, device)
         forgetPairedDeviceBrowserTabs(this.runtime, deviceId)
         forgetDesktopBrowserBridgeDevice(this.runtime, deviceId)

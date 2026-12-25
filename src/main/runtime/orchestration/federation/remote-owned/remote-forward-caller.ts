@@ -5,7 +5,7 @@ import { remoteForwardRequestId } from './remote-owned-calls'
 
 /**
  * Who is asking, as a retry of the same request must find it again: the caller's session, else
- * its terminal's pane, which survives a restart, else the person at this OrcaVIP outside any terminal.
+ * its terminal's pane, which survives a restart, else the person at this Orca outside any terminal.
  * Never one shared identity for every terminal, so two callers reusing an ID never collide.
  */
 export function remoteForwardCallerNamespace(
@@ -46,7 +46,7 @@ export function remoteForwardKey(
     : undefined
 }
 
-/** A retry or receipt lookup for a start this OrcaVIP already took locally stays local, whatever the server runs now. */
+/** A retry or receipt lookup for a start this Orca already took locally stays local, whatever the server runs now. */
 export function holdsLocalMutationReceipt(
   db: OrchestrationDb,
   ctx: Pick<RpcContext, 'authenticatedCallerFingerprint'>,

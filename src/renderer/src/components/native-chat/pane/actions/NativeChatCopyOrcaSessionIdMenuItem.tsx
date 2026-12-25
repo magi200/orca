@@ -41,7 +41,7 @@ async function copyOrcaId(
   }
 }
 
-/** Copies an OrcaVIP id the host resolves at click, `orca_session_id:<id>`; null resolves as a failure. */
+/** Copies an Orca id the host resolves at click, `orca_session_id:<id>`; null resolves as a failure. */
 export function CopyOrcaIdMenuItem({
   resolveOrcaSessionId,
   copy,
@@ -68,7 +68,7 @@ export function CopyOrcaIdMenuItem({
   )
 }
 
-/** Copies the chat's OrcaVIP session ID from the host: `orca_session_id:<root>`, which `/clear` keeps. */
+/** Copies the chat's Orca session ID from the host: `orca_session_id:<root>`, which `/clear` keeps. */
 export function NativeChatCopyOrcaSessionIdMenuItem({
   resolveOrcaSessionId,
   icon
@@ -82,18 +82,18 @@ export function NativeChatCopyOrcaSessionIdMenuItem({
       resolveOrcaSessionId={resolveOrcaSessionId}
       icon={icon}
       copy={{
-        label: t('components.native-chat.contextMenu.copyOrcaSessionId', 'Copy OrcaVIP Session ID'),
+        label: t('components.native-chat.contextMenu.copyOrcaSessionId', 'Copy Orca Session ID'),
         tooltip: t(
           'components.native-chat.contextMenu.orcaSessionIdTooltip',
-          "OrcaVIP's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through OrcaVIP."
+          "Orca's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through Orca."
         ),
         copied: t(
           'components.native-chat.contextMenu.orcaSessionIdCopied',
-          'OrcaVIP session ID copied'
+          'Orca session ID copied'
         ),
         failed: t(
           'components.native-chat.contextMenu.orcaSessionIdCopyFailed',
-          'Unable to copy OrcaVIP session ID'
+          'Unable to copy Orca session ID'
         )
       }}
     />

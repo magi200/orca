@@ -1,5 +1,5 @@
 /** Which placement a follow-up takes: in place while the worker's agent still runs, reopened in its saved
- *  conversation once closed, or a fresh agent of the same kind. Effect-free except closing a pane OrcaVIP owns
+ *  conversation once closed, or a fresh agent of the same kind. Effect-free except closing a pane Orca owns
  *  whose agent is proven gone, so the replacement never sits beside it. */
 
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -92,7 +92,7 @@ export async function chooseWorkerFollowUpPlacement(
   assertWorkerFollowUpUnclaimed(db, latest.id)
   if (resource && chat) {
     refuseUnsettledWorkerTerminalRelease(resource)
-    // OrcaVIP never reopens a chat it only borrowed.
+    // Orca never reopens a chat it only borrowed.
     if (observeChatAssignee(chat, db).status === 'exited') {
       throw notRestartable(latest.id)
     }
@@ -206,7 +206,7 @@ async function openWorkerTerminal(
   return null
 }
 
-/** The agent exited and left OrcaVIP's shell behind: close it the way worker-release does before replacing it. */
+/** The agent exited and left Orca's shell behind: close it the way worker-release does before replacing it. */
 async function releaseLeftoverShell(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
@@ -281,7 +281,7 @@ export async function userTabHoldingSession(
 function unverifiable(dispatchId: string, reason: string): OrchestrationError {
   return new OrchestrationError(
     'worker_unverifiable',
-    `OrcaVIP cannot tell whether Dispatch ${dispatchId}'s worker still runs (${reason}), so it starts no second one. Send again once worker-show reads it, or start a new worker if it stays unreadable. No effects were applied.`,
+    `Orca cannot tell whether Dispatch ${dispatchId}'s worker still runs (${reason}), so it starts no second one. Send again once worker-show reads it, or start a new worker if it stays unreadable. No effects were applied.`,
     { effectsApplied: false }
   )
 }
@@ -289,7 +289,7 @@ function unverifiable(dispatchId: string, reason: string): OrchestrationError {
 function notRestartable(dispatchId: string): OrchestrationError {
   return new OrchestrationError(
     'worker_not_restartable',
-    `Dispatch ${dispatchId} has no worker OrcaVIP started that it can continue; start a new worker with worker-start. No effects were applied.`,
+    `Dispatch ${dispatchId} has no worker Orca started that it can continue; start a new worker with worker-start. No effects were applied.`,
     { effectsApplied: false }
   )
 }

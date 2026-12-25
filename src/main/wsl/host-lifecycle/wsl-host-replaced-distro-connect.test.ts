@@ -117,7 +117,7 @@ describe('Connect on a distro the registry shows replaced', () => {
 
   it('never pairs afresh for a connect the user did not ask for', async () => {
     const { connected, deploys } = connectWith(fresh, { automatic: true })
-    await expect(connected).rejects.toThrow(/another OrcaVIP/)
+    await expect(connected).rejects.toThrow(/another Orca/)
     expect(triedKeys(deploys)).toEqual([OLD_KEY])
     unchanged()
   })
@@ -128,12 +128,12 @@ describe('Connect on a distro the registry shows replaced', () => {
     ['the registry read failed', { registry: new Error('reg.exe failed') }]
   ])('keeps the pinned check when %s', async (_case, registry) => {
     const { connected, deploys } = connectWith({ ...fresh, ...registry })
-    await expect(connected).rejects.toThrow(/another OrcaVIP/)
+    await expect(connected).rejects.toThrow(/another Orca/)
     expect(triedKeys(deploys)).toEqual([OLD_KEY])
     unchanged()
   })
 
-  it('refuses, as an Add does, a distro whose new server another OrcaVIP reaches over SSH', async () => {
+  it('refuses, as an Add does, a distro whose new server another Orca reaches over SSH', async () => {
     seedOldDistroHost(userDataPath)
     addEnvironmentFromPairingCode(userDataPath, {
       name: 'Build box (SSH)',

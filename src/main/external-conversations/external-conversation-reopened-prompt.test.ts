@@ -144,7 +144,7 @@ async function journalWithOpenApproval(
   return { journal, promptId: asked?.itemId ?? '', askNow, answerInOrca, endTurn }
 }
 
-/** A chat whose agent asked, then OrcaVIP restarted: it is opened first, its kept agent comes back after. */
+/** A chat whose agent asked, then Orca restarted: it is opened first, its kept agent comes back after. */
 async function reopenedChat({
   conversation = THREAD,
   bot = { kind: 'bot', botId: 'bot-1' },
@@ -261,12 +261,12 @@ async function reopenedChat({
       } else if (event.kind === 'prompt') {
         told.push(`prompt ${event.answered ? 'answered' : event.prompt.kind}`)
       } else {
-        told.push('adopted' in event && event.adopted ? `${event.kind} in OrcaVIP` : event.kind)
+        told.push('adopted' in event && event.adopted ? `${event.kind} in Orca` : event.kind)
       }
     })
     return told
   }
-  /** The attention news every prompt-aware reader in OrcaVIP hears: its notifications. */
+  /** The attention news every prompt-aware reader in Orca hears: its notifications. */
   const notified: string[] = []
   delivery.subscribeTurnCompletions({
     id: 'notifications',
@@ -378,5 +378,5 @@ it("sends the answer of a chat's own request to it after a restart, with its wor
   vi.useRealTimers()
   await vi.waitFor(() => expect(told.some((event) => event.startsWith('turn-ended'))).toBe(true))
   expect(chat.filled).toMatchObject([{ stamps: [{ deliveryId: 'delivery-1' }], prose: ANSWER }])
-  expect(told.filter((event) => event.endsWith('in OrcaVIP'))).toEqual([])
+  expect(told.filter((event) => event.endsWith('in Orca'))).toEqual([])
 })

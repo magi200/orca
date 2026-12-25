@@ -29,7 +29,7 @@ export function getOmpSessionOwnerHandlerSourceLines(kind: PiAgentKind, managed 
     '      owners = new Map()',
     '      Reflect.set(globalThis, key, owners)',
     '    }',
-    '    const pane = JSON.stringify([process.env.ORCAVIP_PANE_KEY, process.env.ORCA_AGENT_LAUNCH_TOKEN])',
+    '    const pane = JSON.stringify([process.env.ORCA_PANE_KEY, process.env.ORCA_AGENT_LAUNCH_TOKEN])',
     '    const owner = owners.get(pane)',
     '    if (owner && owner.manager !== current.manager) {',
     '      if (omp) return false',
