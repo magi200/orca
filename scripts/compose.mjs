@@ -72,9 +72,9 @@ function shippedUpstream(number) {
   return status === 'ahead' || status === 'identical'
 }
 
-const others = git('ls-remote', 'fork', `refs/heads/${config.otherVersions}`)
-  ? stackCommits(config.otherVersions, 'refs/other-versions', true)
-  : []
+const others = config.otherVersions.flatMap((branch, index) => git('ls-remote', 'fork', `refs/heads/${branch}`)
+  ? stackCommits(branch, `refs/other-versions-${index}`, true)
+  : [])
 const patches = chooseVersions(repo, base, [
   ...stackCommits(stackRef, 'refs/stack'),
   ...config.extraBranches.filter((extra) => extra.enabled).flatMap(branchCommits)

@@ -22,7 +22,7 @@ const version = versionOf(release)
 const latest = apiOrNull(`repos/${fork}/releases/latest`)?.tag_name ?? null
 const heads = [stackRef, ...config.extraBranches.filter((extra) => extra.enabled).map((extra) => extra.branch)]
   .map((ref) => api(`repos/${fork}/commits/${ref}`).sha.slice(0, 12))
-heads.push(apiOrNull(`repos/${fork}/git/ref/heads/${config.otherVersions}`)?.object.sha.slice(0, 12) ?? 'none')
+heads.push(...config.otherVersions.map((branch) => apiOrNull(`repos/${fork}/git/ref/heads/${branch}`)?.object.sha.slice(0, 12) ?? 'none'))
 const key = `${release}:${heads.join('+')}:${process.env.GITHUB_SHA ?? ''}`
 
 let decision = 'build'

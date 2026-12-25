@@ -31,7 +31,7 @@ ${lines.length ? `These patches do not fit, in the order they are applied. A lat
   webApp ? `\n\nThe web app does not build, which would stop updates:\n\n\`\`\`\n${webApp.slice(0, 10_000)}\n\`\`\`` : ''}${
   rename ? `\n\nThe OrcaVIP rename would stop updates:\n\n\`\`\`\n${rename.slice(0, 10_000)}\n\`\`\`` : ''}
 
-To prepare one now, add its version for \`main\` to \`${config.otherVersions}\` as the README says ("When a patch conflicts").
+To prepare one now, add its version for \`main\` to \`${config.otherVersions[0]}\` as the README says ("When a patch conflicts").
 
 - Run: ${runUrl}
 - Updated: ${new Date().toISOString()}

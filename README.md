@@ -91,7 +91,9 @@ git push --force-with-lease fork private/main
 
 The next hourly run picks it up. To give up a patch, drop its commit instead.
 
-To prepare a patch *before* the release that needs it, leave `private/main` alone and commit the version for upstream's `main` on `private/other-versions`, with the same `Private-Patch` and an `Only-With` trailer naming a file that exists only in the new layout. A release that has that file gets this version; any other gets the one on `private/main`. The branch is upstream's `main` with only such commits on top. All commits of a patch are replaced together, so its version there must hold the whole patch. When a patch changes files that another patch adds, the commit just below the versions holds those files: it has no `Private-Patch`, its subject starts with "Refresh the alternate patch base", and it stands directly on upstream's `main`. Once a release uses it, move it to `private/main` at leisure.
+To prepare a patch *before* the release that needs it, leave `private/main` alone and commit the version for upstream's `main` on `private/other-versions`, with the same `Private-Patch` and an `Only-With` trailer naming a file that exists only in the new layout. A release that has that file gets this version; any other gets the one on `private/main`. The branch is upstream's `main` with only such commits on top. All commits of a patch are replaced together, so its version there must hold the whole patch. When a patch changes files that another patch adds, the commit just below the versions holds those files: it has no `Private-Patch`, its subject starts with "Refresh the alternate patch base", and it stands directly on upstream's `main`. Name more than one file with several `Only-With` lines; all must exist. Once a release uses it, move it to `private/main` at leisure.
+
+A release between two layouts can need versions of its own. They go on a branch that stands on that release, listed under `otherVersions` in `stack.json`. Give each version `Only-With` files so that every release finds exactly one version of a patch.
 
 ## Checking a download
 
