@@ -32,9 +32,10 @@ import { MobileNotificationDismissalStore } from './mobile-notification-dismissa
 import { DesktopClientPresenceTracker } from './desktop-client-presence-tracker'
 import type { DeliveredNotificationIdentity } from '../../../../shared/notifications/mobile-notification-identity'
 import { unscopeSharedFolderWorkspaceKey } from '../../../../shared/workspace/identity/shared-folder-workspace-id'
+import { OpenTurnNotices, type TurnNoticeLinks } from './open-turn-notices'
 import { StructuredQuestionRecovery as Recovery } from './structured-question-recovery'
 
-export type MobileNotificationDispatchEvent = {
+export type MobileNotificationDispatchEvent = TurnNoticeLinks & {
   type: 'notification'
   legacySocketAllowed?: boolean
   desktopAllowed?: boolean
@@ -89,6 +90,8 @@ export type OwnerNotice = {
   worktreeId?: string
   paneKey?: string
   botId?: string
+  /** The chat whose running turn raised it. */
+  raisedBySessionId?: string
   /** False when the phone already hears it another way, like a failed turn's own push. */
   phone?: false
   /** False when this host's windows already show it, like an access request's toast. */
@@ -97,6 +100,7 @@ export type OwnerNotice = {
 
 export class RuntimeMobileNotificationController {
   private readonly ownerNoticeCooldown = new Map<string, number>()
+  private readonly turnNotices = new OpenTurnNotices()
   private readonly attentionReads = new NotificationAttentionReadFrontiers()
   private readonly listeners = new Set<(event: MobileNotificationEvent) => void>()
   private readonly legacyCooldown = new Map<string, number>()
@@ -232,6 +236,9 @@ export class RuntimeMobileNotificationController {
     return this.replay.epoch
   }
 
+  takeOpenNoticeOfTurn = (sessionId: string): string | undefined =>
+    this.turnNotices.take(sessionId, (id) => this.dismissalStore?.hasLiveDelivery(id) === true)
+
   /** What was announced and nothing has retired yet; survives a restart. */
   liveDeliveries = () => this.dismissalStore?.liveDeliveries() ?? []
 
@@ -319,7 +326,7 @@ export class RuntimeMobileNotificationController {
     ) {
       return
     }
-    const { id, title, body, worktreeId, paneKey } = notice
+    const { id, title, body, worktreeId, paneKey, raisedBySessionId } = notice
     if (notice.desktop !== false) {
       const sound = settings && {
         id: getEffectiveNotificationSoundId(settings),
@@ -343,7 +350,8 @@ export class RuntimeMobileNotificationController {
       ...(worktreeId ? { worktreeId } : {}),
       ...(paneKey ? { paneKey } : {}),
       notificationId: id,
-      attentionKey: id
+      attentionKey: id,
+      ...this.turnNotices.note(raisedBySessionId, id)
     })
   }
 }

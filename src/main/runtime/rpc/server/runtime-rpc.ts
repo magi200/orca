@@ -32,6 +32,7 @@ import type {
   OrcaRuntimeRpcServerOptions
 } from './runtime-rpc-pairing-types'
 import { createRuntimeRpcParts, type RuntimeRpcParts } from './runtime-rpc-parts'
+import type { WebLoginServerAccess } from './web-login-server-access'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -126,6 +127,10 @@ export class OrcaRuntimeRpcServer implements BotShareDevices {
 
   getMobileSocketWiring(): MobileSocketWiring | null {
     return this.parts.sockets.current
+  }
+
+  get webLoginServers(): WebLoginServerAccess {
+    return this.parts.webLoginServers
   }
 
   getRelayRevokeOutbox(): RelayRevokeOutbox {

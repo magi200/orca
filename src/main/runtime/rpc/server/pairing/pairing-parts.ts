@@ -12,6 +12,7 @@ import { AuthenticatedSourceRecorder } from '../network-source-policy-store'
 import { PairedServerRelay } from '../paired-server-relay'
 import { TeammateDeviceOffers } from '../teammate-device-offers'
 import { TeammateDevices } from '../teammate-devices'
+import { WebLoginServerAccess } from '../web-login-server-access'
 import type { WebSocketListener } from '../websocket-listener'
 import { AccountPhoneSessions } from './account-phone-sessions'
 import { DeclaredDesktopClients } from './declared-desktop-clients'
@@ -63,10 +64,15 @@ export function createPairingParts(host: PairingPartsHost) {
     pairedDevicesChanged: (change) => notices.pairedDevicesChanged(change)
   })
   const desktopClients = new DeclaredDesktopClients()
-  const serverRelay = new PairedServerRelay({
+  const webLoginServers = new WebLoginServerAccess(
+    (deviceId) => identity.deviceRegistry?.getDevice(deviceId) ?? null,
+    () => serverRelay.relay?.phonesChanged()
+  )
+  const serverRelay: PairedServerRelay = new PairedServerRelay({
     userDataPath,
     identity,
     nativeChatDefault: (agent) => isStructuredNativeChatDefaultFor(runtime, agent),
+    webLoginServers,
     runtime
   })
 
@@ -167,6 +173,7 @@ export function createPairingParts(host: PairingPartsHost) {
     serverRelay,
     sourceRecorder,
     teammateDeviceOffers,
-    teammateDevices
+    teammateDevices,
+    webLoginServers
   }
 }
