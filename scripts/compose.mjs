@@ -2,8 +2,8 @@
 // upstream's main, reports every conflict, and pushes nothing.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { applyPatches, chooseVersions, optionalPatches, trailer } from './apply-patches.mjs'
-import { api, config, fork, output, run, STABLE_TAG, tryRun } from './lib.mjs'
+import { applyPatches, chooseVersions, optionalPatches, readStack } from './apply-patches.mjs'
+import { api, apiOrNull, config, fork, output, run, STABLE_TAG, tryRun } from './lib.mjs'
 import { pruneCatalog } from './prune-catalog.mjs'
 import { versionOf } from './revision.mjs'
 
@@ -32,21 +32,27 @@ const base = git('rev-parse', 'refs/base^{commit}')
 
 const STACK_DEPTH = 300
 
+let releaseCommits
+/** A stack stands on a stable upstream release, or on upstream's main where second versions are prepared. */
+function isUpstream(commit) {
+  releaseCommits ??= new Set(git('ls-remote', '--tags', 'upstream', 'v*').split('\n').map((line) => line.split('\t'))
+    .filter(([, ref]) => STABLE_TAG.test(ref.replace('refs/tags/', '').replace('^{}', ''))).map(([sha]) => sha))
+  if (releaseCommits.has(commit)) return true
+  const status = apiOrNull(`repos/${config.upstream}/compare/${commit}...main?per_page=1`)?.status
+  return status === 'ahead' || status === 'identical'
+}
+
 // Never with a blob filter: git then asks the fork for files it has just merged itself, and dies on the refusal.
-function stackCommits(ref, local) {
+function stackCommits(ref, local, ownBase = false) {
   git('fetch', '-q', `--depth=${STACK_DEPTH}`, '--no-tags', 'fork', `${ref}:${local}`)
-  const commits = []
-  let complete = false
-  for (const commit of git('rev-list', '--first-parent', local).split('\n')) {
-    const [id] = trailer(repo, commit, 'Private-Patch')
-    complete = !id
-    if (complete) break
-    commits.unshift({ commit, id })
+  try {
+    const stack = readStack({ repo, ref: local, name: ref, depth: STACK_DEPTH, isUpstream, ownBase })
+    console.log(`${ref}: ${stack.length} patch commits`)
+    return stack
+  } catch (error) {
+    console.error(`::error::${error.message}`)
+    throw error
   }
-  // Otherwise the oldest patches would be left out without a word.
-  if (!complete) throw new Error(`${ref} has ${STACK_DEPTH} patch commits or more; raise STACK_DEPTH`)
-  if (commits.length === 0) throw new Error(`${ref} has no commit with a Private-Patch trailer`)
-  return commits
 }
 
 function branchCommits({ id, branch, topOnly }) {
@@ -67,7 +73,7 @@ function shippedUpstream(number) {
 }
 
 const others = git('ls-remote', 'fork', `refs/heads/${config.otherVersions}`)
-  ? stackCommits(config.otherVersions, 'refs/other-versions')
+  ? stackCommits(config.otherVersions, 'refs/other-versions', true)
   : []
 const patches = chooseVersions(repo, base, [
   ...stackCommits(stackRef, 'refs/stack'),

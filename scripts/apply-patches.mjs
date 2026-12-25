@@ -19,6 +19,36 @@ export const trailer = (repo, commit, key) =>
   run('git', ['log', '-1', `--format=%(trailers:key=${key},valueonly,separator=%x2C)`, commit], { cwd: repo })
     .split(',').map((value) => value.trim()).filter(Boolean)
 
+/** Starts the subject of the one commit of ours that may lie below the patches: it holds files they change. */
+export const OWN_BASE = 'Refresh the alternate patch base'
+
+/**
+ * The patch commits of a branch, oldest first: everything above the upstream commit it stands on. Anything else
+ * without a Private-Patch trailer is an error, because the patches below it would be left out without a word.
+ */
+export function readStack({ repo, ref, name = ref, depth, isUpstream, ownBase = false }) {
+  const git = (...args) => run('git', args, { cwd: repo })
+  const history = git('rev-list', '--first-parent', `--max-count=${depth}`, ref).split('\n')
+  const commits = []
+  for (const [index, commit] of history.entries()) {
+    const [id] = trailer(repo, commit, 'Private-Patch')
+    if (id) {
+      commits.unshift({ commit, id })
+      continue
+    }
+    const subject = git('log', '-1', '--format=%s', commit)
+    const base = ownBase && subject.startsWith(OWN_BASE) ? history[index + 1] : commit
+    if (!base || !isUpstream(base)) {
+      const below = history.slice(index + 1).filter((older) => trailer(repo, older, 'Private-Patch').length > 0).length
+      throw new Error(`${name}: commit ${commit.slice(0, 10)} "${subject}" has no Private-Patch trailer and is not an upstream commit${
+        below ? `; ${below} patch commits below it would be left out` : ''}. Add the trailer, or put the patches on an upstream release`)
+    }
+    if (commits.length === 0) throw new Error(`${name} has no commit with a Private-Patch trailer`)
+    return commits
+  }
+  throw new Error(`${name} does not reach an upstream commit within ${depth} commits; raise STACK_DEPTH`)
+}
+
 /** A patch may have a second version for another upstream layout; it is used when the release has the files it names. */
 export function chooseVersions(repo, base, patches, others) {
   const has = (file) => tryRun('git', ['cat-file', '-e', `${base}:${file}`], { cwd: repo }).status === 0

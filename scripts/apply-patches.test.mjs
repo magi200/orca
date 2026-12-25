@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { applyPatches, chooseVersions, NEVER_OPTIONAL, optionalPatches } from './apply-patches.mjs'
+import { applyPatches, chooseVersions, NEVER_OPTIONAL, optionalPatches, OWN_BASE, readStack } from './apply-patches.mjs'
 import { config } from './lib.mjs'
 
 function fixture(t) {
@@ -94,6 +94,33 @@ test('the version for the layout of the release is used', (t) => {
   assert.deepEqual(ids(later.applied), ['fast', 'web'])
   assert.equal(later.applied[0].version, 'new/phone.txt')
   assert.equal(read('new/phone.txt'), 'fast\n')
+})
+
+test('a stack is read whole, down to the upstream commit it stands on', (t) => {
+  const { repo, commit, patch, old } = fixture(t)
+  const read = (options) => readStack({ repo, ref: 'HEAD', depth: 300, isUpstream: (sha) => sha === old, ...options })
+  assert.throws(() => read(), /no commit with a Private-Patch/)
+  const patches = Array.from({ length: 4 }, (_, index) => patch(`p${index}`, { 'app.txt': `${index}\n` }))
+  assert.deepEqual(read(), patches)
+  assert.throws(() => read({ depth: 4 }), /raise STACK_DEPTH/)
+  assert.throws(() => read({ isUpstream: none }), /is not an upstream commit\. Add/)
+  const untagged = commit({ 'web.txt': 'forgotten\n' }, 'forgotten trailer')
+  patch('last', { 'phone.txt': 'x\n' })
+  assert.throws(() => read(), new RegExp(`${untagged.slice(0, 10)} "forgotten trailer".*4 patch commits below it would be left out`))
+})
+
+test('second versions may stand on one commit of ours, itself on an upstream commit', (t) => {
+  const { repo, git, commit, patch, old } = fixture(t)
+  const read = (ownBase) => readStack({ repo, ref: 'HEAD', depth: 300, isUpstream: (sha) => sha === old, ownBase })
+  commit({ 'web.txt': 'prepared\n' }, `${OWN_BASE} to upstream main`)
+  const version = patch('fast', { 'app.txt': 'fast\n' })
+  assert.deepEqual(read(true), [version])
+  assert.throws(() => read(false), /is not an upstream commit/)
+  git('checkout', '-q', old)
+  patch('lost', { 'phone.txt': 'x\n' })
+  commit({ 'web.txt': 'prepared\n' }, `${OWN_BASE} to upstream main`)
+  patch('fast', { 'app.txt': 'fast\n' })
+  assert.throws(() => read(true), /1 patch commits below it would be left out/)
 })
 
 test('the daily trial names every conflict, required ones too', (t) => {
