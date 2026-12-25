@@ -7,7 +7,7 @@ ORCA worktree ps --json
 ORCA worktree ps --environment <server> --json
 ```
 
-- `worktree ps` lists the visible workspaces of one OrcaVIP, folder workspaces too; `worktree list` leaves those out. With `truncated: true` a match can be missing; `--limit <totalCount>` completes the list.
+- `worktree ps` lists the visible workspaces of one Orca, folder workspaces too; `worktree list` leaves those out. With `truncated: true` a match can be missing; `--limit <totalCount>` completes the list.
 - Copy a row's `address`: `address.worktree` for `--worktree` and `address.environment` for `--environment`. Never build one yourself, and never take a server name from `hostId`. If `address` is null, change nothing there and tell the user the reason in `addressUnavailable`.
 - When an error says several workspaces match, nothing was changed. Pass the listed selector whose project and path fit the job. If it lists none, compare the rows of `worktree ps`. If you still cannot tell, ask the user.
 - `active` is the innermost workspace around your folder, so inside a worktree in a folder workspace it is the worktree. For the folder, pass its `folder:<folderId>`.
@@ -15,7 +15,7 @@ ORCA worktree ps --environment <server> --json
 
 ## Folder workspaces
 
-A folder workspace is a plain folder, not a Git checkout. Pass `folder:<folderId>`; an older OrcaVIP can take `path:` or `name:` for a worktree there.
+A folder workspace is a plain folder, not a Git checkout. Pass `folder:<folderId>`; an older Orca can take `path:` or `name:` for a worktree there.
 
 ```text
 ORCA worktree set --worktree folder:<folderId> --comment '<status>' --json
@@ -23,7 +23,7 @@ ORCA worktree create --repo id:<repoId> --name <name> --parent-worktree folder:<
 ```
 
 - The second makes a worktree that belongs to the folder. A folder has no project of its own, so name one with `--repo`.
-- `worktree rm --worktree folder:<folderId>` makes OrcaVIP forget it; the files stay. An entry of a folder project with `taskFolderMembers` in `worktree list` holds Git checkouts: removing the entry deletes them from the disk, and `worktree rm` cannot keep them. Their merged branches that OrcaVIP made can go too, even without `--delete-branch`.
+- `worktree rm --worktree folder:<folderId>` makes Orca forget it; the files stay. An entry of a folder project with `taskFolderMembers` in `worktree list` holds Git checkouts: removing the entry deletes them from the disk, and `worktree rm` cannot keep them. Their merged branches that Orca made can go too, even without `--delete-branch`.
 
 ## Parents
 
@@ -32,7 +32,7 @@ ORCA worktree set --worktree <selector> --parent-worktree <selector> --json
 ORCA worktree set --worktree <selector> --no-parent --json
 ```
 
-OrcaVIP looks for the parent on the server where the child is; only `active` and `current` always mean this computer. When the two are on different servers, say where the parent is:
+Orca looks for the parent on the server where the child is; only `active` and `current` always mean this computer. When the two are on different servers, say where the parent is:
 
 ```text
 ORCA worktree create --environment local --name <name> --parent-worktree '<address.worktree>' --parent-environment <address.environment> --json
@@ -54,7 +54,7 @@ ORCA repo set-base-ref --repo id:<repoId> --ref origin/main --json
 
 - `--kind folder` is for a folder that is not a Git repository, or that holds several.
 - `hide` takes a project out of the sidebar and stops nothing; `unhide` brings it back. On a paired server both apply to everyone connected to it.
-- `--external-worktree-visibility` shows or hides worktrees that OrcaVIP did not make; a worktree's own setting still wins. `--browser-profile` takes an id from `ORCA tab profile list`. `inherit` undoes either.
+- `--external-worktree-visibility` shows or hides worktrees that Orca did not make; a worktree's own setting still wins. `--browser-profile` takes an id from `ORCA tab profile list`. `inherit` undoes either.
 - `set-base-ref` changes the default start of the project's later worktrees.
 
 ## Cleanup

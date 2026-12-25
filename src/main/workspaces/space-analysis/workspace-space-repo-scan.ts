@@ -29,6 +29,7 @@ import {
   throwIfWorkspaceSpaceScanAborted,
   type AsyncLimiter
 } from './workspace-space-scan-control'
+import { composeWorktreeId } from '../../../shared/worktree/id'
 import { settleOwnCheckouts } from '../ownership/settle-own-checkouts'
 import { createUnavailableWorkspaceSpaceRow } from './workspace-space-worktree-row'
 import { scanLocalWorkspaceSpaceWorktreeViaWorker } from './workspace-space-scan-worker-client'
@@ -111,7 +112,7 @@ async function listWorktreesForSpaceScan(
     }
     const gitOptions = getLocalProjectWorktreeGitOptions(store, repo)
     const worktrees = await listRepoWorktrees(repo, { ...gitOptions, signal })
-    const checkouts = worktrees.map(({ path }) => ({ id: `${repo.id}::${path}`, path }))
+    const checkouts = worktrees.map(({ path }) => ({ id: composeWorktreeId(repo.id, path), path }))
     await settleOwnCheckouts(store, repo, checkouts, gitOptions.wslDistro)
     throwIfWorkspaceSpaceScanAborted(signal)
     return { ok: true, worktrees }

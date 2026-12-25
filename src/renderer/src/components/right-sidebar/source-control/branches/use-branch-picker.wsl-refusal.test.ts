@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// QA (branch picker on a stopped WSL distro): the picker said "OrcaVIP couldn't list local branches"
+// QA (branch picker on a stopped WSL distro): the picker said "Orca couldn't list local branches"
 // instead of the gate's refusal, which names the distro and how to start it.
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -65,6 +65,6 @@ it('keeps the generic message for any other failure', async () => {
   client.listRuntimeGitBranches.mockRejectedValue(new Error('git exited with 128.'))
   client.searchRuntimeRemoteBranches.mockRejectedValue(new Error('git exited with 128.'))
   const { result } = await openPicker()
-  expect(result.current.error).toBe("OrcaVIP couldn't list local branches. Try reopening the picker.")
-  expect(result.current.discoveryError).toMatch(/^OrcaVIP couldn't find remote branches/)
+  expect(result.current.error).toBe("Orca couldn't list local branches. Try reopening the picker.")
+  expect(result.current.discoveryError).toMatch(/^Orca couldn't find remote branches/)
 })

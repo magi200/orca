@@ -102,7 +102,7 @@ function oauthRequestInit(
 }
 
 export type ClaudeUsageAccount = {
-  /** The account's Claude folder, whose settings.json proxy Claude uses over the one OrcaVIP launches it with. */
+  /** The account's Claude folder, whose settings.json proxy Claude uses over the one Orca launches it with. */
   configDir: string
   networkProxySettings?: NetworkProxySettings
 }

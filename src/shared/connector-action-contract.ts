@@ -44,7 +44,7 @@ export type ConnectorActionVerb =
   | 'places'
 
 // A file the CLI uploads itself: its name and exact size, which the source's upload slot is cut for.
-// No OrcaVIP cap; the source's own limits apply.
+// No Orca cap; the source's own limits apply.
 export const ConnectorUpload = lazyZodSchema(() =>
   z
     .object({

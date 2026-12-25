@@ -1,4 +1,4 @@
-import { lstat, readFile, stat, writeFile } from 'node:fs/promises'
+import { lstat, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseWslUncPath, toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import { parseGitdirMarkerPayload } from '../../../shared/git/metadata/gitdir-marker-payload'
@@ -15,10 +15,6 @@ export type LinkedCheckout = {
   inode: number
   /** When this app made the checkout; absent without a mark. */
   markedAt?: number
-}
-
-function isMissing(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }
 
 /** Null when there is no readable linked checkout, so nothing can be said about who made it. */
@@ -38,15 +34,11 @@ export async function readLinkedCheckout(
       distro && named.startsWith('/')
         ? toWindowsWslPath(named, distro)
         : resolve(worktreePath, named)
-    if (!(await stat(join(gitDir, 'gitdir'))).isFile()) {
+    const names = await readdir(gitDir)
+    if (!names.includes('gitdir')) {
       return null
     }
-    const mark = await readFile(join(gitDir, MARK), 'utf8').catch((error: unknown) => {
-      if (isMissing(error)) {
-        return null
-      }
-      throw error
-    })
+    const mark = names.includes(MARK) ? await readFile(join(gitDir, MARK), 'utf8') : null
     return {
       gitDir,
       writtenAt: entry.mtimeMs,

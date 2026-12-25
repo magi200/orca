@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, lstatSync, mkdtempSync, rmSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -28,13 +28,17 @@ const checkoutAt = (name: string) => {
   const path = join(root, 'workspaces', name)
   return { id: `app::${path}`, path }
 }
-const add = (name: string) => {
-  git('worktree', 'add', '--detach', checkoutAt(name).path)
-  return checkoutAt(name)
+const MADE = Date.UTC(2026, 0, 1)
+const LATER = MADE + 60_000
+const add = (name: string, writtenAt = MADE) => {
+  const checkout = checkoutAt(name)
+  git('worktree', 'add', '--detach', checkout.path)
+  utimesSync(join(checkout.path, '.git'), new Date(writtenAt), new Date(writtenAt))
+  return checkout
 }
 const replace = (name: string) => {
   git('worktree', 'remove', '--force', checkoutAt(name).path)
-  return add(name)
+  return add(name, LATER)
 }
 const store: Parameters<typeof settleOwnCheckouts>[0] = {
   getAllWorktreeMeta: () => records,
@@ -63,16 +67,14 @@ afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 it('knows its own workspace, also from before it marked them', async () => {
   const fix = add('fix')
-  record(fix.id, { orcaCreatedAt: Date.now() })
+  record(fix.id, { orcaCreatedAt: MADE })
   expect(await isOwn(fix)).toBe(true)
   await expect(mayDelete(fix)).resolves.toBeUndefined()
 })
 
 it('does not take a new checkout at the same path for its own', async () => {
-  record(add('fix').id, { orcaCreatedAt: Date.now(), displayName: 'kept' })
+  record(add('fix').id, { orcaCreatedAt: MADE, displayName: 'kept' })
   expect(await isOwn(checkoutAt('fix'))).toBe(true)
-  // The older workspace, as its record says; the marked one is gone with its Git entry.
-  records[checkoutAt('fix').id].orcaCreatedAt = Date.now() - 60_000
   const other = replace('fix')
   await expect(mayDelete(other)).rejects.toThrow('A different checkout is now at')
   expect(hasOwnCreationRecord(records[other.id])).toBe(false)
@@ -84,13 +86,12 @@ it('does not take a new checkout at the same path for its own', async () => {
 })
 
 it('finds its own workspace again after the project was removed and added', async () => {
-  const createdAt = Date.now()
   const fix = add('fix')
-  record(fix.id, { orcaCreatedAt: createdAt })
+  record(fix.id, { orcaCreatedAt: MADE })
   await isOwn(fix)
   records = {}
   await expect(mayDelete(fix)).resolves.toBeUndefined()
-  expect(records[fix.id].createdAt).toBe(createdAt)
+  expect(records[fix.id].createdAt).toBe(MADE)
 })
 
 it('keeps knowing an extra checkout once its multi-repo workspace is gone', async () => {
@@ -98,7 +99,7 @@ it('keeps knowing an extra checkout once its multi-repo workspace is gone', asyn
   const api = add('api')
   const marker = lstatSync(join(api.path, '.git'))
   record(web.id, {
-    orcaCreatedAt: Date.now(),
+    orcaCreatedAt: MADE,
     taskFolderMembers: [
       {
         memberId: 'api',
@@ -120,7 +121,7 @@ it('keeps knowing an extra checkout once its multi-repo workspace is gone', asyn
 })
 
 it('takes a restored workspace for its own, and a missing one by its record', async () => {
-  record(add('fix').id, { orcaCreatedAt: Date.now() - 60_000 })
+  record(add('fix').id, { orcaCreatedAt: MADE })
   const restored = replace('fix')
   await markRestoredCheckout(restored.path)
   expect(await isOwn(restored)).toBe(true)

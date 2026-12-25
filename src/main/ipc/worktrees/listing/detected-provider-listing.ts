@@ -48,6 +48,7 @@ import { classifyWorktreeScanFailure } from '../../../../shared/worktree/catalog
 import { scanUntilNotOvertaken } from './overtaken-scan-rerun'
 import { withoutInFlightWorktreeCreates } from '../../../workspaces/creation/worktree-create-in-flight'
 import { releaseWslStoppedWorktreeRescan } from '../../../wsl/discovery/wsl-stopped-worktree-rescan-registry'
+import { composeWorktreeId } from '../../../../shared/worktree/id'
 import { settleOwnCheckouts } from '../../../workspaces/ownership/settle-own-checkouts'
 import { isUnavailableWorktreeCatalogRoot } from '../../../workspaces/catalog/worktree-catalog-scan-availability'
 import { listUnavailableLocalWorktrees } from './unavailable-local-worktree-listing'
@@ -210,7 +211,7 @@ export async function listDetectedWorktreesForCapturedRepo(
           await settleOwnCheckouts(
             store,
             activeRepo,
-            gitWorktrees.map(({ path }) => ({ id: `${activeRepo.id}::${path}`, path })),
+            gitWorktrees.map(({ path }) => ({ id: composeWorktreeId(activeRepo.id, path), path })),
             sideEffectToken?.wslDistro
           )
         }
@@ -270,7 +271,7 @@ export async function listDetectedWorktreesForCapturedRepo(
     const unavailableReason = describeWorktreeScanFailure(err)
     const failureKind = classifyWorktreeScanFailure(unavailableReason)
     // A distro the gate would not start (E9), or an offline bridge, is expected: keep stored rows
-    // (so each can still be removed from OrcaVIP), and re-list once a stopped distro runs.
+    // (so each can still be removed from Orca), and re-list once a stopped distro runs.
     const wslDistroStopped = wslDistroNotRunningForScanFailure(err)
     if (wslDistroStopped || wslBridgeOfflineRefusalDistro(err) !== null) {
       if (wslDistroStopped && rescanLive()) {

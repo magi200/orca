@@ -44,12 +44,12 @@ import { triggerWorktreeLaunchPushTargetMaterialization } from './runtime-termin
 import { resolveCreatedWorktreeTerminalTarget } from './runtime-created-worktree-terminal-target'
 import { ephemeralSetupTerminalSelectorId } from '../../../../shared/workspace-setup/ephemeral-setup-terminal-worktree-id'
 const AGENT_HOOK_RUNTIME_ENV_KEYS = [
-  'ORCAVIP_AGENT_HOOK_PORT',
-  'ORCAVIP_AGENT_HOOK_TOKEN',
-  'ORCAVIP_AGENT_HOOK_ENV',
-  'ORCAVIP_AGENT_HOOK_VERSION',
-  'ORCAVIP_AGENT_HOOK_TRANSPORT',
-  'ORCAVIP_AGENT_HOOK_ENDPOINT'
+  'ORCA_AGENT_HOOK_PORT',
+  'ORCA_AGENT_HOOK_TOKEN',
+  'ORCA_AGENT_HOOK_ENV',
+  'ORCA_AGENT_HOOK_VERSION',
+  'ORCA_AGENT_HOOK_TRANSPORT',
+  'ORCA_AGENT_HOOK_ENDPOINT'
 ] as const
 
 export type TerminalWorkspaceCreationEvidence = [

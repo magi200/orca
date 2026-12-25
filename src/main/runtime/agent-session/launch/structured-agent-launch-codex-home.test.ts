@@ -172,8 +172,8 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
 
   it('scopes desktop-pushed CODEX_HOME in structuredAgentLaunchEnv to codex only so WSL overrides win', () => {
     const pushed = {
-      CLAUDE_CONFIG_DIR: '/home/dev/.local/share/orcavip/claude-profiles/c1/home',
-      CODEX_HOME: '/home/dev/.local/share/orcavip/codex-accounts/x1/home'
+      CLAUDE_CONFIG_DIR: '/home/dev/.local/share/orca/claude-profiles/c1/home',
+      CODEX_HOME: '/home/dev/.local/share/orca/codex-accounts/x1/home'
     }
     const claudeEnv = structuredAgentLaunchEnv(
       'claude',
@@ -318,7 +318,7 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     }
     await expect(desktopRuntime.prepareSelectedCodexHomeForChat()).resolves.toBeNull()
 
-    preparedHome = '/home/dev/.local/share/orcavip/codex-accounts/a/home'
+    preparedHome = '/home/dev/.local/share/orca/codex-accounts/a/home'
     settings = {
       activeCodexManagedAccountIdsByRuntime: { host: 'host-acct-posix', wsl: {} }
     }
@@ -330,15 +330,15 @@ describe('structured chat selected CODEX_HOME (#63518)', () => {
     wslRuntime.setHostAccountLaunchEnv({
       wslDistro: 'Ubuntu',
       claude: {
-        CLAUDE_CONFIG_DIR: '/home/dev/.local/share/orcavip/claude-profiles/c1/home',
-        CODEX_HOME: '/home/dev/.local/share/orcavip/codex-accounts/wsl-1/home'
+        CLAUDE_CONFIG_DIR: '/home/dev/.local/share/orca/claude-profiles/c1/home',
+        CODEX_HOME: '/home/dev/.local/share/orca/codex-accounts/wsl-1/home'
       },
       terminal: {
-        CODEX_HOME: '/home/dev/.local/share/orcavip/codex-accounts/wsl-1/home'
+        CODEX_HOME: '/home/dev/.local/share/orca/codex-accounts/wsl-1/home'
       }
     })
     await expect(wslRuntime.prepareSelectedCodexHomeForChat()).resolves.toBe(
-      '/home/dev/.local/share/orcavip/codex-accounts/wsl-1/home'
+      '/home/dev/.local/share/orca/codex-accounts/wsl-1/home'
     )
   })
 })
