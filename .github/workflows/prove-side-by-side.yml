@@ -28,6 +28,10 @@ on:
         description: Prove only updates with and without administrator rights, from this run's build to next_run's
         type: boolean
         default: false
+      marks_only:
+        description: Prove only the mark on the open bot in the sidebar
+        type: boolean
+        default: false
       without_fix:
         description: Release from before administrator rights were kept (v1.4.322+vip.3; empty = skip that part)
         type: string
@@ -46,7 +50,7 @@ env:
 
 jobs:
   prove:
-    if: ${{ !inputs.linux_only && !inputs.administrator_only }}
+    if: ${{ !inputs.linux_only && !inputs.administrator_only && !inputs.marks_only }}
     name: ${{ matrix.name }}
     runs-on: windows-2022
     timeout-minutes: 45
@@ -117,9 +121,39 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  bot-marks:
+    name: The open bot is marked
+    if: ${{ !inputs.linux_only && !inputs.administrator_only }}
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: vip
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: npm install --global --silent @anthropic-ai/claude-code
+      - shell: pwsh
+        run: ./scripts/prove-bot-marks.ps1 -VipInstaller vip/orcavip-windows-setup.exe
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-The open bot is marked
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 14
+
   administrator:
     name: ${{ matrix.name }}
-    if: ${{ inputs.next_run && !inputs.linux_only }}
+    if: ${{ inputs.next_run && !inputs.linux_only && !inputs.marks_only }}
     runs-on: windows-2022
     timeout-minutes: 40
     strategy:
@@ -177,7 +211,7 @@ jobs:
 
   relaunch:
     name: The installer's relaunch by itself
-    if: ${{ inputs.next_run && !inputs.linux_only }}
+    if: ${{ inputs.next_run && !inputs.linux_only && !inputs.marks_only }}
     runs-on: windows-2022
     timeout-minutes: 10
     env:
@@ -201,7 +235,7 @@ jobs:
 
   linux-host:
     name: A Linux SSH host
-    if: ${{ !inputs.administrator_only }}
+    if: ${{ !inputs.administrator_only && !inputs.marks_only }}
     # Only the newer runner can start a Linux inside it.
     runs-on: windows-2025
     timeout-minutes: 30

@@ -10,6 +10,7 @@
     "web-login": "required",
     "update-keeps-administrator": "required",
     "open-chat-fast": "optional",
+    "bot-list-active-highlight": "optional",
     "send-retry": "optional",
     "vietnamese": "optional"
   },
