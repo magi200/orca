@@ -9,10 +9,8 @@ import { useBotSidebarList } from './use-bot-sidebar-list'
 import { useReviewFolder } from '../sharing/use-review-folder'
 import React, { useRef, useState } from 'react'
 import { WorktreeSidebarDropIndicator } from '@/components/sidebar/worktree-list/drag/WorktreeSidebarDropIndicator'
-import { selectActiveBotGroupRoomId } from '@/lib/bot-group-catalog'
 import { useTranslate } from '@/i18n/use-translate'
 import { useKnownNoBot } from '@/lib/bot-known-no-bot'
-import { useAppStore } from '@/store'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import * as group from '../../../../../shared/sidebar-list/sections/group-keys'
@@ -27,7 +25,7 @@ import { BotGroupRow } from '../BotGroupRow'
 import { SharedBotRequestRows } from '../sharing/SharedBotRequestRows'
 import { useSharedBotRequests } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { useBotGroupDelete } from '../groups/use-bot-group-delete'
-import { findBotGroupRoom, type BotGroup } from '../../../../../shared/bots/bot-group'
+import type { BotGroup } from '../../../../../shared/bots/bot-group'
 import { BotSidebarSectionHeader } from './BotSidebarSectionHeader'
 
 import { LazyBotGroupMembersDialog, LazyBotCreationDialog } from '../create/lazy-bot-dialogs'
@@ -81,16 +79,15 @@ export function SidebarBotsSectionContent({
   const t = useTranslate()
   const hasRequests = useSharedBotRequests(!windowScoped).length > 0 && !windowScoped
   const savedCollapsed = useAppStoreKey('collapsedGroups', (s) => s.has(group.BOTS_GROUP_KEY))
-  const activeRoomId = useAppStore(selectActiveBotGroupRoomId)
   const cycleOrigin = useAppStoreFields(cycleOriginFields, selectSidebarCycleOrigin)
-  const activeWorkspaceId = activeRoomId === null ? cycleOrigin : null
-  const botWorkspaceId =
-    tabScoped && activeWorkspaceId ? physicalWorkspaceOf(activeWorkspaceId) : activeWorkspaceId
   const scoped = useBotWindowScopedLists(windowScoped, scopedClaims)
-  // Bots and groups share one list and one order; the folded header shows bots only.
-  const { windowClaims, allBots, bots, groups, savedEntries, allEntries, order } = scoped
+  const { windowClaims, allBots, bots, savedEntries, allEntries, order } = scoped
   const { primaryBotId, primaryHostId, offlineStripDown } = scoped
-  const activeGroupId = activeRoomId ? findBotGroupRoom(groups, activeRoomId)?.group.id : null
+  const workspaceId = tabScoped && cycleOrigin ? physicalWorkspaceOf(cycleOrigin) : cycleOrigin
+  const { keyboardPreview, isActiveEntry, roomId, openEntryId, chatEntryId } =
+    cycle.useBotsActiveHome(workspaceId, allEntries, scoped.allGroups)
+  const activeWorkspaceId = roomId === null ? cycleOrigin : null
+  const botWorkspaceId = roomId === null ? workspaceId : null
   const deleteGroup = useBotGroupDelete()
   const [newMenuOpen, setNewMenuOpen] = useState(false)
   const [editingGroup, setEditingGroup] = useState<BotGroup | 'new' | null>(null)
@@ -125,8 +122,7 @@ export function SidebarBotsSectionContent({
   const review = useReviewFolder(onOpenBot)
   const { selectionForEntry, selectedEntries, clearSelection } = useBotSidebarSelection({
     entries,
-    activeWorkspaceId: botWorkspaceId,
-    activeGroupId
+    activeEntryId: openEntryId
   })
   const fillsWindow = windowScoped && !mixedSidebar
   const onShortcutWorkersChange = useBotWindowShortcutTargetsSync(fillsWindow, entries, collapsed)
@@ -165,7 +161,6 @@ export function SidebarBotsSectionContent({
   const listShown = !collapsed && rows.length > 0
   // Previous/Next workspace reaches the bot rows on screen, and a held key previews them as in Projects.
   cycle.useBotsKeyboardCyclePublication({ entries, listRef, listShown, onOpenBot })
-  const { keyboardPreview, isActiveHome } = cycle.useBotsActiveHome(botWorkspaceId, entries)
   // The focus watcher catches a newly opened search. An existing empty field leaves the row visible.
   const busy = Boolean(search.showingResults || newMenuOpen || creation.mode || editingGroup)
   const cancelRename = !sidebarOpen || collapsed || busy || !!focusRequest || !!keyboardPreview
@@ -231,6 +226,7 @@ export function SidebarBotsSectionContent({
             collapseAll={collapseAll && { ...collapseAll, toggle: toggleAll }}
             searchOpen={searchOpen}
             facts={facts}
+            currentChatEntryId={chatEntryId}
             onOpenBot={onOpenBot}
             onRenameBot={handleRenameEntry}
             hasEntries={hasEntries}
@@ -306,6 +302,7 @@ export function SidebarBotsSectionContent({
                               permissions={list.permissions}
                               onReview={review}
                               filtered={entry.folder.keys.some((key) => list.savedIds.has(key))}
+                              isOpen={isActiveEntry}
                               showFilterHint={arranged.length > 0}
                               dragging={draggingId === entry.id}
                               onPointerDown={canDragFolders ? onPointerDown : undefined}
@@ -335,7 +332,7 @@ export function SidebarBotsSectionContent({
                                 group={entry.group}
                                 home={entry.home}
                                 members={botGroupMemberBots(entry.group, allBots)}
-                                isActive={!keyboardPreview && activeGroupId === entry.group.id}
+                                isActive={isActiveEntry(entry)}
                                 onOpen={onOpenBot}
                                 onManageMembers={() => setEditingGroup(entry.group)}
                                 onDelete={() => void deleteGroup(entry.group)}
@@ -351,8 +348,8 @@ export function SidebarBotsSectionContent({
                           asks: list.permissions.get(botRefKey(entry.bot))?.length ?? 0,
                           home: entry.home,
                           rowRef,
-                          isActive: isActiveHome(entry.bot, entry.home.id),
-                          isPreviewed: keyboardPreview?.botEntryKey === entry.id,
+                          isActive: isActiveEntry(entry),
+                          showCurrentChat: entry.id === chatEntryId,
                           onOpen: onOpenBot,
                           dragIndex,
                           alwaysExpanded: tabScoped,
