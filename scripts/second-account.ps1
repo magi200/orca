@@ -30,7 +30,7 @@ $ts = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
 Set-ItemProperty $ts fDenyTSConnections 0 -Type DWord
 Set-ItemProperty "$ts\WinStations\RDP-Tcp" UserAuthentication 0 -Type DWord
 Start-Service TermService
-New-Item 'HKCU:\Software\Microsoft\Terminal Server Client' -Force | Set-ItemProperty -Name AuthenticationLevelOverride -Value 0 -Type DWord
+New-Item 'HKCU:\Software\Microsoft\Terminal Server Client' -Force | New-ItemProperty -Name AuthenticationLevelOverride -Value 0 -PropertyType DWord | Out-Null
 cmdkey /generic:TERMSRV/127.0.0.2 /user:"$env:COMPUTERNAME\$name" /pass:$password | Out-Null
 Start-Process mstsc.exe -ArgumentList '/v:127.0.0.2', '/w:1280', '/h:900'
 for ($i = 0; $i -lt 30 -and -not (Get-Process explorer -IncludeUserName | Where-Object UserName -like "*\$name"); $i++) { Start-Sleep -Seconds 3 }
