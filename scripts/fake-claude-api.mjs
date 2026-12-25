@@ -1,6 +1,8 @@
 // Stands in for the Claude API so real Claude Code runs without an account: asks for one command, then stops.
+// With "plain" it only answers, repeating the last thing it was told.
 import { createServer } from 'node:http'
 
+const plain = process.argv[2] === 'plain'
 const COMMAND = 'orca status --json > "$PROOF_STATUS"'
 const event = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`
 
@@ -14,12 +16,12 @@ createServer(async (request, response) => {
   }
   const { messages, tools = [], stream, model } = JSON.parse(body)
   const ran = JSON.stringify(messages).includes('"tool_result"')
-  const shell = tools.some(({ name }) => name === 'Bash')
+  const shell = !plain && tools.some(({ name }) => name === 'Bash')
   const block = shell && !ran
     ? { type: 'tool_use', id: 'toolu_proof', name: 'Bash', input: { command: COMMAND, description: 'Ask the app for its status' } }
-    : { type: 'text', text: 'Finished.' }
+    : { type: 'text', text: plain ? `Heard: ${/PROOF-\w+/g[Symbol.match](JSON.stringify(messages.filter(({ role }) => role === 'user').at(-1)))?.at(-1) ?? 'nothing'}` : 'Finished.' }
   // An app lists an agent only while it is there, so the last answer takes as long as a real one.
-  if (ran) await new Promise((resolve) => setTimeout(resolve, 25_000))
+  if (ran && !plain) await new Promise((resolve) => setTimeout(resolve, 25_000))
   const reason = block.type === 'tool_use' ? 'tool_use' : 'end_turn'
   console.log(`${model}: ${block.type}`)
   const message = { id: `msg_${Date.now()}`, type: 'message', role: 'assistant', model, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }

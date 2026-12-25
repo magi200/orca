@@ -24,6 +24,18 @@ on:
         description: Prove only the Linux SSH host
         type: boolean
         default: false
+      administrator_only:
+        description: Prove only updates with and without administrator rights, from this run's build to next_run's
+        type: boolean
+        default: false
+      without_fix:
+        description: Release from before administrator rights were kept (v1.4.322+vip.3; empty = skip that part)
+        type: string
+        default: ''
+      stack_ref:
+        description: Branch whose installer scripts are tried by themselves
+        type: string
+        default: private/main
 
 permissions:
   contents: read
@@ -34,7 +46,7 @@ env:
 
 jobs:
   prove:
-    if: ${{ !inputs.linux_only }}
+    if: ${{ !inputs.linux_only && !inputs.administrator_only }}
     name: ${{ matrix.name }}
     runs-on: windows-2022
     timeout-minutes: 45
@@ -105,8 +117,90 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  administrator:
+    name: ${{ matrix.name }}
+    if: ${{ inputs.next_run && !inputs.linux_only }}
+    runs-on: windows-2022
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 'Administrator, automatic update', script: '-Rights administrator -How automatic' }
+          - { name: 'Administrator, update from the web page', script: '-Rights administrator -How web' }
+          - { name: 'Administrator, update from the window', script: '-Rights administrator -How window' }
+          - { name: 'No administrator, automatic update', script: '-Rights normal -How automatic' }
+          - { name: 'No administrator, update from the web page', script: '-Rights normal -How web' }
+          - { name: 'First update as administrator, from the window', script: '-Rights administrator -How window -First', first: true }
+          - { name: 'First update as administrator, automatic', script: '-Rights administrator -How automatic -First', first: true }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: vip
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        if: ${{ !matrix.first }}
+        with:
+          name: windows
+          path: next
+          run-id: ${{ inputs.next_run }}
+          github-token: ${{ github.token }}
+      - shell: bash
+        run: |
+          if [ -n "$FIRST" ] && [ -n "$OLD" ]; then
+            gh release download "$OLD" --repo "$GITHUB_REPOSITORY" -p orcavip-windows-setup.exe -p latest.yml -D old
+          fi
+          npm install --global --silent @anthropic-ai/claude-code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRST: ${{ matrix.first }}
+          OLD: ${{ inputs.without_fix }}
+      - shell: pwsh
+        if: ${{ !matrix.first || inputs.without_fix }}
+        run: ./scripts/second-account.ps1 -Script "./scripts/prove-administrator.ps1 ${{ matrix.script }} ${{ matrix.first && '-PreviousInstaller old/orcavip-windows-setup.exe -NextInstaller vip/orcavip-windows-setup.exe' || '-PreviousInstaller vip/orcavip-windows-setup.exe -NextInstaller next/orcavip-windows-setup.exe' }}" -Log "$env:RUNNER_TEMP\proof.log"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.name }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 14
+
+  relaunch:
+    name: The installer's relaunch by itself
+    if: ${{ inputs.next_run && !inputs.linux_only }}
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      REF: ${{ inputs.stack_ref }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # The same helper files as the electron-builder that makes our installer.
+      - shell: bash
+        run: |
+          mkdir -p parts && cd parts
+          gh api "repos/$GITHUB_REPOSITORY/contents/config/nsis/orca-relaunch.nsh?ref=$REF" -H 'Accept: application/vnd.github.raw' > orca-relaunch.nsh
+          npm pack --silent app-builder-lib@26.15.3 && tar -xzf app-builder-lib-*.tgz package/templates/nsis/include/StdUtils.nsh
+          gh release download nsis-resources-3.4.1 --repo electron-userland/electron-builder-binaries -p 'nsis-resources-3.4.1.7z'
+          7z x -y -oresources nsis-resources-3.4.1.7z > /dev/null
+      - shell: pwsh
+        run: ./scripts/prove-relaunch.ps1 -MakeNsis 'C:\Program Files (x86)\NSIS\makensis.exe' -StdUtils "$PWD\parts\package\templates\nsis\include\StdUtils.nsh" -Plugins "$PWD\parts\resources\plugins\x86-unicode" -Relaunch "$PWD\parts\orca-relaunch.nsh" -Work "$env:RUNNER_TEMP\relaunch"
+
   linux-host:
     name: A Linux SSH host
+    if: ${{ !inputs.administrator_only }}
     # Only the newer runner can start a Linux inside it.
     runs-on: windows-2025
     timeout-minutes: 30

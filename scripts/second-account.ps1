@@ -36,7 +36,7 @@ Start-Process mstsc.exe -ArgumentList '/v:127.0.0.2', '/w:1280', '/h:900'
 for ($i = 0; $i -lt 30 -and -not (Get-Process explorer -IncludeUserName | Where-Object UserName -like "*\$name"); $i++) { Start-Sleep -Seconds 3 }
 quser 2>&1 | Out-Host
 $shown = 0
-$deadline = (Get-Date).AddMinutes([double]($env:PROOF_MINUTES ?? 40))
+$deadline = (Get-Date).AddMinutes(33)
 do {
   Start-Sleep -Seconds 2
   $lines = @(Get-Content $Log -ErrorAction SilentlyContinue)
