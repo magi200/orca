@@ -4,7 +4,6 @@ import { lstat, mkdir } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { removeTree } from '../../shared/file-write/windows-transient-lock-removal'
 import { openDirectory, type DirectoryHandle } from '../../shared/open-directory'
-import { isFileMissing } from '../../shared/errors/errno-code'
 
 const SWEEP_CONCURRENCY = 8
 
@@ -31,6 +30,10 @@ export async function ensureOwnedTempStagingRoot(stagingRoot: string): Promise<b
 
 export function isDirectChild(parent: string, candidate: string): boolean {
   return dirname(resolve(candidate)) === resolve(parent)
+}
+
+export function isMissingPathError(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
 }
 
 /** Remove owned child directories of `root` whose mtime is at least `ttlMs` old. */
@@ -116,6 +119,6 @@ async function cleanupDirectory(
     await removeOwnedDirectory(directory)
     return 'removed'
   } catch (error) {
-    return isFileMissing(error) ? 'ignored' : 'failed'
+    return isMissingPathError(error) ? 'ignored' : 'failed'
   }
 }

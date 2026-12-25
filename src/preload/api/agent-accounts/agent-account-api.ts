@@ -98,7 +98,7 @@ export type GrokAccountsApi = {
 }
 
 export type CursorAccountsApi = {
-  getStatus: () => Promise<CursorAccountStatus | null>
+  getStatus: () => Promise<CursorAccountStatus>
 }
 
 export type CopilotAccountsApi = {

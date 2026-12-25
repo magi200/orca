@@ -2,13 +2,15 @@ import { lstat, realpath, stat } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
 import { parseWslUncPath, toWindowsWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { readGitAdminFile } from '../../../shared/git/metadata/git-common-directory'
+import {
+  isMissingGitAdminEntry,
+  readGitAdminFile
+} from '../../../shared/git/metadata/git-common-directory'
 import {
   resolveGitMetadataPath,
   type GitMetadataPathOptions
 } from '../../../shared/git/metadata/git-metadata-path'
 import { parseGitdirMarkerPayload } from '../../../shared/git/metadata/gitdir-marker-payload'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 function isDotGitBasename(filePath: string): boolean {
   const name = basename(filePath)
@@ -135,7 +137,7 @@ export async function resolveClaudeGitTrustRoot(workspacePath: string): Promise<
       }
       return null
     } catch (error) {
-      if (!isDefinitiveAbsence(error)) {
+      if (!isMissingGitAdminEntry(error)) {
         return null
       }
     }

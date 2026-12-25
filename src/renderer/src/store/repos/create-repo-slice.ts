@@ -1,7 +1,9 @@
 import type { StateCreator } from 'zustand'
-import type { AppState, AppStoreGet, AppStoreSet } from '../types'
-import type { RepoSlice } from './repo-state'
-import * as loadFailures from './repo-action-load-failures'
+import { toast } from 'sonner'
+import { translate } from '@/i18n/i18n'
+import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
+import type { AppState } from '../types'
+import { ERROR_TOAST_DURATION, type RepoSlice } from './repo-state'
 import { createRepoCatalogActions } from './repo-catalog-actions'
 import { createRuntimeRepoCatalogActions } from './runtime-repo-catalog-actions'
 import { createAllHostRepoCatalogActions } from './all-host-repo-catalog-actions'
@@ -13,7 +15,6 @@ import { createProjectGroupBatchUpdateAction } from '../project-groups/project-g
 import { runEnclosingWorktreeRemoval } from '../workspaces/selection/active-worktree-deselection-intent'
 import { createLazyActionGroup } from '../slices/worktrees/lazy-core-slice-actions'
 import { createRepoOrderingActions } from './repo-ordering'
-import { folderWorkspaceOwnerTarget } from '../folder-workspaces/folder-workspace-routing'
 import { fetchWslMovedProjects } from './wsl-moved-projects'
 import { seedReposFromHostCatalogSnapshots } from './host-repo-catalog-seed'
 
@@ -26,12 +27,10 @@ export const createRepoSlice: StateCreator<AppState, [], [], RepoSlice> = (set, 
   const folderPathStatusActions = createFolderPathStatusActions(set, get)
   const nestedRepositoryOperations = createNestedRepositoryActions(set, get)
   // Already-async add/setup/update/group actions load on first call, off the renderer boot graph.
-  const deferred = createLazyActionGroup(
-    () =>
-      import('./repo-deferred-actions').then(({ createDeferredRepoActions }) =>
-        createDeferredRepoActions(set, get)
-      ),
-    'repo-deferred-actions'
+  const deferred = createLazyActionGroup(() =>
+    import('./repo-deferred-actions').then(({ createDeferredRepoActions }) =>
+      createDeferredRepoActions(set, get)
+    )
   )
   const removeProjectBody = deferred((actions) => actions.removeProject)
   const folderWorkspaceMutations = createLazyFolderWorkspaceMutations(set, get)
@@ -71,50 +70,25 @@ export const createRepoSlice: StateCreator<AppState, [], [], RepoSlice> = (set, 
     scanNestedRepos: nestedRepositoryOperations.scanNestedRepos,
     cancelNestedRepoScan: nestedRepositoryOperations.cancelNestedRepoScan,
     importNestedRepos: nestedRepositoryOperations.importNestedRepos,
-    createProjectGroup: deferred(
-      (actions) => actions.createProjectGroup,
-      loadFailures.projectGroupNotCreated
-    ),
+    createProjectGroup: deferred((actions) => actions.createProjectGroup),
     ...folderWorkspaceMutations,
     // Stays eager: a plain delegate to the eager batch update.
     updateProjectGroup: (groupId, updates, options) =>
       get().updateProjectGroups([{ groupId, updates, hostId: options?.hostId }]),
     updateProjectGroups: createProjectGroupBatchUpdateAction(set, get),
-    deleteProjectGroup: deferred(
-      (actions) => actions.deleteProjectGroup,
-      loadFailures.projectGroupNotDeleted
-    ),
+    deleteProjectGroup: deferred((actions) => actions.deleteProjectGroup),
     deleteProjectGroupWithContainedProjects: deferred(
-      (actions) => actions.deleteProjectGroupWithContainedProjects,
-      loadFailures.projectGroupAndProjectsNotDeleted
+      (actions) => actions.deleteProjectGroupWithContainedProjects
     ),
-    moveProjectToGroup: deferred(
-      (actions) => actions.moveProjectToGroup,
-      loadFailures.projectNotMoved
-    ),
-    addRepoPath: deferred((actions) => actions.addRepoPath, loadFailures.projectNotAdded),
-    setupProjectExistingFolder: deferred(
-      (actions) => actions.setupProjectExistingFolder,
-      loadFailures.projectNotAdded
-    ),
-    createProjectHostSetup: deferred(
-      (actions) => actions.createProjectHostSetup,
-      loadFailures.projectNotAdded
-    ),
-    updateProjectHostSetup: deferred(
-      (actions) => actions.updateProjectHostSetup,
-      loadFailures.hostSetupNotUpdated
-    ),
-    deleteProjectHostSetup: deferred(
-      (actions) => actions.deleteProjectHostSetup,
-      loadFailures.hostSetupNotDeleted
-    ),
-    setupProjectClone: deferred(
-      (actions) => actions.setupProjectClone,
-      loadFailures.projectNotAdded
-    ),
-    addRepo: deferred((actions) => actions.addRepo, loadFailures.projectNotAdded),
-    addNonGitFolder: deferred((actions) => actions.addNonGitFolder, loadFailures.folderNotAdded),
+    moveProjectToGroup: deferred((actions) => actions.moveProjectToGroup),
+    addRepoPath: deferred((actions) => actions.addRepoPath),
+    setupProjectExistingFolder: deferred((actions) => actions.setupProjectExistingFolder),
+    createProjectHostSetup: deferred((actions) => actions.createProjectHostSetup),
+    updateProjectHostSetup: deferred((actions) => actions.updateProjectHostSetup),
+    deleteProjectHostSetup: deferred((actions) => actions.deleteProjectHostSetup),
+    setupProjectClone: deferred((actions) => actions.setupProjectClone),
+    addRepo: deferred((actions) => actions.addRepo),
+    addNonGitFolder: deferred((actions) => actions.addNonGitFolder),
     // The enclosing-removal scope opens at call time; the body (which never rejects) loads on first use.
     removeProject: (projectId, options) =>
       runEnclosingWorktreeRemoval(
@@ -123,12 +97,27 @@ export const createRepoSlice: StateCreator<AppState, [], [], RepoSlice> = (set, 
           removeProjectBody(projectId, options).catch((error: unknown) => {
             console.error('Failed to remove repo:', error)
             if (options.errorFeedback === 'toast') {
-              loadFailures.toastProjectRemovalFailure()
+              toast.error(
+                translate(
+                  'auto.store.slices.repos.removeProjectFailed',
+                  'Failed to remove project'
+                ),
+                {
+                  description: readIpcErrorMessage(error) ?? String(error),
+                  duration: ERROR_TOAST_DURATION
+                }
+              )
             }
           })
       ),
-    updateProject: deferred((actions) => actions.updateProject, loadFailures.projectNotUpdated),
-    updateRepo: deferred((actions) => actions.updateRepo, loadFailures.repoNotUpdated),
+    updateProject: deferred((actions) => actions.updateProject),
+    updateRepo: deferred(
+      (actions) => actions.updateRepo,
+      (error) => {
+        console.error('Failed to update repo:', error)
+        return false
+      }
+    ),
     setActiveRepo: repoOrdering.setActiveRepo,
     reorderRepos: repoOrdering.reorderRepos
   }
@@ -137,37 +126,19 @@ export const createRepoSlice: StateCreator<AppState, [], [], RepoSlice> = (set, 
 /** Folder create/update/delete load on first call. Update and delete snapshot the store at call
  *  time, and resolve false if their chunk fails to load: callers fire them with `void`. */
 function createLazyFolderWorkspaceMutations(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<RepoSlice, 'createFolderWorkspace' | 'updateFolderWorkspace' | 'deleteFolderWorkspace'> {
-  const deferred = createLazyActionGroup(
-    () =>
-      import('../folder-workspaces/folder-workspace-mutations').then(
-        ({ createFolderWorkspaceMutationActions }) => createFolderWorkspaceMutationActions(set, get)
-      ),
-    'folder-workspace-mutations'
+  const deferred = createLazyActionGroup(() =>
+    import('../folder-workspaces/folder-workspace-mutations').then(
+      ({ createFolderWorkspaceMutationActions }) => createFolderWorkspaceMutationActions(set, get)
+    )
   )
   const notChanged = (action: string) => (error: unknown) => {
     console.error(`Failed to ${action} folder workspace:`, error)
     return false
   }
-  const update = deferred(
-    (actions) => actions.updateFolderWorkspace,
-    (error, [callState, folderWorkspaceId, , options]) => {
-      // Callers flip the row before saving; re-read the owner's rows so it shows the saved value.
-      const owner = folderWorkspaceOwnerTarget(
-        callState,
-        folderWorkspaceId,
-        options?.executionHostId
-      )
-      if (owner) {
-        void get().fetchFolderWorkspaces({
-          runtimeEnvironmentId: owner.kind === 'environment' ? owner.environmentId : null
-        })
-      }
-      return notChanged('update')(error)
-    }
-  )
+  const update = deferred((actions) => actions.updateFolderWorkspace, notChanged('update'))
   const remove = deferred((actions) => actions.deleteFolderWorkspace, notChanged('delete'))
   return {
     createFolderWorkspace: deferred((actions) => actions.createFolderWorkspace),

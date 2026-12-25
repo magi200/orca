@@ -56,7 +56,7 @@ export async function getRuntimeGitStatus(
       options?.signal
     )
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitStatusResult>(
     target,
     'git.status',
     {
@@ -139,7 +139,7 @@ export async function getRuntimeGitSubmoduleStatus(
       area
     })
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitStatusResult>(
     target,
     'git.submoduleStatus',
     { worktree: toRuntimeWorktreeSelector(context.worktreeId), submodulePath, area },
@@ -165,7 +165,7 @@ export async function getRuntimeGitIgnoredPaths(
   }
   const worktree = toRuntimeWorktreeSelector(context.worktreeId)
   const check = (batch: string[], owner = target) =>
-    callRuntimeRpc(
+    callRuntimeRpc<string[]>(
       owner,
       'git.checkIgnored',
       { worktree, paths: batch },
@@ -201,7 +201,7 @@ export async function getRuntimeWorktreeAtRiskLocalFiles(
     }
     return signal ? callLocalAtRiskLocalFiles(args, signal) : window.api.git.atRiskLocalFiles(args)
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<WorktreeAtRiskLocalFiles>(
     context.target,
     'git.atRiskLocalFiles',
     { worktree: toRuntimeWorktreeSelector(context.worktreeId) },
@@ -268,7 +268,7 @@ export async function getRuntimeGitHistory(
       ...(wakeWslDistro && !context.connectionId ? { wakeWslDistro: true } : {})
     })
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitHistoryResult>(
     target,
     'git.history',
     {
@@ -291,7 +291,7 @@ export async function getRuntimeGitConflictOperation(
       connectionId: context.connectionId
     })
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitConflictOperation>(
     target,
     'git.conflictOperation',
     { worktree: toRuntimeWorktreeSelector(context.worktreeId) },
@@ -309,7 +309,7 @@ export async function getRuntimeGitMutationInFlight(
       connectionId: context.connectionId
     })
   }
-  return callRuntimeRpc(
+  return callRuntimeRpc<GitMutationInFlight>(
     target,
     'git.mutationInFlight',
     { worktree: toRuntimeWorktreeSelector(context.worktreeId) },

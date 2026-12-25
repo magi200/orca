@@ -5,9 +5,7 @@ import { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcCallerScope } from '../callers/rpc-caller-scope'
 import { RpcDispatcher } from '../dispatcher'
 import { botShareCallerScopeOf } from '../server/pairing/device-principal'
-import { loadAllRpcMethods } from './rpc-method-registry'
-
-const ALL_RPC_METHODS = await loadAllRpcMethods()
+import { ALL_RPC_METHODS } from './rpc-method-registry'
 
 const PEOPLE_CALLS: [method: string, params: unknown][] = [
   ['bots.discord.people', { guildId: '100000000000000001', query: '' }],

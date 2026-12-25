@@ -4,7 +4,6 @@ import type { ActiveAgentNotesSendFailureCode } from './active-agent-note-send-r
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import {
   runtimeFailureCode,
   TERMINAL_RUNTIME_FAILURE_CODES
@@ -99,7 +98,7 @@ export function isRuntimeTimeout(error: unknown): boolean {
   if (hasRuntimeRpcErrorCode(error, 'runtime_timeout')) {
     return true
   }
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   return message.includes('timeout')
 }
 

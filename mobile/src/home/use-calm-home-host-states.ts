@@ -14,7 +14,6 @@ import {
   subscribeAppBackgroundState
 } from '../transport/connection/socket-deadline-clock'
 import type { HomeHostConnections } from './home-host-connection-projection'
-import { createListenerSet } from '../../../src/shared/collections/listener-set'
 
 export type CalmHomeHostStateSnapshot = {
   reveals: Readonly<Record<string, CalmStatusReveal>>
@@ -253,7 +252,7 @@ function createCalmHomeHostStore(
     presented: snapshot.presented
   }
   let timer: ReturnType<typeof setTimeout> | null = null
-  const listeners = createListenerSet()
+  const listeners = new Set<() => void>()
 
   const clearTimer = () => {
     if (timer !== null) {
@@ -276,7 +275,7 @@ function createCalmHomeHostStore(
     snapshot = next
     if (!sameStates(latest.presented, next.presented)) {
       latest = { ...latest, presented: next.presented }
-      listeners.notify()
+      listeners.forEach((listener) => listener())
     }
     if (next.recheckAt !== null) {
       timer = setTimeout(step, Math.max(0, next.recheckAt - now))
@@ -285,7 +284,12 @@ function createCalmHomeHostStore(
 
   return {
     getSnapshot: () => snapshot,
-    subscribe: listeners.subscribe,
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
     step,
     sync: (inputs) => {
       latest = inputs

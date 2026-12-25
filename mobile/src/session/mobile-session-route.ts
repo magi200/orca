@@ -15,12 +15,12 @@ export type MobileSessionRouteParams = {
   botItem?: string
   /** Added once to the bot's Home Chat draft, as its Ask in chat does. */
   homeDraft?: string
+  /** `paneKey` is this bot's Home Chat as last listed: its page sends nothing until the host confirms it. */
+  homeChat?: { botId: string; sessionId: string }
   name?: string
   /** The server a `runtime:` workspace runs on; absent for the desktop's own workspaces. */
   executionHost?: ExecutionHostId
   expectedPeerFingerprint?: string
-  expectedBotRuntimeId?: string
-  expectedBotSourceId?: string
   /** Opens in place of the host's list, so Back returns to the opener. */
   standalone?: boolean
   /** Opens only to show its bot item or access request; Back from it returns to the opener. */
@@ -40,30 +40,25 @@ export function mobileSessionRouteTarget({
   paneKey,
   botItem,
   homeDraft,
+  homeChat,
   executionHost,
   expectedPeerFingerprint,
-  expectedBotRuntimeId,
-  expectedBotSourceId,
   standalone,
   itemOnly
 }: MobileSessionRouteParams): HostStackRouteTarget {
-  const guard = expectedBotRuntimeId ? nextPaneIntent() : undefined
   return {
     name: HOST_SESSION_ROUTE,
     params: {
       hostId,
       worktreeId,
-      // A later Home open ends a refused link even when it has no pane to switch to.
-      [BRIDGE_OPEN_INTENT_ROUTE_PARAM]: guard ?? '1',
+      [BRIDGE_OPEN_INTENT_ROUTE_PARAM]: '1',
       ...(name ? { name } : {}),
-      ...(paneKey ? { paneKey } : {}),
-      ...(guard || paneKey ? { [SESSION_PANE_INTENT_PARAM]: guard ?? nextPaneIntent() } : {}),
+      ...(paneKey ? { paneKey, [SESSION_PANE_INTENT_PARAM]: nextPaneIntent() } : {}),
       ...(botItem ? { botItem } : {}),
       ...(homeDraft ? { homeDraft } : {}),
+      ...(homeChat ? { homeChat: `${homeChat.botId}/${homeChat.sessionId}` } : {}),
       ...(executionHost ? { executionHost } : {}),
       ...(expectedPeerFingerprint ? { expectedPeerFingerprint } : {}),
-      ...(expectedBotRuntimeId ? { expectedBotRuntimeId } : {}),
-      ...(expectedBotSourceId ? { expectedBotSourceId } : {}),
       ...(standalone ? { [STANDALONE_SESSION_PARAM]: '1' } : {}),
       ...(itemOnly ? { [ITEM_ONLY_PARAM]: '1' } : {})
     }

@@ -117,17 +117,8 @@ export function warmBundledMobileWebBundle(): void {
   }
 }
 
-/** A bundle this install once held is missing only while an update replaces it, so status never waits out the reprobe delay. */
-function lostKnownBundle(): boolean {
-  return (
-    !hasValidBundledMobileWebBundle() &&
-    hasAppEnvironment() &&
-    probedRoot?.appPath === getAppEnvironment().getAppPath()
-  )
-}
-
 export async function ensureBundledMobileWebBundleCheckedAsync(): Promise<void> {
-  if (lostKnownBundle() || needsBundleCheck()) {
+  if (needsBundleCheck()) {
     await loadBundledMobileWebBundle()
   }
 }

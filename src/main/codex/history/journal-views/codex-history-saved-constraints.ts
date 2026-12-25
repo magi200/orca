@@ -12,10 +12,7 @@ import {
   codexDynamicToolOutput,
   mcpToolOutput
 } from '../../structured/items/codex-item-result-readers'
-import {
-  isCapCut,
-  isWholeOfCutOutput
-} from '../../../native-chat/agent-session-journal/output/journal-tool-output-cap'
+import { isWholeOfCutOutput } from '../../../native-chat/agent-session-journal/journal-tool-output-cap'
 import type { CodexThreadItem } from '../../structured/items/codex-thread-item-identity'
 import { readRecord } from '../../app-server/codex-item-field-readers'
 import { readCodexCollabStates } from '../../structured/items/codex-collab-agent-tool-call'
@@ -28,8 +25,7 @@ import {
 /** Saved presentation supplies only the constraints and sparse payload it actually retains. */
 export function constrainSavedHistoryItem(
   saved: AgentJournalRenderItem | null,
-  observed: CodexThreadItem,
-  turnId?: string
+  observed: CodexThreadItem
 ): CodexThreadItem | null {
   const body = saved?.body
   if (!body) {
@@ -149,52 +145,32 @@ export function constrainSavedHistoryItem(
       }
     }
     if (STATUS_TRACKED_TOOL_TYPES.includes(item.type)) {
-      const helperCommand = saved?.agentId && item.type === 'commandExecution'
-      const owner = helperCommand && body.codexHelperTurnId
-      const outputText = helperCommand ? codexCommandOutput(item) : null
-      if (owner && turnId && owner !== turnId) {
-        if (body.output && outputText && isWholeOfCutOutput(outputText, body.output)) {
-          item.aggregatedOutput = body.output.head
-        }
-        return item
-      }
-      const snapshot = helperCommand && body.codexHelperSnapshot
-      const preview =
-        snapshot ||
-        (helperCommand &&
-          (body.codexHelperPreview || (body.output?.truncated && !isCapCut(body.output))))
-      const enriches =
-        body.exitCode == null && item.exitCode != null && body.output?.head === outputText
-      const provisional = snapshot || (preview && body.exitCode == null)
-      const exit = enriches ? undefined : body.exitCode
       if (body.state !== 'running' && item.status === 'inProgress') {
         return null
       }
       if (
         body.state === 'completed' &&
-        !provisional &&
-        !enriches &&
         ['failed', 'interrupted', 'declined'].includes(String(item.status))
       ) {
         return null
       }
       if (
         body.state === 'failed' &&
-        (!provisional || (snapshot && item.exitCode == null)) &&
         item.status === 'completed' &&
         item.error == null &&
         (item.exitCode == null || item.exitCode === 0)
       ) {
         return null
       }
-      const known = !snapshot && exit !== undefined
-      if (known && item.exitCode !== undefined && item.exitCode !== exit) {
+      if (
+        body.exitCode !== undefined &&
+        item.exitCode !== undefined &&
+        item.exitCode !== body.exitCode
+      ) {
         return null
       }
-      const status = item.status ?? body.state
-      const keepExit = !snapshot || (item.exitCode == null && status === body.state)
-      if (keepExit && exit !== undefined && item.type === 'commandExecution') {
-        item.exitCode = exit
+      if (item.type === 'commandExecution' && body.exitCode !== undefined) {
+        item.exitCode = body.exitCode
       }
       if (
         (item.type === 'commandExecution' || item.type === 'dynamicToolCall') &&
@@ -231,15 +207,11 @@ export function constrainSavedHistoryItem(
         holdCutHelperMessage(item, body.output)
       }
       if (body.output && !body.output.truncated) {
-        const changed = output !== null && output !== body.output.head
-        if (changed && body.state !== 'running' && !preview) {
+        if (body.state !== 'running' && output !== null && output !== body.output.head) {
           return null
         }
-        if (!changed) {
-          if (
-            item.type === 'commandExecution' &&
-            !(output === null && helperCommand && (preview || body.state === 'running'))
-          ) {
+        if (output === null || output === body.output.head) {
+          if (item.type === 'commandExecution') {
             item.aggregatedOutput = body.output.head
           }
           if (item.type === 'mcpToolCall' && item.error == null) {

@@ -1,6 +1,5 @@
 import { AGENT_SESSION_FAILURE_COPY } from '../../../../shared/agent-session/failures/agent-session-failure-copy'
 import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** Option validation failed before the provider session was mutated. */
 export class AgentSessionOptionRejectedError extends Error {
@@ -10,7 +9,7 @@ export class AgentSessionOptionRejectedError extends Error {
     readonly refusalReason: 'optionRejected' | 'providerStarting' = 'optionRejected',
     readonly rejection?: SubmissionRejectionFact
   ) {
-    super(errorMessage(cause), { cause })
+    super(cause instanceof Error ? cause.message : String(cause), { cause })
     this.name = 'AgentSessionOptionRejectedError'
   }
 }

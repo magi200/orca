@@ -1,4 +1,4 @@
-import type { TabsSlice } from './tabs-slice-contract'
+import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
 import { findTabAndWorktree, updateGroup } from './tab-group-state'
 import {
   applyTabOrderSortValues,
@@ -10,12 +10,11 @@ import { withPreviewEnded } from './tab-preview-flag'
 import { endsPreviewHere, promotePreviewTabsThroughLayoutOwner } from './preview-tab-promotion'
 // oxfmt-ignore
 import { replaceRecordEntries, replaceTabBuckets } from '../../record-transitions/keyed-record-transitions'
-import type { AppStoreGet, AppStoreSet } from '../../types'
 
 /** Pin and unpin for every caller: the tab menu, and placements that pin on their own. */
 export function createTabPinActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: TabsSliceSet,
+  get: TabsSliceGet
 ): Pick<TabsSlice, 'pinTab' | 'unpinTab'> {
   function drawTabPinnedInStore(tabId: string, isPinned: boolean): void {
     set((state) => {

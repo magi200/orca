@@ -9,6 +9,7 @@ import {
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalItemIdentity } from '../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalTurnScope } from '../../../shared/agent-session/journal/agent-session-journal-turn-scope'
+import '../../native-chat/agent-session-journal/writing/journal-row-builders'
 import type { journalLifecycleItemMutation } from '../../native-chat/agent-session-journal/writing/journal-lifecycle-mutation'
 import {
   HISTORY_CATCH_UP_MAX_OPERATIONS,
@@ -33,7 +34,6 @@ import {
   createClaudeReusedMessageIdObserver
 } from './claude-reused-message-ids'
 import { createClaudeJournalTranslator } from '../structured/journal/claude-structured-journal-translation'
-import { claudeCompactionIdentity } from '../structured/journal/claude-journal-compactions'
 import type { ClaudeTranscriptItemReader } from './claude-transcript-item-reader'
 import {
   createClaudeRunningTurnTracker,
@@ -147,7 +147,6 @@ export function createClaudeTranscriptImportPlan(input: {
     workAt = undefined
   }
   const uuids: string[] = []
-  let compacted = false
   return {
     restore: async (row: Record<string, unknown>) => {
       try {
@@ -165,11 +164,6 @@ export function createClaudeTranscriptImportPlan(input: {
         sourceObservedAt = Number.isFinite(parsedAt) && parsedAt > 0 ? parsedAt : undefined
         const boundary = isRecoverableClaudeBoundary(row)
         const mainChain = row.isSidechain !== true
-        // Any trigger, even where no row is recovered: the agent lost what it held either way.
-        const compaction = mainChain && claudeCompactionIdentity(frame)
-        if (compaction && !saved(agentJournalItemKey(compaction))) {
-          compacted = true
-        }
         if (!envelope && !queued && !boundary) {
           if (row.type === 'system' && row.subtype === 'turn_duration') {
             if (mainChain) {
@@ -288,7 +282,7 @@ export function createClaudeTranscriptImportPlan(input: {
       translator.flush()
       await flushAppends()
       compactions.withdrawStale(mutations, saved)
-      const plans = await claudeTranscriptImportBatches({
+      return await claudeTranscriptImportBatches({
         rows: [...mutations.values()],
         saved,
         dependencies,
@@ -300,7 +294,6 @@ export function createClaudeTranscriptImportPlan(input: {
         uuids,
         check: input.check
       })
-      return compacted && plans?.[0] ? [{ ...plans[0], compacted }, ...plans.slice(1)] : plans
     },
     /** Where the running turn ended in the rows read, if it did. */
     runningTurnEnd: (): ClaudeTranscriptTurnEnd | null => tracker.end(),

@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { DialogCancel } from '@/components/ui/dialog-parts'
+import { DialogCancel, DialogWarning } from '@/components/ui/dialog-parts'
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktree-on-host-selector'
 import { isPathInsideOrEqual } from '../../../../../../shared/file-access/cross-platform-path'
@@ -18,11 +18,12 @@ import { RemovalUnsavedFilesNotice } from './RemovalUnsavedFilesNotice'
 import { confirmUnsavedDiscard } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 import { useAppStore } from '@/store'
 import { previewNestedWorktreeRemoval } from '@/store/slices/worktrees/teardown/preview-nested-worktree-removal'
+import { getOtherAppWorkspacesWarning } from './delete-worktree-dialog-copy'
+import { otherAppWorkspaces } from './worktree-delete-request'
 import { useTranslate } from '@/i18n/use-translate'
-import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
+import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import type { GitWorktreeInfo } from '../../../../../../shared/worktree/types'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { leaveActiveWorktreeBeingDeleted } from '@/lib/workspace/activation/active-worktree-removal-successor'
 import { runWithFinally } from '@/lib/run-with-finally'
@@ -60,6 +61,20 @@ export function DeleteNestedWorktreesDialog({
       : [{ id: target.id, hostId }]
   }, [target, worktreesByRepo])
 
+  // One that is not in the list has no record that would make it this app's.
+  const otherAppCount = useMemo(() => {
+    const rows = new Map(
+      (worktreesByRepo ? getIndexedAllWorktrees(worktreesByRepo) : [])
+        .filter((row) => !target.executionHostId || row.hostId === target.executionHostId)
+        .map((row) => [row.id, row])
+    )
+    const repoId = getRepoIdFromWorktreeId(target.id)
+    return otherAppWorkspaces(
+      (plan ?? []).map((item) => rows.get(composeWorktreeId(repoId, item.path)) ?? {})
+    ).length
+  }, [plan, target, worktreesByRepo])
+  const otherAppWarning = getOtherAppWorkspacesWarning(otherAppCount, plan?.length ?? 0, t)
+
   const review = async (): Promise<void> => {
     const generation = ++request.current
     setOpen(true)
@@ -78,7 +93,7 @@ export function DeleteNestedWorktreesDialog({
       }
     } catch (failure) {
       if (generation === request.current) {
-        setError(errorMessage(failure))
+        setError(failure instanceof Error ? failure.message : String(failure))
       }
     }
   }
@@ -108,7 +123,8 @@ export function DeleteNestedWorktreesDialog({
         try {
           const removal = state.removeWorktree(target, true, {
             approvedNestedWorktrees: plan,
-            confirmedDiscards
+            confirmedDiscards,
+            ...(otherAppCount > 0 ? { confirmedOtherApp: true } : {})
           })
           // Leave once the parent is marked deleting too, so neither it nor a nested row becomes the successor.
           leaveActiveWorktreeBeingDeleted([
@@ -143,7 +159,7 @@ export function DeleteNestedWorktreesDialog({
               'Failed to delete workspace'
             ),
             {
-              description: errorMessage(failure)
+              description: failure instanceof Error ? failure.message : String(failure)
             }
           )
         }
@@ -156,7 +172,7 @@ export function DeleteNestedWorktreesDialog({
             toast.error(
               t('worktree.nestedRemoval.refreshFailed', 'Could not refresh the workspace list'),
               {
-                description: errorMessage(failure)
+                description: failure instanceof Error ? failure.message : String(failure)
               }
             )
           }
@@ -231,6 +247,7 @@ export function DeleteNestedWorktreesDialog({
               {t('worktree.nestedRemoval.loading', 'Checking nested worktrees…')}
             </p>
           ) : null}
+          {otherAppWarning ? <DialogWarning>{otherAppWarning}</DialogWarning> : null}
           <RemovalUnsavedFilesNotice targets={unsavedTargets} enabled={open} />
           {error ? (
             <p role="alert" className="break-all text-sm text-destructive">

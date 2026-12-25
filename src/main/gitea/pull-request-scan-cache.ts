@@ -1,8 +1,7 @@
 import { noteProviderCacheAnswer } from '../source-control/hosted-review-provider-read'
 import type { RawGiteaPullRequest } from './pull-request-mappers'
 
-export type GiteaPullRequestPage = { list: RawGiteaPullRequest[]; hasMore?: boolean }
-export type GiteaPullRequestPageFetcher = (page: number) => Promise<GiteaPullRequestPage | null>
+export type GiteaPullRequestPageFetcher = (page: number) => Promise<RawGiteaPullRequest[] | null>
 
 type GiteaPullRequestScanResult = {
   pullRequests: RawGiteaPullRequest[]
@@ -96,14 +95,13 @@ export async function scanGiteaPullRequests(
     const pullRequests: RawGiteaPullRequest[] = []
     let status: GiteaPullRequestScanResult['status'] = 'capped'
     for (let page = 1; page <= maxPages; page++) {
-      const pageResult = await fetchPage(page)
-      if (!pageResult) {
+      const list = await fetchPage(page)
+      if (!list) {
         status = 'failed'
         break
       }
-      pullRequests.push(...pageResult.list)
-      // A server can cap pages below our limit, so a short page proves the end only without a Link header.
-      if (!(pageResult.hasMore ?? pageResult.list.length >= pageLimit)) {
+      pullRequests.push(...list)
+      if (list.length < pageLimit) {
         status = 'complete'
         break
       }
@@ -142,13 +140,6 @@ export function invalidateGiteaPullRequestScan(repoKey: string): void {
   }
 }
 
-/** New credentials can turn any earlier listing around. */
-export function invalidateGiteaPullRequestScans(): void {
-  for (const repoKey of new Set([...scanCache.keys(), ...inFlightScans.keys()])) {
-    invalidateGiteaPullRequestScan(repoKey)
-  }
-}
-
 export function _resetGiteaPullRequestScanCache(): void {
   for (const repoKey of scanCache.keys()) {
     removeScanCacheEntry(repoKey)
@@ -156,4 +147,8 @@ export function _resetGiteaPullRequestScanCache(): void {
   inFlightScans.clear()
   scanGenerations.clear()
   activeScanCounts.clear()
+}
+
+export function _getGiteaPullRequestScanCacheSize(): number {
+  return scanCache.size
 }

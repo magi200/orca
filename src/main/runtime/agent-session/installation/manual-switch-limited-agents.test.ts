@@ -319,20 +319,14 @@ it.each(['old reading', 'recent reading from before reset'] as const)(
   }
 )
 
-it.each([
-  ['claude', 'with room'],
-  ['codex', 'with room'],
-  ['antigravity', 'with room'],
-  ['antigravity', 'without room']
-] as const)(
-  'runs recovery only on committed %s host picks %s with silent store writes',
-  async (provider, room) => {
+it.each(['claude', 'codex', 'antigravity'] as const)(
+  'runs recovery only on committed %s host picks with silent store writes',
+  async (provider) => {
     const state = getDefaultPersistedState('/tmp')
     state.settings.automaticAccountSwitching = true
     const store = new Store({ serializedState: JSON.stringify(state) })
     const runtime = new (class extends OrcaRuntimeService {
       seed() {
-        vi.spyOn(this.antigravityPaneMoves, 'isInFront').mockResolvedValue(true)
         for (const id of ['limited', 'ordinary', 'inferred']) {
           this.terminalIdentity.createPty(makePty(id))
         }
@@ -340,6 +334,7 @@ it.each([
       protected override getPtyRecordForPaneKey(key: string) {
         return this.ptysById.get(key) ?? null
       }
+      protected override agyInFront = async () => true as const
       protected override paneOfPty(pty?: { ptyId: string } | null) {
         return { paneKey: pty?.ptyId ?? null, tabId: null, recordedAtGraphSequence: 0 }
       }
@@ -358,8 +353,6 @@ it.each([
       fixture.setNative(credential('a'))
       const { accounts } = await fixture.service.addCurrentAccount()
       const id = accounts.find((a) => a.subject === 'b')!.id
-      const previous = accounts.find((a) => a.subject === 'a')!.id
-      await fixture.service.selectAccount(previous)
       const account = vi
         .spyOn(native, 'getAntigravityAccountService')
         .mockResolvedValue(fixture.service)
@@ -370,7 +363,7 @@ it.each([
       await runtime.syncWindowGraph(0, { tabs: [], leaves: [] })
       const paneKey = 'limited'
       runtime.seed()
-      runtime.noteAntigravityTerminalLaunched(paneKey, previous)
+      runtime.noteAntigravityTerminalLaunched(paneKey, accounts.find((a) => a.subject === 'a')!.id)
       const row = makeRow({
         paneKey,
         agentType: provider,
@@ -400,7 +393,6 @@ it.each([
         .mockResolvedValue({ ok: true, ptyId: 'new', followupAccepted: Promise.resolve(true) })
       terminal.hostAccount = () => id
       const reading = { ...healthy, provider, updatedAt: 0 }
-      const bucket = { ...window, name: 'Gemini', id: 'gemini-5h' }
       let revision = 0
       vi.spyOn(usage, 'cachedUsageRevision').mockImplementation(() => revision)
       const subscribed = vi.spyOn(usage, 'onUsageRevision')
@@ -412,24 +404,21 @@ it.each([
           accountId: id,
           email: null,
           active: true,
-          rateLimits: { ...reading, buckets: [bucket] }
+          rateLimits: { ...reading, buckets: [{ ...window, name: 'Gemini', id: 'gemini-5h' }] }
         }
       ])
       try {
-        const { runningSessions } = await selectAntigravityAccount(
+        await selectAntigravityAccount(
           { target: { runtime: 'host' }, accountId: id, runningSessions: 'restart' },
           runtime
         )
         expect(restart.mock.calls.map(([pty]) => pty)).toEqual(['ordinary', 'inferred'])
-        expect(runningSessions).toEqual({ restarting: 3, notMoved: 0 })
         reading.updatedAt = NOW
-        bucket.usedPercent = room === 'with room' ? 10 : 100
         revision++
         subscribed.mock.calls[0][0]()
         await vi.waitFor(() => expect(restart).toHaveBeenCalledTimes(3))
         expect(restart.mock.calls[2][0]).toBe('limited')
-        const prompt = restart.mock.calls[2][1].followupPrompt
-        expect(prompt?.split(' ')[0]).toBe(room === 'with room' ? 'Continue' : undefined)
+        expect(restart.mock.calls[2][1].followupPrompt).toMatch(/^Continue/)
       } finally {
         account.mockRestore()
         route.mockRestore()

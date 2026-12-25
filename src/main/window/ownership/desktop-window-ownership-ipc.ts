@@ -22,7 +22,6 @@ import type { DesktopWindowOwnershipCore } from './desktop-window-ownership-core
 import { createWorkspaceAgentLaunchRouter } from './workspace-agent-launch-router'
 import { safelyRevealWindow } from '../activation/focus-existing-window'
 import { isFolderReveal, openMainWindowIfAvailable, selectWorkspace } from './workspace-selection'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const FOLLOW_UP_RELEASE_TTL_MS = 10_000
 
@@ -37,6 +36,10 @@ type FollowUpRelease = {
   readonly webContentsId: number
   readonly workspaces: ReadonlySet<claims.WorkspaceIdentity>
   readonly timer: ReturnType<typeof setTimeout>
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export type DesktopWindowOwnershipIpcCore = Pick<
@@ -146,7 +149,7 @@ export function installDesktopWindowOwnershipIpc(deps: {
       }
       const onGone = (): void => settle(null)
       const timer = setTimeout(() => {
-        // Keep transferId briefly so late replies still deliver held keys to current owners.
+        // Keep transferId briefly so late replies still deliver held keys to current owners (F5).
         rememberFollowUpRelease(request.transferId, entry.webContentsId, allowedWorkspaces)
         settle(null)
       }, timeoutMs)
@@ -207,7 +210,7 @@ export function installDesktopWindowOwnershipIpc(deps: {
     ): Promise<{ ok: boolean }> => {
       assertFullTrust('ownership:select', event.sender)
       if (
-        !isPlainRecord(workspace) ||
+        !isPlainObject(workspace) ||
         typeof workspace.hostId !== 'string' ||
         typeof workspace.workspaceKey !== 'string' ||
         workspace.workspaceKey.length === 0
@@ -234,7 +237,7 @@ export function installDesktopWindowOwnershipIpc(deps: {
       const identity = claims.workspaceIdentityOf(workspace.hostId, workspace.workspaceKey)
       const tabId =
         typeof options?.tabId === 'string' && options.tabId.length > 0 ? options.tabId : undefined
-      // Use the gated main-window opener registered by main-window-actions.
+      // Use the gated main-window opener registered by main-window-actions (N2).
       const ok = await selectWorkspace(identity, {
         focus: options?.focus !== false,
         ...(portUrl ? { portUrl } : {}),
@@ -274,7 +277,7 @@ export function installDesktopWindowOwnershipIpc(deps: {
     const pending = pendingReleases.get(response.transferId)
     if (pending) {
       if (pending.webContentsId === event.sender.id) {
-        // Keep transferId briefly so post-reply keys drained on detach/moved still deliver.
+        // Keep transferId briefly so post-reply keys drained on detach/moved still deliver (R1).
         rememberFollowUpRelease(response.transferId, pending.webContentsId, pending.workspaces)
         pending.resolve(response)
       } else {

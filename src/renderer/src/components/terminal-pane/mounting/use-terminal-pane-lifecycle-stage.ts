@@ -69,8 +69,7 @@ export function useTerminalPaneLifecycleStage(controller: TerminalPaneCloseContr
     worktreeId,
     expandedStyleSnapshotRef,
     getTabWideAgentHintLeafIdRef,
-    handlePaneProcessDied,
-    clearPaneProcessExit
+    handlePaneProcessDied
   } = controller
   const { consumeSuppressedPtyExit, isPtyShutdownPending } = useTerminalPaneStoreActions()
 
@@ -110,7 +109,6 @@ export function useTerminalPaneLifecycleStage(controller: TerminalPaneCloseContr
     onPtyErrorRef,
     onPtyErrorClearedRef,
     onPaneProcessDied: handlePaneProcessDied,
-    clearPaneProcessExit,
     onPtyRecoveryStateRef,
     clearTabPtyId,
     consumeSuppressedPtyExit,

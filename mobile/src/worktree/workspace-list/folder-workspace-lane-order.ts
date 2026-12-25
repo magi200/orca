@@ -1,15 +1,30 @@
+import { compareFolderWorkspacesForDisplay } from '../../../../src/shared/sidebar-list/folders/folder-workspace-lanes'
 import type { Worktree } from './workspace-list-types'
 
-export const isFolderWorkspace = (row: Worktree): boolean =>
-  row.workspaceKind === 'folder-workspace'
+function folderDisplayOrder(w: Worktree) {
+  return {
+    id: w.worktreeId,
+    name: w.displayName,
+    sortOrder: w.sortOrder ?? 0,
+    manualOrder: w.manualOrder,
+    executionHostId: w.hostId
+  }
+}
 
-// Like desktop, a lane lists its folder workspaces after its worktrees, both in the list's sort order.
+// Like desktop, a lane lists its folder workspaces after its worktrees, by user rank then name.
 export function withFolderWorkspacesLast(worktrees: readonly Worktree[]): readonly Worktree[] {
-  if (!worktrees.some(isFolderWorkspace)) {
+  const rows: Worktree[] = []
+  const folders: { row: Worktree; order: ReturnType<typeof folderDisplayOrder> }[] = []
+  for (const row of worktrees) {
+    if (row.workspaceKind === 'folder-workspace') {
+      folders.push({ row, order: folderDisplayOrder(row) })
+    } else {
+      rows.push(row)
+    }
+  }
+  if (folders.length === 0) {
     return worktrees
   }
-  return [
-    ...worktrees.filter((row) => !isFolderWorkspace(row)),
-    ...worktrees.filter(isFolderWorkspace)
-  ]
+  folders.sort((a, b) => compareFolderWorkspacesForDisplay(a.order, b.order))
+  return [...rows, ...folders.map((folder) => folder.row)]
 }

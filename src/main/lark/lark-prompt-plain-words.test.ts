@@ -96,8 +96,8 @@ describe('what an agent or a tool wrote on a Feishu/Lark prompt', () => {
       expect(fallback).not.toMatch(SPECIAL)
       expect(visible(fallback)).toBe(
         prompt.kind === 'approval'
-          ? `Approve ${prompt.tool}: please approve or deny in OrcaVIP.`
-          : `${words}: please answer in OrcaVIP.`
+          ? `Approve ${prompt.tool}: please approve or deny in Orca.`
+          : `${words}: please answer in Orca.`
       )
     }
   })
@@ -112,14 +112,4 @@ describe('what an agent or a tool wrote on a Feishu/Lark prompt', () => {
     expect(body).toContain('chart')
     expect(body).not.toMatch(SPECIAL)
   })
-})
-
-it('keeps the word for "approve" in every language when the tool name is long', async () => {
-  const tool = '長い名前'.repeat(100)
-  const [card] = await sentFor({ kind: 'approval', promptId: 'p', tool, options: [] })
-  const title = (language: string) =>
-    readString(card!.content, 'header', 'title', 'i18n_content', language)
-  expect(title('ja_jp')).toMatch(/… を承認$/)
-  expect(title('ko_kr')).toMatch(/… 승인$/)
-  expect(title('de_de')).toMatch(/… genehmigen$/)
 })

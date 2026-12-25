@@ -19,7 +19,7 @@ function detachGrantOwner(grantId: string): void {
   }
 }
 
-/** Track which host WebContents minted a doc-preview grant so reload/destroy revokes only its grants. */
+/** Track which host WebContents minted a doc-preview grant so reload/destroy revokes only its grants (F10). */
 export function trackDocPreviewGrantOwner(grantId: string, webContentsId: number): void {
   if (!revocationCleanupRegistered) {
     revocationCleanupRegistered = true

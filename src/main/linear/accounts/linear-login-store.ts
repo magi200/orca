@@ -10,14 +10,17 @@ import {
   ConnectLoginSchema,
   type ConnectLogin
 } from '../../../../cloud/packages/connector-contract/src/connect-login-seal'
-import { ensureWorkspaceTokenDir, getWorkspaceLoginPath } from './linear-credential-paths'
+import {
+  ensureOrcaDir,
+  ensureWorkspaceTokenDir,
+  getWorkspaceLoginPath
+} from './linear-credential-paths'
 import {
   getWorkspaceFile,
   inWorkspaceRegistryOrder,
   workspaceLoginFileCache
 } from './linear-workspace-registry'
 import type { ConnectorConnectRedeem } from '../../../../cloud/packages/connector-contract/src/connect-messages'
-import { ensureOrcaUserDir } from '../../credentials/orca-user-directory'
 
 export type LinearLogin = ConnectLogin
 
@@ -46,7 +49,7 @@ export async function saveWorkspaceLogin(
     ) {
       return
     }
-    await ensureOrcaUserDir()
+    await ensureOrcaDir()
     await ensureWorkspaceTokenDir()
     await writeEncryptedCredential(
       'Linear',

@@ -59,7 +59,7 @@ export function getFolderWorkspacePathStatusDescription(
   if (!isHandledPathStatusReason(status.reason)) {
     return t(
       'auto.lib.folderWorkspacePathStatus.description.unrecognized',
-      'OrcaVIP cannot use {{path}}, and this version does not recognize the reason. Update OrcaVIP to see the details.',
+      'Orca cannot use {{path}}, and this version does not recognize the reason. Update Orca to see the details.',
       { path: status.path }
     )
   }
@@ -67,7 +67,7 @@ export function getFolderWorkspacePathStatusDescription(
     case 'missing':
       return t(
         'auto.lib.folderWorkspacePathStatus.description.missing',
-        'OrcaVIP cannot find {{path}}. Remove and re-import this folder workspace.',
+        'Orca cannot find {{path}}. Remove and re-import this folder workspace.',
         { path: status.path }
       )
     case 'not-directory':
@@ -79,13 +79,13 @@ export function getFolderWorkspacePathStatusDescription(
     case 'ambiguous-connection':
       return t(
         'auto.lib.folderWorkspacePathStatus.description.ambiguousConnection',
-        'OrcaVIP cannot tell which SSH connection owns this folder scope.'
+        'Orca cannot tell which SSH connection owns this folder scope.'
       )
     case undefined:
     case 'unavailable':
       return t(
         'auto.lib.folderWorkspacePathStatus.description.unavailable',
-        'OrcaVIP cannot verify this folder right now. Check the runtime or SSH connection and try again.'
+        'Orca cannot verify this folder right now. Check the runtime or SSH connection and try again.'
       )
   }
 }
@@ -117,7 +117,7 @@ export function getFolderWorkspacePathErrorCopy(message: string): {
         ),
         description: translate(
           'auto.lib.folderWorkspacePathStatus.createError.description.missing',
-          'OrcaVIP cannot find {{path}}. Remove and re-import the folder.',
+          'Orca cannot find {{path}}. Remove and re-import the folder.',
           { path }
         )
       }
@@ -141,7 +141,7 @@ export function getFolderWorkspacePathErrorCopy(message: string): {
         ),
         description: translate(
           'auto.lib.folderWorkspacePathStatus.createError.description.ambiguousConnection',
-          'OrcaVIP cannot tell which SSH connection owns this folder scope.'
+          'Orca cannot tell which SSH connection owns this folder scope.'
         )
       }
     default:
@@ -152,7 +152,7 @@ export function getFolderWorkspacePathErrorCopy(message: string): {
         ),
         description: translate(
           'auto.lib.folderWorkspacePathStatus.createError.description.unavailable',
-          'OrcaVIP cannot verify this folder right now. Check the runtime or SSH connection and try again.'
+          'Orca cannot verify this folder right now. Check the runtime or SSH connection and try again.'
         )
       }
   }

@@ -1,7 +1,6 @@
 // Preserve pre-hydration edits and replay appends on top of loaded drafts plus the unload journal.
 
 import { noteRestoredNativeChatDraft } from './native-chat-draft-attachment-staging'
-import { recoverLoadedLaunchDrafts } from './native-chat-launch-draft-recovery'
 import { joinPaneDrafts } from './native-chat-pane-draft-rebase'
 import {
   pendingPaneEdit,
@@ -295,10 +294,7 @@ export function hydrateNativeChatComposerDrafts(): Promise<void> {
     )
     const storage = nativeChatComposerDraftStorage()
     const receipts = new Map<string, number>()
-    const loaded = await storage.loadAll(receipts)
-    const launches = load.deletionsBeforeLoad.length ? undefined : journal
-    applyLoaded(loaded, readAtSequence, journal, receipts)
-    await recoverLoadedLaunchDrafts(launches, receipts)
+    applyLoaded(await storage.loadAll(receipts), readAtSequence, journal, receipts)
     if (receipts.size) {
       const stale = expiredPaneDraftReceipts(receipts, journal)
       if (stale.length) {

@@ -5,6 +5,7 @@ const Identity = lazyZodSchema(() => z.string().min(1).max(256))
 const Partition = lazyZodSchema(() => z.string().min(1).max(512))
 const Generation = lazyZodSchema(() => z.number().int().min(1).max(0xffff_ffff))
 const WebContentsId = lazyZodSchema(() => z.number().int().positive())
+const MetadataRevision = lazyZodSchema(() => z.number().int().min(0).max(Number.MAX_SAFE_INTEGER))
 
 export const BROWSER_CLIENT_PAGE_RENDERER_REQUEST_CHANNEL =
   'browser:clientPageRendererRequest' as const
@@ -30,7 +31,7 @@ export const BrowserClientPageRendererRequest = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
     RendererRequestBase.extend({
       type: z.literal('mountPage'),
-      restoresHistory: z.boolean().optional()
+      metadataRevision: MetadataRevision.optional()
     }),
     RendererRequestBase.extend({ type: z.literal('retirePage') }),
     RendererRequestBase.extend({

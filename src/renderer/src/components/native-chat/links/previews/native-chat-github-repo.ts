@@ -25,6 +25,7 @@ import {
   isUnresolvedOwnerHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
+import type { GitHubRepositoryIdentity } from '../../../../../../shared/github/repositories/repository-identity'
 import {
   githubHostFromIdentityKey,
   githubRepoIdentityKey,
@@ -70,7 +71,7 @@ function resolveReferenceSource(repo: Repo, originKey: string): Promise<string |
     return Promise.resolve(null)
   }
   const { target, at } = hostRouteForAuthority(authority)
-  const request = callRuntimeRpc(
+  const request = callRuntimeRpc<GitHubRepositoryIdentity | null>(
     target,
     'github.repoIssueSource',
     { repo: `id:${repo.id}`, repoHostId: at, preference: repo.issueSourcePreference ?? 'auto' },

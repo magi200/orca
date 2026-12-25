@@ -1,5 +1,6 @@
 // Startup never installs a managed runtime; missing installations must fail before spawn.
 
+import '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import {
   AgentSessionAcquisitionRefusal,
   AgentSessionPreSpawnError,

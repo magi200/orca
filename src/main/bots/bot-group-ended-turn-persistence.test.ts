@@ -23,7 +23,7 @@ import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { journalSubmission } from './bot-journal-submission.test-fixture'
 
 const journal = vi.hoisted(() => vi.fn())
-vi.mock('./hosts/bot-structured-host', async (load) => ({
+vi.mock('./bot-structured-host', async (load) => ({
   ...(await load<Record<string, unknown>>()),
   requireStructuredHost: async () => ({
     journalReads: () => ({ operationWindow: journal })
@@ -404,7 +404,7 @@ describe('ended group turn persistence and bounded room reads', () => {
     })
   })
 
-  it('saves the answer OrcaVIP carried on after a cut, and keeps it when the cut is read late', async () => {
+  it('saves the answer Orca carried on after a cut, and keeps it when the cut is read late', async () => {
     const { groups } = openRuntime()
     seedGroup(groups)
     groups.store.append({

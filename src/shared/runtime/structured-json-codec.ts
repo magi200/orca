@@ -1,5 +1,3 @@
-import { isRecord } from '../validation/record'
-
 const TAG = '__orca_sc__'
 
 const TYPED_ARRAY_CTORS = new Map<string, new (buffer: ArrayBuffer) => ArrayBufferView>([
@@ -25,6 +23,10 @@ const ERROR_CTORS = new Map<string, ErrorConstructor>([
   ['URIError', URIError],
   ['EvalError', EvalError]
 ])
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
 
 function bytesToBase64(buffer: ArrayBufferLike, byteOffset: number, byteLength: number): string {
   return Buffer.from(buffer, byteOffset, byteLength).toString('base64')

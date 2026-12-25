@@ -1,7 +1,6 @@
 import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
 import { OptionalGhAccountExpectation } from '../../../shared/rpc-contract/github/github-repo-target-params'
-import { registerIpcHandlers, type IpcHandleRegistrar } from '../lazy-ipc-group'
-import type { GitHubIssueMutationChannel } from '../../../shared/github/github-ipc-channels'
+import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../shared/github/repositories/repository-identity'
 import type { GitHubIssueUpdate } from '../../../shared/work-items/issue-mutation-types'
 import type { TaskSourceContext } from '../../../shared/work-items/task-source-context'
@@ -18,12 +17,10 @@ import {
 } from './github-repo-routing'
 import { broadcastGitHubWorkItemMutation } from '../../github/work-items/github-work-item-mutation-port'
 
-export function registerGitHubIssueMutationHandlers(
-  store: Store,
-  ipc: IpcHandleRegistrar<GitHubIssueMutationChannel>
-): void {
-  registerIpcHandlers(ipc, {
-    'gh:updateIssue': async (
+export function registerGitHubIssueMutationHandlers(store: Store, ipc: IpcHandleRegistrar): void {
+  ipc.handle(
+    'gh:updateIssue',
+    async (
       event,
       args: GitHubRepoScopedArgs & {
         number: number
@@ -54,8 +51,12 @@ export function registerGitHubIssueMutationHandlers(
         )
       }
       return result
-    },
-    'gh:addIssueComment': async (
+    }
+  )
+
+  ipc.handle(
+    'gh:addIssueComment',
+    async (
       event,
       args: {
         repoPath: string
@@ -96,14 +97,18 @@ export function registerGitHubIssueMutationHandlers(
         )
       }
       return result
-    },
-    'gh:listLabels': (
+    }
+  )
+
+  ipc.handle(
+    'gh:listLabels',
+    (
       _event,
       args: GitHubRepoScopedArgs & {
         ownerRepo?: GitHubOwnerRepo
         expectedGhAccount?: GhAccountBinding | null
         includeColors?: boolean
-        /** A user act (a picker opened by a click, Retry) may start a stopped WSL distro. */
+        /** A user act (a picker opened by a click, Retry) may start a stopped WSL distro (E9). */
         wakeWslDistro?: boolean
       }
     ) => {
@@ -126,8 +131,12 @@ export function registerGitHubIssueMutationHandlers(
           ),
         { wake: args.wakeWslDistro === true }
       )
-    },
-    'gh:listAssignableUsers': (
+    }
+  )
+
+  ipc.handle(
+    'gh:listAssignableUsers',
+    (
       _event,
       args: GitHubRepoScopedArgs & {
         ownerRepo?: GitHubOwnerRepo
@@ -170,5 +179,5 @@ export function registerGitHubIssueMutationHandlers(
         wake: args.wakeWslDistro === true
       })
     }
-  })
+  )
 }

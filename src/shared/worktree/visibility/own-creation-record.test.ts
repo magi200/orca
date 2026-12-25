@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { getOfficialOrcaWorkspaceDir } from '../../orca-profiles/official-orca'
 import type { WorktreeMeta } from '../meta-types'
 import {
-  assertNotOfficialOrcaWorkspace,
+  assertMayDeleteWithRecord,
   belongsToOfficialOrca,
   maySuggestRemoval
 } from './own-creation-record'
@@ -58,7 +58,7 @@ describe.each([true, false])('the old shared folder, nested: %s', (nestWorkspace
       knownOrcaLayouts: buildKnownOrcaWorkspaceLayouts(settings, repo)
     })
 
-  it("keeps this app's workspaces and leaves official OrcaVIP's alone", () => {
+  it("keeps this app's workspaces and leaves official Orca's alone", () => {
     expect(ownership(own)).toBe('orca-managed')
     expect(ownership(seen)).toBe('external')
     expect(ownership()).toBe('external')
@@ -78,7 +78,7 @@ it.each([
   ...['/Users/me', '/root', '/mnt/c/Users/me'].map(
     (home) => `${getOfficialOrcaWorkspaceDir(home)}/app/feature`
   )
-])('gives %s to official OrcaVIP unless this app has it on record', (place) => {
+])('gives %s to official Orca unless this app has it on record', (place) => {
   expect(belongsToOfficialOrca(place, undefined)).toBe(true)
   expect(belongsToOfficialOrca(place, seen)).toBe(true)
   expect(belongsToOfficialOrca(place, own)).toBe(false)
@@ -87,18 +87,22 @@ it.each([
 it.each([
   `${getOfficialOrcaWorkspaceDir('D:\\')}\\app\\feature`,
   `${getOfficialOrcaWorkspaceDir('/srv')}/app/feature`
-])('does not take %s, a folder somebody chose, for the default of official OrcaVIP', (place) => {
+])('does not take %s, a folder somebody chose, for the default of official Orca', (place) => {
   expect(belongsToOfficialOrca(place, undefined)).toBe(false)
-  expect(() => assertNotOfficialOrcaWorkspace(place, undefined, '/home/me')).not.toThrow()
+  // Somebody else's all the same: only a person who was told so may delete it.
+  expect(() => assertMayDeleteWithRecord(place, undefined, '/home/me')).toThrow(
+    'Only a person can delete it'
+  )
+  expect(() => assertMayDeleteWithRecord(place, undefined, '/home/me', true)).not.toThrow()
   expect(maySuggestRemoval(undefined)).toBe(false)
 })
 
 it('knows the default folder in a home that lies somewhere else', () => {
   const place = `${getOfficialOrcaWorkspaceDir('/srv/people/me')}/app/feature`
-  expect(() => assertNotOfficialOrcaWorkspace(place, undefined, '/srv/people/me')).toThrow(
+  expect(() => assertMayDeleteWithRecord(place, undefined, '/srv/people/me', true)).toThrow(
     `git worktree remove "${place}"`
   )
-  expect(() => assertNotOfficialOrcaWorkspace(place, own, '/srv/people/me')).not.toThrow()
+  expect(() => assertMayDeleteWithRecord(place, own, '/srv/people/me')).not.toThrow()
 })
 
 it('leaves other folders to the person who asks, but suggests only recorded workspaces', () => {

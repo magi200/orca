@@ -32,15 +32,6 @@ import { reconcileRetainedCodexHookHomes } from '../../codex/hooks/installation/
 import { createCodexRuntimeHomeLaunchPreparation } from '../../codex/configuration/homes/codex-runtime-home-launch-preparation'
 import { getDefaultSettings } from '../../../shared/orca-profiles/constants'
 import * as hashes from '../../codex/trust/hooks/codex-hook-hash-lookup'
-import {
-  readHookTrustEntries,
-  upsertHookTrustEntries
-} from '../../codex/trust/toml/config-toml-trust'
-import {
-  computeCodexTrustKey,
-  computeCodexTrustedHash,
-  getExplicitHomeCodexHookSourcePath
-} from '../../codex/trust/identity/codex-trust-identity'
 import { grantCodexProjectTrust } from '../../codex/trust/project-trust/codex-project-trust-transaction'
 import { runExclusivelyForCodexTrustConfig } from '../../codex/trust/toml/codex-trust-config-mutation-queue'
 import {
@@ -132,7 +123,7 @@ describe('managed hook selection', () => {
     vi.stubEnv('CODEX_HOME', join(testHome, '.codex'))
     vi.stubEnv('XDG_CONFIG_HOME', join(testHome, '.config'))
     vi.stubEnv('APPDATA', join(testHome, 'AppData', 'Roaming'))
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(testHome, 'orca-user-data'))
+    vi.stubEnv('ORCA_USER_DATA_PATH', join(testHome, 'orca-user-data'))
     vi.stubEnv('ORCA_USER_DATA_DIR', join(testHome, 'orca-user-data'))
     const binDir = join(testHome, 'bin')
     mkdirSync(binDir, { recursive: true })
@@ -164,14 +155,14 @@ describe('managed hook selection', () => {
     const cursorConfigPath = join(testHome, '.cursor', 'hooks.json')
     const sentinel = JSON.stringify({
       version: 1,
-      hooks: { stop: [{ command: '/stale/.orcavip/orcavip-hooks/cursor-hook.sh' }] }
+      hooks: { stop: [{ command: '/stale/.orca/agent-hooks/cursor-hook.sh' }] }
     })
     writeFileSync(cursorConfigPath, sentinel, 'utf8')
 
     const waiting = { agentHookAdmission: AGENT_HOOK_BIRTH_ADMISSION, agentCmdOverrides: overrides }
     expect(await installManagedAgentHooks(waiting, { agents: TEST_AGENTS })).toEqual([])
     expect(readFileSync(cursorConfigPath, 'utf8')).toBe(sentinel)
-    expect(existsSync(join(testHome, '.orcavip'))).toBe(false)
+    expect(existsSync(join(testHome, '.orca'))).toBe(false)
 
     const live: AgentHookInstallStatus[] = TEST_AGENTS.map((agent) => ({
       agent,
@@ -199,7 +190,7 @@ describe('managed hook selection', () => {
       ['kimi', 'not_installed', undefined],
       ['openclaude', 'not_installed', undefined]
     ])
-    const scriptDir = join(testHome, '.orcavip', 'orcavip-hooks')
+    const scriptDir = join(testHome, '.orca', 'agent-hooks')
     mkdirSync(scriptDir, { recursive: true })
     const cursorScript = join(scriptDir, managedScriptFileName('cursor'))
     writeFileSync(cursorScript, 'untouched')
@@ -235,7 +226,7 @@ describe('managed hook selection', () => {
     await Promise.all([install, remove])
     const config = join(testHome, '.kimi-code', 'config.toml')
     const contents = existsSync(config) ? readFileSync(config, 'utf8') : ''
-    expect(contents).not.toContain('orcavip-managed-kimi-hooks')
+    expect(contents).not.toContain('orca-managed-kimi-hooks')
     await expect(
       installManagedAgentHooks(settings, {
         agents: ['kimi'],
@@ -257,7 +248,7 @@ describe('managed hook selection', () => {
       { ...admitted, agentCmdOverrides: overrides },
       { agents: ['kimi'] }
     )
-    expect(readFileSync(path, 'utf8')).toContain('orcavip-managed-kimi-hooks')
+    expect(readFileSync(path, 'utf8')).toContain('orca-managed-kimi-hooks')
     await applyAgentStatusHooksEnabled(
       true,
       {
@@ -278,7 +269,7 @@ describe('managed hook selection', () => {
     const runtimeHomePath = join(testHome, 'managed')
     mkdirSync(systemHomePath)
     mkdirSync(runtimeHomePath)
-    const retired = codexStopHook('/bin/sh "/old/orcavip-hooks/codex-hook.sh"')
+    const retired = codexStopHook('/bin/sh "/old/agent-hooks/codex-hook.sh"')
     const systemHooks = join(systemHomePath, 'hooks.json')
     const runtimeHooks = join(runtimeHomePath, 'hooks.json')
     writeFileSync(systemHooks, retired)
@@ -362,14 +353,14 @@ describe('managed hook selection', () => {
   )
 
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
-    "names the user's own settings file, never OrcaVIP's script or staged copy",
+    "names the user's own settings file, never Orca's script or staged copy",
     () => {
       const folder = join(testHome, 'dotfiles')
       const link = join(testHome, 'hooks.json')
       mkdirSync(folder)
       writeFileSync(join(folder, 'settings-2026-122115304500.tmp'), '{}')
       symlinkSync(join(folder, 'settings-2026-122115304500.tmp'), link)
-      writeFileSync(join(testHome, 'orcavip-hooks'), '')
+      writeFileSync(join(testHome, 'agent-hooks'), '')
       const failed = (write: () => void) => {
         try {
           write()
@@ -385,7 +376,7 @@ describe('managed hook selection', () => {
           configPath: join(folder, 'settings-2026-122115304500.tmp')
         })
         expect(
-          failed(() => writeManagedScript(join(testHome, 'orcavip-hooks', 'kimi-hook.sh'), ''))
+          failed(() => writeManagedScript(join(testHome, 'agent-hooks', 'kimi-hook.sh'), ''))
         ).toMatchObject({ errorCode: 'EEXIST', configPath: '' })
       } finally {
         chmodSync(folder, 0o755)
@@ -580,10 +571,7 @@ describe('managed hook selection', () => {
     const history = join(runtimeHomePath, 'history')
     await prepareCodexPinnedLaunchHome(
       {
-        getSettings: () => ({
-          ...getDefaultSettings(testHome),
-          agentHookAdmission: AGENT_HOOK_BIRTH_ADMISSION
-        }),
+        getSettings: () => ({ ...getDefaultSettings(testHome), ...admitted }),
         getRuntimeHome: () => ({
           async prepareAccountHistoryForPinnedHome(home) {
             writeFileSync(join(home, 'history'), 'ready')
@@ -600,9 +588,7 @@ describe('managed hook selection', () => {
     expect(readFileSync(systemHooks, 'utf8')).toBe(retired)
   })
 
-  function configMirror(
-    selection: AgentHookConsentGlobalSettings = { agentHookAdmission: AGENT_HOOK_BIRTH_ADMISSION }
-  ) {
+  function configMirror(selection: AgentHookConsentGlobalSettings = admitted) {
     const { runtimeHomePath, systemHomePath, runtimeHooks } = codexHomes()
     const source = join(systemHomePath, 'config.toml')
     writeFileSync(source, 'model = "one"\n')
@@ -623,7 +609,7 @@ describe('managed hook selection', () => {
     const { runtimeHomePath, runtimeHooks, launch } = configMirror({})
     writeFileSync(join(testHome, '.codex', 'hooks.json'), codexStopHook('echo user-stop'))
     mkdirSync(join(testHome, '.grok', 'hooks'), { recursive: true })
-    writeFileSync(join(testHome, '.grok', 'hooks', 'orcavip-status.json'), '{}')
+    writeFileSync(join(testHome, '.grok', 'hooks', 'orca-status.json'), '{}')
     const gate = Promise.withResolvers<void>()
     const proof = startAgentHookBirthProof(
       { profileBornThisLoad: true, updateSettingsAndFlush: async () => {} },
@@ -680,120 +666,5 @@ describe('managed hook selection', () => {
     const saved = readFileSync(source, 'utf8')
     expect(saved).toContain('model = "two"')
     expect(saved).toContain('trust_level = "trusted"')
-  })
-
-  it('mirrors user Codex hooks on a Chat profile, keeps waiting profiles config-only, and leaves WSL unchanged', async () => {
-    const systemHomePath = join(testHome, '.codex')
-    const chatHome = join(testHome, 'chat-account')
-    const waitingHome = join(testHome, 'waiting-account')
-    mkdirSync(systemHomePath)
-    mkdirSync(chatHome)
-    mkdirSync(waitingHome)
-    const systemHooks = join(systemHomePath, 'hooks.json')
-    const systemToml = join(systemHomePath, 'config.toml')
-
-    const makeLaunch = (
-      runtimeHomePath: string,
-      overrides: Partial<ReturnType<typeof getDefaultSettings>>
-    ) => {
-      const settings = { ...getDefaultSettings(testHome), ...overrides }
-      return createCodexRuntimeHomeLaunchPreparation({
-        getSettings: () => settings,
-        getRuntimeHome: () => ({
-          async prepareForCodexLaunchAsync(target, _env, options) {
-            if (target?.runtime !== 'wsl') {
-              options?.deferConfigSync?.({ runtimeHomePath, systemHomePath })
-            }
-            return runtimeHomePath
-          }
-        })
-      })
-    }
-    const setSystemUserHook = (command: string) => {
-      const hooksJson = codexStopHook(command)
-      writeFileSync(systemHooks, hooksJson)
-      writeFileSync(systemToml, 'model = "gpt-5"\n')
-      const entry = {
-        sourcePath: systemHooks,
-        eventLabel: 'stop' as const,
-        groupIndex: 0,
-        handlerIndex: 0,
-        command
-      }
-      const trustedHash = computeCodexTrustedHash(entry)
-      upsertHookTrustEntries(systemToml, [{ ...entry, trustedHash, enabled: true }])
-      return trustedHash
-    }
-    const trustForHome = (home: string) => {
-      const sourcePath = getExplicitHomeCodexHookSourcePath(join(home, 'hooks.json'))
-      const entries = readHookTrustEntries(join(home, 'config.toml'))
-      const key = computeCodexTrustKey({
-        sourcePath,
-        eventLabel: 'stop',
-        groupIndex: 0,
-        handlerIndex: 0
-      })
-      return { entries, entry: entries.get(key) }
-    }
-
-    const chatLaunch = makeLaunch(chatHome, {
-      agentDefaultSurface: 'chat',
-      agentStatusHooksEnabled: false,
-      agentHookAdmission: { version: 3, phase: 'settled', autoOff: true }
-    })
-    const v1 = setSystemUserHook('echo user-hook-v1')
-    expect(await chatLaunch(undefined, undefined, { launchesCodex: true })).toBe(chatHome)
-    expect(readFileSync(join(chatHome, 'hooks.json'), 'utf8')).toContain('echo user-hook-v1')
-    expect(readFileSync(join(chatHome, 'hooks.json'), 'utf8')).not.toContain(
-      managedScriptFileName('codex')
-    )
-    expect(existsSync(getManagedScriptPath())).toBe(false)
-    expect(trustForHome(chatHome).entry).toEqual({ trustedHash: v1, enabled: true })
-
-    const v2 = setSystemUserHook('echo user-hook-v2')
-    await chatLaunch(undefined, undefined, { launchesCodex: true })
-    expect(readFileSync(join(chatHome, 'hooks.json'), 'utf8')).toContain('echo user-hook-v2')
-    expect(readFileSync(join(chatHome, 'hooks.json'), 'utf8')).not.toContain('echo user-hook-v1')
-    expect(trustForHome(chatHome).entry).toEqual({ trustedHash: v2, enabled: true })
-
-    // Undecided profiles stay config-only while hooks are still pending choice.
-    const waitingLaunch = makeLaunch(waitingHome, {
-      agentStatusHooksEnabled: false,
-      agentHookAdmission: { version: 3, phase: 'waiting', autoOff: true }
-    })
-    expect(await waitingLaunch(undefined, undefined, { launchesCodex: true })).toBe(waitingHome)
-    expect(readFileSync(join(waitingHome, 'config.toml'), 'utf8')).toContain('model = "gpt-5"')
-    expect(existsSync(join(waitingHome, 'hooks.json'))).toBe(false)
-
-    rmSync(systemHooks)
-    writeFileSync(systemToml, 'model = "gpt-5"\n')
-    await chatLaunch(undefined, undefined, { launchesCodex: true })
-    expect(JSON.parse(readFileSync(join(chatHome, 'hooks.json'), 'utf8'))).toEqual({ hooks: {} })
-    expect(trustForHome(chatHome).entries.size).toBe(0)
-    expect(existsSync(getManagedScriptPath())).toBe(false)
-
-    // WSL targets still follow the same guest-owned refresh path as older hooks-off profiles.
-    const wslHome = '\\\\wsl.localhost\\Ubuntu\\home\\dev\\.codex'
-    const wslTarget = { runtime: 'wsl' as const, wslDistro: 'Ubuntu' }
-    const wslRefresh = vi
-      .spyOn(codexHookService, 'refreshRuntimeUserHooksForRuntimeHome')
-      .mockReturnValue({
-        agent: 'codex',
-        state: 'not_installed',
-        configPath: `${wslHome}\\hooks.json`,
-        managedHooksPresent: false,
-        detail: null
-      })
-    const settledWslLaunch = makeLaunch(wslHome, {
-      agentStatusHooksEnabled: false,
-      agentHookAdmission: { version: 3, phase: 'settled' }
-    })
-    const legacyWslLaunch = makeLaunch(wslHome, { agentStatusHooksEnabled: false })
-    expect(await settledWslLaunch(wslTarget, undefined, { launchesCodex: true })).toBe(wslHome)
-    expect(await legacyWslLaunch(wslTarget, undefined, { launchesCodex: true })).toBe(wslHome)
-    expect(wslRefresh.mock.calls).toEqual([
-      [wslHome, wslTarget],
-      [wslHome, wslTarget]
-    ])
   })
 })

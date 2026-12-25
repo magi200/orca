@@ -5,7 +5,6 @@ import {
   toWorktreeRemovalTarget,
   type WorktreeRemovalTarget
 } from '../../../../../../shared/worktree/removal/removal'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import type { RemoveWorktreeOptions } from '@/store/slices/worktrees/teardown/worktree-removal-options'
 import type { RendererRemoveWorktreeResult } from '@/store/slices/worktrees/teardown/renderer-remove-worktree-result'
 import { showWorkspaceListChangedToast } from '../../worktree-list/listing/stale-workspace-list-toast'
@@ -23,6 +22,7 @@ export function runDialogForceDelete(args: {
   closeModal: () => void
   onDeleted: ((deleted: WorktreeRemovalTarget[]) => void) | null | undefined
   confirmedDiscards: ConfirmedUnsavedDiscards
+  confirmedOtherApp?: boolean
 }): void {
   const { worktreeId, currentWorktrees, removeWorktree, closeModal, onDeleted } = args
   // Use the confirmed row’s host so same-path checkouts on other hosts cannot be force-deleted.
@@ -36,7 +36,8 @@ export function runDialogForceDelete(args: {
   // Explicit Force Delete may waive PTY-stop proof, unlike ordinary confirmed deletion.
   const deletePromise = removeWorktree(toWorktreeRemovalTarget(forceTarget), true, {
     allowUnverifiedPtyStop: true,
-    confirmedDiscards: args.confirmedDiscards
+    confirmedDiscards: args.confirmedDiscards,
+    ...(args.confirmedOtherApp ? { confirmedOtherApp: true } : {})
   })
   leaveActiveWorktreeBeingDeleted([forceTarget])
   closeModal()
@@ -66,7 +67,7 @@ export function runDialogForceDelete(args: {
           'Failed to delete workspace'
         ),
         {
-          description: errorMessage(err)
+          description: err instanceof Error ? err.message : String(err)
         }
       )
     })

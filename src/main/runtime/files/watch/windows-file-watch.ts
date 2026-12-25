@@ -5,7 +5,6 @@ import { WatcherProcessFailure } from '../../../ipc/filesystem/watcher-process/p
 import { watchBatchFlushDelayMs } from '../../../../shared/file-watch/filesystem-watch-batch-window'
 import { watchedDirectoryDeletionCheck } from '../../../../shared/file-watch/windows-deleted-directory-watch'
 import { WATCHER_IGNORE_DIRS } from '../../../../shared/file-watch/watcher-ignore-dirs'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 const ignoredWatchDirectories = new Set(WATCHER_IGNORE_DIRS)
 
@@ -122,7 +121,7 @@ export function watchWindowsRuntimeFileExplorer(
     } catch (error) {
       // Late close still owns directory handles; expose completion before permitting root reuse.
       throw new WatcherProcessFailure(
-        errorMessage(error),
+        error instanceof Error ? error.message : String(error),
         'supervisor',
         'process_unavailable',
         physicalClose.exitedPromise

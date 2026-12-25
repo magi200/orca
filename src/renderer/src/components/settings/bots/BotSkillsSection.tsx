@@ -10,7 +10,7 @@ import {
   CommandList
 } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { BotConnectorRowFrame } from '@/components/bots/connectors/BotConnectorRow'
+import { BotConnectorRowFrame } from '@/components/bots/BotConnectorRow'
 import { searchRepos } from '@/lib/workspace/catalog/repo-search'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { translate } from '@/i18n/i18n'
@@ -99,7 +99,7 @@ function ProjectRow(props: {
                   'On another host. {{bot}} can only load skills from projects on its own host.',
                   { bot: bot.name }
                 )
-              : t('settings.bots.skills.missing', 'This project is no longer in OrcaVIP.')
+              : t('settings.bots.skills.missing', 'This project is no longer in Orca.')
         }
         trailing={
           <>

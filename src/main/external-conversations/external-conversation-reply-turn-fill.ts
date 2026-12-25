@@ -44,7 +44,7 @@ export async function fillRecoveredTurn(
   )
   const stamps = connectorReplyTurnStamps(snapshot, opener, turn.itemId)
   if (!outcome) {
-    // Running or unverifiable: its requests stay unfilled and watched. Cut by a restart or
+    // Running or unverifiable: its requests stay unfilled and watched (O3). Cut by a restart or
     // an exit: owed to a continuation until this start's continuations settled.
     const verdict = turnVerdictOf(turn)
     return {
@@ -54,14 +54,14 @@ export async function fillRecoveredTurn(
   }
   if (stamps.length > 0) {
     const reply = turnReplyOf(snapshot.items, turn.itemId, deps.isBot(sessionId))
-    const mayYield = record?.steered === true || !reply.prose.trim()
-    const supersededEmpty = mayYield
+    const emptyCandidate = !reply.prose.trim()
+    const supersededEmpty = emptyCandidate
       ? supersededEmptyConversations(snapshot, turn.itemId, opener?.itemId)
       : undefined
-    const nonLiveMessageIds = mayYield
+    const nonLiveMessageIds = emptyCandidate
       ? nonLiveSubmissionMessageIds(snapshot.submissions)
       : undefined
-    const startedMessageIds = mayYield ? startedSubmissionMessageIds(snapshot) : undefined
+    const startedMessageIds = emptyCandidate ? startedSubmissionMessageIds(snapshot) : undefined
     await deps.fillTurn({
       sessionId,
       turnItemId: turn.itemId,

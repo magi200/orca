@@ -20,6 +20,8 @@ export type PtyStartupIngressIntent = {
   deadlineMs: number
 }
 
+export const PTY_STARTUP_INGRESS_VERSION = 2
+
 export function parsePtyStartupIngressIntent(value: unknown): PtyStartupIngressIntent | undefined {
   if (!value || typeof value !== 'object') {
     return undefined

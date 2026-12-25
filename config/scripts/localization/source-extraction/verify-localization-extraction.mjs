@@ -5,7 +5,10 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
 import { collectSourceFiles } from '../catalog-validation/verify-localization-catalog.mjs'
-import { collectSearchKeywordReferences } from '../catalog-validation/verify-localization-catalog-search-keywords.mjs'
+import {
+  collectSearchKeywordDiagnostics,
+  reportSearchKeywordTranslatorAliases
+} from '../catalog-validation/verify-localization-catalog-search-keywords.mjs'
 
 const EN_CATALOG_PATH = path.join('src', 'renderer', 'src', 'i18n', 'locales', 'en.json')
 const PLACEHOLDER_RE = /\{\{[^}]+\}\}/g
@@ -63,17 +66,17 @@ function collapseCountOnlyKeys(extracted, english) {
   return extracted
 }
 
-export function compareExtraction(extractedCatalog, englishCatalog, searchKeywords = []) {
+export function compareExtraction(extractedCatalog, englishCatalog, keywordSpecs = []) {
   const english = flattenCatalog(englishCatalog)
   const extracted = collapseCountOnlyKeys(flattenCatalog(extractedCatalog), english)
-  for (const { key, fallback } of searchKeywords) {
-    if (typeof fallback === 'string') {
-      const existing = extracted.get(key)
-      if (existing === undefined || existing === '' || existing === english.get(key)) {
-        extracted.set(key, fallback)
+  for (const spec of keywordSpecs) {
+    if (typeof spec.fallback === 'string') {
+      const existing = extracted.get(spec.key)
+      if (existing === undefined || existing === '' || existing === english.get(spec.key)) {
+        extracted.set(spec.key, spec.fallback)
       }
-    } else if (!extracted.has(key)) {
-      extracted.set(key, '')
+    } else if (!extracted.has(spec.key)) {
+      extracted.set(spec.key, '')
     }
   }
   const dynamicDefaults = [...extracted.entries()]
@@ -126,7 +129,8 @@ async function collectSourceKeyEvidence(root) {
   const evidence = {
     literals: new Set(),
     dynamicPrefixes: new Set(),
-    searchKeywords: []
+    translatorAliases: [],
+    keywordSpecs: []
   }
   const files = await collectSourceFiles(root, path.join(root, KEY_LITERAL_SCAN_ROOT))
   let index = 0
@@ -136,7 +140,9 @@ async function collectSourceKeyEvidence(root) {
         const file = files[index++]
         const sourceText = await fs.readFile(file, 'utf8')
         collectKeyLiterals(sourceText, evidence)
-        evidence.searchKeywords.push(...collectSearchKeywordReferences(file, sourceText, root))
+        const diagnostics = collectSearchKeywordDiagnostics(file, sourceText, root)
+        evidence.translatorAliases.push(...diagnostics.translatorAliases)
+        evidence.keywordSpecs.push(...diagnostics.keywordSpecs)
       }
     })
   )
@@ -226,7 +232,7 @@ export async function main(root = process.cwd()) {
       fs.readFile(path.join(root, EN_CATALOG_PATH), 'utf8').then(JSON.parse),
       collectSourceKeyEvidence(root)
     ])
-    const result = compareExtraction(extractedCatalog, englishCatalog, keyEvidence.searchKeywords)
+    const result = compareExtraction(extractedCatalog, englishCatalog, keyEvidence.keywordSpecs)
     const unreferenced = findUnreferencedKeys(result.orphans, result.extracted, keyEvidence)
 
     console.log(
@@ -234,6 +240,9 @@ export async function main(root = process.cwd()) {
     )
 
     let failed = false
+    if (reportSearchKeywordTranslatorAliases(keyEvidence.translatorAliases)) {
+      failed = true
+    }
     if (result.missingFromEnglish.length > 0 || result.placeholderMismatches.length > 0) {
       printKeys('Extracted keys missing from en.json', result.missingFromEnglish)
       printKeys('Extracted defaults with incompatible placeholders', result.placeholderMismatches)

@@ -23,7 +23,7 @@ type RawSchemeAuthority = {
   hasPathOrQuery: boolean
 }
 
-const DEFAULT_PORT = '6868'
+const DEFAULT_PORT = '6768'
 
 export function displayHostEndpoint(endpoint: string): string {
   try {

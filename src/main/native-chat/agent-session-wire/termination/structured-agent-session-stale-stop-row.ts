@@ -9,7 +9,7 @@ import type {
 import type { AgentSessionDeathEvidence } from '../../../../shared/agent-session/lifecycle/leases/agent-session-death-evidence'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { AgentSessionReplacedRuntime } from '../../../runtime/agent-session/ownership/agent-session-replaced-runtime'
-import { hostDiskFullStopRowBody, orcaStopRowBody } from './structured-agent-session-orca-stop-row'
+import { orcaStopRowBody } from './structured-agent-session-orca-stop-row'
 
 export type StaleCut = { by: 'death' } | { by: 'replaced'; fence: number } | null
 
@@ -33,7 +33,7 @@ export function staleStopRow(
 } | null {
   const cuts = items.map(cutBy)
   const evidence = input.deathEvidence
-  // Death diagnostics stay in logs; show only provider stop and associated OrcaVIP shutdown cause.
+  // Death diagnostics stay in logs; show only provider stop and associated Orca shutdown cause.
   if (evidence && cuts.some((cut) => cut?.by === 'death')) {
     return {
       kind: 'item',
@@ -41,10 +41,7 @@ export function staleStopRow(
         provider: 'orca',
         clientMessageId: `${STALE_SESSION_ROW_PREFIX}${input.sessionId}:death-${evidence.ownerFence ?? 'unowned'}-${evidence.observedAt}`
       },
-      body:
-        evidence.hostDiskFull === true
-          ? hostDiskFullStopRowBody(input.failureTextContext)
-          : orcaStopRowBody(input.failureTextContext, evidence.runtimeEnd)
+      body: orcaStopRowBody(input.failureTextContext, evidence.runtimeEnd)
     }
   }
   const fences = cuts.flatMap((cut) => (cut?.by === 'replaced' ? [cut.fence] : []))

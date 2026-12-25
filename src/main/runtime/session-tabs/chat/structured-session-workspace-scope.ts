@@ -1,11 +1,8 @@
 import { structuredAgentCreateSupportAt } from '../../agent-session/launch/structured-agent-create-support-at'
 import type { RuntimeAutomationTarget } from '../../integrations/automations/runtime-automation-target'
 import { prepareStructuredWorkspaceAuthority } from './structured-workspace-authority'
-import type {
-  AgentSessionExecutionLocation,
-  AgentSessionRecord
-} from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { OrcaRuntimeWithGetWorktreePs } from '../../workspaces/process-listing/workspace-process-listing'
+import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import { OrcaRuntimeWithStructuredSessionAccountHome } from './structured-session-account-home'
 import {
   isNativeLocalLocation,
   LOCAL_EXECUTION_HOST_ID,
@@ -40,7 +37,7 @@ function workspaceIdOfSelector(selector: string): string {
   return selector.startsWith('id:') ? selector.slice('id:'.length) : selector
 }
 
-export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithGetWorktreePs {
+export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithStructuredSessionAccountHome {
   protected abstract resolveFolderWorkspaceSelector(
     ...args: Parameters<
       OrcaRuntimeWithTransitionGraphReloadToTerminalState['resolveFolderWorkspaceSelector']
@@ -90,13 +87,6 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithGet
     return (await this.openAgentSessionRecordStore()).listWorkspaceSessions(location)
   }
 
-  /** Every chat record this computer keeps, closed chats included; none before the first chat. */
-  async listSavedStructuredSessions(): Promise<AgentSessionRecord[]> {
-    return this.hasPersistedStructuredAgentSessionStore()
-      ? (await this.openAgentSessionRecordStore()).listRecords()
-      : []
-  }
-
   assertAgentSessionStoreWritable(): Promise<void> {
     return assertPersistedAgentSessionStoreWritable(
       () => this.hasPersistedStructuredAgentSessionStore(),
@@ -136,7 +126,7 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithGet
           this.buildResolvedWorktreeFromId(toWorkspaceId)
         return worktree
           ? this.structuredAgentSessionLocationForTarget(
-              this.runtimeFileTargets.forWorktree(worktree)
+              this.runtimeFileTargetForWorktree(worktree)
             )
           : null
       }
@@ -146,7 +136,7 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithGet
   protected async resolveStructuredAgentSessionLocation(
     worktreeSelector: string
   ): Promise<AgentSessionExecutionLocation> {
-    let target: Awaited<ReturnType<RuntimeWorkspaceFileTargets['resolveFileTarget']>>
+    let target: Awaited<ReturnType<RuntimeWorkspaceFileTargets['resolveRuntimeFileTarget']>>
     try {
       target = await this.resolveRuntimeFileTarget(worktreeSelector)
     } catch (error) {
@@ -199,7 +189,7 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithGet
   }
 
   protected structuredAgentSessionLocationForTarget(
-    target: Awaited<ReturnType<RuntimeWorkspaceFileTargets['resolveFileTarget']>>
+    target: Awaited<ReturnType<RuntimeWorkspaceFileTargets['resolveRuntimeFileTarget']>>
   ) {
     const routing = resolveWorktreeHostRouting(this.store?.getRepos() ?? [], target.worktree)
     if (routing.kind === 'ambiguous') {
@@ -207,7 +197,7 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithGet
     }
     const folderScope = parseWorkspaceKey(target.worktree.id)
     // The floating workspace is a plain directory with no repo git options, which is exactly what
-    // `folder` denotes here — it describes how OrcaVIP manages the place, not whether git is in it.
+    // `folder` denotes here — it describes how Orca manages the place, not whether git is in it.
     const folderWorkspace =
       folderScope?.type === 'folder' || isFloatingWorkspaceId(target.worktree.id)
     return this.structuredAgentSessionLocationOf({
@@ -309,7 +299,7 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithGet
       worktreeId = selector
     }
     const worktree = worktreeId ? this.buildResolvedWorktreeFromId(worktreeId) : null
-    return worktree ? this.runtimeFileTargets.forWorktree(worktree) : null
+    return worktree ? this.runtimeFileTargetForWorktree(worktree) : null
   }
 
   /** The folder a model catalog read may inspect for project settings; null when the selected

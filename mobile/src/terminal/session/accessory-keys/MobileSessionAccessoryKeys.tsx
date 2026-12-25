@@ -36,20 +36,11 @@ import {
   type KeyRowTouch
 } from './use-terminal-key-row-touch'
 import { sendAgentSmartKey } from './send-agent-smart-key'
-import {
-  MobileSessionRowCustomKeys,
-  type MobileSessionRowCustomKeysController
-} from './MobileSessionRowCustomKeys'
+import { MobileSessionRowCustomKeys } from './MobileSessionRowCustomKeys'
 import { useKeyboardButtonPresses } from './use-keyboard-button-presses'
 import { useKeyboardHoldRelease } from './use-keyboard-hold-release'
-import {
-  MobileTerminalPhoneDockKeys,
-  type MobileTerminalPhoneDockKeysController
-} from './MobileTerminalPhoneDockKeys'
-import {
-  MobileTerminalToolbar,
-  type MobileTerminalToolbarController
-} from './MobileTerminalToolbar'
+import { MobileTerminalPhoneDockKeys } from './MobileTerminalPhoneDockKeys'
+import { MobileTerminalToolbar } from './MobileTerminalToolbar'
 
 type PreparedPress = ReturnType<MobileSessionController['prepareAccessoryPress']>
 
@@ -68,24 +59,6 @@ const SENT_AT_KEYDOWN: PreparedPress = { tap: async () => false, hold: () => {} 
  */
 export type TerminalAccessoryKeysVariant = 'row' | 'phoneBar' | 'sheet'
 
-export type MobileSessionAccessoryKeysController = Pick<
-  MobileSessionController,
-  | 'canPaste'
-  | 'canSend'
-  | 'stopAccessoryRepeat'
-  | 'cancelAccessoryRepeat'
-  | 'prepareAccessoryPress'
-  | 'handlePaste'
-  | 'dockKeys'
-  | 'activeSessionTab'
-  | 'terminals'
-  | 'smartRailEnabled'
-  | 'activeHandleRef'
-> &
-  MobileTerminalPhoneDockKeysController &
-  MobileTerminalToolbarController &
-  MobileSessionRowCustomKeysController
-
 export function MobileSessionAccessoryKeys({
   controller,
   variant,
@@ -94,7 +67,7 @@ export function MobileSessionAccessoryKeys({
   onCollapseDock,
   toolbar
 }: {
-  controller: MobileSessionAccessoryKeysController
+  controller: MobileSessionController
   variant: TerminalAccessoryKeysVariant
   onMoreKeys?: () => void
   /** The phone bar's open keys under it, and their height; null while closed. */

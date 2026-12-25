@@ -1,4 +1,5 @@
 import { discardPreHandlerPtyState } from '../../pty-transport/delivery/pty-pre-handler-buffer'
+import '../../pty-transport/delivery/pty-dispatcher'
 import { unregisterPtyDataHandlers } from '../../pty-transport/shutdown/pty-shutdown-data-suspension'
 import { disposeParkedTerminalWatchersForPtyIds } from '../../parking/output-watchers/terminal-parked-watcher-registry'
 

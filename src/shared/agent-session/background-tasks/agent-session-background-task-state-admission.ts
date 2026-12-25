@@ -14,13 +14,8 @@ export function admitAgentSessionBackgroundTaskState(
   }
   // Command availability is credit, not roster state: only the desktop credit latch decodes it,
   // from the frame itself, so it is never kept or compared here (and phones never carry it).
-  const { children: raw, finishedRuns: rawRuns, commandDetailsAvailable: _credit, ...rest } = next
+  const { children: raw, commandDetailsAvailable: _credit, ...rest } = next
   const children = decodeAgentChildWorkViews(raw)
-  const finishedRuns = decodeAgentChildWorkViews(rawRuns)
-  const decoded = {
-    ...rest,
-    ...(children ? { children } : {}),
-    ...(finishedRuns ? { finishedRuns } : {})
-  }
+  const decoded = { ...rest, ...(children ? { children } : {}) }
   return previous && backgroundTaskStatesEqual(decoded, previous) ? previous : decoded
 }

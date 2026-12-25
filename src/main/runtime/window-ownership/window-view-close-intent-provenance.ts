@@ -8,7 +8,6 @@ import type {
   WorkspaceSessionPatch,
   WorkspaceSessionState
 } from '../../../shared/workspace-session/workspace-session-state-types'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export type CloseIntentField =
   | 'clientHostedBrowserCloseIntentsByEnvironment'
@@ -42,11 +41,10 @@ export function isCloseIntentField(field: string): field is CloseIntentField {
 }
 
 export function closeIntentIdentityKey(field: CloseIntentField, intent: CloseIntentLike): string {
-  if (
-    field === 'clientHostedBrowserCloseIntentsByEnvironment' &&
-    typeof intent.browserPageId === 'string'
-  ) {
-    return intent.browserPageId
+  if (field === 'clientHostedBrowserCloseIntentsByEnvironment') {
+    if (typeof intent.browserPageId === 'string') {
+      return intent.browserPageId
+    }
   }
   if (
     Array.isArray(intent.hostTabIds) &&
@@ -70,6 +68,10 @@ function provenanceKey(field: CloseIntentField, envId: string, intentKey: string
   return `${field}\0${envId}\0${intentKey}`
 }
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function isCloseIntentLikeArray(value: unknown): value is readonly CloseIntentLike[] {
   return (
     Array.isArray(value) &&
@@ -79,7 +81,7 @@ function isCloseIntentLikeArray(value: unknown): value is readonly CloseIntentLi
 
 /**
  * Tracks which window recorded or hydrated each in-session close intent so a window that just
- * received a workspace cannot drop a pending close intent it never observed.
+ * received a workspace cannot drop a pending close intent it never observed (H3).
  */
 export class CloseIntentProvenanceTracker {
   private readonly records = new Map<string, ProvenanceRecord>()
@@ -189,7 +191,7 @@ export class CloseIntentProvenanceTracker {
     }
   }
 
-  /** Reject stale re-adds of a cleared close intent from a window that did not clear it. */
+  /** Reject stale re-adds of a cleared close intent from a window that did not clear it (K1). */
   isStaleClearedIntent(
     field: CloseIntentField,
     envId: string,
@@ -211,7 +213,7 @@ export class CloseIntentProvenanceTracker {
     return true
   }
 
-  /** Keep provenance up to date even on main's single-window bypass so a boot-time move keeps intents. */
+  /** Keep provenance up to date even on main's single-window bypass so a boot-time move keeps intents (H3). */
   syncSingleWindowMainSave(
     stored: WorkspaceSessionState,
     incoming: Pick<WorkspaceSessionPatch, CloseIntentField>,

@@ -1,6 +1,8 @@
 import { splitMarkdownDocLinkText } from '../../markdown/documents/markdown-doc-links'
-import type { MarkdownTocItem } from '../../markdown/navigation/markdown-table-of-contents'
-import { foldWhitespace } from '../../../../../../shared/text/whitespace-folding'
+import {
+  normalizeMarkdownTocTitle,
+  type MarkdownTocItem
+} from '../../markdown/navigation/markdown-table-of-contents'
 
 // Match all TOC levels, including h4/h5, so every listed heading can resolve.
 const RICH_MARKDOWN_TOC_HEADING_SELECTOR = 'h1, h2, h3, h4, h5'
@@ -20,7 +22,7 @@ function headingText(node: Node): string {
 }
 
 function matchingTitle(value: string): string {
-  return foldWhitespace(
+  return normalizeMarkdownTocTitle(
     splitMarkdownDocLinkText(value)
       .map((part) => (part.type === 'text' ? part.value : part.label))
       .join('')

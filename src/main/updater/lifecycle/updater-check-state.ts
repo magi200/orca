@@ -7,7 +7,12 @@ import type { UpdateCheckVariant } from './updater-types'
 import { UpdaterStatus } from './updater-status'
 import { prepareElectronUpdaterProxySession } from './electron-updater-proxy-session'
 import type { UpdaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
-import { AUTO_UPDATE_CHECK_INTERVAL_MS, AUTO_UPDATE_RETRY_INTERVAL_MS } from './updater-state'
+import {
+  AUTO_UPDATE_CHECK_INTERVAL_MS,
+  AUTO_UPDATE_RETRY_INTERVAL_MS,
+  UPDATE_CHECK_SILENT_SETTLE_DELAY_MS,
+  UPDATE_CHECK_STALL_TIMEOUT_MS
+} from './updater-state'
 
 export abstract class UpdaterCheckState extends UpdaterStatus {
   protected getOptionsForUpdateCheckVariant(variant: UpdateCheckVariant): UpdateCheckOptions {
@@ -54,54 +59,142 @@ export abstract class UpdaterCheckState extends UpdaterStatus {
     this.backgroundCheckLaunchPending = false
   }
 
-  protected beginUpdateCheckAttempt(): number {
-    const attemptId = this.checkAttempts.begin()
-    // Timestamp attempts to correlate recurring retry-cadence warnings (#7576).
-    writeMainThreadDiagnosticMarker('updater-check-attempt')
-    return attemptId
+  protected clearUpdateCheckStallTimer(): void {
+    if (!this.updateCheckStallTimer) {
+      return
+    }
+    clearTimeout(this.updateCheckStallTimer)
+    this.updateCheckStallTimer = null
+  }
+
+  protected clearUpdateCheckSilentSettleTimer(): void {
+    if (!this.updateCheckSilentSettleTimer) {
+      return
+    }
+    clearTimeout(this.updateCheckSilentSettleTimer)
+    this.updateCheckSilentSettleTimer = null
+  }
+
+  protected clearUpdateCheckTimers(): void {
+    this.clearUpdateCheckStallTimer()
+    this.clearUpdateCheckSilentSettleTimer()
+  }
+
+  protected finishActiveUpdateCheckAttempt(): void {
+    this.activeUpdateCheckAttemptId = null
+    this.activeUpdateCheckLaunchAttemptId = null
+    this.activeUpdateCheckEventAttemptId = null
+    this.clearUpdateCheckTimers()
+  }
+
+  protected getActiveUpdateCheckEventAttemptId(): number | null {
+    const attemptId = this.activeUpdateCheckAttemptId
+    return this.activeUpdateCheckEventAttemptId === attemptId ? attemptId : null
+  }
+
+  protected isActiveUpdateCheckAttempt(attemptId: number): boolean {
+    return this.activeUpdateCheckAttemptId === attemptId
+  }
+
+  protected markUpdateCheckEventAttempt(): boolean {
+    if (this.activeUpdateCheckAttemptId === null) {
+      return false
+    }
+    if (this.activeUpdateCheckLaunchAttemptId !== this.activeUpdateCheckAttemptId) {
+      return false
+    }
+    this.activeUpdateCheckEventAttemptId = this.activeUpdateCheckAttemptId
+    return true
   }
 
   protected async launchUpdateCheck(attemptId: number): Promise<unknown> {
-    if (!this.checkAttempts.isActive(attemptId)) {
+    if (!this.isActiveUpdateCheckAttempt(attemptId)) {
       return
     }
     prepareElectronUpdaterProxySession()
-    this.checkAttempts.markLaunched(attemptId)
+    this.activeUpdateCheckLaunchAttemptId = attemptId
     return this.getAutoUpdater().checkForUpdates()
   }
 
-  protected handleStalledUpdateCheck(): void {
-    const wasUserInitiated = this.getSettledCheckUserInitiated()
-    if (this.currentStatus.state === 'checking') {
-      this.checkAttempts.finish()
-      this.backgroundCheckLaunchPending = false
-      this.backgroundCheckPromotedToUserInitiated = false
-      this.userInitiatedCheck = false
-      void this.sendCheckFailureStatus(
-        'Update check timed out. Try again in a few minutes.',
-        wasUserInitiated,
-        'promise'
-      )
+  protected markUpdateAvailableEventPending(attemptId: number | null): void {
+    this.updateAvailableEventPendingAttemptId = attemptId
+  }
+
+  protected clearUpdateAvailableEventPending(attemptId: number | null): void {
+    if (this.updateAvailableEventPendingAttemptId !== attemptId) {
       return
     }
-    if (this.backgroundCheckLaunchPending) {
-      this.checkAttempts.finish()
-      this.backgroundCheckLaunchPending = false
-      this.backgroundCheckPromotedToUserInitiated = false
-      this.userInitiatedCheck = false
-      this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+    this.updateAvailableEventPendingAttemptId = null
+  }
+
+  protected armUpdateCheckStallTimer(attemptId: number): void {
+    this.clearUpdateCheckStallTimer()
+    this.updateCheckStallTimer = setTimeout(() => {
+      this.updateCheckStallTimer = null
+      if (!this.isActiveUpdateCheckAttempt(attemptId)) {
+        return
+      }
+      const wasUserInitiated = this.getSettledCheckUserInitiated()
+      if (this.currentStatus.state === 'checking') {
+        this.finishActiveUpdateCheckAttempt()
+        this.backgroundCheckLaunchPending = false
+        this.backgroundCheckPromotedToUserInitiated = false
+        this.userInitiatedCheck = false
+        void this.sendCheckFailureStatus(
+          'Update check timed out. Try again in a few minutes.',
+          wasUserInitiated,
+          'promise'
+        )
+        return
+      }
+      if (this.backgroundCheckLaunchPending) {
+        this.finishActiveUpdateCheckAttempt()
+        this.backgroundCheckLaunchPending = false
+        this.backgroundCheckPromotedToUserInitiated = false
+        this.userInitiatedCheck = false
+        this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+      }
+    }, UPDATE_CHECK_STALL_TIMEOUT_MS)
+  }
+
+  protected beginUpdateCheckAttempt(): number {
+    this.finishActiveUpdateCheckAttempt()
+    this.updateAvailableEventPendingAttemptId = null
+    this.updateCheckAttemptSequence += 1
+    this.activeUpdateCheckAttemptId = this.updateCheckAttemptSequence
+    this.armUpdateCheckStallTimer(this.activeUpdateCheckAttemptId)
+    // Timestamp attempts to correlate recurring retry-cadence warnings (#7576).
+    writeMainThreadDiagnosticMarker('updater-check-attempt')
+    return this.activeUpdateCheckAttemptId
+  }
+
+  protected rearmActiveUpdateCheckStallTimer(): void {
+    if (this.activeUpdateCheckAttemptId === null) {
+      return
     }
+    this.armUpdateCheckStallTimer(this.activeUpdateCheckAttemptId)
   }
 
   protected getSettledCheckUserInitiated(): boolean | undefined {
     return this.userInitiatedCheck || this.backgroundCheckPromotedToUserInitiated || undefined
   }
 
+  protected isUpdateCheckResultState(state: UpdateStatus['state']): boolean {
+    return (
+      state === 'idle' ||
+      state === 'not-available' ||
+      state === 'available' ||
+      state === 'error' ||
+      state === 'downloading' ||
+      state === 'downloaded'
+    )
+  }
+
   protected consumeSilentCheckShortRetryReason(): boolean {
     if (this.publishingWindowLastGoodCheck !== null) {
       return true
     }
-    return this.prereleaseFallback.consumeResult() !== null
+    return this.consumeMissingManifestPrereleaseFallbackResult() !== null
   }
 
   protected completeSilentUpdateCheck(
@@ -125,22 +218,22 @@ export abstract class UpdaterCheckState extends UpdaterStatus {
   }
 
   protected settleSilentUpdateCheck(attemptId: number, userInitiated: boolean | undefined): void {
-    if (!this.checkAttempts.isActive(attemptId)) {
+    if (!this.isActiveUpdateCheckAttempt(attemptId)) {
       return
     }
-    if (this.checkAttempts.isAvailableEventPending(attemptId)) {
+    if (this.updateAvailableEventPendingAttemptId === attemptId) {
       return
     }
     if (this.currentStatus.state !== 'checking') {
       if (this.backgroundCheckLaunchPending) {
-        this.checkAttempts.finish()
+        this.finishActiveUpdateCheckAttempt()
         this.clearBackgroundCheckLaunchPending()
         this.backgroundCheckPromotedToUserInitiated = false
         this.userInitiatedCheck = false
         const shouldRetrySoon = this.completeSilentUpdateCheck(userInitiated)
-        if (this.nudgeCampaign.isAwaitingOutcome) {
+        if (this.awaitingNudgeCheckOutcome) {
           if (shouldRetrySoon) {
-            this.nudgeCampaign.deferUntilRetry()
+            this.deferPendingUpdateNudgeUntilRetry()
             return
           }
           this.sendSettledCheckStatus({ state: 'not-available', userInitiated })
@@ -148,7 +241,7 @@ export abstract class UpdaterCheckState extends UpdaterStatus {
       }
       return
     }
-    this.checkAttempts.finish()
+    this.finishActiveUpdateCheckAttempt()
     this.clearBackgroundCheckLaunchPending()
     this.backgroundCheckPromotedToUserInitiated = false
     this.userInitiatedCheck = false
@@ -157,13 +250,19 @@ export abstract class UpdaterCheckState extends UpdaterStatus {
   }
 
   protected handleSettledUpdateCheckPromise(attemptId: number): void {
-    this.checkAttempts.settleAfterGrace(attemptId, () =>
+    if (!this.isActiveUpdateCheckAttempt(attemptId)) {
+      return
+    }
+    this.clearUpdateCheckSilentSettleTimer()
+    // Promise resolution may precede the terminal event; allow a grace period before unsticking silent checks.
+    this.updateCheckSilentSettleTimer = setTimeout(() => {
+      this.updateCheckSilentSettleTimer = null
       this.settleSilentUpdateCheck(attemptId, this.getSettledCheckUserInitiated())
-    )
+    }, UPDATE_CHECK_SILENT_SETTLE_DELAY_MS)
   }
 
   protected shouldHandleUpdaterErrorEvent(): boolean {
-    if (this.checkAttempts.activeEventId !== null) {
+    if (this.getActiveUpdateCheckEventAttemptId() !== null) {
       return true
     }
     // After check settlement, global errors belong only to active download/install flows.
@@ -219,6 +318,9 @@ export abstract class UpdaterCheckState extends UpdaterStatus {
     }
   }
 
+  protected abstract consumeMissingManifestPrereleaseFallbackResult(): {
+    userInitiated: boolean
+  } | null
   protected abstract recordCompletedUpdateCheck(): void
   protected abstract sendCheckFailureStatus(
     message: string,

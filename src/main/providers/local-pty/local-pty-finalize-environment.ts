@@ -20,12 +20,12 @@ import {
 } from '../../pty/history/terminal-history'
 import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 import { dropInheritedOrcaHistFile } from '../../pty/history/worktree-history-file-path'
+import { promoteAgentTeamsShimPath } from './local-pty-launch-context'
 import type { LocalPtyLaunchPlan } from './local-pty-launch-plan'
 import type { LocalPtyProviderOptions } from './local-pty-provider-types'
 import { getShellLaunchConfig } from './local-pty-shell-ready'
 import { finalizeWindowsLocalPtySpawnEnvironment } from './local-pty-windows-spawn-environment'
 import type { PtySpawnOptions } from '../pty/provider-contract'
-import { promoteAgentTeamsShimPath } from '../../pty/environment/agent-teams-shim-path'
 
 export function finalizeLocalPtySpawnEnvironment(args: {
   spawn: PtySpawnOptions
@@ -73,7 +73,7 @@ export function finalizeLocalPtySpawnEnvironment(args: {
     }
     logHistoryInjection(worktreeId, historyResult)
   } else {
-    // History-off bypasses injectHistoryEnv, so clear inherited OrcaVIP history explicitly (#11146).
+    // History-off bypasses injectHistoryEnv, so clear inherited Orca history explicitly (#11146).
     delete env.ORCA_HISTFILE
     // Exported fish_history must not select the launching workspace history when isolation is off.
     dropInheritedOrcaFishHistory(env)
@@ -91,7 +91,7 @@ export function finalizeLocalPtySpawnEnvironment(args: {
         command: codexStartupCommand,
         startupCommandDelivery: spawn.startupCommandDelivery
       })
-    // Only this shell launch config may choose OrcaVIP-owned features.
+    // Only this shell launch config may choose Orca-owned features.
     delete env.ORCA_SHELL_FEATURES
     delete env[POSIX_SHELL_STARTUP_COMMAND_ENV]
     const userShellArgs = !spawn.command && !spawn.launchAgent ? spawn.terminalShellArgs : undefined

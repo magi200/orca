@@ -51,16 +51,16 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
   abstract isPtyStopRequested(ptyId: string): boolean
   private restoredPanes: PaneStarter | null = null
 
-  /** Publishes the pane's start status: starting, clear, or failed with its reason. */
+  /** Publishes the pane's start status (layout-owner build): starting, clear, or failed with its reason. */
   protected abstract showRestoredPaneStart(
     paneKey: string,
     start: 'starting' | 'clear' | { failed: unknown }
   ): void
 
-  /** Drops a `starting` status no bind or failure replaced. */
+  /** Drops a `starting` status no bind or failure replaced (layout-owner build). */
   protected abstract endRestoredPaneStarting(paneKey: string): void
 
-  /** Whether the pane is held on `boundPtyId`. */
+  /** Whether the pane is held on `boundPtyId` (layout-owner build). */
   protected abstract isRestoredPaneHeld(paneKey: string, boundPtyId: string | undefined): boolean
   protected abstract isRestoredPaneExited(paneKey: string, boundPtyId: string | undefined): boolean
 
@@ -86,7 +86,7 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
     return this.paneStarter().startWith(pane, run, ptyIdOf)
   }
 
-  /** What a view attaching to the pane finds once its in-flight start settled. */
+  /** What a view attaching to the pane finds once its in-flight start settled (layout-owner build). */
   protected async settledPaneStart(
     pane: RestoredPane
   ): Promise<{ ptyId: string | null | undefined; consumed: boolean }> {
@@ -106,7 +106,6 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
   protected paneStarter(): PaneStarter {
     this.restoredPanes ??= new PaneStarter({
       boundPtyId: (target) => this.storedPaneBinding(target),
-      isRemoving: (pane) => this.isRemovingTabWorkspace(pane.worktreeId, pane.tabId),
       isLive: (ptyId) =>
         !this.isPtyStopRequested(ptyId) && this.ptysById.get(ptyId)?.connected === true,
       hasResumeRecord: (target) =>
@@ -170,7 +169,7 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
       this.mainHoldsSleptPane(worktreeId, paneKey)
     )
     const started = await Promise.allSettled(
-      panes.map((pane) => this.ensureRestoredPaneStarted({ ...pane, passive: true }))
+      panes.map((pane) => this.ensureRestoredPaneStarted(pane))
     )
     for (const result of started) {
       if (result.status === 'rejected') {
@@ -208,7 +207,7 @@ export abstract class OrcaRuntimeWithRestoredPaneStart extends OrcaRuntimeWithBu
     return this.storedPaneBinding(pane) === ptyId
   }
 
-  /** A paired desktop's Reopen of the panes main publishes held. */
+  /** Layout-owner build: a paired desktop's Reopen of the panes main publishes held. */
   reopenHeldTerminalPanes(panes: readonly RestoredPane[]): Promise<NewerDaemonReopenResult> {
     // Why the published layout: its status is the one the desktop's banner showed.
     const { snapshot, unsubscribe } = this.subscribeWorkspaceLayouts(() => {})

@@ -4,7 +4,8 @@ import {
   LINEAR_AGENT_SKILL_SETUP_TOAST_LIMIT,
   createLinearAgentSkillSetupActivationId,
   getExistingLinearAgentSkillSetupReminderState,
-  getLinearAgentSkillSetupReminderState
+  getLinearAgentSkillSetupReminderState,
+  resetLinearAgentSkillSetupReminderState
 } from './linear-agent-skill-setup-reminders'
 import { translate } from '@/i18n/i18n'
 
@@ -16,6 +17,10 @@ type UseLinearAgentSkillSetupReminderToastInput = {
   toastDescription: string
   toastTitle: string
   openSetupDialog: () => void
+}
+
+export function resetLinearAgentSkillSetupReminderToastState(): void {
+  resetLinearAgentSkillSetupReminderState()
 }
 
 export function snoozeLinearAgentSkillSetupReminderToast(localDismissStorageKey: string): void {

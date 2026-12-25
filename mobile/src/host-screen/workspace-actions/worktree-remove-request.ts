@@ -1,11 +1,12 @@
 import { worktreeRemovalReplyTimeoutMs } from '../../../../src/shared/worktree/removal/archive-hook-removal-gate'
 import { RECIPE_REMOVAL_REPLY_TIMEOUT_MS } from '../../../../src/shared/remote-runtime/ephemeral-vm-recipes/recipe-host-removal'
 import { parseWorkspaceKey } from '../../../../src/shared/workspace/identity/workspace-scope'
+import { maySuggestRemoval } from '../../../../src/shared/worktree/visibility/own-creation-record'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
-import type { keptCheckoutCertainty } from '../../../../src/shared/worktree/create-types'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { RpcResponse } from '../../transport/rpc/rpc-wire-types'
 import { folderWorkspaceRemove, worktreeRemove } from '../host-screen-operations'
+
+type RemovableRow = Pick<Worktree, 'worktreeId' | 'recipeEnvironment' | 'createdAt'>
 
 export type WorktreeRemoveHooks = {
   runHooks: boolean
@@ -20,14 +21,19 @@ type WorktreeRemoveRequest =
     }
   | {
       kind: 'worktree'
-      params: WorktreeRemoveHooks & { worktree: string; force: true; destroyHost?: true }
+      params: WorktreeRemoveHooks & {
+        worktree: string
+        force: true
+        destroyHost?: true
+        confirmedOtherApp?: true
+      }
       timeoutMs: number
     }
 
-/** The phone's delete: a folder row leaves OrcaVIP as desktop's Remove Workspace does (git cannot select it); a row
+/** The phone's delete: a folder row leaves Orca as desktop's Remove Workspace does (git cannot select it); a row
  *  the desktop tagged with its recipe environment also asks for that environment's destroy, which the delete sheet named. */
 function buildWorktreeRemoveRequest(
-  item: Pick<Worktree, 'worktreeId' | 'recipeEnvironment'>,
+  item: RemovableRow,
   hooks: WorktreeRemoveHooks
 ): WorktreeRemoveRequest {
   const scope = parseWorkspaceKey(item.worktreeId)
@@ -46,7 +52,9 @@ function buildWorktreeRemoveRequest(
       worktree: `id:${item.worktreeId}`,
       force: true,
       ...hooks,
-      ...(destroysEnvironment ? { destroyHost: true } : {})
+      ...(destroysEnvironment ? { destroyHost: true } : {}),
+      // The delete sheet named it as another app's.
+      ...(maySuggestRemoval(item) ? {} : { confirmedOtherApp: true })
     },
     // The host runs the archive hook, and here the recipe's destroy step, before it replies (#19334).
     timeoutMs: destroysEnvironment
@@ -55,37 +63,24 @@ function buildWorktreeRemoveRequest(
   }
 }
 
-export type WorktreeKeptCertainty = Exclude<ReturnType<typeof keptCheckoutCertainty>, 'none'>
-
-type WorktreeRemoveOutcome =
-  | { accepted: true }
-  /** `kept`: the host answered without an error but left the workspace in place. */
-  | {
-      accepted: false
-      kept?: WorktreeKeptCertainty
-      refusal?: { code: string; message: string }
-    }
-
 /** Sends the delete to the row's host; a refusal carries the host's code and message. */
 export async function requestWorktreeRemove(
   client: RpcClient,
-  item: Pick<Worktree, 'worktreeId' | 'recipeEnvironment'>,
+  item: RemovableRow,
   hooks: WorktreeRemoveHooks
-): Promise<WorktreeRemoveOutcome> {
+): Promise<{ accepted: true } | { accepted: false; refusal?: { code: string; message: string } }> {
   const request = buildWorktreeRemoveRequest(item, hooks)
   const options = { timeoutMs: request.timeoutMs }
-  if (request.kind === 'folder') {
-    const reply = await folderWorkspaceRemove.request(client, request.params, options)
-    return folderWorkspaceRemove.interpret(reply).accepted ? { accepted: true } : refused(reply)
+  const reply =
+    request.kind === 'folder'
+      ? await folderWorkspaceRemove.request(client, request.params, options)
+      : await worktreeRemove.request(client, request.params, options)
+  const accepted =
+    request.kind === 'folder'
+      ? folderWorkspaceRemove.interpret(reply).accepted
+      : worktreeRemove.interpret(reply).accepted
+  if (accepted) {
+    return { accepted: true }
   }
-  const reply = await worktreeRemove.request(client, request.params, options)
-  const read = worktreeRemove.interpret(reply)
-  if (!read.accepted) {
-    return refused(reply)
-  }
-  return read.value === 'none' ? { accepted: true } : { accepted: false, kept: read.value }
-}
-
-function refused(reply: RpcResponse): WorktreeRemoveOutcome {
   return reply.ok ? { accepted: false } : { accepted: false, refusal: reply.error }
 }

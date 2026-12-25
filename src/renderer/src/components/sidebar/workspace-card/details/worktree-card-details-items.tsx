@@ -171,20 +171,20 @@ export function WorktreeCardReferenceDetailsHover({
 }): React.JSX.Element {
   const { worktree, repo, affiliateListMode, titleRenaming, reportReferenceHoverOpen } = card
   const control = useWorktreeCardDetailsHoverControl()
-  const { detailsWanted, closeHover, handleHoverOpenChange } = control
+  const { hoverOpen, closeHover, handleHoverOpenChange } = control
   React.useEffect(() => {
     if (titleRenaming) {
       closeHover()
     }
   }, [titleRenaming, closeHover])
-  // Why: the card only reads linked-item details while one of its hovers is open or about to be.
+  // Why: the card only reads linked-item details while one of its hovers is open.
   React.useEffect(() => {
-    if (!detailsWanted) {
+    if (!hoverOpen) {
       return
     }
     reportReferenceHoverOpen(true)
     return () => reportReferenceHoverOpen(false)
-  }, [detailsWanted, reportReferenceHoverOpen])
+  }, [hoverOpen, reportReferenceHoverOpen])
   const onUnlinkReview = affiliateListMode
     ? undefined
     : linkedItems === 'reviews'

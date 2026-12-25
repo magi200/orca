@@ -32,7 +32,6 @@ import {
   type AiVaultScanProgress,
   type AiVaultScanProgressUpdate
 } from '../../../shared/ai-vault/scanning/ai-vault-scan-progress'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 function isUnknownSessionSearchMethod(error: unknown): boolean {
   if (!error || typeof error !== 'object' || !('code' in error)) {
@@ -41,14 +40,16 @@ function isUnknownSessionSearchMethod(error: unknown): boolean {
   return error.code === -32601 || error.code === 'method_not_found'
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 function isNonNegativeInt(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
 }
 
 function isValidSearchHit(value: unknown): boolean {
-  return (
-    isPlainRecord(value) && isPlainRecord(value.source) && typeof value.source.presence === 'string'
-  )
+  return isRecord(value) && isRecord(value.source) && typeof value.source.presence === 'string'
 }
 
 const UNAVAILABLE_REASONS = new Set([
@@ -63,7 +64,7 @@ export function parseAiVaultSearchIpcResponse(
   raw: unknown,
   includeDebug: boolean
 ): AiVaultSearchResponse {
-  if (!isPlainRecord(raw) || typeof raw.kind !== 'string') {
+  if (!isRecord(raw) || typeof raw.kind !== 'string') {
     throw new Error('Invalid session search response.')
   }
   if (raw.kind === 'unavailable') {
@@ -135,11 +136,7 @@ async function searchStatusViaIpc(
 ): Promise<AiVaultSearchStatus> {
   try {
     const raw: unknown = await ipcRenderer.invoke('aiVault:searchStatus', executionHostScope)
-    if (
-      !isPlainRecord(raw) ||
-      typeof raw.enabled !== 'boolean' ||
-      !Array.isArray(raw.degradedRoots)
-    ) {
+    if (!isRecord(raw) || typeof raw.enabled !== 'boolean' || !Array.isArray(raw.degradedRoots)) {
       throw new Error('Invalid session search status.')
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Main validated AiVaultSearchStatusSchema and preload verified required status fields.

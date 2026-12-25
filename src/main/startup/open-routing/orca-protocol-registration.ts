@@ -12,11 +12,11 @@ export function registerOrcaProtocolClient(
   if (options.platform !== 'win32' || !app.isPackaged || !options.desktopLaunch) {
     return false
   }
-  if (app.isDefaultProtocolClient('orcavip')) {
+  if (app.isDefaultProtocolClient('orca')) {
     return false
   }
   try {
-    return app.setAsDefaultProtocolClient('orcavip')
+    return app.setAsDefaultProtocolClient('orca')
   } catch (error) {
     console.warn('[protocol] Failed to register orca:// links:', error)
     return false

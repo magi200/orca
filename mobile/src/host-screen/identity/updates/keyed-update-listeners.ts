@@ -1,20 +1,21 @@
-import { createListenerSet } from '../../../../../src/shared/collections/listener-set'
-
 /** Listeners for a keyed store: a row follows one key, so a write to another key never wakes it;
  *  `subscribe` hears every change but `keyOnly` ones, for views over many keys. */
 export function createKeyedUpdateListeners() {
-  const all = createListenerSet()
+  const all = new Set<() => void>()
   const byKey = new Map<string, Set<() => void>>()
   return {
     notify(keys: readonly string[], keyOnly = false): void {
       if (!keyOnly) {
-        all.notify()
+        all.forEach((listener) => listener())
       }
       for (const key of keys) {
         byKey.get(key)?.forEach((listener) => listener())
       }
     },
-    subscribe: all.subscribe,
+    subscribe(listener: () => void): () => void {
+      all.add(listener)
+      return () => all.delete(listener)
+    },
     subscribeKey(key: string, listener: () => void): () => void {
       let keyed = byKey.get(key)
       if (!keyed) {

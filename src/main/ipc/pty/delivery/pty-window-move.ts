@@ -1,6 +1,6 @@
 import type { PtyIpcSession, PtyRendererDelivery } from '../session'
 import { windowHearsPty } from '../../../runtime/client/events/window-relay-guard'
-import { tryGetProviderForPty } from '../../../providers/pty/registry'
+import { tryGetProviderForPty } from '../provider/registry'
 import { clearDeliveryResyncProbeForSlot } from './accounting'
 import {
   clearDispatcherReadyWatchdogForSlot,

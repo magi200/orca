@@ -12,6 +12,7 @@ import type {
   AiVaultScanAgentProgress,
   AiVaultScanProgress
 } from '../../../../../../shared/ai-vault/scanning/ai-vault-scan-progress'
+import '../session-list/ai-vault-session-filters'
 import { agentLabel } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
 import { formatTimeAgo } from '../session-list/ai-vault-session-time'
 

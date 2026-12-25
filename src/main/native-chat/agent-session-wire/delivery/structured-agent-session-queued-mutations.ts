@@ -11,10 +11,9 @@ import type {
   AgentSessionSendResult
 } from '../../../../shared/agent-session/agent-session-wire'
 import type { QueuedMessageRow } from '../../agent-session-journal/queued-messages/queued-message-table'
-import {
-  QUEUE_BATCH_BLOCK_COPY,
-  type AgentSessionQueuedMessageDeleteResult,
-  type AgentSessionQueuedMessagesResumeResult
+import type {
+  AgentSessionQueuedMessageDeleteResult,
+  AgentSessionQueuedMessagesResumeResult
 } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import {
   QueuedMessageNotConsumableError,
@@ -86,21 +85,19 @@ export function mutateQueued<TValue>(
   )
 }
 
-type QueuedAction = { envelope: AgentSessionMutationEnvelope; messageId: string }
-
 /** Override FIFO/hold/working policy only, never send/prompt safety gates; link via queuedMessageId. */
 export async function sendQueuedStructuredAgentMessage(
   context: StructuredAgentSessionMutationContext,
   caller: StructuredAgentSessionCaller,
-  { envelope, ...fields }: QueuedAction & { expectedBodyFingerprint?: string }
+  params: { envelope: AgentSessionMutationEnvelope; messageId: string }
 ): Promise<AgentSessionMutationResult<AgentSessionSendResult>> {
-  const { messageId, expectedBodyFingerprint } = fields
-  const operationId = envelope.clientOperationId
+  const { messageId, envelope } = params
+  const operationId = params.envelope.clientOperationId
   /** Sending a pick now while a turn runs ends that turn once the card is marked to go next. */
   let interruptTurnId: string | null = null
   const plan: MutationPlan<AgentSessionSendResult> = {
     method: 'agentSession.queuedMessageSend',
-    fields,
+    fields: { messageId },
     conversationWrite: true,
     commandReceipt: {
       result: (row) => journalRowReceiptResult(row, 'submission'),
@@ -134,9 +131,6 @@ export async function sendQueuedStructuredAgentMessage(
         return submission
           ? { ok: true, value: { clientMessageId: submission.clientMessageId, submission } }
           : invalid('This queued message was already sent.')
-      }
-      if (expectedBodyFingerprint !== undefined && row.fingerprint !== expectedBodyFingerprint) {
-        return invalid(QUEUE_BATCH_BLOCK_COPY.changed)
       }
       // Commands cannot steer; enforce idle-only Send even for older clients.
       if (row.body.command && work.working()) {
@@ -193,7 +187,7 @@ export async function sendQueuedStructuredAgentMessage(
               refusal: refuse(
                 'execution_owner_reconciling',
                 { reason: 'mailOwnerUnconfirmed' },
-                "OrcaVIP can't confirm this queued mail is still owed to this chat."
+                "Orca can't confirm this queued mail is still owed to this chat."
               )
             }
           }
@@ -237,7 +231,7 @@ export async function sendQueuedStructuredAgentMessage(
         : null
     }
   }
-  const result = await mutateQueued(context, caller, envelope, plan)
+  const result = await mutateQueued(context, caller, params.envelope, plan)
   // Outside the lane, once the card is marked: the turn's end is written on that lane.
   queuedPick.interruptTurnForPick(context, envelope.sessionId, result.ok ? interruptTurnId : null)
   return result
@@ -247,7 +241,7 @@ export async function sendQueuedStructuredAgentMessage(
 export function deleteQueuedStructuredAgentMessage(
   context: StructuredAgentSessionMutationContext,
   caller: StructuredAgentSessionCaller,
-  params: QueuedAction
+  params: { envelope: AgentSessionMutationEnvelope; messageId: string }
 ): Promise<AgentSessionMutationResult<AgentSessionQueuedMessageDeleteResult>> {
   const { messageId } = params
   const plan: MutationPlan<AgentSessionQueuedMessageDeleteResult> = {

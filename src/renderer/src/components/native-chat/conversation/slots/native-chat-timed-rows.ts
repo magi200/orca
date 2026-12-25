@@ -1,7 +1,6 @@
 /** Timed rows on the desktop's transcript slots: each draws after the newest message before it. */
 import { useMemo } from 'react'
 import { stageBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
-import { timedSlotMessages } from './native-chat-timed-slot-messages'
 import type { NativeChatTranscriptSlot } from './native-chat-transcript-slots'
 import { anchorNativeChatTimedRows } from '../../../../../../shared/native-chat/transcript/native-chat-timed-row-anchors'
 
@@ -18,6 +17,14 @@ export type NativeChatTimedRowPlacement = {
 const FIELD = '\u0000'
 const ROW = '\u0001'
 
+function datedMessages(slots: readonly NativeChatTranscriptSlot[]): { id: string; at: number }[] {
+  return slots.flatMap((slot) =>
+    slot.kind === 'message' && slot.message.timestamp !== null
+      ? [{ id: slot.message.id, at: slot.message.timestamp }]
+      : []
+  )
+}
+
 /** Stable while no row changes the message it follows, so streaming text does not redraw every row. */
 export function useNativeChatTimedRows(
   slots: readonly NativeChatTranscriptSlot[],
@@ -29,7 +36,7 @@ export function useNativeChatTimedRows(
   const anchors = useMemo(
     () =>
       rows?.length
-        ? anchorNativeChatTimedRows(timedSlotMessages(laidOut), rows)
+        ? anchorNativeChatTimedRows(datedMessages(laidOut), rows)
             .map(([key, messageId]) => `${key}${FIELD}${messageId ?? ''}`)
             .join(ROW)
         : '',
@@ -42,19 +49,13 @@ export function useNativeChatTimedRows(
     const byKey = new Map(rows.map((row) => [row.key, row]))
     const afterMessage = new Map<string, NativeChatTimedRow[]>()
     const unplaced: NativeChatTimedRow[] = []
-    for (const pair of anchors.split(ROW)) {
-      const [key, messageId] = pair.split(FIELD)
+    for (const [key, messageId] of anchors.split(ROW).map((entry) => entry.split(FIELD))) {
       const row = byKey.get(key)
       if (!row) {
         continue
       }
       if (messageId) {
-        const group = afterMessage.get(messageId)
-        if (group) {
-          group.push(row)
-        } else {
-          afterMessage.set(messageId, [row])
-        }
+        afterMessage.set(messageId, [...(afterMessage.get(messageId) ?? []), row])
       } else {
         unplaced.push(row)
       }

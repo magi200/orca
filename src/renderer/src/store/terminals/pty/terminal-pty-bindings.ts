@@ -16,12 +16,11 @@ import {
 import { omitUnverifiedPtyLossTabIds } from './terminal-unverified-pty-loss'
 import { clearWorktreeSleepIntent } from '@/lib/workspace/sleep/worktree-sleep-intent'
 import { omitDisownedPtyIds } from './terminal-disowned-pty-sources'
-import type { TerminalSlice } from '../terminal-state'
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../terminal-state'
 
 export function createTerminalPtyBindingActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: TerminalStoreSet,
+  get: TerminalStoreGet
 ): Pick<TerminalSlice, 'updateTabPtyId'> {
   return {
     updateTabPtyId: (tabId, ptyId, replacedPtyId) => {

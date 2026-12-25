@@ -3,7 +3,7 @@ import {
   sanitizeMobileSessionTabGroups
 } from '../../session-tabs/publication/returned-session-tab-groups'
 import { selectFreshAgentRowForMobileTab } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
-import { OrcaRuntimeWithTeammateWorkspaceFrame } from '../../session-tabs/person/teammate-workspace-frame'
+import { OrcaRuntimeWithSavedConversationTitlePublication } from '../../session-tabs/chat/saved-conversation-title-publication'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import type {
   RuntimeMobileSessionSnapshotTab,
@@ -32,8 +32,12 @@ import {
 } from './mobile-terminal-pty-lookup'
 import { endedByUser } from '../../../agent-hooks/server/pane-agent-identity'
 import { mobileTerminalTabPaneKey } from './mobile-terminal-tab-pane-key'
+import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { structuredWorkerHandleAgentStatus } from '../../orchestration/addressing/groups/structured-worker-group-addressing'
-import { retitleConversationsAndForks } from '../../session-tabs/chat/structured-conversation-tab-title'
+import {
+  retitleStructuredConversationTabs,
+  structuredConversationForked
+} from '../../session-tabs/chat/structured-conversation-tab-title'
 import { structuredConversationTabNamer } from '../../session-tabs/chat/structured-conversation-tab-namer'
 import {
   hostMobileTerminalTheme,
@@ -41,7 +45,7 @@ import {
 } from './host-mobile-terminal-theme'
 import { createLazyRuntimeBrowserEngineSessionTabsReader } from '../../browser/installation/runtime-browser-commands-factory'
 
-export abstract class OrcaRuntimeWithPruneMobileSessionTabGroupLayout extends OrcaRuntimeWithTeammateWorkspaceFrame {
+export abstract class OrcaRuntimeWithPruneMobileSessionTabGroupLayout extends OrcaRuntimeWithSavedConversationTitlePublication {
   private readonly hostMobileTerminalTheme = hostMobileTerminalTheme(this.store, () =>
     notifyHostMobileTerminalThemeSnapshots(
       this.mobileSessionTabListeners.size > 0,
@@ -116,28 +120,35 @@ export abstract class OrcaRuntimeWithPruneMobileSessionTabGroupLayout extends Or
     }
   }
 
-  refreshStructuredConversationTabTitle(
-    workspaceId: string,
-    sessions: string | ReadonlySet<string>
-  ): void {
-    const ids = typeof sessions === 'string' ? new Set([sessions]) : sessions
+  refreshStructuredConversationTabTitle(workspaceId: string, sessionId: string): void {
     // Each teammate's own workspace in the Home retitles its rows as the Home does.
     for (const list of [workspaceId, ...this.personChatTabs.listsOf(workspaceId)]) {
-      this.retitleStructuredConversationTabs(list, ids)
+      this.retitleStructuredConversationTabs(list, sessionId)
     }
   }
 
-  private retitleStructuredConversationTabs(workspaceId: string, ids: ReadonlySet<string>): void {
+  private retitleStructuredConversationTabs(workspaceId: string, sessionId: string): void {
     const snapshotWorktreeId = this.resolveLocalStructuredSessionSnapshotWorktreeId(workspaceId)
     const snapshot = this.mobileSessionTabsByWorktree.get(snapshotWorktreeId)
     if (!snapshot) {
       return
     }
+    // An older fork's shown name reads its source's, so the source's open forks retitle with it.
+    const store = getStructuredAgentSessionHost()?.deps?.store
     const nameFor = structuredConversationTabNamer(
       snapshotWorktreeId,
       this.savedWorkspaceTabs(snapshotWorktreeId)
     )
-    const next = retitleConversationsAndForks(snapshot, ids, nameFor)
+    const names = new Map([[sessionId, nameFor(sessionId)]])
+    for (const tab of snapshot.tabs) {
+      if (
+        tab.type === 'agent-session' &&
+        store?.getConversation(tab.sessionId)?.forkedFrom?.sessionId === sessionId
+      ) {
+        names.set(tab.sessionId, nameFor(tab.sessionId))
+      }
+    }
+    const next = retitleStructuredConversationTabs(snapshot, names, structuredConversationForked)
     if (next) {
       this.emitMobileSessionTabsSnapshot(this.storeMobileSessionSnapshot(snapshotWorktreeId, next))
     }
@@ -181,7 +192,7 @@ export abstract class OrcaRuntimeWithPruneMobileSessionTabGroupLayout extends Or
       isSessionTitlePublisher: (worktreeId, surfaceId) =>
         this.isSessionTitlePublisher(worktreeId, surfaceId, mainWrites(worktreeId)),
       getLiveBrowserTabs: (worktreeId) => this.getListedBrowserTabsByPageId(worktreeId, engineTabs),
-      isRendererOwnedMobileBrowserTab: (...args) => this.mobileBrowserTabs.isRendererOwned(...args),
+      isRendererOwnedMobileBrowserTab: (...args) => this.isRendererOwnedMobileBrowserTab(...args),
       getProviderSessionRows: (paneKey) => this.getAgentProviderSessionRowsForPaneFn?.(paneKey),
       getProviderSessionSnapshot: () => this.getAgentProviderSessionSnapshotFn?.() ?? [],
       getStatusRows: (paneKey, terminalHandle) =>

@@ -1,3 +1,4 @@
+import { resolveResumeLaunchRecipe } from '../../../../../../../shared/agent-launch/choices/resume-launch-recipe'
 import type { AgentLaunchPreferences } from '../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
@@ -45,7 +46,7 @@ export type WorkerFollowUp = {
   earlierWork?: string
 }
 
-/** `userOpened`: the user's own tab, which stays theirs and is never closed by OrcaVIP. */
+/** `userOpened`: the user's own tab, which stays theirs and is never closed by Orca. */
 export type ReopenedWorker = {
   handle: string
   chat: boolean
@@ -66,8 +67,12 @@ export async function reopenWorkerTerminal(
 ): Promise<ReopenedWorker | null> {
   const resumed = await runtime.resumeAgentSessionInWorkspace(worktreeId, {
     ...session,
-    // Why null: without its own note the worker resumes unrecorded, never with another pane's.
-    launchConfig: session.launchConfig ?? null,
+    // Why always a recipe: without its own note the worker resumes unrecorded, never with another pane's.
+    launchConfig: resolveResumeLaunchRecipe(
+      session.launchConfig,
+      session.agent,
+      session.providerSession
+    ),
     ...(launchPreferences ? { launchPreferences } : {}),
     // A retry of this follow-up reconciles the pane it may have started.
     mutationId: dispatchId
@@ -86,7 +91,7 @@ export async function reopenWorkerTerminal(
     case 'held_elsewhere':
       throw new OrchestrationError(
         'worker_unreachable',
-        "The worker's conversation is open somewhere OrcaVIP cannot reach; nothing was sent."
+        "The worker's conversation is open somewhere Orca cannot reach; nothing was sent."
       )
     case 'no_resume_command':
       // Refused before anything spawned, so a fresh agent cannot duplicate it.
@@ -95,7 +100,7 @@ export async function reopenWorkerTerminal(
     case 'create_failed':
       throw new OrchestrationError(
         'worker_reopen_failed',
-        `OrcaVIP could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
+        `Orca could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
       )
   }
 }
@@ -142,13 +147,13 @@ export async function reopenWorkerChat(
   if (!identity || !host) {
     throw new OrchestrationError(
       'worker_not_restartable',
-      `Worker ${handle} has no chat OrcaVIP can reopen; start a new worker with worker-start.`
+      `Worker ${handle} has no chat Orca can reopen; start a new worker with worker-start.`
     )
   }
   // A `/clear` moved the conversation on; reopen the session that runs it now.
   const running = structuredWorkerSession(identity)
   const sessionId = running.kind === 'here' ? running.sessionId : identity.sessionId
-  // A chat OrcaVIP's release left asleep stays OrcaVIP's; an external chat or a tab the user brought back stays theirs.
+  // A chat Orca's release left asleep stays Orca's; an external chat or a tab the user brought back stays theirs.
   const userOpened =
     externalCustody ||
     (host.isSessionTabVisible(sessionId) &&
@@ -185,7 +190,7 @@ export function prepareRetainedWorkerChat(
   if (!host || !identity || !worktreeId) {
     throw new OrchestrationError(
       'worker_not_restartable',
-      `Worker ${selected.handle} has no chat OrcaVIP can reopen. No effects were applied.`,
+      `Worker ${selected.handle} has no chat Orca can reopen. No effects were applied.`,
       { effectsApplied: false }
     )
   }

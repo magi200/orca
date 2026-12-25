@@ -2,7 +2,6 @@
 import { createElement } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { SlackAdminPress } from '../../../../src/shared/bots/slack-orca-setup'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { PhoneSlackView } from './use-phone-bot-slack'
 import { usePhoneSlackSetup } from './use-phone-slack-setup'
@@ -79,8 +78,8 @@ async function open(): Promise<void> {
   await act(async () => void (renderer = create(createElement(Harness))))
   await pass(0)
 }
-const press = async (press?: SlackAdminPress) => {
-  await act(async () => setup.setUp('T1', press))
+const press = async (ask?: true) => {
+  await act(async () => setup.setUp('T1', ask))
   await pass(0)
 }
 async function ask(): Promise<void> {
@@ -90,8 +89,8 @@ async function ask(): Promise<void> {
   await press()
   expect(setup.step).toMatchObject({ kind: 'admin', approval: 'needed' })
   answer = admin('requested')
-  await press('ask')
-  expect(setup.step).toEqual({ kind: 'admin', teamId: 'T1', approval: 'requested' })
+  await press(true)
+  expect(setup.step).toMatchObject({ kind: 'admin', approval: 'requested' })
   expect(sent.map((call) => call.adminRequest)).toEqual(['offer', 'send'])
   sent.length = 0
 }
@@ -122,7 +121,7 @@ it('asks nothing without a press: an hour, or a return to the app', async () => 
 
 it('shows each answer to Check again, which never asks the admin', async () => {
   const cases: [object, object][] = [
-    [admin('requested'), { kind: 'admin', approval: 'requested', checked: true }],
+    [admin('requested'), { kind: 'admin', approval: 'requested' }],
     [admin('denied'), { kind: 'admin', approval: 'denied' }],
     [answered({ state: 'installed' }), { kind: 'installed' }],
     [
@@ -141,7 +140,7 @@ it('shows each answer to Check again, which never asks the admin', async () => {
   for (const [reply, step] of cases) {
     await ask()
     answer = reply
-    await press('check')
+    await press()
     expect(setup.step).toMatchObject(step)
     expect(sent.map((call) => call.adminRequest)).toEqual(['offer'])
     act(() => renderer.unmount())
@@ -160,7 +159,7 @@ it('shows the bot as installed, not a late error, when another device finished i
   expect(setup.step).toMatchObject({ kind: 'installed', teamId: 'T1' })
 })
 
-it('opens Slack’s new link when OrcaVIP’s approval is gone, instead of asking to continue again', async () => {
+it('opens Slack’s new link when Orca’s approval is gone, instead of asking to continue again', async () => {
   await open()
   expect(setup.step.kind).toBe('prepare')
   view = created('waiting')

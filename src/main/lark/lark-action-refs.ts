@@ -7,9 +7,16 @@ import {
   isLarkTransientError,
   LarkApiError
 } from './lark-http-transport'
-import { decodeURIComponentOrOriginal } from '../../shared/text/lenient-uri-decoding'
 
 const enc = encodeURIComponent
+const dec = (segment: string): string => {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
+}
+
 export type ParsedLarkRef =
   | { kind: 'workspace'; appId: string }
   | { kind: 'user'; appId: string; openId: string }
@@ -23,7 +30,7 @@ export function parseLarkRef(raw: string): ParsedLarkRef | null {
   if (!trimmed.startsWith('lark:')) {
     return null
   }
-  const parts = trimmed.split(':').map(decodeURIComponentOrOriginal)
+  const parts = trimmed.split(':').map(dec)
   if (parts.length < 3 || parts[0] !== 'lark' || !parts[1]) {
     return null
   }
@@ -59,8 +66,6 @@ export const formatLarkUserRef = (appId: string, openId: string): string =>
   `lark:${enc(appId)}:user:${enc(openId)}`
 export const formatLarkChatRef = (appId: string, chatId: string): string =>
   `lark:${enc(appId)}:${enc(chatId)}`
-export const formatLarkThreadRef = (appId: string, chatId: string, threadId: string): string =>
-  `${formatLarkChatRef(appId, chatId)}:${enc(threadId)}`
 export const formatLarkMessageRef = (
   appId: string,
   chatId: string,
@@ -198,7 +203,7 @@ export function mapLarkActionError(
       return {
         ok: false,
         refusal: 'no_permission',
-        message: `Feishu / Lark rejected the app credentials or permission. Ask your owner to check the Feishu / Lark app in OrcaVIP.${nothingDone}`
+        message: `Feishu / Lark rejected the app credentials or permission. Ask your owner to check the Feishu / Lark app in Orca.${nothingDone}`
       }
     }
   }

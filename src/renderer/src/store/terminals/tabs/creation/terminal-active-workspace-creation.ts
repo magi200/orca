@@ -6,12 +6,11 @@ import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership
 import { resolveWorktreeOperationRouteResult } from '@/lib/workspace/ownership/worktree-operation-route'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { workspaceEditorFiles } from '../../../slices/editor/tabs/workspace-editor-files'
-import type { TerminalSlice } from '../../terminal-state'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
+import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../../terminal-state'
 
 export function createActiveWorkspaceTerminalActions(
-  _set: AppStoreSet,
-  get: AppStoreGet
+  _set: TerminalStoreSet,
+  get: TerminalStoreGet
 ): Pick<TerminalSlice, 'openNewTerminalTabInActiveWorkspace'> {
   return {
     openNewTerminalTabInActiveWorkspace: async (groupId) => {
@@ -24,7 +23,7 @@ export function createActiveWorkspaceTerminalActions(
 }
 
 export async function openNewTerminalTabInWorkspace(
-  get: AppStoreGet,
+  get: TerminalStoreGet,
   worktreeId: string,
   groupId?: string,
   options: { split?: TabSplitTarget; shell?: string } = {}

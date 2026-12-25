@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { agentSessionFailureFact } from '../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../shared/agent-session/failures/agent-session-failure-words'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { JournalSqlBatchError } from '../native-chat/agent-session-journal/sql-writer/journal-sql-batch'
+import { JournalSqlBatchError } from '../native-chat/agent-session-journal/journal-sql-batch'
 import {
   journalSqlFailure,
   restoreJournalSqlFailure
@@ -106,7 +106,7 @@ it('carries the failed message into the next one through send admission, once', 
   ).toEqual({ outcome: 'accepted' })
   const next = await lastSent()
   expect(next.body.blocks.map((block) => (block.type === 'text' ? block.text : block))).toEqual([
-    expect.stringMatching(/^\[OrcaVIP: sent .*\]\nroot$/),
+    expect.stringMatching(/^\[Orca: sent .*\]\nroot$/),
     'next'
   ])
   expect(await (await journal()).queuedMessages.get(root)).toMatchObject({

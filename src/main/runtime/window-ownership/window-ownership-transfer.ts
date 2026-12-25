@@ -242,7 +242,7 @@ export async function transferClaimsToWindow(params: {
       }
     }
 
-    // Step 2 & 3: quiesce live source windows and commit atomically, re-quiescing newly-exposed sources.
+    // Step 2 & 3: quiesce live source windows and commit atomically, re-quiescing newly-exposed sources (R4).
     const committed = await quiesceAndCommitLoop({
       state,
       ports,
@@ -285,7 +285,7 @@ export async function transferClaimsToWindow(params: {
       selectArrival(ports, targetWindowKey, livePlan.claims, front)
     }
 
-    // Step 5: focus policy.
+    // Step 5: focus policy (§4.5).
     presentArrival(state, ports, targetWindowKey, opts)
     return { ok: true, windowKey: targetWindowKey }
   } finally {

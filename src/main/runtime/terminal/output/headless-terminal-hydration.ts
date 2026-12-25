@@ -42,7 +42,7 @@ export abstract class OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer extends Or
       return pty ? this.readPtyAgentStatusRow(ptyId, pty) : undefined
     },
     publish: (ptyId, payload) =>
-      this.agentStatusPublisher.publish(
+      this.emitTerminalAgentStatusEvents(
         ptyId,
         { cleanData: '', payloads: [payload], lastPayloadCleanOffset: null },
         undefined,
@@ -60,7 +60,7 @@ export abstract class OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer extends Or
     )
   }
 
-  // Create emulator state synchronously and chain renderer hydration first so concurrent live bytes cannot be overwritten by a late seed.
+  // Create emulator state synchronously and chain renderer hydration first so concurrent live bytes cannot be overwritten by a late seed (docs/mobile-prefer-renderer-scrollback.md).
   maybeHydrateHeadlessFromRenderer(ptyId: string): Promise<boolean> | null {
     if (this.headlessHydrationState.has(ptyId)) {
       return null
@@ -114,7 +114,7 @@ export abstract class OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer extends Or
         ) {
           return
         }
-        this.terminalCwds.recordOutput(ptyId, rendered.data)
+        this.recordOsc7MetadataForPty(ptyId, rendered.data)
         this.recordRecentPtyOutput(ptyId, rendered.data)
         // Resize to renderer's dims so the seed reflows correctly into the
         // emulator's grid, then resize back to PTY dims (if known) so live
@@ -303,7 +303,7 @@ export abstract class OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer extends Or
               updatedAt: Date.now(),
               sessionBoundary: payload.sessionBoundary
             }
-            this.agentStatusPublisher.publish(ptyId, {
+            this.emitTerminalAgentStatusEvents(ptyId, {
               cleanData: '',
               payloads: [payload],
               lastPayloadCleanOffset: null

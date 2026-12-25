@@ -5,14 +5,8 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { getAutomationTargetAvailability } from '../hosts/automation-target-availability'
-import {
-  rerunAutomationForTarget,
-  runAutomationNowForTarget
-} from '../hosts/automation-host-client'
-import {
-  dispatchAutomationRerun,
-  dispatchAutomationRunNow
-} from '../hosts/automation-row-action-dispatch'
+import { runAutomationNowForTarget } from '../hosts/automation-host-client'
+import { dispatchAutomationRunNow } from '../hosts/automation-row-action-dispatch'
 import { waitForAutomationRerunPendingVisibility } from './automation-run-view-state'
 import type { AutomationListRow } from '../listing/automation-list-row-identity'
 import type { AutomationsPageActionContext } from '../automations-page-action-context'
@@ -144,11 +138,10 @@ export function createAutomationRunActions({
     rerunRunIdsInFlightRef.current.add(runId)
     setRerunRunIdsInFlight(new Set(rerunRunIdsInFlightRef.current))
     try {
-      const result = await dispatchAutomationRerun(
+      const result = await dispatchAutomationRunNow(
         automationDispatchContext,
         { rowKey: row.key, automationId: row.automation.id },
-        runId,
-        () => rerunAutomationForTarget(row.automation, runId, automationHostTargetFor(row))
+        () => runAutomationNowForTarget(row.automation, automationHostTargetFor(row))
       )
       reportOwnerAction(row.key, result.ok ? null : result.notice)
       if (!result.ok) {
@@ -183,3 +176,5 @@ export function createAutomationRunActions({
 
   return { runNow, rerunAutomationRun }
 }
+
+export type AutomationRunActions = ReturnType<typeof createAutomationRunActions>

@@ -126,7 +126,6 @@ describe('orcad shared-workspace and isolated-profile agent browser tab placemen
     const runtime = makeWorkspaceRuntime({
       getBots: () => [bot],
       getRepos: () => [],
-      getProjectGroups: () => [],
       getRepo: () => undefined,
       getWorkspaceSession: layout.read,
       setWorkspaceSession: layout.write,

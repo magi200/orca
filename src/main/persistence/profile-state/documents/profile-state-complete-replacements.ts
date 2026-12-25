@@ -2,7 +2,7 @@ import type { ProfileStateDomainReplacement } from '../../loading-store/profile-
 import type { ProfileStateAutomationRunsPatch } from '../automation-runs/profile-state-automation-runs-model'
 import { isEmptyProfileStateAutomationRunsPatch } from '../automation-runs/profile-state-automation-runs-patch-codec'
 import type { openProfileStateDatabase } from '../database/profile-state-database'
-import { parseProfileStateRoot } from './profile-state-document-validation'
+import { isRecord, parseProfileStateRoot } from './profile-state-document-validation'
 import {
   prepareProfileStateDomainMutation,
   validateProfileStateDomainTransaction
@@ -11,7 +11,6 @@ import {
   prepareProfileStateDomainPatches,
   type ProfileStateDomainPatch
 } from './profile-state-domain-patches'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 /** Validates every patch's domain and shape; an empty one only marks its domain present, so only
  *  changed ones apply, and their operations are parsed once, by the transaction. */
@@ -20,7 +19,7 @@ export function changedSessionPatches(
 ): ProfileStateDomainPatch[] {
   prepareProfileStateDomainPatches(
     patches.map((patch: unknown) =>
-      isPlainRecord(patch) && Array.isArray(patch.operations) ? { ...patch, operations: [] } : patch
+      isRecord(patch) && Array.isArray(patch.operations) ? { ...patch, operations: [] } : patch
     )
   )
   return patches.filter(({ operations }) => operations.length > 0)

@@ -49,7 +49,6 @@ import {
 } from './editor-save-writer-view'
 import { createEditorSaveSlots, type EditorSaveRequest } from './editor-save-slots'
 import { EditorSaveDiscardedError } from '../flush/editor-discard-epoch'
-import { isEditDroppedOnClose } from '../flush/edits-dropped-on-close'
 import { hasEditorBytesDraft, saveEditorBytesDraft } from '../bytes/editor-bytes-documents'
 import { insertFinalNewlineBeforeSave } from '../transforms/editor-final-newline'
 
@@ -106,9 +105,7 @@ export function createEditorSaveQueue(store: AppStoreApi): EditorSaveQueue {
 
     const nothingToWrite = trigger === 'autosave' ? 'failed' : 'written'
     // Check the queued record’s generation before flushing discarded text; rejoined views may now have a different generation.
-    const discarded = (): boolean =>
-      request.discardGeneration.discarded ||
-      (trigger === 'autosave' && isEditDroppedOnClose(fileId))
+    const discarded = (): boolean => request.discardGeneration.discarded
     if (discarded()) {
       return nothingToWrite
     }

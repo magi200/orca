@@ -27,7 +27,6 @@ export function backgroundTaskStatesEqual(
   return (
     agentSessionBackgroundTasksEqual(left.tasks, right.tasks) &&
     agentSessionBackgroundTasksEqual(left.settledTasks, right.settledTasks) &&
-    agentChildWorkViewsEqual(left.children, right.children) &&
-    agentChildWorkViewsEqual(left.finishedRuns, right.finishedRuns)
+    agentChildWorkViewsEqual(left.children, right.children)
   )
 }

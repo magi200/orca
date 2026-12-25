@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   GitBranchCompareResult,
@@ -18,7 +19,7 @@ import { wslDistrosInUseBy } from '../wsl-distro-still-used'
 
 export function registerGitRemoteCompareHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   const { store } = context
 
@@ -37,7 +38,7 @@ export function registerGitRemoteCompareHandlers(
       let worktreePath: string
       let gitOptions: ReturnType<typeof getLocalGitOptionsForRegisteredWorktree>
       try {
-        // A 30 s poll while Source Control shows the branch: its Git would boot a stopped WSL distro.
+        // A 30 s poll while Source Control shows the branch: its Git would boot a stopped WSL distro (E9).
         await assertWslUncPathRunning(args.worktreePath)
         worktreePath = await resolveRegisteredWorktreePath(args.worktreePath, store)
         gitOptions = getLocalGitOptionsForRegisteredWorktree(store, args.worktreePath, worktreePath)

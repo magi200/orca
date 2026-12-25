@@ -1,10 +1,7 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
+import { getCursorAccountStatus } from '../../cursor-accounts/status'
 
-export function registerCursorAccountHandlers(
-  rateLimits: Pick<RateLimitService, 'getCursorAccountStatus'>,
-  ipc: IpcHandleRegistrar = ipcMain
-): void {
-  ipc.handle('cursorAccounts:getStatus', () => rateLimits.getCursorAccountStatus())
+export function registerCursorAccountHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
+  ipc.handle('cursorAccounts:getStatus', () => getCursorAccountStatus())
 }

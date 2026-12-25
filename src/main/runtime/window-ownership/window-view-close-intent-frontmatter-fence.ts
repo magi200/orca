@@ -20,7 +20,6 @@ import {
   type CloseIntentProvenanceTracker
 } from './window-view-close-intent-provenance'
 import { isOwnedBySender, type WorkspaceOwnerLookup } from './window-view-record-fence'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export const CLOSE_INTENT_FIELD_SET: ReadonlySet<string> = new Set([
   'clientHostedBrowserCloseIntentsByEnvironment',
@@ -236,6 +235,10 @@ export function mergeCloseIntentsByEnvironment<T extends CloseIntentLike>(
     }
   }
   return merged
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isCloseIntentArray(value: unknown): value is readonly CloseIntentLike[] {

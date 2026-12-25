@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// A stopped distro's refusal keeps the picker's last-known refs; only Retry reads as a user act.
+// A stopped distro's refusal keeps the picker's last-known refs; only Retry reads as a user act (E9).
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 

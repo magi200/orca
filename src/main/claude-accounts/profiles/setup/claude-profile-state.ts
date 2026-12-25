@@ -4,7 +4,6 @@ import {
   selectSharedSettings
 } from './claude-profile-private-settings'
 import { withoutCopiedServers } from './claude-profile-copied-servers'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 // Unknown state belongs to the profile; only deliberate user configuration is shared.
 const SHARED_CONFIG_KEYS = [
@@ -69,6 +68,10 @@ const SHARED_PROJECT_KEYS = [
   'hasClaudeMdExternalIncludesApproved',
   'hasTrustDialogAccepted'
 ] as const
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function selectConfigFields(
   source: Record<string, unknown>,

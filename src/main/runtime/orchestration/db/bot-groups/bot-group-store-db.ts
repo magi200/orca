@@ -106,12 +106,6 @@ export function ensureBotGroupTables(this: OrchestrationDbConnection): boolean {
   return indexRemoteAsks(this)
 }
 
-function readBotGroupsIncludingLegacy(
-  this: OrchestrationDbConnection
-): (BotGroup | LegacyBotGroup)[] {
-  return readRecords(this, true)
-}
-
 export function listBotGroups(
   this: OrchestrationDbConnection,
   strict = false,
@@ -241,7 +235,6 @@ export function deleteBotGroup(this: OrchestrationDbConnection, groupId: string)
 const botGroupStoreDbMethods = {
   ensureBotGroupTables,
   listBotGroups,
-  readBotGroupsIncludingLegacy,
   listBotGroupListing,
   setBotGroupSidebarOrder,
   setBotGroupLatest,

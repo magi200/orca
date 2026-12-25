@@ -2,7 +2,6 @@ import { useAppStore } from '@/store/index'
 import { tryRuntimeTargetForWorktreeOwner } from '@/store/slices/worktrees/listing/worktree-owner-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
-import type { RpcMethodName } from '../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { WORKTREE_AUTO_NAME_ACTIONS_RUNTIME_CAPABILITY } from '../../../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import {
   AUTO_NAME_RETRY_TIMEOUT_MS,
@@ -49,7 +48,7 @@ async function resolveAutoNameRoute({
 async function routeAutoName<T>(
   args: AutoNameTarget,
   local: () => Promise<T>,
-  remote: { method: RpcMethodName; timeoutMs?: number; params?: Record<string, unknown> },
+  remote: { method: string; timeoutMs?: number; params?: Record<string, unknown> },
   unsupported: T
 ): Promise<T> {
   const route = await resolveAutoNameRoute(args)

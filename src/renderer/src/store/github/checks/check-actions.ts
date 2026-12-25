@@ -1,6 +1,7 @@
 import { readAppRuntimeStatuses } from '@/store/slices/runtime-status/views/app-runtime-status-binding'
 import { capturePRCheckContract } from '@/lib/source-control/checks/pr-check-observation-contract'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
 import type {
   PRCheckDetail,
@@ -32,8 +33,8 @@ import {
 } from '../work-items/work-item-routing'
 
 export const createCheckActions = (
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<GitHubSlice, 'fetchPRChecks' | 'fetchPRCheckDetails'> => ({
   fetchPRChecks: async (
     repoPath,
@@ -162,7 +163,7 @@ export const createCheckActions = (
       )
       reply =
         requestContext.target.kind === 'environment'
-          ? callRuntimeRpc(
+          ? callRuntimeRpc<PRCheckDetail[]>(
               { kind: 'environment', environmentId: requestContext.target.environmentId },
               'github.prChecks',
               {
@@ -256,7 +257,7 @@ export const createCheckActions = (
       const rawDetails =
         requestTarget.kind === 'environment'
           ? await withGitHubCheckDetailsTimeout((signal) =>
-              callRuntimeRpc(
+              callRuntimeRpc<PRCheckRunDetails | null>(
                 { kind: 'environment', environmentId: requestTarget.environmentId },
                 'github.prCheckDetails',
                 {

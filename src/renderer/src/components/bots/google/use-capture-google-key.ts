@@ -1,9 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import type { GoogleSetupFileResult } from '../../../../../shared/google/google-setup-ipc-types'
-import { isPlainRecord } from '../../../../../shared/validation/plain-record'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
-/** Where the key file arrives from while the key step is open. OrcaVIP's own browser needs no watch:
+/** Where the key file arrives from while the key step is open. Orca's own browser needs no watch:
  *  main takes the key as that page downloads it. */
 export type KeySource = {
   kind: 'downloads'
@@ -27,15 +25,19 @@ const inFlightRuns = new Set<string>()
 let watchingDownloads = false
 let downloadsWatchToken = 0
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
+}
+
 function extractProjectId(text: string): string | undefined {
   try {
     const parsed: unknown = JSON.parse(text)
-    if (!isPlainRecord(parsed)) {
+    if (!isRecord(parsed)) {
       return undefined
     }
-    const block = isPlainRecord(parsed.installed)
+    const block = isRecord(parsed.installed)
       ? parsed.installed
-      : isPlainRecord(parsed.web)
+      : isRecord(parsed.web)
         ? parsed.web
         : null
     const id = block?.project_id
@@ -178,7 +180,7 @@ export function useCaptureClientKey(
             if (live) {
               setErrorState({
                 runId,
-                message: errorMessage(failure)
+                message: failure instanceof Error ? failure.message : String(failure)
               })
             }
           })

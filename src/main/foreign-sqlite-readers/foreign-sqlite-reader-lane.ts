@@ -7,7 +7,6 @@ import {
   type ForeignSqliteReaderRequest,
   type ForeignSqliteReaderResponse
 } from './foreign-sqlite-reader-protocol'
-import { errorMessage } from '../../shared/errors/error-message'
 
 export const READ_TIMEOUT_MS: Record<ForeignSqliteReaderKind, number> = {
   // Allow margin beyond observed 4–6s WAL-index rebuilds.
@@ -116,7 +115,7 @@ export class ForeignSqliteReaderLane<T> {
       describeCrashLoop: (lastError) =>
         `Foreign SQLite reader ${kind} crashed repeatedly (${lastError})`,
       onUnavailable: (err) =>
-        settings.log(`Foreign SQLite reader ${kind} worker unavailable: ${errorMessage(err)}`)
+        settings.log(`Foreign SQLite reader ${kind} worker unavailable: ${errorText(err)}`)
     })
   }
 
@@ -186,10 +185,14 @@ export class ForeignSqliteReaderLane<T> {
       return { ok: true, value }
     } catch (err) {
       // A failed worker read must never fall back to blocking the main thread.
-      settings.log(`Foreign SQLite reader ${kind} did not answer: ${errorMessage(err)}`)
+      settings.log(`Foreign SQLite reader ${kind} did not answer: ${errorText(err)}`)
       return { ok: false, value: this.failure() }
     } finally {
       clearTimeout(timer)
     }
   }
+}
+
+function errorText(err: unknown): string {
+  return err instanceof Error ? err.message : String(err)
 }

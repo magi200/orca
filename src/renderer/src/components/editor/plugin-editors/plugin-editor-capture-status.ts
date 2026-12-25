@@ -1,6 +1,5 @@
 import { useCallback, useEffect } from 'react'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 /** What `orca plugin shot --editor` waits on, per open file: the frame's load and its document. */
 export type PluginEditorCaptureStatus = {
@@ -14,7 +13,7 @@ export type PluginEditorCaptureStatus = {
 }
 
 const statuses = new Map<string, PluginEditorCaptureStatus>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 function update(fileId: string, patch: Partial<PluginEditorCaptureStatus>): void {
   const current = statuses.get(fileId) ?? {
@@ -25,14 +24,17 @@ function update(fileId: string, patch: Partial<PluginEditorCaptureStatus>): void
     subscribed: false
   }
   statuses.set(fileId, { ...current, ...patch })
-  listeners.notify()
+  listeners.forEach((listener) => listener())
 }
 
 export function pluginEditorCaptureStatus(fileId: string): PluginEditorCaptureStatus | null {
   return statuses.get(fileId) ?? null
 }
 
-export const subscribePluginEditorCapture = listeners.subscribe
+export function subscribePluginEditorCapture(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 /** Reports one editor frame's state while it is mounted; returns the host's progress callback. */
 export function usePluginEditorCaptureReport(
@@ -52,7 +54,7 @@ export function usePluginEditorCaptureReport(
     }
     return () => {
       statuses.delete(fileId)
-      listeners.notify()
+      listeners.forEach((listener) => listener())
     }
   }, [fileId])
   return useCallback(

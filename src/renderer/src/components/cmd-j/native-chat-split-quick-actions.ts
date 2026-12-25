@@ -1,4 +1,4 @@
-import { Rows2, Columns2 } from 'lucide-react'
+import { PanelBottomClose, PanelRightClose } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { CmdJQuickAction } from './quick-actions'
 import type { CmdJQuickActionContext } from './quick-action-context'
@@ -35,7 +35,7 @@ export function getNativeChatSplitQuickActions(): CmdJQuickAction[] {
       id: 'split-chat-right',
       title: right,
       description: right,
-      icon: Columns2,
+      icon: PanelRightClose,
       verbKeywords: [
         right,
         translate('auto.components.cmd.j.quick.actions.verbs.splitChatRight', 'split chat right'),
@@ -47,7 +47,7 @@ export function getNativeChatSplitQuickActions(): CmdJQuickAction[] {
       id: 'split-chat-down',
       title: down,
       description: down,
-      icon: Rows2,
+      icon: PanelBottomClose,
       verbKeywords: [
         down,
         translate('auto.components.cmd.j.quick.actions.verbs.splitChatDown', 'split chat down'),

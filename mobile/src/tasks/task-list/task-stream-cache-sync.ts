@@ -17,7 +17,14 @@ import {
 } from './task-stream-state-match'
 import { createTaskCacheMatchers } from './hosted-stream-cache-diff'
 import { useStreamEpochTracker } from './stream-epoch-tracker'
-import { clearStreamSnapshotSource } from './stream-snapshot-sources'
+
+import {
+  clearStreamSnapshotSource,
+  readStreamSnapshotSource,
+  recordStreamSnapshotSource
+} from './stream-snapshot-sources'
+
+export { clearStreamSnapshotSource, readStreamSnapshotSource, recordStreamSnapshotSource }
 
 export type InvalidateTaskStreamsOptions = {
   provider?: TaskProvider
@@ -40,27 +47,16 @@ export type ActiveTaskStreamEntry = {
   queryHash: string
 }
 
-type TaskStreamCacheSyncOptions = {
-  queryClient: QueryClient
-  hostId: string
-  clientRef: RefObject<RpcClient | null>
-  inFlight: WeakMap<RpcClient, Map<string, Promise<string>>>
-  setItems: (update: SetStateAction<TaskItem[]>) => void
-  activeListStateRef?: RefObject<HostedTaskStateBucket | null>
-  activeStreamsRef?: RefObject<readonly ActiveTaskStreamEntry[]>
+export function useTaskStreamCacheSync(
+  queryClient: QueryClient,
+  hostId: string,
+  clientRef: RefObject<RpcClient | null>,
+  inFlight: WeakMap<RpcClient, Map<string, Promise<string>>>,
+  setItems: (update: SetStateAction<TaskItem[]>) => void,
+  activeListStateRef?: RefObject<HostedTaskStateBucket | null>,
+  activeStreamsRef?: RefObject<readonly ActiveTaskStreamEntry[]>,
   onCanceledActiveStreams?: () => void
-}
-
-export function useTaskStreamCacheSync({
-  queryClient,
-  hostId,
-  clientRef,
-  inFlight,
-  setItems,
-  activeListStateRef,
-  activeStreamsRef,
-  onCanceledActiveStreams
-}: TaskStreamCacheSyncOptions) {
+) {
   const { getStreamInvalidationEpoch, bumpInvalidationEpoch, retainStreamEpochRead } =
     useStreamEpochTracker(queryClient)
 

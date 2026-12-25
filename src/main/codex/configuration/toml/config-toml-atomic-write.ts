@@ -67,7 +67,7 @@ export function writeTomlConfigAtomically(
       encoding: 'utf-8',
       mode: resolveCodexConfigTomlFileMode(writePath)
     })
-    // A checkout can be replaced while the settings read is in flight.
+    // Checked before every rename attempt, so only the re-read is left between check and rename.
     const stillCurrent = (): boolean => {
       let currentWritePath: string
       try {
@@ -82,9 +82,7 @@ export function writeTomlConfigAtomically(
         return false
       }
       assertGuardedFileCurrent(writePath)
-      return (
-        readRawTomlConfig(writePath) === computedFrom && (!options.isCurrent || options.isCurrent())
-      )
+      return readRawTomlConfig(writePath) === computedFrom
     }
     if (!stillCurrent()) {
       return false

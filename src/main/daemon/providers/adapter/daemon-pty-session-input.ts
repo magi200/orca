@@ -1,7 +1,6 @@
 import type { PtyCellSize } from '../../../../shared/terminal/pty/pty-cell-size'
 import { DaemonPtySessionSpawn } from './daemon-pty-session-spawn'
 import { DaemonRequestNotWrittenError, SessionInputClosedError } from '../../protocol/daemon-errors'
-import type { PtyWriteUnavailableEvent } from '../../../providers/pty/events'
 import { PtyWriteUnavailableError } from '../../../providers/pty/write-unavailable-error'
 import {
   writeRefused,
@@ -9,8 +8,6 @@ import {
 } from '../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 
 export abstract class DaemonPtySessionInput extends DaemonPtySessionSpawn {
-  protected abstract emitWriteUnavailable(event: PtyWriteUnavailableEvent): void
-
   prepareInput(id: string): Promise<void> | undefined {
     if (this.inputClosedIncarnations.isClosed(id, this.ptyInventory.currentIncarnation(id))) {
       throw new SessionInputClosedError(id)
@@ -36,18 +33,6 @@ export abstract class DaemonPtySessionInput extends DaemonPtySessionSpawn {
     }
   }
 
-  /** Tells the pane at the report and on each refused write, so one mounted later learns too. */
-  protected reportClosedInput(id: string): boolean {
-    const closed = this.inputClosedIncarnations.isClosed(
-      id,
-      this.ptyInventory.currentIncarnation(id)
-    )
-    if (closed) {
-      this.emitWriteUnavailable({ id, inputClosed: true })
-    }
-    return closed
-  }
-
   getPtyAvailability(id: string): boolean | null {
     if (
       !this.client.isConnected() ||
@@ -62,7 +47,7 @@ export abstract class DaemonPtySessionInput extends DaemonPtySessionSpawn {
 
   write(id: string, data: string): boolean {
     // Remount recovery cannot reopen a live child's retired PTY master; refuse instead of dropping.
-    if (this.reportClosedInput(id)) {
+    if (this.inputClosedIncarnations.isClosed(id, this.ptyInventory.currentIncarnation(id))) {
       return false
     }
     const recoverable = this.prepareWrite(id)
@@ -88,7 +73,7 @@ export abstract class DaemonPtySessionInput extends DaemonPtySessionSpawn {
 
   /** Preserve ambiguous delivery as a settlement: throwing would look like proven refusal and permit replay. */
   async writeWithSettlement(id: string, data: string): Promise<WriteSettlement> {
-    if (this.reportClosedInput(id)) {
+    if (this.inputClosedIncarnations.isClosed(id, this.ptyInventory.currentIncarnation(id))) {
       return writeRefused('provider_refused_write')
     }
     let recoverable: boolean

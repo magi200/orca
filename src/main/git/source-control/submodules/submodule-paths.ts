@@ -234,7 +234,12 @@ export async function withoutPathsInsideSubmodules(
   const gitPaths = relativePaths.map((relativePath) =>
     gitReportedPath(relativePath, worktreePath, options).replace(/\/+$/, '')
   )
-  const parentDirectories = parentDirectoriesOf(gitPaths)
+  const parentDirectories = new Set<string>()
+  for (const gitPath of gitPaths) {
+    for (let slash = gitPath.indexOf('/'); slash > 0; slash = gitPath.indexOf('/', slash + 1)) {
+      parentDirectories.add(gitPath.slice(0, slash))
+    }
+  }
   if (parentDirectories.size === 0) {
     return [...relativePaths]
   }
@@ -259,17 +264,7 @@ export async function withoutPathsInsideSubmodules(
     : relativePaths.filter((_, index) => !hasAncestorInSet(gitPaths[index], gitlinks))
 }
 
-export function parentDirectoriesOf(gitPaths: readonly string[]): Set<string> {
-  const parentDirectories = new Set<string>()
-  for (const gitPath of gitPaths) {
-    for (let slash = gitPath.indexOf('/'); slash > 0; slash = gitPath.indexOf('/', slash + 1)) {
-      parentDirectories.add(gitPath.slice(0, slash))
-    }
-  }
-  return parentDirectories
-}
-
-export function hasAncestorInSet(gitPath: string, directories: ReadonlySet<string>): boolean {
+function hasAncestorInSet(gitPath: string, directories: ReadonlySet<string>): boolean {
   for (let slash = gitPath.indexOf('/'); slash > 0; slash = gitPath.indexOf('/', slash + 1)) {
     if (directories.has(gitPath.slice(0, slash))) {
       return true
@@ -281,8 +276,10 @@ export function hasAncestorInSet(gitPath: string, directories: ReadonlySet<strin
 export function findContainingSubmodule(submodulePaths: string[], gitPath: string): string | null {
   let best: string | null = null
   for (const sub of submodulePaths) {
-    if ((gitPath === sub || gitPath.startsWith(`${sub}/`)) && (!best || sub.length > best.length)) {
-      best = sub
+    if (gitPath === sub || gitPath.startsWith(`${sub}/`)) {
+      if (!best || sub.length > best.length) {
+        best = sub
+      }
     }
   }
   return best

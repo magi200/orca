@@ -77,7 +77,7 @@ export function useTaskPageGitHubIssueCreation<Model extends TaskPageGitHubIssue
         return
       }
       const request = newIssueRuntimeTarget
-        ? callRuntimeRpc(
+        ? callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.createIssue>>>(
             newIssueRuntimeTarget,
             'github.createIssue',
             {
@@ -172,7 +172,7 @@ export function useTaskPageGitHubIssueCreation<Model extends TaskPageGitHubIssue
       setDialogWorkItem(stub)
       const stubRepoId = newIssueTargetRepo.id
       const fullIssuePromise = newIssueRuntimeTarget
-        ? callRuntimeRpc(
+        ? callRuntimeRpc<Awaited<ReturnType<typeof window.api.gh.workItem>>>(
             newIssueRuntimeTarget,
             'github.workItem',
             {

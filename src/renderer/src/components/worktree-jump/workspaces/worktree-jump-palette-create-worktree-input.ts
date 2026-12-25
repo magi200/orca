@@ -1,4 +1,3 @@
-import type { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending-workspace-emoji-shortcodes'
 import type { WorktreeJumpPaletteFilter } from '../results/use-worktree-jump-palette-filter'
 import type { WorktreeJumpPaletteLocalState } from '../state/use-worktree-jump-palette-local-state'
 import type { WorktreeJumpPaletteQuickActions } from './use-worktree-jump-palette-quick-actions'
@@ -32,5 +31,4 @@ export type WorktreeJumpPaletteCreateWorktreeInput = Pick<
     | 'taskUrlCreatePreview'
   > & {
     dismissForSelection: () => void
-    pendingShortcodes: PendingWorkspaceEmojiShortcodes
   }

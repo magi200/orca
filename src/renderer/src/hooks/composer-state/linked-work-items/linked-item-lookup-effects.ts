@@ -6,7 +6,6 @@ type LinkedItemLookupEffectsInput = Pick<
   | 'linkPopoverOpen'
   | 'linkQuery'
   | 'normalizedLinkQuery'
-  | 'parentBranchPrefill'
   | 'prefetchWorkItems'
   | 'prefetchWorktreeCreateBase'
   | 'repoId'
@@ -43,7 +42,6 @@ export function useLinkedItemLookupEffects(input: LinkedItemLookupEffectsInput) 
     linkPopoverOpen,
     linkQuery,
     normalizedLinkQuery,
-    parentBranchPrefill,
     prefetchWorkItems,
     prefetchWorktreeCreateBase,
     repoId,
@@ -73,17 +71,13 @@ export function useLinkedItemLookupEffects(input: LinkedItemLookupEffectsInput) 
   const prefetchSshConnectedGeneration =
     selectedRepoConnectionId && selectedRepoSshStatus === 'connected' ? sshConnectedGeneration : 0
 
-  // Each prefetched base takes its own prepared checkout.
-  const baseIsUndecided = parentBranchPrefill === 'undecided'
-
   useEffect(() => {
-    if (!repoId || !selectedRepoIsGit || !canPrefetchSelectedRepoWorkItems || baseIsUndecided) {
+    if (!repoId || !selectedRepoIsGit || !canPrefetchSelectedRepoWorkItems) {
       return
     }
     void prefetchWorktreeCreateBase(repoId, baseBranch)
   }, [
     baseBranch,
-    baseIsUndecided,
     canPrefetchSelectedRepoWorkItems,
     prefetchSshConnectedGeneration,
     prefetchWorktreeCreateBase,

@@ -16,12 +16,14 @@ import {
   claudeOwesFullAccessFallback,
   type ClaudeBypassFacts
 } from './claude-full-access-refusal'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
-import { errorMessage } from '../../../../shared/errors/error-message'
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function causeField(error: unknown, field: string): unknown {
   const cause: unknown = error instanceof Error ? error.cause : undefined
-  return isPlainRecord(cause) ? cause[field] : undefined
+  return isRecord(cause) ? cause[field] : undefined
 }
 
 // Claude's answers to `set_permission_mode bypassPermissions` it can't apply.
@@ -124,7 +126,7 @@ export class ClaudePermissionModeUnsettled extends Error {
     readonly accepted: PermissionMode,
     cause: unknown
   ) {
-    super(errorMessage(cause), { cause })
+    super(cause instanceof Error ? cause.message : String(cause), { cause })
     this.name = 'ClaudePermissionModeUnsettled'
   }
 }
@@ -171,7 +173,7 @@ export async function setClaudeAllowedPermissionMode(
       continue
     }
     const fallbackAuto = step === 'auto' && mode === 'bypassPermissions'
-    // An answer OrcaVIP doesn't know refuses the fallback's auto for now; no answer leaves the mode
+    // An answer Orca doesn't know refuses the fallback's auto for now; no answer leaves the mode
     // unknown, so the caller records no fallback and auto is asked again shortly.
     const unanswered = claudeLeftUnanswered(write.reason)
     const refusal: ClaudeRefusal | null = unanswered

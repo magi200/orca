@@ -48,9 +48,7 @@ export function answerRemoteCliBrowserScope(
 }
 
 export function createRequestedBrowserTab(
-  data: IpcEventPayload<UiApi['onRequestTabCreate']>,
-  /** The active workspace when the request arrived. */
-  requestedFromWorktreeId: string | null
+  data: IpcEventPayload<UiApi['onRequestTabCreate']>
 ): void {
   if (data.clientHostedSourcePageId) {
     void createClientHostedTabBesideBrowserPage({
@@ -73,23 +71,19 @@ export function createRequestedBrowserTab(
   }
   try {
     const store = useAppStore.getState()
-    const isKnownWorkspace = (id: string): boolean =>
-      store.getKnownWorktreeById(id) !== undefined ||
-      (isFloatingWorkspaceId(id) && store.settings?.floatingTerminalEnabled === true)
-    const activeWorktreeId =
-      requestedFromWorktreeId && isKnownWorkspace(requestedFromWorktreeId)
-        ? requestedFromWorktreeId
-        : store.activeWorktreeId
     // Why the fallback last: an extension's tab goes where its profile was last used only when
     // nothing is active, and only to a workspace this window still knows.
     const fallbackWorktreeId =
-      data.fallbackWorktreeId && isKnownWorkspace(data.fallbackWorktreeId)
+      data.fallbackWorktreeId &&
+      (store.getKnownWorktreeById(data.fallbackWorktreeId) ||
+        (isFloatingWorkspaceId(data.fallbackWorktreeId) &&
+          store.settings?.floatingTerminalEnabled === true))
         ? data.fallbackWorktreeId
         : null
     const worktreeId =
       data.worktreeId ??
       (data.split ? splitCallerWorktreeId(store, data.splitFromTabId) : undefined) ??
-      activeWorktreeId ??
+      store.activeWorktreeId ??
       fallbackWorktreeId
     if (!worktreeId) {
       window.api.ui.replyTabCreate({
@@ -192,7 +186,7 @@ export function createRequestedBrowserTab(
     })
     // Why: registerGuest fires with the page ID, not the workspace ID; return it so waitForTabRegistration can correlate.
     const pages = useAppStore.getState().browserPagesByWorkspace[workspace.id] ?? []
-    // The page is drawn once main's frame lands: answer the id it was opened under.
+    // A layout-owner build draws the page once main's frame lands: answer the id it was opened under.
     const browserPageId =
       naming.browserPageId ?? pages[0]?.id ?? workspace.activePageId ?? workspace.id
     acquireBrowserAutomationBootstrapLease(worktreeId, browserPageId)

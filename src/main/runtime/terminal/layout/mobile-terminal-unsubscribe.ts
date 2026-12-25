@@ -1,8 +1,7 @@
-import { OrcaRuntimeWithHandleMobileSubscribe } from './mobile-terminal-subscribe'
-import { pickEarliestRestoreTarget, pickMostRecentActor } from './mobile-subscriber-picks'
+import { OrcaRuntimeWithHandleMobileSubscribeInternal } from './mobile-terminal-subscribe-internal'
 import { MOBILE_SOFT_LEAVE_GRACE_MS } from './mobile-terminal-presence-timing'
 
-export abstract class OrcaRuntimeWithHandleMobileUnsubscribe extends OrcaRuntimeWithHandleMobileSubscribe {
+export abstract class OrcaRuntimeWithHandleMobileUnsubscribe extends OrcaRuntimeWithHandleMobileSubscribeInternal {
   canReleaseMobilePresence(ptyId: string, clientId: string, owner: AbortSignal): boolean {
     const subscriber = this.mobileSubscribers.get(ptyId)?.get(clientId)
     return !subscriber || subscriber.presenceOwner === owner
@@ -32,7 +31,7 @@ export abstract class OrcaRuntimeWithHandleMobileUnsubscribe extends OrcaRuntime
       if (
         subscriber.previousCols != null &&
         subscriber.previousRows != null &&
-        !pickEarliestRestoreTarget(inner)
+        !this.pickEarliestRestoreTarget(inner)
       ) {
         let earliestSurvivor: { clientId: string; subscribedAt: number } | null = null
         for (const sub of inner.values()) {
@@ -51,7 +50,7 @@ export abstract class OrcaRuntimeWithHandleMobileUnsubscribe extends OrcaRuntime
       // Elect the surviving actor when the active phone leaves, keeping banner ownership and viewport aligned.
       const driver = this.getDriver(ptyId)
       if (driver.kind === 'mobile' && driver.clientId === clientId) {
-        const next = pickMostRecentActor(inner)
+        const next = this.pickMostRecentActor(inner)
         if (next) {
           this.setDriver(ptyId, { kind: 'mobile', clientId: next.clientId })
           // Fire-and-forget — handleMobileUnsubscribe stays sync; applyLayout
@@ -65,7 +64,7 @@ export abstract class OrcaRuntimeWithHandleMobileUnsubscribe extends OrcaRuntime
     this.mobileSubscribers.delete(ptyId)
     const mode = this.getMobileDisplayMode(ptyId)
 
-    // Hold mobile ownership ~250ms to avoid banner flashes on older-client resubscribe.
+    // Hold mobile ownership ~250ms to avoid banner flashes on older-client resubscribe (docs/mobile-presence-lock.md).
     const existingSoft = this.pendingSoftLeavers.get(ptyId)
     if (existingSoft) {
       clearTimeout(existingSoft.timer)
@@ -111,7 +110,9 @@ export abstract class OrcaRuntimeWithHandleMobileUnsubscribe extends OrcaRuntime
     })
 
     const pendingDesktopRestore = mode === 'desktop' && this.terminalFitOverrides.has(ptyId)
-    const pendingPhoneFit = this.layoutQueue.hasPendingPhoneFit(ptyId)
+    const pendingPhoneFit = this.layoutQueues
+      .get(ptyId)
+      ?.pending.some(({ target }) => target.kind === 'phone')
     if (
       (mode === 'auto' &&
         (wasResizedToPhone || this.terminalFitOverrides.has(ptyId) || pendingPhoneFit)) ||
@@ -122,7 +123,7 @@ export abstract class OrcaRuntimeWithHandleMobileUnsubscribe extends OrcaRuntime
         clearTimeout(existingTimer.timer)
         this.pendingRestoreTimers.delete(ptyId)
       }
-      // Null auto-restore means hold phone dimensions until explicit desktop Restore; finite values restore after the last unsubscribe.
+      // Null auto-restore means hold phone dimensions until explicit desktop Restore; finite values restore after the last unsubscribe (docs/mobile-fit-hold.md).
       const autoRestoreMs = this.getAutoRestoreFitMs()
       if (autoRestoreMs == null) {
         // Indefinite hold retains the fit override while soft-leave grace releases input ownership.

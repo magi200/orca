@@ -10,7 +10,6 @@ import {
   botToolSignInFace,
   type BotToolSignInFace
 } from '../../../../../../src/shared/bots/bot-tool-sign-in-face'
-import { errorMessage } from '../../../../../../src/shared/errors/error-message'
 import {
   botToolsListRead,
   botToolRemove,
@@ -53,7 +52,7 @@ function needsYouTitle(face: BotToolSignInFace | null, tool: string, t: Translat
     case 'unsupported':
       return t('chat.botCards.tool.unsupported', '{{tool}} isn’t supported yet', { tool })
     case 'update-needed':
-      return t('chat.botCards.tool.updateNeeded', '{{tool}} needs a newer OrcaVIP', { tool })
+      return t('chat.botCards.tool.updateNeeded', '{{tool}} needs a newer Orca', { tool })
     case 'signed-in':
     case null:
       return null
@@ -128,7 +127,7 @@ export function MobileBotToolAddedCard({
         sheet.close()
       })
       .catch((caught: unknown) => {
-        setError(errorMessage(caught))
+        setError(caught instanceof Error ? caught.message : String(caught))
         // Closed while it waited, the row alone would hide that the tool is still there.
         sheet.show()
       })

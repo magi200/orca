@@ -58,9 +58,7 @@ export function snapshotPRLookupOptions(
           }
         }
       : {}),
-    ...(options.sharedLinks
-      ? { sharedLinks: { ...options.sharedLinks, paths: [...options.sharedLinks.paths] } }
-      : {}),
+    ...(options.sharedLinkPaths ? { sharedLinkPaths: [...options.sharedLinkPaths] } : {}),
     ...(options.exactRepository ? { exactRepository: { ...options.exactRepository } } : {})
   }
 }
@@ -83,7 +81,7 @@ function completeReadInputs(
     options.exactRepository ?? null,
     options.linkedPRUrl ?? null,
     options.includeDerivedData !== false,
-    options.sharedLinks ?? null
+    options.sharedLinkPaths ?? null
   ]
 }
 

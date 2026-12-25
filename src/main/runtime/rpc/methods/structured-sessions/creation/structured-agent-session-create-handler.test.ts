@@ -19,7 +19,7 @@ function makeCreateSupportCtx(
     runtime: {
       getStructuredAgentSessionCreateSupport,
       assertStructuredAdoptionTerminalWritersExited: assertWriters,
-      structuredResumeCheck: { assertFolder },
+      assertStructuredAdoptionFolder: assertFolder,
       structuredAgentSessionLaunchSeedOptions: vi.fn(seedOptions),
       openAgentSessionRecordStore: vi.fn(async () => ({}))
     }

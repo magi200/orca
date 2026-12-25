@@ -19,12 +19,12 @@ function randomFrom(seed: number): () => number {
   return () => {
     state = (state + 0x6d2b79f5) | 0
     let t = Math.imul(state ^ (state >>> 15), 1 | state)
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296
   }
 }
 
-/** A chat as OrcaVIP runs it: a message joins the running turn or waits, and turns run one at a time. */
+/** A chat as Orca runs it: a message joins the running turn or waits, and turns run one at a time. */
 function simulate(world: World, name: string, seed: number, sound: () => boolean) {
   const next = randomFrom(seed)
   const chance = (p: number) => next() < p

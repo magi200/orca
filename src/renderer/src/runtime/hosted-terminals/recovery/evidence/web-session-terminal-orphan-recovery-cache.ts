@@ -232,3 +232,9 @@ export function cacheStablePaneResolutionFailure(args: {
     cachedPaneResolutionFailures.delete(oldest)
   }
 }
+
+export function clearCachedSurfaceResolutions(): void {
+  stableSurfaceRecoveryFailures.clear()
+  cachedPaneResolutionFailures.clear()
+  surfaceInventoryAbsences.clear()
+}

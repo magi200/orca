@@ -6,7 +6,8 @@ import type { ActivityInboxEntry } from './activity-inbox-entries'
 import {
   isActivityInboxEntryClearable,
   isActivityInboxEntryNews,
-  isActivityInboxEntryUnread
+  isActivityInboxEntryUnread,
+  keptListedOnOpen
 } from './activity-inbox-entry-state'
 import { clearActivityInboxEntries } from './activity-inbox-clear'
 import { isListedUnderUnreads } from './activity-inbox-filters'
@@ -18,8 +19,7 @@ import {
 } from './activity-inbox-bot-item-reads'
 import type { ActivityInboxSelection } from './activity-inbox-selection'
 import type { ActivityInboxRowHandlers } from './ActivityInboxRowControls'
-import type { ActivityInboxBulkAction } from './ActivityInboxBulkActions'
-import type { ActivityInboxPickPreset } from './ActivityInboxPickControl'
+import type { ActivityInboxBulkAction, ActivityInboxPickPreset } from './ActivityInboxToolbar'
 
 type ThreadActions = {
   markThreadsRead: (threads: readonly AgentPaneThread[]) => void
@@ -35,7 +35,9 @@ type Inputs = {
   threadActions: ThreadActions
   selection: ActivityInboxSelection
   unreadsOnly: boolean
-  popoverItemKey: string | null
+  keptWhileUnreadsOnly: ReadonlySet<string>
+  /** Keeps opened rows listed under Unreads after they turn read; marking a row read lets it go. */
+  keepListed: (keys: readonly string[]) => void
   openedKey: string | null
   setOpened: (entry: ActivityInboxEntry | null) => void
   setPopoverItem: (item: null) => void
@@ -97,17 +99,18 @@ export function useActivityInboxActions(inputs: Inputs) {
   // Opening a row marks only that row read: an agent through its acknowledgement, a bot item through its own mark.
   const openEntry = useCallback(
     (entry: ActivityInboxEntry) => {
-      const { setOpened, setPopoverItem, threadActions, unreadsOnly } = ref.current
+      const { setOpened, setPopoverItem, threadActions, keepListed } = ref.current
       setOpened(entry)
       if (entry.kind !== 'item') {
         setPopoverItem(null)
       }
+      // Read or not: an item answered in its popover must not leave the list and take the popover with it.
+      keepListed(keptListedOnOpen(entry))
       if (entry.kind === 'agent') {
         threadActions.markThreadsRead([entry.thread])
       } else if (entry.kind === 'item') {
         markRead([entry])
       }
-      return unreadsOnly && entry.kind !== 'access'
     },
     [markRead]
   )
@@ -197,12 +200,12 @@ export function useActivityInboxActions(inputs: Inputs) {
         if (!entry || !isActivityInboxEntryNews(entry)) {
           return false
         }
-        const { unreadsOnly, popoverItemKey } = ref.current
+        const { unreadsOnly, keptWhileUnreadsOnly } = ref.current
         const leaves =
           unreadsOnly &&
           entry.kind !== 'access' &&
           !entry.read &&
-          !isListedUnderUnreads({ ...entry, read: true }, popoverItemKey)
+          !isListedUnderUnreads({ ...entry, read: true }, keptWhileUnreadsOnly)
         toggleRead(entry)
         return leaves
       },

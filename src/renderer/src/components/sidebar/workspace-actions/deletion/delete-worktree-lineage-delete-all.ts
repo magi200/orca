@@ -2,6 +2,7 @@ import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
 import type { HostScopedWorktreeKey } from '../../../../../../shared/worktree/host-qualified-identity'
 import type { WorktreeDeleteIdentity } from './worktree-delete-request'
+import './delete-worktree-flow'
 import { runWorktreeDeletesInParallel } from './worktree-delete-execution'
 import type { ConfirmedUnsavedDiscards } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 
@@ -19,6 +20,7 @@ export function runLineageDeleteAll(args: {
   closeModal: () => void
   onDeleted: ((deleted: WorktreeRemovalTarget[]) => void) | null | undefined
   confirmedDiscards: ConfirmedUnsavedDiscards
+  confirmedOtherApps: ReadonlySet<HostScopedWorktreeKey>
 }): void {
   if (args.deleteAllTargetCount <= 1) {
     return
@@ -35,7 +37,8 @@ export function runLineageDeleteAll(args: {
     {
       force: args.forceOnConfirm,
       onForceDeleted: args.onForceDeleted,
-      confirmedDiscards: args.confirmedDiscards
+      confirmedDiscards: args.confirmedDiscards,
+      confirmedOtherApps: args.confirmedOtherApps
     },
     args.lineageParentIdentityByIdentity
   )

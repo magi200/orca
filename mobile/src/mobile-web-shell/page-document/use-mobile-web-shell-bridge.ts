@@ -85,7 +85,7 @@ export type MobileWebShellBridgeView = {
    * serves never said it takes one — the caller then leaves the key to the navigator.
    */
   readonly sendBack: () => boolean
-  /** Hands the mounted host one "Open OrcaVIP" connector return link. False with no host or an older page. */
+  /** Hands the mounted host one "Open Orca" connector return link. False with no host or an older page. */
   readonly sendConnectorReturn: (link: ConnectorLinkDeepLink) => boolean
 }
 
@@ -112,6 +112,8 @@ export type MobileWebShellBridgeArgs = {
   ownsHostArea?: boolean
   /** The status this connection's verdict proved for the shown document; null holds desktop-bound frames. */
   hostStatus?: HostStatusReply | null
+  /** The chat an older page was held from, once the host didn't confirm it: nothing held is sent there. */
+  replacedChat?: string | null
   onNavigate: (href: string, replace: boolean) => void
   onExternalLink: (url: string) => void
   onHaptic: (kind: BridgeHapticsKind) => void
@@ -126,7 +128,7 @@ export type MobileWebShellBridgeArgs = {
   onPagePainted: () => void
   // Document resets explicitly publish false so retired pages cannot retain Back.
   onPageBackClaim: (claimed: boolean) => void
-  onPageLocation: (href: string, trail?: string[]) => void
+  onPageLocation: (href: string) => void
   onPageSwapSafe: (safe: boolean, round: number) => void
   /** The page shows a terminal with its key row, or stopped; false again on each new document. */
   onTerminalKeyRailClaim: (
@@ -135,7 +137,7 @@ export type MobileWebShellBridgeArgs = {
     toolbar?: BridgeTerminalToolbar
   ) => void
   onConnectorReturnClaim?: (sources: readonly ConnectorLinkSource[], reassert: boolean) => void
-  /** The page applied a one-shot route param and asks for it to be erased. */
+  /** The page applied a one-shot route param and asks for it to be erased (ruling 34). */
   onRouteParamClear: (param: BridgeClearableRouteParam, value: string) => void
   onRouteRefused: (issue: string) => void
   onBinaryFramesDropped: (total: number) => void
@@ -151,7 +153,7 @@ export function useMobileWebShellBridge(args: MobileWebShellBridgeArgs): MobileW
   const hostRef = useRef<MountedHost | null>(null)
   // Preserve Back across same-document client rebuilds, stamped by session so the next document cannot inherit it.
   const establishedBackRef = useRef<EstablishedBack | null>(null)
-  // Hold fresh props in a ref so renders cannot rebuild the host and settle pending work; paneKey updates publish init without remounting.
+  // Hold fresh props in a ref so renders cannot rebuild the host and settle pending work; paneKey updates publish init without remounting (ruling 33.1).
   const argsRef = useRef(args)
   // Read identity lazily without rebuilding a live host just to refresh a string.
   const clientIdRef = useRef(clientId)
@@ -236,6 +238,14 @@ export function useMobileWebShellBridge(args: MobileWebShellBridgeArgs): MobileW
       mounted.host.publishPageGeometry(args.pageGeometry)
     }
   }, [buildId, client, sessionId, snapshot, args.pageGeometry])
+
+  // Declared before the verdict's publish, which sends what still waits.
+  const { replacedChat } = args
+  useEffect(() => {
+    if (replacedChat && hostRef.current?.sessionId === sessionId) {
+      hostRef.current.host.refuseHeldWritesTo(replacedChat)
+    }
+  }, [replacedChat, sessionId])
 
   // A rebuilt host already starts from the latest scheme, language and verdict; each publish re-sends init only when its value changed under a live page.
   const { colorScheme, uiLocale } = args

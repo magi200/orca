@@ -1,12 +1,12 @@
 import { WorktreeCreateCollisionError } from '../../../../shared/new-workspace/worktree-create-collision'
 import { getBranchConflictKind } from '../../../git/refs/resolution/repo-branch-conflict'
-import { getSelectedReviewBranch } from '../../../workspaces/creation/selected-review-branch'
+import { getSelectedReviewBranch } from '../../integrations/reviews/selected-review-branch'
 import type { RemoteTrackingBase } from '../../repositories/runtime-remote-fetch-controller'
 import type { RuntimeManagedWorktreeCreateArgs } from './runtime-managed-worktree-create-types'
 import {
   canCheckoutExistingLocalBranch,
   resolveCreateBranchName
-} from '../../../workspaces/creation/worktree-create-branch'
+} from './runtime-worktree-create-git'
 
 /** open-existing-v2 pins the selected branch, or refuses before any candidate is tried. */
 export async function resolveExplicitReuseBranch(args: {

@@ -23,7 +23,7 @@ export type NativeChatSignInButton = {
 export type NativeChatSignInNoticeView = {
   signedIn: boolean
   button: NativeChatSignInButton | null
-  /** Replaces the row's usual words where the user needs to know what comes next, so it never hides in a tooltip. */
+  /** Replaces the sentence where Sign in needs a step it can't do itself, so the step never hides in a tooltip. */
   steps?: string
 }
 
@@ -32,24 +32,15 @@ export function nativeChatNotSignedInSentence(
   t: Translate = translate,
   setup?: Pick<
     NativeChatHostSetup,
-    'signInAccountLabel' | 'nextAccountLabel' | 'switchedToSignInAccount' | 'hostLabel'
+    'signInAccountLabel' | 'switchedToSignInAccount' | 'hostLabel'
   > | null
 ): string {
   const account = setup?.signInAccountLabel?.trim()
   if (account) {
-    const nextAccount = setup?.nextAccountLabel?.trim()
-    // Two logins can share an email; repeating it would read as the same account.
-    if (nextAccount && nextAccount !== account) {
-      return t(
-        'components.native-chat.signInNotice.notSignedInNextAccount',
-        "{{agent}} isn't signed in on {{account}}. Your next message uses {{nextAccount}}.",
-        { agent: agentName, account, nextAccount }
-      )
-    }
     if (setup?.switchedToSignInAccount) {
       return t(
         'components.native-chat.signInNotice.switchedAccountNotSignedIn',
-        "OrcaVIP switched this chat to {{account}}, which isn't signed in.",
+        "Orca switched this chat to {{account}}, which isn't signed in.",
         { account }
       )
     }
@@ -164,20 +155,7 @@ export function nativeChatSignInNoticeView(
     return null
   }
   if (signIn.signedIn) {
-    const nextAccount = input.setup?.nextAccountLabel
-    return {
-      signedIn: true,
-      button: null,
-      ...(nextAccount
-        ? {
-            steps: t(
-              'components.native-chat.signInNotice.signedInNextAccount',
-              'Signed in. Your next message uses {{nextAccount}}.',
-              { nextAccount }
-            )
-          }
-        : {})
-    }
+    return { signedIn: true, button: null }
   }
   // Pi and OMP open their CLI; the user still types its login command there.
   const slashCommand =

@@ -177,15 +177,10 @@ export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh exten
         (candidate) => candidate.type === 'terminal' && candidate.id === tab.id
       )
       const session = this.getWorkspaceSessionForWorktree(worktreeId)
-      const needsStart =
+      const shouldMaterializePendingTerminal =
         publicTab?.type === 'terminal' &&
         // A window may still list a slept pane's stopped terminal: main's own record decides.
-        (publicTab.status !== 'ready' || sleptPaneAwaitsWake(session, pane, this.ptysById))
-      const heldByRemoval =
-        automatic && needsStart && this.isRemovingTabWorkspace(worktreeId, pane.tabId)
-      const shouldMaterializePendingTerminal =
-        needsStart &&
-        !heldByRemoval &&
+        (publicTab.status !== 'ready' || sleptPaneAwaitsWake(session, pane, this.ptysById)) &&
         // Explicit tab opens wake slept panes (#11598); refuse only automatic probes.
         (!automatic ||
           (!this.isDeliberatelyParkedPane(worktreeId, tab) &&
@@ -267,15 +262,14 @@ export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh exten
       if (!automatic) {
         recordShownTerminalUserOpen(this, worktreeId, targetTab.id)
       }
-      const focusHost = targetsHost && !heldByRemoval
-      if (focusHost && (!windowOwns(worktreeId) || !this.notifier?.focusTerminal)) {
+      if (targetsHost && (!windowOwns(worktreeId) || !this.notifier?.focusTerminal)) {
         if (
           !targetTab.isActive &&
           this.shouldPersistHeadlessMobileSessionActivation(snapshot!, targetTab)
         ) {
           this.activateHeadlessMobileSessionTerminalTab(worktreeId, snapshot!, targetTab)
         }
-      } else if (focusHost) {
+      } else if (targetsHost) {
         this.notifier?.focusTerminal?.(targetTab.parentTabId, worktreeId, targetTab.leafId)
       }
       return this.applyMobileSessionTabNavigation(
@@ -294,8 +288,10 @@ export abstract class OrcaRuntimeWithPerformMobileSessionPtyRecordsRefresh exten
       if (targetsHost && windowOwns(worktreeId)) {
         this.notifier?.focusEditorTab?.(tab.id, worktreeId)
       }
-    } else if (targetsHost && windowOwns(worktreeId)) {
-      this.notifier?.focusEditorTab?.(tab.id, worktreeId)
+    } else {
+      if (targetsHost && windowOwns(worktreeId)) {
+        this.notifier?.focusEditorTab?.(tab.id, worktreeId)
+      }
     }
     const current = await this.getMobileSessionTabsForWorktree(worktreeId, undefined, {
       includeAgentSenders: opts.includeAgentSenders

@@ -9,7 +9,7 @@ type ClientHostedTabsRuntime = {
   retireRuntimeOwnedBrowserSessionTab(worktreeId: string, browserPageId: string): boolean | void
 }
 
-/** Unpairing a desktop removes its pages and its own tabs: nothing else can host or close them. */
+/** Unpairing a desktop removes its pages and its own tabs: nothing else can host or close them (L317). */
 export function forgetPairedDeviceBrowserTabs(
   runtime: ClientHostedTabsRuntime,
   pairedDeviceId: string

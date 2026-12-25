@@ -19,10 +19,6 @@ import { registerDictationComposerTarget } from '../../../dictation/dictation-in
 import { useSendAfterDictation } from '../../../dictation/use-dictation-queued-send'
 import { insertNativeChatComposerDraftText } from '../../drafts/native-chat-composer-draft-insertion'
 import { registerNativeChatComposerDestination } from '../../composer/focus/native-chat-composer-destination'
-import {
-  textAfterPickedCommand,
-  type NativeChatComposerInput
-} from '../../composer/editor/native-chat-composer-input'
 import type { NativeChatComposerSendIntent } from '../../composer/submit/native-chat-composer-send-intent'
 import type {
   NativeChatComposerProps,
@@ -56,9 +52,7 @@ export function useNativeChatComposerEditSession({
   agent: AgentType
   structuredTransport: NativeChatStructuredComposerTransport | undefined
   sendStructured: (text: string) => void
-  ptyCommandRouting: Parameters<typeof useNativeChatPickerCommandDispatch>[0] & {
-    textareaRef: RefObject<NativeChatComposerInput | null>
-  }
+  ptyCommandRouting: Parameters<typeof useNativeChatPickerCommandDispatch>[0]
   setNotice: (text: string) => void
   disabled: boolean
   sendHeld: boolean
@@ -186,20 +180,11 @@ export function useNativeChatComposerEditSession({
     [completeItem, refuseEditCommand]
   )
 
-  const { textareaRef } = ptyCommandRouting
   const dispatchPtyPickerCommand = useNativeChatPickerCommandDispatch(ptyCommandRouting)
   const dispatchPickerCommand = useCallback(
-    (command: Parameters<typeof dispatchPtyPickerCommand>[0]) => {
-      // A send clears the whole draft, so with text past the command Enter completes it, as Tab does.
-      if (textAfterPickedCommand(textareaRef.current, command).trim()) {
-        completeItem(command)
-      } else if (structuredTransport) {
-        sendStructured(`/${command.name}`)
-      } else {
-        dispatchPtyPickerCommand(command)
-      }
-    },
-    [textareaRef, completeItem, structuredTransport, sendStructured, dispatchPtyPickerCommand]
+    (command: Parameters<typeof dispatchPtyPickerCommand>[0]) =>
+      structuredTransport ? sendStructured(`/${command.name}`) : dispatchPtyPickerCommand(command),
+    [structuredTransport, sendStructured, dispatchPtyPickerCommand]
   )
   const fieldOverrides = editSession
     ? {

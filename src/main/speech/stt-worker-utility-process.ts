@@ -19,12 +19,7 @@ export function spawnSttUtilityProcess(options: { cpuOnly: boolean }): SttWorker
   const worker = new SttWorkerChildProcess({
     send: (message) => child.postMessage(message),
     sendPort: (message, port) => child.postMessage(message, [port]),
-    kill: () => {
-      // kill() does nothing before the process launches; without this it would load a model nobody can stop.
-      if (!child.kill()) {
-        child.once('spawn', () => child.kill())
-      }
-    }
+    kill: () => child.kill()
   })
   logSttWorkerStderr(child.stderr)
   child.on('message', (message) => worker.receiveMessage(message))

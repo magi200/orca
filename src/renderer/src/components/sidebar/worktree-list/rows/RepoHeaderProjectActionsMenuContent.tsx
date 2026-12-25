@@ -5,6 +5,7 @@ import {
   EyeOff,
   FolderInput,
   FolderTree,
+  // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
   SlidersHorizontal,
   Trash2
@@ -28,13 +29,12 @@ import type {
   WorktreeVisibilityDefaults
 } from '../../../../../../shared/repository/repo-types'
 import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
+import '../../../../../../shared/worktree/visibility/ownership'
 import {
   effectiveExternalWorktreeVisibility,
   isLegacyRepoForExternalWorktreeVisibility
 } from '../../../../../../shared/worktree/visibility/external-worktree-visibility'
-import { getProjectGroupMoveTargetHosts } from '@/store/project-groups/project-group-owner-routing'
 import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
-import { ProjectGroupMoveTargetName } from './ProjectGroupMoveTargetName'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
 import type { RepoHeaderProjectActions } from './repo-header-project-actions'
 import {
@@ -55,7 +55,7 @@ function getWorktreeVisibilityMenuLabel(
   return visibility === 'show'
     ? t(
         'auto.components.sidebar.repoHeaderProjectActions.hideNonOrcaWorktrees',
-        'Hide non-OrcaVIP worktrees'
+        'Hide non-Orca worktrees'
       )
     : t(
         'auto.components.sidebar.repoHeaderProjectActions.showHiddenWorktrees',
@@ -84,7 +84,6 @@ export function RepoHeaderProjectActionsMenuContent({
 }): React.JSX.Element {
   const t = useTranslate()
   const moveChoices = getProjectGroupMoveTargets(projectGroups, repo)
-  const moveChoiceHosts = getProjectGroupMoveTargetHosts(projectGroups, moveChoices, repo)
   return (
     <DropdownMenuContent
       align={align}
@@ -132,10 +131,7 @@ export function RepoHeaderProjectActionsMenuContent({
                 disabled={repo.projectGroupId === group.id}
                 onSelect={() => actions.onMoveProjectToGroup(repo, group.id)}
               >
-                <ProjectGroupMoveTargetName
-                  name={group.name}
-                  hostId={moveChoiceHosts.get(group.id)}
-                />
+                <span className="max-w-48 truncate">{group.name}</span>
               </DropdownMenuItem>
             ))}
           </DropdownMenuSubContent>

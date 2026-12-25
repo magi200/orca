@@ -32,7 +32,7 @@ export async function getRepoSlugCached(
     const target = getGitHubSourceRuntimeTarget(sourceContext)
     const slug =
       target.kind === 'environment'
-        ? await callRuntimeRpc(
+        ? await callRuntimeRpc<RepoSlug | null>(
             target,
             'github.repoSlug',
             { repo: getGitHubRuntimeRepoId(sourceContext, repo.id) },

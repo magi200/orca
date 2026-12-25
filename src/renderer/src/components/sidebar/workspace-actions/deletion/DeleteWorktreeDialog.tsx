@@ -1,9 +1,11 @@
 import React, { useCallback, useMemo, useState } from 'react'
+import { DialogWarning } from '@/components/ui/dialog-parts'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { DeleteWorktreeError } from './DeleteWorktreeError'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
+import './delete-worktree-flow'
 import { runWorktreeDeletesInParallel } from './worktree-delete-execution'
 import { resolveWorktreeDeleteDialogError } from './worktree-delete-error-display'
 import { getWorkspaceDeleteLineage } from './workspace-delete-lineage'
@@ -13,17 +15,18 @@ import { DeleteWorktreeDialogFooter } from './DeleteWorktreeDialogFooter'
 import { DeleteWorktreeDialogHeading } from './DeleteWorktreeDialogDescription'
 import { DeleteWorktreeTargetPreview } from './DeleteWorktreeTargetPreview'
 import { DeleteWorktreeChangesSummary } from './DeleteWorktreeChangesSummary'
-import { DeleteWorktreeWarnings } from './DeleteWorktreeWarnings'
 import { useRemovalUnsavedFiles } from './use-removal-unsaved-files'
 import { persistDeleteWorktreeConfirmSkipPreference } from './delete-worktree-preference-toast'
 import {
   countFolderWorkspaceDeletes,
   getDeleteWorktreeDialogCopy,
+  getOtherAppWorkspacesWarning,
   getTaskDeletionReview,
   getDeleteWorktreeDialogTitle,
   getDeleteWorktreeLineageDialogDescription,
   isFolderWorkspaceDelete as getIsFolderWorkspaceDelete
 } from './delete-worktree-dialog-copy'
+import { otherAppWorkspaces } from './worktree-delete-request'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
@@ -211,6 +214,21 @@ const DeleteWorktreeDialog = React.memo(function DeleteWorktreeDialog() {
     repoMap
   })
 
+  const confirmedOtherApps = useMemo(
+    () =>
+      new Set(
+        otherAppWorkspaces(deleteTargets)
+          // Removing a plain folder from the list touches no files.
+          .filter((target) => !getIsFolderWorkspaceDelete(repoMap, target))
+          .map(getWorktreeHostIdentity)
+      ),
+    [deleteTargets, repoMap]
+  )
+  const otherAppWarning = getOtherAppWorkspacesWarning(
+    confirmedOtherApps.size,
+    deleteTargets.length,
+    t
+  )
   const { taskWarning, taskBlocked } = getTaskDeletionReview(deleteTargets, statuses, t)
 
   const handleOpenChange = useDeleteWorktreeDialogDismissal({
@@ -257,14 +275,16 @@ const DeleteWorktreeDialog = React.memo(function DeleteWorktreeDialog() {
           removeWorktree,
           closeModal,
           onDeleted,
-          confirmedDiscards
+          confirmedDiscards,
+          confirmedOtherApp: confirmedOtherApps.size > 0
         })
       } else {
         // This modal already confirms destructive removal; dirty files must not require a second Force Delete confirmation.
         const deletePromise = runWorktreeDeletesInParallel(currentWorktrees, {
           force: forceOnConfirm,
           onForceDeleted: handleForceDeletedFromToast,
-          confirmedDiscards
+          confirmedDiscards,
+          confirmedOtherApps
         })
         // The workspace card owns progress feedback; close this confirmation when deletion starts.
         closeModal()
@@ -285,7 +305,8 @@ const DeleteWorktreeDialog = React.memo(function DeleteWorktreeDialog() {
       worktreeDeleteIdentities,
       worktreeId,
       resolveConfirmedTargets,
-      deleteTargets
+      deleteTargets,
+      confirmedOtherApps
     ]
   )
 
@@ -299,7 +320,8 @@ const DeleteWorktreeDialog = React.memo(function DeleteWorktreeDialog() {
       onForceDeleted: handleForceDeletedFromToast,
       closeModal,
       onDeleted,
-      confirmedDiscards: confirmUnsavedDiscard(useAppStore.getState, deleteTargets)
+      confirmedDiscards: confirmUnsavedDiscard(useAppStore.getState, deleteTargets),
+      confirmedOtherApps
     })
   }
 
@@ -373,7 +395,10 @@ const DeleteWorktreeDialog = React.memo(function DeleteWorktreeDialog() {
           />
         ) : null}
 
-        <DeleteWorktreeWarnings task={taskWarning} localFiles={atRiskLocalFilesByIdentity} />
+        {otherAppWarning && !isMainWorktree ? (
+          <DialogWarning>{otherAppWarning}</DialogWarning>
+        ) : null}
+        {taskWarning ? <DialogWarning>{taskWarning}</DialogWarning> : null}
         {error}
 
         <DeleteWorktreeDialogFooter

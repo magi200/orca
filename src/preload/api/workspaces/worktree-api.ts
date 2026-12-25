@@ -123,9 +123,9 @@ export type WorktreeApi = {
   sleepReopened: (worktreeId: string) => Promise<void>
   /** True once running, so the renderer's subsequent spawn reattaches. */
   resumeSleptPane: (
-    pane: { worktreeId: string; tabId: string; leafId: string; passive?: true },
+    pane: { worktreeId: string; tabId: string; leafId: string },
     automatic?: boolean
-  ) => Promise<boolean | 'removing'>
+  ) => Promise<boolean>
   /** Drops main's workspace-sleep record only while no tab holds its pane. */
   retireStrandedSleepRecord: (args: { worktreeId: string; paneKey: string }) => Promise<void>
   remove: (args: {
@@ -140,6 +140,7 @@ export type WorktreeApi = {
     allowFailedArchiveHook?: boolean
     snapshotPruneBatchId?: string
     requireMissingCheckout?: boolean
+    confirmedOtherApp?: boolean
   }) => Promise<RemoveWorktreeResult | WorktreeRemovalRefusedReply>
   // Forget local metadata without remote Git/FS work, even when the SSH host is unavailable.
   forgetLocal: (args: {

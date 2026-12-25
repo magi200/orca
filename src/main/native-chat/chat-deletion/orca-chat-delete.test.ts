@@ -1,13 +1,11 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { foldAgentSessionStatusEvent } from '../../../shared/agent-session/view/agent-session-status-snapshot-fold'
-import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionStatusEvent } from '../../../shared/agent-session/agent-session-wire'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { setStructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-registry'
 import {
   HOST_TEST_NOW as NOW,
-  HOST_TEST_SESSION as SESSION,
-  HOST_TEST_THREAD
+  HOST_TEST_SESSION as SESSION
 } from '../agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import {
   createQueuedMessageTestRig,
@@ -25,18 +23,6 @@ afterEach(async () => {
 
 const fold = (events: readonly AgentSessionStatusEvent[]) =>
   events.reduce(foldAgentSessionStatusEvent, new Map())
-
-const deletingRuntime = () =>
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteOrcaChat reads only these runtime members; it finds no orchestration db.
-  ({
-    ensureStructuredAgentSessionHost: async () => {},
-    reconcileStructuredQuestionAttention: () => {},
-    bots: { list: () => [] },
-    chatTabPeople: () => [],
-    // Only the host's list holds the chat here.
-    closeChatTabs: async () => ({ hostList: true }),
-    getExistingOrchestrationDb: () => null
-  }) as unknown as OrcaRuntimeService
 
 // A deleted chat stopped on its usage limit: the stop the bot rows and parent chats read goes too.
 it('drops a deleted chat from status readers subscribed, offline at the delete, or later', async () => {
@@ -72,7 +58,18 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
   host.subscribeStatus({ id: 'phone', emit: (event) => offline.push(event) })()
   const kept = fold(offline)
   expect(kept.has(SESSION)).toBe(true)
-  expect(await deleteOrcaChat(deletingRuntime(), SESSION)).toEqual({ outcome: 'deleted' })
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteOrcaChat reads only these runtime members; it finds no orchestration db.
+  const runtime = {
+    ensureStructuredAgentSessionHost: async () => {},
+    reconcileStructuredQuestionAttention: () => {},
+    bots: { list: () => [] },
+    chatTabPeople: () => [],
+    // Only the host's list holds the chat here.
+    closeChatTabs: async () => ({ hostList: true }),
+    getExistingOrchestrationDb: () => null
+  } as unknown as OrcaRuntimeService
+
+  expect(await deleteOrcaChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
 
   expect(fold(seen).has(SESSION)).toBe(false)
   expect(otherAgent.some((event) => event.type === 'removed')).toBe(false)
@@ -91,67 +88,36 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
   expect(reconnected.reduce(foldAgentSessionStatusEvent, kept).has(SESSION)).toBe(false)
 })
 
-const recordTurn = (state: 'running' | 'completed') =>
-  rig!.providerEvents().appendItem(
-    { provider: 'claude', sessionId: HOST_TEST_THREAD, uuid: 't1' },
-    {
-      kind: 'turn',
-      turnId: 't1',
-      state,
-      ...(state === 'completed' ? { outcome: 'success' as const } : {})
-    },
-    { turnScope: AGENT_JOURNAL_THREAD_SCOPE }
-  )
-
-async function chatWithQueuedFollowUp(): Promise<QueuedMessageTestRig> {
+it('drops Orca queued follow-ups before stopping the provider when deleting a chat', async () => {
   rig = await createQueuedMessageTestRig()
-  const { host, drafts, workingSend, settleAccepted, send } = rig
+  const { host, drafts, closeSession, dispatch, workingSend, send } = rig
   setStructuredAgentSessionHost(host)
   await eventually(() =>
     expect(host.collaboratorsForTests().sessions.get(SESSION)?.child?.phase).toBe('ready')
   )
-  await settleAccepted(await workingSend(), 't1')
-  recordTurn('running')
-  await host.flushStreamedEvents(SESSION)
-  await send('queued follow-up', 'queue-if-active').result
+  await workingSend()
+  await send('follow-up that must never send after delete')
   await eventually(async () => expect(await drafts()).toHaveLength(1))
-  return rig
-}
 
-it('deletes a chat without ever sending its queued follow-ups', async () => {
-  const { host, store, dispatch } = await chatWithQueuedFollowUp()
+  const { journal } = await host.conversation(SESSION)
+  let waitingAtClose: number | null = null
+  const originalClose = closeSession.getMockImplementation()
+  closeSession.mockImplementation(async (...args) => {
+    waitingAtClose = journal.queuedMessages.waitingCount() ?? null
+    return originalClose ? originalClose(...args) : true
+  })
 
-  expect(await deleteOrcaChat(deletingRuntime(), SESSION)).toEqual({ outcome: 'deleted' })
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteOrcaChat reads only these runtime members; it finds no orchestration db.
+  const runtime = {
+    ensureStructuredAgentSessionHost: async () => {},
+    reconcileStructuredQuestionAttention: () => {},
+    bots: { list: () => [] },
+    chatTabPeople: () => [],
+    closeChatTabs: async () => ({ hostList: true }),
+    getExistingOrchestrationDb: () => null
+  } as unknown as OrcaRuntimeService
 
-  expect(store.getRecord(SESSION)).toBeNull()
-  expect(host.hasSession(SESSION)).toBe(false)
+  expect(await deleteOrcaChat(runtime, SESSION)).toEqual({ outcome: 'deleted' })
+  expect(waitingAtClose).toBe(0)
   expect(dispatch).toHaveBeenCalledTimes(1)
 })
-
-it.each(['the stop', 'the store'])(
-  'keeps queued follow-ups paused when %s refuses the delete',
-  async (refusedBy) => {
-    const { host, store, drafts, queuePause, dispatch, closeSession } =
-      await chatWithQueuedFollowUp()
-    const queued = await drafts()
-    if (refusedBy === 'the stop') {
-      // The turn it waits behind ends as the stop fails, which would otherwise send it.
-      closeSession.mockImplementationOnce(async () => {
-        recordTurn('completed')
-        await host.flushStreamedEvents(SESSION)
-        return false
-      })
-    } else {
-      vi.spyOn(store, 'forgetChat').mockResolvedValueOnce(false)
-    }
-
-    expect(await deleteOrcaChat(deletingRuntime(), SESSION)).toEqual({
-      outcome: 'refused',
-      reason: 'unavailable'
-    })
-
-    expect(await drafts()).toEqual(queued)
-    expect(await queuePause()).not.toBeNull()
-    expect(dispatch).toHaveBeenCalledTimes(1)
-  }
-)

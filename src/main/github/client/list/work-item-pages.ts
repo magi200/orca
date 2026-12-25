@@ -9,7 +9,6 @@ import {
   type LocalGitExecOptions
 } from '../../repositories/github-repository-identity'
 import type { GitHubRepositoryIdentity as OwnerRepo } from '../../../../shared/github/repositories/repository-identity'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { githubHostExecOptions } from '../../repositories/github-repository-host'
 import { githubPRStackExecutionScope } from './../github-exec-scope'
 import { hydrateWorkItemRepositoryMergeMetadata } from './../detect/hydrate-work-item-merge-metadata'
@@ -153,7 +152,7 @@ export async function listQueriedWorkItems(
       successfulRequestCount += 1
       return { items }
     } catch (err) {
-      const stderr = errorMessage(err)
+      const stderr = err instanceof Error ? err.message : String(err)
       if (classifyGitHubUnavailable(stderr)) {
         availabilityError = err
       } else {
@@ -193,7 +192,7 @@ export async function listQueriedWorkItems(
       return hydrated
     } catch (err) {
       console.warn('listQueriedWorkItems PRs partial failure:', err)
-      const stderr = errorMessage(err)
+      const stderr = err instanceof Error ? err.message : String(err)
       prsError = classifyListPrsError(stderr)
       if (classifyGitHubUnavailable(stderr)) {
         availabilityError ??= err

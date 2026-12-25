@@ -12,7 +12,6 @@ import {
   DropdownMenuTrigger
 } from '../../../ui/dropdown-menu'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 // Sonner hides toasts through collapsed stacking or its visible-toast limit.
 function isHiddenInToastStack(toastElement: Element): boolean {
@@ -98,7 +97,7 @@ export function WorktreeForceDeleteButton({
         } catch (error) {
           toast.error(
             t('workspaceDeletion.preferenceSaveFailed', 'Could not save deletion preference'),
-            { description: errorMessage(error) }
+            { description: error instanceof Error ? error.message : String(error) }
           )
           return false
         }

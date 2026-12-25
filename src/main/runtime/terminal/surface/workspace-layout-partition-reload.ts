@@ -67,7 +67,7 @@ export function loadWholePartition(
   context: WorkspaceLayoutLoadContext
 ): PartitionLoad {
   const { loaded, subsumedByKey } = loadWorkspaceLayoutParts(hostId, session, context)
-  // Legacy surface tombstones keep whole loads.
+  // Window-owned builds and legacy surface tombstones keep whole loads.
   if (hasEntries(session.terminalSurfaceTombstonesByPaneKey)) {
     return { loaded }
   }

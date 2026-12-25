@@ -1,37 +1,27 @@
-import { expect, it } from 'vitest'
-import {
-  createFakeRpcClient,
-  rpcSuccess
-} from '../../mobile-web-shell/test-support/bridge-host-test-fakes'
+import { expect, it, vi } from 'vitest'
+import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { requestWorktreeRemove } from './worktree-remove-request'
 
-async function outcomeOf(result: unknown) {
-  const client = createFakeRpcClient()
-  const outcome = requestWorktreeRemove(
-    client,
-    { worktreeId: 'repo::/w/feature' },
-    { runHooks: false }
-  )
-  client.requests[0].resolve(rpcSuccess('1', result))
-  return await outcome
-}
+vi.mock('../../../../src/shared/orca-profiles/official-orca', async (original) => ({
+  ...(await original<object>()),
+  isSeparateFromOfficialOrca: () => true
+}))
 
-it('tells a kept workspace from an accepted delete, and never fails a delete over an unknown reply', async () => {
-  const kept = { removed: false, replacementCheckoutAtPath: true }
-  expect(await outcomeOf(kept)).toEqual({ accepted: false, kept: 'listed' })
-  expect(await outcomeOf({ ...kept, replacementCheckoutUnconfirmed: true })).toEqual({
-    accepted: false,
-    kept: 'unconfirmed'
-  })
-  // Still deleting in the background is not kept; older hosts and odd replies are plain acceptances.
-  for (const accepted of [
-    { removed: true },
-    { removed: false, removing: true },
-    { removed: true, replacementCheckoutAtPath: 'yes', replacementCheckoutUnconfirmed: true },
-    {},
-    null,
-    undefined
-  ]) {
-    expect(await outcomeOf(accepted)).toEqual({ accepted: true })
-  }
+it.each([
+  ['its own', 1, false],
+  ["another app's", undefined, true]
+])('confirms a delete as the sheet asked it: %s', async (_name, createdAt, confirmed) => {
+  const sendRequest = vi.fn(async (_method: string, _params?: unknown) => ({
+    id: '1',
+    ok: true as const,
+    result: { removed: true },
+    _meta: { runtimeId: 'r' }
+  }))
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a delete only sends a request.
+  const client = { sendRequest } as unknown as RpcClient
+  const row = { worktreeId: 'web::/srv/work/fix', createdAt }
+  await requestWorktreeRemove(client, row, { runHooks: false })
+  const params = sendRequest.mock.calls[0]?.[1]
+  expect(params).toMatchObject({ worktree: 'id:web::/srv/work/fix', force: true })
+  expect(JSON.stringify(params).includes('confirmedOtherApp')).toBe(confirmed)
 })

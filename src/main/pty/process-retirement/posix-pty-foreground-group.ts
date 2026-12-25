@@ -69,6 +69,10 @@ async function readOwnProcessRow(currentPid: number): Promise<string> {
   return ownRowCache.row
 }
 
+export function resetPosixPtyForegroundGroupOwnRowCache(): void {
+  ownRowCache = null
+}
+
 /** macOS PID lists scan the whole table (~3.6s vs ~3ms for one PID), timing out into root-only delivery. */
 async function readForegroundGroupTable(rootPid: number, currentPid: number): Promise<string> {
   return `${await runPs(rootPid)}\n${await readOwnProcessRow(currentPid)}`
@@ -105,7 +109,7 @@ export function getPosixPtyForegroundGroup(
   if (normalizeTty(root.tty) !== normalizeTty(ptsName)) {
     return null
   }
-  // A dev daemon may share the PTY; never group-signal OrcaVIP itself.
+  // A dev daemon may share the PTY; never group-signal Orca itself.
   if (rows.some((row) => row.pid === currentPid && row.tty === root.tty)) {
     return null
   }

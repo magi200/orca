@@ -35,14 +35,12 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
   const {
     client,
     createBody,
-    createNotice,
     createTask,
     createTitle,
     createSource,
     createSources,
     creatingTask,
     githubRepoSources,
-    loadTasks,
     selectedCreateGitHubSources,
     selectedCreateIssuePreference,
     selectedCreateRepo,
@@ -50,7 +48,6 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
     selectedCreateTargetLabel,
     selectedHostedRepos,
     setCreateBody,
-    setCreateNotice,
     setCreateSource,
     setCreateTitle,
     setGitHubIssueSourcePreference,
@@ -88,11 +85,6 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
   const close = () => {
     setShowCreateTargetPicker(false)
     setShowCreateTask(false)
-    // The issue may have been created since the list was read.
-    if (createNotice?.unconfirmed) {
-      void loadTasks({ silent: true, keepPages: true })
-    }
-    setCreateNotice(null)
   }
   // The picker only opens from the open sheet; a sheet that closed another way must not bring it back.
   if (!visible && (pickingFileIn || pickingSource)) {
@@ -118,7 +110,6 @@ function MobileTasksCreateDrawer({ model }: { model: ConnectionPresentationModel
             busy: creatingTask
           }}
         />
-        {createNotice ? <SettingsNote error>{createNotice.text}</SettingsNote> : null}
         <ListGroup style={groupFieldStyles.underHeader}>
           <MessageBox
             key="title"

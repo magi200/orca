@@ -1,8 +1,8 @@
 import type { WorktreeSlice } from '../worktree-slice-contract'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
+import type { WorktreeSliceGet, WorktreeSliceSet } from '../listing/worktree-slice-types'
 export function createUpdateWorktreeBaseStatus(
-  set: AppStoreSet,
-  _get: AppStoreGet
+  set: WorktreeSliceSet,
+  _get: WorktreeSliceGet
 ): WorktreeSlice['updateWorktreeBaseStatus'] {
   return (event) => {
     set((s) => ({
@@ -15,8 +15,8 @@ export function createUpdateWorktreeBaseStatus(
 }
 
 export function createUpdateWorktreeRemoteBranchConflict(
-  set: AppStoreSet,
-  _get: AppStoreGet
+  set: WorktreeSliceSet,
+  _get: WorktreeSliceGet
 ): WorktreeSlice['updateWorktreeRemoteBranchConflict'] {
   return (event) => {
     set((s) => ({

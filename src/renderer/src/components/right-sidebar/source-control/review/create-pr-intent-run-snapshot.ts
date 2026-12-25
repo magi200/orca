@@ -5,10 +5,7 @@ import {
   unchangedReview,
   unchangedUpstream
 } from '../panel/verify-member-proof'
-import {
-  bulkStageRuntimeGitPaths,
-  stageRuntimeGitWorktreeScope
-} from '@/runtime/source-control/git/runtime-git-working-tree-client'
+import { bulkStageRuntimeGitPaths } from '@/runtime/source-control/git/runtime-git-working-tree-client'
 import { operationGitContext } from '../listing/operation-target'
 import type { GitStatusEntry } from '../../../../../../shared/git/status/git-status-types'
 import { isStageableStatusEntry } from '../../../../../../shared/source-control/listing/source-control-discard-all-sequence'
@@ -21,7 +18,6 @@ import {
 import type { SourceControlOperationTarget } from '../listing/operation-target'
 import type { SourceControlWorktreeContext } from '../listing/use-worktree-context'
 import type { SourceControlCreatePrIntentProbes } from './use-create-pr-intent-probes'
-import type { SourceControlBulkOperation } from '../commit/use-bulk-actions'
 
 type MemberMutation = 'fast-forward'
 
@@ -44,7 +40,7 @@ export function createCreatePrIntentRunSnapshot({
   operationTarget,
   refreshGitStatusForCreatePrIntent,
   runIsCurrent,
-  bulkOperation,
+  setIsExecutingBulk,
   token
 }: {
   initialEntries: GitStatusEntry[]
@@ -54,11 +50,10 @@ export function createCreatePrIntentRunSnapshot({
   operationTarget: SourceControlOperationTarget
   refreshGitStatusForCreatePrIntent: SourceControlCreatePrIntentProbes['refreshGitStatusForCreatePrIntent']
   runIsCurrent: () => boolean
-  bulkOperation: SourceControlBulkOperation
+  setIsExecutingBulk: (value: boolean) => void
   token: CreatePrIntentRunToken
 }): CreatePrIntentRunSnapshot {
   let latestStatusEntries = initialEntries
-  let listingIsCapped = false
   let firstRead = true
   let latestUpstreamStatus = initialUpstreamStatus
   let abortedByStaleTarget = false
@@ -120,7 +115,6 @@ export function createCreatePrIntentRunSnapshot({
       throw memberReviewChangedError()
     }
     latestStatusEntries = refreshed.status.entries
-    listingIsCapped = refreshed.status.didHitLimit === true
     latestUpstreamStatus = refreshed.upstreamStatus
     return true
   }
@@ -130,18 +124,14 @@ export function createCreatePrIntentRunSnapshot({
       unstaged: latestStatusEntries.filter((entry) => entry.area === 'unstaged'),
       untracked: latestStatusEntries.filter((entry) => entry.area === 'untracked')
     })
-    if (stagePaths.length === 0 && !listingIsCapped) {
+    if (stagePaths.length === 0) {
       return true
     }
-    const operation = bulkOperation.begin(operationTarget.worktreeId)
+    setIsExecutingBulk(true)
     try {
-      const context = operationGitContext(operationTarget)
-      // A capped listing cannot name every change, so the host stages what it sees.
-      await (listingIsCapped
-        ? stageRuntimeGitWorktreeScope(context, 'all')
-        : bulkStageRuntimeGitPaths(context, stagePaths))
+      await bulkStageRuntimeGitPaths(operationGitContext(operationTarget), stagePaths)
     } finally {
-      bulkOperation.finish(operation)
+      setIsExecutingBulk(false)
     }
     if (abortIfStale()) {
       return false

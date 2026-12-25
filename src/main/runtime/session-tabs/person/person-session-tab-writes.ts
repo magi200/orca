@@ -13,7 +13,8 @@ import {
   type TabPerson,
   type TeammateTabListKey
 } from '../../../bots/team-share/teammate-rules'
-import type { RuntimeAutomationCommandSurface } from '../../integrations/automations/runtime-automation-command-surface'
+import type { Automation } from '../../../../shared/automations/automation-definition'
+import type { ReadonlyAutomationRun } from '../../../../shared/automations/history/automation-run'
 import type {
   StructuredSessionRawPublicationInput,
   StructuredSessionTabPublicationInput
@@ -32,8 +33,11 @@ import type { OrcaRuntimeWithHydrateHeadlessMobileSessionTabsFromWorkspaceSessio
 export type PersonChatTabPublication = StructuredSessionTabPublicationInput & { person: TabPerson }
 
 export abstract class OrcaRuntimeWithPersonSessionTabWrites extends OrcaRuntimeWithPersonSessionTabs {
+  abstract listAutomationRuns(): readonly ReadonlyAutomationRun[]
+  abstract showAutomation(id: string): Automation
   abstract restoreStructuredAgentSessionTabs(): Promise<void>
   abstract notifyMobileSessionTabsChanged(worktreeId?: string): void
+  protected abstract persistClientHostedBrowserPagesForWorktree(worktreeId: string): void
 
   abstract projectStructuredAgentSessionTab(input: StructuredSessionRawPublicationInput): void
   protected abstract changeWindowlessChatTabs(
@@ -54,8 +58,6 @@ export abstract class OrcaRuntimeWithPersonSessionTabWrites extends OrcaRuntimeW
     ...args: Parameters<ActivationMethods['activateMobileSessionTab']>
   ): ReturnType<ActivationMethods['activateMobileSessionTab']>
 
-  declare listAutomationRuns: RuntimeAutomationCommandSurface['listAutomationRuns']
-  declare showAutomation: RuntimeAutomationCommandSurface['showAutomation']
   declare readonly browserTabCreate: RuntimeEdgeCommandSurface['browserTabCreate']
   declare readonly browserTabClose: RuntimeEdgeCommandSurface['browserTabClose']
 
@@ -183,29 +185,6 @@ export abstract class OrcaRuntimeWithPersonSessionTabWrites extends OrcaRuntimeW
   /** Snapshot of all chat sessions currently held in any teammate's tab list. */
   teammateChatTabSessionIds(): ReadonlySet<string> {
     return this.personChatTabs.teammateHeldSessionIds()
-  }
-
-  /** Call before a chat is closed for its replacement. The returned call shows the replacement on
-   *  each device that was showing that chat; this computer's window keeps its own split groups. */
-  holdChatTabPlace(sessionId: string): (nextSessionId: string) => void {
-    const rowOf = (worktreeId: string, chat: string) =>
-      this.mobileSessionTabsByWorktree
-        .get(worktreeId)
-        ?.tabs.find((tab) => tab.type === 'agent-session' && tab.sessionId === chat)
-    const places = [...this.mobileSessionTabsByWorktree.keys()].flatMap((worktreeId) => {
-      const row = rowOf(worktreeId, sessionId)
-      return row
-        ? [{ worktreeId, move: this.clientSessionTabSelections.holdShownTab(worktreeId, row.id) }]
-        : []
-    })
-    return (nextSessionId) => {
-      for (const { worktreeId, move } of places) {
-        const next = rowOf(worktreeId, nextSessionId)
-        if (next && move(next.id)) {
-          this.notifyMobileSessionTabsChanged(worktreeId)
-        }
-      }
-    }
   }
 
   /** Closes a chat's tab for each person, once per list: a teammate's in their own Home closes their

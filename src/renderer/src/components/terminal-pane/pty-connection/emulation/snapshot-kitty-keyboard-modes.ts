@@ -1,17 +1,7 @@
 import { parseTerminalKittyKeyboardFlags } from '../../../../../../shared/terminal/protocol/input-modes/terminal-kitty-keyboard-flags'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
-export type SnapshotKittyKeyboardModes = {
-  applySnapshotKittyKeyboardModes: (
-    snapshotData: string,
-    snapshot: { kittyKeyboardFlags?: number; snapshotSeq?: number }
-  ) => void
-}
-
-type SnapshotKittyKeyboardModesSession = SnapshotKittyKeyboardModes &
-  Pick<ConnectPanePtySession, 'kittyKeyboardModes' | 'recordRendererOrderedSeq'>
-
-export function bindSnapshotKittyKeyboardModes(session: SnapshotKittyKeyboardModesSession): void {
+export function bindSnapshotKittyKeyboardModes(session: ConnectPanePtySession): void {
   session.applySnapshotKittyKeyboardModes = function (
     snapshotData: string,
     snapshot: { kittyKeyboardFlags?: number; snapshotSeq?: number }

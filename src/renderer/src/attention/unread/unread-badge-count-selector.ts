@@ -1,10 +1,5 @@
 import type { PairedDeviceIds } from '@/store/slices/runtime-status/paired-device-id-slot'
 import { getVisibleWorkspaceHostIdSet } from '@/components/sidebar/worktree-list/listing/visible-worktree-host-scope'
-import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
-import {
-  indexHiddenProjects,
-  projectsHiddenHostsRevision
-} from '../../../../shared/project/catalog/hidden-projects'
 import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import { readRecordChanges } from '@/store/record-transitions/keyed-record-change-reads'
 import type { RelayedWslCopies } from '../../../../shared/remote-runtime/relay/relayed-wsl-listed-copies'
@@ -14,20 +9,17 @@ import type { Worktree } from '../../../../shared/worktree/types'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import {
   countUnreadFolderRows,
-  countUnreadRowsKeptByLineage,
+  countUnreadParentsKeptByChildren,
   countUnreadWorktreesInBucket,
-  indexUnreadBadgeLineage,
-  NO_HIDDEN_UNREAD,
-  type BucketUnread,
-  type UnreadBadgeLineage
+  NOT_OWNED_ELSEWHERE,
+  type BucketUnread
 } from './unread-badge-count'
 import {
   isLineageMetadataInvalidated,
   sameBucketLineageVisibility,
   sameCreatorProvenance,
-  sameHiddenUnread
+  sameOwnedElsewhere
 } from './unread-badge-lineage-invalidation'
-import { sidebarParentIdentityReader } from './unread-badge-parent-identities'
 import { selectSidebarChildrenByParentIdentity } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
 import {
   selectFolderWorkspaces,
@@ -99,13 +91,12 @@ export function createUnreadBadgeCountSelector(): (
   let pairingSlot: PairedDeviceIds | null = null
   let pairings: ReadonlyMap<string, string> | null = null
   const bucketCounts = new Map<string, BucketCount>()
-  const hiddenUnreadByRepo = new Map<string, readonly Worktree[]>()
+  const ownedElsewhereByRepo = new Map<string, readonly Worktree[]>()
   const keptCountByRepo = new Map<string, number>()
-  let cachedLineage: UnreadBadgeLineage | null = null
-  let hiddenHostsRevision = projectsHiddenHostsRevision()
+  let cachedChildrenByParent: ReadonlyMap<string, readonly Worktree[]> | null = null
   const shownByIdentity = new Map<string, boolean>()
   let worktreeCount = 0
-  let keptRowCount = 0
+  let keptParentCount = 0
   let folderCount = 0
 
   return (state, relayedWslCopies) => {
@@ -125,10 +116,8 @@ export function createUnreadBadgeCountSelector(): (
       previous === undefined ||
       pairingsChanged ||
       previousCopies !== relayedWslCopies ||
-      hiddenHostsRevision !== projectsHiddenHostsRevision() ||
       !sameHostScope(previous, state)
     previousCopies = relayedWslCopies
-    hiddenHostsRevision = projectsHiddenHostsRevision()
     const reposStale = previous === undefined || scopeStale || previous.repos !== state.repos
     const worktreesStale =
       previous === undefined ||
@@ -137,29 +126,23 @@ export function createUnreadBadgeCountSelector(): (
     const previousFolders = previous ? selectFolderWorkspaces(previous) : undefined
     const nextFolders = selectFolderWorkspaces(state)
     const foldersStale = previous === undefined || scopeStale || !sameFolderInputs(previous, state)
-    const trackLineageGraph = cachedLineage !== null
+    const trackLineageGraph = cachedChildrenByParent !== null
     const lineageMetaStale =
       trackLineageGraph &&
       previous !== undefined &&
       isLineageMetadataInvalidated(previous, state, previousFolders, nextFolders)
     let lineageGraphStale = reposStale || lineageMetaStale
-    let changedHiddenUnreadRepos: string[] | null = null
+    let changedOwnedElsewhereRepos: string[] | null = null
     let scope: WorktreeCountScope | null = null
     // Why lazy: an unchanged write builds no host scope.
-    const scopeOf = (): WorktreeCountScope => {
-      if (!scope) {
-        const defaultHostId = getSettingsFocusedExecutionHostId(state.settings)
-        scope = {
-          repoMap: getIndexedRepoMap(state.repos),
-          visibleHostIds: getVisibleWorkspaceHostIdSet(state),
-          defaultHostId,
-          hiddenOtherDevicePairings: pairings,
-          hiddenProjects: indexHiddenProjects(state.repos, defaultHostId),
-          relayedWslCopies
-        }
-      }
-      return scope
-    }
+    const scopeOf = (): WorktreeCountScope =>
+      (scope ??= {
+        repoMap: getIndexedRepoMap(state.repos),
+        visibleHostIds: getVisibleWorkspaceHostIdSet(state),
+        defaultHostId: getSettingsFocusedExecutionHostId(state.settings),
+        hiddenOtherDevicePairings: pairings,
+        relayedWslCopies
+      })
     if (worktreesStale || foldersStale) {
       if (worktreesStale) {
         const buckets = selectWorktreesByRepo(state)
@@ -176,9 +159,9 @@ export function createUnreadBadgeCountSelector(): (
               if (prior) {
                 worktreeCount -= prior.count
                 bucketCounts.delete(repoId)
-                hiddenUnreadByRepo.delete(repoId)
-                if (prior.hiddenUnread.length > 0) {
-                  ;(changedHiddenUnreadRepos ??= []).push(repoId)
+                ownedElsewhereByRepo.delete(repoId)
+                if (prior.ownedElsewhere.length > 0) {
+                  ;(changedOwnedElsewhereRepos ??= []).push(repoId)
                 }
                 if (trackLineageGraph && prior.bucket.length > 0) {
                   lineageGraphStale = true
@@ -195,13 +178,18 @@ export function createUnreadBadgeCountSelector(): (
             const cached = { bucket, ...countUnreadWorktreesInBucket(bucket, scopeOf()) }
             bucketCounts.set(repoId, cached)
             worktreeCount += cached.count
-            if (cached.hiddenUnread.length > 0) {
-              hiddenUnreadByRepo.set(repoId, cached.hiddenUnread)
+            if (cached.ownedElsewhere.length > 0) {
+              ownedElsewhereByRepo.set(repoId, cached.ownedElsewhere)
             } else {
-              hiddenUnreadByRepo.delete(repoId)
+              ownedElsewhereByRepo.delete(repoId)
             }
-            if (!sameHiddenUnread(prior?.hiddenUnread ?? NO_HIDDEN_UNREAD, cached.hiddenUnread)) {
-              ;(changedHiddenUnreadRepos ??= []).push(repoId)
+            if (
+              !sameOwnedElsewhere(
+                prior?.ownedElsewhere ?? NOT_OWNED_ELSEWHERE,
+                cached.ownedElsewhere
+              )
+            ) {
+              ;(changedOwnedElsewhereRepos ??= []).push(repoId)
             }
             if (
               trackLineageGraph &&
@@ -214,7 +202,7 @@ export function createUnreadBadgeCountSelector(): (
         } else {
           if (reposStale) {
             bucketCounts.clear()
-            hiddenUnreadByRepo.clear()
+            ownedElsewhereByRepo.clear()
           }
           let total = 0
           let bucketTotal = 0
@@ -234,17 +222,17 @@ export function createUnreadBadgeCountSelector(): (
               bucketCounts.set(repoId, cached)
             }
             total += cached.count
-            if (cached.hiddenUnread.length > 0) {
-              hiddenUnreadByRepo.set(repoId, cached.hiddenUnread)
+            if (cached.ownedElsewhere.length > 0) {
+              ownedElsewhereByRepo.set(repoId, cached.ownedElsewhere)
             } else {
-              hiddenUnreadByRepo.delete(repoId)
+              ownedElsewhereByRepo.delete(repoId)
             }
           }
           if (bucketCounts.size !== bucketTotal) {
             for (const repoId of bucketCounts.keys()) {
               if (!Object.hasOwn(buckets, repoId) || !buckets[repoId]) {
                 bucketCounts.delete(repoId)
-                hiddenUnreadByRepo.delete(repoId)
+                ownedElsewhereByRepo.delete(repoId)
               }
             }
           }
@@ -264,44 +252,45 @@ export function createUnreadBadgeCountSelector(): (
       }
     }
     if (lineageGraphStale) {
-      cachedLineage = null
+      cachedChildrenByParent = null
       shownByIdentity.clear()
       keptCountByRepo.clear()
-      keptRowCount = 0
+      keptParentCount = 0
     }
-    const updateRepoKeptCount = (repoId: string, lineage: UnreadBadgeLineage): void => {
-      keptRowCount -= keptCountByRepo.get(repoId) ?? 0
-      const rows = hiddenUnreadByRepo.get(repoId)
+    const updateRepoKeptCount = (
+      repoId: string,
+      childrenByParent: ReadonlyMap<string, readonly Worktree[]>
+    ): void => {
+      keptParentCount -= keptCountByRepo.get(repoId) ?? 0
+      const rows = ownedElsewhereByRepo.get(repoId)
       const kept = rows
-        ? countUnreadRowsKeptByLineage(rows, lineage, scopeOf(), shownByIdentity)
+        ? countUnreadParentsKeptByChildren(rows, childrenByParent, scopeOf(), shownByIdentity)
         : 0
       if (kept > 0) {
         keptCountByRepo.set(repoId, kept)
-        keptRowCount += kept
+        keptParentCount += kept
       } else {
         keptCountByRepo.delete(repoId)
       }
     }
     // Why cached graph: unread flips on hidden parents do not change lineage structure or row visibility.
-    if (hiddenUnreadByRepo.size === 0) {
+    if (ownedElsewhereByRepo.size === 0) {
       keptCountByRepo.clear()
-      keptRowCount = 0
-    } else if (cachedLineage === null) {
-      cachedLineage = indexUnreadBadgeLineage(
-        selectSidebarChildrenByParentIdentity(state, state.runtimeStatusByEnvironmentId),
-        sidebarParentIdentityReader(state),
-        getIndexedAllWorktrees(selectWorktreesByRepo(state)),
-        scopeOf()
+      keptParentCount = 0
+    } else if (cachedChildrenByParent === null) {
+      cachedChildrenByParent = selectSidebarChildrenByParentIdentity(
+        state,
+        state.runtimeStatusByEnvironmentId
       )
-      for (const repoId of hiddenUnreadByRepo.keys()) {
-        updateRepoKeptCount(repoId, cachedLineage)
+      for (const repoId of ownedElsewhereByRepo.keys()) {
+        updateRepoKeptCount(repoId, cachedChildrenByParent)
       }
-    } else if (changedHiddenUnreadRepos !== null) {
-      for (const repoId of changedHiddenUnreadRepos) {
-        updateRepoKeptCount(repoId, cachedLineage)
+    } else if (changedOwnedElsewhereRepos !== null) {
+      for (const repoId of changedOwnedElsewhereRepos) {
+        updateRepoKeptCount(repoId, cachedChildrenByParent)
       }
     }
     previousState = state
-    return worktreeCount + keptRowCount + folderCount
+    return worktreeCount + keptParentCount + folderCount
   }
 }

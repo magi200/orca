@@ -102,7 +102,6 @@ describe('warm-catalog explicit id selector performance contract', () => {
       })
       const runtime = new OrcaRuntimeService(
         partialRuntimeStore({
-          getProjects: () => [],
           getRepos: () => [REPO],
           getRepo: (id) => (id === REPO.id ? REPO : undefined),
           setWorktreeMeta: (_id, patch) => makeWorktreeMeta(patch)
@@ -242,7 +241,6 @@ describe('warm-catalog explicit id selector performance contract', () => {
 
     const runtime = new OrcaRuntimeService(
       partialRuntimeStore({
-        getProjects: () => [],
         getRepos: () => [localRepo, sshRepo],
         getRepo: (id) => (id === REPO.id ? localRepo : undefined),
         setWorktreeMeta: (_id, patch) => makeWorktreeMeta(patch),

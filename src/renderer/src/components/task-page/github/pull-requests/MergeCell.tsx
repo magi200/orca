@@ -105,7 +105,10 @@ export function PRMergeCell({
           const runtimeRepoId =
             sourceContext?.provider === 'github' ? (sourceContext.repoId ?? repo.id) : repo.id
           return target.kind === 'environment'
-            ? callRuntimeRpc(
+            ? callRuntimeRpc<{
+                ok: boolean
+                error?: string
+              }>(
                 target,
                 'github.mergePR',
                 {
@@ -159,7 +162,10 @@ export function PRMergeCell({
           const runtimeRepoId =
             sourceContext?.provider === 'github' ? (sourceContext.repoId ?? repo.id) : repo.id
           return target.kind === 'environment'
-            ? callRuntimeRpc(
+            ? callRuntimeRpc<{
+                ok: boolean
+                error?: string
+              }>(
                 target,
                 'github.setPRAutoMerge',
                 {

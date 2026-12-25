@@ -1,4 +1,4 @@
-// A person's own OAuth login kept on this host (Linear's, Google's) stays usable without OrcaVIP Cloud:
+// A person's own OAuth login kept on this host (Linear's, Google's) stays usable without Orca Cloud:
 // refreshed here when due or refused, one refresh per login at a time, and handed back to its owner
 // to save, or to forget when the provider says the grant is gone.
 import { z } from 'zod'
@@ -32,8 +32,7 @@ export type HostOAuthRefreshed = {
 }
 
 /**
- * fresh: not due; refreshed: saved; ended: the grant is gone;
- * offline: no answer, 5xx or 429, so try again later; refused: any other answer without a usable token;
+ * fresh: not due; refreshed: saved; offline: try again later; ended: the grant is gone;
  * superseded: the login was removed or replaced while the refresh ran, so nothing was written.
  */
 export type HostOAuthRefreshOutcome =
@@ -41,7 +40,6 @@ export type HostOAuthRefreshOutcome =
   | 'fresh'
   | 'refreshed'
   | 'offline'
-  | 'refused'
   | 'ended'
   | 'superseded'
 
@@ -118,7 +116,6 @@ export function createHostOAuthRefresher<TLogin>(
       return 'fresh'
     }
     let response: Response
-    let body: unknown
     try {
       response = await deps.request(config.tokenUrl, {
         method: 'POST',
@@ -131,16 +128,10 @@ export function createHostOAuthRefresher<TLogin>(
         }).toString(),
         signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS)
       })
-      body = await response.json().catch((error: unknown) => {
-        // Only a body that arrived whole can be malformed; a cut one is a network failure.
-        if (error instanceof SyntaxError) {
-          return null
-        }
-        throw error
-      })
     } catch {
       return 'offline'
     }
+    const body: unknown = await response.json().catch(() => null)
     // A disconnect or a new sign-in during the request wins: only the grant this refresh used is written.
     const current = await config.read(id)
     if (!current || config.grantOf(current)?.refreshToken !== grant.refreshToken) {
@@ -151,7 +142,7 @@ export function createHostOAuthRefresher<TLogin>(
       const refreshToken =
         tokens?.refresh_token ?? (config.rotates ? undefined : grant.refreshToken)
       if (!tokens || !refreshToken) {
-        return 'refused'
+        return 'offline'
       }
       await config.save(id, current, {
         accessToken: tokens.access_token,
@@ -175,7 +166,7 @@ export function createHostOAuthRefresher<TLogin>(
       })
       return 'ended'
     }
-    return response.status === 429 || response.status >= 500 ? 'offline' : 'refused'
+    return 'offline'
   }
 
   const refresh: HostOAuthRefresher['refresh'] = async (

@@ -77,7 +77,7 @@ export type GithubPullRequestApi = {
       status: GitHubPRFile['status']
       headSha: string
       baseSha: string
-      /** A Reload or expand click may start a stopped WSL distro. */
+      /** A Reload or expand click may start a stopped WSL distro (E9). */
       wakeWslDistro?: boolean
     }
   ) => Promise<GitHubPRFileContents>
@@ -156,7 +156,6 @@ export type GithubPullRequestApi = {
   updatePRTitle: (args: {
     repoPath: string
     repoId?: string
-    repoOwnerExecutionHostId?: string
     prNumber: number
     title: string
     prRepo?: GitHubOwnerRepo | null

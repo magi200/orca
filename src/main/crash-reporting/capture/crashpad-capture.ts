@@ -203,6 +203,14 @@ async function pollDumpCandidates<T>(
   }
 }
 
+/** Wait briefly for a fresh dump; return null if capture is off or no matching dump arrives. */
+export async function waitForCrashMinidump(
+  crashedAtMs: number,
+  options: DumpPollingOptions = {}
+): Promise<DumpCandidate | null> {
+  return pollDumpCandidates(crashedAtMs, options, async (candidate) => candidate)
+}
+
 export type CapturedMinidump = {
   readonly filePath: string
   readonly sizeBytes: number

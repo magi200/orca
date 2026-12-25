@@ -19,7 +19,6 @@ import {
   readBotChangeScope,
   botChangeConcerns
 } from '../../../../../../src/shared/bots/bot-change-scope'
-import { errorMessage } from '../../../../../../src/shared/errors/error-message'
 
 export type MobilePairedServerDecision = z.infer<typeof PairedServerAskDecideParams>['decision']
 
@@ -127,7 +126,7 @@ export function useMobilePairedServerAsks({
         )
         return true
       } catch (error) {
-        onAnswerError(errorMessage(error))
+        onAnswerError(error instanceof Error ? error.message : String(error))
         return false
       }
     },

@@ -1,5 +1,5 @@
 /**
- * What OrcaVIP's own moves (Stage 2) did while the user was away: what moved, that one stopped for
+ * What Orca's own moves (Stage 2) did while the user was away: what moved, that one stopped for
  * good and needs them, or that the projects left can't move without them. The move reloads the
  * window when it commits and runs while nobody watches, so a passing toast would be missed: the
  * notice stays until dismissed, across reloads and restarts, because main keeps it on the record
@@ -108,7 +108,7 @@ function noticeText(
     return {
       title: translate(
         'wslMove.orchestrator.autoMovedNotice',
-        'OrcaVIP moved your {{distro}} projects to its WSL host while you were away.',
+        'Orca moved your {{distro}} projects to its WSL host while you were away.',
         { distro }
       ),
       description: skipped ? `${moved} ${skipped}` : moved
@@ -132,7 +132,7 @@ function noticeText(
   return {
     title: translate(
       'wslMove.orchestrator.autoStoppedNotice',
-      'OrcaVIP stopped moving your {{distro}} projects on its own.',
+      'Orca stopped moving your {{distro}} projects on its own.',
       { distro }
     ),
     description:

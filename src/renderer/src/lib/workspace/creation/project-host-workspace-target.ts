@@ -287,3 +287,8 @@ export function resolveWorkspaceCreationTarget(
     findReadySetupTarget
   })
 }
+
+export function resolveWorkspaceCreationRepoId(input: ProjectHostWorkspaceTargetInput): string {
+  const resolution = resolveWorkspaceCreationTarget(input)
+  return resolution.status === 'ready' ? resolution.target.repoId : ''
+}

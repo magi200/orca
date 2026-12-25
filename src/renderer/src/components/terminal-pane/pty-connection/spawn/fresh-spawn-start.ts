@@ -3,6 +3,7 @@ import { armPaneOwnerRetry, isPaneOwnerRefusal } from '../host-ownership/pane-ow
 import type { SpawnDeferralReason } from '../../../../../../shared/terminal/pty/admission/spawn-admission-contract'
 import { isRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { useAppStore } from '@/store/index'
+import { hasWorktreeTeardownStarted } from '@/store/slices/worktrees/teardown/worktree-delete-state-types'
 import { hasPtySerializer } from '../../snapshots/pty-buffer-serializer'
 import { writeTerminalOutput } from '@/lib/pane-manager/terminal-output/pane-terminal-output-scheduler'
 
@@ -18,30 +19,32 @@ import type {
   ColdRestoreAgentResumeStartup
 } from '../startup/fresh-spawn-types'
 
-import type { FreshSpawnStartSession } from './fresh-spawn-start-session'
+import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import { findTerminalTabForPane } from '../terminal-tab-id'
-import * as starts from './deferred-spawn-release'
+import { releaseDeferredCwdFence } from './deferred-spawn-release'
 import { mainRunsPaneStart } from './main-starts-pane'
 import { isClosedPaneRefusal } from '../../../../../../shared/workspace-layout/closed-pane-spawn-refusal'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import * as codexRestart from '@/lib/agent-session/accounts/windows-codex-restart-refusal'
 import { settleKeptCodexRestartPty } from './kept-codex-restart-settle'
 
-export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
+export function bindStartFreshSpawn(session: ConnectPanePtySession): void {
   const startFreshSpawn = (
     startupOverride?: PendingStartupCommand | null,
     options: FreshSpawnOptions = {}
   ): Promise<string | null> => {
     const effectiveStartup = startupOverride === undefined ? session.paneStartup : startupOverride
     if (mainRunsPaneStart(session.cacheKey)) {
-      session.userRestart = false
       // Unreachable: a pane main starts only attaches. A start here would run its startup twice.
       console.error('[terminal] refused a window start of a pane main starts', session.cacheKey)
       return Promise.resolve(null)
     }
-    if (starts.cancelPaneStartIfNeeded(session, effectiveStartup)) {
+    const deleting = useAppStore.getState().deleteStateByWorktreeId?.[session.deps.worktreeId]
+    if (effectiveStartup?.resumeSource?.cancelled || hasWorktreeTeardownStarted(deleting)) {
+      // Cancelled starts and removed workspaces must release ownership without reconnecting.
+      releaseDeferredCwdFence(session)
       return Promise.resolve(null)
     }
+    session.authoritativeReattachGeneration += 1
     // Every connect creates/rebinds ownership; legacy replies lacking incarnationId cannot inherit the old fence.
     session.remotePtyIncarnationId = null
     session.clearPaneMode2031State()
@@ -55,7 +58,7 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
       startupOverride && 'launchConfig' in startupOverride
         ? (startupOverride as ColdRestoreAgentResumeStartup)
         : null
-    // Declare before spawn to suppress daemon seeding; ordered Electron IPC needs no await, and the captured generation later settles/clears ownership.
+    // Declare before spawn to suppress daemon seeding; ordered Electron IPC needs no await, and the captured generation later settles/clears ownership (docs/mobile-prefer-renderer-scrollback.md).
     const preSignalPromise = session.runtimeEnvironmentId
       ? Promise.resolve(null)
       : window.api.pty.declarePendingPaneSerializer(session.cacheKey).catch(() => null)
@@ -71,9 +74,6 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
     session.transportConnectInFlightSince = Date.now()
     session.pendingSpawnDeferral = null
     const visibleAtSpawn = session.deps.isVisibleRef.current === true
-    const retry = starts.paneStartRetry(session, () =>
-      session.startFreshSpawn(startupOverride, options)
-    )
     let ownerRefused = false
     let paneClosed = false
     let claimedReplacedPtyId: string | null = null
@@ -100,7 +100,7 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
       activeStartup
     )
     const cleanupUnbound = (): void => {
-      starts.releaseDeferredCwdFence(session)
+      releaseDeferredCwdFence(session)
       clearPreSignaledSerializer()
       session.finishReattachLiveDataDeferral(false, outputCallbacks.generation)
       if (session.paneStartup?.launchConfig || coldRestoreOverride) {
@@ -207,7 +207,7 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
           }
           if (!accepted) {
             // A rejected reattach ends this spawn; nothing later clears the fence.
-            starts.releaseDeferredCwdFence(session)
+            releaseDeferredCwdFence(session)
           }
           return accepted ? resolvedPtyId : null
         }
@@ -272,9 +272,7 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
         return resolvedPtyId
       })
       .catch(async (error: unknown) => {
-        // A late rejection cannot cancel a newer restart.
-        session.userRestart &&= outputCallbacks.generation !== session.transportStreamGeneration
-        const message = errorMessage(error)
+        const message = error instanceof Error ? error.message : String(error)
         if (claimedReplacedPtyId && codexRestart.isWindowsCodexRestartKeptRunning(message)) {
           paneClosed = true
           return restoreKept(claimedReplacedPtyId)
@@ -309,6 +307,8 @@ export function bindStartFreshSpawn(session: FreshSpawnStartSession): void {
           return
         }
         settleSpawnThatLeftPaneUnbound(session, { ownerRefused, paneClosed }, () => {
+          const retry = () =>
+            session.startFreshSpawn(startupOverride, options).then((ptyId) => ptyId !== null)
           armPaneOwnerRetry(session, outputCallbacks.generation, retry, startupOverride)
         })
       })

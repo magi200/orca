@@ -11,7 +11,6 @@ import {
   ENVIRONMENT_DOCTOR_METHOD,
   ENVIRONMENT_DOCTOR_RUNTIME_CAPABILITY
 } from '../../../../shared/workspace-setup/environment-doctor/environment-doctor-runtime'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   awaitVmEnvironmentCheckDecision,
   beginVmEnvironmentCheckRun,
@@ -57,7 +56,7 @@ async function runVmEnvironmentCheck(
       message: translate(
         'auto.lib.ephemeralVmEnvironmentCheck.unreachable',
         'The environment checks could not finish: {{error}}',
-        { error: errorMessage(error) }
+        { error: error instanceof Error ? error.message : String(error) }
       )
     }
     return { worktreePath: path, ok: false, checks: [unreachable] }

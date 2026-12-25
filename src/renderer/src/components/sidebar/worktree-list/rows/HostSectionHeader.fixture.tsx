@@ -8,7 +8,7 @@ const base: HostHeaderRow = {
   hostId: 'runtime:vm',
   kind: 'runtime',
   label: 'feature-login VM',
-  detail: 'OrcaVIP server',
+  detail: 'Orca server',
   health: 'available',
   collapsed: false,
   count: 1

@@ -15,7 +15,7 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import { isRuntimePathAbsolute } from '../../../../shared/file-access/cross-platform-path'
 import { assertMayDeleteCheckout } from '../../../workspaces/ownership/settle-own-checkouts'
-import { assertNotOfficialOrcaWorkspace } from '../../../../shared/worktree/visibility/own-creation-record'
+import { assertMayDeleteWithRecord } from '../../../../shared/worktree/visibility/own-creation-record'
 import { differentCheckoutAtPathError } from '../../../../shared/worktree/removal/removal'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
@@ -145,7 +145,7 @@ export async function captureCheckoutGuardForRemovalTarget(
   ) {
     return undefined
   }
-  // The guard reads the checkout's marker; an offline workspace's files are never read, which could start its distro.
+  // The guard reads the checkout's marker; an offline workspace's files are never read (E9).
   assertWorktreeRemovalOnline(repo, target.path)
   return captureAcceptedCheckoutGuard(target.path, {
     ...getLocalProjectWorktreeGitOptions(store, repo),
@@ -169,12 +169,12 @@ export async function resolveRuntimeWorktreeRemovalTarget(
   return guard ? { ...target, checkoutGuard: guard } : target
 }
 
-/** The checkout is official OrcaVIP's, whichever command, phone or cleanup asks for its removal. */
-export async function assertRemovalTargetNotOfficialOrca(
+/** Whichever command, phone or cleanup asks for the removal. */
+export async function assertMayDeleteRemovalTarget(
   store: RuntimeStore,
   target: RuntimeWorktreeRemovalTarget,
   repo: Repo | undefined,
-  hostId?: ExecutionHostId
+  { hostId, confirmedOtherApp }: { hostId?: ExecutionHostId; confirmedOtherApp?: boolean }
 ): Promise<void> {
   // Removing a plain folder from the list touches no files.
   if (repo && isFolderRepo(repo)) {
@@ -182,13 +182,13 @@ export async function assertRemovalTargetNotOfficialOrca(
   }
   const readRecord = () => removalTargetMeta(store, target.id, hostId)
   if (!repo) {
-    assertNotOfficialOrcaWorkspace(target.path, readRecord(), homedir())
+    assertMayDeleteWithRecord(target.path, readRecord(), homedir(), confirmedOtherApp)
     return
   }
   // An offline workspace's files are never read.
   assertWorktreeRemovalOnline(repo, target.path)
   const { wslDistro } = getLocalProjectWorktreeGitOptions(store, repo)
-  await assertMayDeleteCheckout(store, repo, target, readRecord, wslDistro)
+  await assertMayDeleteCheckout(store, repo, target, readRecord, { wslDistro, confirmedOtherApp })
 }
 
 function removalTargetMeta(store: RuntimeStore, id: string, hostId?: ExecutionHostId) {

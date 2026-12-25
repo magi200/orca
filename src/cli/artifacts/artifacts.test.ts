@@ -62,7 +62,7 @@ it('keeps the device wording on a desktop and names a headless server when publi
       'Publishing artifacts is off for this device. Nothing running here — agents or the orca CLI — can mint public artifact links until you allow it.',
     data: {
       nextSteps: [
-        'Open Settings → Artifacts in the OrcaVIP desktop app on this device.',
+        'Open Settings → Artifacts in the Orca desktop app on this device.',
         'Turn on "Allow publishing public artifact links".',
         'Run the share command again.'
       ]
@@ -72,7 +72,7 @@ it('keeps the device wording on a desktop and names a headless server when publi
     message: 'Publishing is off for build-box.',
     data: {
       nextSteps: [
-        'In OrcaVIP Settings > Artifacts, select build-box and turn on "Allow publishing public artifact links".',
+        'In Orca Settings > Artifacts, select build-box and turn on "Allow publishing public artifact links".',
         'Run the command again.'
       ]
     }
@@ -90,7 +90,7 @@ it('does not call an unreadable host a desktop when rejecting --environment', as
       json: true
     })
   ).rejects.toThrow(
-    '`--environment` does not retarget artifact commands. Publishes as the OrcaVIP account signed in on this host.'
+    '`--environment` does not retarget artifact commands. Publishes as the Orca account signed in on this host.'
   )
 })
 

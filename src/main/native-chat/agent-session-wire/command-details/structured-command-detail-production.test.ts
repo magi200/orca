@@ -112,10 +112,10 @@ function host(
       publish: (summary, subject) => server.ingestStructuredStatus(summary, subject),
       forget: (subject) => server.dropStructuredStatus(subject),
       publishChildWork: (subject, items, provider, authority) =>
-        server.structuredChildWork.ingest(subject, items, provider, authority),
-      readChildWork: (subject) => server.structuredChildWork.views(subject),
+        server.ingestStructuredChildWork(subject, items, provider, authority),
+      readChildWork: (subject) => server.getStructuredChildWorkViews(subject),
       readCommandDetail: (subject, childWorkId) =>
-        server.structuredChildWork.commandDetail(subject, childWorkId)
+        server.getStructuredCommandDetail(subject, childWorkId)
     }),
     onSubjectForgotten: () => {}
   }))

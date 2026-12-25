@@ -60,7 +60,6 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
   const [generatingMessage, setGeneratingMessage] = useState(false)
   const [showBranchPicker, setShowBranchPicker] = useState(false)
   const [localBranches, setLocalBranches] = useState<RuntimeGitLocalBranches | null>(null)
-  const [localBranchesError, setLocalBranchesError] = useState<string | null>(null)
   const [createdPrUrl, setCreatedPrUrl] = useState<string | null>(null)
   const [createdPrWarning, setCreatedPrWarning] = useState<string | null>(null)
   const [discardTarget, setDiscardTarget] = useState<MobileGitStatusEntry | null>(null)
@@ -168,7 +167,6 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
     setGeneratingMessage,
     setShowActionSheet,
     setLocalBranches,
-    setLocalBranchesError,
     setShowBranchPicker,
     recordCommitFailure,
     onOpenHistory,
@@ -234,7 +232,6 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
     showBranchPicker,
     setShowBranchPicker,
     localBranches,
-    localBranchesError,
     createdPrUrl,
     setCreatedPrUrl,
     createdPrWarning,
@@ -263,7 +260,6 @@ export function useMobileSourceControlState(params: MobileSourceControlStatePara
     createPrAction,
     loadStatus,
     rebaseBaseRef: loaders.rebaseBaseRef,
-    baseReview: loaders.baseReview,
     refreshing: loaders.refreshing,
     openDiffForFile,
     ...runners

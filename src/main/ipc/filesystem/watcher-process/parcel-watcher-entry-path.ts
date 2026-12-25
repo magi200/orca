@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs'
 import {
   getForkedChildEntryPath,
-  resolveForkedChildEntryPath
+  resolveForkedChildEntryPath,
+  resolveForkedChildEntryPathWithoutApp
 } from '../../../worker-threads/forked-child-entry-path'
 
 const WATCHER_ENTRY_FILENAME = 'parcel-watcher-process-entry.js'
@@ -20,6 +21,19 @@ export function resolveWatcherProcessEntryPath(
   pathExists: (candidate: string) => boolean = existsSync
 ): string {
   return resolveForkedChildEntryPath(WATCHER_ENTRY_FILENAME, appPath, isPackaged, pathExists)
+}
+
+export function resolveWatcherProcessEntryPathWithoutApp(
+  bundleDir: string,
+  resourcesPath: string | undefined,
+  pathExists: (candidate: string) => boolean = existsSync
+): string {
+  return resolveForkedChildEntryPathWithoutApp(
+    WATCHER_ENTRY_FILENAME,
+    bundleDir,
+    resourcesPath,
+    pathExists
+  )
 }
 
 export function getWatcherProcessEntryPath(): string {

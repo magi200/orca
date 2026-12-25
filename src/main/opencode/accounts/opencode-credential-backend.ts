@@ -1,5 +1,5 @@
 import { runProcess } from '@orca/process-host'
-import { resolveCommandOnLocalPath } from '../../command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../../ipc/command-path/command-path-resolver'
 import { BACKGROUND_PROBE_NO_INSTALL_ENV } from '../../lib/background-probe-no-install-env'
 import {
   installedManagedAgentVersion,
@@ -25,7 +25,7 @@ export function resetOpenCodeCredentialBackendProbes(): void {
   probes.clear()
 }
 
-/** managedCopy: no CLI on this host's PATH, so OrcaVIP's own copy answered. */
+/** managedCopy: no CLI on this host's PATH, so Orca's own copy answered. */
 type OpenCodeCredentialBackendDetection = {
   backend: OpenCodeCredentialBackend
   managedCopy: boolean
@@ -45,7 +45,7 @@ export async function detectOpenCodeCredentialBackend(
   return backend && { backend, managedCopy: !program }
 }
 
-// OrcaVIP's copies serve hosts without one; only child launches get them on PATH. Install proved each
+// Orca's copies serve hosts without one; only child launches get them on PATH. Install proved each
 // release answers its folder's version, so nothing runs here.
 async function managedOpenCodeBackend(): Promise<OpenCodeCredentialBackend | null> {
   // Until launch reclaim records the releases, read the ones it will record instead of waiting.

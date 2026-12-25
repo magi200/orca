@@ -1,6 +1,7 @@
 import { closedEditorTabOrder } from '../closing/recently-closed-editor-tabs'
 import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
+import type { AppState } from '../../../types'
+import type { EditorSet, EditorGet } from '../types/editor-set-get'
 import {
   createRecentlyClosedTabPositionIndex,
   type RecentlyClosedTabPosition
@@ -24,8 +25,8 @@ export function shouldRememberEditorTab(file: OpenFile, drafts: AppState['editor
 
 /** Capture placements before their groups disappear; a bulk close publishes history once. */
 export function editorTabsRetirement(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: EditorSet,
+  get: EditorGet,
   before: AppState,
   tabs: readonly Tab[],
   options?: { readonly discardUnsavedDraft?: boolean }
@@ -118,8 +119,8 @@ function positionKey(position: RecentlyClosedTabPosition | undefined): number {
 }
 
 export function editorTabRetirement(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: EditorSet,
+  get: EditorGet,
   before: AppState,
   tab: Tab,
   options?: { readonly discardUnsavedDraft?: boolean }
@@ -128,7 +129,7 @@ export function editorTabRetirement(
 }
 
 export function releaseUnreferencedEditorContent(
-  get: AppStoreGet,
+  get: EditorGet,
   entityId: string,
   placementWorkspaceId?: string
 ): void {

@@ -1,6 +1,5 @@
 import { BRIDGE_ID_PATTERN, BRIDGE_PROTOCOL_VERSION } from './bridge-frame-fields'
 import type { BridgeHostMessage } from './bridge-envelope'
-import { isPlainRecord } from '../../../../../src/shared/validation/plain-record'
 
 type BridgeBinaryMetadata = Extract<BridgeHostMessage, { binary: unknown }>['binary']['metadata']
 
@@ -16,8 +15,12 @@ const METADATA_NUMERIC_KEYS = [
   'timestamp'
 ] as const
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function isBridgeBinaryMetadata(value: unknown): value is BridgeBinaryMetadata {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return false
   }
   for (let index = 0; index < METADATA_NUMERIC_KEYS.length; index += 1) {
@@ -31,7 +34,7 @@ function isBridgeBinaryMetadata(value: unknown): value is BridgeBinaryMetadata {
 
 /** Fast-path validator for hot 30fps binary screencast events, bypassing Zod union backtracking. */
 export function tryReadBinaryEventMessage(value: unknown): BridgeHostMessage | null | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   if (value.type !== 'event' || !('binary' in value)) {
@@ -45,7 +48,7 @@ export function tryReadBinaryEventMessage(value: unknown): BridgeHostMessage | n
     typeof seq !== 'number' ||
     !Number.isInteger(seq) ||
     seq < 0 ||
-    !isPlainRecord(binary)
+    !isRecord(binary)
   ) {
     return null
   }

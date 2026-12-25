@@ -36,7 +36,7 @@ import {
 } from '../claude-agent-ended-abort'
 
 export type ClaudeCodeProcessSpawn = {
-  /** SDK spawn hook; OrcaVIP retains process ownership. */
+  /** SDK spawn hook; Orca retains process ownership. */
   spawn: (options: ClaudeAgentSdkSpawnOptions) => ProviderChild
   readonly spawned: Promise<void>
   readonly child: ProviderChild | null
@@ -49,7 +49,7 @@ export type ClaudeCodeProcessSpawn = {
   readonly bound: Promise<void>
   /** The terminal daemon owns the agent (and reaps its group). */
   readonly relayed: boolean
-  /** OrcaVIP handled a message the SDK yielded; a relay acks only what was handled. */
+  /** Orca handled a message the SDK yielded; a relay acks only what was handled. */
   handled: (message: Record<string, unknown>) => void
   /** Descendant evidence for the close ladder; the daemon's own exit proof when relayed. */
   treeReaper: (exited: () => boolean) => ClaudeChildTreeReaper
@@ -89,8 +89,8 @@ function observeStdoutWithReader(
   stdout.on('newListener', onSubscribe)
 }
 
-// OrcaVIP owns the child for PID-based exit proof and Windows .cmd quoting.
-// POSIX owner watchers stop Claude if OrcaVIP dies; Windows spawns Claude directly.
+// Orca owns the child for PID-based exit proof and Windows .cmd quoting.
+// POSIX owner watchers stop Claude if Orca dies; Windows spawns Claude directly.
 export function createClaudeCodeProcessSpawn(
   spawnImpl: ProviderProcessSpawner = spawnProcess,
   platform: NodeJS.Platform = process.platform,
@@ -99,11 +99,8 @@ export function createClaudeCodeProcessSpawn(
     prefixArgs?: readonly string[]
     /** The chat whose agent should run under the terminal daemon, so it outlives a restart. */
     relayChatKey?: string
-    /** Its MCP servers and per-task stop declaration, noted on the relay so a reattach knows them. */
-    options?: {
-      mcpServers?: Readonly<Record<string, McpServerConfig>>
-      perTaskStopAffordance?: boolean
-    }
+    /** Its MCP servers, keyed in the relay's note so a reattach knows the set it launched with. */
+    options?: { mcpServers?: Readonly<Record<string, McpServerConfig>> }
   },
   onStdout?: (chunk: Buffer | string) => void
 ): ClaudeCodeProcessSpawn {
@@ -124,7 +121,7 @@ export function createClaudeCodeProcessSpawn(
         ...(options.cwd === undefined ? {} : { cwd: options.cwd })
       }
       const inheritedEnv = withOrcaClaudeChatEntrypoint(definedEnv(options.env), platform)
-      // SDK abort would kill the child outside OrcaVIP's ladder, losing observed exit proof.
+      // SDK abort would kill the child outside Orca's ladder, losing observed exit proof.
       const direct = (): ManagedProviderProcess =>
         spawnManagedProviderProcess(processLaunch, {
           spawnImpl,
@@ -156,8 +153,7 @@ export function createClaudeCodeProcessSpawn(
               markers: CLAUDE_RELAY_WORK_MARKERS,
               keep: claudeRelayKeepFor(
                 args,
-                await claudeLaunchToolsKey(launch?.options?.mcpServers).catch(() => ''),
-                launch?.options?.perTaskStopAffordance
+                await claudeLaunchToolsKey(launch?.options?.mcpServers).catch(() => '')
               ),
               inheritedEnv,
               only: 'spawn',

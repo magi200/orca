@@ -1,6 +1,6 @@
 // A session's MCP servers as its agent CLI gets them: a bot's own tools and the host list's servers.
-// A server with saved headers or OrcaVIP's own sign-in becomes OrcaVIP's relay address plus a token, so no
-// saved value reaches the CLI's argv, env or config, and so does a command server OrcaVIP runs once for
+// A server with saved headers or Orca's own sign-in becomes Orca's relay address plus a token, so no
+// saved value reaches the CLI's argv, env or config, and so does a command server Orca runs once for
 // every session. A bot's token also names the bot to the runtime.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import type { BotToolServer } from '../../shared/bot-tools'
@@ -26,7 +26,7 @@ export type SessionMcpBot = { botId: string; folder: string } | null
 export type SessionHostMcpServers = {
   folder: string
   servers: readonly BotToolServer[]
-  /** The command servers among them OrcaVIP runs once on the host, by name to their id. */
+  /** The command servers among them Orca runs once on the host, by name to their id. */
   sharedProcesses?: ReadonlyMap<string, string>
 }
 
@@ -36,7 +36,7 @@ const relayed = (server: BotToolServer): server is BotToolServer & { credential:
 /** A session's servers ready for its CLI; only `SessionMcpTools.for` (or the empty singletons) makes one, so no saved value slips through. */
 export class SessionMcpTools {
   static readonly none = new SessionMcpTools([], {}, {}, false, new Set(), null, null, false)
-  /** Non-bot launch whose host MCP config file and `.orcavip` directory are absent (`ENOENT`). */
+  /** Non-bot launch whose host MCP config file and `.orca` directory are absent (`ENOENT`). */
   static readonly noneWithAbsentHostConfig = new SessionMcpTools(
     [],
     {},
@@ -58,7 +58,7 @@ export class SessionMcpTools {
     readonly commandEnv: Readonly<Record<string, string>>,
     /** Some server goes through the relay, so the CLI must reach loopback directly. */
     readonly relayed: boolean,
-    /** Which of `servers` came from the host's list, which the `/mcp` tray shows as OrcaVIP's. */
+    /** Which of `servers` came from the host's list, which the `/mcp` tray shows as Orca's. */
     readonly hostNames: ReadonlySet<string>,
     /**
      * The daemon start whose tool relay front the servers' address is: that start holds its token for
@@ -68,7 +68,7 @@ export class SessionMcpTools {
     readonly front: string | null,
     /** Owning bot id when these tools belong to a bot session; null for non-bot sessions. */
     readonly botId: string | null,
-    /** True only when the non-bot host MCP config file and `.orcavip` directory are absent (`ENOENT`). */
+    /** True only when the non-bot host MCP config file and `.orca` directory are absent (`ENOENT`). */
     readonly hostMcpConfigAbsent: boolean = false
   ) {}
 
@@ -171,7 +171,7 @@ export class SessionMcpTools {
   }
 
   /**
-   * The launch carries a token this run of OrcaVIP's tool relay issued (a bot's, or a delivered server
+   * The launch carries a token this run of Orca's tool relay issued (a bot's, or a delivered server
    * addressed through the relay), which ends with this app; one a daemon start holds behind its front
    * doesn't. Read after `beside`: a relayed server the agent's own one replaced reaches the CLI with
    * no token.

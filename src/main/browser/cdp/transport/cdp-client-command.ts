@@ -1,5 +1,3 @@
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
-
 type CdpClientCommand = {
   id: number
   method: string
@@ -11,9 +9,13 @@ export type CdpClientCommandParse =
   | { command: CdpClientCommand }
   | { command: null; invalidId: number | null }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 // Null params/sessionId mean absent, matching how the proxy treated them before validation.
 export function parseCdpClientCommand(value: unknown): CdpClientCommandParse {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return { command: null, invalidId: null }
   }
   const { id, method, params, sessionId } = value
@@ -25,7 +27,7 @@ export function parseCdpClientCommand(value: unknown): CdpClientCommandParse {
   if (typeof method !== 'string' || method.length === 0) {
     return { command: null, invalidId: id }
   }
-  if (normalizedParams !== undefined && !isPlainRecord(normalizedParams)) {
+  if (normalizedParams !== undefined && !isRecord(normalizedParams)) {
     return { command: null, invalidId: id }
   }
   if (normalizedSessionId !== undefined && typeof normalizedSessionId !== 'string') {

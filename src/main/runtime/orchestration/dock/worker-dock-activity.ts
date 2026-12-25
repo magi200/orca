@@ -21,8 +21,6 @@ export type WorkerDockActivity = {
   episode: string
   state: WorkerDockEntry['state']
   changedAt: number
-  /** The pane a fresh status was read from. */
-  paneKey?: string
   /** Clean idle eviction; still ages out of the dock like an unverified row. */
   exited?: true
 }
@@ -215,7 +213,7 @@ export function deriveActivity(
         expiresAt = Math.min(expiresAt ?? deadline, deadline)
       }
     }
-    // A session the host proved exited (e.g. OrcaVIP quit mid-turn) stopped; it is not unavailable.
+    // A session the host proved exited (e.g. Orca quit mid-turn) stopped; it is not unavailable.
     const badge = fresh
       ? sessionWorkerActivityBadge({
           state: 'working',
@@ -237,17 +235,10 @@ export function deriveActivity(
       ? JSON.stringify([row.process_incarnation, status.stateStartedAt, state])
       : state
     const kept = previous?.get(id)
-    const paneKey = fresh && pane ? pane : undefined
-    if (kept?.episode === episode && kept.paneKey === paneKey) {
+    if (kept?.episode === episode) {
       next.set(id, kept)
     } else {
-      next.set(id, {
-        episode,
-        state,
-        changedAt: kept?.episode === episode ? kept.changedAt : now,
-        ...(paneKey ? { paneKey } : {}),
-        ...(evictedIdle ? { exited: true } : {})
-      })
+      next.set(id, { episode, state, changedAt: now, ...(evictedIdle ? { exited: true } : {}) })
       changed = true
     }
   }

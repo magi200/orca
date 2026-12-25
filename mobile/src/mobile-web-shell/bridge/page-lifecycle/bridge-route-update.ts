@@ -4,7 +4,7 @@ import { BRIDGE_PROTOCOL_VERSION } from '../protocol/bridge-frame-fields'
 
 // Reuse init for same-screen pane updates: it already carries route and is reread on every ready, avoiding a new shell-to-page opcode.
 
-// The page clears a one-shot param only after applying it, naming the consumed value. A newer native tap survives the holder’s comparison.
+// The page clears a one-shot param only after applying it, naming the consumed value. A newer native tap survives the holder’s comparison (ruling 34).
 // Track no delivery: after a refused post, the next document’s ready receives the latest held route.
 export const BRIDGE_ROUTE_PARAM_CLEAR = 'route-param-clear'
 
@@ -19,8 +19,7 @@ export const BRIDGE_CLEARABLE_ROUTE_PARAMS = [
   'paneKey',
   'botItem',
   'homeDraft',
-  'expectedBotRuntimeId',
-  'paneIntent',
+  'homeChat',
   BRIDGE_OPEN_ROUTE_PARAM,
   BRIDGE_OPEN_INTENT_ROUTE_PARAM
 ] as const

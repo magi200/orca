@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""OrcaVIP Linux computer-use bridge.
+"""Orca Linux computer-use bridge.
 
-The Node sidecar owns OrcaVIP's public API. This process is intentionally a small
+The Node sidecar owns Orca's public API. This process is intentionally a small
 AT-SPI adapter: read one JSON operation file, execute it in the user's desktop
 session, and print one JSON response.
 """
@@ -1499,7 +1499,7 @@ def make_snapshot(query, screenshot_request, window_id=None, window_index=None, 
     window_title = name_of(window)
     screenshot = capture_png(bounds, screenshot_request, app, window) if screenshot_request is not None else None
     if screenshot_request is not None and bounds is None and placement.window_coords:
-        screenshot = screenshot_failure("GTK 4 screenshot skipped: OrcaVIP can't tell where this window sits on screen; "
+        screenshot = screenshot_failure("GTK 4 screenshot skipped: Orca can't tell where this window sits on screen; "
                                         "use --no-screenshot and trust the tree")
     geometry = GeometryReader()
     for item in records:
@@ -1557,7 +1557,7 @@ def handshake_response():
         "supports": {
             "apps": {"list": True, "bundleIds": False, "pids": True},
             "windows": {"list": True, "targetById": False, "targetByIndex": True, "focus": False, "moveResize": False},
-            "observation": {"screenshot": has_screenshot, "annotatedScreenshot": False, "elementFrames": False, "ocr": False, "disabledState": True},
+            "observation": {"screenshot": has_screenshot, "annotatedScreenshot": False, "elementFrames": True, "ocr": False, "disabledState": True},
             "actions": {
                 "click": True,
                 "typeText": True,
@@ -1723,7 +1723,7 @@ def activate_focused_entry(app, window):
 
 def screen_point(placed, saved_element=None, x=None, y=None, node=None):
     if placed.window_coords and placed.origin is None:
-        raise RuntimeError("unsupported capability: OrcaVIP can't tell where this GTK 4 window sits on screen, so "
+        raise RuntimeError("unsupported capability: Orca can't tell where this GTK 4 window sits on screen, so "
                            "pointer input would miss; nothing was sent. Use an element's accessibility action or set-value")
     window_rect = placed.screen(placed.window)
     rect = placed.screen(node) if node is not None else None

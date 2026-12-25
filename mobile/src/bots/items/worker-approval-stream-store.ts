@@ -3,7 +3,6 @@
 import type { WorkerApprovalAnswerDecision } from '../../../../src/shared/orchestration/approvals/worker-approval-payload'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { MobileWorkerApproval } from '../../session/native-chat/input/prompts/use-mobile-worker-approvals'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
 
 export type CoordinatorApprovals = {
   open: readonly MobileWorkerApproval[]
@@ -17,12 +16,12 @@ export type CoordinatorApprovals = {
 const NO_APPROVALS: readonly MobileWorkerApproval[] = []
 const publishersBySession = new Map<string, Map<symbol, CoordinatorApprovals>>()
 const streams = new Map<string, CoordinatorApprovals>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 let version = 0
 
 function notify(): void {
   version += 1
-  listeners.notify()
+  listeners.forEach((listener) => listener())
 }
 
 function sameOpen(
@@ -73,7 +72,10 @@ export function unpublishWorkerApprovalStream(sessionId: string, publisher: symb
   notify()
 }
 
-export const subscribeWorkerApprovalStreams = listeners.subscribe
+export function subscribeWorkerApprovalStreams(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 export function getWorkerApprovalStream(sessionId: string): CoordinatorApprovals | undefined {
   return streams.get(sessionId)
@@ -99,14 +101,14 @@ export function createWorkerApprovalScope(client: RpcClient | null) {
   let visible: ReadonlySet<string> = new Set()
   let held: readonly string[] = []
   let sessions: readonly string[] = []
-  const subscribers = createListenerSet()
+  const subscribers = new Set<() => void>()
   function refresh() {
     const next = held.length === 0 ? visible : new Set([...visible, ...held])
     if (sessions.length === next.size && sessions.every((id) => next.has(id))) {
       return
     }
     sessions = [...next]
-    subscribers.notify()
+    subscribers.forEach((notify) => notify())
   }
   return {
     client,
@@ -119,7 +121,12 @@ export function createWorkerApprovalScope(client: RpcClient | null) {
       held = next
       refresh()
     },
-    subscribe: subscribers.subscribe
+    subscribe(listener: () => void) {
+      subscribers.add(listener)
+      return () => {
+        subscribers.delete(listener)
+      }
+    }
   }
 }
 

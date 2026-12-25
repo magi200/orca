@@ -3,7 +3,6 @@ import type {
   RateLimitWindow
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { parseUsageNumber } from '../usage-number'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const SESSION_WINDOW_MINUTES = 300
 const WEEKLY_WINDOW_MINUTES = 10_080
@@ -16,6 +15,10 @@ export type OpenCodeGoUsageWindows = {
   monthly: RateLimitWindow | null
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function parseResetsAt(value: unknown): number | null {
   if (typeof value !== 'string' || value.trim() === '') {
     return null
@@ -25,7 +28,7 @@ function parseResetsAt(value: unknown): number | null {
 }
 
 function meterToWindow(meter: unknown, windowMinutes: number): RateLimitWindow | null {
-  if (!isPlainRecord(meter)) {
+  if (!isRecord(meter)) {
     return null
   }
   const used = parseUsageNumber(meter.usedMicroCents)
@@ -43,11 +46,7 @@ function meterToWindow(meter: unknown, windowMinutes: number): RateLimitWindow |
 
 // Go usage reports status, percent and ISO resetsAt per window (routes/zen/go/v1/usage.ts).
 function percentMeterToWindow(meter: unknown, windowMinutes: number): RateLimitWindow | null {
-  if (
-    !isPlainRecord(meter) ||
-    typeof meter.percent !== 'number' ||
-    !Number.isFinite(meter.percent)
-  ) {
+  if (!isRecord(meter) || typeof meter.percent !== 'number' || !Number.isFinite(meter.percent)) {
     return null
   }
   return {
@@ -68,7 +67,7 @@ export function parseOpenCodeGoUsageApiPayload(text: string): OpenCodeGoUsageWin
   } catch {
     return null
   }
-  if (!isPlainRecord(payload) || !isPlainRecord(payload.usage)) {
+  if (!isRecord(payload) || !isRecord(payload.usage)) {
     return null
   }
   const session = percentMeterToWindow(payload.usage.rolling, SESSION_WINDOW_MINUTES)
@@ -95,7 +94,7 @@ export function parseOpenCodeGoBillingStatusPayload(text: string): number | null
     return null
   }
   if (
-    !isPlainRecord(payload) ||
+    !isRecord(payload) ||
     payload.billingMode !== 'prepaid' ||
     payload.mode !== 'pay-as-you-go' ||
     typeof payload.balanceMicroCents !== 'string' ||
@@ -131,8 +130,7 @@ export function isOpenCodeGoExplicitNoAccessPayload(text: string): boolean {
   try {
     const payload: unknown = JSON.parse(text)
     return (
-      payload === null ||
-      (isPlainRecord(payload) && payload.access === null && !('error' in payload))
+      payload === null || (isRecord(payload) && payload.access === null && !('error' in payload))
     )
   } catch {
     return false
@@ -151,11 +149,7 @@ export function parseOpenCodeGoStatusPayload(text: string): OpenCodeGoUsageWindo
     return null
   }
 
-  if (
-    !isPlainRecord(payload) ||
-    !isPlainRecord(payload.access) ||
-    !isPlainRecord(payload.access.meters)
-  ) {
+  if (!isRecord(payload) || !isRecord(payload.access) || !isRecord(payload.access.meters)) {
     return null
   }
 
@@ -187,7 +181,7 @@ export function parseOpenCodeGoWorkspaceIds(text: string): string[] {
       return []
     }
     return payload
-      .map((workspace: unknown) => (isPlainRecord(workspace) ? workspace.id : null))
+      .map((workspace: unknown) => (isRecord(workspace) ? workspace.id : null))
       .filter((id): id is string => typeof id === 'string' && isOpenCodeWorkspaceId(id))
   } catch {
     return []

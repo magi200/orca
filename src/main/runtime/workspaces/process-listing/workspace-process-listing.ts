@@ -7,7 +7,7 @@ import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import { resolveWorktreeHostRouting } from '../catalog/worktree-launch-host-repo'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { RuntimeStructuredChatServices } from '../../agent-session/installation/runtime-structured-chat-services'
+import { RuntimeChatWorkerEvents } from '../../orchestration/workers/turn-stops/chat-worker-runtime-events'
 
 import type { RuntimeWorktreePsResult } from '../../../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { ResolvedWorktreeSnapshot } from '../catalog/runtime-resolved-worktree-cache'
@@ -29,7 +29,7 @@ import type { RuntimeWorktreeScanResult } from '../catalog/repo-worktree-resolut
 import { loadWorktreePsHelpers, worktreePsView } from './worktree-ps-viewer'
 import { structuredHostBotChatSweeps } from './structured-host-bot-chat-sweeps'
 
-export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeStructuredChatServices {
+export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEvents {
   protected readonly workerAutoReleaseActivity = new WorkerAutoReleaseActivity(
     () => this._orchestrationDb
   )
@@ -144,7 +144,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeStructuredChat
     const page = buildWorktreeListingPage(
       [...summaries.values()].sort(ps.compareWorktreePs),
       limit,
-      withoutHiddenHosts(this.terminalHostScope.knownHostIds(), runtimeHiddenHostIds(this.store))
+      withoutHiddenHosts(this.listKnownExecutionHostIds(), runtimeHiddenHostIds(this.store))
     )
     return includeAgentWait ? ps.attachRuntimeWorktreeAgentRowWaits(page, rowSources, this) : page
   }
@@ -258,7 +258,6 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeStructuredChat
   async ensureStructuredAgentSessionHost(
     request?: StructuredAgentSessionHostRequest
   ): Promise<void> {
-    const { chatWorkerEvents, structuredSessionMail } = this
     const { ensureRuntimeStructuredAgentSessionHost } =
       await import('../../agent-session/installation/runtime-structured-agent-session-bootstrap')
     await ensureRuntimeStructuredAgentSessionHost(
@@ -281,7 +280,7 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeStructuredChat
           this.botStructuredSessionHostDeps(requireStore, wire),
         usageLimitAutoContinueHostDeps: () => this.usageLimitAutoContinueHostDeps(),
         resolveStructuredAgentLaunchAccountHome: (record, purpose) =>
-          this.structuredAccountHomes.resolveForRecord(record, purpose),
+          this.resolveStructuredAgentLaunchAccountHome(record, purpose),
         // Codex's launch prepares its selected account again, so here it's only read: prepared once.
         resolveStructuredAgentSwitchAccountHome: (agent, record, permissionMode) =>
           this.resolveStructuredAgentAccountHome(agent, agent === 'codex' ? 'read' : 'launch', {
@@ -290,24 +289,25 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeStructuredChat
             launchDirectory: record.launchDirectory,
             ...(permissionMode ? { permissionMode } : {})
           }),
-        prepareLaunchAccountHome: (...args) =>
-          this.structuredAccountHomes.prepareForRecord(...args),
-        prepareSelectedCodexHomeForChat: () => this.selectedCodexHomeForChat.prepare(),
-        codexSystemDefaultHomeSelected: () =>
-          this.structuredAccountHomes.codexSystemDefaultSelected(),
+        prepareLaunchAccountHome: this.prepareStructuredAgentLaunchAccountHome.bind(this),
+        prepareSelectedCodexHomeForChat: () => this.prepareSelectedCodexHomeForChat(),
+        codexSystemDefaultHomeSelected: () => this.codexSystemDefaultHomeSelected(),
         onStructuredRequestFailureForErrorMail: (failure) =>
-          chatWorkerEvents.requestFailed(failure),
-        onStructuredIdleProviderDeathForMail: (death) => chatWorkerEvents.providerDiedIdle(death),
-        onStructuredUserClosedProviderForMail: (closed) => chatWorkerEvents.closedByUser(closed),
+          this.onStructuredRequestFailureForErrorMail(failure),
+        onStructuredIdleProviderDeathForMail: (death) =>
+          this.onStructuredIdleProviderDeathForMail(death),
+        onStructuredUserClosedProviderForMail: (closed) =>
+          this.onStructuredUserClosedProviderForMail(closed),
         notifyCrewChanges: (change) => this.crewChanges.notify(change),
-        onStructuredSessionStatusForMail: (summary) => structuredSessionMail.onStatus(summary),
+        onStructuredSessionStatusForMail: (summary) =>
+          this.onStructuredSessionStatusForMail(summary),
         workerAutoReleaseActivity: this.workerAutoReleaseActivity,
         firstWorkRenameRuntime: this,
         structuredAgentStatusSinkFn: this.structuredAgentStatusSinkFn,
-        onStructuredSessionTabHidden: (sessionId) => structuredSessionMail.onTabHidden(sessionId),
-        structuredChatMailOwed: (sessionId, from) => structuredSessionMail.owed(sessionId, from),
+        onStructuredSessionTabHidden: (sessionId) => this.onStructuredSessionTabHidden(sessionId),
+        structuredChatMailOwed: (sessionId, from) => this.structuredChatMailOwed(sessionId, from),
         assertStructuredChatAcquireAdmissible: (record) =>
-          this.cliWriterGuard.assertChatAcquireAdmissible(record),
+          this.assertStructuredChatAcquireAdmissible(record),
         botAttentionDeliveryDeps: () => this.botAttentionDeliveryDeps(),
         readOrchestrationForPaneKey: (paneKey) =>
           this.agentOrchestrationProjection.getForPaneKey(paneKey),

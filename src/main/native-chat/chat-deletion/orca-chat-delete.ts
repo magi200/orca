@@ -32,7 +32,6 @@ import { providerRelayPlacedRun } from '../../provider-relay/provider-relay-plac
 import { codexPooledRunFromRecord } from '../../codex/app-server/shared-servers/codex-shared-server-kept-runs'
 import { holdClosedStructuredAgentSessionSends } from '../agent-session-wire/delivery/structured-agent-session-queued-pause'
 import { withdrawUnsettledQueuedMessages } from '../agent-session-wire/delivery/structured-agent-session-queued-stop'
-import { queuedByPersonInOrca } from '../agent-session-journal/queued-messages/queued-message-table'
 
 type ChatHost = NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>
 
@@ -127,18 +126,15 @@ function codexRootThreadIds(record: AgentSessionRecord): string[] {
   ]
 }
 
-/** Pauses the queue before stopping the provider so stopping a turn cannot dispatch it. Mail, automation
- *  and connector cards are withdrawn, which settles their senders; a person's text has no other copy,
- *  so it stays, paused, until the delete commits. */
-async function holdQueuedFollowUpsForDelete(host: ChatHost, sessionId: string): Promise<void> {
+/** Purges queued follow-ups before stopping the provider so stopping a turn cannot dispatch them. */
+async function dropQueuedFollowUpsForDelete(host: ChatHost, sessionId: string): Promise<void> {
   await withdrawUnsettledQueuedMessages(host, sessionId, {
     before: (journal) =>
-      holdClosedStructuredAgentSessionSends(host.deps, sessionId, journal, { mark: 'always' }),
-    matches: (card) => !queuedByPersonInOrca(card) || card.body.connectorDelivery !== undefined
+      holdClosedStructuredAgentSessionSends(host.deps, sessionId, journal, { mark: 'always' })
   })
 }
 
-/** Stops each session of the chat, holding queued follow-ups first and covering unopened kept Codex runs,
+/** Stops each session of the chat, dropping queued follow-ups first and covering unopened kept Codex runs,
  *  and closes its tab in every person's list on every client: a deleted chat can't stay open anywhere. */
 async function stopChat(
   runtime: OrcaRuntimeService,
@@ -147,7 +143,7 @@ async function stopChat(
 ): Promise<boolean> {
   for (const { sessionId } of records) {
     if (host.hasSession(sessionId)) {
-      await holdQueuedFollowUpsForDelete(host, sessionId)
+      await dropQueuedFollowUpsForDelete(host, sessionId)
     }
   }
   for (const record of records) {
@@ -292,7 +288,7 @@ export async function deleteOrcaChat(
     dropListedProviderRelay(record.sessionId)
     dropMcpAppModelContext(record.sessionId)
   }
-  // Remove OrcaVIP-owned per-chat files sequentially in the background to bound filesystem concurrency.
+  // Remove Orca-owned per-chat files sequentially in the background to bound filesystem concurrency.
   void (async () => {
     for (const record of chat.records) {
       await forgetHostChatFiles(host, record).catch(() => {})

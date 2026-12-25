@@ -12,7 +12,7 @@ import { splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import { differentCheckoutAtPathError } from '../../../shared/worktree/removal/removal'
 import {
-  assertNotOfficialOrcaWorkspace,
+  assertMayDeleteWithRecord,
   hasOwnCreationRecord
 } from '../../../shared/worktree/visibility/own-creation-record'
 import { canonicalWorktreePath } from '../../git/worktrees/catalog/worktree-path-comparison'
@@ -24,6 +24,7 @@ import {
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { companionMarkerInodeMatches } from '../../runtime/workspaces/task-folder/companion-marker-identity'
 import { resolveWorktreeRemovalMetadata } from '../removal/worktree-removal-repo-owner'
+import { failedWorktreeRemovals } from '../removal/worktree-removal-table'
 import { markOwnCheckout, readLinkedCheckout } from './own-checkout-mark'
 
 type OwnershipStore = Pick<
@@ -69,7 +70,7 @@ const WITHOUT_RECORD: Partial<WorktreeMeta> = {
 
 /** Makes the creation records say what the checkouts on disk say: a record is found by path, and the path
  *  may since have got another checkout, or lost its record with its project. Returns the ids of this app's
- *  own checkouts. One that cannot be read keeps its record. */
+ *  own checkouts. One that cannot be read is not among them, but keeps its record: it may be readable later. */
 export async function settleOwnCheckouts(
   store: OwnershipStore,
   repo: Repo,
@@ -89,8 +90,12 @@ export async function settleOwnCheckouts(
     const found = await readLinkedCheckout(path, wslDistro)
     const record = recorded(id)
     const hasRecord = hasOwnCreationRecord(record)
-    if (!found) {
+    if (found === 'absent') {
       return hasRecord
+    }
+    if (!found) {
+      // What an unfinished delete of its own left behind; the retry checks that it is still that.
+      return hasRecord && failedWorktreeRemovals.has(id)
     }
     const target = hostWorktreeTarget({ id, hostId: LOCAL_EXECUTION_HOST_ID })
     if (found.markedAt !== undefined) {
@@ -119,21 +124,31 @@ export async function settleOwnCheckouts(
   return new Set(checkouts.filter((_, index) => own[index]).map(({ id }) => id))
 }
 
-/** Before a delete, whoever asks for it. A confirmation given for this app's own workspace does not cover
- *  what replaced it, and official OrcaVIP's are never deleted. */
+/** Before a delete, whoever asks for it. Only a person who was told that another app made the workspace may
+ *  delete one that this app has no record of. A confirmation given for this app's own workspace does not
+ *  cover what replaced it, and those in official Orca's own folder are never deleted. */
 export async function assertMayDeleteCheckout(
   store: OwnershipStore,
   repo: Repo,
   checkout: Checkout,
   readRecord: () => WorktreeMeta | undefined,
-  wslDistro?: string
+  { wslDistro, confirmedOtherApp }: { wslDistro?: string; confirmedOtherApp?: boolean } = {}
 ): Promise<void> {
   const before = readRecord()
   const own = await settleOwnCheckouts(store, repo, [checkout], wslDistro)
   if (hasOwnCreationRecord(before) && !own.has(checkout.id)) {
+    // So that the next request comes with the question for another app's workspace.
+    store.setWorktreeMeta(
+      hostWorktreeTarget({ id: checkout.id, hostId: LOCAL_EXECUTION_HOST_ID }),
+      WITHOUT_RECORD
+    )
     throw differentCheckoutAtPathError(checkout.path)
   }
-  assertNotOfficialOrcaWorkspace(checkout.path, readRecord(), homedir())
+  const isLocal = getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
+  // An extra checkout of a multi-repo workspace is this app's without a record of its own.
+  if (!(isLocal && own.has(checkout.id))) {
+    assertMayDeleteWithRecord(checkout.path, readRecord(), homedir(), confirmedOtherApp)
+  }
 }
 
 /** The record to delete by, once `assertMayDeleteCheckout` allows it. */
@@ -141,18 +156,18 @@ export async function readRemovableRecord(
   store: Parameters<typeof resolveWorktreeRemovalMetadata>[0] & OwnershipStore,
   repo: Repo,
   checkout: Checkout & { hostId: ExecutionHostId },
-  { wslDistro }: { wslDistro?: string }
+  options: { wslDistro?: string; confirmedOtherApp?: boolean }
 ): Promise<WorktreeMeta | undefined> {
   const readRecord = () =>
     resolveWorktreeRemovalMetadata(store, repo.id, checkout.id, checkout.hostId)
-  await assertMayDeleteCheckout(store, repo, checkout, readRecord, wslDistro)
+  await assertMayDeleteCheckout(store, repo, checkout, readRecord, options)
   return readRecord()
 }
 
 /** After this app put an archived workspace back: its record is older than the new checkout. */
 export async function markRestoredCheckout(path: string, wslDistro?: string): Promise<void> {
   const found = isSeparateFromOfficialOrca() ? await readLinkedCheckout(path, wslDistro) : null
-  if (found && found.markedAt === undefined) {
+  if (found && found !== 'absent' && found.markedAt === undefined) {
     await markOwnCheckout(found.gitDir, Date.now())
   }
 }

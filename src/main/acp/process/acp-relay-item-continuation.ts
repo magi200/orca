@@ -12,7 +12,6 @@ import {
   acpChildSessionEnded,
   acpSessionUpdateFields
 } from './acp-session-update-fields'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const PROMPT = 'session/prompt'
 
@@ -25,6 +24,10 @@ function safeJson(text: string): unknown {
   } catch {
     return null
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /**
@@ -47,8 +50,7 @@ export class AcpRelayItemContinuation implements ProviderRelayItemContinuation {
       overflow: boolean,
       savedThrough: number,
       openChildren: readonly string[]
-    ) => void,
-    private readonly readUpdate = acpSessionUpdateFields
+    ) => void
   ) {}
 
   /** The messages this attach's cut split, as the client named them; null: unnamed, so guessed. */
@@ -82,7 +84,7 @@ export class AcpRelayItemContinuation implements ProviderRelayItemContinuation {
   }
 
   item(line: string): { key: string; start: boolean; end: boolean } | null {
-    const update = this.readUpdate(line)
+    const update = acpSessionUpdateFields(line)
     const kind = update?.sessionUpdate
     if (!update || !kind) {
       return null
@@ -114,9 +116,9 @@ export class AcpRelayItemContinuation implements ProviderRelayItemContinuation {
   rekey(line: string, tag: string): string {
     try {
       const parsed: unknown = JSON.parse(line)
-      const message = isPlainRecord(parsed) ? parsed : null
-      const params = message && isPlainRecord(message.params) ? message.params : null
-      const update = params && isPlainRecord(params.update) ? params.update : null
+      const message = isRecord(parsed) ? parsed : null
+      const params = message && isRecord(message.params) ? message.params : null
+      const update = params && isRecord(params.update) ? params.update : null
       if (!message || !params || !update || typeof update.messageId !== 'string') {
         return line
       }
