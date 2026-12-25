@@ -11,7 +11,6 @@ import {
   isoMediaBoxesComplete,
   tiffFirstPage
 } from '../../../../../../../shared/file-content/agent-image-container-structure'
-import { errorMessage } from '../../../../../../../shared/errors/error-message'
 
 // A 48-megapixel phone photo decodes; past this a full-size canvas would not fit in memory.
 const DECODE_MAX_PIXELS = 64_000_000
@@ -163,7 +162,7 @@ self.onmessage = ({ data }: MessageEvent<ArrayBuffer>): void => {
       self.postMessage({
         ok: false,
         reason: error instanceof Refused ? error.reason : 'failed',
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       } satisfies AgentImageConvertResponse)
   )
 }

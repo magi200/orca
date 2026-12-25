@@ -19,8 +19,6 @@ export type RuntimeTrackedWindowSet = {
   fallbackFullWindow: () => BrowserWindow | null
   sendToDeliveryWindow: (target: PtyRendererDelivery, channel: string, payload: unknown) => boolean
   removeMainWindow: (windowId: number) => void
-  /** Track open full windows with no main, e.g. a pop-out opened after every window closed. */
-  bindWithoutMainWindow: (callbacks: { isActive: () => boolean; onAllClosed: () => void }) => void
 }
 
 const trackedWindowSetsByRuntime = new WeakMap<OrcaRuntimeService, RuntimeTrackedWindowSet>()
@@ -87,40 +85,28 @@ export function getRuntimeTrackedWindowSet(runtime: OrcaRuntimeService): Runtime
     return tracked
   }
 
-  const setCallbacks = (callbacks: { isActive: () => boolean; onAllClosed: () => void }): void => {
-    isActive = callbacks.isActive
-    onAllClosed = callbacks.onAllClosed
-  }
-
-  const trackOtherFullWindows = (mainWindowId: number | null): void => {
-    for (const entry of fullAppWindows()) {
-      if (entry.window.id !== mainWindowId) {
-        trackFullWindow(entry.window, false)
-      }
-    }
-    unsubscribeRegistry?.()
-    unsubscribeRegistry = onAppWindowsChanged((change) => {
-      if (!isActive()) {
-        unsubscribeRegistry?.()
-        unsubscribeRegistry = null
-        return
-      }
-      if (change.type === 'registered' && change.entry.trust === 'full') {
-        trackFullWindow(change.entry.window, false)
-      }
-    })
-  }
-
   const tracker: RuntimeTrackedWindowSet = {
     bindMainWindow: (mainWindow, callbacks) => {
-      setCallbacks(callbacks)
+      isActive = callbacks.isActive
+      onAllClosed = callbacks.onAllClosed
       const main = trackFullWindow(mainWindow, true)
-      trackOtherFullWindows(mainWindow.id)
+      for (const entry of fullAppWindows()) {
+        if (entry.window.id !== mainWindow.id) {
+          trackFullWindow(entry.window, false)
+        }
+      }
+      unsubscribeRegistry?.()
+      unsubscribeRegistry = onAppWindowsChanged((change) => {
+        if (!isActive()) {
+          unsubscribeRegistry?.()
+          unsubscribeRegistry = null
+          return
+        }
+        if (change.type === 'registered' && change.entry.trust === 'full') {
+          trackFullWindow(change.entry.window, false)
+        }
+      })
       return main
-    },
-    bindWithoutMainWindow: (callbacks) => {
-      setCallbacks(callbacks)
-      trackOtherFullWindows(null)
     },
     windowById: (id) => trackedById.get(id)?.window ?? null,
     fallbackFullWindow: () => {

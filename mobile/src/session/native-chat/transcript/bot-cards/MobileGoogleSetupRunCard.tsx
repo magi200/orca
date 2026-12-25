@@ -14,7 +14,7 @@ import {
   GOOGLE_SETUP_MODES,
   type GoogleSetupCard
 } from '../../../../../../src/shared/google/google-setup-run'
-import { MobileConnectorLogo } from '../../../../bots/connectors/MobileConnectorSourceIcon'
+import { MobileConnectorLogo } from '../../../../bots/MobileConnectorSourceIcon'
 import { intlLocaleFor } from '../../../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../../../i18n/use-mobile-translation'
 import { CHAT_CARD_ICON } from '../kit/mobile-native-chat-card-layout'
@@ -86,7 +86,7 @@ export function MobileGoogleSetupRunCard({
   const stuck = useMobileGoogleSetupBlocker(scope, 'blocker' in face ? face.blocker : null, signIn)
   const send = (which: GoogleSetupCard, values: string[]) => (): void =>
     void answer(which, values).then((took) => took && setChanging(null))
-  const onComputer = t('chat.botCards.google.connect.inOrca', 'In OrcaVIP on your computer')
+  const onComputer = t('chat.botCards.google.connect.inOrca', 'In Orca on your computer')
   const settingUp = t('chat.botCards.google.progress.heading', 'Setting up Google')
 
   const view = googleSetupProgressView(run, blocker, true)

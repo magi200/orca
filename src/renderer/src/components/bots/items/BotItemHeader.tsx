@@ -161,7 +161,7 @@ function StatusMenu({
             }}
           >
             <span className="flex w-4 justify-center">
-              <BotItemStatusIcon status={status} size="menu" />
+              <BotItemStatusIcon status={status} />
             </span>
             <span className="flex-1">{botItemPickName(status, t)}</span>
             {status === item.status ? <Check className="size-3" /> : null}

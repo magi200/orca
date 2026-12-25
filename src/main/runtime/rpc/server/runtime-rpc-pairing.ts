@@ -100,14 +100,15 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     if (!current) {
       return false
     }
-    // Switching account/host must durably revoke the old cloud credential family even while that account is offline.
     if (
       current.relayBinding &&
       (current.relayBinding.relayHostId !== binding.relayHostId ||
-        current.relayBinding.ownerIdentityKey !== binding.ownerIdentityKey) &&
-      !this.queueRelayDeviceRevoke(current.relayBinding)
+        current.relayBinding.ownerIdentityKey !== binding.ownerIdentityKey)
     ) {
-      return false
+      // Switching account/host must durably revoke the old cloud credential family even while that account is offline.
+      if (!this.queueRelayDeviceRevoke(current.relayBinding)) {
+        return false
+      }
     }
     const updated =
       (share
@@ -321,6 +322,16 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
       webClientUrl:
         this.webClientRoot && scope === 'runtime' ? createWebClientUrl(endpoint, pairingUrl) : null,
       offerExpiresAt: device.offerExpiresAt ?? null
+    }
+  }
+
+  protected queueOrRetainRelayDeviceRevoke(deviceId: string, binding: RelayDeviceBinding): void {
+    if (!this.queueRelayDeviceRevoke(binding)) {
+      try {
+        this.deviceRegistry?.setRelayBinding(deviceId, binding)
+      } catch (error) {
+        console.error('[runtime] Failed to retain an unrevoked Relay binding:', error)
+      }
     }
   }
 }

@@ -141,7 +141,7 @@ export abstract class OrcaRuntimeWithReclaimTerminalForDesktop extends OrcaRunti
     }
   }
 
-  // Null holds indefinitely; clamp finite persisted values to useful bounds.
+  // Null holds indefinitely; clamp finite persisted values to useful bounds (docs/mobile-fit-hold.md).
   protected getAutoRestoreFitMs(): number | null {
     const raw = this.store?.getSettings().mobileAutoRestoreFitMs ?? null
     if (raw == null) {

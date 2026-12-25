@@ -131,31 +131,22 @@ function headlineSections(
   return scope === 'all' ? usedSections(p, t) : primarySections(p, t)
 }
 
-function hasReset(window: RateLimitWindow, now: number): boolean {
-  const resetAt = validResetAt(window.resetsAt)
-  return resetAt !== null && resetAt <= now
-}
-
-/** Most-consumed window within the scope; a live one beats an equal one whose reset passed. */
+/** Most-consumed window within the scope. */
 export function getTightestUsageSection(
   p: ProviderRateLimits,
   t?: Translate,
-  scope: UsageHeadlineScope = 'primary',
-  now: number = Date.now()
+  scope: UsageHeadlineScope = 'primary'
 ): UsageSection | null {
   const sections = headlineSections(p, t, scope)
   if (sections.length === 0) {
     return null
   }
   // Rank by consumption even when the displayed percentage means remaining allowance.
-  const tightest = sections.reduce((current, candidate) => {
-    const more =
-      clampUsedPercent(candidate.window.usedPercent) - clampUsedPercent(current.window.usedPercent)
-    return more > 0 ||
-      (more === 0 && hasReset(current.window, now) && !hasReset(candidate.window, now))
+  const tightest = sections.reduce((current, candidate) =>
+    clampUsedPercent(candidate.window.usedPercent) > clampUsedPercent(current.window.usedPercent)
       ? candidate
       : current
-  })
+  )
   return { ...tightest, label: shortUsageLabel(p, tightest, true, t) }
 }
 

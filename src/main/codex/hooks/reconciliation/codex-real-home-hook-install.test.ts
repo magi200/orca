@@ -56,29 +56,30 @@ function stopApprovalKey(home: CodexHookHome, groupIndex = 0): string {
     sourcePath: home.keySourcePaths[0],
     eventLabel: 'stop',
     groupIndex,
-    handlerIndex: 0
+    handlerIndex: 0,
+    command: ''
   })
 }
 
 beforeEach(() => {
   rootDir = mkdtempSync(join(tmpdir(), 'orca-codex-real-home-'))
   testHome.dir = rootDir
-  previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
-  process.env.ORCAVIP_USER_DATA_PATH = join(rootDir, 'user-data')
+  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+  process.env.ORCA_USER_DATA_PATH = join(rootDir, 'user-data')
 })
 
 afterEach(() => {
   testHome.dir = ''
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCAVIP_USER_DATA_PATH
+    delete process.env.ORCA_USER_DATA_PATH
   } else {
-    process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
+    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
   }
   rmSync(rootDir, { recursive: true, force: true })
 })
 
 describe('reconcileCodexHookEntriesInHome', () => {
-  it('reinstalls approvals when the user edits config.toml outside OrcaVIP', async () => {
+  it('reinstalls approvals when the user edits config.toml outside Orca', async () => {
     const home = createHome()
     writeFileSync(
       home.tomlPath,
@@ -121,7 +122,7 @@ describe('reconcileCodexHookEntriesInHome', () => {
     expect(repairedToml).toContain('trust_level = "trusted"')
   })
 
-  it('reinstalls a modified same-length hash edited in place outside OrcaVIP', async () => {
+  it('reinstalls a modified same-length hash edited in place outside Orca', async () => {
     const home = createHome('same-length-edit')
     await reconcileCodexHookEntriesInHome(home, {
       hashes: HASHES,
@@ -149,7 +150,7 @@ describe('reconcileCodexHookEntriesInHome', () => {
     })
   })
 
-  it('reinstalls OrcaVIP hooks and approvals when the user edits hooks.json outside OrcaVIP', async () => {
+  it('reinstalls Orca hooks and approvals when the user edits hooks.json outside Orca', async () => {
     const home = createHome('hooks-edit')
     await reconcileCodexHookEntriesInHome(home, {
       hashes: HASHES,
@@ -179,7 +180,7 @@ describe('reconcileCodexHookEntriesInHome', () => {
     })
   })
 
-  it('rebuilds a NUL-filled hooks.json from its .bak even when OrcaVIP hooks are already there', async () => {
+  it('rebuilds a NUL-filled hooks.json from its .bak even when Orca hooks are already there', async () => {
     const home = createHome('nul-filled')
     const args = { hashes: HASHES, isEnabled: () => true, convertOlderForms: false }
     writeFileSync(

@@ -29,7 +29,7 @@ export type ReviewScreenState =
       comments: DiffComment[]
       reviewState: MobileDiffReviewState
     }
-  /** `hostUpdate`: the computer's OrcaVIP is too old, rather than this phone's. */
+  /** `hostUpdate`: the computer's Orca is too old, rather than this phone's. */
   | { kind: 'unavailable'; message: string; hostUpdate?: true }
   | { kind: 'error'; message: string }
 
@@ -174,4 +174,8 @@ export function mobileReviewScopeLabel(item: MobileDiffReviewQueueItem, t: Trans
   return item.scope === 'staged'
     ? t('session.diffReviewScreenModel.staged', 'Staged')
     : t('session.diffReviewScreenModel.unstaged', 'Unstaged')
+}
+
+export function mobileReviewCountLabel(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`
 }

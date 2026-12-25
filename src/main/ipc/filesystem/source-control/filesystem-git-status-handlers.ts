@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import {
   getGitDiffEncodingOptions,
   type GitDiffEncodingOptions
@@ -49,7 +50,7 @@ import {
 
 export function registerFilesystemGitStatusHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   const { store, gitStatusCancellations } = context
   ipc.handle(

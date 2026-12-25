@@ -307,11 +307,7 @@ describe('bot worktree auto-cleanup recheck and freshness invariants', () => {
     ).toBe(false)
 
     // 3. Synchronous record-store errors inside checkWorkspace return 'unverified', never throw.
-    const store = partialRuntimeStore({
-      getProjects: () => [],
-      getRepos: () => [repo],
-      getSettings: () => ({})
-    })
+    const store = partialRuntimeStore({ getRepos: () => [repo], getSettings: () => ({}) })
     const throwingHost: BotUsageLimitHoldHost = {
       deps: {
         store: {
@@ -388,11 +384,7 @@ describe('bot worktree auto-cleanup recheck and freshness invariants', () => {
       badgeColor: '#000',
       addedAt: 0
     }
-    const store = partialRuntimeStore({
-      getProjects: () => [],
-      getRepos: () => [repo],
-      getSettings: () => ({})
-    })
+    const store = partialRuntimeStore({ getRepos: () => [repo], getSettings: () => ({}) })
     let failSecondRecord = true
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
     const recordForWt2 = {
@@ -481,11 +473,7 @@ describe('bot worktree auto-cleanup recheck and freshness invariants', () => {
       badgeColor: '#000',
       addedAt: 0
     }
-    const store = partialRuntimeStore({
-      getProjects: () => [],
-      getRepos: () => [repo],
-      getSettings: () => ({})
-    })
+    const store = partialRuntimeStore({ getRepos: () => [repo], getSettings: () => ({}) })
     let openIds: string[] = []
     const recordListeners = new Set<(sessionIds: readonly string[], tabsChanged: boolean) => void>()
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test fixture stub provides the subset of fields exercised by this test.
@@ -692,7 +680,6 @@ describe('bot worktree auto-cleanup recheck and freshness invariants', () => {
           }
         } as unknown as OrcaRuntimeService,
         store: partialRuntimeStore({
-          getProjects: () => [],
           getSettings: () => ({ workspaceCleanupPolicy: globalPolicy }),
           getRepos: () => repos,
           getRepo: (id) => repos.find((r) => r.id === id),

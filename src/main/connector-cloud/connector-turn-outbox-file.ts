@@ -19,7 +19,7 @@ import {
   removeStaleOwnerOnlyStaging,
   writeOwnerOnlyFileDurable
 } from '../filesystem/owner-only-durable-file-write'
-import { isFileMissing } from '../../shared/errors/errno-code'
+import { isMissingFileError } from '../runtime/rpc/server/pairing/device-registry-corruption'
 
 type TurnEnded = Extract<ConnectorEvent, { kind: 'turn-ended' }>
 
@@ -161,7 +161,7 @@ export class ConnectorTurnEndFile {
     try {
       raw = readFileSync(this.file.path, 'utf8')
     } catch (error) {
-      if (isFileMissing(error)) {
+      if (isMissingFileError(error)) {
         return []
       }
       throw error

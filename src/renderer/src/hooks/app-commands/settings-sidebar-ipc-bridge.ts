@@ -1,4 +1,4 @@
-import { canShowRightSidebarForView } from '@/store/slices/right-sidebar/right-sidebar-visibility'
+import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { tryFocusActiveBrowserAddressBar } from '@/components/browser-pane/assemble-chrome/address-bar/focus-active-browser-address-bar'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
@@ -125,7 +125,7 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
           id: 'unpaired-device-auth-failure',
           description: translate(
             'auto.hooks.useIpcEvents.11992d0337',
-            'If this was your phone or another OrcaVIP client, re-pair it from Settings → Mobile.'
+            'If this was your phone or another Orca client, re-pair it from Settings → Mobile.'
           ),
           // Why: main emits this recovery path once per session, so it must remain visible until acted on or dismissed.
           duration: Infinity,

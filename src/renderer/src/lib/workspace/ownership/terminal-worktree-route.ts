@@ -194,3 +194,7 @@ export function resolveTerminalWorktreeRoute(
     ? null
     : { runtimeEnvironmentId: ownership.runtimeEnvironmentId }
 }
+
+export function hasUnroutableTerminalWorktreeOwner(state: AppState, worktreeId: string): boolean {
+  return resolveTerminalWorktreeRoute(state, worktreeId) === null
+}

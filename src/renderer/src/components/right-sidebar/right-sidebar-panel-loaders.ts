@@ -11,7 +11,7 @@ export const rightSidebarPanelLoaders = {
   workspaces: () => import('./folder-workspaces/FolderWorkspaceWorktreesPanel'),
   prChecks: () => import('./hosted-review/folder-checks/FolderWorkspacePrChecksPanel'),
   botActivity: () => import('../bots/BotActivityPanel'),
-  botConnectors: () => import('../bots/connectors/BotConnectorsPanel'),
+  botConnectors: () => import('../bots/BotConnectorsPanel'),
   botChats: () => import('../bots/BotChatsPanel'),
   botPeople: () => import('../bots/people/BotPeoplePanel')
 } as const

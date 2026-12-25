@@ -8,6 +8,7 @@ import { createManagedCommandMatcher } from '../agent-hooks/installation/command
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
 import { wrapWindowsGuardedBatchHookCommand } from '../agent-hooks/installation/commands/windows-guarded-cmd-hook-command'
 import {
+  isPlainObject,
   parseHooksJsonText,
   type HooksJsonSnapshot
 } from '../agent-hooks/installation/configuration/hooks-json-read'
@@ -25,7 +26,6 @@ import { restoreManagedScript } from '../agent-hooks/installation/scripts/manage
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
 import { ConcurrentFileEditError } from '../filesystem/concurrent-file-edit-guard'
 import { getAntigravityTuiStateScript } from './tui-state-script'
-import { isPlainRecord } from '../../shared/validation/plain-record'
 
 export { getAntigravityTuiStateScript } from './tui-state-script'
 
@@ -47,12 +47,12 @@ export const isManagedAntigravityTuiStateCommand = (command: string): boolean =>
   createManagedCommandMatcher(WINDOWS_SCRIPT)(command)
 
 const isManagedSlot = (value: unknown): boolean =>
-  isPlainRecord(value) &&
+  isPlainObject(value) &&
   typeof value.command === 'string' &&
   isManagedAntigravityTuiStateCommand(value.command)
 
 const matchesEntry = (value: unknown, expected: Readonly<Record<string, unknown>>): boolean =>
-  isPlainRecord(value) &&
+  isPlainObject(value) &&
   Object.keys(value).length === Object.keys(expected).length &&
   Object.entries(expected).every(([k, v]) => value[k] === v)
 
@@ -187,7 +187,7 @@ export async function removeLocalAntigravityTuiStateSettings(
 export async function installRemoteAntigravityTuiStateSettings(sftp: SFTPWrapper, homeDir: string) {
   const home = homeDir.replace(/\/$/, '')
   const settingsPath = `${home}/.gemini/antigravity-cli/settings.json`
-  const scriptPath = `${home}/.orcavip/orcavip-hooks/${POSIX_SCRIPT}`
+  const scriptPath = `${home}/.orca/agent-hooks/${POSIX_SCRIPT}`
   const command = getAntigravityTuiStatePosixCommand(scriptPath)
   try {
     let scriptWritten = false

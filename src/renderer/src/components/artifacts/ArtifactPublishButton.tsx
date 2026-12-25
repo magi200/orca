@@ -158,8 +158,10 @@ export function ArtifactPublishButton({
       const result = confirmed
         ? await publishArtifactFromSurface(async () => confirmed.request)
         : await publishArtifactFromSurface(createRequest, setHeld)
-      if (result && lookupKey) {
-        setLinkLookup({ key: lookupKey, status: 'loaded', shareUrl: result.item.shareUrl })
+      if (result) {
+        if (lookupKey) {
+          setLinkLookup({ key: lookupKey, status: 'loaded', shareUrl: result.item.shareUrl })
+        }
       }
     } finally {
       setPublishing(false)
@@ -257,7 +259,7 @@ export function ArtifactPublishButton({
                 <p className="text-xs font-medium">
                   {t(
                     'auto.components.artifacts.ArtifactPublishButton.accountTitle',
-                    'OrcaVIP account'
+                    'Orca account'
                   )}
                 </p>
                 <p className="text-[11px] leading-4 text-muted-foreground">

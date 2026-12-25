@@ -1,11 +1,12 @@
+import '../../persistence/profile-state/documents/profile-state-documents'
 import {
   hashProfileStatePayload as hashProfileStateJson,
+  isRecord,
   type ProfileStateParsedDocument
 } from '../../persistence/profile-state/documents/profile-state-document-validation'
 import { prepareProfileStateDomainMutation } from '../../persistence/profile-state/documents/profile-state-domain-write-validation'
 import type { ProfileStateDomainMutation } from '../../persistence/profile-state/documents/profile-state-domain-writes'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export type ProfileProjectDomainDigest = { domain: string; hash: string }
 
@@ -85,7 +86,7 @@ export function validateProfileProjectDomainChanges(
   value: unknown
 ): asserts value is ProfileProjectDomainChanges {
   if (
-    !isPlainRecord(value) ||
+    !isRecord(value) ||
     typeof value.expectedRevision !== 'number' ||
     !Number.isSafeInteger(value.expectedRevision) ||
     value.expectedRevision < 0 ||
@@ -101,7 +102,7 @@ export function validateProfileProjectDomainChanges(
   const domains = new Set<string>()
   for (const digest of value.before) {
     if (
-      !isPlainRecord(digest) ||
+      !isRecord(digest) ||
       typeof digest.domain !== 'string' ||
       !isHash(digest.hash) ||
       domains.has(digest.domain)
@@ -115,7 +116,7 @@ export function validateProfileProjectDomainChanges(
   domains.clear()
   for (const replacement of value.replacements) {
     if (
-      !isPlainRecord(replacement) ||
+      !isRecord(replacement) ||
       !isDomain(replacement.domain) ||
       (replacement.payload !== null && typeof replacement.payload !== 'string') ||
       domains.has(replacement.domain)

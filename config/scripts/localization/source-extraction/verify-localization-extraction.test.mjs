@@ -1,21 +1,52 @@
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { collectLocalizationKeyReferences } from '../catalog-validation/verify-localization-catalog.mjs'
-import { collectSearchKeywordReferences } from '../catalog-validation/verify-localization-catalog-search-keywords.mjs'
+import { collectSearchKeywordDiagnostics } from '../catalog-validation/verify-localization-catalog-search-keywords.mjs'
 import { compareExtraction } from './verify-localization-extraction.mjs'
 
 const root = path.join(path.sep, 'repo')
 const sampleFile = path.join(root, 'src', 'renderer', 'src', 'sample.ts')
 
 describe('search keyword localization guards', () => {
-  it('extracts searchKeywords tuples into both catalog references and extraction checks', () => {
+  it('accepts translateSearchKeyword bindings and rejects aliased or unbound translator calls', () => {
+    const valid = [
+      'const translateSearchKeyword = searchKeywordTranslator(t)',
+      'const translateSearchKeyword = searchKeywordTranslator(t) as SearchKeywordTranslator',
+      'const translateSearchKeyword = searchKeywordTranslator(t) satisfies SearchKeywordTranslator',
+      'let translateSearchKeyword: SearchKeywordTranslator',
+      'translateSearchKeyword = (searchKeywordTranslator(t) as SearchKeywordTranslator)'
+    ].join('\n')
+    expect(collectSearchKeywordDiagnostics(sampleFile, valid, root).translatorAliases).toEqual([])
+
+    const invalid = [
+      "import { searchKeywordTranslator as makeKeyword } from '../search/settings-search-keywords'",
+      'const keyword = searchKeywordTranslator(t)',
+      'const typedKeyword = searchKeywordTranslator(t) as SearchKeywordTranslator',
+      'const satisfiedKeyword = searchKeywordTranslator(t) satisfies SearchKeywordTranslator',
+      'let kw',
+      'kw = makeKeyword(t)',
+      "searchKeywordTranslator(t)('settings.sample.key', 'sample')"
+    ].join('\n')
+    expect(
+      collectSearchKeywordDiagnostics(sampleFile, invalid, root).translatorAliases.map(
+        ({ line, actualName }) => ({ line, actualName })
+      )
+    ).toEqual([
+      { line: 2, actualName: 'keyword' },
+      { line: 3, actualName: 'typedKeyword' },
+      { line: 4, actualName: 'satisfiedKeyword' },
+      { line: 6, actualName: 'kw' },
+      { line: 7, actualName: '<unbound>' }
+    ])
+  })
+
+  it('extracts searchKeywords object specs into both catalog references and extraction checks', () => {
     const source = [
-      "import { searchKeywords as keywordsOf } from '../search/settings-search-keywords'",
-      'const keywords = keywordsOf([',
+      'const keywords = searchKeywords([',
       '  repo.displayName,',
       "  'plain-string',",
-      "  ['settings.mcpServers.search.mcp', 'mcp'],",
-      "  ['settings.mcpServers.search.tools', 'tools', { aliases: ['tool'] }]",
+      "  { key: 'settings.mcpServers.search.mcp', fallback: 'mcp' },",
+      "  { key: 'settings.mcpServers.search.tools', fallback: 'tools', aliases: ['tool'] }",
       '], t)'
     ].join('\n')
 
@@ -25,14 +56,14 @@ describe('search keyword localization guards', () => {
       { key: 'settings.mcpServers.search.tools', fallback: 'tools' }
     ])
 
-    const keywords = collectSearchKeywordReferences(sampleFile, source, root)
-    expect(keywords.map(({ key, fallback }) => ({ key, fallback }))).toEqual([
+    const diagnostics = collectSearchKeywordDiagnostics(sampleFile, source, root)
+    expect(diagnostics.keywordSpecs.map(({ key, fallback }) => ({ key, fallback }))).toEqual([
       { key: 'settings.mcpServers.search.mcp', fallback: 'mcp' },
       { key: 'settings.mcpServers.search.tools', fallback: 'tools' }
     ])
   })
 
-  it('flags missing and drifted searchKeywords tuples during extraction comparison', () => {
+  it('flags missing and drifted searchKeywords specs during extraction comparison', () => {
     const extracted = {
       settings: {
         shared: 'Shared'
@@ -48,13 +79,13 @@ describe('search keyword localization guards', () => {
         }
       }
     }
-    const searchKeywords = [
+    const keywordSpecs = [
       { key: 'settings.mcpServers.search.missing', fallback: 'missing' },
       { key: 'settings.mcpServers.search.tools', fallback: 'Tools' },
       { key: 'settings.shared', fallback: 'shared drifted' }
     ]
 
-    const result = compareExtraction(extracted, english, searchKeywords)
+    const result = compareExtraction(extracted, english, keywordSpecs)
     expect(result.missingFromEnglish).toEqual(['settings.mcpServers.search.missing'])
     expect(result.fallbackDrift).toEqual(['settings.shared', 'settings.mcpServers.search.tools'])
   })

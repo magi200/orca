@@ -9,6 +9,7 @@ import { pairingEnvironmentId } from '../../../../../../shared/remote-runtime/re
 import { parseRoutableExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import '../session-list/ai-vault-session-filters'
 import { agentLabel } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
 import { canUseLocalAiVaultSessionPathActions } from './ai-vault-session-path-actions'
 
@@ -67,7 +68,7 @@ export function aiVaultSessionDeleteBlockedReason(
   if (!isAiVaultDeletableAgent(session.agent)) {
     return t(
       'auto.components.right.sidebar.AiVaultSessionRow.deleteReasonUnsupportedAgent',
-      "{{value0}} sessions can't be deleted from OrcaVIP.",
+      "{{value0}} sessions can't be deleted from Orca.",
       { value0: agentLabel(session.agent) }
     )
   }
@@ -78,7 +79,7 @@ export function aiVaultSessionDeleteBlockedReason(
   ) {
     return t(
       'auto.components.right.sidebar.AiVaultSessionRow.deleteReasonSyntheticPath',
-      "This session can't be deleted from OrcaVIP."
+      "This session can't be deleted from Orca."
     )
   }
   if (runtimeHosted && host.deleteSupported === false) {

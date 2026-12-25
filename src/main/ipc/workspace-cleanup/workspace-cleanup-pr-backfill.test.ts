@@ -176,7 +176,6 @@ describe('workspace cleanup linked-PR backfill and merge safety', () => {
       issue: {}
     }
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [repo],
       getWorktreeMeta: (id) =>
         id === worktree.id
@@ -256,7 +255,6 @@ describe('workspace cleanup linked-PR backfill and merge safety', () => {
       issue: {}
     }
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [repo],
       getWorktreeMeta: (id) =>
         id === worktree.id
@@ -526,7 +524,6 @@ describe('workspace cleanup linked-PR backfill and merge safety', () => {
       rules = inactiveRules
     ) => {
       const store = partialRuntimeStore({
-        getProjects: () => [],
         getRepos: () => [repo],
         getWorktreeMeta: (id) =>
           id === worktree.id
@@ -653,7 +650,6 @@ describe('workspace cleanup linked-PR backfill and merge safety', () => {
       issue: {}
     }
     const store = partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [repo],
       getWorktreeMeta: (id) =>
         id === worktree.id

@@ -22,7 +22,6 @@ import type {
   WorkspaceLayoutChangeFrame,
   WorkspaceLayoutSnapshotEntry
 } from '../../../shared/workspace-layout/published-layout/workspace-layout-stream-frames'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   verifyRemoteCacheIndexes,
   verifyRemoteDesktopTranslation
@@ -284,7 +283,7 @@ export class RemoteServerLayoutCache {
         }
         staged.set(change.key, applied)
       } catch (error) {
-        return { kind: 'resync', reason: errorMessage(error) }
+        return { kind: 'resync', reason: error instanceof Error ? error.message : String(error) }
       }
     }
     for (const [key, layout] of staged) {

@@ -14,7 +14,6 @@ import {
   runBoundedNativeDescribeNode,
   syncDescribeProbeBudgetAfterLeaseRelease
 } from './cdp-describe-probe-budget'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 type DeviceMetrics = Record<string, unknown> & { touch?: boolean }
 export type DevicePresetResult<T> = { result: T; metrics?: DeviceMetrics; identity: number }
@@ -62,7 +61,7 @@ export class CdpDebuggerChannel {
         Record<string, unknown>,
         string | undefined
       ]
-      // Hide OrcaVIP-owned frame sessions that the client did not request.
+      // Hide Orca-owned frame sessions that the client did not request.
       if (isOrcaFrameSessionTraffic(this.webContents, method, params, sessionId || undefined)) {
         return
       }
@@ -202,12 +201,16 @@ export class CdpDebuggerChannel {
         .catch((err: unknown) => {
           this.releaseFailedStartHold(screencastHold)
           if (this.responder.isActiveClient(client)) {
-            this.responder.sendError(clientId, errorMessage(err), client)
+            this.responder.sendError(
+              clientId,
+              err instanceof Error ? err.message : String(err),
+              client
+            )
           }
         })
     } catch (err) {
       this.releaseFailedStartHold(screencastHold)
-      this.responder.sendError(clientId, errorMessage(err), client)
+      this.responder.sendError(clientId, err instanceof Error ? err.message : String(err), client)
     }
   }
 

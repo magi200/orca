@@ -12,7 +12,6 @@ import {
 } from '../name-field/smart-workspace-name-field-model'
 import { useWorkItemSourceFoundation } from './use-work-item-source-foundation'
 import { useSmartWorkspaceGithubSearch } from './use-smart-workspace-github-search'
-import { useSmartWorkspaceJiraSearch } from './use-smart-workspace-jira-search'
 import { useSmartWorkspaceGitlabSearch } from './use-smart-workspace-gitlab-search'
 import { useWorkItemSourcePresentation } from './use-work-item-source-presentation'
 import { useSmartWorkspaceSecondarySearches } from './use-smart-workspace-secondary-searches'
@@ -111,23 +110,21 @@ export function useWorkItemSourceSearch({
     jiraSourceContext !== null &&
     jiraSearchQuery !== null
 
-  const githubRecovery = useSmartWorkspaceGithubSearch({
+  useSmartWorkspaceGithubSearch({
     foundation,
     sourceQueryWithinLimit,
     shouldQueryGithub
   })
-  const branchesRecovery = useSmartWorkspaceSecondarySearches({
+  useSmartWorkspaceSecondarySearches({
     foundation,
     excludedBranchCount: excludedBranchNames.size,
     shouldQueryLinear,
     linearQuery,
     linearUrlIntent,
-    linearUrlIntentOwnsInput
+    linearUrlIntentOwnsInput,
+    shouldQueryJira,
+    jiraSearchQuery
   })
-  const jiraRecovery = useSmartWorkspaceJiraSearch(
-    foundation,
-    shouldQueryJira ? jiraSearchQuery : null
-  )
   const shouldQueryGitlab =
     sourceQueryWithinLimit &&
     !repoBackedSourcesDisabled &&
@@ -137,7 +134,7 @@ export function useWorkItemSourceSearch({
     foundation.gitlabSourceAvailable &&
     foundation.repoBackedSearchTargets.length > 0 &&
     (foundation.mode === 'smart' || foundation.mode === 'gitlab')
-  const gitlabRecovery = useSmartWorkspaceGitlabSearch({
+  useSmartWorkspaceGitlabSearch({
     foundation,
     sourceQueryWithinLimit,
     shouldQueryGitlab
@@ -148,21 +145,6 @@ export function useWorkItemSourceSearch({
     linearUrlIntentOwnsInput,
     linearQuery
   })
-  const jiraConnectionFailed = foundation.mode === 'jira' && foundation.jiraConnection.failed
-  const queryChanged = foundation.value.trim() !== foundation.debouncedQuery.trim()
-  const failedSources =
-    disabled || queryChanged || foundation.jiraSource.intent
-      ? []
-      : [
-          { mode: 'github' as const, ...githubRecovery },
-          { mode: 'gitlab' as const, ...gitlabRecovery },
-          { mode: 'branches' as const, ...branchesRecovery },
-          {
-            mode: 'jira' as const,
-            failed: jiraConnectionFailed || jiraRecovery.failed,
-            retry: jiraConnectionFailed ? foundation.jiraConnection.retry : jiraRecovery.retry
-          }
-        ].filter(({ failed }) => failed)
   const resolveRow = useCallback(
     (row: (typeof presentation.rows)[number]) =>
       resolveWorkItemSourceRow(
@@ -187,7 +169,6 @@ export function useWorkItemSourceSearch({
   return {
     ...foundation,
     ...presentation,
-    failedSources,
     resolveRow,
     linearStatusId: foundation.linearStatusId
   }

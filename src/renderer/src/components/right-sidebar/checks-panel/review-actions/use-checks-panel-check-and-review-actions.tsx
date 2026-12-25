@@ -21,7 +21,6 @@ import type { GitHubPRStackMapNavigationModifiers } from '../../hosted-review/pr
 import type { ChecksPanelCheckAndReviewActionsInput } from './check-and-review-action-dependencies'
 import { useChecksPanelReviewLinkActions } from './use-checks-panel-review-link-actions'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { useStateByKey } from '@/hooks/use-state-by-key'
 
 export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndReviewActionsInput) {
   const {
@@ -39,6 +38,7 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
     gitLabPipelineCheck,
     gitLabProjectRefRef,
     isCurrentAsyncResult,
+    isFixingChecksWithAI,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
@@ -48,20 +48,16 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
     pr,
     prCacheKey,
     repo,
-    reviewActionKey,
     setChecks,
     setChecksError,
     setChecksLoading,
     setComments,
     setCommentsError,
     setCommentsLoading,
+    setIsFixingChecksWithAI,
     sourceControlAiActionsVisible,
     stateRequestKey
   } = model
-  const [isFixingChecksWithAI, setIsFixingChecksWithAI] = useStateByKey<boolean>(
-    reviewActionKey,
-    false
-  )
   const handleFixChecksWithAI = useCallback(async (): Promise<void> => {
     if (
       !sourceControlAiActionsVisible ||
@@ -393,7 +389,6 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
   } = useChecksPanelReviewLinkActions(model, refreshLinkedGitHubPullRequest)
   return {
     canUnlinkReview,
-    isFixingChecksWithAI,
     handleFixChecksWithAI,
     refreshLinkedGitHubPullRequest,
     handleOpenPR,

@@ -22,7 +22,7 @@ vi.mock('@/lib/bot-host-orca-account', () => ({
   useBotHostOnOwnAccount: () => true
 }))
 // A Slack workspace with a member and a search that finds people: none of it may reach the dialog.
-vi.mock('../connectors/bot-connector-entries', () => ({
+vi.mock('../bot-connector-entries', () => ({
   useBotConnectorEntries: () => [
     { kind: 'slack', key: 'slack:T1', teamId: 'T1', title: { service: 'Slack', name: 'Acme' } }
   ]
@@ -40,7 +40,7 @@ vi.mock('../slack/use-slack-who-can-ask', () => ({
   })
 }))
 vi.mock('../use-bot-host-label', () => ({ useBotHostLabel: () => 'Jo’s Mac' }))
-vi.mock('../connectors/orca-cloud-signed-out', () => ({ useOrcaCloudSignedOut: () => false }))
+vi.mock('../orca-cloud-signed-out', () => ({ useOrcaCloudSignedOut: () => false }))
 vi.mock('../sharing/use-shared-bot-request-answer', () => ({
   useSharedBotRequestAnswer: () => ({ answering: false, answer: async () => {} })
 }))
@@ -141,9 +141,9 @@ afterEach(() => {
 })
 
 describe('the Share dialog', () => {
-  it('adds OrcaVIP people only: no Slack or GitHub people, search or link marks', async () => {
+  it('adds Orca people only: no Slack or GitHub people, search or link marks', async () => {
     await open()
-    expect(field().getAttribute('placeholder')).toBe('Email or OrcaVIP account')
+    expect(field().getAttribute('placeholder')).toBe('Email or Orca account')
     expect(screen.queryByText('Sam Slack')).toBeNull()
     expect(screen.queryByRole('img', { name: 'Slack' })).toBeNull()
     await act(async () => {

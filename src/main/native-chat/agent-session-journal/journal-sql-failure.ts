@@ -16,7 +16,6 @@ import {
   AgentSessionRefusalError,
   type AgentSessionWireRefusal
 } from '../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type JournalSqlFailure = {
   name: string
@@ -69,7 +68,7 @@ export function journalSqlSourceFailure(error: unknown): JournalSqlFailure {
 export function journalSqlFailure(error: unknown): JournalSqlFailure {
   return {
     name: error instanceof Error ? error.name : 'Error',
-    message: errorMessage(error),
+    message: error instanceof Error ? error.message : String(error),
     // A wrapped SQLITE_FULL or ENOSPC keeps its code, so the host can tell a full disk.
     code:
       error instanceof Error && 'code' in error && typeof error.code === 'string'

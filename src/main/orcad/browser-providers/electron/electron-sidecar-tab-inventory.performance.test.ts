@@ -125,7 +125,6 @@ async function setupFleet() {
   const store = {
     getBots: () => [],
     getRepos: () => [],
-    getProjectGroups: () => [],
     getRepo: () => undefined,
     getWorkspaceSession: layout.read,
     setWorkspaceSession: layout.write,

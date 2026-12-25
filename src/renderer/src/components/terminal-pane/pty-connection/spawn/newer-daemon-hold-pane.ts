@@ -41,6 +41,10 @@ export function holdForNewerDaemon(
     }
   })
   session.waitTeardowns.push(forget)
+  // Why: a remote pane's layout restore already painted its saved buffer; local panes keep none.
+  if (session.deps.restoredViewportBlankingPanesRef?.current.has(session.pane.id)) {
+    return
+  }
   void window.api.pty
     .readNewerDaemonHeldScreen(sessionId)
     .catch(() => null)

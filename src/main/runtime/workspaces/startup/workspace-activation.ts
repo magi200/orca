@@ -96,7 +96,7 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
     if (targetsHost || targetsClients) {
       // Inactive renderer-owned panes may need desktop activation to gain PTYs.
       if (targetsHost) {
-        const requested = this.workspaceNavigation.activateOnHost(
+        const requested = this.notifyHostActivateWorktree(
           repo.id,
           worktree.id,
           undefined,
@@ -117,7 +117,7 @@ export abstract class OrcaRuntimeWithActivateManagedWorktree extends OrcaRuntime
             : 'none'
       }
       if (targetsClients) {
-        this.workspaceNavigation.activateOnClients(repo.id, worktree.id, undefined, navigation)
+        this.notifyClientsActivateWorktree(repo.id, worktree.id, undefined, navigation)
       }
     }
     if (!targetsHost) {

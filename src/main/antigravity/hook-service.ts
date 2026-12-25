@@ -25,11 +25,7 @@ import {
   refreshManagedScriptIfPresent,
   scriptStillExists
 } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
-import {
-  ANTIGRAVITY_EVENTS,
-  ANTIGRAVITY_REPAIRED_EVENTS,
-  type AntigravityEvent
-} from './hook-events'
+import { ANTIGRAVITY_EVENTS, type AntigravityEvent } from './hook-events'
 import {
   getAntigravityHookConfigPath,
   getAntigravityManagedCommand,
@@ -82,7 +78,7 @@ export class AntigravityHookService {
 
   async refreshManagedScripts(options?: ManagedAgentHookScriptRefreshOptions): Promise<void> {
     if (process.platform === 'win32') {
-      for (const event of ANTIGRAVITY_REPAIRED_EVENTS) {
+      for (const event of ANTIGRAVITY_EVENTS) {
         await refreshManagedScriptIfPresent(
           getAntigravityWindowsWrapperScriptPath(event),
           getWindowsWrapperScript(event.eventName)
@@ -120,7 +116,7 @@ export class AntigravityHookService {
     }
     const availableEvents = new Set<AntigravityEvent>()
     if (corePresent) {
-      for (const event of ANTIGRAVITY_REPAIRED_EVENTS) {
+      for (const event of ANTIGRAVITY_EVENTS) {
         if (
           process.platform !== 'win32' ||
           (await scriptStillExists(getAntigravityWindowsWrapperScriptPath(event)))
@@ -135,8 +131,8 @@ export class AntigravityHookService {
         if (availableEvents.has(event)) {
           return getAntigravityManagedCommand(getAntigravityManagedScriptPath(), event)
         }
-        // Upgrade orphaned unguarded or ReadToEnd-hanging OrcaVIP Windows entries in place even after
-        // ~/.orcavip/orcavip-hooks removal, without touching user-owned paths.
+        // Upgrade orphaned unguarded or ReadToEnd-hanging Orca Windows entries in place even after
+        // ~/.orca/agent-hooks removal, without touching user-owned paths.
         if (
           process.platform === 'win32' &&
           shouldRepairOrphanedWindowsHookCommand(existingCommand)

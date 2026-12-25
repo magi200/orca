@@ -14,11 +14,6 @@ import { registerE2eTerminalPtyDataInjection } from '../instrumentation/e2e-term
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
-export type LiveDataCallback = {
-  unregisterE2ePtyDataInjection: () => void
-  dataCallback: (data: string, meta?: PtyDataMeta, streamGeneration?: number) => void
-}
-
 export function bindLiveDataCallback(session: ConnectPanePtySession): void {
   session.dataCallback = (
     data: string,

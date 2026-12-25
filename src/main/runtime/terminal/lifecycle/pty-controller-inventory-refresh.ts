@@ -202,7 +202,7 @@ export abstract class OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
             : {})
         })
         if (restoresExactSurface && controllerIdentity) {
-          this.orchestrationCallerVerifier.rememberRestored(
+          this.rememberRestoredOrchestrationAuthority(
             pty,
             controllerIdentity.handle,
             controllerIdentity.incarnationId

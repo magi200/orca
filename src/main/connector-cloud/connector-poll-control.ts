@@ -1,7 +1,6 @@
 import * as abortSignal from '../../shared/concurrency/abort-signal-reason'
 import { delayUnlessAborted } from '../../shared/concurrency/abort-aware-delay'
 import { ConnectorPollControl } from '../../shared/connectors/connector-cloud-contract'
-import { RetryAfterFloor } from '../network/retry-after-floor'
 import { isBackgroundRefreshSuspended, onSystemResume } from '../power/system-power-lifecycle'
 import { CONNECTOR_MAX_RETRY_AFTER_MS, type ConnectorFailure } from './connector-cloud-request'
 import type { ConnectorSnapshotReason } from './connector-snapshot-trace'
@@ -129,7 +128,7 @@ export async function waitWhileBackgroundSuspended(signal: AbortSignal): Promise
 
 export class ConnectorPollBackoff {
   private failures = 0
-  private readonly floor = new RetryAfterFloor()
+  private notBefore = 0
   private foregroundWaiters = 0
   private foregroundHelloPending = false
   private retryWake: AbortController | null = null
@@ -153,7 +152,7 @@ export class ConnectorPollBackoff {
   stop(): void {
     this.unsubResume?.()
     this.unsubResume = null
-    this.floor.clear()
+    this.notBefore = 0
     this.foregroundHelloPending = false
     this.cut()
   }
@@ -228,7 +227,7 @@ export class ConnectorPollBackoff {
   }
 
   private async waitFloor(signal: AbortSignal): Promise<void> {
-    const ms = this.floor.remainingMs()
+    const ms = this.notBefore - Date.now()
     if (ms > 0 && !signal.aborted) {
       await delayUnlessAborted(ms, signal)
     }
@@ -241,7 +240,9 @@ export class ConnectorPollBackoff {
     allowForeground = false
   ): Promise<null> {
     const floorMs = Math.min(failure.retryAfterMs ?? 0, CONNECTOR_MAX_RETRY_AFTER_MS)
-    this.floor.extend(floorMs)
+    if (floorMs > 0) {
+      this.notBefore = Math.max(this.notBefore, Date.now() + floorMs)
+    }
     const pauseForSuspend = !(allowForeground && this.foregroundWaiters > 0)
     if (pauseForSuspend && isBackgroundRefreshSuspended()) {
       await this.waitWhileSuspended(signal)

@@ -93,8 +93,7 @@ export function structuredAgentSessionCatalogOwnerInputs(
     selectFolderWorkspaces(state),
     state.projectGroups,
     state.runtimeEnvironments,
-    state.runtimeEnvironmentCatalogHydrated,
-    state.wslMovedProjects
+    state.runtimeEnvironmentCatalogHydrated
   ]
 }
 
@@ -113,7 +112,6 @@ export function snapshotStructuredAgentSessionOwnerInputs(
     settings: state.settings,
     restoredRuntimeHostIdByWorkspaceSessionKey: state.restoredRuntimeHostIdByWorkspaceSessionKey,
     removedRuntimeEnvironmentIds: state.removedRuntimeEnvironmentIds,
-    wslMovedProjects: state.wslMovedProjects,
     activeWorktreeId: state.activeWorktreeId,
     activeWorkspaceExecutionHostId: state.activeWorkspaceExecutionHostId
   }
@@ -136,7 +134,6 @@ export function sameStructuredAgentSessionOwnerInputs(
     left.restoredRuntimeHostIdByWorkspaceSessionKey ===
       right.restoredRuntimeHostIdByWorkspaceSessionKey &&
     left.removedRuntimeEnvironmentIds === right.removedRuntimeEnvironmentIds &&
-    left.wslMovedProjects === right.wslMovedProjects &&
     left.activeWorktreeId === right.activeWorktreeId &&
     left.activeWorkspaceExecutionHostId === right.activeWorkspaceExecutionHostId
   )
@@ -158,7 +155,6 @@ export function structuredAgentSessionOwnerInputs(
     state.settings,
     state.restoredRuntimeHostIdByWorkspaceSessionKey,
     state.removedRuntimeEnvironmentIds,
-    state.wslMovedProjects,
     state.activeWorktreeId,
     state.activeWorkspaceExecutionHostId
   ]

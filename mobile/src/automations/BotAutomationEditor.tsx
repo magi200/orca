@@ -19,11 +19,11 @@ import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { MobileBotAvatar } from '../bots/avatars/MobileBotAvatar'
+import { MobileBotAvatar } from '../bots/MobileBotAvatar'
 import { mobileBotAvatarSource } from '../bots/host-bot-row-facts'
-import type { PhoneBot } from '../bots/core/host-bots-operations'
-import { eventLabel } from '../bots/core/mobile-bot-sheet-copy'
-import { readBotAgentChoices } from '../bots/create/new-bot-host-reads'
+import type { PhoneBot } from '../bots/host-bots-operations'
+import { eventLabel } from '../bots/mobile-bot-sheet-copy'
+import { readBotAgentChoices } from '../bots/new-bot-host-reads'
 import type { MobileAutomation } from './automation-reply-schema'
 import { automationShowRead, automationUpdateWrite } from './automation-operations'
 import { automationErrorMessage } from './automation-error'
@@ -62,7 +62,7 @@ export function BotAutomationEditor(props: {
   expectedOwner?: AutomationOwnerPrecondition
   /** The agents it can run as, its own first once found; its own is null when it was deleted. */
   bots: readonly PhoneBot[]
-  /** The agent's computer's OrcaVIP Cloud answers events in their own thread. */
+  /** The agent's computer's Orca Cloud answers events in their own thread. */
   threadReplies: boolean
   online: boolean
   onBack: () => void

@@ -1,6 +1,5 @@
 // Send/wait on an unstarted restored pane shares main's starter, then acts on its terminal; a send wakes a slept agent first.
 import { OrcaRuntimeWithGetTerminalInteractiveWait } from '../wait/terminal-interactive-wait'
-import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { startedMainTerminalSurfaces } from './main-terminal-surfaces'
 import { MOBILE_TERMINAL_SURFACE_TIMEOUT_MS } from '../view/terminal-surface-deadlines'
 import type { RestoredPane } from '../recovery/restored-pane-start'
@@ -16,23 +15,14 @@ export abstract class OrcaRuntimeWithRestoredHandlePaneStart extends OrcaRuntime
   /** Return null synchronously unless main must start this saved pane or wake its slept agent; use the started terminal's handle until binding/adoption catches up. */
   startRestoredHandlePane(
     handle: string,
-    bounds: { signal?: AbortSignal; timeoutMs?: number; passive?: true } = {}
+    bounds: { signal?: AbortSignal; timeoutMs?: number } = {}
   ): Promise<string> | null {
     const slept = this.wakeSleptAgentHandle(handle, bounds)
     if (slept) {
       return slept
     }
     const pane = this.restoredPaneToStart(handle)
-    // A wait can join a pending start without reopening a leftover.
-    if (
-      !pane ||
-      (bounds.passive &&
-        this.isRemovingTabWorkspace(pane.worktreeId, pane.tabId) &&
-        !this.paneStarter().hasLiveOrPendingStart(
-          pane.worktreeId,
-          makePaneKey(pane.tabId, pane.leafId)
-        ))
-    ) {
+    if (!pane) {
       return null
     }
     return withinCallerBounds(this.ensureRestoredPaneStarted(pane), {
@@ -73,7 +63,7 @@ export abstract class OrcaRuntimeWithRestoredHandlePaneStart extends OrcaRuntime
 function describeLaunchPaneRefusal(error: unknown): unknown {
   return error instanceof Error && error.message === AGENT_LAUNCH_PANE_REFUSED_CODE
     ? new Error(
-        "This pane's agent launch failed, so it has no terminal. Restart the pane in OrcaVIP to start it."
+        "This pane's agent launch failed, so it has no terminal. Restart the pane in Orca to start it."
       )
     : error
 }

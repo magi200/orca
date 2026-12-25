@@ -9,8 +9,6 @@ function state(overrides: Partial<LayoutState> = {}): LayoutState {
     sidebarOpen: true,
     sidebarWidth: 380,
     settings: { experimentalAppRail: false, appRailAutoHide: false },
-    appRailPreview: null,
-    appRailIntroStage: null,
     ...overrides
   }
 }

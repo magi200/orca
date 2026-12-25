@@ -1,4 +1,4 @@
-/** A WSL host's server lives in the Linux login's ~/.orcavip, so another OrcaVIP on this computer may share it. */
+/** R39: a WSL host's server lives in the Linux login's ~/.orca, so another Orca on this computer may share it. */
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { ORCAD_PEER_DESKTOPS_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/orcad-runtime-capabilities'
@@ -19,7 +19,7 @@ const StatusCapabilitiesSchema = lazyZodSchema(() =>
 )
 
 /**
- * Another OrcaVIP counts only while its control socket is open on the server right now; a closed one
+ * Another Orca counts only while its control socket is open on the server right now; a closed one
  * isn't protected. Throws when the server can't answer, so the caller refuses the teardown.
  */
 export async function readWslHostPeerDesktops(

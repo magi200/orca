@@ -3,7 +3,6 @@ import { useHostClient } from '../transport/connection/host-client-hooks'
 import { fetchMobileWebBundle } from '../transport/web-bundle/mobile-web-bundle-fetch'
 import { readMobileWebBundleErrorCode } from '../transport/web-bundle/mobile-web-bundle-operations'
 import { startDiagnosticFetchTimeout } from './diagnostic-fetch-timeout'
-import { errorMessage } from '../../../src/shared/errors/error-message'
 
 // Bound client acquisition so an unopened host cannot leave Connecting… disabled forever; network/request timeouts apply later inside the fetch.
 const HOST_CLIENT_DIAL_DEADLINE_MS = 10_000
@@ -26,7 +25,7 @@ function describeFailure(error: unknown): string {
   if (code !== null) {
     return code
   }
-  return errorMessage(error)
+  return error instanceof Error ? error.message : String(error)
 }
 
 // Dev-only: dial on tap, preserving Troubleshoot’s connection-free mount.

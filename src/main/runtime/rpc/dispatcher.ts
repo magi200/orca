@@ -25,7 +25,6 @@ import { activeRpcDesktopBridgeRequester } from '../desktop-browser-bridge/deskt
 import { admitRpcRequest } from './dispatch/rpc-request-admission-prologue'
 import { resolveOrcadFeatureRequirement, rpcMethodFeatureWait } from './startup/orcad-readiness'
 import { LazyRpcMethodLoader, type LazyRpcMethodGroup } from './lazy-rpc-method-group'
-import { trackOrchestrationRequest } from '../orchestration/pending-orchestration-requests'
 import { traceTrackedRpcCall } from '../../observability/slow-rpc-trace'
 
 export type DispatcherOptions = {
@@ -100,9 +99,7 @@ export class RpcDispatcher {
         await featureWait
       }
       options?.beforeInvoke?.()
-      const invocation = this.invokeUnary(admission, options)
-      const result = await trackOrchestrationRequest(request.method, invocation)
-      return successResponse(request.id, meta, result)
+      return successResponse(request.id, meta, await this.invokeUnary(admission, options))
     } catch (error) {
       options?.onHandlerError?.(error)
       if (probeEmulator) {
@@ -156,8 +153,7 @@ export class RpcDispatcher {
 
     if (!isStreamingMethod(method)) {
       try {
-        const invocation = this.invokeUnary({ method, request, params, caller }, options)
-        const result = await trackOrchestrationRequest(request.method, invocation)
+        const result = await this.invokeUnary({ method, request, params, caller }, options)
         reply(successResponse(request.id, meta, result))
       } catch (error) {
         reply(mapDispatcherError(request, meta, error))
@@ -252,7 +248,7 @@ export class RpcDispatcher {
       return compatibility.result
     }
     const effectiveParams = compatibility.params ?? params
-    // Before this OrcaVIP's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
+    // Before this Orca's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
     const remote = await this.orchestrationRouting.routeRemoteOwned(
       method,
       request,

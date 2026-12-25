@@ -1,6 +1,5 @@
 import { readFile, stat } from 'node:fs/promises'
 import { extname, isAbsolute, join, relative, resolve } from 'node:path'
-import { parseBrowserExtensionJson } from './browser-extension-json'
 
 export type BrowserExtensionManifestSummary = {
   name: string
@@ -71,7 +70,7 @@ export function resolveInsideExtensionDirectory(
 }
 
 async function readJson(path: string): Promise<unknown> {
-  return parseBrowserExtensionJson(await readFile(path, 'utf8'))
+  return JSON.parse((await readFile(path, 'utf8')).replace(/^﻿/, ''))
 }
 
 /** Why: store manifests name themselves `__MSG_key__`; Settings must show the real name even when unloaded. */

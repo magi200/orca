@@ -14,7 +14,7 @@ import type { NewChatPermissionSettings } from '../../shared/agent-launch/permis
 import type { BotChatRow } from '../../shared/bots/bot-chat-row'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import type { BotLookAroundStore } from './bot-look-around-store'
-import type { BotTurnNoteRead } from './bot-idle-items-note'
+import type { BotTurnNoteRead } from './bot-active-work'
 import {
   createSessionLaunchedToolsStore,
   sessionHostMcpChanges,
@@ -91,7 +91,7 @@ export function botStructuredSessionWiring(
     pairedBotRosters?: (servers: ReadonlySet<string>) => Promise<readonly KnownPairedBotRoster[]>
     /** A paired computer's name while it is connected; null otherwise. */
     clientName?: (installationId: string) => string | null
-    /** Moves saved values an older OrcaVIP left behind out of reach; a launch waits for it. */
+    /** Moves saved values an older Orca left behind out of reach; a launch waits for it. */
     scrubToolSecrets?: (bot: Bot, agent?: BotAgent) => Promise<void>
     /** Connected iMessage bot id on this host, if paired. */
     imessageBotId?: () => string | null

@@ -1,8 +1,7 @@
 // A host's Slack, Linear and GitHub setup (`bots.slack/linear/github/links/connect.*`), run on that host as
-// its own OrcaVIP account: this app's runtime for its own bots, a paired server's for the server's.
+// its own Orca account: this app's runtime for its own bots, a paired server's for the server's.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import type { RpcMethodName } from '../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -54,11 +53,11 @@ import {
   type BotSlackSetUp as SlackSetUpArgs
 } from '../../../shared/rpc-contract/bots-connector-setup-params'
 import type { ConnectorConnectRedeem } from '../../../../cloud/packages/connector-contract/src/connect-messages'
-import { CONNECT_UPDATE_HOST } from '@/lib/host-copy/bot-host-copy'
+import { CONNECT_UPDATE_HOST } from '@/components/bots/bot-host-copy'
 import { botHostTarget } from './bot-hosts'
 import { BOTS_SLACK_SCOPED_REMOVE_RUNTIME_CAPABILITY } from '../../../shared/bot-runtime-capabilities'
 
-/** A trip's end: the linked account, or null when it ends at "Open OrcaVIP" and its deep link redeems. */
+/** A trip's end: the linked account, or null when it ends at "Open Orca" and its deep link redeems. */
 export type ConnectorTripResult = BotSlackResult<ConnectorConnectRedeem | null>
 export type ConnectorTripWait =
   | { state: 'waiting' }
@@ -74,7 +73,7 @@ export { call as connectorHostCall }
 /** An unreachable host, or one too old to have the method, reads as the cloud's plain failure. */
 function call<T>(
   hostId: ExecutionHostId,
-  method: RpcMethodName,
+  method: string,
   params?: unknown,
   timeoutMs?: number,
   scope?: { requiredCapability?: string; expectedEnvironmentPairingRevision?: number }
@@ -110,6 +109,8 @@ export function botSlackCalls(hostId: ExecutionHostId) {
     /** The token is handed to the host's cloud and nowhere else. */
     saveGrant: (args: { refreshToken: string }) =>
       call<{ teamId: string }>(hostId, 'bots.slack.saveGrant', args),
+    forgetGrant: (args: { teamId: string }) =>
+      call<undefined>(hostId, 'bots.slack.forgetGrant', args),
     /** Without a team, the bot's first workspace; `teams` lists every one, from a newer cloud. */
     state: (args: { botId: string; teamId?: string }) =>
       call<ConnectorBotSlackStateResponse>(hostId, 'bots.slack.state', args),
@@ -128,7 +129,7 @@ export function botSlackCalls(hostId: ExecutionHostId) {
             ? CONNECT_ACCOUNT_CHANGED
             : BOT_SLACK_DESKTOP_ERRORS.failed
       })),
-    /** A one-time code this desktop's own OrcaVIP account redeems to create the bot's app. */
+    /** A one-time code this desktop's own Orca account redeems to create the bot's app. */
     handOff: (args: { botId: string; teamId: string }) =>
       call<ConnectorBotSlackHandOffResponse>(hostId, 'bots.slack.handOff', args),
     /** After a hand-off: the host records the app as its cloud reads it. */

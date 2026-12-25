@@ -1,6 +1,5 @@
 import { OrcaRuntimeWithMaybeHydrateHeadlessFromRenderer } from './headless-terminal-hydration'
 import type { RuntimeHeadlessTerminal } from '../records/runtime-terminal-state-records'
-import { KittyPlaceholderImages } from './kitty-placeholder-images'
 import { getLoadedHeadlessEmulator } from '../../../daemon/emulation/headless-emulator-loader'
 import { shouldForwardHeadlessTerminalQueryReply } from './headless-terminal-query-reply-policy'
 import { isNativeWindowsConptyPty } from './terminal-model-query-authority'
@@ -85,7 +84,6 @@ export abstract class OrcaRuntimeWithCreatePtyHeadlessTerminalState extends Orca
     }
     const constructed: RuntimeHeadlessTerminal = {
       emulator,
-      placeholderImages: new KittyPlaceholderImages(emulator.responderParser),
       outputSequence: 0,
       writeChain: Promise.resolve(),
       providerOwnsScrollback,
@@ -110,7 +108,7 @@ export abstract class OrcaRuntimeWithCreatePtyHeadlessTerminalState extends Orca
     return state
   }
 
-  /** Idempotently retrofit ConPTY DA1 when spawn metadata arrives after live bytes created the emulator. */
+  /** Idempotently retrofit ConPTY DA1 when spawn metadata arrives after live bytes created the emulator (terminal-query-authority.md). */
   protected ensureNativeWindowsConptyDa1Override(ptyId: string): void {
     if (isNativeWindowsConptyPty(ptyId)) {
       this.headlessTerminals.get(ptyId)?.emulator.installConptyPrimaryDeviceAttributesOverride()

@@ -1,6 +1,5 @@
 import { assertWslNotLatchedAbsent } from '@orca/process-host/wsl-not-installed-latch'
 import { monotonicNow } from '../../shared/concurrency/deadline-settle-notifier'
-import { errorMessage } from '../../shared/errors/error-message'
 import { LazyWorkerThreadHost } from '../worker-threads/lazy-worker-thread-host'
 import type { WorkerThreadFactory } from '../worker-threads/worker-thread-transport'
 import { createChildProcessWorker } from './child-process-worker-factory'
@@ -71,7 +70,9 @@ export class WorkerThreadChildProcessHost {
         ),
       isIdle: () => this.idle(),
       onUnavailable: (error) =>
-        console.warn(`[worker-thread-child-process] worker unavailable. ${errorMessage(error)}`)
+        console.warn(
+          `[worker-thread-child-process] worker unavailable. ${error instanceof Error ? error.message : String(error)}`
+        )
     })
   }
 

@@ -4,7 +4,6 @@ import {
   remoteInstallVersionDirRegex,
   ORCAD_INSTALL_MODEL
 } from '../install/remote-install-model'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export const ORCAD_ACTIVATION_FILENAME = 'orcad-active.json'
 export const ORCAD_ACTIVATION_SCHEMA_VERSION = 1
@@ -65,7 +64,7 @@ export function parseOrcadActivationRecord(raw: string | null): OrcadActivationR
   } catch (error) {
     return {
       state: 'unreadable',
-      reason: `activation record is not JSON: ${errorMessage(error)}`
+      reason: `activation record is not JSON: ${error instanceof Error ? error.message : String(error)}`
     }
   }
   if (typeof parsed !== 'object' || parsed === null) {
@@ -212,7 +211,7 @@ export function withRolledBackVersion(
   }
 }
 
-/** Same OrcaVIP version and profile format, so the older rollback target and its snapshot stay valid. */
+/** Same Orca version and profile format, so the older rollback target and its snapshot stay valid. */
 export function withNodeFallbackVersion(
   record: OrcadActivationRecord,
   node: string,

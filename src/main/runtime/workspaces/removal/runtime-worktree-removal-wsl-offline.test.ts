@@ -15,7 +15,7 @@ import type { RuntimeWorktreeRemovalTarget } from '../catalog/runtime-worktree-s
 import { captureCheckoutGuardForRemovalTarget } from './runtime-worktree-removal-target'
 
 const NOTES = '\\\\wsl.localhost\\Ubuntu\\home\\me\\notes'
-const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orcavip\\workspaces\\web-feature'
+const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orca\\workspaces\\web-feature'
 const repo: Repo = {
   id: 'web',
   path: 'C:\\src\\web',

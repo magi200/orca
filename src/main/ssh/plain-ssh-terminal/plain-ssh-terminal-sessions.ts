@@ -6,7 +6,6 @@ import type {
   PlainSshTerminalEvent,
   PlainSshTerminalOpenResult
 } from '../../../shared/terminal/runtime/plain-ssh-terminal'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { isInheritedVsCodeGitAskpassDead } from '../../pty/shell-startup/vscode-git-askpass-env'
 import { buildInheritedLocalPtyEnvironment } from '../../providers/local-pty/local-pty-spawn-environment'
 import { spawnPtyExecutable } from '../../providers/local-pty/local-pty-executable-spawn'
@@ -54,8 +53,8 @@ let quitting = false
 
 function sshMissingMessage(platform: NodeJS.Platform): string {
   return platform === 'win32'
-    ? 'OrcaVIP couldn’t find OpenSSH (ssh.exe) on this computer. Install “OpenSSH Client” in Windows Settings > System > Optional features, then try again.'
-    : 'OrcaVIP couldn’t find ssh on this computer. Install the OpenSSH client, then try again.'
+    ? 'Orca couldn’t find OpenSSH (ssh.exe) on this computer. Install “OpenSSH Client” in Windows Settings > System > Optional features, then try again.'
+    : 'Orca couldn’t find ssh on this computer. Install the OpenSSH client, then try again.'
 }
 
 function clampSize(value: unknown, fallback: number): number {
@@ -169,7 +168,7 @@ export async function openPlainSshTerminal(
     return {
       ok: false,
       reason: 'spawn-failed',
-      message: errorMessage(error)
+      message: error instanceof Error ? error.message : String(error)
     }
   }
   let markExited: () => void = () => {}

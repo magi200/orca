@@ -18,7 +18,6 @@ export function TerminalWorkspaceDialogs({
 }): React.JSX.Element {
   const t = useTranslate()
   const {
-    cancelNativeWindowClose,
     confirmNativeWindowClose,
     handleSaveDialogCancel,
     handleSaveDialogDiscard,
@@ -29,6 +28,10 @@ export function TerminalWorkspaceDialogs({
     windowCloseDialogKind,
     windowCloseDialogOpen
   } = controller
+  const cancelWindowClose = (): void => {
+    setWindowCloseDialogOpen(false)
+    window.api.ui.cancelWindowClose()
+  }
   return (
     <>
       <Dialog
@@ -72,7 +75,7 @@ export function TerminalWorkspaceDialogs({
         open={windowCloseDialogOpen}
         onOpenChange={(open) => {
           if (!open) {
-            cancelNativeWindowClose()
+            cancelWindowClose()
           }
         }}
       >
@@ -85,7 +88,7 @@ export function TerminalWorkspaceDialogs({
               {windowCloseDialogKind === 'unverifiable'
                 ? t(
                     'auto.components.Terminal.b7c1f0a934',
-                    'A remote host could not be reached, so OrcaVIP cannot tell whether work is still running there. Close the window anyway?'
+                    'A remote host could not be reached, so Orca cannot tell whether work is still running there. Close the window anyway?'
                   )
                 : t(
                     'auto.components.Terminal.93c2e9d845',
@@ -94,7 +97,7 @@ export function TerminalWorkspaceDialogs({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={cancelNativeWindowClose}>
+            <Button type="button" variant="outline" size="sm" onClick={cancelWindowClose}>
               {t('auto.components.Terminal.f82e9f02df', 'Cancel')}
             </Button>
             <Button

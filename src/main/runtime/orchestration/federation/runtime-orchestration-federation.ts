@@ -24,7 +24,6 @@ import {
 import type { FederatedSyncResult } from '../legacy-remote-home/federation-sync'
 import { FederationAcknowledgmentRecovery } from '../legacy-remote-home/federation-acknowledgment-recovery'
 import type { OrchestrationDb } from '../db/orchestration-db'
-import { FederationWorkFence } from './federation-work-fence'
 import type { FederationRuntime } from './federation-runtime'
 import {
   FederationRelayScheduler,
@@ -48,7 +47,7 @@ export class RuntimeOrchestrationFederation {
     { db: OrchestrationDb; promise: Promise<FederatedSyncResult> }
   >()
   private readonly warnings = new Set<string>()
-  private readonly fence = new FederationWorkFence(() => this.runtime.getOrchestrationDb())
+  private relayGeneration = 0
   private stopVerifiedWatch: (() => void) | null = null
   private stopRemovedWatch: (() => void) | null = null
   /** Worker server -> runtime incarnation that last proved the orchestration contract. */
@@ -130,7 +129,7 @@ export class RuntimeOrchestrationFederation {
   ): Promise<{ runtimeId: string; supportsSendInterrupt: boolean }> {
     this.stopRemovedWatch ??=
       transport.onEnvironmentRemoved?.((id) => this.forgetEnvironment(id)) ?? null
-    const isCurrent = this.fence.forAnyServer()
+    const generation = this.relayGeneration
     const statusResponse = await transport.call(
       selector,
       'status.get',
@@ -158,7 +157,7 @@ export class RuntimeOrchestrationFederation {
     const supportsSendInterrupt =
       status.capabilities?.includes(ORCHESTRATION_BEST_EFFORT_SEND_INTERRUPT_RUNTIME_CAPABILITY) ===
       true
-    if (isCurrent()) {
+    if (generation === this.relayGeneration) {
       this.contractVerifiedRuntimeIds.set(selector, runtimeId)
       this.verifiedInterruptSupport.set(selector, supportsSendInterrupt)
     }
@@ -179,7 +178,9 @@ export class RuntimeOrchestrationFederation {
     if (current?.db === db) {
       return current.promise
     }
-    const isCurrent = this.fence.forDispatch(db, dispatchId)
+    const generation = this.relayGeneration
+    const isCurrent = (): boolean =>
+      generation === this.relayGeneration && this.runtime.getOrchestrationDb() === db
     const sync = import('../legacy-remote-home/federation-sync')
       .then(({ syncFederatedDispatch, federatedSyncMovedMail }) =>
         syncFederatedDispatch(this.runtime, dispatchId, isCurrent).then((result) => ({
@@ -216,12 +217,12 @@ export class RuntimeOrchestrationFederation {
 
   async syncDispatchAfterCurrent(dispatchId: string): Promise<void> {
     const db = this.runtime.getOrchestrationDb()
-    const isCurrent = this.fence.forDispatch(db, dispatchId)
+    const generation = this.relayGeneration
     const current = this.syncs.get(dispatchId)
     if (current?.db === db) {
       await current.promise.catch(() => undefined)
     }
-    if (!isCurrent()) {
+    if (generation !== this.relayGeneration || this.runtime.getOrchestrationDb() !== db) {
       return
     }
     await this.syncDispatch(dispatchId)
@@ -288,13 +289,13 @@ export class RuntimeOrchestrationFederation {
   }
 
   private forgetEnvironment(environmentId: string): void {
-    this.fence.removeServer(environmentId)
+    this.relayGeneration += 1
     this.contractVerifiedRuntimeIds.delete(environmentId)
     this.verifiedInterruptSupport.delete(environmentId)
   }
 
   private resetRelayState(): void {
-    this.fence.reset()
+    this.relayGeneration += 1
     this.stopVerifiedWatch?.()
     this.stopVerifiedWatch = null
     this.stopRemovedWatch?.()

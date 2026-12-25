@@ -39,7 +39,7 @@ vi.mock('@/lib/window-activity/window-park-visibility', () => ({
   subscribeWindowParkVisibility: () => () => {}
 }))
 
-import { BotAvatar } from '../avatars/BotAvatar'
+import { BotAvatar } from '../BotAvatar'
 import { BotGroupPanelHeader } from '../BotGroupPanelHeader'
 import { BotItemRowFace } from './BotItemRowFace'
 import { BotGroupFacePicturesContext, useBotGroupFacePictures } from './bot-group-face-pictures'

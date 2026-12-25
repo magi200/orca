@@ -6,7 +6,6 @@ import {
   GOOGLE_TRIGGERS_RUNTIME_CAPABILITY
 } from '../../shared/google/google-connect-types'
 import type { GoogleConnect } from './google-connect'
-import { createListenerSet } from '../../shared/collections/listener-set'
 
 export type GoogleConnectSource = GoogleConnect | (() => Promise<GoogleConnect>)
 
@@ -60,13 +59,18 @@ export function resolveGoogleConnect(): Promise<GoogleConnect | null> {
   return loadingPromise
 }
 
-const accountWrites = createListenerSet()
+const accountWrites = new Set<() => void>()
 
 /** Called after an account is saved or removed on this host. */
-export const onGoogleAccountWritten = accountWrites.subscribe
+export function onGoogleAccountWritten(listener: () => void): () => void {
+  accountWrites.add(listener)
+  return () => accountWrites.delete(listener)
+}
 
 export function googleAccountWritten(): void {
-  accountWrites.notify()
+  for (const listener of accountWrites) {
+    listener()
+  }
 }
 
 export function hasGoogleConnectInstalled(): boolean {

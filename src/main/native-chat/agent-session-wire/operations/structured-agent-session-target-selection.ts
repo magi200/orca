@@ -44,8 +44,7 @@ export function resolveAdmittedTargetSelection(
     usageLimitContinuationOfTurnItemId?: string
     failedTurnContinuationOfTurnItemId?: string
   },
-  record: { provider?: string; stagedTargetSelection?: StagedTarget } | null | undefined,
-  openTaskCanNeedMessage?: () => boolean
+  record: { stagedTargetSelection?: StagedTarget } | null | undefined
 ): { targetSelection: StagedTarget | undefined; inheritedFromStaged: boolean } {
   const incoming = params.targetSelection
     ? origin.stripTargetMeta(params.targetSelection)
@@ -60,9 +59,7 @@ export function resolveAdmittedTargetSelection(
     params.failedTurnContinuationOfTurnItemId === undefined &&
     params.body?.command === undefined &&
     params.body?.connectorClaim === undefined &&
-    staged !== undefined &&
-    // Waiting for the open task to end before switching would keep its own message from it.
-    !(staged.agent !== record?.provider && openTaskCanNeedMessage?.())
+    staged !== undefined
   const base =
     incoming ?? (inheritedFromStaged && staged ? origin.stripTargetMeta(staged) : undefined)
   const targetSelection = base ? (extStaged ? { ...extStaged } : base) : undefined

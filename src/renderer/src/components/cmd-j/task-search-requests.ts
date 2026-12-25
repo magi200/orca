@@ -39,10 +39,7 @@ export type CmdJTaskSearchRequest = {
   hostLabel: string
   /** The repo a repo-backed source reads in; absent for account sources (Linear, Jira). */
   repoPath?: string
-  /** `onPartialResults` gets rows that are ready while a slower part of the search still runs. */
-  run: (
-    onPartialResults?: (results: CmdJTaskSearchResult[]) => void
-  ) => Promise<CmdJTaskSearchResult[]>
+  run: () => Promise<CmdJTaskSearchResult[]>
 }
 
 export function createCmdJTaskSearchRequests(args: {
@@ -219,7 +216,7 @@ export function createCmdJTaskSearchRequests(args: {
         provider,
         hostId,
         hostLabel,
-        run: async (onPartialResults) => {
+        run: async () => {
           if (signal.aborted) {
             return []
           }
@@ -235,8 +232,7 @@ export function createCmdJTaskSearchRequests(args: {
                 RESULT_LIMIT,
                 signal,
                 initialRepo?.id ?? null,
-                hostLabel,
-                onPartialResults
+                hostLabel
               )
         }
       })

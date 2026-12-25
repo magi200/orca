@@ -5,6 +5,7 @@ import { CORE_CHAT_VERBS, refSourceOf } from '../../shared/connectors/chat-app-r
 import {
   callChatAct,
   createChatAppHandlers,
+  refuseWrongSource,
   type ActResponse,
   type ChatActParams
 } from '../chat-apps/chat-app-cli'
@@ -15,6 +16,10 @@ import { slackReadRefusal } from './slack-read-refusal'
 
 const FIND_FORMS =
   "Look a channel or person up with `orca slack find <#channel, link or @name>`, or search messages with `orca slack find --search '<words>' [--workspace <name>]`."
+
+export function refuseOtherSource(input: string | undefined): void {
+  refuseWrongSource('slack', input)
+}
 
 /** A search runs in a workspace, named by --workspace when no place is given; with neither, the host
  *  searches the workspace of the conversation the run answers. */

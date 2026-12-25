@@ -1,10 +1,12 @@
 import { captureWorkspaceTerminalNoticeRemoval } from '../../../terminals/retirement/terminal-notice-removal'
+import type { StateCreator } from 'zustand'
 import { appliedWorktreeCatalogVersionPatch } from './worktree-catalog-version-state'
 import {
   appliedWorktreeCatalogAuthorityPatch,
   usesCachedWorktreeIdentity
 } from './worktree-catalog-absence'
-import type { AppState, AppStoreSet } from '../../../types'
+import type { AppState } from '../../../types'
+import type { WorktreeSlice } from '../worktree-slice-contract'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { routeListingBranchSwitchesThroughGitIdentity } from './worktree-listing-branch-switch'
 import {
@@ -45,7 +47,7 @@ import {
 } from './worktree-concurrent-field-preservation'
 
 export function mergeFetchedWorktrees(
-  set: AppStoreSet,
+  _set: Parameters<StateCreator<AppState, [], [], WorktreeSlice>>[0],
   get: () => AppState,
   args: FencedWorktreeMergeArgs
 ): WorktreeListingMergeOutcome {
@@ -205,10 +207,6 @@ export function mergeFetchedWorktrees(
     }
   })
   if (decision.outcome === 'applied') {
-    if (!get().hasAppliedWorktreeListing) {
-      // Why: the sidebar's empty state needs a real listing, not the placeholders session hydration seeds.
-      set({ hasAppliedWorktreeListing: true })
-    }
     retireNotices?.(get())
     // Why: applied outside the updater so a repeated updater call cannot double-apply the removal memory.
     forgetAuthoritativelyRemovedWorktrees(args.hostId, authoritativelySeenIds)

@@ -1,5 +1,3 @@
-import { getWorktreeRemovalHostChangedError } from '../listing/worktree-slice-constants'
-import { differentCheckoutAtPathError } from '../../../../../../shared/worktree/removal/removal'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { runtimeTargetForOwnerEnvironment } from '../../../../runtime/rpc/targets/runtime-client-target'
@@ -9,14 +7,12 @@ import {
   resolveWorktreeOperationRouteResult,
   resolveWorktreeOperationRouteResultForHost
 } from '@/lib/workspace/ownership/worktree-operation-route'
-import { refreshRuntimeEnvironmentCatalog } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { HostQualifiedRemovalStart } from './host-qualified-worktree-removal'
 import {
   capturePairedRemoval,
   completeSameIdHostScopedRemoval,
-  captureRemovalCheckout,
-  completeRemovalBranch,
+  findWorktreeOnConfirmedHost,
   remoteHostCollisionError
 } from './host-qualified-worktree-removal-completion'
 import {
@@ -40,12 +36,12 @@ import {
   retireWorktreeDraftOwners
 } from './worktree-state-before-removal'
 import type { resolveWorktreeRemovalPreference } from './worktree-removal-preference'
+import { completePreservedBranchCleanup } from './complete-preserved-branch-cleanup'
 import { prepareWorktreeArchiveHookRemoval } from './archive-hook-warning-toast'
 import type { WorktreeSlice } from '../worktree-slice-contract'
 import type { WorktreeDeleteState } from './worktree-delete-state-types'
+import type { WorktreeSliceGet, WorktreeSliceSet } from '../listing/worktree-slice-types'
 import type { RemoveWorktreeResult } from '../../../../../../shared/worktree/create-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 /** Removal state removeWorktree settles synchronously (delete mark, route, generation guard) before this runs. */
 export type AdmittedWorktreeRemoval = Pick<
@@ -70,8 +66,8 @@ export type CompleteWorktreeRemoval = (
 ) => ReturnType<WorktreeSlice['removeWorktree']>
 
 export function createCompleteWorktreeRemoval(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: WorktreeSliceSet,
+  get: WorktreeSliceGet
 ): CompleteWorktreeRemoval {
   return async ({
     worktreeId,
@@ -96,27 +92,28 @@ export function createCompleteWorktreeRemoval(
       removalRoute?.runtimeEnvironmentId
     )
 
-    const completionHostId = requiredExecutionHostId ?? hostId ?? null
-    const runtimeEnvironmentId = removalRoute?.runtimeEnvironmentId
-    const checkout = captureRemovalCheckout(get, worktreeId, completionHostId, runtimeEnvironmentId)
+    const worktreeBeforeRemoval = findWorktreeOnConfirmedHost(
+      get,
+      worktreeId,
+      requiredExecutionHostId
+    )
     let beforeRemoval = captureWorktreeStateBeforeRemoval(get(), worktreeId, hostId)
-    // Why: forget-local clears OrcaVIP's records via local IPC regardless of host — the remote is gone or unreachable.
-    const target = runtimeTargetForOwnerEnvironment(runtimeEnvironmentId ?? null)
+    // Why: forget-local clears Orca's records via local IPC regardless of host — the remote is gone or unreachable.
+    const target = runtimeTargetForOwnerEnvironment(removalRoute?.runtimeEnvironmentId ?? null)
     const paired = target.kind === 'environment' && !policy.forgetLocalOnly
     const ignoreScan = options?.ignoreWorkspaceCleanupScanSurvivors === true
-    const hasTwin = (skipScan = false) =>
+    const hasTwin = () =>
       sameIdSurvivingHostId != null ||
-      resolveSameIdSurvivingHostId(get(), worktreeId, completionHostId, skipScan) !== null
-    const original = paired
-      ? await capturePairedRemoval(get, target, requiredExecutionHostId, checkout, hasTwin())
-      : undefined
+      resolveSameIdSurvivingHostId(get(), worktreeId, hostId ?? null) !== null
+    const original =
+      paired && hasTwin()
+        ? await capturePairedRemoval(target, requiredExecutionHostId, worktreeId, get)
+        : undefined
     const { proof, samePairing = () => true } = original ?? {}
     const branch = branches.captureBranchOwner(target, proof?.runtimeId)
     if (!policy.forgetLocalOnly) {
       removalGenerationGuard?.assertCurrent(proof?.runtimeId)
     }
-    const canFinish = original?.canPruneScan ?? samePairing
-    const checkoutReplaced = () => canFinish() && checkout.instanceChanged()
     const ownsBranchCleanup = () => branchCleanup.claim?.owns() === true
     let removalResult: RemoveWorktreeResult
     let snapshotPruneHandledByLocalMain = policy.forgetLocalOnly || target.kind === 'local'
@@ -134,13 +131,7 @@ export function createCompleteWorktreeRemoval(
         onRefused: () => branchCleanup.claim?.refuse(),
         assertCurrent: () => {
           removalGenerationGuard?.assertCurrent(proof?.runtimeId)
-          if (paired && checkout.worktreeBeforeRemoval && checkout.instanceChanged()) {
-            throw differentCheckoutAtPathError(checkout.worktreeBeforeRemoval.path)
-          }
-          if (!samePairing()) {
-            throw new Error(getWorktreeRemovalHostChangedError())
-          }
-          if ((paired && !proof && hasTwin()) || !branchCleanup.current()) {
+          if (!samePairing() || (paired && !proof && hasTwin()) || !branchCleanup.current()) {
             throw remoteHostCollisionError()
           }
           branchCleanup.claim ??= branches.suspendPreservedBranchCleanup(branchCleanup.scope)
@@ -176,7 +167,10 @@ export function createCompleteWorktreeRemoval(
           snapshotPruneHandledByLocalMain = true
         } catch (fallbackError) {
           // Preserve the remote verdict as fallback failure context.
-          throw new Error(errorMessage(fallbackError), { cause: error })
+          throw new Error(
+            fallbackError instanceof Error ? fallbackError.message : String(fallbackError),
+            { cause: error }
+          )
         }
       } else {
         throw error
@@ -185,37 +179,8 @@ export function createCompleteWorktreeRemoval(
       branchCleanup.claim?.release()
     }
 
-    if (original?.awaitingIdentity()) {
-      await refreshRuntimeEnvironmentCatalog()
-    }
-    const finish = async () => {
-      const kept = removalResult?.replacementCheckoutAtPath || checkoutReplaced()
-      const preservedBranch = await completeRemovalBranch({
-        ownsBranchCleanup,
-        get,
-        worktreeId,
-        hostId: completionHostId ?? undefined,
-        removalRoute,
-        removalResult,
-        worktreeBeforeRemoval: checkout.worktreeBeforeRemoval,
-        target: branch?.target(removalResult?.preservedBranchRuntimeId) ?? target,
-        canDelete: () => {
-          if (!ownsBranchCleanup() || !samePairing() || removalResult?.replacementCheckoutAtPath) {
-            return false
-          }
-          return !checkoutReplaced() || (!!original && checkout.allowsBranchDelete(removalResult))
-        },
-        suppressPreservedBranchToast: options?.suppressPreservedBranchToast === true
-      })
-      archiveHook.warn(removalResult)
-      const result =
-        kept || checkoutReplaced()
-          ? keepReplaced(set, deleteStateKey, deleteMark, removalResult ?? {})
-          : { ok: true as const, ...(original ? { canPruneScan: original.canPruneScan } : {}) }
-      return preservedBranch ? { ...result, preservedBranch } : result
-    }
-    if (removalResult?.replacementCheckoutAtPath || checkoutReplaced()) {
-      return finish()
+    if (removalResult?.replacementCheckoutAtPath) {
+      return keepReplaced(set, deleteStateKey, removalResult)
     }
 
     if (samePairing()) {
@@ -227,8 +192,8 @@ export function createCompleteWorktreeRemoval(
     if (!snapshotPruneHandledByLocalMain && samePairing()) {
       await recordRemovedWorktreeSnapshotPrune({
         pairing:
-          original && target.kind === 'environment'
-            ? { environmentId: target.environmentId, revision: original.revision() }
+          proof && target.kind === 'environment'
+            ? { environmentId: target.environmentId, revision: proof.revision() }
             : undefined,
         worktreeId,
         hostId,
@@ -236,37 +201,44 @@ export function createCompleteWorktreeRemoval(
       })
     }
 
-    if (checkoutReplaced()) {
-      return finish()
-    }
-    let keptTwin = false
-    const preserveTwin = () =>
-      (keptTwin ||= prepareHostScopedRemovalCompletion(
-        set,
-        get,
-        worktreeId,
-        completionHostId,
-        sameIdSurvivingHostId,
-        ignoreScan,
-        { key: deleteStateKey, mark: deleteMark, via: runtimeEnvironmentId }
-      ))
+    const { vmCleanup: pairedVmCleanup, canPruneScan } = original ?? {}
+    const branchTarget = branch?.target(removalResult?.preservedBranchRuntimeId) ?? target
     // A new pairing can own the same IDs by now. Finish the old deletion without touching its successor.
-    if (completionHostId) {
+    if (requiredExecutionHostId) {
       const detached = !samePairing()
       if (detached && get().deleteStateByWorktreeId[deleteStateKey] === deleteMark) {
-        get().clearWorktreeDeleteState(deleteStateKey)
+        get().clearWorktreeDeleteState(worktreeId, hostId)
       }
-      if (detached || preserveTwin()) {
-        await completeSameIdHostScopedRemoval({
+      const survivor =
+        resolveSameIdSurvivingHostId(get(), worktreeId, requiredExecutionHostId, ignoreScan) ??
+        sameIdSurvivingHostId
+      if (
+        detached ||
+        (survivor &&
+          prepareHostScopedRemovalCompletion(
+            set,
+            worktreeId,
+            requiredExecutionHostId,
+            survivor,
+            ignoreScan
+          ))
+      ) {
+        const scopedResult = await completeSameIdHostScopedRemoval({
           set,
           get,
           worktreeId,
-          requiredExecutionHostId: completionHostId,
+          requiredExecutionHostId,
           removalResult,
-          paired: original?.vmCleanup,
-          samePairing
+          removalRoute,
+          target: branchTarget,
+          worktreeBeforeRemoval,
+          suppressPreservedBranchToast: options?.suppressPreservedBranchToast === true,
+          paired: pairedVmCleanup,
+          samePairing,
+          ownsBranchCleanup
         })
-        return finish()
+        archiveHook.warn(removalResult)
+        return canPruneScan ? { ...scopedResult, canPruneScan } : scopedResult
       }
     }
 
@@ -278,7 +250,7 @@ export function createCompleteWorktreeRemoval(
       rememberAuthoritativelyRemovedWorktrees(hostId, [worktreeId])
     }
 
-    const worktreeDisplayName = checkout.worktreeBeforeRemoval?.displayName?.trim()
+    const worktreeDisplayName = worktreeBeforeRemoval?.displayName?.trim()
     if (worktreeDisplayName && hostId) {
       try {
         await window.api.automations?.snapshotWorkspaceName?.({
@@ -299,20 +271,49 @@ export function createCompleteWorktreeRemoval(
       hostId,
       requiredExecutionHostId,
       beforeRemoval,
-      hasTwin: () => hasTwin(ignoreScan),
-      preserveTwin,
-      checkoutReplaced,
-      canFinish,
-      paired: original?.vmCleanup,
+      paired: pairedVmCleanup,
       catalogVersion: removalResult?.catalogVersion,
       confirmedDiscards: options?.confirmedDiscards
     })
-    if (!samePairing() && get().deleteStateByWorktreeId[deleteStateKey] === deleteMark) {
-      get().clearWorktreeDeleteState(deleteStateKey)
+    if (!samePairing() || !ownsBranchCleanup()) {
+      if (get().deleteStateByWorktreeId[deleteStateKey] === deleteMark) {
+        get().clearWorktreeDeleteState(worktreeId, hostId)
+      }
+      if (removalResult.preservedBranch) {
+        removalResult = {
+          ...removalResult,
+          preservedBranch: { ...removalResult.preservedBranch, head: undefined }
+        }
+      }
     }
-    if (!keptTwin && canFinish() && !checkoutReplaced()) {
+    const preservedBranch = removalResult?.preservedBranch
+    const cleanup = branches.rememberPreservedBranchCleanup(
+      worktreeId,
+      preservedBranch,
+      hostId,
+      removalRoute,
+      branchTarget
+    )
+    const branchCleanupOptions = {
+      hostId: cleanup?.hostId,
+      runtimeEnvironmentId: cleanup?.runtimeEnvironmentId,
+      confirmation: cleanup ?? undefined
+    }
+    const autoDeletedBranch = await completePreservedBranchCleanup({
+      get,
+      worktreeId,
+      removalResult,
+      worktreeBeforeRemoval,
+      branchCleanupOptions,
+      suppressToast: options?.suppressPreservedBranchToast === true
+    })
+    if (samePairing()) {
       pruneHostedReviewLinkMutationGenerations([worktreeId])
     }
-    return finish()
+    archiveHook.warn(removalResult)
+    const success = { ok: true as const, ...(canPruneScan ? { canPruneScan } : {}) }
+    return preservedBranch && cleanup && !autoDeletedBranch
+      ? { ...success, preservedBranch: { ...preservedBranch, cleanup } }
+      : success
   }
 }

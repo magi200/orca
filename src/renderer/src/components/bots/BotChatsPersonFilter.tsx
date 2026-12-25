@@ -18,7 +18,7 @@ import {
   BotPersonPickItems,
   botPersonPickName,
   type BotPersonPickLabelled
-} from './access/BotPersonPickItems'
+} from './BotPersonPickItems'
 
 export function BotChatsPersonFilter({
   entries,

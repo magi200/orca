@@ -12,7 +12,7 @@ export const WS_HANDSHAKE_TIMEOUT_MESSAGE = 'Opening handshake has timed out'
 const REMOTE_RUNTIME_CLOSE_TIMEOUT_MS = 1_000
 
 /** Keep this phrase: code-less subscribe IPC relies on RECOVERABLE_MESSAGE_FRAGMENTS and REMOTE_RUNTIME_UNREACHABLE_RE. */
-export const REMOTE_RUNTIME_CONNECT_FAILURE_PHRASE = 'Could not connect to the remote OrcaVIP runtime'
+export const REMOTE_RUNTIME_CONNECT_FAILURE_PHRASE = 'Could not connect to the remote Orca runtime'
 
 export function remoteRuntimeConnectOptions<TOptions extends ClientOptions>(
   options?: TOptions,
@@ -50,7 +50,7 @@ export function isRemoteRuntimeConnectTimeout(error: unknown): boolean {
   return error instanceof Error && error.message === WS_HANDSHAKE_TIMEOUT_MESSAGE
 }
 
-/** Loss of contact leaves remote work unverifiable; never imply its terminals stopped (docs/agents-md-refs/ssh-execution-boundary.md). */
+/** Loss of contact leaves remote work unverifiable; never imply its terminals stopped (ssh-execution-boundary.md). */
 export function remoteRuntimeConnectFailureMessage(error: unknown, endpoint: string): string {
   if (!isRemoteRuntimeConnectTimeout(error)) {
     return `${REMOTE_RUNTIME_CONNECT_FAILURE_PHRASE}.`

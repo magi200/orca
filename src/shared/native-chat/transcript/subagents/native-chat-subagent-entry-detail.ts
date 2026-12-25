@@ -109,7 +109,7 @@ export function subagentRoleLabel(
 
 /** `Opus 5.5 · High`, from whichever the provider reported. */
 export function subagentEntryRunsOn(
-  entry: Pick<NativeChatSubagentEntry, 'model' | 'effort'>,
+  entry: NativeChatSubagentEntry,
   say: NativeChatSessionOptionSay
 ): string | null {
   const model = entry.model?.trim() ? subagentModelLabel(entry.model) : null

@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import type { Bot } from '../../shared/bot-types'
 import { BOT_SHARED_SETUP_FILE } from '../../shared/bots/bot-shared-from'
 import type { BotPackageConnector } from '../../shared/bots/bot-package'
-import { errorMessage } from '../../shared/errors/error-message'
 import type { BotController } from './bot-controller'
 import { botHomeFolder, type BotHomeFilesystem } from './bot-home'
 import { changeBotToolServers } from './bot-tools-file'
@@ -23,7 +22,7 @@ export type BotPackageSetup = {
   toolsToSignIn: string[]
   schedulesOff: string[]
   eventsSuggested: { name: string; source: string; event: string; prompt?: string }[]
-  /** Shown as written: a sharer's note, or what a template needs that OrcaVIP can't set up. */
+  /** Shown as written: a sharer's note, or what a template needs that Orca can't set up. */
   sharerNote?: string
 }
 
@@ -72,8 +71,9 @@ export async function applyBotPackage(
     return await finish(bot)
   } catch (error) {
     await deps.bots.delete({ botId: bot.id, deleteFolder: true }).catch((cleanup: unknown) => {
+      const why = (value: unknown) => (value instanceof Error ? value.message : String(value))
       throw new Error(
-        `${errorMessage(error)} OrcaVIP couldn't remove the partly made bot "${bot.name}" (${errorMessage(cleanup)}). Delete it from Bots to try again.`,
+        `${why(error)} Orca couldn't remove the partly made bot "${bot.name}" (${why(cleanup)}). Delete it from Bots to try again.`,
         { cause: error }
       )
     })

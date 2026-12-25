@@ -1,3 +1,4 @@
+import '../pairing/pairing'
 import { pairedTeammateViewAuth } from '../pairing/paired-teammate-views'
 import { PAIRING_OFFER_VERSION, type PairingOffer } from '../pairing/mobile-relay-pairing-offer'
 import {
@@ -45,7 +46,7 @@ export {
   type RuntimeEnvironmentStore
 } from './runtime-environment-schemas'
 
-/** The managed deployment OrcaVIP owns over SSH; undefined for none or a WSL one. */
+/** The managed deployment Orca owns over SSH; undefined for none or a WSL one. */
 export function getOrcadSshDeployment(environment: {
   orcadDeployment?: OrcadDeploymentLink | null
 }): OrcadSshDeploymentLink | undefined {
@@ -61,7 +62,7 @@ export type PublicKnownRuntimeEnvironment = Omit<KnownRuntimeEnvironment, 'endpo
   peerFingerprint?: string
 }
 
-/** `serverStop` only for a host whose owning service stops a server (a WSL host). */
+/** `serverStop` only for a host whose owning service stops a server (a WSL host, E11). */
 export type RuntimeEnvironmentRemoval = {
   removed: PublicKnownRuntimeEnvironment
   serverStop?: WslHostServerStop
@@ -130,14 +131,14 @@ export function isUserManagedRuntimeEnvironment(
   return !isEphemeralVmRuntimeEnvironment(environment)
 }
 
-/** Only the user re-pairs these, with an access link; OrcaVIP pairs managed and cloud servers itself. */
+/** Only the user re-pairs these, with an access link; Orca pairs managed and cloud servers itself. */
 export function isRepairableWithAccessLink(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
 ): boolean {
   return !environment.orcadDeployment && isUserManagedRuntimeEnvironment(environment)
 }
 
-/** Who pairs a server that refused this desktop: the user with a link, OrcaVIP over SSH, or OrcaVIP on Connect. */
+/** Who pairs a server that refused this desktop: the user with a link, Orca over SSH, or Orca on Connect. */
 export type RuntimePairingRepairRoute = 'access-link' | 'ssh' | 'connect'
 
 export function runtimePairingRepairRoute(

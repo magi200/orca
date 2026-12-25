@@ -219,3 +219,5 @@ export function useTaskPageLinearContextActions(model: TaskPageLinearContextStat
   nextModel.openLinearCustomViewContext = openLinearCustomViewContext
   return nextModel
 }
+
+export type TaskPageLinearContextActionsModel = ReturnType<typeof useTaskPageLinearContextActions>

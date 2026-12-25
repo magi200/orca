@@ -10,14 +10,8 @@ class AudioEngine {
     public private(set) var voiceIOFormat: AVAudioFormat
     public var isRecording: Bool { activeRecording != nil }
     private var interruptionIntent = RecordingInterruptionIntent()
-    private var tornDown = false
-    private var isTornDown: Bool { recordingLock.withLock { tornDown } }
-    private enum EngineChange { case configuration, mediaReset }
-    private var updatingInput = true // Initialization owns the first tap install.
-    private var updateScheduled = false
-    private var pendingEngineChange: EngineChange?
-    private var rebuildOnStart: EngineChange?
-    private static let stopping = DispatchGroup()
+    private var isTornDown = false
+    private var needsTapRebuild = false
 
     public var onMicDataCallback: ((Data) -> Void)?
     public var onInputVolumeCallback: ((Float) -> Void)?
@@ -35,26 +29,20 @@ class AudioEngine {
 
     enum AudioEngineError: Error {
         case audioFormatError
-        case closingInput
     }
 
     init() throws {
-        // A deferred close still owns the shared session until it deactivates it.
-        guard Self.stopping.wait(timeout: .now()) == .success else {
-            throw AudioEngineError.closingInput
-        }
         guard let format = AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1) else {
             throw AudioEngineError.audioFormatError
         }
         voiceIOFormat = format
         print("Voice IO format: \(String(describing: voiceIOFormat))")
 
-        defer { finishInputUpdate(initializing: true) }
         engineConfigChangeObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange,
             object: avAudioEngine,
             queue: .main) { [weak self] _ in
-                self?.handleEngineChange(.configuration)
+                self?.handleConfigurationChange()
             }
         sessionInterruptionObserver = NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification,
@@ -66,7 +54,7 @@ class AudioEngine {
             forName: AVAudioSession.mediaServicesWereResetNotification,
             object: AVAudioSession.sharedInstance(),
             queue: .main) { [weak self] _ in
-                self?.handleEngineChange(.mediaReset)
+                self?.handleMediaServicesWereReset()
             }
 
         self.setupAudioSession()
@@ -92,7 +80,7 @@ class AudioEngine {
         }
     }
 
-    private func setupAudioSession(activate: Bool = true) {
+    func setupAudioSession() {
         let session = AVAudioSession.sharedInstance()
 
         // Recording-only: avoids call-style speaker routing and VoiceProcessingIO start/stop sounds in silent mode.
@@ -110,14 +98,13 @@ class AudioEngine {
         }
 
         do {
-            guard activate, !isTornDown else { return }
             try session.setActive(true)
         } catch {
             print("Could not set the audio session as active")
         }
     }
 
-    private func setup() throws {
+    func setup() throws {
         let input = avAudioEngine.inputNode
         input.removeTap(onBus: 0)
 
@@ -140,7 +127,6 @@ class AudioEngine {
         }
 
         let tapBufferSize = AVAudioFrameCount(max(1024.0, (hardwareFormat.sampleRate * 0.1).rounded()))
-        guard !isTornDown else { return }
         input.installTap(onBus: 0, bufferSize: tapBufferSize, format: hardwareFormat) { [weak self] buffer, _ in
             guard let self, let recording = self.activeRecording else { return }
             let pcmBuffer = if let converter {
@@ -153,7 +139,7 @@ class AudioEngine {
             }
         }
 
-        rebuildOnStart = nil
+        needsTapRebuild = false
         avAudioEngine.prepare()
     }
 
@@ -229,22 +215,16 @@ class AudioEngine {
     }
 
     func toggleRecording(_ val: Bool, preservingInterruptionIntent: Bool = false) -> Bool {
-        if val {
-            guard beginInputUpdate() else { return false }
-        }
-        defer { if val { finishInputUpdate() } }
+        guard !val || !isTornDown else { return false }
         if !preservingInterruptionIntent {
             // An explicit stop also cancels a resume queued before JavaScript cancelled dictation.
             interruptionIntent.cancel()
         }
         if val {
             do {
-                if rebuildOnStart == .mediaReset {
-                    setupAudioSession(activate: false)
-                }
                 // System keyboard dictation can leave an existing engine's session inactive.
                 try AVAudioSession.sharedInstance().setActive(true)
-                if rebuildOnStart != nil {
+                if needsTapRebuild {
                     try setup()
                 }
                 if !avAudioEngine.isRunning {
@@ -275,83 +255,19 @@ class AudioEngine {
     }
 
     func tearDown() {
-        let stopNow = recordingLock.withLock {
-            guard !tornDown else { return false }
-            Self.stopping.enter()
-            tornDown = true
-            recording = false
-            pendingEngineChange = nil
-            return !updatingInput
-        }
-        if stopNow { stopInput() }
-    }
-
-    private func stopInput() {
-        defer { Self.stopping.leave() }
+        guard !isTornDown else { return }
+        isTornDown = true
         // Stop I/O first; deactivating a session with running I/O returns a busy error.
         avAudioEngine.inputNode.removeTap(onBus: 0)
         avAudioEngine.stop()
         stopRecording()
     }
 
-    // Notifications can arrive between removeTap and installTap, including during a resume.
-    private func beginInputUpdate(_ change: EngineChange? = nil) -> Bool {
-        recordingLock.withLock {
-            guard !tornDown else { return false }
-            if let change, updatingInput || pendingEngineChange != nil {
-                if pendingEngineChange != .mediaReset { pendingEngineChange = change }
-                return false
-            }
-            guard !updatingInput else { return false }
-            updatingInput = true
-            return true
-        }
-    }
-
-    private func finishInputUpdate(initializing: Bool = false) {
-        let completion = recordingLock.withLock { () -> (stop: Bool, schedule: Bool) in
-            updatingInput = false
-            if tornDown { return (true, false) }
-            guard pendingEngineChange != nil, !updateScheduled else { return (false, false) }
-            updateScheduled = true
-            return (false, true)
-        }
-        if completion.stop {
-            stopInput()
-        } else if completion.schedule {
-            if initializing {
-                // Resolve an idle route change before initialize returns and JS can start recording.
-                applyPendingEngineChange()
-            } else {
-                DispatchQueue.main.async { [weak self] in self?.applyPendingEngineChange() }
-            }
-        }
-    }
-
-    private func applyPendingEngineChange() {
-        let next: EngineChange? = recordingLock.withLock {
-            updateScheduled = false
-            guard !updatingInput, let pending = pendingEngineChange else { return nil }
-            pendingEngineChange = nil
-            return pending
-        }
-        if let next { handleEngineChange(next, deferred: true) }
-    }
-
-    private func handleEngineChange(_ change: EngineChange, deferred: Bool = false) {
-        guard beginInputUpdate(change) else { return }
-        defer { finishInputUpdate() }
-        switch change {
-        case .configuration: handleConfigurationChange()
-        case .mediaReset: handleMediaServicesWereReset(deferred: deferred)
-        }
-    }
-
     private func handleConfigurationChange() {
         guard !isTornDown else { return }
         avAudioEngine.stop()
         guard isRecording else {
-            if rebuildOnStart == nil { rebuildOnStart = .configuration }
+            needsTapRebuild = true
             return
         }
         do {
@@ -359,7 +275,7 @@ class AudioEngine {
         } catch {
             print("Could not rebuild input tap after configuration change: \(error)")
             // Keep the engine recoverable after a transient route-change format failure instead of tearing it down.
-            rebuildOnStart = .configuration
+            needsTapRebuild = true
             stopRecording()
             onAudioInterruptionCallback?("blocked")
             return
@@ -396,14 +312,9 @@ class AudioEngine {
         }
     }
 
-    private func handleMediaServicesWereReset(deferred: Bool) {
+    private func handleMediaServicesWereReset() {
         guard !isTornDown else { return }
         avAudioEngine.stop()
-        guard !isTornDown else { return }
-        if deferred && !isRecording {
-            rebuildOnStart = .mediaReset
-            return
-        }
         setupAudioSession()
         do {
             try setup()
@@ -418,7 +329,7 @@ class AudioEngine {
 
     private func setRecording(_ enabled: Bool) {
         recordingLock.withLock {
-            recording = enabled && !tornDown
+            recording = enabled
             if !enabled {
                 generation &+= 1
                 inputBuffer = [Float](repeating: 0, count: 2048)

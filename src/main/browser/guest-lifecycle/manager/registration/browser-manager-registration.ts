@@ -8,7 +8,6 @@ import { disposeGrabModeStateForPage } from '../../../element-grab/browser-grab-
 import { webContents } from 'electron'
 import { browserDownloadDestinationReservations } from '../../../downloads/browser-download-destination'
 import { isWorkspaceDocPageId } from '../../../document-preview/doc-preview-guest-policy'
-import type { BrowserPageInputListeners } from '../browser-page-input-listeners'
 import { BrowserManagerGuestPolicy } from './browser-manager-guest-policy'
 import { clearBrowserGuestUserAgentDemand } from '../../../identity/requests/browser-session-ua-demand'
 import {
@@ -32,8 +31,6 @@ export type BrowserGuestRegistration = {
 }
 
 export abstract class BrowserManagerRegistration extends BrowserManagerGuestPolicy {
-  protected abstract readonly pageInputListeners: BrowserPageInputListeners
-
   registerGuest(
     {
       browserPageId,
@@ -58,7 +55,11 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     // Cancel grabs bound to the previous surface before replacing its guest.
     this.cancelGrabOp(browserTabId, 'evicted')
 
-    this.pageInputListeners.detachContextMenu(browserTabId)
+    const previousCleanup = this.contextMenuCleanupByTabId.get(browserTabId)
+    if (previousCleanup) {
+      previousCleanup()
+      this.contextMenuCleanupByTabId.delete(browserTabId)
+    }
 
     const guest = webContents.fromId(webContentsId)
     if (!guest || guest.isDestroyed()) {
@@ -75,7 +76,11 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     }
 
     // Why: dispose before updating the renderer map so an active swipe clears on the previous renderer.
-    this.pageInputListeners.detachShortcutForwarding(browserTabId)
+    const previousShortcutCleanup = this.shortcutForwardingCleanupByTabId.get(browserTabId)
+    if (previousShortcutCleanup) {
+      this.shortcutForwardingCleanupByTabId.delete(browserTabId)
+      previousShortcutCleanup()
+    }
 
     const previousWebContentsId = this.webContentsIdByTabId.get(browserTabId)
     if (previousWebContentsId !== undefined && previousWebContentsId !== webContentsId) {
@@ -108,9 +113,16 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     this.notifyGuestDiscardProtection(browserTabId, guest)
     publishBrowserGuestMetadata(guest)
 
-    this.pageInputListeners.attach(browserTabId, guest)
-    this.guestEvents.flushPending(browserTabId, webContentsId)
-    this.downloads.flushQueued(browserTabId, webContentsId)
+    this.setupContextMenu(browserTabId, guest)
+    this.setupGrabShortcut(browserTabId, guest)
+    this.setupShortcutForwarding(browserTabId, guest)
+    this.setupMouseWheelZoomForwarding(browserTabId, guest)
+    this.setupTargetUrlForwarding(browserTabId, guest)
+    this.flushPendingLoadFailure(browserTabId, webContentsId)
+    this.flushPendingLoadStall(browserTabId, webContentsId)
+    this.flushPendingPermissionEvents(browserTabId, webContentsId)
+    this.flushPendingPopupEvents(browserTabId, webContentsId)
+    this.flushPendingDownloadRequests(browserTabId, webContentsId)
     const rendererContext = this.getRendererContextForGuest(webContentsId)
     showBrowserPagePromptsAwaitingRegistration(webContentsId, rendererContext)
     syncBrowserPasskeyRequestForGuest(webContentsId, rendererContext)
@@ -142,8 +154,19 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
         : undefined
     const closedTabId =
       reason === 'page-closed' ? this.workspaceIdByPageId.get(browserTabId) : undefined
-    const listenerDisposers = this.pageInputListeners.currentDisposers(browserTabId)
-    const downloads = this.downloads.unfinishedIds(browserTabId)
+    const disposers = [
+      this.contextMenuCleanupByTabId,
+      this.grabShortcutCleanupByTabId,
+      this.shortcutForwardingCleanupByTabId,
+      this.mouseWheelZoomCleanupByTabId,
+      this.targetUrlCleanupByTabId
+    ].map((owners) => ({ owners, dispose: owners.get(browserTabId) }))
+    const downloads: string[] = []
+    for (const [downloadId, download] of this.downloadsById) {
+      if (download.browserTabId === browserTabId && !download.terminalEvent) {
+        downloads.push(downloadId)
+      }
+    }
     try {
       this.completeGuestCleanup('grab', () => {
         this.cancelGrabOp(browserTabId, 'evicted')
@@ -157,13 +180,16 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
       if (wcId !== undefined) {
         this.completeGuestCleanup('guest attachment', () => this.cleanupGuestPolicyAttachment(wcId))
       }
-      for (const dispose of listenerDisposers) {
-        this.completeGuestCleanup('page listener', dispose)
+      for (const { owners, dispose } of disposers) {
+        if (owners.get(browserTabId) === dispose) {
+          owners.delete(browserTabId)
+        }
+        this.completeGuestCleanup('page listener', () => dispose?.())
       }
       if (reason === 'page-closed') {
         for (const downloadId of downloads) {
           this.completeGuestCleanup('download', () =>
-            this.downloads.cancel(downloadId, 'Tab closed before download completed.')
+            this.cancelDownloadInternal(downloadId, 'Tab closed before download completed.')
           )
         }
       }
@@ -258,7 +284,9 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
 
   unregisterAll(): void {
     this.grabSessionController.cancelAll('evicted')
-    this.downloads.cancelAll('OrcaVIP is shutting down.')
+    for (const downloadId of this.downloadsById.keys()) {
+      this.cancelDownloadInternal(downloadId, 'Orca is shutting down.')
+    }
     browserDownloadDestinationReservations.clear()
     // Before the pages go: each one's refresh then reads its tab unmuted, as the window's next start shows it.
     this.windowPageRows.clearTabMutes()
@@ -287,12 +315,17 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     this.transientAgentViewportTabIds.clear()
     this.cdpUserAgentOverrideStateByGuestId.clear()
     this.pendingNavigationByGuestId.clear()
-    this.guestEvents.clear()
+    this.pendingLoadFailuresByGuestId.clear()
+    this.pendingLoadStallsByGuestId.clear()
+    this.loadStallPageIdByGuestId.clear()
     this.loadErrorsByGuestId.clear()
     this.clearedLoadErrorsByGuestId.clear()
     this.httpStatusByGuestId.clear()
-    this.downloads.clearQueued()
-    this.pageInputListeners.forgetPointerListeners()
+    this.pendingPermissionEventsByGuestId.clear()
+    this.pendingPopupEventsByGuestId.clear()
+    this.pendingDownloadIdsByGuestId.clear()
+    this.mouseWheelZoomCleanupByTabId.clear()
+    this.targetUrlCleanupByTabId.clear()
     this.annotationViewportBridgeOpsByTabId.clear()
   }
 }

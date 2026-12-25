@@ -10,7 +10,8 @@ import {
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { WorktreeVisibilityDefaults } from '../../../../../shared/repository/repo-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import type { AppState, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
+import type { SettingsStateSetter } from './settings-owner-hydration-publication'
 
 function writeRuntimeWorktreeVisibilityDefaults(
   target: Extract<RuntimeClientTarget, { kind: 'environment' }>,
@@ -24,7 +25,7 @@ function writeRuntimeWorktreeVisibilityDefaults(
   )
 }
 
-export function saveWorktreeVisibilityDefaults(set: AppStoreSet, get: () => AppState) {
+export function saveWorktreeVisibilityDefaults(set: SettingsStateSetter, get: () => AppState) {
   return async (
     owner: RuntimeClientTarget,
     defaults: WorktreeVisibilityDefaults

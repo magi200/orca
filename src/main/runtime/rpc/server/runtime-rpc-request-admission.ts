@@ -5,11 +5,9 @@ import type { RpcMessageContext } from '../transport'
 import type { PairingAdminRpcContext, RpcRequest, RpcResponse } from '../core'
 import { errorResponse } from '../responses/rpc-response'
 import { RuntimeRpcBinaryRouting } from './runtime-rpc-binary-routing'
-import { classifyRuntimeLongPoll } from './runtime-rpc-long-poll'
+import { classifyRuntimeLongPoll, type RuntimeLongPollClass } from './runtime-rpc-long-poll'
 import { OWNER_RPC_CALLER_SCOPE, type RpcCallerScope } from '../callers/rpc-caller-scope'
 import { LOCAL_CLI_RPC_CALLER } from '../callers/rpc-caller-identity'
-import { isLocalChatAppSource } from '../../../../shared/connectors/chat-app-registry'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 // Short calls that stop on disconnect without long-poll keepalives or admission slots.
 const DISCONNECT_FORWARDED_METHODS = new Set([
@@ -23,23 +21,8 @@ const DISCONNECT_FORWARDED_METHODS = new Set([
   'linear.commentDelete'
 ])
 
-function stopsOnDisconnect({ method, params }: RpcRequest): boolean {
-  if (method.startsWith('linear.') || DISCONNECT_FORWARDED_METHODS.has(method)) {
-    return true
-  }
-  // Only chats this host sends to itself: a cloud post keeps running, so its outcome is still recorded.
-  return (
-    method === 'connector.act' &&
-    typeof params === 'object' &&
-    params !== null &&
-    'source' in params &&
-    typeof params.source === 'string' &&
-    isLocalChatAppSource(params.source)
-  )
-}
-
 export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
-  // One-shot Unix requests use shared tokens from mode-0600 metadata.
+  // One-shot Unix requests use shared tokens from mode-0600 metadata (design §3.1).
   protected async handleMessage(
     rawMessage: string,
     context?: RpcMessageContext
@@ -58,9 +41,9 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
     }
     const { request, callerScope } = parsed
 
-    // Only long polls consume admission slots; short RPCs bypass.
+    // Only long polls consume admission slots; short RPCs bypass (design §7).
     const longPoll = classifyRuntimeLongPoll(request)
-    const rejection = this.longPolls.admit(longPoll)
+    const rejection = this.admitLongPoll(longPoll)
     if (rejection) {
       return this.buildError(request.id, 'runtime_busy', rejection)
     }
@@ -71,7 +54,12 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
 
     try {
       return await this.dispatcher.dispatch(request, {
-        signal: longPoll || stopsOnDisconnect(request) ? context?.signal : undefined,
+        signal:
+          longPoll ||
+          request.method.startsWith('linear.') ||
+          DISCONNECT_FORWARDED_METHODS.has(request.method)
+            ? context?.signal
+            : undefined,
         connectionSignal: context?.signal,
         caller: LOCAL_CLI_RPC_CALLER,
         callerScope,
@@ -81,7 +69,7 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
             : undefined
       })
     } finally {
-      this.longPolls.release(longPoll)
+      this.releaseLongPoll(longPoll)
     }
   }
 
@@ -130,7 +118,7 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
     context?: RpcMessageContext
   ): void | Promise<void> {
     const fail = (error: unknown): void => {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       let id = 'unknown'
       try {
         const parsed = JSON.parse(msg) as { id?: unknown }
@@ -151,9 +139,86 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
     return undefined
   }
 
-  // Pairing lives above this class in the server chain; OrcaRuntimeRpcServer provides it.
+  // Pairing lives above this class in the server chain; RuntimeRpcMobilePairing provides it.
   protected ownerPairingAdmin(): PairingAdminRpcContext | undefined {
     return undefined
+  }
+
+  // Share total/ask fences across transports: preserve short-RPC slots and reserve wait/check capacity from slow asks.
+  protected admitLongPoll(
+    longPoll: RuntimeLongPollClass | null,
+    pairedDeviceId?: string
+  ): string | null {
+    if (!longPoll) {
+      return null
+    }
+    if (longPoll === 'agent-wait') {
+      if (this.activeAgentWaitLongPolls >= this.agentWaitLongPollCap) {
+        return 'agent.wait capacity reached; retry with backoff'
+      }
+      this.activeAgentWaitLongPolls += 1
+      return null
+    }
+    if (this.activeLongPolls >= this.longPollCap) {
+      return 'long-poll capacity reached; retry with backoff'
+    }
+    if (
+      (longPoll === 'ask' || longPoll === 'browser-host') &&
+      this.activeAskLongPolls + this.activeBrowserHostLongPolls >= this.specializedLongPollCap
+    ) {
+      return longPoll === 'ask'
+        ? 'orchestration.ask capacity reached; retry with backoff'
+        : 'browser-host capacity reached; retry with backoff'
+    }
+    if (longPoll === 'ask' && this.activeAskLongPolls >= this.askLongPollCap) {
+      return 'orchestration.ask capacity reached; retry with backoff'
+    }
+    if (
+      longPoll === 'browser-host' &&
+      (this.activeBrowserHostLongPolls >= this.browserHostLongPollCap ||
+        (pairedDeviceId !== undefined &&
+          (this.activeBrowserHostLongPollsByDevice.get(pairedDeviceId) ?? 0) >=
+            this.browserHostLongPollCapPerDevice))
+    ) {
+      return 'browser-host capacity reached; retry with backoff'
+    }
+    this.activeLongPolls += 1
+    if (longPoll === 'ask') {
+      this.activeAskLongPolls += 1
+    } else if (longPoll === 'browser-host') {
+      this.activeBrowserHostLongPolls += 1
+      if (pairedDeviceId !== undefined) {
+        this.activeBrowserHostLongPollsByDevice.set(
+          pairedDeviceId,
+          (this.activeBrowserHostLongPollsByDevice.get(pairedDeviceId) ?? 0) + 1
+        )
+      }
+    }
+    return null
+  }
+
+  protected releaseLongPoll(longPoll: RuntimeLongPollClass | null, pairedDeviceId?: string): void {
+    if (!longPoll) {
+      return
+    }
+    if (longPoll === 'agent-wait') {
+      this.activeAgentWaitLongPolls = Math.max(0, this.activeAgentWaitLongPolls - 1)
+      return
+    }
+    this.activeLongPolls = Math.max(0, this.activeLongPolls - 1)
+    if (longPoll === 'ask') {
+      this.activeAskLongPolls = Math.max(0, this.activeAskLongPolls - 1)
+    } else if (longPoll === 'browser-host') {
+      this.activeBrowserHostLongPolls = Math.max(0, this.activeBrowserHostLongPolls - 1)
+      if (pairedDeviceId !== undefined) {
+        const remaining = (this.activeBrowserHostLongPollsByDevice.get(pairedDeviceId) ?? 1) - 1
+        if (remaining > 0) {
+          this.activeBrowserHostLongPollsByDevice.set(pairedDeviceId, remaining)
+        } else {
+          this.activeBrowserHostLongPollsByDevice.delete(pairedDeviceId)
+        }
+      }
+    }
   }
 
   protected parseAndAuth(

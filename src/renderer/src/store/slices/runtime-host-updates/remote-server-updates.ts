@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand'
-import type { AppState, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
 import { isListedRemoteServer } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { UpdateCheckOptions } from '../../../../../shared/updater/update-status-types'
 import type { RemoteServerUpdateEntry } from '../../../../../shared/remote-runtime/host-updates/remote-server-update-entry'
@@ -40,6 +40,7 @@ export type RemoteServerUpdatesSlice = {
 }
 
 type SliceCreator = StateCreator<AppState, [], [], RemoteServerUpdatesSlice>
+export type RemoteServerUpdatesSet = Parameters<SliceCreator>[0]
 
 /** Kept per store, so separate stores (and tests) never share a running check or batch. */
 export type RemoteServerUpdatesInFlight = {
@@ -49,7 +50,7 @@ export type RemoteServerUpdatesInFlight = {
   batchPairings: Map<string, number>
 }
 
-export function runOwedRecheck(get: () => AppState, set: AppStoreSet): void {
+export function runOwedRecheck(get: () => AppState, set: RemoteServerUpdatesSet): void {
   const state = get()
   if (
     state.remoteServerUpdatesRecheckOwed &&
@@ -65,7 +66,7 @@ export const createRemoteServerUpdatesSlice: SliceCreator = (set, get) =>
   createSlice(set, get, { batchPairings: new Map() })
 
 const createSlice = (
-  set: AppStoreSet,
+  set: RemoteServerUpdatesSet,
   get: () => AppState,
   inFlight: RemoteServerUpdatesInFlight
 ): RemoteServerUpdatesSlice => {

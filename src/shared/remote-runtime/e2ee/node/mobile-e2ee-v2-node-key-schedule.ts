@@ -1,5 +1,4 @@
 import { createHash, hkdfSync } from 'node:crypto'
-import { concatBytes } from '../e2ee-byte-arrays'
 
 const SALT_LABEL = new TextEncoder().encode('orca-mobile-e2ee/v2/salt\0')
 const INFO_LABEL = new TextEncoder().encode('orca-mobile-e2ee/v2/session\0')
@@ -35,6 +34,16 @@ export function deriveMobileE2EEV2KeySchedule(args: {
 
 function sha256(bytes: Uint8Array): Uint8Array {
   return new Uint8Array(createHash('sha256').update(bytes).digest())
+}
+
+function concatBytes(parts: readonly Uint8Array[]): Uint8Array {
+  const result = new Uint8Array(parts.reduce((total, part) => total + part.length, 0))
+  let offset = 0
+  for (const part of parts) {
+    result.set(part, offset)
+    offset += part.length
+  }
+  return result
 }
 
 function requireLength(bytes: Uint8Array, expected: number, label: string): void {

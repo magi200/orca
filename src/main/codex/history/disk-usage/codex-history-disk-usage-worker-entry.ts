@@ -14,15 +14,12 @@ import type {
   CodexHistoryDiskUsageWorkerResponse
 } from './codex-history-disk-usage-worker-protocol'
 import { openDirectorySync } from '../../../../shared/open-directory'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 // Sync calls on purpose: this file runs only on its worker thread, and per-file async stats would
 // cost ~50x more and occupy the libuv pool Electron main shares.
 
 // `.orca-legacy-copy.<attempt>`: an old session copy's own bytes, kept once its name points at the source.
-// `.orca-leftover-<id>`: a duplicate the copies cleanup kept beside a newer file with its name.
-const ROLLOUT_FILE =
-  /^rollout-.*\.jsonl(?:\.orca-legacy-copy\.\d+|(?:\.zst)?(?:\.orca-leftover-[0-9a-f]{8})?)$/
+const ROLLOUT_FILE = /^rollout-.*\.jsonl(?:\.zst|\.orca-legacy-copy\.\d+)?$/
 // Live, archived, twins set aside when history was shared, and `<folder>[.<ms>].orca-profile-merge` conflicts.
 const HISTORY_FOLDERS = ['sessions', 'archived_sessions', '.orca-set-aside-rollouts']
 const MERGE_PENDING_FOLDER = /\.orca-profile-merge$/
@@ -247,7 +244,7 @@ if (port) {
       response = {
         id: request.id,
         ok: false,
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       }
     }
     port.postMessage(response)

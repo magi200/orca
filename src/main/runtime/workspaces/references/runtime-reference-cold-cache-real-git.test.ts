@@ -68,8 +68,6 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
   const coldRuntime = () =>
     new OrcaRuntimeService(
       partialRuntimeStore({
-        getProjectGroups: () => [],
-        getProjects: () => [],
         getRepos: () => [repo],
         getRepo: (id) => (id === repo.id ? repo : undefined),
         getAllWorktreeMeta: () => rows,

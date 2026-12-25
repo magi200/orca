@@ -12,7 +12,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import type { BotRef } from '@/lib/bot-hosts'
-import { botToolErrorMessage } from '../tools/bot-tools-client'
+import { botToolErrorMessage } from '../bot-tools-client'
 import type { ComposioSetupCardRef } from '../../../../../shared/composio/composio-setup-card'
 import { GoogleSetupReceipt } from '../google/setup-cards/GoogleSetupCardParts'
 import { ComposioEventsByHandSteps } from './ComposioEventsByHandSteps'
@@ -96,7 +96,7 @@ export function ComposioEventsCardView({
               )
             : t(
                 'bots.composio.events.oneAddressNote',
-                'OrcaVIP turns on {{trigger}} for your sign-in. Your Composio project’s events come to OrcaVIP at one address, and each goes to the bot it’s for.',
+                'Orca turns on {{trigger}} for your sign-in. Your Composio project’s events come to Orca at one address, and each goes to the bot it’s for.',
                 { trigger: triggerName }
               )}
         </p>

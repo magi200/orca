@@ -10,7 +10,6 @@ function state(
   return {
     activeView,
     sidebarBody,
-    appRailIntroStage: null,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the selector reads only these settings.
     settings: {
       experimentalAppRail: true,

@@ -103,17 +103,18 @@ export function installWindowOwnershipSelectionSync(unsubs: (() => void)[]): voi
           state.setActiveView('terminal')
         }
         const claim = currentWindowWorkspaceRef()
-        if (
-          claim &&
-          (state.activeWorktreeId !== claim.workspaceKey ||
-            (state.activeWorkspaceExecutionHostId ?? null) !== claim.hostId)
-        ) {
-          activateAndRevealWorkspace(claim.workspaceKey, {
-            executionHostId: claim.hostId,
-            revealInSidebar: false,
-            fromOwnerRouting: true,
-            providesInitialSurface: true
-          })
+        if (claim) {
+          if (
+            state.activeWorktreeId !== claim.workspaceKey ||
+            (state.activeWorkspaceExecutionHostId ?? null) !== claim.hostId
+          ) {
+            activateAndRevealWorkspace(claim.workspaceKey, {
+              executionHostId: claim.hostId,
+              revealInSidebar: false,
+              fromOwnerRouting: true,
+              providesInitialSurface: true
+            })
+          }
         }
         return
       }

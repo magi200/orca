@@ -1,4 +1,4 @@
-import type { UISlice } from './ui-slice-contract'
+import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import { agentKindForAgentType } from '../../../lib/agent-status/aggregation/worktree-agent-status'
 import {
@@ -28,7 +28,6 @@ import {
   withoutMarkdownReviewNotes
 } from '@/lib/editor/markdown/review-notes/markdown-review-notes-setting'
 import { isTabWindow } from '@/lib/workspace/ownership/window-ownership-identity'
-import type { AppStoreGet, AppStoreSet } from '../../types'
 
 let agentSendTargetModeInstanceCounter = 0
 
@@ -38,8 +37,8 @@ function createAgentSendTargetModeInstanceId(): string {
 }
 
 export function createUiAgentActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: UISliceSet,
+  get: UISliceGet
 ): Pick<
   UISlice,
   | 'sidebarOpen'
@@ -155,7 +154,7 @@ export function createUiAgentActions(
         })
         return true
       }
-      // Main's frame draws the opened tab after this returns.
+      // Switch on: main's frame draws the opened tab after this returns.
       if (hasPendingEntityTab(worktreeId, changesId)) {
         afterPendingEntityTabs(worktreeId, changesId, requestSendMenu)
         return true

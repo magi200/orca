@@ -1,8 +1,6 @@
 import {
-  getRuntimePathBasename,
   normalizeRuntimePathForComparison,
-  relativePathInsideRoot,
-  resolveRuntimePath
+  relativePathInsideRoot
 } from '../../file-access/cross-platform-path'
 import { parseWslUncPath } from '../../file-access/wsl-paths'
 import {
@@ -97,7 +95,7 @@ function buildWslWorkspaceLayouts(
   if (!linuxHome) {
     return []
   }
-  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orcavip/workspaces`
+  const root = `//wsl.localhost/${parsed.distro}${linuxHome}/orca/workspaces`
   const historicalModes = (settings.workspaceDirHistory ?? []).map(
     (layout) => layout.nestWorkspaces
   )
@@ -147,12 +145,8 @@ export function classifyWorktreeOwnership(args: {
     return 'unknown-legacy'
   }
 
-  if (isUnderBlankWorkspaceDirRoot(args)) {
-    return 'unknown-legacy'
-  }
-
   if (canClassifyAsExternal(args.worktree.path, args.knownOrcaLayouts)) {
-    // An OrcaVIP-shaped path alone cannot prove creation; users can git worktree add there.
+    // An Orca-shaped path alone cannot prove creation; users can git worktree add there.
     return 'external'
   }
 
@@ -257,26 +251,6 @@ function isUnderFlatOrUntrustedOrcaRoot(
     }
   }
   return false
-}
-
-/** A blank nested workspaceDir put worktrees in <repo>/<repoName>; hiding those as external reads as lost work (#23896). */
-function isUnderBlankWorkspaceDirRoot(args: {
-  repo: Pick<Repo, 'path'>
-  worktree: Pick<Worktree, 'path'>
-  settings: Pick<GlobalSettings, 'workspaceDirHistory'>
-}): boolean {
-  if (
-    !args.settings.workspaceDirHistory?.some(
-      (layout) => layout.path === '' && layout.nestWorkspaces
-    )
-  ) {
-    return false
-  }
-  const repoName = getRuntimePathBasename(args.repo.path).replace(/\.git$/, '')
-  return (
-    relativePathInsideRoot(resolveRuntimePath(args.repo.path, repoName), args.worktree.path) !==
-    null
-  )
 }
 
 function canClassifyAsExternal(

@@ -1,9 +1,9 @@
-// Packaged Windows: a terminal the installed desktop app opened (its daemon forked from the
-// relocated %LOCALAPPDATA%\OrcaVIP\daemon-host) survives `orca serve` taking the same profile on
+// Packaged-Windows D7: a terminal the installed desktop app opened (its daemon forked from the
+// relocated %LOCALAPPDATA%\Orca\daemon-host) survives `orca serve` taking the same profile on
 // orcad, and the desktop reattaches it afterwards. Also proves the desktop still writes its
 // settings once orcad has applied its data-root ACL. Windows-only; run on a disposable runner.
 //
-//   node tests/tools/win-update-e2e/serve-switch.mjs --installer dist/orcavip-windows-setup.exe \
+//   node tests/tools/win-update-e2e/serve-switch.mjs --installer dist/orca-windows-setup.exe \
 //     --template out/orcad-template
 
 import { execFileSync, spawn } from 'node:child_process'
@@ -67,7 +67,7 @@ async function startOrcaServe(exePath, userDataDir) {
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
         ORCA_SERVE_RUNTIME: 'orcad',
-        ORCAVIP_USER_DATA_PATH: userDataDir
+        ORCA_USER_DATA_PATH: userDataDir
       },
       windowsHide: true
     }
@@ -158,7 +158,7 @@ async function run(ctx) {
   ctx.daemonPid = before.pid
   check(
     'desktop daemon runs from the relocated daemon-host',
-    /\\OrcaVIP\\(?:rust-)?daemon-host(?:-profiles)?\\/i.test(before.commandLine),
+    /\\Orca\\(?:rust-)?daemon-host(?:-profiles)?\\/i.test(before.commandLine),
     before.commandLine.slice(0, 160)
   )
   await closeApp(ctx.session.app, 45_000, { allowForceKill: false })

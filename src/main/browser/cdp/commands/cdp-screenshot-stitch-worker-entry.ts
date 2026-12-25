@@ -6,7 +6,6 @@ import type {
   ScreenshotStitchWorkerRequest,
   ScreenshotStitchWorkerResponse
 } from './cdp-screenshot-stitch-worker-protocol'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 installWorkerSendLedger('orca-screenshot-stitch')
 
@@ -37,7 +36,7 @@ port.on('message', (request: ScreenshotStitchWorkerRequest) => {
     const response: ScreenshotStitchWorkerResponse = {
       id: request.id,
       ok: false,
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
     port.postMessage(response)
   }

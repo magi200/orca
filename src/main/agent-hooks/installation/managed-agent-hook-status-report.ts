@@ -12,7 +12,6 @@ import {
 import { fileErrorPath } from '../../filesystem/file-write-error'
 import { normalizeDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 type HookReportSettings = Partial<
   Pick<GlobalSettings, 'agentStatusHooksEnabled' | 'disabledTuiAgents' | 'agentHookAdmission'>
@@ -106,7 +105,7 @@ export function errorStatus(
     configPath: fileErrorPath(error),
     ...(typeof code === 'string' ? { errorCode: code } : {}),
     managedHooksPresent: false,
-    detail: errorMessage(error)
+    detail: error instanceof Error ? error.message : String(error)
   }
 }
 

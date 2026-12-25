@@ -5,13 +5,12 @@ import { replaceTabBuckets } from '@/store/record-transitions/keyed-record-trans
 import { getTerminalTabOwnerWorktreeIds } from '../../ownership/terminal-tab-owner-index'
 import { scheduleRuntimeGraphSync } from '@/runtime/sync-runtime-graph/graph-sync-scheduler'
 import { resolveTerminalWorktreeRoute } from '@/lib/workspace/ownership/terminal-worktree-route'
-import type { TerminalSlice } from '../../terminal-state'
+import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../../terminal-state'
 import { findColorableUnifiedTab, findRenamableUnifiedTab } from './renamable-unified-tab'
 import { captureStructuredChatRename } from '@/runtime/native-chat/naming/structured-chat-rename-action'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 function patchTerminalTabAppearance(
-  set: AppStoreSet,
+  set: TerminalStoreSet,
   tabId: string,
   patch: Partial<Pick<TerminalTab, 'customTitle' | 'color'>>
 ): boolean {
@@ -39,8 +38,8 @@ function patchTerminalTabAppearance(
 }
 
 export function createTerminalTabAppearanceActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: TerminalStoreSet,
+  get: TerminalStoreGet
 ): Pick<TerminalSlice, 'setTabCustomTitle' | 'setTabColor'> {
   return {
     setTabCustomTitle: (tabId, title, opts) => {

@@ -217,10 +217,9 @@ export class UsagePollScheduler {
     isStopped: () => boolean
     isWatched: () => boolean
     pollInterval: number
-    nextResetAt: (now: number) => number
     nextFailureRetryAt: (now: number) => number | null
     onRegularPoll: () => Promise<void>
-    onOneOff: (retryDue: boolean) => Promise<void>
+    onFailureRetry: () => Promise<void>
     resync: () => void
   }): void {
     if (!this.started || args.isStopped() || !args.isWatched()) {
@@ -244,7 +243,8 @@ export class UsagePollScheduler {
     }
     const regularDueAt = this.lastRegularPollAt + args.pollInterval
     const failureRetryAt = args.nextFailureRetryAt(now)
-    const targetAt = Math.min(regularDueAt, failureRetryAt ?? Infinity, args.nextResetAt(now))
+    const targetAt =
+      failureRetryAt !== null && failureRetryAt < regularDueAt ? failureRetryAt : regularDueAt
     if (this.timer && this.timerTargetAt === targetAt) {
       return
     }
@@ -260,9 +260,9 @@ export class UsagePollScheduler {
         const fireNow = Date.now()
         this.tickInFlight = true
         const run =
-          fireNow >= this.lastRegularPollAt + args.pollInterval
+          fireNow >= regularDueAt
             ? ((this.lastRegularPollAt = fireNow), args.onRegularPoll())
-            : args.onOneOff(failureRetryAt !== null && fireNow >= failureRetryAt)
+            : args.onFailureRetry()
         void run
           .catch(() => {})
           .finally(() => {

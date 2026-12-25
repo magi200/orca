@@ -1,5 +1,3 @@
-import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
-import { retryReadyLaunchDrafts } from './native-chat-launch-draft-recovery'
 import { useAppStore } from '../../../store/index'
 import { resolveNativeChatDraftOwner } from './native-chat-draft-owner'
 import {
@@ -21,15 +19,8 @@ export function startNativeChatDraftLoad(): (() => void) | undefined {
   const stopRechecks = window.api?.ui?.onAgentSessionUploadRemoved?.(
     recheckNativeChatComposerDraftImagesIn
   )
-  const stopRecovery = subscribeAppStoreKeys(
-    ['unifiedTabsByWorktree', 'worktreesByRepo', 'repos'],
-    retryReadyLaunchDrafts
-  )
   void hydrateNativeChatComposerDrafts()
-  return () => {
-    stopRecovery()
-    stopRechecks?.()
-  }
+  return stopRechecks
 }
 
 /** Overlap draft loading with the session read so composers show drafts on their first frame. */

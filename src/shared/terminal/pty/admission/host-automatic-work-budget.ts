@@ -1,4 +1,4 @@
-// Combine every daemon’s published automatic work before per-host restore admission.
+// Combine every daemon’s published automatic work before per-host restore admission (owner decision Q1).
 import type { SpawnAdmissionLimits } from './spawn-admission-contract'
 import type { SpawnAdmissionState } from './host-spawn-admission'
 

@@ -171,7 +171,7 @@ function ghReads(args: readonly string[]): boolean {
   return group === 'search' || (sub !== undefined && GH_READS.has(sub))
 }
 
-/** OrcaVIP's own commands that only read, by their leading words. */
+/** Orca's own commands that only read, by their leading words. */
 const ORCA_READS: readonly (readonly string[])[] = [
   ['slack', 'find'],
   ['slack', 'read'],
@@ -251,9 +251,7 @@ export function shellCommandOnlyReads(command: string): boolean {
 
 // A word the shell passes through as written: plain characters, or one whole quoted string with
 // nothing the shell would expand inside. Any other text (inner quotes, `\\`, `$`, braces) is unread.
-// Not `\s`: the shell keeps a no-break space or CR inside the word.
-const WORD =
-  /(?<=^|[ \t\n])(?:'([^']*)'|"([^"$`\\]*)"|([\p{L}\p{M}\p{N}._/:=@,+%^*?-]+))(?=[ \t\n]|$)/gu
+const WORD = /(?<=^|\s)(?:'([^']*)'|"([^"$`\\]*)"|([A-Za-z0-9._/:=@,+%^*?-]+))(?=\s|$)/g
 
 /** A command's words as the program gets them, or null when the shell would change one. */
 function plainWords(part: string): { words: string[]; globbed: boolean } | null {
@@ -265,7 +263,7 @@ function plainWords(part: string): { words: string[]; globbed: boolean } | null 
     globbed ||= /[*?^]/.test(match[3] ?? '')
     consumed += match[0]
   }
-  const bare = (text: string) => text.replace(/[ \t\n]/g, '')
+  const bare = (text: string) => text.replace(/\s/g, '')
   return bare(consumed) === bare(part) ? { words, globbed } : null
 }
 

@@ -1,5 +1,12 @@
 import type { TerminalAgent } from '../../../../shared/agent-status/identity/terminal-agent'
-import { agentComposerHoldsUnsentText } from '../input/agent-composer-unsent-text'
+import { antigravityComposerHoldsDraft } from '../../../../shared/terminal/input/antigravity-composer'
+import { readOmpComposerDraft } from '../../../../shared/terminal/input/omp-composer'
+import { openCodeComposerHoldsDraft } from '../../../../shared/terminal/input/opencode-composer'
+import { piComposerHoldsDraft } from '../../../../shared/terminal/input/pi-composer'
+import {
+  readTerminalComposerTypedText,
+  type TerminalCursorContext
+} from '../../../../shared/terminal/input/terminal-composer-draft'
 import type { TerminalRunFactsRegister } from '../lifecycle/terminal-run-facts'
 import type { RuntimeHeadlessTerminal } from '../records/runtime-terminal-state-records'
 import type { AntigravityDeliveryScreenHold } from './antigravity-mail-screen-guard'
@@ -14,6 +21,26 @@ export type PtyInputHold = Exclude<PtyDeliveryHold, 'draft'>
 export function isPtyActivelyTyping(facts: TerminalRunFactsRegister, ptyId: string): boolean {
   const lastTypedAt = facts.readLastTypedInputAt(ptyId)
   return lastTypedAt !== null && Date.now() - lastTypedAt < ACTIVE_TYPING_HOLD_MS
+}
+
+// Why: OpenCode, Pi, OMP, and Antigravity use custom or ASCII `>` composers outside `❯`/`›`/`»`.
+function hasComposerDraft(
+  agent: TerminalAgent | null,
+  context: TerminalCursorContext | null
+): boolean {
+  if (context && (agent === 'opencode' || agent === 'opencode2')) {
+    return openCodeComposerHoldsDraft(context)
+  }
+  if (context && agent === 'pi') {
+    return piComposerHoldsDraft(context)
+  }
+  if (context && agent === 'antigravity') {
+    return antigravityComposerHoldsDraft(context)
+  }
+  if (agent === 'omp') {
+    return !!(readOmpComposerDraft(context) ?? readTerminalComposerTypedText(context))
+  }
+  return !!readTerminalComposerTypedText(context)
 }
 
 /** An unsent draft would be submitted with the injected text; the cap bounds an abandoned or misread one.
@@ -39,17 +66,17 @@ export function evaluatePtyDeliveryHold(args: {
     return 'draft'
   }
   const draft =
-    (!!state && agentComposerHoldsUnsentText(state.emulator.getCursorLineContext(), args.agent)) ||
+    (!!state && hasComposerDraft(args.agent, state.emulator.getCursorLineContext())) ||
     args.providerHasDraft === true
   const typedAt = facts.readLastDrivingInputAt(ptyId)
   const heldNoticeAt = facts.readHeldMailNoticeAt(ptyId)
-  // A held mailbox notice is a draft OrcaVIP typed: no later notice is typed over it.
+  // A held mailbox notice is a draft Orca typed: no later notice is typed over it.
   const drivingInputAt =
     typedAt === null || heldNoticeAt === null
       ? (typedAt ?? heldNoticeAt)
       : Math.max(typedAt, heldNoticeAt)
   const unattributed = drivingInputAt === null && facts.readProcessStartedAt(ptyId) === null
-  // Why: main saw every input to a process it started, so with no typing there the draft is OrcaVIP's
+  // Why: main saw every input to a process it started, so with no typing there the draft is Orca's
   // launch text; a process it attached to, as after a restart, may hold one typed before, which a
   // screen still restoring cannot rule out yet.
   const restoring = !state && args.hydrationPending

@@ -15,7 +15,7 @@ import {
 } from './database/journal-legacy-custody'
 import { legacyDestinationFileIdentity } from './journal-legacy-retirement-files'
 import { JournalSqlBatchError, type JournalSqlBatch } from './journal-sql-batch'
-import { journalSqlStorageFailure } from './journal-sql-full-disk'
+import { journalSqlFailure } from './journal-sql-failure'
 import type { JournalSqlResponse } from './journal-sql-protocol'
 import { JournalSqlWriteVolumeDatabase } from './database/journal-sql-write-volume-database'
 import {
@@ -145,7 +145,7 @@ export async function runJournalSqlWorkerWrites(
               type: 'failed',
               id: list[index]!.id,
               outcome: 'rolled-back',
-              error: journalSqlStorageFailure(outcome.error, context.stateDirectory)
+              error: journalSqlFailure(outcome.error)
             }
       )
     }
@@ -155,7 +155,6 @@ export async function runJournalSqlWorkerWrites(
     }
     const outcome = error instanceof JournalSqlBatchError ? error.outcome : 'not-dispatched'
     fault ??= writer.fault
-    const failure = journalSqlStorageFailure(error, context.stateDirectory)
     return {
       rolledBack: outcome === 'rolled-back',
       fault,
@@ -164,7 +163,7 @@ export async function runJournalSqlWorkerWrites(
         id: request.id,
         outcome,
         fatal: fault !== undefined,
-        error: failure
+        error: journalSqlFailure(error)
       }))
     }
   }

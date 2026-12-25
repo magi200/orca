@@ -52,7 +52,7 @@ export type SubscriberDeliveryLaneRunners = {
     next: SubscriberCatchUp
   ) => SubscriberCatchUp | undefined
   runnable: () => boolean
-  failed: (error: unknown, catchUpWaiting: boolean) => void
+  failed: (error: unknown) => void
   now: () => number
 }
 
@@ -170,7 +170,7 @@ export class SubscriberDeliveryLane {
 
   private refuse(): void {
     noteLiveTextCapReached()
-    this.runners.failed(new SubscriberLiveTextCapReached(), false)
+    this.runners.failed(new SubscriberLiveTextCapReached())
     this.clear()
   }
 
@@ -236,10 +236,7 @@ export class SubscriberDeliveryLane {
           await this.run(entry)
         }
       } catch (error) {
-        this.runners.failed(
-          error,
-          this.pending.some(({ kind }) => kind === 'catch-up')
-        )
+        this.runners.failed(error)
       } finally {
         this.active = undefined
         this.delivering = undefined

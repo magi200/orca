@@ -11,15 +11,11 @@ import {
 } from '../../../../shared/workspace-session/teammate-homes-session-partition'
 import type { SleepingAgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { RuntimeFederationOperations } from '../../orchestration/federation/runtime-federation-operations'
+import { TerminalListHostScope } from '../../terminal/query/terminal-list-host-scope'
 import type { RuntimeWorkspaceSelectors } from '../workspace-selectors'
-import {
-  failedWorktreeRemovals,
-  pendingWorktreeRemovals
-} from '../../../workspaces/removal/worktree-removal-table'
 import { twinRepoRouteListingToken } from './twin-repo-session-host'
 
-export abstract class OrcaRuntimeWithGetRuntimeId extends RuntimeFederationOperations {
+export abstract class OrcaRuntimeWithGetRuntimeId extends TerminalListHostScope {
   protected abstract buildResolvedWorktreeForHost(
     ...args: Parameters<RuntimeWorkspaceSelectors['buildResolvedWorktreeForHost']>
   ): ReturnType<RuntimeWorkspaceSelectors['buildResolvedWorktreeForHost']>
@@ -67,16 +63,6 @@ export abstract class OrcaRuntimeWithGetRuntimeId extends RuntimeFederationOpera
     return (
       this.workspaceSessions.getHostIdsForTab(worktreeId, tabId)[0] ??
       this.workspaceSessions.getHostId(worktreeId)
-    )
-  }
-
-  /** Automatic restores re-lock a Windows leftover. A renamed checkout no longer owns this path. */
-  protected isRemovingTabWorkspace(worktreeId: string, tabId: string): boolean {
-    return (
-      (pendingWorktreeRemovals.ownsCheckout(worktreeId) ||
-        failedWorktreeRemovals.ownsCheckout(worktreeId)) &&
-      executionHostOfPartition(this.getWorkspaceSessionHostIdForTab(worktreeId, tabId)) ===
-        LOCAL_EXECUTION_HOST_ID
     )
   }
 

@@ -2,7 +2,7 @@
 // follows the run as the bot, the computer or this phone moves it.
 import { Globe } from 'lucide-react-native'
 import type { GoogleSetupCardRef } from '../../../../../../src/shared/google/google-setup-card'
-import { useHostBotById } from '../../../../bots/core/host-bot-store'
+import { useHostBotById } from '../../../../bots/host-bot-store'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { MobileBotCardFallback } from './MobileBotCardFallback'
 import { useMobileBotCardHost } from './mobile-bot-card-host'
@@ -37,7 +37,7 @@ export function MobileGoogleSetupCard({
       <MobileBotCardFallback
         icon={Globe}
         title={t('chat.botCards.google.fallbackTitle', 'Google setup')}
-        meta={t('chat.botCards.finishOnComputer', 'Finish it in OrcaVIP on your computer')}
+        meta={t('chat.botCards.finishOnComputer', 'Finish it in Orca on your computer')}
         fallback={fallback}
         fontScale={fontScale}
       />

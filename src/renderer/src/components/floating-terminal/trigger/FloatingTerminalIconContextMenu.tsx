@@ -35,9 +35,11 @@ export function FloatingTerminalIconContextMenu({
   const reopenFrameRef = useRef<number | null>(null)
 
   const setTriggerRef = useCallback((node: HTMLSpanElement | null): void => {
-    if (node === null && reopenFrameRef.current !== null) {
-      window.cancelAnimationFrame(reopenFrameRef.current)
-      reopenFrameRef.current = null
+    if (node === null) {
+      if (reopenFrameRef.current !== null) {
+        window.cancelAnimationFrame(reopenFrameRef.current)
+        reopenFrameRef.current = null
+      }
     }
   }, [])
 

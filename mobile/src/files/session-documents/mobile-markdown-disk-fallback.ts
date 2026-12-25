@@ -14,7 +14,7 @@ export function buildMarkdownDiskFallbackDoc(args: {
 }): Extract<MarkdownDocState, { status: 'ready' }> {
   const readOnlyReason = args.tabIsDirty
     ? 'Desktop has unsaved changes. Showing disk content.'
-    : 'Editing needs OrcaVIP desktop running.'
+    : 'Editing needs Orca desktop running.'
   return {
     status: 'ready',
     content: args.content,

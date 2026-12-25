@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import {
   Snapshot,
   type BrowserSnapshotOptions
@@ -26,7 +27,6 @@ import {
   type ExternalChromiumPageRecord
 } from './external-chromium-tab-projection'
 import { maskExternalChromiumSnapshotPasswords } from './external-chromium-password-mask'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const AgentBrowserSnapshot = lazyZodSchema(() =>
   z.object({
@@ -181,7 +181,7 @@ function needsDomFallback(
   }
   return (
     typeof snapshot === 'string' ||
-    (isPlainRecord(snapshot) && snapshot.kind === 'full' && typeof snapshot.tree === 'string')
+    (isRecord(snapshot) && snapshot.kind === 'full' && typeof snapshot.tree === 'string')
   )
 }
 
@@ -197,7 +197,7 @@ function applyExternalSnapshotProbe(
     const { snapshot: enriched } = applySnapshotDomFallback(snapshot, probe, options)
     return { snapshot: typeof enriched === 'string' ? enriched : snapshot }
   }
-  if (isPlainRecord(snapshot) && snapshot.kind === 'full' && typeof snapshot.tree === 'string') {
+  if (isRecord(snapshot) && snapshot.kind === 'full' && typeof snapshot.tree === 'string') {
     const parsed = parseProbeResult(probe)
     const domFallback = parsed ? formatSnapshotDomFallbackText(snapshot.tree, parsed) : undefined
     return domFallback ? { snapshot, domFallback } : { snapshot }
@@ -206,7 +206,7 @@ function applyExternalSnapshotProbe(
 }
 
 export function readMainFrameDoc(raw: unknown): MainFrameDoc | null {
-  if (!isPlainRecord(raw) || !isPlainRecord(raw.frameTree) || !isPlainRecord(raw.frameTree.frame)) {
+  if (!isRecord(raw) || !isRecord(raw.frameTree) || !isRecord(raw.frameTree.frame)) {
     return null
   }
   const { id, loaderId, url, urlFragment } = raw.frameTree.frame
@@ -256,7 +256,7 @@ async function evaluateIsolatedFallback(
     grantUniveralAccess: false
   })
   const contextId =
-    isPlainRecord(world) && typeof world.executionContextId === 'number'
+    isRecord(world) && typeof world.executionContextId === 'number'
       ? world.executionContextId
       : null
   if (contextId === null) {
@@ -272,12 +272,12 @@ async function evaluateIsolatedFallback(
   if (!sameMainFrameDoc(expectedDoc, after)) {
     return null
   }
-  if (!isPlainRecord(evaluated) || evaluated.exceptionDetails !== undefined) {
+  if (!isRecord(evaluated) || evaluated.exceptionDetails !== undefined) {
     return null
   }
-  const value = isPlainRecord(evaluated.result) ? evaluated.result.value : null
+  const value = isRecord(evaluated.result) ? evaluated.result.value : null
   if (
-    !isPlainRecord(value) ||
+    !isRecord(value) ||
     value.matched !== true ||
     typeof value.timeOrigin !== 'number' ||
     !Number.isFinite(value.timeOrigin) ||

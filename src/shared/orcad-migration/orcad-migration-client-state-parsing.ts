@@ -7,6 +7,7 @@ import type {
 import type { PersistedMobileClientTabSelections } from '../orca-profiles/persisted-state-types'
 import type { ManualRepoOrderEntry, WorkspaceHostOrder } from '../ui-chrome/ui-chrome-types'
 import type { SavedPortForward } from '../remote-runtime/ssh/ssh-types'
+import { isRecord } from './orcad-migration-manifest-fields'
 import {
   isWorkspaceHostId,
   isWorkspaceHostScope,
@@ -15,7 +16,6 @@ import {
   parseStringArray
 } from './orcad-migration-client-state-value-validation'
 import { requiredRecord } from './orcad-migration-dormant-value-validation'
-import { isPlainRecord } from '../validation/plain-record'
 
 export const MAX_ORCAD_MIGRATION_CLIENT_SELECTIONS = 4_096
 export const MAX_ORCAD_MIGRATION_CLIENT_ROUTING_ENTRIES = 16_384
@@ -69,12 +69,12 @@ export function parseMobileSelections(value: unknown): PersistedMobileClientTabS
   const result: PersistedMobileClientTabSelections = {}
   let count = 0
   for (const [deviceId, byWorktree] of Object.entries(record)) {
-    if (!deviceId || !isPlainRecord(byWorktree)) {
+    if (!deviceId || !isRecord(byWorktree)) {
       throw new Error('orcad_migration_dormant_mobile_selections_invalid')
     }
     const entries: PersistedMobileClientTabSelections[string] = {}
     for (const [worktreeId, rawSelection] of Object.entries(byWorktree)) {
-      if (!worktreeId || !isPlainRecord(rawSelection)) {
+      if (!worktreeId || !isRecord(rawSelection)) {
         throw new Error('orcad_migration_dormant_mobile_selection_invalid')
       }
       const activeTabId = nullableString(rawSelection.activeTabId)

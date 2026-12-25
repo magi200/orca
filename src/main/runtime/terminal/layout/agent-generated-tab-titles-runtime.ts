@@ -19,7 +19,7 @@ export abstract class OrcaRuntimeWithAgentGeneratedTabTitles extends OrcaRuntime
     apply: (command) => this.applyLayoutCommand(command)
   })
 
-  /** Derives the generated tab title from the hook status main accepted. */
+  /** A layout-owner build's generated tab title from the hook status main accepted. */
   recordHookStatusTitle(row: AgentStatusIpcPayload): void {
     this.agentGeneratedTabTitles.noteStatus(row)
   }

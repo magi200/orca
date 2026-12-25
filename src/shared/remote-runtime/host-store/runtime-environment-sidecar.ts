@@ -81,8 +81,8 @@ export class RuntimeEnvironmentSidecarInvalidError extends Error {
   constructor(path: string, environmentId?: string) {
     super(
       environmentId === undefined
-        ? `Could not read OrcaVIP environment links at ${path}; the file is invalid.`
-        : `Could not read the OrcaVIP environment link for ${environmentId} at ${path}; it may need a newer version of OrcaVIP.`
+        ? `Could not read Orca environment links at ${path}; the file is invalid.`
+        : `Could not read the Orca environment link for ${environmentId} at ${path}; it may need a newer version of Orca.`
     )
     this.name = 'RuntimeEnvironmentSidecarInvalidError'
   }

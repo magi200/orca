@@ -8,7 +8,6 @@ import {
   prepareRecordIdTranscriptImport,
   type RecordIdImportResult
 } from './journal-record-id-import'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** A Kimi session's newest words from its wire transcript; Kimi's message and block ids are
  *  stable, so they are the journal's record ids. The transcript sits in the session's own folder,
@@ -40,7 +39,7 @@ export async function prepareKimiImport(
   } catch (error) {
     return {
       ok: false,
-      error: errorMessage(error),
+      error: error instanceof Error ? error.message : String(error),
       cause: error
     }
   }

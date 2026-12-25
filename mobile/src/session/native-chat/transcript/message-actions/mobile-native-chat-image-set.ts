@@ -1,5 +1,4 @@
 import type { MobileNativeChatViewedImage } from './mobile-native-chat-row-overlays'
-import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 
 type Entry = { image: MobileNativeChatViewedImage; node: () => unknown }
 type Ordered = { compareDocumentPosition: (other: unknown) => number }
@@ -66,7 +65,7 @@ export type MobileNativeChatImageSet = {
 /** The images a transcript has drawn, loaded or still loading, for the viewer to step through. */
 export function createMobileNativeChatImageSet(): MobileNativeChatImageSet {
   const entries = new Set<Entry>()
-  const listeners = createListenerSet()
+  const listeners = new Set<() => void>()
   // Keyed by slot, so all are forgotten once no thumbnail or viewer holds the image.
   const latest = new WeakMap<object, MobileNativeChatViewedImage>()
   const undecodable = new WeakMap<object, string>()
@@ -78,7 +77,9 @@ export function createMobileNativeChatImageSet(): MobileNativeChatImageSet {
   let version = 0
   const changed = (): void => {
     version += 1
-    listeners.notify()
+    for (const listener of listeners) {
+      listener()
+    }
   }
   return {
     add: (image, node) => {
@@ -93,7 +94,10 @@ export function createMobileNativeChatImageSet(): MobileNativeChatImageSet {
         changed()
       }
     },
-    subscribe: listeners.subscribe,
+    subscribe: (onChange) => {
+      listeners.add(onChange)
+      return () => listeners.delete(onChange)
+    },
     version: () => version,
     place: (image) => {
       const drawn = [...entries].sort(byReadingOrder).map((entry) => entry.image)

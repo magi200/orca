@@ -74,6 +74,13 @@ export async function queryWindowsProcessLinksFresh(): Promise<WindowsProcessIde
   return readWindowsProcessIdentityTableFresh()
 }
 
+export async function queryWindowsProcessDescendants(
+  rootPid: number,
+  options: { fresh?: boolean } = {}
+): Promise<WindowsProcessCandidate[] | null> {
+  return (await queryWindowsPaneProcessInventory(rootPid, options))?.candidates ?? null
+}
+
 export type WindowsPaneProcessInventory = {
   candidates: WindowsProcessCandidate[]
   /** Full-table anchor catches recycled job-member PIDs orphaned outside the descendant walk. */

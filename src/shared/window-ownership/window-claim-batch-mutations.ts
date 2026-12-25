@@ -3,11 +3,7 @@ import { resolveWorkspaceLineageParents } from '../worktree/lineage/workspace-li
 import type { Worktree } from '../worktree/types'
 import { rowWorkspaceIdentity } from './lineage-cycle-anchors'
 import type { ProjectMembershipInput, WorkspaceMembershipRoots } from './project-membership-roots'
-import {
-  indexClaimOwners,
-  parentWindowKeyOfClaim,
-  type ClaimOwnerIndex
-} from './window-owner-resolution'
+import { indexClaimOwners, parentWindowKeyOfClaim } from './window-owner-resolution'
 import {
   admitsClaim,
   closesAfterDrop,
@@ -250,7 +246,7 @@ export function sharedParentWindowKeyOfClaims(
   membershipRoots: WorkspaceMembershipRoots,
   selfWindowKey?: string
 ): string | undefined {
-  let owners: ClaimOwnerIndex | undefined
+  const owners = indexClaimOwners(windowClaims)
   let shared: string | undefined
   for (const claim of claims) {
     if (isFloatingTerminalWindowClaim(claim)) {
@@ -259,7 +255,6 @@ export function sharedParentWindowKeyOfClaims(
     if (claim.kind !== 'workspace') {
       return undefined
     }
-    owners ??= indexClaimOwners(windowClaims)
     const parent = parentWindowKeyOfClaim(claim, owners, membershipRoots, selfWindowKey)
     if (!parent) {
       return undefined

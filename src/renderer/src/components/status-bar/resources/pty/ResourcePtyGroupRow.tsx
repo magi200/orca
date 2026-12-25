@@ -1,8 +1,8 @@
 import { memo } from 'react'
 import { ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { ResourcePtyEndAllButton } from './ResourcePtyEndAllButton'
 import type { ResourcePtyGroup } from './resource-pty-view-model'
 import {
   useResourcePtyGroupCanEnd,
@@ -63,12 +63,22 @@ export const ResourcePtyGroupRow = memo(function ResourcePtyGroupRow({
       <span role="status" className={checking ? 'text-2xs text-muted-foreground' : 'sr-only'}>
         {checking && t('resourceManager.pty.checkingProcesses', 'Checking processes…')}
       </span>
-      <ResourcePtyEndAllButton
-        groupName={name}
+      <Button
+        variant="ghost-destructive"
+        size="xs-compact"
         disabled={!allowEndAll || !canEndAll}
-        checking={checking}
+        hidden={checking}
         onClick={(event) => onEndAll(group, event.currentTarget)}
-      />
+        aria-label={t('resourceManager.pty.endAllNamed', 'End all PTYs in {{group}}', {
+          group: name
+        })}
+        className={cn(
+          'hidden',
+          !checking && 'group-has-[:focus-visible]/line:inline-flex group-hover/line:inline-flex'
+        )}
+      >
+        {t('resourceManager.pty.endAll', 'End all')}
+      </Button>
     </div>
   )
 })

@@ -52,14 +52,10 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.env = options?.env || this.env
     if (options?.userDataPath) {
       // Namespace dev endpoints per instance; packaged endpoints stay stable for PTY reconnect.
-      const dir = this.runtimeEnv.configureEndpointPaths(
-        options.userDataPath,
-        options.endpointNamespace
-      )
-      this.setStatusFilePath(join(dir, 'last-status.json'))
+      this.configureEndpointPaths(options.userDataPath, options.endpointNamespace)
     }
     this.token = randomUUID()
-    this.runtimeEnv.withdrawEndpointFile()
+    this.endpointFileWritten = false
     this.closeStatusSnapshotWriter()
     this.heldIngress = options?.holdIngress ? () => openIngress() : null
     if (this.statusHooksEnabled) {
@@ -68,10 +64,8 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     if (!isCurrent()) {
       return
     }
-    if (this.runtimeEnv.endpointDir) {
-      void this.restoreClaudeAgentViews(
-        join(this.runtimeEnv.endpointDir, 'claude-agent-views.json')
-      )
+    if (this.endpointDir) {
+      void this.restoreClaudeAgentViews(join(this.endpointDir, 'claude-agent-views.json'))
     }
     const handleRequest = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
       if (req.method !== 'POST') {
@@ -218,7 +212,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
               this.port = address.port
             }
             this.activateClaudeHelperObservations()
-            this.runtimeEnv.writeEndpointFile()
+            this.maybeWriteEndpointFile()
             this.scheduleReplayTranscriptPolls()
           },
           (error) => console.error('[agent-hooks] server error', error)
@@ -228,7 +222,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
         throw error
       }
       if (isCurrent() && this.statusHooksEnabled) {
-        this.openCodeSessionBinding.start()
+        this.startOpenCodeBinderLoop()
       }
     }
     await (this.heldIngress ? undefined : openIngress())
@@ -248,7 +242,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.server = null
     this.port = 0
     this.token = ''
-    this.runtimeEnv.withdrawEndpointFile()
+    this.endpointFileWritten = false
   }
 
   /** Quit retains status until chat teardown reads resumable child and background work. */
@@ -259,7 +253,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     if (this.statusHooksEnabled || this.statusPersistTimer) {
       this.flushStatusPersistSync()
     }
-    this.openCodeSessionBinding.stop()
+    this.stopOpenCodeBinderLoop()
     this.stopTmuxStatus()
     this.rollbackTransportStart()
     this.env = 'production'
@@ -278,19 +272,19 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.clearAllTranscriptPolls()
     this.claudeOwedNotificationExpiry.clearAll()
     this.dshChildLivenessExpiry.clearAll()
-    this.runtimeEnv.reset()
+    this.endpointDir = null
+    this.endpointFilePathCache = null
+    this.endpointFileWritten = false
     this.setStatusFilePath(null)
     this.closeStatusSnapshotWriter()
     this.agentIdentities.close()
-    this.runtimeObservedStatusPaneKeys.clear()
-    this.paneKeyByTerminalHandle.clear()
-    this.providerSessionStatusRows.invalidate()
+    this.clearRuntimeStatusQueries()
     this.hydratedAuthorityCommitments = Object.freeze([])
     this.hydratedLaunchTokenHashByPaneKey.clear()
     this.persistedAuthorityCommitmentsByPaneKey.clear()
     this.revokedHydratedAuthorityCommitments = new WeakSet()
     this.currentAuthorityObservations.clear()
-    this.promptSentTelemetry.clear()
+    this.promptSentDedupeByPaneKey.clear()
     this.closedAgentStatusTabIds.clear()
     this.closedAgentStatusPaneKeys.clear()
     this.restartedStatusLaunchTokenHashByPaneKey.clear()
@@ -302,7 +296,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.legacyPaneKeyAliases.clear()
     this.paneKeyAliasPersistenceListener = null
     this.ownerStateInitialized = false
-    // Leave the endpoint: stale files fail open, and unlinking can race another OrcaVIP instance.
+    // Leave the endpoint: stale files fail open, and unlinking can race another Orca instance.
     this.providerRowsByTab = null
     clearAllListenerCaches(this.state)
     if (!options?.keepStatus) {

@@ -4,8 +4,6 @@ import {
 } from '../../agent-session/lifecycle/agent-session-record'
 import { isAgentStatusRunId, type AgentStatusRunId } from './agent-status-run'
 import { canonicalExecutionHostId, parseExecutionHostId } from '../../execution-host/execution-host'
-import { isPlainRecord } from '../../validation/plain-record'
-import { hasExactKeys } from './agent-status-record-keys'
 
 const SUBJECT_KEY_PREFIX = 'agent-status-subject-v1:'
 const MAX_SCOPE_PART_LENGTH = 512
@@ -42,6 +40,15 @@ type AgentStatusSubjectKeyTuple = readonly [
   identity: string
 ]
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function hasExactKeys(record: Record<string, unknown>, keys: readonly string[]): boolean {
+  const actualKeys = Object.keys(record)
+  return actualKeys.length === keys.length && actualKeys.every((key) => keys.includes(key))
+}
+
 function isBoundedIdentity(value: unknown, maxLength: number): value is string {
   return (
     typeof value === 'string' &&
@@ -77,7 +84,7 @@ function parseExecutionScope(record: Record<string, unknown>): AgentStatusExecut
 
 export function parseAgentStatusExecutionScope(value: unknown): AgentStatusExecutionScope | null {
   if (
-    !isPlainRecord(value) ||
+    !isRecord(value) ||
     !hasExactKeys(value, ['executionHostId', 'wslDistro', 'workspaceId', 'workspaceKind'])
   ) {
     return null
@@ -87,7 +94,7 @@ export function parseAgentStatusExecutionScope(value: unknown): AgentStatusExecu
 
 /** Strictly decode an untrusted subject without trimming or dropping unknown fields. */
 export function parseAgentStatusSubject(value: unknown): AgentStatusSubject | null {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return null
   }
   const scope = parseExecutionScope(value)
@@ -228,6 +235,28 @@ export function agentStatusSubjectsEqual(
   right: AgentStatusSubject
 ): boolean {
   return serializeAgentStatusSubject(left) === serializeAgentStatusSubject(right)
+}
+
+export function makePtyRunAgentStatusSubject(
+  scope: AgentStatusExecutionScope,
+  runId: AgentStatusRunId
+): AgentStatusPtyRunSubject {
+  const subject = parseAgentStatusSubject({ ...scope, kind: 'pty-run', runId })
+  if (!subject || subject.kind !== 'pty-run') {
+    throw new Error('Invalid PTY run agent status subject')
+  }
+  return subject
+}
+
+export function makePtyAgentStatusSubject(
+  scope: AgentStatusExecutionScope,
+  paneKey: string
+): AgentStatusPtySubject {
+  const subject = parseAgentStatusSubject({ ...scope, kind: 'pty', paneKey })
+  if (!subject || subject.kind !== 'pty') {
+    throw new Error('Invalid PTY fallback agent status subject')
+  }
+  return subject
 }
 
 export function makeStructuredAgentStatusSubject(

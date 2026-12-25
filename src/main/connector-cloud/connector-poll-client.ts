@@ -206,7 +206,7 @@ export class ConnectorPollClient {
       }
     }
     if (this.stopReason) {
-      console.warn(`[connector] OrcaVIP Cloud stopped this connection: ${this.stopReason}`)
+      console.warn(`[connector] Orca Cloud stopped this connection: ${this.stopReason}`)
     }
   }
 
@@ -234,11 +234,9 @@ export class ConnectorPollClient {
       contract.ConnectorPollResponse,
       { timeoutMs: contract.CONNECTOR_CLIENT_LIMITS.pollTimeoutMs, signal, background: true }
     )
-    // A final refusal stops now, whatever hello is in flight. A stopped client admits nothing, even
-    // from an answer that arrived anyway (and `halt` ignores its reason).
-    const stop = polled.ok ? null : connectorStop(polled)
-    if (signal.aborted || stop) {
-      return stop
+    // A stopped client admits nothing, even from an answer that arrived anyway.
+    if (signal.aborted) {
+      return null
     }
     if (!polled.ok) {
       // A hello in flight (sayChanged) may already replace this one: let it land before deciding.
@@ -256,7 +254,7 @@ export class ConnectorPollClient {
       }
       // A failed poll on the wake channel goes again after the backoff, not at the safety poll.
       this.wake.requestPoll()
-      return polled.status === 409 ? null : this.backoff(polled)
+      return polled.status === 409 ? null : (connectorStop(polled) ?? this.backoff(polled))
     }
     const answeredAt = performance.now()
     // After a long sleep or outage, a fresh snapshot restates workers the cloud may have forgotten.

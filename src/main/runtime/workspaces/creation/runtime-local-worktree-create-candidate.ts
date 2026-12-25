@@ -8,8 +8,8 @@ import {
   sanitizeWorktreeName,
   sanitizeWorktreeBranchName,
   type getWorktreePathSettings
-} from '../../../workspaces/paths/worktree-logic'
-import { resolveWorktreeCreateDisplayNameRequest } from '../../../workspaces/creation/worktree-display-name'
+} from '../../../ipc/worktrees/paths/worktree-logic'
+import { resolveWorktreeCreateDisplayNameRequest } from '../../../ipc/worktrees/creation/worktree-display-name'
 import { exactNameTakenError } from '../../../workspaces/creation/worktree-create-exact-name'
 import {
   getBranchNameOverrideCandidate,
@@ -29,12 +29,12 @@ import {
   getSelectedReviewBranch,
   isAllowedPushTargetRemoteConflict,
   isMatchingSelectedGitHubPr
-} from '../../../workspaces/creation/selected-review-branch'
+} from '../../integrations/reviews/selected-review-branch'
 import {
   getSelectedHostedReviewForBranch,
   resolveCandidateBranchConflict,
   resolveCreateBranchName
-} from '../../../workspaces/creation/worktree-create-branch'
+} from './runtime-worktree-create-git'
 import { runtimePathExists } from '../catalog/runtime-worktree-filesystem'
 import { assertNoPendingWorktreeRemovalConflict } from '../../../workspaces/removal/worktree-removal-table'
 import { isWorktreePathReserved } from '../../../workspaces/creation/reserved-worktree-path'
@@ -79,6 +79,7 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
   const retiredNameRegistry =
     shouldRetireGeneratedName &&
     args.store?.getRetiredWorktreeNameRegistry &&
+    args.store.addRetiredWorktreeName &&
     args.store.mergeRetiredWorktreeNames
       ? await getRetiredNameRegistryForRepo(
           args.store as Parameters<typeof getRetiredNameRegistryForRepo>[0],
@@ -124,7 +125,7 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
       computeWorktreePath(effectiveSanitizedName, args.repo.path, args.worktreePathSettings),
       args.workspaceRoot
     )
-    // OrcaVIP owns the path until background removal settles, and while it is archived.
+    // Orca owns the path until background removal settles, and while it is archived.
     return (
       !isWorktreePathReserved(args.store, args.repo, worktreePath) &&
       !(await runtimePathExists(worktreePath)) &&
@@ -230,7 +231,7 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
             args.repo,
             branchName,
             args.request,
-            args.hostedReviewExecutionContext ?? {}
+            args.hostedReviewExecutionContext
           ).catch(() => null)
           if (review?.matchesSelected) {
             branchConflictKind = null

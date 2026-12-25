@@ -1,7 +1,6 @@
-// Read current repo count at emit time, after repo additions land; zero identifies pre-repo sessions. Uninitialized/failed reads omit the optional cohort field so telemetry never blocks the app.
+// Read current repo count at emit time, after repo additions land; zero identifies pre-repo sessions. Uninitialized/failed reads omit the optional cohort field so telemetry never blocks the app (onboarding-funnel-cohort-addendum.md).
 
 import type { Store } from '../persistence/loading-store/store'
-import { errorMessage } from '../../shared/errors/error-message'
 
 let storeRef: Store | null = null
 
@@ -22,7 +21,7 @@ export function getCohortAtEmit(): { nth_repo_added: number | undefined } {
     const length = storeRef.getRepoCount()
     return { nth_repo_added: length }
   } catch (err) {
-    warnOnce(errorMessage(err))
+    warnOnce(err instanceof Error ? err.message : String(err))
     return { nth_repo_added: undefined }
   }
 }

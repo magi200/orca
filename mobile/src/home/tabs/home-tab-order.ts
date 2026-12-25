@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useSyncExternalStore } from 'react'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
 
 /** Everything the owner can place after Feed, in the default order. */
 export const HOME_DESTINATIONS = [
@@ -52,11 +51,13 @@ let current: readonly HomeDestinationId[] = HOME_DESTINATIONS
 let revision = 0
 let saved = current
 let writeChain: Promise<void> = Promise.resolve()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 function publish(next: readonly HomeDestinationId[]): void {
   current = next
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 /** Takes the boot batch's read, so the bar's first frame already has the saved order. */
@@ -88,8 +89,15 @@ export function setHomeTabOrder(next: readonly HomeDestinationId[], onFailure: (
   })
 }
 
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
 const read = (): readonly HomeDestinationId[] => current
 
 export function useHomeTabOrder(): readonly HomeDestinationId[] {
-  return useSyncExternalStore(listeners.subscribe, read, read)
+  return useSyncExternalStore(subscribe, read, read)
 }

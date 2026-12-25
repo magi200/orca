@@ -7,7 +7,6 @@ import * as gitRunner from '../../command-runner/git-exec-file'
 import { gitFetch, gitPull } from '../../remotes/remote'
 import * as resolveGitDirModule from '../resolve-git-dir'
 import { getStatus } from '../status/status-read'
-import { getUpstreamStatus } from './upstream'
 import {
   clearEffectiveUpstreamStatusCaches,
   resolveEffectiveUpstreamRepoKey
@@ -69,13 +68,13 @@ beforeEach(async () => {
   git(root, ['init', '-q', '--bare', '-b', 'main', 'origin.git'])
   await mkdir(pusher)
   git(pusher, ['init', '-q', '-b', 'main'])
-  git(pusher, ['config', 'user.name', 'OrcaVIP Test'])
+  git(pusher, ['config', 'user.name', 'Orca Test'])
   git(pusher, ['config', 'user.email', 'orca@example.invalid'])
   await commitFile(pusher, 'base.txt')
   git(pusher, ['remote', 'add', 'origin', join(root, 'origin.git')])
   git(pusher, ['push', '-q', 'origin', 'main'])
   git(root, ['clone', '-q', join(root, 'origin.git'), 'work'])
-  git(work, ['config', 'user.name', 'OrcaVIP Test'])
+  git(work, ['config', 'user.name', 'Orca Test'])
   git(work, ['config', 'user.email', 'orca@example.invalid'])
   git(work, ['worktree', 'add', '-q', '-b', 'feat', sibling, 'main'])
   await commitFile(sibling, 'local.txt')
@@ -159,46 +158,6 @@ describe('no-upstream status cache after Pull', () => {
   })
 })
 
-describe('tracked branch deleted on another remote', () => {
-  beforeEach(() => {
-    git(root, ['init', '-q', '--bare', '-b', 'main', 'fork.git'])
-    git(sibling, ['remote', 'add', 'fork', join(root, 'fork.git')])
-  })
-
-  it('does not follow or pull an unrelated origin/<branch>', async () => {
-    git(sibling, ['push', '-q', '-u', 'fork', 'feat'])
-    git(sibling, ['push', '-q', 'fork', '--delete', 'feat'])
-    git(pusher, ['checkout', '-qb', 'feat'])
-    await commitFile(pusher, 'theirs.txt')
-    git(pusher, ['push', '-q', 'origin', 'feat'])
-    git(sibling, ['fetch', '-q', 'origin'])
-    const head = git(sibling, ['rev-parse', 'HEAD'])
-
-    const expected = { hasUpstream: false, ahead: 0, behind: 0, hasConfiguredPushTarget: true }
-    expect(await poll(sibling)).toEqual(expected)
-    expect(await getUpstreamStatus(sibling)).toEqual(expected)
-    await expect(gitPull(sibling)).rejects.toThrow('no such ref was fetched')
-
-    expect(git(sibling, ['rev-parse', 'HEAD'])).toBe(head)
-  })
-
-  it.each([
-    { reason: 'it tracked only a base', tracked: 'develop', pushRemote: null },
-    { reason: 'it pushes to origin', tracked: 'feat', pushRemote: 'origin' }
-  ])('keeps following origin/<branch> when $reason', async ({ tracked, pushRemote }) => {
-    git(sibling, ['push', '-q', 'origin', 'feat'])
-    git(sibling, ['push', '-q', '-u', 'fork', `feat:${tracked}`])
-    if (pushRemote) {
-      git(sibling, ['config', 'branch.feat.pushRemote', pushRemote])
-    }
-    git(sibling, ['push', '-q', 'fork', '--delete', tracked])
-
-    const expected = { hasUpstream: true, upstreamName: 'origin/feat', ahead: 0, behind: 0 }
-    expect(await poll(sibling)).toEqual(expected)
-    expect(await getUpstreamStatus(sibling)).toEqual(expected)
-  })
-})
-
 describe('repository identity memoization', () => {
   it('resolves the enclosing Git directory once across repeated status polls for branches tracking another origin branch', async () => {
     git(sibling, ['branch', '-q', '--set-upstream-to=origin/main'])
@@ -237,13 +196,13 @@ describe('repository identity memoization', () => {
     git(root, ['init', '-q', '--bare', '-b', 'main', 'origin-b.git'])
     await mkdir(pusherB)
     git(pusherB, ['init', '-q', '-b', 'main'])
-    git(pusherB, ['config', 'user.name', 'OrcaVIP Test'])
+    git(pusherB, ['config', 'user.name', 'Orca Test'])
     git(pusherB, ['config', 'user.email', 'orca@example.invalid'])
     await commitFile(pusherB, 'base-b.txt')
     git(pusherB, ['remote', 'add', 'origin', join(root, 'origin-b.git')])
     git(pusherB, ['push', '-q', 'origin', 'main'])
     git(root, ['clone', '-q', join(root, 'origin-b.git'), 'work-b'])
-    git(workB, ['config', 'user.name', 'OrcaVIP Test'])
+    git(workB, ['config', 'user.name', 'Orca Test'])
     git(workB, ['config', 'user.email', 'orca@example.invalid'])
     git(workB, ['worktree', 'add', '-q', '-b', 'feat-b', siblingB, 'main'])
     await commitFile(siblingB, 'local-b.txt')

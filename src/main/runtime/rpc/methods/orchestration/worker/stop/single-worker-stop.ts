@@ -18,7 +18,6 @@ import { refuseFederatedStopWhileKeptOpen } from '../worker-keep-open'
 import { archiveWorkerOutputBeforeStop } from './worker-stop-archive'
 import { resolveStructuredWorkerForDispatch } from '../../structured-workers/orchestration-structured-worker-lifecycle'
 import { isStructuredWorkerHandle } from '../../../../../../../shared/orchestration/workers/structured-worker-handle'
-import { errorMessage } from '../../../../../../../shared/errors/error-message'
 import { bounceStoppedWorkerUnreadMail } from '../../../../../orchestration/workers/reports/unread-worker-mail-bounce'
 
 export type StopMutation = RpcContext['orchestrationMutation']
@@ -68,7 +67,7 @@ export async function stopSingleWorker(
           ...remoteHelpers(RemoteStopReceipt.parse(remote), status, server.name)
         }
       } catch (error) {
-        const reason = errorMessage(error)
+        const reason = error instanceof Error ? error.message : String(error)
         return {
           ...settled,
           helperStopError: `Could not reach ${server.name} to stop helpers this worker started there: ${reason}`
@@ -127,7 +126,7 @@ export async function stopSingleWorker(
         ...remoteHelpers(remote, status, server.name)
       }
     } catch (error) {
-      const reason = errorMessage(error)
+      const reason = error instanceof Error ? error.message : String(error)
       return unknownReceipt(dispatchId, db.markWorkerStopUnknown(dispatchId, reason), 'unknown')
     }
   }
@@ -222,7 +221,10 @@ export async function stopSingleWorker(
   const closed = await runtime
     .closeTerminal(liveHandle)
     .then((close) => ({ close }) as const)
-    .catch((error: unknown) => ({ error: errorMessage(error) }) as const)
+    .catch(
+      (error: unknown) =>
+        ({ error: error instanceof Error ? error.message : String(error) }) as const
+    )
   // A concurrent process exit already proves and settles stop; do not re-settle or report uncertainty.
   if (db.getWorkerDispatch(dispatchId)?.state !== 'stopped') {
     if ('error' in closed) {

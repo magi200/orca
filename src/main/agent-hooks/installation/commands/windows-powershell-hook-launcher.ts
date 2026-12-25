@@ -45,8 +45,8 @@ export function wrapWindowsPowerShellEncodedCommand(
 }
 
 const STRICT_ORCA_SCRIPT_PATH =
-  /^(?:[A-Za-z]:\/+|\/+)(?:[^/\r\n]+\/+)*\.orcavip\/orcavip-hooks\/([^/]+)$/i
-const CMD_PANE = 'if\\s+not\\s+defined\\s+ORCAVIP_PANE_KEY\\s+if\\s+not\\s+defined\\s+ORCA_AGENT_PANE'
+  /^(?:[A-Za-z]:\/+|\/+)(?:[^/\r\n]+\/+)*\.orca\/agent-hooks\/([^/]+)$/i
+const CMD_PANE = 'if\\s+not\\s+defined\\s+ORCA_PANE_KEY\\s+if\\s+not\\s+defined\\s+ORCA_AGENT_PANE'
 const mkW = (e: string, q: string, a: string, f: string, t: string) =>
   new RegExp(
     `^${e}${q}\\(${CMD_PANE}\\s+(?:exit\\s+0|\\(echo\\s+${f}${a}\\s+exit\\s+0\\))\\)\\s+${a}[ \\t]+${t}${q}$`,
@@ -62,13 +62,13 @@ const CMD_WRAPS = [
   mkW(`'${BC.replace(')\\s+', ")'\\s+")}`, '', '&', '(\\{\\})', '(\\S[^\\r\\n]*)'),
   mkW(BC, '', '\\^&', '(\\{\\})', '(\\S[^\\r\\n]*)')
 ] as const
-const LEGACY_KIRO_PS_PREFIX = /^if\s+defined\s+ORCAVIP_PANE_KEY\s+/i
+const LEGACY_KIRO_PS_PREFIX = /^if\s+defined\s+ORCA_PANE_KEY\s+/i
 const CANONICAL_POWERSHELL_EXE =
   /^(?:powershell\.exe|"[A-Za-z]:[\\/](?:[^"\r\n]*[\\/])?System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe"|[A-Za-z]:[\\/](?:[^;&|<>\r\n"']*[\\/])?System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|"\$\{SYSTEMROOT-\}\/System32\/WindowsPowerShell\/v1\.0\/powershell\.exe")$/i
 const POWERSHELL_ENCODED_COMMAND =
   /^("(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|[A-Za-z]:[\\/](?:[^;&|<>\r\n"']*[\\/])?System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)((?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*)\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
 const POWERSHELL_PANE_GUARD_PREFIX =
-  /^if\s*\(\s*-not\s*\(\s*\$env:ORCAVIP_PANE_KEY\s*-or\s*\$env:ORCA_AGENT_PANE\s*\)\s*\)\s*\{\s*(?:Write-Output\s+'((?:[^']|'')*)';\s*)?exit\s+0\s*\};\s*/i
+  /^if\s*\(\s*-not\s*\(\s*\$env:ORCA_PANE_KEY\s*-or\s*\$env:ORCA_AGENT_PANE\s*\)\s*\)\s*\{\s*(?:Write-Output\s+'((?:[^']|'')*)';\s*)?exit\s+0\s*\};\s*/i
 const POWERSHELL_STRIP_PREFIXES = [
   /^\$ProgressPreference\s*=\s*'SilentlyContinue';\s*/i,
   /^(?:try\s*\{\s*Set-ExecutionPolicy\s+-Scope\s+Process\s+-ExecutionPolicy\s+Bypass\s+-Force\s+-ErrorAction\s+SilentlyContinue\s*\}\s*catch\s*\{\s*\};\s*|\$env:PSExecutionPolicyPreference\s*=\s*'Bypass';\s*)/i,
@@ -79,7 +79,7 @@ const POWERSHELL_ENV_ASSIGNMENT =
 const POWERSHELL_TEST_PATH_BRANCH =
   /^if\s*\(\s*Test-Path\s+-LiteralPath\s+'((?:[^']|'')+)'\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*'((?:[^']|'')+)'(?:\s+'([A-Za-z0-9_.-]+)')?;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
 const POWERSHELL_HOME_BRANCH =
-  /^(?:\$homePath\s*=\s*\$env:HOME\s+-replace\s+'\^\/\(\[A-Za-z\]\)\/',\s*'\$1:\/';\s*\$scriptPath\s*=\s*Join-Path\s+\$homePath|\$scriptPath\s*=\s*Join-Path\s+\$env:USERPROFILE)\s+'\.orcavip\\orcavip-hooks\\([^'\\]+)';\s*if\s*\(\s*Test-Path\s+-LiteralPath\s+\$scriptPath\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*\$scriptPath;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
+  /^(?:\$homePath\s*=\s*\$env:HOME\s+-replace\s+'\^\/\(\[A-Za-z\]\)\/',\s*'\$1:\/';\s*\$scriptPath\s*=\s*Join-Path\s+\$homePath|\$scriptPath\s*=\s*Join-Path\s+\$env:USERPROFILE)\s+'\.orca\\agent-hooks\\([^'\\]+)';\s*if\s*\(\s*Test-Path\s+-LiteralPath\s+\$scriptPath\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*\$scriptPath;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
 
 export type PowerShellOwnershipDeps = {
   scriptNames: ReadonlySet<string>
@@ -151,7 +151,6 @@ export function isManagedPowerShellScript(
   if (reply === false) {
     return false
   }
-  const guarded = pane !== null || requireStrictRoot
   const rest = pane ? raw.slice(pane[0].length) : raw
   const lit = rest.match(POWERSHELL_TEST_PATH_BRANCH)
   if (lit) {
@@ -167,15 +166,15 @@ export function isManagedPowerShellScript(
     const sm = norm.match(STRICT_ORCA_SCRIPT_PATH)
     if (deps.nativeExeSuffix.test(norm)) {
       return (
-        guarded &&
+        (pane !== null || requireStrictRoot) &&
         arg === deps.agentName &&
         sm?.[1].toLowerCase() === WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME
       )
     }
-    // Only pane-guarded OrcaVIP commands pass an argument, so an unguarded one is user-written.
-    const ok = guarded
-      ? sm !== null && deps.scriptNames.has(sm[1])
-      : arg === undefined && deps.isManagedScriptPathValue(p1, deps.scriptNames)
+    const ok =
+      pane !== null || requireStrictRoot
+        ? sm !== null && deps.scriptNames.has(sm[1])
+        : deps.isManagedScriptPathValue(p1, deps.scriptNames)
     return (
       ok &&
       deps.isAllowedBatchArg(deps.agentName, arg) &&

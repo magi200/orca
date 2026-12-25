@@ -135,10 +135,15 @@ export function warmGitBashAvailabilityCache(): Promise<boolean> {
   return warmGitBashPathCache().then((path) => path !== null)
 }
 
-/** Search the disk now and update the cache; joins concurrent requests. */
-export function refreshGitBashPathAsync(): Promise<string | null> {
+/** Fresh async availability check for explicit IPC/RPC capability reads; joins concurrent requests. */
+export async function refreshGitBashAvailabilityAsync(
+  options: AsyncGitBashPathOptions = {}
+): Promise<boolean> {
+  if (!isDefaultAsyncProbeOptions(options)) {
+    return (await scanGitBashPathAsync(options)) !== null
+  }
   if (process.platform !== 'win32') {
-    return Promise.resolve(null)
+    return false
   }
   if (!gitBashFreshProbeInFlight) {
     gitBashCacheGeneration += 1
@@ -151,33 +156,7 @@ export function refreshGitBashPathAsync(): Promise<string | null> {
     })
     gitBashFreshProbeInFlight = inFlight
   }
-  return gitBashFreshProbeInFlight
-}
-
-/** Fresh async availability check for explicit IPC/RPC capability reads; joins concurrent requests. */
-export async function refreshGitBashAvailabilityAsync(
-  options: AsyncGitBashPathOptions = {}
-): Promise<boolean> {
-  const path = isDefaultAsyncProbeOptions(options)
-    ? await refreshGitBashPathAsync()
-    : await scanGitBashPathAsync(options)
-  return path !== null
-}
-
-export type SetupGitBashProbe = { shell: string; path: string | null }
-
-/** Call before a host picks a shell and quotes for it, so quoting, setup and spawn share one fresh answer. */
-export async function refreshGitBashForConfiguredShell(
-  shell: string | undefined
-): Promise<SetupGitBashProbe | undefined> {
-  if (process.platform === 'win32' && shell && isDefaultGitBashShellRequest(shell)) {
-    return { shell: shell.trim(), path: await refreshGitBashPathAsync() }
-  }
-  return undefined
-}
-
-function isDefaultGitBashShellRequest(shell: string | undefined): boolean {
-  return shell !== undefined && classifyWindowsGitBashShellRequest(shell).kind === 'default'
+  return (await gitBashFreshProbeInFlight) !== null
 }
 
 /** Warm the Git Bash cache up to `timeoutMs`; a slow probe continues in the background. */
@@ -231,21 +210,16 @@ export function setGitBashAvailabilityCacheForTests(
   clearGitForWindowsLauncherMemo()
 }
 
-/** resolveGitBashPath without blocking the event loop. A cached path is searched for again, since it may
- *  have been removed; a cached miss is kept, so the spawn matches a command already quoted for PowerShell. */
+/** resolveGitBashPath without blocking the event loop; default calls reuse the 30s single-flight cache. */
 export async function resolveGitBashPathAsync(
   options: AsyncGitBashPathOptions = {}
 ): Promise<string | null> {
-  if (!isDefaultAsyncProbeOptions(options)) {
-    return scanGitBashPathAsync(options)
-  }
-  if (cachedGitBash?.path === null && isCacheFresh(cachedGitBash.checkedAt)) {
-    return null
-  }
-  return refreshGitBashPathAsync()
+  return isDefaultAsyncProbeOptions(options)
+    ? warmGitBashPathCache()
+    : scanGitBashPathAsync(options)
 }
 
-/** isGitBashAvailable without blocking the event loop; caches like resolveGitBashPathAsync. */
+/** isGitBashAvailable without blocking the event loop; default calls reuse the 30s single-flight cache. */
 export async function isGitBashAvailableAsync(
   options: AsyncGitBashPathOptions = {}
 ): Promise<boolean> {

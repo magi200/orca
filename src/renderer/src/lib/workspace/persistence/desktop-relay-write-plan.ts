@@ -7,7 +7,7 @@ import {
 import type {
   WorkspaceSessionSetOptions,
   WorkspaceSessionSetResult
-} from '../../../../../shared/workspace-session/workspace-session-set'
+} from '../../../../../shared/workspace-session/desktop-relay-write'
 import type {
   WorkspaceSessionPatch,
   WorkspaceSessionState

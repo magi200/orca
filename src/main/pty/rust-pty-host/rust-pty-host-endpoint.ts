@@ -7,7 +7,6 @@ import { resolveDaemonUnixSocketPath } from '../../daemon/endpoint/publication/d
 import { isTransientConnectError } from './rust-pty-host-connect-errors'
 import { macTerminalHostIdentityArgs } from './mac-terminal-host-identity'
 import { isRecord } from './rust-pty-wire'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 const HOST_READY_TIMEOUT_MS = 8_000
 const HOST_CONNECT_TIMEOUT_MS = 5_000
@@ -227,7 +226,7 @@ export async function ensureDetachedRustPtyHostServer(
       }
       console.warn(
         '[rust-pty-host] Scoped detached host launch failed; retrying plain:',
-        errorMessage(error)
+        error instanceof Error ? error.message : String(error)
       )
     }
   }

@@ -1,4 +1,4 @@
-// An automatic call's compatibility probe is the first request to reach a host, so it carries
+// E9: an automatic call's compatibility probe is the first request to reach a host, so it carries
 // the call's background tag; its machine then never wakes an idle-stopped host for it. A person's
 // call probes untagged and is never handed an automatic probe's refusal.
 import { afterEach, expect, it, vi } from 'vitest'

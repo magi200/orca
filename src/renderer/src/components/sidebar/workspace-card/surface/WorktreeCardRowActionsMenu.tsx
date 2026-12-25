@@ -13,13 +13,11 @@ export function WorktreeCardRowActionsMenu({
   label,
   open,
   onOpenChange,
-  contentClassName = 'w-52',
   children
 }: {
   label: string
   open?: boolean
   onOpenChange: (open: boolean) => void
-  contentClassName?: string
   children: ReactNode
 }): React.JSX.Element {
   const [internalOpen, setInternalOpen] = useState(false)
@@ -59,7 +57,7 @@ export function WorktreeCardRowActionsMenu({
       )}
       <DropdownMenuContent
         align="end"
-        className={contentClassName}
+        className="w-52"
         onClick={(event) => event.stopPropagation()}
       >
         {children}

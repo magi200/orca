@@ -53,18 +53,10 @@ export function resolveAgentPromptEffectTimeoutMs(agent: TerminalAgent | null | 
     : AGENT_PROMPT_EFFECT_TIMEOUT_MS
 }
 
-export type TerminalSendSettlementAgent = 'antigravity' | 'claude' | 'codex' | 'dsh' | 'kimi'
-
 export function isTerminalSendSettlementAgent(
-  agent: TerminalAgent | null | undefined,
-  reportsTurnStart: boolean
-): agent is TerminalSendSettlementAgent {
-  // Not every Kimi reports its turns; from a silent one, a delivered brief would read as unobserved.
-  if (agent === 'kimi') {
-    return reportsTurnStart
-  }
-  // dsh's turn start arrives as its UserPromptSubmit hook or its terminal status; a brief it never takes stays unobserved.
-  return agent === 'antigravity' || agent === 'claude' || agent === 'codex' || agent === 'dsh'
+  agent: TerminalAgent | null | undefined
+): agent is 'antigravity' | 'claude' | 'codex' {
+  return agent === 'antigravity' || agent === 'claude' || agent === 'codex'
 }
 
 export function buildAcceptedAgentPromptDelivery(args: {
@@ -75,17 +67,13 @@ export function buildAcceptedAgentPromptDelivery(args: {
   generation: number
   baseline: AgentPromptActivity
   submit: RuntimeTerminalPromptSubmit
-  /** Whether the program now in the pane has reported a status of its own. */
-  reportsStatus: boolean
 }): {
-  settlementAgent: TerminalSendSettlementAgent | null
+  settlementAgent: 'antigravity' | 'claude' | 'codex' | null
   inputAccepted: RuntimeTerminalPromptDelivery
 } {
-  // A busy Kimi queues the brief and stays 'working', so it never reports that turn's start.
-  const reportsTurnStart = args.reportsStatus && args.baseline.status !== 'working'
-  const settlementAgent = isTerminalSendSettlementAgent(args.foregroundAgent, reportsTurnStart)
+  const settlementAgent = isTerminalSendSettlementAgent(args.foregroundAgent)
     ? args.foregroundAgent
-    : isTerminalSendSettlementAgent(args.launchAgent, reportsTurnStart)
+    : isTerminalSendSettlementAgent(args.launchAgent)
       ? args.launchAgent
       : null
   return {
@@ -171,28 +159,6 @@ export async function verifyAgentPromptSubmission(
     return
   }
   throw new Error(AGENT_PROMPT_STALLED_ERROR)
-}
-
-/** True once a turn started, or a permission prompt or new process makes another Enter unsafe. */
-export async function agentPromptSettledWithin(
-  held: Pick<AgentPromptVerificationOptions, 'baseline' | 'readActivity'>,
-  timeoutMs: number,
-  signal: AbortSignal | undefined,
-  pollMs?: number
-): Promise<boolean> {
-  try {
-    await verifyAgentPromptSubmission({
-      baseline: held.baseline,
-      readActivity: held.readActivity,
-      allowOutputEvidence: false,
-      timeoutMs,
-      pollMs,
-      signal
-    })
-    return true
-  } catch (error) {
-    return !isAgentPromptStalledError(error)
-  }
 }
 
 function agentPromptEffectAccepted(
