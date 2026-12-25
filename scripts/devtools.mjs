@@ -5,7 +5,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 export async function evaluate(port, expression) {
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(10_000) })).json()
   let last = new Error('no page yet')
   // Orca can have more than one window; only its main one answers.
   for (const target of targets.filter(({ type, url }) => type === 'page' && !url.startsWith('devtools:'))) {

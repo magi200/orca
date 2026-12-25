@@ -63,11 +63,12 @@ if (part === 'install') {
         await picture(`4-${text.slice(0, 20).replace(/\W+/g, '-')}`)
       }
       failures = 0
-    } catch {
+    } catch (error) {
+      if (failures === 0) console.log(`${new Date().toISOString()} no answer: ${error.cause?.code ?? error.message}`)
       failures += 1
     }
     await new Promise((resolve) => setTimeout(resolve, 300))
   }
   if (Date.now() >= deadline) throw new Error('OrcaVIP never closed to install')
-  console.log('OK   OrcaVIP closed by itself to install')
+  console.log('OrcaVIP no longer answers')
 }

@@ -35,6 +35,7 @@ foreach ($next in $Published) {
   $old = @(Get-AppProcesses $OrcaVip).Id
   $asked = Get-Date
   Invoke-Clicks 'install' $next
+  Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'orca' } | ForEach-Object { Write-Host "     $($_.CreationDate.ToString('HH:mm:ss')) $($_.ProcessId) $($_.Name)" }
   $deadline = (Get-Date).AddMinutes(6)
   do {
     Start-Sleep -Seconds 1
@@ -42,6 +43,7 @@ foreach ($next in $Published) {
   } until ($new -or (Get-Date) -gt $deadline)
   Check ([bool]$new) "OrcaVIP opened its window again by itself, $([int]((Get-Date) - $asked).TotalSeconds) s after the click"
   Start-Sleep -Seconds 20
+  Check (-not (Get-Process -Id $old -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'OrcaVIP' -and $_.StartTime -lt $asked })) 'Nothing of the old OrcaVIP is left running'
   Assert-App $OrcaVip $next
 }
 
