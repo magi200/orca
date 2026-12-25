@@ -29042,7 +29042,10 @@
       "taskBatchDescription": "Removes these workspaces from Orca and deletes their Git worktrees, including ignored files. Original repositories and linked folders are kept.",
       "taskDescription": "Deletes all worktrees in this workspace from disk, including ignored files. Original repositories and linked folders are kept.",
       "taskChanges": "Commit or stash changes in each repository before deleting.",
-      "taskUnavailable": "Orca couldn’t check every repository. Restore missing checkouts to their original paths and try again."
+      "taskUnavailable": "Orca couldn’t check every repository. Restore missing checkouts to their original paths and try again.",
+      "otherApp": "Orca did not make this workspace. {{official}} may still be using it.",
+      "otherAppBatch_one": "Orca did not make {{count}} of these workspaces. {{official}} may still be using it.",
+      "otherAppBatch_other": "Orca did not make {{count}} of these workspaces. {{official}} may still be using them."
     }
   },
   "projectBoard": {
