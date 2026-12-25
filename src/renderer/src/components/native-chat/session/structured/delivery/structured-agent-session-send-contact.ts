@@ -1,7 +1,9 @@
 import { delayUnlessAborted } from '../../../../../../../shared/concurrency/abort-aware-delay'
-import { isDirectUserPairedRuntimeEnvironment } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import {
+  isDirectUserPairedRuntimeEnvironment,
+  type PublicKnownRuntimeEnvironment
+} from '../../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import { useAppStore } from '@/store'
 
 const RECHECK_DELAYS_MS = [1_000, 2_000, 4_000, 8_000]
 
@@ -12,12 +14,19 @@ const UNREACHED_CODES: ReadonlySet<string> = new Set([
   'runtime_unavailable'
 ])
 
+// Why an accessor, not an import of the store: sends load from inside store slices.
+let readKnownEnvironments: () => readonly PublicKnownRuntimeEnvironment[] = () => []
+
+export function registerSendContactEnvironments(
+  read: () => readonly PublicKnownRuntimeEnvironment[]
+): void {
+  readKnownEnvironments = read
+}
+
 /** Main repeats its last failure for up to a minute unless forced to dial. Managed, Connect and
  *  Relay hosts own their recovery, so a forced check there would bypass their backoff. */
 async function dialDirectHost(environmentId: string): Promise<void> {
-  const environment = useAppStore
-    .getState()
-    .runtimeEnvironments.find((entry) => entry.id === environmentId)
+  const environment = readKnownEnvironments().find((entry) => entry.id === environmentId)
   if (environment && isDirectUserPairedRuntimeEnvironment(environment)) {
     await window.api.runtimeEnvironments
       .getStatus({ selector: environmentId, force: true })

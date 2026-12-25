@@ -43,7 +43,7 @@ export function botSlackErrorMessage(
       if (slackOrcaLimit(reason)) {
         return translate(
           'bots.slack.errors.orcaLimit',
-          'OrcaVIP can’t add more bots to this Slack workspace right now. You can still connect only this one.'
+          'Orca can’t add more bots to this Slack workspace right now. You can still connect only this one.'
         )
       }
       return reason
@@ -56,7 +56,7 @@ export function botSlackErrorMessage(
     case 'unknown_bot':
       return translate(
         'bots.slack.errors.unknownBot',
-        'OrcaVIP Cloud has not seen this bot yet. Try again in a minute.'
+        'Orca Cloud has not seen this bot yet. Try again in a minute.'
       )
     case 'wrong_workspace':
       return translate(
@@ -71,11 +71,11 @@ export function botSlackErrorMessage(
     case 'not_installed':
       return translate('bots.slack.errors.notInstalled', 'Add this bot to Slack first.')
     case 'signed_out':
-      return translate('bots.slack.errors.signedOut', 'Sign in to OrcaVIP Cloud to connect Slack.')
+      return translate('bots.slack.errors.signedOut', 'Sign in to Orca Cloud to connect Slack.')
     case 'cloud_unreachable':
       return translate(
         'bots.slack.errors.unreachable',
-        'OrcaVIP Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     default: {
       if (reason) {

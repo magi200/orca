@@ -1,4 +1,4 @@
-// What one of OrcaVIP's own sign-ins keeps, sealed whole in the bot's credential file.
+// What one of Orca's own sign-ins keeps, sealed whole in the bot's credential file.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
@@ -12,8 +12,8 @@ export const BotToolOAuthRecordSchema = lazyZodSchema(() =>
     resourceMetadataUrl: z.string().optional(),
     scope: z.string().optional(),
     /**
-     * The registration OrcaVIP got from the authorization server, for `redirectUri` only; or just
-     * OrcaVIP's client ID metadata document URL as `client_id`, for any loopback port.
+     * The registration Orca got from the authorization server, for `redirectUri` only; or just
+     * Orca's client ID metadata document URL as `client_id`, for any loopback port.
      */
     client: z
       .looseObject({

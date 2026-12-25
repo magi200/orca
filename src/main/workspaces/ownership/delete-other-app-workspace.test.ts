@@ -20,6 +20,7 @@ import { WORKTREE_ARCHIVE_METHODS } from '../../runtime/rpc/methods/workspaces/w
 import { WORKTREE_METHODS } from '../../runtime/rpc/methods/workspaces/worktree'
 import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { loadWorktreeRemovalRecords } from '../removal/worktree-background-removal'
+import { closeWorktreeRemovalRecords } from '../removal/worktree-removal-table'
 
 installRealWorkerThreadChildProcesses()
 vi.mock('../../../shared/orca-profiles/official-orca', async (original) => ({
@@ -27,6 +28,8 @@ vi.mock('../../../shared/orca-profiles/official-orca', async (original) => ({
   isSeparateFromOfficialOrca: () => true
 }))
 
+// After any checkout of a test run, so the record is not older than its checkout.
+const MADE_LATER = Date.UTC(2200, 0, 1)
 const PHONE = { clientKind: 'mobile', pairedDeviceId: 'phone' } as const
 const CLI_ON_A_PAIRING = {
   clientKind: 'runtime',
@@ -93,8 +96,9 @@ beforeEach(async () => {
   })
   rpc = new RpcDispatcher({ runtime, methods: [...WORKTREE_METHODS, ...WORKTREE_ARCHIVE_METHODS] })
 })
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks()
+  await closeWorktreeRemovalRecords()
   rmSync(root, { recursive: true, force: true })
 })
 
@@ -147,7 +151,7 @@ it.each<[string, Transport]>([
 })
 
 it('still lets a command delete a workspace of its own', async () => {
-  metas[id] = mergeWorktreeMetaForWrite(undefined, { orcaCreatedAt: Date.now() + 1_000 })
+  metas[id] = mergeWorktreeMetaForWrite(undefined, { orcaCreatedAt: MADE_LATER })
   expect(await ask({ caller: LOCAL_CLI_RPC_CALLER }, FORCE)).toBe('done')
   expect(existsSync(path)).toBe(false)
 })

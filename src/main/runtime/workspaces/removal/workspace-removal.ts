@@ -119,17 +119,11 @@ export abstract class OrcaRuntimeWithRemoveManagedWorktree extends RuntimeWorksp
           )
         }
         await cleanup?.drained
+        await mods.assertMayDeleteRemovalTarget(store, removalTarget, repo, {
+          hostId: targetHostId,
+          confirmedOtherApp: options.confirmedOtherApp
+        })
         mods.assertRuntimeWorktreeRemovalRepoUnchanged(store, removalTarget)
-        await mods
-          .assertMayDeleteRemovalTarget(store, removalTarget, repo, {
-            hostId: targetHostId,
-            confirmedOtherApp: options.confirmedOtherApp
-          })
-          .catch((error: unknown) => {
-            // The refusal may have found out that the workspace is not this app's; lists show that next.
-            this.notifyWorktreesChanged(removalTarget.repoId)
-            throw error
-          })
         this.assertNoLiveChildWorker(removalTarget.id, cleanupHostId)
         const purgeRemovedWorktree = (): Promise<void> =>
           this.purgeRemovedWorktree(store, removalTarget.id, removalTarget.repoId, cleanupHostId)

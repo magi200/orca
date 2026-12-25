@@ -94,6 +94,7 @@ import {
 } from '@/diagnostics/memory/renderer-memory-profile'
 import { estimateStateCollectionKB } from '@/diagnostics/memory/state-collection-byte-estimate'
 import { registerWindowsPathAccessEnvironments } from '@/lib/files/os-open/windows-path-access'
+import { registerSendContactEnvironments } from '@/components/native-chat/session/structured/delivery/structured-agent-session-send-contact'
 import { STORE_OBSERVER_INSTALLERS } from './store-observer-installers'
 
 // Dev-only churn probe cannot be armed in shipped builds; avoid its per-write wrapper. Cascade probe stays enabled for field crash telemetry.
@@ -215,6 +216,7 @@ registerAppHttpLinkStateAccessor(() => useAppStore.getState())
 registerServerPortForwardStateAccessor(() => useAppStore.getState())
 attachEditorBufferIdentityEvents(() => useAppStore.getState())
 registerWindowsPathAccessEnvironments(() => useAppStore.getState().runtimeEnvironments)
+registerSendContactEnvironments(() => useAppStore.getState().runtimeEnvironments)
 registerWorkspaceHttpLinkBrowserOpener(async (request) => {
   const { openWorkspaceBrowserTab, openWorkspaceBrowserTabForLink } =
     await import('@/lib/browser/workspace/workspace-browser-tab-open')

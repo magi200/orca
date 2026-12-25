@@ -17,7 +17,7 @@ const offer = {
   deviceId: 'device-1',
   pairingUrl: encodePairingOffer({
     v: 2,
-    endpoint: 'ws://127.0.0.1:6868',
+    endpoint: 'ws://127.0.0.1:6768',
     publicKeyB64: Buffer.alloc(32, 1).toString('base64'),
     deviceToken: 'token',
     pairedDeviceId: 'device-1',

@@ -27,7 +27,7 @@ describe('resolveBranchSwitchTarget against real Git', () => {
     const base = git(
       originPath,
       '-c',
-      'user.name=OrcaVIP Test',
+      'user.name=Orca Test',
       '-c',
       'user.email=orca@example.test',
       '-c',
