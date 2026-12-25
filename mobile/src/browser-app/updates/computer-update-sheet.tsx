@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { Text, View } from 'react-native'
 import { CircleAlert, CircleCheck } from 'lucide-react-native'
 import { mobileTuiAgentLabel } from '../../agents/mobile-tui-agents'
@@ -10,6 +10,7 @@ import { SheetPrimaryButton } from '../../components/sheets/SheetPrimaryButton'
 import { readHostOrcaRestartImpact } from '../../host-screen/identity/updates/host-orca-restart-impact'
 import { useHostOrcaUpdate } from '../../host-screen/identity/updates/use-host-orca-update'
 import { useRpcClientContext } from '../../transport/connection/client-context'
+import { browserHostIdOf } from '../../mobile-web-shell/browser-shell/browser-shell-pairing'
 import { spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useWebAppCopy, type WebAppCopy, type WebAppCopyKey } from '../web-app-copy'
@@ -19,6 +20,9 @@ import type { AcceptedImpact } from './computer-update-plan'
 import { stageLine, useComputerUpdateState } from './computer-updates-section'
 
 const ROWS_SHOWN = 5
+// Long enough to read "Updated to", then for the sheet to be gone.
+const UPDATED_CLOSE_MS = 1_500
+const SHEET_GONE_MS = 600
 
 const FAILURE_COPY: Record<UpdateFailure, WebAppCopyKey> = {
   'by-hand': 'failByHand',
@@ -31,6 +35,9 @@ const FAILURE_COPY: Record<UpdateFailure, WebAppCopyKey> = {
   'not-back': 'failNotBack',
   stopped: 'failStopped'
 }
+
+const reloadOnceSheetIsGone = (hostId: string) =>
+  setTimeout(() => computerUpdateEnded(hostId), SHEET_GONE_MS)
 
 /** Says what an update will stop and asks once, then follows it to the end. */
 export function ComputerUpdateSheet({
@@ -74,6 +81,19 @@ export function ComputerUpdateSheet({
       settleComputerUpdate(hostId)
     }
   }
+  // The page it serves is newer now too, and an open sheet keeps the old one from being replaced.
+  const reloads = visible && run?.at === 'done' && hostId === browserHostIdOf(null)
+  const closeForReload = useEffectEvent(close)
+  useEffect(() => {
+    if (!reloads) {
+      return
+    }
+    const timer = setTimeout(() => {
+      closeForReload()
+      reloadOnceSheetIsGone(hostId)
+    }, UPDATED_CLOSE_MS)
+    return () => clearTimeout(timer)
+  }, [reloads, hostId])
   const start = () => {
     if (impact) {
       setRetrying(false)
