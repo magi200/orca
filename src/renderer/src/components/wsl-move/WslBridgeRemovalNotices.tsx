@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { wslSetVersion2Command } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { isWslHostsSettingOn } from '../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 import { useWslHostsAcceptNewWork } from '../../runtime/hosts/wsl/use-wsl-hosts-enabled'
@@ -16,7 +15,8 @@ import {
   withWslBridgeRemovalDismissal,
   wslBridgeRemovalNotices,
   type WslBridgeDistroRegistry,
-  type WslBridgeRemovalNotice
+  type WslBridgeRemovalNotice,
+  type WslBridgeRemovalNoticeInput
 } from './wsl-bridge-removal-notice-eligibility'
 import { useWslMoveOrchestratorStatus } from './wsl-move-orchestrator-status'
 import { useHoldWslSidebarAsk } from './wsl-sidebar-ask-order'
@@ -44,7 +44,7 @@ export function WslBridgeRemovalNoticeCard({
     cohort === 'wsl1'
       ? t(
           'wslMove.removalNotice.wsl1',
-          '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, then move the projects to its host, or remove them from OrcaVIP.',
+          '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.',
           { distro, command: wslSetVersion2Command(distro) }
         )
       : cohort === 'switch-off'
@@ -55,7 +55,7 @@ export function WslBridgeRemovalNoticeCard({
           )
         : t(
             'wslMove.removalNotice.declined',
-            'Move them to the {{distro}} host to keep using them in OrcaVIP.',
+            'Move them to the {{distro}} host to keep using them in Orca.',
             { distro }
           )
   const act = (): void => {
@@ -150,17 +150,12 @@ export function WslBridgeRemovalNoticeCard({
 
 /** Distros whose bridge projects the removal would strand, by `wslBridgeRemovalNotices`. */
 export function useWslBridgeRemovalNotices(
+  distroProjects: WslBridgeRemovalNoticeInput['distroProjects'],
   registry: WslBridgeDistroRegistry
 ): WslBridgeRemovalNotice[] {
-  const repos = useAppStoreKey('repos')
-  const folders = useAppStore(selectFolderWorkspaces)
   const settingOn = useAppStoreKey('settings', (settings) => isWslHostsSettingOn(settings))
   const acceptsNewWork = useWslHostsAcceptNewWork()
   const bridgeOffline = useAppStoreKey('wslBridgeOffline')
-  const legacyIds = useAppStoreKey(
-    'settings',
-    (settings) => settings?.wslDriveLegacyGitRepoIds ?? EMPTY
-  )
   const dismissed = useAppStoreKey(
     'settings',
     (settings) => settings?.wslBridgeRemovalNoticesDismissed ?? EMPTY
@@ -170,9 +165,7 @@ export function useWslBridgeRemovalNotices(
   return useMemo(
     () =>
       wslBridgeRemovalNotices({
-        repos,
-        folders: folders ?? [],
-        settings: { wslDriveLegacyGitRepoIds: legacyIds },
+        distroProjects,
         settingOn,
         bridgeOffline,
         acceptsNewWork,
@@ -182,9 +175,7 @@ export function useWslBridgeRemovalNotices(
         dismissed
       }),
     [
-      repos,
-      folders,
-      legacyIds,
+      distroProjects,
       settingOn,
       bridgeOffline,
       acceptsNewWork,

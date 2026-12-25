@@ -57,7 +57,7 @@ export type TerminalCreateOptions = {
   /** Override Settings arguments for this agent (null means none); plan input is not a caller-supplied command and does not take launch ownership. */
   agentArgs?: string | null
   extraAgentArgs?: string
-  /** Main-internal: OrcaVIP, not a user, types into this `startupAgent` once it starts. */
+  /** Main-internal: Orca, not a user, types into this `startupAgent` once it starts. */
   suppressStartupUpdatePrompt?: boolean
   /** Host-only runtime fact used to quote this launch; spawn must take its shell from that same fact, never client input. */
   launchRuntime?: AgentLaunchRuntime
@@ -93,7 +93,7 @@ export type TerminalCreateOptions = {
   agentLaunchViewer?: () => AgentLaunchTabViewerRule
   tabId?: string
   leafId?: string
-  /** Layout-owner build: a pane this create writes stays when its start fails, showing why. */
+  /** A pane this create writes stays when its start fails, showing why. */
   keepPaneOnStartFailure?: true
   /** With `keepPaneOnStartFailure`: a start already known to fail; only its pane is written. */
   startFailure?: Error

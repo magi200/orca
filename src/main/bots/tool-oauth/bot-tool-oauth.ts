@@ -1,4 +1,4 @@
-// OrcaVIP as the OAuth client of a bot's app: one sign-in per bot and tool, kept on the host, refreshed
+// Orca as the OAuth client of a bot's app: one sign-in per bot and tool, kept on the host, refreshed
 // and revoked here, so the bot's agent (Claude or Codex) never holds a token. OAuth 2.1 with PKCE
 // (RFC 7636), a client ID metadata document or dynamic registration (RFC 7591), resource indicators
 // (RFC 8707), issuer checks (RFC 9207) and revocation (RFC 7009), following the MCP authorization
@@ -7,6 +7,7 @@ import type { BotToolSignInFailure } from '../../../shared/bot-tool-sign-in'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { AuthorizationServerMetadata } from '@modelcontextprotocol/sdk/shared/auth.js'
+import { canSeal } from '../bot-tool-credential-envelope'
 import { botToolCredentialsTransaction, type BotToolOAuthRecord } from '../bot-tool-credentials'
 import type { BotToolDiscoveryOptions } from './bot-tool-oauth-discovery'
 import { secureOAuthFetch, type OAuthFetch } from './secure-oauth-fetch'
@@ -25,10 +26,17 @@ export class BotToolSignInError extends Error {
   }
 }
 
-/** Test seams; production uses OrcaVIP's HTTP client, the system resolver and the clock. */
+/** Before any request: tokens can't be saved without a keyring, so the app's grant would be orphaned. */
+export function requireSignInKeyring(): void {
+  if (!canSeal()) {
+    throw new BotToolSignInError('no-keyring')
+  }
+}
+
+/** Test seams; production uses Orca's HTTP client, the system resolver and the clock. */
 export type BotToolOAuthDeps = {
   fetch?: OAuthFetch
-  /** Reads OrcaVIP's own client ID metadata document. */
+  /** Reads Orca's own client ID metadata document. */
   documentFetch?: OAuthFetch
   lookup?: AddressLookup
   now?: () => number
@@ -41,7 +49,7 @@ export const documentFetch = (): OAuthFetch | undefined => deps.documentFetch ??
 export const now = (): number => (deps.now ?? Date.now)()
 
 /**
- * OrcaVIP's client ID metadata document (`docs/site/public/docs/oauth/client-metadata.json`), and so
+ * Orca's client ID metadata document (`docs/site/public/docs/oauth/client-metadata.json`), and so
  * its `client_id` at servers that fetch clients by URL. Never move it: stored sign-ins name it.
  */
 export const ORCA_CLIENT_METADATA_URL = 'https://orca.dev/docs/oauth/client-metadata.json'
@@ -84,7 +92,7 @@ export const extra = (metadata: AuthorizationServerMetadata) => MetadataExtras.p
 export const sameIssuer = (left: string, right: string): boolean => left === right
 
 /**
- * Whether two sign-ins hold one client: the same client id at the same issuer. OrcaVIP's client ID
+ * Whether two sign-ins hold one client: the same client id at the same issuer. Orca's client ID
  * metadata document is one client id at every server.
  */
 export const sameClient = (

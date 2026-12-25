@@ -86,7 +86,7 @@ it('reports the registered spelling when the repo folder name is NFD', async () 
   const repoPath = join(scratchDir, 'アプリ'.normalize('NFD'), 'repo')
   await mkdir(repoPath, { recursive: true })
   await initSeededRepo(repoPath)
-  const requestedPath = join(repoPath, '.orcavip', 'worktrees', 'my-task')
+  const requestedPath = join(repoPath, '.orca', 'worktrees', 'my-task')
   await git(
     ['-c', 'core.precomposeunicode=true', 'worktree', 'add', '-q', '-b', 'my-task', requestedPath],
     repoPath

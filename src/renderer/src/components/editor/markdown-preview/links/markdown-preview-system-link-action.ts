@@ -6,11 +6,11 @@ import {
 } from '@/lib/files/os-open/local-path-open-guard'
 import { getLinkSourceLocalOpenOwner } from '@/lib/links/ownership/link-source-local-open-owner'
 import { useAppStore } from '@/store/index'
-import { openMarkdownExternalUrl } from '../../markdown/link-routing/markdown-external-url-open'
+import { openMarkdownExternalUrl } from '@/lib/editor/markdown/markdown-external-url-open'
 import {
   absolutePathToFileUri,
   resolveMarkdownLinkTarget
-} from '../../markdown/link-routing/markdown-internal-links'
+} from '@/lib/editor/markdown/markdown-internal-links'
 import { openMarkdownFileLinkWithSystemDefault } from '../../markdown/link-routing/markdown-file-link-system-open'
 import { openRemoteMarkdownFileWithSystemDefault } from '../../markdown/link-routing/markdown-remote-file-system-open'
 import { beginLinkOpenRequest } from '@/lib/links/link-open-request'
@@ -113,7 +113,7 @@ export function handleMarkdownPreviewSystemLinkClick({
   return true
 }
 
-/** Opens the link in an OrcaVIP editor tab when main declines to launch it; null without a workspace. */
+/** Opens the link in an Orca editor tab when main declines to launch it; null without a workspace. */
 export function markdownPreviewLinkEditorOpener(
   href: string,
   filePath: string,

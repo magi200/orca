@@ -44,6 +44,7 @@ import {
   ORCAD_SUPERVISOR_IPC_VERSION
 } from '../../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import { ORCA_SERVE_SUPERVISED_ENV } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** A first run may download and verify the pinned Node; bound it well past that. */
 const SELECTION_TIMEOUT_MS = 10 * 60_000
@@ -106,7 +107,7 @@ export async function resolveLocalServeRuntime(
   } catch (error) {
     return {
       kind: 'electron',
-      reason: `the app could not check orcad: ${error instanceof Error ? error.message : String(error)}`
+      reason: `the app could not check orcad: ${errorMessage(error)}`
     }
   }
 }
@@ -131,9 +132,9 @@ export function orcadServeProcessSpec(
   const env: NodeJS.ProcessEnv = {
     ...baseEnv,
     // The desktop's profile: its instance lock makes the two refuse each other.
-    ORCAVIP_USER_DATA: userDataPath,
+    ORCA_USER_DATA: userDataPath,
     ORCA_VERSION: selection.version,
-    // Always set: a value inherited from an OrcaVIP terminal would name another install's copy.
+    // Always set: a value inherited from an Orca terminal would name another install's copy.
     [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
     [ORCA_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.

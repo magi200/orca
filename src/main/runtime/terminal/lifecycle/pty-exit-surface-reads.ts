@@ -12,7 +12,6 @@ import {
   isReplacedIntentionalStop,
   type TerminalIntentionalStopKind
 } from '../stop/terminal-intentional-stops'
-import { worktreeIdsEqual } from '../../../../shared/worktree/id'
 import type { RuntimeTerminalResolvePane } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 
 export abstract class RuntimePtyExitSurfaceReads extends OrcaRuntimeWithOnClientDisconnected {
@@ -44,7 +43,7 @@ export abstract class RuntimePtyExitSurfaceReads extends OrcaRuntimeWithOnClient
     }
   }
 
-  /** OrcaVIP's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
+  /** Orca's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
   protected stoppedUnasked(
     stops: readonly TerminalIntentionalStopKind[],
     pty: RuntimePtyWorktreeRecord | undefined
@@ -52,11 +51,11 @@ export abstract class RuntimePtyExitSurfaceReads extends OrcaRuntimeWithOnClient
     return (
       isReplacedIntentionalStop(stops) ||
       (pty !== undefined &&
-        [...this.missingWorktreeStops].some((id) => worktreeIdsEqual(id, pty.worktreeId)))
+        this.intentionalPtyStops.stoppedForMissingWorktree(pty.ptyId, pty.incarnationId))
     )
   }
 
-  /** Why a worker's process ended, for its Dispatch: a stop OrcaVIP made unasked reads as what the host
+  /** Why a worker's process ended, for its Dispatch: a stop Orca made unasked reads as what the host
    *  saw, or as the end its exit code proves. */
   protected workerExitCause(
     pty: RuntimePtyWorktreeRecord | undefined,

@@ -31,6 +31,7 @@ import { pluginInstallTrustError } from './plugin-install-trust'
 import { pluginCatalogTakeoverError } from './plugin-catalog-install-guard'
 import { readPluginLockfile } from './plugin-install-lockfile-store'
 import { copyPath } from '../../../shared/copy-path'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export type PluginInstallResult =
   | {
@@ -63,7 +64,7 @@ async function readInstallManifest(
   } catch (error) {
     return {
       ok: false,
-      error: `unreadable ${PLUGIN_MANIFEST_FILENAME}: ${error instanceof Error ? error.message : String(error)}`
+      error: `unreadable ${PLUGIN_MANIFEST_FILENAME}: ${errorMessage(error)}`
     }
   }
   const parsed = parseHostPluginManifest(raw)
@@ -74,7 +75,7 @@ async function readInstallManifest(
   if (!satisfiesOrcaEngineRange(hostVersion, parsed.manifest.engines.orca)) {
     return {
       ok: false,
-      error: `plugin requires OrcaVIP ${parsed.manifest.engines.orca} (this is ${hostVersion})`
+      error: `plugin requires Orca ${parsed.manifest.engines.orca} (this is ${hostVersion})`
     }
   }
   return { ok: true, manifest: parsed.manifest }
@@ -194,7 +195,7 @@ export async function installStagedPluginTree(input: {
   }
   const blockedReason = input.blockedPluginReason?.(sourceInspection.pluginKey)
   if (blockedReason) {
-    return { ok: false, error: `plugin is blocked by OrcaVIP's safety list: ${blockedReason}` }
+    return { ok: false, error: `plugin is blocked by Orca's safety list: ${blockedReason}` }
   }
   const manifestError = input.manifestError?.(sourceInspection.manifest)
   if (manifestError) {
@@ -251,7 +252,7 @@ export async function installStagedPluginTree(input: {
       }
       await renameWithWindowsRetry(stagedVersionDir, versionDir)
     } catch (error) {
-      return { ok: false, error: error instanceof Error ? error.message : String(error) }
+      return { ok: false, error: errorMessage(error) }
     } finally {
       await rm(stagedVersionDir, { recursive: true, force: true })
     }
@@ -301,7 +302,7 @@ export async function installStagedPluginTree(input: {
     await input.beforePublish?.()
     await publishPluginInstall({ pluginsDir: input.pluginsDir, pluginDir, entry })
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    return { ok: false, error: errorMessage(error) }
   }
   return {
     ok: true,

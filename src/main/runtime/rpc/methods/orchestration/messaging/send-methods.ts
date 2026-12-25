@@ -31,7 +31,7 @@ import {
 } from './send-dispatch-target'
 import { assertLifecycleCallerIsNotAnotherParty } from './lifecycle-caller-fence'
 import { resolveWorkerReporterIdentity } from '../../../../orchestration/workers/reports/reminted-worker-reporter'
-import { assertFollowUpForItem, dropWorkingWorkerSameItem, splitForItem } from './worker-follow-up'
+import { assertFollowUpForItem, splitForItem, workingWorkerIsOnItem } from './worker-follow-up'
 import { finishedWorkerSend, refuseFinishedRemoteWorker } from './finished-worker-mail'
 import { admitPointToPointDelivery, finishPointToPointReceipt } from './send-delivery-admission'
 import { relayedDeliveryUnknownWarning } from './send-delivery-hold'
@@ -164,7 +164,7 @@ export const ORCHESTRATION_SEND_METHODS = [
         if (!recipient.ok) {
           throw sendRecipientRefusal(db, to, recipient)
         }
-        // A paired OrcaVIP's former worker may since have taken up local work; it is no longer its to reach.
+        // A paired Orca's former worker may since have taken up local work; it is no longer its to reach.
         if (
           orchestrationCaller?.kind === 'peer' &&
           recipient.runId !== orchestrationCaller.peerRun.run_id
@@ -208,10 +208,9 @@ export const ORCHESTRATION_SEND_METHODS = [
             forItem,
             planFollowUp: params.delivery === 'immediate' ? () => undefined : planFollowUp
           }
-          if (targetArgs.forItem !== undefined) {
-            targetArgs.forItem = await dropWorkingWorkerSameItem(targetArgs)
-          }
-          const target = resolveLocalDispatchSendTarget(targetArgs)
+          const alreadyOnItem =
+            forItem !== undefined && (await workingWorkerIsOnItem({ ...targetArgs, forItem }))
+          const target = resolveLocalDispatchSendTarget({ ...targetArgs, alreadyOnItem })
           const resolved = target instanceof Promise ? await target : target
           if (resolved.kind === 'started') {
             return withUnavailableSendInterrupt(resolved.receipt, params.interrupt)

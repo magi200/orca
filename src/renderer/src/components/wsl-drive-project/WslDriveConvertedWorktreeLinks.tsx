@@ -17,7 +17,7 @@ async function checkConvertedWorktreeLinks(projectId: string): Promise<WslDriveP
 }
 
 /**
- * A project already on Git for Windows can still hold worktrees WSL Git linked (one D1c left, or
+ * A project already on Git for Windows can still hold worktrees WSL Git linked (one the conversion left, or
  * one made later in a WSL terminal), which Git for Windows can't follow. Checked once per opening
  * and after a Repair; key it by project. Windows Git and drive files only, never a distro share.
  */
@@ -63,7 +63,7 @@ export function WslDriveConvertedWorktreeLinks({
       setBlockers(await checkConvertedWorktreeLinks(projectId))
     } catch {
       // The old list stays: an empty one would read as nothing left to repair.
-      toast.error(t('wslDriveProject.checkFailed', 'OrcaVIP could not check this project.'))
+      toast.error(t('wslDriveProject.checkFailed', 'Orca could not check this project.'))
     }
   }
   return <WslDriveProjectBlockers blockers={blockers} onRepair={repairWorktrees} afterConversion />

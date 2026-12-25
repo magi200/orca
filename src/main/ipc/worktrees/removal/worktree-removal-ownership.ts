@@ -1,5 +1,5 @@
 import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
-import { getLocalPtyProvider } from '../../pty/provider/registry'
+import { getLocalPtyProvider } from '../../../providers/pty/registry'
 import { clearProviderPtyState } from '../../pty/provider/state-cleanup'
 import { killAllProcessesForWorktree } from '../../../runtime/workspaces/removal/lazy-worktree-teardown'
 import type { Store } from '../../../persistence/loading-store/store'
@@ -114,7 +114,7 @@ export function removeWorktreeMetadataAndTransientState(
   return pretrustDrop ?? Promise.resolve()
 }
 
-/** The purge for removals that deleted the checkout; also drops the workspace trust OrcaVIP wrote for it. */
+/** The purge for removals that deleted the checkout; also drops the workspace trust Orca wrote for it. */
 export function removeDeletedCheckoutMetadataAndTransientState(
   context: Parameters<typeof removeWorktreeMetadataAndTransientState>[0],
   worktreeId: string,

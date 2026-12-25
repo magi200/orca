@@ -2,11 +2,12 @@ import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import type { ParseError } from 'jsonc-parser'
 import type { SFTPWrapper } from 'ssh2'
 
-// Muse allowlists hook environment variables; persist OrcaVIP coordinates to preserve attribution.
+// Muse allowlists hook environment variables; persist Orca coordinates to preserve attribution.
 import type {
   AgentHookInstallState,
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
+import { errorMessage } from '../../shared/errors/error-message'
 import { buildWindowsAgentHookCurlPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
 import { hooksJsonErrorStatus } from '../agent-hooks/installation/configuration/hooks-json-read'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
@@ -64,10 +65,10 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('muse'),
     // Reload live coordinates for PTYs surviving restarts; silence source-file races to keep hooks fail-open.
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -113,7 +114,7 @@ function buildStatus(
       ...base,
       state: 'error',
       managedHooksPresent: false,
-      detail: 'Could not read OrcaVIP managed hooks file'
+      detail: 'Could not read Orca managed hooks file'
     }
   }
   if (pointer !== managedHooksPath) {
@@ -124,10 +125,10 @@ function buildStatus(
       detail:
         pointer === undefined
           ? null
-          : `managed_hooks_path points at ${pointer}, not the OrcaVIP managed hooks file`
+          : `managed_hooks_path points at ${pointer}, not the Orca managed hooks file`
     }
   }
-  const parsed = parseMuseSettingsText(managedText, 'OrcaVIP managed Muse hooks')
+  const parsed = parseMuseSettingsText(managedText, 'Orca managed Muse hooks')
   const present = readManagedMuseHookEvents(parsed, getMuseManagedCommandMatcher())
   const missing = MUSE_HOOK_EVENTS.filter((event) => !present.has(event))
   const configuredEnv = Array.isArray(config.managed_hooks_env_vars)
@@ -226,7 +227,7 @@ export class MuseHookService {
 
   async installRemote(sftp: SFTPWrapper, remoteHome: string): Promise<AgentHookInstallStatus> {
     const remoteConfigPath = getMuseRemoteConfigPath(remoteHome)
-    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orcavip/orcavip-hooks/muse-hook.sh`
+    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/muse-hook.sh`
     const remoteManagedHooksPath = getMuseRemoteManagedHooksPath(remoteHome)
     try {
       const body = await readTextFileRemote(sftp, remoteConfigPath)
@@ -277,7 +278,7 @@ export class MuseHookService {
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: false,
-        detail: err instanceof Error ? err.message : String(err)
+        detail: errorMessage(err)
       }
     }
   }

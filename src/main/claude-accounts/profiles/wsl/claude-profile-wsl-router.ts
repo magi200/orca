@@ -42,7 +42,7 @@ export class ClaudeWslProfileRouter {
   constructor(
     private readonly args: {
       getSettings: () => ClaudeProfileRouterSettings
-      /** The host's data folder; it names the guest pointer per OrcaVIP build. */
+      /** The host's data folder; it names the guest pointer per Orca build. */
       dataRoot: string
       runSetup?: WslSetup
     }

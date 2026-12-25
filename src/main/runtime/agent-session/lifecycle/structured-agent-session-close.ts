@@ -9,6 +9,7 @@ import {
   structuredSessionCloseSettled
 } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import { isHeldInChatTab } from './structured-agent-session-tab-guard'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 export { isHeldInChatTab }
 
@@ -98,7 +99,7 @@ export async function closeStructuredAgentSessionChild(
   try {
     await host.close(sessionId, 'evict', { admit, keepPersonInputAfter, evictedBy })
   } catch (error) {
-    closeFailure = error instanceof Error ? error.message : String(error)
+    closeFailure = errorMessage(error)
   } finally {
     // A refused close leaves the live worker's ownership and retry edges intact.
     if (admitted) {
@@ -140,10 +141,10 @@ export async function closeStructuredAgentSessionChild(
 }
 
 export const STARTING_AGENT_STOPPED_REASON =
-  'Its agent was still starting; OrcaVIP cancelled the start.'
+  'Its agent was still starting; Orca cancelled the start.'
 
 export const STARTING_AGENT_STOPPING_REASON =
-  'Its agent was still starting; OrcaVIP will close it as soon as it comes up.'
+  'Its agent was still starting; Orca will close it as soon as it comes up.'
 
 async function settleCancelledStart(
   host: StructuredAgentSessionHost,

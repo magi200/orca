@@ -19,7 +19,6 @@ import {
   type QueuedCell
 } from './ipynb-kernel-store'
 import { parseIpynb, type ParsedIpynb } from '../document/ipynb-parse'
-import '../document/useIpynbDocumentEditing'
 import { getIpynbCellKey } from '../document/ipynb-source-drafts'
 
 function executionRefusal(host: NotebookExecutionHost, language: string): string | null {
@@ -32,14 +31,14 @@ function executionRefusal(host: NotebookExecutionHost, language: string): string
     case 'unresolved':
       return translate(
         'auto.components.editor.IpynbViewer.ownerUnresolved',
-        "OrcaVIP can't tell which computer this notebook is on yet, so its cells can't run."
+        "Orca can't tell which computer this notebook is on yet, so its cells can't run."
       )
     case 'local':
       return language === 'python'
         ? null
         : translate(
             'auto.components.editor.IpynbViewer.pythonOnly',
-            'Only Python notebooks can run in OrcaVIP.'
+            'Only Python notebooks can run in Orca.'
           )
   }
 }

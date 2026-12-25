@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, describe, expect, it } from 'vitest'
 import { forwardGuestShortcutInput } from './browser-guest-shortcut-dispatch'
-import { setPluginChordCommands } from '../../../../plugins/commands/plugin-chord-claims'
+import { setPluginChordSource } from '../../../../plugins/commands/plugin-chord-claims'
 import { setupGuestShortcutForwarding } from './browser-guest-shortcut-forwarding'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import type { KeybindingOverrides } from '../../../../../shared/keybindings/types'
@@ -142,7 +142,7 @@ describe('forwardGuestShortcutInput worktree navigation', () => {
     return { handled, sent }
   }
 
-  it('hands a rebound chord from a focused page to OrcaVIP, even from a page text field', () => {
+  it('hands a rebound chord from a focused page to Orca, even from a page text field', () => {
     const keybindings = { 'worktree.navigateUp': ['Mod+Shift+K'] }
     expect(forward({ key: 'K', code: 'KeyK', shift: true }, keybindings)).toEqual({
       handled: true,
@@ -226,20 +226,23 @@ describe('setupGuestShortcutForwarding pageZoomId for non-browser-page guests', 
 })
 
 describe('forwardGuestShortcutInput plugin keys', () => {
-  afterEach(() => setPluginChordCommands(() => []))
+  afterEach(() => setPluginChordSource(null))
 
-  it('runs a plugin bound to a key OrcaVIP takes from the page, and leaves the page its own keys', () => {
+  it('runs a plugin bound to a key Orca takes from the page, and leaves the page its own keys', () => {
     const press = (key: string): string[] => {
-      setPluginChordCommands(() => [
-        {
-          pluginKey: 'local.sample',
-          id: 'go',
-          title: 'Go',
-          context: 'global',
-          handler: { type: 'worker' },
-          keybindings: [{ key: `Mod+${key.toUpperCase()}`, when: 'global' }]
-        }
-      ])
+      setPluginChordSource({
+        isRunnable: () => true,
+        commands: () => [
+          {
+            pluginKey: 'local.sample',
+            id: 'go',
+            title: 'Go',
+            context: 'global',
+            handler: { type: 'worker' },
+            keybindings: [{ key: `Mod+${key.toUpperCase()}`, when: 'global' }]
+          }
+        ]
+      })
       const sent: string[] = []
       const renderer = { send: (channel: string) => sent.push(channel) }
       forwardGuestShortcutInput(

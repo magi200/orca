@@ -1,7 +1,10 @@
 import { structuredAgentCreateSupportAt } from '../../agent-session/launch/structured-agent-create-support-at'
 import type { RuntimeAutomationTarget } from '../../integrations/automations/runtime-automation-target'
 import { prepareStructuredWorkspaceAuthority } from './structured-workspace-authority'
-import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type {
+  AgentSessionExecutionLocation,
+  AgentSessionRecord
+} from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { OrcaRuntimeWithStructuredSessionAccountHome } from './structured-session-account-home'
 import {
   isNativeLocalLocation,
@@ -85,6 +88,13 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithStr
   async listWorkspaceStructuredSessions(worktreeId: string) {
     const location = await this.resolveStructuredAgentSessionLocation(`id:${worktreeId}`)
     return (await this.openAgentSessionRecordStore()).listWorkspaceSessions(location)
+  }
+
+  /** Every chat record this computer keeps, closed chats included; none before the first chat. */
+  async listSavedStructuredSessions(): Promise<AgentSessionRecord[]> {
+    return this.hasPersistedStructuredAgentSessionStore()
+      ? (await this.openAgentSessionRecordStore()).listRecords()
+      : []
   }
 
   assertAgentSessionStoreWritable(): Promise<void> {
@@ -197,7 +207,7 @@ export abstract class StructuredSessionWorkspaceScope extends OrcaRuntimeWithStr
     }
     const folderScope = parseWorkspaceKey(target.worktree.id)
     // The floating workspace is a plain directory with no repo git options, which is exactly what
-    // `folder` denotes here — it describes how OrcaVIP manages the place, not whether git is in it.
+    // `folder` denotes here — it describes how Orca manages the place, not whether git is in it.
     const folderWorkspace =
       folderScope?.type === 'folder' || isFloatingWorkspaceId(target.worktree.id)
     return this.structuredAgentSessionLocationOf({

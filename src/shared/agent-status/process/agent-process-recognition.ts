@@ -63,11 +63,9 @@ for (const [agent, config] of Object.entries(TUI_AGENT_CONFIG)) {
     getFirstCommandToken(config.launchCmd)
   ]) {
     const normalized = normalizeProcessName(candidate)
-    if (normalized) {
-      // claude-agent-teams wraps real claude; wrapper config must not overwrite its canonical foreground ownership.
-      if (!PROCESS_TO_AGENT.has(normalized)) {
-        PROCESS_TO_AGENT.set(normalized, agent)
-      }
+    // claude-agent-teams wraps real claude; wrapper config must not overwrite its canonical foreground ownership.
+    if (normalized && !PROCESS_TO_AGENT.has(normalized)) {
+      PROCESS_TO_AGENT.set(normalized, agent)
     }
   }
 }
@@ -239,7 +237,7 @@ export function recognizeAgentProcessFromCommandLine(
   if (firstNormalized === 'qoder' && tokens[1] && !tokens[1].startsWith('-')) {
     return null
   }
-  // Why: the generic OrcaVIP CLI is not an agent; only this subcommand launches its TUI mode.
+  // Why: the generic Orca CLI is not an agent; only this subcommand launches its TUI mode.
   if (direct?.agent === 'claude-agent-teams' && tokens[1]?.toLowerCase() !== 'claude-teams') {
     direct = null
   }

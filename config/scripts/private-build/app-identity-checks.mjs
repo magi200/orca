@@ -1,0 +1,83 @@
+// What the rename decides about one file; apply-app-identity.mjs does the reading and writing.
+import { OFFICIAL_FOLDER_EXCEPTIONS } from './app-identity-rules.mjs'
+
+// Also upstream's agent benchmarks: they never run in the app.
+const NOT_SHIPPED =
+  /\.test\.|__fixtures__|\/fixtures\/|\.fixture\.|test-(?:fixtures?|harness|support)\.|-eval\//
+
+/** A place in the text where official Orca's data folder is still used, or -1.
+ *  The name alone means many things (the command, a chat's author), so only a folder's surroundings count. */
+export function findOfficialFolder(text) {
+  const base = String.raw`(?:share|state|\.config|\.cache|\.local|Application Support|Roaming|Local|AppData|Programs)`
+  const owner = String.raw`(?:appData|APPDATA|XDG_\w+_HOME|(?:config|data|cache|state|user)(?:Home|Dir|Root|Path)|\bhome\w*|tmpdir)`
+  const places = [
+    // join(home, '.config', 'orca'), or the same parts in a list
+    new RegExp(String.raw`(['"\x60])${base}\1\)?\s*,\s*(['"\x60])orca\2`),
+    // join(appData, 'orca')
+    new RegExp(String.raw`${owner}[^,\n]{0,30},\s*(['"\x60])orca\1`, 'i'),
+    // join(anything, 'orca', 'more')
+    /\bjoin\((?:[^()'"`]|\([^()]*\)){0,200}(['"`])orca\1\s*,/,
+    // ~/.config/orca, %APPDATA%\orca, ${XDG_DATA_HOME:-$HOME/.local/share}/orca
+    /(?:\.local[\\/]+(?:share|state)|\.cache|\.config|Application Support|APPDATA%?|AppData[\\/]+\w+|Roaming|XDG_\w+_HOME[^\s"'`]{0,24})[})"']*[\\/]+orca(?=[\\/'"`}\s]|$)/m,
+    // `${appData}/orca`, appData + '/orca'
+    new RegExp(
+      String.raw`${owner}\w*(?:\([^()]*\))?(?:\}|\s*\+\s*['"\x60])[\\/]+orca(?![\w.-])`,
+      'i'
+    ),
+    // ~/orca/more
+    /(?:~|\$HOME|\$\{HOME\}|%USERPROFILE%)[\\/]+orca[\\/]/,
+    // base.join("orca") in Rust
+    /\.(?:join|push)\("orca"\)/
+  ]
+  const found = places.map((place) => text.search(place)).filter((index) => index !== -1)
+  return found.length ? Math.min(...found) : -1
+}
+
+/** The line that still uses official Orca's data folder, or null. */
+export function officialFolderLine(file, text) {
+  if (!/^(?:src|native|config\/nsis|resources\/win32)\//.test(file) || NOT_SHIPPED.test(file)) {
+    return null
+  }
+  const known = OFFICIAL_FOLDER_EXCEPTIONS.filter((entry) => file.endsWith(`/${entry.file}`))
+  // Blanked, not skipped: another use in the same file still counts.
+  const rest = known
+    .flatMap(({ code }) => code)
+    .reduce((left, code) => left.replaceAll(code, (match) => match.replace(/[^\n]/g, ' ')), text)
+  const index = findOfficialFolder(rest)
+  return index === -1 ? null : rest.slice(0, index).split('\n').length
+}
+
+/** Finds a file by the end of its path. Upstream sorts files into other folders often, so one that kept
+ *  only its name still counts, as long as no other file has that name. */
+export function locateFile(tracked, file) {
+  const ending = tracked.filter((name) => name === file || name.endsWith(`/${file}`))
+  if (ending.length === 1) {
+    return { path: ending[0] }
+  }
+  if (ending.length > 1) {
+    return {
+      problem: `${ending.length} files end in ${file}: ${ending.join(', ')}; add a folder to its name in app-identity-rules.mjs`
+    }
+  }
+  const name = file.slice(file.lastIndexOf('/') + 1)
+  const named = tracked.filter((path) => path === name || path.endsWith(`/${name}`))
+  if (named.length === 1) {
+    return { path: named[0], moved: true }
+  }
+  return {
+    problem: named.length
+      ? `${file} is gone, and ${named.length} other files are called ${name}: ${named.join(', ')}`
+      : `${file} is gone, and no other file is called ${name}`
+  }
+}
+
+/** Replaces one place, or says that the file no longer holds what the rule expects. */
+export function editText(text, { file, find, to, count }) {
+  const parts = text.split(find)
+  return parts.length - 1 === count
+    ? { text: parts.join(to) }
+    : {
+        text,
+        problem: `${file}: found ${parts.length - 1} of ${count}: ${find.split('\n')[0]}`
+      }
+}

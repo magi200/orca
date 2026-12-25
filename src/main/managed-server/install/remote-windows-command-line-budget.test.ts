@@ -25,7 +25,7 @@ describe('Windows install commands sent inline', () => {
   // A command over the limit fails only on a real Windows host: cmd.exe refuses it.
   it('fit the line sshd hands cmd.exe under a long home folder', () => {
     const host = getRemoteHostPlatform('win32-x64')
-    const base = `C:/Users/${'u'.repeat(64)}/.orcavip-remote`
+    const base = `C:/Users/${'u'.repeat(64)}/.orca-remote`
     const lock = `${base}/relay-9.9.999+0123456789ab.lock`
     const owner = { fileName: '.owner-token', token: 'f'.repeat(32) }
     const exitedOwner = { ...owner, quietSeconds: 30, mutationLock: `${base}/state/.mutation` }
@@ -67,7 +67,7 @@ describe('Windows install commands sent inline', () => {
 
   it('checks the cleanup claim in every Windows completeness batch', () => {
     const host = getRemoteHostPlatform('win32-x64')
-    const slot = `C:/Users/${'u'.repeat(64)}/.orcavip-remote/orcad-0.1.0+0123456789ab`
+    const slot = `C:/Users/${'u'.repeat(64)}/.orca-remote/orcad-0.1.0+0123456789ab`
     const files = [
       ...ORCAD_INSTALL_MODEL.requiredArtifacts(host),
       ORCAD_INSTALL_MODEL.installCompleteFilename

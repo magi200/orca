@@ -233,7 +233,7 @@ export type AntigravityAccountUsage = {
   /** The name the user gave this account; the email stays its sign-in identity. */
   displayName?: string
   active: boolean
-  /** True when OrcaVIP selected this account for launches (even if a running agy temporarily wrote another login). */
+  /** True when Orca selected this account for launches (even if a running agy temporarily wrote another login). */
   selected?: boolean
   rateLimits: ProviderRateLimits | null
 }
@@ -311,6 +311,8 @@ export type RateLimitState = {
   grokAuthConfigured: boolean
   /** Presence of Cursor Keychain/legacy auth/IDE login only; tokens never leave main. */
   cursorAuthConfigured: boolean
+  /** Explicit checks can change sign-in status while stale usage keeps its timestamp. */
+  cursorStatusRevision?: number
   /** Presence of GitHub Copilot CLI login or verified allowance only; no OAuth tokens are used. */
   copilotAuthConfigured: boolean
   /** Expose GLM Coding Plan key presence only; retain secret in main and keep ZCode visible across reloads/refreshes. */
@@ -334,9 +336,18 @@ export type RuntimeTargetUsageProvider = 'claude' | 'codex'
 export type AttributedProviderUsage = {
   accountId: string | null
   reading: ProviderRateLimits | null
+  /** Automatic usage was off when this read began, so only an explicit read could have fetched. */
+  automaticUsageOff?: true
+  /** The login behind an explicit reading taken while automatic usage was off; opaque. */
+  login?: string
+  /** The target no longer holds the login the caller's kept reading was taken for. */
+  heldLoginChanged?: true
 }
 
-/** Providers a runtime-target read covers; Copilot has no OrcaVIP-selected account, so it is always the System default. */
+/** The `login` of each reading the caller keeps while automatic usage is off. */
+export type HeldTargetUsageLogins = Partial<Record<RuntimeTargetUsageProvider, string>>
+
+/** Providers a runtime-target read covers; Copilot has no Orca-selected account, so it is always the System default. */
 export type TargetUsageReadProvider = RuntimeTargetUsageProvider | 'copilot'
 
 /** One runtime target's selected-account usage; a provider is absent when its account is unknown. */

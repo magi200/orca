@@ -12,7 +12,6 @@ import {
   withPreviousManagedAsync
 } from '../../agent-hooks/installation/commands/managed-hook-command-matching'
 import { getSharedManagedScriptPath } from '../../agent-hooks/installation/scripts/managed-hook-script-path'
-import { isPlainObject } from '../../agent-hooks/installation/configuration/hooks-json-read'
 import { isSafeUnicodeWindowsBatchHookPath } from '../../agent-hooks/installation/commands/windows-hook-command'
 import { wrapWindowsPowerShellEncodedCommand } from '../../agent-hooks/installation/commands/windows-powershell-hook-launcher'
 import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
@@ -29,6 +28,7 @@ import {
   claudeManagedHookForms,
   withClaudeAsyncPermissionRequest
 } from './claude-async-permission-request'
+import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export type ClaudeCompatibleHookSettings = {
   configDirName: '.claude' | '.openclaude' | '.qoder' | '.qoder-cn' | '.qwen' | '.codebuddy'
@@ -174,7 +174,7 @@ export function getWindowsManagedLifecycleHook(scriptPath: string): HookCommandC
 
 function getWindowsPowerShellLifecycleCommand(scriptPath: string): string {
   const scriptFileName = win32.basename(scriptPath)
-  const quotedRelativePath = quotePowerShellLiteral(`.orcavip\\orcavip-hooks\\${scriptFileName}`)
+  const quotedRelativePath = quotePowerShellLiteral(`.orca\\agent-hooks\\${scriptFileName}`)
   return (
     `$scriptPath = Join-Path $env:USERPROFILE ${quotedRelativePath}; ` +
     'if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; ' +
@@ -270,7 +270,7 @@ export function getStatusLineSlotState(
   scriptFileName = getStatusLineScriptFileName()
 ): StatusLineSlotState {
   const current = config.statusLine
-  if (!isPlainObject(current) || typeof current.command !== 'string' || !current.command) {
+  if (!isPlainRecord(current) || typeof current.command !== 'string' || !current.command) {
     return 'empty'
   }
   const isManagedCommand = createManagedCommandMatcher(scriptFileName)
@@ -281,7 +281,7 @@ export function getStatusLineInstallMarkerPath(settings = CLAUDE_HOOK_SETTINGS):
   return getSharedManagedScriptPath(`${getStatusLineScriptBaseName(settings)}.installed`)
 }
 
-// A user-owned status line takes precedence over OrcaVIP's usage feed.
+// A user-owned status line takes precedence over Orca's usage feed.
 export function applyManagedStatusLine(
   config: HooksConfig,
   command: string,

@@ -10,7 +10,7 @@ export function getStatusPluginFactorySource(options: {
 }): string[] {
   const expectedAgent = options.expectedAgent ?? (options.emitNextEvents ? 'opencode2' : 'opencode')
   // Both variants share a config directory; duplicate plugin IDs would disable one.
-  const pluginID = expectedAgent === 'opencode2' ? 'orcavip-opencode2-status' : 'orcavip-opencode-status'
+  const pluginID = expectedAgent === 'opencode2' ? 'orca-opencode2-status' : 'orca-opencode-status'
   return [
     ...(options.emitNextEvents ? getOpenCode2EventNormalizationSource() : []),
     'const managedShellEnvHook = async (_input, output) => {',
@@ -18,7 +18,7 @@ export function getStatusPluginFactorySource(options: {
     '};',
     '// OpenCode may call the factory without context; destructuring would crash startup.',
     'export const OrcaOpenCodeStatusPlugin = async (_ctx) => {',
-    '  const hasPane = Boolean(process.env.ORCAVIP_PANE_KEY);',
+    '  const hasPane = Boolean(process.env.ORCA_PANE_KEY);',
     '  if (!hasPane && !hasManagedDataAccountXdg()) return {};',
     `  if (process.env.ORCA_OPENCODE_AGENT && process.env.ORCA_OPENCODE_AGENT !== '${expectedAgent}') return {};`,
     '  if (!hasPane) return { "shell.env": managedShellEnvHook };',

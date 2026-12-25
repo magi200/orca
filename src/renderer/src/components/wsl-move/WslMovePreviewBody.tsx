@@ -176,7 +176,7 @@ export function wslMoveNotMovingLines(
 ): WslMoveNotMovingLine[] {
   const refused = preview.refused?.map((entry) => ({
     name: nameOf({ kind: entry.kind === 'repo' ? 'repo' : 'folder', id: entry.id }),
-    why: wslMoveScopeRefusalReason(entry.reason, t),
+    why: wslMoveScopeRefusalReason(entry, t),
     ...(entry.kind === 'repo' && wslMoveRefusalRepairable(entry.reason)
       ? { repairRepoId: entry.id }
       : {})
@@ -194,7 +194,7 @@ export function wslMoveNotMovingLines(
       name: nameOf(ref),
       why: t(
         'wslMove.preview.changed',
-        'Moved earlier, then changed here by an older version of OrcaVIP. It is not moved again.'
+        'Moved earlier, then changed here by an older version of Orca. It is not moved again.'
       )
     })),
     ...(refused ?? [])

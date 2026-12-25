@@ -20,7 +20,7 @@ const KEEPABLE_RESOURCE_SQL = `ownership_state = 'owned' AND (release_state = 'n
 
 const KEPT_RESOURCE_SQL = `ownership_state = 'owned' AND ${USER_KEPT_WORKER_TERMINAL_SQL}`
 
-/** Keep open: neither OrcaVIP nor the coordinator closes the worker until the user allows auto-close; follow-ups keep it kept. */
+/** Keep open: neither Orca nor the coordinator closes the worker until the user allows auto-close; follow-ups keep it kept. */
 export function keepWorkerTerminalOpen(this: OrchestrationDb, paneKey: string): number {
   this.db.exec('BEGIN IMMEDIATE')
   try {
@@ -105,7 +105,7 @@ export function keptOpenStopRefusal(dispatchId: string): OrchestrationError {
 }
 
 export function keptOpenReleaseRefusal(dispatchId: string): string {
-  return `The user chose Keep open for Dispatch ${dispatchId}, so it was not released. worker-release clears that only once OrcaVIP can confirm that the worker's process exited and its worktree was deleted.`
+  return `The user chose Keep open for Dispatch ${dispatchId}, so it was not released. worker-release clears that only once Orca can confirm that the worker's process exited and its worktree was deleted.`
 }
 
 export function getWorkerAutoCloseState(

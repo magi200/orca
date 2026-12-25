@@ -16,9 +16,9 @@ async function callRuntimeEnvironmentOnce(args: {
   signal?: AbortSignal
   expectedEnvironmentPairingRevision?: number
   expectedEnvironmentRuntimeId?: string
-  /** A poll, not the user: no use of an idle WSL host, never a wake of one OrcaVIP stopped idle. */
+  /** A poll, not the user: no use of an idle WSL host, never a wake of one Orca stopped idle. */
   background?: boolean
-  /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. */
+  /** The user asked for it: it may wake a WSL host Orca stopped idle. */
   wake?: boolean
   /** An explicit act, not an inferred gesture: it may reconnect a host whose server is down. */
   personAsked?: boolean

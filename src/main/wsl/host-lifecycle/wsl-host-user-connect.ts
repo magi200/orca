@@ -43,7 +43,7 @@ export async function connectWslHostForUser(
   await admitConnectToPendingHost(port.deps.userDataPath(), record, withdrawPendingRemoval)
   port.connector.forgetPairingFailures?.(environmentId)
   port.parked.delete(environmentId)
-  const { intent, pastLiveTerminals } = options
+  const { intent, pastLiveTerminals, setAsideLeftovers } = options
   if (intent !== 'restart-as-wsl-host') {
     // Only the user's own click may pair with a replaced distro's server; every other connect
     // (automatic preparation, runtime calls, Add's keep) holds to the pinned check.
@@ -58,6 +58,7 @@ export async function connectWslHostForUser(
       return port.connector.connect(distro, {
         ...(intent ? { intent } : {}),
         ...(pastLiveTerminals ? { pastLiveTerminals } : {}),
+        ...(setAsideLeftovers ? { setAsideLeftovers } : {}),
         ...(signal ? { signal } : {}),
         ...(noBoot ? { noBoot } : {}),
         ...(background ? { background } : {}),
@@ -109,11 +110,11 @@ async function stopServerForRestart(
   if (!stop.stopped) {
     throw new Error(stop.reason)
   }
-  // Another OrcaVIP still uses it: this desktop only let go, and the same server would come back.
+  // Another Orca still uses it: this desktop only let go, and the same server would come back.
   if (stop.keptForOtherDesktops?.length) {
     throw new Error(
-      `Another OrcaVIP uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +
-        'running. Close OrcaVIP there, then restart it as a WSL host again.'
+      `Another Orca uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +
+        'running. Close Orca there, then restart it as a WSL host again.'
     )
   }
 }

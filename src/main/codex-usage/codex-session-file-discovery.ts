@@ -72,7 +72,7 @@ function appendDiscoveredFiles(target: string[], source: readonly string[]): voi
 export function getCodexSessionDirectories(): string[] {
   // Include runtime, system and account homes to avoid undercounting multi-account usage.
   // Archiving moves a rollout to archived_sessions, so both roots count toward usage.
-  // The primary runtime uses an OrcaVIP-owned home regardless of ambient CODEX_HOME.
+  // The primary runtime uses an Orca-owned home regardless of ambient CODEX_HOME.
   return [
     ...[getOrcaManagedCodexHomePath(), getSystemCodexHomePath()].flatMap((home) =>
       [...HISTORY_DIRECTORIES].map((name) => join(home, name))

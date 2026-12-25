@@ -11,6 +11,7 @@ import type {
   PluginHostCallOutcome,
   PluginSurface
 } from '../../../../shared/plugins/frames/plugin-protocol'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { PluginAuditLog } from '../../logging/plugin-audit-log'
 import {
   PLUGIN_RUNTIME_FAILURE_CODES_SINCE,
@@ -139,7 +140,7 @@ export async function executePluginHostCall(
   } catch (error) {
     await auditMutation('error').catch(() => undefined)
     if (error instanceof ZodError) {
-      // A runtime answer OrcaVIP's own binding did not expect; its shape is internal.
+      // A runtime answer Orca's own binding did not expect; its shape is internal.
       scope.log?.(`${input.method}: unexpected runtime answer: ${error.message}`)
       return {
         ok: false,
@@ -167,7 +168,7 @@ export async function executePluginHostCall(
     return {
       ok: false,
       code: 'action_failed',
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     }
   }
 }

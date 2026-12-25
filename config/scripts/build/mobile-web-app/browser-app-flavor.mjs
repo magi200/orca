@@ -77,14 +77,25 @@ function isNativePackage(name) {
   return existsSync(join(root, 'expo-module.config.json')) || existsSync(join(root, 'ios'))
 }
 
-function handledModules() {
+/** The phone's own file for each module, by the path imports name. One with several known places is used in
+ *  every place that exists, or the browser would silently get the page's version from the other. */
+export function phoneModuleFiles(modules, appDir) {
   const phone = new Map()
-  for (const stem of PHONE_MODULES) {
-    phone.set(
-      join(mobileDir, stem),
-      mustExist(sourceFile(join(mobileDir, stem)), `the phone app no longer has ${stem}`)
-    )
+  for (const places of modules) {
+    const known = [places].flat()
+    const found = known.filter((stem) => sourceFile(join(appDir, stem)))
+    if (found.length === 0) {
+      mustExist(null, `the phone app no longer has ${known.join(' or ')}`)
+    }
+    for (const stem of found) {
+      phone.set(join(appDir, stem), sourceFile(join(appDir, stem)))
+    }
   }
+  return phone
+}
+
+function handledModules() {
+  const phone = phoneModuleFiles(PHONE_MODULES, mobileDir)
   const standIns = new Map()
   for (const [stem, standIn] of Object.entries(STAND_IN_MODULES)) {
     mustExist(

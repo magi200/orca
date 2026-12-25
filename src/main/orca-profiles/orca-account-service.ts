@@ -1,7 +1,7 @@
 import { agentCliPolicy } from '../../shared/updater/agent-cli-update-mode'
 import type {
   AccountDeletionPreviewResult,
-  AccountDeletionStartResult
+  DesktopAccountDeletionStartResult
 } from '../../shared/orca-profiles/account-deletion'
 import type {
   ConnectCurrentOrcaProfileResult,
@@ -10,6 +10,7 @@ import type {
   OrcaProfileAuthStatus,
   RefreshCurrentOrcaProfileAuthResult,
   SelectOrcaProfileOrgResult,
+  SignOutCurrentOrcaProfileArgs,
   SignOutCurrentOrcaProfileResult
 } from '../../shared/orca-profiles/orca-profiles'
 import { getProfileUserDataPath } from './profile-storage-paths'
@@ -55,7 +56,7 @@ export type OrcaAccountServicePorts = {
   userDataPath?: () => string
   hooks?: OrcaAccountLifecycleHooks
   /** Links other features made under an account; while they exist, only that account may be
-   * signed in (D5). */
+   * signed in. */
   accountBoundLinks?: AccountBoundLinks
 }
 
@@ -69,7 +70,7 @@ export type AccountBoundLinks = {
   holders?: (profileUserId: string | null) => { ownerUserIds: string[]; botNames: string[] }
 }
 
-/** One OrcaVIP account per host; Electron-free so desktop and orcad share it. */
+/** One Orca account per host; Electron-free so desktop and orcad share it. */
 export class OrcaAccountService {
   private readonly openBrowser: (url: string) => Promise<void>
   private readonly userDataPath: () => string
@@ -91,7 +92,7 @@ export class OrcaAccountService {
       return null
     }
     if (links.profileId() !== transition.profileId) {
-      return 'The OrcaVIP profile changed during sign-in. Try again.'
+      return 'The Orca profile changed during sign-in. Try again.'
     }
     return links.refusal(transition.nextUserId, transition.currentUserId)
   }
@@ -166,7 +167,10 @@ export class OrcaAccountService {
     return previewCurrentOrcaAccountDeletion(this.userDataPath())
   }
 
-  accountDeletionStart(email: string, expectedUserId: string): Promise<AccountDeletionStartResult> {
+  accountDeletionStart(
+    email: string,
+    expectedUserId: string
+  ): Promise<DesktopAccountDeletionStartResult> {
     return startCurrentOrcaAccountDeletion(this.userDataPath(), email, expectedUserId)
   }
 
@@ -203,7 +207,14 @@ export class OrcaAccountService {
     }
   }
 
-  async signOut(): Promise<SignOutCurrentOrcaProfileResult> {
+  async signOut(args?: SignOutCurrentOrcaProfileArgs): Promise<SignOutCurrentOrcaProfileResult> {
+    // Checked before anything stops or a pending sign-in is dropped: both may be the new account's.
+    if (args) {
+      const auth = this.getAuthStatus()
+      if (auth.cloud?.userId !== args.expectedUserId) {
+        return { status: 'account-changed', auth }
+      }
+    }
     for (const listener of this.signOutListeners) {
       listener()
     }

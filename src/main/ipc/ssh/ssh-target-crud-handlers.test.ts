@@ -42,9 +42,9 @@ vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
 
 import { getRegisteredSshTargetMutations } from '../../ssh/targets/ssh-target-registry'
 import { registerSshTargetCrudHandlers } from './ssh-target-crud-handlers'
-import { runTargetLifecycle } from './ssh-target-lifecycle-queue'
+import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 
-const MANAGED_HOST_REFUSAL = /OrcaVIP runs on this host/
+const MANAGED_HOST_REFUSAL = /Orca runs on this host/
 
 function seedClaimedTarget(environmentId: string): void {
   mocks.targets.set('ssh-1', {

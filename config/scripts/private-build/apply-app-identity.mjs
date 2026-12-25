@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { editText, locateFile, officialFolderLine } from './app-identity-checks.mjs'
 import {
   COPIES,
   EDITS,
@@ -25,18 +26,14 @@ const tracked = execFileSync('git', ['ls-files', '-z'], {
   encoding: 'utf8',
   maxBuffer: 64 * 1024 * 1024
 }).split('\0')
-/** Upstream sorts files into other folders often; one that keeps its name is still the same file. */
 const locate = (file) => {
-  if (tracked.includes(file)) {
-    return file
+  const { path: found = null, moved, problem } = locateFile(tracked, file)
+  if (problem) {
+    problems.push(problem)
+  } else if (moved) {
+    console.log(`${file} moved to ${found}`)
   }
-  const moved = tracked.filter((name) => path.posix.basename(name) === path.posix.basename(file))
-  if (moved.length !== 1) {
-    problems.push(`${file} is gone; files with that name now: ${moved.join(', ') || 'none'}`)
-    return null
-  }
-  console.log(`${file} moved to ${moved[0]}`)
-  return moved[0]
+  return found
 }
 const places = new Map(
   [...new Set(EDITS.map(({ file }) => file))].map((file) => [file, locate(file)])
@@ -68,16 +65,15 @@ for (const { name, files, skip, find, to, min } of RULES) {
   }
 }
 
-for (const { file, find, to, count } of EDITS) {
-  if (!places.get(file)) {
+for (const edit of EDITS) {
+  const entry = contents.get(places.get(edit.file))
+  if (!entry) {
     continue
   }
-  const entry = contents.get(places.get(file))
-  const found = entry ? entry.text.split(find).length - 1 : 0
-  if (found !== count) {
-    problems.push(`${file}: found ${found} of ${count}: ${find.split('\n')[0]}`)
-  } else {
-    entry.text = entry.text.split(find).join(to)
+  const { text, problem } = editText(entry.text, edit)
+  entry.text = text
+  if (problem) {
+    problems.push(problem)
   }
 }
 
@@ -90,6 +86,14 @@ for (const { name, files, find, allow } of FORBIDDEN) {
     if (line !== -1) {
       problems.push(`${name} is back: ${file}:${line + 1}`)
     }
+  }
+}
+for (const [file, { text }] of contents) {
+  const line = officialFolderLine(file, text)
+  if (line !== null) {
+    problems.push(
+      `official Orca's data folder is used in ${file}:${line}; rename it in app-identity-rules.mjs, or list it there as an exception with its reason`
+    )
   }
 }
 

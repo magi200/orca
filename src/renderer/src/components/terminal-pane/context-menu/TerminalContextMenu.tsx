@@ -43,6 +43,7 @@ import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCom
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
 import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
 import { CopyOrcaIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyOrcaSessionIdMenuItem'
+import { CliChatResumeMenuItem } from '../../tab-bar/session-actions/CliChatResumeMenuItem'
 
 type TerminalContextMenuProps = {
   open: boolean
@@ -279,10 +280,7 @@ function TerminalContextMenuItems({
           ) : null}
         </DropdownMenuItem>
       ) : canResumeInNewNativeChat ? (
-        <DropdownMenuItem onSelect={onResumeInNewNativeChat}>
-          <MessageSquare />
-          {t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in chat')}
-        </DropdownMenuItem>
+        <CliChatResumeMenuItem Item={DropdownMenuItem} onSelect={onResumeInNewNativeChat} />
       ) : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem className="whitespace-nowrap" onSelect={onSplitRight}>
@@ -349,19 +347,19 @@ function TerminalContextMenuItems({
           copy={{
             label: t(
               'components.terminalPane.TerminalContextMenu.copyOrcaSessionId',
-              'Copy OrcaVIP Session ID'
+              'Copy Orca Session ID'
             ),
             tooltip: t(
               'components.terminalPane.TerminalContextMenu.orcaSessionIdTooltip',
-              "OrcaVIP's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through OrcaVIP."
+              "Orca's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Orca."
             ),
             copied: t(
               'components.terminalPane.TerminalContextMenu.orcaSessionIdCopied',
-              'OrcaVIP session ID copied'
+              'Orca session ID copied'
             ),
             failed: t(
               'components.terminalPane.TerminalContextMenu.orcaSessionIdCopyFailed',
-              'Unable to copy OrcaVIP session ID'
+              'Unable to copy Orca session ID'
             )
           }}
         />

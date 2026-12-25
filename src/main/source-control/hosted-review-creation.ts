@@ -96,12 +96,12 @@ async function prepareHostedReviewBase(
     if (blocked && !blocked.ok && blocked.code === 'auth_required') {
       return blocked
     }
-    // Unavailable lookup can hide a real review; refuse duplicate creation (invariant 8).
+    // Unavailable lookup can hide a real review; refuse duplicate creation.
     if (eligibility.reviewLookupOutcome === 'unavailable') {
       return {
         ok: false,
         code: 'validation',
-        error: `Create ${copy.shortLabel} failed: OrcaVIP could not confirm whether this branch already has a ${copy.reviewLabel}. Retry once the ${copy.providerName} lookup succeeds.`,
+        error: `Create ${copy.shortLabel} failed: Orca could not confirm whether this branch already has a ${copy.reviewLabel}. Retry once the ${copy.providerName} lookup succeeds.`,
         reason: 'review_lookup_unavailable'
       }
     }
@@ -127,6 +127,11 @@ export async function getHostedReviewCreationEligibility(
     executionHostId: args.executionHostId,
     ...hostedReviewExecutionContext(args)
   })
+  // Read before the lookup, so credentials that arrive during it still count as new.
+  const pendingCredentials =
+    provider === 'gitea'
+      ? await (await import('../gitea/first-credentials')).pendingFirstGiteaCredentials()
+      : null
   // Preview may replace a local-only parent candidate with a remotely resolvable default.
   const requestedBase = args.base?.trim()
   const baseProbe = requestedBase
@@ -228,6 +233,10 @@ export async function getHostedReviewCreationEligibility(
   if ((args.behind ?? 0) > 0) {
     return { ...baseResult, canCreate: false, blockedReason: 'needs_sync', nextAction: 'sync' }
   }
+  // Every answer below needs the token, and new credentials can also turn the lookup above around.
+  if (await pendingCredentials?.changed) {
+    return getHostedReviewCreationEligibility(args, baseProbe ?? undefined)
+  }
   const authenticated = await isProviderAuthenticated(
     provider,
     args.repoPath,
@@ -305,7 +314,7 @@ export async function createHostedReview(
       ? await provider.createReview(repoPath, resolvedInput, executionHostId, options)
       : await provider.createReview(repoPath, resolvedInput, executionHostId)
   if (result.ok) {
-    // Retire long-lived negative answers immediately after OrcaVIP creates a review (#11532).
+    // Retire long-lived negative answers immediately after Orca creates a review (#11532).
     invalidateHostedReviewBranchCache(repoPath, executionHostId)
   }
   return result

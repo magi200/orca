@@ -13,6 +13,7 @@ import {
   isPierreHighlightsReady,
   subscribePierreHighlightsReady
 } from '@/lib/syntax-highlighting/pierre-highlights-loader'
+import { createListenerSet } from '../../../../../../shared/collections/listener-set'
 
 const LIGHT_THEME = 'orca-chat-light-plus'
 const DARK_THEME = 'orca-chat-dark-plus'
@@ -119,26 +120,20 @@ export function useNativeChatDiffWorkerPool(
 
 const warmed = new Set<string>()
 let highlighterFailed = false
-const failureListeners = new Set<() => void>()
+const failureListeners = createListenerSet()
 
 function setHighlighterFailed(failed: boolean): void {
   if (highlighterFailed !== failed) {
     highlighterFailed = failed
-    failureListeners.forEach((listener) => listener())
+    failureListeners.notify()
   }
 }
 
 export function useNativeChatDiffHighlighterFailed(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      failureListeners.add(listener)
-      return () => failureListeners.delete(listener)
-    },
-    () => highlighterFailed
-  )
+  return useSyncExternalStore(failureListeners.subscribe, () => highlighterFailed)
 }
 
-/** Diffs tokenize only after OrcaVIP's highlighter loads, in the page or in the pool, whose workers also fill the page's shared highlighter. */
+/** Diffs tokenize only after Orca's highlighter loads, in the page or in the pool, whose workers also fill the page's shared highlighter. */
 export function useNativeChatDiffHighlighterReady(): boolean {
   return useSyncExternalStore(subscribePierreHighlightsReady, isPierreHighlightsReady)
 }
@@ -150,7 +145,7 @@ export function warmNativeChatDiffHighlighter(path: string): void {
     return
   }
   warmed.add(language)
-  // In-page diffs share OrcaVIP's highlighter module, so it must be initialized before they tokenize.
+  // In-page diffs share Orca's highlighter module, so it must be initialized before they tokenize.
   ensurePierreHighlightsLoaded()
     .then(() =>
       preloadHighlighter({

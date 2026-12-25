@@ -166,7 +166,7 @@ export function describeThisDevice(): string {
       : (/Android|Windows|Macintosh|Linux/.exec(userAgent)?.[0].replace('Macintosh', 'Mac') ??
         'Web')
   const place = window.matchMedia('(display-mode: standalone)').matches
-    ? 'OrcaVIP'
+    ? 'My Orca'
     : (/Edg|Firefox|FxiOS|CriOS|Chrome|Safari/
         .exec(userAgent)?.[0]
         .replace('Edg', 'Edge')

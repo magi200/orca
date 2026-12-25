@@ -130,9 +130,17 @@ export const RULES = [
   {
     name: 'Linux folders',
     files: CODE,
-    find: /(?<=\.local\/share\/|\.cache\/|\.config[}]?\/|Application Support\/|XDG_(?:DATA|CACHE|CONFIG)_HOME[^\s"'`]{0,24}\/)orca(?=[/'"`\s]|$)/gm,
+    find: /(?<=\.local\/share\/|\.cache\/|\.config[}]?\/|Application Support\/|XDG_(?:DATA|CACHE|CONFIG)_HOME[^\s"'`]{0,24}\/)orca(?=[/'"`}\s]|\.$|$)/gm,
     to: slug,
     min: 20
+  },
+  {
+    name: 'Linux folders in parts',
+    files: /^src\//,
+    skip: /\.test\.|test-(?:fixtures?|harness|support)\./,
+    find: /(?<='share',\s*)'orca'/g,
+    to: `'${slug}'`,
+    min: 4
   },
   {
     name: 'Windows folders',
@@ -149,11 +157,18 @@ export const RULES = [
     min: 10
   },
   {
-    name: 'workspaces folder',
+    name: 'workspaces and projects folders',
     files: /^(src|mobile\/src)\//,
-    find: /(?<=[~}/\\]|\/)orca(?=[/\\]+workspaces\b)/g,
+    find: /(?<=[~}/\\]|\/)orca(?=[/\\]+(?:workspaces|projects)\b)/g,
     to: slug,
     min: 3
+  },
+  {
+    name: 'projects folder in parts',
+    files: /^src\//,
+    find: /'orca'(?=,\s*'projects\b)/g,
+    to: `'${slug}'`,
+    min: 1
   },
   {
     name: 'default port',
@@ -167,63 +182,31 @@ export const RULES = [
 
 const at = (file, find, to, count = 1) => ({ file, find, to, count })
 const APP_DATA = `'orca')`
-/** Single places a general rule cannot tell apart. Each must match exactly `count` times. */
+/** Single places a general rule cannot tell apart. Each must match exactly `count` times.
+ *  A file is found by the end of its path, and must be the only one; common names need their folder. */
 export const EDITS = [
-  at(
-    'src/main/bots/profile-state-root.ts',
-    `join(paths.appData, ${APP_DATA}`,
-    `join(paths.appData, '${slug}')`
-  ),
-  at('src/main/codex/configuration/homes/codex-home-paths.ts', APP_DATA, `'${slug}')`, 3),
-  at('src/cli/runtime/profile/metadata.ts', APP_DATA, `'${slug}')`, 3),
-  at(
-    'src/shared/remote-runtime/serve-supervisor/serve-bundle-coordination.ts',
-    APP_DATA,
-    `'${slug}')`
-  ),
-  at(
-    'src/main/codex/configuration/homes/managed-wsl-codex-home-registry.ts',
-    `segment === 'orca'`,
-    `segment === '${slug}'`
-  ),
-  at(
-    'src/main/codex/configuration/settings/codex-config-sync-wsl-pass.ts',
-    `'share', 'orca'`,
-    `'share', '${slug}'`
-  ),
-  at(
-    'src/main/ipc/worktrees/paths/worktree-logic.ts',
-    `'orca', 'workspaces'`,
-    `'${slug}', 'workspaces'`
-  ),
-  at(
-    'src/shared/agent-hook-listener/configuration/orca-root-trace-read.ts',
-    `['orca', `,
-    `['${slug}', `
-  ),
-  at(
-    'src/main/updater/lifecycle/windows-update-install-directory.ts',
-    `'orca.exe'`,
-    `'${slug}.exe'`
-  ),
+  at('profile-state-root.ts', `join(paths.appData, ${APP_DATA}`, `join(paths.appData, '${slug}')`),
+  at('codex-home-paths.ts', APP_DATA, `'${slug}')`, 3),
+  at('profile/metadata.ts', APP_DATA, `'${slug}')`, 3),
+  at('serve-bundle-coordination.ts', APP_DATA, `'${slug}')`),
+  at('managed-wsl-codex-home-registry.ts', `segment === 'orca'`, `segment === '${slug}'`),
+  at('worktree-logic.ts', `'orca', 'workspaces'`, `'${slug}', 'workspaces'`),
+  at('create-project-defaults.ts', `(trimmedHomeDir, 'orca')`, `(trimmedHomeDir, '${slug}')`),
+  at('orca-root-trace-read.ts', `['orca', `, `['${slug}', `),
+  at('windows-update-install-directory.ts', `'orca.exe'`, `'${slug}.exe'`),
   at('native/windows-cli-launcher/src/main.rs', 'base.join("orca")', `base.join("${slug}")`),
-  at(
-    'src/main/startup/open-routing/orca-protocol-registration.ts',
-    `ProtocolClient('orca')`,
-    `ProtocolClient('${slug}')`,
-    2
-  ),
+  at('orca-protocol-registration.ts', `ProtocolClient('orca')`, `ProtocolClient('${slug}')`, 2),
   at('config/electron-builder.config.cjs', `schemes: ['orca']`, `schemes: ['${slug}']`),
   // Links arrive under this app's own scheme; everything behind this line keeps upstream's.
   at(
-    'src/main/startup/deep-link-state.ts',
+    'deep-link-state.ts',
     'function deepLinkOf(value: string): DeepLink | null {\n',
     `function deepLinkOf(raw: string): DeepLink | null {\n  const value = raw.replace(/^${slug}:/i, 'orca:')\n`
   ),
 
   // `orca` on the PC's PATH stays official Orca's; only this app's own terminals resolve it here.
   at(
-    'src/main/cli/packaged-assets/bundled-cli-launcher-path.ts',
+    'bundled-cli-launcher-path.ts',
     `return join(resourcesPath, 'bin', 'orca.exe')\n  }\n  return null\n}\n`,
     `return join(resourcesPath, 'agent-bin', 'orca.exe')
   }
@@ -241,41 +224,28 @@ export function getRegisteredLauncherPath(
 }
 `
   ),
+  at('cli-install-location.ts', 'getBundledLauncherPath', 'getRegisteredLauncherPath', 3),
   at(
-    'src/main/cli/installation/cli-install-location.ts',
-    'getBundledLauncherPath',
-    'getRegisteredLauncherPath',
-    3
-  ),
-  at(
-    'src/main/cli/installation/cli-install-location.ts',
+    'cli-install-location.ts',
     `? LINUX_CLI_COMMAND_NAME : 'orca'`,
     `? LINUX_CLI_COMMAND_NAME : this.platform === 'win32' ? '${slug}' : 'orca'`
   ),
+  at('cli-path-registration.test.ts', `'orca.exe'), 'stub'`, `'${slug}.exe'), 'stub'`),
   at(
-    'src/main/cli/command-paths/cli-path-registration.test.ts',
-    `'orca.exe'), 'stub'`,
-    `'${slug}.exe'), 'stub'`
-  ),
-  at(
-    'src/main/cli/launchers/orca-cli-child-path.ts',
+    'orca-cli-child-path.ts',
     `const bundledCliBin = join(opts.resourcesPath, 'bin')`,
     `const bundledCliBin = join(opts.resourcesPath, platform === 'win32' ? 'agent-bin' : 'bin')`
   ),
-  at('src/main/cli/wsl/wsl-managed-cli.ts', `? LINUX_CLI_COMMAND_NAME :`, `? '${slug}' :`),
+  at('wsl-managed-cli.ts', `? LINUX_CLI_COMMAND_NAME :`, `? '${slug}' :`),
   at(
-    'src/main/cli/wsl/wsl-managed-cli.ts',
+    'wsl-managed-cli.ts',
     `import {\n  getBundledLauncherPath,\n  LINUX_CLI_COMMAND_NAME\n} from`,
     'import { getBundledLauncherPath } from'
   ),
+  at('wsl-cli-status.ts', `WSL_COMMAND_NAME = 'orca-ide'`, `WSL_COMMAND_NAME = '${slug}'`),
+  at('wsl-cli-scripts.ts', '(?:orca|orca-ide)$', `(?:orca|orca-ide|${slug})$`),
   at(
-    'src/main/cli/wsl/wsl-cli-status.ts',
-    `WSL_COMMAND_NAME = 'orca-ide'`,
-    `WSL_COMMAND_NAME = '${slug}'`
-  ),
-  at('src/main/cli/wsl/wsl-cli-scripts.ts', '(?:orca|orca-ide)$', `(?:orca|orca-ide|${slug})$`),
-  at(
-    'src/cli/orchestration/recovery/runtime-compatibility.ts',
+    'runtime-compatibility.ts',
     `export function resolveInvokedCliCommand(): string {\n`,
     `export function resolveInvokedCliCommand(): string {\n  if (process.env.ORCAVIP_CLI_NAME === '${slug}') {\n    return '${slug}'\n  }\n`
   ),
@@ -290,11 +260,7 @@ export function getRegisteredLauncherPath(
     }
 `
   ),
-  at(
-    'src/cli/orchestration/recovery/runtime-compatibility.test.ts',
-    `\\\\bin\\\\${product}.exe`,
-    `\\\\bin\\\\Orca.exe`
-  ),
+  at('runtime-compatibility.test.ts', `\\\\bin\\\\${product}.exe`, `\\\\bin\\\\Orca.exe`),
   at(
     'config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs',
     `'resources', 'bin', 'orca.exe'`,
@@ -313,7 +279,7 @@ export function getRegisteredLauncherPath(
 
   // Started from official Orca's terminal, this app must not pass on that terminal's identity.
   at(
-    'src/main/ipc/pty/host-env/inherited-orca-identity-env.ts',
+    'inherited-orca-identity-env.ts',
     `readonly string[] = [\n  'ORCA_TERMINAL_HANDLE',\n`,
     `readonly string[] = [
   'ORCA_TERMINAL_HANDLE',
@@ -330,7 +296,7 @@ export function getRegisteredLauncherPath(
 
   // No Mac builds or tests the darwin server for this app, so a Mac SSH host is told it is unsupported.
   at(
-    'src/shared/node-runtime/node-runtime-pin.ts',
+    'node-runtime-pin.ts',
     'ORCAD_TEMPLATE_TARGETS: readonly ServerTarget[] = SERVER_TARGETS\n',
     `ORCAD_TEMPLATE_TARGETS: readonly ServerTarget[] = SERVER_TARGETS.filter(
   (target) => !target.startsWith('darwin-')
@@ -339,12 +305,12 @@ export function getRegisteredLauncherPath(
 
   // The fork's v1.4.321 release still installs over official Orca, so no path may offer it.
   at(
-    'src/main/updater/releases/updater-daemon-protocol-hold.ts',
+    'updater-daemon-protocol-hold.ts',
     `import type { UpdaterCodedMessage } from`,
     'import { updaterCodedMessage, type UpdaterCodedMessage } from'
   ),
   at(
-    'src/main/updater/releases/updater-daemon-protocol-hold.ts',
+    'updater-daemon-protocol-hold.ts',
     `(info: {
   version: string
 }): UpdaterCodedMessage | null {
@@ -411,4 +377,23 @@ export const FORBIDDEN = [
   },
   { name: 'official port', files: /^src\/main\//, find: /DEFAULT_WS_PORT = 6768/ },
   { name: 'official links', files: /^src\/main\//, find: /ProtocolClient\('orca'\)/ }
+]
+
+/** Code that may name official Orca's data folder, each with its reason. Everything else stops the build. */
+export const OFFICIAL_FOLDER_EXCEPTIONS = [
+  {
+    file: 'external-palette-watcher.ts',
+    code: [`join(configHome, 'orca', 'theme.toml')`],
+    reason: 'A theme the user writes by hand; it is only read, so both apps may show it.'
+  },
+  {
+    file: 'settings-file-path.ts',
+    code: [
+      `join(home, 'Library', 'Application Support', 'orca')`,
+      `join(process.env.APPDATA, 'orca')`,
+      `join(process.env.XDG_CONFIG_HOME || join(home, '.config'), 'orca')`
+    ],
+    reason:
+      'Only compared with, never opened. Renaming it would move the settings file of installed copies.'
+  }
 ]

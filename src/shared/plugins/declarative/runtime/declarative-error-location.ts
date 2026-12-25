@@ -1,6 +1,7 @@
 import { originalPluginPosition } from './declarative-source-maps'
+import { errorMessage } from '../../../errors/error-message'
 
-/** Mirrors PLUGIN_FRAME_RESERVED_SEGMENT: OrcaVIP's own files (this runtime) are never the culprit. */
+/** Mirrors PLUGIN_FRAME_RESERVED_SEGMENT: Orca's own files (this runtime) are never the culprit. */
 export const ORCA_RESERVED_PATH_PREFIX = '/__orca/'
 
 const STACK_FRAME_URL = /([a-z][a-z0-9+.-]*:\/\/[^\s()]+):(\d+):(\d+)\)?\s*$/i
@@ -13,7 +14,7 @@ function pageBase(): string | null {
 
 type PluginFrame = { path: string; line: number; column: number }
 
-/** The plugin file a stack line runs in, at its source position; null for OrcaVIP's or foreign code. */
+/** The plugin file a stack line runs in, at its source position; null for Orca's or foreign code. */
 function pluginFrame(stackLine: string, base: string): PluginFrame | 'orca' | null {
   const match = STACK_FRAME_URL.exec(stackLine)
   const url = match?.[1]
@@ -51,7 +52,7 @@ export function pluginErrorLocation(stack: string, base: string): string | null 
  * (as `orca plugin check` reports it); a message that already names its file is kept.
  */
 export function describePluginError(error: unknown, base = pageBase()): string {
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   const stack = error instanceof Error && typeof error.stack === 'string' ? error.stack : ''
   const at = base && !LOCATED_MESSAGE.test(message) ? pluginErrorLocation(stack, base) : null
   if (!at) {
@@ -63,11 +64,11 @@ export function describePluginError(error: unknown, base = pageBase()): string {
 
 /**
  * What `orca plugin logs` shows: the located message, then the stack's frames at source positions
- * with OrcaVIP's runtime frames left out. A message that already names its location stands alone.
+ * with Orca's runtime frames left out. A message that already names its location stands alone.
  */
 export function describePluginErrorForLog(error: unknown, base = pageBase()): string {
   const headline = describePluginError(error, base)
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   const stack = error instanceof Error && typeof error.stack === 'string' ? error.stack : ''
   if (!base || LOCATED_MESSAGE.test(message)) {
     return base ? headline : stack || headline

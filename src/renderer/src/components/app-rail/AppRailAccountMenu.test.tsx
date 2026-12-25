@@ -12,16 +12,16 @@ const CLOUD: OrcaProfileCloudSummary = {
 
 describe('appRailAccount', () => {
   it('prefers the display name, then the email, then the fallback', () => {
-    expect(appRailAccount(CLOUD, 'OrcaVIP account')).toEqual({
+    expect(appRailAccount(CLOUD, 'Orca account')).toEqual({
       name: 'Alex Chen',
       email: 'alex@example.com',
       initial: 'A'
     })
-    expect(appRailAccount({ ...CLOUD, displayName: '  ' }, 'OrcaVIP account').name).toBe(
+    expect(appRailAccount({ ...CLOUD, displayName: '  ' }, 'Orca account').name).toBe(
       'alex@example.com'
     )
-    expect(appRailAccount(undefined, 'OrcaVIP account')).toEqual({
-      name: 'OrcaVIP account',
+    expect(appRailAccount(undefined, 'Orca account')).toEqual({
+      name: 'Orca account',
       email: undefined,
       initial: 'O'
     })

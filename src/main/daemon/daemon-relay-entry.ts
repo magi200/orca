@@ -26,6 +26,7 @@ import { MacosLoginSessionDeathWatch } from './process-scopes/macos-login-sessio
 import { PROTOCOL_VERSION } from './protocol/daemon-protocol-version'
 import { uncaughtExceptionLogDetails } from './pty-subprocess/daemon-native-pty-exception'
 import { DaemonRelayServer } from './server/daemon-relay-server'
+import { errorMessage } from '../../shared/errors/error-message'
 
 function canHostProviderSpawn(): boolean {
   if (
@@ -35,7 +36,7 @@ function canHostProviderSpawn(): boolean {
   ) {
     return false
   }
-  return process.execPath.endsWith('/OrcaVIP Agents.app/Contents/MacOS/OrcaVIP Agents')
+  return process.execPath.endsWith('/Orca Agents.app/Contents/MacOS/Orca Agents')
 }
 
 export async function runRelayDaemonEntry(argv = process.argv.slice(2)): Promise<void> {
@@ -106,7 +107,7 @@ export async function runRelayDaemonEntry(argv = process.argv.slice(2)): Promise
       }
     } catch (error) {
       daemonLog.log('shutdown-error', {
-        message: error instanceof Error ? error.message : String(error)
+        message: errorMessage(error)
       })
     } finally {
       shutdownDeadline.cancel()
