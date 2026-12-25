@@ -252,7 +252,7 @@ export function settleCaseOnlyRenamedTabs(
   target: EditorExternalWatchTarget,
   files: readonly OpenFile[]
 ): void {
-  // Why: Orca's own move rekeys the tab; its old spelling's answer says nothing about the moved tab.
+  // Why: OrcaVIP's own move rekeys the tab; its old spelling's answer says nothing about the moved tab.
   const settled = files.filter(
     (file) => !isActiveMoveSourcePath(target.worktreeId, target.runtimeEnvironmentId, file.filePath)
   )

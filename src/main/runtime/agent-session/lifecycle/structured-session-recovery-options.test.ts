@@ -13,7 +13,7 @@ beforeEach(async () => {
   vi.stubEnv('HOME', join(root, 'user'))
   vi.stubEnv('USERPROFILE', join(root, 'user'))
   vi.stubEnv('CODEX_HOME', '')
-  vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
 })
 
 afterEach(async () => {

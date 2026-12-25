@@ -75,10 +75,10 @@ function launch(blocked: string | null): ReturnType<typeof launchOrcadAndAwaitRe
   return launchOrcadAndAwaitReadiness(
     { conn, host: getRemoteHostPlatform('linux-x64'), sleep: async () => {} },
     {
-      remoteInstallDir: '/home/u/.orca-remote/orcad-0.1.0+aa01',
+      remoteInstallDir: '/home/u/.orcavip-remote/orcad-0.1.0+aa01',
       nodePath: '/usr/bin/node',
       fullVersion: '0.1.0+aa01',
-      userDataDir: '/home/u/.orca',
+      userDataDir: '/home/u/.orcavip',
       bindHost: '127.0.0.1',
       port: 7777,
       activationRoot: ACTIVATION_ROOT
@@ -185,7 +185,7 @@ describe('a launch the slot guard refuses, outside any activation recovery', () 
   it('starts counting again after a connect that found the active server live and ready', async () => {
     expect((await refusal('M1')).retry).toBe(true)
     expect((await refusal('M1', 30)).retry).toBe(true)
-    const installDir = '/home/u/.orca-remote/orcad-0.1.0+aa01'
+    const installDir = '/home/u/.orcavip-remote/orcad-0.1.0+aa01'
     host.liveness = orcadLivenessProbeCommand(getRemoteHostPlatform('linux-x64'), installDir)
     await probeActiveOrcadReadiness(
       { conn, host: getRemoteHostPlatform('linux-x64'), remoteInstallDir: installDir },

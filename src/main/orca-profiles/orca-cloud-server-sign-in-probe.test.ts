@@ -23,7 +23,7 @@ afterEach(() => {
 })
 
 describe('probeOrcaServerSignIn', () => {
-  it('explains a rejected certificate instead of claiming Orca Cloud is unreachable', async () => {
+  it('explains a rejected certificate instead of claiming OrcaVIP Cloud is unreachable', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
@@ -53,7 +53,7 @@ describe('probeOrcaServerSignIn', () => {
     )
 
     await expect(probeOrcaServerSignIn(CONFIG, 'orca-server')).rejects.toThrow(
-      "Couldn't reach Orca Cloud. Check this server's network and try again."
+      "Couldn't reach OrcaVIP Cloud. Check this server's network and try again."
     )
   })
 })

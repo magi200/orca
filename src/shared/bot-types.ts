@@ -129,7 +129,7 @@ export function botHasConnector(
   )
 }
 
-/** Every Bot field that connects an app able to wake the bot from outside Orca. */
+/** Every Bot field that connects an app able to wake the bot from outside OrcaVIP. */
 export const BOT_WAKE_CONNECTION_FIELDS = [
   'slack',
   'slackApps',
@@ -144,7 +144,7 @@ export const BOT_WAKE_CONNECTION_FIELDS = [
 export type BotWakeConnectionField = (typeof BOT_WAKE_CONNECTION_FIELDS)[number]
 export type BotWakeConnectionOwner = Partial<Pick<Bot, BotWakeConnectionField>>
 
-/** Whether the bot has any app connection (cloud or local) that can wake it from outside Orca. */
+/** Whether the bot has any app connection (cloud or local) that can wake it from outside OrcaVIP. */
 export function botHasWakeConnection(bot: BotWakeConnectionOwner): boolean {
   return (
     botSlackApps({ slack: bot.slack ?? null, slackApps: bot.slackApps }).length > 0 ||
