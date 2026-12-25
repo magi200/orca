@@ -4,10 +4,10 @@ import { markdownToDocText } from './google-docs-markdown'
 it('keeps the parentheses that belong to a link address', async () => {
   expect(
     await markdownToDocText(
-      'See [Orca](https://en.wikipedia.org/wiki/Orca_(disambiguation)) first.'
+      'See [OrcaVIP](https://en.wikipedia.org/wiki/Orca_(disambiguation)) first.'
     )
   ).toMatchObject({
-    text: 'See Orca first.',
+    text: 'See OrcaVIP first.',
     spans: [{ start: 4, end: 8, link: 'https://en.wikipedia.org/wiki/Orca_(disambiguation)' }]
   })
 })
@@ -50,10 +50,10 @@ it('links a link that has a quoted title, leaving the title out', async () => {
 it('links an address written in angle brackets and keeps malformed ones literal', async () => {
   expect(
     await markdownToDocText(
-      'See [Orca](<https://en.wikipedia.org/wiki/Orca_(film)>), [u](<https://x.com/a)b>), and [b](<https://x.com/b> "B").'
+      'See [OrcaVIP](<https://en.wikipedia.org/wiki/Orca_(film)>), [u](<https://x.com/a)b>), and [b](<https://x.com/b> "B").'
     )
   ).toMatchObject({
-    text: 'See Orca, u, and b.',
+    text: 'See OrcaVIP, u, and b.',
     spans: [
       { start: 4, end: 8, link: 'https://en.wikipedia.org/wiki/Orca_(film)' },
       { start: 10, end: 11, link: 'https://x.com/a)b' },

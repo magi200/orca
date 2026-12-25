@@ -144,7 +144,7 @@ export async function isFilledDirectory(path: string): Promise<boolean> {
   return Boolean((await lstatIfPresent(path))?.isDirectory()) && (await readdir(path)).length > 0
 }
 
-/** Names Orca never links; `synced` holds each claude.ai account's own skills. */
+/** Names OrcaVIP never links; `synced` holds each claude.ai account's own skills. */
 function isReservedSkillName(name: string): boolean {
   return name === 'synced' || name.startsWith('.')
 }
