@@ -10,6 +10,7 @@ import {
 } from '../mac-install/updater-mac-install'
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
 import { commitServeSupervisorPark } from './serve-supervisor-install-park'
+import { askAdministratorForUpdate } from './windows-administrator-update'
 import { armUpdateInstallExitWatchdog } from '../update-install-exit-watchdog'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
@@ -119,6 +120,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         if (!canProceed()) {
           return
         }
+        await askAdministratorForUpdate()
         await commitServeSupervisorPark(() => getMacUpdateRunningInstances())
         // Deferred staging begins inside the native install call below.
         await (this.isMacStagingDeferredToInstall() ? prepareRestart() : null)
