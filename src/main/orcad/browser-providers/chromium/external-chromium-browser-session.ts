@@ -234,7 +234,7 @@ export class ExternalChromiumBrowserSession {
 
   async run(
     command: readonly string[],
-    // Raw CLI tokens permit global options. Use only for Orca-authored or passthrough lines.
+    // Raw CLI tokens permit global options. Use only for OrcaVIP-authored or passthrough lines.
     options: RunOptions = {}
   ): Promise<unknown> {
     const { envelope, stderr } = await this.execute(

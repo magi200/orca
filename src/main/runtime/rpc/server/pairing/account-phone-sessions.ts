@@ -92,7 +92,7 @@ export class AccountPhoneSessions<Device extends SignedInDevice = DeviceEntry> {
     }
   }
 
-  /** Remove, as a person asks for it: a phone opened by sign-in is signed out of Orca too, which
+  /** Remove, as a person asks for it: a phone opened by sign-in is signed out of OrcaVIP too, which
    *  `signedOut` tells once tried. */
   remove(device: Device): { revoked: boolean; signedOut?: Promise<boolean> } {
     const { access, devices, revoke } = this.deps

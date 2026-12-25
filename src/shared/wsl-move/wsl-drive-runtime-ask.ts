@@ -110,7 +110,7 @@ export function wslDistroOf(
 }
 
 /**
- * Orca's Git already runs on Windows, terminals kept in WSL by choice (D1c, or Use Git for Windows):
+ * OrcaVIP's Git already runs on Windows, terminals kept in WSL by choice (D1c, or Use Git for Windows):
  * the card would only offer to move it again.
  */
 function runsWindowsGit(project: AskProject): boolean {

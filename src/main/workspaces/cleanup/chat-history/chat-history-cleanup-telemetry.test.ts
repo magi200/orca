@@ -425,7 +425,7 @@ describe('chat_history_cleanup_run telemetry', () => {
 
   it('reports noWriterLocks instead of openInCodex when Codex homes lack thread-writer-locks', async () => {
     const root = makeTempDir('orca-telemetry-nolocks-')
-    vi.stubEnv('ORCA_USER_DATA_PATH', join(root, 'user-data'))
+    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(root, 'user-data'))
     const homeWithoutLocks = join(root, 'codex-old')
     const homeWithLocks = join(root, 'codex-new')
     const id = '00000001-0000-4000-8000-000000000001'
