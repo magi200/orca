@@ -21,16 +21,22 @@ Set-Location '$(Split-Path $PSScriptRoot)'
 try { & { $Script; if (`$LASTEXITCODE) { throw "exit `$LASTEXITCODE" } } *>&1 | Out-File '$Log' -Encoding utf8; `$code = 0 } catch { `$_ | Out-String | Add-Content '$Log' }
 Set-Content '$Log.exit' `$code
 "@
-# Windows' own shell would start again as the runner's account.
-Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' AutoRestartShell 0 -Type DWord
-Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Process "$env:windir\explorer.exe" -Credential $who -LoadUserProfile -WorkingDirectory $env:windir
-Start-Sleep -Seconds 12
-# Without a question here: this runner is set to elevate administrators silently.
+# This runner elevates administrators silently, so the first step up asks nothing.
 $start = "Start-Process '$pwsh' -Verb RunAs -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','$elevated'"
-Start-Process $pwsh -Credential $who -LoadUserProfile -WorkingDirectory $env:windir -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', "`"$start`""
+Set-Content "$env:RUNNER_TEMP\normal.ps1" $start
+Set-Content "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\proof.cmd" "@if /i `"%USERNAME%`"==`"$name`" start `"`" /min `"$pwsh`" -NoProfile -ExecutionPolicy Bypass -File `"$env:RUNNER_TEMP\normal.ps1`"" -Encoding ascii
+# A session of its own, as if the person had signed in: only there do the desktop and the account belong together.
+$ts = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
+Set-ItemProperty $ts fDenyTSConnections 0 -Type DWord
+Set-ItemProperty "$ts\WinStations\RDP-Tcp" UserAuthentication 0 -Type DWord
+Start-Service TermService
+New-Item 'HKCU:\Software\Microsoft\Terminal Server Client' -Force | Set-ItemProperty -Name AuthenticationLevelOverride -Value 0 -Type DWord
+cmdkey /generic:TERMSRV/127.0.0.2 /user:"$env:COMPUTERNAME\$name" /pass:$password | Out-Null
+Start-Process mstsc.exe -ArgumentList '/v:127.0.0.2', '/w:1280', '/h:900'
+for ($i = 0; $i -lt 30 -and -not (Get-Process explorer -IncludeUserName | Where-Object UserName -like "*\$name"); $i++) { Start-Sleep -Seconds 3 }
+quser 2>&1 | Out-Host
 $shown = 0
-$deadline = (Get-Date).AddMinutes(40)
+$deadline = (Get-Date).AddMinutes([double]($env:PROOF_MINUTES ?? 40))
 do {
   Start-Sleep -Seconds 2
   $lines = @(Get-Content $Log -ErrorAction SilentlyContinue)
