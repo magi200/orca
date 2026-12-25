@@ -216,6 +216,7 @@ export async function finishTelegramConnect(p: {
     hasTopicsEnabled: me.has_topics_enabled,
     updatedAt: new Date().toISOString()
   }
+  const recovering = typeof p.host === 'function'
   const existedBefore = typeof p.host !== 'function' && p.host.getCredential(telegramBotId) !== null
   const host = typeof p.host === 'function' ? await p.host(cred) : p.host
   const replace =
@@ -226,7 +227,7 @@ export async function finishTelegramConnect(p: {
       existedBefore || committed.hadLink || p.input.replaceTelegramBotId === telegramBotId
     if (!isReconnect) {
       host.applyDefaultSettings(telegramBotId, true)
-    } else if (cred.canReadAllGroupMessages !== true) {
+    } else if (!recovering && cred.canReadAllGroupMessages !== true) {
       host.applyDefaultSettings(telegramBotId, false)
     }
   }

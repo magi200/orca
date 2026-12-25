@@ -1,4 +1,5 @@
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { RepoSlice } from '../repos/repo-state'
 import type {
   ProjectGroup,
@@ -16,8 +17,8 @@ import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { persistProjectGroupUpdates } from './project-group-update-persistence'
 
 export function createProjectGroupBatchUpdateAction(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): RepoSlice['updateProjectGroups'] {
   return async (mutations) => {
     const state = get()

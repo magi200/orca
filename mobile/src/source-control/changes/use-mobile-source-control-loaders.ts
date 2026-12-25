@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import { hashKey, useQueryClient } from '@tanstack/react-query'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import type { SourceControlReviewBase } from '../../../../src/shared/source-control/decisions/source-control-base-ref-resolution'
-import { useShownReviewBase } from '../review/pull-request/use-shown-review-base'
 import type { MobileSourceControlSettings } from '../settings/mobile-source-control-settings-operations'
 import { useMobileSourceControlSettings } from '../settings/mobile-source-control-settings'
 import { useFocusEffect } from 'expo-router'
@@ -16,8 +14,8 @@ import { defineHostQuery, readHostQueryLive, useHostQuery } from '../../query/ho
 import { hostScreenState } from '../../query/host-query-screen-state'
 import { useLastShownData } from '../../query/use-last-shown-data'
 import {
-  readBranchCompareForBases,
-  type BranchCompareOutcome
+  readBranchCompareOutcome,
+  type BranchCompareAttempt
 } from '../branches/mobile-branch-compare-outcome'
 import {
   gitStatusOpenKey,
@@ -25,8 +23,6 @@ import {
   publishGitStatusSummary,
   type GitStatusRead
 } from './mobile-git-status-query'
-import { useChangesBaseRefs } from './use-changes-base-refs'
-import type { MobileBranchCompareBases } from '../branches/mobile-branch-base-ref'
 import { hostQueryKey } from '../../query/host-query-key'
 import type {
   LoadStatusOptions,
@@ -46,21 +42,19 @@ type Params = {
 
 const NO_INPUT = {}
 
-// Keyed by the bases rather than the review or upstream behind them, so only a moved base compares again.
-type ChangesCompareInput = { read: number } & MobileBranchCompareBases
-
-const NO_COMPARE_INPUT: ChangesCompareInput = {
-  read: 0,
-  compareBaseRef: null,
-  missingReviewBaseFallback: null
-}
+// The compare base can be the branch's upstream, so each status read Changes shows brings its own compare.
+type ChangesCompareInput = { read: number; upstream: boolean; upstreamName: string | null }
 
 // One compare per status read: going back and forth finds it, and a failed one is read again when Changes is back on top.
-const changesBranchCompareQuery = defineHostQuery<ChangesCompareInput, BranchCompareOutcome>({
+const changesBranchCompareQuery = defineHostQuery<ChangesCompareInput, BranchCompareAttempt>({
   family: 'git.changesBranchCompare',
   staleTime: (query) => (query.state.data?.kind === 'failed' ? 0 : Infinity),
   gcTime: 60_000,
-  fetch: (client, target, input) => readBranchCompareForBases(client, target.worktree ?? '', input)
+  fetch: (client, target, input) =>
+    readBranchCompareOutcome(client, target.worktree ?? '', {
+      compareAgainstUpstream: input.upstream,
+      upstreamName: input.upstreamName ?? undefined
+    })
 })
 
 export type MobileSourceControlLoaders = {
@@ -72,7 +66,6 @@ export type MobileSourceControlLoaders = {
   // Shown rows are being re-read; feeds the header's refresh line.
   refreshing: boolean
   settings: MobileSourceControlSettings
-  baseReview: SourceControlReviewBase | null
   // Desktop's rebase target; kept apart from the compare so a failed or unsupported compare keeps it.
   rebaseBaseRef: string | null
 }
@@ -155,34 +148,27 @@ export function useMobileSourceControlLoaders(params: Params): MobileSourceContr
   // Each status read that lands, and a new compare setting, brings its compare; Review shares the status
   // entry, so its reads wait until Changes is back on top and then compare once.
   const { data: statusRead, error: statusError, isFetching: statusFetching } = statusQuery
-  const review = useShownReviewBase(hostId, client, target, statusRead)
+  const compareInput = useMemo(
+    (): ChangesCompareInput | null =>
+      statusRead?.kind === 'ready'
+        ? {
+            read: statusQuery.dataUpdatedAt,
+            upstream: compareAgainstUpstream,
+            upstreamName: statusRead.status.upstreamStatus?.upstreamName ?? null
+          }
+        : null,
+    [statusRead, statusQuery.dataUpdatedAt, compareAgainstUpstream]
+  )
   // A read in flight brings its own compare, so a revisit compares once, after its status lands.
-  const compareEnabled =
-    statusRead?.kind === 'ready' && !statusFetching && connState === 'connected'
-  const { compareBases, effectiveBaseRef, baseReview, error } = useChangesBaseRefs({
-    hostId,
-    client,
-    target,
-    statusRead,
-    statusReadAt: statusQuery.dataUpdatedAt,
-    compareAgainstUpstream,
-    review,
-    enabled: compareEnabled,
-    subscribed: focused
-  })
+  const compareEnabled = compareInput !== null && !statusFetching && connState === 'connected'
   const compareQuery = useHostQuery(
     changesBranchCompareQuery,
     { hostId, client },
     target,
-    compareBases ? { read: statusQuery.dataUpdatedAt, ...compareBases } : NO_COMPARE_INPUT,
-    { enabled: compareEnabled && compareBases !== null, subscribed: focused }
+    compareInput ?? { read: 0, upstream: false, upstreamName: null },
+    { enabled: compareEnabled, subscribed: focused }
   )
-  const outcome = useMemo(
-    (): BranchCompareOutcome | undefined =>
-      error === null ? compareQuery.data : { kind: 'failed', message: error },
-    [compareQuery.data, error]
-  )
-  const attempt = useLastShownData(outcome, statusIdentityKey)
+  const attempt = useLastShownData(compareQuery.data, statusIdentityKey)
   // Clearing ready state on a failed or unsupported compare would claim No Changes despite retained branch commits.
   const readyCompare = useLastShownData(
     compareQuery.data?.kind === 'ready' ? compareQuery.data.result : undefined,
@@ -192,13 +178,15 @@ export function useMobileSourceControlLoaders(params: Params): MobileSourceContr
     if (readyCompare) {
       return { kind: 'ready', result: readyCompare }
     }
-    if (compareEnabled && outcome === undefined) {
+    if (compareEnabled && compareQuery.data === undefined) {
       return { kind: 'loading' }
     }
     return attempt?.kind === 'failed'
       ? { kind: 'error', message: attempt.message }
       : { kind: 'idle' }
-  }, [attempt, compareEnabled, outcome, readyCompare])
+  }, [attempt, compareEnabled, compareQuery.data, readyCompare])
+  // Desktop's rebase target; kept apart from the compare so a failed or unsupported compare keeps it.
+  const rebaseBaseRef = attempt?.effectiveBaseRef ?? null
 
   const loadStatus = useCallback(
     async (options?: LoadStatusOptions) => {
@@ -291,7 +279,6 @@ export function useMobileSourceControlLoaders(params: Params): MobileSourceContr
     loadStatus,
     refreshing: statusQuery.isRefetching,
     settings,
-    baseReview,
-    rebaseBaseRef: effectiveBaseRef ?? null
+    rebaseBaseRef
   }
 }

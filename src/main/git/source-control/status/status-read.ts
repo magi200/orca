@@ -28,7 +28,6 @@ import {
 } from '../mutations/operation-run-identity'
 import { parseUnmergedEntry } from '../../../../shared/git/status/git-status-conflict-entries'
 import { getPublishTargetDisplayName } from '../../../../shared/git/remotes/git-publish-target-status'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { doesBranchOwnPushTargetSync } from '../../remotes/worktree-push-target-ownership'
 import { getEffectiveUpstreamStatusCacheKey } from '../upstream/effective-upstream-status-cache'
 import {
@@ -94,7 +93,7 @@ const STATUS_READ_ERROR_MAX_LENGTH = 1_000
 
 function describeStatusReadError(error: unknown): string {
   const stderr = readGitCommandFailureStderr(error)?.trim()
-  const text = stderr || errorMessage(error)
+  const text = stderr || (error instanceof Error ? error.message : String(error))
   return sliceAtCodeUnitLimit(text, STATUS_READ_ERROR_MAX_LENGTH)
 }
 

@@ -34,6 +34,8 @@ export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRu
     context?: TerminalIdentityReadContext
   ): string
 
+  protected armDeliveryRecheck(_ptyId: string): void {}
+
   protected orchestrationPointerPty(): OrchestrationPointerPty {
     return {
       writePty: (ptyId, data) =>
@@ -42,14 +44,12 @@ export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRu
         this.getWindowsPointerEnterDelayMs(ptyId, pointer),
       preparePtyScreenBeforeEnter: (ptyId, options) =>
         this.preparePtyScreenBeforeEnter(ptyId, options),
-      confirmForegroundBeforeEnter: (ptyId) => this.confirmForegroundBeforeEnter(ptyId),
       isPtyBlockedBeforeEnter: (ptyId) => this.isPtyBlockedForMailDelivery(ptyId),
       verifyDeferredPointerInComposer: (ptyId, pointer) =>
         this.verifyDeferredMailPointerInComposer(ptyId, pointer),
       canResumeDeferredEnter: (ptyId) => this.canResumeDeferredMailEnter(ptyId),
       readTypedInputRevision: (ptyId) => this.terminalRunFacts.readTypedInputRevision(ptyId),
-      noteTypedNotice: (ptyId, notice) => this.terminalRunFacts.noteTypedMailNotice(ptyId, notice),
-      armDeliveryRecheck: (ptyId) => this.deliveryRecheck.arm(ptyId),
+      armDeliveryRecheck: (ptyId) => this.armDeliveryRecheck(ptyId),
       armSubmitCheck: (handle, ptyId, pointer, isCurrent) =>
         this.armMailNoticeSubmitCheck(handle, ptyId, pointer, isCurrent),
       reportHeldNotice: (terminal, messageIds) => {
@@ -58,7 +58,7 @@ export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRu
           {
             getDb: () => this.getExistingOrchestrationDb(),
             getProcessIncarnation: (handle) => this.getTerminalProcessIncarnation(handle),
-            readScreen: (handle) => this.unconfirmedWorkerStarts.readScreen(handle),
+            readScreen: (handle) => this.readUnsubmittedWorkerScreen(handle),
             reportDeps: this.workerTurnStopReportDeps
           },
           terminal,
@@ -86,7 +86,7 @@ export abstract class OrcaRuntimeWithWriteOrchestrationPointerPty extends OrcaRu
   protected resolveOrchestrationPointerSubmitTarget(
     ptyId: string
   ): OrchestrationMailboxPointerSubmitTarget | null {
-    const terminal = this.mailboxTerminals.forPty(ptyId)
+    const terminal = this.getOrchestrationMailboxTerminal(ptyId)
     const processIncarnation = terminal && this.getTerminalProcessIncarnation(terminal.handle)
     return processIncarnation ? { terminal, processIncarnation } : null
   }

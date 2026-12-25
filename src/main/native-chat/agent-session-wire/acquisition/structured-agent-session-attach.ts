@@ -37,7 +37,6 @@ import {
   agentSessionFingerprintConflict,
   computeAgentSessionPayloadFingerprint
 } from '../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { agentSessionProviderHandleLinkId } from '../../../runtime/agent-session/ownership/agent-session-provider-handle-link-id'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import type { SqlAgentSessionJournal as AgentSessionJournal } from '../../agent-session-journal/journal-sql-store'
@@ -278,7 +277,7 @@ export function classifyStoreFailure(
   currentFence: number | null,
   record: AgentSessionRecord | null = null
 ): AgentSessionWireRefusal {
-  const rawCode = errorMessage(error)
+  const rawCode = error instanceof Error ? error.message : String(error)
   if (!isAgentSessionWireRefusalCode(rawCode)) {
     throw error
   }

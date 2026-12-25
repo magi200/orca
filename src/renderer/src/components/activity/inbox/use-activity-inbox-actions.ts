@@ -19,8 +19,7 @@ import {
 } from './activity-inbox-bot-item-reads'
 import type { ActivityInboxSelection } from './activity-inbox-selection'
 import type { ActivityInboxRowHandlers } from './ActivityInboxRowControls'
-import type { ActivityInboxBulkAction } from './ActivityInboxBulkActions'
-import type { ActivityInboxPickPreset } from './ActivityInboxPickControl'
+import type { ActivityInboxBulkAction, ActivityInboxPickPreset } from './ActivityInboxToolbar'
 
 type ThreadActions = {
   markThreadsRead: (threads: readonly AgentPaneThread[]) => void
@@ -37,7 +36,7 @@ type Inputs = {
   selection: ActivityInboxSelection
   unreadsOnly: boolean
   keptWhileUnreadsOnly: ReadonlySet<string>
-  /** Keeps opened item popovers anchored under Unreads. */
+  /** Keeps opened rows listed under Unreads after they turn read; marking a row read lets it go. */
   keepListed: (keys: readonly string[]) => void
   openedKey: string | null
   setOpened: (entry: ActivityInboxEntry | null) => void
@@ -100,7 +99,7 @@ export function useActivityInboxActions(inputs: Inputs) {
   // Opening a row marks only that row read: an agent through its acknowledgement, a bot item through its own mark.
   const openEntry = useCallback(
     (entry: ActivityInboxEntry) => {
-      const { setOpened, setPopoverItem, threadActions, keepListed, unreadsOnly } = ref.current
+      const { setOpened, setPopoverItem, threadActions, keepListed } = ref.current
       setOpened(entry)
       if (entry.kind !== 'item') {
         setPopoverItem(null)
@@ -112,7 +111,6 @@ export function useActivityInboxActions(inputs: Inputs) {
       } else if (entry.kind === 'item') {
         markRead([entry])
       }
-      return unreadsOnly && entry.kind === 'agent'
     },
     [markRead]
   )

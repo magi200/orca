@@ -86,7 +86,6 @@ function revokedLiveSummary(summary: AgentSessionStatusSummary): AgentSessionSta
   const {
     hostExecutionOwned: _owned,
     hostExecutionPhase: _phase,
-    startingMcpServers: _startingMcpServers,
     stopping: _stopping,
     compacting: _compacting,
     restartResume: _restartResume,

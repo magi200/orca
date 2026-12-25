@@ -4,7 +4,6 @@ import { terminalSafe } from '../../../shared/terminal/output/terminal-safe-text
 import type { AgentJournalPlanApprovalSubject } from '../../../shared/agent-session/journal/agent-session-journal-approval-subject'
 import { boundJournalPromptText } from '../../native-chat/agent-session-journal/item-lifecycle/journal-prompt-body-bounds'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
-import { AcpAgentError } from '../transport/acp-errors'
 import type { AcpDialect } from './acp-dialect'
 
 const effortOptionsSchema = lazyZodSchema(() =>
@@ -33,7 +32,9 @@ const shellResponseSchema = lazyZodSchema(() =>
 const skillMetaSchema = lazyZodSchema(() =>
   z.looseObject({ _meta: z.looseObject({ type: z.literal('skill') }) })
 )
-const steerReplySchema = lazyZodSchema(() => z.looseObject({ steered: z.boolean() }))
+const steerReplySchema = lazyZodSchema(() =>
+  z.looseObject({ steered: z.boolean(), reason: z.string().optional() })
+)
 
 const SHELL_TAIL = /\nExit Code: -?\d+\nSignal: [^\n]*$/u
 const STDOUT = 'Stdout: '
@@ -101,29 +102,25 @@ function planApproval({ _meta }: ToolCallUpdate): AgentJournalPlanApprovalSubjec
 }
 
 export const CODEBUDDY_ACP_DIALECT: AcpDialect = {
-  // `session/steer` arrived in 2.134.0, and initialize reports neither it nor a version.
+  // Versions before 2.134.0 lack `session/steer`; their method-not-found error falls back to
+  // cancelling and resending.
   sessionSteering: {
-    live: true,
-    probe: async (connection) => (await connection.probeSteerSession?.()) === true,
+    supported: () => true,
     steer: async (connection, _sessionId, { prompt, clientMessageId }) => {
       if (!connection.steerSession) {
-        return 'turnEndRequired'
+        return 'failed'
       }
-      try {
-        const reply = steerReplySchema.safeParse(
-          await connection.steerSession(prompt, clientMessageId)
-        )
-        if (!reply.success) {
-          return undefined
-        }
-        // It refuses slash commands, and anything while it compacts, though its turn runs on.
-        return reply.data.steered ? 'injected' : 'turnEndRequired'
-      } catch (error) {
-        if (error instanceof AcpAgentError) {
-          return 'turnEndRequired'
-        }
-        throw error
+      const reply = steerReplySchema.safeParse(
+        await connection.steerSession(prompt, clientMessageId)
+      )
+      if (!reply.success) {
+        return undefined
       }
+      return reply.data.steered
+        ? 'injected'
+        : reply.data.reason === 'idle'
+          ? 'promptRequired'
+          : 'failed'
     }
   },
   modelEfforts: (model, hasModelOption) => {

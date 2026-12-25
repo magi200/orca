@@ -2,8 +2,7 @@ import {
   awaitProviderChildSpawn,
   directOwnerUnreaped,
   ignoreProviderTransportError,
-  type ProviderChild,
-  type ProviderInputAtExit
+  type ProviderChild
 } from './provider-child'
 import { ProviderStderrTail, STDERR_TAIL_MAX_CHARS } from './provider-stderr-tail'
 import { DirectProviderChild } from './direct-provider-child'
@@ -50,10 +49,8 @@ export type ProviderProcessExit = {
   processless: boolean
   /** Root absence is known independently of the missing CLI wait status. */
   outcomeLost?: true
-  /** The CLI's native owner ended without reporting it, as when both are killed from outside OrcaVIP. */
+  /** The CLI's native owner ended without reporting it, as when both are killed from outside Orca. */
   ownerLost?: true
-  /** State of the CLI's input pipe when a real exit status arrived, or if watcher loss ended it. */
-  inputAtExit?: ProviderInputAtExit
   /** Why the terminal daemon stopped a relayed agent itself; absent for the agent's own exit. */
   relayStop?: ProviderRelayStopReason
 }
@@ -167,9 +164,8 @@ export function spawnManagedProviderProcess(
       code,
       signal,
       processless: false,
-      // Only a native owner loses an outcome; OrcaVIP never signals it, and it ignores TERM, INT and HUP.
-      ...(child.outcomeLost ? { outcomeLost: true, ownerLost: true } : {}),
-      ...(child.inputAtExit ? { inputAtExit: child.inputAtExit } : {})
+      // Only a native owner loses an outcome; Orca never signals it, and it ignores TERM, INT and HUP.
+      ...(child.outcomeLost ? { outcomeLost: true, ownerLost: true } : {})
     })
   const onChildError = (error: unknown): void => {
     spawnFailed ||= child.pid === undefined
@@ -213,7 +209,7 @@ export function spawnManagedProviderProcess(
   child.on('exit', onChildExit).on('error', onChildError).on('close', onChildClose)
   // Hosted launches publish their pid only once the agent host starts them.
   void awaitProviderChildSpawn(child).then(() => {
-    // A chat running OrcaVIP's copy holds that release until it exits.
+    // A chat running Orca's copy holds that release until it exits.
     void noteRuntimeReleaseUser([spec.command, ...spec.args], child.pid)
     if (child.pid !== undefined && !agentMemoryRetired && !child.numericIdentityRetired) {
       // A directly spawned owner keeps its pid until reaped, so its tree (what it still holds after the

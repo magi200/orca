@@ -1,10 +1,10 @@
 import { removeManagedCommands } from '../../../agent-hooks/installation/commands/managed-hook-command-matching'
 import type { HookDefinition } from '../../../agent-hooks/installation/configuration/hook-config-schema'
 import { readHooksJsonWithRaw } from '../../../agent-hooks/installation/configuration/hooks-json-read'
-import type { CodexEventLabel, CodexHookTrustWrite } from '../toml/config-toml-trust'
+import type { CodexEventLabel, CodexTrustEntry } from '../toml/config-toml-trust'
 import { getExplicitHomeCodexHookSourcePath as getCodexExplicitHomeHookSourcePath } from '../identity/codex-trust-identity'
 import {
-  createCodexUserHookEntry,
+  createCodexHookTrustEntry,
   getCodexUserHookMirrorSignature
 } from '../../hooks/definitions/codex-hook-identity'
 import {
@@ -18,7 +18,7 @@ import {
 } from './codex-hook-system-trust'
 
 type MirroredRuntimeUserHookTrustEntry = {
-  entry: CodexHookTrustWrite
+  entry: CodexTrustEntry
   enabled: boolean
 }
 
@@ -111,7 +111,7 @@ function collectMirroredRuntimeUserHookTrustEntries(
         if (isManagedCommand(hook.command)) {
           return
         }
-        const entry = createCodexUserHookEntry(
+        const entry = createCodexHookTrustEntry(
           trustSourcePath,
           eventName,
           groupIndex,

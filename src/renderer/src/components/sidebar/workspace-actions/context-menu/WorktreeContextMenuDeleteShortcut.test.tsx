@@ -17,10 +17,9 @@ const deleteChord = isMac
   ? { key: 'Backspace', code: 'Backspace', metaKey: true, shiftKey: true }
   : { key: 'Backspace', code: 'Backspace', ctrlKey: true, shiftKey: true }
 
-// Both load lazily on first use; a cold import must not count against the waits below.
+// The popup loads lazily on first right-click; a cold import must not count against findByRole's 1 s wait.
 beforeAll(async () => {
   await import('./WorktreeContextMenuPopup')
-  await import('../deletion/delete-worktree-flow')
 })
 
 afterEach(() => {

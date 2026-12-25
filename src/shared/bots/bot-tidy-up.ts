@@ -10,9 +10,14 @@ import type {
 export const TIDY_UP_EVERY_CHOICES = ['night', 'week'] as const
 export type TidyUpEvery = (typeof TIDY_UP_EVERY_CHOICES)[number]
 
+export const TIDY_UP_EVERY_LABELS: Record<TidyUpEvery, string> = {
+  night: 'Each night after 3 AM',
+  week: 'Once a week, after 3 AM'
+}
+
 /** Local hours a default tidy-up starts in while the host is awake; a host asleep through them
  *  catches up once it is awake, until the next scheduled start. */
-const TIDY_UP_HOURS = { from: 3, until: 8 } as const
+export const TIDY_UP_HOURS = { from: 3, until: 8 } as const
 export const TIDY_UP_WINDOW_MS = (TIDY_UP_HOURS.until - TIDY_UP_HOURS.from) * 60 * 60 * 1000
 export const TIDY_UP_DEFAULT_AT = '03:00' as const
 export const TIDY_UP_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -179,15 +184,15 @@ export type BotTidyUpView = z.infer<typeof BotTidyUpViewSchema>
 export type TidyNowRefusal = 'not_found' | 'unsupported' | 'paused' | 'running' | 'busy'
 
 // The Home Chat line a tidy-up that changed something leaves; older clients paint its `text`.
-const TIDY_UP_NOTE_PRESENTATION = 'tidy-up'
+export const TIDY_UP_NOTE_PRESENTATION = 'tidy-up'
 
 export type BotTidyUpNote = { botId: string; changes: number }
 
-const TIDY_UP_NOTE_COPY = {
+export const TIDY_UP_NOTE_COPY = {
   tidied: 'Tidied memory · {{count}} changes'
 } as const
 
-function tidyUpNoteText(note: BotTidyUpNote): string {
+export function tidyUpNoteText(note: BotTidyUpNote): string {
   return TIDY_UP_NOTE_COPY.tidied.replace('{{count}}', String(note.changes))
 }
 
@@ -207,7 +212,7 @@ export function tidyUpNoteOf(body: AgentJournalItemBody): BotTidyUpNote | null {
   return 'tidyUp' in body ? readTidyUpNote(body.tidyUp) : null
 }
 
-function readTidyUpNote(value: unknown): BotTidyUpNote | null {
+export function readTidyUpNote(value: unknown): BotTidyUpNote | null {
   if (typeof value !== 'object' || value === null) {
     return null
   }

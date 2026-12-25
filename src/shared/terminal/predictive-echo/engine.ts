@@ -236,16 +236,16 @@ export class PredictiveEchoEngine {
       return
     }
     this.rttGate.recordSample(now - last.createdAt)
-    const verdict = evaluateEpochConfirmation({
+    const verdict = evaluateEpochConfirmation(
       grid,
-      active: this.active,
-      ops: this.pendingOps,
+      this.active,
+      this.pendingOps,
       matchedCount,
-      lastEpoch: last.epoch,
-      predictionEpoch: this.predictionEpoch,
-      confirmedEpoch: this.confirmedEpoch,
-      confirmedContextRows: this.confirmedContextRows
-    })
+      last.epoch,
+      this.predictionEpoch,
+      this.confirmedEpoch,
+      this.confirmedContextRows
+    )
     if (verdict.kind === 'invalidate') {
       this.invalidateConfidence()
       return

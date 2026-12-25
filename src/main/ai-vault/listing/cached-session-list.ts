@@ -37,7 +37,6 @@ import {
   truncateAiVaultListResult,
   type AiVaultSessionDepth
 } from '../../../shared/ai-vault/scanning/ai-vault-session-depth'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 // Desktop and runtime RPC share this cache to avoid duplicate scans when mobile and desktop open together.
 const AI_VAULT_CACHE_TTL_MS = 60_000
@@ -49,7 +48,7 @@ export class AiVaultLocalScanError extends Error {
     readonly scanId: string,
     readonly original: unknown
   ) {
-    super(errorMessage(original))
+    super(original instanceof Error ? original.message : String(original))
   }
 }
 

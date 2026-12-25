@@ -1,5 +1,5 @@
 // 1:1 telegramBotId -> botId router: DMs, groups, reply chains, forum topics, auth & callbacks.
-import { LocalConnectorAdmission } from '../local-connectors/admission'
+import { LocalConnectorAdmission, localConnectorContextItem } from '../local-connectors/admission'
 import { localSenderRole } from '../local-connectors/sender-role'
 import type { Bot } from '../../shared/bot-types'
 import type { TelegramMessage, TelegramUpdate, TelegramUser } from './telegram-api-types'
@@ -22,11 +22,6 @@ import {
 import type { TelegramBotCredential } from './telegram-credential-store'
 import { telegramTextWithLinks } from './telegram-linked-text'
 import { hasTelegramAttachments } from './telegram-media'
-import {
-  claimTelegramMessage,
-  claimTelegramUpdate,
-  releaseTelegramUpdate
-} from './telegram-message-claims'
 import { quotedTelegramContext } from './telegram-quoted-message'
 import type { TelegramRecentContext } from './telegram-recent-context'
 import type { TelegramStateStore } from './telegram-state-store'
@@ -54,6 +49,9 @@ export class TelegramRouter {
     this.admission = new LocalConnectorAdmission('telegram', { now: deps.now })
   }
 
+  clearTeammateContext = (telegramBotId: string): void =>
+    this.admission.clearTeammateContext(telegramBotId)
+
   async routeUpdate(
     cred: TelegramBotCredential,
     update: TelegramUpdate
@@ -63,7 +61,7 @@ export class TelegramRouter {
     if (
       !bot ||
       (bot.paused && (!update.message || !cred.ownerUserId)) ||
-      !(await claimTelegramUpdate(this.deps.stateStore, cred.telegramBotId, update, now))
+      !(await this.deps.stateStore.claimMessage(cred.telegramBotId, `u:${update.update_id}`, now))
     ) {
       return IGNORE
     }
@@ -87,8 +85,12 @@ export class TelegramRouter {
       : this.routeMessage(botRef, bot, update.message, now)
   }
 
-  release = (telegramBotId: string, update: TelegramUpdate): Promise<void> =>
-    releaseTelegramUpdate(this.deps.stateStore, telegramBotId, update)
+  /** Undoes this update's claims after its handler failed, so the poller's retry is not ignored. */
+  release(telegramBotId: string, update: TelegramUpdate): Promise<void> {
+    const msg = update.message
+    const keys = [`u:${update.update_id}`, ...(msg ? [`m:${msg.chat.id}:${msg.message_id}`] : [])]
+    return this.deps.stateStore.releaseMessages(telegramBotId, keys)
+  }
 
   private async routeMessage(
     botRef: TelegramBotRef,
@@ -114,7 +116,7 @@ export class TelegramRouter {
     const author = { id: String(from.id), name: displayNameOf(from), fromBot: from.is_bot }
     if (
       this.admission.isIgnoredSender(author, botId) ||
-      !(await claimTelegramMessage(this.deps.stateStore, botId, msg, now))
+      !(await this.deps.stateStore.claimMessage(botId, `m:${msg.chat.id}:${msg.message_id}`, now))
     ) {
       return IGNORE
     }
@@ -228,7 +230,8 @@ export class TelegramRouter {
         text: text || null,
         hasContent: Boolean(rawText || hasMedia),
         mentioned: isBotAddressed(msg, botId, botRef.botUsername),
-        addressedToOther: isTopic && addressesOther(msg, botId, botRef.botUsername)
+        addressedToOther: isTopic && addressesOther(msg, botId, botRef.botUsername),
+        bufferTeammate: isTopic
       },
       now
     )
@@ -241,17 +244,20 @@ export class TelegramRouter {
       }
       return IGNORE
     }
-    await this.deps.stateStore.bindThread(botId, g.thread)
+    try {
+      await this.deps.stateStore.bindThread(botId, g.thread)
+    } catch (error) {
+      decision.restoreTeammateContext()
+      throw error
+    }
     const quoted = quotedTelegramContext(
       botRef,
       bot,
       msg,
       decision.reopenedLeftThread ? null : bound
     )
-    // A quote never says how to download its files, so a message with files is handed over as well.
-    const whole = !msg.quote && reply && !hasTelegramAttachments(reply)
     const recent =
-      !bound || isTopic || decision.reopenedLeftThread
+      !bound || decision.reopenedLeftThread
         ? this.deps.recentContext.readContextItems(
             botId,
             msg.chat.id,
@@ -259,10 +265,8 @@ export class TelegramRouter {
             msg.message_id,
             bot,
             botRef.ownerUserId,
-            bound || decision.reopenedLeftThread ? (bound?.lastHandledMessageId ?? 0) : undefined,
-            bound?.rootMessageId,
-            isTopic && !decision.reopenedLeftThread,
-            whole && quoted.length > 0 ? reply.message_id : undefined
+            decision.reopenedLeftThread ? (bound?.lastHandledMessageId ?? 0) : undefined,
+            bound?.rootMessageId
           )
         : []
     return {
@@ -278,7 +282,11 @@ export class TelegramRouter {
       role: decision.role,
       isDm: false,
       isNewThread: !bound,
-      context: [...recent, ...quoted]
+      context: [
+        ...recent,
+        ...decision.teammateContext.map((line) => localConnectorContextItem(line, null)),
+        ...quoted
+      ]
     }
   }
 

@@ -24,10 +24,7 @@ vi.mock('@/components/sidebar/worktree-list/controls/FilterToggleRow', () => ({
 }))
 vi.mock('@/components/ui/dropdown-menu', () => ({
   DropdownMenuLabel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  DropdownMenuSeparator: () => null,
-  DropdownMenuSub: () => null,
-  DropdownMenuSubContent: () => null,
-  DropdownMenuSubTrigger: () => null
+  DropdownMenuSeparator: () => null
 }))
 
 // A sentinel catalog stands in for the real one, so only the switch is under test, not its copy.

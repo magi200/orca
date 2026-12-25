@@ -3,10 +3,9 @@
 // reconnect or the foreground (so a sign-in finished in the browser shows on return).
 import { useEffect, useSyncExternalStore } from 'react'
 import { AppState } from 'react-native'
-import { startHostBotRefresh } from '../../../../bots/core/host-bot-refresh'
+import { startHostBotRefresh } from '../../../../bots/host-bot-refresh'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import { composioConnectionsRead, composioStatusRead } from './mobile-composio-operations'
-import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 
 export type MobileComposio = {
   status: { key: string; added: boolean } | null
@@ -43,7 +42,7 @@ type Entry = {
 
 // By `hostKey` and bot id.
 const entries = new Map<string, Entry>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 const keyOf = (hostKey: string, botId: string): string => `${hostKey}\u0000${botId}`
 
@@ -97,7 +96,9 @@ async function read(key: string): Promise<void> {
       if (view && entry.client === client) {
         entry.replied = true
         entry.view = view
-        listeners.notify()
+        for (const listener of listeners) {
+          listener()
+        }
       }
     } while (entry.again)
   } finally {
@@ -151,6 +152,11 @@ function attach(key: string, client: RpcClient, botId: string): () => void {
   }
 }
 
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
 export function useMobileComposio(
   client: RpcClient | null,
   hostKey: string | null,
@@ -158,10 +164,7 @@ export function useMobileComposio(
 ): MobileComposio {
   const key = hostKey ? keyOf(hostKey, botId) : null
   useEffect(() => (client && key ? attach(key, client, botId) : undefined), [client, key, botId])
-  return useSyncExternalStore(
-    listeners.subscribe,
-    () => (key ? entries.get(key)?.view : null) ?? EMPTY
-  )
+  return useSyncExternalStore(subscribe, () => (key ? entries.get(key)?.view : null) ?? EMPTY)
 }
 
 /** Reads the bot again after a change made from this phone. */

@@ -2,13 +2,20 @@
 import { getMarkdownFenceRanges } from './markdown-fence-scanner'
 import { replaceInlineCodeSpans } from './markdown-inline-code-spans'
 import { replaceInlineLinks } from './markdown-inline-links'
-import { decodeURIComponentOrOriginal } from '../text/lenient-uri-decoding'
 
 const MAX_NESTING_PASSES = 4
 const WEB_LINK_PROTOCOL_RE = /^(?:https?:\/\/|mailto:)/i
 const FILE_SCHEME_RE = /^file:(?:\/\/(?:localhost)?)?/i
 const FILE_AUTOLINK_RE = /<(file:\/\/[^\s<>]+)>/gi
 const PRESERVED_PLACEHOLDER_RE = /\uE000KEEP(\d+)\uE001/g
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
 
 function stripQueryAndHash(value: string): string {
   const q = value.indexOf('?')
@@ -43,7 +50,7 @@ function normalizePath(target: string): string {
     trimmed.startsWith('<') && trimmed.endsWith('>') ? trimmed.slice(1, -1) : trimmed
   const withoutScheme = unwrapped.replace(FILE_SCHEME_RE, '')
   const withoutSuffix = stripQueryAndHash(withoutScheme)
-  return trimTrailingSlashes(decodeURIComponentOrOriginal(withoutSuffix).replaceAll('\\', '/'))
+  return trimTrailingSlashes(safeDecode(withoutSuffix).replaceAll('\\', '/'))
 }
 
 function fileNameFromTarget(target: string): string {

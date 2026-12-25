@@ -21,14 +21,14 @@ import {
   getTerminalTabOwnerWorktreeId
 } from '../../ownership/terminal-tab-owner-index'
 import { getTabIdFromPaneKey } from '../../pty/terminal-pty-identities'
-import type { TerminalSlice } from '../../terminal-state'
+import type { TerminalSlice, TerminalStoreGet, TerminalStoreSet } from '../../terminal-state'
 import { sameAiVaultSessionTitle } from '../../../../../../shared/ai-vault/contracts/ai-vault-session-title'
 import type { StoreApi } from 'zustand'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
+import type { AppState } from '../../../types'
 
 export function createTerminalTabPresentationActions(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: TerminalStoreSet,
+  get: TerminalStoreGet,
   api?: Pick<StoreApi<AppState>, 'getState' | 'subscribe'>
 ): Pick<
   TerminalSlice,

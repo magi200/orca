@@ -1,7 +1,6 @@
 import type { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
 import { normalizeMcpToolsListResult } from '../../../shared/mcp-servers/mcp-antigravity-schema'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   cancelledRequestId,
   createHttpTransport,
@@ -23,7 +22,7 @@ import {
 export type { Connect, HttpConnection, UpstreamTransport } from './mcp-http-bridge-protocol'
 
 /**
- * stdio to a Streamable HTTP server. When a send fails (OrcaVIP restarted, so its relay moved and its
+ * stdio to a Streamable HTTP server. When a send fails (Orca restarted, so its relay moved and its
  * token changed, or the server dropped the session), it asks the host again, replays the agent's
  * handshake on a fresh session and sends the message once more.
  */
@@ -248,7 +247,7 @@ export class HttpBridge {
   }
 
   private sendError(id: string | number, error: unknown): void {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     void this.stdio.send({ jsonrpc: '2.0', id, error: { code: -32000, message } }).catch(() => {})
   }
 
@@ -308,7 +307,7 @@ export class HttpBridge {
     // and every message waiting behind it, for good.
     const { expired, cancel } = deadline(
       HANDSHAKE_TIMEOUT_MS,
-      'The server didn’t answer after OrcaVIP restarted.'
+      'The server didn’t answer after Orca restarted.'
     )
     const answered = new Promise<JSONRPCMessage>((resolve, reject) => {
       this.replies.set(id, { upstream, resolve, reject })

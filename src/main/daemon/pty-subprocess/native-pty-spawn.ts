@@ -1,6 +1,5 @@
 import type { PtyCellSize } from '../../../shared/terminal/pty/pty-cell-size'
 import type { PtyCreationDisposition } from '../../../shared/terminal/pty/lifecycle/pty-creation-disposition'
-import { errorMessage } from '../../../shared/errors/error-message'
 import type { TerminalCreationWork } from '../terminal-host/terminal-creation-work'
 import { createDaemonPtyPhysicalOwner } from './daemon-pty-physical-owner'
 import type { DaemonPtyPhysicalOwner } from './subprocess-handle'
@@ -56,7 +55,7 @@ export async function spawnNativeDaemonPty(args: {
   rows: number
   cell?: PtyCellSize
   windowsFallbackAttempts: WindowsShellSpawnAttempt[]
-  /** The primary shell's argv is OrcaVIP's interactive default, so a respawn cannot repeat a command. */
+  /** The primary shell's argv is Orca's interactive default, so a respawn cannot repeat a command. */
   primaryArgsRespawnSafe?: boolean
   signal?: AbortSignal
   assertCreateAllowed?: () => void
@@ -172,7 +171,7 @@ export async function spawnNativeDaemonPty(args: {
           attempt.effectiveCwd,
           args.primaryArgsRespawnSafe === true && !attempt.startupCommandDeliveredInShellArgs
         )
-        const message = errorMessage(primaryErr)
+        const message = primaryErr instanceof Error ? primaryErr.message : String(primaryErr)
         console.warn(
           `[daemon/pty] Primary shell "${args.shellPath}" failed (${message}), fell back to "${attempt.shellPath}"`
         )

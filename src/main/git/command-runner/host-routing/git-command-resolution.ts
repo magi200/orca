@@ -158,7 +158,6 @@ function buildGitCommandWithoutProbe(
 ): ResolvedCommand {
   return resolveCommand('git', wslGitArgs(args, options), options.cwd, options.wslDistro, {
     useWslLoginShell: Boolean(options.wslDistro),
-    wslCheckpointIdentity: options.wslCheckpointIdentity,
     captureLoginShellOutput,
     env: options.env,
     terminationBarrier: Boolean(options.terminationBarrier),

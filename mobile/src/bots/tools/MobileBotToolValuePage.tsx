@@ -9,7 +9,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { SettingsNote, SettingsSection } from '../../settings/settings-screen-frame'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import { MobileBotTextButton } from '../core/MobileBotTextButton'
+import { MobileBotTextButton } from '../MobileBotTextButton'
 
 export type ToolValueField = {
   label: string

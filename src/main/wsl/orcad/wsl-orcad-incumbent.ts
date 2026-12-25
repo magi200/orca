@@ -1,4 +1,4 @@
-/** Open a temporary bridge for incumbent census before activation. Unproven state is unverifiable, never zero; WSL has no standing deploy tunnel. */
+/** E1: open a temporary bridge for incumbent census before activation. Unproven state is unverifiable, never zero; WSL has no standing deploy tunnel. */
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
@@ -87,7 +87,7 @@ function wakeBlockedReason(
 ): string | null {
   if (wake.outcome === 'unverifiable') {
     return (
-      `OrcaVIP could not tell whether orcad ${version} is still running on the host: its PID ` +
+      `Orca could not tell whether orcad ${version} is still running on the host: its PID ` +
       'check was inconclusive, or another process still runs that build.'
     )
   }
@@ -120,7 +120,7 @@ const DEFAULT_DEPENDENCIES: WslOrcadIncumbentDependencies = {
       distro: target.distro,
       remotePort,
       localPort: 0,
-      label: `OrcaVIP server in WSL: ${target.label} (update check)`
+      label: `Orca server in WSL: ${target.label} (update check)`
     }),
   census: requestOrcadTerminalCensus,
   provenStopped: slotProvenStopped

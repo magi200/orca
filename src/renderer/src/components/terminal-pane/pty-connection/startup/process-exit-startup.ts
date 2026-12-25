@@ -3,7 +3,7 @@ import type { PtyPaneStartup } from './pty-pane-startup'
 import type { ColdRestoreAgentResumeStartup, PendingStartupCommand } from './fresh-spawn-types'
 
 export function toProcessExitStartup(
-  startup: PtyPaneStartup | PendingStartupCommand | ColdRestoreAgentResumeStartup
+  startup: PendingStartupCommand | ColdRestoreAgentResumeStartup | null
 ): PtyPaneStartup {
   return startup && 'launchConfig' in startup && 'agent' in startup
     ? {

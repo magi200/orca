@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   ContinueRebaseAction,
@@ -15,7 +16,7 @@ import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
 
 export function registerFilesystemGitRebaseHandlers(
   { store }: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
     'git:continueRebase',

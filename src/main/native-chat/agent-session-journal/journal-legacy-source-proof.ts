@@ -60,7 +60,7 @@ export type LegacyProofPage = {
   historical?: true
   /** Claims only the original holds, for chats kept here, taken in before it retires. */
   claims?: LegacyClaim[]
-  /** Copies of chats an older OrcaVIP continued, converted from the original before it retires. */
+  /** Copies of chats an older Orca continued, converted from the original before it retires. */
   copies?: string[]
 }
 
@@ -279,15 +279,16 @@ function readSourcePage(
           'source-orphan'
         )
       }
-      if (
-        (table === 'journal_outcomes' || table === 'journal_outcome_generations') &&
-        !db
-          .prepare(
-            'SELECT 1 FROM journal_outcome_epochs WHERE session_id=? AND epoch=? AND generation=?'
-          )
-          .get(session!.session_id!, session!.epoch!, row.generation!)
-      ) {
-        continue
+      if (table === 'journal_outcomes' || table === 'journal_outcome_generations') {
+        if (
+          !db
+            .prepare(
+              'SELECT 1 FROM journal_outcome_epochs WHERE session_id=? AND epoch=? AND generation=?'
+            )
+            .get(session!.session_id!, session!.epoch!, row.generation!)
+        ) {
+          continue
+        }
       }
       const matchEpoch = table !== 'queued_messages' || session?.epoch != null
       if (

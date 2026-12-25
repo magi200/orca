@@ -14,6 +14,10 @@ import {
   type WindowViewRecord
 } from '../../shared/workspace-layout/persistence/window-view-record'
 import {
+  windowSaveKeepingRelayOwnership,
+  type WindowSessionSetOptions
+} from '../persistence/window-save-relay-ownership'
+import {
   defaultMainSessionSender,
   isSessionPartitionFenced,
   recordSessionWriteTrace,
@@ -22,7 +26,7 @@ import {
   type SessionSenderResolver
 } from './session-write-trace'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
-import type { WorkspaceSessionSetResult } from '../../shared/workspace-session/workspace-session-set'
+import type { WorkspaceSessionSetResult } from '../../shared/workspace-session/desktop-relay-write'
 import { isNoopWindowSessionPatch } from '../persistence/window-session-patch-noop'
 import { noteWindowSessionSaveUnchangedIfLoaded } from '../browser/extensions/browser-extension-runtime-hooks'
 import type {
@@ -98,7 +102,7 @@ export function registerSessionHandlers(
       event,
       args: WorkspaceSessionState,
       hostId?: string | null,
-      options?: { view?: unknown }
+      options?: WindowSessionSetOptions
     ): WorkspaceSessionSetResult => {
       const sender = resolveSender(event)
       const senderWindowKey = sender?.windowKey ?? null
@@ -109,9 +113,10 @@ export function registerSessionHandlers(
         return { status: 'skipped' }
       }
       let rejectedForeign = false
-      const save = fencer.fenceState(stored, own, hostId, senderWindowKey, () => {
+      const fencedArgs = fencer.fenceState(stored, own, hostId, senderWindowKey, () => {
         rejectedForeign = true
       })
+      const save = windowSaveKeepingRelayOwnership(stored, fencedArgs, 'set', options)
       const fencedView = fencer.fenceView(
         stored,
         withoutTeammateWindowView(parseWindowViewRecord(options?.view)),
@@ -153,8 +158,9 @@ export function registerSessionHandlers(
       hostId,
       senderWindowKey
     )
+    const args = windowSaveKeepingRelayOwnership(stored, own, 'patch')
     const { save, written, unkept, partitionAdvance } = patchForMain(
-      own,
+      args,
       hostId,
       entries,
       fencedView

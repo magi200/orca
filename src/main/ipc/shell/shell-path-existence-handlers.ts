@@ -17,7 +17,6 @@ import {
   isNetworkSharePath
 } from '../filesystem/access/automatic-load-path-text'
 import { extractUncShareHost } from '../../../shared/file-access/unc-host'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { isApprovedUncHost } from '../filesystem/access/unc-host-approval'
 import { getAllowedRoots } from '../filesystem/access/filesystem-allowed-roots'
 
@@ -57,7 +56,7 @@ export function registerShellPathExistenceHandlers(
         }
         return guardWslUncPathAccess(path, () => pathExists(path)).catch(
           (error: unknown): ShellPathExistence => ({
-            error: errorMessage(error)
+            error: error instanceof Error ? error.message : String(error)
           })
         )
       })

@@ -33,8 +33,7 @@ export async function startSharedControlSubscription<TResult>(args: {
       subscription: SharedControlLogicalSubscription<unknown>,
       method: string,
       params: unknown,
-      timeoutMs: number,
-      idlePassive?: boolean
+      timeoutMs: number
     ) => Promise<RuntimeRpcResponse<unknown>>
   }
 }): Promise<RemoteRuntimeSharedSubscription> {
@@ -83,12 +82,8 @@ export async function startSharedControlSubscription<TResult>(args: {
     sendBinary: (bytes) => channel?.sendBinary(logical, bytes) ?? false,
     ...(channel
       ? {
-          sendRequest: (
-            method: string,
-            params: unknown,
-            timeoutMs: number,
-            idlePassive?: boolean
-          ) => channel.sendRequest(logical, method, params, timeoutMs, idlePassive)
+          sendRequest: (method: string, params: unknown, timeoutMs: number) =>
+            channel.sendRequest(logical, method, params, timeoutMs)
         }
       : {})
   }

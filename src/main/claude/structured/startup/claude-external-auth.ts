@@ -1,5 +1,4 @@
 import { hasClaudeSecureStorageOverride } from '../../../claude-accounts/runtime-auth/environment'
-import type { ClaudeOverridingCredential } from '../../../claude-accounts/runtime-auth/claude-account-override'
 import type { AgentSessionAccountKind } from '../../../../shared/agent-session/failures/agent-session-availability'
 import {
   claudeCustomHeadersCarryCredential,
@@ -9,7 +8,6 @@ import {
   readClaudeFrameString,
   type ClaudeInitObservation
 } from './claude-structured-init-proof'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export type ClaudeExternalAuthFlag =
   | 'customBaseUrl'
@@ -27,6 +25,8 @@ export type ClaudeExternalAuthFlag =
 export type ClaudeLaunchExternalAuth = Partial<Record<ClaudeExternalAuthFlag, boolean>>
 export type ClaudeExternalAuthSettingsSnapshot = ClaudeLaunchExternalAuth
 
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
 const hasNonEmptyString = (v: unknown): boolean => typeof v === 'string' && v.trim().length > 0
 const isTruthyEnvFlag = (v: unknown): boolean =>
   typeof v === 'string' && !['', '0', 'false'].includes(v.trim().toLowerCase())
@@ -68,7 +68,7 @@ const EXTERNAL_AUTH_ENV_RULES: ReadonlyMap<
 
 /** Snapshot non-secret external-auth facts from launch env in a single pass so no secrets are kept. */
 export function claudeLaunchExternalAuth(
-  env: Readonly<Record<string, string | undefined>> | undefined,
+  env: Readonly<Record<string, string>> | undefined,
   platform: NodeJS.Platform = process.platform
 ): ClaudeLaunchExternalAuth {
   const result: ClaudeLaunchExternalAuth = {}
@@ -85,13 +85,11 @@ export function claudeLaunchExternalAuth(
 export function claudeSettingsExternalAuthSnapshot(
   settings: unknown
 ): ClaudeExternalAuthSettingsSnapshot | null {
-  if (!isPlainRecord(settings)) {
+  if (!isRecord(settings)) {
     return null
   }
   const settingsEnv =
-    isPlainRecord(settings.effective) && isPlainRecord(settings.effective.env)
-      ? settings.effective.env
-      : null
+    isRecord(settings.effective) && isRecord(settings.effective.env) ? settings.effective.env : null
   const snapshot: ClaudeExternalAuthSettingsSnapshot = {}
   for (const [envKey, [flag, test]] of EXTERNAL_AUTH_ENV_RULES) {
     const raw = settingsEnv?.[envKey]
@@ -102,66 +100,34 @@ export function claudeSettingsExternalAuthSnapshot(
   return snapshot
 }
 
-type ClaudeExternalAuthFacts = {
+/** Whether Claude authenticates via a custom endpoint, third-party provider, or external
+ *  credential where first-party `claude auth login` does not apply. */
+export function claudeUsesExternalAuth(input: {
   launch?: ClaudeLaunchExternalAuth
   initialization?: unknown
+  init?: ClaudeInitObservation | null
   settings?: unknown
   settingsSnapshot?: ClaudeExternalAuthSettingsSnapshot | null
-}
-
-/** Settings env outranks the launch env. */
-function claudeExternalAuthFlags(
-  input: ClaudeExternalAuthFacts
-): (key: ClaudeExternalAuthFlag) => boolean {
+}): boolean {
   const snapshot =
     (input.settings !== undefined ? claudeSettingsExternalAuthSnapshot(input.settings) : null) ??
     input.settingsSnapshot ??
     undefined
-  return (key) => snapshot?.[key] ?? input.launch?.[key] ?? false
-}
-
-function claudeReportedAccount(initialization: unknown): Record<string, unknown> | null {
-  return isPlainRecord(initialization) && isPlainRecord(initialization.account)
-    ? initialization.account
-    : null
-}
-
-/** Whether Claude's requests go to a custom endpoint or third-party provider. */
-export function claudeRoutesElsewhere(input: ClaudeExternalAuthFacts): boolean {
-  const flag = claudeExternalAuthFlags(input)
-  const account = claudeReportedAccount(input.initialization)
+  const flag = (key: keyof ClaudeLaunchExternalAuth): boolean =>
+    snapshot?.[key] ?? input.launch?.[key] ?? false
+  const account =
+    isRecord(input.initialization) && isRecord(input.initialization.account)
+      ? input.initialization.account
+      : null
   const apiProvider = account ? readClaudeFrameString(account, 'apiProvider') : null
-  return (
-    (apiProvider !== null
+  if (
+    apiProvider !== null
       ? apiProvider !== 'firstParty'
-      : flag('bedrockEnv') || flag('vertexEnv') || flag('foundryEnv')) || flag('customBaseUrl')
-  )
-}
-
-/** The environment credential Claude reports it signed in with; a version that names none is null. */
-export function claudeReportedEnvCredential(
-  initialization: unknown,
-  init: ClaudeInitObservation | null
-): ClaudeOverridingCredential | null {
-  const account = claudeReportedAccount(initialization)
-  const tokenSource = account ? readClaudeFrameString(account, 'tokenSource') : null
-  if (tokenSource === 'ANTHROPIC_AUTH_TOKEN' || tokenSource === 'CLAUDE_CODE_OAUTH_TOKEN') {
-    return tokenSource
+      : flag('bedrockEnv') || flag('vertexEnv') || flag('foundryEnv')
+  ) {
+    return true
   }
-  const apiKeySource =
-    (account ? readClaudeFrameString(account, 'apiKeySource') : null) ??
-    (init ? readClaudeFrameString(init.message, 'apiKeySource') : null)
-  return apiKeySource === 'ANTHROPIC_API_KEY' ? apiKeySource : null
-}
-
-/** Whether Claude authenticates via a custom endpoint, third-party provider, or external
- *  credential where first-party `claude auth login` does not apply. */
-export function claudeUsesExternalAuth(
-  input: ClaudeExternalAuthFacts & { init?: ClaudeInitObservation | null }
-): boolean {
-  const flag = claudeExternalAuthFlags(input)
-  const account = claudeReportedAccount(input.initialization)
-  if (claudeRoutesElsewhere(input) || flag('customAuthHeader')) {
+  if (flag('customBaseUrl') || flag('customAuthHeader')) {
     return true
   }
   // Resolved CLI token/API-key sources outrank raw launch env (e.g. a stripped rejected API key).
@@ -195,10 +161,10 @@ export function claudeStartupAccountOverridden(
   init: ClaudeInitObservation | null
 ): boolean {
   if (
-    !isPlainRecord(initialization) ||
-    !isPlainRecord(initialization.account) ||
-    !isPlainRecord(settings) ||
-    !isPlainRecord(settings.effective)
+    !isRecord(initialization) ||
+    !isRecord(initialization.account) ||
+    !isRecord(settings) ||
+    !isRecord(settings.effective)
   ) {
     return true
   }
@@ -207,7 +173,7 @@ export function claudeStartupAccountOverridden(
     claudeUsesExternalAuth({ initialization, settings, init }) ||
     initialization.account.tokenSource === 'none' ||
     hasNonEmptyString(apiKeyHelper) ||
-    (isPlainRecord(env) &&
+    (isRecord(env) &&
       claudeAccountAuthOverridden(
         Object.fromEntries(
           Object.entries(env).filter(

@@ -1,20 +1,11 @@
 import type { ApplyLayoutResult, PtyLayoutTarget } from '../layout/terminal-layout-state'
 import type { RuntimeTerminalDriverState } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { OrcaRuntimeWithGetOrchestrationDispatchAuthority } from './terminal-orchestration-authority'
-import { MobileDisplayModes } from '../layout/mobile-display-modes'
 import { clampTerminalViewport } from '../../../../shared/terminal/viewport/terminal-viewport'
 
 export abstract class OrcaRuntimeWithHasRecentTerminalOutputPath extends OrcaRuntimeWithGetOrchestrationDispatchAuthority {
-  // A phone must not shrink a terminal it only views where several clients share it: a headless
-  // host's (fixed for the process, so no PTY's mode flips) or a teammate's own. Input or a fit claims it.
-  protected readonly mobileDisplayModes = new MobileDisplayModes({
-    defaultsToDesktop: (ptyId) => this.servesHeadlessGraph || this.isTeammatePtyId(ptyId),
-    isPhonePresent: (ptyId) =>
-      !!this.mobileSubscribers.get(ptyId)?.size ||
-      this.pendingSoftLeavers.has(ptyId) ||
-      this.terminalFitOverrides.has(ptyId)
-  })
-
+  protected mobileDisplayModeChoices = new Map<string, symbol>()
+  protected abstract commitMobileDisplayMode(ptyId: string, mode: 'auto' | 'desktop'): void
   protected abstract enqueueLayout(
     ptyId: string,
     target: PtyLayoutTarget,
@@ -33,7 +24,7 @@ export abstract class OrcaRuntimeWithHasRecentTerminalOutputPath extends OrcaRun
   // Why: legacy mobile RPC entrypoint. After the state-machine rewrite this
   // is a thin shim that computes a `PtyLayoutTarget` and routes through
   // `enqueueLayout`. Keeps the same observable return shape so older mobile
-  // builds continue to work.
+  // builds continue to work. See docs/mobile-terminal-layout-state-machine.md.
   async resizeForClient(
     ptyId: string,
     mode: 'mobile-fit' | 'restore',
@@ -53,7 +44,8 @@ export abstract class OrcaRuntimeWithHasRecentTerminalOutputPath extends OrcaRun
       }
       const { cols: clampedCols, rows: clampedRows } = clampTerminalViewport(cols, rows)
 
-      const modeChoice = this.mobileDisplayModes.holdChoice(ptyId)
+      const modeChoice = this.mobileDisplayModeChoices.get(ptyId) ?? Symbol()
+      this.mobileDisplayModeChoices.set(ptyId, modeChoice)
 
       const currentSize = this.getTerminalSize(ptyId)
       const existing = this.terminalFitOverrides.get(ptyId)
@@ -91,7 +83,7 @@ export abstract class OrcaRuntimeWithHasRecentTerminalOutputPath extends OrcaRun
       }
       if (
         this.layouts.get(ptyId) !== result.state ||
-        this.mobileDisplayModes.currentChoice(ptyId) !== modeChoice
+        this.mobileDisplayModeChoices.get(ptyId) !== modeChoice
       ) {
         return {
           cols: result.state.cols,
@@ -109,8 +101,8 @@ export abstract class OrcaRuntimeWithHasRecentTerminalOutputPath extends OrcaRun
         this.pendingRestoreTimers.delete(ptyId)
       }
 
-      if (this.mobileDisplayModes.isPinnedToDesktop(ptyId)) {
-        this.mobileDisplayModes.commit(ptyId, 'auto')
+      if (this.mobileDisplayModes.get(ptyId) === 'desktop') {
+        this.commitMobileDisplayMode(ptyId, 'auto')
       }
 
       const subscriber = this.mobileSubscribers.get(ptyId)?.get(clientId)

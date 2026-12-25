@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// A folder-backed project group under \\wsl.localhost shows offline on its header, with
+// Slice 10: a folder-backed project group under \\wsl.localhost shows offline on its header, with
 // Move (preselecting the group's bridge folder workspaces) and Remove, once the bridge is offline.
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
@@ -133,7 +133,7 @@ describe("a leftover bridge folder group's header", () => {
   it('with moves paused, says so and offers only Remove', async () => {
     renderHeader(true, { acceptsNewWork: false })
     await openMenu()
-    expect(await screen.findByRole('menuitem', { name: 'Remove from OrcaVIP…' })).toBeTruthy()
+    expect(await screen.findByRole('menuitem', { name: 'Remove from Orca…' })).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Move to Ubuntu host…' })).toBeNull()
     expect(
       screen.getByText(
@@ -146,7 +146,7 @@ describe("a leftover bridge folder group's header", () => {
   it("offers Remove, which opens the group's own remove dialog", async () => {
     const { onDelete } = renderHeader(true)
     await openMenu()
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove from OrcaVIP…' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove from Orca…' }))
     expect(onDelete).toHaveBeenCalledWith('group-1', 'notes', 'local')
   })
 })

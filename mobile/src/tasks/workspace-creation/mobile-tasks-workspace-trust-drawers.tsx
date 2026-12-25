@@ -153,21 +153,43 @@ export function renderMobileTasksSetupTrustDrawer(model: ConnectionPresentationM
             <ListRow
               key="action-1"
               title={
-                creatingKey === setupPrompt.request.item.key
+                creatingKey === setupPrompt.item.key
                   ? t('tasks.workspaceTrustDrawers.creating', 'Creating...')
                   : t('tasks.workspaceTrustDrawers.runSetupAndCreate', 'Run setup and create')
               }
               leading={<Check size={16} color={colors.textPrimary} />}
-              disabled={creatingKey === setupPrompt.request.item.key}
-              onPress={() => void createWorkspace({ ...setupPrompt.request, setupOverride: 'run' })}
+              disabled={creatingKey === setupPrompt.item.key}
+              onPress={() =>
+                void createWorkspace(
+                  setupPrompt.item,
+                  setupPrompt.repoIdOverride,
+                  'run',
+                  setupPrompt.agentOverride,
+                  setupPrompt.workspaceNameOverride,
+                  setupPrompt.noteOverride,
+                  setupPrompt.baseBranchOverride,
+                  setupPrompt.branchNameOverride,
+                  setupPrompt.sparseCheckoutOverride
+                )
+              }
             />
             <ListRow
               key="action-2"
               title={t('tasks.workspaceTrustDrawers.skipSetupAndCreate', 'Create without setup')}
               leading={<X size={16} color={colors.textPrimary} />}
-              disabled={creatingKey === setupPrompt.request.item.key}
+              disabled={creatingKey === setupPrompt.item.key}
               onPress={() =>
-                void createWorkspace({ ...setupPrompt.request, setupOverride: 'skip' })
+                void createWorkspace(
+                  setupPrompt.item,
+                  setupPrompt.repoIdOverride,
+                  'skip',
+                  setupPrompt.agentOverride,
+                  setupPrompt.workspaceNameOverride,
+                  setupPrompt.noteOverride,
+                  setupPrompt.baseBranchOverride,
+                  setupPrompt.branchNameOverride,
+                  setupPrompt.sparseCheckoutOverride
+                )
               }
             />
           </ListGroup>
@@ -193,7 +215,15 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
   } = model
   const createWithSetup = (prompt: OrcaYamlTrustPrompt, setup?: CreateSetupApproval) =>
     createWorkspace(
-      { ...prompt.request, setupOverride: setup ? 'run' : 'skip' },
+      prompt.item,
+      prompt.repoIdOverride,
+      setup ? 'run' : 'skip',
+      prompt.agentOverride,
+      prompt.workspaceNameOverride,
+      prompt.noteOverride,
+      prompt.baseBranchOverride,
+      prompt.branchNameOverride,
+      prompt.sparseCheckoutOverride,
       { setup, hostedStartPoint: prompt.hostedStartPoint }
     )
   const approve = (alwaysTrust: boolean) => {
@@ -264,7 +294,7 @@ export function renderMobileTasksOrcaYamlTrustDrawer(model: ConnectionPresentati
       busy={
         orcaYamlTrustPrompt != null &&
         (orcaYamlTrustPrompt.approving === true ||
-          (!orcaYamlTrustPrompt.created && creatingKey === orcaYamlTrustPrompt.request.item.key))
+          (!orcaYamlTrustPrompt.created && creatingKey === orcaYamlTrustPrompt.item.key))
       }
       zIndex={TASK_SECONDARY_DRAWER_Z_INDEX + 1}
       onRunOnce={() => approve(false)}

@@ -2,8 +2,8 @@
 // that bot. Look around and Tidy-up runs resolve to their bot too, so they may read but never write.
 import type { Bot } from '../../../../shared/bot-types'
 import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
-import { isBotBackgroundRun } from '../../../bots/automations/bot-background-run-records'
-import { botOfCaller } from '../../../bots/access/bot-of-caller'
+import { isBotBackgroundRun } from '../../../bots/bot-background-run-records'
+import { botOfCaller } from '../../../bots/bot-of-caller'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import { BotItemError } from '../../../bots/bot-item-error'
 import type { BotItemBotActor } from '../../../bots/bot-items-input'
@@ -43,7 +43,7 @@ type CallerRuntime = Pick<
 >
 
 /** The items a call may reach, by the caller the host verified (a chat's or worker's session, a
- *  paired OrcaVIP), else the terminal its call names; never a claimed session id. */
+ *  paired Orca), else the terminal its call names; never a claimed session id. */
 export function itemsAccess(
   context: Pick<RpcContext, 'runtime' | 'orchestrationCaller'> &
     Partial<Pick<RpcContext, 'callerScope' | 'orchestrationCompatibilityEvidence'>>
@@ -62,7 +62,7 @@ export function itemsAccess(
 }
 
 const ONLY_BOT_CHATS =
-  "Only a bot writes items, from one of its own chats. Run this from the bot's chat; your owner changes items in OrcaVIP."
+  "Only a bot writes items, from one of its own chats. Run this from the bot's chat; your owner changes items in Orca."
 const BACKGROUND_READ_ONLY =
   'Look around and Tidy-up runs read items but never change them. Suggest the change instead.'
 

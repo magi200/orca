@@ -2,7 +2,6 @@ import { useAppStore } from '@/store/index'
 import { openWorkspaceBrowserTab } from '@/lib/browser/workspace/workspace-browser-tab-open'
 import { resolveBrowserSourceUnifiedTab } from '@/lib/browser/workspace/browser-workspace-source-resolution'
 import type { RemoteBrowserPaneNotice } from './remote-browser-page-input-model'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export function openRemoteBrowserLinkInNewTab({
   url,
@@ -36,7 +35,7 @@ export function openRemoteBrowserLinkInNewTab({
   }).catch((error) => {
     setPaneNotice({
       kind: 'direct',
-      text: errorMessage(error)
+      text: error instanceof Error ? error.message : String(error)
     })
   })
 }

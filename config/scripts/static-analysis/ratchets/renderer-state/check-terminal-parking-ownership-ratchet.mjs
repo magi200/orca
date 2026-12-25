@@ -3,7 +3,6 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript-api'
-import { sourceImportPath } from '../../../workspace/source-imports/source-import-path.mjs'
 
 const RENDERER = 'src/renderer/src/'
 const WATCHERS = `${RENDERER}components/terminal-pane/parking/output-watchers/`
@@ -221,7 +220,11 @@ function collectUnaddressedWrites(root) {
 }
 
 function resolveImport(root, from, specifier) {
-  const base = sourceImportPath(from, specifier)
+  const base = specifier.startsWith('@/')
+    ? RENDERER + specifier.slice(2)
+    : specifier.startsWith('.')
+      ? path.posix.join(path.posix.dirname(from), specifier)
+      : null
   if (!base) {
     return null
   }

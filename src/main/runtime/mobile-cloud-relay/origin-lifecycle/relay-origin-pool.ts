@@ -4,7 +4,6 @@ import { RelayControlOrigin } from './relay-control-origin'
 import type { RelayControlClient } from '../control-channel/relay-control-client'
 import type { RelayDrainMessage } from '../control-channel/relay-control-protocol'
 import type { RelayHostCloseReason } from '../../../../shared/remote-runtime/relay/relay-host-close-reason'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   RelayHttpError,
   requestRelayAssignment,
@@ -289,7 +288,10 @@ export class RelayOriginPool {
     } catch (error) {
       if (this.isCurrent() && origin === this.activeOrigin) {
         // Silent retries hid minutes of Director-503 recovery delays in the 2026-08 incident.
-        console.warn('[relay] control recovery attempt failed:', errorMessage(error))
+        console.warn(
+          '[relay] control recovery attempt failed:',
+          error instanceof Error ? error.message : String(error)
+        )
         this.recovery.failed(error, this.authorization.noteFailure(error))
         const retryAfterMs = error instanceof RelayHttpError ? (error.retryAfterMs ?? 0) : 0
         this.pacing.scheduleRetry(

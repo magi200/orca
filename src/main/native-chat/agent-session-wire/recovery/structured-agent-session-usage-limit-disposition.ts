@@ -14,7 +14,8 @@ import type { UsageLimitColdCuts } from './structured-agent-session-usage-limit-
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { publishedUsageLimitContinue } from './structured-agent-session-usage-limit-published'
 
-/** Whether the connector requests a usage-limit cut owes still wait for its automatic continue. */
+/** Whether the connector requests a usage-limit cut owes still wait for its automatic continue
+ *  (Phase 1 §1.5). */
 export type UsageLimitCutDisposition = 'pending' | 'ended' | 'ambiguous'
 
 type OpenChats = {
@@ -99,7 +100,7 @@ export function waitingForManualContinue(
   )
 }
 
-/** Everything but a reset to wait for: OrcaVIP would continue this cut once it has one. */
+/** Everything but a reset to wait for: Orca would continue this cut once it has one. */
 export function usageLimitCutContinuable(
   host: Pick<
     UsageLimitContinueDeps['host'],
@@ -227,7 +228,7 @@ export function readUsageLimitCutDispositionForController(
   attempts: ReadonlyMap<string, UsageLimitContinueAttempt>,
   isEnabled: () => boolean
 ): Promise<UsageLimitCutDisposition> {
-  return cold.read(id, true, 'fresh').then((raw) => {
+  return cold.read(id, true).then((raw) => {
     const record = deps.host.store.getRecord(id)
     const active = activeUsageLimitCut(record, raw)
     const cut = active && !active.signedOut ? active : null

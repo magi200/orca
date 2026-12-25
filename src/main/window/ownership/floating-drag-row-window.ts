@@ -24,7 +24,6 @@ import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { markHiddenHelperContents } from '../../browser/hidden-helper-window'
 import { isBackgroundLaunch } from '../activation/foreground-activation-policy'
 import { windowOfSender } from '../app-window-registry'
-import { createListenerSet } from '../../../shared/collections/listener-set'
 
 const PING_INTERVAL_MS = 1000
 const SILENCE_LIMIT_MS = 3500
@@ -63,9 +62,9 @@ type FloatingRow = {
 
 // One pointer, so at most one floating row across every window.
 let row: FloatingRow | null = null
-const shownListeners = createListenerSet()
+const shownListeners = new Set<() => void>()
 
-/** A drag picture may fail; OrcaVIP may not. Every way into this file runs in here, because an error would quit the app. */
+/** A drag picture may fail; Orca may not. Every way into this file runs in here, because an error would quit the app. */
 function safely<T>(step: string, action: () => T): T | undefined {
   try {
     return action()
@@ -92,7 +91,9 @@ function setShown(current: FloatingRow, shown: boolean): void {
     current.heardAt = Date.now()
     current.heartbeat = setInterval(() => safely('page check', checkPage), PING_INTERVAL_MS)
   }
-  shownListeners.notify()
+  for (const listener of shownListeners) {
+    listener()
+  }
 }
 
 /** Main keeps the time: a covered page's own timers are slowed, but it still answers a message. */
@@ -169,7 +170,7 @@ function openResponse(opener: WebContents): WindowOpenHandlerResponse | null {
       skipTaskbar: true,
       // Without this macOS pushes the window below the menu bar.
       enableLargerThanScreen: true,
-      // A panel already joins every space; setVisibleOnAllWorkspaces would also hide OrcaVIP's Dock icon.
+      // A panel already joins every space; setVisibleOnAllWorkspaces would also hide Orca's Dock icon.
       type: 'panel',
       hiddenInMissionControl: true,
       webPreferences: { preload: undefined, webviewTag: false, zoomMode: 'isolated' }
@@ -269,7 +270,10 @@ const view: FloatingDragRowView = {
       }
     })
   },
-  onShownChanged: shownListeners.subscribe
+  onShownChanged: (listener) => {
+    shownListeners.add(listener)
+    return () => shownListeners.delete(listener)
+  }
 }
 
 function receive(event: IpcMainEvent, raw: unknown): void {

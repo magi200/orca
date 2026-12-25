@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { HostAccountSignInRun } from '../../../../src/shared/agent-accounts/host-account-sign-in-run'
 import type { HostAccountSignInProvider } from '../../../../src/shared/agent-accounts/host-account-sign-in-types'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import {
   HOST_ACCOUNT_SIGN_IN_CANCELLED,
@@ -99,7 +98,7 @@ export function useHostAccountSignIn(
           signedIn.current(signedInAccount(next, status), next)
         },
         (error: unknown) => {
-          const message = errorMessage(error)
+          const message = error instanceof Error ? error.message : String(error)
           if (runRef.current === run && message !== HOST_ACCOUNT_SIGN_IN_CANCELLED[next.provider]) {
             setView({ kind: 'failed', error: message })
           }

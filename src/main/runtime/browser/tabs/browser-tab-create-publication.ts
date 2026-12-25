@@ -8,14 +8,20 @@ import {
   type RuntimeNavigationTarget
 } from '../../../../shared/remote-runtime/session-graph/runtime-navigation'
 
-type BrowserTabCreatePlacementKind = 'client' | 'offscreen' | 'renderer'
+export type BrowserTabCreatePlacementKind = 'client' | 'offscreen' | 'renderer'
+
+export const BROWSER_TAB_CREATE_PLACEMENT_KINDS = [
+  'client',
+  'offscreen',
+  'renderer'
+] as const satisfies readonly BrowserTabCreatePlacementKind[]
 
 type BrowserTabCreatePublicationBridge = Pick<
   AgentBrowserBridge,
   'getRegisteredTabs' | 'setActiveTab'
 >
 
-type BrowserTabCreatePublicationHost = {
+export type BrowserTabCreatePublicationHost = {
   getAgentBrowserBridge(): BrowserTabCreatePublicationBridge | null
   getRuntimeBrowserPageRegistry(): Pick<RuntimeBrowserPageRegistry, 'yieldSelection' | 'getPage'>
   markHeadlessBrowserSessionTabActive?(
@@ -55,7 +61,7 @@ export type BrowserSessionTabSelectionOptions = {
   }
 }
 
-type BrowserTabCreatePublication = {
+export type BrowserTabCreatePublication = {
   placementKind: BrowserTabCreatePlacementKind
   browserPageId: string
   worktreeId?: string
@@ -70,7 +76,7 @@ type BrowserTabCreatePublication = {
 
 /** Host rows come from renderer create IPC or a derived session notification.
  * none applies only without a host renderer; client placements need session-notify to appear. */
-type BrowserTabCreateHostRowSource = 'create-ipc' | 'session-notify' | 'none'
+export type BrowserTabCreateHostRowSource = 'create-ipc' | 'session-notify' | 'none'
 
 type BrowserTabCreatePublicationRules = {
   activatesBridgeTab: boolean
@@ -80,7 +86,7 @@ type BrowserTabCreatePublicationRules = {
 }
 
 // Centralize placement differences so branches cannot silently omit publication/group placement.
-const BROWSER_TAB_CREATE_PUBLICATION_RULES: Record<
+export const BROWSER_TAB_CREATE_PUBLICATION_RULES: Record<
   BrowserTabCreatePlacementKind,
   BrowserTabCreatePublicationRules
 > = {
@@ -108,7 +114,7 @@ const BROWSER_TAB_CREATE_PUBLICATION_RULES: Record<
 }
 
 // Agent/CLI creates must not steal focus; this marker also applies the requested split group.
-function browserTabCreateTakesFocus(activate: boolean | undefined): boolean {
+export function browserTabCreateTakesFocus(activate: boolean | undefined): boolean {
   return activate === true
 }
 
@@ -148,16 +154,21 @@ export function browserTabCreateClientPageStartsActive(activate: boolean | undef
 }
 
 /** bridge covers renderer/offscreen, whose bridge already updates its own active state. */
-type BrowserTabSwitchPlacementKind = 'client' | 'bridge'
+export type BrowserTabSwitchPlacementKind = 'client' | 'bridge'
 
-type BrowserTabSwitchPublication = {
+export const BROWSER_TAB_SWITCH_PLACEMENT_KINDS = [
+  'client',
+  'bridge'
+] as const satisfies readonly BrowserTabSwitchPlacementKind[]
+
+export type BrowserTabSwitchPublication = {
   placementKind: BrowserTabSwitchPlacementKind
   browserPageId: string
   worktreeId?: string
   focus?: boolean
 }
 
-const BROWSER_TAB_SWITCH_PUBLICATION_RULES: Record<
+export const BROWSER_TAB_SWITCH_PUBLICATION_RULES: Record<
   BrowserTabSwitchPlacementKind,
   { marksSessionTabFocus: boolean; notifiesSessionTabsChanged: boolean }
 > = {
@@ -174,7 +185,7 @@ const BROWSER_TAB_SWITCH_PUBLICATION_RULES: Record<
 }
 
 // Agent/CLI switches must opt in before moving a client's view.
-function browserTabSwitchTakesFocus(focus: boolean | undefined): boolean {
+export function browserTabSwitchTakesFocus(focus: boolean | undefined): boolean {
   return focus === true
 }
 

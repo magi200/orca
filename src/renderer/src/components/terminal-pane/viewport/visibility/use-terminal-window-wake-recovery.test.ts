@@ -88,7 +88,7 @@ it('shares verified native wake visibility with stale-visibility subscribers, PT
       })
     )
 
-    // DOM-only wake while minimized (isWindowShown=false) keeps PTY gated, then unfocused native restore
+    // Finding #1: DOM-only wake while minimized (isWindowShown=false) keeps PTY gated, then unfocused native restore
     // while Chromium stays hidden immediately unblocks PTY delivery & runs wake recovery.
     nativeShown = false
     systemResumedListeners.forEach((cb) => cb())
@@ -108,7 +108,7 @@ it('shares verified native wake visibility with stale-visibility subscribers, PT
     expect(shouldWritePtyOutputForeground(true)).toBe(false)
     expect(ptyRecoveryEvents).toEqual([true, false])
 
-    // Native minimize while Chromium stays 'visible' notifies subscribers and gates PTY delivery.
+    // Finding #3: Native minimize while Chromium stays 'visible' notifies subscribers and gates PTY delivery.
     visibilityState = 'visible'
     document.dispatchEvent(new Event('visibilitychange'))
     shownListeners.forEach((cb) => cb(true))
@@ -218,7 +218,7 @@ it('remembers user-proven staleness across native hide/unfocused show and focus-
     })
   )
   try {
-    // Keydown proves staleness while Chromium stays hidden; native hide gates it; unfocused native show reinstates WITHOUT atlas reset.
+    // Finding #4: keydown proves staleness while Chromium stays hidden; native hide gates it; unfocused native show reinstates WITHOUT atlas reset.
     const before = getTerminalFreezeBreadcrumbs().length
     const atlasSweeps = () =>
       getTerminalFreezeBreadcrumbs()
@@ -296,7 +296,7 @@ it('remembers user-proven staleness across native hide/unfocused show and focus-
     expect(atlasSweeps()).toBe(2)
     expect(reassertPty).toHaveBeenCalledTimes(1)
 
-    // Hiding natively BEFORE settle cancels the settled pass & PTY reassertion.
+    // Finding #7: hiding natively BEFORE settle cancels the settled pass & PTY reassertion.
     reassertPty.mockClear()
     systemResumedListeners.forEach((cb) => cb())
     expect(atlasSweeps()).toBe(3)

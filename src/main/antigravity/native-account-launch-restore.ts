@@ -5,7 +5,6 @@ import type {
 } from './native-account-store'
 import { resolveCredentialEmail, type AntigravityNativeCredential } from './native-credential-codec'
 import type { AntigravityLoginResolver } from './native-account-state'
-import { isRemovedLogin } from './native-account-removed-logins'
 import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../shared/agent-accounts/antigravity/antigravity-launch-messages'
 import {
   AntigravityLaunchRestoreError,
@@ -242,7 +241,7 @@ async function prepareLogin(
       }
       throw new Error('Antigravity sign-in is in progress. Finish it, then launch agy again.')
     }
-    if (resolved.status === 'none' && (quiet || !isRemovedLogin(vault, current))) {
+    if (resolved.status === 'none') {
       const saved = quiet ? null : await saveUnsavedNativeLogin(deps, current, selected.id)
       if (!saved || saved.status !== 'saved') {
         warn(saved ? `blocked-${saved.status}` : 'blocked-quiet')
@@ -250,8 +249,8 @@ async function prepareLogin(
       }
       return finalizeAdoptedLogin(deps, saved, fingerprint, warn, 'saved-and-launched-native')
     }
-    if (resolved.status === 'match' && !deps.launchRestore.mayHaveDrifted(resolved.account.id)) {
-      const holder = resolved.account
+    const holder = resolved.account
+    if (!deps.launchRestore.mayHaveDrifted(holder.id)) {
       if (quiet) {
         deps.launchRestore.onLoginObserved?.(holder.id, observedAt)
         warn('skipped-quiet-external')

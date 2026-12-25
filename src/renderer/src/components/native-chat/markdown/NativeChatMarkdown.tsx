@@ -138,7 +138,7 @@ function withFileDestinations(
     sanitizeAttributes: {
       ...visualExtension?.sanitizeAttributes,
       ...mentions?.sanitizeAttributes,
-      a: [NATIVE_CHAT_PREVIEWED_LINK_PROPERTY, 'dataGithubRef'],
+      a: [NATIVE_CHAT_PREVIEWED_LINK_PROPERTY],
       span: [
         ...(visualExtension?.sanitizeAttributes.span ?? []),
         ...(mentions?.sanitizeAttributes.span ?? []),
@@ -297,7 +297,6 @@ function createNativeChatImageExtension(
           return documentVariant ? (
             <NativeChatLinkPeek
               href={props.href}
-              markdownLink={props.node}
               imageShown={renderImages && 'data-native-chat-image-previewed' in props}
             >
               {anchor}
@@ -386,9 +385,7 @@ export function NativeChatMarkdown({
   )
   const fileLinkWindowsHost = useNativeChatFileLinkWindowsHost()
   const fileLinkRootName = useNativeChatFileLinkRootName()
-  const { githubRepo: chatRepo } = useContext(NativeChatLinkPeekContext)
-  // Only the document variant's links can peek; bare #123 links follow it.
-  const githubRepo = variant === 'document' ? chatRepo : null
+  const { githubRepo } = useContext(NativeChatLinkPeekContext)
   const contentGrowing = growing || streaming
   const cardContent = streaming ? withoutPendingCodexAutomationCard(content) : content
   const shownContent =
@@ -409,8 +406,11 @@ export function NativeChatMarkdown({
           {...props}
           variant={variant}
           growing={contentGrowing}
-          githubRepo={githubRepo?.referenceRepo}
-          linkQualifiedGitHubReferences={githubRepo?.linkQualifiedGitHubReferences}
+          // Only the document variant's links can peek; bare #123 links follow it.
+          githubRepo={variant === 'document' ? githubRepo?.referenceRepo : undefined}
+          linkQualifiedGitHubReferences={
+            variant === 'document' && githubRepo?.linkQualifiedGitHubReferences
+          }
           onLinkClick={onLinkClick}
           allowFileUriLinks={onLinkClick !== undefined}
           content={shown.content}

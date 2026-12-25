@@ -81,7 +81,7 @@ async function writeExternalTranscript(
   return path
 }
 
-describe('OrcaVIP journal discovery for isolated-slot Antigravity chats', () => {
+describe('Orca journal discovery for isolated-slot Antigravity chats', () => {
   let root: string
 
   beforeEach(async () => {

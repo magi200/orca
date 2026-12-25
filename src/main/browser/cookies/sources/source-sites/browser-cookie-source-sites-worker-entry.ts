@@ -7,7 +7,6 @@ import type {
   CookieSourceSitesWorkerRequest,
   CookieSourceSitesWorkerResponse
 } from './browser-cookie-source-sites-protocol'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 installWorkerSendLedger('orca-cookie-source-sites')
 
@@ -35,7 +34,7 @@ port.on('message', (request: CookieSourceSitesWorkerRequest) => {
       const response: CookieSourceSitesWorkerResponse = {
         id: request.id,
         kind: 'list',
-        result: { ok: false, reason: errorMessage(error) }
+        result: { ok: false, reason: error instanceof Error ? error.message : String(error) }
       }
       port.postMessage(response)
     }

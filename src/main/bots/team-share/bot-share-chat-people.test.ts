@@ -1,4 +1,4 @@
-// Whose chat the owner's list says each one is, from OrcaVIP's acts-for record alone: a teammate's own
+// Whose chat the owner's list says each one is, from Orca's acts-for record alone: a teammate's own
 // chat names them, the owner's and an unrecorded (older) chat name no one, and nothing is stored.
 import { describe, expect, it } from 'vitest'
 import type { Bot } from '../../../shared/bot-types'
@@ -7,12 +7,12 @@ import type { BotChatTreeChat } from '../../../shared/bots/bot-chat-tree'
 import { BotChatTreeReadSchema } from '../../../shared/bots/bot-chat-tree-schema'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { BOT_TEAMMATE_FALLBACK_NAME, botHomePlaceholderId } from '../../../shared/bots/bot-home-of'
-import { botHomeOfChat, botHomesOfChats } from '../access/bot-conversation-acts-for'
+import { botHomeOfChat, botHomesOfChats } from '../bot-conversation-acts-for'
 import { botChatsOfPerson, withBotChatPeople } from './bot-share-chats'
 import { searchBotChats } from '../bot-chat-search-host'
 import { makeTestBot } from '../bot.test-fixture'
 import { NO_HOME_CHAT_ID } from '../../../shared/bots/bot-chat-tree-model'
-import { OWNER_UNMADE_HOME_ID } from '../chat-tree/bot-chat-tree-viewer'
+import { OWNER_UNMADE_HOME_ID } from '../bot-chat-tree-viewer'
 import { botChatWhose, botPeoplePicker, botPersonPick } from '../../../shared/bots/bot-chat-people'
 import { botChatListView } from '../../../shared/bots/bot-chat-tree-view'
 
@@ -38,7 +38,7 @@ const orcaPerson = (userId: string): BotRequestAsker => ({
 const RECORDS: Record<string, BotRequestAsker[]> = {
   own: [{ kind: 'owner' }],
   alice: [orcaPerson('acc-alice')],
-  // Bo asked in Slack, through the Slack login linked to their OrcaVIP account.
+  // Bo asked in Slack, through the Slack login linked to their Orca account.
   boSlack: [
     {
       kind: 'person',

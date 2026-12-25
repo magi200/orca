@@ -731,7 +731,7 @@ describe('the editor document, from markdown and back', () => {
     const markdown = [
       '| Option | Default |',
       '| --- | --- |',
-      '| `--exe-path` | `%LOCALAPPDATA%\\Programs\\OrcaVIP` |',
+      '| `--exe-path` | `%LOCALAPPDATA%\\Programs\\Orca` |',
       '| digits | `\\d+` or \\d |',
       '| escaped | snake\\_case and C:\\\\dir |'
     ].join('\n')
@@ -739,7 +739,7 @@ describe('the editor document, from markdown and back', () => {
 
     expect(Array.from(editor.querySelectorAll('td code'), (code) => code.textContent)).toEqual([
       '--exe-path',
-      '%LOCALAPPDATA%\\Programs\\OrcaVIP',
+      '%LOCALAPPDATA%\\Programs\\Orca',
       '\\d+'
     ])
     expect(currentMarkdown(scope)).toBe(markdown)

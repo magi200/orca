@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest'
 import { getOfficialOrcaWorkspaceDir } from '../../../shared/orca-profiles/official-orca'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
+import { worktreeMeta } from '../../persistence/__fixtures__/wsl-mover/wsl-mover-profile-rows'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import { assertRemovalTargetNotOfficialOrca } from '../../runtime/workspaces/removal/runtime-worktree-removal-target'
 import { executeWorktreeRemoval } from '../worktrees/removal/execute-worktree-removal'
@@ -26,8 +27,13 @@ const ours = `app::${shared}/ours`
 const theirs = `app::${shared}/theirs`
 const theirsElsewhere = 'app::/srv/their-folder/feature'
 const metas: Record<string, WorktreeMeta> = {
-  [ours]: { createdAt: 1, orcaCreatedAt: 1, orcaCreationSource: 'desktop' } as WorktreeMeta,
-  [theirs]: { lastActivityAt: 1 } as WorktreeMeta
+  [ours]: {
+    ...worktreeMeta('ours'),
+    createdAt: 1,
+    orcaCreatedAt: 1,
+    orcaCreationSource: 'desktop'
+  },
+  [theirs]: worktreeMeta('theirs')
 }
 const store = partialRuntimeStore({
   getRepos: () => [repo],
@@ -70,7 +76,7 @@ it.each([undefined, new Set([ours, theirs, theirsElsewhere])])(
   }
 )
 
-it("refuses to delete official OrcaVIP's workspace, from the window and from a command", async () => {
+it("refuses to delete official Orca's workspace, from the window and from a command", async () => {
   const path = theirs.slice('app::'.length)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the refusal reads only the store.
   const context = { store } as unknown as WorktreeIpcContext

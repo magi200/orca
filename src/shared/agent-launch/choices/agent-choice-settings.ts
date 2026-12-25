@@ -76,6 +76,16 @@ export function rewriteAgentChoiceSettings(
   return result
 }
 
+export function agentChoiceSettingsArguments(
+  agent: AgentType,
+  names: readonly string[],
+  tokens: readonly string[]
+): Record<string, unknown>[] {
+  const effective = agentChoiceSettingsOccurrences(agent, names, tokens).at(-1)
+  const settings = readAgentChoiceSettings(effective?.value)
+  return settings ? [settings] : []
+}
+
 export function withoutInlineAgentChoiceSettings(
   agent: AgentType,
   names: readonly string[],

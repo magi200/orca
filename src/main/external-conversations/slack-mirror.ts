@@ -1,4 +1,4 @@
-// Posts the owner's OrcaVIP-typed messages into their bot chat's Slack thread, and holds the turn's
+// Posts the owner's Orca-typed messages into their bot chat's Slack thread, and holds the turn's
 // reply until those posts settled, so Slack never shows an answer before its question.
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -43,9 +43,9 @@ function clientMessageIdOf(itemId: string): string | null {
 
 export type SlackMirrorDeps = SlackMirrorLinkDeps & {
   cloud: () => SlackMirrorCloud | null
-  /** The OrcaVIP account's name, posted beside the words. */
+  /** The Orca account's name, posted beside the words. */
   orcaName: () => string
-  /** A bot's "Post my OrcaVIP messages to Slack threads I start"; undefined reads as on. */
+  /** A bot's "Post my Orca messages to Slack threads I start"; undefined reads as on. */
   botSetting: (botId: string) => boolean | undefined
   /** A message of the chat, read back for Retry. */
   readMessage: (sessionId: string, itemId: string) => Promise<AgentJournalMessageItem | null>
@@ -60,16 +60,6 @@ const STATUS_TTL_MS = 5 * 60_000
 
 function isPersonsMessage(body: AgentJournalMessageItem): boolean {
   return body.role === 'user' && !body.from && !body.origin && !body.command
-}
-
-/** Null for a throw (a lazy chunk that didn't load), so a post always settles and frees its reply. */
-async function nullIfThrown<T>(run: () => Promise<T>): Promise<T | null> {
-  try {
-    return await run()
-  } catch (error) {
-    console.warn('[connectors] a Slack mirror post threw', error)
-    return null
-  }
 }
 
 export class SlackMirror extends SlackMirrorLinks {
@@ -143,7 +133,7 @@ export class SlackMirror extends SlackMirrorLinks {
   }
 
   /** Whether the thread saw the chat's running turn: one of its messages is posted or posting, not
-   *  failed or dismissed. A restart ends the turn (its continuation is OrcaVIP's), so memory suffices. */
+   *  failed or dismissed. A restart ends the turn (its continuation is Orca's), so memory suffices. */
   turnPosted(sessionId: string): boolean {
     const posts = this.linkOfSession(sessionId)?.link.mirrorPosts ?? {}
     return [...(this.turnPosts.get(sessionId) ?? [])].some((itemId) => {
@@ -152,7 +142,7 @@ export class SlackMirror extends SlackMirrorLinks {
     })
   }
 
-  /** The chat's turn ended: null when none of its messages posted, so its reply stays in OrcaVIP. */
+  /** The chat's turn ended: null when none of its messages posted, so its reply stays in Orca. */
   turnEnded(sessionId: string): SlackMirrorTurn | null {
     const posts = [...(this.turnPosts.get(sessionId) ?? [])]
     this.turnPosts.delete(sessionId)
@@ -279,7 +269,7 @@ export class SlackMirror extends SlackMirrorLinks {
   }
 
   /** A default-on chat reads its thread before posting: a Slack Connect thread the owner never
-   *  turned on stays in OrcaVIP, and an unread one fails with Retry rather than post. */
+   *  turned on stays in Orca, and an unread one fails with Retry rather than post (Q3). */
   private async postOnce(
     sessionId: string,
     itemId: string,
@@ -288,7 +278,7 @@ export class SlackMirror extends SlackMirrorLinks {
   ): Promise<void> {
     const linked = this.linkOfSession(sessionId)
     if (linked && !linked.link.mirrorChosen && linked.link.mirrorExternal === undefined) {
-      await nullIfThrown(() => this.status(sessionId))
+      await this.status(sessionId)
     }
     const current = this.linkOfSession(sessionId)
     if (current && slackMirrorPosts(current.link)) {
@@ -309,17 +299,14 @@ export class SlackMirror extends SlackMirrorLinks {
     const linked = this.linkOfSession(sessionId)
     const cloud = this.enabled()
     const conversation = linked && cloudConversation(linked.link)
-    const botId = linked?.link.bot?.botId
     const sent =
-      botId && conversation && cloud
-        ? await nullIfThrown(() =>
-            postSlackMirrorMessage(this.caller(cloud, botId), {
-              clientMessageId,
-              conversation,
-              body,
-              orcaName: this.deps.orcaName()
-            })
-          )
+      linked?.link.bot && conversation && cloud
+        ? await postSlackMirrorMessage(this.caller(cloud, linked.link.bot.botId), {
+            clientMessageId,
+            conversation,
+            body,
+            orcaName: this.deps.orcaName()
+          })
         : null
     const current = this.linkOfSession(sessionId)
     if (!current) {

@@ -21,7 +21,6 @@ import {
   journalQueueRowContent,
   type JournalQueueRow
 } from '../queued-messages/journal-queue-events'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 // Upcast on read; preserve unknown versions/kinds and fail load instead of skipping history.
 // New kinds need reader-first rollout or a version bump because older builds may delete them.
 // Unknown body kinds remain readable; malformed annotations are dropped, malformed content fails load.
@@ -238,6 +237,10 @@ function upcastRow(record: Record<string, unknown>, version: number): Record<str
   return current
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 /** Deep-check bodies before rendering; keep annotation enums open for compatible future values. */
 function journalRowContent(record: Record<string, unknown>): AgentJournalContentVerdict {
   if (!hasJournalRowEnvelope(record)) {
@@ -271,7 +274,7 @@ const ROW_CONTENT_CHECK_BY_KIND: Record<
   (record: Record<string, unknown>) => AgentJournalContentVerdict
 > = {
   epoch: (record) =>
-    fieldsContent(typeof record.reason === 'string' && isPlainRecord(record.providerHandle)),
+    fieldsContent(typeof record.reason === 'string' && isPlainObject(record.providerHandle)),
   item: (record) =>
     combinedContent(
       fieldsContent(typeof record.itemId === 'string' && Number.isInteger(record.revision)),
@@ -285,7 +288,7 @@ const ROW_CONTENT_CHECK_BY_KIND: Record<
         typeof record.clientMessageId === 'string' &&
           record.clientMessageId.length > 0 &&
           typeof record.payloadFingerprint === 'string' &&
-          isPlainRecord(record.providerHandle) &&
+          isPlainObject(record.providerHandle) &&
           (record.usageLimitContinuation === undefined ||
             isUsageLimitContinuationRow(record.usageLimitContinuation))
       ),
@@ -343,7 +346,7 @@ const MUTATION_CONTENT_CHECK_BY_KIND: Record<
 export const KNOWN_MUTATION_KINDS = new Map(Object.entries(MUTATION_CONTENT_CHECK_BY_KIND))
 
 function lifecycleMutationContent(value: unknown): AgentJournalContentVerdict {
-  if (!isPlainRecord(value)) {
+  if (!isPlainObject(value)) {
     return 'malformed'
   }
   const { kind } = value

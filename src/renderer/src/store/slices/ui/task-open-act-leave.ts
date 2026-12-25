@@ -1,4 +1,4 @@
-import type { ChunkedStoreApi } from '../../create-chunked-store'
+import type { StoreApi } from 'zustand'
 import type { AppState } from '../../types'
 
 /**
@@ -6,19 +6,16 @@ import type { AppState } from '../../types'
  * later show without a user act reads passively (E9). Call once from the store's state creator.
  */
 export function installTaskOpenActLeaveSpend(
-  api: Pick<ChunkedStoreApi<AppState>, 'setState' | 'subscribeKeys'>
+  api: Pick<StoreApi<AppState>, 'setState' | 'subscribe'>
 ): void {
-  api.subscribeKeys(['activeView'], (state, previous) => {
-    // A wake from Tasks is always a leave, even if an earlier observer has already returned there.
-    if (previous.activeView !== 'tasks') {
+  api.subscribe((state, previous) => {
+    if (previous.activeView !== 'tasks' || state.activeView === 'tasks') {
       return
     }
-    // Spend only what was held on leaving: that return may have made a new entry, and a reset clears it.
-    const nonce = Math.min(previous.taskOpenAct.nonce, state.taskOpenAct.nonce)
-    const itemAct = previous.taskPageData.openGitHubOpenAct?.act ?? 0
+    const itemAct = state.taskPageData.openGitHubOpenAct?.act ?? 0
     const spend: Partial<AppState> = {}
-    if (nonce > state.consumedTaskOpenActNonce) {
-      spend.consumedTaskOpenActNonce = nonce
+    if (state.taskOpenAct.nonce > state.consumedTaskOpenActNonce) {
+      spend.consumedTaskOpenActNonce = state.taskOpenAct.nonce
     }
     if (itemAct > state.consumedGitHubOpenAct) {
       spend.consumedGitHubOpenAct = itemAct

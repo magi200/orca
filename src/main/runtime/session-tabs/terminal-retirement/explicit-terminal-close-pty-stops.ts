@@ -140,7 +140,7 @@ export abstract class OrcaRuntimeWithExplicitCloseTabPtyStops extends OrcaRuntim
       if (isSuccessor(expectedIncarnationId, this.ptysById.get(ptyId)?.incarnationId)) {
         continue
       }
-      this.markPtyStopRequested(ptyId, 'operator')
+      this.markPtyStopRequested(ptyId)
       let stopped = false
       if (this.ptyController?.stopAndWait) {
         try {

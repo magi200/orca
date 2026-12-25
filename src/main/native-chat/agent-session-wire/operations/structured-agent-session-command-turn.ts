@@ -44,7 +44,6 @@ import {
   isStructuredAgentSessionCommandTurnId,
   structuredAgentSessionCommandTurn
 } from '../../../../shared/agent-session/view/structured-agent-session-command-turn-identity'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { refuseQueuedCommand } from '../delivery/structured-agent-session-queued-command-refusal'
 import {
   contextStructuredAgentSessionCurrentWork,
@@ -195,7 +194,7 @@ export async function handOverStructuredAgentSessionCommand(
     // Ready-child writes can lose replies after running; never infer non-delivery from throws.
     await settleUnsentCommand(ctx, clientMessageId, {
       state: 'unknown',
-      reason: errorMessage(error)
+      reason: error instanceof Error ? error.message : String(error)
     })
     return
   }

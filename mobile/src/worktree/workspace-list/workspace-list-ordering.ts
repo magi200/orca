@@ -9,11 +9,10 @@ import {
   compareCodePoints,
   compareSidebarText
 } from '../../../../src/shared/sidebar-list/sorting/text-order'
-import { folderWorkspaceActivityAt } from '../../../../src/shared/sidebar-list/folders/folder-workspace-order'
 import { getWorktreeRowIdentity } from '../row-presentation/worktree-host-row-identity'
-import { isFolderWorkspace } from './folder-workspace-lane-order'
 import {
   compareSmartStamps,
+  recentStamp,
   type StampOrderRow
 } from '../../../../src/shared/sidebar-list/sorting/stamp-order'
 
@@ -26,19 +25,9 @@ function getManualSortRank(worktree: Worktree): number | null {
   return typeof rank === 'number' && Number.isFinite(rank) ? rank : null
 }
 
-// Folder workspaces belong to no repo, so Project order falls back to their names, as on desktop.
-const repoSortLabel = (w: Worktree): string => (isFolderWorkspace(w) ? '' : w.repo)
-
-function sortActivityAt(w: Worktree): number {
-  const lastActivityAt = finiteOr(w.lastActivityAt, 0)
-  return isFolderWorkspace(w)
-    ? folderWorkspaceActivityAt(lastActivityAt, w.createdAt)
-    : lastActivityAt
-}
-
 function stampRow(worktree: Worktree): StampOrderRow {
   return {
-    lastActivityAt: sortActivityAt(worktree),
+    lastActivityAt: worktree.lastActivityAt,
     smartTier: worktree.smartTier,
     smartAt: worktree.smartAt,
     isUnread: worktree.unread
@@ -64,8 +53,8 @@ export function sortWorktrees(
       buildWorkspaceRowComparator<Worktree>(mode, {
         label: (w) => w.displayName,
         identity: getWorktreeRowIdentity,
-        repoLabel: repoSortLabel,
-        recentActivity: sortActivityAt,
+        repoLabel: (w) => w.repo,
+        recentActivity: recentStamp,
         manualRank: getManualSortRank,
         compareSmart: (a, b) => compareSmartStamps(stampRow(a), stampRow(b))
       })
@@ -73,10 +62,7 @@ export function sortWorktrees(
   }
   // Match desktop's effectiveRecentActivity: terminal output never counts as activity.
   const recentActivity = (w: Worktree): number =>
-    recentActivityWithCreateGrace(sortActivityAt(w), w.createdAt, now)
-  // A folder workspace's sortOrder is its creation time; the desktop saves smart ranks for worktrees only.
-  const savedSmartRank = (w: Worktree): number =>
-    isFolderWorkspace(w) ? 0 : finiteOr(w.sortOrder, 0)
+    recentActivityWithCreateGrace(finiteOr(w.lastActivityAt, 0), w.createdAt, now)
   const compareRecent = (a: Worktree, b: Worktree): number =>
     recentActivity(b) - recentActivity(a) ||
     compareSidebarText(a.displayName, b.displayName) ||
@@ -85,12 +71,12 @@ export function sortWorktrees(
     buildWorkspaceRowComparator<Worktree>(mode, {
       label: (w) => w.displayName,
       identity: getWorktreeRowIdentity,
-      repoLabel: repoSortLabel,
+      repoLabel: (w) => w.repo,
       recentActivity,
       manualRank: getManualSortRank,
       compareSmart: (a, b) => {
-        const aRank = savedSmartRank(a)
-        const bRank = savedSmartRank(b)
+        const aRank = finiteOr(a.sortOrder, 0)
+        const bRank = finiteOr(b.sortOrder, 0)
         if (aRank !== bRank) {
           return bRank - aRank
         }
@@ -149,7 +135,7 @@ function isHostVerdictDotStatus(value: string | undefined): value is WorktreeSta
   return value !== undefined && HOST_VERDICT_DOT_STATUSES.has(value)
 }
 
-/** A row from the phone's store has its agent state stripped; only a live read fills its dot. */
+/** A row from the phone's store has its agent state stripped (K1); only a live read fills its dot. */
 export function hasWorktreeAgentState(w: WorktreeStatusInputs): boolean {
   return (
     w.status !== undefined ||

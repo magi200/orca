@@ -95,8 +95,7 @@ export function NativeChatMessageList({
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
   const transcriptKey = `${session.agent}:${session.sessionId ?? ''}:${subagentView?.agentId ?? ''}:${session.conversationKey ?? ''}`
-  const [expandedTurnIds, toggleExpandedTurn, expandTurn] =
-    useNativeChatExpandedTurns(transcriptKey)
+  const [expandedTurnIds, toggleExpandedTurn] = useNativeChatExpandedTurns(transcriptKey)
 
   const { hasMore, loadingEarlier: paging, loadEarlier } = session
   const historyRetention = useNativeChatHistoryRetention({
@@ -161,7 +160,6 @@ export function NativeChatMessageList({
   const { measureContent, typography } = useNativeChatRowTypography(contentRef, isVisible)
   const {
     slots: allSlots,
-    foldedTurnOf,
     liveLine,
     forkPoint,
     botChat,
@@ -288,15 +286,7 @@ export function NativeChatMessageList({
     scrollMessageToTop,
     readerLeavesEnd,
     readerAtEnd,
-    scrollToBottom,
-    expandFoldedItem: (itemId) => {
-      const turnKey = foldedTurnOf(itemId)
-      if (turnKey === undefined) {
-        return false
-      }
-      expandTurn(turnKey)
-      return true
-    }
+    scrollToBottom
   })
   const onReaderScroll = useCallback(() => {
     navigation.beginNavigation()

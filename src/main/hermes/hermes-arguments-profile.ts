@@ -1,5 +1,5 @@
 // The profile a Hermes agent's Arguments select (`-p`/`--profile`), which its terminal runs, so
-// OrcaVIP's chats and its plugin follow it too.
+// Orca's chats and its plugin follow it too.
 import { join } from 'node:path'
 import { parseHermesProfileFlag } from '../../shared/agent-launch/startup/hermes-profile'
 import { hermesProfileIsLive } from '../../shared/hermes/hermes-active-profile-home'
@@ -13,7 +13,6 @@ import {
   isAgentStatusHooksEnabledForAgent,
   type AgentStatusHooksSettings
 } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
-import { errorMessage } from '../../shared/errors/error-message'
 
 // Resolves repeat on every chat start and catalog read; one line per problem is enough.
 const warned = new Set<string>()
@@ -31,7 +30,7 @@ export function hermesArgumentsProfile(readArgs: () => readonly string[]): strin
     return parseHermesProfileFlag(readArgs())
   } catch (error) {
     warnHermesProfileOnce(
-      `[hermes] ignored the profile in Hermes' Arguments: ${errorMessage(error)}`
+      `[hermes] ignored the profile in Hermes' Arguments: ${error instanceof Error ? error.message : String(error)}`
     )
     return null
   }
@@ -70,7 +69,7 @@ export function hermesSettingsHome(
 }
 
 /** Whether a settings save moved Hermes' launches to a home or named profile that must now get
- *  OrcaVIP's plugin, or its chats there lose it. */
+ *  Orca's plugin, or its chats there lose it. */
 export function hermesLaunchNeedsPlugin(
   before: AgentLaunchProfileSettings,
   after: AgentLaunchProfileSettings & NonNullable<AgentStatusHooksSettings>

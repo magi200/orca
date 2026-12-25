@@ -1,4 +1,4 @@
-// Keyed record types for incremental workspace layout frames.
+// Keyed record types for incremental workspace layout frames (E1, H6).
 
 import type { EditorDraft } from '../persistence/workspace-layout-beside'
 import type { LayoutClosedTab } from '../workspace-layout-model'
@@ -16,7 +16,7 @@ export type PublishedWorkspaceFields = Omit<
   'tabs' | 'editorFiles' | 'editorDrafts' | 'browserTabs'
 >
 
-/** Per-file unsaved editor draft record keyed by `editorFileKey` so draft edits never resend the workspace record or other files' drafts. */
+/** Per-file unsaved editor draft record keyed by `editorFileKey` so draft edits never resend the workspace record or other files' drafts (H6). */
 export type PublishedEditorDraftRecord = EditorDraft & {
   key: string
 }

@@ -35,13 +35,10 @@ export function isUpdateCardVisible({
   if (status.state === 'idle' || (status.state === 'available' && status.automaticDownload)) {
     return false
   }
-  if (
-    cachedVersion &&
-    dismissedVersion === cachedVersion &&
-    !updateUserInitiatedCycle &&
-    status.state === 'available'
-  ) {
-    return false
+  if (cachedVersion && dismissedVersion === cachedVersion && !updateUserInitiatedCycle) {
+    if (status.state === 'available') {
+      return false
+    }
   }
   return !(
     collapsed &&

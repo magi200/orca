@@ -3,7 +3,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import type { FederationRelayItemRow } from '../../db/orchestration-records'
 import type { PairedServerAsks } from './paired-server-asks-pull'
 
 const RETURN_TIMEOUT_MS = 15_000
@@ -22,30 +21,30 @@ const Returned = lazyZodSchema(() =>
 type Flush = { again: boolean; done: Promise<void> }
 const flushingByRuntime = new WeakMap<object, Map<string, Flush>>()
 
-// Ordered by the relay row, so it walks the unacknowledged index and stops at the page.
-const OWED_PAGE_SQL = `SELECT i.dispatch_id, i.sequence, i.message_id, i.kind, i.payload
-  FROM federation_relay_items i JOIN peer_mail_conversations c ON c.conversation_id = i.dispatch_id
+const OWED_SQL = `SELECT DISTINCT c.conversation_id FROM peer_mail_conversations c
+  JOIN federation_relay_items i ON i.dispatch_id = c.conversation_id
   WHERE c.role = 'peer' AND c.environment_id = ? AND i.direction = 'to_home' AND i.acked_at IS NULL
-  ORDER BY i.dispatch_id, i.sequence LIMIT ${PAGE}`
+  ORDER BY c.conversation_id`
 
-type OwedItem = Pick<
-  FederationRelayItemRow,
-  'dispatch_id' | 'sequence' | 'message_id' | 'kind' | 'payload'
->
-
-/** One page to the server; true when more may be waiting. A page the server took nothing of would
- *  only be sent again, so it waits for the next wake or pull. */
+/** One page to the server; true when more may be waiting. */
 async function returnPage(runtime: OrcaRuntimeService, asks: PairedServerAsks): Promise<boolean> {
   const db = runtime.getOrchestrationDb()
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: explicit column projection matches OwedItem.
-  const items = db.db.prepare(OWED_PAGE_SQL).all(asks.environmentId) as OwedItem[]
+  const conversations = db.db
+    .prepare(OWED_SQL)
+    .all(asks.environmentId)
+    .map((row) => String(row.conversation_id))
+  const items = conversations
+    .flatMap((id) => db.listPendingFederationRelay(id, 'to_home', PAGE))
+    .slice(0, PAGE)
   if (items.length === 0) {
     return false
   }
-  // Items come in sequence order, so each conversation's first is its lowest.
-  const sent = new Map<string, { first: number; last: number }>()
-  for (const { dispatch_id, sequence } of items) {
-    sent.set(dispatch_id, { first: sent.get(dispatch_id)?.first ?? sequence, last: sequence })
+  const sentThrough = new Map<string, number>()
+  for (const item of items) {
+    sentThrough.set(
+      item.dispatch_id,
+      Math.max(sentThrough.get(item.dispatch_id) ?? 0, item.sequence)
+    )
   }
   const returned = Returned.parse(
     await runtime.callOrchestrationWorkerServer(
@@ -63,24 +62,30 @@ async function returnPage(runtime: OrcaRuntimeService, asks: PairedServerAsks): 
       RETURN_TIMEOUT_MS
     )
   )
-  let tookAny = false
-  for (const { conversationId, throughSequence } of [
-    ...returned.acknowledgments,
-    // A conversation the server no longer has under this pairing: its askers were told there.
-    ...returned.gone.map((id) => ({ conversationId: id, throughSequence: Infinity }))
-  ]) {
-    const range = sent.get(conversationId)
-    if (!range || throughSequence < range.first) {
+  for (const ack of returned.acknowledgments) {
+    const sentMax = sentThrough.get(ack.conversationId)
+    if (sentMax === undefined) {
       continue
     }
-    tookAny = true
+    db.acknowledgeFederationRelay({
+      dispatchId: ack.conversationId,
+      direction: 'to_home',
+      throughSequence: Math.min(ack.throughSequence, sentMax)
+    })
+  }
+  // A conversation the server no longer has under this pairing: its askers were told there.
+  for (const conversationId of returned.gone) {
+    const sentMax = sentThrough.get(conversationId)
+    if (sentMax === undefined) {
+      continue
+    }
     db.acknowledgeFederationRelay({
       dispatchId: conversationId,
       direction: 'to_home',
-      throughSequence: Math.min(throughSequence, range.last)
+      throughSequence: sentMax
     })
   }
-  return tookAny && items.length === PAGE
+  return items.length === PAGE
 }
 
 /** Hands back what is owed now; a failure leaves it queued for the next wake or pull. A call while

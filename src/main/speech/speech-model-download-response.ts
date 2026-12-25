@@ -1,5 +1,3 @@
-import { errorMessage } from '../../shared/errors/error-message'
-
 /** Shared response shape for Electron net and Node https. */
 export type DownloadIncomingMessage = NodeJS.ReadableStream & {
   statusCode?: number
@@ -83,7 +81,7 @@ export function describeInterruptedDownload(
   totalBytes: number,
   attempts: number
 ): Error {
-  const causeMessage = errorMessage(cause)
+  const causeMessage = cause instanceof Error ? cause.message : String(cause)
   const received =
     totalBytes > 0
       ? `${Math.min(99, Math.floor((receivedBytes / totalBytes) * 100))}% (${receivedBytes} of ${totalBytes} bytes)`

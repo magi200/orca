@@ -54,11 +54,8 @@ export async function getWorkItemByProjectRef(
       return mapMRToWorkItem(data, projectRef.path, projectRef)
     }
     return mapIssueToWorkItem(data, projectRef.path, projectRef)
-  } catch (error) {
-    if (classifyListFetchError(error).type === 'not_found') {
-      return null
-    }
-    throw error
+  } catch {
+    return null
   } finally {
     release()
   }

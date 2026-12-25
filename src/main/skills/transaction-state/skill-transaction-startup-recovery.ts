@@ -2,7 +2,6 @@ import {
   deferUntilWslDistroRunning,
   isWslDistroRunningForBackgroundWork
 } from '../../wsl/discovery/wsl-background-distro-gate'
-import { wslStopWindowKey } from '../../wsl/discovery/wsl-distro-stop-window'
 import { readdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
@@ -180,20 +179,18 @@ async function recoverPendingSkillTransactionsUnobserved(
       const deleteJournal = pendingTransaction.delete
         ? await readSkillDeleteRecoveryJournal(stateDirectory, pendingTransaction.canonicalPath)
         : null
-      const distros = new Map(
+      const distros = new Set(
         [
           installJournal?.receipt.wslDistro,
           removalJournal?.receipt.wslDistro,
           placementJournal?.wslDistro,
           deleteJournal?.wslDistro
-        ]
-          .filter((distro): distro is string => Boolean(distro))
-          .map((distro): [string, string] => [wslStopWindowKey(distro), distro])
+        ].filter((distro): distro is string => Boolean(distro))
       )
       if (distros.size > 1 || (distros.size && process.platform !== 'win32')) {
         throw new Error('skill-transaction-wsl-recovery-unavailable')
       }
-      const [distro] = distros.values()
+      const distro = [...distros][0]
       // Startup is no user act (E9): a stopped distro keeps its journal until it runs.
       if (distro && !(await isWslDistroRunningForBackgroundWork(distro))) {
         deferred.add(distro, 'canonicalPaths', pendingTransaction.canonicalPath)

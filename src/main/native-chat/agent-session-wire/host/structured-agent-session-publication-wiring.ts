@@ -1,7 +1,6 @@
 import { forgetProviderRelayRunVerdict } from '../../../provider-relay/app-provider-relays'
 import { takeProviderRelayFrontRefused } from '../../../provider-relay/provider-relay-front-pins'
 import { observeNativeChatPromptSubmissions } from '../../../telemetry/native-chat-prompt-submissions'
-import { observeChatSwitch } from '../../../telemetry/native-chat-switch-outcome'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { JournalWriterCommit } from '../../agent-session-journal/journal-writer-changes'
 import { StructuredAgentSessionConversations } from './structured-agent-session-conversations'
@@ -36,7 +35,6 @@ export function createStructuredAgentSessionPublicationWiring(input: {
           delivery.noteOffAccountCommit(id)
         }
       }
-      observeChatSwitch(id, journal, rows, () => input.deps().store.getRecord(id)?.provider)
     },
     forget: (id) => {
       input.client().requestFailures.forget(id)

@@ -1,6 +1,5 @@
 import type { SFTPWrapper } from 'ssh2'
 import type { AgentHookInstallStatus } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { errorMessage } from '../../shared/errors/error-message'
 import {
   createManagedCommandMatcher,
   removeManagedCommands
@@ -27,8 +26,8 @@ export async function installCopilotHooksRemote(
   remoteHome: string
 ): Promise<AgentHookInstallStatus> {
   const home = remoteHome.replace(/\/$/, '')
-  const remoteConfigPath = `${home}/.copilot/hooks/orcavip.json`
-  const remoteScriptPath = `${home}/.orcavip/orcavip-hooks/copilot-hook.sh`
+  const remoteConfigPath = `${home}/.copilot/hooks/orca.json`
+  const remoteScriptPath = `${home}/.orca/agent-hooks/copilot-hook.sh`
 
   try {
     const config = await readHooksJsonRemote(sftp, remoteConfigPath)
@@ -38,7 +37,7 @@ export async function installCopilotHooksRemote(
         state: 'error',
         configPath: remoteConfigPath,
         managedHooksPresent: false,
-        detail: 'Could not parse remote Copilot hooks/orcavip.json'
+        detail: 'Could not parse remote Copilot hooks/orca.json'
       }
     }
 
@@ -86,7 +85,7 @@ export async function installCopilotHooksRemote(
       state: 'error',
       configPath: remoteConfigPath,
       managedHooksPresent: false,
-      detail: errorMessage(err)
+      detail: err instanceof Error ? err.message : String(err)
     }
   }
 }

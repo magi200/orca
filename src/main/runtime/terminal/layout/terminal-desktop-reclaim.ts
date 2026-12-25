@@ -12,6 +12,7 @@ export abstract class OrcaRuntimeWithReclaimTerminalForDesktop extends OrcaRunti
   >()
 
   abstract isMobileSubscriberActive(ptyId: string): boolean
+  protected abstract holdMobileDisplayModeForDesktopRestore(ptyId: string): void
   protected abstract notifyMobileModeChange(
     ptyId: string,
     displayMode: 'desktop' | 'auto' | 'phone'
@@ -31,14 +32,14 @@ export abstract class OrcaRuntimeWithReclaimTerminalForDesktop extends OrcaRunti
   // Hold desktop mode across passive phone resubscribes; explicit mobile open or input reclaims it (#28487, #58757).
   reclaimTerminalForDesktop(ptyId: string): Promise<boolean> {
     const pending = this.desktopRestores.get(ptyId)
-    if (pending?.isCurrent() && pending.choice === this.mobileDisplayModes.currentChoice(ptyId)) {
+    if (pending?.isCurrent() && pending.choice === this.mobileDisplayModeChoices.get(ptyId)) {
       return pending.promise
     }
     const reclaim = this.terminalDrivers.beginDesktopReclaim(ptyId)
     const isCurrent = () => reclaim.isCurrent() && this.getMobileDisplayMode(ptyId) === 'desktop'
     const restore = this.reclaimDesktopWhileCurrent(ptyId, isCurrent)
     const entry = {
-      choice: this.mobileDisplayModes.currentChoice(ptyId),
+      choice: this.mobileDisplayModeChoices.get(ptyId),
       isCurrent,
       promise: restore
         .then((restored) => restored && isCurrent())
@@ -61,7 +62,7 @@ export abstract class OrcaRuntimeWithReclaimTerminalForDesktop extends OrcaRunti
     const savedBaseline = this.savedPhoneFitBaseline(ptyId)
     const heldOverride = this.terminalFitOverrides.get(ptyId)
     if (savedBaseline || heldOverride || this.isMobileSubscriberActive(ptyId)) {
-      this.mobileDisplayModes.holdForDesktopRestore(ptyId)
+      this.holdMobileDisplayModeForDesktopRestore(ptyId)
       const previousLayout = this.layouts.get(ptyId)
       const fitted = [...(this.mobileSubscribers.get(ptyId)?.values() ?? [])].filter(
         (sub) => sub.wasResizedToPhone
@@ -107,7 +108,7 @@ export abstract class OrcaRuntimeWithReclaimTerminalForDesktop extends OrcaRunti
     // A mobile driver without subscribers or override is a stale lock; release without resizing.
     if (this.getDriver(ptyId).kind === 'mobile') {
       this.releaseDesktopTakeBack(ptyId)
-      this.mobileDisplayModes.holdForDesktopRestore(ptyId)
+      this.holdMobileDisplayModeForDesktopRestore(ptyId)
       return true
     }
     return false
@@ -140,7 +141,7 @@ export abstract class OrcaRuntimeWithReclaimTerminalForDesktop extends OrcaRunti
     }
   }
 
-  // Null holds indefinitely; clamp finite persisted values to useful bounds.
+  // Null holds indefinitely; clamp finite persisted values to useful bounds (docs/mobile-fit-hold.md).
   protected getAutoRestoreFitMs(): number | null {
     const raw = this.store?.getSettings().mobileAutoRestoreFitMs ?? null
     if (raw == null) {

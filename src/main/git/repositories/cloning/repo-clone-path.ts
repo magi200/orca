@@ -8,7 +8,6 @@ import {
 } from '../../../../shared/file-access/cross-platform-path'
 import { resolveCreatePathAlias } from '../../../workspaces/creation/worktree-create-in-flight'
 import { withoutWin32Namespace } from '../../../runtime/repositories/win32-namespaced-project-path'
-import { hasErrorCode, isFileMissing } from '../../../../shared/errors/errno-code'
 
 export type ClaimedCloneTarget = {
   canCleanup: boolean
@@ -121,7 +120,7 @@ export async function claimCloneTarget(clonePath: string): Promise<ClaimedCloneT
       ownedDirectoryIdentity: cloneDirectoryIdentity(await lstat(clonePath))
     }
   } catch (error) {
-    if (hasErrorCode(error, 'EEXIST')) {
+    if (isErrnoCode(error, 'EEXIST')) {
       return { canCleanup: false, ownedDirectoryIdentity: null }
     }
     throw error
@@ -151,7 +150,7 @@ export async function cleanupClaimedCloneTarget(
       return
     }
   } catch (error) {
-    if (strict && !isFileMissing(error)) {
+    if (strict && !isErrnoCode(error, 'ENOENT')) {
       throw error
     }
     return
@@ -175,4 +174,8 @@ function isSameCloneDirectoryIdentity(
   b: CloneDirectoryIdentity
 ): boolean {
   return a.dev === b.dev && a.ino === b.ino && a.birthtimeMs === b.birthtimeMs
+}
+
+function isErrnoCode(error: unknown, code: string): boolean {
+  return error instanceof Error && (error as NodeJS.ErrnoException).code === code
 }

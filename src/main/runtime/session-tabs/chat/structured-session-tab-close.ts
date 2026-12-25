@@ -1,11 +1,11 @@
 import { retireMobileSessionTabSelection } from '../layout/mobile-session-tab-selection'
 import { closeCapturedStructuredSession } from '../../agent-session/lifecycle/structured-session-captured-close'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { publicationEpochAfterHeadlessBrowserClose } from '../restoration/mobile-session-publication-epoch'
+import type { OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab as BrowserOwnership } from '../restoration/mobile-session-publication-preservation'
 import type { OrcaRuntimeWithPruneMobileSessionTabGroupLayout as PruneMobileSessionTabGroupLayoutMethods } from '../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
-import type { SavedHeadlessTabs } from '../layout/saved-headless-tabs'
-import type { LocalChatTabs } from './local-chat-tabs'
-import { OrcaRuntimeWithCloseMobileSessionTab } from '../../session-lifecycle/close/close-mobile-session-tab'
+import type { RuntimeHeadlessTabGroups as HeadlessTabGroupsMethods } from '../layout/headless-tab-group-moves'
+import { OrcaRuntimeWithStructuredSessionTabProjection } from './restored-chat-tab-changes'
+import type { BrowserTabInfo } from '../../../../shared/browser/runtime/runtime-browser-contracts'
 import type {
   RuntimeMobileSessionAgentTab,
   RuntimeMobileSessionBrowserTab,
@@ -38,7 +38,16 @@ import type { StructuredSessionSurface } from '../../agent-session/lifecycle/str
 import { windowOwns } from '../person/person-workspace-target'
 import type { WindowTarget } from '../../client/events/runtime-notifier-binding'
 
-export abstract class OrcaRuntimeWithCloseStructuredAgentSessionTab extends OrcaRuntimeWithCloseMobileSessionTab {
+export abstract class OrcaRuntimeWithCloseStructuredAgentSessionTab extends OrcaRuntimeWithStructuredSessionTabProjection {
+  protected abstract isHeadlessOwnedMobileBrowserTab(
+    ...args: Parameters<BrowserOwnership['isHeadlessOwnedMobileBrowserTab']>
+  ): ReturnType<BrowserOwnership['isHeadlessOwnedMobileBrowserTab']>
+  protected abstract getMobileSessionPublicationEpochAfterHeadlessBrowserClose(
+    ...args: Parameters<
+      BrowserOwnership['getMobileSessionPublicationEpochAfterHeadlessBrowserClose']
+    >
+  ): ReturnType<BrowserOwnership['getMobileSessionPublicationEpochAfterHeadlessBrowserClose']>
+  protected abstract getListedBrowserTabsByPageId(worktreeId: string): Map<string, BrowserTabInfo>
   protected abstract getMobileTerminalLeafPtyIds(
     ...args: Parameters<PruneMobileSessionTabGroupLayoutMethods['getMobileTerminalLeafPtyIds']>
   ): ReturnType<PruneMobileSessionTabGroupLayoutMethods['getMobileTerminalLeafPtyIds']>
@@ -61,9 +70,9 @@ export abstract class OrcaRuntimeWithCloseStructuredAgentSessionTab extends Orca
     windowKey?: string
   ): Promise<T & { frameSeq: number }>
 
-  protected abstract readonly savedHeadlessTabs: SavedHeadlessTabs
-
-  protected abstract readonly localChatTabs: LocalChatTabs
+  protected abstract persistHeadlessTabGroups(
+    ...args: Parameters<HeadlessTabGroupsMethods['persistHeadlessTabGroups']>
+  ): ReturnType<HeadlessTabGroupsMethods['persistHeadlessTabGroups']>
 
   protected async closeStructuredAgentSessionTab(
     tab: RuntimeMobileSessionAgentTab,
@@ -147,7 +156,7 @@ export abstract class OrcaRuntimeWithCloseStructuredAgentSessionTab extends Orca
     if (!this.offscreenBrowserBackend || !tab.browserPageId) {
       return false
     }
-    return this.mobileBrowserTabs.isHeadlessOwned(snapshot, tab)
+    return this.isHeadlessOwnedMobileBrowserTab(snapshot, tab)
   }
 
   // Public so runtime-side page release (lease fencing) can prune a tab whose page is gone.
@@ -162,7 +171,7 @@ export abstract class OrcaRuntimeWithCloseStructuredAgentSessionTab extends Orca
       : this.serveBrowserTabs.closed(worktreeId, browserPageId)
     // Retract client-page rows before the snapshot guard; worktree removal may already have dropped the snapshot.
     this.clientHostedBrowserRows.publish(worktreeId)
-    this.clientBrowserPageSaves.save(worktreeId)
+    this.persistClientHostedBrowserPagesForWorktree(worktreeId)
     const snapshot = this.mobileSessionTabsByWorktree.get(worktreeId)
     if (!snapshot) {
       return savedTabClosed
@@ -178,7 +187,7 @@ export abstract class OrcaRuntimeWithCloseStructuredAgentSessionTab extends Orca
     const nextSnapshot = retireMobileSessionTabSelection(
       {
         ...snapshot,
-        publicationEpoch: publicationEpochAfterHeadlessBrowserClose(snapshot.publicationEpoch),
+        publicationEpoch: this.getMobileSessionPublicationEpochAfterHeadlessBrowserClose(snapshot),
         snapshotVersion: snapshot.snapshotVersion + 1
       },
       nextTabs,
@@ -228,11 +237,7 @@ export abstract class OrcaRuntimeWithCloseStructuredAgentSessionTab extends Orca
     this.storeMobileSessionSnapshot(worktreeId, selection.snapshot)
     // Persist browser groups or later rebuilds coalesce them left.
     if (selection.placedInTargetGroup && selection.snapshot.tabGroupLayout) {
-      this.savedHeadlessTabs.setGroups(
-        worktreeId,
-        selection.groups,
-        selection.snapshot.tabGroupLayout
-      )
+      this.persistHeadlessTabGroups(worktreeId, selection.groups, selection.snapshot.tabGroupLayout)
     }
     this.emitMobileSessionTabsSnapshot(selection.snapshot)
     if (options.caller) {
@@ -286,7 +291,7 @@ export abstract class OrcaRuntimeWithCloseStructuredAgentSessionTab extends Orca
     const changesNow = capturedStructuredSessionSavedTabChanges(sessionId, targets, {
       sessionOf: (id) => this.getWorkspaceSessionForWorktree(id),
       currentRaw: () => this.currentLocalStructuredSessionPresentation(sessionId),
-      eligible: () => this.localChatTabs.mayChangeSavedTab({ close: sessionId })
+      eligible: () => this.passiveStructuredSessionTabChangeEligible({ close: sessionId })
     })
 
     this.queueChatTabChanges(changesNow)

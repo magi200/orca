@@ -6,7 +6,6 @@ import {
   normalizePRAutoRefreshCadence,
   type PRAutoRefreshCadence
 } from '../../../../../shared/source-control/hosted-review/review-refresh-policy'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
@@ -34,7 +33,7 @@ function usePRAutoRefreshHostCadence(
   t: Translate
 ): {
   cadence: PRAutoRefreshCadence | null
-  /** The paired host is an older OrcaVIP without the setting: it polls at Default and cannot be set. */
+  /** The paired host is an older Orca without the setting: it polls at Default and cannot be set. */
   unsupported: boolean
   update: (cadence: PRAutoRefreshCadence) => Promise<void>
 } {
@@ -79,7 +78,7 @@ function usePRAutoRefreshHostCadence(
             'auto.components.settings.GitPane.prAutoRefreshUpdateFailed',
             'Could not update PR auto-refresh on this host.'
           ),
-          { description: errorMessage(error) }
+          { description: error instanceof Error ? error.message : String(error) }
         )
       }
     }

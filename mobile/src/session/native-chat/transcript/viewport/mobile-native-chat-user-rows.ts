@@ -4,8 +4,6 @@ import { mobileNativeChatRowId } from './mobile-native-chat-reading-place'
 export type CommittedChatRows = {
   rows: readonly NativeChatMessage[]
   keys: readonly string[]
-  /** The first row drawn. */
-  first: number
   rowKeys: { scope: string; current: (key: string) => string | undefined }
 }
 

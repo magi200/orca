@@ -25,8 +25,6 @@ export function createWindowVisibilityWakes(deps: {
     visibilityGeneration: number
     restartingSpecIndexes: readonly number[]
   }) => void
-  /** Takes a spec's pending turn in a reveal's staggered restart; false when it has none. */
-  takeQueuedStart: (index: number) => boolean
   start: (index: number) => void
   stop: (index: number) => void
 }): WindowVisibilityWakes {
@@ -55,14 +53,13 @@ export function createWindowVisibilityWakes(deps: {
         hold(index, holdMs)
       }
       const restarting = woken.filter((index) => !deps.entries[index].desired)
-      // Why: a park drops the reveal's queue, so a held spec still waiting in it would never start.
-      const queued = woken.filter((index) => deps.takeQueuedStart(index))
+      if (restarting.length === 0) {
+        return
+      }
       // Only these specs resume; every other host's stream stays exactly as parked.
       const visibilityGeneration = deps.visibilityGeneration()
-      if (restarting.length > 0) {
-        deps.onVisibilityResume?.({ visibilityGeneration, restartingSpecIndexes: restarting })
-      }
-      for (const index of [...restarting, ...queued]) {
+      deps.onVisibilityResume?.({ visibilityGeneration, restartingSpecIndexes: restarting })
+      for (const index of restarting) {
         const entry = deps.entries[index]
         entry.visibilityGeneration = visibilityGeneration
         entry.background = true

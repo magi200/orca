@@ -24,7 +24,7 @@ const PARENT = '01a17c7f-6f58-7a73-b87a-a8702ff2da17'
 const CHILD = '01a17c81-30d1-72f0-b84e-002ddfe6fd47'
 const MIDDLE = '01a17c80-30d1-72f0-b84e-002ddfe6fd47'
 const SAMPLE_PATH =
-  '/Users/brennanbenson/orcavip/workspaces/orca/qa-codex-exec-import-qg/codex-exec-import/run/workspace/codex-exec-import-sample.txt'
+  '/Users/brennanbenson/orca/workspaces/orca/qa-codex-exec-import-qg/codex-exec-import/run/workspace/codex-exec-import-sample.txt'
 // A standalone Codex add becomes a whole-file hunk so it gets an edit card.
 const SAMPLE_ADD_PATCH = [
   `diff --git a/${SAMPLE_PATH} b/${SAMPLE_PATH}`,
@@ -269,7 +269,7 @@ it.each(['a', 'b', 'r24'] as const)(
         callId: 'exec-422971fb-5f49-4f00-8701-a031ef77f289',
         input: {
           command: "/bin/zsh -lc 'sleep 60'",
-          cwd: '/Users/brennanbenson/orcavip/workspaces/orca/qa-codex-exec-import-qg/codex-exec-import/run/workspace'
+          cwd: '/Users/brennanbenson/orca/workspaces/orca/qa-codex-exec-import-qg/codex-exec-import/run/workspace'
         },
         state: 'failed',
         endedAs: 'interrupted'
@@ -284,7 +284,7 @@ it.each(['a', 'b', 'r24'] as const)(
         input: {
           command:
             "/bin/zsh -lc \"printf '%s\\\\n' \\\"qa a'b\\\" 'C:\\\\qa\\\\path' 'Authorization: Bearer [REDACTED_SECRET]'\"",
-          cwd: '/Users/brennanbenson/orcavip/workspaces/orca/qa-codex-exec-import-qg/codex-exec-import/run/workspace'
+          cwd: '/Users/brennanbenson/orca/workspaces/orca/qa-codex-exec-import-qg/codex-exec-import/run/workspace'
         },
         state: 'completed',
         exitCode: 0,

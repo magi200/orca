@@ -75,15 +75,7 @@ function SubagentRow({
   const words = [kind, name].filter(Boolean).join(' ')
   const [sheet, setSheet] = useState<'closed' | 'open' | 'closing'>('closed')
   const state = normalizeSubagentState(agent.state)
-  // Shown and spoken; null once finished.
-  const stateWord =
-    state === 'completed'
-      ? null
-      : state === 'working'
-        ? t('chat.liveRail.working', 'Working')
-        : state === 'failed'
-          ? t('chat.eventRow.failedValue', 'failed')
-          : subagentStateLabel(state, 1, 1, mobileNativeChatSubagentGroupSay(t))
+  const working = state === 'working' ? t('chat.liveRail.working', 'Working') : null
   // A token count guarantees sheet content, so other details can wait until it opens.
   const hasTokens = typeof agent.tokens === 'number'
   const needsDetails = !hasTokens || sheet !== 'closed'
@@ -96,16 +88,21 @@ function SubagentRow({
   const workStartedAt = subagentWorkStartedAt(agent)
   // Token and activity updates change the sheet without changing this row's status.
   const value = useMemo(() => {
-    if (state === 'working' && workStartedAt !== null) {
-      return (
+    if (state === 'failed') {
+      return t('chat.eventRow.failedValue', 'failed')
+    }
+    if (state === 'working') {
+      return workStartedAt === null ? (
+        working
+      ) : (
         <>
-          {stateWord} ·{' '}
+          {working} ·{' '}
           <MobileNativeChatElapsed startedAt={workStartedAt} settledAt={null} counting />
         </>
       )
     }
-    if (stateWord !== null) {
-      return stateWord
+    if (state !== 'completed') {
+      return subagentStateLabel(state, 1, 1, mobileNativeChatSubagentGroupSay(t))
     }
     return workStartedAt !== null && agent.settledAt !== undefined ? (
       <MobileNativeChatElapsed
@@ -116,13 +113,12 @@ function SubagentRow({
     ) : (
       t('chat.eventRow.doneValue', 'done')
     )
-  }, [agent.settledAt, state, stateWord, t, workStartedAt])
-  const spoken = [words, stateWord].filter(Boolean).join(', ')
+  }, [agent.settledAt, state, t, workStartedAt, working])
   return (
     <>
       <MobileNativeChatEventRow
         testID="subagent-row"
-        label={result ? `${spoken}: ${result}` : spoken}
+        label={result ? `${words}: ${result}` : [words, working].filter(Boolean).join(', ')}
         preview={result}
         value={value}
         valueTone={state === 'failed' ? 'failed' : undefined}

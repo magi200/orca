@@ -5,12 +5,7 @@ import { focusPanePreservingOverlays } from '@/lib/pane-manager/pane-focus/pane-
 import { shouldSuppressTerminalModifierKeyboardEvent } from '../../input/keyboard/xterm-bypass-policy'
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
 import { resolveTerminalHttpLinkSourceOwner } from './terminal-http-link-source-owner'
-import {
-  terminalUrlHovers,
-  type TerminalUrlPreview,
-  type TerminalUrlTarget
-} from './terminal-url-hover'
-import { parseGitHubIssueOrPRLink } from '../../../../../../shared/github/repositories/links'
+import { terminalUrlHovers, type TerminalUrlPreview } from './terminal-url-hover'
 import {
   getConnectionExecutionHostId,
   toRuntimeExecutionHostId
@@ -30,7 +25,7 @@ export function TerminalUrlHover({
   paneTransportsRef: React.RefObject<Map<number, PtyTransport>>
 }): React.ReactNode {
   const contentRef = useRef<HTMLDivElement>(null)
-  const [preview, setPreview] = useState<TerminalUrlTarget | TerminalUrlPreview | null>(null)
+  const [preview, setPreview] = useState<TerminalUrlPreview | null>(null)
   useEffect(() => {
     let openTimer: number | undefined
     let closeTimer: number | undefined
@@ -93,21 +88,6 @@ export function TerminalUrlHover({
       }
       dismiss()
     }
-    const resolveTarget = (href: string): TerminalUrlTarget | null => {
-      const transport = paneTransportsRef.current.get(paneId)
-      const owner = resolveTerminalHttpLinkSourceOwner(transport)
-      if (!transport || owner.kind === 'unknown') {
-        return null
-      }
-      return {
-        href,
-        hostId:
-          owner.kind === 'runtime'
-            ? toRuntimeExecutionHostId(owner.runtimeEnvironmentId)
-            : getConnectionExecutionHostId(owner.kind === 'ssh' ? owner.connectionId : null),
-        runtimeEnvironmentId: owner.kind === 'runtime' ? owner.runtimeEnvironmentId : null
-      }
-    }
     terminalUrlHovers.set(terminal, {
       hover(event, href, range) {
         // Moving focus into the card redraws xterm, replaying the last hover.
@@ -145,10 +125,6 @@ export function TerminalUrlHover({
         window.addEventListener('blur', dismiss, { signal })
         window.addEventListener('resize', dismissFromScrollOrResize, { signal })
         window.addEventListener('keydown', onKeyDown, { signal, capture: true })
-        // Only GitHub lookups start early: a passing pointer must not fetch arbitrary pages.
-        if (parseGitHubIssueOrPRLink(href)) {
-          setPreview(resolveTarget(href))
-        }
         const { clientX } = event
         openTimer = window.setTimeout(() => {
           if (closeTimer !== undefined) {
@@ -156,8 +132,9 @@ export function TerminalUrlHover({
             return
           }
           const screen = terminal.element?.querySelector('.xterm-screen')?.getBoundingClientRect()
-          const target = resolveTarget(href)
-          if (!target || !screen?.height || !terminal.rows) {
+          const transport = paneTransportsRef.current.get(paneId)
+          const owner = resolveTerminalHttpLinkSourceOwner(transport)
+          if (!transport || !screen?.height || !terminal.rows || owner.kind === 'unknown') {
             dismiss()
             return
           }
@@ -171,11 +148,16 @@ export function TerminalUrlHover({
           }
           const rowHeight = screen.height / terminal.rows
           setPreview({
-            ...target,
             contentRef,
+            href,
             left: clientX,
             top: screen.top + first * rowHeight,
             height: (end - first) * rowHeight,
+            hostId:
+              owner.kind === 'runtime'
+                ? toRuntimeExecutionHostId(owner.runtimeEnvironmentId)
+                : getConnectionExecutionHostId(owner.kind === 'ssh' ? owner.connectionId : null),
+            runtimeEnvironmentId: owner.kind === 'runtime' ? owner.runtimeEnvironmentId : null,
             dismiss,
             keepOpen: () => {
               overCard = true

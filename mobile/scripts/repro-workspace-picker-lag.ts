@@ -40,15 +40,7 @@ async function measureTapDelay(label: string, work: () => void): Promise<number>
 }
 
 function rebuildSections(worktrees: readonly Worktree[]): void {
-  buildSections({
-    t: translate,
-    worktrees: worktrees as Worktree[],
-    sortMode: 'recent',
-    filters,
-    search: '',
-    groupMode: 'repo',
-    pinnedIds
-  })
+  buildSections(translate, worktrees as Worktree[], 'recent', filters, '', 'repo', pinnedIds)
 }
 
 async function main(): Promise<void> {

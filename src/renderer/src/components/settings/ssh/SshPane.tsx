@@ -56,8 +56,7 @@ export function SshPane({ addTargetIntentSignal }: SshPaneProps): React.JSX.Elem
   const [form, setForm] = useState<EditingTarget>(EMPTY_FORM)
   // Guard both clicks and Enter so one draft cannot create duplicate writes.
   const [saving, setSaving] = useState(false)
-  const { testingIds, passedIds, passedStatusRegion, testOne, testMany, bulkTesting } =
-    useSshTargetTests(targets)
+  const { testingIds, testOne, testMany, bulkTesting } = useSshTargetTests()
   // Use the shared workspace-aware removal dialog so users choose whether to delete or keep owned workspaces.
   const [hostRemoveTarget, setHostRemoveTarget] = useState<{
     targetId: string
@@ -262,7 +261,6 @@ export function SshPane({ addTargetIntentSignal }: SshPaneProps): React.JSX.Elem
 
   return (
     <div id={SSH_SETTING_ANCHORS.hosts} className="space-y-3">
-      {passedStatusRegion}
       <SshHostsHeaderPortal>
         <SshHostsHeaderActions
           syncing={syncing}
@@ -309,7 +307,6 @@ export function SshPane({ addTargetIntentSignal }: SshPaneProps): React.JSX.Elem
                 totalBySource={totalBySource}
                 connectionStates={sshConnectionStates}
                 testingIds={testingIds}
-                passedIds={passedIds}
                 busyActionForTarget={busyActionForTarget}
                 selection={selection}
                 onConnect={handleConnect}

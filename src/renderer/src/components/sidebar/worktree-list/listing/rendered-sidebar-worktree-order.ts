@@ -27,8 +27,6 @@ import {
   getIndexedAllWorktrees,
   getIndexedWorktreeMap
 } from '@/store/slices/worktrees/listing/worktree-catalog-index'
-import { withWorkspaceActivityStamps } from '@/store/slices/worktrees/session/workspace-activity-stamps'
-import { rankDoneLane } from '../../../../../../shared/sidebar-list/sorting/done-lane-recency'
 import { windowProjectContentsReader } from './window-project-contents'
 import { getProjectHostSetupProjectionFromState } from '@/store/projects/project-host-setup-selector'
 import { planSidebarRows } from '../../../../../../shared/sidebar-list/sidebar-row-plan'
@@ -48,8 +46,6 @@ import {
 } from '../../../../../../shared/sidebar-list/hosts/host-filtering'
 import { shouldFiltersHideAllRows } from './sidebar-empty-state-gate'
 import { visibleSidebarFolders } from './use-host-visible-scope'
-import { rankFolderWorkspaces } from './rank-folder-workspaces'
-import { orderFolderWorkspaces } from '../../../../../../shared/sidebar-list/folders/folder-workspace-order'
 import { getEmptyProjectPlaceholderRepoIds } from '../../../../../../shared/sidebar-list/catalog/empty-project-placeholder-repos'
 import { readHiddenVmCheckouts } from '@/runtime/ephemeral-vm/vm-create-hidden-checkouts'
 import { selectWorkspaceBoardStatuses } from '@/store/workspaces/status/host-workspace-status-columns'
@@ -203,25 +199,16 @@ export function computeRenderedSidebarRows(
   ) {
     return []
   }
-  const { groupBy, sortBy } = state
-  const workspaceStatuses = selectWorkspaceBoardStatuses(state)
-  // Build the host registry only when sections may affect order; zero/one-host cases still safely no-op.
-  const hostScoped = visibleHostIdSet !== null
   const plan = planSidebarRows({
-    groupBy,
-    sortBy,
+    groupBy: state.groupBy,
+    sortBy: state.sortBy,
     worktrees: [...visibleWorktrees],
-    doneLaneOrder: rankDoneLane(
-      withWorkspaceActivityStamps(visibleWorktrees, state),
-      { groupBy, sortBy, workspaceStatuses },
-      Date.now()
-    ),
     repoMap,
     repos: state.repos,
     repoOfWorktree: createHostScopedRepoOf(state.repos, repoMap),
     prGroupOf: createSidebarPRGroupReader(repoMap, prCache),
     repoOrder: getLogicalRepoOrderRankById(state.repos.map((repo) => repo.id)),
-    workspaceStatuses,
+    workspaceStatuses: selectWorkspaceBoardStatuses(state),
     projectOrderBy: state.projectOrderBy,
     lineageById: state.worktreeLineageById,
     lineageParentIdentities: selectSidebarLineageParentIdentities(state, statuses),
@@ -243,18 +230,16 @@ export function computeRenderedSidebarRows(
       projectHostSetups: projection.setups,
       groupingSettings: getProjectGroupingSettings(state.settings)
     },
-    folderWorkspaces: orderFolderWorkspaces(
-      folderWorkspaces,
-      rankFolderWorkspaces(folderWorkspaces, state.sortBy, state)
-    ),
+    folderWorkspaces,
     // Why no hostLabelById: it only feeds display-only host context labels, never row order.
     defaultHostId,
     pinnedDisplayPolicy,
     filterRepoIds: effectiveFilterRepoIds,
-    hiddenProjects,
-    hostScoped
+    hiddenProjects
   })
 
+  // Build the host registry only when sections may affect order; zero/one-host cases still safely no-op.
+  const hostScoped = visibleHostIdSet !== null
   // Same collapse flow as the mounted list, so shortcuts never target a row it hides.
   return hostScoped
     ? renderSidebarFeedRows(

@@ -24,7 +24,6 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-h
 import { AgentHookServer } from '../agent-hooks/server/agent-hook-server'
 import { claudeTurnLifecycleIdentity } from '../claude/structured/turns/claude-turn-lifecycle-item'
 import { createStructuredAgentSessionHostStatusFeed } from '../native-chat/agent-session-wire/observations/structured-agent-session-host-status-feed'
-import { journalHead } from './bot-run-background-work.test-fixture'
 import { watchBotTurnEnds } from './bot-run-turn-watch'
 
 const NOW = 1_750_000_000_000
@@ -206,7 +205,7 @@ function createWatchHarness(
       {
         params: { provider, location },
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: harness journal stub satisfies status-feed publish
-        journal: { reads, cursor: () => journalHead(db, sessionId) } as never
+        journal: { reads } as never
       }
     ]
   ])
@@ -255,9 +254,7 @@ function createWatchHarness(
     reads: {
       readBackgroundWork: (id: string) => {
         const summary = statusFeed.backgroundWork.read(id)
-        if (summary.blocking) {
-          opts?.onReadBackgroundWork?.()
-        }
+        opts?.onReadBackgroundWork?.()
         return summary
       },
       subscribeBackgroundWork: statusFeed.backgroundWork.subscribe
@@ -285,8 +282,7 @@ describe('background-work watch race guards, stalled delivery lane, and Claude-o
     const dropped = createWatchHarness('claude', {
       onReadBackgroundWork: () => {
         readCalls += 1
-        // The run looks before and after reading the chat; clear after the second look.
-        if (readCalls === 2) {
+        if (readCalls === 1) {
           dropped.publishChildWork([endedEdge('child-1a-drop')])
         }
       }
@@ -318,8 +314,7 @@ describe('background-work watch race guards, stalled delivery lane, and Claude-o
     const h = createWatchHarness('claude', {
       onReadBackgroundWork: () => {
         readCalls += 1
-        // The run looks before and after reading the chat; clear after the second look.
-        if (readCalls === 2) {
+        if (readCalls === 1) {
           queueMicrotask(() => h.publishChildWork([endedEdge('child-1b')]))
         }
       }

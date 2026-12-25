@@ -4,7 +4,6 @@ import {
   AgentJournalKnownSchemas,
   AgentJournalRenderItemSchema
 } from '../../../../shared/agent-session/journal/agent-session-journal-schemas'
-import { EditPatch } from '../../../../shared/agent-session/journal/agent-session-journal-tool-metadata-schema'
 import { AgentJournalSubmissionSchema } from '../../../../shared/agent-session/journal/agent-session-journal-submission-schema'
 import { AgentSessionFailureFactSchema } from '../../../../shared/agent-session/failures/agent-session-failure-fact-schema'
 import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
@@ -123,7 +122,20 @@ const block = lazyZodSchema(() =>
     toolCallBlock.extend({ state: text, endedAs: text }),
     toolResultBlock.extend({
       callId: text,
-      editPatch: EditPatch.optional(),
+      editPatch: z
+        .object({
+          filePath: text,
+          hunks: z.array(
+            z.object({
+              oldStart: z.number(),
+              oldLines: z.number(),
+              newStart: z.number(),
+              newLines: z.number(),
+              lines: z.array(z.string())
+            })
+          )
+        })
+        .optional(),
       fullOutputItemId: text
     }),
     imageRefBlock,

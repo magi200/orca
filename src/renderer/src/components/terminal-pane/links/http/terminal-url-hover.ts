@@ -1,15 +1,11 @@
 import type { ILink, Terminal } from '@xterm/xterm'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 
-/** A touched link: enough to load its card before the card opens. */
-export type TerminalUrlTarget = {
+export type TerminalUrlPreview = {
+  contentRef: React.RefObject<HTMLDivElement | null>
   href: string
   hostId: ExecutionHostId
   runtimeEnvironmentId: string | null
-}
-
-export type TerminalUrlPreview = TerminalUrlTarget & {
-  contentRef: React.RefObject<HTMLDivElement | null>
   left: number
   top: number
   height: number

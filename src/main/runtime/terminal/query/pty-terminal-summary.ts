@@ -3,7 +3,7 @@ import {
   TerminalIdentityRawInputs,
   TerminalIdentityReadContext
 } from './terminal-identity-read-context'
-import { OrcaRuntimeWithGetPtyRecordForPaneKey } from '../../orchestration/mailbox/routing/terminal-pane-mail-routing'
+import { OrcaRuntimeWithMailboxTerminalIdentity } from '../../orchestration/mailbox/routing/mailbox-terminal-identity'
 import {
   type RuntimeLeafRecord,
   type RuntimePtyWorktreeRecord,
@@ -38,7 +38,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import { isLaunchStarting } from '../launch/launch-evidence'
 import { unshownPtyTitle } from './unshown-pty-title'
 
-export abstract class OrcaRuntimeWithBuildPtyTerminalSummary extends OrcaRuntimeWithGetPtyRecordForPaneKey {
+export abstract class OrcaRuntimeWithBuildPtyTerminalSummary extends OrcaRuntimeWithMailboxTerminalIdentity {
   protected abstract bindPtyIncarnationHandle(
     retained: PtyIncarnationHandleRecord,
     leaf: RuntimeLeafRecord
@@ -176,7 +176,7 @@ export abstract class OrcaRuntimeWithBuildPtyTerminalSummary extends OrcaRuntime
     }
   }
 
-  /** OrcaVIP's own launch of `agent` in this terminal is still starting (launch-evidence.ts). */
+  /** Orca's own launch of `agent` in this terminal is still starting (launch-evidence.ts). */
   isTerminalLaunchStarting(handle: string, agent: TuiAgent): boolean {
     try {
       return isLaunchStarting(this.getTerminalPtyForHandle(handle).pty, agent)

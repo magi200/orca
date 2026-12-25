@@ -12,7 +12,6 @@ import {
 } from '../../../acp/requests/acp-form-elicitation'
 import { acpUrlElicitationPresentation } from '../../../acp/requests/acp-url-elicitation'
 import type { ClaudeElicitationForm } from './claude-prompt-registry'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const ACCEPT_ID = 'accept'
 const DECLINE_ID = 'decline'
@@ -25,6 +24,10 @@ const resultSchema = lazyZodSchema(() =>
       .optional()
   })
 )
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function isEmptyFieldSchema(schema: Record<string, unknown> | undefined): boolean {
   if (schema === undefined) {
@@ -93,8 +96,8 @@ function confirmForm(request: ElicitationRequest): ClaudeElicitationForm {
   }
 }
 
-/** An MCP server's request for input, on the cards OrcaVIP already draws for ACP and Codex agents.
- *  Null for a request OrcaVIP cannot show in full; Claude is then told the person declined. */
+/** An MCP server's request for input, on the cards Orca already draws for ACP and Codex agents.
+ *  Null for a request Orca cannot show in full; Claude is then told the person declined. */
 export function claudeElicitationForm(request: ElicitationRequest): ClaudeElicitationForm | null {
   if (request.mode === 'url') {
     try {

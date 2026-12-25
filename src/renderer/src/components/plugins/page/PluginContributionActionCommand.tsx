@@ -6,7 +6,6 @@ import { executePluginCommand } from '@/lib/plugins/commands/plugin-command-exec
 import { useAppStore } from '@/store/index'
 import type { ActivePluginCommand } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import { ellipsizeCodeUnits } from '../../../../../shared/text/surrogate-safe-text-slice'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { Button } from '../../ui/button'
 
 const RESULT_PREVIEW_LIMIT = 200
@@ -73,7 +72,7 @@ export function PluginContributionActionCommand({
         t('auto.components.settings.PluginContributionActionCommand.failed', '{{value0}} failed', {
           value0: command.title
         }),
-        { description: errorMessage(cause) }
+        { description: cause instanceof Error ? cause.message : String(cause) }
       )
     } finally {
       setRunning(false)

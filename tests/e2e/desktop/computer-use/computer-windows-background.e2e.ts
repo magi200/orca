@@ -65,7 +65,7 @@ describe.skipIf(!isWindows || !e2eOptIn || process.env.CI !== 'true')(
           '--action',
           'ScrollToVisible'
         ],
-        (state) => state.listOffset <= 150 && state.listOffset + state.listViewport > 150,
+        (state) => state.listOffset <= 150 && 150 < state.listOffset + state.listViewport,
         'item 150 in the list viewport'
       )
       expect(activated).toBe(false)

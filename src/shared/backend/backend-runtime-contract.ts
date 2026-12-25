@@ -135,7 +135,6 @@ export const BACKEND_CORE_IPC_HOST_SEND_CHANNELS = [
   'agentStatus:legacyWorkerTerminalRecovery',
   'agentStatus:restartOffersChanged',
   'agentStatus:awakeLease',
-  'preflight:wslDistroRunning',
   ...BACKEND_DESKTOP_STATE_HOST_SEND_CHANNELS,
   ...BACKEND_FILESYSTEM_HOST_SEND_CHANNELS
 ] as const
@@ -177,6 +176,8 @@ export const BackendRuntimeSubscribeParamsSchema = lazyZodSchema(() =>
     })
     .strip()
 )
+export type BackendRuntimeSubscribeParams = z.infer<typeof BackendRuntimeSubscribeParamsSchema>
+
 export const BackendRuntimeStreamEventParamsSchema = lazyZodSchema(() =>
   z
     .object({
@@ -288,8 +289,7 @@ export const BackendRuntimeCoreIpcHostParamsSchema = lazyZodSchema(() =>
     z.object({
       op: z.literal('window'),
       action: BackendWindowHostActionSchema
-    }),
-    z.object({ op: z.literal('shownVisibleWindow') })
+    })
   ])
 )
 export type BackendRuntimeCoreIpcHostParams = z.infer<typeof BackendRuntimeCoreIpcHostParamsSchema>

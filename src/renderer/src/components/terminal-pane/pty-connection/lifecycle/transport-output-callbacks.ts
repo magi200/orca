@@ -1,37 +1,19 @@
 import {
   applyTerminalLaunchResult,
-  captureTerminalLaunchContext,
-  type TerminalLaunchContext
+  captureTerminalLaunchContext
 } from '../startup/terminal-launch-result-policy'
 import type { ColdRestoreAgentResumeStartup } from '../startup/fresh-spawn-types'
 import type { TerminalAttachmentLaunchResult } from '../../../../../../shared/terminal/pty/lifecycle/terminal-attachment-launch-result'
 import { isPaneOwnerRefusal } from '../host-ownership/pane-owner-recovery'
 import type { SpawnDeferralReason } from '../../../../../../shared/terminal/pty/admission/spawn-admission-contract'
-import {
-  createTerminalStartupTiming,
-  type TerminalStartupTiming
-} from '../../diagnostics/startup/terminal-startup-timing'
+import { createTerminalStartupTiming } from '../../diagnostics/startup/terminal-startup-timing'
 import type {
   PtyReplayDataMeta,
-  PtyTransportRecoveryState,
-  PtyCallbacks
+  PtyTransportRecoveryState
 } from '../../pty-transport/pty-transport-types'
 import type { PtyDataMeta } from '../../pty-transport/delivery/pty-dispatcher'
 import type { PtyPaneStartup } from '../startup/pty-pane-startup'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-
-export type TransportOutputCallbacks = {
-  captureTransportOutputCallbacks: (
-    onError: (message: string) => void,
-    startup: PtyPaneStartup,
-    savedStartup?: ColdRestoreAgentResumeStartup | PtyPaneStartup
-  ) => {
-    generation: number
-    launchContext: TerminalLaunchContext
-    callbacks: Required<Omit<PtyCallbacks, 'onStatus' | 'onExit'>>
-  }
-  startupTiming?: TerminalStartupTiming
-}
 
 export function bindCaptureTransportOutputCallbacks(session: ConnectPanePtySession): void {
   const ownerErrors = new Set<string>()
@@ -140,19 +122,9 @@ export function bindCaptureTransportOutputCallbacks(session: ConnectPanePtySessi
             session.deps.onPtyErrorClearedRef?.current?.(session.pane.id, message)
           }
         },
-        onWriteUnavailable: (inputClosed): void => {
+        onWriteUnavailable: (): void => {
           if (isCurrent()) {
             session.predictiveEcho?.reset()
-            const ptyId = session.transport.getPtyId()
-            if (inputClosed && ptyId) {
-              session.deps.onPaneProcessDied?.({
-                paneId: session.pane.id,
-                reason: 'input-closed',
-                startup: null,
-                ptyId
-              })
-              return
-            }
             session.requestRecoveryForUndeliverableInput(true)
           }
         },

@@ -10,7 +10,6 @@ import { extractExecError } from '../../../git/command-runner/process-capture/ex
 import { resolveIssueGitHubApiRepositorySource } from '../../repositories/github-api-repository'
 import { resolveGitHubWorkItemLinkRepository } from '../../repositories/github-work-item-link-repository'
 import type { GitHubRepositoryIdentity as GitHubApiRepository } from '../../../../shared/github/repositories/repository-identity'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import type { MainWorkItem } from './../map/work-item-field-coercion'
 import {
   getIssueDetailsViaGraphQL,
@@ -29,8 +28,7 @@ export async function getWorkItem(
   type?: 'issue' | 'pr',
   connectionId?: string | null,
   localGitOptions: LocalGitExecOptions = {},
-  preference?: IssueSourcePreference,
-  options: { rejectOnFailure?: boolean } = {}
+  preference?: IssueSourcePreference
 ): Promise<MainWorkItem | null> {
   const { item } = await getWorkItemWithRepository(
     repoPath,
@@ -38,8 +36,7 @@ export async function getWorkItem(
     type,
     connectionId,
     localGitOptions,
-    preference,
-    options
+    preference
   )
   return item
 }
@@ -58,11 +55,9 @@ export async function getWorkItemWithRepository(
   localGitOptions: LocalGitExecOptions = {},
   preference?: IssueSourcePreference,
   {
-    rejectOnFailure = false,
     includeIssueDetails = false,
     includeChecksSummary
   }: {
-    rejectOnFailure?: boolean
     includeIssueDetails?: boolean
     includeChecksSummary?: boolean
   } = {}
@@ -109,7 +104,7 @@ export async function getWorkItemWithRepository(
             connectionId,
             localGitOptions,
             preference,
-            { includeChecksSummary, rejectOnFailure }
+            { includeChecksSummary }
           ),
           repository: null
         }
@@ -136,7 +131,7 @@ export async function getWorkItemWithRepository(
         }
       } catch (err) {
         // Only genuine issue 404s permit trying a same-number PR; preserve transient failures.
-        const stderr = errorMessage(err)
+        const stderr = err instanceof Error ? err.message : String(err)
         if (classifyGhError(stderr).type !== 'not_found') {
           throw err
         }
@@ -148,18 +143,11 @@ export async function getWorkItemWithRepository(
           connectionId,
           localGitOptions,
           preference,
-          { includeChecksSummary, rejectOnFailure }
+          { includeChecksSummary }
         ),
         repository: null
       }
-    } catch (err) {
-      if (rejectOnFailure) {
-        const stderr = extractExecError(err).stderr || (err instanceof Error ? err.message : '')
-        const failure = classifyGhError(stderr).type
-        if (failure !== 'not_found') {
-          throw new Error(`GitHub lookup failed: ${failure}`)
-        }
-      }
+    } catch {
       return { item: null, repository: null }
     } finally {
       release()
@@ -183,7 +171,7 @@ export async function getWorkItemByOwnerRepo(
     type,
     connectionId,
     localGitOptions,
-    { ...options, rejectOnFailure: !options.preview }
+    options
   )
   return item
 }
@@ -197,7 +185,6 @@ export async function getWorkItemWithExactRepository(
   localGitOptions: LocalGitExecOptions = {},
   options: {
     preview?: boolean
-    rejectOnFailure?: boolean
     issueDetails?: { fresh: boolean }
     includeChecksSummary?: boolean
   } = {}
@@ -213,7 +200,7 @@ export async function getWorkItemWithExactRepository(
     if (!matchedRepository) {
       return { item: null, repository: null }
     }
-    await acquire(undefined, { next: options.preview })
+    await acquire()
     try {
       if (options.preview) {
         return {
@@ -268,12 +255,8 @@ export async function getWorkItemWithExactRepository(
     } catch (err) {
       // Only the failure class is logged: stderr and the command line name the repository.
       const stderr = extractExecError(err).stderr || (err instanceof Error ? err.message : '')
-      const failure = classifyGhError(stderr).type
-      if (options.rejectOnFailure && failure !== 'not_found') {
-        throw new Error(`GitHub lookup failed: ${failure}`)
-      }
       console.warn(
-        `getWorkItemByOwnerRepo ${options.preview ? 'preview' : type} lookup failed: ${failure}`
+        `getWorkItemByOwnerRepo ${options.preview ? 'preview' : type} lookup failed: ${classifyGhError(stderr).type}`
       )
       return { item: null, repository: null }
     } finally {

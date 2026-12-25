@@ -21,7 +21,6 @@ import {
 import { buildSystemSshPortForwardArgs } from '../../ssh/system-transport/forwarding/system-ssh-forward-process'
 import { reserveLocalForwardPort } from '../../ssh/system-transport/forwarding/system-ssh-forward-port-reservation'
 import { cancelMuxedLocalForward } from '../../ssh/system-transport/forwarding/system-ssh-muxed-forward-cancel'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 type OrcadManagedTunnelTransportDependencies = {
   forwards: SshPortForwardProvider[]
@@ -74,7 +73,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
       rememberOrcadTunnelTransport(options.connectionId, 'tcp_forward')
       return outcome
     }
-    console.warn(`[ssh] Managed OrcaVIP server tunnel takes the stdio bridge: ${outcome.failure}`)
+    console.warn(`[ssh] Managed Orca server tunnel takes the stdio bridge: ${outcome.failure}`)
     return this.startBridge(conn, options, generation, outcome.failure)
   }
 
@@ -103,7 +102,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
       })
     } catch (error) {
       abandoned = true
-      return { failure: errorMessage(error) }
+      return { failure: error instanceof Error ? error.message : String(error) }
     }
     // System SSH listens locally before requesting a host channel; listener readiness proves no route.
     const verdict = await this.dependencies.checkForward(started, { signal: exited.signal })
@@ -133,7 +132,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
     this.bridgedGenerations.set(conn, generation)
     if (!this.dependencies.stdio.canHandle(conn)) {
       throw new Error(
-        `The tunnel to this host’s OrcaVIP server has no route: ${forwardFailure}, and there is no stdio bridge.`
+        `The tunnel to this host’s Orca server has no route: ${forwardFailure}, and there is no stdio bridge.`
       )
     }
     // Closed/orphaned ssh -L processes may still hold the persisted port.
@@ -153,7 +152,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
   }
 }
 
-/** Cancel only OrcaVIP's persisted forward spec, preserving the user's ControlMaster and other forwards. */
+/** Cancel only Orca's persisted forward spec, preserving the user's ControlMaster and other forwards. */
 export function reserveManagedTunnelLocalPort(
   conn: SshConnection,
   options: PortForwardStartOptions

@@ -1,5 +1,4 @@
 import type { PhoneAccount, PhoneAccountState } from './phone-account'
-import { createListenerSet } from '../../../src/shared/collections/listener-set'
 
 // Development only, until the real account lands: `signed-out` or `signed-in` turns the screens on.
 const start =
@@ -16,19 +15,24 @@ let state: PhoneAccountState = start
       lastProblem: null
     }
   : 'off'
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 async function setAccount(account: { email: string } | null): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 600))
   if (typeof state !== 'string') {
     state = { ...state, account }
   }
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 export const standInPhoneAccount: PhoneAccount = {
   getState: () => state,
-  subscribe: listeners.subscribe,
+  subscribe: (listener) => {
+    listeners.add(listener)
+    return () => listeners.delete(listener)
+  },
   signIn: async (request) => {
     if (request.method === 'company' && !request.workEmail.endsWith(COMPANY_DOMAIN)) {
       return 'unknown-company'

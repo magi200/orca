@@ -1,19 +1,16 @@
-import { LinearWriteFailure } from '../../../linear/issues/linear-issue-write-support'
-import { linearError } from '../../../linear/issues/context/linear-access-errors'
-import { runLinearWriteAction } from './runtime-linear-write-action'
-import type { LinearCurrentIssueContextHints } from '../../../../shared/linear/agent-access'
 import { updateIssueForAgent as updateLinearIssueForAgent } from '../../../linear/issues/linear-issue-mutations'
+import { LinearWriteFailure } from '../../../linear/issues/linear-issue-write-support'
 import { writeIssueRelation } from '../../../linear/issues/issue-relation-write'
+import { linearError } from '../../../linear/issues/context/linear-access-errors'
+import type { LinearCurrentIssueContextHints } from '../../../../shared/linear/agent-access'
 import type {
   LinearIssueRelationWriteRequest,
   LinearIssueRelationWriteResult
 } from '../../../../shared/linear/issue-relation-write'
 import type { LinearStatusSetResult } from '../../../../shared/linear/agent-result-types'
-import { linearWriteIssueRef } from './linear-write-results'
-import { getLinearTeamStatesForWrite, resolveLinearAgentState } from './linear-state-resolution'
-import { RuntimeLinearCommandBase } from './runtime-linear-command-base'
+import { RuntimeLinearSaveCommands } from './runtime-linear-save-commands'
 
-export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
+export class RuntimeLinearStateCommands extends RuntimeLinearSaveCommands {
   async linearIssueSetState(
     params: {
       input?: string
@@ -26,15 +23,15 @@ export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
   ): Promise<LinearStatusSetResult> {
     const {
       owner: { target, state, previousState, alreadyInState }
-    } = await runLinearWriteAction(
+    } = await this.runLinearAgentAction(
       async (signal) => {
         const target = await this.resolveLinearAgentWriteTarget(params, signal)
         const teamId = target.issue.team?.id
         if (!teamId) {
           throw linearError('linear_invalid_state', 'The Linear issue does not have a team.')
         }
-        const states = await getLinearTeamStatesForWrite(teamId, target.workspaceId, signal)
-        const state = resolveLinearAgentState(params.to, states)
+        const states = await this.getLinearTeamStatesForWrite(teamId, target.workspaceId, signal)
+        const state = this.resolveLinearAgentState(params.to, states)
         if (!state) {
           throw linearError(
             'linear_invalid_state',
@@ -73,7 +70,7 @@ export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
       ({ target }, cause) =>
         linearError(
           'linear_write_unconfirmed',
-          'Linear may have applied the state change, but OrcaVIP could not confirm it.',
+          'Linear may have applied the state change, but Orca could not confirm it.',
           {
             nextSteps: [
               `Run \`orca linear issue ${target.issue.identifier} --workspace ${target.workspaceId} --json\` and check the current state before retrying.`
@@ -85,7 +82,7 @@ export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
     )
     void this.notifyLinearLinkedIssueUpdated(target.workspaceId, target.issue.identifier)
     return {
-      issue: linearWriteIssueRef(target.issue),
+      issue: this.linearWriteIssueRef(target.issue),
       state: { id: state.id, name: state.name, type: state.type },
       previousState,
       meta: { workspaceId: target.workspaceId, alreadyInState }
@@ -99,7 +96,7 @@ export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
     const {
       owner: { target, related },
       result
-    } = await runLinearWriteAction(
+    } = await this.runLinearAgentAction(
       async (signal) => {
         const target = await this.resolveLinearAgentWriteTarget(params, signal)
         const related = await this.resolveLinearAgentWriteTarget(
@@ -117,9 +114,9 @@ export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
       },
       ({ target, related }, options) =>
         writeIssueRelation({
-          issue: { ...linearWriteIssueRef(target.issue), title: target.issue.title },
+          issue: { ...this.linearWriteIssueRef(target.issue), title: target.issue.title },
           relatedIssue: {
-            ...linearWriteIssueRef(related.issue),
+            ...this.linearWriteIssueRef(related.issue),
             title: related.issue.title
           },
           relationship: params.relationship,
@@ -130,7 +127,7 @@ export class RuntimeLinearStateCommands extends RuntimeLinearCommandBase {
       ({ target }, cause) =>
         linearError(
           'linear_write_unconfirmed',
-          'Linear may have applied the relation change, but OrcaVIP could not confirm it.',
+          'Linear may have applied the relation change, but Orca could not confirm it.',
           {
             nextSteps: [
               `Run \`orca linear issue ${target.issue.identifier} --relations --workspace ${target.workspaceId} --json\` before retrying.`

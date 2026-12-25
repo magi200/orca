@@ -10,13 +10,13 @@ export type PartialRuntimeStore = Partial<Omit<RuntimeStore, 'getSettings'>> & {
     Partial<Omit<GlobalSettings, keyof RuntimeSettings>>
 }
 
-function unstubbed(member: string): () => never {
+function unstubbedWrite(member: string): () => never {
   return () => {
     throw new Error(`runtime store fake does not stub ${member}`)
   }
 }
 
-/** A runtime store fake: an unstubbed write or project-catalog call throws instead of passing silently. */
+/** A runtime store fake: empty reads and refused writes beyond the members a test supplies. */
 export function partialRuntimeStore(overrides: PartialRuntimeStore = {}): RuntimeStore {
   const { getSettings, ...members } = overrides
   return {
@@ -25,26 +25,11 @@ export function partialRuntimeStore(overrides: PartialRuntimeStore = {}): Runtim
     getAllWorktreeMeta: () => ({}),
     getWorktreeMeta: () => undefined,
     getGitHubCache: () => ({ pr: {}, issue: {} }),
-    addRepo: unstubbed('addRepo'),
-    updateRepo: unstubbed('updateRepo'),
-    addRetiredWorktreeName: unstubbed('addRetiredWorktreeName'),
-    setWorktreeMeta: unstubbed('setWorktreeMeta'),
-    setWorktreeMetaBatch: unstubbed('setWorktreeMetaBatch'),
-    removeWorktreeMeta: unstubbed('removeWorktreeMeta'),
-    getProjects: unstubbed('getProjects'),
-    updateProject: unstubbed('updateProject'),
-    getProjectHostSetups: unstubbed('getProjectHostSetups'),
-    createProjectHostSetup: unstubbed('createProjectHostSetup'),
-    updateProjectHostSetup: unstubbed('updateProjectHostSetup'),
-    deleteProjectHostSetup: unstubbed('deleteProjectHostSetup'),
-    getProjectGroups: unstubbed('getProjectGroups'),
-    getProjectGroup: unstubbed('getProjectGroup'),
-    createProjectGroup: unstubbed('createProjectGroup'),
-    updateProjectGroup: unstubbed('updateProjectGroup'),
-    updateProjectGroups: unstubbed('updateProjectGroups'),
-    setProjectGroupParents: unstubbed('setProjectGroupParents'),
-    deleteProjectGroup: unstubbed('deleteProjectGroup'),
-    moveProjectToGroup: unstubbed('moveProjectToGroup'),
+    addRepo: unstubbedWrite('addRepo'),
+    updateRepo: unstubbedWrite('updateRepo'),
+    setWorktreeMeta: unstubbedWrite('setWorktreeMeta'),
+    setWorktreeMetaBatch: unstubbedWrite('setWorktreeMetaBatch'),
+    removeWorktreeMeta: unstubbedWrite('removeWorktreeMeta'),
     ...members,
     getSettings: () => ({
       workspaceDir: '',

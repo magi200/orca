@@ -3,7 +3,7 @@ import {
   hostDictationErrorMessage
 } from '../../../src/shared/speech/dictation/host-dictation-error-messages'
 import { translate, type Translate } from '../i18n/mobile-i18n'
-import { MOBILE_DICTATION_CONNECTION_SLOW_ERROR_MESSAGE } from './recording/mobile-dictation-pending-audio-budget'
+import { MOBILE_DICTATION_CONNECTION_SLOW_ERROR_MESSAGE } from '../hooks/mobile-dictation-pending-audio-budget'
 import type { UnvalidatedRpcRequestPort } from '../transport/rpc/unvalidated-rpc-request-port'
 import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
 import { interpretOrThrowRefusalMessage } from '../transport/rpc/rpc-refusal-message'
@@ -41,7 +41,7 @@ function isLegacyDesktopSpeechSetupReply(reply: RpcResponse): boolean {
 function speechlessServerMessage(t: Translate): string {
   return t(
     'dictation.setup.serverUpdateRequired',
-    'Update OrcaVIP on this server to use voice dictation.'
+    'Update Orca on this server to use voice dictation.'
   )
 }
 
@@ -49,12 +49,12 @@ export function isSpeechlessServerError(message: string): boolean {
   return message.startsWith('speech_unavailable')
 }
 
-/** A dictation refusal only a newer OrcaVIP on the computer, or the server it reaches, fixes. */
+/** A dictation refusal only a newer Orca on the computer, or the server it reaches, fixes. */
 export function isDictationHostUpdateRefusal(message: string): boolean {
   return isSpeechlessServerError(message) || message === 'dictation_already_active'
 }
 
-/** A setup read only a newer OrcaVIP on the computer, or on the server it reaches, can answer. Its
+/** A setup read only a newer Orca on the computer, or on the server it reaches, can answer. Its
  *  message is the old sentence, for a screen that doesn't show the shared update notice. */
 export class DictationHostUpdateError extends Error {}
 
@@ -83,7 +83,7 @@ export function dictationSetupErrorMessage(message: string, t: Translate): strin
 
 /**
  * Why dictation failed, in words. `hostUpdate` is the shared update line for the computer or server
- * this screen is on ("Needs a newer OrcaVIP on …"); refusals an update fixes say it, or their old
+ * this screen is on ("Needs a newer Orca on …"); refusals an update fixes say it, or their old
  * sentence where the caller can't name it.
  */
 export function dictationFailureMessage(
@@ -195,7 +195,7 @@ export async function fetchDictationSetup(
     throw new DictationHostUpdateError(
       translate(
         'dictation.setup.desktopUpdateRequired',
-        'Update the paired desktop OrcaVIP app to use mobile voice settings.'
+        'Update the paired desktop Orca app to use mobile voice settings.'
       )
     )
   }

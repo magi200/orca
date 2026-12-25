@@ -30,7 +30,7 @@ export function useWorkspaceCleanupRulesPreview(
 ): (rules: WorkspaceCleanupRules) => Promise<WorkspaceCleanupPreview> {
   return useCallback(
     (rules: WorkspaceCleanupRules) =>
-      callRuntimeRpc<WorkspaceCleanupPreview>(
+      callRuntimeRpc(
         owner,
         'workspaceCleanup.preview',
         {

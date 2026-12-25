@@ -6,7 +6,6 @@ import {
   startBrowserPageAttach
 } from '../../browser/guest-lifecycle/browser-page-memory'
 import { app, session, type BrowserWindow } from 'electron'
-import { sendToSenderWindow } from '../app-window-routing'
 import { join } from 'node:path'
 import { resolveMainBundleDir } from '../../worker-threads/worker-thread-entry-path'
 import {
@@ -30,10 +29,8 @@ import {
   browserRouteSessionRegistry,
   browserRouteWebContentsRegistry
 } from '../../browser/routing/sessions/browser-route-session-runtime'
-import {
-  BROWSER_CLIENT_HISTORY_RESTORE_SRC,
-  ORCA_BROWSER_BLANK_URL
-} from '../../../shared/browser/browser-blank-page'
+import '../../../shared/orca-profiles/constants'
+import { ORCA_BROWSER_BLANK_URL } from '../../../shared/browser/browser-blank-page'
 import {
   DOC_PREVIEW_PARTITION,
   parseDocPreviewUrl
@@ -159,7 +156,6 @@ export function installBrowserWebviewHostPolicy(
         return
       }
     }
-    const isHistoryRestoreAttach = isRoutePartition && src === BROWSER_CLIENT_HISTORY_RESTORE_SRC
     const isDocPreviewAttach = isAdmissibleDocPreviewAttach(partition, src)
     const extensionProfileId =
       profileId ??
@@ -188,7 +184,6 @@ export function installBrowserWebviewHostPolicy(
       !isDocPreviewAttach &&
       !isExtensionPageAttach &&
       !isSidePanelAttach &&
-      !isHistoryRestoreAttach &&
       ((!normalizedSrc && !attachArgument) ||
         (!isProfilePartition && !isRoutePartition && !isLocalSshPartition) ||
         (isRoutePartition && normalizedSrc !== ORCA_BROWSER_BLANK_URL && !attachArgument))
@@ -214,12 +209,12 @@ export function installBrowserWebviewHostPolicy(
     delete (webPreferences as Record<string, unknown>).preloadURL
     // Electron 43 omits inherited arguments; clear defensively so future inheritance cannot leak browser-host identity.
     delete webPreferences.additionalArguments
-    if (attachArgument || isSidePanelAttach || isHistoryRestoreAttach) {
+    if (attachArgument || isSidePanelAttach) {
       delete params.src
     }
     webPreferences.nodeIntegration = false
-    // Run the sandboxed edit observer in document frames too, so they can veto idle discard.
-    webPreferences.nodeIntegrationInSubFrames = true
+    // Iframes need the passkey watch and framed extension pages; sandboxed, it only runs the preloads per frame.
+    webPreferences.nodeIntegrationInSubFrames = !isDocPreviewAttach
     webPreferences.enableBlinkFeatures = ''
     webPreferences.disableBlinkFeatures = ''
     webPreferences.webSecurity = true
@@ -275,13 +270,6 @@ export function installBrowserWebviewHostPolicy(
     // Chromium copies the host's disable_non_proxied_udp into new webviews; restore default only for direct local profiles.
     if (!routeGuest) {
       syncLocalBrowserWebRtcPolicyForGuest(guest)
-    } else {
-      // A detached webview stops receiving Electron's destroyed event.
-      const host = mainWindow.webContents
-      const id = guest.id
-      guest.once('destroyed', () =>
-        sendToSenderWindow(host, 'browser:clientPageGuestDestroyed', id)
-      )
     }
     let domReadyFired = false
     const onEarlyDomReady = (): void => {

@@ -26,15 +26,17 @@ export function stepQuickReplyOptionFocus({
     return false
   }
   const direction = event.key === 'ArrowDown' ? 1 : -1
-  // On macOS, let native Cmd+Up/Down jump to start/end of non-empty text before stepping out.
-  if (event.target === otherField && otherField && isMac && otherField.value.length > 0) {
-    const atBoundary =
-      direction < 0
-        ? otherField.selectionStart === 0 && otherField.selectionEnd === 0
-        : otherField.selectionStart === otherField.value.length &&
-          otherField.selectionEnd === otherField.value.length
-    if (!atBoundary) {
-      return false
+  if (event.target === otherField && otherField) {
+    // On macOS, let native Cmd+Up/Down jump to start/end of non-empty text before stepping out.
+    if (isMac && otherField.value.length > 0) {
+      const atBoundary =
+        direction < 0
+          ? otherField.selectionStart === 0 && otherField.selectionEnd === 0
+          : otherField.selectionStart === otherField.value.length &&
+            otherField.selectionEnd === otherField.value.length
+      if (!atBoundary) {
+        return false
+      }
     }
   }
   const stops: (HTMLButtonElement | HTMLTextAreaElement)[] = []

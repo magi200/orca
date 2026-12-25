@@ -69,7 +69,7 @@ export function registerDashboardPopoutHandlers(
     })
   })
 
-  // Only the main renderer publishes dashboard snapshots.
+  // Only the main renderer publishes dashboard snapshots until O1 picks a single publisher.
   ipc.handle('dashboard:publishSnapshot', (event, snapshot: unknown): void => {
     if (mainWindowWebContents() !== event.sender || !isDashboardEnabled(store)) {
       return

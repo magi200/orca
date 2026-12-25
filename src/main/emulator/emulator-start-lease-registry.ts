@@ -1,4 +1,4 @@
-import type { EmulatorBackend, EmulatorStartOptions } from './backends/emulator-backend'
+import type { EmulatorBackend } from './backends/emulator-backend'
 import type { EmulatorSessionInfo } from './emulator-types'
 
 export type EmulatorStartLease = {
@@ -21,13 +21,12 @@ export class EmulatorStartLeaseRegistry {
   async acquire(
     backend: EmulatorBackend,
     device: string,
-    options: EmulatorStartOptions,
     isRegistered: (info: EmulatorSessionInfo) => boolean
   ): Promise<EmulatorStartLease> {
     this.claimsByBackend.set(backend, (this.claimsByBackend.get(backend) ?? 0) + 1)
     try {
       await this.cleanupByBackend.get(backend)
-      const info = await backend.startSession(device, options)
+      const info = await backend.startSession(device)
       let released = false
       return {
         info,

@@ -99,30 +99,21 @@ export function createAutomationRun(
   event?: AutomationRunEvent,
   // Chosen ahead when something must name the run before it exists.
   id: string = randomUUID(),
-  startedBy?: AutomationRunStarter,
-  rerunOf?: ReadonlyAutomationRun
+  startedBy?: AutomationRunStarter
 ): AutomationRun {
-  const rerun = rerunOf && {
-    sourceRunId: rerunOf.id,
-    originalRunId: rerunOf.rerun?.originalRunId ?? rerunOf.id
-  }
   const existing = (operations.state.automationRuns ?? []).find(
     (run) =>
       run.automationId === automation.id &&
       run.trigger === trigger &&
-      (rerun
-        ? run.rerun?.originalRunId === rerun.originalRunId &&
-          !isFinalAutomationRunStatus(run.status)
-        : !(automation.once && onceRunAllowsRetryRow(run)) &&
-          (trigger === 'event'
-            ? event !== undefined && runHasEvent(run, event.key)
-            : run.scheduledFor === scheduledFor))
+      !(automation.once && onceRunAllowsRetryRow(run)) &&
+      (trigger === 'event'
+        ? event !== undefined && runHasEvent(run, event.key)
+        : run.scheduledFor === scheduledFor)
   )
   if (existing) {
     return existing
   }
   const now = Date.now()
-  const scheduledTimezone = rerunOf ? rerunOf.scheduledTimezone : automation.timezone
   // Retention prunes history, so derive the next ordinal from the newest survivor rather than count.
   const runNumber = nextAutomationRunNumber(
     (operations.state.automationRuns ?? []).filter((run) => run.automationId === automation.id)
@@ -135,8 +126,6 @@ export function createAutomationRun(
     sourceContext: automation.sourceContext ?? null,
     title: `${automation.name} run ${runNumber}`,
     scheduledFor,
-    ...(scheduledTimezone ? { scheduledTimezone } : {}),
-    ...(rerun ? { rerun } : {}),
     status: 'pending',
     trigger,
     workspaceId: automation.workspaceId,

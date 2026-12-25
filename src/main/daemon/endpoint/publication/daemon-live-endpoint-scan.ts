@@ -1,4 +1,5 @@
 import { readdir } from 'node:fs/promises'
+import { hasErrorCode } from '../identity/daemon-process-inspection'
 import { endpointIsProvenDead, probeSocketConnect } from './daemon-endpoint-probe'
 import { shortDaemonSocketDir } from './daemon-socket-endpoint-path'
 import { legacyDaemonMayStillRun } from '../../launch/daemon-legacy-process-liveness'
@@ -7,7 +8,6 @@ import {
   PREVIOUS_DAEMON_PROTOCOL_VERSIONS,
   PROTOCOL_VERSION
 } from '../../protocol/daemon-protocol-version'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 const DAEMON_ARTIFACT_PATTERN = /^daemon-v(\d+)\.(?:pid|token|sock)$/
 
@@ -15,7 +15,7 @@ async function readDirOrMissing(dir: string): Promise<string[] | 'missing' | 'er
   try {
     return await readdir(dir)
   } catch (error) {
-    return isFileMissing(error) ? 'missing' : 'error'
+    return hasErrorCode(error, 'ENOENT') ? 'missing' : 'error'
   }
 }
 

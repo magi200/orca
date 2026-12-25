@@ -17,6 +17,7 @@ import {
   agentSessionRefusalReference,
   type AgentSessionWireRefusal
 } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import '../providers/structured-agent-session-adapter'
 import {
   AgentSessionAcquisitionRefusal,
   isAgentSessionPreSpawnError
@@ -56,8 +57,7 @@ const TYPED_START_REFUSALS = [
   'botToolsGatewayOutdated',
   'launchPreparationFailed',
   'conversationOpenInTerminal',
-  'conversationOpenElsewhere',
-  'conversationHeldByOrcaServer'
+  'conversationOpenElsewhere'
 ] as const satisfies readonly (AgentSessionFailureKind &
   AgentSessionRefusalReason<'agent_session_operation_invalid'>)[]
 

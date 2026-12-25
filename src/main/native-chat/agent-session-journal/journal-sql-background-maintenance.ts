@@ -191,21 +191,18 @@ export class JournalSqlBackgroundMaintenance {
 
   /** Rows of chats the record store deleted, page by page like retired epochs. */
   private async forgottenChats(): Promise<void> {
-    const { signal } = this.stopped
-    const pass = new DeletedChatsDiscardPass(signal)
+    const pass = new DeletedChatsDiscardPass()
     try {
-      for (let after: string | null = null; !signal.aborted;) {
-        await setImmediate(undefined, { signal })
-        pass.stage = 'find'
-        const page = await this.readers.database({ kind: 'forgotten-chats', after }, { signal })
+      for (let after: string | null = null; !this.stopped.signal.aborted;) {
+        await setImmediate()
+        const page = await this.readers.database({ kind: 'forgotten-chats', after })
         if (page.kind !== 'forgotten-chats') {
           throw new Error('journal reader returned no forgotten chats')
         }
-        pass.stage = 'delete'
         for (const sessionId of page.sessionIds) {
           // Each page counts as it lands, so a later page's failure still reports what was freed.
           await this.pages({ kind: 'chat-discard', sessionId }, Infinity, (done) => pass.note(done))
-          if (signal.aborted) {
+          if (this.stopped.signal.aborted) {
             return
           }
         }
@@ -215,7 +212,7 @@ export class JournalSqlBackgroundMaintenance {
         }
       }
     } catch (error) {
-      pass.fail(error)
+      pass.failed = true
       throw error
     } finally {
       pass.report()

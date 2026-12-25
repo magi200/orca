@@ -4,12 +4,9 @@ import type { RuntimeStore } from '../../runtime/construction/runtime-store-cont
 const sent = vi.hoisted((): unknown[][] => [])
 vi.mock('../../browser/hidden-helper-window', () => ({ isHiddenHelperContents: () => false }))
 vi.mock('../../window/visibility/main-window-visibility', () => ({
-  hasMainWindowBeenShown: () => true,
-  isMainWindowVisible: () => true
+  hasMainWindowBeenShown: () => true
 }))
 vi.mock('electron', () => ({
-  app: {},
-  BaseWindow: {},
   BrowserWindow: {
     getAllWindows: () => [
       {
@@ -37,7 +34,6 @@ vi.mock('../../wsl/discovery/wsl-distro-registration-check', () => ({
   isWslDistroKnownUnregistered: () => Promise.resolve(false)
 }))
 
-await import('../../window/app-window-routing')
 const { broadcastWhenRefusedWslDistroRuns, PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL } =
   await import('./preflight-wsl-refusal-retry')
 const { resetRendererReasksForTests } = await import('./wsl-renderer-reask-deferrals')

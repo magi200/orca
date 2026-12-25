@@ -2,14 +2,10 @@ import { normalizeRuntimePathForComparison } from '../../../../../../shared/file
 import type { FsChangedPayload } from '../../../../../../shared/file-watch/filesystem-change-event'
 import type { EditorExternalWatchTarget } from './editor-external-watch-targets'
 import {
-  armLocalWatchLossEligibility,
-  disarmLocalWatchLossEligibility,
   forgetLocalWatchRoot,
   noteLocalWatchRootHeld,
   setLocalWatchRequestFailed
 } from '../reload-from-disk/editor-watch-pause-store'
-import { useAppStore } from '@/store/index'
-import { recordEditorRefresh } from '@/diagnostics/telemetry/workflow-outcomes'
 
 export type WatchRootArgs = { worktreePath: string; connectionId: string | undefined }
 
@@ -150,41 +146,24 @@ export function refreshDeferredWatchRoot(
 function requestWatch(root: HeldWatchRoot, onError: (error: unknown) => void): void {
   root.status = 'pending'
   const generation = ++root.requestGeneration
-  if (root.args.connectionId === undefined) {
-    disarmLocalWatchLossEligibility(root.args.worktreePath)
-  }
-  // Only the latest request of a still-held root speaks for this renderer's pause state (release bumps requestGeneration).
-  const isCurrent = () => root.requestGeneration === generation
+  // Only the latest request of a still-held root speaks for this renderer's pause state.
+  const isLocal = () =>
+    root.args.connectionId === undefined && root.requestGeneration === generation
   root.installed = window.api.fs.watchWorktree(root.args).then(
     (result) => {
       // Why undefined is watching: remote roots and older mains resolve without an outcome.
       root.status =
         result === 'unavailable' ? 'failed' : result === 'deferred' ? 'deferred' : 'watching'
-      if (!isCurrent()) {
-        return
-      }
-      const tel = useAppStore.getState().settings?.telemetry
-      if (root.args.connectionId === undefined) {
+      // Main pushes deferred/unwatchable pauses itself; only a rejected request is ours to report.
+      if (isLocal()) {
         setLocalWatchRequestFailed(root.args.worktreePath, false)
-        if (root.status === 'watching') {
-          armLocalWatchLossEligibility(root.args.worktreePath, tel)
-        }
-      }
-      if (root.status === 'watching') {
-        recordEditorRefresh(tel, 'watch_install', 'success')
-      } else if (result === 'unavailable') {
-        recordEditorRefresh(tel, 'watch_install', 'failed', 'watch_unavailable')
       }
     },
     (error: unknown) => {
       root.status = 'failed'
       // An unwatched local root has no auto-reload; the editor's reload control says so.
-      if (isCurrent()) {
-        if (root.args.connectionId === undefined) {
-          setLocalWatchRequestFailed(root.args.worktreePath, true)
-        }
-        const t = useAppStore.getState().settings?.telemetry
-        recordEditorRefresh(t, 'watch_install', 'failed', 'watch_rejected')
+      if (isLocal()) {
+        setLocalWatchRequestFailed(root.args.worktreePath, true)
       }
       onError(error)
     }

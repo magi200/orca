@@ -190,7 +190,7 @@ function hasSavedTerminalHandleChange(
   return (bindings.removed ?? []).some((leafId) => prevHandles.has(leafId))
 }
 
-/** Extract which workspaces structurally changed (or updated a saved terminalHandle) in an applied frame. */
+/** Extract which workspaces structurally changed (or updated a saved terminalHandle) in an applied frame (S4). */
 export function extractRemoteStructuralDelta(
   applied:
     | { readonly kind: 'reset' }

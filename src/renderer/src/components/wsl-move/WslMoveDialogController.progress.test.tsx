@@ -11,8 +11,7 @@ const { adoptWslMoveProgress, restoreWslMoveFocus, state } = vi.hoisted(() => {
 
 vi.mock('@/store/index', () => ({
   useAppStore: Object.assign((select: (s: typeof state) => unknown) => select(state), {
-    getState: () => state,
-    subscribe: () => () => {}
+    getState: () => state
   })
 }))
 vi.mock('./wsl-move-dialog-store', () => ({
@@ -30,7 +29,6 @@ vi.mock('../dismiss/confirmation/confirmation-dialog-context', () => ({
 }))
 vi.mock('./use-wsl-move-quit-guard', () => ({ useWslMoveQuitGuard: () => {} }))
 
-import { noteUserWorkspaceSwitch } from '@/lib/workspace/activation/workspace-switch-user-act'
 import WslMoveDialogController from './WslMoveDialogController'
 import { useWslBridgeOpenedDistros } from './wsl-bridge-opened-distros'
 
@@ -61,7 +59,7 @@ describe('WslMoveDialogController', () => {
     expect(restoreWslMoveFocus).toHaveBeenCalledWith(progress)
   })
 
-  it("marks a folder workspace's distro opened, and tells main when the user opens one", () => {
+  it("marks a folder workspace's distro opened, as a repo's", () => {
     Object.assign(state, {
       activeWorktreeId: 'folder:notes',
       activeWorkspaceExecutionHostId: null,
@@ -73,12 +71,6 @@ describe('WslMoveDialogController', () => {
           projectGroupId: 'group-1',
           executionHostId: 'local',
           folderPath: '\\\\wsl.localhost\\Ubuntu\\home\\me\\notes'
-        },
-        {
-          id: 'plans',
-          projectGroupId: 'group-1',
-          executionHostId: 'local',
-          folderPath: '\\\\wsl.localhost\\Ubuntu\\home\\me\\plans'
         }
       ]
     })
@@ -92,18 +84,8 @@ describe('WslMoveDialogController', () => {
         }
       }
     })
-    const { rerender } = render(<WslMoveDialogController />)
+    render(<WslMoveDialogController />)
+    expect(projectOpened).toHaveBeenCalledWith('Ubuntu')
     expect([...useWslBridgeOpenedDistros.getState().opened]).toEqual(['ubuntu'])
-    // The user opens another project of the distro the window restored.
-    noteUserWorkspaceSwitch('folder:plans')
-    Object.assign(state, { activeWorktreeId: 'folder:plans' })
-    rerender(<WslMoveDialogController />)
-    noteUserWorkspaceSwitch('folder:notes')
-    Object.assign(state, { activeWorktreeId: 'folder:notes' })
-    rerender(<WslMoveDialogController />)
-    expect(projectOpened.mock.calls).toEqual([
-      ['Ubuntu', false],
-      ['Ubuntu', true]
-    ])
   })
 })

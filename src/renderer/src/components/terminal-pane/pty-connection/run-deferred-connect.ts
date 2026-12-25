@@ -8,10 +8,7 @@ import {
   subscribeWindowParkVisibility
 } from '@/lib/window-activity/window-park-visibility'
 import { useAppStore } from '@/store/index'
-import {
-  createCodexBackfillErrorDetector,
-  type CodexBackfillErrorDetector
-} from '../provider-notices/codex-backfill/codex-backfill-error-detector'
+import { createCodexBackfillErrorDetector } from '../provider-notices/codex-backfill/codex-backfill-error-detector'
 import {
   hasWorktreeSleepIntent,
   onWorktreeSleepIntentCleared
@@ -64,19 +61,6 @@ import { bindParkRevealSnapshotVerdictActions } from './output-restore/park-reve
 import { bindRemoteProgramRedraw } from './geometry/remote-program-redraw'
 import type { TerminalPaneErrorOptions } from '../errors/terminal-error-display'
 import type { ConnectPanePtySession } from './connect-pane-pty-session'
-
-export type RunDeferredConnect = {
-  runDeferredConnect: () => void
-  connectFallbackTimer: ReturnType<typeof setTimeout> | null
-  connectFrame: number | null
-  connectStarted: boolean
-  cols: number
-  rows: number
-  reportError: (message: string, options?: TerminalPaneErrorOptions) => void
-  codexBackfillErrorDetector: CodexBackfillErrorDetector | null
-  canUseMainBufferSnapshot: (ptyId: string | null) => ptyId is string
-  canUseHiddenOutputSnapshot: (ptyId: string | null) => ptyId is string
-}
 
 // Preserve WebGL hook registration before deferred connection setup.
 
@@ -234,7 +218,7 @@ export function installRunDeferredConnect(session: ConnectPanePtySession): void 
         ? createCodexBackfillErrorDetector()
         : null
 
-    // Share serializer/title registration across spawn and reattach, wiring one disposal path for mobile parity.
+    // Share serializer/title registration across spawn and reattach, wiring one disposal path for mobile parity (docs/mobile-prefer-renderer-scrollback.md).
     bindRegisterPaneSerializer(session)
     bindPaneSerializerReadiness(session)
     bindStartupDraftPaste(session)

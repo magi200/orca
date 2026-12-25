@@ -1,5 +1,5 @@
 // Buttoned prompt cards of desktop connectors (Feishu/Lark, Telegram): one card per prompt, closed
-// when the prompt is answered in OrcaVIP, superseded, or its turn ends. The card is recorded before it
+// when the prompt is answered in Orca, superseded, or its turn ends. The card is recorded before it
 // is posted, so one whose prompt settles mid-post is closed as soon as the post returns.
 import type { ConnectorPrompt } from '../../shared/connectors/connector-cloud-contract'
 import { isAsyncQuestionPrompt } from './external-conversation-chat-prompts'
@@ -11,7 +11,7 @@ export type PromptCardRetirement =
   | { kind: 'closed' }
 
 export type PromptCardOps<C> = {
-  /** Null when shown as a note that never closes; rejects when nothing was shown. */
+  /** Null when shown without buttons; rejects when nothing was shown. */
   post: (prompt: ConnectorPrompt) => Promise<C | null>
   retire: (cards: readonly C[], why: PromptCardRetirement) => Promise<void>
   /** Called once `post` returned a live button card (not retired mid-post). */
@@ -22,7 +22,7 @@ type Slot<C> = {
   externalId: string
   promptId: string
   survivesTurnEnd: boolean
-  /** Null while posting, or when the post left no card to close (a note, a text fallback). */
+  /** Null while posting, or when the post showed no buttons (a note, a text fallback). */
   card: C | null
   retired: PromptCardRetirement | null
 }
@@ -110,7 +110,7 @@ export class ConnectorPromptCards<C> {
       await ops.retire([card], slot.retired)
     } else {
       slot.card = card
-      if (card && event.prompt.kind !== 'unsupported') {
+      if (card) {
         ops.onShown?.(promptId)
       }
     }

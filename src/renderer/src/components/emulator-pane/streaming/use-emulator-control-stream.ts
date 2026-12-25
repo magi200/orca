@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-  type RefObject
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   encodeServeSimKeyboardFrame,
   type ServeSimKeyboardFrame
@@ -82,8 +74,7 @@ export type EmulatorControlStream = {
 export function useEmulatorControlStream(
   wsUrl: string | undefined,
   enabled: boolean,
-  scrcpyDeviceId: string | null,
-  reportedOrientationRef: RefObject<EmulatorStreamOrientation | null>
+  scrcpyDeviceId: string | null = null
 ): EmulatorControlStream {
   const wsRef = useRef<WebSocket | null>(null)
   const lastTouchRef = useRef<ServeSimTouchFrame | null>(null)
@@ -311,11 +302,6 @@ export function useEmulatorControlStream(
 
   const reportedOrientation =
     reportedConfig && reportedConfig.wsUrl === wsUrl ? reportedConfig.orientation : null
-  useImperativeHandle<EmulatorStreamOrientation | null, EmulatorStreamOrientation | null>(
-    reportedOrientationRef,
-    () => reportedOrientation,
-    [reportedOrientation]
-  )
   return {
     cancelKeyboardFrames,
     connected,

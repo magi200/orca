@@ -8,7 +8,6 @@ import {
   isSmartWorkspaceSourceQueryWithinLimit,
   type SmartNameMode
 } from '../../../../src/shared/new-workspace/smart-workspace-source-results'
-import { wslStoppedRefusalWithoutRetry } from '../../../../src/shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { isGitHubWorkItemsSshRemoteRequiredError } from '../../../../src/shared/github/work-items/work-item-ssh-error'
 import type { MrStateFilter } from './mobile-composer-source-types'
@@ -121,12 +120,10 @@ export async function fanOutSmartSearch(args: FanOutArgs): Promise<SmartFanOutRe
   let error = ''
   const fail = (reason: unknown) => {
     if (!isSmart) {
-      // The picker has no Retry and its searches never wake WSL, so don't offer one.
       error =
-        wslStoppedRefusalWithoutRetry(reason) ??
-        (reason instanceof Error
+        reason instanceof Error
           ? reason.message
-          : translate('newWorkspace.errors.searchFailed', 'Search failed'))
+          : translate('newWorkspace.errors.searchFailed', 'Search failed')
     }
   }
   if (github.status === 'rejected') {

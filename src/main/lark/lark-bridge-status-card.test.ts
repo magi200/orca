@@ -588,7 +588,7 @@ describe('LarkBridge status card recall', () => {
             wide_screen_mode: true,
             update_multi: true,
             width_mode: 'compact',
-            summary: expect.objectContaining({ content: 'Working…' })
+            summary: { content: 'Working…' }
           },
           body: { elements: [expect.objectContaining({ tag: 'column_set' })] }
         })
@@ -668,14 +668,14 @@ describe('LarkBridge status card recall', () => {
         wide_screen_mode: true,
         update_multi: true,
         width_mode: 'compact',
-        summary: expect.objectContaining({ content: 'Done · 18s' })
+        summary: { content: 'Done · 18s' }
       },
       body: {
         elements: [
           {
             tag: 'div',
             icon: { tag: 'standard_icon', token: 'yes_outlined', color: 'green' },
-            text: expect.objectContaining({ tag: 'plain_text', content: 'Done · 18s', lines: 1 })
+            text: { tag: 'plain_text', content: 'Done · 18s', lines: 1 }
           }
         ]
       }
@@ -690,7 +690,8 @@ describe('LarkBridge status card recall', () => {
       },
       body: {
         elements: [
-          { tag: 'markdown', content: 'Fixed the typo in README.md and verified the anchor.' }
+          { tag: 'markdown', content: 'Fixed the typo in README.md and verified the anchor.' },
+          { tag: 'markdown', content: '<font color="grey">Scout</font>' }
         ]
       }
     })

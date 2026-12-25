@@ -3,8 +3,8 @@ import { lstat, mkdir, readdir, readFile, readlink, rename, rmdir, stat } from '
 import { basename, dirname, join } from 'node:path'
 import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
 import { isPermissionError } from '../../filesystem/permission-errors'
+import { isMissingError } from './cli-install-errors'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
-import { isFileMissing } from '../../../shared/errors/errno-code'
 
 export type EntryIdentity = {
   dev: bigint
@@ -43,7 +43,7 @@ export async function readEntrySnapshot(path: string): Promise<EntrySnapshot | n
       isSymbolicLink: stats.isSymbolicLink()
     }
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (isMissingError(error)) {
       return null
     }
     throw error
@@ -138,7 +138,7 @@ export async function inspectStableCommand(
       return { fileSha256, rawSymlinkTarget, snapshot: afterEvidence, status }
     }
   }
-  throw new Error(`The command at ${commandPath} changed while OrcaVIP inspected it.`)
+  throw new Error(`The command at ${commandPath} changed while Orca inspected it.`)
 }
 
 export async function quarantineCommandPath(commandPath: string): Promise<CommandQuarantine> {
@@ -150,7 +150,7 @@ export async function quarantineCommandPath(commandPath: string): Promise<Comman
   try {
     await rename(commandPath, heldPath)
   } catch (error) {
-    if (!isFileMissing(error)) {
+    if (!isMissingError(error)) {
       await rmdir(directoryPath).catch(() => undefined)
       throw error
     }
@@ -202,7 +202,7 @@ export function buildMacPrivilegedSymlinkReadableCommand(args: {
 }): string {
   const commandPath = quotePosixShellDoubleQuotedApostrophe(args.commandPath)
   const changed = quotePosixShellDoubleQuotedApostrophe(
-    `The command at ${args.commandPath} changed while OrcaVIP inspected it.`
+    `The command at ${args.commandPath} changed while Orca inspected it.`
   )
   return (
     `if [ -L ${commandPath} ] && [ "$(/usr/bin/stat -f '%d:%i' ${commandPath})" = ${quotePosixShellDoubleQuotedApostrophe(`${args.expected.dev}:${args.expected.ino}`)} ]; ` +
