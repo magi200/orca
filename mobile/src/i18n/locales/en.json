@@ -1185,7 +1185,8 @@
       "archiveHookOnlyInCheckout": "The archive script won't run: it's in the checkout's orca.yaml, but the project root has no orca.yaml.",
       "ignoredUnchecked": "Ignored files could not be fully checked",
       "removeTitle": "Remove workspace",
-      "removeFolderMessage": "Remove \"{{name}}\" from Orca? The folder on disk is kept."
+      "removeFolderMessage": "Remove \"{{name}}\" from Orca? The folder on disk is kept.",
+      "otherApp": "Orca did not make this workspace. {{official}} may still be using it."
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "Delete \"{{name}}\" ({{branch}})?",

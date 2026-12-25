@@ -4366,6 +4366,8 @@
       },
       "notCheckedCount_one": "{{count}} not checked",
       "notCheckedCount_other": "{{count}} not checked",
+      "otherAppBatch_one": "Orca did not make {{count}} of these workspaces. {{official}} may still be using it.",
+      "otherAppBatch_other": "Orca did not make {{count}} of these workspaces. {{official}} may still be using them.",
       "workspaceCount_one": "{{count}} workspace",
       "workspaceCount_other": "{{count}} workspaces"
     }

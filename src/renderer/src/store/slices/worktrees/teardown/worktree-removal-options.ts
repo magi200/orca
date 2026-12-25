@@ -24,4 +24,6 @@ export type RemoveWorktreeOptions = {
   confirmedDiscards?: ConfirmedUnsavedDiscards
   /** Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. */
   requireMissingCheckout?: boolean
+  /** The person was told that this app did not make the workspace, and confirmed deleting it. */
+  confirmedOtherApp?: boolean
 }
