@@ -91,7 +91,7 @@ git push --force-with-lease fork private/main
 
 The next hourly run picks it up. To give up a patch, drop its commit instead.
 
-To prepare a patch *before* the release that needs it, leave `private/main` alone and commit the version for upstream's `main` on `private/other-versions`, with the same `Private-Patch` and an `Only-With` trailer naming a file that exists only in the new layout. A release that has that file gets this version; any other gets the one on `private/main`. The branch is upstream's `main` with only such commits on top. Once a release uses it, move it to `private/main` at leisure.
+To prepare a patch *before* the release that needs it, leave `private/main` alone and commit the version for upstream's `main` on `private/other-versions`, with the same `Private-Patch` and an `Only-With` trailer naming a file that exists only in the new layout. A release that has that file gets this version; any other gets the one on `private/main`. The branch is upstream's `main` with only such commits on top. All commits of a patch are replaced together, so its version there must hold the whole patch. When a patch changes files that another patch adds, the commit just below the versions, which has no `Private-Patch`, holds those files. Once a release uses it, move it to `private/main` at leisure.
 
 ## Checking a download
 
