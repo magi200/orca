@@ -21,7 +21,7 @@ const relay = {
 const host = (id: string, lastConnected: number, withRelay = false): HostProfile => ({
   id,
   name: id,
-  endpoint: `ws://192.168.1.${lastConnected % 250}:6768`,
+  endpoint: `ws://192.168.1.${lastConnected % 250}:6868`,
   deviceToken: `tok-${id}`,
   publicKeyB64: `pk-${id}`,
   lastConnected,

@@ -1,5 +1,5 @@
 // A phone that a computer opened by sign-in, over real encrypted connections and real signatures: how
-// long it stays connected, beside one paired by QR code. Orca Cloud is a stand-in.
+// long it stays connected, beside one paired by QR code. OrcaVIP Cloud is a stand-in.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -390,7 +390,7 @@ describe('a phone opened by sign-in, once connected', () => {
     await io(() => terminal.ended)
     expect(terminal.ended).toBe(true)
     expect(rows()).toHaveLength(1)
-    // Its pass still counts and Orca Cloud lists nothing, yet it gets no new code.
+    // Its pass still counts and OrcaVIP Cloud lists nothing, yet it gets no new code.
     asks = [{ ...openAsk(), requestId: 'open-2' }]
     answers = []
     await register()
@@ -459,7 +459,7 @@ describe('a phone opened by sign-in, once connected', () => {
     expect(await qr.status()).toBe('ok')
   })
 
-  it('leaves this computer when Orca Cloud’s full list may have left it out', async () => {
+  it('leaves this computer when OrcaVIP Cloud’s full list may have left it out', async () => {
     await openPhone()
     const qr = await qrPhone()
     removed = Array.from({ length: 200 }, (_, index) => `rtf_${index}`)
@@ -551,7 +551,7 @@ describe('a phone opened by sign-in, once connected', () => {
         .list()
         .map((row) => row.accountPhone?.sessionId ?? row.scope)
 
-    /** The accept as Orca Cloud hands it over; answers with the device it made. */
+    /** The accept as OrcaVIP Cloud hands it over; answers with the device it made. */
     const accept = async (asked: object, key = nacl.sign.keyPair()) => {
       let sealed = ''
       const delivery = ShareAcceptDelivery.parse({

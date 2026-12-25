@@ -3,7 +3,7 @@ import { BROWSER_COMMAND_SCOPED_FLAG_HELP } from './browser-command-flag-help'
 
 // File focus differs from terminal create's shared --focus help.
 const FILE_OPEN_FOCUS_HELP =
-  "--focus                Bring the user to the file (switches Orca's window to its worktree)"
+  "--focus                Bring the user to the file (switches OrcaVIP's window to its worktree)"
 
 const BOT_ITEM_TITLE_HELP = "--title <text>         The item's title"
 
@@ -123,9 +123,9 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   },
   'plugin create': {
     template: '--template <name>      Template to scaffold from (see Usage)',
-    publisher: '--publisher <name>     Repository owner; only for Orca older than 1.4.246',
+    publisher: '--publisher <name>     Repository owner; only for OrcaVIP older than 1.4.246',
     id: '--id <id>              Plugin id (default: the folder name)',
-    name: '--name <display name>  Plugin name shown in Orca'
+    name: '--name <display name>  Plugin name shown in OrcaVIP'
   },
   'host name': {
     name: '--name <name>          Name reported to clients by the selected runtime'
@@ -205,7 +205,7 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     item: '--item <n>             With --to bot:<name>, target the chat owning item <n>; with a finished dispatch, start a follow-up for it',
     for: '--for <message_id>     With --to dispatch:<id>, link the worker to a question you are directing it to answer',
     file: '--file <path>          With --to bot:<name> --item <n>, send this file too (repeatable; not with --type status)',
-    on: '--on <server>          Mail a terminal, chat agent or bot:<name> on a paired Orca server (do not use --environment)',
+    on: '--on <server>          Mail a terminal, chat agent or bot:<name> on a paired OrcaVIP server (do not use --environment)',
     'on-client': '--on-client <computer> Mail a bot on a paired computer',
     run: '--run <run_id>         Run ID when not inferred from caller or recipient',
     subject: '--subject <text>       Message subject (required)',
@@ -236,9 +236,9 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   },
   'worktree rm': {
     force:
-      '--force                Remove anyway: discards uncommitted and untracked files and unpushed submodule work, deletes a folder Git no longer tracks, and continues even if Orca cannot prove that stopped terminals and agent sessions exited; does not force branch deletion',
+      '--force                Remove anyway: discards uncommitted and untracked files and unpushed submodule work, deletes a folder Git no longer tracks, and continues even if OrcaVIP cannot prove that stopped terminals and agent sessions exited; does not force branch deletion',
     'delete-branch':
-      '--delete-branch        Also delete the local branch, only when Orca proves it is merged',
+      '--delete-branch        Also delete the local branch, only when OrcaVIP proves it is merged',
     'run-hooks': "--run-hooks            Run the repo's orca.yaml archive hook before removing",
     'allow-failed-archive-hook':
       '--allow-failed-archive-hook Remove anyway after the archive hook failed (requires --run-hooks)'

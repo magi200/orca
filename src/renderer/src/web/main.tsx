@@ -62,7 +62,7 @@ function WebRoot({ keylessPairingRevision }: WebRootProps): React.JSX.Element {
     if (startupDecision.kind === 'auto-save-runtime-offer') {
       saveStoredWebRuntimeEnvironment(
         createStoredWebRuntimeEnvironment({
-          name: 'Orca Server',
+          name: 'OrcaVIP Server',
           offer: startupDecision.offer,
           previousEnvironment: readStoredWebRuntimeEnvironment()
         })
@@ -110,7 +110,7 @@ function WebRootBoundary(props: WebRootProps): React.JSX.Element {
     <RecoverableRenderErrorBoundary
       boundaryId="web.root"
       surface="web-root"
-      title={t('app.recoverableError.webTitle', 'Orca web hit a renderer error.')}
+      title={t('app.recoverableError.webTitle', 'OrcaVIP web hit a renderer error.')}
       description={t(
         'app.recoverableError.webDescription',
         'Retry the web client or reconnect to the paired runtime.'

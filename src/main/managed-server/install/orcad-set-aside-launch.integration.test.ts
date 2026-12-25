@@ -22,13 +22,13 @@ describe.skipIf(process.platform !== 'linux')('launching with old server files s
 
   it.each([
     ['another program', ['/srv/web.js'], (_pid: number, port: number) => `HELD:P:${port}:here`],
-    ['an Orca server', ['/opt/orcad', '--json'], (pid: number) => `HELD:S:${pid}`]
+    ['an OrcaVIP server', ['/opt/orcad', '--json'], (pid: number) => `HELD:S:${pid}`]
   ])(
     'refuses and names %s',
     async (_kind, args, reason) => {
       root = mkdtempSync(join(tmpdir(), 'orcad-set-aside-launch-'))
-      const slot = join(root, '.orca-remote', 'orcad-1')
-      const data = join(root, '.orca')
+      const slot = join(root, '.orcavip-remote', 'orcad-1')
+      const data = join(root, '.orcavip')
       mkdirSync(slot, { recursive: true })
       mkdirSync(data)
       writeFileSync(join(slot, 'orcad.js'), 'process.exit(1)')
@@ -51,7 +51,7 @@ describe.skipIf(process.platform !== 'linux')('launching with old server files s
           userDataDir: data,
           bindHost: '127.0.0.1',
           port: 0,
-          activationRoot: join(root, '.orca-remote')
+          activationRoot: join(root, '.orcavip-remote')
         },
         'setsid',
         [],

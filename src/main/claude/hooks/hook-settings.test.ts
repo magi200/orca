@@ -32,7 +32,7 @@ const PROFILES = [
   'C:\\Users\\Jane & Doe',
   'C:\\Users\\José'
 ]
-// Every Windows form Orca writes: exec form, Claude before exec form, no exe, PowerShell shell.
+// Every Windows form OrcaVIP writes: exec form, Claude before exec form, no exe, PowerShell shell.
 const FORMS = [
   { name: 'exec form', settings: CLAUDE_HOOK_SETTINGS, exe: true, execForm: true },
   { name: 'pre-exec-form Claude', settings: CLAUDE_HOOK_SETTINGS, exe: true, execForm: false },
@@ -45,9 +45,9 @@ describe('Windows Claude-compatible hook ownership', () => {
   afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
 
   it.each(FORMS.flatMap((form) => PROFILES.map((profile) => ({ ...form, profile }))))(
-    'keeps one Orca entry per event across installs and removes it: $name, $profile',
+    'keeps one OrcaVIP entry per event across installs and removes it: $name, $profile',
     ({ settings, exe, execForm, profile }) => {
-      const agentHooks = win32.join(profile, '.orca', 'agent-hooks')
+      const agentHooks = win32.join(profile, '.orcavip', 'orcavip-hooks')
       const scriptFileName = `${settings.scriptBaseName}.cmd`
       const scriptPath = win32.join(agentHooks, scriptFileName)
       const exePath = win32.join(agentHooks, 'orca-agent-hook.exe')
@@ -55,7 +55,7 @@ describe('Windows Claude-compatible hook ownership', () => {
         getManagedEventHook(eventName, scriptPath, settings, exe ? exePath : null, { execForm })
       const install = (config: HooksConfig): HooksConfig =>
         applyManagedHooks(config, hookFor, scriptFileName, plan, false)
-      // Orca never writes these invocations of its exe, so they stay with the user.
+      // OrcaVIP never writes these invocations of its exe, so they stay with the user.
       const userHooks: HookCommandConfig[] = [
         { type: 'command', command: exePath, args: ['claude', scriptPath, '--log'] },
         { type: 'command', command: exePath, args: ['codex', scriptPath] },
@@ -93,7 +93,7 @@ describe('POSIX Claude-compatible async PermissionRequest ownership', () => {
     'keeps the async opt-in in one entry and removes it: $settings.scriptBaseName, remote=$remote',
     ({ settings, remote }) => {
       const scriptFileName = `${settings.scriptBaseName}.sh`
-      const scriptPath = `/home/dev/.orca/agent-hooks/${scriptFileName}`
+      const scriptPath = `/home/dev/.orcavip/orcavip-hooks/${scriptFileName}`
       const hookFor = (eventName: string): HookCommandConfig =>
         remote
           ? getPosixManagedEventHook(eventName, scriptPath)
@@ -128,7 +128,7 @@ describe('POSIX Claude-compatible async PermissionRequest ownership', () => {
 describe('Claude UserPromptSubmit async across unknown version probes', () => {
   afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
 
-  it('keeps Orca async across unknown probes, clears it on an old version, and leaves fresh installs and user hooks alone', () => {
+  it('keeps OrcaVIP async across unknown probes, clears it on an old version, and leaves fresh installs and user hooks alone', () => {
     const userHook: HookCommandConfig = {
       type: 'command',
       command: '/home/dev/bin/prompt-log.sh',
@@ -141,18 +141,18 @@ describe('Claude UserPromptSubmit async across unknown version probes', () => {
         scriptFileName: 'claude-hook.sh',
         posixCommands: true,
         hookFor: (eventName: string) =>
-          getManagedEventHook(eventName, '/home/dev/.orca/agent-hooks/claude-hook.sh')
+          getManagedEventHook(eventName, '/home/dev/.orcavip/orcavip-hooks/claude-hook.sh')
       },
       {
         platform: 'linux' as const,
         scriptFileName: 'claude-hook.sh',
         posixCommands: true,
         hookFor: (eventName: string) =>
-          getPosixManagedEventHook(eventName, '/home/dev/.orca/agent-hooks/claude-hook.sh')
+          getPosixManagedEventHook(eventName, '/home/dev/.orcavip/orcavip-hooks/claude-hook.sh')
       },
       ...['C:\\Users\\dev', 'C:\\Users\\Jane Doe', 'C:\\Users\\Jane %20 Doe'].flatMap((profile) =>
         [true, false].map((hasExe) => {
-          const agentHooks = win32.join(profile, '.orca', 'agent-hooks')
+          const agentHooks = win32.join(profile, '.orcavip', 'orcavip-hooks')
           const scriptPath = win32.join(agentHooks, 'claude-hook.cmd')
           const exePath = hasExe ? win32.join(agentHooks, 'orca-agent-hook.exe') : null
           return {

@@ -1,4 +1,4 @@
-// Orca's own move and a drive-path conversion pause through the same driver, over a real chat host.
+// OrcaVIP's own move and a drive-path conversion pause through the same driver, over a real chat host.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { HOST_TEST_SESSION as SESSION } from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import {

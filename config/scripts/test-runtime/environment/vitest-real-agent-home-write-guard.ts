@@ -12,7 +12,7 @@ type GuardState = { roots: string[]; violations: string[] }
 const AGENT_HOME_ENTRIES = [
   '.codex',
   '.claude',
-  '.orca',
+  '.orcavip',
   '.cursor',
   '.copilot',
   '.gemini',
@@ -22,7 +22,7 @@ const AGENT_HOME_ENTRIES = [
 const AGENT_HOME_FILE_PREFIXES = ['.claude.json']
 // Capture live Orca/agent roots from terminal env before clearing inherited values.
 const INHERITED_STATE_ENV = [
-  'ORCA_USER_DATA_PATH',
+  'ORCAVIP_USER_DATA_PATH',
   'CODEX_HOME',
   'ORCA_CODEX_HOME',
   'CLAUDE_CONFIG_DIR'
@@ -66,7 +66,7 @@ function realHomes(): string[] {
   return homes.filter((home): home is string => Boolean(home))
 }
 
-/** Folder roots end in a separator so `~/.orca` never covers `~/.orca-relay`; file prefixes do not. */
+/** Folder roots end in a separator so `~/.orcavip` never covers `~/.orcavip-relay`; file prefixes do not. */
 function protectedRoots(): string[] {
   const folders = realHomes().flatMap((home) => [
     ...AGENT_HOME_ENTRIES.map((entry) => join(home, entry)),

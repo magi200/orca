@@ -17,15 +17,15 @@ export type PreambleParams = {
   taskSpec: string
   /** A terminal handle, or a session's `orca_session_id:<id>`; a terminal handle is not printed. */
   coordinatorHandle: string
-  /** The paired Orca's name when it coordinates this worker's Run from another computer. */
+  /** The paired OrcaVIP's name when it coordinates this worker's Run from another computer. */
   coordinatedFrom?: string
   workerHandle: string
   devMode?: boolean
   // Packaged Linux desktops and WSL use orca-ide; other hosts retain their existing launcher.
   cliCommand?: OrchestrationCliCommand
-  // Codex's Windows sandbox account cannot read Orca's install there (#49301).
+  // Codex's Windows sandbox account cannot read OrcaVIP's install there (#49301).
   runsOnNativeWindows?: boolean
-  // Antigravity's terminal sandbox blocks Orca runtime metadata/socket access (#55341).
+  // Antigravity's terminal sandbox blocks OrcaVIP runtime metadata/socket access (#55341).
   runsInAntigravity?: boolean
   // Supply actual preflight drift only; spurious warnings train workers to ignore stale-base evidence.
   baseDrift?: {
@@ -57,11 +57,11 @@ function dispatchIdentityLines(params: PreambleParams): string {
     params.coordinatedFrom
       ? `You are coordinated from ${params.coordinatedFrom}. Your coordinator's address here is: ${params.coordinatorHandle}`
       : isSessionHandle(params.coordinatorHandle)
-        ? `Your coordinator's Orca session ID is: ${params.coordinatorHandle}`
+        ? `Your coordinator's OrcaVIP session ID is: ${params.coordinatorHandle}`
         : 'Your coordinator receives mail you send with no recipient.',
     `Your task ID is: ${params.taskId}`,
     ...(isSessionHandle(params.workerHandle)
-      ? [`Your Orca session ID is: ${params.workerHandle}`]
+      ? [`Your OrcaVIP session ID is: ${params.workerHandle}`]
       : []),
     ...(configured
       ? [`Configured ${configured}. If asked, quote these settings without guessing.`]
@@ -87,7 +87,7 @@ function antigravitySandboxLine(cli: string, runsInAntigravity: boolean | undefi
     return ''
   }
   return `Run only these \`${cli} orchestration\` commands (\`check\`, \`ask\`, \`send\`, \`task-update\`, \`reply\`)
-with the terminal sandbox bypassed (\`BypassSandbox: true\`); Antigravity's sandbox blocks Orca runtime access.
+with the terminal sandbox bypassed (\`BypassSandbox: true\`); Antigravity's sandbox blocks OrcaVIP runtime access.
 \`--body-file\` and \`--note-file\` can stop to ask the user, so keep \`--body\` and \`--note\` to one plain line without
 apostrophes, backslashes, $, % or backticks. On Windows, put values and paths in double quotes, not single quotes.
 For a longer report, write a file and add \`--report-path <path>\` to worker_done, with the key results in \`--body\`.
@@ -117,7 +117,7 @@ function checkLines({
   }
   const comment = unreadMail
     ? 'Messages for this task are waiting; read them'
-    : 'When Orca says you have messages, read them'
+    : 'When OrcaVIP says you have messages, read them'
   return `  # ${comment}:
   ${cli} orchestration check --terminal ${workerHandle}
 
@@ -137,7 +137,7 @@ export function buildDispatchPreamble(params: PreambleParams): string {
   })
 
   // Use one-line recipes across POSIX/PowerShell/cmd; fence comments and use plain reasons to avoid misleading Chat rendering (STA-8200).
-  const header = `You are working inside Orca, a multi-agent IDE. You are a dispatched worker.
+  const header = `You are working inside OrcaVIP, a multi-agent IDE. You are a dispatched worker.
 ${dispatchIdentityLines(params)}
 
 The coordinator cannot see this ${surface}. Reach it with the \`${cli} orchestration\` commands
@@ -145,14 +145,14 @@ below: ask, report a blocker, and finish with one worker_done; it needs no progr
 the task asks. An unthreaded status to your own coordinator is recorded passively and does not wake it when sent without --item.
 Use task-update --note for progress. ${AGENT_MAIL_ANSWER_RULE}
 Unless the task asks you to keep waiting, if your work is waiting on CI or a review, send worker_done now and say what is still pending; task waiting instructions override this rule.
-${windowsSandboxLine(cli, params.runsOnNativeWindows, params.runsInAntigravity)}Do only this task, yourself unless the task or your agent's own settings or instructions call for subagents. Start no Orca helper workers unless the task asks.
+${windowsSandboxLine(cli, params.runsOnNativeWindows, params.runsInAntigravity)}Do only this task, yourself unless the task or your agent's own settings or instructions call for subagents. Start no OrcaVIP helper workers unless the task asks.
 Terminals you open with \`${cli} terminal create\` or \`split\` close with this worker; add --keep-open to one the user keeps.
 
 === CLI COMMANDS ===
 
 ${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
 ${checkLines({ chat, unreadMail: params.unreadMail, cli, workerHandle: params.workerHandle })}  # ${AGENT_MAIL_QUOTING_RULE}
-  # Ask the coordinator, then end your turn; Orca wakes you with the answer.
+  # Ask the coordinator, then end your turn; OrcaVIP wakes you with the answer.
   # Never use a local question prompt such as AskUserQuestion; the
   # coordinator cannot see or answer it.
   ${cli} orchestration ask --from ${params.workerHandle} --question '<your question>'
@@ -229,7 +229,7 @@ do NOT run a sleep/poll loop, and do NOT keep calling
 \`${cli} orchestration check\`.
 
 Exit the shell after completion. Bare-shell workers have no idle agent prompt
-for Orca to reuse.`
+for OrcaVIP to reuse.`
   }
 
   return `=== AFTER YOU SEND worker_done ===

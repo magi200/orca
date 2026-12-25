@@ -252,7 +252,7 @@ describe('interaction mode commands', () => {
 })
 
 describe('agent-advertised /compact pass-through', () => {
-  // What an agent reports for its `/` menu; Orca adds the same rows for Claude and Codex.
+  // What an agent reports for its `/` menu; OrcaVIP adds the same rows for Claude and Codex.
   const advertisedCommands = [
     { name: 'clear', kind: 'command' as const, description: 'Clear context' },
     { name: 'compact', kind: 'command' as const, description: 'Compact conversation context' }

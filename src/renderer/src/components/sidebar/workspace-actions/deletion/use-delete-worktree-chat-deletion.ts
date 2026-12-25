@@ -57,7 +57,7 @@ function enabledChatDeletions(
       : []
   }
   const enabled: ChatDeletionSetting[] = []
-  // A folder project's Orca chats belong to the project folder, which stays.
+  // A folder project's OrcaVIP chats belong to the project folder, which stays.
   if (orcaChats && repo && !isFolderRepo(repo)) {
     enabled.push('deleteOrcaChatsWithWorkspace')
   }

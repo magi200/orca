@@ -1,8 +1,8 @@
 ---
 name: orca-emulator-android
 description: >-
-  Android device and emulator control from inside Orca over adb, with the live
-  device view in Orca's emulator pane. Use when driving an adb-connected emulator
+  Android device and emulator control from inside OrcaVIP over adb, with the live
+  device view in OrcaVIP's emulator pane. Use when driving an adb-connected emulator
   or phone on Windows, Linux, or macOS: booting AVDs, taps, swipes, typing,
   hardware buttons, rotation, app install and launch, runtime permissions, the
   accessibility tree, and logcat. For an iOS simulator use the iOS emulator
@@ -10,7 +10,7 @@ description: >-
 license: Apache-2.0
 ---
 
-# Orca Emulator (Android)
+# OrcaVIP Emulator (Android)
 
 `ORCA` is a placeholder for the executable you resolved in the stub; substitute it before running.
 
@@ -29,7 +29,7 @@ Windows, Linux, and macOS. Input uses
 tree on Android, a serve-sim node tree on iOS.
 
 Camera and sensor injection are not wrapped; Android virtual-scene is out of scope. Commands
-drive the SDK and devices on the host that runs the Orca runtime, including a headless
+drive the SDK and devices on the host that runs the OrcaVIP runtime, including a headless
 `orca serve` or SSH host.
 
 ## Prerequisites
@@ -45,12 +45,12 @@ drive the SDK and devices on the host that runs the Orca runtime, including a he
   listed with `state: shutdown` and must be started first, by `ORCA emulator attach`,
   Android Studio, or `emulator @<avd>`.
 
-Orca returns a clear message when the SDK is missing
+OrcaVIP returns a clear message when the SDK is missing
 (`Android SDK not found. Install Android Studio and set ANDROID_HOME.`).
 
-Orca boots AVDs headless (`-no-window`) with the renderer that `hw.gpu.mode` in the AVD's config
+OrcaVIP boots AVDs headless (`-no-window`) with the renderer that `hw.gpu.mode` in the AVD's config
 names, such as `host` or `software`. When it is `auto` (the usual value) or missing, a headless AVD
-can fall back to slow software rendering, so on macOS Orca adds `-gpu host`, and starts the AVD again
+can fall back to slow software rendering, so on macOS OrcaVIP adds `-gpu host`, and starts the AVD again
 without it if the emulator exits before booting. To choose for one boot, pass
 `--gpu <avd|auto|host>` to `ORCA emulator attach <avd-name>` while the AVD is shut down; a running
 AVD keeps its renderer. `auto` is the behavior above, `avd` never adds a flag, and `host` always adds
@@ -83,7 +83,7 @@ device.
 | Accessibility tree   | `ORCA emulator ax --json`                                                       | `uiautomator dump` parsed to a node tree: `bounds` in pixels, `frame` normalized 0..1.                                    |
 | Logcat (one-shot)    | `ORCA emulator logcat --lines 200 --json`                                       | Dumps recent lines, parsed to entries.                                                                                    |
 | Raw adb shell        | `ORCA emulator exec --command "getprop ro.build.version.sdk" --json`            | Runs `adb -s <serial> shell <command>`.                                                                                   |
-| Stop the helper      | `ORCA emulator kill --json`                                                     | Leaves the device booted and ends Orca's session. For a device that was already running.                                  |
+| Stop the helper      | `ORCA emulator kill --json`                                                     | Leaves the device booted and ends OrcaVIP's session. For a device that was already running.                                  |
 | Stop and power off   | `ORCA emulator shutdown --json`                                                 | Stops the helper and shuts the emulator down. For one `attach` booted for you.                                            |
 | List emulator tabs   | `ORCA emulator tabs --worktree all --json`                                      | Every open emulator tab; one without a `deviceUdid` has no session.                                                       |
 | Close the tab        | `ORCA emulator close-tab --json`                                                | Closes this worktree's emulator tab as the user would; `tab_pinned` means leave it.                                       |
@@ -109,7 +109,7 @@ commands target it. Pass a selector only to override that or reach a second devi
 
 ## Constraints
 
-- All coordinates are normalized 0..1 with a top-left origin, never pixels. Orca scales them
+- All coordinates are normalized 0..1 with a top-left origin, never pixels. OrcaVIP scales them
   to the device's live resolution. Tap an `ax` element at its `frame` center, `x + width / 2`,
   `y + height / 2`; its `bounds` are pixels.
 - Prefer `tap` over `gesture` for a single tap.
@@ -121,14 +121,14 @@ commands target it. Pass a selector only to override that or reach a second devi
 - `gesture` takes a JSON array of 2 to 64 touch points, or `{"points":[...]}`; one point
   object alone is rejected. Each point is `{"type":"begin","x":0.5,"y":0.8}` with `type`
   `begin`, `move`, or `end`: send `begin`, then any `move` points, then `end`. There is no
-  delay or duration field. With a stream Orca follows every point; without one, adb swipes
+  delay or duration field. With a stream OrcaVIP follows every point; without one, adb swipes
   straight from the first point to the last. Either way it is one finger, not multi-touch.
 - Leave each device as you found it. Before `attach`, note the device's `state` in
   `ORCA emulator devices --json`. When you are done, run `shutdown` if it was `shutdown`, because
   `attach` booted it for you, and `kill` if it was already `booted`: someone else may be using it.
   Also use `kill` for a physical device, which `shutdown` cannot power off.
 - Do not end with `kill` on an emulator you booted. Closing the pane then no longer shuts it down,
-  so it keeps using memory until Orca quits.
+  so it keeps using memory until OrcaVIP quits.
 
 ## Examples
 

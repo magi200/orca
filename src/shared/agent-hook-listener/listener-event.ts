@@ -23,7 +23,7 @@ export type AgentHookEventPayload = {
   /** Who runs the conversation: a server that outlives the pane (tmux, an OpenCode attach) is
    *  shared; it follows the conversation's binding, and only shared survives a restart. */
   executionHost?: 'pane-owned' | 'shared' | 'unverifiable'
-  /** Ephemeral Orca launch identity stamped into the PTY env for this process. */
+  /** Ephemeral OrcaVIP launch identity stamped into the PTY env for this process. */
   launchToken?: string
   /** Host-minted live turn revision for guarded interrupt commands; never persisted. */
   hostTurnRevision?: string
@@ -35,7 +35,7 @@ export type AgentHookEventPayload = {
   hasExplicitPrompt?: boolean
   /** The emitted nonterminal state is backed only by child state restored from disk. */
   restoredUnconfirmed?: true
-  /** Orca started a new process for this restored conversation, so its open turn died with the old one; in-process only. */
+  /** OrcaVIP started a new process for this restored conversation, so its open turn died with the old one; in-process only. */
   relaunched?: true
   /** Distinguish duplicate delivery from same-text reruns when provider evidence permits. */
   promptInteractionKey?: string

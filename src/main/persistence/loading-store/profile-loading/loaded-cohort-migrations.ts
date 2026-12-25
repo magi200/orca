@@ -211,7 +211,7 @@ export class LoadedCohortMigrationOperations {
     return { ...state, settings: { ...state.settings, showMobileButton: true } }
   }
 
-  /** Orca chats follow a deleted workspace on new profiles; saved ones keep the older combined switch's choice. */
+  /** OrcaVIP chats follow a deleted workspace on new profiles; saved ones keep the older combined switch's choice. */
   seedDeleteOrcaChatsWithWorkspace(state: PersistedState, savedProfile: unknown): PersistedState {
     const settings = isPlainRecord(savedProfile) ? savedProfile.settings : undefined
     const saved = isPlainRecord(settings) ? settings : undefined

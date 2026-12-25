@@ -678,7 +678,7 @@ async function adoptExistingForkRemoteForBranch(
     )
   }
   const restored = await restoreUpstreamAfterMaterialize(execGit, repoPath, target)
-  // Persist inherited Orca ownership for orphan cleanup; derive repo ID because IPC and runtime callers supply different context.
+  // Persist inherited OrcaVIP ownership for orphan cleanup; derive repo ID because IPC and runtime callers supply different context.
   const ownerRepoId = repoId ?? (worktree ? getRepoIdFromWorktreeId(worktree.id) : undefined)
   const owned =
     store !== undefined &&
@@ -1657,7 +1657,7 @@ async function performLocalWorktreeCreate(
     )
     if (lacksApproval) {
       setupApprovalWarning =
-        'orca.yaml setup skipped because it was not approved; approve it in Orca or pass --setup run to run it.'
+        'orca.yaml setup skipped because it was not approved; approve it in OrcaVIP or pass --setup run to run it.'
     }
     // Only the approved content may run; the client re-prompts with the branch's.
     const setupDecision = setupTrustMismatch || lacksApproval ? 'skip' : args.setupDecision

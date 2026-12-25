@@ -80,7 +80,7 @@ async function signIn(): Promise<void> {
 
 const stored = () => readBotToolOAuth(key.folder, key.credentialId)
 
-describe('Orca signing in to a bot’s app', () => {
+describe('OrcaVIP signing in to a bot’s app', () => {
   it('finishes a local Connect from its pasted return, refusing any other, and stops listening', async () => {
     let page = ''
     setBotToolSignInBrowser(async (url) => {
@@ -133,11 +133,11 @@ describe('Orca signing in to a bot’s app', () => {
     await expect(fetch(redirectUri)).rejects.toThrow()
   })
 
-  it('registers as Orca and signs in with PKCE, the exact resource and offline access', async () => {
+  it('registers as OrcaVIP and signs in with PKCE, the exact resource and offline access', async () => {
     const attempt = await beginBotToolSignIn(key, { redirectUri: REDIRECT })
 
     expect(app.hitsTo('/register')[0]!.body).toMatchObject({
-      client_name: 'Orca',
+      client_name: 'OrcaVIP',
       redirect_uris: [REDIRECT],
       grant_types: ['authorization_code', 'refresh_token'],
       scope: 'read offline_access',
@@ -597,7 +597,7 @@ describe('Orca signing in to a bot’s app', () => {
 })
 
 describe('what an app’s address needs', () => {
-  it('needs Orca’s sign-in when it challenges and offers registration', async () => {
+  it('needs OrcaVIP’s sign-in when it challenges and offers registration', async () => {
     expect(await discoverBotToolAuth(app.url)).toMatchObject({
       kind: 'oauth',
       issuer: app.base,
@@ -611,7 +611,7 @@ describe('what an app’s address needs', () => {
     expect(await discoverBotToolAuth(app.url)).toEqual({ kind: 'unsupported' })
     app.metadata.client_id_metadata_document_supported = true
     expect(await discoverBotToolAuth(app.url)).toMatchObject({ kind: 'oauth', issuer: app.base })
-    // Orca's document names no secret: a token endpoint that wants one can't take it.
+    // OrcaVIP's document names no secret: a token endpoint that wants one can't take it.
     app.metadata.token_endpoint_auth_methods_supported = ['client_secret_basic']
     expect(await discoverBotToolAuth(app.url)).toEqual({ kind: 'unsupported' })
     delete app.metadata.token_endpoint_auth_methods_supported

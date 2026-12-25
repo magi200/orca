@@ -160,7 +160,7 @@ it('shows the bot as installed, not a late error, when another device finished i
   expect(setup.step).toMatchObject({ kind: 'installed', teamId: 'T1' })
 })
 
-it('opens Slack’s new link when Orca’s approval is gone, instead of asking to continue again', async () => {
+it('opens Slack’s new link when OrcaVIP’s approval is gone, instead of asking to continue again', async () => {
   await open()
   expect(setup.step.kind).toBe('prepare')
   view = created('waiting')
