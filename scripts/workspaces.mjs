@@ -105,6 +105,9 @@ if (mode === 'chosen') {
   const row = await until('the workspace in the list', async () => (await listed()).find((entry) => same(entry.path, own)), 30)
   const refusal = await app(`await window.api.worktrees.remove({ worktreeId: ${JSON.stringify(row.id)}, force: true }).then((reply) => JSON.stringify(reply), (error) => error.message)`)
   check(/Only a person can delete it/.test(refusal) && existsSync(path.join(own, 'secret.env')), `Without the question the window may not delete it either (${refusal})`)
+  // The first-run welcome covers the window and is a dialog too.
+  await app(`(await window.api.onboarding.update({ closedAt: Date.now(), outcome: 'dismissed' }), window.beforeReload = true, setTimeout(() => location.reload(), 200), true)`)
+  await until('the window without its welcome', () => app(`!window.beforeReload && document.querySelector('[data-worktree-id]') !== null && !document.body.textContent.includes('Welcome to OrcaVIP')`), 60)
   const item = JSON.stringify(`[data-worktree-id=${JSON.stringify(row.id)}] [data-worktree-context-menu-scope]`)
   await until('its Delete', () => app(`(async () => {
     const row = document.querySelector(${item})
@@ -117,7 +120,7 @@ if (mode === 'chosen') {
     entry?.click()
     return Boolean(entry)
   })()`), 60)
-  const dialog = `document.querySelector('[role="dialog"], [role="alertdialog"]')`
+  const dialog = `[...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].find((found) => [...found.querySelectorAll('button')].some((button) => button.textContent.trim().startsWith('Delete')))`
   const question = await until('the question', () => app(`${dialog}?.textContent || null`), 20)
   check(question.includes('OrcaVIP did not make this workspace. Official Orca may still be using it.'), `The question says whose it may be (${question.slice(0, 220)})`)
   check(existsSync(path.join(own, 'secret.env')), 'Nothing is deleted while it asks')
