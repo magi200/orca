@@ -16,26 +16,17 @@ jobs:
       - shell: pwsh
         run: |
           . ./scripts/rights.ps1
-          function Start-Limited([string]$Exe, [string]$Arguments) {
-            $action = if ($Arguments) { New-ScheduledTaskAction -Execute $Exe -Argument $Arguments } else { New-ScheduledTaskAction -Execute $Exe }
-            $who = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
-            Register-ScheduledTask 'limited' -Action $action -Principal $who -Force | Out-Null
-            Start-ScheduledTask 'limited'
-          }
-          Start-Limited "$env:windir\System32\notepad.exe"
-          Start-Sleep 4
-          "task result $((Get-ScheduledTaskInfo 'limited').LastTaskResult)"
-          Get-Process notepad -ErrorAction SilentlyContinue | ForEach-Object { "notepad by a task $($_.Id) session $($_.SessionId) $([Rights]::Of($_.Id))"; $_ | Stop-Process -Force }
           Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' AutoRestartShell 0 -Type DWord
           Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep 3
           "explorers left: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count)"
-          Start-Limited "$env:windir\explorer.exe"
+          runas /trustlevel:0x20000 "$env:windir\explorer.exe" | Out-Null
           Start-Sleep 12
           Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object { "explorer now $($_.Id) session $($_.SessionId) $([Rights]::Of($_.Id))" }
           $hwnd = 0
           $desktop = (New-Object -ComObject Shell.Application).Windows().FindWindowSW(0, $null, 8, [ref]$hwnd, 1)
           "desktop: $([bool]$desktop)"
           if ($desktop) { $desktop.Document.Application.ShellExecute("$env:windir\System32\notepad.exe"); Start-Sleep 3
+            & "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command '$s = New-Object IO.Pipes.NamedPipeServerStream("probe"); "pipe " + (($s.GetAccessControl().Access | ForEach-Object { "$($_.IdentityReference)=$($_.PipeAccessRights)" }) -join "; ")'
             Get-Process notepad -ErrorAction SilentlyContinue | ForEach-Object { "notepad through the shell $($_.Id) $([Rights]::Of($_.Id))" } }
           exit 0
