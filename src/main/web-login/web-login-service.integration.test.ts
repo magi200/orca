@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { toRuntimeExecutionHostId } from '../../shared/execution-host/execution-host'
 import { removeTreeSync } from '../../shared/file-write/windows-transient-lock-removal'
 import type { PairingOffer } from '../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { pairedRuntimeConnectionFromOffer } from '../../shared/remote-runtime/pairing/paired-runtime-connection'
@@ -18,7 +19,9 @@ import {
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { STATUS_METHODS } from '../runtime/rpc/methods/host-management/status'
 import { PAIRING_METHODS } from '../runtime/rpc/methods/pairing/pairing'
+import type { DeviceEntry } from '../runtime/rpc/server/pairing/device-entry'
 import { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
+import { WEB_LOGIN_COMPUTER_SOCKET_PREFIX } from '../../shared/web-login/web-login-contract'
 import type { WebLoginComputers } from './web-login-computers'
 import type * as WebLoginPassword from './web-login-password'
 import { WebLoginService } from './web-login-service'
@@ -311,6 +314,111 @@ it('relays a web browser only to ticked PCs, and a paired phone to any', async (
   await site.settings.configure({ offeredComputers: [] })
   expect(await ask('unticked-again')).toMatchObject(refused)
   await vi.waitFor(() => expect(relayed()).toBe(1))
+})
+
+it('opens nothing on the RPC server to a visitor who has not signed in', async () => {
+  const site = await startSite()
+  const sockets = site.server['parts'].sockets.current!
+  const upgrade = {
+    connection: 'Upgrade',
+    upgrade: 'websocket',
+    'sec-websocket-version': '13',
+    'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==',
+    origin: SITE
+  }
+  for (const path of [
+    '/',
+    '/ws',
+    '/rpc',
+    '/mobile-web',
+    `${WEB_LOGIN_COMPUTER_SOCKET_PREFIX}${SECOND_PC}`
+  ]) {
+    expect((await site.send('GET', path, upgrade)).status, path).toBe(401)
+  }
+  // The desktop's own web client and pairing page belong to the RPC server's listener alone.
+  for (const path of ['/index.html', '/web-index.html', '/pair', '/rpc', '/health']) {
+    expect((await site.send('GET', path)).status, path).toBe(404)
+  }
+  expect(sockets.connectionCount).toBe(0)
+  await site.connect(await site.enter())
+  expect(sockets.connectionCount).toBe(1)
+})
+
+it('cuts a browser off when its device is removed in Settings > Mobile', async () => {
+  const site = await startSite()
+  const browser = await site.enter()
+  const phone = await site.connect(browser)
+  const [device] = site.server.getDeviceRegistry()!.listDevices()
+  expect(await site.server.revokeMobileDevice(device!.deviceId)).toMatchObject({ revoked: true })
+  await phone.closed
+  expect((await site.upgrade({ cookie: browser.cookie })).status).toBe(401)
+})
+
+it('announces a browser’s first sign-in as one from the internet', async () => {
+  const site = await startSite()
+  const told: unknown[] = []
+  site.server.setOnDesktopPairingNotification((notification) => told.push(notification))
+  await site.connect(await site.enter())
+  expect(told).toMatchObject([{ kind: 'device-paired', source: 'public' }])
+})
+
+it('refuses an unticked PC however a call reaches it, and an update a phone may not start', async () => {
+  const site = await startSite()
+  const second = toRuntimeExecutionHostId(SECOND_PC)
+  vi.spyOn(site.runtime, 'getClientDefaultScopeHost').mockReturnValue(second)
+  const browser = await site.enter()
+  const call = async (request: Record<string, unknown>) => {
+    const socket = await site.connect(browser)
+    socket.packet({ id: 'call', deviceToken: browser.deviceToken, ...request })
+    return socket.next()
+  }
+  const refused = { ok: false, error: { code: 'forbidden' } }
+  for (const request of [
+    { method: 'status.get', executionHost: second },
+    { method: 'status.get', params: { executionHost: second } },
+    { method: 'rpc.callInParts', params: { method: 'status.get' }, executionHost: second },
+    { method: 'managedServer.status', params: { selector: SECOND_PC } },
+    // Names no PC, so it would follow this computer's default one.
+    { method: 'linear.connect', params: { apiKey: 'x' } }
+  ]) {
+    expect(await call(request), JSON.stringify(request)).toMatchObject(refused)
+  }
+
+  const dispatched = vi.spyOn(site.server['parts'].dispatcher, 'dispatchStreamingObjects')
+  await call({ method: 'updater.check', params: { targetTag: 'v1.0.0' } })
+  expect(dispatched.mock.calls[0]?.[0]).toMatchObject({ method: 'updater.check', params: {} })
+  dispatched.mockClear()
+  const phone = await connectPhone(site.server, 'Phone', cleanups)
+  phone.send('phone', 'updater.install', {})
+  expect(await phone.next('phone')).toMatchObject({
+    ok: false,
+    error: { code: 'remote_update_manual_required' }
+  })
+  expect(dispatched).not.toHaveBeenCalled()
+})
+
+it('lists only ticked PCs to a browser, and every PC to a paired phone', async () => {
+  const site = await startSite()
+  const { serverRelay, pairedDeviceContexts } = site.server['parts']
+  const hostId = toRuntimeExecutionHostId(SECOND_PC)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the list is read.
+  const catalog = { list: async () => ({ hosts: [{ hostId }] }) } as unknown as NonNullable<
+    typeof serverRelay.hostCatalog
+  >
+  vi.spyOn(serverRelay, 'hostCatalog', 'get').mockReturnValue(catalog)
+  await site.enter()
+  const registry = site.server.getDeviceRegistry()!
+  const [browser] = registry.listDevices()
+  const phone = registry.addDevice('Phone', 'mobile')
+  const seenBy = async (device: DeviceEntry) => {
+    const context = pairedDeviceContexts.contextFor(device, undefined, undefined)
+    const { hosts } = await context.mobileRelayHosts!.list()
+    return { manualUpdateOnly: context.manualUpdateOnly, hosts: hosts.map((host) => host.hostId) }
+  }
+  expect(await seenBy(browser!)).toEqual({ manualUpdateOnly: false, hosts: [] })
+  expect(await seenBy(phone)).toEqual({ manualUpdateOnly: true, hosts: [hostId] })
+  await site.settings.configure({ offeredComputers: [SECOND_PC] })
+  expect((await seenBy(browser!)).hosts).toEqual([hostId])
 })
 
 it('takes back a device made on a PC that was unticked meanwhile, and names a PC it can no longer tell', async () => {

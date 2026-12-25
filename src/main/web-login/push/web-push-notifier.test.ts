@@ -7,7 +7,10 @@ import { makeTestBot } from '../../../shared/bots/bot.test-fixture'
 import { chatPaneKey } from '../../../shared/agent-session/view/chat-pane-address'
 import { getDefaultNotificationSettings } from '../../../shared/notifications/notification-settings-defaults'
 import type { WebPushMessage } from '../../../shared/web-login/web-login-contract'
-import { notifyBotItemQuestion, withdrawBotItemQuestion } from '../../bots/items/bot-item-question-notice'
+import {
+  notifyBotItemQuestion,
+  withdrawBotItemQuestion
+} from '../../bots/items/bot-item-question-notice'
 import { createStructuredAttentionMobileDelivery } from '../../runtime/agent-session/lifecycle/structured-agent-session-mobile-attention'
 import { notificationPlaceName } from '../../runtime/push/notifications/notification-place'
 import { RuntimeMobileNotificationController } from '../../runtime/push/notifications/runtime-mobile-notification-controller'
