@@ -4,25 +4,26 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { removeTreeSync } from '../../../shared/file-write/windows-transient-lock-removal'
 import { CliInstaller } from '../cli-installer'
+import { isPathInsideOrEqual } from './cli-install-path-format'
 
 describe('Windows CLI PATH registration with quoted entries', () => {
   it('recognizes, avoids duplicating, and removes quoted user PATH entries', async () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-cli-path-'))
     try {
       const localAppData = join(root, 'John Smith', 'Local')
-      const resourcesPath = join(localAppData, 'Programs', 'orcavip', 'resources')
+      const resourcesPath = join(localAppData, 'Programs', 'orca', 'resources')
       const binDir = join(resourcesPath, 'bin')
       mkdirSync(binDir, { recursive: true })
-      writeFileSync(join(binDir, 'orcavip.exe'), 'stub')
+      writeFileSync(join(binDir, 'orca.exe'), 'stub')
 
-      let registryPath = `"%LOCALAPPDATA%\\Programs\\orcavip\\resources\\bin\\";C:\\Tools`
+      let registryPath = `"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin\\";C:\\Tools`
       const written: [string, boolean][] = []
       const installer = new CliInstaller({
         platform: 'win32',
         isPackaged: true,
         resourcesPath,
         userDataPath: join(root, 'userData'),
-        execPath: join(root, 'OrcaVIP.exe'),
+        execPath: join(root, 'Orca.exe'),
         appPath: root,
         homePath: root,
         localAppDataPath: localAppData,
@@ -50,5 +51,15 @@ describe('Windows CLI PATH registration with quoted entries', () => {
     } finally {
       removeTreeSync(root)
     }
+  })
+})
+
+describe('isPathInsideOrEqual', () => {
+  it('accepts child names starting with .. while rejecting parent traversal', () => {
+    const root = join(tmpdir(), 'orca-cli-root')
+    expect(isPathInsideOrEqual(root, join(root, '..env'))).toBe(true)
+    expect(isPathInsideOrEqual(root, join(root, '..local', 'settings.json'))).toBe(true)
+    expect(isPathInsideOrEqual(root, join(root, '..'))).toBe(false)
+    expect(isPathInsideOrEqual(root, join(root, '..', 'escape.env'))).toBe(false)
   })
 })

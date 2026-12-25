@@ -1,6 +1,11 @@
 import { realpathSync } from 'node:fs'
+import { parse as parseToml } from 'smol-toml'
+import { isPlainRecord } from '../../../../shared/validation/plain-record'
 import type { CodexProjectTrustLevel } from './config-toml-trust'
-import { normalizeCodexTrustProjectPath } from '../identity/codex-trust-identity'
+import {
+  normalizeCodexTrustProjectPath,
+  normalizeCodexTrustProjectRevocationPath
+} from '../identity/codex-trust-identity'
 import {
   createTomlLineScanState,
   isTomlStructuralLine,
@@ -53,6 +58,31 @@ export function hasProjectTrustEntry(content: string, projectPath: string): bool
   return findProjectHeaderLineEnd(content, projectPath) !== null
 }
 
+/** Whether the config marks the path untrusted in any TOML spelling, or cannot be parsed to rule it out. */
+export function refusesProjectTrust(content: string, projectPath: string): boolean {
+  // Without the word or an escape that could spell it, there is no refusal to parse for.
+  if (!/untrusted|\\/.test(content)) {
+    return false
+  }
+  const lookupPath = normalizeCodexTrustProjectRevocationPath(projectPath)
+  try {
+    const { projects } = parseToml(repairOrcaDuplicateTrustTables(content), {
+      integersAsBigInt: 'asNeeded'
+    })
+    return (
+      isPlainRecord(projects) &&
+      Object.entries(projects).some(
+        ([path, project]) =>
+          isPlainRecord(project) &&
+          project.trust_level === 'untrusted' &&
+          normalizeCodexTrustProjectRevocationPath(path) === lookupPath
+      )
+    )
+  } catch {
+    return true
+  }
+}
+
 /**
  * Removes every `[projects."<path>"]` table for the path, leaving all other
  * bytes untouched: only whole tables go, never a sibling key or table.
@@ -63,7 +93,7 @@ export function removeProjectTrustContent(content: string, projectPath: string):
 
 /**
  * The exact bytes removeProjectTrustContent would delete for the path, or null
- * when no table exists — the ownership check compares this to what OrcaVIP wrote.
+ * when no table exists — the ownership check compares this to what Orca wrote.
  */
 export function findProjectTrustRemovedBytes(content: string, projectPath: string): string | null {
   return spliceProjectTrustTables(content, projectPath).removed

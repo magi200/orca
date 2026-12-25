@@ -8,6 +8,7 @@ import {
   readJournalLegacyFailure,
   type JournalLegacyFailureRecord
 } from './journal-legacy-source'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** A converted chat with no revision to compare whose original moved; compared in the background. */
 export const JOURNAL_LEGACY_COMPARE = 'journal.legacy-compare:'
@@ -23,7 +24,7 @@ export type JournalLegacyFailure = {
   adoption?: true
 }
 
-/** Absorbed with its error: retried only when the older OrcaVIP writes this chat again. */
+/** Absorbed with its error: retried only when the older Orca writes this chat again. */
 export function recordJournalLegacyFailure(
   db: Database.Database,
   failure: JournalLegacyFailure
@@ -51,7 +52,7 @@ export function recordJournalLegacyFailure(
 }
 
 export function failureMessage(error: unknown): string {
-  return (error instanceof Error ? error.message : String(error)).slice(0, 500)
+  return errorMessage(error).slice(0, 500)
 }
 
 export function readMeta(db: Database.Database, key: string): string | undefined {

@@ -3,6 +3,7 @@ import type {
   BrowserIdentityModeStatus,
   BrowserUserAgentMode
 } from '../../../../../shared/browser/identity/browser-user-agent-mode'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { BROWSER_USER_AGENT_SETTINGS_TARGET_ID } from '@/components/settings/navigation/settings-navigation-types'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
@@ -50,7 +51,7 @@ export function BrowserUserAgentSetting(): React.JSX.Element {
       })
       .catch((reason) => {
         if (!disposed) {
-          setError(reason instanceof Error ? reason.message : String(reason))
+          setError(errorMessage(reason))
         }
       })
     return () => {
@@ -72,7 +73,7 @@ export function BrowserUserAgentSetting(): React.JSX.Element {
           setStatus({ identity: result.identity })
         }
       })
-      .catch((reason) => setError(reason instanceof Error ? reason.message : String(reason)))
+      .catch((reason) => setError(errorMessage(reason)))
       .finally(() => setSaving(false))
   }
 
@@ -82,7 +83,7 @@ export function BrowserUserAgentSetting(): React.JSX.Element {
       <span className="text-xs text-muted-foreground">
         {t(
           'settings.browser.userAgent.remoteUnsupported',
-          'Manage browser identity on the remote host with the OrcaVIP CLI.'
+          'Manage browser identity on the remote host with the Orca CLI.'
         )}
       </span>
     )
@@ -93,7 +94,7 @@ export function BrowserUserAgentSetting(): React.JSX.Element {
       </span>
     )
   } else if (status.identity.configuredMode === null) {
-    // Name the CLI escape: UI reset could overwrite newer OrcaVIP data, but refusal still needs an actionable recovery route.
+    // Name the CLI escape: UI reset could overwrite newer Orca data, but refusal still needs an actionable recovery route.
     control = (
       <div className="space-y-1 text-right">
         <div className="text-xs text-destructive">
@@ -125,7 +126,7 @@ export function BrowserUserAgentSetting(): React.JSX.Element {
               label: t('settings.browser.userAgent.optionClean', 'Cleaned'),
               tooltip: t(
                 'settings.browser.userAgent.optionCleanTooltip',
-                'Removes OrcaVIP and Electron tokens to match imported Chrome sessions.'
+                'Removes Orca and Electron tokens to match imported Chrome sessions.'
               )
             },
             {

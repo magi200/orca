@@ -22,7 +22,7 @@ import {
 } from './cloud-lifecycle'
 
 /**
- * The desktop's or Electron `orca serve`'s connector, as this process's own OrcaVIP account.
+ * The desktop's or Electron `orca serve`'s connector, as this process's own Orca account.
  * Created before the window exists, so its sign-in and sign-out hooks always find it.
  */
 export function installMainProcessConnectorCloud(serve: boolean): void {
@@ -54,7 +54,7 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
   installGoogleSetupHostWatch(runtime, {
     setStandingDownloadClaim: (resolver) =>
       whenBrowserHubLoaded(({ browserManager }) =>
-        browserManager.setStandingDownloadClaim(resolver)
+        browserManager.downloadClaims.setStandingClaim(resolver)
       ),
     getWorktreeIdForTab: (id) => getLoadedBrowserHub()?.browserManager.getWorktreeIdForTab(id),
     isRemoteHostedPage: (id) =>

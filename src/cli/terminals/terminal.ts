@@ -42,7 +42,6 @@ import {
   isSupportedWindowsShellOverride,
   listSupportedWindowsShellOverrides
 } from '../../shared/shell/launch/windows-terminal-shell'
-import '../../shared/remote-runtime/protocol/protocol-version'
 import {
   TERMINAL_CREATE_SHELL_SELECTION_RUNTIME_CAPABILITY,
   TERMINAL_SPLIT_RETRY_RUNTIME_CAPABILITY
@@ -120,7 +119,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
     if (screen && result.result.terminal.source === undefined) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP host does not support --screen reads, so it answered with accumulated output instead of the rendered screen. Update OrcaVIP on the host, or drop --screen to read accumulated output deliberately.'
+        'This Orca host does not support --screen reads, so it answered with accumulated output instead of the rendered screen. Update Orca on the host, or drop --screen to read accumulated output deliberately.'
       )
     }
     const invocation = {
@@ -193,7 +192,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
       if (!status.result.runtime.reachable) {
         throw new RuntimeClientError(
           'runtime_unavailable',
-          'OrcaVIP could not verify --shell support on the execution host, so no terminal was created. Wait for the execution host to become reachable and retry.'
+          'Orca could not verify --shell support on the execution host, so no terminal was created. Wait for the execution host to become reachable and retry.'
         )
       }
       if (
@@ -203,7 +202,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
       ) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This OrcaVIP host does not support --shell, and would silently create a terminal running its default shell instead. No terminal was created; update OrcaVIP on the execution host.'
+          'This Orca host does not support --shell, and would silently create a terminal running its default shell instead. No terminal was created; update Orca on the execution host.'
         )
       }
     }
@@ -260,7 +259,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
       if (!status.result.runtime.reachable) {
         throw new RuntimeClientError(
           'runtime_unavailable',
-          'OrcaVIP could not verify --retry-split support on the execution host, so nothing was split. Wait for the execution host to become reachable and retry.'
+          'Orca could not verify --retry-split support on the execution host, so nothing was split. Wait for the execution host to become reachable and retry.'
         )
       }
       if (
@@ -270,7 +269,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
         const serverFlag = followUpServerFlag(flags)
         throw new RuntimeClientError(
           'incompatible_runtime',
-          `This OrcaVIP host does not support --retry-split and would split again. Nothing was split; check \`orca terminal list --json${serverFlag ? ` ${serverFlag}` : ''}\` for the pane instead.`
+          `This Orca host does not support --retry-split and would split again. Nothing was split; check \`orca terminal list --json${serverFlag ? ` ${serverFlag}` : ''}\` for the pane instead.`
         )
       }
     }

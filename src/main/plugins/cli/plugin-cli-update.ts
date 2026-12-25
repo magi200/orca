@@ -14,6 +14,7 @@ import {
   PLUGIN_COMMIT_PATTERN,
   type PluginLockEntry
 } from '../../../shared/plugins/installation/plugin-install-lockfile'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { catalogUpdateCandidate } from './plugin-cli-catalog-candidates'
 import {
   gitInstallCandidate,
@@ -50,7 +51,7 @@ async function updateCandidate(
   const { source } = entry
   switch (source.kind) {
     case 'bundled':
-      return { status: 'pinned', reason: 'It is bundled with OrcaVIP and updates with OrcaVIP.' }
+      return { status: 'pinned', reason: 'It is bundled with Orca and updates with Orca.' }
     case 'marketplace':
       return catalogUpdateCandidate(host, deps.catalogs, entry, settleDroppedCatalog)
     case 'local-path':
@@ -102,7 +103,7 @@ export async function updatePluginFromCli(
   if (!entry) {
     throw new PluginCliError(
       PLUGIN_NOT_FOUND_CODE,
-      `${pluginKey} is not installed on this OrcaVIP host.`,
+      `${pluginKey} is not installed on this Orca host.`,
       {
         pluginKey,
         nextSteps: [
@@ -185,7 +186,7 @@ export async function updateAllPluginsFromCli(
             error instanceof PluginCliError || error instanceof PluginApprovalRequiredError
               ? error.code
               : 'plugin_install_failed',
-          message: error instanceof Error ? error.message : String(error)
+          message: errorMessage(error)
         })
       }
     }

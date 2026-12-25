@@ -3,8 +3,8 @@
 import { SHARE_BY_BOT, SHARE_SCOPED } from '../../../../shared/bots/bot-share-rpc-methods'
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
 import { readGoogleStatus } from './google-status-read'
-import { GOOGLE_OWNER_ONLY, readGoogleRefusal } from '../../../bots/bot-google-access'
-import { botOfToken } from '../../../bots/bot-of-caller'
+import { GOOGLE_OWNER_ONLY, readGoogleRefusal } from '../../../bots/connectors/bot-google-access'
+import { botOfToken } from '../../../bots/access/bot-of-caller'
 import type { GoogleConnect } from '../../../google/google-connect'
 import { googleSetupRuns } from '../../../google/google-setup-runs'
 import { resolveGoogleConnect } from '../../../google/google-connect-slot'
@@ -35,7 +35,7 @@ import { googleCallerAccount } from '../google-caller-api'
 import { botGoogleAccess } from '../../../../shared/google/google-bot-accounts'
 import { tellBotCardAnswer } from './bots-offer-answer'
 
-const GOOGLE_UNAVAILABLE = 'Google is not available on this computer. Update OrcaVIP on it.'
+const GOOGLE_UNAVAILABLE = 'Google is not available on this computer. Update Orca on it.'
 
 async function google(): Promise<GoogleConnect> {
   const installed = await resolveGoogleConnect()
@@ -278,7 +278,7 @@ export const GOOGLE_METHODS = [
     params: GoogleBotConnectedParams,
     handler: async ({ botToken, botId, account, sessionId }, ctx) => {
       refuseFromBot(botToken, ctx)
-      // The card runs in the owner's OrcaVIP; an agent's CLI never answers for it.
+      // The card runs in the owner's Orca; an agent's CLI never answers for it.
       if (isAgentRpcCaller(ctx.caller)) {
         throw new InvalidArgumentError(GOOGLE_OWNER_ONLY)
       }

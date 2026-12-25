@@ -1,4 +1,4 @@
-// Saving the setup's app key, and importing it by hand when OrcaVIP didn't pick it up.
+// Saving the setup's app key, and importing it by hand when Orca didn't pick it up.
 import type { GoogleSetupRun } from '../../../../../../shared/google/google-setup-run'
 import type React from 'react'
 import {
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { botTarget, type BotRef } from '@/lib/bot-hosts'
 import type { GoogleSetupKeyCandidate } from '../../../../../../shared/rpc-contract/google-setup-params'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { importGoogleApp, refreshGoogle } from '../google-connect-client'
 import { googleKeyRefusalHeadline } from '../google-copy'
 import { useGoogleClientFile } from '../use-google-client-file'
@@ -21,16 +22,14 @@ export async function saveGoogleSetupKey(
   run: GoogleSetupRun
 ): Promise<void> {
   await importGoogleApp(botTarget(bot), text, run).catch((error: unknown) => {
-    throw new Error(
-      googleKeyRefusalHeadline(error instanceof Error ? error.message : String(error))
-    )
+    throw new Error(googleKeyRefusalHeadline(errorMessage(error)))
   })
   await answerGoogleSetup(bot, 'step', ['done', 'client'], run.id)
 }
 
 const NO_CANDIDATES: readonly GoogleSetupKeyCandidate[] = []
 
-/** For a key OrcaVIP didn't pick up (saved elsewhere, or the download went missed): import it by hand. */
+/** For a key Orca didn't pick up (saved elsewhere, or the download went missed): import it by hand. */
 export function GoogleSetupKeyImport({
   bot,
   run
@@ -63,7 +62,7 @@ export function GoogleSetupKeyImport({
   })
   return (
     <div className="mt-2 text-xs text-muted-foreground">
-      {t('bots.googleSetup.keyMissed', 'Downloaded the key and OrcaVIP didn’t pick it up?')}{' '}
+      {t('bots.googleSetup.keyMissed', 'Downloaded the key and Orca didn’t pick it up?')}{' '}
       <Button
         variant="link"
         size="inlineText"
@@ -82,9 +81,7 @@ export function GoogleSetupKeyImport({
               size="inlineText"
               disabled={file.busy}
               onClick={() =>
-                void fromHost(candidate).catch((error: unknown) =>
-                  toast.error(error instanceof Error ? error.message : String(error))
-                )
+                void fromHost(candidate).catch((error: unknown) => toast.error(errorMessage(error)))
               }
             >
               {candidate.name}

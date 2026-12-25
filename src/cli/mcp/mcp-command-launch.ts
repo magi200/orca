@@ -1,5 +1,5 @@
 // Prepares a command MCP server's executable path and environment for `orca mcp connect` and
-// `orca mcp exec`: strips OrcaVIP/Electron launcher vars, restores moved Node options, overlays
+// `orca mcp exec`: strips Orca/Electron launcher vars, restores moved Node options, overlays
 // server env case-insensitively on Windows, resolves shims, and pairs sibling Node on PATH.
 import { statSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -13,6 +13,7 @@ import {
 } from '../../shared/shell/command-resolution/node-cli-command-resolution'
 import { ORCA_STRUCTURED_SESSION_ENV } from '../../shared/agent-launch/environment/structured-session-marker'
 import { overlayEnvironmentVariables } from '../../shared/shell/launch/environment-overlay'
+import { errorMessage } from '../../shared/errors/error-message'
 
 export type McpCommandLaunchInput = {
   command: string
@@ -20,10 +21,10 @@ export type McpCommandLaunchInput = {
   env: Record<string, string>
 }
 
-// What OrcaVIP's launchers set or move aside to run this CLI under Electron; the server gets the
+// What Orca's launchers set or move aside to run this CLI under Electron; the server gets the
 // environment the agent started it with instead.
 const LAUNCHER_ENV = new Set([
-  'ORCAVIP_USER_DATA_PATH',
+  'ORCA_USER_DATA_PATH',
   'ELECTRON_RUN_AS_NODE',
   'BUN_BE_BUN',
   'ORCA_APP_EXECUTABLE',
@@ -91,7 +92,7 @@ export function prepareMcpCommandLaunch(
     platform?: NodeJS.Platform
     baseEnv?: NodeJS.ProcessEnv
     homeDir?: string
-    /** Keep the sealed session's `ORCAVIP_USER_DATA_PATH` when running inside a structured session. */
+    /** Keep the sealed session's `ORCA_USER_DATA_PATH` when running inside a structured session. */
     preserveUserDataPath?: boolean
   } = {}
 ): { program: string; args: string[]; env: NodeJS.ProcessEnv } {
@@ -105,7 +106,7 @@ export function prepareMcpCommandLaunch(
   for (const [key, value] of Object.entries(baseEnv)) {
     const normalized = platform === 'win32' ? key.toLowerCase() : key
     const isUserDataPath =
-      platform === 'win32' ? normalized === 'orca_user_data_path' : key === 'ORCAVIP_USER_DATA_PATH'
+      platform === 'win32' ? normalized === 'orca_user_data_path' : key === 'ORCA_USER_DATA_PATH'
     const isLauncher =
       platform === 'win32'
         ? LAUNCHER_ENV_LOWER.has(normalized) ||
@@ -170,7 +171,7 @@ export async function runMcpCommandBridge(
       preserveUserDataPath: options.preserveUserDataPath
     })
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = errorMessage(error)
     process.stderr.write(`orca mcp connect: couldn't start ${connection.command}: ${message}\n`)
     return 1
   }

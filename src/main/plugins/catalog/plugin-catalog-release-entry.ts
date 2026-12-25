@@ -45,7 +45,7 @@ export type PluginCatalogReleaseReport = {
   /** Git failed for a reason other than a missing repository or commit, so the CLI asks the
    *  author to fix Git rather than commit. */
   gitError?: string
-  /** The `origin` owner OrcaVIP lists the plugin under differs from the declared publisher. */
+  /** The `origin` owner Orca lists the plugin under differs from the declared publisher. */
   ownerWarning?: string
 }
 
@@ -109,7 +109,7 @@ async function committedReleaseEntry(
         git: runGitBytes
       })
     } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error)
+      const detail = errorMessage(error)
       return { note: `no catalog release entry: HEAD has no installable plugin here (${detail})` }
     }
     // Why: the tree is a deleted temp copy, so its paths only confuse the author.
@@ -118,12 +118,12 @@ async function committedReleaseEntry(
     let rawManifest: unknown
     let encodingErrors: string[]
     try {
-      // Why strict: catalog CI and older OrcaVIP reject a BOM the tolerant runtime reader strips.
+      // Why strict: catalog CI and older Orca reject a BOM the tolerant runtime reader strips.
       ;({ raw: rawManifest, errors: encodingErrors } = parsePluginFileText(
         await readPluginManifestFileText(tree)
       ))
     } catch (error) {
-      const detail = withoutTree(error instanceof Error ? error.message : String(error))
+      const detail = withoutTree(errorMessage(error))
       return {
         note: `no catalog release entry: HEAD has no valid ${PLUGIN_MANIFEST_FILENAME} (${detail})`
       }
@@ -186,7 +186,7 @@ async function committedReleaseEntry(
   }
 }
 
-// Why a warning: OrcaVIP derives the publisher from the owner; older OrcaVIP refuses a declared one that differs.
+// Why a warning: Orca derives the publisher from the owner; older Orca refuses a declared one that differs.
 async function publisherOwnerWarning(pluginDir: string): Promise<string | undefined> {
   const remote = await gitText(pluginDir, ['remote', 'get-url', 'origin']).catch(() => '')
   const owner = parseGitRepositoryIdentity(remote)?.owner?.toLowerCase()
@@ -198,7 +198,7 @@ async function publisherOwnerWarning(pluginDir: string): Promise<string | undefi
       ? manifest.publisher
       : undefined
   return owner && typeof publisher === 'string' && owner !== publisher.toLowerCase()
-    ? `OrcaVIP lists this plugin under the repository owner "${owner}", and older OrcaVIP refuses it because publisher is "${publisher}"; remove publisher or set it to "${owner}"`
+    ? `Orca lists this plugin under the repository owner "${owner}", and older Orca refuses it because publisher is "${publisher}"; remove publisher or set it to "${owner}"`
     : undefined
 }
 

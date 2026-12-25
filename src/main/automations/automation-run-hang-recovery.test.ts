@@ -11,7 +11,7 @@ import { createBotAutomationDispatcher, type BotAutomationSessions } from './bot
 import type { AutomationLaunch } from './launch/automation-launch'
 import type { AutomationBotTarget } from '../../shared/automations/automation-definition'
 import type { BotRunSend, BotTurnEnd } from '../bots/bot-run-turn-watch'
-import { botRunNotLaunchedAlerts } from '../bots/bot-could-not-finish'
+import { botRunNotLaunchedAlerts } from '../bots/automations/bot-could-not-finish'
 import { makeTestBot } from '../bots/bot.test-fixture'
 import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-workspace-types'
 import { STRUCTURED_AGENT_SESSION_START_WAIT_MS } from '../native-chat/agent-session-wire/delivery/structured-agent-session-send-settlement'
@@ -332,7 +332,7 @@ describe('a run that never launches', () => {
 
   it('reruns the newest unclaimed scheduled run once after a restart within Grace', async () => {
     const { store, automation } = await storeWithAutomation()
-    // OrcaVIP stopped with two occurrences queued behind a stuck launch.
+    // Orca stopped with two occurrences queued behind a stuck launch.
     const older = store.createAutomationRun(
       automation,
       new Date('2026-11-30T09:00:00Z').getTime(),
@@ -443,7 +443,7 @@ describe('a run that never launches', () => {
       vi.setSystemTime(new Date('2026-11-30T09:20:00Z'))
       const { store, automation } = await storeWithAutomation()
       vi.spyOn(store, 'getAutomationScheduleSpreadMs').mockReturnValue(spreadMs)
-      // OrcaVIP stopped after saving the 09:30 row and before moving the schedule past it.
+      // Orca stopped after saving the 09:30 row and before moving the schedule past it.
       const held = store.createAutomationRun(
         automation,
         new Date('2026-11-30T09:30:00Z').getTime(),

@@ -1,3 +1,4 @@
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { JIRA_IMAGE_CAPABILITY } from '../../../../shared/jira/jira-attachment-image'
 import { migrateLegacyJiraImages } from './runtime-jira-image-cache'
 import type {
@@ -23,8 +24,8 @@ export type JiraCommentResult = { ok: true; id: string } | { ok: false; error: s
 
 async function readRemoteJiraPayload<TResult>(
   target: { kind: 'environment'; environmentId: string },
-  streamMethod: string,
-  fallbackMethod: string,
+  streamMethod: RpcMethodName,
+  fallbackMethod: RpcMethodName,
   args: unknown
 ): Promise<TResult> {
   try {
@@ -84,7 +85,7 @@ export async function jiraUpdateIssueForTarget(
       JIRA_TRANSITION_FIELDS_RUNTIME_CAPABILITY,
       translate(
         'auto.runtime.jira.transitionFieldsNeedsUpdate',
-        'Update the remote OrcaVIP server to submit required transition fields, or complete the transition in Jira.'
+        'Update the remote Orca server to submit required transition fields, or complete the transition in Jira.'
       )
     )
   }

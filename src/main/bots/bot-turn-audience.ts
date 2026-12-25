@@ -1,4 +1,4 @@
-// Whom a bot chat's turns are for, from OrcaVIP's acting-for record: the one place that decides what of
+// Whom a bot chat's turns are for, from Orca's acting-for record: the one place that decides what of
 // the owner's a turn hears, and who it is told is asking.
 import { isOrcaSessionId } from '../../shared/agent-session/identity/orca-session-address'
 import type { BotAgent } from '../../shared/bot-types'
@@ -8,20 +8,20 @@ import { canonicalOrcaSessionId } from '../runtime/orchestration/addressing/sess
 import {
   readBotConversationActsFor,
   type BotConversationActsForSources
-} from './bot-conversation-acts-for'
+} from './access/bot-conversation-acts-for'
 import type { BotLookAroundStore } from './bot-look-around-store'
 
 export type BotTurnTeammate = { accountId: string; name: string }
 
 export type BotTurnAudience =
   | { kind: 'owner' }
-  /** People the owner shared the bot with, by OrcaVIP account, however they asked (in OrcaVIP, or from
+  /** People the owner shared the bot with, by Orca account, however they asked (in Orca, or from
    *  a Slack login linked to that account); one each, in account order. */
   | { kind: 'teammates'; people: readonly BotTurnTeammate[] }
-  /** Someone on the bot's Who can ask without a linked OrcaVIP account, whichever connector they asked
+  /** Someone on the bot's Who can ask without a linked Orca account, whichever connector they asked
    *  through (Slack, GitHub, Discord, Telegram, Feishu/Lark), alone or beside the owner. */
   | { kind: 'guests' }
-  /** No teammate or guest and not only the owner (someone OrcaVIP can't name, another app, a
+  /** No teammate or guest and not only the owner (someone Orca can't name, another app, a
    *  look-around run), or not recorded yet. */
   | { kind: 'other' }
 
@@ -47,8 +47,8 @@ export function botTurnScope(audience: BotTurnAudience): BotTurnScope {
 function teammatesLine(people: readonly BotTurnTeammate[], agent: BotAgent | undefined): string {
   const who = quotedNames(people, agent)
   return people.length === 1
-    ? `[OrcaVIP: this chat is ${who}'s, a teammate your owner shared you with. Messages here are from ${who}, not your owner.]`
-    : `[OrcaVIP: this chat is for ${who}, teammates your owner shared you with. Messages here are from them, not your owner.]`
+    ? `[Orca: this chat is ${who}'s, a teammate your owner shared you with. Messages here are from ${who}, not your owner.]`
+    : `[Orca: this chat is for ${who}, teammates your owner shared you with. Messages here are from them, not your owner.]`
 }
 
 /** The line naming who asks this turn's message: its typist when that isn't whom the chat is for
@@ -61,7 +61,7 @@ export function botTurnAskerLine(
   const chatLine = audience.kind === 'teammates' ? teammatesLine(audience.people, agent) : null
   if (typist === 'owner') {
     return audience.kind === 'teammates'
-      ? `[OrcaVIP: this message is from your owner, in ${quotedNames(audience.people, agent)}'s chat.]`
+      ? `[Orca: this message is from your owner, in ${quotedNames(audience.people, agent)}'s chat.]`
       : chatLine
   }
   const teammate = typist ? teammateOf(typist) : null
@@ -70,7 +70,7 @@ export function botTurnAskerLine(
     audience.people.length === 1 &&
     audience.people[0]!.accountId === teammate?.accountId
   return teammate && !chatIsTheirs
-    ? `[OrcaVIP: this message is from ${quotedNames([teammate], agent)}, a teammate your owner shared you with, not your owner.]`
+    ? `[Orca: this message is from ${quotedNames([teammate], agent)}, a teammate your owner shared you with, not your owner.]`
     : chatLine
 }
 
@@ -78,7 +78,7 @@ function quotedNames(people: readonly BotTurnTeammate[], agent: BotAgent | undef
   return people.map(({ name }) => quotedFor(agent, inlineUntrusted(name, NAME_CHARS))).join(', ')
 }
 
-/** The teammate an asker is, by OrcaVIP account: in OrcaVIP, or through a Slack login linked to it (as
+/** The teammate an asker is, by Orca account: in Orca, or through a Slack login linked to it (as
  *  `shareOwnsChat` reads them); null for the owner or anyone else. */
 function teammateOf(asker: BotRequestAsker): BotTurnTeammate | null {
   if (asker.kind !== 'person' || asker.role === 'owner') {
@@ -89,7 +89,7 @@ function teammateOf(asker: BotRequestAsker): BotTurnTeammate | null {
   return accountId ? { accountId, name: asker.name ?? accountId } : null
 }
 
-/** From a chat's acting-for record, the same for every channel; undefined when OrcaVIP hasn't
+/** From a chat's acting-for record, the same for every channel; undefined when Orca hasn't
  *  recorded one. A chat naming any teammate is theirs, never the owner's. */
 export function botTurnAudienceOf(
   actsFor: readonly BotRequestAsker[] | undefined

@@ -4,13 +4,16 @@ import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { windowsPowerShellPath } from '@orca/process-host/windows-system-binary'
 import { writeShellWrapperFiles } from '../../pty/shell-startup/shell-wrapper-file-writer'
-import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
+import {
+  getBundledLauncherPath,
+  LINUX_CLI_COMMAND_NAME
+} from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 import { buildColocatedWslLauncher, buildWslBridgeScript } from './wsl-cli-scripts'
 
 /** Packaged builds share `orca-ide` with guest registration; dev builds get their own name. */
 export function getWslCliCommandName(isPackaged: boolean): string {
-  return isPackaged ? 'orcavip' : DEV_COMMAND_NAME
+  return isPackaged ? LINUX_CLI_COMMAND_NAME : DEV_COMMAND_NAME
 }
 
 let warnedMissingRuntime = false
@@ -30,7 +33,7 @@ export function getManagedWslCliDir(opts: {
   if (!launcherPath || !existsSync(cliEntryPath ?? launcherPath)) {
     if (!warnedMissingRuntime) {
       warnedMissingRuntime = true
-      console.warn('[WSL CLI] OrcaVIP CLI runtime is missing; WSL terminals will not provide it.')
+      console.warn('[WSL CLI] Orca CLI runtime is missing; WSL terminals will not provide it.')
     }
     return null
   }
@@ -44,6 +47,6 @@ export function getManagedWslCliDir(opts: {
   ] as const
   const ready =
     files.every(([path]) => existsSync(path)) ||
-    writeShellWrapperFiles(files, '[WSL CLI]', 'WSL terminals will start without the OrcaVIP CLI')
+    writeShellWrapperFiles(files, '[WSL CLI]', 'WSL terminals will start without the Orca CLI')
   return ready ? directory : null
 }

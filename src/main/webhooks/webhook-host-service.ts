@@ -22,6 +22,7 @@ import type {
 import type { EventStartGate } from '../automations/automation-trigger-runs'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import { checkWebhookCalls, webhookCallText } from './webhook-call-inspection'
+import { WebhookCallEnds, type WebhookEndReporter } from './webhook-call-ends'
 import { WebhookRecoverySweep } from './webhook-recovery-sweep'
 import { WebhookCallRuns, type WebhookCallRunsDeps } from './webhook-call-runs'
 import {
@@ -82,6 +83,7 @@ export type WebhookHostServiceDeps = {
 
 export class WebhookHostService {
   private readonly ledger: WebhookHostLedger
+  private readonly ends: WebhookCallEnds
   private readonly routes: WebhookCloudCalls
   private readonly hooks: WebhookHooks
   private readonly runs: WebhookCallRuns
@@ -91,6 +93,7 @@ export class WebhookHostService {
 
   constructor(private readonly deps: WebhookHostServiceDeps) {
     this.ledger = new WebhookHostLedger(deps.userDataPath, deps.account, deps.newerAgentBotIds)
+    this.ends = new WebhookCallEnds(this.ledger)
     this.routes = deps.routes ?? webhookCloudCalls(deps.cloud)
     this.hooks = new WebhookHooks({
       ledger: this.ledger,
@@ -138,19 +141,20 @@ export class WebhookHostService {
     this.sweep.stop()
   }
 
-  /** Signed out of OrcaVIP, so no event or webhook call reaches this host's bots. */
+  /** Signed out of Orca, so no event or webhook call reaches this host's bots. */
   signedOut(): boolean {
     return orcaCloudNeedsSignIn(this.deps.cloud()?.status?.())
   }
 
-  /** Whether this host's OrcaVIP Cloud takes webhooks; until a hello says, assume it does and let the mint decide. */
+  /** Whether this host's Orca Cloud takes webhooks; until a hello says, assume it does and let the mint decide. */
   advertised(): boolean {
     return this.deps.cloud()?.cloudFeatures()?.has(CLOUD_WEBHOOKS_FEATURE) ?? true
   }
 
-  /** A hello was answered: drop hooks deleted while this host was away. */
-  helloAnswered(answer: { webhookTombstones?: string[] }): void {
+  /** A hello was answered: drop hooks deleted while this host was away, and say which calls are over. */
+  helloAnswered(answer: { webhookTombstones?: string[] }, endsTo: WebhookEndReporter): void {
     this.hooks.dropTombstoned(answer.webhookTombstones ?? [])
+    this.ends.reportTo(endsTo)
     if (this.advertised()) {
       void this.hooks.retryNow()
     }
@@ -291,7 +295,7 @@ export class WebhookHostService {
     })
   }
 
-  /** The key, for OrcaVIP's UI alone. */
+  /** The key, for Orca's UI alone. */
   async reveal(hookId: string): Promise<WebhookKey> {
     this.automationOf(hookId)
     const hook = webhookReadValue(await this.routes.get(hookId))

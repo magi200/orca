@@ -24,6 +24,7 @@ import {
 } from './runtime-file-upload-client'
 import { toRuntimeWorktreeSelector } from '../../rpc/targets/runtime-worktree-selector'
 import type { LocalFileAccess } from '../../../../../shared/file-access/local-file-access'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export async function importExternalPathsToRuntime(
   context: RuntimeFileOperationArgs,
@@ -35,7 +36,7 @@ export async function importExternalPathsToRuntime(
     assertCurrent?: (provenRuntimeId?: string) => void
     /** Local imports only; remote destinations stay root-relative. */
     access?: LocalFileAccess
-    /** Remote `.orcavip/drops` uploads: name an extensionless image by its bytes. */
+    /** Remote `.orca/drops` uploads: name an extensionless image by its bytes. */
     nameExtensionlessImages?: boolean
     /** A person dropped these: the first call may wake a host stopped idle. A drop is no user
      *  activation in Chromium, so the recent-gesture default would read it as automatic. */
@@ -187,7 +188,7 @@ export async function importExternalPathsToRuntime(
       results.push({
         sourcePath: source.sourcePath,
         status: 'failed',
-        reason: error instanceof Error ? error.message : String(error)
+        reason: errorMessage(error)
       })
     }
   }

@@ -1,5 +1,5 @@
 // Tells a bot's Home Chat once when one of its side chats has a turn fail (or die with its
-// provider) and OrcaVIP will not rerun it. Derived from the failure event and journal with no stored state.
+// provider) and Orca will not rerun it. Derived from the failure event and journal with no stored state.
 import { createHash } from 'node:crypto'
 import {
   formatOrcaSessionAddress,
@@ -31,9 +31,9 @@ import {
   isSenderOwnRejection,
   type ChatRequestError
 } from '../runtime/orchestration/workers/turn-stops/chat-worker-error-words'
-import { isBotBackgroundRun } from './bot-background-run-records'
+import { isBotBackgroundRun } from './automations/bot-background-run-records'
 import { runtimeBotChats } from './bot-chat-session'
-import { botHomeOfChat } from './bot-conversation-acts-for'
+import { botHomeOfChat } from './access/bot-conversation-acts-for'
 import { botChatTakingMailNow } from '../runtime/rpc/methods/bots-chats'
 
 export type BotSideChatFailureContext = {

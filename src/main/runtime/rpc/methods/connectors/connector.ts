@@ -16,7 +16,7 @@ import type { ExternalConversationSeam } from '../../../../external-conversation
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { defineMethod, InvalidArgumentError } from '../../core'
 import { readBotTurnOrigin } from '../orchestration/messaging/bot-turn-origin'
-import { wakeReplyPlace } from '../../../../bots/bot-wake-reply-place'
+import { wakeReplyPlace } from '../../../../bots/connectors/bot-wake-reply-place'
 import { botTurnFor } from '../../../../bots/bot-turn-for'
 import { sessionCallerOf } from '../../../orchestration/addressing/orchestration-caller-identity'
 import { CONNECTOR_ACT_METHOD } from '../connector-act'
@@ -56,7 +56,7 @@ export function requireSeam(
 }
 
 export const CONNECTOR_METHODS = [
-  // `orca bot reply`: the calling pane names its cloud conversation and turn; OrcaVIP Cloud posts it.
+  // `orca bot reply`: the calling pane names its cloud conversation and turn; Orca Cloud posts it.
   defineMethod({
     name: 'connector.reply',
     permission: 'workspace',
@@ -129,7 +129,7 @@ export const CONNECTOR_METHODS = [
           ? await botTurnFor(context.runtime, params.sessionId, {
               verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId
             })
-          : // A terminal pane's reply names no chat whose turn OrcaVIP can read.
+          : // A terminal pane's reply names no chat whose turn Orca can read.
             'someone_else'
       // Slack shows a whole page as an .html file; a caller that asked resends it with the page attached.
       const features = cloud?.cloudFeatures()

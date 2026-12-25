@@ -1,12 +1,15 @@
 // Where a bot's running turn's work started, read as cheaply as an optional answer allows: the newest
-// turn by index alone and OrcaVIP's request records by id, so a person's thread or a handed-over
+// turn by index alone and Orca's request records by id, so a person's thread or a handed-over
 // request's place. Nothing reads the chat's history, its automation runs or its earlier record; an
 // automation's prompt names no place here (its record can't say which thread its results answer).
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { BotRequestAsker } from '../../../../../../shared/bots/bot-acts-for'
-import { readBotActingTurnWithin, type BotWakingPlace } from '../../../../../bots/bot-request-asker'
-import { requestAskersOf } from '../../../../../bots/bot-request-askers-of'
+import {
+  readBotActingTurnWithin,
+  type BotWakingPlace
+} from '../../../../../bots/access/bot-request-asker'
+import { requestAskersOf } from '../../../../../bots/access/bot-request-askers-of'
 import { requireStructuredHost } from '../../../../../bots/bot-chat-session'
 import {
   isSuppressedSlackAskTurn,
@@ -25,7 +28,7 @@ import {
   loadOrCreateHostInstallationId
 } from '../../../../hosts/platform-probe/host-descriptor'
 import { botRequestActsFor } from './bot-request-record'
-import { workspaceOfConversation } from '../../../../../bots/bot-stamped-askers'
+import { workspaceOfConversation } from '../../../../../bots/access/bot-stamped-askers'
 
 async function readNewestTurn(
   runtime: OrcaRuntimeService,

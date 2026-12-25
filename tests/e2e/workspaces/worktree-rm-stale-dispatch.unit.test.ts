@@ -50,7 +50,7 @@ afterEach(async () => {
 
 async function setupFixture() {
   vi.stubEnv('ORCA_TERMINAL_HANDLE', '')
-  vi.stubEnv('ORCAVIP_PANE_KEY', '')
+  vi.stubEnv('ORCA_PANE_KEY', '')
   vi.stubEnv('ORCA_SESSION_ID', '')
 
   testState.dir = await realpath(await mkdtemp(join(tmpdir(), 'orca-stale-dispatch-rm-')))
@@ -402,7 +402,7 @@ it('guards nested A -> B -> C before deleting any child (CLI and desktop IPC), w
     expect(existsSync(middle.path)).toBe(true)
     expect(existsSync(outer.path)).toBe(true)
 
-    // 2. Owner decision (C): removing A while grandchild C runs under a KEPT B is allowed.
+    // 2. Removing A while grandchild C runs under a KEPT B is allowed.
     const keptA = addWorktree('kept-a')
     const keptB = addWorktree('kept-b')
     const keptC = addWorktree('kept-c')

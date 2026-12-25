@@ -3,7 +3,7 @@ import type { AgentJournalMessageItem } from '../journal/agent-session-journal-t
 import { firstStructuredAgentSessionPrompt } from './structured-agent-session-first-prompt'
 
 it('spends the naming budget on the task only for an attributed worker dispatch', () => {
-  const preamble = 'You are working inside OrcaVIP, a multi-agent IDE.\nquote === TASK === decoy'
+  const preamble = 'You are working inside Orca, a multi-agent IDE.\nquote === TASK === decoy'
   const task = `Fix CSV export\n${'文'.repeat(3984)}`
   const text = `${preamble}\n=== TASK ===\n${task}🚀tail`
   const body: AgentJournalMessageItem = {

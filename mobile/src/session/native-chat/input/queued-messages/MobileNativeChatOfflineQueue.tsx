@@ -8,29 +8,21 @@ import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import type { MobileQueuedMessageCard } from './mobile-structured-queued-message-cards'
 import type { MobileNativeChatOfflineQueue as Queue } from '../../composer/delivery/use-mobile-native-chat-offline-sends'
-import { HomeChatCheckStatus } from '../../status/HomeChatCheckStatus'
 import { MobileNativeChatQueuedMessages } from './MobileNativeChatQueuedMessages'
 import { MobileNativeChatNoticeContext } from '../../transcript/notices/mobile-native-chat-notice-context'
 
 const PAUSED = { reason: 'failed' } as const
 
-type Props = {
+/** Messages sent while the desktop was out, drawn as today's queued box: they go when it's back. */
+export function MobileNativeChatOfflineQueue({
+  queue,
+  agent,
+  sessionId
+}: {
   queue: Queue
   agent?: string | null
   sessionId: string | null
-}
-
-/** Messages sent while the desktop was out, drawn as today's queued box: they go when it's back. */
-export function MobileNativeChatOfflineQueue(props: Props): React.JSX.Element {
-  return (
-    <>
-      <HomeChatCheckStatus sessionId={props.sessionId} />
-      <OfflineQueueCards {...props} />
-    </>
-  )
-}
-
-function OfflineQueueCards({ queue, agent, sessionId }: Props): React.JSX.Element | null {
+}): React.JSX.Element | null {
   const t = useMobileTranslation()
   const clipboard = useClipboardWriter()
   const { hostName } = useContext(MobileNativeChatNoticeContext)
@@ -64,7 +56,7 @@ function OfflineQueueCards({ queue, agent, sessionId }: Props): React.JSX.Elemen
         send.paused === 'failed'
           ? t('chat.offlineQueue.failed', "Couldn't send — tap Send to retry")
           : send.paused === 'closed'
-            ? t('chat.offlineQueue.closed', 'Not sent before OrcaVIP closed')
+            ? t('chat.offlineQueue.closed', 'Not sent before Orca closed')
             : behindPaused
               ? t('chat.offlineQueue.behind', 'Waiting — a message ahead needs attention')
               : switchesTo

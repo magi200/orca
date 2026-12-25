@@ -2,6 +2,7 @@ import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { beginAsyncClipboardCopy, copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { useTranslate } from '@/i18n/use-translate'
 
 export type CopyOrcaIdMenuItemCopy = {
@@ -17,22 +18,31 @@ async function copyOrcaId(
   copy: CopyOrcaIdMenuItemCopy,
   onSettled: (() => void) | undefined
 ): Promise<void> {
+  const isCurrent = beginAsyncClipboardCopy()
   try {
     const orcaSessionId = await resolveOrcaSessionId()
+    if (!isCurrent()) {
+      return
+    }
     if (orcaSessionId) {
-      await window.api.ui.writeClipboardText(orcaSessionId)
-      toast.success(copy.copied)
+      await copyClipboardText({
+        text: orcaSessionId,
+        successMessage: copy.copied,
+        failureMessage: copy.failed
+      })
     } else {
       toast.error(copy.failed)
     }
   } catch {
-    toast.error(copy.failed)
+    if (isCurrent()) {
+      toast.error(copy.failed)
+    }
   } finally {
     onSettled?.()
   }
 }
 
-/** Copies an OrcaVIP id the host resolves at click, `orca_session_id:<id>`; null resolves as a failure. */
+/** Copies an Orca id the host resolves at click, `orca_session_id:<id>`; null resolves as a failure. */
 export function CopyOrcaIdMenuItem({
   resolveOrcaSessionId,
   copy,
@@ -57,7 +67,7 @@ export function CopyOrcaIdMenuItem({
   )
 }
 
-/** Copies the chat's OrcaVIP session ID from the host: `orca_session_id:<root>`, which `/clear` keeps. */
+/** Copies the chat's Orca session ID from the host: `orca_session_id:<root>`, which `/clear` keeps. */
 export function NativeChatCopyOrcaSessionIdMenuItem({
   resolveOrcaSessionId
 }: {
@@ -68,18 +78,18 @@ export function NativeChatCopyOrcaSessionIdMenuItem({
     <CopyOrcaIdMenuItem
       resolveOrcaSessionId={resolveOrcaSessionId}
       copy={{
-        label: t('components.native-chat.contextMenu.copyOrcaSessionId', 'Copy OrcaVIP Session ID'),
+        label: t('components.native-chat.contextMenu.copyOrcaSessionId', 'Copy Orca Session ID'),
         tooltip: t(
           'components.native-chat.contextMenu.orcaSessionIdTooltip',
-          "OrcaVIP's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through OrcaVIP."
+          "Orca's ID for this chat, separate from the agent CLI's own session ID. Agents use it to refer to each other through Orca."
         ),
         copied: t(
           'components.native-chat.contextMenu.orcaSessionIdCopied',
-          'OrcaVIP session ID copied'
+          'Orca session ID copied'
         ),
         failed: t(
           'components.native-chat.contextMenu.orcaSessionIdCopyFailed',
-          'Unable to copy OrcaVIP session ID'
+          'Unable to copy Orca session ID'
         )
       }}
     />
