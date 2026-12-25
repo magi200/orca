@@ -94,10 +94,8 @@ export function createBrowserShellDeviceStore(): Pick<DeviceStore, 'read' | 'wri
             if (op.expected !== undefined) {
               const current = rows.get([table, hostId, op.key])
               current.onsuccess = () => {
-                if (
-                  (current.result ?? null) !== op.expected &&
-                  (current.result ?? null) !== op.value
-                ) {
+                const stored: unknown = current.result ?? null
+                if (stored !== null && stored !== op.expected && stored !== op.value) {
                   conflict = true
                   transaction.abort()
                 }
@@ -188,6 +186,9 @@ export function eraseBrowserShellDeviceRowsOf(
         (computer !== null && String(key[2]).includes(computer)))
   )
 }
+
+export const browserShellDeviceRowsErased = (hostId: string): boolean =>
+  erased || removedHosts.has(hostId)
 
 export function keepBrowserShellDeviceRowsOf(hostId: string): void {
   removedHosts.delete(hostId)
