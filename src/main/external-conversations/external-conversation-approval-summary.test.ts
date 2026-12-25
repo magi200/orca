@@ -46,7 +46,7 @@ function projectApproval(
 it.each([
   ['claude', ['allow', 'deny']],
   ['grok', [undefined, undefined]]
-])('marks only options Orca worded itself (%s)', (provider, expected) => {
+])('marks only options OrcaVIP worded itself (%s)', (provider, expected) => {
   const body = {
     kind: 'approval',
     title: 'Run a command?',

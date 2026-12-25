@@ -26,7 +26,7 @@ afterEach(() => {
 
 const credential = { kind: 'token' as const, deviceToken: 'token' }
 const direct: PairedRuntimeConnection = {
-  endpoint: 'ws://127.0.0.1:6768',
+  endpoint: 'ws://127.0.0.1:6868',
   hostPublicKeyB64: 'key',
   credential
 }

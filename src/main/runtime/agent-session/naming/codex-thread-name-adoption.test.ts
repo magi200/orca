@@ -50,8 +50,8 @@ it('adopts each Codex rename once, and never over a name the user gave or a fork
           conversationName: 'My name',
           conversationNameSource: 'user'
         }),
-        chat('chat-fork', 'thread-c', { conversationName: 'Name in Orca', forkedFrom }),
-        chat('chat-fork-unnamed', 'thread-d', { conversationName: 'Name in Orca', forkedFrom })
+        chat('chat-fork', 'thread-c', { conversationName: 'Name in OrcaVIP', forkedFrom }),
+        chat('chat-fork-unnamed', 'thread-d', { conversationName: 'Name in OrcaVIP', forkedFrom })
       ]
     })
     const store = await openTestAgentSessionRecordStore(home)
@@ -82,8 +82,8 @@ it('adopts each Codex rename once, and never over a name the user gave or a fork
       'Atlas release checklist',
       'My name'
     ])
-    expect(nameOf('chat-fork')).toBe('Name in Orca')
-    expect(nameOf('chat-fork-unnamed')).toBe('Name in Orca')
+    expect(nameOf('chat-fork')).toBe('Name in OrcaVIP')
+    expect(nameOf('chat-fork-unnamed')).toBe('Name in OrcaVIP')
 
     // The write Regenerate name makes.
     await store.compareAndSetConversationName('chat-auto', 'Regenerated', undefined, null)

@@ -483,7 +483,7 @@ describe('Lark Card JSON 2.0 builder', () => {
     expect(String(card.body.elements[0]?.content)).toMatch(/^1\. .*…$/s)
   })
 
-  it("translates Orca's own lines and options, never the agent's in the same words", () => {
+  it("translates OrcaVIP's own lines and options, never the agent's in the same words", () => {
     const own = JSON.stringify(
       buildPromptCard({
         promptId: 'p',

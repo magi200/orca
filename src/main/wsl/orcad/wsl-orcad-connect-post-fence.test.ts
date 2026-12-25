@@ -353,7 +353,7 @@ describe("a no-boot connect's pairing repair", () => {
     }
   })
 
-  // QA: `wsl --terminate` mid-repair, before Orca heard anything of it; the next wsl.exe booted it.
+  // QA: `wsl --terminate` mid-repair, before OrcaVIP heard anything of it; the next wsl.exe booted it.
   it.each(['stopped', 'unverifiable'] as const)(
     'reads the running list before a wsl.exe, though no stop was heard (%s)',
     async (state) => {

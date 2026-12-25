@@ -12,12 +12,12 @@ describe('resolveProviderChildEnv', () => {
     const env = resolveProviderChildEnv(
       {
         env: {
-          PATH: '/home/u/.config/orca/linux-orca-cli-shim:/tmp/.mount_orcaX/usr/bin:/usr/bin',
-          ORCA_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca'
+          PATH: '/home/u/.config/orcavip/linux-orca-cli-shim:/tmp/.mount_orcaX/usr/bin:/usr/bin',
+          ORCA_CLI_COMMAND: '/home/u/.config/orcavip/linux-orca-cli-shim/orca'
         }
       },
       {
-        APPIMAGE: '/home/u/Orca.AppImage',
+        APPIMAGE: '/home/u/OrcaVIP.AppImage',
         APPDIR: '/tmp/.mount_orcaX',
         ARGV0: 'orca-ide',
         OWD: '/home/u',
@@ -28,8 +28,8 @@ describe('resolveProviderChildEnv', () => {
     )
 
     expect(env).toEqual({
-      PATH: '/home/u/.config/orca/linux-orca-cli-shim:/usr/bin',
-      ORCA_CLI_COMMAND: '/home/u/.config/orca/linux-orca-cli-shim/orca',
+      PATH: '/home/u/.config/orcavip/linux-orca-cli-shim:/usr/bin',
+      ORCA_CLI_COMMAND: '/home/u/.config/orcavip/linux-orca-cli-shim/orca',
       HOME: '/home/u'
     })
   })
@@ -39,10 +39,10 @@ describe('resolveProviderChildEnv', () => {
     const env = resolveProviderChildEnv(
       {
         env: {
-          Path: 'C:\\Users\\u\\AppData\\Roaming\\Orca\\cli;C:\\Windows\\System32',
+          Path: 'C:\\Users\\u\\AppData\\Roaming\\OrcaVIP\\cli;C:\\Windows\\System32',
           AGY_CLI_DISABLE_AUTO_UPDATE: 'true'
         },
-        envToDelete: ['ORCA_PANE_KEY', 'agy_cli_disable_auto_update']
+        envToDelete: ['ORCAVIP_PANE_KEY', 'agy_cli_disable_auto_update']
       },
       {
         PATH: 'C:\\minimal\\bin',
@@ -53,7 +53,7 @@ describe('resolveProviderChildEnv', () => {
     )
 
     expect(env).toEqual({
-      Path: 'C:\\Users\\u\\AppData\\Roaming\\Orca\\cli;C:\\Windows\\System32',
+      Path: 'C:\\Users\\u\\AppData\\Roaming\\OrcaVIP\\cli;C:\\Windows\\System32',
       SYSTEMROOT: 'C:\\Windows',
       AGY_CLI_DISABLE_AUTO_UPDATE: 'true'
     })

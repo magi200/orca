@@ -1,4 +1,4 @@
-// Manifest persistence and digest verification for Orca-managed bot skill copies.
+// Manifest persistence and digest verification for OrcaVIP-managed bot skill copies.
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -9,7 +9,7 @@ import { createSettledFileCache, type RecordedSkillTreeStat } from './bot-skill-
 import { compareCodeUnits, digestSkillTree, inspectPathState } from './bot-skill-copy-tree'
 import { isPlainRecord } from '../../shared/validation/plain-record'
 
-const COPIES_MANIFEST_DIR = '.orca'
+const COPIES_MANIFEST_DIR = '.orcavip'
 const COPIES_MANIFEST_FILE = 'bot-skill-copies.json'
 const COPIES_MANIFEST_VERSION = 1
 const SHA256_HEX = /^[a-f0-9]{64}$/u
@@ -306,7 +306,7 @@ export async function writeManagedSkillCopies(
     }
     return
   }
-  // Refuse to publish untracked copies when `.orca` is not a real folder we can record into.
+  // Refuse to publish untracked copies when `.orcavip` is not a real folder we can record into.
   if (state === 'other') {
     throw new Error('bot-skill-copies-manifest-unavailable')
   }

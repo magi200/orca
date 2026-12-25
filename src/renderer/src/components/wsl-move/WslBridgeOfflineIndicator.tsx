@@ -51,7 +51,7 @@ export function WslBridgeOfflineIndicator({
   distro: string
   why: (step: WslBridgeOfflineNextStep) => string
   only: () => WslMoveRowRef | readonly WslMoveRowRef[]
-  /** A Windows drive seen through WSL; `drivePath` null when it has none Orca can open. */
+  /** A Windows drive seen through WSL; `drivePath` null when it has none OrcaVIP can open. */
   drive?: { drivePath: string | null; onConvert: () => void } | null
   onRemove: () => void
 }): React.JSX.Element {
@@ -96,7 +96,7 @@ export function WslBridgeOfflineIndicator({
               <div className="text-xs font-normal text-muted-foreground">
                 {t(
                   'wslMove.offline.wayBack',
-                  'To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart Orca.'
+                  'To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart OrcaVIP.'
                 )}
               </div>
             ) : null}
@@ -124,7 +124,7 @@ export function WslBridgeOfflineIndicator({
           </>
         ) : step === 'restart' ? (
           <DropdownMenuItem onSelect={() => restartOrcaFromUi(t)}>
-            {t('wslMove.offline.restart', 'Restart Orca')}
+            {t('wslMove.offline.restart', 'Restart OrcaVIP')}
           </DropdownMenuItem>
         ) : step === 'move' ? (
           <DropdownMenuItem onSelect={() => void moveWslBridgeDistro(distro, only())}>
@@ -143,7 +143,7 @@ export function WslBridgeOfflineIndicator({
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem variant="destructive" onSelect={onRemove}>
-          {t('wslMove.offline.remove', 'Remove from Orca…')}
+          {t('wslMove.offline.remove', 'Remove from OrcaVIP…')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -31,7 +31,7 @@ describe('resolveAiVaultSessionWorktreeDisplay task folder root', () => {
   })
 })
 
-describe('sessions started outside Orca in a folder several workspaces share', () => {
+describe('sessions started outside OrcaVIP in a folder several workspaces share', () => {
   const folder = (id: string): AiVaultSessionOwnerWorkspace => ({
     id: `folder:${id}`,
     path: '/work/project',

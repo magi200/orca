@@ -208,17 +208,17 @@ describe('watchSimulatorClipboard', () => {
     expect(newWatcher?.killed).toBe(true)
   })
 
-  it('does not sync text Orca pasted once more unconfirmed pastes followed than it tracks', async () => {
+  it('does not sync text OrcaVIP pasted once more unconfirmed pastes followed than it tracks', async () => {
     const release = showSimulator()
     device.readBackFails = true
-    await pasteFromOrca('pasted by Orca')
+    await pasteFromOrca('pasted by OrcaVIP')
     device.copyReachesSimulator = false
     for (const later of ['later 1', 'later 2', 'later 3', 'later 4']) {
       await pasteFromOrca(later)
     }
     device.readBackFails = false
     const simulatorReadsBefore = device.simulatorReads
-    copyInSimulator('pasted by Orca')
+    copyInSimulator('pasted by OrcaVIP')
     await vi.waitFor(() => expect(device.simulatorReads).toBe(simulatorReadsBefore + 1))
 
     device.copyReachesSimulator = true
@@ -242,14 +242,14 @@ describe('watchSimulatorClipboard', () => {
     release()
   })
 
-  it('syncs text Orca pasted earlier once the person copies it after other text', async () => {
+  it('syncs text OrcaVIP pasted earlier once the person copies it after other text', async () => {
     const release = showSimulator()
-    await pasteFromOrca('pasted by Orca')
+    await pasteFromOrca('pasted by OrcaVIP')
     copyInSimulator('copied by the person')
     await vi.waitFor(() => expect(written).toEqual(['copied by the person']))
-    copyInSimulator('pasted by Orca')
+    copyInSimulator('pasted by OrcaVIP')
 
-    await vi.waitFor(() => expect(written).toEqual(['copied by the person', 'pasted by Orca']))
+    await vi.waitFor(() => expect(written).toEqual(['copied by the person', 'pasted by OrcaVIP']))
     release()
   })
 
@@ -266,13 +266,13 @@ describe('watchSimulatorClipboard', () => {
     release()
   })
 
-  it('does not sync text Orca pasted while a simulator read was running', async () => {
+  it('does not sync text OrcaVIP pasted while a simulator read was running', async () => {
     const release = showSimulator()
     let finishRead = (): void => {}
     device.simulatorReadGate = new Promise((resolve) => (finishRead = resolve))
-    copyInSimulator('pasted by Orca')
+    copyInSimulator('pasted by OrcaVIP')
     await vi.waitFor(() => expect(device.simulatorReads).toBe(1))
-    await pasteFromOrca('pasted by Orca')
+    await pasteFromOrca('pasted by OrcaVIP')
     await pasteFromOrca('pasted later')
     finishRead()
     copyInSimulator('copied by the person')

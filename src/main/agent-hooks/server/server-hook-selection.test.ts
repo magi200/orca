@@ -387,11 +387,11 @@ it.each(paneAgents)('checks only Claude for view and usage on a %s pane', async 
   server.setClaudeStatusLineListener((event) => usage.push(event.fiveHour?.used_percentage ?? 0))
   async function post(path: string, body: unknown) {
     const env = server.buildPtyEnv()
-    const response = await fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}${path}`, {
+    const response = await fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN,
+        'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN,
         Connection: 'close'
       },
       body: JSON.stringify(body)
@@ -408,7 +408,7 @@ it.each(paneAgents)('checks only Claude for view and usage on a %s pane', async 
     ...identity,
     action: 'register',
     keybindings: JSON.stringify({
-      bindings: [{ context: 'Chat', bindings: { 'ctrl+alt+g': 'command:orca-agent-view' } }]
+      bindings: [{ context: 'Chat', bindings: { 'ctrl+alt+g': 'command:orcavip-agent-view' } }]
     }),
     view: { agentId: 'child', revision: 1 }
   })

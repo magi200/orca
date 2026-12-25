@@ -132,7 +132,7 @@ describe('managed hook selection', () => {
     vi.stubEnv('CODEX_HOME', join(testHome, '.codex'))
     vi.stubEnv('XDG_CONFIG_HOME', join(testHome, '.config'))
     vi.stubEnv('APPDATA', join(testHome, 'AppData', 'Roaming'))
-    vi.stubEnv('ORCA_USER_DATA_PATH', join(testHome, 'orca-user-data'))
+    vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(testHome, 'orca-user-data'))
     vi.stubEnv('ORCA_USER_DATA_DIR', join(testHome, 'orca-user-data'))
     const binDir = join(testHome, 'bin')
     mkdirSync(binDir, { recursive: true })
@@ -164,14 +164,14 @@ describe('managed hook selection', () => {
     const cursorConfigPath = join(testHome, '.cursor', 'hooks.json')
     const sentinel = JSON.stringify({
       version: 1,
-      hooks: { stop: [{ command: '/stale/.orca/agent-hooks/cursor-hook.sh' }] }
+      hooks: { stop: [{ command: '/stale/.orcavip/orcavip-hooks/cursor-hook.sh' }] }
     })
     writeFileSync(cursorConfigPath, sentinel, 'utf8')
 
     const waiting = { agentHookAdmission: AGENT_HOOK_BIRTH_ADMISSION, agentCmdOverrides: overrides }
     expect(await installManagedAgentHooks(waiting, { agents: TEST_AGENTS })).toEqual([])
     expect(readFileSync(cursorConfigPath, 'utf8')).toBe(sentinel)
-    expect(existsSync(join(testHome, '.orca'))).toBe(false)
+    expect(existsSync(join(testHome, '.orcavip'))).toBe(false)
 
     const live: AgentHookInstallStatus[] = TEST_AGENTS.map((agent) => ({
       agent,
@@ -199,7 +199,7 @@ describe('managed hook selection', () => {
       ['kimi', 'not_installed', undefined],
       ['openclaude', 'not_installed', undefined]
     ])
-    const scriptDir = join(testHome, '.orca', 'agent-hooks')
+    const scriptDir = join(testHome, '.orcavip', 'orcavip-hooks')
     mkdirSync(scriptDir, { recursive: true })
     const cursorScript = join(scriptDir, managedScriptFileName('cursor'))
     writeFileSync(cursorScript, 'untouched')
@@ -235,7 +235,7 @@ describe('managed hook selection', () => {
     await Promise.all([install, remove])
     const config = join(testHome, '.kimi-code', 'config.toml')
     const contents = existsSync(config) ? readFileSync(config, 'utf8') : ''
-    expect(contents).not.toContain('orca-managed-kimi-hooks')
+    expect(contents).not.toContain('orcavip-managed-kimi-hooks')
     await expect(
       installManagedAgentHooks(settings, {
         agents: ['kimi'],
@@ -257,7 +257,7 @@ describe('managed hook selection', () => {
       { ...admitted, agentCmdOverrides: overrides },
       { agents: ['kimi'] }
     )
-    expect(readFileSync(path, 'utf8')).toContain('orca-managed-kimi-hooks')
+    expect(readFileSync(path, 'utf8')).toContain('orcavip-managed-kimi-hooks')
     await applyAgentStatusHooksEnabled(
       true,
       {
@@ -278,7 +278,7 @@ describe('managed hook selection', () => {
     const runtimeHomePath = join(testHome, 'managed')
     mkdirSync(systemHomePath)
     mkdirSync(runtimeHomePath)
-    const retired = codexStopHook('/bin/sh "/old/agent-hooks/codex-hook.sh"')
+    const retired = codexStopHook('/bin/sh "/old/orcavip-hooks/codex-hook.sh"')
     const systemHooks = join(systemHomePath, 'hooks.json')
     const runtimeHooks = join(runtimeHomePath, 'hooks.json')
     writeFileSync(systemHooks, retired)
@@ -362,14 +362,14 @@ describe('managed hook selection', () => {
   )
 
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
-    "names the user's own settings file, never Orca's script or staged copy",
+    "names the user's own settings file, never OrcaVIP's script or staged copy",
     () => {
       const folder = join(testHome, 'dotfiles')
       const link = join(testHome, 'hooks.json')
       mkdirSync(folder)
       writeFileSync(join(folder, 'settings-2026-122115304500.tmp'), '{}')
       symlinkSync(join(folder, 'settings-2026-122115304500.tmp'), link)
-      writeFileSync(join(testHome, 'agent-hooks'), '')
+      writeFileSync(join(testHome, 'orcavip-hooks'), '')
       const failed = (write: () => void) => {
         try {
           write()
@@ -385,7 +385,7 @@ describe('managed hook selection', () => {
           configPath: join(folder, 'settings-2026-122115304500.tmp')
         })
         expect(
-          failed(() => writeManagedScript(join(testHome, 'agent-hooks', 'kimi-hook.sh'), ''))
+          failed(() => writeManagedScript(join(testHome, 'orcavip-hooks', 'kimi-hook.sh'), ''))
         ).toMatchObject({ errorCode: 'EEXIST', configPath: '' })
       } finally {
         chmodSync(folder, 0o755)
@@ -623,7 +623,7 @@ describe('managed hook selection', () => {
     const { runtimeHomePath, runtimeHooks, launch } = configMirror({})
     writeFileSync(join(testHome, '.codex', 'hooks.json'), codexStopHook('echo user-stop'))
     mkdirSync(join(testHome, '.grok', 'hooks'), { recursive: true })
-    writeFileSync(join(testHome, '.grok', 'hooks', 'orca-status.json'), '{}')
+    writeFileSync(join(testHome, '.grok', 'hooks', 'orcavip-status.json'), '{}')
     const gate = Promise.withResolvers<void>()
     const proof = startAgentHookBirthProof(
       { profileBornThisLoad: true, updateSettingsAndFlush: async () => {} },

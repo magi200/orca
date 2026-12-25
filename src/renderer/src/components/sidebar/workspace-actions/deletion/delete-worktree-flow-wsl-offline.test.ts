@@ -4,7 +4,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { runWorktreeBatchDelete, runWorktreeDelete } from './delete-worktree-flow'
 
-const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orca\\workspaces\\web-feature'
+const MIRRORED = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orcavip\\workspaces\\web-feature'
 const ID = `web::${MIRRORED}`
 
 const repo: Repo = {
@@ -40,7 +40,7 @@ it.each([
   ['batch', true, 'forget-ssh-workspace'],
   ['batch', false, 'delete-worktree']
 ])(
-  'offers Remove from Orca, not Delete, for a workspace inside an offline distro (%s, offline: %s)',
+  'offers Remove from OrcaVIP, not Delete, for a workspace inside an offline distro (%s, offline: %s)',
   (entry, offline, modal) => {
     useAppStore.setState({ wslBridgeOffline: offline })
     if (entry === 'batch') {

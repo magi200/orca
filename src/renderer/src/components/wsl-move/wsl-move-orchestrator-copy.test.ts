@@ -38,7 +38,7 @@ describe('status line of a move that waits for its host', () => {
     kind: 'backoff',
     nextAttemptAt: 1,
     reason: 'wsl_move_host_unavailable',
-    error: 'Command "mkdir -p "$HOME/.orca"" failed (exit 1): mkdir: Permission denied'
+    error: 'Command "mkdir -p "$HOME/.orcavip"" failed (exit 1): mkdir: Permission denied'
   } as const
   const lineOf = (
     state: WslMoveOrchestratorRecord['state'],
@@ -53,7 +53,7 @@ describe('status line of a move that waits for its host', () => {
 
   it.each<[string, WslMoveOrchestratorRecord['state'], WslMoveLineHost, boolean, string | null]>([
     ["the user's, Connect on launch off", pending, off, true, 'waiting'],
-    ["Orca's own", pending, off, false, null],
+    ["OrcaVIP's own", pending, off, false, null],
     ["the user's, Connect on launch on", pending, { ...off, connectOnLaunch: true }, true, null],
     ['parked', { kind: 'parked', reason: 'attempts-exhausted' }, off, true, 'paused']
   ])('%s', (_label, state, host, userAsked, kind) => {

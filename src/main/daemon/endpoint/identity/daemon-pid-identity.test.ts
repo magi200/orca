@@ -13,7 +13,7 @@ import * as readyIdentity from './daemon-ready-identity'
 
 describe('commandLineMatchesDaemon', () => {
   const winPipe = '\\\\?\\pipe\\orca-terminal-host-v72-0123456789ab'
-  const winToken = 'C:\\Users\\alice\\AppData\\Roaming\\Orca\\daemon-runtime\\daemon-v72.token'
+  const winToken = 'C:\\Users\\alice\\AppData\\Roaming\\OrcaVIP\\daemon-runtime\\daemon-v72.token'
 
   it('rejects unrelated Windows processes even when command line contains the named pipe path', () => {
     expect(
@@ -32,14 +32,14 @@ describe('commandLineMatchesDaemon', () => {
     ).toBe(false)
     expect(
       commandLineMatchesDaemon(
-        `cmd /c C:\\Program Files\\Orca\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
+        `cmd /c C:\\Program Files\\OrcaVIP\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
     ).toBe(false)
     expect(
       commandLineMatchesDaemon(
-        `cmd.exe /c C:\\Program Files\\Orca\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
+        `cmd.exe /c C:\\Program Files\\OrcaVIP\\orca-terminal-host.exe --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
@@ -49,7 +49,7 @@ describe('commandLineMatchesDaemon', () => {
   it('accepts daemon-entry and daemon-relay-entry with Windows pipe paths', () => {
     expect(
       commandLineMatchesDaemon(
-        `"C:\\Program Files\\Orca\\Orca.exe" "C:\\Program Files\\Orca\\resources\\app.asar.unpacked\\out\\main\\daemon-entry.js" --socket ${winPipe} --token ${winToken}`,
+        `"C:\\Program Files\\OrcaVIP\\OrcaVIP.exe" "C:\\Program Files\\OrcaVIP\\resources\\app.asar.unpacked\\out\\main\\daemon-entry.js" --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
@@ -66,20 +66,20 @@ describe('commandLineMatchesDaemon', () => {
   it('accepts legacy orca-terminal-host executables only when matched as argv[0]', () => {
     expect(
       commandLineMatchesDaemon(
-        `"C:\\Program Files\\Orca\\resources\\bin\\orca-terminal-host.exe" --socket ${winPipe} --token ${winToken}`,
+        `"C:\\Program Files\\OrcaVIP\\resources\\bin\\orca-terminal-host.exe" --socket ${winPipe} --token ${winToken}`,
         winPipe,
         winToken
       )
     ).toBe(true)
     expect(
       commandLineMatchesDaemon(
-        `/Applications/Orca Agents.app/Contents/Resources/bin/orca-terminal-host --socket /tmp/daemon-v65.sock --token /tmp/daemon-v65.token`,
+        `/Applications/OrcaVIP Agents.app/Contents/Resources/bin/orca-terminal-host --socket /tmp/daemon-v65.sock --token /tmp/daemon-v65.token`,
         '/tmp/daemon-v65.sock',
         '/tmp/daemon-v65.token'
       )
     ).toBe(true)
     // Packaged macOS staged the binary under userData, whose path has a space and no `.app/`.
-    const macUserData = '/Users/alice/Library/Application Support/Orca'
+    const macUserData = '/Users/alice/Library/Application Support/OrcaVIP'
     const macStagedBin = `${macUserData}/rust-daemon-host/0123456789abcdef/orca-terminal-host`
     const macSocket = `${macUserData}/daemon/daemon-v65.sock`
     const macToken = `${macUserData}/daemon/daemon-v65.token`

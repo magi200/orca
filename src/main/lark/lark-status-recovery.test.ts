@@ -193,7 +193,7 @@ describe('Lark connector status recovery through real FakeLarkServer and RPC wir
       ...healthy,
       restrictions: [
         ...(healthy?.restrictions ?? []),
-        'Feishu messages from Northstar Labs do not arrive right now; Orca keeps retrying. Sending may still work.'
+        'Feishu messages from Northstar Labs do not arrive right now; OrcaVIP keeps retrying. Sending may still work.'
       ]
     })
     await reconnect()

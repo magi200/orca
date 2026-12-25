@@ -311,7 +311,7 @@ it('leaves a display alone once its stored output was edited', async () => {
   expect(attempt('manually edited')).toEqual({ shown: 'manually edited', stored: undefined })
   expect(attempt('shown', 2)).toEqual({ shown: 'shown', stored: undefined })
 
-  // A refused write leaves the slot matching what Orca last stored, not the refused replacement.
+  // A refused write leaves the slot matching what OrcaVIP last stored, not the refused replacement.
   updateSession(filePath, () => ({ runs: updated }))
   markRunCommitted(filePath, 'a')
   const later = applyNotebookOutput(getSession(filePath).runs, 'a', 'update_display_data', {
