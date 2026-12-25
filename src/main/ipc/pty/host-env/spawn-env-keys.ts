@@ -7,19 +7,19 @@ import {
 } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 
 export const AGENT_HOOK_RUNTIME_ENV_KEYS = [
-  'ORCA_AGENT_HOOK_PORT',
-  'ORCA_AGENT_HOOK_TOKEN',
-  'ORCA_AGENT_HOOK_ENV',
-  'ORCA_AGENT_HOOK_VERSION',
-  'ORCA_AGENT_HOOK_TRANSPORT',
-  'ORCA_AGENT_HOOK_ENDPOINT',
+  'ORCAVIP_AGENT_HOOK_PORT',
+  'ORCAVIP_AGENT_HOOK_TOKEN',
+  'ORCAVIP_AGENT_HOOK_ENV',
+  'ORCAVIP_AGENT_HOOK_VERSION',
+  'ORCAVIP_AGENT_HOOK_TRANSPORT',
+  'ORCAVIP_AGENT_HOOK_ENDPOINT',
   CLAUDE_HOOK_PLUGIN_DIR_ENV,
   // Remove the reverted inherited path still present in older PTYs (#2778).
   'ORCA_CLAUDE_AGENT_STATUS_SETTINGS'
 ] as const
 
 export const AGENT_PANE_HOOK_ENV_KEYS = [
-  'ORCA_PANE_KEY',
+  'ORCAVIP_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_AGENT_LAUNCH_TOKEN',

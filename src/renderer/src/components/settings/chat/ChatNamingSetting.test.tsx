@@ -184,7 +184,7 @@ describe('ChatNamingSetting host scope', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Advanced' }))
     await waitFor(() => {
       expect(
-        screen.getAllByText('Update Orca on Berlin SSH to change this setting there.').length
+        screen.getAllByText('Update OrcaVIP on Berlin SSH to change this setting there.').length
       ).toBeGreaterThanOrEqual(2)
     })
     expect(screen.queryByTestId('chat-name-recipe')).toBeNull()

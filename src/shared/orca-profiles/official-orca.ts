@@ -1,5 +1,5 @@
 // The rename turns the first folder into this app's own and leaves the second alone.
-const OWN_WORKSPACES = '~/orca/workspaces'
+const OWN_WORKSPACES = '~/orcavip/workspaces'
 const OFFICIAL_NAME = 'orca'
 
 /** False under upstream's own name, where both folders belong to one app. */
@@ -7,7 +7,7 @@ export function isSeparateFromOfficialOrca(): boolean {
   return OWN_WORKSPACES !== `~/${OFFICIAL_NAME}/workspaces`
 }
 
-/** Official Orca's default workspaces folder, on any host: its home may be written in any style. */
+/** Official OrcaVIP's default workspaces folder, on any host: its home may be written in any style. */
 const OFFICIAL_WORKSPACES = new RegExp(
   `[\\\\/]${OFFICIAL_NAME}[\\\\/]+workspaces(?=[\\\\/]|$)`,
   'i'

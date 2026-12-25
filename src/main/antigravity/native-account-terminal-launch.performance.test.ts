@@ -128,7 +128,7 @@ describe('Antigravity terminal launch perf contract (#59319)', () => {
       for (let i = 0; i < count; i += 1) {
         await prepareAntigravityAccountForTerminalLaunch({
           launchAgent: 'antigravity',
-          env: { ORCA_PANE_KEY: PANE_KEY }
+          env: { ORCAVIP_PANE_KEY: PANE_KEY }
         })
       }
       expect(authoritySpy).toHaveBeenCalledTimes(count)
@@ -170,7 +170,7 @@ describe('Antigravity terminal launch perf contract (#59319)', () => {
           rows: 24,
           launchAgent: 'antigravity',
           command: 'agy',
-          env: { ORCA_PANE_KEY: PANE_KEY },
+          env: { ORCAVIP_PANE_KEY: PANE_KEY },
           envToDelete: []
         }
         const notice = await prepareAntigravityAccountForSpawnOptions({
