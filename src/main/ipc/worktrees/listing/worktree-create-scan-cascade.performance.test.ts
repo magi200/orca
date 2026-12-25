@@ -1,5 +1,5 @@
 // Perf contracts from the internal desktop-catalog storm report, following #55593's shared catalog
-// owner and #56368: an OrcaVIP create's trailing watcher echoes (the .git watcher mid-add and at add
+// owner and #56368: an Orca create's trailing watcher echoes (the .git watcher mid-add and at add
 // end, then the base marker poller a poll later) collapse into one `git worktree list`, plus one for
 // the create's own immediate notice; a prepared burst's rearm joins that release; workspace-cleanup
 // listings share the sidebar's owner instead of running their own.
@@ -194,7 +194,7 @@ function rendererHarness() {
   }
 }
 
-it('lists once per OrcaVIP create while watcher echoes of the add arrive', async () => {
+it('lists once per Orca create while watcher echoes of the add arrive', async () => {
   const { gitCommon, notice, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   const before = worktreeListRuns.count
@@ -233,7 +233,7 @@ it('lists once per OrcaVIP create while watcher echoes of the add arrive', async
   expect(worktreeListRuns.count - before).toBe(1)
 })
 
-it('delivers an external add that lands among the echoes of an OrcaVIP create', async () => {
+it('delivers an external add that lands among the echoes of an Orca create', async () => {
   const { gitCommon, notice, settle, rendererLists } = rendererHarness()
   await listDetectedGitWorktrees(store, repo)
   await runOrcaWorktreeMutation(repo.id, () =>

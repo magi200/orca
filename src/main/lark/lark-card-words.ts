@@ -1,4 +1,4 @@
-// OrcaVIP's own words on a card in every language: Lark shows a reader theirs.
+// Orca's own words on a card in every language: Lark shows a reader theirs.
 import type { PendingPromptOption } from '../../shared/agent-status/contracts/agent-pending-prompt'
 import type { ConnectorOwnActivity } from '../../shared/connectors/connector-turn-activity-contract'
 import { englishTranslate } from '../../shared/i18n/english-translate'
@@ -7,7 +7,7 @@ import table from './lark-card-word-table.json'
 
 type LarkCardWords = (typeof table)['en_us']
 
-// Every language OrcaVIP and Feishu/Lark share; Lark has no Turkish.
+// Every language Orca and Feishu/Lark share; Lark has no Turkish.
 const LARK_CARD_WORDS: Record<string, LarkCardWords> = { ...table, zh_tw: table.zh_hk }
 
 /** `content` is for a client that reads no `i18n_content`. */

@@ -4,20 +4,20 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 export const REPO_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['repo', 'list'],
-    summary: 'List repos registered in OrcaVIP',
+    summary: 'List repos registered in Orca',
     rootHelp: { section: 'Repos' },
     usage: 'orca repo list [--json]',
     allowedFlags: [...GLOBAL_FLAGS]
   },
   {
     path: ['repo', 'add'],
-    summary: 'Add a project to OrcaVIP by filesystem path',
+    summary: 'Add a project to Orca by filesystem path',
     rootHelp: { section: 'Repos' },
     usage: 'orca repo add --path <path> [--kind git|folder] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'path', 'kind'],
     notes: [
       'Defaults to git. Use --kind folder for an ordinary directory, including a parent of separate Git repositories; worktrees attached to a folder workspace appear in its Source Control panel, one section each.',
-      'With --environment, --path must be an absolute path on that OrcaVIP server.'
+      'With --environment, --path must be an absolute path on that Orca server.'
     ],
     examples: ['orca repo add --path /abs/path/to/folder --kind folder --json']
   },
@@ -31,7 +31,7 @@ export const REPO_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['repo', 'set'],
     summary:
-      "Clear a repo's GitHub project link, or set its non-OrcaVIP worktree visibility or browser profile",
+      "Clear a repo's GitHub project link, or set its non-Orca worktree visibility or browser profile",
     rootHelp: {
       section: 'Repos',
       summary: "Clear a repo's GitHub link, or set worktree visibility or browser profile"
@@ -47,7 +47,7 @@ export const REPO_COMMAND_SPECS: CommandSpec[] = [
     ],
     notes: [
       '--upstream none clears the GitHub project link, so a folder filed under the wrong project goes back to its own remote or folder. Its workspaces stay.',
-      'show and hide override the global non-OrcaVIP worktree visibility default for this repo; inherit clears the override.',
+      'show and hide override the global non-Orca worktree visibility default for this repo; inherit clears the override.',
       'Per-worktree visibility rules still apply.',
       "--browser-profile picks the profile new browser tabs in this repo use, overriding the Browser setting's profile for new tabs; inherit clears it. Ids come from `orca browser tab profile list`; `default` is the Default profile."
     ],
@@ -59,24 +59,24 @@ export const REPO_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['repo', 'hide'],
-    summary: "Hide a project from OrcaVIP's sidebar",
+    summary: "Hide a project from Orca's sidebar",
     rootHelp: { section: 'Repos' },
     usage: 'orca repo hide --repo <selector> [--host <host>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'repo', 'host'],
     notes: [
       'Only the view changes: open terminals, agents, automations and scripts keep running, and repo list still lists the repo with hiddenAt set.',
       "Hiding applies to one host's copy; with --host, it picks which copy of a repo set up on several hosts.",
-      'On a paired OrcaVIP server the flag lives on that server, so it hides the project for everyone connected to it.'
+      'On a paired Orca server the flag lives on that server, so it hides the project for everyone connected to it.'
     ],
     examples: ['orca repo hide --repo name:orca --json']
   },
   {
     path: ['repo', 'unhide'],
-    summary: "Show a hidden project in OrcaVIP's sidebar again",
+    summary: "Show a hidden project in Orca's sidebar again",
     rootHelp: { section: 'Repos' },
     usage: 'orca repo unhide --repo <selector> [--host <host>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'repo', 'host'],
-    notes: ["Shows one host's copy again; on a paired OrcaVIP server, for everyone connected to it."]
+    notes: ["Shows one host's copy again; on a paired Orca server, for everyone connected to it."]
   },
   {
     path: ['repo', 'set-base-ref'],

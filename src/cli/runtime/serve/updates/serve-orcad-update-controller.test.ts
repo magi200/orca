@@ -68,7 +68,7 @@ async function superviseProfile(
   }
   const env = {
     ...process.env,
-    ORCAVIP_USER_DATA: userDataPath,
+    ORCA_USER_DATA: userDataPath,
     FAKE_CANDIDATE: candidate,
     FAKE_INTENT: profile.paths.intent
   }

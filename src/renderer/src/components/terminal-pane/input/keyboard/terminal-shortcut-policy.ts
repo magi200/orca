@@ -95,7 +95,7 @@ const FIRST_PRESS_ACTION_BINDINGS: readonly ActionBinding[] = [
   ['terminal.splitDown', { type: 'splitActivePane', direction: 'horizontal' }]
 ]
 
-/** Resolve platform-aware OrcaVIP shortcuts and byte fallbacks before xterm encoding. */
+/** Resolve platform-aware Orca shortcuts and byte fallbacks before xterm encoding. */
 export function resolveTerminalShortcutAction(
   event: TerminalShortcutEvent,
   context: TerminalShortcutContext

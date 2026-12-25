@@ -101,7 +101,7 @@ export abstract class RuntimeHeadlessTabProperties extends OrcaRuntimeWithCloseH
     const hostTabId = snapshot
       ? (resolveMobileSessionHostTabId(snapshot, args.tabId) ?? args.tabId)
       : args.tabId
-    // Every client, CLI and older OrcaVIP reaches this; Home stays pinned and side chats never pin.
+    // Every client, CLI and older Orca reaches this; Home stays pinned and side chats never pin.
     const pinRefusal = botHomePinRefusal(
       snapshot,
       tabListHomeSessionId(this.store, worktreeId),

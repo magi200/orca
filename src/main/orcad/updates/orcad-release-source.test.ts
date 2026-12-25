@@ -79,7 +79,7 @@ async function buildSampleTarball(
 
 async function stageFixture(bytes: Buffer, arch: 'x64' | 'arm64' = 'x64') {
   const userDataPath = await makeTempDir()
-  const remoteRoot = join(userDataPath, '.orcavip-remote')
+  const remoteRoot = join(userDataPath, '.orca-remote')
   await mkdir(remoteRoot)
   const baseUrlOverride = await startServer((_req, res) => res.end(bytes))
   const assetName = `orca-server-linux-${arch}.tar.gz`

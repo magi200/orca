@@ -16,7 +16,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
     cliEntry = path.join(cliDir, 'index.js')
     writeFileSync(
       cliEntry,
-      'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCAVIP_USER_DATA_PATH, cliCommand: process.env.ORCA_CLI_COMMAND, devInvocation: process.env.ORCA_DEV_CLI_INVOCATION }))'
+      'process.stdout.write(JSON.stringify({ argv: process.argv.slice(2), userData: process.env.ORCA_USER_DATA_PATH, cliCommand: process.env.ORCA_CLI_COMMAND, devInvocation: process.env.ORCA_DEV_CLI_INVOCATION }))'
     )
   })
 

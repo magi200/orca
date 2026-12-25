@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 export function orcaUserDir(): string {
-  return join(homedir(), '.orcavip')
+  return join(homedir(), '.orca')
 }
 
 export async function ensureOrcaUserDir(): Promise<void> {

@@ -75,7 +75,7 @@ export function buildUnixCliLauncher(
   if (runtime === 'bun-aot') {
     return `#!/usr/bin/env sh
 set -eu
-export ORCAVIP_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
+export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
 unset BUN_BE_BUN BUN_OPTIONS NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
 exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)} --orca-internal-child cli "$@"
 `
@@ -95,7 +95,7 @@ fi`
         : ''
     return `#!/usr/bin/env sh
 set -eu
-export ORCAVIP_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}${bunModeLine}${compileCacheLines}
+export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}${bunModeLine}${compileCacheLines}
 unset BUN_OPTIONS NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
 exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)}${bunSecurityFlags} ${quotePosixShellDoubleQuotedApostrophe(cliEntryPath)} "$@"
 `
@@ -107,7 +107,7 @@ exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)}${bunSecurityFlags} 
 set -euo pipefail
 ELECTRON=${quotePosixShellDoubleQuotedApostrophe(execPathValue)}
 CLI=${quotePosixShellDoubleQuotedApostrophe(cliEntryPath)}
-export ORCAVIP_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
+export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
 export ORCA_DEV_CLI_INVOCATION=1${cliCommandLine}
 if [ -z "\${ORCA_APP_EXECUTABLE:-}" ]; then
   export ORCA_APP_EXECUTABLE="$ELECTRON"
@@ -130,7 +130,7 @@ export function buildWindowsDevLauncher(
 setlocal DisableDelayedExpansion
 set "ELECTRON=${escapeWindowsBatchValue(execPathValue)}"
 set "CLI=${escapeWindowsBatchValue(cliEntryPath)}"
-set "ORCAVIP_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"
+set "ORCA_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"
 setlocal EnableDelayedExpansion
 if not defined ORCA_APP_EXECUTABLE (
   set "ORCA_APP_EXECUTABLE=!ELECTRON!"
@@ -168,7 +168,7 @@ export function extractManagedUnixLauncherTarget(content: string): string | null
     return null
   }
 
-  // Why: only OrcaVIP's compiled CLI entrypoints count as managed; arbitrary Electron-launching scripts stay conflicts.
+  // Why: only Orca's compiled CLI entrypoints count as managed; arbitrary Electron-launching scripts stay conflicts.
   return /(?:^|[/\\])(?:out|app\.asar\.unpacked[/\\]out)[/\\]cli[/\\]index\.js$/.test(cliPath)
     ? cliPath
     : null

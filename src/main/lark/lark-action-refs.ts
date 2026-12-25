@@ -198,7 +198,7 @@ export function mapLarkActionError(
       return {
         ok: false,
         refusal: 'no_permission',
-        message: `Feishu / Lark rejected the app credentials or permission. Ask your owner to check the Feishu / Lark app in OrcaVIP.${nothingDone}`
+        message: `Feishu / Lark rejected the app credentials or permission. Ask your owner to check the Feishu / Lark app in Orca.${nothingDone}`
       }
     }
   }

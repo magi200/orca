@@ -90,7 +90,7 @@ const executableName = orcadStandaloneExecutable(target)
 async function stagedSources(standalone = true) {
   const root = await makeTempDir('orca-local-install-')
   const source = join(root, 'source')
-  const slot = join(root, '.orcavip-remote', `orcad-${version}`)
+  const slot = join(root, '.orca-remote', `orcad-${version}`)
   const conn = createLocalOrcadHostTransport({ signal: new AbortController().signal })
   await mkdir(source)
   if (standalone) {
@@ -143,7 +143,7 @@ async function seedRecordedRuntime(
   )
 }
 
-describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
+describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
   it.skipIf(process.platform !== 'linux').each(['uploaded', 'reused'])(
     'reclaims a killed writer’s stage from a %s slot while preserving a live stage',
     async (result) => {
@@ -205,7 +205,7 @@ describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
       await utimes(lock, stale, stale)
       await expect(
         acquireInstallLock(options.conn, slot, host, { owner, waitTimeoutMs: 0 })
-      ).rejects.toThrow(`Cannot verify the owner of stale OrcaVIP install lock ${lock}`)
+      ).rejects.toThrow(`Cannot verify the owner of stale Orca install lock ${lock}`)
       expect((await lstat(lock)).ino).toBe(inode)
     }
   )
@@ -344,7 +344,7 @@ describe.skipIf(process.platform === 'win32')('local OrcaVIP staging', () => {
     async () => {
       const root = await makeTempDir('orca-local-install-abort-')
       const source = join(root, 'source')
-      const slot = join(root, '.orcavip-remote', 'orcad-0.1.0+111111111111')
+      const slot = join(root, '.orca-remote', 'orcad-0.1.0+111111111111')
       const target = 'linux-x64-glibc'
       await mkdir(source)
       // A standalone fixture avoids the unrelated Node archive acquisition path.

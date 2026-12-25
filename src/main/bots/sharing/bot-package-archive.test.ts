@@ -76,7 +76,7 @@ async function writeHome(home: string): Promise<void> {
     ['memory/area-owners.md', 'Web: Dara\n'],
     ['memory/imported-hermes.md', 'From Hermes\n'],
     [
-      '.orcavip/bot-tools.json',
+      '.orca/bot-tools.json',
       JSON.stringify({
         servers: [
           {
@@ -317,13 +317,13 @@ describe('what a bot export may read', () => {
       )
       const linkedFile = join(root, 'home-a')
       await writeHome(linkedFile)
-      await rm(join(linkedFile, '.orcavip', 'bot-tools.json'))
-      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.orcavip', 'bot-tools.json'))
+      await rm(join(linkedFile, '.orca', 'bot-tools.json'))
+      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.orca', 'bot-tools.json'))
       const shareable = await readBotShareable({ bot, home: linkedFile, automations: [] })
       expect(shareable.tools).toEqual([])
       expect(shareable.leftOut).toContainEqual({
         kind: 'tool',
-        name: '.orcavip/bot-tools.json',
+        name: '.orca/bot-tools.json',
         why: 'linked'
       })
     }
@@ -338,13 +338,13 @@ describe('what a bot export may read', () => {
     )
     const linkedFolder = join(root, 'home-b')
     await writeHome(linkedFolder)
-    await rm(join(linkedFolder, '.orcavip'), { recursive: true })
-    await symlink(outside, join(linkedFolder, '.orcavip'), 'junction')
+    await rm(join(linkedFolder, '.orca'), { recursive: true })
+    await symlink(outside, join(linkedFolder, '.orca'), 'junction')
     const shareable = await readBotShareable({ bot, home: linkedFolder, automations: [] })
     expect(shareable.tools).toEqual([])
     expect(shareable.leftOut).toContainEqual({
       kind: 'tool',
-      name: '.orcavip/bot-tools.json',
+      name: '.orca/bot-tools.json',
       why: 'linked'
     })
   })
@@ -528,7 +528,7 @@ describe('reading a bot archive', () => {
 
 describe('the bot transport digest', () => {
   it('is the one the cloud computes for the same files', () => {
-    // What the OrcaVIP Cloud connector service computes over these files.
+    // What the Orca Cloud connector service computes over these files.
     expect(
       botPackageDigest([
         {

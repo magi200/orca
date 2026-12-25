@@ -136,7 +136,7 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/** OrcaVIP ids for provider conversations, which nothing can rebuild: the file is never deleted, and
+/** Orca ids for provider conversations, which nothing can rebuild: the file is never deleted, and
  *  an unreadable one throws so ids stay unavailable. A linked key is never relinked. Runs only in
  *  this worker, off the hook server's thread. */
 export class AgentIdentityStore {
@@ -227,7 +227,7 @@ export class AgentIdentityStore {
       : null
   }
 
-  /** OrcaVIP ids linked to a provider's own session id, so a caller can be told which to use. */
+  /** Orca ids linked to a provider's own session id, so a caller can be told which to use. */
   idsOfProviderSession(
     providerSessionId: string
   ): OrcaAddress.OrcaSessionId[] | Protocol.ReverseLookupUnavailable {

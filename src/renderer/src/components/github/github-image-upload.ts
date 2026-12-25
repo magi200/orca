@@ -30,7 +30,7 @@ export function captureGitHubImageUpload(
       : null
   if (isWebClientLocation() && address.runtime.kind === 'local' && !webEnvironment) {
     throw new Error(
-      translate('web.runtime.pairServerFirst', 'Pair this web client with an OrcaVIP server first.')
+      translate('web.runtime.pairServerFirst', 'Pair this web client with an Orca server first.')
     )
   }
   const runtime = webEnvironment
@@ -55,7 +55,7 @@ export function captureGitHubImageUpload(
         .then((status) => {
           if (!status.capabilities?.includes(GITHUB_IMAGE_ATTACHMENT_CAPABILITY)) {
             throw new Error(
-              'This OrcaVIP server cannot upload images yet. Update it, or use an image URL.'
+              'This Orca server cannot upload images yet. Update it, or use an image URL.'
             )
           }
         })

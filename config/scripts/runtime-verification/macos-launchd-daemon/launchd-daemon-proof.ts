@@ -90,7 +90,7 @@ async function lifecycle(): Promise<void> {
       'Bun opens a terminal while the app bundle is gone'
     )
     check(
-      codeIdentity(bunPid).identifier === 'io.github.magi200.orcavip',
+      codeIdentity(bunPid).identifier === 'com.stablyai.orca',
       'its identity survives the replacement'
     )
   } finally {

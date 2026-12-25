@@ -23,7 +23,7 @@ export type WslHostRemoval = { serverStop: WslHostServerStop; removed: boolean }
 const FORGOTTEN: WslHostServerStop = {
   stopped: false,
   verdict: 'unverifiable',
-  reason: 'OrcaVIP didn’t contact the distro, so its server may still be running there.',
+  reason: 'Orca didn’t contact the distro, so its server may still be running there.',
   forgotten: true
 }
 
@@ -87,12 +87,12 @@ export async function removeWslHostServer(
   return { serverStop: { ...serverStop, kept: true }, removed: false }
 }
 
-/** A repeated Remove drops the host only when OrcaVIP couldn't reach it, never past proven live work. */
+/** A repeated Remove drops the host only when Orca couldn't reach it, never past proven live work. */
 function mayForgetOnRetry(serverStop: Extract<WslHostServerStop, { stopped: false }>): boolean {
   return serverStop.verdict !== 'live' && serverStop.reasonCode !== 'removalUnrecorded'
 }
 
-/** Undo of a move onto this host must not read a server kept for another OrcaVIP as stopped. */
+/** Undo of a move onto this host must not read a server kept for another Orca as stopped. */
 function noteServerKeptForPeers(
   userDataPath: string,
   environmentId: string,

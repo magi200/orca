@@ -49,22 +49,22 @@ function stopApprovalKey(home: CodexHookHome, groupIndex = 0): string {
 beforeEach(() => {
   rootDir = mkdtempSync(join(tmpdir(), 'orca-codex-real-home-'))
   testHome.dir = rootDir
-  previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
-  process.env.ORCAVIP_USER_DATA_PATH = join(rootDir, 'user-data')
+  previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+  process.env.ORCA_USER_DATA_PATH = join(rootDir, 'user-data')
 })
 
 afterEach(() => {
   testHome.dir = ''
   if (previousUserDataPath === undefined) {
-    delete process.env.ORCAVIP_USER_DATA_PATH
+    delete process.env.ORCA_USER_DATA_PATH
   } else {
-    process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
+    process.env.ORCA_USER_DATA_PATH = previousUserDataPath
   }
   rmSync(rootDir, { recursive: true, force: true })
 })
 
 describe('reconcileCodexHookEntriesInHome', () => {
-  it('rebuilds a NUL-filled hooks.json from its .bak even when OrcaVIP hooks are already there', async () => {
+  it('rebuilds a NUL-filled hooks.json from its .bak even when Orca hooks are already there', async () => {
     const home = createHome('nul-filled')
     const args = { hashes: HASHES, isEnabled: () => true, convertOlderForms: false }
     writeFileSync(

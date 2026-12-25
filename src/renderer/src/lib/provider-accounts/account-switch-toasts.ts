@@ -105,7 +105,7 @@ export function announceAccountRestart(
   account: string,
   others: number,
   review?: () => void,
-  /** Of `count`, those starting a new conversation because OrcaVIP doesn't know theirs. */
+  /** Of `count`, those starting a new conversation because Orca doesn't know theirs. */
   fresh = 0,
   switchNote?: string
 ): void {
@@ -144,7 +144,7 @@ function reviewAction(review: () => void) {
   }
 }
 
-/** Why a toast: nothing else moved, so no dialog lists the sessions OrcaVIP couldn't restart. */
+/** Why a toast: nothing else moved, so no dialog lists the sessions Orca couldn't restart. */
 export function warnStrandedAccountSessions(
   copy: AccountSwitchCopy,
   count: number,

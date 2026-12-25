@@ -102,10 +102,10 @@ function publishEdit(
       return null
     }
   }
-  throw new Error(`${edit.configPath} kept changing while OrcaVIP updated its project trust`)
+  throw new Error(`${edit.configPath} kept changing while Orca updated its project trust`)
 }
 
-/** Restores the original bytes, or takes out only OrcaVIP's table once another writer edited the file. */
+/** Restores the original bytes, or takes out only Orca's table once another writer edited the file. */
 function withdrawEdit(edit: ConfigEdit, projectPath: string, ledgerPath: string): void {
   const { configPath, raw, updated } = edit
   if (raw === updated) {
@@ -217,12 +217,12 @@ export function listCodexProjectTrustOwnedConfigs(
   return openLedger(ledgerPath).listConfigFiles(projectPath)
 }
 
-// Why: the separator below a table belongs to what follows it, not to the table OrcaVIP wrote.
+// Why: the separator below a table belongs to what follows it, not to the table Orca wrote.
 function withoutTrailingSeparator(bytes: string): string {
   return bytes.replace(/[\r\n]+$/, '')
 }
 
-/** Removes the table only while it still holds exactly what OrcaVIP wrote; throws to keep the record for a retry. */
+/** Removes the table only while it still holds exactly what Orca wrote; throws to keep the record for a retry. */
 export function removeOrcaCreatedProjectTrust(
   configPath: string,
   projectPath: string,
@@ -249,7 +249,7 @@ export function removeOrcaCreatedProjectTrust(
       currentTable === null ||
       withoutTrailingSeparator(currentTable) !== withoutTrailingSeparator(ownedTable)
     ) {
-      // Why: the bytes at the path are no longer what OrcaVIP wrote, so the record no longer vouches
+      // Why: the bytes at the path are no longer what Orca wrote, so the record no longer vouches
       // for the table — dropping it keeps a later pass from deleting someone else's replacement.
       if (
         !stillRemoved ||
@@ -274,5 +274,5 @@ export function removeOrcaCreatedProjectTrust(
       return
     }
   }
-  throw new Error(`${configPath} kept changing while OrcaVIP removed its project trust`)
+  throw new Error(`${configPath} kept changing while Orca removed its project trust`)
 }

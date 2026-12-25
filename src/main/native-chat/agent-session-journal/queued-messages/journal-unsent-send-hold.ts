@@ -16,7 +16,7 @@ export type UnsentSendHold =
   | { cause: 'chatClosed'; which?: (submission: AgentJournalSubmission) => boolean }
 
 /** The person's send, a direct automation run, or a senderless room post (no origin); never
- *  OrcaVIP's own host send or another agent's mail. Failed start and restart both keep these. */
+ *  Orca's own host send or another agent's mail. Failed start and restart both keep these. */
 export function unsentSendIsOwnersWork(
   sourceKind: string | null | undefined,
   origin: 'client' | 'host' | null | undefined,

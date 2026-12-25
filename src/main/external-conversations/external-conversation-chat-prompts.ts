@@ -40,7 +40,7 @@ function pendingItem(
   return chat?.publishedWork(link.sessionId)?.actionablePrompts[0] ?? null
 }
 
-/** One question picked from its options, as buttons can ask it; free text and multi-select stay in OrcaVIP. */
+/** One question picked from its options, as buttons can ask it; free text and multi-select stay in Orca. */
 function buttonQuestion(item: AgentJournalRenderItem): AgentJournalQuestion | null {
   if (item.body.kind !== 'question') {
     return null
@@ -91,13 +91,13 @@ function questionText(item: AgentJournalRenderItem): string | undefined {
   return result || undefined
 }
 
-// OrcaVIP words these agents' approval options itself; any other agent words its own, even as "Allow".
+// Orca words these agents' approval options itself; any other agent words its own, even as "Allow".
 const ORCA_WORDED_AGENTS = new Set(['claude', 'codex', 'pi'])
 
 // Options travel by position: a journal option id can be longer than the wire's ids allow.
 const optionWireId = (index: number): string => String(index + 1)
 
-/** Approvals and one-pick questions are answerable here; anything else only OrcaVIP's chat view can answer. */
+/** Approvals and one-pick questions are answerable here; anything else only Orca's chat view can answer. */
 export function pendingChatPrompt(
   chat: ConversationChat | null,
   link: ExternalConversationLink
@@ -152,7 +152,7 @@ export function pendingChatPrompt(
   }
 }
 
-/** The host fields of an answer, as a click in OrcaVIP would send them; null when not offered. */
+/** The host fields of an answer, as a click in Orca would send them; null when not offered. */
 function answerFields(item: AgentJournalRenderItem, answer: ConnectorAnswer) {
   const target = { itemId: item.itemId, expectedRevision: item.revision }
   if (answer.text !== undefined) {

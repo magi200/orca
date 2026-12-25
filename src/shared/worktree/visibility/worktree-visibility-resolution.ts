@@ -38,7 +38,7 @@ export function shouldShowWorktree(args: {
   ) {
     return true
   }
-  // Removed from OrcaVIP with its files kept: an import or a re-create brings it back.
+  // Removed from Orca with its files kept: an import or a re-create brings it back.
   if (
     isExplicitlyImportedExternalWorktreePath(args.worktree.path, {
       importedExternalWorktreePaths: args.repo.forgottenWorktreePaths

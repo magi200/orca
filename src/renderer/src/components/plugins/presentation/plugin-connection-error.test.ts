@@ -59,11 +59,11 @@ describe('plugin Git connection errors', () => {
   it.each([
     ['manifest', 'no orca-plugin.json found in /tmp/notes', 'No readable orca-plugin.json'],
     ['invalid manifest', 'invalid manifest: id', 'orca-plugin.json is invalid'],
-    ['version', 'plugin requires OrcaVIP 9.0.0', 'This plugin requires a different OrcaVIP version'],
+    ['version', 'plugin requires Orca 9.0.0', 'This plugin requires a different Orca version'],
     ['unsafe path', 'symlink escapes the plugin', 'The plugin contains an unsafe file path'],
-    ['size', 'plugin repository exceeds the download size limit', "The plugin exceeds OrcaVIP's"],
+    ['size', 'plugin repository exceeds the download size limit', "The plugin exceeds Orca's"],
     ['moved', 'plugin Git ref moved after it was checked', 'The repository changed after'],
-    ['reserved', 'reserved for official OrcaVIP plugins', 'This plugin uses a name reserved']
+    ['reserved', 'reserved for official Orca plugins', 'This plugin uses a name reserved']
   ])('keeps the refusal over a connection line: %s', (_name, refusal, message) => {
     expect(download(`${refusal}\n${NO_HOST}`)).toContain(message)
   })

@@ -208,7 +208,7 @@ describe('TelegramBridge', () => {
     })
     bridge.startWatching()
 
-    // Group prompt raised by OrcaVIP masks sensitive tool/summary details.
+    // Group prompt raised by Orca masks sensitive tool/summary details.
     watchListener!({
       kind: 'prompt',
       conversation: { source: 'telegram', externalId: 'telegram:100001001:-100500:chain:1' },
@@ -226,7 +226,7 @@ describe('TelegramBridge', () => {
     await vi.waitFor(() => {
       expect(
         fake.recordedCalls.some(
-          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in OrcaVIP.'
+          (c) => c.method === 'sendMessage' && c.body.text === 'Needs attention in Orca.'
         )
       ).toBe(true)
     })

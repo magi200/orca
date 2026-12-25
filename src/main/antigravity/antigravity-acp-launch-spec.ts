@@ -1,5 +1,5 @@
 // Every Antigravity chat runs `agy acp`: on agy's own home and login for a Google account, or on a
-// home OrcaVIP owns (`--gemini-dir`) for any other method, and for chats OrcaVIP's retired server started.
+// home Orca owns (`--gemini-dir`) for any other method, and for chats Orca's retired server started.
 
 import { join } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
@@ -190,7 +190,7 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
     join(homePath, '.gemini', 'bin'),
     join(homePath, '.local', 'bin')
   ],
-  // agy has no full-access mode; its flag skips most checks and OrcaVIP answers the rest in full access.
+  // agy has no full-access mode; its flag skips most checks and Orca answers the rest in full access.
   permissionModeConfig: {
     values: {
       ask: 'default',
@@ -224,8 +224,8 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   resumePreference: 'resume',
   conversationBackend: AGY_CONVERSATION_BACKEND,
   launchGate: ANTIGRAVITY_LAUNCH_GATE,
-  // Saved accounts swap agy's one login, which OrcaVIP's homes share too, so the home can't tell them
-  // apart; an OrcaVIP home on a key or gcloud runs on no saved account.
+  // Saved accounts swap agy's one login, which Orca's homes share too, so the home can't tell them
+  // apart; an Orca home on a key or gcloud runs on no saved account.
   launchAccount: {
     atLaunch: async () => {
       const selected = await AGY_HOST_SELECTION.atLaunch()
@@ -247,7 +247,7 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   keepsEverySession: true
 } satisfies AcpLaunchSpec
 
-// agy on a home OrcaVIP owns: the saved method's settings.json and credential, apart from agy's own
+// agy on a home Orca owns: the saved method's settings.json and credential, apart from agy's own
 // settings. agy's Google login still serves it (shared keyring, or a copy of its login file).
 const ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   ...ANTIGRAVITY_AGY_LAUNCH_SPEC,
@@ -277,7 +277,7 @@ const ANTIGRAVITY_AGY_ORCA_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   account: antigravityAgyOrcaAccount
 }
 
-/** The OrcaVIP-home spec for one home: agy is pointed at it on every launch. */
+/** The Orca-home spec for one home: agy is pointed at it on every launch. */
 function agyOrcaHomeSpec(home: AgentSessionAccountHome): AcpLaunchSpec | null {
   const folder = antigravityOrcaHomeFolder(home)
   if (!folder) {

@@ -17,7 +17,7 @@ import { hasSameManagedHookInvocation, type ClaudeCompatibleHookSettings } from 
 const PLUGIN_MANIFEST = {
   name: CLAUDE_HOOK_PLUGIN_NAME,
   version: '1.0.0',
-  description: 'OrcaVIP agent status hooks for Claude config folders OrcaVIP does not manage',
+  description: 'Orca agent status hooks for Claude config folders Orca does not manage',
   author: { name: 'stablyai' },
   license: 'MIT'
 }
@@ -49,7 +49,7 @@ export function getClaudeHookPluginDir(userDataPath: string): string {
   return join(userDataPath, 'claude-hook-plugin', CLAUDE_HOOK_PLUGIN_NAME)
 }
 
-/** Reuse OrcaVIP's merged entries, keeping already-installed managed events when version lookup failed. */
+/** Reuse Orca's merged entries, keeping already-installed managed events when version lookup failed. */
 function buildClaudeHookPluginHooks(
   merged: NonNullable<HooksConfig['hooks']>,
   plan: ClaudeManagedHookPlan,
@@ -81,7 +81,7 @@ function buildClaudeHookPluginHooks(
   return hooks
 }
 
-/** A Claude started with a config folder OrcaVIP never hooked loads these through its pane's shell function. */
+/** A Claude started with a config folder Orca never hooked loads these through its pane's shell function. */
 export function publishClaudeHookPlugin(
   service: { agent: AgentHookInstallStatus['agent']; settings: ClaudeCompatibleHookSettings },
   merged: NonNullable<HooksConfig['hooks']>,

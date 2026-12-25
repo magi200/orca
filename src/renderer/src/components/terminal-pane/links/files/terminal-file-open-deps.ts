@@ -66,7 +66,7 @@ type OwnerWindowFileOpen = {
   destination?: ExplicitFileOpenDestination
 }
 
-/** Hands an OrcaVIP-surface open to deps.openInOwnerWindow, keeping where it would have opened here. */
+/** Hands an Orca-surface open to deps.openInOwnerWindow, keeping where it would have opened here. */
 export function routeFileOpenToOwnerWindow(
   deps: TerminalFileOpenDeps,
   open: Omit<OwnerWindowFileOpen, 'destination'> & {

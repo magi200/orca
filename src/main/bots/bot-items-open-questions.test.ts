@@ -134,7 +134,7 @@ it('closes the questions an answer skips, so the set is finished and its mail na
   expect(view().replyingTo).toBeNull()
   const mail = botItemChangeMail([{ event: lastComment(), item: store.get(uid)! }])
   expect(mail?.body).toContain(
-    `[OrcaVIP: they skipped the rest of that set, so these questions are closed unanswered: "${GO}", "${MERGE}". If any still matter, re-ask only those with one short --comment line saying what you took from the answers — don't re-ask answered ones.]`
+    `[Orca: they skipped the rest of that set, so these questions are closed unanswered: "${GO}", "${MERGE}". If any still matter, re-ask only those with one short --comment line saying what you took from the answers — don't re-ask answered ones.]`
   )
   expect(mail?.body).toContain(
     "A new set replaces earlier unanswered questions: if any still matter, re-ask only those with one short `--comment` line saying what you took from the answers — don't re-ask answered ones."
@@ -144,7 +144,7 @@ it('closes the questions an answer skips, so the set is finished and its mail na
   expect(view().asks.get(botItemEventId(asked))?.answers.map(Boolean)).toEqual([true, false, false])
 })
 
-it('works out the waiting ask from the events when none is kept or an older OrcaVIP wrote after it', () => {
+it('works out the waiting ask from the events when none is kept or an older Orca wrote after it', () => {
   const dir = mkdtempSync(join(tmpdir(), 'bot-items-'))
   try {
     const path = join(dir, 'items.sqlite')
@@ -162,7 +162,7 @@ it('works out the waiting ask from the events when none is kept or an older Orca
     // Kept by other pairing rules (another build): not trusted, even when no event came since.
     file.prepare("UPDATE item_waiting_asks SET ask = 0, rules = 'another build'").run()
     expect(store.viewRows([uid], true).waitingAsks[uid]).toBe(kept)
-    // An older OrcaVIP's move by hand, which ends every ask, knows nothing of the kept one.
+    // An older Orca's move by hand, which ends every ask, knows nothing of the kept one.
     const moved = file
       .prepare(
         `INSERT INTO item_events (item_uid, kind, actor, data, mail, action, created_at)

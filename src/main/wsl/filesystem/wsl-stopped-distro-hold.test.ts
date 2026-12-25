@@ -54,7 +54,7 @@ afterEach(() => {
 
 describe('the held "stopped" answer for background WSL readers', () => {
   it('reads at least once a minute through 7 minutes of asks, and sees an outside start within one', async () => {
-    // QA step 5: a background reader asks every 10 s; the distro starts outside OrcaVIP at minute 2.
+    // QA step 5: a background reader asks every 10 s; the distro starts outside Orca at minute 2.
     const readsPerMinute: number[] = []
     let runningSince: number | null = null
     for (let minute = 0; minute < 7; minute += 1) {
@@ -75,7 +75,7 @@ describe('the held "stopped" answer for background WSL readers', () => {
     expect(runningSince! - 120).toBeLessThanOrEqual(WSL_STOPPED_DISTRO_HOLD_MS / 1000)
   })
 
-  it('ends when OrcaVIP runs wsl.exe in the distro, including the home probe that remembers a home', async () => {
+  it('ends when Orca runs wsl.exe in the distro, including the home probe that remembers a home', async () => {
     await resolveRunningWslDistros(async () => [])
     await ask()
     signalWslDistroLaunched(distro)

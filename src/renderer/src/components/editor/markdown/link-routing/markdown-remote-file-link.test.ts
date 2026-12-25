@@ -117,9 +117,9 @@ describe('resolveRemoteMarkdownFileLink', () => {
   it('resolves paired runtime sibling-workspace, granted, and chat-scratch files with hostFileOnly enforced', async () => {
     resolveHostWorkspaceFileMock.mockResolvedValueOnce({
       kind: 'host',
-      absolutePath: '/home/user/orcavip/workspaces/repo-a/docs/README.md',
+      absolutePath: '/home/user/orca/workspaces/repo-a/docs/README.md',
       worktreeId: 'wt-repo-a',
-      worktreePath: '/home/user/orcavip/workspaces/repo-a',
+      worktreePath: '/home/user/orca/workspaces/repo-a',
       executionHostId: 'runtime:env-a',
       isDirectory: false
     })
@@ -127,24 +127,24 @@ describe('resolveRemoteMarkdownFileLink', () => {
     const workspaceResult = await resolveRemoteMarkdownFileLink({
       sourceOwner: { kind: 'runtime', runtimeEnvironmentId: 'env-a' },
       sourceWorktreeId: 'wt-docs',
-      worktreeRoot: '/home/user/orcavip/workspaces/docs',
-      absolutePath: '/home/user/orcavip/workspaces/repo-a/docs/README.md'
+      worktreeRoot: '/home/user/orca/workspaces/docs',
+      absolutePath: '/home/user/orca/workspaces/repo-a/docs/README.md'
     })
     expect(resolveHostWorkspaceFileMock).toHaveBeenCalledWith(
       {
         target: { kind: 'environment', environmentId: 'env-a' },
         worktreeId: 'wt-docs',
-        worktreePath: '/home/user/orcavip/workspaces/docs'
+        worktreePath: '/home/user/orca/workspaces/docs'
       },
-      '/home/user/orcavip/workspaces/repo-a/docs/README.md',
+      '/home/user/orca/workspaces/repo-a/docs/README.md',
       { hostFileOnly: true }
     )
     expect(workspaceResult).toEqual({
       kind: 'workspace-file',
       worktreeId: 'wt-repo-a',
-      worktreePath: '/home/user/orcavip/workspaces/repo-a',
+      worktreePath: '/home/user/orca/workspaces/repo-a',
       executionHostId: 'runtime:env-a',
-      absolutePath: '/home/user/orcavip/workspaces/repo-a/docs/README.md',
+      absolutePath: '/home/user/orca/workspaces/repo-a/docs/README.md',
       relativePath: 'docs/README.md',
       runtimeEnvironmentId: 'env-a'
     })
@@ -160,7 +160,7 @@ describe('resolveRemoteMarkdownFileLink', () => {
     const grantedResult = await resolveRemoteMarkdownFileLink({
       sourceOwner: { kind: 'runtime', runtimeEnvironmentId: 'env-a' },
       sourceWorktreeId: 'wt-docs',
-      worktreeRoot: '/home/user/orcavip/workspaces/docs',
+      worktreeRoot: '/home/user/orca/workspaces/docs',
       absolutePath: '/home/user/notes/report.md'
     })
     expect(grantedResult).toEqual({
@@ -175,25 +175,25 @@ describe('resolveRemoteMarkdownFileLink', () => {
 
     statRuntimePathMock.mockResolvedValueOnce({ size: 42, isDirectory: false, mtime: 1 })
     const scratchPath =
-      '/home/user/.config/orcavip/chat-scratch/0123456789abcdef0123456789abcdef/notes.md'
+      '/home/user/.config/orca/chat-scratch/0123456789abcdef0123456789abcdef/notes.md'
     const scratchResult = await resolveRemoteMarkdownFileLink({
       sourceOwner: { kind: 'runtime', runtimeEnvironmentId: 'env-a' },
       sourceWorktreeId: 'wt-docs',
-      worktreeRoot: '/home/user/orcavip/workspaces/docs',
+      worktreeRoot: '/home/user/orca/workspaces/docs',
       absolutePath: scratchPath
     })
     expect(statRuntimePathMock).toHaveBeenCalledWith(
       {
         target: { kind: 'environment', environmentId: 'env-a' },
         worktreeId: 'wt-docs',
-        worktreePath: '/home/user/orcavip/workspaces/docs'
+        worktreePath: '/home/user/orca/workspaces/docs'
       },
       scratchPath
     )
     expect(scratchResult).toEqual({
       kind: 'workspace-file',
       worktreeId: 'wt-docs',
-      worktreePath: '/home/user/orcavip/workspaces/docs',
+      worktreePath: '/home/user/orca/workspaces/docs',
       executionHostId: 'runtime:env-a',
       absolutePath: scratchPath,
       relativePath: scratchPath,

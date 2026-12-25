@@ -143,7 +143,7 @@ it('attributes bot openings and preserves human openings and pre-registration ca
       expect(submission?.handedOverAt).toBeUndefined()
     } else {
       expect(await received(clientMessageId)).toContain(
-        bot ? 'OrcaVIP started this background run' : 'hello'
+        bot ? 'Orca started this background run' : 'hello'
       )
     }
   }

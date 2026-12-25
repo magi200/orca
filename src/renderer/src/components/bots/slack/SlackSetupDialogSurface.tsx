@@ -98,7 +98,7 @@ export function SlackSetupDialogSurface({
   }, [open, hostId, id])
   // Signed out, no state can be read.
   const signInTitle = useSlackSetupTitle(bot, teamId, { status: 'loading' })
-  // Away while Slack's page is in OrcaVIP's browser; the flow says when to come back.
+  // Away while Slack's page is in Orca's browser; the flow says when to come back.
   const aside = useSetupStepAside()
   const tokenBrowser = {
     bot: { hostId, id },

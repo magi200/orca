@@ -50,7 +50,7 @@ export function NativeChatHostSwitchSetting({
         setting.state === 'unsupported' || readOnly
           ? t(
               'components.settings.nativeChat.usageLimitContinueUnsupported',
-              'Update OrcaVIP on {{host}} to change this setting there.',
+              'Update Orca on {{host}} to change this setting there.',
               { host: hostLabel }
             )
           : description

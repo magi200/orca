@@ -50,7 +50,7 @@ export type ConnectorCloudStore = ConnectorPlacesStore &
 export type ConnectorCloudHost = {
   runtime: OrcaRuntimeService
   store: ConnectorCloudStore
-  /** This host's own data folder: its OrcaVIP account and install id, never another computer's. */
+  /** This host's own data folder: its Orca account and install id, never another computer's. */
   userDataPath: string
   kind: ConnectorRuntimeKind
   isFenced: () => boolean
@@ -64,7 +64,7 @@ export type ConnectorCloudHost = {
   onHelloAnswered?: () => void
 }
 
-/** The connector acts as this host's own signed-in OrcaVIP account; null without OrcaVIP Cloud auth config. */
+/** The connector acts as this host's own signed-in Orca account; null without Orca Cloud auth config. */
 export function createConnectorCloud({
   runtime,
   store,
@@ -130,7 +130,7 @@ export function createConnectorCloud({
       }
     }
   })
-  // Batches held when OrcaVIP last quit go out when due.
+  // Batches held when Orca last quit go out when due.
   prWaker.resume()
   if ((store.getBots?.() ?? []).length > 0) {
     setImmediate(() => {

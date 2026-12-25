@@ -63,7 +63,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   structuredTurnStart?: WorkerTurnStartObservation
 }> {
   const { runtime, structuredSession, terminalHandle } = args
-  // A reused structured worker is a chat too, though its handle is not an OrcaVIP session ID.
+  // A reused structured worker is a chat too, though its handle is not an Orca session ID.
   const chat = structuredSession
     ? null
     : chatAssigneeOf(resolveDispatchAssigneeParty(terminalHandle, args.db))
@@ -80,7 +80,7 @@ export async function deliverWorkerDispatchPreamble(args: {
     taskSpec: args.taskSpec,
     coordinatorHandle: orcaSessionIdOrHandle(args.coordinatorHandle, args.db),
     coordinatedFrom: args.db.getPeerRun(args.runId)?.home_label,
-    // Its mailbox stays keyed by the handle; its commands name its OrcaVIP session ID, which binds to it.
+    // Its mailbox stays keyed by the handle; its commands name its Orca session ID, which binds to it.
     workerHandle:
       structuredSession && isOrcaSessionId(structuredSession.identity.sessionId)
         ? formatOrcaSessionAddress(canonicalOrcaSessionId(structuredSession.identity.sessionId))
@@ -125,9 +125,9 @@ export async function deliverWorkerDispatchPreamble(args: {
                 verdict: 'unobserved',
                 agentStarting: true,
                 reason:
-                  "The worker's agent hasn't finished starting. OrcaVIP holds the task and hands it " +
+                  "The worker's agent hasn't finished starting. Orca holds the task and hands it " +
                   `over once the agent is up. If the start fails, or the agent isn't up within ${agentStartCeilingText()}, ` +
-                  'OrcaVIP sends an error report.'
+                  'Orca sends an error report.'
               }
             : {
                 verdict: 'unobserved',
@@ -182,7 +182,7 @@ export async function deliverWorkerDispatchPreamble(args: {
   return { prompt: sent.prompt }
 }
 
-/** The startup ceiling after which OrcaVIP fails a structured agent's start, as a person reads it. */
+/** The startup ceiling after which Orca fails a structured agent's start, as a person reads it. */
 export function agentStartCeilingText(): string {
   const minutes = STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS / 60_000
   return Number.isInteger(minutes)

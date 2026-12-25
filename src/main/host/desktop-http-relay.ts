@@ -36,7 +36,7 @@ export async function relayDesktopHttpFetch(
     void applySavedProxySettings(savedProxySettings)
   }
   if (!(await savedProxyApplied)) {
-    throw new Error('OrcaVIP could not apply the saved network proxy. Try again after it reconnects.')
+    throw new Error('Orca could not apply the saved network proxy. Try again after it reconnects.')
   }
   const httpClient = getMainHttpClient()
   const proxySession = httpClient.proxySession()

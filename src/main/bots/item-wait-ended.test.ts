@@ -385,7 +385,7 @@ describe('a linked automation ending', () => {
       launchedAt: eventAt,
       notStarted: true,
       retryableStartFailure: true,
-      error: "OrcaVIP can't reach this chat's agent"
+      error: "Orca can't reach this chat's agent"
     })
     // Record an intervening skipped_unavailable retry with the same event key; next retry must still create a fresh pending row.
     const skip = store.createAutomationRun(automation, eventAt, 'event', run.event)

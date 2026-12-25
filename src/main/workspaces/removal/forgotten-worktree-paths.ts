@@ -64,7 +64,7 @@ export function rememberForgottenWorktreePaths(
   return updatePaths(store, repo, worktreePath, members, 'forget')
 }
 
-/** OrcaVIP creating a checkout again at a forgotten path brings it back. */
+/** Orca creating a checkout again at a forgotten path brings it back. */
 export function releaseForgottenWorktreePaths(
   store: ForgottenPathStore,
   repo: Repo,

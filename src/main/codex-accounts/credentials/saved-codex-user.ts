@@ -29,7 +29,7 @@ export function savedCodexUser(account: CodexManagedAccount) {
 export function codexLoginFields(identity: CodexAuthIdentity, lastAuthenticatedAt: number) {
   const { email, providerAccountId, workspaceAccountId, workspaceLabel } = identity
   if (!email) {
-    throw new Error('Codex login completed, but OrcaVIP could not resolve the account email.')
+    throw new Error('Codex login completed, but Orca could not resolve the account email.')
   }
   const login = {
     email,
