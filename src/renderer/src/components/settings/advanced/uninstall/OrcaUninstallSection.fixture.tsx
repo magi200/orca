@@ -11,7 +11,7 @@ import { OrcaUninstallPanel } from './OrcaUninstallSection'
 import type { OrcaUninstallModel, OrcaUninstallPhase } from './use-orca-uninstall'
 
 const CODEX_ACCOUNT_HOOKS: OrcaUninstallPath = {
-  path: '~/Library/Application Support/orca/codex-accounts/3f2a9c1e-5b7d-4e8a-9c61-2d4f8b0e7a15/home/hooks.json',
+  path: '~/Library/Application Support/orcavip/codex-accounts/3f2a9c1e-5b7d-4e8a-9c61-2d4f8b0e7a15/home/hooks.json',
   orcaData: { kind: 'codex-account', relative: 'hooks.json' }
 }
 
@@ -22,8 +22,8 @@ const AGENTS: [string, string[]][] = [
   ['antigravity', ['~/.gemini/config/hooks.json']],
   ['cursor', ['~/.cursor/hooks.json']],
   ['copilot', ['~/.copilot/hooks/orca.json']],
-  ['grok', ['~/.grok/hooks/orca-status.json']],
-  ['opencode', ['~/.config/opencode/plugins/orca-opencode-status.js']],
+  ['grok', ['~/.grok/hooks/orcavip-status.json']],
+  ['opencode', ['~/.config/opencode/plugins/orcavip-opencode-status.js']],
   [
     'pi',
     [
@@ -32,7 +32,7 @@ const AGENTS: [string, string[]][] = [
       '~/.pi/agent/extensions/orca-hooks.ts'
     ]
   ],
-  ['hermes', ['~/.hermes/plugins/orca-status/']],
+  ['hermes', ['~/.hermes/plugins/orcavip-status/']],
   ['kimi', ['~/.kimi-code/config.toml']],
   ['qwen-code', ['~/.qwen/settings.json']]
 ]
@@ -53,7 +53,7 @@ function makeHost(kind: HostKind, state: OrcaUninstallEntryState): OrcaUninstall
 function makePlan(
   state: (part: string) => OrcaUninstallEntryState,
   installKind: OrcaUninstallInstallKind = 'mac-app',
-  otherOrcaBuildName: string | null = 'Orca RC',
+  otherOrcaBuildName: string | null = 'OrcaVIP RC',
   hosts: readonly HostKind[] = ['connected']
 ): OrcaUninstallPlan {
   return {
@@ -72,18 +72,18 @@ function makePlan(
       detail: null
     },
     backgroundService: {
-      location: 'launchd · com.stablyai.orca.serve',
+      location: 'launchd · io.github.magi200.orcavip.serve',
       state: state('service'),
       detail: null
     },
     hookScripts: {
-      location: '~/.orca/agent-hooks',
+      location: '~/.orcavip/orcavip-hooks',
       state: state('scripts'),
       detail: state('scripts') === 'kept-shared' ? 'Still used by codex.' : null
     },
     hosts: hosts.map((kind) => makeHost(kind, state(`host:${kind}`))),
     terminalDaemon: {
-      location: '~/Library/Application Support/orca/daemon',
+      location: '~/Library/Application Support/orcavip/daemon',
       state: state('daemon'),
       detail: state('daemon') === 'error' ? 'Timed out waiting for daemon self-shutdown' : null
     },
@@ -152,7 +152,7 @@ export const expandedHostNotConnected = defineFixture({
   render: () => (
     <Frame
       value={model(
-        makePlan(() => 'present', 'mac-app', 'Orca RC', ['offline']),
+        makePlan(() => 'present', 'mac-app', 'OrcaVIP RC', ['offline']),
         'idle'
       )}
     />

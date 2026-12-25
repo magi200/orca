@@ -192,14 +192,14 @@ describe('local plugin selection', () => {
       const local = launch(settings, { agentsOnPath })
       if (existing) {
         expect(local.ORCA_OMP_STATUS_EXTENSION).toBe(
-          join(ompDir, 'extensions', 'orca-agent-status.ts')
+          join(ompDir, 'extensions', 'orcavip-agent-status.ts')
         )
       } else {
         expect(existsSync(assertInsideRoot(local.ORCA_OMP_STATUS_EXTENSION))).toBe(false)
       }
       const guest = launch(settings, { isWsl: true, agentsOnPath })
       expect(existsSync(assertInsideRoot(guest.ORCA_OMP_STATUS_EXTENSION))).toBe(true)
-      expect(existsSync(join(ompDir, 'extensions', 'orca-agent-status.ts'))).toBe(false)
+      expect(existsSync(join(ompDir, 'extensions', 'orcavip-agent-status.ts'))).toBe(false)
       expect(existsSync(ompDir)).toBe(existing)
     }
   })
@@ -231,21 +231,21 @@ describe('local plugin selection', () => {
     expect(agentHookHostSettings(saved, true)).toBe(saved)
     const guestOmp = launch(automatic, { launchAgent: 'omp', launchCommand: 'omp', isWsl: true })
     expect(guestOmp.ORCA_OMP_STATUS_EXTENSION).toBeUndefined()
-    expect(existsSync(join(ompDir, 'extensions', 'orca-agent-status.ts'))).toBe(false)
+    expect(existsSync(join(ompDir, 'extensions', 'orcavip-agent-status.ts'))).toBe(false)
   })
 
   it('installs only selected status files in explicit and bare shells, retaining fresh OMP config', () => {
-    const status = (dir: string) => existsSync(join(dir, 'extensions', 'orca-agent-status.ts'))
+    const status = (dir: string) => existsSync(join(dir, 'extensions', 'orcavip-agent-status.ts'))
     for (const dir of [piDir, ompDir, primeDir]) {
       mkdirSync(dir)
     }
     const bare = launch(selected('pi'), { agentsOnPath: new Set(['pi', 'omp']) })
     expect([status(piDir), status(ompDir)]).toEqual([true, false])
-    expect(bare.ORCA_OMP_STATUS_EXTENSION).toBe(join(ompDir, 'extensions', 'orca-agent-status.ts'))
+    expect(bare.ORCA_OMP_STATUS_EXTENSION).toBe(join(ompDir, 'extensions', 'orcavip-agent-status.ts'))
     const omp = launch(selected('pi'), { launchAgent: 'omp', launchCommand: 'omp' })
     expect(status(ompDir)).toBe(false)
-    expect(existsSync(join(ompDir, 'extensions', 'orca-prefill.ts'))).toBe(false)
-    expect(existsSync(join(ompDir, 'extensions', 'orca-titlebar-spinner.ts'))).toBe(false)
+    expect(existsSync(join(ompDir, 'extensions', 'orcavip-prefill.ts'))).toBe(false)
+    expect(existsSync(join(ompDir, 'extensions', 'orcavip-titlebar-spinner.ts'))).toBe(false)
     assertInsideRoot(omp.ORCA_OMP_FRESH_CONFIG)
     launch(selected('omp'), { launchAgent: 'omp', launchCommand: 'omp' })
     expect(status(ompDir)).toBe(true)
@@ -285,12 +285,12 @@ describe('local plugin selection', () => {
       const seed = (agent: string) =>
         writeFixture(
           join(userData, `${agent}-hooks`, 'shared', 'plugins', `orca-${agent}-status.js`),
-          '// old ORCA_AGENT_HOOK_PORT'
+          '// old ORCAVIP_AGENT_HOOK_PORT'
         )
       const first = seed('opencode')
       const second = seed('opencode2')
       const files = () =>
-        [first, second].map((file) => readFileSync(file, 'utf8') !== '// old ORCA_AGENT_HOOK_PORT')
+        [first, second].map((file) => readFileSync(file, 'utf8') !== '// old ORCAVIP_AGENT_HOOK_PORT')
       const waiting: GlobalSettings = {
         ...selected(),
         agentStatusHooksEnabled: false,
@@ -413,7 +413,7 @@ describe('local plugin selection', () => {
       return result.env
     }
     const config = resolveOpenCodeConfigDirectory()
-    const pi = join(piDir, 'extensions', 'orca-agent-status.ts')
+    const pi = join(piDir, 'extensions', 'orcavip-agent-status.ts')
     for (const outcome of ['failed', 'empty', 'found']) {
       settings = { ...waitingSettings(), agentCmdOverrides: { pi: join(root, outcome) } }
       const probe =
@@ -525,7 +525,7 @@ describe('local plugin selection', () => {
           join(
             assertInsideRoot(env?.ORCA_PI_SOURCE_AGENT_DIR),
             'extensions',
-            'orca-agent-status.ts'
+            'orcavip-agent-status.ts'
           )
         ])
         expect(paths.filter(existsSync)).toEqual(enabled ? paths : [])
@@ -595,7 +595,7 @@ describe('local plugin selection', () => {
       const seed = (file: string, marker: string) =>
         writeFixture(file, old ? `// older ${marker}` : 'mine')
       const files = [piDir, ompDir].map((dir) =>
-        seed(join(dir, 'extensions', 'orca-agent-status.ts'), '@orca-managed-pi-extension')
+        seed(join(dir, 'extensions', 'orcavip-agent-status.ts'), '@orcavip-managed-pi-extension')
       )
       const source = join(root, 'source')
       mkdirSync(source)
@@ -611,9 +611,9 @@ describe('local plugin selection', () => {
           'waiting'
         ).OPENCODE_CONFIG_DIR
         for (const dir of [config, assertInsideRoot(copy)]) {
-          files.push(seed(plugin(dir, agent), 'ORCA_AGENT_HOOK_PORT'))
+          files.push(seed(plugin(dir, agent), 'ORCAVIP_AGENT_HOOK_PORT'))
           files.push(
-            seed(join(dir, 'plugins', `orca-${agent}-status-tui`, 'tui.js'), 'ORCA_AGENT_HOOK_PORT')
+            seed(join(dir, 'plugins', `orca-${agent}-status-tui`, 'tui.js'), 'ORCAVIP_AGENT_HOOK_PORT')
           )
         }
       }
@@ -655,7 +655,7 @@ describe('local plugin selection', () => {
     const explicit = { ...selected(), agentStatusHooksEnabled: false }
     vi.stubEnv('XDG_STATE_HOME', join(root, 'state'))
     const cli = process.platform === 'win32' ? 'ORCA_WINDOWS_CLI_PATH_PREFIX' : 'ORCA_CLI_BIN_DIR'
-    const common = `HOME OPENCODE_CONFIG_DIR ORCA_CLI_COMMAND ORCA_OMP_FRESH_CONFIG ORCA_USER_DATA_PATH PATH XDG_DATA_HOME XDG_STATE_HOME ${cli}`
+    const common = `HOME OPENCODE_CONFIG_DIR ORCA_CLI_COMMAND ORCA_OMP_FRESH_CONFIG ORCAVIP_USER_DATA_PATH PATH XDG_DATA_HOME XDG_STATE_HOME ${cli}`
     const keys = (env: Record<string, string>) =>
       Object.keys(env)
         .map((key) => key.toUpperCase())
@@ -776,7 +776,7 @@ describe('local plugin selection', () => {
       }
       const target = waitingPlugins.get('pane')![agent]!.path
       const file =
-        agent === 'pi' ? join(target, 'extensions', 'orca-agent-status.ts') : plugin(target)
+        agent === 'pi' ? join(target, 'extensions', 'orcavip-agent-status.ts') : plugin(target)
       const install = () => installManagedAgentHooks(selected(agent), { agents: [agent] })
       const offline = join(root, 'offline')
       renameSync(dir, offline)

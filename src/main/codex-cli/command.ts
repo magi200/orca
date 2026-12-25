@@ -75,7 +75,7 @@ export async function resolveGuestNativeAgentCommandAsync(
   )
 }
 
-/** The user's own install wins; Orca's copy serves hosts that have none (and precedes desktop-app fallbacks). */
+/** The user's own install wins; OrcaVIP's copy serves hosts that have none (and precedes desktop-app fallbacks). */
 function orUseManagedCopy(
   agent: ManagedAgentCliId,
   resolved: string,
@@ -195,7 +195,7 @@ export async function resolveOpenCodeCommandForDelete(): Promise<string | null> 
   }
   const opencode = await lookup('opencode')
   if (opencode) {
-    // A 1.x `opencode` cannot delete 2.x sessions, so Orca's copy is used then.
+    // A 1.x `opencode` cannot delete 2.x sessions, so OrcaVIP's copy is used then.
     const useManagedCopy =
       installedManagedAgentCommand('opencode2') !== null &&
       (await probeOpenCodeCliVersion({ executablePath: opencode, env: process.env })).pluginApi ===

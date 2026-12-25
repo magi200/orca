@@ -31,7 +31,7 @@ describe('a hook server started with its ingress held', () => {
     await server.start({ env: 'production', userDataPath: join(root, 'orca'), holdIngress: true })
 
     // No port and no endpoint file: a running agent's hook has no address to reach.
-    expect(server.buildPtyEnv().ORCA_AGENT_HOOK_PORT).toBeUndefined()
+    expect(server.buildPtyEnv().ORCAVIP_AGENT_HOOK_PORT).toBeUndefined()
     expect(existsSync(server.endpointFilePath ?? '')).toBe(false)
     await expect(postHookEvent(server, WORKING)).rejects.toThrow()
     expect(taken).not.toHaveBeenCalled()
@@ -46,7 +46,7 @@ describe('a hook server started with its ingress held', () => {
   })
 
   it('leaves hooks queued while no server ran unread until it is opened', async () => {
-    const spool = join(root, 'orca', 'agent-hooks', 'spool')
+    const spool = join(root, 'orca', 'orcavip-hooks', 'spool')
     mkdirSync(spool, { recursive: true })
     const queued = join(spool, 'pane-queued.jsonl')
     // ast-grep-ignore: test-no-wall-clock -- the spool drops records older than a week by the real clock
@@ -91,7 +91,7 @@ describe('a hook server started with its ingress held', () => {
     server.stop()
     await server.openHeldIngress()
     expect(listen).not.toHaveBeenCalled()
-    expect(server.buildPtyEnv().ORCA_AGENT_HOOK_PORT).toBeUndefined()
+    expect(server.buildPtyEnv().ORCAVIP_AGENT_HOOK_PORT).toBeUndefined()
     expect(existsSync(server.endpointFilePath ?? '')).toBe(false)
   })
 })

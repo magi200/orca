@@ -386,7 +386,7 @@ it('keeps a fresh terminal eligible through reattachment but excludes restored t
   const publish = async (paneKey: string, isReattach: boolean) => {
     const state = createRuntimePtySpawnState(makeRuntimePtySpawnTestDeps(), { cols: 80, rows: 24 })
     state.result = { id: 'local-run', isReattach }
-    state.env = { ORCA_PANE_KEY: paneKey }
+    state.env = { ORCAVIP_PANE_KEY: paneKey }
     await commitRuntimePtySpawn(state)
     if (isReattach) {
       firstLocalCliHookListener(store.settings)?.(paneKey)

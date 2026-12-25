@@ -53,7 +53,7 @@ function stateWith(ownersByWorkspace: Record<string, (string | null)[]>): PlanSt
         lastUsedAt: 1,
         runtimeId: null,
         preferredEndpointId: 'ep-1',
-        endpoints: [{ id: 'ep-1', kind: 'websocket', label: 'Known', endpoint: 'ws://known:6768' }]
+        endpoints: [{ id: 'ep-1', kind: 'websocket', label: 'Known', endpoint: 'ws://known:6868' }]
       }
     ]
   }

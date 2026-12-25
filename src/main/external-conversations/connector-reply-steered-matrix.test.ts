@@ -165,7 +165,7 @@ describe('a request whose turn was cut short to take the next message', () => {
 
   it.each([
     ['came from another conversation', elsewhere, undefined],
-    ['was typed in Orca', typedInOrca, undefined],
+    ['was typed in OrcaVIP', typedInOrca, undefined],
     ['never ran', asked('d2'), { dispatchState: 'rejected' as const }]
   ])('tells it Stopped, live and at boot, when the message that %s', async (_name, body, m2) => {
     const before = start({ bot: true })

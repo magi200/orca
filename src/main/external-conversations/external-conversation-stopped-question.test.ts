@@ -296,7 +296,7 @@ const stopFromSlack = async ({ deliver }: Asked) =>
 
 it.each([
   ['Stop from Slack', {}, stopFromSlack],
-  ['dismissed in Orca', {}, dismissInOrca],
+  ['dismissed in OrcaVIP', {}, dismissInOrca],
   ['Claude died', { onGo: 'die' }, ({ go }: Asked) => go()]
 ] as const)('%s: never told as answered, then or by the next message', async (_, plan, end) => {
   const asked = await askedFromSlack(plan)
@@ -313,7 +313,7 @@ it.each([
 it.each([
   ['picked', { optionIds: ['q1:choice-1'] }, 'answered: Birch'],
   ['typed', { optionIds: [], other: 'Larch' }, 'answered: -']
-])('an answer %s in Orca is told', async (_, answer, answered) => {
+])('an answer %s in OrcaVIP is told', async (_, answer, answered) => {
   const asked = await askedFromSlack({})
   await answerInOrca(asked, answer)
   await vi.waitFor(() => expect(told(asked.events)).toEqual(['asked', answered]), WAIT)

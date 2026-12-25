@@ -4,7 +4,7 @@ import { startHeldPromptPane } from './held-agent-prompt-pane.test-support'
 
 // dsh-tui 0.20 titles its terminal with `✦` at rest and a moving dot while a turn runs.
 const title = (mark: string): string => `\x1b]0;${mark} 🐋 dsh\x07`
-// Kimi Code reports its turns with OSC 7501, and with Orca's hooks where they are installed.
+// Kimi Code reports its turns with OSC 7501, and with OrcaVIP's hooks where they are installed.
 const kimiStatus = (state: string): string => `\x1b]7501;state=${state}:app=kimi-code\x1b\\`
 
 const dsh = { agent: 'dsh', atRest: title('✦'), working: title('⠂') } as const

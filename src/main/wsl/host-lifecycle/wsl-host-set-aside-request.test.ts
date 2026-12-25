@@ -75,13 +75,13 @@ vi.mock('../../managed-server/install/orcad-remote-deploy', () => ({
     await launchOrcadAndAwaitReadiness(
       { conn, host: getRemoteHostPlatform('linux-x64') },
       {
-        remoteInstallDir: '/home/u/.orca-remote/orcad-1',
+        remoteInstallDir: '/home/u/.orcavip-remote/orcad-1',
         nodePath: '/usr/bin/node',
         fullVersion: '0.1.0',
-        userDataDir: '/home/u/.orca',
+        userDataDir: '/home/u/.orcavip',
         bindHost: '127.0.0.1',
         port: 6800,
-        activationRoot: '/home/u/.orca-remote'
+        activationRoot: '/home/u/.orcavip-remote'
       }
     )
 }))

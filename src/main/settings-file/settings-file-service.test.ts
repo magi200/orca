@@ -270,7 +270,7 @@ describe('settings.json', () => {
     expect(fileValues()).toEqual({ 'terminal.fontSize': 12 })
   })
 
-  it('writes a change on the next launch when Orca stopped before saving the file', async () => {
+  it('writes a change on the next launch when OrcaVIP stopped before saving the file', async () => {
     writeFileSync(path, '{"terminal.fontSize": 18}')
     const first = await launch()
     first.store.updateSettings({ terminalFontSize: 22 })
@@ -345,7 +345,7 @@ describe('settings.json', () => {
     expect(fileValues()).toEqual({ 'appearance.theme': 'dark', 'terminal.fontSize': 20 })
   })
 
-  it('keeps the full last known settings in the profile for an older Orca', async () => {
+  it('keeps the full last known settings in the profile for an older OrcaVIP', async () => {
     writeFileSync(path, '{"terminal.fontSize": 18}')
     await launch()
     await quit()
@@ -354,7 +354,7 @@ describe('settings.json', () => {
   })
 })
 
-// The first builds with the file wrote Orca's own keys and values.
+// The first builds with the file wrote OrcaVIP's own keys and values.
 describe('settings.json with old names', () => {
   const oldFile = [
     '{',
@@ -559,10 +559,10 @@ describe.skipIf(process.platform === 'win32')('settings.json in a dotfiles repo'
     const store = openProfile()
     const nested = new SettingsFileService(
       store,
-      '/home/team/alex/.orca/settings.json',
+      '/home/team/alex/.orcavip/settings.json',
       '/home/team/alex'
     )
-    expect(nested.getStatus().displayPath).toBe('~/.orca/settings.json')
+    expect(nested.getStatus().displayPath).toBe('~/.orcavip/settings.json')
 
     const outside = new SettingsFileService(store, '/srv/orca/settings.json', '/home/team/alex')
     expect(outside.getStatus().displayPath).toBe('/srv/orca/settings.json')

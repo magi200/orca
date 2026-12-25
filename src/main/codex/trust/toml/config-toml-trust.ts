@@ -63,7 +63,7 @@ export type CodexTrustEntry = CodexHookPosition & {
   enabled?: boolean
 }
 
-/** A hook whose hash Orca can't compute, written only with one Codex recorded. */
+/** A hook whose hash OrcaVIP can't compute, written only with one Codex recorded. */
 type CodexRecordedTrustEntry = CodexHookPosition & {
   command?: undefined
   trustedHash: string
@@ -154,7 +154,7 @@ export function assertLoadableHookTrustConfig(
 ): void {
   if (isLoadableToml(previous) && !isLoadableToml(contents)) {
     throw new CodexConfigTomlRefusedError(
-      `${configPath} defines hook approvals in a form Orca cannot add to without breaking it`
+      `${configPath} defines hook approvals in a form OrcaVIP cannot add to without breaking it`
     )
   }
 }

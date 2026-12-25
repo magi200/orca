@@ -350,7 +350,7 @@ describe('readWslMoveDriveWorkspaces', () => {
     expect(project).toMatchObject({ driveFolders: [], unmovedPaths: ['C:\\trees\\App-wt'] })
   })
 
-  it('moves the spelling Orca shows of a folder saved twice', async () => {
+  it('moves the spelling OrcaVIP shows of a folder saved twice', async () => {
     const answer = guest({ '/mnt/c/trees/App-wt': true })
     expect((await read(tabs('app::C:/trees/App-wt', HERE), answer)).get('app')).toMatchObject({
       unmovedPaths: ['C:/trees/App-wt']

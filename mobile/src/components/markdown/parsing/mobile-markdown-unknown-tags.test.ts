@@ -37,7 +37,7 @@ describe('tags chat does not draw', () => {
         '<div>https://a.test/<id> C:\\<span><name></span> <code>C:\\<name></code></div>'
       ),
       generics: blocks('Map<string, Foo> and Array<object>'),
-      readme: blocks('<p align="center">\n  <my-logo /><strong>Orca</strong> runs\n</p>', false)
+      readme: blocks('<p align="center">\n  <my-logo /><strong>OrcaVIP</strong> runs\n</p>', false)
     }).toEqual({
       plan: ['Replace <Modal /> with a <dialog>'],
       ownMessage: ['why does <Header /> render twice inside <Layout>?'],
@@ -56,7 +56,7 @@ describe('tags chat does not draw', () => {
       indented: ['<Card>', 'Hello x', '</Card>'],
       path: ['https://a.test/<id> C:\\<name> C:\\<name>'],
       generics: ['Map<string, Foo> and Array<object>'],
-      readme: ['Orca runs']
+      readme: ['OrcaVIP runs']
     })
   })
 

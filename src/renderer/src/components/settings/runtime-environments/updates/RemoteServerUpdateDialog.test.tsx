@@ -314,7 +314,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
     })
   )
   expect(manualOnlyText).toBe(
-    'Install the newer Orca release on the server, then restart orca serve.'
+    'Install the newer OrcaVIP release on the server, then restart orca serve.'
   )
   expect(manualOnlyText).not.toContain('Remote updates are off')
   expect(manualOnlyText).not.toContain('apt or dnf')
@@ -363,6 +363,6 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
 
   // Legacy server with null support: keeps legacy copy, no tip.
   expect(getRemoteServerManualUpdateHelp(manualEntry({ isLinuxOrcad: true, support: null }))).toBe(
-    'Update Orca on the server host.'
+    'Update OrcaVIP on the server host.'
   )
 })

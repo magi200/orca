@@ -7,11 +7,11 @@ import type * as ScriptPath from '../agent-hooks/installation/scripts/managed-ho
 import type * as ScriptRefresh from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
 import type * as ScriptWrite from '../agent-hooks/installation/scripts/managed-hook-script-write'
 
-const WIN_HOOKS_PREFIX = 'C:\\Users\\alice\\.orca\\agent-hooks\\'
+const WIN_HOOKS_PREFIX = 'C:\\Users\\alice\\.orcavip\\orcavip-hooks\\'
 const home = vi.hoisted(() => ({ dir: '' }))
 const toDiskPath = (p: string): string =>
   p.startsWith(WIN_HOOKS_PREFIX)
-    ? join(home.dir, '.orca', 'agent-hooks', p.slice(WIN_HOOKS_PREFIX.length))
+    ? join(home.dir, '.orcavip', 'orcavip-hooks', p.slice(WIN_HOOKS_PREFIX.length))
     : p
 
 vi.mock('node:os', async (original) => {
@@ -78,10 +78,10 @@ const expectedCommand = (event: AntigravityEvent): string => {
 
 const getBundle = (raw: string): Record<string, unknown> => {
   const parsed: unknown = JSON.parse(raw)
-  if (!isRecord(parsed) || !isRecord(parsed['orca-status'])) {
-    throw new Error('Expected orca-status bundle object')
+  if (!isRecord(parsed) || !isRecord(parsed['orcavip-status'])) {
+    throw new Error('Expected orcavip-status bundle object')
   }
-  return parsed['orca-status']
+  return parsed['orcavip-status']
 }
 
 const listEventCommands = (
@@ -130,29 +130,29 @@ describe('Antigravity Windows startup refresh and upgrade', () => {
     process.env.SystemRoot = 'C:\\Windows'
     try {
       const service = new AntigravityHookService()
-      service.setWindowsRuntimePathProvider(async () => 'C:\\Orca\\Orca.exe')
+      service.setWindowsRuntimePathProvider(async () => 'C:\\OrcaVIP\\OrcaVIP.exe')
       const quotedPreInvocation =
-        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-pre-invocation.cmd (call C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-pre-invocation.cmd 2>nul || exit /b 0) else (echo {})"'
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-pre-invocation.cmd (call C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-pre-invocation.cmd 2>nul || exit /b 0) else (echo {})"'
       const hourlyCaretPostInvocation =
-        'C:\\Windows\\System32\\cmd.exe /d /v:off /c (if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE (echo {}^& exit 0)) ^& if exist C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-post-invocation.cmd (call C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-post-invocation.cmd 2^>nul ^|^| exit /b 0) else (echo {})'
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c (if not defined ORCAVIP_PANE_KEY if not defined ORCA_AGENT_PANE (echo {}^& exit 0)) ^& if exist C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-post-invocation.cmd (call C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-post-invocation.cmd 2^>nul ^|^| exit /b 0) else (echo {})'
       const quotedPreTool =
-        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd (call C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd 2>nul || exit /b 0)"'
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-pre-tool-use.cmd (call C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-pre-tool-use.cmd 2>nul || exit /b 0)"'
       const hourlyCaretPreTool =
-        'C:\\Windows\\System32\\cmd.exe /d /v:off /c (if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE exit 0) ^& if exist C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd (call C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd 2^>nul ^|^| exit /b 0)'
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c (if not defined ORCAVIP_PANE_KEY if not defined ORCA_AGENT_PANE exit 0) ^& if exist C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-pre-tool-use.cmd (call C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-pre-tool-use.cmd 2^>nul ^|^| exit /b 0)'
       const hourlyEncPreTool =
-        'C:\\Windows\\System32\\cmd.exe /d /v:off /c (if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE exit 0) ^& C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -EncodedCommand JABQAHIAbwBnAHIAZQBzAHMAUAByAGUAZgBlAHIAZQBuAGMAZQA9ACcAUwBpAGwAZQBuAHQAbAB5AEMAbwBuAHQAaQBuAHUAZQAnADsAIABpAGYAIAAoAC0AbgBvAHQAIAAoACQAZQBuAHYAOgBPAFIAQwBBAF8AUABBAE4ARQBfAEsARQBZACAALQBvAHIAIAAkAGUAbgB2ADoATwBSAEMAQQBfAEEARwBFAE4AVABfAFAAQQBOAEUAKQApACAAewAgAGUAeABpAHQAIAAwACAAfQA7ACAAdAByAHkAIAB7ACAAUwBlAHQALQBFAHgAZQBjAHUAdABpAG8AbgBQAG8AbABpAGMAeQAgAC0AUwBjAG8AcABlACAAUAByAG8AYwBlAHMAcwAgAC0ARQB4AGUAYwB1AHQAaQBvAG4AUABvAGwAaQBjAHkAIABCAHkAcABhAHMAcwAgAC0ARgBvAHIAYwBlACAALQBFAHIAcgBvAHIAQQBjAHQAaQBvAG4AIABTAGkAbABlAG4AdABsAHkAQwBvAG4AdABpAG4AdQBlACAAfQAgAGMAYQB0AGMAaAAgAHsAfQA7ACAAaQBmACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAC0ATABpAHQAZQByAGEAbABQAGEAdABoACAAJwBDADoAXABVAHMAZQByAHMAXABKAGEAbgBlACAARABvAGUAXAAuAG8AcgBjAGEAXABhAGcAZQBuAHQALQBoAG8AbwBrAHMAXABhAG4AdABpAGcAcgBhAHYAaQB0AHkALQBwAHIAZQAtAHQAbwBvAGwALQB1AHMAZQAuAGMAbQBkACcAIAAtAFAAYQB0AGgAVAB5AHAAZQAgAEwAZQBhAGYAKQAgAHsAIAAmACAAJwBDADoAXABVAHMAZQByAHMAXABKAGEAbgBlACAARABvAGUAXAAuAG8AcgBjAGEAXABhAGcAZQBuAHQALQBoAG8AbwBrAHMAXABhAG4AdABpAGcAcgBhAHYAaQB0AHkALQBwAHIAZQAtAHQAbwBvAGwALQB1AHMAZQAuAGMAbQBkACcAOwAgAGUAeABpAHQAIAAkAEwAQQBTAFQARQBYAEkAVABDAE8ARABFACAAfQA7ACAAZQB4AGkAdAAgADAA'
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c (if not defined ORCAVIP_PANE_KEY if not defined ORCA_AGENT_PANE exit 0) ^& C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -EncodedCommand JABQAHIAbwBnAHIAZQBzAHMAUAByAGUAZgBlAHIAZQBuAGMAZQA9ACcAUwBpAGwAZQBuAHQAbAB5AEMAbwBuAHQAaQBuAHUAZQAnADsAIABpAGYAIAAoAC0AbgBvAHQAIAAoACQAZQBuAHYAOgBPAFIAQwBBAF8AUABBAE4ARQBfAEsARQBZACAALQBvAHIAIAAkAGUAbgB2ADoATwBSAEMAQQBfAEEARwBFAE4AVABfAFAAQQBOAEUAKQApACAAewAgAGUAeABpAHQAIAAwACAAfQA7ACAAdAByAHkAIAB7ACAAUwBlAHQALQBFAHgAZQBjAHUAdABpAG8AbgBQAG8AbABpAGMAeQAgAC0AUwBjAG8AcABlACAAUAByAG8AYwBlAHMAcwAgAC0ARQB4AGUAYwB1AHQAaQBvAG4AUABvAGwAaQBjAHkAIABCAHkAcABhAHMAcwAgAC0ARgBvAHIAYwBlACAALQBFAHIAcgBvAHIAQQBjAHQAaQBvAG4AIABTAGkAbABlAG4AdABsAHkAQwBvAG4AdABpAG4AdQBlACAAfQAgAGMAYQB0AGMAaAAgAHsAfQA7ACAAaQBmACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAC0ATABpAHQAZQByAGEAbABQAGEAdABoACAAJwBDADoAXABVAHMAZQByAHMAXABKAGEAbgBlACAARABvAGUAXAAuAG8AcgBjAGEAXABhAGcAZQBuAHQALQBoAG8AbwBrAHMAXABhAG4AdABpAGcAcgBhAHYAaQB0AHkALQBwAHIAZQAtAHQAbwBvAGwALQB1AHMAZQAuAGMAbQBkACcAIAAtAFAAYQB0AGgAVAB5AHAAZQAgAEwAZQBhAGYAKQAgAHsAIAAmACAAJwBDADoAXABVAHMAZQByAHMAXABKAGEAbgBlACAARABvAGUAXAAuAG8AcgBjAGEAXABhAGcAZQBuAHQALQBoAG8AbwBrAHMAXABhAG4AdABpAGcAcgBhAHYAaQB0AHkALQBwAHIAZQAtAHQAbwBvAGwALQB1AHMAZQAuAGMAbQBkACcAOwAgAGUAeABpAHQAIAAkAEwAQQBTAFQARQBYAEkAVABDAE8ARABFACAAfQA7ACAAZQB4AGkAdAAgADAA'
       const quotedPostTool =
-        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-post-tool-use.cmd (call C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-post-tool-use.cmd 2>nul || exit /b 0) else (echo {})"'
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-post-tool-use.cmd (call C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-post-tool-use.cmd 2>nul || exit /b 0) else (echo {})"'
       const quotedStop =
-        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-stop.cmd (call C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-stop.cmd 2>nul || exit /b 0) else (echo {})"'
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-stop.cmd (call C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-stop.cmd 2>nul || exit /b 0) else (echo {})"'
       const hourlyEncStop =
         'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -EncodedCommand JABQAHIAbwBnAHIAZQBzAHMAUAByAGUAZgBlAHIAZQBuAGMAZQA9ACcAUwBpAGwAZQBuAHQAbAB5AEMAbwBuAHQAaQBuAHUAZQAnADsAIABpAGYAIAAoAC0AbgBvAHQAIAAoACQAZQBuAHYAOgBPAFIAQwBBAF8AUABBAE4ARQBfAEsARQBZACAALQBvAHIAIAAkAGUAbgB2ADoATwBSAEMAQQBfAEEARwBFAE4AVABfAFAAQQBOAEUAKQApACAAewAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwB7ACIAZABlAGMAaQBzAGkAbwBuACIAOgAiACIAfQAnADsAIABlAHgAaQB0ACAAMAAgAH0AOwAgAHQAcgB5ACAAewAgAFMAZQB0AC0ARQB4AGUAYwB1AHQAaQBvAG4AUABvAGwAaQBjAHkAIAAtAFMAYwBvAHAAZQAgAFAAcgBvAGMAZQBzAHMAIAAtAEUAeABlAGMAdQB0AGkAbwBuAFAAbwBsAGkAYwB5ACAAQgB5AHAAYQBzAHMAIAAtAEYAbwByAGMAZQAgAC0ARQByAHIAbwByAEEAYwB0AGkAbwBuACAAUwBpAGwAZQBuAHQAbAB5AEMAbwBuAHQAaQBuAHUAZQAgAH0AIABjAGEAdABjAGgAIAB7AH0AOwAgAGkAZgAgACgAVABlAHMAdAAtAFAAYQB0AGgAIAAtAEwAaQB0AGUAcgBhAGwAUABhAHQAaAAgACcAQwA6AFwAVQBzAGUAcgBzAFwASgBhAG4AZQAgAEQAbwBlAFwALgBvAHIAYwBhAFwAYQBnAGUAbgB0AC0AaABvAG8AawBzAFwAYQBuAHQAaQBnAHIAYQB2AGkAdAB5AC0AcwB0AG8AcAAuAGMAbQBkACcAIAAtAFAAYQB0AGgAVAB5AHAAZQAgAEwAZQBhAGYAKQAgAHsAIAAmACAAJwBDADoAXABVAHMAZQByAHMAXABKAGEAbgBlACAARABvAGUAXAAuAG8AcgBjAGEAXABhAGcAZQBuAHQALQBoAG8AbwBrAHMAXABhAG4AdABpAGcAcgBhAHYAaQB0AHkALQBzAHQAbwBwAC4AYwBtAGQAJwA7ACAAZQB4AGkAdAAgACQATABBAFMAVABFAFgASQBUAEMATwBEAEUAIAB9ADsAIABXAHIAaQB0AGUALQBPAHUAdABwAHUAdAAgACcAewAiAGQAZQBjAGkAcwBpAG8AbgAiADoAIgAiAH0AJwA7ACAAZQB4AGkAdAAgADAA'
       const userEditedPreTool = `${quotedPreTool} & echo user`
 
-      // Missing ~/.orca/agent-hooks tree + mixed stale entries across all events + user entries.
+      // Missing ~/.orcavip/orcavip-hooks tree + mixed stale entries across all events + user entries.
       seed(
         `${JSON.stringify({
-          'orca-status': {
+          'orcavip-status': {
             PreInvocation: [{ type: 'command', command: quotedPreInvocation, timeout: 10 }],
             PostInvocation: [{ type: 'command', command: hourlyCaretPostInvocation, timeout: 30 }],
             Stop: [
@@ -179,7 +179,7 @@ describe('Antigravity Windows startup refresh and upgrade', () => {
       )
 
       await service.refreshManagedScripts()
-      expect(existsSync(join(home.dir, '.orca', 'agent-hooks'))).toBe(false)
+      expect(existsSync(join(home.dir, '.orcavip', 'orcavip-hooks'))).toBe(false)
       const hooksAfterRefresh = readFileSync(configPath(), 'utf8')
       const refreshedBundle = getBundle(hooksAfterRefresh)
       const expectedByEvent = Object.fromEntries(
@@ -235,7 +235,7 @@ describe('Antigravity Windows startup refresh and upgrade', () => {
         state: 'not_installed',
         managedHooksPresent: false
       })
-      expect(JSON.parse(readFileSync(configPath(), 'utf8'))['orca-status']).toEqual({
+      expect(JSON.parse(readFileSync(configPath(), 'utf8'))['orcavip-status']).toEqual({
         PreToolUse: [
           { matcher: '*', hooks: [{ type: 'command', command: userEditedPreTool, timeout: 15 }] }
         ],
