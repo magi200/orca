@@ -15,6 +15,9 @@ const rows = [
   row('signed-in-key', { forkedFrom: 'signed-in' }),
   row('desk', { scope: 'runtime' }),
   row('through-desk', { createdByDeviceId: 'desk' }),
+  row('relayed', { parentDeviceId: 'desk' }),
+  row('made-by-relayed', { createdByDeviceId: 'relayed' }),
+  row('relayed-moved-key', { forkedFrom: 'relayed' }),
   row('scanned'),
   row('made-by-scanned', { createdByDeviceId: 'scanned' }),
   row('orphan', { createdByDeviceId: 'gone' })
@@ -39,7 +42,14 @@ it('lets only a signed-in browser start an update', () => {
     for (const deviceId of ['signed-in', 'signed-in-key', 'through-desk']) {
       expect(call(deviceId, method), `${deviceId} ${method}`).not.toBeNull()
     }
-    for (const deviceId of ['scanned', 'made-by-scanned', 'orphan']) {
+    for (const deviceId of [
+      'scanned',
+      'made-by-scanned',
+      'orphan',
+      'relayed',
+      'made-by-relayed',
+      'relayed-moved-key'
+    ]) {
       expect(call(deviceId, method), `${deviceId} ${method}`).toBeNull()
     }
   }
