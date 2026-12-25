@@ -43,8 +43,22 @@ const row = async (name) => {
   return `[data-bot-row=${JSON.stringify(id)}] [data-worktree-title-inline-rename]`
 }
 const open = async (name) => press(port, await row(name))
-// A real mouse click rests on the row; its hover card would cover the picture and the next click.
-const page = async (label) => { await tap(port, label); await new Promise((resolve) => setTimeout(resolve, 1000)) }
+const shows = (text) => evaluate(port, `[...document.querySelectorAll('body *')].some((element) =>
+  !element.childElementCount && element.textContent.trim() === ${JSON.stringify(text)} && element.checkVisibility())`)
+const settle = () => new Promise((resolve) => setTimeout(resolve, 1000))
+/** Without the page itself on the screen, "nothing is marked" would say nothing. */
+async function settings() {
+  await tap(port, 'Settings')
+  await settle()
+  // The gear opens a menu first.
+  if (!await shows('Back to app')) await tap(port, 'Settings')
+  await until('the Settings page', () => shows('Back to app'), 20)
+}
+async function automations() {
+  await tap(port, 'Automations')
+  await until('the Automations page', () => evaluate(port, `[...document.querySelectorAll('h2')].some((element) => element.checkVisibility() && /automation/i.test(element.textContent))`), 20)
+}
+const back = async () => { await tap(port, 'Back to app'); await settle() }
 
 await open('Ada')
 await expectMarks('Ada is open', ['Ada', 'chat of Ada'])
@@ -52,17 +66,17 @@ await open('Bea')
 await expectMarks('Bea is open', ['Bea', 'chat of Bea'])
 await open('Team')
 await expectMarks('The group chat is open', ['Team'])
-await page('Settings')
+await settings()
 await expectMarks('Settings over the group chat', [], 0)
-await page('Back to app')
+await back()
 await expectMarks('Back from Settings to the group chat', ['Team'])
 await open('Ada')
 await expectMarks('Ada after the group chat', ['Ada', 'chat of Ada'])
-await page('Automations')
+await automations()
 await expectMarks('Automations over Ada', [])
-await page('Settings')
+await settings()
 await expectMarks('Settings over Ada', [], 0)
-await page('Back to app')
+await back()
 await open('Ada')
 await expectMarks('Ada again', ['Ada', 'chat of Ada'])
 process.exit(failed ? 1 : 0)
