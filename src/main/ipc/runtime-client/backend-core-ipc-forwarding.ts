@@ -42,7 +42,7 @@ export type BackendCoreIpcForwarder = {
   listRepos(event: IpcMainInvokeEvent): Promise<unknown>
 }
 
-const PORT_DISCONNECTED_MESSAGE = 'Orca disconnected. Try again after it reconnects.'
+const PORT_DISCONNECTED_MESSAGE = 'OrcaVIP disconnected. Try again after it reconnects.'
 const UNINTERRUPTED_WRITE_CHANNELS = new Set<string>(
   BACKEND_FILESYSTEM_UNINTERRUPTED_WRITE_CHANNELS
 )

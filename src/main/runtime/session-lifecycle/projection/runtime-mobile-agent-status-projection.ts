@@ -165,7 +165,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
 export type RuntimeHookAgentRowLookup = {
   providerSession: AgentProviderSessionMetadata | null
   executionHost: 'shared' | undefined
-  /** The host's Orca id for that provider session's conversation (see `AgentStatusEntry`). */
+  /** The host's OrcaVIP id for that provider session's conversation (see `AgentStatusEntry`). */
   orcaSessionId: string | null | undefined
   providerSessionAgentType: string | null
   providerSessionReceivedAt: number | null

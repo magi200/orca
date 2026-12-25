@@ -124,7 +124,7 @@ describe('a project a move leaves on this computer', () => {
     })
   })
 
-  it('starts a distro stopped outside Orca before the add, only once confirmed', async () => {
+  it('starts a distro stopped outside OrcaVIP before the add, only once confirmed', async () => {
     const calls: string[] = []
     connect.mockImplementation(async () => {
       calls.push('start')

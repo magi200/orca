@@ -90,7 +90,7 @@ export function HostedReviewHeaderLink({
               return
             }
           }
-          // Keep review details in Orca’s Checks tab.
+          // Keep review details in OrcaVIP’s Checks tab.
           onOpenHostedReviewInChecks()
         }}
       >

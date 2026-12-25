@@ -61,7 +61,7 @@ afterEach(async () => {
   db = undefined
 })
 
-/** Answers a reported approval through Orca's real answer path without storing its closing line,
+/** Answers a reported approval through OrcaVIP's real answer path without storing its closing line,
  *  reopens the host from disk, then runs startup adoption. */
 async function answerThenAdopt(
   answer: (dispatchId: string) => Promise<unknown>,

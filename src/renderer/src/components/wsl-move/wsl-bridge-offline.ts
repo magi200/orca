@@ -197,7 +197,7 @@ export function wslBridgeOfflineFolderGroupRows(
  * (even on WSL 1, so it comes first).
  * `move`: the existing move to the distro's host; `cannotMove`: it would refuse this project, so
  * its dialog is opened for the reason. `drivePath`: a Windows drive seen through WSL
- * reopens at its drive path, on WSL 1 too; `noDrivePath` when it has none Orca can open.
+ * reopens at its drive path, on WSL 1 too; `noDrivePath` when it has none OrcaVIP can open.
  * `none`: moves are paused (serve-only or a block), so only Remove is offered.
  */
 export type WslBridgeOfflineNextStep =

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { BotItemLinkJoin } from './bot-items-link-join'
 
 it('matches a pr link to its cached PR when the repository casing differs', () => {
-  const url = 'https://github.com/StablyAI/Orca/pull/42'
+  const url = 'https://github.com/StablyAI/OrcaVIP/pull/42'
   const join = new BotItemLinkJoin(
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: PR links read no worker state.
     {} as never,

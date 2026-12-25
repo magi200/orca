@@ -69,7 +69,7 @@ function sshShutdownTasks(): SshShutdownTask[] {
       ])
     },
     {
-      // Plain SSH terminals have no restoration owner and must end with Orca.
+      // Plain SSH terminals have no restoration owner and must end with OrcaVIP.
       targetId: '*plain-ssh',
       promise: closeAllPlainSshTerminals()
     }

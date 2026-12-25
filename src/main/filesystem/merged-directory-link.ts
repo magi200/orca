@@ -306,7 +306,7 @@ export async function junctionRefusal(directory: string, target: string): Promis
   } catch (error) {
     return error
   } finally {
-    // One left behind is harmless: sharing skips `.orca` names and removals never follow links.
+    // One left behind is harmless: sharing skips `.orcavip` names and removals never follow links.
     await removeDirectoryLink(probe).catch(() => {})
   }
 }

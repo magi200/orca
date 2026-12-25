@@ -43,7 +43,7 @@ export type WslMoveBlockerKind =
 
 export type WslMoveBlockerAction = 'wait' | 'end' | 'skip-project' | 'clear-scrollback'
 
-/** Stands in for the chats when Orca could not read any of them, so it names none to open. */
+/** Stands in for the chats when OrcaVIP could not read any of them, so it names none to open. */
 export const WSL_MOVE_UNREAD_CHATS_ID = 'native-chats'
 
 export type WslMoveBlockingChat = { sessionId: string; workspaceId: string; title: string | null }
@@ -53,7 +53,7 @@ export type WslMoveBlocker = {
   kind: WslMoveBlockerKind
   ids: string[]
   actions: WslMoveBlockerAction[]
-  /** Set when the ids are native chats. A field, not a kind: an older Orca reads the saved list. */
+  /** Set when the ids are native chats. A field, not a kind: an older OrcaVIP reads the saved list. */
   chats?: WslMoveBlockingChat[]
 }
 
@@ -71,7 +71,7 @@ export type WslMoveRefusalCode =
   /** The distro has no connected WSL host. */
   | 'wsl_move_host_unavailable'
   /**
-   * The host's server cannot take this move: it runs an older Orca and must update first, or
+   * The host's server cannot take this move: it runs an older OrcaVIP and must update first, or
    * (a `detail`) it runs this version but something other than the WSL host may have started it.
    */
   | 'wsl_move_host_update_required'
@@ -157,7 +157,7 @@ export type WslMoveResult =
        */
       reloadRequired: true
       /**
-       * Automations the host has not turned back on yet; Orca retries until it confirms. The
+       * Automations the host has not turned back on yet; OrcaVIP retries until it confirms. The
        * dialog must say they are off on the host for now, never hide it.
        */
       automationsPending?: string[]
@@ -229,7 +229,7 @@ export type WslMoveProgressEvent = {
    * for the window to give back while nothing else is selected.
    */
   focusBeforePause?: WslMoveFocusBeforePause
-  /** `auto`: Orca's own move (Stage 2), which never opens the move dialog. */
+  /** `auto`: OrcaVIP's own move (Stage 2), which never opens the move dialog. */
   initiator?: WslMoveInitiator
 }
 

@@ -1,4 +1,4 @@
-// Orca's Tools and Rules a running bot chat should have, with the bot's name, against what its
+// OrcaVIP's Tools and Rules a running bot chat should have, with the bot's name, against what its
 // provider context holds. The block is the host's own: a newer build's reaches a chat on its first
 // turn under that build, and a rename on the next turn of each chat.
 
@@ -27,7 +27,7 @@ export type BotLaunchedRules = {
   agent?: BotAgent
   /** The bot's name the launch prompt states. */
   name: string
-  /** The session's resolved Orca CLI command, kept across rules updates. */
+  /** The session's resolved OrcaVIP CLI command, kept across rules updates. */
   cliCommand?: string
   /** Whether the launch gave the agent `block` (a fresh context, or one that rebuilds its prompt). */
   delivered: boolean
@@ -43,7 +43,7 @@ export type BotTurnRules = {
   /** The bot's name as of the latest turn, or the launch's. */
   name: string
   cliCommand?: string
-  /** The key the agent holds, as far as Orca knows; null: unknown, so the next turn sends it. */
+  /** The key the agent holds, as far as OrcaVIP knows; null: unknown, so the next turn sends it. */
   held: string | null
   /** The session's receipt as this host last knew it. */
   recorded: string | null

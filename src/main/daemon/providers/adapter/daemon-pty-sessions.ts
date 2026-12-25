@@ -10,7 +10,7 @@ export class DaemonPtySessions {
   readonly inputClosed = new DaemonPtyInputClosedIncarnations()
   readonly initialCwds = new Map<string, string>()
   readonly wslDistros = new Map<string, string>()
-  /** ORCA_PANE_KEY a WSL session was spawned with; its shell's folder is read by it at Sleep. */
+  /** ORCAVIP_PANE_KEY a WSL session was spawned with; its shell's folder is read by it at Sleep. */
   readonly wslPaneKeys = new Map<string, string>()
   /** Bridge sessions this adapter turned into host loss; only their later close may find them gone. */
   readonly hostLost = new Set<string>()

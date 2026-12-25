@@ -23,7 +23,7 @@ const OTHER = 'rollout-2026-11-14T11-00-00-0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c.
 const DAY = join('2026', '11', '14')
 
 const roots: string[] = []
-// Without a platform, the home is one Orca manages on this host, as share runs it in the app.
+// Without a platform, the home is one OrcaVIP manages on this host, as share runs it in the app.
 function fixture(platform?: NodeJS.Platform) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'codex-account-history-')))
   roots.push(root)

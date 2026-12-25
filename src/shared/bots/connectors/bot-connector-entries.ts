@@ -95,7 +95,7 @@ export type BotConnectorFacts<Connection extends ComposioSignIn, Tool extends Ap
   /** iMessage's card when it answers for this bot; the bot's own record doesn't say. */
   imessage?: IMessageCard | null
   github: {
-    /** The orgs Orca is installed in where the host is linked; none until read. */
+    /** The orgs OrcaVIP is installed in where the host is linked; none until read. */
     installations: readonly ConnectorGitHubInstallation[]
     /** GitHub as a whole needs the owner (shown while no org is). */ needsOwner: boolean
   }
@@ -141,7 +141,7 @@ export function botToolAppEntryKey(name: string): string {
   return `app:${name}`
 }
 
-/** Saved values go through Orca's relay, so neither Orca nor its agent's CLI signs in. */
+/** Saved values go through OrcaVIP's relay, so neither OrcaVIP nor its agent's CLI signs in. */
 export function botToolAppSignsIn({
   tool,
   app

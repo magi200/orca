@@ -344,6 +344,6 @@ describe('RewindCheckpointService', () => {
     expect(
       applyRewindCheckpointStorage(db, { kind: 'delete-session', sessionId: 'sess-alias' })
     ).toEqual([])
-    expect(checkpointScopeRefPrefix('sess-alias')).toContain('refs/orca/checkpoints/')
+    expect(checkpointScopeRefPrefix('sess-alias')).toContain('refs/orcavip/checkpoints/')
   })
 })

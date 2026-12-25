@@ -51,7 +51,7 @@ afterEach(() => {
 it('never adopts an existing Home when the parent is restored before the first inspection', async () => {
   mkdirSync(home, { recursive: true })
   installFakeAppEnvironment({ getPath: () => home })
-  const projects = join(home, 'orca', 'projects')
+  const projects = join(home, 'orcavip', 'projects')
   const leaf = join(projects, 'Home')
   mkdirSync(leaf, { recursive: true })
   writeFileSync(join(leaf, 'private.txt'), 'existing')
@@ -69,5 +69,5 @@ it('never adopts an existing Home when the parent is restored before the first i
     }
   }
 
-  expect((await createInitialHomeProject())?.path).toBe(join(home, 'Orca Home'))
+  expect((await createInitialHomeProject())?.path).toBe(join(home, 'OrcaVIP Home'))
 })

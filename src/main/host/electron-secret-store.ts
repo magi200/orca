@@ -46,7 +46,7 @@ const darwinAsyncProtection: AsyncSecretProtectionAdapter = {
     const withheld = safeStorageWithheldReason()
     return withheld === null
       ? // Electron fixes the item's name before app.setName recases it, so app.getName() would be wrong.
-        'Orca could not use its "orca Safe Storage" keychain item. In Keychain Access, check that the login keychain is unlocked and that the item\'s Access Control allows Orca, then restart Orca. Do not delete the item: Orca cannot open what it already saved without it.'
+        'OrcaVIP could not use its "orca Safe Storage" keychain item. In Keychain Access, check that the login keychain is unlocked and that the item\'s Access Control allows OrcaVIP, then restart OrcaVIP. Do not delete the item: OrcaVIP cannot open what it already saved without it.'
       : `The OS keychain is unavailable for this run (${withheld}).`
   }
 }
@@ -115,7 +115,7 @@ export function assessSecretProtection(): SecretProtectionAssessment {
       gap:
         readLinuxBackend() === 'basic_text'
           ? // Chromium may leave an installed secret service unselected on unrecognized tiling desktops.
-            `Orca could not tell which keyring service this desktop uses${describeDesktop()}, so secrets are stored unencrypted — even if a secret service is already running. Start Orca with --password-store=gnome-libsecret (or --password-store=kwallet6 on KDE) to name one.`
+            `OrcaVIP could not tell which keyring service this desktop uses${describeDesktop()}, so secrets are stored unencrypted — even if a secret service is already running. Start OrcaVIP with --password-store=gnome-libsecret (or --password-store=kwallet6 on KDE) to name one.`
           : 'The OS keyring is unavailable, so secrets are stored unencrypted. Install and unlock gnome-keyring or kwallet to seal them.'
     }
   }
@@ -123,7 +123,7 @@ export function assessSecretProtection(): SecretProtectionAssessment {
   return readLinuxBackend() === 'basic_text'
     ? {
         level: 'obfuscated',
-        gap: 'Secrets are obfuscated with a built-in key, not protected by the OS keyring. Install and unlock gnome-keyring or kwallet, then restart Orca, to seal them properly.'
+        gap: 'Secrets are obfuscated with a built-in key, not protected by the OS keyring. Install and unlock gnome-keyring or kwallet, then restart OrcaVIP, to seal them properly.'
       }
     : { level: 'os', gap: null }
 }

@@ -35,7 +35,7 @@ import { signInError } from '../../telemetry/account-sign-in-telemetry'
 export const CLAUDE_SIGN_IN_NOT_FINISHED_MESSAGE =
   'Claude has not finished signing in to this account yet. Finish the sign-in in the terminal, then try again.'
 const CLAUDE_LOGIN_WITHOUT_ACCOUNT_MESSAGE =
-  'Claude login completed, but Orca could not resolve the account email.'
+  'Claude login completed, but OrcaVIP could not resolve the account email.'
 
 type StagedClaudeReauth = {
   staging: ClaudeAccountFolder

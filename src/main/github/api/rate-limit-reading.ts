@@ -1,7 +1,7 @@
 import type { GitHubRateLimitSnapshot } from '../../../shared/github/api/rate-limit-types'
 import { getRateLimit, lastRateLimitReading, type RateLimitBucketKind } from './rate-limit'
 
-// Healthy enough that a guard would pass either way, unless something outside Orca drains it before the background probe lands.
+// Healthy enough that a guard would pass either way, unless something outside OrcaVIP drains it before the background probe lands.
 const AMPLE_BUDGET_MAX_AGE_MS = 5 * 60_000
 const AMPLE_BUDGET_FRACTION = 0.2
 

@@ -160,7 +160,7 @@ export function getWindowsClaudeHookEntry(): string {
     '"%ORCA_CLAUDE_HOOK_IMPL%"',
     ':missing_impl',
     'echo {}',
-    // Require canonical ORCA_PANE_KEY before draining stdin so alias-only callers return immediately.
+    // Require canonical ORCAVIP_PANE_KEY before draining stdin so alias-only callers return immediately.
     ...buildWindowsHookEnvironmentGuardLines(),
     WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
     WINDOWS_HOOK_STDIN_DRAIN_COMMAND,

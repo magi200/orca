@@ -38,7 +38,7 @@ import {
 import { callWebhookHost, newWebhookOperationId, webhookErrorCode } from './webhook-host-client'
 import { copyWebhookSecret } from './webhook-secret-copy'
 
-/** Add signing secret / Change…: pick the sender, then paste its secret or have Orca make one. */
+/** Add signing secret / Change…: pick the sender, then paste its secret or have OrcaVIP make one. */
 export function WebhookSecretDialog({
   target,
   summary,
@@ -170,7 +170,7 @@ function SecretForm({
         <DialogDescription>
           {t(
             'bots.webhooks.secret.note',
-            'Orca then accepts only calls signed with this secret, so a leaked URL alone can’t start “{{automation}}”.',
+            'OrcaVIP then accepts only calls signed with this secret, so a leaked URL alone can’t start “{{automation}}”.',
             { automation: summary.automationName }
           )}
         </DialogDescription>
@@ -217,7 +217,7 @@ function SecretForm({
             }}
           >
             <ToggleGroupItem role="radio" aria-checked={mode === 'generate'} value="generate">
-              {t('bots.webhooks.secret.modeGenerate', 'Orca makes one')}
+              {t('bots.webhooks.secret.modeGenerate', 'OrcaVIP makes one')}
             </ToggleGroupItem>
             <ToggleGroupItem role="radio" aria-checked={mode === 'paste'} value="paste">
               {t('bots.webhooks.secret.modePaste', 'Paste the sender’s')}
@@ -228,7 +228,7 @@ function SecretForm({
           <p className="text-xs text-muted-foreground">
             {t(
               'bots.webhooks.secret.generateNote',
-              'Orca makes this secret. You copy it into {{sender}} next.',
+              'OrcaVIP makes this secret. You copy it into {{sender}} next.',
               { sender }
             )}
           </p>

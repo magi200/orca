@@ -115,7 +115,7 @@ describe('the Stage 2 kill switch', () => {
     await h.orchestrator().trigger('Ubuntu', 'connect')
     expect(h.ports.start).toHaveBeenCalledTimes(1)
     expect(ran).toEqual([])
-    // Orca's own cancel parks it as not-now with no answer: no automatic retry once Stage 2 is
+    // OrcaVIP's own cancel parks it as not-now with no answer: no automatic retry once Stage 2 is
     // back on, and the prompt asks again once the park lapses (the safe side).
     const record = h
       .orchestrator()

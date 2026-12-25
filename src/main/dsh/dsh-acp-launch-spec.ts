@@ -27,7 +27,7 @@ const DSH_SESSION_HISTORY: StructuredAgentSessionHistory = {
     })
 }
 
-/** Keeps a listing or tool-free session's files in its own Orca run folder, out of user history. */
+/** Keeps a listing or tool-free session's files in its own OrcaVIP run folder, out of user history. */
 async function dshSessionFolderArgs(folder: string, args: string[]): Promise<string[]> {
   const sessionsRoot = join(folder, 'sessions')
   await mkdir(sessionsRoot, { recursive: true, mode: 0o700 })
@@ -94,7 +94,7 @@ export function apply(ctx) {
     const names = ['read-only', 'workspace-write', 'danger-full-access']
     const sandbox = (session) => ctx.sandboxPolicy.resolve({ session }).mode
     const refuseSwitch = (session, name) => {
-      if (name !== sandbox(session)) throw new Error('Orca sets the permission of this chat. Change it in Orca.')
+      if (name !== sandbox(session)) throw new Error('OrcaVIP sets the permission of this chat. Change it in OrcaVIP.')
     }
     ctx.provide('permissionPresets', {
       names,
@@ -137,7 +137,7 @@ export function apply(ctx) {
 
 const DSH_PERMISSION_MODE_ENV = 'DSH_PERMISSION_MODE'
 
-// DSH reads this for its sandbox and approval policy; Chat permissions come from Orca.
+// DSH reads this for its sandbox and approval policy; Chat permissions come from OrcaVIP.
 export function scrubDshAcpEnvironment(
   env: Record<string, string>,
   inherited: NodeJS.ProcessEnv,

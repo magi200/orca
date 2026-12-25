@@ -38,7 +38,7 @@ describe('OpenAiTranscriptionSession', () => {
       expect(form.get('model')).toBe('gpt-transcribe')
       expect(form.getAll('languages[]')).toEqual(['de'])
       expect(form.has('language')).toBe(false)
-      expect(form.getAll('keywords[]')).toEqual(['Orca', 'transcribe.cpp'])
+      expect(form.getAll('keywords[]')).toEqual(['OrcaVIP', 'transcribe.cpp'])
       const file = form.get('file')
       if (!(file instanceof File)) {
         throw new Error('Expected WAV upload')
@@ -57,7 +57,7 @@ describe('OpenAiTranscriptionSession', () => {
         supportsKeywords: true
       }),
       'de',
-      ['Orca', 'Vec<T>', 'two\nlines', 'two\rlines', '   ', 'transcribe.cpp']
+      ['OrcaVIP', 'Vec<T>', 'two\nlines', 'two\rlines', '   ', 'transcribe.cpp']
     )
     const input = new Float32Array([
       -2,

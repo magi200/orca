@@ -142,8 +142,8 @@ export class DaemonPtySpawnResult {
     if (exitedResult) {
       return exitedResult
     }
-    if (wslDistro && opts.env?.ORCA_PANE_KEY) {
-      sessions.wslPaneKeys.set(sessionId, opts.env.ORCA_PANE_KEY)
+    if (wslDistro && opts.env?.ORCAVIP_PANE_KEY) {
+      sessions.wslPaneKeys.set(sessionId, opts.env.ORCAVIP_PANE_KEY)
     }
 
     if (effectiveCwd) {

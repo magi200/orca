@@ -1,4 +1,4 @@
-// Whom peer mail's sending turn acts for, as the receiving Orca reads it.
+// Whom peer mail's sending turn acts for, as the receiving OrcaVIP reads it.
 import * as z from 'zod'
 import { lazyZodSchema } from '../../../../../../shared/schema/lazy-zod-schema'
 import {
@@ -8,7 +8,7 @@ import {
 import type { ConnectorSource } from '../../../../../../shared/connectors/external-conversation-link'
 import { CONNECTOR_ASKER_PLACE_KINDS } from '../../../../../../shared/connector-asker-contract'
 
-// A person is read by their user id; a field or value a newer Orca added or changed is left out, never
+// A person is read by their user id; a field or value a newer OrcaVIP added or changed is left out, never
 // the person, so their ask is never read as the owner's alone.
 const CarriedPerson = lazyZodSchema(() =>
   z.object({
@@ -37,7 +37,7 @@ function readAsker(carried: unknown): BotRequestAsker[] {
     {
       ...identity,
       kind: 'person',
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a source a newer Orca added keeps the person; its label falls back to the raw source.
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a source a newer OrcaVIP added keeps the person; its label falls back to the raw source.
       source: identity.source as ConnectorSource,
       ...(name ? { name } : {}),
       ...(placeKind ? { placeKind } : {})
