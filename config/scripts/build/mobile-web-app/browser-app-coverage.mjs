@@ -82,7 +82,8 @@ export const STAND_IN_MODULES = {
   'src/terminal/preferences/settings/TerminalFontPreview': 'TerminalFontPreview',
   'src/notifications/delivery-policy/notification-permissions': 'notification-permissions',
   'src/notifications/delivery-policy/notification-opt-in-gate': 'notification-opt-in-gate',
-  'src/notifications/push-registration': 'push-registration'
+  'src/notifications/push-registration': 'push-registration',
+  'src/session/tabs/use-mark-viewed-agent-read': 'use-mark-viewed-agent-read'
 }
 
 /** Files where the browser app needs the phone's own version, not the one for a page inside the phone app.

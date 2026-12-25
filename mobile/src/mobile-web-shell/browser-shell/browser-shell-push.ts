@@ -1,13 +1,15 @@
 import {
   WEB_LOGIN_SERVICE_WORKER_PATH,
   type WebLoginPublicState,
+  type WebPushTestResult,
   type WebPushTarget
 } from '../../../../src/shared/web-login/web-login-contract'
 import type { PairingOffer } from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { decodeBase64Bytes } from '../../transport/encryption/base64-byte-codec'
 import { getNotificationNavigationTarget } from '../../notifications/navigation/notification-routing'
 import { browserHostIdOf } from './browser-shell-pairing'
-import { savePush } from './browser-shell-web-login'
+import { browserShellLanguage } from './browser-shell-copy'
+import { savePush, sendTestPush } from './browser-shell-web-login'
 
 const WANTED_KEY = 'orca.mobileWeb.pushWanted'
 const OPEN_HASH_PARAM = 'open'
@@ -62,7 +64,13 @@ async function subscribe(home: PairingOffer, session: Session): Promise<boolean>
   if (!endpoint || !keys?.p256dh || !keys.auth) {
     return false
   }
-  return 'ok' in (await savePush(home, { endpoint, p256dh: keys.p256dh, auth: keys.auth }))
+  const saved = await savePush(home, {
+    endpoint,
+    p256dh: keys.p256dh,
+    auth: keys.auth,
+    language: browserShellLanguage()
+  })
+  return 'ok' in saved
 }
 
 function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
@@ -107,6 +115,16 @@ export function refreshPush(home: PairingOffer, session: Session): void {
     void subscribe(home, session).catch((error: unknown) => {
       console.warn('[browser-shell] notifications could not be refreshed', error)
     })
+  }
+}
+
+/** One real push to this browser, after telling the PC its current subscription. */
+export async function testPush(home: PairingOffer, session: Session): Promise<WebPushTestResult> {
+  try {
+    return (await subscribe(home, session)) ? await sendTestPush(home) : 'failed'
+  } catch (error) {
+    console.warn('[browser-shell] the test notification could not be sent', error)
+    return 'failed'
   }
 }
 

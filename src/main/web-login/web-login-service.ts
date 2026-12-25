@@ -6,6 +6,7 @@ import type {
 } from '../../shared/web-login/web-login-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
+import { withNotificationPlace } from '../runtime/push/notifications/notification-place'
 import { WEB_LOGIN_DEVICE_CREATOR } from '../runtime/rpc/server/web-login-server-access'
 import { createMobileWebPageHandler } from '../runtime/rpc/transports/websocket/mobile-web-page-handler'
 import { loadBrowserAppBundle } from '../runtime/rpc/methods/mobile-delivery/browser-app-bundle'
@@ -21,7 +22,7 @@ import { WebLoginSettings } from './web-login-settings'
 import { openSecret, sealSecret, WebLoginStore, type WebLoginSession } from './web-login-store'
 
 type WebLoginServiceOptions = {
-  runtime: Pick<OrcaRuntimeService, 'onNotificationDispatched'>
+  runtime: OrcaRuntimeService
   runtimeRpc: OrcaRuntimeRpcServer
   userDataPath: string
   computers: WebLoginComputers
@@ -168,6 +169,8 @@ export class WebLoginService {
         void notifier.refresh()
         this.options.onChanged()
       },
+      testPush: (session) => notifier.test(session.id),
+      setViewing: (session, paneKey, sentAt) => notifier.setViewing(session.id, paneKey, sentAt),
       signOut: (session) => this.endSessions([session])
     })
     const listener = new WebLoginListener({
@@ -198,7 +201,7 @@ export class WebLoginService {
       hasUpgradeOrigin: true
     }))
     const detachAlerts = this.options.runtime.onNotificationDispatched((event) =>
-      notifier.local(event)
+      notifier.local(withNotificationPlace(this.options.runtime, event))
     )
     this.running = {
       listener,

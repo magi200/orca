@@ -1,8 +1,14 @@
+import type {
+  WebAlertChoices,
+  WebPushTestResult
+} from '../../../src/shared/web-login/web-login-contract'
 import {
   canPush,
+  testPush,
   turnPushOff,
   turnPushOn
 } from '../mobile-web-shell/browser-shell/browser-shell-push'
+import { saveAlertChoices } from '../mobile-web-shell/browser-shell/browser-shell-web-login'
 import type { NotificationPermissionState } from '../notifications/delivery-policy/notification-permissions'
 import { appSession } from './app-session'
 
@@ -47,4 +53,25 @@ export async function setPushOn(enabled: boolean): Promise<void> {
     throw new Error('notifications could not be changed')
   }
   login.pushOn = enabled
+}
+
+export async function saveAlerts(alerts: WebAlertChoices): Promise<boolean> {
+  const { home, login } = appSession()
+  if (!login || 'failed' in (await saveAlertChoices(home, alerts))) {
+    return false
+  }
+  login.alerts = alerts
+  return true
+}
+
+/** Why a test could not be shown here, or what the push service answered. */
+export async function sendTest(): Promise<WebPushTestResult | 'home-screen' | 'blocked'> {
+  const { home, login } = appSession()
+  if (!login || pushMissing() !== null) {
+    return 'home-screen'
+  }
+  if (Notification.permission === 'denied') {
+    return 'blocked'
+  }
+  return login.pushOn && Notification.permission === 'granted' ? testPush(home, login) : 'off'
 }

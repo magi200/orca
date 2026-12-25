@@ -8,6 +8,7 @@ import {
   browserHostIdOf,
   clearBrowserShellPairing
 } from '../mobile-web-shell/browser-shell/browser-shell-pairing'
+import { subscribeMobileUiLanguage } from '../i18n/mobile-i18n'
 import { loadHostCatalog } from '../host-catalog/host-store'
 import { useRpcClientContext } from '../transport/connection/client-context'
 import type { ConnectionState } from '../transport/connection/connection-state'
@@ -70,9 +71,11 @@ export function SessionKeeper(): null {
 
   useEffect(() => {
     const { home, login } = appSession()
+    let stopLanguage = () => {}
     if (login) {
       onNotificationTap((href) => appNavigator()?.open(href))
       refreshPush(home, login)
+      stopLanguage = subscribeMobileUiLanguage(() => refreshPush(home, login))
     }
     // Removed computers leave nothing of theirs open; without a sign-in the key goes too.
     const forgetRemoved = () =>
@@ -87,7 +90,11 @@ export function SessionKeeper(): null {
           clearBrowserShellPairing()
         }
       })
-    return clients.subscribeAllHosts(forgetRemoved)
+    const stopHosts = clients.subscribeAllHosts(forgetRemoved)
+    return () => {
+      stopLanguage()
+      stopHosts()
+    }
   }, [clients])
   return null
 }
