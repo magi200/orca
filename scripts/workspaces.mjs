@@ -42,10 +42,15 @@ if (mode === 'before') {
   await app(`(await window.api.repos.update({ repoId: ${JSON.stringify(repo.id)}, updates: { externalWorktreeVisibility: 'show' } }), true)`)
   const { workspaceDir } = await app('await window.api.settings.get()')
   check(same(workspaceDir, OLD_FOLDER), `The saved workspace folder is the old default (${workspaceDir})`)
-  for (const folder of [own, official]) check(path.resolve(folder).toLowerCase().startsWith(OLD_FOLDER.toLowerCase() + path.sep), `${folder} is in it`)
+  const inside = (folder, parent) => path.resolve(folder).toLowerCase().startsWith(parent.toLowerCase() + path.sep)
+  check(inside(official, OLD_FOLDER), `${official} is in it`)
   check(named(await listed()) === "its own and official Orca's", 'OrcaVIP sees both workspaces')
-  // Tells whether the checks after the update can fail at all; a build that already has the fix says "its own".
-  console.log(`     This version suggests for cleanup: ${await suggested({ includeAllWorkspaces: true })}`)
+  // Tells whether the checks after the update can fail at all: revision 1 suggests both and works in the old folder,
+  // later versions suggest only their own and have a folder of their own.
+  const now = await suggested({ includeAllWorkspaces: true })
+  const expected = now === 'its own' ? path.join(homedir(), 'orcavip', 'workspaces') : OLD_FOLDER
+  console.log(`     This version suggests for cleanup: ${now}`)
+  check(inside(own, expected), `${own} is in ${expected}`)
   writeFileSync(notes, JSON.stringify(filesOf(official)))
 }
 

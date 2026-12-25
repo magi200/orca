@@ -147,12 +147,14 @@ Test-Workspaces 'swapped' $swapped
 Check (Test-Path "$swapped\.git") 'It is still there'
 if ($updates) {
   # Its records go with the project; its workspaces must still be known.
-  $before = Invoke-App 'JSON.stringify((await window.api.repos.list()).map(({ id }) => id))'
-  Invoke-App "(await window.api.repos.removeForHost({ repoId: (await window.api.repos.list())[0].id, hostId: 'local' }), true)" | Out-Null
-  $none = Invoke-App '(await window.api.repos.list()).length'
+  $name = Split-Path $project -Leaf
+  $ids = "(await window.api.repos.list()).filter(({ path, executionHostId }) => path.endsWith('$name') && (executionHostId ?? 'local') === 'local').map(({ id }) => id).join()"
+  $before = Invoke-App $ids
+  Invoke-App "(await window.api.repos.removeForHost({ repoId: $before, hostId: 'local' }), true)" | Out-Null
+  $none = Invoke-App $ids
   $again = (Invoke-Cli $OrcaVip 'repo', 'add', '--path', $project).ok
-  $after = Invoke-App 'JSON.stringify((await window.api.repos.list()).map(({ id }) => id))'
-  Check ($none -eq '0' -and $again -and $after -ne $before) 'Took the project out of OrcaVIP and added it again'
+  $after = Invoke-App $ids
+  Check ($before.Length -gt 2 -and $none -eq '""' -and $again -and $after.Length -gt 2 -and $after -ne $before) "Took the project out of OrcaVIP and added it again ($before, then $none, then $after)"
 }
 $removed = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$ownWorkspace", '--force'
 Check ($removed.ok -and -not (Test-Path $ownWorkspace)) "OrcaVIP removes its own $(if (-not $removed.ok) { $removed | ConvertTo-Json -Depth 6 -Compress })"
