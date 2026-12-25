@@ -7,12 +7,8 @@ permissions:
   contents: read
 jobs:
   probe:
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-2022
     timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2022, windows-2025]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -20,24 +16,25 @@ jobs:
       - shell: pwsh
         run: |
           . ./scripts/rights.ps1
-          whoami /groups | Select-String 'Label|Administrators'
-          Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System | Select-Object EnableLUA, ConsentPromptBehaviorAdmin, PromptOnSecureDesktop, FilterAdministratorToken | Format-List
-          "me $PID $([Rights]::Of($PID)) session $((Get-Process -Id $PID).SessionId)"
-          Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object { "explorer $($_.Id) session $($_.SessionId) $([Rights]::Of($_.Id))" }
-          Get-ChildItem 'C:\Program Files (x86)\NSIS' -ErrorAction SilentlyContinue | Select-Object -First 5 Name
+          function Start-Limited([string]$Exe, [string]$Arguments) {
+            $action = if ($Arguments) { New-ScheduledTaskAction -Execute $Exe -Argument $Arguments } else { New-ScheduledTaskAction -Execute $Exe }
+            $who = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+            Register-ScheduledTask 'limited' -Action $action -Principal $who -Force | Out-Null
+            Start-ScheduledTask 'limited'
+          }
+          Start-Limited "$env:windir\System32\notepad.exe"
+          Start-Sleep 4
+          "task result $((Get-ScheduledTaskInfo 'limited').LastTaskResult)"
+          Get-Process notepad -ErrorAction SilentlyContinue | ForEach-Object { "notepad by a task $($_.Id) session $($_.SessionId) $([Rights]::Of($_.Id))"; $_ | Stop-Process -Force }
+          Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' AutoRestartShell 0 -Type DWord
           Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
-          Start-Sleep 2
-          Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object { "explorer came back $($_.Id) $([Rights]::Of($_.Id))"; $_ | Stop-Process -Force }
-          runas /trustlevel:0x20000 "$env:windir\explorer.exe"
+          Start-Sleep 3
+          "explorers left: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count)"
+          Start-Limited "$env:windir\explorer.exe"
           Start-Sleep 12
           Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object { "explorer now $($_.Id) session $($_.SessionId) $([Rights]::Of($_.Id))" }
-          runas /trustlevel:0x20000 "$env:windir\System32\notepad.exe"
-          Start-Sleep 3
-          Get-Process notepad -ErrorAction SilentlyContinue | ForEach-Object { "notepad by runas $($_.Id) $([Rights]::Of($_.Id))"; $_ | Stop-Process -Force }
-          $windows = (New-Object -ComObject Shell.Application).Windows()
-          "shell windows: $($windows.Count)"
           $hwnd = 0
-          $desktop = $windows.FindWindowSW(0, $null, 8, [ref]$hwnd, 1)
+          $desktop = (New-Object -ComObject Shell.Application).Windows().FindWindowSW(0, $null, 8, [ref]$hwnd, 1)
           "desktop: $([bool]$desktop)"
           if ($desktop) { $desktop.Document.Application.ShellExecute("$env:windir\System32\notepad.exe"); Start-Sleep 3
             Get-Process notepad -ErrorAction SilentlyContinue | ForEach-Object { "notepad through the shell $($_.Id) $([Rights]::Of($_.Id))" } }
