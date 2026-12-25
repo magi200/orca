@@ -7,6 +7,10 @@ import { usePageOpenTarget } from './page-open-target'
 vi.mock('../../navigation/restore/launch-place-session', () => ({
   useRecordedPageSession: () => () => {}
 }))
+vi.mock('../../transport/connection/host-client-hooks', () => ({
+  useHostClient: () => ({ client: null })
+}))
+vi.mock('../../bots/core/host-bots-read', () => ({ ensureBotHomeChat: vi.fn() }))
 
 const SESSION = '/h/h1/session/w1'
 const TRAIL: string[] = [`${SESSION}?standalone=1`, '/h/h1/session/w2']
@@ -21,6 +25,8 @@ function mountShell(route: BridgeInitRoute) {
   function Harness(next: typeof props) {
     target = usePageOpenTarget({
       ...next,
+      hostId: 'h1',
+      hostStatus: null,
       pageVersion: 99,
       isFocused: () => true,
       openNatively: () => {}
