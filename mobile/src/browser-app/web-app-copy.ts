@@ -89,6 +89,10 @@ const COPY = {
     'Something you typed or picked here isn’t saved and would be lost.',
     'Có chữ hoặc ảnh ở đây chưa được lưu, cập nhật bây giờ sẽ mất.'
   ],
+  draftUnsaved: [
+    'What you typed isn’t saved on this device yet. Keep the app open and type again to retry.',
+    'Chữ bạn vừa gõ chưa lưu được trên thiết bị này. Hãy giữ ứng dụng mở và gõ tiếp để thử lại.'
+  ],
   newBuildUnreachable: [
     'Can’t reach the computer. Try again in a moment.',
     'Chưa kết nối được máy tính. Hãy thử lại sau ít phút.'

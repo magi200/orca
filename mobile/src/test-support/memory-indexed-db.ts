@@ -1,7 +1,13 @@
 type Step = () => void
 
+/** Each fails one readwrite transaction: `full` stores nothing, `unconfirmed` stores it but reports a failure. */
+export type MemoryIndexedDbFault = 'full' | 'unconfirmed'
+
 /** The few IndexedDB calls the web app's device store makes, over a plain map of rows. */
-export function memoryIndexedDb(rows: Map<string, unknown>) {
+export function memoryIndexedDb(
+  rows: Map<string, unknown>,
+  nextFault: () => MemoryIndexedDbFault | undefined = () => undefined
+) {
   const name = (key: unknown) => JSON.stringify(key)
   const request = (result: unknown, started: Step[]) => {
     const made: { result: unknown; onsuccess: Step | null; onerror: null } = {
@@ -12,9 +18,22 @@ export function memoryIndexedDb(rows: Map<string, unknown>) {
     started.push(() => made.onsuccess?.())
     return made
   }
-  const transaction = () => {
+  const transaction = (_store: string, mode?: string) => {
     const steps: Step[] = []
-    const made: { objectStore: () => unknown; oncomplete: Step | null; onabort: null } = {
+    const fault = mode === 'readwrite' ? nextFault() : undefined
+    const before = new Map(rows)
+    let aborted = false
+    const made: {
+      error: null
+      abort: Step
+      objectStore: () => unknown
+      oncomplete: Step | null
+      onabort: Step | null
+    } = {
+      error: null,
+      abort: () => {
+        aborted = true
+      },
       oncomplete: null,
       onabort: null,
       objectStore: () => ({
@@ -31,10 +50,16 @@ export function memoryIndexedDb(rows: Map<string, unknown>) {
     }
     // Completes a turn after the last request, as a real one does, so a read may lead to a write.
     const run = () => {
-      const step = steps.shift()
+      const step = aborted ? undefined : steps.shift()
       if (step) {
         step()
         setTimeout(run)
+      } else if (aborted || fault === 'full') {
+        rows.clear()
+        before.forEach((value, key) => rows.set(key, value))
+        made.onabort?.()
+      } else if (fault === 'unconfirmed') {
+        made.onabort?.()
       } else {
         made.oncomplete?.()
       }
