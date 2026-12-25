@@ -1,4 +1,4 @@
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -68,23 +68,6 @@ const PACKAGE_BUILD_REDIRECTS = [
     to: 'react-native-svg/lib/module/elements.web.js'
   },
   {
-    // These subpaths resolve to the CommonJS build, which keeps all of sha2 (sha512 too); the esm one shakes.
-    // Resolved from mobile/ so src/shared importers take the app's copy, not a second one from the root.
-    from: '@noble/hashes/sha256',
-    to: '@noble/hashes/esm/sha256.js',
-    fromMobile: true
-  },
-  {
-    from: '@noble/hashes/utils',
-    to: '@noble/hashes/esm/utils.js',
-    fromMobile: true
-  },
-  {
-    from: '@noble/hashes/hkdf',
-    to: '@noble/hashes/esm/hkdf.js',
-    fromMobile: true
-  },
-  {
     // react-native-web pins an older color parser than expo-router's; every importer takes expo-router's,
     // the one react-native ships to the phone app, so both parse a color alike.
     from: '@react-native/normalize-colors',
@@ -123,6 +106,21 @@ async function viaDependency(build, via, dependency) {
   return { resolveDir: dirname(path), own }
 }
 
+// These subpaths resolve to the CommonJS build, which keeps all of sha2 (sha512 too); the esm one shakes.
+// Files of mobile/'s own copy, so src/shared importers don't bring a second one from the root.
+function mobileHashModules() {
+  const folder = join(mobileDir, 'node_modules', '@noble', 'hashes', 'esm')
+  return new Map(
+    ['sha256', 'utils', 'hkdf'].map((name) => {
+      const file = join(folder, `${name}.js`)
+      if (!existsSync(file)) {
+        throw new Error(`${PACKAGE_BUILD_PLUGIN_NAME}: ${file} no longer exists`)
+      }
+      return [`@noble/hashes/${name}`, realpathSync(file)]
+    })
+  )
+}
+
 export const packageBuildPlugin = {
   name: PACKAGE_BUILD_PLUGIN_NAME,
   setup(build) {
@@ -136,13 +134,18 @@ export const packageBuildPlugin = {
           'react-native-reanimated/lib/module/createAnimatedComponent/AnimatedComponent.js'
         )
     }
+    const hashModules = mobileHashModules()
     const filter = new RegExp(
-      `^(?:${PACKAGE_BUILD_REDIRECTS.map(({ from }) => escapeRegExp(from)).join('|')})$`
+      `^(?:${[...hashModules.keys(), ...PACKAGE_BUILD_REDIRECTS.map(({ from }) => from)].map(escapeRegExp).join('|')})$`
     )
     build.onResolve({ filter }, async (args) => {
       // A redirect to its own specifier comes back through here; let esbuild resolve that one.
       if (args.pluginData?.[PACKAGE_BUILD_PLUGIN_NAME]) {
         return undefined
+      }
+      const hashModule = hashModules.get(args.path)
+      if (hashModule) {
+        return { path: hashModule, sideEffects: false }
       }
       const redirect = PACKAGE_BUILD_REDIRECTS.find(
         ({ from, importer }) => from === args.path && (!importer || importer.test(args.importer))
@@ -154,7 +157,7 @@ export const packageBuildPlugin = {
       const { path, namespace, sideEffects, errors } = await build.resolve(redirect.to, {
         kind: args.kind,
         importer: args.importer,
-        resolveDir: via ? via.resolveDir : redirect.fromMobile ? mobileDir : args.resolveDir,
+        resolveDir: via ? via.resolveDir : args.resolveDir,
         pluginData: { [PACKAGE_BUILD_PLUGIN_NAME]: true }
       })
       // An upgrade that moves the target fails the build instead of shipping both copies again.
