@@ -24,17 +24,21 @@ function Save-Screen([string]$Name) {
     $picture.Save("$shots\$Name.png")
   } catch { Write-Host "     no picture $Name`: $($_.Exception.Message)" }
 }
-# The app's own process, not its helpers, which never have rights of their own.
-function Get-Main { @(Get-CimInstance Win32_Process -Filter "Name = 'OrcaVIP.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' }) | Sort-Object CreationDate | Select-Object -Last 1 }
+# The app's own process: its helpers never have rights of their own, and its background service has the same name.
+function Get-AppParts { @(Get-CimInstance Win32_Process -Filter "Name = 'OrcaVIP.exe'" | Where-Object { $_.ExecutablePath -notlike "$env:LOCALAPPDATA\OrcaVIP\daemon-host*" }) }
+function Get-Main { Get-AppParts | Where-Object { $_.CommandLine -notmatch '--type=' } | Sort-Object CreationDate | Select-Object -Last 1 }
+# As when a person quits it: the background service with the chats stays.
+function Close-App { Get-AppParts | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep -Seconds 3 }
 function Get-Services { @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "$env:LOCALAPPDATA\OrcaVIP\daemon-host*" }) }
 function Show-Rights([string]$When) {
   $main = Get-Main
   Write-Host "     $When`: OrcaVIP $($main.ProcessId) $([Rights]::Of($main.ProcessId)); background service $((Get-Services | ForEach-Object { "$($_.ProcessId) $([Rights]::Of($_.ProcessId))" }) -join ', ')"
 }
-function Open-App([string]$As, [string]$Arguments = "--remote-debugging-port=$($OrcaVip.Debug)") {
+function Open-App([string]$As, [int]$Seconds = 25) {
+  $Arguments = "--remote-debugging-port=$($OrcaVip.Debug)"
   $exe = (Get-AppExe $OrcaVip).FullName
   if ($As -eq 'administrator') { Start-Process $exe -ArgumentList $Arguments } else { (Get-Desktop).ShellExecute($exe, $Arguments) }
-  Start-Sleep -Seconds 25
+  Start-Sleep -Seconds $Seconds
   $has = [Rights]::Of((Get-Main).ProcessId)
   Check ($has -eq $As) "OrcaVIP is opened as $As (it is $has)"
 }
@@ -59,6 +63,8 @@ Set-Content "$env:USERPROFILE\.claude\settings.json" '{"env":{"ANTHROPIC_BASE_UR
 git config --global --add safe.directory '*'
 git -C $project init -q; git -C $project -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m start
 Start-Process node -ArgumentList "$PSScriptRoot/fake-claude-api.mjs", 'plain' -RedirectStandardOutput "$env:RUNNER_TEMP\api.txt" -WindowStyle Hidden
+# From here on the release page is only the stand-in, which offers nothing until it is started.
+Initialize-ReleasePage
 Install-App $PreviousInstaller
 Assert-App $OrcaVip $from
 Open-App $Rights
@@ -75,7 +81,7 @@ Show-Rights 'Before'
 Save-Screen '1-before'
 $old = Get-Main
 $services = @((Get-Services).ProcessId)
-Initialize-ReleasePage
+Check ($old.ProcessId -notin $services -and $services) "OrcaVIP $($old.ProcessId) and its background service are apart"
 $page = Start-ReleasePage 'orcavip-windows-setup.exe' $NextInstaller $to
 $asked = Get-Date
 
@@ -100,9 +106,16 @@ if ($How -eq 'web') {
     Check ($LASTEXITCODE -eq 0) "Web page: $part"
   }
 } elseif ($How -eq 'automatic') {
-  Invoke-App "(await window.api.settings.set({ automaticUpdateMode: 'auto', automaticUpdates: true }), void window.api.updater.check(), true)" | Out-Null
+  # Only a check that nobody asked for installs by itself, and OrcaVIP makes one when it starts.
+  Invoke-App "(await window.api.settings.set({ automaticUpdateMode: 'auto', automaticUpdates: true }), true)" | Out-Null
+  Start-Sleep -Seconds 3
+  Close-App
+  $asked = Get-Date
+  # The update may come at any moment from here.
+  Open-App $Rights -Seconds 3
+  $old = Get-Main
   $seen = ''
-  for ($i = 0; $i -lt 100 -and (Get-Process -Id $old.ProcessId -ErrorAction SilentlyContinue); $i++) {
+  for ($i = 0; $i -lt 120 -and (Get-Process -Id $old.ProcessId -ErrorAction SilentlyContinue); $i++) {
     $state = try { node "$PSScriptRoot/devtools.mjs" $OrcaVip.Debug '(({ state, version, installing, automaticInstallHeld, message }) => ({ state, version, installing, automaticInstallHeld, message }))(await window.api.updater.getStatus())' 2>$null } catch { '' }
     if ($state -and $state -ne $seen) { Write-Host "     $($seen = $state)" }
     Start-Sleep -Seconds 2
@@ -118,7 +131,7 @@ do {
   $setup = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '*orcavip-updater*' -or $_.Name -like '*orcavip-windows-setup*' })
   foreach ($one in $setup) { if ($commands.Add("$($one.CommandLine)")) { Write-Host "     installer $([Rights]::Of($one.ProcessId)): $($one.CommandLine)" } }
   $main = Get-Main
-  $again = $main -and $main.ProcessId -ne $old.ProcessId -and $main.CreationDate -gt $asked
+  $again = $main -and $main.ProcessId -ne $old.ProcessId -and $main.CreationDate -gt $old.CreationDate
 } until (($again -and -not $setup) -or (Get-Date) -gt $deadline)
 Write-Host "     $([int]((Get-Date) - $asked).TotalSeconds) s after asking"
 Start-Sleep -Seconds 30
@@ -137,20 +150,31 @@ if ($First) {
   Step 'The first update, from a version without the fix'
   Check ($has -eq 'normal') "It came back as $has"
   $answer = Send-Chat 'refused'
-  Write-Host "     the chat now says: $answer"
-  Check ($answer -match 'administrator') 'The chat says to open it as administrator'
+  Check ($answer -match '"status":"refused"') "A message is refused ($answer)"
   Start-Sleep -Seconds 3
   Save-Screen '4-refused'
+  # Its window can only be read with the debugging port, so quit it and open it in the same way.
+  Close-App
+  Open-App 'normal'
+  $words = "document.body.innerText.split('\n').filter((line) => /couldn|administrator|not sent|reach this/i.test(line)).join(' | ')"
+  Write-Host "     the chat shows: $(Invoke-App $words)"
+  node "$PSScriptRoot/tap.mjs" $OrcaVip.Debug 'Details' | Out-Host
+  Start-Sleep -Seconds 2
+  $details = Invoke-App $words
+  Write-Host "     after a click on Details: $details"
+  Check ($details -match 'administrator') 'Behind Details it says to open it as administrator'
+  Save-Screen '4-details'
   # What the message asks for: quit it, then right-click and Run as administrator.
-  Get-Process OrcaVIP -ErrorAction SilentlyContinue | Stop-Process -Force
-  Start-Sleep -Seconds 3
+  Close-App
   Open-App 'administrator'
+  Write-Host "     same background service: $((Get-Services).ProcessId -join ', ')"
   $answer = Send-Chat 'again'
   Check ($answer -eq 'answered') "After opening it as administrator, the same chat answers ($answer)"
   Save-Screen '5-administrator'
 } else {
   Check ($has -eq $Rights) "It came back as $has"
   $answer = Send-Chat 'after'
+  Check (-not (Compare-Object $services @((Get-Services).ProcessId))) 'Its background service was kept'
   Check ($answer -eq 'answered') "Without touching anything, the kept chat accepts a message and answers ($answer)"
   Save-Screen '4-answered'
 }
