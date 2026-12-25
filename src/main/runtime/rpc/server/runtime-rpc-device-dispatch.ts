@@ -51,6 +51,7 @@ type PairedDeviceContext = Pick<
   RpcDispatchStreamingOptions,
   | 'updateClientCapabilities'
   | 'deviceSelf'
+  | 'manualUpdateOnly'
   | 'renewPhonePass'
   | 'mobileRelayHosts'
   | 'peerDesktops'
@@ -107,6 +108,7 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcMobileDevices {
               ...this.desktopAccountSelf(device, authenticatedSocket.connectionId)
             }
           : undefined,
+      manualUpdateOnly: this.webLoginServers.manualUpdateOnly(device),
       renewPhonePass: authenticatedSocket
         ? (token) => this.accountPhones.renew(device.accountPhone, token)
         : undefined,
@@ -114,7 +116,8 @@ export class RuntimeRpcDeviceDispatch extends RuntimeRpcMobileDevices {
         authenticatedSocket && device.scope === 'mobile'
           ? this.readPairingDirectEndpoints
           : undefined,
-      mobileRelayHosts: this.mobileRelayHostCatalog ?? undefined,
+      mobileRelayHosts:
+        this.webLoginServers.hostsFor(device, this.mobileRelayHostCatalog) ?? undefined,
       // Only an authenticated desktop socket can say which installation it is.
       peerDesktops:
         device.scope === 'runtime' && authenticatedSocket

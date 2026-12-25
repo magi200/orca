@@ -56,6 +56,7 @@ export type RuntimeServiceCommandSurface = {
   onStructuredPromptsSettled(listener: (state: StructuredAttentionState) => void): () => void
   dispatchPluginNotification: RuntimeMobileNotificationController['dispatchPlugin']
   dispatchOwnerNotice: RuntimeMobileNotificationController['dispatchOwnerNotice']
+  takeOpenNoticeOfTurn: RuntimeMobileNotificationController['takeOpenNoticeOfTurn']
   setMobilePushRegistrar: RuntimeMobileNotificationController['setPushRegistrar']
   testMobilePushDevice: RuntimeMobileNotificationController['testPushDevice']
   registerMobilePushDevice: RuntimeMobileNotificationController['registerPushDevice']
@@ -192,6 +193,7 @@ export function installRuntimeServiceCommandSurface(
     },
     dispatchPluginNotification: notifications.dispatchPlugin.bind(notifications),
     dispatchOwnerNotice: notifications.dispatchOwnerNotice.bind(notifications),
+    takeOpenNoticeOfTurn: notifications.takeOpenNoticeOfTurn,
     setMobilePushRegistrar: notifications.setPushRegistrar.bind(notifications),
     testMobilePushDevice: notifications.testPushDevice.bind(notifications),
     registerMobilePushDevice: notifications.registerPushDevice.bind(notifications),
