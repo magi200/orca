@@ -45,11 +45,13 @@ export function ComputerUpdateSheet({
   visible,
   hostId,
   name,
+  connected,
   onClose
 }: {
   visible: boolean
   hostId: string
   name: string
+  connected: boolean
   onClose: () => void
 }) {
   const copy = useWebAppCopy()
@@ -61,11 +63,11 @@ export function ComputerUpdateSheet({
   const [retrying, setRetrying] = useState(false)
   const asks = run === null || run.at === 'ask-again' || retrying
   useEffect(() => {
-    if (!visible || !asks) {
+    setImpact(null)
+    if (!visible || !asks || !connected) {
       return
     }
     let shown = true
-    setImpact(null)
     void readHostOrcaRestartImpact(connections, hostId).then((read) => {
       if (shown) {
         setImpact(read)
@@ -74,7 +76,7 @@ export function ComputerUpdateSheet({
     return () => {
       shown = false
     }
-  }, [visible, asks, connections, hostId])
+  }, [visible, asks, connected, connections, hostId])
   const close = () => {
     onClose()
     setRetrying(false)
@@ -96,7 +98,7 @@ export function ComputerUpdateSheet({
     return () => clearTimeout(timer)
   }, [reloads, hostId])
   const start = () => {
-    if (impact) {
+    if (impact && connected) {
       setRetrying(false)
       startComputerUpdate(connections, hostId, name, impact, () => computerUpdateEnded(hostId))
     }
@@ -113,7 +115,9 @@ export function ComputerUpdateSheet({
           <Text style={styles.note}>
             {copy(run?.at === 'ask-again' ? 'confirmMore' : 'confirmWhat')}
           </Text>
-          {impact ? (
+          {!connected ? (
+            <Text style={styles.note}>{copy('computerAway')}</Text>
+          ) : impact ? (
             <WhatStops impact={impact} copy={copy} />
           ) : (
             <MobileStateView loading title={copy('confirmLooking')} />
@@ -121,7 +125,7 @@ export function ComputerUpdateSheet({
           <View style={styles.footer}>
             <SheetPrimaryButton
               label={copy('confirmUpdate')}
-              disabled={impact === null}
+              disabled={!connected || impact === null}
               onPress={start}
             />
           </View>
