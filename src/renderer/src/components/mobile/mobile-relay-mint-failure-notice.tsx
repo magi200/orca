@@ -49,26 +49,26 @@ export function MobileRelayMintFailureNotice({
   }, [busy])
   const visibleBusy = busy && showBusyFeedback
   const title = visibleBusy
-    ? t('auto.components.mobile.MobileRelayMintFailureNotice.retryingTitle', 'Retrying Orca Relay…')
+    ? t('auto.components.mobile.MobileRelayMintFailureNotice.retryingTitle', 'Retrying OrcaVIP Relay…')
     : providerMissing
       ? t(
           'auto.components.mobile.MobileRelayMintFailureNotice.unavailableTitle',
-          'Orca Relay isn’t available on this desktop.'
+          'OrcaVIP Relay isn’t available on this desktop.'
         )
       : signInPrompt === 'expired'
         ? t(
             'auto.components.mobile.MobileRelayMintFailureNotice.reconnectTitle',
-            'Your Orca account session expired.'
+            'Your OrcaVIP account session expired.'
           )
         : signInPrompt === 'sign-in'
           ? t(
               'auto.components.mobile.MobileRelayMintFailureNotice.signInTitle',
-              'Orca Relay needs an Orca account.'
+              'OrcaVIP Relay needs an OrcaVIP account.'
             )
           : notEntitled
             ? t(
                 'auto.components.mobile.MobileRelayMintFailureNotice.notEntitledTitle',
-                'Orca Relay isn’t included with this Orca account.'
+                'OrcaVIP Relay isn’t included with this OrcaVIP account.'
               )
             : t(
                 'auto.components.mobile.MobileRelayMintFailureNotice.title',
@@ -87,12 +87,12 @@ export function MobileRelayMintFailureNotice({
       : signInPrompt === 'expired'
         ? t(
             'auto.components.mobile.MobileRelayMintFailureNotice.reconnectBody',
-            'Sign in again to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+            'Sign in again to use OrcaVIP Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
           )
         : signInPrompt === 'sign-in'
           ? t(
               'auto.components.mobile.MobileRelayMintFailureNotice.signInBody',
-              'Sign in under Settings > Orca Account to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+              'Sign in under Settings > OrcaVIP Account to use OrcaVIP Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
             )
           : notEntitled
             ? t(
@@ -102,14 +102,14 @@ export function MobileRelayMintFailureNotice({
             : failure.code === 'relay_rate_limited'
               ? t(
                   'auto.components.mobile.MobileRelayMintFailureNotice.rateLimitedBody',
-                  'Orca Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+                  'OrcaVIP Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi.'
                 )
               : failure.code === 'relay_clock_skew' && failure.clockOffsetMs !== undefined
                 ? relayClockSkewMessage(failure.clockOffsetMs, t)
                 : failure.code === 'relay_tls_untrusted'
                   ? t(
                       'auto.components.mobile.MobileRelayMintFailureNotice.certificateBody',
-                      'Orca couldn’t verify the server’s certificate. Try another network or use LAN to pair over Tailscale or the same Wi‑Fi.'
+                      'OrcaVIP couldn’t verify the server’s certificate. Try another network or use LAN to pair over Tailscale or the same Wi‑Fi.'
                     )
                   : t(
                       'auto.components.mobile.MobileRelayMintFailureNotice.body',

@@ -17,7 +17,7 @@ describe('wslMoveQuiesceRefusal', () => {
       code: 'wsl_move_pause_failed',
       detail: 'sleep-failed',
       pauseReason: 'workspace_not_found',
-      reasons: ['Orca could not pause /home/me/src/app/.claude/worktrees/old.']
+      reasons: ['OrcaVIP could not pause /home/me/src/app/.claude/worktrees/old.']
     })
   })
 
