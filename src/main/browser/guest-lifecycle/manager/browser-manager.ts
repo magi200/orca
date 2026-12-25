@@ -74,7 +74,7 @@ export class BrowserManager extends BrowserManagerGrab {
   ): boolean {
     const renderer = this.resolveRendererForBrowserTab(browserTabId)
     const open: OpenLinkInTab | null = renderer
-      ? // The renderer owns Orca's tab model; forward the validated URL for materialization.
+      ? // The renderer owns OrcaVIP's tab model; forward the validated URL for materialization.
         (url, activateTab, referrer) => {
           this.pageInputCredit.consume(browserTabId)
           const referrerToken = referrer

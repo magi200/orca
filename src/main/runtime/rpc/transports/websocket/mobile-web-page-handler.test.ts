@@ -76,7 +76,7 @@ describe('phone page served to browsers', () => {
   })
 
   // Raw requests: fetch would normalize the traversal away and inflate the body.
-  const get = (path: string, encoding = 'identity', host = 'pc.local:6768') =>
+  const get = (path: string, encoding = 'identity', host = 'pc.local:6868') =>
     new Promise<{ status: number; encoding: string | undefined; policy: string; body: Buffer }>(
       (resolve, reject) => {
         httpRequest(
@@ -140,7 +140,7 @@ describe('phone page served to browsers', () => {
       const directives = (await get(path)).policy.split('; ')
       expect(directives).toContain("default-src 'none'")
       expect(directives).toContain("script-src 'self'")
-      expect(directives).toContain("connect-src 'self' ws://pc.local:6768 wss://pc.local:6768")
+      expect(directives).toContain("connect-src 'self' ws://pc.local:6868 wss://pc.local:6868")
       expect(directives).toContain("frame-ancestors 'none'")
     }
     const forged = await get('/mobile-web', 'identity', "x; script-src 'unsafe-inline'")

@@ -13,11 +13,11 @@ export type SetupTerminalCompletionHost = {
   ): Promise<RuntimeTerminalWait>
 }
 
-/** Whether the setup command Orca typed into a terminal is still running, and when it ends. */
+/** Whether the setup command OrcaVIP typed into a terminal is still running, and when it ends. */
 export class SetupTerminalCompletion {
   constructor(private readonly host: SetupTerminalCompletionHost) {}
 
-  /** Whether the setup Orca typed into this terminal is still running: its completion token is known
+  /** Whether the setup OrcaVIP typed into this terminal is still running: its completion token is known
    *  (none after a restart) and has not printed. Read-only, so a later completion wait still sees it. */
   isRunning(handle: string): boolean {
     const ptyId = this.host.getPtyIdForHandle(handle)
