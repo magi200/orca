@@ -24,7 +24,7 @@ function unsentText(field: EditableField): string {
     return ''
   }
   const text = 'value' in field && typeof field.value === 'string' ? field.value : field.textContent
-  return (text ?? '').trim()
+  return text ?? ''
 }
 
 export type PageSwapSafety = {
@@ -32,7 +32,7 @@ export type PageSwapSafety = {
   // once, so a slow page elsewhere cannot complete the round on this page's stale yes.
   answer(requestInFlight: boolean, retract: (() => void) | null): boolean
   // Text typed here and still in its field.
-  drafts(): string[]
+  drafts(): Element[]
   // The app left; the earlier answer is already void.
   disarm(): void
   // The page moved to another screen: text typed on the one it left is no longer a draft here.
@@ -98,7 +98,7 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
     },
     true
   )
-  function drafts(): string[] {
+  function drafts(): Element[] {
     for (const [ref, text] of typed) {
       const field = ref.deref()
       if (!field?.isConnected) {
@@ -118,7 +118,7 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
       if (text !== '' && carried.delete(text)) {
         remember(field, text)
       }
-      return text !== '' && refs.has(field) ? [text] : []
+      return text !== '' && refs.has(field) ? [field] : []
     })
   }
   return {

@@ -1,3 +1,4 @@
+import { verifyDraftRows, type DraftRow } from './verify-draft-rows'
 import {
   hostRowKey,
   readPageDeviceStore,
@@ -40,34 +41,7 @@ export type DurableDraftRow = {
   tryEarlySave: () => void
 }
 
-type Row = {
-  owner: DurableDraftRowOwner
-  backend: DurableDraftRowBackend | null
-  // Every read and write of the row runs in order, the load first.
-  chain: Promise<void>
-  state: 'pending' | 'loaded'
-  // After a failed read, no hook or save reads again until then; the text stays in memory meanwhile.
-  retryReadAt: number
-  // Concurrent writes of the same snapshot need just one acknowledgment.
-  latestSnapshot: string | undefined
-  // The last write didn't land, so the store may still hold what it was replacing.
-  writeFailed: boolean
-  writeVersion: number
-  editedSinceWrite: boolean
-  timer: ReturnType<typeof setTimeout> | null
-  // A write is queued and not started; it snapshots when it runs, so a second would add nothing.
-  writeQueued: boolean
-  hidingQueued: boolean
-  // Reads and writes queued or running; a row with any is released only once they settle.
-  steps: number
-  // The one read queued or running, which every load joins.
-  loading: Promise<void> | null
-  // Set when the row's owner closed it; runs when the row is dropped.
-  onReleased: (() => void) | null
-  handle: DurableDraftRow
-}
-
-const rows = new Map<string, Row>()
+const rows = new Map<string, DraftRow>()
 
 // One retry per row at most this often, however many hooks open it or saves land.
 const READ_RETRY_MS = 10_000
@@ -154,7 +128,7 @@ export function pageDraftRowBackend(
   return store?.available() ? deviceStoreDraftBackend(store, key, options) : MEMORY_BACKEND
 }
 
-function enqueue(row: Row, step: () => Promise<void>): Promise<void> {
+function enqueue(row: DraftRow, step: () => Promise<void>): Promise<void> {
   row.steps += 1
   row.chain = row.chain
     .then(step)
@@ -168,7 +142,7 @@ function enqueue(row: Row, step: () => Promise<void>): Promise<void> {
   return row.chain
 }
 
-function releaseIfIdle(row: Row): void {
+function releaseIfIdle(row: DraftRow): void {
   // A write that didn't land keeps the row, so a cleared draft can't come back from the store.
   if (
     row.onReleased &&
@@ -184,7 +158,7 @@ function releaseIfIdle(row: Row): void {
   }
 }
 
-async function load(row: Row, ignoreRetryWait = false): Promise<void> {
+async function load(row: DraftRow, ignoreRetryWait = false): Promise<void> {
   if (row.state !== 'pending' || (!ignoreRetryWait && Date.now() < row.retryReadAt)) {
     return
   }
@@ -203,7 +177,7 @@ async function load(row: Row, ignoreRetryWait = false): Promise<void> {
   }
 }
 
-async function write(row: Row, claim?: () => AbortSignal): Promise<void> {
+async function write(row: DraftRow, claim?: () => AbortSignal): Promise<void> {
   if (row.state !== 'loaded' || !row.backend) {
     // Still unread: save again once a read may be retried, so the text doesn't stay only in memory.
     row.timer ??= setTimeout(() => flush(row), Math.max(0, row.retryReadAt - Date.now()))
@@ -232,7 +206,7 @@ async function write(row: Row, claim?: () => AbortSignal): Promise<void> {
   }
 }
 
-function flush(row: Row, hiding = false): void {
+function flush(row: DraftRow, hiding = false): void {
   if (row.timer !== null) {
     clearTimeout(row.timer)
     row.timer = null
@@ -277,7 +251,7 @@ export function durableDraftRow(key: string, owner: DurableDraftRowOwner): Durab
     flushOnHideInstalled = true
     document.addEventListener('visibilitychange', flushPendingOnHide)
   }
-  const row: Row = {
+  const row: DraftRow = {
     owner,
     backend: null,
     chain: Promise.resolve(),
@@ -334,12 +308,12 @@ export async function saveAllDraftRows(): Promise<boolean> {
   const saving = [...rows.values()].filter((r) => r.timer !== null || r.writeFailed || r.steps)
   saving.forEach((row) => flush(row, true))
   await Promise.all(saving.map((row) => row.chain))
-  return saving.every((row) => !row.writeFailed && row.state === 'loaded')
+  return verifyDraftRows(rows)
 }
 
-/** What the store holds of the drafts open here, as JSON. */
-export const savedDraftRows = (): string[] =>
-  [...rows.values()].map((row) => (row.writeFailed ? '' : (row.latestSnapshot ?? '')))
+/** Snapshots of the drafts open here, as JSON. */
+export const savedDraftRows = (): Map<string, string> =>
+  new Map([...rows].map(([key, row]) => [key, row.writeFailed ? '' : (row.latestSnapshot ?? '')]))
 
 /**
  * Forgets a closed row once nothing is pending, so documents the page has left don't pile up.

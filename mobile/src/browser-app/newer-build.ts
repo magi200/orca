@@ -93,6 +93,12 @@ const nothingToLose = () =>
   !pickedOnThisScreen() &&
   attachmentsAreSaved()
 
+async function reloadIfSafe(): Promise<void> {
+  if (nothingToLose() && (await within(SAVE_MS, saveAllDraftRows(), false)) && nothingToLose()) {
+    reloadByItself()
+  }
+}
+
 /** After a connection comes back: tells of a newer build, and leaves loading it to the person. */
 export async function lookForNewBuild(): Promise<void> {
   await look()
@@ -111,16 +117,16 @@ export function startFollowingNewBuilds(): void {
     }
     const leftAlone = hiddenAt > 0 && Date.now() - hiddenAt > LEFT_ALONE_MS
     void look().then(async (out) => {
-      if (out && leftAlone && (await pagesMayReload()) && nothingToLose()) {
-        reloadByItself()
+      if (out && leftAlone && (await pagesMayReload())) {
+        await reloadIfSafe()
       }
       dismissed = null
       announce()
     })
   })
-  void look().then((out) => {
-    if (out && nothingToLose()) {
-      reloadByItself()
+  void look().then(async (out) => {
+    if (out) {
+      await reloadIfSafe()
     }
     announce()
   })
@@ -130,9 +136,7 @@ export function startFollowingNewBuilds(): void {
 export async function loadNewBuildIfSafe(): Promise<void> {
   if ((await look()) && nothingToLose()) {
     await sentRequestsSettle(SAVE_MS)
-    if (nothingToLose()) {
-      reloadByItself()
-    }
+    await reloadIfSafe()
   }
   announce()
 }
@@ -171,11 +175,8 @@ export async function loadNewBuild(anyway: boolean): Promise<LoadNewBuildAnswer>
 
 /** Screens of a replaced build are gone from the computer; its new page works. */
 export async function reloadOrShowStopped(): Promise<void> {
-  if (await look()) {
-    await within(SAVE_MS, saveAllDraftRows(), false)
-    if (reloadByItself()) {
-      return
-    }
+  if ((await look()) && (await within(SAVE_MS, saveAllDraftRows(), false)) && reloadByItself()) {
+    return
   }
   showStoppedPanel(browserShellCopy('startFailed'))
 }
