@@ -15,9 +15,10 @@ import { getIndexedWorktreeMap } from '@/store/slices/worktrees/listing/worktree
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import '../session-list/ai-vault-session-worktree'
 import { aiVaultResumeInSessionWorkspaceLabel } from '../session-list/ai-vault-session-worktree-affordances'
 import {
-  aiVaultSessionResumeWorktreeIds,
+  canJumpToAiVaultSessionWorktree,
   resolveAiVaultSessionWorktreeInfo,
   type AiVaultSessionWorktreeInfo
 } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-worktree'
@@ -57,11 +58,17 @@ export function resolveAiVaultSessionResumeState(args: {
   repos: readonly Repo[]
   targetState?: AiVaultSessionResumeTargetState
 }): AiVaultSessionResumeState {
-  const sessionWorktreeIds = aiVaultSessionResumeWorktreeIds(args.worktreeInfo)
-  const candidateWorktreeIds = new Set(sessionWorktreeIds)
-  if (args.activeWorktreeId) {
-    candidateWorktreeIds.add(args.activeWorktreeId)
-  }
+  const sessionWorktreeId =
+    canJumpToAiVaultSessionWorktree(args.worktreeInfo) && args.worktreeInfo?.worktreeId
+      ? args.worktreeInfo.worktreeId
+      : null
+
+  const candidateWorktreeIds = [
+    sessionWorktreeId,
+    args.activeWorktreeId && args.activeWorktreeId !== sessionWorktreeId
+      ? args.activeWorktreeId
+      : null
+  ].filter((value): value is string => Boolean(value))
   const targetState = resolveAiVaultResumeTargetState(args)
 
   for (const worktreeId of candidateWorktreeIds) {
@@ -77,7 +84,7 @@ export function resolveAiVaultSessionResumeState(args: {
     return {
       blocked: false,
       worktreeId,
-      usesSessionWorktree: sessionWorktreeIds.includes(worktreeId)
+      usesSessionWorktree: worktreeId === sessionWorktreeId
     }
   }
 
@@ -125,17 +132,18 @@ export function resolveAiVaultSessionResumeActions(args: {
   repos: readonly Repo[]
   targetState?: AiVaultSessionResumeTargetState
 }): AiVaultSessionResumeActions {
+  const sessionWorktreeId =
+    canJumpToAiVaultSessionWorktree(args.worktreeInfo) && args.worktreeInfo?.worktreeId
+      ? args.worktreeInfo.worktreeId
+      : null
   const targetState = resolveAiVaultResumeTargetState(args)
-  const sessionWorktreeIds = aiVaultSessionResumeWorktreeIds(args.worktreeInfo)
-  const sessionTargetId = sessionWorktreeIds.find((worktreeId) =>
-    resolveSupportedResumeWorktreeId({
-      sessionFilePath: args.sessionFilePath,
-      sessionExecutionHostId: args.sessionExecutionHostId,
-      worktreeId,
-      targetState
-    })
-  )
-  const sessionWorktreeId = sessionTargetId ?? sessionWorktreeIds[0] ?? null
+
+  const sessionTargetId = resolveSupportedResumeWorktreeId({
+    sessionFilePath: args.sessionFilePath,
+    sessionExecutionHostId: args.sessionExecutionHostId,
+    worktreeId: sessionWorktreeId,
+    targetState
+  })
   const activeTargetId = resolveSupportedResumeWorktreeId({
     sessionFilePath: args.sessionFilePath,
     sessionExecutionHostId: args.sessionExecutionHostId,

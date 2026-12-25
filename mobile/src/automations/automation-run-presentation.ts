@@ -139,10 +139,6 @@ const COPY: Record<
     t('automations.runFailures.agentNoCompletion', EN.agentNoCompletion),
   agentInterrupted: (_params, t) =>
     t('automations.runFailures.agentInterrupted', EN.agentInterrupted),
-  agentStoppedOnError: (params, t) =>
-    withParam(params, 'agent', (agent) =>
-      t('automations.runFailures.agentStoppedOnError', EN.agentStoppedOnError, { agent })
-    ),
   agentDidNotReceiveQueuedPrompt: (params, t) =>
     withParam(params, 'agent', (agent) =>
       t(

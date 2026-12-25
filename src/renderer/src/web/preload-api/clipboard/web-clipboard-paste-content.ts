@@ -9,7 +9,6 @@ import {
   type ClipboardPasteContent,
   type ReadClipboardPasteContentOptions
 } from '../../../../../shared/clipboard/clipboard-paste-content'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export async function readWebClipboardText(options?: ReadClipboardTextOptions): Promise<string> {
   return assertClipboardTextWithinLimitWithYield(
@@ -36,7 +35,7 @@ export async function readWebClipboardPasteContent(
       hasImage: (await clipboardHasImage()) === true
     }
   } catch (error) {
-    const imageProbeError = errorMessage(error)
+    const imageProbeError = error instanceof Error ? error.message : String(error)
     return { text, filePaths, linkHtml: '', hasImage: false, imageProbeError }
   }
 }

@@ -1,6 +1,4 @@
 // Public types for the Feishu/Lark router.
-import type { PendingPromptOption } from '../../shared/agent-status/contracts/agent-pending-prompt'
-import type { LarkCardText } from './lark-card-words'
 import type { Bot } from '../../shared/bot-types'
 import type { LarkAppCredential } from './lark-credential-store'
 import type { LarkStateStore } from './lark-state-store'
@@ -29,13 +27,13 @@ export type LarkPendingPrompt = {
   externalId: string
   promptId: string
   kind: 'approval' | 'question'
-  title: string | LarkCardText
+  title: string
   openMessageId: string
   chatId?: string
   isGroup?: boolean
   /** Its answer reaches the chat as a message. */
   answeredByMessage?: true
-  options?: readonly PendingPromptOption[]
+  options?: readonly { id: string; label: string }[]
 }
 
 export type LarkRouterDeps = {

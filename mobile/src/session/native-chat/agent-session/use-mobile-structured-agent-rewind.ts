@@ -41,8 +41,6 @@ const rewindCheckpointSchema = z.discriminatedUnion('canRestoreFiles', [
       'no-checkpoint',
       'capture-failed',
       'workspace-busy',
-      'folder-changed',
-      'folder-unverified',
       'checkpoint-unavailable'
     ])
   })
@@ -60,7 +58,7 @@ const rewindCheckpointRead = bindDeferredRpcOperation(
 
 const useAgentSessionRewind = createAgentSessionRewindHook(
   { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState },
-  (notice, left) => sayMobileNativeChatRewind(notice, undefined, left)
+  sayMobileNativeChatRewind
 )
 const presentation = () => () => true
 

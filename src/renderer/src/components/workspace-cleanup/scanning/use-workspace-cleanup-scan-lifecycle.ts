@@ -7,7 +7,6 @@ import { formatWorkspaceCleanupReadyToast } from './workspace-cleanup-scan-notic
 import { isWorkspaceCleanupScanSupersededError } from '@/store/slices/workspace-cleanup/workspace-cleanup-broad-scan-registry'
 import { canReuseWorkspaceCleanupScan } from '@/store/slices/workspace-cleanup/workspace-cleanup-scan-freshness'
 import { appStoreActions } from '@/store/actions'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export type WorkspaceCleanupScanLifecycle = {
   startWorkspaceCleanupScan: (options?: { notifyWhenReady?: boolean }) => void
@@ -79,7 +78,7 @@ export function useWorkspaceCleanupScanLifecycle({
                 'auto.components.workspace.cleanup.WorkspaceCleanupDialog.662b8ec3f8',
                 'Workspace cleanup scan failed'
               ),
-              { description: errorMessage(err) }
+              { description: err instanceof Error ? err.message : String(err) }
             )
           }
         })

@@ -2,11 +2,12 @@ import { jiraGetIssue } from '@/runtime/jira/runtime-jira-client'
 import { jiraLookupIssueSummary } from '@/runtime/jira/runtime-jira-summary-client'
 import { isIntegrationCredentialDecryptionError } from '../../../../../shared/secure-storage/integration-credential-errors'
 import type { JiraIssue } from '../../../../../shared/jira/jira-types'
-import type { JiraSlice } from './jira-slice-contract'
+import type { JiraSlice, JiraSliceGet, JiraSliceSet } from './jira-slice-contract'
 import {
   canWriteJiraReadResult,
   createJiraAbortError,
   currentJiraMutationGeneration,
+  evictStaleJiraCacheEntries,
   getJiraReadScope,
   inflightIssueRequests,
   inflightIssueSummaryRequests,
@@ -19,14 +20,12 @@ import {
   type InflightJiraReadRequest,
   type SharedJiraSummaryRequest
 } from './jira-read-coordination'
-import type { AppStoreGet, AppStoreSet } from '../../types'
-import { evictStaleEntries } from '@/store/slices/cache-entry-eviction'
 
 type JiraIssueReadActions = Pick<JiraSlice, 'lookupJiraIssueSummary' | 'fetchJiraIssue'>
 
 export function createJiraIssueReadActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: JiraSliceSet,
+  get: JiraSliceGet
 ): JiraIssueReadActions {
   return {
     lookupJiraIssueSummary: async (sourceContext, key, siteId, options) => {
@@ -61,7 +60,7 @@ export function createJiraIssueReadActions(
             inflightIssueSummaryRequests.get(cacheKey) === entry
           ) {
             set((state) => ({
-              jiraIssueSummaryCache: evictStaleEntries({
+              jiraIssueSummaryCache: evictStaleJiraCacheEntries({
                 ...state.jiraIssueSummaryCache,
                 [cacheKey]: { data: issue, fetchedAt: Date.now() }
               })
@@ -114,7 +113,7 @@ export function createJiraIssueReadActions(
             )
           ) {
             set((state) => ({
-              jiraIssueCache: evictStaleEntries({
+              jiraIssueCache: evictStaleJiraCacheEntries({
                 ...state.jiraIssueCache,
                 [issueCacheKey]: { data: issue, fetchedAt: Date.now() }
               })

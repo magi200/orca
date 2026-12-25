@@ -22,7 +22,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { handlePulseAnimationStart } from '@/components/ui/shared-animation-clock'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -189,10 +188,11 @@ export function IpynbKernelToolbar({
               <Loader2 className="size-3 animate-spin" />
             ) : kernel.status === 'ready' ? (
               <span
-                onAnimationStart={handlePulseAnimationStart}
                 className={cn(
                   'size-2 rounded-full',
-                  kernel.busy ? 'agent-working-pulse bg-muted-foreground' : 'bg-status-success'
+                  kernel.busy
+                    ? 'animate-pulse bg-muted-foreground motion-reduce:animate-none'
+                    : 'bg-status-success'
                 )}
               />
             ) : null}

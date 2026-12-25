@@ -7,8 +7,10 @@ import type {
   WorkspaceGroupBy,
   WorkspaceSortBy
 } from '../../../src/shared/workspace-view/workspace-view-options'
-import type { ProjectSectionCatalog } from './project-sections/project-section-catalog'
-import { buildMobileWorkspacePlan } from './workspace-list/workspace-list-sections'
+import {
+  buildMobileWorkspacePlan,
+  type ProjectSectionCatalog
+} from './workspace-list/workspace-list-sections'
 import { buildSectionRepoMap } from './workspace-list/section-repo-map'
 import type {
   FilterState,
@@ -77,24 +79,21 @@ export function useWorkspaceSections(args: {
 
   const plan = useMemo(
     () =>
-      buildMobileWorkspacePlan({
+      buildMobileWorkspacePlan(
         t,
-        worktrees: displayWorktrees,
+        displayWorktrees,
         sortMode,
         filters,
         search,
         groupMode,
         pinnedIds,
-        projectCatalog: withoutProjectsListedElsewhere(
-          projectCatalog,
-          displayWorktrees,
-          allHostRows
-        ),
+        withoutProjectsListedElsewhere(projectCatalog, displayWorktrees, allHostRows),
         workspaceStatuses,
+        undefined,
         showPinnedInGroups,
         repoHostIdByRepoId,
         lineageStores
-      }),
+      ),
     [
       repoHostIdByRepoId,
       lineageStores,

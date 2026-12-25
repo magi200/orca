@@ -1,4 +1,4 @@
-// Which paired computers are taking asks from this OrcaVIP's agents right now. A computer listens from
+// Which paired computers are taking asks from this Orca's agents right now. A computer listens from
 // its first pull in a session until a pull's caller goes away or it leaves; an answered pull keeps it,
 // since it pulls again at once, and a server restart starts with none. A computer seen within the last
 // minute is live: both `orca bot list` and `send --on-client` use the same live-listener rule, so one
@@ -16,12 +16,12 @@ export type ClientAskListener = {
   deviceId: string
   installationId: string
   name: string
-  /** The pairing fingerprint this OrcaVIP keys the computer's conversations by. */
+  /** The pairing fingerprint this Orca keys the computer's conversations by. */
   fingerprint: string
   session: string
   /** A teammate's computer pulls once per agent shared with it: the agent this pull's share is of. */
   sharedBotId?: string
-  /** Its agents it said a person always lets this OrcaVIP's agents ask, as of its latest pull. */
+  /** Its agents it said a person always lets this Orca's agents ask, as of its latest pull. */
   bots: { id: string; name: string }[]
   /** It allows more than it could name. */
   moreBots?: true
@@ -75,6 +75,9 @@ export type ClientAskListenerOwner = Pick<OrcaRuntimeService, 'getOrchestrationD
 const listenersByOwner = new WeakMap<ClientAskListenerOwner, Map<string, ClientAskListener>>()
 // The name each computer last pulled with, so a send while it's away can still name it.
 const namesByOwner = new WeakMap<ClientAskListenerOwner, Map<string, string>>()
+// Each pairing a re-pair replaced, by installation, to the pairing that replaced it; kept past the
+// pull that announced it, so a reply on the older conversation follows the computer.
+const replacementsByOwner = new WeakMap<ClientAskListenerOwner, Map<string, string>>()
 
 function listenersOf(owner: ClientAskListenerOwner): Map<string, ClientAskListener> {
   let listeners = listenersByOwner.get(owner)
@@ -120,6 +123,14 @@ export function clientAskPullStarted(
     namesByOwner.set(owner, names)
   }
   names.set(pull.installationId, pull.name)
+  if (pull.previousPairing !== undefined && pull.previousPairing !== caller.fingerprint) {
+    let replacements = replacementsByOwner.get(owner)
+    if (!replacements) {
+      replacements = new Map()
+      replacementsByOwner.set(owner, replacements)
+    }
+    replacements.set(keyOf(pull.previousPairing, pull.installationId), caller.fingerprint)
+  }
   listeners.set(key, {
     deviceId: caller.deviceId,
     installationId: pull.installationId,
@@ -222,7 +233,7 @@ function resolveLiveClients(
 const PLAIN_ID = /^[\w-]{1,100}$/
 
 /** Every live computer reachable by the asking agent, as `orca bot list` names it: by its
- *  installation id (`--on-client`), with the agents there it lets this OrcaVIP ask without a card.
+ *  installation id (`--on-client`), with the agents there it lets this Orca ask without a card.
  *  Uses the exact same resolution rule as `requireListeningClient` so listed entries and sends agree. */
 export function connectedClientRosters(
   owner: ClientAskListenerOwner,
@@ -256,7 +267,7 @@ export function connectedClientRosters(
   return clients
 }
 
-/** The name a computer last pulled with since this OrcaVIP started; null for one it hasn't seen. */
+/** The name a computer last pulled with since this Orca started; null for one it hasn't seen. */
 export function lastClientAskName(owner: ClientAskListenerOwner, selector: string): string | null {
   const names = namesByOwner.get(owner)
   if (!names) {
@@ -317,11 +328,32 @@ export function requireListeningClient(
   return client
 }
 
-/** The computer listening on that device: copies sharing its installation id have their own. */
-export function clientListeningOnDevice(
+/** The listening computer a conversation's environment names: the same device first, so copies
+ *  sharing an installation id stay apart; else the one that re-paired from `pairing`. */
+export function listenerForClientEnvironment(
   owner: ClientAskListenerOwner,
   deviceId: string,
-  installationId: string
+  installationId: string,
+  pairing: string
 ): ClientAskListener | null {
-  return listenersOf(owner).get(keyOf(deviceId, installationId)) ?? null
+  const listeners = listenersOf(owner)
+  const same = listeners.get(keyOf(deviceId, installationId))
+  if (same) {
+    return same
+  }
+  // The newest pairing that replaced this one, through every re-pair since.
+  const replacements = replacementsByOwner.get(owner)
+  const seen = new Set<string>()
+  let current = pairing
+  while (!seen.has(current) && replacements?.has(keyOf(current, installationId))) {
+    seen.add(current)
+    current = replacements.get(keyOf(current, installationId))!
+  }
+  const repaired = [...listeners.values()].filter(
+    (listener) =>
+      listener.installationId === installationId &&
+      current !== pairing &&
+      listener.fingerprint === current
+  )
+  return repaired.length === 1 ? repaired[0]! : null
 }

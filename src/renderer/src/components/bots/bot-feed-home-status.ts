@@ -16,16 +16,16 @@ import type { AgentSessionStatusSummary } from '../../../../shared/agent-session
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type { WindowOwnershipSnapshot } from '../../../../shared/window-ownership/window-claims'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import type { AgentPaneActivityFlags } from '../../../../shared/worktree/row-display/worktree-status-rollup'
 import {
   agentStatusEntryFromSessionSummary,
   botGroupFeedStatus,
   botHomeFeedAgentStatusEntries,
   EMPTY_FEED_AGENT_STATUS_ENTRIES,
-  homeFeedActivity,
+  feedAgentPaneActivityFlags,
   rankBotFeedHomeStatus,
-  sameFeedAgentStatusEntries,
-  sameHomeFeedActivity,
-  type HomeFeedActivity
+  sameAgentPaneActivityFlags,
+  sameFeedAgentStatusEntries
 } from './bot-feed-home-status-projection'
 
 export {
@@ -35,7 +35,7 @@ export {
   rankBotFeedHomeStatus
 }
 
-const EMPTY_HOME_FLAGS_MAP: ReadonlyMap<string, HomeFeedActivity> = new Map()
+const EMPTY_HOME_FLAGS_MAP: ReadonlyMap<string, AgentPaneActivityFlags> = new Map()
 const NO_SUBSCRIBE = (): (() => void) => () => {}
 
 /** Subscribes to the bot host's status feed for `homeWorkspaceId` only while `enabled` is true. */
@@ -198,14 +198,11 @@ export function useBotSessionFeedState(
   return useSyncExternalStore(subscribe, getSnapshot, () => null)
 }
 
-export const botHomeFeedKey = (hostId: BotRef['hostId'], homeKey: string): string =>
-  JSON.stringify([hostId, homeKey])
-
 /** Live home activity flags for every bot in `homes` whose home is owned by another window. */
 export function useUnownedBotHomeFeedActivityFlags(
   homes: readonly { home: FolderWorkspace; bot: BotRef | null }[],
   ownershipSnapshot: WindowOwnershipSnapshot
-): ReadonlyMap<string, HomeFeedActivity> {
+): ReadonlyMap<string, AgentPaneActivityFlags> {
   const feedsByHost = useMemo(() => {
     const map = new Map<
       BotRef['hostId'],
@@ -244,7 +241,7 @@ export function useUnownedBotHomeFeedActivityFlags(
 
   const cacheRef = useRef<{
     feedsByHost: typeof feedsByHost
-    flags: ReadonlyMap<string, HomeFeedActivity>
+    flags: ReadonlyMap<string, AgentPaneActivityFlags>
     sessionIds: Set<string>
   }>({ feedsByHost: new Map(), flags: EMPTY_HOME_FLAGS_MAP, sessionIds: new Set() })
 
@@ -280,14 +277,13 @@ export function useUnownedBotHomeFeedActivityFlags(
     [feedsByHost]
   )
 
-  const getSnapshot = useCallback((): ReadonlyMap<string, HomeFeedActivity> => {
+  const getSnapshot = useCallback((): ReadonlyMap<string, AgentPaneActivityFlags> => {
     if (feedsByHost.size === 0) {
       return EMPTY_HOME_FLAGS_MAP
     }
-    const next = new Map<string, HomeFeedActivity>()
+    const next = new Map<string, AgentPaneActivityFlags>()
     const sessionIds = new Set<string>()
-    for (const [hostId, bucket] of feedsByHost) {
-      const { feed, homeKeys } = bucket
+    for (const { feed, homeKeys } of feedsByHost.values()) {
       const byHome = new Map(
         [...homeKeys].map((key) => [key, new Map<string, AgentSessionStatusSummary>()])
       )
@@ -300,8 +296,8 @@ export function useUnownedBotHomeFeedActivityFlags(
       }
       for (const [homeKey, summaries] of byHome) {
         next.set(
-          botHomeFeedKey(hostId, homeKey),
-          homeFeedActivity(botHomeFeedAgentStatusEntries(summaries, homeKey))
+          homeKey,
+          feedAgentPaneActivityFlags(botHomeFeedAgentStatusEntries(summaries, homeKey))
         )
       }
     }
@@ -309,7 +305,7 @@ export function useUnownedBotHomeFeedActivityFlags(
     if (
       prev.feedsByHost === feedsByHost &&
       prev.flags.size === next.size &&
-      [...next].every(([key, value]) => sameHomeFeedActivity(prev.flags.get(key), value))
+      [...next].every(([key, value]) => sameAgentPaneActivityFlags(prev.flags.get(key), value))
     ) {
       prev.sessionIds = sessionIds
       return prev.flags

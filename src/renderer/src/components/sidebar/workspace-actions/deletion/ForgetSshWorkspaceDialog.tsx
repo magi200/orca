@@ -23,7 +23,6 @@ import type { SshWorkspaceForgetResolution } from './ssh-workspace-forget-resolu
 import { useRemovalUnsavedFiles } from './use-removal-unsaved-files'
 import { unsavedFilesLine } from './removal-unsaved-files'
 import type { SshConnectionStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { confirmUnsavedDiscard } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktree-on-host-selector'
 import {
@@ -137,7 +136,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
     }
   }
 
-  // Forget only OrcaVIP’s records; remote files, worktrees and branches survive.
+  // Forget only Orca’s records; remote files, worktrees and branches survive.
   const handleForget = async (): Promise<void> => {
     if (!isSelectedWorkspaceCurrent()) {
       refuseReplacedSelection()
@@ -162,7 +161,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
       }
       done()
     } catch (err) {
-      toast.error(errorMessage(err))
+      toast.error(err instanceof Error ? err.message : String(err))
       if (mountedRef.current) {
         setBusy(false)
       }
@@ -176,7 +175,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
           <DialogTitle>
             {t(
               'components.sidebar.ForgetSshWorkspaceDialog.removeFromOrcaTitle',
-              'Remove {{name}} from OrcaVIP?',
+              'Remove {{name}} from Orca?',
               { name: displayName }
             )}
           </DialogTitle>
@@ -184,7 +183,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
             {resolution.kind === 'wsl-offline'
               ? t(
                   'components.sidebar.ForgetSshWorkspaceDialog.wslOfflineLine',
-                  '{{name}} has files in {{distro}}, which OrcaVIP no longer opens from Windows. OrcaVIP stops its terminals and forgets it, leaving every file where it is.',
+                  '{{name}} has files in {{distro}}, which Orca no longer opens from Windows. Orca stops its terminals and forgets it, leaving every file where it is.',
                   { name: displayName, distro: resolution.distro }
                 )
               : resolution.kind !== 'saved'
@@ -219,7 +218,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
           <Button size="sm" onClick={() => void handleForget()} disabled={busy}>
             {busy
               ? t('components.sidebar.ForgetSshWorkspaceDialog.removing', 'Removing…')
-              : t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from OrcaVIP')}
+              : t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from Orca')}
           </Button>
         </DialogFooter>
       </DialogContent>

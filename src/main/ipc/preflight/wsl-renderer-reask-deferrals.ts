@@ -1,4 +1,6 @@
-import { broadcastToAllWindows, hasShownVisibleWindow } from '../../host/full-window-broadcast-port'
+import { BrowserWindow } from 'electron'
+import { isHiddenHelperContents } from '../../browser/hidden-helper-window'
+import { hasMainWindowBeenShown } from '../../window/visibility/main-window-visibility'
 import {
   deferUntilWslDistroRunning,
   readConfirmedRunningWslDistros
@@ -15,7 +17,7 @@ export const RENDERER_REASK_DEFERRAL_PREFIX = 'renderer-reask:'
 /**
  * After this long the poll stops serving a re-ask. A repeat refusal from the same distro and
  * reader is a no-op and does not revive it; the wait still drains on any list that sees the distro
- * run: window focus (at most once a minute), another OrcaVIP read, or the user's Retry.
+ * run: window focus (at most once a minute), another Orca read, or the user's Retry.
  */
 export const RENDERER_REASK_POLL_LIFETIME_MS = 30 * 60_000
 
@@ -42,7 +44,16 @@ function broadcastWslDistroRunning(distro: string): void {
   pendingBroadcasts.add(distro)
   queueMicrotask(() => {
     pendingBroadcasts.delete(distro)
-    broadcastToAllWindows(PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, distro)
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (window.isDestroyed()) {
+        continue
+      }
+      try {
+        window.webContents.send(PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, distro)
+      } catch {
+        // A renderer can disappear between isDestroyed() and send().
+      }
+    }
   })
 }
 
@@ -88,13 +99,28 @@ export async function pruneUnwantedReasks(): Promise<void> {
   }
 }
 
+// Only a window the user can see: a hidden helper, or an app window never shown (a background
+// launch), is not one, even where Windows reports it visible.
+function anyWindowVisible(): boolean {
+  return (
+    hasMainWindowBeenShown() &&
+    BrowserWindow.getAllWindows().some(
+      (window) =>
+        !window.isDestroyed() &&
+        !isHiddenHelperContents(window.webContents) &&
+        window.isVisible() &&
+        !window.isMinimized()
+    )
+  )
+}
+
 const rendererReaskRecheck = {
   prune: pruneUnwantedReasks,
   hasDeferredWork: () =>
     [...reasks.values()].some(
       (reask) => Date.now() - reask.registeredAt < RENDERER_REASK_POLL_LIFETIME_MS
     ),
-  canProbe: hasShownVisibleWindow,
+  canProbe: anyWindowVisible,
   // Lists running distros (never boots one); a confirmed list drains the deferrals it names.
   probe: () => readConfirmedRunningWslDistros()
 }
@@ -103,7 +129,7 @@ function reaskId(distro: string, key: string): string {
   return `${distro.trim().toLowerCase()}\0${RENDERER_REASK_DEFERRAL_PREFIX}${key}`
 }
 
-/** Tells renderers once `distro` runs, so they re-ask a background read it refused. */
+/** Tells renderers once `distro` runs, so they re-ask a background read it refused (E9). */
 export function broadcastWhenWslDistroRunning(
   distro: string,
   key: string,
@@ -122,7 +148,7 @@ export function broadcastWhenWslDistroRunning(
     broadcastWslDistroRunning(distro)
   })
   reasks.set(id, { distro, registeredAt: Date.now(), cancel, inUse: options.inUse })
-  // A distro started outside OrcaVIP is seen by no OrcaVIP probe; look again while renderers wait.
+  // A distro started outside Orca is seen by no Orca probe; look again while renderers wait.
   armWslDeferredRunningRecheck(rendererReaskRecheck, distro)
 }
 

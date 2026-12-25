@@ -28,8 +28,6 @@ export function useJiraIssueWorkspaceData({
   const [pendingField, setPendingField] = useState<string | null>(null)
   const [titleDraft, setTitleDraft] = useState('')
   const [labelsDraft, setLabelsDraft] = useState('')
-  // The labels as last filled in, so a label a teammate adds later never counts as removed here.
-  const [labelsSource, setLabelsSource] = useState('')
   const [commentDraft, setCommentDraft] = useState('')
   const [commentSubmitting, setCommentSubmitting] = useState(false)
   const requestIdRef = useRef(0)
@@ -148,7 +146,6 @@ export function useJiraIssueWorkspaceData({
     fullIssue,
     issueLoading,
     labelsDraft,
-    labelsSource,
     optimisticCommentsRef,
     pendingField,
     priorities,
@@ -157,7 +154,6 @@ export function useJiraIssueWorkspaceData({
     setCommentSubmitting,
     setFullIssue,
     setLabelsDraft,
-    setLabelsSource,
     setPendingField,
     setPriorities,
     setTitleDraft,

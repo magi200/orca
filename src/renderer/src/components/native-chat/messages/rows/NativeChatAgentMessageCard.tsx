@@ -29,9 +29,8 @@ import { agentMessageTranscriptText } from '../../../../../../shared/agent-sessi
 import { agentMessagePreviewLine } from '../../../../../../shared/agent-session/view/messages/agent-message-preview-line'
 import { agentMessageSessionWorker } from '../../../../../../shared/agent-session/view/messages/agent-message-dispatch'
 import {
-  isWorkerMailSender,
-  sessionWorkerActivityBadge,
-  unlistedWorkerActivityBadge
+  senderActivityBadge,
+  sessionWorkerActivityBadge
 } from '../../../../../../shared/orchestration/workers/worker-activity-badge'
 import { NativeChatAgentMessageSenderNames } from '../agent-senders/NativeChatAgentMessageSenders'
 import { useAgentMessageSenderView } from '../agent-senders/native-chat-agent-message-sender-view'
@@ -171,9 +170,9 @@ function SingleAgentMessageCard({
     ? worker.state === 'failed' && !sentBeforeFailure
       ? 'failed'
       : sessionWorkerActivityBadge(worker)
-    : isWorkerMailSender(sender)
-      ? unlistedWorkerActivityBadge(view.dot)
-      : view.dot === 'working'
+    : sender?.party.address.startsWith('dispatch:')
+      ? senderActivityBadge(view.dot)
+      : sender?.relation !== 'worker' && view.dot === 'working'
         ? 'running'
         : null
   return (

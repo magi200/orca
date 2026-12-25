@@ -1,6 +1,8 @@
-import type { RendererTerminalRescue } from '../../session-tabs/restoration/renderer-session-terminal-rescue'
-import { isReadyMobileTerminalSurface } from '../view/mobile-terminal-surface-readiness'
 import { applyRemoteViewerLaunchEnv } from './remote-viewer-launch-env'
+import type { MobileTerminalCommandOptions, MobileTerminalCommand } from './mobile-terminal-startup'
+import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
+import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
+import { OrcaRuntimeWithMobileChatForkCreate } from './mobile-terminal-chat-fork-create'
 import type { RuntimeMobileSessionCreateTerminalResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
 import {
@@ -14,14 +16,16 @@ import {
   listMobileTerminalShellChoices
 } from './mobile-terminal-shell-refusal'
 import { anchorTabOfCreate, mainPlacedAfter } from './mobile-terminal-create-anchor'
-import {
-  OrcaRuntimeWithCreateMobileSessionTerminal,
-  type MobileTerminalCreateOptions
-} from './mobile-terminal-create'
+import type { MobileTerminalCreateOptions } from './mobile-terminal-create'
 import { windowOwns } from '../../session-tabs/person/person-workspace-target'
 import { noteCallerOpenedTerminal } from '../../rpc/server/pairing/paired-terminal-creators'
 
-export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends OrcaRuntimeWithCreateMobileSessionTerminal {
+export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends OrcaRuntimeWithMobileChatForkCreate {
+  protected abstract resolveMobileSessionTerminalCommand(
+    workspace: TerminalWorkspaceLaunchScope,
+    opts: MobileTerminalCommandOptions
+  ): Promise<MobileTerminalCommand>
+
   protected abstract ensurePtyBackedMobileSurfaceForRendererTab(
     worktreeId: string,
     tabId: string
@@ -33,13 +37,27 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
     options?: { timeoutMs?: number; requireReady?: boolean; signal?: AbortSignal }
   ): Promise<RuntimeMobileSessionCreateTerminalResult>
 
+  protected abstract isReadyMobileTerminalSurface(
+    surface: RuntimeMobileSessionCreateTerminalResult | null
+  ): boolean
+
+  protected abstract deliverPendingStartupCommandToBareRendererPty(
+    worktreeId: string,
+    tabId: string
+  ): void
+
   protected abstract findMobileTerminalSurface(
     worktreeId: string,
     parentTabId: string,
     options?: { requireReady?: boolean }
   ): RuntimeMobileSessionCreateTerminalResult | null
 
-  protected abstract readonly rendererTerminalRescue: RendererTerminalRescue
+  protected abstract findLiveRegisteredPtyForRendererTab(
+    worktreeId: string,
+    tabId: string
+  ): RuntimePtyWorktreeRecord | null
+
+  protected abstract hasLiveShellForRendererTab(worktreeId: string, tabId: string): boolean
 
   /** The Windows shells a paired client may offer for a new terminal here; empty off Windows and over SSH. */
   async listMobileSessionTerminalShellChoices(worktreeSelector: string) {
@@ -72,7 +90,7 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
         ? undefined
         : requestedAfterTabId
     if (opts.sourceChatFork) {
-      return this.mobileChatForks.create({
+      return this.createMobileChatForkTerminal({
         workspace,
         worktreeId,
         list,
@@ -139,7 +157,7 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
           viewMode: opts.viewMode,
           targetGroupId: opts.targetGroupId,
           ...mainPlacedAfter(
-            () => this.mainLayoutTabMoves.tabOfRow(list, requestedAfterTabId),
+            () => this.mainLayoutTabOfRow(list, requestedAfterTabId),
             afterDesktopTabId
           ),
           supportsSplitGroupPlacement: opts.supportsSplitGroupPlacement,
@@ -217,8 +235,8 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
           timeoutMs: MOBILE_TERMINAL_SURFACE_TIMEOUT_MS,
           signal: opts.signal
         })
-        if (isReadyMobileTerminalSurface(surface)) {
-          this.rendererTerminalRescue.deliverPendingStartupCommand(worktreeId, reply.tabId)
+        if (this.isReadyMobileTerminalSurface(surface)) {
+          this.deliverPendingStartupCommandToBareRendererPty(worktreeId, reply.tabId)
           // The window spawned it outside this RPC, so the runtime's spawn point never saw the caller.
           noteCallerOpenedTerminal(surface.tab.terminal)
           return surface
@@ -229,7 +247,7 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
           signal: opts.signal
         }).catch(() => null)
         if (readySurface) {
-          this.rendererTerminalRescue.deliverPendingStartupCommand(worktreeId, reply.tabId)
+          this.deliverPendingStartupCommandToBareRendererPty(worktreeId, reply.tabId)
           noteCallerOpenedTerminal(readySurface.tab.terminal)
           return readySurface
         }
@@ -268,17 +286,17 @@ export abstract class OrcaRuntimeWithRunCreateMobileSessionTerminal extends Orca
         )
       } catch (error) {
         // Hidden-renderer publication can time out; rescue only a live-backed tab or rollback would leave a ghost (#7587).
-        if (this.rendererTerminalRescue.findRegisteredPty(worktreeId, reply.tabId)) {
+        if (this.findLiveRegisteredPtyForRendererTab(worktreeId, reply.tabId)) {
           const rescued = this.ensurePtyBackedMobileSurfaceForRendererTab(worktreeId, reply.tabId)
           if (rescued) {
-            this.rendererTerminalRescue.deliverPendingStartupCommand(worktreeId, reply.tabId)
+            this.deliverPendingStartupCommandToBareRendererPty(worktreeId, reply.tabId)
             return rescued
           }
         }
         // Disconnect or a live backing shell must never trigger tab rollback (#7718).
         if (
           isClientDisconnectedError(error) ||
-          this.rendererTerminalRescue.hasLiveShell(worktreeId, reply.tabId)
+          this.hasLiveShellForRendererTab(worktreeId, reply.tabId)
         ) {
           throw error
         }

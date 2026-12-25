@@ -29,8 +29,7 @@ export function BotPickFilter({
   onChange,
   onFocus,
   compact,
-  quiet,
-  flush
+  quiet
 }: {
   value: string
   /** What the field searches; bots unless given. */
@@ -42,8 +41,6 @@ export function BotPickFilter({
   compact?: boolean
   /** No fill or focus halo, matching a folder dialog's name field. */
   quiet?: boolean
-  /** Aligns search glass and text with a borderless 28px-avatar row rail. */
-  flush?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const text = label ?? t('bots.groups.filter', 'Filter bots')
@@ -52,16 +49,16 @@ export function BotPickFilter({
       <Search
         className={cn(
           'pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground',
-          flush ? 'left-[7px] size-3.5' : compact ? 'left-4.5 size-4' : 'left-2.5 size-3'
+          compact ? 'left-4.5 size-4' : 'left-2.5 size-3'
         )}
       />
       <Input
         ref={inputRef}
         autoFocus={autoFocus}
         density="compact"
-        inset={flush ? 'sidebarSearchIcon' : compact ? 'wideLeadingIcon' : 'leadingIcon'}
+        inset={compact ? 'wideLeadingIcon' : 'leadingIcon'}
         focusFeedback={quiet ? 'border' : 'default'}
-        className={cn(flush ? 'h-8' : compact && 'h-8.5')}
+        className={cn(compact && 'h-8.5')}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onFocus={onFocus}
@@ -124,7 +121,6 @@ export function BotPickRow({
   on,
   pop,
   indicator = 'badge',
-  flush = false,
   trailing,
   ...button
 }: {
@@ -136,8 +132,6 @@ export function BotPickRow({
   /** Pop the check in: it was just picked. */
   pop?: boolean
   indicator?: 'badge' | 'checkbox'
-  /** Compact 40px row height for borderless flush pickers. */
-  flush?: boolean
   trailing?: React.ReactNode
 } & Omit<React.ComponentPropsWithRef<'button'>, 'type' | 'className'>): React.JSX.Element {
   const check = useRef<HTMLSpanElement>(null)
@@ -155,10 +149,7 @@ export function BotPickRow({
       className={cn(
         'flex w-full items-center border border-transparent px-2 text-left outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50',
         indicator === 'checkbox'
-          ? cn(
-              flush ? 'h-10' : 'h-11',
-              'shrink-0 gap-2 rounded-md hover:bg-accent focus-visible:ring-inset aria-checked:bg-accent'
-            )
+          ? 'h-11 shrink-0 gap-2 rounded-md hover:bg-accent focus-visible:ring-inset aria-checked:bg-accent'
           : 'worktree-sidebar-card-hover gap-2.5 rounded-lg py-1.5'
       )}
     >

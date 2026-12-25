@@ -28,7 +28,6 @@ import {
 } from './daemon-live-handover-rebind'
 import type { DaemonEndpointIdentity } from '../protocol/daemon-hello-protocol'
 import type { DaemonProcessHandle } from './daemon-spawner'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export { liveHandoverDeclineReason, type LiveHandoverAttemptResult }
 export { tryCrossProtocolDaemonHandover } from './daemon-cross-protocol-handover'
@@ -309,7 +308,7 @@ export async function trySameProtocolDaemonHandover(params: {
       incumbent.disconnect()
       return null
     }
-    logKeepingRunningDaemon(errorMessage(error))
+    logKeepingRunningDaemon(error instanceof Error ? error.message : String(error))
     trackHandover('fallback_node', classifyHandoverFailureDetail(error, stage))
     return null
   }

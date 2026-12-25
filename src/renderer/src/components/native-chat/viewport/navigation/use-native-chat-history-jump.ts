@@ -11,15 +11,7 @@ export const NATIVE_CHAT_HISTORY_JUMP_MAX_PAGES = 1000
 export type NativeChatHistoryJumpTarget =
   | { kind: 'rail'; id: string }
   /** `budget` counts down the older pages it may read, shared by every try; spent, it is `budget-exhausted`. */
-  | {
-      kind: 'item'
-      id: string
-      offset?: number
-      sequence?: number
-      budget?: { pages: number }
-      /** Open the closed turn that hides the message. */
-      unfold?: true
-    }
+  | { kind: 'item'; id: string; offset?: number; sequence?: number; budget?: { pages: number } }
   | { kind: 'subagent'; agentId: string }
 
 /** What the committed transcript can do for a target now; `failed` means a page could not load, `budget-exhausted` means the page limit stopped before proving absence. */
@@ -33,7 +25,7 @@ export type HistoryJumpResult =
 
 export type NativeChatHistoryJumpStep = (
   target: NativeChatHistoryJumpTarget
-) => 'landed' | 'page' | 'stop' | 'unfolding'
+) => 'landed' | 'page' | 'stop'
 
 /** A rail pick lands once its message has a slot; an omitted one stops. */
 export function nativeChatRailJumpStep(
@@ -113,7 +105,6 @@ export function useNativeChatHistoryJump({
     ): Promise<HistoryJumpResult> => {
       const budget = target.kind === 'item' ? target.budget : undefined
       let retryAfterActivation = target.kind === 'subagent' || (target.kind === 'item' && !budget)
-      let unfolded = false
       let pages = 0
       for (;;) {
         if (signal.aborted) {
@@ -122,14 +113,6 @@ export function useNativeChatHistoryJump({
         const next = committedRef.current.step(target)
         if (next === 'landed') {
           return 'landed'
-        }
-        if (next === 'unfolding') {
-          if (unfolded) {
-            return 'missing'
-          }
-          unfolded = true
-          await nextCommit(signal)
-          continue
         }
         // A linked message may be newer than the warm tail, even when older history is exhausted.
         if (target.kind === 'item' && !budget && committedRef.current.readCurrent === false) {

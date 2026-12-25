@@ -1,7 +1,7 @@
-import { RateLimitServiceProviderCycles } from './service-provider-cycles'
+import { RateLimitServiceExplicitProviderCycles } from './service-explicit-provider-cycles'
 import * as readingFetch from './antigravity-reading-fetch'
 import { providerDisabledUsageSnapshot } from './disabled-usage-snapshot'
-import { MIN_REFETCH_MS, type ActiveRateLimitProvider } from './service-types'
+import { MIN_REFETCH_MS } from './service-types'
 import * as cf from './service-claude-freshness'
 
 type FetchCycle = (signal: AbortSignal) => Promise<void>
@@ -18,8 +18,7 @@ type BooleanQueuedFlag =
   | 'zcodeOnlyFetchQueued'
   | 'deepseekOnlyFetchQueued'
 
-export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProviderCycles {
-  protected readonly resetReads = new Set<ActiveRateLimitProvider>()
+export abstract class RateLimitServiceFetchQueue extends RateLimitServiceExplicitProviderCycles {
   private missingKimiFetchQueued = false
 
   protected clearQueuedKimiFetch(): void {
@@ -45,7 +44,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
       this.missingKimiFetchQueued = true
       return
     }
-    return this.runFetchQueue((signal) => this.kimiUsage.runCycle(signal))
+    return this.runFetchQueue((signal) => this.runFetchKimiOnlyCycle(signal))
   }
 
   protected onFetchQueueSettled(): void {}
@@ -59,9 +58,6 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
       !this.isWithinRefetchLimit(this.antigravityFetchStartedAt)
     ) {
       void this.fetchAntigravityOnly({ force: options?.force ?? false }).catch(() => {})
-    }
-    if (!this.isFetching || options?.scheduled) {
-      this.resetReads.clear()
     }
     if (this.isFetching) {
       if (options?.force || options?.scheduled) {
@@ -129,17 +125,17 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
   }
 
   protected fetchGrokOnly(o?: GatedFetchOptions): Promise<void> {
-    return this.fetchGated('grokOnlyFetchQueued', (s) => this.grokUsage.runCycle(s, o), o)
+    return this.fetchGated('grokOnlyFetchQueued', (s) => this.runFetchGrokOnlyCycle(s, o), o)
   }
 
   protected fetchKimiOnly(o?: GatedFetchOptions): Promise<void> {
-    return this.fetchGated('kimiOnlyFetchQueued', (s) => this.kimiUsage.runCycle(s, o), o)
+    return this.fetchGated('kimiOnlyFetchQueued', (s) => this.runFetchKimiOnlyCycle(s, o), o)
   }
 
   protected fetchCursorOnly(options?: { force?: boolean }): Promise<void> {
     return this.fetchQueuedProvider(
       'cursorOnlyFetchQueued',
-      (s) => this.cursorUsage.runCycle(s, { force: options?.force ?? false }),
+      (s) => this.runFetchCursorOnlyCycle(s, { force: options?.force ?? false }),
       options?.force
     )
   }
@@ -155,7 +151,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
   protected fetchOpenCodeGoOnly(options?: { force?: boolean }): Promise<void> {
     return this.fetchQueuedProvider(
       'openCodeGoOnlyFetchQueued',
-      (s) => this.openCodeGoUsage.runCycle(s, { force: options?.force ?? false }),
+      (s) => this.runFetchOpenCodeGoOnlyCycle(s, { force: options?.force ?? false }),
       options?.force
     )
   }
@@ -163,7 +159,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
   protected fetchZcodeOnly(options?: { force?: boolean }): Promise<void> {
     return this.fetchQueuedProvider(
       'zcodeOnlyFetchQueued',
-      (s) => this.zcodeUsage.runCycle(s, { force: options?.force ?? false }),
+      (s) => this.runFetchZcodeOnlyCycle(s, { force: options?.force ?? false }),
       options?.force
     )
   }
@@ -171,7 +167,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
   protected fetchDeepSeekOnly(options?: { force?: boolean }): Promise<void> {
     return this.fetchQueuedProvider(
       'deepseekOnlyFetchQueued',
-      (s) => this.deepSeekUsage.runCycle(s, { force: options?.force ?? false }),
+      (s) => this.runFetchDeepSeekOnlyCycle(s, { force: options?.force ?? false }),
       options?.force
     )
   }
@@ -298,19 +294,19 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
       const { allowDisabled } = this.kimiOnlyFetchQueued
       this.kimiOnlyFetchQueued = false
       this.missingKimiFetchQueued = false
-      return (signal) => this.kimiUsage.runCycle(signal, { allowDisabled })
+      return (signal) => this.runFetchKimiOnlyCycle(signal, { allowDisabled })
     }
     if (this.grokOnlyFetchQueued) {
       const { allowDisabled } = this.grokOnlyFetchQueued
       this.grokOnlyFetchQueued = false
-      return (signal) => this.grokUsage.runCycle(signal, { allowDisabled })
+      return (signal) => this.runFetchGrokOnlyCycle(signal, { allowDisabled })
     }
     const booleanQueued: readonly [BooleanQueuedFlag, FetchCycle][] = [
-      ['cursorOnlyFetchQueued', (s) => this.cursorUsage.runCycle(s, { force: true })],
+      ['cursorOnlyFetchQueued', (s) => this.runFetchCursorOnlyCycle(s, { force: true })],
       ['copilotOnlyFetchQueued', (s) => this.runFetchCopilotOnlyCycle(s, { force: true })],
-      ['openCodeGoOnlyFetchQueued', (s) => this.openCodeGoUsage.runCycle(s, { force: true })],
-      ['zcodeOnlyFetchQueued', (s) => this.zcodeUsage.runCycle(s, { force: true })],
-      ['deepseekOnlyFetchQueued', (s) => this.deepSeekUsage.runCycle(s, { force: true })]
+      ['openCodeGoOnlyFetchQueued', (s) => this.runFetchOpenCodeGoOnlyCycle(s, { force: true })],
+      ['zcodeOnlyFetchQueued', (s) => this.runFetchZcodeOnlyCycle(s, { force: true })],
+      ['deepseekOnlyFetchQueued', (s) => this.runFetchDeepSeekOnlyCycle(s, { force: true })]
     ]
     for (const [flag, run] of booleanQueued) {
       if (this[flag]) {
@@ -321,7 +317,7 @@ export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProvide
     if (this.missingKimiFetchQueued) {
       this.missingKimiFetchQueued = false
       if (this.canRunQueuedKimiFetch()) {
-        return (signal) => this.kimiUsage.runCycle(signal)
+        return (signal) => this.runFetchKimiOnlyCycle(signal)
       }
     }
     return null

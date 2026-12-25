@@ -19,7 +19,7 @@ import {
   setComposerMemberBaseBranch,
   setComposerGitMembers,
   subscribeComposerMemberBaseBranches
-} from '@/lib/workspace/creation/composer-member-base-branches-draft'
+} from './composer-member-base-branches-draft'
 
 type ComposerMemberBaseBranchesSectionProps = {
   projectId: string | null | undefined

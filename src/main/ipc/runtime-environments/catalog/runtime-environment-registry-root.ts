@@ -1,10 +1,10 @@
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { app } from 'electron'
 import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { parseRelayedWslHostEnvironmentId } from '../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 
 /** Where the paired-runtime registry lives; read per call, after `app.setName` settles the casing. */
 export function getRuntimeEnvironmentRegistryRoot(): string {
-  return getAppEnvironment().getPath('userData')
+  return app.getPath('userData')
 }
 
 /** The pairing a call to this environment should pin; throws for an environment no longer paired.

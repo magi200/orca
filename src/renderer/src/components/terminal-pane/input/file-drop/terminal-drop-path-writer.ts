@@ -3,6 +3,7 @@ import { separateImagePasteFromFollowingText } from '../../../../../../shared/te
 import { hasControlByte } from '../../../../../../shared/shell/launch/startup-command-submission'
 import { shellEscapePath } from '../../../../../../shared/shell/launch/shell-path-quoting'
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
+import '../paste/terminal-bracketed-paste'
 import { wrapTerminalBracketedPasteText } from '../../../../../../shared/terminal/input/terminal-bracketed-paste-text'
 import {
   canPasteImageDropPathRaw,

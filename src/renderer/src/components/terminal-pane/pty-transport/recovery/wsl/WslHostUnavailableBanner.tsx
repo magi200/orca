@@ -5,7 +5,7 @@ import {
   getWslHostServerFilesMissingLabel,
   getWslHostsTurnedOffLabel,
   getWslHostsTurnOnLabel
-} from '@/runtime/hosts/wsl/wsl-host-row-status'
+} from '../../../../sidebar/host-admission/wsl/wsl-host-row-status'
 import type { WslHostUnavailableReason } from '../../../../../runtime/hosts/wsl/wsl-host-availability'
 import { useTranslate } from '@/i18n/use-translate'
 

@@ -184,11 +184,7 @@ function readEntry<K extends RecordField>(
   return record && id !== null && Object.hasOwn(record, id) ? record[id] : undefined
 }
 
-export const subscribeAppStoreEntry = <K extends RecordField>(
-  field: K,
-  id: EntryId<K>,
-  listener: () => void
-): (() => void) =>
+const subscribeEntry = (field: RecordField, id: string, listener: () => void): (() => void) =>
   typeof useAppStore.subscribeKeys === 'function'
     ? subscribeRecordEntry(useAppStore, field, id, listener)
     : useAppStore.subscribe(listener)
@@ -207,8 +203,7 @@ export function useAppStoreEntry<K extends RecordField, R>(
 ): Entry<K> | R {
   const view = useAppStateView()
   const subscribe = useCallback(
-    (listener: () => void) =>
-      id === null ? noopUnsubscribe : subscribeAppStoreEntry(field, id, listener),
+    (listener: () => void) => (id === null ? noopUnsubscribe : subscribeEntry(field, id, listener)),
     [field, id]
   )
   const select = selector ?? identity

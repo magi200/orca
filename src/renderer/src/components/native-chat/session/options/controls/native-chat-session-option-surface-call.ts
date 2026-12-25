@@ -4,7 +4,6 @@ import { agentSessionThrownFailure } from '../../../../../../../shared/agent-ses
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { agentSessionWriteFailureText } from '../../../messages/notices/agent-session-write-notice-text'
 import { SessionOptionApplyError } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-apply-failure'
-import { errorMessage } from '../../../../../../../shared/errors/error-message'
 import { sessionOptionApplyErrorText } from './native-chat-session-option-apply-error-text'
 
 /** Translate host log errors through the failure table; local errors are already user-facing. */
@@ -15,7 +14,7 @@ function optionUpdateFailureDescription(error: unknown): string {
   if (error instanceof SessionOptionApplyError) {
     return sessionOptionApplyErrorText(error)
   }
-  return errorMessage(error)
+  return error instanceof Error ? error.message : String(error)
 }
 
 export function runSessionOptionSurfaceCall<T>(

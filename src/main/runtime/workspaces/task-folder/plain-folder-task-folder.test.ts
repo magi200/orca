@@ -7,10 +7,8 @@ import {
   assertCompanionMembersCleanForRemoval,
   cleanupCompanionMembersForWorktree
 } from './project-worktree-companion-cleanup'
-import {
-  materializePlainFolderTaskFolder,
-  resolvePlainFolderMemberRelativePath
-} from './plain-folder-task-folder'
+import { materializePlainFolderTaskFolder } from './plain-folder-task-folder'
+import { assertMemberIdentity } from './reviewed-member-action'
 
 const tempDirs: string[] = []
 
@@ -63,7 +61,7 @@ function initGitRepo(repoPath: string): void {
     cwd: repoPath,
     stdio: 'ignore'
   })
-  execFileSync('git', ['config', 'user.name', 'OrcaVIP Test'], { cwd: repoPath, stdio: 'ignore' })
+  execFileSync('git', ['config', 'user.name', 'Orca Test'], { cwd: repoPath, stdio: 'ignore' })
   execFileSync('git', ['commit', '--allow-empty', '-m', 'init'], { cwd: repoPath, stdio: 'ignore' })
 }
 
@@ -210,9 +208,9 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     expect(parentCompose).toBe('version: "3.9"\n')
   })
 
-  it('preserves user files in .orcavip after the last checkout is removed', async () => {
+  it('preserves user files in .orca after the last checkout is removed', async () => {
     const taskFolderRoot = await createTempDir('orca-plain-notes-')
-    const notes = path.join(taskFolderRoot, '.orcavip', 'notes.md')
+    const notes = path.join(taskFolderRoot, '.orca', 'notes.md')
     await fs.mkdir(path.dirname(notes))
     await fs.writeFile(notes, 'draft')
     await cleanupCompanionMembersForWorktree({
@@ -289,6 +287,21 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     expect(remainingHead).toBe(expectedHead)
   })
 
+  it('accepts a dev:ino marker stamp whose device number changed after a reboot', async () => {
+    const { taskRoot, member, markerStat } = await materializeApiCompanion()
+    expect(member.gitMarkerInode).toBe(`${markerStat.dev}:${markerStat.ino}`)
+    const rebooted = { ...member, gitMarkerInode: `${markerStat.dev + 1}:${markerStat.ino}` }
+
+    await expect(assertMemberIdentity(rebooted)).resolves.toBeUndefined()
+    await cleanupCompanionMembersForWorktree({
+      taskFolderRoot: taskRoot,
+      members: [rebooted],
+      anchorCheckoutPath: ''
+    })
+
+    await expect(fs.lstat(member.checkoutPath)).rejects.toThrow()
+  })
+
   it.each([
     {
       name: 'a different inode',
@@ -315,34 +328,5 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     )
 
     expect((await fs.lstat(member.checkoutPath)).isDirectory()).toBe(true)
-  })
-
-  it('keeps nested relative paths starting with .. while rejecting parent traversal', () => {
-    const anchor = path.join(os.tmpdir(), 'orca-anchor')
-    const nested = resolvePlainFolderMemberRelativePath(
-      anchor,
-      {
-        memberId: 'm-nested',
-        displayName: 'api',
-        kind: 'git',
-        sourcePath: path.join(anchor, '..packages', 'api'),
-        segment: 'api'
-      },
-      new Set()
-    )
-    const outside = resolvePlainFolderMemberRelativePath(
-      anchor,
-      {
-        memberId: 'm-outside',
-        displayName: 'escape',
-        kind: 'git',
-        sourcePath: path.join(anchor, '..', 'escape', 'api'),
-        segment: 'escape'
-      },
-      new Set()
-    )
-
-    expect(nested).toBe('..packages/api')
-    expect(outside).toBe('escape')
   })
 })

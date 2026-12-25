@@ -10,6 +10,7 @@ import {
   afterPendingTab,
   pendingTabGroupId
 } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
+import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import type { EditorSlice } from '../types/editor-slice'
 import type { OpenFile } from '../types/open-file'
 import type { OpenFileOptions } from '../types/editor-files-slice'
@@ -17,11 +18,10 @@ import type { EditorOpenLinkIntent, EditorOpenResult } from '../types/editor-ope
 import { resolveEditorPreviewIntent } from '../tabs/editor-preview-tab-setting'
 import { resolveEditorOpenTargetGroupId } from '../tabs/editor-open-target-group'
 import { editorFileAliasCandidates, findEditorFileAlias } from './local-editor-file-alias'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export function createOpenFileAction(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: EditorSet,
+  get: EditorGet
 ): Pick<EditorSlice, 'openFile' | 'openFileForLink'> {
   const open = (
     file: Omit<OpenFile, 'id' | 'isDirty'>,
@@ -76,7 +76,7 @@ export function createOpenFileAction(
         )
       ) ?? scratch.editorItemFileId
     const settled: { ran: boolean; result: EditorOpenResult | null } = { ran: false, result: null }
-    // Why after: a new tab is drawn only with main's frame.
+    // Why after: a layout-owner build draws a new tab only with main's frame; today's is drawn already.
     afterPendingTab(editorItemViewStateId, (shownId) => {
       settled.ran = true
       if (shownId === null) {
@@ -195,8 +195,7 @@ export function createOpenFileAction(
       })
     },
     openFileForLink: (file, options, intent, onShown, isCurrentRequest) => {
-      const workspaceId = options?.placementWorkspaceId ?? file.worktreeId
-      pendingOpens.delete(workspaceId)
+      pendingOpens.delete(options?.placementWorkspaceId ?? file.worktreeId)
       const candidates = editorFileAliasCandidates(get(), file, options)
       const show = (alias?: OpenFile) =>
         open(
@@ -215,17 +214,10 @@ export function createOpenFileAction(
       if (!candidates) {
         return show()
       }
-      const request = Symbol()
-      pendingOpens.set(workspaceId, request)
-      const isCurrent = () =>
-        pendingOpens.get(workspaceId) === request && (isCurrentRequest?.() ?? true)
-      return findEditorFileAlias(file, candidates, isCurrent, isStillOpen).then((alias) => {
-        const current = isCurrent()
-        if (pendingOpens.get(workspaceId) === request) {
-          pendingOpens.delete(workspaceId)
-        }
-        return current ? show(alias) : undefined
-      })
+      const isCurrent = isCurrentRequest ?? (() => true)
+      return findEditorFileAlias(file, candidates, isCurrent, isStillOpen).then((alias) =>
+        isCurrent() ? show(alias) : null
+      )
     }
   }
 }

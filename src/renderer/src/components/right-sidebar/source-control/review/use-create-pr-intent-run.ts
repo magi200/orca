@@ -42,7 +42,6 @@ export function useSourceControlCreatePrIntentRun({
   getCreatePrIntentOperationTarget,
   handleCommit,
   isExecutingBulk,
-  bulkOperation,
   isGenerating,
   isRemoteOperationActive,
   operationStore,
@@ -53,6 +52,7 @@ export function useSourceControlCreatePrIntentRun({
   refreshGitStatusForCreatePrIntent,
   remoteStatus,
   runRemoteAction,
+  setIsExecutingBulk,
   updateCommitDraft,
   worktreePath
 }: {
@@ -77,7 +77,7 @@ export function useSourceControlCreatePrIntentRun({
   refreshGitStatusForCreatePrIntent: SourceControlCreatePrIntentProbes['refreshGitStatusForCreatePrIntent']
   remoteStatus: SourceControlWorktreeContext['remoteStatus']
   runRemoteAction: SourceControlRemoteActionRunner['runRemoteAction']
-  bulkOperation: SourceControlFileListing['bulkOperation']
+  setIsExecutingBulk: SourceControlFileListing['setIsExecutingBulk']
   updateCommitDraft: SourceControlWorktreeOperationState['updateCommitDraft']
   worktreePath: string | null
 }): { runCreatePrIntent: (options?: CreatePrIntentRunOptions) => Promise<void> } {
@@ -126,7 +126,7 @@ export function useSourceControlCreatePrIntentRun({
         operationTarget,
         refreshGitStatusForCreatePrIntent,
         runIsCurrent: () => createPrIntentRunIsCurrent(operationStore, token),
-        bulkOperation,
+        setIsExecutingBulk,
         token
       })
       const setNotice = (notice: CreatePrIntentNotice | null): void =>
@@ -218,7 +218,7 @@ export function useSourceControlCreatePrIntentRun({
       remoteStatus,
       runRemoteAction,
       scope?.executionHostId,
-      bulkOperation,
+      setIsExecutingBulk,
       updateCommitDraft,
       worktreePath
     ]

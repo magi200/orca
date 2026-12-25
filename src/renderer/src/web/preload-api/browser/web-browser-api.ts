@@ -7,7 +7,7 @@ function desktopOnlyExtensionsResult(): { ok: false; error: string } {
     ok: false,
     error: translate(
       'settings.browser.extensions.desktopOnly',
-      'Browser extensions run only in the OrcaVIP desktop app.'
+      'Browser extensions run only in the Orca desktop app.'
     )
   }
 }
@@ -18,7 +18,6 @@ export function createBrowserApi(): NonNullable<Partial<PreloadApi>['browser']> 
     preparePageAttach: () => Promise.reject(new Error('Browser pages require desktop')),
     onPageAttachFailed: () => () => {},
     reportGuestVisibility: () => {},
-    reportGuestReadFavicon: () => {},
     refuseGuestIdleDiscard: () => {},
     onGuestIdleDiscardDue: () => () => {},
     reserveGuestDiscard: async () => false,
@@ -34,6 +33,8 @@ export function createBrowserApi(): NonNullable<Partial<PreloadApi>['browser']> 
     setViewportOverride: () => Promise.resolve(false),
     reportViewportScrollState: () => {},
     setAnnotationViewportBridge: () => Promise.resolve(false),
+    // A web client never hosts pages, so it has no lease to publish over.
+    publishClientPageMetadata: () => Promise.resolve({ status: 'refused' as const }),
     onGuestLoadFailed: () => noopUnsubscribe,
     onCertificateFailureChanged: () => noopUnsubscribe,
     onPasskeyRequestChanged: () => noopUnsubscribe,

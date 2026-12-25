@@ -20,7 +20,6 @@ import {
   type ClaimedCloneTarget,
   cleanupClaimedCloneTarget,
   claimCloneTarget,
-  cloneUrlFromGitHubPage,
   deriveValidatedClonePath,
   getClonePathComparisonKey,
   getSavedProjectPathKeys
@@ -29,7 +28,6 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { detectRepoLocalMetadata } from '../../repository-icons/repo-icon-autodetect'
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
@@ -85,8 +83,7 @@ export function registerRepoCloneHandlers(
     checkCloneTarget(args, findLocalSaved, LOCAL_EXECUTION_HOST_ID)
   )
 
-  ipc.handle('repos:clone', async (event, requested: RepoCloneArgs): Promise<Repo> => {
-    const args = { ...requested, url: cloneUrlFromGitHubPage(requested.url) }
+  ipc.handle('repos:clone', async (event, args: RepoCloneArgs): Promise<Repo> => {
     const clonePath = deriveValidatedClonePath(args)
     // Register before canonicalization and lock wait so Cancel can abort at any pre-spawn point.
     const pendingController = new AbortController()
@@ -139,7 +136,7 @@ export function registerRepoCloneHandlers(
               } catch (err) {
                 await cleanupClaimedCloneTarget(resolvedClonePath, claimedTarget)
                 throwIfSignalAborted(pendingController.signal)
-                const message = errorMessage(err)
+                const message = err instanceof Error ? err.message : String(err)
                 throw new Error(`Clone failed: ${message}`)
               }
             } finally {

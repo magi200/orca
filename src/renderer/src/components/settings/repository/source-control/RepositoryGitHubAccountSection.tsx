@@ -7,13 +7,11 @@ import { Button } from '../../../ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { useAppStore } from '@/store/index'
-import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import {
   getRepoExecutionHostId,
   parseExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { useTranslate } from '@/i18n/use-translate'
 import { searchKeywords } from '../../search/settings-search-keywords'
 import {
@@ -76,7 +74,7 @@ export function RepositoryGitHubAccountSection({
         if (generation !== loadGenerationRef.current) {
           return
         }
-        setError(readIpcErrorDetail(err) ?? errorMessage(err))
+        setError(err instanceof Error ? err.message : String(err))
         setInventory(null)
       } finally {
         if (generation === loadGenerationRef.current) {
@@ -165,7 +163,7 @@ export function RepositoryGitHubAccountSection({
         setNotEnforced(true)
       }
     } catch (err) {
-      setError(readIpcErrorDetail(err) ?? errorMessage(err))
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setSaving(false)
     }
@@ -184,11 +182,26 @@ export function RepositoryGitHubAccountSection({
       keywords={searchKeywords(
         [
           repo.displayName,
-          ['auto.components.settings.repository.search.9dc60d7f6d', 'github'],
-          ['auto.components.settings.repository.search.ghAccount', 'gh account'],
-          ['auto.components.settings.repository.search.githubAccountKeyword', 'github account'],
-          ['auto.components.settings.repository.search.login', 'login'],
-          ['auto.components.settings.repository.search.token', 'token']
+          {
+            key: 'auto.components.settings.repository.search.9dc60d7f6d',
+            fallback: 'github'
+          },
+          {
+            key: 'auto.components.settings.repository.search.ghAccount',
+            fallback: 'gh account'
+          },
+          {
+            key: 'auto.components.settings.repository.search.githubAccountKeyword',
+            fallback: 'github account'
+          },
+          {
+            key: 'auto.components.settings.repository.search.login',
+            fallback: 'login'
+          },
+          {
+            key: 'auto.components.settings.repository.search.token',
+            fallback: 'token'
+          }
         ],
         t
       )}

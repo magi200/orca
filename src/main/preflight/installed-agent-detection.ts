@@ -8,8 +8,11 @@ import {
   resolveDetectedTuiAgentIds,
   type TuiAgentDetectionCommand
 } from '../../shared/agent-launch/catalog/tui-agent-detection-commands'
-import { hydrateShellPathForAgentDetection } from '../command-path/agent-detection-shell-path'
-import { getPreflightWslTarget, type PreflightRuntimeContext } from './preflight-runtime-target'
+import { hydrateShellPathForAgentDetection } from '../ipc/command-path/agent-detection-shell-path'
+import {
+  getPreflightWslTarget,
+  type PreflightRuntimeContext
+} from '../ipc/preflight/preflight-runtime-target'
 import { detectAgentCommandsOnHost } from './agent-command-detection'
 import { normalizeDisabledTuiAgents } from '../../shared/agent-launch/catalog/tui-agent-selection'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
@@ -118,7 +121,7 @@ export async function detectInstalledAgents(
     ...(options?.useCachedPathOnly ? { useCachedPathOnly: true } : {})
   })
   const detected = resolveDetectedTuiAgentIds(commands, found, runtime)
-  // OrcaVIP's own copies live on this host, not in a WSL guest; terminals get their folders on PATH.
+  // Orca's own copies live on this host, not in a WSL guest; terminals get their folders on PATH.
   if (runtime !== 'wsl') {
     const enabled = new Set(commands.map((command) => command.id))
     for (const id of await readInstalledManagedAgents()) {

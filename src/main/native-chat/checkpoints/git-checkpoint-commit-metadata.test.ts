@@ -104,8 +104,23 @@ async function listTempRestoreFiles(gitDir: string): Promise<string[]> {
 }
 
 describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
+  it('authors checkpoint commits with an identity GitHub cannot attribute to a user account', async () => {
+    isolateProcessGitConfig()
+    const repo = await createTempRepo()
+    await git(repo, ['commit', '--allow-empty', '-m', 'init'])
+    await writeFile(path.join(repo, 'code.ts'), 'v1\n', 'utf8')
+    const ref = 'refs/orca/checkpoints/identity/t1'
+    await captureGitCheckpoint({ cwd: repo }, ref)
+    expect(await git(repo, ['log', '-1', '--format=%an <%ae>', ref])).toBe(
+      'Orca <checkpoints@orca.local>'
+    )
+    expect(await git(repo, ['log', '-1', '--format=%cn <%ce>', ref])).toBe(
+      'Orca <checkpoints@orca.local>'
+    )
+  })
+
   it('formats, extracts, and strictly validates checkpoint LFS filter trailers', () => {
-    const ref = 'refs/orcavip/checkpoints/s1/c1'
+    const ref = 'refs/orca/checkpoints/s1/c1'
     expect(formatCheckpointCommitMessage(ref, [])).toBe(`orca checkpoint ref=${ref}`)
     expect(
       formatCheckpointCommitMessage(ref, [
@@ -140,8 +155,8 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
 
     const signedCommit = [
       'tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904',
-      'author OrcaVIP <checkpoints@orca.local> 1700000000 +0000',
-      'committer OrcaVIP <checkpoints@orca.local> 1700000000 +0000',
+      'author Orca <checkpoints@orca.local> 1700000000 +0000',
+      'committer Orca <checkpoints@orca.local> 1700000000 +0000',
       'gpgsig -----BEGIN PGP SIGNATURE-----',
       ' ',
       ' iQIzBAABCAAdFiEEexample',
@@ -149,7 +164,7 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
       '',
       `orca checkpoint ref=${ref}`,
       '',
-      'OrcaVIP-Checkpoint-Lfs-Filters: ["custom+lfs","lfs"]',
+      'Orca-Checkpoint-Lfs-Filters: ["custom+lfs","lfs"]',
       ''
     ].join('\n')
     expect(parseCheckpointLfsFilters(extractCommitMessageFromCatFile(signedCommit))).toEqual([
@@ -181,7 +196,7 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
         expect(cleanHead?.lfsFilters).toEqual([filterName])
       }
 
-      const ref = `refs/orcavip/checkpoints/sta23556/${mode}`
+      const ref = `refs/orca/checkpoints/sta23556/${mode}`
       await captureGitCheckpoint({ cwd: repo }, ref)
 
       await unsetFilterConfig(repo, filterName)
@@ -223,6 +238,163 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
     }
   })
 
+  it.skipIf(process.platform === 'win32')(
+    'protects untracked filter=lfs files and colliding dirs across WSL dirty and clean-HEAD captures after filter removal',
+    async () => {
+      isolateProcessGitConfig()
+
+      for (const cleanHead of [false, true]) {
+        const repo = await createTempRepo('orca-ckpt-wsl-meta-')
+        await installMockLfsFilter(repo)
+        await writeFile(path.join(repo, '.gitattributes'), '*.bin filter=lfs\n', 'utf8')
+        await writeFile(path.join(repo, 'code.ts'), 'v1\n', 'utf8')
+        await writeFile(path.join(repo, 'collide'), 'orig\n', 'utf8')
+        await git(repo, ['add', '.'])
+        await git(repo, ['commit', '-m', 'init'])
+        if (!cleanHead) {
+          await writeFile(path.join(repo, 'precious.bin'), 'wsl-keep\n', 'utf8')
+        }
+
+        const target = { cwd: repo, wslDistro: 'Ubuntu' }
+        const ref = `refs/orca/checkpoints/sta23556/wsl-${cleanHead ? 'clean' : 'dirty'}`
+        await captureGitCheckpoint(target, ref)
+
+        await unsetFilterConfig(repo, 'lfs')
+        expect(await readLfsFilterNames(target)).toEqual([])
+        expect(await pathExists(path.join(repo, '.git', 'lfs'))).toBe(false)
+
+        await writeFile(path.join(repo, 'code.ts'), 'v2\n', 'utf8')
+        await writeFile(path.join(repo, 'drop.txt'), 'remove\n', 'utf8')
+        if (cleanHead) {
+          await writeFile(path.join(repo, 'post.bin'), 'wsl-post\n', 'utf8')
+        }
+        await rm(path.join(repo, 'collide'))
+        await mkdir(path.join(repo, 'collide'))
+        await writeFile(path.join(repo, 'collide', 'inside.bin'), 'wsl-collide-lfs\n', 'utf8')
+
+        const b1 = await RawWorkspaceBackup.create(path.join(repo, '.git'), `wsl1-${cleanHead}`)
+        await expect(restoreGitCheckpoint(target, ref, { backup: b1 })).rejects.toThrow(
+          /Git LFS files/
+        )
+        await b1.cleanup()
+        expect(await readFile(path.join(repo, 'collide', 'inside.bin'), 'utf8')).toBe(
+          'wsl-collide-lfs\n'
+        )
+
+        await rm(path.join(repo, 'collide'), { recursive: true })
+        await writeFile(path.join(repo, 'collide'), 'changed\n', 'utf8')
+        const b2 = await RawWorkspaceBackup.create(path.join(repo, '.git'), `wsl2-${cleanHead}`)
+        expect(await restoreGitCheckpoint(target, ref, { backup: b2 })).toBe(true)
+        await b2.cleanup()
+
+        expect(await readFile(path.join(repo, 'code.ts'), 'utf8')).toBe('v1\n')
+        expect(await pathExists(path.join(repo, 'drop.txt'))).toBe(false)
+        expect(
+          await readFile(path.join(repo, cleanHead ? 'post.bin' : 'precious.bin'), 'utf8')
+        ).toBe(cleanHead ? 'wsl-post\n' : 'wsl-keep\n')
+      }
+    }
+  )
+
+  it('protects custom LFS filters when uninstalled alone or while filter.lfs.* remains configured, with no .git/lfs', async () => {
+    isolateProcessGitConfig()
+
+    for (const keepStandardLfs of [false, true]) {
+      const repo = await createTempRepo()
+      await installMockLfsFilter(repo, { filterName: 'custom-lfs' })
+      if (keepStandardLfs) {
+        await installMockLfsFilter(repo, { filterName: 'lfs' })
+      }
+      await writeFile(
+        path.join(repo, '.gitattributes'),
+        '*.cbin filter=custom-lfs\n*.bin filter=lfs\n',
+        'utf8'
+      )
+      await writeFile(path.join(repo, 'code.ts'), 'v1\n', 'utf8')
+      await writeFile(path.join(repo, 'collide'), 'orig\n', 'utf8')
+      await git(repo, ['add', '.'])
+      await git(repo, ['commit', '-m', 'init'])
+      await writeFile(path.join(repo, 'precious.cbin'), 'custom-keep\n', 'utf8')
+
+      const ref = `refs/orca/checkpoints/sta23556/custom-${keepStandardLfs ? 'mixed' : 'solo'}`
+      await captureGitCheckpoint({ cwd: repo }, ref)
+
+      await unsetFilterConfig(repo, 'custom-lfs')
+      expect(await readLfsFilterNames({ cwd: repo })).toEqual(keepStandardLfs ? ['lfs'] : [])
+      expect(await pathExists(path.join(repo, '.git', 'lfs'))).toBe(false)
+
+      await writeFile(path.join(repo, 'code.ts'), 'v2\n', 'utf8')
+      await writeFile(path.join(repo, 'drop.txt'), 'remove\n', 'utf8')
+      await rm(path.join(repo, 'collide'))
+      await mkdir(path.join(repo, 'collide'))
+      await writeFile(path.join(repo, 'collide', 'inside.cbin'), 'custom-collide\n', 'utf8')
+
+      const b1 = await RawWorkspaceBackup.create(
+        path.join(repo, '.git'),
+        `cust1-${keepStandardLfs}`
+      )
+      await expect(restoreGitCheckpoint({ cwd: repo }, ref, { backup: b1 })).rejects.toThrow(
+        /Git LFS files/
+      )
+      await b1.cleanup()
+
+      await rm(path.join(repo, 'collide'), { recursive: true })
+      await writeFile(path.join(repo, 'collide'), 'changed\n', 'utf8')
+      const b2 = await RawWorkspaceBackup.create(
+        path.join(repo, '.git'),
+        `cust2-${keepStandardLfs}`
+      )
+      expect(await restoreGitCheckpoint({ cwd: repo }, ref, { backup: b2 })).toBe(true)
+      await b2.cleanup()
+
+      expect(await readFile(path.join(repo, 'precious.cbin'), 'utf8')).toBe('custom-keep\n')
+      expect(await pathExists(path.join(repo, 'drop.txt'))).toBe(false)
+      expect(await readFile(path.join(repo, 'code.ts'), 'utf8')).toBe('v1\n')
+    }
+  })
+
+  it('protects submodule untracked LFS files independently when the submodule filter is removed and .git/lfs is absent', async () => {
+    isolateProcessGitConfig()
+
+    const subOrigin = await createTempRepo('orca-ckpt-sub-origin-')
+    await writeFile(path.join(subOrigin, '.gitattributes'), '*.bin filter=lfs\n', 'utf8')
+    await writeFile(path.join(subOrigin, 'sub.ts'), 'sub-v1\n', 'utf8')
+    await git(subOrigin, ['add', '.'])
+    await git(subOrigin, ['commit', '-m', 'sub init'])
+
+    const superRepo = await createTempRepo('orca-ckpt-super-')
+    await writeFile(path.join(superRepo, 'root.ts'), 'root-v1\n', 'utf8')
+    await git(superRepo, ['add', '.'])
+    await git(superRepo, ['commit', '-m', 'root init'])
+    await git(superRepo, ['-c', 'protocol.file.allow=always', 'submodule', 'add', subOrigin, 'sub'])
+    await git(superRepo, ['commit', '-m', 'add sub'])
+
+    const subDir = path.join(superRepo, 'sub')
+    await installMockLfsFilter(subDir, { filterName: 'lfs' })
+    await writeFile(path.join(subDir, 'sub-precious.bin'), 'sub-keep\n', 'utf8')
+
+    const ref = 'refs/orca/checkpoints/sta23556/submodule'
+    await captureGitCheckpoint({ cwd: superRepo }, ref)
+
+    await unsetFilterConfig(subDir, 'lfs')
+    expect(await readLfsFilterNames({ cwd: subDir })).toEqual([])
+    const subGitCommon = path.resolve(subDir, await git(subDir, ['rev-parse', '--git-common-dir']))
+    expect(await pathExists(path.join(subGitCommon, 'lfs'))).toBe(false)
+
+    await writeFile(path.join(superRepo, 'root.ts'), 'root-v2\n', 'utf8')
+    await writeFile(path.join(subDir, 'sub.ts'), 'sub-v2\n', 'utf8')
+    await writeFile(path.join(subDir, 'sub-drop.txt'), 'remove\n', 'utf8')
+
+    const backup = await RawWorkspaceBackup.create(path.join(superRepo, '.git'), 'sub-meta')
+    expect(await restoreGitCheckpoint({ cwd: superRepo }, ref, { backup })).toBe(true)
+    await backup.cleanup()
+
+    expect(await readFile(path.join(superRepo, 'root.ts'), 'utf8')).toBe('root-v1\n')
+    expect(await readFile(path.join(subDir, 'sub.ts'), 'utf8')).toBe('sub-v1\n')
+    expect(await readFile(path.join(subDir, 'sub-precious.bin'), 'utf8')).toBe('sub-keep\n')
+    expect(await pathExists(path.join(subDir, 'sub-drop.txt'))).toBe(false)
+  })
+
   it('keeps non-LFS checkpoints trailer-free (#58121 invariant) while preserving raw-blob filter=lfs edits skipped at capture', async () => {
     isolateProcessGitConfig()
 
@@ -233,10 +405,10 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
     await git(plainRepo, ['add', '.'])
     await git(plainRepo, ['commit', '-m', 'init'])
 
-    const plainRef = 'refs/orcavip/checkpoints/sta23556/no-lfs-trailer'
+    const plainRef = 'refs/orca/checkpoints/sta23556/no-lfs-trailer'
     const { commitOid } = await captureGitCheckpoint({ cwd: plainRepo }, plainRef)
     const rawCommit = await git(plainRepo, ['cat-file', 'commit', commitOid])
-    expect(rawCommit).not.toContain('OrcaVIP-Checkpoint-Lfs-Filters')
+    expect(rawCommit).not.toContain('Orca-Checkpoint-Lfs-Filters')
 
     await writeFile(path.join(plainRepo, 'raw.bin'), 'raw-v2\n', 'utf8')
     await writeFile(path.join(plainRepo, 'untracked.bin'), 'clean-me\n', 'utf8')
@@ -257,10 +429,10 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
     await git(ptrRepo, ['add', '.'])
     await git(ptrRepo, ['commit', '-m', 'init'])
 
-    const ptrRef = 'refs/orcavip/checkpoints/sta23556/no-lfs-ptr'
+    const ptrRef = 'refs/orca/checkpoints/sta23556/no-lfs-ptr'
     const ptrCaptured = await captureGitCheckpoint({ cwd: ptrRepo }, ptrRef)
     expect(await git(ptrRepo, ['cat-file', 'commit', ptrCaptured.commitOid])).not.toContain(
-      'OrcaVIP-Checkpoint-Lfs-Filters'
+      'Orca-Checkpoint-Lfs-Filters'
     )
 
     await writeFile(path.join(ptrRepo, 'ptr.bin'), ptr('v2'), 'utf8')
@@ -282,7 +454,7 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
     await git(staleRepo, ['commit', '-m', 'track'])
     await writeFile(path.join(staleRepo, 'legacy.bin'), 'pre-checkpoint-edit\n', 'utf8')
 
-    const staleRef = 'refs/orcavip/checkpoints/sta23556/stale-no-dir-no-ptr'
+    const staleRef = 'refs/orca/checkpoints/sta23556/stale-no-dir-no-ptr'
     await captureGitCheckpoint({ cwd: staleRepo }, staleRef)
     await unsetFilterConfig(staleRepo, 'lfs')
     expect(await pathExists(path.join(staleRepo, '.git', 'lfs'))).toBe(false)
@@ -313,7 +485,7 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
     // Missing commit OID must fail closed instead of silently returning [] and dropping LFS guards
     await expect(readCheckpointLfsFilters({ cwd: repo }, '0'.repeat(40))).rejects.toThrow()
 
-    const ref = 'refs/orcavip/checkpoints/sta23556/partial-required'
+    const ref = 'refs/orca/checkpoints/sta23556/partial-required'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     // Partial uninstall: remove clean/smudge/process but leave filter.lfs.required=true (with no .git/lfs)

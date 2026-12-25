@@ -34,8 +34,6 @@ export type AiVaultServiceClientOptions = {
   resolveSessionSearchRoots?: () => Promise<SessionSearchScanRoots>
   idleTimeoutMs?: number
   backgroundReconcileMs?: number
-  /** Asked at each background wake; false leaves the scanner retired until a request needs it. */
-  canWakeInBackground?: () => boolean
   onStderr?: (text: string) => void
 }
 
@@ -249,6 +247,10 @@ export function requeueOrRejectAiVaultServiceStart(
   }
   call.startRetried = true
   queue.unshift(call)
+}
+
+export function aiVaultServiceErrorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }
 
 export function clearAiVaultServiceCall(call: AiVaultServicePendingCall): void {

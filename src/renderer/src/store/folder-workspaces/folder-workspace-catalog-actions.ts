@@ -1,7 +1,8 @@
 import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { retireWorkspaceActivityStamps } from '../slices/worktrees/session/workspace-activity-stamps'
 import { continueFolderLaunchDrafts } from '@/components/native-chat/drafts/native-chat-launch-draft-continuity'
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
@@ -33,8 +34,8 @@ import { reuseEqualRecordMap } from '../../lib/catalog-reconciliation/catalog-re
 import { getFolderWorkspaceUpdateCoordinator } from './folder-workspace-update-coordinator'
 
 export function createFolderWorkspaceCatalogActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<RepoSlice, 'fetchFolderWorkspaces' | 'fetchFolderWorkspacesForAllHosts'> {
   // Why: folder workspaces are owned through their project groups; merge each host's folder slice against them.
   const applyCatalog = (

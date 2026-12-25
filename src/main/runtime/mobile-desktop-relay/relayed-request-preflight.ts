@@ -67,7 +67,7 @@ export async function runRelayedRequestPreflight(args: {
     }
     // A poll's status read (tagged background) starts no browser-host lease: each start restarts
     // the lease's two-minute release after its last page, so polls alone would keep it held with
-    // no one using it. On a WSL host the lease is idle-passive and never holds it awake.
+    // no one using it (E9). On a WSL host the lease is idle-passive and never holds it awake.
     if (request.method === 'status.get' && !args.background) {
       await args.prepareBrowserHost?.(host)
     }
@@ -131,7 +131,7 @@ export async function runRelayedRequestPreflight(args: {
       (error instanceof Error && error.message === GITHUB_EXACT_OPERATION_UNSUPPORTED)
     return refuse(
       unavailable ? 'remote_runtime_unavailable' : 'runtime_source_mismatch',
-      error instanceof Error ? error.message : 'Unable to confirm the executing OrcaVIP server.'
+      error instanceof Error ? error.message : 'Unable to confirm the executing Orca server.'
     )
   }
 }

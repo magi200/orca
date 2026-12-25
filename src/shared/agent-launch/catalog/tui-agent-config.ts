@@ -33,10 +33,10 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     ctrlDeleteEncoding: 'esc-d'
   },
   'claude-agent-teams': {
-    // This launch mode uses OrcaVIP’s CLI wrapper rather than a separate agent binary.
+    // This launch mode uses Orca’s CLI wrapper rather than a separate agent binary.
     detectCmd: 'orca',
     detectCmdAliases: ['orca-dev', 'orca-ide'],
-    // OrcaVIP’s always-present shim alone must not report installed Agent Teams without Claude.
+    // Orca’s always-present shim alone must not report installed Agent Teams without Claude.
     detectRequiredCommands: ['claude'],
     // Windows/WSL use Claude’s in-process fallback, not this native-pane/tmux wrapper.
     detectUnsupportedRuntimes: ['win32', 'wsl'],
@@ -260,9 +260,13 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     windowsShiftEnterEncoding: 'csi-u',
     ctrlEnterEncoding: 'csi-u'
   },
-  // The kimi launcher runs as kimi-code; recognize the alias for reuse and dispatch --inject.
-  // prettier-ignore
-  kimi: { detectCmd: 'kimi', detectCmdAliases: ['kimi-code'], promptInjectionMode: 'stdin-after-start', preflightTrust: 'kimi', draftPasteReadySignal: 'kimi-composer-prompt' },
+  kimi: {
+    preflightTrust: 'kimi',
+    // The kimi launcher runs as kimi-code; recognize the alias for reuse and dispatch --inject.
+    detectCmd: 'kimi',
+    detectCmdAliases: ['kimi-code'],
+    promptInjectionMode: 'stdin-after-start'
+  },
   'mistral-vibe': {
     // Installers expose vibe; keep mistral-vibe for wrapped installs.
     detectCmd: 'vibe',

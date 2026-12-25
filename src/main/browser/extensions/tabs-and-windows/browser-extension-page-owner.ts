@@ -10,7 +10,7 @@ import { hasNonMainWorkspaceOwner } from '../../../window/app-window-routing'
 import { ownerOfWorkspaceBrowserPage } from '../../../runtime/window-ownership/window-ownership-reader'
 import { browserManager } from '../../guest-lifecycle/manager/browser-manager'
 
-/** Resolve a browser page (or outer browser tab) to its OrcaVIP workspace identity via browserManager or main's layout. */
+/** Resolve a browser page (or outer browser tab) to its Orca workspace identity via browserManager or main's layout. */
 export function resolveWorkspaceForBrowserPage(browserPageId: string): WorkspaceIdentity | null {
   const runtime = state.core.runtime
   const worktreeId = browserManager.getWorktreeIdForTab(browserPageId)
@@ -22,7 +22,7 @@ export function resolveWorkspaceForBrowserPage(browserPageId: string): Workspace
 
 /** Resolve the window key that owns a browser page; defaults to main when unmapped. */
 export function resolveOwnerWindowKeyForBrowserPage(browserPageId: string): string {
-  // Single-window fast path: avoid scanning layout partitions when no non-main claims exist.
+  // Single-window fast path: avoid scanning layout partitions when no non-main claims exist (F10).
   if (!hasNonMainWorkspaceOwner()) {
     return MAIN_WINDOW_KEY
   }

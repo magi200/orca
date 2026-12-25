@@ -5,6 +5,7 @@ import {
   parseWslMoveCutover,
   type WslMoveCutover
 } from '../../../../shared/wsl-move/wsl-move-cutover'
+import { isRecord } from '../../../../shared/orcad-migration/orcad-migration-manifest-fields'
 import { assertOrcadMigrationManifestDigest } from '../../../orcad/migration/orcad-migration-manifest-digest'
 import {
   createMigrationJournalDirectory,
@@ -15,7 +16,6 @@ import {
   isWslMoveDesktopRewriteRegistryComplete,
   pendingWslMoveDesktopRewriteStores
 } from '../desktop-state/wsl-move-desktop-rewrite-stores'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export class WslMoveJournalUnreadableError extends Error {
   constructor(detail: string) {
@@ -64,7 +64,7 @@ export function scanWslMoveCutovers(userDataPath: string): readonly Readonly<Wsl
 function parseVerifiedWslMoveCutover(value: unknown): WslMoveCutover {
   const cutover = parseWslMoveCutover(value)
   // Verify raw fields: parsing drops fields signed by newer builds.
-  assertOrcadMigrationManifestDigest(isPlainRecord(value) ? value.manifest : undefined)
+  assertOrcadMigrationManifestDigest(isRecord(value) ? value.manifest : undefined)
   return cutover
 }
 
@@ -77,24 +77,6 @@ function orderWslMoveCutoverChain<T extends Readonly<WslMoveCutover>>(
     (detail) => new WslMoveJournalUnreadableError(detail),
     journalKey
   )
-}
-
-/** Return only detached metadata. Registration can yield, so settlement reads the head again. */
-export function readWslMoveChainSummary(
-  userDataPath: string,
-  journalKey: string
-): {
-  headPhase: WslMoveCutover['phase'] | undefined
-  finished: { migrationId: string; distroGuid?: string } | null
-} {
-  const chain = orderWslMoveCutoverChain(scanWslMoveCutovers(userDataPath), journalKey)
-  const committed = WSL_MOVE_CUTOVER_PHASES.indexOf('destination-committed')
-  const move = chain.findLast((entry) => WSL_MOVE_CUTOVER_PHASES.indexOf(entry.phase) >= committed)
-  const distroGuid = move?.manifest.source.distroGuid
-  return {
-    headPhase: chain.at(-1)?.phase,
-    finished: move ? { migrationId: move.migrationId, ...(distroGuid ? { distroGuid } : {}) } : null
-  }
 }
 
 /** Oldest-first delta chain; forks and gaps fail closed. */
@@ -166,9 +148,7 @@ function assertWslMoveUpdate(
     next.manifestSha256 !== existing.manifestSha256 ||
     next.supersedesMigrationId !== existing.supersedesMigrationId ||
     // Recovery maps the moved paths with these, so they never change after `prepared`.
-    JSON.stringify(next.mappedDrives) !== JSON.stringify(existing.mappedDrives) ||
-    JSON.stringify(next.driveFolders) !== JSON.stringify(existing.driveFolders) ||
-    JSON.stringify(next.unmovedWorktreePaths) !== JSON.stringify(existing.unmovedWorktreePaths)
+    JSON.stringify(next.mappedDrives) !== JSON.stringify(existing.mappedDrives)
   ) {
     throw new Error('wsl_move_binding_changed')
   }

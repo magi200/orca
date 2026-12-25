@@ -4,7 +4,6 @@ import type { AgentJournalNotAnswered } from '../../../shared/agent-session/jour
 import type { StructuredAgentSessionCommandRun } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { GENERIC_ACP_DIALECT } from '../acp-dialects/acp-dialect'
 import type { PromptResponse } from '../generated/acp-protocol.generated'
-import type { AcpPromptRequestObserver } from '../protocol/acp-prompt-request'
 import {
   AcpAuthRequiredError,
   AcpCompactionExitUnprovenError,
@@ -56,11 +55,9 @@ export function sendAcpTurnPrompt(
   handlers: {
     onResult: (result: PromptResponse) => void
     onError: (error: unknown) => void
-    busyObserver?: AcpPromptRequestObserver
   },
   earlier?: AcpEarlierPromptAnswer
 ): void {
-  const { busyObserver } = handlers
   const meta = deps.lane.translator.injectsPromptIdentity
     ? { promptId, requestId: promptId }
     : undefined
@@ -90,8 +87,8 @@ export function sendAcpTurnPrompt(
       ? earlier(onResult, onError)
       : earlier()
     : deps.dialect?.promptSteers
-      ? deps.connection.prompt(entry.send.prompt, meta, onResult, onError, busyObserver)
-      : deps.connection.prompt(entry.send.prompt, meta, undefined, undefined, busyObserver)
+      ? deps.connection.prompt(entry.send.prompt, meta, onResult, onError)
+      : deps.connection.prompt(entry.send.prompt, meta)
   entry.sent = true
   answered.then(onResult, onError)
 }

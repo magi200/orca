@@ -1,99 +1,41 @@
-import { win32 } from 'node:path'
-import {
-  InFlightPromiseDedupe,
-  stableInFlightKey
-} from '../../shared/concurrency/in-flight-promise-dedupe'
-import {
-  AI_VAULT_COPY_COMMAND_TIMEOUT_MS,
-  type AiVaultCopyCommandRequest,
-  type AiVaultPrepareSessionResumeArgs,
-  type AiVaultPrepareSessionResumeResult
+import type {
+  AiVaultPrepareSessionResumeArgs,
+  AiVaultPrepareSessionResumeResult
 } from '../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import type { AiVaultSearchResponse } from '../../shared/ai-vault/search/ai-vault-search-types'
 import { buildAiVaultResumeCommand } from '../../shared/ai-vault/resume/ai-vault-resume-command'
-import { stripWindowsPathQuotes } from '../../shared/shell/command-resolution/node-cli-command-resolution'
-import {
-  copyWindowsDiscoveryPaths,
-  readWindowsDiscoveryPath
-} from '../pty/environment/windows-discovery-path'
-import { resolveCommandOnLocalPath } from '../command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
 import { probeOpenCodeLaunchCapabilities } from '../opencode/model-launch/opencode-launch-capabilities'
-import { windowsSearchPathMayReachWsl } from '../wsl/filesystem/wsl-mapped-drive-verification'
 import { blockedWslDistroForPath, wslDistroForPath } from '../wsl/filesystem/wsl-unc-access-gate'
 
 /** OpenCode 2 also installs as plain `opencode`; undefined when `opencode2` exists or `opencode` is not 2.x. */
 export async function installedOpenCode2Command(
-  wslDistro: string | null,
-  copying = false
+  wslDistro: string | null
 ): Promise<string | undefined> {
-  let env = process.env
-  if (copying && !wslDistro && process.platform === 'win32') {
-    // Check and search the same PATH even if the environment changes while resolving a drive.
-    env = { ...process.env }
-    copyWindowsDiscoveryPaths(process.env, env)
-    const dirs = readWindowsDiscoveryPath(env)?.split(';') ?? []
-    const paths = dirs.map((dir) => {
-      const path = win32
-        .join(stripWindowsPathQuotes(dir), 'opencode')
-        .replace(/^[\\/]{2}[?.][\\/](?=[a-z]:)/i, '')
-      return /^[\\/](?![\\/])/.test(path) ? win32.resolve(path) : path
-    })
-    if (await windowsSearchPathMayReachWsl(paths)) {
-      return undefined
-    }
-  }
   const pluginApi = async (command: string) =>
     (
       await probeOpenCodeLaunchCapabilities({
         command,
-        env,
-        ...(wslDistro ? { wsl: { distro: wslDistro, cachedOnly: copying } } : {})
+        env: process.env,
+        ...(wslDistro ? { wsl: { distro: wslDistro } } : {})
       })
     )?.pluginApi
   const hasOpenCode2 = wslDistro
     ? (await pluginApi('opencode2')) !== 'unknown'
-    : (await resolveCommandOnLocalPath('opencode2', { env })) !== null
+    : (await resolveCommandOnLocalPath('opencode2')) !== null
   return !hasOpenCode2 && (await pluginApi('opencode')) === 'v2'
     ? 'opencode --standalone'
     : undefined
 }
 
-const windowsCopies = new InFlightPromiseDedupe<string | undefined>(
-  AI_VAULT_COPY_COMMAND_TIMEOUT_MS,
-  1
-)
-
 export async function withInstalledOpenCode2Command(
-  args: Pick<AiVaultPrepareSessionResumeArgs, 'agent' | 'filePath'> | AiVaultCopyCommandRequest,
+  args: Pick<AiVaultPrepareSessionResumeArgs, 'agent' | 'filePath'>,
   result: AiVaultPrepareSessionResumeResult
 ): Promise<AiVaultPrepareSessionResumeResult> {
   if (args.agent !== 'opencode2') {
     return result
   }
-  const copying = 'copyCommandOnly' in args
-  if (copying) {
-    // A cold or inconclusive version cache needs no running-distro check.
-    const distro = wslDistroForPath(args.filePath)
-    if (distro && !(await installedOpenCode2Command(distro, true))) {
-      return result
-    }
-    if (await blockedWslDistroForPath(args.filePath, undefined, { leaseMs: 0, fresh: true })) {
-      return result
-    }
-  }
-  // Read the current host and cache again after the gate without starting a guest.
-  const distro = wslDistroForPath(args.filePath)
-  const lookup = () => installedOpenCode2Command(distro, copying)
-  const installedAgentCommand = await (copying && !distro && process.platform === 'win32'
-    ? windowsCopies.run(
-        stableInFlightKey([
-          readWindowsDiscoveryPath(process.env),
-          process.env.PATHEXT,
-          process.env.SystemDrive
-        ]),
-        lookup
-      )
-    : lookup())
+  const installedAgentCommand = await installedOpenCode2Command(wslDistroForPath(args.filePath))
   return installedAgentCommand ? { ...result, installedAgentCommand } : result
 }
 

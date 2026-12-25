@@ -1,9 +1,8 @@
-// Connect for a tool OrcaVIP signs in to: OrcaVIP's own page on 127.0.0.1 waits for the browser, one
+// Connect for a tool Orca signs in to: Orca's own page on 127.0.0.1 waits for the browser, one
 // attempt per bot and tool at a time, and says "Signed in" only once the tokens are stored.
 import { resolve } from 'node:path'
 import {
   botToolSignInPastedQuery,
-  type BotToolSignInFailed,
   type BotToolSignInFailure,
   type BotToolSignInProblem,
   type BotToolSignInProgress
@@ -18,7 +17,6 @@ import {
   BotToolSignInError,
   inTransaction,
   keyOf,
-  requireSignInKeyring,
   type BotToolOAuthKey
 } from './bot-tool-oauth'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
@@ -77,12 +75,12 @@ const FLOW_ERRORS = {
   failed: 'refused'
 } satisfies Record<string, BotToolSignInFailure>
 
-export const failureOf = (error: unknown): BotToolSignInFailed => {
+export const failureOf = (error: unknown): BotToolSignInFailure => {
   if (error instanceof BotToolSignInError) {
-    return { code: error.code, privateOrigin: error.privateOrigin }
+    return error.code
   }
   const message = error instanceof Error ? error.message : ''
-  return { code: Object.values(FLOW_ERRORS).find((code) => code === message) ?? 'unavailable' }
+  return Object.values(FLOW_ERRORS).find((code) => code === message) ?? 'unavailable'
 }
 
 /**
@@ -101,7 +99,7 @@ export async function completeFlowSignIn(
     return null
   } catch (error) {
     const { signal } = flow.controller
-    const code = signal.aborted ? endedBy(signal) : failureOf(error).code
+    const code = signal.aborted ? endedBy(signal) : failureOf(error)
     flow.progress = { state: 'failed', code }
     return code
   } finally {
@@ -156,17 +154,14 @@ export async function beginFlowSignIn(
   begun: { url: string; grant: number },
   redirectUri: string
 ): Promise<BotToolSignInAttempt> {
-  requireSignInKeyring()
   const { signal } = flow.controller
   const attempt = await beginBotToolSignIn(key, { redirectUri, signal }).catch(
     async (error: unknown) => {
-      const { code, privateOrigin }: BotToolSignInFailed = signal.aborted
-        ? { code: endedBy(signal) }
-        : failureOf(error)
+      const code = signal.aborted ? endedBy(signal) : failureOf(error)
       if (code === 'unsupported' || code === 'unavailable') {
         await keepProblem(key, flow, begun, code === 'unsupported' ? 'unsupported' : 'unreachable')
       }
-      throw new BotToolSignInError(code, privateOrigin)
+      throw new BotToolSignInError(code)
     }
   )
   await keepProblem(key, flow, begun, undefined)
@@ -190,7 +185,7 @@ export const endedBy = (signal: AbortSignal): BotToolSignInFailure =>
 /**
  * Serves `flow`'s return on this host's 127.0.0.1 and begins its attempt for that address; answers
  * once the page is ready to open. The listener holds its page until `finish` settles, closes at the
- * deadline or when the flow ends, and never reserves its port as OrcaVIP's, so a page OrcaVIP's browser
+ * deadline or when the flow ends, and never reserves its port as Orca's, so a page Orca's browser
  * routes to this host from another device reaches it. Throws `BotToolSignInError`.
  */
 export async function serveFlowSignIn(
@@ -221,7 +216,7 @@ export async function serveFlowSignIn(
             kind: 'stray',
             message: translate(
               'auth.callback.nothingToFinish',
-              'Nothing to finish here. Return to OrcaVIP.'
+              'Nothing to finish here. Return to Orca.'
             )
           }
     },
@@ -247,7 +242,7 @@ export async function serveFlowSignIn(
     .catch((error: unknown) => {
       // A pasted return being exchanged reports its own outcome.
       if (!flow.completing && flow.progress.state !== 'done' && flow.progress.state !== 'failed') {
-        flow.progress = { state: 'failed', ...failureOf(error) }
+        flow.progress = { state: 'failed', code: failureOf(error) }
       }
     })
     .finally(() => {
@@ -255,8 +250,7 @@ export async function serveFlowSignIn(
     })
   const ready = await Promise.race([opened.promise, returned.then(() => null)]).catch(
     (error: unknown) => {
-      const { code, privateOrigin } = failureOf(error)
-      throw new BotToolSignInError(code, privateOrigin)
+      throw new BotToolSignInError(failureOf(error))
     }
   )
   if (!ready) {
@@ -288,7 +282,7 @@ export async function connectBotToolSignIn(
     await open(attempt.authorizationUrl)
   } catch (error) {
     flow.controller.abort()
-    throw new BotToolSignInError(failureOf(error).code)
+    throw new BotToolSignInError(failureOf(error))
   }
   return { attemptId: attempt.id, authorizationOrigin: new URL(attempt.authorizationUrl).origin }
 }
@@ -318,7 +312,20 @@ export async function finishServedBotToolSignIn(
   }
 }
 
-/** How the tool's latest Connect stands; idle when none ran since OrcaVIP started. */
+/** How the tool's latest Connect stands; idle when none ran since Orca started. */
 export function botToolSignInProgress(key: BotToolOAuthKey): BotToolSignInProgress {
   return flows.get(flowKey(key))?.progress ?? { state: 'idle' }
+}
+
+/** Ends the tool's Connect if it still waits on the browser. */
+export function cancelBotToolSignIn(key: BotToolOAuthKey, attemptId?: string): void {
+  const flow = flows.get(flowKey(key))
+  if (
+    flow &&
+    !flow.completing &&
+    (attemptId === undefined ||
+      (flow.progress.state === 'waiting' && flow.progress.attemptId === attemptId))
+  ) {
+    flow.controller.abort()
+  }
 }

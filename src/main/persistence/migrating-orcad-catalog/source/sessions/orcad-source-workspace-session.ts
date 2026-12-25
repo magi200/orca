@@ -44,7 +44,6 @@ import { orcadMigrationSessionPartitions } from './orcad-source-session-partitio
 import { collectDuplicateOrcadMigrationSessionIdentities } from './orcad-source-duplicate-session-identities'
 import {
   hasDuplicateOrcadMigrationScrollbackDescriptors,
-  type OrcadMigrationScrollbackReading,
   projectOrcadMigrationSessionScrollback
 } from '../scrollback/orcad-source-scrollback-state'
 
@@ -57,7 +56,7 @@ export type OrcadMigrationSourceWorkspaceSessionInspection = {
   leftBehindItems: string[]
 }
 
-const UNREADABLE_SESSION = 'saved tabs OrcaVIP could not read'
+const UNREADABLE_SESSION = 'saved tabs Orca could not read'
 
 /** Unrecognized session shapes block the move rather than failing connection. */
 export function collectOrcadMigrationSourceWorkspaceSession(
@@ -66,11 +65,18 @@ export function collectOrcadMigrationSourceWorkspaceSession(
   catalog: OrcadMigrationCatalogPayload,
   storage?: TerminalScrollbackSnapshotStorage,
   leaveBehind = false,
-  scrollback?: OrcadMigrationScrollbackReading
+  daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
 ): OrcadMigrationSourceWorkspaceSessionInspection {
   let collected: OrcadMigrationSourceWorkspaceSessionInspection
   try {
-    collected = collectWorkspaceSession(state, source, catalog, storage, leaveBehind, scrollback)
+    collected = collectWorkspaceSession(
+      state,
+      source,
+      catalog,
+      storage,
+      leaveBehind,
+      daemonHistoryLeaf
+    )
   } catch (error) {
     console.warn('[migration] Unreadable workspace session blocks the move:', error)
     collected = {
@@ -101,7 +107,7 @@ function collectWorkspaceSession(
   catalog: OrcadMigrationCatalogPayload,
   storage: TerminalScrollbackSnapshotStorage | undefined,
   leaveBehind: boolean,
-  scrollback: OrcadMigrationScrollbackReading | undefined
+  daemonHistoryLeaf: ((tabId: string, leafId: string) => boolean) | undefined
 ): OrcadMigrationSourceWorkspaceSessionInspection {
   const sourceScope = createOrcadMigrationExportScope({ source, catalog, repos: state.repos })
   const fragments: SessionFragment[] = []
@@ -200,7 +206,7 @@ function collectWorkspaceSession(
         projectSessionToDestination(fragment, scope),
         storage,
         leaveBehind,
-        scrollback
+        daemonHistoryLeaf
       )
       blockedItems.push(...projected.blockedItems)
       leftBehindItems.push(...projected.leftBehindItems)

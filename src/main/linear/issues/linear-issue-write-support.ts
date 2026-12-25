@@ -12,7 +12,6 @@ import type {
   LinearCommentByUuidResponse,
   LinearIssueByUuidResponse
 } from './linear-issue-query-documents'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type LinearWriteFailureKind =
   | 'duplicate_id'
@@ -66,8 +65,12 @@ export type LinearAttachmentWriteRecord = {
   url: string
   issue: { id: string; identifier: string; url: string }
 }
+export function linearWriteMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 function isDuplicateIdError(error: unknown): boolean {
-  const message = errorMessage(error).toLowerCase()
+  const message = linearWriteMessage(error).toLowerCase()
   return (
     message.includes('duplicate') ||
     message.includes('already exists') ||
@@ -93,7 +96,7 @@ export function classifyLinearWriteFailure(error: unknown): LinearWriteFailure {
     return error
   }
   if (error instanceof ResponseUnreadableLinearError) {
-    return new LinearWriteFailure('unconfirmed', errorMessage(error), error)
+    return new LinearWriteFailure('unconfirmed', linearWriteMessage(error), error)
   }
   if (error instanceof RateLimitedLinearError) {
     // A partial GraphQL response can include a successful mutation.
@@ -104,9 +107,9 @@ export function classifyLinearWriteFailure(error: unknown): LinearWriteFailure {
     )
   }
   if (isDuplicateIdError(error)) {
-    return new LinearWriteFailure('duplicate_id', errorMessage(error), error)
+    return new LinearWriteFailure('duplicate_id', linearWriteMessage(error), error)
   }
-  const message = errorMessage(error)
+  const message = linearWriteMessage(error)
   const lower = message.toLowerCase()
   const code = errorCauseCode(error)
   const netError = chromiumNetError(error)
@@ -185,7 +188,7 @@ export async function runLinearLookup<T>(
 }
 
 export function isLinearLookupMiss(error: unknown): boolean {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   // Normalize SDK missing-entity throws to nullable lookup results, avoiding false write failures.
   return message.includes('Entity not found:') && message.includes('Could not find referenced')
 }

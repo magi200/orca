@@ -3,7 +3,7 @@ import type {
   TabGroup,
   TabGroupLayoutNode
 } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { TabsSlice } from './tabs-slice-contract'
+import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
 import { isPaneColumnSplitDropNoOp } from '../../../../../shared/workspace-layout/tab-groups/pane-column-split-drop-no-op'
 import {
   buildSplitNode,
@@ -22,11 +22,10 @@ import {
   replaceRecordEntries,
   replaceTabBuckets
 } from '../../record-transitions/keyed-record-transitions'
-import type { AppStoreGet, AppStoreSet } from '../../types'
 
 export function createTabsDropActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: TabsSliceSet,
+  get: TabsSliceGet
 ): Pick<TabsSlice, 'dropUnifiedTab'> {
   return {
     dropUnifiedTab: (tabId, target) => {

@@ -1,4 +1,3 @@
-import { watchChatSwitchSend } from '../../../telemetry/native-chat-switch-outcome'
 import { conversationCommandInFlight } from './structured-conversation-command-admission'
 import { sendStructuredAgentSessionTurn } from './structured-agent-session-host-mutations'
 import {
@@ -22,16 +21,9 @@ export class StructuredConversationCommandController {
     caller: StructuredAgentSessionCaller,
     params: Parameters<typeof sendStructuredAgentSessionTurn>[2]
   ): ReturnType<typeof sendStructuredAgentSessionTurn> =>
-    watchChatSwitchSend(
-      () => this.context().deps.store.getRecord(params.envelope.sessionId),
-      caller,
-      params,
-      (asked) =>
-        sendStructuredAgentSessionTurn(this.context(), caller, params, {
-          clearInFlight: this.pending.has(params.envelope.sessionId),
-          asked
-        })
-    )
+    sendStructuredAgentSessionTurn(this.context(), caller, params, {
+      clearInFlight: this.pending.has(params.envelope.sessionId)
+    })
 
   run = (caller: StructuredAgentSessionCaller, params: ConversationCommandParams) => {
     if (params.command === 'compact') {

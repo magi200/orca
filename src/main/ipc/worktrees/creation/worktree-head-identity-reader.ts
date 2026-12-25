@@ -15,7 +15,7 @@ import {
   isSafeRefName,
   joinLeafPath as joinLeaf,
   type PackedRefsLookup
-} from '../../../git/refs/resolution/packed-refs-parser'
+} from './packed-refs-parser'
 import {
   FULL_HEAD_IDENTITY_SCOPE,
   headIdentityEntryKey,

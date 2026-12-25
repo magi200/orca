@@ -49,9 +49,13 @@ export function watchDocumentRange(): () => void {
  *  window is a span keyed by its offset, so it keeps its node as older words leave the window. */
 export function CommentMarkdownWords({
   node,
-  children
+  children,
+  ...props
 }: ComponentProps<'span'> & ExtraProps): React.ReactNode {
-  const from = Number(node?.properties.dataFadeFrom ?? 0)
+  const from = node?.properties.dataFadeFrom
+  if (typeof from !== 'number') {
+    return <span {...props}>{children}</span>
+  }
   const text = String(children ?? '')
   const start = Number(node?.properties.dataFadeOffset ?? 0) + from
   return (

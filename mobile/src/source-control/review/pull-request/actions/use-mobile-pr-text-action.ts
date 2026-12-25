@@ -229,3 +229,5 @@ export function useMobilePrTextAction(input: PrTextActionInput) {
     save
   }
 }
+
+export type MobilePrTextAction = ReturnType<typeof useMobilePrTextAction>

@@ -101,3 +101,12 @@ export async function checkCodexInternalSourceRollout(
     return 'other'
   }
 }
+
+/** True only when the rollout's session_meta classifies its source as `internal`. */
+export async function isCodexInternalSourceRollout(
+  filePath: string,
+  signal?: AbortSignal,
+  priority: WslTranscriptFsTaskPriority = 'scan'
+): Promise<boolean> {
+  return (await checkCodexInternalSourceRollout(filePath, signal, priority)) === 'internal'
+}

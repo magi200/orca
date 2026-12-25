@@ -6,8 +6,6 @@ import { runWslWorktreeRepairClick } from './wsl-worktree-repair-feedback'
 export type WslMoveNotMovingLine = {
   name: string
   why: string
-  /** The saved state that can't move, one line each. */
-  details?: readonly string[]
   /** Set only for a refusal "Repair" can fix (wslMoveRefusalRepairable). */
   repairRepoId?: string
 }
@@ -42,17 +40,10 @@ export function WslMoveNotMovingList({
       </div>
       <ul className="space-y-1 text-xs">
         {lines.map((entry) => (
-          <li key={entry.name} className="text-muted-foreground wrap-anywhere">
+          <li key={entry.name} className="text-muted-foreground">
             <span className="text-foreground">{entry.name}</span>
             {' — '}
             {entry.why}
-            {entry.details ? (
-              <ul className="list-disc space-y-0.5 pl-5 wrap-anywhere">
-                {entry.details.map((detail) => (
-                  <li key={detail}>{detail}</li>
-                ))}
-              </ul>
-            ) : null}
             {entry.repairRepoId && onRepair && confirming !== entry.repairRepoId ? (
               <Button
                 type="button"
@@ -72,7 +63,7 @@ export function WslMoveNotMovingList({
                 <p className="text-foreground">
                   {t(
                     'wslMove.repair.confirm',
-                    'Repair points these worktrees at Linux paths now, before the move. Until this project moves to the {{distro}} host, Git for Windows and OrcaVIP on this computer can’t use them, and Git for Windows may later prune their records. Nothing is deleted now.',
+                    'Repair points these worktrees at Linux paths now, before the move. Until this project moves to the {{distro}} host, Git for Windows and Orca on this computer can’t use them, and Git for Windows may later prune their records. Nothing is deleted now.',
                     { distro }
                   )}
                 </p>

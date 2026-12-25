@@ -46,7 +46,7 @@ import {
 import {
   answerSharedHostFirst,
   sharedHostEndedAnswer
-} from '../../../bots/shared-with-me/runtime-environment-shared-hosts'
+} from '../requests/runtime-environment-shared-hosts'
 import {
   prepareSharedHostOutboundParams,
   scopeSharedHostWindowResponse

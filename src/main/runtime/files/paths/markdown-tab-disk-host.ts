@@ -18,7 +18,6 @@ import { utf8ByteLength } from '../../../../shared/editor/markdown/mobile-markdo
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import { assertFileMutationOwnershipCapability } from '../../../../shared/file-write/file-mutation-ownership'
 import type { PersistedOpenFile } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { readLocalRuntimeFilePrefix } from '../file-reads'
 import {
   requireLocalRuntimeFileRoute,
@@ -34,7 +33,6 @@ import type {
 import { OrchestrationError } from '../../orchestration/orchestration-error'
 import { SshHostNotServedError } from '../../../providers/ssh-host-not-served-error'
 import { holderOfTabList } from '../../session-tabs/person/person-workspace-target'
-import { isRecord } from '#shared/validation/record'
 
 type EnvironmentCall = (
   environmentId: string,
@@ -141,7 +139,10 @@ async function pairingRevisionOf(
   try {
     return await runtime.environmentPairingRevision(environmentId)
   } catch (error) {
-    throw new RemoteRuntimeClientError('remote_runtime_unavailable', errorMessage(error))
+    throw new RemoteRuntimeClientError(
+      'remote_runtime_unavailable',
+      error instanceof Error ? error.message : String(error)
+    )
   }
 }
 
@@ -161,7 +162,10 @@ async function callEnvironment(
     if (error instanceof OrchestrationError && error.code !== 'server_required') {
       throw error
     }
-    throw new RemoteRuntimeClientError('remote_runtime_unavailable', errorMessage(error))
+    throw new RemoteRuntimeClientError(
+      'remote_runtime_unavailable',
+      error instanceof Error ? error.message : String(error)
+    )
   }
 }
 
@@ -185,6 +189,10 @@ async function readFileOnEnvironment(
   const stat = await callEnvironment(call, environmentId, 'files.stat', address, pairingRevision)
   const size = isRecord(stat) && typeof stat.size === 'number' ? stat.size : 0
   return { content: read.content, byteLength: Math.max(size, cut + 1) }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 /** Use server compare-write when advertised; older servers require a client-side precomparison.

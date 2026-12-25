@@ -3,7 +3,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { formatToolDuration } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
 import { IpynbCellOutputs } from './IpynbCellOutputs'
 import { IpynbRunPrompt } from '../cells/IpynbCellToolbar'
-import { withPendingDisplays } from '../kernel/ipynb-display-updates'
 import { useCellRun } from '../kernel/ipynb-kernel-store'
 import { parseIpynbOutput, type IpynbCell, type IpynbOutput } from '../document/ipynb-parse'
 
@@ -19,9 +18,9 @@ export function IpynbCellRunPrompt({
   const { run, queued } = useCellRun(filePath, cellKey)
   return (
     <IpynbRunPrompt
-      executionCount={run && !run.committed && !run.displays ? run.executionCount : executionCount}
+      executionCount={run && !run.committed ? run.executionCount : executionCount}
       state={run?.finishedAt === null ? 'running' : queued ? 'queued' : 'idle'}
-      // Only a kernel execution has a duration worth showing, not an OrcaVIP notice.
+      // Only a kernel execution has a duration worth showing, not an Orca notice.
       duration={
         run?.finishedAt && run.executionCount !== null
           ? formatToolDuration(run.finishedAt - run.startedAt, t)
@@ -44,20 +43,18 @@ export const IpynbCellRunOutputs = memo(function IpynbCellRunOutputs({
   const { run } = useCellRun(filePath, cellKey)
   const live = useMemo(
     () =>
-      !run || run.committed
-        ? null
-        : run.displays
-          ? withPendingDisplays(cell, run)
-          : {
-              ...cell,
-              executionCount: run.executionCount,
-              outputs: run.outputs
-                .map(parseIpynbOutput)
-                .filter((output): output is IpynbOutput => output !== null)
-            },
+      run && !run.committed
+        ? {
+            ...cell,
+            executionCount: run.executionCount,
+            outputs: run.outputs
+              .map(parseIpynbOutput)
+              .filter((output): output is IpynbOutput => output !== null)
+          }
+        : null,
     [cell, run]
   )
-  if (outputsHidden && (!live || run?.displays)) {
+  if (!live && outputsHidden) {
     return (
       <div className="px-3 pt-2 text-xs text-muted-foreground">
         {t(

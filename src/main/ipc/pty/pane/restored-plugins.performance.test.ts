@@ -1,4 +1,7 @@
-import { existsSync, mkdtempDisposableSync, mkdirSync } from 'node:fs'
+import { countIo, expectIoAtScale } from '../../../../shared/testing/operation-count.test-support'
+import { writeOpenCodeTuiPlugin } from '../../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
+
+import fs, { existsSync, mkdtempDisposableSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -100,7 +103,7 @@ it.each([30, 300])(
       expect(panes.every((p) => p?.outcome.kind === 'adopted')).toBe(true)
       expect([passes.mock.calls.length, changed.mock.calls.length, visits]).toEqual([1, 1, count])
       expect([...waitingPlugins.values()].some((files) => files.opencode)).toBe(false)
-      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orcavip-opencode-status.js')
+      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orca-opencode-status.js')
       expect(existsSync(plugin(home))).toBe(true)
       const late = join(home, 'late')
       vi.stubEnv('XDG_CONFIG_HOME', late)
@@ -143,7 +146,7 @@ it.each([30, 300])(
             .ORCA_OMP_STATUS_EXTENSION
         const fallback = beforeQuit(false)
         const extension = beforeQuit(true)
-        expect(extension).toBe(join(ompHome, 'extensions', 'orcavip-agent-status.ts'))
+        expect(extension).toBe(join(ompHome, 'extensions', 'orca-agent-status.ts'))
         expect(fallback).not.toBe(extension)
         waitingPlugins.clear()
         const probe = Promise.withResolvers<void>()
@@ -190,3 +193,40 @@ it.each([30, 300])(
     }
   }
 )
+
+// #76864 checked ownership and then opened both unchanged plugins a second time.
+it('reads each current plugin once regardless of the number of copies', async () => {
+  using root = mkdtempDisposableSync(join(tmpdir(), 'orca-refresh-'))
+  const source = '// ORCA_AGENT_HOOK_PORT'
+  const refresh = (dir: string) =>
+    writeOpenCodeTuiPlugin(dir, 'status.js', source, 'overlay', {
+      read: (p) => fs.readFileSync(p, 'utf8'),
+      marker: 'ORCA_AGENT_HOOK_PORT'
+    })
+  const seed = (n: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const dir = join(root.path, String(i))
+      mkdirSync(join(dir, 'status-tui'), { recursive: true })
+      writeFileSync(join(dir, 'status.js'), source)
+      writeFileSync(join(dir, 'status-tui', 'tui.js'), source)
+      return dir
+    })
+  vi.useFakeTimers()
+  const io = countIo()
+  try {
+    await expectIoAtScale(
+      (n) => {
+        const folders = seed(n)
+        const before = io.read()
+        folders.forEach(refresh)
+        expect(io.delta(before).fs).toBe(n === 100 ? 200 : 2000)
+        return folders[0]
+      },
+      refresh,
+      { n: 100, io, ceiling: { fs: 2, sql: 0, rpc: 0 } }
+    )
+  } finally {
+    io.restore()
+    vi.useRealTimers()
+  }
+})

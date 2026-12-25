@@ -1,3 +1,4 @@
+import type React from 'react'
 import { getLocalImageCacheKey } from '@/components/editor/document-images/useLocalImageSrc'
 import { isGitHubUserAttachmentUrl } from '@/components/comment-markdown/comment-markdown-github-attachment-media'
 import { chatImageAccess } from '@/lib/files/access/local-file-access'
@@ -83,5 +84,12 @@ export function forgetImageReservation(key: string): void {
   reservations.delete(key)
 }
 
-/** Shared by the image and its spacer, so both get the same size. */
-export const NATIVE_CHAT_IMAGE_SIZE_CLASS = 'max-h-96 max-w-full object-contain'
+/** The box `max-w-full max-h-96 object-contain` gives the image, from its natural size alone. */
+export function imageReservationStyle({ w, h }: NativeChatImageDimensions): React.CSSProperties {
+  return {
+    width: `min(${w}px, calc(var(--spacing) * 96 * ${w / h}))`,
+    maxWidth: '100%',
+    aspectRatio: `${w} / ${h}`,
+    height: 'auto'
+  }
+}

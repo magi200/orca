@@ -1,7 +1,6 @@
 import type { AgentTeam, AgentTeamsTerminalApi, TeamPane } from './claude-agent-teams-types'
 import type { RuntimeTerminalSplit } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { describeUnconfirmedAgentStop } from '../../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   findFallbackTeammatePane,
   paneEnv,
@@ -12,10 +11,13 @@ import {
   type SplitTarget
 } from './claude-agent-teams-pane-layout'
 
+function errorCode(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 /** Starts a teammate under a handle the team holds before its process runs, so nothing can take
- *  it for a lone agent while the split starts; `adopt` records it before that hold ends. An aborted
- *  split's pane leaves the team only once its terminal is confirmed stopped. */
-export async function splitTeammate(
+ *  it for a lone agent while the split starts; `adopt` records it before that hold ends. */
+export async function splitTeammate<T>(
   team: AgentTeam,
   api: AgentTeamsTerminalApi,
   fromHandle: string,
@@ -26,8 +28,8 @@ export async function splitTeammate(
     extraEnv?: Record<string, string>
     signal?: AbortSignal
   },
-  adopt: (split: RuntimeTerminalSplit) => TeamPane
-): Promise<TeamPane> {
+  adopt: (split: RuntimeTerminalSplit) => T
+): Promise<T> {
   if (opts.signal?.aborted) {
     throw new Error('command aborted')
   }
@@ -42,19 +44,15 @@ export async function splitTeammate(
       activate: false,
       preAllocatedHandle
     })
-    const pane = adopt(split)
     if (opts.signal?.aborted) {
       try {
-        const closed = await closeTeammatePane(api, pane, 'kill')
-        if (closed.ok) {
-          removeTeamPane(team, pane.fakePaneId)
-        }
+        await api.closeTerminal(split.handle)
       } catch (closeError) {
         console.warn('[agent-teams] failed to close aborted split pane:', closeError)
       }
       throw new Error('command aborted')
     }
-    return pane
+    return adopt(split)
   } finally {
     team.startingHandles.delete(preAllocatedHandle)
   }
@@ -73,7 +71,7 @@ export async function closeTeammatePane(
   try {
     close = await api.closeTerminal(pane.handle)
   } catch (error) {
-    const code = errorMessage(error)
+    const code = errorCode(error)
     const confirmedGone =
       code === 'terminal_exited' ||
       (mode === 'kill' &&
@@ -184,7 +182,6 @@ export async function respawnTeamPane(
   opts: { command: string; extraEnv?: Record<string, string>; signal?: AbortSignal }
 ): Promise<void> {
   const { initialTarget, leaderFallbackDirection } = resolveRespawnTarget(team, pane)
-  const replacedHandle = pane.handle
   const closed = await closeTeammatePane(api, pane, 'respawn')
   if (!closed.ok) {
     throw new Error(closed.reason)
@@ -209,13 +206,10 @@ export async function respawnTeamPane(
         pane.handle = split.handle
         pane.splitFromPane = splitTarget.pane.fakePaneId
         pane.splitDirection = splitTarget.direction
-        return pane
       }
     )
   } catch (error) {
-    if (pane.handle === replacedHandle) {
-      removeTeamPane(team, pane.fakePaneId)
-    }
+    removeTeamPane(team, pane.fakePaneId)
     throw error
   }
 }

@@ -37,8 +37,7 @@ export type RemoteRuntimeMultiplexedTerminalCallbacks = {
   onPausedOutputDropped?: () => void
   /** A complete, authoritative pushed snapshot replaced missing output. */
   onOutputGapRecovered?: () => void
-  /** `onChannel`: ended on a binary channel, so by a host whose `exited` is a recorded exit. */
-  onEnd?: (verdict: TerminalStreamEndVerdict, onChannel: boolean) => void
+  onEnd?: (verdict: TerminalStreamEndVerdict) => void
   onError?: (message: string) => void
   onFitOverrideChanged?: (event: {
     mode: 'mobile-fit' | 'remote-desktop-fit' | 'desktop-fit'

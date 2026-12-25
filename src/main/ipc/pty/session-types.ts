@@ -1,8 +1,5 @@
 import type { BrowserWindow, WebContents } from 'electron'
-import type {
-  CodexHomePtySpawnedLifecycleArgs,
-  PrepareCodexSessionResume
-} from '../../pty/host-env/types'
+import type { CodexHomePtySpawnedLifecycleArgs, PrepareCodexSessionResume } from './host-env/types'
 
 export type PtyDataPayload = {
   id: string

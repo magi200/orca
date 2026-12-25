@@ -9,9 +9,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { StatCard } from './StatCard'
 import { getRecentUsageDays } from './usage-overview-daily-series'
 import { buildUsageOverview, formatUsageCost } from './usage-overview-model'
-import { formatTokens, formatUpdatedAt } from './usage-formatters'
+import { formatTokens } from './usage-formatters'
 import { DailyIntensityGrid, ProviderUsageRow, TokenMixBar } from './usage-overview-sections'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { getIntlLocale, translate } from '@/i18n/i18n'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 
 function formatPercent(value: number | null): string {
@@ -19,6 +20,19 @@ function formatPercent(value: number | null): string {
     return 'n/a'
   }
   return `${Math.round(value * 100)}%`
+}
+
+function formatUpdatedAt(
+  timestamp: number | null,
+  t: Translate = translate,
+  intlLocale: string = getIntlLocale()
+): string {
+  if (!timestamp) {
+    return t('auto.components.stats.usageFormatters.notScannedYet', 'Not scanned yet')
+  }
+  return t('auto.components.stats.usageFormatters.updatedAt', 'Updated {{time}}', {
+    time: new Date(timestamp).toLocaleString(intlLocale)
+  })
 }
 
 export function UsageOverviewPane(): React.JSX.Element {

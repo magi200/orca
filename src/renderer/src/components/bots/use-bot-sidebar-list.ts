@@ -10,10 +10,7 @@ import {
   isSecondaryAppWindow
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { folderLayoutHere, withoutFoldersElsewhere } from './bot-folder-partial-view'
-import type { BotAskPanes } from './bot-folder-attention'
 import { arrangeFolders } from './bot-sidebar-folders'
-import { askSet } from '@/lib/bot-catalog-attention'
-import { arrangePins, canPin, useBotPins } from './bot-pins'
 import { botSidebarEntryKey, poppedOutBotEntryKeys } from './bot-sidebar-entry-keys'
 import {
   botPreviewSignal,
@@ -43,15 +40,16 @@ export function useBotSidebarList(
     () => poppedOutBotEntryKeys(savedEntries, ownershipIndex),
     [savedEntries, ownershipIndex]
   )
-  const savedHomeBots = useMemo<BotHomeWorkerInput[]>(
-    () =>
-      savedEntries.map((entry) => ({
-        home: entry.home,
-        bot: entry.kind === 'bot' ? entry.bot : null
-      })),
-    [savedEntries]
-  )
-  const homeWorkers = useBotHomeWorkers(savedHomeBots)
+  let botCount = 0
+  const savedHomeBots: BotHomeWorkerInput[] = []
+  for (const entry of savedEntries) {
+    const bot = entry.kind === 'bot' ? entry.bot : null
+    if (bot) {
+      botCount++
+    }
+    savedHomeBots.push({ home: entry.home, bot })
+  }
+  const homeWorkers = useBotHomeWorkers(savedHomeBots, botCount)
   const homeWorkersByHostIdentity = new Map(
     savedEntries.map(({ home }, i) => [getFolderWorkspaceHostIdentity(home), homeWorkers[i]!])
   )
@@ -76,9 +74,8 @@ export function useBotSidebarList(
   const manual = sortBy === 'manual'
   const hideSleeping = useAppStoreKey('botSidebarView', (s) => s.hideSleepingBots) && !tabScoped
   const pending = usePublishedPendingBots(hideSleeping)
-  const pins = useBotPins(foldersEnabled)
-  const pinKeys = askSet(pins.keys)
-  const permissions = new Map<string, readonly (string | null)[]>()
+  const hasFolded = useMemo(() => layout.folders.some((f) => f.folded), [layout.folders])
+  const permissions = hasFolded ? new Set<string>() : null
   const asleepIds = new Set<string>()
   for (const fact of savedFacts) {
     const key = botSidebarEntryKey(fact.bot)
@@ -86,20 +83,18 @@ export function useBotSidebarList(
       sortSignals.set(key, fact.sortSignal)
     }
     factById.set(key, fact)
-    const home = getFolderWorkspaceHostIdentity(fact.home)
-    const asks = homeWorkersByHostIdentity.get(home)?.asks
-    if (asks?.length) {
-      permissions.set(botRefKey(fact.bot), asks)
+    if (permissions && fact.status === 'permission') {
+      permissions.add(botRefKey(fact.bot))
     }
     if (!hideSleeping) {
       continue
     }
-    // Keep the open bot, any pinned one and any popped-out bot visible.
+    // Keep the open bot and any popped-out bot visible.
+    const home = getFolderWorkspaceHostIdentity(fact.home)
     const sleeping =
       fact.sortSignal !== 'attention' &&
       botPreviewSignal(fact) === null &&
       !poppedOutEntryKeys.has(key) &&
-      !pinKeys.has(key) &&
       (fact.bot.paused || !pending?.has(botRefKey(fact.bot)))
     const workers = homeWorkersByHostIdentity.get(home)?.workers
     const away = botWorkspaceId !== folderWorkspaceKey(fact.home.id)
@@ -113,7 +108,7 @@ export function useBotSidebarList(
     asleepIds,
     sortSignals,
     poppedOutEntryKeys,
-    { ignoreFilters: tabScoped, pinned: pinKeys }
+    { ignoreFilters: tabScoped }
   )
   const [preview, setPreview] = useOptimistic<{
     ids: readonly string[]
@@ -138,12 +133,8 @@ export function useBotSidebarList(
     [arranged, layout, shownLayout, manual]
   )
   const all = grouped?.all ?? arranged
-  const pinned = useMemo(
-    () => (pins.keys.length ? arrangePins(grouped?.rows ?? arranged, all, pins) : null),
-    [pins, grouped, arranged, all]
-  )
-  const entries = pinned?.visible ?? grouped?.visible ?? arranged
-  const rows = pinned?.rows ?? grouped?.rows ?? entries
+  const entries = grouped?.visible ?? arranged
+  const rows = grouped?.rows ?? entries
   const facts = all.flatMap((entry) => factById.get(entry.id) ?? [])
   const savedIds = useMemo(
     () => (layout.folders.length ? new Set(savedEntries.map((e) => e.id)) : emptyIds),
@@ -158,15 +149,9 @@ export function useBotSidebarList(
     entries,
     rows,
     grouped,
-    pinned,
-    shown: rows.length > 0 || pinned !== null,
-    topCount: pinned?.topCount ?? 0,
-    /** The folder a row is drawn in; a separate pin is drawn in none. */
-    folderOf: (id: string) => (pinned?.own.has(id) ? undefined : grouped?.byKey.get(id)),
-    canPin: foldersEnabled && canPin(),
     manual,
     facts,
-    permissions: useShallow((asks: BotAskPanes) => asks)(permissions),
+    permissions: useShallow((keys: ReadonlySet<string>) => keys)(permissions ?? emptyIds),
     savedIds
   }
 }

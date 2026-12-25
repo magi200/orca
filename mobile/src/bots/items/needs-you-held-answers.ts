@@ -10,8 +10,6 @@ import {
   openWorkerApprovalsForDispatch,
   subscribeWorkerApprovalStreams
 } from './worker-approval-stream-store'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 /** What went wrong ('' when the send said so itself); null once the host took it. */
 export type NeedsYouSend = () => Promise<string | null>
@@ -59,7 +57,7 @@ const EMPTY_STRING_SET: ReadonlySet<string> = new Set()
 const entries = new Map<string, Entry>()
 let heldSnapshot: HeldSnapshot = { direct: new Set(), workerApprovals: new Map() }
 let heldCoordinators: readonly string[] = []
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 const inFlight = new Set<Promise<void>>()
 let appState: unknown
 let pendingOpen: (() => void) | null = null
@@ -114,7 +112,7 @@ function changed(): void {
   ) {
     heldCoordinators = nextCoordinators
   }
-  listeners.notify()
+  listeners.forEach((listener) => listener())
 }
 
 function drop(entryKey: string, entry: Entry): boolean {
@@ -137,7 +135,7 @@ function commit(entryKey: string, entry: Entry): void {
   deliverDeferredFailure()
   const sending = entry
     .send()
-    .catch((error: unknown) => errorMessage(error))
+    .catch((error: unknown) => (error instanceof Error ? error.message : String(error)))
     .then((failure) => {
       if (failure === null) {
         entry.timer = setTimeout(() => drop(entryKey, entry), SENT_HIDE_MS)
@@ -204,6 +202,11 @@ export function holdNeedsYouAnswer(
   }
 }
 
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
 const readHeldCoordinators = (): readonly string[] => heldCoordinators
 
 /** True while an ask is hidden by a held/sent answer; a worker with another open approval shows immediately. */
@@ -227,7 +230,7 @@ export function isNeedsYouAskHidden(
 }
 
 function subscribeWithWorkers(listener: () => void): () => void {
-  const stop = listeners.subscribe(listener)
+  const stop = subscribe(listener)
   const stopWorkers = subscribeWorkerApprovalStreams(() => {
     if (heldSnapshot.workerApprovals.size) {
       listener()
@@ -288,18 +291,18 @@ export function useNeedsYouUnanswered<T>(
   workerOf?: (entry: T) => NeedsYouWorkerTarget | null
 ): readonly T[] {
   const read = useMemo(() => createUnansweredReader(list, keyOf, workerOf), [list, keyOf, workerOf])
-  return useSyncExternalStore(workerOf ? subscribeWithWorkers : listeners.subscribe, read, read)
+  return useSyncExternalStore(workerOf ? subscribeWithWorkers : subscribe, read, read)
 }
 
 /** Approval ids currently held or recently sent for a worker row's ask key. */
 export function useHeldWorkerApprovalIds(askKey: string): ReadonlySet<string> {
   const read = () => heldSnapshot.workerApprovals.get(askKey) ?? EMPTY_STRING_SET
-  return useSyncExternalStore(listeners.subscribe, read, read)
+  return useSyncExternalStore(subscribe, read, read)
 }
 
 /** Coordinator sessions with an active held/sent worker approval, so a follow-up prompt is seen at once. */
 export function useHeldWorkerApprovalCoordinators(): readonly string[] {
-  return useSyncExternalStore(listeners.subscribe, readHeldCoordinators, readHeldCoordinators)
+  return useSyncExternalStore(subscribe, readHeldCoordinators, readHeldCoordinators)
 }
 
 /** Opens what a row asked once the answers held or going have gone, so it never shows one answered

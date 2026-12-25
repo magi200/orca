@@ -1,5 +1,7 @@
-import { open } from 'node:fs/promises'
+import { watch } from 'node:fs'
+import { mkdir, open } from 'node:fs/promises'
 import { homedir } from 'node:os'
+import { basename, dirname } from 'node:path'
 import {
   decideWindowsInstallLockHold,
   isProcessAlive,
@@ -9,7 +11,6 @@ import {
   windowsLocalAppDataRoot
 } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import type { ServeBundlePark } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
-import { watchWindowsInstallLock } from './windows-install-lock-watch'
 
 const PARK_POLL_MS = 1_000
 const RESTART_RETRY_MIN_MS = 5_000
@@ -45,6 +46,30 @@ async function readWindowsInstallLock(
     return null
   } finally {
     await handle?.close().catch(() => undefined)
+  }
+}
+
+async function watchWindowsInstallLock(
+  lockPath: string,
+  onChange: () => void,
+  onError: () => void
+): Promise<(() => void) | null> {
+  const dir = dirname(lockPath)
+  const lockName = basename(lockPath).toLowerCase()
+  try {
+    await mkdir(dir, { recursive: true })
+    const watcher = watch(dir, { persistent: false }, (_event, filename) => {
+      if (!filename || String(filename).toLowerCase() === lockName) {
+        onChange()
+      }
+    })
+    watcher.on('error', () => {
+      watcher.close()
+      onError()
+    })
+    return () => watcher.close()
+  } catch {
+    return null
   }
 }
 

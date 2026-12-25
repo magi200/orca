@@ -3,7 +3,6 @@ import { LINEAR_COMMENTS_CAP } from '../../../shared/linear/agent-access'
 import { readConnectionPages } from './context/linear-connection-pages'
 import type { LinearClient } from '../requests/linear-sdk'
 import type { LinearComment } from '../../../shared/linear/issue-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { acquire, release } from '../requests/linear-request-concurrency'
 import { clearToken } from '../accounts/linear-token-store'
 import { getClients, getPublicFileUrlClient, isAuthError } from '../accounts/linear-account-client'
@@ -63,7 +62,7 @@ export async function addIssueComment(
       await clearToken(entry.workspace.id)
       throw error
     }
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     return { ok: false, error: message }
   } finally {
     release()

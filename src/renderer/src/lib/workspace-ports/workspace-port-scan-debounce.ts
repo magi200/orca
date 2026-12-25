@@ -26,20 +26,13 @@ export function reconcileTransientPortScanFailures(
   return results.flatMap(({ key, result }) => {
     const publishedResult = publishedScans[key]
     if (result.skipped) {
-      // Any reply ends the failure streak, even one that queried no listeners.
-      state.delete(key)
-      if (!publishedResult) {
+      // No workspace probes remain, but the skipped scan says nothing about other listeners.
+      if (!publishedResult?.ports.some((port) => port.kind === 'workspace')) {
         return []
       }
-      // No workspace probes remain, but the skipped scan says nothing about other listeners.
+      state.delete(key)
       const ports = publishedResult.ports.filter((port) => port.kind !== 'workspace')
-      if (publishedResult.requestFailed) {
-        const { requestFailed: _failed, unavailableReason: _reason, ...lastGood } = publishedResult
-        return { key, result: { ...lastGood, platform: result.platform, ports } }
-      }
-      return ports.length === publishedResult.ports.length
-        ? []
-        : { key, result: { ...publishedResult, ports } }
+      return { key, result: { ...publishedResult, ports } }
     }
     const previous = state.get(key)
     // A different object was published by another refresh path, so it breaks this poller's streak.

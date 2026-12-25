@@ -8,10 +8,10 @@ import {
 } from '../actions/browser-extension-action-registry'
 import {
   iconFromPathSpec,
+  parseBrowserExtensionColor,
   type BrowserExtensionActionDetails,
   type BrowserExtensionColor
 } from '../actions/browser-extension-action-state'
-import { parseBrowserExtensionColor } from '../actions/browser-extension-color'
 import {
   BrowserExtensionApiError,
   defineBrowserExtensionMethod,
@@ -97,7 +97,7 @@ function callerBaseUrl(caller: BrowserExtensionCaller, origin: string): string {
 }
 
 // Why: Chrome resolves icon paths against the calling script (Vimium passes ../icons/...) and
-// accepts the extension's own URLs (Tampermonkey); OrcaVIP reads them root-relative from the package.
+// accepts the extension's own URLs (Tampermonkey); Orca reads them root-relative from the package.
 function normalizeIconPaths(
   caller: BrowserExtensionCaller,
   path: string | Record<string, string> | undefined

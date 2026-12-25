@@ -1,6 +1,4 @@
-import { classifyJournalOpenFailure } from '../../agent-session-journal/replay/journal-open-failure'
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import type { StructuredAgentSessionLifecycleEvent } from '../providers/structured-agent-session-adapter'
 import type { JournalWriterSettled } from '../../agent-session-journal/journal-sql-failure'
 import { restoreJournalSqlFailure } from '../../agent-session-journal/journal-sql-failure'
@@ -8,7 +6,6 @@ import {
   structuredAgentSessionHandingOver,
   finalizingStructuredAgentSessionInput
 } from '../delivery/structured-agent-session-handing-over'
-import { structuredAgentSessionUnrunContext } from '../operations/structured-agent-session-unrun-context'
 import { stopAgentSessionProviderRoot } from './structured-agent-session-provider-exit-proof'
 import type {
   StructuredAgentSessionHostDeps,
@@ -65,15 +62,6 @@ export class StructuredAgentSessionEventRecovery {
     return {
       ...this.context,
       logger: deps.logger,
-      unrunContext: (id) =>
-        structuredAgentSessionUnrunContext(
-          {
-            deps,
-            deliveryOrder: runtimeState.deliveryOrder,
-            serialize: this.context.serialize
-          },
-          id
-        ),
       providerDisconnected: (id) => deps.turnContext?.providerDisconnected?.(id),
       startupAttempts: runtimeState.startupAttempts,
       startFlights: runtimeState.startFlights,
@@ -128,18 +116,8 @@ export class StructuredAgentSessionEventRecovery {
         if (!session || session.child !== child) {
           return
         }
-        // An agent that already exited, or was being closed on request, did not stop for the disk.
-        const observed = child.exitObservation?.()
-        const endedOtherwise =
-          observed?.rootExited ||
-          observed?.observedAt !== undefined ||
-          (child.close !== undefined && child.close.failure?.kind !== 'hostDiskFull')
-        const failure = agentSessionFailureFact(
-          !endedOtherwise && classifyJournalOpenFailure(error) === 'journalStorageFull'
-            ? 'hostDiskFull'
-            : 'hostFault'
-        )
-        const reason = `journal sink failure: ${errorMessage(error)}`
+        const failure = agentSessionFailureFact('hostFault')
+        const reason = `journal sink failure: ${error instanceof Error ? error.message : String(error)}`
         child.close = {
           ...(child.close ?? {
             cause: 'host-stop',

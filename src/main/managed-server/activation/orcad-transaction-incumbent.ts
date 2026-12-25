@@ -3,6 +3,7 @@ import type { OrcadManagedStopRequest } from '../../../shared/remote-runtime/orc
 import { settleOrcadDecommissionStop } from '../lifecycle/orcad-decommission-stop'
 import type { OrcadSnapshotVerdict } from './orcad-activation-transaction'
 import type { OrcadCandidateProcess } from './orcad-foreground-candidate-process'
+import { orcadStopFreedTheHost } from '../install/orcad-remote-process-control'
 import {
   ORCAD_LAUNCHER_FILENAME,
   ORCAD_SERVER_ENTRY_FILENAME
@@ -67,7 +68,7 @@ export async function resolveTransactionIncumbent(
 
 const LEFT_STOPPED = (version: string): string =>
   `orcad ${version} was not running before this update and could not start, so it was left ` +
-  'stopped. OrcaVIP will try the update again.'
+  'stopped. Orca will try the update again.'
 
 /** Return null on proven exit; otherwise retain the fence when a delivered stop may still change the host. */
 export async function stopTransactionIncumbent(
@@ -95,12 +96,12 @@ export async function stopTransactionIncumbent(
   if (stopped === 'stopped') {
     onSignalled?.()
   }
-  if (stopped === 'stopped' || stopped === 'killed') {
+  if (orcadStopFreedTheHost(stopped)) {
     return null
   }
-  // Even matching PID and readiness files can predate the current data-root owner.
+  // No stop was sent: a slot that died before readiness (or exec) has no PID to agree with (#52171).
   if (
-    (stopped === 'already-exited' || stopped === 'unknown' || stopped === 'no-pid') &&
+    (stopped === 'unknown' || stopped === 'no-pid') &&
     (await slotProvenStopped(options, incumbent.remoteDir, candidateDir ? [candidateDir] : []))
   ) {
     return null

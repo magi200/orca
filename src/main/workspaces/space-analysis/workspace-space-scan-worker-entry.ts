@@ -9,7 +9,6 @@ import {
   installWorkerSendLedger,
   signalHostedUtilityWorkerLoaded
 } from '../../worker-threads/worker-send-ledger'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 installWorkerSendLedger('orca-workspace-space-scan')
 
@@ -42,7 +41,7 @@ port.on('message', (request: WorkspaceSpaceScanWorkerRequest) => {
       const response: WorkspaceSpaceScanWorkerResponse = {
         id: request.id,
         ok: false,
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       }
       port.postMessage(response)
     }

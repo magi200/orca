@@ -80,13 +80,23 @@ export type OwnerPlacementVisibilityFor = (
 ) => LayoutClientVisibility | undefined
 
 /** Ignore a persisted activeGroupId hidden by owner placement visibility for implicit opens. */
-function resolveVisibleActiveGroupId(
+export function resolveVisibleActiveGroupId(
   activeGroupId: string | undefined,
-  open: ChatTabLayoutCommand,
+  worktreeId: string,
+  change: ChatTabChange,
   ownerPlacementVisibilityFor?: OwnerPlacementVisibilityFor
 ): string | undefined {
-  const visibility = activeGroupId ? ownerPlacementVisibilityFor?.(open) : undefined
-  return activeGroupId && visibility?.group?.(activeGroupId) === false ? undefined : activeGroupId
+  if (!activeGroupId || !('open' in change) || !ownerPlacementVisibilityFor) {
+    return activeGroupId
+  }
+  const visibility = ownerPlacementVisibilityFor({
+    type: 'openAgentSessionTab',
+    workspace: worktreeId,
+    sessionId: change.open.sessionId,
+    agent: change.open.agent,
+    tabId: change.open.tabId
+  })
+  return visibility?.group && !visibility.group(activeGroupId) ? undefined : activeGroupId
 }
 
 /** Shared by main's queue and windowless saves; null means unchanged. */
@@ -94,9 +104,18 @@ export function chatTabLayoutCommand(
   workspace: WorkspaceLayout | undefined,
   activeGroupId: string | undefined,
   worktreeId: string,
-  change: ChatTabChange,
-  ownerPlacementVisibilityFor?: OwnerPlacementVisibilityFor
+  change: ChatTabChange
 ): ChatTabLayoutCommand | null {
+  const { groupId, afterTabId } = resolveChatTabPlacement(
+    workspace?.groups ?? [],
+    activeGroupId,
+    'open' in change ? change.open.placement : undefined,
+    workspace?.tabs.flatMap((tab) =>
+      tab.kind === 'agent-session'
+        ? [{ id: tab.id, sessionId: tab.entityId, type: 'agent-session' as const }]
+        : []
+    )
+  )
   const sessionId = 'close' in change ? change.close : change.open.sessionId
   const tabId =
     workspace?.tabs.find((tab) => tab.kind === 'agent-session' && tab.entityId === sessionId)?.id ??
@@ -112,26 +131,16 @@ export function chatTabLayoutCommand(
       ? { type: 'closeTabs', workspace: worktreeId, tabIds: [tabId], force: true }
       : null
   }
-  const { agent, tabId: openedTabId, placement } = change.open
-  const open: ChatTabLayoutCommand = {
+  const { sessionId: openedSessionId, agent, tabId: openedTabId } = change.open
+  return {
     type: 'openAgentSessionTab',
     workspace: worktreeId,
-    sessionId,
+    sessionId: openedSessionId,
     agent,
-    tabId: openedTabId
+    tabId: openedTabId,
+    ...(groupId ? { groupId } : {}),
+    ...(afterTabId ? { afterTabId } : {})
   }
-  // Only a real open needs a place: restoring replays every saved chat, most already in the layout.
-  const { groupId, afterTabId } = resolveChatTabPlacement(
-    workspace?.groups ?? [],
-    resolveVisibleActiveGroupId(activeGroupId, open, ownerPlacementVisibilityFor),
-    placement,
-    workspace?.tabs.flatMap((tab) =>
-      tab.kind === 'agent-session'
-        ? [{ id: tab.id, sessionId: tab.entityId, type: 'agent-session' as const }]
-        : []
-    )
-  )
-  return { ...open, ...(groupId ? { groupId } : {}), ...(afterTabId ? { afterTabId } : {}) }
 }
 
 export function loadChatTabLayout(

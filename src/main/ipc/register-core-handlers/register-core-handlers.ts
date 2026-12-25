@@ -52,7 +52,7 @@ import { registerOrcaProfileHandlers } from '../profiles/orca-profiles'
 import { registerLazyCodexAccountHandlers } from '../accounts/lazy-codex-accounts-handlers'
 import { registerAgentHookHandlers } from '../agent-hooks/agent-hooks'
 import { tagAgentStatusSnapshotForSender } from '../runtime-client/backend-core-ipc-forwarding'
-import { getPtyIdForPaneKey } from '../../pty/pane/key-state'
+import { getPtyIdForPaneKey } from '../pty/pane/key-state'
 import { registerLazyClaudeAccountHandlers } from '../accounts/lazy-claude-accounts-handlers'
 import { registerUpdaterHandlers } from '../../updater/lifecycle/updater-ipc-handlers'
 import { registerLazyClipboardHandlers } from '../../window/clipboard/lazy-clipboard-ipc-handlers'
@@ -175,7 +175,7 @@ export async function registerCoreHandlers(
     registerTelemetryHandlers(store)
     const orcaAccount = lifecycleOptions.orcaAccount
     if (!orcaAccount) {
-      throw new Error('OrcaVIP account service must be initialized before core handlers')
+      throw new Error('Orca account service must be initialized before core handlers')
     }
     registerOrcaProfileHandlers(store, orcaAccount, {
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,
@@ -206,18 +206,7 @@ export async function registerCoreHandlers(
     registerUIHandlers(store)
     registerLazyEmulatorHandlers(
       (id) => runtime.getEmulatorBridge()?.getIosVideoStreamUrl(id),
-      (url) => runtime.getEmulatorBridge()?.getIosDeviceForStreamUrl(url),
-      () => store.getSettings().mobileEmulatorAndroidClipboardSync !== false,
-      () => store.getSettings().mobileEmulatorIosClipboardSync === true,
-      (stop) =>
-        store.onSettingsChanged((updates) => {
-          if (
-            'mobileEmulatorIosClipboardSync' in updates &&
-            updates.mobileEmulatorIosClipboardSync !== true
-          ) {
-            stop()
-          }
-        })
+      () => store.getSettings().mobileEmulatorAndroidClipboardSync !== false
     )
     registerLazyWorkspacePortHandlers(store)
     registerFilesystemHandlers(store, commitMessageAgentEnv, (path) =>

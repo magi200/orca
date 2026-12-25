@@ -66,8 +66,11 @@ async function allocate(
     throw new Error('Thread home must be a directory')
   }
   const group =
-    store.getProjectGroups().find((group) => isThreadHomeGroup(group, path)) ??
-    store.createProjectGroup({ name: 'Home', parentPath: path, createdFrom: 'thread-home' })
+    store.getProjectGroups?.().find((group) => isThreadHomeGroup(group, path)) ??
+    store.createProjectGroup?.({ name: 'Home', parentPath: path, createdFrom: 'thread-home' })
+  if (!group) {
+    throw new Error('Could not create thread home')
+  }
   const workspace = store
     .getFolderWorkspaces?.()
     .find(

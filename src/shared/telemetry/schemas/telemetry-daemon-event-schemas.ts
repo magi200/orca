@@ -56,7 +56,6 @@ export {
   agentHookInstallFailedSchema,
   agentHookUnattributedSchema,
   agentHookTransportBlockedSchema,
-  agentHookEventSchemas,
   type RuntimeRpcStartErrorClass,
   type HookInstallAgent
 } from './telemetry-daemon-runtime-event-schemas'

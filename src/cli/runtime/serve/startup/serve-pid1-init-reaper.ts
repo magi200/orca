@@ -1,6 +1,5 @@
 import { existsSync } from 'node:fs'
 import { isAbsolute, relative, resolve } from 'node:path'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 const BASH_CANDIDATES = ['/bin/bash', '/usr/bin/bash']
 
@@ -29,7 +28,7 @@ export type ServeInitReaperDeps = {
 export type ServeInitReaperOutcome = 'not-pid1' | 'reexec' | 'unavailable'
 
 const NO_REAPER_WARNING =
-  '[serve] OrcaVIP is PID 1 and cannot reap orphaned processes, so they stay zombies. Run it under an init (docker run --init, tini, or bash).'
+  '[serve] Orca is PID 1 and cannot reap orphaned processes, so they stay zombies. Run it under an init (docker run --init, tini, or bash).'
 
 const EVAL_FLAGS = new Set(['-e', '--eval', '-p', '--print'])
 
@@ -85,7 +84,7 @@ export function reexecServeUnderInitReaper(deps: ServeInitReaperDeps): ServeInit
       command.env
     )
   } catch (error) {
-    deps.warn(`${NO_REAPER_WARNING} (${errorMessage(error)})`)
+    deps.warn(`${NO_REAPER_WARNING} (${error instanceof Error ? error.message : String(error)})`)
     return 'unavailable'
   }
   return 'reexec'

@@ -25,10 +25,8 @@ export type WslMovePendingRendererRewrite = {
   scopeFolderWorkspaceIds: string[]
   /** The moved projects' directories on the host, for stores keyed by a bare file path. */
   scopeRootPaths: string[]
-  /** The move's mapped drives and drive folders, from its journal: `W:\x` and `w:/x` moved too. */
+  /** The move's mapped drives, from its journal: `W:\x` paths and `w:/x` keys moved too. */
   mappedDrives?: WslMappedDrive[]
-  /** Workspace folders whose rows stayed on this computer; their ids name nothing on the host. */
-  unmovedWorktreePaths?: string[]
 }
 
 export type WslMoveRecordStoreRewrittenRequest = {

@@ -5,13 +5,13 @@ import {
   decideHostAccessRequest,
   listHostAccessRequests,
   redeemHostAccessRequest
-} from '../../../bots/access/bot-access-host'
+} from '../../../bots/bot-access-host'
 import { defineMethod } from '../core'
 import { ownerOnly } from './bots-caller-gates'
 
 // Requests to be let onto a bot's Who can ask list.
 export const BOT_ACCESS_METHODS = [
-  // Answered as this host's OrcaVIP account; any paired client may, behind its own confirm.
+  // Answered as this host's Orca account; any paired client may, behind its own confirm (decision D3).
   defineMethod({
     name: 'bots.access.list',
     permission: 'workspace',
@@ -29,7 +29,7 @@ export const BOT_ACCESS_METHODS = [
     share: 'not-shared',
     params: BotAccessDecide,
     handler: async (params, context) => {
-      ownerOnly(context, 'Only your owner answers access requests, in OrcaVIP.')
+      ownerOnly(context, 'Only your owner answers access requests, in Orca.')
       const { runtime, pairedDeviceId } = context
       const result = await decideHostAccessRequest(
         accessHost(runtime),

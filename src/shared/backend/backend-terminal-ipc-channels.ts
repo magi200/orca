@@ -19,7 +19,6 @@ export const BACKEND_TERMINAL_INVOKE_CHANNELS = [
   'pty:reopenNewerDaemonTerminals',
   'pty:listSessions',
   'pty:getMainBufferSnapshot',
-  'pty:getPlaceholderImages',
   'pty:sideEffectSnapshot',
   'pty:getRendererDeliveryDebugSnapshot',
   'pty:resetRendererDeliveryDebug',

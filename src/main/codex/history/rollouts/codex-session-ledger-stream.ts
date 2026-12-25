@@ -4,7 +4,6 @@ import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { CodexSessionBackfillSummary } from '../backfill/codex-session-backfill-types'
 import type { LedgerRange } from './codex-session-ledger-cache'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 const LEDGER_READ_CHUNK_BYTES = 64 * 1024
 
@@ -121,7 +120,7 @@ export async function forEachCodexSessionLedgerRecord(
       )
     }
   } catch (error) {
-    if (range || (options.throwOnReadFailure && !isFileMissing(error))) {
+    if (range || (options.throwOnReadFailure && !isNotFoundError(error))) {
       // Unreadable healing queues cannot count as empty and certify sessions as complete.
       throw error
     }
@@ -170,6 +169,10 @@ function parseLedgerRecord(raw: string): Record<string, unknown> | null {
   } catch {
     return null
   }
+}
+
+function isNotFoundError(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException | null)?.code === 'ENOENT'
 }
 
 // Shared by legacy resume and backfill without importing the backfill audit reader.

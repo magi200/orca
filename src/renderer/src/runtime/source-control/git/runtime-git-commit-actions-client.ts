@@ -113,7 +113,7 @@ export async function sequencerContinueRuntimeGit(
       operation
     })
   }
-  const result = await callRuntimeRpc(
+  const result = await callRuntimeRpc<GitCommitActionResult | { ok: boolean }>(
     context.target,
     'git.sequencerContinue',
     { worktree: toRuntimeWorktreeSelector(context.worktreeId), operation },

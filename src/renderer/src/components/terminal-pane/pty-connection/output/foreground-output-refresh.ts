@@ -27,38 +27,9 @@ import { bindModelRestoreNeededSubscription } from './model-restore-needed-subsc
 
 import { terminalInputEchoAllowanceMs } from './terminal-input-echo-delay'
 
-import type { ForegroundOutputRefreshSession } from './foreground-output-refresh-session'
+import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
-export type ForegroundOutputRefresh = {
-  foregroundRewriteChunkEndedWithCarriageReturn: boolean
-  foregroundRewriteCsiScanTail: string
-  syncHiddenRendererPtyDelivery: (relayReplayNeeded?: boolean) => void
-  releaseHiddenRendererPtyDelivery: () => void
-  handleRemoteOutputPauseChanged: (
-    paused: boolean,
-    supported: boolean,
-    dropsReported?: boolean
-  ) => void
-  handleRemotePausedOutputDropped: () => void
-  remoteOutputGatedPtyId: string | null
-  remoteOutputFactConsumerPtyId: string | null
-  hiddenDeliverySyncedPtyId: string | null
-  releaseHiddenDeliveryClaim: (() => void) | null
-  noteHiddenOutputRestoreFloodBackpressure: () => void
-  beforeTerminalOutputWrite: (data: string) => void
-  consumeForegroundImmediateBudget: (dataLength: number) => boolean
-  /** Absent until the deferred connect runs. */
-  isActiveSplitPane?: () => boolean
-  isLatencySensitiveForegroundOutput: (data: string) => boolean
-  containsNonAsciiOutput: (data: string) => boolean
-  foregroundRewriteOutputPrefersRenderRefresh: (data: string) => boolean
-  shouldForceForegroundRenderRefresh: (data: string) => {
-    refresh: boolean
-    inPlaceRewrite: boolean
-  }
-}
-
-export function bindForegroundOutputRefresh(session: ForegroundOutputRefreshSession): void {
+export function bindForegroundOutputRefresh(session: ConnectPanePtySession): void {
   // Extends the suppression window; every backpressure signal resets the timer so the deferred repaint fires once, SUPPRESS_MS after the last signal.
   session.noteHiddenOutputRestoreFloodBackpressure = function (): void {
     session.extendHiddenOutputRestoreFloodSuppression()
@@ -213,17 +184,16 @@ export function bindForegroundOutputRefresh(session: ForegroundOutputRefreshSess
     )
   }
 
-  function isActiveSplitPane(): boolean {
+  session.isActiveSplitPane = function (): boolean {
     if (!session.deps.isActiveRef.current) {
       return false
     }
     const activePane = session.manager.getActivePane?.() ?? null
     return activePane ? activePane.id === session.pane.id : true
   }
-  session.isActiveSplitPane = isActiveSplitPane
 
   session.isLatencySensitiveForegroundOutput = function (data: string): boolean {
-    if (!isActiveSplitPane()) {
+    if (!session.isActiveSplitPane()) {
       // Why: many visible split panes each emit tiny TUI frames; a shared budget keeps them live without letting aggregate xterm work starve typing in the active pane.
       if (data.includes('\x1b[')) {
         return false

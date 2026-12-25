@@ -69,8 +69,7 @@ const stateSchema = lazyZodSchema(() =>
       nextAttemptAt: z.number(),
       reason: z.string(),
       waits: z.number().int().nonnegative().optional(),
-      retries: z.number().int().nonnegative().optional().catch(undefined),
-      error: z.string().max(2_000).optional().catch(undefined)
+      retries: z.number().int().nonnegative().optional().catch(undefined)
     }),
     z.object({
       kind: z.literal('parked'),
@@ -92,11 +91,11 @@ const stateSchema = lazyZodSchema(() =>
       unreachable: z.literal(true).optional().catch(undefined),
       error: z.string().max(2_000).optional().catch(undefined),
       failed: z
-        .enum(['folders-unreadable', 'registry-unreadable', 'move-running', 'window-not-saved'])
+        .enum(['folders-unreadable', 'registry-unreadable', 'move-running'])
         .optional()
         .catch(undefined)
     }),
-    // Older builds' Restore offer for a replaced distro: the Restore is retired, so it offers the new host instead.
+    // Older builds' R38 Restore offer: the Restore is retired, so it offers the new host instead.
     z.object({ kind: z.literal('restore-offered') }).transform(() => ({
       kind: 'distro-replaced' as const
     }))

@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { HOST_ACCOUNT_SIGN_IN_FAILURE_COPY } from '../../shared/agent-accounts/host-account-sign-in-types'
 import { HostCopyError } from '../../shared/host-copy/host-copy-error'
-import { errorMessage } from '../../shared/errors/error-message'
 import {
   settled,
   view,
@@ -21,7 +20,7 @@ const OWNER_SILENCE_MS = 90_000
 const CANCEL_WAIT_MS = 10_000
 const NOT_ACTIVE = 'This sign-in is no longer active in this client.'
 
-/** The policy's words for a failure; OrcaVIP's own copy keeps its code unless the policy cut or reworded it,
+/** The policy's words for a failure; Orca's own copy keeps its code unless the policy cut or reworded it,
  *  or coded it itself. */
 function describeFailure(
   policy: Pick<CallerOwnedSignInPolicy<string, unknown>, 'describeFailure'>,
@@ -186,7 +185,7 @@ export class CallerOwnedSignInFlows<
       }
       this.update(flow, { phase: 'signedIn', prompt: undefined })
     } catch (error) {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       this.update(
         flow,
         flow.stop === 'cancelled'

@@ -78,7 +78,6 @@ export function commitLegacyReplyOperation(
         )
       }
     } else {
-      this.workerDockSources.changedDispatchProgress(question.dispatch_id)
       message = this.insertMessage({
         from: principal.terminal_handle,
         to: question.asker_handle,

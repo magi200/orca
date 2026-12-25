@@ -123,8 +123,6 @@ export type StoreRuntimeOptions = {
   profileStateAuthority?: ProfileStatePersistenceAuthority
   paneShellPath?: (defaultShell: string | undefined) => string
   protectedSecrets?: ProtectedSecretPersistence
-  /** A server sends no usage data and asks nobody, so its new profile stores no sharing choice. */
-  leaveUsageSharingUnset?: boolean
 }
 
 export class StoreRuntimeState {
@@ -133,7 +131,6 @@ export class StoreRuntimeState {
   readonly storageAuthority: AutomationStorageAuthority
   profileStateAuthority: ProfileStatePersistenceAuthority | undefined
   readonly paneShellPath: (defaultShell: string | undefined) => string
-  readonly leaveUsageSharingUnset: boolean
   readonly deferredShellHistoryWorktreeIds = new Set<string>()
   automationListProjectionCache: AutomationListProjectionCache | null = null
   activeViewPreference!: ActiveViewPreference
@@ -200,9 +197,9 @@ export class StoreRuntimeState {
   uiChangeListeners = new Set<(ui: PersistedState['ui']) => void>()
   readonly workspaceSessionWriteListeners = new Set<WorkspaceSessionWriteListener>()
   readonly workspaceSessionOperationListeners = new Set<WorkspaceSessionOperationListener>()
-  /** In-memory host/leaf binding generations. */
+  /** In-memory host/leaf binding generations; layout-owner builds only. */
   readonly ptyBindingGenerations = new Map<string, number>()
-  /** In-memory editor views by partition. */
+  /** In-memory editor views by partition; layout-owner builds only. */
   readonly heldLayouts = new Map<WorkspaceSessionPartitionId, PartitionHeldLayout>()
   readonly stateWriteListeners = new Set<StateWriteListener>()
   readonly worktreeMetaWriteListeners = new Set<WorktreeMetaWriteListener>()
@@ -220,7 +217,6 @@ export class StoreRuntimeState {
     this.storageAuthority = options.storageAuthority ?? 'desktop'
     this.profileStateAuthority = options.profileStateAuthority
     this.paneShellPath = options.paneShellPath ?? resolveNewPaneShellPath
-    this.leaveUsageSharingUnset = options.leaveUsageSharingUnset === true
     this.protectedSecrets = options.protectedSecrets ?? new ProtectedSecretPersistence()
     this.staleProfileStateTempCleanup = this.profileStateAuthority
       ? removeStaleDurableWriteTempFiles(this.dataFile, {

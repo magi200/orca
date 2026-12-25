@@ -1,3 +1,4 @@
+import { memoryJournalMap } from '../journal-memory-collections'
 import type { JournalReducerState } from '../projection/journal-reducer'
 
 // Every reducer field has a storage home; queue splits its revision from its keyed cards.
@@ -44,6 +45,8 @@ type ScalarKey = {
     : never
 }[keyof typeof journalStateLayout]
 
+type Collection = { path: string; entries: Iterable<[unknown, unknown]> }
+
 export function journalStateScalars(state: JournalReducerState, format: 2 | 3 = 3): string {
   const { manualStop, ...marks } = state.queuePauseMarks
   const stop = marks.latestStop
@@ -65,6 +68,21 @@ export function journalStateScalars(state: JournalReducerState, format: 2 | 3 = 
     ...(state.contextBoundary > 1 ? { contextBoundary: state.contextBoundary } : {})
   } satisfies Record<Exclude<ScalarKey, 'contextBoundary' | 'historyOrigin'>, unknown> & {
     contextBoundary?: number
+  })
+}
+
+export function journalStateCollections(state: JournalReducerState): Collection[] {
+  return Object.entries(state).flatMap<Collection>(([path, value]) => {
+    if (value instanceof Map) {
+      return [{ path, entries: value }]
+    }
+    if (value instanceof Set) {
+      return [{ path, entries: value.entries() }]
+    }
+    if (path === 'queue') {
+      return [{ path: 'queue.cards', entries: memoryJournalMap(state.queue.cards) }]
+    }
+    return []
   })
 }
 

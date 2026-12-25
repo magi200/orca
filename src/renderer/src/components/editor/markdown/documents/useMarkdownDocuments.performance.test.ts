@@ -7,7 +7,7 @@ import type { MarkdownDocument } from '../../../../../../shared/file-listing/fil
 import type { FsChangeEvent } from '../../../../../../shared/file-watch/filesystem-change-event'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { ORCA_WORKTREE_FILE_CHANGE_EVENT } from '@/runtime/files/watching/worktree-file-change-event'
-import { getMarkdownDocumentIndex, resolveMarkdownDocLink } from './markdown-doc-links'
+import { getLatestMarkdownMembershipChangeAt } from './use-markdown-document-watch-refresh'
 import { useMarkdownDocuments } from './useMarkdownDocuments'
 
 const ROOT = '/repo'
@@ -16,7 +16,6 @@ const listed: MarkdownDocument[] = [
   { filePath: '/repo/docs/a.md', relativePath: 'docs/a.md', basename: 'a.md', name: 'a' }
 ]
 let listings = 0
-let listFiles = async (): Promise<MarkdownDocument[]> => [...listed]
 
 vi.mock('@/store/index', () => {
   const state: Record<string, never> = {}
@@ -40,7 +39,7 @@ vi.mock('../../file-ownership/restored-editor-workspace-runtime-owner', () => ({
 vi.mock('@/runtime/files/metadata/runtime-file-metadata-client', () => ({
   listRuntimeMarkdownDocuments: async () => {
     listings += 1
-    return listFiles()
+    return listed
   },
   statRuntimePath: async () => ({ size: 0, isDirectory: false, mtime: 0 })
 }))
@@ -90,7 +89,6 @@ async function watchEvent(...events: FsChangeEvent[]): Promise<void> {
 beforeEach(() => {
   vi.useFakeTimers()
   listings = 0
-  listFiles = async () => [...listed]
 })
 afterEach(() => {
   cleanup()
@@ -111,48 +109,18 @@ it('lists nothing when a listed document is saved and its write arrives as a cre
   expect(listings).toBe(1)
 })
 
-async function resync(down: boolean): Promise<void> {
-  act(() => {
-    window.dispatchEvent(
-      new CustomEvent(ORCA_WORKTREE_FILE_CHANGE_EVENT, {
-        detail: {
-          runtimeEnvironmentId: null,
-          payload: {
-            worktreePath: ROOT,
-            events: [{ kind: 'overflow', absolutePath: ROOT }],
-            resync: true,
-            ...(down ? { watchStillDown: true as const } : {})
-          }
-        }
-      })
-    )
+it('records a listed path recreated before the armed listing starts', async () => {
+  await mount('/repo/docs/a.md')
+
+  dispatchWatchEvent({ kind: 'delete', absolutePath: '/repo/docs/a.md' })
+  const deletedAt = getLatestMarkdownMembershipChangeAt(null, ROOT)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(50)
   })
-  await settle()
-}
+  // A listing joined after the delete could predate the recreate unless freshAfter moves past it.
+  dispatchWatchEvent({ kind: 'create', absolutePath: '/repo/docs/a.md' })
 
-// PR #76743: paused-watch polls must not walk the workspace for a list nothing on screen draws on.
-it('walks for paused-watch polls only while a link uses the list', async () => {
-  const { result } = await mount('/repo/docs/a.md')
-  for (let i = 0; i < 6; i++) {
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(9000)
-    })
-    await resync(true)
-  }
-  expect(listings).toBe(1)
-
-  const showLink = (): void => {
-    resolveMarkdownDocLink('a', getMarkdownDocumentIndex(result.current.markdownDocuments))
-  }
-  showLink()
+  expect(getLatestMarkdownMembershipChangeAt(null, ROOT)).toBeGreaterThan(deletedAt ?? Infinity)
   await settle()
   expect(listings).toBe(2)
-
-  showLink()
-  await resync(true)
-  expect(listings).toBe(3)
-  await resync(true)
-  expect(listings).toBe(3)
-  await resync(false)
-  expect(listings).toBe(4)
 })

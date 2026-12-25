@@ -74,7 +74,6 @@ export class AcpRelayAckFloor implements ProviderRelayAckFloor {
   private answeredAt: number | null = null
   /** The running prompts' request ids, whose answer lines end their turn (ids never repeat). */
   promptIds: ReadonlySet<number> | null = null
-  readUpdate = acpSessionUpdateFields
   /** An earlier cut named fewer than it split: this attach's cuts say so too. */
   private carriedOverflow = false
   /** Child sessions open at that cut: their unnamed messages may resume past the prompt's end. */
@@ -93,7 +92,7 @@ export class AcpRelayAckFloor implements ProviderRelayAckFloor {
       this.turnPending = false
       this.turnStart = seq
     }
-    const update = this.readUpdate(line)
+    const update = acpSessionUpdateFields(line)
     const kind = update?.sessionUpdate
     if (!update || !kind) {
       // The running prompt's own answer, a result or an error.
@@ -301,7 +300,7 @@ export class AcpRelayAckFloor implements ProviderRelayAckFloor {
     this.calls.delete(toolCallId)
   }
 
-  /** Answered or failed: its calls OrcaVIP backgrounds are restated from their saved rows instead.
+  /** Answered or failed: its calls Orca backgrounds are restated from their saved rows instead.
    *  `answered`: ended by an answer the app reads after it (a promise's turn), so what the agent
    *  began after the last answer line belongs to its next turn and stays. */
   endTurn(answered = false): void {

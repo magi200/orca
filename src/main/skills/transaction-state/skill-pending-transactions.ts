@@ -1,7 +1,5 @@
 // Journals of every kind for one skill path, merged so startup replays them as one transaction.
 
-import { wslStopWindowKey } from '../../wsl/discovery/wsl-distro-stop-window'
-
 export type PendingTransaction = {
   canonicalPath: string
   journalKey: string
@@ -65,7 +63,7 @@ export type SkillRecoveryScope = {
   canonicalPaths: ReadonlySet<string>
 }
 
-/** Collects held-back journals per distro (any spelling), each distro's set becoming its replay's scope. */
+/** Collects held-back journals per distro, each distro's set becoming its replay's scope. */
 export class DeferredSkillJournals {
   private readonly byDistro = new Map<
     string,
@@ -73,12 +71,10 @@ export class DeferredSkillJournals {
   >()
 
   add(distro: string, kind: keyof SkillRecoveryScope, key: string): void {
-    // Same key as the deferral registry: one replay per distro, so another spelling must join this scope.
-    const distroKey = wslStopWindowKey(distro)
-    let scope = this.byDistro.get(distroKey)
+    let scope = this.byDistro.get(distro)
     if (!scope) {
       scope = { extractionKeys: new Set(), canonicalPaths: new Set() }
-      this.byDistro.set(distroKey, scope)
+      this.byDistro.set(distro, scope)
     }
     scope[kind].add(key)
   }

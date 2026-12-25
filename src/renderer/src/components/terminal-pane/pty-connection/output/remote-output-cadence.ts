@@ -1,12 +1,9 @@
 import { isRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { shouldWritePtyOutputForeground } from './foreground-output-visibility'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PaneSessionBase } from '../pane-session-field-groups'
 
 /** Only the pane being typed into needs the host's 5ms flush; visible siblings tolerate coarser frames. */
-export function syncRemoteOutputCadence(
-  session: PaneSessionBase & Pick<ConnectPanePtySession, 'isActiveSplitPane'>
-): void {
+export function syncRemoteOutputCadence(session: ConnectPanePtySession): void {
   if (session.disposed || !isRemoteRuntimePtyId(session.transport.getPtyId())) {
     return
   }

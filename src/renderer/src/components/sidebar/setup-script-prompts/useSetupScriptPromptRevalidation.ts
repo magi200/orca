@@ -85,13 +85,14 @@ export function useSetupScriptPromptRevalidation(input: {
     if (hostChanged || isDismissed || unsuppressed) {
       // Inspection handles repo changes, unsuppression and reconnects (via the cache fingerprint).
       pendingRevalidationRef.current = false
-    } else if (
-      worktreeChanged &&
-      (firstActivation ||
+    } else if (worktreeChanged) {
+      if (
+        firstActivation ||
         Date.now() - lastActivationRevalidationAtRef.current >=
-          SETUP_PROMPT_REVISIT_REVALIDATION_INTERVAL_MS)
-    ) {
-      pendingRevalidationRef.current = true
+          SETUP_PROMPT_REVISIT_REVALIDATION_INTERVAL_MS
+      ) {
+        pendingRevalidationRef.current = true
+      }
     }
 
     if (

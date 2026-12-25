@@ -91,13 +91,10 @@ function refreshIntervalMs(entry: CacheEntry, active: boolean): number {
 }
 
 function isFresh(entry: CacheEntry, headOid: string | null, active: boolean): boolean {
-  if (
-    isHeadSensitive(entry) &&
-    headOid !== null &&
-    entry.headOid !== null &&
-    headOid !== entry.headOid
-  ) {
-    return false
+  if (isHeadSensitive(entry) && headOid !== null && entry.headOid !== null) {
+    if (headOid !== entry.headOid) {
+      return false
+    }
   }
   return Date.now() - entry.fetchedAt < refreshIntervalMs(entry, active)
 }
@@ -150,7 +147,7 @@ function lookupUnavailableReason(key: string): string | null {
   return lookupCapacityRefusal(key)
 }
 
-/** Deadline detaches uninterruptible work and releases callers; adopt a later answer only if still current so a host can recover in-session. */
+/** Deadline detaches uninterruptible work and releases callers; adopt a later answer only if still current so a host can recover in-session (P1-D). */
 function startLookup(
   key: string,
   scope: string,
@@ -244,6 +241,12 @@ function startLookup(
   })()
 
   return promise
+}
+
+export async function withHostedReviewBranchCache(
+  ...args: Parameters<typeof readHostedReviewBranchCache>
+): Promise<HostedReviewInfo | null> {
+  return (await readHostedReviewBranchCache(...args)).review
 }
 
 /** Share fresh answers/in-flight lookups across clients and back off failed branches. */

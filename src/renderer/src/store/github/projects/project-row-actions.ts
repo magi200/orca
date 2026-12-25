@@ -1,4 +1,5 @@
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
 import type { GitHubProjectRow } from '../../../../../shared/github/projects/project-types'
 import type { GitHubProjectMutationResult } from '../../../../../shared/github/projects/project-result-types'
@@ -9,8 +10,8 @@ import { projectViewCacheKeyTarget } from '../cache/cache-identity'
 import { applyRowPatch, parseSlugAndNumber, rollbackRowIfPresent } from './project-cache'
 
 export const createProjectRowActions = (
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<GitHubSlice, 'patchProjectIssueOrPr' | 'patchProjectRowIssueType'> => ({
   patchProjectIssueOrPr: async (cacheKey, rowId, updates) => {
     const state = get()
@@ -85,7 +86,7 @@ export const createProjectRowActions = (
 
     // Labels/assignees use issue endpoints for both kinds; title/body require PR-versus-issue endpoints.
     let envelope: GitHubProjectMutationResult = { ok: true }
-    // Why: slug-only Project rows have no registered OrcaVIP repo, so fall back to the view source in the cache key, not the focused host.
+    // Why: slug-only Project rows have no registered Orca repo, so fall back to the view source in the cache key, not the focused host.
     const target = runtimeTargetForProjectRowOwner(
       get(),
       owner,

@@ -6,6 +6,7 @@ import {
   readWorkspaceFileDragSource,
   WORKSPACE_FILE_DRAG_SOURCE_MIME,
   WORKSPACE_FILE_PATHS_MIME,
+  writeWorkspaceFileDragPaths,
   writeWorkspaceFileDragSource
 } from './workspace-file-drag'
 import { shellEscapePath } from '../../../../../shared/shell/launch/shell-path-quoting'
@@ -84,6 +85,18 @@ describe('workspace file drag authentication boundary', () => {
     expect(readWorkspaceFileDragPaths(legitimate)).toMatchObject({
       status: 'accepted',
       paths: []
+    })
+  })
+
+  it('allows internal path drags even when source metadata is omitted, while keeping source null', () => {
+    const internalMove = createFakeDataTransfer()
+    writeWorkspaceFileDragPaths(internalMove, ['/repo/a.ts', '/repo/b.ts'], '/repo/a.ts')
+
+    expect(hasWorkspaceFileDragType(internalMove)).toBe(true)
+    expect(readWorkspaceFileDragSource(internalMove)).toBeNull()
+    expect(readWorkspaceFileDragPaths(internalMove)).toMatchObject({
+      status: 'accepted',
+      paths: ['/repo/a.ts', '/repo/b.ts']
     })
   })
 

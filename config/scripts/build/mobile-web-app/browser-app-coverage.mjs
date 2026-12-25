@@ -106,11 +106,3 @@ export const PHONE_PLATFORM_MODULES = [
   // A page hears of the keyboard once it has landed; browser-keyboard tells it as the keyboard starts.
   'src/session/MobileSessionCommandDock'
 ]
-
-/** Files whose one lazy import is loaded with the file instead. The script of such a lazy module would import the
- *  start-up script, which names it back, and no script in a circle can be named by its content. When the build
- *  says "is in an output cycle", the new lazy import belongs here. */
-export const LOADED_AT_START = {
-  'src/host-catalog/host-metadata-store': '../account/phone-account',
-  'src/bots/hosts/kept-server-bot-store': '../../device-store/device-store'
-}

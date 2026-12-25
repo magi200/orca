@@ -1,12 +1,15 @@
 import type { Terminal } from '@xterm/xterm'
-import { guardParserHandler } from '@/lib/pane-manager/terminal-protocol/terminal-parser-handler-guard'
-import { isRecord } from '#shared/validation/record'
+import { guardParserHandler } from '@/components/terminal-pane/emulation/terminal-parser-handler-guard'
 
 type InternalRendererControl = {
   hasRenderer: () => boolean
   setRenderer: (renderer: unknown) => void
   handleResize: ((cols: number, rows: number) => void) | null
   createRenderer: () => unknown
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function getLiveCore(terminal: Terminal): Record<string, unknown> | null {

@@ -2,7 +2,6 @@
 
 import type { AgentChildWorkAdmission } from './agent-status-child-work-admission'
 import { agentChildWorkFencesEqual } from './agent-status-child-work'
-import { newestFinishedRuns } from './agent-child-work-listing'
 import { settledOwnersOfLiveWork } from './agent-status-child-work-liveness'
 import type {
   AgentChildWorkEndedEvidence,
@@ -136,9 +135,8 @@ function applyRemoved(ctx: ReconcileContext, edge: AgentChildWorkRemovedEvidence
   removeChildren(ctx, [existing.childWorkId])
 }
 
-/** Retire settled children except owners of live descendants at any depth, matching surface retention,
- *  and the workflow runs a chat keeps reachable. */
-function removableSettled(ctx: ReconcileContext, keepRuns: boolean): string[] {
+/** Retire settled children except owners of live descendants at any depth, matching surface retention. */
+function removableSettled(ctx: ReconcileContext): string[] {
   const owned = ownedStructuredChildWork(ctx)
   const owners = settledOwnersOfLiveWork(
     owned.map((record) => ({
@@ -147,11 +145,9 @@ function removableSettled(ctx: ReconcileContext, keepRuns: boolean): string[] {
       ...(record.parentChildWorkId ? { ownerId: record.parentChildWorkId } : {})
     }))
   )
-  const settled = owned.filter(
-    (record) => record.membership === 'settled' && !owners.has(record.childWorkId)
-  )
-  const kept = new Set(keepRuns ? newestFinishedRuns(settled) : [])
-  return settled.filter((record) => !kept.has(record)).map((record) => record.childWorkId)
+  return owned
+    .filter((record) => record.membership === 'settled' && !owners.has(record.childWorkId))
+    .map((record) => record.childWorkId)
 }
 
 /** Require the stored parent before admitting evidence; producers cannot invent parent identities. */
@@ -185,7 +181,7 @@ export function reconcileAgentChildWorkEvidence(
     } else if (edge.type === 'stop-acknowledged') {
       applyStopAcknowledged(ctx, edge)
     } else if (edge.type === 'turn-started') {
-      removeChildren(ctx, removableSettled(ctx, edge.newConversation !== true))
+      removeChildren(ctx, removableSettled(ctx))
     } else {
       settleLive(ctx, edge.observedAt)
     }

@@ -3,7 +3,6 @@ import { basename, dirname, normalize } from 'node:path'
 import { assertNoClobberRenameDestinationAvailable } from './filesystem-rename-collision'
 import { assertWindowsUsableEntryName, isWindowsUnusableEntryName } from './windows-entry-name'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
-import { isFileMissing } from '../../shared/errors/errno-code'
 
 // Parent-scoped serialization covers Unicode aliases without guessing filesystem collation.
 const pendingRenamesByParent = new Map<string, Promise<void>>()
@@ -12,6 +11,12 @@ const pendingRenamesByParent = new Map<string, Promise<void>>()
 const legacyPathByRenamedPath = new Map<string, string>()
 const MAX_RECORDED_LEGACY_RENAMES = 100
 
+function isENOENT(error: unknown): boolean {
+  return (
+    error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT'
+  )
+}
+
 /** Canonical parent directory, the lock scope for local mutations that must not interleave. */
 export async function serializedParentDirectoryKey(filePath: string): Promise<string> {
   const parentPath = dirname(filePath)
@@ -19,7 +24,7 @@ export async function serializedParentDirectoryKey(filePath: string): Promise<st
     return normalize(await realpath(parentPath))
   } catch (error) {
     // Keep missing-parent failures scoped to their destination so unrelated renames can proceed.
-    if (isFileMissing(error)) {
+    if (isENOENT(error)) {
       return normalize(parentPath)
     }
     throw error

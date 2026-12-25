@@ -33,10 +33,8 @@ it.each([
 })
 
 it.each([
-  ['openclaude -p hi', null],
-  ['openclaude --output-format json --print hi', null],
-  ['openclaude --output-format json', 'openclaude'],
-  ['openclaude -- --print', 'openclaude']
-])('reads only a print flag as headless in %s', (commandLine, agent) => {
+  ['& "C:\\Program Files\\Anthropic\\claude.exe" --model fast', 'claude'],
+  ["& 'C:\\Program Files\\codex\\codex.exe' --model x", 'codex']
+])('recognizes the program behind PowerShell & in %s', (commandLine, agent) => {
   expect(recognizeAgentProcessFromCommandLine(commandLine)?.agent ?? null).toBe(agent)
 })

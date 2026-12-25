@@ -1,6 +1,5 @@
 import React from 'react'
-import { AlertTriangle, ChevronDown, Server, ServerOff } from 'lucide-react'
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { AlertTriangle, ChevronDown, Loader2, Server, ServerOff } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -45,11 +44,7 @@ function HostHeaderHealthIcon({
 }): React.JSX.Element | null {
   // Why: only surface states needing attention; healthy is the silent default.
   if (health === 'connecting') {
-    return (
-      <span className="inline-flex shrink-0 text-muted-foreground">
-        <LoadingSpinner className="size-3" />
-      </span>
-    )
+    return <Loader2 className="size-3 shrink-0 animate-spin text-muted-foreground" />
   }
   if (health === 'blocked' || health === 'error') {
     return <AlertTriangle className="size-3 shrink-0 text-destructive" />

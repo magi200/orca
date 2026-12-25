@@ -21,9 +21,8 @@ import {
   isWslHostsSettingOn,
   type WslHostsSetting
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
-import { createListenerSet } from '../../../shared/collections/listener-set'
 
-export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this launch of OrcaVIP.'
+export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this launch of Orca.'
 
 // Fixed for the run once main reads the disk; nothing can create a host or a move while not open.
 let promoted: { hasSavedWslHost: boolean; hasWslMoveCutover: boolean } | null = null
@@ -171,7 +170,7 @@ export function wslHostsGateOpen(): boolean {
 // A block the live policy fetch cached during this run. It stops new work at once; the gate
 // itself (and so what is served) changes only at the next launch, so nothing is stranded.
 let liveBlockNoted = false
-const newWorkListeners = createListenerSet()
+const newWorkListeners = new Set<() => void>()
 
 /** The live policy fetch cached a block this run; one-way until the next launch re-reads the cache. */
 export function noteWslHostsLivePolicyBlock(): void {
@@ -179,10 +178,15 @@ export function noteWslHostsLivePolicyBlock(): void {
     return
   }
   liveBlockNoted = true
-  newWorkListeners.notify()
+  for (const listener of newWorkListeners) {
+    listener()
+  }
 }
 
-export const onWslHostsNewWorkChanged = newWorkListeners.subscribe
+export function onWslHostsNewWorkChanged(listener: () => void): () => void {
+  newWorkListeners.add(listener)
+  return () => newWorkListeners.delete(listener)
+}
 
 /** Adding hosts and starting moves: the gate open at launch, less a block learned since. */
 export function wslHostsAcceptNewWork(): boolean {

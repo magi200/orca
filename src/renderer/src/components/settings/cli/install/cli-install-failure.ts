@@ -1,5 +1,4 @@
 import type { CliInstallStatus } from '../../../../../../shared/cli/cli-install-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { formatCliUserFacingDetail } from '@/lib/cli/cli-user-facing-detail'
 
 // Why: Electron re-wraps a rejected `ipcMain.handle` as
@@ -39,7 +38,7 @@ export function readCliInstallFailure(
 
 /** A registration call that threw: unwrap the transport prefix off the installer's message. */
 export function readCliInstallRejection(error: unknown, fallbackReason: string): CliInstallFailure {
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   const reason = message.replace(IPC_INVOKE_PREFIX, '').trim()
   return {
     reason: reason ? userFacingReason(reason) : fallbackReason,

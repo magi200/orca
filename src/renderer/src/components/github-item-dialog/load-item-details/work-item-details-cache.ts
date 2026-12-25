@@ -12,9 +12,8 @@ import type {
 } from '../../../../../shared/github/work-items/work-item-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { onGitHubWorkItemDetailsCacheMutation } from '@/lib/work-items/github/github-work-item-details-cache-events'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
-// Bound cached details for instant reopen; refresh stale entries on open.
+// Bound cached details for instant reopen; refresh stale entries on open. See docs/gh-work-item-drawer-cache.md.
 export const WORK_ITEM_DETAILS_CACHE_MAX = 50
 export const WORK_ITEM_DETAILS_FRESH_MS = 30_000
 export const WORK_ITEM_DETAILS_UNAVAILABLE_MESSAGE = 'Unable to load details for this GitHub item.'
@@ -43,8 +42,18 @@ export function withWorkItemDetailsItem(
 }
 
 // Replace entry identity on every write so useSyncExternalStore snapshots stay stable between notifications.
-const workItemDetailsCacheListeners = createListenerSet()
-export const subscribeWorkItemDetailsCache = workItemDetailsCacheListeners.subscribe
+const workItemDetailsCacheListeners = new Set<() => void>()
+export function subscribeWorkItemDetailsCache(listener: () => void): () => void {
+  workItemDetailsCacheListeners.add(listener)
+  return () => {
+    workItemDetailsCacheListeners.delete(listener)
+  }
+}
+function notifyWorkItemDetailsCache(): void {
+  for (const listener of workItemDetailsCacheListeners) {
+    listener()
+  }
+}
 
 export function getWorkItemDetailsCacheKey(args: {
   repoPath: string
@@ -81,13 +90,13 @@ export function touchWorkItemDetailsCache(key: string, entry: WorkItemDetailsCac
     workItemDetailsCache.delete(oldest)
     optimisticWorkItemComments.delete(oldest)
   }
-  workItemDetailsCacheListeners.notify()
+  notifyWorkItemDetailsCache()
 }
 
 export function invalidateWorkItemDetailsCacheForKey(key: string): void {
   const existed = markWorkItemDetailsRereadOwed(key)
   if (existed) {
-    workItemDetailsCacheListeners.notify()
+    notifyWorkItemDetailsCache()
   }
 }
 
@@ -137,7 +146,7 @@ export function invalidateWorkItemDetailsCacheByMatch(args: {
     }
   }
   if (removed) {
-    workItemDetailsCacheListeners.notify()
+    notifyWorkItemDetailsCache()
   }
 }
 

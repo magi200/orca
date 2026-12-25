@@ -17,11 +17,9 @@ import {
 } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { pairingEnvironmentId } from '../../../shared/remote-runtime/relay/relayed-wsl-host-id'
 import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
-import {
-  AI_VAULT_COPY_COMMAND_TIMEOUT_MS,
-  runtimeAiVaultResumeParams,
-  type AiVaultPrepareSessionResumeRequest,
-  type AiVaultPrepareSessionResumeResult
+import type {
+  AiVaultPrepareSessionResumeRequest,
+  AiVaultPrepareSessionResumeResult
 } from '../../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import type {
   AiVaultSessionTitlesArgs,
@@ -102,7 +100,7 @@ export async function scanRuntimeAiVaultSessions(
       responseTimeoutMs: options.responseTimeoutMs,
       // An automatic refresh is a poll: an idle host is never woken or kept awake by it.
       ...(options.background === true ? { background: true } : {}),
-      // A person's own list (Refresh, a host pick) may start a host OrcaVIP stopped idle.
+      // A person's own list (Refresh, a host pick) may start a host Orca stopped idle.
       ...(options.background !== true && options.wake === true ? { wake: true } : {})
     }
   )
@@ -182,20 +180,16 @@ export async function prepareRuntimeAiVaultSessionResume(
   environmentId: string,
   args: AiVaultPrepareSessionResumeRequest
 ): Promise<AiVaultPrepareSessionResumeResult> {
-  const copying = 'copyCommandOnly' in args
-  if (copying && args.hostPairingRevision === undefined) {
-    return { useRealCodexHome: false }
-  }
   const response = await callRuntimeEnvironment(
     userDataPath,
     environmentId,
     'aiVault.prepareSessionResume',
-    runtimeAiVaultResumeParams(args),
-    copying ? AI_VAULT_COPY_COMMAND_TIMEOUT_MS : undefined,
-    copying ? args.hostPairingRevision : undefined,
+    args,
     undefined,
-    // A resume may start an idle host. A clipboard lookup must not.
-    copying ? { observeOnly: true } : { wake: true, personAsked: true }
+    undefined,
+    undefined,
+    // Only a person resumes a session: it may start a host Orca stopped idle.
+    { wake: true, personAsked: true }
   )
   if (response.ok !== true) {
     if (
@@ -230,7 +224,7 @@ export async function deleteRuntimeAiVaultSession(
     undefined,
     args.expectedEnvironmentPairingRevision,
     undefined,
-    // Only a person deletes a session, after confirming: it may start a host OrcaVIP stopped idle.
+    // Only a person deletes a session, after confirming: it may start a host Orca stopped idle.
     { wake: true, personAsked: true }
   )
   return readRuntimeAiVaultDeleteSessionResponse(response, args.agent)

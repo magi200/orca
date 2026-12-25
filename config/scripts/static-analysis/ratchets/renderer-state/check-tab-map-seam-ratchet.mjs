@@ -17,7 +17,7 @@ const STATUS = `${R}components/native-chat/session/status/`
  */
 export const CONSUMERS = new Map([
   [
-    `${R}runtime/native-chat/tab-inventory/structured-agent-session-tabs.ts`,
+    `${STATUS}structured-agent-session-tabs.ts`,
     {
       coldPaths: new Set(['rebuildFromSnapshot']),
       helpers: { rebuildFromSnapshot: ['advance'] },

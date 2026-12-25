@@ -11,7 +11,6 @@ import { CodexSharedLeaseQueue } from './codex-shared-lease-queue'
 import { sendCodexLeaseRequest } from './codex-shared-server-lease-requests'
 import {
   dispatchCodexLeaseFrame,
-  drainCodexSharedHost,
   endCodexLeaseQuietly,
   codexSharedLeaseRelayView,
   registerCodexSharedLeaseChat,
@@ -261,7 +260,9 @@ export class CodexSharedServerLease implements CodexAppServerConnection {
   get authRetired(): boolean {
     return this.host.authRetired === true
   }
-  markOutdated = (stuckThreadId?: string): void => drainCodexSharedHost(this.host, stuckThreadId)
+  markOutdated = (): void => {
+    this.host.draining = true
+  }
   markAuthRetired = (): void => {
     this.host.draining = this.host.authRetired = true
   }

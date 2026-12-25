@@ -262,7 +262,7 @@ export abstract class AgentHookServerStatusUpdate extends AgentHookServerStatusR
     }
     onAccepted?.()
     if (!identity.inheritedFromActivePane) {
-      this.promptSentTelemetry.trackAccepted(effectivePayload, previous)
+      this.maybeTrackAgentPromptSent(effectivePayload, previous)
     }
     // Preserve terminal joins only within one host; settlement lists vouch only for this transition.
     const {

@@ -4,7 +4,6 @@ import type {
   ActiveAgentNotesSendResult
 } from './active-agent-note-send-result'
 import { hasRuntimeRpcErrorCode } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 export const TERMINAL_RUNTIME_FAILURE_CODES = [
   'terminal_handle_stale',
@@ -57,7 +56,7 @@ function isTimeoutError(error: unknown): boolean {
   if (hasRuntimeRpcErrorCode(error, 'runtime_timeout')) {
     return true
   }
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   return message.includes('timeout')
 }
 

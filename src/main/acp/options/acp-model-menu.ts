@@ -7,7 +7,6 @@ import {
 export {
   acpChatModel,
   acpConcreteModelId,
-  acpGroupedSelection,
   resolveAcpOptionWrite,
   type AcpOptionWrite
 } from './acp-option-write-resolution'
@@ -89,7 +88,7 @@ export function acpModelMenuModels(input: {
   })
 }
 
-/** The agent's Fast option as OrcaVIP's toggle, for the running model only. */
+/** The agent's Fast option as Orca's toggle, for the running model only. */
 export function withFastModeOption<T extends Pick<AgentSessionOptionsResult, 'models' | 'current'>>(
   menu: T,
   fast: { currentValue: string } | null

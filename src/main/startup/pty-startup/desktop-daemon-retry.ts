@@ -2,15 +2,14 @@ import { noteKeptProviderRelaysUnderAdministrator } from '../../provider-relay/p
 import { recordDaemonStartupFailure } from './daemon-administrator-refusal'
 import { classifyError } from '../../telemetry/classify-error'
 import { track } from '../../telemetry/client'
-import { hasInProcessTerminalSessions } from '../../providers/pty/kill-all'
+import { hasInProcessTerminalSessions } from '../../ipc/pty/provider/kill-all'
 import {
   registerDeferredDaemonProviderInitializer,
   type DeferredDaemonInitContext
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export function reportDaemonError(error: unknown): void {
-  const reason = errorMessage(error)
+  const reason = error instanceof Error ? error.message : String(error)
   console.error(
     `[daemon] STARTUP FAILED — falling back to local PTYs; terminals will not persist across quit. Reason: ${reason}`
   )

@@ -29,7 +29,7 @@ export function ArtifactListSearchField({
       <Input
         ref={inputRef}
         type="text"
-        // Shell focus recovery lands here when the page opens without its own autofocus.
+        // Shell focus recovery lands here when the page opens without its own autofocus (D1 R7).
         data-rail-page-focus-target=""
         value={query}
         aria-label={t(

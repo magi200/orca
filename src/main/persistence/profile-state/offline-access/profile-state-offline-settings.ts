@@ -7,7 +7,7 @@ import type { GlobalSettings } from '../../../../shared/settings/global-settings
 import { getDefaultPersistedState } from '../../../../shared/orca-profiles/constants'
 import { normalizeDisabledTuiAgents } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { profileStateJsonMatchesAcceptance } from '../documents/profile-state-documents'
-import { parseProfileStateRoot } from '../documents/profile-state-document-validation'
+import { isRecord, parseProfileStateRoot } from '../documents/profile-state-document-validation'
 import {
   openProfileStateDatabase,
   openProfileStateDatabaseReadOnly
@@ -31,7 +31,6 @@ import {
   seedTelemetryOnlyProfileJson,
   TELEMETRY_ONLY_PROFILE_COHORT_SEEDS
 } from '../../loading-store/profile-loading/new-profile-cohort-seeds'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export type ProfileStateOfflineLocation = {
   dataFile: string
@@ -166,9 +165,9 @@ export function updateAgentHookSettingsInProfileState(
     const settings = {
       ...settingsDefaults,
       ...cohortSeeds,
-      ...(isPlainRecord(persistedSettings) ? persistedSettings : {}),
+      ...(isRecord(persistedSettings) ? persistedSettings : {}),
       ...agentHookMasterPatch(
-        isPlainRecord(persistedSettings) ? persistedSettings.agentHookAdmission : undefined,
+        isRecord(persistedSettings) ? persistedSettings.agentHookAdmission : undefined,
         enabled
       )
     }
@@ -203,7 +202,7 @@ export function updateAgentHookSettingsInProfileState(
 export function assertOfflineProfileStateMutationRuntime(): void {
   if (!isProfileStateSqliteAvailable()) {
     throw new Error(
-      'Changing agent hooks offline requires the bundled OrcaVIP CLI. Run that launcher, or start OrcaVIP and retry this command.'
+      'Changing agent hooks offline requires the bundled Orca CLI. Run that launcher, or start Orca and retry this command.'
     )
   }
 }
@@ -212,7 +211,7 @@ function projectAgentHookSettings(
   settings: AgentHookSettingsUpdate['settings']
 ): AgentHookSettingsUpdate['settings'] {
   return {
-    agentCmdOverrides: isPlainRecord(settings.agentCmdOverrides)
+    agentCmdOverrides: isRecord(settings.agentCmdOverrides)
       ? Object.fromEntries(
           Object.entries(settings.agentCmdOverrides).filter(
             ([, value]) => typeof value === 'string'
@@ -263,7 +262,7 @@ function readAgentHookSettingsFromJson(dataFile: string): AgentHookSettings {
 }
 
 function readAgentHookSettingsFromSettingsValue(value: unknown): AgentHookSettings {
-  const settings = isPlainRecord(value) ? value : {}
+  const settings = isRecord(value) ? value : {}
   const admission = parseAgentHookAdmission(
     settings.agentHookAdmission,
     settings.agentStatusHooksEnabled !== false

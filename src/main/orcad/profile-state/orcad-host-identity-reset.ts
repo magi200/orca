@@ -6,7 +6,6 @@ import {
   HostIdentityRotationNotStartedError,
   rotateHostIdentity
 } from '../../runtime/host-instance-identity'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export type HostIdentityResetResult =
   | { status: 'reset' }
@@ -14,7 +13,7 @@ export type HostIdentityResetResult =
   | { status: 'running'; message: string }
   /** Nothing changed on disk. */
   | { status: 'failed'; message: string }
-  /** The next OrcaVIP start finishes the rotation before it serves pairing. */
+  /** The next Orca start finishes the rotation before it serves pairing. */
   | { status: 'incomplete'; message: string }
 
 const RUNNING_LOCK_CODES: ReadonlySet<string> = new Set([
@@ -22,7 +21,7 @@ const RUNNING_LOCK_CODES: ReadonlySet<string> = new Set([
   'orcad_instance_lock_holder_unverifiable'
 ])
 
-/** Holds the profile lock so no running OrcaVIP reads or rewrites the files mid-rotation. */
+/** Holds the profile lock so no running Orca reads or rewrites the files mid-rotation. */
 export function resetHostIdentityUnderLock(userDataPath: string): HostIdentityResetResult {
   if (!existsSync(userDataPath)) {
     return { status: 'missing' }
@@ -41,7 +40,7 @@ export function resetHostIdentityUnderLock(userDataPath: string): HostIdentityRe
   try {
     rotateHostIdentity(userDataPath)
   } catch (error) {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     return error instanceof HostIdentityRotationNotStartedError
       ? { status: 'failed', message }
       : { status: 'incomplete', message }

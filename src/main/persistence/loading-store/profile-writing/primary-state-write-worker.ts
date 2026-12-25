@@ -91,11 +91,10 @@ export async function writeProfileStateInWorker(
       restoreIntent(false)
       runtime.automationRunsChanges.markReplace()
       runtime.dirtyProfileStateDomains?.add('automationRuns')
-      // Edits made during the failed write join the retry, so seal their secrets first.
-      if (!mayCaptureState(runtime) || !(await sealProtectedSecretsBeforeCapture(context))) {
-        return false
+      if (runtime.writeGeneration === generation) {
+        return writeProfileStateInWorker(context, authority, wholeSessions, false)
       }
-      return writeProfileStateInWorker(context, authority, wholeSessions, false)
+      return false
     }
     if (isMissingWorkerBundleError(error) && authority.retireToSyncAuthority) {
       restoreIntent(false)
@@ -279,19 +278,14 @@ async function sealProtectedSecretsBeforeCapture(
       return true
     }
     await sealing
-    if (!mayCaptureState(runtime)) {
+    if (runtime.fatalMutationError) {
+      throw runtime.fatalMutationError
+    }
+    if (runtime.writesFrozen) {
       return false
     }
   }
   return true
-}
-
-/** A mutation that threw leaves partial edits in memory; no later capture may save them. */
-function mayCaptureState(runtime: PrimaryStateWriteOperationsContext['runtime']): boolean {
-  if (runtime.fatalMutationError) {
-    throw runtime.fatalMutationError
-  }
-  return !runtime.writesFrozen
 }
 
 /** wholeSessions re-serializes session entries instead of patching from the acknowledged baseline. */
@@ -301,7 +295,10 @@ export async function writePrimaryStateToDiskAsync(
 ): Promise<boolean> {
   const { wholeSessions = false } = options
   const { runtime } = context
-  if (!mayCaptureState(runtime)) {
+  if (runtime.fatalMutationError) {
+    throw runtime.fatalMutationError
+  }
+  if (runtime.writesFrozen) {
     return false
   }
   const gen = runtime.writeGeneration

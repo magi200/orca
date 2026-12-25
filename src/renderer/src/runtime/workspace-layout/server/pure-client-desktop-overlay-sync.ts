@@ -1,18 +1,16 @@
-// Incrementally push desktop-only view content (local webview pages, unsaved editor drafts, shown tabs) for a
-// frozen pure-client paired server to main's separate desktop overlay store, debounced per tab.
+// Incrementally push desktop-only view content (local webview pages and unsaved editor drafts) for a
+// frozen pure-client paired server to main's separate desktop overlay store, debounced per tab (M1, S3).
 
 import type { AppState } from '@/store/types'
 import type {
   PureClientDesktopBrowserTabMeta,
-  PureClientDesktopOverlayPatch,
-  PureClientTabSelection
+  PureClientDesktopOverlayPatch
 } from '../../../../../shared/workspace-session/pure-client-desktop-overlay'
 import { setPureClientPartitionFrozen } from '../../web-session-tabs-sync/frame-drawn/frame-drawn-server-workspace-set'
 import { syncPureClientPartitionFreeze } from './server-layout-stream-policy'
 import {
   diffBrowserOverlayEntries,
   diffDraftOverlayEntries,
-  diffTabSelectionEntries,
   type TrackedDraft,
   type TrackedPages
 } from './pure-client-desktop-overlay-diff'
@@ -46,18 +44,12 @@ export function createPureClientDesktopOverlaySync(
   let lastSeenBrowserTabs: AppState['browserTabsByWorktree'] | null = null
   let lastSeenOpenFiles: AppState['openFiles'] | null = null
   let lastSeenDrafts: AppState['editorDrafts'] | null = null
-  let lastSeenStranded: AppState['strandedEditorDrafts'] | null = null
-  let lastSeenGroups: AppState['groupsByWorktree'] | null = null
-  let lastSeenActiveGroups: AppState['activeGroupIdByWorktree'] | null = null
   let flushedPages: AppState['browserPagesByWorkspace'] | null = null
   let flushedHandles: AppState['remoteBrowserPageHandlesByPageId'] | null = null
   let flushedAnnotations: AppState['browserAnnotationsByPageId'] | null = null
   let flushedBrowserTabs: AppState['browserTabsByWorktree'] | null = null
   let flushedOpenFiles: AppState['openFiles'] | null = null
   let flushedDrafts: AppState['editorDrafts'] | null = null
-  let flushedStranded: AppState['strandedEditorDrafts'] | null = null
-  let flushedGroups: AppState['groupsByWorktree'] | null = null
-  let flushedActiveGroups: AppState['activeGroupIdByWorktree'] | null = null
 
   let initializedSent = false
   let pendingState: AppState | null = null
@@ -65,7 +57,6 @@ export function createPureClientDesktopOverlaySync(
   const sentDrafts = new Map<string, TrackedDraft>()
   const sentPages = new Map<string, TrackedPages>()
   const sentMeta = new Map<string, PureClientDesktopBrowserTabMeta>()
-  const sentSelection = new Map<string, PureClientTabSelection>()
 
   const clearTimer = (): void => {
     if (timer !== null) {
@@ -81,12 +72,10 @@ export function createPureClientDesktopOverlaySync(
     if (
       !initializedSent ||
       state.openFiles !== flushedOpenFiles ||
-      state.editorDrafts !== flushedDrafts ||
-      state.strandedEditorDrafts !== flushedStranded
+      state.editorDrafts !== flushedDrafts
     ) {
       flushedOpenFiles = state.openFiles
       flushedDrafts = state.editorDrafts
-      flushedStranded = state.strandedEditorDrafts
       draftPatch = diffDraftOverlayEntries(state, environmentId, sentDrafts, !initializedSent)
     }
     let browserPatch: Pick<
@@ -106,21 +95,7 @@ export function createPureClientDesktopOverlaySync(
       flushedBrowserTabs = state.browserTabsByWorktree
       browserPatch = diffBrowserOverlayEntries(state, environmentId, sentPages, sentMeta)
     }
-    let selectionPatch: Pick<PureClientDesktopOverlayPatch, 'tabSelectionSet'> = {}
-    if (
-      !initializedSent ||
-      state.groupsByWorktree !== flushedGroups ||
-      state.activeGroupIdByWorktree !== flushedActiveGroups
-    ) {
-      flushedGroups = state.groupsByWorktree
-      flushedActiveGroups = state.activeGroupIdByWorktree
-      selectionPatch = diffTabSelectionEntries(state, environmentId, sentSelection)
-    }
-    const patch: PureClientDesktopOverlayPatch = {
-      ...draftPatch,
-      ...browserPatch,
-      ...selectionPatch
-    }
+    const patch: PureClientDesktopOverlayPatch = { ...draftPatch, ...browserPatch }
     initializedSent = true
     if (Object.keys(patch).length === 0) {
       return
@@ -136,10 +111,7 @@ export function createPureClientDesktopOverlaySync(
       state.browserAnnotationsByPageId !== flushedAnnotations ||
       state.browserTabsByWorktree !== flushedBrowserTabs ||
       state.openFiles !== flushedOpenFiles ||
-      state.editorDrafts !== flushedDrafts ||
-      state.strandedEditorDrafts !== flushedStranded ||
-      state.groupsByWorktree !== flushedGroups ||
-      state.activeGroupIdByWorktree !== flushedActiveGroups
+      state.editorDrafts !== flushedDrafts
     ) {
       lastSeenPages = state.browserPagesByWorkspace
       lastSeenHandles = state.remoteBrowserPageHandlesByPageId
@@ -147,9 +119,6 @@ export function createPureClientDesktopOverlaySync(
       lastSeenBrowserTabs = state.browserTabsByWorktree
       lastSeenOpenFiles = state.openFiles
       lastSeenDrafts = state.editorDrafts
-      lastSeenStranded = state.strandedEditorDrafts
-      lastSeenGroups = state.groupsByWorktree
-      lastSeenActiveGroups = state.activeGroupIdByWorktree
       flushState(state)
     }
   }
@@ -177,10 +146,7 @@ export function createPureClientDesktopOverlaySync(
         state.browserAnnotationsByPageId === lastSeenAnnotations &&
         state.browserTabsByWorktree === lastSeenBrowserTabs &&
         state.openFiles === lastSeenOpenFiles &&
-        state.editorDrafts === lastSeenDrafts &&
-        state.strandedEditorDrafts === lastSeenStranded &&
-        state.groupsByWorktree === lastSeenGroups &&
-        state.activeGroupIdByWorktree === lastSeenActiveGroups
+        state.editorDrafts === lastSeenDrafts
       ) {
         return
       }
@@ -190,9 +156,6 @@ export function createPureClientDesktopOverlaySync(
       lastSeenBrowserTabs = state.browserTabsByWorktree
       lastSeenOpenFiles = state.openFiles
       lastSeenDrafts = state.editorDrafts
-      lastSeenStranded = state.strandedEditorDrafts
-      lastSeenGroups = state.groupsByWorktree
-      lastSeenActiveGroups = state.activeGroupIdByWorktree
       if (force || debounceMs <= 0) {
         flushState(state)
         return
@@ -274,7 +237,7 @@ export function createPureClientFreezeController(
       }
       void Promise.resolve(report)
         .then((confirmed) => {
-          // Stay unfrozen locally while main waits on another window's pending handover.
+          // R4-1: stay unfrozen locally while main waits on another window's pending handover.
           if (confirmed !== false) {
             activateLocalFreeze()
           }

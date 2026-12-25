@@ -3,9 +3,12 @@ import type {
   ProjectConfig,
   ProjectSecretDeclaration
 } from '../../../../shared/project/project-config-types'
-import type { ProjectSecretBindingSummary } from '../../../../shared/project/secrets/project-secret-types'
+import type { Project } from '../../../../shared/project/project-types'
+import type {
+  ProjectSecretBindingSummary,
+  ProjectSecretCheckEntry
+} from '../../../../shared/project/secrets/project-secret-types'
 import { hasRuntimeRpcErrorCode } from '../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
-import type { ProjectSecretsReadinessResponse } from '../../../../shared/rpc-contract/projects/project-rpc-results'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { getProjectSetupRuntimeTarget } from '@/store/projects/project-host-routing'
 
@@ -16,6 +19,12 @@ export function isProjectSecretsMethodUnsupportedError(error: unknown): boolean 
 export type ProjectSecretBindingWriteArgs = Parameters<
   typeof window.api.projects.setSecretBinding
 >[0]
+
+export type ProjectSecretsReadinessResponse = {
+  ready: boolean
+  entries: ProjectSecretCheckEntry[]
+  protectionGap: string | null
+}
 
 function resolveTarget(hostId?: ExecutionHostId) {
   return hostId ? getProjectSetupRuntimeTarget(hostId) : ({ kind: 'local' } as const)
@@ -29,7 +38,7 @@ export async function listProjectSecretBindings(
   if (target.kind === 'local') {
     return window.api.projects.listSecretBindings({ projectId })
   }
-  const res = await callRuntimeRpc(
+  const res = await callRuntimeRpc<{ bindings: ProjectSecretBindingSummary[] }>(
     target,
     'project.listSecretBindings',
     { projectId },
@@ -47,7 +56,7 @@ export async function syncProjectConfigToRemoteHost(
   if (target.kind === 'local') {
     return
   }
-  await callRuntimeRpc(
+  await callRuntimeRpc<{ project: Project }>(
     target,
     'project.update',
     { projectId, updates: { config } },
@@ -63,7 +72,12 @@ export async function setProjectSecretBinding(
   if (target.kind === 'local') {
     return window.api.projects.setSecretBinding(args)
   }
-  const res = await callRuntimeRpc(target, 'project.setSecretBinding', args, { timeoutMs: 15_000 })
+  const res = await callRuntimeRpc<{ binding: ProjectSecretBindingSummary }>(
+    target,
+    'project.setSecretBinding',
+    args,
+    { timeoutMs: 15_000 }
+  )
   return res.binding
 }
 
@@ -76,7 +90,7 @@ export async function deleteProjectSecretBinding(
   if (target.kind === 'local') {
     return window.api.projects.deleteSecretBinding({ projectId, name })
   }
-  const res = await callRuntimeRpc(
+  const res = await callRuntimeRpc<{ deleted: boolean }>(
     target,
     'project.deleteSecretBinding',
     { projectId, name },
@@ -93,5 +107,10 @@ export async function checkProjectSecretsReadiness(
   if (target.kind === 'local') {
     return window.api.projects.checkSecretsReadiness(args)
   }
-  return callRuntimeRpc(target, 'project.checkSecretsReadiness', args, { timeoutMs: 20_000 })
+  return callRuntimeRpc<ProjectSecretsReadinessResponse>(
+    target,
+    'project.checkSecretsReadiness',
+    args,
+    { timeoutMs: 20_000 }
+  )
 }

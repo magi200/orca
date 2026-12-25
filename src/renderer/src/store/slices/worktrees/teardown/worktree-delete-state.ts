@@ -1,5 +1,6 @@
 import type { WorktreeDeleteState, WorktreeDeleteStateTarget } from './worktree-delete-state-types'
 import type { WorktreeSlice } from '../worktree-slice-contract'
+import type { WorktreeSliceGet, WorktreeSliceSet } from '../listing/worktree-slice-types'
 import {
   composeWorktreeHostIdentity,
   getWorktreeIdFromHostIdentity,
@@ -12,7 +13,6 @@ import {
   type KeptForCheckoutAtPath,
   type RemoveWorktreeResult
 } from '../../../../../../shared/worktree/create-types'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 type DeleteStateKeyState = Parameters<typeof findKnownWorktreeById>[0]
 
@@ -66,8 +66,8 @@ export function removeDeleteStatesForWorktreeIds(
   return next ?? (states as Record<string, WorktreeDeleteState>)
 }
 export function createMarkWorktreesDeleting(
-  set: AppStoreSet,
-  _get: AppStoreGet
+  set: WorktreeSliceSet,
+  _get: WorktreeSliceGet
 ): WorktreeSlice['markWorktreesDeleting'] {
   return (worktrees) => {
     if (worktrees.length === 0) {
@@ -106,8 +106,8 @@ export function createMarkWorktreesDeleting(
 }
 
 export function createMarkWorktreesQueuedForDeletion(
-  set: AppStoreSet,
-  _get: AppStoreGet
+  set: WorktreeSliceSet,
+  _get: WorktreeSliceGet
 ): WorktreeSlice['markWorktreesQueuedForDeletion'] {
   return (worktrees) => {
     if (worktrees.length === 0) {
@@ -140,8 +140,8 @@ export function createMarkWorktreesQueuedForDeletion(
 }
 
 export function createClearWorktreeDeleteState(
-  set: AppStoreSet,
-  _get: AppStoreGet
+  set: WorktreeSliceSet,
+  _get: WorktreeSliceGet
 ): WorktreeSlice['clearWorktreeDeleteState'] {
   return (worktreeId, executionHostId) => {
     set((s) => {
@@ -158,13 +158,12 @@ export function createClearWorktreeDeleteState(
 
 /** A kept checkout path keeps its row; only clear the pending deletion state. */
 export function keepReplaced(
-  set: AppStoreSet,
+  set: WorktreeSliceSet,
   deleteStateKey: string,
-  deleteMark: WorktreeDeleteState | undefined,
   kept: Pick<RemoveWorktreeResult, 'replacementCheckoutUnconfirmed'>
 ): { ok: true } & KeptForCheckoutAtPath {
   set((s) => {
-    if (!deleteMark || s.deleteStateByWorktreeId[deleteStateKey] !== deleteMark) {
+    if (!s.deleteStateByWorktreeId[deleteStateKey]) {
       return s
     }
     const next = { ...s.deleteStateByWorktreeId }

@@ -16,5 +16,5 @@ export function NativeChatHostOutageOwner({
     () => (environmentId === null ? undefined : retainNativeChatHostOutage(environmentId)),
     [environmentId]
   )
-  return <NativeChatHostOutageContext value>{children}</NativeChatHostOutageContext>
+  return <NativeChatHostOutageContext value={true}>{children}</NativeChatHostOutageContext>
 }

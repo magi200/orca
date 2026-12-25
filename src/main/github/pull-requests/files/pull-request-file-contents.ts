@@ -25,7 +25,6 @@ import { isMaxBufferOverflowError } from '../../../git/command-runner/process-ca
 import { parseGitHubRestResponse, type GitHubRestResponse } from '../../api/github-rest-response'
 import { noteRepositoryRateLimitSpend, repositoryRateLimitGuard } from '../../api/rate-limit'
 import { assertRateLimitBudget } from '../../client/lookup/pr-lookup-rate-limit'
-import { gitBlobSha1 } from '../../../git/objects/git-blob-sha1'
 
 const GITHUB_RAW_CONTENT_MAX_BYTES = 8 * 1024 * 1024
 const GITHUB_RESPONSE_HEADERS_MAX_BYTES = 64 * 1024
@@ -50,15 +49,6 @@ function submodulePointerText({ mediaType, body }: GitHubRestResponse): string |
   return entry.success ? subprojectCommitText(entry.data.sha) : null
 }
 
-/** For a symlink GitHub serves the target file, but its ETag stays the link's own blob id. */
-function symlinkBlobSha({ etag, body }: GitHubRestResponse): string | null {
-  const blobSha = /^(?:W\/)?"([0-9a-f]{40})"$/i.exec(etag ?? '')?.[1]
-  if (!blobSha) {
-    return null
-  }
-  return gitBlobSha1(Buffer.from(body, 'utf8')) === blobSha.toLowerCase() ? null : blobSha
-}
-
 function encodeGitHubContentPath(path: string): string {
   return path.split('/').map(encodeURIComponent).join('/')
 }
@@ -77,49 +67,36 @@ async function fetchContentAtRef(args: {
     maxBuffer: GITHUB_RAW_CONTENT_MAX_BYTES + GITHUB_RESPONSE_HEADERS_MAX_BYTES
   }
   const load = async (): Promise<PRFileRefContent> => {
+    const guard = repositoryRateLimitGuard(args.ownerRepo, 'core', ghOptions)
+    if (guard.blocked) {
+      throw createGhRateLimitBlockedError('core', guard.resetAt * 1000)
+    }
     try {
-      const readRaw = async (endpoint: string): Promise<GitHubRestResponse> => {
-        const guard = repositoryRateLimitGuard(args.ownerRepo, 'core', ghOptions)
-        if (guard.blocked) {
-          throw createGhRateLimitBlockedError('core', guard.resetAt * 1000)
-        }
-        noteRepositoryRateLimitSpend(args.ownerRepo, 'core', 1, ghOptions)
-        const { stdout } = await ghExecFileAsync(
-          [
-            'api',
-            '--include',
-            '--cache',
-            '300s',
-            '-H',
-            'Accept: application/vnd.github.raw',
-            `repos/${args.ownerRepo.owner}/${args.ownerRepo.repo}/${endpoint}`
-          ],
-          ghOptions
-        )
-        const parsed = parseGitHubRestResponse(stdout)
-        if (!parsed) {
-          throw new Error('GitHub REST response is missing HTTP headers')
-        }
-        return parsed
-      }
-      let response = await readRaw(
-        `contents/${encodeGitHubContentPath(args.path)}?ref=${encodeURIComponent(args.ref)}`
+      noteRepositoryRateLimitSpend(args.ownerRepo, 'core', 1, ghOptions)
+      const { stdout } = await ghExecFileAsync(
+        [
+          'api',
+          '--include',
+          '--cache',
+          '300s',
+          '-H',
+          'Accept: application/vnd.github.raw',
+          `repos/${args.ownerRepo.owner}/${args.ownerRepo.repo}/contents/${encodeGitHubContentPath(args.path)}?ref=${encodeURIComponent(args.ref)}`
+        ],
+        ghOptions
       )
+      const response = parseGitHubRestResponse(stdout)
+      if (!response) {
+        throw new Error('GitHub REST response is missing HTTP headers')
+      }
       const submodulePointer = submodulePointerText(response)
       if (submodulePointer !== null) {
         return { content: submodulePointer, isBinary: false }
       }
-      // Decoded binaries never match their blob id, so checking them would read each one twice.
-      if (response.body.slice(0, 2048).includes('\u0000')) {
-        return { content: '', isBinary: true }
-      }
-      const linkBlob = symlinkBlobSha(response)
-      if (linkBlob) {
-        // Git diffs a symlink as its target path, so show the link blob like GitHub does.
-        // Invalid UTF-8 mismatches too, so a failed read must not hide a regular file.
-        response = await readRaw(`git/blobs/${linkBlob}`).catch(() => response)
-      }
-      return { content: response.body, isBinary: false }
+      const sample = response.body.slice(0, 2048)
+      return sample.includes('\u0000')
+        ? { content: '', isBinary: true }
+        : { content: response.body, isBinary: false }
     } catch (error) {
       if (isMaxBufferOverflowError(error)) {
         return { content: '', isBinary: false, tooLarge: true }

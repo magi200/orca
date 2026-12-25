@@ -2,12 +2,7 @@
 // read probes the computer's agents, and a chat can show many cards.
 const FRESH_MS = 60_000
 
-export type BotOfferReadEntry<V> = {
-  read: Promise<V>
-  settledAt: number | null
-  value?: V
-  kept?: boolean
-}
+export type BotOfferReadEntry<V> = { read: Promise<V>; settledAt: number | null; value?: V }
 
 export type BotOfferReadStore<K, V> = {
   get: (key: K) => BotOfferReadEntry<V> | undefined
@@ -31,20 +26,16 @@ export function forgetSettledBotOfferRead<K, V>(
 }
 
 /** `read(key)`, shared while it runs and for a minute after it answers; an answer `keep` refuses (a
- *  failed check) is read again by the next caller, unless that one `holdsAnswer` to fall back on. */
+ *  failed check) is read again by the next caller. */
 export function sharedBotOfferRead<K, V>(
   store: BotOfferReadStore<K, V>,
   key: K,
   read: () => Promise<V>,
   keep: (value: V) => boolean,
-  now: () => number = Date.now,
-  holdsAnswer = false
+  now: () => number = Date.now
 ): Promise<V> {
   const kept = store.get(key)
-  if (
-    kept &&
-    (kept.settledAt === null || (now() - kept.settledAt < FRESH_MS && (kept.kept || holdsAnswer)))
-  ) {
+  if (kept && (kept.settledAt === null || now() - kept.settledAt < FRESH_MS)) {
     return kept.read
   }
   if (store.entries) {
@@ -59,9 +50,12 @@ export function sharedBotOfferRead<K, V>(
     settledAt: null,
     read: read().then((value) => {
       if (store.get(key) === entry) {
-        entry.value = value
-        entry.settledAt = now()
-        entry.kept = keep(value)
+        if (keep(value)) {
+          entry.value = value
+          entry.settledAt = now()
+        } else {
+          store.delete(key)
+        }
       }
       return value
     })

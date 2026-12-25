@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { isBrowserRouteGuestNavigationAllowed } from './browser-route-guest-lifecycle'
+import {
+  isBrowserRouteGuestNavigationAllowed,
+  navigateBrowserRouteGuest
+} from './browser-route-guest-lifecycle'
+import type { BrowserRouteGuestState } from './browser-route-webcontents-state'
 
 const EXT_A = 'eiaeiblijfjekdanodkjadfinkhbfgcd'
 const EXT_B = 'fdjamakpfbbddfjaooikfcpapjohcfmg'
@@ -37,6 +41,20 @@ function makeRouteGuestState(options: {
 }
 
 describe('browser route guest chrome-extension:// navigation boundary', () => {
+  it('allows same-extension navigation when route authority is live and the extension is loaded', () => {
+    const state = makeRouteGuestState({
+      currentUrl: `chrome-extension://${EXT_A}/app.html`,
+      loadedExtensionIds: [EXT_A]
+    })
+    expect(
+      isBrowserRouteGuestNavigationAllowed(
+        state,
+        `chrome-extension://${EXT_A}/login.html?step=2`,
+        () => true
+      )
+    ).toBe(true)
+  })
+
   it('blocks web-to-extension, cross-extension, unloaded-extension, and revoked-authority navigations', () => {
     const webState = makeRouteGuestState({
       currentUrl: 'https://evil.example/login',
@@ -93,5 +111,22 @@ describe('browser route guest chrome-extension:// navigation boundary', () => {
         () => false
       )
     ).toBe(false)
+  })
+
+  it('keeps server-driven navigateBrowserRouteGuest rejecting chrome-extension:// URLs', async () => {
+    const state = makeRouteGuestState({
+      currentUrl: 'about:blank',
+      loadedExtensionIds: [EXT_A]
+    })
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test passes a minimal stub that only verifies early URL rejection before guest methods run.
+    const routeState = state as unknown as BrowserRouteGuestState
+    const navigated = await navigateBrowserRouteGuest(
+      state.registration!,
+      `chrome-extension://${EXT_A}/app.html`,
+      routeState,
+      () => true
+    )
+    expect(navigated).toBe(false)
+    expect(state.guest.loadURL).not.toHaveBeenCalled()
   })
 })

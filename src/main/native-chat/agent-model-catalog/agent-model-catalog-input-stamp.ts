@@ -279,7 +279,7 @@ export async function agentModelCatalogInputStamp(input: {
   env: NodeJS.ProcessEnv
   configFiles?: readonly string[]
   configDigest?: (bytes: Buffer) => string
-  referencedFileFor?: (bytes: Buffer, file: string) => string | undefined
+  referencedFileFor?: (bytes: Buffer) => string | undefined
   credentialFiles?: readonly string[]
   onConfigFileRead?: (file: string, bytes: Buffer) => void
   /** Follow static wrapper scripts, JS launcher stubs, and owning package.json (opt-in to preserve persisted stamps). */
@@ -304,10 +304,9 @@ export async function agentModelCatalogInputStamp(input: {
     await Promise.all(
       (input.configFiles ?? []).map(async (file) => {
         let referenced: string | undefined
-        const resolvedFile = resolve(input.cwd, file)
-        const stamp = await fileStamp(resolvedFile, true, (bytes) => {
+        const stamp = await fileStamp(resolve(input.cwd, file), true, (bytes) => {
           input.onConfigFileRead?.(file, bytes)
-          referenced = input.referencedFileFor?.(bytes, resolvedFile)
+          referenced = input.referencedFileFor?.(bytes)
           return input.configDigest?.(bytes)
         })
         return referenced ? [stamp, await fileStamp(referenced, true)] : stamp

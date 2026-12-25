@@ -92,7 +92,7 @@ export function SkillSharedLinkRow({
         toast.error(
           t(
             'auto.components.skills.SkillSharedLinkRow.deleteFailed',
-            'OrcaVIP could not delete this from the Cloud.'
+            'Orca could not delete this from the Cloud.'
           )
         )
         return
@@ -117,11 +117,9 @@ export function SkillSharedLinkRow({
                 {share.url}
               </span>
             </span>
-            {confirming ? null : (
-              <span className="shrink-0 text-[11px] text-muted-foreground">
-                {createdLabel(share.createdAt, t, intlLocale)}
-              </span>
-            )}
+            <span className="shrink-0 text-[11px] text-muted-foreground">
+              {createdLabel(share.createdAt, t, intlLocale)}
+            </span>
             <ChevronRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/link:rotate-90" />
           </CollapsibleTrigger>
           <CopyTextButton
@@ -144,10 +142,7 @@ export function SkillSharedLinkRow({
               {busy || deleting ? <Loader2 className="animate-spin" /> : null}
               {confirming === 'revoke'
                 ? t('auto.components.settings.shareSkills.confirmUnshare', 'Confirm unshare')
-                : t(
-                    'auto.components.skills.SkillSharedLinkRow.deleteWithLinks',
-                    'Delete with all links'
-                  )}
+                : t('common.delete', 'Delete')}
             </Button>
           ) : (
             <>

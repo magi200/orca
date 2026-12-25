@@ -29,20 +29,17 @@ export function resolveLocalDispatchSendTarget(args: {
   from: string
   params: { subject: string; body?: string; forQuestion?: string }
   forItem: string | undefined
-  /** The worker was working on `forItem` when checked: still working, it takes this as plain mail. */
-  alreadyOnItem: boolean
   planFollowUp: (dispatchId: string) => WorkerFollowUpPlan | undefined
 }): ResolvedDispatchSendTarget | Promise<ResolvedDispatchSendTarget> {
   const { ctx, runtime, db, from, params, forItem, addressedDispatchId } = args
   const plan = args.planFollowUp(addressedDispatchId)
-  const followUpOnlyItem = args.alreadyOnItem ? undefined : forItem
-  assertFollowUpForItem(followUpOnlyItem, plan?.kind === 'start')
+  assertFollowUpForItem(forItem, plan?.kind === 'start')
   // Only a settled worker awaits; mail to a working one stays synchronous until it is inserted.
   if (plan?.kind === 'start') {
     return finishStartedFollowUp(
       runtime,
       db,
-      followUpOnlyItem,
+      forItem,
       startWorkerFollowUp({
         ctx,
         db,
@@ -98,11 +95,11 @@ function pendingAskWarnings(
 async function finishStartedFollowUp(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
-  followUpOnlyItem: string | undefined,
+  forItem: string | undefined,
   pending: Promise<WorkerFollowUpOutcome>
 ): Promise<ResolvedDispatchSendTarget> {
   const followUp = await pending
-  assertFollowUpForItem(followUpOnlyItem, followUp.kind === 'started')
+  assertFollowUpForItem(forItem, followUp.kind === 'started')
   // The mail started the worker's next turn itself, so nothing holds it; `next` stays last.
   if (followUp.kind === 'started') {
     if (typeof followUp.receipt.dispatchId === 'string') {

@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { normalizeRuntimePathForComparison as codexBinaryKey } from '../../../../shared/file-access/cross-platform-path'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
+import { isPlainObject } from '../../../agent-hooks/installation/configuration/hooks-json-read'
 import { getOrcaUserDataPath } from '../../configuration/homes/codex-home-paths'
 import type { CodexHookAnswer, CodexHookHashes } from './codex-hook-trust-derivation'
 import { CODEX_MANAGED_EVENT_LABELS } from '../../hooks/definitions/codex-hook-definition'
 import type { CodexEventLabel } from '../toml/config-toml-trust'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 // Persist app-derived answers under userData so CLI status can read them without spawning Codex.
 type BinaryRecord = { fingerprint: string; codexVersion: string }
@@ -50,16 +50,16 @@ function readMemoSync(): MemoFile {
 
 function parseMemo(content: string): MemoFile {
   const parsed: unknown = JSON.parse(content)
-  return isPlainRecord(parsed)
+  return isPlainObject(parsed)
     ? { binaries: readBinaries(parsed.binaries), versions: readVersions(parsed.versions) }
     : EMPTY_MEMO
 }
 
 function readBinaries(value: unknown): Record<string, BinaryRecord> {
-  return isPlainRecord(value)
+  return isPlainObject(value)
     ? Object.fromEntries(
         Object.entries(value).flatMap(([key, record]) =>
-          isPlainRecord(record) &&
+          isPlainObject(record) &&
           typeof record.fingerprint === 'string' &&
           typeof record.codexVersion === 'string'
             ? [[key, { fingerprint: record.fingerprint, codexVersion: record.codexVersion }]]
@@ -70,10 +70,10 @@ function readBinaries(value: unknown): Record<string, BinaryRecord> {
 }
 
 function readVersions(value: unknown): Record<string, VersionRecord> {
-  return isPlainRecord(value)
+  return isPlainObject(value)
     ? Object.fromEntries(
         Object.entries(value).flatMap(([key, record]): [string, VersionRecord][] => {
-          if (!isPlainRecord(record) || typeof record.command !== 'string') {
+          if (!isPlainObject(record) || typeof record.command !== 'string') {
             return []
           }
           const hashes = readHashes(record.hashes)
@@ -89,7 +89,7 @@ function readVersions(value: unknown): Record<string, VersionRecord> {
 }
 
 function readHashes(value: unknown): CodexHookHashes | null {
-  if (!isPlainRecord(value)) {
+  if (!isPlainObject(value)) {
     return null
   }
   const hashes: Partial<Record<CodexEventLabel, string | null>> = {}
@@ -153,7 +153,7 @@ function findMemoizedVersionAnswer(
     : { kind: 'refused', codexVersion, failure: record.failure }
 }
 
-/** Retain old versions' hashes to recognize earlier OrcaVIP approvals. */
+/** Retain old versions' hashes to recognize earlier Orca approvals. */
 export function readEveryMemoizedCodexHookHashes(): CodexHookHashes[] {
   return everyMemoizedHash(readMemoSync())
 }

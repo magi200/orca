@@ -1,4 +1,4 @@
-// An in-process OrcaVIP Cloud connector speaking the real wire shapes, with tokens minted per account.
+// An in-process Orca Cloud connector speaking the real wire shapes, with tokens minted per account.
 import { randomBytes } from 'node:crypto'
 import {
   CONNECTOR_CLIENT_LIMITS,
@@ -6,7 +6,6 @@ import {
 } from '../../shared/connectors/connector-cloud-contract'
 import type { ConnectorResult } from './connector-cloud-request'
 import type { ConnectorToken, ConnectorTokenMint } from './connector-transport'
-import { isRecord } from '#shared/validation/record'
 
 export type Reply = { status: number; body?: unknown; headers?: Record<string, string> }
 
@@ -321,4 +320,8 @@ export class FakeConnectorCloud {
 
 function botIds(bots: unknown): string[] {
   return Array.isArray(bots) ? bots.map((bot) => String(isRecord(bot) ? bot.id : '')) : []
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }

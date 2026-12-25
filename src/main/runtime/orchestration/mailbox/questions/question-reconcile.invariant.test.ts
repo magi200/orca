@@ -53,7 +53,7 @@ const EDGE_KINDS: Record<string, QuestionEdge['kind'] | undefined> = {
   E12: 'mail'
 }
 const STOPPED: readonly PartyState[] = ['closed', 'paused', 'deleted']
-/** The receivers' chats, by OrcaVIP session id. */
+/** The receivers' chats, by Orca session id. */
 const SESSIONS = Array.from(
   { length: RECEIVERS },
   (_, i) => `00000000-0000-4000-8000-00000000000${i}`
@@ -145,8 +145,7 @@ class World {
     },
     chatHandingOver: (mailbox) => this.handing.some((mail) => mail.mailbox === mailbox),
     terminal: () => null,
-    terminalHandingOver: () => false,
-    botDeleted: () => false
+    terminalHandingOver: () => false
   }
 
   startReconciler(): void {
@@ -764,9 +763,9 @@ async function runSequence(ops: Op[], record = false): Promise<Violation[]> {
 }
 
 describe('agent questions: random-ordering invariants', () => {
-  // Runs AQ_SEQS random orderings (50 by default, thousands when hunting); each is a fresh database.
+  // Runs AQ_SEQS random orderings (150 by default, thousands when hunting); each is a fresh database.
   it('tells every question its taker stopped on exactly once, never while a wake is pending', async () => {
-    const sequences = Number(process.env.AQ_SEQS ?? 50)
+    const sequences = Number(process.env.AQ_SEQS ?? 150)
     const found = new Map<string, { count: number; minimal: Op[]; detail: string }>()
     let opsRun = 0
     for (let seed = 1; seed <= sequences; seed++) {

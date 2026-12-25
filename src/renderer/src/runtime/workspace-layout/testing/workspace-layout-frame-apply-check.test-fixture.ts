@@ -13,7 +13,6 @@ import {
 import type { LayoutFrameSlices } from '@/store/workspace-layout/frames/workspace-layout-frame-slices'
 import type { AppState } from '@/store/types'
 import { shownFlushResult, shownFullBuild } from './frame-apply-live-titles'
-import { isRecord } from '#shared/validation/record'
 
 const FRAME_SLICES: readonly (keyof LayoutFrameSlices)[] = [
   'tabsByWorktree',
@@ -125,8 +124,12 @@ export function throwLayoutFrameApplyErrors(observation: LayoutFrameApplyObserva
   }
 }
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 function firstDifference(path: string, shown: unknown, built: unknown): string {
-  if (isRecord(shown) && isRecord(built)) {
+  if (isObject(shown) && isObject(built)) {
     for (const key of new Set([...Object.keys(shown), ...Object.keys(built)])) {
       if (stableJson(shown[key]) !== stableJson(built[key])) {
         return firstDifference(`${path}.${key}`, shown[key], built[key])

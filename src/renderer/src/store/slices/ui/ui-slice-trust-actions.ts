@@ -1,10 +1,9 @@
 import { findLastVisitedLiveWorkspaceId } from './workspace-navigation-history'
-import type { UISlice } from './ui-slice-contract'
+import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { getSetupScriptPromptDismissalKey } from '../../../runtime/repo-hooks/setup-script-prompt'
 import { createOrcaHookTrustActions } from './ui-slice-orca-hook-trust-actions'
-import type { AppStoreGet, AppStoreSet } from '../../types'
 
-export function createUiTrustActions(set: AppStoreSet, get: AppStoreGet): Partial<UISlice> {
+export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
     ...createOrcaHookTrustActions(set, get),
     setupScriptPromptDismissedRepoIds: [],

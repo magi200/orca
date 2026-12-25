@@ -3,7 +3,7 @@
  * needs no download: the kill switch is a patch release that sets it to 0. A cached WSL hosts
  * policy that names Stage 2 (none is published any more) still decides it instead, and then the
  * rules below hold. The cached policy read at launch caps it; nothing moves on its own until a
- * download this run confirms it, so a cache that went stale while OrcaVIP was closed, or a launch
+ * download this run confirms it, so a cache that went stale while Orca was closed, or a launch
  * racing a kill switch publish, never starts a move. A failed download proves nothing: the run
  * waits for the next one (every few hours) and stays off meanwhile, which is stricter than
  * trusting a cache younger than some age. The cache can't date itself anyway: an equal revision
@@ -16,7 +16,6 @@ import type { WslHostsAutoMove } from '../../../shared/remote-runtime/wsl-hosts/
 import { wslMoveAutoMovesBridgeProjects } from '../../../shared/wsl-move/wsl-move-rollout-stage'
 import type { Store } from '../../persistence/loading-store/store'
 import { readInstallId } from '../../telemetry/install-id'
-import { createListenerSet } from '../../../shared/collections/listener-set'
 
 let atLaunch: WslHostsAutoMove = false
 // The narrowest percent any download allowed this run (a latch: a later "on" never widens it).
@@ -24,7 +23,7 @@ let atLaunch: WslHostsAutoMove = false
 let liveCap: number | null = null
 // Whether a download this run succeeded; like the cap, never reset at launch.
 let confirmed = false
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
 function percentOf(rollout: WslHostsAutoMove): number {
   return typeof rollout === 'number' ? rollout : rollout ? 100 : 0
@@ -46,7 +45,9 @@ function narrowTo(percent: number): void {
     return
   }
   liveCap = cap
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 /** A download this run succeeded, with the policy now in force (the newer of it and the cache). */
@@ -67,7 +68,10 @@ export function resetWslMoveAutoMoveForTests(): void {
   confirmed = false
 }
 
-export const onWslMoveAutoMoveChanged = listeners.subscribe
+export function onWslMoveAutoMoveChanged(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 /** Stable per install, so a percent rollout keeps the same installs as it widens. */
 export function wslMoveAutoMoveBucket(installId: string | undefined): number | null {

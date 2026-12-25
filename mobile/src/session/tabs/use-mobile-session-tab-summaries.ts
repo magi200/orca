@@ -11,7 +11,6 @@ import type { Bot } from '../../../../src/shared/bot-types'
 import { isOwnBotHome } from '../../../../src/shared/bots/bot-home-of'
 import { resolvePreWorkChatTabPresentation } from '../../../../src/shared/agent-session/conversation-naming/agent-session-chat-label'
 import { mobileStructuredSessionStatusFeed } from '../native-chat/agent-session/mobile-structured-session-status-feed'
-import { createListenerSet } from '../../../../src/shared/collections/listener-set'
 
 const fork = Symbol('fork')
 const userName = Symbol('userName')
@@ -24,14 +23,12 @@ type HomeTabBot = Pick<
   id?: string
 }
 
-export type MobileSessionTabSummariesController = Pick<
-  MobileSessionController,
-  'visibleTabs' | 'terminals' | 'activeSessionTabId' | 'activeSessionTab' | 'client'
->
-
 /** Every tab as the top bar and the sidebar draw it; the open tab never reads unread. */
 export function useMobileSessionTabSummaries(
-  controller: MobileSessionTabSummariesController,
+  controller: Pick<
+    MobileSessionController,
+    'visibleTabs' | 'terminals' | 'activeSessionTabId' | 'activeSessionTab' | 'client'
+  >,
   /** The route's agent, whose own Home tab is titled Home (`isOwnBotHome`) and marked with its avatar. */
   homeBot: HomeTabBot | null,
   /** The caller's one minute clock, so each owner wakes once a minute. */
@@ -147,16 +144,21 @@ export function useMobileSessionTabSummaries(
 export function useMobileSessionTabSummaryChannel() {
   const [channel] = useState(() => {
     let value: readonly MobileSessionTabSummary[] = []
-    const listeners = createListenerSet()
+    const listeners = new Set<() => void>()
     return {
       get: () => value,
       set: (next: readonly MobileSessionTabSummary[]) => {
         if (next !== value) {
           value = next
-          listeners.notify()
+          listeners.forEach((notify) => notify())
         }
       },
-      subscribe: listeners.subscribe
+      subscribe: (listener: () => void) => {
+        listeners.add(listener)
+        return () => {
+          listeners.delete(listener)
+        }
+      }
     }
   })
   return channel

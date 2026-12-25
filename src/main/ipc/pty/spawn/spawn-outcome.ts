@@ -24,6 +24,8 @@ export type PtySpawnOutcome = {
   }
 }
 
+import '../../../../shared/terminal/pty/lifecycle/terminal-spawn-response'
+
 export function requireAcceptedSpawn(
   outcome: PtySpawnOutcome,
   refusalCode = 'agent_session_exited_during_start'

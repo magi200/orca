@@ -1,12 +1,5 @@
 import React from 'react'
-import {
-  FilePlus,
-  FileText,
-  Globe,
-  Smartphone,
-  TabletSmartphone,
-  TerminalSquare
-} from 'lucide-react'
+import { FilePlus, FileText, Globe, Smartphone, TerminalSquare } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { MobileEmulatorTabIntroCallout } from '../../emulator-pane/tab-intro/MobileEmulatorTabIntroCallout'
 import { NewTabMenuTipSlot } from '../menu-fit/NewTabMenuTipSlot'
@@ -24,7 +17,6 @@ import {
   type NewTabMenuSurface
 } from '../../../../../shared/new-tab-menu/new-tab-menu-layout'
 import {
-  CREATE_ROW_CHOOSE_EMULATOR_ID,
   CREATE_ROW_MOBILE_EMULATOR_ID,
   CREATE_ROW_TERMINAL_ID,
   type TabBarCreateRowItem
@@ -174,18 +166,8 @@ export function TabBarStaticCreateMenu({
               : t('auto.components.tab.bar.TabBar.fd2b42aaa3', 'New Mobile Emulator'),
             icon: <Smartphone className={ICON_CLASS} />,
             actionId: 'tab.newSimulator',
-            run: () => onNewSimulatorTab()
-          },
-          ...(workspaceHasSimulatorTab
-            ? []
-            : [
-                {
-                  id: CREATE_ROW_CHOOSE_EMULATOR_ID,
-                  label: t('emulator.menu.chooseDevice', 'Choose Emulator Device…'),
-                  icon: <TabletSmartphone className={ICON_CLASS} />,
-                  run: () => onNewSimulatorTab({ chooseDevice: true })
-                }
-              ])
+            run: onNewSimulatorTab
+          }
         ]
       : // Only surfaces that can host an emulator offer turning it back on.
         newTabMenuSurface === 'tab-bar' && emulatorOffered && !mobileEmulatorEnabled

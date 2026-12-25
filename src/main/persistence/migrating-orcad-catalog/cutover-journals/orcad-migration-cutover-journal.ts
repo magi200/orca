@@ -61,6 +61,10 @@ const journals = createMigrationJournalDirectory({
   }
 })
 
+export function orcadMigrationCutoverJournalDirectory(userDataPath: string): string {
+  return journals.directory(userDataPath)
+}
+
 /** Never skip an unreadable or untrusted journal. */
 export function listOrcadMigrationSourceCutovers(
   userDataPath: string

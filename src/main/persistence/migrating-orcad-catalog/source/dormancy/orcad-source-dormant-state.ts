@@ -75,7 +75,8 @@ export function collectOrcadMigrationSourceDormantState(
   catalog: OrcadMigrationCatalogPayload,
   storage?: TerminalScrollbackSnapshotStorage,
   destinationEnvironmentId?: string,
-  scrollback?: Parameters<typeof collectOrcadMigrationSourceWorkspaceSession>[5]
+  /** A WSL move's slept panes; see `projectOrcadMigrationSessionScrollback`. */
+  daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
 ): OrcadMigrationSourceDormantInspection {
   const scope = createOrcadMigrationExportScope({ source, catalog, repos: state.repos })
   assertNoCrossStoreLinkedWorkspaceInMove(state, (childKey) =>
@@ -191,7 +192,7 @@ export function collectOrcadMigrationSourceDormantState(
     catalog,
     storage,
     leaveBehind,
-    scrollback
+    daemonHistoryLeaf
   )
   const blockedSessionItems = [...workspaceSession.blockedItems]
   const automationState = collectOrcadMigrationSourceAutomationState(state, source, catalog)

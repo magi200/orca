@@ -122,7 +122,6 @@ export function observeTeamPolicyConsentSync(args: {
   getStore: () => Store | null
   isStartDeferred: () => boolean
   onTelemetryEnabled: () => void
-  onTelemetryDisabled?: () => void
 }): () => void {
   const readConsent = (): ConsentState | null => {
     const store = args.getStore()
@@ -139,9 +138,6 @@ export function observeTeamPolicyConsentSync(args: {
     const consent = resolveConsent(store.getSettings())
     const becameEnabled = consent.effective === 'enabled' && lastEffective !== 'enabled'
     lastEffective = consent.effective
-    if (consent.effective !== 'enabled') {
-      args.onTelemetryDisabled?.()
-    }
     const client = args.getClient()
     if (!client) {
       // Capabilities invalidate on every session refresh; only a real change re-admits listeners.

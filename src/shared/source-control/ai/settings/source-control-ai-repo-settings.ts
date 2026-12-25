@@ -14,7 +14,6 @@ import type {
   RepoSourceControlAiOverrides,
   SourceControlAiModelChoice
 } from './source-control-ai-settings-types'
-import { isPlainRecord } from '../../../validation/plain-record'
 
 type RepoActionOverride = NonNullable<
   NonNullable<RepoSourceControlAiOverrides['actionOverrides']>[SourceControlActionId]
@@ -27,12 +26,16 @@ const PR_CREATION_DEFAULT_KEYS = [
   'openAfterCreate'
 ] as const
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function isSafeRecordKey(key: string): boolean {
   return key !== '' && key !== '__proto__' && key !== 'constructor' && key !== 'prototype'
 }
 
 function normalizeStringRecord(value: unknown): Record<string, string> | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   const normalized: Record<string, string> = {}
@@ -51,7 +54,7 @@ function normalizeAgentModelRecord(value: unknown): Partial<Record<TuiAgent, str
 function normalizeHostAgentModelRecord(
   value: unknown
 ): Partial<Record<string, Partial<Record<TuiAgent, string>>>> | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   const normalized: Partial<Record<string, Partial<Record<TuiAgent, string>>>> = {}
@@ -68,7 +71,7 @@ function normalizeHostAgentModelRecord(
 }
 
 function normalizeModelChoice(value: unknown): SourceControlAiModelChoice | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   const choice: SourceControlAiModelChoice = {}
@@ -92,7 +95,7 @@ function normalizeKnownRecord<K extends string, T>(
   keys: readonly K[],
   normalizeValue: (value: unknown, key: K) => T | undefined
 ): Partial<Record<K, T>> | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   const normalized: Partial<Record<K, T>> = {}
@@ -111,7 +114,7 @@ function normalizeKnownRecord<K extends string, T>(
 function normalizePrCreationDefaults(
   value: unknown
 ): RepoSourceControlAiOverrides['prCreationDefaults'] {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   const normalized: NonNullable<RepoSourceControlAiOverrides['prCreationDefaults']> = {}
@@ -126,7 +129,7 @@ function normalizePrCreationDefaults(
 export function normalizeRepoSourceControlAiOverrides(
   value: unknown
 ): RepoSourceControlAiOverrides | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   const normalized: RepoSourceControlAiOverrides = {}
@@ -157,7 +160,7 @@ export function normalizeRepoSourceControlAiOverrides(
     value.actionOverrides,
     SOURCE_CONTROL_ACTION_IDS,
     (item, key) => {
-      if (!isPlainRecord(item)) {
+      if (!isRecord(item)) {
         return undefined
       }
       const recipe: RepoActionOverride = {

@@ -1,4 +1,4 @@
-// Whether agy may hold a login here, read without a prompt, so OrcaVIP never starts agy where its
+// Whether agy may hold a login here, read without a prompt, so Orca never starts agy where its
 // keyring lookup could raise an unlock dialog.
 
 import { lstat } from 'node:fs/promises'
@@ -8,8 +8,14 @@ import {
   isKeyringFallbackActiveAt,
   readAntigravityKeyringFallback
 } from './native-credential-backend'
-import { antigravityUsesFileStoreAsync } from './native-file-credentials'
-import { settledAntigravityTokenFilePresence } from './native-token-file-presence'
+import {
+  antigravityUsesFileStoreAsync,
+  reconcileAbandonedAntigravityCredentialSwitch
+} from './native-file-credentials'
+import {
+  hasCrossProcessAntigravityCredentialSwitch,
+  waitForAntigravityCredentialSwitchSettlement
+} from './native-file-credential-switch-wait'
 import {
   macosCredentialTargetForSlot,
   readAntigravityMacOSCredentialPresence,
@@ -28,12 +34,12 @@ import {
 } from './native-credential-slot'
 import {
   isLinuxSecretToolMissingError,
-  settledLinuxFallbackPresence
+  observeLinuxFallbackPresence
 } from './native-linux-file-fallback'
 import { publishStrandedAgyLoginFromSlots } from './agy-stranded-login'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 
-/** `locked`: the keyring can't be read without unlocking it, or OrcaVIP can't tell, so asking agy
+/** `locked`: the keyring can't be read without unlocking it, or Orca can't tell, so asking agy
  *  could prompt. `keyring-tool-missing`: Linux Secret Service is unlocked, `secret-tool` is absent,
  *  and no token file confirms a login when `requireConfirmedCredentials` is set. */
 export type AgyCredentialPresence = 'present' | 'absent' | 'locked' | 'keyring-tool-missing'
@@ -49,7 +55,7 @@ export type AgyCredentialPresenceOptions = {
   signal?: AbortSignal
 }
 
-// False where OrcaVIP's data folder can't be resolved.
+// False where Orca's data folder can't be resolved.
 const strandedLoginPublished = async (
   homePath: string,
   keychainItem: 'absent' | 'present',
@@ -195,7 +201,29 @@ export async function agyCredentialPresence(
     return 'present'
   }
   const tokenPath = join(homePath, '.gemini', 'antigravity-cli', antigravityTokenFileForSlot(slot))
-  const tokenFile = () => settledAntigravityTokenFilePresence(tokenPath, signal)
+  const tokenFile = async (): Promise<AgyCredentialPresence> => {
+    if (await credentialFileHasContent(tokenPath)) {
+      return 'present'
+    }
+    if (process.platform === 'win32') {
+      return 'absent'
+    }
+    const settlement = await waitForAntigravityCredentialSwitchSettlement(tokenPath, signal)
+    if (settlement === 'pending') {
+      const recovery = await reconcileAbandonedAntigravityCredentialSwitch(tokenPath)
+      if (recovery.status !== 'reconciled' || signal?.aborted) {
+        return 'locked'
+      }
+    } else if (settlement !== 'settled') {
+      return 'locked'
+    }
+    if (await credentialFileHasContent(tokenPath)) {
+      return 'present'
+    }
+    return (await hasCrossProcessAntigravityCredentialSwitch(tokenPath, signal))
+      ? 'locked'
+      : 'absent'
+  }
   // The same store choice agy's credential backends make, including its hour after a keyring timeout.
   if (keyringBypassed) {
     reportSlot(slot)
@@ -203,7 +231,7 @@ export async function agyCredentialPresence(
   }
   if (keyringFallback === 'active') {
     if (process.platform === 'linux') {
-      const fallback = await settledLinuxFallbackPresence(homePath, slot, env, signal)
+      const fallback = await observeLinuxFallbackPresence(homePath, slot, false, env)
       reportSlot(fallback.slot)
       return fallback.status
     }
@@ -255,7 +283,7 @@ export async function agyCredentialPresence(
     const file = found === 'present' ? 'present' : await tokenFile()
     return file === 'present' ? 'present' : found === 'unread' ? 'locked' : 'absent'
   }
-  // The read refuses a locked collection rather than unlocking it. Without gdbus OrcaVIP can't tell
+  // The read refuses a locked collection rather than unlocking it. Without gdbus Orca can't tell
   // whether it is locked, so it stays `locked`; secret-tool is only needed after gdbus found the
   // collection unlocked, where asking agy can't prompt (though background usage polling still needs
   // a confirmed login so signed-out hosts never launch browser OAuth).
@@ -269,7 +297,7 @@ export async function agyCredentialPresence(
         : 'locked'
   )
   if (keyring === 'keyring-tool-missing' || keyring === 'tokenFile') {
-    const fallback = await settledLinuxFallbackPresence(homePath, slot, env, signal)
+    const fallback = await observeLinuxFallbackPresence(homePath, slot, false, env)
     reportSlot(fallback.slot)
     if (fallback.status === 'present' || fallback.status === 'locked') {
       return fallback.status

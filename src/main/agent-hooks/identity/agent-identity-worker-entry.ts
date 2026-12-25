@@ -5,7 +5,6 @@ import SyncDatabase from '../../sqlite/sync-database'
 import { SqliteIdleShrinkTimer } from '../../sqlite/row-cache/sqlite-idle-shrink-timer'
 import { hardenSqliteDatabaseFiles } from '../../sqlite/harden-database-files'
 import * as OrcaAddress from '../../../shared/agent-session/identity/orca-session-address'
-import { errorMessage } from '../../../shared/errors/error-message'
 import type { AgentProviderKey } from './agent-provider-key'
 import * as Protocol from './agent-identity-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
@@ -136,7 +135,7 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/** OrcaVIP ids for provider conversations, which nothing can rebuild: the file is never deleted, and
+/** Orca ids for provider conversations, which nothing can rebuild: the file is never deleted, and
  *  an unreadable one throws so ids stay unavailable. A linked key is never relinked. Runs only in
  *  this worker, off the hook server's thread. */
 export class AgentIdentityStore {
@@ -227,7 +226,7 @@ export class AgentIdentityStore {
       : null
   }
 
-  /** OrcaVIP ids linked to a provider's own session id, so a caller can be told which to use. */
+  /** Orca ids linked to a provider's own session id, so a caller can be told which to use. */
   idsOfProviderSession(
     providerSessionId: string
   ): OrcaAddress.OrcaSessionId[] | Protocol.ReverseLookupUnavailable {
@@ -340,7 +339,7 @@ export function handleAgentIdentityRequest(
     return {
       id: request.id,
       ok: false,
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   }
 }

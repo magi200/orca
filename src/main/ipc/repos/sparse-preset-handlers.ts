@@ -6,7 +6,7 @@ import type { SparsePreset } from '../../../shared/worktree/create-types'
 import {
   normalizeSparsePresetDirectories,
   normalizeSparsePresetName
-} from '../../workspaces/creation/sparse-preset-validation'
+} from './sparse-preset-validation'
 import {
   SparsePresetValidationError,
   type SparsePresetFailure

@@ -15,7 +15,7 @@ export function collectMigratedFolderWorktreePairs(
     'getAllWorktreeMeta' | 'getAllWorktreeMetaForHost' | 'getFolderWorkspaces' | 'getProjectGroups'
   >
 ): [string, string][] {
-  const groups = store.getProjectGroups()
+  const groups = store.getProjectGroups?.() ?? []
   const activeLocalFolderKeys = new Set<string>(
     (store.getFolderWorkspaces?.() ?? [])
       .filter(
@@ -54,7 +54,7 @@ export async function assertPersistedAgentSessionStoreWritable(
   const store = opened ?? (await openStore())
   if (store.readOnly) {
     throw new Error(
-      'Cannot upgrade project group while native chat history is open read-only from a newer OrcaVIP build.'
+      'Cannot upgrade project group while native chat history is open read-only from a newer Orca build.'
     )
   }
 }

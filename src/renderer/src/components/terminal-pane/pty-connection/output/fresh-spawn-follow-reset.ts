@@ -19,48 +19,11 @@ import { deferTerminalGeometryMutationDuringRebuild } from '@/lib/pane-manager/t
 import type { FreshSpawnOptions } from '../startup/fresh-spawn-types'
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
-import type { PaneSessionBase } from '../pane-session-field-groups'
 
 const TERMINAL_RENDERER_RISK_SCAN_TAIL_CHARS = 256
 
-export type FreshSpawnFollowReset = {
-  resetFreshSpawnFollowOutput: () => void
-  foregroundRendererRiskOutputPrefersRenderRefresh: (data: string) => boolean
-  foregroundRefreshRiskScanTail?: string
-  writeReplayData: (data: string) => void
-  writeReplayDataAsync: (data: string) => Promise<void>
-  writeInputModeGround: (data: string) => void
-  writeReplayEpilogue: (
-    profile: string,
-    write?: (data: string) => void | Promise<void>
-  ) => void | Promise<void>
-  chooseReattachReplayReset: (
-    payload: string,
-    ownerProcessEnded?: boolean,
-    isAlternateScreen?: boolean,
-    terminalOwner?: 'shell',
-    imageTitle?: string
-  ) => string
-  writeFreshShellViewport: (rows?: number) => void
-  prepareFreshShellViewportForSpawn: (options: FreshSpawnOptions) => void
-}
-
-export type FreshSpawnFollowResetSession = PaneSessionBase &
-  FreshSpawnFollowReset &
-  Pick<
-    ConnectPanePtySession,
-    | 'cancelFreshSpawnFollowReset'
-    | 'freshSpawnFollowResetDisposables'
-    | 'idleCursorReset'
-    | 'shouldRefreshForegroundSynchronously'
-    | 'kittyKeyboardModes'
-    | 'shouldPreserveAgentReattachModes'
-    | 'windowsPtyModel'
-  >
-
 /** Follow-output reset, replay writes, and the fresh-shell viewport. */
-export function bindFreshSpawnFollowReset(session: FreshSpawnFollowResetSession): void {
+export function bindFreshSpawnFollowReset(session: ConnectPanePtySession): void {
   session.resetFreshSpawnFollowOutput = (): void => {
     session.cancelFreshSpawnFollowReset()
     markTerminalFollowOutput(session.pane.terminal)
@@ -174,10 +137,10 @@ export function bindFreshSpawnFollowReset(session: FreshSpawnFollowResetSession)
    * mirror first. The restore is built after scanning the profile because its
    * `?1049l` moves both records to the other screen's slot.
    */
-  session.writeReplayEpilogue = (
+  session.writeReplayEpilogue = <T>(
     profile: string,
-    write: (data: string) => void | Promise<void> = session.writeReplayData
-  ): void | Promise<void> => {
+    write: (data: string) => T = session.writeReplayData
+  ): T => {
     session.kittyKeyboardModes.scan(profile)
     const kitty = buildKittyKeyboardRestore(session.kittyKeyboardModes.snapshotFlags)
     session.kittyKeyboardModes.scan(kitty)
@@ -210,6 +173,10 @@ export function bindFreshSpawnFollowReset(session: FreshSpawnFollowResetSession)
       : POST_REPLAY_REATTACH_RESET
   }
 
+  session.consumeRestoredViewportBlankingMarker = (): boolean => {
+    return session.deps.restoredViewportBlankingPanesRef?.current.delete(session.pane.id) ?? false
+  }
+
   session.writeFreshShellViewport = (rows = session.pane.terminal.rows): void => {
     // A remote owner whose OS has not arrived yet may be ConPTY; blanking is safe for either.
     const ownerIsConpty = session.windowsPtyModel?.ownerUsesConpty() !== false
@@ -217,14 +184,19 @@ export function bindFreshSpawnFollowReset(session: FreshSpawnFollowResetSession)
   }
 
   session.prepareFreshShellViewportForSpawn = (options: FreshSpawnOptions): void => {
-    if (options.forceBlankRestoredViewport && !isTerminalBlank(session.pane.terminal)) {
-      session.writeFreshShellViewport()
+    const hadRestoredViewport = session.consumeRestoredViewportBlankingMarker()
+    if (!options.forceBlankRestoredViewport && !hadRestoredViewport) {
+      return
     }
+    if (!hadRestoredViewport && isTerminalBlank(session.pane.terminal)) {
+      return
+    }
+    session.writeFreshShellViewport()
   }
 }
 
 /** Nothing on screen or in scrollback, and the cursor home: no content or stale position to fix. */
-function isTerminalBlank(terminal: ManagedPane['terminal']): boolean {
+function isTerminalBlank(terminal: ConnectPanePtySession['pane']['terminal']): boolean {
   const buffer = terminal.buffer.active
   if (buffer.baseY > 0 || buffer.cursorX > 0 || buffer.cursorY > 0) {
     return false
