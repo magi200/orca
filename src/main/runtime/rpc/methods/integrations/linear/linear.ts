@@ -1,3 +1,4 @@
+import { rememberClientWrite } from '../../client-writes/client-write-answers'
 import { defineMethod } from '../../../core'
 import { assertIntegrationCredentialCaller } from '../../../callers/integration-credential-caller'
 import { LINEAR_PROJECT_CREATE_METHOD } from './linear-project-create'
@@ -23,7 +24,7 @@ import {
 
 // No Settings path: a card there changes the app's default host, which may not be this server.
 const LINEAR_ACCESS_CHANGE_REFUSAL =
-  "An agent's CLI cannot change this server's Linear access over a pairing. On the server itself, run the OrcaVIP CLI's `linear connect --environment local` with the API key on stdin."
+  "An agent's CLI cannot change this server's Linear access over a pairing. On the server itself, run the Orca CLI's `linear connect --environment local` with the API key on stdin."
 
 export const LINEAR_METHODS = [
   defineMethod({
@@ -89,20 +90,22 @@ export const LINEAR_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: CreateIssue,
-    handler: async (params, { runtime }) =>
-      runtime.linearCreateIssue(
-        params.teamId.trim(),
-        params.title.trim(),
-        params.description?.trim() || undefined,
-        params.workspaceId,
-        params.parentIssueId,
-        params.projectId,
-        {
-          stateId: params.stateId,
-          priority: params.priority,
-          assigneeId: params.assigneeId,
-          labelIds: params.labelIds
-        }
+    handler: (params, context) =>
+      rememberClientWrite('linear.createIssue', params.clientWriteId, context, () =>
+        context.runtime.linearCreateIssue(
+          params.teamId.trim(),
+          params.title.trim(),
+          params.description?.trim() || undefined,
+          params.workspaceId,
+          params.parentIssueId,
+          params.projectId,
+          {
+            stateId: params.stateId,
+            priority: params.priority,
+            assigneeId: params.assigneeId,
+            labelIds: params.labelIds
+          }
+        )
       )
   }),
   defineMethod({

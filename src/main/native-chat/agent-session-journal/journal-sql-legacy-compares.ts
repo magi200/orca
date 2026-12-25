@@ -1,9 +1,10 @@
 import type { JournalSqlOwner } from './journal-sql-owner'
 import type { JournalSqlReaderPool } from './journal-sql-reader-pool'
 import { isSqliteCorruption, isSqliteStorageFailure } from '../../sqlite/sqlite-read-failure'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 /**
- * Converted chats an older OrcaVIP may have continued, with no revision to compare, are compared one
+ * Converted chats an older Orca may have continued, with no revision to compare, are compared one
  * per idle step on a reader. Each settles durably, so an interrupted run resumes next launch.
  */
 export async function compareJournalLegacyChatsWhenIdle(
@@ -66,7 +67,7 @@ async function compareOnce(
         return 'pending'
       }
       if (attempt > 0) {
-        return { error: error instanceof Error ? error.message : String(error) }
+        return { error: errorMessage(error) }
       }
     }
   }

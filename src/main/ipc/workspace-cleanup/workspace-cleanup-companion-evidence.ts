@@ -6,7 +6,7 @@ import type { TaskFolderMemberCheckout } from '../../../shared/project/task-fold
 import type { PRCacheView } from '../../../shared/sidebar-list/feed-facts/workspace-review-facts'
 import type { GitWorktreeInfo, Worktree } from '../../../shared/worktree/types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import { mergeWorktree } from '../worktrees/metadata/worktree-metadata-merge'
+import { mergeWorktree } from '../../workspaces/catalog/worktree-metadata-merge'
 import {
   resolvePersistedWorkspaceCleanupActivityWorktree,
   resolveWorkspaceCleanupActivityWithTimeout,
@@ -209,7 +209,7 @@ async function readCompanionEvidence(
     ),
     id: companionEvidenceId(worktree.id, member.relativePath),
     baseRef: await repoReads.baseRefOf(companion, worktree),
-    // OrcaVIP records activity once for the whole workspace.
+    // Orca records activity once for the whole workspace.
     lastActivityAt: worktree.lastActivityAt
   }
   // Only the reuse key compares activity.

@@ -85,12 +85,6 @@ export function planSourceControlTextGeneration(
     commandLabel: [planned.plan.binary, ...planned.plan.args].join(' '),
     delivery,
     caveat:
-      'This checks OrcaVIP’s planner only. It does not invoke the CLI, prove PATH or binary availability, or reproduce main-process Windows .cmd resolution.'
+      'This checks Orca’s planner only. It does not invoke the CLI, prove PATH or binary availability, or reproduce main-process Windows .cmd resolution.'
   }
-}
-
-export function planSourceControlCommitMessageGeneration(
-  params: ResolvedSourceControlAiGenerationParams
-): SourceControlGenerationPlanResult {
-  return planSourceControlTextGeneration('commitMessage', params)
 }

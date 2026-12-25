@@ -19,6 +19,19 @@ import {
 
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 
+export type WritePtyOutputToXterm = {
+  synchronizedForegroundOutputActive: boolean
+  synchronizedForegroundMarkerTail: string
+  synchronizedForegroundFrameInteractive: boolean
+  synchronizedForegroundInteractivePresentPending: boolean
+  synchronizedForegroundFrameTogglesCursor: boolean
+  writePtyOutputToXterm: (
+    data: string,
+    foreground: boolean,
+    opts?: { hiddenStartupRendererQuery?: boolean; liveStartupBatch?: boolean }
+  ) => void
+}
+
 export function bindWritePtyOutputToXterm(session: ConnectPanePtySession): void {
   const shouldRefreshForegroundSynchronously = (): boolean =>
     CLIENT_PLATFORM === 'win32' && session.shouldRefreshForegroundSynchronously()
@@ -221,7 +234,7 @@ export function bindWritePtyOutputToXterm(session: ConnectPanePtySession): void 
     return null
   }
 
-  // OrcaVIP-composed bytes (the drop sentinel's salvaged queries and mode releases) are not stream
+  // Orca-composed bytes (the drop sentinel's salvaged queries and mode releases) are not stream
   // bytes: they write as-is and leave xterm's parser somewhere the stream never was.
   session.admitRecoveryBytes = (data) => {
     if (data) {

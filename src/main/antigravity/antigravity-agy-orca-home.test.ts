@@ -30,7 +30,7 @@ vi.mock('./native-account-launch', () => ({
   restoreSelectedAntigravityAccount: async () => undefined
 }))
 
-// By default no key is saved in OrcaVIP's store.
+// By default no key is saved in Orca's store.
 const hasSavedKey = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('./antigravity-chat-api-key-store', () => ({ hasAntigravityChatApiKey: hasSavedKey }))
 
@@ -88,7 +88,7 @@ it.each([
   )
 })
 
-it("resumes chats OrcaVIP's retired server started on agy, where they are", () => {
+it("resumes chats Orca's retired server started on agy, where they are", () => {
   const server = { variable: 'GEMINI_HOME', path: '/data/antigravity-chat' }
   expect(args(server)).toEqual([
     'acp',
@@ -193,8 +193,27 @@ it("brings the user's ~/.gemini rules and skills to agy's layout in the home", a
   expect(existsSync(join(home, 'GEMINI.md'))).toBe(false)
 })
 
+it('copies user hooks on chat start and leaves them untouched on a listing', async () => {
+  const home = folder()
+  const user = folder()
+  const userConfig = join(user, '.gemini', 'config')
+  const source = join(userConfig, 'hooks.json')
+  const dest = join(home, 'config', 'hooks.json')
+  mkdirSync(userConfig, { recursive: true })
+  writeFileSync(source, JSON.stringify({ mine: { Stop: [{ command: 'echo v1' }] } }))
+  const env = { GEMINI_HOME: home, HOME: user, USERPROFILE: user, GEMINI_API_KEY: 'k' }
+
+  await antigravityAgyOrcaAccount.prepare!(env, { method: 'gemini-api-key' })
+  const copied = readFileSync(dest, 'utf8')
+  expect(copied).toContain('echo v1')
+
+  writeFileSync(source, JSON.stringify({ mine: { Stop: [{ command: 'echo v2' }] } }))
+  await antigravityAgyOrcaAccount.prepare!(env, { method: 'gemini-api-key' }, undefined, 'listing')
+  expect(readFileSync(dest, 'utf8')).toBe(copied)
+})
+
 it.skipIf(process.platform === 'win32')(
-  'replaces a destination symlink and never traverses a symlinked config directory outside OrcaVIP home',
+  'replaces a destination symlink and never traverses a symlinked config directory outside Orca home',
   async () => {
     const home = folder()
     const user = folder()
@@ -226,7 +245,7 @@ it.skipIf(process.platform === 'win32')(
     expect(existsSync(join(home, 'config'))).toBe(false)
     expect(readFileSync(userConfig, 'utf8')).toBe(gateway)
 
-    // A symlinked <orca-home>/antigravity-acp/cache must not delete acp-auth-state.json outside OrcaVIP home.
+    // A symlinked <orca-home>/antigravity-acp/cache must not delete acp-auth-state.json outside Orca home.
     const outsideCache = folder()
     const outsideState = join(outsideCache, 'acp-auth-state.json')
     writeFileSync(outsideState, '{"methodId":"gemini-api-key"}')

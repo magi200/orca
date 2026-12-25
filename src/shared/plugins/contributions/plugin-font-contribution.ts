@@ -101,7 +101,7 @@ export const pluginFontContributionSchema = z
       )
       .meta(
         pluginFieldDoc(
-          'Family name shown in the font pickers. OrcaVIP adds the plugin id, so a plugin font never replaces an installed or built-in font of the same name.',
+          'Family name shown in the font pickers. Orca adds the plugin id, so a plugin font never replaces an installed or built-in font of the same name.',
           SINCE,
           ['Geist']
         )
@@ -124,8 +124,6 @@ export const pluginFontContributionSchema = z
       'A font family the user can pick for the terminal, editor or interface. It applies only once picked.'
   })
 
-export type PluginFontContribution = z.infer<typeof pluginFontContributionSchema>
-
 /** For clients re-checking a host's list: the same rules the manifest enforces. */
 export function isPluginFontFamilyLabel(family: string): boolean {
   return FONT_FAMILY_RE.test(family)
@@ -135,7 +133,7 @@ export function isPluginFontWeight(weight: string): boolean {
   return FONT_WEIGHT_RE.test(weight)
 }
 
-/** The CSS family OrcaVIP registers: the plugin key keeps it from matching any other font. */
+/** The CSS family Orca registers: the plugin key keeps it from matching any other font. */
 export function pluginFontFamilyName(pluginKey: string, family: string): string {
   return `${family} (${pluginKey})`
 }

@@ -15,7 +15,7 @@
 }
 
 @font-face {
-  font-family: 'OrcaVIP Nerd Font Symbols';
+  font-family: 'Orca Nerd Font Symbols';
   src: url('./fonts/SymbolsNerdFontMono-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
@@ -993,7 +993,7 @@ body[data-modal-overlay-open] [data-toasts-raised] [data-sonner-toaster] {
   margin-left: 0;
 }
 
-/* Why: Sonner's 24px buttons with untokened fills don't match OrcaVIP; mirror Button size="sm" default/secondary. */
+/* Why: Sonner's 24px buttons with untokened fills don't match Orca; mirror Button size="sm" default/secondary. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
   height: 2rem;
   padding: 0 0.75rem;
@@ -3544,6 +3544,13 @@ html.native-shell body > .status-bar-change-notice-card {
   --worktree-lineage-title-center: 12px;
 }
 
+/* Without a logo among siblings there is nothing for their names to line up with. */
+[data-line-children]:not(:has(> [data-bot-sidebar-line] [data-worktree-card-line-agent='logo']))
+  > [data-bot-sidebar-line]
+  :is([data-worktree-card-line-agent=''], [data-worktree-card-line-agent-space]) {
+  display: none;
+}
+
 /* Why: title-only cards use py-2 instead of pt-1.25, which drops the title center by 3px. */
 [data-worktree-lineage-row]:not([data-worktree-lineage-compact]):has(
     > * [data-worktree-card-single-line]
@@ -4050,6 +4057,11 @@ html.native-shell body > .status-bar-change-notice-card {
 
 .agent-working-pulse {
   animation: agent-working-pulse 100s steps(6, end) infinite;
+}
+
+/* Text shows 6 Hz steps; 12 Hz halves each jump and still lands on the spinner rings' frames. */
+.agent-working-pulse.agent-working-pulse-label {
+  animation-timing-function: steps(12, end);
 }
 
 /* Offscreen subtrees pause their loops; spinners drop their animation instead so reveal re-anchors phase. */
@@ -5059,7 +5071,7 @@ details[open]::details-content {
   height: 100% !important;
 }
 
-/* Why: a separate editor theme recolors code OrcaVIP paints itself; app chrome keeps the app theme. */
+/* Why: a separate editor theme recolors code Orca paints itself; app chrome keeps the app theme. */
 :root[data-code-editor-theme] .code-editor-colors {
   --editor-surface: var(--code-editor-background);
   --foreground: var(--code-editor-foreground);
@@ -5077,12 +5089,12 @@ details[open]::details-content {
   color-scheme: dark;
 }
 
-/* Why background only: OrcaVIP widgets inside Monaco (diff notes) keep the app's text colors. */
+/* Why background only: Orca widgets inside Monaco (diff notes) keep the app's text colors. */
 :root[data-code-editor-theme] .code-editor-backdrop {
   background-color: var(--code-editor-background);
 }
 
-/* Why: OrcaVIP's line tints sit on the editor's background, which app tokens may not contrast. */
+/* Why: Orca's line tints sit on the editor's background, which app tokens may not contrast. */
 :root[data-code-editor-theme]
   .monaco-editor
   :is(
@@ -6384,4 +6396,18 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 }
 [data-bot-folder-drop='after'] {
   box-shadow: inset 0 -2px var(--ring);
+}
+[data-bot-sidebar-list][data-bot-folder-drop='after'] {
+  box-shadow: none;
+}
+[data-bot-sidebar-list][data-bot-folder-drop='after']::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  flex-shrink: 0;
+  height: 2px;
+  margin-top: -2px;
+  background: var(--ring);
+  pointer-events: none;
 }

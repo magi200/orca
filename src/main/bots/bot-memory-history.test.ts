@@ -18,7 +18,7 @@ import {
 import { createBotMemoryRecord } from './bot-memory-record'
 import { createBotTurnContext } from './bot-turn-context'
 
-const FOLDER = '/home/me/.orcavip/bots/scout'
+const FOLDER = '/home/me/.orca/bots/scout'
 const MEMORY = join(FOLDER, 'MEMORY.md')
 const DAY = 24 * 60 * 60 * 1000
 
@@ -141,7 +141,7 @@ function bot(memory: string, start = Date.UTC(2026, 10, 6)) {
 const OLD = '# Memory\n- 2026-11-01 owner fact\n'
 
 describe("a bot's memory history", () => {
-  it("records a chat's addition and OrcaVIP's put-back, and undoes the addition for good", async () => {
+  it("records a chat's addition and Orca's put-back, and undoes the addition for good", async () => {
     const { read, rows, turnEnded, undo, write } = bot(OLD)
     write('# Memory\n- 2026-11-06 releases go out Tuesdays\n- 2026-11-01 owner fact\n')
     await turnEnded()
@@ -187,6 +187,24 @@ describe("a bot's memory history", () => {
     write(`${OLD}- 2026-11-06 deploys run nightly\n`)
     await turnEnded('Automation deploy ghp_abcdefghijklmnopqrstuvwxyz0123')
     expect(await stored()).not.toMatch(/hunter2|ghp_/)
+  })
+
+  it('keeps Undo for a fact whose further copy sits under a secret, or holds one', async () => {
+    const SECRET = '- password=hunter2hunter2'
+    const under = bot(`# Memory\n- 2026-02-01 fact\n${SECRET}\n- 2026-01-01 fact\n`)
+    expect(await under.forget('fact')).toBe(true)
+    expect(await under.stored()).not.toContain('hunter2')
+    expect(await under.undo((await under.rows())[0].id)).toBe(true)
+    // The copy can't name the secret it followed, so it comes back under the one before it.
+    expect(under.read()).toBe(`# Memory\n- 2026-02-01 fact\n- 2026-01-01 fact\n${SECRET}\n`)
+
+    const holding = bot(
+      '# Memory\n- 2026-02-01 fact\n- 2026-01-01 fact · from: token=hunter2hunter2\n'
+    )
+    expect(await holding.forget('fact')).toBe(true)
+    expect(await holding.stored()).not.toContain('hunter2')
+    expect(await holding.undo((await holding.rows())[0].id)).toBe(true)
+    expect(holding.read()).toBe('# Memory\n- 2026-02-01 fact\n')
   })
 
   it('leaves an edit alone once its new words were changed again or forgotten', async () => {
@@ -240,7 +258,26 @@ describe("a bot's memory history", () => {
     })
   })
 
-  it('undoes a Forget or a rewording whose old line a stale rewrite brought back and OrcaVIP kept out', async () => {
+  it('puts back every line of a fact, spaced or dated apart, on Undo and at a turn end', async () => {
+    const LINES =
+      '# Memory\n- use token "a  b"\n- 2026-11-01 owner fact\n- use token "a b"\n- 2026-11-02 use token "a b"\n'
+    const { forget, read, rows, turnEnded, undo, write } = bot(LINES)
+    expect(await forget('use token "a b"')).toBe(true)
+    expect(read()).toBe(OLD)
+    expect(await undo((await rows())[0].id)).toBe(true)
+    expect(read()).toBe(LINES)
+    // Undoing that Undo takes them all out again, and it too can be undone.
+    expect(await undo((await rows())[0].id)).toBe(true)
+    expect(read()).toBe(OLD)
+    expect(await undo((await rows())[0].id)).toBe(true)
+    expect(read()).toBe(LINES)
+
+    write(OLD)
+    await turnEnded()
+    expect(read()).toBe(LINES)
+  })
+
+  it('undoes a Forget or a rewording whose old line a stale rewrite brought back and Orca kept out', async () => {
     const NOON = '- 2026-11-02 deploys at noon'
     const forgotten = bot(`${OLD}${NOON}\n`)
     const earlier = forgotten.read()

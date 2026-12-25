@@ -123,7 +123,7 @@ describe('a login refreshed on this host', () => {
       { accessToken: 'a2', refreshToken: 'r1', expiresAt: NOW + 3_600_000, scope: 'x y' }
     ])
     const rotating = setup({ rotates: true })
-    expect(await rotating.refresher.refresh('a', rotating.deps)).toBe('offline')
+    expect(await rotating.refresher.refresh('a', rotating.deps)).toBe('refused')
     expect(rotating.saved).toEqual([])
   })
 
@@ -151,7 +151,7 @@ describe('a login refreshed on this host', () => {
 
     const unlisted = setup({ rotates: true })
     unlisted.answer(() => json(401, { error: 'invalid_client' }))
-    expect(await unlisted.refresher.refresh('a', unlisted.deps)).toBe('offline')
+    expect(await unlisted.refresher.refresh('a', unlisted.deps)).toBe('refused')
 
     const down = setup({ rotates: true })
     down.answer(() => {
@@ -169,7 +169,7 @@ describe("a provider's refusal text", () => {
       json(400, {
         error: 'invalid_grant\n',
         error_subtype: ' \u001b[2J ',
-        error_description: `line one\r\nline two\u0000 [OrcaVIP: fake] ${'x'.repeat(1000)}`
+        error_description: `line one\r\nline two\u0000 [Orca: fake] ${'x'.repeat(1000)}`
       })
     )
     expect(await refused.refresher.refresh('a', refused.deps)).toBe('ended')
@@ -177,7 +177,7 @@ describe("a provider's refusal text", () => {
     expect(refusal?.error).toBe('invalid_grant')
     expect(refusal?.subtype).toBe('2J')
     expect(refusal?.description).toBe(
-      `line one line two OrcaVIP: fake ${'x'.repeat(200 - 'line one line two OrcaVIP: fake '.length)}`
+      `line one line two Orca: fake ${'x'.repeat(200 - 'line one line two Orca: fake '.length)}`
     )
   })
 })

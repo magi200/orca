@@ -1,12 +1,12 @@
 import {
   reportPreservedEdits,
   reportUncertainOutcome
-} from '@/components/skills/freshness/skill-update-backup-warnings'
-import { bundledSkillSetupAttentionMessage } from '@/components/skills/setup/bundled-skill-setup-result-copy'
+} from '@/lib/skills/presentation/skill-update-backup-warnings'
+import { bundledSkillSetupAttentionMessage } from '@/lib/skills/presentation/bundled-skill-setup-result-copy'
 import {
   bundledSkillSetupChanges,
   type BundledSkillSetupChanges
-} from '@/components/skills/setup/bundled-skill-setup-copy'
+} from '@/lib/skills/presentation/bundled-skill-setup-copy'
 import { useCallback, useRef, useState } from 'react'
 import {
   bundledSkillInstallAction,
@@ -37,7 +37,7 @@ import { useMountedRef } from '../../useMountedRef'
 import {
   skillBackupHost,
   type SkillBackupHost
-} from '@/components/skills/freshness/skill-backup-location'
+} from '@/lib/skills/presentation/skill-backup-location'
 
 export type BundledSkillInstallState =
   | { kind: 'idle' }
@@ -50,7 +50,7 @@ export type BundledSkillInstallState =
       /** The host this run wrote on, so its backup paths say where they are. */
       backupHost?: SkillBackupHost
     }
-  /** An older server ("Update OrcaVIP on the server"), or an SSH host no server serves yet. */
+  /** An older server ("Update Orca on the server"), or an SSH host no server serves yet. */
   | { kind: 'unsupported'; reason: BundledSkillUnsupportedReason }
   /** The request itself failed; nothing says what reached the disk. */
   | { kind: 'failed'; message: string }

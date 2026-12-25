@@ -43,22 +43,22 @@ function getBatchDeleteDescription(
   if (scope === 'folder') {
     return t(
       'auto.components.sidebar.DeleteWorktreeDialog.removeBatchFolder',
-      'Remove <target>{{count}} workspaces</target> from OrcaVIP. Project folders on disk will not be deleted.',
+      'Remove <target>{{count}} workspaces</target> from Orca. Project folders on disk will not be deleted.',
       {
         count,
         defaultValue_one:
-          'Remove <target>{{count}} workspace</target> from OrcaVIP. Project folders on disk will not be deleted.'
+          'Remove <target>{{count}} workspace</target> from Orca. Project folders on disk will not be deleted.'
       }
     )
   }
   if (scope === 'mixed') {
     return t(
       'auto.components.sidebar.DeleteWorktreeDialog.removeBatchMixed',
-      'Remove <target>{{count}} workspaces</target> from OrcaVIP. Git worktrees will also be removed from git and disk; folder workspaces will only remove the OrcaVIP workspace entry.',
+      'Remove <target>{{count}} workspaces</target> from Orca. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Orca workspace entry.',
       {
         count,
         defaultValue_one:
-          'Remove <target>{{count}} workspace</target> from OrcaVIP. Git worktrees will also be removed from git and disk; folder workspaces will only remove the OrcaVIP workspace entry.'
+          'Remove <target>{{count}} workspace</target> from Orca. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Orca workspace entry.'
       }
     )
   }
@@ -76,7 +76,7 @@ function taskDeletionDescription(multiple: boolean, t: Translate): string {
   return multiple
     ? t(
         'worktree.delete.taskBatchDescription',
-        'Removes these workspaces from OrcaVIP and deletes their Git worktrees, including ignored files. Original repositories and linked folders are kept.'
+        'Removes these workspaces from Orca and deletes their Git worktrees, including ignored files. Original repositories and linked folders are kept.'
       )
     : t(
         'worktree.delete.taskDescription',
@@ -113,7 +113,7 @@ export function getDeleteWorktreeDialogCopy(
         : args.isFolderWorkspaceDelete
           ? t(
               'auto.components.sidebar.DeleteWorktreeDialog.removeSingleFolderFromOrca',
-              'Removes it from OrcaVIP. The folder on disk is kept.'
+              'Removes it from Orca. The folder on disk is kept.'
             )
           : t(
               'auto.components.sidebar.DeleteWorktreeDialog.deleteSingleWorktreeAndBranch',
@@ -163,22 +163,22 @@ export function getDeleteWorktreeLineageDialogDescription(
   if (scope === 'folder') {
     return t(
       'auto.components.sidebar.DeleteWorktreeDialog.removeWithChildrenFolder',
-      'Removes this workspace and {{count}} children from OrcaVIP. Folders on disk are kept.',
+      'Removes this workspace and {{count}} children from Orca. Folders on disk are kept.',
       {
         count,
         defaultValue_one:
-          'Removes this workspace and {{count}} child from OrcaVIP. Folders on disk are kept.'
+          'Removes this workspace and {{count}} child from Orca. Folders on disk are kept.'
       }
     )
   }
   if (scope === 'mixed') {
     return t(
       'auto.components.sidebar.DeleteWorktreeDialog.removeWithChildrenMixed',
-      'Removes this workspace and {{count}} children from OrcaVIP. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.',
+      'Removes this workspace and {{count}} children from Orca. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.',
       {
         count,
         defaultValue_one:
-          'Removes this workspace and {{count}} child from OrcaVIP. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.'
+          'Removes this workspace and {{count}} child from Orca. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.'
       }
     )
   }
@@ -222,7 +222,7 @@ export function getTaskDeletionReview(
     : taskStatuses.includes(null)
       ? t(
           'worktree.delete.taskUnavailable',
-          'OrcaVIP couldn’t check every repository. Restore missing checkouts to their original paths and try again.'
+          'Orca couldn’t check every repository. Restore missing checkouts to their original paths and try again.'
         )
       : null
   const taskBlocked = taskWarning !== null || taskStatuses.includes(undefined)

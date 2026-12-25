@@ -55,7 +55,7 @@ describe('Copilot permission argument inventory', () => {
     }
   )
 
-  it('lifts every OrcaVIP-written Copilot permission recipe after known options', () => {
+  it('lifts every Orca-written Copilot permission recipe after known options', () => {
     for (const choice of agentPermissionChoices('copilot')) {
       const recipe = agentPermissionArgs('copilot', choice)
       if (recipe) {

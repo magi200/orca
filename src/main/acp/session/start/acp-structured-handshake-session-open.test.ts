@@ -173,7 +173,8 @@ describe('an Antigravity chat open', () => {
     expect(failure.retry).toBe('never')
     expect(failure.fact).toEqual({
       kind: 'modelUnavailable',
-      detail: { text: 'gemini-4-carbon-medium', audience: 'log' }
+      detail: { text: 'gemini-4-carbon-medium', audience: 'log' },
+      modelConfirmedGone: true
     })
   })
 
@@ -243,7 +244,7 @@ describe('an Antigravity chat open', () => {
         await children.closeAll([])
         await events.drained()
 
-        // Fresh AcpStructuredChildren simulates an OrcaVIP restart with empty in-memory poison map.
+        // Fresh AcpStructuredChildren simulates an Orca restart with empty in-memory poison map.
         const freshChildren = new AcpStructuredChildren(
           // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the empty in-memory poison map is checked after restart.
           { spec: ANTIGRAVITY_LAUNCH_SPEC } as unknown as ConstructorParameters<
@@ -367,7 +368,8 @@ describe('an Antigravity chat open', () => {
     expect(failure.retry).toBe('never')
     expect(failure.fact).toEqual({
       kind: 'modelUnavailable',
-      detail: { text: 'gemini-4-carbon', audience: 'log' }
+      detail: { text: 'gemini-4-carbon', audience: 'log' },
+      modelConfirmedGone: true
     })
   })
 })

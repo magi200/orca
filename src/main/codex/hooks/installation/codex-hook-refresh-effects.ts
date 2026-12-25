@@ -20,13 +20,14 @@ import {
   promoteCodexRuntimeHookApprovalsToSystem,
   snapshotCodexRuntimeHookTrustProvenance
 } from '../../trust/hooks/hook-trust-promotion'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** A user-hook refresh pass's file effects, up to legacy cleanup; runs on the Codex trust worker. */
 export function writeCodexRuntimeUserHookRefreshEffects(
   runtimeHomePath: string
 ): CodexHookPassEffects {
   const configPath = getConfigPath(runtimeHomePath)
-  // Save in-OrcaVIP approvals before rewriting the runtime positions they are keyed against.
+  // Save in-Orca approvals before rewriting the runtime positions they are keyed against.
   let complete = promoteCodexRuntimeHookApprovalsToSystem(runtimeHomePath)
   const { config, unparsable } = readHooksJsonWithRaw(configPath)
   if (!config) {
@@ -81,7 +82,7 @@ export function writeCodexRuntimeUserHookRefreshEffects(
         state: 'error',
         configPath,
         managedHooksPresent: false,
-        detail: `User hooks refreshed but trust entries could not be written: ${error instanceof Error ? error.message : String(error)}. Run /hooks in Codex to approve.`
+        detail: `User hooks refreshed but trust entries could not be written: ${errorMessage(error)}. Run /hooks in Codex to approve.`
       }
     }
   }

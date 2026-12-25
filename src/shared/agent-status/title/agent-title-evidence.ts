@@ -68,7 +68,7 @@ export type AgentTitleEvidence = {
 const GEMINI_GLYPHS = [GEMINI_WORKING, GEMINI_SILENT_WORKING, GEMINI_IDLE, GEMINI_PERMISSION]
 const ANTIGRAVITY_MODEL_TITLE_RE = /^(?:agy|antigravity)(?:\s*[\u00B7\u2014:-]\s*|\s+)gemini\s+\d/i
 
-/** OrcaVIP owns the final - <agent> suffix. Require leading whitespace to avoid treating hyphenated cwd names as ownership. */
+/** Orca owns the final - <agent> suffix. Require leading whitespace to avoid treating hyphenated cwd names as ownership. */
 const OWNER_SUFFIX_RE = /\s-\s+([A-Za-z][\w-]*)\s*$/
 const WRAPPER_SEPARATOR = ' | '
 const MAX_WRAPPER_EVIDENCE_SEGMENTS = 8
@@ -99,15 +99,14 @@ function agentForSyntheticTitle(text: string): TerminalAgent | null {
   for (const agent of SYNTHETIC_AGENT_TITLE_AGENTS) {
     const profile = SYNTHETIC_AGENT_TITLE_PROFILES[agent]
     const emittedLabels = [profile.permissionLabel, profile.idleLabel]
-    if (profile.synthesizeWorkingTitle !== false) {
-      // Working labels are emitted only as spinner frames; a bare name is free text.
-      if (
-        profile.synthesizeTerminalTitle !== false &&
-        containsAgentSpinnerGlyph(trimmed) &&
-        normalized === profile.workingLabel.toLowerCase()
-      ) {
-        return agent
-      }
+    // Working labels are emitted only as spinner frames; a bare name is free text.
+    if (
+      profile.synthesizeWorkingTitle !== false &&
+      profile.synthesizeTerminalTitle !== false &&
+      containsAgentSpinnerGlyph(trimmed) &&
+      normalized === profile.workingLabel.toLowerCase()
+    ) {
+      return agent
     }
     if (
       profile.synthesizeTerminalTitle !== false &&

@@ -16,9 +16,6 @@ import {
   AgentsParams,
   AvailabilityParams
 } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
-import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-continue-params'
-import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-rename-params'
-import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-queued-edit-params'
 import { clientReadsStructuredSessionAgent } from '../structured-agent-session-policy'
 import { bindStructuredAgentSessionStream } from '../subscriptions/structured-agent-session-status-stream'
 import { structuredAgentSessionAvailabilitySubscriptionId } from '../subscriptions/structured-agent-session-subscription-id'
@@ -39,7 +36,7 @@ export const STRUCTURED_AGENT_SESSION_AGENTS_METHODS = [
           agent: definition.agent,
           capabilities: {
             ...definition.capabilities,
-            // OrcaVIP lists the servers of an agent with no `/mcp` of its own.
+            // Orca lists the servers of an agent with no `/mcp` of its own.
             mcpServers: true
           },
           ...(definition.managedRuntime?.() ? { managedRuntime: true as const } : {})
