@@ -57,7 +57,7 @@ export function getOrcaManagedCodexHomePath(): string {
   return managedHomePath
 }
 
-/** Config files an Orca-launched local Codex reads trust from, in the hook installer's lock order. */
+/** Config files an OrcaVIP-launched local Codex reads trust from, in the hook installer's lock order. */
 export function getLocalCodexTrustConfigFiles(
   agentHome: string,
   launchCodexHome?: string | null
@@ -76,18 +76,18 @@ export function getCodexSessionBackfillStateDirPath(): string {
 }
 
 export function getOrcaUserDataPath(): string {
-  if (process.env.ORCA_USER_DATA_PATH) {
-    return process.env.ORCA_USER_DATA_PATH
+  if (process.env.ORCAVIP_USER_DATA_PATH) {
+    return process.env.ORCAVIP_USER_DATA_PATH
   }
   // Offline CLI hooks run outside Electron and must resolve the same userData path.
   if (process.platform === 'darwin') {
-    return join(homedir(), 'Library', 'Application Support', 'orca')
+    return join(homedir(), 'Library', 'Application Support', 'orcavip')
   }
   if (process.platform === 'win32') {
-    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'orca')
+    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'orcavip')
   }
   const xdgConfigHome = process.env.XDG_CONFIG_HOME
-  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'orca')
+  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'orcavip')
 }
 
 export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string): void {
@@ -208,7 +208,7 @@ function linkSystemCodexResource(
   }
 }
 
-// `codex login` installs its regenerable skills/.system into a new home before Orca links the user's skills.
+// `codex login` installs its regenerable skills/.system into a new home before OrcaVIP links the user's skills.
 function holdsOnlyCodexSystemSkills(skillsPath: string): boolean {
   const listing = observe(() => readdirSync(skillsPath, { withFileTypes: true }))
   if (listing.kind !== 'present' || listing.value.length !== 1) {

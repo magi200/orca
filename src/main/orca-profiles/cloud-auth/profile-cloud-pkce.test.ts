@@ -31,7 +31,7 @@ it('still accepts a browser return at the end of the ten minutes the server allo
   flow.catch(() => {})
   const authorize = await opened.promise
 
-  // The page loaded 20 seconds after Orca started waiting, and the person used all ten minutes.
+  // The page loaded 20 seconds after OrcaVIP started waiting, and the person used all ten minutes.
   vi.advanceTimersByTime(20_000 + 10 * 60_000)
 
   const back = new URL(authorize.searchParams.get('redirect_uri')!)

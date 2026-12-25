@@ -175,7 +175,7 @@ it('never reconnects a stopped distro, an unreadable one, or with WSL hosts off'
   expect(connect).not.toHaveBeenCalled()
 })
 
-it('never reconnects a host waiting on the user’s Update, or one Orca stopped idle', async () => {
+it('never reconnects a host waiting on the user’s Update, or one OrcaVIP stopped idle', async () => {
   const pending = await crashedHost()
   await pending.created.handleConnectionChange(pending.distro, null, {
     state: 'failed',
@@ -417,7 +417,7 @@ it('drops an attempt that hangs once the user connects, and never connects for i
   expect(connect).toHaveBeenCalledTimes(2)
 })
 
-it('reconnects a host Orca stopped idle for this computer’s CLI only while its distro runs', async () => {
+it('reconnects a host OrcaVIP stopped idle for this computer’s CLI only while its distro runs', async () => {
   const { connect, distro, environmentId, gate, relayed, wsl } = await crashedHost()
   setWslHostPhoneGate(gate)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler reads no context.
@@ -447,7 +447,7 @@ it('reconnects a host Orca stopped idle for this computer’s CLI only while its
   }
 })
 
-it('never reconnects a host Orca stopped idle for a poll or a repeated status read', async () => {
+it('never reconnects a host OrcaVIP stopped idle for a poll or a repeated status read', async () => {
   const { connect, distro, environmentId, relayed } = await crashedHost()
   noteWslHostIdleStop(environmentId)
   await expect(relayed(true, 'repo.list', true)).rejects.toMatchObject(UNAVAILABLE)

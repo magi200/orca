@@ -50,7 +50,7 @@ beforeEach(async () => {
   vi.stubEnv('HOME', home)
   vi.stubEnv('USERPROFILE', home)
   vi.stubEnv('CODEX_HOME', codexHome)
-  vi.stubEnv('ORCA_USER_DATA_PATH', root)
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', root)
   vi.stubEnv('TMPDIR', root)
   vi.stubEnv('TEMP', root)
   vi.stubEnv('TMP', root)
