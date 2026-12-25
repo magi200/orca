@@ -84,7 +84,7 @@ export function mobileNativeChatTurnEffects(
   rows.forEach((row, index) => {
     const place = effectPlace(row)
     const key = turnKeys[index]
-    // OrcaVIP writes some of these just after the turn ends, outside it.
+    // Orca writes some of these just after the turn ends, outside it.
     const reply = place ? (key === undefined ? after : (replyOf.get(key) ?? null)) : null
     if (!place || reply === null) {
       after = key !== undefined && replyOf.get(key) === index ? index : null

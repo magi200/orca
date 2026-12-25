@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { WEB_CLIENT_INDEX_FILENAME } from '../../../shared/web-client/bundled-web-client-root'
 
-export const ORCAD_USAGE = `orcad — the OrcaVIP runtime served without Electron.
+export const ORCAD_USAGE = `orcad — the Orca runtime served without Electron.
 
 Usage: orcad [options]
 
@@ -39,7 +39,7 @@ Options:
                            an earlier boot, nothing answering) and, with --yes, clear it.
 
 Environment:
-  ORCAVIP_USER_DATA           Data directory for this instance's profile and state.
+  ORCA_USER_DATA           Data directory for this instance's profile and state.
   NODE_USE_SYSTEM_CA       Set to 0 to stop orcad from adding host OS
                            certificates to its own HTTPS calls (does not
                            remove the runtime's own trust).

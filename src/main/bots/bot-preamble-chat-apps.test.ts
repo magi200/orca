@@ -210,7 +210,7 @@ describe('per-bot chat app rules outside the shared preamble cache', () => {
     // Connect Slack -> next turn receives updated rules containing the Slack line.
     connected = ['slack']
     const updated = await context.plan('s1', msg)
-    expect(updated?.text).toContain('[OrcaVIP rules update:')
+    expect(updated?.text).toContain('[Orca rules update:')
     expect(updated?.text).toContain(SLACK_IDENTITY_LINE)
     updated?.given(TAKEN)
     expect(await context.plan('s1', msg)).toBeNull()

@@ -178,9 +178,9 @@ export type RuntimeApi = {
       responseTimeoutMs?: number
       expectedEnvironmentPairingRevision?: number
       expectedEnvironmentRuntimeId?: string
-      /** A poll: no use of an idle WSL host, and never wakes one OrcaVIP stopped idle. */
+      /** A poll: no use of an idle WSL host, and never wakes one Orca stopped idle. */
       background?: boolean
-      /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. */
+      /** The user asked for it: it may wake a WSL host Orca stopped idle. */
       wake?: boolean
       /** An explicit act, not an inferred gesture: it may reconnect a host whose server is down. */
       personAsked?: boolean
