@@ -2,7 +2,7 @@
   "upstream": "stablyai/orca",
   "stackBranch": "private/main",
   "sourceBranch": "private/source",
-  "otherVersions": ["private/other-versions-next", "private/versions-1.4.323"],
+  "otherVersions": ["private/other-versions", "private/versions-1.4.323"],
   "patches": {
     "orcavip-identity": "required",
     "fork-updates": "required",
