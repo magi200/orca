@@ -19,8 +19,8 @@ import {
 } from '../../db/bot-requests/bot-request-outcomes'
 import { settlePeerQuestionsOut } from './peer-questions-out'
 
-/** Stores a reply on a conversation this Orca opened, once; a replay finds the stored row. Pulled
- *  from a paired server, or returned by a paired computer whose agents this Orca's agents asked. */
+/** Stores a reply on a conversation this OrcaVIP opened, once; a replay finds the stored row. Pulled
+ *  from a paired server, or returned by a paired computer whose agents this OrcaVIP's agents asked. */
 export function storePeerReply(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
@@ -30,7 +30,7 @@ export function storePeerReply(
   options?: { verifiedHostId?: string | null; stripBotIdentity?: boolean }
 ): MessageRow | undefined {
   const handle = peerMailLocalRecipient(runtime, conversation)
-  // Peer-mail replies come home to this Orca's own sender handle, never a terminal agent's id.
+  // Peer-mail replies come home to this OrcaVIP's own sender handle, never a terminal agent's id.
   const recipient = resolveBareOrchestrationRecipient({
     runtime,
     db,

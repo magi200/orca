@@ -48,7 +48,7 @@ function refusalOutcome(
 ): WslMoveOutcome {
   switch (code) {
     case 'wsl_move_nothing_new':
-      // What it left, so Orca's own move can tell the user once why nothing moves.
+      // What it left, so OrcaVIP's own move can tell the user once why nothing moves.
       return {
         next: 'idle',
         settled: true,

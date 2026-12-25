@@ -22,7 +22,7 @@ import {
   botMemorySourcesOf
 } from '../../shared/bots/bot-memory-source'
 
-/** The ended turn was a completed real turn (any sender): not Orca's kickoff, a restart continuation, or a command. */
+/** The ended turn was a completed real turn (any sender): not OrcaVIP's kickoff, a restart continuation, or a command. */
 export function realTurnCompleted(journal: AgentJournalTurnOpenerRows, turnId: string): boolean {
   const turn = journal.items.findLast(
     ({ body }) => body.kind === 'turn' && body.turnId === turnId && body.state !== 'running'

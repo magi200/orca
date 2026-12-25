@@ -342,7 +342,7 @@ describe('BackendSupervisor runtime role state machine', () => {
     await vi.advanceTimersByTimeAsync(60_000)
     expect(state.children).toHaveLength(4)
     await expect(supervisor.callRuntimeControl('runtime-call.dispatch', {})).rejects.toThrow(
-      'Orca backend disconnected'
+      'OrcaVIP backend disconnected'
     )
     expect(state.children).toHaveLength(4)
 
@@ -353,7 +353,7 @@ describe('BackendSupervisor runtime role state machine', () => {
     expect(supervisor.getConnectionState().incarnation).toBe('inc-recovered')
     await stopSupervisorWithFakeTimers(supervisor)
     await expect(supervisor.callControl('claudeUsage:getSummary', {})).rejects.toThrow(
-      'Orca is shutting down.'
+      'OrcaVIP is shutting down.'
     )
   })
 

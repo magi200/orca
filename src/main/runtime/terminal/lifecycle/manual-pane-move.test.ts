@@ -31,7 +31,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: 1_800_000_000_000 })
   const home = mkdtempSync(join(tmpdir(), 'orca-manual-pane-'))
   temporaryDirectories.push(home)
-  for (const key of ['HOME', 'USERPROFILE', 'ORCA_USER_DATA_PATH']) {
+  for (const key of ['HOME', 'USERPROFILE', 'ORCAVIP_USER_DATA_PATH']) {
     vi.stubEnv(key, home)
   }
   for (const key of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'CODEX_SQLITE_HOME', 'GEMINI_HOME']) {

@@ -45,7 +45,7 @@ export function handleMainProcessPreflightFailure(error: unknown, exitCode = 1):
     try {
       // Built here so Linux reads the system-language catalog loaded after ready.
       const message = formatProfileStateStartupFailure(error, translateMain) ?? errorMessage(error)
-      dialog.showErrorBox(translateMain('startupFailure.title', 'Orca could not start'), message)
+      dialog.showErrorBox(translateMain('startupFailure.title', 'OrcaVIP could not start'), message)
     } catch (dialogError) {
       console.warn('[startup] Could not show startup failure:', dialogError)
     } finally {

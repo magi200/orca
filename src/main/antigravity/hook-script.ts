@@ -19,7 +19,7 @@ import { getAntigravityNoOpStdout } from './hook-events'
 // Matches ANTIGRAVITY_HANDLED_EXIT_CODE in native/windows-agent-hook/src/main.rs.
 const ANTIGRAVITY_NATIVE_HANDLED_EXIT_CODE = 17
 const WINDOWS_RUNTIME_PATH_LINE =
-  /^if not defined ORCA_AGENT_HOOK_NODE set "ORCA_AGENT_HOOK_NODE=([^\r\n"]+)"\r?$/m
+  /^if not defined ORCAVIP_AGENT_HOOK_NODE set "ORCAVIP_AGENT_HOOK_NODE=([^\r\n"]+)"\r?$/m
 
 function extractWindowsRuntimePath(scriptContent: string): string | undefined {
   const match = WINDOWS_RUNTIME_PATH_LINE.exec(scriptContent)
@@ -79,10 +79,10 @@ export function getManagedScript(
       'set "ELECTRON_RUN_AS_NODE=1"',
       'set "BUN_BE_BUN=1"',
       'set "BUN_OPTIONS="',
-      `if not defined ORCA_AGENT_HOOK_NODE set "ORCA_AGENT_HOOK_NODE=${windowsRuntimePath.replaceAll('%', '%%')}"`,
-      // Run from Orca's own hooks directory so BUN_BE_BUN cannot autoload untrusted repo bunfig.toml/.env; fail closed if pushd fails.
+      `if not defined ORCAVIP_AGENT_HOOK_NODE set "ORCAVIP_AGENT_HOOK_NODE=${windowsRuntimePath.replaceAll('%', '%%')}"`,
+      // Run from OrcaVIP's own hooks directory so BUN_BE_BUN cannot autoload untrusted repo bunfig.toml/.env; fail closed if pushd fails.
       'pushd "%~dp0" >nul 2>nul || exit /b 0',
-      '"%ORCA_AGENT_HOOK_NODE%" "%~dp0antigravity-hook-post.cjs" >nul 2>nul',
+      '"%ORCAVIP_AGENT_HOOK_NODE%" "%~dp0antigravity-hook-post.cjs" >nul 2>nul',
       'popd >nul 2>nul',
       'exit /b 0',
       ''
@@ -108,10 +108,10 @@ export function getManagedScript(
     ...buildPosixHookMetadataCacheLines(),
     ...buildHookProcessCapture({ reuseOnToolEvents: true, createCacheFile: true }),
     ...buildPosixHookSpoolLines('antigravity', 'ORCA_ANTIGRAVITY_EVENT'),
-    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
+    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -120,11 +120,11 @@ export function getManagedScript(
       pathname: '/hook/antigravity',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCA_PANE_KEY}',
+        'paneKey=${ORCAVIP_PANE_KEY}',
         'tabId=${ORCA_TAB_ID}',
         'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCA_AGENT_HOOK_ENV}',
-        'version=${ORCA_AGENT_HOOK_VERSION}',
+        'env=${ORCAVIP_AGENT_HOOK_ENV}',
+        'version=${ORCAVIP_AGENT_HOOK_VERSION}',
         'hook_event_name=${ORCA_ANTIGRAVITY_EVENT}',
         'agentProcess=${orca_agent_process}',
         'tmuxPane=${orca_tmux_pane}'

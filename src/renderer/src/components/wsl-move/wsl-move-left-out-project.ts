@@ -76,7 +76,7 @@ export async function addWslMoveLeftOutOnHost(
 ): Promise<Repo | null> {
   const state = useAppStore.getState()
   const runtimeEnvironmentId = hostEnvironmentId(state.runtimeEnvironments, distro)
-  // The add wakes only a host Orca stopped idle, so a distro stopped elsewhere is started first.
+  // The add wakes only a host OrcaVIP stopped idle, so a distro stopped elsewhere is started first.
   if (!runtimeEnvironmentId || !(await startStoppedWslHostForUserAct(runtimeEnvironmentId))) {
     return null
   }
@@ -96,7 +96,7 @@ export function openWslMoveLeftOutRemoval(repoId: string, name: string, distro: 
   })
 }
 
-/** Removes only Orca's row: the group's Archive script could change files, so it never runs here. */
+/** Removes only OrcaVIP's row: the group's Archive script could change files, so it never runs here. */
 export async function removeWslMoveLeftOutFolder(
   folderWorkspaceId: string,
   name: string
@@ -115,7 +115,7 @@ export async function removeWslMoveLeftOutFolder(
           return typeof reply === 'boolean' ? reply : reply.deleted
         } catch (error) {
           toast.error(
-            translate('wslMove.leftOut.removeFailed', 'Couldn’t remove {{name}} from Orca', {
+            translate('wslMove.leftOut.removeFailed', 'Couldn’t remove {{name}} from OrcaVIP', {
               name
             }),
             { description: readIpcErrorDetail(error) ?? String(error) }

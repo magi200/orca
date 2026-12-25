@@ -46,7 +46,7 @@ const slot = {
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: '/usr/bin/node',
-  userDataDir: '/home/u/.orca',
+  userDataDir: '/home/u/.orcavip',
   bindHost: '127.0.0.1',
   port: 7777,
   readinessTimeoutMs: 180_000,
@@ -93,7 +93,7 @@ it('retains the update journal while a claimed chat-preserving stop can still ta
           pid: 1,
           startedAtMs: null,
           nonce: `nonce-${OLD}`,
-          lockPath: '/home/u/.orca/orcad.lock'
+          lockPath: '/home/u/.orcavip/orcad.lock'
         }
       },
       61_000

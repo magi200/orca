@@ -64,7 +64,7 @@ export function createBotTurnContext(
     sessionId: string,
     message: AgentJournalMessageItem
   ) => Promise<string | null> = async () => null,
-  /** Each bot's MEMORY.md as Orca last recorded it, which Forget also updates. */
+  /** Each bot's MEMORY.md as OrcaVIP last recorded it, which Forget also updates. */
   record: Pick<
     BotMemoryRecord,
     'started' | 'version' | 'changedBesides' | 'removedSince' | 'after' | 'noted' | 'history'
@@ -123,7 +123,7 @@ export function createBotTurnContext(
     }
     return given.get(sessionId) ?? entry
   }
-  /** Orca's Tools and Rules, under the bot's current name and connected chat apps, go first. */
+  /** OrcaVIP's Tools and Rules, under the bot's current name and connected chat apps, go first. */
   const withOrcaRules = (
     sessionId: string,
     entry: Given,

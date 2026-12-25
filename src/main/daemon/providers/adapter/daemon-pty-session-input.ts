@@ -34,7 +34,7 @@ type SessionInputParts = {
   markSessionDirty: (sessionId: string) => void
 }
 
-/** Everything Orca sends into a terminal, refused while its daemon cannot take it. */
+/** Everything OrcaVIP sends into a terminal, refused while its daemon cannot take it. */
 export class DaemonPtySessionInput {
   private focusLossReportRejected = false
 

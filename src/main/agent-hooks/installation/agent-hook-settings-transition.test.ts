@@ -30,7 +30,7 @@ beforeEach(() => {
   home.path = testState.dir
   vi.stubEnv('CLAUDE_CONFIG_DIR', join(home.path, '.claude'))
   vi.stubEnv('KIMI_CODE_HOME', join(home.path, '.kimi-code'))
-  vi.stubEnv('ORCA_USER_DATA_PATH', join(home.path, 'orca'))
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(home.path, 'orca'))
   return async () => {
     await closeTestStores()
     dir.remove()

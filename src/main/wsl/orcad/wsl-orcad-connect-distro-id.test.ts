@@ -34,7 +34,7 @@ vi.mock('./wsl-orcad-held-context', () => ({
 vi.mock('../../managed-server/lifecycle/orcad-managed-runtime-context', async (original) => ({
   ...(await original<object>()),
   managedOrcadSlot: () => ({}),
-  managedOrcadInstallDir: () => '/home/u/.orca-remote/orcad'
+  managedOrcadInstallDir: () => '/home/u/.orcavip-remote/orcad'
 }))
 vi.mock('./wsl-orcad-connect-state-snapshot', () => ({
   wslOrcadConnectStateHints: () => ({

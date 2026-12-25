@@ -221,7 +221,7 @@ export type PersistedUIState = {
   /** Launches started since onboarding closed, counted only while onboardingSettled is false. */
   launchesSinceOnboardingClosed?: number
   onboardingLastLaunchId?: string
-  /** Whether Orca already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
+  /** Whether OrcaVIP already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
   notificationPermissionRequested?: boolean
   /** Once the "your sessions won't be interrupted" reassurance card is seen, never show it again. */
   updateReassuranceSeen?: boolean
@@ -233,7 +233,7 @@ export type PersistedUIState = {
   activityClearedAtByPaneKey?: Record<string, number>
   /** Renderer ui:set explicit unread turn stamps survive restart alongside acknowledgments and cutoffs. */
   manuallyUnreadTurnsByPaneKey?: Record<string, number>
-  /** Each workspace teammate's own three Activity marks above, by Orca account; the owner's stay above. */
+  /** Each workspace teammate's own three Activity marks above, by OrcaVIP account; the owner's stay above. */
   teammateActivityMarks?: Record<
     string,
     {
@@ -250,7 +250,7 @@ export type PersistedUIState = {
   setupGuideBrowserMilestoneLegacyComplete?: boolean
   /** User-dismissed browser import toolbar hint; import stays available from Settings > Browser and the overflow menu. */
   browserImportHintHidden?: boolean
-  /** Why: Windows-only. Set once on first hide to tray so the "Orca is still running" notice shows only once. */
+  /** Why: Windows-only. Set once on first hide to tray so the "OrcaVIP is still running" notice shows only once. */
   trayMinimizeNoticeShown?: boolean
   /** Set by the OSC 52 default-on migration when it overrode a persisted `false`; the renderer shows one notice and clears it. */
   osc52ClipboardDefaultOnNoticePending?: boolean
@@ -329,7 +329,7 @@ export type PersistedUIState = {
   starNagAppVersion?: string | null
   /** Next agents-since-baseline threshold that fires the star-nag; starts at 35, doubles per dismissal without starring. */
   starNagNextThreshold?: number
-  /** Once the user has starred Orca (any entry point), permanently suppress the nag. */
+  /** Once the user has starred OrcaVIP (any entry point), permanently suppress the nag. */
   starNagCompleted?: boolean
   /** Timestamp until which nonterminal dismissals suppress threshold prompts (force-show bypasses for dev/testing). */
   starNagDeferredUntil?: number | null
@@ -351,7 +351,7 @@ export type PersistedUIState = {
   customPets?: CustomPet[]
   /** Pet overlay size in CSS pixels (square); clamped to [PET_SIZE_MIN, PET_SIZE_MAX] on read. */
   petSize?: number
-  /** Shows the pet in its own always-on-top window instead of inside Orca. */
+  /** Shows the pet in its own always-on-top window instead of inside OrcaVIP. */
   petOutsideWindow?: boolean
   /** Where that window's pet stands (bottom center, screen DIPs). Desktop-only. */
   petWindowAnchor?: { x: number; y: number } | null

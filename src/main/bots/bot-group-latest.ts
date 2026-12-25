@@ -191,7 +191,7 @@ async function settleReply(
     const host = await requireStructuredHost(groups.runtime, { refuseDuringShutdown: true })
     return (await host.journalReads(sessionId)).operationWindow({
       ...(wakeOperation ? { operationIds: [wakeOperation] } : { turnIds: [turnId] }),
-      // The post a cut answer belongs to can be a few of Orca's own turns back.
+      // The post a cut answer belongs to can be a few of OrcaVIP's own turns back.
       latestTurns: 6,
       withoutToolOutput: true
     })
@@ -243,7 +243,7 @@ async function settleReply(
     return
   }
   const answer = botGroupTurnItems(snapshot, operationId, turn.workerDispatchIds, takesOver)
-  // Orca may have carried this answer on in a later turn, whose own end saves it.
+  // OrcaVIP may have carried this answer on in a later turn, whose own end saves it.
   const endsHere = answer.find((item) => item.body.kind === 'turn')?.itemId === ended.itemId
   const rawFinished = ended.completed && endsHere ? botGroupCompletedReply(answer) : null
   // Guard quiet wakes so a NO_REPLY marker is never saved as visible reply text when rows age out.

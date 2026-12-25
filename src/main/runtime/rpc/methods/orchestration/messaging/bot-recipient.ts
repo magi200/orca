@@ -1,5 +1,5 @@
 /** Mail that reaches a bot from outside it: by `bot:<name|id>`, its session's address, or the Run its
- * chat coordinates. Orca resolves the receiving bot first, then reads who the sending turn is for from
+ * chat coordinates. OrcaVIP resolves the receiving bot first, then reads who the sending turn is for from
  * its own record, never the model's. */
 
 import type { Bot } from '../../../../../../shared/bot-types'
@@ -180,7 +180,7 @@ export type ActingMail = {
   params?: { type?: string }
   /** Whom a paired computer's sending turn acts for, beside this sender's own. */
   carriedAskers?: readonly BotRequestAsker[]
-  /** Sent by a teammate's Orca over the share of the bot it reaches: it is their ask, never the
+  /** Sent by a teammate's OrcaVIP over the share of the bot it reaches: it is their ask, never the
    *  owner's, and lands in their Home. */
   teammate?: { accountId: string }
 }
@@ -254,7 +254,7 @@ async function readOwnActingSender(
         dispatchId: creator.dispatchId
       }
     }
-    // The owner's own orchestration; a worker whose starter Orca can't name is no one's.
+    // The owner's own orchestration; a worker whose starter OrcaVIP can't name is no one's.
     const known = creator.sessionId !== null || creator.terminalCreated
     return {
       sessionId: null,

@@ -10,7 +10,7 @@ vi.mock('../../../../shared/remote-runtime/host-catalog/runtime-environments', (
   getOrcadSshDeployment: () => ({ sshTargetId: 'box' }),
   getPreferredPairingOffer: () => ({
     v: 2,
-    endpoint: 'ws://127.0.0.1:6768',
+    endpoint: 'ws://127.0.0.1:6868',
     deviceToken: 'token',
     publicKeyB64: Buffer.alloc(32, 7).toString('base64')
   })

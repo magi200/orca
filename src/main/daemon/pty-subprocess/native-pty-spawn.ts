@@ -56,7 +56,7 @@ export async function spawnNativeDaemonPty(args: {
   rows: number
   cell?: PtyCellSize
   windowsFallbackAttempts: WindowsShellSpawnAttempt[]
-  /** The primary shell's argv is Orca's interactive default, so a respawn cannot repeat a command. */
+  /** The primary shell's argv is OrcaVIP's interactive default, so a respawn cannot repeat a command. */
   primaryArgsRespawnSafe?: boolean
   signal?: AbortSignal
   assertCreateAllowed?: () => void

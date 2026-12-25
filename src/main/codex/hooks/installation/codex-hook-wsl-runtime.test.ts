@@ -18,15 +18,15 @@ describe('refreshWslRuntimeUserHooks', () => {
 
   beforeEach(() => {
     tmpDir = realpathSync(mkdtempSync(join(tmpdir(), 'orca-wsl-codex-trust-order-')))
-    previousUserDataPath = process.env.ORCA_USER_DATA_PATH
-    process.env.ORCA_USER_DATA_PATH = join(tmpDir, 'user-data')
+    previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
+    process.env.ORCAVIP_USER_DATA_PATH = join(tmpDir, 'user-data')
   })
 
   afterEach(() => {
     if (previousUserDataPath === undefined) {
-      delete process.env.ORCA_USER_DATA_PATH
+      delete process.env.ORCAVIP_USER_DATA_PATH
     } else {
-      process.env.ORCA_USER_DATA_PATH = previousUserDataPath
+      process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
     }
     rmSync(tmpDir, { recursive: true, force: true })
   })
@@ -38,9 +38,9 @@ describe('refreshWslRuntimeUserHooks', () => {
     const tomlPath = join(runtimeHome, 'config.toml')
 
     const currentSourcePath = '/home/dev/.codex/hooks.json'
-    const currentScriptPath = '/home/dev/.codex/.orca/agent-hooks/codex-hook.sh'
+    const currentScriptPath = '/home/dev/.codex/.orcavip/orcavip-hooks/codex-hook.sh'
     const staleSourcePath = '/mnt/wsl-old/home/dev/.codex/hooks.json'
-    const staleScriptPath = '/mnt/wsl-old/home/dev/.codex/.orca/agent-hooks/codex-hook.sh'
+    const staleScriptPath = '/mnt/wsl-old/home/dev/.codex/.orcavip/orcavip-hooks/codex-hook.sh'
 
     const staleKey = `${staleSourcePath}:stop:0:0`
     const currentKey = `${currentSourcePath}:session_start:0:0`
@@ -110,7 +110,7 @@ describe('refreshWslRuntimeUserHooks', () => {
     const plan: CodexWslRuntimeHookInstallPlan = {
       configPath,
       tomlPath,
-      scriptPath: join(runtimeHome, '.orca', 'agent-hooks', 'codex-hook.sh'),
+      scriptPath: join(runtimeHome, '.orcavip', 'orcavip-hooks', 'codex-hook.sh'),
       commandScriptPath: currentScriptPath,
       trustConfigPath: currentSourcePath,
       wslDistro: 'Ubuntu',

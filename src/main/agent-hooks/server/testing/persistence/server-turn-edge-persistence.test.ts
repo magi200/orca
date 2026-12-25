@@ -17,7 +17,7 @@ vi.mock('../../../../telemetry/cohort-classifier', () => ({
 describe('saved agent status between batched saves', () => {
   let userDataPath: string
   let server: AgentHookServer
-  const lastStatusPath = (): string => join(userDataPath, 'agent-hooks', 'last-status.json')
+  const lastStatusPath = (): string => join(userDataPath, 'orcavip-hooks', 'last-status.json')
   const saved = (pane: string): { state?: string; prompt?: string } =>
     JSON.parse(readSavedStatus(lastStatusPath())).entries[pane]?.payload ?? {}
   const report = (pane: string, state: 'working' | 'done', prompt: string): void => {

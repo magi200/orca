@@ -119,7 +119,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
     await git(repo, ['add', '.'])
     await git(repo, ['commit', '-m', 'init'])
 
-    const ref = 'refs/orca/checkpoints/s1/t1'
+    const ref = 'refs/orcavip/checkpoints/s1/t1'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     await writeFile(path.join(repo, 'other.txt'), 'v2-live\n', 'utf8')
@@ -155,7 +155,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
     await git(repo, ['add', '.'])
     await git(repo, ['commit', '-m', 'init'])
 
-    const ref = 'refs/orca/checkpoints/s1/nested'
+    const ref = 'refs/orcavip/checkpoints/s1/nested'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     // Case 1: colliding directory itself is a git repo
@@ -239,7 +239,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
       await git(repo, ['add', '.'])
       await git(repo, ['commit', '-m', 'init'])
 
-      const ref = 'refs/orca/checkpoints/wsl/t1'
+      const ref = 'refs/orcavip/checkpoints/wsl/t1'
       await captureGitCheckpoint({ cwd: repo }, ref)
 
       // Create an untracked file literally named `src\secret.env` alongside tracked `src/secret.env`
@@ -287,12 +287,12 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
     await writeFile(path.join(repo, 'sub', 'override.bin'), 'ov-v2\n', 'utf8')
     await writeFile(path.join(repo, 'code.ts'), 'export const v = 2\n', 'utf8')
 
-    const ref1 = 'refs/orca/checkpoints/lfs/t1'
+    const ref1 = 'refs/orcavip/checkpoints/lfs/t1'
     await captureGitCheckpoint({ cwd: repo }, ref1)
 
     // Turn 2: unchanged non-LFS files, new LFS payload -> copyGitCheckpointRefIfUnchanged should succeed without calling clean filter
     await writeFile(path.join(repo, 'asset.bin'), 'lfs-v3-another-payload\n', 'utf8')
-    const ref2 = 'refs/orca/checkpoints/lfs/t2'
+    const ref2 = 'refs/orcavip/checkpoints/lfs/t2'
     expect(await copyGitCheckpointRefIfUnchanged({ cwd: repo }, ref1, ref2)).toBe(true)
 
     // Turn 3: dirty non-LFS edit + another LFS payload
@@ -302,7 +302,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
     await writeFile(path.join(repo, 'mixed-dir', 'after.txt'), 'remove-on-rewind\n', 'utf8')
     await mkdir(path.join(repo, 'lfs-only-dir'), { recursive: true })
     await writeFile(path.join(repo, 'lfs-only-dir', 'only.bin'), 'keep-only-bin\n', 'utf8')
-    const ref3 = 'refs/orca/checkpoints/lfs/t3'
+    const ref3 = 'refs/orcavip/checkpoints/lfs/t3'
     await captureGitCheckpoint({ cwd: repo }, ref3)
 
     // Zero new LFS objects written & zero mock filter invocations during captures!
@@ -375,7 +375,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
     // Turn 1: agent writes `* filter=lfs` and edits a.ts; then Turn 2 baseline C2 is captured
     await writeFile(path.join(repo, '.gitattributes'), '* filter=lfs\n', 'utf8')
     await writeFile(path.join(repo, 'a.ts'), 'v2-turn1\n', 'utf8')
-    const ref2 = 'refs/orca/checkpoints/attr-star/t2'
+    const ref2 = 'refs/orcavip/checkpoints/attr-star/t2'
     await captureGitCheckpoint({ cwd: repo }, ref2)
     expect(await listFilesRecursive(lfsObjectsDir)).toEqual([])
     expect(await readFile(filterLogPath, 'utf8')).toBe('')
@@ -401,7 +401,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
     await git(repo, ['commit', '-m', 'init'])
     await writeFile(filterLogPath, '', 'utf8')
 
-    const ref = 'refs/orca/checkpoints/sta23280/t1'
+    const ref = 'refs/orcavip/checkpoints/sta23280/t1'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     // Live workspace adds *.bin LFS rule, hides hidden.bin behind tracked .gitignore, adds untracked subdir .gitattributes, and creates payloads
@@ -479,7 +479,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
       await git(repo, ['add', '.'])
       await git(repo, ['commit', '-m', 'init'])
 
-      const ref = 'refs/orca/checkpoints/sta23280/case-variant'
+      const ref = 'refs/orcavip/checkpoints/sta23280/case-variant'
       await captureGitCheckpoint({ cwd: repo }, ref)
 
       await writeFile(path.join(repo, '.gitattributes'), '* filter=lfs\n', 'utf8')
@@ -510,7 +510,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
     await git(repo, ['commit', '-m', 'init'])
     await writeFile(filterLogPath, '', 'utf8')
 
-    const ref = 'refs/orca/checkpoints/sta23280/live-index'
+    const ref = 'refs/orcavip/checkpoints/sta23280/live-index'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     // Stage newer root, nested, deep, and macro LFS rules in live index, then delete on-disk .gitattributes (unstaged deletion)
@@ -595,7 +595,7 @@ describe('git-checkpoint safety invariants (STA-23197, STA-23199, STA-23200)', (
     await writeFile(path.join(noAttrRepo, 'code.ts'), 'v1\n', 'utf8')
     await git(noAttrRepo, ['add', '.'])
     await git(noAttrRepo, ['commit', '-m', 'init'])
-    const noAttrRef = 'refs/orca/checkpoints/sta23280/no-ckpt-attr'
+    const noAttrRef = 'refs/orcavip/checkpoints/sta23280/no-ckpt-attr'
     await captureGitCheckpoint({ cwd: noAttrRepo }, noAttrRef)
 
     await writeFile(path.join(noAttrRepo, '.gitattributes'), '*.bin filter=lfs\n', 'utf8')
