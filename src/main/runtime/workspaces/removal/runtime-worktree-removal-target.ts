@@ -167,7 +167,7 @@ export async function resolveRuntimeWorktreeRemovalTarget(
   return guard ? { ...target, checkoutGuard: guard } : target
 }
 
-/** The checkout is official Orca's, whichever command, phone or cleanup asks for its removal. */
+/** The checkout is official OrcaVIP's, whichever command, phone or cleanup asks for its removal. */
 export function assertRemovalTargetNotOfficialOrca(
   store: RuntimeStore,
   target: RuntimeWorktreeRemovalTarget,

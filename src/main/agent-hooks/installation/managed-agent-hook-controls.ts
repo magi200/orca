@@ -57,7 +57,7 @@ type InstallOptions = {
 
 type ApplyOptions = InstallOptions & {
   cleanupOnly?: boolean
-  /** Off means skip, never remove: another Orca's panes run on these same user-global entries. */
+  /** Off means skip, never remove: another OrcaVIP's panes run on these same user-global entries. */
   keepSharedEntries?: boolean | (() => Promise<boolean>)
 }
 

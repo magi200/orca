@@ -11,7 +11,7 @@ import { LarkStateStore } from './lark-state-store'
 
 const APP = 'cli_a1b2c3d4e5f60001'
 const GATEWAY_REFUSES = /(?<!`)`[^`\n]*sleep \d+[^`\n]*`(?!`)/
-const LINE = 'Lark refused this answer. Read it in Orca.'
+const LINE = 'Lark refused this answer. Read it in OrcaVIP.'
 
 type Post = { path: string; body: string; status: number }
 
@@ -130,7 +130,7 @@ describe('an answer whose words Lark refuses', () => {
 
   it.each<[LarkRegion, string]>([
     ['lark', LINE],
-    ['feishu', 'Feishu refused this answer. Read it in Orca.']
+    ['feishu', 'Feishu refused this answer. Read it in OrcaVIP.']
   ])('posts one line when %s refuses it twice', async (region, line) => {
     owe('Wait with `sleep 70`')
     const { posts, drain } = run({ region, refuses: ({ body }) => body.includes('sleep 70') })
