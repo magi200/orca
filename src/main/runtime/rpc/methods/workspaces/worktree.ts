@@ -14,6 +14,7 @@ import { notShared, defineMethod } from '../../core'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import { buildManagedWorktreeCreateArgs, worktreeCreateRepoSelector } from './worktree-create-args'
 import { resolvePairedCallerHostId } from '../pairing/paired-caller-host-id'
+import { isPersonRpcCaller } from '../../callers/rpc-caller-identity'
 import { resolveRpcWorkspaceCreatorProvenance } from '../../callers/workspace-creator-context'
 import {
   WorktreeCreate,
@@ -219,8 +220,13 @@ export const WORKTREE_METHODS = [
     name: 'worktree.rm',
     ...notShared('workspace'),
     params: WorktreeRemoveRequest,
-    handler: async ({ worktree, ...request }, context) => {
+    handler: async ({ worktree, ...sent }, context) => {
       const { runtime } = context
+      const byPerson = isPersonRpcCaller(context) && context.orchestrationCaller === undefined
+      const request = {
+        ...sent,
+        confirmedOtherApp: byPerson && sent.confirmedOtherApp === true ? true : undefined
+      }
       const selector = removalSelector(worktree, runtime)
       const params = { ...request, worktree: selector }
       assertCanAnswerCallerFirst(params)

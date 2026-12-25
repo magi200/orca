@@ -73,7 +73,14 @@ export async function executeWorktreeRemoval(
   assertLocalWorktreeRemovalServed(repo, repoId, removalHostId)
   const localWorktreeGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
   const checkout = { id: args.worktreeId, path: worktreePath, hostId: removalHostId }
-  const removedMeta = await readRemovableRecord(store, repo, checkout, localWorktreeGitOptions)
+  const removedMeta = await readRemovableRecord(store, repo, checkout, {
+    wslDistro: localWorktreeGitOptions.wslDistro,
+    confirmedOtherApp: args.confirmedOtherApp
+  }).catch((error: unknown) => {
+    // The refusal may have found out that the workspace is not this app's; the list shows that next.
+    notifyWorktreesChanged(mainWindow, repoId)
+    throw error
+  })
   const hasLocalWorktreeGitOptions = Object.keys(localWorktreeGitOptions).length > 0
   // Resolve hooks and shared link paths before listing worktrees so no async I/O runs between listing and preflight.
   const { hooks, linkedPaths, archiveOnlyInCheckout } = await readWorktreeRemovalConfig(
