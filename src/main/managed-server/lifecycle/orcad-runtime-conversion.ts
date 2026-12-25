@@ -10,7 +10,7 @@ import {
   redactRuntimeEnvironment,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
+import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 import { environmentMatchesManagedOrcadCutover } from './orcad-managed-migration-status'
 import { requireManagedOrcadInfrastructure } from './orcad-managed-runtime-context'
 import { ensureOrcadManagedTunnel } from './orcad-managed-tunnel'
@@ -197,7 +197,7 @@ async function fenceOrResume(
     (environment) => getOrcadSshDeployment(environment)?.sshTargetId === target.id
   )
   if (converted) {
-    return refuse('live', 'orcad_migration_already_managed', 'OrcaVIP already runs on this SSH host.')
+    return refuse('live', 'orcad_migration_already_managed', 'Orca already runs on this SSH host.')
   }
   // Source fencing rechecks leases after acquisition.
   const terminalProof = await source.assessTerminals()

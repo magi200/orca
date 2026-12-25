@@ -4,6 +4,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { BotToolInput } from '../../../src/shared/bot-tools'
 import { mcpMoveRemovesFrom, type McpFileAgent } from '../../../src/shared/mcp-servers/mcp-servers'
+import { errorMessage } from '../../../src/shared/errors/error-message'
 import type { Translate } from '../i18n/mobile-i18n'
 import { triggerError } from '../platform/haptics/haptics'
 import { getUiIntlLocale } from '../i18n/ui-intl-locale'
@@ -38,7 +39,6 @@ export type McpConfirm = {
   onConfirm: () => void
 }
 
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 const WRITE = { failWhenDisconnected: true } as const
 
 export function useMcpServerActions(args: {
@@ -65,7 +65,7 @@ export function useMcpServerActions(args: {
         return await work(client)
       } catch (error) {
         triggerError()
-        showToast(messageOf(error))
+        showToast(errorMessage(error))
         return null
       }
     },
@@ -116,7 +116,7 @@ export function useMcpServerActions(args: {
           ).server
         }
       } catch (error) {
-        showToast(messageOf(error))
+        showToast(errorMessage(error))
       } finally {
         agentsLocked.current = false
         setAgentsBusy(false)
@@ -129,7 +129,7 @@ export function useMcpServerActions(args: {
     [applyAgentFiles, applyServer, client, sayApplies, showToast]
   )
 
-  /** Turns agents on or off; a file-based agent OrcaVIP hasn't been let into asks first. */
+  /** Turns agents on or off; a file-based agent Orca hasn't been let into asks first. */
   const setAgents = useCallback(
     (server: PhoneMcpServer, agents: readonly string[], enabled: boolean) => {
       if (agentsLocked.current || !client) {
@@ -152,12 +152,12 @@ export function useMcpServerActions(args: {
         message: one
           ? t(
               'mcpServers.agentFileMessage',
-              'OrcaVIP will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
+              'Orca will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
               { agent: names[0], file: MCP_AGENT_FILES[asking[0]] }
             )
           : t(
               'mcpServers.agentFilesMessage',
-              'OrcaVIP will keep your MCP servers in their settings files. Your own entries stay as they are.'
+              'Orca will keep your MCP servers in their settings files. Your own entries stay as they are.'
             ),
         confirmLabel: t('mcpServers.allow', 'Allow'),
         onConfirm: () => void runAgentUpdates(server, agents, enabled, asking)
@@ -274,10 +274,10 @@ export function useMcpServerActions(args: {
   const move = useCallback(
     (entry: PhoneDiscoveredMcpServer) =>
       setConfirm({
-        title: t('mcpServers.moveTitle', 'Move {{name}} to OrcaVIP?', { name: entry.name }),
+        title: t('mcpServers.moveTitle', 'Move {{name}} to Orca?', { name: entry.name }),
         message: t(
           'mcpServers.moveMessage',
-          'OrcaVIP uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, OrcaVIP backs up that file.',
+          'Orca uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Orca backs up that file.',
           {
             agents: formatList(t, mcpMoveRemovesFrom(entry).map(mcpAgentName), getUiIntlLocale(), {
               type: 'conjunction'

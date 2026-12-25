@@ -1,5 +1,5 @@
 /**
- * `orca plugin check` for custom editors, without a running OrcaVIP: every file an editor entry
+ * `orca plugin check` for custom editors, without a running Orca: every file an editor entry
  * loads (its local `<script src>`, inline module scripts, and their relative imports) is
  * transpiled and resolved exactly as the frame loader does. Shipped in orca-test-hooks.mjs.
  */
@@ -30,6 +30,7 @@ import {
 } from './plugin-editor-html-scripts'
 import { isPluginSourceModulePath } from '../../../shared/plugins/frames/plugin-frame-source-modules'
 import { normalizePluginManifestEntryPath } from '../../../shared/plugins/installation/plugin-path-safety'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export type PluginEditorCheckIssueCode =
   | 'editor_syntax'
@@ -153,12 +154,12 @@ export async function checkPluginEditorEntry(
     try {
       return await readContainedPluginArtifactText(root, path, cap)
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
+      const message = errorMessage(error)
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
         issue('editor_missing_file', `${path} does not exist in the plugin`, at)
       } else if (message.includes('artifact limit')) {
         const mib = cap / 1024 / 1024
-        issue('editor_too_large', `${path} is over the ${mib} MiB OrcaVIP loads for this file`, at)
+        issue('editor_too_large', `${path} is over the ${mib} MiB Orca loads for this file`, at)
       } else {
         issue('editor_import', `${path} ${message}`, at)
       }
@@ -280,7 +281,7 @@ export async function checkPluginEditorEntry(
       try {
         JSON.parse(text)
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
+        const message = errorMessage(error)
         issue('editor_syntax', message, `${path}:1:1`)
       }
     } else {

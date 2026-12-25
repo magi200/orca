@@ -26,7 +26,7 @@ export function AccountNoComputer(props: { email: string; onScanCode: () => void
       <ScrollView contentContainerStyle={styles.content}>
         <Laptop size={26} color={colors.textSecondary} strokeWidth={1.75} />
         <Text style={[text.largeTitle, styles.title]} accessibilityRole="header">
-          {t('account.noComputer.title', 'Open OrcaVIP on\nyour computer')}
+          {t('account.noComputer.title', 'Open Orca on\nyour computer')}
         </Text>
         <Text style={[text.message, styles.message]}>
           {before}

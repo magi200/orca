@@ -1,6 +1,7 @@
 import { link, readlink, rmdir, symlink, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
+import { errorMessage } from '../../../shared/errors/error-message'
 import {
   ensureAppImageExtractedRoot,
   isAppImageExtractedLauncherPath,
@@ -40,7 +41,7 @@ export class CliCommandInstallation extends CliCommandInspection {
     const inspected = await this.inspectStableSymlink(commandPath, launcherPath)
     if (inspected.status.state === 'conflict') {
       throw new Error(
-        `Refusing to replace non-OrcaVIP command at ${commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-Orca command at ${commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
     if (inspected.status.state === 'installed') {
@@ -52,7 +53,7 @@ export class CliCommandInstallation extends CliCommandInspection {
       await this.runPrivilegedSymlinkTransaction('install', commandPath, launcherPath, inspected)
       const installed = await this.inspectStableSymlink(commandPath, launcherPath)
       if (installed.status.state !== 'installed') {
-        throw new Error(`Could not register the OrcaVIP command at ${commandPath}.`)
+        throw new Error(`Could not register the Orca command at ${commandPath}.`)
       }
       return
     }
@@ -60,7 +61,7 @@ export class CliCommandInstallation extends CliCommandInspection {
     if (!(await capturedExpectedEntry(quarantine, inspected))) {
       await this.restoreQuarantinedCommand(quarantine, commandPath)
       throw new Error(
-        `Refusing to replace non-OrcaVIP command at ${commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-Orca command at ${commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
 
@@ -76,14 +77,14 @@ export class CliCommandInstallation extends CliCommandInspection {
   protected async removeSymlink(commandPath: string): Promise<void> {
     const launcherPath = await this.resolveLauncherPath()
     if (!launcherPath) {
-      throw new Error('The OrcaVIP CLI launcher is no longer available.')
+      throw new Error('The Orca CLI launcher is no longer available.')
     }
     const inspected = await this.inspectStableSymlink(commandPath, launcherPath)
     if (inspected.status.state === 'not_installed') {
       return
     }
     if (inspected.status.state === 'conflict') {
-      throw new Error(`Refusing to remove non-OrcaVIP command at ${commandPath}.`)
+      throw new Error(`Refusing to remove non-Orca command at ${commandPath}.`)
     }
 
     const quarantine = await this.quarantineUnlessPrivileged(commandPath)
@@ -93,7 +94,7 @@ export class CliCommandInstallation extends CliCommandInspection {
     }
     if (!(await capturedExpectedEntry(quarantine, inspected))) {
       await this.restoreQuarantinedCommand(quarantine, commandPath)
-      throw new Error(`Refusing to remove non-OrcaVIP command at ${commandPath}.`)
+      throw new Error(`Refusing to remove non-Orca command at ${commandPath}.`)
     }
     await this.discardQuarantinedCommand(quarantine)
   }
@@ -119,7 +120,7 @@ export class CliCommandInstallation extends CliCommandInspection {
       // Why: the new command is already registered; leave legacy cleanup for a later attempt.
       console.warn(
         `[cli] Could not remove the legacy command at ${commandPath}:`,
-        error instanceof Error ? error.message : String(error)
+        errorMessage(error)
       )
     }
   }
@@ -173,7 +174,7 @@ export class CliCommandInstallation extends CliCommandInspection {
     const extractedRoot = await ensureAppImageExtractedRoot(extractionOptions)
     if (!extractedRoot) {
       throw new Error(
-        `Could not extract the OrcaVIP AppImage at ${this.appImagePath}. Check that it is executable and that ${this.appImageCacheRootPath} has free space.`
+        `Could not extract the Orca AppImage at ${this.appImagePath}. Check that it is executable and that ${this.appImageCacheRootPath} has free space.`
       )
     }
     return extractedRoot

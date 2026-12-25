@@ -13,7 +13,7 @@ import {
   type OrcaSessionAddress
 } from '../../../../../../shared/agent-session/identity/orca-session-address'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
-import { botNotFound, isBotRequestPurpose } from '../../../../../bots/bot-request-policy'
+import { botNotFound, isBotRequestPurpose } from '../../../../../bots/requests/bot-request-policy'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { Bot } from '../../../../../../shared/bot-types'
@@ -45,7 +45,7 @@ export async function routeBotMail(
   context: Parameters<typeof sendToBot>[0],
   input: Omit<Parameters<typeof sendToBot>[1], 'newChat' | 'chatPicked'> & {
     params: { chat?: string; item?: string; files?: string[] }
-    /** From a paired OrcaVIP: files it uploaded to this OrcaVIP's store for the item's chat. */
+    /** From a paired Orca: files it uploaded to this Orca's store for the item's chat. */
     attachments?: readonly string[]
   }
 ): Promise<{ to: string; body?: string } | { receipt: unknown }> {

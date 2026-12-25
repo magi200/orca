@@ -9,6 +9,7 @@ import {
   renderLegacyTerminalWindowsCmdTombstone,
   renderLegacyTerminalWindowsPowerShellTombstone
 } from './legacy-terminal-windows-tombstone'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 const LEGACY_TERMINAL_ATTRIBUTION_ENABLE_ENV_KEY = 'ORCA_ENABLE_GIT_ATTRIBUTION'
 const LEGACY_TERMINAL_ATTRIBUTION_BYPASS_ENV_KEY = 'ORCA_ATTRIBUTION_BYPASS'
@@ -55,7 +56,7 @@ export function neutralizeLegacyTerminalShimDir(userDataPath: string): void {
     // Running .cmd files may remain locked briefly on Windows.
     console.warn(
       `[legacy-terminal-shim] neutralization attempt ${neutralizationRetryAttempt + 1} failed:`,
-      error instanceof Error ? error.message : String(error)
+      errorMessage(error)
     )
     scheduleNeutralizationRetry(userDataPath)
   }
@@ -149,7 +150,7 @@ function pathEntrySpellings(dir: string, windows: boolean): string[] {
 // Keep .. lexical: collapsing through a symlink can erase a real PATH entry, and remote/WSL paths cannot be resolved locally.
 // Missed legacy spellings remain safe because tombstones exclude their directory by inode.
 export function isLegacyTerminalShimPathEntry(entry: string): boolean {
-  // Remote Windows env can reach any host; recognize both slash styles in OrcaVIP's fixed layout.
+  // Remote Windows env can reach any host; recognize both slash styles in Orca's fixed layout.
   const normalized = stripTrailingSeparators(entry.replaceAll('\\', '/'), true).toLowerCase()
   return (
     normalized.endsWith(`/${LEGACY_SHIM_ROOT_DIR}/posix`) ||

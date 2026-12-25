@@ -1,4 +1,4 @@
-// The agents other people shared with this OrcaVIP account, one entry per share: this device's keys for it,
+// The agents other people shared with this Orca account, one entry per share: this device's keys for it,
 // the host's offer and the relay resume credential. Kept apart from the paired-server registry, which
 // older builds read and would dial as a paired server. It holds each share's keys, so a save keeps
 // every field and entry this build can't read, as written.
@@ -13,7 +13,7 @@ import { writeSecureFileAsync } from '../../../shared/secure-storage/secure-file
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import nacl from 'tweetnacl'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { isMissingFileError } from '../../runtime/rpc/server/pairing/device-registry-corruption'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 
 export const SHARED_BOT_HOSTS_FILENAME = 'shared-bot-hosts.json'
 
@@ -213,7 +213,7 @@ export class SharedBotHostStore {
       file = parseFile(await readFile(this.path, 'utf8'))
     } catch (error) {
       // No file is no shares.
-      if (isMissingFileError(error)) {
+      if (isFileMissing(error)) {
         this.entries = []
         this.unreadable = false
         this.readWhole = true
@@ -306,7 +306,7 @@ export class SharedBotHostStore {
     this.kept = anyRemoved ? { ...this.kept, shares: unread } : this.kept
     const puts = (changes.put ?? []).filter((entry) => !this.hasUnread(entry.shareId))
     if (puts.length !== (changes.put?.length ?? 0)) {
-      console.warn('[shared-agents] not keeping a second entry for a share this OrcaVIP cannot read')
+      console.warn('[shared-agents] not keeping a second entry for a share this Orca cannot read')
     }
     puts.forEach((entry) => {
       this.removed.delete(entry.environmentId)
@@ -361,7 +361,7 @@ export class SharedBotHostStore {
   private write(entries: SharedBotHostEntry[]): void {
     // Memory follows only what the file keeps: an unsaved entry would pair with keys nothing keeps.
     if (this.unreadable) {
-      console.warn('[shared-agents] not saving shared agents over a file this OrcaVIP cannot read')
+      console.warn('[shared-agents] not saving shared agents over a file this Orca cannot read')
       return
     }
     this.entries = entries

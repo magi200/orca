@@ -101,13 +101,13 @@ describeOnPosix('a no-boot reconnect waiting for readiness when the distro stops
           }
         },
         {
-          remoteInstallDir: '/home/u/.orcavip-remote/orcad-0.1.0+aa01',
+          remoteInstallDir: '/home/u/.orca-remote/orcad-0.1.0+aa01',
           nodePath: '/usr/bin/node',
           fullVersion: '0.1.0+aa01',
-          userDataDir: '/home/u/.orcavip',
+          userDataDir: '/home/u/.orca',
           bindHost: '127.0.0.1',
           port: 7777,
-          activationRoot: '/home/u/.orcavip-remote/.orcad-activation-transaction'
+          activationRoot: '/home/u/.orca-remote/.orcad-activation-transaction'
         }
       )
       throw new Error('readiness answered')
@@ -128,7 +128,7 @@ describeOnPosix('a no-boot reconnect waiting for readiness when the distro stops
     stopped = true
     const spawnsAtStop = spawns()
     await expect(reconnect).rejects.toBeInstanceOf(WslDistroNotRunningError)
-    // E9: the refused reconnect starts no wsl.exe after the stop.
+    // The refused reconnect starts no wsl.exe after the stop.
     expect(spawns()).toBe(spawnsAtStop)
     await expect(user).rejects.toThrow('user deploy ran')
     expect(deploys).toEqual(['no-boot', 'user'])

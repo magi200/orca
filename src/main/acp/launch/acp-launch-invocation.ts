@@ -17,7 +17,7 @@ import type { McpServer } from '../generated/acp-protocol.generated'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { resolveCliCommand } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import type { AgentCliVersionReader } from '../../agent-launch/preflight/agent-cli-version-probe'
-import type { SavedProviderTurnReads } from '../../native-chat/agent-session-journal/journal-provider-turn-saved'
+import type { SavedProviderTurnReads } from '../../native-chat/agent-session-journal/chat-reads/journal-provider-turn-saved'
 import type { AcpLaunchVisualsDeps } from './acp-structured-launch-skill-roots'
 import type { AcpVisualsLaunchFields } from './acp-visuals-instructions'
 import type * as contract from './acp-launch-contract'
@@ -53,15 +53,15 @@ export type AcpStructuredLaunch = StructuredAgentCommand &
     toolFree?: { cwd: string }
     /** The bot's own tools and `spec.ownMcpServers`, opened with each session; absent: none. */
     mcpServers?: McpServer[]
-    /** Names of OrcaVIP-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
+    /** Names of Orca-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
     orcaMcpServerNames?: readonly string[]
     /** Whether this launch runs in a bot home (tracks Antigravity MCP scope even when empty). */
     botScopedMcp?: true
-    /** True only when the non-bot host MCP config file and `.orcavip` directory are absent (`ENOENT`). */
+    /** True only when the non-bot host MCP config file and `.orca` directory are absent (`ENOENT`). */
     hostMcpConfigAbsent?: true
     /** Carries grants that end with this app (a bot's tool-relay token), so it can't outlive it. */
     appBoundGrants?: true
-    /** `mcpServerSetKey` of the servers OrcaVIP delivered, not the agent's own (its config's). */
+    /** `mcpServerSetKey` of the servers Orca delivered, not the agent's own (its config's). */
     toolsKey?: string
     /** The saved model the launch line carries. */
     launchModel?: string

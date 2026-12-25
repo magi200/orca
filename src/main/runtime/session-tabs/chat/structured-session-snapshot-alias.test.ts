@@ -160,7 +160,7 @@ describe('structured session snapshot worktree alias unification', () => {
     expect(byNfc.tabs.map((tab) => tab.type)).toEqual(['terminal', 'agent-session'])
     expect(byNfd.tabs.map((tab) => tab.type)).toEqual(['terminal', 'agent-session'])
 
-    const reopened = await runtime.reopenMobileSessionTabForClient(
+    const reopened = await runtime.clientTabNavigation.reopenChat(
       NFD_WORKTREE,
       SESSION_ID,
       'phone-1'
@@ -529,7 +529,7 @@ describe('structured session snapshot worktree alias unification', () => {
           customLabel: 'Old Alias'
         } as never
       ]
-      // Before user rename, the retained desktop alias still outranks OrcaVIP's auto-generated name.
+      // Before user rename, the retained desktop alias still outranks Orca's auto-generated name.
       expect(structuredConversationTabNamer(NFC_WORKTREE, savedTabs)(SESSION_ID)).toBe('Old Alias')
       // After a phone/host user rename, the host name wins even while the legacy alias remains on disk.
       record = {

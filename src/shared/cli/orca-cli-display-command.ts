@@ -1,7 +1,7 @@
 import { isCommandToolName } from '../native-chat/tools/native-chat-tool-activity'
 import { escapeRegex } from '../text/regex-escaping'
 
-/** How bot prompts launch this session's OrcaVIP CLI on POSIX shells; a login shell's PATH can name another install. */
+/** How bot prompts launch this session's Orca CLI on POSIX shells; a login shell's PATH can name another install. */
 export const ORCA_CLI_SHELL_LAUNCHER = '"${ORCA_CLI_COMMAND:-orca}"'
 
 /** The launcher's absolute path as one plain word, as a local Codex bot is given it. */
@@ -17,17 +17,17 @@ export function isOrcaCliPath(word: string): boolean {
 // `timeout N` before the command. Quoted strings and escaped characters are consumed whole (quotes to the
 // end when unclosed), so a launcher inside a quoted argument or after `\;` is never at a run position.
 const RUN_PREFIX = String.raw`(?:^|[;&|(\n])(?:[ \t]*(?:(?:if|then|elif|else|do|while|until|!|\{)(?=[ \t])|[A-Za-z_]\w*=(?:[^\s;&|()'"\\]|\\.|'[^']*'|"(?:\\[\s\S]|[^"\\])*")*(?=[ \t])|timeout[ \t]+[^\s;&|()'"]+(?=[ \t])))*[ \t]*`
+// The launcher is the whole program word: `"${ORCA_CLI_COMMAND:-orca}"-helper` runs another program.
+const PROGRAM_WORD_END = String.raw`(?=[\s;&|()<>]|\\\r?\n|$)`
 function atRunPosition(launcher: string): RegExp {
   return new RegExp(
-    String.raw`(${RUN_PREFIX})(?:${launcher})|'[^']*(?:'|$)|"(?:\\[\s\S]|[^"\\])*(?:"|$)|\\[\s\S]`,
+    String.raw`(${RUN_PREFIX})(?:${launcher})${PROGRAM_WORD_END}|'[^']*(?:'|$)|"(?:\\[\s\S]|[^"\\])*(?:"|$)|\\[\s\S]`,
     'g'
   )
 }
 const SHELL_LAUNCHER = escapeRegex(ORCA_CLI_SHELL_LAUNCHER)
 const SHELL_LAUNCHER_AT_RUN_POSITION = atRunPosition(SHELL_LAUNCHER)
-const LAUNCHER_AT_RUN_POSITION = atRunPosition(
-  String.raw`${SHELL_LAUNCHER}|${ORCA_CLI_PATH}(?=[\s;&|)]|$)`
-)
+const LAUNCHER_AT_RUN_POSITION = atRunPosition(`${SHELL_LAUNCHER}|${ORCA_CLI_PATH}`)
 
 function plainLauncher(match: string, runPrefix: string | undefined): string {
   return runPrefix === undefined ? match : `${runPrefix}orca`

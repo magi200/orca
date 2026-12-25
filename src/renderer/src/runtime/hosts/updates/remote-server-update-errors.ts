@@ -1,12 +1,13 @@
 import { translate } from '@/i18n/i18n'
 import { updaterMessageText } from '@/app-shell/updates/updater-message-copy'
 import { RemoteServerUpdaterStatusError } from '../../../../../shared/remote-runtime/host-updates/remote-server-updater-polling'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 export function remoteServerUpdateErrorMessage(error: unknown): string {
   if (error instanceof RemoteServerUpdaterStatusError) {
     return updaterMessageText(error.status)
   }
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   switch (message) {
     case 'remote_update_manual_required':
       return translate(
@@ -36,7 +37,7 @@ export function remoteServerUpdateErrorMessage(error: unknown): string {
     case 'remote_update_requested_version_unavailable':
       return translate(
         'auto.runtime.remoteServerUpdateErrors.requestedVersionUnavailable',
-        'The server updater did not offer the requested OrcaVIP version.'
+        'The server updater did not offer the requested Orca version.'
       )
     case 'remote_update_status_unavailable':
       return translate(

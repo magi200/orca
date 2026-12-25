@@ -1,7 +1,7 @@
 // The `@` list one level under a bot: each picker state in the mock, from the real menu components.
 import { useMemo, useRef } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import { BotAvatarTile } from '../../../bots/BotAvatar'
+import { BotAvatarTile } from '../../../bots/avatars/BotAvatar'
 import { BotChatStatusSlot } from '../../../bots/BotChatOriginIcon'
 import { nativeChatAppearanceStyle } from '../../appearance/native-chat-appearance-style'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
@@ -23,7 +23,7 @@ const BOTS = [
     name: 'Perf bot',
     id: 'perf',
     icon: avatar('🐙'),
-    detail: 'Owns OrcaVIP performance audits and fixes'
+    detail: 'Owns Orca performance audits and fixes'
   },
   {
     name: 'Release bot',

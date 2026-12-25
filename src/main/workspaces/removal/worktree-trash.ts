@@ -4,10 +4,7 @@ import { readdir, readdirWithFileTypes, rmdir } from '../../filesystem/asar-tran
 import { join } from 'node:path'
 import { removeHostTree, toHostRemovalPath } from '../../filesystem/host-tree-removal'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
-import {
-  computeWorkspaceRoot,
-  getWorktreePathSettings
-} from '../../ipc/worktrees/paths/worktree-logic'
+import { computeWorkspaceRoot, getWorktreePathSettings } from '../paths/worktree-logic'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
@@ -257,7 +254,7 @@ async function collectLegacyTrashRoots(
   return { candidates: [...candidates.values()], pinnedIdentities }
 }
 
-/** Workspace roots and verified real nested repo containers of local git repos — every place OrcaVIP sweeps for legacy worktree trash. */
+/** Workspace roots and verified real nested repo containers of local git repos — every place Orca sweeps for legacy worktree trash. */
 export async function collectWorktreeTrashSweepRoots(
   repos: readonly Repo[],
   settings: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces'>,

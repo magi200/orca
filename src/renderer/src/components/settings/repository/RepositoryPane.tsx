@@ -61,7 +61,7 @@ type RepositoryPaneProps = {
   ) => void | Promise<boolean>
   removeProject: () => void
   project?: Project | null
-  /** Every checkout the remove action takes out of OrcaVIP. */
+  /** Every checkout the remove action takes out of Orca. */
   removalSetups?: readonly ProjectHostSetup[]
   isLocalWindowsProject?: boolean
   wslAvailable?: boolean

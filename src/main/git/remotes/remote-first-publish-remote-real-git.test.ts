@@ -26,7 +26,7 @@ describe('first publish without a configured push remote (real Git)', () => {
       execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
     const repoPath = join(root, 'repo')
     execFileSync('git', ['init', '-q', '-b', 'master', repoPath], { env })
-    git(repoPath, 'config', 'user.name', 'OrcaVIP Test')
+    git(repoPath, 'config', 'user.name', 'Orca Test')
     git(repoPath, 'config', 'user.email', 'orca@example.test')
     git(repoPath, 'config', 'commit.gpgSign', 'false')
     git(repoPath, 'commit', '-q', '--allow-empty', '-m', 'init')
@@ -39,9 +39,10 @@ describe('first publish without a configured push remote (real Git)', () => {
     const worktreePath = join(root, 'feature')
     git(repoPath, 'worktree', 'add', '-q', '--no-track', '-b', 'feature', worktreePath, 'master')
     git(worktreePath, 'commit', '-q', '--allow-empty', '-m', 'feature')
+    const config = (key: string, value: string) => git(worktreePath, 'config', key, value)
     const remoteBranches = (name: string): string =>
       git(join(root, `${name}.git`), 'branch', '--list', 'feature')
-    return { worktreePath, remoteBranches }
+    return { worktreePath, config, remoteBranches }
   }
 
   it('publishes to the sole remote when it is not named origin', async () => {
@@ -49,4 +50,16 @@ describe('first publish without a configured push remote (real Git)', () => {
     await gitPush(worktreePath, true, undefined, { forceWithLease: true })
     expect(remoteBranches('gitee')).toContain('feature')
   })
+
+  it.each(['branch.feature.pushRemote', 'remote.pushDefault'])(
+    'refuses to publish to the sole remote when %s is the local repository',
+    async (key) => {
+      const { worktreePath, config, remoteBranches } = createUntrackedWorktree(['gitee'])
+      config(key, '.')
+      await expect(gitPush(worktreePath, true)).rejects.toThrow(
+        /^fatal: Push destination is configured to the local repository/
+      )
+      expect(remoteBranches('gitee')).toBe('')
+    }
+  )
 })

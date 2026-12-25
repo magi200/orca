@@ -82,7 +82,7 @@ describe('orca telegram CLI registration', () => {
     ).rejects.toMatchObject({
       code: 'incompatible_runtime',
       message:
-        'The running OrcaVIP app is too old for `orca telegram read --download`; update OrcaVIP and try again.'
+        'The running Orca app is too old for `orca telegram read --download`; update Orca and try again.'
     })
   })
 })

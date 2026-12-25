@@ -101,7 +101,7 @@ function credentialFailure(readResult: CursorAuthReadResult): ProviderRateLimits
       usageMetadata: { failureKind: readResult.failureKind ?? 'missing-credentials' }
     })
   }
-  // OrcaVIP reads tokens only; report expiry (or cached 401 rejection) and let cursor-agent or Cursor IDE refresh.
+  // Orca reads tokens only; report expiry (or cached 401 rejection) and let cursor-agent or Cursor IDE refresh.
   if (
     isCursorSessionTokenExpired(readResult.session.token) ||
     isCursorTokenRejected(readResult.session.token.raw)
@@ -188,6 +188,7 @@ export async function fetchCursorRateLimits(
   options: {
     signal?: AbortSignal
     authReadResult?: CursorAuthReadResult
+    onSessionFallback?: (session: CursorAuthSession) => void
     networkProxySettings?: NetworkProxySettings
     retryLinuxKeyringError?: boolean
   } = {}
@@ -305,5 +306,9 @@ export async function fetchCursorRateLimits(
         failureKind: 'network'
       }
     })
+  } finally {
+    if (sessionRef.current !== readResult.session) {
+      options.onSessionFallback?.(sessionRef.current)
+    }
   }
 }

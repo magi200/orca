@@ -44,7 +44,7 @@ export const BROWSER_UNAVAILABLE_ERROR_CODE = 'browser_unavailable' as const
 // Render actionable per-cause messages host-side so older clients can display reasons they cannot decode.
 const BROWSER_UNAVAILABLE_MESSAGES: Record<RuntimeBrowserUnavailableReason, string> = {
   unconfigured:
-    'Browser automation has no backend on this host. Install the OrcaVIP desktop app, or set ORCA_BROWSER_EXECUTABLE to a Chromium executable.',
+    'Browser automation has no backend on this host. Install the Orca desktop app, or set ORCA_BROWSER_EXECUTABLE to a Chromium executable.',
   driver_missing:
     'ORCA_BROWSER_EXECUTABLE is set, but the bundled agent-browser driver is missing or not executable on this host, so Chromium cannot be driven.',
   executable_not_found: 'ORCA_BROWSER_EXECUTABLE points at a path that does not exist.',
@@ -96,7 +96,7 @@ export type RuntimeStatus = {
   hostPlatform?: NodeJS.Platform
   /** Optional display name reported by the answering runtime. */
   machineName?: string
-  /** Set by headless OrcaVIP servers, fixed at startup; absent on desktops and older hosts. */
+  /** Set by headless Orca servers, fixed at startup; absent on desktops and older hosts. */
   headlessServer?: true
   /** Orchestration peer fingerprint of this runtime's persistent E2EE key, when available. */
   peerFingerprint?: string
@@ -142,7 +142,7 @@ export type CliStatusResult = {
   graph: {
     state: RuntimeGraphStatus | 'not_running' | 'starting'
   }
-  /** This process's OrcaVIP session ID when it runs as an OrcaVIP session; see `CliStatusCaller`. */
+  /** This process's Orca session ID when it runs as an Orca session; see `CliStatusCaller`. */
   caller?: CliStatusCaller
 }
 
@@ -168,7 +168,7 @@ export type RuntimeSyncedLeaf = {
   parked?: boolean
 }
 
-/** Layout-owner builds: a pane the window shows of a workspace main owns. */
+/** A pane the window shows of a workspace main owns. */
 export type RuntimeMountedLeaf = {
   tabId: string
   leafId: string
@@ -192,7 +192,7 @@ export type RuntimeSyncWindowGraph = {
   terminalGroupGridSizes?: Record<string, { cols: number; rows: number }>
   /** The grid a workspace with a single tab group gets, for one the window is not showing. */
   singleGroupWorkspaceGridSize?: { cols: number; rows: number }
-  /** Layout-owner builds: each changed main-owned workspace's view, whole; absent ones keep the last. */
+  /** Each changed main-owned workspace's view, whole; absent ones keep the last. */
   viewByWorkspace?: Record<string, WindowWorkspaceView>
   /** The sender publication this window last applied; main answers "unchanged" while it holds. */
   agentSenderBase?: AgentSenderRevision

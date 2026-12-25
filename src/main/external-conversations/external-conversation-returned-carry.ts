@@ -17,7 +17,7 @@ import {
   readAgentSessionFailureFact,
   type AgentSessionFailureKind
 } from '../../shared/agent-session/failures/agent-session-failure'
-import type { JournalReturnedCard } from '../native-chat/agent-session-journal/journal-domain-queue-reads'
+import type { JournalReturnedCard } from '../native-chat/agent-session-journal/queued-messages/journal-domain-queue-reads'
 import type { ConversationChat } from './external-conversation-chat'
 
 // What a later send can get past: the agent itself couldn't take the message. A refusal of the
@@ -45,7 +45,7 @@ export type CarriedMessages = {
   directedSlack?: AgentJournalConnectorDelivery['directedSlack']
   /** For the leave mark: each card's asker, only when its own batch could leave the thread. */
   askers: (ConnectorMessageAsker | undefined)[]
-  /** Everyone who asked a carried message, nested carries included; null for one OrcaVIP can't name. */
+  /** Everyone who asked a carried message, nested carries included; null for one Orca can't name. */
   askedBy: (ConnectorMessageAsker | null)[]
 }
 
@@ -87,7 +87,7 @@ export function carriedMessages(
   ownImages = 0
 ): CarriedMessages {
   // Oldest first: a failed start's card goes ahead of the queue, so queue order is newest first. A
-  // card whose send time is gone came from an earlier OrcaVIP, so it is the older.
+  // card whose send time is gone came from an earlier Orca, so it is the older.
   const sentAt = (each: JournalReturnedCard) => each.submittedAt ?? Number.NEGATIVE_INFINITY
   const eligible = returned
     .filter((each) => carriesReturnedCard(link, each))

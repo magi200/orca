@@ -57,6 +57,7 @@ export class RemoteRuntimeCompatGate {
     method: string
     params: unknown
     timeoutMs: number
+    responseTimeoutMs?: number
     signal?: AbortSignal
     envelope?: RuntimeOrchestrationEnvelope
     requestSelection?: RuntimeRequestSelection
@@ -126,7 +127,8 @@ export class RemoteRuntimeCompatGate {
         args.params,
         args.timeoutMs,
         args.envelope,
-        args.signal
+        args.signal,
+        args.responseTimeoutMs
       )
     }
     return args.transport.sendWebSocketRequestWithStatusPreflight<TResult>(
@@ -143,7 +145,8 @@ export class RemoteRuntimeCompatGate {
       },
       args.envelope,
       args.requestSelection,
-      args.signal
+      args.signal,
+      args.responseTimeoutMs
     )
   }
 
@@ -195,7 +198,7 @@ export class RemoteRuntimeCompatGate {
         return relayedProbeRefusal(status, name)
       }
       // The relay judges a link by the request that opens it: a status read is a probe it lets
-      // wake a host OrcaVIP stopped idle only rarely, while a person's call always may. This command
+      // wake a host Orca stopped idle only rarely, while a person's call always may. This command
       // is a person's, so a cheap read wakes the host, and its status is read again.
       await this.sendVetted(args, connection, route, name, { method: RELAYED_WSL_WAKE_READ_METHOD })
       status = await read()
@@ -277,7 +280,9 @@ export class RemoteRuntimeCompatGate {
         ...(call.method === 'status.get' ? {} : { personAsked: true as const })
       },
       call.selection,
-      args.signal
+      args.signal,
+      // Status and wake reads reuse these args; only the call itself may wait longer.
+      call.method === args.method ? args.responseTimeoutMs : undefined
     )
     return relayedRefusalForCli(response, { name, runtimeId: machineRuntimeId })
   }
@@ -295,7 +300,7 @@ export class RemoteRuntimeCompatGate {
   }
 }
 
-/** Its machine can't reach the WSL host now: stopped, or stopped idle by its OrcaVIP. */
+/** Its machine can't reach the WSL host now: stopped, or stopped idle by its Orca. */
 function isHostUnreachable(response: RuntimeRpcResponse<unknown>): boolean {
   return response.ok === false && response.error.code === 'remote_runtime_unavailable'
 }
@@ -308,7 +313,7 @@ function relayedProbeRefusal<TResult>(
   if (response.ok) {
     return response
   }
-  const message = `${machineName} can’t reach this WSL host right now: it is idle or stopped. A command that names it wakes an idle host; start a stopped one in OrcaVIP on ${machineName}.`
+  const message = `${machineName} can’t reach this WSL host right now: it is idle or stopped. A command that names it wakes an idle host; start a stopped one in Orca on ${machineName}.`
   return { ...response, error: { ...response.error, message } }
 }
 

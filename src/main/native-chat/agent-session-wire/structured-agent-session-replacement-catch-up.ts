@@ -8,7 +8,7 @@ import {
   type AgentJournalPlainStatusItem
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { refusedBeforeWrite } from '../../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
-import type { AgentSessionJournal } from '../agent-session-journal/journal-store'
+import type { AgentSessionJournal } from '../agent-session-journal/store/journal-store'
 import type { JournalContinuationContext } from '../agent-session-journal/journal-reads'
 import { writeContinuationContext } from './recovery/structured-agent-session-continuation-context'
 import { formatAgentTypeLabel } from '../../../shared/agent-status/presentation/agent-type-label'
@@ -65,7 +65,7 @@ const MAX_CATCH_UP_BYTES = 16 * 1024 * 1024
 const MAX_CATCH_UP_FAILURES = 3
 const MAX_TRACKED_FAILED_LINKS = 1_024
 const CATCH_UP_SKIPPED_WARNING_TEXT =
-  'Earlier messages could not be included right now. Restart OrcaVIP to retry loading them.'
+  'Earlier messages could not be included right now. Restart Orca to retry loading them.'
 
 export function createReplacementCatchUpFailureTracker(): BoundedMap<string, number> {
   return new BoundedMap<string, number>({ maxEntries: MAX_TRACKED_FAILED_LINKS })

@@ -26,7 +26,7 @@ export function armUpdateInstallExitWatchdog(timeoutMs = updateInstallExitTimeou
   if (exitTimer) {
     return
   }
-  // The install is committed, so CLI callers in surviving terminals should wait, not reopen OrcaVIP.
+  // The install is committed, so CLI callers in surviving terminals should wait, not reopen Orca.
   const userDataPath = restartMarkerUserDataPath()
   if (userDataPath) {
     void writeRuntimeRestartMarker(userDataPath, 'update')

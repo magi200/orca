@@ -2,7 +2,7 @@ import {
   useBundledSkillInstallAction,
   type BundledSkillInstallActionState
 } from '@/hooks/skills/installation/use-bundled-skill-install-action'
-import { bundledSkillSetupActionLabel } from '../../../skills/setup/bundled-skill-setup-copy'
+import { bundledSkillSetupActionLabel } from '@/lib/skills/presentation/bundled-skill-setup-copy'
 import { useOnboardingSkillRuntime } from '@/hooks/skills/runtime/use-onboarding-skill-runtime'
 import { FeatureSetupInlineTerminal } from '../../../onboarding/FeatureSetupInlineTerminal'
 import { copyWslCapabilitySkillCommand } from './copy-wsl-capability-skill-command'
@@ -313,7 +313,7 @@ function AgentCapabilitySetupControls(props: {
                 (buttonAction?.kind === 'replace'
                   ? t(
                       'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
-                      'Replace with OrcaVIP’s'
+                      'Replace with Orca’s'
                     )
                   : buttonAction?.kind === 'run' && buttonAction.changes
                     ? bundledSkillSetupActionLabel(buttonAction.changes, t)

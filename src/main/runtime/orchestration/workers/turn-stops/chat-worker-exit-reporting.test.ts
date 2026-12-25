@@ -134,7 +134,7 @@ async function startWorker({
       await timer.run()
     }
   }
-  /** OrcaVIP quits: its timers go with it. */
+  /** Orca quits: its timers go with it. */
   const quit = () => {
     timers.length = 0
   }
@@ -683,7 +683,7 @@ it('keeps one hourly probe for a reminder whose saves gave up, and delivers it o
   expect(worker.pendingTimers()).toBe(0)
 })
 
-it('holds a deadline that passed while OrcaVIP was down until its continue sweep had its chance', async () => {
+it('holds a deadline that passed while Orca was down until its continue sweep had its chance', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)
@@ -691,7 +691,7 @@ it('holds a deadline that passed while OrcaVIP was down until its continue sweep
   const back = NOW + 60_000 + USAGE_LIMIT_STALL_MARGIN_MS + 60 * 60_000
   await worker.advanceTo(back)
   worker.restart()
-  // OrcaVIP still has this continue due: the reminder waits for the sweep, then a bounded while more.
+  // Orca still has this continue due: the reminder waits for the sweep, then a bounded while more.
   for (let at = back; at < back + USAGE_LIMIT_STALL_STARTUP_DEFER_MS; at += 30_000) {
     await worker.advanceTo(at)
   }
@@ -723,7 +723,7 @@ it('fails the Dispatch and tells the coordinator once when a person closes a run
   await worker.current.host.close(SESSION, 'user-close')
 
   expect(await worker.readReports()).toMatchObject([
-    { dispatchId: worker.dispatch.id, handle: HANDLE, stopReason: 'lost' }
+    { dispatchId: worker.dispatch.id, handle: HANDLE, stopReason: 'lost', closedBy: 'user' }
   ])
   expect(worker.database.getDispatchContextById(worker.dispatch.id)?.status).toBe('failed')
   expect(worker.database.getWorkerDispatch(worker.dispatch.id)?.state).toBe('failed')
@@ -741,11 +741,11 @@ async function leaveStopUnproven(
 
 it.each([
   [
-    'an OrcaVIP eviction',
+    'an Orca eviction',
     (worker: Awaited<ReturnType<typeof startWorker>>) => worker.current.host.close(SESSION, 'evict')
   ],
   [
-    'an OrcaVIP eviction that joins a workspace sleep stop',
+    'an Orca eviction that joins a workspace sleep stop',
     async (worker: Awaited<ReturnType<typeof startWorker>>) => {
       // Sleep's stop is left unproven, so the eviction joins its 'user-close' on the live provider.
       await leaveStopUnproven(worker, () =>
@@ -771,7 +771,7 @@ it.each([
     }
   ],
   [
-    'quitting OrcaVIP',
+    'quitting Orca',
     (worker: Awaited<ReturnType<typeof startWorker>>) =>
       worker.current.host.flushAllStreamedEvents({ trigger: 'quit' })
   ]

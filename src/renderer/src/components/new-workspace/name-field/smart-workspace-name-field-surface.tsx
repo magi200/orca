@@ -85,7 +85,7 @@ function SmartWorkspaceSourcePopover({
           <div role="alert" className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
             {t(
               'auto.components.error.boundaries.RecoverableRenderErrorBoundary.ab855c11f4',
-              'This part of OrcaVIP hit an error.'
+              'This part of Orca hit an error.'
             )}
             <Button
               ref={resultsRetryRef}
@@ -163,7 +163,7 @@ export function renderSmartWorkspaceNameField(
   const sourcesOpen = !disabled && open && mode !== 'text' && selectedSource === null
 
   return (
-    <div className="min-w-0 space-y-1.5">
+    <div ref={controller.fieldRef} className="min-w-0 space-y-1.5">
       {controller.textOnly ? null : (
         <SmartWorkspaceSourceTabs
           model={controller}
