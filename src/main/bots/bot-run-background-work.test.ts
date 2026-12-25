@@ -179,7 +179,7 @@ function createRunHarness(provider: 'claude' | 'codex' | 'acp' = 'claude') {
       frame(bgToolUse(`a-${id}-1`, `toolu_${id}`, 'Bash', { command: id, run_in_background: true }))
       frame(taskStarted(`bash_${id}`, `toolu_${id}`, 'local_bash'))
     },
-    /** OrcaVIP restarts while the agent keeps running: only the journal survives. */
+    /** Orca restarts while the agent keeps running: only the journal survives. */
     restartOrca: async (openTaskIds: string[]) => {
       await statusFeed.drainChildWork(sessionId)
       statusFeed.forget(sessionId)
@@ -322,7 +322,7 @@ describe('automation runs with late Claude background work', () => {
     expect(await endedPromise).toMatchObject({ outcome: 'failure' })
   })
 
-  it('holds for its own command when OrcaVIP restarts before the journal has the start', async () => {
+  it('holds for its own command when Orca restarts before the journal has the start', async () => {
     const h = createRunHarness()
     await h.restartOrca(['bash_own'])
 

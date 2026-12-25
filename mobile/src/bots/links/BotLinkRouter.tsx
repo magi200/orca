@@ -86,7 +86,7 @@ export function BotLinkRouter() {
         return
       }
       Alert.alert(
-        t('bots.link.updateOrca', 'Update OrcaVIP'),
+        t('bots.link.updateOrca', 'Update Orca'),
         botLinkUpdateNeededLine(t, names, getUiIntlLocale())
       )
     },

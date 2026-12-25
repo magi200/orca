@@ -66,7 +66,7 @@ function watchAttachment(guest: WebContents, isClientConnected: () => boolean): 
 function hasEmulatedConditions(): boolean {
   return (
     [...attachments.values()].some((use) => use.emulatesConditions) ||
-    // isDevToolsOpened() misses DevTools docked in OrcaVIP's own view.
+    // isDevToolsOpened() misses DevTools docked in Orca's own view.
     webContents
       .getAllWebContents()
       .some((other) => other.isDevToolsOpened() || other.devToolsWebContents)

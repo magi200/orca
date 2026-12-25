@@ -100,21 +100,21 @@ function keyed(error: RuntimeClientError, requestId: string, unsent = false): ne
 
 function sentTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the OrcaVIP runtime to respond.'),
+    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Orca runtime to respond.'),
     requestId
   )
 }
 
 function sentUnavailable({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_unavailable', 'OrcaVIP closed the connection before responding.'),
+    new RuntimeClientError('runtime_unavailable', 'Orca closed the connection before responding.'),
     requestId
   )
 }
 
 function unsentPreflightTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the OrcaVIP runtime to respond.'),
+    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Orca runtime to respond.'),
     requestId,
     true
   )

@@ -222,7 +222,7 @@ export function filterAutomationListRows(
   )
 }
 
-/** External jobs have no OrcaVIP agent or bot, so an agent or bot filter excludes them. */
+/** External jobs have no Orca agent or bot, so an agent or bot filter excludes them. */
 export function filterExternalAutomationListEntries(
   entries: readonly ExternalAutomationListEntry[],
   filter: AutomationListFilter,

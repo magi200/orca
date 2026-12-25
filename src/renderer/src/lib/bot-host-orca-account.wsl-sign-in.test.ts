@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 describe('validateBotHostApprovalUrl', () => {
-  it('accepts production OrcaVIP Cloud approval pages by default and when configured', () => {
+  it('accepts production Orca Cloud approval pages by default and when configured', () => {
     expect(validateBotHostApprovalUrl('https://login.onorca.dev/device?code=ABCD-1234')).toEqual({
       ok: true
     })
@@ -32,7 +32,7 @@ describe('validateBotHostApprovalUrl', () => {
     })
   })
 
-  it('accepts a configured staging OrcaVIP Cloud sign-in origin and rejects mismatched origins', async () => {
+  it('accepts a configured staging Orca Cloud sign-in origin and rejects mismatched origins', async () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('api', { shell: { openUrl } })
     useAppStore.setState({
@@ -78,7 +78,7 @@ describe('validateBotHostApprovalUrl', () => {
     expect(openUrl).toHaveBeenCalledWith(stagingUrl)
   })
 
-  it('refuses non-OrcaVIP or spoofed URLs under both default and configured origins', () => {
+  it('refuses non-Orca or spoofed URLs under both default and configured origins', () => {
     for (const configuredOrigin of [undefined, 'https://auth-staging.onorca.dev']) {
       for (const hostileUrl of [
         'http://login.onorca.dev/device?code=ABCD-1234',

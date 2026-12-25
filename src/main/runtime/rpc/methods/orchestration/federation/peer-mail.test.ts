@@ -39,7 +39,7 @@ const CHAT_ON_B = 'orca_session_id:22222222-2222-4222-8222-222222222222'
 
 type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
 
-describe('agent mail between paired OrcaVIP servers', () => {
+describe('agent mail between paired Orca servers', () => {
   let dir: string
   let a: Side
   let b: Side
@@ -65,7 +65,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
       vi.stubEnv(`ORCA_RUNTIME_SOURCE_${name}`, '')
     }
     const userDataPath = join(dir, side === a ? 'cli-a' : 'cli-b')
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', userDataPath)
+    vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
     if (!cliServers.has(side)) {
       mkdirSync(userDataPath, { recursive: true })
       const server = new OrcaRuntimeRpcServer({
@@ -350,7 +350,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
     ).toHaveLength(1)
   })
 
-  it('refuses mail to a worker another OrcaVIP coordinates', async () => {
+  it('refuses mail to a worker another Orca coordinates', async () => {
     vi.spyOn(b.db, 'findActiveRemoteAttachmentForPane').mockImplementation((paneKey) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
       paneKey === B_PANE ? ({ dispatch_id: 'ctx_remote', state: 'ready' } as never) : undefined

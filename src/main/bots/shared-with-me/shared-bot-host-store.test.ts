@@ -10,7 +10,7 @@ import {
 import { applySharedBotMine, sharedBotRequests } from './shared-bot-mine-apply'
 import type { MineShare } from './shared-bot-pairing'
 
-describe('the shared agents file a newer OrcaVIP wrote', () => {
+describe('the shared agents file a newer Orca wrote', () => {
   const dirs: string[] = []
   afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })))
 

@@ -26,7 +26,7 @@ export type RestartWorkerStopReporterHost = {
   notifyOffersChanged(): void
 }
 
-/** Tells coordinators which of their workers stopped while OrcaVIP was down. */
+/** Tells coordinators which of their workers stopped while Orca was down. */
 export class RestartWorkerStopReporter {
   private firstReport: Promise<void> | null = null
   private readonly dismissalWatched = new WeakSet<object>()
@@ -34,7 +34,7 @@ export class RestartWorkerStopReporter {
   constructor(private readonly host: RestartWorkerStopReporterHost) {}
 
   /** Once per start, after restored terminal authority: tell coordinators about workers that
-   *  stopped while OrcaVIP was down, or that this start did not continue. */
+   *  stopped while Orca was down, or that this start did not continue. */
   reportOnce(): Promise<void> {
     // Restored terminals are placed: workers held for a restart resume reopen now.
     this.host.getRestartResume().settleStartup()

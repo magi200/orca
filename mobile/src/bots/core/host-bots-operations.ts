@@ -119,9 +119,9 @@ export const botsListRead = bindDeferredRpcOperation(
           needsYou: z.unknown().optional(),
           // When to refresh the counts, including when a snoozed item comes back.
           needsYouStaleInMs: z.number().optional().catch(undefined),
-          // The host's OrcaVIP Cloud link; absent from an older host, and a newer value reads as absent.
+          // The host's Orca Cloud link; absent from an older host, and a newer value reads as absent.
           connectorStatus: z.enum(CONNECTOR_CLOUD_STATUSES).optional().catch(undefined),
-          // Whether its OrcaVIP Cloud answers an event in its own thread; older hosts don't say.
+          // Whether its Orca Cloud answers an event in its own thread; older hosts don't say.
           threadReplies: z.boolean().optional().catch(undefined)
         })
         // Off, the host's own sidebar lists its bot homes as ordinary folders, so the phone does too.

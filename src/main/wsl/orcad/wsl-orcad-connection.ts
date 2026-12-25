@@ -279,7 +279,7 @@ export class WslOrcadConnectionManager {
           distro,
           remotePort: launch.port,
           localPort: preferredLocalPort,
-          label: `OrcaVIP server in WSL: ${label}`
+          label: `Orca server in WSL: ${label}`
         },
         this.dependencies.listen
       )

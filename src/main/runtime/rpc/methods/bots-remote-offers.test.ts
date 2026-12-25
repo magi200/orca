@@ -316,7 +316,7 @@ describe('paired bot offer acceptance', () => {
     const reservation = await reserve()
     const submit = { reservation, create }
     await expect(source.call('bots.offer.create', submit)).rejects.toThrow(
-      'different OrcaVIP installation'
+      'different Orca installation'
     )
     await expect(
       destination.call('bots.offer.create', { reservation, create: { ...create, name: 'Edited' } })

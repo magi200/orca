@@ -90,7 +90,7 @@ describe('a worker waiting on its own background task', () => {
     vi.useRealTimers()
   })
 
-  // One OrcaVIP process: a restart is a new one over the same database.
+  // One Orca process: a restart is a new one over the same database.
   function startOrca(incarnation = 'incarnation_1'): WorkerBackgroundWaits {
     return new WorkerBackgroundWaits({
       getDb: () => db,
@@ -211,7 +211,7 @@ describe('a worker waiting on its own background task', () => {
 
     beforeEach(() => {
       if (!isOrcaSessionId(SESSION)) {
-        throw new Error('test session id must be an OrcaVIP session id')
+        throw new Error('test session id must be an Orca session id')
       }
       chatDispatch = db.createDispatchContext({
         taskId: db.createTask({ spec: 'watch CI', runId }).id,

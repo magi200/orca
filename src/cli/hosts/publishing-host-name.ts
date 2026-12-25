@@ -31,11 +31,11 @@ export async function readPublishingServerName(
 export async function publishingHostSignInError(ctx: HandlerContext): Promise<RuntimeClientError> {
   const server = await readPublishingServerName(ctx)
   if (server == null) {
-    return new RuntimeClientError('authentication_required', 'Sign in to OrcaVIP and try again.')
+    return new RuntimeClientError('authentication_required', 'Sign in to Orca and try again.')
   }
-  return new RuntimeClientError('authentication_required', `${server} isn't signed in to OrcaVIP.`, {
+  return new RuntimeClientError('authentication_required', `${server} isn't signed in to Orca.`, {
     nextSteps: [
-      `In OrcaVIP Settings > OrcaVIP Account, select ${server} and sign in, or run \`orca auth login\` on ${server}.`
+      `In Orca Settings > Orca Account, select ${server} and sign in, or run \`orca auth login\` on ${server}.`
     ]
   })
 }

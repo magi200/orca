@@ -70,7 +70,7 @@ function agentExecutableIndex(
 }
 
 /** Cuts full-access flags from the agent's arguments; every other byte keeps its own quoting. Text
- *  OrcaVIP can't tokenize is left alone, as is anything after `--` and another option's value. */
+ *  Orca can't tokenize is left alone, as is anything after `--` and another option's value. */
 export function withoutFullAccessArgs(
   agent: TuiAgent,
   text: string,
@@ -83,7 +83,7 @@ export function withoutFullAccessArgs(
 }
 
 /** The same for a whole command. A wrapper's own `--` (`mise exec -- claude`) ends nothing, and
- *  behind a wrapper OrcaVIP can't see through, no `--` is trusted to end the agent's options. */
+ *  behind a wrapper Orca can't see through, no `--` is trusted to end the agent's options. */
 export function withoutFullAccessCommand(
   agent: TuiAgent,
   command: string,
@@ -157,7 +157,7 @@ function cutText(
   return from === 0 ? text : (kept + text.slice(from)).trim()
 }
 
-/** For a launch OrcaVIP runs from separate words: the agent's arguments, or, given `program`, the ones
+/** For a launch Orca runs from separate words: the agent's arguments, or, given `program`, the ones
  *  after the program its Command setting names. */
 export function withoutBlockedFullAccessWords(
   agent: TuiAgent,
@@ -223,7 +223,7 @@ function withCodexResumePermission(command: string, shell: AgentStartupShell): s
     ? ['-s', 'read-only']
     : agentPermissionArgs('codex', 'ask').split(' ')
   const quoted = added.map((arg) => quoteStartupArg(arg, shell)).join(' ')
-  // Behind a wrapper OrcaVIP can't see through (`npx @openai/codex`), only the subcommand is a safe mark.
+  // Behind a wrapper Orca can't see through (`npx @openai/codex`), only the subcommand is a safe mark.
   const at = executable === -1 ? parsed.spans[subcommand]!.start : parsed.spans[executable]!.end + 1
   return `${command.slice(0, at)}${quoted} ${command.slice(at)}`
 }
@@ -249,7 +249,7 @@ export function withoutFullAccessEnv<T extends Readonly<Record<string, string>>>
     : env
 }
 
-/** The variables a terminal must not inherit from OrcaVIP's own environment under the rule. One set to
+/** The variables a terminal must not inherit from Orca's own environment under the rule. One set to
  *  something else there is the user's own choice and stays. */
 export function blockedInheritedFullAccessEnv(
   agent: TuiAgent,
@@ -270,7 +270,7 @@ type FullAccessCarriers = {
 }
 
 /** The launch as the team allows it. Everything a terminal launch can carry full access in passes
- *  here: OrcaVIP's own flags, the user's Arguments and command, and a recorded launch being resumed. */
+ *  here: Orca's own flags, the user's Arguments and command, and a recorded launch being resumed. */
 export function withoutBlockedFullAccess<T extends FullAccessCarriers>(
   launch: T,
   context: { agent: TuiAgent; platform: NodeJS.Platform; shell: AgentStartupShell }

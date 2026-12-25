@@ -33,7 +33,7 @@ import {
   type HostChatNamingUpdate
 } from '../../../../shared/settings/host-chat-naming-settings'
 
-/** Which OrcaVIP cloud services this host registered; hosts that predate them register none. */
+/** Which Orca cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {
   artifacts(): boolean
   skills(): boolean

@@ -455,7 +455,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     botOpenId: 'ou_bot_scout',
     botName: 'Scout'
   }
-  it('Lark: migrates bot-chat DM, isolates two DM people, delivers DM & group worker reports across restart, and never posts OrcaVIP-typed turns', async () => {
+  it('Lark: migrates bot-chat DM, isolates two DM people, delivers DM & group worker reports across restart, and never posts Orca-typed turns', async () => {
     const bot = scoutBot([
       { id: 'ou_member_daniel', name: 'Daniel Cho', source: 'lark', workspaceId: LARK_APP_ID }
     ])
@@ -546,10 +546,10 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     })
     expect(countSent('oc_dm_maya', 'Teammate initial reply')).toBe(0)
 
-    // 2) Worker report after DM turn ended reaches the DM once; OrcaVIP-typed turn does NOT post.
+    // 2) Worker report after DM turn ended reaches the DM once; Orca-typed turn does NOT post.
     h.runWorkerReportTurn(ownerSession, 'Worker finished DM check')
     await vi.waitFor(() => expect(countSent('oc_dm_maya', 'Worker finished DM check')).toBe(1))
-    h.runOrcaTypedTurn(ownerSession, 'local note in OrcaVIP', 'Private OrcaVIP answer')
+    h.runOrcaTypedTurn(ownerSession, 'local note in Orca', 'Private Orca answer')
     await server.pushEvent(LARK_APP_ID, 'im.message.receive_v1', {
       sender: { sender_id: { open_id: 'ou_owner_maya' }, sender_type: 'user' },
       message: {
@@ -572,7 +572,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     await vi.waitFor(() => expect(countSent('om_grp_root', 'Group worker started')).toBe(1))
     h.runWorkerReportTurn(groupSession, 'Group worker report done')
     await vi.waitFor(() => expect(countSent('om_grp_root', 'Group worker report done')).toBe(1))
-    expect(server.ops.some((op) => op.content?.includes('Private OrcaVIP answer'))).toBe(false)
+    expect(server.ops.some((op) => op.content?.includes('Private Orca answer'))).toBe(false)
 
     // 3) Restart between report turn end and delivery: send fails -> stop -> reopen state & journal -> delivers once.
     const sendSpy = vi

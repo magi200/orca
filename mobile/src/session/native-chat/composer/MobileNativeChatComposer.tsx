@@ -211,7 +211,7 @@ export function MobileNativeChatComposer({
     if (
       !canSend ||
       delivery.inFlight() ||
-      // Before goal mode too, so an OrcaVIP command never becomes an objective.
+      // Before goal mode too, so an Orca command never becomes an objective.
       orca.consume(value) ||
       goal.consumeBareGoal(value, () => onChangeText(''))
     ) {

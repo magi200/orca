@@ -173,7 +173,7 @@ describe('live profile state store deferred integrity verification', () => {
     expect(error.cause.code).toBe('unreadable')
     expect(profileStateStartupFailureClass(error)).toBe('recovery-required')
     expect(formatProfileStateStartupFailure(error)).toContain(
-      'OrcaVIP cannot safely open the active profile because its SQLite state is unreadable.'
+      'Orca cannot safely open the active profile because its SQLite state is unreadable.'
     )
     expect(hasProfileStateAuthorityMarker(databaseFile)).toBe(false)
   })

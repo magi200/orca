@@ -24,7 +24,7 @@ const RESULT_HEADLINE_ORDER: readonly BundledSkillOutcomeText[] = [
   'Linked'
 ]
 
-/** Why setup can't finish: the first location OrcaVIP must leave and can't replace. */
+/** Why setup can't finish: the first location Orca must leave and can't replace. */
 export function bundledSkillSetupAttentionMessage(plan: BundledSkillPlan): string {
   const blocked = plan.skills
     .flatMap((entry) => entry.ops)
@@ -40,7 +40,7 @@ export function bundledSkillSetupAttentionMessage(plan: BundledSkillPlan): strin
     case 'unwritable':
       return translate(
         'auto.components.settings.bundledSkillSetupCopy.attentionUnwritable',
-        "Needs attention · OrcaVIP can't write to {{folder}}",
+        "Needs attention · Orca can't write to {{folder}}",
         { folder: collapseHomePath(dirname(blocked.path), plan.homeDirectory) }
       )
     case 'busy':
@@ -51,12 +51,12 @@ export function bundledSkillSetupAttentionMessage(plan: BundledSkillPlan): strin
     case 'unreadable':
       return translate(
         'auto.components.settings.bundledSkillSetupCopy.attentionUnreadable',
-        "Needs attention · OrcaVIP can't read every file in this copy"
+        "Needs attention · Orca can't read every file in this copy"
       )
     case 'edited':
       return translate(
         'auto.components.settings.bundledSkillSetupCopy.attentionDiffersFromOrca',
-        "Needs attention · This copy differs from OrcaVIP's"
+        "Needs attention · This copy differs from Orca's"
       )
     case 'other':
       return translate(
@@ -66,7 +66,7 @@ export function bundledSkillSetupAttentionMessage(plan: BundledSkillPlan): strin
     case 'shared-not-current':
       return translate(
         'auto.components.settings.bundledSkillSetupCopy.attentionSharedNotCurrent',
-        'Needs attention · The shared copy this folder uses is not OrcaVIP’s'
+        'Needs attention · The shared copy this folder uses is not Orca’s'
       )
     // Another build's copy is kept, never a blocker, so it never reaches here; listed for exhaustiveness.
     case 'other-build':

@@ -76,7 +76,7 @@ export type BotControllerDependencies = {
   /** App-owned folder for the bots' drawn Slack icons, outside their homes. */
   slackIconsRoot: () => string
   filesystem: BotHomeFilesystem
-  /** The OrcaVIP account signed in now, recorded on the links a bot gets. */
+  /** The Orca account signed in now, recorded on the links a bot gets. */
   accountUserId?: () => string | null
   /** Drops what this host keeps for a bot outside its record (its Look around), once it is deleted;
    *  the delete answers after it, so teammates' devices are ended by then. */
@@ -88,9 +88,9 @@ export class BotController {
   private tail: Promise<unknown> = Promise.resolve()
   private readonly avatarUploads: BotAvatarUploadGate<BotStore>
 
-  /** Each bot's MEMORY.md as OrcaVIP last recorded it: turn ends restore against it, Forget edits it. */
+  /** Each bot's MEMORY.md as Orca last recorded it: turn ends restore against it, Forget edits it. */
   readonly memory: BotMemoryRecord
-  /** The drawn Slack icons of colored or dressed mascots, kept in OrcaVIP's app data. */
+  /** The drawn Slack icons of colored or dressed mascots, kept in Orca's app data. */
   readonly slackIcons: BotSlackIcons
 
   /** Fires when a teammate Home's title changes (bot-share-name-changes.ts). */

@@ -35,7 +35,7 @@ export function subtractExternalWorktreeInboxPaths(
   return existing.filter((path) => !removed.has(normalizeExternalWorktreeInboxPath(path)))
 }
 
-/** Importing a checkout removed from OrcaVIP brings it back; only paths this update newly imports. */
+/** Importing a checkout removed from Orca brings it back; only paths this update newly imports. */
 export function forgottenPathsReleasedByImport(
   repo: Pick<Repo, 'forgottenWorktreePaths' | 'importedExternalWorktreePaths'>,
   updates: Pick<Repo, 'importedExternalWorktreePaths' | 'forgottenWorktreePaths'>

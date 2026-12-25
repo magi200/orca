@@ -75,12 +75,12 @@ async function signIn(): Promise<void> {
 
 const stored = () => readBotToolOAuth(key.folder, key.credentialId)
 
-describe('OrcaVIP signing in to a bot’s app', () => {
-  it('registers as OrcaVIP and signs in with PKCE, the exact resource and offline access', async () => {
+describe('Orca signing in to a bot’s app', () => {
+  it('registers as Orca and signs in with PKCE, the exact resource and offline access', async () => {
     const attempt = await beginBotToolSignIn(key, { redirectUri: REDIRECT })
 
     expect(app.hitsTo('/register')[0]!.body).toMatchObject({
-      client_name: 'OrcaVIP',
+      client_name: 'Orca',
       redirect_uris: [REDIRECT],
       grant_types: ['authorization_code', 'refresh_token'],
       scope: 'read offline_access',
