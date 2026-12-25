@@ -180,12 +180,16 @@ export async function sendTestPush(home: PairingOffer): Promise<WebPushTestResul
 }
 
 /** `paneKey` names the chat on this screen; the PC keeps alerts about it back for a short while. */
+let lastViewingSentAt = 0
+
 export async function tellViewing(home: PairingOffer, paneKey: string | null): Promise<void> {
+  // Later words can overtake earlier ones on the way, so each is stamped in order.
+  lastViewingSentAt = Math.max(Date.now(), lastViewingSentAt + 1)
   // The last word is often sent as the app leaves the screen, which would cancel a plain request.
   await sendSealed(
     WEB_LOGIN_VIEWING_PATH,
     home.publicKeyB64,
-    { deviceToken: home.deviceToken, paneKey },
+    { deviceToken: home.deviceToken, paneKey, sentAt: lastViewingSentAt },
     DoneReply,
     { keepalive: true }
   )

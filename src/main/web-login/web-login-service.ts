@@ -170,7 +170,7 @@ export class WebLoginService {
         this.options.onChanged()
       },
       testPush: (session) => notifier.test(session.id),
-      setViewing: (session, paneKey) => notifier.setViewing(session.id, paneKey),
+      setViewing: (session, paneKey, sentAt) => notifier.setViewing(session.id, paneKey, sentAt),
       signOut: (session) => this.endSessions([session])
     })
     const listener = new WebLoginListener({

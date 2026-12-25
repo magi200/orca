@@ -41,5 +41,9 @@ export const Alerts = lazyZodSchema(() =>
   })
 )
 export const Viewing = lazyZodSchema(() =>
-  z.object({ ...proof(), paneKey: z.string().min(1).max(1_000).nullable() })
+  z.object({
+    ...proof(),
+    paneKey: z.string().min(1).max(1_000).nullable(),
+    sentAt: z.number()
+  })
 )
