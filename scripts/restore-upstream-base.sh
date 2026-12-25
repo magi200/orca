@@ -8,6 +8,7 @@ grep -q "'magi200/orca'" src/shared/updater/app-release-repo.ts
 sed -i "s#'magi200/orca'#'stablyai/orca'#" src/shared/updater/app-release-repo.ts
 # Several patches in one file may pass the length limit each PR met alone; that is style, not breakage.
 perl -0pi -e 's/("max-lines":\s*\[\s*)"error"/$1"off"/g' .oxlintrc.json mobile/.oxlintrc.json
+node "$(dirname "$0")/keep-cloud-limits.mjs" .oxlintrc.json
 git add src/shared/updater/app-release-repo.ts .oxlintrc.json mobile/.oxlintrc.json
 git read-tree --prefix=.github/workflows/ 'refs/upstream-base:.github/workflows'
 git checkout-index -a -f
