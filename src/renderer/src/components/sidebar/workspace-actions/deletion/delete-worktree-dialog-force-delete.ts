@@ -23,6 +23,7 @@ export function runDialogForceDelete(args: {
   closeModal: () => void
   onDeleted: ((deleted: WorktreeRemovalTarget[]) => void) | null | undefined
   confirmedDiscards: ConfirmedUnsavedDiscards
+  confirmedOtherApp?: boolean
 }): void {
   const { worktreeId, currentWorktrees, removeWorktree, closeModal, onDeleted } = args
   // Use the confirmed row’s host so same-path checkouts on other hosts cannot be force-deleted.
@@ -36,7 +37,8 @@ export function runDialogForceDelete(args: {
   // Explicit Force Delete may waive PTY-stop proof, unlike ordinary confirmed deletion.
   const deletePromise = removeWorktree(toWorktreeRemovalTarget(forceTarget), true, {
     allowUnverifiedPtyStop: true,
-    confirmedDiscards: args.confirmedDiscards
+    confirmedDiscards: args.confirmedDiscards,
+    ...(args.confirmedOtherApp ? { confirmedOtherApp: true } : {})
   })
   leaveActiveWorktreeBeingDeleted([forceTarget])
   closeModal()
