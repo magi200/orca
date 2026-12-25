@@ -1,13 +1,18 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest'
 import {
+  deviceStoreDraftBackend,
   durableDraftRow,
   saveAllDraftRows,
+  resetDurableDraftRowsForTests,
   savedDraftRows,
   type DurableDraftRowBackend
 } from './durable-draft-rows'
 
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  resetDurableDraftRowsForTests()
+})
 
 it('persists failed draft edits and clears when storage recovers before hide', async () => {
   vi.useFakeTimers()
@@ -77,11 +82,44 @@ it('says whether everything typed is on disk before a reload', async () => {
   row.save('deferred')
   expect(await saveAllDraftRows()).toBe(true)
   expect(stored).toBe('typed just now')
-  expect(savedDraftRows()).toContain('"typed just now"')
+  expect([...savedDraftRows().values()]).toContain('"typed just now"')
 
   available = false
   typed = 'does not fit'
   row.save('deferred')
   expect(await saveAllDraftRows()).toBe(false)
-  expect(savedDraftRows()).not.toContain('"does not fit"')
+  expect([...savedDraftRows().values()]).not.toContain('"does not fit"')
+})
+
+it('keeps the reload warning when a successful write cleared an oversized document', async () => {
+  let stored: string | null = null
+  const key = 'draft:fileEdit:fixture:large'
+  const backend = deviceStoreDraftBackend(
+    {
+      available: () => true,
+      read: async () => ({ status: 'ok', values: [stored] }),
+      write: async (_, ops) => {
+        stored = ops[0]!.value
+        return { written: true }
+      }
+    },
+    key,
+    { clearOverCap: true }
+  )
+  let content = 'recoverable'
+  const row = durableDraftRow(key, {
+    backend: () => backend,
+    snapshot: () => ({ content }),
+    restore: () => {}
+  })
+  await row.load()
+  row.save('deferred')
+  expect(await saveAllDraftRows()).toBe(true)
+  expect(await backend.read()).toEqual({ ok: true, value: { content: 'recoverable' } })
+
+  content = Array.from({ length: 300_000 }, (_, i) => i.toString(36)).join(' ')
+  row.save('immediate')
+  await row.load()
+  expect(await backend.read()).toEqual({ ok: true, value: null })
+  expect(await saveAllDraftRows()).toBe(false)
 })
