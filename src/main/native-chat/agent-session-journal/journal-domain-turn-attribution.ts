@@ -108,7 +108,7 @@ export function readJournalDomainTurnAnswersConversation(
 }
 
 /** A message stamped with this conversation's delivery, or a continuation claiming its requests; a
- *  message typed in Orca carries neither. */
+ *  message typed in OrcaVIP carries neither. */
 export function itemAnswersConversation(
   item: AgentJournalRenderItem | null,
   conversation: { source: string; externalId: string }

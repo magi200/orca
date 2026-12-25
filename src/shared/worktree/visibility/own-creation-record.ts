@@ -26,13 +26,13 @@ export function hasOwnCreationRecord(record: CreationRecord | null | undefined):
   )
 }
 
-/** Official Orca can share a project with this app and keep its workspaces anywhere, so removal is only
+/** Official OrcaVIP can share a project with this app and keep its workspaces anywhere, so removal is only
  *  suggested for a workspace this app has on record as its own. */
 export function maySuggestRemoval(record: CreationRecord | null | undefined): boolean {
   return !isSeparateFromOfficialOrca() || hasOwnCreationRecord(record)
 }
 
-/** In official Orca's folder and not on record here: never this app's to delete, even when asked. */
+/** In official OrcaVIP's folder and not on record here: never this app's to delete, even when asked. */
 export function belongsToOfficialOrca(
   path: string,
   record: CreationRecord | null | undefined
@@ -50,7 +50,7 @@ export function assertNotOfficialOrcaWorkspace(
 ): void {
   if (belongsToOfficialOrca(path, record)) {
     throw new Error(
-      `Orca did not create the workspace at ${path}, so it left it in place. Delete it in the app that made it.`
+      `OrcaVIP did not create the workspace at ${path}, so it left it in place. Delete it in the app that made it.`
     )
   }
 }

@@ -41,7 +41,7 @@ async function initGitRepo(repoPath: string): Promise<void> {
   const run = (...args: string[]) => execFileSync('git', args, { cwd: repoPath })
   execFileSync('git', ['init', '-q', '-b', 'main', repoPath])
   run('config', 'user.email', 't@orca.local')
-  run('config', 'user.name', 'Orca')
+  run('config', 'user.name', 'OrcaVIP')
   await writeFile(join(repoPath, 'file.txt'), 'line-1\n', 'utf8')
   run('add', '.')
   run('commit', '-qm', 'init')

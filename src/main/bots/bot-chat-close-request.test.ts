@@ -221,7 +221,7 @@ describe('orca bot chats close', () => {
       await r.host.conversation(TASK_CHAT)
     }
     expect(await close([TASK_CHAT])).toEqual([
-      'Orca cannot tell yet whether it is working. Try again.'
+      'OrcaVIP cannot tell yet whether it is working. Try again.'
     ])
     expect(place(TASK_CHAT)).toBe('tab')
   })
@@ -260,7 +260,7 @@ describe('orca bot chats close', () => {
       return answer
     })
     expect(await close([TASK_CHAT])).toEqual([
-      'Orca cannot tell yet whether it is working. Try again.'
+      'OrcaVIP cannot tell yet whether it is working. Try again.'
     ])
     expect(place(TASK_CHAT)).toBe('tab')
   })
@@ -287,7 +287,7 @@ describe('orca bot chats close', () => {
     const capsule = r.host.collaboratorsForTests().deps.recoveryCapsule!
     const refusesToClose = async () => {
       expect(await close([TASK_CHAT])).toEqual([
-        'Orca cannot tell yet whether it is working. Try again.'
+        'OrcaVIP cannot tell yet whether it is working. Try again.'
       ])
       expect(place(TASK_CHAT)).toBe('tab')
       expect(r.host.hasSession(TASK_CHAT)).toBe(true)

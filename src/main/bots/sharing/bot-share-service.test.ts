@@ -101,13 +101,13 @@ it('classifies receive failures by category while leaving unknown, existing, and
     const mapped = classifyBotShareReviewFailure(error)
     // Phones older than a code show the message as is; newer ones find the code in it.
     expect(mapped instanceof Error ? mapped.message : '').toBe(
-      "Couldn't reach Orca Cloud. Check your connection and try again. (bot_share_unreachable)"
+      "Couldn't reach OrcaVIP Cloud. Check your connection and try again. (bot_share_unreachable)"
     )
   }
 
   const newer = classifyBotShareReviewFailure(new Error(BOT_PACKAGE_NEWER_ERROR))
   expect(newer instanceof Error ? newer.message : '').toBe(
-    'Update Orca to open this shared bot. (bot-package-newer-schema)'
+    'Update OrcaVIP to open this shared bot. (bot-package-newer-schema)'
   )
 
   for (const cause of [
@@ -223,7 +223,7 @@ async function newerSchemaArchive(): Promise<{
       versionId: 'ver_future_1',
       name: 'bot-future',
       displayName: 'Future Bot',
-      description: 'Made by a newer Orca',
+      description: 'Made by a newer OrcaVIP',
       createdAt: '2026-12-01T00:00:00Z',
       files,
       botDigest
@@ -284,7 +284,7 @@ it('logs only step and sanitized status or code on review failure without URLs, 
       packageId: 'pkg_future_1',
       versionId: 'ver_future_1',
       name: 'bot-future',
-      description: 'Made by a newer Orca',
+      description: 'Made by a newer OrcaVIP',
       packageDigest: archive.botDigest,
       archiveSha256: archive.archiveSha256,
       compressedBytes: archive.compressedBytes,

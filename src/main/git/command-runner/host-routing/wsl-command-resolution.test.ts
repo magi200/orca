@@ -154,7 +154,7 @@ describe('WSL Git pathspec and lock env forwarding', () => {
     'keeps the guest committer when Windows inherits a checkpoint name',
     () => {
       stubWin32Wsl()
-      vi.stubEnv('GIT_COMMITTER_NAME', 'Orca')
+      vi.stubEnv('GIT_COMMITTER_NAME', 'OrcaVIP')
       const cmd = resolveCommand('git', ['var', 'GIT_COMMITTER_IDENT'], undefined, 'Ubuntu', {
         env: { ...process.env }
       })

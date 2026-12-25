@@ -34,7 +34,7 @@ import { structuredAgentSessionLaunchFeasible } from '@/lib/agent-session/launch
 import { hostCapabilitiesFrom } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import { workspaceKindForWorktreeId } from '../../../../../shared/agent-launch/contracts/workspace-launch-kind'
 
-/** Find native chats by Orca session ID and terminal tabs by their provider conversation. */
+/** Find native chats by OrcaVIP session ID and terminal tabs by their provider conversation. */
 export type TabSessionHistorySubject = {
   workspaceId: string
   /** The panel's own list request for this workspace, so both share one cached list. */

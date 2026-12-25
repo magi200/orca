@@ -9,7 +9,7 @@ const CLAUDE_FORMS: readonly FullAccessForm[] = [
   ['--permission-mode', 'bypassPermissions']
 ]
 
-// Other spellings of each agent's bypass, beside the one Orca itself passes.
+// Other spellings of each agent's bypass, beside the one OrcaVIP itself passes.
 export const EXTRA_FULL_ACCESS_FORMS: Partial<Record<TuiAgent, readonly FullAccessForm[]>> = {
   claude: CLAUDE_FORMS,
   'claude-agent-teams': CLAUDE_FORMS,

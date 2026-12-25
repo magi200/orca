@@ -468,7 +468,7 @@ describe.skipIf(process.platform === 'win32')('executeWorktreeRemoval for dead w
     expect(await readFile(join(worktreePath, 'keep.txt'), 'utf8')).toBe('preserve\n')
   })
 
-  it('cleans up an already-pruned markerless folder with Orca metadata even without a failed-removal record', async () => {
+  it('cleans up an already-pruned markerless folder with OrcaVIP metadata even without a failed-removal record', async () => {
     const repoPath = join(scratchDir, 'repo')
     const worktreePath = join(scratchDir, 'unregistered-meta-dead')
     await initRepo(repoPath)
