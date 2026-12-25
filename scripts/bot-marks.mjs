@@ -20,12 +20,15 @@ const read = () => evaluate(port, `(() => {
     drawn: [...document.querySelectorAll('[data-bot-current-row]')].filter(seen).map(nameOf).sort(),
     withBar: [...document.querySelectorAll('[data-bot-current-row]')].filter(seen)
       .filter((element) => bar(element).opacity === '1' && parseFloat(bar(element).width) >= 2).map(nameOf).sort(),
+    // The list's own highlight, from before the mark: only a bot's or a group's row has it.
+    lit: [...document.querySelectorAll('[data-bot-row] [data-worktree-card-active="primary"], [data-bot-row] [data-worktree-card-selected="true"]')].filter(seen).map(nameOf).sort(),
     spoken: [...document.querySelectorAll('[data-bot-row] [aria-current="true"]')].filter(seen).map(nameOf).sort()
   }
 })()`)
 
 async function expectMarks(when, wanted, rows = 3) {
-  const same = (state) => ['drawn', 'withBar', 'spoken'].every((kind) => state[kind].join() === wanted.join())
+  const same = (state) => ['drawn', 'withBar', 'spoken'].every((kind) => state[kind].join() === wanted.join()) &&
+    state.lit.join() === wanted.filter((name) => !name.startsWith('chat of')).join()
   let state
   await until(when, async () => same(state = await read()), 20).catch(() => {})
   // It must stay so: a slower answer may still move it.
