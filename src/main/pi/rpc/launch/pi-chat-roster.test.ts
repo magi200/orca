@@ -79,7 +79,7 @@ it('keeps legacy relay keys and isolates the roster from the agent home across r
   expect(await readdir(root)).toEqual(['data'])
   const extensions = join(root, 'account', 'extensions')
   await mkdir(extensions, { recursive: true })
-  const userFile = join(extensions, 'orcavip-agent-status.ts')
+  const userFile = join(extensions, 'orca-agent-status.ts')
   await writeFile(userFile, '// user owned')
   expect((await launch(root, true, admission)).rosterExtension).toBe(current.rosterExtension)
   expect(await readFile(userFile, 'utf8')).toBe('// user owned')
@@ -110,7 +110,7 @@ it.each(['clean', 'managed first', 'roster first', 'old managed first', 'old ros
     const sources = [source]
     if (order !== 'clean') {
       expect((await launch(root, true, admission)).rosterExtension).toBeUndefined()
-      const managed = join(root, 'account', 'extensions', 'orcavip-agent-status.ts')
+      const managed = join(root, 'account', 'extensions', 'orca-agent-status.ts')
       sources.push(previous ? await previousManagedSource() : await readFile(managed, 'utf8'))
     }
     const pi = rosterHarness(...(order.endsWith('managed first') ? sources.toReversed() : sources))

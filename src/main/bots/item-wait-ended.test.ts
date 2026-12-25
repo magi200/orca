@@ -22,8 +22,8 @@ import { botItemActivity } from '../../shared/bots/bot-item-activity'
 import type { BotItemBotActor } from './bot-items-input'
 import { eventViewOf } from './bot-items-rows'
 import { BotItemsStore } from './bot-items-store'
-import { deleteAutomationRecordingCancelledWait } from './bot-wait-cancel'
-import { waitEndEffects, type WaitEndRuntime } from './bot-waits'
+import { deleteAutomationRecordingCancelledWait } from './automations/bot-wait-cancel'
+import { waitEndEffects, type WaitEndRuntime } from './automations/bot-waits'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },
@@ -672,7 +672,7 @@ describe('a linked automation ending', () => {
       launchedAt: eventAt,
       notStarted: true,
       retryableStartFailure: true,
-      error: "OrcaVIP can't reach this chat's agent"
+      error: "Orca can't reach this chat's agent"
     })
     // Record an intervening skipped_unavailable retry with the same event key; next retry must still create a fresh pending row.
     const skip = store.createAutomationRun(automation, eventAt, 'event', run.event)
@@ -729,7 +729,7 @@ describe('a linked automation ending', () => {
           status: 'dispatch_failed' as const,
           notStarted: true as const,
           retryableStartFailure: true as const,
-          error: "OrcaVIP can't reach this chat's agent"
+          error: "Orca can't reach this chat's agent"
         })
       }
     })
@@ -756,7 +756,7 @@ describe('a linked automation ending', () => {
         status: 'dispatch_failed',
         notStarted: true,
         retryableStartFailure: true,
-        error: "OrcaVIP can't reach this chat's agent"
+        error: "Orca can't reach this chat's agent"
       })
       expect(afterLate.retryableStartFailure).toBeUndefined()
       expect(afterLate.notStarted).toBeUndefined()

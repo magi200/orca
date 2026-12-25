@@ -255,7 +255,7 @@ describe('parseMinidumpCrashSignature', () => {
         'DelayLoad-LastError': '1114',
         'DelayLoad-ProcName': 'GetSystemMetrics',
         'DelayLoad-ProcOrdinal': '42',
-        'command-line': 'OrcaVIP.exe --secret-arg=1',
+        'command-line': 'Orca.exe --secret-arg=1',
         'unknown-custom-key': 'user-data'
       },
       simpleAnnotations: {

@@ -1,4 +1,4 @@
-/** Removing a WSL host (E11): a proven stop drops it, else it stays pending; a repeat Remove of an unreachable server drops it anyway (#49180). */
+/** Removing a WSL host: a proven stop drops it, else it stays pending; a repeat Remove of an unreachable server drops it anyway (#49180). */
 import { errorMessage } from '../../../shared/errors/error-message'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import {
@@ -23,7 +23,7 @@ export type WslHostRemoval = { serverStop: WslHostServerStop; removed: boolean }
 const FORGOTTEN: WslHostServerStop = {
   stopped: false,
   verdict: 'unverifiable',
-  reason: 'OrcaVIP didn’t contact the distro, so its server may still be running there.',
+  reason: 'Orca didn’t contact the distro, so its server may still be running there.',
   forgotten: true
 }
 
@@ -87,12 +87,12 @@ export async function removeWslHostServer(
   return { serverStop: { ...serverStop, kept: true }, removed: false }
 }
 
-/** A repeated Remove drops the host only when OrcaVIP couldn't reach it, never past proven live work. */
+/** A repeated Remove drops the host only when Orca couldn't reach it, never past proven live work. */
 function mayForgetOnRetry(serverStop: Extract<WslHostServerStop, { stopped: false }>): boolean {
   return serverStop.verdict !== 'live' && serverStop.reasonCode !== 'removalUnrecorded'
 }
 
-/** R39: undo of a move onto this host must not read a server kept for another OrcaVIP as stopped. */
+/** Undo of a move onto this host must not read a server kept for another Orca as stopped. */
 function noteServerKeptForPeers(
   userDataPath: string,
   environmentId: string,

@@ -43,7 +43,7 @@ export type WslDistroHolderDependencies = {
     distro: string,
     exit: { code: number | null; signal: NodeJS.Signals | null }
   ) => void
-  /** A holder's code 1 means its distro stopped: later background reads must re-read (E9). */
+  /** A holder's code 1 means its distro stopped: later background reads must re-read. */
   noteMayHaveStopped?: (distro: string) => void
   sleep?: (ms: number) => Promise<void>
   /** How long a spawned holder has to bring its distro up (a cold boot can take ~15 s). */
@@ -53,13 +53,13 @@ export type WslDistroHolderDependencies = {
 export type WslDistroHolder = {
   /**
    * User-initiated only: the one path allowed to boot a stopped distro. Background callers pass
-   * `requireRunning`, re-read right before a spawn, so a distro that stopped is never booted (E9).
+   * `requireRunning`, re-read right before a spawn, so a distro that stopped is never booted.
    */
   ensureHeld(
     distro: string,
     options?: { requireRunning?: () => Promise<boolean> }
   ): Promise<WslDistroHolderEnsureResult>
-  /** Startup: keep holders a previous OrcaVIP left running, drop records that are provably stale. */
+  /** Startup: keep holders a previous Orca left running, drop records that are provably stale. */
   adoptHolders(): Promise<WslDistroHolderAdoption[]>
   /** Explicit stop only; the distro then stops on WSL's schedule once nothing else runs in it. */
   release(distro: string): Promise<WslDistroHolderState>

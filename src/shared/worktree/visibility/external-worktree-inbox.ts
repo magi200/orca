@@ -10,12 +10,6 @@ export function normalizeExternalWorktreeInboxPath(path: string): string {
   return normalizeRuntimePathForComparison(path)
 }
 
-export function areExternalWorktreeInboxPathsEqual(leftPath: string, rightPath: string): boolean {
-  return (
-    normalizeExternalWorktreeInboxPath(leftPath) === normalizeExternalWorktreeInboxPath(rightPath)
-  )
-}
-
 export function mergeExternalWorktreeInboxPaths(
   existing: readonly string[] | undefined,
   additions: readonly string[]
@@ -41,7 +35,7 @@ export function subtractExternalWorktreeInboxPaths(
   return existing.filter((path) => !removed.has(normalizeExternalWorktreeInboxPath(path)))
 }
 
-/** Importing a checkout removed from OrcaVIP brings it back; only paths this update newly imports. */
+/** Importing a checkout removed from Orca brings it back; only paths this update newly imports. */
 export function forgottenPathsReleasedByImport(
   repo: Pick<Repo, 'forgottenWorktreePaths' | 'importedExternalWorktreePaths'>,
   updates: Pick<Repo, 'importedExternalWorktreePaths' | 'forgottenWorktreePaths'>
@@ -114,17 +108,6 @@ export function getHiddenExternalWorktrees(
   }
   return detected.worktrees.filter(
     (worktree) => !worktree.visible && isUserFacingExternalWorktree(worktree)
-  )
-}
-
-export function getVisibleExternalWorktrees(
-  detected: DetectedWorktreeListResult | undefined
-): DetectedWorktree[] {
-  if (detected?.authoritative !== true) {
-    return []
-  }
-  return detected.worktrees.filter(
-    (worktree) => worktree.visible && isUserFacingExternalWorktree(worktree)
   )
 }
 

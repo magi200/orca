@@ -32,7 +32,7 @@ describe.skipIf(process.platform === 'win32')('relocated endpoint binds (#17840)
     try {
       rmdirSync(dirname(shortDaemonSocketDir(runtimeDir, uid)))
     } catch {
-      // Another OrcaVIP instance may still use the shared parent.
+      // Another Orca instance may still use the shared parent.
     }
   })
 
@@ -85,9 +85,9 @@ describe.skipIf(process.platform === 'win32')('relocated endpoint binds (#17840)
       getAppMetrics: () => []
     })
     try {
-      await expect(createOutOfProcessLauncher(runtimeDir)(socketPath, tokenPath)).rejects.toThrow(
-        /not a private directory/
-      )
+      await expect(
+        createOutOfProcessLauncher(runtimeDir)({ socketPath, tokenPath })
+      ).rejects.toThrow(/not a private directory/)
       await expect(new DaemonClient({ socketPath, tokenPath }).ensureConnected()).rejects.toThrow(
         /not a private directory/
       )

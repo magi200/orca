@@ -27,11 +27,14 @@ describe('ConnectorPollClient', () => {
       machine.helloAnswered = helloAnswered
     })
     await settle()
-    expect(helloAnswered).toHaveBeenCalledExactlyOnceWith({
-      helloRev: expect.any(Number),
-      features: ['webhooks'],
-      webhookTombstones: ['wh_7Kx2pQ9mZbV4tL1r']
-    })
+    expect(helloAnswered).toHaveBeenCalledExactlyOnceWith(
+      {
+        helloRev: expect.any(Number),
+        features: ['webhooks'],
+        webhookTombstones: ['wh_7Kx2pQ9mZbV4tL1r']
+      },
+      expect.any(Function)
+    )
     expect(h.fake.events).toEqual([{ kind: 'snapshot', conversations: [] }])
     expect(h.fake.requestsTo(CONNECTOR_PATHS.poll)).toHaveLength(1)
     client.stop()
@@ -53,7 +56,7 @@ describe('ConnectorPollClient', () => {
     poll([
       { ...start, deliveryId: 'd1', asker },
       { ...base, deliveryId: 'd2', kind: 'send', text: 'more', asker },
-      // From a newer cloud: a role this OrcaVIP can't name.
+      // From a newer cloud: a role this Orca can't name.
       { ...base, deliveryId: 'd3', kind: 'send', text: 'again', asker: { ...asker, role: 'admin' } }
     ])
     await settle()
@@ -557,6 +560,23 @@ describe('ConnectorPollClient', () => {
     client.stop()
   })
 
+  it('stops on a final poll refusal without waiting for a hello in flight', async () => {
+    const { client, machine } = startClient()
+    await settle()
+    h.fake.holdAfter.add(CONNECTOR_PATHS.hello)
+    machine.botList = [FAKE_BOT]
+    client.sayChanged()
+    await settle()
+    h.fake.answerPoll({ status: 426, body: { error: 'client_too_old' } })
+    await settle()
+    expect(client.hasActiveHello()).toBe(false)
+    // The late hello answer must not bring the stopped client back.
+    h.fake.release(CONNECTOR_PATHS.hello)
+    await settle(60_000)
+    expect(client.hasActiveHello()).toBe(false)
+    expect(h.fake.requestsTo(CONNECTOR_PATHS.poll)).toHaveLength(1)
+  })
+
   it('says a change made during its first hello once that hello lands, not a held poll later', async () => {
     h.fake.holdAfter.add(CONNECTOR_PATHS.hello)
     const { client, machine } = startClient()
@@ -635,7 +655,7 @@ describe('ConnectorPollClient', () => {
     client.stop()
   })
 
-  it('posts a reply to OrcaVIP Cloud with its turn, and a resend with the same id posts once', async () => {
+  it('posts a reply to Orca Cloud with its turn, and a resend with the same id posts once', async () => {
     const { client } = startClient()
     await settle()
     const body = { replyId: 'r1', conversation, turnId: 7, text: 'done' }
@@ -735,7 +755,7 @@ describe('Slack-bound words from the client', () => {
   it('sends a Slack reply and its notes with no path on this machine, folded or not', async () => {
     const { client, machine } = startClient()
     await settle()
-    const text = 'Report: ![side by side](~/.orcavip/reports/r/side.png)'
+    const text = 'Report: ![side by side](~/.orca/reports/r/side.png)'
     await client.reply({ replyId: 'r1', conversation, turnId: 7, text, review })
     expect(h.fake.replies.get('r1')).toEqual({
       v: 1,

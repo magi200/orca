@@ -9,6 +9,7 @@ import {
   TYPED_STARTUP_LINE_PROMPT_BUDGET_BYTES
 } from './startup-command-submission'
 import { quoteStartupArg } from '../../agent-launch/startup/tui-agent-startup-shell'
+import { errorMessage } from '../../errors/error-message'
 
 export const STAGED_STARTUP_COMMAND_PREFIX = 'orca-launch-'
 
@@ -28,7 +29,7 @@ export type StartupCommandStaging = {
   failure?: string
 }
 
-// Only these shells preserve OrcaVIP’s portable quoting directly. Other shells use /bin/sh for nonplain OrcaVIP-built lines;
+// Only these shells preserve Orca’s portable quoting directly. Other shells use /bin/sh for nonplain Orca-built lines;
 // user-authored commands retain their target shell’s syntax.
 const STAGING_SHELLS = new Set(['bash', 'zsh', 'sh', 'dash', 'fish', 'ksh', 'mksh'])
 
@@ -50,7 +51,7 @@ export function shouldStageStartupCommand(args: {
   command: string
   shellPath: string | undefined
   platform: NodeJS.Platform
-  /** An agent launch line OrcaVIP built with POSIX quoting, which sh can run in any shell. */
+  /** An agent launch line Orca built with POSIX quoting, which sh can run in any shell. */
   orcaBuiltLine?: boolean
 }): boolean {
   if (args.platform === 'win32') {
@@ -113,7 +114,7 @@ export function stageStartupCommand(args: {
     return {
       command: args.command,
       delivery: 'typed-after-stage-failed',
-      failure: error instanceof Error ? error.message : String(error)
+      failure: errorMessage(error)
     }
   }
   return {

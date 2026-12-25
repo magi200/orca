@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { isAppSilencedByMacosFocus, type MacosFocusStorePaths } from './macos-focus-state'
 
-const ORCA = 'io.github.magi200.orcavip'
+const ORCA = 'com.stablyai.orca'
 const WORK = 'com.apple.focus.work'
 const PERSONAL = 'com.apple.focus.personal'
 
@@ -107,15 +107,15 @@ describe('isAppSilencedByMacosFocus', () => {
   })
 
   it.each([
-    ['allows OrcaVIP for all notifications', { listType: 0, allowed: { [ORCA]: 2 } }, false],
-    ['allows OrcaVIP for time-sensitive only', { listType: 0, allowed: { [ORCA]: 1 } }, true],
+    ['allows Orca for all notifications', { listType: 0, allowed: { [ORCA]: 2 } }, false],
+    ['allows Orca for time-sensitive only', { listType: 0, allowed: { [ORCA]: 1 } }, true],
     ['allows only other apps', { listType: 0, allowed: { 'com.example.chat': 2 } }, true],
     ['silences only other apps', { listType: 1, silenced: ['com.example.chat'] }, false],
-    ['silences OrcaVIP', { listType: 1, silenced: ['com.example.chat', ORCA] }, true],
+    ['silences Orca', { listType: 1, silenced: ['com.example.chat', ORCA] }, true],
     ['silences other apps, intelligent off', { listType: 1, intelligentManagement: 1 }, false],
     ['silences other apps, intelligent on', { listType: 1, intelligentManagement: 2 }, true],
     [
-      'allows OrcaVIP, intelligent on',
+      'allows Orca, intelligent on',
       { listType: 0, intelligentManagement: 2, allowed: { [ORCA]: 2 } },
       false
     ],
@@ -125,7 +125,7 @@ describe('isAppSilencedByMacosFocus', () => {
     await expect(silenced()).resolves.toBe(expected)
   })
 
-  it('silences unless every live Focus allows OrcaVIP', async () => {
+  it('silences unless every live Focus allows Orca', async () => {
     const allowsOrca = { listType: 0, allowed: { [ORCA]: 2 } }
     writeStore(paths, [WORK, PERSONAL], { [WORK]: allowsOrca, [PERSONAL]: allowsOrca })
     await expect(silenced()).resolves.toBe(false)

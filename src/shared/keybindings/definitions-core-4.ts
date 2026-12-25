@@ -14,7 +14,7 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
   },
   {
     id: 'terminal.equalizePaneSizes',
-    title: 'Equalize pane sizes',
+    title: 'Equalize panes',
     group: 'Terminal Panes',
     scope: 'terminal',
     searchKeywords: ['shortcut', 'pane', 'split', 'equalize', 'resize', 'balance', 'size'],
@@ -121,10 +121,10 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
   },
   {
     id: 'terminal.splitRight',
-    title: 'Split terminal right',
+    title: 'Split pane right',
     group: 'Terminal Panes',
     scope: 'terminal',
-    searchKeywords: ['shortcut', 'pane', 'split', 'right'],
+    searchKeywords: ['shortcut', 'terminal', 'pane', 'split', 'right'],
     defaultBindings: {
       darwin: ['Mod+D'],
       linux: ['Mod+Shift+D'],
@@ -133,10 +133,10 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
   },
   {
     id: 'terminal.splitDown',
-    title: 'Split terminal down',
+    title: 'Split pane down',
     group: 'Terminal Panes',
     scope: 'terminal',
-    searchKeywords: ['shortcut', 'pane', 'split', 'down'],
+    searchKeywords: ['shortcut', 'terminal', 'pane', 'split', 'down'],
     defaultBindings: {
       darwin: ['Mod+Shift+D'],
       linux: ['Alt+Shift+D'],
@@ -165,7 +165,7 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
       linux: [],
       win32: []
     },
-    // Why: macOS uses Shift+Space as an input-source shortcut; OrcaVIP otherwise rejects Shift-only bindings to avoid stealing typed text.
+    // Why: macOS uses Shift+Space as an input-source shortcut; Orca otherwise rejects Shift-only bindings to avoid stealing typed text.
     allowShiftOnlyKeybindings: true
   },
   {

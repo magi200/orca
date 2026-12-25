@@ -1,3 +1,4 @@
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { MiniMaxCredentialsStatus } from '../../../../../shared/agent-accounts/usage-credentials/minimax-credentials-status'
 import type { ZcodePlanCredentialsStatus } from '../../../../../shared/agent-accounts/usage-credentials/zcode-plan-sites'
 import type { DeepSeekCredentialsStatus } from '../../../../../shared/agent-accounts/usage-credentials/deepseek-credentials-status'
@@ -12,14 +13,14 @@ const HOST_CREDENTIAL_TIMEOUT_MS = 20_000
 /** The selected host predates saving usage keys over RPC; nothing was stored anywhere. */
 export class UsageCredentialsHostOutdatedError extends Error {
   constructor() {
-    super('This host needs a newer OrcaVIP to save usage keys.')
+    super('This host needs a newer Orca to save usage keys.')
     this.name = 'UsageCredentialsHostOutdatedError'
   }
 }
 
 async function callHost<TResult>(
   environmentId: string,
-  method: string,
+  method: RpcMethodName,
   params?: unknown
 ): Promise<TResult> {
   // Why never local on refusal: the key belongs to the host whose poller reads it.

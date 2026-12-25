@@ -1,4 +1,4 @@
-// The bot panel's Items tab: OrcaVIP's asks leading Needs you whatever the item read says, then the bot's
+// The bot panel's Items tab: Orca's asks leading Needs you whatever the item read says, then the bot's
 // items grouped as the desktop groups them (Needs you, In progress and
 // Closed open; Planned, Snoozed and Stale folded; a group with no rows not shown), five rows then Show N more. Long-press opens a row's actions;
 // Select there starts multi-select, where taps check rows and a floating bar moves them all at once.
@@ -35,9 +35,9 @@ import {
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { stylesSheet } from './MobileBotItemsTab.styles'
 import { useThemedStyles } from '../../theme/themed-styles'
-import { MobileBotTextButton } from '../MobileBotTextButton'
-import { MobileBotSettingsOffline } from '../MobileBotSettingsOffline'
-import type { PhoneBot } from '../host-bots-operations'
+import { MobileBotTextButton } from '../core/MobileBotTextButton'
+import { MobileBotSettingsOffline } from '../settings/MobileBotSettingsOffline'
+import type { PhoneBot } from '../core/host-bots-operations'
 import { MobileBotItemsAllClear } from './MobileBotItemsAllClear'
 import { MobileBotItemRow } from './MobileBotItemRow'
 import { MobileBotNeedsYouGroup } from './MobileBotNeedsYouGroup'
@@ -97,7 +97,7 @@ export function MobileBotItemsTab({
   onOpenHome?: () => void
   /** Automations and Up next, below the groups as on the desktop; hidden while filtered. */
   after: ReactNode
-  /** OrcaVIP's asks the phone reads; they lead Needs you whatever the items say. */
+  /** Orca's asks the phone reads; they lead Needs you whatever the items say. */
   asks: readonly PhoneAsk[]
   askOpeners: PhoneAskOpeners
   client: RpcClient | null

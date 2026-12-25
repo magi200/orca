@@ -1,4 +1,4 @@
-// What an automation run's row says, from OrcaVIP's own record of the run. The desktop translates each
+// What an automation run's row says, from Orca's own record of the run. The desktop translates each
 // phrase by its key; the phone reads the English.
 import type { AutomationRunMessage, AutomationRunMessageEvent } from './automation-run-message'
 import { SCHEDULED_START_WINDOW_MS } from './scheduling/automation-schedule-spread'
@@ -167,7 +167,7 @@ export function automationRunReason(
   return ranLate(run, ranAt) ? say('due', { time: formatTime(run.scheduledFor) }) : schedule
 }
 
-/** OrcaVIP's own line about what happened, where and when. */
+/** Orca's own line about what happened, where and when. */
 export function automationRunFacts(
   run: AutomationRunMessage,
   ranAt: number | null,
@@ -219,7 +219,7 @@ export function automationRunEventLink(
   return { url: url.toString(), label }
 }
 
-/** Who wrote the quoted text: the person, the caller of a webhook, or someone OrcaVIP can't name. */
+/** Who wrote the quoted text: the person, the caller of a webhook, or someone Orca can't name. */
 export function automationRunQuoteAuthor(
   event: AutomationRunMessageEvent,
   say: SayAutomationRun
@@ -230,7 +230,7 @@ export function automationRunQuoteAuthor(
   return event.actor ? say('personWrote', { name: event.actor }) : say('someoneWrote')
 }
 
-/** Their access as OrcaVIP recorded it when the run was delivered; nothing where it wasn't asked. */
+/** Their access as Orca recorded it when the run was delivered; nothing where it wasn't asked. */
 export function automationRunAccess(
   event: AutomationRunMessageEvent,
   say: SayAutomationRun
@@ -265,20 +265,4 @@ export function automationRunEventCopyText(
     ...(event.textShortened ? [say('shortened')] : []),
     ...(access ? [access] : [])
   ].join('\n')
-}
-
-/** The row's accessible name, built for the run rather than a heading. */
-export function automationRunAccessibleName(
-  input: { label: string; name: string; reason: string; time: string | null },
-  say: SayAutomationRun
-): string {
-  const { label, name, reason, time } = input
-  if (reason) {
-    return time
-      ? say('accessibleNameAt', { label, name, reason, time })
-      : say('accessibleName', { label, name, reason })
-  }
-  return time
-    ? say('accessibleNameNoReasonAt', { label, name, time })
-    : say('accessibleNameNoReason', { label, name })
 }

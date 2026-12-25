@@ -29,7 +29,7 @@ export function retrySshConnectionsAfterNetworkReturn(): void {
     })
     .catch((err) => {
       console.warn(
-        `[ssh] Failed to recover a managed OrcaVIP tunnel after system resume: ${errorMessage(err)}`
+        `[ssh] Failed to recover a managed Orca tunnel after system resume: ${errorMessage(err)}`
       )
     })
 }
@@ -40,10 +40,4 @@ export function registerPowerMonitorReconnect(getUserDataPath?: () => string): v
   powerMonitorUnsubscribe = sshDesktopHost().onHostResume(() =>
     retrySshConnectionsAfterNetworkReturn()
   )
-}
-
-export function unregisterPowerMonitorReconnect(): void {
-  powerMonitorUnsubscribe?.()
-  powerMonitorUnsubscribe = null
-  registeredGetUserDataPath = undefined
 }

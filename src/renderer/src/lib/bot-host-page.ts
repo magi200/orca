@@ -1,12 +1,12 @@
 // Opens a bot host's page in this computer's browser for local bots, or in a paired server's own
-// OrcaVIP browser tab when a caller explicitly routes through the server's session (or falls back on
+// Orca browser tab when a caller explicitly routes through the server's session (or falls back on
 // an older host). The link setting still picks foreground or background there.
 import { useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { useAppStore } from '@/store'
-import { resolveNativeChatHttpLinkSourceOwner } from '@/components/native-chat/links/actions/native-chat-http-link-source-owner'
+import { resolveNativeChatHttpLinkSourceOwner } from '@/lib/browser/navigation/native-chat-http-link-source-owner'
 import {
   canOpenWorkspaceBrowserTabOnRuntime,
   isExpectedSshBrowserRoute
@@ -14,7 +14,7 @@ import {
 import { getWorkspaceClientCreationActionPolicy } from './workspace/creation/surface-policy/client-creation-action-policy'
 import { resolveWorktreeOperationRoute } from './workspace/ownership/worktree-operation-route'
 import type { AppState } from '@/store/types'
-import { openBotToolSignInPage } from '@/components/bots/bot-tool-sign-in-state'
+import { openBotToolSignInPage } from '@/components/bots/tools/bot-tool-sign-in-state'
 import { openAppHttpLink } from './browser/navigation/app-http-link-open'
 import type { OpenHttpLinkOptions } from './browser/navigation/http-link-destinations'
 import {
@@ -24,7 +24,7 @@ import {
 } from './browser/navigation/http-link-routing'
 import { readBotHostListed, readBots, subscribeToBotChanges } from './bot-catalog-snapshot'
 import { useHostBots } from './bot-catalog'
-import { botHostNeedsBotMessage } from '@/components/bots/bot-host-copy'
+import { botHostNeedsBotMessage } from '@/lib/host-copy/bot-host-copy'
 import { isSameBot, type BotRef } from './bot-hosts'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -36,7 +36,7 @@ export type BotHostPageOptions = {
   /** The bot the page is for, whose workspace it must open in; without one, any bot of the host
    *  lends its workspace. */
   bot?: BotRef
-  /** This app's own bots: `system` opens the system browser, `link-setting` follows "Open links in OrcaVIP". */
+  /** This app's own bots: `system` opens the system browser, `link-setting` follows "Open links in Orca". */
   local: 'system' | 'link-setting'
   onBrowserOpenComplete?: OpenHttpLinkOptions['onBrowserOpenComplete']
   linkContext?: OpenHttpLinkOptions['linkContext']
@@ -131,7 +131,7 @@ export function openOnServer(
     return false
   }
   const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
-  // An OrcaVIP-browser page is owned as resolved here; routed only when that owner is another computer.
+  // An Orca-browser page is owned as resolved here; routed only when that owner is another computer.
   const state = useAppStore.getState()
   const owner = resolveNativeChatHttpLinkSourceOwner(state, worktreeId)
   // Decided before opening: a link the workspace's browser can't host would go to the system browser.

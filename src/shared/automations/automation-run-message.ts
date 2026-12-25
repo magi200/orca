@@ -1,4 +1,4 @@
-// What OrcaVIP records about a bot automation run on the message it sends, so a chat draws the run as
+// What Orca records about a bot automation run on the message it sends, so a chat draws the run as
 // the automation's own row, never as the owner's message. Host-written; a client never sends it.
 import * as z from 'zod'
 import type { AutomationRunEvent } from '../automation-event-triggers'
@@ -10,7 +10,7 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 /** Who the event's person was to the bot when the run was delivered; never recomputed later. */
 export type AutomationRunEventAsker = 'owner' | 'member' | 'other'
 
-/** OrcaVIP's record of the event, from the same event the sent text was composed from. */
+/** Orca's record of the event, from the same event the sent text was composed from. */
 export type AutomationRunMessageEvent = {
   source: AutomationRunEvent['source']
   event: string
@@ -33,12 +33,15 @@ export type AutomationRunMessage = {
   /** As saved when it ran: a wait is deleted after, and a recurring one may be edited. */
   automation: BotAutomationFacts
   trigger: AutomationRunTrigger
-  /** When a scheduled run was due; the message's own time is when it ran. */
+  /** When a scheduled run, or the run a Rerun retries, was due; the message's own time is when it ran. */
   scheduledFor?: number
   /** A wait's run: how the wait ended, matching its Wait over card. */
   wait?: WaitEnding
   /** A wait its chat's thread made: the run's answer goes to that thread (chat.toConversation). */
   toConversation?: true
+  /** Its answer belongs only to the chat it runs in, so its prompt may share a turn with other input.
+   *  Older hosts drop it and keep the run in a turn of its own. */
+  sharesTurn?: true
   event?: AutomationRunMessageEvent
   /** UTF-16 length of the saved prompt at the head of the sent text. */
   instructionsLength: number
@@ -119,6 +122,7 @@ export const AutomationRunMessageSchema = lazyZodSchema(() =>
     scheduledFor: finite.optional(),
     wait: WaitEndingSchema.optional(),
     toConversation: z.literal(true).optional(),
+    sharesTurn: z.literal(true).optional(),
     event: EventSchema.optional(),
     instructionsLength: z.number().int().nonnegative(),
     home: z.string().min(1).max(128).optional()

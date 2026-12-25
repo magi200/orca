@@ -77,7 +77,7 @@ it.each([undefined, new Set([ours, theirs, theirsElsewhere])])(
   }
 )
 
-it("refuses to delete official OrcaVIP's workspace, from the window and from a command", async () => {
+it("refuses to delete official Orca's workspace, from the window and from a command", async () => {
   const path = theirs.slice('app::'.length)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the refusal reads only the store.
   const context = { store } as unknown as WorktreeIpcContext
