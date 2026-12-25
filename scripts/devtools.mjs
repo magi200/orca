@@ -34,6 +34,8 @@ export async function tap(port, text, seconds = 20) {
     const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     const found = [...document.querySelectorAll(${JSON.stringify(`[aria-label=${JSON.stringify(text)}]`)})]
     while (words.nextNode()) if (words.currentNode.data.trim() === ${JSON.stringify(text)}) found.push(words.currentNode.parentElement)
+    const before = window.lastSpots ?? []
+    window.lastSpots = []
     for (const element of found.reverse()) {
       const { left, right } = element.getBoundingClientRect()
       if (left < 0 || right > innerWidth) continue
@@ -41,8 +43,8 @@ export async function tap(port, text, seconds = 20) {
       const { x, y, width, height } = element.getBoundingClientRect()
       const at = { x: x + width / 2, y: y + height / 2 }
       // Sheets and pages slide in; a tap counts only once the thing holds still.
-      const still = window.lastSpot === JSON.stringify(at)
-      window.lastSpot = JSON.stringify(at)
+      const still = before.includes(JSON.stringify(at))
+      window.lastSpots.push(JSON.stringify(at))
       const top = document.elementFromPoint(at.x, at.y)
       if (still && width && top && (top.contains(element) || element.contains(top))) return at
     }
