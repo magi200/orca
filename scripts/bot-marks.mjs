@@ -51,7 +51,14 @@ async function settings() {
   await tap(port, 'Settings')
   await settle()
   // The gear opens a menu first.
-  if (!await shows('Back to app')) await tap(port, 'Settings')
+  if (!await shows('Back to app')) {
+    await until('Settings in the menu', () => evaluate(port, `(() => {
+      const item = [...document.querySelectorAll('[role="menuitem"]')].find((each) => each.textContent.trim().startsWith('Settings'))
+      item?.setAttribute('data-proof-settings', '')
+      return Boolean(item)
+    })()`), 10)
+    await press(port, '[data-proof-settings]')
+  }
   await until('the Settings page', () => shows('Back to app'), 20)
 }
 async function automations() {
@@ -59,6 +66,12 @@ async function automations() {
   await until('the Automations page', () => evaluate(port, `[...document.querySelectorAll('h2')].some((element) => element.checkVisibility() && /automation/i.test(element.textContent))`), 20)
 }
 const back = async () => { await tap(port, 'Back to app'); await settle() }
+
+process.on('uncaughtException', async (error) => {
+  console.log(`FAIL ${error.message}`)
+  await screenshot(port, path.join(shots, 'stopped-here.png')).catch(() => {})
+  process.exit(1)
+})
 
 await open('Ada')
 await expectMarks('Ada is open', ['Ada', 'chat of Ada'])
@@ -79,5 +92,4 @@ await expectMarks('Settings over Ada', [], 0)
 await back()
 await open('Ada')
 await expectMarks('Ada again', ['Ada', 'chat of Ada'])
-
 process.exit(failed ? 1 : 0)
