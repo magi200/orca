@@ -12,6 +12,7 @@ import { resolveSshWorkspaceForget } from './ssh-workspace-forget-resolution'
 import { resolveWorktreeOperationRouteForHost } from '@/lib/workspace/ownership/worktree-operation-route'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
 import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   resolveWorktreeBatchDeleteTargets,
@@ -93,6 +94,12 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
       displayName: target.displayName,
       resolution: sshResolution
     })
+    return
+  }
+
+  // Forgetting above only drops a record; everything below deletes files.
+  if (belongsToOfficialOrca(target.path, target)) {
+    showNoDeletableWorkspacesToast()
     return
   }
 

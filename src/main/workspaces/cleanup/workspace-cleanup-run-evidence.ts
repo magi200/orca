@@ -180,7 +180,7 @@ export async function collectWorkspaceCleanupWorkspaces(args: {
         throw new Error('Could not list every workspace on this host.')
       }
       const membership = buildFolderMembership(store, ps.worktrees, runtime)
-      const owned = ps.worktrees.filter((summary) => isOwnedCleanupSummary(summary, repos))
+      const owned = ps.worktrees.filter((summary) => isOwnedCleanupSummary(summary, repos, store))
       const selected = selectOwnedCleanupSummaries({
         owned,
         membership,

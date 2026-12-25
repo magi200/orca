@@ -19,6 +19,11 @@ import {
 } from './visibility-sources'
 import { isLegacyRepoForExternalWorktreeVisibility } from './external-worktree-visibility'
 import { shouldShowWorktree } from './worktree-visibility-resolution'
+import { belongsToOfficialOrca, hasOwnCreationRecord } from './own-creation-record'
+import {
+  isInOfficialOrcaWorkspaces,
+  isSeparateFromOfficialOrca
+} from '../../orca-profiles/official-orca'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { OrcaWorkspaceLayout } from '../paths/orca-workspace-layout'
 import type { Repo } from '../../repository/repo-types'
@@ -55,7 +60,12 @@ export function buildKnownOrcaWorkspaceLayouts(
   appendWorkspaceLayouts(layouts, wslLayouts)
 
   const seen = new Set<string>()
+  const separate = isSeparateFromOfficialOrca()
   return layouts.filter((layout) => {
+    // Saved from when both apps shared that folder; what else lies in it is official Orca's.
+    if (separate && isInOfficialOrcaWorkspaces(layout.path)) {
+      return false
+    }
     const key = `${normalizeRuntimePathForComparison(layout.path)}:${layout.nestWorkspaces}`
     if (seen.has(key)) {
       return false
@@ -139,6 +149,10 @@ export function classifyWorktreeOwnership(args: {
       // Why: an explicit project base is trusted even when global workspace nesting is flat.
       return 'external'
     }
+  }
+
+  if (belongsToOfficialOrca(args.worktree.path, args.meta)) {
+    return 'external'
   }
 
   if (isUnderFlatOrUntrustedOrcaRoot(args.worktree.path, args.knownOrcaLayouts)) {
@@ -225,6 +239,9 @@ export function areRuntimePathsEqual(leftPath: string, rightPath: string): boole
 }
 
 export function hasStrongOrcaMetadata(meta: WorktreeMeta | undefined): boolean {
+  if (isSeparateFromOfficialOrca()) {
+    return hasOwnCreationRecord(meta)
+  }
   return Boolean(
     meta?.orcaCreatedAt ||
     meta?.orcaCreationWorkspaceLayout ||

@@ -3,6 +3,7 @@ import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { PreservedBranchCleanup } from '../../../../../../shared/git/branches/preserved-branch-cleanup'
 import { normalizeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
 
 export type WorktreeBatchDeleteOptions = {
@@ -65,7 +66,11 @@ export function resolveWorktreeBatchDeleteTargets(
     if (typeof request !== 'string' && (!target || target.instanceId !== request.instanceId)) {
       return null
     }
-    if (target && (options.includeMainWorktrees || !target.isMainWorktree)) {
+    if (
+      target &&
+      (options.includeMainWorktrees ||
+        (!target.isMainWorktree && !belongsToOfficialOrca(target.path, target)))
+    ) {
       targets.push(target)
     }
   }

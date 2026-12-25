@@ -10,8 +10,10 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import { isRuntimePathAbsolute } from '../../../../shared/file-access/cross-platform-path'
+import { assertNotOfficialOrcaWorkspace } from '../../../../shared/worktree/visibility/own-creation-record'
 import { differentCheckoutAtPathError } from '../../../../shared/worktree/removal/removal'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
@@ -163,6 +165,20 @@ export async function resolveRuntimeWorktreeRemovalTarget(
     !target.registered
   )
   return guard ? { ...target, checkoutGuard: guard } : target
+}
+
+/** The checkout is official Orca's, whichever command, phone or cleanup asks for its removal. */
+export function assertRemovalTargetNotOfficialOrca(
+  store: RuntimeStore,
+  target: RuntimeWorktreeRemovalTarget,
+  repo: Repo | undefined,
+  hostId?: ExecutionHostId
+): void {
+  // Removing a plain folder from the list touches no files.
+  if (repo && isFolderRepo(repo)) {
+    return
+  }
+  assertNotOfficialOrcaWorkspace(target.path, removalTargetMeta(store, target.id, hostId))
 }
 
 function removalTargetMeta(store: RuntimeStore, id: string, hostId?: ExecutionHostId) {
