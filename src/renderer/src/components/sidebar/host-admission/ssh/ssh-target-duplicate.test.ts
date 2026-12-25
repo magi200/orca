@@ -66,7 +66,7 @@ describe('isDuplicateSshTarget', () => {
     expect(isDuplicateSshTarget(existing, candidate({ host: 'DevBox', port: 2200 }))).toBe(true)
   })
 
-  it('refuses an alias that is already in OrcaVIP', () => {
+  it('refuses an alias that is already in Orca', () => {
     const existing = [savedTarget({ host: '10.0.0.1', configHost: 'gw', label: 'Gateway' })]
 
     expect(

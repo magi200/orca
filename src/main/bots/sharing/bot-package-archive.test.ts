@@ -81,7 +81,7 @@ async function writeHome(home: string): Promise<void> {
     ['memory/area-owners.md', 'Web: Dara\n'],
     ['memory/imported-hermes.md', 'From Hermes\n'],
     [
-      '.orcavip/bot-tools.json',
+      '.orca/bot-tools.json',
       JSON.stringify({
         servers: [
           {
@@ -388,10 +388,10 @@ describe('what a bot export may read', () => {
     // Never a folder that could exist: reading a real one may rewrite its tools file.
     const folder = `no_such_home_${randomUUID()}`
     await expect(
-      readBotShareable({ bot, home: join(homedir(), '.orcavip', 'bots', folder), automations: [] })
+      readBotShareable({ bot, home: join(homedir(), '.orca', 'bots', folder), automations: [] })
     ).rejects.toMatchObject({
       name: 'InvalidArgumentError',
-      message: `This bot's folder was moved or deleted. Restore it to ${join('~', '.orcavip', 'bots', folder)} to make changes.`
+      message: `This bot's folder was moved or deleted. Restore it to ${join('~', '.orca', 'bots', folder)} to make changes.`
     })
   })
 
@@ -408,13 +408,13 @@ describe('what a bot export may read', () => {
       )
       const linkedFile = join(root, 'home-a')
       await writeHome(linkedFile)
-      await rm(join(linkedFile, '.orcavip', 'bot-tools.json'))
-      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.orcavip', 'bot-tools.json'))
+      await rm(join(linkedFile, '.orca', 'bot-tools.json'))
+      await symlink(join(outside, 'bot-tools.json'), join(linkedFile, '.orca', 'bot-tools.json'))
       const shareable = await readBotShareable({ bot, home: linkedFile, automations: [] })
       expect(shareable.tools).toEqual([])
       expect(shareable.leftOut).toContainEqual({
         kind: 'tool',
-        name: '.orcavip/bot-tools.json',
+        name: '.orca/bot-tools.json',
         why: 'linked'
       })
     }
@@ -429,13 +429,13 @@ describe('what a bot export may read', () => {
     )
     const linkedFolder = join(root, 'home-b')
     await writeHome(linkedFolder)
-    await rm(join(linkedFolder, '.orcavip'), { recursive: true })
-    await symlink(outside, join(linkedFolder, '.orcavip'), 'junction')
+    await rm(join(linkedFolder, '.orca'), { recursive: true })
+    await symlink(outside, join(linkedFolder, '.orca'), 'junction')
     const shareable = await readBotShareable({ bot, home: linkedFolder, automations: [] })
     expect(shareable.tools).toEqual([])
     expect(shareable.leftOut).toContainEqual({
       kind: 'tool',
-      name: '.orcavip/bot-tools.json',
+      name: '.orca/bot-tools.json',
       why: 'linked'
     })
   })
@@ -661,7 +661,7 @@ describe('reading a bot archive', () => {
 
 describe('the bot transport digest', () => {
   it('is the one the cloud computes for the same files', () => {
-    // What the OrcaVIP Cloud connector service computes over these files.
+    // What the Orca Cloud connector service computes over these files.
     expect(
       botPackageDigest([
         {
@@ -716,7 +716,7 @@ describe('the transport manifest', () => {
 
   it('refuses a name or purpose the landing page could not show', () => {
     for (const [displayName, description] of [
-      [`OrcaVIP${String.fromCodePoint(0x202e)} help`, ''],
+      [`Orca${String.fromCodePoint(0x202e)} help`, ''],
       [`Release${String.fromCodePoint(0x061c)} notes`, ''],
       ['Release notes', `Drafts${String.fromCodePoint(0x061c)} notes`],
       ['x'.repeat(81), ''],

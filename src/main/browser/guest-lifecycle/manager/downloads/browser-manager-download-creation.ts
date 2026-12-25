@@ -284,7 +284,7 @@ export abstract class BrowserManagerDownloadCreation extends BrowserManagerQueri
         return
       }
       if (state === 'interrupted' && this.isAwaitingManualResume(download.item)) {
-        // OrcaVIP offers no manual resume; defer cancellation to avoid nested native observer updates.
+        // Orca offers no manual resume; defer cancellation to avoid nested native observer updates.
         setImmediate(() => {
           if (
             this.downloadsById.get(downloadId) === download &&

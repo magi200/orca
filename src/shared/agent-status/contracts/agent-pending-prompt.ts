@@ -18,5 +18,5 @@ export type PendingPrompt =
       byReply?: true
       outlivesTurn?: true
     }
-  /** The agent is waiting on something only OrcaVIP's own views can answer. */
+  /** The agent is waiting on something only Orca's own views can answer. */
   | { kind: 'unsupported'; promptId: string; text?: string; byReply?: true }
