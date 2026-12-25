@@ -45,13 +45,15 @@ export function ComputerUpdateSheet({
   visible,
   hostId,
   name,
-  connected,
+  availability,
+  onRetry,
   onClose
 }: {
   visible: boolean
   hostId: string
   name: string
-  connected: boolean
+  availability: 'away' | 'checking' | 'manual' | 'unknown' | 'ready'
+  onRetry: () => void
   onClose: () => void
 }) {
   const copy = useWebAppCopy()
@@ -61,10 +63,11 @@ export function ComputerUpdateSheet({
   const run = useComputerUpdateState(hostId)
   const [impact, setImpact] = useState<AcceptedImpact | null>(null)
   const [retrying, setRetrying] = useState(false)
+  const supported = availability === 'ready'
   const asks = run === null || run.at === 'ask-again' || retrying
   useEffect(() => {
     setImpact(null)
-    if (!visible || !asks || !connected) {
+    if (!visible || !asks || !supported) {
       return
     }
     let shown = true
@@ -76,7 +79,7 @@ export function ComputerUpdateSheet({
     return () => {
       shown = false
     }
-  }, [visible, asks, connected, connections, hostId])
+  }, [visible, asks, supported, connections, hostId])
   const close = () => {
     onClose()
     setRetrying(false)
@@ -98,7 +101,7 @@ export function ComputerUpdateSheet({
     return () => clearTimeout(timer)
   }, [reloads, hostId])
   const start = () => {
-    if (impact && connected) {
+    if (impact && supported) {
       setRetrying(false)
       startComputerUpdate(connections, hostId, name, impact, () => computerUpdateEnded(hostId))
     }
@@ -115,9 +118,17 @@ export function ComputerUpdateSheet({
           <Text style={styles.note}>
             {copy(run?.at === 'ask-again' ? 'confirmMore' : 'confirmWhat')}
           </Text>
-          {!connected ? (
-            <Text style={styles.note}>{copy('computerAway')}</Text>
-          ) : impact ? (
+          {availability === 'unknown' ? (
+            <MobileStateView
+              icon={CircleAlert}
+              title={copy('failCheck')}
+              action={{ label: copy('tryAgain'), onPress: onRetry }}
+            />
+          ) : availability === 'away' || availability === 'manual' ? (
+            <Text style={styles.note}>
+              {copy(availability === 'away' ? 'computerAway' : 'failByHand')}
+            </Text>
+          ) : supported && impact ? (
             <WhatStops impact={impact} copy={copy} />
           ) : (
             <MobileStateView loading title={copy('confirmLooking')} />
@@ -125,7 +136,7 @@ export function ComputerUpdateSheet({
           <View style={styles.footer}>
             <SheetPrimaryButton
               label={copy('confirmUpdate')}
-              disabled={!connected || impact === null}
+              disabled={!supported || impact === null}
               onPress={start}
             />
           </View>
