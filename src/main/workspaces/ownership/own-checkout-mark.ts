@@ -2,6 +2,7 @@ import { lstat, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseWslUncPath, toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import { parseGitdirMarkerPayload } from '../../../shared/git/metadata/gitdir-marker-payload'
+import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 /** Lies in the checkout's own folder inside `.git/worktrees`, so Git deletes it with the checkout and a
  *  new one at the same path starts without it. */
@@ -17,12 +18,16 @@ export type LinkedCheckout = {
   markedAt?: number
 }
 
-/** Null when there is no readable linked checkout, so nothing can be said about who made it. */
+/** 'absent' when nothing is at the path. Null when what is there cannot be read, or has a mark that this app
+ *  did not finish writing: then nothing says that it is this app's. */
 export async function readLinkedCheckout(
   worktreePath: string,
   wslDistro?: string
-): Promise<LinkedCheckout | null> {
+): Promise<LinkedCheckout | 'absent' | null> {
   try {
+    if (await isAbsent(worktreePath)) {
+      return 'absent'
+    }
     const gitFile = join(worktreePath, '.git')
     const entry = await lstat(gitFile)
     const named = entry.isFile() ? parseGitdirMarkerPayload(await readFile(gitFile, 'utf8')) : null
@@ -38,15 +43,29 @@ export async function readLinkedCheckout(
     if (!names.includes('gitdir')) {
       return null
     }
-    const mark = names.includes(MARK) ? await readFile(join(gitDir, MARK), 'utf8') : null
+    const markedAt = names.includes(MARK)
+      ? Number(await readFile(join(gitDir, MARK), 'utf8'))
+      : undefined
+    if (markedAt !== undefined && !(markedAt > 0)) {
+      return null
+    }
     return {
       gitDir,
       writtenAt: entry.mtimeMs,
       inode: entry.ino,
-      ...(mark === null ? {} : { markedAt: Number(mark) || entry.mtimeMs })
+      ...(markedAt === undefined ? {} : { markedAt })
     }
   } catch {
     return null
+  }
+}
+
+async function isAbsent(path: string): Promise<boolean> {
+  try {
+    await lstat(path)
+    return false
+  } catch (error) {
+    return isDefinitiveAbsence(error)
   }
 }
 
