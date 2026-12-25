@@ -3475,6 +3475,7 @@ html.native-shell body > .status-bar-change-notice-card {
 }
 
 /* Bot rows and their compact lines opt into this paint only; they keep their own hover. */
+[data-bot-current-row]:not([data-worktree-card-surface]),
 [data-worktree-family-segment='primary'][data-worktree-card-v2],
 [data-worktree-card-surface][data-worktree-card-v2][data-worktree-card-active='primary'],
 [data-worktree-card-surface][data-worktree-card-v2-active-paint][data-worktree-card-active='primary'] {
@@ -3486,6 +3487,7 @@ html.native-shell body > .status-bar-change-notice-card {
   box-shadow: none;
 }
 
+.dark [data-bot-current-row]:not([data-worktree-card-surface]),
 .dark [data-worktree-family-segment='primary'][data-worktree-card-v2],
 .dark [data-worktree-card-surface][data-worktree-card-v2][data-worktree-card-active='primary'],
 .dark
