@@ -16,6 +16,10 @@ on:
         description: ID of the run that built the OrcaVIP installed today (empty = skip the install-over proof)
         type: string
         default: ''
+      next_run:
+        description: ID of a run that built a higher version, for the web app's update button to install (empty = skip)
+        type: string
+        default: ''
       linux_only:
         description: Prove only the Linux SSH host
         type: boolean
@@ -52,6 +56,7 @@ jobs:
           - name: Over the previous build, sign-in on
             script: ./scripts/prove-install-over.ps1 -SignIn on
             previous: true
+            next: true
     steps:
       - uses: actions/checkout@v6
         with:
@@ -73,6 +78,13 @@ jobs:
           path: previous
           run-id: ${{ inputs.previous_run }}
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        if: matrix.next && inputs.next_run
+        with:
+          name: windows
+          path: next
+          run-id: ${{ inputs.next_run }}
+          github-token: ${{ github.token }}
       - shell: bash
         run: |
           gh release download "$TAG" --repo stablyai/orca -p orca-windows-setup.exe -D official &
@@ -84,7 +96,7 @@ jobs:
           TAG: ${{ inputs.official_tag }}
       - shell: pwsh
         if: ${{ !matrix.previous || inputs.previous_run }}
-        run: ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -VipInstaller vip/orcavip-windows-setup.exe ${{ matrix.previous && '-PreviousInstaller previous/orcavip-windows-setup.exe' || '' }}
+        run: ${{ matrix.script }} -OfficialInstaller official/orca-windows-setup.exe -VipInstaller vip/orcavip-windows-setup.exe ${{ matrix.previous && '-PreviousInstaller previous/orcavip-windows-setup.exe' || '' }} ${{ matrix.next && inputs.next_run && '-NextInstaller next/orcavip-windows-setup.exe' || '' }}
       - uses: actions/upload-artifact@v7
         if: ${{ always() && contains(matrix.name, 'sign-in') }}
         with:

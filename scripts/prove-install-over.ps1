@@ -1,7 +1,7 @@
 # The owner's own case: OrcaVIP in use, then a newer build. A higher version arrives through the app's own updater;
 # the same version is installed by hand and put back afterwards. With -Published, GitHub itself offers those
 # versions, one after the other.
-param([string]$OfficialInstaller, [string]$VipInstaller, [string[]]$Published, [string]$PreviousInstaller, [ValidateSet('off', 'on')][string]$SignIn = 'off')
+param([string]$OfficialInstaller, [string]$VipInstaller, [string[]]$Published, [string]$PreviousInstaller, [string]$NextInstaller, [ValidateSet('off', 'on')][string]$SignIn = 'off')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/windows-app.ps1"
 . "$PSScriptRoot/belongings.ps1"
@@ -13,7 +13,7 @@ $previousVersion = Get-InstallerVersion $PreviousInstaller
 $updates = $version -ne $previousVersion
 $shots = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\shots").FullName
 $pfx = "$env:RUNNER_TEMP\front.pfx"
-function Invoke-SignIn([string]$Part) { node "$PSScriptRoot/web-login-proof.mjs" $Part $pfx $shots | Out-Host; Check ($LASTEXITCODE -eq 0) "Sign-in proof: $Part" }
+function Invoke-SignIn([string]$Part, [string]$Version) { node "$PSScriptRoot/web-login-proof.mjs" $Part $pfx $shots $Version | Out-Host; Check ($LASTEXITCODE -eq 0) "Sign-in proof: $Part" }
 $browser = "$env:RUNNER_TEMP\kept-browser"
 $project = "$env:RUNNER_TEMP\proof-project"
 function Invoke-App([string]$Expression) { node "$PSScriptRoot/devtools.mjs" $OrcaVip.Debug $Expression }
@@ -88,6 +88,9 @@ if ($SignIn -eq 'on') {
   Export-PfxCertificate -Cert $certificate -FilePath $pfx -Password (ConvertTo-SecureString 'proof' -AsPlainText -Force) | Out-Null
   Invoke-SignIn 'on'
   Invoke-SignIn 'use'
+  # A push service must never hear from a proof.
+  Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`n127.0.0.1 web.push.apple.com"
+  Invoke-SignIn 'subscribe'
 }
 $sample = Get-Sample
 Check ($sample['bots'] -match 'Proof bot' -and $sample['projects'] -match 'proof-project' -and $sample['paired computers'] -match 'official' -and $sample['settings'] -match '"light".*17') 'The sample data can be read back'
@@ -124,6 +127,7 @@ if ($SignIn -eq 'on') {
   Check ($state -eq '{"enabled":true,"running":true}') "The web sign-in is still on ($state)"
   Check (($listeners | Sort-Object -Unique) -join ',' -eq '127.0.0.1') "Port 6880 listens on 127.0.0.1 only ($($listeners -join ', '))"
   Invoke-SignIn 'back'
+  Invoke-SignIn 'subscribed'
   Invoke-SignIn 'http'
   Invoke-SignIn 'vietnamese'
 } else {
@@ -188,6 +192,25 @@ Check ($kept.ok -and -not (Test-Path $officialWorkspace)) "Official Orca still h
 Check ($theirs.ok -eq $true) "OrcaVIP $version reads from it (Orca $(Get-AppVersion $OfficialOrca)) $(if (-not $theirs.ok) { $theirs | ConvertTo-Json -Depth 6 -Compress })"
 Close-Window
 Stop-App $OfficialOrca
+
+if ($SignIn -eq 'on' -and $NextInstaller) {
+  $NextInstaller = (Resolve-Path $NextInstaller).Path
+  $next = Get-InstallerVersion $NextInstaller
+  Step "The web app's own button updates $version to $next"
+  if (-not $updates) { Initialize-ReleasePage }
+  $page = Start-ReleasePage 'orcavip-windows-setup.exe' $NextInstaller $next
+  Start-App $OrcaVip -Seconds 20 | Out-Null
+  Invoke-SignIn 'note'
+  Invoke-SignIn 'update' $next
+  Stop-Process $page -Force
+  Assert-App $OrcaVip $next
+  Check ((Get-AppProcesses $OrcaVip).Count -gt 0) 'OrcaVIP started again by itself'
+  Close-Window
+  Start-App $OrcaVip -Seconds 20 | Out-Null
+  Invoke-SignIn 'same'
+  Invoke-SignIn 'subscribed'
+  Close-Window
+}
 
 # An older version may not open newer data, so only a build of the same version is put back.
 if ($updates) { Complete-Proof; exit 0 }

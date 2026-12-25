@@ -1,13 +1,14 @@
 // Drives the installed app's web sign-in: throwaway details, a stand-in for the tunnel, a real browser.
-import { createHmac, randomBytes } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { createECDH, createHmac, randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'
 import net from 'node:net'
 import path from 'node:path'
-import { answerWelcome, evaluate, screenshot, startEdge, tap, until } from './devtools.mjs'
+import { answerWelcome, evaluate, openWith, press, screenshot, startEdge, tap, until } from './devtools.mjs'
 
-const [part, pfx, shots] = process.argv.slice(2)
+const [part, pfx, shots, expected] = process.argv.slice(2)
 const [APP, BROWSER, PORT, FRONT, SITE] = [9333, 9446, 6880, 8443, 'https://orca.example']
 const inApp = (expression) => evaluate(APP, expression)
 const say = (good, what) => { console.log(`${good ? 'OK  ' : 'FAIL'} ${what}`); if (!good) process.exitCode = 1 }
@@ -129,6 +130,95 @@ async function use() {
   })
 }
 
+// A headless browser has no push service: the page gets a stand-in, while the app and its storage are the real ones.
+const PUSH_ENDPOINT = 'https://web.push.apple.com/proof'
+function pushStandIn() {
+  const key = createECDH('prime256v1')
+  key.generateKeys()
+  const keys = { p256dh: key.getPublicKey('base64url'), auth: randomBytes(16).toString('base64url') }
+  return `(${(endpoint, fresh) => {
+    let sub = null
+    const kept = (name) => { try { return localStorage.getItem(name) } catch { return null } }
+    const make = (options) => ({ options, unsubscribe: async () => { sub = null; return true }, toJSON: () => ({ endpoint, keys: JSON.parse(kept('proof.push')) }) })
+    if (!kept('proof.push')) { try { localStorage.setItem('proof.push', JSON.stringify(fresh)) } catch {} }
+    const Asked = function () {}
+    Object.defineProperty(Asked, 'permission', { get: () => 'granted' })
+    Asked.requestPermission = async () => 'granted'
+    Object.defineProperty(window, 'Notification', { value: Asked, configurable: true })
+    window.PushManager ??= function () {}
+    const registration = { pushManager: { getSubscription: async () => sub, subscribe: async (options) => (sub = make(options)) } }
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: Object.assign(new EventTarget(), {
+      register: async () => registration, ready: Promise.resolve(registration), getRegistration: async () => registration, startMessages() {}, controller: null
+    }) })
+  }})(${JSON.stringify(PUSH_ENDPOINT)}, ${JSON.stringify(keys)})`
+}
+const savedPush = () => keptState().sessions?.map(({ push }) => push?.endpoint ?? null) ?? []
+const SWITCH = '[data-testid="notification-enabled"]'
+const switchIsOn = (inPage) => inPage(`[...document.querySelectorAll('${SWITCH}')].at(-1)?.closest('[aria-checked]')?.getAttribute('aria-checked') ?? [...document.querySelectorAll('${SWITCH} [aria-checked]')].at(-1)?.getAttribute('aria-checked') ?? null`)
+
+/** Turns notifications on in the page, as the owner did in an earlier version. */
+async function subscribe() {
+  await visit(async (inPage) => {
+    const stop = await openWith(BROWSER, pushStandIn(), `${SITE}/mobile-web?at=%2Fnotifications`)
+    await until('the switch', async () => (await switchIsOn(inPage)) !== null)
+    say((await switchIsOn(inPage)) === 'false' && savedPush().every((endpoint) => endpoint === null), 'notifications are off at first')
+    await press(BROWSER, SWITCH)
+    say(await until('the subscription', () => savedPush().join() === PUSH_ENDPOINT, 20), 'notifications are turned on for this browser, and the app keeps its subscription')
+    await screenshot(BROWSER, path.join(shots, 'notifications-on.png'))
+    stop()
+  })
+}
+
+/** After an update nobody has to turn them on again. */
+async function subscribed() {
+  await visit(async (inPage) => {
+    const stop = await openWith(BROWSER, pushStandIn(), `${SITE}/mobile-web?at=%2Fnotifications`)
+    say(await until('the switch', async () => (await switchIsOn(inPage)) === 'true', 30), 'the browser still shows its notifications as on')
+    await new Promise((resolve) => setTimeout(resolve, 3000))
+    say(savedPush().join() === PUSH_ENDPOINT, 'and the app still has its subscription')
+    await screenshot(BROWSER, path.join(shots, 'notifications-kept.png'))
+    stop()
+  })
+}
+
+/** The installed version, from Windows' own list of apps. */
+const installed = () => execFileSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s'], { encoding: 'utf8', maxBuffer: 1 << 26 })
+  .split(/^HKEY_/m).filter((entry) => /DisplayName\s+REG_SZ\s+OrcaVIP( \d|\s*$)/m.test(entry))
+  .map((entry) => /DisplayVersion\s+REG_SZ\s+(\S+)/.exec(entry)?.[1])[0]
+
+/** Presses Update in the web app and touches nothing on the computer. */
+async function updateFromPage() {
+  const was = installed()
+  await visit(async (inPage) => {
+    const words = async () => (await inPage(`document.querySelector('.orca-shell-panel, #orca-launch') ? '' : document.body.innerText`).catch(() => '')).replace(/\n+/g, ' | ')
+    const build = () => inPage(`document.querySelector('meta[name="orca-build"]')?.content`).catch(() => null)
+    const picture = (name) => screenshot(BROWSER, path.join(shots, `update-${name}.png`)).catch(() => {})
+    const plain = (text) => text.replace(/[.+]/g, '\\$&')
+    const offer = new RegExp(`${plain(was)}[^|]*${plain(expected)}`)
+    say(await until('the offer', async () => { await answerWelcome(BROWSER); return offer.test(await words()) }, 90), `Settings shows ${was} and that ${expected} is out`)
+    const first = await build()
+    await picture('offer')
+    await press(BROWSER, '[aria-label^="Update: "], [aria-label^="Cập nhật: "]')
+    await until('what will stop', async () => /No chat is running|Hiện không có cuộc|will stop|sẽ dừng/.test(await words()), 40)
+    await picture('question')
+    const label = /Cập nhật ngay/.test(await words()) ? 'Cập nhật ngay' : 'Update now'
+    await tap(BROWSER, label)
+    let seen = ''
+    const ended = await until(`${expected} to be installed and its page to be open`, async () => {
+      const line = /(Downloading|Đang tải|Installing|Đang cài|Waiting for the comp|Đang chờ máy|Reconnected|Đã kết nối lại|Checking for|Đang tìm|Updated to|Đã cập nhật lên|Not updated|Chưa cập nhật)[^|]*/.exec(await words())?.[0].replace(/\d+%/, 'N%') ?? ''
+      if (line && line !== seen) console.log(`     ${(seen = line)}`)
+      if (/^(Not updated|Chưa cập nhật)/.test(line)) return line
+      const now = await build()
+      return installed() === expected && now && now !== first && 'done'
+    }, 600)
+    say(ended === 'done', `one press installed ${expected}, and the page is the new one (${ended})`)
+    if (ended !== 'done') return
+    await inPage(`(location.assign('/mobile-web?at=%2Fsettings'), true)`)
+    say(await until('the newest version', async () => new RegExp(`${plain(expected)} · (newest|mới nhất)`).test(await words()), 90), `Settings says ${expected} is the newest, still signed in`)
+    await picture('done')
+  }, '/mobile-web?at=%2Fsettings')
+}
+
 /** What an update may not change; the time of the last visit moves by itself. */
 function keptState() {
   const file = path.join(process.env.APPDATA, 'orcavip/web-login.json')
@@ -146,8 +236,12 @@ function note() {
 // Names only: the values are throwaway, but this log is public.
 function same() {
   const [before, now] = [JSON.parse(readFileSync(noted, 'utf8')), keptState()]
+  // Revision 3 gave each device two choices; one saved before them gets the default, which is both off.
+  for (const [index, session] of (now.sessions ?? []).entries()) {
+    if (before.sessions?.[index]?.alerts === undefined && session.alerts && !Object.values(session.alerts).includes(true)) delete session.alerts
+  }
   const differs = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((name) => JSON.stringify(before[name]) !== JSON.stringify(now[name]))
-  say(differs.length === 0, `the saved sign-in is as before (${Object.keys(before).length} settings) ${differs.join(', ')}`)
+  say(differs.length === 0, `the saved sign-in is as before (${Object.keys(before).length} settings, ${before.sessions?.length ?? 0} devices, ${savedPush().filter(Boolean).length} with notifications) ${differs.join(', ')}`)
 }
 
 async function comeBack() {
@@ -207,5 +301,5 @@ async function turnOff() {
   say(off.ok && !off.view.enabled && !off.view.running && off.view.sessions.length === 0, 'turned off, everyone signed out')
 }
 
-await { on: turnOn, use, note, same, back: comeBack, http: plainHttp, vietnamese, off: turnOff }[part]()
+await { on: turnOn, use, subscribe, subscribed, update: updateFromPage, note, same, back: comeBack, http: plainHttp, vietnamese, off: turnOff }[part]()
 process.exit()

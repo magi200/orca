@@ -51,6 +51,26 @@ export async function tap(port, text, seconds = 20) {
       if (still && width && top && (top.contains(element) || element.contains(top))) return at
     }
   })()`), seconds)
+  await pressAt(port, spot)
+}
+
+/** A real press on the middle of the last visible thing a selector finds. */
+export async function press(port, selector, seconds = 20) {
+  const spot = await until(`${selector} on the page`, () => evaluate(port, `(() => {
+    for (const element of [...document.querySelectorAll(${JSON.stringify(selector)})].reverse()) {
+      element.scrollIntoView({ block: 'center' })
+      const { x, y, width, height } = element.getBoundingClientRect()
+      const at = { x: x + width / 2, y: y + height / 2 }
+      const still = window.lastPress === JSON.stringify(at)
+      window.lastPress = JSON.stringify(at)
+      const top = document.elementFromPoint(at.x, at.y)
+      if (still && width && top && (top.contains(element) || element.contains(top))) return at
+    }
+  })()`), seconds)
+  await pressAt(port, spot)
+}
+
+async function pressAt(port, spot) {
   const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
   const page = targets.find(({ type }) => type === 'page').webSocketDebuggerUrl
   for (const type of ['mousePressed', 'mouseReleased']) {
@@ -86,6 +106,25 @@ export async function until(what, probe, seconds = 60) {
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
   throw new Error(`${what}: gave up after ${seconds} s (${last})`)
+}
+
+/** Opens an address with a script that runs before the page's own, until `stop` is called. */
+export async function openWith(port, script, url) {
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
+  const socket = new WebSocket(targets.find(({ type }) => type === 'page').webSocketDebuggerUrl)
+  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = () => reject(new Error('no debugger')) })
+  let id = 0
+  for (const [method, params] of [['Page.enable', {}], ['Page.addScriptToEvaluateOnNewDocument', { source: script }], ['Page.navigate', { url }]]) {
+    const own = ++id
+    const answered = new Promise((resolve, reject) => {
+      setTimeout(() => reject(new Error(`${method}: no reply`)), 15_000).unref()
+      socket.onmessage = ({ data }) => { const reply = JSON.parse(data); if (reply.id === own) resolve(reply) }
+    })
+    socket.send(JSON.stringify({ id: own, method, params }))
+    const { error } = await answered
+    if (error) throw new Error(`${method}: ${error.message}`)
+  }
+  return () => socket.close()
 }
 
 async function command(webSocketUrl, method, params = {}) {
