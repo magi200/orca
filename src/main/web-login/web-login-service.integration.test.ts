@@ -368,7 +368,7 @@ it('keeps the alert choices of a device for its own cookie and key alone', async
   const fresh = { onlyWhenDesktopAway: false, onlyWhenAgentNeedsInput: false }
 
   for (const path of ['alerts', 'push-test', 'viewing']) {
-    const body = { deviceToken: second.deviceToken, alerts, paneKey: 'x' }
+    const body = { deviceToken: second.deviceToken, alerts, paneKey: 'x', sentAt: 1 }
     const { cookie } = first
     expect((await site.post(`/web-login/${path}`, body)).status).toBe(401)
     expect((await site.post(`/web-login/${path}`, body, { cookie })).status).toBe(401)

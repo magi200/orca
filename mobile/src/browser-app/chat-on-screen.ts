@@ -1,4 +1,4 @@
-import { WEB_VIEWING_LEASE_MS } from '../../../src/shared/web-login/web-login-contract'
+import { WEB_VIEWING_RENEWAL_MS } from '../../../src/shared/web-login/web-login-contract'
 import { tellViewing } from '../mobile-web-shell/browser-shell/browser-shell-web-login'
 import { appSession } from './app-session'
 
@@ -21,7 +21,7 @@ function tell(): void {
     renewal = null
   }
   if (paneKey !== null) {
-    renewal = setInterval(() => void tellViewing(home, paneKey), WEB_VIEWING_LEASE_MS / 2)
+    renewal = setInterval(() => void tellViewing(home, paneKey), WEB_VIEWING_RENEWAL_MS)
   }
 }
 

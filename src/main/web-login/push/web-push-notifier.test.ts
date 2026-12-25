@@ -19,7 +19,7 @@ const bot = makeTestBot()
 const cleanups: (() => Promise<void> | void)[] = []
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ['Date'] })
+  vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ['Date', 'setTimeout', 'clearTimeout'] })
 })
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).toReversed()) {
@@ -90,12 +90,15 @@ async function startNotifier(devices = [device('phone')]) {
     }
   })
   await notifier.refresh()
+  let deviceClock = 0
   cleanups.push(() => notifier.stop())
   return {
     folder,
     store,
     notifier,
     sent,
+    show: (paneKey: string | null, sentAt = (deviceClock += 1), id = 'phone') =>
+      notifier.setViewing(id, paneKey, sentAt),
     kinds: () => sent.map(({ kind }) => kind),
     fromOtherPc: (event: unknown) => otherPc(event),
     answerWith: (next: typeof answer) => (answer = next)
@@ -257,20 +260,87 @@ it('asks for the owner at the turn’s end when the first alert did not get thro
 })
 
 it('stays quiet about a chat only on the device that shows it, and only while it says so', async () => {
-  const { notifier, sent } = await startNotifier([device('phone'), device('tablet')])
+  const { notifier, sent, show } = await startNotifier([device('phone'), device('tablet')])
   const to = () => sent.splice(0).map((message) => message.to)
-  notifier.setViewing('phone', chatPaneKey('chat'))
+  show(chatPaneKey('chat'))
   notifier.local(finished())
+  vi.advanceTimersByTime(10_000)
+  show(chatPaneKey('chat'))
+  vi.advanceTimersByTime(60_000)
+  show(chatPaneKey('chat'))
   expect(to()).toEqual(['tablet'])
   notifier.local(finished({ paneKey: chatPaneKey('other') }))
   expect(to()).toEqual(['phone', 'tablet'])
-  notifier.setViewing('phone', null)
+  show(null)
   notifier.local(finished())
   expect(to()).toEqual(['phone', 'tablet'])
-  notifier.setViewing('phone', chatPaneKey('chat'))
+  show(chatPaneKey('chat'))
   vi.setSystemTime(Date.now() + 46_000)
   notifier.local(finished())
   expect(to()).toEqual(['phone', 'tablet'])
+})
+
+it('asks for the owner once when they leave without seeing the question the turn ends on', async () => {
+  const { notifier, kinds, show } = await startNotifier()
+  const bots = startBots((event) => notifier.local(event))
+  show(chatPaneKey('chat'))
+  bots.ask('item', 'chat')
+  vi.advanceTimersByTime(10_000)
+  show(chatPaneKey('chat'))
+  show(null)
+  expect(kinds()).toEqual([])
+  vi.advanceTimersByTime(600_000)
+  bots.endTurn('chat')
+  expect(kinds()).toEqual(['needs-input'])
+})
+
+it('asks once when both the question and the end of its turn waited for an open chat', async () => {
+  for (const left of [true, false]) {
+    const { notifier, kinds, show } = await startNotifier()
+    const bots = startBots((event) => notifier.local(event))
+    show(chatPaneKey('chat'))
+    bots.ask('item', 'chat')
+    vi.advanceTimersByTime(2_000)
+    bots.endTurn('chat')
+    expect(kinds()).toEqual([])
+    if (left) {
+      show(null)
+    }
+    vi.advanceTimersByTime(60_000)
+    expect(kinds()).toEqual(['needs-input'])
+  }
+})
+
+it('still tells of a finish when the word that the chat was left is lost', async () => {
+  const { notifier, kinds, show } = await startNotifier()
+  show(chatPaneKey('chat'))
+  notifier.local(finished())
+  // Sent before the finish, received just after it.
+  vi.advanceTimersByTime(1_000)
+  show(chatPaneKey('chat'))
+  expect(kinds()).toEqual([])
+  vi.advanceTimersByTime(20_000)
+  expect(kinds()).toEqual(['finished'])
+  vi.advanceTimersByTime(60_000)
+  expect(kinds()).toHaveLength(1)
+})
+
+it('believes the newest word of a device, not the last to arrive', async () => {
+  const { notifier, kinds, show } = await startNotifier()
+  show(null, 20)
+  show(chatPaneKey('chat'), 10)
+  notifier.local(finished())
+  expect(kinds()).toEqual(['finished'])
+})
+
+it('forgets a held alert once its device signs out', async () => {
+  const { notifier, store, sent, show } = await startNotifier()
+  show(chatPaneKey('chat'))
+  notifier.local(finished())
+  store.removeSessions(new Set(['phone']))
+  await notifier.refresh()
+  vi.advanceTimersByTime(60_000)
+  expect(sent).toEqual([])
 })
 
 it('names the PC each alert is about, and tells a linked PC’s news once', async () => {

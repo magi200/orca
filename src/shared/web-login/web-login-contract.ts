@@ -29,6 +29,8 @@ export const DEFAULT_WEB_ALERT_CHOICES: WebAlertChoices = {
 
 /** How long the PC trusts that a chat is on screen without hearing of it again. */
 export const WEB_VIEWING_LEASE_MS = 45_000
+/** How often a visible chat is told again; short, so an alert held for it is settled soon. */
+export const WEB_VIEWING_RENEWAL_MS = 10_000
 
 export type WebLoginComputer = { id: string; name: string; linked: boolean }
 

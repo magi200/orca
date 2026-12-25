@@ -43,7 +43,7 @@ export type WebLoginApiOptions = {
   linkComputer: (session: WebLoginSession, computer: string) => Promise<WebLoginGrant>
   setPush: (session: WebLoginSession, push: WebLoginSession['push']) => void
   testPush: (session: WebLoginSession) => Promise<WebPushTestResult>
-  setViewing: (session: WebLoginSession, paneKey: string | null) => void
+  setViewing: (session: WebLoginSession, paneKey: string | null, sentAt: number) => void
   signOut: (session: WebLoginSession) => void
 }
 
@@ -179,7 +179,7 @@ export class WebLoginApi {
     }
     const viewing = path === WEB_LOGIN_VIEWING_PATH ? Viewing.safeParse(message.value) : null
     if (viewing?.success) {
-      this.options.setViewing(session, viewing.data.paneKey)
+      this.options.setViewing(session, viewing.data.paneKey, viewing.data.sentAt)
       json(response, 200, message.reply({ ok: true }))
       return
     }

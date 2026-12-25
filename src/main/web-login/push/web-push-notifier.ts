@@ -12,14 +12,14 @@ import {
 import { MOBILE_PUSH_SOURCES } from '../../../shared/notifications/mobile-push-contract'
 import { reserveNotificationCooldown } from '../../../shared/notifications/notification-burst-cooldown'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import {
-  WEB_VIEWING_LEASE_MS,
-  type WebPushMessage,
-  type WebPushTestResult
+import type {
+  WebPushMessage,
+  WebPushTestResult
 } from '../../../shared/web-login/web-login-contract'
 import { sliceAtGraphemeCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 import type { WebLoginComputers } from '../web-login-computers'
 import type { WebLoginSession, WebLoginStore } from '../web-login-store'
+import { WebPushChatsOnScreen } from './web-push-chats-on-screen'
 import { sendWebPush, type WebPushOutcome } from './web-push-sender'
 import type { VapidKeys } from './web-push-encryption'
 
@@ -60,7 +60,7 @@ type NotifierOptions = {
 export class WebPushNotifier {
   private readonly recent = new Map<string, number>()
   private readonly watches = new Map<string, Watch>()
-  private readonly viewing = new Map<string, { paneKey: string; until: number }>()
+  private readonly onScreen = new WebPushChatsOnScreen()
   /** Notices each device already has, so the end of the turn that raised one adds nothing. */
   private readonly told = new Set<string>()
   private names = new Map<string, string>()
@@ -74,12 +74,8 @@ export class WebPushNotifier {
   }
 
   /** The chat a device has on screen, told again while it stays there; null once it leaves. */
-  setViewing(sessionId: string, paneKey: string | null): void {
-    if (paneKey === null) {
-      this.viewing.delete(sessionId)
-    } else {
-      this.viewing.set(sessionId, { paneKey, until: Date.now() + WEB_VIEWING_LEASE_MS })
-    }
+  setViewing(sessionId: string, paneKey: string | null, sentAt: number): void {
+    this.onScreen.tell(sessionId, paneKey, sentAt)
   }
 
   /** Sends through the real push service, whatever the device's choices are. */
@@ -102,11 +98,7 @@ export class WebPushNotifier {
   /** Follows the other PCs some subscribed browser uses, and only those. */
   async refresh(): Promise<void> {
     const { sessions } = this.options.store.state
-    for (const id of this.viewing.keys()) {
-      if (!sessions.some((session) => session.id === id)) {
-        this.viewing.delete(id)
-      }
-    }
+    this.onScreen.keepOnly(new Set(this.stopped ? [] : sessions.map(({ id }) => id)))
     const subscribed = sessions.filter((session) => session.push !== null)
     const wanted = new Set(subscribed.flatMap((session) => Object.keys(session.computers)))
     for (const [id, watch] of this.watches) {
@@ -187,7 +179,11 @@ export class WebPushNotifier {
         allowsMobilePushDelivery(session.alerts, alert) &&
         this.isFor(session, alert, computer)
       ) {
-        void this.push(session, alert, computer)
+        this.onScreen.sendUnlessSeen({
+          sessionId: session.id,
+          isAbout: (paneKey) => paneKey === alert.paneKey || paneKey === alert.raisedByPaneKey,
+          send: () => void this.push(session.id, alert, computer)
+        })
       }
     }
   }
@@ -204,18 +200,14 @@ export class WebPushNotifier {
     )
   }
 
-  private async push(
-    session: WebLoginSession,
-    alert: Alert,
-    computer: string | null
-  ): Promise<void> {
+  private async push(sessionId: string, alert: Alert, computer: string | null): Promise<void> {
+    const session = this.options.store.state.sessions.find(({ id }) => id === sessionId)
+    if (!session?.push) {
+      return
+    }
     const notice = alert.openNoticeId ?? (alert.raisedByPaneKey ? alert.notificationId : undefined)
     const toldKey = notice === undefined ? null : JSON.stringify([session.id, notice])
     if (toldKey !== null && this.told.has(toldKey)) {
-      return
-    }
-    if (this.isViewing(session, alert)) {
-      this.noteTold(toldKey)
       return
     }
     const subject = alert.attentionKey ?? alert.worktreeId ?? 'global'
@@ -230,15 +222,6 @@ export class WebPushNotifier {
     if (outcome !== 'sent' && toldKey !== null) {
       this.told.delete(toldKey)
     }
-  }
-
-  private isViewing(session: WebLoginSession, alert: Alert): boolean {
-    const viewing = this.viewing.get(session.id)
-    return (
-      viewing !== undefined &&
-      viewing.until > Date.now() &&
-      (viewing.paneKey === alert.paneKey || viewing.paneKey === alert.raisedByPaneKey)
-    )
   }
 
   private noteTold(key: string | null): void {
