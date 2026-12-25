@@ -51,9 +51,9 @@ afterEach(() => {
 function seedTuiPlugin(): { dir: string; entry: string; href: string } {
   const dir = mkdtempSync(join(tmpdir(), 'orca-opencode-hook-files-'))
   dirs.push(dir)
-  const entry = join(dir, 'plugins', 'orca-opencode-status-tui', 'tui.js')
-  mkdirSync(join(dir, 'plugins', 'orca-opencode-status-tui'), { recursive: true })
-  writeFileSync(entry, 'process.env.ORCA_AGENT_HOOK_PORT\n')
+  const entry = join(dir, 'plugins', 'orcavip-opencode-status-tui', 'tui.js')
+  mkdirSync(join(dir, 'plugins', 'orcavip-opencode-status-tui'), { recursive: true })
+  writeFileSync(entry, 'process.env.ORCAVIP_AGENT_HOOK_PORT\n')
   return { dir, entry, href: pathToFileURL(entry).href }
 }
 
@@ -62,7 +62,7 @@ function seedPiExtension(agentDir: string, file: string, managed = true): string
   mkdirSync(join(agentDir, 'extensions'), { recursive: true })
   writeFileSync(
     target,
-    managed ? '// @orca-managed-pi-extension\nexport default {}\n' : 'export default {}\n'
+    managed ? '// @orcavip-managed-pi-extension\nexport default {}\n' : 'export default {}\n'
   )
   return target
 }
@@ -83,7 +83,7 @@ describe('removePluginHookFiles', () => {
     expect(removal.error).toBe('ENOSPC: no space left on device, write')
     expect(readFileSync(configPath, 'utf8')).toBe(original)
     expect(readdirSync(dir).sort()).toEqual(['plugins', 'tui.jsonc'])
-    expect(readFileSync(entry, 'utf8')).toBe('process.env.ORCA_AGENT_HOOK_PORT\n')
+    expect(readFileSync(entry, 'utf8')).toBe('process.env.ORCAVIP_AGENT_HOOK_PORT\n')
   })
 
   it('finds and removes managed Pi, OMP, Prime Agent, and OpenCode files across env and launchSettings while preserving unmarked user files', async () => {
@@ -96,14 +96,14 @@ describe('removePluginHookFiles', () => {
     const pinnedOmpDir = join(root, 'omp-pinned')
     const customXdg = join(root, 'xdg')
 
-    const managedPi = seedPiExtension(customPiDir, 'orca-agent-status.ts', true)
-    const userPi = seedPiExtension(customPiDir, 'orca-titlebar-spinner.ts', false)
-    const managedPrime = seedPiExtension(customPrimeDir, 'orca-agent-status.ts', true)
-    const managedOmp = seedPiExtension(customOmpDir, 'orca-agent-status.ts', true)
-    const pinnedOmp = seedPiExtension(pinnedOmpDir, 'orca-agent-status.ts', true)
-    const openCodePlugin = join(customXdg, 'opencode', 'plugins', 'orca-opencode-status.js')
+    const managedPi = seedPiExtension(customPiDir, 'orcavip-agent-status.ts', true)
+    const userPi = seedPiExtension(customPiDir, 'orcavip-titlebar-spinner.ts', false)
+    const managedPrime = seedPiExtension(customPrimeDir, 'orcavip-agent-status.ts', true)
+    const managedOmp = seedPiExtension(customOmpDir, 'orcavip-agent-status.ts', true)
+    const pinnedOmp = seedPiExtension(pinnedOmpDir, 'orcavip-agent-status.ts', true)
+    const openCodePlugin = join(customXdg, 'opencode', 'plugins', 'orcavip-opencode-status.js')
     mkdirSync(join(customXdg, 'opencode', 'plugins'), { recursive: true })
-    writeFileSync(openCodePlugin, 'process.env.ORCA_AGENT_HOOK_PORT\n')
+    writeFileSync(openCodePlugin, 'process.env.ORCAVIP_AGENT_HOOK_PORT\n')
 
     const env = {
       PI_CODING_AGENT_DIR: customPiDir,
@@ -142,10 +142,10 @@ describe('removePluginHookFiles', () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-invalid-env-hook-files-'))
     dirs.push(root)
     const homeDir = join(root, 'home')
-    const defaultPiFile = seedPiExtension(join(homeDir, '.pi', 'agent'), 'orca-agent-status.ts')
+    const defaultPiFile = seedPiExtension(join(homeDir, '.pi', 'agent'), 'orcavip-agent-status.ts')
     const relativeTargetDir = join(root, 'relative-pi-target')
-    const relativeTargetFile = seedPiExtension(relativeTargetDir, 'orca-agent-status.ts')
-    const escapedFile = seedPiExtension(join(root, 'outside', 'agent'), 'orca-agent-status.ts')
+    const relativeTargetFile = seedPiExtension(relativeTargetDir, 'orcavip-agent-status.ts')
+    const escapedFile = seedPiExtension(join(root, 'outside', 'agent'), 'orcavip-agent-status.ts')
     const relativeOverride = relative(process.cwd(), relativeTargetDir)
     const env = {
       // Cross-drive Windows runners (D: cwd vs C: tmpdir) return an absolute path from relative().

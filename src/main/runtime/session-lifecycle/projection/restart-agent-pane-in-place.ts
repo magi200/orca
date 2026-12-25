@@ -115,7 +115,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       ) {
         return refuse(manual ? 'foreground_unverified' : 'busy')
       }
-      // A conversation started outside Orca holds no claim; it may have appeared during that await.
+      // A conversation started outside OrcaVIP holds no claim; it may have appeared during that await.
       if (await liveElsewhere()) {
         return refuse(manual ? 'shared_session' : 'busy')
       }

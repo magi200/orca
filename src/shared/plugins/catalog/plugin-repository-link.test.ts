@@ -9,7 +9,7 @@ const MIRROR_URL = 'https://github.com/stablyai/orca-community-mirror.git'
 const COMMIT = '87d2b2227e4aeb3816864d8d96b03ae276342da2'
 
 describe('pluginInstallTrustee', () => {
-  it('names the publisher of a community plugin mirrored in Orca’s organization (#50922)', () => {
+  it('names the publisher of a community plugin mirrored in OrcaVIP’s organization (#50922)', () => {
     expect(
       pluginInstallTrustee({
         url: MIRROR_URL,

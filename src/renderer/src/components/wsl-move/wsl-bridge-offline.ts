@@ -196,7 +196,7 @@ export function wslBridgeOfflineFolderGroupRows(
  * `restart`: the WSL hosts switch went off mid-run; offline lasts until relaunch, which lifts it
  * (even on WSL 1, so it comes first).
  * `move`: the existing move to the distro's host. `drivePath`: a Windows drive seen through WSL
- * reopens at its drive path, on WSL 1 too; `noDrivePath` when it has none Orca can open.
+ * reopens at its drive path, on WSL 1 too; `noDrivePath` when it has none OrcaVIP can open.
  * `none`: moves are paused (serve-only or a block), so only Remove is offered.
  */
 export type WslBridgeOfflineNextStep =

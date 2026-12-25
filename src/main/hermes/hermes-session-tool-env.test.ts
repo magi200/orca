@@ -74,8 +74,8 @@ const writeMark = (name: string, generation: string) =>
 
 beforeEach(async () => {
   home = await mkdtemp(join(tmpdir(), 'orca-hermes-session-env-'))
-  await mkdir(join(home, 'plugins', 'orca-status'), { recursive: true })
-  await writeFile(join(home, 'plugins', 'orca-status', '__init__.py'), getPluginInitSource())
+  await mkdir(join(home, 'plugins', 'orcavip-status'), { recursive: true })
+  await writeFile(join(home, 'plugins', 'orcavip-status', '__init__.py'), getPluginInitSource())
   await writeFile(join(home, 'config.yaml'), 'plugins:\n  enabled: [orca-status]\n')
 })
 
@@ -192,7 +192,7 @@ describe('publishHermesSessionToolEnv', () => {
     })
     await writeFile(join(sessionsDir(), 'closed-bot.json'), JSON.stringify({ orcaBot: '1' }))
     try {
-      const pluginFile = join(home, 'plugins', 'orca-status', '__init__.py')
+      const pluginFile = join(home, 'plugins', 'orcavip-status', '__init__.py')
       const script = [
         'import importlib.util, json, os, sys, types',
         'spec = importlib.util.spec_from_file_location("orca_status", sys.argv[1])',

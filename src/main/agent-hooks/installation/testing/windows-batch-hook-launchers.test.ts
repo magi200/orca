@@ -66,9 +66,9 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
         TEMP: root,
         TMP: root,
         ORCA_TEST_HOOK: scriptPath,
-        ORCA_AGENT_HOOK_PORT: String(port),
-        ORCA_AGENT_HOOK_TOKEN: 'fixture-token',
-        ORCA_PANE_KEY: 'fixture-pane',
+        ORCAVIP_AGENT_HOOK_PORT: String(port),
+        ORCAVIP_AGENT_HOOK_TOKEN: 'fixture-token',
+        ORCAVIP_PANE_KEY: 'fixture-pane',
         ...overrides
       },
       input: payload,
@@ -80,7 +80,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
 
   it('recovers a scrubbed token from a literal percent path by port', async () => {
     const appData = join(root, 'AppData %ORCA_TEST_PATH%')
-    const endpointDir = join(appData, 'orca-dev-wt', 'profile %ORCA_TEST_PATH%', 'agent-hooks')
+    const endpointDir = join(appData, 'orca-dev-wt', 'profile %ORCA_TEST_PATH%', 'orcavip-hooks')
     expect(
       writeEndpointFile(endpointDir, join(endpointDir, 'endpoint.cmd'), {
         port,
@@ -95,7 +95,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
     await launch(script, {
       APPDATA: appData,
       ORCA_TEST_PATH: 'different folder',
-      ORCA_AGENT_HOOK_TOKEN: ''
+      ORCAVIP_AGENT_HOOK_TOKEN: ''
     })
 
     expect(requests).toHaveLength(1)
@@ -104,9 +104,9 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
 
   it('silently skips a disappearing endpoint and delivers once with the later token', async () => {
     const appData = join(root, 'AppData')
-    const staleDir = join(appData, 'orca-dev', 'agent-hooks')
+    const staleDir = join(appData, 'orca-dev', 'orcavip-hooks')
     const stalePath = join(staleDir, 'endpoint.cmd')
-    const liveDir = join(appData, 'orca', 'agent-hooks')
+    const liveDir = join(appData, 'orcavip', 'orcavip-hooks')
     const fields = { port, env: 'fixture', version: '1' }
     expect(writeEndpointFile(staleDir, stalePath, { ...fields, token: 'stale-token' })).toBe(true)
     expect(
@@ -131,7 +131,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
     )
     await launch(script, {
       APPDATA: appData,
-      ORCA_AGENT_HOOK_TOKEN: '',
+      ORCAVIP_AGENT_HOOK_TOKEN: '',
       ORCA_TEST_STALE_ENDPOINT: stalePath
     })
 

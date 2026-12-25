@@ -53,7 +53,7 @@ function needsYouTitle(face: BotToolSignInFace | null, tool: string, t: Translat
     case 'unsupported':
       return t('chat.botCards.tool.unsupported', '{{tool}} isn’t supported yet', { tool })
     case 'update-needed':
-      return t('chat.botCards.tool.updateNeeded', '{{tool}} needs a newer Orca', { tool })
+      return t('chat.botCards.tool.updateNeeded', '{{tool}} needs a newer OrcaVIP', { tool })
     case 'signed-in':
     case null:
       return null

@@ -89,7 +89,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
       XDG_RUNTIME_DIR: join(dir, 'rt-a'),
       SSH_AUTH_SOCK: sock1
     })
-    const activePointer = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir).replace(/\.sock$/, '.active')}`
+    const activePointer = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir).replace(/\.sock$/, '.active')}`
     cleanups.push(() => {
       rmSync(launchedSock, { force: true })
       rmSync(`${launchedSock}.owner`, { force: true })
@@ -97,7 +97,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
       rmSync(activePointer, { force: true })
     })
     expect(launchedSock).toBe(
-      `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
+      `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(userDataDir)}`
     )
     expect(Buffer.byteLength(launchedSock, 'utf8')).toBeLessThanOrEqual(
       ORCAD_SSH_AUTH_SOCK_MAX_BYTES
@@ -194,7 +194,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
 
     // A symlink pointing to a directory at the refresh destination is rejected instead of moving a temp link inside it.
     const dirDestUd = join(dir, 'dir-dest-ud')
-    const dirDestLink = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(dirDestUd)}`
+    const dirDestLink = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(dirDestUd)}`
     const targetDir = join(dir, 'target-dir')
     mkdirSync(targetDir, { recursive: true })
     symlinkSync(targetDir, dirDestLink)
@@ -207,7 +207,7 @@ describe('orcad-ssh-auth-sock (#47388)', () => {
 
     // Pre-existing regular file at the refresh destination is never overwritten or deleted.
     const fileDestUd = join(dir, 'file-dest-ud')
-    const fileDestPath = `/tmp/orca-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(fileDestUd)}`
+    const fileDestPath = `/tmp/orcavip-ssh-${process.getuid?.()}/${orcadSshAuthSockFilename(fileDestUd)}`
     writeFileSync(fileDestPath, 'keep-me')
     cleanups.push(() => rmSync(fileDestPath, { force: true }))
     const fileRefreshCmd = orcadRefreshSshAuthSockCommand(LINUX_HOST, fileDestUd)!

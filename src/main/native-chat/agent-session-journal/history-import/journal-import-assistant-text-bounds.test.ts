@@ -107,7 +107,7 @@ describe('legacy import assistant text bounds', () => {
         expect(Buffer.byteLength(block.text, 'utf8')).toBe(TARGET_REPLY_BYTES)
         expect(block.text).toBe(assistantReply)
         expect(block.text.endsWith(FINAL_CITATION)).toBe(true)
-        expect(block.text).not.toContain('[Orca: output truncated —')
+        expect(block.text).not.toContain('[OrcaVIP: output truncated —')
       }
     }
 
@@ -116,7 +116,7 @@ describe('legacy import assistant text bounds', () => {
       const block = userMsg.body.blocks[0]
       expect(block?.type).toBe('text')
       if (block?.type === 'text') {
-        expect(block.text).toContain('[Orca: output truncated —')
+        expect(block.text).toContain('[OrcaVIP: output truncated —')
         expect(block.text).not.toContain('USER_END')
       }
     }

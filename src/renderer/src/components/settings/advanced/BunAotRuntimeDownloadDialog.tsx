@@ -95,17 +95,17 @@ export function BunAotRuntimeDownloadDialog({
             {mode === 'disable'
               ? t(
                   'settings.experimental.bunAotRuntime.dialog.disableDesc',
-                  'Orca will switch back to the standard Electron helper runtime on restart.'
+                  'OrcaVIP will switch back to the standard Electron helper runtime on restart.'
                 )
               : killSwitched
                 ? t(
                     'settings.experimental.bunAotRuntime.killSwitched',
-                    'Temporarily paused by a remote safety policy. Orca will use the standard Electron runtime.'
+                    'Temporarily paused by a remote safety policy. OrcaVIP will use the standard Electron runtime.'
                   )
                 : status?.state === 'ready'
                   ? t(
                       'settings.experimental.bunAotRuntime.dialog.readyDesc',
-                      'Restart Orca to launch background helpers with the compiled Bun AOT runtime.'
+                      'Restart OrcaVIP to launch background helpers with the compiled Bun AOT runtime.'
                     )
                   : t(
                       'settings.experimental.bunAotRuntime.dialog.downloadDesc',
