@@ -21,6 +21,7 @@ import { isResourceSessionActivationKey } from '../session-actions/resource-sess
 import { ChatRows } from './resource-usage-chat-row'
 import { firstRuntimePaneTitle } from '../workspace-attribution/resource-session-labels'
 import { useAppStore } from '@/store/index'
+import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ConnectorAvatar } from '@/components/ConnectorAvatar'
 import { readLiveRuntimePaneTitles } from '@/store/keyed-subscriptions/live-tab-title-store'
@@ -258,7 +259,11 @@ export const WorktreeRow = React.memo(function WorktreeRow({
     worktree.worktreeId === ORPHAN_WORKTREE_ID || worktree.repoId === UNATTRIBUTED_REPO_ID
   const isNavigable = !isSynthetic && !worktree.teammate
   // Why: Delete needs a sidebar worktree record; hidden for synthetic/SSH-only rows and the active worktree, but the row stays navigable.
-  const showWorktreeActions = !isSynthetic && storeRecord !== null && !isActive
+  const showWorktreeActions =
+    !isSynthetic &&
+    storeRecord !== null &&
+    !isActive &&
+    !belongsToOfficialOrca(storeRecord.path, storeRecord)
   const isMainWorktree = storeRecord?.isMainWorktree ?? false
   const rowLabel = storeRecord?.displayName?.trim() || worktree.worktreeName
 
