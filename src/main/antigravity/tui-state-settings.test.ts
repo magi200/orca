@@ -39,7 +39,7 @@ vi.mock('../agent-hooks/installation/scripts/managed-hook-script-refresh', async
     ) =>
       mod.restoreManagedScript(
         testPaths.dir && scriptPath === testPaths.winCmdScriptPath
-          ? join(testPaths.dir, '.orca', 'agent-hooks', 'antigravity-tui-state.cmd')
+          ? join(testPaths.dir, '.orcavip', 'orcavip-hooks', 'antigravity-tui-state.cmd')
           : scriptPath,
         content,
         options
@@ -54,7 +54,7 @@ const execFileAsync = promisify(execFile)
 
 it('applies, falls back, respects opt-out, removes cleanly, and surfaces removal write errors', async () => {
   const cmd = tui.getAntigravityTuiStatePosixCommand(
-    '/u/.orca/agent-hooks/antigravity-tui-state.sh'
+    '/u/.orcavip/orcavip-hooks/antigravity-tui-state.sh'
   )
   const apply = tui.applyManagedAntigravityTuiState
   const strip = tui.removeManagedAntigravityTuiState
@@ -122,15 +122,15 @@ it.skipIf(process.platform === 'win32')(
       const port = typeof addr === 'object' && addr ? addr.port : 0
       const endpoint = join(dir, 'endpoint.sh')
       const script = join(dir, 'antigravity-tui-state.sh')
-      fs.writeFileSync(endpoint, `ORCA_AGENT_HOOK_PORT=${port}\nORCA_AGENT_HOOK_TOKEN=tok\n`)
+      fs.writeFileSync(endpoint, `ORCAVIP_AGENT_HOOK_PORT=${port}\nORCA_AGENT_HOOK_TOKEN=tok\n`)
       fs.writeFileSync(script, tui.getAntigravityTuiStateScript('posix'))
       fs.chmodSync(script, 0o755)
       const env = {
         ...process.env,
-        ORCA_PANE_KEY: 'tab-1:11111111-1111-4111-8111-111111111111',
-        ORCA_AGENT_HOOK_ENV: 'production',
-        ORCA_AGENT_HOOK_VERSION: '1',
-        ORCA_AGENT_HOOK_ENDPOINT: endpoint,
+        ORCAVIP_PANE_KEY: 'tab-1:11111111-1111-4111-8111-111111111111',
+        ORCAVIP_AGENT_HOOK_ENV: 'production',
+        ORCAVIP_AGENT_HOOK_VERSION: '1',
+        ORCAVIP_AGENT_HOOK_ENDPOINT: endpoint,
         ORCA_HOOK_AGENT_PID: String(process.pid)
       }
       const send = async (agent_state: string, conversation_id: string) => {
@@ -170,13 +170,13 @@ it('replaces a v1.4.319 quoted Windows title and statusLine once on normal insta
   process.env.SystemRoot = 'C:\\Windows'
   const dir = fs.mkdtempSync(join(tmpdir(), 'orca-agy-tui-install-'))
   testPaths.dir = dir
-  testPaths.winCmdScriptPath = 'C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-tui-state.cmd'
+  testPaths.winCmdScriptPath = 'C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-tui-state.cmd'
   try {
     const settingsPath = join(dir, '.gemini', 'antigravity-cli', 'settings.json')
     const quotedTui =
-      'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-tui-state.cmd (call C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-tui-state.cmd 2>nul || exit /b 0)"'
+      'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-tui-state.cmd (call C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-tui-state.cmd 2>nul || exit /b 0)"'
     const expectedTui =
-      'C:\\Windows\\System32\\cmd.exe /d /v:off /c if exist C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-tui-state.cmd (call C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-tui-state.cmd 2^>nul ^|^| exit /b 0)'
+      'C:\\Windows\\System32\\cmd.exe /d /v:off /c if exist C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-tui-state.cmd (call C:\\Users\\alice\\.orcavip\\orcavip-hooks\\antigravity-tui-state.cmd 2^>nul ^|^| exit /b 0)'
     fs.mkdirSync(join(dir, '.gemini', 'antigravity-cli'), { recursive: true })
 
     for (const [initial, expected] of [
@@ -197,13 +197,13 @@ it('replaces a v1.4.319 quoted Windows title and statusLine once on normal insta
     ] as const) {
       fs.rmSync(`${settingsPath}.bak`, { force: true })
       fs.writeFileSync(settingsPath, `${JSON.stringify(initial, null, 2)}\n`)
-      await tui.installLocalAntigravityTuiStateSettings({ runtimePath: 'C:\\Orca\\Orca.exe' })
+      await tui.installLocalAntigravityTuiStateSettings({ runtimePath: 'C:\\OrcaVIP\\OrcaVIP.exe' })
       expect(JSON.parse(fs.readFileSync(settingsPath, 'utf8'))).toEqual(expected)
       expect(fs.existsSync(`${settingsPath}.bak`)).toBe(true)
 
       fs.rmSync(`${settingsPath}.bak`, { force: true })
       const afterFirst = fs.readFileSync(settingsPath, 'utf8')
-      await tui.installLocalAntigravityTuiStateSettings({ runtimePath: 'C:\\Orca\\Orca.exe' })
+      await tui.installLocalAntigravityTuiStateSettings({ runtimePath: 'C:\\OrcaVIP\\OrcaVIP.exe' })
       expect(fs.existsSync(`${settingsPath}.bak`)).toBe(false)
       expect(fs.readFileSync(settingsPath, 'utf8')).toBe(afterFirst)
     }

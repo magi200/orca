@@ -93,7 +93,7 @@ it('names a comment once the running reply takes it in, until that reply ends', 
   await eventually(() => expect(events()).toBeUndefined())
 })
 
-// Claude keeps it under its own id for the message; Orca sends a refused one again under the send's.
+// Claude keeps it under its own id for the message; OrcaVIP sends a refused one again under the send's.
 it.each([
   ['kept by the agent for its next reply', codex('t2', 0)],
   ['refused midway and sent again', null]

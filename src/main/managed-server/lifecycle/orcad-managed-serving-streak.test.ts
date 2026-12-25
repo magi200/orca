@@ -23,7 +23,7 @@ const transport = {
 const connection = transport as unknown as OrcadHostTransport
 const key = orcadLaunchBlockStreakKey(
   connection,
-  '/home/u/.orca-remote/.orcad-activation-transaction'
+  '/home/u/.orcavip-remote/.orcad-activation-transaction'
 )
 let clockMs = 0
 

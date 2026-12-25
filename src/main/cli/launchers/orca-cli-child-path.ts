@@ -44,7 +44,7 @@ export function prependOrcaCliDirToChildPath(
     if (platform !== 'win32') {
       env.ORCA_CLI_BIN_DIR = binDir
     }
-    env.ORCA_USER_DATA_PATH = opts.userDataPath
+    env.ORCAVIP_USER_DATA_PATH = opts.userDataPath
     env.ORCA_CLI_COMMAND = hostLauncher
     return hostLauncher
   }
@@ -71,11 +71,11 @@ export function prependOrcaCliDirToChildPath(
       env.PATH = [shimDir, ...inheritedEntries].join(pathDelimiter)
       const launcher = join(shimDir, 'orca')
       env.ORCA_CLI_COMMAND = launcher
-      env.ORCA_USER_DATA_PATH = opts.userDataPath
+      env.ORCAVIP_USER_DATA_PATH = opts.userDataPath
       return launcher
     }
   } else if (opts.resourcesPath && (platform === 'darwin' || platform === 'win32')) {
-    const bundledCliBin = join(opts.resourcesPath, 'bin')
+    const bundledCliBin = join(opts.resourcesPath, platform === 'win32' ? 'agent-bin' : 'bin')
     if (platform === 'darwin') {
       env.ORCA_CLI_BIN_DIR = bundledCliBin
     }

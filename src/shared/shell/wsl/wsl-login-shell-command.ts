@@ -102,8 +102,8 @@ export function buildWslInteractiveLoginShellCommand(): string {
     // Use the host-published content-addressed wrapper root, /p-translated by WSLENV. Retain userData fallback for older hosts.
     'if [ -n "${ORCA_SHELL_READY_ROOT:-}" ]; then',
     '  _orca_shell_ready_root="${ORCA_SHELL_READY_ROOT%/}"',
-    'elif [ -n "${ORCA_USER_DATA_PATH:-}" ]; then',
-    '  _orca_shell_ready_root="${ORCA_USER_DATA_PATH%/}/shell-ready"',
+    'elif [ -n "${ORCAVIP_USER_DATA_PATH:-}" ]; then',
+    '  _orca_shell_ready_root="${ORCAVIP_USER_DATA_PATH%/}/shell-ready"',
     'fi',
     '_orca_ready_pending=""',
     'case ",${ORCA_SHELL_FEATURES:-}," in',
