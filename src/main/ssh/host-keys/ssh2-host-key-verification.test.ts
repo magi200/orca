@@ -88,7 +88,7 @@ async function offerKey(
   return { accepted, outcome: verdict.rejection?.outcome ?? null }
 }
 
-describe('Orca host key store evidence', () => {
+describe('OrcaVIP host key store evidence', () => {
   it('never replaces a pinned key after the store could not be read', async () => {
     await trustHostKey(PINNED)
 

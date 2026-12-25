@@ -130,7 +130,7 @@ export class OrchestrationMailboxPointerHolds {
     }
   }
 
-  /** The agent exited, or Orca pressed its Stop: nothing will run the queued check. */
+  /** The agent exited, or OrcaVIP pressed its Stop: nothing will run the queued check. */
   forgetPty(ptyId: string): void {
     this.byPtyId.delete(ptyId)
   }

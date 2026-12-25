@@ -19,9 +19,9 @@ const repo: Repo = {
 }
 
 const worktree: Worktree = {
-  id: 'orca-plugins::/Users/me/orca/workspaces/orca-plugins/support-editable-excalidraw',
+  id: 'orca-plugins::/Users/me/orcavip/workspaces/orca-plugins/support-editable-excalidraw',
   repoId: repo.id,
-  path: '/Users/me/orca/workspaces/orca-plugins/support-editable-excalidraw',
+  path: '/Users/me/orcavip/workspaces/orca-plugins/support-editable-excalidraw',
   displayName: 'Support editable .excalidraw.svg and .excalidraw.png files',
   branch: 'support-editable-excalidraw',
   head: 'abc123',
@@ -40,16 +40,16 @@ const worktree: Worktree = {
 
 const shortWorktree: Worktree = {
   ...worktree,
-  id: 'orca-plugins::/Users/me/orca/workspaces/orca-plugins/fix-login',
-  path: '/Users/me/orca/workspaces/orca-plugins/fix-login',
+  id: 'orca-plugins::/Users/me/orcavip/workspaces/orca-plugins/fix-login',
+  path: '/Users/me/orcavip/workspaces/orca-plugins/fix-login',
   displayName: 'fix-login',
   branch: 'fix-login'
 }
 
 const thirdWorktree: Worktree = {
   ...worktree,
-  id: 'orca-plugins::/Users/me/orca/workspaces/orca-plugins/docs-refresh',
-  path: '/Users/me/orca/workspaces/orca-plugins/docs-refresh',
+  id: 'orca-plugins::/Users/me/orcavip/workspaces/orca-plugins/docs-refresh',
+  path: '/Users/me/orcavip/workspaces/orca-plugins/docs-refresh',
   displayName: 'docs-refresh',
   branch: 'docs-refresh'
 }
@@ -57,7 +57,7 @@ const thirdWorktree: Worktree = {
 function unsavedFile(worktreeId: string, name: string): OpenFile {
   return {
     id: `${worktreeId}::${name}`,
-    filePath: `/Users/me/orca/workspaces/orca-plugins/fix-login/${name}`,
+    filePath: `/Users/me/orcavip/workspaces/orca-plugins/fix-login/${name}`,
     relativePath: name,
     worktreeId,
     language: 'typescript',
@@ -125,7 +125,7 @@ function dialogFixture(
     /** The target is a folder workspace, whose folder stays on disk. */
     folder?: boolean
     incomplete?: boolean
-    /** Git status resolves with readError, as a worktree folder removed outside Orca does. */
+    /** Git status resolves with readError, as a worktree folder removed outside OrcaVIP does. */
     statusReadFailed?: boolean
     statusPending?: boolean
     ignored?: boolean
@@ -293,7 +293,7 @@ export const forceDelete = dialogFixture({
   deleteState: {
     isDeleting: false,
     error:
-      "fatal: '/Users/me/orca/workspaces/orca-plugins/fix-login' contains modified or untracked files, use --force to delete it",
+      "fatal: '/Users/me/orcavip/workspaces/orca-plugins/fix-login' contains modified or untracked files, use --force to delete it",
     canForceDelete: true,
     forceDeleteReason: 'dirty'
   }

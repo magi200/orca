@@ -1,4 +1,4 @@
-// A checkout removed from Orca stays hidden while git lists it, until an import or an Orca re-create.
+// A checkout removed from OrcaVIP stays hidden while git lists it, until an import or an OrcaVIP re-create.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -55,7 +55,7 @@ it('brings a forgotten checkout back when the user imports it', () => {
   expect(store.getRepo('r1')?.forgottenWorktreePaths).toEqual(['/wt/b'])
 })
 
-it('brings a forgotten checkout and its Task Folder member back when Orca creates them again', () => {
+it('brings a forgotten checkout and its Task Folder member back when OrcaVIP creates them again', () => {
   const store = createStore()
   const repo = makeRepo({ forgottenWorktreePaths: ['/tasks/t1/web', '/wt/b'] })
   store.addRepo(repo)

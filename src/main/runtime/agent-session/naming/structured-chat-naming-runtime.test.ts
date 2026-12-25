@@ -82,7 +82,7 @@ describe('Antigravity chat naming consent', () => {
 })
 
 describe("a provider's title for a bot's chats", () => {
-  // Orca session ids, so a /clear chain resolves to its root.
+  // OrcaVIP session ids, so a /clear chain resolves to its root.
   const SIDE_CHAT = '00000000-0000-4000-8000-0000000000a1'
   const OWNER_HOME = '00000000-0000-4000-8000-0000000000b1'
   const OWNER_HOME_CLEARED = '00000000-0000-4000-8000-0000000000b2'
@@ -195,7 +195,7 @@ describe("a provider's title for a bot's chats", () => {
     expect(store.getRecord(sessionId)?.conversationName).toBe(before)
   })
 
-  it('never gives a replaced Home back the Home name Orca saved in Codex', async () => {
+  it('never gives a replaced Home back the Home name OrcaVIP saved in Codex', async () => {
     const { store, naming } = await botHomeChats()
     const nameAfterCodexSays = async (name: string) => {
       await appendFile(

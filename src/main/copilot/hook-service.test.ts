@@ -26,7 +26,7 @@ vi.mock('node:os', async (original) => ({
   homedir: homedirMock
 }))
 
-// The keys and command event names of every orca.json written before native keys.
+// The keys and command event names of every orcavip.json written before native keys.
 const LEGACY_EVENTS =
   'SessionStart SessionEnd UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure subagentStart SubagentStop PreCompact Stop ErrorOccurred PermissionRequest Notification'.split(
     ' '
@@ -73,7 +73,7 @@ function expectNativeHooks(configPath: string): void {
 }
 
 it('moves managed hooks to native keys once, keeps user hooks, and removes only its own', () => {
-  const configPath = join(home, '.copilot', 'hooks', 'orca.json')
+  const configPath = join(home, '.copilot', 'hooks', 'orcavip.json')
   writeLegacyConfig(configPath, (event) =>
     getManagedHookDefinition(getManagedCommand(getManagedScriptPath(), event))
   )
@@ -88,8 +88,8 @@ it('moves managed hooks to native keys once, keeps user hooks, and removes only 
 })
 
 it('moves managed hooks to native keys on SSH and WSL hosts', async () => {
-  const configPath = join(home, '.copilot', 'hooks', 'orca.json')
-  const scriptPath = `${home.replaceAll('\\', '/')}/.orca/agent-hooks/copilot-hook.sh`
+  const configPath = join(home, '.copilot', 'hooks', 'orcavip.json')
+  const scriptPath = `${home.replaceAll('\\', '/')}/.orcavip/orcavip-hooks/copilot-hook.sh`
   writeLegacyConfig(configPath, (event) => ({
     type: 'command',
     bash: getPosixManagedCommand(scriptPath, event),
@@ -104,15 +104,15 @@ it('moves managed hooks to native keys on SSH and WSL hosts', async () => {
 it('still owns every Windows command an earlier version installed', () => {
   const isManaged = createManagedCommandMatcher('copilot-hook.cmd')
   const command = (event: string) =>
-    `C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.orca\\agent-hooks\\copilot-hook.cmd ${event}`
+    `C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.orcavip\\orcavip-hooks\\copilot-hook.cmd ${event}`
 
   expect(LEGACY_EVENTS.filter((event) => !isManaged(command(event)))).toEqual([])
 })
 
 it('keeps a custom PowerShell handler that passes its event to a user script', () => {
-  const configPath = join(home, '.copilot', 'hooks', 'orca.json')
+  const configPath = join(home, '.copilot', 'hooks', 'orcavip.json')
   const script =
-    "if (Test-Path -LiteralPath 'D:\\tools\\agent-hooks\\copilot-hook.cmd' -PathType Leaf) { & 'D:\\tools\\agent-hooks\\copilot-hook.cmd' 'Stop'; exit $LASTEXITCODE }"
+    "if (Test-Path -LiteralPath 'D:\\tools\\orcavip-hooks\\copilot-hook.cmd' -PathType Leaf) { & 'D:\\tools\\orcavip-hooks\\copilot-hook.cmd' 'Stop'; exit $LASTEXITCODE }"
   const encoded = `powershell.exe -NoProfile -EncodedCommand ${Buffer.from(script, 'utf16le').toString('base64')}`
   const custom: HookDefinition[] = [script, encoded].map((powershell) => ({
     type: 'command',
@@ -134,19 +134,19 @@ it('emits Windows backslash commands on plain SystemRoot and keeps slash output 
   vi.stubEnv('WINDIR', '')
   try {
     const isManaged = createManagedCommandMatcher('copilot-hook.cmd')
-    const plainPath = 'C:\\Users\\dev\\.orca\\agent-hooks\\copilot-hook.cmd'
+    const plainPath = 'C:\\Users\\dev\\.orcavip\\orcavip-hooks\\copilot-hook.cmd'
     const plainPreTool = getManagedCommand(plainPath, 'PreToolUse')
     expect(plainPreTool).toBe(
-      'C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.orca\\agent-hooks\\copilot-hook.cmd PreToolUse'
+      'C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.orcavip\\orcavip-hooks\\copilot-hook.cmd PreToolUse'
     )
     expect(getManagedCommand(plainPath, 'subagentStart')).toBe(
-      'C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.orca\\agent-hooks\\copilot-hook.cmd subagentStart'
+      'C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.orcavip\\orcavip-hooks\\copilot-hook.cmd subagentStart'
     )
     expect(isManaged(plainPreTool)).toBe(true)
 
     const fallbackPaths = [
-      'C:\\Users\\Jane Doe\\.orca\\agent-hooks\\copilot-hook.cmd',
-      'C:\\Users\\A&B\\.orca\\agent-hooks\\copilot-hook.cmd'
+      'C:\\Users\\Jane Doe\\.orcavip\\orcavip-hooks\\copilot-hook.cmd',
+      'C:\\Users\\A&B\\.orcavip\\orcavip-hooks\\copilot-hook.cmd'
     ]
     for (const scriptPath of fallbackPaths) {
       const encodedPayload = wrapWindowsHookCommand(scriptPath, {
@@ -163,7 +163,7 @@ it('emits Windows backslash commands on plain SystemRoot and keeps slash output 
       vi.stubEnv('SystemRoot', unsafeRoot)
       const slashRoot = unsafeRoot.replaceAll('\\', '/')
       expect(getManagedCommand(plainPath, 'PreToolUse')).toBe(
-        `${slashRoot}/System32/cmd.exe /d /c C:/Users/dev/.orca/agent-hooks/copilot-hook.cmd PreToolUse`
+        `${slashRoot}/System32/cmd.exe /d /c C:/Users/dev/.orcavip/orcavip-hooks/copilot-hook.cmd PreToolUse`
       )
       expect(getManagedCommand(fallbackPaths[0], 'PreToolUse')).toBe(
         wrapWindowsHookCommand(fallbackPaths[0], { ORCA_COPILOT_HOOK_EVENT: 'PreToolUse' })
@@ -180,7 +180,7 @@ it('preserves slash-form Windows entries when .copilot/settings.json lists disab
   vi.stubEnv('WINDIR', '')
   const readSpy = vi.spyOn(fileContentObservation, 'readObservedFileSync')
   try {
-    const configPath = join(home, '.copilot', 'hooks', 'orca.json')
+    const configPath = join(home, '.copilot', 'hooks', 'orcavip.json')
     const settingsPath = join(home, '.copilot', 'settings.json')
     const settingsReadCount = () =>
       readSpy.mock.calls.filter(([filePath]) => filePath === settingsPath).length

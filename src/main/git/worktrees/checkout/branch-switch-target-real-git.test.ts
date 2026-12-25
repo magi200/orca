@@ -31,7 +31,7 @@ describe('resolveBranchSwitchTarget against real Git', () => {
     const base = git(
       originPath,
       '-c',
-      'user.name=Orca Test',
+      'user.name=OrcaVIP Test',
       '-c',
       'user.email=orca@example.test',
       '-c',
@@ -84,7 +84,7 @@ describe('resolveBranchSwitchTarget against real Git', () => {
   it.each<{ target: BranchSwitchTarget; ref: string }>([
     // Why: git checkout reads @ as HEAD.
     { target: { kind: 'local', name: '@' }, ref: 'refs/heads/@' },
-    // Why: Orca's current-branch readers trim, so these would be read as the branch feat.
+    // Why: OrcaVIP's current-branch readers trim, so these would be read as the branch feat.
     { target: { kind: 'local', name: 'feat\u3000' }, ref: 'refs/heads/feat\u3000' },
     { target: { kind: 'local', name: '\u3000feat' }, ref: 'refs/heads/\u3000feat' },
     {

@@ -117,7 +117,7 @@ describe('Windows SSH telemetry classification and shell evidence', () => {
     )
     let caught: unknown
     try {
-      await installOrcadWindowsHostScript({ conn: writeTransport, host }, 'C:/Users/a/.orca')
+      await installOrcadWindowsHostScript({ conn: writeTransport, host }, 'C:/Users/a/.orcavip')
     } catch (err) {
       caught = err
     }
@@ -130,7 +130,7 @@ describe('Windows SSH telemetry classification and shell evidence', () => {
       return execCount === 1 ? fakeChannel('', 1) : fakeChannel('nope', 1)
     })
     try {
-      await installOrcadWindowsHostScript({ conn: execTransport, host }, 'C:/Users/a/.orca')
+      await installOrcadWindowsHostScript({ conn: execTransport, host }, 'C:/Users/a/.orcavip')
     } catch (err) {
       caught = err
     }
@@ -142,7 +142,7 @@ describe('Windows SSH telemetry classification and shell evidence', () => {
       return markerCount === 1 ? fakeChannel('', 1) : fakeChannel('missing-marker', 0)
     })
     try {
-      await installOrcadWindowsHostScript({ conn: markerTransport, host }, 'C:/Users/a/.orca')
+      await installOrcadWindowsHostScript({ conn: markerTransport, host }, 'C:/Users/a/.orcavip')
     } catch (err) {
       caught = err
     }

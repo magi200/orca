@@ -203,14 +203,14 @@ it('keeps the saved effort for a chat app message when the picked model has it',
   expect(await chat.ranOn('ARRIVES')).toEqual({ model: 'wide', effort: 'high' })
 })
 
-it('sends a chat app message on a model Orca does not know', async () => {
+it('sends a chat app message on a model OrcaVIP does not know', async () => {
   const chat = await openChat('dsh')
   await chat.pickModel('unlisted')
   await chat.send('ARRIVES', CHAT_APP).result
   expect(await chat.ranOn('ARRIVES')).toEqual({ model: 'unlisted', effort: '' })
 })
 
-it('still refuses a message typed in Orca', async () => {
+it('still refuses a message typed in OrcaVIP', async () => {
   const chat = await openChat('dsh')
   await chat.pickModel('quick')
   const typed = chat.send('TYPED')

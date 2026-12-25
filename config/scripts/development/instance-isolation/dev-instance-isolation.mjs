@@ -11,7 +11,7 @@ import net from 'node:net'
 import path from 'node:path'
 
 export const SHARED_DEV_PROFILE_DIR_NAME = 'orca-dev'
-// Why the "orca-dev" prefix: CLI/orchestration dev-mode checks match "orca-dev" in ORCA_USER_DATA_PATH.
+// Why the "orca-dev" prefix: CLI/orchestration dev-mode checks match "orca-dev" in ORCAVIP_USER_DATA_PATH.
 // Why short: runtime sockets live in userData and macOS caps socket paths at 104 bytes.
 export const WORKTREE_DEV_PROFILES_DIR_NAME = 'orca-dev-wt'
 export const WORKTREE_PROFILE_MARKER_FILE = 'orca-dev-worktree.json'
@@ -19,7 +19,7 @@ export const WORKTREE_PROFILE_NAME_PATTERN = /^[\da-f]{10}$/
 export const DEV_PROFILE_MODES = ['shared', 'worktree']
 
 // Why these ranges: clear of Vite's 5173+ (common in projects opened inside dev Orca),
-// Chrome's 9222, and Orca's production ports (pairing WebSocket 6768).
+// Chrome's 9222, and Orca's production ports (pairing WebSocket 6868).
 export const RENDERER_PORT_RANGE = { base: 15200, spread: 200 }
 export const CDP_PORT_RANGE = { base: 9333, spread: 200 }
 const PORT_SWEEP = 64
@@ -102,8 +102,8 @@ export function dropInheritedDevInstanceEnv(
   const hasInheritedUserDataPath = Boolean(
     inDevSession &&
     env.ORCA_DEV_USER_DATA_PATH &&
-    env.ORCA_USER_DATA_PATH &&
-    sameFilesystemPath(env.ORCA_DEV_USER_DATA_PATH, env.ORCA_USER_DATA_PATH, platform)
+    env.ORCAVIP_USER_DATA_PATH &&
+    sameFilesystemPath(env.ORCA_DEV_USER_DATA_PATH, env.ORCAVIP_USER_DATA_PATH, platform)
   )
   // An explicit override differs from the parent app's own userData; an inherited one matches it.
   if (hasInheritedUserDataPath && (fromOtherCheckout || hasExplicitProfile)) {

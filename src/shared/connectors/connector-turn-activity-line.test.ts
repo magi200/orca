@@ -87,7 +87,7 @@ describe('connectorTurnActivityLine', () => {
     expect(lineFor('Bash', { command, description })).toBe(expected)
   })
 
-  it("does not take an agent's words for Orca's own", () => {
+  it("does not take an agent's words for OrcaVIP's own", () => {
     const input = { command: 'ls', description: 'Running a command' }
     const command = connectorTurnCommand('Bash', input)
     expect(connectorTurnActivityLine('Bash', undefined, command)).toEqual({

@@ -81,36 +81,36 @@ it('keeps an unloadable row out of the DSH patch', async () => {
   installDsh('current', [])
   // Before DSH creates a profile nothing is proven, so the row is written.
   expect((await dshHookService.install()).state).toBe('installed')
-  expect(readPatch()).toContain('orca-agent-hooks')
+  expect(readPatch()).toContain('orcavip-agent-hooks')
 
   const profiles = join(home, '.dsh', 'profiles')
   writeAt(join(profiles, 'acp', 'package.json'), '{}')
   writeAt(join(profiles, 'dsh-tui', 'package.json'), '{}')
-  expect((await dshHookService.getStatus()).detail).not.toContain('restart Orca')
+  expect((await dshHookService.getStatus()).detail).not.toContain('restart OrcaVIP')
   const withheld = await dshHookService.install()
   expect(withheld).toMatchObject({ state: 'partial', managedHooksPresent: true })
   expect(withheld.detail).toContain('pnpm add @deepseek-ai/dsh-hooks-claude-code@')
-  expect(withheld.detail).toContain('restart Orca')
+  expect(withheld.detail).toContain('restart OrcaVIP')
   expect(readPatch()).toBe(USER_ROWS)
 
   // An unreadable profile may be a working one.
   const unreadable = join(profiles, 'dsh-tui', 'package.json')
   writeFileSync(unreadable, '{')
   await dshHookService.install()
-  expect(readPatch()).toContain('orca-agent-hooks')
+  expect(readPatch()).toContain('orcavip-agent-hooks')
   writeFileSync(unreadable, '{}')
   await dshHookService.install()
   expect(readPatch()).toBe(USER_ROWS)
 
   addPackages(join(profiles, 'acp'))
   expect((await dshHookService.install()).state).toBe('partial')
-  expect(readPatch()).toContain('orca-agent-hooks')
+  expect(readPatch()).toContain('orcavip-agent-hooks')
 })
 
 it('keeps the row unless every DSH installation is proven to lack the packages', async () => {
   writeAt(join(home, '.dsh', 'profiles', 'acp', 'package.json'), '{"dependencies":{}}')
   await dshHookService.install()
-  expect(readPatch()).toContain('orca-agent-hooks')
+  expect(readPatch()).toContain('orcavip-agent-hooks')
 
   installDsh('current', [])
   await dshHookService.install()
@@ -121,8 +121,8 @@ it('keeps the row unless every DSH installation is proven to lack the packages',
     state: 'not_installed',
     managedHooksPresent: false
   })
-  expect((await dshHookService.install()).detail).not.toContain('restart Orca')
-  expect(readPatch()).toContain('orca-agent-hooks')
+  expect((await dshHookService.install()).detail).not.toContain('restart OrcaVIP')
+  expect(readPatch()).toContain('orcavip-agent-hooks')
 })
 
 it('counts packages all DSH profiles share', async () => {
@@ -131,7 +131,7 @@ it('counts packages all DSH profiles share', async () => {
   writeAt(join(profiles, 'acp', 'package.json'), '{}')
   addPackages(profiles)
   expect((await dshHookService.install()).state).toBe('installed')
-  expect(readPatch()).toContain('orca-agent-hooks')
+  expect(readPatch()).toContain('orcavip-agent-hooks')
 })
 
 it('keeps the row on a remote host, whose DSH installation is unknown', async () => {
@@ -139,8 +139,8 @@ it('keeps the row on a remote host, whose DSH installation is unknown', async ()
   writeAt(join(profile, 'package.json'), '{}')
   const partial = await dshHookService.installRemote(localDiskSftp(), home)
   expect(partial).toMatchObject({ state: 'partial', managedHooksPresent: true })
-  expect(partial.detail).not.toContain('restart Orca')
-  expect(readPatch()).toContain('orca-agent-hooks')
+  expect(partial.detail).not.toContain('restart OrcaVIP')
+  expect(readPatch()).toContain('orcavip-agent-hooks')
 
   addPackages(profile)
   expect((await dshHookService.installRemote(localDiskSftp(), home)).state).toBe('installed')

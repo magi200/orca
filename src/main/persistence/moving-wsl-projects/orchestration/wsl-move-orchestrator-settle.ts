@@ -1,6 +1,6 @@
 /**
  * The step's settling of an earlier move an interruption left unfinished. It runs whoever started
- * that move and whether or not Orca's own moves are on, and never starts one. Its host is reached
+ * that move and whether or not OrcaVIP's own moves are on, and never starts one. Its host is reached
  * only while the distro runs.
  */
 import type { WslMoveRefusal } from '../../../../shared/wsl-move/wsl-move-driver-types'
@@ -47,7 +47,7 @@ export async function settleUnfinishedWslMove(
   return { record: dropped === settled ? settled : step.commit(dropped) }
 }
 
-/** A record read at startup, made true to what survived and to whether Orca's own moves are on. */
+/** A record read at startup, made true to what survived and to whether OrcaVIP's own moves are on. */
 export function adoptWslMoveRecord(
   ports: WslMoveOrchestratorPorts,
   record: WslMoveOrchestratorRecord,

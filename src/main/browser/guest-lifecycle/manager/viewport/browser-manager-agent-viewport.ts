@@ -182,7 +182,7 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerQueries 
     let userAgentCleared = true
     if (guest && !guest.isDestroyed()) {
       if (previousHeld?.keepUserAgent && !keepUserAgent && source !== 'load') {
-        // agent-browser's device user agent outlives the metrics; Orca's own identity takes over again.
+        // agent-browser's device user agent outlives the metrics; OrcaVIP's own identity takes over again.
         // A destroyed guest or detached debugger already dropped it.
         attempt.identity = cdp.beginViewportSetting(guest, 'identity')
         userAgentCleared =
@@ -289,7 +289,7 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerQueries 
     this.reapplyViewportSoon(guestId)
   }
 
-  /** Puts a held size or pane preset back after Orca dropped it, once the guest is settled. */
+  /** Puts a held size or pane preset back after OrcaVIP dropped it, once the guest is settled. */
   private reapplyViewportSoon(guestId: number): void {
     setImmediate(() =>
       runOutsideRemoteCliBrowserScope(() => {
@@ -307,7 +307,7 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerQueries 
           return
         }
         if (held?.keepUserAgent) {
-          // The device user agent went with the old CDP session; Orca's mobile identity stands in.
+          // The device user agent went with the old CDP session; OrcaVIP's mobile identity stands in.
           this.agentViewportByTabId.set(browserTabId, { ...held, keepUserAgent: false })
         }
         void this.setViewportOverride(browserTabId, paneOverride, { source: 'load' })

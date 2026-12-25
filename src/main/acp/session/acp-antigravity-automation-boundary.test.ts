@@ -210,7 +210,7 @@ it('drains queued chat automation runs ahead of mail and attributes a solo run t
     prompt: [
       {
         type: 'text',
-        text: '[Orca sent this automation run. No person sent a new message.]\n\nDeadline check.'
+        text: '[OrcaVIP sent this automation run. No person sent a new message.]\n\nDeadline check.'
       }
     ]
   })
@@ -240,7 +240,7 @@ it('drains queued chat automation runs ahead of mail and attributes a solo run t
     prompt: [
       {
         type: 'text',
-        text: '[Orca sent this automation run. No person sent a new message.]\n\nSolo reminder.'
+        text: '[OrcaVIP sent this automation run. No person sent a new message.]\n\nSolo reminder.'
       }
     ]
   })

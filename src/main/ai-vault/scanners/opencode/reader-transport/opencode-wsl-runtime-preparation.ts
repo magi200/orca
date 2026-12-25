@@ -200,7 +200,7 @@ async function prepare(
     }
   }
   if (!reader) {
-    throw new Error('The bundled WSL SQLite reader is missing. Reinstall Orca to repair it.')
+    throw new Error('The bundled WSL SQLite reader is missing. Reinstall OrcaVIP to repair it.')
   }
   const hasDatabase = await run({
     script: [
@@ -252,7 +252,7 @@ async function prepare(
     }
     // Reuse SSH runtime-store validation; leave legacy vault-sqlite Bun installations untouched.
     const host = getRemoteHostPlatform(arch === 'x86_64' ? 'linux-x64' : 'linux-arm64')
-    const runtimeDir = nodeRuntimeStoreDir(host, `${home}/.cache/orca`, target)
+    const runtimeDir = nodeRuntimeStoreDir(host, `${home}/.cache/orcavip`, target)
     executable = posixNodeRuntimeExecutable(host, runtimeDir)
     const probe = await run({
       script: probeRemoteNodeRuntimeCommand(host, runtimeDir, target),

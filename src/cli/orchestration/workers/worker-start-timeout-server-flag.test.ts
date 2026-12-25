@@ -86,7 +86,7 @@ describe('worker-start timeout recovery target', () => {
     ])
   })
 
-  it('asks the paired server about a forwarded start this Orca holds no receipt for', async () => {
+  it('asks the paired server about a forwarded start this OrcaVIP holds no receipt for', async () => {
     const query = await recoveryQueryCommand(new Map([['on', 'devbox']]), (on) =>
       on === 'devbox' ? PENDING : { requestId: 'request_1', state: 'absent' }
     )
@@ -106,7 +106,7 @@ describe('worker-start timeout recovery target', () => {
 
   it.each([
     ['leaves a completed start only the paired server reports unconfirmed', 'devbox', undefined],
-    ['returns a completed start this Orca recorded', undefined, 'dispatch:1']
+    ['returns a completed start this OrcaVIP recorded', undefined, 'dispatch:1']
   ])('%s', async (_case, holder, dispatchId) => {
     const receipt = { dispatchId: 'dispatch:1', taskId: 'task_1', state: 'ready' }
     const recovered = await reconcileWorkerStartTimeout(

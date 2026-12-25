@@ -23,7 +23,7 @@ export function botRequestRecord(db: OrchestrationDb, messageId: string): BotReq
   }
 }
 
-// No caller can send as the notice's sender, so its list is Orca's own.
+// No caller can send as the notice's sender, so its list is OrcaVIP's own.
 const NOTICE_REQUESTS_SQL = `SELECT listed.value AS id FROM messages n
   CROSS JOIN json_each(n.payload, '$.incomingRequestIds') listed
   WHERE n.id = ? AND n.from_handle = ?`
@@ -94,8 +94,8 @@ export function answersRequest(
   return id ? { answersRequest: id } : {}
 }
 
-/** Who sent a request: this Orca's own bot, or a sender on a paired computer (either side of the
- *  pairing). That bot is no bot of this Orca's, so only its name is kept, beside its computer. */
+/** Who sent a request: this OrcaVIP's own bot, or a sender on a paired computer (either side of the
+ *  pairing). That bot is no bot of this OrcaVIP's, so only its name is kept, beside its computer. */
 export function botRequestSender(
   { bot, sessionless }: Pick<ActingSender, 'bot' | 'sessionless'>,
   {

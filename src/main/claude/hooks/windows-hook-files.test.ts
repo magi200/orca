@@ -68,7 +68,7 @@ const EVENTS_2_1_139 = words(
 const FALLBACK_SCRIPT =
   "$ProgressPreference='SilentlyContinue'; " +
   'try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; ' +
-  "$scriptPath = Join-Path $env:USERPROFILE '.orca\\agent-hooks\\claude-hook.cmd'; " +
+  "$scriptPath = Join-Path $env:USERPROFILE '.orcavip\\orcavip-hooks\\claude-hook.cmd'; " +
   'if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; ' +
   "[Console]::In.ReadToEnd() | Out-Null; Write-Output '{}'; exit 0"
 const FALLBACK_HOOK = {
@@ -109,7 +109,7 @@ describe('Windows Claude hook helper check', () => {
   let settings: GlobalSettings
   let directHook: Record<string, unknown>
   const p = (...parts: string[]) => join(root, ...parts)
-  const exePath = () => p('home', '.orca', 'agent-hooks', 'orca-agent-hook.exe')
+  const exePath = () => p('home', '.orcavip', 'orcavip-hooks', 'orca-agent-hook.exe')
   const settingsPath = () => p('home', '.claude', 'settings.json')
   const readPluginHook = (needle: string) =>
     vi.waitFor(() => {
@@ -161,7 +161,7 @@ describe('Windows Claude hook helper check', () => {
       agentStatusHooksEnabled: true,
       agentHookAdmission: { version: 3, phase: 'settled', selectedHookIds: ['claude'] }
     }
-    const script = p('home', '.orca', 'agent-hooks', 'claude-hook.cmd')
+    const script = p('home', '.orcavip', 'orcavip-hooks', 'claude-hook.cmd')
     directHook = { type: 'command', command: exePath(), args: ['claude', script], timeout: 10 }
     m.cliPresence = { state: 'found', executablePath: CLAUDE_EXE }
     m.waitForPublish = null

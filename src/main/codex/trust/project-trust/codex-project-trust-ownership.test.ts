@@ -1,7 +1,7 @@
 /**
- * Ownership for the [projects."<path>"] tables Orca's preflight trust writes:
+ * Ownership for the [projects."<path>"] tables OrcaVIP's preflight trust writes:
  * a removed worktree's entry must die with the worktree, while a table that
- * existed at the path before Orca first wrote it stays the user's.
+ * existed at the path before OrcaVIP first wrote it stays the user's.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -43,7 +43,7 @@ vi.mock('../../configuration/toml/config-toml-atomic-write', async (importOrigin
 const PROJECT = '/tmp/worktrees/feature-r1'
 const OTHER = '/tmp/worktrees/other-r1'
 
-describe('Orca-created project trust lifecycle', () => {
+describe('OrcaVIP-created project trust lifecycle', () => {
   let userDataDir: string
   let managedConfigPath: string
   let accountConfigPath: string
@@ -53,8 +53,8 @@ describe('Orca-created project trust lifecycle', () => {
 
   beforeEach(() => {
     userDataDir = mkdtempSync(join(tmpdir(), 'orca-pretrust-ownership-'))
-    previousUserDataPath = process.env.ORCA_USER_DATA_PATH
-    process.env.ORCA_USER_DATA_PATH = userDataDir
+    previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
+    process.env.ORCAVIP_USER_DATA_PATH = userDataDir
     const managedHome = join(userDataDir, 'codex-runtime-home', 'home')
     const accountHome = join(userDataDir, 'codex-accounts', 'acct-1', 'home')
     const systemHome = join(userDataDir, 'system-home', '.codex')
@@ -71,9 +71,9 @@ describe('Orca-created project trust lifecycle', () => {
     beforePublish.run = null
     rmSync(userDataDir, { recursive: true, force: true })
     if (previousUserDataPath === undefined) {
-      delete process.env.ORCA_USER_DATA_PATH
+      delete process.env.ORCAVIP_USER_DATA_PATH
     } else {
-      process.env.ORCA_USER_DATA_PATH = previousUserDataPath
+      process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
     }
   })
 
@@ -100,7 +100,7 @@ describe('Orca-created project trust lifecycle', () => {
     expect(readFileSync(managedConfigPath, 'utf8')).not.toContain('trust_level')
   })
 
-  it('removes the tables Orca created for a removed worktree, per account, and keeps other paths', async () => {
+  it('removes the tables OrcaVIP created for a removed worktree, per account, and keeps other paths', async () => {
     await markCodexProjectTrusted(PROJECT, [managedConfigPath, accountConfigPath])
     await markCodexProjectTrusted(OTHER, [managedConfigPath])
     expect(readFileSync(managedConfigPath, 'utf-8')).toContain(`[projects."${PROJECT}"]`)
@@ -116,7 +116,7 @@ describe('Orca-created project trust lifecycle', () => {
     expect(readFileSync(managedConfigPath, 'utf-8')).toContain(`[projects."${OTHER}"]`)
   })
 
-  it('keeps a table that existed at the path before Orca wrote it', async () => {
+  it('keeps a table that existed at the path before OrcaVIP wrote it', async () => {
     const userTable = [`[projects."${PROJECT}"]`, 'trust_level = "untrusted"', ''].join('\n')
     writeFileSync(managedConfigPath, userTable)
     writeFileSync(accountConfigPath, userTable)
@@ -245,7 +245,7 @@ describe('Orca-created project trust lifecycle', () => {
     }
     const refused = `[projects."${PROJECT}"]\ntrust_level = "untrusted"\n`
     const trusted = `[projects."${PROJECT}"]\ntrust_level = "trusted"\n`
-    // A baseline from before Orca recorded the refusals it copied.
+    // A baseline from before OrcaVIP recorded the refusals it copied.
     writeFileSync(
       join(homes.runtimeHomePath, '.orca-config-settings-baseline.json'),
       JSON.stringify({ version: 3, settings: {}, mcpServers: [] })
@@ -261,7 +261,7 @@ describe('Orca-created project trust lifecycle', () => {
     }
   })
 
-  it('does not delete a table the user replaced after Orca created the original', async () => {
+  it('does not delete a table the user replaced after OrcaVIP created the original', async () => {
     await markCodexProjectTrusted(PROJECT, [managedConfigPath])
     const replacement = [
       `[projects."${PROJECT}"]`,
@@ -313,7 +313,7 @@ describe('Orca-created project trust lifecycle', () => {
     const projectTables = Array.from(
       { length: 3_300 },
       (_, i) =>
-        `[projects."/Users/me/orca/workspaces/repo/feature-${i}"]\ntrust_level = "trusted"\n`
+        `[projects."/Users/me/orcavip/workspaces/repo/feature-${i}"]\ntrust_level = "trusted"\n`
     ).join('\n')
     for (const configPath of configs) {
       writeFileSync(configPath, projectTables)
