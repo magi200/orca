@@ -70,41 +70,74 @@ function ComputerUpdateRow({
   const copy = useWebAppCopy()
   const update = useHostOrcaUpdate(hostId)
   const run = useComputerUpdateState(hostId)
-  const [status, setStatus] = useState<HostStatusReply | null>(null)
-  const [checking, setChecking] = useState(false)
   const [open, setOpen] = useState(false)
-  useEffect(
-    () => (client ? startRuntimeStatusProbe(client, (next) => next && setStatus(next)) : undefined),
-    [client]
-  )
-  // Older computers, and a page opened by a pairing link, can't be updated from here.
-  const updatable =
-    canLockPlan() &&
-    appSession().login !== null &&
-    canUpdateOrcaFromPhone(status?.capabilities ?? [], status?.remoteUpdateSupport)
-  const look = (force: boolean) => {
-    if (client && updatable && !updateRuns(hostId)) {
-      setChecking(true)
-      void checkComputer(client, hostId, force).finally(() => setChecking(false))
+  const [attempt, retry] = useState(0)
+  const [result, setResult] = useState<{
+    client: RpcClient
+    confirming: boolean
+    status: HostStatusReply | null
+    state: 'unknown' | 'manual' | 'ready'
+  } | null>(null)
+  const active = updateRuns(hostId)
+  const confirming = open && !active
+  useEffect(() => {
+    setResult(null)
+    if (!client || active) {
+      return
     }
-  }
-  useEffect(() => look(false), [client, updatable, hostId])
+    let cancelled = false
+    const unknown = () => setResult({ client, confirming, status: null, state: 'unknown' })
+    const stop = startRuntimeStatusProbe(
+      client,
+      (status) => {
+        if (!status) {
+          unknown()
+          return
+        }
+        if (
+          !canLockPlan() ||
+          !appSession().login ||
+          !canUpdateOrcaFromPhone(status.capabilities ?? [], status.remoteUpdateSupport)
+        ) {
+          setResult({ client, confirming, status, state: 'manual' })
+          return
+        }
+        void checkComputer(client, hostId, attempt > 0 && !confirming).then((ok) => {
+          if (!cancelled) {
+            setResult({ client, confirming, status, state: ok ? 'ready' : 'unknown' })
+          }
+        })
+      },
+      unknown
+    )
+    return () => {
+      cancelled = true
+      stop()
+    }
+  }, [client, hostId, attempt, active, confirming])
 
-  const now = update.snapshot?.appVersion ?? status?.appVersion ?? ''
-  const offered = offeredOrcaVersion(update.snapshot)
+  const current = result?.client === client && result.confirming === confirming ? result : null
+  const checking = client !== null && !current
+  const manual =
+    current?.state === 'manual' ||
+    (current?.state === 'ready' && !update.snapshot?.support.automatic)
+  const supported = current?.state === 'ready' && !manual
+  const now = (supported && update.snapshot?.appVersion) || current?.status?.appVersion || ''
+  const offered = supported ? offeredOrcaVersion(update.snapshot) : null
   const next = offered !== null && !hasReachedAppVersion(now, offered) ? offered : null
   const line = run
     ? stageLine(run, update, copy)
-    : client === null
+    : !client
       ? copy('computerAway')
-      : status === null
+      : checking
         ? copy('stageChecking')
-        : !updatable
-          ? [now, copy('updateByHand')].filter(Boolean).join(' · ')
+        : manual
+          ? [now, copy('updateByHand')].filter(Boolean).join(' \u00b7 ')
           : next
             ? copy('versionOut', { now, next })
-            : copy(versionLineKey(update, checking), { now })
-  const canStart = client !== null && updatable && next !== null
+            : copy(supported ? versionLineKey(update) : 'versionUnknown', { now: now || name })
+  const canStart = next !== null
+  const refresh = () => retry((n) => n + 1)
   return (
     <>
       <ListRow
@@ -112,7 +145,13 @@ function ComputerUpdateRow({
         subtitle={line}
         subtitleLines={3}
         busy={checking && !run}
-        onPress={run || canStart ? () => setOpen(true) : updatable ? () => look(true) : undefined}
+        onPress={
+          run || canStart
+            ? () => setOpen(true)
+            : client && !manual && !checking
+              ? refresh
+              : undefined
+        }
         accessory={
           !run && canStart ? (
             <TextButton
@@ -128,19 +167,27 @@ function ComputerUpdateRow({
         visible={open}
         hostId={hostId}
         name={name}
-        connected={client !== null}
+        availability={
+          !client
+            ? 'away'
+            : checking
+              ? 'checking'
+              : manual
+                ? 'manual'
+                : supported
+                  ? 'ready'
+                  : 'unknown'
+        }
+        onRetry={refresh}
         onClose={() => setOpen(false)}
       />
     </>
   )
 }
 
-function versionLineKey(update: HostOrcaUpdate, checking: boolean) {
+function versionLineKey(update: HostOrcaUpdate) {
   const status = update.snapshot?.status
-  if (checking || status === undefined || status.state === 'checking') {
-    return 'versionChecking'
-  }
-  if (status.state === 'not-available') {
+  if (status?.state === 'not-available') {
     return status.delayedUpdate ? 'versionHeld' : 'versionNewest'
   }
   return 'versionUnknown'

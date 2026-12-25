@@ -47,5 +47,5 @@ export async function checkComputer(
     }
     await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN_MS))
   }
-  return true
+  return false
 }
