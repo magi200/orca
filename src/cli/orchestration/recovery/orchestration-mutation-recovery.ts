@@ -47,7 +47,7 @@ export function orchestrationMutationRecoveryError(
     ? [...originalCommand, '--retry-request', requestId]
     : undefined
   const executable = originalCommand?.[0] ?? resolveOrchestrationCliExecutable()
-  // A command forwarded to a paired server keeps its receipt there; else ask the Orca it chose.
+  // A command forwarded to a paired server keeps its receipt there; else ask the OrcaVIP it chose.
   const receiptServer =
     typeof data?.server === 'string'
       ? data.server
@@ -68,7 +68,7 @@ export function orchestrationMutationRecoveryError(
         ...receiptTarget,
         '--json'
       ]
-  // Without the pairing code it would ask a different Orca, whose answer would mislead.
+  // Without the pairing code it would ask a different OrcaVIP, whose answer would mislead.
   const queryCommand = typeof flags?.get('pairing-code') === 'string' ? undefined : query
   const recovery = {
     orchestrationRequestId: requestId,
@@ -81,8 +81,8 @@ export function orchestrationMutationRecoveryError(
   }
   const retryStep = retryCommand
     ? dispatchId
-      ? `After inspecting the Dispatch, if keyed recovery is still needed, run ${renderCommand(retryCommand)} from this same terminal. --retry-request reuses the same operation identity so Orca can replay, join, or safely recover it without starting a separate duplicate.`
-      : `If request-show reports completed or pending, run ${renderCommand(retryCommand)} from this same terminal. --retry-request reuses the same operation identity so Orca can replay, join, or safely recover it without starting a separate duplicate. If request-show reports absent, inspect the affected state before deciding whether to retry; absence does not prove a retry is safe.`
+      ? `After inspecting the Dispatch, if keyed recovery is still needed, run ${renderCommand(retryCommand)} from this same terminal. --retry-request reuses the same operation identity so OrcaVIP can replay, join, or safely recover it without starting a separate duplicate.`
+      : `If request-show reports completed or pending, run ${renderCommand(retryCommand)} from this same terminal. --retry-request reuses the same operation identity so OrcaVIP can replay, join, or safely recover it without starting a separate duplicate. If request-show reports absent, inspect the affected state before deciding whether to retry; absence does not prove a retry is safe.`
     : 'Recovery is blocked until the exact original command is available; no retry command was emitted.'
   const readsStdin = retryCommand?.some(
     (arg, i) => arg === '-' && /^--[\w-]+-file$/.test(retryCommand[i - 1] ?? '')
@@ -94,7 +94,7 @@ export function orchestrationMutationRecoveryError(
         ]
       : unsent
         ? [
-            `Once Orca responds, run ${retryCommand ? renderCommand(retryCommand) : `the same original command with --retry-request ${requestId}`} from this same terminal. --retry-request keeps the same operation identity, so the rerun cannot apply it twice.`
+            `Once OrcaVIP responds, run ${retryCommand ? renderCommand(retryCommand) : `the same original command with --retry-request ${requestId}`} from this same terminal. --retry-request keeps the same operation identity, so the rerun cannot apply it twice.`
           ]
         : [
             queryCommand
@@ -109,7 +109,7 @@ export function orchestrationMutationRecoveryError(
     inProgress
       ? undefined
       : unsent
-        ? 'Nothing was sent: Orca did not answer the check that runs before the orchestration mutation, so the mutation did not run.'
+        ? 'Nothing was sent: OrcaVIP did not answer the check that runs before the orchestration mutation, so the mutation did not run.'
         : 'The orchestration mutation may already have taken effect; do not assume it failed.',
     ...nextSteps,
     typeof data?.failedStage === 'string' ? `Failed stage: ${data.failedStage}.` : undefined,
@@ -139,7 +139,7 @@ export function orchestrationMutationRecoveryError(
 }
 
 function recoveryTargetArgs(flags?: ReadonlyMap<string, string | boolean>): string[] {
-  // An outer --on send goes through the caller's Orca, suppressing any ambient pairing.
+  // An outer --on send goes through the caller's OrcaVIP, suppressing any ambient pairing.
   if (flags?.has('on')) {
     return ['--environment', 'local']
   }
@@ -308,7 +308,7 @@ function shellQuote(value: string): string {
 
 function stripUnsafeRetryAdvice(message: string, requestId: string): string {
   return message
-    .replace(' Restart Orca and try again.', '')
+    .replace(' Restart OrcaVIP and try again.', '')
     .replace(' Retry the command.', '')
     .replace(` Orchestration mutation request ID: ${requestId}.`, '')
 }

@@ -217,7 +217,7 @@ const hermesEnvPatch = (home: string, extra?: Record<string, string>): Partial<G
   agentDefaultEnv: { hermes: { HERMES_HOME: home, ...extra } }
 })
 
-it('records v3 waiting admission only when pristine across Orca roots and local agent folders', async () => {
+it('records v3 waiting admission only when pristine across OrcaVIP roots and local agent folders', async () => {
   const scope = makeTempDir('orca-birth-pristine-')
   const [home, userData] = [join(scope, 'home'), join(scope, 'user-data')]
   mkdirSync(home, { recursive: true })
@@ -249,7 +249,7 @@ it('stays legacy and writes nothing when the local footprint reader finds an exi
   mkdirSync(join(home, '.claude'), { recursive: true })
   writeFileSync(
     join(home, '.claude', 'settings.json'),
-    JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: 'orca-agent-status stop' }] }] } })
+    JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: 'orcavip-agent-status stop' }] }] } })
   )
   const store = createAsyncTestStore(scope)
   await startProof(store, { readFootprint: localFootprint(home) })
@@ -260,8 +260,8 @@ const noWaitCases: readonly (readonly [string, ProveInput])[] = [
   ['a saved profile', { saved: true }],
   ['a build with birth capture dormant', { active: false }],
   ['Electron serve mode', { isServeMode: true }],
-  ['an Orca folder that already has content', { rootTrace: 'present' }],
-  ['an Orca folder that cannot be read', { rootTrace: 'unknown' }]
+  ['an OrcaVIP folder that already has content', { rootTrace: 'present' }],
+  ['an OrcaVIP folder that cannot be read', { rootTrace: 'unknown' }]
 ]
 
 it.each(noWaitCases)('keeps %s on the default route without waiting or reading', (_name, input) => {
@@ -510,28 +510,28 @@ it('repairs a queued durable Hermes home change after the held repair dispatched
   expect(hookDispatches.map((entry) => entry.hermesHome)).toEqual([join(dir, 'B'), value])
 })
 
-it('treats every Orca data root, inherited custom root, SQLite-only entry, and saved-profile marker as a trace', () => {
+it('treats every OrcaVIP data root, inherited custom root, SQLite-only entry, and saved-profile marker as a trace', () => {
   const base = makeTempDir('orca-root-traces-')
   const traceFiles = [
     'user-data/orca-profile-index.json',
     'user-data/orca-profile-index.json.bak',
     'user-data/orca-data.json',
     'user-data/orca-profile-state.sqlite',
-    'home/.orca/marker',
-    'home/.orca-remote/marker',
-    'home/.config/orca/x',
-    'home/.local/share/Orca/x',
+    'home/.orcavip/marker',
+    'home/.orcavip-remote/marker',
+    'home/.config/orcavip/x',
+    'home/.local/share/OrcaVIP/x',
     'home/Library/Application Support/orca-dev/x',
     'xdg-cfg/orca-dev-wt/x',
-    'xdg-data/orca/x',
+    'xdg-data/orcavip/x',
     'custom-A/orca-profile-index.json',
     'custom-legacy/orca-profile-index.json'
   ]
   const env = {
     XDG_CONFIG_HOME: join(base, 'xdg-cfg'),
     XDG_DATA_HOME: join(base, 'xdg-data'),
-    ORCA_USER_DATA_PATH: join(base, 'custom-A'),
-    ORCA_USER_DATA: join(base, 'custom-legacy')
+    ORCAVIP_USER_DATA_PATH: join(base, 'custom-A'),
+    ORCAVIP_USER_DATA: join(base, 'custom-legacy')
   }
   const userData = join(base, 'user-data')
   const roots = [userData, ...knownOrcaAccountRoots(join(base, 'home'), env)]
@@ -567,7 +567,7 @@ it('treats every Orca data root, inherited custom root, SQLite-only entry, and s
     'win32'
   )
   expect(readOrcaRootTrace(winRoots, [], false)).toBe('absent')
-  mkdirSync(join(winHome, 'AppData', 'Roaming', 'orca'), { recursive: true })
+  mkdirSync(join(winHome, 'AppData', 'Roaming', 'orcavip'), { recursive: true })
   expect(readOrcaRootTrace(winRoots, [], false)).toBe('present')
 })
 

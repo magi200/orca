@@ -2,7 +2,7 @@ import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-vi
 import { botShareScopeOf } from '../../../bots/team-share/bot-share-chats'
 import { viewedAnswer } from '../../../bots/team-share/bot-share-connector-views'
 import { SHARE_BY_BOT } from '../../../../shared/bots/bot-share-rpc-methods'
-// `bots.slack.*`: a bot's Slack app and the account's Slack config grants, as this host's own Orca
+// `bots.slack.*`: a bot's Slack app and the account's Slack config grants, as this host's own OrcaVIP
 // account, for whichever of its clients asks (its own window, a paired desktop or the web client).
 import {
   BOT_SLACK_DESKTOP_ERRORS,
@@ -31,7 +31,7 @@ import { CONNECT_ACCOUNT_CHANGED } from '../../../../shared/connectors/connector
 import { defineMethod, type RpcContext } from '../core'
 import { recordAddedSlack, recordSlack } from './bots-slack-record'
 
-/** Runs `run` with this host's cloud client, as the host's own Orca account. */
+/** Runs `run` with this host's cloud client, as the host's own OrcaVIP account. */
 export function withHostCloudClient<T>(
   context: RpcContext,
   run: (client: BotsCloudClient) => Promise<BotSlackResult<T>>
@@ -56,7 +56,7 @@ async function setUpSlackApp(
   expectedAccountId?: string
 ) {
   const { runtime } = context
-  // The owner's approval of Orca adds bots only for the owner: a teammate gets the bot's own link.
+  // The owner's approval of OrcaVIP adds bots only for the owner: a teammate gets the bot's own link.
   const mayUseOrca = viaOrca === true && botShareScopeOf(context) === null
   const cloud = runtime.getConnectorCloud()
   const accountChanged = { ok: false as const, error: CONNECT_ACCOUNT_CHANGED }
@@ -206,7 +206,7 @@ export const BOT_SLACK_METHODS = [
     handler: ({ expectedAccountId, ...params }, context) =>
       setUpSlackApp(context, params, expectedAccountId)
   }),
-  // Another signed-in Orca account (a paired desktop's own) creates the app with its grant; the code
+  // Another signed-in OrcaVIP account (a paired desktop's own) creates the app with its grant; the code
   // is spent only by that desktop's own cloud session, never through any runtime's RPC.
   defineMethod({
     name: 'bots.slack.handOff',

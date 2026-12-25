@@ -10,7 +10,7 @@ export const EXIT_CODES_NOTE =
 export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'create'],
-    summary: 'Scaffold a new Orca plugin from a template',
+    summary: 'Scaffold a new OrcaVIP plugin from a template',
     rootHelp: { section: 'Plugins', order: -1, summary: 'Scaffold a plugin from a template' },
     usage: `orca plugin create <dir> --template <${TEMPLATES}> [--publisher <name>] [--id <id>] [--name <display name>] [--json]`,
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dir', 'template', 'publisher', 'id', 'name'],
@@ -19,11 +19,11 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
       'Writes into a new or empty folder (a .git folder is allowed) and never overwrites; it runs no Git, package install or plugin code.',
       'theme, terminal-theme, icon-theme, syntax and language-pack are content only: loading them never needs approval.',
       'editor and panel run code in a sandboxed frame: loading them prints the access they ask for and needs --approve.',
-      'components is a panel written in TSX with Orca components and no build step; it also writes the editor typings to .orca/types (see `orca plugin types`).',
+      'components is a panel written in TSX with OrcaVIP components and no build step; it also writes the editor typings to .orcavip/types (see `orca plugin types`).',
       'worker-panel is a components panel plus its own TypeScript worker (`main`): requests, posts and storage typed by one src/protocol.ts, with panel and worker tests for `orca plugin test`. It needs --approve to load.',
       'hook is a worker-only guard on `terminal.send` that refuses dangerous commands and fails closed (`onError: "deny"`), with a test for `orca plugin test`. It needs --approve to load.',
-      'The id defaults to the folder name. Leave out --publisher: Orca names the publisher after the repository owner (or `local` for a folder). Pass it only to support Orca older than 1.4.246, and then it must be that owner.',
-      'Runs on the machine that runs this command; it does not reach the Orca app.',
+      'The id defaults to the folder name. Leave out --publisher: OrcaVIP names the publisher after the repository owner (or `local` for a folder). Pass it only to support OrcaVIP older than 1.4.246, and then it must be that owner.',
+      'Runs on the machine that runs this command; it does not reach the OrcaVIP app.',
       EXIT_CODES_NOTE
     ],
     examples: [
@@ -36,7 +36,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['plugin', 'types'],
-    summary: 'Write the TypeScript typings for Orca plugins into a plugin folder',
+    summary: 'Write the TypeScript typings for OrcaVIP plugins into a plugin folder',
     rootHelp: {
       section: 'Plugins',
       order: -1,
@@ -46,9 +46,9 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dir'],
     positionalArgs: ['dir'],
     notes: [
-      'Writes .orca/types/orca/index.d.ts and .orca/types/tsconfig.json; extend it from the plugin tsconfig (`"extends": "./.orca/types/tsconfig.json"`). `.orca/` ignores itself in Git, and Orca skips it when loading a development folder.',
-      'The typings match the Orca this CLI belongs to. `orca plugin dev load` rewrites them for folders that use TypeScript or components panels.',
-      'Runs on the machine that runs this command; it does not reach the Orca app.',
+      'Writes .orcavip/types/orca/index.d.ts and .orcavip/types/tsconfig.json; extend it from the plugin tsconfig (`"extends": "./.orcavip/types/tsconfig.json"`). `.orcavip/` ignores itself in Git, and OrcaVIP skips it when loading a development folder.',
+      'The typings match the OrcaVIP this CLI belongs to. `orca plugin dev load` rewrites them for folders that use TypeScript or components panels.',
+      'Runs on the machine that runs this command; it does not reach the OrcaVIP app.',
       EXIT_CODES_NOTE
     ],
     examples: ['orca plugin types .']
@@ -61,10 +61,10 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dir'],
     positionalArgs: ['dir'],
     notes: [
-      "Not sandboxed: this runs the plugin's code and tests on this machine with your user's full access, outside Orca's plugin sandbox. Run it only on code you trust.",
-      'Runs every *.test.ts(x) (also .mts, .js, .jsx, .mjs) under the folder, skipping node_modules, .orca, dist and dot-folders. The folder defaults to the current one.',
-      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `orca` and `orca/testing` resolve to the files this Orca ships, and sources are transpiled and imported exactly as Orca loads them.",
-      'Runs on the `node` on PATH when it is 20.6 or newer, else on the Node built into Orca, so no Node install is needed. It does not reach the Orca app.',
+      "Not sandboxed: this runs the plugin's code and tests on this machine with your user's full access, outside OrcaVIP's plugin sandbox. Run it only on code you trust.",
+      'Runs every *.test.ts(x) (also .mts, .js, .jsx, .mjs) under the folder, skipping node_modules, .orcavip, dist and dot-folders. The folder defaults to the current one.',
+      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `orca` and `orca/testing` resolve to the files this OrcaVIP ships, and sources are transpiled and imported exactly as OrcaVIP loads them.",
+      'Runs on the `node` on PATH when it is 20.6 or newer, else on the Node built into OrcaVIP, so no Node install is needed. It does not reach the OrcaVIP app.',
       "Exit code: the runner's (0 when every test passes). With --json the runner output goes to stderr and one result object to stdout."
     ],
     examples: ['orca plugin test .', 'orca plugin test ./todo-panel --json']
@@ -81,16 +81,16 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'dir'],
     positionalArgs: ['dir'],
     notes: [
-      "Not sandboxed: this runs the plugin's code on this machine with your user's full access, outside Orca's plugin sandbox. Check only code you trust.",
-      'Validates like `orca plugin validate`, then mounts each `ui: "components"` panel in Node against a stand-in host with the capabilities the manifest declares, and reports runtime errors (with file:line), layouts Orca would refuse, and props it would drop.',
-      'Runs on the `node` on PATH when it is 20.6 or newer, else on the Node built into Orca. It does not reach the Orca app.',
+      "Not sandboxed: this runs the plugin's code on this machine with your user's full access, outside OrcaVIP's plugin sandbox. Check only code you trust.",
+      'Validates like `orca plugin validate`, then mounts each `ui: "components"` panel in Node against a stand-in host with the capabilities the manifest declares, and reports runtime errors (with file:line), layouts OrcaVIP would refuse, and props it would drop.',
+      'Runs on the `node` on PATH when it is 20.6 or newer, else on the Node built into OrcaVIP. It does not reach the OrcaVIP app.',
       'Exit codes: 0 ok, 1 a panel failed to render or an editor failed its static check (plugin_check_failed), 2 the plugin is invalid (plugin_invalid).'
     ],
     examples: ['orca plugin check .', 'orca plugin check ./todo-panel --json']
   },
   {
     path: ['plugin', 'validate'],
-    summary: 'Check a plugin folder, manifest or catalog the way Orca will load it',
+    summary: 'Check a plugin folder, manifest or catalog the way OrcaVIP will load it',
     rootHelp: {
       section: 'Plugins',
       order: -1,

@@ -33,7 +33,7 @@ it.each(['opencode', 'opencode2', 'pi', 'omp'] as const)(
       const coords = server.buildPtyEnv()
       const env = {
         ...coords,
-        ORCA_PANE_KEY: PANE,
+        ORCAVIP_PANE_KEY: PANE,
         ORCA_TAB_ID: 'tab-1',
         ORCA_WORKTREE_ID: 'wt-1'
       }
@@ -87,9 +87,9 @@ it.each(['opencode', 'opencode2', 'pi', 'omp'] as const)(
         expect(server.getStatusSnapshotForPane(PANE)).toHaveLength(settings === on ? 1 : 0)
       }
       applyHookSettings(server, { agentStatusHooksEnabled: false })
-      const legacy = await fetch(`http://127.0.0.1:${coords.ORCA_AGENT_HOOK_PORT}/hook/${agent}`, {
+      const legacy = await fetch(`http://127.0.0.1:${coords.ORCAVIP_AGENT_HOOK_PORT}/hook/${agent}`, {
         method: 'POST',
-        headers: { 'X-Orca-Agent-Hook-Token': coords.ORCA_AGENT_HOOK_TOKEN },
+        headers: { 'X-Orca-Agent-Hook-Token': coords.ORCAVIP_AGENT_HOOK_TOKEN },
         body: '{}'
       })
       expect(legacy.status).toBe(404)

@@ -118,8 +118,8 @@ const failedWith = (
   ...cause
 })
 
-const PERMISSION = 'Orca doesn’t have permission to change the Codex settings file.'
-const READ = 'Orca couldn’t read the Codex settings file.'
+const PERMISSION = 'OrcaVIP doesn’t have permission to change the Codex settings file.'
+const READ = 'OrcaVIP couldn’t read the Codex settings file.'
 
 it.each<[Partial<AgentHookInstallStatus>, string]>([
   [{ failureKind: 'parse' }, 'Fix the syntax error in the Codex settings file, then try again.'],
@@ -130,9 +130,9 @@ it.each<[Partial<AgentHookInstallStatus>, string]>([
   [{ errorCode: 'EROFS' }, PERMISSION],
   [{ errorCode: 'ENOSPC', configPath: '' }, 'Your disk is full.'],
   [{ errorCode: 'EDQUOT' }, 'Your disk is full.'],
-  [{ skipReason: 'cli_not_found', configPath: '' }, 'Orca couldn’t find Codex on this computer.'],
+  [{ skipReason: 'cli_not_found', configPath: '' }, 'OrcaVIP couldn’t find Codex on this computer.'],
   [{ failureKind: 'version' }, 'This Codex version doesn’t support live status.'],
-  // A cause Orca cannot name, or a file it cannot point at, leaves the title alone.
+  // A cause OrcaVIP cannot name, or a file it cannot point at, leaves the title alone.
   [{}, ''],
   [{ errorCode: 'EBUSY' }, ''],
   [{ failureKind: 'race' }, ''],
@@ -153,7 +153,7 @@ it('says when the edit itself was not saved', async () => {
   const toast = await screen.findByRole('alertdialog', {
     name: 'Couldn’t remove CLI hooks for Codex'
   })
-  expect(toast.textContent).toContain('Orca couldn’t save your settings.')
+  expect(toast.textContent).toContain('OrcaVIP couldn’t save your settings.')
   // The toast this replaced must finish closing before the environment goes away.
   await waitFor(() => expect(screen.getAllByRole('alertdialog')).toHaveLength(1))
 })
@@ -162,9 +162,9 @@ it.each<[Partial<AgentHookInstallStatus>, Partial<AgentHookInstallStatus>, strin
   [
     { errorCode: 'EACCES' },
     { errorCode: 'EROFS' },
-    'Orca doesn’t have permission to change their settings files.'
+    'OrcaVIP doesn’t have permission to change their settings files.'
   ],
-  [{ failureKind: 'read' }, { failureKind: 'read' }, 'Orca couldn’t read their settings files.'],
+  [{ failureKind: 'read' }, { failureKind: 'read' }, 'OrcaVIP couldn’t read their settings files.'],
   [{ errorCode: 'ENOSPC' }, { errorCode: 'EDQUOT' }, 'Your disk is full.'],
   [{ errorCode: 'EACCES' }, { failureKind: 'read' }, ''],
   [{ errorCode: 'EACCES' }, {}, ''],

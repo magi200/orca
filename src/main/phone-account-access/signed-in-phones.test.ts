@@ -66,7 +66,7 @@ it('tells a sign-out that will be lost on quitting from one that is saved', asyn
   answer = async () => false
   expect(await phones.remove(phoneOf('ada'))).toEqual({ stillSignedIn: true, signOutUnsaved: true })
   expect(await afterRestart()).toEqual([])
-  // The disk recovers while Orca is still asking.
+  // The disk recovers while OrcaVIP is still asking.
   answer = async () => {
     rmSync(file, { recursive: true, force: true })
     return false

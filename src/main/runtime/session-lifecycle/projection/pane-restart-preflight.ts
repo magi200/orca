@@ -197,7 +197,7 @@ export abstract class OrcaRuntimeWithPaneRestartPreflight extends OrcaRuntimeWit
     if (db) {
       const detail = submitted
         ? 'Enter was sent, but no turn was observed.'
-        : 'Orca could not submit the continuation.'
+        : 'OrcaVIP could not submit the continuation.'
       observeWithheldRestartContinue(
         db,
         dispatchId,

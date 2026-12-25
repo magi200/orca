@@ -189,7 +189,7 @@ describe('registerBackendNativeIpc', () => {
 
       const keybindingsSnapshot = await ipcHandles.get('keybindings:get')!(fakeEvent)
       expect(keybindingsSnapshot).toMatchObject({
-        path: join(tempRoot, '.orca', 'keybindings.json'),
+        path: join(tempRoot, '.orcavip', 'keybindings.json'),
         overrides: state.core.keybindings?.getOverrides()
       })
 

@@ -55,12 +55,12 @@ describe('a host at its connection limit', () => {
     const { hostFull } = refusedAs('resume')
     expect([hostFull.isFull(), hostFull.remainingMs()]).toEqual([false, 5 * SECOND])
     expect(hostFull.error().message).toBe(
-      'Could not connect to that computer. Orca will try again.'
+      'Could not connect to that computer. OrcaVIP will try again.'
     )
     const twice = refusedAs('resume', 'resume').hostFull
     expect(twice.isFull()).toBe(true)
     expect(twice.error().message).toBe(
-      'That computer already has as many connections as it can take. Orca will try again.'
+      'That computer already has as many connections as it can take. OrcaVIP will try again.'
     )
   })
 
@@ -107,7 +107,7 @@ describe('a host at its connection limit', () => {
     expect(memory.hostFull.remainingMs()).toBe(20 * SECOND)
   })
 
-  it('that Orca Cloud calls off no longer reads as full, and is dialed no sooner or more often', () => {
+  it('that OrcaVIP Cloud calls off no longer reads as full, and is dialed no sooner or more often', () => {
     const { clock, memory } = dialMemory()
     memory.noteDialFailed(full())
     clock.now = 5 * SECOND
