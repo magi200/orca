@@ -178,15 +178,7 @@ export function armPendingGoneReportRetry(
       isPotentiallyLiveRemoteAttachment(db.getRemoteDispatchAttachment(dispatchId))
     )
   }
-  // A failing read must not lose the retry: each try reads again and backs off.
-  const mayHavePendingReport = () => {
-    try {
-      return hasPendingReport()
-    } catch {
-      return true
-    }
-  }
-  if (deps.retryGoneReport && mayHavePendingReport()) {
+  if (deps.retryGoneReport && hasPendingReport()) {
     deps.retryGoneReport(
       dispatchId,
       async () =>

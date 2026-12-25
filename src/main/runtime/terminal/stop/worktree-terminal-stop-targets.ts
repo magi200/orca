@@ -1,10 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import { OrcaRuntimeWithSleepResolvedWorktreeTerminals } from './worktree-terminal-sleep'
-import {
-  recordedTerminalSleepHandles,
-  terminalSleepClientEvents
-} from './worktree-terminal-sleep-events'
-import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
+import { OrcaRuntimeWithTerminalSleepSnapshot } from './worktree-terminal-sleep-snapshot'
 import { setsEqual } from '../identity/runtime-worktree-binding-index'
 import {
   ptyInList,
@@ -27,7 +22,7 @@ import { markPaneSleeping } from '../surface/pane-start-statuses'
 const POST_STOP_LIVENESS_RETRY_MS = PTY_CONTROLLER_LIST_TIMEOUT_MS
 const POST_STOP_LIVENESS_RETRY_DELAY_MS = 100
 
-export abstract class OrcaRuntimeWithStopExactTerminalsForWorktree extends OrcaRuntimeWithSleepResolvedWorktreeTerminals {
+export abstract class OrcaRuntimeWithStopExactTerminalsForWorktree extends OrcaRuntimeWithTerminalSleepSnapshot {
   protected abstract issueHandle(leaf: RuntimeLeafRecord): string
   abstract assertAgentSleepAdmitted(ptyId: string): void
 
@@ -240,8 +235,11 @@ export abstract class OrcaRuntimeWithStopExactTerminalsForWorktree extends OrcaR
     return [...handles].sort()
   }
 
-  getTerminalSleepClientEventSnapshot(): RuntimeClientEvent[] {
-    return terminalSleepClientEvents(this.terminalSleepStateByHostWorktree.values())
+  protected getRecordedTerminalSleepHandles(
+    ptyIds: Iterable<string>,
+    terminalHandlesByPtyId: Readonly<Record<string, readonly string[]>>
+  ): string[] {
+    return [...new Set([...ptyIds].flatMap((ptyId) => terminalHandlesByPtyId[ptyId] ?? []))].sort()
   }
 
   protected commitWorktreeTerminalSleepPtys(args: {
@@ -275,7 +273,7 @@ export abstract class OrcaRuntimeWithStopExactTerminalsForWorktree extends OrcaR
       generation: args.generation,
       phase: 'committed',
       ptyIds: newlyCommittedPtyIds,
-      terminalHandles: recordedTerminalSleepHandles(
+      terminalHandles: this.getRecordedTerminalSleepHandles(
         newlyCommittedPtyIds,
         args.terminalHandlesByPtyId
       )

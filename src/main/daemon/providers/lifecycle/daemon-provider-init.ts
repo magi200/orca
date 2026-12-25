@@ -1,4 +1,4 @@
-import { getLocalPtyProvider } from '../../../providers/pty/registry'
+import { getLocalPtyProvider } from '../../../ipc/pty/provider/registry'
 import { rebindLocalProviderListeners } from '../../../ipc/pty/provider/listener-lifecycle'
 import {
   isStartupDiagnosticsEnabled,

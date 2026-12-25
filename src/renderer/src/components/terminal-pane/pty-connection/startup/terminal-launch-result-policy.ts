@@ -3,13 +3,14 @@ import { agentProviderSessionsEqual } from '../../../../../../shared/agent-sessi
 import { useAppStore } from '@/store/index'
 import { announceAntigravityTerminalAccountFallback } from '@/lib/provider-accounts/antigravity-account-switch-toasts'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
+import type { ReattachPayloadSession } from '../reattach/reattach-payload-session'
 import type { ColdRestoreAgentResumeStartup } from './fresh-spawn-types'
 import type { PtyPaneStartup } from './pty-pane-startup'
 
 type SavedStartup = ColdRestoreAgentResumeStartup | PtyPaneStartup
 
 export function captureTerminalLaunchContext(
-  session: Pick<ConnectPanePtySession, 'cacheKey' | 'paneStartup'>,
+  session: ConnectPanePtySession | ReattachPayloadSession,
   startup: SavedStartup
 ) {
   const state = useAppStore.getState()
@@ -23,17 +24,8 @@ export function captureTerminalLaunchContext(
 
 export type TerminalLaunchContext = ReturnType<typeof captureTerminalLaunchContext>
 
-export type TerminalLaunchResultPolicySession = Pick<
-  ConnectPanePtySession,
-  | 'paneStartup'
-  | 'cacheKey'
-  | 'cancelSavedResumeStartup'
-  | 'registerEffectiveLaunchConfig'
-  | 'showSessionRestoredBanner'
->
-
 export function applyTerminalLaunchResult(
-  session: TerminalLaunchResultPolicySession,
+  session: ConnectPanePtySession | ReattachPayloadSession,
   result: TerminalLaunchResult & { isReattach?: boolean },
   context: TerminalLaunchContext,
   kind: 'creator' | 'observer' | 'candidate'

@@ -22,7 +22,6 @@ import type {
   GitHistoryItemRef
 } from '../../../../../shared/git/history/git-history-types'
 import type { GitCommitActionResult } from '../../../../../shared/git/commands/git-commit-action'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   gitGraphActionOutcome,
   gitGraphActionMessage,
@@ -169,7 +168,7 @@ export class GitGraphCommitActionsController {
       result = {
         outcome: landed ? 'landed-with-warning' : 'refused',
         ...(landed ? { commitId: item.id } : {}),
-        message: errorMessage(error)
+        message: error instanceof Error ? error.message : String(error)
       }
     }
     // Only the follow-up view is fenced; the user always hears what the confirmed action did.

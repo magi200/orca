@@ -14,7 +14,6 @@ import type {
   MobileNativeChatSavedImage
 } from '../drafts/mobile-native-chat-saved-drafts'
 import type { PendingNativeChatImage } from '../attachments/mobile-native-chat-image-attachment'
-import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 
 // Sends cleared from the box before their outcome was known. `held` marks one a live hold is waiting on;
 // the rest came back with the page and wait for their chat to open.
@@ -28,16 +27,23 @@ type InFlightEntry = {
 const inFlightSends = new Map<string, InFlightEntry>()
 // Bumped when saved sends become claimable (a load brought them back or a hold let go).
 let savedInFlightVersion = 0
-const savedInFlightListeners = createListenerSet()
+const savedInFlightListeners = new Set<() => void>()
+
+function subscribeSavedInFlight(listener: () => void): () => void {
+  savedInFlightListeners.add(listener)
+  return () => {
+    savedInFlightListeners.delete(listener)
+  }
+}
 
 function notifyClaimable(): void {
   savedInFlightVersion += 1
-  savedInFlightListeners.notify()
+  savedInFlightListeners.forEach((listener) => listener())
 }
 
 export function useMobileNativeChatSavedInFlightVersion(): number {
   const read = (): number => savedInFlightVersion
-  return useSyncExternalStore(savedInFlightListeners.subscribe, read, read)
+  return useSyncExternalStore(subscribeSavedInFlight, read, read)
 }
 
 /** Saves the send with the clear that emptied the box, so a kill mid-send cannot lose it. */

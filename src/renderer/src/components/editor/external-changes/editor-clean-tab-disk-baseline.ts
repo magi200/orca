@@ -1,7 +1,6 @@
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
-import { noteUnsavedTextShown } from '@/store/slices/editor/hydration/moved-project-edits'
 import { isEditorContentAtBaseline } from '../model-lifetime/buffer-text/editor-content-dirty-state'
 import { getDiskBaselineSignature } from '../../../../../shared/file-write/disk-baseline-signature'
 import type { FileContent } from '../loading/editor-panel-content-types'
@@ -51,7 +50,6 @@ export function stampCleanTabDiskBaseline(
     }
     const diskSignature = utf8DiskSignature ?? getDiskBaselineSignature(result.content)
     if (isEditorModelDirty(state, loadedFile)) {
-      noteUnsavedTextShown(id)
       // Unsaved model text keeps its original baseline across joining views; differing disk reads indicate external changes.
       const modelBaseline = editorModelSiblingTabs(state, loadedFile).find(
         (tab) => tab.lastKnownDiskSignature !== undefined

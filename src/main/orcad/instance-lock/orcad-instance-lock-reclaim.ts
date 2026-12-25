@@ -17,8 +17,7 @@ import {
   readNodeFileSyncWithinLimit,
   readNodeFileWithinLimit
 } from '../../../shared/file-content/node-bounded-file-reader'
-import { isFileMissing } from '../../../shared/errors/errno-code'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 
 export const MAX_ORCAD_LOCK_BYTES = 64 * 1024
 // Serialize recovery so reclaimers cannot displace newly published live locks.
@@ -158,7 +157,7 @@ function takeRecoveryLock(dir: string, ownerRecord: string): boolean {
     rmSync(staged, { recursive: true, force: true })
     throw new OrcadInstanceLockError(
       'orcad_data_root_unusable',
-      `Cannot create ${staged}: ${errorMessage(error)}`
+      `Cannot create ${staged}: ${error instanceof Error ? error.message : String(error)}`
     )
   }
   try {
@@ -202,7 +201,7 @@ export function readLockEntry(
       return { state: 'unreadable' }
     }
   } catch (error) {
-    return isFileMissing(error) ? { state: 'absent' } : { state: 'unreadable' }
+    return hasErrorCode(error, 'ENOENT') ? { state: 'absent' } : { state: 'unreadable' }
   }
   let missing = false
   const record = readBoundedLockFile(path, () => ((missing = true), undefined))
@@ -231,7 +230,7 @@ export function readBoundedLockFile(path: string, onMissing?: () => void): strin
     const { buffer, stats } = readNodeFileSyncWithinLimit(path, MAX_ORCAD_LOCK_BYTES)
     return stats.isFile() ? buffer.toString('utf8') : null
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (hasErrorCode(error, 'ENOENT')) {
       onMissing?.()
     }
     return null

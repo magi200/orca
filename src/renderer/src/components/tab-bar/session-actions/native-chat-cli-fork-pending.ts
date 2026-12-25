@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react'
 import type { ExecutionHostScope } from '../../../../../shared/execution-host/execution-host'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 export type NativeChatCliForkPendingIdentity = {
   executionHostScope: ExecutionHostScope
@@ -8,9 +7,14 @@ export type NativeChatCliForkPendingIdentity = {
 }
 
 const pending = new Map<string, AbortController>()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
+const changed = () => listeners.forEach((listener) => listener())
 const keyFor = (subject: NativeChatCliForkPendingIdentity) =>
   `${subject.executionHostScope}\0${subject.sessionId}`
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 export function isNativeChatCliForkControllerActive(
   subject: NativeChatCliForkPendingIdentity,
@@ -29,11 +33,11 @@ export function claimNativeChatCliFork(
     return null
   }
   pending.set(key, controller)
-  listeners.notify()
+  changed()
   return () => {
     if (pending.get(key) === controller) {
       pending.delete(key)
-      listeners.notify()
+      changed()
     }
   }
 }
@@ -42,7 +46,7 @@ export function useNativeChatCliForkPending(
   subject: NativeChatCliForkPendingIdentity | null
 ): boolean {
   return useSyncExternalStore(
-    listeners.subscribe,
+    subscribe,
     () => !!subject && pending.has(keyFor(subject)),
     () => false
   )

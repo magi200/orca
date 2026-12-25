@@ -11,7 +11,7 @@ import {
   withDeferredDaemonEmptyProof
 } from '../daemon/providers/lifecycle/daemon-provider-state'
 import { getAllDaemonAdapters } from '../daemon/providers/lifecycle/daemon-provider-routing'
-import { getLocalPtyProvider } from '../providers/pty/registry'
+import { getLocalPtyProvider } from '../ipc/pty/provider/registry'
 import { LocalPtyProvider } from '../providers/local-pty/local-pty-provider'
 
 export type LocalBuildCompatibilityResult = {
@@ -27,7 +27,7 @@ async function getLiveDaemonProtocols(): Promise<{
   if (!provider) {
     const localProvider = getLocalPtyProvider()
     if (!(localProvider instanceof LocalPtyProvider)) {
-      throw new Error('Could not verify terminal preservation. Restart OrcaVIP and try again.')
+      throw new Error('Could not verify terminal preservation. Restart Orca and try again.')
     }
     // Check fallback PTYs under the deferred admission fence so no queued daemon launch can race the empty snapshot.
     const emptySnapshot = await withDeferredDaemonEmptyProof(async () => {
@@ -58,7 +58,7 @@ async function getLiveDaemonProtocols(): Promise<{
   }
   if (provider instanceof DegradedDaemonPtyProvider) {
     throw new Error(
-      'Local build switching is blocked while the terminal service is in fallback mode. Restart OrcaVIP first.'
+      'Local build switching is blocked while the terminal service is in fallback mode. Restart Orca first.'
     )
   }
   const sessions = await Promise.all(

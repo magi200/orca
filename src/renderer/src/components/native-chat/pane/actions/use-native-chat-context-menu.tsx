@@ -13,7 +13,7 @@ import {
   shadowTreeSelection
 } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { readNativeChatTranscriptSelection } from '../../selection-quotes/native-chat-transcript-selection'
-import { Clipboard, Copy, Image as ImageIcon, SquareTerminal } from 'lucide-react'
+import { Clipboard, Image as ImageIcon, SquareTerminal } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,7 +84,7 @@ export type UseNativeChatContextMenuArgs = {
   splitShortcutLabels?: { right: string; down: string }
   chatPane?: { tabId: string; worktreeId: string; groupId: string; sessionId: string }
   chatSession?: NativeChatSessionMenuSource
-  /** A structured chat tab's OrcaVIP session ID; a chat in a terminal pane is that terminal's agent. */
+  /** A structured chat tab's Orca session ID; a chat in a terminal pane is that terminal's agent. */
   resolveOrcaSessionId?: () => Promise<string | null>
 } & NativeChatContextMenuTargetArgs
 
@@ -110,6 +110,9 @@ export type NativeChatContextMenuActions = {
   canContinueAgentSessionInNewSession: boolean
   onContinueAgentSessionInNewSession: () => void
   onCopyAgentSessionContext: () => void
+  onSetTitle: () => void
+  canClearPaneTitle: boolean
+  onClearPaneTitle: () => void
   onCopyTerminalId: () => void
   onCopyPaneId: () => void
   canCopyAgentSessionId: boolean
@@ -129,6 +132,9 @@ export const emptyNativeChatContextMenuActions: Omit<NativeChatContextMenuAction
   canContinueAgentSessionInNewSession: false,
   onContinueAgentSessionInNewSession: () => {},
   onCopyAgentSessionContext: () => {},
+  onSetTitle: () => {},
+  canClearPaneTitle: false,
+  onClearPaneTitle: () => {},
   onCopyTerminalId: () => {},
   onCopyPaneId: () => {},
   canCopyAgentSessionId: false,
@@ -313,7 +319,7 @@ export function useNativeChatContextMenu({
                   <SquareTerminal />
                   {t(
                     'components.tab.bar.SortableTabContextMenu.switchToTerminalView',
-                    'Continue in Terminal'
+                    'Continue in terminal'
                   )}
                   {shortcutLabel ? (
                     <DropdownMenuShortcut>{shortcutLabel}</DropdownMenuShortcut>
@@ -341,10 +347,7 @@ export function useNativeChatContextMenu({
           ) : !chatPane && resolveOrcaSessionId ? (
             <>
               {hasEditItems || hasSessionItems ? <DropdownMenuSeparator /> : null}
-              <NativeChatCopyOrcaSessionIdMenuItem
-                resolveOrcaSessionId={resolveOrcaSessionId}
-                icon={<Copy />}
-              />
+              <NativeChatCopyOrcaSessionIdMenuItem resolveOrcaSessionId={resolveOrcaSessionId} />
             </>
           ) : null}
         </DropdownMenuContent>

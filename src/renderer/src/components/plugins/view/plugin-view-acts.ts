@@ -12,7 +12,6 @@ import type {
   PluginShotAct,
   PluginShotActResult
 } from '../../../../../shared/plugins/view/plugin-shot-acts'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import type { PluginDeclarativeActTarget } from '../declarative/plugin-declarative-act-targets'
 import {
   callbackId,
@@ -148,7 +147,7 @@ async function runFormAct(act: PluginShotAct, context: PluginPanelActContext): P
   return false
 }
 
-/** Runs each act on what OrcaVIP draws, as the test kit's verbs do; stops at the first failure. */
+/** Runs each act on what Orca draws, as the test kit's verbs do; stops at the first failure. */
 export async function runPluginPanelActs(
   acts: readonly PluginShotAct[],
   deps: PluginPanelActDeps
@@ -166,7 +165,7 @@ export async function runPluginPanelActs(
       }
       results.push({ ok: true })
     } catch (error) {
-      results.push({ ok: false, error: errorMessage(error) })
+      results.push({ ok: false, error: error instanceof Error ? error.message : String(error) })
     }
   }
   return results

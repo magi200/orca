@@ -1,5 +1,5 @@
-// OrcaVIP's own approval words reach the journal in English. A reader says them in its language only
-// when the stored text (and, for an option, its id and intent) is exactly what OrcaVIP wrote; an
+// Orca's own approval words reach the journal in English. A reader says them in its language only
+// when the stored text (and, for an option, its id and intent) is exactly what Orca wrote; an
 // agent's own title or option stays as the agent wrote it.
 import type {
   AgentJournalApprovalItem,
@@ -29,17 +29,11 @@ export type NativeChatApprovalJournalSay = (
 
 type JournalCopyId = Parameters<NativeChatApprovalJournalSay>[0]
 
-/** An option OrcaVIP itself worded. */
-export type NativeChatApprovalOwnOption = Extract<
-  JournalCopyId,
-  'allow' | 'deny' | 'allowForSession' | 'stop' | 'approvePlan' | 'keepPlanning' | 'yes' | 'no'
->
-
 const optionKey = (id: string, intent: string | undefined, label: string): string =>
   `${id}\u0000${intent ?? ''}\u0000${label}`
 
 // Claude's prompt and plan review, Codex's (an MCP cancel reads as Deny), and Pi's confirm.
-const OPTION_COPY = new Map<string, NativeChatApprovalOwnOption>([
+const OPTION_COPY = new Map<string, JournalCopyId>([
   [optionKey('allow', 'allow_once', 'Allow'), 'allow'],
   [optionKey('allowForSession', 'allow_always', 'Allow for this session'), 'allowForSession'],
   [optionKey('deny', 'reject_once', 'Deny'), 'deny'],
@@ -64,14 +58,11 @@ const TITLE_COPY = new Map<string, JournalCopyId>([
 
 const WRITE_ACCESS = 'Write access: '
 
-export const approvalJournalOwnOption = (option: AgentJournalPromptOption) =>
-  OPTION_COPY.get(optionKey(option.id, option.intent, option.label))
-
 export function approvalJournalOptionLabel(
   option: AgentJournalPromptOption,
   say: NativeChatApprovalJournalSay
 ): string {
-  const id = approvalJournalOwnOption(option)
+  const id = OPTION_COPY.get(optionKey(option.id, option.intent, option.label))
   return id ? say(id) : option.label
 }
 

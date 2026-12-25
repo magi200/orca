@@ -1,4 +1,4 @@
-// Share one host client across screens.
+// Share one host client across screens; see docs/mobile-shared-client-per-host.md.
 import { useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import type { RpcClient } from '../rpc/rpc-client-contract'
 import type { StableLogicalRpcClient } from './stable-logical-rpc-client'
@@ -195,8 +195,7 @@ export function RpcClientProvider({ children }: { children: ReactNode }) {
   const disconnectHostClient = useCallback(
     (hostId: string) => {
       userDisconnectedRef.current.add(hostId)
-      manualDemandRef.current.delete(hostId)
-      closeEntry(hostId, { forgetPrimedHost: false, preserveAcquisitions: true })
+      closeEntry(hostId, { forgetPrimedHost: false, preserveAcquisitions: false })
     },
     [closeEntry]
   )
@@ -382,7 +381,6 @@ export function RpcClientProvider({ children }: { children: ReactNode }) {
       forgetHostClient,
       disconnectHostClient,
       ...selectors,
-      hasPendingAcquisition: (hostId) => pendingAcquisitionsRef.current.has(hostId),
       getKnownState: (hostId) =>
         userDisconnectedRef.current.has(hostId) ? 'disconnected' : selectors.getKnownState(hostId),
       subscribeHostState,

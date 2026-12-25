@@ -17,17 +17,17 @@ describe('skipsDirectEndpoint', () => {
   it('skips loopback and link-local endpoints of a relay-paired host', () => {
     for (const endpoint of [
       'ws://127.0.0.1:6800',
-      'ws://[::1]:6868',
-      'ws://localhost:6868',
-      'ws://169.254.10.20:6868',
-      'ws://[fe80::1]:6868'
+      'ws://[::1]:6768',
+      'ws://localhost:6768',
+      'ws://169.254.10.20:6768',
+      'ws://[fe80::1]:6768'
     ]) {
       expect(skipsDirectEndpoint({ endpoint, relay })).toBe(true)
     }
   })
 
   it('dials a reachable LAN address, and any address of a host without Relay', () => {
-    expect(skipsDirectEndpoint({ endpoint: 'ws://192.168.1.20:6868', relay })).toBe(false)
+    expect(skipsDirectEndpoint({ endpoint: 'ws://192.168.1.20:6768', relay })).toBe(false)
     expect(skipsDirectEndpoint({ endpoint: 'ws://127.0.0.1:6800' })).toBe(false)
   })
 })

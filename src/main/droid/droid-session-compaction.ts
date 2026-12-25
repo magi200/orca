@@ -2,7 +2,6 @@ import { StringDecoder } from 'node:string_decoder'
 import { leadingJsonProperties } from '../../shared/json-stream/json-rpc-record-prefix'
 import { createIncrementalNdjsonFramer } from '../../shared/json-stream/main-process-ndjson-framer'
 import { redactString, redactTextTail } from '../../shared/observability/redactor'
-import { errorMessage } from '../../shared/errors/error-message'
 import type { AcpSessionCompactionRun } from '../acp/launch/acp-launch-contract'
 import { AcpCompactionExitUnprovenError } from '../acp/transport/acp-errors'
 import {
@@ -16,7 +15,6 @@ import {
 } from '../provider-process/provider-child'
 import type { ProviderProcessCloseResult } from '../provider-process/provider-process-close'
 import { providerStderrDetail } from '../provider-process/provider-stderr-tail'
-import { isRecord } from '#shared/validation/record'
 
 // Droid's ACP has no compaction; its stream-jsonrpc mode compacts a saved session, and the live ACP
 // process reads the compacted history on its next turn.
@@ -135,7 +133,9 @@ export async function compactDroidSession(run: AcpSessionCompactionRun): Promise
         try {
           child.stdin.write(payload)
         } catch (error) {
-          fail(`Droid compaction request could not be sent: ${errorMessage(error)}`)
+          fail(
+            `Droid compaction request could not be sent: ${error instanceof Error ? error.message : String(error)}`
+          )
         }
       }
       const handleStep = (step: DroidRpcStep | undefined): void => {
@@ -266,4 +266,8 @@ function droidRequest(id: string, method: string, params: Record<string, unknown
     method,
     params
   })}\n`
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }

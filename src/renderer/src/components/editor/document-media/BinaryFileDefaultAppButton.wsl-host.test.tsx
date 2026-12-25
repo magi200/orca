@@ -40,7 +40,7 @@ beforeEach(() => {
   openFilePath.mockClear()
   statRemoteRuntimeFile.mockReset()
   toastError.mockReset()
-  setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) OrcaVIP')
+  setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Orca')
   registerWindowsPathAccessEnvironments(() => [WSL_HOST])
   Object.defineProperty(window, 'api', {
     value: { ...originalApi, shell: { ...originalApi?.shell, openFilePath } },
@@ -66,13 +66,13 @@ it('offers and performs an in-place open for a WSL host file once the host answe
   )
 })
 
-it('refuses before the share is touched when the stopped host cannot answer', async () => {
+it('refuses before the share is touched when the stopped host cannot answer (E9)', async () => {
   statRemoteRuntimeFile.mockRejectedValue(new Error('Runtime environment is not connected'))
   render(<BinaryFileDefaultAppButton source={source} />)
   fireEvent.click(screen.getByRole('button', { name: 'Open with default app' }))
   await waitFor(() =>
     expect(toastError).toHaveBeenCalledWith("Failed to open 'report.pdf'.", {
-      description: "OrcaVIP couldn't check whether Ubuntu is running",
+      description: "Orca couldn't check whether Ubuntu is running",
       action: undefined
     })
   )

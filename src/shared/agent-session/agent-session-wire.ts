@@ -17,7 +17,7 @@ import type {
   AgentSessionQueuePause
 } from './requests/agent-session-queued-message-wire'
 
-// Use plain JSON and optional additions after structured.v1; hosts/clients update independently.
+// Use plain JSON and optional additions after structured.v1; hosts/clients update independently (docs/reference/remote-wire-compatibility.md).
 
 import type { AgentJournalCursor } from './journal/agent-session-journal-identity'
 import type {
@@ -31,7 +31,6 @@ import type { AgentTurnOutcome } from '../agent-status/lifecycle/agent-turn-outc
 import type { AgentSessionRecord } from './lifecycle/agent-session-record'
 import type { AgentProviderSessionMetadata } from './lifecycle/agent-session-resume'
 import type { NativeChatSubagentEntry } from '../native-chat/native-chat-types'
-import type { AgentSessionHostExecutionFields } from './lifecycle/agent-session-host-execution-fields'
 import type { AgentSessionStatusPermissionFields } from './options/permissions/agent-session-status-permission-fields'
 import type { StructuredAgentSessionStagedTargetSelection } from './lifecycle/provider-switch/agent-session-provider-switch'
 import type { StructuredAgentSessionProjectedStatus } from './view/structured-agent-session-projection'
@@ -222,6 +221,11 @@ export type AgentSessionStatusSummary = {
   status: StructuredAgentSessionProjectedStatus | null
   /** Working only for a conversation command (e.g. /compact), never a request turn. */
   commandOnly?: true
+  /** Present only while this host has the provider child executing the session. */
+  hostExecutionOwned?: true
+  /** With `hostExecutionOwned`: whether that child has proven its start. `starting` is a
+   *  published session whose provider has not yet answered startup; absent on older hosts. */
+  hostExecutionPhase?: 'starting' | 'ready'
   /** This restart action's progress, derived by the live host and never persisted.
    *  Cleared when the action returns; absent on older hosts. */
   restartResume?: {
@@ -253,7 +257,7 @@ export type AgentSessionStatusSummary = {
   toolInput?: string
   /** Preview of the newest assistant prose, so a settled row says what the agent said. */
   lastAssistantMessage?: string
-  /** A bot's chat only: who sent its newest request, skipping OrcaVIP's own messages; null if none did. Older hosts omit it. */
+  /** A bot's chat only: who sent its newest request, skipping Orca's own messages; null if none did. Older hosts omit it. */
   botLatestRequest?: StructuredAgentSessionBotRequest | null
   /** Latest request verdict only while idle; never carry it on running/blocked states. Absent or unknown arms mean unknown, never success. Published as mainAgent.outcome in agent status. */
   turnOutcome?: AgentTurnOutcome
@@ -299,10 +303,10 @@ export type AgentSessionStatusSummary = {
   /** The record's Sleep mark: the user's Sleep stopped this chat and nothing has been sent since.
    *  Absent from older hosts. */
   sleptAt?: number
-  /** The chat runs a program the host already has, so it needs no OrcaVIP-installed runtime.
+  /** The chat runs a program the host already has, so it needs no Orca-installed runtime.
    *  Absent from older hosts. */
   hostProgram?: true
-  /** The chat runs on the host program's own login, which the sign-in method saved in OrcaVIP
+  /** The chat runs on the host program's own login, which the sign-in method saved in Orca
    *  doesn't change (an Antigravity chat on agy's own home). Absent from older hosts. */
   ownLogin?: true
   /** Host-path directory the session is held to regardless of its workspace's current directory
@@ -313,8 +317,7 @@ export type AgentSessionStatusSummary = {
   updatedAt: number
   /** Date the lead status by its own lifecycle edge, never updatedAt (child rows change it). Missing/older-host dates leave readers tracking time themselves. */
   statusStartedAt?: number
-} & AgentSessionHostExecutionFields &
-  AgentSessionStatusPermissionFields
+} & AgentSessionStatusPermissionFields
 
 export type AgentSessionConversationName = {
   sessionId: string

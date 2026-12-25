@@ -31,7 +31,6 @@ import { LIST_ROW_PADDING } from '../../../../components/list/ListGroup'
 import type { ActionSheetAction } from '../../../../components/sheets/ActionSheetModal'
 import { PRCommentComposer } from './PRCommentComposer'
 import { PrCommentAvatar } from './PrCommentAvatar'
-import { PrHiddenCommentReason } from './PrHiddenCommentReason'
 import { PrTextLink } from '../PrTextLink'
 import { PrMarkdown } from '../PrMarkdown'
 import { commentRelativeTime } from './pr-comment-relative-time'
@@ -199,7 +198,6 @@ export function PrThreadRow({
             </Pressable>
           ) : null}
         </View>
-        <PrHiddenCommentReason comment={root} />
         {location ? (
           <PrCommentFileLink
             location={location}

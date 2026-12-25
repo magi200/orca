@@ -4,7 +4,6 @@ import { Label } from '@/components/ui/label'
 import { WorkspaceEmojiPickerButton } from '@/components/workspace-emoji/WorkspaceEmojiPickerButton'
 import { WorkspaceEmojiSuggestionPopover } from '@/components/workspace-emoji/WorkspaceEmojiSuggestionPopover'
 import { useWorkspaceEmojiShortcodeInput } from '@/components/workspace-emoji/useWorkspaceEmojiShortcodeInput'
-import type { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending-workspace-emoji-shortcodes'
 import { useTranslate } from '@/i18n/use-translate'
 
 type WorktreeDisplayNameFieldProps = {
@@ -12,9 +11,7 @@ type WorktreeDisplayNameFieldProps = {
   inputRef: RefObject<HTMLInputElement | null>
   onEnter: () => void | Promise<void>
   onValueChange: (value: string) => void
-  pendingShortcodes: PendingWorkspaceEmojiShortcodes
   portalContainer: HTMLElement | null
-  readOnly: boolean
   value: string
 }
 
@@ -23,9 +20,7 @@ export function WorktreeDisplayNameField({
   inputRef,
   onEnter,
   onValueChange,
-  pendingShortcodes,
   portalContainer,
-  readOnly,
   value
 }: WorktreeDisplayNameFieldProps): React.JSX.Element {
   const t = useTranslate()
@@ -34,7 +29,6 @@ export function WorktreeDisplayNameField({
     disabled,
     inputRef,
     onValueChange,
-    pendingShortcodes,
     value
   })
 
@@ -48,7 +42,6 @@ export function WorktreeDisplayNameField({
           id={inputId}
           ref={inputRef}
           value={value}
-          readOnly={readOnly}
           onChange={(event) =>
             emojiInput.handleValueChange(event.target.value, event.target.selectionStart)
           }
@@ -71,10 +64,7 @@ export function WorktreeDisplayNameField({
           className="absolute top-1/2 right-1 -translate-y-1/2"
           disabled={disabled}
           inputRef={inputRef}
-          onValueChange={(nextValue) => {
-            pendingShortcodes.edit(nextValue)
-            onValueChange(nextValue)
-          }}
+          onValueChange={onValueChange}
         />
       </div>
       <WorkspaceEmojiSuggestionPopover

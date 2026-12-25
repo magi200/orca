@@ -1,9 +1,8 @@
 // Readers for fact details that stand alone, apart from the fact's own shape.
 
 import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
-import { isPlainRecord } from '../../validation/plain-record'
 
-/** Which of OrcaVIP's checks an image failed. A new one needs a sentence before it compiles. */
+/** Which of Orca's checks an image failed. A new one needs a sentence before it compiles. */
 export const AGENT_SESSION_ATTACHMENT_PROBLEM_REASONS = [
   'empty',
   'tooLarge',
@@ -22,8 +21,12 @@ export type AgentSessionAttachmentProblem = {
   limit?: number
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export function readAttachmentProblem(value: unknown): AgentSessionAttachmentProblem | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   const reason = AGENT_SESSION_ATTACHMENT_PROBLEM_REASONS.find((known) => known === value.reason)
@@ -39,7 +42,7 @@ export function readAttachmentProblem(value: unknown): AgentSessionAttachmentPro
 const AGENT_UPDATE_MAX_LENGTH = 64
 
 /** A release the agent must reach: a bounded version, never free text. */
-function readAgentUpdate(value: unknown): value is string {
+export function readAgentUpdate(value: unknown): value is string {
   return (
     typeof value === 'string' && value.length <= AGENT_UPDATE_MAX_LENGTH && isValidAppVersion(value)
   )
@@ -53,22 +56,11 @@ export type AgentSessionAgentSwitchFailure = {
 }
 
 export function readAgentSwitchFailure(value: unknown): AgentSessionAgentSwitchFailure | undefined {
-  if (!isPlainRecord(value) || typeof value.toAgent !== 'string' || !value.toAgent.trim()) {
+  if (!isRecord(value) || typeof value.toAgent !== 'string' || !value.toAgent.trim()) {
     return undefined
   }
   if (value.cause !== 'unavailable' && value.cause !== 'noAccount' && value.cause !== 'approvals') {
     return undefined
   }
   return { toAgent: value.toAgent.trim(), cause: value.cause }
-}
-
-/** What a `modelUnavailable` fact adds to its kind. */
-export function readModelFailureFields(value: {
-  agentUpdate?: unknown
-  modelConfirmedGone?: unknown
-}) {
-  return {
-    ...(readAgentUpdate(value.agentUpdate) ? { agentUpdate: value.agentUpdate } : {}),
-    ...(value.modelConfirmedGone === true ? { modelConfirmedGone: true as const } : {})
-  }
 }

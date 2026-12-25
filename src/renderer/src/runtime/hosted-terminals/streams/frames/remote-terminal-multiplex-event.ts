@@ -18,12 +18,7 @@ export type TerminalMultiplexEvent =
       }
       inputLedgerId?: string
     }
-  | {
-      type: 'end'
-      streamId: number
-      verdict?: TerminalStreamEndVerdict
-      closedChannel?: boolean
-    }
+  | { type: 'end'; streamId: number; verdict?: TerminalStreamEndVerdict }
   | { type: 'error'; streamId: number; message?: string }
   | {
       type: 'fit-override-changed'

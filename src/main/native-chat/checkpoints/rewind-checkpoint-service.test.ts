@@ -5,8 +5,8 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
 import Database from '../../sqlite/sync-database'
-import { migrateJournalDomainSchema } from '../agent-session-journal/database/journal-domain-schema'
-import { readJournalSqlDatabase } from '../agent-session-journal/chat-reads/journal-sql-database-read'
+import { migrateJournalDomainSchema } from '../agent-session-journal/journal-domain-schema'
+import { readJournalSqlDatabase } from '../agent-session-journal/journal-sql-database-read'
 import { applyJournalWriterEffect } from '../agent-session-journal/journal-writer-effects'
 import { hasGitCheckpointRef } from './git-checkpoint-restore'
 import {
@@ -470,7 +470,7 @@ describe('RewindCheckpointService', () => {
       })
 
     // Trigger an ordinary Git failure so the real repository enters workspace backoff.
-    await seed('sess-fail', 'orca:send:f1', 'refs/orcavip/checkpoints/invalid..ref', 'deleting', 1)
+    await seed('sess-fail', 'orca:send:f1', 'refs/orca/checkpoints/invalid..ref', 'deleting', 1)
     await service.drainDeletingCheckpoints()
     expect(warnings).toHaveLength(1)
 
@@ -633,6 +633,6 @@ describe('RewindCheckpointService', () => {
     expect(
       applyRewindCheckpointStorage(db, { kind: 'delete-session', sessionId: 'sess-alias' })
     ).toEqual([])
-    expect(checkpointScopeRefPrefix('sess-alias')).toContain('refs/orcavip/checkpoints/')
+    expect(checkpointScopeRefPrefix('sess-alias')).toContain('refs/orca/checkpoints/')
   })
 })

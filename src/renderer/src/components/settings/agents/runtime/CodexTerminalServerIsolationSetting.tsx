@@ -13,40 +13,21 @@ import {
 } from './codex-terminal-server-isolation-copy'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
-import {
-  getHostSettingUnsupportedNote,
-  getHostSettingUpdateFailedMessage,
-  useHostSetting,
-  useSettingsHostLabel
-} from '../../host-scope/use-host-setting'
 import { useTranslate } from '@/i18n/use-translate'
-import { appStoreActions } from '@/store/actions'
 
 type CodexTerminalServerIsolationSettingProps = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
-  hostScope: SettingsHostScope
 }
 
 export function CodexTerminalServerIsolationSetting({
   settings,
-  updateSettings,
-  hostScope
+  updateSettings
 }: CodexTerminalServerIsolationSettingProps): React.JSX.Element {
   const t = useTranslate()
   const title = getCodexTerminalServerIsolationTitle(t)
   const description = getCodexTerminalServerIsolationDescription(t)
-  const hostLabel = useSettingsHostLabel(hostScope.target)
-  const { setting, readOnly, update } = useHostSetting({
-    owner: hostScope.target,
-    available: hostScope.available,
-    settingKey: 'codexTerminalServerIsolation',
-    localSettings: settings,
-    updateLocalSettings: appStoreActions.updateSettingsOrThrow,
-    updateFailedMessage: getHostSettingUpdateFailedMessage(hostLabel, t)
-  })
-  const enabled = setting.state === 'ready' && setting.value
+  const enabled = isCodexTerminalServerIsolationEnabled(settings)
   return (
     <SearchableSetting
       id={CODEX_TERMINAL_SERVER_ISOLATION_SETTINGS_TARGET_ID}
@@ -58,19 +39,13 @@ export function CodexTerminalServerIsolationSetting({
     >
       <SettingsSwitchRow
         label={title}
-        description={
-          setting.state === 'unsupported' || readOnly
-            ? getHostSettingUnsupportedNote(hostLabel, t)
-            : description
-        }
+        description={description}
         checked={enabled}
-        disabled={setting.state !== 'ready' || readOnly}
-        onChange={() => void update(!enabled)}
+        onChange={() => void updateSettings({ codexTerminalServerIsolation: !enabled })}
       />
       {/* With isolation off, sharing is intentional and needs no warning control. */}
-      {isCodexTerminalServerIsolationEnabled(settings) ? (
+      {enabled ? (
         <SettingsSwitchRow
-          setting="codexSharedServerWarning"
           label={getCodexSharedServerWarningTitle(t)}
           description={getCodexSharedServerWarningDescription(t)}
           checked={isCodexSharedServerWarningEnabled(settings)}

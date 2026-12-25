@@ -18,7 +18,6 @@ import type { RuntimeClientTarget } from '../../../../../../../shared/remote-run
 import type { AgentJournalCursor } from '../../../../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentSessionHistoryResult } from '../../../../../../../shared/agent-session/agent-session-wire'
 import type { NativeChatBackgroundTaskBlock } from '../../../../../../../shared/native-chat/native-chat-types'
-import { matchesBackgroundTaskProviderId } from '../../../../../../../shared/native-chat/input/task-lists/native-chat-background-task-row'
 import type { WorkerDockRowView } from './WorkerDockRow'
 import { WorkerDockCommandBlock } from './WorkerDockCommandBlock'
 import { useWorkerDockCommandDetail } from './use-worker-dock-command-detail'
@@ -49,8 +48,7 @@ export function WorkerDockProviderDetailsDialog({
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const providerId = held.providerId
-      if (held.settlement || !providerId) {
+      if (held.settlement) {
         return
       }
       let cursor: AgentJournalCursor | undefined
@@ -74,8 +72,7 @@ export function WorkerDockProviderDetailsDialog({
           }
           const found = item.body.blocks.find(
             (candidate): candidate is NativeChatBackgroundTaskBlock =>
-              candidate.type === 'background-task' &&
-              matchesBackgroundTaskProviderId(candidate.taskId, providerId)
+              candidate.type === 'background-task' && candidate.taskId === held.providerId
           )
           if (found) {
             setBlock(found)

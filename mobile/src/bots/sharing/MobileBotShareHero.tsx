@@ -5,7 +5,7 @@ import { Text, View } from 'react-native'
 import { spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { MobileBotAvatarSource } from '../host-bot-row-facts'
-import { MobileBotAvatar } from '../avatars/MobileBotAvatar'
+import { MobileBotAvatar } from '../MobileBotAvatar'
 
 export function MobileBotShareHero(props: {
   avatar: MobileBotAvatarSource

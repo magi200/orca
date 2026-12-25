@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import {
   getGitDiffEncodingOptions,
   type GitDiffEncodingOptions
@@ -17,7 +18,7 @@ import { readWorktreeGitUnlessWslStopped } from './wsl-gated-worktree-git-read'
 
 export function registerFilesystemGitDiffHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   const { store } = context
   ipc.handle(

@@ -13,7 +13,6 @@ import type { ProjectGroup } from '../../../../shared/project/groups/project-gro
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { WslMoveProgressEvent } from '../../../../shared/wsl-move/wsl-move-driver-types'
 import type {
-  WslMoveCutover,
   WslMoveFocusBeforePause,
   WslMoveInitiator
 } from '../../../../shared/wsl-move/wsl-move-cutover'
@@ -24,10 +23,6 @@ import type {
 import type { OrcadMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/orcad-migration-cutover-coordinator'
 import type { OrcadMigrationSnapshotSource } from '../../../managed-server/migration/transfers/orcad-migration-snapshot-coordinator'
 import type { WslMoveHostHolding } from '../manifest-scope/wsl-move-delta-plan'
-import type {
-  WslMoveDriveWorkspacePorts,
-  WslMoveSessionTabs
-} from '../manifest-scope/wsl-move-drive-workspaces'
 import type { WslMoveQuiesceDeps } from '../quiescence/wsl-move-quiesce'
 import type { WslMoveSleptScrollback } from '../terminal-state/wsl-move-slept-scrollback'
 import type { WslMoveRestoreHintPane } from '../terminal-state/wsl-move-restore-hints'
@@ -60,7 +55,7 @@ export type WslMoveHost = {
    * no update and offers no restart. Absent when the host is not ready.
    */
   serverState?: WslMoveHostServerState
-  /** Read after the connect re-saved the deployment link; absent when no OrcaVIP profile is active. */
+  /** Read after the connect re-saved the deployment link; absent when no Orca profile is active. */
   browserLoginsNotCarried?: WslMoveBrowserCookieFreshPartitionReason
   catalog: OrcadMigrationDestinationCatalog
   /** Commit naming every blob sent, so the host refuses a commit missing one. */
@@ -76,8 +71,6 @@ export type WslMoveCatalogRows = {
   repos: readonly Repo[]
   folderWorkspaces: readonly FolderWorkspace[]
   projectGroups: readonly ProjectGroup[]
-  /** This computer's saved tabs, of workspaces the user can still open. */
-  savedTabs: WslMoveSessionTabs
 }
 
 export type WslMoveTerminalScope = {
@@ -104,8 +97,6 @@ export type WslMoveDriverDeps = {
     distro: string,
     signal?: AbortSignal
   ) => Promise<WslMoveWindowsGitVerdict>
-  /** Reads workspaces on a Windows drive; absent off Windows, where no project has one. */
-  driveWorkspaces?: WslMoveDriveWorkspacePorts
   /** A fresh running check: the verdict's share reads would boot a stopped distro. */
   isDistroRunning?: (distro: string) => Promise<boolean>
   /** Busy, working, automation and dispatch facts for the scope, from their owning stores. */
@@ -157,11 +148,6 @@ export type WslMoveDriverDeps = {
     distro: string,
     worktrees: WslMoveManifestExport['worktrees']
   ) => Promise<{ descriptors: OrcadMigrationBlobDescriptor[]; source: OrcadMigrationBlobSource }>
-  /**
-   * Right before the commit request, synchronously: this desktop's unsaved edits of the moved
-   * projects, on disk where a window on the host reads them. A throw stops the move.
-   */
-  keepUnsavedEdits: (cutover: WslMoveCutover) => void
   /** After commit: rewrite this desktop's main-process stores; the renderer then reloads. */
   finishOnDesktop: () => Promise<void>
   progress: (event: WslMoveProgressEvent) => void
@@ -171,7 +157,7 @@ export type WslMoveDriverDeps = {
   initiator?: WslMoveInitiator
   /**
    * Asked once the move is prepared, right before it pauses any terminal: false ends it as
-   * cancelled, nothing slept. OrcaVIP's own move asks whether the user is still away.
+   * cancelled, nothing slept. Orca's own move asks whether the user is still away.
    */
   mayPause?: () => boolean
 }

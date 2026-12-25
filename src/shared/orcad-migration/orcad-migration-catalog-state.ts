@@ -8,7 +8,7 @@ import type {
 } from './orcad-migration-manifest'
 import { parseOrcadMigrationSnapshotUploadStates } from './orcad-migration-scrollback'
 import { parseOrcadMigrationBlobUploadStates } from './orcad-migration-blob-transfer'
-import { isPlainRecord } from '../validation/plain-record'
+import { isRecord } from './orcad-migration-manifest-fields'
 
 export function parseOrcadMigrationCatalogState(
   value: unknown,
@@ -118,7 +118,7 @@ function migrationIdentity(manifest: OrcadMigrationCatalogReference) {
 }
 
 function requireRecord(value: unknown): Record<string, unknown> {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     throw new Error('orcad_migration_catalog_state_invalid')
   }
   return value

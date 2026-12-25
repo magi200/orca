@@ -18,18 +18,11 @@ export type OpenCodeCliVersionProbe = {
   execute?: () => Promise<{ code: number | null; timedOut: boolean; stdout: string }>
 }
 
-type VersionObservation = { value?: OpenCodeCliCapabilities }
-type CachedProbe = {
-  expiresAt: number
-  result: Promise<OpenCodeCliCapabilities>
-  observed: VersionObservation
-}
-
-const probes = new Map<string, CachedProbe>()
+const probes = new Map<string, { expiresAt: number; result: Promise<OpenCodeCliCapabilities> }>()
 const CACHE_TTL_MS = 60_000
 const MAX_CACHED_PROBES = 128
 const PANE_IDENTITY_ENV_KEYS = new Set([
-  'ORCAVIP_PANE_KEY',
+  'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_TERMINAL_HANDLE',
@@ -38,7 +31,9 @@ const PANE_IDENTITY_ENV_KEYS = new Set([
   ORCA_SCRUB_SAFE_LAUNCH_ENV
 ])
 
-function versionProbeKey(options: OpenCodeCliVersionProbe): string {
+export function probeOpenCodeCliVersion(
+  options: OpenCodeCliVersionProbe
+): Promise<OpenCodeCliCapabilities> {
   const identity = JSON.stringify([
     options.execute ? 'host-callback' : 'native-process',
     options.hostIdentity ?? process.platform,
@@ -48,32 +43,14 @@ function versionProbeKey(options: OpenCodeCliVersionProbe): string {
       .filter(([key]) => !PANE_IDENTITY_ENV_KEYS.has(key))
       .sort(([left], [right]) => left.localeCompare(right))
   ])
-  return createHash('sha256').update(identity).digest('hex')
-}
-
-function cachedProbe(key: string): CachedProbe | undefined {
+  const key = createHash('sha256').update(identity).digest('hex')
   const cached = probes.get(key)
-  return cached && cached.expiresAt > Date.now() ? cached : undefined
-}
-
-export function peekOpenCodeCliVersion(
-  options: OpenCodeCliVersionProbe
-): OpenCodeCliCapabilities | undefined {
-  return cachedProbe(versionProbeKey(options))?.observed.value
-}
-
-export function probeOpenCodeCliVersion(
-  options: OpenCodeCliVersionProbe
-): Promise<OpenCodeCliCapabilities> {
-  const key = versionProbeKey(options)
-  const cached = cachedProbe(key)
-  if (cached) {
+  if (cached && cached.expiresAt > Date.now()) {
     return cached.result
   }
-  const observed: VersionObservation = {}
-  const result = runVersionProbe(options, observed)
+  const result = runVersionProbe(options)
   probes.delete(key)
-  probes.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, result, observed })
+  probes.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, result })
   if (probes.size > MAX_CACHED_PROBES) {
     const oldest = probes.keys().next().value
     if (oldest !== undefined) {
@@ -83,10 +60,7 @@ export function probeOpenCodeCliVersion(
   return result
 }
 
-async function runVersionProbe(
-  options: OpenCodeCliVersionProbe,
-  observed: VersionObservation
-): Promise<OpenCodeCliCapabilities> {
+async function runVersionProbe(options: OpenCodeCliVersionProbe): Promise<OpenCodeCliCapabilities> {
   try {
     const pathKey = process.platform === 'win32' && options.env.Path !== undefined ? 'Path' : 'PATH'
     const executableDir = path.dirname(options.executablePath)
@@ -106,14 +80,7 @@ async function runVersionProbe(
           timeoutMs: 5_000,
           maxOutputBytes: 4_096
         })
-    const capabilities = getOpenCodeCliCapabilities(
-      result.code === 0 && !result.timedOut ? result.stdout : null
-    )
-    // A failed WSL probe does not establish that the executable is missing.
-    if (!result.timedOut && (result.code === 127 || capabilities.pluginApi !== 'unknown')) {
-      observed.value = capabilities
-    }
-    return capabilities
+    return getOpenCodeCliCapabilities(result.code === 0 && !result.timedOut ? result.stdout : null)
   } catch {
     return getOpenCodeCliCapabilities(null)
   }

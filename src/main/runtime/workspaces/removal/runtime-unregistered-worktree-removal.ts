@@ -64,12 +64,13 @@ export async function removeRuntimeUnregisteredWorktree(args: {
   let orphanGuard: ProvenOrphanCheckoutGuard | null = null
   if (
     !args.requireMissingCheckout &&
-    canCleanupUnregisteredOrcaWorktreeDirectory({ meta: removedMeta }) &&
-    !isDangerousWorktreeRemovalPath(target.path, repo.path, removalHome)
+    canCleanupUnregisteredOrcaWorktreeDirectory({ meta: removedMeta })
   ) {
-    orphanGuard = await proveOrphanedCheckoutGuard(target.path, args.localOptions, () =>
-      provesLocalOrphanedWorktree(target.path, repo.path, args.localOptions, removalHome)
-    )
+    if (!isDangerousWorktreeRemovalPath(target.path, repo.path, removalHome)) {
+      orphanGuard = await proveOrphanedCheckoutGuard(target.path, args.localOptions, () =>
+        provesLocalOrphanedWorktree(target.path, repo.path, args.localOptions, removalHome)
+      )
+    }
   }
   const canCleanOrphanedDirectory = orphanGuard !== null
   const native = usesNativeWindowsRemoval(target.path, args.localOptions)

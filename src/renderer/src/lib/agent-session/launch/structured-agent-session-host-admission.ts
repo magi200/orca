@@ -13,7 +13,6 @@ import {
   throwIfSignalAborted,
   waitForPromiseWithSignal
 } from '../../../../../shared/concurrency/abort-signal-reason'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { structuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
 
@@ -140,7 +139,7 @@ export async function askHostCreateSupport(
       if (isDefinitiveAgentSessionCreateRefusal(code)) {
         return { kind: 'declined' }
       }
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       return { kind: 'unreachable', code, message, error }
     }
   }

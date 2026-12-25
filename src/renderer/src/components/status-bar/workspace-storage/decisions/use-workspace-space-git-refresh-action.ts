@@ -1,7 +1,6 @@
 import { useCallback } from 'react'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { WorkspaceSpaceWorktree } from '../../../../../../shared/workspace-disk-space/workspace-space-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { getWorkspaceSpaceWorktreeIdentity } from '../manager/workspace-space-delete-selection'
 import { useAppStore } from '../../../../store/index'
 import { findRepoForHost } from '../../../../store/repos/repo-host-identity'
@@ -94,7 +93,7 @@ export function useWorkspaceSpaceGitRefreshAction(bindings: WorkspaceSpaceManage
             ...current,
             [identity]: {
               isRefreshing: false,
-              error: errorMessage(error)
+              error: error instanceof Error ? error.message : String(error)
             }
           }))
         })

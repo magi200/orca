@@ -145,7 +145,7 @@ export async function captureCheckoutGuardForRemovalTarget(
   ) {
     return undefined
   }
-  // The guard reads the checkout's marker; an offline workspace's files are never read, which could start its distro.
+  // The guard reads the checkout's marker; an offline workspace's files are never read (E9).
   assertWorktreeRemovalOnline(repo, target.path)
   return captureAcceptedCheckoutGuard(target.path, {
     ...getLocalProjectWorktreeGitOptions(store, repo),
@@ -169,7 +169,7 @@ export async function resolveRuntimeWorktreeRemovalTarget(
   return guard ? { ...target, checkoutGuard: guard } : target
 }
 
-/** The checkout is official OrcaVIP's, whichever command, phone or cleanup asks for its removal. */
+/** The checkout is official Orca's, whichever command, phone or cleanup asks for its removal. */
 export async function assertRemovalTargetNotOfficialOrca(
   store: RuntimeStore,
   target: RuntimeWorktreeRemovalTarget,

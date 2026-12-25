@@ -40,6 +40,7 @@ export function useMobileTasksListAndDetailEffects(model: ProjectLoadingActionsM
     setAppliedQuery,
     setCreateRepoId,
     setCreateTeamId,
+    setCreatingTask,
     setError,
     setGithubProjectError,
     setGithubRepoSlugCache,
@@ -165,6 +166,7 @@ export function useMobileTasksListAndDetailEffects(model: ProjectLoadingActionsM
     if (!tasksSupported || !taskStateHydrated || !showCreateTask) {
       return
     }
+    setCreatingTask(false)
     if (createSource !== 'linear') {
       setCreateRepoId((current) =>
         current && hostedRepos.some((repo) => repo.id === current)

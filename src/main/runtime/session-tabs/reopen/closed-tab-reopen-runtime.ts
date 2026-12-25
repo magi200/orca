@@ -66,21 +66,11 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
   protected readonly layoutFollowUps: WindowLayoutCommandFollowUps = {
     isPaneReplacing: (...args) => this.isPaneReplacing(...args),
     pendingPaneMove: (...args) => this.pendingPaneMove(...args),
-    onUserPaneClose: (close, { stoppedPtys }, { alreadyClosed }) => {
-      // A stale close removed nothing: the pane may live on in another tab or workspace.
-      if (alreadyClosed) {
-        return
-      }
+    onUserPaneClose: (close, { stoppedPtys }) => {
       const pty = stoppedPtys?.[0]
-      if (pty && this.intentionalPtyStops.claimExit(pty.ptyId, pty.incarnationId).length > 0) {
-        return
+      if (pty && this.intentionalPtyStops.claimExit(pty.ptyId, pty.incarnationId).length === 0) {
+        this.retireUserClosedPaneResumeFn?.(paneKeyOf(close.tabId, close.leafId))
       }
-      const paneKey = paneKeyOf(close.tabId, close.leafId)
-      if (pty) {
-        this.retireUserClosedPaneResumeFn?.(paneKey)
-      }
-      // A terminal that died with an earlier run sends no exit to clear the pane's agent row.
-      this.reconcileAgentStatusForEndedProcessFn?.([paneKey])
     },
     onTabNamed: (tabId, title) => {
       const panes = startedMainTerminalSurfaces(this)?.panesOfTab(tabId) ?? []
@@ -116,6 +106,9 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
     newWorktreeId: string
   ): void {
     super.notifyWorktreeFolderRenamed(repoId, oldWorktreeId, newWorktreeId)
+    if (!this.closedTabs) {
+      return
+    }
     const oldRoot = splitWorktreeIdForFilesystem(oldWorktreeId)?.worktreePath
     const newRoot = splitWorktreeIdForFilesystem(newWorktreeId)?.worktreePath
     this.closedTabs.rename(oldWorktreeId, newWorktreeId, (path) =>
@@ -126,7 +119,7 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
   /** A removed workspace's reopen list goes with it. */
   protected override notifyMobileSessionTabsRemoved(worktreeId: string): void {
     super.notifyMobileSessionTabsRemoved(worktreeId)
-    this.closedTabs.drop(worktreeId)
+    this.closedTabs?.drop(worktreeId)
   }
 
   /** Main's closeTabs, recording the tabs a user close takes. */
@@ -148,6 +141,9 @@ export abstract class OrcaRuntimeWithClosedTabReopen extends OrcaRuntimeWithRela
 
   /** `caller`: the client that asked; only its screen follows the reopened tab. */
   private closedTabReopenHost(caller: ReopenCaller = { person: 'owner' }): ClosedTabReopenHost {
+    if (!this.closedTabs) {
+      throw new Error('layout_owner_disabled')
+    }
     const navigation = caller.clientKind ? ('caller' as const) : undefined
     const mainLayout = (worktreeId: string) => {
       const hostId = this.tryGetWorkspaceSessionHostIdForWorktree(worktreeId)

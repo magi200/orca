@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   getGiteaAuthConfig,
   giteaApiBaseUrlForRepo,
@@ -11,10 +11,6 @@ import type { GlobalSettings } from '../../shared/settings/global-settings-types
 import { getDefaultSettings } from '../../shared/orca-profiles/constants'
 
 describe('Gitea auth config and settings validation (STA-21665, STA-21666)', () => {
-  // Reads start the login shell: never the developer's own profile.
-  beforeEach(() => {
-    vi.stubEnv('SHELL', '/usr/bin/true')
-  })
   afterEach(() => {
     setGiteaApiBaseUrlResolver(null)
     vi.unstubAllEnvs()
@@ -25,15 +21,15 @@ describe('Gitea auth config and settings validation (STA-21665, STA-21666)', () 
     vi.stubEnv('ORCA_GITEA_TOKEN', '')
     for (const invalidValue of [123, true, {}, ['https://git.example.com']]) {
       setGiteaApiBaseUrlResolver(() => invalidValue)
-      await expect(getGiteaAuthConfig()).resolves.toEqual({
+      expect(getGiteaAuthConfig()).toEqual({
         apiBaseUrl: null,
         apiBaseUrlFromEnv: false,
         token: null
       })
-      await expect(
-        giteaApiBaseUrlForRepo({ apiBaseUrl: 'https://git.example.com/api/v1' })
-      ).resolves.toBe('https://git.example.com/api/v1')
-      await expect(getGiteaAuthStatus()).resolves.toMatchObject({
+      expect(giteaApiBaseUrlForRepo({ apiBaseUrl: 'https://git.example.com/api/v1' })).toBe(
+        'https://git.example.com/api/v1'
+      )
+      await expect(getGiteaAuthStatus()).resolves.toEqual({
         configured: false,
         authenticated: false,
         account: null,
@@ -49,7 +45,7 @@ describe('Gitea auth config and settings validation (STA-21665, STA-21666)', () 
     vi.stubEnv('ORCA_GITEA_API_BASE_URL', 'not-a-url')
     setGiteaApiBaseUrlResolver(() => 'https://settings.example.com')
 
-    await expect(getGiteaAuthConfig()).resolves.toEqual({
+    expect(getGiteaAuthConfig()).toEqual({
       apiBaseUrl: null,
       apiBaseUrlFromEnv: true,
       token: null

@@ -5,7 +5,6 @@ import { StringDecoder } from 'node:string_decoder'
 import { createSshOperationAbortError } from '../../connection/ssh-exec-options'
 import { buildForwardProcessSshArgs, type SystemSshBuildArgsOptions } from '../system-ssh-args'
 import { findSystemSsh } from '../system-ssh-binary'
-import { signalSystemSsh } from '../system-ssh-termination'
 import { reserveLocalForwardPort } from './system-ssh-forward-port-reservation'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 
@@ -98,7 +97,7 @@ export function startSystemSshPortForwardProcess(
       close: () => waitForSystemSshForwardStop(process),
       dispose: () => {
         try {
-          signalSystemSsh(process)
+          process.kill('SIGTERM')
         } catch {
           /* best-effort teardown */
         }
@@ -127,7 +126,7 @@ function stopOnOwnListenFailure(process: ChildProcess, localPort: number): void 
     }
     stop()
     try {
-      signalSystemSsh(process)
+      process.kill('SIGTERM')
     } catch {
       /* already exited */
     }
@@ -239,9 +238,9 @@ export function waitForSystemSshForwardStop(process: ChildProcess): Promise<void
       finish()
     }
     const hasExited = (): boolean => process.exitCode !== null || process.signalCode !== null
-    const kill = (send: () => boolean): void => {
+    const kill = (signal: NodeJS.Signals): void => {
       try {
-        const sent = send()
+        const sent = process.kill(signal)
         if (!sent && hasExited()) {
           finish()
         }
@@ -254,7 +253,7 @@ export function waitForSystemSshForwardStop(process: ChildProcess): Promise<void
     const escalationTimer = setTimeout(() => {
       // Why: update/reconnect callers must not rebind while a stubborn ssh -L
       // process still owns the local port.
-      kill(() => process.kill('SIGKILL'))
+      kill('SIGKILL')
       // Lost exit notification must not hang quit forever; this timer bounds teardown without proving death.
       postKillTimer = setTimeout(finish, SYSTEM_SSH_FORWARD_POST_KILL_TIMEOUT_MS)
     }, SYSTEM_SSH_FORWARD_STOP_TIMEOUT_MS)
@@ -265,7 +264,7 @@ export function waitForSystemSshForwardStop(process: ChildProcess): Promise<void
       return
     }
     process.once('exit', onExit)
-    kill(() => signalSystemSsh(process))
+    kill('SIGTERM')
   })
 }
 

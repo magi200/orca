@@ -10,7 +10,7 @@ import {
   applyBotPackage,
   type BotPackageApply,
   type BotPackageApplyDeps
-} from './sharing/bot-package-apply'
+} from './bot-package-apply'
 import { BOT_TEMPLATE_SKILL_TEXT } from './bot-template-skill-text'
 
 export type BotTemplateCreateParams = BotCreateParams & {

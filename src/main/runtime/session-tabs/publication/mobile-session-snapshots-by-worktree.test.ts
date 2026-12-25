@@ -35,7 +35,7 @@ function baseSnapshot(
   }
 }
 
-describe('isVersionOnlySnapshotBump exhaustive field table', () => {
+describe('isVersionOnlySnapshotBump exhaustive field table (H6)', () => {
   it('treats snapshotVersion-only changes as version-only and detects changes in every content field', () => {
     const prev = baseSnapshot()
     const versionOnly = { ...prev, snapshotVersion: prev.snapshotVersion + 1 }

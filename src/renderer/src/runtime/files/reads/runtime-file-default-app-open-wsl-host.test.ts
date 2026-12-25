@@ -30,8 +30,8 @@ vi.mock('./runtime-remote-file-download', () => ({
 import { openRuntimeFileWithDefaultApp } from './runtime-file-default-app-open'
 import { downloadAndOpenRemoteTerminalFile } from '@/components/terminal-pane/links/files/terminal-remote-file-download-open'
 
-const WINDOWS_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) OrcaVIP'
-const MAC_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) OrcaVIP'
+const WINDOWS_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Orca'
+const MAC_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Orca'
 
 const openFilePath = vi.fn(async () => true)
 const downloadFile = vi.fn()
@@ -88,10 +88,10 @@ describe('default-app open of a WSL host file (#63251)', () => {
     expect(openFilePath).toHaveBeenCalledWith('/tmp/report.pdf', 'runtime:wsl-ubuntu')
   })
 
-  it('asks the host first and refuses, untouched, when a stopped host cannot answer', async () => {
+  it('asks the host first and refuses, untouched, when a stopped host cannot answer (E9)', async () => {
     statRemoteRuntimeFile.mockRejectedValue(new Error('Runtime environment is not connected'))
     await expect(openRuntimeFileWithDefaultApp(hostFile('wsl-ubuntu'))).rejects.toThrow(
-      "OrcaVIP couldn't check whether Ubuntu is running"
+      "Orca couldn't check whether Ubuntu is running"
     )
     expect(openFilePath).not.toHaveBeenCalled()
   })
@@ -122,7 +122,7 @@ describe('default-app open of a WSL host file (#63251)', () => {
     expect(openFilePath).not.toHaveBeenCalledWith(expect.anything(), 'runtime:wsl-ubuntu')
   })
 
-  it('says a stopped distro is stopped, without asking its host, and offers no boot of its own', async () => {
+  it('says a stopped distro is stopped, without asking its host, and offers no boot of its own (E9)', async () => {
     useAppStore.setState({
       wslHostStatuses: {
         'wsl-ubuntu': {

@@ -100,7 +100,7 @@ export function useWorkspaceCleanupHostActivity(
     }
     let current = true
     const target = runtimeTargetForOwnerEnvironment(environmentId)
-    void callRuntimeRpc(target, 'workspaceCleanup.report', undefined, {
+    void callRuntimeRpc<WorkspaceCleanupReport>(target, 'workspaceCleanup.report', undefined, {
       timeoutMs: REPORT_TIMEOUT_MS
     }).then(
       (report) => {
@@ -136,7 +136,7 @@ export function useWorkspaceCleanupHostActivity(
     }
     let current = true
     const target = runtimeTargetForOwnerEnvironment(environmentId)
-    void callRuntimeRpc(
+    void callRuntimeRpc<WorkspaceCleanupPreview>(
       target,
       'workspaceCleanup.preview',
       {},

@@ -6,7 +6,7 @@ function pathSeparatorFor(pathValue: string): '/' | '\\' {
 
 /** Use ~ only for recognized OS home layouts; suffix-matching arbitrary orca/projects paths would mislabel them. */
 function isHomeProjectsFallback(pathValue: string): boolean {
-  return /^(?:\/(?:Users|home)\/[^/]+|[A-Za-z]:[\\/]Users[\\/][^\\/]+)[\\/]orcavip[\\/]projects$/.test(
+  return /^(?:\/(?:Users|home)\/[^/]+|[A-Za-z]:[\\/]Users[\\/][^\\/]+)[\\/]orca[\\/]projects$/.test(
     pathValue
   )
 }
@@ -40,7 +40,33 @@ export function getDefaultCreateProjectParent(homeDir: string): string {
   if (!trimmedHomeDir) {
     return ''
   }
-  return joinCreateProjectPath(joinCreateProjectPath(trimmedHomeDir, 'orcavip'), 'projects')
+  return joinCreateProjectPath(joinCreateProjectPath(trimmedHomeDir, 'orca'), 'projects')
+}
+
+export function getCreateProjectDefaultParentAutoFill({
+  step,
+  createParent,
+  activeRuntimeEnvironmentId,
+  defaultParent,
+  createStepAutoFilled
+}: {
+  step: string
+  createParent: string
+  activeRuntimeEnvironmentId: string | null | undefined
+  defaultParent?: string
+  createStepAutoFilled: boolean
+}): { parent: string } | null {
+  if (step !== 'create' || createStepAutoFilled || createParent) {
+    return null
+  }
+  if (activeRuntimeEnvironmentId?.trim()) {
+    return null
+  }
+  const parent = defaultParent ?? ''
+  if (!parent) {
+    return null
+  }
+  return { parent }
 }
 
 export function formatCreateProjectParentSummary({
@@ -69,7 +95,7 @@ export function formatCreateProjectParentSummary({
     !isRemoteHost &&
     isHomeProjectsFallback(trimmedParent)
   ) {
-    return '~/orcavip/projects'
+    return '~/orca/projects'
   }
   return trimmedParent
 }

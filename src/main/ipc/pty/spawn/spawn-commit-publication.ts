@@ -14,12 +14,12 @@ import {
   codexReattachedHomeRouteField,
   recordCodexPaneAccountForSpawn
 } from '../host-env/codex-home'
-import { closeStartupQueryAuthorityForPty } from '../../../providers/pty/registry'
+import { closeStartupQueryAuthorityForPty } from '../provider/registry'
 import { recordTerminalMcpPaneForSpawn } from '../../../mcp-servers/terminal/terminal-mcp-panes'
 import { commitAttachedPtySize } from '../delivery/attached-pty-size'
 import { ptySizes } from '../delivery/visibility-state'
 import { startGridToRecord } from '../../../runtime/terminal/layout/pane-grid-recording'
-import { rememberPaneKeyForPty } from '../../../pty/pane/key-state'
+import { rememberPaneKeyForPty } from '../pane/key-state'
 import {
   pendingByPaneKey,
   pendingPtyIdBySerializerGeneration,
@@ -51,7 +51,6 @@ export function publishCommittedPtySpawn(input: PtySpawnCommitInput): PtySpawnOu
     daemon: state.isDaemonHostSpawn,
     reattach: result.isReattach ?? false
   })
-  const settings = deps.getSettings?.()
   recordCodexPaneAccountForSpawn({
     ptyId: result.id,
     isDaemonHostSpawn: state.isDaemonHostSpawn,
@@ -59,7 +58,7 @@ export function publishCommittedPtySpawn(input: PtySpawnCommitInput): PtySpawnOu
     pinnedByResume: state.codexResumeHomeSelected,
     launchCodexHomePath: state.selectedCodexHomePath,
     target: state.codexSelectionTarget,
-    settings
+    settings: deps.getSettings?.()
   })
   publishSpawnAccount(
     state,
@@ -112,26 +111,16 @@ export function publishCommittedPtySpawn(input: PtySpawnCommitInput): PtySpawnOu
   if (!state.stablePaneOwner) {
     runtime?.noteTerminalSpawnCommand?.(result.id, state.launchCommand ?? null)
   }
+  // Emit agent_started only after confirmed spawn, with field validation at the telemetry boundary.
+  if (args.telemetry && !state.stablePaneOwner) {
+    recordAgentStartTelemetry(args.telemetry)
+  }
   // Publish reverse pane lookup for hook titles and provider cleanup.
   const rememberedPaneKey = rememberPaneKeyForPty(
     result.id,
     input.paneKey,
     result.isReattach || result.agentSessionEnsure?.disposition === 'adopted'
   )
-  // Emit agent_started only after confirmed spawn, with field validation at the telemetry boundary.
-  if (args.telemetry && !state.stablePaneOwner) {
-    recordAgentStartTelemetry(args.telemetry, 'pty', {
-      settings,
-      host: args.connectionId
-        ? 'ssh'
-        : state.codexSelectionTarget.runtime === 'wsl'
-          ? 'wsl'
-          : 'local',
-      launchAgent: args.launchAgent,
-      paneKey: rememberedPaneKey,
-      freshStart: !result.isReattach && result.agentSessionEnsure?.disposition !== 'adopted'
-    })
-  }
   if (
     rememberedPaneKey &&
     !result.isReattach &&

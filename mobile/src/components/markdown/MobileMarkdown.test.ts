@@ -5,8 +5,8 @@ describe('normalizeMobileMarkdownPreviewHtml', () => {
   it('normalizes common README HTML into readable Markdown preview text', () => {
     const normalized = normalizeMobileMarkdownPreviewHtml(`
 <h1 align="center">
-  <a href="https://onOrca.dev"><img src="resources/build/icon.png" alt="OrcaVIP" width="64" /></a>
-  OrcaVIP
+  <a href="https://onOrca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" /></a>
+  Orca
 </h1>
 
 <p align="center">
@@ -16,7 +16,7 @@ describe('normalizeMobileMarkdownPreviewHtml', () => {
 </p>
 `)
 
-    expect(normalized).toContain('# [OrcaVIP](https://onOrca.dev)')
+    expect(normalized).toContain('# [Orca](https://onOrca.dev)')
     expect(normalized).toContain('[GitHub stars](https://github.com/stablyai/orca/stargazers)')
     expect(normalized).toContain('**The AI Orchestrator**')
     expect(normalized).not.toContain('<h1')

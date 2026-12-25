@@ -5,7 +5,6 @@ import {
   readMobileNativeChatDraftInputs,
   updateMobileNativeChatDraftInputs
 } from './mobile-native-chat-draft-inputs'
-import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 
 // Picks behave like desktop chips: user edits drop skills the text stops naming and an origin that stops leading.
 export type MobileNativeChatDraft = {
@@ -27,12 +26,17 @@ const parkedSkills = new Map<
   string,
   Map<MobileNativeChatDraftQuestion, readonly AgentJournalSkillRef[]>
 >()
-const listeners = createListenerSet()
+const listeners = new Set<() => void>()
 
-export const subscribeMobileNativeChatDrafts = listeners.subscribe
+export function subscribeMobileNativeChatDrafts(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
 
 export function notifyMobileNativeChatDrafts(): void {
-  listeners.notify()
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 export function mobileNativeChatMessageScopes(): string[] {

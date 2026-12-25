@@ -4,6 +4,7 @@ import {
   providerDiagnosticOf,
   type SubmissionRejectionFact
 } from '../../../shared/agent-session/failures/agent-session-failure'
+import '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import {
   AgentSessionAcquisitionExitProvenError,
   AgentSessionAcquisitionRootExitObservedError

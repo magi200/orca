@@ -16,7 +16,6 @@ import type {
   BotsDbWorkerResponse
 } from './bots-db-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 installWorkerSendLedger('orca-bots-db')
 
@@ -125,7 +124,7 @@ export function handleBotsDbRequest(
     return {
       id: request.id,
       ok: false,
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   }
 }

@@ -4,7 +4,6 @@ import {
   createNormalizedPathInsideOrEqualMatcher,
   normalizeRuntimePathForComparison
 } from '../../../../shared/file-access/cross-platform-path'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { isTransientSqliteContention } from '../../../sqlite/sqlite-read-failure'
 import { publishSessionMarker } from '../codex-session-marker-publication'
 import {
@@ -27,7 +26,6 @@ import {
   readProcessedHealThreads,
   type ProcessedHealThreads
 } from './codex-session-index-heal-ledger-read'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 const UNICODE_ESCAPE_BYTES = Buffer.from('\\u')
 const TARGET_BYTES = Buffer.from('target')
@@ -212,11 +210,15 @@ export async function readAuditLogSize(auditLogPath: string): Promise<number> {
   try {
     return (await stat(auditLogPath)).size
   } catch (error) {
-    if (!isFileMissing(error)) {
+    if (!isNotFoundError(error)) {
       throw error
     }
     return 0
   }
+}
+
+function isNotFoundError(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException | null)?.code === 'ENOENT'
 }
 
 export async function isHealMarkerCurrent(
@@ -302,7 +304,7 @@ export async function readCodexThreadForIndexHeal(
     await rpc.request('thread/read', { threadId }, { timeoutMs })
     return 'healed'
   } catch (error) {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     // Transport errors, unsupported RPC and SQLite contention leave this read unreported for retry.
     if (
       isCodexAppServerUnsupportedError(error) ||

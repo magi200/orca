@@ -1,8 +1,8 @@
-import { showLazyDeleteWorktreeFailureToast } from '@/components/sidebar/workspace-actions/deletion/load-delete-worktree-failure-toast'
 import { selectFolderWorkspaces } from '../workspaces/catalog/workspace-record-fields'
 import { removeWorkspaceUnreadState } from '../slices/workspace-attention/workspace-unread-removal'
 import { retireWorkspaceActivityStamps } from '../slices/worktrees/session/workspace-activity-stamps'
-import type { AppState, AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { FolderWorkspaceDeleteOptions } from '../repos/repo-state'
 import type { FolderWorkspaceMutationBodies } from './folder-workspace-mutations'
 import { launchDraftSource } from '@/components/native-chat/drafts/native-chat-launch-draft-source'
@@ -38,12 +38,11 @@ import {
 } from '@/lib/workspace/ownership/folder-workspace-runtime-owner'
 import { folderWorkspaceOwnerTarget } from './folder-workspace-routing'
 import { getFolderWorkspaceHostId } from '../../../../shared/folder-workspaces/folder-workspace-host-id'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { forgetNativeChatCliForkOriginsForWorktree } from '@/lib/agent-session/resume/cli-fork/native-chat-cli-fork-origins'
 
 export function createFolderWorkspaceDeleteAction(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): FolderWorkspaceMutationBodies['deleteFolderWorkspace'] {
   return async (callState, folderWorkspaceId, options) => {
     const state = callState
@@ -124,9 +123,11 @@ export function createFolderWorkspaceDeleteAction(
       return true
     } catch (err) {
       console.error('Failed to delete folder workspace:', err)
-      const error = readIpcErrorDetail(err) ?? errorMessage(err)
+      const error = readIpcErrorDetail(err) ?? (err instanceof Error ? err.message : String(err))
       if (!options?.remove && isArchiveHookRemovalError(error)) {
-        await showLazyDeleteWorktreeFailureToast({
+        const { showDeleteWorktreeFailureToast } =
+          await import('@/components/sidebar/workspace-actions/deletion/delete-worktree-failure-toast')
+        showDeleteWorktreeFailureToast({
           error,
           canForceDelete: false,
           forceDeleteReason: null,
@@ -195,7 +196,7 @@ type FolderWorkspaceOwnerRemovalOutcome = {
 /** Ordinary folder delete: ask about the group's Archive script when it has one, then remove on the owner host. */
 async function deleteFolderWorkspaceOnOwner(
   state: AppState,
-  get: AppStoreGet,
+  get: Parameters<StateCreator<AppState>>[1],
   target: NonNullable<ReturnType<typeof folderWorkspaceOwnerTarget>>,
   folderWorkspaceId: string,
   ownerHostId: ExecutionHostId,

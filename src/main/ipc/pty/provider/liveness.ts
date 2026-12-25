@@ -1,15 +1,10 @@
 import type { AgentSessionOwnerBinding } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { agentSessionOwnerBindingsEqual } from '../../../../shared/agent-session/lifecycle/leases/claimed-agent-pty-owner-snapshot'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { addNodePtyRecoveryHint } from '../../../daemon/pty-subprocess/node-pty-error-hints'
 import type { Store } from '../../../persistence/loading-store/store'
 import type { IPtyProvider } from '../../../providers/pty/provider-contract'
-import {
-  isCurrentPtyExit,
-  ptyIncarnationById,
-  ptyOwnership
-} from '../../../providers/pty/ownership-state'
-import { getRelayPtyId, tryGetProviderForPty } from '../../../providers/pty/registry'
+import { isCurrentPtyExit, ptyIncarnationById, ptyOwnership } from './ownership-state'
+import { getRelayPtyId, tryGetProviderForPty } from './registry'
 import {
   KEEP_HISTORY_STOP_POLL_MS,
   KEEP_HISTORY_STOP_SETTLE_MS
@@ -21,7 +16,7 @@ import {
 } from '../../../pty/process-retirement/pty-exit-proof'
 
 export function normalizeNodePtySpawnError(err: unknown): Error {
-  const rawMessage = errorMessage(err)
+  const rawMessage = err instanceof Error ? err.message : String(err)
   const hintedMessage = addNodePtyRecoveryHint(rawMessage)
   if (hintedMessage === rawMessage && err instanceof Error) {
     return err
@@ -35,7 +30,7 @@ export function normalizeNodePtySpawnError(err: unknown): Error {
 }
 
 export function isPtyAlreadyGoneError(err: unknown): boolean {
-  const message = errorMessage(err)
+  const message = err instanceof Error ? err.message : String(err)
   return /Session not found/i.test(message)
 }
 

@@ -1,4 +1,4 @@
-// Real Git: scanning, evaluating, and unregistering prunable worktrees whose directories were removed outside OrcaVIP.
+// Real Git: scanning, evaluating, and unregistering prunable worktrees whose directories were removed outside Orca.
 import { execFile } from 'node:child_process'
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -66,7 +66,6 @@ const noop = () => {}
 const resolved = Promise.resolve()
 const createScanStore = (repo: Repo) =>
   partialRuntimeStore({
-    getProjects: () => [],
     getRepos: () => [repo],
     getRepo: (id) => (id === repo.id ? repo : undefined),
     getWorktreeMeta: () => undefined,
@@ -202,7 +201,6 @@ async function createMultiRepoWorkspaces(names: readonly string[]) {
     }
   }
   const store = partialRuntimeStore({
-    getProjects: () => [],
     getRepos: () => [web, api],
     getRepo: (id) => [web, api].find((repo) => repo.id === id),
     getRepoForHost: (id) => [web, api].find((repo) => repo.id === id),

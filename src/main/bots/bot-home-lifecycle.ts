@@ -18,7 +18,6 @@ import type { MoveRunChat } from '../automations/run-history/run-writer'
 import { carryQueuedMessages } from './bot-chat-queued-carry'
 import type { BotChatDependencies, BotChatHost } from './bot-chat-session'
 import { botHomeRootOf, nameNewHome } from './bot-home-chat-name'
-import type { BotHomePlace, BotHomePlaceHost } from './bot-home-place'
 import { markChatClosingOnItsOwnTurn } from './bot-run-chat-own-close'
 import { writeInChatThrough } from './bot-chat-status-line'
 import { agentSessionHostStatusBody } from '../../shared/agent-session/view/agent-session-host-status-rows'
@@ -40,8 +39,8 @@ function continuedFollow(
   )
 }
 
-/** What a replaced Home Chat's place and Runs need to follow it to the new one. */
-export type BotHomeHandover = BotHomePlaceHost & {
+/** What a replaced Home Chat's Runs need to follow it to the new one. */
+export type BotHomeHandover = {
   /** Hands active Runs and chat-bound waits from a replaced Home Chat to its replacement. */
   handOverRuns?: (
     bot: Bot,
@@ -73,8 +72,7 @@ export function botHomeLifecycle(
     host: BotChatHost,
     bot: Bot,
     of: BotHomeOf,
-    requestedBy?: string,
-    place?: BotHomePlace
+    requestedBy?: string
   ): Promise<string> => {
     // A removed or declined teammate never gets a chat made for them.
     if (!botHomeOpenable(bot, of)) {
@@ -88,7 +86,6 @@ export function botHomeLifecycle(
     // The Home's own turn asked (`orca bot new-chat`), so the close cuts that turn as it asked.
     const ownTurn = hadOld && replaced !== null && replaced === requestedBy
     if (hadOld && replaced) {
-      place?.hold(replaced)
       const unmark = ownTurn ? markChatClosingOnItsOwnTurn(replaced) : () => {}
       const closed = await deps.closeChat(replaced).catch((error: unknown) => {
         unmark()
@@ -113,7 +110,6 @@ export function botHomeLifecycle(
       if (hadOld && replaced && of === 'owner') {
         const restore = wasActive && deps.activateTab ? deps.activateTab : deps.showTab
         await restore(bot, replaced).catch(() => undefined)
-        await place?.show(bot, replaced).catch(() => undefined)
       }
       throw error
     }
@@ -132,8 +128,6 @@ export function botHomeLifecycle(
           console.warn('[bots] the new Home tab was not brought to the front:', error)
         )
     }
-    // Before the handover, which can take a while; the caller shows it again if this fails.
-    await place?.show(saved, sessionId).catch(() => undefined)
     await deps.handOverRuns?.(saved, of, replaced, sessionId)
     await carryQueuedMessages(host, replaced, sessionId, deps.moveRunChat)
     await deps.dropUnreadMail(bot, replaced)
@@ -174,8 +168,7 @@ export function botHomeLifecycle(
     bot: Bot,
     of: BotHomeOf,
     replacedSessionId: string,
-    nextSessionId: string,
-    place?: BotHomePlace
+    nextSessionId: string
   ): Promise<Bot | null> => {
     if (!botHomeOpenable(bot, of) || nextSessionId === replacedSessionId) {
       return null
@@ -233,7 +226,6 @@ export function botHomeLifecycle(
     const hadOld = Boolean(host.deps.store.getConversation(oldSessionId))
     const wasActive = hadOld && of === 'owner' && deps.isTabActive?.(bot, oldSessionId) === true
     if (hadOld) {
-      place?.hold(oldSessionId)
       const closed = await deps.closeChat(oldSessionId)
       if (!closed.stopped) {
         throw new Error(`bot_chat_close_failed: ${closed.reason ?? 'unknown'}`)
@@ -263,7 +255,6 @@ export function botHomeLifecycle(
       if (hadOld && of === 'owner') {
         const restore = wasActive && deps.activateTab ? deps.activateTab : deps.showTab
         await restore(bot, oldSessionId).catch(() => undefined)
-        await place?.show(bot, oldSessionId).catch(() => undefined)
       }
       throw error
     }
@@ -274,7 +265,6 @@ export function botHomeLifecycle(
           console.warn('[bots] the adopted Home tab was not brought to the front:', error)
         )
     }
-    await place?.show(saved, nextSessionId).catch(() => undefined)
     await finalizeAdoptedHome(host, saved, of, replacedRoot, oldSessionId, nextSessionId)
     return saved
   }

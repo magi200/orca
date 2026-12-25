@@ -54,7 +54,7 @@ export abstract class RuntimeWorkspaceSleepOperations extends OrcaRuntimeWithRes
 
   removeRecipeWorkspace(params: RecipeWorkspaceRemoveParams): Promise<RecipeWorkspaceRemoval> {
     if (!this.recipeWorkspaceRemoval) {
-      throw new Error('This OrcaVIP host cannot remove recipe workspaces.')
+      throw new Error('This Orca host cannot remove recipe workspaces.')
     }
     return this.recipeWorkspaceRemoval.remove(params)
   }
@@ -192,14 +192,8 @@ export abstract class RuntimeWorkspaceSleepOperations extends OrcaRuntimeWithRes
   }
 
   /** The window opened a slept pane; main resumes it and the window attaches. */
-  async resumeSleptPane(pane: RestoredPane, automatic?: boolean): Promise<boolean | 'removing'> {
-    if (!automatic && !(pane.passive && this.isRemovingTabWorkspace(pane.worktreeId, pane.tabId))) {
-      this.workspaceSleep.noteReopened(pane.worktreeId)
-    }
-    const resumed = await this.workspaceSleep.resumePane(pane, automatic)
-    return !resumed && pane.passive && this.isRemovingTabWorkspace(pane.worktreeId, pane.tabId)
-      ? 'removing'
-      : resumed
+  resumeSleptPane(pane: RestoredPane, automatic?: boolean): Promise<boolean> {
+    return this.workspaceSleep.resumePane(pane, automatic)
   }
 
   /** The window reopened a slept agent whose tab is gone in a fresh tab; this record is spent. */

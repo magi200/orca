@@ -1,4 +1,3 @@
-import type { EmulatorTabSplit } from '../../../../shared/emulator/emulator-tab-contracts'
 import type { AgentHookNotice } from '../../../../shared/agent-hook-listener/configuration/agent-hook-notice'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { EmulatorSessionInfo } from '../../../emulator/emulator-types'
@@ -12,7 +11,6 @@ import type {
   RuntimeFileOpenPosition
 } from '../../../../shared/file-access/runtime-editor-file-open'
 import type { ClaudeAccountSelectionChange } from '../../../../shared/agent-accounts/managed-account-types'
-import type { AgentHeldForUnsentTextEvent } from '../../../../shared/agent-accounts/usage-limited-switch'
 import type { AntigravityAccountSelectionChange } from '../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import type { AgentLaunchPaneVerdictEvent } from '../../../../shared/agent-launch/contracts/agent-launch-pane-verdict'
 import type { SleepingAgentLaunchConfig } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
@@ -82,7 +80,6 @@ export type RuntimeNotifier = {
   peerMailReturned?(): void
   mcpServersChanged?(): void
   workspaceCleanupRunFinished?(run: WorkspaceCleanupRunFinishedEvent['run']): void
-  codexHistorySizeChanged?(): void
   activateWorktree(
     repoId: string,
     worktreeId: string,
@@ -188,7 +185,7 @@ export type RuntimeNotifier = {
     navigation?: RuntimeNavigationTarget,
     position?: RuntimeFileOpenPosition
   ): void
-  /** Shows a tab main already wrote for a file it opened. */
+  /** Layout-owner builds: shows a tab main already wrote for a file it opened. */
   revealEditorTab?(reveal: RuntimeEditorTabReveal): void
   openDiff?(
     worktreeId: string,
@@ -227,7 +224,7 @@ export type RuntimeNotifier = {
     cols: number,
     rows: number
   ): void
-  // Publish driver/clientId so the lock banner distinguishes mobile actors; boolean lock state loses identity.
+  // Publish driver/clientId so the lock banner distinguishes mobile actors; boolean lock state loses identity (docs/mobile-presence-lock.md).
   terminalDriverChanged(ptyId: string, driver: RuntimeTerminalDriverState): void
   nativeChatLaunchDraftResolved?(
     tabId: string,
@@ -240,8 +237,7 @@ export type RuntimeNotifier = {
   emulatorAutoAttach?(
     worktreeId: string,
     info: EmulatorSessionInfo,
-    openTab?: boolean,
-    split?: EmulatorTabSplit
+    openTab?: boolean
   ): boolean | void
   emulatorPaneFocus?(worktreeId: string): boolean | void
   emulatorSessionEnded?(
@@ -249,8 +245,6 @@ export type RuntimeNotifier = {
     deviceUdid: string,
     deviceStopped: boolean
   ): boolean | void
-  /** An account switch left this terminal's agent where it was, to keep the text in its prompt. */
-  agentHeldForUnsentText?(ptyId: string, event: AgentHeldForUnsentTextEvent): void
   /** The CLI, a phone or another client switched an agent's account on this host. */
   accountSelectedElsewhere?<A extends keyof AccountSelectedElsewhere>(
     agent: A,

@@ -20,7 +20,6 @@ import {
   STRUCTURED_CHILD_ENV_TO_DELETE
 } from '../environment/structured-session-child-env'
 import { type LinkedSkills, NO_LINKED_SKILLS } from '../../../native-chat/native-chat-skill-roots'
-import type { SessionEnvResolver } from './structured-session-env-resolver'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 
 /** Where a launch's shared inputs come from. */
@@ -34,7 +33,7 @@ export type StructuredAgentLaunchSources = {
   /** The base environment with the user's overlay for `agent` laid over it. */
   resolveAgentEnvironment: (agent: string) => Promise<Record<string, string>>
   resolveAgentLaunchEnv?: (agent: string) => Record<string, string>
-  resolveSessionEnv?: SessionEnvResolver
+  resolveSessionEnv?: (record: AgentSessionRecord) => Promise<Record<string, string>>
   /** Selected managed Codex account home for non-Codex chat spawns; null leaves CODEX_HOME untouched. */
   prepareSelectedCodexHomeForChat?: () => Promise<string | null>
   logger?: Pick<StructuredAgentSessionLogger, 'warn'>
@@ -56,7 +55,7 @@ export type StructuredAgentLaunchSources = {
   readOnlySession?: (sessionId: string) => ReadOnlySessionMode | null
   /** Work every launch of this session waits for, read-only ones too; a rejection stops the launch. */
   prepareLaunch?: (record: AgentSessionRecord, launchDirectory: string) => Promise<void>
-  /** The MCP servers OrcaVIP adds to the session: a bot's own, and the host's list; absent adds none. */
+  /** The MCP servers Orca adds to the session: a bot's own, and the host's list; absent adds none. */
   resolveToolServers?: (
     record: AgentSessionRecord,
     launchDirectory: string,
@@ -90,7 +89,7 @@ export type StructuredAgentLaunchBasis = Pick<
   visuals(): Promise<visuals.NativeChatVisualsLaunch | null>
   /** Null when there are none. A resumed conversation keeps the ones it started with, in both agents. */
   instructions(linkedSkills?: string | null): Promise<string | null>
-  /** The MCP servers OrcaVIP adds (a bot's own and the host's list); none for a read-only session.
+  /** The MCP servers Orca adds (a bot's own and the host's list); none for a read-only session.
    *  `relays`: the part starts this launch's agent under the terminal daemon; the first call decides. */
   toolServers(relays?: boolean): Promise<SessionMcpTools>
   /** The bot's linked-skills folder the chat loads beside the agent's own; none for any other chat. */
@@ -120,8 +119,6 @@ export type StructuredAgentLaunchPart<L> = {
   launch: Omit<L, ComposedLaunchFields> & { release?: () => Promise<void> }
   /** The agent's environment, before the seal names the child. */
   env: Record<string, string>
-  /** See `SessionEnvLaunch`. */
-  configDir?: string
   /** Agent-specific inherited keys to strip; composition adds the shared pane-identity keys. */
   inheritedEnvToDelete: readonly string[]
   /** See `sealStructuredSessionChild`. */
@@ -278,7 +275,7 @@ export function composeStructuredLaunch<L>(
     const resolved = await composedPart(definition, sources, part, input)
     try {
       const record = admittedRecord(definition, sources.store, identity.sessionId)
-      const sessionEnv = (await sources.resolveSessionEnv?.(record, resolved)) ?? null
+      const sessionEnv = sources.resolveSessionEnv ? await sources.resolveSessionEnv(record) : null
       const child = await sealStructuredLaunchChildAsync({
         agent: definition.agent,
         sessionId: identity.sessionId,

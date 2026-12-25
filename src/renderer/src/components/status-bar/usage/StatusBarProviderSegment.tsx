@@ -55,6 +55,17 @@ import { useNow } from '@/lib/window-activity/use-now'
 
 const CALM_STALE_USAGE_MAX_AGE_MS = 30 * 60_000
 
+function MiniBar({
+  usedPct,
+  display
+}: {
+  usedPct: number
+  display: UsagePercentageDisplay
+}): React.JSX.Element {
+  // Why plain: usage is colored only inside a provider's details card, never in the status bar.
+  return <UsageBar usedPercent={usedPct} display={display} className="h-[6px] w-[48px] shrink-0" />
+}
+
 function WindowLabel({
   w,
   label,
@@ -384,13 +395,7 @@ export function ProviderSegment({
     <span className={chipClass} title={compactTitle}>
       <ProviderIcon provider={provider} size={12} />
       {!template && mode === 'verbose' && tightest && !compact ? (
-        // Why plain: usage is colored only inside a provider's details card, never in the status bar.
-        <UsageBar
-          usedPercent={clampUsedPercent(tightest.window.usedPercent)}
-          display={display}
-          trackClassName="bg-foreground/20"
-          className="h-[6px] w-[48px] shrink-0 *:bg-muted-foreground"
-        />
+        <MiniBar usedPct={clampUsedPercent(tightest.window.usedPercent)} display={display} />
       ) : null}
       {template ? (
         <CustomUsageText template={template} limits={p} display={display} now={activeNow} />

@@ -12,6 +12,7 @@ const {
   browserWindows,
   webContentsById,
   trashItem,
+  broadcastWhenWslDistroRunning,
   sendToAllFullWindows,
   ipcRendererListeners,
   ipcRendererInvoke
@@ -28,6 +29,7 @@ const {
       { isDestroyed: () => boolean; send: ReturnType<typeof vi.fn> }
     >(),
     trashItem: vi.fn(async (_path: string) => {}),
+    broadcastWhenWslDistroRunning: vi.fn(),
     sendToAllFullWindows: vi.fn(),
     ipcRendererListeners: new Map<string, (...args: unknown[]) => void>(),
     ipcRendererInvoke: vi.fn<(channel: string, args: unknown) => Promise<unknown>>()
@@ -38,6 +40,10 @@ vi.mock('../../../shared/backend/desktop-core-owner-switch', async (importOrigin
   ...(await importOriginal<typeof Owner>()),
   ORCA_DESKTOP_CORE_OWNER: 'backend',
   ORCA_DESKTOP_CORE_OWNER_IS_BACKEND: true
+}))
+
+vi.mock('../preflight/preflight-wsl-refusal-retry', () => ({
+  broadcastWhenWslDistroRunning
 }))
 
 vi.mock('../../window/app-window-routing', async (importOriginal) => ({
@@ -126,6 +132,7 @@ describe('backend core IPC forwarding and host', () => {
     webContentsById.clear()
     trashItem.mockReset()
     trashItem.mockResolvedValue(undefined)
+    broadcastWhenWslDistroRunning.mockReset()
   })
 
   afterEach(() => {
@@ -313,7 +320,7 @@ describe('backend core IPC forwarding and host', () => {
     const callRuntimeControl = vi.fn(
       async (method: string, params: unknown, signal?: AbortSignal) => {
         if (!backendAlive) {
-          throw new Error('OrcaVIP disconnected. Try again after it reconnects.')
+          throw new Error('Orca disconnected. Try again after it reconnects.')
         }
         expect(method).toBe(BACKEND_RUNTIME_CORE_IPC_INVOKE_METHOD)
         const parsed = BackendRuntimeCoreIpcInvokeParamsSchema.parse(params)
@@ -427,9 +434,10 @@ describe('backend core IPC forwarding and host', () => {
     host.dispose()
   })
 
-  it('clears active AI Vault scan progress on backend disconnect', async () => {
+  it('registers WSL issue-command retry in main and clears active AI Vault scan progress on backend disconnect', async () => {
     const callRuntimeControl = vi.fn<() => Promise<unknown>>(async () => ({
-      phase: 'scanning'
+      status: 'ok',
+      refusedWslDistro: 'Ubuntu'
     }))
     const runtimeForwarder = createBackendRuntimeForwarder({ callRuntimeControl })
     const coreForwarder = createBackendCoreIpcForwarder(
@@ -444,7 +452,23 @@ describe('backend core IPC forwarding and host', () => {
     coreForwarder.register()
 
     const sender = createFakeSender(31)
+    const readHandler = ipcHandles.get('hooks:readIssueCommand')!
+    await expect(
+      readHandler({ sender, senderFrame: sender.mainFrame }, { repoId: 'repo-123' })
+    ).resolves.toEqual({ status: 'ok', refusedWslDistro: 'Ubuntu' })
+    expect(broadcastWhenWslDistroRunning).toHaveBeenCalledWith('Ubuntu', 'issue-command:repo-123')
+
+    await ipcHandles.get('repos:getBaseRefDefault')!(
+      { sender, senderFrame: sender.mainFrame },
+      { repoId: 'repo-123' }
+    )
+    expect(broadcastWhenWslDistroRunning).toHaveBeenCalledWith(
+      'Ubuntu',
+      'base-ref-default:repo-123'
+    )
+
     // Query-loaded progress (without a prior push) is also cleared on backend disconnect.
+    callRuntimeControl.mockResolvedValueOnce({ phase: 'scanning' })
     const queryProgress = ipcHandles.get('aiVault:getScanProgress')!
     await expect(
       queryProgress({ sender, senderFrame: sender.mainFrame }, 'local-queried')

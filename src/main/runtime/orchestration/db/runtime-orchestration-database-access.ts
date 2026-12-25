@@ -16,21 +16,19 @@ import type { IncrementalConversion } from './maintenance/orchestration-db-incre
 import { structuredWorkerSession } from '../terminal-authority/structured-sessions/structured-worker-authority'
 import { structuredWorkerIdentityFromRow } from '../terminal-authority/structured-sessions/structured-worker-identity'
 import { isStructuredWorkerHandle } from '../../../../shared/orchestration/workers/structured-worker-handle'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { committedHandBackTypes, type MailHandBack } from './messages/helper-mailbox-hand-back'
 import { RunCoordinatorBindRedrive } from '../mailbox/notifications/run-coordinator-bind-redrive'
 import { existsSync } from 'node:fs'
-import {
-  chatMayHoldMailbox,
-  structuredMailboxCustody
-} from '../mailbox/routing/structured-session-mail-target'
+import { structuredMailboxCustody } from '../mailbox/routing/structured-session-mail-target'
 import { disposeStrandedWorkerMailMonitor } from '../workers/reports/unread-worker-mail-bounce'
 import { closeOrphanedTerminalApprovals } from '../workers/approvals/terminal-approval-orphans'
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { createRuntimeRestoredMailRedrive } from '../mailbox/notifications/restored-mail-redrive'
 import { ChatWorkerModelWait } from '../workers/turn-stops/chat-worker-model-wait'
-import { OrcaRuntimeWithOrchestrationDatabaseBinding } from '../../workspaces/persisted-surfaces/orchestration-database-binding'
+import { OrcaRuntimeWithAutomationApiOperations } from '../../workspaces/persisted-surfaces/automation-api-operations'
 
-export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWithOrchestrationDatabaseBinding {
+export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWithAutomationApiOperations {
   protected readonly chatWorkerModelWait = new ChatWorkerModelWait({
     ...this.workerTurnStopReportDeps,
     getDb: () => this.getExistingOrchestrationDb(),
@@ -126,7 +124,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       }
       this.orchestrationDbServicesStarted = true
       this.bindMailHandBack(db)
-      this.crewDatabaseWatch.bind(db)
+      this.bindCrewChanges(db)
       this.ensureOrchestrationFederationRelay()
       this.scheduleRestoredMessageRepoints()
       this.bindWorkerTerminalAutoRelease(db)
@@ -141,7 +139,10 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
 
   /** The database, opened only if it already exists; a receipt-only DB stays unpromoted until orchestration data exists. */
   getExistingOrchestrationDb(): OrchestrationDb | null {
-    if (this.orchestrationDbClosedForQuit || !this.hasExistingOrchestrationDb()) {
+    if (this.orchestrationDbClosedForQuit) {
+      return null
+    }
+    if (!this.hasExistingOrchestrationDb()) {
       return null
     }
     const db = this.openOrchestrationDbHandle()
@@ -152,13 +153,8 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
   }
 
   private hasExistingOrchestrationDb(): boolean {
-    return Boolean(
-      this._orchestrationDb || (this.orchestrationDbFileExists() && orchestrationDbClassLoaded())
-    )
-  }
-
-  protected orchestrationDbFileExists(): boolean {
-    return existsSync(this.orchestrationDbPath())
+    const file = this.orchestrationDbPath()
+    return Boolean(this._orchestrationDb || (existsSync(file) && orchestrationDbClassLoaded()))
   }
 
   /** Offers restored mail a few mailboxes at a time; stops on DB close or host shutdown. */
@@ -166,8 +162,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     hasDb: () => this._orchestrationDb !== null,
     closedForQuit: () => this.orchestrationDbClosedForQuit,
     resolveTarget: (handle) => this.resolveStructuredMailboxTarget(handle),
-    deliver: (handle, ordinary) =>
-      this.orchestrationMailboxNotifications.deliverRestoredForHandle(handle, ordinary)
+    deliver: (handle) => this.orchestrationMailboxNotifications.deliverRestoredForHandle(handle)
   })
 
   stopRestoredMailRedrive(): void {
@@ -175,7 +170,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
   }
 
   /** A database opened before chats could be resolved repointed no chat's mail: redo that once. One not
-   *  open yet redrives when it opens, with chats resolvable, so it is neither opened nor redriven here.
+   *  open yet repoints when it opens, with chats resolvable, so it is neither opened nor repointed here.
    *  `onlyChat` limits a later pass to the chats it names. */
   redriveRestoredStructuredMail(onlyChat?: (sessionId: string | undefined) => boolean): void {
     const db = this._orchestrationDb
@@ -196,7 +191,10 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       this.restoredMailRedrive.start(
         [...handles].filter(
           (handle) =>
-            chatMayHoldMailbox(handle) &&
+            (handle.startsWith('dispatch:') ||
+              handle.startsWith('run:') ||
+              handle.startsWith(ORCA_SESSION_ADDRESS_PREFIX) ||
+              isStructuredWorkerHandle(handle)) &&
             (!onlyChat || onlyChat(this.resolveStructuredMailboxTarget(handle)?.sessionId))
         )
       )
@@ -284,7 +282,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     this.coordinatorBindRedrive.reset()
     this._orchestrationDb = db
     this.bindMailHandBack(db)
-    this.crewDatabaseWatch.bind(db)
+    this.bindCrewChanges(db)
     this.ensureOrchestrationFederationRelay()
     this.scheduleRestoredMessageRepoints()
     this.bindWorkerTerminalAutoRelease(db)

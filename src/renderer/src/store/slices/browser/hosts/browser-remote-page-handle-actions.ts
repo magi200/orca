@@ -1,9 +1,12 @@
 import { copyBrowserPageHandles } from '@/store/slices/browser/hosts/browser-initialization-presentation-ownership'
-import type { BrowserSlice, RemoteBrowserPageHandle } from '../browser-slice-contract'
-import type { AppStoreSet } from '../../../types'
+import type {
+  BrowserSlice,
+  BrowserSliceSet,
+  RemoteBrowserPageHandle
+} from '../browser-slice-contract'
 
 export function createBrowserRemotePageHandleActions(
-  set: AppStoreSet
+  set: BrowserSliceSet
 ): Pick<BrowserSlice, 'setRemoteBrowserPageHandle' | 'removeRemoteBrowserPageHandle'> {
   return {
     setRemoteBrowserPageHandle: (pageId, handle) => {

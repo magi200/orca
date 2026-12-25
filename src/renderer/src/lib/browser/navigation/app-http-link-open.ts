@@ -1,4 +1,4 @@
-import { resolveNativeChatHttpLinkSourceOwner } from '@/lib/browser/navigation/native-chat-http-link-source-owner'
+import { resolveNativeChatHttpLinkSourceOwner } from '@/components/native-chat/links/actions/native-chat-http-link-source-owner'
 import { canOpenRemoteLinkInWorkspaceBrowser } from '../workspace/workspace-browser-route-eligibility'
 import { getWorkspaceClientCreationActionPolicy } from '../../workspace/creation/surface-policy/client-creation-action-policy'
 import { openOwnedHttpLink } from './http-link-routing'
@@ -34,7 +34,7 @@ function isEscapeModifierClick(event: AppHttpLinkClick | undefined): boolean {
   )
 }
 
-/** Opens a web link from OrcaVIP's own UI per the link setting, in the given or active workspace. */
+/** Opens a web link from Orca's own UI per the link setting, in the given or active workspace. */
 export function openAppHttpLink(
   url: string,
   options: OpenAppHttpLinkOptions = {}

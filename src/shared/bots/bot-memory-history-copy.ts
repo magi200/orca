@@ -1,6 +1,5 @@
 // How Settings › Memory › History words one change, on the desktop and the phone.
-import { botMemoryLineFact } from '../bot-memory-line-fact'
-import type { BotMemoryLine } from '../bot-memory-lines'
+import { type BotMemoryLine, parseBotMemoryFacts } from '../bot-memory-lines'
 import type { BotChatTranslate } from './bot-chat-tree'
 import type { BotMemoryHistoryView } from './bot-memory-history'
 
@@ -10,6 +9,10 @@ export type BotMemoryHistoryKind = 'tidy-up' | 'undo' | 'edit' | 'forget' | 'add
 /** The line without its bullet, for the opened change. */
 export function botMemoryHistoryLine({ line }: BotMemoryLine): string {
   return line.replace(/^\s*[-*]\s+/, '').trim()
+}
+
+function factText({ line }: BotMemoryLine): string {
+  return parseBotMemoryFacts(line)[0]?.text ?? line.trim()
 }
 
 export function botMemoryHistoryKind({ by, change }: BotMemoryHistoryView): BotMemoryHistoryKind {
@@ -46,14 +49,14 @@ export function botMemoryHistorySummary(
         })
   }
   if (added.length === 1 && removed.length <= 1) {
-    const fact = botMemoryLineFact(added[0].line).text
+    const fact = factText(added[0])
     return removed.length === 0
       ? t('settings.bots.memoryHistory.added', 'Added: {{fact}}', { fact })
       : t('settings.bots.memoryHistory.edited', 'Edited: {{fact}}', { fact })
   }
   if (added.length === 0 && removed.length === 1) {
     return t('settings.bots.memoryHistory.forgot', 'Forgot: {{fact}}', {
-      fact: botMemoryLineFact(removed[0].line).text
+      fact: factText(removed[0])
     })
   }
   if (removed.length === 0) {
@@ -93,12 +96,12 @@ function authorOf(t: BotChatTranslate, { by, chat }: BotMemoryHistoryView): stri
           })
         : named
     case 'kept':
-      return t('settings.bots.memoryHistory.kept', 'OrcaVIP · {{chat}} wrote over it', {
+      return t('settings.bots.memoryHistory.kept', 'Orca · {{chat}} wrote over it', {
         chat: named
       })
     case 'owner':
       return by.via === 'cli'
-        ? t('settings.bots.memoryHistory.cli', 'From the OrcaVIP CLI')
+        ? t('settings.bots.memoryHistory.cli', 'From the Orca CLI')
         : t('settings.bots.memoryHistory.owner', 'You, in Settings')
     case 'bot':
       return t('settings.bots.memoryHistory.bot', 'Forget, from {{chat}}', { chat: named })

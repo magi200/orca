@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// An open act travels store → Tasks content → item dialog, and only the opened item spends it.
+// An open act travels store → Tasks content → item dialog, and only the opened item spends it (E9).
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'

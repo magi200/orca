@@ -112,14 +112,14 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
         getSession: (worktreeId) => this.getWorkspaceSessionForWorktree(worktreeId),
         setSession: (worktreeId, next) => this.setWorkspaceSessionForWorktree(worktreeId, next),
         ...(runDurableMutation ? { runDurableMutation } : {}),
-        flushSession: () => this.workspaceSessions.flushOrThrow(),
+        flushSession: () => this.flushWorkspaceSessionOrThrowAsync(),
         hydrateSession: (worktreeId) => {
           this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId, {
             force: true,
             allowAttachedWindow: true,
             onlyRuntimeOwnedTerminals: true
           })
-          this.pairedRendererTerminals.restoreLive(worktreeId, { notify: false })
+          this.restoreLivePairedRendererSessionOwnedMobileTerminals(worktreeId, { notify: false })
         },
         notifySessionChanged: (worktreeId) => this.notifyMobileSessionTabsChanged(worktreeId),
         getSnapshot: async (worktreeId) => await this.getTerminalOrphanAdoptionSnapshot(worktreeId)
@@ -135,7 +135,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
       return
     }
     pty.runtimeSessionOwned = true
-    this.pairedRendererTerminals.setOwned(pty.ptyId, true)
+    this.setPairedRendererSessionOwnership(pty.ptyId, true)
   }
 
   protected async getTerminalOrphanAdoptionSnapshot(
@@ -146,7 +146,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
       onlyRuntimeOwnedTerminals: true
     })
     this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId)
-    this.pairedRendererTerminals.restoreLive(worktreeId)
+    this.restoreLivePairedRendererSessionOwnedMobileTerminals(worktreeId)
     return await this.getMobileSessionTabsForWorktree(worktreeId, undefined, {
       includeAgentSenders: false
     })

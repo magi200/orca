@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import { BrowserError } from '../../browser-error'
 import { acquireElectronDebugger } from '../debugger/electron-debugger-lease'
 import { CdpWsProxy } from '../transport/cdp-ws-proxy'
@@ -10,7 +11,6 @@ import {
   type MockWebContents
 } from '../transport/cdp-ws-proxy-test-harness'
 import { maskPasswordAxTreeResult } from './password-ax-mask'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 vi.mock('electron', () => ({
   webContents: { fromId: vi.fn() }
@@ -67,10 +67,10 @@ function buildTextboxSubtree(opts: {
 }
 
 function readNodesFromContainer(container: unknown): Record<string, unknown>[] {
-  if (!isPlainRecord(container) || !Array.isArray(container.nodes)) {
+  if (!isRecord(container) || !Array.isArray(container.nodes)) {
     throw new Error('Expected nodes array')
   }
-  return container.nodes.filter(isPlainRecord)
+  return container.nodes.filter(isRecord)
 }
 
 function readAxField(node: Record<string, unknown> | undefined, field: 'value' | 'name'): unknown {
@@ -78,7 +78,7 @@ function readAxField(node: Record<string, unknown> | undefined, field: 'value' |
     return undefined
   }
   const prop = node[field]
-  return isPlainRecord(prop) ? prop.value : undefined
+  return isRecord(prop) ? prop.value : undefined
 }
 
 describe('CdpWsProxy password AX tree masking', () => {

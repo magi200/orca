@@ -18,7 +18,6 @@ import { createPtyForegroundProcessTracker } from './foreground-process-tracker'
 import { PtyPreListenerEvents } from './pre-listener-events'
 import { ptyProcessNameIsSpawnFile } from './spawn-file-foreground-process'
 import { inspectSpawnFileWindowsChildProcesses } from './spawn-file-child-processes'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { runsOnWinpty, type ConptyStartupEvents } from './conpty-startup-input-reader'
 import { extractRustPtySubprocessMeta } from './rust-pty-subprocess-meta'
 
@@ -64,17 +63,17 @@ export function createDaemonPtySubprocessHandle(args: {
   let masterError: string | null = null
   let masterRetiredTimer: ReturnType<typeof setTimeout> | null = null
   let inputClosedNotified = false
-  let inputClosedListener: ((reason: string, error?: unknown) => void) | null = null
-  const notifyInputClosed = (reason: string, error?: unknown): void => {
+  let inputClosedListener: ((reason: string) => void) | null = null
+  const notifyInputClosed = (reason: string): void => {
     if (dead || inputClosedNotified) {
       return
     }
     inputClosedNotified = true
-    inputClosedListener?.(reason, error)
+    inputClosedListener?.(reason)
   }
-  const failIo = (operation: 'write' | 'resize', error: unknown): void => {
+  const failIo = (operation: 'write' | 'resize'): void => {
     ioFailed = true
-    notifyInputClosed(`${operation}_failed`, error)
+    notifyInputClosed(`${operation}_failed`)
   }
   const clearMasterRetiredTimer = (): void => {
     if (masterRetiredTimer) {
@@ -111,7 +110,7 @@ export function createDaemonPtySubprocessHandle(args: {
   nativeProc.on?.('error', (error) => {
     // node-pty's own handler ran first; only errors that retired the master are input loss.
     if (nativeProc._writable === false) {
-      masterError = errorMessage(error)
+      masterError = error instanceof Error ? error.message : String(error)
       retireMaster()
     }
   })
@@ -196,8 +195,8 @@ export function createDaemonPtySubprocessHandle(args: {
       }
       try {
         proc.write(data)
-      } catch (error) {
-        failIo('write', error)
+      } catch {
+        failIo('write')
       }
     },
     ...(nativeProc.fencedWrite
@@ -206,8 +205,8 @@ export function createDaemonPtySubprocessHandle(args: {
             if (!dead && !ioFailed && !masterRetired) {
               try {
                 nativeProc.fencedWrite?.(expectedFgPgid, data)
-              } catch (error) {
-                failIo('write', error)
+              } catch {
+                failIo('write')
               }
             }
           }
@@ -223,27 +222,26 @@ export function createDaemonPtySubprocessHandle(args: {
       }
       try {
         resizeNativePty(proc, cols, rows, cell)
-      } catch (error) {
-        // ConPTY throws only once the root exits; its input pipe stays open while clients remain.
-        if (process.platform !== 'win32' || runsOnWinpty(proc)) {
-          failIo('resize', error)
-        }
+      } catch {
+        failIo('resize')
       }
     },
     // WindowsTerminal also wires _socket to the ConPTY conout pipe, so pausing backpressures the child.
     pause: () => {
-      if (!dead) {
-        try {
-          proc.pause()
-        } catch {}
+      if (dead) {
+        return
       }
+      try {
+        proc.pause()
+      } catch {}
     },
     resume: () => {
-      if (!dead) {
-        try {
-          proc.resume()
-        } catch {}
+      if (dead) {
+        return
       }
+      try {
+        proc.resume()
+      } catch {}
     },
     clear: () => {
       if (dead || ioFailed) {

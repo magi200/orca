@@ -1,7 +1,6 @@
 import type { WorkerTerminalReleaseRuntime } from './worker-terminal-release-runtime'
 import { reconcileRequestedWorkerTerminalReleases } from './worker-terminal-release-reconciliation'
 import { releaseFederatedWorkerAtHomeDeadline } from '../../legacy-remote-home/federated-worker-home-auto-release'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 
 const MAX_TIMER_DELAY_MS = 2_147_483_647
 
@@ -100,6 +99,6 @@ export class WorkerTerminalAutoReleaseScheduler {
 
 function warnAutoReleaseFailure(error: unknown): void {
   console.warn('[orchestration] worker terminal auto-release failed', {
-    error: errorMessage(error)
+    error: error instanceof Error ? error.message : String(error)
   })
 }

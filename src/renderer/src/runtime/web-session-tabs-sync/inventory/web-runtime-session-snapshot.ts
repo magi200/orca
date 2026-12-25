@@ -2,7 +2,6 @@ import type { WebSessionTabsSnapshotApplyOptions } from '../state'
 import { recordBrowserInitializationReceipt } from '../tab-projection/browser-initialization-presentation'
 import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import { canMoveWebChatReadMarks } from '@/store/slices/agent-status/structured-sessions/chat-read-mark-aliases'
 import { useAppStore } from '../../../store/index'
@@ -246,7 +245,7 @@ async function reconcileWebRuntimeSessionTabs(
     // Creation succeeded; the long-lived subscription catches up after eager-refresh failure.
     console.warn(
       '[web-runtime-session] failed to refresh session-tabs snapshot:',
-      errorMessage(error)
+      error instanceof Error ? error.message : String(error)
     )
     return false
   }

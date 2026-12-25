@@ -1,7 +1,8 @@
+import type { StoreApi } from 'zustand'
 import { isCompleteAgentInventoryKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
 import type { LocalAgentInventoryLifecycle } from './local-agent-inventory-refresh'
 import { createEmptyLocalDetectedAgentState } from './local-detected-agent-store-state'
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
 
 /** A dropped inventory's in-flight probes and failure flags predate the disabled list. */
 function forgetEnabledContexts(keyed: Map<string, unknown> | Set<string>): void {
@@ -75,8 +76,8 @@ export function deleteLocalAgentLifecycleContexts(
 
 /** A changed disabled list only re-filters the enabled inventories; the complete one does not depend on it. */
 export function dropEnabledLocalAgentInventories(
-  set: AppStoreSet,
-  get: AppStoreGet,
+  set: StoreApi<AppState>['setState'],
+  get: StoreApi<AppState>['getState'],
   lifecycle: LocalAgentInventoryLifecycle
 ): void {
   const state = get()

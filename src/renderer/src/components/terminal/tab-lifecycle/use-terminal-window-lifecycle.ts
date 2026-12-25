@@ -4,9 +4,6 @@ import { isIntentionalAppRestartInProgress } from '@/app-shell/updates/updater-b
 import { preventUnloadAndScheduleShutdownCheckpointReset } from '@/app-shell/shutdown/shutdown-checkpoint-guard'
 import { setWindowCloseRequestHandler } from '../../../app-shell/shutdown/window-close-request-coordinator'
 import { runAfterEditorFramesFlush } from '../../editor/save/flush/editor-pending-flush'
-import { filesWithUnsavedEdits } from '../../editor/save/flush/edits-dropped-on-close'
-import type { PendingWindowClose } from '../workspace-files/use-terminal-editor-close-foundation'
-import { ORCA_RENDERER_UNLOAD_PREVENTED_EVENT } from '../../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
 import {
   collectBrowserWebviewIds,
   destroyWebviewsRemovedFromStore
@@ -19,8 +16,8 @@ export function useTerminalWindowLifecycle(
     | 'activeBrowserTabId'
     | 'activeTabType'
     | 'activeWorktreeBrowserTabIdsKey'
-    | 'advanceEditorCloseQueue'
-    | 'endWindowClose'
+    | 'proceedToNativeWindowClose'
+    | 'queueEditorCloseRequests'
     | 'renderedActiveWorktreeId'
     | 'setActiveBrowserTab'
     | 'setActiveTabType'
@@ -31,8 +28,8 @@ export function useTerminalWindowLifecycle(
     activeBrowserTabId,
     activeTabType,
     activeWorktreeBrowserTabIdsKey,
-    advanceEditorCloseQueue,
-    endWindowClose,
+    proceedToNativeWindowClose,
+    queueEditorCloseRequests,
     renderedActiveWorktreeId,
     setActiveBrowserTab,
     setActiveTabType,
@@ -43,17 +40,14 @@ export function useTerminalWindowLifecycle(
       if (isIntentionalAppRestartInProgress()) {
         return
       }
-      if (filesWithUnsavedEdits(useAppStore.getState()).length > 0) {
+      const dirtyFiles = useAppStore.getState().openFiles.filter((file) => file.isDirty)
+      if (dirtyFiles.length > 0) {
         preventUnloadAndScheduleShutdownCheckpointReset(event, window)
       }
     }
     window.addEventListener('beforeunload', handler)
-    window.addEventListener(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT, endWindowClose)
-    return () => {
-      window.removeEventListener('beforeunload', handler)
-      window.removeEventListener(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT, endWindowClose)
-    }
-  }, [endWindowClose])
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [])
 
   useEffect(() => {
     setWindowCloseRequestHandler(({ isQuitting }) => {
@@ -66,21 +60,31 @@ export function useTerminalWindowLifecycle(
       }
       const state = useAppStore.getState()
       // Claimed before the flush so repeat requests are ignored; a cancel clears it and voids this one.
-      const pendingClose: PendingWindowClose = { isQuitting, stateBefore: new Map() }
+      const pendingClose = { isQuitting }
       windowCloseAfterDirtyRef.current = pendingClose
       // Why: a custom editor frame may still hold debounced edits the dirty check must see.
       runAfterEditorFramesFlush(
         state,
         state.openFiles.map((file) => file.id),
         () => {
-          if (windowCloseAfterDirtyRef.current === pendingClose) {
-            advanceEditorCloseQueue()
+          if (windowCloseAfterDirtyRef.current !== pendingClose) {
+            return
           }
+          const dirtyFiles = useAppStore.getState().openFiles.filter((file) => file.isDirty)
+          if (dirtyFiles.length > 0) {
+            queueEditorCloseRequests(
+              dirtyFiles.map((file) => file.id),
+              pendingClose
+            )
+            return
+          }
+          windowCloseAfterDirtyRef.current = null
+          proceedToNativeWindowClose(isQuitting)
         }
       )
     })
     return () => setWindowCloseRequestHandler(null)
-  }, [advanceEditorCloseQueue, windowCloseAfterDirtyRef])
+  }, [proceedToNativeWindowClose, queueEditorCloseRequests, windowCloseAfterDirtyRef])
 
   // Initialize lazily: eager useRef arguments walk every browser page/tab again on every render.
   const prevBrowserWebviewIdsRef = useRef<Set<string>>(undefined!)

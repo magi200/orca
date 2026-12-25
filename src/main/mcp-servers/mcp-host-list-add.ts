@@ -2,7 +2,6 @@
 import { randomUUID } from 'node:crypto'
 import { freeBotToolName, type BotToolServer } from '../../shared/bot-tools'
 import type { McpServer, McpServerWorkspaces } from '../../shared/mcp-servers/mcp-servers'
-import { errorMessage } from '../../shared/errors/error-message'
 import { classifyAddedBotTool } from '../bots/tool-oauth/bot-tool-owned-sign-in'
 import {
   changeHostEntries,
@@ -14,7 +13,7 @@ import {
 import { mcpHostListFolder } from './mcp-host-list-folder'
 
 /**
- * Adds each of `given` atomically in one write, as a server OrcaVIP signs in to when its address asks
+ * Adds each of `given` atomically in one write, as a server Orca signs in to when its address asks
  * for a sign-in. A name from a paste that's taken gets a free one (`linear-2`); a name the user
  * gave is refused before any network probe.
  */
@@ -52,7 +51,7 @@ export async function addMcpServers(
       if (signal?.aborted || given.length === 1) {
         throw error
       }
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       throw new Error(`${server.name}: ${message}`, { cause: error })
     }
   }

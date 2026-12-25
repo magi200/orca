@@ -4,11 +4,9 @@ import {
   structuredChatWorkspacesBySessionId
 } from '../../../../lib/agent-session/tab-identity/structured-chat-tab-index'
 import { structuredAgentSessionTargetForTab } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import {
-  parseDraftPane,
-  structuredAgentSessionIdOfDraftScope
-} from '../../drafts/native-chat-draft-scope'
+import { structuredAgentSessionIdOfDraftScope } from '../../drafts/native-chat-draft-scope'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../../shared/workspace/identity/floating-workspace-id'
+import { parsePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
 import { getKnownExecutionHostIdForWorktree } from '../../../../lib/workspace/ownership/worktree-runtime-owner'
 import { runtimeEnvironmentIdForWorkspaceOwner } from '../../../../lib/workspace/ownership/resolve-owner'
 import { getConnectionIdFromState } from '../../../../lib/workspace/ownership/connection-owner-resolution'
@@ -92,7 +90,7 @@ export function resolveNativeChatAttachmentOwner(
 export function capturePaneAttachmentDestination(
   scope: string | undefined
 ): ((destination: string) => NativeChatAttachmentOwner | undefined) | undefined {
-  const source = scope && parseDraftPane(scope)
+  const source = scope && !structuredAgentSessionIdOfDraftScope(scope) && parsePaneKey(scope)
   if (!source) {
     return
   }
@@ -103,7 +101,7 @@ export function capturePaneAttachmentDestination(
     return
   }
   return (destination) => {
-    const target = parseDraftPane(destination)
+    const target = parsePaneKey(destination)
     const current = useAppStore.getState()
     if (
       target?.leafId !== source.leafId ||

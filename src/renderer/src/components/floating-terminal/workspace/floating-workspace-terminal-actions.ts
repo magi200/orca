@@ -4,7 +4,6 @@ import type {
   TabGroup,
   WorkspaceVisibleTabType as TabCycleType
 } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import { pinnedFirst } from '@/components/tab-bar/model/pinned-home-tab'
 import { getGroupVisibleTabOrder } from '@/lib/workspace/tabs/order/group-tab-order'
 import {
   getNextTabAcrossAllTypes,
@@ -23,6 +22,7 @@ import { focusTerminalTabSurface } from '../../terminal-pane/input/focus/focus-t
 import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
 import type { KeybindingOverrides } from '../../../../../shared/keybindings/types'
+import '../shortcuts/floating-workspace-shortcut-policy'
 
 type FloatingWorkspaceTabSwitchMode = 'same-type' | 'all-types' | 'terminal'
 
@@ -66,7 +66,10 @@ function getActiveFloatingWorkspaceGroup(store: FloatingWorkspaceTabSwitchStore)
   return groups.find((group) => group.activeTabId != null) ?? groups[0] ?? null
 }
 
-function getFloatingWorkspaceVisibleTabs(store: FloatingWorkspaceTabSwitchStore, group: TabGroup) {
+function getFloatingWorkspaceVisibleTabs(
+  store: FloatingWorkspaceTabSwitchStore,
+  group: TabGroup
+): TypeCyclableTab[] {
   const groupTabs = (store.unifiedTabsByWorktree[FLOATING_TERMINAL_WORKTREE_ID] ?? []).filter(
     (tab) => tab.groupId === group.id
   )
@@ -153,7 +156,7 @@ export function isFloatingWorkspacePanelFocused(
   return active instanceof HTMLElement && active.closest(FLOATING_WORKSPACE_PANEL_SELECTOR) !== null
 }
 
-// Use event-target membership when blur/IME churn leaves activeElement transiently body/null.
+// Use event-target membership when blur/IME churn leaves activeElement transiently body/null (F6/F7).
 export function isEventTargetInsideFloatingWorkspacePanel(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && target.closest(FLOATING_WORKSPACE_PANEL_SELECTOR) !== null
 }
@@ -225,10 +228,7 @@ export function switchFloatingWorkspaceTab(
   if (!group) {
     return false
   }
-  const visibleTabs = pinnedFirst(
-    getFloatingWorkspaceVisibleTabs(store, group),
-    (ref) => ref.isPinned === true
-  )
+  const visibleTabs = getFloatingWorkspaceVisibleTabs(store, group)
   if (visibleTabs.length <= 1) {
     return false
   }

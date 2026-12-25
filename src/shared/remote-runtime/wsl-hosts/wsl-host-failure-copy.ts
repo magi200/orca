@@ -1,72 +1,49 @@
 // One English table for WSL host refusals and status details: main builds the English wire text, the renderer translates by code.
 export const WSL_HOST_ADD_REFUSAL_COPY = {
-  turnedOff: 'WSL hosts are turned off in Settings → Remote OrcaVIP servers.',
+  turnedOff: 'WSL hosts are turned off in Settings → Remote Orca servers.',
   newWorkPaused:
     'Adding WSL hosts and moving projects onto them is paused in this build. Your saved WSL hosts keep working.',
-  serverFilesMissing: 'This build of OrcaVIP can’t run WSL hosts (server files missing).',
+  serverFilesMissing: 'This build of Orca can’t run WSL hosts (server files missing).',
   alreadyAdded: '{{distro}} is already a host.',
   distroStopped: '{{distro}} stopped since the list was read. Choose Start and add to start it.',
   distroUnverifiable:
     'WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.',
-  wsl1: '{{distro}} runs WSL 1, which OrcaVIP no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}',
+  wsl1: '{{distro}} runs WSL 1, which Orca no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}',
   notRegistered:
     '{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.',
   sshManaged:
-    '{{distro}} already runs the OrcaVIP server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.'
+    '{{distro}} already runs the Orca server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.'
 } as const
 
 export type WslHostAddRefusalCode = keyof typeof WSL_HOST_ADD_REFUSAL_COPY
 
 export const WSL_HOST_STATUS_DETAIL_COPY = {
   runningListUnavailable: 'Windows didn’t report whether the distro is running.',
-  guestUnanswered: 'The distro is running but didn’t answer OrcaVIP’s check.',
-  orcadUnanswered: 'OrcaVIP’s server in the distro didn’t answer.',
+  guestUnanswered: 'The distro is running but didn’t answer Orca’s check.',
+  orcadUnanswered: 'Orca’s server in the distro didn’t answer.',
   restartGaveUp: {
-    one: 'Could not restart the OrcaVIP server in {{distro}} after {{count}} attempt',
-    other: 'Could not restart the OrcaVIP server in {{distro}} after {{count}} attempts'
+    one: 'Could not restart the Orca server in {{distro}} after {{count}} attempt',
+    other: 'Could not restart the Orca server in {{distro}} after {{count}} attempts'
   },
   serviceUnconfirmed: 'The WSL service did not confirm whether the distro runs.',
   peerCheckFailed:
-    'OrcaVIP couldn’t ask the WSL host whether another OrcaVIP on this computer still uses it: {{detail}}',
-  removalUnrecorded: 'OrcaVIP couldn’t record what this Remove left running: {{detail}}',
+    'Orca couldn’t ask the WSL host whether another Orca on this computer still uses it: {{detail}}',
+  removalUnrecorded: 'Orca couldn’t record what this Remove left running: {{detail}}',
   serverIdentityReset:
     'It runs a reset or reinstalled server, not the one this desktop paired with. Add the host again to pair with it.',
   runsAsOtherUser: 'Runs as {{user}}. To use {{defaultUser}}, remove the host and add it again.',
   installLockWait: {
-    one: 'Waiting for another OrcaVIP install in this distro to finish. If it doesn’t, OrcaVIP takes over in about {{count}} minute.',
+    one: 'Waiting for another Orca install in this distro to finish. If it doesn’t, Orca takes over in about {{count}} minute.',
     other:
-      'Waiting for another OrcaVIP install in this distro to finish. If it doesn’t, OrcaVIP takes over in about {{count}} minutes.'
+      'Waiting for another Orca install in this distro to finish. If it doesn’t, Orca takes over in about {{count}} minutes.'
   },
   installLockWaitGivesUp: {
-    one: 'Waiting for another OrcaVIP install in this distro to finish. If it doesn’t, OrcaVIP stops waiting in about {{count}} minute.',
+    one: 'Waiting for another Orca install in this distro to finish. If it doesn’t, Orca stops waiting in about {{count}} minute.',
     other:
-      'Waiting for another OrcaVIP install in this distro to finish. If it doesn’t, OrcaVIP stops waiting in about {{count}} minutes.'
+      'Waiting for another Orca install in this distro to finish. If it doesn’t, Orca stops waiting in about {{count}} minutes.'
   },
   installLockWaitHolderGone:
-    'The other OrcaVIP install in this distro stopped. OrcaVIP takes over in a few seconds.',
-  setAsideServerRunning:
-    'An OrcaVIP server is still running in {{distro}} (process {{pid}}). Close OrcaVIP anywhere else it’s connected to {{distro}}. If the server keeps running, stop it with `kill {{pid}}` in {{distro}}. That also ends its open terminals and agents. Then try again.',
-  setAsidePortHere: 'A program in {{distro}} is using port {{port}}. Close it, then try again.',
-  setAsidePortOtherDistro:
-    'A program in another WSL distro is using port {{port}}. Close it, then try again.',
-  setAsidePortInUse:
-    'A program in {{distro}} or another WSL distro is using port {{port}}. Close it, then try again.',
-  setAsideHolderUnproven:
-    'OrcaVIP can’t confirm that the last server using this data has stopped. Close OrcaVIP anywhere else it’s connected to {{distro}}, then try again.',
-  setAsideOtherDisk:
-    'OrcaVIP’s data for {{distro}} is on a separate disk that another distro may be using. Move {{folder}} to the distro’s own disk, then try again.',
-  setAsideNoNetworkList:
-    'OrcaVIP couldn’t check {{distro}}: its network connections couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.',
-  setAsideNoProcessList:
-    'OrcaVIP couldn’t check {{distro}}: its running programs couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.',
-  setAsideContainer:
-    'OrcaVIP couldn’t check {{distro}}: OrcaVIP is also running in a container there. Nothing was changed. Close it in the container, then try again.',
-  setAsideUnanswered:
-    'OrcaVIP couldn’t check {{distro}}: the earlier server didn’t give a clear answer. Nothing was changed. Close OrcaVIP anywhere else it’s connected to {{distro}}, then try again. If this keeps happening, run `wsl --shutdown` in Windows and connect again. That also stops every other distro and Docker Desktop.',
-  setAsideMoveFailed:
-    'OrcaVIP couldn’t check {{distro}}: the old files couldn’t be moved. Nothing was changed. Make sure its disk isn’t full or read-only, then try again.',
-  setAsideUnfinished:
-    'OrcaVIP couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again.'
+    'The other Orca install in this distro stopped. Orca takes over in a few seconds.'
 } as const
 
 export type WslHostStatusDetailCode = keyof typeof WSL_HOST_STATUS_DETAIL_COPY

@@ -1,6 +1,5 @@
 import { useAppStore } from '../../../store/index'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../../../shared/errors/error-message'
 import { holdDrawnTabs } from '@/runtime/workspace-layout/intents/layout-owner-drawn-tab-holds'
 import {
   clearRemoteBrowserPendingInitialOpen,
@@ -89,7 +88,10 @@ export function stageWebRuntimeBrowserTab(args: {
     return staged
   } catch (error) {
     // Staging is optional; store refusal must not fail creation.
-    console.warn('[web-runtime-session] failed to stage browser tab:', errorMessage(error))
+    console.warn(
+      '[web-runtime-session] failed to stage browser tab:',
+      error instanceof Error ? error.message : String(error)
+    )
     return null
   }
 }

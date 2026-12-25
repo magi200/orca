@@ -29,7 +29,7 @@ import {
   throwIfWorkspaceCleanupScanAborted,
   withWorkspaceCleanupTimeout
 } from './workspace-cleanup-scan-primitives'
-import { readCleanupLinkPaths } from '../../git/worktrees/content-paths/worktree-shared-directories'
+import { getWorktreeSharedLinkPathsAsync } from '../../git/worktrees/content-paths/worktree-shared-directories'
 import {
   resolveWorkspaceCleanupWorktreeGitRoute,
   type WorkspaceCleanupGitRoute
@@ -47,7 +47,6 @@ export type WorkspaceCleanupGitEvidence = {
   /** Live branch ref from `git status` (`''` when detached); absent when Git was not read. */
   branch?: string
   missingCheckout?: boolean
-  incompleteLinkRead?: boolean
   blockers: WorkspaceCleanupBlocker[]
   blockersByRepo?: Record<string, WorkspaceCleanupBlocker[]>
 }
@@ -81,7 +80,6 @@ export type WorkspaceCleanupLocalGitEvidence = {
   /** Live branch ref from `git status` (`''` when detached). */
   branch?: string
   missingCheckout?: boolean
-  incompleteLinkRead?: boolean
 }
 
 /** Reads that depend on other refs: the base, coordinator, review and remotes. */
@@ -173,20 +171,21 @@ async function readLocalGitEvidence(
   localGitOptions: LocalProjectWorktreeGitOptions | undefined
 ): Promise<WorkspaceCleanupLocalGitEvidence | null> {
   const checkedAt = Date.now()
-  const read = <T>(run: (signal: AbortSignal) => Promise<T>, message: string) =>
-    withWorkspaceCleanupTimeout(run, WORKSPACE_CLEANUP_GIT_READ_TIMEOUT_MS, message, signal).catch(
-      (error: unknown) => {
-        if (error instanceof WorkspaceCleanupScanCancelledError) {
-          throw error
-        }
-        return null
-      }
-    )
   if (worktree.prunable === true && !isFolderRepo(repo)) {
-    const missing = await read(
-      () => isMissingPrunableWorktreeRegistration(worktree, localGitOptions),
-      'Timed out checking missing worktree path.'
-    )
+    let missing: boolean
+    try {
+      missing = await withWorkspaceCleanupTimeout(
+        () => isMissingPrunableWorktreeRegistration(worktree, localGitOptions),
+        WORKSPACE_CLEANUP_GIT_READ_TIMEOUT_MS,
+        'Timed out checking missing worktree path.',
+        signal
+      )
+    } catch (error) {
+      if (error instanceof WorkspaceCleanupScanCancelledError) {
+        throw error
+      }
+      return null
+    }
     if (!missing) {
       return null
     }
@@ -200,29 +199,33 @@ async function readLocalGitEvidence(
       missingCheckout: true
     }
   }
-  // A stalled settings read must not consume Git's budget or hide unverified links.
-  const links = await read(
-    (wait) => readCleanupLinkPaths(repo, { wait, scan: signal }),
-    'Timed out reading shared directories.'
-  )
-  const sharedLinkPaths = links ?? repo.symlinkPaths
-  const status = await read(
-    (signal) =>
-      getStatus(worktree.path, {
-        admissionTier: 'background',
-        includeLineStats: false,
-        signal,
-        ...(sharedLinkPaths?.length ? { sharedLinkPaths } : {})
-      }),
-    'Timed out reading git status.'
-  )
-  if (!status?.upstreamStatus) {
+  const sharedLinkPaths = await getWorktreeSharedLinkPathsAsync(repo)
+  let status: GitStatusResult
+  try {
+    status = await withWorkspaceCleanupTimeout(
+      (signal) =>
+        getStatus(worktree.path, {
+          admissionTier: 'background',
+          includeLineStats: false,
+          signal,
+          ...(sharedLinkPaths.length > 0 ? { sharedLinkPaths } : {})
+        }),
+      WORKSPACE_CLEANUP_GIT_READ_TIMEOUT_MS,
+      'Timed out reading git status.',
+      signal
+    )
+  } catch (error) {
+    if (error instanceof WorkspaceCleanupScanCancelledError) {
+      throw error
+    }
+    return null
+  }
+  if (status.upstreamStatus === undefined) {
     return null
   }
   const { hasUpstream, ahead, behind } = status.upstreamStatus
   return {
     clean: status.entries.length === 0,
-    incompleteLinkRead: links === null,
     upstreamAhead: hasUpstream ? ahead : null,
     upstreamBehind: hasUpstream ? behind : null,
     checkedAt,

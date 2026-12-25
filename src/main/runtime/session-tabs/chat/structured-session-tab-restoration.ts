@@ -84,11 +84,11 @@ export abstract class OrcaRuntimeWithRestoreStructuredAgentSessionTabsOnce exten
       this.store?.getWorkspaceSession?.(LOCAL_EXECUTION_HOST_ID)?.unifiedTabs ?? {},
       host,
       restored,
-      (id) => this.localChatTabs.isPresented(id)
+      (id) => this.hasCurrentLocalStructuredSessionTab(id)
     )
     await this.changeWindowlessChatTabsBatch(
       filterRestorableStartupChatTabChanges(this.store, changes),
-      (change) => this.localChatTabs.mayChangeSavedTab(change)
+      (change) => this.passiveStructuredSessionTabChangeEligible(change)
     )
     // The host's saved visible rows are the host's own list (HOST_STATE_PERSON): only an owner
     // person's write makes one, so a teammate's chat the owner opened restores to the owner.

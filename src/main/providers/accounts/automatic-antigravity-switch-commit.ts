@@ -155,7 +155,6 @@ export function commitAgySwitchSelection(args: {
   current: () => boolean
   swallows: (error: unknown, prePublish: boolean) => boolean
   service: AntigravityAccountService
-  stop?: HostAutomaticAccountSwitchRequest['stop']
   commitAtCut: HostAutomaticAccountSwitchRequest['commitAtCut']
   onSettingsUpdated: (next: AccountSwitchSettings) => void
   deps: {
@@ -176,7 +175,7 @@ export function commitAgySwitchSelection(args: {
       (!onward && !cut.switchOnly && resetAt <= deps.now()) ||
       deps.now() >= entryDeadlineAt
     ) {
-      return args.stop?.(deps.now() >= entryDeadlineAt ? 'timeout' : 'person_or_newer_work')
+      return undefined
     }
     let recorded: AccountSwitchStatePatch | undefined
     let beforeState: AccountSwitchSettings | undefined
@@ -267,7 +266,7 @@ export function commitAgySwitchSelection(args: {
             args.eligibleCuts,
             args.onwardMeta
           )
-        : args.stop?.('switch_failed')
+        : undefined
     } catch (error) {
       if (error === SWITCH_BOUNDED_TIMEOUT) {
         quotaCuts.settleAgyTimedOutSelect(
@@ -277,14 +276,14 @@ export function commitAgySwitchSelection(args: {
           isDefinitePrePublishFailure,
           deps
         )
-        return args.stop?.('timeout')
+        return undefined
       }
       settled = true
       definiteUnpublished = isDefinitePrePublishFailure(error)
       if (!args.swallows(error, definiteUnpublished && !releaseWrite)) {
         throw error
       }
-      return args.stop?.(deps.now() >= entryDeadlineAt ? 'timeout' : 'person_or_newer_work')
+      return undefined
     } finally {
       if (settled) {
         releaseWrite?.()

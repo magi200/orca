@@ -30,12 +30,6 @@ export function tasksLinearWorkspaceMountAdapters(
             { value: 'workspace-a', label: 'Acme' },
             { value: 'workspace-b', label: 'Beta' }
           ],
-          beginLinearWorkspaceSwitch: () => ({
-            earlier: undefined,
-            isCurrent: () => true,
-            finish: () => {}
-          }),
-          keepLinearWorkspace: () => {},
           loadLinearContext: () => {
             contextLoads++
             effect('linear.context-reloaded', { contextLoads })
@@ -49,7 +43,7 @@ export function tasksLinearWorkspaceMountAdapters(
             teamCount = (typeof next === 'function' ? next(new Set()) : next).size
           },
           setSelectedLinearWorkspaceId: (next) => {
-            selectedWorkspaceId = next
+            selectedWorkspaceId = typeof next === 'function' ? next(selectedWorkspaceId) : next
           },
           taskUiReady: true
         })

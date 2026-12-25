@@ -15,7 +15,6 @@ import {
 } from './agent-row-primary-text'
 import {
   deriveGeneratedTabTitle,
-  firstNumberedItemText,
   GENERATED_TAB_TITLE_MAX_LENGTH,
   GENERATED_TAB_TITLE_SOURCE_SCAN_LIMIT,
   LEADING_CLAUSE_PUNCT_RE
@@ -91,7 +90,7 @@ function promptFirstClauseTitle(prompt: string): string | null {
   if (!label) {
     return null
   }
-  const firstClause = firstNumberedItemText(label)
+  const firstClause = label
     .replace(LEADING_CLAUSE_PUNCT_RE, '')
     .split(PROMPT_CLAUSE_SPLIT_RE)[0]
     ?.trim()

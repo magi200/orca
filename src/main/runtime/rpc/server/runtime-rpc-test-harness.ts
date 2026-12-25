@@ -1,6 +1,8 @@
 import { createConnection, type Socket } from 'node:net'
+import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import '../../../../shared/remote-runtime/protocol/protocol-version'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
+import { createRootDispatch } from '../../orchestration/db/root-dispatch-test-fixture'
 
 export async function sendRequest(
   endpoint: string,
@@ -28,7 +30,7 @@ export async function sendRequest(
 }
 
 // Retain all keepalive/terminal frames and expose the socket for disconnect/admission-counter tests.
-type FramedSession = {
+export type FramedSession = {
   socket: Socket
   frames: Record<string, unknown>[]
   done: Promise<void>
@@ -76,7 +78,7 @@ export function openFramedSession(
   return { socket, frames, done }
 }
 
-function withCurrentOrchestrationContract(
+export function withCurrentOrchestrationContract(
   request: Record<string, unknown>
 ): Record<string, unknown> {
   return typeof request.method === 'string' && request.method.startsWith('orchestration.')
@@ -95,5 +97,17 @@ export async function waitFor(predicate: () => boolean, timeoutMs = 2_000): Prom
       throw new Error('timed out waiting for condition')
     }
     await sleep(20)
+  }
+}
+
+export function seedSupervisedAskWorkers(db: OrchestrationDb, workerHandles: string[]): void {
+  const run = db.createRun({
+    objective: 'Exercise ask admission',
+    coordinatorHandle: 'term_coord',
+    coordinatorPaneKey: 'tab_coord:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+  })
+  for (const workerHandle of workerHandles) {
+    const task = db.createTask({ spec: 'Wait for coordinator input', runId: run.id })
+    createRootDispatch(db, task.id, workerHandle)
   }
 }

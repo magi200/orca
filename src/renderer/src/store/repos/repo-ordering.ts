@@ -1,4 +1,5 @@
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getManualRepoOrder } from '../../../../shared/repository/manual-repo-order'
 import { splitRepoReorderByHost } from './repo-reorder-host-split'
@@ -7,8 +8,8 @@ import { parseExecutionHostId } from '../../../../shared/execution-host/executio
 import type { RepoSlice } from './repo-state'
 
 export function createRepoOrderingActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<RepoSlice, 'setActiveRepo' | 'reorderRepos'> {
   return {
     setActiveRepo: (projectId) => set({ activeRepoId: projectId }),

@@ -1,4 +1,4 @@
-// Only a user's Tasks Refresh or Retry may start the host's stopped WSL distro; passive loads never do.
+// Only a user's Tasks Refresh or Retry may start the host's stopped WSL distro (E9); passive loads never do.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
@@ -12,7 +12,6 @@ import type { TaskStreamsModel } from './use-task-streams'
 import { useMobileTasksProviderLoadActions } from './use-mobile-tasks-provider-load-actions'
 import { useMobileTasksTaskListLoading } from './use-mobile-tasks-task-list-loading'
 import { useMobileTasksTaskPaginationActions } from './use-mobile-tasks-task-pagination-actions'
-import { isRecord } from '../../../../src/shared/validation/record'
 
 vi.mock('react-native', () => ({}))
 vi.mock('../../platform/haptics/haptics', () => ({ triggerError: () => {} }))
@@ -60,6 +59,10 @@ afterEach(() => {
   queryClient?.clear()
   queryClient = null
 })
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
 
 function mountTasksHarness(
   repos: RepoSummary[] = [REPO],

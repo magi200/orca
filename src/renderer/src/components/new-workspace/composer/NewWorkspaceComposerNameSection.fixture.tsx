@@ -1,4 +1,3 @@
-import { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending-workspace-emoji-shortcodes'
 import { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NewWorkspaceComposerNameSection } from './NewWorkspaceComposerNameSection'
@@ -19,7 +18,6 @@ function BranchReusePreview({
 }) {
   const [reuse, setReuse] = useState(initialReuse)
   const [branchName, setBranchName] = useState<string | undefined>(initialBranchName)
-  const [pendingEmojiShortcodes] = useState(() => new PendingWorkspaceEmojiShortcodes())
   const [name, setName] = useState('Feature review')
   const baseBranch = remote
     ? `refs/remotes/origin/${existingBranch}`
@@ -32,7 +30,6 @@ function BranchReusePreview({
         onRepoChange={() => {}}
         name={name}
         onNameValueChange={setName}
-        pendingEmojiShortcodes={pendingEmojiShortcodes}
         onSmartGitHubItemSelect={() => {}}
         onSmartGitLabItemSelect={() => {}}
         onSmartBranchSelect={() => {}}

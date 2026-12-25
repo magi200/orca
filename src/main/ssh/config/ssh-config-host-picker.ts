@@ -12,6 +12,10 @@ import { resolveWithSshG, type SshResolvedConfig } from './ssh-g-config-resoluti
 // Cache parsing/Include expansion for picker keystrokes; refresh when reopened.
 let cachedConfigHosts: SshConfigHost[] | null = null
 
+export function invalidateUserSshConfigHostCache(): void {
+  cachedConfigHosts = null
+}
+
 function getUserSshConfigHosts(refresh: boolean): SshConfigHost[] {
   if (refresh || cachedConfigHosts === null) {
     cachedConfigHosts = loadUserSshConfig()

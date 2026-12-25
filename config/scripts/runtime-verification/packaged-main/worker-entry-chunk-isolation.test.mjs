@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'vite'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
   auditBuiltCliOutMainEntries,
   auditBuiltOutMainEntries
@@ -20,7 +20,6 @@ import { WORKER_THREAD_ENTRY_NAMES } from '../../../build-plugins/worker-thread-
 const tempDirs = []
 
 afterEach(() => {
-  vi.unstubAllEnvs()
   while (tempDirs.length > 0) {
     rmSync(tempDirs.pop(), { recursive: true, force: true })
   }
@@ -230,7 +229,7 @@ describe('main-build worker and plain-Node entry isolation', () => {
       join(dir, 'cli.js'),
       `
       const child = { ...process.env }
-      delete child.ORCAVIP_PANE_KEY
+      delete child.ORCA_PANE_KEY
       process.env.UNRELATED = "value"
       process.on("exit", () => delete process.env.UNRELATED)
     `
@@ -240,25 +239,25 @@ describe('main-build worker and plain-Node entry isolation', () => {
 
   it.each([
     ['delete process.env.GLIBC_TUNABLES', /CLI_ENV_MUTATED cli GLIBC_TUNABLES/],
-    ['process.env.ORCAVIP_PANE_KEY ??= "oops"', /CLI_ENV_MUTATED cli ORCAVIP_PANE_KEY/],
+    ['process.env.ORCA_PANE_KEY ??= "oops"', /CLI_ENV_MUTATED cli ORCA_PANE_KEY/],
     [
       'if (process.env.GLIBC_TUNABLES && !process.env.ORCA_HOST_MALLOC_TUNABLES) delete process.env.GLIBC_TUNABLES',
       /CLI_ENV_MUTATED cli GLIBC_TUNABLES/
     ],
     [
-      'if (process.env.ORCAVIP_PANE_KEY) process.env.ORCAVIP_PANE_KEY = process.env.ORCAVIP_PANE_KEY',
-      /CLI_ENV_MUTATED cli ORCAVIP_PANE_KEY/
+      'if (process.env.ORCA_PANE_KEY) process.env.ORCA_PANE_KEY = process.env.ORCA_PANE_KEY',
+      /CLI_ENV_MUTATED cli ORCA_PANE_KEY/
     ],
     [
-      `const descriptor = Object.getOwnPropertyDescriptor(process.env, 'ORCAVIP_PANE_KEY')
-      if (descriptor) Object.defineProperty(process.env, 'ORCAVIP_PANE_KEY', descriptor)`,
-      /CLI_ENV_MUTATED cli ORCAVIP_PANE_KEY/
+      `const descriptor = Object.getOwnPropertyDescriptor(process.env, 'ORCA_PANE_KEY')
+      if (descriptor) Object.defineProperty(process.env, 'ORCA_PANE_KEY', descriptor)`,
+      /CLI_ENV_MUTATED cli ORCA_PANE_KEY/
     ],
     [
       `process.once('beforeExit', () => setImmediate(() => {
-        process.once('exit', () => delete process.env.ORCAVIP_PANE_KEY)
+        process.once('exit', () => delete process.env.ORCA_PANE_KEY)
       }))`,
-      /CLI_ENV_MUTATED cli ORCAVIP_PANE_KEY/
+      /CLI_ENV_MUTATED cli ORCA_PANE_KEY/
     ],
     ['process.exit(0)', /CLI_ENV_FORCED_EXIT cli 0/],
     ['process.exitCode = 7', /exit 7/],
@@ -283,13 +282,13 @@ describe('main-build worker and plain-Node entry isolation', () => {
       `
       exports.createNodeServiceEnvironment = async () => {
         await new Promise(resolve => setImmediate(resolve))
-        delete process.env.ORCAVIP_PANE_KEY
+        delete process.env.ORCA_PANE_KEY
       }
     `
     )
     await expect(
       smokeLoadCliEntriesPreserveEnv(dir, [name], { timeoutMs: 10_000, killGraceMs: 1_000 })
-    ).rejects.toThrow(/CLI_ENV_MUTATED backend\/node-service-environment ORCAVIP_PANE_KEY/)
+    ).rejects.toThrow(/CLI_ENV_MUTATED backend\/node-service-environment ORCA_PANE_KEY/)
   })
 
   it('checks each CLI entry with a fresh module cache', async () => {
@@ -297,43 +296,14 @@ describe('main-build worker and plain-Node entry isolation', () => {
     writeFileSync(join(dir, 'first.js'), 'globalThis.initialized = true')
     writeFileSync(
       join(dir, 'second.js'),
-      'if (!globalThis.initialized) delete process.env.ORCAVIP_PANE_KEY'
+      'if (!globalThis.initialized) delete process.env.ORCA_PANE_KEY'
     )
     await expect(
       smokeLoadCliEntriesPreserveEnv(dir, ['first', 'second'], {
         timeoutMs: 10_000,
         killGraceMs: 1_000
       })
-    ).rejects.toThrow(/CLI_ENV_MUTATED second ORCAVIP_PANE_KEY/)
-  })
-
-  it('skips the CLI environment smoke only for electron-vite dev builds', async () => {
-    const dir = makeTempOutMain()
-    const name = 'filesystem/macos-tree-clone'
-    const fileName = `${name}.js`
-    const code = 'delete process.env.ORCAVIP_PANE_KEY'
-    mkdirSync(join(dir, 'filesystem'))
-    writeFileSync(join(dir, fileName), code)
-    const closeBundle = async (electronViteMode) => {
-      vi.stubEnv('NODE_ENV_ELECTRON_VITE', electronViteMode)
-      const plugin = createPlainNodeEntryGuardPlugin({ timeoutMs: 10_000, killGraceMs: 1_000 })
-      const chunk = {
-        type: 'chunk',
-        fileName,
-        name,
-        isEntry: true,
-        moduleIds: [],
-        imports: [],
-        dynamicImports: [],
-        code
-      }
-      plugin.writeBundle.call({ meta: { watchMode: false } }, { dir }, { [fileName]: chunk })
-      await plugin.closeBundle()
-    }
-
-    await closeBundle('development')
-    await expect(closeBundle('production')).rejects.toThrow(/CLI_ENV_MUTATED/)
-    await expect(closeBundle(undefined)).rejects.toThrow(/CLI_ENV_MUTATED/)
+    ).rejects.toThrow(/CLI_ENV_MUTATED second ORCA_PANE_KEY/)
   })
 
   it('verifies every guarded entry in built out/main when present on disk', () => {

@@ -1,4 +1,4 @@
-import type { BrowserSlice } from '../browser-slice-contract'
+import type { BrowserSlice, BrowserSliceGet, BrowserSliceSet } from '../browser-slice-contract'
 import { runKeyedSerializedOperation } from '../../../../../../shared/concurrency/keyed-serialized-operations'
 import { hasRuntimeRpcErrorCode } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -18,7 +18,6 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 const hostPersistQueues = new Map<string, Promise<void>>()
 
@@ -61,8 +60,8 @@ export function persistDefaultBrowserProfileOnHost(
 }
 
 export function createBrowserHostActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: BrowserSliceSet,
+  get: BrowserSliceGet
 ): Pick<
   BrowserSlice,
   | 'recordClientHostedBrowserCloseIntents'

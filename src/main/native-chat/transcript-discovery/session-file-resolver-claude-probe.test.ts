@@ -1,5 +1,5 @@
-import * as fsPromises from 'node:fs/promises'
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import type * as fsPromises from 'node:fs/promises'
+import { chmod, lstat, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -10,8 +10,9 @@ import {
   findClaudeSessionFile
 } from './session-file-resolver-claude-probe'
 
+vi.mock('node:fs/promises', { spy: true })
 vi.mock('../transcript-filesystem/wsl-transcript-fs-access', { spy: true })
-const actualLstat = fsPromises.lstat
+const actualFs = await vi.importActual<typeof fsPromises>('node:fs/promises')
 
 const roots: string[] = []
 const restoreModes: string[] = []
@@ -46,11 +47,11 @@ it('skips unreadable child buckets (EACCES and EPERM) under strictErrors while f
   const { projectsDir, lockedBucket, transcriptPath } = await createProjectsFixture()
 
   for (const code of ['EACCES', 'EPERM'] as const) {
-    vi.spyOn(fsPromises, 'lstat').mockImplementation(async (target, options) => {
+    vi.mocked(lstat).mockImplementation(async (target, options) => {
       if (String(target).startsWith(lockedBucket)) {
         throw errno(code)
       }
-      return actualLstat(target, options)
+      return actualFs.lstat(target, options)
     })
 
     // Hint hits the unreadable bucket first; fallback scans all buckets including it.
@@ -81,18 +82,18 @@ it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
 
 it('still throws on bucket EIO and root projectsDir EACCES under strictErrors', async () => {
   const { projectsDir, lockedBucket } = await createProjectsFixture()
-  const lstat = vi.spyOn(fsPromises, 'lstat').mockImplementation(async (target, options) => {
+  vi.mocked(lstat).mockImplementation(async (target, options) => {
     if (String(target).startsWith(lockedBucket)) {
       throw errno('EIO')
     }
-    return actualLstat(target, options)
+    return actualFs.lstat(target, options)
   })
   await expect(
     findClaudeSessionFile(projectsDir, 'unsaved', { cwd: '/elsewhere', strictErrors: true })
   ).rejects.toMatchObject({ code: 'EIO' })
 
-  lstat.mockRestore()
-  vi.spyOn(fsPromises, 'readdir').mockRejectedValueOnce(errno('EACCES'))
+  vi.mocked(lstat).mockRestore()
+  vi.mocked(readdir).mockRejectedValueOnce(errno('EACCES'))
   await expect(
     findClaudeSessionFile(projectsDir, 'saved', { cwd: '/elsewhere', strictErrors: true })
   ).rejects.toMatchObject({ code: 'EACCES' })

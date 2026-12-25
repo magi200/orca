@@ -28,7 +28,6 @@ import type {
   PlainSshTerminalEvent,
   PlainSshTerminalOpenResult
 } from '../../../../shared/terminal/runtime/plain-ssh-terminal'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export type PlainSshTerminalPhase =
   | { kind: 'opening' }
@@ -47,17 +46,17 @@ export function plainSshOpenFailureText(
     case 'unknown-target':
       return translate(
         'auto.components.plainSshTerminal.unknownTarget',
-        'This SSH host is no longer saved in OrcaVIP.'
+        'This SSH host is no longer saved in Orca.'
       )
     case 'not-blocked':
       return translate(
         'auto.components.plainSshTerminal.notBlocked',
-        'OrcaVIP can reach this host again, so use its terminals instead. Plain SSH is only for while OrcaVIP can’t set up on the host.'
+        'Orca can reach this host again, so use its terminals instead. Plain SSH is only for while Orca can’t set up on the host.'
       )
     case 'already-open':
       return translate(
         'auto.components.plainSshTerminal.alreadyOpen',
-        'Another OrcaVIP window already has a plain SSH terminal open to this host.'
+        'Another Orca window already has a plain SSH terminal open to this host.'
       )
     case 'cancelled':
       return translate(
@@ -105,7 +104,7 @@ function resolveThemeColors(
   }
 }
 
-/** One plain SSH session on OrcaVIP's standalone terminal; it starts on mount and hangs up on unmount. */
+/** One plain SSH session on Orca's standalone terminal; it starts on mount and hangs up on unmount. */
 export function PlainSshTerminalView({
   targetId,
   hidden,
@@ -183,7 +182,7 @@ export function PlainSshTerminalView({
         kind: 'failed',
         message: translate(
           'auto.components.plainSshTerminal.terminalUnavailable',
-          'OrcaVIP couldn’t open a terminal here.'
+          'Orca couldn’t open a terminal here.'
         )
       })
       return
@@ -290,7 +289,7 @@ export function PlainSshTerminalView({
         if (!disposed) {
           finish({
             kind: 'failed',
-            message: errorMessage(error)
+            message: error instanceof Error ? error.message : String(error)
           })
         }
       })

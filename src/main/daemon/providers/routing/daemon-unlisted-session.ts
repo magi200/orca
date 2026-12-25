@@ -1,11 +1,11 @@
 import { readdir } from 'node:fs/promises'
 import { isHoldingForNewerProtocolDaemon } from './daemon-newer-protocol-hold'
 import { legacyDaemonMayStillRun } from '../../launch/daemon-legacy-process-liveness'
+import { hasErrorCode } from '../../endpoint/identity/daemon-process-inspection'
 import type { DaemonClient } from '../../transport/client/daemon-client'
 import type { HistoryReader } from '../../history/restoration/history-reader'
 import { PREVIOUS_DAEMON_PROTOCOL_VERSIONS } from '../../protocol/daemon-protocol-version'
 import type { ListSessionsResult } from '../../protocol/daemon-rpc-contract'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 export type SessionListingDaemon = {
   readonly protocolVersion: number
@@ -13,7 +13,7 @@ export type SessionListingDaemon = {
 }
 
 /**
- * Whether any daemon sharing the history dir may still run the session. A daemon OrcaVIP holds no
+ * Whether any daemon sharing the history dir may still run the session. A daemon Orca holds no
  * adapter for (held for a newer protocol, or an older one whose socket failed) cannot answer, and
  * silence is never absence.
  */
@@ -40,7 +40,7 @@ export type UnaskedDaemonScanPolicy = {
 
 /**
  * Whether a daemon outside `asked` may still run sessions: one held for a newer protocol, or an older one
- * whose process may be alive. Their sessions are in no inventory OrcaVIP can read, so absence proves nothing.
+ * whose process may be alive. Their sessions are in no inventory Orca can read, so absence proves nothing.
  * Only canonical `daemon-vN.pid` records count; a live daemon whose record is gone is not seen.
  */
 export async function mayUnaskedDaemonRunSessions(
@@ -57,7 +57,7 @@ export async function mayUnaskedDaemonRunSessions(
     // Async: this runs on Electron main for every exit proof, so it must not block the thread.
     present = await readdir(runtimeDir)
   } catch (error) {
-    return !(policy.missingDirIsEmpty && isFileMissing(error))
+    return !(policy.missingDirIsEmpty && hasErrorCode(error, 'ENOENT'))
   }
   const older = new Set<number>(PREVIOUS_DAEMON_PROTOCOL_VERSIONS)
   const unasked = present

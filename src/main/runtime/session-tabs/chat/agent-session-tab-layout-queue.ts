@@ -9,6 +9,7 @@ import type { SavedPartitionCacheOwner } from '../../terminal/surface/saved-part
 import {
   chatTabLayoutCommand,
   loadChatTabLayout,
+  resolveVisibleActiveGroupId,
   type ChatTabChange,
   type ChatTabLayoutCommand,
   type OwnerPlacementVisibilityFor
@@ -61,10 +62,14 @@ export function createChatTabLayoutQueue(deps: {
         : saved
     return chatTabLayoutCommand(
       workspace,
-      activeGroupId,
+      resolveVisibleActiveGroupId(
+        activeGroupId,
+        worktreeId,
+        change,
+        deps.ownerPlacementVisibilityFor
+      ),
       worktreeId,
-      change,
-      deps.ownerPlacementVisibilityFor
+      change
     )
   }
   const enqueue = (

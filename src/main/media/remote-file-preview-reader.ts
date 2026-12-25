@@ -5,14 +5,13 @@ import { isRenewableTerminalFileGrantRefusal } from '../../shared/file-access/te
 import type { RuntimeFileReadChunkResult } from '../../shared/file-content/runtime-file-read'
 import { callRuntimeEnvironment } from '../ipc/runtime-environments/requests/runtime-environment-transport-routing'
 import { getRuntimeEnvironmentRegistryRoot } from '../ipc/runtime-environments/catalog/runtime-environment-registry-root'
-import { isRecord } from '#shared/validation/record'
 
 const STAT_TIMEOUT_MS = 15_000
 // Why: previews share a two-call lane; a stalled chunk must free it well before a download's minute.
 const READ_CHUNK_TIMEOUT_MS = 20_000
 
 export const REMOTE_PREVIEW_UPDATE_REQUIRED_MESSAGE =
-  'Previewing this file requires a newer OrcaVIP on the paired machine. Update it and try again.'
+  'Previewing this file requires a newer Orca on the paired machine. Update it and try again.'
 
 /** The pairing that minted a grant is gone; the grant can never answer again. */
 export class RemotePreviewPairingChangedError extends Error {}
@@ -26,6 +25,10 @@ export type RemotePreviewFileSnapshot = { size: number; mtime: number; ctime?: n
 
 /** Whether a read may wake an idle host; untagged reads keep the routing's default. */
 export type RemotePreviewCallIntent = { wake?: true; background?: true }
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
 
 async function callRemote(
   address: RemoteFilePreviewAddress,

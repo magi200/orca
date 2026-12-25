@@ -45,7 +45,7 @@ afterEach(() => {
   }
 })
 
-describe('terminal pane account registry and replay dedupe', () => {
+describe('terminal pane account registry and replay dedupe (D5)', () => {
   it('persists account identity across restart, preserves null vs unknown, and rejects reused PTY or foreign invocation', async () => {
     tempDir = mkdtempSync(join(tmpdir(), 'orca-d5-pane-'))
     recordTerminalPaneAccount('pty-1', {
@@ -91,19 +91,13 @@ describe('terminal pane account registry and replay dedupe', () => {
     for (const mismatch of [
       { incarnationId: 'inc-reused' },
       { launchTokenHash: 'hash-foreign' },
-      { incarnationId: 'inc-reused', sessionId: 'sess-foreign' },
-      { launchTokenHash: 'hash-foreign', sessionId: 'sess-foreign' }
+      { sessionId: 'sess-foreign' }
     ]) {
       expect(matchTerminalPaneAccount(record, { ...identity, ...mismatch })).toEqual({
         matched: false,
         hasRecord: true
       })
     }
-    expect(matchTerminalPaneAccount(record, { ...identity, sessionId: 'sess-next' })).toEqual({
-      matched: false,
-      hasRecord: true,
-      sameTerminal: { accountId: null }
-    })
 
     // Teardown clears persisted record.
     forgetTerminalPaneAccount('pty-1')
@@ -284,16 +278,14 @@ describe('terminal pane account registry and replay dedupe', () => {
         { paneKey: 'legacy-other' },
         { incarnationId: 'inc-other' },
         { incarnationId: null },
-        { launchTokenHash: 'tok-other' }
+        { launchTokenHash: 'tok-other' },
+        { sessionId: 'sess-other' }
       ]) {
         expect(matchTerminalPaneAccount(record, { ...movedIdentity, ...bad })).toEqual({
           matched: false,
           hasRecord: true
         })
       }
-      expect(
-        matchTerminalPaneAccount(record, { ...movedIdentity, sessionId: 'sess-other' })
-      ).toEqual({ matched: false, hasRecord: true, sameTerminal: { accountId } })
     }
 
     // note() after a tab move preserves existing launchTokenHash when hooks have no hydrated hash.

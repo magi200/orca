@@ -115,7 +115,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       ) {
         return refuse(manual ? 'foreground_unverified' : 'busy')
       }
-      // A conversation started outside OrcaVIP holds no claim; it may have appeared during that await.
+      // A conversation started outside Orca holds no claim; it may have appeared during that await.
       if (await liveElsewhere()) {
         return refuse(manual ? 'shared_session' : 'busy')
       }
@@ -146,7 +146,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       }
       const failedStart = () => this.failedPaneStart(paneRef, ptyId, manual ? null : resumeRecord)
       const finishSave = manual
-        ? await this.paneMoveResumeRecords.save(resumeRecord!, pty, ownPaneKey).catch(() => null)
+        ? await this.saveMoveResume(resumeRecord!, pty, ownPaneKey).catch(() => null)
         : undefined
       if (finishSave === null) {
         return refuse('resume_save_failed')

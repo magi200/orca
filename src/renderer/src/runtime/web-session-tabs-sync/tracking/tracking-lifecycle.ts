@@ -34,9 +34,9 @@ import {
 import { clearWebSessionReorderIntentsForWorktree } from '../navigation/web-session-reorder-intent'
 import { clearWebSessionCloseIntentsForWorktree } from '../closing/web-session-close-intent'
 import {
-  forgetMirroredTerminalTabs,
-  resetMirroredTerminalTabsForTests
-} from '../terminal-handles/mirrored-terminal-tab-index'
+  forgetMirroredTerminalHandles,
+  resetMirroredTerminalHandlesForTests
+} from '../terminal-handles/mirrored-terminal-handle-index'
 import {
   forgetRetiredEpochCensuses,
   resetRetiredEpochCensusesForTests
@@ -116,7 +116,7 @@ export function resetWebSessionTabsSnapshotFreshnessForTests(): void {
   sessionTabsTrackingGenerations.reset()
   resetWebSessionBrowserPlacementsForTests()
   resetRetiredEpochCensusesForTests()
-  resetMirroredTerminalTabsForTests()
+  resetMirroredTerminalHandlesForTests()
   clearPendingBrowserActivity()
   resetPendingFrameDrawnFollowsForTests()
 }
@@ -143,7 +143,7 @@ export function clearWebSessionTabsTrackingForWorktree(
   clearHostSessionTabIdMappings(environmentId, worktreeId)
   clearWebSessionBrowserPlacementsForWorktree(environmentId, worktreeId)
   clearWebSessionTerminalPlacementsForWorktree(environmentId, worktreeId)
-  forgetMirroredTerminalTabs(environmentId, worktreeId)
+  forgetMirroredTerminalHandles(environmentId, worktreeId)
   forgetVisibleTabPicksForWorktree(environmentId, worktreeId)
   clearPendingBrowserActivity(environmentId, worktreeId)
   clearPendingFrameDrawnFollow(worktreeId)
@@ -220,7 +220,7 @@ export function clearWebSessionTabsTrackingForEnvironment(environmentId: string)
   clearHostMirrorHandleGapVerdictsForEnvironment(trimmedEnvironmentId)
   clearAllWebRuntimeWakeTerminalRespawn()
   clearWebRuntimeInitialTerminalBootstrapsForEnvironment(trimmedEnvironmentId)
-  forgetMirroredTerminalTabs(trimmedEnvironmentId)
+  forgetMirroredTerminalHandles(trimmedEnvironmentId)
   clearPendingBrowserActivity(trimmedEnvironmentId)
   clearPendingFrameDrawnFollowsForEnvironment(trimmedEnvironmentId)
 }

@@ -92,15 +92,19 @@ export class RuntimeAgentSenderAssociations {
   ): Promise<T> {
     const result = this.publicationTail.then((): T | Promise<T> => {
       if (prepare) {
-        const reusable = this.gate.reusablePrincipals(this.deps, {
-          db: this.database,
-          pairing: this.pairing,
-          values: this.principals
-        })
-        if (!reusable) {
+        const db = this.deps.getDb()
+        if (
+          this.gate.canReusePrincipals(
+            db,
+            this.database,
+            this.deps.pairingGeneration(),
+            this.pairing
+          )
+        ) {
+          this.preparedPrincipals = { values: db ? this.principals : [] }
+        } else {
           return this.prepareAndConsume(consume)
         }
-        this.preparedPrincipals = reusable
       }
       try {
         return consume()
@@ -143,9 +147,6 @@ export class RuntimeAgentSenderAssociations {
         ...this.terminal,
         associations: stripDispatchActorRows(this.terminal.associations)
       }
-      // The stripped rows match no key, so the next refresh rebuilds them; a failed key still waits.
-      this.terminalKey = []
-      this.gate.invalidateTerminal()
       withdrawPublishedDispatchActors(this.publisher)
       console.warn('[runtime] Sender identity publication failed', error)
     }
@@ -240,26 +241,26 @@ export class RuntimeAgentSenderAssociations {
       }
       return
     }
-    let terminalChanged = false
+    const generation = this.gate.readGeneration(
+      db,
+      install,
+      checked.dbTriggersUnchanged,
+      checked.inTransaction,
+      () => {
+        this.generationReads++
+      }
+    )
+    const panes = this.livePanes()
+    const terminalKey = buildTerminalSenderKey(
+      generation?.history,
+      generation?.principals,
+      pairing,
+      peerFingerprint,
+      panes
+    )
+    const terminalChanged =
+      !same(terminalKey, this.terminalKey) && !same(terminalKey, this.failedKey)
     try {
-      const generation = this.gate.readGeneration(
-        db,
-        install,
-        checked.dbTriggersUnchanged,
-        checked.inTransaction,
-        () => {
-          this.generationReads++
-        }
-      )
-      const panes = this.livePanes()
-      const terminalKey = buildTerminalSenderKey(
-        generation?.history,
-        generation?.principals,
-        pairing,
-        peerFingerprint,
-        panes
-      )
-      terminalChanged = !same(terminalKey, this.terminalKey) && !same(terminalKey, this.failedKey)
       if (terminalChanged) {
         this.readTerminals(db, generation?.principals ?? '', panes, terminalKey)
       } else if (
@@ -277,7 +278,7 @@ export class RuntimeAgentSenderAssociations {
         mainSurfacesRevision: checked.mainSurfacesRevision
       })
     } finally {
-      // A failed terminal refresh still publishes the chats read with it, beside the last good
+      // A failed terminal read still publishes the chats read with it, beside the last good
       // terminal rows; publishing unchanged rows moves no revision.
       if (terminalChanged || chatsChanged) {
         this.publishCurrent(db, peerFingerprint)

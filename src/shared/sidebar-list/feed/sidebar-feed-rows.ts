@@ -9,11 +9,7 @@ import {
 import { collectActiveRowKeys } from '../selection/active-workspace'
 import type { SidebarFeedWindowExtras } from '../sidebar-feed-extras'
 import type { SidebarFeedDomains } from './sidebar-feed-domains'
-import {
-  indexSidebarFeed,
-  rankSidebarFeedDoneLane,
-  rankSidebarFeedWorktrees
-} from './sidebar-feed-index'
+import { indexSidebarFeed, rankSidebarFeedWorktrees } from './sidebar-feed-index'
 import type { FeedLineagePolicy } from './sidebar-feed-lineage-parents'
 import {
   planSidebarFeedRows,
@@ -71,12 +67,7 @@ export function renderSidebarFeedRows(
     getProjectGroupHostIds: planned.plan.getProjectGroupHostIds
   })
   const sectionRows = planned.hostScoped
-    ? scopeHostSectionCollapse({
-        rows: sectioned,
-        plannedRows: rows,
-        collapsedGroups: collapsed,
-        defaultHostId: view.defaultHostId
-      })
+    ? scopeHostSectionCollapse({ rows: sectioned, plannedRows: rows, collapsedGroups: collapsed })
     : sectioned
   return { rows, sectionRows }
 }
@@ -90,10 +81,7 @@ export function buildSidebarFeedRows(
 ): SidebarFeedRows {
   const index = indexSidebarFeed(domains, catalog.repos, extras)
   const ranked = rankSidebarFeedWorktrees(index, view.sortBy)
-  const planned = planSidebarFeedRows(domains, index, catalog, view, ranked, {
-    ...extras,
-    doneLaneOrder: rankSidebarFeedDoneLane(index, view)
-  })
+  const planned = planSidebarFeedRows(domains, index, catalog, view, ranked, extras)
   const { rows, sectionRows } = renderSidebarFeedRows(planned, view, view.collapsedGroups)
   const active = {
     worktreeId: domains.desktop?.desktopActive.worktreeId ?? null,

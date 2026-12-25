@@ -4,7 +4,6 @@ import {
   RuntimeCapabilityMissingError,
   type GitLabApi
 } from './runtime-gitlab-api'
-import type { WebGitLabRuntimeMethod } from '@/web/preload-api/gitlab/web-gitlab-routes'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import {
   runtimeEnvironmentCapabilityProof,
@@ -55,16 +54,10 @@ function runtimeGitLabApi(
 ): GitLabApi {
   const target = { kind: 'environment', environmentId } as const
   return createRuntimeGitLabApi({
-    call: async <Result>(
-      method: WebGitLabRuntimeMethod,
-      params?: unknown,
-      options?: { requiredCapability?: RuntimeCapability }
-    ): Promise<Result> => {
+    call: async (method, params, options) => {
       const timeoutMs = method === 'gitlab.jobTrace' ? JOB_TRACE_TIMEOUT_MS : GITLAB_RPC_TIMEOUT_MS
       if (!options?.requiredCapability) {
-        return callRuntimeRpc<Result>(target, method, withSourceRepo(params, sourceRepoId), {
-          timeoutMs
-        })
+        return callRuntimeRpc(target, method, withSourceRepo(params, sourceRepoId), { timeoutMs })
       }
       const proof = await capabilityProof(
         environmentId,
@@ -75,7 +68,7 @@ function runtimeGitLabApi(
         throw new RuntimeCapabilityMissingError()
       }
       // Served by the runtime and pairing that answered, never one that replaced them meanwhile.
-      return callRuntimeRpc<Result>(target, method, withSourceRepo(params, sourceRepoId), {
+      return callRuntimeRpc(target, method, withSourceRepo(params, sourceRepoId), {
         timeoutMs,
         expectedEnvironmentPairingRevision: proof.pairingRevision,
         expectedEnvironmentRuntimeId: proof.runtimeId

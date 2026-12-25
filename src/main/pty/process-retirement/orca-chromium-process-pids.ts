@@ -1,5 +1,4 @@
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { recordCoalescedDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 
 function isElectronBrowserMain(): boolean {
@@ -45,7 +44,7 @@ function recordUnreadableOwnChromiumMetrics(error: unknown): void {
   try {
     recordCoalescedDurableCrashBreadcrumb({
       name: 'own_chromium_pids_unreadable',
-      data: { cause: errorMessage(error) },
+      data: { cause: error instanceof Error ? error.message : String(error) },
       coalesceKey: 'own-chromium-pids-unreadable',
       minIntervalMs: UNREADABLE_METRICS_COALESCE_MS
     })

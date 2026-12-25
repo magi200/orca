@@ -325,7 +325,6 @@ it('treats an external file-store account switch as a direct login change, but i
 it('on macOS keychain, ignores mdat-only token refreshes, uncertain same-cdat reads, and inactive fallback files, but detects cdat changes across transient unreadable reads', async () => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin')
   state.forceFileStore = false
-  state.keyringBypassed = false
   const stores = agyLoginStores(tempHome)
   const fileStore = stores.find((s) => !s.keychain)!
   const keychainStore = stores.find((s) => s.keychain)!
@@ -488,7 +487,6 @@ it('does not flip signedOut to unknown on mere watcher attach when no login chan
 it('forces one bump on in-app macOS keychain sign-in even when cdat is unchanged, without double-bumping', async () => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin')
   state.forceFileStore = false
-  state.keyringBypassed = false
   state.keychainRevision = {
     fingerprint: 'fp-a1',
     createdAt: '20261202100000Z',
@@ -565,7 +563,7 @@ it('deduplicates in-app sign-in reconciliation with the watcher and skips when a
     expect(agyDirectLoginRevision()).toBe(1)
     expect(events).toHaveLength(1)
 
-    // When an OrcaVIP saved account is selected, in-app sign-in reconciliation does not bump.
+    // When an Orca saved account is selected, in-app sign-in reconciliation does not bump.
     AGY_HOST_SELECTION.note({
       selectedAccountId: 'saved-1',
       accounts: [{ id: 'saved-1', email: 'saved@example.com' }]
@@ -629,7 +627,7 @@ it('retires direct shared servers on sign-out without bumping directLoginRevisio
   }
 })
 
-it('does not bump directLoginRevision for external writes while an OrcaVIP saved account is selected', async () => {
+it('does not bump directLoginRevision for external writes while an Orca saved account is selected', async () => {
   AGY_HOST_SELECTION.note({
     selectedAccountId: 'saved-1',
     accounts: [{ id: 'saved-1', email: 'saved@example.com' }]

@@ -22,7 +22,6 @@ import {
   formatOrcaSessionAddress,
   isOrcaSessionId
 } from '../../../../../../src/shared/agent-session/identity/orca-session-address'
-import { errorMessage } from '../../../../../../src/shared/errors/error-message'
 
 export type MobileWorkerApproval = OrchestrationWorkerApprovalEntry
 
@@ -130,7 +129,7 @@ export function useMobileWorkerApprovals({
       } else if (frame.type === 'approval') {
         pending?.push(frame.entry)
       } else if (frame.type === 'complete' && pending) {
-        // A prompt OrcaVIP can't answer would hold the card and hide the ones behind it.
+        // A prompt Orca can't answer would hold the card and hide the ones behind it.
         const next = pending.filter(
           ({ approval }) => approval.state === 'open' && approval.allowedActions.length > 0
         )
@@ -200,7 +199,7 @@ export function useMobileWorkerApprovals({
         onAnswered?.()
         return true
       } catch (error) {
-        onAnswerError(errorMessage(error))
+        onAnswerError(error instanceof Error ? error.message : String(error))
         return false
       }
     },

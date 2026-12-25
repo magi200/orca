@@ -26,7 +26,8 @@ import {
   cleanupStoredWorktreeCompanions
 } from '../../../runtime/workspaces/task-folder/project-worktree-companion-cleanup'
 import { resolveWorktreeRemovalHomeForHost } from '../../../workspaces/removal/worktree-removal-execution-host-route'
-import { readWorktreeRemovalConfig } from '../../../git/worktrees/content-paths/worktree-shared-directories'
+import { getEffectiveHooksAsync } from '../../../workspace-hooks/hooks'
+import { getWorktreeSharedLinkPathsAsync } from '../../../git/worktrees/content-paths/worktree-shared-directories'
 import { hasEffectiveArchiveScriptAsync } from '../../../workspace-hooks/archive-hook-config-lookup'
 import type {
   ArchiveHookOverride,
@@ -76,10 +77,10 @@ export async function executeWorktreeRemoval(
   const removedMeta = await readRemovableRecord(store, repo, checkout, localWorktreeGitOptions)
   const hasLocalWorktreeGitOptions = Object.keys(localWorktreeGitOptions).length > 0
   // Resolve hooks and shared link paths before listing worktrees so no async I/O runs between listing and preflight.
-  const { hooks, linkedPaths, archiveOnlyInCheckout } = await readWorktreeRemovalConfig(
-    repo,
-    worktreePath
-  )
+  const [hooks, preloadedLinkedPaths] = await Promise.all([
+    getEffectiveHooksAsync(repo),
+    getWorktreeSharedLinkPathsAsync(repo)
+  ])
   const registeredWorktrees = await listGitWorktreesStrict(
     repo.path,
     hasLocalWorktreeGitOptions ? localWorktreeGitOptions : undefined
@@ -274,8 +275,6 @@ export async function executeWorktreeRemoval(
         })
       }
     }
-  } else if (archiveOnlyInCheckout) {
-    archiveHookSkipped = { reason: 'checkout-only' }
   }
 
   const archiveHookOutcome = {
@@ -304,7 +303,7 @@ export async function executeWorktreeRemoval(
     deleteBranch,
     canReusePrelisted ? registeredWorktrees : undefined,
     archiveHookOutcome,
-    archiveHookRan || archiveHookOverride ? undefined : linkedPaths,
+    preloadedLinkedPaths,
     // A hook may rewrite the marker, so only a removal without one keeps the earlier pin.
     willCheckOrRunArchiveHook ? undefined : forcedProbe?.accepted
   )

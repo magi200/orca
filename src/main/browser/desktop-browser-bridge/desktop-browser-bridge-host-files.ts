@@ -12,7 +12,6 @@ import {
   BROWSER_CLIENT_FILE_CHANNEL_MAX_FILES_PER_COMMAND,
   BROWSER_CLIENT_FILE_CHANNEL_TRANSFER_MAX_BYTES
 } from '../../../shared/browser/client-hosting/browser-client-file-channel-protocol'
-import { errorMessage } from '../../../shared/errors/error-message'
 import type { RpcResponse } from '../../runtime/rpc/core'
 import { BrowserError } from '../browser-error'
 import { registerClaimedBrowserDownloadRoute } from '../client-hosts/file-transfers/browser-client-download-routing'
@@ -71,7 +70,7 @@ export class DesktopBrowserBridgeHostFiles {
           })
       })
     } catch (error) {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       throw new BrowserError(
         'invalid_argument',
         UPLOAD_LIMIT_COPY[message] ??

@@ -7,7 +7,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { copyLinkText } from '@/lib/clipboard/copy-link-text'
 import type { Bot } from '../../../../../shared/bot-types'
 import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/bot-share-errors'
-import { useOrcaCloudSignedOut } from '../connectors/orca-cloud-signed-out'
+import { useOrcaCloudSignedOut } from '../orca-cloud-signed-out'
 import { botShareFlagPage } from './bot-share-flags'
 import {
   botShareFlagSpot,
@@ -123,7 +123,7 @@ function ShareBody({
       if (openBotHomeFileAtLine(bot, spot.homePath, spot.flag.line)) {
         onClose()
       } else {
-        toast.error(t('bots.share.openFailed', 'OrcaVIP could not open this file.'))
+        toast.error(t('bots.share.openFailed', 'Orca could not open this file.'))
       }
     }
   }

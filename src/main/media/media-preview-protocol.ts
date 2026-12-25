@@ -1,4 +1,6 @@
+import { protocol } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
+import { MEDIA_PREVIEW_SCHEME } from '../../shared/file-preview/media-preview-scheme'
 import {
   filePreviewForPath,
   isDocumentPreview,
@@ -20,10 +22,7 @@ import type { RemoteFilePreviewAddress } from '../../shared/file-preview/remote-
 import { remoteFilePath } from '../../shared/file-access/remote-file-locator'
 import { resolveLocalFileRequestPath } from '../ipc/filesystem/access/local-file-access-resolution'
 import { openLocalRegularFile } from '../filesystem/local-file-io/local-regular-file-read'
-import {
-  abortWhenRendererGone,
-  RENDERER_GONE_MESSAGE
-} from '../ipc/renderer-requests/renderer-lifetime-abort'
+import { abortWhenRendererGone } from '../ipc/renderer-requests/renderer-lifetime-abort'
 import { createMediaRangeResponse } from './media-range-response'
 import {
   REMOTE_PREVIEW_UPDATE_REQUIRED_MESSAGE,
@@ -49,10 +48,10 @@ import {
 
 export { revokeRemoteFilePreviewGrants } from './preview-grant-registry'
 
-function assertPreviewSenderAlive(sender: PreviewSender & { isDestroyed?: () => boolean }): void {
-  if (sender.isDestroyed?.()) {
-    throw new Error(RENDERER_GONE_MESSAGE)
-  }
+export const MEDIA_PREVIEW_CUSTOM_SCHEME: Electron.CustomScheme = {
+  scheme: MEDIA_PREVIEW_SCHEME,
+  // No fetch or CORS: only <img>/<video>/<audio> elements load these URLs; PDF ranges go over IPC.
+  privileges: { standard: true, secure: true, stream: true }
 }
 
 /**
@@ -69,7 +68,6 @@ export async function readLocalFilePreview(
   if (!named) {
     return null
   }
-  assertPreviewSenderAlive(event.sender)
   if (streamsPreviewByRange(named)) {
     return mintPreviewUrl(event.sender, target, store, named)
   }
@@ -112,7 +110,6 @@ export async function grantRemoteFilePreview(
   if (!preview) {
     return null
   }
-  assertPreviewSenderAlive(event.sender)
   // Why: proving the file and range reads here makes a missing file or an old host fail in the tab, not as a silent player error.
   // An unpinned grant would follow a re-pair to another host; pin the pairing it was minted on.
   const lifetime = abortWhenRendererGone(event.sender)
@@ -243,4 +240,8 @@ export async function handleMediaPreviewRequest(request: Request): Promise<Respo
   } catch {
     return new Response(null, { status: 404 })
   }
+}
+
+export function installMediaPreviewProtocolHandler(): void {
+  protocol.handle(MEDIA_PREVIEW_SCHEME, handleMediaPreviewRequest)
 }

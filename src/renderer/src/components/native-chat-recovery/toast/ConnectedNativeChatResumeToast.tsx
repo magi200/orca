@@ -178,8 +178,6 @@ export function ConnectedNativeChatResumeToast({
             openSettingsTarget({
               pane: 'chat',
               repoId: null,
-              // The machine that resumed these chats, whatever host the Settings picker last showed.
-              hostScope: store.target,
               sectionId: NATIVE_CHAT_RESUME_SETTING_SECTION_ID
             })
           }}

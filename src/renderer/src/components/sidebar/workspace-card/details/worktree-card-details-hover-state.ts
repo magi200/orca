@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { afterHoverRest } from '@/lib/hover-prefetch-rest'
+import { useCallback, useRef, useState } from 'react'
 
 type WorktreeCardDetailMenu = 'issue' | 'review' | 'link-actions'
 
@@ -94,21 +93,7 @@ export function useWorktreeCardDetailsHoverControl() {
     )
   }, [])
 
-  const [pointerRested, setPointerRested] = useState(false)
-  const cancelRestRef = useRef<(() => void) | undefined>(undefined)
-  const trackPointer = useCallback((inside: boolean) => {
-    cancelRestRef.current?.()
-    cancelRestRef.current = inside ? afterHoverRest(() => setPointerRested(true)) : undefined
-    if (!inside) {
-      setPointerRested(false)
-    }
-  }, [])
-  useEffect(() => () => cancelRestRef.current?.(), [])
-
   return {
-    /** The card is open or likely about to be, so its details should load. */
-    detailsWanted: open || Boolean(openMenu) || pointerRested,
-    trackPointer,
     hoverOpen: open || Boolean(openMenu),
     contextMenuOpen,
     setContextMenuOpen,

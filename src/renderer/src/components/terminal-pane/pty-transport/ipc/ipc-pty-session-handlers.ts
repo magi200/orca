@@ -25,6 +25,7 @@ type IpcPtySessionHandlersOptions = {
   outputProcessor: ReturnType<typeof createPtyOutputProcessor>
   getPtyId: () => string | null
   getCallbacks: () => PtyCallbacks
+  getSuppressAttentionEvents: () => boolean
   markExited: () => void
   onPtyExit?: IpcPtyTransportOptions['onPtyExit']
 }
@@ -41,6 +42,7 @@ export function createIpcPtySessionHandlers({
   outputProcessor,
   getPtyId,
   getCallbacks,
+  getSuppressAttentionEvents,
   markExited,
   onPtyExit
 }: IpcPtySessionHandlersOptions): IpcPtySessionHandlers {
@@ -49,7 +51,7 @@ export function createIpcPtySessionHandlers({
     {
       data: (data: string, meta?: PtyDataMeta) => void
       replay: (data: string) => void
-      writeUnavailable: (inputClosed?: boolean) => void
+      writeUnavailable: () => void
     }
   >()
   const ownedExitHandlers = new Map<string, (code: number) => void>()
@@ -111,11 +113,16 @@ export function createIpcPtySessionHandlers({
       if (getPtyId() !== id) {
         return
       }
-      outputProcessor.processData(chunk, getCallbacks(), undefined, meta)
+      outputProcessor.processData(
+        chunk,
+        getCallbacks(),
+        { suppressAttentionEvents: getSuppressAttentionEvents() },
+        meta
+      )
     }
-    const writeUnavailable = (inputClosed?: boolean): void => {
+    const writeUnavailable = (): void => {
       if (getPtyId() === id) {
-        getCallbacks().onWriteUnavailable?.(inputClosed)
+        getCallbacks().onWriteUnavailable?.()
       }
     }
     ptyReplayHandlers.set(id, replay)

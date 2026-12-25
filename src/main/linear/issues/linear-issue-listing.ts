@@ -10,7 +10,6 @@ import {
   clampLinearIssueListLimit
 } from '../../../shared/linear/issue-read-limits'
 import { isEmptyLinearIssueAttributeFilter } from '../../../shared/linear/issue-attribute-filter'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { chromiumNetError } from '../../network/chromium-net-error'
 import { acquire, release } from '../requests/linear-request-concurrency'
 import { clearToken } from '../accounts/linear-token-store'
@@ -60,7 +59,7 @@ function linearWorkspaceError(
   const message = isAuthError(error)
     ? LINEAR_AUTHENTICATION_ERROR
     : 'Unable to load Linear issues. Try again.'
-  const lower = errorMessage(error).toLowerCase()
+  const lower = (error instanceof Error ? error.message : String(error)).toLowerCase()
   const type: LinearWorkspaceError['type'] = isAuthError(error)
     ? 'auth'
     : lower.includes('rate limit') || lower.includes('429')

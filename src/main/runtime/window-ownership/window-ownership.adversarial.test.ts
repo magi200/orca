@@ -1,4 +1,4 @@
-// REVIEW-55819 adversarial tests. Each case ends by asserting the I1/I2/I3 invariants `violations` checks.
+// REVIEW-55819 adversarial tests. Each case ends by asserting I1/I2/I3.
 import { describe, expect, it } from 'vitest'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -161,8 +161,7 @@ function harness(initialRows: Worktree[] = [row(WS_1), row(WS_2), row(WS_B, REPO
   }
   const service = new WindowOwnershipService(ports)
 
-  /** I1: owners match claims. I2: claims and live windows match, once each. I3: PTY holders match owners.
-   *  Call where no transfer is mid-commit; returns the violations instead of throwing. */
+  /** I1, I2, I3 at a point no transfer is mid-commit. Returns the violations instead of throwing. */
   const violations = (): string[] => {
     const out: string[] = []
     const { claims } = service.claimsSnapshot()
@@ -260,7 +259,7 @@ const answer = (pending: PendingRelease, heldInput: Record<string, string> = {})
   })
 
 describe('REVIEW-55819 adversarial: one owner per workspace at every step', () => {
-  it('two moves of the same workspace: the second is refused busy and the first lands', async () => {
+  it('A1. two moves of the same workspace: the second is refused busy and the first lands', async () => {
     const h = harness()
     h.manualRelease()
     const first = h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
@@ -272,7 +271,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.violations()).toEqual([])
   })
 
-  it('two moves of DIFFERENT workspaces in the same quiesce window both keep their claim', async () => {
+  it('A2. two moves of DIFFERENT workspaces in the same quiesce window both keep their claim', async () => {
     const h = harness()
     h.manualRelease()
     const first = h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'agent' })
@@ -286,7 +285,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.violations()).toEqual([])
   })
 
-  it('a move interleaved with its source window closing: the move commits first', async () => {
+  it('B1. a move interleaved with its source window closing: the move commits first', async () => {
     const h = harness()
     const popped = await h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
     const source = popped.ok ? popped.windowKey : ''
@@ -304,7 +303,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.violations()).toEqual([])
   })
 
-  it('a move interleaved with its source window closing: the close commits first', async () => {
+  it('B2. a move interleaved with its source window closing: the close commits first', async () => {
     const h = harness()
     const popped = await h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
     const source = popped.ok ? popped.windowKey : ''
@@ -319,7 +318,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     h.live.delete(source) // the adapter destroys the window once the close transfer settles
     answer(h.pendingReleases[0])
     await tick()
-    // Closing moved WS_1 back to main, so the re-planned move now quiesces main before commit.
+    // R4: closing moved WS_1 back to main, so the re-planned move now quiesces main before commit.
     expect(h.pendingReleases).toHaveLength(3)
     expect(h.pendingReleases[2].windowKey).toBe(MAIN_WINDOW_KEY)
     answer(h.pendingReleases[2], { 'pty-1': 'typed-in-main-after-close' })
@@ -328,7 +327,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.violations()).toEqual([])
   })
 
-  it('an unrelated window crashing during a move does not come back as a claim', async () => {
+  it('C1. an unrelated window crashing during a move does not come back as a claim', async () => {
     const h = harness()
     const other = await h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
     const crashed = other.ok ? other.windowKey : ''
@@ -349,7 +348,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.service.ownerOf(ID_2)).toBe(MAIN_WINDOW_KEY)
   })
 
-  it('after an unrelated window crashes during a move the service is not wedged: the surviving window can still be closed', async () => {
+  it('C2. after C1 the service is not wedged: the surviving window can still be closed', async () => {
     const h = harness()
     const other = await h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
     const crashed = other.ok ? other.windowKey : ''
@@ -366,7 +365,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.service.claimsSnapshot().claims).toEqual([])
   })
 
-  it('a live source whose release times out aborts the move, keeps ownership, and reports failure', async () => {
+  it('D1. a live source whose release times out aborts the move, keeps ownership, and reports failure', async () => {
     const h = harness()
     h.service.bindPty('pty-1', ID_1)
     h.manualRelease()
@@ -383,7 +382,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.violations()).toEqual([])
   })
 
-  it('source release timeout or incomplete draft flush during release/close keeps the source window open and returns held keys', async () => {
+  it('D1b. source release timeout or incomplete draft flush during release/close keeps the source window open and returns held keys', async () => {
     const h = harness()
     h.service.bindPty('pty-1', ID_1)
     const popped = await h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
@@ -424,7 +423,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.violations()).toEqual([])
   })
 
-  it('destination not ready when reopening main on release keeps the source window open and reports failure', async () => {
+  it('D1c. destination not ready when reopening main on release keeps the source window open and reports failure', async () => {
     const h = harness()
     h.service.bindPty('pty-1', ID_1)
     const popped = await h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
@@ -461,7 +460,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.violations()).toEqual([])
   })
 
-  it('the target dies during quiesce: keys the source already held are not lost', async () => {
+  it('D2. the target dies during quiesce: keys the source already held are not lost', async () => {
     const h = harness()
     h.service.bindPty('pty-1', ID_1)
     h.manualRelease()
@@ -476,7 +475,7 @@ describe('REVIEW-55819 adversarial: one owner per workspace at every step', () =
     expect(h.written).toEqual([{ ptyId: 'pty-1', text: 'typed-during-quiesce' }])
   })
 
-  it('quit in the middle of a move leaves one owner and matching holders', async () => {
+  it('E1. quit in the middle of a move leaves one owner and matching holders', async () => {
     const h = harness()
     h.service.bindPty('pty-1', ID_1)
     h.manualRelease()
@@ -500,20 +499,20 @@ describe('REVIEW-55819 adversarial: restore', () => {
     }
   })
 
-  it('a project window restored before the worktree rows load ends up owning its workspaces', async () => {
+  it('F1. a project window restored before the worktree rows load ends up owning its workspaces', async () => {
     const h = harness([]) // the window list is read before the first worktree scan
     await h.service.beginRestore(Promise.resolve([projectRecord('win-project')]))
-    // Rows arrive before the restored window has opened.
+    // Rows arrive while P4 has not opened the window yet.
     h.rows.push(row(WS_1), row(WS_2))
     await h.service.reconcileMembershipNow()
-    // The window opens, then the launcher finishes the restore.
+    // P4 opens it, then the launcher finishes the restore.
     h.live.add('win-project')
     await h.service.finishRestore()
     expect(h.service.ownerOf(ID_1)).toBe('win-project')
     expect(h.service.ownerOf(ID_2)).toBe('win-project')
   })
 
-  it('a pop-out during that restore gap is not refused for an unrelated window', async () => {
+  it('F2. a pop-out during that restore gap is not refused for an unrelated window', async () => {
     const h = harness([])
     await h.service.beginRestore(Promise.resolve([projectRecord('win-project')]))
     h.rows.push(row(WS_1), row(WS_2), row(WS_B, REPO_B))
@@ -522,7 +521,7 @@ describe('REVIEW-55819 adversarial: restore', () => {
     expect(h.service.ownerOf(ID_B)).not.toBe(MAIN_WINDOW_KEY)
   })
 
-  it('cancelling quit during an unfinished startup restore preserves reserved un-restored claims until finishRestore', async () => {
+  it('F3. cancelling quit during an unfinished startup restore preserves reserved un-restored claims until finishRestore', async () => {
     const h = harness([row(WS_1), row(WS_2)])
     await h.service.beginRestore(Promise.resolve([projectRecord('win-project')]))
 
@@ -544,7 +543,7 @@ describe('REVIEW-55819 adversarial: restore', () => {
 })
 
 describe('REVIEW-55819 adversarial: view-save fence', () => {
-  it('a secondary window full save does not rewrite keyed fields of workspaces it does not own', () => {
+  it('G1. a secondary window full save does not rewrite keyed fields of workspaces it does not own', () => {
     const base: WorkspaceSessionState = {
       activeRepoId: REPO_A,
       activeWorktreeId: WS_1,
@@ -578,7 +577,7 @@ describe('REVIEW-55819 adversarial: view-save fence', () => {
 })
 
 describe('REVIEW-55993: a quiesced source whose change did not commit is told to stop holding', () => {
-  it('the target project window dies during the reconcile handshake', async () => {
+  it('H1. the target project window dies during the reconcile handshake', async () => {
     const h = harness([row(WS_1)])
     const popped = await h.service.claim(
       { kind: 'project', hostId: HOST, repoId: REPO_A },
@@ -602,7 +601,7 @@ describe('REVIEW-55993: a quiesced source whose change did not commit is told to
     expect(h.aborts).toEqual([h.pendingReleases[0].request.transferId])
   })
 
-  it('partial commit: one quiesced workspace commits while a sibling target dies', async () => {
+  it('H1b. partial commit: one quiesced workspace commits while a sibling target dies', async () => {
     const h = harness([row(WS_1), row(WS_B, REPO_B)])
     const popA = await h.service.claim(
       { kind: 'project', hostId: HOST, repoId: REPO_A },
@@ -645,7 +644,7 @@ describe('REVIEW-55993: a quiesced source whose change did not commit is told to
     expect(h.aborts).toEqual([h.pendingReleases[0].request.transferId])
   })
 
-  it('workspace vanishes during handshake and release times out: source still gets releaseAborted', async () => {
+  it('H1c. workspace vanishes during handshake and release times out: source still gets releaseAborted', async () => {
     const h = harness([row(WS_1)])
     await h.service.claim({ kind: 'project', hostId: HOST, repoId: REPO_A }, 'new-window', {
       cause: 'user'
@@ -665,7 +664,7 @@ describe('REVIEW-55993: a quiesced source whose change did not commit is told to
     expect(h.aborts).toEqual([h.pendingReleases[0].request.transferId])
   })
 
-  it('commit failure via movePtyToWindow rollback aborts quiesced holds and delivers held input', async () => {
+  it('H1d. commit failure via movePtyToWindow rollback aborts quiesced holds and delivers held input', async () => {
     const h = harness([row(WS_1)])
     let failNonMainMoves = false
     const origMove = h.service['ports'].ptys.movePtyToWindow
@@ -695,7 +694,7 @@ describe('REVIEW-55993: a quiesced source whose change did not commit is told to
     expect(h.aborts).toEqual([h.pendingReleases[0].request.transferId])
   })
 
-  it('re-quiesce round 1 source whose target dies before round 2 commits gets releaseAborted', async () => {
+  it('H1e. re-quiesce round 1 source whose target dies before round 2 commits gets releaseAborted', async () => {
     const h = harness([row(WS_1), row(WS_2)])
     const w1 = await h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
     const win1 = w1.ok ? w1.windowKey : ''
@@ -728,7 +727,7 @@ describe('REVIEW-55993: a quiesced source whose change did not commit is told to
     expect(h.aborts).toContain(h.pendingReleases[2].request.transferId)
   })
 
-  it('unexpected throw during commit still delivers held input and sends releaseAborted', async () => {
+  it('H1f. unexpected throw during commit still delivers held input and sends releaseAborted', async () => {
     const h = harness([row(WS_1)])
     let throwInCatalog = false
     const origCatalog = h.service['ports'].catalog
@@ -757,7 +756,7 @@ describe('REVIEW-55993: a quiesced source whose change did not commit is told to
     expect(h.aborts).toEqual([h.pendingReleases[0].request.transferId])
   })
 
-  it('multi-source quiesce allocates distinct transferIds per source window and aborts each with its own id', async () => {
+  it('H1g. multi-source quiesce allocates distinct transferIds per source window and aborts each with its own id', async () => {
     const h = harness([row(WS_1), row(WS_2)])
     const pop1 = await h.service.claim(wsClaim(WS_1), 'new-window', { cause: 'user' })
     const pop2 = await h.service.claim(wsClaim(WS_2), 'new-window', { cause: 'user' })

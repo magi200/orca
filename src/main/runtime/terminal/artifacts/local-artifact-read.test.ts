@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FileHandle } from 'node:fs/promises'
 import type { TerminalFileGrant } from './file-grants'
-import { hashTerminalArtifactContent } from './artifact-integrity'
+import { terminalArtifactContentBlocks, terminalArtifactContentDigest } from './artifact-integrity'
 import { readLocalTerminalArtifactRangeFromHandle } from './local-artifact-read'
 
 const PAGE = 384 * 1024
@@ -18,7 +18,7 @@ function fakeHandle(file: { bytes: Buffer }, readSizes: number[]): FileHandle {
   } as unknown as FileHandle
 }
 
-async function pinnedGrant(bytes: Buffer): Promise<TerminalFileGrant> {
+function pinnedGrant(bytes: Buffer): TerminalFileGrant {
   return {
     id: 'grant-1',
     worktreeId: 'wt-1',
@@ -27,7 +27,8 @@ async function pinnedGrant(bytes: Buffer): Promise<TerminalFileGrant> {
     expiresAt: Number.MAX_SAFE_INTEGER,
     // Why: null stat identity models a same-size swap that stat cannot see.
     statIdentity: null,
-    ...(await hashTerminalArtifactContent(bytes))
+    contentDigest: terminalArtifactContentDigest(bytes),
+    contentBlocks: terminalArtifactContentBlocks(bytes)
   }
 }
 
@@ -35,7 +36,7 @@ describe('readLocalTerminalArtifactRangeFromHandle', () => {
   it('rejects the first page read after a same-size swap, not just the EOF page', async () => {
     const original = Buffer.alloc(PAGE * 3, 0x01)
     const file = { bytes: original }
-    const grant = await pinnedGrant(original)
+    const grant = pinnedGrant(original)
     const read = (offset: number) =>
       readLocalTerminalArtifactRangeFromHandle(fakeHandle(file, []), grant, offset, PAGE)
 
@@ -48,9 +49,8 @@ describe('readLocalTerminalArtifactRangeFromHandle', () => {
   it('rejects a page when the file size no longer matches the grant', async () => {
     const original = Buffer.alloc(PAGE, 0x03)
     const file = { bytes: Buffer.concat([original, Buffer.from('x')]) }
-    const grant = await pinnedGrant(original)
     await expect(
-      readLocalTerminalArtifactRangeFromHandle(fakeHandle(file, []), grant, 0, PAGE)
+      readLocalTerminalArtifactRangeFromHandle(fakeHandle(file, []), pinnedGrant(original), 0, PAGE)
     ).rejects.toThrow('terminal_file_grant_stale')
   })
 })

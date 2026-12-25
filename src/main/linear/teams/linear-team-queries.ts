@@ -7,7 +7,6 @@ import type {
   LinearWorkspaceError,
   LinearWorkspaceSelection
 } from '../../../shared/linear/workspace-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { acquire, release } from '../requests/linear-request-concurrency'
 import { clearToken } from '../accounts/linear-token-store'
 import { getClients, isAuthError } from '../accounts/linear-account-client'
@@ -99,7 +98,7 @@ export async function listTeamsForAgent(
             workspaceId: entry.workspace.id,
             workspaceName: entry.workspace.organizationName,
             type: isAuthError(error) ? 'auth' : 'unknown',
-            message: errorMessage(error)
+            message: error instanceof Error ? error.message : String(error)
           } satisfies LinearWorkspaceError
         }
       } finally {

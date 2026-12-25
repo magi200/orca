@@ -2,7 +2,8 @@ import type { HookDefinition } from '../../../agent-hooks/installation/configura
 import {
   readHookTrustEntries,
   type CodexEventLabel,
-  type CodexHookTrustState
+  type CodexHookTrustState,
+  type CodexTrustEntry
 } from '../toml/config-toml-trust'
 import {
   codexTrustSourcePathsEqual as codexHookSourcePathsEqual,
@@ -12,9 +13,8 @@ import {
   parseCodexTrustKey as parseTrustKey
 } from '../identity/codex-trust-identity'
 import {
-  createCodexUserHookEntry,
-  getCodexUserHookMirrorSignature,
-  type CodexUserHookEntry
+  createCodexHookTrustEntry,
+  getCodexUserHookMirrorSignature
 } from '../../hooks/definitions/codex-hook-identity'
 import { getSystemCodexConfigTomlPath } from '../../hooks/definitions/codex-hook-definition'
 
@@ -48,7 +48,7 @@ export function getTrustedSystemUserHookSignatures(
         if (isManagedCommand(hook.command)) {
           return
         }
-        const entry = createCodexUserHookEntry(
+        const entry = createCodexHookTrustEntry(
           systemConfigPath,
           eventName,
           groupIndex,
@@ -75,20 +75,18 @@ export function getTrustedSystemUserHookSignatures(
 }
 
 function resolveTrustedSystemHookState(
-  entry: CodexUserHookEntry,
+  entry: CodexTrustEntry,
   trustEntries: ReadonlyMap<string, CodexHookTrustState>,
   trustedHashesByEvent: ReadonlyMap<CodexEventLabel, Map<string, boolean>>
 ): TrustedSystemHookSignatureState | null {
+  const expectedHash = computeTrustedHash(entry)
   const state = trustEntries.get(computeTrustKey(entry))
-  if (entry.command !== undefined) {
-    const expectedHash = computeTrustedHash(entry)
-    if (state?.trustedHash === expectedHash) {
-      return { enabled: state.enabled !== false, trustedHash: expectedHash }
-    }
-    const reorderedEnabled = trustedHashesByEvent.get(entry.eventLabel)?.get(expectedHash)
-    if (reorderedEnabled !== undefined) {
-      return { enabled: reorderedEnabled, trustedHash: expectedHash }
-    }
+  if (state?.trustedHash === expectedHash) {
+    return { enabled: state.enabled !== false, trustedHash: expectedHash }
+  }
+  const reorderedEnabled = trustedHashesByEvent.get(entry.eventLabel)?.get(expectedHash)
+  if (reorderedEnabled !== undefined) {
+    return { enabled: reorderedEnabled, trustedHash: expectedHash }
   }
   if (state?.trustedHash) {
     // #7110: preserve Codex's verbatim hash to avoid reapproval loops from recomputation.

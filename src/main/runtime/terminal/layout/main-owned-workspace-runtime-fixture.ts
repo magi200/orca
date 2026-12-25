@@ -89,7 +89,6 @@ export async function setupMainOwnedWorkspace(
   const store = withDurableRuntimeStore(
     withRuntimePaneAdmission({
       getRepos: () => [REPO],
-      getProjectGroups: () => [],
       getRepo: (id: string) => (id === REPO.id ? REPO : undefined),
       getWorkspaceSession: () => current,
       getWorkspaceSessionHostIds: () => ['local'],
@@ -122,7 +121,7 @@ export async function setupMainOwnedWorkspace(
           })
           .then((change) => {
             if (change.value.ok && change.effects) {
-              run.onEffects?.(change.effects, change.value.result)
+              run.onEffects?.(change.effects)
             }
             return change.value
           }),

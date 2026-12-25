@@ -19,7 +19,7 @@ import { migrateLegacyOmpOverlayState } from './legacy-omp-overlay-migration'
 import type { PiAgentKind } from '../../../shared/agent-launch/catalog/pi-agent-kind'
 
 const PI_AGENT_SUBDIR = 'agent'
-export const ORCA_MANAGED_EXTENSION_MARKER = '@orcavip-managed-pi-extension'
+export const ORCA_MANAGED_EXTENSION_MARKER = '@orca-managed-pi-extension'
 const OMP_MANAGED_STATUS_EXTENSION_DIR = 'omp-managed-status-extension'
 
 type ReportError = (error: unknown) => void
@@ -140,7 +140,7 @@ export class PiTitlebarExtensionService {
     return this.writeManagedExtension(path, source, report) === 'written' ? path : undefined
   }
 
-  /** Refreshes OrcaVIP-owned extension files in a Pi agent dir; user-owned files with these names stay. */
+  /** Refreshes Orca-owned extension files in a Pi agent dir; user-owned files with these names stay. */
   installManagedExtensions(
     sourceAgentDir: string,
     kind: PiAgentKind,

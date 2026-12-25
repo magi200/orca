@@ -15,7 +15,6 @@ import { pluginManifestSchema } from '../../../shared/plugins/manifest/plugin-ma
 import { PluginContentVerifier } from '../artifacts/plugin-content-integrity'
 import type { ValidDiscoveredPlugin } from '../discovery/plugin-discovery'
 import { PluginLanguagePackRegistry } from './plugin-language-pack-registry'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const ENGLISH_PATH = resolve('src/renderer/src/i18n/locales/en.json')
 const LOADING_CELL = 'csv.loadingCell'
@@ -30,6 +29,10 @@ let rootDir: string
 
 class AcceptingVerifier extends PluginContentVerifier {
   override async verify(): Promise<void> {}
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** The slice of Rolldown's plugin context the locale subset hooks read here. */
@@ -69,7 +72,7 @@ function tree(entries: [string, string][]): Record<string, unknown> {
     let node = root
     for (const key of keys.slice(0, -1)) {
       const child = node[key]
-      if (isPlainRecord(child)) {
+      if (isRecord(child)) {
         node = child
       } else {
         const created: Record<string, unknown> = {}

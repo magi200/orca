@@ -19,11 +19,7 @@ import {
   type CliChatResumeClose
 } from '../../../../../shared/agent-session/view/cli-chat-resume-close-verdict'
 import { reportCliChatResumeOwner } from './cli-chat-resume-feedback'
-import {
-  isWorkerTaskOpenRefusal,
-  siblingPaneHasUnsettledWorkerDispatch,
-  workerTaskOpenToastMessage
-} from './cli-chat-resume-worker-guard'
+import { isWorkerTaskOpenRefusal, workerTaskOpenToastMessage } from './cli-chat-resume-worker-guard'
 import { agentSessionWriteFailureText } from '../../native-chat/messages/notices/agent-session-write-notice-text'
 import { agentSessionRefusalFailure } from '../../../../../shared/agent-session/failures/agent-session-write-failure'
 import { cliChatResumeClosingPaneKeys } from './cli-chat-resume-close-terminal'
@@ -198,13 +194,5 @@ export async function admitCliChatResumeClose(
     notifyHostPermissionRefused(agent, permission.kind)
     return null
   }
-  if (!isCurrent()) {
-    return null
-  }
-  // Hosts that predate their own worker check admit the close.
-  if (siblingPaneHasUnsettledWorkerDispatch(useAppStore.getState(), source)) {
-    toast.error(workerTaskOpenToastMessage())
-    return null
-  }
-  return close
+  return isCurrent() ? close : null
 }

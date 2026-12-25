@@ -2,7 +2,6 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
 import type { DaemonLaunchNote } from '../../../daemon/protocol/daemon-launch-note-protocol'
 import type { LaunchedAgentForeground } from '../wait/launched-agent-foreground'
-import type { RuntimePtyController } from './runtime-pty-controller-contract'
 import type {
   RuntimeLeafRecord,
   RuntimePtyWorktreeRecord
@@ -19,61 +18,59 @@ import {
   retireLaunch,
   type LaunchEvidence
 } from '../launch/launch-evidence'
-
-export type DaemonLaunchNotesHost = {
-  getPtyController(): Pick<RuntimePtyController, 'setLaunchNote'> | null
-  getPty(ptyId: string): RuntimePtyWorktreeRecord | undefined
-  getLeavesForPty(ptyId: string): readonly RuntimeLeafRecord[]
-  watchLaunchComposer(ptyId: string, agent: TuiAgent | null): void
-  readLaunchedAgentForeground(ptyId: string, agent: TuiAgent): Promise<LaunchedAgentForeground>
-  /** Ends an agent whose launch main no longer holds, on the pane it was seen in. */
-  retireLaunchlessAgent(paneKey: string): void
-}
+import { OrcaRuntimeWithInvalidateAllHandlesForPty } from './pty-handle-invalidation'
 
 /** Main's admitted launch, kept in the daemon so a reattach after a main restart can re-arm it. */
-export class DaemonLaunchNotes {
-  constructor(private readonly host: DaemonLaunchNotesHost) {}
+export abstract class OrcaRuntimeWithDaemonLaunchNote extends OrcaRuntimeWithInvalidateAllHandlesForPty {
+  abstract readLaunchedAgentForeground(
+    ptyId: string,
+    agent: TuiAgent
+  ): Promise<LaunchedAgentForeground>
+
+  protected abstract watchLaunchComposer(ptyId: string, agent: TuiAgent | null): void
 
   /** Watch a launched agent's composer and keep its launch in the daemon. */
-  watch(pty: RuntimePtyWorktreeRecord, agent: TuiAgent | null): void {
-    this.host.watchLaunchComposer(pty.ptyId, agent)
-    this.arm(pty)
+  protected watchLaunchedAgent(pty: RuntimePtyWorktreeRecord, agent: TuiAgent | null): void {
+    this.watchLaunchComposer(pty.ptyId, agent)
+    this.armDaemonLaunchNote(pty)
   }
 
   /** Keep main's held launch in the daemon, which outlives main. */
-  arm(pty: RuntimePtyWorktreeRecord): void {
+  protected armDaemonLaunchNote(pty: RuntimePtyWorktreeRecord): void {
     const evidence = pty.launchEvidence
     if (evidence?.kind === 'held') {
-      this.host.getPtyController()?.setLaunchNote?.(pty.ptyId, {
+      this.ptyController?.setLaunchNote?.(pty.ptyId, {
         arm: { launchToken: evidence.token, launchConfig: evidence.config }
       })
     }
   }
 
+  protected abstract getLeavesForPty(ptyId: string): readonly RuntimeLeafRecord[]
+
   /** A command finished with no launch held; an earlier mark (a nested shell's) or an agent typed
    *  at the prompt may have left an agent's exit unproven. Runs per mark, so indexed reads only. */
-  noticeLaunchlessMark(ptyId: string, confirmedExit: boolean | undefined): void {
-    const pty = this.host.getPty(ptyId)
+  protected noticeLaunchlessCommandMark(ptyId: string, confirmedExit: boolean | undefined): void {
+    const pty = this.ptysById.get(ptyId)
     if (!pty || !confirmedExit) {
       return
     }
     const recorded = pty.paneKey
     const paneKeys = new Set(recorded && parsePaneKey(recorded) ? [recorded] : [])
-    for (const leaf of this.host.getLeavesForPty(ptyId)) {
+    for (const leaf of this.getLeavesForPty(ptyId)) {
       if (isValidTerminalTabId(leaf.tabId) && isTerminalLeafId(leaf.leafId)) {
         paneKeys.add(makePaneKey(leaf.tabId, leaf.leafId))
       }
     }
     for (const paneKey of paneKeys) {
-      this.host.retireLaunchlessAgent(paneKey)
+      this.retireAgentHookCompatibilityAuthorityFn?.(paneKey, { launchRetired: true })
     }
   }
 
   /** A finished command or confirmed exit; the daemon outlives main, so a reattach must not re-arm it. */
-  retireHeld(ptyId: string): RuntimePtyWorktreeRecord | undefined {
-    const pty = this.host.getPty(ptyId)
+  protected retireHeldLaunch(ptyId: string): RuntimePtyWorktreeRecord | undefined {
+    const pty = this.ptysById.get(ptyId)
     if (pty?.launchEvidence?.kind === 'held') {
-      this.host.getPtyController()?.setLaunchNote?.(ptyId, { retire: pty.launchEvidence.token })
+      this.ptyController?.setLaunchNote?.(ptyId, { retire: pty.launchEvidence.token })
     }
     if (pty) {
       retireLaunch(pty)
@@ -83,7 +80,7 @@ export class DaemonLaunchNotes {
 
   /** An unretired note is held only while its agent still holds the foreground. Main can't tell when
    *  the host keeps no notes (an older daemon) or the foreground is unreadable (Windows). */
-  recordReattached(
+  protected recordReattachedLaunch(
     pty: RuntimePtyWorktreeRecord,
     incarnationId: PtyIncarnationId | undefined,
     note: DaemonLaunchNote | null | undefined,
@@ -91,30 +88,30 @@ export class DaemonLaunchNotes {
   ): void {
     const pending = recordReattachedLaunch(pty, incarnationId, note)
     if (pending && note && incarnationId && agent) {
-      void this.checkReattached(pty, pending, incarnationId, note, agent)
+      void this.checkReattachedLaunch(pty, pending, incarnationId, note, agent)
     }
   }
 
-  private async checkReattached(
+  private async checkReattachedLaunch(
     pty: RuntimePtyWorktreeRecord,
     pending: LaunchEvidence,
     incarnationId: PtyIncarnationId,
     note: DaemonLaunchNote,
     agent: TuiAgent
   ): Promise<void> {
-    const foreground = await this.host
-      .readLaunchedAgentForeground(pty.ptyId, agent)
-      .catch(() => 'unknown' as const)
+    const foreground = await this.readLaunchedAgentForeground(pty.ptyId, agent).catch(
+      () => 'unknown' as const
+    )
     // Newer evidence (a later attach, a finished command, a fresh launch) outranks this read.
     if (
       pty.launchEvidence !== pending ||
-      this.host.getPty(pty.ptyId) !== pty ||
+      this.ptysById.get(pty.ptyId) !== pty ||
       pty.incarnationId !== incarnationId
     ) {
       return
     }
     if (foreground === 'shell') {
-      this.host.getPtyController()?.setLaunchNote?.(pty.ptyId, { retire: note.launchToken })
+      this.ptyController?.setLaunchNote?.(pty.ptyId, { retire: note.launchToken })
       retireLaunch(pty)
     } else if (foreground === 'agent' && pty.launchAgent === agent) {
       holdLaunch(pty, incarnationId, { agent, token: note.launchToken, config: note.launchConfig })

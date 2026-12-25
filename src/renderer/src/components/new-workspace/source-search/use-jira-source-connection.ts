@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getTaskSourceCacheScope,
@@ -22,7 +22,6 @@ export type JiraSourceConnection = {
 type JiraSourceConnectionState = {
   loadKey: string | null
   status: JiraConnectionStatus | null
-  failed: boolean
 }
 
 const UNLOADED_CONNECTION: JiraSourceConnection = { status: null, loaded: false }
@@ -51,7 +50,7 @@ export function getJiraSourceConnectionRevisionKey(
 export function useJiraSourceConnection(args: {
   enabled: boolean
   sourceContext: TaskSourceContext | null
-}) {
+}): JiraSourceConnection {
   const readJiraStatus = appStoreActions.readJiraStatus
   const contextKey = useMemo(
     () => (args.sourceContext ? getTaskSourceCacheScope(args.sourceContext) : null),
@@ -69,11 +68,7 @@ export function useJiraSourceConnection(args: {
     revisionKey ? (jiraConnectionRevisions[revisionKey] ?? 0) : 0
   )
   // Revisions count per runtime session, so the session key keeps equal counts from aliasing across a reconnect.
-  const [retryRevision, setRetryRevision] = useState(0)
-  const retry = useCallback(() => setRetryRevision((revision) => revision + 1), [])
-  const loadKey = contextKey
-    ? `${contextKey}::${revisionKey}::${connectionRevision}::${retryRevision}`
-    : null
+  const loadKey = contextKey ? `${contextKey}::${revisionKey}::${connectionRevision}` : null
   const sourceContextRef = useRef(args.sourceContext)
   // Commit the context before passive reads; discarded/replayed renders must not leak ref values.
   useLayoutEffect(() => {
@@ -82,8 +77,7 @@ export function useJiraSourceConnection(args: {
   const requestedLoadKeyRef = useRef<string | null>(null)
   const [state, setState] = useState<JiraSourceConnectionState>({
     loadKey: null,
-    status: null,
-    failed: false
+    status: null
   })
 
   useEffect(() => {
@@ -96,13 +90,12 @@ export function useJiraSourceConnection(args: {
     void readJiraStatus(sourceContext)
       .then((status) => {
         if (requestedLoadKeyRef.current === loadKey) {
-          setState({ loadKey, status, failed: false })
+          setState({ loadKey, status })
         }
       })
       .catch(() => {
         if (requestedLoadKeyRef.current === loadKey) {
-          requestedLoadKeyRef.current = null
-          setState({ loadKey, status: null, failed: true })
+          setState({ loadKey, status: null })
         }
       })
   }, [args.enabled, loadKey, readJiraStatus])
@@ -111,8 +104,8 @@ export function useJiraSourceConnection(args: {
   return useMemo(
     () =>
       loadKey !== null && state.loadKey === loadKey
-        ? { status: state.status, loaded: true, failed: state.failed, retry }
-        : { ...UNLOADED_CONNECTION, failed: false, retry },
-    [loadKey, state, retry]
+        ? { status: state.status, loaded: true }
+        : UNLOADED_CONNECTION,
+    [loadKey, state]
   )
 }

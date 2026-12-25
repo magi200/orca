@@ -12,7 +12,8 @@ import type { WorktreeVisibilityDefaults } from '../../../../../shared/repositor
 import { normalizeWorktreeVisibilityDefaults } from '../../../../../shared/worktree/visibility/external-worktree-visibility'
 import { WORKTREE_VISIBILITY_SOURCE_DEFAULTS_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { AppState, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
+import type { SettingsStateSetter } from './settings-owner-hydration-publication'
 
 export type WorktreeVisibilityDefaultsByHost = Partial<
   Record<ExecutionHostId, WorktreeVisibilityDefaults | null>
@@ -53,7 +54,7 @@ export async function readRuntimeWorktreeVisibilitySnapshot(
   return { defaults, sourceDefaultsSupported }
 }
 
-export function loadWorktreeVisibilityDefaults(set: AppStoreSet, get: () => AppState) {
+export function loadWorktreeVisibilityDefaults(set: SettingsStateSetter, get: () => AppState) {
   return async (owner: RuntimeClientTarget): Promise<WorktreeVisibilitySnapshot> => {
     const ownerHostId = getRuntimeTargetHostId(owner)
     const atStart = get().worktreeVisibilityDefaultsByHost[ownerHostId]

@@ -10,7 +10,7 @@ import { toast } from 'sonner'
 import { connectRuntimeEnvironmentAndRecordStatus } from '@/components/status-bar/host-connections/runtime-environment-explicit-connect'
 import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import type { BotHostOutage } from '../connectors/use-bot-host-outage'
+import type { BotHostOutage } from '../use-bot-host-outage'
 import type { BotSlackSetupStep } from './slack-setup-step'
 import {
   slackSetupProblemDetails,
@@ -117,16 +117,16 @@ function problemWords(
         }),
         next: t(
           'bots.slack.problem.reconnectingNext',
-          'OrcaVIP will check Slack again once {{host}} is back.',
+          'Orca will check Slack again once {{host}} is back.',
           { host: hostName }
         )
       }
     case 'offline':
       return {
-        headline: t('bots.slack.problem.offline', 'OrcaVIP can’t reach {{host}}.', { host: hostName }),
+        headline: t('bots.slack.problem.offline', 'Orca can’t reach {{host}}.', { host: hostName }),
         next: t(
           'bots.slack.problem.offlineNext',
-          'Check that OrcaVIP is running on {{host}}, then reconnect. OrcaVIP will check Slack again once {{host}} is back.',
+          'Check that Orca is running on {{host}}, then reconnect. Orca will check Slack again once {{host}} is back.',
           { host: hostName }
         )
       }
@@ -199,7 +199,7 @@ export function SlackSetupProblemStep({
                 (reachable) => {
                   if (!reachable) {
                     toast.error(
-                      t('bots.slack.problem.reconnectFailed', 'OrcaVIP still can’t reach {{host}}.', {
+                      t('bots.slack.problem.reconnectFailed', 'Orca still can’t reach {{host}}.', {
                         host
                       })
                     )

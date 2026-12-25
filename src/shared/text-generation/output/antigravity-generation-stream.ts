@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { textGenerationFailure } from '../text-generation-failure-copy'
 import type { GenerationOutputParse } from './opencode-generation-output'
-import { isPlainRecord } from '../../validation/plain-record'
 
 export function buildAntigravityGenerationInput(prompt: string): string {
   return `${JSON.stringify({
@@ -21,6 +20,10 @@ const resultSchema = lazyZodSchema(() =>
   })
 )
 const resultEventSchema = lazyZodSchema(() => eventSchema.extend({ result: resultSchema }))
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 const MAX_ERROR_EXTRACT_DEPTH = 16
 const MAX_ERROR_EXTRACT_VISITS = 64
@@ -42,7 +45,7 @@ function extractErrorText(root: unknown): string | undefined {
     if (
       depth >= MAX_ERROR_EXTRACT_DEPTH ||
       visited.size >= MAX_ERROR_EXTRACT_VISITS ||
-      !isPlainRecord(value) ||
+      !isRecord(value) ||
       visited.has(value)
     ) {
       continue
@@ -209,7 +212,7 @@ function parseJsonObjects(lines: readonly string[]): unknown[] {
     if (singleLineCandidates[index] === 1) {
       try {
         const value: unknown = JSON.parse(lines[index].trim())
-        if (isPlainRecord(value)) {
+        if (isRecord(value)) {
           objects.push(value)
           continue
         }
@@ -228,7 +231,7 @@ function parseJsonObjects(lines: readonly string[]): unknown[] {
     }
     try {
       const value: unknown = JSON.parse(lines.slice(index, end + 1).join('\n'))
-      if (isPlainRecord(value)) {
+      if (isRecord(value)) {
         objects.push(value)
         index = end
         continue
@@ -255,7 +258,7 @@ export function parseAntigravityGenerationOutput(stdout: string): GenerationOutp
       continue
     }
     sawEvent = true
-    if (event.data.event === 'error' && isPlainRecord(value)) {
+    if (event.data.event === 'error' && isRecord(value)) {
       streamError =
         extractErrorText(value.error) ??
         extractErrorText(value.message) ??

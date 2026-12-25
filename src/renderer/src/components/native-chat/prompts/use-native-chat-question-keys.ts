@@ -1,9 +1,5 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
-import {
-  continuesInterruptedMessage,
-  endInterruptedMessage
-} from './native-chat-prompt-card-draft-handoff'
 import { isInNativeChatPaneOf } from './use-native-chat-prompt-card-focus'
 
 /** Keep question shortcuts scoped to its pane, including when a replaced row drops focus. */
@@ -17,8 +13,6 @@ export function useNativeChatQuestionKeys(
   const onKeyDown = useEffectEvent((event: KeyboardEvent): void => {
     const target = event.target instanceof Element ? event.target : null
     const card = cardRef.current
-    // Ahead of the returns below, so that letters count as typing too.
-    const forMessage = card !== null && continuesInterruptedMessage(card, event)
     const isNumberKey = /^[1-9]$/.test(event.key)
     const isArrow = event.key === 'ArrowDown' || event.key === 'ArrowUp'
     const field = card?.querySelector<HTMLTextAreaElement>('[data-native-chat-answer-field]')
@@ -50,7 +44,7 @@ export function useNativeChatQuestionKeys(
     }
     if (isNumberKey) {
       const optionIndex = Number(event.key) - 1
-      if (optionIndex >= optionCount || forMessage) {
+      if (optionIndex >= optionCount) {
         return
       }
       event.preventDefault()
@@ -84,25 +78,18 @@ export function useNativeChatQuestionKeys(
       // The card itself holds focus as it opens, so ←/→ step from there too.
       (focusedIndex !== -1 ||
         target === card ||
-        target?.closest('[data-native-chat-question-step]')) &&
-      onStep(event.key === 'ArrowRight' ? 1 : -1)
+        target?.closest('[data-native-chat-question-step]'))
     ) {
-      event.preventDefault()
-      endInterruptedMessage(card)
+      if (onStep(event.key === 'ArrowRight' ? 1 : -1)) {
+        event.preventDefault()
+      }
     }
   })
   useEffect(() => {
     if (!enabled) {
       return
     }
-    const card = cardRef.current
-    // A click on the question's text leaves focus on the card, so the next key cannot tell.
-    const onPointerDown = (): void => endInterruptedMessage(card)
-    card?.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
-    return () => {
-      card?.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [cardRef, enabled])
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [enabled])
 }

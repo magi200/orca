@@ -275,7 +275,7 @@ async function gitExecFileAsyncUnlocked(
 export function gitExecFileAsync(args: string[], callerOptions: GitExecOptions) {
   const options = routeLocalGitOptions(callerOptions)
   try {
-    // Before the fetch-head lock reads the git dir over 9P, which could boot the distro.
+    // Before the fetch-head lock reads the git dir over 9P, which could boot the distro (E9).
     assertWslBridgePathOnline(options.cwd)
   } catch (error) {
     return Promise.reject(error)

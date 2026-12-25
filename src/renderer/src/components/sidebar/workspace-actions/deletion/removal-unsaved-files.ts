@@ -5,7 +5,6 @@ import type { Translate } from '@/i18n/use-translate'
 import type { AppState } from '@/store/types'
 import type { WorktreePurgeTarget } from '@/store/slices/worktrees/teardown/worktree-purge-target'
 import { collectRemovalUnsavedFiles } from '@/components/editor/save/flush/removal-unsaved-editor-files'
-import { listOtherWindowUnsavedFiles, type RemovalUnsavedFile } from './other-window-unsaved-files'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { getKnownRepoWorktreeIds } from '@/store/repos/repo-worktree-ids'
 
@@ -64,10 +63,9 @@ export function projectRemovalTargets(
 export function blockRemovalForUnsavedFiles(
   getState: () => AppState,
   targets: readonly WorktreePurgeTarget[],
-  name: string,
-  inOtherWindows: readonly RemovalUnsavedFile[] = []
+  name: string
 ): boolean {
-  const count = collectRemovalUnsavedFiles(getState, targets).length + inOtherWindows.length
+  const count = collectRemovalUnsavedFiles(getState, targets).length
   if (count === 0) {
     return false
   }
@@ -79,25 +77,4 @@ export function blockRemovalForUnsavedFiles(
     )
   )
   return true
-}
-
-/** `blockRemovalForUnsavedFiles` across all windows; a failed lookup refuses too, so no text is lost unseen. */
-export async function blockRemovalForUnsavedFilesInAnyWindow(
-  getState: () => AppState,
-  targets: readonly WorktreePurgeTarget[],
-  name: string
-): Promise<boolean> {
-  try {
-    const inOtherWindows = await listOtherWindowUnsavedFiles(targets)
-    return blockRemovalForUnsavedFiles(getState, targets, name, inOtherWindows)
-  } catch (error) {
-    console.error('[editor] listing unsaved files elsewhere failed', error)
-    toast.error(translate('sidebar.workspaceDelete.startFailed', "Couldn't start the delete"), {
-      description: translate(
-        'sidebar.workspaceDelete.startFailedDetail',
-        'Nothing was deleted. Try again.'
-      )
-    })
-    return true
-  }
 }

@@ -13,7 +13,7 @@ import {
 import { requiredString } from './rpc-param-primitives'
 
 // The chat card and the Webhooks row read hooks through these, from the bot's execution host. Only
-// OrcaVIP's UI calls webhooks.reveal: no CLI command or agent tool prints a key.
+// Orca's UI calls webhooks.reveal: no CLI command or agent tool prints a key.
 
 /** Why a webhooks.* call refused. */
 export const WEBHOOK_ERROR_CODES = [
@@ -85,7 +85,7 @@ export const WebhookRotate = lazyZodSchema(() =>
     stopNow: z.boolean()
   })
 )
-/** webhooks.secret → { secret? }: a pasted provider secret, or one OrcaVIP generates and shows once here. */
+/** webhooks.secret → { secret? }: a pasted provider secret, or one Orca generates and shows once here. */
 export const WebhookSecret = lazyZodSchema(() =>
   z.object({
     hookId: HookId,
@@ -161,6 +161,7 @@ export type WebhookCardParams = z.infer<typeof WebhookCard>
 export type WebhooksListParams = z.infer<typeof WebhooksList>
 export type WebhookCallsParams = z.infer<typeof WebhookCalls>
 export type WebhookRevealParams = z.infer<typeof WebhookReveal>
+export type WebhookCheckParams = z.infer<typeof WebhookCheck>
 export type WebhookSecretParams = z.infer<typeof WebhookSecret>
 export type WebhookSampleParams = z.infer<typeof WebhookSample>
 export type WebhookPauseParams = z.infer<typeof WebhookPause>

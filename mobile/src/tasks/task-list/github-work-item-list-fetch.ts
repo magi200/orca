@@ -29,7 +29,6 @@ import {
   githubWorkItemSearchRead
 } from '../providers/mobile-task-source-search-operations'
 import {
-  gitHubListCacheParams,
   isGitHubBatchUnsupported,
   markGitHubBatchUnsupported,
   repoBatchHostKey,
@@ -155,8 +154,7 @@ async function fetchSingleRepoQuery(
       limit: perRepoLimit,
       query,
       page: apiPage,
-      ...gitHubListCacheParams(requestClient),
-      // Only a Tasks Refresh or Retry may start the host's stopped WSL distro.
+      // Only a Tasks Refresh or Retry may start the host's stopped WSL distro (E9).
       ...(shouldWakeWslForRepo(wakeWslDistro, repo.path) ? { wakeWslDistro: true } : {})
     })
     const decoded = githubWorkItemSearchRead.interpret(reply)
@@ -251,8 +249,7 @@ export async function fetchGitHubItemsBatchRequest(
           limit: perRepoLimit,
           queries: [...queries],
           page: apiPage,
-          ...gitHubListCacheParams(requestClient),
-          // Only a Tasks Refresh or Retry may start the host's stopped WSL distro.
+          // Only a Tasks Refresh or Retry may start the host's stopped WSL distro (E9).
           ...(shouldWakeWslForRepo(options?.wakeWslDistro, repo.path)
             ? { wakeWslDistro: true }
             : {})

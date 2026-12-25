@@ -1,4 +1,5 @@
 import { openProfileStateDatabaseReadOnly } from './profile-state-database'
+import '../documents/profile-state-documents'
 import { readProfileStateRevision } from './profile-state-revision'
 import { ProfileStateRevisionConflictError } from '../documents/profile-state-document-validation'
 

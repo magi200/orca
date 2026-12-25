@@ -99,7 +99,7 @@ export class CodexHookService {
       if (action === 'none') {
         return
       }
-      // The probe settled after the install; the distro may have stopped since.
+      // The probe settled after the install; the distro may have stopped since (E9).
       const distro = resolvedPlan?.wslDistro ?? wslPlan?.wslDistro
       if (!distro || (await isWslHookDistroBlocked(distro))) {
         return

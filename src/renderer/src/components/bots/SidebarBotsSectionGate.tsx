@@ -45,10 +45,7 @@ const Full = lazyWithPreload(
 
 // Already lazy inside; this keeps its wrapper out of the empty section's chunk too.
 const CreationDialog = lazyWithPreload(
-  () =>
-    import('./create/lazy-bot-dialogs').then((module) => ({
-      default: module.LazyBotCreationDialog
-    })),
+  () => import('./lazy-bot-dialogs').then((module) => ({ default: module.LazyBotCreationDialog })),
   { reloadKey: 'lazy-bot-dialogs' }
 )
 

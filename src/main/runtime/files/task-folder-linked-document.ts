@@ -46,7 +46,7 @@ async function allowedLooseLinks(
     const segments = filePath.split(sep)
     if (
       segments.some((name) =>
-        ['.orcavip', '.git', '.orca-task-folder.json'].includes(name.toLowerCase())
+        ['.orca', '.git', '.orca-task-folder.json'].includes(name.toLowerCase())
       )
     ) {
       return false
