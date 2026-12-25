@@ -175,7 +175,6 @@ export const createMobileCommandMenuHostFixture: MobileCommandMenuHostFixtureMod
     }
     const host = new StructuredAgentSessionHost({
       agents,
-      checkpointFolder: (_location, folder) => folder,
       store,
       adapter: new StructuredAgentSessionAdapterRouter(agents, async () => {}),
       journalDatabase: await openTestAgentSessionDatabase(root),

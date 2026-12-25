@@ -113,7 +113,6 @@ const REPORT_INPUTS: {
   runtimeEnvironmentCatalogHydrated: (state) => state.runtimeEnvironmentCatalogHydrated,
   runtimeEnvironments: (state) => state.runtimeEnvironments,
   settings: (state) => state.settings,
-  wslMovedProjects: (state) => state.wslMovedProjects,
   worktreesByRepo: selectWorktreesByRepo
 }
 const readReportInputs = Object.values(REPORT_INPUTS)

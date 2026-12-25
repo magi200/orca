@@ -155,7 +155,7 @@ export function TerminalThemeCatalogSection({
   const pickerDescription = isLightTarget
     ? t(
         'auto.components.settings.TerminalThemeSections.d56af60e6f',
-        'Choose the theme used when OrcaVIP is in light mode.'
+        'Choose the theme used when Orca is in light mode.'
       )
     : t(
         'auto.components.settings.TerminalThemeSections.7add204bd5',
@@ -191,10 +191,10 @@ export function TerminalThemeCatalogSection({
         title={t('auto.components.settings.TerminalThemeSections.2318e07c68', 'Theme mode')}
         keywords={searchKeywords(
           [
-            ['auto.components.settings.terminal.search.f66a7cf715', 'terminal'],
-            ['auto.components.settings.terminal.search.0ce176909a', 'theme'],
-            ['auto.components.settings.terminal.search.f785374072', 'dark'],
-            ['auto.components.settings.terminal.search.411229c636', 'light']
+            { key: 'auto.components.settings.terminal.search.f66a7cf715', fallback: 'terminal' },
+            { key: 'auto.components.settings.terminal.search.0ce176909a', fallback: 'theme' },
+            { key: 'auto.components.settings.terminal.search.f785374072', fallback: 'dark' },
+            { key: 'auto.components.settings.terminal.search.411229c636', fallback: 'light' }
           ],
           t
         )}
@@ -234,14 +234,17 @@ export function TerminalThemeCatalogSection({
           )}
           keywords={searchKeywords(
             [
-              ['auto.components.settings.terminal.search.f66a7cf715', 'terminal'],
-              ['auto.components.settings.terminal.search.da864e6cec', 'light mode'],
-              ['auto.components.settings.terminal.search.0ce176909a', 'theme'],
-              [
-                'auto.components.settings.terminal.search.match_dark_mode_title',
-                'Match dark mode',
-                { aliases: ['match dark'] }
-              ]
+              { key: 'auto.components.settings.terminal.search.f66a7cf715', fallback: 'terminal' },
+              {
+                key: 'auto.components.settings.terminal.search.da864e6cec',
+                fallback: 'light mode'
+              },
+              { key: 'auto.components.settings.terminal.search.0ce176909a', fallback: 'theme' },
+              {
+                key: 'auto.components.settings.terminal.search.match_dark_mode_title',
+                fallback: 'Match dark mode',
+                aliases: ['match dark']
+              }
             ],
             t
           )}
@@ -288,11 +291,14 @@ export function TerminalThemeCatalogSection({
             description={pickerDescription}
             keywords={searchKeywords(
               [
-                ['auto.components.settings.terminal.search.f66a7cf715', 'terminal'],
-                ['auto.components.settings.terminal.search.0ce176909a', 'theme'],
-                ['auto.components.settings.terminal.search.f785374072', 'dark'],
-                ['auto.components.settings.terminal.search.411229c636', 'light'],
-                ['auto.components.settings.terminal.search.7718d70356', 'preview']
+                {
+                  key: 'auto.components.settings.terminal.search.f66a7cf715',
+                  fallback: 'terminal'
+                },
+                { key: 'auto.components.settings.terminal.search.0ce176909a', fallback: 'theme' },
+                { key: 'auto.components.settings.terminal.search.f785374072', fallback: 'dark' },
+                { key: 'auto.components.settings.terminal.search.411229c636', fallback: 'light' },
+                { key: 'auto.components.settings.terminal.search.7718d70356', fallback: 'preview' }
               ],
               t
             )}
@@ -329,11 +335,14 @@ export function TerminalThemeCatalogSection({
             description={dividerDescription}
             keywords={searchKeywords(
               [
-                ['auto.components.settings.terminal.search.f66a7cf715', 'terminal'],
-                ['auto.components.settings.terminal.search.781f49d942', 'divider'],
-                ['auto.components.settings.terminal.search.f785374072', 'dark'],
-                ['auto.components.settings.terminal.search.411229c636', 'light'],
-                ['auto.components.settings.terminal.search.674b7c8436', 'color']
+                {
+                  key: 'auto.components.settings.terminal.search.f66a7cf715',
+                  fallback: 'terminal'
+                },
+                { key: 'auto.components.settings.terminal.search.781f49d942', fallback: 'divider' },
+                { key: 'auto.components.settings.terminal.search.f785374072', fallback: 'dark' },
+                { key: 'auto.components.settings.terminal.search.411229c636', fallback: 'light' },
+                { key: 'auto.components.settings.terminal.search.674b7c8436', fallback: 'color' }
               ],
               t
             )}

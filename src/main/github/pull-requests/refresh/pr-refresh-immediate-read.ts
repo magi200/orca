@@ -58,7 +58,7 @@ export async function runImmediatePRRefresh(
     events.broadcast({ aliases: [alias], reason, status: 'skipped', skippedReason })
     return outcome
   }
-  // Renderer fallbacks reach here with automatic reasons; only a manual refresh may start a stopped distro.
+  // E9: renderer fallbacks reach here with automatic reasons; only a manual refresh may start a stopped distro.
   if (
     isBackground(reason) &&
     wslDistroForPath(candidate.repoPath, candidate.localGitOptions?.wslDistro) &&

@@ -9,7 +9,7 @@ import { runtimeBotConversations } from '../bot-conversations'
 import { ConnectorAsker } from '../../../shared/connector-asker-contract'
 import { closeStructuredAgentSessionChild } from '../../runtime/agent-session/lifecycle/structured-agent-session-close'
 import { publishChatTabInBackground } from '../../runtime/session-tabs/chat/background-chat-tab-publication'
-import { readBotConversationActsFor } from '../access/bot-conversation-acts-for'
+import { readBotConversationActsFor } from '../bot-conversation-acts-for'
 import { teammateTabListKey } from './teammate-rules'
 import { savedIds } from '../../runtime/agent-session/lifecycle/structured-agent-session-tab-authority.test-support'
 import { ownerUntouchedBy } from './owner-untouched-by.test-support'
@@ -97,7 +97,7 @@ it('closes a teammate’s worker in their own list and reopens it there, never t
   expect(r.host.isSessionTabVisible(worker.sessionId)).toBe(false)
 })
 
-// Old data: chats from before OrcaVIP stamped whom a Home chat acts for. Every build that let a
+// Old data: chats from before Orca stamped whom a Home chat acts for. Every build that let a
 // teammate create one stamped theirs, so an unrecorded Home chat is the owner's.
 it('lands the workers of the owner’s unrecorded Home chats in his tabs', async () => {
   const r = await rig()
@@ -155,7 +155,7 @@ it('keeps the owner’s workers in the owner’s tabs: from his Home Chat, elsew
   const fromTerminal = (
     await startWorker(r, { kind: 'terminal', handle: ownerTerminal.terminal }, r.home)
   ).sessionId
-  // The owner's Home Chat from before OrcaVIP recorded whom a chat acts for.
+  // The owner's Home Chat from before Orca recorded whom a chat acts for.
   r.profile.saveBot({ ...bot(r), chatSessionId: O })
   const fromHomeChat = (await startWorker(r, sessionCreator(O), r.home)).sessionId
 
@@ -239,7 +239,7 @@ it('stamps a Slack thread’s chat as it is opened, so a linked teammate’s thr
       { kind: 'bot', botId: TEAMMATE.botId },
       {
         key: { source: 'slack', externalId: `T1:C1:${userId}` },
-        // As the cloud delivers it: the Slack login's linked OrcaVIP account rides on the asker.
+        // As the cloud delivers it: the Slack login's linked Orca account rides on the asker.
         asker: ConnectorAsker.parse({
           userId,
           role,
@@ -293,7 +293,7 @@ it('stamps a Slack thread’s chat as it is opened, so a linked teammate’s thr
   expect(readBotConversationActsFor(r.runtime, app)?.actsFor).toEqual([
     expect.not.objectContaining({ viaAccount: expect.anything() })
   ])
-  // A delivery the cloud stamped no asker on is someone OrcaVIP can't name; a memory source's, the owner's.
+  // A delivery the cloud stamped no asker on is someone Orca can't name; a memory source's, the owner's.
   const unnamed = (
     await bots.open(
       { kind: 'bot', botId: TEAMMATE.botId },

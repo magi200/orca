@@ -2,7 +2,6 @@ import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import SyncDatabase from '../../../sqlite/sync-database'
 import { parseWslUncPath, toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { readAgentStateFileSync } from '../../configuration/agent-state-file-reader'
 import { readCodexConfiguredSqliteHome } from '../../configuration/toml/config-toml-shared-sqlite-home'
 
@@ -106,7 +105,7 @@ export function readCodexStateDbBackfillStatus(
     return {
       kind: 'unreadable',
       stateDbPath,
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   } finally {
     try {
@@ -226,7 +225,7 @@ export function readCodexStateDbIndexedThreads(
   } catch (error) {
     return {
       kind: 'unreadable',
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   } finally {
     try {

@@ -130,20 +130,20 @@ export function isNativeChatPickedSkillDraft(
       spaces++
       cursor++
     }
-    if (
-      cursor < draft.length &&
-      draft.charCodeAt(cursor) !== 62 &&
-      matchExactTokenAt(draft, cursor, skillOrigin) &&
-      (!hasSkillAt || hasSkillAt(cursor, skillOrigin))
-    ) {
-      return true
+    if (cursor < draft.length && draft.charCodeAt(cursor) !== 62) {
+      if (
+        matchExactTokenAt(draft, cursor, skillOrigin) &&
+        (!hasSkillAt || hasSkillAt(cursor, skillOrigin))
+      ) {
+        return true
+      }
     }
     line = afterLineBreak(draft, nextLineEnd(draft, cursor))
   }
   return false
 }
 
-/** OrcaVIP's rows replace the agent's own `side` and `btw`; while unavailable they say why. */
+/** Orca's rows replace the agent's own `side` and `btw`; while unavailable they say why. */
 export function withNativeChatSideChatCommands(
   commands: readonly SlashCommandSuggestion[],
   copy: { side: string; btw: string; argumentHint: string; unavailableReason: string | null }
@@ -154,6 +154,6 @@ export function withNativeChatSideChatCommands(
     argumentHint: copy.argumentHint,
     orcaOwned: true
   }))
-  // Ahead of the agent's own, as OrcaVIP's built-ins are, so a long catalog never pushes them out.
+  // Ahead of the agent's own, as Orca's built-ins are, so a long catalog never pushes them out.
   return [...rows, ...commands.filter(({ name }) => !isNativeChatSideChatCommand(name))]
 }

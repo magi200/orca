@@ -7,30 +7,9 @@ import {
 import { CLIENT_PLATFORM } from '@/lib/workspace/creation/new-workspace'
 import { resolveLatestAgentDoneStartedAt } from '../notifications/agent-done-started-at'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { PaneSessionBase } from '../pane-session-field-groups'
-
-export type NativeWindowsPanePolicy = {
-  unsubscribeWindowsDoneTerminalModeReset: (() => void) | null
-  suppressNativeWindowsIdleCodexFocusReports: boolean
-  isNativeWindowsConpty: boolean
-  shouldApplyNativeWindowsRewriteRefresh: boolean
-  shouldApplyWindowsRendererUnicodeRefresh: boolean
-  shouldProtectNativeWindowsSynchronizedOutput: boolean
-}
-
-type NativeWindowsPanePolicySession = PaneSessionBase &
-  NativeWindowsPanePolicy &
-  Pick<
-    ConnectPanePtySession,
-    | 'shellOverride'
-    | 'executionHostId'
-    | 'paneStartup'
-    | 'setFocusReportSuppressionForAgentCompletion'
-    | 'queueAgentIdleTerminalModeReset'
-  >
 
 export function installNativeWindowsPanePolicy(
-  session: NativeWindowsPanePolicySession,
+  session: ConnectPanePtySession,
   initialState: AppState
 ): void {
   session.isNativeWindowsConpty = isLocalNativeWindowsConpty({

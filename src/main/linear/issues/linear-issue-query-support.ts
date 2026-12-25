@@ -96,7 +96,6 @@ export function getListIssueConnectionLoader(
   const filterInput = buildLinearListIssueFilter({
     filter,
     teamId: options?.teamId,
-    teamIds: options?.teamIds,
     attributeFilter: options?.attributeFilter
   })
 

@@ -32,15 +32,20 @@ export async function generateRuntimeJiraIssueSummary(
         success: false,
         error: translate(
           'components.jiraIssueTitleField.hostUpdateRequired',
-          'Generating Jira titles requires a newer OrcaVIP server. Update the Jira connection’s host and try again.'
+          'Generating Jira titles requires a newer Orca server. Update the Jira connection’s host and try again.'
         )
       }
     }
     return localizeTextGenerationResult(
-      await callRuntimeRpc(target, 'jira.generateIssueSummary', args, {
-        timeoutMs: 75_000,
-        signal
-      })
+      await callRuntimeRpc<JiraIssueSummaryGenerationResult>(
+        target,
+        'jira.generateIssueSummary',
+        args,
+        {
+          timeoutMs: 75_000,
+          signal
+        }
+      )
     )
   }
   if (signal.aborted) {

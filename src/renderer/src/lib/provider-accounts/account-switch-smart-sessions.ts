@@ -13,13 +13,7 @@ import {
   toRuntimePtyId
 } from '../agent-session/hibernation/agent-hibernation-pane-eligibility'
 import type { AccountSwitchCopy } from './account-switch-copy'
-import {
-  announceAccountRestart,
-  announceHeldAccountSessions,
-  heldBusyOrFreshNote,
-  heldUnsentNote,
-  switchedElsewhereNote
-} from './account-switch-toasts'
+import { announceAccountRestart, announceHeldAccountSessions } from './account-switch-toasts'
 import type { AccountSwitchSessionCandidate } from './account-switch-prompt'
 
 type SwitchHostAttention = {
@@ -119,40 +113,17 @@ export function partitionSafeSwitchSessions<
   return { safe, held, busyCount, freshCount }
 }
 
-type SwitchSessionsArgs = {
-  copy: AccountSwitchCopy
-  nextAccountLabel: string
-  extraRestarting?: number
-  otherNotMoved: number
-  review?: () => void
-  toastId: string
-  isCurrent: () => boolean
-  queueRestarts: (ptyIds: string[], promptsReadAt?: number) => void
-}
-
-/** Restarts every session of a switch made on the CLI or a phone except those that may have unsent text. */
-export function restartSessionsWithoutUnsentText(
-  args: SwitchSessionsArgs & {
-    sessions: readonly AccountSwitchSessionCandidate[]
-    unsentPtyIds: readonly string[]
-    promptsReadAt?: number
-    previousAccountLabel: string
-  }
-): void {
-  const unsent = new Set(args.unsentPtyIds)
-  const held = args.sessions.filter((session) => unsent.has(session.ptyId))
-  restartAndAnnounce(
-    args,
-    args.sessions.filter((session) => !unsent.has(session.ptyId)),
-    held,
-    heldUnsentNote(held.length, args.previousAccountLabel),
-    switchedElsewhereNote(args.previousAccountLabel, args.nextAccountLabel),
-    args.promptsReadAt
-  )
-}
-
 function commitSmartSwitchSessions<T extends AccountSwitchSessionCandidate & { reason?: string }>(
-  args: SwitchSessionsArgs,
+  args: {
+    copy: AccountSwitchCopy
+    nextAccountLabel: string
+    extraRestarting?: number
+    otherNotMoved: number
+    review?: () => void
+    toastId: string
+    isCurrent: () => boolean
+    queueRestarts: (ptyIds: string[]) => void
+  },
   sessions: readonly T[],
   hostAttention?: SwitchHostAttention,
   holdAll = false
@@ -163,22 +134,8 @@ function commitSmartSwitchSessions<T extends AccountSwitchSessionCandidate & { r
     hostAttention,
     holdAll
   )
-  restartAndAnnounce(args, safe, held, heldBusyOrFreshNote(held.length, busyCount, freshCount))
-}
-
-function restartAndAnnounce(
-  args: SwitchSessionsArgs,
-  safe: readonly AccountSwitchSessionCandidate[],
-  held: readonly (AccountSwitchSessionCandidate & { reason?: string })[],
-  heldNote: string,
-  switchNote?: string,
-  promptsReadAt?: number
-): void {
   if (safe.length > 0) {
-    args.queueRestarts(
-      safe.map((session) => session.ptyId),
-      promptsReadAt
-    )
+    args.queueRestarts(safe.map((session) => session.ptyId))
   }
   const restartedCount = safe.length + (args.extraRestarting ?? 0)
   if (held.length === 0) {
@@ -189,8 +146,7 @@ function restartAndAnnounce(
         args.nextAccountLabel,
         args.otherNotMoved,
         args.review,
-        0,
-        switchNote
+        0
       )
     }
     return
@@ -198,10 +154,10 @@ function restartAndAnnounce(
   announceHeldAccountSessions({
     copy: args.copy,
     nextAccountLabel: args.nextAccountLabel,
-    switchNote,
     restartedCount,
     heldCount: held.length,
-    heldNote,
+    busyCount,
+    freshCount,
     otherNotMoved: args.otherNotMoved,
     review: args.review,
     toastId: args.toastId,
@@ -243,7 +199,17 @@ function liveCandidateSessions<T extends AccountSwitchSessionCandidate>(
 /** Restarts idle resumable sessions immediately and notifies for busy/fresh ones via toast. */
 export function applySmartSwitchSessions<
   T extends AccountSwitchSessionCandidate & { reason?: string }
->(args: SwitchSessionsArgs & { sessions: readonly T[] }): void {
+>(args: {
+  copy: AccountSwitchCopy
+  sessions: readonly T[]
+  nextAccountLabel: string
+  extraRestarting?: number
+  otherNotMoved: number
+  review?: () => void
+  toastId: string
+  isCurrent: () => boolean
+  queueRestarts: (ptyIds: string[]) => void
+}): void {
   const initial = partitionSafeSwitchSessions(args.copy.agent, args.sessions)
   if (initial.safe.length === 0) {
     commitSmartSwitchSessions(args, args.sessions)

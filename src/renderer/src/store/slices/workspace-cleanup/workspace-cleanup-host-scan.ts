@@ -179,7 +179,7 @@ async function scanRemoteHost(
         skipGitByHost && batchSkipSet
           ? skipGitByHost.filter((id) => batchSkipSet.has(id))
           : skipGitByHost
-      const result = await callRuntimeRpc(
+      const result = await callRuntimeRpc<WorkspaceCleanupScanResult>(
         { kind: 'environment', environmentId: host.environmentId },
         'workspaceCleanup.scan',
         {

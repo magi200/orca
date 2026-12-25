@@ -6,9 +6,9 @@ import {
 import { withClaudeAgentViewPlugin } from './claude-agent-view-launch'
 
 const MAC_PLUGIN_DIR =
-  '/Users/dev/Library/Application Support/orcavip/claude-agent-view/843c8369f39e6a9d4c63/orcavip-agent-view'
+  '/Users/dev/Library/Application Support/orca/claude-agent-view/843c8369f39e6a9d4c63/orca-agent-view'
 const WIN_PLUGIN_DIR =
-  'C:\\Users\\Jo Smith\\AppData\\Roaming\\orcavip\\claude-agent-view\\abc\\orcavip-agent-view'
+  'C:\\Users\\Jo Smith\\AppData\\Roaming\\orca\\claude-agent-view\\abc\\orca-agent-view'
 
 describe('withClaudeAgentViewPlugin', () => {
   it('places --plugin-dir after permission and resume flags (#69344)', () => {
@@ -100,7 +100,7 @@ describe('withClaudeAgentViewPlugin', () => {
     ).toBe("claude --append-system-prompt -- --plugin-dir '/tmp/plugin' -- 'prompt'")
   })
 
-  it('keeps the plugin path after OrcaVIP’s terminal MCP config token, a --prefill value of --, and a prompt', () => {
+  it('keeps the plugin path after Orca’s terminal MCP config token, a --prefill value of --, and a prompt', () => {
     expect(
       withClaudeAgentViewPlugin(
         "claude '--resume' 'sid' '--mcp-config=/a b/claude-1.json' -- hi",
@@ -211,7 +211,7 @@ describe('withClaudeAgentViewPlugin', () => {
     ).toBe('claude --plugin-dir "C:\\tmp\\plugin" --add-dir %VAR% -- "hi"')
   })
 
-  it('treats quoted literals and OrcaVIP’s own quoting as static', () => {
+  it('treats quoted literals and Orca’s own quoting as static', () => {
     expect(
       withClaudeAgentViewPlugin("claude --resume abc 'price $5'", '/tmp/plugin', 'posix')
     ).toBe("claude --resume abc 'price $5' --plugin-dir '/tmp/plugin'")

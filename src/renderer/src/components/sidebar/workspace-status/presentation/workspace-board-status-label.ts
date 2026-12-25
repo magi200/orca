@@ -35,3 +35,11 @@ export function translateWorkspaceStatusHeaderLabel(
 ): string {
   return statusId ? translateWorkspaceBoardStatusLabel({ id: statusId, label }) : label
 }
+
+export function newWorkspaceInStatusTooltip(statusLabel: string): string {
+  return translate(
+    'auto.components.sidebar.workspaceKanbanStatusLane.newWorkspaceInStatus',
+    'New workspace in {{status}}',
+    { status: statusLabel }
+  )
+}

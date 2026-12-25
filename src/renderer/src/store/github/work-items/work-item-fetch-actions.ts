@@ -1,11 +1,14 @@
 import { githubTaskBinding } from '@/lib/work-items/github/github-task-observation'
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import { getTaskPageRepoSourceContext } from '@/lib/work-items/task-repo-source-context'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../../types'
 import type { GitHubSlice } from '../github-slice-contract'
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import { findCachedWorkItemSources } from './work-item-cache-sources'
 import type { WorkItemsCacheError } from '../cache/cache-model'
 import { isGitHubWorkItemsSshRemoteRequiredError } from '../../../../../shared/github/work-items/work-item-ssh-error'
 import { getTaskSourceCacheScope } from '../../../../../shared/work-items/task-source-context'
+import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { findRepoForGitHubOwner } from '../repositories/repository-routing'
 import { isGitHubWorkItemsQueryTooLarge } from '../../../../../shared/github/work-items/work-items-query-bounds'
 import { reconcileCatalogRows } from '../../../../../shared/collections/catalog-row-reconcile'
 import { structuralValuesEqual } from '../../../../../shared/collections/structural-value-equality'
@@ -34,8 +37,8 @@ import {
 } from './work-item-routing'
 
 export const createWorkItemFetchActions = (
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<
   GitHubSlice,
   | 'getCachedWorkItems'
@@ -76,8 +79,39 @@ export const createWorkItemFetchActions = (
     }
   },
 
-  getWorkItemsAnySourcesForRepo: (repoId, limit, repoPath) =>
-    findCachedWorkItemSources(get(), repoId, limit, repoPath),
+  getWorkItemsAnySourcesForRepo: (repoId, limit, repoPath) => {
+    const state = get()
+    const cache = state.workItemsCache
+    const repo = findRepoForGitHubOwner(state, repoId, repoPath ?? '')
+    const binding = repo && githubTaskBinding(repo)
+    const hostScope = repo ? getRepoExecutionHostId(repo) : undefined
+    const primary = cache[workItemsCacheKey(repoId, limit, '', hostScope, binding)]?.sources
+    if (primary) {
+      return primary
+    }
+    // Why: only scopes this repo row's own reads write; a pinned task source may read another repo under the same binding.
+    // Resolved on the first same-binding entry outside the host bucket, since most cache entries fail the cheap checks.
+    let taskPageScope: string | null | undefined
+    for (const [key, entry] of Object.entries(cache)) {
+      const read = entry.collection
+      if (!entry.sources || !read || entry.sourceBinding !== binding) {
+        continue
+      }
+      if (read.cacheScope !== hostScope) {
+        if (taskPageScope === undefined) {
+          const taskPageSource = getTaskPageRepoSourceContext(repo, 'github')
+          taskPageScope = taskPageSource ? getTaskSourceCacheScope(taskPageSource) : null
+        }
+        if (read.cacheScope !== taskPageScope) {
+          continue
+        }
+      }
+      if (key === workItemsCacheKey(repoId, read.limit, read.query, read.cacheScope, binding)) {
+        return entry.sources
+      }
+    }
+    return null
+  },
 
   fetchWorkItems: async (
     repoId,
@@ -99,15 +133,9 @@ export const createWorkItemFetchActions = (
     if (!requestState.githubSourceCollections.current(attempt)) {
       return undefined
     }
-    const reportPartial = (items: readonly GitHubWorkItem[] | undefined) => {
-      if (items && get().workItemsCache[key]?.partialWorkItems) {
-        options?.onPartial?.()
-      }
-      return items
-    }
     const cached = get().workItemsCache[key]
     if (!options?.force && isFresh(cached, WORK_ITEMS_CACHE_TTL)) {
-      return reportPartial(cached.data ?? [])
+      return cached.data ?? []
     }
 
     const requestContext = getGitHubWorkItemRequestContext(
@@ -131,7 +159,7 @@ export const createWorkItemFetchActions = (
         (options?.requireComplete && !existing.requireComplete) ||
         (options?.wakeWslDistro && !existing.wakeWslDistro)
       if (!weakerThanRequested) {
-        return waitForWorkItems(existing, options?.signal).then(reportPartial)
+        return waitForWorkItems(existing, options?.signal)
       }
       // Wait once for weaker requests to coalesce upgrades without starvation.
       if (waitedForUpgrade) {
@@ -176,7 +204,7 @@ export const createWorkItemFetchActions = (
         if (!get().githubSourceCollections.accept(attempt, envelope, query, true)) {
           return undefined
         }
-        // Why: stamp repoId at the fetch boundary so downstream consumers can rely on it — main doesn't know OrcaVIP's Repo.id.
+        // Why: stamp repoId at the fetch boundary so downstream consumers can rely on it — main doesn't know Orca's Repo.id.
         const repoHostId = getGitHubWorkItemRowHostId(
           requestState,
           repoId,
@@ -197,7 +225,7 @@ export const createWorkItemFetchActions = (
         if (options?.requireComplete && (envelope.errors?.issues || envelope.errors?.prs)) {
           throw new Error('GitHub work-item fetch returned a partial result.')
         }
-        // Why: only surface issues-side errors here; PR-side failures predate the issue-source split (#1076) and are out of scope for this banner.
+        // Why: only surface issues-side errors here; PR-side failures predate the issue-source split (#1076) and are out of scope for this banner (design doc §2).
         const issuesError = envelope.errors?.issues
         // Why: errors.issues without sources.issues has no slug for the banner, so it's dropped from the cache; log it so this rare case is visible in devtools.
         if (issuesError && !envelope.sources.issues) {
@@ -223,14 +251,12 @@ export const createWorkItemFetchActions = (
           const sourcesUnchanged = structuralValuesEqual(previousEntry?.sources, envelope.sources)
           const errorUnchanged = structuralValuesEqual(previousEntry?.error, errorForCache)
           const fellBackUnchanged = previousEntry?.issueSourceFellBack === nextFellBack
-          const partialWorkItems = Boolean(envelope.errors?.issues || envelope.errors?.prs)
           if (
             previousEntry &&
             reconciled === previousData &&
             sourcesUnchanged &&
             errorUnchanged &&
-            fellBackUnchanged &&
-            Boolean(previousEntry.partialWorkItems) === partialWorkItems
+            fellBackUnchanged
           ) {
             previousEntry.fetchedAt = Date.now()
             return s
@@ -254,8 +280,7 @@ export const createWorkItemFetchActions = (
                       errorUnchanged && previousError !== undefined ? previousError : errorForCache
                   }
                 : {}),
-              ...(nextFellBack ? { issueSourceFellBack: true } : {}),
-              ...(partialWorkItems ? { partialWorkItems: true } : {})
+              ...(nextFellBack ? { issueSourceFellBack: true } : {})
             })
           }
         })
@@ -289,6 +314,6 @@ export const createWorkItemFetchActions = (
       wakeWslDistro: Boolean(options?.wakeWslDistro)
     }
     inflightWorkItemsRequests.set(inflightKey, inflight)
-    return waitForWorkItems(inflight, options?.signal).then(reportPartial)
+    return waitForWorkItems(inflight, options?.signal)
   }
 })

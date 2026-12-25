@@ -22,7 +22,6 @@ const REWORDABLE_FAILURE_KINDS: ReadonlySet<AgentSessionFailureFact['kind']> = n
   'providerSafetyStopped',
   'providerResponseFailed',
   'permissionCheckUnavailable',
-  'hostDiskFull',
   'sessionRestoredWithHistory',
   'sessionReplacedForMcpServers'
 ])
@@ -52,9 +51,7 @@ export function nativeChatFailureNoticeText({
     // Reword only text fully described by its fact; other host text may carry command advice.
     if (REWORDABLE_FAILURE_KINDS.has(failure.kind)) {
       const factWordsName =
-        failure.kind === 'sessionRestoredWithHistory' || failure.kind === 'hostDiskFull'
-          ? (hostAgentName ?? agentName)
-          : agentName
+        failure.kind === 'sessionRestoredWithHistory' ? (hostAgentName ?? agentName) : agentName
       const factSurface = FAILURE_SURFACES.find(
         (surface) =>
           text === agentSessionFailureSentence(failure, surface, { agentName: factWordsName })

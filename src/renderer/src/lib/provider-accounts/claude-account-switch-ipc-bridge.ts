@@ -1,4 +1,3 @@
-import { warnRunningClaudeSessionsUnchecked } from './claude-account-switch-prompt'
 import { createLazyEventBridge } from '@/hooks/ipc-events/lazy-event-bridge'
 
 export function registerClaudeAccountSwitchIpcBridge(unsubs: (() => void)[]): void {
@@ -12,16 +11,14 @@ export function registerClaudeAccountSwitchIpcBridge(unsubs: (() => void)[]): vo
     'claude-account-switch-sessions'
   )
   unsubs.push(
-    subscribe((change) =>
-      sessions.runConsumed(
-        ({ handleRunningClaudeSessionsAfterSwitch }) =>
-          handleRunningClaudeSessionsAfterSwitch({
-            owner: { kind: 'local' },
-            ...change,
-            madeElsewhere: true
-          }),
-        () => warnRunningClaudeSessionsUnchecked({ owner: { kind: 'local' }, madeElsewhere: true })
-      )
+    subscribe(
+      sessions.bind(({ handleRunningClaudeSessionsAfterSwitch }, change) => {
+        void handleRunningClaudeSessionsAfterSwitch({
+          owner: { kind: 'local' },
+          ...change,
+          madeElsewhere: true
+        })
+      })
     ),
     sessions.dispose
   )

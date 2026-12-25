@@ -450,8 +450,7 @@ describe('Telegram reply drain reaction clearing', () => {
           at: FIXED_NOW_MS
         },
         hasJournal: false,
-        drainReplies: async () => undefined,
-        now: () => FIXED_NOW_MS
+        drainReplies: async () => undefined
       }).then(() => {
         settled = true
       })

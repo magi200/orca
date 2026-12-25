@@ -1,7 +1,6 @@
-import type { UISlice } from './ui-slice-contract'
-import type { AppStoreGet, AppStoreSet } from '../../types'
+import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 
-export function createUiPersistenceActions(set: AppStoreSet, _get: AppStoreGet): Partial<UISlice> {
+export function createUiPersistenceActions(set: UISliceSet, _get: UISliceGet): Partial<UISlice> {
   return {
     persistedUIReady: false,
     persistedUIWriteBaseline: null,

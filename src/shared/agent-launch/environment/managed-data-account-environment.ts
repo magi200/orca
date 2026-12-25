@@ -1,5 +1,3 @@
-import { isPlainRecord } from '../../validation/plain-record'
-
 type OriginalManagedDataAccountEnv = {
   XDG_DATA_HOME: string | null
   XDG_STATE_HOME: string | null
@@ -16,8 +14,12 @@ function isNullableString(value: unknown): value is string | null {
   return value === null || typeof value === 'string'
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function parseOriginalEnvironment(value: unknown): OriginalManagedDataAccountEnv | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   const record = value

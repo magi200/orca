@@ -20,7 +20,7 @@ import {
   expandLinearMetadataGroupKeys,
   isLinearMetadataGroupSelectionPartial,
   selectedLinearMetadataGroupKeys
-} from '@/lib/work-items/linear/linear-issue-attribute-filter-team-ids'
+} from './linear-issue-attribute-filter-team-ids'
 
 export type LinearIssueFilterSectionKey = 'status' | 'priority' | 'assignee' | 'labels'
 

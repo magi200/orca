@@ -9,7 +9,6 @@
 #include <wincred.h>
 
 #include "connection-owner.h"
-#include "drive-connection.h"
 #include "isolated-spawn.h"
 
 #include <functional>
@@ -676,7 +675,6 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
   exports.Set("clearStdHandleInheritance", Napi::Function::New(env, ClearStdHandleInheritance));
   exports.Set("spawnDetachedIsolated", Napi::Function::New(env, SpawnDetachedIsolated));
   exports.Set("tcpClientOwnerAsync", Napi::Function::New(env, TcpClientOwnerAsync));
-  exports.Set("driveConnectionsAsync", Napi::Function::New(env, DriveConnectionsAsync));
   exports.Set("isolatedSpawnBreaksAwayFromJob",
               Napi::Function::New(env, IsolatedSpawnBreaksAwayFromJob));
   exports.Set("dpapiUnprotectData", Napi::Function::New(env, DpapiUnprotectData));

@@ -42,9 +42,7 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
   protected recordPaneAgentExit(
     paneKey: string,
     endedPresence: AgentProcessPresence,
-    status = this.paneAgentIdentity(paneKey)?.status,
-    /** False when the pane ran only a client: no unchosen end leaves a conversation to resume. */
-    ownsConversation = true
+    status = this.paneAgentIdentity(paneKey)?.status
   ): AgentProcessPresence {
     const paneKeys = this.paneKeysWithAliases(paneKey)
     const exitedAt = Date.now()
@@ -55,8 +53,7 @@ export abstract class AgentHookServerPaneExit extends AgentHookServerState {
     const userEnded =
       repeat || proof === 'explicit' || (!this.isEnding(exitedAt) && proof === 'mark')
     const { resumeKept: _kept, ...presence } = endedPresence
-    const ended: AgentProcessPresence =
-      userEnded || !ownsConversation ? presence : { ...presence, resumeKept: true }
+    const ended: AgentProcessPresence = userEnded ? presence : { ...presence, resumeKept: true }
     recordAgentExit(this.agentExitedAtByPaneKey, paneKeys, ended, exitedAt)
     // A repeat's resume was retired by its first record.
     if (userEnded && !repeat) {

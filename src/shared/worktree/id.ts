@@ -1,5 +1,4 @@
 import {
-  isRuntimePathAbsolute,
   normalizeRuntimePathForComparison,
   normalizeRuntimePathForLocalPlatform
 } from '../file-access/cross-platform-path'
@@ -69,15 +68,6 @@ export function worktreeIdsEqual(left: string, right: string): boolean {
   return worktreeIdentityKey(left) === worktreeIdentityKey(right)
 }
 
-export function localWorktreeIdentityKey(worktreeId: string, platform: NodeJS.Platform): string {
-  const parsed = splitWorktreeId(worktreeId)
-  if (!parsed || !parsed.repoId || !parsed.worktreePath) {
-    return worktreeId
-  }
-  const { path, suffix } = splitFolderWorkspaceSuffix(parsed.worktreePath)
-  return `${parsed.repoId}${WORKTREE_ID_SEPARATOR}${normalizeRuntimePathForLocalPlatform(path, platform)}${suffix}`
-}
-
 /** Whether two local worktree IDs name the same checkout on `platform` (macOS NFC, Windows/WSL path syntax, Linux byte-exact). */
 export function namesSameLocalWorktreePath(
   leftId: string,
@@ -87,7 +77,15 @@ export function namesSameLocalWorktreePath(
   if (leftId === rightId) {
     return true
   }
-  return localWorktreeIdentityKey(leftId, platform) === localWorktreeIdentityKey(rightId, platform)
+  const keyOf = (worktreeId: string): string => {
+    const parsed = splitWorktreeId(worktreeId)
+    if (!parsed || !parsed.repoId || !parsed.worktreePath) {
+      return worktreeId
+    }
+    const { path, suffix } = splitFolderWorkspaceSuffix(parsed.worktreePath)
+    return `${parsed.repoId}${WORKTREE_ID_SEPARATOR}${normalizeRuntimePathForLocalPlatform(path, platform)}${suffix}`
+  }
+  return keyOf(leftId) === keyOf(rightId)
 }
 
 export function splitWorktreeId(worktreeId: string): ParsedWorktreeId | null {
@@ -99,25 +97,6 @@ export function splitWorktreeId(worktreeId: string): ParsedWorktreeId | null {
     repoId: worktreeId.slice(0, separatorIdx),
     worktreePath: worktreeId.slice(separatorIdx + WORKTREE_ID_SEPARATOR.length)
   }
-}
-
-/** A folder name can end in ASCII spaces; any other outer whitespace is never part of a path. */
-export function endsInSpacesOnly(value: string): boolean {
-  return value === value.trimStart() && /^ +$/.test(value.slice(value.trimEnd().length))
-}
-
-/** Workspace ids are trimmed, except that `repoId::/path ` keeps the spaces ending its folder name. */
-export function isWorkspaceIdSpacingValid(workspaceId: string): boolean {
-  if (workspaceId === workspaceId.trim()) {
-    return true
-  }
-  const parsed = splitWorktreeId(workspaceId)
-  return (
-    parsed !== null &&
-    parsed.repoId !== '' &&
-    isRuntimePathAbsolute(parsed.worktreePath) &&
-    endsInSpacesOnly(workspaceId)
-  )
 }
 
 /** `worktreeId` with its path mapped; the repo id and a folder workspace's instance suffix stay. */

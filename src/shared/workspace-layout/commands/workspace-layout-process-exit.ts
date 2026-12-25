@@ -40,7 +40,6 @@ function exitVerdict(facts: ProcessExitFacts, paneCount: number): ExitVerdict {
     local: facts.local,
     freshSpawn: facts.spawnedFresh,
     userInputSeen: facts.inputWritten,
-    orchestrationInputSeen: false,
     solePane: paneCount <= 1,
     silentNewbornSplit: facts.tabHadPaneAtConnect && !facts.restored && !facts.outputReceived
   })

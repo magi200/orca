@@ -1,8 +1,9 @@
 import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
-// This host's Google client and each Google account signed in on it, in OrcaVIP's encrypted credential
-// files (an owner-only file where the OS keyring is missing, as for Linear). Never sent to OrcaVIP Cloud,
+// This host's Google client and each Google account signed in on it, in Orca's encrypted credential
+// files (an owner-only file where the OS keyring is missing, as for Linear). Never sent to Orca Cloud,
 // a paired phone or an SSH target.
 import { mkdir, readFile, readdir, unlink } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -17,7 +18,6 @@ import {
   writeEncryptedCredential
 } from '../credentials/integration-credential-file'
 import { googleAccountWritten } from './google-connect-slot'
-import { orcaUserDir } from '../credentials/orca-user-directory'
 
 const ServiceReadinessSchema = lazyZodSchema(() =>
   z.object({
@@ -62,7 +62,7 @@ export const GoogleAccountRecordSchema = lazyZodSchema(() =>
 
 export type GoogleAccountRecord = z.infer<typeof GoogleAccountRecordSchema>
 
-const googleDir = () => join(orcaUserDir(), 'google')
+const googleDir = () => join(homedir(), '.orca', 'google')
 const clientPath = () => join(googleDir(), 'client.enc')
 const accountsDir = () => join(googleDir(), 'accounts')
 const defaultAccountPath = () => join(googleDir(), 'default-account.enc')

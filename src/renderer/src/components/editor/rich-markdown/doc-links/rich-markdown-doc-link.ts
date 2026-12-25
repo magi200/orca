@@ -61,7 +61,10 @@ function buildPreviewDecorations(state: EditorState, storage: DocLinkStorage): D
   return DecorationSet.create(state.doc, decorations)
 }
 
-function resolveAgainstIndex(target: string, index: MarkdownDocumentIndex): boolean {
+function resolveAgainstIndex(target: string, index: MarkdownDocumentIndex | null): boolean {
+  if (!index) {
+    return false
+  }
   return resolveMarkdownDocLink(target, index).status === 'resolved'
 }
 

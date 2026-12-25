@@ -12,7 +12,6 @@ import {
   type PluginEventName
 } from '../../../shared/plugins/contributions/plugin-event-contribution'
 import { PLUGIN_EVENT_PAYLOAD_SCHEMAS } from '../../../shared/plugins/events/plugin-events'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { isInvalidDiscoveredPlugin, type DiscoveredPlugin } from '../discovery/plugin-discovery'
 import {
   discoveredAt,
@@ -49,7 +48,7 @@ function parseEventName(event: string): PluginEventName {
   const known = PLUGIN_EVENT_NAMES.find((name) => name === event)
   const resolved = known ?? PLUGIN_V1_EVENT_ALIASES.get(event)
   if (!resolved) {
-    throw new PluginCliError('invalid_argument', `${event} is not an OrcaVIP plugin event.`, {
+    throw new PluginCliError('invalid_argument', `${event} is not an Orca plugin event.`, {
       events: [...PLUGIN_EVENT_NAMES],
       nextSteps: [`Pass one of: ${PLUGIN_EVENT_NAMES.join(', ')}.`]
     })
@@ -132,7 +131,7 @@ export function assertPluginSystemEnabled(service: {
   if (!service.options.isPluginSystemEnabled()) {
     throw new PluginCliError(
       PLUGIN_SYSTEM_DISABLED_CODE,
-      'Plugins are turned off on this OrcaVIP host.',
+      'Plugins are turned off on this Orca host.',
       {
         nextSteps: ['Turn plugins on (Settings → Plugins, or `orca plugin system on`).']
       }
@@ -178,7 +177,7 @@ export async function emitPluginDevEvent(input: {
     try {
       await deliverPluginEventToWorker(plugin, event, projected.data, service.eventDelivery)
     } catch (error) {
-      const message = errorMessage(error)
+      const message = error instanceof Error ? error.message : String(error)
       throw new Error(`${plugin.pluginKey}'s worker did not start: ${message}. ${LOGS_HINT}`)
     }
   }

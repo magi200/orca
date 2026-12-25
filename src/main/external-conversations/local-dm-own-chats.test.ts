@@ -42,8 +42,8 @@ import {
   readJournalConnectorReplies,
   readOwedJournalConnectorReplies
 } from '../native-chat/agent-session-journal/connector-replies/journal-connector-replies-read'
-import { readJournalDomainDispatchItem } from '../native-chat/agent-session-journal/dispatch/journal-domain-dispatch-placement'
-import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/database/journal-domain-schema'
+import { readJournalDomainDispatchItem } from '../native-chat/agent-session-journal/journal-domain-dispatch-placement'
+import { migrateJournalDomainSchema } from '../native-chat/agent-session-journal/journal-domain-schema'
 import { applyJournalDomainSubmission } from '../native-chat/agent-session-journal/journal-domain-submission-admission'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import '../runtime/orchestration/db/contract-constants'
@@ -467,7 +467,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     botOpenId: 'ou_bot_scout',
     botName: 'Scout'
   }
-  it('Lark: migrates bot-chat DM, isolates two DM people, delivers DM & group worker reports across restart, and never posts OrcaVIP-typed turns', async () => {
+  it('Lark: migrates bot-chat DM, isolates two DM people, delivers DM & group worker reports across restart, and never posts Orca-typed turns', async () => {
     const bot = scoutBot([
       { id: 'ou_member_daniel', name: 'Daniel Cho', source: 'lark', workspaceId: LARK_APP_ID }
     ])
@@ -558,10 +558,10 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     })
     expect(countSent('oc_dm_maya', 'Teammate initial reply')).toBe(0)
 
-    // 2) Worker report after DM turn ended reaches the DM once; OrcaVIP-typed turn does NOT post.
+    // 2) Worker report after DM turn ended reaches the DM once; Orca-typed turn does NOT post.
     h.runWorkerReportTurn(ownerSession, 'Worker finished DM check')
     await vi.waitFor(() => expect(countSent('oc_dm_maya', 'Worker finished DM check')).toBe(1))
-    h.runOrcaTypedTurn(ownerSession, 'local note in OrcaVIP', 'Private OrcaVIP answer')
+    h.runOrcaTypedTurn(ownerSession, 'local note in Orca', 'Private Orca answer')
     await server.pushEvent(LARK_APP_ID, 'im.message.receive_v1', {
       sender: { sender_id: { open_id: 'ou_owner_maya' }, sender_type: 'user' },
       message: {
@@ -584,7 +584,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     await vi.waitFor(() => expect(countSent('om_grp_root', 'Group worker started')).toBe(1))
     h.runWorkerReportTurn(groupSession, 'Group worker report done')
     await vi.waitFor(() => expect(countSent('om_grp_root', 'Group worker report done')).toBe(1))
-    expect(server.ops.some((op) => op.content?.includes('Private OrcaVIP answer'))).toBe(false)
+    expect(server.ops.some((op) => op.content?.includes('Private Orca answer'))).toBe(false)
 
     // 3) Restart between report turn end and delivery: send fails -> stop -> reopen state & journal -> delivers once.
     const sendSpy = vi
@@ -606,7 +606,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     await vi.waitFor(() => expect(countSent('oc_dm_maya', 'Report across Lark restart')).toBe(1))
   })
 
-  it('Telegram: migrates bot-chat DM, isolates DM topic & teammate DM, delivers worker report across restart, and never posts OrcaVIP-typed turns', async () => {
+  it('Telegram: migrates bot-chat DM, isolates DM topic & teammate DM, delivers worker report across restart, and never posts Orca-typed turns', async () => {
     const bot = scoutBot([
       { id: '6002', name: 'Daniel Cho', source: 'telegram', workspaceId: TG_BOT_ID }
     ])
@@ -728,10 +728,10 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
       expect(countSent(6002, 'Teammate TG reply')).toBe(1)
     })
 
-    // 2) Worker report reaches DM topic once; OrcaVIP-typed turn does NOT post.
+    // 2) Worker report reaches DM topic once; Orca-typed turn does NOT post.
     h.runWorkerReportTurn(topicSession, 'Topic worker finished')
     await vi.waitFor(() => expect(countSent(5001, 'Topic worker finished', 77)).toBe(1))
-    h.runOrcaTypedTurn(ownerSession, 'typed in OrcaVIP', 'TG private OrcaVIP note')
+    h.runOrcaTypedTurn(ownerSession, 'typed in Orca', 'TG private Orca note')
 
     // 3) Restart between report turn end and delivery: 500 -> stop -> reopen journal -> delivers once.
     const restartMsg = 'Report across Telegram restart'
@@ -751,10 +751,10 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     await vi.waitFor(() => expect(countSent(5001, restartMsg)).toBe(1))
     await restartedTg.bridge.drainReplies(TG_BOT_ID)
     expect(countSent(5001, restartMsg)).toBe(1)
-    expect(delivered.some((m) => m.text.includes('TG private OrcaVIP note'))).toBe(false)
+    expect(delivered.some((m) => m.text.includes('TG private Orca note'))).toBe(false)
   })
 
-  it('iMessage: migrates bot-chat DM without dropping old reply, delivers worker report across restart, and never posts OrcaVIP-typed turns', async () => {
+  it('iMessage: migrates bot-chat DM without dropping old reply, delivers worker report across restart, and never posts Orca-typed turns', async () => {
     const bot = scoutBot()
     const h = createRealSeamHarness(bot, () => {})
     cleanups.push(() => h.close())
@@ -819,13 +819,13 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
       await bridge.poll()
       expect(sentTexts).toEqual(expected)
     })
-    // 2) Worker report after DM turn ended reaches iMessage once; OrcaVIP-typed turn does NOT post.
+    // 2) Worker report after DM turn ended reaches iMessage once; Orca-typed turn does NOT post.
     imNow += 3_000
     h.runWorkerReportTurn(migrated.sessionId, 'Worker report green')
     expected.push('[Scout] Worker report green')
     await vi.waitFor(() => expect(sentTexts).toEqual(expected))
     imNow += 3_000
-    h.runOrcaTypedTurn(migrated.sessionId, 'local OrcaVIP question', 'Private iMessage OrcaVIP note')
+    h.runOrcaTypedTurn(migrated.sessionId, 'local Orca question', 'Private iMessage Orca note')
     // 3) Restart between turn end and delivery: send fails -> stop & reopen -> delivers once after restart.
     failSend = true
     imNow += 3_000

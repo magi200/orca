@@ -4,7 +4,6 @@ import {
   isRemoteRuntimePtyId,
   parseRemoteRuntimePtyId
 } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
-import { isRecord } from '#shared/validation/record'
 
 type CopyTerminalHandleDeps = {
   tabId: string
@@ -58,4 +57,8 @@ function readResolvedTerminalHandle(result: unknown): string | null {
     return null
   }
   return typeof result.terminal.handle === 'string' ? result.terminal.handle : null
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }

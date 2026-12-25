@@ -16,7 +16,6 @@ import {
   AttachmentUploadStartParams
 } from '../../../shared/rpc-contract/structured-agent-session/agent-session-attachment-params'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 // Append, commit and abort all name their upload.
 const UploadOf = lazyZodSchema(() => z.looseObject({ uploadId: z.string() }))
@@ -139,7 +138,7 @@ export class SharedBotHeldUploads {
         error: {
           code:
             error instanceof TooLargeToHold ? SHARED_BOT_HOST_ERRORS.tooLarge : 'invalid_argument',
-          message: errorMessage(error)
+          message: error instanceof Error ? error.message : String(error)
         }
       }
     }

@@ -97,15 +97,14 @@ export function useMobileNativeChatTurnDisclosure({
     turnKeys,
     completedByTurn
   )
-  const { turnDiffs, drawnDiffs } = useMobileNativeChatTurnDiffs(
+  const summaries = useMobileNativeChatTurnDiffs(
     rows,
     enabled,
     showsTurnDiffs,
     turnKeys,
-    partialTurnKey,
-    { liveTurnKey, isWorking, hostWorking: turnJournal?.working }
+    partialTurnKey
   )
-  const quiet = useMobileNativeChatQuietTurns(enabled, rows, turnKeys, completedByTurn, turnDiffs)
+  const quiet = useMobileNativeChatQuietTurns(enabled, rows, turnKeys, completedByTurn, summaries)
   const waiting = useMemo(
     () => mobileNativeChatListedRows(enabled, rows, quiet, stopping, turnJournal),
     [enabled, quiet, rows, stopping, turnJournal]
@@ -167,7 +166,7 @@ export function useMobileNativeChatTurnDisclosure({
       completedByTurn,
       expandedTurnKeys: expandedTurnIds,
       liveReasoningId,
-      turnDiffs: drawnDiffs,
+      turnDiffs: summaries,
       turnBars: { bars, quiet, active, activeTurnKey },
       ...drawn
     })
@@ -216,7 +215,7 @@ export function useMobileNativeChatTurnDisclosure({
       const turnSummary =
         turnStatus?.workedSeconds != null && turnKey ? turnSummaries.get(turnKey) : undefined
       return {
-        turnDiff: drawnDiffs.get(message.id),
+        turnDiff: summaries.get(message.id),
         ...effectProps(index, message.id),
         turnStatus,
         ...(turnSummary ? { turnSummary } : {}),
@@ -266,7 +265,7 @@ export function useMobileNativeChatTurnDisclosure({
       answers,
       drawn,
       effectProps,
-      drawnDiffs,
+      summaries,
       waiting,
       enabled,
       activeTurnKey,

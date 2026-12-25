@@ -4,7 +4,10 @@ import type {
   AgentChildWorkOutcome
 } from '../../../shared/agent-status/child-work/agent-status-child-work'
 import type { AgentChildWorkEvidence } from '../../../shared/agent-status/child-work/agent-status-child-work-evidence'
-import { isBoundedString } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
+import {
+  isBoundedString,
+  isRecord
+} from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import {
   AGENT_SUBAGENT_ID_MAX_LENGTH,
   normalizeAgentSubagentsField,
@@ -16,7 +19,6 @@ import {
   PI_CHILD_WORK_ROSTER_MAX_ENTRIES,
   PI_NATIVE_CHAT_SUBAGENTS_STATUS_KEY
 } from '../managed-extensions/agent-status/agent-status-subagent-roster-source'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const OUTCOMES = new Map<unknown, AgentChildWorkOutcome>([
   ['completed', 'succeeded'],
@@ -98,7 +100,7 @@ export class PiRpcChildWorkRoster {
       [...this.live].filter((id) => !next.has(id)).map((id) => [id, 'unknown'])
     )
     // A pruned child's own report can follow its unknown ending; the host refines it and ignores ids it never saw.
-    if (isPlainRecord(roster?.ended)) {
+    if (isRecord(roster?.ended)) {
       let lateEndedCount = 0
       for (const [id, status] of Object.entries(roster.ended)) {
         if (!this.ownsId(id) || next.has(id)) {
@@ -181,7 +183,7 @@ export class PiRpcChildWorkRoster {
     } catch {
       return { ok: false }
     }
-    if (!isPlainRecord(parsed)) {
+    if (!isRecord(parsed)) {
       return { ok: false }
     }
     const list = parsed[this.channel.field]

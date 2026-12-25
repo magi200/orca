@@ -14,6 +14,7 @@ import type { GitHubWorkItem } from '../../../../../shared/github/work-items/wor
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import { useTranslate } from '@/i18n/use-translate'
 import type { IssueConversationEntry } from './issue-conversation-entries'
+import { ConversationTabCommentCard } from './conversation-tab-comment-card'
 import { ConversationTabCommentGroup } from './conversation-tab-comment-group'
 import { ConversationTabTimelineActivity } from './conversation-tab-timeline'
 
@@ -108,11 +109,11 @@ export function ConversationTabActivity({
           <div className="flex min-w-0 flex-col gap-3">
             {issueConversationEntries.map((entry) =>
               entry.kind === 'comment' ? (
-                <ConversationTabCommentGroup
+                <ConversationTabCommentCard
                   itemType={item.type}
                   key={entry.id}
-                  group={{ kind: 'standalone', comment: entry.comment }}
-                  resolvedReplyingTo={resolvedReplyingTo}
+                  comment={entry.comment}
+                  isReplying={resolvedReplyingTo === entry.comment.id}
                   {...commentCardProps}
                 />
               ) : (

@@ -28,6 +28,7 @@ export function useTerminalPaneLifecycleRefs() {
   const imeCompositionDisposablesRef = useRef(new Map<number, IDisposable>())
   const imeNativeTextForwarderDisposablesRef = useRef(new Map<number, IDisposable>())
   const queuedInitialCwdRef = useRef<string | null | undefined>(undefined)
+  const restoredViewportBlankingPanesRef = useRef(new Set<number>())
   const replayingPanesRef = useRef<Map<number, number>>(
     new Map<number, number>()
   ) as ReplayingPanesRef
@@ -49,6 +50,7 @@ export function useTerminalPaneLifecycleRefs() {
     imeCompositionDisposablesRef,
     imeNativeTextForwarderDisposablesRef,
     queuedInitialCwdRef,
+    restoredViewportBlankingPanesRef,
     replayingPanesRef
   }
 }

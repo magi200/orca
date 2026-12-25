@@ -109,7 +109,7 @@ export function collectUnfilteredCatalogRows(
     const hostId = rowHostOf(wt.hostId)
     const identity = workspaceIdentityOf(hostId, wt.id)
     const pending = pendingCreated?.get(identity)
-    // Scan rows stay authoritative once they carry the fresh instanceId; only supersede when a stale scan predates a re-create.
+    // Scan rows stay authoritative once they carry the fresh instanceId; only supersede when a stale scan predates a re-create (Decision 5).
     const row =
       pending && pending.instanceId !== undefined && wt.instanceId !== pending.instanceId
         ? pending
@@ -182,7 +182,7 @@ export function findCatalogWorkspaceRow(
     if (wt.id !== workspaceKey || rowHostOf(wt.hostId) !== hostId) {
       continue
     }
-    // Scan rows stay authoritative once they carry the fresh instanceId; only supersede when a stale scan predates a re-create.
+    // Scan rows stay authoritative once they carry the fresh instanceId; only supersede when a stale scan predates a re-create (Decision 5).
     if (pending && pending.instanceId !== undefined && wt.instanceId !== pending.instanceId) {
       return pending
     }

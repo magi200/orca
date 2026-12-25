@@ -39,6 +39,7 @@ import {
   advanceAcrossBrowserPageConversion,
   returnAcrossBrowserPageConversion
 } from '@/lib/browser/history/browser-page-conversion-history'
+import '@/lib/browser/documents/file-preview'
 import { convertBrowserPageToWorkspaceDoc } from '@/lib/browser/documents/file-preview-page-conversion'
 import type {
   BrowserChromeElementTools,

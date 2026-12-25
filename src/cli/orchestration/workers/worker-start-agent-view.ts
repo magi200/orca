@@ -5,7 +5,7 @@ import {
   renderOrchestrationArgv,
   type OrchestrationAgentView
 } from '../agent-view'
-import { createdWorktreeField, formatLinkedItem, type WorkerStartReceipt } from './worker-output'
+import { formatLinkedItem, type WorkerStartReceipt } from './worker-output'
 
 type LaunchChoice = {
   agent?: string | null
@@ -43,7 +43,7 @@ export function isUnobservedTurnStart(value: WorkerStartAgentReceipt): boolean {
   )
 }
 
-/** Its agent wasn't ready at the budget; OrcaVIP still waits on it and types the task in once it is. */
+/** Its agent wasn't ready at the budget; Orca still waits on it and types the task in once it is. */
 export function isAwaitingAgent(value: Pick<WorkerStartAgentReceipt, 'state'>): boolean {
   return value.state === 'starting'
 }
@@ -66,7 +66,6 @@ type WorkerStartFields = {
   modeDetail?: string
   terminal?: string
   workspace?: string
-  baseRef?: string
   failedStage?: string
   lastError?: string
   warning?: string
@@ -103,7 +102,6 @@ export const WORKER_START_VIEW: OrchestrationAgentView<WorkerStartAgentReceipt, 
         // Derived from effects so older runtimes show the handle a reuse needs.
         terminal: findEffectId(value.effects, 'terminal', 'agent'),
         workspace: findEffectId(value.effects, 'worktree'),
-        baseRef: createdWorktreeField(value.effects, 'baseRef'),
         failedStage: value.failedStage,
         lastError: unobserved ? undefined : value.lastError,
         warning: value.warning
@@ -125,7 +123,7 @@ export const WORKER_START_VIEW: OrchestrationAgentView<WorkerStartAgentReceipt, 
         reminder: value.openQuestion,
         terminals: value.terminals,
         next: unobserved
-          ? `Task typed in but the worker hasn't been seen starting; don't resend or abandon it. End your turn; OrcaVIP wakes you when it reports. If nothing arrives, run ${renderOrchestrationArgv(['orca', 'orchestration', 'worker-show', '--dispatch', value.dispatchId])}.`
+          ? `Task typed in but the worker hasn't been seen starting; don't resend or abandon it. End your turn; Orca wakes you when it reports. If nothing arrives, run ${renderOrchestrationArgv(['orca', 'orchestration', 'worker-show', '--dispatch', value.dispatchId])}.`
           : value.recovery
             ? value.recovery
             : value.next

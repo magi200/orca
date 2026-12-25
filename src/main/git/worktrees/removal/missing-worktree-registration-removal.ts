@@ -6,7 +6,10 @@ import {
   waitForPromiseWithSignal
 } from '../../../../shared/concurrency/abort-signal-reason'
 import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
-import { readGitAdminFile } from '../../../../shared/git/metadata/git-common-directory'
+import {
+  isMissingGitAdminEntry,
+  readGitAdminFile
+} from '../../../../shared/git/metadata/git-common-directory'
 import {
   doesLinkedWorktreeAdminMatchPath,
   findLinkedWorktreeGitDirectory
@@ -25,7 +28,6 @@ import { preserveDetachedHeadAfterWorktreeRemoval } from './detached-worktree-he
 import { bumpWorktreeScanGeneration } from '../catalog/worktree-scan-cache'
 import { invalidateSparseCheckoutState } from '../sparse-checkout/worktree-sparse-checkout-cache'
 import type { GitWorktreeExecOptions } from '../worktree-operation-options'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 
 export function buildWorktreeAdminOptions(repoPath: string, options: GitWorktreeExecOptions) {
   const wslRepo = parseWslPath(repoPath)
@@ -72,7 +74,7 @@ export async function assertWorktreeAdminUnlocked(
   try {
     await waitForPromiseWithSignal(lstat(lockedPath), signal)
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingGitAdminEntry(error)) {
       return
     }
     throw error
@@ -96,7 +98,7 @@ export async function assertWorktreeAdminHasNoSubmodules(
   try {
     await waitForPromiseWithSignal(lstat(join(adminDir, 'modules')), signal)
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingGitAdminEntry(error)) {
       return
     }
     throw error
@@ -143,7 +145,7 @@ export async function stageAndDisposeLinkedWorktreeAdminDir(args: {
   try {
     await rename(adminDir, stagedDir)
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingGitAdminEntry(error)) {
       return
     }
     throw error

@@ -13,7 +13,6 @@ import {
 import { hashWorktreeId } from './terminal-history-id'
 import { deleteWslFishHistoryFile } from '../../wsl/history/wsl-fish-history-cleanup'
 import { deferUntilWslDistroRunning } from '../../wsl/discovery/wsl-background-distro-gate'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 const pendingHistoryTreeRemovals = new Map<string, Promise<void>>()
 export const MAX_PENDING_HISTORY_TREE_REMOVALS = 64
@@ -87,7 +86,9 @@ function refillHistoryRemovalQueue(historyRoot: string, queue: HistoryRemovalQue
       admitQueuedHistoryTreeRemovals(historyRoot, queue)
     } catch (err) {
       // Background callers do not await this promise; report failures without rejecting.
-      console.warn(`[pty:history] Failed to queue pending history removals: ${errorMessage(err)}`)
+      console.warn(
+        `[pty:history] Failed to queue pending history removals: ${err instanceof Error ? err.message : String(err)}`
+      )
     }
   })
   return queue.refill
@@ -101,7 +102,7 @@ async function readTombstoneNames(historyRoot: string): Promise<string[]> {
     const code = err && typeof err === 'object' && 'code' in err ? String(err.code) : ''
     if (code !== 'ENOENT') {
       console.warn(
-        `[pty:history] Failed to read pending history removals for ${historyRoot}: ${errorMessage(err)}`
+        `[pty:history] Failed to read pending history removals for ${historyRoot}: ${err instanceof Error ? err.message : String(err)}`
       )
     }
     return []
@@ -153,7 +154,9 @@ function tombstoneHistoryTree(dir: string, historyRoot: string): string | null {
     renameSync(dir, tombstone)
     return tombstone
   } catch (err) {
-    console.warn(`[pty:history] Failed to tombstone history dir: ${errorMessage(err)}`)
+    console.warn(
+      `[pty:history] Failed to tombstone history dir: ${err instanceof Error ? err.message : String(err)}`
+    )
     // Never remove the live path asynchronously: a recreated worktree may already own it.
     return null
   }
@@ -201,7 +204,9 @@ function scheduleHistoryTreeRemoval(dir: string, wslDistro?: string): void {
         // Missing fish must not block removal of the other history files.
         const outcome = await deleteWslFishHistoryFile(cleanupDistro, meta.fishSession).catch(
           (err: unknown) => {
-            console.warn(`[pty:history] Failed to delete WSL fish history: ${errorMessage(err)}`)
+            console.warn(
+              `[pty:history] Failed to delete WSL fish history: ${err instanceof Error ? err.message : String(err)}`
+            )
             return undefined
           }
         )
@@ -222,7 +227,9 @@ function scheduleHistoryTreeRemoval(dir: string, wslDistro?: string): void {
       }
     })
     .catch((err: unknown) => {
-      console.warn(`[pty:history] Failed to delete history dir: ${errorMessage(err)}`)
+      console.warn(
+        `[pty:history] Failed to delete history dir: ${err instanceof Error ? err.message : String(err)}`
+      )
       scheduleHistoryTreeRemovalRetry(dir)
     })
     .finally(() => {
@@ -320,7 +327,9 @@ export function deleteWorktreeHistoryDir(worktreeId: string): void {
       console.log(`[pty:history] Scheduled history delete for worktree ${worktreeId}`)
     }
   } catch (err) {
-    console.warn(`[pty:history] Failed to schedule history delete: ${errorMessage(err)}`)
+    console.warn(
+      `[pty:history] Failed to schedule history delete: ${err instanceof Error ? err.message : String(err)}`
+    )
   }
 
   try {
@@ -328,6 +337,8 @@ export function deleteWorktreeHistoryDir(worktreeId: string): void {
       scheduleWorktreeHistoryTreeDeletion(join(distroRoot, worktreeHash), distroRoot)
     }
   } catch (err) {
-    console.warn(`[pty:history] Failed to schedule WSL history delete: ${errorMessage(err)}`)
+    console.warn(
+      `[pty:history] Failed to schedule WSL history delete: ${err instanceof Error ? err.message : String(err)}`
+    )
   }
 }

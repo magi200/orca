@@ -1,4 +1,4 @@
-// Main owns redacted payloads and upload endpoints; validate renderer requests and enforce consent here.
+// Main owns redacted payloads and upload endpoints; validate renderer requests and enforce consent here (telemetry-error-tracking.md).
 
 import { app, dialog, ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'

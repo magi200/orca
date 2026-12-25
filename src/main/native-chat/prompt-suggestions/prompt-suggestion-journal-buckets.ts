@@ -9,7 +9,6 @@ import {
   extractUserMessagePlainText,
   isHumanPromptMessage
 } from '../../../shared/native-chat/prompt-suggestions/prompt-suggestion-eligibility'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const MAX_COMMAND_CHARS = 180
 const MAX_ERROR_TAIL_CHARS = 400
@@ -51,6 +50,10 @@ function extractMessageText(message: Journal.AgentJournalMessageItem): string {
     .join('\n')
 }
 
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function readStringField(record: Record<string, unknown>, keys: readonly string[]): string | null {
   for (const key of keys) {
     const value = record[key]
@@ -62,7 +65,7 @@ function readStringField(record: Record<string, unknown>, keys: readonly string[
 }
 
 function readToolInputRecord(input: unknown): Record<string, unknown> | null {
-  if (isPlainRecord(input)) {
+  if (isObjectRecord(input)) {
     return input
   }
   if (typeof input !== 'string' || !input.trim().startsWith('{')) {
@@ -70,7 +73,7 @@ function readToolInputRecord(input: unknown): Record<string, unknown> | null {
   }
   try {
     const parsed: unknown = JSON.parse(input)
-    return isPlainRecord(parsed) ? parsed : null
+    return isObjectRecord(parsed) ? parsed : null
   } catch {
     return null
   }

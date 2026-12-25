@@ -13,6 +13,6 @@ export async function forgetGiteaPullRequestReads(
     context
   )
   if (repo) {
-    await invalidateGiteaPullRequestScanForRepo(repo)
+    invalidateGiteaPullRequestScanForRepo(repo)
   }
 }

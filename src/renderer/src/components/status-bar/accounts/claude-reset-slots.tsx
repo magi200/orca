@@ -11,8 +11,6 @@ import {
 import * as copy from './claude-reset-copy'
 import { useClaudeResetAction } from './use-claude-reset-action'
 import { canOfferReset } from '../usage/usage-row-actions'
-import { useResetExpiryClock } from '../usage/useResetCountdownClock'
-import { usageResetTimes } from '../../../../../shared/agent-usage/rate-limits/without-reset-windows'
 export type ClaudeResetSlotsArgs = {
   claude: ProviderRateLimits | null
   hostEnvironmentId: string | null
@@ -90,7 +88,6 @@ export function useClaudeResetSlots(a: ClaudeResetSlotsArgs) {
         })),
     eligible
   )
-  const now = useResetExpiryClock(a.claude ? usageResetTimes(a.claude) : [])
   if (a.disabled || !a.claude) {
     return { rowAction: null, dialog: undefined, panelFooter: undefined }
   }
@@ -99,10 +96,10 @@ export function useClaudeResetSlots(a: ClaudeResetSlotsArgs) {
     count !== null
       ? copy.formatClaudeResetTooltip(reset.offers, count, reset.resetFailed, t)
       : undefined
-  const showResetButton =
-    reset.isRedeemingReset || canOfferReset(a.claude, { canRedeemReset: reset.canRedeemReset, now })
   const rowAction =
-    count !== null && showResetButton ? (
+    count !== null &&
+    (reset.isRedeemingReset ||
+      canOfferReset(a.claude, { canRedeemReset: reset.canRedeemReset })) ? (
       <CodexResetActionButton
         resetCreditCount={count}
         isRedeemingReset={reset.isRedeemingReset}
@@ -130,7 +127,10 @@ export function useClaudeResetSlots(a: ClaudeResetSlotsArgs) {
         resetCreditExpiry={reset.resetCreditExpiry}
         availableLabel={a.isWsl ? undefined : copy.formatClaudeResetAvailableLabel(count, t)}
         actionTooltip={tooltip}
-        canRedeemReset={showResetButton}
+        canRedeemReset={
+          reset.isRedeemingReset ||
+          canOfferReset(a.claude, { canRedeemReset: reset.canRedeemReset })
+        }
         isRedeemingReset={reset.isRedeemingReset}
         resetFailed={reset.resetFailed}
         disabled={reset.resetBlocked}

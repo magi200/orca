@@ -51,7 +51,7 @@ describe('the Stage 2 flip', () => {
 
   it.each(WAKES)('moves a never-answered distro on a %s wake', async (wake) => {
     await h.orchestrator().trigger('Ubuntu', wake)
-    // Connected without booting, and the move counts as OrcaVIP's own, not the user's.
+    // Connected without booting, and the move counts as Orca's own, not the user's.
     expect(h.connect).toHaveBeenCalledWith('Ubuntu', { noBoot: true, background: true })
     expect(vi.mocked(h.ports.start).mock.calls.map((call) => call[3])).toEqual(['auto'])
     expect(stateOf(h.orchestrator(), 'Ubuntu')).toEqual({ kind: 'done', migrationId: 'm1' })
@@ -87,8 +87,8 @@ describe('the Stage 2 flip', () => {
 
   it.each([
     ['declined by a Remove or a release', { kind: 'parked', reason: 'declined' }],
-    // OrcaVIP's own cancel parks as not-now with no answer; only the park keeps it.
-    ["parked not-now by OrcaVIP's own cancel", { kind: 'parked', reason: 'not-now', until: 1 }]
+    // Orca's own cancel parks as not-now with no answer; only the park keeps it.
+    ["parked not-now by Orca's own cancel", { kind: 'parked', reason: 'not-now', until: 1 }]
   ] as const)('never moves a distro %s, with no prompt answer', async (_name, state) => {
     // A new build is what frees other parked states.
     h.restartWith({ ...h.saved(state, null), appVersion: '1.0.0' })
@@ -198,7 +198,7 @@ describe('the Stage 2 flip', () => {
     expect(h.ports.start).not.toHaveBeenCalled()
   })
 
-  it('never boots or connects a stopped distro, and moves only once the user starts it', async () => {
+  it('never boots or connects a stopped distro (E9), and moves only once the user starts it', async () => {
     h.running = []
     for (const wake of WAKES) {
       await h.orchestrator().trigger('Ubuntu', wake)

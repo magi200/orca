@@ -1,4 +1,4 @@
-import { isCurrentPtyExit, ptyOwnership } from '../../../providers/pty/ownership-state'
+import { isCurrentPtyExit, ptyOwnership } from './ownership-state'
 import { wslLocalPtyPresence } from '../../../agent-hooks/wsl-relay/wsl-local-pty-presence'
 import {
   localBackgroundStreamUnsub,
@@ -10,7 +10,7 @@ import {
   setLocalExitUnsub,
   setLocalWriteUnavailableUnsub
 } from './listener-lifecycle'
-import { localProvider } from '../../../providers/pty/registry'
+import { localProvider } from './registry'
 import { clearProviderPtyState } from './state-cleanup'
 import { providerSnapshotRequiredPtys, visibleRendererPtys } from '../delivery/visibility-state'
 import { markPtyEscapeBoundaryUnknown } from '../delivery/pty-escape-boundary'
@@ -30,20 +30,14 @@ export function bindProviderListeners(session: PtyIpcSession): void {
   // Daemon death invalidates every session; notify background panes too so they can remount (STA-2373).
   setLocalWriteUnavailableUnsub(
     localProvider.onWriteUnavailable?.((payload) => {
-      // The endpoint outlives closed input; loss would remount every viewer onto the same dead input.
-      if (!payload.inputClosed) {
-        // Before the window check: a headless host has no window, only remote streams.
-        publishPtyEndpointLoss(payload.id)
-        session.runtime?.notePtyEndpointLoss(payload.id, payload.lostConnection)
-      }
+      // Before the window check: a headless host has no window, only remote streams.
+      publishPtyEndpointLoss(payload.id)
+      session.runtime?.notePtyEndpointLoss(payload.id, payload.lostConnection)
       const slot = session.ptyWindowHolders.resolveLiveSlot(payload.id)
       if (!slot || !windowHearsPty(payload.id)) {
         return
       }
-      slot.webContents.send('pty:writeUnavailable', {
-        id: payload.id,
-        inputClosed: payload.inputClosed
-      })
+      slot.webContents.send('pty:writeUnavailable', { id: payload.id })
     }) ?? null
   )
 

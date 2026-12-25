@@ -679,10 +679,10 @@ describe('backend window-graph lifecycle, runtime status IPC, and profileSaveDel
       })
       vi.advanceTimersByTime(15_000)
       expect(runtime.getStatus()).toMatchObject({ authoritativeWindowId: 0, graphStatus: 'ready' })
-      runtime.agentList.set(publication)
+      runtime.setAgentListPublication(publication)
 
       main.webContents.emit('did-start-navigation', {}, url, false, true)
-      expect(runtime.agentList.read()).toBeNull()
+      expect(runtime.readAgentListPublication()).toBeNull()
       await expect(
         h.invoke('runtime:syncWindowGraph', main.event, {
           tabs: [],
@@ -693,7 +693,7 @@ describe('backend window-graph lifecycle, runtime status IPC, and profileSaveDel
 
       main.webContents.emit('will-navigate', { defaultPrevented: true }, url, false, true)
       await Promise.resolve()
-      expect(runtime.agentList.read()).toEqual(publication)
+      expect(runtime.readAgentListPublication()).toEqual(publication)
     } finally {
       h.dispose()
       vi.useRealTimers()

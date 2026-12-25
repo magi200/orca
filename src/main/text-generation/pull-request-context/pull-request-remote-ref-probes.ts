@@ -6,7 +6,6 @@ import {
   probeExactRefsViaForEachRef,
   type ExactRefProbeExecOptions
 } from '../../git/refs/resolution/exact-ref-probe'
-import { iterateLines } from '../../../shared/text/line-iteration'
 
 export type PullRequestGitExec = (
   args: string[],
@@ -19,9 +18,27 @@ export type PullRequestRemoteRefState = {
   probeUnknown: boolean
 }
 
+function* iterateGitOutputLines(output: string): Generator<string> {
+  let lineStart = 0
+  for (let index = 0; index < output.length; index++) {
+    const code = output.charCodeAt(index)
+    if (code !== 10 && code !== 13) {
+      continue
+    }
+    yield output.slice(lineStart, index)
+    if (code === 13 && output.charCodeAt(index + 1) === 10) {
+      index++
+    }
+    lineStart = index + 1
+  }
+  if (lineStart <= output.length) {
+    yield output.slice(lineStart)
+  }
+}
+
 function splitGitLines(output: string): string[] {
   const lines: string[] = []
-  for (const rawLine of iterateLines(output)) {
+  for (const rawLine of iterateGitOutputLines(output)) {
     const line = rawLine.trim()
     if (line.length > 0 && isSafeReviewHeadFetchRemote(line)) {
       lines.push(line)
@@ -89,7 +106,7 @@ function parseSuffixRemoteRefs(
   literalBranch: boolean
 ): string[] {
   const refs = new Set<string>()
-  for (const line of iterateLines(output)) {
+  for (const line of iterateGitOutputLines(output)) {
     const separator = line.indexOf(' ')
     if (separator === -1) {
       continue

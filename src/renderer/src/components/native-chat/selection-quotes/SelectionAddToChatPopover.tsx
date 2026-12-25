@@ -173,7 +173,7 @@ export function SelectionAddToChatPopover({
               }}
             >
               <Quote />
-              {t('components.native-chat.addSelectionToChat', 'Add to Chat')}
+              {t('components.native-chat.addSelectionToChat', 'Add to chat')}
             </Button>
           </div>
         </PopoverContent>

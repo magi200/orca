@@ -15,6 +15,9 @@ declare module '@tiptap/core' {
   }
 }
 
-export function getDocIndex(storage: DocLinkStorage): MarkdownDocumentIndex {
+export function getDocIndex(storage: DocLinkStorage): MarkdownDocumentIndex | null {
+  if (storage.documents.length === 0) {
+    return null
+  }
   return getMarkdownDocumentIndex(storage.documents)
 }

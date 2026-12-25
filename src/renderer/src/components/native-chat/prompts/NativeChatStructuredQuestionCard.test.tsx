@@ -37,10 +37,9 @@ const question = (n: number, skippable = true): AgentJournalQuestion => ({
   ...(skippable ? { skippable: true as const } : {})
 })
 
-function renderCard(questions: AgentJournalQuestion[], shouldFocus = false) {
+function renderCard(questions: AgentJournalQuestion[]) {
   const onAnswer = vi.fn()
   const onCancel = vi.fn()
-  container.setAttribute('data-native-chat-root', 'true')
   act(() => {
     root.render(
       <TooltipProvider>
@@ -48,7 +47,6 @@ function renderCard(questions: AgentJournalQuestion[], shouldFocus = false) {
           questions={questions}
           onAnswer={onAnswer}
           onCancel={onCancel}
-          shouldFocus={shouldFocus}
         />
       </TooltipProvider>
     )
@@ -65,13 +63,9 @@ const button = (name: string): HTMLButtonElement => {
 }
 const title = (): string | null =>
   container.querySelector('[data-testid="native-chat-question-card-title"]')!.textContent
-/** Moves one question with the card's keyboard arrow keys. */
-const arrowStep = (key: 'ArrowLeft' | 'ArrowRight'): void => {
-  const card = container.querySelector<HTMLElement>('[data-native-chat-question-card]')!
-  act(() => {
-    card.focus()
-    card.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
-  })
+/** Moves one question with the header's arrows. */
+const step = (direction: 'Previous question' | 'Next question'): void => {
+  act(() => button(direction).click())
 }
 /** Picks an option on the current step and lets the single-select auto-advance run. */
 const pick = (optionIndex: number): void => {
@@ -102,10 +96,11 @@ it('sends a partly answered set when the user skips the later questions and pres
 
 it('offers no Skip on a required question and takes Submit back to it instead of sending', () => {
   // Also how every question from a host that predates skippable questions behaves.
-  const { onAnswer } = renderCard(
-    [question(1), { ...question(2, false), freeTextQuestionId: 'q2' }, question(3)],
-    true
-  )
+  const { onAnswer } = renderCard([
+    question(1),
+    { ...question(2, false), freeTextQuestionId: 'q2' },
+    question(3)
+  ])
 
   pick(1)
   expect(title()).toBe('Question 2?')
@@ -118,8 +113,8 @@ it('offers no Skip on a required question and takes Submit back to it instead of
   })
   expect(title()).toBe('Question 2?')
 
-  // Stepping past it by ArrowRight: the last step says Next and returns to it rather than sending.
-  arrowStep('ArrowRight')
+  // Stepping past it by the header arrow: the last step says Next and returns to it rather than sending.
+  step('Next question')
   act(() => button('Next').click())
   expect(onAnswer).not.toHaveBeenCalled()
   expect(title()).toBe('Question 2?')
@@ -167,10 +162,10 @@ it('counts a picked choice with an empty label as an answer to a required questi
   pick(1)
   pick(0)
   // The non-final required step, revisited: its empty-label pick lets Next through.
-  act(() => button('Back').click())
+  step('Previous question')
   expect(button('Next').disabled).toBe(false)
   // The final required step submits on its empty-label pick.
-  act(() => button('Next').click())
+  step('Next question')
   pick(0)
   expect(onAnswer).toHaveBeenCalledWith({
     kind: 'answers',

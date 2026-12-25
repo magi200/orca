@@ -1,37 +1,18 @@
-import type { MobileBrowserTabOwnership } from '../restoration/mobile-browser-tab-ownership'
+import type { OrcaRuntimeWithStoredMobileSnapshotHasStalePreservedTab as BrowserOwnership } from '../restoration/mobile-session-publication-preservation'
 import type { BrowserTabInfo } from '../../../../shared/browser/runtime/runtime-browser-contracts'
 import type {
   RuntimeMobileSessionTabGroup,
   RuntimeMobileSessionTabsSnapshot
 } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { RuntimeHeadlessTerminalTabTitles } from '../publication/headless-terminal-tab-titles'
+export abstract class RuntimeMobileSessionTabOrder extends RuntimeHeadlessTerminalTabTitles {
+  protected abstract isRendererOwnedMobileBrowserTab(
+    ...args: Parameters<BrowserOwnership['isRendererOwnedMobileBrowserTab']>
+  ): ReturnType<BrowserOwnership['isRendererOwnedMobileBrowserTab']>
 
-export function resolveMobileSessionHostTabId(
-  snapshot: RuntimeMobileSessionTabsSnapshot | undefined,
-  tabId: string
-): string | null {
-  const tab =
-    snapshot?.tabs.find((candidate) => candidate.id === tabId) ??
-    snapshot?.tabs.find(
-      (candidate) => candidate.type === 'terminal' && candidate.parentTabId === tabId
-    ) ??
-    snapshot?.tabs.find(
-      (candidate) => candidate.type === 'browser' && candidate.browserWorkspaceId === tabId
-    )
-  if (!tab) {
-    return null
-  }
-  return tab.type === 'terminal' ? tab.parentTabId : tab.id
-}
+  protected abstract getListedBrowserTabsByPageId(worktreeId: string): Map<string, BrowserTabInfo>
 
-export type RuntimeMobileSessionTabOrderHost = {
-  isRendererOwnedMobileBrowserTab: MobileBrowserTabOwnership['isRendererOwned']
-  getListedBrowserTabsByPageId(worktreeId: string): Map<string, BrowserTabInfo>
-}
-
-export class RuntimeMobileSessionTabOrder {
-  constructor(private readonly host: RuntimeMobileSessionTabOrderHost) {}
-
-  normalize(
+  protected normalizeMobileSessionTabOrder(
     snapshot: RuntimeMobileSessionTabsSnapshot | undefined,
     targetGroup: RuntimeMobileSessionTabGroup,
     tabOrder: readonly string[]
@@ -39,7 +20,7 @@ export class RuntimeMobileSessionTabOrder {
     const normalized: string[] = []
     const seen = new Set<string>()
     for (const tabId of tabOrder) {
-      const hostTabId = resolveMobileSessionHostTabId(snapshot, tabId)
+      const hostTabId = this.resolveMobileSessionHostTabId(snapshot, tabId)
       if (!hostTabId) {
         throw new Error('invalid_tab_order')
       }
@@ -50,9 +31,9 @@ export class RuntimeMobileSessionTabOrder {
       normalized.push(hostTabId)
     }
 
-    const returnedIds = this.collectPublicTabIds(snapshot)
+    const returnedIds = this.collectPublicMobileSessionTabIds(snapshot)
     const expected = targetGroup.tabOrder
-      .map((tabId) => resolveMobileSessionHostTabId(snapshot, tabId) ?? tabId)
+      .map((tabId) => this.resolveMobileSessionHostTabId(snapshot, tabId) ?? tabId)
       // Reorder the sanitized client model; raw groups may contain browser ids hidden from paired web clients.
       .filter((tabId) => returnedIds.has(tabId))
     const structuredIds = expected.filter((tabId) =>
@@ -81,18 +62,20 @@ export class RuntimeMobileSessionTabOrder {
     return normalized
   }
 
-  private collectPublicTabIds(snapshot: RuntimeMobileSessionTabsSnapshot | undefined): Set<string> {
+  protected collectPublicMobileSessionTabIds(
+    snapshot: RuntimeMobileSessionTabsSnapshot | undefined
+  ): Set<string> {
     const ids = new Set<string>()
     if (!snapshot) {
       return ids
     }
-    const liveBrowserTabsByPageId = this.host.getListedBrowserTabsByPageId(snapshot.worktree)
+    const liveBrowserTabsByPageId = this.getListedBrowserTabsByPageId(snapshot.worktree)
     for (const tab of snapshot.tabs) {
       if (tab.type === 'browser') {
         const liveTab = tab.browserPageId
           ? liveBrowserTabsByPageId.get(tab.browserPageId)
           : undefined
-        if (!liveTab && !this.host.isRendererOwnedMobileBrowserTab(snapshot, tab)) {
+        if (!liveTab && !this.isRendererOwnedMobileBrowserTab(snapshot, tab)) {
           continue
         }
         ids.add(tab.id)
@@ -105,5 +88,23 @@ export class RuntimeMobileSessionTabOrder {
       }
     }
     return ids
+  }
+
+  protected resolveMobileSessionHostTabId(
+    snapshot: RuntimeMobileSessionTabsSnapshot | undefined,
+    tabId: string
+  ): string | null {
+    const tab =
+      snapshot?.tabs.find((candidate) => candidate.id === tabId) ??
+      snapshot?.tabs.find(
+        (candidate) => candidate.type === 'terminal' && candidate.parentTabId === tabId
+      ) ??
+      snapshot?.tabs.find(
+        (candidate) => candidate.type === 'browser' && candidate.browserWorkspaceId === tabId
+      )
+    if (!tab) {
+      return null
+    }
+    return tab.type === 'terminal' ? tab.parentTabId : tab.id
   }
 }

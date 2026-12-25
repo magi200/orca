@@ -44,8 +44,7 @@ export const detailCommentSchema = z.looseObject({
   line: prCount('line'),
   startLine: prCount('startLine'),
   threadId: prText('threadId'),
-  isResolved: prFlag('isResolved'),
-  hiddenReason: prText('hiddenReason')
+  isResolved: prFlag('isResolved')
 })
 
 export const detailCommentListSchema = salvagingArray(detailCommentSchema)

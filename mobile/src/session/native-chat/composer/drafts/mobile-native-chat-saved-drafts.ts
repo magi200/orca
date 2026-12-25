@@ -1,7 +1,6 @@
 import type { AgentJournalSkillRef } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
 import { isStructuredAgentSessionTargetSelection } from '../../../../../../src/shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
 import type { StructuredAgentSessionTargetSelection } from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
-import { isPlainRecord } from '../../../../../../src/shared/validation/plain-record'
 
 // The saved shape of a workspace's chat drafts, `{chatDrafts: {[tabId]: draft}}`, in either store.
 
@@ -54,13 +53,6 @@ export type MobileNativeChatSavedQueuedSend = {
   targetSelection?: StructuredAgentSessionTargetSelection
 }
 
-// A group post that failed and came back to the box; sent again unchanged, it keeps this id.
-export type MobileNativeChatUnconfirmedPost = {
-  id: string
-  text: string
-  images: readonly MobileNativeChatSavedImage[]
-}
-
 export type MobileNativeChatSavedDraft = {
   text: string
   skills: readonly AgentJournalSkillRef[]
@@ -70,13 +62,16 @@ export type MobileNativeChatSavedDraft = {
   inFlight: readonly MobileNativeChatInFlightSend[]
   queued?: readonly MobileNativeChatSavedQueuedSend[]
   targetSelection?: MobileNativeChatSavedTargetSelection
-  unconfirmedPost?: MobileNativeChatUnconfirmedPost
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseList<T>(value: unknown, parse: (item: Record<string, unknown>) => T | null): T[] {
   return Array.isArray(value)
     ? value.flatMap((item) => {
-        const parsed = isPlainRecord(item) ? parse(item) : null
+        const parsed = isRecord(item) ? parse(item) : null
         return parsed === null ? [] : [parsed]
       })
     : []
@@ -146,11 +141,7 @@ const parseTarget = (value: unknown): StructuredAgentSessionTargetSelection | un
     : undefined
 
 const parseSavedTarget = (value: unknown): MobileNativeChatSavedTargetSelection | undefined => {
-  if (
-    !isPlainRecord(value) ||
-    typeof value.pickedFromAgent !== 'string' ||
-    !value.pickedFromAgent
-  ) {
+  if (!isRecord(value) || typeof value.pickedFromAgent !== 'string' || !value.pickedFromAgent) {
     return undefined
   }
   const target = parseTarget(value)
@@ -180,23 +171,17 @@ function parseQueued(send: Record<string, unknown>): MobileNativeChatSavedQueued
   }
 }
 
-const parseUnconfirmedPost = (value: unknown): MobileNativeChatUnconfirmedPost | undefined =>
-  isPlainRecord(value) && typeof value.id === 'string' && typeof value.text === 'string'
-    ? { id: value.id, text: value.text, images: parseList(value.images, parseImage) }
-    : undefined
-
 // Anything else, including an older build's terminal drafts, reads as no drafts.
 export function parseSavedDrafts(value: unknown): Map<string, MobileNativeChatSavedDraft> {
   const saved = new Map<string, MobileNativeChatSavedDraft>()
-  if (!isPlainRecord(value) || !isPlainRecord(value.chatDrafts)) {
+  if (!isRecord(value) || !isRecord(value.chatDrafts)) {
     return saved
   }
   for (const [tabId, draft] of Object.entries(value.chatDrafts)) {
-    if (!isPlainRecord(draft) || typeof draft.text !== 'string') {
+    if (!isRecord(draft) || typeof draft.text !== 'string') {
       continue
     }
     const targetSelection = parseSavedTarget(draft.targetSelection)
-    const unconfirmedPost = parseUnconfirmedPost(draft.unconfirmedPost)
     const parsed: MobileNativeChatSavedDraft = {
       text: draft.text,
       skills: parseList(draft.skills, parseSkill),
@@ -205,8 +190,7 @@ export function parseSavedDrafts(value: unknown): Map<string, MobileNativeChatSa
       files: parseList(draft.files, parseFile),
       inFlight: parseList(draft.inFlight, parseInFlight),
       queued: parseList(draft.queued, parseQueued),
-      ...(targetSelection ? { targetSelection } : {}),
-      ...(unconfirmedPost ? { unconfirmedPost } : {})
+      ...(targetSelection ? { targetSelection } : {})
     }
     if (isSavedDraftKept(parsed)) {
       saved.set(tabId, parsed)

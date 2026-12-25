@@ -1,5 +1,5 @@
 import type { AgentStartupShell } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { resolveCommandOnLocalPath } from '../../command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../../ipc/command-path/command-path-resolver'
 import { resolveOpenCodeLaunchModelConfig } from './opencode-launch-model-config'
 import { probeOpenCodeLaunchModelContext } from './opencode-launch-model-context'
 import { isVerifiedOpenCodeConfigModelVersion } from './opencode-model-version-policy'
@@ -15,7 +15,7 @@ export async function applyOpenCodeRootModelOverlay(options: {
   probeEnv: Record<string, string>
   envToDelete: string[]
   cwd?: string
-  /** The startup prompt OrcaVIP quoted onto the command, when it is still there. */
+  /** The startup prompt Orca quoted onto the command, when it is still there. */
   promptBody?: string
 }): Promise<string> {
   if (!isVerifiedOpenCodeConfigModelVersion(options.version)) {

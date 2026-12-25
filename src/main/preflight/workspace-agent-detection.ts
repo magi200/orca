@@ -26,7 +26,10 @@ import {
   type ProjectRuntimeResolutionStore
 } from '../workspaces/execution-host/local-project-runtime-resolution'
 import { resolveLocalMultiRepoFolderRuntime } from '../workspaces/execution-host/local-folder-runtime'
-import { getPreflightWslTarget, type PreflightRuntimeContext } from './preflight-runtime-target'
+import {
+  getPreflightWslTarget,
+  type PreflightRuntimeContext
+} from '../ipc/preflight/preflight-runtime-target'
 import {
   resolveWorktreeHostRouting,
   type WorktreeHostRouting
@@ -202,7 +205,7 @@ export async function detectAgentsOnHost(
   return detectInstalledAgentsWithShellPathHydration(host.context, options)
 }
 
-/** Background detection in a WSL runtime refuses a stopped distro; a user act for it passes. */
+/** Background detection in a WSL runtime refuses a stopped distro (E9); a user act for it passes. */
 export async function assertAgentDetectionHostRunning(host: AgentDetectionHost): Promise<void> {
   const wslTarget = host.kind === 'local' ? getPreflightWslTarget(host.context) : null
   if (wslTarget) {
@@ -243,9 +246,8 @@ export async function refreshAgentsOnHost(
     if (!wsl) {
       recordExplicitNativeAgentRefresh(generation, options, result)
     }
-    const modelCatalogsExpired = userInitiated && !wsl
-    notifyAgentsRefreshedOnHost(modelCatalogsExpired)
-    return userInitiated ? { ...result, modelCatalogsExpired } : result
+    notifyAgentsRefreshedOnHost(userInitiated && !wsl)
+    return result
   }
   return wsl ? refresh() : refreshAtRestCommandContext(refresh)
 }

@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { readLocalFileRange } from '../../../filesystem/local-file-io/local-file-range-read'
 import { validateFileRangeRequest } from '../../../../shared/file-content/file-range-read'
@@ -9,7 +10,7 @@ import { guardWslUncPathAccess } from '../../../wsl/filesystem/wsl-unc-access-ga
 
 export function registerFilesystemChunkReadHandler(
   { store }: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
     'fs:readFileChunk',

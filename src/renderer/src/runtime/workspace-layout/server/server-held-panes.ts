@@ -18,20 +18,12 @@ const REOPEN_TIMEOUT_MS = 60_000
 
 /** Each held terminal pane in the server's layouts, under the server's ids and this desktop's pane key. */
 export function serverHeldPanes(
-  workspaces: Iterable<string>,
-  layoutFor: (key: string) => PublishedWorkspaceLayout | undefined
+  layouts: Iterable<PublishedWorkspaceLayout>
 ): { paneKey: string; pane: ServerHeldPane }[] {
   const held: { paneKey: string; pane: ServerHeldPane }[] = []
-  for (const key of workspaces) {
-    const layout = layoutFor(key)
-    if (!layout) {
-      continue
-    }
+  for (const layout of layouts) {
     for (const tab of layout.tabs) {
-      if (tab.kind !== 'terminal' || !tab.terminal) {
-        continue
-      }
-      for (const pane of tab.terminal.panes ?? []) {
+      for (const pane of tab.kind === 'terminal' ? (tab.terminal?.panes ?? []) : []) {
         if (pane.status === 'held' && isTerminalLeafId(pane.leafId)) {
           held.push({
             // The desktop names a server terminal tab by its terminal (server-layout-frame-ids.ts).

@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   GitHistoryOptions,
@@ -14,7 +15,7 @@ import type { FilesystemHandlerContext } from '../filesystem-handler-context'
 
 export function registerFilesystemGitHistoryHandlers(
   { store }: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   ipc.handle(
     'git:refs',

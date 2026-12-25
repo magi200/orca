@@ -155,7 +155,7 @@ const CASES: Case[] = [
   [
     AG,
     'antigravityUsageCommandUnsupported',
-    `${NA} This version of the Antigravity CLI answers \`/usage\` as a prompt instead of a command, so OrcaVIP stopped asking rather than spend quota on it. Update \`agy\` and restart OrcaVIP.`
+    `${NA} This version of the Antigravity CLI answers \`/usage\` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update \`agy\` and restart Orca.`
   ],
   [
     AG,
@@ -205,11 +205,6 @@ const CASES: Case[] = [
   ],
   [AG_GATE, 'antigravitySignedOut', `${NA} Sign in with \`agy\` to report this account’s quota.`],
   [AG_GATE, 'antigravityRefreshCancelled', 'Antigravity usage refresh was cancelled.'],
-  [
-    '../../../shared/agent-usage/rate-limits/antigravity-unconfirmed-usage.ts',
-    'antigravityAccountUnconfirmed',
-    `${NA} OrcaVIP could not confirm which account it belongs to. Refresh usage to try again.`
-  ],
   [
     AG_CMD,
     'antigravityCliTooOld',

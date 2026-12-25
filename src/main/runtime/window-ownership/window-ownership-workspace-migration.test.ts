@@ -420,11 +420,9 @@ function registerUpgradeHandler(store: Store, ownership: WindowOwnershipService)
   const fakeRuntime: Parameters<typeof registerProjectGroupHandlers>[2] = {
     checkProjectGroupHooks: vi.fn(),
     assertNoLiveChildWorker: vi.fn(),
+    assertAgentSessionStoreWritable: vi.fn().mockResolvedValue(undefined),
     migrateClientSessionTabSelections: vi.fn(),
-    workspaceChatRecords: {
-      assertWritable: vi.fn().mockResolvedValue(undefined),
-      rekeyMigrated: vi.fn().mockResolvedValue({ incomplete: false })
-    },
+    rekeyMigratedWorkspaceSessions: vi.fn().mockResolvedValue({ incomplete: false }),
     invalidateResolvedWorktreeCache: vi.fn(),
     invalidateWorktreeScanCacheForRepo: vi.fn(),
     windowOwnership: ownership

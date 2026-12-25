@@ -5,6 +5,7 @@ import {
   CLAIMED_OWNER_PATTERN,
   claimedOwnerFileName,
   claimRecordFileName,
+  hasCode,
   inspectManagedHookLock,
   ownerFileName,
   parseClaim,
@@ -14,7 +15,6 @@ import {
   type ManagedHookLockOwner
 } from './managed-hook-lock-records'
 import { readManagedHookProcessIdentity } from './managed-hook-owner-identity'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 export type ManagedHookLockRemoval = 'removed' | 'active' | 'foreign' | 'unverifiable'
 
@@ -57,7 +57,7 @@ async function resolveClaimSource(
       ? { kind: 'ready', sourcePath: ownerPath }
       : { kind: 'unverifiable' }
   } catch (error) {
-    if (!isFileMissing(error)) {
+    if (!hasCode(error, 'ENOENT')) {
       throw error
     }
   }
@@ -78,7 +78,7 @@ async function resolveClaimSource(
       claimedOwner.claimToken
     )
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (hasCode(error, 'ENOENT')) {
       return { kind: 'unverifiable' }
     }
     throw error
@@ -133,7 +133,7 @@ async function claimManagedHookLock(
       // Rename elects one claimant while preserving the hard-link witness.
       await rename(source.sourcePath, claimedOwnerPath)
     } catch (error) {
-      if (isFileMissing(error)) {
+      if (hasCode(error, 'ENOENT')) {
         return { kind: 'contended' }
       }
       throw error
@@ -195,7 +195,7 @@ export async function removeManagedHookLock(
     try {
       await unlink(lockPath)
     } catch (error) {
-      if (!isFileMissing(error)) {
+      if (!hasCode(error, 'ENOENT')) {
         return 'unverifiable'
       }
     }

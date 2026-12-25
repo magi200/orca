@@ -34,6 +34,7 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'isCreatingPr'
     | 'isPublishingBranch'
     | 'isRemoteOperationActive'
+    | 'isSyncingBranch'
     | 'orcaRebase'
     | 'panelContextKey'
     | 'setEmptyRefreshing'
@@ -91,7 +92,6 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'handleSyncBranch'
     | 'handlePullBranch'
     | 'handleForcePushBranch'
-    | 'isSyncingBranch'
     | 'isPullingBranch'
     | 'isForcePushingBranch'
   > &

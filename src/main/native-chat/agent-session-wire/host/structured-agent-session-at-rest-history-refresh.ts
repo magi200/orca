@@ -7,7 +7,6 @@ import type {
   AgentSessionOwnerObservation
 } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { keptRunningProviderRelayPid } from '../../../provider-relay/app-provider-relays'
-import { noteStructuredAgentSessionCompacted } from './structured-agent-session-compacted-context'
 import type { StructuredAgentSessionConversationOpenDeps } from './structured-agent-session-conversation-open'
 import type { StructuredAgentSessionHostSession } from './structured-agent-session-host-types'
 import { structuredAgentSessionKeptAtOpen } from './structured-agent-session-kept-at-open'
@@ -66,10 +65,7 @@ export function buildAtRestAuthorityCheck(
 export type RefreshOpenAtRestHistoryContext = {
   tasks?: StructuredAgentSessionTaskQueue
   clientDelivery?: { childWorkOpen: (id: string) => boolean }
-  deps: Pick<
-    StructuredAgentSessionConversationOpenDeps,
-    'store' | 'logger' | 'agents' | 'turnContext'
-  >
+  deps: Pick<StructuredAgentSessionConversationOpenDeps, 'store' | 'logger' | 'agents'>
   sessions: Map<string, StructuredAgentSessionHostSession>
   isStarting: (id: string) => boolean
   runtimeState?: {
@@ -122,7 +118,6 @@ export async function refreshOpenStructuredAgentSessionAtRestHistory(
       throw new Error('session-child-active')
     }
   })
-  const { currentFence } = record
   try {
     assertCurrent()
     await adapter.reconcileAtRestHistory({
@@ -130,7 +125,6 @@ export async function refreshOpenStructuredAgentSessionAtRestHistory(
       journal: session.journal,
       logger: context.deps.logger,
       assertCurrent,
-      onCompacted: () => noteStructuredAgentSessionCompacted(context.deps, sessionId, currentFence),
       ...(context.signal ? { signal: context.signal } : {})
     })
   } catch (error) {

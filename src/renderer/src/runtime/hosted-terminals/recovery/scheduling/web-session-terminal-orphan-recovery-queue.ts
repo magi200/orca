@@ -84,3 +84,15 @@ export function supersedeTerminalRecovery(key: string): void {
     recoveryQueues.delete(key)
   }
 }
+
+export function clearTerminalRecoveryQueues(): void {
+  for (const queue of recoveryQueues.values()) {
+    if (queue.active) {
+      queue.active.superseded = true
+    }
+    if (queue.queued) {
+      queue.queued.resolve(null)
+    }
+  }
+  recoveryQueues.clear()
+}

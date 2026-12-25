@@ -1,6 +1,5 @@
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
 import { parseUsageRetryAfterMs } from '../usage-retry-after'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export class OAuthUsageError extends Error {
   constructor(
@@ -18,7 +17,7 @@ export class ClaudeUsageRequestError extends Error {
   readonly failureKind: 'network' | 'parse'
 
   constructor(cause: unknown) {
-    super(errorMessage(cause), { cause })
+    super(cause instanceof Error ? cause.message : String(cause), { cause })
     this.failureKind = classifyThrownUsageRequestError(cause)
   }
 }

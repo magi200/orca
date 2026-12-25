@@ -32,6 +32,12 @@ export function readInheritedAgentArgs(
   return lowerActionArgumentChoices(source.actions?.[actionId] ?? {}) ?? ''
 }
 
+export function actionAgentSelectValue(
+  agentId: TuiAgent | CustomAgentId | null | undefined
+): string {
+  return agentId ?? DEFAULT_AGENT_VALUE
+}
+
 export function resolveAgentArgsPlaceholderAgent(
   agentId: TuiAgent | CustomAgentId | null | undefined,
   source: SourceControlAiSettings,
@@ -74,7 +80,7 @@ export function commandTemplateStateLabel(
   return args.inheritedTemplate === DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES[args.actionId]
     ? t(
         'auto.components.settings.RepositorySourceControlAiLabels.orcaDefaultPrompt',
-        'OrcaVIP default prompt'
+        'Orca default prompt'
       )
     : t(
         'auto.components.settings.RepositorySourceControlAiLabels.globalCustomPrompt',

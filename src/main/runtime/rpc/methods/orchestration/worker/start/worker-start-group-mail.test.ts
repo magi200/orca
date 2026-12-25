@@ -27,7 +27,7 @@ import {
   hostTestOperationId
 } from '../../../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { readTestHostJournal } from '../../../../../../native-chat/agent-session-journal/chat-reads/journal-observation.test-support'
+import { readTestHostJournal } from '../../../../../../native-chat/agent-session-journal/journal-observation.test-support'
 import { testOrcaSessionId } from '../../../../../../../shared/agent-session/identity/orca-session-address-test-fixture'
 import type { OrchestrationSessionCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -276,7 +276,7 @@ const MAIL: AgentMessageSource = {
   orchestration: { message: 'mail-notice', mailbox: 'term_b', dispatchId: null, messages: [] }
 }
 
-/** The room's turn as deliverTurn sends it, then a turn OrcaVIP's continue after a usage limit opened
+/** The room's turn as deliverTurn sends it, then a turn Orca's continue after a usage limit opened
  *  (sent by the host, naming no sender), or with `person`, a send the room never made. */
 async function roomTurnThenContinue({ person = false } = {}) {
   const current = await createQueuedMessageTestRig({ sessionId: COORD })
@@ -305,7 +305,7 @@ async function roomTurnThenContinue({ person = false } = {}) {
 }
 
 const ACTING_LOOKUPS = {
-  requestIdsOf: () => [],
+  isBotRequest: () => false,
   botRequestActsFor: () => null,
   conversationActsFor: [],
   conversationWorkspaceId: null
@@ -322,7 +322,7 @@ const stopLead = (groups: ReturnType<typeof runtimeBotGroups>, sequence: number)
 }
 
 it.each([false, true])(
-  "continues the room request in OrcaVIP's continue turn after a usage limit (woken after it: %s)",
+  "continues the room request in Orca's continue turn after a usage limit (woken after it: %s)",
   async (woken) => {
     const { current, groups, owner, roomId, continueId, scope } = await roomTurnThenContinue()
     await writeLeadTurn(current, 'continue-turn', woken ? 'completed' : 'running', continueId)
@@ -370,9 +370,9 @@ async function mailTurnAfter(person: boolean) {
   return { ...opened, mailId }
 }
 
-it("scopes a peer send in a mail turn reading back to OrcaVIP's continue to its room request", async () => {
+it("scopes a peer send in a mail turn reading back to Orca's continue to its room request", async () => {
   const { groups, owner, mailId, scope } = await mailTurnAfter(false)
-  // A worker report is no request, so the mail turn's acting turn reads back to OrcaVIP's continue.
+  // A worker report is no request, so the mail turn's acting turn reads back to Orca's continue.
   await expect(scope()).resolves.toMatchObject({
     rootRequestId: owner.id,
     rootSequence: owner.sequence,
@@ -418,7 +418,7 @@ it.each([
   ['continue', 40],
   ['mail', 40]
 ] as const)(
-  "keeps a peer send from OrcaVIP's %s turn on its own room request after the seat moves on (%i turns later)",
+  "keeps a peer send from Orca's %s turn on its own room request after the seat moves on (%i turns later)",
   async (kind, laterTurns) => {
     const mail = kind === 'mail' ? await mailTurnAfter(false) : null
     const opened = mail ?? (await roomTurnThenContinue())

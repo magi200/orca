@@ -69,7 +69,7 @@ export type WorkspaceCleanupBlocker =
   | 'bot-storage-unverified'
   | 'open-pr'
   | 'ssh-disconnected'
-  /** A refused repo's last-known row: its distro is stopped, so its Git state is unverified. */
+  /** A refused repo's last-known row: its distro is stopped, so its Git state is unverified (E9). */
   | 'wsl-stopped'
   | 'git-status-error'
   | 'dirty-files'
@@ -322,7 +322,7 @@ export function getWorkspaceCleanupAutomationRunReasons(
     : []
 }
 
-/** Newest activity stamp OrcaVIP itself persisted; 0 when it never observed the workspace. */
+/** Newest activity stamp Orca itself persisted; 0 when it never observed the workspace. */
 export function getPersistedWorkspaceCleanupActivityAt(workspace: {
   createdAt?: number
   lastActivityAt: number

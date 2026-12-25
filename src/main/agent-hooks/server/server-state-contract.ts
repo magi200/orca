@@ -91,6 +91,13 @@ export abstract class AgentHookServerStateContract {
     freshRun?: boolean
   ): EnrichedAgentHookEventPayload
 
+  protected abstract hashPromptForTelemetryDedupe(prompt: string): string
+
+  protected abstract maybeTrackAgentPromptSent(
+    payload: AgentHookEventPayload,
+    previousStatus: EnrichedAgentHookEventPayload | undefined
+  ): void
+
   protected abstract stampObservation(
     payload: AgentHookEventPayload,
     origin: AgentStatusObservationOrigin,
@@ -113,6 +120,28 @@ export abstract class AgentHookServerStateContract {
   protected abstract clearTranscriptPoll(paneKey: string): void
 
   protected abstract clearAllTranscriptPolls(): void
+
+  protected abstract scheduleTranscriptPoll(
+    source: AgentHookSource,
+    body: unknown,
+    original: EnrichedAgentHookEventPayload
+  ): void
+
+  protected abstract scheduleAssistantMessageRetry(
+    source: AgentHookSource,
+    body: unknown,
+    original: EnrichedAgentHookEventPayload,
+    attempt?: number,
+    discoveryReady?: boolean
+  ): void
+
+  protected abstract applyAssistantMessageRetry(
+    source: AgentHookSource,
+    body: unknown,
+    original: EnrichedAgentHookEventPayload,
+    nextAttempt: number,
+    requireExactOriginal: boolean
+  ): void
 
   protected abstract getPersistedPaneKeyAliases(): LegacyPaneKeyAliasEntry[]
 
@@ -173,6 +202,8 @@ export abstract class AgentHookServerStateContract {
     paneKey: string,
     options?: { preserveAuthority?: boolean }
   ): EnrichedAgentHookEventPayload | null
+
+  protected abstract maybeWriteEndpointFile(): void
 
   protected abstract hydrateLastStatusFromDisk(): void
 

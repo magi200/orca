@@ -5,7 +5,6 @@ import type {
   CommandOf,
   LayoutApplyReply,
   LayoutCommand,
-  LayoutCommandResult,
   RenameTabsCommand,
   UntitledTab
 } from '../../../../shared/workspace-layout/workspace-layout-command-types'
@@ -51,11 +50,7 @@ export type WindowLayoutCommandFollowUps = {
   /** Agent status and orchestration records follow a pane moved to another tab. */
   onPaneMoved?: (move: TerminalLeafMoveRequest) => void
   /** Every pane close main applies is the user's; effects name the terminal it ended. */
-  onUserPaneClose?: (
-    close: CommandOf<'closePane'>,
-    effects: LayoutEffects,
-    result: LayoutCommandResult
-  ) => void
+  onUserPaneClose?: (close: CommandOf<'closePane'>, effects: LayoutEffects) => void
   /** Someone named a terminal's tab, or reset its name (null); only a tab's sole pane takes it. */
   onTabNamed?: (terminalTabId: string, title: string | null) => void
 }
@@ -67,7 +62,7 @@ export async function applyWindowLayoutCommand(
   hostIdsFor: (worktreeId: string, tabId: string | null) => WorkspaceSessionPartitionId[],
   command: WindowLayoutCommand,
   followUps: WindowLayoutCommandFollowUps = {},
-  /** Main's live facts in, the command's effects out (never in the reply). */
+  /** Layout-owner build: main's live facts in, the command's effects out (never in the reply). */
   run?: LayoutCommandRunOptions
 ): Promise<LayoutApplyReply> {
   if (command.type === 'renameTabs') {
@@ -162,24 +157,8 @@ export async function applyWindowLayoutCommand(
     return reply
   }
   const { workspace, tabId, leafId } = command
-  // Cancel pending launches in user-closed panes, as legacy close did; a close that may be refused cancels none until admitted.
-  const cancelLaunches = (): void =>
-    markAgentLaunchesClosedByUser(workspace, { kind: 'pane', tabId, leafId })
-  const admit = run?.admit
-  if (admit) {
-    run = {
-      ...run,
-      admit: (partitions) => {
-        const admitted = admit(partitions)
-        if (admitted) {
-          cancelLaunches()
-        }
-        return admitted
-      }
-    }
-  } else {
-    cancelLaunches()
-  }
+  // Cancel pending launches in user-closed panes, as legacy close did.
+  markAgentLaunchesClosedByUser(workspace, { kind: 'pane', tabId, leafId })
   const closeCommand = {
     type: 'closePane' as const,
     workspace,
@@ -192,9 +171,9 @@ export async function applyWindowLayoutCommand(
     ? {
         ...run,
         // Retire before the run's own effects start stopping the closed terminal.
-        onEffects: (effects: LayoutEffects, result: LayoutCommandResult) => {
-          onUserPaneClose(closeCommand, effects, result)
-          run?.onEffects?.(effects, result)
+        onEffects: (effects: LayoutEffects) => {
+          onUserPaneClose(closeCommand, effects)
+          run?.onEffects?.(effects)
         }
       }
     : run

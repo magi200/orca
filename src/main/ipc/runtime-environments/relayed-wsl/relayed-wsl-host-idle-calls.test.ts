@@ -1,4 +1,4 @@
-// Safety net: a window call to a relayed WSL host its machine lists idle goes idle-passive
+// E9 safety net: a window call to a relayed WSL host its machine lists idle goes idle-passive
 // unless a person asked (`wake`), so a caller that forgot to tag it can't wake the host. The
 // machine's side is the real phone gate, fed the request's own tag as its relay reads it.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -23,7 +23,7 @@ type MachineState = {
   machineAnswersNext: boolean
   // The machines paired here.
   paired: string[]
-  // The distro itself is stopped (not stopped idle by OrcaVIP): nothing runs, nothing may start it.
+  // The distro itself is stopped (not stopped idle by Orca): nothing runs, nothing may start it.
   distroStopped: boolean
 }
 const { state } = vi.hoisted(() => {

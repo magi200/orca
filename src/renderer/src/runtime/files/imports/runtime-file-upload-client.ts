@@ -7,12 +7,10 @@ import {
   DROP_STAGING_RELATIVE_DIR
 } from '../../../../../shared/file-import/drop-staging-ignore'
 import type { RuntimeFileOperationArgs } from '../runtime-file-client-types'
-import { readRuntimeHostContact } from '../../hosts/connections/runtime-host-contact-regained'
 import {
   callRuntimeFileImportMutation,
   type RuntimeFileImportSession
 } from '../mutations/runtime-file-mutation-rpc'
-import { removeRuntimeTempFile } from '../mutations/runtime-temp-file-removal'
 import {
   getRemoteFileArgs,
   joinRuntimeRelativePath,
@@ -41,7 +39,6 @@ export async function uploadRuntimeFileWithoutClobber(
   expectedExecutionHostId?: 'local' | `ssh:${string}`
 ): Promise<void> {
   const tempRelativePath = runtimeSiblingTempPath(relativePath, 'upload')
-  const contactAtStart = readRuntimeHostContact(session.target.environmentId)
   try {
     session.assertCurrent()
     // Main owns file/socket handles and streams slices; renderer never loads the whole body.
@@ -77,17 +74,20 @@ export async function uploadRuntimeFileWithoutClobber(
       30_000
     )
   } finally {
-    const temp = {
-      worktree: toRuntimeWorktreeSelector(worktreeId),
-      relativePath: tempRelativePath,
-      recursive: false,
-      expectedSshTargetId,
-      expectedSshConnectionGeneration,
-      expectedExecutionHostId
-    }
-    await removeRuntimeTempFile(session, temp, contactAtStart, () =>
-      callRuntimeFileImportMutation(session, 'files.delete', temp, 15_000, { background: true })
-    )
+    await callRuntimeFileImportMutation(
+      session,
+      'files.delete',
+      {
+        worktree: toRuntimeWorktreeSelector(worktreeId),
+        relativePath: tempRelativePath,
+        recursive: false,
+        expectedSshTargetId,
+        expectedSshConnectionGeneration,
+        expectedExecutionHostId
+      },
+      15_000,
+      { background: true }
+    ).catch(() => {})
   }
 }
 

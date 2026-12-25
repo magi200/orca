@@ -82,10 +82,9 @@ export function useMonacoEditorDecorations(params: {
     conflictDecorationsRef.current.set(decorations)
   }, [conflictDecorationsEnabled, content, mountedEditor])
 
-  // Monaco's mount callback can hold an older list than the one that arrived while it mounted.
   useEffect(() => {
     updateMarkdownCompletionDocuments()
-  }, [mountedEditor, updateMarkdownCompletionDocuments])
+  }, [updateMarkdownCompletionDocuments])
 
   useEffect(() => {
     const completionOwner = completionOwnerRef.current

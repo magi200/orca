@@ -21,6 +21,7 @@ import {
 } from './config-toml-hook-trust-read'
 import { upsertProjectTrustContent as upsertProjectTrustLevelInContent } from './config-toml-project-trust'
 import { observe } from '../../configuration/codex-path-observation'
+import '../../configuration/toml/config-toml-syntax'
 
 export type CodexEventLabel =
   | 'pre_tool_use'
@@ -36,8 +37,7 @@ export type CodexEventLabel =
   | 'stop'
   | 'interrupt'
 
-/** Where Codex keys a hook's trust. */
-export type CodexHookPosition = {
+export type CodexTrustEntry = {
   /** Path on disk to the hooks.json that declares the hook (the "key_source"). */
   sourcePath: string
   eventLabel: CodexEventLabel
@@ -45,9 +45,6 @@ export type CodexHookPosition = {
   groupIndex: number
   /** 0-based index of the handler within the matcher group's `hooks` array. */
   handlerIndex: number
-}
-
-export type CodexTrustEntry = CodexHookPosition & {
   /** The exact `command` string written to hooks.json. */
   command: string
   /** Seconds: Interrupt defaults to 1 and clamps to 1–3; other events default to 600, minimum 1. */
@@ -63,15 +60,6 @@ export type CodexTrustEntry = CodexHookPosition & {
   enabled?: boolean
 }
 
-/** A hook whose hash OrcaVIP can't compute, written only with one Codex recorded. */
-type CodexRecordedTrustEntry = CodexHookPosition & {
-  command?: undefined
-  trustedHash: string
-  enabled?: boolean
-}
-
-export type CodexHookTrustWrite = CodexTrustEntry | CodexRecordedTrustEntry
-
 export type CodexHookTrustState = {
   trustedHash?: string
   enabled?: boolean
@@ -82,7 +70,7 @@ export type CodexProjectTrustLevel = 'trusted' | 'untrusted'
 /** Preserve unrelated config bytes and refuse edits that would break previously loadable TOML. */
 export function upsertHookTrustEntries(
   configPath: string,
-  entries: readonly CodexHookTrustWrite[]
+  entries: readonly CodexTrustEntry[]
 ): void {
   editLoadableHookTrustConfig(configPath, 'seed', (existing) =>
     upsertHookTrustEntriesInContent(existing, entries)
@@ -154,7 +142,7 @@ export function assertLoadableHookTrustConfig(
 ): void {
   if (isLoadableToml(previous) && !isLoadableToml(contents)) {
     throw new CodexConfigTomlRefusedError(
-      `${configPath} defines hook approvals in a form OrcaVIP cannot add to without breaking it`
+      `${configPath} defines hook approvals in a form Orca cannot add to without breaking it`
     )
   }
 }

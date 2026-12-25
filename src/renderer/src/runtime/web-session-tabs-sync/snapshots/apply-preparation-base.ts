@@ -34,8 +34,6 @@ import {
   collectHostRetiredTerminals,
   isTerminalRowRetiredByHost
 } from '../tab-projection/host-retired-terminal-rows'
-import { LOCAL_STRUCTURED_SESSION_OWNER } from '../../native-chat/local-sessions/local-structured-session-owner'
-import { wslMovedLocalChatIds } from '@/store/repos/wsl-moved-host-chat-copies'
 import { hostSnapshotAffirmsWorktreeContents } from '../../../../../shared/remote-runtime/session-graph/host-session-snapshot-authority'
 import { logHostTerminalTabsShrunk } from '../tab-projection/host-terminal-tab-drop-log'
 
@@ -55,15 +53,21 @@ export function prepareWebSessionTabsSnapshotBase(
     worktreeId,
     new Set(rawSnapshot.tabs.map((tab) => snapshotHostTabId(tab)))
   )
-  const localChatIds =
-    environmentId === LOCAL_STRUCTURED_SESSION_OWNER
-      ? undefined
-      : wslMovedLocalChatIds(state.wslMovedProjects)
-  const isLeftOut = (tab: RuntimeMobileSessionTabsResult['tabs'][number]): boolean =>
-    (tab.type === 'agent-session' && localChatIds?.has(tab.sessionId) === true) ||
+  const snapshot: RuntimeMobileSessionTabsResult = rawSnapshot.tabs.some((tab) =>
     isWebSessionCloseIntentPending({ environmentId }, worktreeId, snapshotHostTabId(tab), now)
-  const snapshot: RuntimeMobileSessionTabsResult = rawSnapshot.tabs.some(isLeftOut)
-    ? { ...rawSnapshot, tabs: rawSnapshot.tabs.filter((tab) => !isLeftOut(tab)) }
+  )
+    ? {
+        ...rawSnapshot,
+        tabs: rawSnapshot.tabs.filter(
+          (tab) =>
+            !isWebSessionCloseIntentPending(
+              { environmentId },
+              worktreeId,
+              snapshotHostTabId(tab),
+              now
+            )
+        )
+      }
     : rawSnapshot
   carryBrowserInitializationReceipt(rawSnapshot, snapshot)
   // Why: only a caller-recorded create intent may focus its arriving tab; unsolicited server-active must not steal focus (#5435).

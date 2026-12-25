@@ -1,5 +1,3 @@
-import { errorMessage } from '../errors/error-message'
-
 export type JiraSummaryLookupErrorCode = 'disconnected' | 'auth' | 'not-found' | 'read-failed'
 
 const ERROR_PREFIX = 'jira_summary_lookup:'
@@ -30,7 +28,7 @@ export function getJiraSummaryLookupErrorCode(error: unknown): JiraSummaryLookup
       return code
     }
   }
-  const message = errorMessage(error)
+  const message = error instanceof Error ? error.message : String(error)
   const match = message.match(/jira_summary_lookup:(disconnected|auth|not-found|read-failed)/)
   return (match?.[1] as JiraSummaryLookupErrorCode | undefined) ?? null
 }

@@ -58,16 +58,10 @@ export function agySwitchDeferral(
   states.set(service, provider)
   const { cuts } = provider
   /** A note would repeat an onward hop's own, and a chat that moved on needs none. */
-  const stopped = (entries: readonly Entry[], timedOut = false) =>
+  const stopped = (entries: readonly Entry[]) =>
     entries
       .filter(({ trigger }) => !trigger.onward && isCurrent(trigger))
-      .map(({ trigger }) => {
-        const skip = couldNotCheck(trigger)
-        if (timedOut) {
-          skip.timedOut = true
-        }
-        return skip
-      })
+      .map(({ trigger }) => couldNotCheck(trigger))
   const expired = (entry: Entry, cut: CutState | undefined, now: number) =>
     cut !== undefined &&
     (cut.finishedAt !== undefined ||
@@ -125,7 +119,7 @@ export function agySwitchDeferral(
           due.push(entry)
         }
       }
-      return { due, held, expired: stopped(ended, true) }
+      return { due, held, expired: stopped(ended) }
     },
     /** True once this cut read its accounts in an attempt that was cut short. */
     cacheOnly: (entry: Entry) => cuts.get(keyOf(entry))?.verifiedOnce === true,
@@ -167,7 +161,7 @@ export function agySwitchDeferral(
           expired(entry, cut, now)
         ) {
           finish(key, cut, now)
-          reasons.push(...stopped([entry], true))
+          reasons.push(...stopped([entry]))
           return
         }
         cut.nextRetryAt = now + RETRY_MS
@@ -239,7 +233,6 @@ export async function openAgyAttempt<E extends Entry>(
   return {
     due,
     settle,
-    blocked: () => stop !== undefined,
     cacheOnly: (entry: E) => deferral.cacheOnly(entry),
     /** Whether a failed selection ends quietly; one stopped before it published ends the attempt. */
     swallows(error: unknown, unpublished: boolean) {

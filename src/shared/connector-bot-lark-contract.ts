@@ -17,9 +17,7 @@ export const LARK_CONNECT_ERRORS = {
   platformPolicy: 'platform_policy',
   botFeatureDisabled: 'bot_feature_disabled',
   network: 'network_error',
-  apiRefused: 'api_refused',
-  /** The host's own endpoint env override is malformed; `detail` names it without its value. */
-  invalidEndpointSetting: 'invalid_endpoint_setting'
+  apiRefused: 'api_refused'
 } as const
 
 /** The SDK's own App ID check: its WebSocket client silently never starts for any other shape. */
@@ -155,8 +153,7 @@ export type ConnectorLarkCheckApprovalResult = {
 
 /** `app`: another app's bot in one of the chats, not a person. */
 export type ConnectorLarkPerson = { openId: string; name: string; app?: true }
-/** `nameShared`: another of the bot's groups has the same name, so the name alone doesn't say which. */
-export type ConnectorLarkGroup = { chatId: string; name: string; nameShared?: true }
+export type ConnectorLarkGroup = { chatId: string; name: string }
 export type ConnectorLarkPeopleResult = {
   people: ConnectorLarkPerson[]
   groups?: ConnectorLarkGroup[]

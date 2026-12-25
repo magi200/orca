@@ -4,12 +4,12 @@ import type { ConnectorReplyJournal } from './connector-reply-outbox'
 import type { ConnectorWakeSocketFactory } from './connector-wake-socket'
 import type { InviteWakeSignIn } from './connector-invite-wake'
 
-/** What a host's link to the OrcaVIP Cloud connector is built from. */
+/** What a host's link to the Orca Cloud connector is built from. */
 export type ConnectorCloudOptions = {
   userDataPath: string
   origin: string
   machine: ConnectorMachine
-  /** The signed-in OrcaVIP account, or null while signed out. */
+  /** The signed-in Orca account, or null while signed out. */
   account: () => string | null
   /** Quitting or relaunching into another profile: nothing new starts, as for the relay. */
   isFenced: () => boolean
@@ -20,7 +20,7 @@ export type ConnectorCloudOptions = {
   /** The signed-in account is another one, or none: setups in flight belong to the old one. */
   onAccountSwitched?: () => void
   fetchImpl?: typeof globalThis.fetch
-  /** The journal's reply outbox; null while no journal is open. */
+  /** The journal's reply outbox (design item 125); null while no journal is open. */
   replyJournal?: () => ConnectorReplyJournal | null
   /** A Slack reply or turn-end settled (accepted after journal.sent, or dropped). */
   onRepliesSettled?: (externalId?: string) => void

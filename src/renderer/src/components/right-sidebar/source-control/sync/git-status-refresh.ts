@@ -6,7 +6,7 @@ import {
   getCachedAutomaticPushTargetUpstreamStatus,
   invalidateAutomaticPushTargetUpstreamStatusCache,
   storeCachedAutomaticPushTargetUpstreamStatus
-} from '@/store/slices/editor/git/push-target-upstream-refresh-cache'
+} from './push-target-upstream-refresh-cache'
 import type {
   GitStatusResult,
   GitUpstreamStatus
@@ -164,7 +164,7 @@ export async function refreshGitStatusForWorktree({
       return
     }
     if (pushTarget) {
-      // Use OrcaVIP's explicit publish target for PR-created worktrees rather than Git's configured upstream.
+      // Use Orca's explicit publish target for PR-created worktrees rather than Git's configured upstream.
       const cachedUpstreamStatus = getCachedAutomaticPushTargetUpstreamStatus({
         target,
         worktreeId,

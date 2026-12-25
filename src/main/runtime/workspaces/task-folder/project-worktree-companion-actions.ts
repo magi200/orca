@@ -31,7 +31,7 @@ export function findCompanionGitMember(
   )
 }
 
-/** Only a user act (commit, push, a diff's open or Retry) may wake the member's stopped WSL distro. */
+/** Only a user act (commit, push, a diff's open or Retry) may wake the member's stopped WSL distro (E9). */
 const onMember = <T>(member: TaskFolderMemberCheckout, wake: boolean, act: () => Promise<T>) =>
   guardWslUncPathAccess(member.checkoutPath, act, { wake })
 

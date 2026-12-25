@@ -112,13 +112,9 @@ export function AgentLaunchPickerMenu({
   const focusSearch = useCallback(() => {
     root.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true })
   }, [])
-  const matchingSetups = setupDisabled ? [] : searchAgentPickerSetups(entries, query)
+  const setups = setupDisabled ? [] : searchAgentPickerSetups(entries, query)
   const zeroReady = !query.trim() && isAgentMenuZeroReady(model)
-  const matchingEntries = zeroReady
-    ? []
-    : listAgentPickerEntries(entries, query, [value?.agent, agent])
-  const setups = [...matchingSetups]
-  const visible = [...matchingEntries]
+  const visible = zeroReady ? [] : listAgentPickerEntries(entries, query, [value?.agent, agent])
   // Filtering changes presentation; an active owner survives its result row disappearing.
   if (activeSetup) {
     const entry = entries.find((entry) => entry.agent === activeSetup.agent)
@@ -154,11 +150,9 @@ export function AgentLaunchPickerMenu({
   const enabled = (entry: AgentPickerEntry) => !disabled && entry.surfaces.length > 0
   const showBlankTerminal = !!onSelectBlankTerminal && agentPickerBlankTerminalMatches(query)
   // Why: a query naming an agent ("codex") should surface that agent before other agents' model setups.
-  const firstEntry = showBlankTerminal ? undefined : matchingEntries.find(enabled)
+  const firstEntry = showBlankTerminal ? undefined : visible.find(enabled)
   const firstSetup =
-    showBlankTerminal || firstEntry
-      ? undefined
-      : matchingSetups.find((setup) => enabled(setup.entry))
+    showBlankTerminal || firstEntry ? undefined : setups.find((setup) => enabled(setup.entry))
   const showSearchDefault = searchFocused && query.trim().length > 0
   const shownChoices = (choices ?? []).filter(
     (choice) => !query.trim() || choiceMatches(choice, query)
@@ -202,10 +196,12 @@ export function AgentLaunchPickerMenu({
               event.stopPropagation()
               if (event.key === 'Enter' || event.key === 'ArrowDown') {
                 event.preventDefault()
-                const first = root.current?.querySelector<HTMLElement>(
+                const results =
                   event.key === 'Enter'
-                    ? '[data-agent-picker-agent-results] [role="menuitem"]:not([data-disabled], [data-search-excluded])'
-                    : '[data-agent-picker-results] [role="menuitem"]:not([data-disabled])'
+                    ? '[data-agent-picker-agent-results]'
+                    : '[data-agent-picker-results]'
+                const first = root.current?.querySelector<HTMLElement>(
+                  `${results} [role="menuitem"]:not([data-disabled])`
                 )
                 if (event.key === 'Enter') {
                   first?.click()
@@ -254,7 +250,6 @@ export function AgentLaunchPickerMenu({
                     entry={entry}
                     mode={mode}
                     searchDefault={showSearchDefault && entry === firstEntry}
-                    searchExcluded={!matchingEntries.includes(entry)}
                     source={source}
                     selected={value?.agent === entry.agent ? value : undefined}
                     setupDisabled={setupDisabled}
@@ -288,7 +283,6 @@ export function AgentLaunchPickerMenu({
                     returnFocus={hideSearch ? undefined : focusSearch}
                     label={setup.label}
                     searchDefault={showSearchDefault && setup === firstSetup}
-                    searchExcluded={!matchingSetups.includes(setup)}
                     source={source}
                     selected={value?.agent === setup.entry.agent ? value : undefined}
                     onSelectAgent={onSelectAgent}
@@ -308,8 +302,8 @@ export function AgentLaunchPickerMenu({
           ))}
           {!zeroReady &&
           !showBlankTerminal &&
-          !matchingEntries.length &&
-          !matchingSetups.length &&
+          !visible.length &&
+          !setups.length &&
           !shownChoices.length ? (
             <DropdownMenuItem disabled>
               {t('auto.components.agent.AgentCombobox.579c768bde', 'No agents match your search.')}

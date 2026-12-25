@@ -1,19 +1,8 @@
 import type { PtyModelRestoreNeededEvent } from '../../../../../../shared/terminal/replay/pty-model-restore-marker'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
-import type { HiddenRestoreProgress, PaneSessionBase } from '../pane-session-field-groups'
-
-export type HiddenUnhideSnapshotCoverageSession = HiddenRestoreProgress &
-  Pick<
-    ConnectPanePtySession,
-    | 'hiddenOutputRestoreUnhideSeq'
-    | 'noteHiddenOutputRestoreFloodBackpressure'
-    | 'hiddenOutputRestoreFloodRepaintTimer'
-    | 'cancelHiddenOutputRestoreFloodRepaintPark'
-    | 'extendHiddenOutputRestoreFloodSuppression'
-  >
 
 export function handleUnhideRestoreBackpressure(
-  session: HiddenUnhideSnapshotCoverageSession,
+  session: ConnectPanePtySession,
   event: PtyModelRestoreNeededEvent,
   previousDropEpisode: number | null
 ): void {
@@ -53,12 +42,7 @@ export function handleUnhideRestoreBackpressure(
 }
 
 export function consumeSnapshotRequirement(
-  session: Pick<
-    ConnectPanePtySession,
-    | 'hiddenOutputRestoreUnhideSeq'
-    | 'hiddenOutputRestoreFreshSnapshotNeeded'
-    | 'hiddenOutputRestoreReplayingSnapshot'
-  >,
+  session: ConnectPanePtySession,
   snapshotSeq: number | undefined
 ): boolean {
   const unhideSeq = session.hiddenOutputRestoreUnhideSeq
@@ -72,12 +56,8 @@ export function consumeSnapshotRequirement(
   return freshSnapshotNeeded || uncoveredUnhide
 }
 
-type RepairUnhandledMarkerSession = PaneSessionBase &
-  HiddenUnhideSnapshotCoverageSession &
-  Pick<ConnectPanePtySession, 'hiddenOutputRestoreRetryDeferred'>
-
 export function repairUnhandledMarker(
-  session: RepairUnhandledMarkerSession,
+  session: ConnectPanePtySession,
   task: Promise<void>,
   ptyId: string
 ): void {

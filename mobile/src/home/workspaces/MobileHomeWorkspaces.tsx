@@ -239,7 +239,6 @@ export function MobileHomeWorkspaces(props: {
           placeholder={t('homeWorkspaces.search', 'Search workspaces')}
           // The tab bar under it already keeps clear of the home indicator.
           bottomInset={0}
-          grouped
           leading={{
             icon: SlidersHorizontal,
             accessibilityLabel:

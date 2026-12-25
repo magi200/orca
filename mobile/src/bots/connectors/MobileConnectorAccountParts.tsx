@@ -11,9 +11,9 @@ import { ConfirmContent } from '../../components/sheets/ConfirmModal'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useBackClaim } from '../../navigation/use-back-claim'
 import { SettingsSection } from '../../settings/settings-screen-frame'
-import { mobileBotAccessCopy } from '../access/mobile-bot-access-copy'
-import type { PhoneBot } from '../core/host-bots-operations'
-import type { MobileBotAccessDecisionContent } from '../access/MobileBotAccessDecision'
+import { mobileBotAccessCopy } from '../mobile-bot-access-copy'
+import type { PhoneBot } from '../host-bots-operations'
+import { MobileBotAccessDecisionContent } from '../MobileBotAccessDecision'
 import {
   MobileWhoCanAskOwnerFace,
   MobileWhoCanAskPersonRow,
@@ -21,8 +21,8 @@ import {
   MobileWhoCanAskReview,
   WHO_FACE_INSET,
   whoCanAskName
-} from '../access/MobileWhoCanAskRows'
-import type { BotAccessRequests } from '../access/use-bot-access-requests'
+} from '../MobileWhoCanAskRows'
+import type { BotAccessRequests } from '../use-bot-access-requests'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
 /**
@@ -155,7 +155,7 @@ export function useFollowHost(on: boolean, refresh: () => Promise<void>): void {
   }, [on, refresh])
 }
 
-/** Linear's or GitHub's sign-in, open in OrcaVIP's browser on the host: the phone waits until it ends. */
+/** Linear's or GitHub's sign-in, open in Orca's browser on the host: the phone waits until it ends. */
 export function ConnectorHandoff(props: {
   hostName: string
   /** What to do there, e.g. pick the workspace and choose Authorize. */

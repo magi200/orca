@@ -14,7 +14,7 @@ import {
   type ChatStateReader
 } from '../../../../../native-chat/agent-session-wire/observations/chat-turn-running'
 import type { StructuredAgentSessionStatusState } from '../../../../../native-chat/agent-session-wire/observations/structured-agent-session-status-journal-projection'
-import type { BotRequestRecord } from '../../../../../bots/requests/bot-request-view'
+import type { BotRequestRecord } from '../../../../../bots/bot-request-view'
 import { botQuestionNotices } from './bot-question-notices'
 
 const BRAVO_SESSION = testOrcaSessionId('00000000-0000-4000-8000-000000000301')
@@ -168,7 +168,7 @@ describe('bot question notices', () => {
 
     await harness.observe(running(['approval-1']))
     expect(harness.askerBodies()).toEqual([
-      `Bravo's chat is waiting for its owner to approve or answer something, so Bravo hasn't finished your question ${questionId} ("Review draft") yet. Bravo continues once they respond there, and OrcaVIP tells you if it ends without answering, so don't redo it. If it can't wait, decide without it and tell Bravo so it doesn't also do it.`
+      `Bravo's chat is waiting for its owner to approve or answer something, so Bravo hasn't finished your question ${questionId} ("Review draft") yet. Bravo continues once they respond there, and Orca tells you if it ends without answering, so don't redo it. If it can't wait, decide without it and tell Bravo so it doesn't also do it.`
     ])
     // Still open: no outcome, and the sender's question is not settled by this notice.
     expect(harness.db.getBotRequestOutcome(questionId)).toBeNull()

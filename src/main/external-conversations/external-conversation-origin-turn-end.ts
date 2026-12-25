@@ -17,7 +17,6 @@ import {
 } from './external-conversation-turn-ends'
 import {
   openerAnswerDeliveryId,
-  opensRequest,
   opensConversationReport,
   reportClaimMatches,
   stampedRequests
@@ -52,9 +51,7 @@ export function resolveOriginTurnEnd(input: {
     !(originReported && turn.originAttributionSuppressed)
       ? openerAnswerDeliveryId((originReported ? turn.originOpener : opener)?.body, link)
       : undefined
-  // By the journal: a delivery's mark is gone after a restart.
-  const own = reported || opensRequest(link, turn.opener ?? null)
-  const endOrigin: 'delivery' | 'local' = own ? 'delivery' : origin
+  const endOrigin: 'delivery' | 'local' = reported ? 'delivery' : origin
   return {
     reported,
     endFields: {
@@ -126,8 +123,6 @@ export async function settleReadTurnEnd(input: {
   const turn = await readTurnWithoutShown(end.news, shownAsyncIds)
   if (linked.link.source === 'lark') {
     end.ended.answers = stampedRequests(turn.stamps ?? [], linked.link)
-  } else if (linked.link.source === 'telegram' && turn.stamps && turn.opener !== undefined) {
-    end.ended.answers = stampedRequests(turn.stamps, linked.link)
   }
   const originEnd = resolveOriginTurnEnd({ turn, linked, origin, paneKey, ended: end.ended })
   const reportLink = originEnd.reported ? () => deps.linkedFor(paneKey)?.link : undefined
@@ -143,7 +138,7 @@ export async function settleReadTurnEnd(input: {
     return
   }
   const words = originEnd.words(replied)
-  if (!heard && originEnd.endFields.origin === 'local') {
+  if (!heard && !originEnd.reported) {
     if (persistedAdopted && turn.opener?.itemId === persistedAdopted.itemId) {
       end.ended.turnId = persistedAdopted.at
       const adopted = endAdoptedTurn(end, deps.promptsAudience, turn)

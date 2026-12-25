@@ -1,11 +1,10 @@
 // @protected-copy: drawn inside the security-surface setup dialog
-// Slack asks about OrcaVIP once for the whole workspace; OrcaVIP then adds this bot and later ones.
+// Slack asks about Orca once for the whole workspace; Orca then adds this bot and later ones.
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import type {
-  SlackAdminPress,
   SlackAdminStep as SlackAdminStepState,
   SlackOrcaStep as SlackOrcaStepState
 } from '../../../../../shared/bots/slack-orca-setup'
@@ -51,7 +50,7 @@ export function SlackOrcaStep({
         <p className="text-sm">
           {t(
             'bots.slack.orca.already',
-            '{{workspace}} already has OrcaVIP in Slack. Press Allow there to add {{name}}.',
+            '{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.',
             { workspace: step.teamName ?? step.teamId, name: botName }
           )}
         </p>
@@ -66,7 +65,7 @@ export function SlackOrcaStep({
           <p className="text-sm text-muted-foreground">
             {t(
               'bots.slack.orca.waitingDetail',
-              'Finish in Slack. If an admin has to approve OrcaVIP, come back here once they do.'
+              'Finish in Slack. If an admin has to approve Orca, come back here once they do.'
             )}
           </p>
         </div>
@@ -86,13 +85,13 @@ export function SlackOrcaStep({
 /** An admin has to approve this bot by itself. Slack doesn't report their answer, so the person asks. */
 export function SlackAdminStep({
   botName,
-  step: { teamId, approval, checked, sharedAccountId },
+  step: { teamId, approval, sharedAccountId },
   onSetUp,
   onClose
 }: {
   botName: string
   step: SlackAdminStepState
-  onSetUp: (teamId: string, sharedAccountId?: string, press?: SlackAdminPress) => Promise<void>
+  onSetUp: (teamId: string, sharedAccountId?: string, ask?: true) => Promise<void>
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -104,9 +103,7 @@ export function SlackAdminStep({
       t('bots.slack.admin.ask', 'Ask your admin')
     ],
     requested: [
-      checked
-        ? t('bots.slack.admin.noAnswer', 'Your Slack admin hasn’t answered yet.')
-        : t('bots.slack.admin.asked', 'Your Slack admin has been notified.'),
+      t('bots.slack.admin.asked', 'Your Slack admin has been notified.'),
       t('bots.slack.admin.check', 'Check again')
     ],
     denied: [
@@ -117,8 +114,7 @@ export function SlackAdminStep({
       t('bots.slack.setup.retry', 'Try again')
     ]
   }[approval]
-  const ask = approval === 'needed'
-  const press = { needed: 'ask', requested: 'check', denied: undefined } as const
+  const ask = approval === 'needed' || undefined
   return (
     <div className="space-y-4">
       <p role={approval === 'denied' ? 'alert' : 'status'} className="text-sm">
@@ -133,7 +129,7 @@ export function SlackAdminStep({
         {/* Not focused first: a stray Enter would message the admin. */}
         <Button
           variant={ask ? 'default' : 'outline'}
-          onClick={() => void onSetUp(teamId, sharedAccountId, press[approval])}
+          onClick={() => void onSetUp(teamId, sharedAccountId, ask)}
         >
           {label}
         </Button>

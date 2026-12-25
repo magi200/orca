@@ -64,7 +64,6 @@ async function seedWarmIdleClaudeChat(size: number, io: ReturnType<typeof countI
   ])
   const host = new StructuredAgentSessionHost({
     agents,
-    checkpointFolder: (_location, folder) => folder,
     logger: createStructuredAgentSessionLogger(),
     store,
     adapter: {

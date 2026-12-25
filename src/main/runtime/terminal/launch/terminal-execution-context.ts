@@ -1,6 +1,10 @@
 import { OrcaRuntimeWithRegisterPty } from '../lifecycle/pty-registration'
 
 export abstract class OrcaRuntimeWithPreparePtyExecutionContext extends OrcaRuntimeWithRegisterPty {
+  protected abstract disposeHeadlessTerminal(ptyId: string): void
+
+  protected abstract replaceHeadlessTerminalAfterExecutionContextChange(ptyId: string): void
+
   preparePtyExecutionContext(
     ptyId: string,
     wslDistro: string | null,
@@ -17,8 +21,10 @@ export abstract class OrcaRuntimeWithPreparePtyExecutionContext extends OrcaRunt
     if (options.resetIncarnation) {
       // Why: an explicit new lifecycle supersedes an unidentifiable exit from the reused PTY id.
       this.pendingPtyRegistrationIncarnations.get(ptyId)?.exitedIncarnations.clear()
-      this.headlessRetention.dispose(ptyId)
-      this.terminalCwds.forget(ptyId)
+      this.disposeHeadlessTerminal(ptyId)
+      this.osc7ScanTailByPtyId.delete(ptyId)
+      this.terminalCwdByPtyId.delete(ptyId)
+      this.terminalFileUriHostnameByPtyId.delete(ptyId)
       this.wslDistroByPtyId.delete(ptyId)
     }
 
@@ -34,8 +40,8 @@ export abstract class OrcaRuntimeWithPreparePtyExecutionContext extends OrcaRunt
     if (!options.resetIncarnation && previous !== wslDistro && this.headlessTerminals.has(ptyId)) {
       // Why: bytes parsed with two distro namespaces would leave an internally
       // inconsistent CWD; rebuild from the provider's authoritative snapshot.
-      this.terminalCwds.forgetCwd(ptyId)
-      this.headlessReplacement.replace(ptyId)
+      this.terminalCwdByPtyId.delete(ptyId)
+      this.replaceHeadlessTerminalAfterExecutionContextChange(ptyId)
     }
     return options.resetIncarnation === true || !hadExistingContext || previous !== wslDistro
   }

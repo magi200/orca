@@ -11,7 +11,7 @@ import type {
   RuntimeLeafRecord,
   RuntimePtyWorktreeRecord
 } from '../records/runtime-terminal-state-records'
-import { OrcaRuntimeWithTerminalSizes } from '../layout/terminal-sizes-runtime'
+import { OrcaRuntimeWithSubscribeToTerminalResize } from '../layout/terminal-resize-listeners'
 import type { RuntimeMobileSessionTabsResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type {
   RuntimeTerminalOrphanAdoptionRequest,
@@ -26,7 +26,7 @@ import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { getLatestPtyTitle } from '../../workspaces/process-listing/runtime-worktree-status-projection'
 import type { PtyLivenessVerdict } from '../../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
 
-export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends OrcaRuntimeWithTerminalSizes {
+export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends OrcaRuntimeWithSubscribeToTerminalResize {
   protected abstract getMobileSessionProjectionHost(): RuntimeMobileSessionProjectionHost
 
   protected abstract issueHandle(
@@ -40,6 +40,9 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
   ): string | null
 
   abstract assertGraphReady(): void
+  protected abstract sleptAgentPaneForHandle(
+    handle: string
+  ): { paneKey: string; worktreeId: string } | null
 
   protected async adoptTerminalOrphansFromInventoryUnderMutation(
     request: RuntimeTerminalOrphanAdoptionRequest,
@@ -91,7 +94,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
         paneOf: (pty) => this.paneOfPty(pty),
         getLeaves: (ptyId) => this.getLeavesForPty(ptyId),
         getLeaf: (tabId, leafId) => this.leaves.get(this.getLeafKey(tabId, leafId)),
-        getDisplayTitle: (pty) => getLatestPtyTitle(this.terminalTitles.ptyDisplayRecord(pty)),
+        getDisplayTitle: (pty) => getLatestPtyTitle(this.getPtyDisplayRecord(pty)),
         replayPersistedSurface: (pty) => {
           recordPtySurface(this.terminalIdentity, pty)
           if (claimant === 'client') {
@@ -109,14 +112,14 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
         getSession: (worktreeId) => this.getWorkspaceSessionForWorktree(worktreeId),
         setSession: (worktreeId, next) => this.setWorkspaceSessionForWorktree(worktreeId, next),
         ...(runDurableMutation ? { runDurableMutation } : {}),
-        flushSession: () => this.workspaceSessions.flushOrThrow(),
+        flushSession: () => this.flushWorkspaceSessionOrThrowAsync(),
         hydrateSession: (worktreeId) => {
           this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId, {
             force: true,
             allowAttachedWindow: true,
             onlyRuntimeOwnedTerminals: true
           })
-          this.pairedRendererTerminals.restoreLive(worktreeId, { notify: false })
+          this.restoreLivePairedRendererSessionOwnedMobileTerminals(worktreeId, { notify: false })
         },
         notifySessionChanged: (worktreeId) => this.notifyMobileSessionTabsChanged(worktreeId),
         getSnapshot: async (worktreeId) => await this.getTerminalOrphanAdoptionSnapshot(worktreeId)
@@ -132,7 +135,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
       return
     }
     pty.runtimeSessionOwned = true
-    this.pairedRendererTerminals.setOwned(pty.ptyId, true)
+    this.setPairedRendererSessionOwnership(pty.ptyId, true)
   }
 
   protected async getTerminalOrphanAdoptionSnapshot(
@@ -143,7 +146,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
       onlyRuntimeOwnedTerminals: true
     })
     this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId)
-    this.pairedRendererTerminals.restoreLive(worktreeId)
+    this.restoreLivePairedRendererSessionOwnedMobileTerminals(worktreeId)
     return await this.getMobileSessionTabsForWorktree(worktreeId, undefined, {
       includeAgentSenders: false
     })
@@ -165,7 +168,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
       const frameOptions = { includeAgentSenders: false }
       const frames = targetWorktreeId
         ? [await this.getMobileSessionTabsForWorktree(targetWorktreeId, undefined, frameOptions)]
-        : await this.sessionTabsInventory.listAll(undefined, frameOptions)
+        : await this.listAllMobileSessionTabs(undefined, frameOptions)
       for (const scope of scopes) {
         const shown = frames
           .filter((frame) => inSearchScope(frame.worktree, scope))
@@ -268,7 +271,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
         context?.structured
       )?.identity.paneKey ??
       this.getPaneKeyForTerminalHandle(handle, context) ??
-      this.orchestrationSshAttachments.terminalOf(handle, context)?.paneKey ??
+      this.getOrchestrationCompatibilitySshTerminal(handle, context)?.paneKey ??
       null
     )
   }
@@ -283,7 +286,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
       return structured.identity.paneKey
     }
     // An Agent-slept terminal keeps its pane mailbox: delivery wakes it in place.
-    const slept = this.sleptAgents.paneForHandle(handle)
+    const slept = this.sleptAgentPaneForHandle(handle)
     if (slept) {
       return slept.paneKey
     }
@@ -296,7 +299,7 @@ export abstract class OrcaRuntimeWithAdoptTerminalOrphansFromInventory extends O
     try {
       const leaf = this.resolveLiveLeafForHandle(handle, context)
       if (!leaf?.ptyId) {
-        return this.orchestrationSshAttachments.terminalOf(handle, context)?.paneKey ?? null
+        return this.getOrchestrationCompatibilitySshTerminal(handle, context)?.paneKey ?? null
       }
       const pty = this.ptysById.get(leaf.ptyId)
       return pty?.connected === false ? null : this.getPaneKeyForTerminalHandle(handle, context)

@@ -227,27 +227,26 @@ export function createTerminalKeyboardRuntime(options: RuntimeOptions) {
   const resolveShortcutEvent = (
     event: Parameters<typeof resolveTerminalKeyboardShortcutAction>[0]
   ) =>
-    resolveTerminalKeyboardShortcutAction(event, {
+    resolveTerminalKeyboardShortcutAction(
+      event,
       isMac,
-      macOptionAsAlt: macOptionAsAltRef.current,
-      optionKeyLocations: optionKeyLocations.get(),
+      macOptionAsAltRef.current,
+      optionKeyLocations.get(),
       isWindows,
       keybindings,
       isLocalWindowsConptyPane,
       getKittyKeyboardFlagsActivePane,
-      layoutCharacterForCode: getLayoutCharacterForCode,
-      getWindowsShiftEnterEncoding: getActivePaneWindowsShiftEnterEncoding,
-      isWindowsTerminalHost: isActivePaneWindowsTerminalHost,
+      getLayoutCharacterForCode,
+      getActivePaneWindowsShiftEnterEncoding,
+      isActivePaneWindowsTerminalHost,
       terminalShortcutPolicy,
-      hasCtrlEnterCsiUAuthority: hasActivePaneCtrlEnterCsiUAuthority,
+      hasActivePaneCtrlEnterCsiUAuthority,
       getModifyOtherKeysActivePane,
       isActivePaneNonAgentFullScreen,
       isWindowsCmdPromptPane,
-      getActivePaneCtrlDeleteEncoding: () =>
-        resolveCtrlDeleteEncodingForPane(useAppStore.getState(), tabId, getActivePane()),
-      getActivePaneKittyCmdArrowEncoding: () =>
-        resolveKittyCmdArrowEncodingForPane(useAppStore.getState(), tabId, getActivePane())
-    })
+      () => resolveCtrlDeleteEncodingForPane(useAppStore.getState(), tabId, getActivePane()),
+      () => resolveKittyCmdArrowEncodingForPane(useAppStore.getState(), tabId, getActivePane())
+    )
   const createCapturedInputSender = (pane: { id: number; leafId: string }, data: string) => {
     const capturedTransport = paneTransportsRef.current.get(pane.id)
     const capturedPtyId = capturedTransport?.getPtyId() ?? null

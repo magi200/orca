@@ -6,7 +6,6 @@ import { cancelUnreadResponseBody } from '../../../lib/unread-response-body'
 import { getMainHttpClient } from '../../../network/http-client'
 import { parseUsageRetryAfterMs } from '../usage-retry-after'
 import type { ZcodeUsageCredentials } from './zcode-usage-credentials'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export type ZcodeTeamScope = {
   organizationId: string
@@ -44,6 +43,10 @@ type TeamDiscoveryProgress = {
 
 const teamScopeCache = new Map<string, { scope: ZcodeTeamScope; expiresAt: number }>()
 const teamDiscoveryState = new Map<string, TeamDiscoveryProgress>()
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function readHeaderValue(value: unknown): string | null {
   if (typeof value !== 'string') {
@@ -178,14 +181,14 @@ export async function discoverZcodeTeamScopes(
   } catch (error) {
     return error instanceof SyntaxError ? { kind: 'unavailable' } : { kind: 'transient' }
   }
-  if (!isPlainRecord(payload)) {
+  if (!isRecord(payload)) {
     return { kind: 'unavailable' }
   }
   const code = payload.code
   if (code !== undefined && code !== 0 && code !== 200) {
     return { kind: 'unavailable' }
   }
-  const data = isPlainRecord(payload.data) ? payload.data : null
+  const data = isRecord(payload.data) ? payload.data : null
   const organizations = Array.isArray(data?.organizations) ? data.organizations : []
 
   const seen = new Set<string>()
@@ -193,7 +196,7 @@ export async function discoverZcodeTeamScopes(
   let hasMore = false
 
   for (const org of organizations) {
-    if (!isPlainRecord(org)) {
+    if (!isRecord(org)) {
       continue
     }
     const organizationId = readHeaderValue(org.organizationId)
@@ -201,7 +204,7 @@ export async function discoverZcodeTeamScopes(
       continue
     }
     for (const project of org.projects) {
-      if (!isPlainRecord(project)) {
+      if (!isRecord(project)) {
         continue
       }
       const projectType = project.projectType

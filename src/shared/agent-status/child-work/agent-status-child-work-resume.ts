@@ -53,11 +53,8 @@ export function resumeAgentChildWork(
   if (!aliases) {
     return rejectAgentChildWorkAdmission('invalid')
   }
-  // A removed record's bindings only fence its own late evidence; they cannot own a later run.
   const collisions = resolveAgentChildWorkAliasRecords(store, aliases).filter(
-    (binding) =>
-      binding.childWorkId !== child.childWorkId &&
-      findAgentChildWork(store, binding.childWorkId) !== null
+    (binding) => binding.childWorkId !== child.childWorkId
   )
   if (collisions.length > 0) {
     return rejectAgentChildWorkAdmission('ambiguous')

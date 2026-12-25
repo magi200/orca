@@ -80,7 +80,7 @@ function uncountedWait(
 
 export function failedAttempt(
   record: WslMoveOrchestratorRecord,
-  { reason, error }: { reason: string; error?: string },
+  reason: string,
   now: number,
   appVersion: string,
   paused: boolean
@@ -112,8 +112,7 @@ export function failedAttempt(
       kind: 'backoff',
       nextAttemptAt: now + delay,
       reason,
-      retries: retries + 1,
-      ...(error ? { error } : {})
+      retries: retries + 1
     }
     return withWslMoveOrchestratorState(record, next, now)
   }

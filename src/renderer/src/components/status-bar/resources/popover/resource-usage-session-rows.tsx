@@ -53,11 +53,6 @@ export function RuntimePaneTitlesProvider({
 
 const ROW_NAME_CLS = 'min-w-0 flex-1 truncate'
 
-function useLiveSessionTitle(tabId: string, fallback: string): string {
-  const baseline = React.useContext(RuntimePaneTitlesContext)[tabId]
-  return firstRuntimePaneTitle(useLiveRuntimePaneTitles(tabId, baseline)) || fallback
-}
-
 /** A label named by a live pane title; a title change re-renders just these labels. */
 function LiveTitleLabel({
   tabId,
@@ -66,7 +61,9 @@ function LiveTitleLabel({
   tabId: string
   fallback: string
 }): React.JSX.Element {
-  const label = useLiveSessionTitle(tabId, fallback)
+  const baseline = React.useContext(RuntimePaneTitlesContext)[tabId]
+  const liveTitles = useLiveRuntimePaneTitles(tabId, baseline)
+  const label = firstRuntimePaneTitle(liveTitles) || fallback
   return (
     <span className={ROW_NAME_CLS} title={label}>
       {label}
@@ -200,8 +197,8 @@ function LiveTitleKillButton({
   session: UnifiedSessionRow
   onKill: (session: UnifiedSessionRow) => void
 }): React.JSX.Element {
-  const name = useLiveSessionTitle(tabId, session.label)
-  return <SessionKillButton name={name} session={session} onKill={onKill} />
+  const liveTitle = firstRuntimePaneTitle(React.useContext(RuntimePaneTitlesContext)[tabId])
+  return <SessionKillButton name={liveTitle || session.label} session={session} onKill={onKill} />
 }
 
 function BrowserRow({

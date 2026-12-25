@@ -28,8 +28,13 @@ export function createPiAtRestHistory() {
   return {
     clear: cache.clear,
     forget: cache.forget,
-    async reconcile(chat: StructuredAgentSessionGoneRun) {
-      const { record, journal, signal, assertCurrent, logger } = chat
+    async reconcile({
+      record,
+      journal,
+      signal,
+      assertCurrent,
+      logger
+    }: StructuredAgentSessionGoneRun) {
       const head = record.providerHandleChain.at(-1)?.handle
       const cwd = record.launchDirectory?.trim()
         ? record.launchDirectory
@@ -102,7 +107,7 @@ export function createPiAtRestHistory() {
           agentName: 'Pi',
           scope: 'pi-at-rest-history',
           sessionId,
-          sink: createAtRestHistorySink(chat, unchanged),
+          sink: createAtRestHistorySink(journal, currentFence, unchanged),
           signal,
           assertCurrent: checkCurrent,
           logger,

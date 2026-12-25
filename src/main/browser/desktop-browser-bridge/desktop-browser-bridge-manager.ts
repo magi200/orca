@@ -1,5 +1,4 @@
 import type { DesktopBrowserBridgeRequest } from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   DesktopBrowserBridgeConnection,
   type DesktopBrowserBridgeHostChannel,
@@ -154,7 +153,7 @@ export class DesktopBrowserBridgeManager {
 
   private retryAfterFailure(environmentId: string, entry: Entry, error: unknown): void {
     entry.failures += 1
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     this.deps.log(`lost: host=${entry.candidate.hostLabel} env=${environmentId} (${message})`)
     this.scheduleRetry(
       environmentId,

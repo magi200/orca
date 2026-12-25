@@ -25,9 +25,9 @@ const inFlightResolves = new Map<string, Promise<string>>()
 // Shared per vanished realCwd so concurrent probes failing on the same deleted folder all retry.
 const inFlightRecoveries = new Map<string, Promise<string | null>>()
 
-// Never let hidden Claude discovery start at a filesystem root; bound cwd to userData or tmpdir.
+// Never let hidden Claude discovery start at a filesystem root; bound cwd to userData or tmpdir (runaway-cpu-hidden-usage-pty-design.md).
 function resolveUserDataRoot(userDataPath?: string | null): string {
-  const root = userDataPath?.trim() || process.env.ORCAVIP_USER_DATA_PATH?.trim()
+  const root = userDataPath?.trim() || process.env.ORCA_USER_DATA_PATH?.trim()
   if (root && !isRootLikePath(root)) {
     return root
   }

@@ -10,7 +10,6 @@ import {
   recordClaudeEndedTask,
   type ClaudeEndedTasks
 } from '../background-tasks/claude-ended-shell-notices'
-import { isPlainRecord } from '../../../../validation/plain-record'
 
 export type ClaudeHelperTranscriptEvidence = {
   observedAt: number
@@ -85,7 +84,7 @@ function helperOperation(
     return undefined
   }
   const item = content[index - 1]
-  if (isPlainRecord(item)) {
+  if (isRecord(item)) {
     if (
       record.type === 'assistant' &&
       Number.isFinite(at) &&
@@ -109,7 +108,7 @@ function helperOperation(
       const agentId =
         started !== undefined &&
         item.is_error !== true &&
-        isPlainRecord(result) &&
+        isRecord(result) &&
         result.isAsync === true &&
         typeof result.agentId === 'string'
           ? result.agentId
@@ -148,7 +147,7 @@ function childOperation(
     const result = progress.result || isClaudeToolResultContent(item)
     const text =
       progress.text ||
-      (isPlainRecord(item) &&
+      (isRecord(item) &&
         item.type === 'text' &&
         typeof item.text === 'string' &&
         item.text.trim() !== '' &&
@@ -206,6 +205,28 @@ async function applySteps(
   return true
 }
 
+export function readClaudeHelperEvidence(
+  evidence: ClaudeHelperTranscriptEvidence,
+  records: Record<string, unknown>[]
+): void {
+  for (const record of records) {
+    const progress: ClaudeTranscriptApplication = { index: 0 }
+    while (!progress.complete) {
+      step(progress, () => helperOperation(evidence, record, progress))
+    }
+  }
+}
+export function readClaudeChildPrompts(
+  child: ClaudeChildTranscript,
+  records: Record<string, unknown>[]
+): void {
+  for (const record of records) {
+    const progress: ClaudeTranscriptApplication = { index: 0 }
+    while (!progress.complete) {
+      step(progress, () => childOperation(child, record, progress))
+    }
+  }
+}
 export async function applyClaudeHelperEvidence(
   evidence: ClaudeHelperTranscriptEvidence,
   record: Record<string, unknown>,
@@ -223,5 +244,8 @@ export async function applyClaudeChildPrompt(
   return applySteps(progress, () => childOperation(child, record, progress), current)
 }
 function messageContent(record: Record<string, unknown>): unknown {
-  return isPlainRecord(record.message) ? record.message.content : undefined
+  return isRecord(record.message) ? record.message.content : undefined
+}
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

@@ -109,7 +109,7 @@ class TestRuntime extends OrcaRuntimeService {
   }
 
   noteClaudeRestart(ptyId: string, sessionId: string, accountId: string) {
-    this.claudePaneMoves.restartedPanes.set(ptyId, {
+    this.restartedClaudePanes.set(ptyId, {
       session: { key: 'session_id', id: sessionId },
       accountId
     })
@@ -153,8 +153,6 @@ function setupRuntime(args: {
   })
   const store = withDurableRuntimeStore(
     partialRuntimeStore({
-      getProjectGroups: () => [],
-      getProjects: () => [],
       getFolderWorkspaces: () => [workspace],
       getFolderWorkspace: () => workspace,
       getWorkspaceSession: () => session,
@@ -345,7 +343,7 @@ describe('stale MCP terminal counting and restart safety', () => {
       ]
     })
     try {
-      expect(await runtime.mcpStaleTerminals.count()).toEqual({
+      expect(await runtime.countMcpStaleTerminals()).toEqual({
         count: 7,
         restartable: 1,
         busy: 6
@@ -411,7 +409,7 @@ describe('stale MCP terminal counting and restart safety', () => {
         (handle) => handle === 'term_lead_1'
       )
 
-      expect(await runtime.mcpStaleTerminals.count()).toEqual({
+      expect(await runtime.countMcpStaleTerminals()).toEqual({
         count: 4,
         restartable: 0,
         busy: 0
@@ -487,7 +485,7 @@ describe('stale MCP terminal counting and restart safety', () => {
       ]
     })
     try {
-      expect(await runtime.mcpStaleTerminals.count()).toEqual({
+      expect(await runtime.countMcpStaleTerminals()).toEqual({
         count: 3,
         restartable: 1,
         busy: 0
@@ -535,7 +533,7 @@ describe('stale MCP terminal counting and restart safety', () => {
           return originalRestart(ptyId, session, stillCurrent, beforeStop)
         }
       )
-      const outcome = await runtime.mcpStaleTerminals.restartIdle()
+      const outcome = await runtime.restartMcpStaleTerminals()
       expect(outcome).toEqual({ restarted: 0, skipped: 1 })
       expect(stopped).toEqual([])
     } finally {
@@ -616,7 +614,7 @@ describe('stale MCP terminal counting and restart safety', () => {
       })
       try {
         const readAccounts = runtime.useClaudeAccounts(async () => accountsState([a, b], b.id))
-        expect(await runtime.mcpStaleTerminals.restartIdle()).toEqual({ restarted: 3, skipped: 0 })
+        expect(await runtime.restartMcpStaleTerminals()).toEqual({ restarted: 3, skipped: 0 })
         expect(stopped.sort()).toEqual(['pty-codex', 'pty-on-a', 'pty-on-b'])
         expect(spawned.get(onA)).toBe(
           `CLAUDE_CONFIG_DIR='${a.managedAuthPath}' claude '--resume' 's-a'`
@@ -641,7 +639,7 @@ describe('stale MCP terminal counting and restart safety', () => {
       vi.stubEnv('SHELL', '/bin/tcsh')
       try {
         runtime.useClaudeAccounts(async () => accountsState([a, b], b.id))
-        expect(await runtime.mcpStaleTerminals.restartIdle()).toEqual({ restarted: 1, skipped: 0 })
+        expect(await runtime.restartMcpStaleTerminals()).toEqual({ restarted: 1, skipped: 0 })
         expect(spawned.get(onA)).toBe("claude '--resume' 's-a'")
       } finally {
         cleanup()
@@ -681,7 +679,7 @@ describe('stale MCP terminal counting and restart safety', () => {
       runtime.noteClaudeRestart('pty-elsewhere', 's-1', b.id)
       try {
         runtime.useClaudeAccounts(async () => accountsState([b, c], c.id))
-        expect(await runtime.mcpStaleTerminals.restartIdle()).toEqual({ restarted: 4, skipped: 0 })
+        expect(await runtime.restartMcpStaleTerminals()).toEqual({ restarted: 4, skipped: 0 })
         expect(spawned.get(newConversation)).toBe("claude '--resume' 's-2'")
         expect(spawned.get(hookRow)).toBe("claude '--resume' 's-3'")
         expect(spawned.get(launchSeeded)).toBe(
@@ -709,7 +707,7 @@ describe('stale MCP terminal counting and restart safety', () => {
         runtime.useClaudeAccounts(async () => {
           throw new Error('unreadable')
         })
-        expect(await runtime.mcpStaleTerminals.restartIdle()).toEqual({ restarted: 2, skipped: 0 })
+        expect(await runtime.restartMcpStaleTerminals()).toEqual({ restarted: 2, skipped: 0 })
         expect(stopped.sort()).toEqual(['pty-codex', 'pty-on-a'])
         expect(spawned.get(onA)).toBe("claude '--resume' 's-a'")
         expect(spawned.get(codex)).not.toContain('CLAUDE_CONFIG_DIR')
@@ -758,7 +756,7 @@ describe('stale MCP terminal counting and restart safety', () => {
 
     const { runtime, cleanup } = setupRuntime({ panes })
     try {
-      const countPromise = runtime.mcpStaleTerminals.count()
+      const countPromise = runtime.countMcpStaleTerminals()
       let settled = false
       void countPromise.finally(() => {
         settled = true

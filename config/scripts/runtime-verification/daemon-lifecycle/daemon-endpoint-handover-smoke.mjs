@@ -1,5 +1,5 @@
 // Race real daemons over a dead endpoint: loser cleanup must leave winner reachable at the canonical socket with its own token.
-// Unix only: Windows named pipes are not directory entries. Run: node config/scripts/runtime-verification/daemon-lifecycle/daemon-endpoint-handover-smoke.mjs
+// Unix only: Windows named pipes are not directory entries. Run: node config/scripts/daemon-endpoint-handover-smoke.mjs
 import { fork } from 'node:child_process'
 import { connect } from 'node:net'
 import { randomUUID } from 'node:crypto'
@@ -56,7 +56,7 @@ function bootDaemon(tag, dir, socketPath) {
     ],
     {
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
-      env: { ...process.env, ORCAVIP_USER_DATA_PATH: dir }
+      env: { ...process.env, ORCA_USER_DATA_PATH: dir }
     }
   )
   let stderr = ''

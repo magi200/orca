@@ -11,12 +11,8 @@ import { installWindowVisibilityInterval } from '@/lib/window-activity/window-vi
 import type { Bot, BotLarkApp } from '../../../../../shared/bot-types'
 import type { LarkRegion } from '../../../../../shared/connector-bot-lark-contract'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import {
-  ConnectorSetupHeader,
-  SignedInAs,
-  connectorSetupFor
-} from '../connectors/connector-connect-parts'
-import { ConnectorSetupDialog, useSetupStepAside } from '../connectors/connector-setup-surface'
+import { ConnectorSetupHeader, SignedInAs, connectorSetupFor } from '../connector-connect-parts'
+import { ConnectorSetupDialog, useSetupStepAside } from '../connector-setup-surface'
 import { useBotComputerLabel, useBotHostLabel } from '../use-bot-host-label'
 import {
   LarkConnectedStep,
@@ -35,7 +31,6 @@ import { findDuplicateLarkAppError, larkAppAlreadyLinkedErrorForHost } from './l
 import {
   INITIAL_LARK_SETUP_STEP,
   LARK_SETUP_ERR,
-  larkHostSetupError,
   larkRegionSupportsQr,
   reduceLarkSetupStep,
   type LarkSetupStep
@@ -123,7 +118,7 @@ export function BotLarkSetupDialog(p: {
       return
     }
     if (!res.ok) {
-      return dispatch({ type: 'qr_failed', error: larkHostSetupError(res) })
+      return dispatch({ type: 'qr_failed', error: res.error })
     }
     const [ttlMs, expAt] = qrExpiryWindow(res.value)
     sessionIdRef.current = res.value.sessionId
@@ -295,7 +290,9 @@ export function BotLarkSetupDialog(p: {
         error:
           res.error === LARK_SETUP_ERR.appAlreadyLinked
             ? larkAppAlreadyLinkedErrorForHost(bot.hostId)
-            : larkHostSetupError(res)
+            : res.error === LARK_SETUP_ERR.apiRefused && res.detail
+              ? { code: LARK_SETUP_ERR.apiRefused, detail: res.detail }
+              : res.error
       })
     }
     const v = res.value

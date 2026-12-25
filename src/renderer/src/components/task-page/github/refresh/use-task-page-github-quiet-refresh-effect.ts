@@ -10,3 +10,6 @@ export function useTaskPageGitHubQuietRefreshEffect(model: TaskPageGitHubQuietRe
   }, [quietRefreshNonce])
   return model
 }
+export type TaskPageGitHubQuietRefreshEffectModel = ReturnType<
+  typeof useTaskPageGitHubQuietRefreshEffect
+>

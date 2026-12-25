@@ -20,7 +20,7 @@ export type PtyProcessInfo = {
   worktreeId?: string
   /** Trusted ORCA_TERMINAL_HANDLE exported into this PTY, when known. */
   terminalHandle?: string
-  /** ORCAVIP_PANE_KEY this PTY was spawned with, when the provider recorded it. */
+  /** ORCA_PANE_KEY this PTY was spawned with, when the provider recorded it. */
   paneKey?: string
   /** Exact WSL owner reported by the PTY provider; null means native Windows. */
   wslDistro?: string | null
@@ -31,7 +31,7 @@ export type PtyProcessInfo = {
   agentSessionOwners?: AgentSessionOwnerBinding[]
   /** Owning-host clock age; absent is unmeasured, so age-dependent decisions must defer. */
   hostAgeMs?: number
-  /** Host attests OrcaVIP pane (true) or bare shell (false); absent is unknown on older hosts. */
+  /** Host attests Orca pane (true) or bare shell (false); absent is unknown on older hosts. */
   paneBound?: boolean
   /** Creator identity attested by the owning host; absent never means unowned. */
   ownerClientInstanceId?: string

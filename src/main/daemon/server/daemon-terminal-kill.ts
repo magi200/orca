@@ -4,7 +4,6 @@ import type { TerminalHost } from '../terminal-host/terminal-host'
 import type { DaemonPtySpawnPreparations } from './daemon-pty-spawn-preparations'
 import type { DaemonSessionAttachments } from './daemon-session-attachments'
 import type { DaemonFileLog } from '../observability/daemon-file-log'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export async function handleDaemonTerminalKill(
   clientId: string,
@@ -27,7 +26,7 @@ export async function handleDaemonTerminalKill(
       deps.log.log('session-kill-failed', {
         ...attribution,
         errorName: error instanceof Error ? error.name : typeof error,
-        error: errorMessage(error)
+        error: error instanceof Error ? error.message : String(error)
       })
       throw error
     }

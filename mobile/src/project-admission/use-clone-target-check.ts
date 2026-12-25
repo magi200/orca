@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { checkHostCloneTarget, type CloneTargetCheck } from './project-admission-operations'
-import { errorMessage } from '../../../src/shared/errors/error-message'
 
 const CLONE_CHECK_DEBOUNCE_MS = 400
 
@@ -47,7 +46,7 @@ export function useCloneTargetCheck(args: {
             live &&
             setState({
               status: 'error',
-              error: errorMessage(error)
+              error: error instanceof Error ? error.message : String(error)
             })
         )
         .finally(() => {

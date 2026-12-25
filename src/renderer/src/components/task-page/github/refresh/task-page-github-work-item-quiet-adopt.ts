@@ -85,7 +85,7 @@ export function adoptQuietSearchFieldsForItem(args: {
       if (attempts < MAX_LAG_TRAILS && !wallExceeded) {
         needTrailing = true
       }
-      // Never force-accept lagging search.
+      // K21: never force-accept lagging search.
       return
     }
     adopt()

@@ -68,7 +68,7 @@ export function installBrowserExtensionSessionServices(): void {
   installBrowserExtensionIdleResume()
   installBrowserExtensionWebRequestForwarding()
   setBrowserSessionRequestDecider(browserExtensionDnrRequestDecider)
-  browserManager.downloadIntake.setUnownedOwnerResolver(resolveExtensionDownloadOwner)
+  browserManager.setUnownedDownloadOwnerResolver(resolveExtensionDownloadOwner)
   setBrowserExtensionSessionHooks({
     attached: (sess, profileId, enabledExtensionIds) => {
       // An id with no install never loads, so nothing should wait for it.

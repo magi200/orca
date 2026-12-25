@@ -31,6 +31,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { type HookCheckResult, checkRuntimeHooks } from '@/runtime/repo-hooks/runtime-hooks-client'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { GitHubRepositoryIdentity } from '../../../../../shared/github/repositories/repository-identity'
 import {
   getRepoSetupAgentStartupPolicy,
   buildSetupAgentStartupHookSettings
@@ -241,8 +242,13 @@ export function useComposerProviderRuntimeSync(input: ComposerProviderRuntimeSyn
     }
     const slugRequest =
       target.kind === 'environment'
-        ? callRuntimeRpc(target, 'github.repoSlug', { repo: repoId }, { timeoutMs: 30_000 })
-        : // Opening the composer is not a user act on the repo's WSL distro.
+        ? callRuntimeRpc<GitHubRepositoryIdentity | null>(
+            target,
+            'github.repoSlug',
+            { repo: repoId },
+            { timeoutMs: 30_000 }
+          )
+        : // Opening the composer is not a user act on the repo's WSL distro (E9).
           window.api.gh.repoSlug({ repoPath: selectedRepoPath, repoId })
     void slugRequest
       .then((result) => {

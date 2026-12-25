@@ -11,7 +11,6 @@ export type VisibleTabRef = {
   type: 'terminal' | 'editor' | 'agent-session' | 'browser' | 'simulator'
   id: string
   tabId?: string
-  isPinned?: boolean
 }
 
 export type ActiveTabNavOrderIds = {
@@ -111,9 +110,6 @@ export function getGroupVisibleTabOrder(
     const ref = toRef(tab)
     if (!ref) {
       continue
-    }
-    if (tab.isPinned) {
-      ref.isPinned = true
     }
     const existing = refByVisibleId.get(visibleId)
     if (existing) {

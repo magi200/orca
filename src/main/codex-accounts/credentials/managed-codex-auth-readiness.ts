@@ -1,7 +1,5 @@
-import { savedCodexUser } from './saved-codex-user'
-import { hasChatGptCredential, isNonEmptyString } from './codex-credential-fields'
 import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
-import { type CodexAuthIdentity, readCodexAuthIdentity } from './codex-auth-identity'
+import { codexAuthMatchesManagedAccount, readCodexAuthIdentity } from './codex-auth-identity'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -9,7 +7,6 @@ import { normalizeRuntimePathForComparison } from '../../../shared/file-access/c
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { CodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import { isCodexSubscriptionAuth } from './codex-account-identity'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const AUTH_READY_TIMEOUT_MS = 1_500
 const AUTH_READY_RETRY_MS = 25
@@ -119,7 +116,7 @@ function storedCredentialState(raw: string): StoredCodexCredentialState {
     // Malformed JSON may be a partial write and cannot prove the credential is gone.
     return 'unreadable'
   }
-  if (!isPlainRecord(parsed) || Object.keys(parsed).length === 0) {
+  if (!isRecord(parsed) || Object.keys(parsed).length === 0) {
     return 'no-credential'
   }
   const auth = parsed as StoredCodexAuth
@@ -140,7 +137,7 @@ export function hasStoredCodexCredential(authPath: string): boolean {
 export function hasStoredCodexSubscription(contents: string): boolean {
   try {
     const auth: unknown = JSON.parse(contents)
-    return isPlainRecord(auth) && isCodexSubscriptionAuth(auth) && hasChatGptCredential(auth.tokens)
+    return isRecord(auth) && isCodexSubscriptionAuth(auth) && hasChatGptCredential(auth.tokens)
   } catch {
     return false
   }
@@ -185,11 +182,26 @@ function hasIncompleteCredentialMaterial(auth: StoredCodexAuth): boolean {
   return hasChatGptTokenMaterial(auth.tokens) || hasAgentIdentityMaterial(auth.agent_identity)
 }
 
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function hasChatGptCredential(tokens: unknown): boolean {
+  if (!isRecord(tokens)) {
+    return false
+  }
+  return (
+    isNonEmptyString(tokens.access_token) &&
+    isNonEmptyString(tokens.id_token) &&
+    isNonEmptyString(tokens.refresh_token)
+  )
+}
+
 function hasAgentIdentityCredential(value: unknown): boolean {
   if (isNonEmptyString(value)) {
     return true
   }
-  if (!isPlainRecord(value) || Object.keys(value).length === 0) {
+  if (!isRecord(value) || Object.keys(value).length === 0) {
     return false
   }
   return KNOWN_AGENT_IDENTITY_RECORD_KEYS.some((key) => key in value)
@@ -198,20 +210,22 @@ function hasAgentIdentityCredential(value: unknown): boolean {
 }
 
 function hasBedrockApiKey(value: unknown): boolean {
-  return isPlainRecord(value) && isNonEmptyString(value.api_key)
+  return isRecord(value) && isNonEmptyString(value.api_key)
 }
 
 function hasChatGptTokenMaterial(tokens: unknown): boolean {
   return (
-    isPlainRecord(tokens) &&
+    isRecord(tokens) &&
     [tokens.access_token, tokens.id_token, tokens.refresh_token].some(isNonEmptyString)
   )
 }
 
 function hasAgentIdentityMaterial(value: unknown): boolean {
-  return (
-    isNonEmptyString(value) || (isPlainRecord(value) && Object.values(value).some(isNonEmptyString))
-  )
+  return isNonEmptyString(value) || (isRecord(value) && Object.values(value).some(isNonEmptyString))
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function delay(ms: number): Promise<void> {
@@ -236,29 +250,11 @@ export async function waitForNamedCodexAuth(
   return false
 }
 
-export function readMatchedNamedCodexLogin(contents: string, account: CodexManagedAccount) {
-  if (!hasStoredCodexSubscription(contents)) {
-    return null
-  }
-  const identity = readCodexAuthIdentity(contents)
-  return identity && matchesNamedCodexIdentity(identity, account) ? identity : null
-}
-
-export function matchesNamedCodexIdentity(
-  identity: CodexAuthIdentity,
-  account: CodexManagedAccount
-): boolean {
-  const provider = account.providerAccountId?.trim()
-  const workspace = account.workspaceAccountId?.trim()
-  if (
-    (!provider && !workspace && (identity.providerAccountId || identity.workspaceAccountId)) ||
-    (provider && provider !== identity.providerAccountId) ||
-    (workspace && workspace !== identity.workspaceAccountId)
-  ) {
-    return false
-  }
-  const user = savedCodexUser(account)
-  return user
-    ? identity.chatgptUserId === user.id
-    : Boolean(identity.email && identity.email === account.email.trim())
+export function matchesNamedCodexLogin(contents: string, account: CodexManagedAccount): boolean {
+  return Boolean(
+    account.email.trim() &&
+    hasStoredCodexSubscription(contents) &&
+    codexAuthMatchesManagedAccount(contents, account, null) &&
+    readCodexAuthIdentity(contents)?.email === account.email.trim()
+  )
 }

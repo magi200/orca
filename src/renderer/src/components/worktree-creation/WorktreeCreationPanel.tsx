@@ -2,11 +2,6 @@ import React from 'react'
 import { Link2, Loader2, MessagesSquare, RotateCcw, SquareTerminal } from 'lucide-react'
 import { appStoreActions } from '@/store/actions'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/class-names'
-import { NativeChatEmptyState } from '@/components/native-chat/host-access/NativeChatEmptyState'
-import { NATIVE_CHAT_APPEARANCE_ROOT_CLASS } from '@/components/native-chat/appearance/native-chat-appearance-style'
-import { useNativeChatStoreAppearanceStyle } from '@/components/native-chat/appearance/use-native-chat-store-appearance-style'
-import { PendingCreationStatusLine } from './PendingCreationStatusLine'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { WorktreeSetupSteps } from './WorktreeSetupSteps'
 import { deriveWorktreeSetupSteps } from './worktree-setup-steps'
@@ -18,8 +13,7 @@ import {
 import {
   canSwitchCreationToChat,
   getCreationProgressLabel,
-  getVisibleCheckoutProgress,
-  type PendingWorktreeCreation
+  getVisibleCheckoutProgress
 } from '@/lib/workspace/creation/pending-worktree-creation'
 import { Progress } from '@/components/ui/progress'
 import { useTranslate } from '@/i18n/use-translate'
@@ -40,13 +34,8 @@ export default function WorktreeCreationPanel({
   const t = useTranslate()
   const entry = useAppStoreEntry('pendingWorktreeCreations', creationId)
   const progressLabelId = React.useId()
-  const preparingChat =
-    entry?.status === 'creating' &&
-    entry.phase === 'preparing' &&
-    entry.request.showChatWhilePreparing &&
-    entry.request.agent !== null
-  // The chat status line owns its clock so only the elapsed label ticks.
-  const now = useWorktreeCreationClock(entry?.status === 'creating' && !preparingChat)
+  // Depend on primitive status so stderr’s fresh entry objects cannot continuously reset the interval.
+  const now = useWorktreeCreationClock(entry?.status === 'creating')
   const repair = useFailedSetupRepair(
     creationId,
     entry?.request.workspaceRunContext?.hostId ?? entry?.request.executionHostId,
@@ -79,7 +68,7 @@ export default function WorktreeCreationPanel({
         onCancel={dismiss}
       />
 
-      <PaneCard surfaceClassName={preparingChat ? undefined : 'bg-background p-3'}>
+      <PaneCard surfaceClassName="bg-background p-3">
         {isVmCreation ? (
           // Keep the log fixed across provisioning/failure; swap only header and actions.
           <VmBuildSheet
@@ -153,8 +142,6 @@ export default function WorktreeCreationPanel({
               {t('auto.components.worktree.creation.WorktreeCreationPanel.dabd226118', 'Dismiss')}
             </button>
           </div>
-        ) : preparingChat ? (
-          <PreparingChat entry={entry} />
         ) : agentLabel ? (
           <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col items-center overflow-y-auto">
             <div className="my-auto flex w-full max-w-md flex-col gap-3 py-2 motion-safe:animate-in motion-safe:fade-in">
@@ -215,29 +202,6 @@ export default function WorktreeCreationPanel({
         )}
       </PaneCard>
       {repair.dialog}
-    </div>
-  )
-}
-
-function PreparingChat({ entry }: { entry: PendingWorktreeCreation }): React.JSX.Element {
-  const style = useNativeChatStoreAppearanceStyle()
-  return (
-    <div
-      data-native-chat-root="true"
-      data-native-chat-scheme={style.colorScheme}
-      style={style}
-      className={cn(
-        NATIVE_CHAT_APPEARANCE_ROOT_CLASS,
-        style.colorScheme === 'dark' && 'nc-d',
-        style.colorScheme === 'light' && 'nc-l',
-        'flex min-h-0 w-full flex-1 flex-col [container-type:size]'
-      )}
-    >
-      <NativeChatEmptyState
-        kind="empty"
-        agent={entry.request.agent ?? undefined}
-        status={<PendingCreationStatusLine entry={entry} />}
-      />
     </div>
   )
 }

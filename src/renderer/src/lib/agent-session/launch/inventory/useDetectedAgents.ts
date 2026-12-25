@@ -252,10 +252,12 @@ export function useDetectedAgents(
         // Empty results are intentionally retryable through the normal probe.
         void state.ensureRuntimeDetectedAgents(targetId, runtimeWorktreeId)
       }
-    } else if (detectedIds === null && !localProbePending) {
-      void (includeDisabled
-        ? state.ensureAllDetectedAgents(localWorktreeId)
-        : state.ensureDetectedAgents(localWorktreeId))
+    } else {
+      if (detectedIds === null && !localProbePending) {
+        void (includeDisabled
+          ? state.ensureAllDetectedAgents(localWorktreeId)
+          : state.ensureDetectedAgents(localWorktreeId))
+      }
     }
   }, [
     viewActive,

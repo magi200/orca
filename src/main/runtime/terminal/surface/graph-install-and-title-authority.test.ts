@@ -1,4 +1,3 @@
-import type { SessionTitlePublishers } from '../../session-tabs/publication/session-title-publisher'
 import { describe, expect, it, vi } from 'vitest'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -116,13 +115,15 @@ describe('switch-on graph installs and title authority', () => {
 
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test inspects protected runtime method.
     const internal = runtime as unknown as {
-      sessionTitles: SessionTitlePublishers
+      captureSessionTitleAuthority: () => ReadonlyMap<string, ReadonlySet<string>>
     }
-    expect(internal.sessionTitles.capture().get(RENDERER_WT)?.has(`${TAB_R}::${LEAF_R}`)).toBe(true)
+    expect(
+      internal.captureSessionTitleAuthority().get(RENDERER_WT)?.has(`${TAB_R}::${LEAF_R}`)
+    ).toBe(true)
 
     const prevOracle = process.env.ORCA_LAYOUT_CACHE_ORACLE
     // Without the oracle forcing a full recompute for verification, steady syncs must stay scoped.
-    const captureSpy = vi.spyOn(internal.sessionTitles, 'capture')
+    const captureSpy = vi.spyOn(internal, 'captureSessionTitleAuthority')
 
     // Steady-state unchanged sync: scoped path runs without scanning all workspaces.
     await runtime.syncWindowGraph(1, {
@@ -149,7 +150,7 @@ describe('switch-on graph installs and title authority', () => {
     }
     captureSpy.mockRestore()
     expect(
-      internal.sessionTitles.capture().get(RENDERER_WT)?.has(`${TAB_R}::${LEAF_R}`) ?? false
+      internal.captureSessionTitleAuthority().get(RENDERER_WT)?.has(`${TAB_R}::${LEAF_R}`) ?? false
     ).toBe(false)
     expect(runtime.mobileSessionTabsByWorktree.get(RENDERER_WT)?.snapshotVersion).toBeGreaterThan(
       beforeRemote!.snapshotVersion
@@ -293,7 +294,7 @@ describe('switch-on graph installs and title authority', () => {
     expect(source.tabs).not.toBe(tabsRef)
     expect(source.tabs.get(TAB_B)?.title).toBe('Edited In Place')
 
-    // A distinct marked immutable tab object with the same tabId must replace the previous copy.
+    // A distinct marked immutable tab object with the same tabId must replace the previous copy (kills M14).
     const immutableUpdated = markImmutableSyncedTab({
       tabId: TAB_A,
       worktreeId: WORKTREE_ID,
@@ -537,7 +538,13 @@ describe('switch-on graph installs and title authority', () => {
 
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test exercises protected title authority helper directly.
     const internal = runtime as unknown as {
-      sessionTitles: SessionTitlePublishers
+      beginScopedSessionTitleAuthority: (
+        windowId: number,
+        rendererGeneration: string
+      ) => {
+        recordOwnershipChange: (prev: ReadonlySet<string>, next: ReadonlySet<string>) => void
+        republish: (alreadyChanged?: ReadonlySet<string>) => void
+      } | null
       mainSurfaces: () => {
         ownedWorkspaces: () => ReadonlySet<string>
         terminalChanged: (worktreeIds?: Iterable<string>) => void
@@ -550,7 +557,7 @@ describe('switch-on graph installs and title authority', () => {
     // Flip ownership off main without calling storeMobileSessionSnapshot (kills M2).
     const ownedBefore = internal.mainSurfaces().ownedWorkspaces()
     expect(ownedBefore.has(WORKTREE_ID)).toBe(true)
-    const scopedLeave = internal.sessionTitles.beginScoped(1, 'gen-1')!
+    const scopedLeave = internal.beginScopedSessionTitleAuthority(1, 'gen-1')!
     expect(scopedLeave).not.toBeNull()
     routeSpy.mockReturnValue(null)
     internal.mainSurfaces().terminalChanged([WORKTREE_ID])
@@ -562,7 +569,7 @@ describe('switch-on graph installs and title authority', () => {
 
     // Flip ownership back onto main without calling storeMobileSessionSnapshot.
     touchSpy.mockClear()
-    const scopedEnter = internal.sessionTitles.beginScoped(1, 'gen-1')!
+    const scopedEnter = internal.beginScopedSessionTitleAuthority(1, 'gen-1')!
     routeSpy.mockReturnValue(LOCAL_EXECUTION_HOST_ID)
     internal.mainSurfaces().terminalChanged([WORKTREE_ID])
     const ownedAfterEnter = internal.mainSurfaces().ownedWorkspaces()
@@ -621,7 +628,7 @@ describe('switch-on graph installs and title authority', () => {
     })
     const versionBefore = runtime.mobileSessionTabsByWorktree.get(RENDERER_WT)!.snapshotVersion
 
-    // Graph-only pane title change with no mobileSessionTabs frame must bump snapshotVersion.
+    // Graph-only pane title change with no mobileSessionTabs frame must bump snapshotVersion (kills M12).
     await runtime.syncWindowGraph(1, {
       tabs: [tab],
       leaves: [{ ...leaf, paneTitle: 'Updated Pane' }],

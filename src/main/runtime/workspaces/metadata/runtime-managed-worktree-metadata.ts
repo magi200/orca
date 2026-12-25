@@ -45,7 +45,7 @@ type Updates = Omit<Partial<WorktreeMeta>, 'pushTarget'> & {
   }
 } & MobileDiffReviewMutation
 
-export type RuntimeManagedWorktreeMetadataPorts = {
+type Ports = {
   resolveWorktree: (selector: string) => Promise<ResolvedWorktree>
   /** The parent by its real kind; throws `selector_not_found` when absent. */
   resolveParent: (
@@ -64,7 +64,7 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   selector: string
   updates: Updates
   store: RuntimeStore
-  ports: RuntimeManagedWorktreeMetadataPorts
+  ports: Ports
 }): Promise<Worktree> {
   const worktree = await args.ports.resolveWorktree(args.selector)
   const { lineage, handedOverBotOwner, ...metaUpdates } = args.updates
@@ -264,7 +264,7 @@ function recordFolderParent(
 }
 
 function recordWorktreeParent(
-  args: { store: RuntimeStore; ports: RuntimeManagedWorktreeMetadataPorts },
+  args: { store: RuntimeStore; ports: Ports },
   target: HostTarget,
   worktree: ResolvedWorktree,
   parent: ResolvedWorktree

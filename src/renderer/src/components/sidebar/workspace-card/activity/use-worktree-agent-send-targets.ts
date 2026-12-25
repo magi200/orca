@@ -1,14 +1,14 @@
 import { useMemo } from 'react'
-import { shallow } from '@/store/shallow'
-import { useAppStoreKey, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
-import { useAppStoreWithHostStatusesWhen } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { useShallow, shallow } from '@/store/shallow'
+import { useAppStoreFields, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
+import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { deriveRunningAgentSendTargets } from '@/lib/agent-session/messaging/running-agent-targets'
 import { agentSendDisabledReasonLabel } from '@/lib/agent-session/messaging/agent-send-disabled-reason-label'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import {
-  EMPTY_SEND_TARGET_INPUTS,
+  selectSendTargetControlInputs,
   selectSendTargetInputs
 } from './worktree-card-send-target-inputs'
 import type { BranchContext } from './worktree-agent-branch-context'
@@ -25,31 +25,25 @@ export function useIsWorktreePickingSendTarget(worktreeId: string, enabled = tru
 export function useWorktreeAgentSendTargets(worktreeId: string): BranchContext['targets'] {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
-  const targetMode = useAppStoreKey('agentSendPopoverTargetMode', (mode) =>
-    mode?.worktreeId === worktreeId ? mode : null
+  const control = useAppStoreFields(
+    ['agentSendPopoverTargetMode', 'agentStatusEpoch'],
+    useShallow((s) => selectSendTargetControlInputs(s, worktreeId))
   )
-  const agentStatusEpoch = useAppStoreKeyWhen(
-    targetMode !== null,
-    'agentStatusEpoch',
-    (value) => value,
-    0
-  )
-  const inputs = useAppStoreWithHostStatusesWhen(
-    targetMode !== null,
+  const inputs = useAppStoreWithHostStatuses(
     (s, statuses) => selectSendTargetInputs(s, statuses, worktreeId),
-    EMPTY_SEND_TARGET_INPUTS,
     shallow
   )
   return useMemo(
     () =>
-      recomputeOn([languageRevision, agentStatusEpoch], () => {
-        if (!targetMode) {
+      recomputeOn([languageRevision], () => {
+        if (!control.targetMode) {
           return null
         }
         return new Map(
           deriveRunningAgentSendTargets(inputs, worktreeId).map((target) => [
             target.paneKey,
-            targetMode.status === 'sending' && targetMode.sendingPaneKey === target.paneKey
+            control.targetMode?.status === 'sending' &&
+            control.targetMode.sendingPaneKey === target.paneKey
               ? {
                   status: 'sending' as const,
                   disabledReason: t(
@@ -66,6 +60,6 @@ export function useWorktreeAgentSendTargets(worktreeId: string): BranchContext['
           ])
         )
       }),
-    [targetMode, agentStatusEpoch, inputs, worktreeId, t, languageRevision]
+    [control, inputs, worktreeId, t, languageRevision]
   )
 }

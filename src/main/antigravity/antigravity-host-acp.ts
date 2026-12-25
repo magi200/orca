@@ -43,13 +43,13 @@ export { readyAntigravityHostAcpVersion, setActiveAntigravityHostAcpInvocation }
 
 /** The oldest agy shown to run a chat on a home it is given (`--gemini-dir`) and to ignore an
  *  inherited GEMINI_API_KEY unless its own settings pick a key provider (checked on 1.5.5, 1.5.13
- *  and 1.5.16), so OrcaVIP passes the key through untouched. */
+ *  and 1.5.16), so Orca passes the key through untouched. */
 export const ANTIGRAVITY_HOST_ACP_MINIMUM_VERSION = '1.5.5'
 /** agy keeps its sign-in and conversations here and ignores GEMINI_HOME, so this only pins the chat. */
 const AGY_HOME_FOLDER = '.gemini'
 /** Approves tools, not plans; the check launches with it, so a build without it stays managed. */
 export const AGY_SKIP_PERMISSIONS_FLAG = '--dangerously-skip-permissions'
-// agy.exe took 6-7s to list sessions while OrcaVIP started, and Windows has no managed fallback.
+// agy.exe took 6-7s to list sessions while Orca started, and Windows has no managed fallback.
 const PROBE_TIMEOUT_MS = process.platform === 'win32' ? 15_000 : 5_000
 const RECHECK_MS = 5 * 60_000
 const NETWORK_ERROR_RECHECK_MS = 30_000
@@ -67,7 +67,7 @@ export function isCompatibleAntigravityHostAcp(initialized: InitializeResponse):
     Boolean(capabilities.sessionCapabilities?.resume) &&
     // Readiness is checked by listing sessions.
     Boolean(capabilities.sessionCapabilities?.list) &&
-    // A managed agent's identity rides the system prompt; without it OrcaVIP's own server runs.
+    // A managed agent's identity rides the system prompt; without it Orca's own server runs.
     antigravityTakesSystemPrompt(initialized)
   )
 }
@@ -77,7 +77,7 @@ export function antigravityHostAccountHome(homePath: string): AgentSessionAccoun
   return { variable: 'GEMINI_HOME', path: join(homePath, AGY_HOME_FOLDER) }
 }
 
-/** The catalogs listed with the host's agy login: under `launchHome`, or each home OrcaVIP itself
+/** The catalogs listed with the host's agy login: under `launchHome`, or each home Orca itself
  *  resolves it from. */
 export function antigravityHostCatalogFingerprints(launchHome?: string): string[] {
   const homes = new Set(
@@ -104,7 +104,7 @@ export function isAntigravityHostAccountHome(home: AgentSessionAccountHome): boo
 }
 
 /** What `agy acp` answered: serving sessions, a compatible server asking to sign in, a binary
- *  that can't serve OrcaVIP's chats, or no answer (hung or crashed). */
+ *  that can't serve Orca's chats, or no answer (hung or crashed). */
 export type AntigravityHostAcpAnswer = 'ready' | 'signedOut' | 'incompatible' | 'unanswered'
 // Keyed by the binary's identity so an upgrade or reinstall is checked again.
 type HostCheck = {
@@ -119,10 +119,29 @@ const compatibilityChecks = new Map<string, HostCheck>()
 
 class IncompatibleHostAcp extends Error {}
 
+let answersRevision = 0
+const answerListeners = new Set<() => void>()
+
+function answersChanged(): void {
+  answersRevision += 1
+  answerListeners.forEach((listener) => listener())
+}
+
 /** After agy's login changes, the next check asks again instead of trusting the last answer. */
 export function forgetAntigravityHostAcpChecks(): void {
   loginChecks.clear()
   clearAntigravityHostAcpVersions()
+  answersChanged()
+}
+
+/** Rises when checks are forgotten or a recheck answers differently, so remembered choices retire. */
+export function antigravityHostAcpChecksRevision(): number {
+  return answersRevision
+}
+
+export function onAntigravityHostAcpAnswersChanged(listener: () => void): () => void {
+  answerListeners.add(listener)
+  return () => answerListeners.delete(listener)
 }
 
 type ProbeInput = Pick<
@@ -256,6 +275,13 @@ export async function checkAntigravityHostAcp(
   if (sessions) {
     setLatestAntigravityHostAcpCheck(invocationKey, check)
   }
+  // A first answer or a changed one retires choices made without it.
+  const previous = cached?.answer ?? Promise.resolve(null)
+  void Promise.all([previous, check.answer]).then(([before, after]) => {
+    if (before !== after) {
+      answersChanged()
+    }
+  })
   return check.answer
 }
 

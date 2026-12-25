@@ -89,20 +89,20 @@ export class DaemonSpawner {
 
     void (async () => {
       try {
-        const launched = await this.launcher({
-          socketPath: this.socketPath,
-          tokenPath: this.tokenPath,
-          pidPath: this.pidPath,
-          launchNonce: randomUUID(),
+        const launched = await this.launcher(
+          this.socketPath,
+          this.tokenPath,
+          this.pidPath,
+          randomUUID(),
           signal,
           restartOwner,
           isRestartCanceled,
-          replaceReason: options?.replaceReason,
-          onIncumbentReplaced: options?.onIncumbentReplaced,
-          knownOwner: options?.knownOwner,
-          restartOwnerStopped: options?.restartOwnerStopped,
-          getKnownOwner: options?.getKnownOwner
-        })
+          options?.replaceReason,
+          options?.onIncumbentReplaced,
+          options?.knownOwner,
+          options?.restartOwnerStopped,
+          options?.getKnownOwner
+        )
         if (this.shutdownGeneration !== startGeneration) {
           launched.releaseAdoptionLease?.()
           const lateShutdown =
@@ -261,6 +261,14 @@ export function unlinkOwnedDaemonPidFile(
   })
 }
 
+/** Claim before checking content so concurrent valid replacements survive cleanup. */
+export function unlinkDaemonPidFileWhen(
+  pidPath: string,
+  matches: (content: string) => boolean
+): boolean {
+  return claimAndUnlinkOwnedFile(pidPath, matches)
+}
+
 export function unlinkOwnedDaemonTokenFile(tokenPath: string, expectedToken: string): boolean {
   return claimAndUnlinkOwnedFile(tokenPath, (content) => content.trim() === expectedToken)
 }
@@ -295,7 +303,7 @@ function claimAndUnlinkOwnedFile(
   return false
 }
 
-function restoreClaimedDaemonArtifact(
+export function restoreClaimedDaemonArtifact(
   claimedPath: string,
   canonicalPath: string,
   operations: {

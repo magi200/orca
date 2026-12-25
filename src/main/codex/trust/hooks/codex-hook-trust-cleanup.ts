@@ -6,14 +6,12 @@ import {
 import {
   readHookTrustEntries,
   removeHookTrustEntries,
-  type CodexHookTrustWrite,
   type CodexTrustEntry
 } from '../toml/config-toml-trust'
 import {
   codexTrustSourcePathsEqual as codexHookSourcePathsEqual,
   computeCodexTrustKey as computeTrustKey,
   computeCodexTrustedHash as computeTrustedHash,
-  getCodexTrustHashToWrite,
   getExplicitHomeCodexHookSourcePath as getCodexExplicitHomeHookSourcePath,
   normalizeCodexHookTrustLookupKey as normalizeHookTrustKeyForLookup,
   parseCodexTrustKey as parseTrustKey
@@ -88,12 +86,12 @@ export function removeSelfComputedMatchingTrustEntries(
 export function removeStaleRuntimeHookTrustEntries(
   tomlPath: string,
   runtimeHooksPath: string,
-  expectedEntries: readonly CodexHookTrustWrite[]
+  expectedEntries: readonly CodexTrustEntry[]
 ): void {
   const expectedHashes = new Map(
     expectedEntries.map((entry) => [
       normalizeHookTrustKeyForLookup(computeTrustKey(entry)),
-      getCodexTrustHashToWrite(entry)
+      entry.trustedHash ?? computeTrustedHash(entry)
     ])
   )
   const canonicalRuntimeHooksPath = getCodexExplicitHomeHookSourcePath(runtimeHooksPath)
@@ -185,7 +183,7 @@ export function removeStaleWslRuntimeManagedHookTrustEntries(
     managedEventLabels: CODEX_MANAGED_EVENT_LABELS,
     timeoutSec: MANAGED_HOOK_TIMEOUT_SECONDS,
     buildManagedCommand: (linuxRuntimeHome) =>
-      wrapReadablePosixHookCommand(`${linuxRuntimeHome}/.orcavip/orcavip-hooks/codex-hook.sh`),
+      wrapReadablePosixHookCommand(`${linuxRuntimeHome}/.orca/agent-hooks/codex-hook.sh`),
     priorLedgerHomes
   })
 }

@@ -71,7 +71,7 @@ it('reads named attendees the way calendar create does, once each, without this 
 it.each([
   { errors: [{}], reason: "Google couldn't share their availability" },
   { errors: [{ reason: '' }], reason: "Google couldn't share their availability" },
-  { errors: [{}, { reason: 'notFound' }], reason: "OrcaVIP can't see their calendar" }
+  { errors: [{}, { reason: 'notFound' }], reason: "Orca can't see their calendar" }
 ])('keeps failed free/busy responses unknown: $errors', async ({ errors, reason }) => {
   const view = await suggestCalendarTime(
     {

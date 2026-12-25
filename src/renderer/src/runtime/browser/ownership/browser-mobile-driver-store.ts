@@ -1,5 +1,4 @@
 import type { RuntimeTerminalDriverState } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 const driverByBrowserPageId = new Map<string, RuntimeTerminalDriverState>()
 
@@ -13,7 +12,7 @@ type BrowserDriverChangeEvent = {
 
 type BrowserDriverChangeListener = (event: BrowserDriverChangeEvent) => void
 const changeListeners = new Set<BrowserDriverChangeListener>()
-const snapshotListeners = createListenerSet()
+const snapshotListeners = new Set<() => void>()
 let version = 0
 
 export function onBrowserDriverChange(listener: BrowserDriverChangeListener): () => void {
@@ -21,7 +20,12 @@ export function onBrowserDriverChange(listener: BrowserDriverChangeListener): ()
   return () => changeListeners.delete(listener)
 }
 
-export const subscribeBrowserDriverSnapshot = snapshotListeners.subscribe
+export function subscribeBrowserDriverSnapshot(listener: () => void): () => void {
+  snapshotListeners.add(listener)
+  return () => {
+    snapshotListeners.delete(listener)
+  }
+}
 
 export function getBrowserDriverSnapshot(): number {
   return version
@@ -32,7 +36,9 @@ function notifyChange(event: BrowserDriverChangeEvent): void {
   for (const listener of changeListeners) {
     listener(event)
   }
-  snapshotListeners.notify()
+  for (const listener of snapshotListeners) {
+    listener()
+  }
 }
 
 export function setDriverForBrowserPage(
@@ -103,7 +109,9 @@ export function hydrateBrowserDrivers(
       listener(event)
     }
   }
-  snapshotListeners.notify()
+  for (const listener of snapshotListeners) {
+    listener()
+  }
 }
 
 /** Reconcile only a subset of pages (e.g. local floating pages while viewing a remote server) without touching other pages. */
@@ -134,5 +142,7 @@ export function reconcileBrowserDriversForPages(
       listener(event)
     }
   }
-  snapshotListeners.notify()
+  for (const listener of snapshotListeners) {
+    listener()
+  }
 }

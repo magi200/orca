@@ -66,7 +66,7 @@ export function googleSetupBlockerIsConnect(blocker: GoogleSetupBlocker): boolea
 }
 
 /** The steps the list shows: every one not skipped. */
-function googleSetupShownSteps(run: GoogleSetupRun): GoogleSetupStep[] {
+export function googleSetupShownSteps(run: GoogleSetupRun): GoogleSetupStep[] {
   return GOOGLE_SETUP_STEPS.filter((step) => run.steps[step]?.status !== 'skipped')
 }
 
@@ -81,7 +81,22 @@ export function googleSetupShownStepStatus(
     : status
 }
 
-type GoogleSetupProgressView = {
+/** How many finished steps before the open one, and untouched steps past the one after it, fold into a line each
+ *  on the phone; two or more, since one step is no shorter folded. */
+export function googleSetupFoldedSteps(
+  run: GoogleSetupRun,
+  steps: readonly GoogleSetupStep[]
+): { before: number; after: number } {
+  const status = (step: GoogleSetupStep) => run.steps[step]?.status ?? 'pending'
+  const open = steps.findIndex((step) => status(step) !== 'done')
+  const finished = open === -1 ? steps.length : open
+  // Only untouched steps fold at the end: the bot may be on, or past, a later one while one is open.
+  const lastTouched = steps.findLastIndex((step) => status(step) !== 'pending')
+  const rest = steps.length - Math.max(finished + 2, lastTouched + 1)
+  return { before: finished >= 2 ? finished : 0, after: rest >= 2 ? rest : 0 }
+}
+
+export type GoogleSetupProgressView = {
   steps: GoogleSetupStep[]
   state: 'working' | 'waiting' | 'done' | 'stopped' | null
   /** The owner's Stop setup: on the newest copy while the run is under way. */
@@ -92,7 +107,7 @@ type GoogleSetupProgressView = {
   letMe: GoogleSetupStep | null
   /** Where it's stuck, when the progress card is the one to say so. */
   panel: GoogleSetupBlocker | null
-  /** A key OrcaVIP may have missed, which the owner imports by hand. */
+  /** A key Orca may have missed, which the owner imports by hand. */
   keyImport: boolean
 }
 
@@ -153,7 +168,7 @@ export function googleSetupProgressView(
   }
 }
 
-type GoogleSetupStepCardView = {
+export type GoogleSetupStepCardView = {
   /** Its place among the shown steps, from 1. */
   n: number
   total: number
