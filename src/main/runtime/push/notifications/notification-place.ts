@@ -23,7 +23,7 @@ export type NotificationPlaceSource = {
   }
 }
 
-/** Names the bot or project an alert is about. Never the workspace: OrcaVIP can name one after its first prompt. */
+/** Names the bot or project an alert is about. Never the workspace: Orca can name one after its first prompt. */
 export function withNotificationPlace(
   runtime: OrcaRuntimeService,
   event: MobileNotificationEvent

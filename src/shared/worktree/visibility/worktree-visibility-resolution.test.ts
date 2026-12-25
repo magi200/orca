@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { shouldShowWorktree } from './worktree-visibility-resolution'
 
-const PATH = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orcavip\\workspaces\\web-feature'
+const PATH = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orca\\workspaces\\web-feature'
 
 const visible = (args: { forgotten?: string[] }) =>
   shouldShowWorktree({
@@ -12,7 +12,7 @@ const visible = (args: { forgotten?: string[] }) =>
     isSelectedCheckout: false
   })
 
-describe('a worktree removed from OrcaVIP with its files kept', () => {
+describe('a worktree removed from Orca with its files kept', () => {
   it('stays hidden in a repo that shows every listed worktree', () => {
     expect(visible({})).toBe(true)
     expect(visible({ forgotten: [PATH] })).toBe(false)

@@ -113,7 +113,7 @@ export function MobileNativeChatConnectorOfferRow({
   const [copied, setCopied] = useState(false)
   const name = CONNECTOR_OFFER_NAMES[offer.source]
   const connected = connectorOfferConnected(bot, offer)
-  // The offer is in the bot's own chat, so the chat's host runs it. Google events don't go through OrcaVIP Cloud.
+  // The offer is in the bot's own chat, so the chat's host runs it. Google events don't go through Orca Cloud.
   const host = useMobileBotCardHost()
   const cloudStatus = useHostBotsEntry(host?.hostKey ?? null)?.connectorStatus
   const paused = connected && offer.source !== 'google' && cloudStatus === 'signed-out'
@@ -145,7 +145,7 @@ export function MobileNativeChatConnectorOfferRow({
       <MobileNativeChatNotificationRow
         leading={mark}
         title={named}
-        warning={t('bots.connectorOffer.paused', 'Paused until {{host}} signs in to OrcaVIP.', {
+        warning={t('bots.connectorOffer.paused', 'Paused until {{host}} signs in to Orca.', {
           host: host?.hostLabel
         })}
         wraps
@@ -189,10 +189,10 @@ export function MobileNativeChatConnectorOfferRow({
       />
     )
   }
-  // OrcaVIP on the computer connects it where this phone has no page for it.
+  // Orca on the computer connects it where this phone has no page for it.
   const elsewhere = openSetup
     ? null
-    : t('chat.botCards.google.connect.inOrca', 'In OrcaVIP on your computer')
+    : t('chat.botCards.google.connect.inOrca', 'In Orca on your computer')
   if (connected && addsAccess) {
     return (
       <MobileNativeChatCard

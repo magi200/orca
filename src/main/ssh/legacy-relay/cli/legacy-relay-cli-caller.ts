@@ -20,7 +20,7 @@ import type { LegacyRelayLivePane } from '../bridge/legacy-relay-bridge-leases'
 const MAX_IDENTITY_LENGTH = 512
 
 export const LEGACY_RELAY_CLI_UNVERIFIED =
-  "OrcaVIP could not confirm this terminal is one of this host's supervised OrcaVIP terminals, so its " +
+  "Orca could not confirm this terminal is one of this host's supervised Orca terminals, so its " +
   'orca command was refused. Run it in a new terminal on this host.'
 
 export type LegacyRelayCliCaller = {
@@ -56,7 +56,7 @@ export function resolveLegacyRelayCliCaller(
   replay?: { fingerprint: string; requestId: string }
 ): LegacyRelayCliCaller {
   const handle = bounded(env.ORCA_TERMINAL_HANDLE)
-  const paneKey = bounded(env.ORCAVIP_PANE_KEY)
+  const paneKey = bounded(env.ORCA_PANE_KEY)
   const pane = handle && paneKey && parsePaneKey(paneKey) ? livePane(paneKey) : null
   if (!handle || !paneKey || !pane) {
     throw new Error(LEGACY_RELAY_CLI_UNVERIFIED)
@@ -161,7 +161,7 @@ function principalHostTargetId(hostScope: string): string | undefined {
 
 function outside(subject: string): Error {
   return new Error(
-    `A terminal started by an older version of OrcaVIP can reach only its own orchestration, and ${subject} is outside it.`
+    `A terminal started by an older version of Orca can reach only its own orchestration, and ${subject} is outside it.`
   )
 }
 

@@ -292,7 +292,7 @@ export function ShareFoot(props: {
             <ListRow
               leading={<LoadingSpinner size={18} color={colors.textSecondary} />}
               title={t('bots.share.waitingSignIn', 'Waiting for sign-in in your browser')}
-              subtitle={t('bots.share.signInFor', 'Signs {{host}} in to OrcaVIP.', {
+              subtitle={t('bots.share.signInFor', 'Signs {{host}} in to Orca.', {
                 host: props.hostName
               })}
               accessory={
@@ -308,8 +308,8 @@ export function ShareFoot(props: {
             {signIn.view.phase === 'failed'
               ? hostCopyCodeText(signIn.view.errorCode, t, signIn.view.errorParams) ||
                 signIn.view.error ||
-                t('bots.share.signIn', 'Sign in to OrcaVIP to share.')
-              : t('bots.share.signIn', 'Sign in to OrcaVIP to share.')}
+                t('bots.share.signIn', 'Sign in to Orca to share.')
+              : t('bots.share.signIn', 'Sign in to Orca to share.')}
           </Text>
         )}
         {waiting ? null : (

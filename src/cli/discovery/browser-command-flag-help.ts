@@ -6,7 +6,7 @@ export const BROWSER_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, str
     domain: '--domain <site>        Site domain to import cookies for; repeat for up to 10 sites'
   },
   'browser cookie refresh': {
-    'include-changed': '--include-changed      Also refresh sites whose cookies changed in OrcaVIP'
+    'include-changed': '--include-changed      Also refresh sites whose cookies changed in Orca'
   },
   'browser snapshot': {
     interactive:
