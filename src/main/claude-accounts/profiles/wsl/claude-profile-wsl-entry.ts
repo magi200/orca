@@ -4,7 +4,7 @@ import { checkCopiedAddress } from '../setup/claude-profile-copied-address'
 import { wslClaudeProfile } from './claude-profile-wsl-paths'
 import { provisionWslClaudeAccountProfile } from './claude-profile-wsl-provision'
 
-// Runs inside a WSL distro on Orca's pinned Node: `<guest home> <distro> <account id>`.
+// Runs inside a WSL distro on OrcaVIP's pinned Node: `<guest home> <distro> <account id>`.
 async function main(): Promise<void> {
   const [userHome = '', distro = '', accountId = '', savedId = ''] = process.argv.slice(2)
   if (accountId === 'check:address') {

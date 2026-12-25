@@ -201,7 +201,7 @@ const LIVE_PEER_ENVIRONMENT = {
   lastUsedAt: NOW,
   runtimeId: null,
   preferredEndpointId: 'ep-1',
-  endpoints: [{ id: 'ep-1', kind: 'websocket' as const, label: 'Peer', endpoint: 'ws://peer:6768' }]
+  endpoints: [{ id: 'ep-1', kind: 'websocket' as const, label: 'Peer', endpoint: 'ws://peer:6868' }]
 }
 
 describe('removed-environment browser retirement', () => {

@@ -81,7 +81,7 @@ const handed = (check: () => Promise<void> | void) =>
     await check()
   })
 
-/** Orca's own continue of a cut answer, which the host sends for nobody, runs before all else. */
+/** OrcaVIP's own continue of a cut answer, which the host sends for nobody, runs before all else. */
 async function orcaCarriesOn(before: readonly string[]) {
   const { id, result } = rig.send('Continue where you left off.', undefined, { internal: true })
   expect(await result).toMatchObject({ ok: true })
@@ -142,7 +142,7 @@ it('runs a group’s waiting messages once each when a usage limit gives no time
 })
 
 it.each([true, false])(
-  'goes on after a restart with what waited, after the cut answer when Orca carries it on: %s',
+  'goes on after a restart with what waited, after the cut answer when OrcaVIP carries it on: %s',
   async (continues) => {
     const pass = Promise.withResolvers<void>()
     const { first, second } = await workingWithTwoWaiting({

@@ -210,7 +210,7 @@ describe('whom an interim reply is credited to', () => {
     expect(await credit('om_reply_3')).toMatchObject({ openId: 'ou_sam' })
   })
 
-  it('is nobody for a turn typed in Orca, also once a message joined it', async () => {
+  it('is nobody for a turn typed in OrcaVIP, also once a message joined it', async () => {
     const t = world.topic(`own${++names}`)
     t.start(1, [])
     await world.settle()
@@ -233,7 +233,7 @@ describe('whom an interim reply is credited to', () => {
     expect(two.credited(1)).toEqual(['om_z', 'om_b'])
   })
 
-  it('goes on through a new watch, and is nobody for a turn this Orca never saw start', async () => {
+  it('goes on through a new watch, and is nobody for a turn this OrcaVIP never saw start', async () => {
     const t = await asked()
     world.rewatch([t.running()])
     await t.send('om_b')
