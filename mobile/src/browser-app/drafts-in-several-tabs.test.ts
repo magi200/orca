@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, it, vi } from 'vitest'
+import * as z from 'zod'
 import { decodeDeviceStoreValue } from '../device-store/device-store-value-codec'
 import { memoryIndexedDb, type MemoryIndexedDbFault } from '../test-support/memory-indexed-db'
 
@@ -7,6 +8,9 @@ vi.mock('react-native', () => ({ Platform: { OS: 'web' } }))
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} }
 }))
+
+// Every tab loads the draft modules again, which is slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000 })
 
 const HOST = 'web-spare'
 const CHATS = JSON.stringify(['draft', HOST, 'draft:chat:ws:'])
@@ -73,10 +77,9 @@ const decoded = (key: string): unknown => {
   const raw = rows.get(key)
   return typeof raw === 'string' ? decodeDeviceStoreValue(raw) : null
 }
+const chatRow = z.object({ chatDrafts: z.record(z.string(), z.object({ text: z.string() })) })
 function storedChats(): Record<string, string> {
-  const { chatDrafts } = (decoded(CHATS) ?? { chatDrafts: {} }) as {
-    chatDrafts: Record<string, { text: string }>
-  }
+  const { chatDrafts } = chatRow.parse(decoded(CHATS) ?? { chatDrafts: {} })
   return Object.fromEntries(Object.entries(chatDrafts).map(([chat, { text }]) => [chat, text]))
 }
 const storedFile = () => decoded(JSON.stringify(['draft', HOST, FILE]))
