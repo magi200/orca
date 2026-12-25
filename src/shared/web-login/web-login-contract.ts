@@ -47,7 +47,6 @@ export type WebLoginPublicState = {
   } | null
 }
 
-export type WebLoginSealedRequest = { key: string; nonce: string; box: string }
 export type WebLoginSealedReply = { nonce: string; box: string }
 
 export type WebLoginSignInRequest = {
