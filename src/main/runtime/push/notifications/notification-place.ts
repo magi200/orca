@@ -1,11 +1,13 @@
 import type { Bot } from '../../../../shared/bot-types'
+import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
+import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import {
   folderWorkspaceKey,
   parseWorkspaceKey
 } from '../../../../shared/workspace/identity/workspace-scope'
 import { listLocalBotGroupsForOwnership } from '../../../bots/bot-group-runtime'
-import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { MobileNotificationEvent } from './runtime-mobile-notification-controller'
 
@@ -14,7 +16,11 @@ type NamedHome = Pick<Bot, 'name' | 'folderWorkspaceId'>
 export type NotificationPlaceSource = {
   bots: readonly NamedHome[]
   botGroups: readonly NamedHome[]
-  store: Pick<RuntimeStore, 'getRepo' | 'getFolderWorkspaces' | 'getProjectGroups'>
+  store: {
+    getRepo: (id: string) => Pick<Repo, 'displayName'> | undefined
+    getFolderWorkspaces?: () => readonly Pick<FolderWorkspace, 'id' | 'projectGroupId'>[]
+    getProjectGroups?: () => readonly Pick<ProjectGroup, 'id' | 'name'>[]
+  }
 }
 
 /** Names the bot or project an alert is about. Never the workspace: Orca can name one after its first prompt. */
