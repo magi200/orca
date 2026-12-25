@@ -44,10 +44,124 @@ const COPY = {
     'Ứng dụng này dùng với máy tính đã mở nó. Để dùng máy khác, hãy mở liên kết web của máy đó.'
   ],
   pasteLink: ['Paste the link', 'Dán liên kết'],
-  checkAgain: ['Check again', 'Kiểm tra lại']
+  checkAgain: ['Check again', 'Kiểm tra lại'],
+  newBuild: ['A new version is ready', 'Có bản mới'],
+  update: ['Update', 'Cập nhật'],
+  later: ['Later', 'Để sau'],
+  updateAnyway: ['Update anyway', 'Vẫn cập nhật'],
+  newBuildSaving: ['Saving what you typed…', 'Đang lưu chữ bạn gõ…'],
+  newBuildBusy: [
+    'A file or recording is still being sent. Try again when it is done.',
+    'Đang gửi tệp hoặc ghi âm. Xong rồi hãy bấm lại.'
+  ],
+  newBuildUnsaved: [
+    'Something you typed or picked here isn’t saved and would be lost.',
+    'Có chữ hoặc ảnh ở đây chưa được lưu, cập nhật bây giờ sẽ mất.'
+  ],
+  newBuildUnreachable: [
+    'Can’t reach the computer. Try again in a moment.',
+    'Chưa kết nối được máy tính. Hãy thử lại sau ít phút.'
+  ],
+  updatesTitle: ['OrcaVIP on your computers', 'OrcaVIP trên máy tính'],
+  updatesNote: [
+    'Nothing updates by itself. An update starts only when you press Update.',
+    'Máy tính không tự cập nhật. Chỉ cập nhật khi bạn bấm nút.'
+  ],
+  versionOut: ['{now} · {next} is out', '{now} · có bản {next}'],
+  versionNewest: ['{now} · newest', '{now} · mới nhất'],
+  versionHeld: [
+    '{now} · a newer version is held back by this computer’s settings',
+    '{now} · bản mới đang bị cài đặt của máy này giữ lại'
+  ],
+  versionChecking: ['{now} · checking…', '{now} · đang kiểm tra…'],
+  versionUnknown: ['{now} · couldn’t check for updates', '{now} · chưa kiểm tra được bản mới'],
+  updateByHand: ['update on the computer', 'cập nhật trên máy tính'],
+  computerAway: ['Off or not connected', 'Đang tắt hoặc chưa kết nối'],
+  stageQueued: ['Waiting for the other computer', 'Đang chờ máy kia cập nhật xong'],
+  stageChecking: ['Checking for the newest version…', 'Đang tìm bản mới nhất…'],
+  stageDownloading: ['Downloading {next}… {percent}%', 'Đang tải {next}… {percent}%'],
+  stageInstalling: ['Installing {next} and restarting…', 'Đang cài {next} và khởi động lại…'],
+  stageAway: ['Waiting for the computer to come back…', 'Đang chờ máy tính kết nối lại…'],
+  stageReconnected: [
+    'Reconnected on {now}, checking for more…',
+    'Đã kết nối lại, đang chạy {now}, tìm bản mới hơn…'
+  ],
+  stageDone: ['Updated to {now}', 'Đã cập nhật lên {now}'],
+  stageCurrent: ['Already on the newest version', 'Đang dùng bản mới nhất'],
+  stageFailed: ['Not updated', 'Chưa cập nhật được'],
+  stageAskAgain: ['Needs your OK', 'Cần bạn đồng ý lại'],
+  confirmTitle: ['Update this computer', 'Cập nhật máy tính này'],
+  confirmWhat: [
+    'It installs the newest OrcaVIP and restarts it. Each step takes a few minutes, and some updates need two. This computer is out of reach meanwhile.',
+    'Máy sẽ cài OrcaVIP mới nhất rồi khởi động lại. Mỗi bước mất vài phút, có lần cần hai bước. Trong lúc đó bạn không dùng được máy này từ xa.'
+  ],
+  confirmLooking: ['Seeing what is running there…', 'Đang xem máy đang chạy gì…'],
+  confirmStops: ['These are running and will stop', 'Những việc này đang chạy và sẽ dừng'],
+  confirmNothing: [
+    'No chat is running there now.',
+    'Hiện không có cuộc trò chuyện nào đang chạy trên máy.'
+  ],
+  confirmUnknown: [
+    'Couldn’t check what is running there. Chats and terminals OrcaVIP runs itself will stop.',
+    'Chưa xem được máy đang chạy gì. Các cuộc trò chuyện và terminal do OrcaVIP chạy sẽ dừng.'
+  ],
+  confirmMore: [
+    'More started since you agreed. It will stop too.',
+    'Từ lúc bạn đồng ý đã có thêm việc chạy. Việc đó cũng sẽ dừng.'
+  ],
+  confirmUpdate: ['Update now', 'Cập nhật ngay'],
+  chat: ['Chat', 'Cuộc trò chuyện'],
+  sshTerminal: ['SSH terminal', 'Terminal SSH'],
+  terminals: ['{count} terminals', '{count} terminal'],
+  andMore: ['{count} more', 'Và {count} việc nữa'],
+  keepOpen: [
+    'Keep this app open until it is done. You can close this sheet.',
+    'Hãy để ứng dụng mở đến khi xong. Bạn có thể đóng bảng này.'
+  ],
+  close: ['Close', 'Đóng'],
+  tryAgain: ['Try again', 'Thử lại'],
+  failByHand: [
+    'This computer can’t be updated from here. Update it on the computer itself.',
+    'Không cập nhật được máy này từ đây. Hãy cập nhật ngay trên máy tính.'
+  ],
+  failPolicy: [
+    'This computer’s update policy doesn’t allow it.',
+    'Quy định cập nhật của máy này không cho phép.'
+  ],
+  failRefused: [
+    'This device is no longer signed in on that computer.',
+    'Thiết bị này không còn đăng nhập trên máy đó.'
+  ],
+  failCheck: [
+    'The computer couldn’t look for a new version. Check its internet connection.',
+    'Máy tính không tìm được bản mới. Hãy kiểm tra mạng của máy.'
+  ],
+  failDownload: [
+    'The download failed or didn’t pass the safety check. Nothing was changed.',
+    'Tải về bị lỗi hoặc không qua được bước kiểm tra an toàn. Máy vẫn giữ nguyên bản cũ.'
+  ],
+  failInstall: [
+    'The computer couldn’t install the new version.',
+    'Máy tính không cài được bản mới.'
+  ],
+  failNotInstalled: [
+    'The computer is still on the old version. Look at its screen: it may be asking something.',
+    'Máy vẫn đang ở bản cũ. Hãy xem màn hình máy, có thể máy đang hỏi gì đó.'
+  ],
+  failNotBack: [
+    'The computer hasn’t come back. Check that it is on; it may still be installing.',
+    'Máy chưa kết nối lại. Hãy xem máy có đang bật không, có thể máy vẫn đang cài.'
+  ],
+  failStopped: ['The update stopped before it finished.', 'Việc cập nhật dừng lại giữa chừng.']
 } as const
 
-export function useWebAppCopy(): (key: keyof typeof COPY) => string {
+export type WebAppCopyKey = keyof typeof COPY
+export type WebAppCopy = (key: WebAppCopyKey, values?: Record<string, string | number>) => string
+
+export function useWebAppCopy(): WebAppCopy {
   const vietnamese = useMobileUiLocale().startsWith('vi')
-  return (key) => COPY[key][vietnamese ? 1 : 0]
+  return (key, values = {}) =>
+    COPY[key][vietnamese ? 1 : 0].replace(/\{(\w+)\}/g, (_, name: string) =>
+      String(values[name] ?? '')
+    )
 }

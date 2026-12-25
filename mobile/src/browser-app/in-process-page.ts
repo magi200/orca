@@ -21,10 +21,47 @@ import { getMobileColorScheme } from '../theme/mobile-theme'
 import { holdBackGuard } from './back-guards'
 import { BROWSER_PAGE_ROUTES } from './browser-page-routes'
 import { browserKeyboard } from './browser-keyboard'
+import { BRIDGE_APP_INACTIVE_FRAME } from '../mobile-web-shell/bridge/page-lifecycle/bridge-app-inactive'
+import { BRIDGE_APP_RESUMED_FRAME } from '../mobile-web-shell/bridge/page-lifecycle/bridge-app-resumed'
 import { readBrowserSafeAreaInsets } from '../mobile-web-shell/browser-shell/browser-shell-geometry'
 import { browserStorage, onBrowserStorageWrite } from './stand-ins/async-storage'
+import { followRequest } from './work-under-way'
 
 export type InProcessPage = { client: BridgeRpcClient; host: BridgeHost; dispose: () => void }
+
+const SWAP_ANSWER_MS = 1_000
+
+type SwapRound = { round: number; settle: (safe: boolean) => void }
+const openPages = new Map<BridgeHost, { asked: SwapRound | null }>()
+let rounds = 0
+
+/** The app leaves the screen, so each page notes what it still waits for. */
+export function pagesLeave(): void {
+  for (const host of openPages.keys()) {
+    host.sendAppFrame({ type: BRIDGE_APP_INACTIVE_FRAME })
+  }
+}
+
+/** Whether every open page says a reload loses nothing; one that does not answer means no. */
+export async function pagesMayReload(): Promise<boolean> {
+  rounds += 1
+  const round = rounds
+  const answers = [...openPages].map(
+    ([host, page]) =>
+      new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => resolve(false), SWAP_ANSWER_MS)
+        page.asked = {
+          round,
+          settle: (safe) => {
+            clearTimeout(timer)
+            resolve(safe)
+          }
+        }
+        host.sendAppFrame({ type: BRIDGE_APP_RESUMED_FRAME, round })
+      })
+  )
+  return (await Promise.all(answers)).every(Boolean)
+}
 
 /**
  * The computer screens talk to the phone app over a bridge. Here both ends live in one page: the same
@@ -82,6 +119,12 @@ export function openInProcessPage(args: {
     onPageBackClaim: () => {},
     onPageLocation: () => {},
     onRouteParamClear: () => {},
+    onPageSwapSafe: (safe, round) => {
+      const asked = openPages.get(host)?.asked
+      if (asked?.round === round) {
+        asked.settle(safe)
+      }
+    },
     onRouteRefused: (issue) => console.error('[browser-app] route refused', issue),
     post: (json) => {
       queueMicrotask(() => channel.onmessage?.({ data: json }))
@@ -93,8 +136,11 @@ export function openInProcessPage(args: {
     ...createOrcaBridgePageTransport(channel),
     onDiagnostic: createPageDiagnosticReporter()
   })
+  openPages.set(host, { asked: null })
   const client: BridgeRpcClient = {
     ...bridge,
+    sendRequest: (...request) => followRequest(request[0], bridge.sendRequest(...request)),
+    callNativeVerb: (...call) => followRequest(call[0], bridge.callNativeVerb(...call)),
     claimBack: (consumer, hold) => {
       const release = bridge.claimBack(consumer, hold)
       const drop = holdBackGuard(consumer, hold)
@@ -115,6 +161,7 @@ export function openInProcessPage(args: {
       for (const stop of stops) {
         stop()
       }
+      openPages.delete(host)
       bridge.close()
       host.dispose()
     }

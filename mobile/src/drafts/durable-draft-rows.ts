@@ -329,6 +329,18 @@ export function durableDraftRow(key: string, owner: DurableDraftRowOwner): Durab
   return row.handle
 }
 
+/** Saves everything typed so far, for a page about to reload. False when some of it did not land. */
+export async function saveAllDraftRows(): Promise<boolean> {
+  const saving = [...rows.values()].filter((r) => r.timer !== null || r.writeFailed || r.steps)
+  saving.forEach((row) => flush(row, true))
+  await Promise.all(saving.map((row) => row.chain))
+  return saving.every((row) => !row.writeFailed && row.state === 'loaded')
+}
+
+/** What the store holds of the drafts open here, as JSON. */
+export const savedDraftRows = (): string[] =>
+  [...rows.values()].map((row) => (row.writeFailed ? '' : (row.latestSnapshot ?? '')))
+
 /**
  * Forgets a closed row once nothing is pending, so documents the page has left don't pile up.
  * `onReleased` runs when it goes; opening the key again first keeps it.
