@@ -8,6 +8,7 @@
     "fork-updates": "required",
     "phone-web-app": "required",
     "web-login": "required",
+    "update-keeps-administrator": "required",
     "open-chat-fast": "optional",
     "send-retry": "optional",
     "vietnamese": "optional"
