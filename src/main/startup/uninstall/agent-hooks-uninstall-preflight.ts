@@ -12,7 +12,7 @@ const UNINSTALL_HOOK_REMOVAL_TIMEOUT_MS = 30_000
 
 type UninstallRemovalStatus = Pick<AgentHookInstallStatus, 'state' | 'detail'> & { agent: string }
 
-// OpenCode and Pi load Orca's plugin files, outside the hook registry.
+// OpenCode and Pi load OrcaVIP's plugin files, outside the hook registry.
 function pluginRemovalStatuses(
   removals: readonly { agent: string; error: string | null }[]
 ): UninstallRemovalStatus[] {
@@ -43,7 +43,7 @@ export async function removeAgentHooksForUninstall(
 }
 
 /**
- * Uninstall only: Windows hook entries call the ~/.orca scripts by bare path, so once that folder
+ * Uninstall only: Windows hook entries call the ~/.orcavip scripts by bare path, so once that folder
  * is removed every agent would fail a hook per event; the last install takes them out. File edits
  * only; no window or shell.
  */
