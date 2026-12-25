@@ -15,17 +15,17 @@ export function profileStateWriteFailureDialogOptions(error: Error): MessageBoxO
     title: translateMain('profileState.writeFailure.title', 'Saving stopped'),
     message: translateMain(
       'profileState.writeFailure.message',
-      'OrcaVIP has stopped saving this profile.'
+      'Orca has stopped saving this profile.'
     ),
     detail:
       profileStateWriterFailureOutcome(error) === 'indeterminate'
         ? translateMain(
             'profileState.writeFailure.indeterminateDetail',
-            'OrcaVIP could not confirm whether your most recent change was saved. New changes will not be saved until you restart OrcaVIP.'
+            'Orca could not confirm whether your most recent change was saved. New changes will not be saved until you restart Orca.'
           )
         : translateMain(
             'profileState.writeFailure.safeDetail',
-            'Changes saved before this point are safe. New changes will not be saved until you restart OrcaVIP.'
+            'Changes saved before this point are safe. New changes will not be saved until you restart Orca.'
           ),
     buttons: [translateMain('profileState.writeFailure.okButton', 'OK')]
   }

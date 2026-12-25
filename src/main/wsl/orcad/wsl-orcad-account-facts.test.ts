@@ -18,7 +18,7 @@ import { withWslHostLinuxUser } from './wsl-orcad-host-user'
 
 // A managed orcad's argv as `ps -eo uid=,args=` prints it; it listens on 6800 or the next free port.
 const ROOT_ORCAD =
-  '    0 /root/.orcavip-remote/1.4.274/node /root/.orcavip-remote/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6868'
+  '    0 /root/.orca-remote/1.4.274/node /root/.orca-remote/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768'
 
 function run(command: string): ReturnType<typeof readWslAccountFacts> {
   const [userLine = '', keyLine = '', peerLine = ''] = execFileSync('sh', ['-c', command], {
@@ -58,12 +58,12 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
   it("names the server's own account, not its su parent's", () => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-facts-'))
     dirs.push(dir)
-    const orcad = '/srv/.orcavip-remote/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6868'
+    const orcad = '/srv/.orca-remote/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768'
     const lines = [
-      `    0 su nobody -s /bin/sh -c /srv/.orcavip-remote/1.4.274/node ${orcad}`,
-      `    0 /usr/bin/su nobody -s /bin/sh -c /srv/.orcavip-remote/1.4.274/node ${orcad}`,
-      `    0 sh -c /srv/.orcavip-remote/1.4.274/node ${orcad}`,
-      `65534 /srv/.orcavip-remote/1.4.274/node --max-old-space-size=4096 ${orcad}`
+      `    0 su nobody -s /bin/sh -c /srv/.orca-remote/1.4.274/node ${orcad}`,
+      `    0 /usr/bin/su nobody -s /bin/sh -c /srv/.orca-remote/1.4.274/node ${orcad}`,
+      `    0 sh -c /srv/.orca-remote/1.4.274/node ${orcad}`,
+      `65534 /srv/.orca-remote/1.4.274/node --max-old-space-size=4096 ${orcad}`
     ]
     writeFileSync(join(dir, 'ps'), `${lines.join('\n')}\n`)
     const facts = run(wslAccountFactsCommand({ processes: `cat '${join(dir, 'ps')}'` }))
@@ -77,8 +77,8 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
   ])('names a server whose runtime path has a space (%s)', (_label, shell) => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-facts-'))
     dirs.push(dir)
-    const home = '/home/dev box/.orcavip-remote'
-    const orcad = `${home}/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6868`
+    const home = '/home/dev box/.orca-remote'
+    const orcad = `${home}/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768`
     const lines = [
       `    0 su nobody -s /bin/sh -c ${home}/bun-runtime ${orcad}`,
       `65534 ${home}/bun-runtime ${orcad}`
@@ -104,7 +104,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
       mkdirSync(join(dir, 'runtime'))
       writeFileSync(runtime, '#!/bin/sh\n', { mode: 0o755 })
     }
-    const orcad = `${dir}/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6868`
+    const orcad = `${dir}/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768`
     const lines = [
       `    0 su nobody -s /bin/sh -c ${runtime} ${orcad}`,
       `65534 ${runtime} --max-old-space-size=4096 ${orcad}`
@@ -122,7 +122,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
     const home = join(dir, 'dev -- work')
     mkdirSync(home)
     writeFileSync(join(home, 'node'), '#!/bin/sh\n', { mode: 0o755 })
-    const orcad = `${home}/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6868`
+    const orcad = `${home}/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768`
     const lines = [
       `    0 /usr/bin/su nobody -s /bin/sh -c ${home}/node ${orcad}`,
       `65534 ${home}/node --max-old-space-size=4096 ${orcad}`
@@ -138,7 +138,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-wsl-facts-'))
     dirs.push(dir)
     mkdirSync(join(dir, 'slot-dir'))
-    const orcad = `${dir}/slot-dir/orcad.js --json --bind 127.0.0.1 --port 6868`
+    const orcad = `${dir}/slot-dir/orcad.js --json --bind 127.0.0.1 --port 6768`
     writeFileSync(join(dir, 'ps'), `65534 ${orcad}\n`)
     const facts = run(wslAccountFactsCommand({ processes: `cat '${join(dir, 'ps')}'` }))
     expect(facts?.otherServerAccount).toBeUndefined()
@@ -154,7 +154,7 @@ describe.skipIf(process.platform === 'win32')('WSL account facts probe', () => {
     const me = String(process.getuid?.())
     const orcad = (home: string): string[] => [
       'node',
-      `${home}/.orcavip-remote/1.4.274/orcad.js`,
+      `${home}/.orca-remote/1.4.274/orcad.js`,
       '--json',
       '--bind',
       '127.0.0.1'
@@ -200,7 +200,7 @@ describe('WSL account facts parsing', () => {
   })
 })
 
-// #49180 repro: after the default user became qauser, OrcaVIP deployed a new server for it and then
+// #49180 repro: after the default user became qauser, Orca deployed a new server for it and then
 // refused it as foreign. The check runs on the facts, before anything is deployed.
 describe('an unpinned host whose default account lacks the paired key', () => {
   const qauser = { account: { uid: '1001', name: 'qauser' }, ownKey: 'QQQQ' }

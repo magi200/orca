@@ -28,7 +28,7 @@ export function livePluginChordCommands(
   return commands.filter(({ pluginKey }) => !isPluginErrored(plugins, pluginKey))
 }
 
-/** Hands a key a live plugin binds back to the renderer in place of OrcaVIP's action; returns whether it did. */
+/** Hands a key a live plugin binds back to the renderer in place of Orca's action; returns whether it did. */
 export function claimChordForPlugin(args: {
   action: WindowShortcutAction
   input: TextShortcutInput

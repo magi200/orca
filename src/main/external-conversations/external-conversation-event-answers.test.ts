@@ -142,7 +142,7 @@ it('names the requests a turn opened with, and at its end those that joined it, 
   )
 })
 
-it('names the requests a paused turn goes on with, and none for a turn typed in OrcaVIP', () => {
+it('names the requests a paused turn goes on with, and none for a turn typed in Orca', () => {
   const origin = [stamp('lark', 'om_1'), stamp('lark', 'om_2')]
   const claim = { origin, cutTurnId: 'turn-1', cutKind: 'usage_limit' as const }
   const resumed = chat('lark', { connectorClaim: claim })
@@ -167,7 +167,7 @@ it('hears a Lark turn by its request alone, after a restart and right after anot
     { kind: 'snapshot', turnId: 1_000, answers: ['om_1'] },
     { kind: 'activity', turnId: 1_000, answers: ['om_1'] }
   ])
-  // A leftover turn that answered no request: its words stay in OrcaVIP.
+  // A leftover turn that answered no request: its words stay in Orca.
   end({ turnItemId: 'turn-1', stamps: [], lastAssistantMessage: 'Cleaned up.' })
   await vi.waitFor(() => {
     observe(4_000)
@@ -175,7 +175,7 @@ it('hears a Lark turn by its request alone, after a restart and right after anot
   })
 })
 
-it('hears no unmarked turn of a Slack chat, nor one typed in OrcaVIP', () => {
+it('hears no unmarked turn of a Slack chat, nor one typed in Orca', () => {
   for (const [source, fields] of [
     ['slack', { connectorDelivery: stamp('slack', 'Ev1') }],
     ['lark', {}]

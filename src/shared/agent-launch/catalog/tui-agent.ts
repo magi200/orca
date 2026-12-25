@@ -1,6 +1,6 @@
 export type TuiAgent =
   | 'claude'
-  | 'claude-agent-teams' // Claude Code Agent Teams via OrcaVIP native panes
+  | 'claude-agent-teams' // Claude Code Agent Teams via Orca native panes
   | 'codebuddy'
   | 'openclaude'
   | 'codex'
