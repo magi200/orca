@@ -30,7 +30,7 @@ async function isOutsideGit(cwd: string): Promise<boolean> {
 const opening = new Map<string, Promise<void>>()
 
 /** Every agent on the bot reads AGENTS.md, and Muse keeps what it read with the session (checked
- *  live on 1.5.5), so Orca's text is there only while a Muse session opens. */
+ *  live on 1.5.5), so OrcaVIP's text is there only while a Muse session opens. */
 async function placeRules(home: string, text: string): Promise<() => Promise<void>> {
   const previous = opening.get(home) ?? Promise.resolve()
   let release!: () => void
@@ -74,7 +74,7 @@ export async function deliverMuseBotInstructions(
     !(await lstat(join(home, 'bot.json')).catch(() => null))?.isFile() ||
     !(await isOutsideGit(home))
   ) {
-    throw new Error('Muse standing instructions require an Orca bot home outside Git')
+    throw new Error('Muse standing instructions require an OrcaVIP bot home outside Git')
   }
   // Muse loads workspace rules and skills only when this launch trusts its managed bot home.
   return { args: ['--trust-workspace'], aroundSessionOpen: () => placeRules(home, text) }
