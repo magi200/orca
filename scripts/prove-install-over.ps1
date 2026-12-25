@@ -140,7 +140,7 @@ $refused = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$officialWo
 Check (-not $refused.ok -and $refused.error.message -match 'left it in place') "Deleting official Orca's by command is refused ($($refused.error.message))"
 $removed = Invoke-Cli $OrcaVip 'worktree', 'rm', '--worktree', "path:$ownWorkspace", '--force'
 Check ($removed.ok -and -not (Test-Path $ownWorkspace)) "OrcaVIP removes its own $(if (-not $removed.ok) { $removed | ConvertTo-Json -Depth 6 -Compress })"
-Check ((New-Workspace $OrcaVip 'new-ws') -like "$env:USERPROFILE\orcavip\workspaces\*") 'A new workspace is made in its own folder'
+Check ([IO.Path]::GetFullPath((New-Workspace $OrcaVip 'new-ws')) -like "$env:USERPROFILE\orcavip\workspaces\*") 'A new workspace is made in its own folder'
 Test-Workspaces 'unchanged'
 
 Close-Window
