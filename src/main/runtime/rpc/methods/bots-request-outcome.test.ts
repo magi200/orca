@@ -42,7 +42,7 @@ function readAs(
 }
 
 describe('bots.request.outcome', () => {
-  it("reads the answered request in a person's Orca, a paired desktop's or phone's, and the host CLI", () => {
+  it("reads the answered request in a person's OrcaVIP, a paired desktop's or phone's, and the host CLI", () => {
     const desktop = readAs(
       { kind: 'paired-device', deviceId: 'desktop_b' },
       {
@@ -67,13 +67,13 @@ describe('bots.request.outcome', () => {
 
   it('refuses an agent over a paired device', () => {
     const agent = { kind: 'paired-device', deviceId: 'desktop_b', agent: true } as const
-    expect(() => readAs(agent)).toThrow('Bot requests are read in Orca.')
+    expect(() => readAs(agent)).toThrow('Bot requests are read in OrcaVIP.')
     expect(() =>
       BOT_REQUEST_OUTCOME_METHOD.handler(
         { messageId: 'msg_1', onClient: true },
         contextFor(dbFor(null), agent)
       )
-    ).toThrow('Bot requests are read in Orca.')
+    ).toThrow('Bot requests are read in OrcaVIP.')
   })
 
   it('reads a recorded outcome after the request mail is gone', () => {

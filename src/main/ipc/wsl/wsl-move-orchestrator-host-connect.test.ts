@@ -233,7 +233,7 @@ it.each([
       store.connectOnLaunch = false
     }
   ],
-  ['Orca stopped idle', () => noteWslHostIdleStop(environmentId)],
+  ['OrcaVIP stopped idle', () => noteWslHostIdleStop(environmentId)],
   [
     'waiting for an update',
     () =>
@@ -281,7 +281,7 @@ it('settles for a restored project when its host is connected, or connects at la
   expect(settleMove).toHaveBeenCalledTimes(2)
 })
 
-it("starts Orca's own move through no host set not to connect at launch, only the user's", async () => {
+it("starts OrcaVIP's own move through no host set not to connect at launch, only the user's", async () => {
   store.connectOnLaunch = false
   const ports = fakePorts({
     isHostReady: isWslMoveHostReady,

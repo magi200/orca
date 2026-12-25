@@ -370,7 +370,7 @@ it('keeps a picked skill a skill when its draft moves', async () => {
   recordMobileNativeChatSkillPick(draftOf('old-home'), { token: '/usage', path: '/skills/usage' })
   await answer('new-home')
   await show('new-home')
-  // Without its origin, Send would open Orca's own Usage command and drop the draft.
+  // Without its origin, Send would open OrcaVIP's own Usage command and drop the draft.
   expect(readMobileNativeChatSkillOrigin(draftOf('new-home'), null)).toBe('/usage')
 })
 

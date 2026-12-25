@@ -99,7 +99,7 @@ export async function agyDiscoveryHomeArgs(
   options?: {
     includeUserGatewayConfig?: boolean
     env?: NodeJS.ProcessEnv
-    /** Whose `~/.gemini` holds a keyring host's unified flag when `sourceHome` is an Orca home. */
+    /** Whose `~/.gemini` holds a keyring host's unified flag when `sourceHome` is an OrcaVIP home. */
     userHome?: string
   }
 ): Promise<string[]> {

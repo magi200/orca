@@ -100,19 +100,19 @@ describe('orca bot connectors', () => {
       state: 'a signed-out host',
       account: null,
       linked: false,
-      note: "This computer isn't signed in to Orca Cloud: sign in to Orca Cloud on this computer, then try again."
+      note: "This computer isn't signed in to OrcaVIP Cloud: sign in to OrcaVIP Cloud on this computer, then try again."
     },
     {
       state: 'a linked bot waiting for a connection',
       account: 'owner',
       linked: true,
-      note: "Orca isn't connected to Orca Cloud: sign in to Orca Cloud and connect a bot to Slack, Linear or GitHub, then try again."
+      note: "OrcaVIP isn't connected to OrcaVIP Cloud: sign in to OrcaVIP Cloud and connect a bot to Slack, Linear or GitHub, then try again."
     }
   ])('explains missing workspace refs on $state', async ({ account, linked, note }) => {
     expect((await connectorsText(false, account, linked)).split('\n').at(-1)).toBe(note)
   })
 
-  it('names the computer gh is signed out on, unless it is the one with Orca open', async () => {
+  it('names the computer gh is signed out on, unless it is the one with OrcaVIP open', async () => {
     expect(await gitHubLine(true)).toBe(
       'GitHub: `gh`, as your owner. gh is signed out on m4-air. Ask your owner to run `gh auth login` on m4-air.'
     )
@@ -130,11 +130,11 @@ describe('orca bot connectors', () => {
       stderr: ''
     })
     expect(await gitHubLine(false)).toBe(
-      "GitHub: `gh`, as your owner. Orca couldn't read gh's sign-in on this computer; `gh auth status` shows it."
+      "GitHub: `gh`, as your owner. OrcaVIP couldn't read gh's sign-in on this computer; `gh auth status` shows it."
     )
   })
 
-  it('merges local chat apps and workspaces even when Orca Cloud is signed out', async () => {
+  it('merges local chat apps and workspaces even when OrcaVIP Cloud is signed out', async () => {
     const unregister = registerLocalChatActions({
       source: 'lark',
       places: async () => [{ source: 'lark', ref: 'lark:cli_1:workspace', label: 'Acme Corp' }],

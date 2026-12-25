@@ -125,7 +125,7 @@ it.skipIf(process.platform === 'win32')(
   }
 )
 
-it("drops Orca's managed entries, keeps a user entry in orca-status and enabled: false, and leaves source bytes unchanged", async () => {
+it("drops OrcaVIP's managed entries, keeps a user entry in orcavip-status and enabled: false, and leaves source bytes unchanged", async () => {
   const root = tempFolder()
   const userHome = join(root, 'user')
   const userConfig = join(userHome, '.gemini', 'config')
@@ -134,10 +134,10 @@ it("drops Orca's managed entries, keeps a user entry in orca-status and enabled:
   mkdirSync(chatHome, { recursive: true })
 
   const sourcePath = join(userConfig, 'hooks.json')
-  const managedScript = '/home/user/.orca/agent-hooks/antigravity-hook.sh'
+  const managedScript = '/home/user/.orcavip/orcavip-hooks/antigravity-hook.sh'
   const rawSource = JSON.stringify(
     {
-      'orca-status': {
+      'orcavip-status': {
         PreInvocation: [
           {
             type: 'command',
@@ -176,9 +176,9 @@ it("drops Orca's managed entries, keeps a user entry in orca-status and enabled:
   await copyAntigravityUserHooks(chatHome, userHome)
 
   const copied = readCopiedHooks(chatHome)
-  expect(copied['orca-status']?.PreInvocation).toHaveLength(1)
-  expect(copied['orca-status']?.PreInvocation?.[0]?.command).toContain('./keep-in-orca-status.sh')
-  expect(copied['orca-status']?.PreToolUse).toBeUndefined()
+  expect(copied['orcavip-status']?.PreInvocation).toHaveLength(1)
+  expect(copied['orcavip-status']?.PreInvocation?.[0]?.command).toContain('./keep-in-orca-status.sh')
+  expect(copied['orcavip-status']?.PreToolUse).toBeUndefined()
   expect(copied.mine?.enabled).toBe(false)
   expect(copied.mine?.PreInvocation?.[0]?.command).toContain('./disabled.sh')
   expect(readFileSync(sourcePath).equals(beforeBytes)).toBe(true)

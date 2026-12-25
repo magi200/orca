@@ -68,7 +68,7 @@ describe('OpenCode skill discovery', () => {
     }
   })
 
-  it('never lists an inherited Orca overlay as a user skill root', () => {
+  it('never lists an inherited OrcaVIP overlay as a user skill root', () => {
     const home = join(tmpdir(), 'overlay-opencode-test', 'home')
     const globalRoot = join(home, '.config', 'opencode', 'skills')
     const overlayDir = join(home, 'orca-overlay')

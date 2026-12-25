@@ -25,7 +25,7 @@ describe('exitedSplitPaneOutcome and exitedSplitPaneFacts', () => {
     expect(exitedSplitPaneOutcome(facts, false)).toBe('close')
   })
 
-  it('keeps untouched fresh non-zero exits even when Orca wrote a launch command', () => {
+  it('keeps untouched fresh non-zero exits even when OrcaVIP wrote a launch command', () => {
     const runs = new TerminalRunFactsRegister()
     runs.recordSpawnCommit({ id: 'pty-launch', incarnationId: 'inc-2' })
     runs.recordInput('pty-launch', 'launch', 'my-failing-startup-cmd\r')
@@ -78,7 +78,7 @@ describe('exitedSplitPaneOutcome and exitedSplitPaneFacts', () => {
     expect(exitedSplitPaneOutcome(unverified, true)).toBe('keep')
   })
 
-  it('keeps a failed worker only Orca drove, and closes it when it finishes or was stopped', () => {
+  it('keeps a failed worker only OrcaVIP drove, and closes it when it finishes or was stopped', () => {
     const outcome = (
       runs: TerminalRunFactsRegister,
       exitCode: number,

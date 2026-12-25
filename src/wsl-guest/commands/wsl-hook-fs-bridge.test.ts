@@ -138,7 +138,7 @@ describe.skipIf(process.platform === 'win32')('registerWslHookFsHandlers (WSL fs
     const sftp = createWslHookSftpAdapter({
       request: (method: string, params: Record<string, unknown>) => call(method, params)
     } as unknown as SshChannelMultiplexer)
-    const hookDir = posix.join(home, '.orca', 'agent-hooks')
+    const hookDir = posix.join(home, '.orcavip', 'orcavip-hooks')
 
     await mkdirpRemote(sftp, hookDir)
     expect(statSync(hookDir).isDirectory()).toBe(true)

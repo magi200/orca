@@ -29,7 +29,7 @@ registerFilesystemWriteHandlers(
   { beforeEditorSave: async () => () => {} } as unknown as FilesystemHandlerContext
 )
 
-/** An open a.ts whose src folder was then deleted outside Orca (rm -rf, branch switch, git clean). */
+/** An open a.ts whose src folder was then deleted outside OrcaVIP (rm -rf, branch switch, git clean). */
 function deletedWithItsFolder(name: string): string {
   const filePath = join(dir, name, 'src', 'lib', 'a.ts')
   mkdirSync(join(dir, name, 'src', 'lib'), { recursive: true })

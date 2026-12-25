@@ -1,4 +1,4 @@
-// With Orca's own moves off, a cut-off move still settles, and a move nothing will finish stops waiting.
+// With OrcaVIP's own moves off, a cut-off move still settles, and a move nothing will finish stops waiting.
 import { describe, expect, it, vi } from 'vitest'
 import { wslMoveJournalKey } from '../../../../shared/wsl-move/wsl-move-cutover'
 import type {
@@ -102,7 +102,7 @@ describe('a move cut off while its host was committing', () => {
   })
 })
 
-describe("a waiting move while Orca's own moves are off", () => {
+describe("a waiting move while OrcaVIP's own moves are off", () => {
   const deferred: WslMoveOrchestratorState = { kind: 'deferred', blockers: [blocker], rechecks: 0 }
   const backoff: WslMoveOrchestratorState = {
     kind: 'backoff',
@@ -119,7 +119,7 @@ describe("a waiting move while Orca's own moves are off", () => {
 
   it.each([
     ["the user's own", { userAsked: true, userAskedAt: 1_000 } as const, false],
-    ["Orca's own, once they are on again", {}, true]
+    ["OrcaVIP's own, once they are on again", {}, true]
   ])('keeps %s', (_label, extra, on) => {
     const { orchestrator } = launched(saved(deferred, extra), {
       autoMovesBridgeProjects: () => on

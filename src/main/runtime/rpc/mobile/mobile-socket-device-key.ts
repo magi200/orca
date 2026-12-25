@@ -53,7 +53,7 @@ export function resolveSocketDeviceKey(
   }
   const share = stores.shares?.lookupDeviceKey(deviceId) ?? { kind: 'unknown' }
   if (share.kind === 'found') {
-    // Outer Relay authorization cannot choose Orca identity, as for a phone.
+    // Outer Relay authorization cannot choose OrcaVIP identity, as for a phone.
     return metadata.transport === 'relay' && metadata.relayDeviceId !== share.device.deviceId
       ? { kind: 'refused' }
       : {

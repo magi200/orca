@@ -115,7 +115,7 @@ describe("a WSL host row while the user's own move waits for its host", () => {
   })
 
   it('leaves the failed command out of the reason', () => {
-    const raw = 'Command "mkdir -p "$HOME/.orca"" failed (exit 1): mkdir: Permission denied'
+    const raw = 'Command "mkdir -p "$HOME/.orcavip"" failed (exit 1): mkdir: Permission denied'
     for (const record of [waiting(refused), null]) {
       renderRow(record, hostIn('failed', raw))
       expect(document.body.textContent).toContain('mkdir: Permission denied')
@@ -157,7 +157,7 @@ describe('a WSL host row after Move to host on a replaced distro', () => {
       done([{ kind: 'repo', id: 'p2', name: 'p2', path: '/home/qa/p2', folder: 'missing' }])
     )
     expect(screen.getByText("1 project wasn't found in the new Ubuntu: p2")).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Remove from Orca' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Remove from OrcaVIP' })).toBeTruthy()
   })
 
   it('shows nothing for a done record once every project was handled', () => {

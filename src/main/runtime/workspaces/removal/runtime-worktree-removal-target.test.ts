@@ -41,7 +41,7 @@ async function initReplacementFixture() {
   await git(['init', '-q', '-b', 'main'])
   await git([
     '-c',
-    'user.name=Orca',
+    'user.name=OrcaVIP',
     '-c',
     'user.email=test@example.invalid',
     'commit',
@@ -323,7 +323,7 @@ it('guards the paired checkout before removal and reports each branch outcome th
     await gitInUnmerged(['add', 'work.txt'])
     await gitInUnmerged([
       '-c',
-      'user.name=Orca',
+      'user.name=OrcaVIP',
       '-c',
       'user.email=test@example.invalid',
       'commit',

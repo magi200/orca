@@ -41,7 +41,7 @@ export async function postLarkPromptCard(
   replyInThreadDisabled: Set<string>,
   note?: LarkCardText
 ): Promise<LarkPendingPrompt | null> {
-  // Outside a DM an Orca-raised prompt shows neither its text nor its option labels.
+  // Outside a DM an OrcaVIP-raised prompt shows neither its text nor its option labels.
   if (prompt.raisedBy === 'orca' && target.isGroup) {
     await deliverLarkMessage(
       client,
@@ -104,8 +104,8 @@ export async function postLarkPromptCard(
     const shownTitle = card.header?.title.content
     const fallbackText =
       prompt.kind === 'approval'
-        ? `${shownTitle}: please approve or deny in Orca.`
-        : `${shownTitle}: please answer in Orca.`
+        ? `${shownTitle}: please approve or deny in OrcaVIP.`
+        : `${shownTitle}: please answer in OrcaVIP.`
     await deliverLarkMessage(
       client,
       target,
@@ -173,7 +173,7 @@ const RETIRED_WORDS = {
   answered: 'answeredInOrca'
 } as const
 
-/** Prompts answered in Orca, superseded, or whose turn ended lose their buttons and say so. */
+/** Prompts answered in OrcaVIP, superseded, or whose turn ended lose their buttons and say so. */
 export async function retireLarkPrompts(
   client: LarkRestClient | null | undefined,
   prompts: readonly LarkPendingPrompt[],
