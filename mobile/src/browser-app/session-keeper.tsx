@@ -15,6 +15,7 @@ import { appNavigator } from './app-navigation'
 import { appSession, checkSession } from './app-session'
 import { keepLinking, renewLink } from './computer-list'
 import { forgetComputerPage } from './computer-pages'
+import { lookForNewBuild } from './newer-build'
 
 /** Follows the sign-in while the app is open: lost or refused connections, new keys and tapped notifications. */
 export function SessionKeeper(): null {
@@ -26,6 +27,9 @@ export function SessionKeeper(): null {
       void queryClient.invalidateQueries()
     }
     const heard = (hostId: string, state: ConnectionState) => {
+      if (state === 'connected' && hostId === browserHostIdOf(null)) {
+        void lookForNewBuild()
+      }
       if (state === 'auth-failed' && hostId !== browserHostIdOf(null)) {
         renewLink(hostId, linked)
       } else if (state === 'auth-failed' || state === 'disconnected' || state === 'reconnecting') {

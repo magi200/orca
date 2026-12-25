@@ -31,6 +31,8 @@ export type PageSwapSafety = {
   // Answers one round. When a reload waits on it, the first input or opened sheet after a safe answer calls retract
   // once, so a slow page elsewhere cannot complete the round on this page's stale yes.
   answer(requestInFlight: boolean, retract: (() => void) | null): boolean
+  // Text typed here and still in its field.
+  drafts(): string[]
   // The app left; the earlier answer is already void.
   disarm(): void
   // The page moved to another screen: text typed on the one it left is no longer a draft here.
@@ -96,7 +98,7 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
     },
     true
   )
-  function hasDraft(): boolean {
+  function drafts(): string[] {
     for (const [ref, text] of typed) {
       const field = ref.deref()
       if (!field?.isConnected) {
@@ -110,19 +112,19 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
       }
     }
     const fields: EditableField[] = [...doc.querySelectorAll(FIELDS)]
-    return fields.some((field) => {
+    return fields.flatMap((field) => {
       const text = unsentText(field)
       // A matched field takes the draft over, so it is tracked as typed from here on.
       if (text !== '' && carried.delete(text)) {
         remember(field, text)
       }
-      return text !== '' && refs.has(field)
+      return text !== '' && refs.has(field) ? [text] : []
     })
   }
   return {
     answer: (requestInFlight, retract) => {
       disarm()
-      const safe = !requestInFlight && !hasDraft() && doc.querySelector(MODAL) === null
+      const safe = !requestInFlight && drafts().length === 0 && doc.querySelector(MODAL) === null
       if (safe && retract !== null) {
         armed = retract
         stopWaitStart = onPageConnectorReturnWaitStart(fire)
@@ -131,6 +133,7 @@ export function createPageSwapSafety(doc: Document): PageSwapSafety {
       }
       return safe
     },
+    drafts,
     disarm,
     navigated: () => carried.clear()
   }
