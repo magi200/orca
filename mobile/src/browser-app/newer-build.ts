@@ -2,13 +2,14 @@ import {
   MOBILE_WEB_BROWSER_MANIFEST_PATH,
   MOBILE_WEB_BUILD_META
 } from '../../../src/shared/mobile-web-bundle/mobile-web-browser-path'
-import { savedDraftRows, saveAllDraftRows } from '../drafts/durable-draft-rows'
+import { saveAllDraftRows } from '../drafts/durable-draft-rows'
 import { hasPendingInactiveWork } from '../mobile-web-shell/bridge/page-lifecycle/bridge-app-inactive'
 import { createPageSwapSafety } from '../mobile-web-shell/bridge/page-lifecycle/page-swap-safety'
 import { browserShellCopy } from '../mobile-web-shell/browser-shell/browser-shell-copy'
 import { showStoppedPanel } from '../mobile-web-shell/browser-shell/browser-shell-panel'
 import { MobileWebBundleManifestReadSchema } from '../transport/web-bundle/mobile-web-bundle-reply-schemas'
 import { pagesLeave, pagesMayReload } from './in-process-page'
+import { attachmentsAreSaved, textsAreSaved } from './saved-work'
 import { pickedOnThisScreen, sentRequestsSettle, uploadOrDictationRuns } from './work-under-way'
 
 const LEFT_ALONE_MS = 60_000
@@ -18,11 +19,6 @@ const RELOADED_TO_KEY = 'orca.mobileWeb.reloadedTo'
 
 const within = <Value>(ms: number, work: Promise<Value>, late: Value): Promise<Value> =>
   Promise.race([work, new Promise<Value>((resolve) => setTimeout(() => resolve(late), ms))])
-
-const isSaved = (text: string) => {
-  const written = JSON.stringify(text).slice(1, -1)
-  return savedDraftRows().some((row) => row.includes(written))
-}
 
 async function readBuildId(): Promise<string | null> {
   try {
@@ -92,7 +88,10 @@ function reloadByItself(): boolean {
 }
 
 const nothingToLose = () =>
-  typing.answer(hasPendingInactiveWork(), null) && !uploadOrDictationRuns() && !pickedOnThisScreen()
+  typing.answer(hasPendingInactiveWork(), null) &&
+  !uploadOrDictationRuns() &&
+  !pickedOnThisScreen() &&
+  attachmentsAreSaved()
 
 /** After a connection comes back: tells of a newer build, and leaves loading it to the person. */
 export async function lookForNewBuild(): Promise<void> {
@@ -157,7 +156,12 @@ export async function loadNewBuild(anyway: boolean): Promise<LoadNewBuildAnswer>
     if (uploadOrDictationRuns()) {
       return 'busy'
     }
-    if (!saved || pickedOnThisScreen() || !typing.drafts().every(isSaved)) {
+    if (
+      !saved ||
+      pickedOnThisScreen() ||
+      !attachmentsAreSaved() ||
+      !textsAreSaved(typing.drafts())
+    ) {
       return 'unsaved'
     }
   }
