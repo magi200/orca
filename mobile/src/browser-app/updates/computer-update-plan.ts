@@ -87,14 +87,56 @@ export function canLockPlan(): boolean {
   }
 }
 
+const WAITS_BEAT_MS = 60_000
+// One computer at a time: the others are reached through the one that serves the page.
+let line: Promise<void> = Promise.resolve()
+let inLine = 0
+
+function enqueue(
+  hostId: string,
+  plan: ComputerUpdatePlan,
+  signal: AbortSignal,
+  work: () => Promise<void>
+): Promise<void> {
+  // The plan's time runs from its turn; kept fresh meanwhile, so a page loaded again still has it.
+  const restartsClock = () => {
+    if (!signal.aborted && planExists(hostId)) {
+      plan.startedAt = Date.now()
+      writePlan(hostId, plan)
+    }
+  }
+  const waiting = inLine > 0 ? setInterval(restartsClock, WAITS_BEAT_MS) : null
+  if (waiting !== null) {
+    signal.addEventListener('abort', () => clearInterval(waiting), { once: true })
+  }
+  inLine += 1
+  const turn = line.then(async () => {
+    if (waiting !== null) {
+      clearInterval(waiting)
+      restartsClock()
+    }
+    try {
+      if (!signal.aborted) {
+        await work()
+      }
+    } finally {
+      inLine -= 1
+    }
+  })
+  line = turn.catch(() => {})
+  return turn
+}
+
 // A tab resuming an update waits for its owner to close. A second press never queues another install.
 export async function ownPlan(
   hostId: string,
   fresh: ComputerUpdatePlan | null,
-  run: (plan: ComputerUpdatePlan) => Promise<void>
-): Promise<boolean> {
-  return navigator.locks.request(keyOf(hostId), { ifAvailable: fresh !== null }, async (lock) => {
-    if (!lock) {
+  run: (plan: ComputerUpdatePlan, signal: AbortSignal) => Promise<void>
+): Promise<boolean | 'lost'> {
+  const owner = new AbortController()
+  let running = false
+  const take = async (lock: Lock | null) => {
+    if (!lock || owner.signal.aborted) {
       return false
     }
     const plan = readPlan(hostId) ?? fresh
@@ -106,7 +148,19 @@ export async function ownPlan(
     if (!planExists(hostId)) {
       throw new Error('Update plan unavailable')
     }
-    await run(plan)
+    running = true
+    await enqueue(hostId, plan, owner.signal, () => run(plan, owner.signal))
     return true
-  })
+  }
+  try {
+    return await navigator.locks.request(keyOf(hostId), { ifAvailable: fresh !== null }, take)
+  } catch (error) {
+    // WebKit can release a suspended page's lock without cancelling its callback.
+    if (running || (error instanceof DOMException && error.name === 'AbortError')) {
+      return 'lost'
+    }
+    throw error
+  } finally {
+    owner.abort()
+  }
 }
