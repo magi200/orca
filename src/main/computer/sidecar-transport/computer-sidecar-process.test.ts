@@ -101,7 +101,7 @@ describe('ComputerSidecarProcess runtime selection', () => {
 
   it('never offers the unsigned downloaded runtime to a release helper', async () => {
     setPlatform('darwin')
-    runtime.path = '/Users/me/Library/Application Support/orcavip/runtime/bun-aot/1.0.0/orca-runtime'
+    runtime.path = '/Users/me/Library/Application Support/orca/runtime/bun-aot/1.0.0/orca-runtime'
     sidecar = new ComputerSidecarProcess(ENTRY_PATH)
 
     await sidecar.call('capabilities', {})

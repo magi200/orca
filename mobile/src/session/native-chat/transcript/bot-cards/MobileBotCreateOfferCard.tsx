@@ -188,7 +188,7 @@ function MobileSameHostBotOfferCard({
       <MobileBotCardFallback
         icon={Bot}
         title={t('chat.botCards.offer.fallbackTitle', 'New bot offer')}
-        meta={t('chat.botCards.finishOnComputer', 'Finish it in OrcaVIP on your computer')}
+        meta={t('chat.botCards.finishOnComputer', 'Finish it in Orca on your computer')}
         fallback={fallback}
         fontScale={fontScale}
       />

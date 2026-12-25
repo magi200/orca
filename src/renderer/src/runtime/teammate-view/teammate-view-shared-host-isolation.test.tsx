@@ -102,9 +102,9 @@ const OWNER_GHOST_REPO: Repo = {
   addedAt: 1
 }
 const OWNER_GHOST_WORKTREE: Worktree = {
-  id: `${OWNER_GHOST_REPO.id}::/Users/owner/orcavip/workspaces/orca/pencilfish-1572`,
+  id: `${OWNER_GHOST_REPO.id}::/Users/owner/orca/workspaces/orca/pencilfish-1572`,
   repoId: OWNER_GHOST_REPO.id,
-  path: '/Users/owner/orcavip/workspaces/orca/pencilfish-1572',
+  path: '/Users/owner/orca/workspaces/orca/pencilfish-1572',
   head: 'def5678',
   branch: 'pencilfish-1572',
   isBare: false,

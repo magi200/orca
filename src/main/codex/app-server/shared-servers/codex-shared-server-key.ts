@@ -227,7 +227,7 @@ function configValues(args: readonly string[]): string[] {
 
 const HOOK_STATE_OFF = /"((?:[^"\\]|\\.)*)"=\{enabled=false\}/g
 
-/** OrcaVIP's own hooks-off override (`hooks.state={"<absolute hooks.json>:<event>:<g>:<h>"=
+/** Orca's own hooks-off override (`hooks.state={"<absolute hooks.json>:<event>:<g>:<h>"=
  *  {enabled=false},…}`): every entry names a hooks.json by absolute path, so nothing in it
  *  depends on the folder. Any other hooks.state value counts as folder-sensitive. */
 function isOrcaHooksState(value: string): boolean {

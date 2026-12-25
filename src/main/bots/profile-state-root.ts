@@ -1,4 +1,4 @@
-// Shared profile state root: standard setups share `~/.orcavip`, isolated profiles stay under `<userData>`.
+// Shared profile state root: standard setups share `~/.orca`, isolated profiles stay under `<userData>`.
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
@@ -28,7 +28,7 @@ function defaultAppDataPath(home: string): string {
 function resolveProfileStatePaths(userDataPath?: string): ProfileStatePaths {
   const home = homedir()
   const hasEnv = hasAppEnvironment()
-  const userData = userDataPath ?? (hasEnv ? getCanonicalUserDataPath() : join(home, '.orcavip'))
+  const userData = userDataPath ?? (hasEnv ? getCanonicalUserDataPath() : join(home, '.orca'))
   const appData = hasEnv ? getAppEnvironment().getPath('appData') : defaultAppDataPath(home)
   return {
     userData,
@@ -38,34 +38,34 @@ function resolveProfileStatePaths(userDataPath?: string): ProfileStatePaths {
   }
 }
 
-/** `~/.orcavip` for every profile a real setup runs on (desktop, shared dev, orcad's defaults,
+/** `~/.orca` for every profile a real setup runs on (desktop, shared dev, orcad's defaults,
  *  shared-home servers), `<userData>` for any other data folder so isolated runs stay self-contained. */
 export function profileStateRoot(paths: ProfileStatePaths = resolveProfileStatePaths()): string {
   // Case-folded: app.setName can recase a default profile's path on case-insensitive disks.
   const comparable = (path: string) => normalizeRuntimePathForComparison(path).toLowerCase()
   const userData = comparable(paths.userData)
   const standardProfiles = [
-    join(paths.appData, 'orcavip'),
+    join(paths.appData, 'orca'),
     join(paths.appData, 'orca-dev'),
-    join(paths.home, '.orcavip'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'OrcaVIP')] : [])
+    join(paths.home, '.orca'),
+    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Orca')] : [])
   ].map(comparable)
   const machineDataRoot =
     comparable(dirname(paths.userData)) === comparable(paths.home) &&
     MACHINE_DATA_ROOT.test(basename(userData))
   return standardProfiles.includes(userData) || machineDataRoot
-    ? join(paths.home, '.orcavip')
+    ? join(paths.home, '.orca')
     : paths.userData
 }
 
-/** Connector state folder: `~/.orcavip/<connector>` on standard profiles, `<userData>/<connector>` otherwise. */
+/** Connector state folder: `~/.orca/<connector>` on standard profiles, `<userData>/<connector>` otherwise. */
 export function connectorStateFolder(
   connector: string,
   userDataPath?: string,
   paths?: Omit<ProfileStatePaths, 'userData'>
 ): string {
   const resolved = paths
-    ? { ...paths, userData: userDataPath ?? join(paths.home, '.orcavip') }
+    ? { ...paths, userData: userDataPath ?? join(paths.home, '.orca') }
     : resolveProfileStatePaths(userDataPath)
   return join(profileStateRoot(resolved), connector)
 }

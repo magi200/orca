@@ -105,7 +105,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     await git(repo, ['commit', '-m', 'init'])
     await writeFile(filterLogPath, '', 'utf8')
 
-    const ref = 'refs/orcavip/checkpoints/sta23419/tracked-core'
+    const ref = 'refs/orca/checkpoints/sta23419/tracked-core'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     await writeFile(
@@ -157,7 +157,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     await git(repo, ['add', '.'])
     await git(repo, ['commit', '-m', 'init'])
 
-    const ref = 'refs/orcavip/checkpoints/sta23419/preflight'
+    const ref = 'refs/orca/checkpoints/sta23419/preflight'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     // Case 1: colliding directory contains LFS file protected only by live core.attributesFile
@@ -202,7 +202,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     await git(repo, ['add', '.'])
     await git(repo, ['commit', '-m', 'init'])
 
-    const ref = 'refs/orcavip/checkpoints/sta23419/precedence'
+    const ref = 'refs/orca/checkpoints/sta23419/precedence'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     await writeFile(path.join(repo, 'config', 'my.attrs'), '*.bin filter=lfs\n', 'utf8')
@@ -227,7 +227,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     await git(repo, ['add', '.'])
     await git(repo, ['commit', '-m', 'init'])
 
-    const ref = 'refs/orcavip/checkpoints/sta23419/untracked-core'
+    const ref = 'refs/orca/checkpoints/sta23419/untracked-core'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     // Pass 1 cleans both untracked.attrs and untracked .gitignore; pass 2 reveals hidden.bin -> must stay protected!
@@ -266,13 +266,13 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     await git(repo, ['commit', '-m', 'init'])
     await writeFile(filterLogPath, '', 'utf8')
 
-    const ref = 'refs/orcavip/checkpoints/sta23419/transitions'
+    const ref = 'refs/orca/checkpoints/sta23419/transitions'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     // Unstaged `* filter=lfs` + capture B + edit code.ts -> rewinding to B must never silently revert code.ts to v1
     await writeFile(path.join(repo, 'config', 'my.attrs'), '* filter=lfs\n', 'utf8')
     await writeFile(path.join(repo, 'code.ts'), 'v2-under-star\n', 'utf8')
-    const refStar = 'refs/orcavip/checkpoints/sta23419/transitions-star'
+    const refStar = 'refs/orca/checkpoints/sta23419/transitions-star'
     await captureGitCheckpoint({ cwd: repo }, refStar)
 
     await writeFile(path.join(repo, 'code.ts'), 'v3-after-star\n', 'utf8')
@@ -311,7 +311,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     await git(repo, ['commit', '-m', 'init'])
 
     const appCwd = path.join(repo, 'packages', 'app')
-    const subRef = 'refs/orcavip/checkpoints/sta23419/subdir'
+    const subRef = 'refs/orca/checkpoints/sta23419/subdir'
     await captureGitCheckpoint({ cwd: appCwd }, subRef)
 
     await writeFile(absAttrs, '*.bin filter=lfs\n', 'utf8')
@@ -330,7 +330,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     await git(dotRepo, ['add', '.'])
     await git(dotRepo, ['commit', '-m', 'init'])
 
-    const dotRef = 'refs/orcavip/checkpoints/sta23419/dotfiles'
+    const dotRef = 'refs/orca/checkpoints/sta23419/dotfiles'
     const prevXdg = process.env.XDG_CONFIG_HOME
     process.env.XDG_CONFIG_HOME = path.join(dotRepo, '.config')
     try {
@@ -374,7 +374,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
       await git(repo, ['add', '.'])
       await git(repo, ['commit', '-m', 'init'])
 
-      const ref = 'refs/orcavip/checkpoints/sta23419/info-symlink'
+      const ref = 'refs/orca/checkpoints/sta23419/info-symlink'
       await captureGitCheckpoint({ cwd: repo }, ref)
 
       // Live symlink from .git/info/attributes into tracked worktree file
@@ -448,7 +448,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     await writeFile(filterLogPath, '', 'utf8')
 
     await writeFile(path.join(repo, 'asset.bin'), 'real-local-lfs-payload\n', 'utf8')
-    const ref = 'refs/orcavip/checkpoints/sta23419/gitignored-core'
+    const ref = 'refs/orca/checkpoints/sta23419/gitignored-core'
     await captureGitCheckpoint({ cwd: repo }, ref)
 
     await writeFile(path.join(repo, 'code.ts'), 'v2\n', 'utf8')
@@ -475,7 +475,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     const appCwd = path.join(subRepo, 'packages', 'app')
     await writeFile(path.join(subRepo, 'config', 'abs.attrs'), '*.bin filter=lfs\n', 'utf8')
     await writeFile(path.join(appCwd, 'data.bin'), 'dirty-lfs-outside-prefix\n', 'utf8')
-    const subRef = 'refs/orcavip/checkpoints/sta23419/outside-prefix'
+    const subRef = 'refs/orca/checkpoints/sta23419/outside-prefix'
     await captureGitCheckpoint({ cwd: appCwd }, subRef)
 
     await writeFile(path.join(appCwd, 'index.ts'), 'v2\n', 'utf8')
@@ -486,7 +486,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
     // Case 3: subdirectory workspace where committed root rule outside cwdPrefix is cleared before rewind
     await git(subRepo, ['add', 'config/abs.attrs'])
     await git(subRepo, ['commit', '-m', 'commit root lfs rule'])
-    const revSubRef = 'refs/orcavip/checkpoints/sta23419/outside-prefix-reverse'
+    const revSubRef = 'refs/orca/checkpoints/sta23419/outside-prefix-reverse'
     await captureGitCheckpoint({ cwd: appCwd }, revSubRef)
     await writeFile(path.join(subRepo, 'config', 'abs.attrs'), '', 'utf8')
     await writeFile(path.join(appCwd, 'data.bin'), 'preserve-under-cleared-root-rule\n', 'utf8')
@@ -508,7 +508,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
       await git(repo, ['add', '.'])
       await git(repo, ['commit', '-m', 'init'])
 
-      const ref = 'refs/orcavip/checkpoints/sta23419/devnull-and-hops'
+      const ref = 'refs/orca/checkpoints/sta23419/devnull-and-hops'
       await captureGitCheckpoint({ cwd: repo }, ref)
 
       // core.attributesFile=/dev/null (character device) must not fail rewind
@@ -542,7 +542,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
       await git(dotRepo, ['add', '.'])
       await git(dotRepo, ['commit', '-m', 'init'])
 
-      const dotRef = 'refs/orcavip/checkpoints/sta23419/xdg-hop'
+      const dotRef = 'refs/orca/checkpoints/sta23419/xdg-hop'
       const prevXdg = process.env.XDG_CONFIG_HOME
       process.env.XDG_CONFIG_HOME = path.join(dotRepo, '.config')
       try {
@@ -606,7 +606,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
         path.join(superRepo, 'config', 'my.attrs')
       ])
 
-      const ref = 'refs/orcavip/checkpoints/sta23419/submodule-shared-attrs'
+      const ref = 'refs/orca/checkpoints/sta23419/submodule-shared-attrs'
       await captureGitCheckpoint({ cwd: superRepo }, ref)
 
       // Superproject updates tracked config/my.attrs; submodule creates untracked payload.bin
@@ -649,7 +649,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
       await git(superRepo, ['add', 'config/my.attrs', 'sub'])
       await git(superRepo, ['commit', '-m', 'track lfs rule and sub'])
 
-      const revRef = 'refs/orcavip/checkpoints/sta23419/submodule-reverse'
+      const revRef = 'refs/orca/checkpoints/sta23419/submodule-reverse'
       await writeFile(path.join(subDir, 'asset.bin'), 'dirty-sub-lfs-payload\n', 'utf8')
       await captureGitCheckpoint({ cwd: superRepo }, revRef)
 
@@ -699,7 +699,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
 
       const embeddedSub = path.join(superRepo, 'vendor', 'lib')
       await installMockLfsFilter(embeddedSub)
-      const subRef = 'refs/orcavip/checkpoints/sta23419/embedded-sub'
+      const subRef = 'refs/orca/checkpoints/sta23419/embedded-sub'
       await captureGitCheckpoint({ cwd: superRepo }, subRef)
 
       await writeFile(path.join(embeddedSub, 'lib.ts'), 'v2\n', 'utf8')
@@ -720,7 +720,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
       await execFileAsync('mv', [path.join(symRepo, '.git'), extGitDir])
       await symlink(extGitDir, path.join(symRepo, '.git'))
 
-      const symRef = 'refs/orcavip/checkpoints/sta23419/symlink-gitdir'
+      const symRef = 'refs/orca/checkpoints/sta23419/symlink-gitdir'
       await captureGitCheckpoint({ cwd: symRepo }, symRef)
       await writeFile(path.join(symRepo, 'code.ts'), 'v2\n', 'utf8')
       expect(await restoreGitCheckpoint({ cwd: symRepo }, symRef)).toBe(true)
@@ -746,7 +746,7 @@ describe('git-checkpoint core.attributesFile and info/attributes safety (STA-234
       await git(bsRepo, ['add', '.'])
       await git(bsRepo, ['commit', '-m', 'init backslash attrs'])
 
-      const bsRef = 'refs/orcavip/checkpoints/sta23419/posix-backslash'
+      const bsRef = 'refs/orca/checkpoints/sta23419/posix-backslash'
       await captureGitCheckpoint({ cwd: bsRepo }, bsRef)
       await writeFile(path.join(bsRepo, 'config', 'live\\set.attrs'), '*.bin filter=lfs\n', 'utf8')
       await writeFile(path.join(bsRepo, 'bs-payload.bin'), 'keep-backslash-attrs\n', 'utf8')

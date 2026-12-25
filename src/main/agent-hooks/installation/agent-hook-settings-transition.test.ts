@@ -63,7 +63,7 @@ beforeEach(() => {
   home.path = testState.dir
   vi.stubEnv('CLAUDE_CONFIG_DIR', join(home.path, '.claude'))
   vi.stubEnv('KIMI_CODE_HOME', join(home.path, '.kimi-code'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', join(home.path, 'orca'))
+  vi.stubEnv('ORCA_USER_DATA_PATH', join(home.path, 'orca'))
   return async () => {
     await closeTestStores()
     dir.remove()
@@ -294,7 +294,7 @@ it('repairs the Hermes launch home during automatic off and respects a disabled 
   const commands = store.getSettings().agentCmdOverrides
   store.updateSettings({ agentCmdOverrides: { ...commands, hermes: commands.kimi } })
   const runtime = new RuntimeClientSettingsController(store)
-  const plugin = join(home.path, 'plugins', 'orcavip-status', '__init__.py')
+  const plugin = join(home.path, 'plugins', 'orca-status', '__init__.py')
   await runtime.update({ agentDefaultEnv: { hermes: { HERMES_HOME: home.path } } })
   expect(existsSync(plugin)).toBe(true)
   await runtime.update({ disabledTuiAgents: ['hermes'] })
@@ -346,7 +346,7 @@ it('retries a detected plugin without PATH and keeps the other agent installed',
   vi.stubEnv('PATH', '')
   const dir = join(home.path, 'opencode', 'plugins')
   mkdirSync(dir, { recursive: true })
-  const file = join(dir, 'orcavip-opencode-status.js')
+  const file = join(dir, 'orca-opencode-status.js')
   writeFileSync(file, 'mine')
   const config = join(home.path, 'opencode')
   openCodeHookService.buildPtyEnv('waiting', undefined, config, 'waiting')
@@ -366,7 +366,7 @@ it('retries a detected plugin without PATH and keeps the other agent installed',
     { agent: 'opencode', present: false },
     { agent: 'opencode2', present: true }
   ])
-  expect(existsSync(join(dir, 'orcavip-opencode2-status.js'))).toBe(true)
+  expect(existsSync(join(dir, 'orca-opencode2-status.js'))).toBe(true)
   const retry = { agents: ['opencode'], enabled: true, retry: 'saved' }
   expect(await setAgentHookRow(store, retry)).toMatchObject(failed)
   renameSync(file, join(dir, 'mine.js'))
@@ -553,7 +553,7 @@ it('keeps a Grok opt-out file through a switch to CLI until Grok is turned on', 
   const store = installedKimiStore()
   const commands = store.getSettings().agentCmdOverrides
   store.updateSettings({ agentCmdOverrides: { ...commands, grok: commands.kimi } })
-  const file = join(home.path, '.grok', 'hooks', 'orcavip-status.json')
+  const file = join(home.path, '.grok', 'hooks', 'orca-status.json')
   const retry = { agents: ['grok'], enabled: true, retry: 'saved', origin: 'surface' }
   mkdirSync(join(home.path, '.grok', 'hooks'), { recursive: true })
   writeFileSync(file, '{}')
@@ -608,7 +608,7 @@ it.skipIf(process.platform === 'win32')(
     const probes = join(home.path, 'orca.versions')
     writeFileSync(
       command,
-      '#!/bin/sh\necho "$1" >> "$ORCAVIP_USER_DATA_PATH.versions"\necho "2.1.339 (Claude Code)"\n',
+      '#!/bin/sh\necho "$1" >> "$ORCA_USER_DATA_PATH.versions"\necho "2.1.339 (Claude Code)"\n',
       { mode: 0o755 }
     )
     store.updateSettings({
@@ -673,12 +673,12 @@ it('returns the saved choice behind blocked startup and lets the CLI write finis
   }
   await startup
   expect(await saved.hookResult).toMatchObject([{ agent: 'kimi', state: 'installed' }])
-  expect(readFileSync(config, 'utf8')).toContain('orcavip-managed-kimi-hooks')
+  expect(readFileSync(config, 'utf8')).toContain('orca-managed-kimi-hooks')
   expect(existsSync(join(home.path, '.cursor', 'hooks.json'))).toBe(false)
   writeFileSync(config, 'model = "keep"\n')
   const retry = await saveAgentHookEdit(store, {}, { agents: ['kimi'], enabled: true })
   await retry.hookResult
-  expect(readFileSync(config, 'utf8')).toContain('orcavip-managed-kimi-hooks')
+  expect(readFileSync(config, 'utf8')).toContain('orca-managed-kimi-hooks')
   const removal = await saveAgentHookEdit(store, {}, { agents: ['kimi'], enabled: false })
   expect(await removal.hookResult).toMatchObject([{ agent: 'kimi', state: 'not_installed' }])
   store.updateSettings({ disabledTuiAgents: ['kimi'] })
@@ -687,7 +687,7 @@ it('returns the saved choice behind blocked startup and lets the CLI write finis
     { agent: 'kimi', state: 'skipped', skipReason: 'agent_disabled' }
   ])
   expect(
-    existsSync(config) && readFileSync(config, 'utf8').includes('orcavip-managed-kimi-hooks')
+    existsSync(config) && readFileSync(config, 'utf8').includes('orca-managed-kimi-hooks')
   ).toBe(false)
 })
 

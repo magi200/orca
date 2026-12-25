@@ -53,7 +53,7 @@ const debt = {
 }
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'orca-marker-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', root)
+  vi.stubEnv('ORCA_USER_DATA_PATH', root)
   home = join(root, 'system')
   sessions = join(home, 'sessions')
   state = join(root, 'codex-session-backfill')

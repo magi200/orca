@@ -35,11 +35,11 @@ afterEach(() => {
 })
 
 const UBUNTU_API = '\\\\wsl.localhost\\Ubuntu\\home\\me\\api'
-const UBUNTU_WORKSPACES = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orcavip\\workspaces'
+const UBUNTU_WORKSPACES = '\\\\wsl.localhost\\Ubuntu\\home\\me\\orca\\workspaces'
 
 it.each([
-  [UBUNTU_API, 'C:\\Users\\me\\orcavip\\workspaces'],
-  [UBUNTU_API, '\\\\?\\C:\\Users\\me\\orcavip\\workspaces'],
+  [UBUNTU_API, 'C:\\Users\\me\\orca\\workspaces'],
+  [UBUNTU_API, '\\\\?\\C:\\Users\\me\\orca\\workspaces'],
   ['C:\\src\\api', UBUNTU_WORKSPACES],
   ['\\\\wsl.localhost\\Kali\\home\\me\\api', UBUNTU_WORKSPACES]
 ])(
@@ -102,7 +102,7 @@ it.each([
 
 it.each([
   [UBUNTU_WORKSPACES, UBUNTU_API],
-  ['C:\\Users\\me\\orcavip\\workspaces', 'C:\\src\\api']
+  ['C:\\Users\\me\\orca\\workspaces', 'C:\\src\\api']
 ])(
   "classifies a WSL-runtime drive anchor by its Git's distro, allowing the task root %s",
   (root, companionPath) => {

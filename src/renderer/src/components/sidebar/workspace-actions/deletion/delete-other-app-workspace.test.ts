@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/index'
+import { getOfficialOrcaName } from '../../../../../../shared/orca-profiles/official-orca'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import { getOtherAppWorkspacesWarning } from './delete-worktree-dialog-copy'
@@ -45,12 +46,12 @@ it('sends the confirmation only for the workspaces that the question named', asy
 it('says how many are not its own, and whose they may be', () => {
   expect(getOtherAppWorkspacesWarning(0, 3)).toBeNull()
   expect(getOtherAppWorkspacesWarning(1, 1)).toBe(
-    'OrcaVIP did not make this workspace. Official OrcaVIP may still be using it.'
+    `Orca did not make this workspace. ${getOfficialOrcaName()} may still be using it.`
   )
   expect(getOtherAppWorkspacesWarning(1, 3)).toBe(
-    'OrcaVIP did not make 1 of these workspaces. Official OrcaVIP may still be using it.'
+    `Orca did not make 1 of these workspaces. ${getOfficialOrcaName()} may still be using it.`
   )
   expect(getOtherAppWorkspacesWarning(2, 3)).toBe(
-    'OrcaVIP did not make 2 of these workspaces. Official OrcaVIP may still be using them.'
+    `Orca did not make 2 of these workspaces. ${getOfficialOrcaName()} may still be using them.`
   )
 })
