@@ -1,4 +1,4 @@
-/** Desktop-only WSL host IPC; never part of the wire protocol (C7). */
+/** Desktop-only WSL host IPC; never part of the wire protocol. */
 import type { WslHostCopyParams } from './wsl-host-failure-copy'
 import type { OrcadManagedPastLiveTerminals } from '../orcad-lifecycle/orcad-managed-runtime'
 
@@ -23,7 +23,7 @@ export type WslHostAddProgress = {
 
 export type WslHostDistro = {
   name: string
-  /** 'unverifiable': WSL's running list couldn't be read, so OrcaVIP can't say. */
+  /** 'unverifiable': WSL's running list couldn't be read, so Orca can't say. */
   state: 'running' | 'stopped' | 'unverifiable'
   /** WSL 1 runs no Linux kernel, so it cannot host orcad; null when the registry did not say. */
   version: 1 | 2 | null
@@ -51,6 +51,8 @@ export type WslHostStatus = {
   detailParams?: WslHostCopyParams
   /** An app update the running server waits to take (e.g. live terminals); Update/Force retry it. */
   deferredUpdate?: WslHostDeferredUpdate | null
+  /** Failed because Orca couldn't tell whether an earlier server stopped: offer to set its files aside. */
+  leftoverServerFiles?: boolean
   /** A Remove that could not prove the server stopped; `detail` says why. Remove retries it. */
   removalPending?: boolean
 }
@@ -71,7 +73,7 @@ export const ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE = 'orcad_not_started_as_wsl
 /** WSL and SSH use the same build pin and scope for an explicit update. */
 export type WslHostPastLiveTerminals = OrcadManagedPastLiveTerminals
 
-/** A host a newer OrcaVIP runs refused this build: only Force (or updating OrcaVIP) changes that. */
+/** A host a newer Orca runs refused this build: only Force (or updating Orca) changes that. */
 export const ORCAD_HOST_NEWER_DEFERRAL_CODE = 'orcad_host_newer'
 
 /** A project move to the host runs on this desktop; the update waits for it to finish. */
@@ -106,11 +108,11 @@ export type WslHostCapability = {
 
 /**
  * What removing a host left behind in its distro, in the census vocabulary: `live` when something
- * is proven still running, `unverifiable` when OrcaVIP could not tell. `kept` (E11): the host stays
+ * is proven still running, `unverifiable` when Orca could not tell. `kept`: the host stays
  * listed with its stop pending, so Remove can retry; older mains removed it anyway.
  */
 export type WslHostServerStop =
-  /** `keptForOtherDesktops`: another OrcaVIP shares the server, so only this desktop let go of it. */
+  /** `keptForOtherDesktops`: another Orca shares the server, so only this desktop let go of it. */
   | { stopped: true; keptForOtherDesktops?: string[] }
   | {
       stopped: false
@@ -126,7 +128,7 @@ export type WslHostServerStop =
 
 export type WslHostAddFailureKind =
   | 'unsupported-wsl1'
-  /** Its platform, libc or loader can't run OrcaVIP's server (e.g. NixOS, musl without libstdc++). */
+  /** Its platform, libc or loader can't run Orca's server (e.g. NixOS, musl without libstdc++). */
   | 'unsupported-distro'
   | 'distro-stopped'
   | 'already-added'
@@ -145,6 +147,8 @@ export type WslHostAddResult =
       /** `message`'s WSL_HOST_ADD_REFUSAL_COPY code; absent when `message` is verbatim error text. */
       errorCode?: string
       errorParams?: WslHostCopyParams
+      /** As WslHostStatus's: adding again with `setAsideLeftovers` may get past it. */
+      leftoverServerFiles?: boolean
     }
 
 export function wslHostEnvironmentLabel(distro: string): string {

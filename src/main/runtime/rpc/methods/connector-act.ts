@@ -28,7 +28,7 @@ import { chatPaneKey } from '../../../external-conversations/external-conversati
 import type { ReplyTarget } from '../../../external-conversations/external-conversation-types'
 import { defineMethod, type RpcContext } from '../core'
 import type { z } from 'zod'
-import type { BotActingTurn } from '../../../bots/bot-request-asker'
+import type { BotActingTurn } from '../../../bots/access/bot-request-asker'
 import { botTurnFor } from '../../../bots/bot-turn-for'
 import { sessionCallerOf } from '../../orchestration/addressing/orchestration-caller-identity'
 import { noteBotRequestPost } from './orchestration/messaging/bot-request-outcome'
@@ -37,7 +37,7 @@ import {
   observeSlackAction,
   slackActionAcknowledgement
 } from '../../../external-conversations/connector-acknowledgement'
-import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
+import { orcaSignInServer } from '../../../bots/hosts/orca-sign-in-server'
 import {
   actFailure,
   ConnectorActError,
@@ -82,10 +82,16 @@ export async function actAsBot(
   if (textOnly) {
     throw textOnly
   }
-  if (runtime.lookAround.botOfTidyUp(sessionId)) {
+  const verifiedSessionId = sessionCallerOf(context.orchestrationCaller)?.sessionId
+  // The verified caller too: a look-around run may name another chat's session.
+  const callerSessions = [sessionId, verifiedSessionId].filter((id) => id !== undefined)
+  if (callerSessions.some((id) => runtime.lookAround.botOfTidyUp(id))) {
     throw new ConnectorActError('look_around_reads_only', REPLY_ONLY_REFUSAL)
   }
-  if (runtime.lookAround.botOfLook(sessionId) && !lookAroundConnectorVerbAllowed(verb, args)) {
+  if (
+    callerSessions.some((id) => runtime.lookAround.botOfLook(id)) &&
+    !lookAroundConnectorVerbAllowed(verb, args)
+  ) {
     throw new ConnectorActError('look_around_reads_only', LOOK_AROUND_REFUSAL)
   }
   const proactiveCard = verb === 'post' && args.card !== undefined
@@ -103,7 +109,7 @@ export async function actAsBot(
   const cloud = runtime.getConnectorCloud()
   const features = cloud?.cloudFeatures()
   const cloudStatus = cloud?.status()
-  // Signed out, or a sign-in OrcaVIP Cloud refused after its hello (features stay cached): say so, and
+  // Signed out, or a sign-in Orca Cloud refused after its hello (features stay cached): say so, and
   // on a headless server how it signs in, before calling a cloud that would refuse it.
   if (orcaCloudNeedsSignIn(cloudStatus)) {
     throw signedOutError({ server: orcaSignInServer(runtime), botName: bot.name })
@@ -113,45 +119,45 @@ export async function actAsBot(
       'connector_not_connected',
       cloudStatus === 'ok' && cloud?.isIdle()
         ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `orca bot connectors --offer <slack|linear|github>` to link one.'
-        : "OrcaVIP isn't connected to OrcaVIP Cloud: sign in to OrcaVIP Cloud and connect a bot to Slack, Linear or GitHub, then try again."
+        : "Orca isn't connected to Orca Cloud: sign in to Orca Cloud and connect a bot to Slack, Linear or GitHub, then try again."
     )
   }
   if (!features.has('actions' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_actions',
-      "OrcaVIP Cloud doesn't take connector actions yet. Update OrcaVIP and try again later."
+      "Orca Cloud doesn't take connector actions yet. Update Orca and try again later."
     )
   }
   const cloudSupportsScopedSource = features.has(CONNECTOR_CLOUD_SCOPED_ACTIONS_FEATURE)
   if (source && source !== 'slack' && isChatAppSource(source) && !cloudSupportsScopedSource) {
     throw new ConnectorActError(
       'cloud_lacks_actions',
-      `OrcaVIP Cloud doesn't support scoped ${CONNECTOR_SOURCE_NAMES[source]} actions yet. Nothing sent. Update OrcaVIP and try again later.`
+      `Orca Cloud doesn't support scoped ${CONNECTOR_SOURCE_NAMES[source]} actions yet. Nothing sent. Update Orca and try again later.`
     )
   }
   if (verb === 'places' && !features.has('places' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_places',
-      "OrcaVIP Cloud can't list the bot's workspaces yet. Update OrcaVIP, and find Slack channels with `orca slack find <name|link>`."
+      "Orca Cloud can't list the bot's workspaces yet. Update Orca, and find Slack channels with `orca slack find <name|link>`."
     )
   }
   // A titled post is an issue; a canvas or a list is titled too, and needs only Slack's verbs.
   if (verb === 'post' && args.title && !features.has('create' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_create',
-      "OrcaVIP Cloud can't make issues yet. Say what the issue should be instead, and try again after OrcaVIP Cloud updates."
+      "Orca Cloud can't make issues yet. Say what the issue should be instead, and try again after Orca Cloud updates."
     )
   }
   if (verb === 'set' && !features.has('set' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_set',
-      "OrcaVIP Cloud can't change issues yet. Say what should change instead, and try again after OrcaVIP Cloud updates."
+      "Orca Cloud can't change issues yet. Say what should change instead, and try again after Orca Cloud updates."
     )
   }
   if (args.search && !features.has('find.search' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_search',
-      "OrcaVIP Cloud can't search yet. Find a channel by its name or link with `orca slack find`."
+      "Orca Cloud can't search yet. Find a channel by its name or link with `orca slack find`."
     )
   }
   if (
@@ -160,19 +166,19 @@ export async function actAsBot(
   ) {
     throw new ConnectorActError(
       'cloud_lacks_slack_tools',
-      "OrcaVIP Cloud can't do that in Slack yet; nothing was changed. Try again after OrcaVIP Cloud updates."
+      "Orca Cloud can't do that in Slack yet; nothing was changed. Try again after Orca Cloud updates."
     )
   }
   if (args.postAt && !features.has(CONNECTOR_CLOUD_POST_SCHEDULE_FEATURE)) {
     throw new ConnectorActError(
       'cloud_lacks_schedule',
-      "OrcaVIP Cloud can't post later yet; nothing was scheduled. Post it now, or try again after OrcaVIP Cloud updates."
+      "Orca Cloud can't post later yet; nothing was scheduled. Post it now, or try again after Orca Cloud updates."
     )
   }
   if ((args.stage || args.files) && !features.has('reply.files' satisfies ConnectorCloudFeature)) {
     throw new ConnectorActError(
       'cloud_lacks_reply_files',
-      "OrcaVIP Cloud can't post several files in one reply yet; each file goes as its own message."
+      "Orca Cloud can't post several files in one reply yet; each file goes as its own message."
     )
   }
   // An older cloud refuses the field outright; this says what to do instead.
@@ -187,7 +193,7 @@ export async function actAsBot(
   ) {
     throw new ConnectorActError(
       'cloud_lacks_direct_files',
-      "OrcaVIP Cloud can't take files from this version of OrcaVIP yet; nothing was sent. Try again after OrcaVIP Cloud updates."
+      "Orca Cloud can't take files from this version of Orca yet; nothing was sent. Try again after Orca Cloud updates."
     )
   }
   const signal = context.signal ?? new AbortController().signal
@@ -197,13 +203,8 @@ export async function actAsBot(
   const scheduled = verb === 'post' && args.postAt !== undefined
   const acknowledge = slackActionAcknowledgement(sessionId, target, verb, ref, args)
   const place = verb === 'find' && args.search && !ref ? searchedWorkspace(target) : ref
-  const actsFor = await botTurnFor(
-    runtime,
-    sessionId,
-    { verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId },
-    turn
-  )
-  // A post (its words, or a file and its comment) shows another OrcaVIP bot whom its turn acts for.
+  const actsFor = await botTurnFor(runtime, sessionId, { verifiedSessionId }, turn)
+  // A post (its words, or a file and its comment) shows another Orca bot whom its turn acts for.
   // Any other verb says only owner: the cloud believes a host's other answer over its own record.
   const turnFor =
     verb === 'post' || verb === 'reply' || verb === 'attach' || actsFor === 'owner'
@@ -214,7 +215,7 @@ export async function actAsBot(
   if (args.postAt && !cloud.cloudFeatures()?.has(CONNECTOR_CLOUD_POST_SCHEDULE_FEATURE)) {
     throw new ConnectorActError(
       'cloud_lacks_schedule',
-      "OrcaVIP Cloud can't post later yet; nothing was scheduled. Post it now, or try again after OrcaVIP Cloud updates."
+      "Orca Cloud can't post later yet; nothing was scheduled. Post it now, or try again after Orca Cloud updates."
     )
   }
   if (args.card) {
@@ -274,7 +275,7 @@ export async function actAsBot(
       console.warn('[bots] could not note a post for a bot request', error)
     )
   }
-  // A reply lands in the conversation that woke the run, which the bot names as OrcaVIP does.
+  // A reply lands in the conversation that woke the run, which the bot names as Orca does.
   return verb === 'reply' && scoped.ok && target
     ? { ...scoped, result: { ...scoped.result, place: target.place } }
     : scoped

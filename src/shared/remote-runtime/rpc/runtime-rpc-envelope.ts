@@ -89,7 +89,7 @@ export type RuntimeOrchestrationEnvelope = {
   orchestrationCapability?: string
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  /** A paired OrcaVIP acting as the coordinator of one of its Runs on this server. */
+  /** A paired Orca acting as the coordinator of one of its Runs on this server. */
   orchestrationPeerRun?: RemoteOwnedPeerRun
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
@@ -125,13 +125,6 @@ export function isKeepaliveFrame(frame: unknown): frame is RuntimeRpcKeepaliveFr
     '_keepalive' in frame &&
     (frame as { _keepalive: unknown })._keepalive === true
   )
-}
-
-/** Same-machine IPC observation only; remote hosts own their own monotonic operation budget. */
-export type RuntimeRpcDispatchObservation = {
-  expiresAt: number
-  responseTimeoutMs: number
-  responseExpiresAt?: number
 }
 
 /** Select request params from the status of the socket that will send them. */

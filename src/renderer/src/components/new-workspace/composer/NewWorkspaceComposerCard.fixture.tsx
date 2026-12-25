@@ -1,3 +1,4 @@
+import { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending-workspace-emoji-shortcodes'
 import React, { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { Repo } from '../../../../../shared/repository/repo-types'
@@ -118,6 +119,7 @@ function ComposerDialogHarness({
   const [setupDecision, setSetupDecision] = useState<'run' | 'skip'>(initialSetupDecision)
   const [startupPolicy, setStartupPolicy] = useState<SetupAgentStartupPolicy>('start-immediately')
   const [sparseSelectedPresetId, setSparseSelectedPresetId] = useState<string | null>(null)
+  const [pendingEmojiShortcodes] = useState(() => new PendingWorkspaceEmojiShortcodes())
   const [createMultiple, setCreateMultiple] = useState(false)
 
   return (
@@ -145,6 +147,7 @@ function ComposerDialogHarness({
         primaryActionLabel="Create worktree"
         name={name}
         onNameValueChange={setName}
+        pendingEmojiShortcodes={pendingEmojiShortcodes}
         branchNameOverride={branch}
         onBranchNameOverrideChange={setBranch}
         baseBranch="origin/main"
@@ -261,7 +264,7 @@ export const longErrorPathsNarrow = defineFixture({
     <ComposerDialogHarness
       repo={LONG_REPO}
       presets={LONG_PRESETS_32}
-      projectError="Folder not found. OrcaVIP cannot find /src/platform_monorepo_workspace_orchestration_service/packages/service_with_a_very_long_directory_name_without_break_points. Remove and re-import this folder workspace."
+      projectError="Folder not found. Orca cannot find /src/platform_monorepo_workspace_orchestration_service/packages/service_with_a_very_long_directory_name_without_break_points. Remove and re-import this folder workspace."
       createError={formatWorkspaceCreateError(
         new Error(
           "ENOENT: no such file or directory, mkdir '/src/platform_monorepo_workspace_orchestration_service/worktrees/feature_very_long_directory_name_without_break_points'"

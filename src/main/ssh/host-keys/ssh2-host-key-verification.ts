@@ -81,7 +81,7 @@ type Ssh2HostKeyVerificationHost = {
 /** The denial this attempt's verifier recorded; local to one attempt so a stale one cannot leak. */
 type Ssh2HostKeyVerdict = {
   rejection: HostKeyVerificationError | null
-  /** OrcaVIP's own store holds a key for this endpoint, which system OpenSSH never consults. */
+  /** Orca's own store holds a key for this endpoint, which system OpenSSH never consults. */
   pinnedByOrcaStore: boolean
 }
 
@@ -132,7 +132,7 @@ export async function installSsh2HostKeyVerification(
   config.hostVerifier = createHostKeyVerifier({
     host: hostKeyLookupHost,
     port: config.port ?? 22,
-    // Print the lookup host in ssh-keygen -R guidance; the OrcaVIP label would remove no trusted entry.
+    // Print the lookup host in ssh-keygen -R guidance; the Orca label would remove no trusted entry.
     displayHost: hostKeyLookupHost,
     hostKeyStoreFile: boundSshHostKeyStoreFile() ?? undefined,
     strictHostKeyChecking: hostKeyResolved?.strictHostKeyChecking ?? 'ask',

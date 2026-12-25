@@ -1,4 +1,4 @@
-// The skill folders a chat loads beside the agent's own: OrcaVIP's visuals skill, then each linked project's.
+// The skill folders a chat loads beside the agent's own: Orca's visuals skill, then each linked project's.
 
 /** One skills folder, in the shapes the agents take it. */
 export type NativeChatSkillRoot = {
@@ -28,7 +28,7 @@ export type LinkedSkillProject = {
 
 /** A bot chat's linked skills: the bot's one folder of links to every linked project's admitted
  *  skills (skills/ for plugin-folder agents and Codex, .claude/skills for Claude as an added
- *  directory), which OrcaVIP keeps current so a running Claude or Codex picks changes up; null for a
+ *  directory), which Orca keeps current so a running Claude or Codex picks changes up; null for a
  *  chat that isn't a bot's. */
 export type LinkedSkills = {
   root: (NativeChatSkillRoot & { linksOut: true }) | null
@@ -62,7 +62,12 @@ function skillIndex(projects: readonly LinkedSkillListing[]): string[] {
         skills: project.skills.filter((skill) => (skill.manualOnly === true) === manualOnly)
       }))
       .filter((project) => project.skills.length > 0)
-    if (listed.length === 0 || !fits(intro)) {
+    if (listed.length === 0) {
+      return
+    }
+    if (!fits(intro)) {
+      const count = listed.reduce((total, project) => total + project.skills.length, 0)
+      push(`- ${count} more, only for when the user names one, not listed`)
       return
     }
     push(intro)

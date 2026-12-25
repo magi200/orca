@@ -24,7 +24,8 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
     kind: SshCredentialKind,
     detail: string,
     connectGeneration: number,
-    echo?: boolean
+    echo?: boolean,
+    abandoned?: AbortSignal
   ): Promise<string | null | undefined> {
     if (!this.isCurrentConnectAttempt(connectGeneration)) {
       return undefined
@@ -36,7 +37,8 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
         kind,
         detail,
         echo,
-        this.credentialAbortController.signal
+        this.credentialAbortController.signal,
+        abandoned
       )
     } finally {
       this.openCredentialPrompts -= 1
@@ -54,7 +56,7 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
     let interacted = false
     let extendProbeTimeout: (() => void) | null = null
     const askpassBridge = this.systemSshAskpassBridge
-    // Without askpass (Windows), OpenSSH cannot tell OrcaVIP that it asked for a security key touch.
+    // Without askpass (Windows), OpenSSH cannot tell Orca that it asked for a security key touch.
     const mayHideTouch = !askpassBridge && this.systemSshPath !== null
     askpassBridge?.beginProbe({
       onInteractionStart: () => {
@@ -129,8 +131,8 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
       !gssapiOnly && this.callbacks.onCredentialRequest
         ? await createSystemSshAskpassBridge({
             fallbackHostDetail: this.target.host || this.target.label,
-            requestCredential: (kind, detail, echo) =>
-              this.requestCredential(kind, detail, connectGeneration, echo)
+            requestCredential: (kind, detail, echo, abandoned) =>
+              this.requestCredential(kind, detail, connectGeneration, echo, abandoned)
           }).catch((err: unknown) => {
             console.warn('[ssh] Failed to start SSH_ASKPASS bridge:', err)
             return null

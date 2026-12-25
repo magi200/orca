@@ -9,7 +9,7 @@ import {
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ChatUiHereTipDialog } from './ChatUiHereTipDialog'
 import { BotsTeammateTipDialog } from './BotsTeammateTipDialog'
-import { NewBotDialog } from '../bots/NewBotDialog'
+import { NewBotDialog } from '../bots/create/NewBotDialog'
 import { useBotsEnabled, useHasBot } from '@/lib/bot-catalog'
 import {
   setAgentDefaultSurfaceFromFeatureTip,
@@ -248,7 +248,7 @@ export default function FeatureTipsModal(): JSX.Element | null {
           toast.warning(
             t(
               'auto.components.feature.tips.FeatureTipsModal.1da82af45b',
-              'OrcaVIP CLI needs attention'
+              'Orca CLI needs attention'
             ),
             {
               description:
@@ -267,7 +267,7 @@ export default function FeatureTipsModal(): JSX.Element | null {
               ? error.message
               : t(
                   'auto.components.feature.tips.FeatureTipsModal.cliInstallFailed',
-                  'Failed to install OrcaVIP CLI.'
+                  'Failed to install Orca CLI.'
                 )
           if (
             import.meta.env.DEV &&

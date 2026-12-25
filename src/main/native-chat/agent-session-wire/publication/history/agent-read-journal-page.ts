@@ -8,7 +8,7 @@ import { isAgentSessionContextClear } from '../../../../../shared/agent-session/
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentStatusState } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { readAgentJournalTurnOutcome } from '../../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import type { SqlAgentSessionJournal } from '../../../agent-session-journal/journal-sql-store'
+import type { SqlAgentSessionJournal } from '../../../agent-session-journal/store/journal-sql-store'
 import type { LiveTextRead } from '../../journal-ingress/structured-agent-session-event-sink'
 import { withSubscriberLiveText } from '../subscribers/agent-session-subscriber-live-text'
 import { readAgentSessionHistoryFrame } from './agent-session-history-page'
@@ -131,7 +131,7 @@ function journalTurnState(
 }
 
 /** The entry a history item reads as. One no page could carry reads as the history's own
- *  too-large marker, said by OrcaVIP rather than the agent. */
+ *  too-large marker, said by Orca rather than the agent. */
 function entryOf(
   item: AgentJournalRenderItem,
   waiting: (itemId: string) => boolean

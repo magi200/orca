@@ -9,9 +9,9 @@ import { isOrcaSessionId } from '../../../../shared/agent-session/identity/orca-
 import {
   isBotBackgroundRun,
   type BotBackgroundRuns
-} from '../../../bots/bot-background-run-records'
-import { requireStructuredHost } from '../../../bots/bot-structured-host'
-import { BOT_TOKEN_ENDED, botOfToken } from '../../../bots/bot-of-caller'
+} from '../../../bots/automations/bot-background-run-records'
+import { requireStructuredHost } from '../../../bots/hosts/bot-structured-host'
+import { BOT_TOKEN_ENDED, botOfToken } from '../../../bots/access/bot-of-caller'
 import { journalSqlReads } from '../../../native-chat/agent-session-journal/journal-sql-reads'
 import { createCanonicalOrcaSessionResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import {
@@ -62,7 +62,7 @@ export const BOT_ASKS_METHOD = defineMethod({
   params: BotAsks,
   handler: async (params, { runtime, pairedDeviceId }) => {
     runtime.bots.assertEnabled()
-    // The token OrcaVIP handed the bot's run names it; a session id is the caller's to choose.
+    // The token Orca handed the bot's run names it; a session id is the caller's to choose.
     const caller = botOfToken(runtime, params.botToken, pairedDeviceId)
     if (caller.kind === 'ended') {
       throw new InvalidArgumentError(BOT_TOKEN_ENDED)

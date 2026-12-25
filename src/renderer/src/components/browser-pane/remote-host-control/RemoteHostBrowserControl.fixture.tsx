@@ -4,7 +4,7 @@ import { DndContext } from '@dnd-kit/core'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { Toaster } from '../../ui/sonner'
 import TabBar from '../../tab-bar/TabBar'
-import { setBrowserAgentPageActive } from '../agent-cursor/browser-agent-activity-state'
+import { setBrowserAgentPageActive } from '@/lib/browser/agent-activity/browser-agent-activity-state'
 import {
   remoteHostBrowserControlNoticeId,
   showRemoteHostBrowserControlNotice
@@ -119,7 +119,7 @@ export const firstUseNotice = defineFixture({
   interact: toastMounted
 })
 
-/** Hosts OrcaVIP created itself keep their setting; only Stop is offered. */
+/** Hosts Orca created itself keep their setting; only Stop is offered. */
 export const firstUseNoticeOrcaOwnedHost = defineFixture({
   width: 520,
   render: () => <Notice canDisallow={false} />,

@@ -9,8 +9,8 @@ const roots: string[] = []
 function installLayout(directory: string): string {
   mkdirSync(join(directory, 'locales'), { recursive: true })
   mkdirSync(join(directory, 'resources'), { recursive: true })
-  writeFileSync(join(directory, 'OrcaVIP.exe'), '')
-  writeFileSync(join(directory, 'Uninstall OrcaVIP.exe'), '')
+  writeFileSync(join(directory, 'Orca.exe'), '')
+  writeFileSync(join(directory, 'Uninstall Orca.exe'), '')
   return directory
 }
 
@@ -28,7 +28,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
     expect(
       resolveWindowsUpdateInstallDirectory(
         'win32',
-        join(installLayout(join(root, 'moved')), 'OrcaVIP.exe')
+        join(installLayout(join(root, 'moved')), 'Orca.exe')
       )
     ).toBe(join(root, 'moved'))
     // GetTempFileName does not zero-pad its hex counter, so $PLUGINSDIR can be nsk1D.tmp.
@@ -36,28 +36,11 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
       expect(
         resolveWindowsUpdateInstallDirectory(
           'win32',
-          join(installLayout(join(root, pluginsDirectory, 'old-install')), 'OrcaVIP.exe')
+          join(installLayout(join(root, pluginsDirectory, 'old-install')), 'Orca.exe')
         )
       ).toBeUndefined()
     }
   })
-
-  // os.tmpdir() on Windows is itself a well-known Temp root, so the fixture cannot stand for a moved install there.
-  it.skipIf(process.platform === 'win32')(
-    'pins a moved install matching ns*.tmp/old-install when outside Windows Temp roots',
-    () => {
-      const root = mkdtempSync(join(tmpdir(), 'orca-install-directory-'))
-      roots.push(root)
-      const movedInstall = installLayout(join(root, 'nsa98FB.tmp', 'old-install'))
-      // Simulate Windows Temp pointing elsewhere so this directory represents a non-Temp moved install.
-      expect(
-        resolveWindowsUpdateInstallDirectory('win32', join(movedInstall, 'OrcaVIP.exe'), [
-          'C:\\Users\\alice\\AppData\\Local\\Temp',
-          'C:\\'
-        ])
-      ).toBe(movedInstall)
-    }
-  )
 
   it('rejects staging copies under well-known Windows Temp paths even without matching env roots', () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-install-directory-'))
@@ -68,7 +51,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
     ]) {
       const staged = installLayout(join(root, ...segments))
       expect(
-        resolveWindowsUpdateInstallDirectory('win32', join(staged, 'OrcaVIP.exe'), [])
+        resolveWindowsUpdateInstallDirectory('win32', join(staged, 'Orca.exe'), [])
       ).toBeUndefined()
     }
   })

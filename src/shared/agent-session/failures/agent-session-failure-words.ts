@@ -27,6 +27,7 @@ import { modelUnavailableSentence } from './agent-session-model-failure-words'
 import { quotingPersonDetail } from './agent-session-failure-quoted-detail'
 import { requestTimeoutSeconds } from './agent-session-request-timeout'
 import { namingAgent, SETUP_REFUSAL_SENTENCES } from './agent-session-setup-refusal-words'
+import { HOST_STOP_SENTENCES } from './agent-session-host-stop-words'
 import { mcpServerFailureLead } from './agent-session-mcp-server-failure'
 import {
   DISPATCH_REJECTED_CANCELLED,
@@ -255,9 +256,7 @@ const FAILURE_SENTENCES = {
   backgroundTaskNotStopped: (_context, fact, _surface, say) =>
     say(fact.backgroundStop === 'task' ? 'backgroundTaskNotStopped' : 'backgroundTasksNotStopped'),
   answerUnconfirmed: (_context, _fact, _surface, say) => say('answerUnconfirmed'),
-  hostFault: ({ agentName, retryControl }, _fact, _surface, say) =>
-    (agentName ? `${agentName}: ` : '') + say(retryControl ? 'hostFault' : 'hostFaultTryAgain'),
-  hostStopped: (context, _fact, _surface, say) => say('hostStopped', agent(say, context)),
+  ...HOST_STOP_SENTENCES,
   // A provider that says how its retry is going, for a person, is quoted: that is the progress.
   providerRetrying: (context, { retry, detail }, _surface, say) =>
     detail?.audience === 'person'
@@ -327,7 +326,7 @@ export function agentSessionFailureWords(
   if (context.surface === 'row') {
     return { text: branded(agentSessionFailureSentence(fact, 'row', context)), failure: fact }
   }
-  // The rejection overload admits only these; a caller that got past the types is OrcaVIP's bug.
+  // The rejection overload admits only these; a caller that got past the types is Orca's bug.
   if (!isSubmissionRejectionFact(fact)) {
     throw new Error(`agent session failure kind ${fact.kind} cannot reject a message`)
   }

@@ -14,14 +14,11 @@ import {
   SetOptionParams,
   SetTargetSelectionParams
 } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
-import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-continue-params'
-import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-rename-params'
-import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-queued-edit-params'
 import { RespondToQuestionParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-question-params'
 
 function requirePersonInteractionCaller(ctx: RpcContext, action: string): void {
   if (!isPersonRpcCaller(ctx) || ctx.orchestrationCaller !== undefined) {
-    throw new InvalidArgumentError(`Only a person using OrcaVIP desktop or mobile can ${action}.`)
+    throw new InvalidArgumentError(`Only a person using Orca desktop or mobile can ${action}.`)
   }
 }
 

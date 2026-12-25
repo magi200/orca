@@ -1,7 +1,7 @@
 import {
   canRevealRightSidebar,
   canShowRightSidebarForView
-} from '@/components/right-sidebar/visibility/right-sidebar-visibility'
+} from '@/store/slices/right-sidebar/right-sidebar-visibility'
 import type { AppState } from '@/store/types'
 
 const RIGHT_SIDEBAR_TOGGLE_ACTION = 'sidebar.right.toggle'
@@ -20,7 +20,7 @@ export function isRightSidebarAction(action: string): boolean {
   return RIGHT_SIDEBAR_ACTIONS.has(action)
 }
 
-/** Whether OrcaVIP's own handler declines this right sidebar action on the current page. */
+/** Whether Orca's own handler declines this right sidebar action on the current page. */
 export function isRightSidebarActionUnavailable(
   action: string,
   layout: { activeView: AppState['activeView']; creationLayoutActive: boolean }

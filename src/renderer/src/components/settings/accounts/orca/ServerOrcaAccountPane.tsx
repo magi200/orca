@@ -1,9 +1,9 @@
-// Settings › OrcaVIP Account with a server picked: the account that server runs as, and its sign-in.
+// Settings › Orca Account with a server picked: the account that server runs as, and its sign-in.
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostOrcaAccount, useBotHostOrcaAccountSettled } from '@/lib/bot-host-orca-account'
 import { useHostBots } from '@/lib/bot-catalog'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
-import { BotHostSignInControl } from '../../../bots/BotConnectorsHostNotice'
+import { BotHostSignInControl } from '../../../bots/connectors/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../../../bots/use-bot-host-label'
 import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { isWslHostRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
@@ -34,7 +34,7 @@ export function ServerOrcaAccountPane({
   const wslState = useAppStoreEntry('wslHostStatuses', environmentId, (entry) => entry?.state)
   const wslReady = wslState === 'ready'
   const wslConnecting = wslState === 'connecting' || wslState === 'reconnecting'
-  // E9: never wake a stopped WSL distro just to inspect its account status or bots.
+  // Never wake a stopped WSL distro just to inspect its account status or bots.
   const canRead = !isWslHost || wslReady
   const account = useBotHostOrcaAccount(hostId, canRead)
   const settled = useBotHostOrcaAccountSettled(hostId)
@@ -51,19 +51,19 @@ export function ServerOrcaAccountPane({
         })
       : t(
           'components.settings.orcaAccount.server.wslNotConnected',
-          'Connect {{host}} in Settings → Remote OrcaVIP servers to view or sign in its OrcaVIP account.',
+          'Connect {{host}} in Settings → Remote Orca servers to view or sign in its Orca account.',
           { host }
         )
     : !account
       ? settled
         ? t(
             'components.settings.orcaAccount.server.unread',
-            'Can’t read {{host}}’s OrcaVIP account. Update or reconnect {{host}}.',
+            'Can’t read {{host}}’s Orca account. Update or reconnect {{host}}.',
             { host }
           )
         : accountStatusCopy(undefined, undefined, t)
       : cantSave !== null
-        ? t('bots.host.notice.cantSave', '{{host}} can’t save an OrcaVIP sign-in: {{reason}}', {
+        ? t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
             host,
             reason: cantSave
           })

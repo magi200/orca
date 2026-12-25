@@ -9,17 +9,14 @@ import type {
 import { abortSignalWithTimeout } from '../../../lib/abort-signal-with-timeout'
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
 import { parseUsageRetryAfterMs } from '../usage-retry-after'
-import {
-  isJsonRecord,
-  readMistralVibeCredential,
-  type MistralVibeCredential
-} from './mistral-vibe-credentials'
+import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { readMistralVibeCredential, type MistralVibeCredential } from './mistral-vibe-credentials'
 
 // Vibe's footer gauge reads this public billing endpoint (vibe/app_server/_billing.py).
 const BUDGET_URL = 'https://api.mistral.ai/v1/billing/budget'
 const API_TIMEOUT_MS = 10_000
 const MONTHLY_WINDOW_MINUTES = 43_200
-// Vibe treats an ID token as stale 30s before expiry; it refreshes, OrcaVIP only reads.
+// Vibe treats an ID token as stale 30s before expiry; it refreshes, Orca only reads.
 const ID_TOKEN_SKEW_SECONDS = 30
 
 function result(
@@ -48,10 +45,10 @@ function resetDescription(resetsAt: number | null): string | null {
 
 /** Map `/v1/billing/budget`; a missing or zero allowance means the plan has no Vibe Code budget. */
 export function mapMistralVibeBudgetResponse(data: unknown): ProviderRateLimits {
-  if (isJsonRecord(data) && data.vibe_budget == null) {
+  if (isPlainRecord(data) && data.vibe_budget == null) {
     return result('unavailable', 'No Mistral Vibe budget on this account')
   }
-  if (!isJsonRecord(data) || !isJsonRecord(data.vibe_budget)) {
+  if (!isPlainRecord(data) || !isPlainRecord(data.vibe_budget)) {
     return result('error', 'Mistral Vibe usage response was invalid', { failureKind: 'parse' })
   }
   const { usage_percentage: usage, initial_budget: initial, reset_at: resetAt } = data.vibe_budget
@@ -77,7 +74,7 @@ export function mapMistralVibeBudgetResponse(data: unknown): ProviderRateLimits 
   return { ...result('ok', null, { source: 'web' }), monthly }
 }
 
-/** Always defined, so a switch to a sign-in OrcaVIP can't read still drops another account's reading. */
+/** Always defined, so a switch to a sign-in Orca can't read still drops another account's reading. */
 function provenance(credential: MistralVibeCredential): string {
   // A sign-in with no readable identity gets a fixed marker: it never matches a real account's hash.
   const material =
@@ -95,7 +92,7 @@ function isIdTokenFresh(expiresAt: number | null): boolean {
 
 const RUN_VIBE = 'Mistral Vibe session expired — run vibe, then retry usage.'
 const MACOS_OIDC_UNREADABLE =
-  'Signed in to Mistral Vibe with a browser login, which OrcaVIP cannot read on macOS without a Keychain prompt. Set MISTRAL_API_KEY or sign in to Vibe with an API key.'
+  'Signed in to Mistral Vibe with a browser login, which Orca cannot read on macOS without a Keychain prompt. Set MISTRAL_API_KEY or sign in to Vibe with an API key.'
 
 /** Read the Vibe Code monthly budget with the credential the Vibe CLI uses.
  * Vibe owns OIDC refresh-token rotation: never refresh or write its keyring slot. */

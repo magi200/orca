@@ -44,7 +44,7 @@ import {
   wslHostStatusForDisplay,
   getWslHostRowServerFilesMissingDetail,
   getWslHostRowTurnedOffDetail
-} from '../../host-admission/wsl/wsl-host-row-status'
+} from '@/runtime/hosts/wsl/wsl-host-row-status'
 
 export type SidebarHostOption = {
   id: ExecutionHostId
@@ -65,7 +65,7 @@ export type SidebarHostOption = {
   connectionStatus?: SshConnectionStatus
   aliasHostIds?: readonly ExecutionHostId[]
   mergedIntoHostId?: ExecutionHostId
-  /** Set on a WSL host's row: the distro its OrcaVIP server runs in. */
+  /** Set on a WSL host's row: the distro its Orca server runs in. */
   wslDistro?: string
   /** Why a listed WSL host cannot run: the experiment is off, or this build lacks its server files. */
   wslUnavailable?: 'turned-off' | 'server-files-missing'

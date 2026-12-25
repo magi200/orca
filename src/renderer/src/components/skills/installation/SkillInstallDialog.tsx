@@ -66,6 +66,7 @@ export function SkillInstallDialog({
   const [busy, setBusy] = useState(false)
   const [bundleBusy, setBundleBusy] = useState(false)
   const autoResolved = useRef(false)
+  const resolveGeneration = useRef(0)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<SkillInstallResult | null>(null)
   const [destinationPreview, setDestinationPreview] = useState<SkillInstallPreview | null>(null)
@@ -83,12 +84,14 @@ export function SkillInstallDialog({
   )
 
   const resolveLink = useCallback(async (value: string): Promise<void> => {
+    const generation = ++resolveGeneration.current
     const shareId = parseSkillShareId(value)
     if (!shareId) {
+      setBusy(false)
       setError(
         translate(
           'auto.components.skills.install.enterShareLink',
-          'Enter an OrcaVIP skill share link.'
+          'Enter an Orca skill share link.'
         )
       )
       return
@@ -98,6 +101,9 @@ export function SkillInstallDialog({
     setResult(null)
     try {
       const operation = await resolveSkillShareForInstall(shareId)
+      if (generation !== resolveGeneration.current) {
+        return
+      }
       if (operation.status !== 'ok') {
         setError(
           operation.status === 'unconfigured'
@@ -111,6 +117,9 @@ export function SkillInstallDialog({
       }
       setPreview({ shareId, version: operation.value.version })
     } catch (cause) {
+      if (generation !== resolveGeneration.current) {
+        return
+      }
       console.warn('[skills] share resolution failed:', cause)
       setError(
         translate(
@@ -119,7 +128,9 @@ export function SkillInstallDialog({
         )
       )
     } finally {
-      setBusy(false)
+      if (generation === resolveGeneration.current) {
+        setBusy(false)
+      }
     }
   }, [])
 
@@ -201,7 +212,7 @@ export function SkillInstallDialog({
           operation.status === 'reconnect-required'
             ? t(
                 'auto.components.skills.install.reconnectBeforeInstalling',
-                'Reconnect your OrcaVIP account before installing.'
+                'Reconnect your Orca account before installing.'
               )
             : operation.message
         )
@@ -216,7 +227,7 @@ export function SkillInstallDialog({
       setError(
         t(
           'auto.components.skills.install.requestedVersionVerificationFailed',
-          'Installation failed before OrcaVIP could verify the requested version.'
+          'Installation failed before Orca could verify the requested version.'
         )
       )
     } finally {
@@ -248,7 +259,9 @@ export function SkillInstallDialog({
     setDestinationPreview(null)
     setError(null)
     setLink('')
+    setEnvironmentId('local')
     setScope('global')
+    setProviderChoice(null)
     setWorkspace('')
     setExecutionTarget(null)
     setBundleBusy(false)

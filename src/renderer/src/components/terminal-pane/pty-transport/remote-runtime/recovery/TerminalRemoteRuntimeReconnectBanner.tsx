@@ -6,16 +6,8 @@ import type { VisiblePtyRecoveryState } from './terminal-remote-runtime-recovery
 import type { WslHostUnavailableReason } from '../../../../../runtime/hosts/wsl/wsl-host-availability'
 import { WslHostUnavailableBanner } from '../../recovery/wsl/WslHostUnavailableBanner'
 import { RemoteRuntimeRecoveryCard } from './RemoteRuntimeRecoveryCard'
-import {
-  fallbackRemoteServerName,
-  paneRecoveryCause,
-  remoteRuntimeRecoveryCopy
-} from './remote-runtime-recovery-copy'
-import {
-  selectRuntimeServerName,
-  selectRuntimeServerTailscaleHost
-} from '../../recovery/server-outage/remote-server-outage'
-import { useAppStore } from '@/store/index'
+import { paneRecoveryCause, remoteRuntimeRecoveryCopy } from './remote-runtime-recovery-copy'
+import { useRecoveryServerDetails } from '../../recovery/server-outage/remote-server-outage'
 
 type BannerProps = {
   recovery: Pick<VisiblePtyRecoveryState, 'phase' | 'cause' | 'waiting' | 'waitReason'>
@@ -68,11 +60,11 @@ export function TerminalRemoteRuntimeReconnectBanner({
         data={{ 'data-terminal-remote-runtime-reconnect-banner': 'server-replaced' }}
         title={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.serverReplacedTitle',
-          'This host runs a different OrcaVIP server'
+          'This host runs a different Orca server'
         )}
         body={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.serverReplacedBody',
-          'OrcaVIP connects to the host as a different SSH user, or its server was reinstalled, so reconnecting can’t restore this terminal. Forget this server in Settings, then connect the SSH host to pair with its current server.'
+          'Orca connects to the host as a different SSH user, or its server was reinstalled, so reconnecting can’t restore this terminal. Forget this server in Settings, then connect the SSH host to pair with its current server.'
         )}
         action={{
           label: t(
@@ -95,7 +87,7 @@ export function TerminalRemoteRuntimeReconnectBanner({
         )}
         body={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.pairingRefusedBody',
-          "OrcaVIP couldn't pair with it again over SSH. Nothing on the host was stopped. Reconnect to try again."
+          "Orca couldn't pair with it again over SSH. Nothing on the host was stopped. Reconnect to try again."
         )}
         action={reconnectAction(onReconnect, t)}
       />
@@ -175,12 +167,6 @@ export function CalmRemoteRuntimeReconnectBanner({
   heldByServer: boolean
   environmentId: string | null
 }): React.JSX.Element | null {
-  const serverName = useAppStore((state) =>
-    environmentId ? selectRuntimeServerName(state, environmentId) : fallbackRemoteServerName()
-  )
-  const tailscaleHost = useAppStore((state) =>
-    environmentId ? selectRuntimeServerTailscaleHost(state, environmentId) : null
-  )
   const [lastRecovery, setLastRecovery] = useState(recovery)
   if (recovery && recovery !== lastRecovery) {
     setLastRecovery(recovery)
@@ -208,12 +194,27 @@ export function CalmRemoteRuntimeReconnectBanner({
     return null
   }
   return (
-    <TerminalRemoteRuntimeReconnectBanner
+    <VisibleRecoveryBanner
       {...props}
       recovery={shown}
+      environmentId={environmentId}
+      downSince={reveal.downSince}
+    />
+  )
+}
+
+function VisibleRecoveryBanner({
+  environmentId,
+  ...props
+}: Omit<BannerProps, 'serverName' | 'tailscaleHost'> & {
+  environmentId: string | null
+}): React.JSX.Element {
+  const { serverName, tailscaleHost } = useRecoveryServerDetails(environmentId)
+  return (
+    <TerminalRemoteRuntimeReconnectBanner
+      {...props}
       serverName={serverName}
       tailscaleHost={tailscaleHost}
-      downSince={reveal.downSince}
     />
   )
 }

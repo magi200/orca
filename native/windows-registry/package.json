@@ -2,7 +2,7 @@
   "name": "@orca/windows-registry",
   "version": "1.0.0",
   "private": true,
-  "description": "Read-only Windows registry value enumeration for OrcaVIP",
+  "description": "Read-only Windows registry value enumeration for Orca",
   "license": "MIT",
   "files": [
     "index.js",
