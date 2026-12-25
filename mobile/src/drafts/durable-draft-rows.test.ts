@@ -161,3 +161,31 @@ it('invalidates a checked row edited while another row is still being read', asy
   resume.resolve()
   expect((await check)()).toBe(false)
 })
+
+it('still allows a reload when a save with nothing new ran during the check', async () => {
+  const waiting = Promise.withResolvers<void>()
+  const resume = Promise.withResolvers<void>()
+  let slow = false
+  const row = durableDraftRow('settled', {
+    backend: () => ({
+      read: async () => {
+        if (slow) {
+          waiting.resolve()
+          await resume.promise
+        }
+        return { ok: true, value: 'saved' }
+      },
+      write: async () => true
+    }),
+    snapshot: () => 'saved',
+    restore: () => {}
+  })
+  await row.load()
+  slow = true
+  const check = prepareDraftReload()
+  await waiting.promise
+  row.save('immediate')
+  await row.load()
+  resume.resolve()
+  expect((await check)()).toBe(true)
+})

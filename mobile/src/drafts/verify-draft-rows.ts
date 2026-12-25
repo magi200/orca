@@ -35,7 +35,6 @@ export type DraftRow = {
 export async function verifyDraftRows(rows: ReadonlyMap<string, DraftRow>): Promise<() => boolean> {
   const checked = [...rows.values()].map((row) => ({
     row,
-    chain: row.chain,
     version: row.writeVersion,
     expected: row.latestSnapshot
   }))
@@ -52,9 +51,8 @@ export async function verifyDraftRows(rows: ReadonlyMap<string, DraftRow>): Prom
     rows.size === checked.length &&
     verified.every(Boolean) &&
     checked.every(
-      ({ row, chain, version }) =>
+      ({ row, version }) =>
         rows.get(row.handle.key) === row &&
-        row.chain === chain &&
         row.writeVersion === version &&
         !row.writeFailed &&
         !row.steps &&
