@@ -17,10 +17,9 @@ export async function listRunningAdbDevices(
  * failed census never reads as every device gone. */
 export async function listConfirmedAdbDevices(
   runner: AndroidCommandRunner,
-  sdk: AndroidSdkPaths,
-  timeoutMs?: number
+  sdk: AndroidSdkPaths
 ): Promise<AndroidAdbDevice[] | null> {
-  const result = await runner(sdk.adb, adbDevicesArgs, { timeoutMs })
+  const result = await runner(sdk.adb, adbDevicesArgs)
   return result.code === 0 ? parseAdbDevices(result.stdout) : null
 }
 
@@ -34,18 +33,15 @@ export async function listConfirmedAdbSerials(
 export async function resolveRunningAvdNames(
   runner: AndroidCommandRunner,
   sdk: AndroidSdkPaths,
-  running: AndroidAdbDevice[],
-  timeoutMs?: number
+  running: AndroidAdbDevice[]
 ): Promise<Map<string, string>> {
   const names = new Map<string, string>()
   await Promise.all(
     running
       .filter((device) => device.isEmulator)
       .map(async (device) => {
-        const out = await runner(sdk.adb, ['-s', device.serial, 'emu', 'avd', 'name'], {
-          timeoutMs
-        })
-        const name = out.code === 0 ? firstNonStatusLine(out.stdout) : null
+        const out = await runner(sdk.adb, ['-s', device.serial, 'emu', 'avd', 'name'])
+        const name = firstNonStatusLine(out.stdout)
         if (name) {
           names.set(device.serial, name)
         }
@@ -67,18 +63,6 @@ export async function findRunningAvdSerial(
     }
   }
   return null
-}
-
-/** The adb serial of a running device, named by its serial or by its AVD. */
-export async function findRunningSerial(
-  runner: AndroidCommandRunner,
-  sdk: AndroidSdkPaths,
-  deviceOrName: string
-): Promise<string | null> {
-  const running = await listRunningAdbDevices(runner, sdk)
-  return running.some((device) => device.serial === deviceOrName)
-    ? deviceOrName
-    : findRunningAvdSerial(runner, sdk, deviceOrName, running)
 }
 
 export async function listAndroidDevices(

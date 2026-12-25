@@ -9,7 +9,6 @@ import {
   isLarkTextRefusal,
   type LarkDeliveryTarget
 } from './lark-bridge-delivery'
-import { fillLarkWords, larkCardText } from './lark-card-words'
 import { buildNoteCard, prepareAnswerDelivery, type LarkCard2 } from './lark-cards'
 import type { LarkMentionText } from './lark-mentions'
 import type { LarkRestClient } from './lark-rest-client'
@@ -22,7 +21,7 @@ import type { LarkRestClient } from './lark-rest-client'
 export async function deliverLarkAnswer(
   client: LarkRestClient,
   target: LarkDeliveryTarget,
-  answer: LarkMentionText & { tookMs?: number; botName?: string },
+  answer: LarkMentionText & { footerText?: string },
   options: {
     replyInThreadDisabled: Set<string>
     uuid?: string
@@ -82,8 +81,7 @@ export async function deliverLarkAnswer(
     sent = await sendWords({ ...answer, ...quoted }).catch(orRefused)
   }
   if (!sent) {
-    const app = botLarkServiceName(client)
-    const line = larkCardText((words) => fillLarkWords(words.refusedAnswer, { app }))
+    const line = `${botLarkServiceName(client)} refused this answer. Read it in Orca.`
     const lineOptions = { ...textOptions, updateStatusCard: undefined }
     await deliverLarkCard(client, target, buildNoteCard(line), lineOptions)
   } else if (sent.fileKey) {

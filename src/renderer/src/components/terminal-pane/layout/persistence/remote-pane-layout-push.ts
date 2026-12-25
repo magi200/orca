@@ -5,6 +5,7 @@ import {
   requeuePendingPaneTitleRenames,
   takeUnsentPaneTitleRenames
 } from '@/runtime/web-session-tabs-sync/naming/pending-pane-title-renames'
+import '../terminal-layout-leaf-traversal'
 import { collectLayoutLeafIdsInOrder } from '../../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 
 export type RemotePaneLayoutPusher = {

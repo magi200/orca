@@ -49,7 +49,7 @@ import {
   botRunRefusalAlerts,
   notifyBotCouldNotFinish,
   type BotOwnerNoticeDeps
-} from '../automations/bot-could-not-finish'
+} from '../bot-could-not-finish'
 import { BOT_FOLDER_MISSING } from '../../automations/bot-run-target'
 import { makeTestBot } from '../bot.test-fixture'
 import {

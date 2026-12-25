@@ -19,7 +19,6 @@ import {
   browserRoutePartitionPendingDeletesPath,
   queueBrowserRoutePartitionDirectoryDelete
 } from './browser-route-partition-pending-deletes'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 /**
  * `live`: this run may have loaded the session, so its data is cleared through Chromium and the
@@ -85,6 +84,9 @@ export async function releaseEvictedBrowserRoutePartitionStorage(
     partitions
   )
   for (const failure of released.failures) {
-    console.warn('[browser-route-partition] binding eviction failed:', errorMessage(failure))
+    console.warn(
+      '[browser-route-partition] binding eviction failed:',
+      failure instanceof Error ? failure.message : String(failure)
+    )
   }
 }

@@ -88,7 +88,7 @@ export type WindowOwnershipWindowPort = {
   listRegisteredWindowKeys(): readonly string[]
 }
 
-/** PTY holder operations supplied by the desktop adapter. */
+/** PTY holder operations supplied by the desktop adapter (P3/O1b). */
 export type WindowOwnershipPtyPort = {
   /** Move a PTY to targetWindowKey ('main' or UUID); returns false if a required live target is gone. */
   movePtyToWindow(
@@ -145,7 +145,7 @@ export type WindowOwnershipLayoutPort = {
   ): Promise<LayoutApplyReply>
 }
 
-/** Persistence port backed by AppWindowListCoordinator. */
+/** Persistence port backed by P4's AppWindowListCoordinator. */
 export type WindowOwnershipPersistencePort = {
   setWindowPayload(
     windowKey: string,
@@ -188,9 +188,9 @@ export type WindowOwnershipCatalogPort = {
     claims: readonly WindowClaim[],
     options?: { readonly floatingTerminalLabel?: string }
   ): readonly (string | null)[]
-  /** Await initial worktree rows when restoring a project window before the first scan completes. */
+  /** Await initial worktree rows when restoring a project window before the first scan completes (F2). */
   waitForInitialRows?: () => Promise<void>
-  /** True when a tab is a bot's locked Home tab and must not pop out into a tab window. */
+  /** True when a tab is a bot's locked Home tab and must not pop out into a tab window (B7). */
   isBotHomeTab?(
     hostId: ExecutionHostId,
     workspaceKey: string,

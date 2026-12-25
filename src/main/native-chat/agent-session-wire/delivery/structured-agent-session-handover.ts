@@ -31,10 +31,8 @@ import {
   isPromptCommand,
   withStoppedHistory
 } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
-import { noteChatSwitchHandover } from '../../../telemetry/native-chat-switch-outcome'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
-  buildStructuredAgentSessionProviderHandoffText as buildHandoffText,
+  buildStructuredAgentSessionProviderHandoffText,
   hasProviderHandoffBeenConsumed
 } from '../operations/structured-agent-session-provider-handoff'
 import { structuredAgentSessionRideAlong } from '../structured-agent-session-ride-along'
@@ -109,9 +107,12 @@ export async function beginSubmissionHandover(
     }
     providerHandoffPending = needsHandoff
     providerHandoffText = needsHandoff
-      ? await buildHandoffText(ctx.journal, clientMessageId, ctx.fence)
+      ? await buildStructuredAgentSessionProviderHandoffText(
+          ctx.journal,
+          clientMessageId,
+          ctx.fence
+        )
       : null
-    noteChatSwitchHandover(ctx.sessionId, submission, needsHandoff && !providerHandoffText)
   }
   let ownsChild = stillCurrent
   let closing: UnsentSendHold['cause'] | undefined
@@ -260,7 +261,7 @@ export async function beginSubmissionHandover(
         } catch (error) {
           outcome = {
             state: 'unknown',
-            reason: errorMessage(error)
+            reason: error instanceof Error ? error.message : String(error)
           }
         } finally {
           markStructuredAgentSessionInputUnadmitted(ctx.journal, clientMessageId, released, false)

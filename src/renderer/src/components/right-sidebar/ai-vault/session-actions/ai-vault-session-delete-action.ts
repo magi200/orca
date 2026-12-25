@@ -11,6 +11,7 @@ import { useAppStore } from '@/store/index'
 import { useDeleteOrcaChat } from '@/lib/agent-session/chat-deletion/orca-chat-delete'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { forgetAiVaultSessionResult } from '../scanning/ai-vault-session-result-cache'
+import '../session-list/ai-vault-session-filters'
 import { agentLabel } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
 import {
   aiVaultSessionDeleteTarget,

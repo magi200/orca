@@ -12,7 +12,8 @@ import type { TerminalViewAttributes } from '../../../shared/terminal/protocol/q
 import {
   canSuspendHeadlessTerminal,
   flushHeadlessParseBarrier,
-  installParserHooks,
+  trackModifyOtherKeys,
+  trackProtectedContent,
   writeHeadlessParseBarrier
 } from './headless-emulator-modes'
 import {
@@ -35,7 +36,6 @@ import type { TerminalOscLinkRange } from '../../../shared/terminal/links/termin
 import { readTerminalCursorLineContext } from '../../../shared/terminal/input/terminal-cursor-line-context'
 import type { TerminalGridReadOptions } from '../../../shared/terminal/viewport/terminal-line-applied-columns'
 import * as emulatorRows from './headless-terminal-rows'
-import { noteParsedOutput } from './quiet-output-memory-release'
 
 /** windowsPty: ConPTY repaints its own grid after a resize, so growing rows must not pull scrollback. */
 export type HeadlessEmulatorOptions = Pick<ITerminalOptions, 'windowsPty'> & {
@@ -98,7 +98,8 @@ export class HeadlessEmulator {
       windowsPty: opts.windowsPty ?? {}
     })
 
-    installParserHooks(this.terminal)
+    trackModifyOtherKeys(this.terminal)
+    trackProtectedContent(this.terminal)
 
     // Match renderer cell widths to prevent shifted snapshot rows.
     this.terminal.loadAddon(new Unicode11Addon())
@@ -247,7 +248,6 @@ export class HeadlessEmulator {
       data,
       opts?.preScannedEscapeTail
     )
-    noteParsedOutput(data.length)
     return true
   }
 

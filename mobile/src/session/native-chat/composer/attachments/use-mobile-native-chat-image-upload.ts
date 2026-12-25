@@ -30,7 +30,6 @@ import {
 } from './mobile-native-chat-composer-paste'
 import { useClipboardReader } from '../../../../platform/clipboard/clipboard'
 import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../../../../../../src/shared/agent-session/agent-session-attachments'
-import { errorMessage } from '../../../../../../src/shared/errors/error-message'
 import {
   fitMobileAgentImages,
   MobileImageCountError
@@ -206,7 +205,7 @@ export function useMobileNativeChatImageUpload(args: {
         pending: Math.max(0, (inputs.pending ?? 0) - 1)
       }))
       if (uploadError !== null && destination.active) {
-        const message = errorMessage(uploadError)
+        const message = uploadError instanceof Error ? uploadError.message : String(uploadError)
         onError?.()
         if (connStateRef.current !== 'connected') {
           showToast(

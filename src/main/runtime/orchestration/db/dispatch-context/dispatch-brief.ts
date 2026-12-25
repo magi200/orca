@@ -1,11 +1,14 @@
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchBriefContext, DispatchBriefRowFields } from './dispatch-brief-record'
-import { isPlainRecord } from '../../../../../shared/validation/plain-record'
 
 export type { DispatchBriefContext, DispatchBriefRowFields }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function parseBaseDrift(value: unknown): DispatchBriefContext['baseDrift'] {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   if (
@@ -31,7 +34,7 @@ export function parseDispatchBriefContext(
   }
   try {
     const parsed: unknown = JSON.parse(raw)
-    if (!isPlainRecord(parsed)) {
+    if (!isRecord(parsed)) {
       return null
     }
     const baseDrift = parseBaseDrift(parsed.baseDrift)

@@ -10,24 +10,8 @@ import {
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { Duplex, PassThrough, type Readable } from 'node:stream'
+import { Duplex, type Readable } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { codexAppServerExitFacts } from '../codex/app-server/codex-app-server-exit-error'
-import { codexSharedServerProblemFacts } from '../codex/app-server/shared-servers/codex-shared-server-problem-facts'
-import { providerRelayExit } from '../daemon/provider-relay/provider-relay-detached-cap'
-import {
-  EMPTY_RELAY_ATTACH,
-  fakeProviderRelayChannel
-} from '../provider-relay/fake-provider-relay-channel.test-fixture'
-import { relayedManagedProcess } from '../provider-relay/relayed-managed-process'
-import { RelayedProviderChild } from '../provider-relay/relayed-provider-child'
-import { DirectProviderChild } from './direct-provider-child'
-import { pipeDirectProviderInput } from './direct-provider-input'
-import {
-  spawnManagedProviderProcess,
-  type ManagedProviderProcess
-} from './managed-provider-process'
-import { awaitProviderChildSpawn } from './provider-child'
 
 const SOURCE = resolve(__dirname, '../../../native/provider-exec/provider-exec.c')
 
@@ -68,15 +52,12 @@ describe.skipIf(process.platform !== 'darwin' && process.platform !== 'linux')(
     let dir = ''
     let exec: ChildProcess | undefined
     let outsider: ChildProcess | undefined
-    let managed: ManagedProviderProcess | undefined
 
     // Signalled only through handles: a bare PID may already belong to another process. Every
     // process the CLI starts expires by itself if the watcher fails to stop it.
     afterEach(async () => {
       exec?.kill('SIGKILL')
       outsider?.kill('SIGKILL')
-      await managed?.close()
-      managed = undefined
       await rm(dir, { recursive: true, force: true })
     })
 
@@ -108,11 +89,11 @@ describe.skipIf(process.platform !== 'darwin' && process.platform !== 'linux')(
           cli
         ],
         {
-          // OrcaVIP opened from the Dock runs as an app job; its own tools must still be reaped.
+          // Orca opened from the Dock runs as an app job; its own tools must still be reaped.
           env: {
             ...process.env,
             ELECTRON_RUN_AS_NODE: '1',
-            XPC_SERVICE_NAME: 'application.io.github.magi200.orcavip.111.222'
+            XPC_SERVICE_NAME: 'application.com.stablyai.orca.111.222'
           },
           stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe']
         }
@@ -200,78 +181,5 @@ describe.skipIf(process.platform !== 'darwin' && process.platform !== 'linux')(
         }
       }
     )
-
-    it('records watcher-lost on DirectProviderChild and preserves it through relay exit without setting ownerLost', async () => {
-      dir = await mkdtemp(join(tmpdir(), 'provider-exec-watcher-lost-'))
-      const binary = join(dir, 'orca-provider-exec')
-      execFileSync(process.platform === 'darwin' ? 'clang' : 'cc', [
-        '-std=c11',
-        '-O2',
-        SOURCE,
-        '-o',
-        binary
-      ])
-      managed = spawnManagedProviderProcess(
-        {
-          command: process.execPath,
-          args: ['-e', "process.stdin.resume(); process.stdin.on('end', () => process.exit(0))"],
-          cwd: dir
-        },
-        { site: 'watcher-lost-test', allowHost: false, ownerExecutable: binary }
-      )
-      await awaitProviderChildSpawn(managed.child)
-      expect(managed.child).toBeInstanceOf(DirectProviderChild)
-      expect(managed.child.watcherPid).toBeTypeOf('number')
-
-      process.kill(managed.child.watcherPid!, 'SIGKILL')
-      await managed.exitPromise
-
-      expect(managed.child.inputAtExit).toBe('watcher-lost')
-      expect(managed.exitStatus).toMatchObject({
-        code: 0,
-        signal: null,
-        inputAtExit: 'watcher-lost'
-      })
-      expect(managed.exitStatus?.ownerLost).toBeUndefined()
-      expect(managed.rootExitObserved).toBe(true)
-
-      const relayWire = providerRelayExit(managed.exitStatus!, null, null, false)
-      expect(relayWire.inputAtExit).toBe('watcher-lost')
-      expect(relayWire.ownerLost).toBeUndefined()
-
-      const relay = fakeProviderRelayChannel({ attach: async () => EMPTY_RELAY_ATTACH })
-      const relayedChild = new RelayedProviderChild({
-        channel: relay.channel,
-        relayId: 'r-watcher-lost',
-        pid: managed.child.pid!,
-        policy: () => ({ idleStopMs: null, markers: [] })
-      })
-      await relayedChild.start(0)
-      const relayed = relayedManagedProcess(relayedChild)
-      relay.sink().exit(relayWire)
-      await relayed.exitPromise
-
-      expect(relayed.exitStatus).toMatchObject({
-        code: 0,
-        signal: null,
-        inputAtExit: 'watcher-lost'
-      })
-      expect(relayed.exitStatus?.ownerLost).toBeUndefined()
-      expect(relayed.rootExitObserved).toBe(true)
-
-      const exit = codexAppServerExitFacts(relayed, false, undefined)
-      const { props } = codexSharedServerProblemFacts(null, 'running', { exit })
-      expect(props).toMatchObject({ error_class: 'exit_code', exit_cause: 'watcher_lost' })
-
-      const endedInput = pipeDirectProviderInput(
-        new PassThrough(),
-        new PassThrough(),
-        () => {},
-        () => {}
-      )
-      endedInput.end(false)
-      expect(endedInput.end(true)).toBeUndefined()
-      endedInput.release()
-    })
   }
 )

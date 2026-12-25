@@ -13,12 +13,12 @@ import type {
   LinearWorkflowState,
   LinearWorkspaceSelection
 } from '../../../../shared/linear/workspace-types'
-import type { LinearCreateProjectResult } from '../../../../shared/rpc-contract/linear/linear-rpc-results'
 import { isRuntimeProviderSearchQueryWithinLimit } from '../issue-search/runtime-provider-search-bounds'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import {
   getLinearRuntimeTarget,
   linearReadForce,
+  type LinearCreateProjectResult,
   type LinearReadOptions
 } from './runtime-linear-client'
 import type { RowLessSource as RuntimeLinearSettings } from '../hosts/selection/default-creation-host'
@@ -29,9 +29,12 @@ export async function linearListTeams(
 ): Promise<LinearTeam[]> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(target, 'linear.listTeams', workspaceId ? { workspaceId } : undefined, {
-        timeoutMs: 30_000
-      })
+    ? callRuntimeRpc<LinearTeam[]>(
+        target,
+        'linear.listTeams',
+        workspaceId ? { workspaceId } : undefined,
+        { timeoutMs: 30_000 }
+      )
     : window.api.linear.listTeams(workspaceId ? { workspaceId } : undefined)
 }
 
@@ -47,7 +50,7 @@ export async function linearListProjects(
   }
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearCollectionResult<LinearProjectSummary>>(
         target,
         'linear.listProjects',
         { query, limit, workspaceId: workspaceId ?? undefined, ...linearReadForce(options) },
@@ -81,7 +84,7 @@ export async function linearCreateProject(
 ): Promise<LinearCreateProjectResult> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(target, 'linear.createProject', args, {
+    ? callRuntimeRpc<LinearCreateProjectResult>(target, 'linear.createProject', args, {
         timeoutMs: 30_000
       })
     : window.api.linear.createProject(args)
@@ -95,7 +98,7 @@ export async function linearGetProject(
 ): Promise<LinearProjectDetail | null> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearProjectDetail | null>(
         target,
         'linear.getProject',
         { id, workspaceId, ...linearReadForce(options) },
@@ -113,7 +116,7 @@ export async function linearListProjectIssues(
 ): Promise<LinearCollectionResult<LinearIssue>> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearCollectionResult<LinearIssue>>(
         target,
         'linear.listProjectIssues',
         { projectId, limit, workspaceId, ...linearReadForce(options) },
@@ -136,7 +139,7 @@ export async function linearListCustomViews(
 ): Promise<LinearCollectionResult<LinearCustomViewSummary>> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearCollectionResult<LinearCustomViewSummary>>(
         target,
         'linear.listCustomViews',
         { model, limit, workspaceId: workspaceId ?? undefined, ...linearReadForce(options) },
@@ -159,7 +162,7 @@ export async function linearGetCustomView(
 ): Promise<LinearCustomViewSummary | null> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearCustomViewSummary | null>(
         target,
         'linear.getCustomView',
         { viewId, model, workspaceId, ...linearReadForce(options) },
@@ -177,7 +180,7 @@ export async function linearListCustomViewIssues(
 ): Promise<LinearCollectionResult<LinearIssue>> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearCollectionResult<LinearIssue>>(
         target,
         'linear.listCustomViewIssues',
         { viewId, limit, workspaceId, ...linearReadForce(options) },
@@ -200,7 +203,7 @@ export async function linearListCustomViewProjects(
 ): Promise<LinearCollectionResult<LinearProjectSummary>> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearCollectionResult<LinearProjectSummary>>(
         target,
         'linear.listCustomViewProjects',
         { viewId, limit, workspaceId, ...linearReadForce(options) },
@@ -221,7 +224,7 @@ export async function linearTeamStates(
 ): Promise<LinearWorkflowState[]> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearWorkflowState[]>(
         target,
         'linear.teamStates',
         { teamId, workspaceId: workspaceId ?? undefined },
@@ -237,7 +240,7 @@ export async function linearTeamLabels(
 ): Promise<LinearLabel[]> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearLabel[]>(
         target,
         'linear.teamLabels',
         { teamId, workspaceId: workspaceId ?? undefined },
@@ -253,7 +256,7 @@ export async function linearTeamMembers(
 ): Promise<LinearMember[]> {
   const target = getLinearRuntimeTarget(settings)
   return target.kind === 'environment'
-    ? callRuntimeRpc(
+    ? callRuntimeRpc<LinearMember[]>(
         target,
         'linear.teamMembers',
         { teamId, workspaceId: workspaceId ?? undefined },

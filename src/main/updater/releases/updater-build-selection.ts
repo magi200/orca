@@ -67,11 +67,11 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
       const feed = await startLocalBuildFeed(candidate)
       this.activeLocalBuildFeed = feed
       this.activeUpdateSource = 'local'
-      this.prereleaseFallback.clear()
+      this.clearPrereleaseFallbackContext()
       this.clearPublishingWindowLastGoodCheck()
       this.clearAvailableUpdateContext()
       this.delayedUpdate = null
-      this.nudgeCampaign.setActive(null)
+      this.activeUpdateNudgeId = null
       this.userInitiatedCheck = true
       this.sendStatus({ state: 'checking', userInitiated: true })
 
@@ -149,11 +149,11 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
       this.closeLocalBuildFeed()
       this.activeUpdateSource = hasDedicatedReleaseRepo(channel) ? channel : 'release'
       this.isPinnedBuildActive = true
-      this.prereleaseFallback.clear()
+      this.clearPrereleaseFallbackContext()
       this.clearPublishingWindowLastGoodCheck()
       this.clearAvailableUpdateContext()
       this.delayedUpdate = null
-      this.nudgeCampaign.setActive(null)
+      this.activeUpdateNudgeId = null
       this.userInitiatedCheck = true
       this.sendStatus({ state: 'checking', userInitiated: true })
 
@@ -168,7 +168,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
           `${target.feedUrl}/${getPlatformManifestName()}`,
           'manual'
         )
-        if (!this.checkAttempts.isActive(attemptId)) {
+        if (!this.isActiveUpdateCheckAttempt(attemptId)) {
           return
         }
         useLegacyWindowsChannel = bridgeHead?.statusCode === 404

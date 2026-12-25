@@ -1,25 +1,14 @@
-import {
-  guardWslUncPathAccess,
-  wslDistroForPath,
-  wslStopTripwireForPath
-} from '../../../wsl/filesystem/wsl-unc-access-gate'
-import { readLinkedCheckoutProject } from '../../workspaces/catalog/local-checkout-owner'
-import { resolveWorktreeHostPath } from '../../../../shared/git/metadata/git-metadata-path'
 import type { FolderDiffCatalog } from '../../../source-control/original-folder-diff'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { SourceControlAiSettingsInput } from '../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import {
-  getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { GitPushTarget, GitWorktreeInfo, Worktree } from '../../../../shared/worktree/types'
 import type { GitRuntimeOptions } from '../../../git/command-runner/git-runtime-options'
-import {
-  getInteractiveSharedLinkPaths,
-  getWorktreeSharedLinkPathsAsync
-} from '../../../git/worktrees/content-paths/worktree-shared-directories'
+import { getWorktreeSharedLinkPaths } from '../../../git/worktrees/content-paths/worktree-shared-directories'
 import {
   ExecutionHostNotDispatchableError,
   resolveGitRouteForHost
@@ -105,40 +94,10 @@ export function requireRuntimeGitProvider(
   target: RuntimeGitTarget,
   options?: Pick<LocalGitProviderOptions, 'diffContent'>
 ): LocalGitProvider {
-  const { repo } = target
-  const local = localGitOptionsForTarget(target)
   return requireLocalRuntimeGitRoute(target).createProvider({
-    ...local,
+    ...localGitOptionsForTarget(target),
     ...options,
-    getSharedLinkPaths: async (purpose) => {
-      if (!repo) {
-        return []
-      }
-      if (getRepoExecutionHostId(repo) === target.executionHostId) {
-        return purpose === 'stage'
-          ? getInteractiveSharedLinkPaths(repo)
-          : getWorktreeSharedLinkPathsAsync(repo)
-      }
-      // Resolve the selected host's project without letting a linked checkout set its own exclusions.
-      const checkout = resolveWorktreeHostPath(target.worktree.path, local)
-      const { symlinkPaths } = repo
-      if (!checkout) {
-        return symlinkPaths ?? []
-      }
-      const read = async () => {
-        const check = wslStopTripwireForPath(checkout)
-        const project = target.worktree.git?.isMainWorktree
-          ? checkout
-          : await readLinkedCheckoutProject(checkout, local, purpose)
-        check()
-        return project
-          ? getWorktreeSharedLinkPathsAsync({ path: project, symlinkPaths }, purpose)
-          : (symlinkPaths ?? [])
-      }
-      return purpose === 'stage' && wslDistroForPath(checkout)
-        ? guardWslUncPathAccess(checkout, read, { wake: true })
-        : read()
-    }
+    getSharedLinkPaths: () => (target.repo ? getWorktreeSharedLinkPaths(target.repo) : [])
   })
 }
 
@@ -147,17 +106,8 @@ export function localGitOptionsForTarget(target: RuntimeGitTarget): GitRuntimeOp
   return target.executionHostId === LOCAL_EXECUTION_HOST_ID ? (target.localGitOptions ?? {}) : {}
 }
 
-export function normalizeRuntimeGitRelativePath(
-  filePath: string,
-  target: RuntimeGitTarget
-): string {
-  // Must match gitReportedPath: a `\` converted only after validation could escape the worktree.
-  const backslashIsSeparator =
-    process.platform === 'win32' || Boolean(localGitOptionsForTarget(target).wslDistro)
-  const relativePath = normalizeRuntimeRelativePath(
-    filePath,
-    backslashIsSeparator ? undefined : target.worktree.path
-  )
+export function normalizeRuntimeGitRelativePath(filePath: string): string {
+  const relativePath = normalizeRuntimeRelativePath(filePath)
   if (relativePath === '') {
     // Why: an empty Git pathspec can mutate the whole worktree.
     throw new Error('invalid_relative_path')

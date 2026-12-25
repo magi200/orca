@@ -21,7 +21,6 @@ import {
 import { linearNotConnectedRecovery } from '../linear/linear-not-connected-recovery'
 import { computerSidecarExitRecovery } from '../computer/computer-sidecar-exit-recovery'
 import { isPathOutsideAllowedDirectoriesError } from '../../shared/file-access/local-file-access'
-import { errorMessage } from '../../shared/errors/error-message'
 import { FILE_OPEN_SYMLINK_HINT } from '../specs/file'
 import { terminalHandleRecovery } from '../terminals/terminal-handle-recovery'
 import { repoListNextStep } from '../projects/repo-list-next-step'
@@ -144,9 +143,9 @@ function formatRuntimeUnavailableError(message: string, error: RuntimeClientErro
   }
   const command = resolveInvokedCliCommand()
   if (error instanceof RuntimeRpcFailureError) {
-    return `${message}\nOrca is running but not ready for this yet. Wait a few seconds and retry; do not run '${command} open'. If it keeps failing and '${command} status --json' shows app.desktopWindowStatus "openable", OrcaVIP's window is closed: ask the user to reopen it.`
+    return `${message}\nOrca is running but not ready for this yet. Wait a few seconds and retry; do not run '${command} open'. If it keeps failing and '${command} status --json' shows app.desktopWindowStatus "openable", Orca's window is closed: ask the user to reopen it.`
   }
-  // Agents read this; a quit is not a crash, and the CLI works again once OrcaVIP is back.
+  // Agents read this; a quit is not a crash, and the CLI works again once Orca is back.
   return `${message}\nOrca isn't running right now. Your terminal session is still running. Check '${command} status --json' and retry this command later. Run '${command} open' only if the user asks.`
 }
 
@@ -213,7 +212,7 @@ function cliErrorJsonResponse(
         matchAutomationOwnerConflict(error) ??
         (error instanceof RuntimeClientError ? error.code : 'runtime_error'),
       message: withInvokedCliCommandInNextStep(
-        stripAutomationOwnerConflictCode(errorMessage(error))
+        stripAutomationOwnerConflictCode(error instanceof Error ? error.message : String(error))
       ),
       data: withInvokedCliCommandInErrorData(localCliErrorData(error, context))
     },

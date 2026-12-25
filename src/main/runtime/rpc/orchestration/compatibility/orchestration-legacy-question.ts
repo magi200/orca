@@ -4,6 +4,9 @@ import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import '../../../orchestration/db/orchestration-db'
 import { LEGACY_CONTRACT_VERSION } from '../../../orchestration/db/contract-constants'
+import '../../../orchestration/db/messages/mailbox-routing-page'
+import '../../../orchestration/db/dispatch-row-writer'
+import '../../../orchestration/db/attempt-outcome-projection'
 import type { LegacyCompatibilityAuthority } from './orchestration-legacy-authority'
 import {
   normalizeLegacyText,

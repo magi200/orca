@@ -34,7 +34,6 @@ import {
 import { sendChatTask } from '../chat-task-delivery'
 import { dispatchTaskSource } from '../../../../orchestration/coordinator/dispatch/dispatch-task-source'
 import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 export const ORCHESTRATION_DISPATCH_METHODS = [
   defineOrchestrationMethod({
@@ -231,7 +230,6 @@ export const ORCHESTRATION_DISPATCH_METHODS = [
               kind: 'terminal',
               runtime,
               handle: to,
-              refuseComposerDraft: true,
               turn
             })
           }
@@ -239,7 +237,7 @@ export const ORCHESTRATION_DISPATCH_METHODS = [
         } catch (err) {
           // Unknown delivery may still be running; keep Dispatch open for its report or explicit abandon.
           if (!(err instanceof OrchestrationError && err.code === 'operation_unknown')) {
-            db.failDispatch(ctx.id, errorMessage(err))
+            db.failDispatch(ctx.id, err instanceof Error ? err.message : String(err))
           }
           throw err
         }

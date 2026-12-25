@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { TerminalLayoutSnapshot } from '../../../../../shared/workspace-layout/terminal-tab-types'
+import '../layout/terminal-layout-leaf-traversal'
 import { collectLayoutLeafIdsInOrder } from '../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 import type { TerminalPaneMountedController } from '../mounting/use-terminal-pane-lifecycle-stage'
 

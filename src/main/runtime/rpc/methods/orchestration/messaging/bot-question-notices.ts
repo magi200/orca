@@ -11,7 +11,7 @@ import {
 import {
   BOT_REQUEST_DROP_REASONS,
   type BotRequestNoticeWhy
-} from '../../../../../bots/requests/bot-request-view'
+} from '../../../../../bots/bot-request-view'
 import { ensureSenderRecords, tellSender, tellSenderHeld } from './bot-request-sender-notice'
 
 type FailureWords = {

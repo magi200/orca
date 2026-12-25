@@ -4,9 +4,10 @@ type ApiObject = Record<string, unknown>
 type ExtensionCallable = (...args: unknown[]) => unknown
 
 /**
- * Chrome APIs whose answer in OrcaVIP is fixed: no enterprise policy, incognito, omnibox or font
+ * Chrome APIs whose answer in Orca is fixed: no enterprise policy, incognito, omnibox or font
  * settings. Extensions touch them at startup, so each gets Chrome's shape and an empty or no-op
- * result here, with no round trip to main. Existing members win.
+ * result here, with no round trip to main. Existing members win, except storage.managed, whose
+ * Electron version fails ("not available") where Chrome answers with no policy values.
  *
  * Self-contained for the same reason as installBrowserExtensionApis: pages serialize it.
  */
@@ -49,10 +50,10 @@ export function installBrowserExtensionInertApis(context: BrowserExtensionInertA
   }
   /** Chrome style: a trailing callback gets the result later; otherwise a promise. */
   const answer =
-    (result: () => unknown) =>
+    (result: (...args: unknown[]) => unknown) =>
     (...args: unknown[]): unknown => {
       const last = args.findLast((arg) => arg !== undefined)
-      const value = result()
+      const value = result(...args)
       if (isCallable(last)) {
         void Promise.resolve().then(() => last(value))
         return undefined
@@ -72,22 +73,48 @@ export function installBrowserExtensionInertApis(context: BrowserExtensionInertA
       hasListeners: () => listeners.size > 0
     }
   }
-  /** Adds the members `namespace` lacks on chrome and browser, creating it if missing. */
-  const install = (namespace: string, members: ApiObject): void => {
+  /** Adds members to `namespace` on chrome and browser; `existingOnly` never creates it. */
+  const install = (
+    namespace: string,
+    members: ApiObject,
+    options: { replace?: string[]; existingOnly?: boolean } = {}
+  ): void => {
     for (const api of apis) {
-      const existing = api[namespace]
-      const target = isObject(existing) ? existing : {}
-      if (target !== existing) {
-        define(api, namespace, target)
+      let target: unknown = api
+      for (const key of namespace.split('.')) {
+        const parent: ApiObject = isObject(target) ? target : {}
+        let next = parent[key]
+        if (!isObject(next) && !options.existingOnly) {
+          next = {}
+          define(parent, key, next)
+        }
+        target = next
+      }
+      if (!isObject(target)) {
+        continue
       }
       for (const [key, value] of Object.entries(members)) {
-        if (!(key in target)) {
+        if (!(key in target) || options.replace?.includes(key)) {
           define(target, key, value)
         }
       }
     }
   }
 
+  // Chrome without an enterprise policy: an empty, read-only area. Like Chrome, get(defaults)
+  // answers a serialized copy of the defaults taken at the call.
+  install(
+    'storage.managed',
+    {
+      get: answer((keys) =>
+        isObject(keys) && !Array.isArray(keys) ? JSON.parse(JSON.stringify(keys)) : {}
+      ),
+      getKeys: answer(() => []),
+      getBytesInUse: answer(() => 0),
+      onChanged: inertEvent()
+    },
+    { replace: ['get', 'getKeys', 'getBytesInUse'], existingOnly: true }
+  )
   if (context !== 'worker') {
     // Why open roots only: an isolated world cannot see a closed root the page attached.
     install('dom', {
@@ -100,7 +127,7 @@ export function installBrowserExtensionInertApis(context: BrowserExtensionInertA
     return
   }
   if (context === 'page') {
-    // Why []: OrcaVIP cannot hand one extension page another's window; Chrome has none in workers.
+    // Why []: Orca cannot hand one extension page another's window; Chrome has none in workers.
     install('extension', { getViews: () => [] })
   }
   install('runtime', { onPerformanceWarning: inertEvent() })

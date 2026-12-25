@@ -3,12 +3,12 @@ import type {
   RuntimeTerminalRename,
   RuntimeTerminalSetPaneTitle
 } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import { OrcaRuntimeWithRemoveManagedWorktree } from '../../workspaces/removal/workspace-removal'
+import { RuntimeWorkspaceArchive } from '../../workspaces/archive/runtime-workspace-archive'
 
-export abstract class RuntimeTerminalNames extends OrcaRuntimeWithRemoveManagedWorktree {
+export abstract class RuntimeTerminalNames extends RuntimeWorkspaceArchive {
   async renameTerminal(handle: string, title: string | null): Promise<RuntimeTerminalRename> {
     // A terminal main owns is renamed in main's layout, with or without a window.
-    const mainRename = await this.mainLayoutRenames.renameTerminal(handle, title)
+    const mainRename = await this.renameTerminalInMainLayout(handle, title)
     if (mainRename) {
       return mainRename
     }
@@ -58,11 +58,11 @@ export abstract class RuntimeTerminalNames extends OrcaRuntimeWithRemoveManagedW
     tabId: string,
     customTitle: string | null
   ): void {
-    this.savedHeadlessTabs.setTitle(worktreeId, tabId, customTitle)
-    this.publishedHeadlessTabs.setProps(worktreeId, tabId, {
+    this.persistHeadlessTerminalTitle(worktreeId, tabId, customTitle)
+    this.applyHeadlessSessionTabPropsToSnapshot(worktreeId, tabId, {
       customTitle,
       ...(customTitle === null
-        ? { title: this.savedHeadlessTabs.titleWithoutCustomName(worktreeId, tabId) }
+        ? { title: this.headlessTerminalFallbackTitle(worktreeId, tabId) }
         : {})
     })
   }
@@ -70,13 +70,13 @@ export abstract class RuntimeTerminalNames extends OrcaRuntimeWithRemoveManagedW
   /** Names one pane of a split; the tab's own name is untouched. */
   async setPaneTitle(handle: string, title: string | null): Promise<RuntimeTerminalSetPaneTitle> {
     // A pane main owns is named in main's layout, with or without a window.
-    const mainTitle = await this.mainLayoutRenames.setPaneTitle(handle, title)
+    const mainTitle = await this.setPaneTitleInMainLayout(handle, title)
     if (mainTitle) {
       return mainTitle
     }
     const { leaf } = this.getLiveLeafForHandle(handle)
     if (!this.hasAuthoritativeWindow() || !this.notifier?.setPaneTitle) {
-      throw new Error('Pane titles require a running OrcaVIP desktop with set-pane-title support')
+      throw new Error('Pane titles require a running Orca desktop with set-pane-title support')
     }
     const normalizedTitle = title?.trim() || null
     if (!this.notifier.setPaneTitle(leaf.tabId, leaf.leafId, normalizedTitle, leaf.worktreeId)) {

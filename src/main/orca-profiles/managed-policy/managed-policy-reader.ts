@@ -7,7 +7,6 @@ import {
 } from '../../../shared/orca-profiles/orca-managed-policy'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { parseJsonWithoutByteOrderMark } from '../../../shared/text/byte-order-mark'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   getMacOsManagedPreferencesPaths,
   hasWindowsSubkey,
@@ -20,7 +19,6 @@ import {
   loadWindowsNativeRegistry,
   type WindowsNativeRegistryValue
 } from '../../windows/windows-native-registry'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 const OS_TOOL_TIMEOUT_MS = 4_000
 
@@ -56,11 +54,20 @@ async function readDevOverrideManagedPolicy(
       return {
         status: 'invalid',
         source: 'dev-override',
-        error: `Could not read ORCA_MANAGED_POLICY_FILE: ${errorMessage(error)}`
+        error: `Could not read ORCA_MANAGED_POLICY_FILE: ${error instanceof Error ? error.message : String(error)}`
       }
     }
   }
   return null
+}
+
+function isMissingFileError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+  )
 }
 
 async function readMacOsManagedPolicy(
@@ -71,7 +78,7 @@ async function readMacOsManagedPolicy(
     try {
       stats = await lstat(plistPath)
     } catch (error) {
-      if (isDefinitiveAbsence(error)) {
+      if (isMissingFileError(error)) {
         continue
       }
       return {
@@ -242,7 +249,7 @@ export async function readLinuxManagedPolicyFromPath(
   try {
     stats = await lstat(policyPath)
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingFileError(error)) {
       return { status: 'none' }
     }
     return {

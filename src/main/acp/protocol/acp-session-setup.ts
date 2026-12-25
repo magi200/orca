@@ -117,17 +117,13 @@ async function authenticateAcpSession(
 
 // An absent field keeps every server, unlike the spec's stdio-only default:
 // Hermes and Droid omit it yet take http.
-export function acpAgentTakesMcpServer(
-  server: McpServer,
-  initialized: InitializeResponse
-): boolean {
-  const transports = initialized.agentCapabilities?.mcpCapabilities
-  return !transports || isStdioMcpServer(server) || transports[server.type] === true
-}
-
 function advertisedMcpServers(servers: McpServer[], initialized: InitializeResponse): McpServer[] {
+  const transports = initialized.agentCapabilities?.mcpCapabilities
+  if (!transports) {
+    return servers
+  }
   return servers.filter((server) => {
-    if (isStdioMcpServer(server) || acpAgentTakesMcpServer(server, initialized)) {
+    if (isStdioMcpServer(server) || transports[server.type] === true) {
       return true
     }
     console.warn(

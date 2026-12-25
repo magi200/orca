@@ -2,6 +2,7 @@ import { isBunAotExecutable } from '../../../shared/runtime/bun-compiled-executa
 import { getLegacyOpenCodeEnvKeysToDelete } from '../../opencode/status-hooks/legacy-shared-config-dir'
 import { restoreManagedDataAccountEnvironment } from '../../../shared/agent-launch/environment/managed-data-account-environment'
 import { restoreOrStripOverlayEnv } from '../../../shared/agent-launch/startup/agent-overlay-env'
+import { delimiter } from 'node:path'
 import { dropInheritedOrcaFishHistory } from '../../pty/history/fish-history-session'
 import { removeAppImageRuntimeEnv } from '../../pty/shell-startup/appimage-terminal-env'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
@@ -21,7 +22,10 @@ import {
 } from '../../../shared/git/commands/git-credential-prompt-env'
 import { TERMINAL_GIT_CREDENTIAL_GUARD_POLICY_ENV } from '../../../shared/shell/launch/terminal-git-credential-guard'
 import { ORCA_IMAGE_PROTOCOL_ENV } from '../../../shared/terminal/images/terminal-image-protocol'
-import { expandWindowsPathEnvironmentVariables } from '../../../shared/shell/launch/windows-environment-expansion'
+import {
+  expandWindowsEnvironmentVariables,
+  expandWindowsPathEnvironmentVariables
+} from '../../../shared/shell/launch/windows-environment-expansion'
 import { applyScrubSafeAgentEnvAliases } from '../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { boundWindowsPathEnv } from '../../../shared/shell/launch/windows-path-budget'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
@@ -30,10 +34,9 @@ import { FIGTERM_SESSION_ENV_KEYS } from '../../pty/shell-startup/figterm-sessio
 import { REMOTE_VIEWER_CLIPBOARD_ENV } from '../../../shared/clipboard/remote-viewer-clipboard-env'
 import { ORCAD_SERVER_LAUNCH_ENV_KEYS } from '../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { stripInheritedAgentSessionEnv } from '../../../shared/agent-launch/startup/parent-agent-session-env'
-import { promoteAgentTeamsShimPath } from '../../pty/environment/agent-teams-shim-path'
 
 const PANE_IDENTITY_ENV_KEYS = [
-  'ORCAVIP_PANE_KEY',
+  'ORCA_PANE_KEY',
   'ORCA_TAB_ID',
   'ORCA_WORKTREE_ID',
   'ORCA_AGENT_LAUNCH_TOKEN',
@@ -41,7 +44,7 @@ const PANE_IDENTITY_ENV_KEYS = [
   'ORCA_WSL_CLI_DIR',
   'JCODE_RUNTIME_DIR',
   ...FIGTERM_SESSION_ENV_KEYS,
-  // Per-viewer: an OrcaVIP started from a remote viewer's pane must not mark its own local panes.
+  // Per-viewer: an Orca started from a remote viewer's pane must not mark its own local panes.
   REMOTE_VIEWER_CLIPBOARD_ENV,
   // A server's own launch env; a user's `orcad` in this shell is not that server.
   ...ORCAD_SERVER_LAUNCH_ENV_KEYS
@@ -66,13 +69,13 @@ function deleteRequestedDaemonEnvKeys(
   env: Record<string, string>,
   keys: readonly string[] | undefined
 ): void {
-  const userDataPath = process.env.ORCAVIP_USER_DATA_PATH
+  const userDataPath = process.env.ORCA_USER_DATA_PATH
   if (userDataPath) {
     for (const key of getLegacyOpenCodeEnvKeysToDelete(env, userDataPath, {})) {
       delete env[key]
     }
   }
-  // Persistent daemon state may differ from Electron; remove CODEX_HOME only if its OrcaVIP overlay owns it.
+  // Persistent daemon state may differ from Electron; remove CODEX_HOME only if its Orca overlay owns it.
   const deleteOrcaOwnedCodexHome =
     keys?.includes('ORCA_CODEX_HOME') === true &&
     env.ORCA_CODEX_HOME !== undefined &&
@@ -142,14 +145,35 @@ function collapseWindowsPathEnvKeys(
   }
 }
 
+function promoteAgentTeamsShimPath(
+  env: Record<string, string>,
+  requestedPath: string | undefined
+): void {
+  if (!env.ORCA_AGENT_TEAMS_TEAM_ID || !requestedPath) {
+    return
+  }
+  const normalizedRequestedPath =
+    process.platform === 'win32'
+      ? expandWindowsEnvironmentVariables(requestedPath, env)
+      : requestedPath
+  const pathDelimiter = process.platform === 'win32' ? ';' : delimiter
+  const shimDir = normalizedRequestedPath.split(pathDelimiter)[0]
+  if (!shimDir) {
+    return
+  }
+  const pathKey = resolvePathEnvKey(env, process.platform)
+  const currentParts = env[pathKey]?.split(pathDelimiter).filter(Boolean) ?? []
+  env[pathKey] = [shimDir, ...currentParts.filter((part) => part !== shimDir)].join(pathDelimiter)
+}
+
 /** A dev receiver without an endpoint file must not fall back to another runtime's file. */
 function removeInheritedDevAgentHookEndpoint(
   env: Record<string, string>,
   explicitEnv: Record<string, string> | undefined
 ): void {
-  if (explicitEnv?.ORCAVIP_AGENT_HOOK_ENV === 'development' && !explicitEnv.ORCAVIP_AGENT_HOOK_ENDPOINT) {
+  if (explicitEnv?.ORCA_AGENT_HOOK_ENV === 'development' && !explicitEnv.ORCA_AGENT_HOOK_ENDPOINT) {
     // Preserve explicit endpoints used by hooks that scrub token-like environment variables.
-    delete env.ORCAVIP_AGENT_HOOK_ENDPOINT
+    delete env.ORCA_AGENT_HOOK_ENDPOINT
   }
 }
 
@@ -238,7 +262,7 @@ export function finalizeDaemonPtyEnvironment(
   for (const key of Object.keys(env)) {
     const upper = key.toUpperCase()
     if (
-      upper === 'ORCAVIP_AGENT_HOOK_NODE' ||
+      upper === 'ORCA_AGENT_HOOK_NODE' ||
       upper === 'ORCA_TERMINAL_HOST_BIN' ||
       upper === 'ORCA_APP_RESOURCES_PATH'
     ) {
@@ -247,6 +271,6 @@ export function finalizeDaemonPtyEnvironment(
   }
   // A Bun AOT binary cannot run arbitrary .cjs hook scripts; let hook scripts use their Electron/Node path.
   if (process.platform === 'win32' && !isBunAotExecutable()) {
-    env.ORCAVIP_AGENT_HOOK_NODE = process.execPath
+    env.ORCA_AGENT_HOOK_NODE = process.execPath
   }
 }

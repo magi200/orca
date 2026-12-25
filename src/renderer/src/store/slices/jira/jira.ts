@@ -1,14 +1,13 @@
 import type { StateCreator } from 'zustand'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
 import { deferAsyncActions } from '../../lazy-async-slice-actions'
 import { createJiraIssuePatchAction } from './jira-issue-patch-action'
 import { jiraStatusUpdate } from './jira-read-coordination'
 import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
-import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
-import type { JiraSlice } from './jira-slice-contract'
+import type { JiraSlice, JiraSliceGet, JiraSliceSet } from './jira-slice-contract'
 
 // Mirrors the failed status read so cards leave "Checking" and show disconnected.
-function settleFailedJiraStatusCheck(set: AppStoreSet, get: AppStoreGet): void {
+function settleFailedJiraStatusCheck(set: JiraSliceSet, get: JiraSliceGet): void {
   const state = get()
   const contextKey = getProviderRuntimeContextKey(state.settings)
   if (state.jiraStatusContextKey !== contextKey || state.jiraStatus.connected) {
@@ -26,12 +25,7 @@ export const createJiraSlice: StateCreator<AppState, [], [], JiraSlice> = (set, 
   jiraIssueCache: {},
   jiraIssueSummaryCache: {},
   jiraSearchCache: {},
-  ...createDeferredJiraActions(set, get),
-  ...createJiraIssuePatchAction(set)
-})
-
-function createDeferredJiraActions(set: AppStoreSet, get: AppStoreGet) {
-  const deferred = deferAsyncActions(
+  ...deferAsyncActions(
     () => import('./jira-async-actions').then((m) => m.createJiraAsyncActions(set, get)),
     [
       'checkJiraConnection',
@@ -57,14 +51,6 @@ function createDeferredJiraActions(set: AppStoreSet, get: AppStoreGet) {
       }),
       fetchJiraIssue: () => null
     }
-  )
-  // Read when the user acts: an API token must never follow a default-host switch made during the load.
-  const source = () => defaultScopeSource(get().settings)
-  return {
-    ...deferred,
-    connectJira: (args) => deferred.connectJira(source(), args),
-    testJiraConnection: (siteId) => deferred.testJiraConnection(source(), siteId),
-    selectJiraSite: (siteId) => deferred.selectJiraSite(source(), siteId),
-    disconnectJira: (siteId) => deferred.disconnectJira(source(), siteId)
-  } satisfies Partial<JiraSlice>
-}
+  ),
+  ...createJiraIssuePatchAction(set)
+})

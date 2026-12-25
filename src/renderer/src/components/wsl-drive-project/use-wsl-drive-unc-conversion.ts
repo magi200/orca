@@ -25,8 +25,8 @@ export type WslDriveUncConversionStep =
   | { kind: 'problem'; messages: string[]; retry: boolean }
 
 /**
- * Converts UNC Windows-drive projects to `drivePath` only when the user confirms; success
- * restarts OrcaVIP. `offline`: the projects are offline, which changes the remedies the copy offers.
+ * Converts UNC Windows-drive projects to `drivePath` (D1c) only when the user confirms; success
+ * restarts Orca. `offline`: the projects are offline, which changes the remedies the copy offers.
  */
 export function useWslDriveUncConversion(
   request: WslDriveUncConversionRequest | null,
@@ -55,11 +55,11 @@ export function useWslDriveUncConversion(
       })
     } catch {
       setStep({ kind: 'idle' })
-      toast.error(t('wslDriveUnc.failed', 'OrcaVIP could not convert this project.'))
+      toast.error(t('wslDriveUnc.failed', 'Orca could not convert this project.'))
       return
     }
     if (result.outcome === 'restarting') {
-      toast(t('wslDriveUnc.restarting', 'Restarting OrcaVIP to convert this project…'))
+      toast(t('wslDriveUnc.restarting', 'Restarting Orca to convert this project…'))
       return
     }
     if (result.outcome === 'confirm-worktree-links') {

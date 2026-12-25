@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { assertClipboardTextWriteWithinLimitWithYield } from '../../../../shared/clipboard/clipboard-text'
+import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import { BrowserError } from '../../../browser/browser-error'
 import {
   FILL_ELEMENT_FUNCTION,
@@ -20,7 +21,6 @@ import {
   type AgentBrowserStep,
   type ExternalChromiumBrowserSession
 } from './external-chromium-browser-session'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export type PageInputSession = Pick<ExternalChromiumBrowserSession, 'run' | 'runSteps'>
 
@@ -33,7 +33,7 @@ const ElementCallResult = lazyZodSchema(() =>
 // Bounds how long one helper process runs while typing.
 const MAX_KEY_COMMANDS_PER_RUN = 256
 
-// agent-browser owns the only CDP connection, so OrcaVIP reaches the element behind a ref through the
+// agent-browser owns the only CDP connection, so Orca reaches the element behind a ref through the
 // helper's own `get attr` call on it: getAttribute is wrapped to record `this` for one unique name.
 function captureScript(key: string): string {
   return `(() => {
@@ -208,14 +208,14 @@ function readAttrString(result: unknown): string {
   if (typeof result === 'string') {
     return result
   }
-  return isPlainRecord(result) && typeof result.value === 'string' ? result.value : ''
+  return isRecord(result) && typeof result.value === 'string' ? result.value : ''
 }
 
 function maskPasswordGetValue(valueResult: unknown): unknown {
   if (typeof valueResult === 'string') {
     return valueResult.length > 0 ? PASSWORD_VALUE_MASK : ''
   }
-  if (isPlainRecord(valueResult) && typeof valueResult.value === 'string') {
+  if (isRecord(valueResult) && typeof valueResult.value === 'string') {
     return { ...valueResult, value: valueResult.value.length > 0 ? PASSWORD_VALUE_MASK : '' }
   }
   return valueResult

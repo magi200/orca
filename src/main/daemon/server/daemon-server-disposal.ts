@@ -25,7 +25,6 @@ import { DaemonSessionBackgroundRouting } from './daemon-session-background-rout
 import type { DaemonSessionAttachments } from './daemon-session-attachments'
 import type { DaemonServerLifecycle } from './daemon-server-lifecycle'
 import type { DaemonTerminalAdmission } from './daemon-terminal-admission'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 export function createDaemonServerRequestRouter(deps: {
   host: TerminalHost
@@ -129,7 +128,7 @@ export async function disposeDaemonServerResources(deps: {
   if (failure) {
     const error: unknown = failure.reason
     deps.log.log('shutdown-dispose-failed', {
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     })
   }
   deps.streamDataBatcher.clear()

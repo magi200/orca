@@ -37,7 +37,7 @@ export function resolveDivergedTwinsNextStep(args: {
 }): { nextStep: DivergedTwinsNextStep | undefined; suppressPullAfterRebase: boolean } {
   const step = resolveTwinsStep(args)
   return {
-    // Twins without a proven OrcaVIP rewrite (e.g. the tip moved since) fall back to Pull.
+    // Twins without a proven Orca rewrite (e.g. the tip moved since) fall back to Pull.
     suppressPullAfterRebase: args.orcaRebaseApplies && step !== 'pull',
     // pull.ff=only makes Pull refuse the twin merge, so there is no Pull step to offer.
     nextStep: step === 'pull' && args.remoteStatus?.pullFastForwardOnly ? undefined : step
@@ -50,7 +50,7 @@ function resolveTwinsStep(
   if (args.conflictOperation !== 'unknown' || !hasUpstreamPatchIdCollision(args.remoteStatus)) {
     return undefined
   }
-  // Same rule as Checks: Force Push alone only after OrcaVIP's own rebase, when it lands on the upstream.
+  // Same rule as Checks: Force Push alone only after Orca's own rebase, when it lands on the upstream.
   const forcePushResolves =
     checksPanelDivergedTwins(args.remoteStatus, args.orcaRebase, args.branchName, args.pushTarget)
       ?.action === 'force_push' &&
@@ -76,6 +76,7 @@ export function useSourceControlPanelModel() {
     branchName,
     branchSummary,
     canUseHostedReviewPushTarget,
+    clearSelection,
     hasCommitMessage,
     compareBaseRef,
     conflictOperation,
@@ -98,7 +99,6 @@ export function useSourceControlPanelModel() {
     isCreatePrIntentInFlight,
     isCreatingPr,
     isExecutingBulk,
-    bulkOperation,
     isFolder,
     isHostedReviewCreationLoading,
     isHostedReviewStateLoading,
@@ -113,6 +113,7 @@ export function useSourceControlPanelModel() {
     rebaseAutoStash,
     remoteStatusForActions,
     resolveSplitTargetGroupId,
+    setIsExecutingBulk,
     sourceControlRef,
     suppressedGitHubPRState,
     unresolvedConflicts,
@@ -274,7 +275,8 @@ export function useSourceControlPanelModel() {
     worktreePath,
     grouped,
     isExecutingBulk,
-    bulkOperation,
+    setIsExecutingBulk,
+    clearSelection,
     discardMany: entryMutations.discardMany,
     discardSingle: entryMutations.discardSingle,
     refreshActiveGitStatusAfterMutation

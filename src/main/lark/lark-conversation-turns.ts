@@ -84,7 +84,7 @@ export class LarkConversationTurns {
     if (!slot) {
       const open = await this.unanswered(run.externalId, { unfilledOnly: true })
       const named = open.filter((row) => answers.includes(row.deliveryId))
-      // None left of those named (typed in OrcaVIP, or sent into a turn that ended without them): the
+      // None left of those named (typed in Orca, or sent into a turn that ended without them): the
       // turn answers the messages the chat has taken.
       ids = idsOf(named.length > 0 ? named : open.filter((row) => !row.queued))
       // One turn runs at a time: the card of a mention still waiting shows this one too.
@@ -205,17 +205,6 @@ export class LarkConversationTurns {
         ? turnUi.persist(slot)
         : releaseLarkTurn(turnUi, slot.externalId, slot, false)
     )
-  }
-
-  /** The chat took this slot's message into a running turn: merge only while the slot is still live. */
-  async releaseInTurn(slot: LarkTurnSlot): Promise<void> {
-    const { turnUi } = this.deps
-    await this.run(slot.externalId, async () => {
-      if (!turnUi.turns.get(slot.externalId)?.includes(slot)) {
-        return
-      }
-      await releaseLarkTurn(turnUi, slot.externalId, slot, true)
-    })
   }
 
   /** A turn's start, or its start told again under another date: the card of its requests follows. */

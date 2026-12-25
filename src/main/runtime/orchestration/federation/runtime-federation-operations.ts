@@ -3,9 +3,9 @@ import type {
   OrchestrationWorkerServer
 } from './environment-transport'
 import type { RuntimeOrchestrationEnvelope } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { RuntimeRestartRecovery } from '../terminal-authority/runtime-restart-recovery'
+import { OrcaRuntimeWithHasExactPersistedTerminalSurfaceIdentity } from '../../workspaces/persisted-surfaces/has-exact-persisted-terminal-surface-identity'
 
-export abstract class RuntimeFederationOperations extends RuntimeRestartRecovery {
+export abstract class RuntimeFederationOperations extends OrcaRuntimeWithHasExactPersistedTerminalSurfaceIdentity {
   async resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer> {
     return await this.orchestrationFederation.resolveWorkerServer(selector)
   }

@@ -23,7 +23,6 @@ export type AgentChildWorkLiveObservation = {
   handle: AgentChildWorkEvidenceHandle
   kind: AgentChildWorkKind
   residency: AgentChildWorkResidency
-  startUnsaved?: true
   state: Exclude<AgentChildWorkState, 'done'>
   name?: string
   description?: string

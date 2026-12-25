@@ -205,7 +205,7 @@ function HostAutomations(props: {
               row={row}
               project={projectName(row.automation)}
               enabled={enabled.valueOf(row)}
-              disabled={!catalog.connected || catalog.busy}
+              disabled={!catalog.connected}
               onToggle={enabled.toggle}
               onOpen={props.onOpen}
             />

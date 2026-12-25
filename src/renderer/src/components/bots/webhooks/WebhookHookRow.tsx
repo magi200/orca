@@ -8,7 +8,7 @@ import { useNow } from '@/lib/window-activity/use-now'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { WebhookSummary } from '../../../../../shared/rpc-contract/webhooks-params'
-import { ConnectorStatus } from '../connectors/BotConnectorRow'
+import { ConnectorStatus } from '../BotConnectorRow'
 import { askBotInChat } from './ask-bot-in-chat'
 import { useWebhookActions } from './use-webhook-actions'
 import { WEBHOOK_AGO_TICK_MS } from './use-webhook-data'
@@ -124,7 +124,7 @@ function HookDetail({
         <p className="mb-1 text-xs text-muted-foreground">
           {t(
             'bots.webhooks.orphanedNote',
-            '{{bot}}’s OrcaVIP no longer lists this automation, so calls aren’t run.',
+            '{{bot}}’s Orca no longer lists this automation, so calls aren’t run.',
             { bot: bot.name }
           )}
         </p>

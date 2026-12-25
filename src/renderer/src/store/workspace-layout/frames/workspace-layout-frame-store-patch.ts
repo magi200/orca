@@ -10,7 +10,6 @@ import {
 import { BROWSER_TAB_LAYOUT_FIELDS } from '../../../../../shared/workspace-layout/persistence/workspace-layout-beside'
 import { sameJson } from '../../../../../shared/workspace-layout/persistence/workspace-layout-load-report'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import { linkMarkdownPreviewSources } from '../../slices/editor/file-ids/markdown-preview-source-links'
 import { isEditorTabContentType } from '../../slices/editor/tabs/editor-tab-content-type'
 import type { AppState } from '../../types'
 import { frameFocusedGroupId } from './workspace-layout-frame-focused-group'
@@ -210,14 +209,13 @@ export function buildLayoutFrameStorePatch(
     }
   }
   const addedFiles = built.openFiles.filter((file) => !heldFileIds.has(file.id))
-  const { files: patchedFiles, patch: editorPatch } = buildLayoutFrameEditorDraftPatch({
+  const { files, patch: editorPatch } = buildLayoutFrameEditorDraftPatch({
     state,
     built,
     keptFiles,
     addedFiles,
     droppedFileIds
   })
-  const files = linkMarkdownPreviewSources(patchedFiles)
   if (import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test') {
     verifyOpenFilesLazyScan(state, built, keys, files, pendingEntities)
   }

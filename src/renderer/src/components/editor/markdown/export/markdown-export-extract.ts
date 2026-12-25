@@ -4,7 +4,6 @@ import { detectLanguage } from '../../../../../../shared/editor-language/editor-
 import { expandMarkdownImageCarouselsForExport } from '../../document-images/markdown-image-carousel-export'
 import { buildMarkdownExportHtml } from './markdown-export-html'
 import { pinMermaidColors } from '../../../../../../shared/document-preview/mermaid-diagram'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 export type MarkdownExportPayload = {
   title: string
@@ -111,7 +110,7 @@ async function readBlobImageAsDataUrl(src: string): Promise<string> {
     const bytes = new Uint8Array(await blob.arrayBuffer())
     return `data:${blob.type || 'application/octet-stream'};base64,${encodeBase64Bytes(bytes)}`
   } catch (error) {
-    const message = errorMessage(error)
+    const message = error instanceof Error ? error.message : String(error)
     throw new Error(`Failed to inline image for PDF export: ${message}`)
   }
 }

@@ -1,5 +1,4 @@
 import type { AgentStatusObservationOrigin } from '../../../shared/agent-status/contracts/agent-status-observation'
-import { HookRowWorkspaceFiling, type HookRowWorkspace } from './hook-row-workspace-filing'
 import { resumedAcceptedTurn } from './pane-agent-turn-continuity'
 import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/listener-event'
 import { RelaySessionGenerations } from './server-relay-sessions'
@@ -18,14 +17,6 @@ import { programBlockKeptByHook } from './program-status/hook-precedence'
 import { AgentHookServerStatusApplication } from './server-status-application'
 
 export abstract class AgentHookServerStatusRowMutation extends AgentHookServerStatusApplication {
-  protected readonly rowFiling = new HookRowWorkspaceFiling()
-
-  /** Files each row under its terminal's workspace (a teammate's own, in a shared agent's Home); a
-   *  null answer drops the row. Without one, rows keep the workspace they report. */
-  setHookRowWorkspace(resolve: HookRowWorkspace | null): void {
-    this.rowFiling.setResolver(resolve)
-  }
-
   protected stripIngestOnlyFields(event: IncomingAgentHookEvent) {
     const {
       authorityRestartId,
@@ -136,7 +127,7 @@ export abstract class AgentHookServerStatusRowMutation extends AgentHookServerSt
     }
   }
 
-  private rearmIgnoredDshHook(source: string, body: unknown): null {
+  protected rearmIgnoredDshHook(source: string, body: unknown): null {
     if (source === 'dsh') {
       const paneKey = dshHookPaneKey(this.state, body, this.env)
       if (paneKey) {
@@ -144,14 +135,6 @@ export abstract class AgentHookServerStatusRowMutation extends AgentHookServerSt
       }
     }
     return null
-  }
-
-  protected fileLocalHookRow(
-    row: AgentHookEventPayload | null,
-    source: string,
-    body: unknown
-  ): AgentHookEventPayload | null {
-    return row ? this.rowFiling.file(row) : this.rearmIgnoredDshHook(source, body)
   }
 
   // Every row mutation passes here, including cancellation and pane moves.

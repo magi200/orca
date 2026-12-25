@@ -200,6 +200,7 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
     sourceContext: jiraSourceContext,
     connection: jiraConnection
   })
+  const jiraSourceConnected = jiraConnectionStatus?.connected === true
   const jiraProject = useJiraComposerProject(
     selectedRepo,
     jiraSourceContext,
@@ -223,7 +224,7 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
     linearStatusChecked: hasLinearSearchSource || linearStatusChecked,
     linearStatusPending: hasLinearSearchSource && !linearConnection.loaded,
     checkLinearConnection,
-    jiraConnection
+    jiraSourceConnected
   })
   const linearUrlIntentOwnsInput =
     parseBoundedSmartWorkspaceLinearIssueUrlIntent(value) !== null &&
@@ -293,9 +294,8 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
     repoBackedSearchTargets,
     linearSourceContext,
     jiraConnectionStatus,
-    jiraConnection,
     jiraSource,
-    jiraSourceConnected: jiraConnectionStatus?.connected === true,
+    jiraSourceConnected,
     ...jiraProject,
     showJiraSiteContext,
     jiraStatusId,

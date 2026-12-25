@@ -143,7 +143,7 @@ export type CreateWorktreeArgs = {
   parentWorkspace?: WorkspaceKey
   /** The workspace note; a task id in it names the parent the same way it does for a CLI create. */
   comment?: string
-  /** A parent in another OrcaVIP store, named by that store's verified installationId (buildCrossStoreParentRef). */
+  /** A parent in another Orca store, named by that store's verified installationId (buildCrossStoreParentRef). */
   crossStoreParent?: CrossStoreParentRef
   /** Agent selected in the create surface. Omitted for blank-shell creates. */
   createdWithAgent?: TuiAgent
@@ -182,7 +182,7 @@ export type AdoptProvisionedRootArgs = CreateWorktreeArgs & {
 export type CreateWorktreeResult = {
   /** The catalog this create produced; additive, older hosts omit it. */
   catalogVersion?: WorktreeCatalogVersion
-  /** Window key owning the created workspace; lets non-owner creators skip local activation. */
+  /** Window key owning the created workspace; lets non-owner creators skip local activation (§5.5, F8). */
   ownerWindowKey?: string
   worktree: Worktree & {
     parentWorktreeId?: string | null
@@ -193,7 +193,7 @@ export type CreateWorktreeResult = {
   }
   lineage?: WorktreeLineage | null
   workspaceLineage?: WorkspaceLineage | null
-  /** A parent in another OrcaVIP store; older hosts never write one. */
+  /** A parent in another Orca store; older hosts never write one. */
   crossStoreLineage?: CrossStoreWorkspaceLineage | null
   warnings?: WorktreeLineageWarning[]
   setup?: WorktreeSetupLaunch
@@ -234,7 +234,7 @@ export type PreservedWorktreeBranch = {
   cleanupId?: string
   branchName: string
   head?: string
-  /** 'detached-commits': OrcaVIP created this branch to hold a detached checkout's unpushed commits;
+  /** 'detached-commits': Orca created this branch to hold a detached checkout's unpushed commits;
    *  absent: an existing branch Git refused to delete. Additive, older hosts omit it. */
   reason?: 'detached-commits'
 }
@@ -250,15 +250,13 @@ export type WorktreeBranchDeleteOutcome =
 export type RemoveWorktreeResult = {
   /** The catalog this removal produced; additive, older hosts omit it. */
   catalogVersion?: WorktreeCatalogVersion
-  /** Whether OrcaVIP deleted the worktree's local branch. Additive, older hosts and unsettled removals omit it. */
+  /** Whether Orca deleted the worktree's local branch. Additive, older hosts and unsettled removals omit it. */
   branchDeleted?: boolean
   /** Why the local branch was deleted or kept. Additive, older hosts and unsettled removals omit it. */
   branchDeleteOutcome?: WorktreeBranchDeleteOutcome
   preservedBranch?: PreservedWorktreeBranch
   /** Only hosts that enforce a runtime-qualified branch selector return this. */
   preservedBranchRuntimeId?: string
-  /** The host saved no fork remote to prune on retry. Older hosts omit this. */
-  preservedBranchRefOnly?: true
   nestedPreservedBranches?: (PreservedWorktreeBranch & { worktreeId: string })[]
   /** Present only when an explicit waiver allowed removal despite an archive-hook failure (#19334). */
   archiveHookOverride?: ArchiveHookOverride
@@ -268,7 +266,7 @@ export type RemoveWorktreeResult = {
   archiveHookSkipped?: ArchiveHookSkipped
   /** Non-fatal host warning returned on removal. */
   warning?: string
-  /** The detached HEAD whose unpushed commits OrcaVIP could not save on a branch; `warning` holds the
+  /** The detached HEAD whose unpushed commits Orca could not save on a branch; `warning` holds the
    *  recovery command. Additive, older hosts omit it. */
   unsavedDetachedHead?: string
   /** Legacy clients receive acceptance before deletion finishes; capable clients wait for completion. */

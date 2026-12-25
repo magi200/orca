@@ -30,11 +30,8 @@ import {
   isLocalBotHomeDirectory,
   lookupFolderWorkspace
 } from '../workspaces/cleanup/chat-history/deleted-bot-home-paths'
-import type { LookAroundRun } from './automations/bot-background-run-history'
-import {
-  isBotBackgroundRun,
-  type BotBackgroundRuns
-} from './automations/bot-background-run-records'
+import type { LookAroundRun } from './bot-background-run-history'
+import { isBotBackgroundRun, type BotBackgroundRuns } from './bot-background-run-records'
 import type { BotLookState } from './bot-look-around-state'
 
 export type BotBackgroundRunLookup = BotBackgroundRuns & {
@@ -49,7 +46,8 @@ export type BotChatCloseGuards = {
   owesNothing: (fromIds: readonly OrcaSessionId[], matchIds: ReadonlySet<string>) => boolean
 }
 
-/** Reads an unloaded chat through the reader pool: closing it needs no load. A loaded one's close reads its own. */
+/** Reads an unloaded chat through the reader pool so it stays unloaded: loaded after a restart, it
+ *  carries the replaced runtime's fence, and the close's admission never calls it idle. */
 export async function hasQueuedRecoverableSubmission(
   host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>,
   sessionId: OrcaSessionId

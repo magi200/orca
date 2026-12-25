@@ -57,7 +57,7 @@ export type TabClaimItem = {
   readonly tabId: string
 }
 
-/** Tabs of one workspace moved into an existing window of that workspace. */
+/** Tabs of one workspace moved into an existing window of that workspace (S9). */
 export type TabsMoveRequest = {
   readonly hostId: ExecutionHostId
   readonly workspaceKey: string

@@ -9,6 +9,7 @@ import {
   type SkillPackageManifestV1
 } from '../../../shared/skills/packages/skill-package-manifest'
 import { summarizeSkillMarkdown } from '../../../shared/skills/discovery/skill-metadata'
+import { renameSkillPathWithWindowsRetry } from '../filesystem/skill-windows-rename-retry'
 import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 import {
   observedSkillPackagesMatch,
@@ -18,7 +19,6 @@ import {
 import { extractSkillPackageArchive } from './skill-package-extraction'
 import { writeSkillTarGzip, type SkillTarWriteEntry } from './skill-package-tar'
 import { copyPath } from '../../../shared/copy-path'
-import { renameWithWindowsRetry } from '../../filesystem/windows-rename-retry'
 
 export type CreatedSkillPackage = {
   manifest: SkillPackageManifestV1
@@ -119,7 +119,7 @@ async function createSkillPackageArchiveUnobserved(input: {
       expectedPackageId: manifest.packageId,
       expectedVersionId: manifest.versionId
     })
-    await renameWithWindowsRetry(temporaryArchive, input.archivePath)
+    await renameSkillPathWithWindowsRetry(temporaryArchive, input.archivePath)
     return { manifest, archivePath: input.archivePath, ...archiveIdentity }
   } finally {
     await rm(workDirectory, { recursive: true, force: true })

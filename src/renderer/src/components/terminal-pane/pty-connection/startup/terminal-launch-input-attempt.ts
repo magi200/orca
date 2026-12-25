@@ -40,23 +40,13 @@ export class TerminalLaunchInputAttempt {
   }
 }
 
-export type ProcessExitState = {
-  startup: PtyPaneStartup
-  detector: GitBashConsoleCapacityDetector | undefined
-  wslDistroNotFound: WslDistroNotFoundDetector | undefined
-  inputAttempt: TerminalLaunchInputAttemptOwner
-}
-
-export type TerminalLaunchInputAttemptMembers = {
-  pendingLaunchInputAttempt: TerminalLaunchInputAttemptOwner | null
-  createProcessExitState: (startup: PtyPaneStartup) => ProcessExitState
-  currentProcessExitState: ProcessExitState
-  processExitStateByPtyId: Map<string, ProcessExitState>
-  bindProcessExitState: (ptyId: string, rotatedPtyId?: string) => void
-  noteTerminalInputForPty: (ptyId: string | null | undefined) => void
-}
-
 export function installTerminalLaunchInputAttempt(session: ConnectPanePtySession): void {
+  type ProcessExitState = {
+    startup: PtyPaneStartup
+    detector: GitBashConsoleCapacityDetector | undefined
+    wslDistroNotFound: WslDistroNotFoundDetector | undefined
+    inputAttempt: TerminalLaunchInputAttemptOwner
+  }
   session.pendingLaunchInputAttempt =
     session.deps.launchInputAttempt ?? new TerminalLaunchInputAttempt().claim()
   session.createProcessExitState = (startup: PtyPaneStartup): ProcessExitState => {
@@ -95,7 +85,7 @@ export function installTerminalLaunchInputAttempt(session: ConnectPanePtySession
     ) {
       return
     }
-    const inputAttempt: TerminalLaunchInputAttemptOwner | null | undefined =
+    const inputAttempt: TerminalLaunchInputAttemptOwner | undefined =
       ptyId === null || ptyId === undefined
         ? session.pendingLaunchInputAttempt
         : session.processExitStateByPtyId.get(ptyId)?.inputAttempt

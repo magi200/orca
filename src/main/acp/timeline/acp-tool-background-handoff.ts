@@ -8,7 +8,6 @@ import type {
 } from '../../native-chat/agent-session-timeline/provider-timeline-event'
 import type { AcpBackgroundTaskUpdate, AcpDialect } from '../acp-dialects/acp-dialect'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
-import { AcpBackgroundTaskAliases } from './acp-background-task-aliases'
 import {
   parseBackgroundCommand,
   PendingAgentTaskKills,
@@ -36,9 +35,11 @@ export class AcpToolBackgroundHandoff {
   // Active and unverifiable entries stay unbounded and separate from settled history,
   // matching AcpBackgroundTaskTimeline.running, so settled churn never evicts live work.
   private readonly active = new Map<string, ActiveBackgroundedCall>()
-  // Kept after settlement: the row is still OrcaVIP's inference, and settled verdicts latch.
+  // Kept after settlement: the row is still Orca's inference, and settled verdicts latch.
   private readonly settled = new BoundedMap<string, SettledBackgroundedCall>({ maxEntries: 128 })
-  private readonly aliases = new AcpBackgroundTaskAliases()
+  /** Maps external background ids (e.g. OpenCode shellID) to handed-off call ids; active never evict. */
+  private readonly aliases = new Map<string, string>()
+  private readonly settledAliases = new BoundedMap<string, string>({ maxEntries: 128 })
   private readonly agentKills = new PendingAgentTaskKills()
 
   /** Close a running call as launched and record its matching background task. */
@@ -141,9 +142,18 @@ export class AcpToolBackgroundHandoff {
     return this.pruneExpiredUnverified(now)
   }
 
+  private retireAliases(taskId: string): void {
+    for (const [ext, target] of this.aliases) {
+      if (target === taskId) {
+        this.aliases.delete(ext)
+        this.settledAliases.set(ext, target)
+      }
+    }
+  }
+
   private settleTask(taskId: string, update: AcpBackgroundTaskUpdate, liveInTurn: boolean): void {
     this.active.delete(taskId)
-    this.aliases.retire(taskId, update.state === 'unverifiable')
+    this.retireAliases(taskId)
     this.settled.set(taskId, { state: 'settled', update, liveInTurn })
   }
 
@@ -161,14 +171,15 @@ export class AcpToolBackgroundHandoff {
     }
   }
 
-  alias = (externalId: string): string | undefined => this.aliases.resolve(externalId)
+  alias = (externalId: string): string | undefined =>
+    this.aliases.get(externalId) ?? this.settledAliases.peek(externalId)
 
   /** Record external settlement (e.g. reactive wake or shell receipt) so late call frames stay consistent. */
-  settleExternal(update: AcpBackgroundTaskUpdate, aliased = false): void {
+  settleExternal(update: AcpBackgroundTaskUpdate): void {
     const latched = this.settled.get(update.taskId)
     const active = this.active.get(update.taskId)
     if (
-      (!active && !latched && !aliased) ||
+      (!active && !latched) ||
       (latched && latched.update.state !== 'unverifiable') ||
       (update.state === 'unverifiable' && active?.state === 'unverifiable')
     ) {
@@ -219,7 +230,7 @@ export class AcpToolBackgroundHandoff {
         return latched.update
       }
       if (runningId) {
-        this.aliases.link(runningId, normalized.toolCallId)
+        this.aliases.set(runningId, normalized.toolCallId)
         if (held?.state === 'running' && !held.liveInTurn) {
           const { holdUntil: _expired, ...rest } = held
           this.active.set(normalized.toolCallId, { ...rest, liveInTurn: true })
@@ -322,6 +333,7 @@ export class AcpToolBackgroundHandoff {
     this.active.clear()
     this.settled.clear()
     this.aliases.clear()
+    this.settledAliases.clear()
     this.agentKills.reset()
   }
 }

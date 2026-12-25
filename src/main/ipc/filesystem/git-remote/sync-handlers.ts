@@ -1,3 +1,4 @@
+import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 
 import type { GitPushTarget } from '../../../../shared/worktree/types'
@@ -26,7 +27,7 @@ import { assertWslUncPathRunning } from '../../../wsl/filesystem/wsl-unc-access-
 
 export function registerGitRemoteSyncHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar
+  ipc: IpcHandleRegistrar = ipcMain
 ): void {
   const { store } = context
 

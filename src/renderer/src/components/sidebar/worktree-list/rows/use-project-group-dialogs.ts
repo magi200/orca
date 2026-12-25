@@ -11,7 +11,6 @@ import {
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { failProjectGroupCreate } from './project-group-create-failure'
 import { refreshFolderProjectGroup } from './project-group-folder-refresh'
 import {
@@ -63,7 +62,7 @@ function reportProjectGroupDeleteFailures(result: {
     toast.error(
       translate(
         'auto.components.sidebar.WorktreeList.b667b59632',
-        'Some projects could not be removed from OrcaVIP'
+        'Some projects could not be removed from Orca'
       ),
       {
         description: translate(
@@ -148,7 +147,7 @@ export function useProjectGroupDialogs(args: {
                 'auto.components.sidebar.WorktreeList.projectGroupRefreshScanFailed',
                 'Could not scan this project group'
               ),
-              { description: errorMessage(error) }
+              { description: error instanceof Error ? error.message : String(error) }
             )
           }
         },
@@ -196,7 +195,7 @@ export function useProjectGroupDialogs(args: {
             description: translate(
               'auto.components.sidebar.WorktreeList.groupRenameFailedDesc',
               // Why: a falsy result also covers RPC timeout/disconnect, so the copy must not assert the host refused.
-              "OrcaVIP could not confirm the new name with the group's host. Recheck the group after reconnecting."
+              "Orca could not confirm the new name with the group's host. Recheck the group after reconnecting."
             )
           }
         )

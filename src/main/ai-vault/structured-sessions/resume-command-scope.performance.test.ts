@@ -168,7 +168,6 @@ describe('claude continue resume-command-scope performance contract', () => {
       let getReposCalls = 0
       const runtime = new OrcaRuntimeService(
         partialRuntimeStore({
-          getProjects: () => [],
           getRepos: () => {
             getReposCalls += 1
             return [...repos]
@@ -192,7 +191,7 @@ describe('claude continue resume-command-scope performance contract', () => {
           wslDistro: null
         })
         expect(rowLookupSpy).toHaveBeenCalledTimes(1)
-        // One batched getRepoRegistrations wrapper (never rebuilt per workspace in RuntimeWorkspaceFileTargets).
+        // One batched getRepoRegistrations wrapper (never rebuilt per workspace in runtimeFileTargetForWorktree).
         expect(execLookupSpy).toHaveBeenCalledTimes(1)
         expect(scanLocalRepoWorktreesForResolution).toHaveBeenCalledTimes(0)
 
@@ -265,7 +264,6 @@ describe('claude continue resume-command-scope performance contract', () => {
       let getReposCalls = 0
       const runtime = new OrcaRuntimeService(
         partialRuntimeStore({
-          getProjects: () => [],
           getRepos: () => {
             getReposCalls += 1
             return [...repos]

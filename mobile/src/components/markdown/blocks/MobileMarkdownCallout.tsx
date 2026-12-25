@@ -92,7 +92,7 @@ export function MobileMarkdownCallout({
         <Text
           style={[
             styles.calloutTitleText,
-            { color, fontSize: styles.calloutTitleText.fontSize * textScale }
+            { color: color, fontSize: styles.calloutTitleText.fontSize * textScale }
           ]}
         >
           {title ?? callout.label(t)}

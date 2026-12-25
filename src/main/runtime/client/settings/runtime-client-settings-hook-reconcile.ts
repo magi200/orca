@@ -39,7 +39,6 @@ export type SettingsStore = Pick<
   | 'isWritesFrozen'
 >
 export { loadAgentHookEdit } from '../../../agent-hooks/installation/agent-hook-birth-proof'
-export { trackAgentHookMasterSettingUpdate as trackHookSetting } from '../../../telemetry/agent-hook-controls-telemetry'
 
 export function isModeOnlyHookEdit(updates: RuntimeClientSettingsUpdate): boolean {
   return (
@@ -76,7 +75,7 @@ export async function runManagedHookReconcile(args: {
   const statuses = await applyAgentStatusHooksEnabled(enabled, settings, {
     cleanupOnly,
     agents: hermesOnly ? ['hermes'] : undefined,
-    // COMPAT(wsl-bridge): the bridge's panes in this distro share these entries; drop with the bridge.
+    // R42, COMPAT(wsl-bridge): the bridge's panes in this distro share these entries; drop at D4.
     keepSharedEntries: isWslHostOrcadProcess(),
     shouldHydrateShellPath: getAppEnvironment().isPackaged(),
     onInstallError: recordManagedHookInstallFailure,

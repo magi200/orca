@@ -52,7 +52,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
 
   /** Returns false when the check was deferred instead of launched, so timer-driven callers can re-arm. */
   protected runBackgroundUpdateCheck(
-    nudgeId: string | null = this.nudgeCampaign.getPendingId()
+    nudgeId: string | null = this.getPersistedPendingUpdateNudgeId()
   ): boolean {
     if (!this.areBackgroundUpdateChecksEnabled()) {
       return false
@@ -88,7 +88,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
     }
     this.teamPolicyCheckPending = false
     // Set the campaign before events; persist its ID so the card remains dismissible after relaunch.
-    this.nudgeCampaign.setActive(nudgeId)
+    this.activeUpdateNudgeId = nudgeId
     // Track launch before delayed checking events so rapid focus/resume cannot start duplicates.
     this.backgroundCheckLaunchPending = true
     this.backgroundCheckPromotedToUserInitiated = false
@@ -101,7 +101,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
       ) {
         return undefined
       }
-      if (!this.checkAttempts.isActive(attemptId)) {
+      if (!this.isActiveUpdateCheckAttempt(attemptId)) {
         return undefined
       }
       if (
@@ -121,7 +121,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
     void Promise.resolve(run)
       .then(() => this.handleSettledUpdateCheckPromise(attemptId))
       .catch((err) => {
-        if (!this.checkAttempts.isActive(attemptId)) {
+        if (!this.isActiveUpdateCheckAttempt(attemptId)) {
           return
         }
         const wasUserInitiated = this.getSettledCheckUserInitiated()
@@ -142,11 +142,11 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
 
   /** Settles a check the release feed resolved without launching electron-updater (update delay). */
   protected settleHeldUpdateCheck(attemptId: number): void {
-    if (!this.checkAttempts.isActive(attemptId)) {
+    if (!this.isActiveUpdateCheckAttempt(attemptId)) {
       return
     }
     const userInitiated = this.getSettledCheckUserInitiated()
-    this.checkAttempts.finish()
+    this.finishActiveUpdateCheckAttempt()
     this.clearBackgroundCheckLaunchPending()
     this.backgroundCheckPromotedToUserInitiated = false
     this.userInitiatedCheck = false

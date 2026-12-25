@@ -25,7 +25,6 @@ import {
   parseRemoteFederatedWorkerStartReceipt
 } from './federated-attach-receipt'
 import { isWorkerStartTimeoutWithinTimerLimit } from '../../../../shared/orchestration/orchestration-timing-budgets'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   federatedFailedReceipt,
   federatedFailedStartReason,
@@ -281,7 +280,7 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
       })
     }
   } catch (error) {
-    const reason = errorMessage(error)
+    const reason = error instanceof Error ? error.message : String(error)
     if (error instanceof OrchestrationError && isKnownRemoteStartFailure(error.code)) {
       const worker = db.failWorkerStart(started.dispatch.id, 'remote_attach', reason)
       reportFailedWorkerStart(db, worker, notifyArrival)

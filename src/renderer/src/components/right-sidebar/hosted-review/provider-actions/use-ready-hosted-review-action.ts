@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
@@ -8,7 +8,6 @@ import { markGitHubHostedReviewReadyForReview } from './hosted-review-github-act
 import { markGitLabHostedReviewReadyForReview } from './hosted-review-gitlab-actions'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import type { HostedReviewActionState } from './use-hosted-review-action-state'
 
 export function useReadyHostedReviewAction({
   reviewNumber,
@@ -19,7 +18,7 @@ export function useReadyHostedReviewAction({
   shortLabel,
   reviewLabel,
   onRefreshReview,
-  actionState
+  setActionError
 }: {
   reviewNumber: number
   gitlabProject?: GitLabProjectRef
@@ -29,11 +28,12 @@ export function useReadyHostedReviewAction({
   shortLabel: string
   reviewLabel: string
   onRefreshReview: () => Promise<void>
-  actionState: Pick<HostedReviewActionState, 'readying' | 'setReadying' | 'setActionError'>
+  setActionError: (message: string | null) => void
 }): {
+  readying: boolean
   handleMarkReadyForReview: () => Promise<void>
 } {
-  const { readying, setReadying, setActionError } = actionState
+  const [readying, setReadying] = useState(false)
   const handleMarkReadyForReview = useCallback(async () => {
     if (readying) {
       return
@@ -89,9 +89,8 @@ export function useReadyHostedReviewAction({
     reviewLabel,
     reviewNumber,
     setActionError,
-    setReadying,
     shortLabel
   ])
 
-  return { handleMarkReadyForReview }
+  return { readying, handleMarkReadyForReview }
 }

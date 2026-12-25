@@ -25,14 +25,12 @@ import {
 } from './remote-server-update-stages'
 import {
   getRemoteServerNewerThanClientVersion,
-  isRemoteServerOlderThanClientVersion,
-  restingRemoteServerVersion
+  isRemoteServerOlderThanClientVersion
 } from './remote-server-version-skew'
 import {
   pollRemoteServerUpdater,
   RemoteServerUpdaterStatusError
 } from './remote-server-updater-polling'
-import { errorMessage } from '../../errors/error-message'
 
 export type {
   RemoteServerUpdateEntry,
@@ -62,7 +60,7 @@ export async function inspectRemoteServerUpdate(
     return {
       ...base,
       phase: 'offline',
-      error: errorMessage(error)
+      error: error instanceof Error ? error.message : String(error)
     }
   }
 
@@ -92,7 +90,8 @@ export async function inspectRemoteServerUpdate(
     const unmanaged: RemoteServerUpdateEntry = {
       ...base,
       ...statusFields,
-      ...restingRemoteServerVersion({ currentVersion, clientVersion })
+      phase: versionComparable && !outdated ? 'current' : 'manual',
+      targetVersion: versionComparable ? comparedTarget : null
     }
     // Release-feed options don't apply: the SSH path always deploys this desktop's bundled build.
     const managed = managedOverSshTransport(base, transport)

@@ -1,3 +1,4 @@
+import '../../../../../shared/orca-profiles/constants'
 import { isBlankBrowserUrl } from '../../../../../shared/browser/browser-blank-page'
 import type {
   BrowserPage,

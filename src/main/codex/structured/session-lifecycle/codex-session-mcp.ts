@@ -13,6 +13,7 @@ import type { StructuredAgentSessionAdapter } from '../../../native-chat/agent-s
 import {
   CODEX_MCP_RPC_TIMEOUT_MS,
   CODEX_MCP_TOML_KEY,
+  isRecord,
   listCodexMcpServers,
   type CodexMcpRequest
 } from './codex-mcp-server-status'
@@ -27,7 +28,6 @@ import {
   type CodexProviderInvocationDeps
 } from './codex-provider-session-rename'
 import type { CodexSession } from './codex-structured-session-state'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 const COLD_MCP_TIMEOUT_MS = 60_000
 // Codex's own default login window; its callback listener closes after it.
@@ -83,14 +83,13 @@ export function manageCodexSessionMcp(
   const cold = <T>(
     record: AgentSessionRecord,
     body: (request: CodexMcpRequest, cwd: string) => Promise<T>,
-    codexHome = requireLegacyAgentSessionAccountHome(record.accountHome).path,
-    passive = false
+    codexHome = requireLegacyAgentSessionAccountHome(record.accountHome).path
   ): Promise<T> =>
     withCodexHomeProcessLock(resolveCodexHomeProcessLockKey(codexHome), () =>
       runCodexProviderAppServer(
         record,
         invocationFor(),
-        { timeoutMs: COLD_MCP_TIMEOUT_MS, experimentalApi: true, codexHome, passive },
+        { timeoutMs: COLD_MCP_TIMEOUT_MS, experimentalApi: true, codexHome },
         (rpc, cwd) => body(rpc.request, cwd)
       )
     )
@@ -102,12 +101,7 @@ export function manageCodexSessionMcp(
     if (live) {
       return listLive(live)
     }
-    return cold(
-      record,
-      (request, cwd) => listCodexMcpServers(request, { threadId: null, cwd }),
-      undefined,
-      true
-    )
+    return cold(record, (request, cwd) => listCodexMcpServers(request, { threadId: null, cwd }))
   }
 
   const toggle = async (
@@ -210,7 +204,7 @@ export function manageCodexSessionMcp(
       }
       case 'toggle':
         if (!CODEX_MCP_TOML_KEY.test(operation.server)) {
-          throw new Error(`OrcaVIP can't turn ${operation.server} on or off.`)
+          throw new Error(`Orca can't turn ${operation.server} on or off.`)
         }
         return ok(await toggle(record, live, operation.server, operation.enabled))
     }
@@ -254,6 +248,6 @@ async function requestLogin(
 }
 
 function readStringField(value: unknown, key: string): string | null {
-  const field = isPlainRecord(value) ? value[key] : null
+  const field = isRecord(value) ? value[key] : null
   return typeof field === 'string' ? field : null
 }

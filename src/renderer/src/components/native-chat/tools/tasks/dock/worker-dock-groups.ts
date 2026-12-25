@@ -101,16 +101,12 @@ export function workerDockTopRow(
 
 /** Stop all is the chat's own untargeted stop: it names no target, so it ends whatever subagents and
  *  commands the chat runs when it lands, listed or not, and never orchestration workers. With workers
- *  listed beside it, this chat's or a delegated chat's, it says so ("Stop subagents and commands");
- *  otherwise it is plain "Stop all". */
+ *  listed beside it, it says so ("Stop subagents and commands"); otherwise it is plain "Stop all". */
 export function workerDockStopAllScope(
   items: readonly WorkerDockIdentity[],
-  rows: Rows,
-  listsDelegated: boolean
+  rows: Rows
 ): WorkerDockStopAllScope {
-  return listsDelegated || items.some((row) => kindOf(row, rows) === 'worker')
-    ? 'subagents-and-commands'
-    : 'all'
+  return items.some((row) => kindOf(row, rows) === 'worker') ? 'subagents-and-commands' : 'all'
 }
 
 /** A failed command is listed that Clear never removes: the bulk Clear then says it clears workers. */

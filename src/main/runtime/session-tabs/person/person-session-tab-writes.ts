@@ -13,7 +13,8 @@ import {
   type TabPerson,
   type TeammateTabListKey
 } from '../../../bots/team-share/teammate-rules'
-import type { RuntimeAutomationCommandSurface } from '../../integrations/automations/runtime-automation-command-surface'
+import type { Automation } from '../../../../shared/automations/automation-definition'
+import type { ReadonlyAutomationRun } from '../../../../shared/automations/history/automation-run'
 import type {
   StructuredSessionRawPublicationInput,
   StructuredSessionTabPublicationInput
@@ -32,8 +33,11 @@ import type { OrcaRuntimeWithHydrateHeadlessMobileSessionTabsFromWorkspaceSessio
 export type PersonChatTabPublication = StructuredSessionTabPublicationInput & { person: TabPerson }
 
 export abstract class OrcaRuntimeWithPersonSessionTabWrites extends OrcaRuntimeWithPersonSessionTabs {
+  abstract listAutomationRuns(): readonly ReadonlyAutomationRun[]
+  abstract showAutomation(id: string): Automation
   abstract restoreStructuredAgentSessionTabs(): Promise<void>
   abstract notifyMobileSessionTabsChanged(worktreeId?: string): void
+  protected abstract persistClientHostedBrowserPagesForWorktree(worktreeId: string): void
 
   abstract projectStructuredAgentSessionTab(input: StructuredSessionRawPublicationInput): void
   protected abstract changeWindowlessChatTabs(
@@ -54,8 +58,6 @@ export abstract class OrcaRuntimeWithPersonSessionTabWrites extends OrcaRuntimeW
     ...args: Parameters<ActivationMethods['activateMobileSessionTab']>
   ): ReturnType<ActivationMethods['activateMobileSessionTab']>
 
-  declare listAutomationRuns: RuntimeAutomationCommandSurface['listAutomationRuns']
-  declare showAutomation: RuntimeAutomationCommandSurface['showAutomation']
   declare readonly browserTabCreate: RuntimeEdgeCommandSurface['browserTabCreate']
   declare readonly browserTabClose: RuntimeEdgeCommandSurface['browserTabClose']
 

@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, expect, vi } from 'vitest'
+import { expect, vi } from 'vitest'
 import { z } from 'zod'
 import {
   B,
@@ -34,7 +34,8 @@ import { botHome } from '../../../shared/bots/bot-home-of'
 import { personWorkspaceKey } from '../../../shared/workspace/identity/person-workspace-key'
 import { TEAMMATE_HOMES_SESSION_PARTITION } from '../../../shared/workspace-session/teammate-homes-session-partition'
 import { teammateHomeFirstSettled } from './teammate-home-first'
-import { loadTeammateRigModules } from './teammate-rig-modules.test-support'
+import { loadOrchestrationDbClass } from '../../runtime/orchestration/db/orchestration-db-class'
+import { loadBotSubsystems } from '../../runtime/construction/bot-subsystems-slot'
 
 export { B, C }
 
@@ -58,9 +59,6 @@ export const sessions = (tabs: Tabs) => tabs.tabs.flatMap((tab) => tab.sessionId
 // The open profile: a restart closes the one before it.
 let profile: AuthorityRig['profile'] | null = null
 let userData: string | null = null
-// A cold load can take most of a test's own time limit on a busy machine.
-beforeAll(loadTeammateRigModules, 120_000)
-
 export async function settleTeammateRig(): Promise<void> {
   await teammateHomeFirstSettled()
   // Every write lands before the shared teardown removes the profile's folder (#50219's CI flake).
@@ -78,7 +76,7 @@ export async function settleTeammateRig(): Promise<void> {
 /** The app's data folder, where a started chat's agent home is made: the test's own. */
 export function stubUserData(): void {
   userData ??= mkdtempSync(join(tmpdir(), 'orca-teammate-user-data-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', userData)
+  vi.stubEnv('ORCA_USER_DATA_PATH', userData)
 }
 
 const share = (accountId: string, name: string) => ({
@@ -136,7 +134,7 @@ export async function rig(
 ) {
   const chats = options.chats ?? {}
   // A profile with a saved agent loads the bot subsystems and database before its runtime.
-  await loadTeammateRigModules()
+  await Promise.all([loadBotSubsystems(), loadOrchestrationDbClass()])
   // A first tab-list call opens that teammate's Home, whose agent home is made under the app's data folder.
   stubUserData()
   const opened =
@@ -267,7 +265,7 @@ export async function rig(
       },
       context(deviceId, clientKind)
     )
-    await vi.waitFor(() => expect(frames.length).toBeGreaterThan(0), { timeout: 10_000 })
+    await vi.waitFor(() => expect(frames.length).toBeGreaterThan(0))
     return frames
   }
   /** A device's stream of any method, open while the test runs; its raw replies. */

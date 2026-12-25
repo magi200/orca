@@ -1,5 +1,5 @@
 /**
- * Move to a replaced distro's host, step one. The host first takes the distro's new registry
+ * R38 Move to a replaced distro's host, step one. The host first takes the distro's new registry
  * GUID, so what it holds is accepted under it and the re-take journals it. Then each finished move
  * gives back, newest first, the projects the new host lacks, that still have a row here, and whose
  * folder the new distro has: those plan as new again. A move all of whose projects go is dropped
@@ -16,7 +16,6 @@ import {
   type WslMoveCutover
 } from '../../../../shared/wsl-move/wsl-move-cutover'
 import type { WslMoveNewDistroProject } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import type { WslDistroRegistration } from '../../../wsl/discovery/wsl-distro-registry-id'
 import type { WslMoveHostHolding } from '../manifest-scope/wsl-move-delta-plan'
 import { beginWslMoveUndoRun, isWslMoveRunning } from '../orchestration/wsl-move-running-moves'
@@ -145,7 +144,7 @@ export async function releaseWslMovesForNewHost(
   } catch (error) {
     return {
       kind: 'connect-failed',
-      message: errorMessage(error)
+      message: error instanceof Error ? error.message : String(error)
     }
   }
   if (!host || host === 'stopped') {

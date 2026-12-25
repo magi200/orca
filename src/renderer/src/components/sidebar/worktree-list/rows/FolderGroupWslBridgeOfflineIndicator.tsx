@@ -14,7 +14,7 @@ import { useWslBridgeOfflineSubject } from '@/components/wsl-move/use-wsl-bridge
 import { appStoreActions } from '@/store/actions'
 
 /**
- * A folder-backed project group's offline bridge state: Move preselects the group's
+ * A folder-backed project group's offline bridge state (slice 10): Move preselects the group's
  * bridge folder workspaces (on a Windows drive seen through WSL, they open at their drive paths
  * instead), Remove opens the group's own remove dialog. Nothing when online.
  */
@@ -57,38 +57,38 @@ export function FolderGroupWslBridgeOfflineIndicator({
         step === 'drivePath'
           ? t(
               'wslMove.offline.folderDriveWhy',
-              'OrcaVIP no longer opens Windows-drive folders through WSL. Open these folder workspaces at {{drivePath}} to keep using them, or remove them from OrcaVIP. Your files stay where they are.',
+              'Orca no longer opens Windows-drive folders through WSL. Open these folder workspaces at {{drivePath}} to keep using them, or remove them from Orca. Your files stay where they are.',
               { drivePath: drivePath ?? '' }
             )
           : step === 'noDrivePath'
             ? t(
                 'wslMove.offline.folderDriveNoPathWhy',
-                'OrcaVIP no longer opens Windows-drive folders through WSL, and these have no Windows drive path OrcaVIP can open. You can remove these folder workspaces from OrcaVIP. Your files stay where they are.'
+                'Orca no longer opens Windows-drive folders through WSL, and these have no Windows drive path Orca can open. You can remove these folder workspaces from Orca. Your files stay where they are.'
               )
             : offline.drive && step === 'none'
               ? t(
                   'wslMove.offline.folderDrivePausedWhy',
-                  'OrcaVIP no longer opens Windows-drive folders through WSL, and opening them at their drive path is paused for now. You can remove these folder workspaces from OrcaVIP. Your files stay where they are.'
+                  'Orca no longer opens Windows-drive folders through WSL, and opening them at their drive path is paused for now. You can remove these folder workspaces from Orca. Your files stay where they are.'
                 )
               : step === 'convert'
                 ? t(
                     'wslMove.offline.folderWsl1',
-                    '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, then move these folder workspaces to its host, or remove them from OrcaVIP.',
+                    '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move these folder workspaces to its host, or remove them from Orca.',
                     { distro, command: wslSetVersion2Command(distro) }
                   )
                 : step === 'restart'
                   ? t(
                       'wslMove.offline.folderRestartWhy',
-                      'WSL hosts are off. Restart OrcaVIP to open these folder workspaces from Windows again, or remove them from OrcaVIP. Your files stay where they are.'
+                      'WSL hosts are off. Restart Orca to open these folder workspaces from Windows again, or remove them from Orca. Your files stay where they are.'
                     )
                   : step === 'none'
                     ? t(
                         'wslMove.offline.folderPausedWhy',
-                        'OrcaVIP no longer opens WSL folders from Windows, and moves to WSL hosts are paused for now. You can remove these folder workspaces from OrcaVIP. Your files stay where they are.'
+                        'Orca no longer opens WSL folders from Windows, and moves to WSL hosts are paused for now. You can remove these folder workspaces from Orca. Your files stay where they are.'
                       )
                     : t(
                         'wslMove.offline.folderWhy',
-                        'OrcaVIP no longer opens WSL folders from Windows. Move these folder workspaces to the {{distro}} host to keep using them, or remove them from OrcaVIP. Your files stay where they are.',
+                        'Orca no longer opens WSL folders from Windows. Move these folder workspaces to the {{distro}} host to keep using them, or remove them from Orca. Your files stay where they are.',
                         { distro }
                       )
       }

@@ -67,7 +67,6 @@ import {
 } from '../../../../shared/terminal/pty/admission/spawn-admission-contract'
 import { ACCOUNTS_MANAGED_BY_DESKTOP_ERROR_CODE } from '../../../../shared/agent-launch/startup/host-account-launch-env'
 import { withReleasedPaneOwnerCode } from '../../../../shared/terminal/pty/lifecycle/pane-owner-unasked-daemon'
-import { errorMessage } from '../../../../shared/errors/error-message'
 
 export function successResponse(id: string, meta: RpcEnvelopeMeta, result: unknown): RpcSuccess {
   return { id, ok: true, result, _meta: meta }
@@ -140,7 +139,6 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   'terminal_is_coordinator',
   // Another open Dispatch holds the terminal; data names it and says no effects were applied.
   'terminal_busy',
-  'agent_prompt_composer_not_empty',
   // The user chose Keep open; only they can undo it, so a coordinator must not retry blindly.
   'terminal_kept_open',
   'worker_cannot_coordinate_own_run',
@@ -157,7 +155,7 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   'dispatch_preamble_undelivered',
   'question_not_found',
   'answer_conflict',
-  // A worker's permission prompt: only a person allows; OrcaVIP answers chat prompts only, while open.
+  // A worker's permission prompt: only a person allows; Orca answers chat prompts only, while open.
   'approval_requires_person',
   'approval_not_open',
   'approval_option_missing',
@@ -193,7 +191,7 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
 ])
 
 export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknown): RpcFailure {
-  const message = withReleasedPaneOwnerCode(errorMessage(error))
+  const message = withReleasedPaneOwnerCode(error instanceof Error ? error.message : String(error))
   if (isAgentSessionRefusalError(error)) {
     return agentSessionRefusalErrorResponse(id, meta, error)
   }

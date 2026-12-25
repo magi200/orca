@@ -2,19 +2,19 @@ import type { AutomationRunMessage } from '../../../../../../shared/automations/
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
 import { botShareAskerOf } from '../../../../../../shared/bots/bot-home-of'
 import { requireStructuredHost } from '../../../../../bots/bot-chat-session'
-import { readBotConversationActsFor } from '../../../../../bots/access/bot-conversation-acts-for'
+import { readBotConversationActsFor } from '../../../../../bots/bot-conversation-acts-for'
 import {
   readBotActingTurn,
   type BotActingTurn,
   type BotActingTurnLookups,
   type BotRequestConversation
-} from '../../../../../bots/access/bot-request-asker'
+} from '../../../../../bots/bot-request-asker'
 import { readNewestBotActingTurn } from '../../../../../bots/bot-acting-turn-read'
 import type {
   AutomationTriggeredBy,
   BotRequestAsker
 } from '../../../../../../shared/bots/bot-acts-for'
-import { workspaceOfConversation } from '../../../../../bots/access/bot-stamped-askers'
+import { workspaceOfConversation } from '../../../../../bots/bot-stamped-askers'
 import type { AgentJournalMessageItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
@@ -53,7 +53,7 @@ export async function readBotTurn(
   const people = botTurnPeople(runtime, sessionId)
   let recorded = readBotConversationActsFor(runtime, root)
   if (!recorded) {
-    // Conversations from before OrcaVIP recorded this, and ones a person opened: their first message
+    // Conversations from before Orca recorded this, and ones a person opened: their first message
     // says, and is kept as the record.
     const first = await readFirstMessageActsFor(
       db,

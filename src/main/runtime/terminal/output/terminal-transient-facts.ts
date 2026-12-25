@@ -1,7 +1,4 @@
 import { TerminalCommandPaint, type CommandPaintMarks } from '../input/terminal-command-paint'
-import { TerminalAgentStatusPublisher } from './terminal-derived-agent-facts'
-import { TerminalPaneAttribution } from './terminal-pane-attribution'
-import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
 import { CommandFinishArbiter, commandMarkAgent } from './command-finish-arbiter'
 import { isUserQuitExitStatus } from '../../../../shared/terminal/shell/user-quit-exit-status'
 import { notifyWorktreeActivity } from '../../../ipc/worktrees/git/worktree-activity-signal'
@@ -30,11 +27,6 @@ import type {
 import type { TerminalTitleFactMeta } from '../../../../shared/terminal/output/terminal-output-side-effects'
 
 export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRuntimeWithScheduleWaitBlockedCheck {
-  abstract getAgentStatusTerminalHandleForPaneKey(paneKey: string): string | undefined
-  protected abstract recordAgentPromptLifecycleState(
-    ptyId: string,
-    status: AgentStatus | null
-  ): void
   protected abstract retirePtyAgentLaunchAuthority(ptyId: string, confirmedExit?: boolean): void
   protected abstract clearAgentTitleAtShell(ptyId: string): Promise<void>
   abstract readCommandMarkForeground(
@@ -47,36 +39,6 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     ptyId: string,
     exitedSince?: number
   ): Promise<'live' | 'unverifiable' | 'exited' | null>
-
-  protected readonly paneAttribution = new TerminalPaneAttribution({
-    getPty: (ptyId) => this.ptysById.get(ptyId),
-    getLeaves: (ptyId) => this.getLeavesForPty(ptyId),
-    paneKeyOf: (leaf) => this.makeRuntimePaneKey(leaf),
-    paneOf: (pty) => this.paneOfPty(pty),
-    terminalHandleOf: (paneKey) => this.getAgentStatusTerminalHandleForPaneKey(paneKey),
-    hasStatusListener: () => Boolean(this.onTerminalAgentStatus)
-  })
-
-  protected readonly agentStatusPublisher = new TerminalAgentStatusPublisher({
-    hasPty: (ptyId) => this.ptysById.has(ptyId),
-    targetsOf: (ptyId) => this.paneAttribution.statusTargets(ptyId),
-    isStoppedReversibly: (ptyId) => this.isStoppedReversibly(ptyId),
-    recordPromptLifecycle: (ptyId, status) => this.recordAgentPromptLifecycleState(ptyId, status),
-    statusListener: () => this.onTerminalAgentStatus,
-    facetListener: () => this.onTerminalProgramStatusFacet
-  })
-
-  protected emitTerminalAgentStatusEvents(
-    ...args: Parameters<TerminalAgentStatusPublisher['publish']>
-  ): void {
-    this.agentStatusPublisher.publish(...args)
-  }
-
-  protected isStoppedReversibly(ptyId: string): boolean {
-    return this.intentionalPtyStops
-      .claimExit(ptyId, this.ptysById.get(ptyId)?.incarnationId)
-      .includes('reversible')
-  }
 
   private readonly commandFinishes = new CommandFinishArbiter({
     agentFor: (ptyId) => {
@@ -144,7 +106,6 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     // A backgrounded pane's mark proves its agent's exit as a foreground pane's does.
     void this.recheckHookAgentPresenceForPty(ptyId)
     this.retirePtyAgentLaunchAuthority(ptyId, true)
-    this.releaseScreenIdle(ptyId, null)
     this.recordTerminalSideEffectFact(ptyId, { kind: 'command-finished', exitCode })
     this.openCodeRunLifetime.onCommandFinished(ptyId, exitCode)
   }
@@ -200,15 +161,9 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     }
     this.oscTitleScanTailByPtyId.delete(ptyId)
     this.clearPtyEscapeTail(ptyId)
-    this.terminalCwds.dropPartialReport(ptyId)
+    this.osc7ScanTailByPtyId.delete(ptyId)
     this.agentStatusOscProcessorsByPtyId.delete(ptyId)
     this.disposeHeadlessTerminal(ptyId)
-    // The gap may hold the program's end, and the fresh parser no longer knows its records.
-    const entry = this.ptyTitleTrackersByPtyId.get(ptyId)
-    if (entry && entry.programActivity !== null) {
-      entry.tracker.endProgramActivity()
-    }
-    this.agentStatusPublisher.clearLiveFacet(ptyId)
   }
 
   // A backend-owned desktop retains a headless graph even with live document ports.
@@ -252,7 +207,7 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
       seq: this.ptyOutputSequenceById.get(ptyId) ?? 0,
       facts,
       ...(options.replay ? { replay: true } : {}),
-      ...this.paneAttribution.sideEffectPane(ptyId)
+      ...this.resolveTerminalSideEffectAttribution(ptyId)
     }
     // The window's own feed carries no teammate's own terminal.
     if (this.terminalSideEffectLocalConsumerAvailable && this.isOwnerPtyId(ptyId)) {
@@ -267,6 +222,36 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     }
   }
 
+  /** Same attribution resolution as emitTerminalAgentStatusEvents: prefer the
+   *  first mounted leaf, fall back to the spawn-time PTY record binding. */
+  protected resolveTerminalSideEffectAttribution(ptyId: string): {
+    worktreeId?: string
+    tabId?: string
+    paneKey?: string
+    connectionId?: string | null
+  } {
+    const pty = this.ptysById.get(ptyId)
+    const connectionId = pty?.connectionId ?? null
+    for (const leaf of this.getLeavesForPty(ptyId)) {
+      return {
+        worktreeId: leaf.worktreeId,
+        tabId: leaf.tabId,
+        paneKey: this.makeRuntimePaneKey(leaf),
+        connectionId
+      }
+    }
+    const recorded = this.paneOfPty(pty)
+    if (pty && recorded.paneKey) {
+      return {
+        worktreeId: pty.worktreeId,
+        ...(recorded.tabId ? { tabId: recorded.tabId } : {}),
+        paneKey: recorded.paneKey,
+        connectionId
+      }
+    }
+    return {}
+  }
+
   /** Title-only replay batch for renderer (re)attach — the no-attention-replay
    *  rule: snapshots restore title state, never historical bells/completions. */
   getTerminalSideEffectSnapshot(ptyId: string): TerminalSideEffectBatch | null {
@@ -274,7 +259,7 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
     const recordTitle = this.ptysById.get(ptyId)?.lastOscTitle
     const normalizedTitle = tracker?.getLastNormalizedTitle() ?? null
     // Why: a record-fallback snapshot must not replay the bare cursor-agent literal over a
-    // tracker title OrcaVIP synthesized from hooks — but with no tracker title it is the pane's
+    // tracker title Orca synthesized from hooks — but with no tracker title it is the pane's
     // only Cursor identity, so restored/mobile tabs keep it (#10258).
     const rawTitle =
       recordTitle && (normalizedTitle === null || !isCursorNativeAgentTitle(recordTitle))
@@ -294,7 +279,7 @@ export abstract class OrcaRuntimeWithEmitDaemonPtyTransientFact extends OrcaRunt
           rawTitle: rawTitle ?? normalizedTitle!
         }
       ],
-      ...this.paneAttribution.sideEffectPane(ptyId)
+      ...this.resolveTerminalSideEffectAttribution(ptyId)
     }
   }
 

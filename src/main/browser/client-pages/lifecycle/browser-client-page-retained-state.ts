@@ -28,7 +28,6 @@ export type BrowserClientPageLifecycleRegistry = Pick<
       | 'grantReconciledNavigation'
       | 'initializeGuest'
       | 'retireObservedGuest'
-      | 'whenGuestExtensionsReady'
     >
   >
 

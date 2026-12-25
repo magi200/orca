@@ -13,9 +13,9 @@ import { removePanesAttention, removeTabsAttention } from './subject-attention-t
 import {
   markWorkspaceUnreadFlag,
   settleWorkspaceUnreadFlag,
-  noteWorkspaceRead
+  noteWorkspaceRead,
+  forgetMarkerRaise
 } from './workspace-unread-flag'
-import { forgetMarkerRaise, holdFlagAgain, noteMarkerRaisesOpened } from './workspace-marker-raises'
 import { isWorkspaceFlagSet, onScreenHostId } from './workspace-unread-flag-reads'
 import { paneKeyTabId } from './workspace-live-markers'
 import { workspaceAgentPaneKeys } from './workspace-agent-pane-index'
@@ -54,7 +54,6 @@ export const createWorkspaceAttentionSlice: StateCreator<
   WorkspaceAttentionSlice
 > = (set, get, api) => {
   const markTabUnread = (tabId: string, reason: AgentAttentionUnreadReason): void => {
-    holdFlagAgain(set, tabId)
     const state = get()
     if (state.unreadTerminalTabs[tabId]) {
       return
@@ -70,7 +69,6 @@ export const createWorkspaceAttentionSlice: StateCreator<
     set((s) => ({ unreadTerminalTabs: { ...s.unreadTerminalTabs, [tabId]: reason } }))
   }
   const markCompletionUnread = (paneKey: string, reason: AgentAttentionUnreadReason): void => {
-    holdFlagAgain(set, paneKey)
     set((s) =>
       s.unreadAgentCompletionPanes[paneKey]
         ? s
@@ -189,12 +187,7 @@ export const createWorkspaceAttentionSlice: StateCreator<
           set((s) => ({
             workspaceUnreadRaisedByMarkers: {
               ...s.workspaceUnreadRaisedByMarkers,
-              ...Object.fromEntries(
-                pending.map(({ identity }) => [
-                  identity,
-                  s.workspaceUnreadRaisedByMarkers[identity] ?? 'pending'
-                ])
-              )
+              ...Object.fromEntries(pending.map(({ identity }) => [identity, true]))
             }
           }))
         }
@@ -225,9 +218,6 @@ export const createWorkspaceAttentionSlice: StateCreator<
       }
     },
     workspaceUnreadRaisedByMarkers: {},
-    noteWorkspaceOpenedOnRuntime: (worktreeId, environmentId) =>
-      noteMarkerRaisesOpened(set, get, worktreeId, environmentId),
-    unreadMarkersReadElsewhere: {},
     workspacesMarkedUnreadByUser: {},
     setWorkspaceUnreadByUser: (worktreeId, isUnread, executionHostId) => {
       setWorkspacesMarkedUnreadByUser(

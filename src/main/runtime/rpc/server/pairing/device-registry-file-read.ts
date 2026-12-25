@@ -5,11 +5,10 @@ import {
   hardenExistingSecureFile,
   isUnreadableError
 } from '../../../../../shared/secure-storage/secure-file'
-import { corruptRegistryCopyExists } from './device-registry-corruption'
+import { corruptRegistryCopyExists, isMissingFileError } from './device-registry-corruption'
 import { isPairedRemoteClientDevice, type DeviceEntry } from './device-entry'
 import { normalizeLoadedDeviceRow } from './device-registry-row-validation'
 import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
-import { isFileMissing } from '../../../../../shared/errors/errno-code'
 
 export type DeviceRegistryFileRead = {
   devices: DeviceEntry[]
@@ -45,7 +44,7 @@ export function readDeviceRegistryFile(registryPath: string): DeviceRegistryFile
       corruptFilePending: droppedRows
     }
   } catch (error) {
-    if (isFileMissing(error)) {
+    if (isMissingFileError(error)) {
       return {
         devices: [],
         unreadable: false,

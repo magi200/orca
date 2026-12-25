@@ -1,8 +1,7 @@
 import { createEditorViewState } from './presentation/editor-view-state'
 import type { StateCreator } from 'zustand'
-import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
 import { deferAsyncActions } from '../../lazy-async-slice-actions'
-import { takeLinkOpenOrder } from '@/lib/links/link-open-request'
 import type { EditorSlice } from './types/editor-slice'
 import { createEditorDraftState } from './buffers/editor-draft-state'
 import { createRightSidebarState } from '../right-sidebar/right-sidebar-state'
@@ -54,16 +53,7 @@ export const createEditorSlice: StateCreator<AppState, [], [], EditorSlice> = (s
   ...createEditorCursorLine(set, get),
   ...createGitStatusActions(set, get),
   ...createGitRemoteStatus(set, get),
-  ...createDeferredEditorActions(set, get),
-  ...createGitBranchCompareActions(set, get),
-  ...createFileSearchActions(set, get),
-  ...createEditorRevealFocusState(set, get),
-  ...createHydrateEditorSession(set, get),
-  ...createEditorBufferIdentityActions(set, get)
-})
-
-function createDeferredEditorActions(set: AppStoreSet, get: AppStoreGet) {
-  const deferred = deferAsyncActions(
+  ...deferAsyncActions(
     () => import('./editor-async-actions').then((m) => m.createEditorAsyncActions(set, get)),
     [
       'pushBranch',
@@ -75,10 +65,10 @@ function createDeferredEditorActions(set: AppStoreSet, get: AppStoreGet) {
       'activateMarkdownLink'
     ],
     { activateMarkdownLink: () => undefined }
-  )
-  return {
-    ...deferred,
-    activateMarkdownLink: (rawHref, ctx) =>
-      deferred.activateMarkdownLink(takeLinkOpenOrder(), rawHref, ctx)
-  } satisfies Partial<EditorSlice>
-}
+  ),
+  ...createGitBranchCompareActions(set, get),
+  ...createFileSearchActions(set, get),
+  ...createEditorRevealFocusState(set, get),
+  ...createHydrateEditorSession(set, get),
+  ...createEditorBufferIdentityActions(set, get)
+})

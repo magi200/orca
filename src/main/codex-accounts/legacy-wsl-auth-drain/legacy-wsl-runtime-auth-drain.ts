@@ -144,20 +144,23 @@ export async function drainLegacyWslRuntimeAuth(
   })
   const note = (outcome: LegacyWslAuthDrainOutcome) =>
     noteLegacyWslAuthDrainOutcome(distroKey, outcome)
-  if (inspection.code === MARKER_PRESENT_EXIT) {
+  if (
+    inspection.code === MARKER_PRESENT_EXIT ||
+    inspection.code === LEGACY_HOME_ABSENT_EXIT ||
+    inspection.code === SOURCE_AUTH_ABSENT_EXIT
+  ) {
     note('nothing')
+  }
+  if (inspection.code === MARKER_PRESENT_EXIT) {
     return 'complete'
   }
   if (inspection.code === LEGACY_HOME_ABSENT_EXIT) {
-    // Finalizing can still fail, so the outcome is only known afterwards.
-    const status = options.legacyPanePresent
-      ? 'pending'
-      : await finalizeAbsentLegacyAuth(options.distro, paths)
-    note('nothing')
-    return status
+    if (!options.legacyPanePresent) {
+      return finalizeAbsentLegacyAuth(options.distro, paths)
+    }
+    return 'pending'
   }
   if (inspection.code === SOURCE_AUTH_ABSENT_EXIT) {
-    note('nothing')
     return 'pending'
   }
   if (inspectNeverStarted(inspection)) {

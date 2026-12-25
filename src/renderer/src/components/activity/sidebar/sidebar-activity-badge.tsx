@@ -1,11 +1,6 @@
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  SIDEBAR_ACTIVITY_MARK_CLASS,
-  sidebarActivityMark,
-  type SidebarActivityCounts
-} from './sidebar-activity-mark'
 
-export type { SidebarActivityCounts } from './sidebar-activity-mark'
+export type SidebarActivityCounts = { attention: number; working: number }
 
 /** "Needs You: 3" / "Working: 2"; null when nothing is waiting or working, so the bell stays plain. */
 export function useSidebarActivitySummary(counts: SidebarActivityCounts): string | null {
@@ -19,16 +14,13 @@ export function useSidebarActivitySummary(counts: SidebarActivityCounts): string
   return null
 }
 
-/** The bell's mark; the count lives in the tooltip and in this screen-reader text. */
+/** The bell's dot; the count lives in the tooltip and in this screen-reader text. */
 export function SidebarActivityBadge({
-  summary,
-  counts
+  summary
 }: {
   summary: string | null
-  counts: SidebarActivityCounts
 }): React.JSX.Element | null {
-  const mark = sidebarActivityMark(counts)
-  if (!summary || !mark) {
+  if (!summary) {
     return null
   }
   return (
@@ -36,9 +28,8 @@ export function SidebarActivityBadge({
       <span className="sr-only">{summary}</span>
       <span
         aria-hidden
-        data-activity-mark={mark}
         // Ringed in the header's color so it reads as cut out of the bell.
-        className={`pointer-events-none absolute top-1 right-1 size-1.5 rounded-full ring-2 ring-worktree-sidebar ${SIDEBAR_ACTIVITY_MARK_CLASS[mark]}`}
+        className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-activity-bell-dot ring-2 ring-worktree-sidebar"
       />
     </>
   )

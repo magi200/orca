@@ -4,7 +4,6 @@ import type {
   SetupTrustMismatch
 } from '../../../../shared/worktree/create-types'
 import type { WorkspaceHookOwner } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
-import type { SetupGitBashProbe } from '../../../pty/shell-startup/git-bash'
 import { loadHooksAsync, runHook } from '../../../workspace-hooks/hooks'
 import {
   createSetupRunnerScript,
@@ -49,7 +48,6 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   worktreePath: string
   settings: ReturnType<RuntimeStore['getSettings']>
   runtimeTarget: { wslDistro?: string } | undefined
-  gitBashProbe?: SetupGitBashProbe
   shouldUseSetupRunner: boolean
   warning?: string
   /** Committed host trust (or store to derive it from) used when a caller omits approval hashes. */
@@ -91,8 +89,8 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
   }
   if (lacksApproval) {
     const skipped = isFolderRepo(repo)
-      ? 'orca.yaml setup skipped for this folder workspace because it was not approved; approve it in OrcaVIP or pass --setup run to run it.'
-      : 'orca.yaml setup skipped because it was not approved; approve it in OrcaVIP or pass --setup run to run it.'
+      ? 'orca.yaml setup skipped for this folder workspace because it was not approved; approve it in Orca or pass --setup run to run it.'
+      : 'orca.yaml setup skipped because it was not approved; approve it in Orca or pass --setup run to run it.'
     warning = warning ? `${warning} Also ${skipped}` : skipped
   }
   let defaultTabs: CreateWorktreeResult['defaultTabs']
@@ -123,16 +121,14 @@ export async function prepareRuntimeLocalWorktreeSetup(args: {
           worktreePath,
           hooks.scripts.setup,
           args.runtimeTarget,
-          await resolveSetupRunnerShellAsync(settings, process.platform, {
-            gitBashProbe: args.gitBashProbe
-          }),
+          await resolveSetupRunnerShellAsync(settings),
           yamlHooks?.setupAgentStartupPolicy,
           args.identity
         )
       } catch (error) {
         console.error(`[hooks] Failed to prepare setup runner for ${worktreePath}:`, error)
         if (isFolderRepo(repo)) {
-          const failed = `Setup did not run: OrcaVIP could not write its setup file in ${worktreePath}.`
+          const failed = `Setup did not run: Orca could not write its setup file in ${worktreePath}.`
           warning = warning ? `${warning} Also ${failed}` : failed
         }
       }

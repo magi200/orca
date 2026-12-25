@@ -412,14 +412,14 @@ async function startMetro(worktree) {
       }
 
       if (
-        (line.includes('packager-status:running') ||
-          line.includes('Metro waiting') ||
-          line.includes('Logs for your project will appear below')) &&
-        url &&
-        !resolved
+        line.includes('packager-status:running') ||
+        line.includes('Metro waiting') ||
+        line.includes('Logs for your project will appear below')
       ) {
-        resolved = true
-        resolve(metroResult())
+        if (url && !resolved) {
+          resolved = true
+          resolve(metroResult())
+        }
       }
     })
 

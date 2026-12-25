@@ -1,13 +1,7 @@
 import { useMemo } from 'react'
 import { getRelativePathInsideRoot } from '@/lib/path'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
-import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
-import {
-  EXECUTION_HOST_LABEL_FIELDS,
-  selectWorktreeHostDisplayLabel
-} from '@/runtime/hosts/display/execution-host-display-label'
-import { useShallow } from '@/store/shallow'
-import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
+import { useAppStore } from '@/store'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { HtmlDocPreview } from './HtmlDocPreview'
 import type { BrowserChromeShortcutScope } from '../describe-page/browser-page-types'
@@ -26,14 +20,10 @@ export function WorkspaceDocPagePane({
   const docLocation = page.docLocation ?? null
   const worktreeId = docLocation?.worktreeId ?? page.worktreeId
   const filePath = docLocation?.filePath ?? ''
+  const worktreeRoot = useAppStore((store) => store.getKnownWorktreeById(worktreeId)?.path ?? null)
   // Resolve current ownership; persisted pages may predate pairing or SSH reconnects.
-  const { worktreeRoot, runtimeEnvironmentId, hostLabel } = useAppStoreFields(
-    [...workspaceOwnerKeys, ...EXECUTION_HOST_LABEL_FIELDS, 'floatingWorkspacePath'],
-    useShallow((store) => ({
-      worktreeRoot: findKnownWorktreeById(store, worktreeId)?.path ?? null,
-      runtimeEnvironmentId: runtimeEnvironmentIdOrLocalUnlessTwin(store, worktreeId),
-      hostLabel: selectWorktreeHostDisplayLabel(store, worktreeId)
-    }))
+  const runtimeEnvironmentId = useAppStore((store) =>
+    runtimeEnvironmentIdOrLocalUnlessTwin(store, worktreeId)
   )
   const relativePath = useMemo(
     () => getRelativePathInsideRoot(filePath, worktreeRoot) ?? filePath,
@@ -66,8 +56,6 @@ export function WorkspaceDocPagePane({
         filePath={filePath}
         relativePath={relativePath}
         worktreeId={worktreeId}
-        worktreeRoot={worktreeRoot}
-        hostLabel={hostLabel}
         runtimeEnvironmentId={runtimeEnvironmentId}
         convertedFrom={page.convertedFrom ?? null}
         convertedTo={page.convertedTo ?? null}

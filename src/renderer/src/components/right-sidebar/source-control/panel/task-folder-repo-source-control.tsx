@@ -38,7 +38,7 @@ import {
 } from '@/lib/source-control/review/review-owner'
 import { Button } from '@/components/ui/button'
 import { attachedWorktreeOwnerKey } from '../../folder-workspaces/folder-workspace-attached-worktrees'
-import { selectRightSidebarPanelsShown } from '@/store/slices/right-sidebar/right-sidebar-visibility'
+import { selectRightSidebarPanelsShown } from '../../visibility/right-sidebar-visibility'
 import { useWorktreeGitStatusObservation } from '../sync/use-worktree-git-status-observation'
 import { SourceControlScopeProvider, type SourceControlScope } from './worktree-scope'
 
@@ -350,7 +350,7 @@ function TaskFolderCompanion({
       <span>
         {t(
           'sourceControl.multiRepo.repoNotLoaded',
-          'This repository’s checkout isn’t loaded in OrcaVIP yet.'
+          'This repository’s checkout isn’t loaded in Orca yet.'
         )}
       </span>
       {canRegister ? (

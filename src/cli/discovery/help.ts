@@ -10,7 +10,10 @@ import { unknownCommandData } from './command-suggestion'
 import { formatCommandScopedFlagHelp } from './command-scoped-flag-help'
 import { BROWSER_GROUP_HELP_TEXT } from './browser-group-help-text'
 import { FLAG_HELP_TEXT } from './flag-help-text'
-import { formatRootHelp } from './root-help'
+import { ROOT_HELP_TEXT_PRIMARY } from './root-help-text-primary'
+import { ROOT_HELP_TEXT_SECONDARY } from './root-help-text-secondary'
+
+const ROOT_HELP_TEXT = [ROOT_HELP_TEXT_PRIMARY, ROOT_HELP_TEXT_SECONDARY].join('\n')
 
 export function printHelp(specs: CommandSpec[], commandPath: string[] = []): void {
   console.log(formatHelp(specs, commandPath))
@@ -29,10 +32,10 @@ function formatHelp(specs: CommandSpec[], commandPath: string[]): string {
   if (commandPath.length > 0) {
     const { nextSteps } = unknownCommandData(specs, commandPath)
     const recovery = nextSteps.map((step) => `Next step: ${withInvokedCliCommand(step)}`).join('\n')
-    return `Unknown command: ${commandPath.join(' ')}${recovery ? `\n${recovery}` : ''}\n\n${withInvokedCliCommand(formatRootHelp(specs))}`
+    return `Unknown command: ${commandPath.join(' ')}${recovery ? `\n${recovery}` : ''}\n\n${withInvokedCliCommand(ROOT_HELP_TEXT)}`
   }
 
-  return withInvokedCliCommand(formatRootHelp(specs))
+  return withInvokedCliCommand(ROOT_HELP_TEXT)
 }
 
 export function formatCommandHelp(spec: CommandSpec): string {
@@ -158,7 +161,7 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
     return '--terminal-state <state> Terminal accounting filter: active, reclaimable, retained, release_pending, release_unknown, or released'
   }
   if (command.startsWith('orchestration ') && flag === 'full') {
-    return '--full                 Print the full record OrcaVIP returned instead of the concise view'
+    return '--full                 Print the full record Orca returned instead of the concise view'
   }
   if (command.startsWith('orchestration ') && flag === 'from') {
     return '--from <handle>        Caller handle (optional; defaults to the current chat session or ORCA_TERMINAL_HANDLE)'

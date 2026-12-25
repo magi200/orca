@@ -66,7 +66,7 @@ export function readCodexSessionAccountUsage(
       return runCodexProviderAppServer(
         record,
         invocation,
-        { timeoutMs: COLD_USAGE_TIMEOUT_MS, signal, passive: true },
+        { timeoutMs: COLD_USAGE_TIMEOUT_MS, signal },
         (rpc) => readUsage(rpc.request)
       )
     })

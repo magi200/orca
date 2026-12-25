@@ -14,7 +14,7 @@ import { createBotMemoryRecord } from './bot-memory-record'
 import { createBotTurnContext } from './bot-turn-context'
 import type { BotChatJournal } from './bot-turn-rows'
 
-export const FOLDER = '/home/me/.orcavip/bots/scout'
+export const FOLDER = '/home/me/.orca/bots/scout'
 export const MEMORY = join(FOLDER, 'MEMORY.md')
 export const SOUL = join(FOLDER, 'SOUL.md')
 

@@ -18,7 +18,6 @@ import {
   installWorkerSendLedger,
   signalHostedUtilityWorkerLoaded
 } from '../../worker-threads/worker-send-ledger'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 installWorkerSendLedger('orca-claude-rewind-transcript')
 
@@ -133,7 +132,7 @@ signalHostedUtilityWorkerLoaded()
   (result) => parentPort?.postMessage({ result }),
   (error) =>
     parentPort?.postMessage({
-      error: errorMessage(error),
+      error: error instanceof Error ? error.message : String(error),
       copyError: error instanceof AgentConversationCopyError
     })
 )

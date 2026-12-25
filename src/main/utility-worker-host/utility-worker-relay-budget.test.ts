@@ -434,7 +434,7 @@ describe('UtilityWorkerHost batched acks', () => {
 
   it('preserves Map and Set across chunked json-message replies from the Bun AOT utility host', async () => {
     const host = new UtilityWorkerHost(
-      'OrcaVIP Journal Host',
+      'Orca Journal Host',
       () => '/tmp/utility-worker-host-entry.js',
       () => {
         throw new Error('should not fall back in-process')

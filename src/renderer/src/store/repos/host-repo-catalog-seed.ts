@@ -1,7 +1,8 @@
 // Stopped WSL hosts still list their projects after a restart: seed rows from the desktop's saved answer.
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { StateCreator } from 'zustand'
+import type { AppState } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { HostRepoCatalogSeed } from '../../../../shared/execution-host/host-repo-catalog-snapshot'
+import type { HostRepoCatalogSnapshot } from '../../../../shared/execution-host/host-repo-catalog-snapshot'
 import { applyManualRepoOrder } from '../../../../shared/repository/manual-repo-order'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getRepoRowIdentity } from './repo-host-identity'
@@ -16,7 +17,7 @@ import {
 /** Adds saved rows the store lacks; the host's next live list replaces them like any other row. */
 export function withHostCatalogSnapshotRepos(
   repos: readonly Repo[],
-  snapshots: Readonly<Record<string, HostRepoCatalogSeed>>,
+  snapshots: Readonly<Record<string, HostRepoCatalogSnapshot>>,
   removedEnvironmentIds: ReadonlySet<string>,
   hasLiveList: (hostId: string) => boolean = () => false
 ): readonly Repo[] {
@@ -43,14 +44,14 @@ export function withHostCatalogSnapshotRepos(
 
 /** Run before any live host catalog request, so that answer can drop a project deleted on the host. */
 export async function seedReposFromHostCatalogSnapshots(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Promise<void> {
   const list = window.api?.repos?.listHostCatalogSnapshots
   if (typeof list !== 'function') {
     return
   }
-  let snapshots: Record<string, HostRepoCatalogSeed>
+  let snapshots: Record<string, HostRepoCatalogSnapshot>
   try {
     snapshots = await list()
   } catch (error) {

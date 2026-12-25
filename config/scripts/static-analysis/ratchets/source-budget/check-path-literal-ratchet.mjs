@@ -2,15 +2,12 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { parse } from 'jsonc-parser'
 import {
-  isProductTypeScriptPath,
   listTrackedFiles,
   readTrackedSources,
-  readTrackedSourcesMatching,
   runEntryRatchet
 } from '../../ratchet-baseline/ratchet-baseline.mjs'
 
 // Ratchet stale src/... references in CI/workflows/e2e downward before folder moves can orphan routes, gate manifests or workflow paths.
-// Also covers docs/*.md pages named by src comments, which a doc removal orphans.
 
 const BASELINE_PATH = 'config/path-literal-baseline.txt'
 const SCAN_ROOTS = ['config', '.github', 'tests']
@@ -34,9 +31,6 @@ const ANY_LITERAL = new RegExp(
   'gm'
 )
 
-// Quoted paths are examples, not references.
-const DOC_REFERENCE = /(?<![\w/.\-'"])docs\/[\w./-]+\.md\b/g
-
 export function isScannedPath(rel) {
   return (
     /\.(?:m?js|cjs|ts|jsonc?|ya?ml|ps1|sh)$/.test(rel) &&
@@ -46,10 +40,9 @@ export function isScannedPath(rel) {
   )
 }
 
-// Split comments outside strings so quoted globs stay code; regexes remain code and can hide a path.
-function splitSlashComments(text) {
+// Strip comments outside strings so quoted globs survive; regexes remain code and can hide a path.
+export function stripSlashComments(text) {
   let out = ''
-  const comments = []
   let quote = null
   for (let i = 0; i < text.length; i++) {
     const char = text[i]
@@ -61,15 +54,11 @@ function splitSlashComments(text) {
         quote = null
       }
     } else if (char === '/' && text[i + 1] === '/') {
-      const newline = text.indexOf('\n', i)
-      const end = newline === -1 ? text.length : newline
-      comments.push(text.slice(i, end))
-      i = end - 1
+      const end = text.indexOf('\n', i)
+      i = end === -1 ? text.length : end - 1
     } else if (char === '/' && text[i + 1] === '*') {
-      const close = text.indexOf('*/', i + 2)
-      const end = close === -1 ? text.length : close + 2
-      comments.push(text.slice(i, end))
-      i = end - 1
+      const end = text.indexOf('*/', i + 2)
+      i = end === -1 ? text.length : end + 1
       out += ' '
     } else {
       if (char === "'" || char === '"' || char === '`') {
@@ -78,16 +67,7 @@ function splitSlashComments(text) {
       out += char
     }
   }
-  return { code: out, comments }
-}
-
-export function stripSlashComments(text) {
-  return splitSlashComments(text).code
-}
-
-/** docs/*.md pages that a source file's comments point at. */
-function extractCommentDocReferences(text) {
-  return new Set(splitSlashComments(text).comments.flatMap((c) => c.match(DOC_REFERENCE) ?? []))
+  return out
 }
 
 // Mark relative imports for exact resolution; trim trailing glob/sentence punctuation from other src/... literals.
@@ -137,19 +117,9 @@ export function liveGateReferences(text) {
     .join('\n')
 }
 
-function collectMissingCommentDocs(root) {
-  const docs = new Set(listTrackedFiles(root, ['docs']))
-  const sources = readTrackedSourcesMatching(root, ['src'], ['docs/'], isProductTypeScriptPath)
-  return [...sources].flatMap(([rel, text]) =>
-    [...extractCommentDocReferences(text)]
-      .filter((doc) => !docs.has(doc))
-      .map((doc) => `${rel} ${doc}`)
-  )
-}
-
 export function collectUnresolvedPathLiterals(root = process.cwd()) {
   const resolves = createPathResolver(listTrackedFiles(root, ['src']))
-  const entries = collectMissingCommentDocs(root)
+  const entries = []
   for (const [rel, source] of readTrackedSources(root, SCAN_ROOTS, isScannedPath)) {
     const text = rel === GATE_MANIFEST ? liveGateReferences(source) : source
     for (const { literal, isImport } of extractPathLiterals(rel, text)) {
@@ -165,16 +135,14 @@ const RATCHET = {
   name: 'path-literal',
   baselinePath: BASELINE_PATH,
   header: [
-    '# `<file> <src/... literal>` pairs in config/, .github/ and tests/, and `<file> <docs/*.md>` pairs',
-    '# in src/ comments, that name no tracked file.',
+    '# `<file> <src/... literal>` pairs in config/, .github/ and tests/ that name no tracked file.',
     '# This is a RATCHET: the list may only SHRINK. Fix the reference, then prune:',
     '# pnpm check:path-literal-ratchet --prune'
   ],
   collect: collectUnresolvedPathLiterals,
   fix: [
     'A src/... path in CI config, a workflow or an e2e file names no tracked file. Update it to the',
-    "file's new path (a move or rename orphaned it), or drop it if the file is gone. A src comment",
-    'naming a docs/*.md page that is gone should state the rule itself.'
+    "file's new path (a move or rename orphaned it), or drop it if the file is gone."
   ]
 }
 

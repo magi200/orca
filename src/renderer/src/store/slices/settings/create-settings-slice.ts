@@ -6,7 +6,7 @@ import {
 } from '../ui/app-rail-preview-preferences'
 import { normalizeNativeChatAppearanceSettings } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { StateCreator } from 'zustand'
-import type { AppState, AppStoreSet } from '../../types'
+import type { AppState } from '../../types'
 import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-status-subscriptions'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { toast } from 'sonner'
@@ -146,7 +146,7 @@ function normalizeSettingsUpdates(
 }
 
 async function persistSettingsUpdates(
-  set: AppStoreSet,
+  set: ownerHydration.SettingsStateSetter,
   updates: Partial<GlobalSettings>,
   get: () => AppState,
   shouldPublish: () => boolean,

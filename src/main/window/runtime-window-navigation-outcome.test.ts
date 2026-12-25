@@ -28,7 +28,6 @@ const openWindows: EventEmitter[] = []
 function navigationRuntime(): OrcaRuntimeService {
   const runtime = new OrcaRuntimeService(
     partialRuntimeStore({
-      getProjects: () => [],
       getRepos: () => [REPO],
       getRepo: (id) => (id === REPO.id ? REPO : undefined)
     })

@@ -4,10 +4,10 @@ import { TerminalOscCwdTitleScanner } from '../../../daemon/emulation/terminal-o
 
 class CwdProbeRuntime extends OrcaRuntimeService {
   trackedCwd(ptyId: string): string | undefined {
-    return this.terminalCwds.cwdOf(ptyId)
+    return this.terminalCwdByPtyId.get(ptyId)
   }
   osc7ScanTail(ptyId: string): string | undefined {
-    return this.terminalCwds['scanTails'].get(ptyId)
+    return this.osc7ScanTailByPtyId.get(ptyId)
   }
 }
 

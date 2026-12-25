@@ -37,7 +37,7 @@ describe.each([true, false])('the old shared folder, nested: %s', (nestWorkspace
       knownOrcaLayouts: buildKnownOrcaWorkspaceLayouts(settings, repo)
     })
 
-  it("keeps this app's workspaces and leaves official OrcaVIP's alone", () => {
+  it("keeps this app's workspaces and leaves official Orca's alone", () => {
     expect(ownership(own)).toBe('orca-managed')
     expect(ownership(seen)).toBe('external')
     expect(ownership()).toBe('external')
@@ -54,7 +54,7 @@ it.each([
   path,
   `${getOfficialOrcaWorkspaceDir('C:\\Users\\me')}\\app\\feature`,
   `//wsl.localhost/Ubuntu${path}`
-])('gives %s to official OrcaVIP unless this app has it on record', (place) => {
+])('gives %s to official Orca unless this app has it on record', (place) => {
   expect(belongsToOfficialOrca(place, undefined)).toBe(true)
   expect(belongsToOfficialOrca(place, seen)).toBe(true)
   expect(belongsToOfficialOrca(place, own)).toBe(false)

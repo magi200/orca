@@ -78,20 +78,13 @@ export function parseRendererRequest(value: unknown): RendererRequest | null {
   }
   if (type === 'mountPage') {
     const rawRevision = own(value, 'metadataRevision')
-    const restoresHistory = own(value, 'restoresHistory')
-    if (
-      (rawRevision !== undefined && !isNonNegativeInt(rawRevision)) ||
-      (restoresHistory !== undefined && typeof restoresHistory !== 'boolean')
-    ) {
+    if (rawRevision === undefined) {
+      return { type, requestId, page }
+    }
+    if (!isNonNegativeInt(rawRevision)) {
       return null
     }
-    return {
-      type,
-      requestId,
-      page,
-      ...(rawRevision === undefined ? {} : { metadataRevision: rawRevision }),
-      ...(restoresHistory === undefined ? {} : { restoresHistory })
-    }
+    return { type, requestId, page, metadataRevision: rawRevision }
   }
   if (type === 'retirePage') {
     return { type, requestId, page }

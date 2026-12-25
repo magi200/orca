@@ -1,4 +1,3 @@
-import { useAppStore } from '@/store/index'
 import {
   NOT_REOPENED,
   reopenPaneAfterMissingReattach
@@ -16,10 +15,8 @@ import { holdForStoppedWslDistro, wslRestoreStartArgs } from '../spawn/wsl-distr
 import { parseWslDistroHold } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import { NEWER_DAEMON_HOLD_ERROR } from '../../../../../../shared/terminal/daemon/newer-daemon-hold'
 import { PANE_NOT_LIVE_ERROR } from '../../../../../../shared/terminal/pty/lifecycle/pane-attach-only-view'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { holdInPlaceResumeUntilSettled } from '../startup/in-place-resume-hold'
 import { mainStartsPane, startMainPaneOnFirstView } from '../spawn/main-starts-pane'
-import { showPaneTerminalEnded } from '../spawn/main-pane-start-wait'
 import { attachResumeCheck } from '../spawn/main-pane-resume-banner'
 import {
   buildDeferredReattachConnectFields,
@@ -34,16 +31,8 @@ import {
 const PANE_OWNER_UNVERIFIED_ERROR = 'terminal_pane_owner_unverified'
 const PANE_OWNER_CHANGED_ERROR = 'terminal_pane_owner_changed'
 
-/**
- * `afterMainStart` attaches to the terminal main just started for the pane.
- * `startIfGone` marks that start as only presumed, so a missing terminal still asks main for one.
- */
-type ReattachOptions = {
-  afterMainStart?: true
-  startIfGone?: true
-  userAct?: true
-  wslUserAct?: true
-}
+/** Layout-owner build: `afterMainStart` attaches to the terminal main just started for the pane. */
+type ReattachOptions = { afterMainStart?: true; userAct?: true; wslUserAct?: true }
 
 export function startDeferredSessionReattach(
   session: ConnectPanePtySession,
@@ -53,7 +42,7 @@ export function startDeferredSessionReattach(
   void prepareDeferredSessionReattach(session, deferredReattachSessionId, options).catch(
     (error: unknown) => {
       if (!session.disposed) {
-        session.reportError(errorMessage(error))
+        session.reportError(error instanceof Error ? error.message : String(error))
       }
     }
   )
@@ -240,18 +229,6 @@ function connectDeferredSessionReattach(
           startMainPaneOnFirstView(session, () => void startFreshInstead())
           return NOT_REOPENED
         }
-        if (options.startIfGone) {
-          session.mainStartAttach = null
-        } else if (options.afterMainStart) {
-          // Main started this terminal and it already ended; an exited status draws its own overlay.
-          if (
-            useAppStore.getState().terminalPaneStartsByPaneKey[session.cacheKey]?.status !==
-            'exited'
-          ) {
-            showPaneTerminalEnded(session)
-          }
-          return NOT_REOPENED
-        }
         // Why the binding stays: main's start reuses its id, which carries the terminal's history.
         return startFreshInstead()
       }
@@ -283,7 +260,7 @@ function connectDeferredSessionReattach(
     })
     .catch(async (err): Promise<HeldPaneReopenOutcome> => {
       await abandonPendingSerializer()
-      const message = errorMessage(err)
+      const message = err instanceof Error ? err.message : String(err)
       if (!isCurrentReattach()) {
         return NOT_REOPENED
       }

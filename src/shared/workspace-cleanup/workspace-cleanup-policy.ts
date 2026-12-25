@@ -1,5 +1,3 @@
-import { isPlainRecord } from '../validation/plain-record'
-
 export const WORKSPACE_CLEANUP_POLICY_MIN_DAYS = 1
 export const WORKSPACE_CLEANUP_POLICY_MAX_DAYS = 3650
 
@@ -50,7 +48,7 @@ export type WorkspaceCleanupRepoOverride = {
 export type ResolvedWorkspaceCleanupPolicy = {
   source: 'global' | 'project-off' | 'project-custom'
   rules: WorkspaceCleanupRules
-  /** False while OrcaVIP cannot archive a workspace; the runner must skip an inactive rule set to archive. */
+  /** False while Orca cannot archive a workspace; the runner must skip an inactive rule set to archive. */
   inactiveActionSupported: boolean
 }
 
@@ -94,9 +92,13 @@ export function getDefaultWorkspaceCleanupRules(): WorkspaceCleanupRules {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 function readRule(value: unknown, key: keyof WorkspaceCleanupRules): Record<string, unknown> {
-  const rule = isPlainRecord(value) ? value[key] : undefined
-  return isPlainRecord(rule) ? rule : {}
+  const rule = isRecord(value) ? value[key] : undefined
+  return isRecord(rule) ? rule : {}
 }
 
 function normalizeEnabled(value: unknown, fallback: boolean): boolean {
@@ -128,7 +130,7 @@ const WORKSPACE_CLEANUP_POLICY_KEYS = new Set([
 ])
 
 const hasExactKeys = (v: unknown, allowed: readonly string[]): v is Record<string, unknown> => {
-  if (!isPlainRecord(v)) {
+  if (!isRecord(v)) {
     return false
   }
   const keys = Object.keys(v)
@@ -173,11 +175,8 @@ export function serializeWorkspaceCleanupRulesForHost(
 export function readHostWorkspaceCleanupRules(
   settings: { workspaceCleanupPolicy?: unknown } | null | undefined
 ): HostWorkspaceCleanupRulesRead {
-  const raw = isPlainRecord(settings) ? settings.workspaceCleanupPolicy : undefined
-  if (
-    !isPlainRecord(raw) ||
-    !Object.keys(raw).every((key) => WORKSPACE_CLEANUP_POLICY_KEYS.has(key))
-  ) {
+  const raw = isRecord(settings) ? settings.workspaceCleanupPolicy : undefined
+  if (!isRecord(raw) || !Object.keys(raw).every((key) => WORKSPACE_CLEANUP_POLICY_KEYS.has(key))) {
     return { supported: false }
   }
   const bot = Object.hasOwn(raw, 'botWorkspaces') ? raw.botWorkspaces : undefined
@@ -215,7 +214,7 @@ export function normalizeWorkspaceCleanupRules(value: unknown): WorkspaceCleanup
   const inactive = readRule(value, 'inactive')
   const automationRuns = readRule(value, 'automationRuns')
   const orchestrationWorkers = readRule(value, 'orchestrationWorkers')
-  const keepWhen = isPlainRecord(value) ? value.keepWhen : undefined
+  const keepWhen = isRecord(value) ? value.keepWhen : undefined
   return {
     botWorkspaces: {
       enabled: normalizeEnabled(botWorkspaces.enabled, defaults.botWorkspaces.enabled)
@@ -254,7 +253,7 @@ export function mergeWorkspaceCleanupRulesInput(
   const normalized = normalizeWorkspaceCleanupRules(incoming)
   if (
     existing !== undefined &&
-    isPlainRecord(incoming) &&
+    isRecord(incoming) &&
     (!Object.hasOwn(incoming, 'botWorkspaces') || incoming.botWorkspaces === undefined)
   ) {
     return { ...normalized, botWorkspaces: { enabled: existing.botWorkspaces.enabled } }
@@ -267,7 +266,7 @@ export function normalizeRepoWorkspaceCleanupPolicy(
   existing?: RepoWorkspaceCleanupPolicy,
   globalRules?: WorkspaceCleanupRules
 ): RepoWorkspaceCleanupPolicy | undefined {
-  if (!isPlainRecord(value)) {
+  if (!isRecord(value)) {
     return undefined
   }
   if (value.mode === 'off') {

@@ -103,7 +103,7 @@ export function ProjectSecretConnectorsSection({
   const sectionTitle = t('settings.project.connectors.providersTitle', 'Secret providers')
   const sectionDescription = t(
     'settings.project.connectors.providersDesc',
-    'Fetch secrets from a manager instead of saving values in OrcaVIP.'
+    'Fetch secrets from a manager instead of saving values in Orca.'
   )
   const awsRoleName = extractAwsRoleName(aws?.roleArn)
 
@@ -113,14 +113,14 @@ export function ProjectSecretConnectorsSection({
       description={sectionDescription}
       keywords={searchKeywords(
         [
-          [
-            'settings.project.search.connector',
-            'connector',
-            { aliases: ['oidc', 'aws', '1password', 'iam'] }
-          ],
-          ['auto.components.settings.accounts.search.9f70aa706c', 'provider'],
-          ['settings.project.search.secretsManager', 'secrets manager'],
-          ['settings.browser.passwords.searchKeywords.vault', 'vault']
+          {
+            key: 'settings.project.search.connector',
+            fallback: 'connector',
+            aliases: ['oidc', 'aws', '1password', 'iam']
+          },
+          { key: 'auto.components.settings.accounts.search.9f70aa706c', fallback: 'provider' },
+          { key: 'settings.project.search.secretsManager', fallback: 'secrets manager' },
+          { key: 'settings.browser.passwords.searchKeywords.vault', fallback: 'vault' }
         ],
         t
       )}

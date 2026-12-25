@@ -1,6 +1,5 @@
 import type { Repo } from '../repository/repo-types'
 import { DEFAULT_REPO_BADGE_COLOR } from '../repository/appearance/repo-badge-color'
-import { isPlainRecord } from '../validation/plain-record'
 
 /** The fields a sidebar project row needs; the host stamp is re-applied on read. */
 export type HostRepoCatalogSnapshotRepo = Pick<
@@ -27,12 +26,13 @@ export type HostRepoCatalogSnapshot = {
   folderWorkspacesAnswered?: HostCatalogAnswerStamp
 }
 
-/** What a window seeds a stopped host's rows from. */
-export type HostRepoCatalogSeed = Pick<HostRepoCatalogSnapshot, 'repos'>
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function snapshotRepo(value: unknown): HostRepoCatalogSnapshotRepo | null {
   if (
-    !isPlainRecord(value) ||
+    !isRecord(value) ||
     typeof value.id !== 'string' ||
     !value.id ||
     typeof value.path !== 'string' ||
@@ -53,8 +53,10 @@ function snapshotRepo(value: unknown): HostRepoCatalogSnapshotRepo | null {
 }
 
 /** Null when the payload is not a whole catalog: a partial answer must not erase cached projects. */
-export function hostRepoCatalogSnapshotFromRepoList(result: unknown): HostRepoCatalogSeed | null {
-  if (!isPlainRecord(result) || !Array.isArray(result.repos)) {
+export function hostRepoCatalogSnapshotFromRepoList(
+  result: unknown
+): HostRepoCatalogSnapshot | null {
+  if (!isRecord(result) || !Array.isArray(result.repos)) {
     return null
   }
   const repos: HostRepoCatalogSnapshotRepo[] = []
@@ -71,11 +73,11 @@ export function hostRepoCatalogSnapshotFromRepoList(result: unknown): HostRepoCa
 export function hostFolderWorkspacesFromList(
   result: unknown
 ): HostFolderWorkspaceCatalogSnapshotEntry[] | null {
-  if (!isPlainRecord(result) || !Array.isArray(result.folderWorkspaces)) {
+  if (!isRecord(result) || !Array.isArray(result.folderWorkspaces)) {
     return null
   }
   return result.folderWorkspaces.flatMap((entry) =>
-    isPlainRecord(entry) &&
+    isRecord(entry) &&
     typeof entry.id === 'string' &&
     entry.id &&
     typeof entry.folderPath === 'string'
@@ -91,7 +93,7 @@ export function hostFolderWorkspacesFromList(
 }
 
 function answerStamp(value: unknown): HostCatalogAnswerStamp | undefined {
-  return isPlainRecord(value) &&
+  return isRecord(value) &&
     typeof value.runtimeId === 'string' &&
     (typeof value.distroId === 'string' || value.distroId === null) &&
     typeof value.at === 'string'
@@ -102,7 +104,7 @@ function answerStamp(value: unknown): HostCatalogAnswerStamp | undefined {
 /** A saved snapshot re-validated, its folder workspaces included. */
 export function savedHostRepoCatalogSnapshot(value: unknown): HostRepoCatalogSnapshot | null {
   const snapshot = hostRepoCatalogSnapshotFromRepoList(value)
-  if (!snapshot || !isPlainRecord(value)) {
+  if (!snapshot || !isRecord(value)) {
     return snapshot
   }
   const reposAnswered = answerStamp(value.reposAnswered)

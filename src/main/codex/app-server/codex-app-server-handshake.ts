@@ -8,7 +8,7 @@ export async function initializeCodexAppServerConnection(
   const result = await connection.request(
     'initialize',
     {
-      clientInfo: { name: 'orca_desktop', title: 'OrcaVIP', version: '0.0.0' },
+      clientInfo: { name: 'orca_desktop', title: 'Orca', version: '0.0.0' },
       capabilities: {
         experimentalApi: true,
         requestAttestation: false,
@@ -21,17 +21,4 @@ export async function initializeCodexAppServerConnection(
   )
   connection.notify('initialized')
   return result
-}
-
-/** Fires `onInitialized` on `initialized`; returns true when a kept server skips re-sending it. */
-export function observeCodexInitialized(
-  method: string,
-  keptInitialize: unknown,
-  onInitialized?: () => void
-): boolean {
-  if (method !== 'initialized') {
-    return false
-  }
-  onInitialized?.()
-  return keptInitialize !== null
 }

@@ -7,7 +7,6 @@ import {
 } from '../../../shared/git/metadata/git-metadata-path'
 import { parseGitdirMarkerPayload } from '../../../shared/git/metadata/gitdir-marker-payload'
 import type { GitRuntimeOptions } from '../command-runner/git-runtime-options'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 
 const RELOCATING_GIT_ENV_KEYS = [
   'GIT_DIR',
@@ -23,6 +22,12 @@ const RELOCATING_GIT_ENV_KEYS = [
 /** True when Git repository-relocating environment overrides are active. */
 export function hasRelocatingGitEnv(env: NodeJS.ProcessEnv = process.env): boolean {
   return RELOCATING_GIT_ENV_KEYS.some((key) => Boolean(env[key]))
+}
+
+function isMissingEntryError(error: unknown): boolean {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+  return code === 'ENOENT' || code === 'ENOTDIR'
 }
 
 export async function isValidGitDirectory(dirPath: string): Promise<boolean> {
@@ -88,7 +93,7 @@ export async function findEnclosingGitDir(
     try {
       dotGitStat = await stat(dotGitPath)
     } catch (error) {
-      if (!isDefinitiveAbsence(error)) {
+      if (!isMissingEntryError(error)) {
         return null
       }
     }
@@ -137,7 +142,7 @@ export async function resolveGitCommonDir(gitDir: string): Promise<string> {
     const entry = (await readFile(path.join(gitDir, 'commondir'), 'utf-8')).trim()
     return entry ? path.resolve(gitDir, entry) : gitDir
   } catch (error) {
-    if (isDefinitiveAbsence(error)) {
+    if (isMissingEntryError(error)) {
       return gitDir
     }
     throw error

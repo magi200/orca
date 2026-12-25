@@ -128,7 +128,6 @@ export function stageOrchestrationMailboxPointer<TWaiter extends OrchestrationMe
     args.settle(ptyId, flight)
   }
   flight.typedInputRevisionAtWrite = args.deps.readTypedInputRevision?.(ptyId)
-  args.deps.noteTypedNotice?.(ptyId, pointer)
   try {
     const writeResult = args.deps.writePty(ptyId, pointer)
     if (isSettledWrite(writeResult)) {
@@ -175,7 +174,6 @@ function finishPointerWriteAndStageEnter<TWaiter extends OrchestrationMessageWai
           isLeafPtyProvenAbsent: args.deps.isLeafPtyProvenAbsent,
           isPtyAwaitingUserInput: args.deps.isPtyAwaitingUserInput,
           preparePtyScreenBeforeEnter: args.deps.preparePtyScreenBeforeEnter,
-          confirmForegroundBeforeEnter: args.deps.confirmForegroundBeforeEnter,
           isPtyBlockedBeforeEnter: args.deps.isPtyBlockedBeforeEnter,
           canResumeDeferredEnter: args.deps.canResumeDeferredEnter,
           readTypedInputRevision: args.deps.readTypedInputRevision,

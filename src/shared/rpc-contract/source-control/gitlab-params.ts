@@ -4,7 +4,6 @@ import {
   OptionalBoolean,
   OptionalFiniteNumber,
   OptionalString,
-  ClientWriteId,
   requiredString
 } from '../rpc-param-primitives'
 
@@ -76,8 +75,7 @@ export const IssuesList = lazyZodSchema(() =>
 export const CreateIssue = lazyZodSchema(() =>
   RepoSelector.extend({
     title: requiredString('Missing title'),
-    body: z.string(),
-    clientWriteId: ClientWriteId.optional()
+    body: z.string()
   })
 )
 

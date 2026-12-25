@@ -3,7 +3,6 @@ import { parseAppSshPtyId, toAppSshPtyId } from '../../../../shared/remote-runti
 import type { SshPendingPtyKill } from '../../../../shared/remote-runtime/ssh/ssh-pending-pty-kill'
 import type { SshRemotePtyLease } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { LegacyRelayBridgeCloseResult } from '../../../../shared/remote-runtime/relay/legacy-relay-bridge-contract'
-import { errorMessage } from '../../../../shared/errors/error-message'
 import { isStoppingLease, listedAppPtyIds } from './legacy-relay-bridge-leases'
 import { LegacyRelayExitProofs, LegacyRelayRetry } from './legacy-relay-bridge-timers'
 import type { LegacyRelayClient } from './legacy-relay-client'
@@ -217,7 +216,7 @@ export class LegacyRelayPaneStops {
       return true
     } catch (error) {
       // Incarnation refusal proves the id now names another process.
-      if (/incarnation mismatch/i.test(errorMessage(error))) {
+      if (/incarnation mismatch/i.test(error instanceof Error ? error.message : String(error))) {
         this.abandon(ptyId, bridge)
       }
       return false

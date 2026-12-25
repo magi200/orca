@@ -4,7 +4,6 @@ import { RemoteServerUpdaterStatusError } from '../../../../../src/shared/remote
 import type { RpcClientContextValue } from '../../../transport/connection/rpc-client-context-contract'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { parseExecutionHostId } from '../../../../../src/shared/execution-host/execution-host'
-import { errorMessage } from '../../../../../src/shared/errors/error-message'
 import { scopeRpcClientToExecutionHost } from '../../../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import { translate } from '../../../i18n/mobile-i18n'
 import { hostUpdaterFailureText } from './host-orca-update-failure-copy'
@@ -24,7 +23,7 @@ const SAME_TICK_MS = 250
 // A server the computer reaches is updated through the computer's connection, so its key names both.
 const SERVER_KEY_SEPARATOR = '\u0000'
 
-/** The store key for the computer's own OrcaVIP, or for a server the computer reaches. */
+/** The store key for the computer's own Orca, or for a server the computer reaches. */
 export function hostOrcaUpdateKey(hostId: string, server?: RuntimeExecutionHostId): string {
   return server ? `${hostId}${SERVER_KEY_SEPARATOR}${server}` : hostId
 }
@@ -39,7 +38,7 @@ export function hostOrcaUpdateTarget(key: string): {
   return { hostId, server: parsed?.kind === 'runtime' ? parsed.id : null }
 }
 
-/** Whether a key belongs to this paired computer: its own OrcaVIP or one of its servers. */
+/** Whether a key belongs to this paired computer: its own Orca or one of its servers. */
 export function hostOrcaUpdateKeyOwnedBy(key: string, hostId: string): boolean {
   return hostOrcaUpdateTarget(key).hostId === hostId
 }
@@ -104,6 +103,8 @@ export function stageTransport(
     describeError: (error) =>
       error instanceof RemoteServerUpdaterStatusError
         ? hostUpdaterFailureText(error.status, translate)
-        : errorMessage(error)
+        : error instanceof Error
+          ? error.message
+          : String(error)
   }
 }

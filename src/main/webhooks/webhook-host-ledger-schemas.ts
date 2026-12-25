@@ -13,11 +13,6 @@ const Epoch = lazyZodSchema(() => z.number().int().nonnegative())
 const LedgerCallState = lazyZodSchema(() => z.enum(['received', ...WEBHOOK_CALL_STATES]))
 export type LedgerCallState = z.infer<typeof LedgerCallState>
 
-/** How a call can end with no run started for it. */
-export const WebhookCallEnd = lazyZodSchema(() =>
-  z.enum(['refused', 'folded', 'missed', 'unavailable'])
-)
-
 const LedgerCall = lazyZodSchema(() =>
   z.object({
     callId: z.string().regex(WEBHOOK_CALL_ID_PATTERN),
@@ -39,10 +34,6 @@ const LedgerCall = lazyZodSchema(() =>
     state: LedgerCallState,
     runId: z.string().optional(),
     reason: z.string().optional(),
-    /** The delivery that brought it, which names it to the cloud. */
-    deliveryId: z.string().optional(),
-    /** It ended without a run, and the cloud hasn't confirmed it was told. */
-    over: WebhookCallEnd.optional(),
     /** waiting_capacity: when the run caps have room again. */
     retryAt: z.number().optional(),
     updatedAt: z.number()

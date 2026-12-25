@@ -116,14 +116,12 @@ export function useWorkspaceBoardMovedHint(): WorkspaceBoardMovedHint {
       return
     }
     const onStorage = (event: StorageEvent): void => {
-      // A local dismissal may already be fading out: keep that exit (and its label suppression) intact.
-      if (
-        event.key === WORKSPACE_BOARD_MOVED_HINT_STORAGE_KEY &&
-        event.newValue === 'true' &&
-        (phaseRef.current === 'showing' || phaseRef.current === 'idle')
-      ) {
-        phaseRef.current = phaseRef.current === 'showing' ? 'leaving' : 'done'
-        setPhase(phaseRef.current)
+      if (event.key === WORKSPACE_BOARD_MOVED_HINT_STORAGE_KEY && event.newValue === 'true') {
+        // A local dismissal may already be fading out: keep that exit (and its label suppression) intact.
+        if (phaseRef.current === 'showing' || phaseRef.current === 'idle') {
+          phaseRef.current = phaseRef.current === 'showing' ? 'leaving' : 'done'
+          setPhase(phaseRef.current)
+        }
       }
     }
     window.addEventListener('storage', onStorage)

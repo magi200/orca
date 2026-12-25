@@ -16,7 +16,6 @@ import { resolveFishHistoryDir, sweepOrphanedFishHistoryFiles } from './fish-his
 import { hashWorktreeId } from './terminal-history-id'
 import { forEachWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
-import { errorMessage } from '../../../shared/errors/error-message'
 import {
   isSessionFolderOfGoneWorktree,
   createStillGoneCheck,
@@ -220,7 +219,7 @@ async function executeHistoryGc(
 
     console.log(`[pty:history:gc] totalDirs=${totalDirs} orphaned=${orphaned} pruned=${pruned}`)
   } catch (err) {
-    console.warn(`[pty:history:gc] GC failed: ${errorMessage(err)}`)
+    console.warn(`[pty:history:gc] GC failed: ${err instanceof Error ? err.message : String(err)}`)
   }
 }
 
@@ -318,7 +317,7 @@ export function scheduleHistoryGc(getOwners: () => Promise<HistoryGcOwners>): vo
       )
     } catch (err) {
       console.warn(
-        `[pty:history:gc] Failed to enumerate live worktrees for GC: ${errorMessage(err)}`
+        `[pty:history:gc] Failed to enumerate live worktrees for GC: ${err instanceof Error ? err.message : String(err)}`
       )
     } finally {
       historyGcStarting = false

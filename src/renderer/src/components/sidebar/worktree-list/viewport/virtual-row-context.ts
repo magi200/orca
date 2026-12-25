@@ -12,6 +12,7 @@ import type { WorktreeDragSession } from '../drag/use-session'
 import type { useFolderWorkspacePathStatusRows } from '../listing/use-folder-path-statuses'
 import type { usePrimaryActiveWorktreeRow } from '../navigation/use-active-row'
 import type { useWorkspaceStatusRowDrag } from '../drag/use-status-row-drag'
+import type { useWorktreeNativeDrag } from '../drag/use-native-drag'
 import type { WorktreeSidebarHeaderDrag } from '../drag/use-header-drag'
 import type { WorktreeListVirtualizer } from './use-virtualizer'
 import type { VirtualizedWorktreeViewportProps } from './viewport-props'
@@ -41,6 +42,7 @@ type BuildArgs = {
   primaryActive: ReturnType<typeof usePrimaryActiveWorktreeRow>
   reveal: SidebarRevealHighlight
   statusDrag: ReturnType<typeof useWorkspaceStatusRowDrag>
+  nativeDrag: ReturnType<typeof useWorktreeNativeDrag>
   projectHeaderHostContexts: ReadonlyMap<string, ProjectHeaderHostContext>
   headerDrag: WorktreeSidebarHeaderDrag
   getCachedFolderWorkspacePathStatus: ReturnType<typeof useFolderWorkspacePathStatusRows>
@@ -113,6 +115,7 @@ export function buildWorktreeVirtualRowContext(args: BuildArgs): WorktreeVirtual
       groupBy: props.groupBy,
       multipleProjects: props.multipleProjects,
       groupKeyByRowKey: session.groupKeyByRowKey,
+      groupIndexByRowKey: session.groupIndexByRowKey,
       agentSendTargetWorktreeId: props.agentSendTargetWorktreeId,
       worktreeDragState: runtime.worktreeDragState,
       nativeLineageDropTargetIdentity: runtime.nativeLineageDropTargetIdentity,
@@ -129,7 +132,9 @@ export function buildWorktreeVirtualRowContext(args: BuildArgs): WorktreeVirtual
       onContextMenuSelect: props.onContextMenuSelect,
       onImmediateActivate: primaryActive.handleImmediateWorktreeRowActivate,
       onRowClickCapture: args.onRowClickCapture,
-      onRowPointerDown: args.onRowPointerDown
+      onRowPointerDown: args.onRowPointerDown,
+      onCardDragStart: args.nativeDrag.handleWorktreeCardDragStart,
+      onCardDragEnd: runtime.clearWorktreeDrag
     },
     folderWorkspace: {
       getActiveSurfaceVariant: primaryActive.getActiveSurfaceVariant,

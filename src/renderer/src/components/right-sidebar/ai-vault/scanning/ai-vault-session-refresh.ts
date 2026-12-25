@@ -32,7 +32,6 @@ import {
   type AiVaultSession,
   isAiVaultScanCancelledError as isAiVaultScanCancellation
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 // Desktop IPC resolves cancellations; web/runtime RPC rejects, so recognize both.
 
@@ -227,7 +226,7 @@ export function useAiVaultSessionRefresh(
           if (!isAiVaultScanCancellation(err)) {
             setFailure({
               scopeKey: scanKey,
-              cause: errorMessage(err)
+              cause: err instanceof Error ? err.message : String(err)
             })
           }
         }

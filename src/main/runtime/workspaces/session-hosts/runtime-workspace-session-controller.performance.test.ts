@@ -12,7 +12,6 @@ import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/con
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import { RuntimeWorkspaceSessionController } from './runtime-workspace-session-controller'
 
 const SSH_BOX: ExecutionHostId = 'ssh:box'
@@ -53,7 +52,7 @@ function makeSessionWithTab(worktreeId: string, tabId = 'tab-1'): WorkspaceSessi
 }
 
 function createTestRuntimeStore(overrides: Partial<RuntimeStore>): RuntimeStore {
-  return partialRuntimeStore({
+  return {
     getRepos: () => [],
     getRepo: () => undefined,
     addRepo: () => {},
@@ -83,7 +82,7 @@ function createTestRuntimeStore(overrides: Partial<RuntimeStore>): RuntimeStore 
       branchPrefixCustom: ''
     }),
     ...overrides
-  })
+  }
 }
 
 describe('RuntimeWorkspaceSessionController host-id routing', () => {

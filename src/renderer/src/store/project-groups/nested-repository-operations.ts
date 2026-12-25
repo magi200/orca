@@ -1,6 +1,7 @@
 import { initializeNewRootProjectGroupOrder } from './project-group-update-persistence'
+import type { StateCreator } from 'zustand'
 import { toast } from 'sonner'
-import type { AppStoreGet, AppStoreSet } from '../types'
+import type { AppState } from '../types'
 import type {
   NestedRepoScanResult,
   ProjectGroupImportResult
@@ -22,8 +23,8 @@ export function normalizeNestedRepoScanResult(scan: NestedRepoScanResult): Neste
 }
 
 export function createNestedRepositoryActions(
-  set: AppStoreSet,
-  get: AppStoreGet
+  set: Parameters<StateCreator<AppState>>[0],
+  get: Parameters<StateCreator<AppState>>[1]
 ): Pick<RepoSlice, 'scanNestedRepos' | 'cancelNestedRepoScan' | 'importNestedRepos'> {
   return {
     scanNestedRepos: async (path, connectionId, controls) => {

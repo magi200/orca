@@ -17,7 +17,6 @@ import type { NativeChatRestartOffer } from '../../native-chat-recovery/offers/n
 import { useNativeChatRestartRuntimes } from '../../native-chat-recovery/offers/native-chat-restart-runtimes'
 import type { ResumeRun } from '../../native-chat-recovery/runs/native-chat-resume-run'
 import { useLatestSkillUpdateRun } from '../../skills/freshness/skill-update-run-store'
-import { agentCliUpdateOfferedRow } from '../../../../../shared/agent-launch/installation/agent-cli-update-runs'
 import type { AgentCliUpdateGroup } from '../updates/AgentCliUpdateList'
 import {
   attentionHostRevision,
@@ -135,15 +134,7 @@ export function useStatusBarAttention(): StatusBarAttention {
     useShallow((state) => pendingWslRuntimeUpdateHostIds(state, wslHostsAvailable()))
   )
   const skillRun = useLatestSkillUpdateRun()
-  const cliUpdateGroups = useAgentCliUpdateGroups()
-  const cliGroups = useMemo(
-    () =>
-      cliUpdateGroups.map((group) => ({
-        ...group,
-        rows: group.rows.map(agentCliUpdateOfferedRow)
-      })),
-    [cliUpdateGroups]
-  )
+  const cliGroups = useAgentCliUpdateGroups()
 
   const hosts = useMemo(() => {
     const all: AttentionHost[] = []

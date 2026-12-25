@@ -21,6 +21,16 @@ export class BridgeCapExceededError extends Error {
   }
 }
 
+// Definite, not delivery-unknown: it never left the phone, so the page puts its text back.
+export class BridgeChatReplacedError extends Error {
+  readonly code = 'bridge_chat_replaced'
+
+  constructor() {
+    super('this chat is no longer the current one, so nothing was sent')
+    this.name = 'BridgeChatReplacedError'
+  }
+}
+
 // Refuse before sending an unreadable reply so the page receives a named failure.
 export class BridgeReplyUndeliverableError extends Error {
   readonly code: BridgeRefusal
@@ -60,7 +70,7 @@ export const BRIDGE_NATIVE_REFUSAL_CODES = [
   'native_pdf_host_outdated',
   // As native_pdf_host_outdated, for a file being shared.
   'native_file_host_outdated',
-  // The user refused OrcaVIP adding to their photo library; only Settings can undo that.
+  // The user refused Orca adding to their photo library; only Settings can undo that.
   'native_image_permission_denied'
 ] as const
 

@@ -5,7 +5,7 @@ import type { Automation } from '../../../shared/automations/automation-definiti
 import { GOOGLE_TRIGGERS_RUNTIME_CAPABILITY } from '../../../shared/google/google-connect-types'
 import type { RpcContext } from './core'
 
-function readsGoogleRules(context: Pick<RpcContext, 'clientCapabilities'>): boolean {
+export function readsGoogleRules(context: Pick<RpcContext, 'clientCapabilities'>): boolean {
   return (
     context.clientCapabilities === undefined ||
     context.clientCapabilities.includes(GOOGLE_TRIGGERS_RUNTIME_CAPABILITY)

@@ -1,15 +1,15 @@
 import type { WorktreeSlice } from '../worktree-slice-contract'
+import type { WorktreeSliceGet, WorktreeSliceSet } from '../listing/worktree-slice-types'
 import {
   getHostedReviewPushTargetLookup,
   hostedReviewPushTargetLookupsInFlight
 } from './hosted-review-push-target'
 import { runtimeTargetForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
 import { canonicalHostedReviewBranchIdentity } from '../../../../../../shared/worktree/hosted-review/hosted-review-links'
-import type { AppStoreGet, AppStoreSet } from '../../../types'
 
 export function createEnsureHostedReviewPushTarget(
-  _set: AppStoreSet,
-  get: AppStoreGet
+  _set: WorktreeSliceSet,
+  get: WorktreeSliceGet
 ): WorktreeSlice['ensureHostedReviewPushTarget'] {
   return async (worktreeId) => {
     const worktree = get().getKnownWorktreeById(worktreeId)

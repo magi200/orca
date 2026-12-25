@@ -24,7 +24,6 @@ import {
 } from './agent-mcp-config-locations'
 import { agentMcpEntryState, type AgentMcpEntryState } from './agent-mcp-config-switch'
 import { readAgentConfigText } from './agent-config-file-write'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export type AgentMcpConfigSource = AgentMcpConfigLocation & {
   /** The key path of the entry itself in the file. */
@@ -35,7 +34,7 @@ export type AgentMcpConfigSource = AgentMcpConfigLocation & {
 
 export type AgentMcpConfigServer = AgentMcpConfigEntry & { source: AgentMcpConfigSource }
 
-/** A name an agent's file holds, whether or not OrcaVIP can read its entry. */
+/** A name an agent's file holds, whether or not Orca can read its entry. */
 export type AgentMcpConfigName = AgentMcpEntryState & {
   name: string
   scope: AgentMcpConfigLocation['scope']
@@ -43,7 +42,7 @@ export type AgentMcpConfigName = AgentMcpEntryState & {
   projectPath?: string
 }
 
-/** An OrcaVIP-owned bridge entry found in an agent's file, even with user-added flags or tool filters. */
+/** An Orca-owned bridge entry found in an agent's file, even with user-added flags or tool filters. */
 export type AgentMcpBridgeEntry = {
   configName: string
   env?: Record<string, string>
@@ -52,9 +51,12 @@ export type AgentMcpBridgeEntry = {
   restricted: boolean
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
 /** A copy of the object's own keys only, so nothing reads through its prototype. */
 function record(value: unknown): Record<string, unknown> | null {
-  return isPlainRecord(value) ? Object.fromEntries(Object.entries(value)) : null
+  return isRecord(value) ? Object.fromEntries(Object.entries(value)) : null
 }
 
 /** The file's parsed top level, or null when it doesn't parse as its format. */
@@ -86,7 +88,7 @@ export function valueAtKeyPath(root: unknown, path: readonly string[]): unknown 
   let value = root
   // Why no copy per step: Claude's projects map holds one entry per folder it ever opened.
   for (const segment of path) {
-    if (!isPlainRecord(value) || !Object.hasOwn(value, segment)) {
+    if (!isRecord(value) || !Object.hasOwn(value, segment)) {
       return undefined
     }
     value = value[segment]
@@ -94,7 +96,7 @@ export function valueAtKeyPath(root: unknown, path: readonly string[]): unknown 
   return value
 }
 
-/** Every server in one file's text that OrcaVIP can carry; null when the file doesn't parse. */
+/** Every server in one file's text that Orca can carry; null when the file doesn't parse. */
 export function agentMcpConfigServersIn(
   location: AgentMcpConfigLocation,
   text: string,
@@ -146,7 +148,7 @@ async function readLocationText(
 ): Promise<string | null> {
   const recoverHeld = allowHeldRecovery && location.scope === 'user'
   try {
-    // OrcaVIP only publishes writable user configs, never project, managed, or read-only launch probes.
+    // Orca only publishes writable user configs, never project, managed, or read-only launch probes.
     return location.inlineText ?? (await readAgentConfigText(location.path, { recoverHeld }))
   } catch (error) {
     console.warn(`[mcp-servers] Couldn't read ${location.path}:`, error)
@@ -173,8 +175,19 @@ async function readLocation(
   return servers ?? []
 }
 
+/** The servers the agent's own files in `projectPath`'s repo define; its user files go unread. */
+export async function readAgentProjectMcpServers(
+  agent: McpConfigAgent,
+  projectPath: string
+): Promise<AgentMcpConfigServer[]> {
+  const read = await Promise.all(
+    agentMcpProjectConfigLocations(agent, projectPath).map((location) => readLocation(location))
+  )
+  return read.flat()
+}
+
 /**
- * Every server name the agent's own files in `projectPath`'s repo define, whether or not OrcaVIP can
+ * Every server name the agent's own files in `projectPath`'s repo define, whether or not Orca can
  * carry the entry (e.g. `${VAR}` or SSE entries); its user files go unread.
  */
 export async function readAgentProjectMcpServerNames(
@@ -206,7 +219,7 @@ export async function readAgentProjectMcpServerNames(
 
 /**
  * The servers one agent loads from its own config: its user files, and with `projectPath` that
- * repo's files too. OrcaVIP's own bridge entries are left out unless `withOrcaOwned`.
+ * repo's files too. Orca's own bridge entries are left out unless `withOrcaOwned`.
  */
 export async function readAgentMcpServers(
   agent: McpConfigAgent,
@@ -225,9 +238,9 @@ export async function readAgentMcpServers(
 }
 
 /**
- * Every server name one agent's config holds, whether or not OrcaVIP could carry the entry (a name the
- * agent already uses is taken even when its entry has fields OrcaVIP can't read), and the servers it
- * can carry with OrcaVIP's own bridge entries, from one read of each file.
+ * Every server name one agent's config holds, whether or not Orca could carry the entry (a name the
+ * agent already uses is taken even when its entry has fields Orca can't read), and the servers it
+ * can carry with Orca's own bridge entries, from one read of each file.
  */
 export async function readAgentMcpServerNames(
   agent: McpConfigAgent,
@@ -312,7 +325,7 @@ const discoveryKey = (mergeKey: string): string =>
 
 /**
  * "In your agents": every agent's user-level servers (Claude's per-project ones included), one row
- * per name and URL or command. The first agent in OrcaVIP's order names the row's config.
+ * per name and URL or command. The first agent in Orca's order names the row's config.
  */
 export async function discoverAgentMcpServers(
   context: AgentMcpConfigContext,

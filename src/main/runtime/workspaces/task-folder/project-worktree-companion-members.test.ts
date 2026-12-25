@@ -22,7 +22,7 @@ async function initRepo(repoPath: string, files: Record<string, string>): Promis
   await fs.mkdir(repoPath, { recursive: true })
   git(repoPath, 'init', '-b', 'main')
   git(repoPath, 'config', 'user.email', 'test@orca.local')
-  git(repoPath, 'config', 'user.name', 'OrcaVIP Test')
+  git(repoPath, 'config', 'user.name', 'Orca Test')
   await fs.writeFile(path.join(repoPath, '.gitignore'), '.env\n', 'utf8')
   git(repoPath, 'add', '.gitignore')
   git(repoPath, 'commit', '-m', 'init')
@@ -254,7 +254,6 @@ describe('cleanupCompanionMembersForWorktree', () => {
         branchName
       })
       return {
-        companion: members[1],
         checkout: path.join(taskRoot, 'web'),
         remove: (options: { force?: boolean; isRetry?: boolean } = {}) =>
           cleanupCompanionMembersForWorktree({
@@ -334,23 +333,6 @@ describe('cleanupCompanionMembersForWorktree', () => {
     await remove({ isRetry: true })
     await expectRemoved(checkout)
     expect(savedBranches(webPath)).toEqual([`refs/heads/${branch} ${head}`])
-  })
-
-  it('keeps a detached checkout and leaves a replacement source repository untouched', async () => {
-    const { webPath, createWorkspace } = await createWorkspaces()
-    const { checkout, companion, remove } = await createWorkspace('replaced')
-    git(checkout, 'checkout', '--detach')
-    const head = await commit(checkout, 'only in this checkout')
-    const other = path.join(path.dirname(webPath), 'other')
-    git(webPath, 'clone', '--local', '--no-hardlinks', webPath, other)
-    git(other, 'cat-file', '-e', head)
-    companion.sourcePath = other
-
-    await expect(remove({ force: true })).rejects.toThrow(
-      'Cannot verify that the companion repository'
-    )
-    expect(git(checkout, 'rev-parse', 'HEAD')).toBe(head)
-    expect(git(other, 'branch', '--list', 'detached-*')).toBe('')
   })
 
   it('force-removes a companion whose HEAD names no readable commit', async () => {

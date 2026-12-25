@@ -1,7 +1,7 @@
 /**
  * The renderer's stores of a committed WSL move: a moved workspace's quick-open history,
  * CSV and PDF view preferences and notebook interpreter choices gain a copy keyed for the WSL host,
- * beside the local entry a downgrade still reads. Native chats stay local.
+ * beside the local entry a downgrade still reads. Native chats stay local (owner decision C).
  *
  * Storage here flushes lazily and main's flush before a ledger entry is only a request, so every
  * startup re-applies each store for every committed move unless this window's applied-marker says

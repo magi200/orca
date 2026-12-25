@@ -1,7 +1,7 @@
 // Codex's automatic review of an action, as its `item/autoApprovalReview/completed` notification reports it.
 // Codex's own terminal UI shows a denial in the chat and lets the person approve one retry of it.
 
-import { isPlainRecord } from '../../../validation/plain-record'
+import { isRecord } from '../../../agent-status/child-work/agent-status-child-work-value-guards'
 
 export const CODEX_AUTO_REVIEW_COMPLETED_FRAME = 'notification:item/autoApprovalReview/completed'
 
@@ -10,12 +10,11 @@ export type CodexAutoReviewDenial = {
   summary: string
   rationale: string | null
   threadId: string
-  /** The review as Codex's `thread/approveGuardianDeniedAction` takes it; null when OrcaVIP cannot rebuild it. */
+  /** The review as Codex's `thread/approveGuardianDeniedAction` takes it; null when Orca cannot rebuild it. */
   event: Record<string, unknown> | null
 }
 
-const record = (value: unknown): Record<string, unknown> | null =>
-  isPlainRecord(value) ? value : null
+const record = (value: unknown): Record<string, unknown> | null => (isRecord(value) ? value : null)
 const text = (value: unknown): string | null =>
   typeof value === 'string' && value.trim().length > 0 ? value.trim() : null
 

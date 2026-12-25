@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { manageConnectors } from '@/components/bots/connectors/bot-connector-descriptions'
+import { manageConnectors } from '@/components/bots/bot-connector-descriptions'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBots, useBotsEnabled, useBotWebhooks } from '@/lib/bot-catalog'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
@@ -8,11 +8,11 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { automationWontFire } from './automation-wont-fire'
 import { AttentionDot } from '@/components/bots/AttentionDot'
-import { useOrcaCloudSignedOut } from '../../bots/connectors/orca-cloud-signed-out'
+import { useOrcaCloudSignedOut } from '../../bots/orca-cloud-signed-out'
 
 type WontFireProps = { automation: Pick<Automation, 'bot' | 'on' | 'dtstart'> }
 
-/** The host of the automation's bot, whose OrcaVIP Cloud says whether webhooks run. */
+/** The host of the automation's bot, whose Orca Cloud says whether webhooks run. */
 function automationBotHost(
   automation: WontFireProps['automation'],
   bots: readonly Bot[]

@@ -17,7 +17,6 @@ type NewWorkspaceComposerNameSectionProps = Pick<
   | 'onRepoChange'
   | 'name'
   | 'onNameValueChange'
-  | 'pendingEmojiShortcodes'
   | 'onSmartGitHubItemSelect'
   | 'onSmartGitLabItemSelect'
   | 'onSmartBranchSelect'
@@ -60,7 +59,6 @@ export function NewWorkspaceComposerNameSection({
   onRepoChange,
   name,
   onNameValueChange,
-  pendingEmojiShortcodes,
   onSmartGitHubItemSelect,
   onSmartGitLabItemSelect,
   onSmartBranchSelect,
@@ -136,7 +134,6 @@ export function NewWorkspaceComposerNameSection({
         onRepoChange={onRepoChange}
         value={name}
         onValueChange={onNameValueChange}
-        pendingEmojiShortcodes={pendingEmojiShortcodes}
         onGitHubItemSelect={onSmartGitHubItemSelect}
         onGitLabItemSelect={onSmartGitLabItemSelect}
         onBranchSelect={onSmartBranchSelect}

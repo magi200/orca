@@ -276,7 +276,7 @@ export abstract class AgentHookServerCleanup extends AgentHookServerPaneSleep {
     this.runtimeObservedStatusPaneKeys.delete(resolvedPaneKey)
     this.currentAuthorityObservations.delete(resolvedPaneKey)
     if (existing.payload.state === 'done') {
-      this.promptSentTelemetry.forget(resolvedPaneKey)
+      this.promptSentDedupeByPaneKey.delete(resolvedPaneKey)
     }
     return existing
   }

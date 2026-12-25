@@ -1,4 +1,4 @@
-// Who may ask a bot, and so who may start its owner's automations: the bot's owner, the
+// D12: who may ask a bot, and so who may start its owner's automations: the bot's owner, the
 // members they added with the same rights, and anyone signed in to an Orca account the owner shared
 // the bot with. The one rule every source and the cloud apply.
 export type BotAskers = {

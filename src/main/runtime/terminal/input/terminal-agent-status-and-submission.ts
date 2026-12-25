@@ -1,10 +1,6 @@
 import { selectFreshExplicitAgentStatus } from '../../workspaces/process-listing/runtime-hook-agent-row-selection'
 import { OrcaRuntimeWithPluginHookedTerminalInput } from './terminal-plugin-hooked-input'
-import type {
-  RuntimeTerminalAgentStatus,
-  RuntimeTerminalWaitBlockedReason
-} from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { TerminalWaitPermissionInputs } from '../wait/terminal-wait-permission'
+import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type {
   RuntimeTerminalAgentStatusOptions,
   RuntimeTerminalAgentStatusSnapshot
@@ -23,16 +19,6 @@ import type { AgentStatus } from '../../../../shared/agent-status/title/agent-ti
 
 export abstract class OrcaRuntimeWithTerminalAgentStatus extends OrcaRuntimeWithPluginHookedTerminalInput {
   protected abstract getPaneKeyForTerminalHandle(handle: string): string | null
-  protected abstract getTerminalWaitPermissionInputs(
-    handle: string,
-    ptyId: string,
-    waitTextOverride?: string
-  ): TerminalWaitPermissionInputs
-  protected abstract resolveAuthoritativeTerminalWaitPermission(
-    ...args: Parameters<
-      OrcaRuntimeWithTerminalAgentStatus['hasAuthoritativeTerminalWaitPermission']
-    >
-  ): RuntimeTerminalWaitBlockedReason | null
 
   async getTerminalAgentStatus(
     handle: string,

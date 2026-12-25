@@ -1,4 +1,3 @@
-import { wslMovedChatFolder } from '../../../persistence/moving-wsl-projects/desktop-state/wsl-moved-chat-drive-refresh'
 import type { AgentTransitionDetector } from '../../../agent-hooks/observations/agent-transition-detector'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import type { TeammateHomeBots } from '../records/agent-session-record-home-names'
@@ -23,12 +22,13 @@ import {
 } from '../environment/structured-agent-launch-env'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { RuntimeWorkspaceCatalog } from '../../workspaces/catalog/workspace-catalog'
-import type { OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory } from '../../terminal/lifecycle/pty-controller-inventory-refresh'
+import type { OrcaRuntimeWithRefreshPtyWorktreeRecordsFromController } from '../../terminal/lifecycle/pty-worktree-refresh'
 import type { RuntimeAccountController } from '../environment/runtime-account-controller'
 import type { OrcaRuntimeWithPruneMobileSessionTabGroupLayout } from '../../session-lifecycle/projection/prune-mobile-session-tab-group-layout'
-import type { StructuredAgentAccountHomes } from '../../session-tabs/chat/structured-session-account-home'
+import type { OrcaRuntimeWithGetStructuredAgentSessionCreateSupport } from '../../session-tabs/chat/structured-session-create-support'
+import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
-import { RuntimeAgentLaunchServices } from '../../orchestration/workers/launch/runtime-agent-launch-services'
+import { OrcaRuntimeWithStartTuiIdleVisibleReadProbe } from '../../terminal/wait/terminal-wait-visible-probe'
 import {
   hostShellEnvironment,
   hostShellEnvironmentRevision
@@ -46,7 +46,7 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
 import { createSupersededRunCheck } from '../../../native-chat/agent-session-wire/recovery/superseded-scheduled-automation-sessions'
 import type { AutomaticSwitchProvider } from '../../../providers/accounts/automatic-switch-adapter'
-import { createUnsentTextPaneMover } from '../../session-lifecycle/projection/unsent-text-pane-mover'
+import { AutomaticPaneMover } from '../../session-lifecycle/projection/automatic-pane-move'
 import {
   isCodexPaneAccountsWarm,
   peekCodexPaneAccount,
@@ -56,8 +56,9 @@ import { createHostAutomaticSwitchAdapters } from './automatic-switch-host-adapt
 import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 
 type TabGroupLayout = OrcaRuntimeWithPruneMobileSessionTabGroupLayout
+type CreateSupport = OrcaRuntimeWithGetStructuredAgentSessionCreateSupport
 
-export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServices {
+export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTuiIdleVisibleReadProbe {
   abstract readonly agentTransitions: Pick<AgentTransitionDetector, 'subscribe' | 'phaseOf'>
   private cachedAutomaticSwitch?: ReturnType<
     RuntimeStructuredAgentHost['buildAutomaticSwitchRuntime']
@@ -97,10 +98,7 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
     return {
       stateDirectory: getProfileUserDataPath(),
       // Resolve plain folder workspaces as well as git worktrees (using TaskFolder root for multi-repo workspaces).
-      // A moved project's chat keeps its folder once its row is gone or its drive letter is reused.
-      resolveWorkspacePath: async (workspaceId) =>
-        wslMovedChatFolder(this.store, workspaceId) ??
-        this.resolveRuntimeWorkspacePath(workspaceId),
+      resolveWorkspacePath: (workspaceId) => this.resolveRuntimeWorkspacePath(workspaceId),
       createWorkspacePathResolver: () => this.createRuntimeWorkspacePathResolver(),
       resolveClaudeCommand: (options) =>
         resolveStructuredAgentCommandAsync('claude', getSettings(), options),
@@ -115,7 +113,7 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
       resolveCodexAccountKind: (home) => resolveStructuredCodexAccountKind(home, getSettings()),
       bindClaudeRateLimits: (home, accountId) =>
         this.accounts.usageRateLimits()?.bindClaudeRateLimits(home, accountId),
-      resolveAgentAccountHome: (agent) => this.structuredAccountHomes.resolve(agent, 'catalog'),
+      resolveAgentAccountHome: (agent) => this.resolveStructuredAgentAccountHome(agent, 'catalog'),
       ...(this.prepareCodexCatalogProbeHomeFn
         ? { prepareCodexCatalogProbeHome: this.prepareCodexCatalogProbeHomeFn }
         : {})
@@ -160,7 +158,7 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
     )
     const stateKey = (provider: AutomaticAccountSwitchProvider, now: number, extra = '') =>
       `${accountSources.accountWitness(provider)}:${recovery.activeCooldownKeys(provider, now).join(',')}${extra}`
-    const paneMover = createUnsentTextPaneMover(this, () => this.notifier, {
+    const paneMover = new AutomaticPaneMover({
       paneRestartDispatchId: (key) => this.paneRestartDispatchId(key),
       capturePaneRestartWorker: (pane) => this.capturePaneRestartWorker(pane),
       isSwitchingEnabled: () => settings().automaticAccountSwitching === true,
@@ -174,7 +172,7 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
         'activeClaudeManagedAccountId' in updates ||
         'activeClaudeManagedAccountIdsByRuntime' in updates
       ) {
-        this.claudePaneMoves.selectionEpoch += 1
+        this.claudeSelectionEpoch += 1
       }
       if ('automaticAccountSwitching' in updates && updates.automaticAccountSwitching !== true) {
         paneMover.clearHolderSnapshots()
@@ -190,8 +188,8 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
       usageRateLimits: () => this.accounts.usageRateLimits(),
       hasRecoveredAfter: recovery.hasRecoveredAfter,
       structuredAgentLaunchEnv: (provider, value) => this.structuredAgentLaunchEnv(provider, value),
-      launchHome: (record) => this.structuredAccountHomes.resolveForRecord(record, 'identity'),
-      hostLaunchHome: (provider) => this.structuredAccountHomes.resolve(provider, 'read'),
+      launchHome: (record) => this.resolveStructuredAgentLaunchAccountHome(record, 'identity'),
+      hostLaunchHome: (provider) => this.resolveStructuredAgentAccountHome(provider, 'read'),
       resolveWorkspacePath: async (id) =>
         (await this.resolveRuntimeFileTarget(`id:${id}`)).worktree.path,
       requireStore: () => this.requireStore(),
@@ -199,10 +197,10 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
       terminalRuntime: {
         ptysById: this.ptysById,
         ptyController: () => this.ptyController,
-        restartedClaudePanes: this.claudePaneMoves.restartedPanes,
-        getClaudeSelectionEpoch: () => this.claudePaneMoves.selectionEpoch,
-        agyTerminalNotes: this.antigravityPaneMoves.terminalNotes,
-        agyPanePlans: () => this.antigravityPaneMoves.plans,
+        restartedClaudePanes: this.restartedClaudePanes,
+        getClaudeSelectionEpoch: () => this.claudeSelectionEpoch,
+        agyTerminalNotes: this.agyTerminalNotes,
+        agyPanePlans: () => this.agyPanePlans,
         handleByPtyId: this.handleByPtyId,
         claudeAgentTeams: this.claudeAgentTeams,
         accounts: this.accounts,
@@ -210,9 +208,9 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
         isReattachedPty: (pty) => this.reattachedProviderSequenceByPtyId.has(pty.ptyId),
         getPtyRecordForPaneKey: (paneKey) => this.getPtyRecordForPaneKey(paneKey) ?? undefined,
         paneOfPty: (pty) => this.paneOfPty(pty),
-        listClaudePanes: () => this.claudePaneMoves.listPanes(),
-        snapshotAgyHostPtys: () => this.antigravityPaneMoves.snapshotHostPtys(),
-        claudePaneOf: (pty) => this.claudePaneMoves.paneOf(pty),
+        listClaudePanes: () => this.listClaudePanes(),
+        snapshotAgyHostPtys: () => this.snapshotAgyHostPtys(),
+        claudePaneOf: (pty) => this.claudePaneOf(pty),
         codexPaneAccount: (ptyId) => peekCodexPaneAccount(ptyId),
         codexLaunchHome: () => {
           try {
@@ -225,7 +223,7 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
           }
         },
         readLiveTerminalScreenLines: (ptyId) =>
-          this.terminalScreens.readModelVisible(ptyId).then(
+          this.readHeadlessVisibleTerminalState(ptyId).then(
             (state) => state?.lines ?? null,
             () => null
           ),
@@ -238,9 +236,9 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
         getAgentStatusRowsForPane: (paneKey) => this.getAgentStatusRowsForPane(paneKey),
         getAgentStatusRowsForSessionId: (sessionId) =>
           agentHookServer.getProviderSessionSourceRowsForSessionId(sessionId),
-        agyTerminalOf: (pty) => this.antigravityPaneMoves.terminalOf(pty),
-        agyInFront: (ptyId) => this.antigravityPaneMoves.isInFront(ptyId),
-        forgetAgyInvocation: (ptyId) => this.antigravityPaneMoves.forget(ptyId)
+        agyTerminalOf: (pty) => this.agyTerminalOf(pty),
+        agyInFront: (ptyId) => this.agyInFront(ptyId),
+        forgetAgyInvocation: (ptyId) => this.forgetAgyInvocation(ptyId)
       }
     })
     return {
@@ -277,10 +275,10 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
 
   protected abstract refreshPtyWorktreeRecordsFromController(
     ...args: Parameters<
-      OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory['refreshPtyWorktreeRecordsFromController']
+      OrcaRuntimeWithRefreshPtyWorktreeRecordsFromController['refreshPtyWorktreeRecordsFromController']
     >
   ): ReturnType<
-    OrcaRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory['refreshPtyWorktreeRecordsFromController']
+    OrcaRuntimeWithRefreshPtyWorktreeRecordsFromController['refreshPtyWorktreeRecordsFromController']
   >
 
   protected abstract isWorktreeTerminalSleepHeld(
@@ -303,5 +301,20 @@ export abstract class RuntimeStructuredAgentHost extends RuntimeAgentLaunchServi
   abstract refreshStructuredConversationTabTitle(
     ...args: Parameters<TabGroupLayout['refreshStructuredConversationTabTitle']>
   ): ReturnType<TabGroupLayout['refreshStructuredConversationTabTitle']>
-  abstract readonly structuredAccountHomes: StructuredAgentAccountHomes
+  abstract resolveStructuredAgentAccountHome(
+    ...args: Parameters<CreateSupport['resolveStructuredAgentAccountHome']>
+  ): ReturnType<CreateSupport['resolveStructuredAgentAccountHome']>
+  abstract resolveStructuredAgentLaunchAccountHome(
+    ...args: Parameters<CreateSupport['resolveStructuredAgentLaunchAccountHome']>
+  ): ReturnType<CreateSupport['resolveStructuredAgentLaunchAccountHome']>
+  abstract prepareStructuredAgentLaunchAccountHome(
+    ...args: Parameters<CreateSupport['prepareStructuredAgentLaunchAccountHome']>
+  ): ReturnType<CreateSupport['prepareStructuredAgentLaunchAccountHome']>
+  abstract prepareSelectedCodexHomeForChat(
+    ...args: Parameters<CreateSupport['prepareSelectedCodexHomeForChat']>
+  ): ReturnType<CreateSupport['prepareSelectedCodexHomeForChat']>
+  abstract codexSystemDefaultHomeSelected(): boolean
+  protected abstract assertStructuredChatAcquireAdmissible(
+    record: AgentSessionRecord
+  ): Promise<void>
 }

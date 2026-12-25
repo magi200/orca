@@ -2,7 +2,6 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { isRuntimeOwnedSshTargetId } from '../../../../../../shared/execution-host/execution-host'
 import { isSshUserDisconnectedMessage } from '../../../../../../shared/remote-runtime/ssh/ssh-user-disconnect-message'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { isSshConnectInFlight, trackSshConnect } from '@/ssh/ssh-connect-in-flight'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
@@ -99,7 +98,7 @@ export function connectUnservedSshPaneTarget(
     try {
       await trackSshConnect(targetId, window.api.ssh.connect({ targetId, automatic: true }))
     } catch (err) {
-      const message = errorMessage(err)
+      const message = err instanceof Error ? err.message : String(err)
       // A host held disconnected waits for Connect; the inert pane already says so.
       if (isSshUserDisconnectedMessage(message)) {
         return

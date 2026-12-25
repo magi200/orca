@@ -1,5 +1,3 @@
-import { isAgentHookInstallFailure } from '../../../shared/agent-hook-listener/configuration/agent-hook-consent'
-import { reportAgentHookFailure } from './agent-hook-failure-sink'
 import { errorStatus } from './managed-agent-hook-status-report'
 import { codebuddyHookService } from '../../codebuddy/hook-service'
 import { qwenCodeHookService } from '../../qwen-code/hook-service'
@@ -88,7 +86,7 @@ export const MANAGED_AGENT_HOOK_INSTALLERS: readonly ManagedAgentHookInstaller[]
   ['kimi', () => kimiHookService.install()],
   ['muse', () => museHookService.install()],
   ['zcode', () => zcodeHookService.install()],
-  ['dsh', (options) => dshHookService.install(options)],
+  ['dsh', () => dshHookService.install()],
   ['jcode', () => jcodeHookService.install()],
   ['kiro', () => kiroHookService.install()]
 ]
@@ -191,15 +189,7 @@ export async function runInstaller(
 ): Promise<AgentHookInstallStatus> {
   const [agent, install] = entry
   try {
-    const status = await install(options)
-    if (
-      isAgentHookInstallFailure(status) &&
-      status.failureKind !== 'version' &&
-      options.shouldContinue?.() !== false
-    ) {
-      reportAgentHookFailure('setup', agent, status)
-    }
-    return status
+    return await install(options)
   } catch (error) {
     console.error(`[agent-hooks] Failed to install ${agent} managed hooks:`, error)
     try {

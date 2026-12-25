@@ -1,3 +1,4 @@
+import { isRecord } from '../../../agent-status/child-work/agent-status-child-work-value-guards'
 import type { AgentVerdictFields } from '../../../agent-status/lifecycle/agent-main-agent-verdict'
 import { parseHookBodyPayloadRecord } from '../../grok-result-discovery'
 import type { AgentHookEventPayload } from '../../listener-event'
@@ -8,7 +9,6 @@ import {
   TRANSCRIPT_CHUNK_BYTES
 } from '../../transcript-reader'
 import type { AgentHookSource } from '../../transport/agent-hook-relay'
-import { isPlainRecord } from '../../../validation/plain-record'
 
 export type DroidTurnVerdict = 'failure' | 'cancellation'
 
@@ -75,7 +75,7 @@ function outcomeReasonOrTurnStart(line: string): string | undefined {
   } catch {
     return undefined
   }
-  if (!isPlainRecord(entry)) {
+  if (!isRecord(entry)) {
     return undefined
   }
   if (entry.type === 'agent_turn_outcome') {
@@ -83,7 +83,7 @@ function outcomeReasonOrTurnStart(line: string): string | undefined {
   }
   const message = entry.type === 'message' ? entry.message : undefined
   // Hook runs and UI-only notices are stored as user records but never start a turn.
-  return isPlainRecord(message) &&
+  return isRecord(message) &&
     message.role === 'user' &&
     message.visibility !== 'user_only' &&
     message.hookEventName === undefined

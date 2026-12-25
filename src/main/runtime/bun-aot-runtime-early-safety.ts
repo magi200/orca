@@ -39,7 +39,6 @@ import {
   prepareStagedBunAotHelpers,
   startStagedBunAotHelperPolicyLiveUpdates
 } from './bun-aot-staged-rollout'
-import { startDaemonJitDelivery } from './daemon-jit-delivery'
 
 export function evaluateStoreBunAotRollout(
   store: Store,
@@ -146,7 +145,6 @@ export function scheduleBunAotPolicyLiveUpdates(options: {
       .then(({ startBunAotPolicyLiveUpdates }) => startBunAotPolicyLiveUpdates())
       .catch(() => {})
     startStagedBunAotHelperPolicyLiveUpdates()
-    startDaemonJitDelivery()
   }
   if (shouldReadBunAotAtBoot(options)) {
     start()

@@ -7,7 +7,7 @@ import {
 import { assertWslBridgePathOnline } from '../../../wsl/host-lifecycle/wsl-bridge-offline'
 import { assertRemovalHostMatchesRepoRow } from '../repo-host-ownership'
 
-/** Forced or not, a removal may not read an offline workspace's files from Windows; OrcaVIP can only forget it. */
+/** Forced or not, a removal may not read an offline workspace's files from Windows; Orca can only forget it. */
 export function assertWorktreeRemovalOnline(repo: Pick<Repo, 'path'>, worktreePath: string): void {
   assertWslBridgePathOnline(repo.path)
   assertWslBridgePathOnline(worktreePath)
