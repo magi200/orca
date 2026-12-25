@@ -14,8 +14,39 @@ const COPY = {
     'Không kết nối được máy tính nên thiết bị này vẫn đang đăng nhập. Bạn có thể đăng xuất nó trên máy tính.'
   ],
   pushDescription: [
-    'You are told when an agent finishes or needs you while you are away from the computer.',
-    'Bạn được báo khi trợ lý làm xong hoặc cần bạn trong lúc bạn không ở máy tính.'
+    'You are told when an agent or bot finishes or needs you.',
+    'Bạn được báo khi trợ lý hoặc bot làm xong, hoặc cần bạn.'
+  ],
+  alertsNote: [
+    'For this device only. A chat you have open here sends it no notification.',
+    'Chỉ áp dụng cho thiết bị này. Đoạn chat đang mở ở đây sẽ không gửi thông báo.'
+  ],
+  alertsNotSaved: [
+    'Couldn’t save. Check that the computer is on, then try again.',
+    'Chưa lưu được. Hãy xem máy tính có đang bật không rồi thử lại.'
+  ],
+  pushTest: ['Send a test', 'Gửi thử'],
+  pushTestSending: ['Sending…', 'Đang gửi…'],
+  pushTestNote: [
+    'Goes the same way as a real notification.',
+    'Thông báo thử đi cùng đường với thông báo thật.'
+  ],
+  pushTestSent: [
+    'Sent. It should arrive within a few seconds. If it doesn’t, check Focus and this app’s notification settings on the device.',
+    'Đã gửi. Thông báo sẽ đến sau vài giây. Nếu không thấy, hãy kiểm tra chế độ Tập trung và cài đặt thông báo của ứng dụng này trên thiết bị.'
+  ],
+  pushTestOff: ['Turn on notifications first.', 'Hãy bật thông báo trước.'],
+  pushTestGone: [
+    'The notification service no longer knows this device. Turn notifications off, then on again.',
+    'Dịch vụ thông báo không còn nhận ra thiết bị này. Hãy tắt thông báo rồi bật lại.'
+  ],
+  pushTestWait: [
+    'A test was just sent. Try again in a few seconds.',
+    'Vừa gửi thử xong. Hãy thử lại sau vài giây.'
+  ],
+  pushTestFailed: [
+    'Not sent. The computer or the notification service couldn’t be reached. Try again in a moment.',
+    'Chưa gửi được. Không kết nối được máy tính hoặc dịch vụ thông báo. Hãy thử lại sau ít phút.'
   ],
   pushNeedsHome: [
     'On iPhone and iPad, notifications need this app opened from the Home Screen (iOS 16.4 or later).',

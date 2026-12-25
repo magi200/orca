@@ -40,8 +40,12 @@ export function setBrowserShellLanguage(language: string | null): void {
   chosenLanguage = language
 }
 
+export function browserShellLanguage(): string {
+  return chosenLanguage ?? navigator.language
+}
+
 export function inBrowserLanguage([en, vi]: readonly [string, string]): string {
-  return /^vi\b/i.test(chosenLanguage ?? navigator.language) ? vi : en
+  return /^vi\b/i.test(browserShellLanguage()) ? vi : en
 }
 
 export function browserShellCopy(key: keyof typeof COPY): string {

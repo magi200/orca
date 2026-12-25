@@ -2,17 +2,23 @@ import nacl from 'tweetnacl'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../../../src/shared/schema/lazy-zod-schema'
 import {
+  DEFAULT_WEB_ALERT_CHOICES,
+  WEB_LOGIN_ALERTS_PATH,
   WEB_LOGIN_COMPUTER_SOCKET_PREFIX,
   WEB_LOGIN_LINK_COMPUTER_PATH,
   WEB_LOGIN_PUSH_PATH,
+  WEB_LOGIN_PUSH_TEST_PATH,
   WEB_LOGIN_SIGN_IN_PATH,
   WEB_LOGIN_SIGN_OUT_PATH,
   WEB_LOGIN_STATE_PATH,
+  WEB_LOGIN_VIEWING_PATH,
+  type WebAlertChoices,
   type WebLoginErrorCode,
   type WebLoginGrant,
   type WebLoginPublicState,
   type WebLoginSignInRequest,
-  type WebPushSubscriptionInput
+  type WebPushSubscriptionInput,
+  type WebPushTestResult
 } from '../../../../src/shared/web-login/web-login-contract'
 import type { PairingOffer } from '../../../../src/shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import {
@@ -32,7 +38,10 @@ const StateReply = lazyZodSchema(() =>
         computerName: z.string(),
         computers: z.array(z.object({ id: z.string(), name: z.string(), linked: z.boolean() })),
         vapidPublicKey: z.string(),
-        pushOn: z.boolean()
+        pushOn: z.boolean(),
+        alerts: z
+          .object({ onlyWhenDesktopAway: z.boolean(), onlyWhenAgentNeedsInput: z.boolean() })
+          .default(DEFAULT_WEB_ALERT_CHOICES)
       })
       .nullable()
   })
@@ -48,6 +57,9 @@ const GrantReply = lazyZodSchema(() =>
   z.object({ deviceToken: z.string(), publicKeyB64: z.string() })
 )
 const DoneReply = lazyZodSchema(() => z.object({ ok: z.literal(true) }))
+const PushTestReply = lazyZodSchema(() =>
+  z.object({ result: z.enum(['sent', 'off', 'gone', 'wait', 'failed']) })
+)
 
 /** Null when this address has no sign-in, so the page falls back to a pairing link. */
 export async function readWebLoginState(): Promise<WebLoginPublicState | null> {
@@ -68,7 +80,8 @@ async function sendSealed<Reply>(
   path: string,
   publicKeyB64: string,
   value: unknown,
-  schema: z.ZodType<Reply>
+  schema: z.ZodType<Reply>,
+  options: Pick<RequestInit, 'keepalive'> = {}
 ): Promise<Reply | WebLoginFailure> {
   const publicKey = decodeCanonicalBase64Bytes(publicKeyB64)
   if (publicKey === null) {
@@ -80,6 +93,7 @@ async function sendSealed<Reply>(
   const box = nacl.box.after(new TextEncoder().encode(JSON.stringify(value)), nonce, shared)
   try {
     const reply = await fetch(path, {
+      ...options,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -140,6 +154,40 @@ export function savePush(
       subscription
     },
     DoneReply
+  )
+}
+
+export function saveAlertChoices(
+  home: PairingOffer,
+  alerts: WebAlertChoices
+): Promise<{ ok: true } | WebLoginFailure> {
+  return sendSealed(
+    WEB_LOGIN_ALERTS_PATH,
+    home.publicKeyB64,
+    { deviceToken: home.deviceToken, alerts },
+    DoneReply
+  )
+}
+
+export async function sendTestPush(home: PairingOffer): Promise<WebPushTestResult> {
+  const reply = await sendSealed(
+    WEB_LOGIN_PUSH_TEST_PATH,
+    home.publicKeyB64,
+    { deviceToken: home.deviceToken },
+    PushTestReply
+  )
+  return 'failed' in reply ? 'failed' : reply.result
+}
+
+/** `paneKey` names the chat on this screen; the PC keeps alerts about it back for a short while. */
+export async function tellViewing(home: PairingOffer, paneKey: string | null): Promise<void> {
+  // The last word is often sent as the app leaves the screen, which would cancel a plain request.
+  await sendSealed(
+    WEB_LOGIN_VIEWING_PATH,
+    home.publicKeyB64,
+    { deviceToken: home.deviceToken, paneKey },
+    DoneReply,
+    { keepalive: true }
   )
 }
 
