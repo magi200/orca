@@ -2,7 +2,13 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { applyRule, editText, locateFile, officialFolderLine } from './app-identity-checks.mjs'
+import {
+  applyRule,
+  editText,
+  forbiddenLine,
+  locateFile,
+  officialFolderLine
+} from './app-identity-checks.mjs'
 import {
   COPIES,
   EDITS,
@@ -18,7 +24,8 @@ const problems = []
 const contents = new Map()
 const named = execFileSync(
   'git',
-  ['grep', '-lziI', '-e', 'orca', '-e', '6768', '-e', 'agent-hooks', '--', '.'],
+  // A file can ask for the command's launcher without naming Orca at all.
+  'grep -lziI -e orca -e 6768 -e agent-hooks -e getBundledLauncherPath -- .'.split(' '),
   { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
 )
 const tracked = execFileSync('git', ['ls-files', '-z'], {
@@ -68,14 +75,11 @@ for (const edit of EDITS) {
   }
 }
 
-for (const { name, files, find, allow } of FORBIDDEN) {
+for (const rule of FORBIDDEN) {
   for (const [file, { text }] of contents) {
-    if (!files.test(file) || allow?.test(file) || /\.test\.|__fixtures__|\/fixtures\//.test(file)) {
-      continue
-    }
-    const line = text.split('\n').findIndex((value) => find.test(value))
-    if (line !== -1) {
-      problems.push(`${name} is back: ${file}:${line + 1}`)
+    const line = forbiddenLine(rule, file, text)
+    if (line !== null) {
+      problems.push(`${rule.name} is back: ${file}:${line}`)
     }
   }
 }

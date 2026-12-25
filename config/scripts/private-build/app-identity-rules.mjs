@@ -229,11 +229,13 @@ export function getRegisteredLauncherPath(
 }
 `
   ),
-  at('cli-install-location.ts', 'getBundledLauncherPath', 'getRegisteredLauncherPath', 3),
+  // The path to register and the launcher it is compared with: renaming only one would end registration.
+  at('cli-install-location.ts', 'getBundledLauncherPath', 'getRegisteredLauncherPath', 2),
+  at('cli-launcher-path.ts', 'getBundledLauncherPath', 'getRegisteredLauncherPath', 2),
   at(
-    'cli-install-location.ts',
-    `? LINUX_CLI_COMMAND_NAME : 'orca'`,
-    `? LINUX_CLI_COMMAND_NAME : this.platform === 'win32' ? '${slug}' : 'orca'`
+    'cli-install-environment.ts',
+    `platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'`,
+    `platform === 'linux' ? LINUX_CLI_COMMAND_NAME : platform === 'win32' ? '${slug}' : 'orca'`
   ),
   at('cli-path-registration.test.ts', `'orca.exe'), 'stub'`, `'${slug}.exe'), 'stub'`),
   at(
@@ -351,8 +353,33 @@ export const WEB_ICONS = {
   sizes: ['180', '512']
 }
 
+/** Files that want the launcher of this app's own terminals or processes, not the command on the user's PATH. */
+const OWN_LAUNCHER_FILES = [
+  'bundled-cli-launcher-path',
+  'linux-bare-orca-dispatcher',
+  'linux-terminal-orca-cli-shim',
+  'orca-cli-child-path',
+  'wsl-managed-cli',
+  'codex-shell-launch-preflight',
+  'claude-agent-teams-shim-env',
+  'windows-administrator-restart',
+  'windows-administrator-status'
+].join('|')
+
 /** Shared names that must not survive in shipped code. */
 export const FORBIDDEN = [
+  // A new file must be renamed above or listed as an own launcher: missed, `orcavip` would leave the PATH.
+  {
+    name: 'official command launcher',
+    files: /^src\//,
+    find: /\bgetBundledLauncherPath\b/,
+    allow: new RegExp(`/(?:${OWN_LAUNCHER_FILES})\\.ts$`)
+  },
+  {
+    name: 'official command name',
+    files: /^src\//,
+    find: /\bLINUX_CLI_COMMAND_NAME\s*:\s*['"`]orca['"`]|['"`]bin['"`],\s*['"`]orca\.exe['"`]/
+  },
   {
     name: 'official app id',
     files: /^(src|native|config\/(nsis|electron-builder))/,
