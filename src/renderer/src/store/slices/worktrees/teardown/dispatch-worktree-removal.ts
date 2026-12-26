@@ -210,7 +210,8 @@ async function requestWorktreeRemoval(
       allowFailedArchiveHook: options?.allowFailedArchiveHook === true,
       skipArchive,
       ...snapshotPruneBatch,
-      ...(options?.requireMissingCheckout === true ? { requireMissingCheckout: true } : {})
+      ...(options?.requireMissingCheckout === true ? { requireMissingCheckout: true } : {}),
+      ...(options?.confirmedOtherApp === true ? { confirmedOtherApp: true } : {})
     })
   }
   const selector = toRuntimeWorktreeSelector(worktreeId)
@@ -231,6 +232,7 @@ async function requestWorktreeRemoval(
         ? { approvedNestedWorktrees: options.approvedNestedWorktrees }
         : {}),
       ...(options?.requireMissingCheckout === true ? { requireMissingCheckout: true } : {}),
+      ...(options?.confirmedOtherApp === true ? { confirmedOtherApp: true } : {}),
       runHooks: !skipArchive
     },
     {
