@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdtempSync, rmSync, utimesSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  utimesSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -7,6 +15,8 @@ import type { Repo } from '../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import { hasOwnCreationRecord } from '../../../shared/worktree/visibility/own-creation-record'
 import { mergeWorktreeMetaForWrite } from '../../persistence/loading-store/worktree-metadata/worktree-meta-write-normalization'
+import type { WorktreeRemovalRecord } from '../removal/worktree-removal-records'
+import { failedWorktreeRemovals } from '../removal/worktree-removal-table'
 import {
   assertMayDeleteCheckout,
   markRestoredCheckout,
@@ -85,6 +95,44 @@ it('does not take a new checkout at the same path for its own', async () => {
   await expect(mayDelete(other)).rejects.toThrow('Only a person can delete it')
   await expect(mayDelete(other, true)).resolves.toBeUndefined()
   expect(existsSync(other.path)).toBe(true)
+})
+
+it.each([
+  [
+    'a checkout that cannot be read',
+    (path: string) => {
+      rmSync(join(path, '.git'))
+      mkdirSync(join(path, '.git'))
+    }
+  ],
+  ['a mark without its time', () => writeFileSync(markOf('fix'), '')]
+])('takes %s for another one, whatever its record says', async (_name, spoil) => {
+  const fix = add('fix')
+  record(fix.id, { orcaCreatedAt: MADE, displayName: 'kept' })
+  expect(await isOwn(fix)).toBe(true)
+  spoil(fix.path)
+  expect(await isOwn(fix)).toBe(false)
+  // Looking alone does not cost the record: it may be readable again later.
+  expect(records[fix.id].orcaCreatedAt).toBe(MADE)
+  await expect(mayDelete(fix)).rejects.toThrow('A different checkout is now at')
+  await expect(mayDelete(fix)).rejects.toThrow('Only a person can delete it')
+  await expect(mayDelete(fix, true)).resolves.toBeUndefined()
+})
+
+it('may finish an own delete that left files without their .git', async () => {
+  const fix = add('fix')
+  record(fix.id, { orcaCreatedAt: MADE })
+  rmSync(join(fix.path, '.git'))
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only whether there is an entry counts here.
+  failedWorktreeRemovals.set(fix.id, {
+    worktreeId: fix.id,
+    worktreePath: fix.path
+  } as WorktreeRemovalRecord)
+  try {
+    await expect(mayDelete(fix)).resolves.toBeUndefined()
+  } finally {
+    failedWorktreeRemovals.delete(fix.id)
+  }
 })
 
 it('finds its own workspace again after the project was removed and added', async () => {
