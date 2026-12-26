@@ -89,8 +89,8 @@ beforeEach(async () => {
   const provider = { listProcesses: async () => [] } as unknown as ReturnType<
     OrcaRuntimeService['getLocalProvider']
   >
-  vi.spyOn(runtime, 'getLocalProvider').mockReturnValue(provider)
-  vi.spyOn(runtime, 'listTerminals').mockResolvedValue({
+  vi.spyOn(runtime.parts.host, 'getLocalProvider').mockReturnValue(provider)
+  vi.spyOn(runtime.parts.queries, 'listTerminals').mockResolvedValue({
     terminals: [],
     totalCount: 0,
     truncated: false
