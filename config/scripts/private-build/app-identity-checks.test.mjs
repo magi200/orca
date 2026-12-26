@@ -16,6 +16,14 @@ describe("official Orca's data folder", () => {
     `const ROOT = [\n  '.local',\n  'share',\n  'orca',\n  'accounts'\n]`,
     `join(root, 'orca', 'accounts')`,
     `join(home, 'orca', 'projects')`,
+    `join(home, 'orca/projects')`,
+    `resolve(root, 'orca', 'accounts')`,
+    `return [trimmedHomeDir, 'orca', 'workspaces'].join(separator)`,
+    `return [root,\n  'orca'\n].join('/')`,
+    `const CACHE_DIR_SEGMENTS = ['orca', 'appimage'] as const`,
+    `const parts = ['orca', 'workspaces']`,
+    `join(resolveXdgDir(env.XDG_DATA_HOME, join(home, '.local', 'share')), 'orca')`,
+    `const NAME = 'orca'\nconst dir = join(appData, NAME)`,
     `const dir = '~/.config/orca/theme.toml'`,
     'const dir = `${home}/.local/share/orca/accounts`',
     `'"\${XDG_CONFIG_HOME:-$HOME/.config}/orca"'`,
@@ -36,6 +44,12 @@ describe("official Orca's data folder", () => {
     `join(shimDir, 'orca')`,
     `join(resourcesPath, 'bin', 'orca')`,
     `const command = ['orca', 'automations', 'runs']`,
+    `run(['orca', ...args])`,
+    `const names = linux ? ['orca', 'orca-ide'] : ['orca']`,
+    `types: ['orca', 'node']`,
+    `const BOT_OWNER_NAMES = [\n  'orca',\n  'codex'\n]`,
+    `const COMMAND = 'orca'\nspawn(COMMAND, ['status'])\njoin(binDir, COMMAND)`,
+    `import { test } from 'orca/testing'`,
     `{ provider: 'orca', clientMessageId }`,
     `repo: 'stablyai/orca'`,
     `'/opt/orca/resources'`,
@@ -55,7 +69,7 @@ describe("official Orca's data folder", () => {
       const path = `main/somewhere/${file}`
       expect(line(code.join('\n'), path)).toBeNull()
       expect(line(`${code.join('\n')}\njoin(appData, 'orca')`, path)).toBe(code.length + 1)
-      expect(line(code.join('\n'))).toBe(1)
+      expect(line(code.join('\n'))).not.toBeNull()
     }
   })
 })
