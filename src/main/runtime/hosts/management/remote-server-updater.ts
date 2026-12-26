@@ -98,10 +98,23 @@ export function isRemoteServerUpdaterConfigured(): boolean {
 
 // Why: status.get and updater.getStatus await this; an updater that fails to load (#53031) must degrade to unavailable, not fail them.
 export async function getRemoteServerUpdaterSnapshot(
-  runtimeId: string
+  runtimeId: string,
+  manualUpdateOnly = false
 ): Promise<RemoteServerUpdaterSnapshot> {
   try {
-    return await adapter.getSnapshot(runtimeId)
+    const snapshot = await adapter.getSnapshot(runtimeId)
+    if (!manualUpdateOnly || !snapshot.support.automatic) {
+      return snapshot
+    }
+    return {
+      ...snapshot,
+      support: {
+        ...snapshot.support,
+        automatic: false,
+        manualOnly: true,
+        reason: 'manual-service-update-required'
+      }
+    }
   } catch (error) {
     // Why: the updater import rejection is cached, so this would repeat on every status read until restart.
     if (!warnedSnapshotUnavailable) {

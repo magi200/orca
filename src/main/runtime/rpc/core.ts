@@ -166,6 +166,7 @@ export type RpcContext = {
   pairedDeviceId?: string
   // The paired device's own socket, signed in with a credential no other client holds.
   pairedDeviceHeldByOneClient?: boolean
+  manualUpdateOnly?: boolean
   // Delegated phones use their parent desktop's workspaces.
   pairedDeviceParentId?: string
   // Host-assigned transport identity; absent means the caller could not be established.
