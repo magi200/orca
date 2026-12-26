@@ -13,6 +13,10 @@ const NODE_RUNTIME_INCLUDE = [
   // Its Windows held-file case needs Node's no-sharing open, which Bun ignores.
   'src/main/filesystem/open-file-check.test.ts',
   'src/main/runtime/rpc/server/runtime-one-link-stream-lifecycle.test.ts',
+  // Takes over Node http's 'connection' event, as Electron main does; Bun's server ignores it.
+  'src/main/web-login/web-login-listener.test.ts',
+  // Node http's own deadlines end unfinished requests, as in Electron main.
+  'src/main/web-login/web-login-service.integration.test.ts',
   // Forks the plugin host entry over Node's advanced-serialization IPC, as Electron main does.
   'src/main/plugins/workers/plugin-host-entry.test.ts',
   // Forks the launch helper over the same IPC, as orcad does.
