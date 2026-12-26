@@ -13,12 +13,11 @@ import {
 } from '../../../../../shared/mobile-web-bundle/manifest-contract'
 import {
   MOBILE_WEB_BROWSER_MANIFEST_PATH,
-  MOBILE_WEB_BROWSER_PATH
+  MOBILE_WEB_BROWSER_PATH,
+  MOBILE_WEB_BUILD_META
 } from '../../../../../shared/mobile-web-bundle/mobile-web-browser-path'
-import {
-  loadBundledMobileWebBundle,
-  type BundledMobileWebBundle
-} from '../../methods/mobile-delivery/bundled-mobile-web-bundle'
+import { loadBrowserAppBundle } from '../../methods/mobile-delivery/browser-app-bundle'
+import type { BundledMobileWebBundle } from '../../methods/mobile-delivery/bundled-mobile-web-bundle'
 import { MOBILE_WEB_APP_ICONS_BASE64 } from './mobile-web-app-icons'
 
 const APP_NAME = 'My Orca'
@@ -31,6 +30,7 @@ const ICON_PATHS = new Map([
 // The page writes its route into the address bar, so a reload asks for it by that route.
 const PAGE_ROUTE_PREFIX = '/h/'
 
+// iOS reads this once, as the icon is added, so `id`, `start_url` and `scope` must never change.
 // start_url names no pairing, so neither the icon nor a synced bookmark carries a credential.
 const APP_MANIFEST = JSON.stringify({
   id: MOBILE_WEB_BROWSER_PATH,
@@ -62,7 +62,7 @@ const VIEWPORT = 'width=device-width, initial-scale=1, maximum-scale=1, viewport
 
 /** The app's own page policy (MobileWebShellCsp), plus the socket and manifest a browser loads itself.
  *  File and chat previews inherit it, so an agent's HTML can neither run scripts nor call out. */
-function contentSecurityPolicy(host: string | undefined): string {
+function contentSecurityPolicy(host: string | undefined, serviceWorker: boolean): string {
   // Safari before 15.4 does not match ws: to 'self'.
   const sockets = /^[\w.:[\]-]+$/.test(host ?? '') ? ` ws://${host} wss://${host}` : ''
   return [
@@ -77,7 +77,7 @@ function contentSecurityPolicy(host: string | undefined): string {
     "object-src 'none'",
     "frame-src 'self'",
     "child-src 'none'",
-    "worker-src 'none'",
+    `worker-src ${serviceWorker ? "'self'" : "'none'"}`,
     'base-uri about:',
     "form-action 'none'",
     "frame-ancestors 'none'"
@@ -89,10 +89,11 @@ export type LoadMobileWebBundle = () => Promise<BundledMobileWebBundle | null>
 /** Answers the phone page's paths and hands every other request to `next`. */
 export function createMobileWebPageHandler(
   loadBundle: LoadMobileWebBundle,
-  next: RequestListener
+  next: RequestListener,
+  options: { serviceWorker: boolean } = { serviceWorker: false }
 ): RequestListener {
   return (request, response) => {
-    void answer(loadBundle, request, response).then(
+    void answer(loadBundle, request, response, options.serviceWorker).then(
       (answered) => {
         if (!answered) {
           next(request, response)
@@ -112,7 +113,8 @@ export function createMobileWebPageHandler(
 async function answer(
   loadBundle: LoadMobileWebBundle,
   request: IncomingMessage,
-  response: ServerResponse
+  response: ServerResponse,
+  serviceWorker: boolean
 ): Promise<boolean> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return false
@@ -136,10 +138,19 @@ async function answer(
   }
   if (isPage) {
     const html = await readFile(join(bundle.root, MOBILE_WEB_BUNDLE_ENTRYPOINT), 'utf8')
-    response.setHeader('Content-Security-Policy', contentSecurityPolicy(request.headers.host))
+    response.setHeader(
+      'Content-Security-Policy',
+      contentSecurityPolicy(request.headers.host, serviceWorker)
+    )
     response.setHeader('X-Frame-Options', 'DENY')
     response.setHeader('Referrer-Policy', 'no-referrer')
-    end(request, response, 200, 'text/html; charset=utf-8', installableEntry(html))
+    end(
+      request,
+      response,
+      200,
+      'text/html; charset=utf-8',
+      installableEntry(html, bundle.manifest.buildId)
+    )
     return true
   }
   if (pathname === MOBILE_WEB_BROWSER_MANIFEST_PATH) {
@@ -164,10 +175,11 @@ async function answer(
   return true
 }
 
-function installableEntry(html: string): string {
+function installableEntry(html: string, buildId: string): string {
+  const build = `<meta name="${MOBILE_WEB_BUILD_META}" content="${buildId}" />`
   return html
     .replace(/(<meta name="viewport" content=")[^"]*/, `$1${VIEWPORT}`)
-    .replace('</head>', `${HEAD_TAGS}\n</head>`)
+    .replace('</head>', `${HEAD_TAGS}\n${build}\n</head>`)
 }
 
 function end(
@@ -233,5 +245,5 @@ function acceptsContentEncoding(request: IncomingMessage, coding: 'br' | 'gzip')
 
 /** The phone page rides along only where a browser client is served, so a listener without one stays 404. */
 export function withMobileWebPage(webClient: RequestListener): RequestListener {
-  return createMobileWebPageHandler(loadBundledMobileWebBundle, webClient)
+  return createMobileWebPageHandler(loadBrowserAppBundle, webClient)
 }
