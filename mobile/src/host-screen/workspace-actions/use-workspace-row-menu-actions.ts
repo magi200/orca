@@ -23,6 +23,7 @@ import type { useWorkspaceServer } from '../../worktree/execution-hosts/workspac
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { folderIdOfSelector } from '../../../../src/shared/workspace/identity/workspace-scope'
+import { belongsToOfficialOrca } from '../../../../src/shared/worktree/visibility/own-creation-record'
 import { getWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-statuses'
 import { translateWorkspaceStatusLabel } from '../../worktree/workspace-list/workspace-status-label'
 import type { HostScreenController } from '../use-host-screen-controller'
@@ -215,7 +216,7 @@ export function useWorkspaceRowMenuActions(args: {
           }
         ]),
     // Git can't remove a primary checkout; older hosts omit the flag.
-    ...(row.isMainWorktree === true
+    ...(row.isMainWorktree === true || belongsToOfficialOrca(row.path, row)
       ? []
       : [
           {
