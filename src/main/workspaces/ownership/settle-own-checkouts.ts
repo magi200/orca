@@ -12,7 +12,7 @@ import { splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import { differentCheckoutAtPathError } from '../../../shared/worktree/removal/removal'
 import {
-  assertNotOfficialOrcaWorkspace,
+  assertMayDeleteWithRecord,
   hasOwnCreationRecord
 } from '../../../shared/worktree/visibility/own-creation-record'
 import { canonicalWorktreePath } from '../../git/worktrees/catalog/worktree-path-comparison'
@@ -119,21 +119,26 @@ export async function settleOwnCheckouts(
   return new Set(checkouts.filter((_, index) => own[index]).map(({ id }) => id))
 }
 
-/** Before a delete, whoever asks for it. A confirmation given for this app's own workspace does not cover
- *  what replaced it, and official Orca's are never deleted. */
+/** Before a delete, whoever asks for it. Only a person who was told that another app made the workspace may
+ *  delete one that this app has no record of. A confirmation given for this app's own workspace does not
+ *  cover what replaced it, and those in official Orca's own folder are never deleted. */
 export async function assertMayDeleteCheckout(
   store: OwnershipStore,
   repo: Repo,
   checkout: Checkout,
   readRecord: () => WorktreeMeta | undefined,
-  wslDistro?: string
+  { wslDistro, confirmedOtherApp }: { wslDistro?: string; confirmedOtherApp?: boolean } = {}
 ): Promise<void> {
   const before = readRecord()
   const own = await settleOwnCheckouts(store, repo, [checkout], wslDistro)
   if (hasOwnCreationRecord(before) && !own.has(checkout.id)) {
     throw differentCheckoutAtPathError(checkout.path)
   }
-  assertNotOfficialOrcaWorkspace(checkout.path, readRecord(), homedir())
+  const isLocal = getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
+  // An extra checkout of a multi-repo workspace is this app's without a record of its own.
+  if (!(isLocal && own.has(checkout.id))) {
+    assertMayDeleteWithRecord(checkout.path, readRecord(), homedir(), confirmedOtherApp)
+  }
 }
 
 /** The record to delete by, once `assertMayDeleteCheckout` allows it. */
@@ -141,11 +146,11 @@ export async function readRemovableRecord(
   store: Parameters<typeof resolveWorktreeRemovalMetadata>[0] & OwnershipStore,
   repo: Repo,
   checkout: Checkout & { hostId: ExecutionHostId },
-  { wslDistro }: { wslDistro?: string }
+  options: { wslDistro?: string; confirmedOtherApp?: boolean }
 ): Promise<WorktreeMeta | undefined> {
   const readRecord = () =>
     resolveWorktreeRemovalMetadata(store, repo.id, checkout.id, checkout.hostId)
-  await assertMayDeleteCheckout(store, repo, checkout, readRecord, wslDistro)
+  await assertMayDeleteCheckout(store, repo, checkout, readRecord, options)
   return readRecord()
 }
 

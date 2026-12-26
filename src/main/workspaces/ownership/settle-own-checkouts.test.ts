@@ -28,6 +28,7 @@ const checkoutAt = (name: string) => {
   const path = join(root, 'workspaces', name)
   return { id: `app::${path}`, path }
 }
+const markOf = (name: string) => join(repo.path, '.git', 'worktrees', name, 'orcavip-created')
 const MADE = Date.UTC(2026, 0, 1)
 const LATER = MADE + 60_000
 const add = (name: string, writtenAt = MADE) => {
@@ -52,8 +53,8 @@ const record = (id: string, updates: Partial<WorktreeMeta>) => {
 }
 const isOwn = async (checkout: { id: string; path: string }) =>
   (await settleOwnCheckouts(store, repo, [checkout])).has(checkout.id)
-const mayDelete = (checkout: { id: string; path: string }) =>
-  assertMayDeleteCheckout(store, repo, checkout, () => records[checkout.id])
+const mayDelete = (checkout: { id: string; path: string }, confirmedOtherApp = false) =>
+  assertMayDeleteCheckout(store, repo, checkout, () => records[checkout.id], { confirmedOtherApp })
 
 beforeEach(() => {
   separate.value = true
@@ -81,7 +82,8 @@ it('does not take a new checkout at the same path for its own', async () => {
   expect(records[other.id].displayName).toBe('kept')
   expect(await isOwn(other)).toBe(false)
   // Asked again, now knowing that it is another one, a person decides.
-  await expect(mayDelete(other)).resolves.toBeUndefined()
+  await expect(mayDelete(other)).rejects.toThrow('Only a person can delete it')
+  await expect(mayDelete(other, true)).resolves.toBeUndefined()
   expect(existsSync(other.path)).toBe(true)
 })
 
@@ -136,5 +138,5 @@ it("changes nothing under upstream's own name", async () => {
   record(fix.id, { orcaCreatedAt: 1 })
   expect(await isOwn(fix)).toBe(true)
   expect(records[fix.id].orcaCreatedAt).toBe(1)
-  expect(existsSync(join(repo.path, '.git', 'worktrees', 'fix', 'orcavip-created'))).toBe(false)
+  expect(existsSync(markOf('fix'))).toBe(false)
 })
