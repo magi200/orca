@@ -2,7 +2,7 @@ import { useRef, useCallback, useLayoutEffect, useState } from 'react'
 import { useBottomDrawerFollowUp } from '../../components/bottom-drawer/use-bottom-drawer-follow-up'
 import type { RouteAndItemStateModel } from '../screen-state/use-mobile-tasks-route-and-item-state'
 import type { WorkspaceSshRecord } from '../../new-workspace/creation/workspace-ssh-gate'
-import { useProjectRowCommentDraft, useTaskCommentDraft } from '../item-detail/task-draft-rows'
+import { useLinearCommentDraft, useProjectRowComment } from '../item-detail/task-draft-rows'
 import type { BaseRefSearchResult } from '../../../../src/shared/repository/repo-types'
 import type {
   GitHubProjectPartialFailure,
@@ -93,9 +93,7 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
   const [linearStates, setLinearStates] = useState<LinearState[]>([])
   const [linearStatesLoading, setLinearStatesLoading] = useState(false)
   const [linearStatesError, setLinearStatesError] = useState('')
-  const [linearCommentDraft, setLinearCommentDraft] = useTaskCommentDraft(
-    model.actionItem?.provider === 'linear' ? model.actionItem : null
-  )
+  const [linearCommentDraft, setLinearCommentDraft] = useLinearCommentDraft(model)
   const [linearSubIssueTitle, setLinearSubIssueTitle] = useState('')
   const [taskStateHydrated, setTaskStateHydrated] = useState(false)
   const [runtimeTaskSettings, setRuntimeTaskSettings] = useState<RuntimeTaskSettings>({})
@@ -142,7 +140,7 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
   const [projectRowDetailRefreshSeq, setProjectRowDetailRefreshSeq] = useState(0)
   const [projectTitleDraft, setProjectTitleDraft] = useState('')
   const [projectBodyDraft, setProjectBodyDraft] = useState('')
-  const [projectCommentDraft, setProjectCommentDraft] = useProjectRowCommentDraft(projectRowItem)
+  const [projectCommentDraft, setProjectCommentDraft] = useProjectRowComment(model, projectRowItem)
   const [projectEditingCommentId, setProjectEditingCommentId] = useState<string | null>(null)
   const [projectEditingCommentDraft, setProjectEditingCommentDraft] = useState('')
   const [projectReviewersDraft, setProjectReviewersDraft] = useState('')

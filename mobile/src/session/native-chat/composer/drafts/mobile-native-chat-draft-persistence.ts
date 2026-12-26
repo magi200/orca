@@ -14,6 +14,8 @@ import {
 } from '../../../../../../src/shared/agent-session/view/structured-agent-session-host-tab-id'
 import { persistMirroredReadBack } from '../../../../storage/mirrored-storage-keys'
 import type { MobileSessionTab } from '../../../tabs/mobile-session-tabs'
+import { unsavedDraftRows } from '../../../../drafts/unsaved-draft-rows'
+import { mobileNativeChatDraftMerge } from './mobile-native-chat-draft-merge'
 import {
   fitSavedDrafts,
   parseSavedDrafts,
@@ -108,29 +110,50 @@ function deviceStoreBackend(workspace: Workspace, legacyKey: string): DurableDra
   if (!store?.available()) {
     return legacyBackend(legacyKey, workspace.omittedText)
   }
-  const row = deviceStoreDraftBackend(store, workspace.row.key)
+  const fit = (value: unknown) =>
+    fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText)
+  const merge = store.compareDrafts ? mobileNativeChatDraftMerge(fit) : null
+  const row = deviceStoreDraftBackend(
+    store,
+    workspace.row.key,
+    merge ? { merge: merge.recompose } : {}
+  )
+  const write = async (value: unknown, signal?: AbortSignal) => {
+    if (!merge) {
+      return row.write(fit(value), signal)
+    }
+    const written = await row.write(merge.compose(value))
+    if (written) {
+      merge.landed()
+    }
+    unsavedDraftRows.mark(workspace.row.key, !written)
+    return written
+  }
   return {
     startEarlyWrite: store.startEarlyWrite,
+    readBack: async () => {
+      const stored = await (row.readBack ?? row.read)()
+      return stored.ok && merge ? { ok: true, value: merge.readBack(stored.value) } : stored
+    },
     read: async () => {
       const [stored, legacy] = await Promise.all([
         row.read(),
         readLegacySlot(legacyKey).catch(() => new Map<string, MobileNativeChatSavedDraft>())
       ])
+      if (stored.ok) {
+        merge?.loaded(stored.value)
+      }
       if (!stored.ok || legacy.size === 0) {
         return stored
       }
       const merged = new Map([...legacy, ...parseSavedDrafts(stored.value)])
       const value = savedDraftsValue(merged)
-      if (await row.write(value)) {
+      if (await (merge ? write(value) : row.write(value))) {
         await persistMirroredReadBack(legacyKey, null)
       }
       return { ok: true, value }
     },
-    write: (value, signal) =>
-      row.write(
-        fitSavedDrafts(value, (fitted) => fitted, fitsDeviceStore, workspace.omittedText),
-        signal
-      )
+    write
   }
 }
 
@@ -147,7 +170,7 @@ function workspaceFor(hostId: string, worktreeId: string): Workspace {
       sessions: new Map(),
       editedTabs: new Set(),
       omittedText: new Set(),
-      row: durableDraftRow(durableDraftRowKey('chat', worktreeId, ''), {
+      row: durableDraftRow(durableDraftRowKey(hostId, 'chat', worktreeId, ''), {
         backend: () => deviceStoreBackend(created, legacyKey),
         snapshot: () => snapshot(created),
         saved: () => {
