@@ -183,11 +183,11 @@ export const RULES = [
 const at = (file, find, to, count = 1) => ({ file, find, to, count })
 const APP_DATA = `'orca')`
 /** Single places a general rule cannot tell apart. Each must match exactly `count` times.
- *  A name without a folder is found wherever upstream keeps it, and must be the only one of that name. */
+ *  A file is found by the end of its path, and must be the only one; common names need their folder. */
 export const EDITS = [
   at('profile-state-root.ts', `join(paths.appData, ${APP_DATA}`, `join(paths.appData, '${slug}')`),
   at('codex-home-paths.ts', APP_DATA, `'${slug}')`, 3),
-  at('metadata.ts', APP_DATA, `'${slug}')`, 3),
+  at('profile/metadata.ts', APP_DATA, `'${slug}')`, 3),
   at('serve-bundle-coordination.ts', APP_DATA, `'${slug}')`),
   at('managed-wsl-codex-home-registry.ts', `segment === 'orca'`, `segment === '${slug}'`),
   at('worktree-logic.ts', `'orca', 'workspaces'`, `'${slug}', 'workspaces'`),
