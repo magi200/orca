@@ -1,3 +1,4 @@
+import { assertNotOfficialOrcaWorkspace } from '#shared/worktree/visibility/own-creation-record'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { RemoveWorktreeResult } from '../../../../shared/worktree/create-types'
@@ -56,6 +57,8 @@ export async function executeWorktreeRemoval(
   assertWorktreeRemovalOnline(repo, worktreePath)
   const { store } = context
   assertLocalWorktreeRemovalServed(repo, repoId, removalHostId)
+  const removedMeta = resolveWorktreeRemovalMetadata(store, repoId, args.worktreeId, removalHostId)
+  assertNotOfficialOrcaWorkspace(worktreePath, removedMeta)
   const localWorktreeGitOptions = getLocalProjectWorktreeGitOptions(store, repo)
   const hasLocalWorktreeGitOptions = Object.keys(localWorktreeGitOptions).length > 0
   // Resolve hooks and shared link paths before listing worktrees so no async I/O runs between listing and preflight.
@@ -67,7 +70,6 @@ export async function executeWorktreeRemoval(
     repo.path,
     hasLocalWorktreeGitOptions ? localWorktreeGitOptions : undefined
   )
-  const removedMeta = resolveWorktreeRemovalMetadata(store, repoId, args.worktreeId, removalHostId)
   const registeredWorktree = await findRegisteredWorktreeReleasingDiedAddLock(
     repo.path,
     worktreePath,
