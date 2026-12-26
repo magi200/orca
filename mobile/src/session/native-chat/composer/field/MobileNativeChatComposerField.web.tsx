@@ -9,6 +9,7 @@ import {
   MESSAGE_MAX_HEIGHT,
   MESSAGE_MIN_HEIGHT
 } from '../../../../components/composer-input/composer-input-styles'
+import { chatDraftFields } from '../../../../drafts/chat-draft-fields'
 import { useKeyboardOcclusion } from '../../../../platform/keyboard/keyboard-occlusion'
 import { primaryModifierKey } from '../../../../platform/keyboard/primary-modifier-key'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
@@ -192,6 +193,12 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
       }
     })
     const { dom } = instance.view
+    chatDraftFields.set(dom, () => {
+      const scope = draftScope.current
+      return scope && !instance.view.composing && !composition.pending && !composition.text
+        ? { scope, text: promptDoc.promptText(instance.view.state.doc) }
+        : null
+    })
     // Capture-phase keydown runs ahead of ProseMirror, which skips Android Chrome Enter and composing keys.
     const onKeyDown = (event: KeyboardEvent) =>
       void (!event.defaultPrevented && keyDown(instance.view, event))
@@ -218,6 +225,7 @@ export function MobileNativeChatComposerField(props: MobileNativeChatComposerFie
     liveEditor.current = instance
     setEditor(instance)
     return () => {
+      chatDraftFields.delete(dom)
       resize?.disconnect()
       dom.removeEventListener('keydown', onKeyDown, true)
       dom.removeEventListener('compositionend', undoLateCommit)

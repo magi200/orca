@@ -13,7 +13,11 @@ export type BrowserShellStorage = {
   readForInit: (hostId: string, routePathname: string) => PageStorageForInit
   read: (key: string) => string | null
   write: (key: string, value: string | null) => void
-  eraseAll: () => void
+  keys: () => string[]
+  /** `final` when the page is about to leave: writes after it are refused. */
+  eraseAll: (final: boolean) => void
+  /** Drops every entry but `kept` that names `id`, in its key or its value. */
+  eraseNaming: (id: string, kept: string) => void
 }
 
 export function createBrowserShellStorage(store: Storage | null): BrowserShellStorage {
@@ -24,6 +28,12 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
       return null
     }
   }
+  const ownKeys = () =>
+    Object.keys(store ?? {})
+      .filter((key) => key.startsWith(PAGE_KEY_PREFIX))
+      .map((key) => key.slice(PAGE_KEY_PREFIX.length))
+  // Screens still open while signing out save their state once more; it must not outlive the erasing.
+  let erased = false
   return {
     readForInit: (hostId, routePathname) => {
       const storage: Record<string, string> = {}
@@ -46,6 +56,9 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
     },
     read,
     write: (key, value) => {
+      if (erased) {
+        return
+      }
       try {
         if (value === null) {
           store?.removeItem(PAGE_KEY_PREFIX + key)
@@ -56,11 +69,18 @@ export function createBrowserShellStorage(store: Storage | null): BrowserShellSt
         // A full or refused store loses this write, as a dropped bridge write would.
       }
     },
-    eraseAll: () => {
-      for (const key of Object.keys(store ?? {})) {
-        if (key.startsWith(PAGE_KEY_PREFIX)) {
-          store?.removeItem(key)
+    keys: ownKeys,
+    eraseNaming: (id, kept) => {
+      for (const key of ownKeys()) {
+        if (key !== kept && (key.includes(id) || read(key)?.includes(id))) {
+          store?.removeItem(PAGE_KEY_PREFIX + key)
         }
+      }
+    },
+    eraseAll: (final) => {
+      erased ||= final
+      for (const key of ownKeys()) {
+        store?.removeItem(PAGE_KEY_PREFIX + key)
       }
     }
   }

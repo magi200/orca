@@ -46,9 +46,14 @@ type Slot = {
 }
 const slots = new Map<string, Slot>()
 
-/** One row per authority (the paired host, or a server) and automation, `new` for a create. */
-export function automationEditorDraftKey(executionHost?: string, automationId?: string): string {
+/** One row per computer, authority (the paired host, or a server) and automation, `new` for a create. */
+export function automationEditorDraftKey(
+  hostId: string,
+  executionHost?: string,
+  automationId?: string
+): string {
   return durableDraftRowKey(
+    hostId,
     'automation',
     '',
     `${executionHost ?? 'paired'}:${automationId ?? 'new'}`
@@ -133,6 +138,10 @@ export function discardAutomationEditorDraft(key: string): void {
   slot.closed = true
 }
 
-export function dropAutomationEditorDraft(executionHost?: string, automationId?: string): void {
-  discardAutomationEditorDraft(automationEditorDraftKey(executionHost, automationId))
+export function dropAutomationEditorDraft(
+  hostId: string,
+  executionHost?: string,
+  automationId?: string
+): void {
+  discardAutomationEditorDraft(automationEditorDraftKey(hostId, executionHost, automationId))
 }
