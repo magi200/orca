@@ -1180,7 +1180,8 @@
       "archiveHookOnlyInCheckout": "Script archive sẽ không chạy: nó nằm trong orca.yaml của checkout, nhưng thư mục gốc dự án không có orca.yaml.",
       "ignoredUnchecked": "Tệp đã bỏ qua không kiểm tra đầy đủ được",
       "removeTitle": "Gỡ workspace",
-      "removeFolderMessage": "Gỡ \"{{name}}\" khỏi Orca? Thư mục trên đĩa được giữ lại."
+      "removeFolderMessage": "Gỡ \"{{name}}\" khỏi Orca? Thư mục trên đĩa được giữ lại.",
+      "otherApp": "Workspace này không phải do Orca tạo. Có thể {{official}} vẫn đang dùng nó."
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "Xóa \"{{name}}\" ({{branch}})?",
