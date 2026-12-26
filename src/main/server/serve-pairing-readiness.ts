@@ -3,7 +3,7 @@ import { resolveAdvertisedPairingEndpoint } from '../runtime/rpc/server/pairing/
 import { getDefaultPairingAddress } from '../runtime/rpc/server/pairing/network/pairing-network-interfaces'
 import { assertServeProjectRoot, renderServePairingQr } from './serve-pairing-output'
 import { createMobileWebUrl } from '../../shared/mobile-web-bundle/mobile-web-browser-path'
-import { loadBundledMobileWebBundle } from '../runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle'
+import { loadBrowserAppBundle } from '../runtime/rpc/methods/mobile-delivery/browser-app-bundle'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 export async function buildServePairingReadiness(
@@ -50,7 +50,7 @@ export async function buildServePairingReadiness(
           deviceId: offer.deviceId,
           webClientUrl: offer.webClientUrl,
           mobileWebUrl:
-            options.mobilePairing && (await loadBundledMobileWebBundle())
+            options.mobilePairing && (await loadBrowserAppBundle())
               ? createMobileWebUrl(offer.endpoint, offer.pairingUrl)
               : null,
           scope: options.mobilePairing ? 'mobile' : 'runtime',

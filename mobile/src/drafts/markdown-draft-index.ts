@@ -281,6 +281,7 @@ export function wrapMarkdownDraftBackend(
 ): DurableDraftRowBackend {
   slot.backend = draft
   return {
+    readBack: draft.readBack,
     async read() {
       const result = await draft.read()
       if (result.ok && slot.markdown && documentEditDraftSchema.safeParse(result.value).success) {
