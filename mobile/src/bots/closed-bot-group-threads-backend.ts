@@ -48,7 +48,10 @@ const DEFAULT_LEGACY: ClosedBotGroupThreadsLegacyStorage = {
 }
 
 export const closedBotGroupThreadsDeviceKey = (storageKey: string): string =>
-  durableDraftRowKey('bot-group-closed-threads', '', storageKey)
+  durableDraftRowKey(hostOf(storageKey), 'bot-group-closed-threads', '', storageKey)
+
+const hostOf = (storageKey: string): string =>
+  decodeURIComponent(storageKey.slice(CLOSED_THREADS_PREFIX.length).split(':')[0] ?? '')
 
 const readErrorCode = (e: unknown): string | null =>
   typeof e === 'object' && e !== null && 'code' in e && typeof e.code === 'string' ? e.code : null
