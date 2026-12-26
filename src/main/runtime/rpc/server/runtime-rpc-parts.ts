@@ -112,7 +112,8 @@ export function createRuntimeRpcParts({
     phoneCredentials,
     relayPairing,
     serverRelay,
-    teammateDevices
+    teammateDevices,
+    webLoginServers
   } = pairing
   const binaryStreams = new SocketBinaryStreams({
     admission,
@@ -178,6 +179,7 @@ export function createRuntimeRpcParts({
     notices,
     accountPhones,
     serverRelay,
+    webLoginServers,
     delegatedPhones: pairing.delegatedPhones,
     sockets,
     transports,
@@ -190,6 +192,7 @@ export function createRuntimeRpcParts({
     accountPhones,
     stagedReplies,
     serverRelay,
+    webLoginServers,
     shareRequests,
     deviceRequests,
     pairedDeviceContexts,

@@ -27,6 +27,7 @@ export function botAttentionRules(
     isBotHome: (workspaceId) => workspaces.homes.byHome(physicalWorkspaceOf(workspaceId)) !== null,
     isOwnerSession: (sessionId) => isOwnerWorkSession(host.service, sessionId),
     repliesInSlack: (id) => !!host.store && sessionRepliesInSlack(host.store, id),
+    takeOpenNotice: (sessionId) => events.mobileNotifications.takeOpenNoticeOfTurn(sessionId),
     reconcileQuestion: (scope, sessionId, questionId) =>
       events.mobileNotifications.reconcileStructuredQuestionAttention(scope, sessionId, questionId)
   }

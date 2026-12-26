@@ -22,12 +22,14 @@ import { MOBILE_RPC_METHOD_ALLOWLIST } from './runtime-rpc-mobile-method-allowli
 import { isUntaggedTrackerCall, withDefaultScopeServer } from './runtime-rpc-mobile-tracker-methods'
 import type { RuntimeRpcStagedReplies } from './runtime-rpc-staged-replies'
 import type { ShareDeviceRequests } from './share-device-requests'
+import type { WebLoginServerAccess } from './web-login-server-access'
 
 type WebSocketRequestsHost = {
   identity: Pick<HostPairingIdentity, 'deviceRegistry'>
   accountPhones: Pick<AccountPhoneSessions, 'refuses'>
   stagedReplies: Pick<RuntimeRpcStagedReplies, 'admit'>
   serverRelay: Pick<PairedServerRelay, 'relay' | 'hostCatalog' | 'runtimeClients'>
+  webLoginServers: Pick<WebLoginServerAccess, 'hostsFor' | 'phoneUpdateCall' | 'refuses'>
   shareRequests: Pick<ShareDeviceRequests, 'dispatch'>
   deviceRequests: Pick<DeviceRequests, 'dispatch'>
   pairedDeviceContexts: Pick<PairedDeviceContexts, 'contextFor'>
@@ -167,7 +169,7 @@ export class WebSocketRequests {
       return
     }
     request = admitted.request
-    const raw = admitted.rawMessage
+    let raw = admitted.rawMessage
     // Use authenticated scope for dispatcher permissions, never request scope.
     const transport = authenticatedSocket?.transport
     const callerScope = callerScopeOf(
@@ -189,8 +191,22 @@ export class WebSocketRequests {
         request = await withDefaultScopeServer(
           request,
           this.host.runtime,
-          this.host.serverRelay.hostCatalog
+          this.host.webLoginServers.hostsFor(device, this.host.serverRelay.hostCatalog)
         )
+      }
+      if (this.host.webLoginServers.refuses(device, request)) {
+        const why = 'This server is not offered in the web app.'
+        return reply(JSON.stringify(this.host.buildError(request.id, 'forbidden', why)))
+      }
+      const allowed = this.host.webLoginServers.phoneUpdateCall(device, request)
+      if (!allowed) {
+        const refusal = 'remote_update_manual_required'
+        return reply(JSON.stringify(this.host.buildError(request.id, refusal, refusal)))
+      }
+      if (allowed !== request) {
+        request = allowed
+        // A relayed call goes on as its text, so that loses what was named too.
+        raw = JSON.stringify(request)
       }
       const localRequest = relayPhoneRequest(
         {

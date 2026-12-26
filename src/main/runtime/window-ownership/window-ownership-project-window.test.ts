@@ -237,7 +237,8 @@ describe('WindowOwnershipService project-window invariants', () => {
       runtime,
       userDataPath: tmpdir(),
       identity: { deviceRegistry: null },
-      nativeChatDefault: () => false
+      nativeChatDefault: () => false,
+      webLoginServers: { phonesFor: (_server, phones) => phones }
     })
     const { hosts, pairingRevisions, watches } = createProjectCatalogTestHosts(['box', 'other'])
     let runtimeId = 'rt-box'

@@ -1661,6 +1661,7 @@
 1 src/main/warp-themes/auto-discovered-theme-files.ts
 6 src/main/warp-themes/discovery.ts
 1 src/main/warp-themes/index.ts
+1 src/main/web-login/web-login-store.ts # per sign-in, device or settings change writeSecureFileAsync keeps only its renameSync, as account-phones-store does
 2 src/main/webhooks/webhook-call-file.ts
 1 src/main/webhooks/webhook-call-runs.ts
 1 src/main/webhooks/webhook-host-ledger.ts
