@@ -1,3 +1,5 @@
+import { noteKeptProviderRelaysUnderAdministrator } from '../../provider-relay/provider-relay-kept-rebind'
+import { recordDaemonStartupFailure } from './daemon-administrator-refusal'
 import { classifyError } from '../../telemetry/classify-error'
 import { track } from '../../telemetry/client'
 import { hasInProcessTerminalSessions } from '../../providers/pty/kill-all'
@@ -16,6 +18,9 @@ export function reportDaemonError(error: unknown): void {
     `[daemon] STARTUP FAILED — falling back to local PTYs; terminals will not persist across quit. Reason: ${reason}`
   )
   track('daemon_start_failed', classifyError(error))
+  void recordDaemonStartupFailure(reason).catch((failure) =>
+    console.warn('[daemon] Could not record the startup failure:', failure)
+  )
 }
 
 type StartDesktopDaemon = (context: DeferredDaemonInitContext & { lazy: boolean }) => Promise<void>
@@ -33,6 +38,7 @@ export function registerDesktopDaemonRetry(
           lazy: deferred || ctx.manualRestart,
           shouldInstall: () => ctx.shouldInstall() && !hasInProcessTerminalSessions()
         })
+        noteKeptProviderRelaysUnderAdministrator(false)
       } catch (error) {
         if (!ctx.signal.aborted) {
           reportDaemonError(error)
