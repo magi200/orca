@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   applyRule,
   editText,
+  forbiddenLine,
   isShipped,
   locateFile,
   officialFolderLine
 } from './app-identity-checks.mjs'
-import { EDITS, RULES, OFFICIAL_FOLDER_EXCEPTIONS } from './app-identity-rules.mjs'
+import { EDITS, FORBIDDEN, RULES, OFFICIAL_FOLDER_EXCEPTIONS } from './app-identity-rules.mjs'
 
 describe("official Orca's data folder", () => {
   const line = (code, name = 'main/brand-new-file.ts') => officialFolderLine(`src/${name}`, code)
@@ -125,6 +126,31 @@ describe('the files the rename edits', () => {
         problem: expect.stringMatching(/^profile\/metadata\.ts: found \d of 3: /)
       })
     }
+  })
+})
+
+describe('the command on the PATH', () => {
+  const stopped = (file, code) =>
+    FORBIDDEN.filter((rule) => forbiddenLine(rule, file, code) !== null).map(({ name }) => name)
+  const launcher = 'return getBundledLauncherPath(platform, resourcesPath)'
+
+  it('stops when upstream asks for its launcher in a file the rename does not know', () => {
+    for (const file of [
+      'src/main/cli/installation/cli-install-location.ts',
+      'src/main/cli/launchers/cli-launcher-path.ts',
+      'src/main/cli/brand-new-file.ts'
+    ]) {
+      expect(stopped(file, launcher)).toEqual(['official command launcher'])
+    }
+    expect(stopped('src/main/cli/launchers/orca-cli-child-path.ts', launcher)).toEqual([])
+    expect(stopped('src/main/cli/brand-new-file.test.ts', launcher)).toEqual([])
+  })
+
+  it.each([
+    `return platform === 'linux' ? LINUX_CLI_COMMAND_NAME : 'orca'`,
+    `return join(resourcesPath, 'bin', 'orca.exe')`
+  ])('stops when a file still registers %s', (code) => {
+    expect(stopped('src/main/cli/brand-new-file.ts', code)).toEqual(['official command name'])
   })
 })
 
