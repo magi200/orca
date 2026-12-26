@@ -4,7 +4,13 @@
 !macro ORCA_START_APP TARGET ARGS
   ${StdUtils.TestParameter} $0 "orca-keep-administrator"
   ${if} $0 == "true"
+    ClearErrors
     Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" ${ARGS}'
+    ${if} ${Errors}
+      ; An app without its rights can still say what to do; a closed one cannot.
+      ClearErrors
+      ${StdUtils.ExecShellAsUser} $0 "${TARGET}" "open" "${ARGS}"
+    ${endIf}
   ${else}
     ${StdUtils.ExecShellAsUser} $0 "${TARGET}" "open" "${ARGS}"
   ${endIf}
