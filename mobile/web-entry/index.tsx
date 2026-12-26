@@ -90,6 +90,8 @@ import {
 // Body replaced at build time: esbuild has no require.context, so the builder synthesizes one.
 import routeContext from './route-manifest'
 import { preloadBootRoutes } from './boot-route-preload'
+import { readOrcaBridgePageChannel } from '../src/mobile-web-shell/bridge/page-lifecycle/orca-bridge-page-channel'
+import { isBrowserShellDocument } from '../src/mobile-web-shell/browser-shell/browser-shell-presence'
 
 const PAGE_FRAMES = {
   requestFrame: (callback: () => void) => requestAnimationFrame(callback),
@@ -189,6 +191,16 @@ subscribeMobileUiLanguage(() => {
   target.lang = getUiIntlLocale()
 })
 stampPageMountState(target, 'started')
+
+// A plain browser has no app around the page, so it brings its own shell. Awaited so the page reads
+// the bridge only after that shell, which first waits for a pairing, has installed it.
+if (readOrcaBridgePageChannel() === null && isBrowserShellDocument()) {
+  const { installBrowserShell } =
+    await import('../src/mobile-web-shell/browser-shell/browser-shell')
+  await installBrowserShell().catch((error: unknown) => {
+    console.error('[orca-mobile-web-app] browser shell failed to start', error)
+  })
+}
 
 const shellClient = createShellPageClient()
 bootstrapShellPage({
