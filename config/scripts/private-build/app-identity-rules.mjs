@@ -164,11 +164,11 @@ export const RULES = [
     min: 3
   },
   {
-    name: 'projects folder in parts',
+    name: 'workspaces and projects folders in parts',
     files: /^src\//,
-    find: /'orca'(?=,\s*'projects\b)/g,
+    find: /'orca'(?=,\s*'(?:workspaces|projects)\b)/g,
     to: `'${slug}'`,
-    min: 1
+    min: 3
   },
   {
     name: 'default port',
@@ -190,7 +190,6 @@ export const EDITS = [
   at('profile/metadata.ts', APP_DATA, `'${slug}')`, 3),
   at('serve-bundle-coordination.ts', APP_DATA, `'${slug}')`),
   at('managed-wsl-codex-home-registry.ts', `segment === 'orca'`, `segment === '${slug}'`),
-  at('worktree-logic.ts', `'orca', 'workspaces'`, `'${slug}', 'workspaces'`),
   at('create-project-defaults.ts', `(trimmedHomeDir, 'orca')`, `(trimmedHomeDir, '${slug}')`),
   at('orca-root-trace-read.ts', `['orca', `, `['${slug}', `),
   at('windows-update-install-directory.ts', `'orca.exe'`, `'${slug}.exe'`),
