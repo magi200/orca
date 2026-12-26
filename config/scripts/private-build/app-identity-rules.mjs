@@ -130,9 +130,17 @@ export const RULES = [
   {
     name: 'Linux folders',
     files: CODE,
-    find: /(?<=\.local\/share\/|\.cache\/|\.config[}]?\/|Application Support\/|XDG_(?:DATA|CACHE|CONFIG)_HOME[^\s"'`]{0,24}\/)orca(?=[/'"`\s]|$)/gm,
+    find: /(?<=\.local\/share\/|\.cache\/|\.config[}]?\/|Application Support\/|XDG_(?:DATA|CACHE|CONFIG)_HOME[^\s"'`]{0,24}\/)orca(?=[/'"`}\s]|\.$|$)/gm,
     to: slug,
     min: 20
+  },
+  {
+    name: 'Linux folders in parts',
+    files: /^src\//,
+    skip: /\.test\.|test-(?:fixtures?|harness|support)\./,
+    find: /(?<='share',\s*)'orca'/g,
+    to: `'${slug}'`,
+    min: 4
   },
   {
     name: 'Windows folders',
@@ -149,11 +157,18 @@ export const RULES = [
     min: 10
   },
   {
-    name: 'workspaces folder',
+    name: 'workspaces and projects folders',
     files: /^(src|mobile\/src)\//,
-    find: /(?<=[~}/\\]|\/)orca(?=[/\\]+workspaces\b)/g,
+    find: /(?<=[~}/\\]|\/)orca(?=[/\\]+(?:workspaces|projects)\b)/g,
     to: slug,
     min: 3
+  },
+  {
+    name: 'projects folder in parts',
+    files: /^src\//,
+    find: /'orca'(?=,\s*'projects\b)/g,
+    to: `'${slug}'`,
+    min: 1
   },
   {
     name: 'default port',
@@ -175,8 +190,8 @@ export const EDITS = [
   at('metadata.ts', APP_DATA, `'${slug}')`, 3),
   at('serve-bundle-coordination.ts', APP_DATA, `'${slug}')`),
   at('managed-wsl-codex-home-registry.ts', `segment === 'orca'`, `segment === '${slug}'`),
-  at('codex-config-sync-wsl-pass.ts', `'share', 'orca'`, `'share', '${slug}'`),
   at('worktree-logic.ts', `'orca', 'workspaces'`, `'${slug}', 'workspaces'`),
+  at('create-project-defaults.ts', `(trimmedHomeDir, 'orca')`, `(trimmedHomeDir, '${slug}')`),
   at('orca-root-trace-read.ts', `['orca', `, `['${slug}', `),
   at('windows-update-install-directory.ts', `'orca.exe'`, `'${slug}.exe'`),
   at('native/windows-cli-launcher/src/main.rs', 'base.join("orca")', `base.join("${slug}")`),
