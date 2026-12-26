@@ -378,3 +378,22 @@ export const FORBIDDEN = [
   { name: 'official port', files: /^src\/main\//, find: /DEFAULT_WS_PORT = 6768/ },
   { name: 'official links', files: /^src\/main\//, find: /ProtocolClient\('orca'\)/ }
 ]
+
+/** Code that may name official Orca's data folder, each with its reason. Everything else stops the build. */
+export const OFFICIAL_FOLDER_EXCEPTIONS = [
+  {
+    file: 'external-palette-watcher.ts',
+    code: [`join(configHome, 'orca', 'theme.toml')`],
+    reason: 'A theme the user writes by hand; it is only read, so both apps may show it.'
+  },
+  {
+    file: 'settings-file-path.ts',
+    code: [
+      `join(home, 'Library', 'Application Support', 'orca')`,
+      `join(process.env.APPDATA, 'orca')`,
+      `join(process.env.XDG_CONFIG_HOME || join(home, '.config'), 'orca')`
+    ],
+    reason:
+      'Only compared with, never opened. Renaming it would move the settings file of installed copies.'
+  }
+]
