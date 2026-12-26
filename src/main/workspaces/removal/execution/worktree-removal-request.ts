@@ -28,4 +28,6 @@ export type RemoveWorktreeArgs = {
   snapshotPruneBatchId?: string
   /** Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. */
   requireMissingCheckout?: boolean
+  /** A person confirmed deletion after being told this app did not make the workspace. */
+  confirmedOtherApp?: boolean
 }

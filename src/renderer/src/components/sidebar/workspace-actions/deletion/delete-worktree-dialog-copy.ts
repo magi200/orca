@@ -1,4 +1,5 @@
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { getOfficialOrcaName } from '../../../../../../shared/orca-profiles/official-orca'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -204,6 +205,34 @@ export function getDeleteWorktreeDialogTitle(
     })
   }
   return t('worktree.delete.singleTitle', 'Delete {{name}}?', { name })
+}
+
+/** Said in the question before a workspace of another app may be deleted; null when all are this app's. */
+export function getOtherAppWorkspacesWarning(
+  otherAppCount: number,
+  targetCount: number,
+  t: Translate = translate
+): string | null {
+  if (otherAppCount === 0) {
+    return null
+  }
+  const official = getOfficialOrcaName()
+  return targetCount === 1
+    ? t(
+        'worktree.delete.otherApp',
+        'Orca did not make this workspace. {{official}} may still be using it.',
+        { official }
+      )
+    : t(
+        'worktree.delete.otherAppBatch',
+        'Orca did not make {{count}} of these workspaces. {{official}} may still be using them.',
+        {
+          count: otherAppCount,
+          official,
+          defaultValue_one:
+            'Orca did not make {{count}} of these workspaces. {{official}} may still be using it.'
+        }
+      )
 }
 
 export function getTaskDeletionReview(
