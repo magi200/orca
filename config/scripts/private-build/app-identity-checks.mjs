@@ -7,16 +7,29 @@ const NOT_SHIPPED =
 
 /** A place in the text where official Orca's data folder is still used, or -1.
  *  The name alone means many things (the command, a chat's author), so only a folder's surroundings count. */
-export function findOfficialFolder(text) {
+export function findOfficialFolder(source) {
+  // const NAME = 'orca' ... join(appData, NAME) reads like join(appData, 'orca'); lines stay the same.
+  const constants = [...source.matchAll(/\bconst (\w+)(?::[^=\n]+)? = (['"`])orca\2/g)]
+  const text = constants.reduce(
+    (left, [, name]) =>
+      left.replace(new RegExp(String.raw`(?<!const |[\w.$])${name}\b`, 'g'), `'orca'`),
+    source
+  )
   const base = String.raw`(?:share|state|\.config|\.cache|\.local|Application Support|Roaming|Local|AppData|Programs)`
   const owner = String.raw`(?:appData|APPDATA|XDG_\w+_HOME|(?:config|data|cache|state|user)(?:Home|Dir|Root|Path)|\bhome\w*|tmpdir)`
   const places = [
     // join(home, '.config', 'orca'), or the same parts in a list
-    new RegExp(String.raw`(['"\x60])${base}\1\)?\s*,\s*(['"\x60])orca\2`),
+    new RegExp(String.raw`(['"\x60])${base}\1\){0,3}\s*,\s*(['"\x60])orca\2`),
     // join(appData, 'orca')
     new RegExp(String.raw`${owner}[^,\n]{0,30},\s*(['"\x60])orca\1`, 'i'),
-    // join(anything, 'orca', 'more')
-    /\bjoin\((?:[^()'"`]|\([^()]*\)){0,200}(['"`])orca\1\s*,/,
+    // join(anything, 'orca', 'more') and join(anything, 'orca/more'), also with resolve
+    /\b(?:join|resolve)\((?:[^()'"`]|\([^()]*\)){1,200}(['"`])orca(?:\1\s*,|[\\/])/,
+    // [homeDir, 'orca', 'more'], joined later; a command list starts with its command instead
+    /\[\s*(?:\.\.\.)?[\w.]*(?:home|dir|root|path|folder)\w*(?:\([^()]*\))?\s*,\s*(['"`])orca\1/i,
+    // const CACHE_SEGMENTS = ['orca', 'more']
+    /\b\w*(?:SEGMENTS?|PARTS|DIRS?|FOLDERS?|PATHS?)\w*(?::[^=\n]+)?\s*=\s*\[(?:[^\]'"`]|(['"`])[\w. -]+\1){0,20}(['"`])orca\2/i,
+    // 'orca', 'workspaces' in any list or call: words that name a folder and no command
+    /(['"`])orca\1\s*,\s*(['"`])(?:workspaces|projects|appimage|cache|logs|data|state)(?:\2|[\\/])/,
     // ~/.config/orca, %APPDATA%\orca, ${XDG_DATA_HOME:-$HOME/.local/share}/orca
     /(?:\.local[\\/]+(?:share|state)|\.cache|\.config|Application Support|APPDATA%?|AppData[\\/]+\w+|Roaming|XDG_\w+_HOME[^\s"'`]{0,24})[})"']*[\\/]+orca(?=[\\/'"`}\s]|$)/m,
     // `${appData}/orca`, appData + '/orca'
