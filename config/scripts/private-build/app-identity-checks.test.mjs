@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { editText, locateFile, officialFolderLine } from './app-identity-checks.mjs'
-import { EDITS, OFFICIAL_FOLDER_EXCEPTIONS } from './app-identity-rules.mjs'
+import {
+  applyRule,
+  editText,
+  isShipped,
+  locateFile,
+  officialFolderLine
+} from './app-identity-checks.mjs'
+import { EDITS, RULES, OFFICIAL_FOLDER_EXCEPTIONS } from './app-identity-rules.mjs'
 
 describe("official Orca's data folder", () => {
   const line = (code, name = 'main/brand-new-file.ts') => officialFolderLine(`src/${name}`, code)
@@ -119,5 +125,76 @@ describe('the files the rename edits', () => {
         problem: expect.stringMatching(/^profile\/metadata\.ts: found \d of 3: /)
       })
     }
+  })
+})
+
+describe('the places a rule must find', () => {
+  const ruleOf = (name) => RULES.find((rule) => rule.name === name)
+  const files = (entries) =>
+    new Map(Object.entries(entries).map(([file, text]) => [file, { text }]))
+  const variables = (count) => `process.env.ORCA_USER_DATA_PATH\n`.repeat(count)
+
+  it('stops when the rename misses the app, however many tests still match', () => {
+    const rule = ruleOf('environment')
+    const contents = files({
+      'src/main/profile.ts': 'process.env.UPSTREAM_CALLS_IT_SOMETHING_ELSE',
+      'src/main/profile.test.ts': variables(rule.min * 10),
+      'tests/e2e/profile.ts': variables(rule.min * 10),
+      'config/scripts/development/run.mjs': variables(rule.min * 10)
+    })
+    expect(applyRule(rule, contents)).toMatchObject({
+      shipped: 0,
+      others: rule.min * 30,
+      problem: `rule "environment" matched 0 times in the app, expected at least ${rule.min}`
+    })
+  })
+
+  it('stops when only part of the app is missed', () => {
+    const rule = ruleOf('environment')
+    const found = (count) =>
+      applyRule(rule, files({ 'src/main/profile.ts': variables(count) })).problem
+    expect(found(rule.min - 1)).toMatch(/expected at least/)
+    expect(found(rule.min)).toBeNull()
+  })
+
+  it('does not stop because upstream removed tests, and still renames those that are left', () => {
+    const rule = ruleOf('environment')
+    const contents = files({
+      'src/main/profile.ts': variables(rule.min),
+      'src/main/profile.test.ts': variables(1)
+    })
+    expect(applyRule(rule, contents).problem).toBeNull()
+    for (const { text } of contents.values()) {
+      expect(text).toMatch(/ORCAVIP_USER_DATA_PATH/)
+      expect(text).not.toMatch(/ORCA_/)
+    }
+  })
+
+  it('counts tests only for the rule that has nothing to rename in the app', () => {
+    expect(RULES.filter(({ testsOnly }) => testsOnly).map(({ name }) => name)).toEqual([
+      'folders in tests'
+    ])
+    const rule = ruleOf('folders in tests')
+    const contents = files({
+      'src/a.test.ts': `join(root, 'Application Support', 'orca', 'x')\njoin(appData, 'orca')\n'/tmp/xdg-data/orca/'`
+    })
+    expect(applyRule(rule, contents)).toMatchObject({ shipped: 0, others: 3, problem: null })
+    expect(contents.get('src/a.test.ts').text).not.toMatch(/orca\b/)
+    expect(applyRule(rule, files({ 'src/a.test.ts': '' })).problem).toMatch(/0 times in tests/)
+  })
+
+  it.each([
+    ['src/main/window.ts', true],
+    ['mobile/src/home/HomeScreen.tsx', true],
+    ['native/windows-cli-launcher/src/main.rs', true],
+    ['config/electron-builder.config.cjs', true],
+    ['src/main/window.test.ts', false],
+    ['src/main/window.test-fixture.ts', false],
+    ['src/renderer/src/component-fixtures/panel.ts', false],
+    ['native/computer-use-macos/Tests/PolicyTests.swift', false],
+    ['tests/e2e/window.ts', false],
+    ['config/scripts/development/run.mjs', false]
+  ])('knows whether %s ships', (file, ships) => {
+    expect(isShipped(file)).toBe(ships)
   })
 })
