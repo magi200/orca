@@ -75,7 +75,11 @@ export function AutomationEditorSheet(props: {
           current={request.row?.automation}
           section={request.section}
           initialDraft={request.initialDraft}
-          draftKey={automationEditorDraftKey(props.executionHost, request.row?.automation.id)}
+          draftKey={automationEditorDraftKey(
+            props.hostId,
+            props.executionHost,
+            request.row?.automation.id
+          )}
           onDraftChange={props.onDraftChange}
           leaveGuard={props.leaveGuard}
           capabilities={catalog.capabilities}
