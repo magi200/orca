@@ -80,6 +80,7 @@ export type RuntimeBots = {
     isBotHome: (workspaceId: string) => boolean
     isOwnerSession: (sessionId: string) => boolean
     repliesInSlack: (id: string) => boolean
+    takeOpenNotice: (sessionId: string) => string | undefined
     reconcileQuestion: (
       scope: AgentSessionExecutionLocation,
       sessionId: string,
