@@ -17,6 +17,8 @@ const NODE_RUNTIME_INCLUDE = [
   'src/main/web-login/web-login-listener.test.ts',
   // Node http's own deadlines end unfinished requests, as in Electron main.
   'src/main/web-login/web-login-service.integration.test.ts',
+  // Node http's own reading of odd request lines and headers is what a stranger meets.
+  'src/main/web-login/web-login-entry-points.integration.test.ts',
   // Forks the plugin host entry over Node's advanced-serialization IPC, as Electron main does.
   'src/main/plugins/workers/plugin-host-entry.test.ts',
   // Forks the launch helper over the same IPC, as orcad does.
