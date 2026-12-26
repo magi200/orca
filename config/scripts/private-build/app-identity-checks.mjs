@@ -5,6 +5,44 @@ import { OFFICIAL_FOLDER_EXCEPTIONS } from './app-identity-rules.mjs'
 const NOT_SHIPPED =
   /\.test\.|__fixtures__|\/fixtures\/|\.fixture\.|test-(?:fixtures?|harness|support)\.|-eval\//
 
+const APP_FILES =
+  /^(?:src|native|resources|mobile\/(?:src|app|web-entry|modules|locales)|config\/nsis)\/|^(?:config\/electron-builder\.config\.cjs|electron\.vite\.config\.ts)$/
+const TEST_FOLDERS = /(?:^|\/)(?:tests?|__tests__|component-fixtures)\//i
+
+/** Whether a file is part of the app a person installs, not a test, a build script or a sample. */
+export const isShipped = (file) =>
+  APP_FILES.test(file) && !NOT_SHIPPED.test(file) && !TEST_FOLDERS.test(file)
+
+/** Applies one rule to every file, and says so when too few places in the app itself were found. */
+export function applyRule({ name, files, skip, find, to, min, testsOnly = false }, contents) {
+  let shipped = 0
+  let others = 0
+  for (const [file, entry] of contents) {
+    if (!files.test(file) || skip?.test(file)) {
+      continue
+    }
+    let count = 0
+    entry.text = entry.text.replace(find, (match) => {
+      count += 1
+      return typeof to === 'function' ? to(match) : to
+    })
+    if (isShipped(file)) {
+      shipped += count
+    } else {
+      others += count
+    }
+  }
+  const counted = testsOnly ? others : shipped
+  return {
+    shipped,
+    others,
+    problem:
+      counted < min
+        ? `rule "${name}" matched ${counted} times in ${testsOnly ? 'tests' : 'the app'}, expected at least ${min}`
+        : null
+  }
+}
+
 /** A place in the text where official Orca's data folder is still used, or -1.
  *  The name alone means many things (the command, a chat's author), so only a folder's surroundings count. */
 export function findOfficialFolder(source) {
