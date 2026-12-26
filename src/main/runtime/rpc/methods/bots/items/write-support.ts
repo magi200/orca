@@ -122,7 +122,8 @@ export async function writeResult(
         owner,
         item!,
         write,
-        record.actsForAccounts
+        record.actsForAccounts,
+        writer.sessionId
       )
     }
   }
