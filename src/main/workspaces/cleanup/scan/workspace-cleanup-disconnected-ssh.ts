@@ -1,3 +1,4 @@
+import { maySuggestRemoval } from '#shared/worktree/visibility/own-creation-record'
 import { basename } from 'node:path'
 import {
   getRepoExecutionHostId,
@@ -36,7 +37,7 @@ export function synthesizeDisconnectedSshCleanupCandidates(
         continue
       }
       const meta = readWorktreeMetaForHost(store, worktreeId, executionHostId)
-      if (isWorktreeMetaOwnedByRepo(repo, meta, repoOwnerCount)) {
+      if (isWorktreeMetaOwnedByRepo(repo, meta, repoOwnerCount) && maySuggestRemoval(meta)) {
         candidates.push(createDisconnectedSshCandidate(repo, scannedAt, worktreeId, meta))
       }
     }
@@ -50,7 +51,10 @@ export function synthesizeDisconnectedSshCleanupCandidates(
       continue
     }
     const meta = getRepoOwnedWorktreeMeta(repo, worktreeId, allMeta, repoOwnerCount)
-    const candidate = meta && createDisconnectedSshCandidate(repo, scannedAt, worktreeId, meta)
+    const candidate =
+      meta &&
+      maySuggestRemoval(meta) &&
+      createDisconnectedSshCandidate(repo, scannedAt, worktreeId, meta)
     if (candidate && (includeAllWorkspaces || candidate.reasons.length > 0)) {
       candidates.push(candidate)
     }

@@ -9,6 +9,7 @@ import {
   ModifierDoubleTapDetector,
   toModifierDoubleTapEvent
 } from '../../../../../../shared/keybindings/modifier-double-tap-detector'
+import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 
 function isImeCompositionEvent(event: KeyboardEvent): boolean {
@@ -17,10 +18,12 @@ function isImeCompositionEvent(event: KeyboardEvent): boolean {
 
 export function shouldShowWorktreeContextMenuDeleteShortcut(args: {
   isMultiContext: boolean
-  worktree: Pick<Worktree, 'isMainWorktree'>
+  worktree: Pick<Worktree, 'isMainWorktree' | 'path' | 'createdAt' | 'createdWithAgent'>
   batchDeleteCount: number
 }): boolean {
-  return args.isMultiContext ? args.batchDeleteCount > 0 : !args.worktree.isMainWorktree
+  return args.isMultiContext
+    ? args.batchDeleteCount > 0
+    : !args.worktree.isMainWorktree && !belongsToOfficialOrca(args.worktree.path, args.worktree)
 }
 
 export function useWorktreeContextMenuDeleteShortcut(args: {
