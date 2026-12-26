@@ -1,3 +1,4 @@
+import { homedir } from 'node:os'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
@@ -132,7 +133,7 @@ export async function assertMayDeleteCheckout(
   if (hasOwnCreationRecord(before) && !own.has(checkout.id)) {
     throw differentCheckoutAtPathError(checkout.path)
   }
-  assertNotOfficialOrcaWorkspace(checkout.path, readRecord())
+  assertNotOfficialOrcaWorkspace(checkout.path, readRecord(), homedir())
 }
 
 /** The record to delete by, once `assertMayDeleteCheckout` allows it. */
