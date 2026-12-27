@@ -49,7 +49,7 @@ import { scanUntilNotOvertaken } from '../../../workspaces/catalog/overtaken-sca
 import { keptUnlistedWorktreeIds } from '../../../workspaces/removal/kept-unlisted-worktrees'
 import { withoutInFlightWorktreeCreates } from '../../../workspaces/creation/worktree-create-in-flight'
 import { releaseWslStoppedWorktreeRescan } from '../../../wsl/discovery/wsl-stopped-worktree-rescan-registry'
-import { composeWorktreeId } from '../../../../shared/worktree/id'
+import { composeWorktreeId } from '#shared/worktree/id'
 import { settleOwnCheckouts } from '../../../workspaces/ownership/settle-own-checkouts'
 import { isUnavailableWorktreeCatalogRoot } from '../../../workspaces/catalog/worktree-catalog-scan-availability'
 import { WorktreeRecordsUnreadableError } from '../../../git/worktrees/catalog/worktree-list-from-records'
