@@ -285,7 +285,7 @@ describe('backend core IPC forwarding and host', () => {
 
     await expect(killHandler(event, { pid: process.pid, port: 9222 })).resolves.toEqual({
       ok: false,
-      reason: 'Orca cannot stop its own process.'
+      reason: 'OrcaVIP cannot stop its own process.'
     })
     expect(callRuntimeControl).not.toHaveBeenCalled()
 

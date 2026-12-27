@@ -287,7 +287,7 @@ export default function EditHostScreen() {
                   setAddress(value)
                   setSaveError(null)
                 }}
-                placeholder="192.168.1.10:6768"
+                placeholder="192.168.1.10:6868"
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="off"

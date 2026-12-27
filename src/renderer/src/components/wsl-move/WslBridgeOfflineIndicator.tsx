@@ -76,7 +76,7 @@ export function WslBridgeOfflineMenu({
               <div className="text-xs font-normal text-muted-foreground">
                 {t(
                   'wslMove.offline.wayBack',
-                  'To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart Orca.'
+                  'To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart OrcaVIP.'
                 )}
               </div>
             ) : null}
@@ -94,7 +94,7 @@ export function WslBridgeOfflineMenu({
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem variant="destructive" onSelect={project.onRemove}>
-          {t('wslMove.offline.remove', 'Remove from Orca…')}
+          {t('wslMove.offline.remove', 'Remove from OrcaVIP…')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

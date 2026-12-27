@@ -181,7 +181,7 @@ export function buildDefaultSettings(args: {
     showMobileButton: false,
     showPinnedWorktreesInGroups: false,
     ctrlTabOrderMode: 'mru',
-    // Why: Orca-first keeps core shortcuts working from a focused terminal; TUI-ownership users opt in.
+    // Why: OrcaVIP-first keeps core shortcuts working from a focused terminal; TUI-ownership users opt in.
     terminalShortcutPolicy: 'orca-first',
     floatingTerminalEnabled: false,
     browserClientHostedRemoteEnabled: true,

@@ -54,7 +54,7 @@ export function oldestMailSender(
   return { from: unread[0].from_handle, caller: senderCaller(db, unread[0]) }
 }
 
-// Only the recorded answer passed the consumer check; a plain reply from `run:` (or Orca's own
+// Only the recorded answer passed the consumer check; a plain reply from `run:` (or OrcaVIP's own
 // unanswered-question notice) carries no proof its writer coordinates the Run.
 function dispatchAnsweredByRun(db: OrchestrationDb, message: UnreadMail): string | undefined {
   if (message.from_handle !== `run:${message.run_id}` || !message.reply_to) {
@@ -64,7 +64,7 @@ function dispatchAnsweredByRun(db: OrchestrationDb, message: UnreadMail): string
   return question?.answer_message_id === message.id ? question.dispatch_id : undefined
 }
 
-/** The sender continues as itself: a session as its session, a paired Orca as the coordinator of its Run. */
+/** The sender continues as itself: a session as its session, a paired OrcaVIP as the coordinator of its Run. */
 function senderCaller(
   db: OrchestrationDb,
   message: UnreadMail

@@ -138,7 +138,7 @@ export function buildPtyHostEnv(
       wslHookRelay.ensureForDistro(distro, opts.selectedCodexHomePath, wslLaunchKind)
       const guestEndpoint = wslHookRelay.getGuestEndpointFilePath(distro)
       if (guestEndpoint) {
-        baseEnv.ORCA_AGENT_HOOK_ENDPOINT = guestEndpoint
+        baseEnv.ORCAVIP_AGENT_HOOK_ENDPOINT = guestEndpoint
       }
       const guestOptions = { ...opts, ...opts.wslClaudePreparation }
       claude.applyWslClaudeAgentViewEnv(baseEnv, guestOptions, wslHookRelay, distro)
@@ -159,7 +159,7 @@ export function buildPtyHostEnv(
     }
   }
 
-  // Preserve the user's Pi config/session root; install only Orca-owned extension files.
+  // Preserve the user's Pi config/session root; install only OrcaVIP-owned extension files.
   const locate = (agent: 'pi' | 'omp') => opts.awaitingHookDecision && !allowLocalHook?.(agent)
   if (opts.agentStatusHooksEnabled || opts.awaitingHookDecision) {
     clearPiAgentShadowEnv(baseEnv, 'pi')
@@ -286,7 +286,7 @@ export function buildPtyHostEnv(
   // WSL wrapper state and development CLI routing require the owning instance's userData root.
   if (opts.isWsl) {
     wslInteropHealthMonitor.noteActivity(opts.wslDistro ?? null)
-    baseEnv.ORCA_USER_DATA_PATH = opts.userDataPath
+    baseEnv.ORCAVIP_USER_DATA_PATH = opts.userDataPath
     // Advertise the managed WSL CLI name for agent guidance.
     baseEnv.ORCA_CLI_COMMAND = getWslCliCommandName(opts.isPackaged)
     const managedCliDir = getManagedWslCliDir(opts)
@@ -295,7 +295,7 @@ export function buildPtyHostEnv(
     }
   } else {
     if (!opts.isPackaged) {
-      baseEnv.ORCA_USER_DATA_PATH ??= opts.userDataPath
+      baseEnv.ORCAVIP_USER_DATA_PATH ??= opts.userDataPath
     }
     delete baseEnv.ORCA_CLI_COMMAND
   }

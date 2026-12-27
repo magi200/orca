@@ -22,7 +22,7 @@ function assertHostSupportsSignIn(
   return assertHostCapability(
     ctx,
     capability,
-    'The running Orca on this host is too old to sign in from the terminal. Update Orca on this host and try again.'
+    'The running OrcaVIP on this host is too old to sign in from the terminal. Update OrcaVIP on this host and try again.'
   )
 }
 
@@ -44,11 +44,11 @@ function formatStatus(status: OrcaAccountServerStatus): string {
     lines.push(`Signed in as ${status.email ?? 'unknown'}${org}`)
     if (status.lastConfirmedAt) {
       lines.push(
-        `Last confirmed by Orca Cloud: ${new Date(status.lastConfirmedAt).toLocaleString()}`
+        `Last confirmed by OrcaVIP Cloud: ${new Date(status.lastConfirmedAt).toLocaleString()}`
       )
     }
   } else if (status.state === 'unconfigured') {
-    lines.push('Orca account sign-in is not configured for this build.')
+    lines.push('OrcaVIP account sign-in is not configured for this build.')
   } else {
     lines.push(
       status.state === 'reconnect-required' ? 'Signed out: sign in again.' : 'Not signed in.'
@@ -61,7 +61,7 @@ function formatStatus(status: OrcaAccountServerStatus): string {
   if (warning) {
     lines.push(warning)
   } else if (status.storage.kind === 'refused') {
-    lines.push(`Orca can't save a sign-in on this host: ${status.storage.reason}`)
+    lines.push(`OrcaVIP can't save a sign-in on this host: ${status.storage.reason}`)
   }
   return lines.join('\n')
 }
@@ -111,7 +111,7 @@ export async function runAuthLogin(
       const warning = describeStorageWarning(before)
       process.stderr.write(
         [
-          `Sign in Orca on ${prompt.machineLabel}:`,
+          `Sign in OrcaVIP on ${prompt.machineLabel}:`,
           '',
           `  ${prompt.verificationUrl}`,
           '',

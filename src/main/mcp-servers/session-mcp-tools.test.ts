@@ -10,7 +10,7 @@ const calendar: BotToolServer = {
   credential: 'calendar-credential'
 }
 
-describe('a launch bound to this run of Orca', () => {
+describe('a launch bound to this run of OrcaVIP', () => {
   it('holds only while a relay token reaches the agent, and strips token and NO_PROXY when shadowed', async () => {
     const host = { folder: '/tmp/host-list', servers: [calendar] }
     const codex = await SessionMcpTools.for(relay, { bot: null, agent: 'codex' }, { host })

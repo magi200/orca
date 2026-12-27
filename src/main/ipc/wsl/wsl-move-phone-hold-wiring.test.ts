@@ -1,4 +1,4 @@
-// The two places a phone hold reaches: Orca's own moves, and the line in the preview.
+// The two places a phone hold reaches: OrcaVIP's own moves, and the line in the preview.
 import { afterEach, expect, it, vi } from 'vitest'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
 import type { WslMoveOrchestratorPorts } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-ports'
@@ -43,7 +43,7 @@ import { registerWslMoveWiring } from './wsl-move-driver-wiring'
 
 afterEach(() => void vi.useRealTimers())
 
-it("holds Orca's own moves for a relayed phone, and warns in the dialog's preview", () => {
+it("holds OrcaVIP's own moves for a relayed phone, and warns in the dialog's preview", () => {
   vi.useFakeTimers({ toFake: ['Date'], now: 0 })
   const paired = { name: '', pairedAt: 0, lastSeenAt: 0 }
   const devices: DeviceEntry[] = [{ ...paired, deviceId: 'computer', scope: 'runtime' }]

@@ -120,7 +120,7 @@ describe('a structured worker whose agent is slow to start', () => {
   })
 })
 
-// #83924: seen working before its start was marked unknown, a slow worker ran its task while Orca kept the
+// #83924: seen working before its start was marked unknown, a slow worker ran its task while OrcaVIP kept the
 // Task blocked and refused its progress notes until the turn ended.
 it('counts a slow worker as started once its agent takes the brief', async () => {
   const { current, release } = await workerWithHeldStart()

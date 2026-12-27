@@ -73,7 +73,7 @@ export function botGroupTurnOpenedBy(
   })
 }
 
-/** The operation this turn answers: its opener's, or the one whose cut answer Orca carries on in it. */
+/** The operation this turn answers: its opener's, or the one whose cut answer OrcaVIP carries on in it. */
 export function botGroupAnsweredOperation(
   snapshot: GroupJournal,
   turnItemId: string,
@@ -130,7 +130,7 @@ export function botGroupTurnContinued(
     : []
 }
 
-/** Any host send naming no sender and not a queued card: in a group seat, Orca's own continue of
+/** Any host send naming no sender and not a queued card: in a group seat, OrcaVIP's own continue of
  *  the work before it (after a usage limit or a restart, an idle compaction). Room posts name the
  *  person or omit origin, and mail names its sender. */
 export const botGroupOrcaContinue = (
@@ -144,7 +144,7 @@ export const isCommandTurn = (send: AgentJournalSubmission, turnItemId: string):
   structuredAgentSessionCommandTurn(send.clientMessageId).itemId === turnItemId
 
 /** The group operation of the newest turn through this one that a message opened: a turn the agent
- *  opened on its own, as a background task's end wakes it, or Orca's continue opened, continues
+ *  opened on its own, as a background task's end wakes it, or OrcaVIP's continue opened, continues
  *  the one before it, past any compaction. */
 export function botGroupLatestOperation(
   snapshot: GroupJournal,

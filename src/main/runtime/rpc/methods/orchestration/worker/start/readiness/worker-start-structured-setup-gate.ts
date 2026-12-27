@@ -7,7 +7,7 @@ import { errorMessage } from '../../../../../../../../shared/errors/error-messag
 
 export type StructuredWorkerSetupGate = {
   satisfied: boolean
-  /** `exited`, `timeout`, or `unobserved` when Orca lost sight of Setup (see `reason`). */
+  /** `exited`, `timeout`, or `unobserved` when OrcaVIP lost sight of Setup (see `reason`). */
   status: string
   reason?: string
   /** A setup gate has no agent prompt to block on; declared so the wait union stays property-typed. */

@@ -53,7 +53,7 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
         setError(
           translate(
             'tasks.projectBoard.addRepoBeforeCreateWorkspace',
-            'Add the project item repository to Orca before creating a workspace.'
+            'Add the project item repository to OrcaVIP before creating a workspace.'
           )
         )
         return

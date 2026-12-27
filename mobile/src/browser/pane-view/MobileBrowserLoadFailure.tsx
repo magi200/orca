@@ -38,8 +38,8 @@ export type MobileBrowserLoadFailureState = {
   connecting: boolean
   /** The certificate warning's way past; the pane offers it in ⋯, never beside Retry. */
   proceedUnsafe: (() => void) | null
-  /** Proceeding needs a newer Orca on the computer; said once as the shared update toast. */
-  /** The refused proceed that needs a newer Orca on the computer, said once as the shared update toast. */
+  /** Proceeding needs a newer OrcaVIP on the computer; said once as the shared update toast. */
+  /** The refused proceed that needs a newer OrcaVIP on the computer, said once as the shared update toast. */
   hostUpdateChallengeId: string | null
 }
 
@@ -252,13 +252,13 @@ function certificateFailureDescription(t: Translate, code: number, host: string)
   if (reason === 'authority-invalid') {
     return t(
       'browser.loadFailure.certificateAuthorityInvalid',
-      "Orca doesn't trust the authority that issued the certificate for {{value0}}.",
+      "OrcaVIP doesn't trust the authority that issued the certificate for {{value0}}.",
       { value0: host }
     )
   }
   return t(
     'browser.loadFailure.certificateVerificationFailed',
-    "Orca couldn't verify the certificate for {{value0}}.",
+    "OrcaVIP couldn't verify the certificate for {{value0}}.",
     { value0: host }
   )
 }
@@ -283,7 +283,7 @@ function certificateProceedFailureText(
   if (kind === 'request-failed') {
     return t(
       'browser.loadFailure.certificateProceedFailed',
-      'Orca could not approve this certificate request. Retry the page and try again.'
+      'OrcaVIP could not approve this certificate request. Retry the page and try again.'
     )
   }
   return t(

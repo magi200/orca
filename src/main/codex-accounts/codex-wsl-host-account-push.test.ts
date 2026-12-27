@@ -42,7 +42,7 @@ beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'orca-made-up-codex-'))
   vi.stubEnv('HOME', folder)
   vi.stubEnv('CODEX_HOME', undefined)
-  vi.stubEnv('ORCA_USER_DATA_PATH', folder)
+  vi.stubEnv('ORCAVIP_USER_DATA_PATH', folder)
   installFakeAppEnvironment({ getPath: () => folder })
 })
 afterEach(() => {
@@ -64,7 +64,7 @@ it.skipIf(platform === 'win32').each([
   'gives a host its Codex account later when the distro stops while %s (command %i)',
   async (stopsWhile, command) => {
     const distro = `made-up-${stopsWhile.replaceAll(' ', '-')}-${command}`
-    const accountHome = '/home/dev/.local/share/orca/codex-accounts/a/home'
+    const accountHome = '/home/dev/.local/share/orcavip/codex-accounts/a/home'
     const store = createSqliteTestStore(Store, { dataFile: join(folder, 'orca-data.json') })
     mainProcessState.core.codexRuntimeHome = new CodexRuntimeHomeService(store)
     store.updateSettings({

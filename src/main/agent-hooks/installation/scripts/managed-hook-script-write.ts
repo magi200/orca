@@ -56,7 +56,7 @@ export function writeManagedScript(
       }
     }
   } catch (error) {
-    // Orca's own script is not a settings file the user can fix.
+    // OrcaVIP's own script is not a settings file the user can fix.
     rethrowFileWriteError(error, '')
   }
 }
