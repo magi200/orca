@@ -1,4 +1,4 @@
-import type { PublicKnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 
 // Why an accessor, not an import of the store: what reads it loads from inside store slices.
 let readKnown: () => readonly PublicKnownRuntimeEnvironment[] = () => []
