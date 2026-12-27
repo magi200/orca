@@ -1,13 +1,13 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store/index'
-import { getOfficialOrcaName } from '../../../../../../shared/orca-profiles/official-orca'
-import type { Worktree } from '../../../../../../shared/worktree/types'
-import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { getOfficialOrcaName } from '#shared/orca-profiles/official-orca'
+import type { Worktree } from '#shared/worktree/types'
+import { getWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
 import { getOtherAppWorkspacesWarning } from './delete-worktree-dialog-copy'
 import { otherAppWorkspaces } from './worktree-delete-request'
 import { runWorktreeDeletesInParallel } from './worktree-delete-execution'
 
-vi.mock('../../../../../../shared/orca-profiles/official-orca', async (original) => ({
+vi.mock('#shared/orca-profiles/official-orca', async (original) => ({
   ...(await original<object>()),
   isSeparateFromOfficialOrca: () => true
 }))

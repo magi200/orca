@@ -24,7 +24,7 @@ import {
   isGitHubPRStackMergeQueueRequired,
   resolveGitHubPRStackMergeDecision
 } from '../../../../../../shared/github/pull-requests/merge/pull-request-stack-merge'
-import { belongsToOfficialOrca } from '../../../../../../shared/worktree/visibility/own-creation-record'
+import { belongsToOfficialOrca } from '#shared/worktree/visibility/own-creation-record'
 import { runWorktreeDelete } from '../../../sidebar/workspace-actions/deletion/delete-worktree-flow'
 import { getDeleteStateForWorktreeHost } from '@/store/slices/worktrees/teardown/worktree-delete-state-host-match'
 import { presentGitLabMRMergeState } from './gitlab-mr-merge-state'
