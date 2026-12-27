@@ -1,7 +1,7 @@
 // What a browser may send in a sealed request.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { WEB_LOGIN_MAX_PASSWORD_CHARS } from '../../shared/web-login/web-login-contract'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { WEB_LOGIN_MAX_PASSWORD_CHARS } from '#shared/web-login/web-login-contract'
 import { isPushServiceEndpoint } from './push/web-push-sender'
 
 export const SignIn = lazyZodSchema(() =>

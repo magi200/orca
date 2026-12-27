@@ -3,13 +3,10 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import {
-  DEFAULT_WEB_ALERT_CHOICES,
-  WEB_LOGIN_FRONTS
-} from '../../shared/web-login/web-login-contract'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
-import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
+import { DEFAULT_WEB_ALERT_CHOICES, WEB_LOGIN_FRONTS } from '#shared/web-login/web-login-contract'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { writeSecureFileAsync } from '#shared/secure-storage/secure-file-async-write'
+import { getSecretStore, hasSecretStore } from '#shared/secure-storage/secret-store'
 
 const FILENAME = 'web-login.json'
 export const WEB_LOGIN_DEFAULT_PORT = 6880
