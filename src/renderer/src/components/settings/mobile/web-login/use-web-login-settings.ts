@@ -3,7 +3,7 @@ import type {
   WebLoginSettingsProblem,
   WebLoginSettingsResult,
   WebLoginSettingsView
-} from '../../../../../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 
 export type WebLoginSettings = {
   view: WebLoginSettingsView | null
