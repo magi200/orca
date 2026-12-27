@@ -19,7 +19,7 @@ import type { Bot } from '../../../../../../shared/bot-types'
 import { botsListIsCyclable, planBotsCycleRows } from './bots-keyboard-cycle-rows'
 import { openBotFromSidebar } from '../rows/BotRow'
 import { botSidebarEntryKey } from '../../hosts/bot-sidebar-entry-keys'
-import { findBotGroupRoom, type BotGroup } from '../../../../../../shared/bots/groups/bot-group'
+import { findBotGroupRoom, type BotGroup } from '#shared/bots/groups/bot-group'
 
 type CycleBotEntry = { id: string; bot: Bot; home: { id: string } }
 /** A list entry: a bot's row, or a group's, which is not a stop. */
