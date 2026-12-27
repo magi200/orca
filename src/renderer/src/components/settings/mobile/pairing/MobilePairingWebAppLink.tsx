@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Button } from '../../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { encodePairingQrDataUrl } from '@/lib/remote-pairing/pairing-qr-data-url'
-import { createMobileWebUrl } from '../../../../../../shared/mobile-web-bundle/mobile-web-browser-path'
+import { createMobileWebUrl } from '#shared/mobile-web-bundle/mobile-web-browser-path'
 
 /** The same pairing code as a web address, for a phone, iPad or computer without the app. */
 export function MobilePairingWebAppLink({
