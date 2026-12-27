@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { brotliCompressSync, gunzipSync } from 'node:zlib'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { computeMobileWebBundleId } from '../../../../../shared/mobile-web-bundle/manifest-contract'
+import { computeMobileWebBundleId } from '#shared/mobile-web-bundle/manifest-contract'
 import { createMobileWebPageHandler } from './mobile-web-page-handler'
 
 const INDEX =
