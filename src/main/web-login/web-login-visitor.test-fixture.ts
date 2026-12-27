@@ -11,7 +11,7 @@ import {
   generateKeyPair,
   publicKeyFromBase64,
   publicKeyToBase64
-} from '../../shared/remote-runtime/e2ee/node/e2ee-crypto'
+} from '#shared/remote-runtime/e2ee/node/e2ee-crypto'
 import { totpCodeAt } from './web-login-totp'
 
 export const SITE = 'https://orca.example'

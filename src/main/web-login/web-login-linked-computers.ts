@@ -1,5 +1,5 @@
 // The devices a web sign-in made on other PCs: made on request, and removed there when it ends here.
-import type { WebLoginGrant } from '../../shared/web-login/web-login-contract'
+import type { WebLoginGrant } from '#shared/web-login/web-login-contract'
 import type { WebLoginComputers } from './web-login-computers'
 import type { WebLoginSession, WebLoginStore } from './web-login-store'
 

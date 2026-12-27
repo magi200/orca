@@ -2,8 +2,8 @@ import '../runtime/rpc/dispatch/testing/unused-default-rpc-methods.test-fixture'
 import type { Socket } from 'node:net'
 import { afterEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { toRuntimeExecutionHostId } from '../../shared/execution-host/execution-host'
-import { WEB_LOGIN_COMPUTER_SOCKET_PREFIX } from '../../shared/web-login/web-login-contract'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
+import { WEB_LOGIN_COMPUTER_SOCKET_PREFIX } from '#shared/web-login/web-login-contract'
 import {
   connectPhone,
   pair

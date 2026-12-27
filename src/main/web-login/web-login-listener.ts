@@ -11,7 +11,7 @@ import { WebSocketServer, type WebSocket } from 'ws'
 import {
   WEB_LOGIN_COMPUTER_SOCKET_PREFIX,
   type WebLoginFront
-} from '../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import type { MobileSocketTransport } from '../runtime/rpc/mobile/mobile-socket-wiring'
 import {
   attachNodeWebSocketLifecycle,
