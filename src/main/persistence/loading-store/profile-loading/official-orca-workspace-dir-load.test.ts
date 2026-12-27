@@ -9,11 +9,8 @@ import { homedir, tmpdir } from 'node:os'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import {
-  getDefaultPersistedState,
-  getDefaultWorkspaceDir
-} from '../../../../shared/orca-profiles/constants'
-import { getOfficialOrcaWorkspaceDir } from '../../../../shared/orca-profiles/official-orca'
+import { getDefaultPersistedState, getDefaultWorkspaceDir } from '#shared/orca-profiles/constants'
+import { getOfficialOrcaWorkspaceDir } from '#shared/orca-profiles/official-orca'
 import {
   defaultProjectsDirectory,
   getDefaultCreateProjectParent
@@ -29,7 +26,7 @@ vi.mock('electron', () => ({
 }))
 vi.mock('../../../telemetry/client', () => ({ track: vi.fn() }))
 // Under upstream's own name both folders are one; the rule is judged as the separate app.
-vi.mock('../../../../shared/orca-profiles/official-orca', async (original) => ({
+vi.mock('#shared/orca-profiles/official-orca', async (original) => ({
   ...(await original<object>()),
   isSeparateFromOfficialOrca: () => true
 }))
