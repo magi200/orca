@@ -3,7 +3,7 @@ import {
   WEB_LOGIN_FRONTS,
   type WebLoginSettingsUpdate,
   type WebLoginSettingsView
-} from '../../../../../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import { Button } from '../../../ui/button'
 import { useFieldError } from '../../../ui/field-error'
 import { Input } from '../../../ui/input'

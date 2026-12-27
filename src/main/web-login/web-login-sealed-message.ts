@@ -1,8 +1,8 @@
 // Seals sign-in traffic to the PC's own key, so whoever carries the TLS stream cannot read it in passing.
 import nacl from 'tweetnacl'
 import { z } from 'zod'
-import type { WebLoginSealedReply } from '../../shared/web-login/web-login-contract'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import type { WebLoginSealedReply } from '#shared/web-login/web-login-contract'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 
 const Envelope = lazyZodSchema(() =>
   z.object({ key: z.string().max(64), nonce: z.string().max(64), box: z.string().max(12_000) })

@@ -3,7 +3,7 @@ import type {
   WebLoginSettingsResult,
   WebLoginSettingsUpdate,
   WebLoginSettingsView
-} from '../../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import { subscribeToIpc } from '../subscribe-to-ipc'
 
 export const webLoginApi = {

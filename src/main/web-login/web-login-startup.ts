@@ -1,7 +1,7 @@
 import { app, ipcMain, type IpcMainInvokeEvent } from 'electron'
-import type { WebLoginSettingsUpdate } from '../../shared/web-login/web-login-contract'
+import type { WebLoginSettingsUpdate } from '#shared/web-login/web-login-contract'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
-import { mainProcessState as state } from '../startup/main-process-state'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { sendToAllFullWindows } from '../window/app-window-routing'
 import type { WebLoginService } from './web-login-service'
 
@@ -9,8 +9,10 @@ let service: Promise<WebLoginService> | null = null
 let started: WebLoginService | null = null
 
 /** Loads and starts the web sign-in; it opens nothing until the owner turned it on. */
-export function startWebLogin(runtimeRpc: OrcaRuntimeRpcServer): void {
-  const { runtime } = state.core
+export function startWebLogin(
+  runtimeRpc: OrcaRuntimeRpcServer,
+  runtime: OrcaRuntimeService | null
+): void {
   if (!runtime || service) {
     return
   }
