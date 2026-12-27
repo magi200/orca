@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { APP_RELEASE_REPO } from '../../../shared/updater/app-release-repo'
+import { APP_RELEASE_REPO } from '#shared/updater/app-release-repo'
 
 const { mainHttpFetchMock, netRequestMock } = vi.hoisted(() => ({
   mainHttpFetchMock: vi.fn(),

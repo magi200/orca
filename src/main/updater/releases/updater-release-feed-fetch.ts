@@ -1,5 +1,5 @@
 import { getMainHttpClient } from '../../network/http-client'
-import { APP_RELEASE_REPO } from '../../../shared/updater/app-release-repo'
+import { APP_RELEASE_REPO } from '#shared/updater/app-release-repo'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
 import { compareVersions, isValidVersion } from './updater-fallback'
 import { raceWithAbort, type DatedReleaseTag } from './updater-release-delay'
