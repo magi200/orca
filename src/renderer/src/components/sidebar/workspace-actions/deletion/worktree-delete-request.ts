@@ -7,7 +7,7 @@ import type { ExecutionHostId } from '../../../../../../shared/execution-host/ex
 import {
   belongsToOfficialOrca,
   maySuggestRemoval
-} from '../../../../../../shared/worktree/visibility/own-creation-record'
+} from '#shared/worktree/visibility/own-creation-record'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
 
 export type WorktreeBatchDeleteOptions = {
