@@ -10,8 +10,11 @@ import type {
   PairedDesktopMobileOfferResult,
   PairedDesktopRevokeMobileResult
 } from '../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
+import { classifyRemotePairingHostname } from '../../../../../shared/remote-runtime/pairing/remote-pairing-address'
+import { isPairingWildcardHostname } from '../../../../../shared/network/pairing-url'
 import type { MobilePairingOffer, PairingOfferUnavailable } from '../runtime-rpc-pairing-types'
 import { isPairedMobileDevice, type DeviceEntry } from './device-entry'
+import { resolveAdvertisedPairingHostname } from './network/pairing-endpoint'
 import {
   getDefaultPairingAddress,
   pinnedListenerAddress,
@@ -23,21 +26,21 @@ import type { OrcaRuntimeRpcServer } from '../runtime-rpc'
 const DELEGATED_OFFER_TTL_MS = 10 * 60 * 1000
 
 const NO_LAN_ROUTE_GUIDANCE =
-  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with OrcaVIP Relay on your computer, or open this server to your network.'
+  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Orca Relay on your computer, or open this server to your network.'
 
 const DESKTOP_NO_LAN_ROUTE_GUIDANCE =
-  'This host only listens on itself, so your phone can’t reach it on your local network. Use OrcaVIP Relay instead.'
+  'This host only listens on itself, so your phone can’t reach it on your local network. Use Orca Relay instead.'
 
 const NO_ROUTE_GUIDANCE =
-  'Sign this server in to OrcaVIP so your phone can reach it through OrcaVIP Relay while your computer sleeps.'
+  'Sign this server in to Orca so your phone can reach it through Orca Relay while your computer sleeps.'
 
-type ChainedOfferServer = Pick<
+export type ChainedOfferServer = Pick<
   OrcaRuntimeRpcServer,
   | 'createMobilePairingOffer'
   | 'getBoundWebSocketHost'
   | 'getDeviceRegistry'
   | 'discardPendingMobilePairingDevice'
->
+> & { pairingAddress: string | null }
 
 export async function createDelegatedPhoneServerOffer(
   server: ChainedOfferServer,
@@ -81,6 +84,7 @@ export async function createPairedDesktopMobileOffer(
     {
       connectionMode: params.connectionMode,
       rotate: params.rotate,
+      pairingAddress: server.pairingAddress,
       name: `Mobile ${new Date().toLocaleDateString()}`,
       fallbackToLocalOnRelayFailure: false,
       noLanGuidance: DESKTOP_NO_LAN_ROUTE_GUIDANCE,
@@ -97,12 +101,24 @@ export async function createPairedDesktopMobileOffer(
   return offered
 }
 
+// `orca serve --pairing-address 127.0.0.1` suits a tunnel on the client's machine, never a phone.
+function phoneDialableAddress(address: string | null | undefined): string | null {
+  const hostname = resolveAdvertisedPairingHostname(address)
+  return address &&
+    hostname !== null &&
+    !isPairingWildcardHostname(hostname) &&
+    classifyRemotePairingHostname(hostname) !== 'loopback'
+    ? address
+    : null
+}
+
 async function createChainedMobileOffer(
   server: ChainedOfferServer,
   caller: DeviceEntry,
   options: {
     connectionMode: 'automatic' | 'local-only'
     rotate?: boolean
+    pairingAddress?: string | null
     name: string
     fallbackToLocalOnRelayFailure: boolean
     noLanGuidance: string
@@ -114,7 +130,8 @@ async function createChainedMobileOffer(
   const bound = server.getBoundWebSocketHost()
   const address =
     bound !== null && pinnedListenerAddress(bound) !== null
-      ? await getDefaultPairingAddress(bound, lookup)
+      ? (phoneDialableAddress(options.pairingAddress) ??
+        (await getDefaultPairingAddress(bound, lookup)))
       : null
   const offer = {
     address,
@@ -199,9 +216,9 @@ function phoneGuidance(offer: PairingOfferUnavailable): string {
     case 'relay_signed_out':
       return NO_ROUTE_GUIDANCE
     case 'relay_not_entitled':
-      return 'OrcaVIP Relay isn’t included with the OrcaVIP account this server is signed in to.'
+      return 'Orca Relay isn’t included with the Orca account this server is signed in to.'
     default:
-      return 'OrcaVIP Relay could not create a pairing invite for this server. Try again.'
+      return 'Orca Relay could not create a pairing invite for this server. Try again.'
   }
 }
 

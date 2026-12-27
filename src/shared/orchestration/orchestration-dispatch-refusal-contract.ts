@@ -19,7 +19,7 @@ export function taskNotFoundRefusal(
       ...detail,
       nextSteps: [
         'Run orca orchestration task-list --json in the bound Run to find the intended Task id.',
-        'If the Task does not exist yet, create it with orca orchestration task-create --spec <text> --json.'
+        'If the Task does not exist yet, create it with `orca orchestration task-create --spec <text> --json`.'
       ]
     }
   }
@@ -49,7 +49,7 @@ function taskNotStartableNextSteps(detail: TaskNotStartableDetail): string[] {
   if (detail.retryOf && detail.failureCount !== undefined) {
     return [
       `Do not retry this Task or start a replacement for it: it failed ${detail.failureCount} times. Report the failure to the user.`,
-      `Read what the last attempt showed with orca orchestration worker-read --dispatch ${detail.retryOf} --json. If its terminal is still open, it stays for the user until orca orchestration worker-release --dispatch ${detail.retryOf} --json.`
+      `Read what the last attempt showed with \`orca orchestration worker-read --dispatch ${detail.retryOf} --json\`. If its terminal is still open, it stays for the user until \`orca orchestration worker-release --dispatch ${detail.retryOf} --json\`.`
     ]
   }
   if (detail.retryOf) {
@@ -59,12 +59,12 @@ function taskNotStartableNextSteps(detail: TaskNotStartableDetail): string[] {
   }
   if (detail.unmetDependencies.length > 0) {
     return [
-      `Dependencies ${detail.unmetDependencies.join(', ')} are not completed. Wait for running ones with orca orchestration check --wait --json; retry or unblock failed ones before dispatching again.`
+      `Dependencies ${detail.unmetDependencies.join(', ')} are not completed. Wait for running ones with \`orca orchestration check --wait --json\`; retry or unblock failed ones before dispatching again.`
     ]
   }
   if (detail.status === 'dispatched') {
     return [
-      `The Task already has an active Dispatch; inspect it with orca orchestration dispatch-show --task ${detail.taskId} --json.`
+      `The Task already has an active Dispatch; inspect it with \`orca orchestration dispatch-show --task ${detail.taskId} --json\`.`
     ]
   }
   return [
@@ -81,9 +81,9 @@ const RECOGNIZED_AGENT_PROCESS_NAMES = [
 export function buildInjectRejectionMessage(terminal: string): string {
   return (
     `Cannot dispatch --inject to terminal ${terminal}: no recognized agent detected. ` +
-    `OrcaVIP detects these agent CLIs (${RECOGNIZED_AGENT_PROCESS_NAMES.join(', ')}). ` +
+    `Orca detects these agent CLIs (${RECOGNIZED_AGENT_PROCESS_NAMES.join(', ')}). ` +
     'Start one in the terminal, let it finish launching, then retry; ' +
-    `or have OrcaVIP start one in its workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, ` +
+    `or have Orca start one in its workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, ` +
     'then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent>.'
   )
 }
@@ -102,7 +102,7 @@ export function injectRejectedRefusal(
       reason,
       nextSteps: [
         'Start a recognized agent CLI in that terminal and wait for it to finish launching, or pick a terminal that already runs one.',
-        `Or have OrcaVIP start one in that terminal's workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent> --json. Otherwise tell the user.`
+        `Or have Orca start one in that terminal's workspace: take worktreeId from orca terminal show --terminal ${terminal} --json, then run orca orchestration worker-start --task <task_id> --worktree id:<worktreeId> --agent <agent> --json. Otherwise tell the user.`
       ]
     }
   }

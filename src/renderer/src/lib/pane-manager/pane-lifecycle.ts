@@ -34,7 +34,7 @@ import {
 import { attachInlineImages, detachInlineImages } from './terminal-rendering/pane-inline-images'
 import { installTerminalImeCandidateAnchor } from './terminal-input/terminal-ime-candidate-anchor'
 import { cancelPendingTerminalViewportPresents } from './terminal-rendering/pane-viewport-present'
-import { releaseReplayGuardsForDisposedTerminal } from '@/components/terminal-pane/snapshots/replay-guard'
+import { releaseReplayGuardsForDisposedTerminal } from '@/lib/pane-manager/terminal-replay/replay-guard'
 
 import './pane-dom-creation'
 
@@ -101,7 +101,7 @@ export function openTerminal(
   if (ligatures) {
     attachLigatures(pane)
   }
-  // Deferred attachment restores OrcaVIP's DA1 handler after the addon registers its own.
+  // Deferred attachment restores Orca's DA1 handler after the addon registers its own.
   if (inlineImages) {
     attachInlineImages(pane)
   }

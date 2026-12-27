@@ -64,6 +64,12 @@ export function readJournalDomainTurnAttribution(
   }
 }
 
+/** Several turns' attributions from one read, in their order. */
+export const readJournalDomainTurnAttributions = (
+  scope: JournalSqlScope,
+  { turnIds, through }: { turnIds: readonly string[]; through: number }
+) => turnIds.map((turnId) => readJournalDomainTurnAttribution(scope, turnId, through))
+
 /** The messages a turn has so far; one handed over but not yet taken in is not among them. */
 export const readJournalDomainTurnMessages = (scope: JournalSqlScope, turnId: string) =>
   readJournalDomainTurnAttribution(scope, turnId, Number.MAX_SAFE_INTEGER).messages ?? []
@@ -108,7 +114,7 @@ export function readJournalDomainTurnAnswersConversation(
 }
 
 /** A message stamped with this conversation's delivery, or a continuation claiming its requests; a
- *  message typed in OrcaVIP carries neither. */
+ *  message typed in Orca carries neither. */
 export function itemAnswersConversation(
   item: AgentJournalRenderItem | null,
   conversation: { source: string; externalId: string }

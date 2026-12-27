@@ -3,20 +3,20 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
-import { isSeparateFromOfficialOrca } from '../../../shared/orca-profiles/official-orca'
-import type { Repo } from '../../../shared/repository/repo-types'
-import { hostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
-import { splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
-import { differentCheckoutAtPathError } from '../../../shared/worktree/removal/removal'
+} from '#shared/execution-host/execution-host'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import { isSeparateFromOfficialOrca } from '#shared/orca-profiles/official-orca'
+import type { Repo } from '#shared/repository/repo-types'
+import { hostWorktreeTarget } from '#shared/worktree/host-qualified-identity'
+import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
+import { differentCheckoutAtPathError } from '#shared/worktree/removal/removal'
 import {
   assertMayDeleteWithRecord,
   hasOwnCreationRecord
-} from '../../../shared/worktree/visibility/own-creation-record'
+} from '#shared/worktree/visibility/own-creation-record'
 import { canonicalWorktreePath } from '../../git/worktrees/catalog/worktree-path-comparison'
-import { listCompanionCheckouts } from '../../ipc/workspace-cleanup/workspace-cleanup-companion-checkouts'
+import { listCompanionCheckouts } from '../cleanup/scan/workspace-cleanup-companion-checkouts'
 import {
   readAllWorktreeMetaForHost,
   readWorktreeMetaForHost
@@ -126,7 +126,7 @@ export async function settleOwnCheckouts(
 
 /** Before a delete, whoever asks for it. Only a person who was told that another app made the workspace may
  *  delete one that this app has no record of. A confirmation given for this app's own workspace does not
- *  cover what replaced it, and those in official OrcaVIP's own folder are never deleted. */
+ *  cover what replaced it, and those in official Orca's own folder are never deleted. */
 export async function assertMayDeleteCheckout(
   store: OwnershipStore,
   repo: Repo,

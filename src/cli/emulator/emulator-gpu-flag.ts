@@ -6,8 +6,8 @@ import {
   ANDROID_GPU_MODES,
   isAndroidGpuMode,
   type AndroidGpuMode
-} from '../../shared/emulator/emulator-boot-settings'
-import { EMULATOR_ANDROID_GPU_CAPABILITY } from '../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
+} from '#shared/emulator/emulator-boot-settings'
+import { EMULATOR_ANDROID_GPU_CAPABILITY } from '#shared/remote-runtime/protocol/emulator-runtime-capabilities'
 
 export async function readAndroidGpuFlag(
   flags: Map<string, string | boolean>,
@@ -28,13 +28,13 @@ export async function readAndroidGpuFlag(
   if (!runtime.reachable) {
     throw new RuntimeClientError(
       'runtime_unavailable',
-      'OrcaVIP could not verify --gpu support, so nothing was started. Retry when the host is reachable.'
+      'Orca could not verify --gpu support, so nothing was started. Retry when the host is reachable.'
     )
   }
   if (!runtime.capabilities?.includes(EMULATOR_ANDROID_GPU_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host does not support --gpu, so nothing was started. Update OrcaVIP on that host, or omit --gpu.'
+      'This Orca host does not support --gpu, so nothing was started. Update Orca on that host, or omit --gpu.'
     )
   }
   return { gpu, preflightRuntimeId: runtime.runtimeId }

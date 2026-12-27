@@ -30,20 +30,10 @@ import type {
 export type {
   BrowserFileChooserAnswerResult,
   BrowserFileChooserRequest,
-  BrowserScreencastAgentCursorResult,
-  BrowserScreencastClipboardWriteResult,
-  BrowserScreencastContextMenuResult,
-  BrowserScreencastDialogClosedResult,
   BrowserScreencastDialogResult,
   BrowserScreencastDownloadResult,
   BrowserScreencastDriverResult,
-  BrowserScreencastEndResult,
-  BrowserScreencastErrorResult,
-  BrowserScreencastFileChooserResult,
-  BrowserScreencastPagePromptClosedResult,
-  BrowserScreencastPagePromptResult,
   BrowserScreencastPointer,
-  BrowserScreencastPointerResult,
   BrowserScreencastPrintResult,
   BrowserScreencastViewportUpdatedResult,
   BrowserScreencastViewportUpdateFailedResult
@@ -52,7 +42,7 @@ export type {
 export type BrowserSnapshotRef = { ref: string; role: string; name: string }
 
 // agent-browser's `snapshot --delta` answer; `full` carries the tree, the others change the last one.
-export type BrowserSnapshotDelta =
+type BrowserSnapshotDelta =
   | { kind: 'full'; revision: number; tree: string }
   | { kind: 'unchanged'; revision: number; baseRevision: number }
   | {
@@ -62,7 +52,7 @@ export type BrowserSnapshotDelta =
       treeChange?: { startLine: number; deleteCount: number; lines: string[] }
     }
 
-/** A passkey (WebAuthn) request the page is waiting on; OrcaVIP's browser has no UI to complete it. */
+/** A passkey (WebAuthn) request the page is waiting on; Orca's browser has no UI to complete it. */
 export type BrowserPasskeyRequest = { origin: string }
 
 export type BrowserAuthNoticeKind = 'http-auth-error' | 'sign-in-page' | 'not-found-sign-in-prompt'
@@ -106,7 +96,7 @@ export type BrowserActionEffects = {
   consoleErrors?: string[]
   /** Still pending when the page settled. */
   passkeyRequest?: BrowserPasskeyRequest
-  /** The page asked for the system print dialog, which OrcaVIP refused so it would not take the user's screen. */
+  /** The page asked for the system print dialog, which Orca refused so it would not take the user's screen. */
   blockedPrint?: { origin: string }
   /** Snapshot lines changed since the last reading; `full` is the whole new tree. Absent when unread. */
   page?: 'unchanged' | { lines: string[]; removedLines: number; full: boolean; truncated: boolean }
@@ -241,7 +231,7 @@ export type BrowserProfileListResult = {
 export type BrowserProfileCreateResult = { profile: BrowserSessionProfile | null }
 export type BrowserProfileDeleteResult = { deleted: boolean; profileId: string }
 export type { BrowserProfileSetDefaultResult } from '../workspaces/browser-workspace-types'
-export type BrowserDetectedProfileInfo = { name: string; directory: string; account?: string }
+type BrowserDetectedProfileInfo = { name: string; directory: string; account?: string }
 
 export type BrowserDetectedInfo = {
   family: BrowserSessionProfileSource['browserFamily']

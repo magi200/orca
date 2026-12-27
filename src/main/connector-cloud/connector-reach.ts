@@ -7,14 +7,16 @@ import type { ConnectorTransport } from './connector-machine'
  *  count, so the events outbox and other calls never make one. */
 export type ConnectorBack = 'recovered' | 'answered' | 'signedIn'
 
-/** Whether the running poll's calls reach OrcaVIP Cloud, and what the cloud says when it refuses them. */
+/** Whether the running poll's calls reach Orca Cloud, and what the cloud says when it refuses them. */
 export class ConnectorReach {
-  // The running poll's last call got no answer from OrcaVIP Cloud, or a 5xx.
+  // The running poll's last call got no answer from Orca Cloud, or a 5xx.
   unreachable = false
   // The cloud's words on the running poll's last refused call, e.g. too many machines on the account.
   refusal: string | null = null
   // The connector-token route refused this sign-in on the running poll's last call, after a fresh session.
   unauthorized = false
+  // The current outage's reason is in the log; its first failures may not have one.
+  private outageCauseLogged = false
 
   private readonly backListeners = new Set<(why: ConnectorBack) => void>()
   // A `/poll` got no answer or a 5xx since the cloud last took one: its next taken poll ends that outage.
@@ -53,7 +55,7 @@ export class ConnectorReach {
     }
   }
 
-  /** The poll's calls say whether OrcaVIP Cloud answers; a call cut short by a stop says nothing. */
+  /** The poll's calls say whether Orca Cloud answers; a call cut short by a stop says nothing. */
   tracked(transport: ConnectorTransport): ConnectorTransport {
     return {
       call: async (path, body, schema, options) => {
@@ -73,6 +75,7 @@ export class ConnectorReach {
     this.unreachable = false
     this.refusal = null
     this.unauthorized = false
+    this.outageCauseLogged = false
     if (changed) {
       this.onChanged()
     }
@@ -82,6 +85,12 @@ export class ConnectorReach {
     const unreachable = !result.ok && (result.status === null || result.status >= 500)
     const refusal = result.ok ? null : (result.message ?? null)
     const unauthorized = !result.ok && result.sessionRefused === true
+    if (!unreachable) {
+      this.outageCauseLogged = false
+    } else if (result.cause && !this.outageCauseLogged) {
+      this.outageCauseLogged = true
+      console.warn(`[connector] Orca Cloud is unreachable: ${result.cause}`)
+    }
     if (
       this.unreachable !== unreachable ||
       this.refusal !== refusal ||

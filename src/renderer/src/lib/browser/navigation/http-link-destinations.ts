@@ -4,8 +4,10 @@ import { translate } from '@/i18n/i18n'
 import {
   openHttpLink,
   captureHttpLinkIntent,
-  canHttpLinkOpenInSourceGroup
+  canHttpLinkOpenInSourceGroup,
+  httpLinkModifierInverts
 } from '@/lib/browser/navigation/http-link-routing'
+import { resolveModifierRouting } from './http-link-modifier-routing'
 import { isRemoteLoopbackHttpLink } from '@/lib/browser/navigation/http-link-localhost-route'
 import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-routing'
 import type { BrowserLinkOpenContext } from './browser-link-destination'
@@ -20,7 +22,7 @@ export type OpenHttpLinkOptions = {
   allowClientBrowserFallback?: boolean
   /** Unconditional: always use the system browser regardless of settings. */
   forceSystemBrowser?: boolean
-  /** Unconditional for local sources: open inside OrcaVIP regardless of settings. */
+  /** Unconditional for local sources: open inside Orca regardless of settings. */
   forceInApp?: boolean
   /** The Shift escape-hatch modifier was held; resolveModifierRouting decides what it means. */
   modifierHeld?: boolean
@@ -73,7 +75,7 @@ export function canSourceOwnerOpenInOrca(
 }
 
 /** Which destinations a clicked link offers, primary first; a remote source that
- *  cannot reach OrcaVIP's managed browser offers only the system browser. */
+ *  cannot reach Orca's managed browser offers only the system browser. */
 export function httpLinkActionDestinationsFor(
   settings: { openLinksInApp?: boolean } | null | undefined,
   sourceOwner: HttpLinkSourceOwner,
@@ -89,11 +91,18 @@ export function httpLinkActionDestinationsFor(
     : { primary: 'system', alternate: 'orca' }
 }
 
+/** Where a modifier click goes; Shift reaches the alternate only as the inversion setting allows. */
 export function httpLinkDirectClickDestination(
-  destinations: HttpLinkActionDestinations,
+  { primary, alternate }: HttpLinkActionDestinations,
   shiftKey: boolean
 ): HttpLinkDestination {
-  return shiftKey ? (destinations.alternate ?? destinations.primary) : destinations.primary
+  const { wantsOrca, wantsSystemBrowser } = resolveModifierRouting(
+    shiftKey,
+    primary === 'orca',
+    httpLinkModifierInverts()
+  )
+  const takesAlternate = alternate === 'orca' ? wantsOrca : wantsSystemBrowser
+  return alternate && takesAlternate ? alternate : primary
 }
 
 export function httpLinkDestinationLabel(
@@ -101,7 +110,7 @@ export function httpLinkDestinationLabel(
   t: Translate = translate
 ): string {
   return destination === 'orca'
-    ? t('auto.components.terminal.pane.TerminalLinkActionPopover.orcaBrowser', 'OrcaVIP Browser')
+    ? t('auto.components.terminal.pane.TerminalLinkActionPopover.orcaBrowser', 'Orca Browser')
     : t('auto.components.terminal.pane.TerminalLinkActionPopover.systemBrowser', 'System Browser')
 }
 

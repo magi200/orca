@@ -10,14 +10,14 @@ import {
   perPluginFailureCommands,
   type UpdateFailure
 } from './plugin-approval-rerun'
-import { isQualifiedPluginKey } from '../../shared/plugins/frames/plugin-tab-key'
-import { PLUGIN_MANIFEST_FILENAME } from '../../shared/plugins/manifest/plugin-manifest'
-import { parsePluginGitInstallInput } from '../../shared/plugins/installation/plugin-git-install-input'
-import type { PluginHostListEntry } from '../../shared/plugins/plugin-list-entry'
+import { isQualifiedPluginKey } from '#shared/plugins/frames/plugin-tab-key'
+import { PLUGIN_MANIFEST_FILENAME } from '#shared/plugins/manifest/plugin-manifest'
+import { parsePluginGitInstallInput } from '#shared/plugins/installation/plugin-git-install-input'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
 import {
   pluginInstallSourceLines,
   type PluginInstallSourceInfo
-} from '../../shared/plugins/installation/plugin-install-source-info'
+} from '#shared/plugins/installation/plugin-install-source-info'
 import {
   callPlugins,
   formatPluginRow,
@@ -68,7 +68,7 @@ function looksLikePath(value: string): boolean {
   )
 }
 
-/** Sorts what the caller typed into a catalog id, a Git source or a folder on the OrcaVIP host. */
+/** Sorts what the caller typed into a catalog id, a Git source or a folder on the Orca host. */
 export function classifyPluginInstallSource(ctx: HandlerContext, value: string): InstallSpec {
   const ref = getPresentNonBlankStringFlag(ctx.flags, 'ref')
   const catalog = getPresentNonBlankStringFlag(ctx.flags, 'catalog')
@@ -79,7 +79,7 @@ export function classifyPluginInstallSource(ctx: HandlerContext, value: string):
     if (ref || catalog) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `--${ref ? 'ref' : 'catalog'} does not apply to the plugin folder ${path}; OrcaVIP installs the folder as it is.`
+        `--${ref ? 'ref' : 'catalog'} does not apply to the plugin folder ${path}; Orca installs the folder as it is.`
       )
     }
     return { kind: 'local-path', path }

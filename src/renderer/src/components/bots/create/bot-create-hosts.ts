@@ -1,9 +1,10 @@
-// The computers New bot can make a bot on, why the others can't yet, and whose OrcaVIP account each runs under.
+// The computers New bot can make a bot on, why the others can't yet, and whose Orca account each runs under.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { translateHostDisplayLabel } from '@/runtime/hosts/display/execution-host-label'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
+import { getPairedWebClientEnvironmentId } from '@/app-shell/platform/paired-web-client-host'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -18,8 +19,8 @@ import {
 import { buildExecutionHostRegistry } from '../../../../../shared/execution-host/execution-host-registry'
 import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-host/host-setting-overrides'
 import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import { useBotWslSetup, type BotWslSetup } from '../use-bot-wsl-setup'
-import { useBotWslWakes } from '../use-bot-wsl-wakes'
+import { useBotWslSetup, type BotWslSetup } from '../hosts/use-bot-wsl-setup'
+import { useBotWslWakes } from '../hosts/use-bot-wsl-wakes'
 import { useBotCreateDefaultHost } from './bot-create-default-host'
 import { useServerAccounts } from './bot-create-server-accounts'
 
@@ -28,6 +29,8 @@ export type BotCreateHostBlock = 'offline' | 'no-bots' | 'needs-server'
 export type BotCreateHost = {
   hostId: ExecutionHostId
   label: string
+  /** This window's own computer: in Orca Web, its one server. */
+  own?: boolean
   /** Why a bot can't be made there now; absent when it can. */
   blocked?: BotCreateHostBlock
   /** The paired server's environment; absent for this computer. */
@@ -38,7 +41,7 @@ export type BotCreateHost = {
   platform?: NodeJS.Platform | null
   /** The host keeps paths the Windows way; absent for this app's own, which knows its own. */
   windows?: boolean
-  /** A WSL host main reports `idle` (its server exited with nothing using it, which includes OrcaVIP's
+  /** A WSL host main reports `idle` (its server exited with nothing using it, which includes Orca's
    *  idle stop): unreachable now, but picking it wakes it, so it can be picked. */
   sleeping?: boolean
   /** A sleeping host this dialog is waking: picked, but no bot can be made until it answers. */
@@ -47,6 +50,8 @@ export type BotCreateHost = {
 
 export type BotCreateHostsInput = Pick<AppState, 'runtimeEnvironments' | 'sshTargetLabels'> & {
   wslHostStatuses?: AppState['wslHostStatuses']
+  /** Orca Web's one server (`getPairedWebClientEnvironmentId`): its "this computer", so listed once. */
+  webServerId?: string | null
   /** WSL hosts this dialog started waking (`useBotWslWakes`). */
   waking?: ReadonlySet<string>
   runtimeStatusByEnvironmentId: RuntimeStatuses
@@ -71,6 +76,7 @@ export function botCreateHosts(input: BotCreateHostsInput): BotCreateHost[] {
       hostId,
       label: labels.get(hostId) ?? environment.name,
       environmentId: environment.id,
+      own: environment.id === input.webServerId,
       ...(environment.orcadDeployment?.kind === 'wsl'
         ? { wslDistro: environment.orcadDeployment.distro }
         : {})
@@ -104,10 +110,14 @@ export function botCreateHosts(input: BotCreateHostsInput): BotCreateHost[] {
       label: host.label,
       blocked: 'needs-server'
     }))
+  if (input.webServerId) {
+    return [...runtimes, ...sshOnly]
+  }
   return [
     {
       hostId: LOCAL_EXECUTION_HOST_ID,
       label: translateHostDisplayLabel(registry[0], input.t),
+      own: true,
       platform: getRendererAppPlatform()
     },
     ...runtimes,
@@ -126,13 +136,13 @@ export function botCreateHostBlockedHint(
   }
   if (host.blocked === 'no-bots') {
     return updatable
-      ? t('bots.new.hostUpdate', 'Update OrcaVIP on {{host}}', { host: host.label })
-      : t('bots.new.hostNoBots', 'OrcaVIP on {{host}} can’t run bots yet', { host: host.label })
+      ? t('bots.new.hostUpdate', 'Update Orca on {{host}}', { host: host.label })
+      : t('bots.new.hostNoBots', 'Orca on {{host}} can’t run bots yet', { host: host.label })
   }
   if (host.blocked === 'needs-server') {
     return t(
       'bots.new.hostNeedsServerHint',
-      'Set up an OrcaVIP server on {{host}} in Settings → Remote OrcaVIP Servers to run bots.',
+      'Set up an Orca server on {{host}} in Settings → Remote Orca Servers to run bots.',
       {
         host: host.label
       }
@@ -145,7 +155,7 @@ export type BotCreateHostChoice = {
   hosts: readonly BotCreateHost[]
   host: BotCreateHost
   setHostId: (hostId: ExecutionHostId) => void
-  /** The server's own OrcaVIP account, shown when it differs from this app's: the bot runs as it. */
+  /** The server's own Orca account, shown when it differs from this app's: the bot runs as it. */
   otherAccount: string | null
   /** `otherAccount` for each listed host whose account was read. */
   otherAccountOf: (hostId: ExecutionHostId) => string | null
@@ -204,12 +214,18 @@ export function useBotCreateHost(
       sshTargetLabels,
       wslHostStatuses,
       waking,
+      webServerId: getPairedWebClientEnvironmentId({ runtimeEnvironments }),
       settings: { hostSettingOverrides: settings },
       t
     })
     const allowed = onlyKey?.split('\n')
     return allowed
-      ? all.filter((host) => host.blocked !== 'needs-server' && allowed.includes(host.hostId))
+      ? all.filter(
+          (host) =>
+            host.blocked !== 'needs-server' &&
+            (allowed.includes(host.hostId) ||
+              (host.own && allowed.includes(LOCAL_EXECUTION_HOST_ID)))
+        )
       : all
   }, [
     runtimeEnvironments,

@@ -49,7 +49,7 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   }
 }
 
-// After each tool Qwen asks for prompts queued mid-turn; OrcaVIP queues follow-ups until the turn ends.
+// After each tool Qwen asks for prompts queued mid-turn; Orca queues follow-ups until the turn ends.
 // A finished background task asks to start the turn that reports it.
 const DETACHED_REPLIES = {
   'craft/drainMidTurnQueue': { messages: [], hasQueuedPrompt: false },
@@ -71,9 +71,11 @@ export const QWEN_CODE_ACP_DIALECT: AcpDialect = {
   settleRequest,
   detachedReplies: DETACHED_REPLIES,
   request: qwenCodeQuestionRequest,
+  // A hook's or safety check's reason; a plan's text there repeats its `rawInput`.
+  permissionContentIsReason: true,
   reactiveWakeups: true,
   compactCommand: '/compress',
-  // OrcaVIP's /compact runs /compress, and /clear (also /reset, /new) would empty the session under
+  // Orca's /compact runs /compress, and /clear (also /reset, /new) would empty the session under
   // the chat's transcript.
   withheldCommands: ['compress', 'clear', 'reset', 'new']
 }

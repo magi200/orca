@@ -1,11 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { runCliMain } from '../cli-main'
 import { RuntimeClient } from '../runtime/client'
-import type { RuntimeRequestSelection } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRequestSelection } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   FOLDER_WORKSPACE_UNIQUE_ID_MUTATION_RUNTIME_CAPABILITY,
   WORKTREE_REMOVE_REPLY_BEFORE_CALLER_STOP_RUNTIME_CAPABILITY
-} from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
+} from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -18,7 +18,7 @@ const WORKTREE_ID = 'repo-1::/work/probe'
 /** Runs `worktree rm` from a terminal inside the target against a host advertising `capabilities`. */
 async function runRmFromOwnTerminal(selector: string, capabilities: string[]) {
   vi.stubEnv('ORCA_TERMINAL_HANDLE', 'term_self')
-  vi.stubEnv('ORCAVIP_PANE_KEY', '')
+  vi.stubEnv('ORCA_PANE_KEY', '')
   vi.stubEnv('ORCA_AGENT_SESSION_ID', '')
   // Any of these makes the client remote, and a remote client never looks for its caller.
   vi.stubEnv('ORCA_ENVIRONMENT', '')

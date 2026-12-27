@@ -7,7 +7,7 @@ import { pseudoLocalizeString } from '../../../../../shared/i18n/pseudo-localiza
 import { RIGHT_SIDEBAR_MIN_WIDTH } from '../../right-sidebar/layout/right-sidebar-width'
 import { BotToolsSection } from '../../settings/bots/BotToolsSection'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
-import { openBotConnectorPage } from '../connectors/bot-connector-page'
+import { openBotConnectorPage } from '@/lib/bots/settings/bot-connector-page'
 import { base, Panel, settle, stub } from '../connectors/bot-connectors-host-fixture'
 
 // A tool whose saved sign-in or key is gone while its server can't say which it needs: the host
@@ -21,7 +21,7 @@ const tool: BotOwnTool = {
 const lost: BotToolProblem = {
   kind: 'failed',
   reason: 'lost-login',
-  detail: 'OrcaVIP can’t find this tool’s saved sign-in or key on this computer.'
+  detail: 'Orca can’t find this tool’s saved sign-in or key on this computer.'
 }
 const hostText: BotToolProblem = {
   kind: 'failed',

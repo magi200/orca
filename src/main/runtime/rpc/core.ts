@@ -36,7 +36,8 @@ import type { OrcadPeerDesktopsResult } from '../../../shared/remote-runtime/orc
 import type { RpcBinarySender } from './transports/rpc-binary-sender'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import type { RpcMethodPermission } from './callers/rpc-method-permission'
-import type { RpcMethodShare } from '../../../shared/bots/bot-share-rpc-methods'
+import type { RpcMethodCallers } from './callers/rpc-method-callers'
+import type { RpcMethodShare } from '../../../shared/bots/sharing/bot-share-rpc-methods'
 import type { OrcadFeatureRequirement } from './startup/orcad-readiness'
 import {
   runsOrchestrationAccessCheck,
@@ -64,7 +65,7 @@ import type {
 export type DeviceSelfRpcContext = {
   registerDeviceKey(params: RegisterDeviceKeyParams): RegisterDeviceKeyResult
   exchangePairingTicket(params: ExchangePairingTicketParams): ExchangePairingTicketResult
-  /** A paired desktop's claimed OrcaVIP account; ignored for any other device. */
+  /** A paired desktop's claimed Orca account; ignored for any other device. */
   declareOrcaAccount(
     account: DeclareOrcaAccountParams['account'],
     clientInstanceId?: DeclareOrcaAccountParams['clientInstanceId']
@@ -124,7 +125,7 @@ export type RpcRequest = {
   params?: unknown
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  // Untrusted wire input; only a paired OrcaVIP's runtime pairing admits it (orchestration-peer-caller).
+  // Untrusted wire input; only a paired Orca's runtime pairing admits it (orchestration-peer-caller).
   orchestrationPeerRun?: unknown
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
@@ -163,6 +164,8 @@ export type RpcContext = {
   clientId?: string
   // Key navigation by revocable device identity, never bearer token or socket id.
   pairedDeviceId?: string
+  // The paired device's own socket, signed in with a credential no other client holds.
+  pairedDeviceHeldByOneClient?: boolean
   manualUpdateOnly?: boolean
   // Delegated phones use their parent desktop's workspaces.
   pairedDeviceParentId?: string
@@ -205,7 +208,7 @@ export type RpcContext = {
   replayedMutationReceipt?: unknown
   // Compare declared Run handles against request attestation.
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
-  // Resolved once at dispatch from a session's environment or a paired OrcaVIP's pairing; it wins.
+  // Resolved once at dispatch from a session's environment or a paired Orca's pairing; it wins.
   orchestrationCaller?: OrchestrationEntryCaller
   // Only the trusted compatibility router sets this; params cannot bypass Run consumer binding.
   legacyCoordinatorRunId?: string
@@ -280,6 +283,8 @@ export type RpcTypedMethod<TName extends string, TSchema extends ZodType | null,
   readonly permission: RpcMethodPermission
   // And whether a shared agent's teammate may call it, and under which check.
   readonly share: RpcMethodShare
+  // And whether a phone or a workspace teammate may.
+  readonly callers: RpcMethodCallers
   readonly params: TSchema
   // Startup phases this method needs; the dispatcher waits for them, bounded (orcad only).
   readonly requires?: OrcadFeatureRequirement<RpcParsedParams<TSchema>>
@@ -301,6 +306,7 @@ export type RpcTypedStreamingMethod<TName extends string, TSchema extends ZodTyp
   readonly name: TName
   readonly permission: RpcMethodPermission
   readonly share: RpcMethodShare
+  readonly callers: RpcMethodCallers
   readonly params: TSchema
   readonly requires?: OrcadFeatureRequirement<RpcParsedParams<TSchema>>
   readonly stream: true
@@ -321,6 +327,7 @@ type RpcMethodBase<P> = {
   readonly name: string
   readonly permission: RpcMethodPermission
   readonly share: RpcMethodShare
+  readonly callers: RpcMethodCallers
   readonly params: ZodType | null
   readonly requires?: OrcadFeatureRequirement<P>
   // Set only by defineOrchestrationMethod, whose checked handler the registry requires.

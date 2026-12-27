@@ -39,7 +39,9 @@ export function sendFederatedControlMail(args: {
   } = args
   const dispatchId = to.startsWith('dispatch:') ? to.slice('dispatch:'.length) : undefined
   const federatedTarget =
-    dispatchId && to === `dispatch:${dispatchId}` ? db.getFederatedDispatch(dispatchId) : undefined
+    dispatchId && to === `dispatch:${dispatchId}`
+      ? db.federatedDispatches.getFederatedDispatch(dispatchId)
+      : undefined
   if (!federatedTarget || !dispatchId) {
     return undefined
   }
@@ -47,7 +49,7 @@ export function sendFederatedControlMail(args: {
   const refusal = federatedControlMailRefusal(
     dispatchId,
     federatedTarget.protocol_version,
-    () => (state = db.getWorkerDispatch(dispatchId)?.state)
+    () => (state = db.workerDispatches.getWorkerDispatch(dispatchId)?.state)
   )
   if (refusal) {
     throw new OrchestrationError(
@@ -60,7 +62,7 @@ export function sendFederatedControlMail(args: {
   if (params.interrupt) {
     throw new OrchestrationError(
       'unsupported_capability',
-      `Federated Dispatch ${dispatchId} does not support --interrupt; start a fresh worker after updating its OrcaVIP server.`
+      `Federated Dispatch ${dispatchId} does not support --interrupt; start a fresh worker after updating its Orca server.`
     )
   }
   if (params.delivery === 'immediate') {
@@ -77,9 +79,9 @@ export function sendFederatedControlMail(args: {
     )
   }
   revalidateLegacyCoordinator?.()
-  // Refused here, not on the paired OrcaVIP's import, where a refusal would stall its relay.
+  // Refused here, not on the paired Orca's import, where a refusal would stall its relay.
   const callerPayload = callerMailProvenance({ from, payload: params.payload })
-  const relay = db.enqueueFederationRelay({
+  const relay = db.relayQueue.enqueueFederationRelay({
     dispatchId,
     direction: 'to_worker',
     kind: 'control_message',
@@ -122,7 +124,7 @@ export function federatedControlMailRefusal(
   if (protocolVersion < ORCHESTRATION_FEDERATION_CONTROL_MAIL_PROTOCOL_VERSION) {
     return {
       code: 'capability_unsupported',
-      message: `Federated Dispatch ${dispatchId} does not support coordinator control mail; start a fresh worker after updating its OrcaVIP server.`
+      message: `Federated Dispatch ${dispatchId} does not support coordinator control mail; start a fresh worker after updating its Orca server.`
     }
   }
   if (workerState() !== 'ready') {

@@ -247,7 +247,7 @@ export function expandHomeArgs(args: readonly string[], homePath?: string): stri
   )
 }
 
-/** `resolveCliCommands`' walk: each command's path, or its name when none is found. Run with
+/** Each command's path, or its name when none is found. Run with
  *  cli-fs-reads. */
 export function* cliCommandsLookup(
   commandNames: readonly string[],
@@ -283,21 +283,6 @@ export function* cliCommandsLookup(
   return resolved
 }
 
-export function resolveCliCommands(
-  commandNames: readonly string[],
-  options: ResolveCommandOptions = {}
-): Map<string, string> {
-  return runCliFsReadsSync(cliCommandsLookup(commandNames, options))
-}
-
-export function resolveCodexCommand(options: ResolveCommandOptions = {}): string {
-  return resolveCliCommand('codex', options)
-}
-
-export function resolveClaudeCommand(options: ResolveCommandOptions = {}): string {
-  return resolveCliCommand('claude', options)
-}
-
 /** Pair resolved script CLIs with sibling Node on PATH to preserve their installed native-module ABI (#10932).
  * Fallback discovery can find a v20 CLI while PATH leads with v22; env-node shebangs would crash on require.
  * Prepend only if sibling Node exists and the CLI is not a compiled binary. */
@@ -328,7 +313,7 @@ export function* cliRuntimePathPairing<T extends NodeJS.ProcessEnv>(
   }
   const pathKey = platform === 'win32' ? firstWindowsPathEnvKey(env) : 'PATH'
   const pathDelimiter = platform === 'win32' ? ';' : delimiter
-  // Missing child PATH inherits OrcaVIP’s; pair over that inherited value.
+  // Missing child PATH inherits Orca’s; pair over that inherited value.
   const segments = splitPath(env[pathKey] ?? process.env[pathKey], platform, pathDelimiter)
   const alternateCasePathKeys =
     platform === 'win32'

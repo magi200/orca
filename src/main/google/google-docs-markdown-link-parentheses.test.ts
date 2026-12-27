@@ -13,10 +13,10 @@ it('keeps the path after nested parentheses in a link destination', async () => 
 it('links an address written in angle brackets and keeps malformed ones literal', async () => {
   expect(
     await markdownToDocText(
-      'See [OrcaVIP](<https://en.wikipedia.org/wiki/Orca_(film)>), [u](<https://x.com/a)b>), and [b](<https://x.com/b> "B").'
+      'See [Orca](<https://en.wikipedia.org/wiki/Orca_(film)>), [u](<https://x.com/a)b>), and [b](<https://x.com/b> "B").'
     )
   ).toMatchObject({
-    text: 'See OrcaVIP, u, and b.',
+    text: 'See Orca, u, and b.',
     spans: [
       { start: 4, end: 8, link: 'https://en.wikipedia.org/wiki/Orca_(film)' },
       { start: 10, end: 11, link: 'https://x.com/a)b' },
@@ -33,5 +33,49 @@ it('links an address written in angle brackets and keeps malformed ones literal'
   expect(await markdownToDocText('[bad](<https://x)[good](https://y)')).toMatchObject({
     text: '[bad](<https://x)good',
     spans: [{ start: 17, end: 21, link: 'https://y' }]
+  })
+})
+
+it('keeps title delimiters and escapes out of the linked text and URL', async () => {
+  const result = await markdownToDocText(
+    "[Map](https://example.test/a 'Ada\\'s trip') [API](<https://example.test/b> (Guide))"
+  )
+  expect(result).toMatchObject({
+    text: 'Map API',
+    spans: [
+      { start: 0, end: 3, link: 'https://example.test/a' },
+      { start: 4, end: 7, link: 'https://example.test/b' }
+    ]
+  })
+})
+
+it('links destinations with uppercase or mixed-case HTTP(S) schemes', async () => {
+  expect(
+    await markdownToDocText(
+      'See [Docs](HTTPS://example.test/Guide), [API](HTTP://example.test/v1), and [Spec](<Https://example.test/a_(b)>).'
+    )
+  ).toMatchObject({
+    text: 'See Docs, API, and Spec.',
+    spans: [
+      { start: 4, end: 8, link: 'HTTPS://example.test/Guide' },
+      { start: 10, end: 13, link: 'HTTP://example.test/v1' },
+      { start: 19, end: 23, link: 'Https://example.test/a_(b)' }
+    ]
+  })
+})
+
+it('links bare and angle-bracket destinations padded with spaces inside parentheses', async () => {
+  expect(
+    await markdownToDocText(
+      'See [Guide]( https://example.test/guide ), [Notes](https://example.test/notes ), [API]( <https://example.test/api> ), and [Ref]( <https://example.test/ref> "Ref" ).'
+    )
+  ).toMatchObject({
+    text: 'See Guide, Notes, API, and Ref.',
+    spans: [
+      { start: 4, end: 9, link: 'https://example.test/guide' },
+      { start: 11, end: 16, link: 'https://example.test/notes' },
+      { start: 18, end: 21, link: 'https://example.test/api' },
+      { start: 27, end: 30, link: 'https://example.test/ref' }
+    ]
   })
 })

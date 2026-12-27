@@ -71,10 +71,7 @@ export async function activateInstalledOrcad(
   const notActivated = (
     code: string,
     reason: string,
-    extra: Pick<
-      Outcome,
-      'startCheckFailed' | 'forceable' | 'liveTerminals' | 'firstBlockingChatTitle'
-    > = {}
+    extra: Omit<Outcome, 'outcome' | 'fullVersion' | 'code' | 'reason'> = {}
   ): Outcome => ({ outcome: 'installed-not-activated', fullVersion, code, reason, ...extra })
   const deferred = (defer: Extract<OrcadUpdatePlan, { action: 'defer' }>): Outcome =>
     notActivated(defer.code, defer.reason, {
@@ -218,7 +215,7 @@ export async function activateInstalledOrcad(
         notActivated(
           'orcad_update_terminal_census_unavailable',
           'The terminal count went stale before the current server could be stopped, so nothing ' +
-            'was stopped. OrcaVIP will try the update again.'
+            'was stopped. Orca will try the update again.'
         ),
       stop: (stillFenced) => {
         beginMutating()
@@ -242,7 +239,7 @@ export async function activateInstalledOrcad(
     if (fenced.stopped) {
       return notActivated(
         'orcad_outgoing_stop_incomplete',
-        `${fenced.stopped.reason} No snapshot was taken and the candidate was not started. OrcaVIP ` +
+        `${fenced.stopped.reason} No snapshot was taken and the candidate was not started. Orca ` +
           'requires matching runtime readiness before signaling an incumbent and confirmed exit ' +
           'before snapshotting.'
       )
@@ -262,7 +259,7 @@ export async function activateInstalledOrcad(
       : ''
     throw new Error(
       `Could not snapshot ${options.userDataDir} before activating ${fullVersion}` +
-        `${reason ? `: ${reason}` : ''}. OrcaVIP's persisted state carries no schema version, so ` +
+        `${reason ? `: ${reason}` : ''}. Orca's persisted state carries no schema version, so ` +
         'without a snapshot a rollback has no way back. Refusing to activate. Fix what stops ' +
         `the copy (often a full disk or quota on ${orcadRemoteBaseDir(options.host, options.remoteHome)}), ` +
         `then reconnect.${restarted}`
@@ -305,7 +302,10 @@ export async function activateInstalledOrcad(
       `${reason} Candidate stderr is at ` +
       `${joinRemotePath(options.host, remoteDir, ORCAD_LOG_FILENAME)}. ${restored}`
     return notActivated(code, await withOrcadLogTail(options, remoteDir, located), {
-      startCheckFailed: true
+      startCheckFailed: true,
+      ...(launchError instanceof OrcadLaunchBlockedError && !incumbent
+        ? { launchBlocked: launchError }
+        : {})
     })
   }
 

@@ -14,10 +14,10 @@ export type SshRemoteRuntime = (typeof SSH_REMOTE_RUNTIMES)[number]
 export const SSH_REMOTE_RUNTIME_RUNGS = ['A', 'B', 'C', 'D', 'legacy'] as const
 export type SshRemoteRuntimeRung = (typeof SSH_REMOTE_RUNTIME_RUNGS)[number]
 
-/** Main-owned ladder cache; changes to glibc, pinned-runtime hash or OrcaVIP major invalidate it. */
+/** Main-owned ladder cache; changes to glibc, pinned-runtime hash or Orca major invalidate it. */
 export type SshRemoteRuntimeResolution = {
   rung: SshRemoteRuntimeRung
-  /** The classified refusal that stepped off OrcaVIP's pinned Node, when one did. */
+  /** The classified refusal that stepped off Orca's pinned Node, when one did. */
   pinnedRefusal?: string
   /** Epoch ms the refusal was proved; a refusal the host can lose expires from it. */
   refusedAt?: number
@@ -155,10 +155,7 @@ export type SshTargetAddResult = {
   repoReadoptions: SshRepoReadoption[]
 }
 
-export type SshConfigImportResult = {
-  targets: SshTarget[]
-  repoReadoptions: SshRepoReadoption[]
-}
+export type SshConfigImportResult = { targets: SshTarget[]; repoReadoptions: SshRepoReadoption[] }
 
 /** Concrete Host entry from ~/.ssh/config, for pickers that prefill the add-host form. */
 export type SshConfigHostSummary = {
@@ -169,7 +166,7 @@ export type SshConfigHostSummary = {
   identityFile?: string
   proxyCommand?: string
   jumpHost?: string
-  /** True when an OrcaVIP SSH target already uses this config alias. */
+  /** True when an Orca SSH target already uses this config alias. */
   alreadyInOrca: boolean
   /** Deleted alias remains explicitly selectable; passive/Add all import excludes it until re-adoption or save. */
   previouslyRemoved?: boolean
@@ -183,6 +180,8 @@ export type SshConfigHostListResult = {
   newHostCount: number
   matchCount: number
   hasMore: boolean
+  /** Every removed alias Restore brings back, never cut off or filtered; absent from older hosts. */
+  removedAliases?: string[]
 }
 
 /** `refresh` re-reads ~/.ssh/config; filter keystrokes reuse the cached parse. */
@@ -252,12 +251,14 @@ export type SshConnectionState = {
   supportsFolderDownload?: boolean
   /** Remote OS detected by the SSH relay once available. */
   remotePlatform?: SshRemotePlatform
-  /** Set while connected without the OrcaVIP remote server (runtime ladder rung D). */
+  /** Set while connected without the Orca remote server (runtime ladder rung D). */
   plainSsh?: SshPlainSshMode
   /** Set while the relay runs on the opt-in host-Node runtime, an unsupported configuration. */
   hostNodeRuntime?: boolean
   /** Which server this host runs; optional so older clients simply ignore it. */
   managedServer?: SshManagedServerStatus
+  /** The environment of that server while this computer still holds projects of the host no move took. */
+  unmovedProjectsServerId?: string
 }
 
 export const SSH_MANAGED_SERVER_PHASES = [
@@ -316,8 +317,10 @@ export type SshManagedServerStatus =
       serving?: SshManagedServerServingNote
       /** Set on the connect that moved this host's projects, when some were linked instead. */
       linked?: SshManagedServerLinkedProject[]
-      /** Set on the connect that moved this host's automations, when its server kept some off. */
-      automationsLeftDisabled?: number
+      /** Automations a move took over and this server kept off; each leaves once turned on or deleted. */
+      automationsLeftDisabled?: string[]
+      /** A move brought unsaved edits that the main window, open since before it, does not show yet. */
+      unsavedEditsAfterRestart?: true
       /**
        * macOS 15+: the SSH session that started this server proved exited, so its terminals may
        * have lost Local Network access (#25934). Absent when unknown, e.g. an older launch.
@@ -334,7 +337,7 @@ export type SshManagedServerStatus =
       code?: string
       /** Relay terminals still running, when that is what keeps the host on the relay. */
       terminals?: number
-      /** Those terminals belong to another OrcaVIP desktop or session, so this one offers no move. */
+      /** Those terminals belong to another Orca desktop or session, so this one offers no move. */
       terminalsElsewhere?: boolean
       /** The refusal is only saved state the user may leave on this desktop ("Move anyway"). */
       canLeaveBehind?: true

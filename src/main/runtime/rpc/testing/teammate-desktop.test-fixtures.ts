@@ -1,4 +1,4 @@
-// One teammate's OrcaVIP, as it opens the agents shared with it from the host behind a stand-in cell.
+// One teammate's Orca, as it opens the agents shared with it from the host behind a stand-in cell.
 import nacl from 'tweetnacl'
 import { SharedHostLinks } from '../../../../shared/remote-runtime/control/shared-host-links'
 import type { AuthenticatedRuntimeChannel } from '../../../../shared/remote-runtime/control/remote-runtime-authenticated-channel'
@@ -10,7 +10,7 @@ import type { SharedHostLinkEntry } from '../../../../shared/remote-runtime/rela
 import {
   relayControlChannelOpener,
   relayDialing
-} from '../../../ipc/runtime-environments/connections/runtime-environment-relay-link'
+} from '../../environments/connections/runtime-environment-relay-link'
 import type {
   startShareHostBehindCappedCell,
   TestShare

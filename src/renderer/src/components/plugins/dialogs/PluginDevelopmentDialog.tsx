@@ -15,7 +15,7 @@ import {
 } from '../../ui/dialog'
 import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
-import { localFolderTrustPrompt } from '../presentation/plugin-install-trust'
+import { localFolderTrustPrompt } from '@/store/plugins/installation/plugin-install-trust'
 
 type PluginDevelopmentDialogProps = {
   open: boolean
@@ -33,7 +33,7 @@ function saveErrorMessage(cause: unknown): string {
   )
 }
 
-/** Folders OrcaVIP loads plugins from while you build them; opened from the Plugins ⋯ menu. */
+/** Folders Orca loads plugins from while you build them; opened from the Plugins ⋯ menu. */
 export function PluginDevelopmentDialog({
   open,
   onOpenChange,

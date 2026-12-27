@@ -10,7 +10,7 @@ import { pluginExecutionProfile } from '../../../../../shared/plugins/contributi
 import { errorMessage } from '../../../../../shared/errors/error-message'
 import { translate } from '@/i18n/i18n'
 import { pluginInstallErrorMessage } from '../presentation/plugin-error-presentation'
-import { catalogInstallTrustPrompt } from '../presentation/plugin-install-trust'
+import { catalogInstallTrustPrompt } from '@/store/plugins/installation/plugin-install-trust'
 import { usePluginInstallTrust } from './use-plugin-install-trust'
 import { PLUGIN_ACTION_TOAST_DURATION_MS } from './plugin-action-toast'
 import { applyPluginThemesNow } from './plugin-theme-apply'
@@ -38,7 +38,7 @@ function catalogInstallErrorMessage(cause: unknown): string {
   if (detail.includes('safety list')) {
     return translate(
       'auto.components.settings.pluginInstallAction.blocked',
-      'OrcaVIP’s safety list blocks this plugin.'
+      'Orca’s safety list blocks this plugin.'
     )
   }
   return pluginInstallErrorMessage(cause)

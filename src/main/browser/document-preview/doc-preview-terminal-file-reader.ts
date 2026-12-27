@@ -1,6 +1,6 @@
 import type { RuntimeFilePreviewResult } from '../../../shared/file-content/runtime-file-read'
-import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
-import { getRuntimeEnvironmentRegistryRoot } from '../../ipc/runtime-environments/catalog/runtime-environment-registry-root'
+import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
+import { getRuntimeEnvironmentRegistryRoot } from '../../runtime/environments/catalog/runtime-environment-registry-root'
 import {
   resolveCanonicalDocPreviewPath,
   resolveDocPreviewAuthorityPaths,
@@ -17,7 +17,7 @@ import type { GrantedRemoteFilePreviewAddress } from '../../media/remote-file-pr
 
 const TIMEOUT_MS = 15_000
 const UPDATE_REQUIRED_MESSAGE =
-  'Update OrcaVIP on the paired machine to preview files outside its workspaces.'
+  'Update Orca on the paired machine to preview files outside its workspaces.'
 
 function isFilePreview(value: unknown): value is RuntimeFilePreviewResult {
   return (

@@ -1,5 +1,5 @@
-import type { CliStatusCaller } from '../../../shared/orchestration/orchestration-caller-status'
-import type { CliStatusResult } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { CliStatusCaller } from '#shared/orchestration/orchestration-caller-status'
+import type { CliStatusResult } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 
 export function formatCliStatus(status: CliStatusResult): string {
   return [
@@ -28,6 +28,6 @@ function formatStatusCaller(caller: CliStatusCaller): string {
 }
 
 function formatRestarting(restarting: NonNullable<CliStatusResult['app']['restarting']>): string {
-  const overdue = restarting.overdue ? ' (overdue: OrcaVIP may be down)' : ''
+  const overdue = restarting.overdue ? ' (overdue: Orca may be down)' : ''
   return `restarting: ${restarting.reason} since ${restarting.since}${overdue}`
 }

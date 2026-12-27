@@ -24,7 +24,6 @@ import type {
   AutomationUpdatePreconditions
 } from '../../../../shared/automations/ownership/automation-owner-precondition'
 import type { EventRunOptions } from '../../../automations/automation-trigger-runs'
-import { paginateAutomationRuns } from '../../../../shared/automations/history/automation-run-cursor'
 import * as BatchUpdate from './runtime-automation-batch-update'
 import * as AutomationDelete from './runtime-automation-delete'
 import type {
@@ -44,13 +43,13 @@ export class RuntimeAutomationController {
   /** Set once this host can make webhooks. */
   readonly webhooks = new AutomationWebhookSaves()
 
-  /** Whether this host's OrcaVIP Cloud binds an event run to its thread; set with the connector. */
+  /** Whether this host's Orca Cloud binds an event run to its thread; set with the connector. */
   takesThreadReplies: () => boolean = () => false
-  /** Looks places up as refs where this host's OrcaVIP Cloud takes them; set with the connector. */
+  /** Looks places up as refs where this host's Orca Cloud takes them; set with the connector. */
   placeRefs: () => ConnectorRefResolver | null = () => null
-  /** Who a rule's from= names, where this host's OrcaVIP Cloud takes it; set with the connector. */
+  /** Who a rule's from= names, where this host's Orca Cloud takes it; set with the connector. */
   triggerPeople: (bot: Bot) => TriggerPeopleSearch | null = () => null
-  /** Which rules this host's OrcaVIP Cloud takes (CloudTriggers); set with the connector. */
+  /** Which rules this host's Orca Cloud takes (CloudTriggers); set with the connector. */
   cloudTriggers = () => NO_CLOUD_TRIGGERS
   /** A bot's chat a run may continue; set with the runtime, which reads its chats. */
   botChat: BotChatLookup = async () => null
@@ -84,35 +83,31 @@ export class RuntimeAutomationController {
   }
 
   list(): Automation[] {
-    return this.store?.listAutomations ? this.store.listAutomations() : this.unavailable()
+    return this.store ? this.store.listAutomations() : this.unavailable()
   }
 
   listRuns(automationId?: string) {
-    return this.store?.listAutomationRuns
-      ? this.store.listAutomationRuns(automationId)
-      : this.unavailable()
+    return this.store ? this.store.listAutomationRuns(automationId) : this.unavailable()
   }
 
   listRunsByAutomation(automationIds: readonly string[]) {
-    return this.store?.listAutomationRunsByAutomation
+    return this.store
       ? this.store.listAutomationRunsByAutomation(automationIds)
       : this.unavailable()
   }
 
   listRunsPage(automationId?: string, limit?: number, cursor?: string) {
-    return this.store?.listAutomationRunsPage
+    return this.store
       ? this.store.listAutomationRunsPage(automationId, limit, cursor)
-      : paginateAutomationRuns(this.listRuns(automationId), limit, cursor)
-  }
-
-  listForScope(params: AutomationListParams = {}): AutomationListResult {
-    return this.store?.listAutomationsForScope
-      ? this.store.listAutomationsForScope(params)
       : this.unavailable()
   }
 
+  listForScope(params: AutomationListParams = {}): AutomationListResult {
+    return this.store ? this.store.listAutomationsForScope(params) : this.unavailable()
+  }
+
   ownerPrecondition(id: string): AutomationOwnerPrecondition | null {
-    return this.store?.automationOwnerPrecondition?.(id) ?? null
+    return this.store?.automationOwnerPrecondition(id) ?? null
   }
 
   show(id: string): Automation {
@@ -132,7 +127,7 @@ export class RuntimeAutomationController {
     pendingOfferBotId?: string
   ): Promise<Automation> {
     const store = this.store
-    if (!store?.createAutomation) {
+    if (!store) {
       throw new Error('runtime_unavailable')
     }
     const [
@@ -157,7 +152,7 @@ export class RuntimeAutomationController {
     const chosen = destination ?? input.destination
     return await this.webhooks.save(bot && { botId: bot.id }, rules, async (on, id) => {
       assertAutomationBotAtWrite(store, botTarget, pendingOfferBotId)
-      const automation = store.createAutomation!(
+      const automation = store.createAutomation(
         {
           creationKey: input.creationKey,
           name: input.name,
@@ -188,7 +183,7 @@ export class RuntimeAutomationController {
         },
         { destination: chosen, id, resolvedRepo: target.repo ?? undefined }
       )
-      await store.flushPendingOrThrowAsync?.({ drainToStableGeneration: false })
+      await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
       return automation
     })
   }
@@ -199,10 +194,9 @@ export class RuntimeAutomationController {
     options?: AutomationUpdatePreconditions
   ): Promise<Automation> {
     const store = this.store
-    if (!store?.updateAutomation) {
+    if (!store) {
       throw new Error('runtime_unavailable')
     }
-    const updateAutomation = store.updateAutomation.bind(store)
     const current = this.show(id)
     const [
       { copyRuntimeAutomationPatchValues, hasRuntimeAutomationUpdateValue },
@@ -268,11 +262,11 @@ export class RuntimeAutomationController {
       // Checked with the write, so a pass that read it earlier never overwrites a newer edit.
       assertBotPlacesUnchanged(this.show(id), options?.unchangedSince)
       assertAutomationBotAtWrite(store, updates.bot)
-      const automation = updateAutomation(id, on ? { ...patch, on } : patch, {
+      const automation = store.updateAutomation(id, on ? { ...patch, on } : patch, {
         ...options,
         resolvedRepo
       })
-      await store.flushPendingOrThrowAsync?.({ drainToStableGeneration: false })
+      await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
       return automation
     })
   }
@@ -324,7 +318,7 @@ export class RuntimeAutomationController {
     expectedOwner: AutomationOwnerPrecondition | undefined,
     operation: AutomationOwnerFenceOperation
   ): void {
-    if (!this.store?.assertAutomationOwnerFence) {
+    if (!this.store) {
       if (expectedOwner) {
         throw new Error('runtime_unavailable')
       }

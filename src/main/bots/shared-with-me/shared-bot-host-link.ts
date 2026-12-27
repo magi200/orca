@@ -12,14 +12,14 @@ import {
   getRemoteRuntimeSharedControlDiagnostics,
   reconnectRemoteRuntimeSharedControlConnection,
   sendRemoteRuntimeSharedControlRequest
-} from '../../ipc/runtime-environments/connections/runtime-environment-request-connections'
-import { onRuntimeEnvironmentDiagnostics } from '../../ipc/runtime-environments/status/runtime-environment-diagnostics-broadcast'
+} from '../../runtime/environments/connections/runtime-environment-request-connections'
+import { onRuntimeEnvironmentDiagnostics } from '../../runtime/environments/status/runtime-environment-diagnostics-broadcast'
 import {
   clearRelayDialHolds,
   clearRelayHostOfflineHolds,
   sharedHostFull,
   unlabelSharedHostFull
-} from '../../ipc/runtime-environments/connections/runtime-environment-relay-link'
+} from '../../runtime/environments/connections/runtime-environment-relay-link'
 
 type Settled = Exclude<SharedHostLink, 'connecting'>
 
@@ -35,7 +35,7 @@ export type SharedBotHostLink = {
   connect: () => Promise<Settled>
   /** The user wants it now: a wait after Relay's refusal ends, 2 s after that refusal at the earliest. */
   dialHeldNow: () => void
-  /** OrcaVIP Cloud's word on the host: off, it no longer reads as at its limit; back on, a held dial goes
+  /** Orca Cloud's word on the host: off, it no longer reads as at its limit; back on, a held dial goes
    *  out as if the user asked. */
   noteHostOnline: (online: boolean) => void
   /** The dial in flight, or how the link stands now. */

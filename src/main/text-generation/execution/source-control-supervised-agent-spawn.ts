@@ -21,7 +21,7 @@ export function nativeAgentLookupOptions(
   if (process.platform === 'win32') {
     return { pathEnv: readWindowsDiscoveryPath(env, 'win32') ?? env.PATH ?? env.Path ?? null }
   }
-  // Match native chats' install discovery from the agent's cwd, not OrcaVIP's.
+  // Match native chats' install discovery from the agent's cwd, not Orca's.
   const cwd = (input.useCwdForNative ? input.cwd : undefined) ?? process.cwd()
   return { pathEnv: pathEnvRelativeTo(env.PATH, cwd), homePath: env.HOME }
 }
@@ -29,7 +29,8 @@ export function nativeAgentLookupOptions(
 // Supervisor owns the agent group so parent quit/death still stops generation.
 export function spawnSupervisedAgent(
   input: SourceControlAgentSpawnInput,
-  spawnEnv: NodeJS.ProcessEnv
+  spawnEnv: NodeJS.ProcessEnv,
+  { scriptOwner = false }: { scriptOwner?: boolean } = {}
 ): SpawnedSourceControlAgentProcess {
   // On a WSL-host orcad, a missing CLI must fail rather than run a Windows shim found via PATH.
   const env = guestNativeSpawnEnv(spawnEnv)
@@ -41,7 +42,7 @@ export function spawnSupervisedAgent(
     { command: binary, args: input.args, ...(cwd !== undefined ? { cwd } : {}) },
     withCliRuntimeOnPath(binary, env),
     process.platform,
-    { lifetime: 'one-shot' }
+    { lifetime: 'one-shot', scriptOwner }
   )
   const child = spawnProviderProcess(spec)
   return Object.assign(child, { supervised: spec.supervised })

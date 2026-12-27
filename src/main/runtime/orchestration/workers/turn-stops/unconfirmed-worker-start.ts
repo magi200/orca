@@ -45,15 +45,15 @@ export type UnconfirmedWorkerStart =
     }
   | { surface: 'chat' }
 
-/** A start OrcaVIP could not see begin is told to its coordinator once; a turn seen later supersedes it. */
+/** A start Orca could not see begin is told to its coordinator once; a turn seen later supersedes it. */
 export function observeUnconfirmedWorkerStart(
   db: OrchestrationDb,
   dispatchId: string,
   start: UnconfirmedWorkerStart,
   deps: WorkerTurnStopReportDeps
 ): void {
-  const dispatch = db.getDispatchContextById(dispatchId)
-  const worker = db.getWorkerDispatch(dispatchId)
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
+  const worker = db.workerDispatches.getWorkerDispatch(dispatchId)
   const chat = dispatch?.assignee_orca_session_id
   const from =
     chat && isOrcaSessionId(chat)
@@ -69,7 +69,7 @@ export function observeUnconfirmedWorkerStart(
     (dispatch.status !== 'pending' && dispatch.status !== 'dispatched') ||
     worker?.state !== 'start_unknown' ||
     !(attachedChat || BRIEF_HANDED_OVER_STAGES.has(worker.stage)) ||
-    db.getFederatedDispatch(dispatchId)
+    db.federatedDispatches.getFederatedDispatch(dispatchId)
   ) {
     return
   }
@@ -102,7 +102,7 @@ export function observeUnconfirmedWorkerStart(
   )
 }
 
-/** A resumed terminal worker whose continue prompt OrcaVIP left unsent is told to its coordinator
+/** A resumed terminal worker whose continue prompt Orca left unsent is told to its coordinator
  *  once, with the same advice as a start's; a turn seen later supersedes it. */
 export function observeWithheldRestartContinue(
   db: OrchestrationDb,
@@ -110,13 +110,13 @@ export function observeWithheldRestartContinue(
   continued: { screen?: string; evidence: UnconfirmedStartEvidence },
   deps: WorkerTurnStopReportDeps
 ): void {
-  const dispatch = db.getDispatchContextById(dispatchId)
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
   const from = dispatch?.assignee_handle
   if (
     !dispatch ||
     !from ||
     (dispatch.status !== 'pending' && dispatch.status !== 'dispatched') ||
-    db.getFederatedDispatch(dispatchId)
+    db.federatedDispatches.getFederatedDispatch(dispatchId)
   ) {
     return
   }
@@ -140,7 +140,7 @@ export function observeWithheldRestartContinue(
 }
 
 /** A terminal worker, local or a paired server's, whose mailbox notice stayed in its prompt after
- *  OrcaVIP's Enters is told to its coordinator once per notice; a turn seen later supersedes it. */
+ *  Orca's Enters is told to its coordinator once per notice; a turn seen later supersedes it. */
 export function observeHeldMailNotice(
   db: OrchestrationDb,
   target: WorkerTurnStopDispatch,

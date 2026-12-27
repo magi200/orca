@@ -24,7 +24,7 @@ import {
   ORCHESTRATION_WORKER_TRANSCRIPT_METHOD,
   type OrchestrationWorkerTranscriptResult
 } from '../../../shared/orchestration/workers/orchestration-worker-transcript'
-import { revealTerminalPane } from './workspace/activation/reveal-terminal-pane'
+import { revealAgentPane } from './workspace/activation/reveal-agent-pane'
 import { activateAndRevealWorkspaceWithOutcome } from './workspace/activation/worktree-activation'
 import {
   isWorkspaceOwnedByThisWindow,
@@ -44,7 +44,7 @@ export function revealWorkerPane(
 ): boolean | Promise<boolean> {
   const pane = paneKey ? parsePaneKey(paneKey) : null
   if (pane) {
-    return revealTerminalPane({
+    return revealAgentPane({
       worktreeId: workspaceId,
       tabId: pane.tabId,
       leafId: pane.leafId,
@@ -103,7 +103,7 @@ function revealWorkspaceOfGoneTerminal(
   return revealWorkerWorkspace(worker.worktreeId, hostId, true)
 }
 
-/** Opens the worker's chat tab, else the worker through its Dispatch, so a terminal OrcaVIP closed reopens;
+/** Opens the worker's chat tab, else the worker through its Dispatch, so a terminal Orca closed reopens;
  *  a terminal that is gone for good (its workspace removed, say) shows the conversation's log instead,
  *  and with no log to show, the worker's workspace. */
 export async function openOrchestrationWorker(

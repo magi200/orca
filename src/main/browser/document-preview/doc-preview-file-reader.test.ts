@@ -5,11 +5,11 @@ const mocks = vi.hoisted(() => ({
   resolveEnvironment: vi.fn()
 }))
 
-vi.mock('../../ipc/runtime-environments/requests/runtime-environment-transport-routing', () => ({
+vi.mock('../../runtime/environments/requests/runtime-environment-transport-routing', () => ({
   callRuntimeEnvironment: mocks.callRuntimeEnvironment
 }))
 
-vi.mock('../../ipc/runtime-environments/catalog/runtime-environment-registry-root', () => ({
+vi.mock('../../runtime/environments/catalog/runtime-environment-registry-root', () => ({
   getRuntimeEnvironmentRegistryRoot: () => '/user-data'
 }))
 
@@ -26,7 +26,7 @@ import {
 import { readDocPreviewFile } from './doc-preview-file-reader'
 import { streamDocPreviewHtml } from './doc-preview-ranged-read'
 
-const ATTACHMENT_DIR = '/home/host/.local/share/orcavip/agent-session-attachments/item-1'
+const ATTACHMENT_DIR = '/home/host/.local/share/orca/agent-session-attachments/item-1'
 const ATTACHMENT_PATH = `${ATTACHMENT_DIR}/mock.html`
 
 function grantedAttachmentGrant() {

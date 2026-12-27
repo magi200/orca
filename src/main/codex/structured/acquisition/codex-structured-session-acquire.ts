@@ -163,7 +163,7 @@ export async function acquireCodexStructuredSession(input: {
           attempt.historyCatchUp?.abort()
           acquisition.appliedSettings.end()
           try {
-            // OrcaVIP's own close or cancel ends no start; Codex ending on its own does, from the
+            // Orca's own close or cancel ends no start; Codex ending on its own does, from the
             // moment its process is seen, before spawn bookkeeping finishes.
             if (!exit?.expected && !attempt.cancelled) {
               exitedOnItsOwn ??= error
@@ -203,7 +203,7 @@ export async function acquireCodexStructuredSession(input: {
               sessionId,
               connection: acquisition.connection,
               error,
-              // A previously unproven OrcaVIP close still owns this exit.
+              // A previously unproven Orca close still owns this exit.
               ...(exit?.expected ? { closedByOrca: true as const } : {}),
               ...(deps.logger ? { logger: deps.logger } : {}),
               prompts: acquisition.prompts,
@@ -226,8 +226,10 @@ export async function acquireCodexStructuredSession(input: {
     }
     acquisitions.assertCurrent(sessionId, attempt)
     const process = await spawnIdentity.read(connection.pid)
+    // Only the journal translator captures an app's view, and a read-only thread runs no MCP servers.
+    const mcpApps = translator !== null && !launch.readOnly
     const named = acquireInput.targetAccount
-      ? await connOpener.initializeNamedCodexLaunch(connection, launch.cwd, acquireInput.signal)
+      ? await connOpener.initializeNamedCodexLaunch(connection, launch.cwd, mcpApps, acquireInput)
       : undefined
     acquisitions.assertCurrent(sessionId, attempt)
     if (connection.closed && exitedOnItsOwn) {
@@ -260,6 +262,7 @@ export async function acquireCodexStructuredSession(input: {
       return openCodexStructuredSession(
         {
           named,
+          mcpApps,
           input: acquireInput,
           deps,
           launch: { ...launch, codexHome },

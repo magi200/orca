@@ -63,6 +63,7 @@ import type {
   WslDriveLegacyGitSetting,
   WslRuntimeRetiredNoticeSetting
 } from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
+import type { WslMoveKeptEditsSetting } from '../wsl-move/wsl-move-kept-edit'
 import type { WslDriveRuntimeAskSetting } from '../wsl-move/wsl-drive-runtime-ask'
 import type { DefaultWorktreeHostSettings } from '../execution-host/default-worktree-host'
 import type { PairingInterfaceSettings } from '../remote-runtime/pairing/pairing-interface-settings'
@@ -70,7 +71,7 @@ import type { PairingInterfaceSettings } from '../remote-runtime/pairing/pairing
 type DesktopWindowSettings = {
   /** Windows/Linux: close (X) hides to tray instead of quitting; Linux falls back to minimizing if no tray host is confirmed. */
   minimizeToTrayOnClose?: boolean
-  /** macOS: toggles the additive menu-bar entry (OrcaVIP survives last-window close); doesn't change Dock behavior. */
+  /** macOS: toggles the additive menu-bar entry (Orca survives last-window close); doesn't change Dock behavior. */
   showMenuBarIcon?: boolean
   /** Linux: disables titlebar dragging and keeps only the close button. */
   linuxTilingWindowMode?: boolean
@@ -153,9 +154,12 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     experimentalMacTerminalHostIdentity?: boolean
     /** Experimental: bots post Slack question cards for qualifying Needs you items. Host-owned; default off. */
     experimentalSlackQuestionCards?: boolean
+    /** Experimental: combine pack files in shallow clones too. Host-owned; default off. */
+    experimentalShallowCloneRepack?: boolean
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
-  WslRuntimeRetiredNoticeSetting & {
+  WslRuntimeRetiredNoticeSetting &
+  WslMoveKeptEditsSetting & {
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
     /** Off by default: prepare context summaries while an agent works where supported. */
@@ -174,7 +178,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     pausedAccounts?: PausedAccounts
     /** Why: a Claude rate-limit reset spends a saved reset grant on the live account; applies only when one kind fits. */
     skipClaudeRateLimitResetConfirm: boolean
-    /** When true, OrcaVIP requests local awake assertions while hook-reported agents are working. */
+    /** When true, Orca requests local awake assertions while hook-reported agents are working. */
     keepComputerAwakeWhileAgentsRun: boolean
     /** Optional for mixed-version compatibility; the legacy boolean maps true to Auto. */
     computerAwakeMode?: ComputerAwakeMode

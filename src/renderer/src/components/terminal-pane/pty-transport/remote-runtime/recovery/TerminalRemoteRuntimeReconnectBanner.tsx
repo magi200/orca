@@ -10,7 +10,7 @@ import { paneRecoveryCause, remoteRuntimeRecoveryCopy } from './remote-runtime-r
 import { useRecoveryServerDetails } from '../../recovery/server-outage/remote-server-outage'
 
 type BannerProps = {
-  recovery: Pick<VisiblePtyRecoveryState, 'phase' | 'cause' | 'waiting' | 'waitReason'>
+  recovery: Pick<VisiblePtyRecoveryState, 'phase' | 'cause' | 'waiting' | 'waitReason' | 'failure'>
   serverName: string
   onReconnect: () => void
   downSince?: number | null
@@ -60,11 +60,11 @@ export function TerminalRemoteRuntimeReconnectBanner({
         data={{ 'data-terminal-remote-runtime-reconnect-banner': 'server-replaced' }}
         title={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.serverReplacedTitle',
-          'This host runs a different OrcaVIP server'
+          'This host runs a different Orca server'
         )}
         body={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.serverReplacedBody',
-          'OrcaVIP connects to the host as a different SSH user, or its server was reinstalled, so reconnecting can’t restore this terminal. Forget this server in Settings, then connect the SSH host to pair with its current server.'
+          'Orca connects to the host as a different SSH user, or its server was reinstalled, so reconnecting can’t restore this terminal. Forget this server in Settings, then connect the SSH host to pair with its current server.'
         )}
         action={{
           label: t(
@@ -87,7 +87,7 @@ export function TerminalRemoteRuntimeReconnectBanner({
         )}
         body={t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.pairingRefusedBody',
-          "OrcaVIP couldn't pair with it again over SSH. Nothing on the host was stopped. Reconnect to try again."
+          "Orca couldn't pair with it again over SSH. Nothing on the host was stopped. Reconnect to try again."
         )}
         action={reconnectAction(onReconnect, t)}
       />
@@ -126,10 +126,13 @@ export function TerminalRemoteRuntimeReconnectBanner({
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.disconnectedTitle',
           'Remote runtime disconnected'
         )}
-        body={t(
-          'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.disconnectedBody',
-          'Automatic retries stopped. Reconnect to resume this terminal session.'
-        )}
+        body={
+          recovery.failure ??
+          t(
+            'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.disconnectedBody',
+            'Automatic retries stopped. Reconnect to resume this terminal session.'
+          )
+        }
         tailscaleHost={tailscaleHost}
         action={reconnectAction(onReconnect, t)}
       />

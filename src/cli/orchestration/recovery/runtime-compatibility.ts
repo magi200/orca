@@ -1,4 +1,5 @@
 import { basename } from 'node:path'
+import { isOrcaDevProfile } from '#shared/cli/orca-dev-profile'
 import { RuntimeClientError } from '../../runtime/connection/types'
 
 // A packaged launcher and a shared tool process publish ORCA_CLI_COMMAND as their executable's path.
@@ -28,7 +29,7 @@ export function resolvePackagedWindowsCompatibilityCommand(): 'orca' | 'orca-ide
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    'The packaged OrcaVIP launcher did not provide a valid resume command. No question was created.'
+    'The packaged Orca launcher did not provide a valid resume command. No question was created.'
   )
 }
 
@@ -45,19 +46,13 @@ export async function flushOrchestrationStdout(): Promise<void> {
 }
 
 export function isDevCliInvocation(): boolean {
-  return (
-    process.env.ORCA_DEV_CLI_INVOCATION === '1' ||
-    (process.env.ORCAVIP_USER_DATA_PATH?.includes('orca-dev') ?? false)
-  )
+  return process.env.ORCA_DEV_CLI_INVOCATION === '1' || isOrcaDevProfile(process.env)
 }
 
 // Linux desktop installs the app CLI as `orca-ide` (GNOME's screen reader owns `orca`), while
-// OrcaVIP terminals advertise their shim via ORCA_CLI_COMMAND, dev launchers are `orca-dev`, and
+// Orca terminals advertise their shim via ORCA_CLI_COMMAND, dev launchers are `orca-dev`, and
 // SSH/headless Node CLIs stay `orca`.
 export function resolveInvokedCliCommand(): string {
-  if (process.env.ORCAVIP_CLI_NAME === 'orcavip') {
-    return 'orcavip'
-  }
   if (process.platform !== 'linux') {
     return 'orca'
   }

@@ -65,7 +65,7 @@ export type StructuredAgentAccountHomeServices = {
   /** Codex's home for a launch, prepared for it; and the same answer with no side effects. */
   prepareCodexLaunchHome: StructuredCodexAccountHomeDeps['resolveLaunchHome']
   readCodexLaunchHome: StructuredCodexAccountHomeDeps['resolveLaunchHome']
-  /** OrcaVIP's data folder on this host, where an agent's chats may keep an account of their own. */
+  /** Orca's data folder on this host, where an agent's chats may keep an account of their own. */
   stateDirectory: string
   /** The environment a chat start of `agent` on this host would launch from. */
   hostLaunchEnvironment: (agent: string) => Promise<Record<string, string>>
@@ -113,16 +113,16 @@ export type StructuredAgentLaunchCheck = {
 }
 
 export type StructuredAgentChatProgram = {
-  /** Resolves the binary a chat start from `env` runs, spawning nothing; throws launch refusals. */
+  /** Resolves the binary a chat start from `env` runs, spawning at most a namesake check; throws launch refusals. */
   resolve: StructuredAgentLaunchCheck['resolveLaunch']
-  /** Whether OrcaVIP can download this program on this host when none is found. */
+  /** Whether Orca can download this program on this host when none is found. */
   installable?: () => boolean
   /** Whether a new chat would run a compatible program the host already has instead. */
   hostAlternative?: (
     env: Record<string, string>,
     settings: AcpHostBackendSettings
   ) => Promise<boolean>
-  /** Whether no release OrcaVIP can install runs here, so chats start only on `hostAlternative`. */
+  /** Whether no release Orca can install runs here, so chats start only on `hostAlternative`. */
   onlyHostAlternative?: () => boolean
 }
 
@@ -138,7 +138,7 @@ export type StructuredAgentRuntimeMetadata = StructuredAgentCliConversations & {
   launchCheck?: StructuredAgentLaunchCheck
   /** How the host health snapshot finds this agent's chat program; absent answers unknown. */
   chatProgram?: StructuredAgentChatProgram
-  /** What keeps a new chat on `accountHome` from running OrcaVIP commands as itself, as a reason, or
+  /** What keeps a new chat on `accountHome` from running Orca commands as itself, as a reason, or
    *  null; absent when every chat's tools carry the chat's own identity. */
   chatToolIdentityGap?: (
     accountHome: AgentSessionAccountHome,
@@ -151,7 +151,7 @@ export type StructuredAgentRuntimeMetadata = StructuredAgentCliConversations & {
   ) => Promise<AgentSessionAccountHome>
   /** Whether a start of an existing chat launches under the account `resolveAccountHome` picks now
    *  rather than the one its record pins; absent keeps the record's. */
-  launchFollowsSelection?: () => boolean
+  launchFollowsSelection?: (launchEnv: Record<string, string>) => boolean | Promise<boolean>
   /** A chat with no conversation yet follows the selection: its launch, model list and sign-in
    *  verdict use the account `resolveAccountHome` picks now. */
   followsSelectionBeforeFirstTurn?: true

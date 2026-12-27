@@ -1,4 +1,4 @@
-// A bot's Composio tool: its Composio user's session MCP server, kept among the bot's own tools; OrcaVIP's
+// A bot's Composio tool: its Composio user's session MCP server, kept among the bot's own tools; Orca's
 // relay adds the owner's key to each call, so the bot never holds it.
 import {
   COMPOSIO_HEADER_SOURCE,
@@ -7,13 +7,13 @@ import {
   composioUserOfBot
 } from '../../shared/composio/composio-apps'
 import { freeBotToolName, type BotToolServer } from '../../shared/bot-tools'
-import { addBotTool, takenAgentToolNames, type BotToolsHome } from '../bots/bot-tools-host'
-import { changeBotToolServers, readBotToolServers } from '../bots/bot-tools-file'
+import { addBotTool, takenAgentToolNames, type BotToolsHome } from '../bots/tools/bot-tools-host'
+import { changeBotToolServers, readBotToolServers } from '../bots/tools/bot-tools-file'
 import {
   newBotToolCredentialId,
   readBotToolCredential,
   type BotToolCredential
-} from '../bots/bot-tool-credentials'
+} from '../bots/tools/bot-tool-credentials'
 import type { ComposioApi } from './composio-api'
 
 export const composioServerOf = (servers: readonly BotToolServer[]) =>

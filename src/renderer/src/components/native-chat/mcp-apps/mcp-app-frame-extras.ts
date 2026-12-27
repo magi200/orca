@@ -1,6 +1,6 @@
 // What the chat offers one app frame beyond the core protocol: messages, model context, downloads and full screen.
 
-import type { ConfirmationDialogOptions } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import type { ConfirmationDialogOptions } from '@/lib/confirmation/confirmation-dialog-context'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import type { NativeChatMcpAppRef } from '../../../../../shared/native-chat/mcp-apps/native-chat-mcp-app'
 import type { Translate } from '@/i18n/use-translate'
@@ -13,7 +13,7 @@ export const MCP_APP_FULLSCREEN_SUPPORTED =
   typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype
 
 const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024
-// Apps the person let send messages in one chat without asking, until OrcaVIP restarts.
+// Apps the person let send messages in one chat without asking, until Orca restarts.
 const trustedMessageApps = new Set<string>()
 
 export type McpAppFrameExtrasDeps = {

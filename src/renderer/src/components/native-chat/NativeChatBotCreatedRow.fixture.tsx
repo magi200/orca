@@ -4,7 +4,7 @@ import { stubBots } from '../../component-fixtures/fixture-bots'
 import type { Bot } from '../../../../shared/bot-types'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { NativeChatVisualOwnerContext } from './media/visuals/native-chat-visual-owner'
+import { NativeChatVisualOwnerContext } from '@/lib/agent-session/tab-identity/native-chat-visual-owner'
 import { NativeChatPaneHeader } from './pane/actions/NativeChatPaneHeader'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { NativeChatMessageList } from './NativeChatMessageList'
@@ -76,7 +76,7 @@ function text(
 
 function messages(intro: string): NativeChatMessage[] {
   return [
-    text('k1', 'user', 'OrcaVIP: you were just created.', 0, { orcaNotice: 'bot-created' }),
+    text('k1', 'user', 'Orca: you were just created.', 0, { orcaNotice: 'bot-created' }),
     text('r1', 'reasoning', 'Greet the owner and ask.', 0.02),
     text('a1', 'assistant', intro, 0.05),
     text('u2', 'user', 'Review the open PRs on the parser.', 2),
@@ -115,7 +115,7 @@ function longMessages(length = 24): NativeChatMessage[] {
 
 function oldestMessages(): NativeChatMessage[] {
   return [
-    text('o1', 'user', 'OrcaVIP: the oldest page.', 0),
+    text('o1', 'user', 'Orca: the oldest page.', 0),
     text('o2', 'assistant', 'This is where the chat began.', 1)
   ]
 }

@@ -6,7 +6,7 @@ import type { Repo } from '../../../../../shared/repository/repo-types'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
 import { userManagedRepos } from '../../../../../shared/project/catalog/hidden-projects'
 import { revealHostInHostFilter } from '../worktree-list/controls/host-filter-reveal'
-import { revealRepoInProjectFilter } from '../worktree-list/controls/project-filter-reveal'
+import { revealRepoInProjectFilter } from '@/lib/workspace/sidebar-visibility/project-filter-reveal'
 
 type HiddenTarget = Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>
 
@@ -40,7 +40,7 @@ async function undoHide(
   // Removed meanwhile: nothing is left to show, which is not a failure.
   if (rows.every((row) => row === undefined)) {
     toast.info(
-      translate('sidebar.hiddenProjects.undoGone', '{{name}} was removed from OrcaVIP.', { name })
+      translate('sidebar.hiddenProjects.undoGone', '{{name}} was removed from Orca.', { name })
     )
     return
   }
@@ -73,7 +73,7 @@ export async function setProjectHidden(
       hidden
         ? translate(
             'sidebar.hiddenProjects.hideFailed',
-            "Couldn't hide {{name}}. Its host may need an OrcaVIP update.",
+            "Couldn't hide {{name}}. Its host may need an Orca update.",
             { name }
           )
         : translate('sidebar.hiddenProjects.showFailed', "Couldn't show {{name}} again.", { name })

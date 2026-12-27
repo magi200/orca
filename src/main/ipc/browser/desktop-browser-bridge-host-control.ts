@@ -9,7 +9,7 @@ import {
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { isRuntimeOwnedSshTarget } from '../../ssh/targets/ssh-target-runtime-ownership'
-import { setDesktopBrowserBridgeHostStopped } from './desktop-browser-bridge-reconcile'
+import { setDesktopBrowserBridgeHostStopped } from '../../runtime/desktop-browser-bridge/desktop-browser-bridge-reconcile'
 
 /** Old entries fall off so runtime-created hosts cannot grow the list without bound. */
 const MAX_NOTICED_HOSTS = 200
@@ -64,7 +64,7 @@ export function stopDesktopBrowserBridgeHost(
   deps.endHostActivity(targetId)
 }
 
-/** Turns the host's setting off; hosts OrcaVIP created itself are only stopped. */
+/** Turns the host's setting off; hosts Orca created itself are only stopped. */
 export function disallowDesktopBrowserBridgeHost(
   targetId: string,
   deps: DesktopBrowserBridgeHostControlDeps

@@ -4,7 +4,6 @@ import {
   withWslHostIdleStop
 } from '../../wsl/host-lifecycle/wsl-host-idle-stop'
 import { WSL_HOST_HANDLER_CHANNELS } from './wsl-host-handler-channels'
-export { WSL_HOST_HANDLER_CHANNELS } from './wsl-host-handler-channels'
 import { ipcMain } from 'electron'
 import { abortWhenRendererGone } from '../renderer-requests/renderer-lifetime-abort'
 import { noteWslHostUserAction } from '../../wsl/host-lifecycle/wsl-host-user-actions'
@@ -26,7 +25,9 @@ import { hasOrcadTemplate } from '../../orcad/artifact-slots/orcad-artifact-mate
 import { WslHostService } from '../../wsl/host-lifecycle/wsl-host-service'
 import { WslHostVisibleWorkByWindow } from './wsl-host-visible-work-windows'
 import type { WslHostAutomationWake } from '../../wsl/host-lifecycle/wsl-host-automation-wake'
+import { lookForLegacyWslAuthLater } from './wsl-legacy-auth-look-wiring'
 import { createWslHostAutomationWake } from './wsl-host-automation-wake-wiring'
+import { retryWslMoveRewriteOnHostReady } from '../../persistence/moving-wsl-projects/cutover-recovery/wsl-move-rewrite-retry'
 import { wslHostsAcceptNewWork } from '../../wsl/host-lifecycle/wsl-host-gate'
 import { wslHostCapability } from './wsl-host-capability'
 import {
@@ -41,12 +42,13 @@ import {
 } from '../../wsl/host-lifecycle/wsl-host-service-instance'
 import { WslHostPhoneGate } from '../../wsl/host-lifecycle/wsl-host-phone-reach'
 import { readWslHostRecordsQuietly } from '../../wsl/host-lifecycle/wsl-host-connection-record'
-import { retireRemovedRuntimeEnvironment } from '../runtime-environments/catalog/runtime-environment-removal-cleanup'
-import { getRuntimeEnvironmentStatus } from '../runtime-environments/status/runtime-environment-status-probe'
+import { retireRemovedRuntimeEnvironment } from '../../runtime/environments/catalog/runtime-environment-removal-cleanup'
+import { getRuntimeEnvironmentStatus } from '../../runtime/environments/status/runtime-environment-status-probe'
 import { reconcileWslHostBridgePorts } from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
 import { changesWslHostAccounts } from '../../wsl/orcad/wsl-orcad-host-account-push'
 import {
   addWslHostThenSeedPermission,
+  forgetPushesOfRemovedHosts,
   pushHostAccounts,
   pushHostChatAutoName,
   seedHostPermission
@@ -97,6 +99,8 @@ async function createService(args: WslHostHandlerArgs): Promise<WslHostService |
       pushHostAccounts(args.getUserDataPath, environmentId, distro)
       pushHostChatAutoName(args.getUserDataPath, environmentId, args.store)
       void automationWake?.learn(environmentId)
+      void retryWslMoveRewriteOnHostReady(args.getUserDataPath(), environmentId).catch(() => {})
+      lookForLegacyWslAuthLater(distro, () => created.isConnected(environmentId))
     },
     removed: (environmentId) => {
       automationWake?.forget(environmentId)
@@ -133,7 +137,7 @@ async function createService(args: WslHostHandlerArgs): Promise<WslHostService |
       statuses: () => created.getStatuses(),
       records: async () => await readWslHostRecordsQuietly(args.getUserDataPath()),
       connector,
-      // A phone may wake a host OrcaVIP itself stopped idle, never one the user stopped.
+      // A phone may wake a host Orca itself stopped idle, never one the user stopped.
       wakeIdleStopped: async (environmentId) => {
         if (!isWslHostIdleStopped(environmentId)) {
           return false
@@ -163,6 +167,7 @@ async function startService(args: WslHostHandlerArgs): Promise<WslHostService | 
   ) {
     wireWslNodeRuntimePrefetch({ store: args.store, userDataPath: args.getUserDataPath() })
   }
+  forgetPushesOfRemovedHosts()
   args.store.onSettingsChanged((updates, settings) => {
     const ready = (): ReturnType<typeof created.getStatuses> =>
       created.getStatuses().filter((status) => status.state === 'ready')
@@ -194,7 +199,7 @@ let gatedOffHoldersReleased = false
 
 /**
  * With the gate closed, a launch still releases orphans (no host record, or a pending Remove)
- * but keeps every host's holder: a tester reopening OrcaVIP without the gate must not end a live
+ * but keeps every host's holder: a tester reopening Orca without the gate must not end a live
  * host's sessions. With no holder recorded it touches nothing beyond one folder check.
  */
 function releaseHoldersWhileGatedOff(userDataPath: string): void {
@@ -258,7 +263,7 @@ export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise
   handle('wslHosts:remove', async (_event, request: { environmentId: string }) => {
     if (args.store.getSettings().activeRuntimeEnvironmentId === request.environmentId) {
       throw new Error(
-        'This server is the default host for new projects. Make another host the default in Remote OrcaVIP servers settings before removing it.'
+        'This server is the default host for new projects. Make another host the default in Remote Orca servers settings before removing it.'
       )
     }
     return wsl.remove(request.environmentId)
@@ -297,10 +302,16 @@ export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise
     }
     wsl.setVisibleWork(visibleWork.report(windowId, ids))
   })
-  // The user switched to a workspace on this host: connects a running distro, never boots it.
-  handle('wslHosts:focusHost', async (_event, request: { environmentId: string | null }) => {
-    // null: the user is on a workspace that isn't on a WSL host.
-    await wsl.focusHost(typeof request?.environmentId === 'string' ? request.environmentId : null)
-  })
+  // A workspace on this host became active: connects a running distro, never boots it.
+  handle(
+    'wslHosts:focusHost',
+    async (_event, request: { environmentId: string | null; automatic?: boolean }) => {
+      // null: the user is on a workspace that isn't on a WSL host.
+      await wsl.focusHost(
+        typeof request?.environmentId === 'string' ? request.environmentId : null,
+        request?.automatic === true
+      )
+    }
+  )
   await ready
 }

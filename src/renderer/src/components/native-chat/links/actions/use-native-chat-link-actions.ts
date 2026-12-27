@@ -41,7 +41,7 @@ export type NativeChatWebLinkSource = Pick<
 /** Where a web link opens from, when it should not open from the transcript's own context. */
 export type NativeChatWebLinkSourceResolver = (state: AppState) => NativeChatWebLinkSource | null
 
-/** Match terminal destination popovers: files open in OrcaVIP/default app, HTTP(S) links in a browser. */
+/** Match terminal destination popovers: files open in Orca/default app, HTTP(S) links in a browser. */
 export function useNativeChatLinkActions(
   context: NativeChatFileLinkContext | null,
   rootRef: RefObject<HTMLElement | null>,
@@ -99,6 +99,10 @@ export function useNativeChatLinkClick(
       const route = routeNativeChatHref(href)
       if (route.kind === 'file') {
         openFileLink?.(event, href)
+        return
+      }
+      if (context.wslMove) {
+        // The chat itself runs here, so its web links keep the anchor's own open.
         return
       }
       if (route.kind === 'web' && /^mailto:/i.test(route.url)) {

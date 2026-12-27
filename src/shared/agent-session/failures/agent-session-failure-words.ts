@@ -28,6 +28,7 @@ import { quotingPersonDetail } from './agent-session-failure-quoted-detail'
 import { requestTimeoutSeconds } from './agent-session-request-timeout'
 import { namingAgent, SETUP_REFUSAL_SENTENCES } from './agent-session-setup-refusal-words'
 import { HOST_STOP_SENTENCES } from './agent-session-host-stop-words'
+import { wslOfflineSentence } from './agent-session-wsl-offline'
 import { mcpServerFailureLead } from './agent-session-mcp-server-failure'
 import {
   DISPATCH_REJECTED_CANCELLED,
@@ -178,7 +179,8 @@ const FAILURE_SENTENCES = {
     joinSentences([say('historyTooLarge'), say('startNewChat')]),
   // A Command that failed names the program it ran and what it said.
   agentCommandNotRunnable: quotingForAgent('agentCommandNotRunnable', 'agentCommandFailed'),
-  launchPreparationFailed: (context, _fact, _surface, say) =>
+  launchPreparationFailed: (context, { wslOffline }, _surface, say) =>
+    wslOfflineSentence(wslOffline, say) ??
     joinSentences([
       say('launchPreparationFailed', agent(say, context)),
       ...startRetry(say, context)
@@ -202,7 +204,6 @@ const FAILURE_SENTENCES = {
       agent(say, context)
     ),
   restartFailed: couldNot('couldNotRestart'),
-  claudeEffortInvalid: (_context, _fact, _surface, say) => say('claudeEffortInvalid'),
   modelUnavailable: modelUnavailableSentence,
   modelNotSelected: (context, _fact, _surface, say) => say('modelNotSelected', agent(say, context)),
   providerUnavailable: namingAgent('providerUnavailable'),
@@ -326,7 +327,7 @@ export function agentSessionFailureWords(
   if (context.surface === 'row') {
     return { text: branded(agentSessionFailureSentence(fact, 'row', context)), failure: fact }
   }
-  // The rejection overload admits only these; a caller that got past the types is OrcaVIP's bug.
+  // The rejection overload admits only these; a caller that got past the types is Orca's bug.
   if (!isSubmissionRejectionFact(fact)) {
     throw new Error(`agent session failure kind ${fact.kind} cannot reject a message`)
   }

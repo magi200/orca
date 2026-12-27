@@ -76,13 +76,14 @@ function closedWorkerHandle(
     return null
   }
   return address.startsWith('dispatch:')
-    ? (db.getDispatchContextById(address.slice('dispatch:'.length))?.assignee_handle ?? null)
+    ? (db.dispatches.getDispatchContextById(address.slice('dispatch:'.length))?.assignee_handle ??
+        null)
     : address
 }
 
 function sessionParty(sessionId: string, db: OrchestrationDb): OrchestrationSessionParty {
   if (!isOrcaSessionId(sessionId)) {
-    throw new OrchestrationError(CODES.unknown, `${sessionId} is not an OrcaVIP session ID.`, {
+    throw new OrchestrationError(CODES.unknown, `${sessionId} is not an Orca session ID.`, {
       effectsApplied: false
     })
   }
@@ -95,6 +96,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
     access: { kind: 'reads', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     // Dispatch already admitted the environment's session; do not resolve another caller from params.
     handler: (
@@ -108,7 +110,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
               live: true
             }
           : null,
-      // An OrcaVIP-launched agent's own pane and launch secret prove it is one; no hook needs to have fired.
+      // An Orca-launched agent's own pane and launch secret prove it is one; no hook needs to have fired.
       terminal:
         !orchestrationCaller &&
         runtime.verifyOrchestrationCompatibilityCaller(orchestrationCompatibilityEvidence, {
@@ -121,6 +123,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
     access: { kind: 'reads', targets: { sessionId: 'session' } },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: SessionAddressParams,
     // Only host records know the chat's /clear root.
     handler: (params, { runtime }): OrchestrationSessionAddressResult => {
@@ -133,10 +136,11 @@ export const ORCHESTRATION_CALLER_METHODS = [
     access: { kind: 'localOnly', targets: { sessionId: 'session' } },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: SessionAddressParams,
     handler: (params, { runtime }): OrchestrationSessionActiveRunsResult => {
       const db = runtime.getOrchestrationDb()
-      const bound = db.runsBoundToCoordinator(sessionParty(params.sessionId, db))
+      const bound = db.runs.runsBoundToCoordinator(sessionParty(params.sessionId, db))
       return {
         runIds: activeRunIds(
           db,
@@ -148,10 +152,12 @@ export const ORCHESTRATION_CALLER_METHODS = [
   }),
   defineOrchestrationMethod({
     name: 'orchestration.partyLocation',
-    // Answered from this OrcaVIP's records, as partyOpen is: a paired server's answer is in its own terms.
+    // Answered from this Orca's records, as partyOpen is: a paired server's answer is in its own terms.
     access: { kind: 'localOnly', targets: { address: 'party', messageIds: 'message' } },
     permission: 'workspace',
     share: 'not-shared',
+    // Sender cards resolve on the host that owns the orchestration records.
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: PartyLocationParams,
     // Resolve the chat sender's live /clear successor on its owning host.
     handler: (params, ctx): Promise<OrchestrationPartyLocationResult> => locateParty(params, ctx)
@@ -161,8 +167,9 @@ export const ORCHESTRATION_CALLER_METHODS = [
     access: { kind: 'localOnly', targets: { address: 'party', messageIds: 'message' } },
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: PartyLocationParams,
-    // The lookup, except that a terminal worker OrcaVIP closed resumes its conversation in a new terminal.
+    // The lookup, except that a terminal worker Orca closed resumes its conversation in a new terminal.
     handler: async (params, ctx): Promise<OrchestrationPartyLocationResult> => {
       const located = await locateParty(params, ctx)
       const db = ctx.runtime.getOrchestrationDb()

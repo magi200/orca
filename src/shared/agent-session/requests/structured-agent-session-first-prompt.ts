@@ -6,7 +6,7 @@ import { claudeSavedPromptBlocks } from '../view/messages/claude-saved-prompt'
 import { isStructuredAgentSessionCommandEntry } from './structured-agent-session-command-entry'
 import { orcaDispatchTaskBodyOffset } from '../../orchestration/workers/orca-dispatch-status-prompt'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
-import { splitBotMentions } from '../../bots/bot-mention-context'
+import { splitBotMentions } from '../../bots/turns/bot-mention-context'
 import { stripSentImagePromptMarkers } from '../../native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 
 export const STRUCTURED_CHAT_NAME_PROMPT_LIMIT = 4000
@@ -25,7 +25,7 @@ export function firstStructuredAgentSessionPrompt(
       body.role !== 'user' ||
       !isRootAgentJournalItem(item) ||
       isStructuredAgentSessionCommandEntry(body) ||
-      // OrcaVIP's own turns (a bot's kickoff, a card click, a takeover) are not what was asked.
+      // Orca's own turns (a bot's kickoff, a card click, a takeover) are not what was asked.
       (body.origin !== undefined && body.origin !== 'connector')
     ) {
       continue

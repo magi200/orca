@@ -75,12 +75,18 @@ export type RuntimeManagedWorktreeCreateArgs = {
   awaitTerminalProvisioning?: boolean
   observeSetupCompletion?: boolean
   createdWithAgent?: TuiAgent
+  /** The client starts this agent after the create: checked before it, and nothing else reads it. */
+  agentStartedLater?: TuiAgent
   /** Transient intent: this create will be followed by an agent chat surface. */
   promisedAgentChat?: boolean
   /** Keys the host's in-progress creation; minted when the caller sends none. */
   creationId?: string
   /** Main-internal launch registration before catalog notification or activation. */
   onWorkspaceCreated?: (worktreeId: string) => void
+  /** Main-internal: a local create failed before registration but left files or a branch behind. */
+  onUnregisteredCheckoutLeft?: (worktreeId: string) => void
+  /** Main-internal: a local create failed before registration and a branch, or something at its path, may remain. */
+  onUnregisteredBranchLeft?: () => void
   startupAgent?: TuiAgent
   terminalImageViewerSupported?: boolean
   startupSessionOptions?: Readonly<Record<string, SessionOptionValue>>
@@ -96,7 +102,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   startupAgentArgs?: string | null
   /** Main-internal: an automation's saved extras, merged over the startup agent's arguments. */
   startupExtraAgentArgs?: string
-  /** Main-internal: OrcaVIP, not a user, types into the startup agent once it starts. */
+  /** Main-internal: Orca, not a user, types into the startup agent once it starts. */
   startupSuppressUpdatePrompt?: boolean
   /** Main-internal: the startup terminal's tab title, such as an automation run's. */
   startupTitle?: string
@@ -133,7 +139,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
     cwdParentAmbiguous?: true
     noParent?: boolean
     callerTerminalHandle?: string
-    /** The creating agent session's OrcaVIP id; only the host that runs it can resolve it. */
+    /** The creating agent session's Orca id; only the host that runs it can resolve it. */
     callerAgentSessionId?: string
     comment?: string
     orchestrationContext?: {

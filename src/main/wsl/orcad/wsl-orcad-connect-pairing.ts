@@ -8,7 +8,7 @@ import { verifyWslOrcadIdentity, type WslOrcadPairingRecovery } from './wsl-orca
 export class WslOrcadIdentityUnverifiedError extends Error {
   constructor(distro: string, detail: string) {
     super(
-      `OrcaVIP couldn't confirm the server in ${distro} is this host's (${detail}). Nothing was ` +
+      `Orca couldn't confirm the server in ${distro} is this host's (${detail}). Nothing was ` +
         'changed. Try again in a moment.'
     )
     this.name = 'WslOrcadIdentityUnverifiedError'
@@ -32,6 +32,16 @@ export function joinsPendingConnect(options: WslConnectPairingOptions): boolean 
     !options.freshPairing &&
     !options.requireVerifiedIdentity
   )
+}
+
+/** Null when the user's Connect accepts a replaced distro: that one alone pairs strictly or afresh. */
+export async function distroIdToHold(
+  { recordedDistroId }: Pick<WslOrcadConnectionDependencies, 'recordedDistroId'>,
+  options: WslConnectPairingOptions,
+  environmentId: string
+): Promise<string | null> {
+  const accepted = options.requireVerifiedIdentity || options.freshPairing
+  return accepted ? null : ((await recordedDistroId?.(environmentId)) ?? null)
 }
 
 export async function wslConnectPairing(

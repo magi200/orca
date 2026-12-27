@@ -356,6 +356,7 @@ function loadNativeModule(moduleName) {
       !security.currentUserSid() ||
       !security.hasNativeExport('tcpClientOwnerAsync') ||
       !security.hasNativeExport('driveConnectionsAsync') ||
+      !security.hasNativeExport('processResourcesAsync') ||
       !security.hasNativeExport('compareAndWriteGenericCredential') ||
       !security.hasNativeExport('dpapiUnprotectData')
     ) {
@@ -383,7 +384,7 @@ function loadNodePtyNativeModule() {
   assertNodePtyJobOwnership({ nativeName, native, addonPath })
   if (requiresPatchedNodePtySourceBuild() && !isSourceBuildDir(native?.dir)) {
     throw new Error(
-      `node-pty resolved to ${native.dir}; expected build/Release so OrcaVIP's node-pty patch is active`
+      `node-pty resolved to ${native.dir}; expected build/Release so Orca's node-pty patch is active`
     )
   }
 }
@@ -406,7 +407,7 @@ function getPatchedNodePtyRebuildReason() {
     return null
   }
 
-  // Loadable upstream prebuilds lack OrcaVIP patches; require source-built build/Release artifacts on both platforms.
+  // Loadable upstream prebuilds lack Orca patches; require source-built build/Release artifacts on both platforms.
   const nodePtyDir = resolve(projectDir, 'node_modules', 'node-pty')
   const artifactPaths = nodePtyBuildArtifactPaths(nodePtyDir)
   const missingArtifact = artifactPaths.find((artifactPath) => !existsSync(artifactPath))

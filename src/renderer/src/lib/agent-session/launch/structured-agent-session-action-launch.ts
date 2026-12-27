@@ -6,7 +6,7 @@ import {
   getStructuredLaunchStateBySessionId,
   publishStructuredLaunchChange
 } from './structured-agent-session-launch-state-store'
-import { focusTerminalTabSurface } from '../../../components/terminal-pane/input/focus/focus-terminal-tab-surface'
+import { focusTerminalTabSurface } from '@/lib/pane-manager/pane-focus/focus-terminal-tab-surface'
 import { insertUnifiedTabAfterAnchor } from '../../workspace/tabs/unified-tab-anchor-insertion'
 import { useAppStore } from '@/store/index'
 import { sendLayoutCommandToOwner } from '@/runtime/workspace-layout/commands/layout-owner-command'
@@ -16,8 +16,8 @@ import {
 } from '@/lib/agent-session/launch/structured-agent-session-launch-admission'
 import type { StructuredLaunchTerminal } from '@/lib/agent-session/launch/structured-agent-session-launch-admission'
 import { notifyHostDeclined } from '@/lib/agent-session/launch/structured-agent-session-launch-admission-notices'
-import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
-import { nativeChatComposerHasUserContent } from '@/components/native-chat/attachments/chips/native-chat-pending-attachment-cache'
+import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
+import { nativeChatComposerHasUserContent } from '@/store/native-chat/attachments/native-chat-pending-attachment-cache'
 import { StructuredAgentSessionCreateRefusalError } from '@/lib/agent-session/launch/structured-agent-session-launch-errors'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { StructuredAgentLaunchSettlement } from './continuation/structured-agent-launch-settlement'
@@ -140,7 +140,7 @@ export async function openTerminalForDeclinedChat(
       ? declined()
       : translate(
           'components.native-chat.structuredSessionTerminalNotVisible',
-          "OrcaVIP opened {{value0}} in a terminal, but couldn't show it here when the launch finished. Your chat draft was kept.",
+          "Orca opened {{value0}} in a terminal, but couldn't show it here when the launch finished. Your chat draft was kept.",
           { value0: structuredAgentLabel(args.plan.agent) }
         )
   )

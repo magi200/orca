@@ -12,6 +12,7 @@ import {
   pluginFrameRequestBlock,
   type PluginFrameBlockedTally
 } from './plugin-frame-blocked-requests'
+import { escapeRegex } from '#shared/text/regex-escaping'
 
 /**
  * Author diagnostics for plugin `<webview>` guests: console errors, warnings and uncaught
@@ -52,12 +53,10 @@ export function setPluginFrameGuestLogSink(next: PluginFrameLogSink | null): voi
   logSink = next
 }
 
-const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
 /** `orca-plugin-frame://<key>/src/panel.tsx?rev=…` becomes `src/panel.tsx`, in stack traces too. */
 export function shortenPluginFrameUrls(text: string, frameKey: string): string {
   const origin = new RegExp(
-    `${escapeRegExp(pluginFrameOrigin(frameKey))}/([^\\s?#):]*)(?:[?#][^\\s:)]*)?`,
+    `${escapeRegex(pluginFrameOrigin(frameKey))}/([^\\s?#):]*)(?:[?#][^\\s:)]*)?`,
     'g'
   )
   return text.replace(origin, (_match, path: string) => {
@@ -69,7 +68,7 @@ export function shortenPluginFrameUrls(text: string, frameKey: string): string {
   })
 }
 
-/** Plugin-relative `file:line`; null outside this plugin's origin or in an OrcaVIP-shipped file,
+/** Plugin-relative `file:line`; null outside this plugin's origin or in an Orca-shipped file,
  *  whose message carries the author's stack instead. */
 export function pluginFrameSourceLocation(
   sourceId: string,
@@ -84,12 +83,12 @@ export function pluginFrameSourceLocation(
   return lineNumber > 0 ? `${path}:${lineNumber}` : path
 }
 
-// After shortening, OrcaVIP's own guest files read `__orca/…`; authors only need their own frames.
+// After shortening, Orca's own guest files read `__orca/…`; authors only need their own frames.
 const ORCA_STACK_FRAME = new RegExp(`^\\s+at (?:.*\\()?${PLUGIN_FRAME_RESERVED_SEGMENT}/`)
 // `at Array.forEach (<anonymous>)`, `at new Promise (<anonymous>)`: engine frames with no source.
 const SOURCELESS_STACK_FRAME = /^\s+at (?:.*\((?:<anonymous>|native)\)|<anonymous>|native)\s*$/
 
-/** Drops stack lines inside OrcaVIP's guest runtime (`__orca/orca-runtime.mjs`) and the engine's. */
+/** Drops stack lines inside Orca's guest runtime (`__orca/orca-runtime.mjs`) and the engine's. */
 export function withoutOrcaStackFrames(text: string): string {
   return text
     .split('\n')

@@ -1,12 +1,15 @@
 import { normalizeBrowserNavigationUrl } from '../../../../shared/browser/navigation/browser-url'
 import { ORCA_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
-import { botShareUsable } from '../../../../shared/bots/bot-team-shares'
+import { botShareUsable } from '../../../../shared/bots/sharing/bot-team-shares'
 import {
   folderWorkspaceKey,
   workspaceKeyOfRow
 } from '../../../../shared/workspace/identity/workspace-scope'
 import type { Bot } from '../../../../shared/bot-types'
-import { botOwnerOf, type BotWorkspacePlaceStore } from '../../../bots/bot-workspace-place'
+import {
+  botOwnerOf,
+  type BotWorkspacePlaceStore
+} from '../../../bots/workspaces/bot-workspace-place'
 import { knownHostInstallationId } from '../../hosts/platform-probe/host-descriptor'
 import { getCanonicalUserDataPath } from '../../../persistence/loading-store/user-data-path'
 import {
@@ -110,13 +113,13 @@ export function pairedDesktopTabMismatch(
   params: { worktree?: string; url?: string; page?: string } | undefined
 ): string | null {
   if (!params?.worktree) {
-    return 'An OrcaVIP desktop opens agent tabs only inside a workspace; run tab create from one or pass --worktree.'
+    return 'An Orca desktop opens agent tabs only inside a workspace; run tab create from one or pass --worktree.'
   }
   if (!isDesktopOpenableUrl(params.url)) {
-    return 'An OrcaVIP desktop opens only http(s) pages for this host.'
+    return 'An Orca desktop opens only http(s) pages for this host.'
   }
   if (params.page) {
-    return "An OrcaVIP desktop can't open a tab under a page id this host picks."
+    return "An Orca desktop can't open a tab under a page id this host picks."
   }
   return null
 }

@@ -30,11 +30,11 @@ export async function withCliAgentLaunchRecovery<T>(
     ) {
       throw error
     }
-    // A replay method's ordinary refusal proves no effects; legacy errors may follow a spawn.
+    // A replay method's ordinary refusal proves no effects; an unmarked error may follow a spawn.
     if (
       recovery.operationId &&
       error instanceof RuntimeRpcFailureError &&
-      error.code !== 'runtime_error' &&
+      (error.code !== 'runtime_error' || hasNoEffects(error.data)) &&
       classifyAgentLaunchReplayRefusal(error, recovery.replayed === true) !== 'unknown'
     ) {
       throw error
@@ -84,7 +84,7 @@ export async function withCliAgentLaunchRecovery<T>(
         ? error.message.trim()
         : ''
     const message =
-      'OrcaVIP could not confirm the launch outcome; the agent may already be running and the prompt may already be submitted.'
+      'Orca could not confirm the launch outcome; the agent may already be running and the prompt may already be submitted.'
     throw new RuntimeClientError(
       'agent_session_operation_unknown',
       refusal ? `${message} ${refusal}` : message,
@@ -97,7 +97,7 @@ export async function withCliAgentLaunchRecovery<T>(
         nextSteps,
         cause:
           error instanceof Error
-            ? error.message.replace(/\bRestart OrcaVIP and try again\./g, '')
+            ? error.message.replace(/\bRestart Orca and try again\./g, '')
             : String(error)
       }
     )

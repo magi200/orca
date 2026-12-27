@@ -1,3 +1,4 @@
+import { readProviderDetachedJobs, type ProviderDetachedJobs } from './provider-detached-jobs'
 import {
   awaitProviderChildSpawn,
   directOwnerUnreaped,
@@ -7,6 +8,7 @@ import {
 } from './provider-child'
 import { ProviderStderrTail, STDERR_TAIL_MAX_CHARS } from './provider-stderr-tail'
 import { DirectProviderChild } from './direct-provider-child'
+import { providerWriterExitObserved } from './provider-writer-exit-proof'
 import { registerAgentProcess } from '../memory/agent-process-registry'
 import { noteRuntimeReleaseUser } from '../node-runtime/managed-runtime-release-users'
 import { spawnProviderProcess, type ProviderProcessSpawner } from './provider-process-spawn'
@@ -50,7 +52,7 @@ export type ProviderProcessExit = {
   processless: boolean
   /** Root absence is known independently of the missing CLI wait status. */
   outcomeLost?: true
-  /** The CLI's native owner ended without reporting it, as when both are killed from outside OrcaVIP. */
+  /** The CLI's native owner ended without reporting it, as when both are killed from outside Orca. */
   ownerLost?: true
   /** State of the CLI's input pipe when a real exit status arrived, or if watcher loss ended it. */
   inputAtExit?: ProviderInputAtExit
@@ -102,6 +104,8 @@ export type ManagedProviderProcess = {
   stderrTail(): string
   /** Stops stderr capture after retirement while leaving an inherited pipe open and draining. */
   detachStderr?: () => void
+  /** Jobs the agent's tools left running on their own, which a close would end. */
+  detachedJobs?: () => Promise<ProviderDetachedJobs>
   onExit(listener: (exit: ProviderProcessExit) => void): void
   terminateTree(): Promise<ProviderProcessTeardownVerdict>
   /** A close joining one already in flight shares that close's grace. */
@@ -150,10 +154,7 @@ export function spawnManagedProviderProcess(
   const exitProof = new RetryableProcessExitProof(options.acceptClose ?? acceptProviderWriterClose)
   let stderrDetached = false
   const stderr = new ProviderStderrTail(child, options)
-  let resolveExit = (): void => {}
-  const exitPromise = new Promise<void>((resolve) => {
-    resolveExit = resolve
-  })
+  const { promise: exitPromise, resolve: resolveExit } = Promise.withResolvers<void>()
   // Once the process exits or its pipes close, its pid can name another process.
   let releaseAgentMemory: (() => void) | null = null
   let agentMemoryRetired = false
@@ -167,7 +168,7 @@ export function spawnManagedProviderProcess(
       code,
       signal,
       processless: false,
-      // Only a native owner loses an outcome; OrcaVIP never signals it, and it ignores TERM, INT and HUP.
+      // Only a native owner loses an outcome; Orca never signals it, and it ignores TERM, INT and HUP.
       ...(child.outcomeLost ? { outcomeLost: true, ownerLost: true } : {}),
       ...(child.inputAtExit ? { inputAtExit: child.inputAtExit } : {})
     })
@@ -213,7 +214,7 @@ export function spawnManagedProviderProcess(
   child.on('exit', onChildExit).on('error', onChildError).on('close', onChildClose)
   // Hosted launches publish their pid only once the agent host starts them.
   void awaitProviderChildSpawn(child).then(() => {
-    // A chat running OrcaVIP's copy holds that release until it exits.
+    // A chat running Orca's copy holds that release until it exits.
     void noteRuntimeReleaseUser([spec.command, ...spec.args], child.pid)
     if (child.pid !== undefined && !agentMemoryRetired && !child.numericIdentityRetired) {
       // A directly spawned owner keeps its pid until reaped, so its tree (what it still holds after the
@@ -282,8 +283,12 @@ export function spawnManagedProviderProcess(
           ? { briefGraceMs: PROVIDER_BRIEF_SIGTERM_GRACE_MS }
           : {})
       })
+      if (result.root !== 'exited' && (await providerWriterExitObserved(child, platform))) {
+        observeExit({ code: null, signal: null, processless: false, outcomeLost: true })
+      }
       lastCloseResult = {
         ...result,
+        root: rootVerdict(),
         ...(lastCloseResult?.killDelivered || tree?.killDelivered ? { killDelivered: true } : {})
       }
       return lastCloseResult
@@ -313,6 +318,7 @@ export function spawnManagedProviderProcess(
     },
     stderrTail: () => stderr.read(),
     detachStderr,
+    detachedJobs: () => readProviderDetachedJobs(child.pid, spec.program),
     get lastCloseResult() {
       return lastCloseResult
     },

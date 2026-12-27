@@ -85,7 +85,7 @@ export async function launchAutomationTerminalAgent(
         })
         let startupTerminalCreation: RuntimeTerminalCreate | undefined
         let promptRodeLaunchCommand = false
-        const created = await runtime.createManagedWorktree({
+        const created = await runtime.parts.workspaceCreation.createManagedWorktree({
           onStartupTerminalCreated: (terminal) => {
             startupTerminalCreation = terminal
           },
@@ -171,7 +171,7 @@ export async function launchAutomationTerminalAgent(
       },
       deliverTerminalPrompt: ({ handle, prompt, terminalCreation }) => {
         gate.check()
-        return runtime.deliverStartupFollowup(
+        return runtime.parts.startupPrompts.deliverStartupFollowup(
           handle,
           { agent, prompt: prompt.text },
           { terminalCreation, signal: gate.signal }
@@ -197,7 +197,7 @@ export async function launchAutomationTerminalAgent(
             ? settled.reason.message
             : String(settled.reason)
           : settled.value.prompt?.outcome === 'not-delivered'
-            ? `${tuiAgentDisplayName(agent)} started, but OrcaVIP could not send this run's prompt.`
+            ? `${tuiAgentDisplayName(agent)} started, but Orca could not send this run's prompt.`
             : null
     }))
   }

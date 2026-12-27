@@ -3,7 +3,7 @@ import { StringDecoder } from 'node:string_decoder'
 import {
   getEphemeralVmRecipeResultConnection,
   parseEphemeralVmRecipeResult
-} from '../../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
+} from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
 import { RuntimeClientError } from '../../connection/types'
 
 const IGNORED_NON_RECIPE_STDOUT = '[serve] ignored non-recipe stdout'
@@ -85,8 +85,8 @@ export function waitForRecipeJson(child: ChildProcess): Promise<number> {
         new RuntimeClientError(
           'runtime_serve_failed',
           typeof code === 'number'
-            ? `OrcaVIP serve exited before printing valid recipe JSON with code ${code}.`
-            : `OrcaVIP serve exited before printing valid recipe JSON via ${signal}.`
+            ? `Orca serve exited before printing valid recipe JSON with code ${code}.`
+            : `Orca serve exited before printing valid recipe JSON via ${signal}.`
         )
       )
     }

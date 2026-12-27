@@ -1,10 +1,8 @@
 import { toRuntimeExecutionHostId } from '../../../shared/execution-host/execution-host'
-import {
-  isEphemeralVmSuspended,
-  isRecipeVmRuntimeEnvironment
-} from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep'
+import { isEphemeralVmSuspended } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep'
 import { listEphemeralVmRuntimesCachedAsync } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store-async'
 import type { EphemeralVmRuntimeRecord } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
+import { isEphemeralVmRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { MobileRelayServerWorktreeRow } from '../../../shared/remote-runtime/relay/mobile-relay-hosts-contract'
 import {
   getWorktreePathBasenameFromId,
@@ -121,7 +119,7 @@ export function resolveRelayedWorktreesForPhone(
   const isAsleepRecord = (entry: EphemeralVmRuntimeRecord) =>
     entry.runtimeEnvironmentId === environmentId &&
     isEphemeralVmSuspended(entry) &&
-    // An answering server verified after suspend (e.g. resumed outside OrcaVIP) wins over a stale record.
+    // An answering server verified after suspend (e.g. resumed outside Orca) wins over a stale record.
     (checkedAt === null || (typeof entry.updatedAt === 'number' && checkedAt <= entry.updatedAt))
   const asleep =
     latest && isAsleepRecord(latest)
@@ -163,7 +161,7 @@ export function createRecipeVmRelayLookups(
 ) {
   return {
     asleepRuntimesFor: ((environment) =>
-      isRecipeVmRuntimeEnvironment(environment)
+      isEphemeralVmRuntimeEnvironment(environment)
         ? listEphemeralVmRuntimesCachedAsync(userDataPath)
         : []) satisfies MobileRelayAsleepRuntimesLookup,
     repoNameFor: (repoId: string) => getRepos()?.find((repo) => repo.id === repoId)?.displayName

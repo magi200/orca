@@ -17,7 +17,11 @@ import {
   isCurrentKnownPaneKey,
   isCurrentLivePaneKey
 } from './terminal-notification-liveness'
-import { isTabOnScreen, isWorkspaceOnScreen } from '@/attention/agent-auto-ack-targets'
+import {
+  isActiveWorkspaceUncovered,
+  isTabOnScreen,
+  isWorkspaceOnScreen
+} from '@/attention/agent-auto-ack-targets'
 import { isWorkspaceNotificationMutedBySidebarFilters } from '@/attention/hidden-workspace-notification-mute'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 
@@ -75,11 +79,11 @@ export function createTerminalAttentionSurface(
     },
     isSurfaceViewed: (subject) =>
       !ownerWindowClosed && isViewedTerminalPane(state, subject.workspaceId, subject.surfaceKey),
-    // Why: in-app selection alone is not viewing — a backgrounded OrcaVIP, Settings or an away user still need unread.
+    // Why: in-app selection alone is not viewing — a backgrounded Orca, Settings or an away user still need unread.
     isWorkspaceViewed: (workspaceId) =>
       !ownerWindowClosed && isWorkspaceOnScreen(state, workspaceId),
     isWorkspaceActive: (workspaceId) =>
-      !ownerWindowClosed && state.activeWorktreeId === workspaceId,
+      !ownerWindowClosed && isActiveWorkspaceUncovered(state, workspaceId),
     isWorkspaceMuted: (workspaceId) =>
       isWorkspaceNotificationMutedBySidebarFilters(state, readRuntimeStatuses(), workspaceId),
     resolveViewedSubjectKey: (groupId) => resolveViewedPaneKey(state, groupId)

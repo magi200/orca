@@ -12,6 +12,9 @@ import {
   cancelHeldFileChooser
 } from '../../guest-lifecycle/prompts/browser-file-chooser-viewers'
 import { registerFileChooserFrameCoverage } from './file-chooser-frame-coverage'
+import { endWithFrameSession } from './cross-site-frame-session-end'
+import { assertFrameAnswered } from './cross-site-frame-hit-test'
+import { settle } from './guest-frame-input-sessions'
 
 // A click's user activation lasts 5s in Chromium, so its picker cannot open any later.
 const FILE_CHOOSER_OPEN_TIMEOUT_MS = 5_000
@@ -65,29 +68,37 @@ export async function interceptFileChooser(
   // The getter throws once the guest is destroyed, e.g. after a click that closes its popup.
   const dbg = wc.debugger
   dbg.on('message', onMessage)
+  const send = endWithFrameSession(wc, (method, params, sessionId) =>
+    sendGuestCdpCommand(wc, method, params, sessionId)
+  )
   const enableIn = async (sessionId: string | undefined): Promise<void> => {
     // Chromium reports choosers only with Page on; a page with no agent session may not have it.
-    await sendGuestCdpCommand(wc, 'Page.enable', {}, sessionId)
+    await send('Page.enable', {}, sessionId)
     if (abandoned) {
       return
     }
-    await sendGuestCdpCommand(
-      wc,
+    await send(
       'Page.setInterceptFileChooserDialog',
       cancel ? { enabled: true, cancel: true } : { enabled: true },
       sessionId
     )
   }
   // Input routed into a cross-site frame after this began needs that frame's session caught too.
-  const unregisterCoverage = registerFileChooserFrameCoverage(wc, async (sessionId) => {
+  const unregisterCoverage = registerFileChooserFrameCoverage(wc, async (sessionId, wait) => {
     if (abandoned || sessionIds.includes(sessionId)) {
       return
     }
     sessionIds.push(sessionId)
+    const enabled = enableIn(sessionId)
+    if (wait === 'long') {
+      assertFrameAnswered((await settle(enabled, wait)).outcome, sessionId)
+      await enabled
+      return
+    }
     await rejectAfterTimeout(
-      enableIn(sessionId),
+      enabled,
       PAGE_REPLY_TIMEOUT_MS,
-      'The page is not responding, so OrcaVIP did not send the input.'
+      'The page is not responding, so Orca did not send the input.'
     )
   })
   const release = async (): Promise<void> => {
@@ -126,7 +137,7 @@ export async function interceptFileChooser(
     await rejectAfterTimeout(
       Promise.all(sessionIds.map(enableIn)),
       PAGE_REPLY_TIMEOUT_MS,
-      'The page is not responding, so OrcaVIP did not send the input.'
+      'The page is not responding, so Orca did not send the input.'
     )
   } catch (error) {
     abandoned = true
@@ -142,7 +153,7 @@ export async function interceptFileChooser(
   }
 }
 
-/** Agent or remote input must not raise the OS file dialog, which activates OrcaVIP over the user's work. */
+/** Agent or remote input must not raise the OS file dialog, which activates Orca over the user's work. */
 export async function withFileChooserBlocked<T>(
   wc: WebContents,
   run: () => Promise<T>,
@@ -179,7 +190,7 @@ export async function withFileChooserBlocked<T>(
     throw new BrowserError(
       'browser_file_chooser_opened',
       agent
-        ? 'The action opened a file picker, which OrcaVIP closed so the system dialog would not take over the screen. To choose files, run `upload --element <ref> --files <paths>` on the file input or the button that opens it.'
+        ? 'The action opened a file picker, which Orca closed so the system dialog would not take over the screen. To choose files, run `upload --element <ref> --files <paths>` on the file input or the button that opens it.'
         : "This page's file picker can't open from a remote view."
     )
   } finally {

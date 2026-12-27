@@ -1,7 +1,7 @@
 // Which of a bot's conversations are its own background runs (Look around, Tidy-up), never chats.
-import type { BotLookAroundStore } from '../bot-look-around-store'
-import { LOOK_AROUND_PROMPT_OPENING } from '../bot-look-around-prompt'
-import { TIDY_UP_PROMPT_OPENING } from '../bot-memory-tidy-up'
+import type { BotLookAroundStore } from '../look-around/bot-look-around-store'
+import { LOOK_AROUND_PROMPT_OPENING } from '../look-around/bot-look-around-prompt'
+import { TIDY_UP_PROMPT_OPENING } from '../soul-memory/bot-memory-tidy-up'
 
 export type BotBackgroundRuns = Pick<BotLookAroundStore, 'botOfLook' | 'botOfTidyUp'>
 
@@ -13,7 +13,7 @@ type RunRecord = {
 }
 
 /** A run the store knows; or a run from before the store kept every run's session, known by the
- *  name OrcaVIP gave it and the prompt it opens with. */
+ *  name Orca gave it and the prompt it opens with. */
 export function isBotBackgroundRun(runs: BotBackgroundRuns, record: RunRecord): boolean {
   if (runs.botOfLook(record.sessionId) !== null || runs.botOfTidyUp(record.sessionId) !== null) {
     return true

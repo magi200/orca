@@ -14,12 +14,26 @@ export function isOrcadSidecarLaunch(env: PolicyEnv = process.env): boolean {
   return env.ORCA_ORCAD_SIDECAR === '1'
 }
 
+let userForegroundAccepted = false
+
+/** The user asked this background process for its window; the environment stays set for child processes. */
+export function acceptUserForegroundRequest(): void {
+  if (userForegroundAccepted || !isWindowlessLaunch()) {
+    return
+  }
+  userForegroundAccepted = true
+  applyServeDesktopWindowActivationPolicy({ warn: console.warn })
+}
+
 function isExplicitBackgroundLaunch(env: PolicyEnv): boolean {
   return env.ORCA_BACKGROUND_LAUNCH === '1' || isOrcadSidecarLaunch(env)
 }
 
 /** True when this process must not steal focus, raise windows, or activate the app. */
 export function isBackgroundLaunch(env: PolicyEnv = process.env): boolean {
+  if (userForegroundAccepted) {
+    return false
+  }
   if (isExplicitBackgroundLaunch(env)) {
     return true
   }
@@ -32,8 +46,9 @@ export function isBackgroundLaunch(env: PolicyEnv = process.env): boolean {
 /** Suppresses automatic presentation on launch; this is not a query of current window visibility. */
 export function isWindowlessLaunch(env: PolicyEnv = process.env): boolean {
   return (
-    isExplicitBackgroundLaunch(env) ||
-    (isBackgroundLaunch(env) && env.ORCA_E2E_HEADLESS === '1' && env.ORCA_E2E_HEADFUL !== '1')
+    isBackgroundLaunch(env) &&
+    (isExplicitBackgroundLaunch(env) ||
+      (env.ORCA_E2E_HEADLESS === '1' && env.ORCA_E2E_HEADFUL !== '1'))
   )
 }
 
@@ -122,7 +137,7 @@ function stopAwaitingAppActive(): void {
   electronApp.off('did-become-active', revealWindowsAwaitingAppActive)
 }
 
-/** The user is back in OrcaVIP. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
+/** The user is back in Orca. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
 export function revealWindowsAwaitingAppActive(): void {
   if (windowsAwaitingAppActive.size === 0) {
     return
@@ -136,12 +151,12 @@ export function revealWindowsAwaitingAppActive(): void {
   windowsAwaitingAppActive.clear()
 }
 
-/** Shows a window an agent opened without activating OrcaVIP: now if OrcaVIP is in front, else once the user returns to it. */
+/** Shows a window an agent opened without activating Orca: now if Orca is in front, else once the user returns to it. */
 export function showWhenAppActive(window: BaseWindow, env: PolicyEnv = process.env): void {
   if (window.isDestroyed() || isWindowlessLaunch(env)) {
     return
   }
-  // Any OrcaVIP window counts, including origin-bar popups (plain BaseWindows).
+  // Any Orca window counts, including origin-bar popups (plain BaseWindows).
   if (BaseWindow.getFocusedWindow()) {
     window.showInactive()
     return

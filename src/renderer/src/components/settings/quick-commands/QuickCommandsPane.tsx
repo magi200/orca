@@ -11,7 +11,7 @@ import { useAppStore } from '../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getTerminalQuickCommandHostPromptMaxLength } from '@/lib/terminal/quick-commands/terminal-quick-command-host-prompt-limit'
 import { Button } from '../../ui/button'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { getSettingOwnershipSummary } from '../page/setting-ownership'
 import { useTranslate } from '@/i18n/use-translate'
 import { QuickCommandsList } from './QuickCommandsList'
@@ -310,7 +310,7 @@ export function QuickCommandsPane({
         <div className="px-3 py-6 text-sm text-muted-foreground">
           {t(
             'auto.components.settings.QuickCommandsPane.d59bd333c3',
-            'Update this OrcaVIP server to manage its quick commands.'
+            'Update this Orca server to manage its quick commands.'
           )}
         </div>
       ) : selectedRuntimeCommandsAreCurrent &&

@@ -92,7 +92,7 @@ export function describeUnverifiableOwner(
   return reason === 'usage-not-published'
     ? t(
         'auto.components.status.bar.tooltip.remoteOwnerNoUsage',
-        'Usage unavailable — {{server}} does not report usage. Update OrcaVIP on that host.',
+        'Usage unavailable — {{server}} does not report usage. Update Orca on that host.',
         { server: ownerLabel }
       )
     : t(
@@ -168,7 +168,7 @@ export function isSetUpHere(local: RateLimitState, key: UsageProviderKey): boole
 }
 
 // Why: these credentials live in this device's safe storage, so the host cannot reuse them.
-function isSignInSavedHereOnly(local: RateLimitState, key: UsageProviderKey): boolean {
+export function isSignInSavedHereOnly(local: RateLimitState, key: UsageProviderKey): boolean {
   if (key === 'minimax') {
     return local.minimaxApiKeyConfigured || local.minimaxCookieConfigured
   }

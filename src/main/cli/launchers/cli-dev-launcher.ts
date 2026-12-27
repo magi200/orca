@@ -75,7 +75,7 @@ export function buildUnixCliLauncher(
   if (runtime === 'bun-aot') {
     return `#!/usr/bin/env sh
 set -eu
-export ORCAVIP_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
+export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
 unset BUN_BE_BUN BUN_OPTIONS NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
 exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)} --orca-internal-child cli "$@"
 `
@@ -84,18 +84,20 @@ exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)} --orca-internal-chi
     const bunModeLine = runtime === 'bun-compiled' ? '\nexport BUN_BE_BUN=1' : ''
     // Prevent BUN_BE_BUN interpreter mode from autoloading cwd bunfig.toml preloads or .env files.
     const bunSecurityFlags = runtime === 'bun-compiled' ? ' --config=/dev/null --no-env-file' : ''
+    const cacheDir = quotePosixShellDoubleQuotedApostrophe(nodeCompileCacheDir ?? '')
     // The CLI clears a cache marked internal, so an operator's own cache must stay unmarked.
+    // Node would recreate a deleted folder with the user's umask, which the server then refuses.
     const compileCacheLines =
       runtime === 'node' && nodeCompileCacheDir
         ? `
-if [ -z "\${NODE_COMPILE_CACHE:-}" ]; then
-  export NODE_COMPILE_CACHE=${quotePosixShellDoubleQuotedApostrophe(nodeCompileCacheDir)}
+if [ -z "\${NODE_COMPILE_CACHE:-}" ] && [ -d ${cacheDir} ]; then
+  export NODE_COMPILE_CACHE=${cacheDir}
   export ${INTERNAL_COMPILE_CACHE_SENTINEL}=1
 fi`
         : ''
     return `#!/usr/bin/env sh
 set -eu
-export ORCAVIP_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}${bunModeLine}${compileCacheLines}
+export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}${bunModeLine}${compileCacheLines}
 unset BUN_OPTIONS NODE_OPTIONS NODE_REPL_EXTERNAL_MODULE ELECTRON_RUN_AS_NODE
 exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)}${bunSecurityFlags} ${quotePosixShellDoubleQuotedApostrophe(cliEntryPath)} "$@"
 `
@@ -107,7 +109,7 @@ exec ${quotePosixShellDoubleQuotedApostrophe(execPathValue)}${bunSecurityFlags} 
 set -euo pipefail
 ELECTRON=${quotePosixShellDoubleQuotedApostrophe(execPathValue)}
 CLI=${quotePosixShellDoubleQuotedApostrophe(cliEntryPath)}
-export ORCAVIP_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
+export ORCA_USER_DATA_PATH=${quotePosixShellDoubleQuotedApostrophe(userDataPath)}
 export ORCA_DEV_CLI_INVOCATION=1${cliCommandLine}
 if [ -z "\${ORCA_APP_EXECUTABLE:-}" ]; then
   export ORCA_APP_EXECUTABLE="$ELECTRON"
@@ -130,7 +132,7 @@ export function buildWindowsDevLauncher(
 setlocal DisableDelayedExpansion
 set "ELECTRON=${escapeWindowsBatchValue(execPathValue)}"
 set "CLI=${escapeWindowsBatchValue(cliEntryPath)}"
-set "ORCAVIP_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"
+set "ORCA_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"
 setlocal EnableDelayedExpansion
 if not defined ORCA_APP_EXECUTABLE (
   set "ORCA_APP_EXECUTABLE=!ELECTRON!"
@@ -168,7 +170,7 @@ export function extractManagedUnixLauncherTarget(content: string): string | null
     return null
   }
 
-  // Why: only OrcaVIP's compiled CLI entrypoints count as managed; arbitrary Electron-launching scripts stay conflicts.
+  // Why: only Orca's compiled CLI entrypoints count as managed; arbitrary Electron-launching scripts stay conflicts.
   return /(?:^|[/\\])(?:out|app\.asar\.unpacked[/\\]out)[/\\]cli[/\\]index\.js$/.test(cliPath)
     ? cliPath
     : null

@@ -153,7 +153,7 @@ function findMemoizedVersionAnswer(
     : { kind: 'refused', codexVersion, failure: record.failure }
 }
 
-/** Retain old versions' hashes to recognize earlier OrcaVIP approvals. */
+/** Retain old versions' hashes to recognize earlier Orca approvals. */
 export function readEveryMemoizedCodexHookHashes(): CodexHookHashes[] {
   return everyMemoizedHash(readMemoSync())
 }

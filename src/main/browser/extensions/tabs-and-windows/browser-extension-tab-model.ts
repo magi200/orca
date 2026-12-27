@@ -1,7 +1,6 @@
 /// <reference types="chrome" />
 import { redactKagiSessionToken } from '../../../../shared/browser/navigation/browser-url'
 import { webContents } from 'electron'
-// oxlint-disable-next-line import/no-cycle -- browser subsystem singleton hub (browserManager); breaking it needs DI and test-mock updates, left for a human
 import { browserManager } from '../../guest-lifecycle/manager/browser-manager'
 import { closeBrowserTabInRenderer } from '../../../runtime/browser/tabs/browser-tab-renderer-close'
 import { activateBrowserTabInRenderer } from '../../../runtime/browser/tabs/browser-tab-renderer-activate'
@@ -13,7 +12,6 @@ import {
 } from '../api-runtime/browser-extension-namespace-registry'
 import { closeBrowserExtensionPopup } from '../actions/browser-extension-popup-host'
 import { isBrowserExtensionSupportEnabled } from '../browser-extension-support'
-// oxlint-disable-next-line import/no-cycle -- browser subsystem singleton hub (browserManager); breaking it needs DI and test-mock updates, left for a human
 import { findDiscardedBrowserTabForPage } from './browser-extension-discarded-tabs'
 import { isBrowserExtensionSidePanelGuest } from '../side-panel/browser-extension-side-panel-guests'
 import { canExtensionSeeTabUrl } from '../permissions/browser-extension-tab-url-access'
@@ -30,7 +28,7 @@ import {
 
 /**
  * Chrome tab id = the guest webContents id, which keeps Electron's own tabs.sendMessage and
- * scripting consistent. Every OrcaVIP browser tab sits in the main window; a popout is a window
+ * scripting consistent. Every Orca browser tab sits in the main window; a popout is a window
  * holding exactly one tab (its page).
  */
 export type BrowserExtensionTabEntry = {
@@ -179,7 +177,7 @@ export function resolveBrowserExtensionTab(tabId: number): BrowserExtensionTabEn
   return createBrowserExtensionTabResolver()(tabId)
 }
 
-/** Tabs an extension in this session can address: OrcaVIP tabs in the session plus its popouts. */
+/** Tabs an extension in this session can address: Orca tabs in the session plus its popouts. */
 export function listBrowserExtensionTabs(sess: Electron.Session): BrowserExtensionTabEntry[] {
   const mainTabIds = mainWindowTabIds()
   const resolveTab = createBrowserExtensionTabResolver(mainTabIds)
@@ -230,7 +228,7 @@ export function requireCallerWindow(
   return entry
 }
 
-/** The fields OrcaVIP owns; url/title come from Electron's native result or describeBrowserExtensionTab. */
+/** The fields Orca owns; url/title come from Electron's native result or describeBrowserExtensionTab. */
 function orcaTabFields(entry: BrowserExtensionTabEntry): chrome.tabs.Tab {
   const { contents } = entry
   return {
@@ -267,7 +265,7 @@ export function describeBrowserExtensionTab(
   }
 }
 
-/** Keeps Electron's native fields (url/title gated by its own permission check) and adds OrcaVIP's. */
+/** Keeps Electron's native fields (url/title gated by its own permission check) and adds Orca's. */
 export function mergeNativeTab(
   nativeTab: Record<string, unknown>,
   entry: BrowserExtensionTabEntry
@@ -287,7 +285,7 @@ export function mergeNativeTab(
   return { ...orcaTabFields(entry), ...native }
 }
 
-/** Closes through OrcaVIP's close path (pinned-tab guard included); popout tabs close their window. */
+/** Closes through Orca's close path (pinned-tab guard included); popout tabs close their window. */
 export async function closeBrowserExtensionTab(entry: BrowserExtensionTabEntry): Promise<void> {
   const popout = getPopoutWindowForWebContents(entry.contents)
   if (popout) {
@@ -304,7 +302,7 @@ export async function closeBrowserExtensionTab(entry: BrowserExtensionTabEntry):
   })
 }
 
-/** tabs.update({active}): OrcaVIP tabs activate through the renderer's tab model; a popout's tab is its window. */
+/** tabs.update({active}): Orca tabs activate through the renderer's tab model; a popout's tab is its window. */
 export async function activateBrowserExtensionTab(entry: BrowserExtensionTabEntry): Promise<void> {
   const popout = getPopoutWindowForWebContents(entry.contents)
   if (popout) {

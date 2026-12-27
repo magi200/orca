@@ -1,9 +1,9 @@
 // The `/mcp` tray's rows for a chat whose agent can't list its servers: before its first message,
-// or an agent with no `/mcp` of its own. OrcaVIP knows what its next launch gets from the host list,
+// or an agent with no `/mcp` of its own. Orca knows what its next launch gets from the host list,
 // and the agent's own servers from its config files.
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { onBotToolSignInChanged } from '../bots/bot-tool-sign-in-changed'
+import { onBotToolSignInChanged } from '../bots/tools/bot-tool-sign-in-changed'
 import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type {
   AgentSessionMcpOrcaServer,
@@ -17,14 +17,14 @@ import {
   overlayEnvironmentVariables,
   readEnvironmentVariable
 } from '../../shared/shell/launch/environment-overlay'
-import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
-import { botOwnTools } from '../bots/bot-tools-file'
+import { acpLaunchSpecFor } from '../agent-acp/acp-launch-registry'
+import { botOwnTools } from '../bots/tools/bot-tools-file'
 import { ompDefaultAgentDir, readOmpMcpServers } from '../omp/omp-mcp-servers'
 import { agentAccountHomeEnv } from './agent-account-home-env'
 import { agentOwnMcpConfig } from './agent-own-mcp-server-names'
 import type { AgentMcpConfigName } from './agent-configs/agent-mcp-config-read'
 import { isMcpAgentBlocked } from './mcp-agent-problems'
-import { botToolsEpoch } from '../bots/bot-tools-revision'
+import { botToolsEpoch } from '../bots/tools/bot-tools-revision'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { mcpHostListAtEpoch, mcpServerEntriesForLaunch } from './mcp-host-list-launch'
 import { peekSessionHostMcpDelivered, sessionHostMcpDelivered } from './session-host-mcp-delivery'
@@ -46,8 +46,8 @@ export type KnownMcpLaunch = {
 type RowStatus = 'not-started' | 'unreported'
 
 /**
- * The agent's answer with the rows OrcaVIP knows. An agent at rest answers `not-running` (Claude) or
- * lists only its own (Codex); one with no `/mcp` of its own lists nothing, so OrcaVIP lists what it
+ * The agent's answer with the rows Orca knows. An agent at rest answers `not-running` (Claude) or
+ * lists only its own (Codex); one with no `/mcp` of its own lists nothing, so Orca lists what it
  * launched with, none reported.
  */
 export async function withKnownSessionMcpServers(
@@ -56,7 +56,7 @@ export async function withKnownSessionMcpServers(
 ): Promise<AgentSessionMcpResult> {
   try {
     if (answer.status === 'ok') {
-      // An agent at rest lists its own config, never OrcaVIP's servers its launch would add.
+      // An agent at rest lists its own config, never Orca's servers its launch would add.
       if (launch.running) {
         return answer
       }
@@ -118,7 +118,7 @@ async function knownRows(
     status,
     suppressed
   )
-  // One row per file entry, OrcaVIP's own bridges left out (they show under OrcaVIP).
+  // One row per file entry, Orca's own bridges left out (they show under Orca).
   const own = new Map<string, AgentSessionMcpServer>()
   for (const entry of config.entries) {
     if (!config.orcaOwned.has(entry.name)) {
@@ -137,7 +137,7 @@ async function knownRows(
 
 /**
  * The host list's servers the chat gets: those `taken` by the agent's own names are skipped, as
- * delivery skips them, and those `bridged` reach it through OrcaVIP's entries in its own files. A
+ * delivery skips them, and those `bridged` reach it through Orca's entries in its own files. A
  * running agent has what its launch delivered.
  */
 async function orcaRows(
@@ -176,7 +176,7 @@ async function orcaRows(
     servers.filter(({ name }) => shown.has(name) && !heldStatus(name)),
     folder
   )
-  // The client checks at-rest rows and signs in to OrcaVIP-OAuth rows (at rest or running), by id.
+  // The client checks at-rest rows and signs in to Orca-OAuth rows (at rest or running), by id.
   const orcaMeta = orcaMetaByName(entries, signIns)
   return names.map((name) => {
     const held = heldStatus(name)
@@ -247,8 +247,8 @@ function orcaMetaByName(
 }
 
 /**
- * OrcaVIP metadata (id, url, signsIn) for each host server `sessionId` got in `result`, so a running
- * chat's `/mcp` tray can offer OrcaVIP's Sign in flow directly on OrcaVIP-OAuth rows.
+ * Orca metadata (id, url, signsIn) for each host server `sessionId` got in `result`, so a running
+ * chat's `/mcp` tray can offer Orca's Sign in flow directly on Orca-OAuth rows.
  */
 export async function readRunningOrcaMcpMeta(
   sessionId: string,

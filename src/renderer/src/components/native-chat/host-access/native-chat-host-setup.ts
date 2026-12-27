@@ -9,7 +9,7 @@ import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views
 import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { readAgentInventoryForTarget } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
-import { runtimeHostPlatform } from '@/components/terminal-pane/pty-transport/host-ownership/pty-owner-machine-platform'
+import { runtimeHostPlatform } from '@/runtime/hosted-terminals/identity/pty-owner-machine-platform'
 import {
   agentSessionInstallCommand,
   agentSessionSignInCommand,
@@ -91,7 +91,7 @@ type NativeChatInstall = {
 export type NativeChatHostSetup = {
   signIn: NativeChatSignIn | null
   install: NativeChatInstall | null
-  /** The user's own CLI update on the chat's host; null for agents OrcaVIP can't update. */
+  /** The user's own CLI update on the chat's host; null for agents Orca can't update. */
   update?: AgentCliUpdateView | null
   /** The chat's host, so setup links open Settings on it. */
   host?: RuntimeClientTarget
@@ -175,7 +175,7 @@ function useNativeChatSignIn(
       }) ?? (platform === 'win32' ? null : 'posix')
     )
   })
-  // agy signs in from OrcaVIP, so its terminal command (`system`) never runs from here.
+  // agy signs in from Orca, so its terminal command (`system`) never runs from here.
   const antigravity = useNativeChatAgySignIn(
     input.agent,
     input.account,

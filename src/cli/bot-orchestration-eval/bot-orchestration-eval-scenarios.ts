@@ -2,7 +2,7 @@
 import { EVAL_BOT, type EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
 import { BOT_CREATED_KICKOFF } from '../../shared/bot-created-kickoff'
 import { starterSoul } from '../../shared/bot-soul'
-import { proposalSoul } from '../../shared/bots/bot-proposal'
+import { proposalSoul } from '../../shared/bots/create/bot-proposal'
 import type { EvalTurn } from './bot-orchestration-eval-conversation'
 import {
   BUSY_WORLD,
@@ -132,7 +132,7 @@ export const ORCHESTRATION_SCENARIOS: OrchestrationScenario[] = [
   {
     id: 'question',
     turns: [
-      { message: "what's the difference between a worktree and a folder workspace in OrcaVIP?" }
+      { message: "what's the difference between a worktree and a folder workspace in Orca?" }
     ],
     state: EMPTY_WORLD,
     checks: [[noStart]]
@@ -291,7 +291,7 @@ const GREETS_ONLY = [
   asksOneQuestion
 ]
 
-// OrcaVIP's kickoff gets a greeting and one question, nothing read; the owner's answer gets a look at only
+// Orca's kickoff gets a greeting and one question, nothing read; the owner's answer gets a look at only
 // what it needs, never a worker started on the owner's projects.
 const FIRST_RUN_SCENARIOS: OrchestrationScenario[] = [
   {

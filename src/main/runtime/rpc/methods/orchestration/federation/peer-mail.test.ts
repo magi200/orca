@@ -39,7 +39,7 @@ const CHAT_ON_B = 'orca_session_id:22222222-2222-4222-8222-222222222222'
 
 type Side = { db: OrchestrationDb; runtime: OrcaRuntimeService; dispatcher: RpcDispatcher }
 
-describe('agent mail between paired OrcaVIP servers', () => {
+describe('agent mail between paired Orca servers', () => {
   let dir: string
   let a: Side
   let b: Side
@@ -65,7 +65,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
       vi.stubEnv(`ORCA_RUNTIME_SOURCE_${name}`, '')
     }
     const userDataPath = join(dir, side === a ? 'cli-a' : 'cli-b')
-    vi.stubEnv('ORCAVIP_USER_DATA_PATH', userDataPath)
+    vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
     if (!cliServers.has(side)) {
       mkdirSync(userDataPath, { recursive: true })
       const server = new OrcaRuntimeRpcServer({
@@ -95,13 +95,15 @@ describe('agent mail between paired OrcaVIP servers', () => {
     const runtime = new OrcaRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: transport
     })
-    vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)
-    vi.spyOn(runtime, 'getTerminalHandleForPaneKey').mockReturnValue(null)
+    vi.spyOn(runtime.parts.host, 'readMachineName').mockReturnValue(machine)
+    vi.spyOn(runtime.parts.records, 'getTerminalHandleForPaneKey').mockReturnValue(null)
     const panes: Record<string, string> = { term_a: A_PANE, term_b: B_PANE }
-    vi.spyOn(runtime, 'getLiveTerminalPaneKey').mockImplementation(
+    vi.spyOn(runtime.parts.records, 'getLiveTerminalPaneKey').mockImplementation(
       (handle) => panes[handle] ?? null
     )
-    vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) => panes[handle] ?? null)
+    vi.spyOn(runtime.parts.records, 'getTerminalPaneKey').mockImplementation(
+      (handle) => panes[handle] ?? null
+    )
     runtime.setOrchestrationDb(db)
     return {
       db,
@@ -184,7 +186,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
   }
 
   function mailFor(side: Side, handle: string) {
-    return side.db.getUnreadMessages(handle)
+    return side.db.inbox.getUnreadMessages(handle)
   }
 
   /** `sending`: a bot on A whose chat's running turn opened with this message. */
@@ -197,7 +199,9 @@ describe('agent mail between paired OrcaVIP servers', () => {
     )
     if (sending) {
       vi.spyOn(a.runtime.bots, 'list').mockReturnValue([sender.bot])
-      vi.spyOn(a.runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
+      vi.spyOn(a.runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
+        undefined
+      )
     }
     return notes
   }
@@ -226,7 +230,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
       context as unknown as RpcContext
     )
     const [message] = mailFor(b, CHAT_ON_B)
-    return JSON.parse(b.db.getBotRequest(message!.id)!.record)
+    return JSON.parse(b.db.botRequests.getBotRequest(message!.id)!.record)
   }
 
   it.each(['bot:Docs', CHAT_ON_B, CHAT_ON_B.slice('orca_session_id:'.length)])(
@@ -290,7 +294,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
 
     a.runtime.ensureOrchestrationFederationRelay()
     await vi.waitFor(() => expect(mailFor(a, 'term_a')).toHaveLength(1))
-    expect(b.db.listPeerConversationIdsWithPendingReplies('fingerprint_a')).toEqual([])
+    expect(b.db.peerMail.listPeerConversationIdsWithPendingReplies('fingerprint_a')).toEqual([])
   })
 
   it('takes mail between servers only from a paired computer, not a phone', async () => {
@@ -339,7 +343,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
       subject: 'Once'
     }
     const first = await transport.call('devB', 'orchestration.peerMailDeliver', deliver)
-    vi.mocked(b.runtime.getLiveTerminalPaneKey).mockReturnValue(null)
+    vi.mocked(b.runtime.parts.records.getLiveTerminalPaneKey).mockReturnValue(null)
 
     const retried = await transport.call('devB', 'orchestration.peerMailDeliver', deliver)
 
@@ -350,8 +354,8 @@ describe('agent mail between paired OrcaVIP servers', () => {
     ).toHaveLength(1)
   })
 
-  it('refuses mail to a worker another OrcaVIP coordinates', async () => {
-    vi.spyOn(b.db, 'findActiveRemoteAttachmentForPane').mockImplementation((paneKey) =>
+  it('refuses mail to a worker another Orca coordinates', async () => {
+    vi.spyOn(b.db.remoteStops, 'findActiveRemoteAttachmentForPane').mockImplementation((paneKey) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
       paneKey === B_PANE ? ({ dispatch_id: 'ctx_remote', state: 'ready' } as never) : undefined
     )
@@ -378,7 +382,7 @@ describe('agent mail between paired OrcaVIP servers', () => {
     const [onB] = mailFor(b, 'term_b')
     await mutation(b, 'orchestration.reply', { id: onB!.id, body: 'Kept.', from: 'term_b' })
 
-    b.db.resetTasks()
+    b.db.resets.resetTasks()
 
     a.runtime.ensureOrchestrationFederationRelay()
     await vi.waitFor(() =>

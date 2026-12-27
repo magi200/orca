@@ -1,7 +1,7 @@
 // The runtime's own chats, bots and workers, as the conversation seam reaches them.
 import type { AgentChildWorkRecord } from '../../shared/agent-status/child-work/agent-status-child-work'
 import { summarizeLiveBackgroundWork } from '../../shared/agent-status/child-work/agent-background-work'
-import { runtimeBotConversations } from '../bots/bot-conversations'
+import { runtimeBotConversations } from '../bots/chats/bot-conversations'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeChatHost } from './external-conversation-chat'
@@ -16,7 +16,7 @@ export function runtimeConversationHost(runtime: OrcaRuntimeService): ExternalCo
   return {
     chat: runtimeChatHost(runtime),
     bots: runtimeBotConversations(runtime),
-    // Only workers a turn its thread woke started show there; others stay in OrcaVIP.
+    // Only workers a turn its thread woke started show there; others stay in Orca.
     workers: {
       read: async (sessionIds) => {
         const { readConnectorWorkerActivity } =

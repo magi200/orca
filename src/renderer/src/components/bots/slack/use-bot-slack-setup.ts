@@ -13,7 +13,7 @@ import { CONNECT_ACCOUNT_CHANGED } from '../../../../../shared/connectors/connec
 import { settleSlackSetup, type SlackOrcaStep } from '../../../../../shared/bots/slack-orca-setup'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { botSlackErrorMessage } from './bot-slack-copy'
-import { useBotHostLabel } from '../use-bot-host-label'
+import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { slackSetupShownStep, useSlackApprovalOutcome } from './slack-setup-shown-step'
 import { useSlackLinkCopy } from './use-slack-link-copy'
 import { handOffSlackApp } from './slack-hand-off-request'
@@ -36,7 +36,7 @@ import { openedKey, openedSlackPages, type OpenedSlackPage } from './slack-opene
 export function useBotSlackSetup(
   bot: Bot,
   teamId: string | undefined,
-  /** Slack's page opened in OrcaVIP's browser, behind the dialog. */
+  /** Slack's page opened in Orca's browser, behind the dialog. */
   onStepAside?: () => void,
   returningToTokenForm = false
 ) {
@@ -272,7 +272,7 @@ export function useBotSlackSetup(
     step.kind === 'waiting' ? step.returnUrl : null,
     step.kind === 'orca' ? step : null
   )
-  // Only a wait for OrcaVIP's approval reads more of the state than the outcome.
+  // Only a wait for Orca's approval reads more of the state than the outcome.
   const slack = step.kind === 'orca' && view.status === 'ready' ? view.slack : null
   // One object per outcome: callers keep the shown step across renders (the outage hook's state).
   const shown = useMemo(

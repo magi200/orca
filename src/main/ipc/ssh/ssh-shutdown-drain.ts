@@ -2,8 +2,11 @@ import {
   connectInFlight,
   invalidateConnectAttempt,
   testConnectionProbes
-} from './ssh-connect-attempt-registry'
-import { connectionManager, portForwardManager } from './ssh-ipc-context'
+} from '../../ssh/connection/ssh-connect-attempt-registry'
+import {
+  connectionManager,
+  portForwardManager
+} from '../../ssh/application/ssh-application-context'
 import { loadedManagedOrcadTunnels } from '../../managed-server/lifecycle/orcad-managed-loaded-state'
 import { pendingSystemSshProxySweeps } from '../../ssh/system-transport/system-ssh-termination'
 import { closeAllPlainSshTerminals } from '../../ssh/plain-ssh-terminal/plain-ssh-terminal-sessions'
@@ -69,7 +72,7 @@ function sshShutdownTasks(): SshShutdownTask[] {
       ])
     },
     {
-      // Plain SSH terminals have no restoration owner and must end with OrcaVIP.
+      // Plain SSH terminals have no restoration owner and must end with Orca.
       targetId: '*plain-ssh',
       promise: closeAllPlainSshTerminals()
     }

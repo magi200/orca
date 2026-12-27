@@ -1,8 +1,8 @@
-// Mail a bot-request card already shows (its answer, or OrcaVIP's word that none came): the chat folds
+// Mail a bot-request card already shows (its answer, or Orca's word that none came): the chat folds
 // the "Message from" card for it into the request card, as the desktop does.
 import { useSyncExternalStore } from 'react'
 import type { AgentMessageSource } from '../../../../../../src/shared/agent-session/journal/agent-session-message-source'
-import { mailNoticeMessageIds } from '../../../../../../src/shared/bots/bot-request-card-view'
+import { mailNoticeMessageIds } from '../../../../../../src/shared/bots/requests/bot-request-card-view'
 import { createListenerSet } from '../../../../../../src/shared/collections/listener-set'
 
 let folded = new Set<string>()

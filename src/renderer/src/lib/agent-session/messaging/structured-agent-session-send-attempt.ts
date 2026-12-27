@@ -33,7 +33,7 @@ import { callStructuredAgentSession } from '@/runtime/native-chat/requests/struc
 import { structuredAgentSessionHostSupports } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-support'
 import type { StructuredAgentSessionPendingSend } from './structured-agent-session-pending-sends'
 import { answersAsTeammateDevice } from '@/runtime/hosts/teammate-views/teammate-view-environment'
-import { SHARED_BOT_HOST_ERRORS } from '../../../../../shared/bots/shared-bot-hosts'
+import { SHARED_BOT_HOST_ERRORS } from '../../../../../shared/bots/shared-with-me/shared-bot-hosts'
 import { prepareSendWhenHostAnswers } from './structured-agent-session-send-contact'
 // Only agentSession.send mutates; stops during earlier local/read-only work prove the request never went out.
 
@@ -83,7 +83,7 @@ export type StructuredAgentSessionSendAttempt =
     }
   /** It failed before its request went out, so nothing was sent: why, in the composer's words. */
   | { kind: 'not-sent'; parts: AgentSessionWriteNoticePart[] }
-  /** Held in OrcaVIP Cloud for a shared agent's host that is away, until that host records it. */
+  /** Held in Orca Cloud for a shared agent's host that is away, until that host records it. */
   | { kind: 'held' }
 
 const NOT_SENT = agentSessionWriteNotDoneParts('composer-send')

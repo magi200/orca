@@ -4,7 +4,7 @@ import { botToolProblemText, type BotToolProblem } from '../../../../../shared/b
 import { botToolSignInUnreadable } from '../../../../../shared/bot-tool-sign-in'
 import type { McpAgentProblem, McpServer } from '../../../../../shared/mcp-servers/mcp-servers'
 import { MCP_SERVER_CATALOG } from '../../../../../shared/mcp-servers/mcp-server-catalog'
-import { botToolTitle } from '../../../../../shared/bots/bot-tool-labels'
+import { botToolTitle } from '../../../../../shared/bots/tools/bot-tool-labels'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { McpWorkspacesSummary } from './mcp-server-workspace-choice'
@@ -67,7 +67,7 @@ export function mcpServerKeyMissing(server: McpServer): boolean {
   return server.keyMissing === true
 }
 
-/** OrcaVIP's own sign-in that the user must (re)do: the row offers Sign in. */
+/** Orca's own sign-in that the user must (re)do: the row offers Sign in. */
 export function mcpServerNeedsSignIn(server: McpServer): boolean {
   return (
     !mcpServerKeyMissing(server) &&
@@ -189,7 +189,7 @@ export function mcpAgentProblemText(agent: string, problem: McpAgentProblem, t: 
     : problem.detail
 }
 
-/** An agent as the host names it: OrcaVIP's label for one it knows, else the host's id. */
+/** An agent as the host names it: Orca's label for one it knows, else the host's id. */
 export function mcpAgentLabel(agent: string): string {
   return isTuiAgent(agent) ? getAgentLabel(agent) : agent
 }

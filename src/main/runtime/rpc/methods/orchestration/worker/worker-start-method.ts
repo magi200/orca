@@ -25,7 +25,7 @@ import { assertWorkerStartTaskSpecWithinPromptBudget } from './start/admission/w
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as SESSION_CODES } from '../../../../../../shared/orchestration/orchestration-session-caller-codes'
 import { resolveDispatchCreator } from '../runs/dispatch-creator'
-import { checkedWorkerOrigin, withCheckedWorkerOrigin } from '../../bots-items-worker-origin'
+import { checkedWorkerOrigin, withCheckedWorkerOrigin } from '../../bots/items/worker-origin'
 import { decideStartMode, noteTerminalFallbackOnItem } from './start/worker-chat-lineage'
 import { withKeepOpenDefault } from './start/worker-keep-open-default'
 import { withRetryWorkerLaunchDefaults } from './start/worker-retry-launch-defaults'
@@ -57,6 +57,7 @@ export const ORCHESTRATION_WORKER_START_METHODS = [
     },
     requires: ['accounts'],
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorkerStartParams,
     handler: async (params, ctx) => (await prepareCodeWorkTip(ctx))(await startWorker(params, ctx))
   })
@@ -164,17 +165,17 @@ export async function prepareWorkerStart(
     )
   }
   if (params.on && params.terminal?.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
-    // Refused here, before any remote call: an OrcaVIP session ID names a chat only on its own host.
+    // Refused here, before any remote call: an Orca session ID names a chat only on its own host.
     throw new OrchestrationError(
       SESSION_CODES.hostBoundary,
-      `${params.terminal} names a chat by its OrcaVIP session ID, which identifies it only on the host that runs it. Run worker-start on that host. No effects were applied.`,
+      `${params.terminal} names a chat by its Orca session ID, which identifies it only on the host that runs it. Run worker-start on that host. No effects were applied.`,
       { effectsApplied: false }
     )
   }
   if (params.adoptTaskId !== undefined && orchestrationCaller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',
-      'Only the paired OrcaVIP coordinating a Run names its Task IDs. No effects were applied.',
+      'Only the paired Orca coordinating a Run names its Task IDs. No effects were applied.',
       { effectsApplied: false }
     )
   }
@@ -185,18 +186,18 @@ export async function prepareWorkerStart(
   ) {
     throw new OrchestrationError(
       'invalid_argument',
-      "Only the paired OrcaVIP coordinating a Run names its own workspace as a new-child's parent. No effects were applied.",
+      "Only the paired Orca coordinating a Run names its own workspace as a new-child's parent. No effects were applied.",
       { effectsApplied: false }
     )
   }
   if (params.botOwner && orchestrationCaller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',
-      'Only the paired OrcaVIP coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
+      'Only the paired Orca coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
       { effectsApplied: false }
     )
   }
-  // A paired OrcaVIP's new-child nests under its own workspace, named by the parent it sends.
+  // A paired Orca's new-child nests under its own workspace, named by the parent it sends.
   // A retry without --worktree may inherit the retried Dispatch's workspace below.
   if (params.worktree !== undefined || !params.retryOf) {
     assertPeerWorkerPlacement(orchestrationCaller, followUp, params, placement)
@@ -246,7 +247,7 @@ export async function prepareWorkerStart(
     const { run, created } = bindRun()
     return { ...receipt, run: { id: run.id, objective: run.objective, created } }
   }
-  const existingTask = params.task ? db.getTask(params.task) : undefined
+  const existingTask = params.task ? db.tasks.getTask(params.task) : undefined
   // --task excludes --spec, so this never creates a Run.
   if (params.task && (!existingTask || existingTask.run_id !== bindRun().run.id)) {
     throw new OrchestrationError(
@@ -267,7 +268,7 @@ export async function prepareWorkerStart(
     const placement = await followUp.place(() => {
       if (
         helperCreator &&
-        db.resolveCreatorDispatchId(
+        db.dispatchDepth.resolveCreatorDispatchId(
           resolveDispatchCreator(runtime, params.from, orchestrationCaller)
         ) !== helperCreator.id
       ) {

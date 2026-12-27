@@ -1,4 +1,4 @@
-// The user's own agent CLI on this host, as a new chat finds it; never OrcaVIP's copy.
+// The user's own agent CLI on this host, as a new chat finds it; never Orca's copy.
 
 import { access, realpath } from 'node:fs/promises'
 import { constants } from 'node:fs'
@@ -17,7 +17,7 @@ import {
   type LaunchEnvironmentSettings
 } from '../runtime/agent-session/launch/structured-agent-launch-support'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
-import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
+import { acpLaunchSpecFor } from '../agent-acp/acp-launch-registry'
 import { readWindowsDiscoveryPath } from '../pty/environment/windows-app-path'
 import { agentCliPackageManager, type AgentCliPackageManager } from './agent-cli-package-manager'
 import { systemPackageFor } from './agent-cli-system-package'
@@ -138,7 +138,7 @@ export async function findOwnAgentCli(
   const realPath =
     (volta && (await packagedCommandFile(volta.target))) ??
     (await installedFile(program, programRealPath, findMise, env))
-  // OrcaVIP's own copies live in its data folder and update without asking.
+  // Orca's own copies live in its data folder and update without asking.
   if (
     !realPath ||
     isPathInsideOrEqual(join(getProfileUserDataPath(), 'agent-runtimes'), realPath)
@@ -154,7 +154,7 @@ export async function findOwnAgentCli(
       : ((await nixConfigurationPackage(
           program,
           realPath,
-          // The PATH the command was found on, as the lookup falls back to OrcaVIP's own.
+          // The PATH the command was found on, as the lookup falls back to Orca's own.
           effectivePathEnv ??
             readWindowsDiscoveryPath(process.env) ??
             process.env.PATH ??
@@ -190,7 +190,15 @@ const managedElsewhere = (realPath: string): boolean =>
 // Native Claude Code on macOS may run from a signed App Management-protected .app;
 // `claude update` adds a sibling bundle and repoints the version link.
 const CLAUDE_MACOS_NATIVE_BUNDLE =
-  /^(.*\/claude\/versions)\/bundles\/[^/]+\/claude\.app\/Contents\/MacOS\/claude$/
+  /^(.*\/claude\/versions)\/bundles\/([^/]+)\/claude\.app\/Contents\/MacOS\/claude$/
+
+export function claudeMacBundleVersion(realPath: string): string | undefined {
+  const bundle = process.platform === 'darwin' && CLAUDE_MACOS_NATIVE_BUNDLE.exec(realPath)
+  if (!bundle || bundle[1] !== join(homedir(), '.local/share/claude/versions')) {
+    return undefined
+  }
+  return /^(\d+\.\d+\.\d+)@[\w.-]+$/.exec(bundle[2])?.[1]
+}
 
 function installDirectoriesToCheck(realPath: string, platform: NodeJS.Platform): readonly string[] {
   const claudeVersions =

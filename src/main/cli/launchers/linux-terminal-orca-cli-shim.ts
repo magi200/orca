@@ -2,6 +2,8 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, type Stats } 
 import { dirname, join, resolve } from 'node:path'
 import {
   hasAppImagePathEnvironment,
+  PACKAGE_TYPE_MARKER_MAX_BYTES,
+  readPayloadMarker,
   resolveAppImageRuntimeIdentity
 } from '../../updater/linux-package/appimage-runtime-identity'
 import {
@@ -28,25 +30,34 @@ export type LinuxTerminalOrcaCliShimOptions = {
   resourcesPath?: string | null
   /** Trusted caller override; production requires the complete AppImage runtime identity. */
   appImagePath?: string | null
-  /** Test seam — defaults to $XDG_CACHE_HOME/orcavip/appimage. */
+  /** Test seam — defaults to $XDG_CACHE_HOME/orca/appimage. */
   appImageCacheRootPath?: string
 }
 
-// Prepend only in managed PTYs so agents' bare `orca` calls reach the CLI instead of GNOME OrcaVIP.
+// Prepend only in managed PTYs so agents' bare `orca` calls reach the CLI instead of GNOME Orca.
 export function ensureLinuxTerminalOrcaCliShimDir(
   options: LinuxTerminalOrcaCliShimOptions
 ): string | null {
   const resourcesPath =
     options.resourcesPath === undefined ? process.resourcesPath : options.resourcesPath
   const hasExplicitAppImagePath = Object.hasOwn(options, 'appImagePath')
-  const runtimeIdentity = resolveAppImageRuntimeIdentity({ resourcesPath })
-  if (!hasExplicitAppImagePath && hasAppImagePathEnvironment() && !runtimeIdentity) {
-    return null
-  }
   const appImagePath = hasExplicitAppImagePath
     ? (options.appImagePath ?? null)
-    : (runtimeIdentity?.appImagePath ?? null)
-  if (appImagePath) {
+    : (resolveAppImageRuntimeIdentity({ resourcesPath })?.appImagePath ?? null)
+  const hasUnverifiedAppImage =
+    !hasExplicitAppImagePath && !appImagePath && hasAppImagePathEnvironment()
+  // apt/dnf upgrade deb/rpm files in place while Orca runs, so an inherited APPIMAGE must not pin them.
+  const packageType =
+    hasUnverifiedAppImage && resourcesPath
+      ? readPayloadMarker(
+          resourcesPath,
+          join(resourcesPath, 'package-type'),
+          PACKAGE_TYPE_MARKER_MAX_BYTES
+        )
+      : null
+  const isRootPackage = packageType === 'deb' || packageType === 'rpm'
+  // An unverified APPIMAGE (file moved, or inherited from another app) still leaves the running app's launcher.
+  if (appImagePath || (hasUnverifiedAppImage && !isRootPackage)) {
     return ensureAppImageShim(options, resourcesPath, appImagePath)
   }
 
@@ -55,14 +66,14 @@ export function ensureLinuxTerminalOrcaCliShimDir(
   }
   const launcherPath = getBundledLauncherPath('linux', resourcesPath)
   return launcherPath && existsSync(launcherPath)
-    ? ensureShimForLauncher(options.userDataPath, launcherPath)
+    ? ensureShimForScript(options.userDataPath, buildBareOrcaCliScript(launcherPath))
     : null
 }
 
 function ensureAppImageShim(
   options: LinuxTerminalOrcaCliShimOptions,
   resourcesPath: string | null,
-  appImagePath: string
+  appImagePath: string | null
 ): string | null {
   if (!resourcesPath) {
     return null
@@ -75,15 +86,16 @@ function ensureAppImageShim(
     return null
   }
 
-  const stableLauncherPath = ensureAppImageStableLauncher(cacheRootPath)
+  const stableLauncherPath = appImagePath ? ensureAppImageStableLauncher(cacheRootPath) : null
   if (
+    appImagePath &&
     stableLauncherPath &&
     isAppImageInstalledLauncherCurrent({
       appImagePath,
       cacheRootPath
     })
   ) {
-    return ensureShimForLauncher(options.userDataPath, stableLauncherPath)
+    return ensureShimForScript(options.userDataPath, buildBareOrcaCliScript(stableLauncherPath))
   }
 
   const fence = captureAppImageRuntimeFence(liveLauncherPath)
@@ -153,7 +165,7 @@ launcher=${quotedLauncherPath}
 expected_runtime_identity=${expectedRuntimeIdentity}
 expected_launcher_identity=${expectedLauncherIdentity}
 fail() {
-  printf 'OrcaVIP CLI is unavailable; reopen OrcaVIP or register the CLI again.\\n' >&2
+  printf 'Orca CLI is unavailable; reopen Orca or register the CLI again.\\n' >&2
   exit 1
 }
 runtime_identity="$(stat -Lc '%d:%i:%s:%Y:%Z' -- "$runtime_root" 2>/dev/null)" || fail
@@ -163,12 +175,6 @@ launcher_identity="$(stat -Lc '%d:%i:%s:%Y:%Z' -- "$launcher" 2>/dev/null)" || f
 [[ -f "$launcher" && -x "$launcher" ]] || fail
 exec "$launcher" "$@"
 `
-}
-
-function ensureShimForLauncher(userDataPath: string, launcherPath: string): string | null {
-  const script = buildBareOrcaCliScript(launcherPath)
-
-  return ensureShimForScript(userDataPath, script)
 }
 
 // Delegating keeps the alias current even after a downgrade to a build that only rewrites `orca`.

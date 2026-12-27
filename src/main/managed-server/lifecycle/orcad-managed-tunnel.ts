@@ -10,7 +10,7 @@ import {
 } from './orcad-managed-loaded-state'
 import { OrcadManagedTunnelManager } from './orcad-managed-tunnel-manager'
 import { buildOnBindableLocalPort } from './orcad-managed-tunnel-local-port'
-import { getRemoteRuntimeSharedControlAnsweredAt } from '../../ipc/runtime-environments/connections/runtime-environment-shared-control-answers'
+import { getRemoteRuntimeSharedControlAnsweredAt } from '../../runtime/environments/connections/runtime-environment-shared-control-answers'
 import {
   getSshConnectionManager,
   getSshTargetRegistryStore
@@ -130,7 +130,7 @@ export function verifyManagedTunnelServing(environment: KnownRuntimeEnvironment)
   return managedTunnels.verifyServing(environment)
 }
 
-// System SSH forwards have independent processes and can outlive OrcaVIP.
+// System SSH forwards have independent processes and can outlive Orca.
 export function shutdownOrcadManagedTunnels(): Promise<void> {
   return managedTunnels.shutdown()
 }

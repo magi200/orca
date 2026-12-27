@@ -45,7 +45,7 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
     if (getWslCallerDistro(cwd) || host?.kind === 'wsl') {
       throw new RuntimeClientError(
         'capability_unsupported',
-        'To list models in WSL, query an OrcaVIP runtime running inside that distro.'
+        'To list models in WSL, query an Orca runtime running inside that distro.'
       )
     }
     if (process.env.ORCA_CLI_CWD && !host) {
@@ -76,7 +76,7 @@ async function modelWorkspace({ flags, client, cwd }: HandlerContext) {
   ) {
     throw new RuntimeClientError(
       'worktree_execution_host_unresolved',
-      'OrcaVIP could not verify the execution host for this workspace. Check its address with orca worktree show.'
+      'Orca could not verify the execution host for this workspace. Check its address with orca worktree show.'
     )
   }
   return response
@@ -154,13 +154,13 @@ async function readModelCatalogResponse(
           ) {
             throw new RuntimeClientError(
               'incompatible_runtime',
-              'Update OrcaVIP on the connected host to discover provider model IDs.'
+              'Update Orca on the connected host to discover provider model IDs.'
             )
           }
           if (status.data.runtimeId !== runtimeId) {
             throw new RuntimeClientError(
               'runtime_unavailable',
-              'The connected OrcaVIP runtime changed after selecting the agent or workspace. Run the command again.'
+              'The connected Orca runtime changed after selecting the agent or workspace. Run the command again.'
             )
           }
           return params
@@ -299,7 +299,7 @@ export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
       if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'Update OrcaVIP on the connected host and the workspace host to list agent models.'
+          'Update Orca on the connected host and the workspace host to list agent models.'
         )
       }
       throw error

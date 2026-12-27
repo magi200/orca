@@ -1,4 +1,7 @@
-import type { AgentSessionRewindCheckpointUnavailableReason } from '../../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind'
+import type {
+  AgentSessionRewindCheckpointUnavailableReason,
+  AgentSessionRewindPartlyRestored
+} from '../../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import type { AgentSessionRewindNotice } from '../../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 import { translate } from '../../../i18n/mobile-i18n'
 
@@ -36,18 +39,18 @@ const copy = {
   'outcome-unknown': (t) =>
     t(
       'chat.rewind.outcomeUnknown',
-      "OrcaVIP couldn't confirm whether the conversation went back to an earlier message. It checks before your next message is sent."
+      "Orca couldn't confirm whether the conversation went back to an earlier message. It checks before your next message is sent."
     ),
   refused: (t) =>
     t(
       'chat.rewind.refused',
-      "OrcaVIP couldn't go back to this message. Check the conversation before continuing."
+      "Orca couldn't go back to this message. Check the conversation before continuing."
     ),
   unavailable: (t) => t('chat.rewind.unavailable', 'Wait for the chat to finish connecting.'),
   'returned-unknown': (t) =>
     t(
       'chat.rewind.outcomeUnknownReturned',
-      "OrcaVIP couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and OrcaVIP checks the conversation before your next message is sent."
+      "Orca couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Orca checks the conversation before your next message is sent."
     ),
   timeout: (t) =>
     t(
@@ -60,6 +63,16 @@ const copy = {
     t(
       'chat.rewind.checkpointUnavailable',
       'The file snapshot for this message is no longer available. Nothing was changed.'
+    ),
+  'folder-changed': (t) =>
+    t(
+      'chat.rewind.folderChanged',
+      "Orca can't confirm this drive letter still leads to the folder the snapshot was taken in. Nothing was changed."
+    ),
+  'folder-unverified': (t) =>
+    t(
+      'chat.rewind.folderUnverified',
+      "Orca couldn't check where this drive leads. Nothing was changed. Try again. If this keeps happening, restart or update Orca."
     ),
   'workspace-busy': (t) =>
     t(
@@ -74,25 +87,35 @@ const copy = {
   'file-restore-failed': (t) =>
     t(
       'chat.rewind.fileRestoreFailed',
-      'OrcaVIP could not restore the workspace files for this message. Nothing was changed.'
+      'Orca could not restore the workspace files for this message. Nothing was changed.'
     ),
   'files-restore-failed-after-rewind': (t) =>
     t(
       'chat.rewind.filesRestoreFailedAfterRewind',
       'Chat was rewound, but workspace files could not be restored. File changes on disk were kept.'
     ),
-  'files-restore-partial-after-rewind': (t) =>
-    t(
-      'chat.rewind.filesRestorePartialAfterRewind',
-      'Chat was rewound, but workspace file restore and rollback did not finish cleanly. A backup of your previous files was kept on disk.'
-    )
-} satisfies Record<AgentSessionRewindNotice, (t: typeof translate) => string>
+  'files-restore-partial-after-rewind': (t, left) =>
+    left
+      ? t(
+          'chat.rewind.filesPartlyRestored',
+          'Chat was rewound, but the files in {{folder}} may be only partly restored. A backup of your previous files was kept in {{backupDir}}.',
+          left
+        )
+      : t(
+          'chat.rewind.filesRestorePartialAfterRewind',
+          'Chat was rewound, but workspace file restore and rollback did not finish cleanly. A backup of your previous files was kept on disk.'
+        )
+} satisfies Record<
+  AgentSessionRewindNotice,
+  (t: typeof translate, left?: AgentSessionRewindPartlyRestored) => string
+>
 
 export function sayMobileNativeChatRewind(
   notice: AgentSessionRewindNotice,
-  t: typeof translate = translate
+  t: typeof translate = translate,
+  left?: AgentSessionRewindPartlyRestored
 ): string {
-  return copy[notice](t)
+  return copy[notice](t, left)
 }
 
 export function sayMobileNativeChatRewindCheckpointUnavailable(
@@ -102,6 +125,16 @@ export function sayMobileNativeChatRewindCheckpointUnavailable(
   switch (reason) {
     case 'non-git':
       return t('chat.rewind.unavailableNonGit', 'This folder is not a Git repository.')
+    case 'folder-changed':
+      return t(
+        'chat.rewind.unavailableFolderChanged',
+        "Orca can't confirm this drive letter still leads to the folder the snapshot was taken in."
+      )
+    case 'folder-unverified':
+      return t(
+        'chat.rewind.unavailableFolderUnverified',
+        "Orca couldn't check where this drive leads. Try again. If this keeps happening, restart or update Orca."
+      )
     case 'workspace-busy':
       return t(
         'chat.rewind.unavailableWorkspaceBusy',

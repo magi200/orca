@@ -3,17 +3,20 @@ import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { projectWorkerListFleet } from './worker/fleet/worker-list-projection'
 import type { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
-import { orchestrationReader } from '../../../orchestration/db/reader-worker/orchestration-reader-client'
+import {
+  orchestrationReader,
+  readUntilAborted
+} from '../../../orchestration/db/reader-worker/orchestration-reader-client'
 import type { WorkerTerminalListRow } from '../../../orchestration/db/worker-terminal/worker-terminal-list-page-read'
 
 // Only an empty check sees the whole mailbox, so only it says to stop.
-const AWAIT_WAKE = "OrcaVIP wakes you when workers report; end your turn when you're done."
+const AWAIT_WAKE = "Orca wakes you when workers report; end your turn when you're done."
 const CODE_WORK_TIP =
   'Tell your owner once: another agent does this in the background, and they can ask you to make code changes yourself.'
 const FINISH_MAILBOX = 'Finish the rest of your mail.'
 const MORE_MAIL = 'More mail is waiting: run check again.'
 const AWAIT_WORKER_REPORTS =
-  'OrcaVIP wakes you when a worker reports. Once every worker you need is started, end your turn. Do not poll.'
+  'Orca wakes you when a worker reports. Once every worker you need is started, end your turn. Do not poll.'
 export const WORKER_DONE_RECORDED_NEXT = 'Recorded. End your turn.'
 // From the request, queue time included; the reader's own timeout starts only once a read runs.
 const WORKER_REPORT_WAIT_READ_DEADLINE_MS = 3_000
@@ -37,12 +40,7 @@ function reportWaitRows(db: OrchestrationDb, runId: string): Promise<WorkerTermi
   const deadline = AbortSignal.timeout(WORKER_REPORT_WAIT_READ_DEADLINE_MS)
   const read = orchestrationReader().read(db, 'workerReportWaitRows', { runId }, deadline)
   // A read already running at the deadline still finishes, but no check waits for it.
-  const bounded = Promise.race([
-    read,
-    new Promise<never>((_, reject) => {
-      deadline.addEventListener('abort', () => reject(deadline.reason), { once: true })
-    })
-  ])
+  const bounded = readUntilAborted(read, deadline)
   reads.set(runId, bounded)
   void read.finally(() => reads.delete(runId)).catch(() => {})
   return bounded
@@ -121,7 +119,9 @@ export function withTakenRunCheckNext<T>(
   runId: string,
   hasMoreUnread?: () => boolean
 ): T {
-  const more = hasMoreUnread ? hasMoreUnread() : db.getUnreadRunMailbox(runId, 1).length > 0
+  const more = hasMoreUnread
+    ? hasMoreUnread()
+    : db.runDeliveries.getUnreadRunMailbox(runId, 1).length > 0
   return more ? { ...result, next: MORE_MAIL } : result
 }
 

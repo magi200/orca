@@ -52,7 +52,7 @@ export type AgentSessionConversationOutline = {
 }
 
 /** The rail's one rule for loaded and older rows: only what a person wrote, never an agent's mail,
- *  OrcaVIP's own turn or an automation's run. */
+ *  Orca's own turn or an automation's run. */
 export function isPersonWrittenNativeChatMessage(
   message: Pick<NativeChatMessage, 'role' | 'orcaNotice' | 'from' | 'automationRun'>
 ): boolean {

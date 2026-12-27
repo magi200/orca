@@ -4,7 +4,7 @@ import {
   ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV
 } from '../../../../shared/runtime/desktop-bun-aot-runtime'
 import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../../shared/remote-runtime/orcad-distribution/local-build-compatibility-contract'
-import { JIT_DAEMON_MEMORY_ENV } from '../../launch/daemon-aot-runtime-relocation'
+import { MAC_BUN_DAEMON_MEMORY_ENV } from '../../launch/daemon-aot-runtime-relocation'
 import {
   buildDaemonScriptArgs,
   type DaemonChildSpawnOptions
@@ -32,7 +32,7 @@ export function buildMacDaemonLaunchJob(
 ): Record<string, unknown> {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    ORCAVIP_USER_DATA_PATH: options.userDataPath,
+    ORCA_USER_DATA_PATH: options.userDataPath,
     ORCA_PROVIDER_HOST: '1'
   }
   // Neither runtime uses Electron’s Node-mode switch or inherited IPC descriptors.
@@ -45,7 +45,7 @@ export function buildMacDaemonLaunchJob(
     const resources = join(dirname(bundle.execPath), '..', 'Resources')
     env[ORCA_APP_RESOURCES_PATH_ENV] = resources
     env.ORCA_TERMINAL_HOST_BIN = join(dirname(bundle.execPath), 'orca-terminal-host')
-    Object.assign(env, JIT_DAEMON_MEMORY_ENV)
+    Object.assign(env, MAC_BUN_DAEMON_MEMORY_ENV)
     delete env.BUN_BE_BUN
     delete env[ORCA_DESKTOP_BUN_AOT_RUNTIME_ENV]
   }
@@ -61,7 +61,7 @@ export function buildMacDaemonLaunchJob(
     RunAtLoad: true,
     KeepAlive: false,
     AbandonProcessGroup: true,
-    // Associate plist-launched jobs with OrcaVIP for Local Network access.
+    // Associate plist-launched jobs with Orca for Local Network access.
     AssociatedBundleIdentifiers: [LOCAL_BUILD_COMPATIBILITY_CONTRACT.appId],
     ProcessType: 'Interactive',
     // launchd disables cloud-file downloads for jobs unless asked; shells need them like Terminal.app.

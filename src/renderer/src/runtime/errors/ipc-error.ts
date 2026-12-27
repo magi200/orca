@@ -1,3 +1,4 @@
+import { wslSetVersion2Command } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { translate } from '../../i18n/i18n'
 import type { Translate } from '../../i18n/use-translate'
 import {
@@ -79,10 +80,10 @@ export function unwrapIpcErrorMessage(
         'projectSetup.sourceLinkUnconfirmed',
         'The destination was added, but the source link could not be confirmed. Reconnect the source and retry this setup.'
       )
-    case 'Update OrcaVIP on this host to link folder projects.':
+    case 'Update Orca on this host to link folder projects.':
       return t(
         'projectSetup.folderLinkUpdateRequired',
-        'Update OrcaVIP on this host to link folder projects.'
+        'Update Orca on this host to link folder projects.'
       )
     default: {
       const missingFolder = FOLDER_MISSING_REFUSAL.exec(unwrapped)
@@ -114,22 +115,22 @@ export function unwrapIpcErrorMessage(
       if (offline?.driveProject) {
         return t(
           'wslMove.offline.driveProjectRefusal',
-          'This workspace is inside {{distro}}, which OrcaVIP no longer opens from Windows. Remove it from OrcaVIP (its files stay in {{distro}}), or open it from a WSL terminal.',
+          'This workspace is inside {{distro}}, which Orca no longer opens from Windows. Remove it from Orca (its files stay in {{distro}}), or open it from a WSL terminal.',
           { distro: offline.distro }
         )
       }
       if (offline?.drive) {
         return t(
           'wslMove.offline.driveRefusal',
-          'Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from OrcaVIP.',
+          'Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Orca.',
           { distro: offline.distro }
         )
       }
       if (offline) {
         return t(
           'wslMove.offline.refusal',
-          'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from OrcaVIP.',
-          { distro: offline.distro }
+          'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca. If {{distro}} uses WSL 1, convert it first: {{command}}',
+          { distro: offline.distro, command: wslSetVersion2Command(offline.distro) }
         )
       }
       return unwrapped || undefined

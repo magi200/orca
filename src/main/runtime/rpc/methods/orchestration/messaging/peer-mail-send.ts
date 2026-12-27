@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
-import { prepareGroupMailBinding } from '../../../../../bots/bot-group-peer-mail-binding'
+import { prepareGroupMailBinding } from '../../../../../bots/groups/bot-group-peer-mail-binding'
 import type { OrchestrationEntryCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import type { OrchestrationCompatibilityCallerAuthority } from '../../../../orchestration/terminal-authority/orchestration-compatibility-authority'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
@@ -17,6 +17,7 @@ import { parseBotAddress } from '../../../../../../shared/bot-roster'
 import { recordReceiptBeforeNudge } from './mutation-replay-nudge'
 import { peerMailLocalCaller } from './peer-mail-local-caller'
 import { peerMailSendingAskers } from './peer-mail-sending-askers'
+import { receivePeerQuestionNotice } from './receive-peer-question-notice'
 import { sendClientAsk } from './client-ask-send'
 import type { SendParams } from './send-params'
 import {
@@ -33,7 +34,7 @@ import {
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
-/** `send --on <server>`: this OrcaVIP carries the mail and keeps the conversation the replies come back on. */
+/** `send --on <server>`: this Orca carries the mail and keeps the conversation the replies come back on. */
 export async function sendPeerMail(args: {
   params: z.infer<typeof SendParams> & { on: string }
   runtime: OrcaRuntimeService
@@ -63,7 +64,7 @@ export async function sendPeerMail(args: {
   if (params.payload !== undefined) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--on carries a subject and body; payload fields such as --task-id or --report-path name work on this OrcaVIP only. Nothing was sent.',
+      '--on carries a subject and body; payload fields such as --task-id or --report-path name work on this Orca only. Nothing was sent.',
       NOTHING_SENT
     )
   }
@@ -76,14 +77,14 @@ export async function sendPeerMail(args: {
     ...params,
     to
   })
-  const conversation = runtime.getOrchestrationDb().openHomePeerMailConversation({
+  const conversation = runtime.getOrchestrationDb().peerMail.openHomePeerMailConversation({
     environmentId: server.environmentId,
     peerFingerprint: peerMailPairing(server),
     localParty: caller.address,
     localPaneKey: caller.paneKey
   })
   const id = peerMailMessageId(args.orchestrationMutation)
-  // An OrcaVIP from before files keeps the words and drops the files, so they go only where they're taken.
+  // An Orca from before files keeps the words and drops the files, so they go only where they're taken.
   const files = server.takesFiles ? params.files : undefined
   const attachments = await uploadPeerMailFiles(runtime, server, { ...params, files })
   const warnings: SendRecipientWarning[] =
@@ -92,7 +93,7 @@ export async function sendPeerMail(args: {
           {
             code: 'files_not_sent',
             recipient: to,
-            message: `${server.name}'s OrcaVIP needs an update to receive files, so the message went without them.`
+            message: `${server.name}'s Orca needs an update to receive files, so the message went without them.`
           }
         ]
       : []
@@ -155,6 +156,10 @@ export function withPeerMailSend<R>(
   send: (params: SendInput, ctx: RpcContext) => Promise<R>
 ): (params: SendInput, ctx: RpcContext) => Promise<unknown> {
   return async (params, ctx) => {
+    const notice = receivePeerQuestionNotice(params, ctx)
+    if (notice) {
+      return notice
+    }
     const { on, onClient } = params
     if ((on === undefined && onClient === undefined) || ctx.replayedMutationReceipt !== undefined) {
       return await send(params, ctx)

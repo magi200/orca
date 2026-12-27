@@ -135,8 +135,8 @@ function requireOpened(result: RuntimeFileOpenResult, target: string): void {
   if (!result.opened) {
     throw new RuntimeClientError(
       'file_not_opened',
-      `Did not open ${target}: the OrcaVIP app declined this ${result.kind} file.`,
-      { nextSteps: ['Update the OrcaVIP app, which opens every file type the File Explorer does.'] }
+      `Did not open ${target}: the Orca app declined this ${result.kind} file.`,
+      { nextSteps: ['Update the Orca app, which opens every file type the File Explorer does.'] }
     )
   }
 }
@@ -175,7 +175,8 @@ export const FILE_HANDLERS: Record<string, CommandHandler> = {
       relativePath,
       staged,
       navigation: getFileOpenNavigation(ctx.flags),
-      oldPath
+      oldPath,
+      matchTrackedLetterCase: true
     })
     requireOpened(result.result, `diff for ${relativePath}`)
     printResult(result, ctx.json, formatFileDiff)

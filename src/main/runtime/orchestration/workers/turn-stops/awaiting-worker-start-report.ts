@@ -58,11 +58,11 @@ export async function reportBlockedWorkerStart(
   dispatchId: string,
   handle: string,
   reason: RuntimeTerminalWaitBlockedReason,
-  readyBy: number
+  readyBy: number | undefined
 ): Promise<void> {
   const screen = await readWorkerStartScreen(runtime, handle)
-  const dispatch = db.getDispatchContextById(dispatchId)
-  if (!dispatch || db.getWorkerDispatch(dispatchId)?.state !== 'starting') {
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
+  if (!dispatch || db.workerDispatches.getWorkerDispatch(dispatchId)?.state !== 'starting') {
     return
   }
   observeWorker(
@@ -94,7 +94,7 @@ export function reportNeverReadyWorkerStart(
   screen: string | undefined,
   notify: (handle: string, messageType: string) => void
 ): void {
-  const dispatch = db.getDispatchContextById(worker.dispatch_id)
+  const dispatch = db.dispatches.getDispatchContextById(worker.dispatch_id)
   if (!dispatch || worker.state !== 'failed') {
     return
   }
@@ -129,7 +129,7 @@ export function settleRestartCutStart(
   runtime: Pick<OrcaRuntimeService, 'getRuntimeId' | 'notifyMessageArrived'> &
     Partial<StructuredChatCloseRuntime>
 ): WorkerDispatchRow | undefined {
-  const worker = db.getWorkerDispatch(dispatchId)
+  const worker = db.workerDispatches.getWorkerDispatch(dispatchId)
   const runtimeId = runtime.getRuntimeId()
   const cut = worker?.state === 'starting' && worker.runtime_epoch !== runtimeId
   // Older writers could submit while still at authority_attached.
@@ -137,26 +137,26 @@ export function settleRestartCutStart(
   if (
     cut &&
     (!worker.agent_terminal_handle || chatBeforeBrief) &&
-    !db.getFederatedDispatch(dispatchId)
+    !db.federatedDispatches.getFederatedDispatch(dispatchId)
   ) {
     return reportFailedWorkerStart(
       db,
       worker,
       (handle, type) => runtime.notifyMessageArrived(handle, type),
       chatBeforeBrief
-        ? "OrcaVIP restarted after attaching the worker's chat and before sending this task's brief."
-        : 'OrcaVIP restarted before this worker had a terminal or chat, so its agent never started.'
+        ? "Orca restarted after attaching the worker's chat and before sending this task's brief."
+        : 'Orca restarted before this worker had a terminal or chat, so its agent never started.'
     )
   }
   if (!worker || !isWorkerAwaitingAgent(worker) || worker.runtime_epoch === runtimeId) {
     return settleRestartCutWorkerStart(db, dispatchId, runtimeId)
   }
-  const failed = db.failWorkerStart(
+  const failed = db.workerDispatches.failWorkerStart(
     dispatchId,
     'agent_readiness',
     worker.setup_state === 'running'
-      ? 'OrcaVIP restarted while its Setup was still running, so it never sent its brief.'
-      : 'OrcaVIP restarted while it waited for its agent, so it never typed its brief.'
+      ? 'Orca restarted while its Setup was still running, so it never sent its brief.'
+      : 'Orca restarted while it waited for its agent, so it never typed its brief.'
   )
   closeCutStructuredWorkerSession(worker, runtime)
   reportNeverReadyWorkerStart(db, failed, undefined, (handle, type) =>

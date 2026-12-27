@@ -30,6 +30,7 @@ export type PrepareEphemeralVmWorkspaceTargetArgs = {
   branch?: string
   ref?: string
   provisionId?: string
+  approvedRecipeHash?: string
   setupExistingFolder: (
     args: ProjectHostSetupExistingFolderArgs
   ) => Promise<ProjectHostSetupResult | null>
@@ -49,6 +50,7 @@ export type PrepareEphemeralVmWorkspaceTargetResult =
   | {
       ok: false
       error: string
+      errorCode?: string
       stderr: string
     }
 
@@ -62,10 +64,16 @@ export async function prepareEphemeralVmWorkspaceTarget(
     workspaceName: args.workspaceName,
     ...(args.branch ? { branch: args.branch } : {}),
     ...(args.ref ? { ref: args.ref } : {}),
-    ...(args.provisionId ? { provisionId: args.provisionId } : {})
+    ...(args.provisionId ? { provisionId: args.provisionId } : {}),
+    ...(args.approvedRecipeHash ? { approvedRecipeHash: args.approvedRecipeHash } : {})
   })
   if (!provisioned.ok) {
-    return { ok: false, error: ephemeralVmErrorText(provisioned), stderr: provisioned.stderr }
+    return {
+      ok: false,
+      error: ephemeralVmErrorText(provisioned),
+      ...(provisioned.errorCode ? { errorCode: provisioned.errorCode } : {}),
+      stderr: provisioned.stderr
+    }
   }
 
   const checkoutMode = getEphemeralVmRecipeResultCheckoutMode(provisioned.runtime.recipeResult)
@@ -88,7 +96,7 @@ export async function prepareEphemeralVmWorkspaceTarget(
       await assertRuntimeEnvironmentCapability(
         environmentId,
         PROJECT_HOST_SETUP_RUNTIME_CAPABILITY,
-        'The recipe-created OrcaVIP server does not support project setup.'
+        'The recipe-created Orca server does not support project setup.'
       )
       if (checkoutMode === 'provisioned-root') {
         await assertRuntimeEnvironmentCapability(
@@ -96,7 +104,7 @@ export async function prepareEphemeralVmWorkspaceTarget(
           WORKTREE_PROVISIONED_ROOT_RUNTIME_CAPABILITY,
           translate(
             'auto.lib.ephemeralVm.provisionedRootNeedsUpdate',
-            'The OrcaVIP server on this VM cannot adopt a provisioned root. Update OrcaVIP on the VM.'
+            'The Orca server on this VM cannot adopt a provisioned root. Update Orca on the VM.'
           )
         )
       }

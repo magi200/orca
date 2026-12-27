@@ -23,7 +23,7 @@ export async function assertDataAccountsSupported(ctx: HandlerContext): Promise<
   if (!status.result.capabilities?.includes(DATA_ACCOUNT_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'Update or restart this OrcaVIP host to manage OpenCode and Devin accounts.'
+      'Update or restart this Orca host to manage OpenCode and Devin accounts.'
     )
   }
 }
@@ -44,6 +44,10 @@ export async function addDataAccount(
       'invalid_argument',
       'Run this command inside the WSL host runtime; Windows-hosted WSL account import is not supported.'
     )
+  }
+  if (provider === 'devin' && process.platform === 'win32') {
+    // Windows Devin ignores XDG/APPDATA overrides, so a staged login would replace the System sign-in and capture nothing.
+    throw new RuntimeClientError('unsupported', 'Managed accounts are unavailable on this host.')
   }
   const label = ctx.flags.get('label') ?? provider
   if (typeof label !== 'string' || !label.trim() || label.trim().length > 120) {

@@ -1,3 +1,5 @@
+import { readCloneParentFolder } from './clone-parent-memory'
+
 export function getDefaultCloneParent(workspaceDir: string): string {
   if (!workspaceDir) {
     return ''
@@ -15,7 +17,7 @@ export function getDefaultCloneParent(workspaceDir: string): string {
     return workspaceDir
   }
 
-  // Place clones beside OrcaVIP’s default workspaces tree.
+  // Place clones beside Orca’s default workspaces tree.
   const parent = separatorIndex === -1 ? '' : trimmed.slice(0, separatorIndex)
   if (parent === '' && trimmed.startsWith('/')) {
     return '/'
@@ -42,8 +44,9 @@ export function getCloneDestinationAutoFill({
   if (step !== 'clone' || cloneStepAutoFilled || cloneDestination) {
     return null
   }
-  if (activeRuntimeEnvironmentId?.trim() || !workspaceDir) {
+  if (activeRuntimeEnvironmentId?.trim()) {
     return null
   }
-  return { destination: getDefaultCloneParent(workspaceDir) }
+  const destination = readCloneParentFolder() || getDefaultCloneParent(workspaceDir ?? '')
+  return destination ? { destination } : null
 }

@@ -5,7 +5,7 @@ import {
 } from '../../../runtime/terminal/output/terminal-model-query-authority'
 import { normalizeValidPaneKey } from '../../../pty/pane/key-state'
 import type { RuntimePtySpawnState } from './spawn-state'
-import { startupCwdFallbackOutcome } from '../host-env/spawn-startup-target'
+import { startupCwdFallbackOutcome } from '../../../pty/host-env/spawn-startup-target'
 import { commitPtySpawn } from '../spawn/spawn-commit-assembly'
 import type { PtySpawnPaneBinding } from '../spawn/spawn-commit-binding'
 import { spawnCommitBindingOrigin } from '../../../persistence/loading-store/terminal-bindings/pty-binding-span'
@@ -47,7 +47,7 @@ export async function commitRuntimePtySpawn(ctx: RuntimePtySpawnState) {
       },
       preAllocatedHandle: args.preAllocatedHandle,
       // Runtime spawns bypass renderer IPC; publish reverse pane lookup for hooks and cleanup.
-      paneKey: normalizeValidPaneKey(ctx.env?.ORCAVIP_PANE_KEY),
+      paneKey: normalizeValidPaneKey(ctx.env?.ORCA_PANE_KEY),
       resumeArgvDropped: ctx.codexResumeArgvDropped,
       codexLaunchEnv: ctx.env,
       initiallyHidden: args.initiallyHidden === true,

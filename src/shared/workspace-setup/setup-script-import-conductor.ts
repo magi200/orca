@@ -1,17 +1,17 @@
 import type { SetupScriptImportCandidate, SetupScriptImportFileRead } from './setup-script-imports'
 import { normalizeSetupScriptImportCommand } from './setup-script-import-command-limits'
 import {
-  asRecord,
   collectPresentFields,
   parseJsonObject,
   parseTomlObject
 } from './setup-script-import-parsers'
+import { asPlainRecord } from '../validation/plain-record'
 
 const CONDUCTOR_SETTINGS_PATH = '.conductor/settings.toml'
 const CONDUCTOR_LOCAL_SETTINGS_PATH = '.conductor/settings.local.toml'
 const CONDUCTOR_LEGACY_CONFIG_PATH = 'conductor.json'
 
-// Run actions and per-workspace env have no OrcaVIP setup-script equivalent; list them as skipped.
+// Run actions and per-workspace env have no Orca setup-script equivalent; list them as skipped.
 const SETTINGS_UNSUPPORTED_SCRIPT_FIELDS = ['run', 'run_mode', 'auto_run_after_setup'] as const
 const SETTINGS_UNSUPPORTED_ROOT_FIELDS = ['environment_variables', 'file_include_globs'] as const
 
@@ -34,8 +34,8 @@ function buildSettingsTomlCandidate(
   settings: Record<string, unknown> | null,
   localSettings: Record<string, unknown> | null
 ): SetupScriptImportCandidate | null {
-  const scripts = asRecord(settings?.scripts)
-  const localScripts = asRecord(localSettings?.scripts)
+  const scripts = asPlainRecord(settings?.scripts)
+  const localScripts = asPlainRecord(localSettings?.scripts)
   // The machine-local file overrides the shared one key by key.
   const pickScript = (key: 'setup' | 'archive'): { value: string; fromLocal: boolean } => {
     const localValue = localScripts?.[key]
@@ -93,7 +93,7 @@ async function inspectLegacyConductorJson(
   readFile: SetupScriptImportFileRead
 ): Promise<SetupScriptImportCandidate | null> {
   const config = parseJsonObject(await readFile(CONDUCTOR_LEGACY_CONFIG_PATH))
-  const scripts = asRecord(config?.scripts)
+  const scripts = asPlainRecord(config?.scripts)
   if (!config || !scripts) {
     return null
   }

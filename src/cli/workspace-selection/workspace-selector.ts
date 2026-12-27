@@ -82,7 +82,7 @@ export async function resolveCurrentWorktreeSelection(
   if (!selection) {
     throw new RuntimeClientError(
       'selector_not_found',
-      `No OrcaVIP workspace contains the current directory: ${resolvePath(cwd)}`
+      `No Orca workspace contains the current directory: ${resolvePath(cwd)}`
     )
   }
   return selection
@@ -134,8 +134,7 @@ export async function getRequiredWorktreeSelector(
 export async function getBrowserWorktreeSelector(
   flags: Map<string, string | boolean>,
   cwd: string,
-  client: RuntimeClient,
-  purpose: WorkspaceSelectionPurpose = 'worktree'
+  client: RuntimeClient
 ): Promise<string | undefined> {
   const value = getPresentStringFlag(flags, 'worktree')
   if (value === 'all') {
@@ -144,7 +143,7 @@ export async function getBrowserWorktreeSelector(
   if (value) {
     if (value === 'active' || value === 'current') {
       assertLocalCwdWorktreeSelector(value, client)
-      return await resolveCurrentWorktreeSelector(cwd, client, purpose)
+      return await resolveCurrentWorktreeSelector(cwd, client)
     }
     return await normalizeWorktreeSelectorForCaller(value, cwd, client)
   }
@@ -154,11 +153,11 @@ export async function getBrowserWorktreeSelector(
   // The folder reads fall back on their own; a worktree-list failure surfaces rather than retargeting.
   const catalog = await readEnclosingWorkspaceCatalog(client, cwd)
   const hostId = getCallerExecutionHostId()
-  const enclosing = await selectCallerEnclosingWorktree(catalog, cwd, hostId, client, purpose)
+  const enclosing = await selectCallerEnclosingWorktree(catalog, cwd, hostId, client, 'worktree')
   if (enclosing || isLaunchedByAnotherRuntime(process.env, client.userDataPath)) {
     return enclosing?.selector
   }
-  // An OrcaVIP terminal or chat knows its workspace; without this an unmanaged cwd lands in the focused one.
+  // An Orca terminal or chat knows its workspace; without this an unmanaged cwd lands in the focused one.
   return getCallerWorkspaceIds().length > 0
     ? selectCallerTerminalWorkspace(catalog, hostId)
     : await selectCallerChatWorkspace(catalog, hostId, client)

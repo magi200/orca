@@ -21,8 +21,6 @@ import {
   type PluginPanelActDeps
 } from './plugin-view-data-acts'
 
-export type { PluginPanelActDeps } from './plugin-view-data-acts'
-
 const NOT_RUN = 'not run: an earlier action failed'
 
 const TAKES = {
@@ -148,7 +146,7 @@ async function runFormAct(act: PluginShotAct, context: PluginPanelActContext): P
   return false
 }
 
-/** Runs each act on what OrcaVIP draws, as the test kit's verbs do; stops at the first failure. */
+/** Runs each act on what Orca draws, as the test kit's verbs do; stops at the first failure. */
 export async function runPluginPanelActs(
   acts: readonly PluginShotAct[],
   deps: PluginPanelActDeps

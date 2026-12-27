@@ -1,9 +1,11 @@
+import { useMemo } from 'react'
+import { structuredAgentSessionComposerSnapshot } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import type { NativeChatMcpTrayState } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
 import type { CaptureStructuredAgentSessionPresentation } from '../../session/structured/writes/use-structured-agent-session-mutate'
 import type { AgentSessionThreadGoalOutcome } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
 import type { AgentSessionConversationCommand } from '../../../../../../shared/agent-session/conversation-context/agent-session-conversation-command'
-import type { NativeChatComposerImageAttachment } from '../../attachments/chips/native-chat-image-attachment'
-import type { StructuredAgentSessionSendRequest } from '../../session/structured/delivery/structured-agent-session-send-slot'
+import type { NativeChatComposerImageAttachment } from '@/store/native-chat/attachments/native-chat-image-attachment'
+import type { StructuredAgentSessionSendRequest } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-send-slot'
 import type { NativeChatSendFollowUp } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type { StructuredAgentSessionCommandOutcome } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
 import type {
@@ -61,6 +63,8 @@ export type NativeChatStructuredComposerTransport = {
   commandsChecking?: boolean
   /** False when the agent takes no image input, as its host registered it. */
   acceptsImages?: boolean
+  /** Text-only launches resolve chip IDs to host paths after upload. */
+  preserveImageReferences?: boolean
   /** The session's context usage; null until the journal can state it. */
   contextUsage?: StructuredAgentContextUsage | null
   /** The agent's guess at the next prompt, absent while a queued message will be sent next. */
@@ -72,11 +76,11 @@ export type NativeChatStructuredComposerTransport = {
   threadGoal?: {
     setObjective: (objective: string) => Promise<AgentSessionThreadGoalOutcome>
   }
-  /** `/btw`; absent where OrcaVIP can't fork this chat, so the command stays the agent's. */
+  /** `/btw`; absent where Orca can't fork this chat, so the command stays the agent's. */
   sideChat?: NativeChatSideChat
   /** Present only where the host can read this chat's Codex account usage. */
   accountUsage?: { open: () => void }
-  /** Present only where the host manages this agent's MCP servers; `/mcp` opens OrcaVIP's MCP tray. */
+  /** Present only where the host manages this agent's MCP servers; `/mcp` opens Orca's MCP tray. */
   mcpPanel?: NativeChatMcpTrayState & { agent: string; agentLabel: string }
   /** Present only where this chat can fork; `run` answers with a notice when it didn't fork. */
   fork?: { run: () => string | null }
@@ -89,9 +93,29 @@ export type NativeChatStructuredComposerTransport = {
   /** The session behind this composer; a real user send relinquishes orchestration ownership. */
   sessionId: string
   attachmentStagingScope?: string
+  keepDraftUntilAccepted?: boolean
   /** Owning runtime for that report; null is the local runtime. */
   runtimeEnvironmentId: string | null
   /** The host has not confirmed this chat: session uploads wait for publication. */
   sessionPending?: boolean
   sessionPendingNotice?: string
+}
+
+/** A live composer's transport, without the running session's interaction mode while a switch to another agent is staged. */
+export function useNativeChatComposerStructuredTransport(
+  transport: NativeChatStructuredComposerTransport | undefined,
+  live: boolean
+): NativeChatStructuredComposerTransport | undefined {
+  return useMemo(() => {
+    if (!transport) {
+      return undefined
+    }
+    const optionSnapshot = structuredAgentSessionComposerSnapshot(
+      transport.optionSnapshot,
+      live && transport.harnessSwitch?.pickedTargetSelection !== undefined
+    )
+    return optionSnapshot === transport.optionSnapshot
+      ? transport
+      : { ...transport, optionSnapshot }
+  }, [live, transport])
 }

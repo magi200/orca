@@ -29,7 +29,7 @@ import { withClaudeArtifactChoice } from './claude-artifact-env'
 import { CLAUDE_DEFAULT_SETTING_SOURCES, claudeDiscoveryOptions } from './claude-discovery-options'
 import { claudeInChromeDefaultArgs } from '../../configuration/claude-in-chrome-default'
 import { claudeConfigDirEnvPatch } from './claude-config-dir-pin'
-import { claudeOwnServerNames } from '../../../bots/bot-tools-claude'
+import { claudeOwnServerNames } from '../../../bots/tools/bot-tools-claude'
 import { forgetClaudeNeedsAuth } from '../../configuration/claude-needs-auth-cache'
 import {
   deliverHostMcpServers,
@@ -70,7 +70,7 @@ export const CLAUDE_STRUCTURED_BASE_OPTIONS: ClaudeStructuredSdkOptions = {
   systemPrompt: { type: 'preset', preset: 'claude_code' },
   settingSources: [...CLAUDE_DEFAULT_SETTING_SOURCES],
   supportedDialogKinds: [],
-  // OrcaVIP stops background tasks one by one, so Claude's turn interrupt spares them.
+  // Orca stops background tasks one by one, so Claude's turn interrupt spares them.
   perTaskStopAffordance: true,
   extraArgs: { 'replay-user-messages': null }
 }
@@ -82,8 +82,6 @@ export type ClaudeStructuredLaunchPartDeps = {
   resolveAuthPolicy: () => Promise<ClaudeStructuredAuthPolicy> | ClaudeStructuredAuthPolicy
   /** This host's setting for Claude's Artifact tool, read at each spawn; absent means off. */
   artifactTool?: () => boolean
-  /** Host attachment store outside the workspace, granted to the agent at launch. */
-  attachmentDirectory?: string
   /** Omit version-gated flags when support cannot be checked. */
   cliFlags?: Pick<ClaudeCliFlagSupport, 'check'>
   /** This host's setting for suggested next prompts, read at each spawn; absent means off. */
@@ -178,12 +176,11 @@ export function claudeStructuredLaunchPart(
     const flags = await launchFlags
     const { thinkingDisplayArgs, visuals, promptSuggestions, refused } = flags
     noteClaudeMcpConfigRefused(refused.mcpConfig)
-    // Refused, OrcaVIP's servers go nowhere this launch, so no list edit is this chat's.
+    // Refused, Orca's servers go nowhere this launch, so no list edit is this chat's.
     noteSessionIgnoresHostMcp(basis.record.sessionId, refused.mcpConfig)
     const linked = await basis.linkedSkills()
     const discovery = claudeDiscoveryOptions({
       configuredArgs: launchArgs,
-      ...(deps.attachmentDirectory ? { attachmentDirectory: deps.attachmentDirectory } : {}),
       visuals: visuals && {
         pluginDir: visuals.pluginDir,
         scratchDirectory: visuals.visuals.folder
@@ -259,7 +256,7 @@ export function claudeStructuredLaunchPart(
         claudeConfigDir: launchHome
       })
     }
-    // Refused, no host server reaches Claude, so none is recorded as OrcaVIP's or leaks its token.
+    // Refused, no host server reaches Claude, so none is recorded as Orca's or leaks its token.
     const offered = refused.mcpConfig ? tools.beside(tools.hostNames).tools : tools
     // The host list's servers the launch account's own Claude config doesn't already name.
     const delivered = await deliverHostMcpServers(record.sessionId, 'Claude Code', offered, () =>
@@ -281,7 +278,7 @@ export function claudeStructuredLaunchPart(
           ...CLAUDE_STRUCTURED_BASE_OPTIONS,
           ...permission,
           ...discovery,
-          ...(await claudeBotSessionOptions(basis, linked.projects, delivered, flags)),
+          ...(await claudeBotSessionOptions(basis, linked, delivered, flags)),
           ...(promptSuggestions ? { promptSuggestions } : {}),
           extraArgs: {
             ...discovery.extraArgs,
@@ -290,7 +287,7 @@ export function claudeStructuredLaunchPart(
             ...thinkingDisplayArgs,
             ...chromeArgs
           },
-          // Claude owns where a resumed conversation continues; the stored leaf is OrcaVIP's bookkeeping.
+          // Claude owns where a resumed conversation continues; the stored leaf is Orca's bookkeeping.
           ...(resumesTranscript
             ? { resume: providerSessionId }
             : { sessionId: providerSessionId, ...(fork ? claudeRewindForkOptions(fork) : {}) })
@@ -316,7 +313,7 @@ export function claudeStructuredLaunchPart(
       env: withSessionMcpToolsEnv(baseEnv, delivered),
       configDir: launchHome,
       inheritedEnvToDelete: refused.envToDelete,
-      // The agent runtime follows OrcaVIP's CLI directory on PATH so another orca cannot shadow it.
+      // The agent runtime follows Orca's CLI directory on PATH so another orca cannot shadow it.
       cliRuntimeCommand: command
     }
   }

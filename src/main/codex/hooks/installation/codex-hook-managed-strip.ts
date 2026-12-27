@@ -14,7 +14,7 @@ import { getCodexManagedScriptFileName } from '../definitions/codex-hook-identit
 import type { CodexHookPassEffects } from './codex-hook-install-effects'
 
 /**
- * Removes OrcaVIP's managed hooks and their trust from one home and keeps the user's own hooks.
+ * Removes Orca's managed hooks and their trust from one home and keeps the user's own hooks.
  * Needs no system source, so it still works when ~/.codex/hooks.json is unreadable.
  */
 export function stripCodexManagedHookEffects(
@@ -53,7 +53,7 @@ export function stripCodexManagedHookEffects(
   }
   if (configExists) {
     // Strip top-level plugin metadata that makes Codex reject hooks.json.
-    writeCodexHooksJson(configPath, nextHooks)
+    writeCodexHooksJson(configPath, nextHooks, { managedHome: true })
   }
   removeRuntimeManagedHookTrustEntries(configPath, codexHashes, runtimeHomePath)
   return { kind: 'written', complete: true }

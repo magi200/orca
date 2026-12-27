@@ -1,5 +1,5 @@
 import { agentSessionForkSourceFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-fork-source-failure-words'
-import { sayAgentSessionFailureTranslated } from '../notices/agent-session-failure-words-text'
+import { sayAgentSessionFailureTranslated } from '@/lib/agent-session/failure-text/agent-session-failure-words-text'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
@@ -204,7 +204,7 @@ function forkFailureDetail(agentLabel: string, error: unknown): string {
   if (code === STRUCTURED_LAUNCH_FORK_UNSUPPORTED_REFUSAL) {
     return translate(
       'components.native-chat.fork.hostUnsupported',
-      'This host runs an older OrcaVIP. Update OrcaVIP on the host, then try again.'
+      'This host runs an older Orca. Update Orca on the host, then try again.'
     )
   }
   if (code === 'structured_agent_session_host_permission') {

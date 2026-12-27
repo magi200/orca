@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { toast } from 'sonner'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { translate } from '@/i18n/i18n'
 import { botToolErrorMessage } from '../tools/bot-tools-client'
 import { removeComposioKey } from './composio-client'
@@ -19,7 +19,7 @@ export function useRemoveComposioKey(hostId: ExecutionHostId): () => Promise<voi
       ),
       confirmLabel: translate('bots.composio.remove', 'Remove'),
       confirmVariant: 'destructive',
-      // Without the key, OrcaVIP can't turn them off later; events would start bots with no apps.
+      // Without the key, Orca can't turn them off later; events would start bots with no apps.
       dontAskAgain: {
         label: translate(
           'bots.composio.removeKey.alsoEvents',

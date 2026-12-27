@@ -6,7 +6,7 @@ import {
   type WebLoginSettingsResult,
   type WebLoginSettingsUpdate,
   type WebLoginSettingsView
-} from '../../shared/web-login/web-login-contract'
+} from '#shared/web-login/web-login-contract'
 import type { WebLoginComputers } from './web-login-computers'
 import { hashPassword } from './web-login-password'
 import {
@@ -18,7 +18,7 @@ import {
 } from './web-login-store'
 import { createTotpSecret, matchTotpStep, totpUri } from './web-login-totp'
 
-const APP_NAME = 'OrcaVIP'
+const APP_NAME = 'My Orca'
 const LISTENER_FIELDS = ['enabled', 'port', 'publicUrl', 'front', 'offeredComputers'] as const
 
 type WebLoginComputerRow = Awaited<ReturnType<WebLoginComputers['list']>>[number]

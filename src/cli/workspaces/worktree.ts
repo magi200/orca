@@ -147,7 +147,7 @@ export const WORKTREE_HANDLERS: Record<string, CommandHandler> = {
         if (
           needsCwdRepoInference &&
           error instanceof RuntimeClientError &&
-          error.code === 'selector_ambiguous'
+          /^(selector_ambiguous|runtime_(unavailable|timeout|access_denied))$/.test(error.code)
         ) {
           throw error
         }
@@ -277,7 +277,7 @@ export const WORKTREE_HANDLERS: Record<string, CommandHandler> = {
     if (!hostId) {
       throw new RuntimeClientError(
         'worktree_host_unresolved',
-        'OrcaVIP cannot tell which host owns this workspace. Refresh projects and try again.'
+        'Orca cannot tell which host owns this workspace. Refresh projects and try again.'
       )
     }
     if (flags.get('allow-failed-archive-hook') === true && flags.get('run-hooks') !== true) {

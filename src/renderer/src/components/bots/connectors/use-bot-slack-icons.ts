@@ -23,9 +23,12 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import { BOTS_SLACK_ICON_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
-import { wornBotOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
-import { botSlackIconLegacyLook, botSlackIconLook } from '../../../../../shared/bots/bot-slack-icon'
-import { botHasSyncedConnector } from '../../../../../shared/bots/bot-synced-connector'
+import { wornBotOutfit } from '../../../../../shared/bots/avatars/bot-avatar-outfit'
+import {
+  botSlackIconLegacyLook,
+  botSlackIconLook
+} from '../../../../../shared/bots/connectors/bot-slack-icon'
+import { botHasSyncedConnector } from '../../../../../shared/bots/connectors/bot-synced-connector'
 import { allowOutfitReadsAgain } from '../avatars/bot-outfit-art'
 import { drawBotSlackIcon } from './bot-slack-icon-raster'
 import { botSlackIconWanted, uploadBotSlackIcon } from './bot-slack-icon-rpc'
@@ -173,7 +176,7 @@ async function publish(bot: Bot, look: string, attempt: number): Promise<void> {
 /** Asks the bot's host for its Slack icon if this look is new here; a no-op for any other bot. */
 export function publishBotSlackIcon(bot: Bot): void {
   const look = botSlackIconLook(bot)
-  // An outfit from a newer OrcaVIP is left to a window that can draw it.
+  // An outfit from a newer Orca is left to a window that can draw it.
   const drawable = !bot.avatarOutfit || wornBotOutfit(bot.avatarOutfit) !== null
   // A shared agent's icon is its owner's window's to draw.
   if (!look || !drawable || !botHasSyncedConnector(bot) || bot.shareViewer) {

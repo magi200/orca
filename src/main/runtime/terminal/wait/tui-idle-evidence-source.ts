@@ -13,7 +13,7 @@ import {
   isQuietReadyScreenBody
 } from './terminal-wait-detection'
 import { readScreenInputVeto, type RuledScreen } from './screen-input-veto'
-import { screenClearsBlockedTail } from './blocked-tail-screen-clear'
+import { liveTextClearingBlockedTail } from './blocked-tail-screen-clear'
 import {
   detectPaneAntigravityAnnouncement,
   isAntigravityProgramSigningIn
@@ -161,7 +161,7 @@ function lazyWaitText(readWaitText: () => string): () => string {
 
 /** The agent whose paint corroborates a name-only idle: launch authority first, else the title's
  *  agent, the same fallback `nameOnlyIdleNeedsCorroboration` uses. Why: an adopted pane, or a Claude
- *  run through a command OrcaVIP does not recognize, is identified by its title alone; without this the
+ *  run through a command Orca does not recognize, is identified by its title alone; without this the
  *  title required corroboration while the paint check fell back to any visible byte, so a printing
  *  preexec hook could still settle it before the composer existed (STA-14925).
  *
@@ -263,9 +263,7 @@ export function ptyTuiIdleEvidence(
         clearingScreenText = source.readScreenClearingBlockedTail?.(pty.ptyId, tail) ?? null
         if (clearingScreenText === null && !source.readScreenClearingBlockedTail) {
           const caughtUp = readCaughtUp()
-          if (caughtUp && screenClearsBlockedTail(agent, caughtUp, tail)) {
-            clearingScreenText = caughtUp.lines.join('\n')
-          }
+          clearingScreenText = caughtUp && liveTextClearingBlockedTail(agent, caughtUp, tail)
         }
         if (clearingScreenText === null) {
           return reason

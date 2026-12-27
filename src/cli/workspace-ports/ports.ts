@@ -1,17 +1,17 @@
-import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
-import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-workspace-types'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
-import { WORKSPACE_SELECTOR_FOLDER_MATCH_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
-import type { WorkspacePortHostScanResult } from '../../shared/workspace/ports/workspace-ports'
-import { parseWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { RuntimeWorktreeRecord } from '#shared/worktree/catalog/runtime-worktree-contracts'
+import { WORKSPACE_SELECTOR_FOLDER_MATCH_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
+import type { WorkspacePortHostScanResult } from '#shared/workspace/ports/workspace-ports'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getOptionalStringFlag } from '../arguments/flags'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { printResult } from '../output/command-result-output'
 import { formatPortsScan } from './ports-format'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   normalizeWorktreeSelectorForCaller,
   resolveCurrentWorktreeSelector
@@ -116,13 +116,13 @@ async function resolvePortsTarget(
   if (!options.needsWorktreePath) {
     return { selector, worktreePath: null }
   }
-  // Why refuse: OrcaVIP ties listeners only to repo-backed workspaces, and host-wide rows would hand
+  // Why refuse: Orca ties listeners only to repo-backed workspaces, and host-wide rows would hand
   // scripts another workspace's dev server.
   if (isNativeFolderSelector(selector)) {
     const serverFlag = followUpServerFlag(flags)
     throw new RuntimeClientError(
       'invalid_argument',
-      `OrcaVIP does not tie ports to native folder workspaces yet. Run \`orca ports --all --worktree ${quoteCliCommandArgument(selector)}${serverFlag ? ` ${serverFlag}` : ''}\` to list every listener on the host.`
+      `Orca does not tie ports to native folder workspaces yet. Run \`orca ports --all --worktree ${quoteCliCommandArgument(selector)}${serverFlag ? ` ${serverFlag}` : ''}\` to list every listener on the host.`
     )
   }
   const shown = await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', {
@@ -144,7 +144,7 @@ async function scanPortsOnWorkspaceHost(
     if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP runtime cannot list workspace ports yet. Update OrcaVIP and try again.'
+        'This Orca runtime cannot list workspace ports yet. Update Orca and try again.'
       )
     }
     throw error

@@ -4,6 +4,11 @@ import {
   type AgentSessionFailureCopyValues
 } from '../../../../../src/shared/agent-session/failures/agent-session-failure-copy'
 import type { Translate } from '../../../i18n/mobile-i18n'
+import {
+  offlineWslDriveProjectText,
+  offlineWslDriveWorkspaceText,
+  offlineWslProjectText
+} from '../../../automations/automation-offline-wsl-project-text'
 
 export function startFailureCopy(t: Translate) {
   return {
@@ -214,7 +219,7 @@ export function startFailureCopy(t: Translate) {
     agentCommandNotRunnable: (values) =>
       t(
         'session.failure.agentCommandNotRunnable',
-        "{{agent}}'s Command in Settings → Agents must be a program path or name OrcaVIP can find, with no arguments or variables. Change it or reset it.",
+        "{{agent}}'s Command in Settings → Agents must be a program path or name Orca can find, with no arguments or variables. Change it or reset it.",
         values
       ),
     agentCommandFailed: (values) =>
@@ -226,7 +231,7 @@ export function startFailureCopy(t: Translate) {
     runtimeNotInstalled: (values) =>
       t(
         'session.failure.runtimeNotInstalled',
-        "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of OrcaVIP.",
+        "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
         values
       ),
     autoPermissionUnavailable: (values) =>
@@ -244,9 +249,12 @@ export function startFailureCopy(t: Translate) {
     launchPreparationFailed: (values) =>
       t(
         'session.failure.launchPreparationFailed',
-        "OrcaVIP couldn't prepare {{agent}} to start on the computer running this chat.",
+        "Orca couldn't prepare {{agent}} to start on the computer running this chat.",
         values
       ),
+    wslOffline: ({ distro = '' }) => offlineWslProjectText(distro, t),
+    wslDriveOffline: ({ distro = '' }) => offlineWslDriveProjectText(distro, t),
+    wslDriveWorkspaceOffline: ({ distro = '' }) => offlineWslDriveWorkspaceText(distro, t),
     conversationOpenElsewhere: (values) =>
       t(
         'session.failure.conversationOpenElsewhere',

@@ -3,9 +3,13 @@ import { useTranslate } from '@/i18n/use-translate'
 import { formatToolDuration } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
 import { IpynbCellOutputs } from './IpynbCellOutputs'
 import { IpynbRunPrompt } from '../cells/IpynbCellToolbar'
-import { withPendingDisplays } from '../kernel/ipynb-display-updates'
-import { useCellRun } from '../kernel/ipynb-kernel-store'
-import { parseIpynbOutput, type IpynbCell, type IpynbOutput } from '../document/ipynb-parse'
+import { withPendingDisplays } from '@/lib/editor/notebook/ipynb-display-updates'
+import { useCellRun } from '@/lib/editor/notebook/ipynb-kernel-store'
+import {
+  parseIpynbOutput,
+  type IpynbCell,
+  type IpynbOutput
+} from '@/lib/editor/notebook/ipynb-parse'
 
 type CellRunProps = { filePath: string; cellKey: string }
 
@@ -21,7 +25,7 @@ export function IpynbCellRunPrompt({
     <IpynbRunPrompt
       executionCount={run && !run.committed && !run.displays ? run.executionCount : executionCount}
       state={run?.finishedAt === null ? 'running' : queued ? 'queued' : 'idle'}
-      // Only a kernel execution has a duration worth showing, not an OrcaVIP notice.
+      // Only a kernel execution has a duration worth showing, not an Orca notice.
       duration={
         run?.finishedAt && run.executionCount !== null
           ? formatToolDuration(run.finishedAt - run.startedAt, t)

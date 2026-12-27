@@ -90,7 +90,7 @@ function isCodexStuckWriterError(
   )
 }
 
-/** Set keys merge after Codex's inheritance filter, preserving OrcaVIP identity under inherit = core. */
+/** Set keys merge after Codex's inheritance filter, preserving Orca identity under inherit = core. */
 function shellEnvironmentSetConfig(
   env: Record<string, string> | undefined
 ): Record<string, string> {
@@ -126,7 +126,9 @@ export async function openCodexThread(
   const threadSettings = {
     cwd: launch.cwd,
     ...launch.permissionPolicy,
-    ...(Object.keys(config).length > 0 ? { config } : {})
+    ...(Object.keys(config).length > 0 ? { config } : {}),
+    // On resume too: Codex doesn't save these, and a compaction rebuilds the context without them.
+    ...(launch.developerInstructions ? { developerInstructions: launch.developerInstructions } : {})
   }
   const startThread = (): Promise<unknown> => {
     throwIfSignalAborted(signal)
@@ -137,11 +139,7 @@ export async function openCodexThread(
         // Codex shows a server's form in Full Access only on a user thread.
         threadSource: 'user',
         ...(launch.ephemeral ? { ephemeral: true } : {}),
-        ...(launch.model ? { model: launch.model } : {}),
-        // A resumed thread keeps the instructions it started with; Codex ignores new ones.
-        ...(launch.developerInstructions
-          ? { developerInstructions: launch.developerInstructions }
-          : {})
+        ...(launch.model ? { model: launch.model } : {})
       },
       { timeoutMs }
     )
@@ -280,7 +278,7 @@ export async function openCodexThread(
   }
 }
 
-/** Unrecognized policies remain the agent's settings rather than a guessed OrcaVIP mode. */
+/** Unrecognized policies remain the agent's settings rather than a guessed Orca mode. */
 export function reportedCodexPermissionMode(reply: Record<string, unknown>): string | null {
   const approval = reply.approvalPolicy ?? reply.approval_policy
   const reviewer = reply.approvalsReviewer ?? reply.approvals_reviewer
@@ -302,6 +300,6 @@ export function reportedCodexPermissionMode(reply: Record<string, unknown>): str
   if (full && approval === 'never') {
     return 'full-access'
   }
-  // OrcaVIP's Ask is read-only, so a writable workspace is never named Ask: it edits without asking.
+  // Orca's Ask is read-only, so a writable workspace is never named Ask: it edits without asking.
   return null
 }

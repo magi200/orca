@@ -120,7 +120,7 @@ export function antigravityTakesSystemPrompt(initialized: InitializeResponse): b
 export const deliverAntigravityInstructions: AcpInstructionsDelivery = {
   ...keptWithSession(async ({ text, cwd }) => {
     // agy also reads the folder's GEMINI.md, where a bot that ran on Gemini CLI before moving to
-    // Antigravity left OrcaVIP's copy of these instructions.
+    // Antigravity left Orca's copy of these instructions.
     await removeFolderContextFile(cwd, 'GEMINI.md', 'Gemini').catch(() => undefined)
     return {
       sessionMeta: { antigravity: { systemPrompt: { append: text } } },
@@ -169,7 +169,15 @@ export const deliverOpenCodeInstructions = givenEachStart(
         await release()
         throw error
       })
-      return { env: { OPENCODE_CONFIG_DIR: configDir }, release }
+      const sourceConfigDir = readEnvironmentVariable(env, 'OPENCODE_CONFIG_DIR')
+      return {
+        env: {
+          OPENCODE_CONFIG_DIR: configDir,
+          ORCA_OPENCODE_CONFIG_DIR: configDir,
+          ...(sourceConfigDir?.trim() ? { ORCA_OPENCODE_SOURCE_CONFIG_DIR: sourceConfigDir } : {})
+        },
+        release
+      }
     }
     return deliverOpenCode1Instructions(input)
   }

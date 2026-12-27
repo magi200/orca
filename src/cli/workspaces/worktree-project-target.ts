@@ -1,8 +1,8 @@
 import {
   normalizeExecutionHostId,
   type ParsedExecutionHost
-} from '../../shared/execution-host/execution-host'
-import type { ProjectHostSetup } from '../../shared/project/project-types'
+} from '#shared/execution-host/execution-host'
+import type { ProjectHostSetup } from '#shared/project/project-types'
 import { hostFilterMatchesHostId, resolveHostFlagTarget } from '../hosts/execution-host-flag'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 import { findProjectSetups, setupHostId } from '../projects/project-selector'
@@ -105,23 +105,20 @@ export async function resolveProjectCreateTarget(
     if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP server does not support project host setup yet. Update OrcaVIP on the server and try again.'
+        'This Orca server does not support project host setup yet. Update Orca on the server and try again.'
       )
     }
     throw error
   }
-  const ready = result.result.setups.filter((candidate) => candidate.setupState === 'ready')
+  const { setups } = result.result
   // Match against every setup so an exact id with no ready setup never falls through to a name.
-  const candidates =
-    projectId === undefined || projectHostSetupId
-      ? []
-      : (await findProjectSetups(client, result.result.setups, projectId)).filter(
-          (candidate) => candidate.setupState === 'ready'
-        )
+  const candidates = (
+    projectId === undefined ? setups : await findProjectSetups(client, setups, projectId)
+  ).filter((candidate) => candidate.setupState === 'ready')
   // Setup ids are scoped to a host, so --host must disambiguate them too.
   const setup = projectHostSetupId
     ? selectSetupOnHost(
-        ready.filter((candidate) => candidate.id === projectHostSetupId),
+        candidates.filter((candidate) => candidate.id === projectHostSetupId),
         host,
         `--project-host-setup ${projectHostSetupId}`
       )
@@ -213,6 +210,6 @@ export async function getCreateRepoTarget(
   }
   throw new RuntimeClientError(
     'invalid_argument',
-    'Missing repo selector. Pass --repo or run from inside an OrcaVIP-managed worktree.'
+    'Missing repo selector. Pass --repo or run from inside an Orca-managed worktree.'
   )
 }

@@ -1,7 +1,7 @@
-// Who an OrcaVIP child is: its terminal, pane, chat session, launch, hook channel, bot, agent team, host
-// stamp and remote target. Each child gets these from the OrcaVIP that starts it. A host process (the
+// Who an Orca child is: its terminal, pane, chat session, launch, hook channel, bot, agent team, host
+// stamp and remote target. Each child gets these from the Orca that starts it. A host process (the
 // desktop app, Electron serve, orcad, the terminal daemon) is never such a child itself, so any copy it
-// inherited names a terminal or agent of whichever OrcaVIP launched it, and a child holding it could pass
+// inherited names a terminal or agent of whichever Orca launched it, and a child holding it could pass
 // as that owner terminal.
 import {
   BOT_TOOLS_TOKEN_ENV,
@@ -27,14 +27,6 @@ export const AGENT_TEAMS_TEAM_ID_ENV = 'ORCA_AGENT_TEAMS_TEAM_ID'
 
 export const INHERITED_ORCA_IDENTITY_ENV_KEYS: readonly string[] = [
   'ORCA_TERMINAL_HANDLE',
-  'ORCA_PANE_KEY',
-  'ORCA_AGENT_HOOK_PORT',
-  'ORCA_AGENT_HOOK_TOKEN',
-  'ORCA_AGENT_HOOK_ENDPOINT',
-  'ORCA_AGENT_HOOK_ENV',
-  'ORCA_AGENT_HOOK_VERSION',
-  'ORCA_AGENT_HOOK_ROOT',
-  'ORCA_USER_DATA_PATH',
   ...AGENT_PANE_HOOK_ENV_KEYS,
   ...ORCA_AGENT_SESSION_CALLER_ENV_KEYS,
   ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV,
@@ -44,7 +36,7 @@ export const INHERITED_ORCA_IDENTITY_ENV_KEYS: readonly string[] = [
   // Shared Antigravity server exports these to child shells; strip so nested providers cannot inherit them.
   'ANTIGRAVITY_CONVERSATION_ID',
   'ANTIGRAVITY_APP_DATA_DIR',
-  // A pane's workspace scope (terminal-workspace-scope.ts).
+  // A pane's workspace scope (terminal-spawn-inputs.ts).
   'ORCA_WORKSPACE_ID',
   'ORCA_PROJECT_GROUP_ID',
   'ORCA_WORKSPACE_ROOT',

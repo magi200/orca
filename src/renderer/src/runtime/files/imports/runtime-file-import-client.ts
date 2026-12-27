@@ -36,7 +36,7 @@ export async function importExternalPathsToRuntime(
     assertCurrent?: (provenRuntimeId?: string) => void
     /** Local imports only; remote destinations stay root-relative. */
     access?: LocalFileAccess
-    /** Remote `.orcavip/drops` uploads: name an extensionless image by its bytes. */
+    /** Remote `.orca/drops` uploads: name an extensionless image by its bytes. */
     nameExtensionlessImages?: boolean
     /** A person dropped these: the first call may wake a host stopped idle. A drop is no user
      *  activation in Chromium, so the recent-gesture default would read it as automatic. */
@@ -95,10 +95,13 @@ export async function importExternalPathsToRuntime(
   const results: ImportItemResult[] = []
   const reservedNames = new Set<string>()
 
-  await ensureRuntimeDirectory(context, destinationDir, importSession)
-  await ensureRuntimeDropStagingIgnored(context, destinationDir, importSession)
-  // The ignore step swallows a stale session; re-check before results that never reach the host.
-  importSession.assertCurrent()
+  // Nothing to upload: creating the destination would leave an empty folder on the host.
+  if (staged.sources.some((source) => source.status === 'staged')) {
+    await ensureRuntimeDirectory(context, destinationDir, importSession)
+    await ensureRuntimeDropStagingIgnored(context, destinationDir, importSession)
+    // The ignore step swallows a stale session; re-check before results that never reach the host.
+    importSession.assertCurrent()
+  }
 
   for (const source of staged.sources) {
     if (source.status !== 'staged') {
@@ -122,9 +125,17 @@ export async function importExternalPathsToRuntime(
         { isDirectory: source.kind === 'directory' }
       )
       const destPath = joinPath(destinationDir, finalName)
-      const destRelativePath = joinRuntimeRelativePath(destinationArgs.relativePath, finalName)
+      const destRelativePath = joinRuntimeRelativePath(
+        destinationArgs.relativePath,
+        finalName,
+        context.worktreePath
+      )
       for (const entry of source.entries) {
-        const entryRelativePath = joinRuntimeRelativePath(destRelativePath, entry.relativePath)
+        const entryRelativePath = joinRuntimeRelativePath(
+          destRelativePath,
+          entry.relativePath,
+          context.worktreePath
+        )
         if (entry.kind === 'directory') {
           await callRuntimeFileImportMutation(
             importSession,

@@ -12,6 +12,7 @@ import { useProjectAdmissionHosts } from '../../project-admission/use-project-ad
 import type { GitHubProjectRow } from '../mobile-tasks-view-state-types'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
+import { hostRepoId } from '../repositories/twin-repo-ids'
 
 const NO_SERVERS: ReadonlyMap<ExecutionHostId, RpcClient> = new Map()
 const NO_LABELS: ReadonlyMap<ExecutionHostId, string> = new Map()
@@ -25,7 +26,7 @@ type PendingCreate = AddFor & {
 }
 
 /**
- * "Not in OrcaVIP": clone the item's repository or pick the copy already on the computer, then run the
+ * "Not in Orca": clone the item's repository or pick the copy already on the computer, then run the
  * item's Create Workspace again. It goes on only if the added project is that repository; otherwise the
  * same sheet comes back, since a folder that isn't the repository can't take the item.
  */
@@ -60,7 +61,7 @@ export function useMobileTasksAddProject(model: ConnectionPresentationModel) {
     hosts,
     // `tag` is the item that started this add, even when a clone left running lands after another opens.
     onAdded: (repo, host, tag, current) => {
-      // Added: the Not in OrcaVIP drawer closes, and the item's create runs once the project lists.
+      // Added: the Not in Orca drawer closes, and the item's create runs once the project lists.
       // Only the prompt for the item that started this add closes; a later item's stays.
       if (current) {
         setProjectRepoNotInOrca((prompt) =>
@@ -78,11 +79,11 @@ export function useMobileTasksAddProject(model: ConnectionPresentationModel) {
       // keeps the create waiting for the next refresh.
       void repoListReload()
         .then((listed) =>
-          listed.some((entry) => entry.id === repo.id) ? undefined : repoListReload()
+          listed.some((entry) => hostRepoId(entry.id) === repo.id) ? undefined : repoListReload()
         )
         .catch(() => undefined)
     },
-    // Back from the first view shows the Not in OrcaVIP prompt again, in the same drawer.
+    // Back from the first view shows the Not in Orca prompt again, in the same drawer.
     onExit: () => undefined
   })
 
@@ -97,7 +98,7 @@ export function useMobileTasksAddProject(model: ConnectionPresentationModel) {
     const ready = pending.current.find((waiting) =>
       repos.some(
         (repo) =>
-          repo.id === waiting.repoId &&
+          hostRepoId(repo.id) === waiting.repoId &&
           getRepoExecutionHostId(repo) === (waiting.executionHost ?? LOCAL_EXECUTION_HOST_ID)
       )
     )

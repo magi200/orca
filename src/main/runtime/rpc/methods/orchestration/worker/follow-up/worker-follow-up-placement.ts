@@ -18,6 +18,7 @@ import type {
   RetainedWorkerTerminal
 } from '../../../../../orchestration/db/worker-terminal/worker-terminal-transfer'
 import type { RunningStructuredSession } from '../../../../../orchestration/addressing/session-lineage/structured-session-lineage'
+import type { MobileTerminals } from '../../../../../terminal/launch/mobile-terminals-contract'
 
 /** What a follow-up continues, and for a closed worker how it comes back once the follow-up holds its Dispatch. */
 export type WorkerFollowUp = {
@@ -41,11 +42,13 @@ export type WorkerFollowUp = {
   acceptedBy?: { callerFingerprint: string; requestId: string }
   /** The Dispatch whose unread mail this follow-up's Task tells it to check. */
   takesMailOf?: string
+  /** The Dispatch whose answered question starts this follow-up, checked again in the claim. */
+  answersDispatch?: string
   /** Appended to the Task when a reopen falls back to a fresh agent. */
   earlierWork?: string
 }
 
-/** `userOpened`: the user's own tab, which stays theirs and is never closed by OrcaVIP. */
+/** `userOpened`: the user's own tab, which stays theirs and is never closed by Orca. */
 export type ReopenedWorker = {
   handle: string
   chat: boolean
@@ -58,13 +61,13 @@ export type ReopenedWorker = {
 
 /** Resume a closed terminal worker's conversation in a new background tab; never a shell. Null: start a fresh agent. */
 export async function reopenWorkerTerminal(
-  runtime: Pick<OrcaRuntimeService, 'resumeAgentSessionInWorkspace'>,
+  mobileTerminals: Pick<MobileTerminals, 'resumeAgentSessionInWorkspace'>,
   worktreeId: string,
   session: WorkerResumeSession,
   dispatchId: string,
   launchPreferences?: AgentLaunchPreferences
 ): Promise<ReopenedWorker | null> {
-  const resumed = await runtime.resumeAgentSessionInWorkspace(worktreeId, {
+  const resumed = await mobileTerminals.resumeAgentSessionInWorkspace(worktreeId, {
     ...session,
     // Why null: without its own note the worker resumes unrecorded, never with another pane's.
     launchConfig: session.launchConfig ?? null,
@@ -86,7 +89,7 @@ export async function reopenWorkerTerminal(
     case 'held_elsewhere':
       throw new OrchestrationError(
         'worker_unreachable',
-        "The worker's conversation is open somewhere OrcaVIP cannot reach; nothing was sent."
+        "The worker's conversation is open somewhere Orca cannot reach; nothing was sent."
       )
     case 'no_resume_command':
       // Refused before anything spawned, so a fresh agent cannot duplicate it.
@@ -95,7 +98,7 @@ export async function reopenWorkerTerminal(
     case 'create_failed':
       throw new OrchestrationError(
         'worker_reopen_failed',
-        `OrcaVIP could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
+        `Orca could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
       )
   }
 }
@@ -142,16 +145,16 @@ export async function reopenWorkerChat(
   if (!identity || !host) {
     throw new OrchestrationError(
       'worker_not_restartable',
-      `Worker ${handle} has no chat OrcaVIP can reopen; start a new worker with worker-start.`
+      `Worker ${handle} has no chat Orca can reopen; start a new worker with worker-start.`
     )
   }
   // A `/clear` moved the conversation on; reopen the session that runs it now.
   const running = structuredWorkerSession(identity)
   const sessionId = running.kind === 'here' ? running.sessionId : identity.sessionId
-  // A chat OrcaVIP's release left asleep stays OrcaVIP's; an external chat or a tab the user brought back stays theirs.
+  // A chat Orca's release left asleep stays Orca's; an external chat or a tab the user brought back stays theirs.
   const userOpened =
     externalCustody ||
-    (host.isSessionTabVisible(sessionId) &&
+    (host.tabs.isSessionTabVisible(sessionId) &&
       host.deps.store.getRecord(sessionId)?.sleptAt === undefined)
   await publishChatTabInBackground(runtime, host, sessionId)
   return {
@@ -185,7 +188,7 @@ export function prepareRetainedWorkerChat(
   if (!host || !identity || !worktreeId) {
     throw new OrchestrationError(
       'worker_not_restartable',
-      `Worker ${selected.handle} has no chat OrcaVIP can reopen. No effects were applied.`,
+      `Worker ${selected.handle} has no chat Orca can reopen. No effects were applied.`,
       { effectsApplied: false }
     )
   }
@@ -218,10 +221,10 @@ export function prepareRetainedWorkerChat(
       }
     },
     assertStarting: (dispatchId) => {
-      const custody = db.getWorkerTerminalResourceByOwner(dispatchId)
+      const custody = db.workerTerminals.getWorkerTerminalResourceByOwner(dispatchId)
       if (
-        db.getWorkerDispatch(dispatchId)?.state !== 'starting' ||
-        db.getDispatchContextById(dispatchId)?.status !== 'pending' ||
+        db.workerDispatches.getWorkerDispatch(dispatchId)?.state !== 'starting' ||
+        db.dispatches.getDispatchContextById(dispatchId)?.status !== 'pending' ||
         custody?.id !== selected.resourceId ||
         custody.ownership_state !== 'owned'
       ) {
@@ -238,5 +241,5 @@ export function workerChatTabVisible(
   host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>,
   running: RunningStructuredSession
 ): boolean {
-  return running.lineage.some((sessionId) => host.isSessionTabVisible(sessionId))
+  return running.lineage.some((sessionId) => host.tabs.isSessionTabVisible(sessionId))
 }

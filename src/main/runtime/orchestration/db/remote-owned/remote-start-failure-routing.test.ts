@@ -42,12 +42,12 @@ const THREAD_TURN: DispatchCreator = {
 const ORCA_TURN: DispatchCreator = { kind: 'terminal', handle: COORDINATOR }
 const BOT_SESSION = '7d3c1e52-9a4b-4f0e-8c21-5b6a7f8e9d01'
 if (!isOrcaSessionId(BOT_SESSION)) {
-  throw new Error('fixture needs an OrcaVIP session id')
+  throw new Error('fixture needs an Orca session id')
 }
 
 /** A Run coordinated by `creator`'s terminal or, for a session creator, by that session. */
 function createRun(db: OrchestrationDb, creator?: DispatchCreator) {
-  return db.createRun({
+  return db.runs.createRun({
     objective: 'o',
     coordinatorHandle: creator?.kind === 'session' ? null : COORDINATOR,
     coordinatorPaneKey: null,
@@ -84,7 +84,7 @@ function answersThread(
   runId: string,
   pick: (message: MessageRow) => boolean = () => true
 ) {
-  const mail = db.getAllMessagesForHandle(`run:${runId}`).filter(pick)
+  const mail = db.inbox.getAllMessagesForHandle(`run:${runId}`).filter(pick)
   expect(mail).toHaveLength(1)
   const message = mail[0]!
   const from = structuredMailSource({
@@ -112,10 +112,10 @@ function openTerminal(db: OrchestrationDb, dispatchId: string, bound: boolean): 
   }
 }
 
-/** Where the worker's terminal runs, relative to the OrcaVIP that starts it. */
+/** Where the worker's terminal runs, relative to the Orca that starts it. */
 type Host = 'this-computer' | 'ssh'
 
-/** The real report each failure's edge sends, on whichever OrcaVIP runs the worker: a start that fails
+/** The real report each failure's edge sends, on whichever Orca runs the worker: a start that fails
  *  outright has no terminal; a never-ready one in a terminal binds it before reporting; a blocked one
  *  reports from its still-unbound terminal. */
 function fail(db: OrchestrationDb, dispatchId: string, failure: Failure, host: Host): void {
@@ -126,7 +126,11 @@ function fail(db: OrchestrationDb, dispatchId: string, failure: Failure, host: H
       .run(JSON.stringify({ kind: 'ssh', targetId: 'ssh-target' }), dispatchId)
   }
   if (failure === 'start-failed') {
-    const failed = db.failWorkerStart(dispatchId, 'worktree_create', 'worktree create timed out')
+    const failed = db.workerDispatches.failWorkerStart(
+      dispatchId,
+      'worktree_create',
+      'worktree create timed out'
+    )
     reportFailedWorkerStart(db, failed, () => {})
     return
   }
@@ -135,14 +139,18 @@ function fail(db: OrchestrationDb, dispatchId: string, failure: Failure, host: H
     if (failure !== 'never-ready') {
       openTerminal(db, dispatchId, failure === 'never-ready-in-terminal')
     }
-    const failed = db.failWorkerStart(dispatchId, 'agent_readiness', 'terminal never ready')
+    const failed = db.workerDispatches.failWorkerStart(
+      dispatchId,
+      'agent_readiness',
+      'terminal never ready'
+    )
     reportNeverReadyWorkerStart(db, failed, undefined, () => {})
     return
   }
   openTerminal(db, dispatchId, false)
   observeWorker(
     db,
-    { kind: 'local', dispatch: db.getDispatchContextById(dispatchId)! },
+    { kind: 'local', dispatch: db.dispatches.getDispatchContextById(dispatchId)! },
     {
       presence: 'at-rest',
       fence: START_BLOCKED_FENCE,
@@ -158,17 +166,17 @@ function fail(db: OrchestrationDb, dispatchId: string, failure: Failure, host: H
   )
 }
 
-/** This OrcaVIP's Run placed on a paired server, and that server, with the real start records and queue. */
+/** This Orca's Run placed on a paired server, and that server, with the real start records and queue. */
 function pairedRun(coordinator?: DispatchCreator) {
   const home = newDb()
   const server = newDb()
   const runId = createRun(home, coordinator).id
   const link = openRemoteRunLink(home, runId, SERVER)
-  const peerRunId = server.admitPeerRun({
+  const peerRunId = server.peerRuns.admitPeerRun({
     peerFingerprint: 'fp_home',
     peerRun: { runId, conversationId: link.conversation_id, label: 'home' }
   }).run_id
-  server.createTask({ id: TASK, spec: 'work', runId: peerRunId })
+  server.tasks.createTask({ id: TASK, spec: 'work', runId: peerRunId })
   return {
     /** worker-start --on as `creator` asks it; nothing reaches the server yet. */
     reserve(creator: DispatchCreator, requestKey = KEY, retryOf?: string) {
@@ -185,7 +193,7 @@ function pairedRun(coordinator?: DispatchCreator) {
     },
     /** The server starts an attempt; nothing comes home yet. */
     start(retryOf?: string) {
-      return server.createStartingWorkerDispatch({
+      return server.workerStarts.createStartingWorkerDispatch({
         creator: { kind: 'system' },
         maxDepth: Number.MAX_SAFE_INTEGER,
         taskId: TASK,
@@ -193,7 +201,7 @@ function pairedRun(coordinator?: DispatchCreator) {
         startOptions: {}
       }).dispatch.id
     },
-    /** The server's answer to this OrcaVIP's start under `requestKey` names the Dispatch it began. */
+    /** The server's answer to this Orca's start under `requestKey` names the Dispatch it began. */
     receive(dispatchId: string, requestKey = KEY) {
       recordRemoteStart(home, {
         conversationId: link.conversation_id,
@@ -206,9 +214,9 @@ function pairedRun(coordinator?: DispatchCreator) {
     fail(dispatchId: string, failure: Failure, host: Host = 'this-computer') {
       fail(server, dispatchId, failure, host)
     },
-    /** OrcaVIP's never-ready report as a server without the start-outcome id writes it. */
+    /** Orca's never-ready report as a server without the start-outcome id writes it. */
     olderServerNeverReady(dispatchId: string) {
-      server.insertMessage({
+      server.messages.insertMessage({
         id: presenceReportId(dispatchId, 1),
         from: `dispatch:${dispatchId}`,
         to: `run:${peerRunId}`,
@@ -221,10 +229,10 @@ function pairedRun(coordinator?: DispatchCreator) {
         senderDispatchId: dispatchId
       })
     },
-    /** A running worker's own mail there, dressed as OrcaVIP's never-ready report. */
+    /** A running worker's own mail there, dressed as Orca's never-ready report. */
     forgeNeverReady(dispatchId: string) {
       openTerminal(server, dispatchId, true)
-      server.insertMessage({
+      server.messages.insertMessage({
         from: WORKER_TERMINAL,
         to: `run:${peerRunId}`,
         subject: 'Worker never became ready',
@@ -257,7 +265,7 @@ function pairedRun(coordinator?: DispatchCreator) {
         })
       }
     },
-    /** Who this OrcaVIP's record of the attempt says started it. */
+    /** Who this Orca's record of the attempt says started it. */
     creatorOf(dispatchId: string) {
       const record = getRemoteDispatch(home, dispatchId)
       return [record?.creator_handle, record?.creator_turn_source]

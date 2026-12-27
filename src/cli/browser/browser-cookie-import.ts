@@ -1,15 +1,15 @@
 import {
   BROWSER_FAMILY_LABELS,
   resolveBrowserFamilyInput
-} from '../../shared/browser/browser-family-labels'
-import type { BrowserCookieRefreshSource } from '../../shared/browser/cookies/browser-cookie-refresh'
+} from '#shared/browser/browser-family-labels'
+import type { BrowserCookieRefreshSource } from '#shared/browser/cookies/browser-cookie-refresh'
 import type {
   BrowserDetectedInfo,
   BrowserDetectProfilesResult,
   BrowserProfileImportFromBrowserResult,
   BrowserTabCurrentResult,
   BrowserTabProfileShowResult
-} from '../../shared/browser/runtime/runtime-browser-contracts'
+} from '#shared/browser/runtime/runtime-browser-contracts'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getPresentNonBlankRepeatedStringFlag,
@@ -92,7 +92,7 @@ export function formatCookieRefreshOutput(
   }
   if (kept.length > 0) {
     lines.push(
-      `Kept ${kept.length} ${kept.length === 1 ? 'site' : 'sites'} that changed in OrcaVIP: ${kept.join(', ')}`
+      `Kept ${kept.length} ${kept.length === 1 ? 'site' : 'sites'} that changed in Orca: ${kept.join(', ')}`
     )
     lines.push('  (run with --include-changed to refresh them too)')
   }

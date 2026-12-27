@@ -1,5 +1,5 @@
-// Sweeps OrcaVIP-written per-chat session files inside agent homes (`<home>/orca-sessions/`),
-// driven by SHARED_TOOL_PROCESS_SESSION_FILES. Only files proven to be OrcaVIP's and whose token
+// Sweeps Orca-written per-chat session files inside agent homes (`<home>/orca-sessions/`),
+// driven by SHARED_TOOL_PROCESS_SESSION_FILES. Only files proven to be Orca's and whose token
 // is no longer live or kept are removed; everything else in the agent home is untouched.
 
 import type { Dirent } from 'node:fs'
@@ -15,7 +15,7 @@ import { ANTIGRAVITY_ACP_HOME } from '../../../shared/agent-session/lifecycle/pr
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { antigravityOrcaHomeFolder } from '../../antigravity/antigravity-agy-orca-home'
+import { antigravityOrcaHomeFolder } from '../../antigravity/orca-home/antigravity-agy-orca-home'
 import { inSessionFileTurn } from '../../hermes/hermes-session-file-queue'
 import { isRemovableOrcaSessionFile, normalizeHomePath } from './agent-home-session-file-ownership'
 import type {

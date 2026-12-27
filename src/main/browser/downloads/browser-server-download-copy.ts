@@ -16,10 +16,10 @@ import type { RemoteRuntimeTransportSubscription } from '../../../shared/remote-
 import {
   callRuntimeEnvironment,
   subscribeRuntimeEnvironment
-} from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
-import { runtimeEnvironmentRevisionFailure } from '../../ipc/runtime-environments/requests/runtime-environment-revision-guard'
-import { getRuntimeEnvironmentRegistryRoot } from '../../ipc/runtime-environments/catalog/runtime-environment-registry-root'
-import { onRuntimeEnvironmentTransportGenerationRetired } from '../../ipc/runtime-environments/connections/runtime-environment-transport-generation'
+} from '../../runtime/environments/requests/runtime-environment-transport-routing'
+import { runtimeEnvironmentRevisionFailure } from '../../runtime/environments/requests/runtime-environment-revision-guard'
+import { getRuntimeEnvironmentRegistryRoot } from '../../runtime/environments/catalog/runtime-environment-registry-root'
+import { onRuntimeEnvironmentTransportGenerationRetired } from '../../runtime/environments/connections/runtime-environment-transport-generation'
 import {
   cleanupLocalTransferPath,
   createSiblingTransferPath,
@@ -177,7 +177,7 @@ export async function copyBrowserServerDownloadHere(
         getRuntimeEnvironmentRegistryRoot(),
         machineId,
         'browser.downloadCopyStream',
-        // OrcaVIP's own window asked, not an agent: no browser-use interaction to record.
+        // Orca's own window asked, not an agent: no browser-use interaction to record.
         withBrowserPaneUiRuntimeRpcSource({ copyId }),
         COPY_START_TIMEOUT_MS,
         {

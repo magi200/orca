@@ -4,7 +4,7 @@ import { printResult } from '../output/command-result-output'
 import type { RuntimeClient } from '../runtime/client'
 import type { RuntimeCallOptions } from '../runtime/connection/types'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
-import { EMULATOR_SENSITIVE_TEXT_CAPABILITY } from '../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
+import { EMULATOR_SENSITIVE_TEXT_CAPABILITY } from '#shared/remote-runtime/protocol/emulator-runtime-capabilities'
 import { getEmulatorCommandTarget } from './emulator-command-target'
 
 export const typeEmulatorText: CommandHandler = async ({ flags, client, cwd, json }) => {
@@ -56,7 +56,7 @@ function sensitiveTextCallOptions(params: unknown, onDispatch: () => void): Runt
         if (!capabilities.includes(EMULATOR_SENSITIVE_TEXT_CAPABILITY)) {
           throw new RuntimeClientError(
             'incompatible_runtime',
-            'The OrcaVIP running these emulators is too old for `emulator type --text-stdin`. Nothing was sent; update OrcaVIP there and try again.'
+            'The Orca running these emulators is too old for `emulator type --text-stdin`. Nothing was sent; update Orca there and try again.'
           )
         }
         return params

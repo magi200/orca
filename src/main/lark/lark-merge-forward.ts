@@ -27,7 +27,7 @@ const LARK_FILE_NOT_IN_MSG_CODE = 234003
 const TRUNCATED_MARKER = '\n... [forwarded content truncated]'
 const UNREADABLE_USER_NOTE = "Couldn't read the forwarded messages."
 const UNREADABLE_AGENT_NOTE =
-  "This message is a merged-forwarded conversation, but OrcaVIP couldn't read the forwarded messages."
+  "This message is a merged-forwarded conversation, but Orca couldn't read the forwarded messages."
 
 const parseMs = (v?: string): number => {
   const ms = v ? Number(v) : Number.NaN
@@ -92,6 +92,8 @@ export function renderMergeForwardItems(
 
 const isMissingResourceError = (error: unknown): boolean =>
   error instanceof LarkApiError &&
+  // Any other kind is a refusal Lark gave a reason for, so the child id must not be tried.
+  mapLarkDownloadError(error).kind === 'failed' &&
   (error.httpStatus === 400 || error.httpStatus === 404 || error.code === LARK_FILE_NOT_IN_MSG_CODE)
 
 // Per Multica (context_media.go), Feishu addresses forwarded child resource keys via the outer

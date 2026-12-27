@@ -4,7 +4,7 @@ import { getLegacyOpenCodeTuiSource } from '../opencode/status-hooks/plugin-sour
 
 export function getOpenCode2ModuleSource(pluginID: string, expectedAgent: string): string[] {
   return [
-    `const ORCA_TUI_PLUGIN_ENTRY = new URL("./${openCodeTuiPluginDirName(`${pluginID}.js`)}/tui.js", import.meta.url);`,
+    `const ORCA_TUI_PLUGIN_ENTRY = new URL(new URL(import.meta.url).pathname.endsWith("/server.js") ? "./tui.js" : "./${openCodeTuiPluginDirName(`${pluginID}.js`)}/tui.js", import.meta.url);`,
     `const ORCA_STATUS_AGENT = "${expectedAgent}";`,
     ...getLegacyOpenCodeTuiSource(),
     ...getOpenCode2SetupSource()
@@ -19,7 +19,7 @@ export function getOpenCode2SetupSource(): string[] {
 // Non-session owners have no Idle ${EM_DASH} ignore known sentinels to avoid stranded blockers.
 const NON_SESSION_FORM_OWNERS = new Set(["global"]);
 
-// Normalize blockers once so server and TUI reports reach OrcaVIP in the same shape.
+// Normalize blockers once so server and TUI reports reach Orca in the same shape.
 function translateOpenCode2Event(inputType, data) {
   let type = inputType;
   let properties = data || {};
@@ -72,7 +72,7 @@ async function tuiReportsPaneLifecycle() {
 
 async function setupOpenCode2Status(ctx) {
   const noop = async () => {};
-  const hasPane = Boolean(process.env.ORCAVIP_PANE_KEY);
+  const hasPane = Boolean(process.env.ORCA_PANE_KEY);
   if (!hasPane && !hasManagedDataAccountXdg()) return noop;
   // Shell tools inherit managed-account XDG; restore host roots even when status reporting is skipped.
   const shellRegistration = await registerManagedDataAccountShellXdgHook(ctx?.shell);

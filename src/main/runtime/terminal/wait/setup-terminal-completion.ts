@@ -6,6 +6,8 @@ export type SetupTerminalCompletionHost = {
   /** The token each setup command prints when it ends; a completed wait consumes it. */
   readonly completionTokens: Pick<Map<string, string>, 'get' | 'delete'>
   readRecentOutput(ptyId: string): string | undefined
+  /** The code the host recorded, even when it cannot vouch for it. */
+  readRecordedExitCode(ptyId: string): number | null
   subscribeToTerminalData(ptyId: string, listener: (data: string) => void): () => void
   waitForTerminal(
     handle: string,
@@ -13,11 +15,11 @@ export type SetupTerminalCompletionHost = {
   ): Promise<RuntimeTerminalWait>
 }
 
-/** Whether the setup command OrcaVIP typed into a terminal is still running, and when it ends. */
+/** Whether the setup command Orca typed into a terminal is still running, and when it ends. */
 export class SetupTerminalCompletion {
   constructor(private readonly host: SetupTerminalCompletionHost) {}
 
-  /** Whether the setup OrcaVIP typed into this terminal is still running: its completion token is known
+  /** Whether the setup Orca typed into this terminal is still running: its completion token is known
    *  (none after a restart) and has not printed. Read-only, so a later completion wait still sees it. */
   isRunning(handle: string): boolean {
     const ptyId = this.host.getPtyIdForHandle(handle)
@@ -96,7 +98,8 @@ export class SetupTerminalCompletion {
           })
           .then((wait) => {
             if (wait.satisfied && wait.condition === 'exit' && wait.status === 'exited') {
-              finish(wait.exitCode)
+              // Why recorded: a wait hides an unproven code, and that alone must not fail Setup.
+              finish(this.host.readRecordedExitCode(ptyId))
             }
           })
           .catch(fail)

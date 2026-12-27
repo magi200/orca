@@ -9,7 +9,7 @@ import {
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { setSecretStore } from '../../../shared/secure-storage/secret-store'
-import { botToolsPath } from '../bot-tools-path'
+import { botToolsPath } from '../tools/bot-tools-path'
 
 const servers: Server[] = []
 
@@ -77,7 +77,7 @@ export function installFakeSealingStore(): void {
   })
 }
 
-/** The bot's tools file naming each credential at its address, as OrcaVIP writes it. */
+/** The bot's tools file naming each credential at its address, as Orca writes it. */
 export function writeToolsFile(folder: string, tools: Record<string, string>): void {
   mkdirSync(dirname(botToolsPath(folder)), { recursive: true })
   const servers = Object.entries(tools).map(([credential, url], index) => ({

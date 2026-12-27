@@ -18,10 +18,7 @@ import {
 } from '../cli/wsl/wsl-cli-status'
 import { runSerializedWslCliRegistrationOperation } from '../cli/wsl/wsl-cli-registration-operation'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
-import {
-  hydrateShellPath,
-  mergePathSegments
-} from '../startup/shell-environment/hydrate-shell-path'
+import { hydrateShellPath, mergePathSegments } from '../shell-environment/hydrate-shell-path'
 import { getDefaultWslDistro } from '../wsl/discovery/distro-catalog'
 import {
   blockedWslDistroForExec,
@@ -216,7 +213,7 @@ export function registerCliHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
           if (!distro || !isWslDistroNotFoundFailure(error)) {
             throw error
           }
-          // Nothing is left inside a deleted distro; only OrcaVIP's bookkeeping still names it.
+          // Nothing is left inside a deleted distro; only Orca's bookkeeping still names it.
           await persistWslCliRegistration(
             () => forgetWslCliRegistration(getCanonicalUserDataPath(), distro),
             'remove'

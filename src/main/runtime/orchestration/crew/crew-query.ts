@@ -80,7 +80,9 @@ const remoteAssignmentJoins = `JOIN runs r ON r.id = rd.run_id
 
 export function readCrewAssignments(db: OrchestrationDb, now: number): CrewAssignmentRow[] {
   const cutoff = new Date(now - AGENT_STATUS_STALE_AFTER_MS).toISOString()
-  const sessionIds = db.listSessionDispatchesForPresentation(now).map(({ dispatch }) => dispatch.id)
+  const sessionIds = db.dispatchLookup
+    .listSessionDispatchesForPresentation(now)
+    .map(({ dispatch }) => dispatch.id)
   return CrewAssignment.array().parse(
     db.db
       .prepare(`
@@ -133,7 +135,7 @@ const Traffic = lazyZodSchema(() =>
 )
 export type CrewTraffic = z.infer<typeof Traffic>
 
-// Only an agent's own words can be a row's latest line: OrcaVIP's failure notices (escalations), empty setup
+// Only an agent's own words can be a row's latest line: Orca's failure notices (escalations), empty setup
 // receipts and rejected lifecycle rewrites carry IDs or nothing. Heartbeat stays its own term so the
 // partial message indexes still match; octet_length avoids reading long bodies.
 const ADMITTED_TRAFFIC = `type <> 'heartbeat'
@@ -183,7 +185,7 @@ const WORKER_ENDED = {
 const CREW_APPROVAL_ROWS = 100
 
 /** Each worker approval's newest report to this party, oldest first: receipts are the chat's
- *  history, so they stay. Only OrcaVIP's own stop reports count, never a payload a worker sent itself. */
+ *  history, so they stay. Only Orca's own stop reports count, never a payload a worker sent itself. */
 export function readCrewApprovals(
   db: OrchestrationDb,
   aliases: string[]
@@ -205,8 +207,15 @@ export function readCrewApprovals(
       db.db
         .prepare(`WITH newest AS (
           SELECT MAX(sequence) AS sequence, MIN(created_at) AS asked_at, MIN(sequence) AS asked_sequence
-          FROM messages WHERE to_handle IN (SELECT value FROM json_each(?))
-            AND id LIKE 'msg\\_stop\\_%' ESCAPE '\\' AND payload LIKE '%"approval":%' AND json_valid(payload)
+          FROM messages INDEXED BY idx_messages_to_handle_sequence
+          WHERE to_handle IN (SELECT value FROM json_each(?1))
+            -- Both lists come from an index, so a party's other mail is never opened; the + walks its
+            -- mailbox once, not once per report. MIN skips other chats' reports from before this one's mail.
+            AND +sequence IN (SELECT sequence FROM messages INDEXED BY idx_messages_stop_reports_type_seq
+              WHERE id LIKE 'msg\\_stop\\_%' ESCAPE '\\'
+                AND sequence >= (SELECT MIN(sequence) FROM messages INDEXED BY idx_messages_to_handle_sequence
+                  WHERE to_handle IN (SELECT value FROM json_each(?1))))
+            AND payload LIKE '%"approval":%' AND json_valid(payload)
             AND json_type(payload, '$.approval') = 'object'
           GROUP BY json_extract(payload, '$.approval.approvalId'))
         SELECT reports.id, reports.payload, reports.created_at, newest.asked_at, newest.asked_sequence,
@@ -281,14 +290,14 @@ export function readCrewRuns(db: OrchestrationDb, addresses: string[]) {
 export function readCrewOwnedRunAddresses(
   db: OrchestrationDb,
   party: OrchestrationCoordinatorKey,
-  legacyOwner?: () => ReturnType<OrchestrationDb['getLegacyAdoptedRunMailboxOwner']>
+  legacyOwner?: () => ReturnType<OrchestrationDb['runs']['getLegacyAdoptedRunMailboxOwner']>
 ): string[] {
   const ids = new Set(
     party.terminalHandle
-      ? db.getRunMailboxOwnerIdsForHandle(party.terminalHandle, legacyOwner?.())
+      ? db.runs.getRunMailboxOwnerIdsForHandle(party.terminalHandle, legacyOwner?.())
       : []
   )
-  for (const run of db.runsBoundToCoordinator(party)) {
+  for (const run of db.runs.runsBoundToCoordinator(party)) {
     ids.add(run.id)
   }
   return [...ids].map((id) => `run:${id}`)

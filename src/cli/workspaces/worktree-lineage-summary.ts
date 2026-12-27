@@ -1,7 +1,7 @@
 import type {
   RuntimeWorktreeCreateResult,
   RuntimeWorktreeRecord
-} from '../../shared/worktree/catalog/runtime-worktree-contracts'
+} from '#shared/worktree/catalog/runtime-worktree-contracts'
 
 function getLineageSourceLabel(source: string): string {
   switch (source) {
@@ -22,7 +22,7 @@ function getLineageSourceLabel(source: string): string {
   }
 }
 
-/** The summary line for a parent saved in another OrcaVIP store. */
+/** The summary line for a parent saved in another Orca store. */
 export function formatCrossStoreParentLine(
   lineage: NonNullable<RuntimeWorktreeCreateResult['crossStoreLineage']>
 ): string {

@@ -1,4 +1,4 @@
-import { fileExplorerOwnerReadOnly } from '../tree/file-explorer-types'
+import { fileExplorerOwnerReadOnly } from '@/lib/files/explorer/file-explorer-types'
 import { preventSecondaryMenuSelection } from '@/components/ui/prevent-secondary-menu-selection'
 import React, { useCallback } from 'react'
 import {
@@ -240,7 +240,7 @@ function FileExplorerRowActions({
       {canOpenInOrcaBrowser && (
         <ContextMenuItem onSelect={handleOpenInOrcaBrowser}>
           <Globe />
-          {t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in OrcaVIP Browser')}
+          {t('auto.components.right.sidebar.FileExplorerRow.dd112c81d2', 'Open in Orca Browser')}
         </ContextMenuItem>
       )}
       {!node.isDirectory && activeWorktreeId && detectLanguage(node.path) === 'markdown' && (

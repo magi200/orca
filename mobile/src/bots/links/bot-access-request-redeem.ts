@@ -1,7 +1,7 @@
 import { sha256 } from '@noble/hashes/sha256'
 import { bytesToHex } from '@noble/hashes/utils'
 import * as z from 'zod'
-import { BOT_ACCESS_LINK_COPY } from '../../../../src/shared/bots/bot-access-link-copy'
+import { BOT_ACCESS_LINK_COPY } from '../../../../src/shared/bots/access/bot-access-link-copy'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import { LogicalClientCutoverError } from '../../transport/connection/logical-client-cutover-error'
 import { BOTS_DISABLED_CODE } from '../../../../src/shared/bots-switch'
@@ -22,7 +22,7 @@ import {
   resolveBotLink,
   type BotLinkResolution,
   type AccessRequestRedeemOutcome
-} from '../../../../src/shared/bots/bot-link-resolution'
+} from '../../../../src/shared/bots/links/bot-link-resolution'
 
 // Navigation has no delivery acknowledgement. Keep the receipt until expiry, never the token.
 const pending = new Map<string, { botId: string; runtime: string; expires: number }>()
@@ -63,7 +63,7 @@ const accessRequestRedeem = bindDeferredRpcOperation(
   })
 )
 
-/** Asks one host to open an owner's "Review in OrcaVIP" link; the host spends the token only for a bot it has. */
+/** Asks one host to open an owner's "Review in Orca" link; the host spends the token only for a bot it has. */
 export async function redeemBotAccessRequest(
   key: string,
   token: string,

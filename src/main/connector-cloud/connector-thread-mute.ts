@@ -15,7 +15,7 @@ import {
 import type { RequestDelivery } from './connector-deliveries'
 import { ThreadMuteUnconfirmedError } from './connector-thread-mute-saves'
 import { refused, type Delivery } from '../external-conversations/external-conversation-types'
-import { isBotItemAskChoicePostId } from '../bots/bot-item-question-origin-card'
+import { isBotItemAskChoicePostId } from '../bots/items/bot-item-question-origin-card'
 import { parseDiscordGuildThread } from '../external-conversations/external-conversation-leave-eligibility'
 
 /** What a request to a bot's thread does: a muted thread silences a known-unmentioned request; a
@@ -28,7 +28,7 @@ type MuteFacts = Pick<RequestDelivery, 'bareMention' | 'mentioned' | 'choice'> &
   asker?: { app?: true; via?: unknown }
 }
 
-/** Whether a person wrote it: another Slack app's message, or an OrcaVIP bot's on someone's behalf,
+/** Whether a person wrote it: another Slack app's message, or an Orca bot's on someone's behalf,
  *  never unmutes a bot, so no agent relaying a mention moves it. */
 export function byPerson(delivery: Pick<MuteFacts, 'asker'>): boolean {
   return delivery.asker !== undefined && !delivery.asker.app && !delivery.asker.via

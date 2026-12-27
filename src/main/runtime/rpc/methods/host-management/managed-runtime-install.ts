@@ -5,7 +5,7 @@ import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
 } from '../../../../../shared/rpc-contract/host-management/managed-runtime-install-params'
-import { ACP_LAUNCH_SPECS, acpLaunchSpecFor } from '../../../../acp/launch/acp-launch-registry'
+import { ACP_LAUNCH_SPECS, acpLaunchSpecFor } from '../../../../agent-acp/acp-launch-registry'
 import type { AcpLaunchSpec, ManagedCopySettings } from '../../../../acp/launch/acp-launch-contract'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
@@ -23,7 +23,7 @@ import {
   structuredAgentHostAlternativeReady
 } from '../../../agent-session/launch/structured-agent-launch-support'
 import { isPathInsideOrEqual } from '../../../../../shared/file-access/cross-platform-path'
-import { defineMethod, defineStreamingMethod } from '../../core'
+import { defineMethod, defineStreamingMethod, notShared } from '../../core'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -46,7 +46,7 @@ import { removeTree } from '../../../../../shared/file-write/windows-transient-l
 const installations = new Map<string, ManagedRuntimeInstallation>()
 const revisionClocks = new Map<string, RevisionClock>()
 
-/** What OrcaVIP keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
+/** What Orca keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
 function installationPrograms(agent: string): ManagedRuntimeProgram[] {
   const cli = isManagedAgentCli(agent)
   const server = Boolean(acpLaunchSpecFor(agent)?.managedRuntime) || !cli
@@ -90,13 +90,13 @@ function selectedInstallation(
   return installationOf(agent, selected, runtime)
 }
 
-// An older client may still offer Install for agy, which OrcaVIP no longer downloads.
+// An older client may still offer Install for agy, which Orca no longer downloads.
 function noRuntimeError(agent: string): Error {
   const command = agent === 'antigravity' && agentSessionInstallCommand(agent, process.platform)
   return new Error(
     command
-      ? `OrcaVIP no longer installs agy. Install it with: ${command}`
-      : `OrcaVIP installs no runtime for ${agent}.`
+      ? `Orca no longer installs agy. Install it with: ${command}`
+      : `Orca installs no runtime for ${agent}.`
   )
 }
 
@@ -140,7 +140,7 @@ function acpInstallation(
       ...spec.env
     }
     try {
-      const { command } = resolveAcpLaunchCommand(spec, env, {
+      const { command } = await resolveAcpLaunchCommand(spec, env, {
         commandSettings: settings,
         dataDirectory
       })
@@ -170,7 +170,7 @@ function acpInstallation(
   })
 }
 
-/** These chats run the user's own install when the host has one, so OrcaVIP's copy is the fallback. */
+/** These chats run the user's own install when the host has one, so Orca's copy is the fallback. */
 function agentCliInstallation(
   agent: ManagedAgentCliId,
   runtime: OrcaRuntimeService,
@@ -191,7 +191,7 @@ function agentCliInstallation(
     if (found === null || isPathInsideOrEqual(managedRuntime.root(dataDirectory), found)) {
       return false
     }
-    // Keep an existing OrcaVIP-managed Codex active ahead of the desktop-app fallback.
+    // Keep an existing Orca-managed Codex active ahead of the desktop-app fallback.
     return !(
       agent === 'codex' &&
       isCodexAppFallback(found, readWindowsDiscoveryPath(env) ?? env.PATH ?? env.Path) &&
@@ -231,11 +231,11 @@ export function reclaimManagedRuntimeReleasesAtLaunch(runtime: OrcaRuntimeServic
   noteManagedReleasesRead()
 }
 
-/** OrcaVIP's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
+/** Orca's own agy and its retired ACP server; a file Windows still holds open goes next launch. */
 function removeRetiredAgyCopies(dataDirectory: string): void {
   for (const name of ['agy', 'antigravity']) {
     void removeTree(join(dataDirectory, 'agent-runtimes', name)).catch((error: unknown) =>
-      console.warn(`[managed-runtime] OrcaVIP's old ${name} copy not removed yet:`, error)
+      console.warn(`[managed-runtime] Orca's old ${name} copy not removed yet:`, error)
     )
   }
 }
@@ -261,7 +261,7 @@ function checkForUpdate(key: string): void {
     .catch((error: unknown) => console.warn(`[managed-runtime] ${key} update check failed:`, error))
 }
 
-/** Keep OrcaVIP's own copies current without a client ever prompting: once after launch, then as they're used.
+/** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
   if (autoUpdatesStarted) {
@@ -283,8 +283,8 @@ export function startManagedRuntimeAutoUpdates(): void {
 export const MANAGED_RUNTIME_INSTALL_METHODS = [
   defineStreamingMethod({
     name: 'managedRuntime.subscribe',
-    permission: 'workspace',
-    share: 'not-shared',
+    ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent }, ctx, emit) =>
       streamManagedRuntimeInstall(agent, ctx, emit, {
@@ -297,8 +297,8 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
   }),
   defineMethod({
     name: 'managedRuntime.install',
-    permission: 'host-admin',
-    share: 'not-shared',
+    ...notShared('host-admin'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent, program }, { runtime }) => {
       const installation = selectedInstallation(agent, runtime, program)
@@ -308,8 +308,8 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
   }),
   defineMethod({
     name: 'managedRuntime.cancel',
-    permission: 'host-admin',
-    share: 'not-shared',
+    ...notShared('host-admin'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeCancelParams,
     handler: async ({ agent, operationId }, { runtime }) => {
       // The outcome once the run has unwound: `cancelled`, or `succeeded` if it had committed.
@@ -321,8 +321,8 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
   }),
   defineMethod({
     name: 'managedRuntime.remove',
-    permission: 'host-admin',
-    share: 'not-shared',
+    ...notShared('host-admin'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent, program }, { runtime }) => {
       // An older client names a program this host no longer has; removing another would surprise.

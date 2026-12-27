@@ -2,7 +2,7 @@ import type {
   ComputerOpenAnswer,
   PendingComputerOpen
 } from '../../shared/connector-computer-contract'
-import { sealComputerCode } from '../../shared/bots/bot-team-share-seal'
+import { sealComputerCode } from '../../shared/bots/sharing/bot-team-share-seal'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import type { PhoneAccountAccessDeps } from './phone-account-access'
 import type { PhonePass } from './phone-pass-verifier'
@@ -10,7 +10,7 @@ import type { PhonePass } from './phone-pass-verifier'
 export type MadeCode = {
   answer: ComputerOpenAnswer
   deviceId: string
-  /** The key it is sealed to: no other phone gets it, whatever request OrcaVIP Cloud lists it under. */
+  /** The key it is sealed to: no other phone gets it, whatever request Orca Cloud lists it under. */
   phoneKey: string
   expiresAt: number
   /** Whether the cloud took it; unknown when its reply was lost. */

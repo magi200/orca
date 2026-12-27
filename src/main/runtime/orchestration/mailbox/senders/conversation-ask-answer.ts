@@ -5,7 +5,7 @@ import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageRow } from '../../db/orchestration-records'
 import { canonicalOrcaSessionId } from '../../addressing/session-lineage/canonical-orca-session-id'
 import { isOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
+import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/items/bot-item-mail-sender'
 
 /** The request a reply answers: its answer payload names it, else its thread is it. */
 function answeredRequestId(
@@ -36,7 +36,7 @@ const sameSession = (a: string, b: string): boolean =>
     isOrcaSessionId(b) &&
     canonicalOrcaSessionId(a) === canonicalOrcaSessionId(b))
 
-/** Whether OrcaVIP's item mail carries the owner's answer to a question the reading chat asked; item
+/** Whether Orca's item mail carries the owner's answer to a question the reading chat asked; item
  *  mail answers no request, so this is its whole check. */
 function answersItemAsk(payloadText: string | null, readerSessionId: string): boolean {
   if (!payloadText) {
@@ -73,7 +73,7 @@ export function answersConversationAsk(
   if (!db || !requestId || requestId === message.id) {
     return false
   }
-  const row = db.getBotRequest(requestId)
+  const row = db.botRequests.getBotRequest(requestId)
   if (!row) {
     return false
   }

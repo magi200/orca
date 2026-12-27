@@ -44,7 +44,7 @@ export type WorktreeLineageRecordingResolution =
   | CrossStoreLineageResolution
   | { kind: 'none'; warnings: WorktreeLineageWarning[] }
 
-/** A parent in another OrcaVIP store; saved only in crossStoreLineageByChildKey. */
+/** A parent in another Orca store; saved only in crossStoreLineageByChildKey. */
 export type CrossStoreLineageResolution = {
   kind: 'crossStore'
   parent: CrossStoreParentRef
@@ -111,7 +111,7 @@ export function recordCreatedWorktreeLineage(
     childInstanceId &&
     parentInstanceId &&
     target &&
-    store?.setWorktreeLineage
+    store
   ) {
     lineage =
       store.setWorktreeLineage(target, {
@@ -146,11 +146,11 @@ export function recordCreatedWorktreeLineage(
     warnings.push({
       code: 'LINEAGE_PARENT_CONTEXT_MISSING',
       message:
-        'Worktree created, but OrcaVIP could not record lineage because instance identity was unavailable.',
+        'Worktree created, but Orca could not record lineage because instance identity was unavailable.',
       details: {
         childHasInstanceId: Boolean(childInstanceId),
         parentHasInstanceId: Boolean(parentInstanceId),
-        storeSupportsLineage: Boolean(store?.setWorktreeLineage)
+        storeSupportsLineage: Boolean(store)
       }
     })
   }
@@ -175,7 +175,7 @@ export function recordCreatedWorktreeLineage(
   }
   if (resolution.parent.type === 'folder') {
     // Created already: a same-id twin owning the bucket leaves the folder link unsaved, with a warning.
-    workspaceLineage = (target && store?.setFolderParentLineage?.(target, row)) ?? null
+    workspaceLineage = (target && store?.setFolderParentLineage(target, row)) ?? null
     if (!workspaceLineage) {
       warnings.push({
         code: 'LINEAGE_PARENT_CONTEXT_CONFLICT',
@@ -186,7 +186,7 @@ export function recordCreatedWorktreeLineage(
   } else if (lineage) {
     // setWorktreeLineage already wrote this row as the link's workspace projection.
     workspaceLineage = row
-  } else if (store?.setWorkspaceLineage) {
+  } else if (store) {
     workspaceLineage = store.setWorkspaceLineage(row)
   }
   return { lineage, workspaceLineage, warnings }
@@ -200,7 +200,7 @@ function recordCrossStoreLineage(
   const target = store ? worktreeRowTarget(store, worktree) : undefined
   const crossStoreLineage =
     worktree.instanceId && target
-      ? (store?.setCrossStoreWorkspaceLineage?.(
+      ? (store?.setCrossStoreWorkspaceLineage(
           {
             childWorkspaceKey: worktreeWorkspaceKey(worktree.id),
             childInstanceId: worktree.instanceId,
@@ -220,7 +220,7 @@ function recordCrossStoreLineage(
           {
             code: 'LINEAGE_PARENT_CONTEXT_MISSING',
             message:
-              'Worktree created, but OrcaVIP could not record its parent on another machine for this workspace.'
+              'Worktree created, but Orca could not record its parent on another machine for this workspace.'
           }
         ]
   }

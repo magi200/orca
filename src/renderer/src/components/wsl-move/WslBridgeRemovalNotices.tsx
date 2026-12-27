@@ -41,11 +41,12 @@ export function WslBridgeRemovalNoticeCard({
   // Setting up a host can take a while: keep the slot so the card isn't swapped out mid-click.
   useHoldWslSidebarAsk('wsl-removal', busy)
   const { distro, projects, cohort } = notice
+  const bridgeOffline = useAppStoreKey('wslBridgeOffline')
   const nextStep =
     cohort === 'wsl1'
       ? t(
           'wslMove.removalNotice.wsl1',
-          '{{distro}} uses WSL 1, which can’t run an OrcaVIP host. Convert it with {{command}}, then move the projects to its host, or remove them from OrcaVIP.',
+          '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.',
           { distro, command: wslSetVersion2Command(distro) }
         )
       : cohort === 'switch-off'
@@ -56,7 +57,7 @@ export function WslBridgeRemovalNoticeCard({
           )
         : t(
             'wslMove.removalNotice.declined',
-            'Move them to the {{distro}} host to keep using them in OrcaVIP.',
+            'Move them to the {{distro}} host to keep using them in Orca.',
             { distro }
           )
   const act = (): void => {
@@ -87,10 +88,15 @@ export function WslBridgeRemovalNoticeCard({
             )}
       </p>
       <p className="text-xs leading-snug text-muted-foreground">
-        {t(
-          'wslMove.removalNotice.why',
-          'A future update stops opening WSL projects from Windows. Your files stay where they are.'
-        )}{' '}
+        {bridgeOffline
+          ? t(
+              'wslMove.offline.noLongerOpens',
+              'Orca no longer opens WSL projects from Windows. Your files stay where they are.'
+            )
+          : t(
+              'wslMove.removalNotice.why',
+              'A future update stops opening WSL projects from Windows. Your files stay where they are.'
+            )}{' '}
         {nextStep}
       </p>
       <div className="flex flex-wrap gap-1.5">

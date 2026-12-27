@@ -7,7 +7,7 @@ import { copyTerminalHandleForPane } from './terminal-handle-copy'
 import { runTerminalCopy, runTerminalIdentityCopy } from './terminal-copy-rejection-guards'
 import { readTerminalClipboardSelection } from './terminal-clipboard-selection-text'
 import { useAppStore } from '@/store/index'
-import { fencedCode } from '../../editor/contextual-copy/selection-copy'
+import { fencedCode } from '../../../../../shared/markdown/fenced-code'
 import { formatNativeChatQuote } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 
@@ -56,7 +56,7 @@ export const copyTerminalPaneMenuPaneId = async (
     return
   }
   await runTerminalIdentityCopy({
-    // ORCAVIP_PANE_KEY survives remounts; numeric PaneManager IDs are local handles.
+    // ORCA_PANE_KEY survives remounts; numeric PaneManager IDs are local handles.
     text: makePaneKey(tabId, pane.leafId),
     writeClipboardText: window.api.ui.writeTerminalClipboardText,
     onSuccess: () =>

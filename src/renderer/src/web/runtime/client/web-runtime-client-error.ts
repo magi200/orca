@@ -29,12 +29,12 @@ function webRuntimeAuthFailureMessage(reason: WebRuntimeAuthFailureReason): stri
     case 'insecure-origin':
       return translate(
         'auto.web.runtimeAuth.insecureOrigin',
-        'OrcaVIP refused to pair from this page: it is plain http on another machine, so anyone on the network path could replace it and take the pairing code. Open the web client over https, at localhost on this computer, or through an SSH tunnel. To allow it anyway, the server operator can restart OrcaVIP with ORCA_ALLOW_INSECURE_WEB_PAIRING=1.'
+        'Orca refused to pair from this page: it is plain http on another machine, so anyone on the network path could replace it and take the pairing code. Open the web client over https, at localhost on this computer, or through an SSH tunnel. To allow it anyway, the server operator can restart Orca with ORCA_ALLOW_INSECURE_WEB_PAIRING=1.'
       )
     case 'device-downgraded':
       return translate(
         'auto.web.runtimeAuth.deviceDowngraded',
-        'This OrcaVIP server no longer supports this browser’s sign-in key (it may have been downgraded). Update the server, or pair this browser again.'
+        'This Orca server no longer supports this browser’s sign-in key (it may have been downgraded). Update the server, or pair this browser again.'
       )
     case 'device-revoked':
       return translate(
@@ -45,9 +45,17 @@ function webRuntimeAuthFailureMessage(reason: WebRuntimeAuthFailureReason): stri
     case 'unauthorized':
       return translate(
         'auto.web.runtimeAuth.unauthorizedLinkUsedOrExpired',
-        'Unauthorized. This pairing link may have expired or already been used. Create a new pairing link in OrcaVIP and open it.'
+        'Unauthorized. This pairing link may have expired or already been used. Create a new pairing link in Orca and open it.'
       )
   }
+}
+
+/** A plain Error, since some views show String(error), which prints a subclass's name. */
+export function createWebRuntimeTransportError(
+  code: 'remote_runtime_unavailable' | 'runtime_timeout',
+  message: string
+): Error {
+  return Object.assign(new Error(message), { code })
 }
 
 export function isWebRuntimeUnauthorizedError(

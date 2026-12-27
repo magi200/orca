@@ -30,11 +30,16 @@ const CRASH_WINDOW_MS = 60_000
 export type PetWindowOptions = {
   readAnchor: () => PetWindowAnchor | null
   saveAnchor: (anchor: PetWindowAnchor) => void
-  /** The page keeps failing; the caller should put the pet back inside OrcaVIP. */
+  /** The page keeps failing; the caller should put the pet back inside Orca. */
   onUnusable: () => void
 }
 
-type OpenPetWindow = { window: BaseWindow; view: WebContentsView; sprite: Size | null }
+type OpenPetWindow = {
+  window: BaseWindow
+  view: WebContentsView
+  sprite: Size | null
+  dragged: boolean
+}
 
 /**
  * The pet's own always-on-top window. A BaseWindow, not a BrowserWindow: main treats every
@@ -92,6 +97,7 @@ export class PetWindow {
     if (!this.open?.sprite) {
       return
     }
+    this.open.dragged = true
     const pointer = screen.getCursorScreenPoint()
     this.anchor = petWindowAnchorOf({
       ...windowSize(this.open.sprite),
@@ -101,8 +107,10 @@ export class PetWindow {
     this.place()
   }
 
+  /** Also called after a plain click, which must not replace the anchor with its clamped position. */
   endDrag(): void {
-    if (this.open?.sprite && this.anchor) {
+    if (this.open?.sprite && this.open.dragged && this.anchor) {
+      this.open.dragged = false
       const { x, y } = this.open.window.getBounds()
       this.anchor = petWindowAnchorOf({ ...windowSize(this.open.sprite), x, y })
       this.options.saveAnchor(this.anchor)
@@ -131,7 +139,7 @@ export class PetWindow {
   private create(): void {
     const mac = process.platform === 'darwin'
     const window = new BaseWindow({
-      title: 'OrcaVIP Pet',
+      title: 'Orca Pet',
       width: 1,
       height: 1,
       show: false,
@@ -153,7 +161,7 @@ export class PetWindow {
     })
     window.setAlwaysOnTop(true, 'floating')
     if (mac) {
-      // Why skipTransformProcessType: the default turns OrcaVIP into a Dock-less accessory app.
+      // Why skipTransformProcessType: the default turns Orca into a Dock-less accessory app.
       window.setVisibleOnAllWorkspaces(true, {
         visibleOnFullScreen: true,
         skipTransformProcessType: true
@@ -173,7 +181,7 @@ export class PetWindow {
     view.setBackgroundColor('#00000000')
     window.contentView.addChildView(view)
     const contents = view.webContents
-    const open: OpenPetWindow = { window, view, sprite: null }
+    const open: OpenPetWindow = { window, view, sprite: null, dragged: false }
     this.open = open
 
     installPrivilegedWindowNavigationPolicy(contents)

@@ -8,24 +8,27 @@ import {
 } from '../../../agent-hooks/installation/scripts/hook-post-command'
 import { buildHookTmuxPaneCapture } from '../../../agent-hooks/installation/scripts/hook-process-capture'
 import {
-  WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
-  buildWindowsHookEnvironmentGuardLines,
+  buildWindowsCmdPaneEarlyExitLine,
   POSIX_HOOK_STDIN_EXEC
 } from '../../../agent-hooks/installation/scripts/hook-stdin-contract'
-import { buildWindowsAgentHookCurlPostCommand } from '../../../agent-hooks/installation/commands/windows-agent-hook-post-command'
+import { buildWindowsAgentHookPostCommand } from '../../../agent-hooks/installation/commands/windows-agent-hook-post-command'
+
+// Codex sets CODEX_THREAD_ID only for the commands it runs, so a hook that has it comes from a nested
+// Codex (e.g. `codex exec`) that inherited the pane key but is not the pane's agent (#70374).
+const WINDOWS_NESTED_CODEX_GUARD = 'if not "%CODEX_THREAD_ID%"=="" exit /b 0'
+const POSIX_NESTED_CODEX_GUARD = '[ -z "$CODEX_THREAD_ID" ] || exit 0'
 
 export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   if (target === 'local' && process.platform === 'win32') {
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
-      // Reload the endpoint so surviving PTYs reach the current server after restart.
-      WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-      ...buildWindowsHookEnvironmentGuardLines(),
+      buildWindowsCmdPaneEarlyExitLine(),
       WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
-      buildWindowsAgentHookCurlPostCommand('codex'),
+      WINDOWS_NESTED_CODEX_GUARD,
+      buildWindowsAgentHookPostCommand('codex'),
       'exit /b 0',
       ''
     ].join('\r\n')
@@ -33,16 +36,17 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
 
   return [
     '#!/bin/sh',
-    // Same bytes as the default reader; the capture subshell execs cat instead of forking it.
-    ...buildPosixHookPayloadCapture('exit', POSIX_HOOK_STDIN_EXEC),
+    // Same bytes as the default reader; keep Codex stdin capture unchanged here (gated separately).
+    ...buildPosixHookPayloadCapture('exit', POSIX_HOOK_STDIN_EXEC, { guardPane: false }),
     ...buildHookTmuxPaneCapture(),
     ...buildPosixHookSpoolLines('codex'),
     ...buildPosixClaudeBackgroundJobGuardLines(),
+    POSIX_NESTED_CODEX_GUARD,
     ...buildPosixHookMetadataCacheLines(),
     // Reload endpoint state so surviving PTYs keep reporting after restart.
     'load_hook_endpoint() {',
     '  endpoint_path="$1"',
-    '  unset ORCAVIP_AGENT_HOOK_TRANSPORT',
+    '  unset ORCA_AGENT_HOOK_TRANSPORT',
     '  case "$endpoint_path" in',
     '    *.cmd)',
     // WSLENV passes endpoint.cmd; parse known assignments because cmd set lines are not POSIX syntax.
@@ -50,11 +54,11 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     '      while IFS= read -r endpoint_line || [ -n "$endpoint_line" ]; do',
     '        endpoint_line=${endpoint_line%"$endpoint_cr"}',
     '        case "$endpoint_line" in',
-    '          "set ORCAVIP_AGENT_HOOK_PORT="*) ORCAVIP_AGENT_HOOK_PORT=${endpoint_line#*=} ;;',
-    '          "set ORCAVIP_AGENT_HOOK_TOKEN="*) ORCAVIP_AGENT_HOOK_TOKEN=${endpoint_line#*=} ;;',
-    '          "set ORCAVIP_AGENT_HOOK_ENV="*) ORCAVIP_AGENT_HOOK_ENV=${endpoint_line#*=} ;;',
-    '          "set ORCAVIP_AGENT_HOOK_VERSION="*) ORCAVIP_AGENT_HOOK_VERSION=${endpoint_line#*=} ;;',
-    '          "set ORCAVIP_AGENT_HOOK_TRANSPORT="*) ORCAVIP_AGENT_HOOK_TRANSPORT=${endpoint_line#*=} ;;',
+    '          "set ORCA_AGENT_HOOK_PORT="*) ORCA_AGENT_HOOK_PORT=${endpoint_line#*=} ;;',
+    '          "set ORCA_AGENT_HOOK_TOKEN="*) ORCA_AGENT_HOOK_TOKEN=${endpoint_line#*=} ;;',
+    '          "set ORCA_AGENT_HOOK_ENV="*) ORCA_AGENT_HOOK_ENV=${endpoint_line#*=} ;;',
+    '          "set ORCA_AGENT_HOOK_VERSION="*) ORCA_AGENT_HOOK_VERSION=${endpoint_line#*=} ;;',
+    '          "set ORCA_AGENT_HOOK_TRANSPORT="*) ORCA_AGENT_HOOK_TRANSPORT=${endpoint_line#*=} ;;',
     '        esac',
     '      done < "$endpoint_path"',
     '      ;;',
@@ -63,10 +67,10 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     '      ;;',
     '  esac',
     '}',
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  load_hook_endpoint "$ORCAVIP_AGENT_HOOK_ENDPOINT"',
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  load_hook_endpoint "$ORCA_AGENT_HOOK_ENDPOINT"',
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',

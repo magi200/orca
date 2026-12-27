@@ -1,12 +1,12 @@
-import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-workspace-types'
-import { getFolderSourceRepos } from '../../shared/folder-workspaces/folder-workspace-source-repos'
-import type { ProjectGroup } from '../../shared/project/groups/project-group-types'
-import type { Repo } from '../../shared/repository/repo-types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
+import { getFolderSourceRepos } from '#shared/folder-workspaces/folder-workspace-source-repos'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   folderWorkspaceKey,
   parseWorkspaceKey,
   type WorkspaceKey
-} from '../../shared/workspace/identity/workspace-scope'
+} from '#shared/workspace/identity/workspace-scope'
 import { getOptionalStringFlag } from '../arguments/flags'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
@@ -19,7 +19,7 @@ export type FolderWorkspaceRepoChoice = {
   path: string
 }
 
-/** The folder workspace whose terminal runs this command, from the env OrcaVIP sets on its terminals. */
+/** The folder workspace whose terminal runs this command, from the env Orca sets on its terminals. */
 export function getCallerFolderWorkspaceKey(): WorkspaceKey | undefined {
   return [process.env.ORCA_WORKSPACE_ID, process.env.ORCA_WORKTREE_ID]
     .map((id) => id?.trim())
@@ -121,7 +121,7 @@ export async function getFolderWorkspaceMissingRepoError(
     const serverFlag = followUpServerFlag(flags)
     return new RuntimeClientError(
       'invalid_argument',
-      `This folder workspace is not a Git repository, and OrcaVIP has no Git repositories registered under ${read.folderWorkspace.folderPath}. Add one with orca repo add --path <repository path>${serverFlag ? ` ${serverFlag}` : ''}, then pass --repo.`,
+      `This folder workspace is not a Git repository, and Orca has no Git repositories registered under ${read.folderWorkspace.folderPath}. Add one with orca repo add --path <repository path>${serverFlag ? ` ${serverFlag}` : ''}, then pass --repo.`,
       data
     )
   }

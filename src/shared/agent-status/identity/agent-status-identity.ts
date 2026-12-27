@@ -60,7 +60,8 @@ function isActiveExistingIdentity(
   now: number,
   staleAfterMs: number
 ): boolean {
-  return isFreshNonDoneAgentStatus(existing, now, staleAfterMs)
+  // A watched shell keeps the row on display, not its claim on a pane where another agent now reports.
+  return isFreshNonDoneAgentStatus({ ...existing, mainAgent: undefined }, now, staleAfterMs)
 }
 
 export function resolveAgentStatusIdentity(args: {
@@ -125,7 +126,7 @@ export function resolveAgentStatusIdentity(args: {
     (otherProcessOwner || isActiveExistingIdentity(args.existing, args.now, staleAfterMs))
   ) {
     return {
-      // Inherited ORCAVIP_PANE_KEY does not grant child CLI ownership; idle leaves foreground process/resume identity intact.
+      // Inherited ORCA_PANE_KEY does not grant child CLI ownership; idle leaves foreground process/resume identity intact.
       agentType: existingAgentType,
       inheritedFromActivePane: true
     }

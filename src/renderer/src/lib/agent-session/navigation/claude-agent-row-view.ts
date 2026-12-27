@@ -9,8 +9,7 @@ import { resolveOwnerOrLocal } from '../../workspace/ownership/worktree-runtime-
 import { findActiveRuntimeTerminal } from '../messaging/terminal/active-agent-note-target'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { authorityKey } from '../../../../../shared/execution-host/host-authority'
-import type { ClaudeAgentViewResult } from '../../../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view'
-import { openNativeChatSubagent } from '@/components/native-chat/subagents/native-chat-open-subagent'
+import { openNativeChatSubagent } from '@/lib/agent-session/navigation/native-chat-open-subagent'
 
 const pendingViews = new Map<string, AbortController>()
 
@@ -121,7 +120,7 @@ export async function viewClaudeAgentFromRow(agent: DashboardAgentRow): Promise<
       return
     }
     const view = () =>
-      callRuntimeRpc<{ view: ClaudeAgentViewResult }>(
+      callRuntimeRpc(
         target,
         'terminal.viewClaudeAgent',
         {
@@ -158,7 +157,7 @@ export async function viewClaudeAgentFromRow(agent: DashboardAgentRow): Promise<
         result.reason === 'policy-blocked'
           ? translate(
               'auto.lib.claudeAgentRowView.subagentNavigationPolicyBlocked',
-              'Your organization’s Claude policy blocks plugins, so OrcaVIP can’t open subagents from the sidebar.'
+              'Your organization’s Claude policy blocks plugins, so Orca can’t open subagents from the sidebar.'
             )
           : parentDestination
             ? translate(
@@ -167,7 +166,7 @@ export async function viewClaudeAgentFromRow(agent: DashboardAgentRow): Promise<
               )
             : translate(
                 'auto.lib.claudeAgentRowView.subagentNavigationSetup',
-                'Enable Claude CLI subagent shortcuts in Settings → Agents, then launch Claude 2.1.300+ in OrcaVIP. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:orcavip-agent-view.'
+                'Enable Claude CLI subagent shortcuts in Settings → Agents, then launch Claude 2.1.300+ in Orca. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:orca-agent-view.'
               )
       )
     } else {

@@ -1,11 +1,11 @@
-// What New bot asks the chosen computer: its agent choices, and its OrcaVIP account.
+// What New bot asks the chosen computer: its agent choices, and its Orca account.
 import * as z from 'zod'
 import {
   forgetSettledBotOfferRead,
   sharedBotOfferRead,
   type BotOfferReadEntry
-} from '../../../../src/shared/bots/bot-offer-agent-read-cache'
-import type { BotNewChatAgent } from '../../../../src/shared/bots/bot-agent-choices'
+} from '../../../../src/shared/bots/requests/bot-offer-agent-read-cache'
+import type { BotNewChatAgent } from '../../../../src/shared/bots/settings/bot-agent-choices'
 import {
   BOT_AGENTS,
   BOT_NEW_AGENT_PRIORITY,
@@ -157,7 +157,7 @@ const orcaAccountStatusRead = bindDeferredRpcOperation(
   })
 )
 
-/** The host's OrcaVIP sign-in, as its status says it; null when it can't say (an older host, a failed read). */
+/** The host's Orca sign-in, as its status says it; null when it can't say (an older host, a failed read). */
 export async function readOrcaAccount(
   client: RpcClient
 ): Promise<{ state: string; email?: string } | null> {

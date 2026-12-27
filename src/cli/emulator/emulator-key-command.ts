@@ -5,8 +5,8 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import {
   normalizeEmulatorKeyName,
   unknownEmulatorKeyMessage
-} from '../../shared/emulator/emulator-key-name'
-import { EMULATOR_KEY_CAPABILITY } from '../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
+} from '#shared/emulator/emulator-key-name'
+import { EMULATOR_KEY_CAPABILITY } from '#shared/remote-runtime/protocol/emulator-runtime-capabilities'
 import { getEmulatorCommandTarget } from './emulator-command-target'
 import { assertHostCapability } from '../accounts/host-sign-in-driver'
 
@@ -20,7 +20,7 @@ export const pressEmulatorKey: CommandHandler = async (ctx) => {
   await assertHostCapability(
     ctx,
     EMULATOR_KEY_CAPABILITY,
-    'The OrcaVIP running these emulators is too old for `emulator key`. Nothing was sent; update OrcaVIP there and try again.'
+    'The Orca running these emulators is too old for `emulator key`. Nothing was sent; update Orca there and try again.'
   )
   const target = await getEmulatorCommandTarget(flags, cwd, client)
   const res = await client.call('emulator.key', { key, ...target })

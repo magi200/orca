@@ -68,7 +68,7 @@ export async function probeOpenCodeLaunchModelContext(options: {
       OPENCODE_SERVER_PASSWORD: password
     },
     process.platform,
-    // opencode serve ignores stdin EOF; POSIX supervision must stop it with OrcaVIP.
+    // opencode serve ignores stdin EOF; POSIX supervision must stop it with Orca.
     { lifetime: 'one-shot' }
   )
   // Only Windows runs unsupervised. Do not detach: that drops the hidden console, so every

@@ -28,7 +28,7 @@ export type AgentSessionRefusalAction =
   | 'updateOrca'
   /** What the write was for is over: the question it answered moved on. */
   | 'nothingLeft'
-  /** OrcaVIP's own state or fault; nothing the person does gets past it. */
+  /** Orca's own state or fault; nothing the person does gets past it. */
   | 'hostFinding'
 
 export type AgentSessionRefusalReasonWords =
@@ -102,6 +102,7 @@ const REASON_WORDS = {
     workerTaskOpen: causeWords('workerTaskOpen', 'wait', 'waitForWorkerTask'),
     messagesUnsettled: causeWords('messagesUnsettled', 'actFirst', 'settleEarlierMessage'),
     queueTooLarge: causeWords('queueTooLarge', 'actFirst', 'shrinkQueue'),
+    usageLimitReached: { fact: 'usageLimitReached', action: 'wait' },
     // The rewind control words its own refusals; anywhere else says only that it did not happen.
     rewindRefused: codeWords('hostFinding'),
     rewindUnconfirmed: codeWords('hostFinding'),

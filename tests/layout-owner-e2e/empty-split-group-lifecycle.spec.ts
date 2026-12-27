@@ -16,9 +16,9 @@ import {
   PACKAGED_EXECUTABLE_ENV
 } from './helpers/packaged-old-orca'
 import { createDesktopMobilePairingOffer } from './helpers/paired-electron-client'
-import { pairMobileClient } from './helpers/paired-mobile-client'
-import { readPersistedProfileState } from './helpers/persisted-profile-state'
-import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
+import { pairMobileClient } from '../e2e/remote/mobile-mirror/paired-mobile-client'
+import { readPersistedProfileState } from '../e2e/desktop/electron-fixtures/persisted-profile-state'
+import { waitForActiveWorktree, waitForSessionReady } from '../e2e/desktop/renderer-probes/store'
 import { waitForActiveTerminalManager } from './helpers/terminal'
 import type { RuntimeMobileSessionTabsResult } from '../../src/shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { TabGroupLayoutNode } from '../../src/shared/workspace-layout/tab-groups/tab-types'
@@ -441,7 +441,7 @@ test('a chooser outlives a window reload (main holds it), and a reloaded window 
 
 test('app relaunch drops choosers, disk profile stays clean, and released-build downgrade reads it cleanly', async (// oxlint-disable-next-line no-empty-pattern -- owns its launches
 {}, testInfo) => {
-  test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released OrcaVIP`)
+  test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released Orca`)
   const repoPath = readFileSync(TEST_REPO_PATH_FILE, 'utf8').trim()
   test.skip(!repoPath || !existsSync(repoPath), 'no seeded repo')
   test.setTimeout(360_000)

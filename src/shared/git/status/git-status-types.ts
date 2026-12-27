@@ -20,7 +20,7 @@ export type GitConflictOperation = 'merge' | 'rebase' | 'cherry-pick' | 'revert'
 export type RebaseFromBaseResult = {
   autostashConflict?: boolean
   integratedUpstreamOid?: string
-  // Resulting HEAD after a proven OrcaVIP rebase, so collision recovery can check whether local moved.
+  // Resulting HEAD after a proven Orca rebase, so collision recovery can check whether local moved.
   headOid?: string
 }
 /** autostashConflict: the pull landed but Git kept the reapplied local edits in the stash. Older hosts omit it. */
@@ -58,7 +58,7 @@ export type ContinueRebaseResult = {
   outcome: ContinueRebaseOutcome
   // Git's own output, kept for diagnostics.
   message?: string
-  /** Set only when `message` is OrcaVIP's own sentence; readers translate by it. */
+  /** Set only when `message` is Orca's own sentence; readers translate by it. */
   messageCode?: string
   // The stop the rebase is at after this call, when it is still paused.
   stop?: RebaseStopToken
@@ -66,9 +66,9 @@ export type ContinueRebaseResult = {
   hasStagedChanges?: boolean
   // Branch the rebase updates (head-name); null when detached.
   branch?: string | null
-  // Set when this Continue finished a rebase OrcaVIP started over an integrated upstream tip.
+  // Set when this Continue finished a rebase Orca started over an integrated upstream tip.
   integratedUpstreamOid?: string
-  // Resulting HEAD when this Continue finished a proven OrcaVIP rebase.
+  // Resulting HEAD when this Continue finished a proven Orca rebase.
   headOid?: string
 }
 export type GitSubmoduleStatus = {
@@ -127,6 +127,8 @@ export type GitStatusResult = {
   operationRunIdentity?: string | null
   head?: string
   branch?: string
+  // True when Git's effective core.ignorecase is enabled; omitted when false, unreadable, or on older hosts.
+  ignoreCase?: boolean
   // Reuse porcelain v2 upstream/ahead/behind metadata to avoid two extra refresh subprocesses.
   upstreamStatus?: GitUpstreamStatus
   ignoredPaths?: string[]
@@ -164,6 +166,8 @@ export type GitUpstreamStatus = {
   // Tip OIDs read for diverged branches so rebase markers and fast polls notice any tip movement.
   headOid?: string
   upstreamOid?: string
+  // Upstream tip; set only when the branch was renamed after its push, so its upstream still has the old name.
+  formerBranchTip?: string
 }
 
 export type GitBranchChangeStatus = 'modified' | 'added' | 'deleted' | 'renamed' | 'copied'

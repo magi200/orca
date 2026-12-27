@@ -1,12 +1,12 @@
 // A read-only Codex session (a bot's look-around or tidy-up): no MCP servers, plugins or web search, and every
-// approval answered by the host from OrcaVIP's allow-list instead of asking a person nobody is watching.
+// approval answered by the host from Orca's allow-list instead of asking a person nobody is watching.
 import {
   codexCommandShells,
   lookAroundShellDecision,
   type ReadOnlySessionMode,
   REPLY_ONLY_REFUSAL
 } from '../../../bots/bot-look-around-policy'
-import { unwrapCodexPowerShell } from '../../../bots/bot-look-around-shell-syntax'
+import { unwrapCodexPowerShell } from '../../../bots/look-around/bot-look-around-shell-syntax'
 import type {
   CodexAppServerConnection,
   CodexAppServerServerRequest
@@ -22,7 +22,7 @@ import { isPlainRecord } from '../../../../shared/validation/plain-record'
 export { codexReadOnlyThreadConfig } from './codex-read-only-thread-config'
 
 const MCP_NOT_OFF =
-  "OrcaVIP couldn't turn off this Codex's MCP servers, so it won't start a read-only run with them."
+  "Orca couldn't turn off this Codex's MCP servers, so it won't start a read-only run with them."
 /** Layers Codex loads over a thread's own config, so a server they turn on stays on. */
 const LAYERS_OVER_THREAD = new Set([
   'legacyManagedConfigTomlFromFile',

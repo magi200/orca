@@ -1,10 +1,10 @@
-// Where an item's linked worker is, by its Dispatch: the host finds it (reopening a terminal OrcaVIP closed),
+// Where an item's linked worker is, by its Dispatch: the host finds it (reopening a terminal Orca closed),
 // so a worker opens even when the Chats tree hasn't loaded its page.
 import {
   structuredSessionOpenFailure,
   type StructuredSessionOpenFailure
 } from '../../../../src/shared/agent-session/view/open-structured-agent-session'
-import type { BotChatTreeWorker } from '../../../../src/shared/bots/bot-chat-tree'
+import type { BotChatTreeWorker } from '../../../../src/shared/bots/chat-tree/bot-chat-tree'
 import type { MobileGroupRoomTarget } from '../../session/native-chat/agent-session/mobile-group-member-room'
 import { mobileStructuredSessionOpenMessage } from '../../session/native-chat/agent-session/mobile-structured-session-open-message'
 import { openMobileStructuredSession } from '../../session/native-chat/agent-session/open-mobile-structured-session'

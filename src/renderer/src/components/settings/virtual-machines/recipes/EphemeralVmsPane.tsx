@@ -12,6 +12,7 @@ import { EphemeralVmRecipeRow } from './EphemeralVmRecipeRow'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
+import { isSupersededClipboardWriteError } from '@/lib/clipboard/clipboard-write-failure'
 import { EPHEMERAL_VMS_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,
@@ -145,10 +146,12 @@ export function EphemeralVmsPane(): React.JSX.Element {
         promptResetTimerRef.current = null
         setPromptCopied(false)
       }, 1500)
-    } catch {
-      toast.error(
-        t('auto.components.settings.EphemeralVmsPane.copyError', 'Could not copy the prompt.')
-      )
+    } catch (error) {
+      if (!isSupersededClipboardWriteError(error)) {
+        toast.error(
+          t('auto.components.settings.EphemeralVmsPane.copyError', 'Could not copy the prompt.')
+        )
+      }
     }
   }
 
@@ -207,7 +210,7 @@ export function EphemeralVmsPane(): React.JSX.Element {
           <WhatItem
             text={t(
               'auto.components.settings.EphemeralVmsPane.whatScaffold',
-              'Writes the recipe & scripts for your provider — connected over an OrcaVIP server or SSH.'
+              'Writes the recipe & scripts for your provider — connected over an Orca server or SSH.'
             )}
           />
           <WhatItem

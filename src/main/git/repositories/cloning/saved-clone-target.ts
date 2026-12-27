@@ -149,15 +149,19 @@ export async function reuseSavedCloneTarget(
   // Only origin names this project's own repo; upstream metadata and avatars may identify its source fork.
   const storedOrigin =
     saved.gitRemoteIdentity?.remoteName === 'origin' ? saved.gitRemoteIdentity : null
+  // Recompute cached keys with the current parser, including older bracketed IPv6 identities.
+  const storedKey = storedOrigin
+    ? (normalizeGitRemoteUrl(storedOrigin.remoteUrl) ?? storedOrigin.canonicalKey)
+    : null
   // Keep settings when the same repository needs its missing folder recreated.
-  if (requestedKey && storedOrigin?.canonicalKey === requestedKey) {
+  if (requestedKey && storedKey === requestedKey) {
     return null
   }
   throw new Error(
-    `"${saved.displayName}" is already an OrcaVIP project at ${saved.path}, and OrcaVIP couldn't confirm that folder is a clone of this URL: ${
+    `"${saved.displayName}" is already an Orca project at ${saved.path}, and Orca couldn't confirm that folder is a clone of this URL: ${
       storedOrigin
-        ? 'OrcaVIP has that project recorded as a different repository'
-        : 'OrcaVIP has no record of which repository that project holds, so it cannot tell whether the folder is missing or holds something else'
-    }. Clone into a different folder name, or remove the project from OrcaVIP.`
+        ? 'Orca has that project recorded as a different repository'
+        : 'Orca has no record of which repository that project holds, so it cannot tell whether the folder is missing or holds something else'
+    }. Clone into a different folder name, or remove the project from Orca.`
   )
 }

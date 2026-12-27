@@ -50,7 +50,7 @@ const slot = {
   host: getRemoteHostPlatform('linux-x64'),
   remoteHome: '/home/u',
   nodePath: '/usr/bin/node',
-  userDataDir: '/home/u/.orcavip',
+  userDataDir: '/home/u/.orca',
   bindHost: '127.0.0.1',
   port: 7777
 }
@@ -59,7 +59,8 @@ function fakeDeployment(onIntent: () => void, host = FakeOrcadHost.deployedOld()
   const phases: string[] = []
   transport.host = host
   transport.exec = (command) => {
-    const recordWrite = /printf %s '([\s\S]+)' > '[^']+' && mv -f '[^']+' '([^']+)'$/u.exec(command)
+    const recordWrite =
+      /printf %s '([\s\S]+)' > '[^']+' && \{ .+ mv -f '[^']+' '([^']+)'; \}$/u.exec(command)
     if (recordWrite?.[1] && recordWrite[2]) {
       const [, json, path] = recordWrite
       host.write(path, json)

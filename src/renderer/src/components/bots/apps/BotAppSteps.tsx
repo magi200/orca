@@ -1,4 +1,4 @@
-// The steps after Add that are neither OrcaVIP's own connector setups nor an app by URL: Webhooks (set up
+// The steps after Add that are neither Orca's own connector setups nor an app by URL: Webhooks (set up
 // in chat) and the one-time Composio account.
 import type { BotOnHost } from '@/lib/bot-hosts'
 import React, { useId, useState } from 'react'
@@ -15,7 +15,7 @@ import { botToolErrorMessage } from '../tools/bot-tools-client'
 import { openComposioPage, saveComposioKey } from '../composio/composio-client'
 import { useComposioKey, type ComposioKeyScope } from '../composio/composio-key-client'
 import { BotAppLogo } from './BotAppRow'
-import { useBotHostLabel } from '../use-bot-host-label'
+import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { BotAppStepHeader, BotAppStepHeading } from './BotAppStepParts'
 
 const FORM_BODY = 'px-6 pt-1 pb-6'

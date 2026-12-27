@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot } from '../../shared/bot-types'
 import type { ConnectorPrompt } from '../../shared/connectors/connector-cloud-contract'
 import { setSecretStore } from '../../shared/secure-storage/secret-store'
-import { makeTestBot } from '../bots/bot.test-fixture'
+import { makeTestBot } from '../bots/core/bot.test-fixture'
 import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
 import type {
   ConversationEvent,
@@ -322,14 +322,14 @@ describe('Lark multi-app prompt replay', () => {
       expect(warnSpy).toHaveBeenCalledTimes(3)
     })
     expect(sendOps('oc_dm_alpha_retry', 'Approve Grep')).toHaveLength(0)
-    expect(replyOps('om_grp_root_alpha_retry', 'Needs attention in OrcaVIP.')).toHaveLength(0)
+    expect(replyOps('om_grp_root_alpha_retry', 'Needs attention in Orca.')).toHaveLength(0)
 
     // Connecting App B replays the pending prompts; both now post once.
     await service.connectApp(CRED_BETA)
     await server.waitForClient(APP_BETA)
     await vi.waitFor(() => {
       expect(sendOps('oc_dm_alpha_retry', 'Approve Grep')).toHaveLength(1)
-      expect(replyOps('om_grp_root_alpha_retry', 'Needs attention in OrcaVIP.')).toHaveLength(1)
+      expect(replyOps('om_grp_root_alpha_retry', 'Needs attention in Orca.')).toHaveLength(1)
     })
   })
 })

@@ -66,15 +66,30 @@ export class TerminalSideEffects {
     if (fact.kind === 'agent-exited' || fact.kind === 'command-finished') {
       this.host.onAgentGone(ptyId)
     }
+    const entry = this.host.trackers().get(ptyId)
+    if (entry) {
+      trackMode2031(entry, fact)
+    }
     if (!this.consumerAvailable) {
       return
     }
-    const entry = this.host.trackers().get(ptyId)
     if (entry?.applyingChunk) {
       entry.pendingFacts.push(fact)
       return
     }
     this.emitBatch(ptyId, [fact])
+  }
+
+  /** A later prompt can subscribe for the shell itself before the mark settles; that one stays. */
+  noteFinishMark(ptyId: string): void {
+    const entry = this.host.trackers().get(ptyId)
+    if (entry?.mode2031) {
+      entry.mode2031 = 'ending'
+    }
+  }
+
+  isMode2031Subscribed(ptyId: string): boolean {
+    return Boolean(this.host.trackers().get(ptyId)?.mode2031)
   }
 
   private emitBatch(ptyId: string, facts: TerminalSideEffectFact[]): void {
@@ -125,34 +140,50 @@ export class TerminalSideEffects {
     run()
   }
 
-  /** Title-only replay batch for renderer (re)attach — the no-attention-replay
-   *  rule: snapshots restore title state, never historical bells/completions. */
+  /** Replay batch for renderer (re)attach — the no-attention-replay rule: snapshots
+   *  restore title and mode-2031 state, never historical bells/completions. */
   titleSnapshot(ptyId: string): TerminalSideEffectBatch | null {
     const tracker = this.host.trackers().get(ptyId)?.tracker
     const recordTitle = this.host.getPty(ptyId)?.lastOscTitle
     const normalizedTitle = tracker?.getLastNormalizedTitle() ?? null
     // Why: a record-fallback snapshot must not replay the bare cursor-agent literal over a
-    // tracker title OrcaVIP synthesized from hooks — but with no tracker title it is the pane's
+    // tracker title Orca synthesized from hooks — but with no tracker title it is the pane's
     // only Cursor identity, so restored/mobile tabs keep it (#10258).
     const rawTitle =
       recordTitle && (normalizedTitle === null || !isCursorNativeAgentTitle(recordTitle))
         ? recordTitle
         : null
-    if (normalizedTitle === null && !rawTitle) {
+    const facts: TerminalSideEffectFact[] = []
+    if (normalizedTitle !== null || rawTitle) {
+      facts.push({
+        kind: 'title',
+        normalizedTitle: normalizedTitle ?? normalizeTerminalTitle(rawTitle!),
+        rawTitle: rawTitle ?? normalizedTitle!
+      })
+    }
+    if (this.isMode2031Subscribed(ptyId)) {
+      facts.push({ kind: '2031-subscribe' })
+    }
+    if (facts.length === 0) {
       return null
     }
     return {
       ptyId,
       seq: this.host.getOutputSequence(ptyId),
       replay: true,
-      facts: [
-        {
-          kind: 'title',
-          normalizedTitle: normalizedTitle ?? normalizeTerminalTitle(rawTitle!),
-          rawTitle: rawTitle ?? normalizedTitle!
-        }
-      ],
+      facts,
       ...this.host.paneOf(ptyId)
     }
+  }
+}
+
+function trackMode2031(entry: RuntimePtyTitleTrackerEntry, fact: TerminalSideEffectFact): void {
+  if (fact.kind === '2031-subscribe') {
+    entry.mode2031 = 'subscribed'
+  } else if (
+    fact.kind === '2031-unsubscribe' ||
+    (fact.kind === 'command-finished' && entry.mode2031 === 'ending')
+  ) {
+    entry.mode2031 = null
   }
 }

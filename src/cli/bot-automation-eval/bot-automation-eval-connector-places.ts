@@ -1,10 +1,10 @@
-// Where the stand-in's connector actions land: places a bot names, resolved as OrcaVIP Cloud resolves
+// Where the stand-in's connector actions land: places a bot names, resolved as Orca Cloud resolves
 // them (a ref, a channel's id or link, a whole name or key), with the shared Linear world's issues
 // and teams first.
 import type { EvalHostState } from './bot-automation-eval-host'
 import { linearMatches } from './bot-automation-eval-linear'
 import { SLACK_PLACES, slackChannelAt, slackWorkspaceNamed } from './bot-automation-eval-slack'
-import { botLinearWorkspaces } from '../../shared/bot-types'
+import { botLinearWorkspaces } from '#shared/bot-types'
 
 /** Whether the bot has Linear connected. */
 export function hasLinear(state: EvalHostState): boolean {
@@ -83,7 +83,7 @@ function worldMessageRef(input: string): string | null {
   return ts !== undefined && SLACK_PLACES.some((place) => place.ref === inChannel) ? ref : null
 }
 
-/** The one place, or message in one, an action's input names, worded as OrcaVIP Cloud refuses. */
+/** The one place, or message in one, an action's input names, worded as Orca Cloud refuses. */
 export function resolvePlace(state: EvalHostState, input: string): PlaceView | Refusal {
   const notFound: Refusal = {
     ok: false,

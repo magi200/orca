@@ -15,6 +15,10 @@ import {
   type RawProjectView
 } from './project-view-config'
 import type { RawProjectV2Field } from './project-view-field-normalization'
+import {
+  fillIssueFieldOptions,
+  startIssueFieldOptionsLookup
+} from './project-view-issue-field-options'
 import { fetchAllItems, fetchItemsCountOnly } from './project-view-items'
 
 export async function getProjectViewTable(
@@ -145,19 +149,22 @@ export async function getProjectViewTable(
       error: {
         type: 'unsupported_layout',
         // Unchecked runtime layout values can reach this branch despite the closed type union.
-        message: `OrcaVIP renders table, board, and roadmap views. This is a ${String(selectedView.layout).replace('_LAYOUT', '').toLowerCase()} view.`
+        message: `Orca renders table, board, and roadmap views. This is a ${String(selectedView.layout).replace('_LAYOUT', '').toLowerCase()} view.`
       },
       ...(typeof count === 'number' ? { totalCount: count } : {})
     }
   }
 
-  const items = await fetchAllItems({
+  const itemsLoad = fetchAllItems({
     owner: args.owner,
     ownerType: args.ownerType,
     projectNumber: args.projectNumber,
     query: effectiveQuery,
     host: args.host
   })
+  // Runs beside item paging; a late answer orders the next load instead of delaying these rows.
+  const issueFieldOptions = startIssueFieldOptionsLookup(selectedView, args)
+  const items = await itemsLoad
   if (!items.ok) {
     return {
       ok: false,
@@ -176,7 +183,7 @@ export async function getProjectViewTable(
       title: project.title,
       url: project.url
     },
-    selectedView,
+    selectedView: fillIssueFieldOptions(selectedView, issueFieldOptions.byFieldId),
     rows: items.rows,
     totalCount: items.totalCount,
     parentFieldDropped: items.parentFieldDropped

@@ -1,4 +1,5 @@
 /** Empty-host claims refuse all referencing state; migrations block only state their manifest cannot carry. */
+import type { StoreParts } from '../../persistence/loading-store/store-parts'
 import type { Store } from '../../persistence/loading-store/store'
 import { getDefaultWorkspaceSession } from '../../../shared/orca-profiles/constants'
 import {
@@ -90,12 +91,12 @@ const CENSUS_DEPENDENCY_KINDS = ORCAD_MIGRATION_DEPENDENCY_KINDS.filter(
 
 /** Block only untransferred dependencies; an unavailable census is unverifiable, never empty. */
 export function collectUntransferredDependentBlockers(
-  store: Pick<Store, 'inspectOrcadMigrationUntransferredDependencies'>,
+  sources: Pick<StoreParts['orcadSourceExport'], 'inspectOrcadMigrationUntransferredDependencies'>,
   manifest: OrcadMigrationManifest
 ): OrcadMigrationBlocker[] {
-  let census: ReturnType<Store['inspectOrcadMigrationUntransferredDependencies']>
+  let census: ReturnType<(typeof sources)['inspectOrcadMigrationUntransferredDependencies']>
   try {
-    census = store.inspectOrcadMigrationUntransferredDependencies(manifest)
+    census = sources.inspectOrcadMigrationUntransferredDependencies(manifest)
   } catch {
     return [
       {
@@ -175,7 +176,7 @@ export function dependentStateSummary(dependencies: OrcadMigrationDependency[]):
 
 export function dependentStateMessage(dependencies: OrcadMigrationDependency[]): string {
   return (
-    'This SSH target is still referenced by saved OrcaVIP state that this host’s OrcaVIP server cannot take ' +
+    'This SSH target is still referenced by saved Orca state that this host’s Orca server cannot take ' +
     `over yet: ${dependentStateSummary(dependencies)}. Remove it, or keep this host in direct SSH mode.`
   )
 }

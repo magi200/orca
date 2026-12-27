@@ -22,7 +22,7 @@ import {
 } from '../../agent-state-rules/blocked-text-layer'
 import { detectAntigravityAnnouncementBlockedReason } from './antigravity-readiness-screen'
 
-// Include OrcaVIP ready titles and agents that state rest in words.
+// Include Orca ready titles and agents that state rest in words.
 const EXPLICIT_IDLE_TITLE_RE = /(^|\s)(ready|idle|done)(\s|$|[.!?])/i
 
 function computeExplicitIdleStatusFromTitle(title: string): AgentStatus | null {
@@ -92,7 +92,14 @@ export function isQuietReadyScreenBody(
     })
     return ruled !== null && isStrongIdle(ruled) && ruled.requiresQuiet
   }
-  return (agent === null || agent === 'muse') && isMuseReadyPromptPreview(waitText)
+  if (agent !== null && agent !== 'muse') {
+    return false
+  }
+  // The tail ignores cursor moves, so a Muse notice drawn above the composer erases the header from it.
+  return (
+    isMuseReadyPromptPreview(waitText) ||
+    (agent === 'muse' && isMuseReadyPromptPreview(readScreenLines()?.join('\n') ?? ''))
+  )
 }
 
 export function isStrongIdle(

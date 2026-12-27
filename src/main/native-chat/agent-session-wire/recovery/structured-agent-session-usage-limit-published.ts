@@ -1,5 +1,5 @@
-import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
-import { AUTO_CONTINUE_GRACE_MS } from '../../../../shared/bots/bot-usage-limit-stop'
+import { isBotGroupMemberSession } from '../../../../shared/bots/groups/bot-group'
+import { AUTO_CONTINUE_GRACE_MS } from '../../../../shared/bots/core/bot-usage-limit-stop'
 import type { AgentSessionUsageLimitContinue } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-usage-limit-continue-wire'
 import type { UsageLimitAccountVerdict } from './structured-agent-session-usage-limit-account-types'
 import type { UsageLimitAccountHolds } from './structured-agent-session-usage-limit-account-hold'
@@ -22,7 +22,7 @@ export function publishedUsageLimitContinue(
   }
 }
 
-/** Whatever kept OrcaVIP's continue from coming, a group stops waiting for it a while after the reset. */
+/** Whatever kept Orca's continue from coming, a group stops waiting for it a while after the reset. */
 export function groupWaitOver(
   id: string,
   cut: HostUsageLimitCut & { resetsAt: number },

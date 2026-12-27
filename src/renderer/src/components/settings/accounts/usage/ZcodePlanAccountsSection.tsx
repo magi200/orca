@@ -13,6 +13,7 @@ import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Label } from '../../../ui/label'
+import { useUsageAfterReset } from '../../../status-bar/usage/useResetCountdownClock'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { collectZcodeUsageWindows, ZcodeUsageWindowView } from './zcode-plan-usage-windows'
 import { ZcodePlanCredentialStatus } from './ZcodePlanCredentialStatus'
@@ -89,7 +90,8 @@ export function ZcodePlanAccountsSection({
   }
 
   const usage = zcodeUsage ?? null
-  const usageWindows = collectZcodeUsageWindows(usage)
+  const { limits: drawnUsage, now: resetNow } = useUsageAfterReset(usage)
+  const usageWindows = collectZcodeUsageWindows(drawnUsage)
   const staleUsageError = usage?.status === 'error' ? (usage.error ?? null) : null
 
   return (
@@ -137,7 +139,7 @@ export function ZcodePlanAccountsSection({
             <p className="text-xs text-muted-foreground">
               {t(
                 'auto.components.settings.ZcodePlanAccountsSection.detailsUnavailable',
-                'Plan credential details are only readable on the computer running OrcaVIP.'
+                'Plan credential details are only readable on the computer running Orca.'
               )}
             </p>
           ) : (
@@ -173,7 +175,7 @@ export function ZcodePlanAccountsSection({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.ZcodePlanAccountsSection.hostOnly',
-            'Change the plan site and API key in the desktop app on the computer running OrcaVIP.'
+            'Change the plan site and API key in the desktop app on the computer running Orca.'
           )}
         </p>
       ) : null}
@@ -262,7 +264,7 @@ export function ZcodePlanAccountsSection({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.ZcodePlanAccountsSection.keyHelp',
-            'Use your coding tool’s plan key. Changing sites changes where OrcaVIP sends it.'
+            'Use your coding tool’s plan key. Changing sites changes where Orca sends it.'
           )}
         </p>
       </SearchableSetting>
@@ -281,7 +283,8 @@ export function ZcodePlanAccountsSection({
         >
           <div className="space-y-1">
             {usageWindows.map((row) => (
-              <ZcodeUsageWindowView key={row.kind} row={row} now={now} />
+              // The minute clock can trail the reset, which would leave a countdown beside 0%.
+              <ZcodeUsageWindowView key={row.kind} row={row} now={Math.max(now, resetNow)} />
             ))}
             {usage?.planType ? (
               <p className="text-xs text-muted-foreground">

@@ -1,8 +1,8 @@
-import { MAIN_WINDOW_KEY } from '../../shared/window-ownership/window-claims'
+import { MAIN_WINDOW_KEY } from '#shared/window-ownership/window-claims'
 import type {
   WindowListEntry,
   WindowOwnershipListResult
-} from '../../shared/window-ownership/window-ownership-contracts'
+} from '#shared/window-ownership/window-ownership-contracts'
 import { getRequiredStringFlag } from '../arguments/flags'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { rejectNonlocalSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
@@ -76,7 +76,7 @@ export function resolveWindowFocusKey(
 function rejectRemoteWindowSelection(flags: ReadonlyMap<string, string | boolean>): void {
   rejectNonlocalSelectionFlags(
     flags,
-    '`orca window` commands; they act only on the OrcaVIP windows of this computer. Drop the flag, or run the command on the other computer.'
+    '`orca window` commands; they act only on the Orca windows of this computer. Drop the flag, or run the command on the other computer.'
   )
 }
 

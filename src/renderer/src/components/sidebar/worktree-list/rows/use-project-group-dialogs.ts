@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { projectRemovalTargets } from '../../workspace-actions/deletion/removal-unsaved-files'
 import { confirmUnsavedDiscard } from '@/store/slices/worktrees/teardown/removed-workspace-unsaved-files'
 import { translate } from '@/i18n/i18n'
+import { projectRemovalMayDestroyRecipeVm } from '@/store/repos/recipe-vm-project-removal'
 import { selectProjectGroupRemovalTargets } from '@/store/project-groups/project-group-removal-targets'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -63,7 +65,7 @@ function reportProjectGroupDeleteFailures(result: {
     toast.error(
       translate(
         'auto.components.sidebar.WorktreeList.b667b59632',
-        'Some projects could not be removed from OrcaVIP'
+        'Some projects could not be removed from Orca'
       ),
       {
         description: translate(
@@ -196,7 +198,7 @@ export function useProjectGroupDialogs(args: {
             description: translate(
               'auto.components.sidebar.WorktreeList.groupRenameFailedDesc',
               // Why: a falsy result also covers RPC timeout/disconnect, so the copy must not assert the host refused.
-              "OrcaVIP could not confirm the new name with the group's host. Recheck the group after reconnecting."
+              "Orca could not confirm the new name with the group's host. Recheck the group after reconnecting."
             )
           }
         )
@@ -228,6 +230,21 @@ export function useProjectGroupDialogs(args: {
     deleteProjectCount > 0 && deleteDialog?.removeContainedProjects === true
   const worktreesByRepo = useAppStore((s) => selectWorktreesByRepo(s))
   const detectedWorktreesByRepo = useAppStore((s) => selectDetectedWorktreesByRepo(s))
+  const runtimeEnvironments = useAppStoreKey('runtimeEnvironments')
+  // Removing a project can destroy its recipe VM, where "folders are not deleted" would be false.
+  const deleteTouchesRecipeVm = useMemo(() => {
+    const members = new Set(deleteTargets?.projects.map(({ id, hostId }) => `${hostId} ${id}`))
+    return (
+      members.size > 0 &&
+      repos.some((repo) => {
+        const hostId = getRepoExecutionHostId(repo)
+        return (
+          members.has(`${hostId} ${repo.id}`) &&
+          projectRemovalMayDestroyRecipeVm({ runtimeEnvironments, worktreesByRepo }, repo, hostId)
+        )
+      })
+    )
+  }, [deleteTargets, repos, runtimeEnvironments, worktreesByRepo])
   const deleteUnsavedTargets = useMemo(
     () =>
       removeContainedProjects && deleteTargets
@@ -281,6 +298,7 @@ export function useProjectGroupDialogs(args: {
     setDeleteDialog,
     deleteProjectCount,
     deleteProjectNames,
+    deleteTouchesRecipeVm,
     removeContainedProjects,
     deleteUnsavedTargets,
     handleCreateGroupFromRepo,

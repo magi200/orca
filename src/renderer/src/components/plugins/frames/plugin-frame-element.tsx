@@ -6,8 +6,6 @@ import { useWebviewDragPassthroughActive } from '../../browser-pane/host-guest/d
 import { pluginWebviewFrameWindow, type PluginFrameWindow } from './plugin-frame-host-lanes'
 import { refuseFocusWhile } from './plugin-frame-focus'
 
-export { moveFocusOutOfPluginFrames, refuseFocusWhile } from './plugin-frame-focus'
-
 /** A mounted plugin frame: a srcdoc `<iframe>` (browser clients) or an isolated `<webview>` guest. */
 export type PluginFrameElement = HTMLElement
 
@@ -90,8 +88,8 @@ export function PluginFrameView({
   onLoad,
   hidden = false
 }: PluginFrameViewProps): React.JSX.Element {
-  // Why: a frame takes the pointer stream from OrcaVIP's document, so a tab dragged over it could not drop here.
-  // Native drags are left alone so plugins still receive file drops from OrcaVIP's explorer.
+  // Why: a frame takes the pointer stream from Orca's document, so a tab dragged over it could not drop here.
+  // Native drags are left alone so plugins still receive file drops from Orca's explorer.
   const dragPassthrough = useWebviewDragPassthroughActive(!hidden, { ignoreNativeDrags: true })
   const dragStyle: React.CSSProperties | undefined = dragPassthrough
     ? { pointerEvents: 'none' }
@@ -102,7 +100,7 @@ export function PluginFrameView({
   if (guest && hidden) {
     return (
       // Inert: the runner must never take focus (keys would vanish into it), and its own
-      // activation never counts; only presses on OrcaVIP's controls do.
+      // activation never counts; only presses on Orca's controls do.
       <div inert aria-hidden="true" className="pointer-events-none absolute size-0 overflow-hidden">
         <webview
           ref={(element: PluginFrameElement | null) => {

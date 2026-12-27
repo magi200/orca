@@ -22,13 +22,8 @@ import {
   type PluginError,
   type PluginRequest
 } from '../../../../shared/plugins/frames/plugin-protocol'
-import {
-  createPanelHandlerFailure,
-  toWorkerErrorMessage,
-  type PluginHostCallError
-} from './plugin-host-call-errors'
+import { createPanelHandlerFailure, toWorkerErrorMessage } from './plugin-host-call-errors'
 
-export type { PluginHostCallError }
 import {
   pluginDataChangedSchema,
   pluginWorkerPanelRequestParamsSchema
@@ -45,7 +40,7 @@ import {
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { createPluginWorkerPendingHostCalls } from './plugin-worker-pending-host-calls'
 
-export type PluginWorkerRuntimeOptions = {
+type PluginWorkerRuntimeOptions = {
   send: (message: PluginEnvelope) => void
   importModule?: (specifier: string) => Promise<unknown>
   /** Runs before the entry imports; the host installs its TypeScript hooks here. */
@@ -53,7 +48,7 @@ export type PluginWorkerRuntimeOptions = {
   exit?: (code: number) => void
 }
 
-export type PluginWorkerRuntime = {
+type PluginWorkerRuntime = {
   handleMessage(raw: unknown): Promise<void>
   /** Awaits deactivate within PLUGIN_WORKER_SHUTDOWN_GRACE_MS, then exits; later calls are no-ops. */
   shutdown(): Promise<void>
@@ -111,10 +106,10 @@ export function createPluginWorkerRuntime(
     const module: unknown = await importModule(entryUrl)
     const activate = readExport(module, 'default')
     if (typeof activate !== 'function') {
-      // Why name it: `export function activate` is the usual slip, and OrcaVIP never calls it.
+      // Why name it: `export function activate` is the usual slip, and Orca never calls it.
       throw new Error(
         typeof readExport(module, 'activate') === 'function'
-          ? `plugin entry ${input.mainEntry} exports activate by name, but OrcaVIP calls the default export: write \`export default function activate(orca)\``
+          ? `plugin entry ${input.mainEntry} exports activate by name, but Orca calls the default export: write \`export default function activate(orca)\``
           : `plugin entry ${input.mainEntry} has no default-exported activate function`
       )
     }
@@ -297,5 +292,7 @@ export function createPluginWorkerRuntime(
 }
 
 function readExport(module: unknown, name: 'default' | 'activate' | 'deactivate'): unknown {
-  return typeof module === 'object' && module !== null && name in module ? module[name] : undefined
+  return typeof module === 'object' && module !== null && name in module
+    ? Reflect.get(module, name)
+    : undefined
 }

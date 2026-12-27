@@ -12,7 +12,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { BotToolSecretRows } from './BotToolSecretRows'
-import type { BotToolDraft } from '../../../../../shared/bots/bot-tool-draft'
+import type { BotToolDraft } from '../../../../../shared/bots/tools/bot-tool-draft'
 
 export function BotToolDetailsFields({
   draft,
@@ -105,7 +105,7 @@ export function BotToolDetailsFields({
           <p hidden={!forBot} className="text-xs text-muted-foreground">
             {t(
               'settings.bots.tools.details.authHint',
-              'If browser sign-in is required, “Sign in” appears after OrcaVIP checks the server.'
+              'If browser sign-in is required, “Sign in” appears after Orca checks the server.'
             )}
           </p>
         </>

@@ -48,7 +48,8 @@ export class PluginSecretsStore {
         return empty
       }
       if (statSync(this.filePath).size > PLUGIN_STORAGE_TOTAL_MAX_BYTES) {
-        return empty
+        // Oversize is as unprovable as a read denial: the keys beyond the cap are still in the file.
+        return null
       }
       const parsed = JSON.parse(readFileSync(this.filePath, 'utf8')) as PersistedSecretsFile
       if (
@@ -99,7 +100,7 @@ export class PluginSecretsStore {
       return {
         ok: false,
         error:
-          'OS keyring is unavailable (Linux basic_text backend); secret not stored. Install and unlock gnome-keyring or kwallet, then restart OrcaVIP.'
+          'OS keyring is unavailable (Linux basic_text backend); secret not stored. Install and unlock gnome-keyring or kwallet, then restart Orca.'
       }
     }
     const file = this.read()

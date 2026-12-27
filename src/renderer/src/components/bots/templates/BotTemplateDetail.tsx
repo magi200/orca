@@ -2,8 +2,8 @@ import { BadgeCheck, Info } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type { BotTemplate } from '../../../../../shared/bots/bot-templates'
-import { botTemplateWord } from '../../../../../shared/bots/bot-template-text'
+import type { BotTemplate } from '../../../../../shared/bots/create/bot-templates'
+import { botTemplateWord } from '../../../../../shared/bots/create/bot-template-text'
 import { BotTemplateComesWith, BotTemplateComesWithHeading } from './BotTemplateComesWith'
 import { BotTemplateMascot } from './BotTemplateMascot'
 import { botTemplateCategoryLabel } from './bot-template-labels'
@@ -39,11 +39,11 @@ export function BotTemplateDetail({
               <span>{botTemplateCategoryLabel(template.category, t)}</span>
               <span className="inline-flex items-center gap-1">
                 <span aria-hidden="true">·</span>
-                {t('bots.templates.publisher', 'by OrcaVIP')}
+                {t('bots.templates.publisher', 'by Orca')}
                 <BadgeCheck
                   className="size-3.5 shrink-0 text-callout-note"
                   role="img"
-                  aria-label={t('bots.templates.official', 'Official OrcaVIP template')}
+                  aria-label={t('bots.templates.official', 'Official Orca template')}
                 />
               </span>
             </p>

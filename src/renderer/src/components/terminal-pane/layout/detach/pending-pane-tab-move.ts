@@ -2,7 +2,7 @@ import { toast } from 'sonner'
 import {
   canMoveNativeChatPaneDraft,
   trackPaneDraftMove
-} from '@/components/native-chat/drafts/native-chat-composer-draft-move'
+} from '@/store/native-chat/drafts/native-chat-composer-draft-move'
 import { translate } from '@/i18n/i18n'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 import {
@@ -34,7 +34,7 @@ export function holdPaneTabMove(
     toast.error(
       translate(
         'terminal.paneMove.draftsUnavailable',
-        'This pane can only move once OrcaVIP has loaded saved chat drafts.'
+        'This pane can only move once Orca has loaded saved chat drafts.'
       )
     )
     return null
@@ -61,7 +61,7 @@ export function reportUnconfirmedPaneMove(): void {
   toast.warning(
     translate(
       'terminal.paneMove.unconfirmed',
-      "OrcaVIP couldn't confirm the pane move. Check your tabs before trying again."
+      "Orca couldn't confirm the pane move. Check your tabs before trying again."
     )
   )
 }

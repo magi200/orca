@@ -1,14 +1,14 @@
 import {
   findEnvironmentEphemeralVmRuntime,
   isEphemeralVmSuspended
-} from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep'
+} from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-environment-sleep'
 import {
   HOST_RECIPE_VM_WAKE_CAPABILITY,
   RECIPE_VM_WAKE_METHOD,
   RUNTIME_ENVIRONMENT_ASLEEP_ERROR_CODE,
   RUNTIME_ENVIRONMENT_WAKING_ERROR_CODE,
   recipeVmWakeIntentFor
-} from '../../../shared/remote-runtime/recipe-vm-wake'
+} from '#shared/remote-runtime/recipe-vm-wake'
 import { environmentFlag } from '../../hosts/remote-server-selection'
 import { resolveEnvironment } from './environments'
 import { desktopWithCapability } from './desktop-with-capability'
@@ -49,7 +49,7 @@ export async function prepareRecipeVmEnvironmentCall(
     }
     throw new RuntimeClientError(
       RUNTIME_ENVIRONMENT_ASLEEP_ERROR_CODE,
-      `The VM behind environment "${environment.name}" is asleep. Run \`orca worktree activate --worktree <selector> ${environmentFlag(environment.id)}\` for its workspace, or open it in OrcaVIP, to wake it.`
+      `The VM behind environment "${environment.name}" is asleep. Run \`orca worktree activate --worktree <selector> ${environmentFlag(environment.id)}\` for its workspace, or open it in Orca, to wake it.`
     )
   }
   const answer = await askDesktopToWake(environment.id)
@@ -60,7 +60,7 @@ export async function prepareRecipeVmEnvironmentCall(
   if (answer === 'unsupported') {
     throw new RuntimeClientError(
       RUNTIME_ENVIRONMENT_ASLEEP_ERROR_CODE,
-      `The VM behind environment "${environment.name}" is asleep, and no running OrcaVIP here can wake it. Open OrcaVIP and open the workspace to wake it.`
+      `The VM behind environment "${environment.name}" is asleep, and no running Orca here can wake it. Open Orca and open the workspace to wake it.`
     )
   }
   if (answer === 'still-waking') {

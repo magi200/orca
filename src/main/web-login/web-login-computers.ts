@@ -1,28 +1,28 @@
 // The other PCs this one is already paired with, reached only through that saved pairing.
 import WebSocket from 'ws'
 import { z } from 'zod'
-import { toRuntimeExecutionHostId } from '../../shared/execution-host/execution-host'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   getPreferredPairedRuntimeConnection,
   type KnownRuntimeEnvironment
-} from '../../shared/remote-runtime/host-catalog/runtime-environments'
-import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '../../shared/remote-runtime/remote-runtime-memory-limits'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { REMOTE_RUNTIME_MAX_INBOUND_FRAME_BYTES } from '#shared/remote-runtime/remote-runtime-memory-limits'
 import {
   PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
   PAIRED_DESKTOP_REVOKE_MOBILE_METHOD,
   type PairedDesktopMobileOfferResult
-} from '../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
-import { parsePairingCode } from '../../shared/remote-runtime/pairing/pairing'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import type { WebLoginGrant } from '../../shared/web-login/web-login-contract'
+} from '#shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import type { WebLoginGrant } from '#shared/web-login/web-login-contract'
 import {
   findRelayableEnvironment,
   listRelayableEnvironments
-} from '../ipc/runtime-environments/mobile-relay/relayable-runtime-environments'
+} from '../runtime/environments/mobile-relay/relayable-runtime-environments'
 import {
   callRuntimeEnvironment,
   subscribeRuntimeEnvironment
-} from '../ipc/runtime-environments/requests/runtime-environment-transport-routing'
+} from '../runtime/environments/requests/runtime-environment-transport-routing'
 
 const CONNECT_TIMEOUT_MS = 10_000
 const MAX_QUEUED_BYTES = 4 * 1024 * 1024

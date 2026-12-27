@@ -46,7 +46,7 @@ export type ExtensionRequestTarget = {
 /**
  * WebRequestPermissions::CanExtensionAccessURL with REQUIRE_HOST_PERMISSION_FOR_URL_AND_INITIATOR,
  * shared by webRequest and declarativeNetRequest. `hostAllowed` is the extension's host grants;
- * an activeTab grant adds only its tab's page origin. OrcaVIP has no runtime host withholding, so
+ * an activeTab grant adds only its tab's page origin. Orca has no runtime host withholding, so
  * access is allowed or denied, never withheld.
  */
 export function canExtensionAccessRequest(
@@ -92,8 +92,11 @@ export class DnrExtensionHostAccess {
   private patternsNow(): CompiledHostPatterns {
     const store = getBrowserExtensionProfileStateStore()
     if (!this.compiled || this.compiledAtRevision !== store.revision) {
-      const granted = store.read(this.profileId, this.extensionId).grantedOrigins
-      this.compiled = compile([...this.requiredPatterns, ...granted])
+      const saved = store.read(this.profileId, this.extensionId)
+      if (!saved) {
+        return compile(this.requiredPatterns)
+      }
+      this.compiled = compile([...this.requiredPatterns, ...saved.grantedOrigins])
       this.compiledAtRevision = store.revision
     }
     return this.compiled

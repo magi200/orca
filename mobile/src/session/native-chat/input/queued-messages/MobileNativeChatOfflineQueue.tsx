@@ -2,7 +2,7 @@ import { Copy } from 'lucide-react-native'
 import { Alert } from 'react-native'
 import { useClipboardWriter } from '../../../../platform/clipboard/clipboard'
 import { useContext, useMemo } from 'react'
-import { isBotGroupMemberSession } from '../../../../../../src/shared/bots/bot-group'
+import { isBotGroupMemberSession } from '../../../../../../src/shared/bots/groups/bot-group'
 import { queuedMessageCardLine } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
 import { mobileTuiAgentLabel } from '../../../../agents/mobile-tui-agents'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
@@ -64,7 +64,7 @@ function OfflineQueueCards({ queue, agent, sessionId }: Props): React.JSX.Elemen
         send.paused === 'failed'
           ? t('chat.offlineQueue.failed', "Couldn't send — tap Send to retry")
           : send.paused === 'closed'
-            ? t('chat.offlineQueue.closed', 'Not sent before OrcaVIP closed')
+            ? t('chat.offlineQueue.closed', 'Not sent before Orca closed')
             : behindPaused
               ? t('chat.offlineQueue.behind', 'Waiting — a message ahead needs attention')
               : switchesTo

@@ -39,7 +39,7 @@ const request = lazyZodSchema(() =>
 // The launcher unset NODE_OPTIONS for this Node; OpenCode's own login shell sets it up again.
 const env: NodeJS.ProcessEnv = { ...process.env }
 
-// The launcher's stdin EOF, including OrcaVIP's death, cancels the task.
+// The launcher's stdin EOF, including Orca's death, cancels the task.
 const launcher = new AbortController()
 let started = false
 const lines = new SearchSubprocessLineAccumulator(OPENCODE_WSL_TEXT_TASK_REQUEST_MAX_BYTES)
@@ -89,7 +89,8 @@ async function start(line: string): Promise<void> {
         if (context?.captureVersion) {
           readVersionStdout = launch.readStdout
         }
-        return spawnSupervisedAgent(launch, launch.env)
+        // This program runs without the app, whose native owner is not in the distro.
+        return spawnSupervisedAgent(launch, launch.env, { scriptOwner: true })
       },
       stop: (child) => killSourceControlAgentProcess(child)
     })

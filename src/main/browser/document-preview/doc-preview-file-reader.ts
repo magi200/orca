@@ -6,7 +6,7 @@ import { IMAGE_AND_PDF_PREVIEW_MIME_TYPES } from '../../../shared/file-preview/f
 import { MEDIA_FILE_MIME_TYPES } from '../../../shared/file-preview/media-mime-types'
 import { BINARY_PROBE_BYTES, isBinaryBuffer } from '../../../shared/file-preview/binary-buffer'
 import { isDocPreviewHtmlPath } from '../../../shared/document-preview/doc-preview-file-access'
-import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
+import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
 import {
   resolveDocPreviewAuthorityPaths,
   resolveDocPreviewCandidatePath,
@@ -16,7 +16,7 @@ import {
   type DocPreviewGrant
 } from './doc-preview-grant-registry'
 import { takeDocPreviewReadIntent, type DocPreviewReadIntent } from './doc-preview-read-intent'
-import { getRuntimeEnvironmentRegistryRoot } from '../../ipc/runtime-environments/catalog/runtime-environment-registry-root'
+import { getRuntimeEnvironmentRegistryRoot } from '../../runtime/environments/catalog/runtime-environment-registry-root'
 import {
   readDocPreviewGrantedFile,
   readDocPreviewTerminalFile
@@ -46,7 +46,7 @@ const UNSERVABLE_ASSET_PREVIEW_MESSAGE = 'This workspace cannot send this file t
 const TRUNCATED_PREVIEW_MESSAGE = 'This document is too large for the server to send in full.'
 
 const RUNTIME_DOC_PREVIEW_UPDATE_REQUIRED_MESSAGE =
-  'Secure document previews require a newer OrcaVIP on the paired machine. Update it and try again.'
+  'Secure document previews require a newer Orca on the paired machine. Update it and try again.'
 
 function isTooLargeReadError(error: unknown): boolean {
   return error instanceof Error && error.message === RUNTIME_TOO_LARGE_ERROR

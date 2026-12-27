@@ -20,14 +20,14 @@ import { parentCwdNextSteps, withWorktreeSelectorRecovery } from './worktree-sel
 import { getOptionalParentSelector } from '../workspace-selection/caller-folder-workspace'
 import { getEnvParentWorkspace, type CreateParentSelector } from './worktree-create-parent-selector'
 import {
-  resolveCrossEnvironmentParent,
   resolveCrossEnvironmentParentWithOwner,
+  resolveCrossEnvironmentSetParent,
   resolveParentEnvironment
 } from './worktree-parent-environment'
 
 const CALLER_PARENT_INFERENCE_BUDGET_MS = 3_000
 
-/** This machine's own OrcaVIP, where a caller-relative parent (active, current, this terminal) lives. */
+/** This machine's own Orca, where a caller-relative parent (active, current, this terminal) lives. */
 export function callerOrcaClient(client: RuntimeClient): RuntimeClient {
   return client.isRemote ? new RuntimeClient(client.userDataPath, undefined, null, null) : client
 }
@@ -38,7 +38,7 @@ function serverLabel(client: RuntimeClient): string {
 
 /** `worktree create`'s parent fields. A parent in another environment (--parent-environment, or
  * active/current against a server) is sent as a verified cross-store ref; with no parent flag, the
- * caller's own workspace is inferred on this machine's OrcaVIP. */
+ * caller's own workspace is inferred on this machine's Orca. */
 export async function resolveCreateParentFields(
   client: RuntimeClient,
   args: {
@@ -115,7 +115,7 @@ type RemoteCallerContext = {
   callerAgentSessionId?: string
 }
 
-/** No parent flag against a server: this machine's OrcaVIP resolves the caller's env, terminal and cwd
+/** No parent flag against a server: this machine's Orca resolves the caller's env, terminal and cwd
  * context exactly as its same-machine create would. Short of a valid parent it creates unnested with
  * one note, and noParent keeps the server's own create-time inference from nesting it anyway. */
 async function inferCallerCrossStoreParent(
@@ -123,7 +123,7 @@ async function inferCallerCrossStoreParent(
   context: RemoteCallerContext,
   cwd: string
 ): Promise<Record<string, unknown>> {
-  // Optional nesting must not hold up the server create behind a stalled OrcaVIP on this machine.
+  // Optional nesting must not hold up the server create behind a stalled Orca on this machine.
   const startedAt = Date.now()
   const local = new RuntimeClient(
     client.userDataPath,
@@ -132,7 +132,7 @@ async function inferCallerCrossStoreParent(
     null
   )
   let localTimedOut = false
-  // No OrcaVIP running here, or cwd outside its workspaces: no cwd context.
+  // No Orca running here, or cwd outside its workspaces: no cwd context.
   const cwdContext = await resolveWorktreeCreateCwdContext(cwd, local, false).catch(
     (error: unknown): Awaited<ReturnType<typeof resolveWorktreeCreateCwdContext>> => {
       localTimedOut = error instanceof RuntimeClientError && error.code === 'runtime_timeout'
@@ -154,12 +154,12 @@ async function inferCallerCrossStoreParent(
   // The budget is this machine's: time spent on the server's status doesn't count.
   const remainingMs = CALLER_PARENT_INFERENCE_BUDGET_MS - (Date.now() - startedAt)
   if (localTimedOut || remainingMs <= 0) {
-    return notNested("this machine's OrcaVIP didn't answer in time.")
+    return notNested("this machine's Orca didn't answer in time.")
   }
   try {
     const status = (await client.call<RuntimeStatus>('status.get')).result
     if (!supportsCrossStoreLineage(status.capabilities)) {
-      return notNested(`${serverLabel(client)} needs an OrcaVIP update to nest across machines.`)
+      return notNested(`${serverLabel(client)} needs an Orca update to nest across machines.`)
     }
     const resolved = (
       await local.call<
@@ -265,19 +265,22 @@ export async function resolveSetParentFields(
   client: RuntimeClient
 ): Promise<{
   crossStoreParent?: CrossStoreParentRef
+  botOwner?: WorkspaceBotOwner
   parentWorktree?: string
   matchFolderWorkspaces?: true
+  takeBotOwnership?: true
 }> {
   const environment = await resolveParentEnvironment(flags, client)
   if (environment) {
-    return {
-      crossStoreParent: await resolveCrossEnvironmentParent(client, { flags, cwd, environment })
-    }
+    return await resolveCrossEnvironmentSetParent(client, { flags, cwd, environment })
   }
   const raw = getOptionalStringFlag(flags, 'parent-worktree')
   const rawKey = raw?.startsWith('id:') ? raw.slice('id:'.length) : raw
   if (rawKey && parseWorkspaceKey(rawKey)?.type === 'folder') {
-    return { parentWorktree: await assertFolderParentSetSupportedBy(client, rawKey) }
+    return {
+      parentWorktree: await assertFolderParentSetSupportedBy(client, rawKey),
+      takeBotOwnership: true
+    }
   }
   const parentWorktree = await withWorktreeSelectorRecovery(
     getOptionalParentSelector(flags, cwd, client),
@@ -285,10 +288,13 @@ export async function resolveSetParentFields(
     raw
   )
   if (parentWorktree && parseWorkspaceKey(parentWorktree)?.type === 'folder') {
-    return { parentWorktree: await assertFolderParentSetSupportedBy(client, parentWorktree) }
+    return {
+      parentWorktree: await assertFolderParentSetSupportedBy(client, parentWorktree),
+      takeBotOwnership: true
+    }
   }
   return parentWorktree && mayNameFolderWorkspace(parentWorktree)
-    ? { parentWorktree, matchFolderWorkspaces: true }
+    ? { parentWorktree, matchFolderWorkspaces: true, takeBotOwnership: true }
     : { parentWorktree }
 }
 

@@ -24,7 +24,7 @@ import { installedPluginControls, type InstalledRowHandlers } from '../list/Plug
 import { PluginChips } from '../list/PluginChips'
 import type { PluginPagePreview } from '../state/use-plugin-catalog'
 import type { PluginLogsState } from '../state/use-plugin-logs'
-import { pluginPublisherNotice } from '../presentation/plugin-publisher-trust'
+import { pluginPublisherNotice } from '@/store/plugins/installation/plugin-publisher-trust'
 import { PluginNotOfficialWarning } from '../review/PluginNotOfficialWarning'
 import {
   pluginAuthor,
@@ -67,7 +67,7 @@ type PluginDetailPageProps = {
 function sourceLabel(entry: PluginListEntry, t: Translate = translate): string | null {
   const source = entry.installed?.source
   if (entry.installed?.bundled || source?.kind === 'bundled') {
-    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with OrcaVIP')
+    return t('auto.components.settings.PluginDetailPage.bundled', 'Bundled with Orca')
   }
   if (source?.kind === 'local-path') {
     return t('auto.components.settings.PluginDetailPage.localFolder', 'Local folder')

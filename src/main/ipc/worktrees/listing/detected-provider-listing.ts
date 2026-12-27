@@ -28,11 +28,11 @@ import {
   findExactRepoOwner,
   hasConflictingStoredWorktreeOwner,
   isCapturedRepoCurrent
-} from './worktree-host-ownership'
+} from '../../../workspaces/catalog/worktree-host-ownership'
 import {
   applyFreshDetectedWorktreeScanSideEffects,
   listDetectedGitWorktrees
-} from './detected-worktree-scan-cache'
+} from '../../../workspaces/catalog/detected-worktree-scan-cache'
 import {
   getLocalWorktreeCatalogVersion,
   isLocalWorktreeScanGenerationCurrent,
@@ -48,12 +48,14 @@ import { classifyWorktreeScanFailure } from '../../../../shared/worktree/catalog
 import { scanUntilNotOvertaken } from '../../../workspaces/catalog/overtaken-scan-rerun'
 import { withoutInFlightWorktreeCreates } from '../../../workspaces/creation/worktree-create-in-flight'
 import { releaseWslStoppedWorktreeRescan } from '../../../wsl/discovery/wsl-stopped-worktree-rescan-registry'
-import { composeWorktreeId } from '../../../../shared/worktree/id'
+import { composeWorktreeId } from '#shared/worktree/id'
 import { settleOwnCheckouts } from '../../../workspaces/ownership/settle-own-checkouts'
 import { isUnavailableWorktreeCatalogRoot } from '../../../workspaces/catalog/worktree-catalog-scan-availability'
+import { WorktreeRecordsUnreadableError } from '../../../git/worktrees/catalog/worktree-list-from-records'
 import { listUnavailableLocalWorktrees } from './unavailable-local-worktree-listing'
 import {
   captureWslRescanLifetime,
+  overtakenWorktreeRelist,
   rescanWorktreesWhenWslDistroRuns,
   wslDistroNotRunningForScanFailure
 } from './wsl-stopped-worktree-listing'
@@ -233,8 +235,16 @@ export async function listDetectedWorktreesForCapturedRepo(
           return supersedeOrStop()
         }
         loggedWorktreeListFailures.delete(`${activeRepo.id}:${activeRepo.path}`)
+        overtakenWorktreeRelist.listed(activeRepo.id)
         if (rescanLive()) {
-          releaseWslStoppedWorktreeRescan(activeRepo.id)
+          const unchecked = gitWorktrees.find(
+            (worktree) => typeof worktree.uncheckedInWslDistro === 'string'
+          )
+          if (typeof unchecked?.uncheckedInWslDistro === 'string') {
+            rescanWorktreesWhenWslDistroRuns(activeRepo.id, unchecked.uncheckedInWslDistro)
+          } else {
+            releaseWslStoppedWorktreeRescan(activeRepo.id)
+          }
         }
         // Rows describe scan-start generation, which clients order against applied create/remove replies.
         return {
@@ -257,8 +267,15 @@ export async function listDetectedWorktreesForCapturedRepo(
       },
       () => isCurrent() && !providerAbort?.signal.aborted
     )
+    if (!attempt.superseded) {
+      return attempt.result
+    }
+    const aborted = abortedResult()
+    if (!aborted && isCurrent()) {
+      overtakenWorktreeRelist.overtaken(repo.id)
+    }
     // Stale rejection preserves client rows; non-authoritative replacement could hide newly created worktrees.
-    return attempt.superseded ? (abortedResult() ?? null) : attempt.result
+    return aborted ?? null
   } catch (err) {
     const aborted = abortedResult()
     if (aborted) {
@@ -271,7 +288,7 @@ export async function listDetectedWorktreesForCapturedRepo(
     const unavailableReason = describeWorktreeScanFailure(err)
     const failureKind = classifyWorktreeScanFailure(unavailableReason)
     // A distro the gate would not start, or an offline bridge, is expected: keep stored rows
-    // (so each can still be removed from OrcaVIP), and re-list once a stopped distro runs.
+    // (so each can still be removed from Orca), and re-list once a stopped distro runs.
     const wslDistroStopped = wslDistroNotRunningForScanFailure(err)
     if (wslDistroStopped || wslBridgeOfflineRefusalDistro(err) !== null) {
       if (wslDistroStopped && rescanLive()) {
@@ -290,7 +307,7 @@ export async function listDetectedWorktreesForCapturedRepo(
       err
     )
     return metaFallback(
-      isUnavailableWorktreeCatalogRoot(err)
+      isUnavailableWorktreeCatalogRoot(err) || err instanceof WorktreeRecordsUnreadableError
         ? listUnavailableLocalWorktrees(store, repo, readRepoAllMeta())
         : [],
       { unavailableReason, failureKind }

@@ -11,7 +11,9 @@ import { waitForWslProcessesInCloseGrace } from '../../../../wsl/execution/wsl-c
 import { admitWslTranscriptPath } from '../../../../native-chat/transcript-filesystem/wsl-transcript-running-admission'
 import { noteWslDistroMayHaveStopped } from '../../../../wsl/discovery/wsl-background-distro-gate'
 import { createOpenCodeSqliteProcessClient } from './session-scanner-opencode-sqlite-process-client'
+import { OPENCODE_SQLITE_PROCESS_TIMEOUT_EXIT_CODE } from './session-scanner-opencode-sqlite-process-framing'
 import type { OpenCodeSqliteWorkerClient } from './session-scanner-opencode-sqlite-worker-client'
+import { reportGuestReaderFailure } from './opencode-wsl-guest-reader-failure'
 import type { OpenCodeWslRuntime } from './session-scanner-opencode-wsl-runtime'
 import { buildRelayAiVaultServiceEnv } from '../../../scan-service/session-scanner-service-env'
 import { AiVaultScanIssueError } from '../../../parsing/session-scan-issues'
@@ -96,7 +98,7 @@ export async function openCodeWslClient(
     throw new AiVaultScanIssueError(aiVaultScanIssueText('openCodeWslReaderNotPrepared'))
   }
   if (runtime.error !== undefined) {
-    // The preparing placeholder is OrcaVIP's own table text; real setup failures stay verbatim.
+    // The preparing placeholder is Orca's own table text; real setup failures stay verbatim.
     throw runtime.error === AI_VAULT_SCAN_ISSUE_COPY.openCodeWslReaderPreparing
       ? new AiVaultScanIssueError(aiVaultScanIssueText('openCodeWslReaderPreparing'))
       : new Error(runtime.error)
@@ -123,7 +125,21 @@ export async function openCodeWslClient(
           await waitForPromiseWithSignal(admitWslTranscriptPath(dbPath), spawnSignal)
         },
         // The reader dying may mean its distro stopped: a respawn must not trust an older running read.
-        onUnexpectedExit: () => noteWslDistroMayHaveStopped(distro)
+        onUnexpectedExit: (code) => {
+          noteWslDistroMayHaveStopped(distro)
+          if (runtime.isGuestProgram && code !== 0) {
+            reportGuestReaderFailure({
+              distro,
+              reason: code === OPENCODE_SQLITE_PROCESS_TIMEOUT_EXIT_CODE ? 'timed_out' : 'crashed',
+              code
+            })
+          }
+        },
+        onOverdue: () => {
+          if (runtime.isGuestProgram) {
+            reportGuestReaderFailure({ distro, reason: 'timed_out', code: null })
+          }
+        }
       })
       clients.set(key, client)
     }

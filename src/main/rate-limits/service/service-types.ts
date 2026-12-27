@@ -44,7 +44,7 @@ export type OpenCodeGoRateLimitConfig = {
 }
 
 export type OpenCodeGoResolvedConfig = OpenCodeGoRateLimitConfig & {
-  /** Explicit OrcaVIP override; empty means fall back to OpenCode's own store and env. */
+  /** Explicit Orca override; empty means fall back to OpenCode's own store and env. */
   apiKey: string
   /** Set when the saved override exists but cannot be decrypted. */
   apiKeyError: string | null
@@ -85,6 +85,15 @@ export type DeepSeekResolvedConfig = {
   error: string | null
 }
 
+export type OpenCodeGoConfigResolver = () => OpenCodeGoRateLimitConfig
+export type OpenCodeGoApiKeyResolver = () => string | null | Promise<string | null>
+export type MiniMaxConfigResolver = () => MiniMaxRateLimitConfig | Promise<MiniMaxRateLimitConfig>
+export type ZcodePlanConfigResolver = () =>
+  | ZcodePlanRateLimitConfig
+  | Promise<ZcodePlanRateLimitConfig>
+export type DeepSeekConfigResolver = () =>
+  | DeepSeekRateLimitConfig
+  | Promise<DeepSeekRateLimitConfig>
 export type GeminiCliOAuthEnabledResolver = () => boolean
 export type ClaudeOAuthUsageEnabledResolver = () => boolean
 export type MuseUsageEnabledResolver = () => boolean

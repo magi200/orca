@@ -1,5 +1,5 @@
 // `orca google default`: the account Google commands and automation rules use when they name none.
-import type { GoogleStatusView } from '../../shared/google/google-connect-types'
+import type { GoogleStatusView } from '#shared/google/google-connect-types'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getPresentStringFlag } from '../arguments/flags'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
@@ -30,7 +30,7 @@ export const GOOGLE_DEFAULT_HANDLERS: Record<string, CommandHandler> = {
     if (defaultAccount === undefined) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Update OrcaVIP on this computer to pick a default Google account.'
+        'Update Orca on this computer to pick a default Google account.'
       )
     }
     const accounts = status.result.accounts.map((entry) => entry.email)

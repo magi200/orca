@@ -1,11 +1,11 @@
-// Each inline place a bot asks for OrcaVIP sign-in, signed out and once Sign in carried it on.
+// Each inline place a bot asks for Orca sign-in, signed out and once Sign in carried it on.
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
-import type { ConnectorOffer } from '../../../../../shared/bots/bot-connector-offer'
+import type { ConnectorOffer } from '../../../../../shared/bots/connectors/bot-connector-offer'
 import { NativeChatConnectorOfferCard } from '../../native-chat/NativeChatConnectorOfferCard'
 import { NativeChatBotKickoffContext } from '../../native-chat/native-chat-bot-kickoff-view'
 import { chatTakingSends } from './orca-sign-in.test-fixture'

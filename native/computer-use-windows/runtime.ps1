@@ -843,15 +843,18 @@ function Find-OrcaProcess([string]$Query) {
         $processNeedle = $processNeedle.Substring(0, $processNeedle.Length - 4)
     }
 
-    $match = $processes | Where-Object {
-        $_.ProcessName -ieq $processNeedle -or
-        "$($_.ProcessName).exe" -ieq $needle -or
-        $_.MainWindowTitle -ieq $needle -or
-        $_.MainWindowTitle -ilike "*$needle*"
-    } | Select-Object -First 1
-    if ($null -ne $match) {
-        Assert-OrcaProcessAllowed $match
-        return $match
+    # Why: any window title can mention another app, so the process name beats every title.
+    $matchers = @(
+        { $_.ProcessName -ieq $processNeedle -or "$($_.ProcessName).exe" -ieq $needle },
+        { $_.MainWindowTitle -ieq $needle },
+        { ([string]$_.MainWindowTitle).IndexOf($needle, [System.StringComparison]::OrdinalIgnoreCase) -ge 0 }
+    )
+    foreach ($matcher in $matchers) {
+        $match = $processes | Where-Object $matcher | Select-Object -First 1
+        if ($null -ne $match) {
+            Assert-OrcaProcessAllowed $match
+            return $match
+        }
     }
 
     throw "appNotFound(`"$Query`")"
@@ -917,7 +920,7 @@ function Assert-OrcaInputAllowed($Process) {
     $ownLevel = [OrcaDesktopWin32]::GetProcessIntegrityLevel($PID)
     # Why: UIPI silently drops input to a higher-integrity process; unknown levels proceed as before.
     if ($targetLevel -lt 0 -or $ownLevel -lt 0 -or $targetLevel -le $ownLevel) { return }
-    throw "target_elevated: $(Get-OrcaAppName $Process) runs as administrator, so Windows blocks input to it from OrcaVIP; no input was sent"
+    throw "target_elevated: $(Get-OrcaAppName $Process) runs as administrator, so Windows blocks input to it from Orca; no input was sent"
 }
 
 function Get-OrcaWindowFrame([IntPtr]$WindowHandle, $RootElement) {
@@ -2044,7 +2047,7 @@ function Invoke-OrcaLaunchApp($Operation) {
         if ($name.Contains($fragment.Replace(" ", ""))) { throw "appBlocked(`"$name`")" }
     }
     $activate = [bool]$Operation.activate
-    # Why: OrcaVIP runs this script with ELECTRON_RUN_AS_NODE=1, which would start an Electron app as bare Node.
+    # Why: Orca runs this script with ELECTRON_RUN_AS_NODE=1, which would start an Electron app as bare Node.
     Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
     $startedAt = (Get-Date).AddSeconds(-1)
     try {

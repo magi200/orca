@@ -15,7 +15,7 @@ import { partialRuntimeStore } from '../../../runtime/construction/test-context/
 import { installRealWorkerThreadChildProcesses } from '../../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { setWorktreeCatalogRouteResolver } from '../../../workspaces/catalog/repo-worktree-catalog-route'
 import { listDetectedWorktreesForCapturedRepo } from './detected-provider-listing'
-import { invalidateDetectedWorktreeScanCache } from './detected-worktree-scan-cache'
+import { invalidateDetectedWorktreeScanCache } from '../../../workspaces/catalog/detected-worktree-scan-cache'
 import { listKnownLocalWorktrees } from './known-local-worktree-listing'
 
 const git = promisify(execFile)
@@ -75,12 +75,12 @@ it('answers from the last good scan only, and never as proof of what exists', as
     await scan()
     expect(knownPaths()).toEqual(lastListed)
 
-    // Removed outside OrcaVIP: still offered, not authoritative, and its saved record survives the read.
+    // Removed outside Orca: still offered, not authoritative, and its saved record survives the read.
     await git('git', ['worktree', 'remove', linkedPath], { cwd: repoPath })
     expect(knownPaths()).toEqual(lastListed)
     expect(metadata[linkedId]?.displayName).toBe('Task')
 
-    // OrcaVIP knows the project changed, so only a scan may answer.
+    // Orca knows the project changed, so only a scan may answer.
     invalidateDetectedWorktreeScanCache(repo.id)
     expect(knownPaths()).toEqual([])
     await scan()

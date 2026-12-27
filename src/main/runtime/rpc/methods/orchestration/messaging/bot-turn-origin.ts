@@ -1,26 +1,26 @@
 // Where a bot's running turn's work started, read as cheaply as an optional answer allows: the newest
-// turn by index alone and OrcaVIP's request records by id, so a person's thread or a handed-over
+// turn by index alone and Orca's request records by id, so a person's thread or a handed-over
 // request's place. Nothing reads the chat's history, its automation runs or its earlier record; an
 // automation's prompt names no place here (its record can't say which thread its results answer).
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
-import type { BotRequestAsker } from '../../../../../../shared/bots/bot-acts-for'
+import type { BotRequestAsker } from '../../../../../../shared/bots/access/bot-acts-for'
 import {
   readBotActingTurnWithin,
   type BotWakingPlace
 } from '../../../../../bots/access/bot-request-asker'
 import { requestAskersOf } from '../../../../../bots/access/bot-request-askers-of'
-import { requireStructuredHost } from '../../../../../bots/bot-chat-session'
+import { requireStructuredHost } from '../../../../../bots/chats/bot-chat-session'
 import {
   isSuppressedSlackAskTurn,
   verifyDirectSlackOrigin,
   type BotItemSlackOrigin
-} from '../../../../../bots/bot-item-slack-origin'
+} from '../../../../../bots/items/bot-item-slack-origin'
 import {
   isRootTurnRecord,
   isRootUserMessage,
   turnMessages
-} from '../../../../../bots/bot-turn-messages'
+} from '../../../../../bots/turns/bot-turn-messages'
 import { chatPaneKey } from '../../../../../external-conversations/external-conversation-chat'
 import { getProfileUserDataPath } from '../../../../../orca-profiles/profile-storage-paths'
 import {
@@ -43,7 +43,9 @@ async function readNewestTurn(
   const conversation = target
     ? { ...target.key, ...(target.slackPlace ? { slackPlace: target.slackPlace } : {}) }
     : link
-  const recorded = chatId ? db.getBotConversationActsFor(chatId)?.actsFor : undefined
+  const recorded = chatId
+    ? db.botConversationActsFor.getBotConversationActsFor(chatId)?.actsFor
+    : undefined
   const reads = await (await requireStructuredHost(runtime)).journalReads(sessionId)
   const base = { latestTurns: 1, turnShape: true, anchorsOnly: true }
   const retry = fallback === 'always' || (fallback === 'slack' && link?.source === 'slack')

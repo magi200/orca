@@ -11,6 +11,7 @@ import { Button } from '../../ui/button'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { FileContent } from '../loading/editor-panel-content-types'
 import PluginCustomEditorFrame from './PluginCustomEditorFrame'
+import type { EditorTabViewStateOwner } from '@/lib/editor/view-state/editor-view-state-cache'
 import { ExternalFileChangeBanner } from '../external-changes/ExternalFileChangeBanner'
 import {
   editorBytesDocument,
@@ -53,7 +54,7 @@ function SurfaceMessage({
 }
 
 /**
- * A bytes editor: OrcaVIP pages the file from the host that owns it (local, SSH or a paired runtime),
+ * A bytes editor: Orca pages the file from the host that owns it (local, SSH or a paired runtime),
  * caps its size, and hands the frame only the bytes, never a path. Its edits replace the whole
  * document and save through the tab's save pipeline.
  */
@@ -62,13 +63,17 @@ export default function PluginBytesCustomEditorSurface({
   file,
   fileContent,
   onSave,
-  reloadContent
+  reloadContent,
+  viewStateKey,
+  viewStateOwner
 }: {
   editor: ActivePluginCustomEditor
   file: OpenFile
   fileContent: FileContent
   onSave: (content: string) => Promise<boolean>
   reloadContent: (file: OpenFile) => void
+  viewStateKey: string
+  viewStateOwner: EditorTabViewStateOwner
 }): React.JSX.Element {
   const t = useTranslate()
   const [state, setState] = useState<BytesState>({ status: 'ok' })
@@ -152,7 +157,7 @@ export default function PluginBytesCustomEditorSurface({
       <SurfaceMessage>
         {t(
           'auto.components.editor.PluginBytesCustomEditorSurface.unsupported',
-          "{{value0}} can't read this file from where it is stored. Update the OrcaVIP server that hosts it, or switch to Source.",
+          "{{value0}} can't read this file from where it is stored. Update the Orca server that hosts it, or switch to Source.",
           { value0: editor.title }
         )}
       </SurfaceMessage>
@@ -183,6 +188,8 @@ export default function PluginBytesCustomEditorSurface({
         <PluginCustomEditorFrame
           editor={editor}
           fileId={fileId}
+          viewStateKey={viewStateKey}
+          viewStateOwner={viewStateOwner}
           content=""
           readOnly={file.readOnly === true}
           onContentChange={noopContentChange}

@@ -85,7 +85,7 @@ function SmartWorkspaceSourcePopover({
           <div role="alert" className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
             {t(
               'auto.components.error.boundaries.RecoverableRenderErrorBoundary.ab855c11f4',
-              'This part of OrcaVIP hit an error.'
+              'This part of Orca hit an error.'
             )}
             <Button
               ref={resultsRetryRef}
@@ -117,7 +117,7 @@ function SmartWorkspaceSourcePopover({
         {sourcesOpen || SourceResults.isLoaded() ? (
           <SourceResults.WithFallback
             fallback={
-              // Suspense can hold even a fast Retry for 300 ms before revealing the results.
+              // Avoid flashing a loading state on a fast load or Retry.
               <DelayedLoadingStatus
                 label={t('common.loading', 'Loading…')}
                 delayMs={350}

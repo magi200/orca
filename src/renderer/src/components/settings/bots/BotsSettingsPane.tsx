@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { botQueueFollowUps } from '../../../../../shared/bots/bot-follow-up-behavior'
+import { botQueueFollowUps } from '../../../../../shared/bots/settings/bot-follow-up-behavior'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
@@ -8,7 +8,7 @@ import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-b
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
-import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { SettingsGroup, SettingsGroupHeader } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
@@ -16,7 +16,7 @@ import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/wor
 import { useBotSettingsAccounts, useBotSettingsComputers } from './bot-settings-computers'
 import { BotAccountGroup, BotComputerGroup } from './BotSettingsGroups'
 
-/** The bots switch and this computer's bot settings, then each OrcaVIP account and each computer with bots. */
+/** The bots switch and this computer's bot settings, then each Orca account and each computer with bots. */
 export function BotsSettingsPane({
   settings,
   updateSettings,

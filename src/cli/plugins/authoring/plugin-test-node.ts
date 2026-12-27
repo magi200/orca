@@ -1,4 +1,8 @@
+import { resolveNodePartnerDaemonHost } from '../../../main/daemon/executable-host/linux/orcad-node-partner-daemon'
+import { NODE_RUNTIME_PIN } from '#shared/node-runtime/node-runtime-pin'
+import { isBunAotExecutable } from '#shared/runtime/bun-compiled-executable'
 import { getPackagedElectronExecutable } from '../../runtime/app-launch/packaged-cli-interpreter'
+import { RuntimeClientError } from '../../runtime/connection/types'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,7 +15,7 @@ const MIN_NODE = [20, 6] as const
 export type PluginTestNode = {
   /** Absolute path of the executable to run. */
   program: string
-  /** Extra environment: OrcaVIP's own runtime needs ELECTRON_RUN_AS_NODE to act as Node. */
+  /** Extra environment: Orca's own runtime needs ELECTRON_RUN_AS_NODE to act as Node. */
   env: Record<string, string>
   source: 'system' | 'orca'
   version: string
@@ -41,7 +45,7 @@ function supports(version: string): boolean {
 }
 
 /**
- * The Node to run plugin tests with: the author's `node` when it is new enough, else OrcaVIP's own
+ * The Node to run plugin tests with: the author's `node` when it is new enough, else Orca's own
  * runtime, so tests run on a machine with no Node installed. The probe asks `node` for its own
  * absolute path from an empty folder: on Windows a bare name resolves in the working directory
  * first, and the plugin folder may hold a planted `node.exe`.
@@ -66,6 +70,22 @@ export async function selectPluginTestNode(
   const program = space > 0 ? answer.slice(space + 1) : ''
   if (version && program && supports(version)) {
     return { program, env: {}, source: 'system', version }
+  }
+  if (!deps.electron && isBunAotExecutable()) {
+    // A Bun server cannot run a script file; the Node build installed beside it can.
+    const partner = await resolveNodePartnerDaemonHost()
+    if (!partner) {
+      throw new RuntimeClientError(
+        'unsupported_runtime',
+        `Checking a plugin here needs Node.js ${MIN_NODE.join('.')} or later. Install Node.js on this computer and try again.`
+      )
+    }
+    return {
+      program: partner.execPath,
+      env: {},
+      source: 'orca',
+      version: `v${NODE_RUNTIME_PIN.version}`
+    }
   }
   return {
     program: deps.execPath,

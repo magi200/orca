@@ -4,7 +4,8 @@ import {
   buildManagedCommandHook,
   MANAGED_HOOK_TIMEOUT_SECONDS,
   type HookCommandConfig,
-  type HookDefinition
+  type HookDefinition,
+  type HooksConfig
 } from '../../../agent-hooks/installation/configuration/hook-config-schema'
 import { getSharedManagedScriptPath } from '../../../agent-hooks/installation/scripts/managed-hook-script-path'
 import { writeHooksJson } from '../../../agent-hooks/installation/configuration/hooks-json-write'
@@ -46,10 +47,17 @@ export function getConfigPath(runtimeHomePath: string = getOrcaManagedCodexHomeP
 
 export function writeCodexHooksJson(
   configPath: string,
-  hooks: Record<string, HookDefinition[]>
+  hooks: Record<string, HookDefinition[]>,
+  /** `otherFields` keeps the file's own fields, for a home that can be the user's ~/.codex. */
+  options?: { managedHome?: boolean; otherFields?: HooksConfig }
 ): void {
   // Codex rejects unknown top-level fields such as plugin bookkeeping's _managed.
-  writeHooksJson(configPath, { hooks })
+  writeHooksJson(
+    configPath,
+    { ...options?.otherFields, hooks },
+    // A managed home's linked hooks.json is the user's own file: replace the link, keep their file.
+    { replaceLink: options?.managedHome && configPath !== getSystemConfigPath() }
+  )
 }
 
 export function getCodexConfigTomlPath(
@@ -72,7 +80,7 @@ export const CODEX_EVENT_LABEL: Record<(typeof CODEX_EVENTS)[number], CodexEvent
 }
 
 // Codex's hook review lists unnamed hooks as "Hook N"; Codex hashes this, so changing it needs a new command form.
-const CODEX_MANAGED_HOOK_STATUS_MESSAGE = 'Reporting status to OrcaVIP'
+const CODEX_MANAGED_HOOK_STATUS_MESSAGE = 'Reporting status to Orca'
 
 export function getCodexManagedHookStatusMessage(command: string): string | undefined {
   return codexHookCommandCarriesStatusMessage(command)

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { isUnnamedAgyLogin } from '../../../antigravity/agy-login-key'
+import { isUnnamedAgyLogin } from '../../../antigravity/login/agy-login-key'
 import {
   AgentSessionAcquisitionExitProvenError,
   AgentSessionAcquisitionExitUnprovenError,
@@ -166,7 +166,7 @@ export async function startAcpStructuredSession(
       // Wait briefly for process exit so startup failures include final diagnostics.
       await waitForAcpExit(connection, graceMs(), attempt.signal)
     }
-    // OrcaVIP closing the connection first, such as on a sign-in line it cannot read, is the start's
+    // Orca closing the connection first, such as on a sign-in line it cannot read, is the start's
     // cause; the exit its cleanup then causes is not the agent ending unanswered. Capture
     // spontaneous exit before close can classify it as requested.
     const exitedOnItsOwn =

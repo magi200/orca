@@ -17,7 +17,7 @@ export type StructuredAgentSessionRestartCut = {
   waitingOnPerson?: true
   /** A crash that did not prove the agent exited: it may still be running. */
   exitUnproven?: true
-  /** OrcaVIP handed the cut back to the agent but never saw it taken: it may be running. */
+  /** Orca handed the cut back to the agent but never saw it taken: it may be running. */
   continuationUnconfirmed?: true
   /** The lead's turn had finished; only its background work was cut. */
   leadDone?: true
@@ -52,6 +52,7 @@ export type StructuredAgentSessionRestartResume = {
   passOverAutomatic: (recordedBy: number) => Promise<void>
   /** Every chat's offered cut, from one read of the offers. */
   offeredCuts: () => Promise<ReadonlyMap<string, StructuredAgentSessionRestartCut>>
+  stoppedTurn?: (sessionId: string) => Promise<string | undefined>
   /** The cut a restart left in this chat: its offer (from `offered` when read already), else the
    *  journal's own stop row. */
   cutOf: (

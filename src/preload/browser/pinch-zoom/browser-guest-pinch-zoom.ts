@@ -3,7 +3,7 @@ import {
   BROWSER_PINCH_ZOOM_CHANNEL,
   isTrackpadPinch,
   type BrowserPinchZoomCommand
-} from '../../../shared/browser/guest-lifecycle/browser-pinch-zoom'
+} from '#shared/browser/guest-lifecycle/browser-pinch-zoom'
 import {
   isVerticalScroller,
   isViewportScrollLocked,
@@ -31,7 +31,7 @@ function scrollsInside(event: WheelEvent): boolean {
 }
 
 /**
- * Chromium applies a webview's pinch zoom to the window around it, so OrcaVIP enlarges the webview element
+ * Chromium applies a webview's pinch zoom to the window around it, so Orca enlarges the webview element
  * instead: this picks the view, the element draws it. Inert until the element enables it.
  */
 export function installBrowserGuestPinchZoom(

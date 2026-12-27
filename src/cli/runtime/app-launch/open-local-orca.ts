@@ -1,7 +1,8 @@
-import type { CliStatusResult } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import type { CliStatusResult } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { launchOrcaApp } from '../launch'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../connection/types'
-import type { RuntimeRpcSuccess } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { sleep } from '#shared/timers/sleep'
 
 type ReadStatus = () => Promise<RuntimeRpcSuccess<CliStatusResult>>
 type OpenWindowInBackground = (options: {
@@ -27,7 +28,7 @@ export async function openLocalOrca(
         throwDesktopActivationBlocked()
       }
       if (!requested) {
-        // Relaunching a running OrcaVIP would hand it the foreground, so ask it to show its own window.
+        // Relaunching a running Orca would hand it the foreground, so ask it to show its own window.
         const asked =
           status?.result.runtime.reachable === true &&
           (await askToOpenWindow(openWindowInBackground))
@@ -40,12 +41,12 @@ export async function openLocalOrca(
         return status
       }
     }
-    await delay(250)
+    await sleep(250)
   } while (Date.now() - startedAt < timeoutMs)
 
   throw new RuntimeClientError(
     'runtime_open_timeout',
-    'Timed out waiting for an OrcaVIP desktop window. The runtime may still be running headlessly.'
+    'Timed out waiting for an Orca desktop window. The runtime may still be running headlessly.'
   )
 }
 
@@ -81,8 +82,6 @@ async function askToOpenWindow(openWindowInBackground: OpenWindowInBackground): 
 function throwDesktopActivationBlocked(): never {
   throw new RuntimeClientError(
     'desktop_activation_blocked',
-    'OrcaVIP is running headlessly and cannot open a desktop window on this runtime (for example, because it runs on its own virtual display or the persistent terminal provider is unavailable). Quit OrcaVIP normally and start the app again; do not use open -n.'
+    'Orca is running headlessly and cannot open a desktop window on this runtime (for example, because it runs on its own virtual display or the persistent terminal provider is unavailable). Quit Orca normally and start the app again; do not use open -n.'
   )
 }
-
-const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))

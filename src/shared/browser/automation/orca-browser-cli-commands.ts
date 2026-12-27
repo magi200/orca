@@ -109,18 +109,25 @@ export const ORCA_BROWSER_CLI_COMMAND_KEYS = {
   ]
 } as const satisfies Record<string, readonly string[]>
 
+// Why full paths: root commands such as `orca tab move` share a first word with browser ones.
 const BROWSER_COMMAND_PATHS: readonly (readonly string[])[] = [
-  ...new Set<string>(
-    Object.values(ORCA_BROWSER_CLI_COMMAND_KEYS).flatMap((keys) =>
-      keys.map((key) => key.split(' ')[0])
-    )
+  // Alias of `browser identity get`; the keys above only list commands that have a handler.
+  ['browser', 'identity', 'show'],
+  ...Object.values(ORCA_BROWSER_CLI_COMMAND_KEYS).flatMap((keys) =>
+    keys.flatMap((key) => {
+      const words = key.split(' ')
+      if (key === 'open-url' || words[0] === 'browser') {
+        return [words]
+      }
+      return [['browser', ...words], words]
+    })
   )
-].map((word) => [word])
+]
 const VALUE_FLAGS = [...CLI_GLOBAL_VALUE_FLAGS, 'page']
 
 export type OrcaBrowserCommand = {
   pageId: string | null
-  /** The command names another OrcaVIP, so activity on this one is not its own. */
+  /** The command names another Orca, so activity on this one is not its own. */
   selectsOtherHost: boolean
 }
 

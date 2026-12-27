@@ -1,4 +1,4 @@
-// Guards STA-25020 (#61148): Claude Code starts with OrcaVIP MCP servers must not wait on
+// Guards STA-25020 (#61148): Claude Code starts with Orca MCP servers must not wait on
 // mcp-needs-auth-cache.json I/O, must not spawn a cold WSL home probe, and must coalesce bursts
 // and skip rereading unchanged cache files under one profile.
 import type * as FsPromises from 'node:fs/promises'
@@ -12,7 +12,7 @@ import {
   CLAUDE_PROFILE_POINTER_ENV,
   CLAUDE_USER_CONFIG_DIR_ENV
 } from '../../../shared/agent-accounts/claude/claude-profile-routing'
-import { changeBotToolEntries } from '../../bots/bot-tools-file'
+import { changeBotToolEntries } from '../../bots/tools/bot-tools-file'
 import { withTerminalMcpServers } from '../../mcp-servers/terminal/terminal-mcp-launch'
 import { clearWslHomeCache } from '../../wsl/discovery/wsl-home-cache'
 import { forgetClaudeNeedsAuth } from './claude-needs-auth-cache'

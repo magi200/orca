@@ -3,6 +3,7 @@ import type {
   AgentSessionOptionCatalog,
   CatalogModel
 } from '../../../agent-session/options/catalog-providers/agent-session-option-catalog-types'
+import { listedModelDescribing } from '../../../agent-session/options/model-catalog/structured-agent-session-listed-model'
 import type { AgentType } from '../../../agent-status/contracts/agent-status-types'
 import type {
   SessionOptionDescriptor,
@@ -45,7 +46,7 @@ type PersistSelection = (args: {
 
 export type NativeChatPtySessionOptionsSurface = SessionOptionsSurface & {
   recordOutgoingCommand(command: string): void
-  /** Fills what the chat holds no value for with the options OrcaVIP launched its agent with. */
+  /** Fills what the chat holds no value for with the options Orca launched its agent with. */
   fillAppliedSessionOptions(values: Readonly<Record<string, SessionOptionValue>>): void
   /** Applies what the running agent reports. `forNewModel` holds values that are not news on their
    *  own (an unchanged effort) but describe a model the session switches to. */
@@ -96,7 +97,12 @@ export function createNativeChatPtySessionOptions(
   }
 
   const activeModels = (): readonly CatalogModel[] =>
-    withTrackedNativeChatModel(catalog, models, record)
+    withTrackedNativeChatModel(
+      catalog,
+      models,
+      record,
+      (modelId) => listedModelDescribing(models, undefined, modelId)?.options
+    )
   let snapshot = buildNativeChatSessionOptionSnapshot({
     catalog,
     models: activeModels(),

@@ -81,14 +81,16 @@ export type CodexAppServerConnection = {
   readonly launchAccount?: CodexLaunchAccountBinding
   /** Present when the terminal daemon runs this app-server for the chat. */
   readonly relay?: {
-    /** Stable per-app-server daemon relay id, preserved across OrcaVIP restarts while the server lives. */
+    /** Stable per-app-server daemon relay id, preserved across Orca restarts while the server lives. */
     readonly relayId?: string
     /** It kept running from before this app started; its thread is already loaded and live. */
     readonly reattached: boolean
     /** The app-server runs for this chat alone, so every thread it loads is one of the chat's. */
     readonly ownServer: boolean
-    /** Lets the kept output through once the chat can route it. */
-    releaseOutput: () => void
+    /** Lets the kept output through once the chat can route it; settles once all is handed on. */
+    releaseOutput: () => Promise<void>
+    /** Kept output isn't all handed on yet, though answers to new requests already pass it. */
+    holdsOutput?: () => boolean
     /** Work the daemon saw end while no app was attached, keyed per marker group. */
     endedWork: () => Record<string, string[][]> | undefined
     /** Work the daemon carried open across the restart, keyed per marker group. */
@@ -104,6 +106,7 @@ export type CodexAppServerConnection = {
     claimHelper?: (threadId: string) => boolean
     /** Whether another chat on the shared server owns this thread. */
     heldByOther?: (threadId: string) => boolean
+    heldThreads?: () => ReadonlySet<string>
     /** What each thread read here was spawned by (null: not a spawned agent), shared by every chat
      *  on the server; it never changes once Codex starts the thread. */
     spawnSources?: CodexThreadSpawnSources

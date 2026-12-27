@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { botAutomationWhen } from '../../bots/bot-automation-when'
+import { botAutomationWhen } from '../../bots/automations/bot-automation-when'
 import { hasAutomationSchedule } from '../../../../../shared/automation-event-triggers'
 import { waitRunsAt } from '../../../../../shared/automation-once'
 import type { Automation } from '../../../../../shared/automations/automation-definition'
@@ -20,7 +20,7 @@ export function automationCadenceLabel(
   t: Translate = translate,
   intlLocale?: string
 ): string {
-  // A wait stores a schedule no OrcaVIP reaches: it reads "Once", then any events it waits for.
+  // A wait stores a schedule no Orca reaches: it reads "Once", then any events it waits for.
   if (automation.once && !hasAutomationSchedule(automation)) {
     return [t('automations.once', 'Once'), botAutomationWhen(automation)]
       .filter(Boolean)

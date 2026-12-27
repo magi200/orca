@@ -5,7 +5,7 @@ import {
   ORCHESTRATION_ENABLED_STORAGE_KEY,
   ORCHESTRATION_SETUP_DISMISSED_STORAGE_KEY,
   notifyOrchestrationSetupStateChanged
-} from '@/components/orchestration/setup/orchestration-setup-state'
+} from '@/lib/skills/orchestration-setup-state'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ChatUiHereTipDialog } from './ChatUiHereTipDialog'
 import { BotsTeammateTipDialog } from './BotsTeammateTipDialog'
@@ -248,7 +248,7 @@ export default function FeatureTipsModal(): JSX.Element | null {
           toast.warning(
             t(
               'auto.components.feature.tips.FeatureTipsModal.1da82af45b',
-              'OrcaVIP CLI needs attention'
+              'Orca CLI needs attention'
             ),
             {
               description:
@@ -267,7 +267,7 @@ export default function FeatureTipsModal(): JSX.Element | null {
               ? error.message
               : t(
                   'auto.components.feature.tips.FeatureTipsModal.cliInstallFailed',
-                  'Failed to install OrcaVIP CLI.'
+                  'Failed to install Orca CLI.'
                 )
           if (
             import.meta.env.DEV &&

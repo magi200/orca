@@ -1,6 +1,6 @@
 import React from 'react'
 import { toast } from 'sonner'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import {
   useBotSettingsAccounts,
   useBotSettingsComputers
@@ -25,10 +25,10 @@ import { BotConnectorRow } from '../connectors/BotConnectorRow'
 import { BotConnectorSection } from '../connectors/bot-connector-people'
 import type { BotConnectorTitle } from '../connectors/bot-connector-titles'
 import { BotHowToAsk } from '../connectors/BotHowToAsk'
-import { botErrorMessage } from '../bot-presentation'
+import { botErrorMessage } from '../core/bot-presentation'
 import { BotWhoCanAskInsetList } from '../access/BotWhoCanAskInsetList'
 import { useConnectorSetup } from '../connectors/ConnectorSetupDialogs'
-import { useBotHostLabel } from '../use-bot-host-label'
+import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { botDiscordErrorMessage, discordHowToAsk } from './bot-discord-copy'
 import { DISCORD } from './BotDiscordSetupFlow'
 import { useOwnedDiscordSetup } from './DiscordSetupMount'
@@ -129,7 +129,7 @@ export function BotDiscordCard(p: {
           )
         : t(
             'bots.discord.connection.removeLastNote',
-            'People in {{server}} can no longer ask {{name}}, and its Discord people and roles here are cleared. OrcaVIP disconnects {{server}} from your account and stays in Discord if another OrcaVIP account still uses it.',
+            'People in {{server}} can no longer ask {{name}}, and its Discord people and roles here are cleared. Orca disconnects {{server}} from your account and stays in Discord if another Orca account still uses it.',
             vars
           ),
       confirmLabel: t('bots.discord.connection.removeConfirm', 'Remove'),

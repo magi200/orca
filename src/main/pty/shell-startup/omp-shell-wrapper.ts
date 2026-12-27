@@ -1,4 +1,4 @@
-// Typed OMP needs OrcaVIP's status extension explicitly; preserve PI_CODING_AGENT_DIR as the user's mutable auth/config/session home.
+// Typed OMP needs Orca's status extension explicitly; preserve PI_CODING_AGENT_DIR as the user's mutable auth/config/session home.
 
 const OMP_SUBCOMMANDS = [
   '__complete',
@@ -37,7 +37,7 @@ const OMP_SUBCOMMANDS = [
 
 export function getPosixOmpShellWrapper(): string {
   const subcommands = OMP_SUBCOMMANDS.map((value) => `'${value}'`).join('|')
-  return `# Why: OMP does not auto-load OrcaVIP's managed status extension; wrap only
+  return `# Why: OMP does not auto-load Orca's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
 __orca_omp_should_skip_extension() {
@@ -58,18 +58,28 @@ __orca_omp_cwd_is_usable() {
     [[ -d "$__orca_physical_cwd" && "$__orca_physical_cwd" -ef . ]]
   fi
 }
+__orca_omp_exec() {
+  if [[ "\${OSTYPE:-}" == darwin* ]]; then
+    # Why only omp: macOS gives it Orca's Dock icon, but Claude Code needs the ID to recognize its terminal (#21768).
+    # Why exec: macOS bash would stay the foreground process instead of omp. The last command keeps
+    # the shell's own not-found message, which automations read; an alias would hide that omp is missing.
+    ( unset -f omp; unalias omp 2>/dev/null || :; unset __CFBundleIdentifier; command -v omp >/dev/null && exec omp "$@"; command omp "$@" )
+  else
+    command omp "$@"
+  fi
+}
 __orca_omp_invoke() {
   local __orca_use_extension="$1"
   shift
   if [[ $__orca_use_extension -eq 1 && -n "\${ORCA_OMP_STATUS_EXTENSION:-}" && -f "\${ORCA_OMP_STATUS_EXTENSION}" ]]; then
     if [[ "\${1:-}" == "launch" ]]; then
       shift
-      command omp launch --extension "\${ORCA_OMP_STATUS_EXTENSION}" "$@"
+      __orca_omp_exec launch --extension "\${ORCA_OMP_STATUS_EXTENSION}" "$@"
     else
-      command omp --extension "\${ORCA_OMP_STATUS_EXTENSION}" "$@"
+      __orca_omp_exec --extension "\${ORCA_OMP_STATUS_EXTENSION}" "$@"
     fi
   else
-    command omp "$@"
+    __orca_omp_exec "$@"
   fi
 }
 __orca_omp() {
@@ -80,11 +90,11 @@ __orca_omp() {
     # Why: a restored shell can retain the deleted directory inode after its path is recreated.
     (
       if [[ -z "$__orca_logical_cwd" ]]; then
-        printf 'OrcaVIP: OMP cannot start because no terminal working directory is available. Open a new terminal in an existing directory.\\n' >&2
+        printf 'Orca: OMP cannot start because no terminal working directory is available. Open a new terminal in an existing directory.\\n' >&2
         return 1
       fi
       if ! builtin cd -P -- "$__orca_logical_cwd" 2>/dev/null; then
-        printf 'OrcaVIP: OMP cannot access the terminal working directory "%s". Open a new terminal in an existing directory.\\n' "$__orca_logical_cwd" >&2
+        printf 'Orca: OMP cannot access the terminal working directory "%s". Open a new terminal in an existing directory.\\n' "$__orca_logical_cwd" >&2
         return 1
       fi
       __orca_omp_invoke "$__orca_use_extension" "$@"
@@ -108,7 +118,7 @@ fi
  */
 export function getPowerShellOmpShellWrapper(): string {
   const skip = ['help', '--help', '-h', '--version', '-v', ...OMP_SUBCOMMANDS].join(' ')
-  return `# Why: OMP does not auto-load OrcaVIP's managed status extension; wrap only
+  return `# Why: OMP does not auto-load Orca's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
 if ($env:ORCA_OMP_STATUS_EXTENSION -or -not (Test-Path Function:omp)) {
@@ -130,9 +140,8 @@ if ($env:ORCA_OMP_STATUS_EXTENSION -or -not (Test-Path Function:omp)) {
                 }
                 $argv = @($js) + $argv
             }
-            $argv = @(__OrcaEscapeNativeArgs $exe $argv)
         }
-        if ($exe) { & $exe @argv } else {
+        if ($exe) { $argv = @(__OrcaEscapeNativeArgs $exe $argv); & $exe @argv } else {
             $global:LASTEXITCODE = 127
             Write-Error "omp not found, or its batch file cuts multi-line prompts"
         }

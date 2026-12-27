@@ -20,6 +20,8 @@ import { initWebDeviceKeySupport } from './runtime/security/web-device-key-suppo
 import { startWebPresenceReporter } from './runtime/client/web-presence-reporter'
 import { pairingRevisionOf, readKeylessPairingRevision } from './runtime/client/web-runtime-session'
 import { WebPairingSecurityNotice } from './pairing/WebPairingSecurityNotice'
+// Its listeners must attach before the keyboard router, which stops keys they need to see.
+import '../lib/keyboard/keyboard-input-modality'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { useTranslate } from '@/i18n/use-translate'
 import { installOsFileDropCancellationGuard } from '../lib/files/drop/os-file-drop-cancellation-guard'
@@ -62,7 +64,7 @@ function WebRoot({ keylessPairingRevision }: WebRootProps): React.JSX.Element {
     if (startupDecision.kind === 'auto-save-runtime-offer') {
       saveStoredWebRuntimeEnvironment(
         createStoredWebRuntimeEnvironment({
-          name: 'OrcaVIP Server',
+          name: 'Orca Server',
           offer: startupDecision.offer,
           previousEnvironment: readStoredWebRuntimeEnvironment()
         })
@@ -110,7 +112,7 @@ function WebRootBoundary(props: WebRootProps): React.JSX.Element {
     <RecoverableRenderErrorBoundary
       boundaryId="web.root"
       surface="web-root"
-      title={t('app.recoverableError.webTitle', 'OrcaVIP web hit a renderer error.')}
+      title={t('app.recoverableError.webTitle', 'Orca web hit a renderer error.')}
       description={t(
         'app.recoverableError.webDescription',
         'Retry the web client or reconnect to the paired runtime.'

@@ -25,6 +25,7 @@ import { verifyOrcadManagedServing } from './orcad-managed-serving-verify'
 export type OrcadTerminalCensusRequestOptions = {
   releaseFinishedAutomationTerminals?: boolean
   assessChatRestart?: boolean
+  keepRunningTurns?: boolean
   pauseChatSends?: boolean
   /** Close the server's terminal admission this long before counting; 0 reopens it. */
   closeAdmissionForMs?: number
@@ -85,6 +86,7 @@ export async function requestOrcadTerminalCensus(
           ? { releaseFinishedAutomationTerminals: true }
           : {}),
         ...(options.assessChatRestart ? { assessChatRestart: true } : {}),
+        ...(options.keepRunningTurns ? { keepRunningTurns: true } : {}),
         ...(options.pauseChatSends ? { pauseChatSends: true } : {}),
         // Older servers safely omit both unsupported admission request and reply fields.
         ...(options.closeAdmissionForMs === undefined
@@ -99,14 +101,14 @@ export async function requestOrcadTerminalCensus(
           !status.ok ||
           !status.result.capabilities?.includes(ORCAD_TERMINAL_CENSUS_RUNTIME_CAPABILITY)
         ) {
-          throw new Error('This host’s OrcaVIP server does not report a terminal census.')
+          throw new Error('This host’s Orca server does not report a terminal census.')
         }
         if (
           options.admissionFenceId &&
           !status.result.capabilities?.includes(ORCAD_MANAGED_STOP_FENCE_RUNTIME_CAPABILITY)
         ) {
           throw new Error(
-            'This host’s OrcaVIP server does not support a managed stop admission fence.'
+            'This host’s Orca server does not support a managed stop admission fence.'
           )
         }
       },

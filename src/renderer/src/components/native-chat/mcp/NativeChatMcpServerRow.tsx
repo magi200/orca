@@ -22,7 +22,9 @@ import { useDeferredPending } from './use-deferred-pending'
 
 export type McpServerAction = Exclude<AgentSessionMcpOperation, { action: 'status' }>
 
-const DOT_CLASS: Record<Exclude<AgentSessionMcpServer['status'], 'pending'>, string> = {
+const DOT_CLASS: Record<Exclude<AgentSessionMcpServer['status'], 'pending'>, string> & {
+  pending?: undefined
+} = {
   connected: 'bg-status-success',
   'needs-auth': 'bg-status-warning',
   failed: 'bg-destructive',
@@ -63,7 +65,7 @@ export function NativeChatMcpServerRow({
   /** Where the agent runs: only an agent on this computer receives the browser's sign-in callback. */
   runtime: 'local' | 'remote'
   hostName?: string
-  /** OrcaVIP signs in to this server itself, in its own sign-in dialog. */
+  /** Orca signs in to this server itself, in its own sign-in dialog. */
   signInWithOrca?: () => void
   /** This row's sign-in in progress. */
   signIn: AgentSessionMcpSignIn | null

@@ -9,19 +9,19 @@ import { planRealHomeCodexHookEntries } from '../../../codex/hooks/reconciliatio
 import { getPosixManagedCommand as getCursorPosixManagedCommand } from '../../../cursor/hook-script'
 import { quoteStartupArg } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 
-describe('createManagedCommandMatcher ownership across OrcaVIP hook builders', () => {
+describe('createManagedCommandMatcher ownership across Orca hook builders', () => {
   it('matches Codex POSIX and Windows hook commands and keeps real-home planning idempotent', () => {
     const matchesCodex = createManagedCommandMatcher('codex-hook.sh')
     const posixCommand = buildCodexHookCommand(
-      '/Users/dev/.orcavip/orcavip-hooks/codex-hook.sh',
+      '/Users/dev/.orca/agent-hooks/codex-hook.sh',
       'darwin'
     )
     const windowsBare = buildCodexHookCommand(
-      'C:\\Users\\dev\\.orcavip\\orcavip-hooks\\codex-hook.cmd',
+      'C:\\Users\\dev\\.orca\\agent-hooks\\codex-hook.cmd',
       'win32'
     )
     const windowsSpaced = buildCodexHookCommand(
-      'C:\\Users\\Jane & Doe\\.orcavip\\orcavip-hooks\\codex-hook.cmd',
+      'C:\\Users\\Jane & Doe\\.orca\\agent-hooks\\codex-hook.cmd',
       'win32',
       { SystemRoot: 'C:\\Windows' }
     )
@@ -72,32 +72,32 @@ describe('createManagedCommandMatcher ownership across OrcaVIP hook builders', (
     }
   })
 
-  it('rejects composite or user-modified commands referencing OrcaVIP hook scripts', () => {
+  it('rejects composite or user-modified commands referencing Orca hook scripts', () => {
     const matchesCodex = createManagedCommandMatcher('codex-hook.sh')
     const matchesCursor = createManagedCommandMatcher('cursor-hook.sh')
     const matchesCopilot = createManagedCommandMatcher('copilot-hook.sh')
 
-    const codexPosix = buildCodexHookCommand('/Users/dev/.orcavip/orcavip-hooks/codex-hook.sh', 'darwin')
+    const codexPosix = buildCodexHookCommand('/Users/dev/.orca/agent-hooks/codex-hook.sh', 'darwin')
     expect(matchesCodex(`${codexPosix}; echo user`)).toBe(false)
     expect(
       matchesCodex(
-        'if [ -n "${MY_USER_VAR-}" ] && [ -f "/Users/dev/.orcavip/orcavip-hooks/codex-hook.sh" ]; then /bin/sh "/Users/dev/.orcavip/orcavip-hooks/codex-hook.sh"; fi'
+        'if [ -n "${MY_USER_VAR-}" ] && [ -f "/Users/dev/.orca/agent-hooks/codex-hook.sh" ]; then /bin/sh "/Users/dev/.orca/agent-hooks/codex-hook.sh"; fi'
       )
     ).toBe(false)
     expect(
       matchesCodex(
-        'C:\\Windows\\System32\\cmd.exe --% /d /v:off /c @"C:/Users/dev/.orcavip/orcavip-hooks/codex-hook.cmd" & echo user'
+        'C:\\Windows\\System32\\cmd.exe --% /d /v:off /c @"C:/Users/dev/.orca/agent-hooks/codex-hook.cmd" & echo user'
       )
     ).toBe(false)
     expect(
       matchesCopilot(
-        'C:/Windows/System32/cmd.exe /d /c C:/Users/dev/.orcavip/orcavip-hooks/copilot-hook.cmd SessionStart & echo user'
+        'C:/Windows/System32/cmd.exe /d /c C:/Users/dev/.orca/agent-hooks/copilot-hook.cmd SessionStart & echo user'
       )
     ).toBe(false)
     expect(
       matchesCursor(
         `/bin/sh -c ${quoteStartupArg(
-          getCursorPosixManagedCommand('/Users/dev/.orcavip/orcavip-hooks/cursor-hook.sh', 'stop'),
+          getCursorPosixManagedCommand('/Users/dev/.orca/agent-hooks/cursor-hook.sh', 'stop'),
           'posix'
         )}; echo user`
       )

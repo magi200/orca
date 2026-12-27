@@ -32,18 +32,22 @@ export async function readSupervisedOrcadBase(
   appRoot: string,
   userDataPath: string
 ): Promise<SupervisedOrcadBase | null> {
-  // A compiled server's CLI names its own `orcad` folder as the app root.
-  const root = basename(appRoot) === 'orcad' ? dirname(appRoot) : appRoot
-  try {
-    await stat(join(root, 'bin', 'orca-ide'))
-    const manifest = parseOrcadServerTarballManifest(await readFile(join(root, 'VERSION'), 'utf8'))
-    if (manifest) {
-      const build = { orcadVersion: manifest.orcadVersion, dir: join(root, 'orcad') }
-      const { appVersion, runtime } = manifest
-      return { kind: 'tarball', appVersion, runtime, build: async () => build }
+  // A compiled server's CLI names its own `orcad` folder as the app root; an install may have that name too.
+  const roots = basename(appRoot) === 'orcad' ? [appRoot, dirname(appRoot)] : [appRoot]
+  for (const root of roots) {
+    try {
+      await stat(join(root, 'bin', 'orca-ide'))
+      const manifest = parseOrcadServerTarballManifest(
+        await readFile(join(root, 'VERSION'), 'utf8')
+      )
+      if (manifest) {
+        const build = { orcadVersion: manifest.orcadVersion, dir: join(root, 'orcad') }
+        const { appVersion, runtime } = manifest
+        return { kind: 'tarball', appVersion, runtime, build: async () => build }
+      }
+    } catch {
+      // Not a server tarball; it may be the desktop package.
     }
-  } catch {
-    // Not a server tarball; it may be the desktop package.
   }
   return basename(appRoot) === PACKAGED_APP_ROOT_NAME
     ? readPackageBase(appRoot, userDataPath)
@@ -60,7 +64,7 @@ export function readBootBase(
     code: 'orcad_boot_base_unreadable',
     slot: null,
     retry: true,
-    diagnostic: `The installed OrcaVIP package could not be read, so nothing was started: ${errorMessage(error)}`
+    diagnostic: `The installed Orca package could not be read, so nothing was started: ${errorMessage(error)}`
   }))
 }
 
@@ -72,7 +76,7 @@ async function readPackageBase(
   const pkg: unknown = JSON.parse(await readFile(join(appRoot, 'out', 'package.json'), 'utf8'))
   const appVersion = pkg && typeof pkg === 'object' && 'version' in pkg ? pkg.version : null
   if (typeof appVersion !== 'string' || !isValidAppVersion(appVersion)) {
-    throw new Error(`the installed OrcaVIP package names no valid version (${String(appVersion)}).`)
+    throw new Error(`the installed Orca package names no valid version (${String(appVersion)}).`)
   }
   const manifest = await readFile(
     join(dirname(appRoot), 'orcad-template', ORCAD_TEMPLATE_MANIFEST_FILENAME),

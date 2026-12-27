@@ -75,7 +75,7 @@ export const ShareUsageCard = forwardRef<HTMLDivElement, ShareUsageCardProps>(
         <div
           style={{ fontSize: 11, color: '#555', position: 'relative', zIndex: 1, marginBottom: 16 }}
         >
-          {formatDateRange(range, intlLocale)}
+          {formatDateRange(range, intlLocale, t)}
         </div>
 
         <StatsGrid summary={summary} totalTokens={totalTokens} topModel={topModel} />
@@ -111,7 +111,7 @@ function CardHeader(props: { providerLabel: string; range: string }): React.JSX.
         </div>
         <div style={{ display: 'inline-block', verticalAlign: 'middle', marginLeft: 10 }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: '#fafafa', lineHeight: 1.2 }}>
-            {t('auto.components.stats.ShareUsageCard.0eb31e79ee', 'OrcaVIP IDE')}
+            {t('auto.components.stats.ShareUsageCard.0eb31e79ee', 'Orca IDE')}
           </div>
           <div style={{ fontSize: 10, color: '#555', letterSpacing: 0.3 }}>
             {props.providerLabel} {t('auto.components.stats.ShareUsageCard.da62578d9d', 'Usage')}

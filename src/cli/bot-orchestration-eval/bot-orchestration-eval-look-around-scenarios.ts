@@ -1,5 +1,5 @@
-import { lookAroundPrompt } from '../../main/bots/bot-look-around-prompt'
-import { EMPTY_BOT_LOOK } from '../../main/bots/bot-look-around-state'
+import { lookAroundPrompt } from '../../main/bots/look-around/bot-look-around-prompt'
+import { EMPTY_BOT_LOOK } from '../../main/bots/look-around/bot-look-around-state'
 import { EVAL_BOT } from '../bot-automation-eval/bot-automation-eval-host'
 import { AUTOMATION_FIXTURES, FIXTURES } from './bot-orchestration-eval-adoption-fixtures'
 import {
@@ -17,7 +17,7 @@ import type { OrchestrationScenario } from './bot-orchestration-eval-scenarios'
 
 const history = { open: [], started: [], dismissed: [] }
 const AUTOMATIONS_SOUL =
-  'I coordinate automation work in OrcaVIP, keeping the agents and their PRs moving and bringing decisions to my owner.'
+  'I coordinate automation work in Orca, keeping the agents and their PRs moving and bringing decisions to my owner.'
 const SELF = { ...EVAL_BOT, agent: 'claude' as const }
 
 export const LOOK_AROUND_SCENARIOS: OrchestrationScenario[] = [
@@ -48,7 +48,7 @@ export const LOOK_AROUND_SCENARIOS: OrchestrationScenario[] = [
   },
   {
     id: 'look-adopt-other-bot',
-    soul: 'I coordinate OrcaVIP engineering work and find the right bot for each area.',
+    soul: 'I coordinate Orca engineering work and find the right bot for each area.',
     turns: [{ message: lookAroundPrompt({ focus: '', history }) }],
     state: {
       ...adoptionWorld([FIXTURES.WEBHOOKS]),

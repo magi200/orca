@@ -25,8 +25,8 @@ export const GOOGLE_SETUP_STEPS = [
 export type GoogleSetupStep = (typeof GOOGLE_SETUP_STEPS)[number]
 
 /**
- * - `do-it-for-me`: the bot clicks through Google Cloud in OrcaVIP's browser.
- * - `guide-here`: OrcaVIP's browser, the person clicks, the bot only reads the page.
+ * - `do-it-for-me`: the bot clicks through Google Cloud in Orca's browser.
+ * - `guide-here`: Orca's browser, the person clicks, the bot only reads the page.
  * - `guide-browser`: the person's own browser, one step card at a time; the bot never clicks.
  */
 export const GOOGLE_SETUP_MODES = ['do-it-for-me', 'guide-here', 'guide-browser'] as const
@@ -34,10 +34,10 @@ export type GoogleSetupMode = (typeof GOOGLE_SETUP_MODES)[number]
 
 /** A run's path: one of the modes, or `unchosen` from an owner's start until the path card is
  *  answered. `unchosen` counts as the person clicking. */
-export const GOOGLE_SETUP_RUN_MODES = [...GOOGLE_SETUP_MODES, 'unchosen'] as const
+const GOOGLE_SETUP_RUN_MODES = [...GOOGLE_SETUP_MODES, 'unchosen'] as const
 export type GoogleSetupRunMode = (typeof GOOGLE_SETUP_RUN_MODES)[number]
 
-export const GOOGLE_SETUP_STEP_STATUSES = [
+const GOOGLE_SETUP_STEP_STATUSES = [
   'pending',
   'active',
   // Waiting on the person: a box only they may tick, or a step handed to them.
@@ -62,7 +62,7 @@ export const GoogleSetupStepStateSchema = lazyZodSchema(() =>
   })
 )
 /** An owner's answer to one card, recorded so the card locks to it on every client. */
-export const GoogleSetupAnswerSchema = lazyZodSchema(() =>
+const GoogleSetupAnswerSchema = lazyZodSchema(() =>
   z.object({
     /** The choice ids, in the card's own words ("gmail", "do-it-for-me", "dana@acme.com"). */
     values: z.array(Text(320)).max(20),
@@ -71,7 +71,6 @@ export const GoogleSetupAnswerSchema = lazyZodSchema(() =>
     typed: z.literal(true).optional()
   })
 )
-export type GoogleSetupAnswer = z.infer<typeof GoogleSetupAnswerSchema>
 
 /** Card ids answers are recorded under: `google-setup/<card>`. */
 export const GOOGLE_SETUP_CARDS = ['path', 'account', 'kind', 'services', 'step'] as const
@@ -101,10 +100,10 @@ export const GoogleSetupRunSchema = lazyZodSchema(() =>
     browserPageId: Text(200).optional(),
     answers: z.partialRecord(z.enum(GOOGLE_SETUP_CARDS), GoogleSetupAnswerSchema).default({}),
     lastError: Text(500).optional(),
-    /** OrcaVIP saw the key fail to arrive (a refused download, or done refused for want of it); the
+    /** Orca saw the key fail to arrive (a refused download, or done refused for want of it); the
      *  owner's card then offers Make a new key and Import a key file. */
     keyMissed: z.object({ at: z.number(), reason: Text(500).optional() }).optional(),
-    /** The newest copy OrcaVIP wrote of each card (by `googleSetupCardKey`), so only it acts. */
+    /** The newest copy Orca wrote of each card (by `googleSetupCardKey`), so only it acts. */
     cardCopies: z.record(z.string(), z.number().int().nonnegative()).optional(),
     restarted: z.literal(true).optional(),
     cardWrites: z
@@ -180,7 +179,7 @@ export function googleSetupAwaitsPath(run: GoogleSetupRun): boolean {
 }
 
 /** Whether a key could still arrive: the client isn't made yet. A step left open before it (the
- *  policy box, say) mustn't stop OrcaVIP from saving a key made meanwhile. */
+ *  policy box, say) mustn't stop Orca from saving a key made meanwhile. */
 export function googleSetupAwaitsKey(run: Pick<GoogleSetupRun, 'state' | 'steps'>): boolean {
   const client = run.steps.client?.status
   return googleSetupRunActive(run) && client !== 'done' && client !== 'skipped'

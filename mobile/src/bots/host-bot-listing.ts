@@ -1,9 +1,9 @@
-import type { BotGroup } from '../../../src/shared/bots/bot-group'
+import type { BotGroup } from '../../../src/shared/bots/groups/bot-group'
 import type { ConnectorAccessRequest } from '../../../src/shared/connector-bot-access-contract'
-import type { BotSidebarView } from '../../../src/shared/bots/bot-sidebar-view'
-import type { BotListWaits } from '../../../src/shared/bots/bot-list-waits'
-import type { BotOthersWork } from '../../../src/shared/bots/bot-others-work'
-import type { BotRowLineChat, BotRowLineLink } from '../../../src/shared/bots/bot-row-line'
+import type { BotSidebarView } from '../../../src/shared/bots/sidebar/bot-sidebar-view'
+import type { BotListWaits } from '../../../src/shared/bots/automations/bot-list-waits'
+import type { BotOthersWork } from '../../../src/shared/bots/sharing/bot-others-work'
+import type { BotRowLineChat, BotRowLineLink } from '../../../src/shared/bots/sidebar/bot-row-line'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -60,7 +60,7 @@ export type ListedHostBots = {
   /** Each bot home's thread links, by folder workspace id, for its row's line. */
   links?: Readonly<Record<string, readonly BotRowLineLink[]>>
   /** The host's waiting access requests, every bot's, for each row's Needs you line; absent while
-   *  their read fails or the host is signed out of OrcaVIP. */
+   *  their read fails or the host is signed out of Orca. */
   accessRequests?: readonly ConnectorAccessRequest[]
   /** Each bot's own side chats, by bot id, for its row's line; absent from an older host. */
   ownChats?: Readonly<Record<string, readonly BotRowLineChat[]>>

@@ -62,16 +62,14 @@ export class PiRpcDialogCallbacks {
     return this.childWork[1]?.liveIds() ?? []
   }
 
-  /** The child exited: its dialogs and any probe awaiting an answer can never be answered. */
-  close(): void {
+  close(observedAt: number): void {
     this.cancelAll('agentEnded')
-    this.backgroundWork.end()
     let hadLive = false
     for (const roster of this.childWork) {
       hadLive = roster.clear() || hadLive
     }
     if (hadLive) {
-      this.onChildWork([{ type: 'session-ended', observedAt: Date.now() }])
+      this.onChildWork([{ type: 'session-ended', observedAt }])
     }
   }
 
@@ -189,7 +187,7 @@ export class PiRpcDialogCallbacks {
     }
   }
 
-  /** No `cause` when OrcaVIP cannot yet tell why the dialogs end: they record `aborted`. */
+  /** No `cause` when Orca cannot yet tell why the dialogs end: they record `aborted`. */
   cancelAll(cause?: ProviderTimelineWithdrawalCause): void {
     for (const [key, callback] of this.pending) {
       this.lane.apply([{ type: 'request.withdrawn', request: key, ...(cause ? { cause } : {}) }])

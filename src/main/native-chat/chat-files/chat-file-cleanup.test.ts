@@ -20,11 +20,11 @@ import {
   writeAcpInstructionsFile,
   writeAcpInstructionsFolder
 } from '../../acp/launch/acp-instructions'
-import { antigravitySessionSlotDir } from '../../antigravity/antigravity-session-store'
+import { antigravitySessionSlotDir } from '../../antigravity/sessions/antigravity-session-store'
 import {
   deleteAntigravitySessionSlotDir,
   stripAntigravitySessionSlotDir
-} from '../../antigravity/antigravity-session-slot-cleanup'
+} from '../../antigravity/sessions/antigravity-session-slot-cleanup'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { sweepDeletedWorkspaceChatHistory } from '../../workspaces/cleanup/chat-history/deleted-workspace-chat-history'
 import {
@@ -177,7 +177,7 @@ describe('chat-file-cleanup', () => {
     expect(existsSync(join(claudeScratch, 'chart.html'))).toBe(true)
   })
 
-  it('removes all OrcaVIP-owned per-chat files and checkpoints when a chat is forgotten', async () => {
+  it('removes all Orca-owned per-chat files and checkpoints when a chat is forgotten', async () => {
     const stateDir = makeTempDir('orca-cleanup-forget-')
     const canonicalDir = makeTempDir('orca-cleanup-canon-')
     const deleted = makeRecord('chat-delete', 'antigravity')

@@ -26,6 +26,8 @@ import { cancelOrcaSignIn } from '@/components/orca-profiles/OrcaSignInProgress'
 import { refocusTriggerIfFocusLost } from './app-rail-menu-focus'
 import type { AppRailAccount } from './AppRailAccountMenu'
 
+const ACCOUNT_ACTION_ROW_CLASS = 'min-h-8'
+
 export type AppRailAccountMenuContentProps = {
   account: AppRailAccount | null
   help: HelpMenuController
@@ -65,7 +67,7 @@ export function AppRailAccountMenuContent({
     Boolean(orcaProfileSignInProgress?.link)
   )
   const settingsShortcut = useOptionalShortcutLabel('app.settings')
-  // OrcaVIP Account is a desktop-only Settings section; keep the identity row static on paired Web.
+  // Orca Account is a desktop-only Settings section; keep the identity row static on paired Web.
   const canOpenOrcaAccount = !isWebClientLocation()
 
   const openOrcaAccount = (): void => {
@@ -100,7 +102,7 @@ export function AppRailAccountMenuContent({
       sideOffset={8}
       className={canCancelSignIn ? 'w-max min-w-52' : 'w-52'}
       onCloseAutoFocus={(event) => {
-        // Why: Settings and OrcaVIP Account open the settings page, which focuses its search (or the deep-linked
+        // Why: Settings and Orca Account open the settings page, which focuses its search (or the deep-linked
         // pane). Radix refocuses the trigger in a timeout after closing, which could land after the page's own
         // focus; yielding lets the page keep it.
         if (
@@ -150,6 +152,7 @@ export function AppRailAccountMenuContent({
       ) : null}
       {milestones ? <MilestonesMenuItemContent milestones={milestones} progress="badge" /> : null}
       <DropdownMenuItem
+        className={ACCOUNT_ACTION_ROW_CLASS}
         onSelect={onOpenSettings}
         aria-current={settingsActive ? 'page' : undefined}
       >
@@ -157,12 +160,15 @@ export function AppRailAccountMenuContent({
         {settingsLabel}
         {settingsShortcut ? <DropdownMenuShortcut>{settingsShortcut}</DropdownMenuShortcut> : null}
       </DropdownMenuItem>
-      <DropdownMenuItem onSelect={help.itemProps.onOpenFeedback}>
+      <DropdownMenuItem
+        className={ACCOUNT_ACTION_ROW_CLASS}
+        onSelect={help.itemProps.onOpenFeedback}
+      >
         <MessageSquareText className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.4cf5b868d7', 'Send Feedback')}
       </DropdownMenuItem>
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
+        <DropdownMenuSubTrigger className={ACCOUNT_ACTION_ROW_CLASS}>
           <Globe className="size-3.5" />
           {t('appRail.resources', 'Resources')}
         </DropdownMenuSubTrigger>
@@ -171,7 +177,7 @@ export function AppRailAccountMenuContent({
         </DropdownMenuSubContent>
       </DropdownMenuSub>
       {account ? (
-        <DropdownMenuItem onSelect={onRequestSignOut}>
+        <DropdownMenuItem className={ACCOUNT_ACTION_ROW_CLASS} onSelect={onRequestSignOut}>
           <LogOut className="size-3.5" />
           {t('auto.components.settings.orcaAccount.signOut', 'Sign out')}
         </DropdownMenuItem>

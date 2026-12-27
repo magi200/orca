@@ -31,7 +31,7 @@ import {
   relistRelayedWslHostAfterWake
 } from '../../hosts/relayed-wsl-hosts/relayed-wsl-host-catalog'
 
-type RuntimeRpcCallOptions = {
+export type RuntimeRpcCallOptions = {
   /** Bounds a paired host's call and the LOCAL_DEADLINE_READS; other local calls ignore it. */
   timeoutMs?: number
   /** Reply budget once the host is reachable; timeoutMs still bounds compatibility and connect. */
@@ -50,7 +50,7 @@ type RuntimeRpcCallOptions = {
   paramsForStatus?: (status: RuntimeStatus | null) => unknown
   /** A poll or refresh the user didn't ask for: no use of an idle WSL host (#46567). */
   background?: boolean
-  /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. Defaults to a recent gesture. */
+  /** The user asked for it: it may wake a WSL host Orca stopped idle. Defaults to a recent gesture. */
   wake?: boolean
   /** Lets it reconnect a host whose server is down. Defaults to an explicit `wake: true`, never to
    *  the gesture; false for a follow-up a timer sends. */

@@ -1,4 +1,4 @@
-// The bot's one live link as the Share dialog reads it: from the caller, or read from OrcaVIP Cloud.
+// The bot's one live link as the Share dialog reads it: from the caller, or read from Orca Cloud.
 import { useCallback, useEffect, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import type { BotRef } from '@/lib/bot-hosts'
@@ -6,8 +6,8 @@ import {
   botShareStatusOf,
   type BotOwnedShare,
   type BotShareStatus
-} from '../../../../../shared/bots/bot-share-status'
-import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/bot-share-errors'
+} from '../../../../../shared/bots/sharing/bot-share-status'
+import { BOT_SHARE_ERRORS } from '../../../../../shared/bots/sharing/bot-share-errors'
 import { botShareErrorCode, botShareErrorMessage } from './bot-share-error-copy'
 import { listBotShares } from './bot-share-rpc'
 
@@ -51,7 +51,7 @@ export type LinkRead =
   | { kind: 'offline'; error: string | null }
   | { kind: 'signIn' }
 
-/** The bot's live link, read from OrcaVIP Cloud when the caller doesn't know it. */
+/** The bot's live link, read from Orca Cloud when the caller doesn't know it. */
 export function useBotShareLink(
   bot: BotRef,
   known: BotShareLink | null | undefined,

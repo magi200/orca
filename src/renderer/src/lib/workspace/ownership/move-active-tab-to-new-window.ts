@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import { isBotChatTab } from '@/components/bots/bot-workspace'
+import { isBotChatTab } from '@/lib/bots/workspaces/bot-workspace'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
@@ -39,7 +39,7 @@ export function moveActiveTabToNewWindow(): void {
           result.code === 'host_outdated'
             ? translate(
                 'tabWindow.hostOutdated',
-                'Update OrcaVIP on this workspace’s server to move its tabs between windows.'
+                'Update Orca on this workspace’s server to move its tabs between windows.'
               )
             : translate('tabWindow.failed', 'Could not move to that window.')
         )

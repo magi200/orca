@@ -2,25 +2,25 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
+import { parseOrcaYaml } from '#shared/workspace-setup/orca-yaml'
 import {
   getEphemeralVmRecipeResultProjectRoot,
   type EphemeralVmRecipeDoctorCheck,
   type EphemeralVmRecipeDoctorResult
-} from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
-import { getEphemeralVmRecipeResultWarnings } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-diagnostics'
-import { redactEphemeralVmRecipeDiagnosticText } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-diagnostic-redaction'
+} from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
+import { getEphemeralVmRecipeResultWarnings } from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-diagnostics'
+import { redactEphemeralVmRecipeDiagnosticText } from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-diagnostic-redaction'
 import {
   sliceAtCodeUnitLimit,
   sliceTailAtCodeUnitLimit
-} from '../../shared/text/surrogate-safe-text-slice'
+} from '#shared/text/surrogate-safe-text-slice'
 // This module uses Node fs/path; exporting it through the shared barrel would break browser bundles.
-import { doctorEphemeralVmRecipe } from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-doctor'
+import { doctorEphemeralVmRecipe } from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-doctor'
 import {
   runEphemeralVmRecipeCleanup,
   runEphemeralVmRecipeStart
-} from '../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-runner'
-import type { OrcaVmRecipe } from '../../shared/workspace-setup/orca-yaml-hook-types'
+} from '#shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipe-runner'
+import type { OrcaVmRecipe } from '#shared/workspace-setup/orca-yaml-hook-types'
 
 export const VM_HANDLERS: Record<string, CommandHandler> = {
   'vm recipe doctor': async ({ flags, cwd, json }) => {
@@ -66,7 +66,7 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
     id: 'orca_yaml.parse',
     status: hooks ? 'pass' : 'fail',
-    message: hooks ? 'orca.yaml parsed successfully.' : 'orca.yaml has no supported OrcaVIP config.',
+    message: hooks ? 'orca.yaml parsed successfully.' : 'orca.yaml has no supported Orca config.',
     ...(hooks ? {} : { remediation: 'Add an environmentRecipes entry to orca.yaml.' })
   }
   const result = doctorEphemeralVmRecipe({

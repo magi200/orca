@@ -6,12 +6,12 @@ import { emuKillArgs } from './avd-manager'
 import type { EmulatorShutdownOptions } from '../backends/emulator-backend'
 import { listConfirmedAdbDevices, resolveRunningAvdNames } from './android-device-inventory'
 
-// A frozen emulator, possibly the user's, must not keep OrcaVIP's own from powering off.
+// A frozen emulator, possibly the user's, must not keep Orca's own from powering off.
 const NAME_QUERY_TIMEOUT_MS = 1_000
 // Quit waits on these, so a hung adb must not hold it until the quit deadline.
 const ADB_TIMEOUT_MS = 5_000
 
-/** What became of an emulator process OrcaVIP started. */
+/** What became of an emulator process Orca started. */
 export type AvdProcessState = 'running' | 'exited' | 'failed'
 
 type AvdLaunchRecord = {
@@ -23,7 +23,7 @@ type AvdLaunchRecord = {
 
 export type RecordedAvdLaunch = { connectedAs: (device: AndroidAdbDevice) => void }
 
-/** Which running emulators OrcaVIP started, by process: adb hands an exited emulator's serial to the next one. */
+/** Which running emulators Orca started, by process: adb hands an exited emulator's serial to the next one. */
 export class AndroidBootOwnership {
   private launches: AvdLaunchRecord[] = []
   private quitting = false
@@ -59,7 +59,7 @@ export class AndroidBootOwnership {
     this.launches = this.launches.filter((launch) => launch.device?.serial !== serial)
   }
 
-  /** At quit: OrcaVIP boots without a window, so one it no longer streams would run on unseen. */
+  /** At quit: Orca boots without a window, so one it no longer streams would run on unseen. */
   async powerOffOwned(
     runner: AndroidCommandRunner,
     resolveSdk: () => AndroidSdkPaths | null

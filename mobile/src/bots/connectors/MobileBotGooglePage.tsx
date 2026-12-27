@@ -1,7 +1,7 @@
 // Google's page in Connectors: the desktop's BotGoogleCard with GoogleAccountSettings' readiness, default,
 // Share setup and Disconnect, each account on its own page. Each fix runs here; Allow again, Reconnect and
 // Add another Google account open Google's sign-in page (MobileBotGoogleSignIn).
-import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
+import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AppState } from 'react-native'
 import { ArrowUpRight, Ellipsis, Plus, Share } from 'lucide-react-native'
@@ -186,7 +186,7 @@ export function MobileBotGooglePage(props: {
       : t('bots.google.headline.endedOnHost', 'Google access ended. Sign in again on {{host}}.', {
           host: hostName
         })
-    // Google's own reason, when it gave one, follows OrcaVIP's sentence.
+    // Google's own reason, when it gave one, follows Orca's sentence.
     const endedText = (account: GoogleAccount) =>
       account.googleError ? `${ended}\n${account.googleError}` : ended
     // An ended sign-in's one fix, in the slot its services had.

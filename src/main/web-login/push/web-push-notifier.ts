@@ -1,22 +1,19 @@
 // Pushes what the phone app would be pushed, to browsers that asked for it.
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { botAccessRequestIdOfNotice } from '../../../shared/bots/bot-access-request'
-import { botItemUidOfPaneKey } from '../../../shared/bots/bot-notification-pane-keys'
-import { isAgentSessionQuestionAttentionKey } from '../../../shared/agent-session/view/agent-session-attention'
+import { botAccessRequestIdOfNotice } from '#shared/bots/access/bot-access-request'
+import { botItemUidOfPaneKey } from '#shared/bots/chats/bot-notification-pane-keys'
+import { isAgentSessionQuestionAttentionKey } from '#shared/agent-session/view/agent-session-attention'
 import {
   allowsMobilePushDelivery,
   isAgentNeedsInputAlert,
   mapPushAgentState
-} from '../../../shared/notifications/mobile-push-alert'
-import { MOBILE_PUSH_SOURCES } from '../../../shared/notifications/mobile-push-contract'
-import { reserveNotificationCooldown } from '../../../shared/notifications/notification-burst-cooldown'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import type {
-  WebPushMessage,
-  WebPushTestResult
-} from '../../../shared/web-login/web-login-contract'
-import { sliceAtGraphemeCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+} from '#shared/notifications/mobile-push-alert'
+import { MOBILE_PUSH_SOURCES } from '#shared/notifications/mobile-push-contract'
+import { reserveNotificationCooldown } from '#shared/notifications/notification-burst-cooldown'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import type { WebPushMessage, WebPushTestResult } from '#shared/web-login/web-login-contract'
+import { sliceAtGraphemeCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { WebLoginComputers } from '../web-login-computers'
 import type { WebLoginSession, WebLoginStore } from '../web-login-store'
 import { WebPushChatsOnScreen } from './web-push-chats-on-screen'

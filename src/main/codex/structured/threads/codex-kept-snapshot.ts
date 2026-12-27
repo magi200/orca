@@ -40,7 +40,7 @@ const PRIMARY_RETRY_MS = 500
 const LOADED_TURN_TIMEOUT_MS = 10_000
 const SKIPPED_READ_CONCURRENCY = 8
 const KEPT_UNREACHABLE_DETAIL =
-  "OrcaVIP couldn't reconnect to this chat's agent, which is still running. Send again to reconnect."
+  "Orca couldn't reconnect to this chat's agent, which is still running. Send again to reconnect."
 
 type Connection = Pick<CodexAppServerConnection, 'request'>
 
@@ -305,7 +305,7 @@ export async function openKeptCodexState(input: {
   /** Helpers are rebuilt from history next: their commands' output is seeded from those rows. */
   helpersLater?: boolean
   onError: (threadId: string, error: unknown) => void
-}): Promise<KeptCodexSnapshot> {
+}): Promise<KeptCodexSnapshot & { runningTools?: ReadonlySet<string> }> {
   const { connection, translator, journal } = input
   const seedsNow = (threadId?: string) => !input.helpersLater || threadId === input.threadId
   const saved =
@@ -339,5 +339,5 @@ export async function openKeptCodexState(input: {
     snapshot.turns,
     (connection.relay?.openWork()?.command ?? open)?.filter(([threadId]) => seedsNow(threadId))
   )
-  return open ? { ...snapshot, open } : snapshot
+  return open && saved ? { ...snapshot, open, runningTools: saved.running } : snapshot
 }

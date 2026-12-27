@@ -1,15 +1,15 @@
 // Each listed host's last bot list, held apart from bot-catalog so store code can read it without importing the store.
 import { askSet, publishAttention } from './bot-catalog-attention'
 import type { Bot } from '../../../shared/bot-types'
-import { botHasSyncedConnector } from '../../../shared/bots/bot-synced-connector'
-import type { BotListWait, BotListWaits } from '../../../shared/bots/bot-list-waits'
+import { botHasSyncedConnector } from '../../../shared/bots/connectors/bot-synced-connector'
+import type { BotListWait, BotListWaits } from '../../../shared/bots/automations/bot-list-waits'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { keepBotHostList } from './bot-host-kept-lists'
 import { reuseEqualJson } from '../../../shared/reuse-equal-json'
-import type { BotNeedsYouCounts } from '../../../shared/bots/bot-change-scope'
+import type { BotNeedsYouCounts } from '../../../shared/bots/core/bot-change-scope'
 import {
   botHostEntryFacts,
   emptyBotHostEntry,
@@ -37,7 +37,7 @@ let liveHostIds: readonly ExecutionHostId[] = hostIds
 let flattened: readonly Bot[] = []
 let roster = flattened
 let hasSyncedBot: boolean | undefined
-// Paired servers whose OrcaVIP is too old to list bots, for the sidebar's update line.
+// Paired servers whose Orca is too old to list bots, for the sidebar's update line.
 let updateNeeded: readonly ExecutionHostId[] = []
 let listingHydrated = false
 
@@ -255,7 +255,7 @@ export function readBotHostState(hostId: ExecutionHostId): BotHostState | null {
   return entryOf(hostId)?.state ?? null
 }
 
-/** Paired servers whose OrcaVIP is too old to list bots. */
+/** Paired servers whose Orca is too old to list bots. */
 export function readUpdateNeededBotHosts(): readonly ExecutionHostId[] {
   return updateNeeded
 }

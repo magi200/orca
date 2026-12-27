@@ -22,8 +22,7 @@ export type DeepLink =
   | { kind: 'connector-link'; link: ConnectorLinkDeepLink }
   | { kind: 'access-request'; link: BotAccessRequestDeepLink }
 
-function deepLinkOf(raw: string): DeepLink | null {
-  const value = raw.replace(/^orcavip:/i, 'orca:')
+function deepLinkOf(value: string): DeepLink | null {
   const accessRequest = parseBotAccessRequestDeepLink(value)
   if (accessRequest) {
     return { kind: 'access-request', link: accessRequest }

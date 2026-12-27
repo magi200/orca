@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { errorMessage } from '../../../../shared/errors/error-message'
+import { buildOrcaInternalChildArgs } from '#shared/runtime/orcad-internal-child'
 
 const BASH_CANDIDATES = ['/bin/bash', '/usr/bin/bash']
 
@@ -29,7 +30,7 @@ export type ServeInitReaperDeps = {
 export type ServeInitReaperOutcome = 'not-pid1' | 'reexec' | 'unavailable'
 
 const NO_REAPER_WARNING =
-  '[serve] OrcaVIP is PID 1 and cannot reap orphaned processes, so they stay zombies. Run it under an init (docker run --init, tini, or bash).'
+  '[serve] Orca is PID 1 and cannot reap orphaned processes, so they stay zombies. Run it under an init (docker run --init, tini, or bash).'
 
 const EVAL_FLAGS = new Set(['-e', '--eval', '-p', '--print'])
 
@@ -63,7 +64,13 @@ function servedCommand(deps: ServeInitReaperDeps): ServedCommand | null {
     }
     return { args: [image, ...cliArgs], env }
   }
-  const entry = evaluated ? ['--'] : [deps.argv[1] ?? '']
+  // An AOT program has no script file: its CLI entry puts the program's own path in argv[1].
+  const compiled = deps.argv[1] === deps.execPath
+  const entry = evaluated
+    ? ['--']
+    : compiled
+      ? buildOrcaInternalChildArgs('cli')
+      : [deps.argv[1] ?? '']
   return { args: [deps.execPath, ...deps.execArgv, ...entry, ...cliArgs], env: deps.env }
 }
 

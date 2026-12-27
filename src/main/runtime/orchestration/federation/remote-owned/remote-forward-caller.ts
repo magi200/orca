@@ -5,7 +5,7 @@ import { remoteForwardRequestId } from './remote-owned-calls'
 
 /**
  * Who is asking, as a retry of the same request must find it again: the caller's session, else
- * its terminal's pane, which survives a restart, else the person at this OrcaVIP outside any terminal.
+ * its terminal's pane, which survives a restart, else the person at this Orca outside any terminal.
  * Never one shared identity for every terminal, so two callers reusing an ID never collide.
  */
 export function remoteForwardCallerNamespace(
@@ -23,7 +23,7 @@ export function remoteForwardCallerNamespace(
     (handle ? runtime.getTerminalPaneKey(handle) : null)
   return pane
     ? `pane:${pane}`
-    : `local:${runtime.getOrchestrationDb().getOrCreateLocalMutationCallerFingerprint()}`
+    : `local:${runtime.getOrchestrationDb().mutationReceipts.getOrCreateLocalMutationCallerFingerprint()}`
 }
 
 /** The key a forwarded call goes out under, and how to say it back in the caller's own terms. */
@@ -46,15 +46,19 @@ export function remoteForwardKey(
     : undefined
 }
 
-/** A retry or receipt lookup for a start this OrcaVIP already took locally stays local, whatever the server runs now. */
+/** A retry or receipt lookup for a start this Orca already took locally stays local, whatever the server runs now. */
 export function holdsLocalMutationReceipt(
   db: OrchestrationDb,
   ctx: Pick<RpcContext, 'authenticatedCallerFingerprint'>,
   requestId: string | undefined
 ): boolean {
   const caller =
-    ctx.authenticatedCallerFingerprint ?? db.getOrCreateLocalMutationCallerFingerprint()
-  return requestId !== undefined && db.getMutationReceipt(caller, requestId) !== undefined
+    ctx.authenticatedCallerFingerprint ??
+    db.mutationReceipts.getOrCreateLocalMutationCallerFingerprint()
+  return (
+    requestId !== undefined &&
+    db.mutationReceipts.getMutationReceipt(caller, requestId) !== undefined
+  )
 }
 
 /**

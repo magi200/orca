@@ -29,6 +29,7 @@ import {
   OPENCODE_LEGACY_HOOKS_DIR
 } from './legacy-shared-config-dir'
 import {
+  openCodeServerPluginPaths,
   openCodeTuiPluginDirName,
   writeOpenCodeTuiPlugin
 } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
@@ -171,7 +172,8 @@ export class OpenCodeHookService {
   }
 
   private hasPlugin(dir: string) {
-    return existsSync(join(dir, 'plugins', this.pluginFileName))
+    const paths = openCodeServerPluginPaths(join(dir, 'plugins'), this.pluginFileName)
+    return Object.values(paths).some((path) => existsSync(path))
   }
 
   // Refresh pre-1.4.209 server-only plugins for future loads; running services may retain cached modules.
@@ -194,7 +196,9 @@ export class OpenCodeHookService {
       // Old-directory services must find the TUI copy or they report under the starter pane.
       writeLegacyOpenCodePluginWithAclRetry(
         join(pluginsDir, openCodeTuiPluginDirName(this.pluginFileName), 'tui.js'),
-        () => this.writeTui(pluginsDir, source, 'canonical')
+        () =>
+          this.config.installsTuiPlugin &&
+          writeOpenCodeTuiPlugin(pluginsDir, this.pluginFileName, source)
       )
       if (installed !== source) {
         repair(() => writeCanonicalOpenCodePluginAtomically(pluginPath, source))
@@ -241,7 +245,7 @@ export class OpenCodeHookService {
     return getOpenCodeLegacySharedConfigDir(data, this.config.legacyHooksDir)
   }
 
-  // Link config for live user edits; keep plugins real so OrcaVIP can install a sibling.
+  // Link config for live user edits; keep plugins real so Orca can install a sibling.
   private mirrorUserConfig(sourceDir: string, overlayDir: string): void {
     const previousManifest = readOpenCodeOverlayManifest(overlayDir)
     // Remove only mirrored paths; persistent overlays may contain OpenCode runtime directories.
@@ -278,7 +282,7 @@ export class OpenCodeHookService {
           const overlayPluginsDir = join(overlayDir, 'plugins')
           mkdirSync(overlayPluginsDir, { recursive: true })
           for (const pluginEntry of readdirSync(resolvedSource, { withFileTypes: true })) {
-            // Never mirror OrcaVIP’s filename: installation would overwrite the user’s target.
+            // Never mirror Orca’s filename: installation would overwrite the user’s target.
             if (
               pluginEntry.name === this.pluginFileName ||
               pluginEntry.name === this.config.tuiOnlyDirectory ||
@@ -304,18 +308,11 @@ export class OpenCodeHookService {
     writeOpenCodeOverlayManifest(overlayDir, nextManifest)
   }
 
-  private writeTui(dir: string, source: string, ownership: Ownership, managed = false) {
-    if (this.config.installsTuiPlugin) {
-      const guard = managed ? { read: this.readPlugin, marker: OPENCODE_MARKER } : undefined
-      writeOpenCodeTuiPlugin(dir, this.pluginFileName, source, ownership, guard)
-    }
-  }
-
   private readPlugin = (path: string) => readFileSync(path, 'utf8')
 
   private writePlugin(configDir: string, ownership: Ownership, managed = false): void {
-    if (managed) {
-      return this.writeTui(join(configDir, 'plugins'), this.config.pluginSource(), ownership, true)
+    if (managed && !this.config.installsTuiPlugin) {
+      return
     }
     writeOpenCodePluginConfig({
       configDir,
@@ -323,14 +320,15 @@ export class OpenCodeHookService {
       pluginFileName: this.pluginFileName,
       getSource: () => this.config.pluginSource(),
       installsTuiPlugin: this.config.installsTuiPlugin === true,
-      tuiOnlyDirectory: this.config.tuiOnlyDirectory
+      tuiOnlyDirectory: this.config.tuiOnlyDirectory,
+      managed: managed ? { read: this.readPlugin, marker: OPENCODE_MARKER } : undefined
     })
   }
 }
 
 export const openCodeHookService = new OpenCodeHookService()
 export const openCode2HookService = new OpenCodeHookService({
-  pluginFileName: 'orcavip-opencode2-status.js',
+  pluginFileName: 'orca-opencode2-status.js',
   legacyHooksDir: OPENCODE2_LEGACY_HOOKS_DIR,
   overlayDir: 'opencode2-config-overlays',
   pluginSource: getOpenCode2PluginSource,

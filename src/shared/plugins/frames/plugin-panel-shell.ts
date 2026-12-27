@@ -4,6 +4,7 @@ import { PLUGIN_DECLARATIVE_POST_GLOBAL, PLUGIN_FRAME_TRANSPORT_GLOBAL } from '.
 import { PLUGIN_HOST_API_MAJOR } from '../workers/plugin-host-api-major'
 import { PLUGIN_FRAME_FACADES_SCRIPT } from './plugin-panel-shell-facades'
 import { PLUGIN_FRAME_DOCUMENT_SCRIPT } from './plugin-panel-shell-document'
+import { CUSTOM_EDITOR_VIEW_STATE_MAX_CHARS } from './plugin-custom-editor-bridge'
 import {
   PLUGIN_FRAME_USER_METHODS,
   pluginFrameMethodsFor,
@@ -36,7 +37,7 @@ const PANEL_SHELL_TOKENS_STYLE_ID = 'orca-design-tokens'
 export type PluginFrameSurface = 'panel' | 'editor'
 
 /** How the frame script reaches the host: `window.parent` (srcdoc iframe) or the guest preload;
- *  a declarative host page also gets OrcaVIP's boot script a way to post `ui.*` events. */
+ *  a declarative host page also gets Orca's boot script a way to post `ui.*` events. */
 type FrameTransport = 'parent' | 'guest' | 'declarative-guest'
 
 /** The frozen `window.orca` every frame gets before plugin code runs: the public frame API.
@@ -52,7 +53,8 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
     codes: PLUGIN_ERROR_CODES,
     events: FRAME_EVENTS,
     editor: EDITOR_METHODS,
-    // Iframes get no user-gesture API at all: OrcaVIP cannot verify their gestures. A components
+    viewStateMaxChars: CUSTOM_EDITOR_VIEW_STATE_MAX_CHARS,
+    // Iframes get no user-gesture API at all: Orca cannot verify their gestures. A components
     // panel's hidden guest never has activation; its `orca` module routes these through the
     // press grant with host.call instead.
     user: transport === 'guest' ? PLUGIN_FRAME_USER_METHODS : null,
@@ -73,6 +75,7 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
   var api = Object.freeze(C.api)
   var methods = C.methods.slice()
   var latest = null
+  var viewState = null
   var waiting = []
   var helloSeen = false
   var starting = []
@@ -178,6 +181,9 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
       applyTheme(m.payload)
     } else if (m.kind === 'evt' && m.event === E.push) {
       receivePush(m.payload)
+    } else if (m.kind === 'evt' && m.event === E.editorViewState && C.surface === 'editor') {
+      viewState = null
+      if (typeof m.payload === 'string') try { viewState = JSON.parse(m.payload) } catch (_) {}
     } else if (m.kind === 'evt' && m.event === E.editorDocument && C.surface === 'editor') {
       latest = Object.freeze(m.payload)
       waiting.splice(0).forEach(function (resolve) { resolve(latest) })
@@ -234,7 +240,7 @@ ${PLUGIN_FRAME_DOCUMENT_SCRIPT}  if (C.surface === 'editor') {
   }
   Object.defineProperty(window, 'orca', { value: Object.freeze(orca), writable: false, configurable: false })
   if (C.declarativePost) {
-    // One-shot for OrcaVIP's boot script, which deletes it before importing the plugin module.
+    // One-shot for Orca's boot script, which deletes it before importing the plugin module.
     Object.defineProperty(window, C.declarativePost, { configurable: true, value: function (event, payload) {
       post({ kind: 'evt', event: String(event), payload: payload })
     } })

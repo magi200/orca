@@ -1,7 +1,7 @@
 import {
   captureLoginShellEnvironment,
   type LoginShellEnvironmentCapture
-} from '../startup/shell-environment/login-shell-environment'
+} from '../shell-environment/login-shell-environment'
 
 const TOKEN_VARIABLE = 'ORCA_GITEA_TOKEN'
 const SERVER_URL_VARIABLE = 'ORCA_GITEA_API_BASE_URL'
@@ -25,7 +25,7 @@ function environmentValue(environment: NodeJS.ProcessEnv, name: string): string 
 }
 
 /**
- * The one environment to read the token and server URL from, so they stay a pair: OrcaVIP's own, else the login shell's, whose exports a Dock start lacks.
+ * The one environment to read the token and server URL from, so they stay a pair: Orca's own, else the login shell's, whose exports a Dock start lacks.
  * Never waits for the shell; `firstRun` is set while it has not answered yet.
  */
 async function credentialEnvironment(): Promise<
@@ -97,8 +97,22 @@ function sameHostname(configuredUrl: string, repoApiBaseUrl: string): boolean {
   }
 }
 
+/** The configured server URL on the same host as `repoApiBaseUrl`, if any. */
+export async function configuredGiteaApiBaseUrlForHost(
+  repoApiBaseUrl: string
+): Promise<string | null> {
+  const { apiBaseUrl } = await getGiteaAuthConfig()
+  // An environment URL for another host must not hide the Settings URL of this one.
+  const candidates = [
+    validApiBaseUrl(environmentValue(process.env, SERVER_URL_VARIABLE)),
+    apiBaseUrl,
+    validApiBaseUrl(readResolvedGiteaApiBaseUrl())
+  ]
+  return candidates.find((url) => url && sameHostname(url, repoApiBaseUrl)) ?? null
+}
+
 /**
- * ORCA_GITEA_API_BASE_URL in OrcaVIP's own environment keeps its documented process-wide
+ * ORCA_GITEA_API_BASE_URL in Orca's own environment keeps its documented process-wide
  * reach for uninferable remotes. A server URL from the login shell or Settings only
  * reroutes same-host repos whose SSH/scp remote could not state scheme, port, or
  * subpath, so neither a repo on another host (STA-21656) nor an explicit HTTP(S)
@@ -116,15 +130,32 @@ export async function giteaApiBaseUrlForRepo(repo: {
   if (repo.explicitHttpRemote) {
     return repo.apiBaseUrl
   }
-  const { apiBaseUrl } = await getGiteaAuthConfig()
-  // A login shell URL for another host must not hide the Settings URL of this one.
-  const sameHost = [apiBaseUrl, validApiBaseUrl(readResolvedGiteaApiBaseUrl())].find(
-    (url) => url && sameHostname(url, repo.apiBaseUrl)
-  )
-  return sameHost ?? repo.apiBaseUrl
+  return (await configuredGiteaApiBaseUrlForHost(repo.apiBaseUrl)) ?? repo.apiBaseUrl
 }
 
-// Require a configured Gitea server URL (ORCA_GITEA_API_BASE_URL or Settings) matching the request origin so untrusted remotes cannot harvest ORCA_GITEA_TOKEN.
+function hasEncodedPathTraversal(pathname: string): boolean {
+  for (const segment of pathname.split('/')) {
+    if (!segment) {
+      continue
+    }
+    let decoded: string
+    try {
+      decoded = decodeURIComponent(segment)
+    } catch {
+      return true
+    }
+    if (decoded === '.' || decoded === '..' || decoded.includes('/') || decoded.includes('\\')) {
+      return true
+    }
+  }
+  return false
+}
+
+function giteaInstanceBasePath(pathname: string): string {
+  return pathname.replace(/\/+$/, '').replace(/\/api\/v1$/i, '')
+}
+
+// Require a configured Gitea server URL (ORCA_GITEA_API_BASE_URL or Settings) matching both origin and base-path prefix so untrusted remotes cannot harvest ORCA_GITEA_TOKEN.
 export function giteaAuthHeadersForBaseUrl(
   baseUrl: string,
   config: GiteaAuthConfig
@@ -136,10 +167,22 @@ export function giteaAuthHeadersForBaseUrl(
   try {
     const target = new URL(baseUrl)
     const configured = new URL(config.apiBaseUrl)
-    return (target.protocol === 'http:' || target.protocol === 'https:') &&
-      target.origin === configured.origin
-      ? { Authorization: `token ${config.token}` }
-      : {}
+    if (
+      (target.protocol !== 'http:' && target.protocol !== 'https:') ||
+      target.origin !== configured.origin ||
+      target.username !== '' ||
+      target.password !== '' ||
+      hasEncodedPathTraversal(target.pathname)
+    ) {
+      return {}
+    }
+    const configuredBase = giteaInstanceBasePath(configured.pathname)
+    const targetBase = giteaInstanceBasePath(target.pathname)
+    const pathMatches =
+      configuredBase === '' ||
+      targetBase === configuredBase ||
+      targetBase.startsWith(`${configuredBase}/`)
+    return pathMatches ? { Authorization: `token ${config.token}` } : {}
   } catch {
     return {}
   }

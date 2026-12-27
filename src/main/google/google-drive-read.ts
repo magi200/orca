@@ -1,10 +1,10 @@
-// `orca drive read`: any Drive file as text where OrcaVIP can make it (Docs as Markdown, Sheets tab by
+// `orca drive read`: any Drive file as text where Orca can make it (Docs as Markdown, Sheets tab by
 // tab, Slides as text, PDFs read off the main thread), paged, or the file itself to save.
 import type { DriveDownload, DriveReadView } from '../../shared/google/google-files-types'
 import { sheetTable, splitA1 } from '../../shared/google/sheets-a1'
 import { decodeTextWithByteOrderMark } from '../../shared/text/byte-order-mark'
 import { pageOfText } from '../../shared/tool-output-limits'
-import { GoogleToolError, type GoogleApi } from './google-api-client'
+import { GoogleToolError, type GoogleApi, type GoogleDownloadLimits } from './google-api-client'
 import {
   DOC_TYPE,
   DRIVE,
@@ -101,7 +101,7 @@ async function fileText(
     const { data } = await bytes(mediaUrl(file.id))
     const pdf = await pdfTextViaWorker(new Uint8Array(data)).catch(() => {
       throw new GoogleToolError(
-        "OrcaVIP couldn't read text from this PDF. Save it with --download instead."
+        "Orca couldn't read text from this PDF. Save it with --download instead."
       )
     })
     return { text: pdf.text, source: `PDF text, ${pdf.pages} page${pdf.pages === 1 ? '' : 's'}` }
@@ -113,7 +113,7 @@ async function fileText(
   throw new GoogleToolError(
     file.mimeType === FOLDER_TYPE
       ? 'That is a folder. `orca drive list <folder>` shows what is in it.'
-      : `OrcaVIP can't show a ${file.mimeType} file as text. Save it with \`orca drive read ${link ? `"${link}"` : file.id} --download\`.`
+      : `Orca can't show a ${file.mimeType} file as text. Save it with \`orca drive read ${link ? `"${link}"` : file.id} --download\`.`
   )
 }
 
@@ -150,7 +150,11 @@ export async function readDrive(
   }
 }
 
-export async function downloadDrive(api: GoogleApi, ref: string): Promise<DriveDownload> {
+export async function downloadDrive(
+  api: GoogleApi,
+  ref: string,
+  limits?: GoogleDownloadLimits
+): Promise<DriveDownload & { bytes: Buffer }> {
   const {
     file,
     ref: { headers }
@@ -159,15 +163,18 @@ export async function downloadDrive(api: GoogleApi, ref: string): Promise<DriveD
   if (!exported && file.mimeType.startsWith('application/vnd.google-apps.')) {
     throw new GoogleToolError(`Google can't save a ${file.mimeType} file as a download.`)
   }
-  // The file itself goes back in the answer, so the answer's own cap applies.
-  const data = Buffer.from(
-    await api.bytes('drive', exported ? exportUrl(file.id, exported.type) : mediaUrl(file.id), {
-      headers
-    })
+  const bytes = await api.bytes(
+    'drive',
+    exported ? exportUrl(file.id, exported.type) : mediaUrl(file.id),
+    { ...limits, headers }
   )
   const name =
     exported && !file.name.toLowerCase().endsWith(`.${exported.extension}`)
       ? `${file.name}.${exported.extension}`
       : file.name
-  return { file: summarize(file), name, data: data.toString('base64') }
+  return {
+    file: summarize(file),
+    name,
+    bytes: Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  }
 }

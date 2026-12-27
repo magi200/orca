@@ -31,8 +31,8 @@ import { assertParentInAnotherStore } from './cross-store-parent-store-check'
 import { savedInstanceIdReader } from './saved-lineage-reads'
 import { getCanonicalUserDataPath } from '../../../persistence/loading-store/user-data-path'
 import { RuntimeLineageError, LINEAGE_PARENT_AMBIGUOUS } from './runtime-lineage-error'
-import { readHostBotWorkspacePlace } from '../../../bots/bot-workspace-place'
-import type { BotWorkspacePlace } from '../../../../shared/bots/bot-spawned-agent-mute'
+import { readHostBotWorkspacePlace } from '../../../bots/workspaces/bot-workspace-place'
+import type { BotWorkspacePlace } from '../../../../shared/bots/work/bot-spawned-agent-mute'
 import type { WorkspaceBotOwner } from '../../../../shared/worktree/types'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import {
@@ -90,8 +90,8 @@ export class RuntimeWorktreeLineageController {
         const terminal = await this.deps.showTerminal(handle)
         const parent = await this.resolveParent(`id:${terminal.worktreeId}`)
         const db = this.deps.getDb()
-        const dispatch = db?.getActiveDispatchForTerminal(handle)
-        const run = db?.getActiveCoordinatorRun()
+        const dispatch = db?.dispatchLookup.getActiveDispatchForTerminal(handle)
+        const run = db?.coordinatorRuns.getActiveCoordinatorRun()
         return {
           parent,
           ...(dispatch ? { activeDispatch: { taskId: dispatch.task_id } } : {}),
@@ -165,7 +165,7 @@ export class RuntimeWorktreeLineageController {
       return {
         reason: conflict
           ? "this terminal's contexts name different workspaces."
-          : "OrcaVIP couldn't find this terminal's workspace."
+          : "Orca couldn't find this terminal's workspace."
       }
     }
     const { parent, capture } = resolution
@@ -174,10 +174,10 @@ export class RuntimeWorktreeLineageController {
       parent.type === 'folder' ? { id: parent.workspaceKey } : parent.worktree
     )
     if (!ref) {
-      return { reason: "OrcaVIP couldn't confirm this workspace's identity." }
+      return { reason: "Orca couldn't confirm this workspace's identity." }
     }
     if (!isCrossStoreInferredSource(capture.source)) {
-      return { reason: "OrcaVIP couldn't tell which workspace this command runs in." }
+      return { reason: "Orca couldn't tell which workspace this command runs in." }
     }
     const parentWorkspaceId = parent.type === 'folder' ? parent.workspaceKey : parent.worktree.id
     const parentHostId =
@@ -268,7 +268,7 @@ export class RuntimeWorktreeLineageController {
         break
       }
       visited.add(cursor)
-      const lineage = store?.getWorktreeLineage?.(cursor)
+      const lineage: WorktreeLineage | undefined = store?.getWorktreeLineage(cursor)
       if (!lineage) {
         break
       }
@@ -284,8 +284,9 @@ export class RuntimeWorktreeLineageController {
 
   async resolveTaskCandidate(taskId: string): Promise<WorktreeLineageCandidate | null> {
     const db = this.deps.getDb()
-    const dispatch = db?.getDispatchContext(taskId)
-    const handle = dispatch?.assignee_handle ?? db?.getTask(taskId)?.created_by_terminal_handle
+    const dispatch = db?.dispatches.getDispatchContext(taskId)
+    const handle =
+      dispatch?.assignee_handle ?? db?.tasks.getTask(taskId)?.created_by_terminal_handle
     if (!handle) {
       return null
     }
@@ -303,10 +304,10 @@ export class RuntimeWorktreeLineageController {
   }
 
   async listWorktreeLineage(): Promise<Record<string, WorktreeLineage>> {
-    return this.deps.getStore()?.getAllWorktreeLineage?.() ?? {}
+    return this.deps.getStore()?.getAllWorktreeLineage() ?? {}
   }
 
   async listWorkspaceLineage(): Promise<Record<WorkspaceKey, WorkspaceLineage>> {
-    return this.deps.getStore()?.getAllWorkspaceLineage?.() ?? {}
+    return this.deps.getStore()?.getAllWorkspaceLineage() ?? {}
   }
 }

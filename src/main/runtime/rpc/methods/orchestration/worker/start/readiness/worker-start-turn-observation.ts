@@ -15,7 +15,7 @@ export type WorkerTurnStartObservation = {
   /** Held as a card in a chat's queue; it runs when the chat's current turn ends. */
   queued?: boolean
   /** Held by a structured worker whose agent is still starting; handed over when it attaches. */
-  agentStarting?: true
+  agentStarting?: { clientMessageId: string }
 }
 
 function classifyPromptDelivery(prompt: RuntimeTerminalPromptDelivery): WorkerTurnStartVerdict {
@@ -42,7 +42,7 @@ export async function observeWorkerTurnStart(args: {
   timeoutMs?: number
 }): Promise<WorkerTurnStartObservation> {
   if (args.db && args.dispatchId) {
-    const dispatch = args.db.getDispatchContextById(args.dispatchId)
+    const dispatch = args.db.dispatches.getDispatchContextById(args.dispatchId)
     if (dispatch?.brief_fetched_at) {
       if (args.prompt) {
         args.runtime.forgetTerminalAgentPromptRequest?.(args.terminalHandle, args.prompt)
@@ -66,8 +66,8 @@ export async function observeWorkerTurnStart(args: {
       prompt: args.prompt,
       reason:
         submit.withheldFor === 'terminal-input'
-          ? "OrcaVIP typed the brief but did not press Enter: someone typed into the worker's terminal after the paste. Check its prompt holds only the brief, then submit it."
-          : `OrcaVIP typed the brief but did not press Enter: the screen showed a dialog (${submit.withheldFor}). Answer it in the worker's terminal, then submit the brief.`
+          ? "Orca typed the brief but did not press Enter: someone typed into the worker's terminal after the paste. Check its prompt holds only the brief, then submit it."
+          : `Orca typed the brief but did not press Enter: the screen showed a dialog (${submit.withheldFor}). Answer it in the worker's terminal, then submit the brief.`
     }
   }
   const verdict = classifyPromptDelivery(args.prompt)
@@ -78,7 +78,7 @@ export async function observeWorkerTurnStart(args: {
   let fetchedBrief = false
   const unsubscribeBrief =
     args.db && args.dispatchId
-      ? args.db.onDispatchBriefFetched(args.dispatchId, () => {
+      ? args.db.dispatchBriefs.onDispatchBriefFetched(args.dispatchId, () => {
           fetchedBrief = true
           controller.abort()
         })
@@ -87,7 +87,7 @@ export async function observeWorkerTurnStart(args: {
   if (
     args.db &&
     args.dispatchId &&
-    args.db.getDispatchContextById(args.dispatchId)?.brief_fetched_at
+    args.db.dispatches.getDispatchContextById(args.dispatchId)?.brief_fetched_at
   ) {
     unsubscribeBrief?.()
     args.runtime.forgetTerminalAgentPromptRequest?.(args.terminalHandle, args.prompt)

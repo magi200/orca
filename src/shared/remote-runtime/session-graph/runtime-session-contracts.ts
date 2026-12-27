@@ -44,7 +44,7 @@ export const BROWSER_UNAVAILABLE_ERROR_CODE = 'browser_unavailable' as const
 // Render actionable per-cause messages host-side so older clients can display reasons they cannot decode.
 const BROWSER_UNAVAILABLE_MESSAGES: Record<RuntimeBrowserUnavailableReason, string> = {
   unconfigured:
-    'Browser automation has no backend on this host. Install the OrcaVIP desktop app, or set ORCA_BROWSER_EXECUTABLE to a Chromium executable.',
+    'Browser automation has no backend on this host. Install the Orca desktop app, or set ORCA_BROWSER_EXECUTABLE to a Chromium executable.',
   driver_missing:
     'ORCA_BROWSER_EXECUTABLE is set, but the bundled agent-browser driver is missing or not executable on this host, so Chromium cannot be driven.',
   executable_not_found: 'ORCA_BROWSER_EXECUTABLE points at a path that does not exist.',
@@ -96,7 +96,7 @@ export type RuntimeStatus = {
   hostPlatform?: NodeJS.Platform
   /** Optional display name reported by the answering runtime. */
   machineName?: string
-  /** Set by headless OrcaVIP servers, fixed at startup; absent on desktops and older hosts. */
+  /** Set by headless Orca servers, fixed at startup; absent on desktops and older hosts. */
   headlessServer?: true
   /** Orchestration peer fingerprint of this runtime's persistent E2EE key, when available. */
   peerFingerprint?: string
@@ -142,7 +142,7 @@ export type CliStatusResult = {
   graph: {
     state: RuntimeGraphStatus | 'not_running' | 'starting'
   }
-  /** This process's OrcaVIP session ID when it runs as an OrcaVIP session; see `CliStatusCaller`. */
+  /** This process's Orca session ID when it runs as an Orca session; see `CliStatusCaller`. */
   caller?: CliStatusCaller
 }
 
@@ -303,6 +303,9 @@ export type RuntimeMobileSessionTabsSnapshot = {
   tabGroups?: RuntimeMobileSessionTabGroup[]
   tabGroupLayout?: TabGroupLayoutNode | null
   retiredTerminalSurfaces?: RuntimeMobileSessionRetiredTerminalSurface[]
+  closedTerminalSurfaces?: RuntimeMobileSessionClosedTerminalSurface[]
+  /** Host-held: the tabs whose removal, seen by this host, left the list with no terminal. */
+  lastTerminalTabIds?: string[]
   /** Desktop publication only; outward session-tab results contain visible rows, not this inventory. */
   browserPageInventory?: BrowserPageInventoryEntry[]
   tabs: RuntimeMobileSessionSnapshotTab[]
@@ -321,6 +324,13 @@ export type RuntimeMobileSessionRetiredTerminalSurface = {
   incarnationId?: string
 }
 
+/** A tab the host closed, every pane included. Unlike a retired surface it names no terminal: a finished or sleeping pane has none. */
+export type RuntimeMobileSessionClosedTerminalSurface = {
+  parentTabId: string
+  /** `pty-exit`: every pane's process ended without a close. */
+  reason: RuntimeSessionTabCloseReason
+}
+
 export type RuntimeMobileSessionTabsResult = {
   agentSenderAssociations?: AgentSenderPublication
   /** Set when mobile frame/reply budgeting drops a sender revision so clients reconcile via RPC or clear stale senders. */
@@ -337,6 +347,10 @@ export type RuntimeMobileSessionTabsResult = {
   tabGroups?: RuntimeMobileSessionTabGroup[]
   tabGroupLayout?: TabGroupLayoutNode | null
   retiredTerminalSurfaces?: RuntimeMobileSessionRetiredTerminalSurface[]
+  /** Absent from older hosts; older clients ignore it. */
+  closedTerminalSurfaces?: RuntimeMobileSessionClosedTerminalSurface[]
+  /** The list is empty because the user closed its last terminals. Absent from older hosts, and when the host cannot tell. */
+  emptiedByUser?: true
   tabs: RuntimeMobileSessionClientTab[]
   /** A teammate's own list: when it last gained or lost a tab. Absent from older hosts. */
   tabListChangedAt?: number

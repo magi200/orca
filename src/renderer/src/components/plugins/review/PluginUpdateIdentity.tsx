@@ -11,7 +11,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { Badge } from '../../ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
-import { pluginPublisherNotice } from '../presentation/plugin-publisher-trust'
+import { pluginPublisherNotice } from '@/store/plugins/installation/plugin-publisher-trust'
 import { PluginPublisherBadge } from './PluginConsentProvenance'
 import { pluginNotOfficialBody } from './PluginNotOfficialWarning'
 
@@ -77,7 +77,7 @@ export function PluginUpdateVersions({
 }): React.JSX.Element {
   const t = useTranslate()
   const text = `${from ? `${from} → ` : ''}${preview.manifest.version}`
-  // Why the release's repository: OrcaVIP's community mirror has no branches to show history on.
+  // Why the release's repository: Orca's community mirror has no branches to show history on.
   const history = pluginSourceHistoryUrl({
     gitUrl: pluginListingRepositoryUrl({
       pluginKey: preview.pluginKey,

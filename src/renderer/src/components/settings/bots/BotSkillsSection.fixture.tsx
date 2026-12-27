@@ -4,7 +4,7 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type {
   BotOwnSkillsView,
   BotSkillProjectView
-} from '../../../../../shared/bots/bot-skill-projects'
+} from '../../../../../shared/bots/skills/bot-skill-projects'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { SettingsSectionStack } from '../section-layout/SettingsSectionStack'
 import { BotSkillsSection } from './BotSkillsSection'
@@ -40,12 +40,12 @@ const REPOS = [
 
 /** A template bot's own skill, and one an older version left in Claude's folder. */
 const OWN: BotOwnSkillsView = {
-  skillsDir: '/Users/owner/.orcavip/bots/pr-review/skills',
+  skillsDir: '/Users/owner/.orca/bots/pr-review/skills',
   skills: [
     {
       name: 'pr-review-checklist',
       description: 'What to check on every pull request',
-      folder: '/Users/owner/.orcavip/bots/pr-review/skills/pr-review-checklist',
+      folder: '/Users/owner/.orca/bots/pr-review/skills/pr-review-checklist',
       loadedBy: ['claude', 'agents']
     }
   ],
@@ -53,7 +53,7 @@ const OWN: BotOwnSkillsView = {
     {
       name: 'house-style',
       description: 'Our review tone',
-      folder: '/Users/owner/.orcavip/bots/pr-review/.claude/skills/house-style',
+      folder: '/Users/owner/.orca/bots/pr-review/.claude/skills/house-style',
       loadedBy: ['claude']
     }
   ]

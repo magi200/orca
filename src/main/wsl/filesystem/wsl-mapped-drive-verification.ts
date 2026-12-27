@@ -60,7 +60,8 @@ function mayHaveWsl(installation: ReturnType<typeof peekWslInstallation>): boole
   return installation === 'present' || (installation !== 'absent' && !wslServiceRegistryReadable())
 }
 
-function classifyLetters(letters: readonly string[]): Promise<void> {
+/** Re-reads where letters classified more than a few minutes ago map; never opens a drive. */
+export function reverifyWslMappedDriveLetters(letters: readonly string[]): Promise<void> {
   return classifyDriveLetters(letters, undefined, REVERIFY_MAX_AGE_MS).then(
     () => undefined,
     () => undefined
@@ -83,7 +84,7 @@ export async function reverifyWslMappedDrive(path: string): Promise<void> {
 export function recheckWslMappedDriveInBackground(
   path: string,
   now: number = Date.now(),
-  reverify: (letters: readonly string[]) => Promise<void> = classifyLetters
+  reverify: (letters: readonly string[]) => Promise<void> = reverifyWslMappedDriveLetters
 ): void {
   const letter = process.platform === 'win32' ? wslMappedDriveLetterForCheck(path) : null
   const at = letter ? driveLetterClassifiedAt(letter) : undefined
@@ -118,7 +119,7 @@ export function recheckWslMappedDriveInBackground(
  * Launch: a project or folder's letter with no saved answer, or one whose last lookup failed, is
  * classified before any scan can read it, since the gates only know a drive maps into WSL from
  * that answer. Every other letter (answered ones, and those only worktree records or terminal tabs
- * name) is classified in the same run without waiting (a drive remapped while OrcaVIP was closed).
+ * name) is classified in the same run without waiting (a drive remapped while Orca was closed).
  * Only a host whose registry shows WSL, or can't be read, waits: elsewhere no drive can map into
  * a distro, so readiness never waits on the service queries that would prove it.
  */
@@ -152,13 +153,13 @@ export async function classifyProjectDriveLetters(
   // An unreadable registry can't rule WSL out: ask the services, as an unanswered drive may map there.
   if (mayHaveWsl(peekWslInstallation()) && projectLetters.some(unsettled)) {
     if (!noWslDistros(await readWslInstallation())) {
-      await classifyLetters(letters)
+      await reverifyWslMappedDriveLetters(letters)
     }
     return
   }
   // Every project letter is answered, or WSL isn't known here: nothing a read needs waits on this.
   void readWslInstallation().then(
-    (found) => (noWslDistros(found) ? undefined : classifyLetters(letters)),
+    (found) => (noWslDistros(found) ? undefined : reverifyWslMappedDriveLetters(letters)),
     () => undefined
   )
 }

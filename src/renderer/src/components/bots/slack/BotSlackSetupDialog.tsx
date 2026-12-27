@@ -24,7 +24,7 @@ import {
 import { SlackOpenAppButton } from './SlackOpenAppButton'
 import { SlackConfigTokenForm } from './SlackConfigTokenForm'
 import { SlackTeamName } from './SlackWorkspacesSettings'
-import { BotHostSignInButton } from '../BotHostSignInButton'
+import { BotHostSignInButton } from '../hosts/BotHostSignInButton'
 import { useBotSlackSetup } from './use-bot-slack-setup'
 import { useSlackHandOffOffer } from './use-slack-hand-off-offer'
 import { useBotHostOutage } from '../connectors/use-bot-host-outage'
@@ -40,7 +40,7 @@ import { SlackSetupPrepare } from './SlackSetupPrepare'
 import { SlackSetupProgress } from './SlackSetupProgress'
 import { SlackUncertainStep } from './SlackUncertainStep'
 import { SlackWaitingStep } from './SlackWaitingStep'
-import { useBotHostLabel } from '../use-bot-host-label'
+import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import {
   SlackSetupDialogSurface,
   useSlackSetupTitle,
@@ -121,7 +121,7 @@ function BotSlackSetupFlow({
   const offer = useSlackHandOffOffer(bot, step)
   const outage = useResumeWhenHostReturns(step, useBotHostOutage(bot.hostId), retry)
   const problem = slackSetupProblem(step, outage)
-  // Back from Slack's page in OrcaVIP's browser once the install ends, or needs the owner. Stepping aside
+  // Back from Slack's page in Orca's browser once the install ends, or needs the owner. Stepping aside
   // mounts this flow anew, which checks again before it waits again: that is not an end.
   const settled =
     step.kind === 'installed' ||

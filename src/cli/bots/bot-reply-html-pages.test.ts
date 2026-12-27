@@ -6,7 +6,7 @@ const SESSION_ID = '55555555-5555-4555-8555-555555555555'
 
 beforeEach(() => {
   vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION_ID)
-  vi.stubEnv('ORCAVIP_PANE_KEY', undefined)
+  vi.stubEnv('ORCA_PANE_KEY', undefined)
   vi.stubEnv('ORCA_AGENT_PANE', undefined)
   vi.spyOn(console, 'log').mockImplementation(() => {})
 })
@@ -37,4 +37,15 @@ it('keeps each HTML page whole when a case-insensitive disk folds their names to
     { name: 'σος.html', body: 'ΣΟΣ' },
     { name: 'σοσ.html', body: 'σοσ' }
   ])
+})
+
+it('names a page from its title text, not from the character references that spell it', async () => {
+  const text =
+    '```html\n<!doctype html>\n<html><head><title>Q&amp;A: Bob&#39;s &#x43;af&#xE9; plan</title></head><body>x</body></html>\n```'
+  const stage = async (files: LocalFile[]) => files.map((file) => file.name)
+
+  await expect(replyWithHtmlPages(text, stage, async (names) => names)).resolves.toStrictEqual({
+    files: 1,
+    sent: ['q-a-bob-s-café-plan.html']
+  })
 })

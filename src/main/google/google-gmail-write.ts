@@ -25,8 +25,6 @@ import { splitAddresses } from '../../shared/google/email-address-list'
 import { mapWithConcurrencyUntilFailure } from '../../shared/concurrency/map-with-concurrency'
 import { buildMimeMessage } from './gmail-mime-message'
 
-export type { GmailDraftArgs }
-
 const UPLOAD = 'https://gmail.googleapis.com/upload/gmail/v1/users/me'
 
 const DraftSchema = lazyZodSchema(() => z.object({ id: z.string(), message: MessageSchema }))
@@ -37,7 +35,7 @@ const LabelSchema = lazyZodSchema(() =>
 const LabelsSchema = lazyZodSchema(() => z.object({ labels: z.array(LabelSchema).default([]) }))
 
 /** `gmail:draft:<id>` as draft prints it, or a bare draft id. */
-export function parseDraftRef(ref: string): string {
+function parseDraftRef(ref: string): string {
   const trimmed = ref.trim()
   const id = /^gmail:draft:([A-Za-z0-9_-]+)$/.exec(trimmed)?.[1] ?? trimmed
   if (!/^[A-Za-z0-9_-]+$/.test(id)) {
@@ -113,7 +111,7 @@ export async function saveGmailDraft(
   const bytes = attachments.reduce((sum, file) => sum + file.data.length, 0)
   if (bytes > TOOL_DOWNLOAD_MAX_BYTES) {
     throw new GoogleToolError(
-      `Attachments come to ${formatMegabytes(bytes)}; a draft from OrcaVIP takes up to ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}. Share a Drive link instead.`
+      `Attachments come to ${formatMegabytes(bytes)}; a draft from Orca takes up to ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}. Share a Drive link instead.`
     )
   }
   const mime = { ...composed.mime, attachments }
@@ -246,7 +244,7 @@ export async function modifyGmail(
   const targets = args.refs.map(parseGmailRef)
   const names = [...args.add, ...args.remove]
   if (names.some((name) => ['trash', 'spam'].includes(labelKey(name)))) {
-    throw new GoogleToolError("OrcaVIP doesn't move mail to Trash or Spam; archive it instead.")
+    throw new GoogleToolError("Orca doesn't move mail to Trash or Spam; archive it instead.")
   }
   const adding = new Set(args.add.map(labelKey))
   const both = args.remove.find((name) => adding.has(labelKey(name)))

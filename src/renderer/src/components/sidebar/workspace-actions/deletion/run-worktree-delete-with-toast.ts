@@ -15,7 +15,7 @@ import {
 import { showLazyDeleteWorktreeFailureToast } from './load-delete-worktree-failure-toast'
 import { showWorkspaceListChangedToast } from '../../worktree-list/listing/stale-workspace-list-toast'
 import { getDeleteStateForWorktreeHost } from '@/store/slices/worktrees/teardown/worktree-delete-state-host-match'
-import { blockRemovalForUnsavedFiles } from './removal-unsaved-files'
+import { blockRemovalForUnsavedFilesInAnyWindow } from './removal-unsaved-files'
 import { getWorktreeOnHostFromState } from '@/store/workspaces/selection/worktree-on-host-selector'
 import { openWslOfflineWorkspaceForget } from './wsl-offline-workspace-forget'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
@@ -96,7 +96,7 @@ export function runWorktreeDeleteWithToast(
       offlineDistro && !removableHere
         ? translate(
             'wslMove.offline.hostRefusal',
-            "OrcaVIP on the host computer can't open this workspace while {{distro}} is offline there. Remove it from OrcaVIP on that computer.",
+            "Orca on the host computer can't open this workspace while {{distro}} is offline there. Remove it from Orca on that computer.",
             { distro: offlineDistro }
           )
         : error
@@ -111,11 +111,12 @@ export function runWorktreeDeleteWithToast(
       onAlwaysForceDelete: () =>
         useAppStore.getState().updateSettingsOrThrow({ alwaysForceDeleteWorktrees: true }),
       // Waive archive-hook failure only after explicit refusal review; force alone does not imply consent.
-      onDeleteAnyway: () =>
-        retryFromToast({ force: options.force === true, allowFailedArchiveHook: true }),
+      onDeleteAnyway: () => {
+        void retryFromToast({ force: options.force === true, allowFailedArchiveHook: true })
+      },
       // The explicit Force Delete retry may waive an unverified PTY-stop proof.
-      onForceDelete: () =>
-        retryFromToast({
+      onForceDelete: () => {
+        void retryFromToast({
           force: true,
           allowUnverifiedPtyStop: true,
           failedTitle: translate(
@@ -123,7 +124,8 @@ export function runWorktreeDeleteWithToast(
             'Force delete failed'
           ),
           withViewAction: true
-        }),
+        })
+      },
       worktreeId,
       executionHostId: target.executionHostId,
       dismissWhenRowRemoved: true,
@@ -138,13 +140,13 @@ export function runWorktreeDeleteWithToast(
   }
 
   // Recapture focus and report completion for caller bookkeeping regardless of the waiver chosen.
-  const retryFromToast = (retry: {
+  const retryFromToast = async (retry: {
     force: boolean
     allowUnverifiedPtyStop?: boolean
     allowFailedArchiveHook?: boolean
     failedTitle?: string
     withViewAction?: boolean
-  }): void => {
+  }): Promise<void> => {
     if (refuseReplacedWorkspace()) {
       return
     }
@@ -173,7 +175,17 @@ export function runWorktreeDeleteWithToast(
       )
     }
     // Why: edits made since the first attempt would close unlisted; refuse until saved or closed.
-    if (blockRemovalForUnsavedFiles(useAppStore.getState, [deleteTarget], worktreeName)) {
+    if (
+      await blockRemovalForUnsavedFilesInAnyWindow(
+        useAppStore.getState,
+        [deleteTarget],
+        worktreeName
+      )
+    ) {
+      return
+    }
+    // The lookup above can outlast the workspace it checked.
+    if (refuseReplacedWorkspace()) {
       return
     }
     const retryRemoval = useAppStore.getState().removeWorktree(target, retry.force, {

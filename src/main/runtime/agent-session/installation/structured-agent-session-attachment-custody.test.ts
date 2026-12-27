@@ -63,7 +63,7 @@ function profile(): string {
   return root
 }
 
-/** An older OrcaVIP's writable open of its own journal. */
+/** An older Orca's writable open of its own journal. */
 function original(root: string, write: (db: Database.Database) => void): void {
   const { db } = openJournalDatabase(journalDatabasePath(root))
   try {
@@ -188,7 +188,7 @@ it('touches nothing while the original cannot be read, then cancels a mark its c
   upload(root, OWNED)
   upload(root, ORPHAN)
   upload(root, PART, AGENT_SESSION_ATTACHMENT_PART_FILE)
-  // A sweep marked the upload, then the older OrcaVIP attached it before the removal ran.
+  // A sweep marked the upload, then the older Orca attached it before the removal ran.
   mark(root, OWNED)
   destination(root, (db) => {
     claim(db, OTHER, 'no-chat')
@@ -456,7 +456,7 @@ it('retains a legacy upload after deleting its whole chat in the current store',
       await store.forgetChat({
         chatId: 'session-deleted',
         sessionIds: ['session-deleted'],
-        conversations: []
+        conversations: () => []
       })
     ).toBe(true)
     expect(store.getRecord('session-deleted')).toBeNull()

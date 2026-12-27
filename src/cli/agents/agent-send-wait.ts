@@ -1,6 +1,7 @@
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
+import { isReplyLost, isRequestUnsent } from '../runtime/connection/client-error-recovery'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import { getOptionalPositiveIntegerValueFlag } from '../orchestration/numeric-flags'
@@ -31,7 +32,7 @@ export const AGENT_SEND_WAIT_HANDLERS: Record<string, CommandHandler> = {
         retryRequest ? { orchestrationRequestId: retryRequest, orchestrationReplayOnly: true } : {}
       )
       .catch((error: unknown) => {
-        throw agentSendError(error, client)
+        throw agentSendError(error, client, retryRequest !== undefined)
       })
     const result = response.result
     if (result.status === 'refused') {
@@ -68,11 +69,10 @@ export const AGENT_SEND_WAIT_HANDLERS: Record<string, CommandHandler> = {
 }
 
 // The send may have been admitted before these; any other failure is the host's own answer.
-const SEND_OUTCOME_UNKNOWN_CODES = new Set([
-  'runtime_timeout',
-  'runtime_unavailable',
-  'operation_unknown'
-])
+const SEND_OUTCOME_UNKNOWN_CODES = new Set(['runtime_unavailable', 'operation_unknown'])
+
+// Rerunning can get past these; a refused pairing fails the same way again.
+const HOST_UNREACHED_CODES = new Set(['runtime_timeout', 'remote_runtime_unavailable'])
 
 // The host answers just after its own deadline; the client waits that much longer.
 const AGENT_WAIT_CLIENT_GRACE_MS = 10_000
@@ -81,7 +81,7 @@ function hostName(client: RuntimeClient): string {
   return client.environmentSelector ?? 'this computer'
 }
 
-/** A host that predates the verb, named so the user knows which OrcaVIP to update. */
+/** A host that predates the verb, named so the user knows which Orca to update. */
 function agentMethodMissing(
   error: unknown,
   client: RuntimeClient,
@@ -93,12 +93,12 @@ function agentMethodMissing(
     (error.code === 'method_not_found' || error.code === 'orchestration_migration_required')
     ? new RuntimeClientError(
         'incompatible_runtime',
-        `This OrcaVIP host doesn't have \`orca agent ${verb}\` yet. Update OrcaVIP on ${hostName(client)}.${tail}`
+        `This Orca host doesn't have \`orca agent ${verb}\` yet. Update Orca on ${hostName(client)}.${tail}`
       )
     : error
 }
 
-function agentSendError(error: unknown, client: RuntimeClient): unknown {
+function agentSendError(error: unknown, client: RuntimeClient, isReplay: boolean): unknown {
   const missing = agentMethodMissing(error, client, 'send', ' Nothing was sent.')
   if (missing !== error || !(error instanceof RuntimeClientError)) {
     return missing
@@ -112,7 +112,11 @@ function agentSendError(error: unknown, client: RuntimeClient): unknown {
       ? data.orchestrationRequestId
       : undefined
   // The reply was lost or unknown: only a replay of this request can say what happened.
-  return requestId && SEND_OUTCOME_UNKNOWN_CODES.has(error.code)
+  // An unsent replay leaves the first send just as unknown.
+  return requestId &&
+    (isRequestUnsent(error)
+      ? isReplay && HOST_UNREACHED_CODES.has(error.code)
+      : SEND_OUTCOME_UNKNOWN_CODES.has(error.code) || isReplyLost(error))
     ? new RuntimeClientError(
         error.code,
         `${error.message.replace(/ Orchestration mutation request ID: \S+$/, '')} The message may have been accepted. Rerun the exact command with \`--retry-request ${requestId}\`; it only replays this send and never sends twice.`,
@@ -179,11 +183,11 @@ function formatAgentWait(result: AgentWaitResult, environment: string, pairingNo
       return `timed_out: ${result.stage === 'queued' ? 'the message is still queued' : result.stage === 'submitted' ? "the agent hasn't started a turn for it yet" : 'its turn is still running'}${result.blockedOn ? `, waiting for a person to answer a ${result.blockedOn === 'permission' ? 'permission request' : 'question'}` : ''}. Run the same wait again to keep waiting.`
     case 'unproven':
       if (result.reason === 'receipt_unavailable') {
-        return `unproven (${result.reason}): OrcaVIP found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orca agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
+        return `unproven (${result.reason}): Orca found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orca agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
       }
-      return `unproven (${result.reason}): OrcaVIP can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
+      return `unproven (${result.reason}): Orca can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
     case 'fenced':
-      return `fenced (${result.reason}): the chat's conversation was replaced after it took the message, so OrcaVIP can't follow that turn.`
+      return `fenced (${result.reason}): the chat's conversation was replaced after it took the message, so Orca can't follow that turn.`
     case 'refused':
       return `refused (${result.reason}): ${result.message ?? 'the agent refused the message before any turn; it was not answered.'}`
   }

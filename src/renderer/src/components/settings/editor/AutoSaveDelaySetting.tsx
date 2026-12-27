@@ -12,11 +12,6 @@ import {
 } from '../../../../../shared/editor/saving/editor-auto-save-delay'
 import { clampNumber } from '@/lib/terminal/appearance/terminal-theme'
 import { Input } from '../../ui/input'
-import {
-  createAutoSaveDelayDraftState,
-  resolveAutoSaveDelayDraftState,
-  updateAutoSaveDelayDraftState
-} from './auto-save-delay-draft'
 
 type AutoSaveDelaySettingProps = {
   settings: GlobalSettings
@@ -81,7 +76,7 @@ export function AutoSaveDelaySetting({
       )}
       description={t(
         'auto.components.settings.GeneralEditorSettingsSection.1bec6d8318',
-        'How long OrcaVIP waits after your last edit before saving automatically.'
+        'How long Orca waits after your last edit before saving automatically.'
       )}
       keywords={getGeneralEditorSettingKeywords(GENERAL_SETTING_ANCHORS.autoSaveDelay)}
       className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
@@ -93,7 +88,7 @@ export function AutoSaveDelaySetting({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.GeneralEditorSettingsSection.8112cd6dcf',
-            'How long OrcaVIP waits after your last edit before saving automatically. First launch defaults to'
+            'How long Orca waits after your last edit before saving automatically. First launch defaults to'
           )}{' '}
           {DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS}{' '}
           {t('auto.components.settings.GeneralEditorSettingsSection.fc5c5306ff', 'ms.')}
@@ -125,4 +120,37 @@ export function AutoSaveDelaySetting({
       </div>
     </SearchableSetting>
   )
+}
+
+type AutoSaveDelayDraftState = {
+  sourceDelayMs: number
+  draft: string
+}
+
+function createAutoSaveDelayDraftState(editorAutoSaveDelayMs: number): AutoSaveDelayDraftState {
+  return {
+    sourceDelayMs: editorAutoSaveDelayMs,
+    draft: String(editorAutoSaveDelayMs)
+  }
+}
+
+function resolveAutoSaveDelayDraftState(
+  state: AutoSaveDelayDraftState,
+  editorAutoSaveDelayMs: number
+): AutoSaveDelayDraftState {
+  return state.sourceDelayMs === editorAutoSaveDelayMs
+    ? state
+    : createAutoSaveDelayDraftState(editorAutoSaveDelayMs)
+}
+
+function updateAutoSaveDelayDraftState(
+  state: AutoSaveDelayDraftState,
+  editorAutoSaveDelayMs: number,
+  draft: string
+): AutoSaveDelayDraftState {
+  return {
+    // Keep committed drafts tied to their source until asynchronous persistence reloads.
+    ...resolveAutoSaveDelayDraftState(state, editorAutoSaveDelayMs),
+    draft
+  }
 }

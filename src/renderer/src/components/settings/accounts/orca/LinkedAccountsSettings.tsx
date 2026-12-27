@@ -1,7 +1,7 @@
-// Linked accounts for a host's OrcaVIP account: this computer's, or a paired server's (`hostName`).
+// Linked accounts for a host's Orca account: this computer's, or a paired server's (`hostName`).
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { SettingsSubsectionHeader } from '@/components/settings/form-controls/SettingsFormControls'
+import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
@@ -36,14 +36,14 @@ function linksErrorMessage(code: string, hostName: string | null): string {
   switch (code) {
     case 'signed_out':
       return hostName
-        ? translate('settings.linkedAccounts.signedOutOnHost', 'Sign {{host}} in to OrcaVIP again.', {
+        ? translate('settings.linkedAccounts.signedOutOnHost', 'Sign {{host}} in to Orca again.', {
             host: hostName
           })
-        : translate('settings.linkedAccounts.signedOut', 'Sign in to OrcaVIP again.')
+        : translate('settings.linkedAccounts.signedOut', 'Sign in to Orca again.')
     case 'cloud_unreachable':
       return translate(
         'settings.linkedAccounts.unreachable',
-        'OrcaVIP Cloud could not be reached. Check your connection and try again.'
+        'Orca Cloud could not be reached. Check your connection and try again.'
       )
     default:
       return translate('bots.errors.generic', 'Something went wrong. Try again.')
@@ -87,7 +87,7 @@ function useTrip(
 
 type LinkedAccountsProps = { hostId: ExecutionHostId; hostName: string | null }
 
-/** Hidden, and never asks the host, until this account's OrcaVIP Cloud takes shares. */
+/** Hidden, and never asks the host, until this account's Orca Cloud takes shares. */
 export function LinkedAccountsSettings(props: LinkedAccountsProps): React.JSX.Element | null {
   return useTeamSharingOffered() ? <LinkedAccountsGate {...props} /> : null
 }
@@ -121,9 +121,8 @@ function LinkedAccountsSection({
   }
   if (view.status === 'failed') {
     return (
-      <section className="space-y-3">
-        <SettingsSubsectionHeader title={t('settings.linkedAccounts.title', 'Linked accounts')} />
-        <div className="flex items-center gap-3">
+      <SettingsGroup title={t('settings.linkedAccounts.title', 'Linked accounts')}>
+        <div className="flex items-center gap-3 py-3">
           <p className="min-w-0 flex-1 text-sm text-muted-foreground">
             {linksErrorMessage(view.error, hostName)}
           </p>
@@ -131,7 +130,7 @@ function LinkedAccountsSection({
             {t('settings.linkedAccounts.retry', 'Try again')}
           </Button>
         </div>
-      </section>
+      </SettingsGroup>
     )
   }
 

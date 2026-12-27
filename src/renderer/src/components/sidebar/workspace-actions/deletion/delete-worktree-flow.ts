@@ -15,7 +15,7 @@ import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/w
 import {
   belongsToOfficialOrca,
   maySuggestRemoval
-} from '../../../../../../shared/worktree/visibility/own-creation-record'
+} from '#shared/worktree/visibility/own-creation-record'
 import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   resolveWorktreeBatchDeleteTargets,
@@ -73,7 +73,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
     : matchingRepos.length === 1
       ? matchingRepos[0]
       : null
-  // An offline workspace's files can't be reached from Windows; OrcaVIP can only forget it.
+  // An offline workspace's files can't be reached from Windows; Orca can only forget it.
   const offlineDistro = isPairedWebClientWindow() ? null : wslOfflineWorkspaceDistro(state, target)
   if (offlineDistro) {
     openWslOfflineWorkspaceForget(state, target, offlineDistro)

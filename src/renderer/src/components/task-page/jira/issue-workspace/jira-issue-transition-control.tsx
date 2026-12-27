@@ -7,6 +7,7 @@ import { ChevronDown, CircleAlert, ExternalLink, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { classifyTransitionRequirements } from '../../../../../../shared/jira/jira-transition-fields'
 import { JiraTransitionFieldsForm } from './jira-transition-fields-form'
 import type {
@@ -63,9 +64,8 @@ export function JiraIssueTransitionControl({
       }
     } catch (error) {
       setSubmitError(
-        error instanceof Error
-          ? taskProviderErrorText(error.message)
-          : t('auto.components.JiraIssueWorkspace.ea21952aa3', 'Failed to update Jira issue.')
+        taskProviderErrorText(readIpcErrorDetail(error)) ||
+          t('auto.components.JiraIssueWorkspace.ea21952aa3', 'Failed to update Jira issue.')
       )
     }
   }
@@ -145,7 +145,7 @@ export function JiraIssueTransitionControl({
               <p className="text-xs text-muted-foreground">
                 {t(
                   'jira.transitions.unsupported',
-                  'Jira requires fields OrcaVIP cannot collect yet: {{fields}}.',
+                  'Jira requires fields Orca cannot collect yet: {{fields}}.',
                   { fields: requirement.fields.map((field) => field.name).join(', ') }
                 )}
               </p>

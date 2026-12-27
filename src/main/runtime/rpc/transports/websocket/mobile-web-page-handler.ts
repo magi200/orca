@@ -10,17 +10,17 @@ import {
   MOBILE_WEB_BUNDLE_ENTRYPOINT,
   mobileWebBundleBrotliPath,
   type MobileWebBundleAsset
-} from '../../../../../shared/mobile-web-bundle/manifest-contract'
+} from '#shared/mobile-web-bundle/manifest-contract'
 import {
   MOBILE_WEB_BROWSER_MANIFEST_PATH,
   MOBILE_WEB_BROWSER_PATH,
   MOBILE_WEB_BUILD_META
-} from '../../../../../shared/mobile-web-bundle/mobile-web-browser-path'
+} from '#shared/mobile-web-bundle/mobile-web-browser-path'
 import { loadBrowserAppBundle } from '../../methods/mobile-delivery/browser-app-bundle'
 import type { BundledMobileWebBundle } from '../../methods/mobile-delivery/bundled-mobile-web-bundle'
 import { MOBILE_WEB_APP_ICONS_BASE64 } from './mobile-web-app-icons'
 
-const APP_NAME = 'OrcaVIP'
+const APP_NAME = 'My Orca'
 const APP_BACKGROUND = '#0a0a0a'
 const APP_MANIFEST_PATH = `${MOBILE_WEB_BROWSER_PATH}/app.webmanifest`
 const ICON_PATHS = new Map([

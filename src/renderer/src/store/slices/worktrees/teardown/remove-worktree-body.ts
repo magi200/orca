@@ -32,6 +32,7 @@ import {
 } from '../listing/runtime-worktree-rpc-errors'
 import { recordRemovedWorktreeSnapshotPrune } from './removed-worktree-snapshot-prune'
 import { retireRemovedWorktreeCommitDrafts } from '@/lib/source-control/drafts/source-control-commit-draft-session'
+import { forgetRemovedWorktreeContent } from './removed-workspace-kept-content'
 import { dispatchWorktreeRemoval } from './dispatch-worktree-removal'
 import { tearDownRemovedWorktreeRendererState } from './removed-worktree-renderer-teardown'
 import {
@@ -49,8 +50,6 @@ import type { CompleteWorktreeRemoval } from './remove-worktree'
 import type { RemoveWorktreeResult } from '../../../../../../shared/worktree/create-types'
 import { errorMessage } from '../../../../../../shared/errors/error-message'
 import type { AppStoreGet, AppStoreSet } from '../../../types'
-
-export type { AdmittedWorktreeRemoval, CompleteWorktreeRemoval } from './remove-worktree'
 
 export function createCompleteWorktreeRemoval(
   set: AppStoreSet,
@@ -87,7 +86,7 @@ export function createCompleteWorktreeRemoval(
     const runtimeEnvironmentId = removalRoute?.runtimeEnvironmentId
     const checkout = captureRemovalCheckout(get, worktreeId, completionHostId, runtimeEnvironmentId)
     let beforeRemoval = captureWorktreeStateBeforeRemoval(get(), worktreeId, hostId)
-    // Why: forget-local clears OrcaVIP's records via local IPC regardless of host — the remote is gone or unreachable.
+    // Why: forget-local clears Orca's records via local IPC regardless of host — the remote is gone or unreachable.
     const target = runtimeTargetForOwnerEnvironment(runtimeEnvironmentId ?? null)
     const paired = target.kind === 'environment' && !policy.forgetLocalOnly
     const ignoreScan = options?.ignoreWorkspaceCleanupScanSurvivors === true
@@ -216,6 +215,8 @@ export function createCompleteWorktreeRemoval(
     setOut({ phase: 'local_cleanup' })
 
     if (samePairing()) {
+      const nested = options?.approvedNestedWorktrees
+      forgetRemovedWorktreeContent(runtimeEnvironmentId, worktreeId, nested)
       retireRemovedWorktreeCommitDrafts(worktreeId, requiredExecutionHostId ?? hostId)
       beforeRemoval = retireWorktreeDraftOwners(beforeRemoval)
     }

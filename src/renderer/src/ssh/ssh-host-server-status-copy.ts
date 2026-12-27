@@ -11,6 +11,7 @@ import { compactIpcErrorMessage, extractIpcErrorMessage } from '@/runtime/errors
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { launchSessionEndedLine } from './ssh-host-launch-session-copy'
 import { automationsLeftDisabledLine } from './ssh-host-moved-automations-copy'
+import { sourceChangedLine, withUnshownMovedEdits } from './ssh-host-delta-move-status-copy'
 import { bridgedTerminalsLine } from './ssh-host-bridged-terminals-copy'
 import { managedUpdateLine, withDetail } from './ssh-host-server-update-copy'
 import { blockedNodeDownload, nodeDownloadBlockedText } from './ssh-host-node-download-copy'
@@ -29,10 +30,19 @@ export type SshHostServerStatusLine = {
   hint?: string
 }
 
-export function sshHostServerStatusLine(
+type StatusLineInput = [
   target: Pick<SshTarget, 'label' | 'orcadFence' | 'managedServerUnavailable'>,
   state: Pick<SshConnectionState, 'managedServer'> | undefined,
-  t: Translate = translate
+  t?: Translate
+]
+
+export function sshHostServerStatusLine(...input: StatusLineInput): SshHostServerStatusLine | null {
+  const [, state, t = translate] = input
+  return withUnshownMovedEdits(serverStatusLine(...input), state?.managedServer, t)
+}
+
+function serverStatusLine(
+  ...[target, state, t = translate]: StatusLineInput
 ): SshHostServerStatusLine | null {
   const status = state?.managedServer
   if (target.orcadFence?.sourceChangedAt) {
@@ -43,7 +53,7 @@ export function sshHostServerStatusLine(
       tone: 'warning',
       text: t(
         'auto.components.settings.sshHostServer.notServing',
-        'OrcaVIP couldn’t confirm that its server on {{host}} is answering.',
+        'Orca couldn’t confirm that its server on {{host}} is answering.',
         { host: target.label }
       ),
       detail: status.serving.detail
@@ -58,8 +68,8 @@ export function sshHostServerStatusLine(
   if (status?.kind === 'managed' && status.linked?.length) {
     return linkedProjectsLine(status.linked, t)
   }
-  if (status?.kind === 'managed' && status.automationsLeftDisabled) {
-    return automationsLeftDisabledLine(status.automationsLeftDisabled, t)
+  if (status?.kind === 'managed' && status.automationsLeftDisabled?.length) {
+    return automationsLeftDisabledLine(status.automationsLeftDisabled.length, t)
   }
   // A healthy managed server is the default; the card stays quiet unless something needs attention.
   if (status?.kind === 'managed' || (!status && target.orcadFence)) {
@@ -116,16 +126,6 @@ export function sshTargetConnectFailureText(
 // Mirror main's ORCAD_TUNNEL_UNAVAILABLE_REASON.
 const TUNNEL_UNAVAILABLE = 'ssh_tunnel_unavailable'
 
-function sourceChangedLine(t: Translate = translate): SshHostServerStatusLine {
-  return {
-    tone: 'warning',
-    text: t(
-      'auto.components.settings.sshHostServer.sourceChanged',
-      'This computer has projects or folders for this host that its OrcaVIP server doesn’t have yet, often added by an older version of OrcaVIP. Move them to this host’s OrcaVIP server, or keep the server’s version, to connect again.'
-    )
-  }
-}
-
 /** `reason` is main's OrcadHostUnavailableReason; an unknown one is shown only as a detail. */
 function unavailableLine(
   reason: string | undefined,
@@ -144,7 +144,7 @@ function unavailableLine(
       tone: 'destructive',
       text: t(
         'auto.components.settings.sshHostServer.unsupported',
-        'This host isn’t supported by this version of OrcaVIP ({{reason}}). To keep using it, install an older version of OrcaVIP.',
+        'This host isn’t supported by this version of Orca ({{reason}}). To keep using it, install an older version of Orca.',
         { reason: cause }
       )
     }
@@ -153,7 +153,7 @@ function unavailableLine(
     tone: 'destructive',
     text: t(
       'auto.components.settings.sshHostServer.unsupportedUnknown',
-      'This host isn’t supported by this version of OrcaVIP. To keep using it, install an older version of OrcaVIP.'
+      'This host isn’t supported by this version of Orca. To keep using it, install an older version of Orca.'
     ),
     ...(reason ? { detail: reason } : {})
   }
@@ -164,17 +164,17 @@ function unavailableCause(reason: string, t: Translate = translate): string | nu
     case 'unsupported_host':
       return t(
         'auto.components.settings.sshHostServer.cause.unsupportedHost',
-        'OrcaVIP has no server build for this system'
+        'Orca has no server build for this system'
       )
     case 'artifacts_unavailable':
       return t(
         'auto.components.settings.sshHostServer.cause.artifactsUnavailable',
-        'this OrcaVIP build doesn’t include the server'
+        'this Orca build doesn’t include the server'
       )
     case 'libc_unidentified':
       return t(
         'auto.components.settings.sshHostServer.cause.libcUnidentified',
-        'OrcaVIP couldn’t identify the host’s system libraries'
+        'Orca couldn’t identify the host’s system libraries'
       )
     case 'runtime_self_test':
       return t(
@@ -201,7 +201,7 @@ function tunnelUnavailableLine(t: Translate = translate): SshHostServerStatusLin
     tone: 'destructive',
     text: t(
       'auto.components.settings.sshHostServer.tunnelUnsupported',
-      'This host isn’t supported by this version of OrcaVIP: its SSH server doesn’t allow port forwarding, and OrcaVIP couldn’t reach its server through the SSH session either. To keep using it, install an older version of OrcaVIP.'
+      'This host isn’t supported by this version of Orca: its SSH server doesn’t allow port forwarding, and Orca couldn’t reach its server through the SSH session either. To keep using it, install an older version of Orca.'
     )
   }
 }
@@ -220,7 +220,7 @@ function contactLostLine(t: Translate = translate): SshHostServerStatusLine {
     tone: 'warning',
     text: t(
       'auto.components.settings.sshHostServer.setupContactLost',
-      'OrcaVIP lost contact with this host while setting up its server. Nothing on the host was stopped. Connect again to continue.'
+      'Orca lost contact with this host while setting up its server. Nothing on the host was stopped. Connect again to continue.'
     )
   }
 }
@@ -230,7 +230,7 @@ function heldMoveLine(t: Translate = translate): SshHostServerStatusLine {
     tone: 'warning',
     text: t(
       'auto.components.settings.sshHostServer.moveHeld',
-      'OrcaVIP paused moving this host’s projects to its OrcaVIP server because it couldn’t confirm the server’s copy. Nothing is lost: the host keeps its projects and stays locked until the move finishes. Connect again to resume. If the server can’t come back, stop or forget it in Settings > OrcaVIP on your SSH hosts.'
+      'Orca paused moving this host’s projects to its Orca server because it couldn’t confirm the server’s copy. Nothing is lost: the host keeps its projects and stays locked until the move finishes. Connect again to resume. If the server can’t come back, stop or forget it in Settings > Orca on your SSH hosts.'
     )
   }
 }
@@ -248,17 +248,17 @@ function linkedProjectsLine(
       count > 0
         ? t(
             'auto.components.settings.sshHostServer.linkedProjects',
-            'This host’s OrcaVIP server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs and {{count}} automations there were not moved, and worktrees it created there show as external worktrees.',
+            'This host’s Orca server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs and {{count}} automations there were not moved, and worktrees it created there show as external worktrees.',
             {
               paths,
               count,
               defaultValue_one:
-                'This host’s OrcaVIP server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs and {{count}} automation there were not moved, and worktrees it created there show as external worktrees.'
+                'This host’s Orca server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs and {{count}} automation there were not moved, and worktrees it created there show as external worktrees.'
             }
           )
         : t(
             'auto.components.settings.sshHostServer.linkedProjectsNoAutomations',
-            'This host’s OrcaVIP server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs there were not moved, and worktrees it created there show as external worktrees.',
+            'This host’s Orca server already had {{paths}}, so this desktop now uses the server’s copy. This desktop’s tabs there were not moved, and worktrees it created there show as external worktrees.',
             { paths }
           )
   }
@@ -277,16 +277,16 @@ function unservedLine(
         text: status.terminals
           ? t(
               'auto.components.settings.sshHostServer.olderTerminals',
-              '{{count}} terminals started by an older version of OrcaVIP are still running on this host, and they don’t stop on their own. Close them in that version of OrcaVIP or end them on the host, then reconnect.',
+              '{{count}} terminals started by an older version of Orca are still running on this host, and they don’t stop on their own. Close them in that version of Orca or end them on the host, then reconnect.',
               {
                 count: status.terminals,
                 defaultValue_one:
-                  '{{count}} terminal started by an older version of OrcaVIP is still running on this host, and it doesn’t stop on its own. Close it in that version of OrcaVIP or end it on the host, then reconnect.'
+                  '{{count}} terminal started by an older version of Orca is still running on this host, and it doesn’t stop on its own. Close it in that version of Orca or end it on the host, then reconnect.'
               }
             )
           : t(
               'auto.components.settings.sshHostServer.olderTerminalsUncounted',
-              'Terminals started by an older version of OrcaVIP are still running on this host, and they don’t stop on their own. Close them in that version of OrcaVIP or end them on the host, then reconnect.'
+              'Terminals started by an older version of Orca are still running on this host, and they don’t stop on their own. Close them in that version of Orca or end them on the host, then reconnect.'
             )
       }
     case 'relay_terminals_unverifiable':
@@ -294,7 +294,7 @@ function unservedLine(
         tone: 'warning',
         text: t(
           'auto.components.settings.sshHostServer.olderTerminalsUnverifiable',
-          'OrcaVIP couldn’t confirm that terminals started by an older version of OrcaVIP have exited. Reconnect to try again.'
+          'Orca couldn’t confirm that terminals started by an older version of Orca have exited. Reconnect to try again.'
         )
       }
     case 'orcad_unavailable':

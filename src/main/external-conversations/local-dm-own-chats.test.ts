@@ -16,8 +16,8 @@ import type { ExternalConversationLink } from '../../shared/connectors/external-
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { setSecretStore } from '../../shared/secure-storage/secret-store'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import { botConversations } from '../bots/bot-conversations'
-import { makeTestBot } from '../bots/bot.test-fixture'
+import { botConversations } from '../bots/chats/bot-conversations'
+import { makeTestBot } from '../bots/core/bot.test-fixture'
 import type { ConnectorReplyJournal } from '../connector-cloud/connector-reply-outbox'
 import { FakeLarkServer } from '../lark/__tests__/fake-lark-server'
 import { LarkCredentialStore } from '../lark/lark-credential-store'
@@ -245,8 +245,10 @@ function createRealSeamHarness(bot: Bot, onFilled: () => void) {
         }
       }
     },
-    respondToPrompt: async () => ({ ok: true as const }),
-    cancel: async () => ({ ok: true as const })
+    mutations: {
+      respondToPrompt: async () => ({ ok: true as const }),
+      cancel: async () => ({ ok: true as const })
+    }
   } as unknown as ConversationChat
 
   const bots = botConversations({
@@ -335,20 +337,20 @@ function createRealSeamHarness(bot: Bot, onFilled: () => void) {
       throw new Error(`Expected OrcaSessionId, got ${sessionId}`)
     }
     const workerHandle = `worker_${String(nextTurnSeq).padStart(8, '0')}`
-    const run = orchDb.createRun({
+    const run = orchDb.runs.createRun({
       objective: 'Background check',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
       coordinatorOrcaSessionId: sessionId
     })
-    const task = orchDb.createTask({ runId: run.id, spec: 'Check build' })
-    const dispatch = orchDb.createDispatchContext({
+    const task = orchDb.tasks.createTask({ runId: run.id, spec: 'Check build' })
+    const dispatch = orchDb.dispatches.createDispatchContext({
       taskId: task.id,
       assigneeHandle: workerHandle,
       creator: { kind: 'session', orcaSessionId: sessionId, turnSource: 'connector' },
       maxDepth: Number.MAX_SAFE_INTEGER
     })
-    const msg = orchDb.insertMessage({
+    const msg = orchDb.messages.insertMessage({
       runId: run.id,
       from: workerHandle,
       to: `run:${run.id}`,
@@ -455,7 +457,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     botOpenId: 'ou_bot_scout',
     botName: 'Scout'
   }
-  it('Lark: migrates bot-chat DM, isolates two DM people, delivers DM & group worker reports across restart, and never posts OrcaVIP-typed turns', async () => {
+  it('Lark: migrates bot-chat DM, isolates two DM people, delivers DM & group worker reports across restart, and never posts Orca-typed turns', async () => {
     const bot = scoutBot([
       { id: 'ou_member_daniel', name: 'Daniel Cho', source: 'lark', workspaceId: LARK_APP_ID }
     ])
@@ -546,10 +548,10 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     })
     expect(countSent('oc_dm_maya', 'Teammate initial reply')).toBe(0)
 
-    // 2) Worker report after DM turn ended reaches the DM once; OrcaVIP-typed turn does NOT post.
+    // 2) Worker report after DM turn ended reaches the DM once; Orca-typed turn does NOT post.
     h.runWorkerReportTurn(ownerSession, 'Worker finished DM check')
     await vi.waitFor(() => expect(countSent('oc_dm_maya', 'Worker finished DM check')).toBe(1))
-    h.runOrcaTypedTurn(ownerSession, 'local note in OrcaVIP', 'Private OrcaVIP answer')
+    h.runOrcaTypedTurn(ownerSession, 'local note in Orca', 'Private Orca answer')
     await server.pushEvent(LARK_APP_ID, 'im.message.receive_v1', {
       sender: { sender_id: { open_id: 'ou_owner_maya' }, sender_type: 'user' },
       message: {
@@ -572,7 +574,7 @@ describe('Local connectors: own DM chats, bot-chat migration, and worker reports
     await vi.waitFor(() => expect(countSent('om_grp_root', 'Group worker started')).toBe(1))
     h.runWorkerReportTurn(groupSession, 'Group worker report done')
     await vi.waitFor(() => expect(countSent('om_grp_root', 'Group worker report done')).toBe(1))
-    expect(server.ops.some((op) => op.content?.includes('Private OrcaVIP answer'))).toBe(false)
+    expect(server.ops.some((op) => op.content?.includes('Private Orca answer'))).toBe(false)
 
     // 3) Restart between report turn end and delivery: send fails -> stop -> reopen state & journal -> delivers once.
     const sendSpy = vi

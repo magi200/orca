@@ -2,9 +2,9 @@ import { getConnectionIdForFile } from '@/lib/workspace/ownership/connection-con
 import {
   getOpenFilesForExternalFileChange,
   type EditorPathMutationTarget
-} from '../autosave/editor-autosave'
+} from '@/lib/editor/autosave/editor-autosave'
 import { markFileChangedOnDisk } from './editor-changed-on-disk-mark'
-import { hasRecentSelfWrite } from './editor-self-write-registry'
+import { hasRecentSelfWrite } from '@/lib/editor/external-changes/editor-self-write-registry'
 import type { AppStoreApi } from '../save/queue/editor-save-queue-contract'
 import { isEditorModelDirty } from '../save/queue/editor-save-disk-precondition'
 
@@ -33,7 +33,7 @@ export function createEditorExternalChangeTabReset(store: AppStoreApi): (event: 
         if (!file.isDirty) {
           continue
         }
-        // Why: skip OrcaVIP's own-save echo, which routes here bypassing the watch hook's echo verification.
+        // Why: skip Orca's own-save echo, which routes here bypassing the watch hook's echo verification.
         if (!hasRecentSelfWrite(file.filePath, file.runtimeEnvironmentId)) {
           markFileChangedOnDisk(state, file, {
             connectionId: getConnectionIdForFile(file.worktreeId, file.filePath) ?? undefined,

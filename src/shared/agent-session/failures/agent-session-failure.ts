@@ -18,6 +18,7 @@ import {
   readAgentSessionRequestTimeout,
   type AgentSessionRequestTimeout
 } from './agent-session-request-timeout'
+import { wslOfflineField, type AgentSessionWslOfflineField } from './agent-session-wsl-offline'
 import { readFailedMcpServer } from './agent-session-mcp-server-failure'
 import { STATUS_ROW_ONLY_FAILURE_KINDS } from './agent-session-status-row-failure-kinds'
 import { structuralValuesEqualIgnoringUndefined } from '../../collections/structural-value-equality'
@@ -30,12 +31,12 @@ import { isPlainRecord } from '../../validation/plain-record'
 // Write typed facts with legacy text/reason sentences that released clients print directly. Set provider detail only at composition; later strings cannot prove authorship.
 
 /** One per situation with its own honest next step; a new one needs copy before it compiles. */
-export const AGENT_SESSION_FAILURE_KINDS = [
+const AGENT_SESSION_FAILURE_KINDS = [
   /** Only an observed exit: the provider stopped while starting. */
   'providerStartFailed',
   'savedConversationMissing',
   'claudeBackgroundSessionOwned',
-  /** A start that did not land, with no one to blame: OrcaVIP's fault, a failed spawn, a close. */
+  /** A start that did not land, with no one to blame: Orca's fault, a failed spawn, a close. */
   'startFailed',
   'notSignedIn',
   /** agy couldn't reach Google to refresh or validate its saved OAuth login. */
@@ -58,15 +59,15 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'autoPermissionUnavailable',
   /** The agent refuses Full access while it runs as root. */
   'fullAccessAsRoot',
-  /** A bot's tools would run without its limits: OrcaVIP's plugin for the agent is off. */
+  /** A bot's tools would run without its limits: Orca's plugin for the agent is off. */
   'botToolsNeedStatusHooks',
   /** A bot's tools would run without its limits: the agent's shared process kept an older plugin. */
   'botToolsGatewayOutdated',
-  /** OrcaVIP's own launch preparation on the host failed before any agent process was spawned. */
+  /** Orca's own launch preparation on the host failed before any agent process was spawned. */
   'launchPreparationFailed',
   'conversationOpenInTerminal',
   'conversationOpenElsewhere',
-  /** OrcaVIP's own Codex server never let go of the conversation's file; only its exit does. */
+  /** Orca's own Codex server never let go of the conversation's file; only its exit does. */
   'conversationHeldByOrcaServer',
   'providerExited',
   'restartFailed',
@@ -100,15 +101,15 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'cancelUnconfirmed',
   /** A Stop naming no turn reached the agent, which ended nothing while the chat read working. */
   'stopRefused',
-  /** A Stop OrcaVIP could not save: only a refusal says it. */
+  /** A Stop Orca could not save: only a refusal says it. */
   'stopFailed',
   /** A background-task Stop the agent answered with the task still running. */
   'backgroundTaskNotStopped',
   'answerUnconfirmed',
   'hostFault',
-  /** OrcaVIP stopped the agent because its output could not be saved on a full disk. */
+  /** Orca stopped the agent because its output could not be saved on a full disk. */
   'hostDiskFull',
-  /** OrcaVIP stopped an agent whose start never finished. */
+  /** Orca stopped an agent whose start never finished. */
   'hostStopped',
   /** The provider is retrying a request its API refused; not a failure yet. */
   'providerRetrying',
@@ -120,7 +121,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'sessionNotRestored',
   'sessionRestoredWithHistory',
   'sessionBackendChanged',
-  /** OrcaVIP replaced a saved session that may hold an outdated MCP server setup, without trying to
+  /** Orca replaced a saved session that may hold an outdated MCP server setup, without trying to
    *  reopen it; a fresh one with the chat's earlier messages continues it. */
   'sessionReplacedForMcpServers',
   /** A queued or sent message could not switch the chat to its picked agent. */
@@ -128,7 +129,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
 ] as const
 export type AgentSessionFailureKind = (typeof AGENT_SESSION_FAILURE_KINDS)[number]
 
-export function isAgentSessionFailureKind(value: unknown): value is AgentSessionFailureKind {
+function isAgentSessionFailureKind(value: unknown): value is AgentSessionFailureKind {
   return typeof value === 'string' && AGENT_SESSION_FAILURE_KINDS.some((kind) => kind === value)
 }
 
@@ -146,7 +147,7 @@ export function isSubmissionRejectionKind(key: unknown): key is SubmissionReject
 
 /** `person`: written by the provider for whoever reads the chat, shown inline. `log`: a stderr
  *  tail or exit status, shown only behind Details. */
-export type ProviderDiagnosticAudience = 'person' | 'log'
+type ProviderDiagnosticAudience = 'person' | 'log'
 
 export type ProviderDiagnostic = {
   text: string
@@ -156,12 +157,10 @@ export type ProviderDiagnostic = {
 /** Bound stderr dumps to the lease exit-reason cap so diagnostics always fit the record. */
 export const MAX_PROVIDER_DIAGNOSTIC_CHARS = 512
 
-export {
-  AGENT_SESSION_ATTACHMENT_PROBLEM_REASONS,
-  type AgentSessionAgentSwitchFailure,
-  type AgentSessionAgentSwitchFailureCause,
-  type AgentSessionAttachmentProblem,
-  type AgentSessionAttachmentProblemReason
+export type {
+  AgentSessionAgentSwitchFailureCause,
+  AgentSessionAttachmentProblem,
+  AgentSessionAttachmentProblemReason
 } from './agent-session-failure-details'
 
 /** What the provider said it is retrying, in its own fields. */
@@ -181,10 +180,10 @@ export type AgentSessionProviderRetry = {
 export const ANTIGRAVITY_PREDICTION_PERMISSION_DENIED_FRAME_KIND =
   'antigravity-prediction-permission-denied'
 
-export type AgentSessionFailureFact = {
+export type AgentSessionFailureFact = AgentSessionWslOfflineField & {
   kind: AgentSessionFailureKind
   account?: AgentSessionAccountKind
-  /** Provider diagnostic, rejected model/plugin identity, or the host error on `launchPreparationFailed`; never OrcaVIP's sentence. */
+  /** Provider diagnostic, rejected model/plugin identity, or the host error on `launchPreparationFailed`; never Orca's sentence. */
   detail?: ProviderDiagnostic
   /** On `restartFailed` and `startFailed`: the refusal that kept the agent from starting. On
    *  `commandRefused`: the refusal that kept the command from running. */
@@ -195,7 +194,7 @@ export type AgentSessionFailureFact = {
   retry?: AgentSessionProviderRetry
   /** On `usageLimitReached`: which limit, and when it resets. */
   usageLimit?: AgentSessionUsageLimit
-  /** A safe option name from OrcaVIP's saved Arguments parser, never an error message. */
+  /** A safe option name from Orca's saved Arguments parser, never an error message. */
   argumentProblem?: AgentSessionArgumentProblem
   /** Host-only proof the provider never received the message: Stop owes stopped history and a refused carrier owes history again. Absence means unknown; clients read kind. */
   neverReachedAgent?: true
@@ -203,7 +202,7 @@ export type AgentSessionFailureFact = {
   startFinal?: true
   /** On `backgroundTaskNotStopped`: one named task, or every task the Stop reached. */
   backgroundStop?: AgentSessionBackgroundStop
-  /** On `startFailed`: the provider request that got no answer before OrcaVIP's deadline. */
+  /** On `startFailed`: the provider request that got no answer before Orca's deadline. */
   requestTimeout?: AgentSessionRequestTimeout
   /** On `startFailed`: the configured MCP server the agent's own start rejection blamed. */
   failedMcpServer?: string
@@ -218,7 +217,7 @@ export type AgentSessionFailureFact = {
   predictionPermissionDenied?: true
 }
 
-export type AgentSessionBackgroundStop = 'task' | 'all'
+type AgentSessionBackgroundStop = 'task' | 'all'
 
 /** Persisted kinds may be newer; place them only through readAgentSessionFailureFact or the rejection classifier. */
 export type UnreadAgentSessionFailureFact = { kind: string }
@@ -258,6 +257,7 @@ export function agentSessionFailureFact<TKind extends AgentSessionFailureKind>(
     ...(extra.retry ? { retry: extra.retry } : {}),
     ...(usageLimit ? { usageLimit } : {}),
     ...(extra.argumentProblem ? { argumentProblem: extra.argumentProblem } : {}),
+    ...wslOfflineField(extra),
     ...(extra.neverReachedAgent ? { neverReachedAgent: true as const } : {}),
     ...(extra.startFinal ? { startFinal: true as const } : {}),
     ...(extra.backgroundStop ? { backgroundStop: extra.backgroundStop } : {}),
@@ -273,7 +273,7 @@ export function agentSessionFailureFact<TKind extends AgentSessionFailureKind>(
   }
 }
 
-export function isProviderDiagnostic(value: unknown): value is ProviderDiagnostic {
+function isProviderDiagnostic(value: unknown): value is ProviderDiagnostic {
   return (
     isPlainRecord(value) &&
     typeof value.text === 'string' &&
@@ -331,6 +331,7 @@ export function readAgentSessionFailureFact(value: unknown): AgentSessionFailure
     ...(retry ? { retry } : {}),
     usageLimit: value.usageLimit,
     ...(argumentProblem ? { argumentProblem } : {}),
+    ...wslOfflineField(value),
     ...(value.neverReachedAgent === true ? { neverReachedAgent: true as const } : {}),
     ...(value.startFinal === true ? { startFinal: true as const } : {}),
     ...(value.backgroundStop === 'task' || value.backgroundStop === 'all'
@@ -379,7 +380,7 @@ function providerDiagnosticWithin(error: unknown, start: number): ProviderDiagno
   return undefined
 }
 
-/** Attaches the provider's words to the error OrcaVIP built around them. */
+/** Attaches the provider's words to the error Orca built around them. */
 export function withProviderDiagnostic<TError extends Error>(
   error: TError,
   diagnostic: ProviderDiagnostic | undefined

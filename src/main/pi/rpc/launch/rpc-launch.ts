@@ -14,7 +14,7 @@ import type { AgentCliVersionCheck } from '../../../agent-launch/preflight/agent
 import { AgentCliInstallationError } from '../../../native-chat/agent-launch/agent-cli-installation-error'
 import type { PiBackgroundWorkLaunch } from '../background-work/rpc-background-work-bridge'
 import { PI_BACKGROUND_WORK_DIR_ENV } from '../background-work/rpc-background-work-bridge-source'
-import { PI_BOT_TOOLS_ENV } from '../../../bots/bot-tools-pi'
+import { PI_BOT_TOOLS_ENV } from '../../../bots/tools/bot-tools-pi'
 
 export type PiRpcLaunchOptions = {
   command: string
@@ -32,9 +32,9 @@ export type PiRpcLaunchOptions = {
   skillDirs?: readonly string[]
   /** Absent: every tool Pi has. */
   tools?: PiToolLimit
-  /** OrcaVIP's background-work bridge for this launch; absent when it could not be prepared. */
+  /** Orca's background-work bridge for this launch; absent when it could not be prepared. */
   backgroundWork?: PiBackgroundWorkLaunch
-  /** OrcaVIP's background-compaction hook extension path; absent when unavailable or limited-tools. */
+  /** Orca's background-compaction hook extension path; absent when unavailable or limited-tools. */
   backgroundCompactionExtension?: string
   rosterExtension?: string
   /** The extension that registers a bot's own tools, and the servers it reads; absent: none. */

@@ -1,5 +1,5 @@
 // New bot from a template: one row of chips, one per kind of part it comes with. A chip opens the parts
-// of that kind; skills switch off there. A host on an older OrcaVIP takes the instructions only, said in one line.
+// of that kind; skills switch off there. A host on an older Orca takes the instructions only, said in one line.
 import { useState } from 'react'
 import { BookOpen, Clock, Plug, Zap } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -11,9 +11,9 @@ import {
   BOT_CONNECTOR_NAMES,
   type BotTemplate,
   type BotTemplateSkill
-} from '../../../../../shared/bots/bot-templates'
-import type { BotPackageConnector } from '../../../../../shared/bots/bot-package'
-import { botTemplatePartWords } from '../../../../../shared/bots/bot-template-text'
+} from '../../../../../shared/bots/create/bot-templates'
+import type { BotPackageConnector } from '../../../../../shared/bots/sharing/bot-package'
+import { botTemplatePartWords } from '../../../../../shared/bots/create/bot-template-text'
 
 const appIcon = (kind: BotPackageConnector) =>
   hasBotAppBrand(kind) ? (
@@ -125,7 +125,7 @@ export function NewBotTemplateParts({
     }
     const note = t(
       'bots.new.parts.olderHost',
-      '{{host}} needs an OrcaVIP update to add skills and schedules',
+      '{{host}} needs an Orca update to add skills and schedules',
       { host: hostLabel }
     )
     return (

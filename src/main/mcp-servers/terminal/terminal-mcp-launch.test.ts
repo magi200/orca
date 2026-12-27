@@ -8,7 +8,7 @@ import {
   CLAUDE_USER_CONFIG_DIR_ENV
 } from '../../../shared/agent-accounts/claude/claude-profile-routing'
 import { tokenizeStartupCommand } from '../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { changeBotToolEntries } from '../../bots/bot-tools-file'
+import { changeBotToolEntries } from '../../bots/tools/bot-tools-file'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { withTerminalMcpServers, type TerminalMcpLaunchInput } from './terminal-mcp-launch'
 
@@ -110,7 +110,7 @@ describe('the host list in an agent terminal', () => {
         type: 'stdio',
         command: launcher,
         args: ['mcp', 'exec', 'id-pg-000001', '--agent', 'claude', '--workspace', 'repo-1::/r'],
-        env: { ORCAVIP_USER_DATA_PATH: expect.any(String) }
+        env: { ORCA_USER_DATA_PATH: expect.any(String) }
       },
       plain: { type: 'http', url: 'https://plain.example.test/mcp' }
     })

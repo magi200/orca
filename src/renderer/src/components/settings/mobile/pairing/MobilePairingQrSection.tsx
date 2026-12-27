@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { Button } from '../../../ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
+import { isSupersededClipboardWriteError } from '@/lib/clipboard/clipboard-write-failure'
 import { MobilePairingWebAppLink } from './MobilePairingWebAppLink'
 
 type MobilePairingQrSectionProps = {
@@ -84,7 +85,10 @@ export function MobilePairingQrSection({
         codeCopiedResetTimerRef.current = null
         onCodeCopiedChange(false)
       }, 2000)
-    } catch {
+    } catch (error) {
+      if (isSupersededClipboardWriteError(error)) {
+        return
+      }
       toast.error(
         t('auto.components.settings.MobilePane.711231348f', 'Failed to copy pairing code')
       )
@@ -127,7 +131,7 @@ export function MobilePairingQrSection({
             <span>
               {t(
                 'auto.components.settings.MobilePane.pairingQrError',
-                'This pairing code couldn’t be rendered as a QR code. Copy it into OrcaVIP Mobile instead.'
+                'This pairing code couldn’t be rendered as a QR code. Copy it into Orca Mobile instead.'
               )}
             </span>
           </p>
@@ -135,7 +139,7 @@ export function MobilePairingQrSection({
           <p className="text-muted-foreground px-4 text-center text-xs">
             {t(
               'auto.components.settings.MobilePane.310924ad2c',
-              'Scan this code with the OrcaVIP mobile app. Each code creates a unique device token.'
+              'Scan this code with the Orca mobile app. Each code creates a unique device token.'
             )}
             {refreshesAutomatically ? (
               <>
@@ -186,7 +190,7 @@ export function MobilePairingQrSection({
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>
-                {t('auto.components.settings.MobilePane.dd3cd78d04', 'Scan with OrcaVIP Mobile')}
+                {t('auto.components.settings.MobilePane.dd3cd78d04', 'Scan with Orca Mobile')}
               </DialogTitle>
             </DialogHeader>
             <div className="flex flex-col items-center gap-3">

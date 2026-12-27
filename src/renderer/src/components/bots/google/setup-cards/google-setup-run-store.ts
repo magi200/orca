@@ -7,7 +7,7 @@ import { botRefKey, callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import {
   botChangeBotIds,
   type BotChangeScope
-} from '../../../../../../shared/bots/bot-change-scope'
+} from '../../../../../../shared/bots/core/bot-change-scope'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -223,7 +223,7 @@ export type HostKeyImport =
   | { found: true }
   | { found: false; candidates: GoogleSetupKeyCandidate[] }
 
-/** Import file for a bot on another host: that host imports the key its OrcaVIP browser saved in the
+/** Import file for a bot on another host: that host imports the key its Orca browser saved in the
  *  bot's home, or lists the files to pick from (`file` is the pick). Null for a local bot, or a host
  *  that predates it, so this computer picks. */
 export async function importGoogleSetupKeyOnHost(

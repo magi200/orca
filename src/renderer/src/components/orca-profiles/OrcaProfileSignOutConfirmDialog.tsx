@@ -31,7 +31,9 @@ export function OrcaProfileSignOutConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-[420px]"
+        size="confirm"
+        showCloseButton
+        scrollable
         onCloseAutoFocus={
           returnFocusTo
             ? (event) => {
@@ -53,12 +55,12 @@ export function OrcaProfileSignOutConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {t('auto.components.orca.profiles.signout.confirm.title', 'Sign out of OrcaVIP?')}
+            {t('auto.components.orca.profiles.signout.confirm.title', 'Sign out of Orca?')}
           </DialogTitle>
           <DialogDescription>
             {t(
               'auto.components.orca.profiles.signout.confirm.description',
-              "Artifacts and OrcaVIP Relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected."
+              "Artifacts and Orca Relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected."
             )}
           </DialogDescription>
         </DialogHeader>

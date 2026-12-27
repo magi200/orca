@@ -2,12 +2,15 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { makeTestBotItem } from '../../../shared/bots/bot-item.test-fixture'
-import { makeTestBot } from '../../../shared/bots/bot.test-fixture'
-import { chatPaneKey } from '../../../shared/agent-session/view/chat-pane-address'
-import { getDefaultNotificationSettings } from '../../../shared/notifications/notification-settings-defaults'
-import type { WebPushMessage } from '../../../shared/web-login/web-login-contract'
-import { notifyBotItemQuestion, withdrawBotItemQuestion } from '../../bots/bot-item-question-notice'
+import { makeTestBotItem } from '#shared/bots/items/bot-item.test-fixture'
+import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
+import { getDefaultNotificationSettings } from '#shared/notifications/notification-settings-defaults'
+import type { WebPushMessage } from '#shared/web-login/web-login-contract'
+import {
+  notifyBotItemQuestion,
+  withdrawBotItemQuestion
+} from '../../bots/items/bot-item-question-notice'
 import { createStructuredAttentionMobileDelivery } from '../../runtime/agent-session/lifecycle/structured-agent-session-mobile-attention'
 import { notificationPlaceName } from '../../runtime/push/notifications/notification-place'
 import { RuntimeMobileNotificationController } from '../../runtime/push/notifications/runtime-mobile-notification-controller'
@@ -74,10 +77,10 @@ async function startNotifier(devices = [device('phone')]) {
   let otherPc: (event: unknown) => void = () => {}
   const notifier = new WebPushNotifier({
     store,
-    computerName: 'Kaido',
+    computerName: 'Main PC',
     vapid: () => ({ publicKey: '', privateKey: '' }),
     computers: {
-      list: async () => [{ id: OTHER_PC, name: 'Tina', direct: true }],
+      list: async () => [{ id: OTHER_PC, name: 'Second PC', direct: true }],
       executionHostOf: (id) => `runtime:${id}`,
       watchNotifications: async (_id, onEvent) => {
         otherPc = onEvent
@@ -345,23 +348,23 @@ it('forgets a held alert once its device signs out', async () => {
 
 it('names the PC each alert is about, and tells a linked PC’s news once', async () => {
   const { notifier, sent, fromOtherPc } = await startNotifier([
-    device('both', { [OTHER_PC]: { deviceId: 'd', name: 'Tina' } }),
+    device('both', { [OTHER_PC]: { deviceId: 'd', name: 'Second PC' } }),
     device('main')
   ])
   const told = () => sent.splice(0).map(({ to, computerName }) => `${to}: ${computerName}`)
   notifier.local(finished())
-  expect(told()).toEqual(['both: Kaido', 'main: Kaido'])
+  expect(told()).toEqual(['both: Main PC', 'main: Main PC'])
 
   const news = finished()
   fromOtherPc({ type: 'ready' })
   fromOtherPc(news)
   notifier.local({ ...news, executionHost: `runtime:${OTHER_PC}` })
-  expect(told()).toEqual(['both: Tina', 'main: Tina'])
+  expect(told()).toEqual(['both: Second PC', 'main: Second PC'])
 })
 
 it('tells a mirrored alert once when the other PC’s stream comes up just after it', async () => {
   const { notifier, sent, fromOtherPc } = await startNotifier([
-    device('both', { [OTHER_PC]: { deviceId: 'd', name: 'Tina' } })
+    device('both', { [OTHER_PC]: { deviceId: 'd', name: 'Second PC' } })
   ])
   const news = finished()
   notifier.local({ ...news, executionHost: `runtime:${OTHER_PC}` })
@@ -377,7 +380,7 @@ it('sends names and no words of the chat', async () => {
       to: 'phone',
       kind: 'finished',
       placeName: 'Shop',
-      computerName: 'Kaido',
+      computerName: 'Main PC',
       target: { worktreeId: 'repo::/w', paneKey: chatPaneKey('chat') }
     }
   ])

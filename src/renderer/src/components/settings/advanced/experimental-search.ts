@@ -122,7 +122,7 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
         ),
         description: translate(
           'settings.experimental.macTerminalHostIdentity.description',
-          'Stops terminals on this Mac from losing your local network after an OrcaVIP update or crash.'
+          'Stops terminals on this Mac from losing your local network after an Orca update or crash.'
         ),
         keywords: searchKeywords([
           ['auto.components.settings.experimental.search.0d24759f14', 'experimental'],
@@ -148,6 +148,23 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
           ['settings.experimental.slackQuestionCards.kw.cards', 'cards'],
           ['settings.experimental.slackQuestionCards.kw.bots', 'bots'],
           ['settings.experimental.slackQuestionCards.kw.items', 'items']
+        ])
+      },
+      shallowCloneRepack: {
+        title: translate(
+          'settings.experimental.shallowCloneRepack.title',
+          'Tidy Git storage in shallow clones'
+        ),
+        description: translate(
+          'settings.experimental.shallowCloneRepack.description',
+          'Combine Git’s pack files when a clone with partial history collects too many, so Git stays fast. Orca already does this for full clones. Needs Git 2.56 or later.'
+        ),
+        keywords: searchKeywords([
+          ['auto.components.settings.experimental.search.0d24759f14', 'experimental'],
+          ['settings.experimental.shallowCloneRepack.kw.git', 'git'],
+          ['settings.experimental.shallowCloneRepack.kw.repack', 'repack'],
+          ['settings.experimental.shallowCloneRepack.kw.maintenance', 'maintenance'],
+          ['settings.experimental.shallowCloneRepack.kw.disk', 'disk']
         ])
       }
     }) satisfies Record<string, SettingsSearchEntry>

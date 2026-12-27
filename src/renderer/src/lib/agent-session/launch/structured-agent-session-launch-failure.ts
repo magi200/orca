@@ -67,7 +67,7 @@ export function structuredChatUnavailableText(reason?: string): string {
         : reason === 'workspace-access'
           ? translate(
               'components.native-chat.explicitChatWorkspaceAccess',
-              "OrcaVIP doesn't have permission to open this workspace folder. Check the folder's permissions and try again."
+              "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again."
             )
           : translate(
               'components.native-chat.explicitChatUnavailable',
@@ -89,7 +89,7 @@ export function structuredChatUnavailableToast(
     translate,
     isWslHostChatOfferSettingUp(offer.distro)
   )
-  return { description: wslHostChatOfferText(), action: { label, onClick } }
+  return { description: wslHostChatOfferText(offer), action: { label, onClick } }
 }
 
 /** The host's refusal behind a failed launch; undefined when the failure carried none. */

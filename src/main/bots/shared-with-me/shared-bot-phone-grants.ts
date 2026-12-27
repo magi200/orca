@@ -11,7 +11,7 @@ import {
   type SharedBotPhoneShare,
   type SharedBotsPhoneList,
   type SharedBotsPhoneProvisionParams
-} from '../../../shared/bots/bot-share-phone'
+} from '../../../shared/bots/sharing/bot-share-phone'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   sharedBotHostKey,
@@ -32,9 +32,9 @@ export type SharedBotPhoneGrantsDeps = {
     method: string,
     params: unknown
   ) => Promise<RuntimeRpcResponse<unknown>>
-  /** The signed-in OrcaVIP account the shares are with; null signed out. */
+  /** The signed-in Orca account the shares are with; null signed out. */
   account: () => string | null
-  /** OrcaVIP Cloud's connector origin, which the phone holds messages at; null without a cloud. */
+  /** Orca Cloud's connector origin, which the phone holds messages at; null without a cloud. */
   origin: () => string | null
   /** The shares offered to the account, and its Accept or Decline of one, which phones show too. */
   requests: () => readonly SharedBotPhoneRequest[]

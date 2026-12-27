@@ -61,7 +61,7 @@ function sendSyntheticTitle(
     return
   }
   // Feed the tracker before checking for windows; fabricated bytes must never enter emulator/tails/transcripts/stats.
-  state.core.runtime?.ingestSyntheticTitleFrame(ptyId, data)
+  state.core.runtime?.parts.ingestion.ingestSyntheticTitleFrame(ptyId, data)
   const window = resolvePtyHolderWindow(ptyId) ?? mainWindow()
   if (!deliverToWindow || !window || window.isDestroyed() || !windowHearsPty(ptyId)) {
     return
@@ -205,7 +205,7 @@ export function driveSyntheticTitleFromHook(
   sendSyntheticTitle(ptyId, `\x1b]0;${label}\x07${ringsBell ? '\x07' : ''}`, { force: true })
 }
 
-// Why: a profile that leaves working titles to the agent never overwrites the rest label OrcaVIP
+// Why: a profile that leaves working titles to the agent never overwrites the rest label Orca
 // wrote, so an agent that paints no working title (Codex with its activity title off) would read
 // as at rest for the whole next turn, to tui-idle, mailbox delivery and the tab alike.
 function retractSyntheticRestTitle(paneKey: string, profile: SyntheticAgentTitleProfile): void {

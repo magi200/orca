@@ -1,4 +1,4 @@
-import type { LinearViewer, LinearWorkspace } from '../../shared/linear/workspace-types'
+import type { LinearViewer, LinearWorkspace } from '#shared/linear/workspace-types'
 import { readApiKeyFromStdin } from '../arguments/stdin-api-key'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
@@ -46,6 +46,6 @@ export const runLinearConnect: CommandHandler = async ({ client, flags, json }) 
       return ''
     }
     const account = result.workspace ?? result.viewer
-    return `Connected Linear workspace ${account.organizationName} as ${account.email ?? account.displayName} on the OrcaVIP host this command reached.${unsealed}`
+    return `Connected Linear workspace ${account.organizationName} as ${account.email ?? account.displayName} on the Orca host this command reached.${unsealed}`
   })
 }

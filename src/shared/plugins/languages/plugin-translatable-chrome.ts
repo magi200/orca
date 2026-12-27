@@ -24,7 +24,7 @@
 //   - controls that install, enable, update, review, remove, roll back, run,
 //     create files, copy to the clipboard or change settings, even when the
 //     change is reversible;
-//   - provenance and identity — source labels such as Bundled with OrcaVIP, Local
+//   - provenance and identity — source labels such as Bundled with Orca, Local
 //     folder and Git URL, the repository, plugin ID and content hash;
 //   - version requirements, the language switch and its Switch back escape
 //     hatch, and a language pack's own coverage;
@@ -154,9 +154,4 @@ const TRANSLATABLE_PLUGIN_CHROME_CONTAINERS: ReadonlySet<string> = new Set(
 /** Walk protected containers only when exempt chrome exists below; independently validate every descendant leaf’s full path. */
 export function translatablePluginChromeContainer(path: string): boolean {
   return TRANSLATABLE_PLUGIN_CHROME_CONTAINERS.has(path)
-}
-
-/** The exempt paths, for tests that check the list against the English catalog. */
-export function translatablePluginChromePaths(): string[] {
-  return [...TRANSLATABLE_PLUGIN_CHROME]
 }

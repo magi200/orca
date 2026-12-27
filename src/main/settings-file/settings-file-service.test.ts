@@ -14,7 +14,6 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { closeTestStores, createStore, testState } from '../persistence/persistence-test-harness'
 import type { Store } from '../persistence/loading-store/store'
-import type { StoreRuntimeState } from '../persistence/loading-store/store-runtime-state'
 import { PORTABLE_SETTING_KEYS } from '../../shared/settings/settings-file/portable-settings'
 import { parseSettingsFile } from './settings-file-document'
 import { SettingsFileService } from './settings-file-service'
@@ -197,8 +196,7 @@ describe('settings.json', () => {
     writeFileSync(path, '{"terminal.fontSize": 12}')
     const { store, service } = await launch()
     let failSave!: (error: Error) => void
-    const runtime: StoreRuntimeState = Reflect.get(store, 'runtime')
-    vi.spyOn(runtime, 'runDurableMutation').mockImplementationOnce(async (mutate) => {
+    vi.spyOn(store.parts.writes, 'runDurableMutation').mockImplementationOnce(async (mutate) => {
       const { rollback } = mutate()
       await new Promise<void>((_resolve, reject) => (failSave = reject)).catch((error) => {
         rollback?.()
@@ -219,7 +217,7 @@ describe('settings.json', () => {
     expect(fileValues()).toEqual({ 'terminal.fontSize': 12 })
   })
 
-  it('writes a change on the next launch when OrcaVIP stopped before saving the file', async () => {
+  it('writes a change on the next launch when Orca stopped before saving the file', async () => {
     writeFileSync(path, '{"terminal.fontSize": 18}')
     const first = await launch()
     first.store.updateSettings({ terminalFontSize: 22 })
@@ -246,7 +244,7 @@ describe('settings.json', () => {
   })
 })
 
-// The first builds with the file wrote OrcaVIP's own keys and values.
+// The first builds with the file wrote Orca's own keys and values.
 describe('settings.json with old names', () => {
   const oldFile = [
     '{',

@@ -1,4 +1,4 @@
-// OrcaVIP's own copies of agent CLIs, for hosts without the user's own; the user's install always wins.
+// Orca's own copies of agent CLIs, for hosts without the user's own; the user's install always wins.
 
 import { basename, delimiter, dirname } from 'node:path'
 import type { ManagedAgentCli } from '../node-runtime/managed-runtime-release'
@@ -22,7 +22,7 @@ import {
   OPENCODE2_MINIMUM_VERSIONS,
   OPENCODE_MINIMUM_VERSIONS
 } from '../acp/launch/acp-minimum-versions'
-import { readInheritedPath } from '../ipc/pty/host-env/path'
+import { readInheritedPath } from '../pty/host-env/path'
 import { resolvePathEnvKey } from '../pty/environment/windows-path-segment-merge'
 import {
   normalizePathDir,
@@ -121,24 +121,24 @@ export function launchReleasesPending(): Promise<void> | null {
   return launchReleasesRecorded ? null : launchReleases.promise
 }
 
-/** OrcaVIP's copy of `agent` for a launch when the user has none; null without one. */
+/** Orca's copy of `agent` for a launch when the user has none; null without one. */
 export function managedAgentCommandFor(agent: string): string | null {
   return isManagedAgentCli(agent) ? managedAgentCommand(agent) : null
 }
 
-/** OrcaVIP's installed copy of `agent`, read without counting as use. */
+/** Orca's installed copy of `agent`, read without counting as use. */
 export function installedManagedAgentCommand(agent: ManagedAgentCliId): string | null {
   const folder = installedFolders.get(agent)
   return folder ? MANAGED_AGENT_CLIS[agent].executable(folder) : null
 }
 
-/** The version of OrcaVIP's installed copy of `agent`; each release folder is named for it. */
+/** The version of Orca's installed copy of `agent`; each release folder is named for it. */
 export function installedManagedAgentVersion(agent: ManagedAgentCliId): string | null {
   const folder = installedFolders.get(agent)
   return folder ? basename(folder) : null
 }
 
-/** OrcaVIP's installed copy of `agent` on this host, used only when the user has none of their own. */
+/** Orca's installed copy of `agent` on this host, used only when the user has none of their own. */
 export function managedAgentCommand(agent: ManagedAgentCliId): string | null {
   const folder = installedFolders.get(agent)
   if (!folder) {
@@ -150,7 +150,7 @@ export function managedAgentCommand(agent: ManagedAgentCliId): string | null {
 
 let managedUseListener: ((agent: ManagedAgentCliId) => void) | null = null
 
-/** Told each time a launch resolves to OrcaVIP's copy, so updates follow real use instead of a timer. */
+/** Told each time a launch resolves to Orca's copy, so updates follow real use instead of a timer. */
 export function onManagedAgentUse(listener: (agent: ManagedAgentCliId) => void): void {
   managedUseListener = listener
 }

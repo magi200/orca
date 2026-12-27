@@ -1,3 +1,4 @@
+import type { StorePartsPick } from '../../../loading-store/store-parts'
 import { createHash, randomUUID } from 'node:crypto'
 
 import {
@@ -42,14 +43,12 @@ import { hasDormantState } from '../dormancy/orcad-migration-dormant-state'
 
 export type OrcadMigrationExportStore = Pick<
   Store,
-  | 'collectOrcadMigrationSourceDormantState'
-  | 'getFolderWorkspaces'
-  | 'getProjectGroups'
-  | 'getRepos'
-> & {
-  /** Groups the server's record wins for: still read for row ownership, never exported. */
-  serverOwnedProjectGroupIds?: ReadonlySet<string>
-}
+  'getFolderWorkspaces' | 'getProjectGroups' | 'getRepos'
+> &
+  StorePartsPick<{ orcadSourceExport: 'collectOrcadMigrationSourceDormantState' }> & {
+    /** Groups the server's record wins for: still read for row ownership, never exported. */
+    serverOwnedProjectGroupIds?: ReadonlySet<string>
+  }
 
 export type OrcadMigrationManifestExportOptions = {
   migrationId?: string
@@ -103,7 +102,7 @@ export function exportOrcadMigrationManifest(
     sshTargetGeneration: target.generation ?? null,
     targetLabel: target.label
   }
-  const dormantState = store.collectOrcadMigrationSourceDormantState(
+  const dormantState = store.parts.orcadSourceExport.collectOrcadMigrationSourceDormantState(
     source,
     sourcePayload,
     options.destinationEnvironmentId
@@ -166,7 +165,7 @@ function moveAutomationRunsToBlob(payload: OrcadMigrationCatalogPayload): {
   const maxBytes = ORCAD_MIGRATION_BLOB_KIND_CONTRACTS['automation-run-history'].maxBytes
   if (bytes.length > maxBytes) {
     throw new Error(
-      `This SSH host's automation run history is too large to move to its OrcaVIP server ` +
+      `This SSH host's automation run history is too large to move to its Orca server ` +
         `(${formatFileSize(bytes.length, 'up')}, limit ${formatFileSize(maxBytes, 'down')}). ` +
         `Delete automations you no longer need from this host's projects; their run history goes ` +
         `with them. Then reconnect. ` +

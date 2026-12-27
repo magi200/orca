@@ -29,8 +29,8 @@ import { BotPrWaker } from '../bots/automations/bot-pr-events'
 import {
   handleBotItemAnswerDelivery,
   runtimeBotItemAnswerDeps
-} from '../bots/bot-item-answer-admission'
-import { installRuntimeBotItemSlackDrain } from '../bots/bot-item-question-origin-runtime'
+} from '../bots/items/bot-item-answer-admission'
+import { installRuntimeBotItemSlackDrain } from '../bots/items/bot-item-question-origin-runtime'
 import { cancelConnectorConnectsForAccountChange } from './connector-connect'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { handleThreadMute, type ThreadMuteDeps } from './connector-thread-mute'
@@ -44,13 +44,19 @@ const FIRST_GITHUB_ANSWER_WAIT_MS = 3_000
 
 export type ConnectorCloudStore = ConnectorPlacesStore &
   ExternalConversationLinkStore &
-  Pick<RuntimeStore, 'getSettings' | 'onSettingsChanged' | 'flushPendingOrThrowAsync'> &
-  Required<Pick<RuntimeStore, 'listAutomations' | 'listAutomationRuns'>>
+  Pick<
+    RuntimeStore,
+    | 'getSettings'
+    | 'onSettingsChanged'
+    | 'flushPendingOrThrowAsync'
+    | 'listAutomations'
+    | 'listAutomationRuns'
+  >
 
 export type ConnectorCloudHost = {
   runtime: OrcaRuntimeService
   store: ConnectorCloudStore
-  /** This host's own data folder: its OrcaVIP account and install id, never another computer's. */
+  /** This host's own data folder: its Orca account and install id, never another computer's. */
   userDataPath: string
   kind: ConnectorRuntimeKind
   isFenced: () => boolean
@@ -64,7 +70,7 @@ export type ConnectorCloudHost = {
   onHelloAnswered?: () => void
 }
 
-/** The connector acts as this host's own signed-in OrcaVIP account; null without OrcaVIP Cloud auth config. */
+/** The connector acts as this host's own signed-in Orca account; null without Orca Cloud auth config. */
 export function createConnectorCloud({
   runtime,
   store,
@@ -130,7 +136,7 @@ export function createConnectorCloud({
       }
     }
   })
-  // Batches held when OrcaVIP last quit go out when due.
+  // Batches held when Orca last quit go out when due.
   prWaker.resume()
   if ((store.getBots?.() ?? []).length > 0) {
     setImmediate(() => {

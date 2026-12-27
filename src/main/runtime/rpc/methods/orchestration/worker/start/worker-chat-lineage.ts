@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../../../shared/schema/lazy-zod-schema'
-import { isInBotHome } from '../../../../../../bots/bot-home-membership'
+import { isInBotHome } from '../../../../../../bots/workspaces/bot-home-membership'
 import {
   sessionCallerOf,
   type OrchestrationEntryCaller
@@ -25,16 +25,18 @@ export function startsInChatLineage(
   if (isInBotHome(runtime.bots, sessionCallerOf(caller))) {
     return true
   }
-  // A paired OrcaVIP's start continues its lineage here; nobody else can claim one.
+  // A paired Orca's start continues its lineage here; nobody else can claim one.
   if (params.chatLineage === true && caller?.kind === 'peer') {
     return true
   }
   // A retry or follow-up of a lineage worker stays in it, whoever sends it.
   const earlier = [params.retryOf, followUpOf].filter((id): id is string => Boolean(id))
-  if (earlier.some((id) => db.getDispatchContextById(id)?.chat_lineage === 1)) {
+  if (earlier.some((id) => db.dispatches.getDispatchContextById(id)?.chat_lineage === 1)) {
     return true
   }
-  return db.creatorStartsChatWorkers(resolveDispatchCreator(runtime, params.from, caller))
+  return db.dispatchDepth.creatorStartsChatWorkers(
+    resolveDispatchCreator(runtime, params.from, caller)
+  )
 }
 
 /** The start's mode: the host's settings, unless the caller's lineage starts its workers as chats. */

@@ -33,10 +33,10 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     ctrlDeleteEncoding: 'esc-d'
   },
   'claude-agent-teams': {
-    // This launch mode uses OrcaVIP’s CLI wrapper rather than a separate agent binary.
+    // This launch mode uses Orca’s CLI wrapper rather than a separate agent binary.
     detectCmd: 'orca',
     detectCmdAliases: ['orca-dev', 'orca-ide'],
-    // OrcaVIP’s always-present shim alone must not report installed Agent Teams without Claude.
+    // Orca’s always-present shim alone must not report installed Agent Teams without Claude.
     detectRequiredCommands: ['claude'],
     // Windows/WSL use Claude’s in-process fallback, not this native-pane/tmux wrapper.
     detectUnsupportedRuntimes: ['win32', 'wsl'],
@@ -171,13 +171,15 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     // The documented `qoder` dispatcher still launches the legacy CLI binary.
     detectCmdAliases: ['qoder'],
     promptInjectionMode: 'flag-prompt-interactive',
-    preflightTrust: 'qoder'
+    preflightTrust: 'qoder',
+    draftPasteReadySignal: 'qoder-composer-prompt'
   },
   'qoder-cn': {
     detectCmd: 'qoderclicn',
     detectCmdAliases: ['qodercn'],
     promptInjectionMode: 'flag-prompt-interactive',
-    preflightTrust: 'qoder-cn'
+    preflightTrust: 'qoder-cn',
+    draftPasteReadySignal: 'qoder-composer-prompt'
   },
   gemini: { detectCmd: 'gemini', promptInjectionMode: 'flag-prompt-interactive' },
   antigravity: {

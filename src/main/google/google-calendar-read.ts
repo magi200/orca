@@ -48,6 +48,7 @@ const When = lazyZodSchema(() =>
 export const EventSchema = lazyZodSchema(() =>
   z.object({
     id: z.string(),
+    etag: z.string().optional(),
     status: z.string().optional(),
     summary: z.string().optional(),
     description: z.string().optional(),
@@ -79,7 +80,7 @@ export const EventSchema = lazyZodSchema(() =>
             organizer: z.boolean().optional(),
             self: z.boolean().optional()
           })
-          // A write sends attendees back whole; fields OrcaVIP doesn't show (optional, comment) stay.
+          // A write sends attendees back whole; fields Orca doesn't show (optional, comment) stay.
           .passthrough()
       )
       .default([]),

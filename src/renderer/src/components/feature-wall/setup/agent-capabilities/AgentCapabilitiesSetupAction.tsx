@@ -313,7 +313,7 @@ function AgentCapabilitySetupControls(props: {
                 (buttonAction?.kind === 'replace'
                   ? t(
                       'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
-                      'Replace with OrcaVIP’s'
+                      'Replace with Orca’s'
                     )
                   : buttonAction?.kind === 'run' && buttonAction.changes
                     ? bundledSkillSetupActionLabel(buttonAction.changes, t)

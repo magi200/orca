@@ -13,7 +13,7 @@ import {
 import { samePausedAccountIds } from '../../../shared/settings/paused-accounts'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { AntigravityAccountVault } from '../../antigravity/native-account-store'
+import type { AntigravityAccountVault } from '../../antigravity/accounts/native-account-store'
 import type { OrderedAccountProvider } from '../../../shared/agent-accounts/provider-account-order'
 import {
   hasSwitchDestination,
@@ -208,7 +208,7 @@ export function automaticAccountSwitchReasonText(
     case 'not-signed-in':
       return translate(
         'accounts.automaticSwitchReason.notSignedIn',
-        '{{agent}} is out of usage. Your other accounts need signing in again before OrcaVIP can switch.',
+        '{{agent}} is out of usage. Your other accounts need signing in again before Orca can switch.',
         { agent }
       )
     case 'could-not-check':

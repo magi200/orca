@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { useAppStore } from '@/store'
-import { webviewRegistry } from '@/components/browser-pane/host-guest/webview-registry'
+import { webviewRegistry } from '@/lib/browser/guest/webview-registry'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import {
   canGoBackWorktreeHistory,
@@ -112,7 +112,7 @@ function MacHistorySwipeIndicator(): React.JSX.Element | null {
       }
     })
     const unsubscribe = window.api.ui.onHistorySwipe((indicator) => {
-      // Why: main checks page history; OrcaVIP's own history lives here, so an arrow never promises a no-op.
+      // Why: main checks page history; Orca's own history lives here, so an arrow never promises a no-op.
       if (
         !indicator ||
         (indicator.browserPageId === null && !getAppHistoryAvailability()[indicator.direction])

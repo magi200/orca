@@ -30,7 +30,7 @@ import {
   nativeChatPermissionModeDescription,
   nativeChatPermissionModeLabel,
   nativeChatPermissionPickerTitle
-} from './native-chat-permission-mode-labels'
+} from '@/lib/agent-session/options/native-chat-permission-mode-labels'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 import { PermissionChoiceRadioItem } from './PermissionChoiceRadioItem'
 
@@ -172,7 +172,7 @@ function NativeChatPermissionModePickerInner({
     hint === 'unnamed-report'
       ? t(
           'components.native-chat.composer.permissionAgentSettingsUnnamedHint',
-          "Uses your {{agent}} permission settings. OrcaVIP can't show this mode.",
+          "Uses your {{agent}} permission settings. Orca can't show this mode.",
           { agent: settingsAgent }
         )
       : hint === 'settings'

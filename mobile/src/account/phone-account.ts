@@ -41,7 +41,7 @@ export type PhoneAccountOn = {
 export type PhoneAccountState = 'unknown' | 'off' | PhoneAccountOn
 
 /**
- * What a request to OrcaVIP Cloud needs. `unavailable` says nothing about being signed in: no connection,
+ * What a request to Orca Cloud needs. `unavailable` says nothing about being signed in: no connection,
  * the phone's storage can't be read, or sign-in is off. Never log one.
  */
 export type PhoneToken =
@@ -61,6 +61,8 @@ export type PhoneAccount = {
   startDeletion: (email: string) => Promise<AccountDeletionStartResult>
   /** The one way to a token. Pass the token that was just refused to get a newer one. */
   freshToken: (refusedToken?: string) => Promise<PhoneToken>
+  /** The sign-in as it is stored, without asking the service. Its pass outlives its token by an hour. */
+  heldSession: () => Pick<PhoneSession, 'accessToken' | 'phoneKey' | 'phonePass'> | null
   /**
    * Finishes a sign-in whose page came back through a link; any other link is ignored. Gives the problem
    * to show, once, when no open sheet is waiting to show it.
@@ -84,6 +86,7 @@ const OFF: PhoneAccount = {
   signOut: async () => {},
   ...noAccountDeletion,
   freshToken: async () => ({ status: 'unavailable' }),
+  heldSession: () => null,
   takeReturn: async () => null,
   signInKey: () => undefined,
   load: async () => false,

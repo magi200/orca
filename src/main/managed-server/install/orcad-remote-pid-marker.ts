@@ -11,7 +11,7 @@ import {
   ORCAD_PID_FILENAME,
   ORCAD_PID_MACHINE_FILENAME,
   ORCAD_READINESS_MAX_BYTES,
-  POSIX_NO_SUCH_PROCESS_CASE,
+  posixPidStateShellFunction,
   posixProcessAliveShellFunction,
   posixProcessArgsShellFunction
 } from './orcad-remote-host-support'
@@ -224,7 +224,7 @@ export function posixSlotLaunchGuardCommands(args: {
       'orcad_pk=$(orcad_jstr publicKeyB64 "$orcad_keypair_file"); [ -n "$orcad_pk" ] && case "$orcad_rdec" in *"\\"$orcad_pk\\""*) return 0 ;; esac; fi; ' +
       '{ [ -n "$orcad_rdev" ] || [ -n "$orcad_rcode" ]; } && return 1; ' +
       `if [ -e "$orcad_meta_file" ]; then orcad_rrt=$(head -c ${ORCAD_READINESS_MAX_BYTES} "$orcad_rfile" 2>/dev/null | orcad_jstr runtimeId); [ -n "$orcad_rrt" ] && grep -qF "\\"$orcad_rrt\\"" "$orcad_meta_file" 2>/dev/null; return $?; fi; ` +
-      // Cleanly stopped legacy slot with pairing.available:false: boundEndpoint was already probed non-OrcaVIP/refused; require same local mount as slot.
+      // Cleanly stopped legacy slot with pairing.available:false: boundEndpoint was already probed non-Orca/refused; require same local mount as slot.
       `${args.host.os === 'darwin' ? '' : '[ -n "$orcad_pm" ] && '}{ [ -z "$orcad_need_reboot_check" ] || [ "$orcad_need_reboot_check" = "$orcad_pm_file" ]; } && head -c ${ORCAD_READINESS_MAX_BYTES} "$orcad_rfile" 2>/dev/null | grep -q '"boundEndpoint"[[:space:]]*:[[:space:]]*"ws://' && orcad_path_is_local "$orcad_sd" && orcad_path_is_local "$orcad_ud" && orcad_sdev=$(stat ${devFlag} "$orcad_sd" 2>/dev/null) && orcad_udev=$(stat ${devFlag} "$orcad_ud" 2>/dev/null) && [ -n "$orcad_sdev" ] && [ "$orcad_sdev" = "$orcad_udev" ]; };`,
     // Require kernel reboot or verified same-PID-namespace identity before treating orcad.lock as dead on Linux.
     ...posixEndedPidNamespaceShellFunction(args.host),
@@ -242,10 +242,7 @@ export function posixSlotLaunchGuardCommands(args: {
             'orcad_lk_st=$(orcad_jstr linuxStartTicks "$orcad_inst_lock"); case "$orcad_lk_st" in *[!0-9]*) orcad_lk_st= ;; esac; orcad_pid_state "$orcad_lk_pid"; orcad_lks=$?; [ "$orcad_lks" -eq 1 ] && return 0; [ "$orcad_lks" -eq 0 ] && [ -n "$orcad_lk_st" ] && { orcad_lk_cs=$(orcad_pstart "$orcad_lk_pid" 2>/dev/null); [ -n "$orcad_lk_cs" ] && [ "$orcad_lk_cs" != "$orcad_lk_st" ]; }; };'
       }`,
     posixProcessAliveShellFunction(),
-    // 0 live same-UID, 1 proven absent/zombie, 2 EPERM/unverifiable (foreign UID).
-    `orcad_pid_state() { orcad_pe=$(LC_ALL=C kill -0 "$1" 2>&1) || { case "$orcad_pe" in ${POSIX_NO_SUCH_PROCESS_CASE}) return 1;; *) return 2;; esac; }; ` +
-      'orcad_st=$(ps -o stat= -p "$1" 2>/dev/null) && [ -n "$orcad_st" ] || orcad_st=$(cat "/proc/$1/stat" 2>/dev/null) && orcad_st=${orcad_st##*") "}; ' +
-      'case "$orcad_st" in Z*) return 1;; esac; return 0; };',
+    posixPidStateShellFunction(),
     posixProcessArgsShellFunction(),
     `orcad_launcher=${args.launcher}; orcad_server=${args.server}; orcad_standalone=${args.standalone};${args.legacyNodePath !== undefined ? ` orcad_legacy_rt=${quotePosixShell(args.legacyNodePath)};` : ''}`,
     posixSlotServerArgsMatchShellFunction(),

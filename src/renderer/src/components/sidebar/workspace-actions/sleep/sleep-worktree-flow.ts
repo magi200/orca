@@ -7,17 +7,12 @@ import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { workspaceSleepTarget } from './workspace-sleep-target'
 
 /** One per host asked to stop the workspace's chats. */
-export type WorkspaceSleepResult = {
+type WorkspaceSleepResult = {
   workspaceId: string
   executionHostId: ExecutionHostId
   stoppedSessionIds: string[]
   /** The whole workspace slept and is still asleep. */
   completed: boolean
-}
-
-/** Main sleeps workspace hosts; this window follows notices and reports the outcome for every entrypoint. */
-export async function runSleepWorktree(worktreeId: string): Promise<WorkspaceSleepResult[]> {
-  return runSleepWorktrees([worktreeId])
 }
 
 function describeSleepFailure(error: unknown): string {
@@ -26,7 +21,7 @@ function describeSleepFailure(error: unknown): string {
   if (detail.includes('ambiguous_terminal_owner')) {
     return translate(
       'auto.components.sidebar.sleep.worktree.flow.twin.unattributed',
-      "OrcaVIP couldn't tell which host runs this workspace's terminals, so the workspace was kept open. Reconnect its hosts and try again."
+      "Orca couldn't tell which host runs this workspace's terminals, so the workspace was kept open. Reconnect its hosts and try again."
     )
   }
   if (detail.includes('legacy')) {
@@ -117,7 +112,7 @@ function toastSleepFailures(
   }
 }
 
-export type WorktreeSleepOutcome = {
+type WorktreeSleepOutcome = {
   /** Every workspace not verifiably slept, including one whose chat stop went unconfirmed. */
   failedWorktreeIds: string[]
   errors: string[]
@@ -127,7 +122,7 @@ export type WorktreeSleepOutcome = {
 }
 
 /** The sleep without the toast, for callers that report failures themselves. */
-export async function sleepWorktreesReportingFailures(
+async function sleepWorktreesReportingFailures(
   requestedWorktreeIds: readonly string[],
   // Why: only the user's Sleep hides its chats; a project move pauses through this core too.
   options: { markChatsAsleep?: boolean } = {}

@@ -17,6 +17,7 @@ import type { TerminalMcpPaneLaunch } from '../../../mcp-servers/terminal/termin
 import {
   isBusyAgentStatusRow,
   isTranscriptAccessible,
+  isUnsavedClaudeProfileFolder,
   mcpTerminalAgent,
   mcpRestartClaudeResumeFolder,
   sessionHolderKey,
@@ -220,21 +221,30 @@ export class McpStaleTerminals {
     }
     // A conversation with no message yet has no transcript, and a resume of it finds nothing.
     const { transcriptPath } = providerSession
-    if (
-      transcriptPath &&
-      !(await isTranscriptAccessible(pty, pane, transcriptPath, this.host.wslDistroOf(pty.ptyId)))
-    ) {
+    const wslDistro = this.host.wslDistroOf(pty.ptyId)
+    if (transcriptPath && !(await isTranscriptAccessible(pty, pane, transcriptPath, wslDistro))) {
       return null
     }
     const resumeAgent =
       row?.agentType && isTuiAgent(row.agentType) && isResumableTuiAgent(row.agentType)
         ? row.agentType
         : agent
+    if (
+      resumeAgent === 'claude' &&
+      !(pty.isWsl || pane.wsl || wslDistro || pty.wslDistro || pane.wslDistro) &&
+      isUnsavedClaudeProfileFolder(
+        providerSession,
+        this.host.claudeRestartNoteOf(pty),
+        this.host.getSettings()?.claudeManagedAccounts ?? []
+      )
+    ) {
+      return null
+    }
     return { agent: resumeAgent, providerSession }
   }
 
   /** mcpServers.sessions.stale: how many terminals still use an older list, how many idle ones
-   *  OrcaVIP can restart in place, and how many are currently busy. */
+   *  Orca can restart in place, and how many are currently busy. */
   async count(): Promise<{ count: number; restartable: number; busy: number }> {
     const stale = await this.listStale()
     return {

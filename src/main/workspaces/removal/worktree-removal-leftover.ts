@@ -6,7 +6,10 @@ import {
 import type { LocalProjectWorktreeGitOptions } from '../execution-host/project-runtime-git-options'
 import { lstat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { describeNonEmptyLeftoverFailure } from '../../filesystem/host-tree-removal-failure'
+import {
+  describeNonEmptyLeftoverFailure,
+  describeRemovalFailureWithProcesses
+} from '../../filesystem/host-tree-removal-failure'
 import { resolveLinkedWorktreeAdminDir } from '../../git/worktrees/removal/missing-worktree-registration-removal'
 import { tryRemoveEmptyHostDirectory } from '../../git/worktrees/removal/prunable-worktree-registration-removal'
 import type { RemoveWorktreeResult } from '../../../shared/worktree/create-types'
@@ -39,6 +42,8 @@ import {
 
 export { CheckoutIdentityRefusal, differentCheckoutAtPathError }
 
+const LOCKED_FOLDER_CODES = new Set(['EBUSY', 'EPERM', 'EACCES'])
+
 /** Absent folder/marker or a proven orphan marker can identify a leftover; live, non-directory, or foreign replacements cannot. */
 export async function isUnregisteredRemovalLeftover(
   repoPath: string,
@@ -68,7 +73,7 @@ export async function assertLeftoverIsRecordedCheckout(
   // A record without identity (written before it existed) cannot prove this folder is the one accepted; it stays listed.
   if (!record.gitdir) {
     throw new CheckoutIdentityRefusal(
-      `OrcaVIP cannot confirm the folder at ${record.worktreePath} is the checkout you deleted, so it left it in place. Remove the folder yourself.`
+      `Orca cannot confirm the folder at ${record.worktreePath} is the checkout you deleted, so it left it in place. Remove the folder yourself.`
     )
   }
   const current = await readCheckoutMarkerState(record.worktreePath, options)
@@ -88,7 +93,7 @@ export async function assertCheckoutNotReplaced(
   }
   if (!record.gitdir) {
     throw new CheckoutIdentityRefusal(
-      `OrcaVIP cannot confirm the checkout at ${record.worktreePath} is the one you deleted, so it left it in place. Remove the folder yourself.`
+      `Orca cannot confirm the checkout at ${record.worktreePath} is the one you deleted, so it left it in place. Remove the folder yourself.`
     )
   }
   if (current.kind !== 'file' || current.identity !== record.gitdir) {
@@ -184,11 +189,25 @@ export async function assertUnregisteredCheckoutMarkerAbsent(
   record: Pick<WorktreeRemovalRecord, 'worktreePath' | 'gitdir'>,
   options: LocalWorktreeFilesystemOptions & { signal?: AbortSignal } = {}
 ): Promise<void> {
-  const dirState = await tryRemoveEmptyHostDirectory(record.worktreePath, options)
+  let remainsCause: unknown
+  const dirState = await tryRemoveEmptyHostDirectory(record.worktreePath, {
+    ...options,
+    onRemains: (cause) => {
+      remainsCause = cause
+    }
+  })
   if ((await readCheckoutMarkerState(record.worktreePath, options)).kind !== 'absent') {
     throw differentCheckoutAtPathError(record.worktreePath)
   }
   if (record.gitdir && (dirState === 'remains' || dirState === 'not-directory')) {
+    // A held or protected folder can be empty; "files remain" would send the user looking for files.
+    if (LOCKED_FOLDER_CODES.has(getErrorCode(remainsCause) ?? '')) {
+      throw await describeRemovalFailureWithProcesses(
+        remainsCause,
+        record.worktreePath,
+        options.signal
+      )
+    }
     throw await describeNonEmptyLeftoverFailure(
       record.worktreePath,
       new Error('ENOTEMPTY'),

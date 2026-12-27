@@ -26,6 +26,8 @@ export type GitWorktreeExecOptions = {
   includeCreatePreparations?: boolean
   admissionTier?: GitAdmissionTier
   spawnOnWorkerThread?: boolean
+  /** Background listings only: `git worktree list` looks into every linked folder, which boots a stopped WSL distro. */
+  keepDistrosStopped?: boolean
   canStart?: () => boolean
   observeChildTermination?: (terminated: Promise<void>, writes: boolean) => void
 }
@@ -93,6 +95,11 @@ export const WORKTREE_LIST_TIMEOUT_MS = 30_000
 export const WORKTREE_CREATE_PREPARATION_TTL_MS = 5 * 60_000
 const WORKTREE_PREPARATION_OVERHEAD_BUDGET_MS = 5 * 60_000
 
+/** A discard waits for its removal, which runs under the checkout budget, plus the ownership checks before it. */
+export function preparedCheckoutDiscardWaitMs(): number {
+  return resolveWorktreeAddTimeoutMs() + WORKTREE_REMOVAL_REGISTRATION_TIMEOUT_MS
+}
+
 export function preparationWorkBudget(options: GitWorktreeExecOptions, refresh: boolean): number {
   const checkout = resolveWorktreeAddTimeoutMs()
   const read = options.timeout ?? GIT_READ_TIMEOUT_MS
@@ -124,11 +131,11 @@ export function resolveWorktreeAddTimeoutMs(env: NodeJS.ProcessEnv = process.env
 }
 
 export function worktreeAddTimeoutMessage(timeoutMs: number): string {
-  const stopped = `Creating the worktree took longer than ${Math.round(timeoutMs / 1000)} seconds, so OrcaVIP stopped Git.`
+  const stopped = `Creating the worktree took longer than ${Math.round(timeoutMs / 1000)} seconds, so Orca stopped Git.`
   if (timeoutMs >= WORKTREE_ADD_TIMEOUT_MAX_MS) {
     return stopped
   }
-  return `${stopped} To allow more time, set ORCA_WORKTREE_ADD_TIMEOUT_MS (milliseconds, up to ${WORKTREE_ADD_TIMEOUT_MAX_MS}) in the environment that starts OrcaVIP on the machine running Git (the remote host for SSH or \`orca serve\` workspaces), then restart OrcaVIP there.`
+  return `${stopped} To allow more time, set ORCA_WORKTREE_ADD_TIMEOUT_MS (milliseconds, up to ${WORKTREE_ADD_TIMEOUT_MAX_MS}) in the environment that starts Orca on the machine running Git (the remote host for SSH or \`orca serve\` workspaces), then restart Orca there.`
 }
 
 export type GitExecOptionsForWorktree = {

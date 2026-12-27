@@ -33,7 +33,7 @@ export async function callProjectHostSetup<TResult>(
     if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This OrcaVIP server does not support project host setup yet. Update OrcaVIP on the server and try again.'
+        'This Orca server does not support project host setup yet. Update Orca on the server and try again.'
       )
     }
     throw error
@@ -46,7 +46,16 @@ export async function getSetupUpdatePathHostId(
   setupId: string,
   hostId: ExecutionHostId | undefined
 ): Promise<ExecutionHostId | undefined> {
-  if (hostId !== undefined || client.isRemote) {
+  return client.isRemote ? hostId : await readSetupHostId(client, setupId, hostId)
+}
+
+/** The host a setup belongs to: `hostId` when the caller named one, else the server's record. */
+export async function readSetupHostId(
+  client: HandlerContext['client'],
+  setupId: string,
+  hostId: ExecutionHostId | undefined
+): Promise<ExecutionHostId | undefined> {
+  if (hostId !== undefined) {
     return hostId
   }
   const { result } = await callProjectHostSetup<{ setups: ProjectHostSetup[] }>(
@@ -83,7 +92,7 @@ export async function assertCliCanSetUpFolder(
   if (!ownSetup) {
     throw new RuntimeClientError(
       'invalid_argument',
-      'This project has no folder set up at that path on this host. Run `orca project setups` with the same --project and --host to see its folders. To link a folder project to another host, use the OrcaVIP app.'
+      'This project has no folder set up at that path on this host. Run `orca project setups` with the same --project and --host to see its folders. To link a folder project to another host, use the Orca app.'
     )
   }
   // These releases persist a cross-host source pin even for a folder’s own registration.
@@ -97,7 +106,7 @@ export async function assertCliCanSetUpFolder(
     ) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Running setup again can disable automatic Git detection for this folder. Update the OrcaVIP server to 1.4.317 or later and try again.'
+        'Running setup again can disable automatic Git detection for this folder. Update the Orca server to 1.4.317 or later and try again.'
       )
     }
   }

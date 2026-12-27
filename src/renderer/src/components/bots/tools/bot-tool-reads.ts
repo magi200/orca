@@ -1,15 +1,15 @@
 import { readHostBots } from '@/lib/bot-catalog'
 import { botRefKey, callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import type { BotOwnTool, BotToolProblem, BotTools } from '../../../../../shared/bot-tools'
-import { isBotAppTool } from '../../../../../shared/bots/bot-connector-entries'
+import { isBotAppTool } from '../../../../../shared/bots/connectors/bot-connector-entries'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   botChangeConcerns,
   type BotChangeKind,
   type BotChangeScope
-} from '../../../../../shared/bots/bot-change-scope'
-import { notifyToolReaders, toolsRevision } from './bot-tools-revision'
+} from '../../../../../shared/bots/core/bot-change-scope'
+import { notifyToolReaders, toolsRevision } from '@/lib/bots/settings/bot-tools-revision'
 
 type Problems = Record<string, BotToolProblem>
 
@@ -182,7 +182,7 @@ function stopUnfinishedChecks(read: BotToolReads): void {
   checksChanged()
 }
 
-/** The tools whose state only the scope's check tells; a sign-in OrcaVIP holds or a missing key is known. */
+/** The tools whose state only the scope's check tells; a sign-in Orca holds or a missing key is known. */
 export const toolsToCheck = (own: readonly BotOwnTool[], scope: CheckScope): BotOwnTool[] =>
   own.filter((tool) => !tool.signIn && !tool.keyMissing && (scope === 'all' || isBotAppTool(tool)))
 

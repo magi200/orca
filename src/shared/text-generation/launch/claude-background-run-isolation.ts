@@ -1,6 +1,6 @@
 const ENTERPRISE_REFUSAL =
   'You cannot use --strict-mcp-config when an enterprise MCP config is present'
-// Commander's refusal on every CLI that runs OrcaVIP's other flags but predates `dontAsk` (1.0.69-2.0.42).
+// Commander's refusal on every CLI that runs Orca's other flags but predates `dontAsk` (1.0.69-2.0.42).
 const TOOL_POLICY_REFUSAL = "argument 'dontAsk' is invalid"
 // Commander's refusal on CLIs before 2.1.38, which have no `--effort`.
 const EFFORT_REFUSAL = "unknown option '--effort'"
@@ -35,6 +35,14 @@ const LEGACY_CLAUDE_BUILTIN_TOOLS = [
   'LSP',
   'ListMcpResourcesTool',
   'ReadMcpResourceTool'
+]
+
+/** Claude adds the resource tools with any server that has resources, past `--tools` or an empty `tools`. */
+export const MANAGED_MCP_DISALLOWED_TOOLS: readonly string[] = [
+  'mcp__*',
+  'ListMcpResourcesTool',
+  'ReadMcpResourceTool',
+  'ReadMcpResourceDirTool'
 ]
 
 /** Background policy is generated separately from user arguments. */
@@ -77,7 +85,9 @@ export function claudeTextGenerationToolArgs(attempt: {
     // dontAsk refuses reads outside the checkout unless the tools are also granted.
     ...(tools.length > 0 ? ['--allowedTools', tools.join(',')] : []),
     // Without strict MCP, managed servers load; deny their tools so this attempt matches the strict one.
-    ...(attempt.strictMcp === false ? ['--disallowedTools', 'mcp__*'] : []),
+    ...(attempt.strictMcp === false
+      ? ['--disallowedTools', MANAGED_MCP_DISALLOWED_TOOLS.join(',')]
+      : []),
     '--permission-mode',
     'dontAsk'
   ]
@@ -125,7 +135,7 @@ export type ClaudeGenerationAttempt = {
 /** Text generation also steps down once each to legacy tool syntax, to no `--effort` and to no `--no-session-persistence`; every step is one-way, so each survives the others. */
 export async function runClaudeGenerationAttempts<T>(input: {
   agentId: string
-  /** OrcaVIP sent its own `--effort`; otherwise the retry would repeat the same argv. */
+  /** Orca sent its own `--effort`; otherwise the retry would repeat the same argv. */
   canOmitEffort: boolean
   run: (attempt: ClaudeGenerationAttempt) => Promise<T>
   failedExit: (result: T) => ClaudeBackgroundFailedExit | undefined

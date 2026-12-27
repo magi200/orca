@@ -16,10 +16,11 @@ export const AGENT_HOOK_METHODS = [
     name: 'agentHooks.prepareCodexForWslPane',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: PrepareCodexForWslPaneParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Codex hook preparation is only available to the local OrcaVIP CLI.')
+        throw new Error('Codex hook preparation is only available to the local Orca CLI.')
       }
       return await prepareManagedWslCodexHomeBeforeShellLaunch({
         env: {
@@ -38,6 +39,7 @@ export const AGENT_HOOK_METHODS = [
     name: 'agentHooks.getClaudeSideloadPolicy',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: async (_params, { runtime }) => {
       const configDir = runtime.requireStore().getSettings().agentDefaultEnv
@@ -50,6 +52,7 @@ export const AGENT_HOOK_METHODS = [
     name: 'agentHooks.status',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: async (_params, { runtime, clientKind }) => {
       const settings = runtime.requireStore().getSettings()

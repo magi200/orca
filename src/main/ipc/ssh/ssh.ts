@@ -7,9 +7,9 @@ import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry
 import { registerSshBrowseHandler } from './ssh-browse'
 import { submitCredential } from './ssh-passphrase'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import { connectInFlight } from './ssh-connect-attempt-registry'
+import { connectInFlight } from '../../ssh/connection/ssh-connect-attempt-registry'
 import { registerPlainSshTerminalHandlers } from './plain-ssh-terminal-handlers'
-import { connectionManager } from './ssh-ipc-context'
+import { connectionManager } from '../../ssh/application/ssh-application-context'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { registerLegacyRelayBridgeIpc } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-ipc'
 import { installLegacyRelayBridgeApplication } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-application'
@@ -55,7 +55,7 @@ export async function registerSshHandlers(
     register: (channel, operation) =>
       ipcMain.handle(channel, (_event, args: unknown) => operation(args)),
     beforeReady: () => {
-      // COMPAT(legacy-relay-bridge): terminals an older OrcaVIP's relay still runs.
+      // COMPAT(legacy-relay-bridge): terminals an older Orca's relay still runs.
       installLegacyRelayBridgeApplication({
         store,
         connection: (targetId) => connectionManager?.getConnection(targetId) ?? null,
@@ -81,7 +81,7 @@ export async function registerSshHandlers(
       return listener(...args)
     })
   )
-  // COMPAT(legacy-relay-bridge): terminals an older OrcaVIP's relay still runs.
+  // COMPAT(legacy-relay-bridge): terminals an older Orca's relay still runs.
   registerLegacyRelayBridgeIpc({ runtime: () => runtime ?? null })
 
   const result = await started

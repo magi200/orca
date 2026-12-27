@@ -19,9 +19,12 @@ import {
 import type { Bot } from '../../../../../shared/bot-types'
 import { readyForToast } from './avatar-generation-request-apply'
 import { setWaitingPicture } from './avatar-generation-requests'
-import { botErrorMessage } from '../bot-presentation'
+import { botErrorMessage } from '../core/bot-presentation'
 import { useBotMascotLook, type BotOutfitArt } from './bot-mascot-look'
-import { wornBotOutfit, type BotAvatarOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
+import {
+  wornBotOutfit,
+  type BotAvatarOutfit
+} from '../../../../../shared/bots/avatars/bot-avatar-outfit'
 import {
   generatedPictureDescription,
   keepSavedPictureDescription
@@ -70,7 +73,7 @@ export type NewBotPicture = {
   /** createBot's `avatarColor`: set only when a mascot is shown on another color. */
   avatarColor: string | undefined
   /** createBot's `avatarOutfit`: set only when a mascot is shown wearing one, or a shared one this version
-   *  doesn't draw, which the bot keeps for a newer OrcaVIP. */
+   *  doesn't draw, which the bot keeps for a newer Orca. */
   avatarOutfit: string | undefined
   /** The upload shown, as base64 PNG; null when a mascot is. */
   shownUpload: string | null

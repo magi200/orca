@@ -4,7 +4,7 @@
 // check Connectors ran, as the desktop counts a check it already ran.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { BotToolProblem } from '../../../../src/shared/bot-tools'
-import { isBotAppTool } from '../../../../src/shared/bots/bot-connector-entries'
+import { isBotAppTool } from '../../../../src/shared/bots/connectors/bot-connector-entries'
 import { errorMessage } from '../../../../src/shared/errors/error-message'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -137,7 +137,7 @@ export function useBotToolsPage(
         )
         .then((response) => botToolProblemsRead.interpret(response).problems)
         .catch(() =>
-          // OrcaVIP's own sign-ins and missing keys aren't checked, so they never read as unconfirmed.
+          // Orca's own sign-ins and missing keys aren't checked, so they never read as unconfirmed.
           Object.fromEntries(
             checked
               .filter((tool) => !tool.signIn && !tool.keyMissing)

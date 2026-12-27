@@ -1,10 +1,11 @@
-// Whether each host's link to OrcaVIP Cloud (its bots.list connectorStatus) was read lately, and whether that
+// Whether each host's link to Orca Cloud (its bots.list connectorStatus) was read lately, and whether that
 // read landed, so a surface that must not act on a kept status can wait for one read sent after it opened.
 // Also each host's comings-back: a read sent before a host went away answers for a host that may have
 // changed since, so it says nothing once the host is back.
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { createListenerSet } from '../../../shared/collections/listener-set'
+import { subscribeToNothing } from '#shared/collections/subscribe-to-nothing'
 
 /** One bots.list read: its place in send order, and the host's coming-back it was sent in. */
 export type BotHostLinkReadTicket = { sent: number; generation: number }
@@ -79,6 +80,13 @@ export function onBotHostCameBack(listener: (hostId: ExecutionHostId) => void): 
   return () => cameBackListeners.delete(listener)
 }
 
+export function useBotHostLinkReadFailed(hostId: ExecutionHostId | null): boolean {
+  return useSyncExternalStore(
+    hostId === null ? subscribeToNothing : listeners.subscribe,
+    () => hostId !== null && reads.get(hostId)?.ok === false
+  )
+}
+
 /** Whether the host's last read was sent after `mark` (botHostLinkReadMark) and landed. */
 export function botHostLinkReadSince(hostId: ExecutionHostId, mark: number): boolean {
   const last = reads.get(hostId)
@@ -86,7 +94,7 @@ export function botHostLinkReadSince(hostId: ExecutionHostId, mark: number): boo
 }
 
 /**
- * Whether the host's link to OrcaVIP Cloud has been read since this view opened, or since `since` last
+ * Whether the host's link to Orca Cloud has been read since this view opened, or since `since` last
  * changed (this computer's sign-in, say), and that read and every later one landed. Each start reads
  * again through `refresh` (bot-host-refresh.ts's, passed in to keep this module free of the catalog).
  * `mark` is where that count starts, for an action that must use the same threshold.

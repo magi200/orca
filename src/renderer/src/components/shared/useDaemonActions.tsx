@@ -14,10 +14,8 @@ import {
 import { DialogCancel, DialogError } from '../ui/dialog-parts'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import {
-  runKillAllTerminalSurfaces,
-  snapshotKillAllTerminalSurfaceIds
-} from './kill-all-terminal-surfaces'
+import { runKillAllTerminalSurfaces } from './kill-all-terminal-surfaces'
+import { snapshotKillAllTerminalSurfaceIds } from '@/lib/workspace/ownership/kill-all-terminal-targets'
 
 import { showKillAllTerminalSurfacesResult } from './kill-all-terminal-result'
 
@@ -208,7 +206,7 @@ function getCopy(kind: NonNullable<PendingConfirm>, t: Translate = translate): D
         kind.relay === 'review'
           ? t(
               'components.shared.useDaemonActions.relayReview',
-              'Check the relay again without restarting your terminals. OrcaVIP will ask before stopping any running agents.'
+              'Check the relay again without restarting your terminals. Orca will ask before stopping any running agents.'
             )
           : t(
               'components.shared.useDaemonActions.relayConfirm',
@@ -232,7 +230,7 @@ function getCopy(kind: NonNullable<PendingConfirm>, t: Translate = translate): D
       ),
       description: t(
         'components.shared.useDaemonActions.adoptedDescription',
-        'OrcaVIP connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
+        'Orca connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
       ),
       confirmLabel: t('auto.components.shared.useDaemonActions.confirmRestart', 'Restart'),
       busyLabel: t('auto.components.shared.useDaemonActions.busyRestarting', 'Restarting…')

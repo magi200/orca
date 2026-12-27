@@ -12,7 +12,7 @@ import type {
 import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
 import type { WriteSettlement } from '../../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
 import type { DeferredPointerComposerState } from '../../../terminal/input/agent-composer-draft-reader'
-import type { LaunchedAgentForeground } from '../../../terminal/wait/launched-agent-foreground'
+import type { LaunchedAgentForeground } from '../../../terminal/wait/launched-agent-foreground-verdict'
 import type { TerminalRunFactsRegister } from '../../../terminal/lifecycle/terminal-run-facts'
 import type { DeferredReservedTypesByMailbox } from './mailbox-pointer-state'
 
@@ -32,7 +32,7 @@ export type PointerDeliveryDependencies<TWaiter extends OrchestrationMessageWait
   getDb: () => OrchestrationDb | null
   getTerminal: (ptyId: string) => OrchestrationMailboxTerminal | null
   /** Whether the terminal may take the pointer plus Enter now: at rest, or mid-turn (input queues);
-   *  `stopping` while OrcaVIP's Stop holds its typing, a delay that parks nothing. */
+   *  `stopping` while Orca's Stop holds its typing, a delay that parks nothing. */
   isAgentSettledForDelivery: (
     ptyId: string,
     reservedByMailbox?: DeferredReservedTypesByMailbox

@@ -54,7 +54,7 @@ export function spawnCodexBackfillRecoveryProcess(
     return { child, supervised: false }
   }
   const command = resolveCommand()
-  // The POSIX watcher stops this long-lived child even if OrcaVIP crashes.
+  // The POSIX watcher stops this long-lived child even if Orca crashes.
   const spawnSpec = createProviderSpawnSpec(
     { command, args: [...CODEX_SHORT_LIVED_PROBE_APP_SERVER_ARGS], cwd: codexHomePath },
     withCliRuntimeOnPath(command, {

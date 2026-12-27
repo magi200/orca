@@ -26,7 +26,7 @@ export type AgentResumeRecordsHost = {
   getTerminalWorktreeIdForPaneKey(paneKey: string): string | null
   getWorkspaceSessionHostIdForWorktree(worktreeId: string): WorkspaceSessionPartitionId
   getWorkspaceSessionHostIdsForTab(worktreeId: string, tabId: string): WorkspaceSessionPartitionId[]
-  /** Main's word on the OrcaVIP launch running in this pane now; the one check every saved note passes. */
+  /** Main's word on the Orca launch running in this pane now; the one check every saved note passes. */
   getLaunchStatementForPaneKey: PaneLaunchConfigOf
 }
 /** The saved record that resumes each pane's agent, kept in step with its hook status. */
@@ -55,8 +55,7 @@ export class AgentResumeRecords {
     hostId = this.host.getWorkspaceSessionHostIdForWorktree(worktreeId)
   ): Promise<SleepingAgentSessionRecord | undefined> {
     return this.inOrder(
-      async () =>
-        this.store?.getWorkspaceSession?.(hostId)?.sleepingAgentSessionsByPaneKey?.[paneKey]
+      async () => this.store?.getWorkspaceSession(hostId).sleepingAgentSessionsByPaneKey?.[paneKey]
     )
   }
 
@@ -70,15 +69,15 @@ export class AgentResumeRecords {
     }
     const hostId = this.host.getWorkspaceSessionHostIdForWorktree(worktreeId)
     this.inOrder(async () => {
-      this.store?.retireSleepingAgentSession?.(
+      this.store?.parts.sessionSnapshots.editSleepingAgentSession(
         paneKey,
-        (saved) => saved.updatedAt <= exitedAt,
+        (saved) => (saved.updatedAt <= exitedAt ? null : undefined),
         hostId
       )
     }).catch((error) =>
       console.warn('[runtime] could not retire an exited agent resume record', error)
     )
-    return this.store?.getWorkspaceSession?.(hostId)?.sleepingAgentSessionsByPaneKey?.[paneKey]
+    return this.store?.getWorkspaceSession(hostId).sleepingAgentSessionsByPaneKey?.[paneKey]
   }
 
   /** Forgets a pane's saved resume the host refused because a chat is its conversation's home,
@@ -175,7 +174,7 @@ export class AgentResumeRecords {
     const tabId = parsePaneKey(status.paneKey)?.tabId
     const worktreeId =
       status.worktreeId ?? this.host.getTerminalWorktreeIdForPaneKey(status.paneKey)
-    if (!tabId || !worktreeId || !this.store?.getWorkspaceSession) {
+    if (!tabId || !worktreeId || !this.store) {
       return
     }
     const hostIdsFor = (workspace: string): WorkspaceSessionPartitionId[] =>

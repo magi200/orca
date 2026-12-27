@@ -19,7 +19,7 @@ import type { ChatApproval } from '../../../../../shared/native-chat/input/nativ
 import {
   PROMPT_CARD_FOCUS_TARGET_SELECTOR,
   useNativeChatPromptCardFocus
-} from './use-native-chat-prompt-card-focus'
+} from '@/lib/text-input/focus/use-native-chat-prompt-card-focus'
 import { useNativeChatApprovalQuietDetail } from './use-native-chat-approval-quiet-detail'
 import { useApprovalCardFrameClasses } from './native-chat-approval-card-frame'
 import { useNativeChatDockRefit } from '../pane/dock/use-native-chat-dock-fit'
@@ -85,7 +85,7 @@ export function NativeChatApprovalCard({
   const contentId = useId()
   const contentRef = useRef<HTMLDivElement>(null)
   const neededPath = approvalBlockedPathToShow(approval)
-  // A newer OrcaVIP's subject: its detail is shown, and only the card's cancel answers.
+  // A newer Orca's subject: its detail is shown, and only the card's cancel answers.
   const newerSubject = isNewerApprovalSubject(approval.subject)
   // A page to open: its option opens it, and the back-out stays quiet.
   const url = isUrlApprovalSubject(approval.subject) ? approval.subject.url : null

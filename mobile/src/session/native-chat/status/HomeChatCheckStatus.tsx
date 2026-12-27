@@ -40,7 +40,7 @@ export function HomeChatCheckStatus({
           : (check.reason ??
             t(
               'session.writeNotice.mailOwnerUnconfirmed',
-              "OrcaVIP couldn't confirm this message is still meant for this chat."
+              "Orca couldn't confirm this message is still meant for this chat."
             ))}
       </Text>
       {check.status === 'failed' ? (

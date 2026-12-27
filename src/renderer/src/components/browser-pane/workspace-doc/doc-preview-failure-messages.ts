@@ -18,7 +18,7 @@ export function docPreviewFailureDetail(
   // Entry documents are served as text; unsupported formats fail only as subresources and belong in a notice.
   return t(
     'auto.components.editor.HtmlDocPreview.documentUnreadablePanel',
-    'OrcaVIP could not read this file from the workspace.'
+    'Orca could not read this file from the workspace.'
   )
 }
 
@@ -54,7 +54,7 @@ export function docPreviewAssetNotice(
   }
   return t(
     'auto.components.editor.HtmlDocPreview.assetUnreadableNotice',
-    'OrcaVIP could not read {{path}} from the workspace.',
+    'Orca could not read {{path}} from the workspace.',
     { path: first.relativePath }
   )
 }
@@ -68,16 +68,12 @@ export function docPreviewDownloadBlockedNotice(t: Translate = translate): strin
 }
 
 export function docPreviewNotices(
-  isUnavailable: boolean,
   downloadBlocked: boolean,
   assetFailures: DocPreviewFileFailure[],
   t?: Translate
 ): string[] {
-  // Nothing rendered on an unavailable preview, so a notice strip would be a footnote on a blank page.
-  return isUnavailable
-    ? []
-    : [
-        downloadBlocked ? docPreviewDownloadBlockedNotice(t) : null,
-        docPreviewAssetNotice(assetFailures, t)
-      ].filter((notice): notice is string => notice !== null)
+  return [
+    downloadBlocked ? docPreviewDownloadBlockedNotice(t) : null,
+    docPreviewAssetNotice(assetFailures, t)
+  ].filter((notice): notice is string => notice !== null)
 }

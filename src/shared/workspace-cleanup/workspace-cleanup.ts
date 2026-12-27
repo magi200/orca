@@ -127,6 +127,8 @@ export type WorkspaceCleanupCandidate = {
     atRiskLocalFiles?: WorktreeAtRiskLocalFiles | null
     /** Verified absent unlocked prunable checkout directory on the owning host; absent from older hosts. */
     missingCheckout?: boolean
+    /** With 'wsl-stopped': the distro WSL said is not running; absent when unconfirmed or from older hosts. */
+    stoppedWslDistro?: string
     /** Multi-repo workspaces only, keyed by repo folder: approving one repo's risk does not cover another's. */
     blockersByRepo?: Record<string, WorkspaceCleanupBlocker[]>
   }
@@ -322,7 +324,7 @@ export function getWorkspaceCleanupAutomationRunReasons(
     : []
 }
 
-/** Newest activity stamp OrcaVIP itself persisted; 0 when it never observed the workspace. */
+/** Newest activity stamp Orca itself persisted; 0 when it never observed the workspace. */
 export function getPersistedWorkspaceCleanupActivityAt(workspace: {
   createdAt?: number
   lastActivityAt: number

@@ -1,7 +1,7 @@
 import { ORCA_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
 import { ORCA_BROWSER_PAGE_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
-import { registerPersistentWebview, webviewRegistry } from '../webview-registry'
-import { replacePersistentWebview } from '../browser-webview-disposal'
+import { registerPersistentWebview, webviewRegistry } from '@/lib/browser/guest/webview-registry'
+import { replacePersistentWebview } from '@/lib/browser/guest/browser-webview-disposal'
 import { enableBrowserPinchZoom } from '../viewport/browser-pinch-zoom'
 import { handleGuestWindowCloseMessage } from './browser-page-window-close'
 
@@ -52,7 +52,7 @@ export function ensureBrowserPageWebview({
   webview = document.createElement('webview') as Electron.WebviewTag
   webview.setAttribute('partition', webviewPartition)
   webview.setAttribute('allowpopups', '')
-  // Electron spreads webpreferences verbatim; retain camelCase for fullscreen containment and keep the page canvas opaque over OrcaVIP’s themed host.
+  // Electron spreads webpreferences verbatim; retain camelCase for fullscreen containment and keep the page canvas opaque over Orca’s themed host.
   webview.setAttribute('webpreferences', ORCA_BROWSER_PAGE_GUEST_WEB_PREFERENCES_ATTRIBUTE)
   webview.style.display = 'flex'
   webview.style.flex = '1'

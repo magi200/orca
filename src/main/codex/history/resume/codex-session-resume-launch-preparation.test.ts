@@ -6,9 +6,9 @@ import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { resolveCodexPaneLaunchAccount } from '../../configuration/homes/codex-pane-launch-account'
 import * as writerLocks from '../shared-store/codex-thread-writer-locks'
-import { CODEX_RESUME_AUTH_UNAVAILABLE_MESSAGE } from '../../../ipc/pty/host-env/codex-home'
-import { prepareCodexResumeHome } from '../../../ipc/pty/host-env/codex-resume'
-import { prepareWindowsCodexAccountRestart } from '../../../ipc/pty/host-env/codex-restart-runtime'
+import { CODEX_RESUME_AUTH_UNAVAILABLE_MESSAGE } from '../../../pty/host-env/codex-home'
+import { prepareCodexResumeHome } from '../../../pty/host-env/codex-resume'
+import { prepareWindowsCodexAccountRestart } from '../../../pty/host-env/codex-restart-runtime'
 import { createCodexSessionResumeLaunchPreparation } from './codex-session-resume-launch-preparation'
 import { resolveCodexHostHomeOwner } from './codex-resume-account-eligibility'
 import { getOrcaManagedCodexHomePath } from '../../configuration/homes/codex-home-paths'
@@ -31,8 +31,8 @@ afterEach(async () => {
 async function setupSeededHomes(overrides: Partial<GlobalSettings> = {}) {
   const root = await mkdtemp(join(tmpdir(), 'orca-r1490-'))
   dirsToClean.push(root)
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', root)
-  // Preparing a home installs its hooks, whose scripts live in ~/.orcavip.
+  vi.stubEnv('ORCA_USER_DATA_PATH', root)
+  // Preparing a home installs its hooks, whose scripts live in ~/.orca.
   vi.stubEnv('HOME', root)
   vi.stubEnv('USERPROFILE', root)
   const systemHome = join(root, 'system-codex')

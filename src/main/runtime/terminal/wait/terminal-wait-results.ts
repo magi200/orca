@@ -16,7 +16,7 @@ type ReadonlyTerminalStateRecord = {
   lastExitUnasked?: boolean
 }
 
-/** The exit cause a readiness wait reports: a stop OrcaVIP made unasked names none. */
+/** The exit cause a readiness wait reports: a stop Orca made unasked names none. */
 function readinessExitCause(
   pty: ReadonlyTerminalStateRecord
 ): TerminalExitCause | null | undefined {
@@ -104,7 +104,8 @@ export function buildTerminalWait(
     condition,
     satisfied: blockedReason === undefined,
     status,
-    exitCode,
+    // An unproven cause leaves the code unproven too: macOS login reports 0 whatever its shell returned.
+    exitCode: exitCause?.kind === 'unknown' ? null : exitCode,
     ...(exitCause ? { exitCause } : {}),
     ...(blockedReason ? { blockedReason } : {})
   }

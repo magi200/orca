@@ -1,7 +1,7 @@
-// What a look-around run may do: read. Enforced where tools are called and where OrcaVIP's own
+// What a look-around run may do: read. Enforced where tools are called and where Orca's own
 // commands are answered, never by asking the model. Anything not listed is refused.
 import type { ConnectorActionArgs } from '../../shared/connector-action-contract'
-import { CLI_BOOLEAN_FLAGS, CLI_GLOBAL_VALUE_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { CLI_GLOBAL_VALUE_FLAGS, cliPositionalWords } from '../../shared/cli/cli-argument-boundary'
 import { availableChatAppCommands } from '../../shared/connectors/chat-app-registry'
 import {
   chainParts,
@@ -14,16 +14,14 @@ import {
   unwrapShell,
   windowsLauncherWordRefusal,
   words
-} from './bot-look-around-shell-syntax'
-import { withBareOrcaName } from './bot-orca-cli-command'
-
-export type { LookAroundShell } from './bot-look-around-shell-syntax'
+} from './look-around/bot-look-around-shell-syntax'
+import { withBareOrcaName } from './turns/bot-orca-cli-command'
 
 export const LOOK_AROUND_REFUSAL =
   'Looking around can only read. Suggest this as a next step instead.'
 
 /** How a read-only session is held: a look reads through the allow-list below; a reply-only run
- *  (a tidy-up, whose inputs are all in its prompt) gets no tools, hooks or OrcaVIP commands at all. */
+ *  (a tidy-up, whose inputs are all in its prompt) gets no tools, hooks or Orca commands at all. */
 export type ReadOnlySessionMode = 'look-around' | 'reply-only'
 
 /** A reply-only run needs no tools at all, so every agent runs it tool-free: launches that can't
@@ -73,7 +71,7 @@ const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
 
 /** Arguments that make an otherwise-read command write, run something, or send something. */
 const REFUSED_ARGUMENTS: Record<string, (word: string) => boolean> = {
-  // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another OrcaVIP.
+  // Joining a channel, saving a downloaded file, showing a Connect card, and reaching another Orca.
   orca: (word) =>
     /^--(join|download|out|offer)/.test(word) ||
     CLI_GLOBAL_VALUE_FLAGS.some((flag) => word === `--${flag}` || word.startsWith(`--${flag}=`)),
@@ -119,26 +117,6 @@ const GIT_BRANCH_LISTING: ReadonlySet<string> = new Set(['-a', '-r', '--all', '-
 
 function notARead(what: string): string {
   return `Looking around can only read: ${what}. Suggest this as a next step instead.`
-}
-
-/** The words the CLI reads as the command path, as its parser does: a flag that isn't boolean takes
- *  the next word as its value, so `--bot open` names a bot while `--json open` is still `open`. */
-function cliPositionalWords(args: readonly string[]): string[] {
-  const positional: string[] = []
-  for (let index = 0; index < args.length; index++) {
-    const word = args[index]
-    if (!word.startsWith('--')) {
-      positional.push(word)
-    } else if (
-      !word.includes('=') &&
-      !CLI_BOOLEAN_FLAGS.has(word.slice(2)) &&
-      index + 1 < args.length &&
-      !args[index + 1].startsWith('--')
-    ) {
-      index++
-    }
-  }
-  return positional
 }
 
 function readCommands(program: string): readonly (readonly string[])[] | undefined {
@@ -248,7 +226,7 @@ export function lookAroundCommandRefusal(
       const selector = SELECTOR_FLAG.exec(part)?.[0]
       if (selector) {
         // Named by the flag alone: no refusal may echo the part, or the word a shell check quotes.
-        return notARead(`"${selector}" makes this more than a read of this OrcaVIP`)
+        return notARead(`"${selector}" makes this more than a read of this Orca`)
       }
       return parts.length > 1 ? `${refusal} Refused part: ${part || '(empty)'}` : refusal
     }
@@ -273,6 +251,10 @@ const READ_TOOLS: ReadonlySet<string> = new Set([
   'TodoWrite',
   'ToolSearch'
 ])
+
+/** Orca's own in-session server, whose one tool saves a suggestion without a shell. */
+export const LOOK_AROUND_SUGGEST_SERVER = 'orca-suggestions'
+export const LOOK_AROUND_SUGGEST_TOOL = `mcp__${LOOK_AROUND_SUGGEST_SERVER}__suggest`
 
 /** Claude's shell tools; PowerShell is Claude Code's shell on Windows. */
 const SHELL_TOOLS: ReadonlyMap<string, LookAroundShell> = new Map([
@@ -311,14 +293,14 @@ export function lookAroundShellDecision(
 /** Claude's PreToolUse answer: an explicit allow, so a read never waits on a prompt nobody sees;
  *  a refusal names what was refused, so the model doesn't retry variants of it. */
 export function lookAroundToolDecision(toolName: string, input: unknown): LookAroundToolDecision {
-  if (READ_TOOLS.has(toolName)) {
+  if (READ_TOOLS.has(toolName) || toolName === LOOK_AROUND_SUGGEST_TOOL) {
     return { decision: 'allow' }
   }
   const shell = SHELL_TOOLS.get(toolName)
   if (shell && typeof input === 'object' && input !== null && 'command' in input) {
     return lookAroundShellDecision(input.command, [shell])
   }
-  // MCP tools, writes, web fetches, subagents and anything new.
+  // Other MCP tools, writes, web fetches, subagents and anything new.
   return {
     decision: 'deny',
     reason: `Looking around can only read: the ${toolName} tool isn't allowed. Reads run through Read, Grep, Glob, Bash or PowerShell; suggest anything else as a next step instead.`

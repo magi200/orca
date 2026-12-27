@@ -10,6 +10,11 @@ import {
 } from '../pairing/runtime-relay-endpoint'
 import { sharedHostConnection } from '../pairing/shared-host-keys'
 import type { WslHostServerStop } from '../wsl-hosts/wsl-host-types'
+import { isRuntimeOwnedSshTargetId } from '../../execution-host/execution-host'
+import {
+  getManagedOrcadSshTargetId,
+  type ManagedOrcadDeploymentSummary
+} from '../../execution-host/managed-orcad-execution-host'
 import {
   KnownRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment,
@@ -23,18 +28,13 @@ import {
 
 export {
   RuntimeAccessEndpointSchema,
-  PublicRuntimeAccessEndpointSchema,
-  RuntimeEnvironmentSourceSchema,
   RuntimeSshTunnelLinkSchema,
-  OrcadSshDeploymentLinkSchema,
-  OrcadDeploymentLinkSchema,
   RuntimeSshAccessLinkSchema,
   RuntimeSshAccessOperationSchema,
   PersistedRuntimeEnvironmentSchema,
   KnownRuntimeEnvironmentSchema,
   RuntimeEnvironmentStoreSchema,
   getPreferredLoopbackRuntimePort,
-  type PublicRuntimeAccessEndpoint,
   type RuntimeEnvironmentSource,
   type RuntimeSshTunnelLink,
   type OrcadSshDeploymentLink,
@@ -45,7 +45,7 @@ export {
   type RuntimeEnvironmentStore
 } from './runtime-environment-schemas'
 
-/** The managed deployment OrcaVIP owns over SSH; undefined for none or a WSL one. */
+/** The managed deployment Orca owns over SSH; undefined for none or a WSL one. */
 export function getOrcadSshDeployment(environment: {
   orcadDeployment?: OrcadDeploymentLink | null
 }): OrcadSshDeploymentLink | undefined {
@@ -118,26 +118,32 @@ export function createEnvironmentFromPairingOffer(args: {
   })
 }
 
-export function isEphemeralVmRuntimeEnvironment(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source'>
-): boolean {
-  return environment.source === 'ephemeral-vm'
+/** A recipe VM's own server: paired by its recipe, or deployed by Orca over the VM's SSH target. */
+export function isEphemeralVmRuntimeEnvironment(environment: {
+  source?: RuntimeEnvironmentSource
+  orcadDeployment?: ManagedOrcadDeploymentSummary | null
+}): boolean {
+  return (
+    environment.source === 'ephemeral-vm' ||
+    isRuntimeOwnedSshTargetId(getManagedOrcadSshTargetId(environment))
+  )
 }
 
-export function isUserManagedRuntimeEnvironment(
+/** Includes an SSH recipe VM's server: Orca deploys it, and only its server row can update it by hand. */
+function isUserManagedRuntimeEnvironment(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source'>
 ): boolean {
-  return !isEphemeralVmRuntimeEnvironment(environment)
+  return environment.source !== 'ephemeral-vm'
 }
 
-/** Only the user re-pairs these, with an access link; OrcaVIP pairs managed and cloud servers itself. */
+/** Only the user re-pairs these, with an access link; Orca pairs managed and cloud servers itself. */
 export function isRepairableWithAccessLink(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
 ): boolean {
   return !environment.orcadDeployment && isUserManagedRuntimeEnvironment(environment)
 }
 
-/** Who pairs a server that refused this desktop: the user with a link, OrcaVIP over SSH, or OrcaVIP on Connect. */
+/** Who pairs a server that refused this desktop: the user with a link, Orca over SSH, or Orca on Connect. */
 export type RuntimePairingRepairRoute = 'access-link' | 'ssh' | 'connect'
 
 export function runtimePairingRepairRoute(
@@ -181,7 +187,7 @@ export function isWslHostRuntimeEnvironment<
 
 /**
  * A server the generic remote-server surfaces list (Settings, status bar, server updates):
- * neither a recipe VM nor a WSL host, which each have their own place.
+ * neither a VM its recipe paired nor a WSL host, which each have their own place.
  */
 export function isListedRemoteServer(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>

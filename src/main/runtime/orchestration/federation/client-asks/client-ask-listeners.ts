@@ -1,11 +1,11 @@
-// Which paired computers are taking asks from this OrcaVIP's agents right now. A computer listens from
+// Which paired computers are taking asks from this Orca's agents right now. A computer listens from
 // its first pull in a session until a pull's caller goes away or it leaves; an answered pull keeps it,
 // since it pulls again at once, and a server restart starts with none. A computer seen within the last
 // minute is live: both `orca bot list` and `send --on-client` use the same live-listener rule, so one
 // that crashed or lost its network between pulls stops showing, never hides or blocks a live one, and
 // fails fast as offline before anything is queued.
 import type { z } from 'zod'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { RuntimeKey } from '../../../construction/runtime-key'
 import { OrchestrationError } from '../../orchestration-error'
 import type { BotRosterClient } from '../../../../../shared/bot-roster'
 import { toSafeDisplayLine } from '../../../../../shared/text/display-text-safety'
@@ -16,12 +16,12 @@ export type ClientAskListener = {
   deviceId: string
   installationId: string
   name: string
-  /** The pairing fingerprint this OrcaVIP keys the computer's conversations by. */
+  /** The pairing fingerprint this Orca keys the computer's conversations by. */
   fingerprint: string
   session: string
   /** A teammate's computer pulls once per agent shared with it: the agent this pull's share is of. */
   sharedBotId?: string
-  /** Its agents it said a person always lets this OrcaVIP's agents ask, as of its latest pull. */
+  /** Its agents it said a person always lets this Orca's agents ask, as of its latest pull. */
   bots: { id: string; name: string }[]
   /** It allows more than it could name. */
   moreBots?: true
@@ -70,7 +70,7 @@ const isLive = (listener: ClientAskListener, now: number, generation: number): b
     now - listener.seenAt <= CLIENT_ROSTER_LIVE_MS)
 
 /** The runtime whose server the computers listen on; a test's runtimes keep separate listeners. */
-export type ClientAskListenerOwner = Pick<OrcaRuntimeService, 'getOrchestrationDb'>
+type ClientAskListenerOwner = RuntimeKey
 
 const listenersByOwner = new WeakMap<ClientAskListenerOwner, Map<string, ClientAskListener>>()
 // The name each computer last pulled with, so a send while it's away can still name it.
@@ -222,7 +222,7 @@ function resolveLiveClients(
 const PLAIN_ID = /^[\w-]{1,100}$/
 
 /** Every live computer reachable by the asking agent, as `orca bot list` names it: by its
- *  installation id (`--on-client`), with the agents there it lets this OrcaVIP ask without a card.
+ *  installation id (`--on-client`), with the agents there it lets this Orca ask without a card.
  *  Uses the exact same resolution rule as `requireListeningClient` so listed entries and sends agree. */
 export function connectedClientRosters(
   owner: ClientAskListenerOwner,
@@ -256,7 +256,7 @@ export function connectedClientRosters(
   return clients
 }
 
-/** The name a computer last pulled with since this OrcaVIP started; null for one it hasn't seen. */
+/** The name a computer last pulled with since this Orca started; null for one it hasn't seen. */
 export function lastClientAskName(owner: ClientAskListenerOwner, selector: string): string | null {
   const names = namesByOwner.get(owner)
   if (!names) {

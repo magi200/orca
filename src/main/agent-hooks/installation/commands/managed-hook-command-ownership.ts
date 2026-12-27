@@ -16,16 +16,17 @@ import {
   POSIX_HOOK_STDIN_DRAIN_COMMAND,
   WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD
 } from '../scripts/hook-stdin-contract'
+import { escapeRegex } from '#shared/text/regex-escaping'
 
 const SHELL_METACHAR_PATTERN = /[;&|<>\r\n`]|(?:\$\()/
 const DIRECT_POSIX_SHELL_PREFIX = /^(?:\/bin\/sh|sh|bash)[ \t]+/
 const SIMPLE_ENV_ASSIGNMENT =
   /^[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'(?:\\''[^']*')*|"[^"\r\n`$]*"|[^\s;&|<>\r\n`"'$]+)[ \t]+/
 const POSIX_WRAPPER_LEADING_PREFIXES = [
-  new RegExp(`^${escapeRegExp(POSIX_HOOK_ASYNC_FLAG)}`),
-  /^:\s+orcavip-agent-hook-form=\d+;\s*/,
-  new RegExp(`^${escapeRegExp(HOOK_PARENT_CAPTURE)}`),
-  /^\[ -n "\$\{ORCAVIP_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
+  new RegExp(`^${escapeRegex(POSIX_HOOK_ASYNC_FLAG)}`),
+  /^:\s+orca-agent-hook-form=\d+;\s*/,
+  new RegExp(`^${escapeRegex(HOOK_PARENT_CAPTURE)}`),
+  /^\[ -n "\$\{ORCA_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
 ]
 const COPILOT_EVENT_SET: ReadonlySet<string> = new Set(COPILOT_EVENTS)
 const WINDOWS_CMD_CODEX_LAUNCHER =
@@ -34,16 +35,12 @@ const WINDOWS_CMD_DIRECT_LAUNCHER =
   /^(?:[^\s;&|<>\r\n"']*[\\/])?cmd(?:\.exe)?\s+\/d\s+\/c\s+([^\s;&|<>\r\n"']+)(?:\s+([A-Za-z0-9_.-]+))?$/i
 
 export const NATIVE_EXE_SUFFIX = new RegExp(
-  `(?:^|/)orcavip-hooks/${escapeRegExp(WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME)}$`
+  `(?:^|/)agent-hooks/${escapeRegex(WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME)}$`
 )
 const STRICT_ORCA_NATIVE_EXE = new RegExp(
-  `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.orcavip\\/orcavip-hooks\\/${escapeRegExp(WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME)}$`,
+  `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.orca\\/agent-hooks\\/${escapeRegex(WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME)}$`,
   'i'
 )
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
 
 const isAllowedBatchArg = (agent: string, arg: string | undefined): boolean =>
   arg === undefined || (agent === 'copilot' && COPILOT_EVENT_SET.has(arg))
@@ -53,7 +50,7 @@ export function isManagedScriptPathValue(
   scriptNames: ReadonlySet<string>
 ): boolean {
   const normalized = pathValue.replaceAll('\\', '/')
-  const match = normalized.match(/(?:^|\/)orcavip-hooks\/([^/]+)$/)
+  const match = normalized.match(/(?:^|\/)agent-hooks\/([^/]+)$/)
   return match !== null && scriptNames.has(match[1])
 }
 
@@ -213,7 +210,7 @@ function isManagedPosixWrapperCommand(command: string, deps: PowerShellOwnership
   const runtimeHome = parseOrcaRuntimeHomeCommand(rest)
   if (runtimeHome) {
     const [missing, winScript, psInv, psFb, winFb, posix, scriptBase] = runtimeHome
-    const exactPosixOperand = `"\${HOME-}/.orcavip/orcavip-hooks/${scriptBase}.sh"`
+    const exactPosixOperand = `"\${HOME-}/.orca/agent-hooks/${scriptBase}.sh"`
     return (
       isOrcaRuntimeHomeFallback(missing) &&
       isManagedScriptPath(winScript, deps.scriptNames) &&
@@ -255,7 +252,7 @@ function isManagedWindowsCmdCommand(
   )
 }
 
-/** True only when OrcaVIP owns the entire command string, never for composite user commands. */
+/** True only when Orca owns the entire command string, never for composite user commands. */
 export function isOwnedManagedHookCommand(
   command: string,
   scriptNames: ReadonlySet<string>,

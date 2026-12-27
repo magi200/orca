@@ -37,7 +37,7 @@ export type JournalRequestStatus = {
   lastAssistantMessage?: string
   /** The newest answer is a bot's quiet marker. */
   quietAnswer?: true
-  /** A bot's session: who sent its newest request, skipping OrcaVIP's own messages. */
+  /** A bot's session: who sent its newest request, skipping Orca's own messages. */
   botLatestRequest?: StructuredAgentSessionBotRequest | null
 }
 

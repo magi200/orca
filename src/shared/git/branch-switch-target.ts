@@ -5,6 +5,7 @@ export function isBranchNameValid(name: string): boolean {
   return (
     name.length > 0 &&
     name !== '@' &&
+    name !== 'HEAD' &&
     !name.startsWith('-') &&
     !name.startsWith('/') &&
     !name.endsWith('/') &&
@@ -15,7 +16,7 @@ export function isBranchNameValid(name: string): boolean {
     ) &&
     !name.includes('..') &&
     !name.includes('@{') &&
-    // Why: OrcaVIP trims branch names it reads; check each part, as a remote target has a prefix.
+    // Why: Orca trims branch names it reads; check each part, as a remote target has a prefix.
     !name
       .split('/')
       .some(

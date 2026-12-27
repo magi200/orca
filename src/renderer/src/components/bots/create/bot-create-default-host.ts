@@ -34,7 +34,8 @@ export function botCreateDefaultHost(input: {
   pairedWeb: boolean
 }): BotCreateDefaultHost {
   if (input.pairedWeb) {
-    return THIS_COMPUTER
+    const server = input.hosts.find((host) => host.own)
+    return server ? { hostId: server.hostId, unavailable: null } : THIS_COMPUTER
   }
   const distro = input.windowsRuntimeDistro
   const candidate =
@@ -99,7 +100,7 @@ export function botCreateDefaultUnavailableHint(
     )
   }
   return host.blocked === 'no-bots'
-    ? t('bots.new.defaultHostNoBots', 'OrcaVIP on your default host {{host}} can’t run bots yet.', {
+    ? t('bots.new.defaultHostNoBots', 'Orca on your default host {{host}} can’t run bots yet.', {
         host: host.label
       })
     : t(

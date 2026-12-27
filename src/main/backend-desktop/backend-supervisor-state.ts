@@ -20,11 +20,11 @@ export type BackendSupervisorOptions = {
   listTrustedWindows?: () => WebContents[]
   isProcessAlive?: (pid: number) => boolean
   forceKillPid?: (pid: number) => void
-  onRuntimeControl?: (method: string, params: unknown) => Promise<unknown>
+  onRuntimeControl?: (method: string, params: unknown, signal: AbortSignal) => Promise<unknown>
 }
 
 export function backendRoleMessages(role: BackendSupervisorRole) {
-  const n = role === 'runtime' ? 'OrcaVIP backend' : 'Usage'
+  const n = role === 'runtime' ? 'Orca backend' : 'Usage'
   const a = role === 'runtime' ? 'restarting it' : 'refreshing the usage view'
   return {
     disconnected: `${n} disconnected. Try again after it reconnects.`,

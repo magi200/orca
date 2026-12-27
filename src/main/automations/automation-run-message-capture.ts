@@ -1,4 +1,4 @@
-// The run OrcaVIP records on a bot automation run's message, from the same inputs its text is composed from.
+// The run Orca records on a bot automation run's message, from the same inputs its text is composed from.
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import {
@@ -10,12 +10,12 @@ import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slic
 import {
   botAutomationFacts,
   type BotAutomationFactsSource
-} from '../../shared/bots/bot-automation-rows'
+} from '../../shared/bots/automations/bot-automation-rows'
 import type {
   AutomationRunMessage,
   AutomationRunMessageEvent
 } from '../../shared/automations/automation-run-message'
-import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
+import { isBotGroupMemberSession } from '../../shared/bots/groups/bot-group'
 import type { AutomationEventAsker } from './automation-event-prompt'
 
 function runEvent(

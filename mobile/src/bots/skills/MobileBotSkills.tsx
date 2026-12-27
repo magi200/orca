@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Folder, Plus, Unlink } from 'lucide-react-native'
 import { BOT_MAX_SKILL_PROJECTS } from '../../../../src/shared/bot-types'
-import { BOT_AGENTS_LISTING_LINKED_SKILLS } from '../../../../src/shared/bots/bot-skill-projects'
+import { BOT_AGENTS_LISTING_LINKED_SKILLS } from '../../../../src/shared/bots/skills/bot-skill-projects'
 import {
   includesComposedSearchText,
   toComposedSearchQuery
@@ -93,7 +93,7 @@ export function useBotSkillScan(
   return scan
 }
 
-/** How many sources the Skills row counts, as the desktop's: its own skills, then each project still in OrcaVIP. */
+/** How many sources the Skills row counts, as the desktop's: its own skills, then each project still in Orca. */
 export function botSkillSourceCount(scan: PhoneSkillScan | null): number | null {
   if (!scan) {
     return null
@@ -133,7 +133,7 @@ function ProjectRow(props: {
         project.status === 'remote'
           ? t('bots.skills.remoteShort', 'On another host')
           : project.status === 'missing'
-            ? t('bots.skills.missingShort', 'No longer in OrcaVIP')
+            ? t('bots.skills.missingShort', 'No longer in Orca')
             : count > 0
               ? skillCount(t, count)
               : t('bots.skills.none', 'No skills in this project yet')

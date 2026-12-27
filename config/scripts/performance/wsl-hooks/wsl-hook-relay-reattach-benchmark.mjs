@@ -103,8 +103,8 @@ async function waitFor(description, probe, timeoutMs = 30_000) {
 }
 
 function parseEndpoint(contents) {
-  const port = Number(/ORCAVIP_AGENT_HOOK_PORT=['"]?(\d+)/.exec(contents)?.[1])
-  const token = /ORCAVIP_AGENT_HOOK_TOKEN=['"]?([^'"\r\n]+)/.exec(contents)?.[1]
+  const port = Number(/ORCA_AGENT_HOOK_PORT=['"]?(\d+)/.exec(contents)?.[1])
+  const token = /ORCA_AGENT_HOOK_TOKEN=['"]?([^'"\r\n]+)/.exec(contents)?.[1]
   return Number.isInteger(port) && port > 0 && token ? { port, token } : null
 }
 
@@ -169,10 +169,10 @@ async function startStallingGuestServer(distro) {
 
 async function writeEndpoint(distro, path, endpoint) {
   const contents = [
-    `ORCAVIP_AGENT_HOOK_PORT=${endpoint.port}`,
-    `ORCAVIP_AGENT_HOOK_TOKEN=${endpoint.token}`,
-    'ORCAVIP_AGENT_HOOK_ENV=benchmark',
-    'ORCAVIP_AGENT_HOOK_VERSION=1',
+    `ORCA_AGENT_HOOK_PORT=${endpoint.port}`,
+    `ORCA_AGENT_HOOK_TOKEN=${endpoint.token}`,
+    'ORCA_AGENT_HOOK_ENV=benchmark',
+    'ORCA_AGENT_HOOK_VERSION=1',
     ''
   ].join('\n')
   await run(
@@ -195,8 +195,8 @@ async function invokeHook(distro, scriptPath, endpointPath) {
     wslArgs(distro, [
       '/usr/bin/env',
       `PATH=${WSL_PATH}`,
-      `ORCAVIP_AGENT_HOOK_ENDPOINT=${endpointPath}`,
-      `ORCAVIP_PANE_KEY=${PANE_KEY}`,
+      `ORCA_AGENT_HOOK_ENDPOINT=${endpointPath}`,
+      `ORCA_PANE_KEY=${PANE_KEY}`,
       'ORCA_TAB_ID=wsl-relay-bench',
       'ORCA_WORKTREE_ID=wsl-relay-bench',
       '/bin/sh',
@@ -296,7 +296,7 @@ async function main() {
   let staller = null
   try {
     userDataDir = mkdtempSync(join(tmpdir(), 'orca-wsl-relay-bench-'))
-    process.env.ORCAVIP_USER_DATA_PATH = userDataDir
+    process.env.ORCA_USER_DATA_PATH = userDataDir
     const jiti = createJiti(import.meta.url, {
       alias: {
         electron: fileURLToPath(
@@ -349,11 +349,11 @@ async function main() {
       await run('wsl.exe', wslArgs(distro, ['/bin/sh', '-c', 'printf %s "$HOME"']))
     ).stdout.trim()
     const instanceKey = `bench-${process.pid}-${Date.now().toString(36)}`
-    const benchmarkRoot = `${guestHome}/.orcavip-wsl/benchmarks/${instanceKey}`
-    const scriptPath = `${benchmarkRoot}/.orcavip/agent-hooks/codex-hook.sh`
-    const endpointPath = `${guestHome}/.orcavip-wsl/agent-hooks/instance-${instanceKey}/endpoint.env`
-    cleanupPaths = [benchmarkRoot, `${guestHome}/.orcavip-wsl/agent-hooks/instance-${instanceKey}`]
-    if (cleanupPaths.some((cleanupPath) => !cleanupPath.startsWith(`${guestHome}/.orcavip-wsl/`))) {
+    const benchmarkRoot = `${guestHome}/.orca-wsl/benchmarks/${instanceKey}`
+    const scriptPath = `${benchmarkRoot}/.orca/agent-hooks/codex-hook.sh`
+    const endpointPath = `${guestHome}/.orca-wsl/agent-hooks/instance-${instanceKey}/endpoint.env`
+    cleanupPaths = [benchmarkRoot, `${guestHome}/.orca-wsl/agent-hooks/instance-${instanceKey}`]
+    if (cleanupPaths.some((cleanupPath) => !cleanupPath.startsWith(`${guestHome}/.orca-wsl/`))) {
       throw new Error('Refusing to use an unexpected guest cleanup path')
     }
     const disabledTuiAgents = MANAGED_AGENT_HOOK_TARGETS.filter(
@@ -402,10 +402,10 @@ async function main() {
         platform: () => 'win32',
         remoteHooksEnabled: () => true,
         hookCoordsEnv: () => ({
-          ORCAVIP_AGENT_HOOK_PORT: String(preferredPort),
-          ORCAVIP_AGENT_HOOK_TOKEN: token,
-          ORCAVIP_AGENT_HOOK_ENV: 'benchmark',
-          ORCAVIP_AGENT_HOOK_VERSION: '1'
+          ORCA_AGENT_HOOK_PORT: String(preferredPort),
+          ORCA_AGENT_HOOK_TOKEN: token,
+          ORCA_AGENT_HOOK_ENV: 'benchmark',
+          ORCA_AGENT_HOOK_VERSION: '1'
         }),
         instanceKey: () => instanceKey,
         resolveBundle: () => ({ jsPath: bundlePath, version: bundleVersion }),

@@ -1,9 +1,9 @@
 /**
  * Part of the frame shell's IIFE (plugin-panel-shell.ts): an editor's `orca.document`, including
  * `session()`, the document sync every editor otherwise rebuilds. Uses the shell's `call`, `on`,
- * `latest`, `waiting`, `starting` and `helloSeen`.
+ * `post`, `latest`, `viewState`, `waiting`, `starting` and `helloSeen`.
  *
- * The baseline (`base`, `baseVersion`, `baseContent`) moves only when OrcaVIP accepts an edit or sends
+ * The baseline (`base`, `baseVersion`, `baseContent`) moves only when Orca accepts an edit or sends
  * a document while nothing is unaccepted, so a refused edit leaves a draft that is still dirty
  * (except a conflict without merge, where the outside document replaces it).
  */
@@ -18,7 +18,7 @@ export const PLUGIN_FRAME_DOCUMENT_SCRIPT = `
   function applyEdit(edit) {
     var base = edit && edit.baseVersion
     var content = edit && edit.content ? Object.assign({}, edit.content) : null
-    // Copied: the caller may reuse its buffer, and get() must keep what OrcaVIP accepted.
+    // Copied: the caller may reuse its buffer, and get() must keep what Orca accepted.
     if (content && content.bytes instanceof ArrayBuffer) content.bytes = content.bytes.slice(0)
     return call(C.editor.applyEdit, edit).then(function (result) {
       // Accepted edits keep their version, so get() takes the content without a new version.
@@ -49,7 +49,21 @@ export const PLUGIN_FRAME_DOCUMENT_SCRIPT = `
         return Object.freeze({ dispose: function () { live = false; subscription.dispose() } })
       },
       applyEdit: applyEdit,
-      session: documentSession
+      session: documentSession,
+      getViewState: function () { return viewState },
+      // Why JSON text on the wire: the host keeps it as is, and one length rule holds on both sides.
+      setViewState: function (state) {
+        var json = state == null ? 'null' : JSON.stringify(state, function (key, value) {
+          // JSON would store these as null, which silently forgets the view.
+          if (typeof value === 'number' && !isFinite(value)) throw new TypeError('view state must be JSON, got ' + value)
+          return value
+        })
+        if (json === undefined) throw new TypeError('view state must be JSON')
+        // Refused here, before it is kept, so getViewState never shows a view Orca would drop.
+        if (json.length > C.viewStateMaxChars) throw new RangeError('view state is over ' + C.viewStateMaxChars + ' characters of JSON')
+        viewState = JSON.parse(json)
+        post({ kind: 'evt', event: E.editorViewState, payload: viewState === null ? null : json })
+      }
     })
   }
   function sameContent(a, b) {
@@ -193,11 +207,11 @@ export const PLUGIN_FRAME_DOCUMENT_SCRIPT = `
         value = rebase(next)
         emitReplace(value)
       })
-      // OrcaVIP drains its held edits during a save, so waiting here fits its deadline.
+      // Orca drains its held edits during a save, so waiting here fits its deadline.
       var flushes = on(C.editor.flush, function () {
         return disposed || doc.readOnly ? undefined : flush()
       })
-      // OrcaVIP then hands this session disk changes made under unsaved edits, instead of a banner.
+      // Orca then hands this session disk changes made under unsaved edits, instead of a banner.
       if (merge) post({ kind: 'evt', event: E.editorMerges, payload: {} })
       return Object.freeze({
         get value() { return value },

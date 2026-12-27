@@ -1,7 +1,10 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { WorktreeRemove } from '../../shared/rpc-contract/workspaces/worktree-params'
-import { listEphemeralVmRuntimes } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
+import {
+  listEphemeralVmRuntimes,
+  updateEphemeralVmRuntimeStatus
+} from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
 import {
   findEphemeralVmWorkspaceOwner,
   isProvisionedRootRuntime
@@ -14,6 +17,7 @@ import {
   type RecipeHostRemovalState
 } from '../../shared/remote-runtime/ephemeral-vm-recipes/recipe-host-removal'
 import { toRuntimeExecutionHostId } from '../../shared/execution-host/execution-host'
+import { listRemainingVmWorkspaceIds, type CallVmEnvironment } from './remaining-vm-workspaces'
 
 export type RecipeWorkspaceRemoveParams = z.infer<typeof WorktreeRemove>
 
@@ -36,22 +40,6 @@ const Removed = lazyZodSchema(() =>
     })
     .passthrough()
 )
-const Worktrees = lazyZodSchema(() =>
-  z
-    .object({
-      truncated: z.boolean().optional(),
-      worktrees: z.array(
-        z
-          .object({
-            id: z.string(),
-            isMainWorktree: z.boolean().optional(),
-            removing: z.boolean().optional()
-          })
-          .passthrough()
-      )
-    })
-    .passthrough()
-)
 
 function findRecipeRemovalOwner(
   userDataPath: string,
@@ -65,7 +53,7 @@ function findRecipeRemovalOwner(
     params.worktree.slice(3),
     params.hostId
   )
-  // Without a serving OrcaVIP host there is nobody to ask for Git removal; SSH-only workspaces keep the ordinary path.
+  // Without a serving Orca host there is nobody to ask for Git removal; SSH-only workspaces keep the ordinary path.
   return owner?.runtimeEnvironmentId ? owner : undefined
 }
 
@@ -121,29 +109,12 @@ export function describeRecipeWorkspaceEnvironmentsFromRuntimes(
   return described
 }
 
-/** The recipe environments a phone's delete sheet names, keyed by workspace id, for one host. */
-export function describeRecipeWorkspaceEnvironments(
-  userDataPath: string,
-  hostId: string
-): ReadonlyMap<string, RecipeEnvironmentDescription> {
-  return describeRecipeWorkspaceEnvironmentsFromRuntimes(
-    listEphemeralVmRuntimes(userDataPath),
-    hostId
-  )
-}
-
 type CheckoutRemovalWait = { attempts: number; intervalMs: number }
 const DEFAULT_CHECKOUT_REMOVAL_WAIT: CheckoutRemovalWait = { attempts: 60, intervalMs: 2_000 }
 
 /** True once the environment positively says the workspace no longer exists. */
 async function waitForCheckoutGone(
-  ports: {
-    call: (
-      environmentId: string,
-      method: string,
-      params: unknown
-    ) => Promise<RuntimeRpcResponse<unknown>>
-  },
+  ports: { call: CallVmEnvironment },
   environmentId: string,
   worktree: string,
   wait: CheckoutRemovalWait
@@ -167,7 +138,7 @@ function rpcFailure(response: Extract<RuntimeRpcResponse<unknown>, { ok: false }
 }
 
 /**
- * The provisioning host runs the destroy; the environment's own OrcaVIP still owns Git and process
+ * The provisioning host runs the destroy; the environment's own Orca still owns Git and process
  * teardown. Only a positive answer from the environment counts as removed, and the destroy runs
  * only once its last workspace is gone.
  */
@@ -175,11 +146,7 @@ export async function removeRecipeWorkspace(
   userDataPath: string,
   params: RecipeWorkspaceRemoveParams,
   ports: {
-    call: (
-      environmentId: string,
-      method: string,
-      params: unknown
-    ) => Promise<RuntimeRpcResponse<unknown>>
+    call: CallVmEnvironment
     cleanup: (runtimeId: string) => Promise<EphemeralVmRuntimeRecord>
   },
   /** Orders the destroy behind the workspace's in-flight VM wake or suspend. */
@@ -195,7 +162,7 @@ export async function removeRecipeWorkspace(
   let checkoutResult: Record<string, unknown> = {}
   // A provisioned root is the VM's primary checkout, protected from ordinary Git deletion.
   if (!isProvisionedRootRuntime(runtime)) {
-    // The checkout lives on the environment's own OrcaVIP, which has to be awake to remove it.
+    // The checkout lives on the environment's own Orca, which has to be awake to remove it.
     if (runtime.status === 'suspended') {
       throw new Error(
         "This workspace's environment is asleep. Open the workspace to wake it, then delete it again."
@@ -226,31 +193,29 @@ export async function removeRecipeWorkspace(
           host: { runtimeId: runtime.id, state: 'kept' }
         }
       }
-      // An older environment OrcaVIP answers on acceptance; wait for the checkout to disappear, since
+      // An older environment Orca answers on acceptance; wait for the checkout to disappear, since
       // afterwards the phone can no longer find the row to ask again.
       if (
         (removed.removing === true || removed.removed !== true) &&
         !(await waitForCheckoutGone(ports, environmentId, params.worktree, waitForRemoval))
       ) {
         throw new Error(
-          'The checkout is still being removed. Its environment was not destroyed; destroy it from Settings > Cloud VMs in OrcaVIP once removal finishes.'
+          'The checkout is still being removed. Its environment was not destroyed; destroy it from Settings > Cloud VMs in Orca once removal finishes.'
         )
       }
       checkoutResult = { ...removed, removed: true }
     }
     // Other workspaces on the same environment keep it alive; no answer is not proof it's empty.
-    const listed = await ports.call(environmentId, 'worktree.list', {})
-    const parsedList = listed.ok ? Worktrees.safeParse(listed.result).data : undefined
-    const remaining =
-      parsedList && parsedList.truncated !== true
-        ? parsedList.worktrees.filter(
-            (worktree) =>
-              worktree.isMainWorktree !== true &&
-              worktree.removing !== true &&
-              worktree.id !== params.worktree.slice(3)
-          )
-        : undefined
+    const remaining = await listRemainingVmWorkspaceIds(
+      ports.call,
+      environmentId,
+      params.worktree.slice(3)
+    )
     if (!remaining || remaining.length > 0) {
+      if (remaining) {
+        // Deleting the last workspace on the environment then still destroys it.
+        updateEphemeralVmRuntimeStatus(userDataPath, runtime.id, { workspaceId: remaining[0] })
+      }
       return { ...checkoutResult, removed: true, host: { runtimeId: runtime.id, state: 'kept' } }
     }
   }
@@ -258,7 +223,7 @@ export async function removeRecipeWorkspace(
   if (cleaned.status !== 'cleaned') {
     throw new RecipeWorkspaceRemovalError(
       'recipe_host_destroy_failed',
-      `${cleaned.cleanupLastError ?? 'Environment destroy failed.'} The environment (runtime ${runtime.id}) may still be running; retry the cleanup from Settings > Cloud VMs in OrcaVIP.`,
+      `${cleaned.cleanupLastError ?? 'Environment destroy failed.'} The environment (runtime ${runtime.id}) may still be running; retry the cleanup from Settings > Cloud VMs in Orca.`,
       { runtimeId: runtime.id }
     )
   }

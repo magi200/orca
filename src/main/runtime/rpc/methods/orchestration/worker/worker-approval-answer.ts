@@ -32,6 +32,7 @@ import {
   sessionCallerOf
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { activeCreatorDispatch } from '../../../../orchestration/workers/reports/dispatch-report-mailbox'
+import type { AgentWorkersPart } from '../../../../orchestration/workers/agent-workers-part'
 import type { RpcContext } from '../../../core'
 import { workerApprovalAccess, type WorkerApprovalAccess } from '../access/worker-approval-access'
 import {
@@ -44,9 +45,9 @@ export type WorkerApprovalAnswerReceipt = {
   approvalId: string
   dispatchId: string
   decision: WorkerApprovalAnswerDecision
-  /** The worker's own label for the option OrcaVIP picked. */
+  /** The worker's own label for the option Orca picked. */
   option: string
-  /** The agent's answer could not carry the reason, so OrcaVIP queued it on the original dispatch. */
+  /** The agent's answer could not carry the reason, so Orca queued it on the original dispatch. */
   reasonMessageId: string | null
 }
 
@@ -55,6 +56,7 @@ export const ORCHESTRATION_WORKER_APPROVAL_METHODS = [
     name: 'orchestration.approvalAnswer',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: ApprovalAnswerParams,
     access: {
       kind: 'writes',
@@ -68,10 +70,10 @@ export const ORCHESTRATION_WORKER_APPROVAL_METHODS = [
 
 type ApprovalAnswerRuntime = Pick<
   RpcContext['runtime'],
-  'getOrchestrationDb' | 'notifyMessageArrived' | 'terminalWorkerApprovals'
->
+  'getOrchestrationDb' | 'notifyMessageArrived'
+> & { parts: { workers: Pick<AgentWorkersPart, 'terminalWorkerApprovals'> } }
 
-/** Answers a worker's open approval as OrcaVIP, and closes the card at once when the prompt is already
+/** Answers a worker's open approval as Orca, and closes the card at once when the prompt is already
  *  gone; the access check decided who may answer and with what reason. */
 export async function answerWorkerApproval(
   params: z.infer<typeof ApprovalAnswerParams>,
@@ -83,7 +85,7 @@ export async function answerWorkerApproval(
 ): Promise<WorkerApprovalAnswerReceipt> {
   const { runtime } = ctx
   const db = runtime.getOrchestrationDb()
-  const dispatch = db.getDispatchContextById(params.dispatch)
+  const dispatch = db.dispatches.getDispatchContextById(params.dispatch)
   const worker = dispatch?.assignee_handle
   if (!dispatch || !worker || dispatch.status !== 'dispatched') {
     throw new OrchestrationError(
@@ -101,18 +103,21 @@ export async function answerWorkerApproval(
     access
   )
   const custody = structuredMailboxCustody(`dispatch:${dispatch.id}`, db)
-  // OrcaVIP can't tell whether this is a chat worker: answering or closing either way could be wrong.
-  if (custody === 'unverifiable' && !runtime.terminalWorkerApprovals.isHeld(params.prompt)) {
+  // Orca can't tell whether this is a chat worker: answering or closing either way could be wrong.
+  if (
+    custody === 'unverifiable' &&
+    !runtime.parts.workers.terminalWorkerApprovals.isHeld(params.prompt)
+  ) {
     throw new OrchestrationError(
       'approval_refused',
-      `OrcaVIP could not read the worker's chat, so ${params.prompt} was not answered. Try again.`,
+      `Orca could not read the worker's chat, so ${params.prompt} was not answered. Try again.`,
       { effectsApplied: false }
     )
   }
   const outcomeDecision: WorkerApprovalDecision = params.decision === 'deny' ? 'deny' : 'allow'
   // A chat worker's prompt is its journal item; a terminal worker's is its waiting hook, if any.
   if (typeof custody !== 'object') {
-    const answered = await runtime.terminalWorkerApprovals.answer({
+    const answered = await runtime.parts.workers.terminalWorkerApprovals.answer({
       dispatchId: dispatch.id,
       approvalId: params.prompt,
       decision: params.decision,
@@ -120,10 +125,10 @@ export async function answerWorkerApproval(
       message: access.reason ?? 'Denied by the owner.'
     })
     if (!answered.ok) {
-      // A prompt OrcaVIP no longer holds (a restart, an ended hook) can never close on its own.
+      // A prompt Orca no longer holds (a restart, an ended hook) can never close on its own.
       if (
         answered.code === 'approval_not_open' &&
-        !runtime.terminalWorkerApprovals.isHeld(params.prompt)
+        !runtime.parts.workers.terminalWorkerApprovals.isHeld(params.prompt)
       ) {
         closeReportedApproval(
           db,
@@ -247,15 +252,15 @@ function mailApprovalReason(
   const db = runtime.getOrchestrationDb()
   const allowed = params.decision !== 'deny'
   // Answering the prompt may let the worker report before the answer returns.
-  if (allowed && db.getDispatchContextById(dispatch.id)?.status !== 'dispatched') {
+  if (allowed && db.dispatches.getDispatchContextById(dispatch.id)?.status !== 'dispatched') {
     return null
   }
   const id = allowed
     ? allowReasonMailId(dispatch.id, params.prompt)
     : stopReportId(dispatch.id, `approval:${params.prompt}:reason`)
   const message =
-    db.getMessageById(id) ??
-    db.insertMessage({
+    db.inbox.getMessageById(id) ??
+    db.messages.insertMessage({
       id,
       from:
         params.from ??
@@ -297,7 +302,7 @@ function isReportMailboxCaller(
     }
     return from !== undefined && creator.assignee_handle === from
   }
-  const run = db.getRun(dispatch.run_id)
+  const run = db.runs.getRun(dispatch.run_id)
   if (!run || run.legacy === 1) {
     return false
   }

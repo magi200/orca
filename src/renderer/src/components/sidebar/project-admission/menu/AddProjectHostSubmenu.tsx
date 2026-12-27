@@ -30,9 +30,6 @@ import {
 } from '../host-selection/add-repo-host-availability'
 import { getAddRepoHostStatusDetail } from '../host-selection/add-repo-host-status-detail'
 import type { useAddRepoHostSelection } from '../host-selection/use-add-repo-host-selection'
-import { ADD_PROJECT_MENU_ATTRIBUTE, isWithinAddProjectMenu } from './add-project-menu-dom'
-
-export { ADD_PROJECT_MENU_ATTRIBUTE, isWithinAddProjectMenu }
 
 type AddProjectHostSubmenuProps = {
   hostSelection: ReturnType<typeof useAddRepoHostSelection>
@@ -254,7 +251,7 @@ export function AddProjectHostSubmenu({
                     <span className="text-[11px] text-muted-foreground">
                       {t(
                         'auto.components.sidebar.AddRepoHostSelector.addRemoteServerDetail',
-                        'OrcaVIP on another computer, no SSH needed.'
+                        'Orca on another computer, no SSH needed.'
                       )}
                     </span>
                   </span>
@@ -276,7 +273,7 @@ export function AddProjectHostSubmenu({
                       <span className="text-[11px] text-muted-foreground">
                         {t(
                           'auto.components.sidebar.AddRepoHostSelector.addWslHostDetailNative',
-                          'Run an OrcaVIP server inside a WSL 2 distro.'
+                          'Run an Orca server inside a WSL 2 distro.'
                         )}
                       </span>
                     </span>

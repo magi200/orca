@@ -1,5 +1,5 @@
 // What started a bot request that no bot or chat vouches for: an event, or a command that named itself.
-import type { AutomationTriggeredBy } from '../../../shared/bots/bot-acts-for'
+import type { AutomationTriggeredBy } from '../../../shared/bots/access/bot-acts-for'
 import { AUTOMATION_EVENT_SOURCE_NAMES } from '../../automations/automation-event-prompt'
 
 /** 'Slack message from "Carol" in "#orca"', from the host's record of the event; names are quoted
@@ -15,7 +15,7 @@ export function botRequestOriginLabel(origin: AutomationTriggeredBy): string {
 }
 
 export type BotRequestCommandOrigin = {
-  /** Sent by a local command with no OrcaVIP session, under a name it gave itself. */
+  /** Sent by a local command with no Orca session, under a name it gave itself. */
   fromLocalCommand?: true
 }
 
@@ -23,7 +23,7 @@ export function commandOriginLine(record: BotRequestCommandOrigin): Record<strin
   return record.fromLocalCommand
     ? {
         sentBy:
-          'A local command or process without an identified OrcaVIP session supplied its own sender name. OrcaVIP cannot verify who typed it; it may be automated.'
+          'A local command or process without an identified Orca session supplied its own sender name. Orca cannot verify who typed it; it may be automated.'
       }
     : {}
 }

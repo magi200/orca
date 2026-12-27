@@ -25,11 +25,11 @@ import {
   getDaemonSocketPath,
   getDaemonTokenPath
 } from '../../../../src/main/daemon/launch/daemon-spawner'
-import { daemonJitDownloadUrl } from '../../../../src/main/runtime/daemon-jit-download'
+import { daemonJitDownloadUrl } from '../../../../src/main/bun-runtime/daemon-jit-download'
 import {
   setBunAotFallbackObserver,
   setBunAotReadyObserver
-} from '../../../../src/main/runtime/bun-aot-runtime-health'
+} from '../../../../src/main/bun-runtime/bun-aot-runtime-health'
 import { setAppEnvironment } from '../../../../src/shared/app-lifecycle/app-environment'
 import {
   resolveDaemonJitRuntimePath,
@@ -188,12 +188,12 @@ export async function proveIdentity(session: Session, runtime: Runtime): Promise
   }
   check(isExpected, `the launchd daemon runs on ${runtime}`)
   check(getLastMacDaemonForkReason() === null, 'the launch did not fall back to a fork')
-  check(launchdService(pid).startsWith('io.github.magi200.orcavip.terminal.'), 'launchd owns the daemon')
+  check(launchdService(pid).startsWith('com.stablyai.orca.terminal.'), 'launchd owns the daemon')
   const daemon = codeIdentity(pid)
   const app = codeIdentity(process.pid)
   check(
-    daemon.identifier === 'io.github.magi200.orcavip',
-    'the live process is signed as io.github.magi200.orcavip'
+    daemon.identifier === 'com.stablyai.orca',
+    'the live process is signed as com.stablyai.orca'
   )
   check(
     app.requirement && daemon.requirement === app.requirement,

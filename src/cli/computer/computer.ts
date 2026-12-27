@@ -5,7 +5,7 @@ import type {
   ComputerListWindowsResult,
   ComputerProviderCapabilities,
   ComputerSnapshotResult
-} from '../../shared/computer/computer-use-runtime-types'
+} from '#shared/computer/computer-use-runtime-types'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalNonNegativeIntegerFlag,
@@ -38,7 +38,7 @@ import {
   getComputerTextActionFlags,
   getComputerTypeTextActionFlags
 } from './computer-action-flags'
-import { computerTypeTextTargetUnsupportedMessage } from '../../shared/computer/computer-use-type-text-target'
+import { computerTypeTextTargetUnsupportedMessage } from '#shared/computer/computer-use-type-text-target'
 
 export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
   'computer capabilities': async ({ client, json }) => {
@@ -112,7 +112,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
     ) {
       throw new RuntimeClientError(
         'unsupported_capability',
-        'This OrcaVIP runtime cannot read one element subtree; update OrcaVIP, or run get-app-state without --element-index'
+        'This Orca runtime cannot read one element subtree; update Orca, or run get-app-state without --element-index'
       )
     }
     if (query !== undefined || maxElements !== undefined) {

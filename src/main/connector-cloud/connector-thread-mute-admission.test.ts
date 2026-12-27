@@ -9,11 +9,11 @@ const journal = vi.hoisted(() => {
   const reading: { held: Promise<unknown> } = { held: Promise.resolve() }
   return { items, reading }
 })
-vi.mock('../bots/bot-session-tabs', () => ({
+vi.mock('../bots/chats/bot-session-tabs', () => ({
   botOfSession: (_bots: unknown, sessionId: string) =>
     sessionId === 'session-bot1' ? { id: 'bot1', name: 'Reviewer' } : null
 }))
-vi.mock('../bots/bot-chat-session', () => ({
+vi.mock('../bots/chats/bot-chat-session', () => ({
   requireStructuredHost: async () => ({
     journalReads: async () => ({
       operationWindow: async () => {
@@ -41,7 +41,7 @@ import { ConnectorDeliveryAcks } from './connector-delivery-acks'
 import { fakeMachine } from './fake-connector-seam.test-fixture'
 import { handleThreadMute, type ThreadMuteDeps } from './connector-thread-mute'
 import { threadMuteSaves, threadMuteSaving } from './connector-thread-mute-saves'
-import { CONNECTOR_LEAVE_THREAD_METHOD } from '../runtime/rpc/methods/connector-leave-thread'
+import { CONNECTOR_LEAVE_THREAD_METHOD } from '../runtime/rpc/methods/connectors/connector-leave-thread'
 import { leaveLines } from '../external-conversations/external-conversation-leave-lines'
 
 const THREAD = 'T1:C1:1800000000.000100'
@@ -314,7 +314,7 @@ function leaver(
       })
     }
   } as unknown as Parameters<typeof CONNECTOR_LEAVE_THREAD_METHOD.handler>[1]
-  // As OrcaVIP verified the caller: the bot's own chat, unless a test names another.
+  // As Orca verified the caller: the bot's own chat, unless a test names another.
   const leave = (caller = 'session-bot1') =>
     CONNECTOR_LEAVE_THREAD_METHOD.handler(
       { sessionId: 'session-bot1' },
@@ -456,7 +456,7 @@ describe('a bot that leaves its thread', () => {
     expect(await leave()).toEqual({ ok: true, already: true })
     expect(readThreadMute(store, FIRST)).toEqual({ botId: 'bot1', muted: true, leaveLine: TURN_ID })
 
-    // OrcaVIP quit before the turn ended: the line owed is posted once it watches again, then no more.
+    // Orca quit before the turn ended: the line owed is posted once it watches again, then no more.
     await closeTestStores()
     const reopened = createStore()
     expect(readThreadMute(reopened, FIRST)).toEqual({

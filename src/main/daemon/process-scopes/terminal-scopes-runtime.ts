@@ -18,13 +18,8 @@ import {
 import type { PtyProcessCeilingState } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 
 export {
-  APP_PROVIDER_SLICE,
   initializeAppProviderOwnerScope,
-  resolveAppProviderOwnerScope,
-  resolveStandaloneAppProviderOwnerScope,
-  type AppProviderScopeDeps,
-  type ProviderOwnerScopeRuntime,
-  type StandaloneAppProviderScopeDeps
+  resolveAppProviderOwnerScope
 } from './app-provider-owner-scope'
 
 type DaemonLog = (event: string, details?: Record<string, unknown>) => void
@@ -131,7 +126,7 @@ export async function setTerminalScopeHost(
   })
 }
 
-/** Match OrcaVIP’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
+/** Match Orca’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
 export function isTerminalScopeWrapper(processName: string): boolean {
   return (
     active !== null &&
@@ -256,8 +251,8 @@ export function wrapPtySpawnInTerminalScope(
 }
 
 /**
- * Moves a native provider owner (and its agent) out of the OrcaVIP app's or daemon's cgroup on Linux,
- * so a heavy agent cannot starve OrcaVIP. The daemon reuses its terminal slice (its relayed agents end
+ * Moves a native provider owner (and its agent) out of the Orca app's or daemon's cgroup on Linux,
+ * so a heavy agent cannot starve Orca. The daemon reuses its terminal slice (its relayed agents end
  * with it anyway); the app uses an unbound slice, only once the daemon's terminal slice proves this
  * user manager accepts scopes. Terminal limits (TasksMax, memory) are not applied.
  */

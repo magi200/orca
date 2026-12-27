@@ -22,7 +22,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   getConnectionExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import type { HostWorkspaceFile } from '../../host-files/terminal-host-workspace-file'
+import type { HostWorkspaceFile } from '@/lib/files/open/terminal-host-workspace-file'
 import { captureEditorOpenLinkIntent } from '@/store/slices/editor/tabs/editor-open-target-group'
 import { beginLinkOpenRequest as reserveDetectedFilePathOpenTurn } from '@/lib/links/link-open-request'
 import { openTerminalHtmlFileInBrowser } from './terminal-file-link-browser-open'
@@ -30,7 +30,7 @@ import { refuseOpenInGroupRequest } from '@/lib/files/open/terminal-file-open-in
 import { isExplicitEditorScopeKept, openLinkedFileInEditor } from './terminal-file-link-editor-open'
 import { resolveLinkedFileEditorTarget } from '../../host-files/terminal-file-editor-target'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
-import { htmlPageDestination, isHtmlFilePath } from './local-html-file-destinations'
+import { htmlPageDestination, isHtmlFilePath } from '@/lib/files/open/local-html-file-destinations'
 import { openDetectedFolder } from './terminal-folder-open'
 import { refuseStoppedWslHostFile } from '@/runtime/files/reads/runtime-file-wsl-host-open'
 import {
@@ -122,6 +122,9 @@ export function openDetectedFilePath(
     if (refuseStoppedWslHostFile(fileContext, mappedFilePath, Boolean(deps.onOpenFailure))) {
       return
     }
+    if (deps.wakeHost) {
+      await deps.wakeHost()
+    }
     if (deps.confineTo) {
       statResult = await statConfinedFile(deps.confineTo, mappedFilePath, isCurrentRequest, deps)
       if (!statResult) {
@@ -173,7 +176,7 @@ export function openDetectedFilePath(
         : downloadRemoteTerminalFile(fileContext, mappedFilePath, hostGrant))
       return
     }
-    // Remote hints promise OrcaVIP before resolution; explicit group requests must reach HTML branch to be refused.
+    // Remote hints promise Orca before resolution; explicit group requests must reach HTML branch to be refused.
     const pageDestination = htmlPageDestination(mappedFilePath, deps, {
       systemDefault: canOpenWithSystemDefault && !clientLocal && hostGrant === null,
       explicitGroupRequest,
@@ -229,7 +232,7 @@ export function openDetectedFilePath(
       return
     }
 
-    // Route local HTML to OrcaVIP browser, including system-browser opens OS could not launch.
+    // Route local HTML to Orca browser, including system-browser opens OS could not launch.
     // Why: a read-only grant comes from a host that re-grants only to the printing terminal, so preview reads would fail.
     // An explicit editor open skips the page route, so an HTML file really opens as source.
     if (!explicitEditor && isHtmlFilePath(mappedFilePath) && !hostGrant?.readOnly) {
@@ -258,7 +261,7 @@ export function openDetectedFilePath(
     }
 
     if (explicitBrowser) {
-      // The action promised the OrcaVIP Browser; opening the editor instead would hide that it failed.
+      // The action promised the Orca Browser; opening the editor instead would hide that it failed.
       reportBrowserOpenFailure()
       return
     }

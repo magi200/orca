@@ -1,4 +1,4 @@
-import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -45,6 +45,9 @@ type TerminalPaneProps = {
   pwshAvailable?: boolean
   /** Whether Git for Windows bash.exe is installed on the Windows host the shell controls describe. */
   gitBashAvailable?: boolean
+  wslAvailable?: boolean
+  offersWslDefaultShell?: boolean
+  hasLocalWslDistro?: boolean
   /** Whether this computer (on web: the paired server) runs Windows terminals; hides the local POSIX shell control. */
   isLocalWindowsHost?: boolean
   /** Whether the scoped Settings host runs Windows terminals; its launches also use the Windows shell controls. */
@@ -63,6 +66,9 @@ export function TerminalPane({
   setScrollbackMode,
   pwshAvailable,
   gitBashAvailable = false,
+  wslAvailable = false,
+  offersWslDefaultShell = false,
+  hasLocalWslDistro = false,
   isLocalWindowsHost,
   isWindowsTerminalHost = false
 }: TerminalPaneProps): React.JSX.Element {
@@ -114,7 +120,7 @@ export function TerminalPane({
         title={t('auto.components.settings.TerminalPane.fd05fb109c', 'Terminal shell')}
         description={t(
           'auto.components.settings.TerminalPane.69724e8f0c',
-          'Choose what OrcaVIP opens for new local terminal panes.'
+          'Choose what Orca opens for new local terminal panes.'
         )}
       >
         <div className="space-y-3 py-3">
@@ -172,7 +178,7 @@ export function TerminalPane({
               <p id="default-shell-help" className="text-xs text-muted-foreground">
                 {t(
                   'auto.components.settings.TerminalPane.59573d0b33',
-                  'Enter a name on PATH or an executable path. OrcaVIP launches a login shell.'
+                  'Enter a name on PATH or an executable path. Orca launches a login shell.'
                 )}
               </p>
               {shellValidationError ? (
@@ -300,6 +306,9 @@ export function TerminalPane({
           settings.terminalWindowsPowerShellImplementation !== 'powershell.exe'
         }
         gitBashAvailable={gitBashAvailable}
+        wslAvailable={wslAvailable}
+        offersWsl={offersWslDefaultShell}
+        hasLocalWslDistro={hasLocalWslDistro}
       />
     ) : null,
     matchesSettingsSearch(searchQuery, getTerminalRenderingSearchEntries()) ? (

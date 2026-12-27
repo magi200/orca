@@ -14,7 +14,7 @@ import {
 import {
   BotHostSignInBlocked,
   useBotHostSignInFromHere
-} from '../../../bots/bot-host-sign-in-from-here'
+} from '../../../bots/hosts/bot-host-sign-in-from-here'
 import { MobilePairingPathOption } from '../../../mobile/pairing/MobilePairingPathOption'
 import { MobilePairingQrSection } from './MobilePairingQrSection'
 import { MobilePairedDevicesSection } from './MobilePairedDevicesSection'
@@ -119,7 +119,7 @@ export function RemoteMobilePairingPane({
               <p className="font-medium text-foreground">
                 {t(
                   'components.settings.mobile.remote.updateRequired',
-                  'Update OrcaVIP on {{host}} to pair a phone from here.',
+                  'Update Orca on {{host}} to pair a phone from here.',
                   h
                 )}
               </p>
@@ -161,11 +161,11 @@ export function RemoteMobilePairingPane({
                     onSelect={() => remote.changeConnectionMode('automatic')}
                     title={t(
                       'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
-                      'OrcaVIP Relay'
+                      'Orca Relay'
                     )}
                     description={t(
                       'components.settings.mobile.remote.relayDescription',
-                      'Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s OrcaVIP account.',
+                      'Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Orca account.',
                       h
                     )}
                   />
@@ -230,7 +230,7 @@ export function RemoteMobilePairingPane({
                   <p className="font-medium">
                     {t(
                       'components.settings.mobile.remote.relaySignedOutTitle',
-                      '{{host}} needs to sign in to OrcaVIP for Relay.',
+                      '{{host}} needs to sign in to Orca for Relay.',
                       h
                     )}
                   </p>
@@ -266,7 +266,7 @@ export function RemoteMobilePairingPane({
                           ) : null}
                           {t(
                             'components.settings.mobile.remote.signInHost',
-                            'Sign {{host}} in to OrcaVIP',
+                            'Sign {{host}} in to Orca',
                             h
                           )}
                         </Button>
@@ -285,7 +285,7 @@ export function RemoteMobilePairingPane({
                 <p>
                   {t(
                     'components.settings.mobile.remote.relayNotEntitled',
-                    'OrcaVIP Relay isn’t included with the OrcaVIP account {{host}} is signed in to.',
+                    'Orca Relay isn’t included with the Orca account {{host}} is signed in to.',
                     h
                   )}
                 </p>
@@ -325,7 +325,7 @@ export function RemoteMobilePairingPane({
           <p className="text-xs text-muted-foreground" data-testid="remote-mobile-relay-only-note">
             {t(
               'components.settings.mobile.remote.relayOnlyNote',
-              'Relay only: {{host}} only listens on itself, so your phone connects through OrcaVIP Relay.',
+              'Relay only: {{host}} only listens on itself, so your phone connects through Orca Relay.',
               h
             )}
           </p>

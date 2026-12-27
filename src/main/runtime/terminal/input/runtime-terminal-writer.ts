@@ -17,7 +17,7 @@ import {
 export type RuntimeTerminalWriteOptions = {
   inputSource?: TerminalInputSource
   inputKind: TerminalInputKind
-  /** Exempts OrcaVIP-internal writes whose exact bytes must not be rewritten by plugin hooks. */
+  /** Exempts Orca-internal writes whose exact bytes must not be rewritten by plugin hooks. */
   bypassPluginHooks?: true
   signal?: AbortSignal
   /** performance.now() at arrival; bounds a queued frame's endpoint re-attach wait. */
@@ -29,6 +29,8 @@ export type RuntimeTerminalWriteOptions = {
   requireWriteSettlement?: true
   /** Hold an Enter until a fresh launch's composer is up, refusing the send if it never comes (#34580). */
   waitForLaunchComposer?: true
+  /** A cancelled request stops only the waits before typing: its client can ask for the result later. */
+  finishOnceTyping?: true
 }
 
 export class RuntimeTerminalWriter {

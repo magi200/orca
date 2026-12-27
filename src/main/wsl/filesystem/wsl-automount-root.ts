@@ -3,8 +3,8 @@
  * so a worktree link WSL Git wrote as `<root>c/src/app/.git/worktrees/x` maps back to `C:\…`.
  * Read only from a distro confirmed running after any stop settled, never waking a stopped one,
  * and read again after it stops, since `wsl.conf` changes take effect on the next start. A stop and
- * restart between two probes goes unseen, so OrcaVIP's own wake also allows one re-read; a restart
- * outside OrcaVIP with no wake after it keeps the old root until the next noticed stop or wake.
+ * restart between two probes goes unseen, so Orca's own wake also allows one re-read; a restart
+ * outside Orca with no wake after it keeps the old root until the next noticed stop or wake.
  */
 import { runProcess } from '@orca/process-host'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
@@ -29,10 +29,8 @@ import {
 } from './wsl-automount-roots'
 
 export {
-  DEFAULT_WSL_AUTOMOUNT_ROOT,
   knownWslAutomountRoots,
   onWslAutomountRootsChanged,
-  parseWslAutomountRoot,
   wslAutomountRootFor,
   wslDrivePathUnderRoots
 } from './wsl-automount-roots'
@@ -41,9 +39,9 @@ const READ_TIMEOUT_MS = 5_000
 // Git's first call may be the one that boots the distro, so its read allows for a cold start.
 const COLD_READ_TIMEOUT_MS = 60_000
 // A wake re-reads at most this often per distro, so terminals opened on a running distro stay free.
-export const WSL_AUTOMOUNT_WAKE_REREAD_INTERVAL_MS = 5 * 60_000
+const WSL_AUTOMOUNT_WAKE_REREAD_INTERVAL_MS = 5 * 60_000
 
-export type WslAutomountRootReader = (distro: string) => Promise<string | null>
+type WslAutomountRootReader = (distro: string) => Promise<string | null>
 
 // Read since its last start, the default `/mnt/` too: one guest launch per start, not per probe.
 const readSinceStart = new Set<string>()
@@ -103,7 +101,7 @@ export function settleWslAutomountRoot(
   distro: string,
   options: {
     signal?: AbortSignal
-    admit?: () => Promise<void> | null
+    admit?: () => Promise<unknown> | null
     read?: WslAutomountRootReader
   } = {}
 ): Promise<void> | null {
@@ -130,7 +128,7 @@ export function settleWslAutomountRoot(
     }
     if (!readSinceStart.has(key)) {
       throw new Error(
-        `OrcaVIP couldn't read where WSL distro ${distro} mounts Windows drives. Try again in a moment.`
+        `Orca couldn't read where WSL distro ${distro} mounts Windows drives. Try again in a moment.`
       )
     }
   })()
@@ -198,7 +196,7 @@ export function followWslAutomountRoots(
 }
 
 /** The effective root from the distro itself: `wslpath` applies `wsl.conf` as WSL does. */
-export async function readWslAutomountRoot(
+async function readWslAutomountRoot(
   distro: string,
   timeoutMs: number = READ_TIMEOUT_MS
 ): Promise<string | null> {

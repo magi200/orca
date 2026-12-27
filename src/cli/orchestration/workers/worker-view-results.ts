@@ -16,7 +16,7 @@ export type WorkerProjection = {
   liveness: { verdict: string; detail?: string }
   evidence?: { lastObservedAt: number | null }
   nextAction: { argv: string[] }
-  attention?: { categories: string[] }
+  attention?: { categories: string[]; requiresAction?: boolean }
   // An absent resource carries only its state.
   resource?: { state?: string; terminalState?: string | null } | null
   autoReleaseAt?: string
@@ -29,6 +29,8 @@ export type WorkerShowResult = {
     runId?: string
     status: string
     followUpOf?: string | null
+    /** The newest Dispatch that continued this worker; absent when unread, on a paired server or an older host. */
+    followedBy?: string | null
     progressNote?: string | null
     progressUpdatedAt?: string | null
   } | null
@@ -49,15 +51,15 @@ export type WorkerShowResult = {
   /** The follow-up this worker's terminal went to. */
   handedOnTo?: string | null
   observation?: { agentWait?: { source: string; reason?: string } | null; reason?: string }
-  /** Present only for a worker a paired server runs, which this OrcaVIP's record answers. */
+  /** Present only for a worker a paired server runs, which this Orca's record answers. */
   server?: RemoteWorkerServer & { reachable?: boolean }
   lastReport?: string | null
   autoReleaseAt?: string | null
-  /** The paired OrcaVIP whose Run here coordinates this worker. */
+  /** The paired Orca whose Run here coordinates this worker. */
   coordinatedFrom?: string | null
 }
 
-/** A worker a paired server runs, as this OrcaVIP names that server and last heard from it. */
+/** A worker a paired server runs, as this Orca names that server and last heard from it. */
 export type RemoteWorkerServer = { name: string; asOf: string; repaired?: true }
 
 export type WorkerListResult = {
@@ -72,7 +74,7 @@ export type WorkerListResult = {
     coordinatedFrom?: string | null
     resource?: { worktreeId?: string | null; autoReleaseAt?: string | null } | null
     projection?: WorkerProjection
-    /** Only on a worker a paired server runs, listed from this OrcaVIP's record of it. */
+    /** Only on a worker a paired server runs, listed from this Orca's record of it. */
     server?: RemoteWorkerServer
   }[]
   counts: Record<string, number>

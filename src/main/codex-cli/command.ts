@@ -28,14 +28,7 @@ import {
 import { probeOpenCodeCliVersion } from '../opencode/model-launch/opencode-cli-version'
 import { readWindowsDiscoveryPath } from '../pty/environment/windows-app-path'
 
-export {
-  getVersionManagerBinPaths,
-  resolveCliCommand,
-  resolveCliCommands,
-  resolveExecutableCommand,
-  withCliRuntimeOnPath
-} from '../../shared/shell/command-resolution/node-cli-command-resolution'
-export { WINDOWS_ONLY_AGENT_CLI_DIR } from './windows-only-agent-cli'
+export { getVersionManagerBinPaths } from '../../shared/shell/command-resolution/node-cli-command-resolution'
 
 type ResolveCommandOptions = NonNullable<Parameters<typeof resolveCliCommand>[1]>
 
@@ -75,7 +68,7 @@ export async function resolveGuestNativeAgentCommandAsync(
   )
 }
 
-/** The user's own install wins; OrcaVIP's copy serves hosts that have none (and precedes desktop-app fallbacks). */
+/** The user's own install wins; Orca's copy serves hosts that have none (and precedes desktop-app fallbacks). */
 function orUseManagedCopy(
   agent: ManagedAgentCliId,
   resolved: string,
@@ -195,7 +188,7 @@ export async function resolveOpenCodeCommandForDelete(): Promise<string | null> 
   }
   const opencode = await lookup('opencode')
   if (opencode) {
-    // A 1.x `opencode` cannot delete 2.x sessions, so OrcaVIP's copy is used then.
+    // A 1.x `opencode` cannot delete 2.x sessions, so Orca's copy is used then.
     const useManagedCopy =
       installedManagedAgentCommand('opencode2') !== null &&
       (await probeOpenCodeCliVersion({ executablePath: opencode, env: process.env })).pluginApi ===

@@ -52,7 +52,7 @@ export function reserveThreadMuteSave(key: ConversationKey): () => void {
 }
 
 /** The mute's write: settles once on disk, and rejects with the previous value kept when not.
- *  `leaveLine`: a leave's turn, whose confirmation OrcaVIP then owes; an unmute drops any owed. */
+ *  `leaveLine`: a leave's turn, whose confirmation Orca then owes; an unmute drops any owed. */
 export function threadMuteSaves(
   store: MuteSaveStore
 ): (key: ConversationKey, muted: boolean, leaveLine?: number) => Promise<void> {
@@ -63,7 +63,7 @@ export function threadMuteSaves(
     // in memory): nothing new to write, but it is answered only once a flush says it is on disk.
     if (!writeLinkFact(store, key, { muted: muted ? true : undefined, leaveLine })) {
       try {
-        await store.flushPendingOrThrowAsync?.({
+        await store.flushPendingOrThrowAsync({
           drainToStableGeneration: false,
           trackedOnly: true
         })
@@ -73,7 +73,7 @@ export function threadMuteSaves(
       return
     }
     const id = idOf(key)
-    const flushed = store.flushPendingOrThrowAsync?.({
+    const flushed = store.flushPendingOrThrowAsync({
       drainToStableGeneration: false,
       trackedOnly: true
     })

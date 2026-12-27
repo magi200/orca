@@ -4,7 +4,6 @@ import { useRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/use
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { BROWSER_PAGE_ZOOM_RUNTIME_CAPABILITY } from '../../../../../shared/browser/runtime/browser-runtime-capabilities'
 import type { BrowserPageZoomDirection } from '../../../../../shared/browser/site-settings/browser-page-zoom'
-import type { BrowserPageSiteDisplay } from '../../../../../shared/browser/site-settings/browser-site-display'
 import type { BrowserPageFeedbackBadgeHandle } from '../assemble-chrome/feedback/browser-page-feedback-badge'
 import {
   addBrowserPageZoomEventListener,
@@ -58,7 +57,7 @@ export function useRemoteBrowserPageZoom({
   isCurrentRemoteOperationToken: (token: RemoteBrowserOperationToken) => boolean
   setPaneNotice: (notice: RemoteBrowserPaneNotice | null) => void
 }): {
-  /** Null on hosts without browser.zoom, whose panes keep scrolling and OrcaVIP's own zoom. */
+  /** Null on hosts without browser.zoom, whose panes keep scrolling and Orca's own zoom. */
   requestZoom: ((direction: BrowserPageZoomDirection, gesture?: 'key' | 'wheel') => void) | null
   feedbackBadgeRef: RefObject<BrowserPageFeedbackBadgeHandle | null>
   /** The ⋯ menu's Zoom and Appearance and the address field's zoom chip; null on hosts that can't report them. */
@@ -87,7 +86,7 @@ export function useRemoteBrowserPageZoom({
         return
       }
       inFlightRef.current = true
-      callRuntimeRpc<BrowserPageSiteDisplay | null>(
+      callRuntimeRpc(
         target,
         'browser.zoom',
         { worktree: runtimeWorktree, page: pageId, direction },
@@ -137,7 +136,7 @@ export function useRemoteBrowserPageZoom({
     if (!supported) {
       return
     }
-    // Zoom chords reach OrcaVIP's window, which routes them to the page whose pane holds focus.
+    // Zoom chords reach Orca's window, which routes them to the page whose pane holds focus.
     return addBrowserPageZoomEventListener((command) => {
       if (command.browserPageId === browserPageId) {
         requestZoom(command.direction)

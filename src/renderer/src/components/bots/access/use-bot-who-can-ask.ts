@@ -20,19 +20,19 @@ import {
   type BotMember
 } from '../../../../../shared/bot-types'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
-import { BOT_ACCESS_COPY } from '../../../../../shared/bots/bot-access-copy'
-import { readBotMembersFull } from '../../../../../shared/bots/bot-member-capacity'
+import { BOT_ACCESS_COPY } from '../../../../../shared/bots/access/bot-access-copy'
+import { readBotMembersFull } from '../../../../../shared/bots/access/bot-member-capacity'
 import {
   accessRequestIdentity,
   accessRequestPerson,
   newBotMembers,
   grantAccessRequest
-} from '../../../../../shared/bots/bot-access-request'
+} from '../../../../../shared/bots/access/bot-access-request'
 import { useConfirmBotAccess } from './bot-access-confirm'
-import { botErrorMessage } from '../bot-presentation'
+import { botErrorMessage } from '../core/bot-presentation'
 import type { BotWhoCanAskService } from './BotWhoCanAskList'
 import { useOrcaCloudSignedOut } from '../connectors/orca-cloud-signed-out'
-import { useBotHostLabel } from '../use-bot-host-label'
+import { useBotHostLabel } from '../hosts/use-bot-host-label'
 
 // A request's row repeats no name: Slack's real name often equals the display name.
 export const requestLine = (request: HostAccessRequest): string => {
@@ -215,7 +215,7 @@ export function useBotWhoCanAsk(bot: Bot, service: BotWhoCanAskService) {
     )
   }
 
-  // The owner's "Review in OrcaVIP" link opens straight onto its confirmation.
+  // The owner's "Review in Orca" link opens straight onto its confirmation.
   const linked = useAccessReview()
   const reviewLinked = useEffectEvent(() => {
     const request = takeAccessReview(forThisList)

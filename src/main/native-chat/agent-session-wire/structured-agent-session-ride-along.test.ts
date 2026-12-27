@@ -7,13 +7,13 @@ import {
   type AgentJournalSubmission
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnScope } from '../../../shared/agent-session/journal/agent-session-journal-turn-scope'
-import { botContextNoteOf } from '../../../shared/bots/bot-context-note'
-import { createBotTurnContext } from '../../bots/bot-turn-context'
-import { HELD_BOT_RULES } from '../../bots/bot-turn-rules.test-fixture'
+import { botContextNoteOf } from '../../../shared/bots/turns/bot-context-note'
+import { createBotTurnContext } from '../../bots/turns/bot-turn-context'
+import { HELD_BOT_RULES } from '../../bots/turns/bot-turn-rules.test-fixture'
 import type { AgentSessionHandoverContext } from './host/structured-agent-session-host-types'
 import { structuredAgentSessionRideAlong } from './structured-agent-session-ride-along'
 
-const FOLDER = '/home/me/.orcavip/bots/scout'
+const FOLDER = '/home/me/.orca/bots/scout'
 const MEMORY = join(FOLDER, 'MEMORY.md')
 const OLD = '- 2026-11-01 ships on Fridays\n'
 const ADDED = '- 2026-11-09 deploys freeze on Fridays'

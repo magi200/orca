@@ -1,4 +1,4 @@
-import type { Automation } from '../../shared/automations/automation-definition'
+import type { Automation } from '#shared/automations/automation-definition'
 
 export type RuleWarnings = {
   /** Connector notes added to the listing by the CLI. */
@@ -18,7 +18,7 @@ export function ruleWarnings(result: RuleWarnings, automation: Automation): stri
     )
     if (rules.length) {
       warnings.push(
-        `Warning: this host cannot register ${rules.join(', ')} within the OrcaVIP Cloud limit. Pause or remove unused event rules, then check again.`
+        `Warning: this host cannot register ${rules.join(', ')} within the Orca Cloud limit. Pause or remove unused event rules, then check again.`
       )
     }
   }

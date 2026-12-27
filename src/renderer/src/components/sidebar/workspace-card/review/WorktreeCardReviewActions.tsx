@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react'
 import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
-import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
-import { workspaceAttachmentProviderLabel } from '../metadata/worktree-attachment-editing'
+import type { WorktreeCardPrDisplay } from '@/lib/workspace/references/worktree-card-pr-display'
+import { workspaceAttachmentProviderLabel } from '@/lib/workspace/references/worktree-attachment-editing'
 import { MonitorUp } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { WorktreeCardRowActionsMenu } from '../surface/WorktreeCardRowActionsMenu'
@@ -47,7 +47,7 @@ export function WorktreeCardReviewActions({
           }}
         >
           <MonitorUp className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in OrcaVIP')}
+          {t('auto.components.sidebar.WorktreeCardMeta.2c67730e07', 'Open in Orca')}
         </DropdownMenuItem>
       ) : null}
       {onUnlink ? (

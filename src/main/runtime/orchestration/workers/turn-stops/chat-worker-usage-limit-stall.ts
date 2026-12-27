@@ -35,7 +35,7 @@ type Timer = (run: () => unknown, delayMs: number) => { cancel: () => void }
 export type UsageLimitStallDeps = WorkerTurnStopReportDeps & {
   setTimer: Timer
   now: () => number
-  /** When this process started: a deadline that passed while OrcaVIP was down waits out the grace. */
+  /** When this process started: a deadline that passed while Orca was down waits out the grace. */
   startedAt: number
 }
 
@@ -196,7 +196,11 @@ export class ChatWorkerUsageLimitStalls implements UsageLimitStallTimers {
         dispatchId === null ? [...this.armed.keys(), ...this.exhausted.keys()] : [dispatchId]
       for (const id of ids) {
         try {
-          if (!db || !isOpen(db.getDispatchContextById(id)) || db.isWorkerStopRequested(id)) {
+          if (
+            !db ||
+            !isOpen(db.dispatches.getDispatchContextById(id)) ||
+            db.workerStops.isWorkerStopRequested(id)
+          ) {
             this.release(id)
           }
         } catch (error) {
@@ -268,7 +272,7 @@ export class ChatWorkerUsageLimitStalls implements UsageLimitStallTimers {
         return
       }
       const later = laterContinue(current, now)
-      // Just started, OrcaVIP's sweep may not have reached a continue that is due: let it.
+      // Just started, Orca's sweep may not have reached a continue that is due: let it.
       if (
         current?.continues &&
         later === undefined &&

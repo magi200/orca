@@ -1,5 +1,5 @@
 // The phone's one way to say when a usage limit lifts, for agent rows, Home and chat.
-import type { UsageLimitStop } from '../../../../src/shared/bots/bot-usage-limit-stop'
+import type { UsageLimitStop } from '../../../../src/shared/bots/core/bot-usage-limit-stop'
 import type { Translate } from '../../i18n/mobile-i18n'
 
 const WEEK_MS = 6 * 24 * 60 * 60_000
@@ -36,7 +36,7 @@ export function createMobileUsageLimitClock(
   }
 }
 
-/** "Continues 1:40 AM", or "Hit limit · resets 1:40 AM" when OrcaVIP won't continue it. */
+/** "Continues 1:40 AM", or "Hit limit · resets 1:40 AM" when Orca won't continue it. */
 export function mobileUsageLimitStopText(
   stop: UsageLimitStop,
   now: number,

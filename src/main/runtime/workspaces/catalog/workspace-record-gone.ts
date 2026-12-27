@@ -10,7 +10,7 @@ import {
 } from '../../../persistence/host-qualified-worktree-meta'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
-/** Whether OrcaVIP's saved catalog no longer has this workspace, read from the store without a scan.
+/** Whether Orca's saved catalog no longer has this workspace, read from the store without a scan.
  *  An unreachable SSH or paired host keeps its saved rows, so its workspaces never read gone. */
 export function workspaceRecordGone(
   store: Pick<
@@ -34,9 +34,7 @@ export function workspaceRecordGone(
   }
   const folderId = folderIdOfSelector(workspaceId)
   if (folderId !== undefined) {
-    return (
-      store.getFolderWorkspace !== undefined && store.getFolderWorkspace(folderId) === undefined
-    )
+    return store.getFolderWorkspace(folderId) === undefined
   }
   const repoId = splitWorktreeId(workspaceId)?.repoId
   if (repoId === undefined) {
@@ -50,7 +48,7 @@ export function workspaceRecordGone(
   if (repos.length === 0) {
     return true
   }
-  // Every listed checkout is stamped with metadata, and removing one from OrcaVIP removes it.
+  // Every listed checkout is stamped with metadata, and removing one from Orca removes it.
   if (
     store.getWorktreeMeta(workspaceId) !== undefined ||
     readWorktreeMetaForHost(store, workspaceId, hostId) !== undefined

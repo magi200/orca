@@ -49,8 +49,7 @@ export async function handleLarkReadDownload(
       bot: context.bot,
       appId: dest.appId,
       ownerOpenId,
-      chatId: msg.chatId,
-      isGroup: true
+      chatId: msg.chatId
     })
   ) {
     return refuse(
@@ -66,7 +65,7 @@ export async function handleLarkReadDownload(
   }
   const store = getAgentSessionAttachmentStore()
   if (!store) {
-    return refuse('unavailable', "OrcaVIP's attachment store isn't ready; couldn't save that file.")
+    return refuse('unavailable', "Orca's attachment store isn't ready; couldn't save that file.")
   }
   let downloaded: { bytes: Buffer; contentType?: string }
   try {

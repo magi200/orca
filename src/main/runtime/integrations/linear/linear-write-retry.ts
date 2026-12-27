@@ -62,7 +62,7 @@ export function linearCreateStyleUnconfirmed(
         : ''
   return linearError(
     'linear_write_unconfirmed',
-    'Linear may have applied the write, but OrcaVIP could not confirm it.',
+    'Linear may have applied the write, but Orca could not confirm it.',
     {
       writeId,
       workspaceId,

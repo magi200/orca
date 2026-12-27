@@ -10,25 +10,14 @@ import type { ProjectConfig, ProjectMember } from './project-config-types'
 import type { ProjectCloudTarget } from './cloud/project-cloud-target-types'
 
 export type {
-  ProjectCloudExternalVaultConfig,
-  ProjectCloudMachineSize,
-  ProjectCloudSecretProviderMode,
-  ProjectCloudTarget
-} from './cloud/project-cloud-target-types'
-
-export type {
   ProjectAgentDefaults,
   ProjectAwsSecretsManagerConnector,
   ProjectConfig,
-  ProjectConfigSource,
   ProjectMcpServerEntry,
-  ProjectMcpServerOverride,
   ProjectMember,
-  ProjectMemberKind,
   ProjectOnePasswordConnector,
   ProjectSecretConnectorsConfig,
-  ProjectSecretDeclaration,
-  ProjectSecretStage
+  ProjectSecretDeclaration
 } from './project-config-types'
 
 export type ProjectProviderIdentity = {
@@ -52,7 +41,7 @@ export type Project = {
   members?: ProjectMember[]
   /** Portable project-level configuration overrides (never holds raw secret values). */
   config?: ProjectConfig
-  /** Optional OrcaVIP Cloud execution target configuration (replaces standalone Cloud environments/projects). */
+  /** Optional Orca Cloud execution target configuration (replaces standalone Cloud environments/projects). */
   cloudTarget?: ProjectCloudTarget
   /** Monotonic timestamp of the latest portable config/member edit for field-wise cross-host merge. */
   configUpdatedAt?: number
@@ -91,7 +80,7 @@ export type ProjectUpdateArgs = {
   >
 }
 
-export type ProjectHostSetupState = 'ready' | 'not-set-up' | 'setting-up' | 'error' | 'unsupported'
+type ProjectHostSetupState = 'ready' | 'not-set-up' | 'setting-up' | 'error' | 'unsupported'
 export type ProjectHostSetupMethod =
   | 'legacy-repo'
   | 'imported-existing-folder'

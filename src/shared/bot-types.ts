@@ -9,7 +9,7 @@ import {
   type BotMember,
   type BotSlackLink,
   type BotTelegramLink
-} from './bots/bot-record-schemas'
+} from './bots/core/bot-record-schemas'
 import { normalizeTelegramUsername } from './connector-bot-telegram-contract'
 
 export {
@@ -41,9 +41,7 @@ export {
   type BotNotifications,
   type BotSlackApp,
   type BotLinear,
-  type BotGitHub,
   type BotDiscordServer,
-  type BotTelegramBot,
   type BotLarkApp,
   type Bot,
   type BotSlackLink,
@@ -51,7 +49,7 @@ export {
   type BotDiscordLink,
   type BotTelegramLink,
   type BotLarkLink
-} from './bots/bot-record-schemas'
+} from './bots/core/bot-record-schemas'
 
 export function isBotAgent(agent: string): agent is BotAgent {
   return BOT_AGENTS.some((entry) => entry === agent)
@@ -62,7 +60,7 @@ export function tidyUpSupported(agent: string): boolean {
   return isBotAgent(agent)
 }
 
-export const UNNAMED_BOT_NAME = 'New bot'
+const UNNAMED_BOT_NAME = 'New bot'
 
 /** `requested`, or with none "New bot", else the first free "New bot 2", "New bot 3"… among `bots`. */
 export function newBotName(requested: string, bots: readonly { name: string }[]): string {
@@ -129,7 +127,7 @@ export function botHasConnector(
   )
 }
 
-/** Every Bot field that connects an app able to wake the bot from outside OrcaVIP. */
+/** Every Bot field that connects an app able to wake the bot from outside Orca. */
 export const BOT_WAKE_CONNECTION_FIELDS = [
   'slack',
   'slackApps',
@@ -144,7 +142,7 @@ export const BOT_WAKE_CONNECTION_FIELDS = [
 export type BotWakeConnectionField = (typeof BOT_WAKE_CONNECTION_FIELDS)[number]
 export type BotWakeConnectionOwner = Partial<Pick<Bot, BotWakeConnectionField>>
 
-/** Whether the bot has any app connection (cloud or local) that can wake it from outside OrcaVIP. */
+/** Whether the bot has any app connection (cloud or local) that can wake it from outside Orca. */
 export function botHasWakeConnection(bot: BotWakeConnectionOwner): boolean {
   return (
     botSlackApps({ slack: bot.slack ?? null, slackApps: bot.slackApps }).length > 0 ||
@@ -203,7 +201,7 @@ export function botMembersFrom(members: readonly BotMember[], source: string): B
 }
 
 /** One person on a connector's service, as Who can ask names them for removal. */
-export type BotMemberKey = Pick<BotMember, 'id' | 'workspaceId'> & { source: string }
+type BotMemberKey = Pick<BotMember, 'id' | 'workspaceId'> & { source: string }
 
 /** Everyone but that person; a key without a workspace matches them in every workspace of the service. */
 export function withoutBotMember(members: readonly BotMember[], key: BotMemberKey): BotMember[] {
@@ -300,5 +298,3 @@ export function partitionPersistedBots(
   }
   return { bots, shareRecords, unreadable }
 }
-
-export { botFolderName } from './bots/bot-folder-name'

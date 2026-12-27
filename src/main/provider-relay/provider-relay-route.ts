@@ -2,7 +2,7 @@ import {
   isDaemonRestartInFlight,
   settledDaemonRestart
 } from '../daemon/providers/lifecycle/daemon-restart-state'
-import { assertProviderSpawnAllowed } from '../startup/quit/host-shutdown-state'
+import { assertProviderSpawnAllowed } from '../host/host-shutdown-state'
 import { connectedRelayClient } from './provider-relay-connected-client'
 import type { DaemonClient } from '../daemon/transport/client/daemon-client'
 import { orcadProviderSpawnAdmission } from '../orcad/host-lifecycle/managed-stop/orcad-stop-terminal-admission'
@@ -20,7 +20,7 @@ export type ProviderRelayRoute = {
   appVersion: string
   /** The user's native-chat idle stop, read at each attach and detach. */
   idleStopMs: () => number | null
-  /** The daemon start is a newer OrcaVIP's that this app couldn't connect to (it only relays chats). */
+  /** The daemon start is a newer Orca's that this app couldn't connect to (it only relays chats). */
   heldByNewerOrca?: (daemonInstance: string) => boolean
   /** Host compositions opt in when they install their route. */
   admitSpawn?: () => Promise<() => void>

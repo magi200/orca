@@ -48,7 +48,7 @@ import { defaultGoogleHttp, revokeGoogleToken } from './google-token-endpoint'
 // One flow per route and services, so a start asking for something else is told one is running.
 type Route = `${string}:${string}`
 
-const NO_SIGN_IN_WAITING = 'No Google sign-in is waiting on this computer. Start one in OrcaVIP.'
+const NO_SIGN_IN_WAITING = 'No Google sign-in is waiting on this computer. Start one in Orca.'
 
 export function googleAccountView(record: GoogleAccountRecord): GoogleAccountView {
   return {
@@ -320,9 +320,4 @@ function toWire(status: {
 const keyOf = (client: { clientId: string; savedAt: number }): string =>
   `${client.clientId}:${client.savedAt}`
 
-export {
-  getGoogleConnect,
-  googleRuntimeCapabilities,
-  installGoogleConnect,
-  resolveGoogleConnect
-} from './google-connect-slot'
+export { installGoogleConnect } from './google-connect-slot'

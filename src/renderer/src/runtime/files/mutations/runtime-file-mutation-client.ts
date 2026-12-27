@@ -35,7 +35,7 @@ function remoteWriteTooLargeError(content: string): Error | null {
   // Why: size rounds up and limit down, so a refused size never reads at or below its limit.
   return bytes > REMOTE_RUNTIME_MAX_FILE_WRITE_CONTENT_BYTES
     ? new Error(
-        `File is too large to save to a remote OrcaVIP server (${formatFileSize(bytes, 'up')}; the limit is ${formatFileSize(REMOTE_RUNTIME_MAX_FILE_WRITE_CONTENT_BYTES, 'down')}).`
+        `File is too large to save to a remote Orca server (${formatFileSize(bytes, 'up')}; the limit is ${formatFileSize(REMOTE_RUNTIME_MAX_FILE_WRITE_CONTENT_BYTES, 'down')}).`
       )
     : null
 }
@@ -265,7 +265,7 @@ export async function deleteRuntimeRelativePath(
     'files.delete',
     withSshMutationExpectation(context, {
       worktree: toRuntimeWorktreeSelector(context.worktreeId),
-      relativePath: normalizeRelativePath(relativePath),
+      relativePath: normalizeRelativePath(relativePath, context.worktreePath),
       recursive
     }),
     15_000

@@ -1,6 +1,6 @@
 // The environment and OpenCode release an agent's new chat launches with on its current account,
 // as far as they decide which MCP config files the agent reads.
-import type { BotToolsLaunchContext } from '../../../bots/bot-tools-home'
+import type { BotToolsLaunchContext } from '../../../bots/tools/bot-tools-home'
 import { agentAccountHomeEnv } from '../../../mcp-servers/agent-account-home-env'
 import { hasAgentOwnMcpConfig } from '../../../mcp-servers/agent-own-mcp-server-names'
 import { probeOpenCodeCliVersion } from '../../../opencode/model-launch/opencode-cli-version'
@@ -50,7 +50,7 @@ export async function structuredAgentAccountLaunchContext(
   }
 }
 
-/** Lazy memoized launch-context resolver for agents whose own MCP config OrcaVIP reads. */
+/** Lazy memoized launch-context resolver for agents whose own MCP config Orca reads. */
 export function lazyAgentAccountLaunchContext(
   agent: string,
   runtime: Parameters<typeof structuredAgentHostLaunchSources>[1]

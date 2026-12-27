@@ -16,6 +16,8 @@ export const UPDATER_METHODS = [
     name: 'updater.getStatus',
     permission: 'workspace',
     share: 'not-shared',
+    // Phones gate their Orca update sheet on updater.mobile.v1.
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime, manualUpdateOnly }) =>
       getRemoteServerUpdaterSnapshot(runtime.getRuntimeId(), manualUpdateOnly)
@@ -24,6 +26,7 @@ export const UPDATER_METHODS = [
     name: 'updater.check',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: UpdaterCheckParams,
     handler: (params, { runtime }) => checkRemoteServerUpdater(runtime.getRuntimeId(), params)
   }),
@@ -31,6 +34,7 @@ export const UPDATER_METHODS = [
     name: 'updater.download',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }) => downloadRemoteServerUpdater(runtime.getRuntimeId())
   }),
@@ -38,6 +42,7 @@ export const UPDATER_METHODS = [
     name: 'updater.install',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: UpdaterInstallParams,
     handler: (params, { runtime }) => installRemoteServerUpdater(runtime.getRuntimeId(), params)
   }),
@@ -46,6 +51,8 @@ export const UPDATER_METHODS = [
     name: 'updater.restartImpact',
     permission: 'workspace',
     share: 'not-shared',
+    // A phone's restart waits for its confirm, which names what this says will stop.
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
     handler: () => readUpdateRestartImpact()
   })

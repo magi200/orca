@@ -9,6 +9,7 @@ import { errorMessage } from '../../../shared/errors/error-message'
 import type { AgentProviderKey } from './agent-provider-key'
 import * as Protocol from './agent-identity-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
+import { escapeRegex } from '#shared/text/regex-escaping'
 
 installWorkerSendLedger('orca-agent-identity')
 
@@ -125,18 +126,14 @@ class ReverseLookupQueries {
     return (
       plan.some((detail) =>
         new RegExp(
-          `^SEARCH provider_links USING (COVERING )?INDEX ${escapeRegExp(index)} \\(${column}=\\?`
+          `^SEARCH provider_links USING (COVERING )?INDEX ${escapeRegex(index)} \\(${column}=\\?`
         ).test(detail)
       ) && !plan.some((detail) => detail.startsWith('SCAN provider_links'))
     )
   }
 }
 
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-/** OrcaVIP ids for provider conversations, which nothing can rebuild: the file is never deleted, and
+/** Orca ids for provider conversations, which nothing can rebuild: the file is never deleted, and
  *  an unreadable one throws so ids stay unavailable. A linked key is never relinked. Runs only in
  *  this worker, off the hook server's thread. */
 export class AgentIdentityStore {
@@ -227,7 +224,7 @@ export class AgentIdentityStore {
       : null
   }
 
-  /** OrcaVIP ids linked to a provider's own session id, so a caller can be told which to use. */
+  /** Orca ids linked to a provider's own session id, so a caller can be told which to use. */
   idsOfProviderSession(
     providerSessionId: string
   ): OrcaAddress.OrcaSessionId[] | Protocol.ReverseLookupUnavailable {

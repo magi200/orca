@@ -33,8 +33,8 @@ it('deduplicates Windows spellings without merging drive-relative and root entri
 
 it('allows only a matching leading PTY launcher prefix within the final ceiling', () => {
   const base = `C:/user;${'x'.repeat(30_712)}`
-  const path = `C:/OrcaVIP/bin;${base}`
-  const options = { platform: 'win32' as const, pathPrefix: 'C:/OrcaVIP/bin' }
+  const path = `C:/Orca/bin;${base}`
+  const options = { platform: 'win32' as const, pathPrefix: 'C:/Orca/bin' }
   const env = { PATH: path }
   expect(boundWindowsPathEnv(env, options)).toBe(false)
   expect(env.PATH).toBe(path)

@@ -38,7 +38,7 @@ export const REMOTE_FILE_CHANGED_DURING_READ_MESSAGE =
 export const REMOTE_PATH_IS_DIRECTORY_MESSAGE = 'Remote path is a directory'
 // Why: an older server has no files.stat/readChunk, so a truncated files.read cannot be completed.
 export const REMOTE_FILE_PAGED_READ_UNSUPPORTED_MESSAGE =
-  'Remote file is larger than the 512 KB this OrcaVIP server can send. Update the server to open it.'
+  'Remote file is larger than the 512 KB this Orca server can send. Update the server to open it.'
 
 export type RendererRuntimeFilePreviewResult = RuntimeFilePreviewResult & {
   /** Raw decoded bytes when a paged remote binary read skips re-encoding to base64. */
@@ -105,11 +105,23 @@ export async function readFileInChunks(
     return { kind: 'too_large', size: before.size }
   }
   const bytes = new Uint8Array(before.size)
+  let pageMtime: number | undefined
+  let pageCtime: number | undefined
   let offset = 0
   for (;;) {
     const chunk = await nullWhenUnsupported(() => reader.readChunk(offset, chunkBytes))
     if (!chunk) {
       return { kind: 'unsupported' }
+    }
+    // Compare pages to each other. A mount can report different times for the path and handle.
+    pageMtime ??= chunk.mtime
+    pageCtime ??= chunk.ctime
+    if (
+      (chunk.size !== undefined && chunk.size !== before.size) ||
+      (chunk.mtime !== undefined && chunk.mtime !== pageMtime) ||
+      (chunk.ctime !== undefined && chunk.ctime !== pageCtime)
+    ) {
+      throw new Error(REMOTE_FILE_CHANGED_DURING_READ_MESSAGE)
     }
     const decoded = decodeChunk(chunk.contentBase64, chunk.bytesRead)
     // Why: the stat bounds the loop, so a growing file or a host that never reports EOF stops.

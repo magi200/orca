@@ -1,11 +1,11 @@
-// The agents shared with this OrcaVIP account, as main publishes them. Each is a host the app reaches by
+// The agents shared with this Orca account, as main publishes them. Each is a host the app reaches by
 // its environment id, as a paired server (main signs in there with the share's key).
 import { useSyncExternalStore } from 'react'
 import type {
   SharedBotHostsState,
   SharedBotHostView,
   SharedBotRequestView
-} from '../../../../../shared/bots/shared-bot-hosts'
+} from '../../../../../shared/bots/shared-with-me/shared-bot-hosts'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   getRepoExecutionHostId,
@@ -24,12 +24,13 @@ import {
   indexSharedBotHosts,
   withSharedBotSidebarOrder
 } from './shared-bot-host-index'
+import { subscribeToNothing } from '#shared/collections/subscribe-to-nothing'
 
 const NO_HOSTS = indexSharedBotHosts([])
 const NO_REQUESTS: readonly SharedBotRequestView[] = []
 let catalog = NO_HOSTS
 let requests: readonly SharedBotRequestView[] = NO_REQUESTS
-// Whether this account's OrcaVIP Cloud takes shares; null until it answers either way.
+// Whether this account's Orca Cloud takes shares; null until it answers either way.
 let sharing: boolean | null = null
 // Until main first answers, the list says nothing about which shares are gone.
 let hydrated = false
@@ -259,7 +260,7 @@ export function agentHomeOwnerHostId(
   )
 }
 
-/** The one gate on every sharing entry: true only once this account's OrcaVIP Cloud answered its shares
+/** The one gate on every sharing entry: true only once this account's Orca Cloud answered its shares
  *  route, so an older cloud (or none, or a paired web window) never offers sharing that would fail. */
 export function readTeamSharingOffered(): boolean {
   return sharing === true
@@ -270,7 +271,6 @@ export function useTeamSharingOffered(): boolean {
 }
 
 const NO_SHARED_REQUESTS: readonly SharedBotRequestView[] = []
-const subscribeToNothing = (): (() => void) => () => {}
 const readNoSharedRequests = (): readonly SharedBotRequestView[] => NO_SHARED_REQUESTS
 
 /** The shares offered to this account that wait for its Accept or Decline. */

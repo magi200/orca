@@ -98,19 +98,19 @@ export function linkWorkerToQuestion(
 ): WorkerQuestionLink {
   const unlinked = (why: string): WorkerQuestionLink => ({ question, linked: false, why })
   if (!caller) {
-    return unlinked("OrcaVIP can't tell which agent is starting this worker")
+    return unlinked("Orca can't tell which agent is starting this worker")
   }
   if (paired) {
     return unlinkedOnPairedComputer(question)
   }
-  const message = db.getMessageById(question)
+  const message = db.inbox.getMessageById(question)
   const asked =
     message?.type === 'question' &&
-    (db.getBotRequest(question)?.purpose === 'question' ||
-      db.getQuestionRaw(question) !== undefined ||
+    (db.botRequests.getBotRequest(question)?.purpose === 'question' ||
+      db.questions.getQuestionRaw(question) !== undefined ||
       getRemoteOwnedQuestion(db, question) !== undefined)
   if (!message || !asked) {
-    return unlinked(`${question} is not a question this OrcaVIP holds`)
+    return unlinked(`${question} is not a question this Orca holds`)
   }
   const taker = callerMailTaker(caller)
   const own = ownTakerKeys(caller)
@@ -122,16 +122,19 @@ export function linkWorkerToQuestion(
       : unlinked(`${question} was taken by someone else`)
   }
   if (message.read === 1) {
-    return unlinked(`${question} was read before OrcaVIP recorded who took it`)
+    return unlinked(`${question} was read before Orca recorded who took it`)
   }
   const ownDispatch = caller.terminalHandle
-    ? db.getActiveDispatchForIdentity(caller.terminalHandle, caller.paneKey ?? undefined)
+    ? db.dispatchLookup.getActiveDispatchForIdentity(
+        caller.terminalHandle,
+        caller.paneKey ?? undefined
+      )
     : undefined
   const mailboxes = new Set([
     caller.address,
     ...(ownDispatch ? [`dispatch:${ownDispatch.id}`] : []),
     ...(hasRunBindingKey(caller)
-      ? db.runsBoundToCoordinator(caller).map((run) => `run:${run.id}`)
+      ? db.runs.runsBoundToCoordinator(caller).map((run) => `run:${run.id}`)
       : [])
   ])
   if (!mailboxes.has(message.to_handle)) {
@@ -188,7 +191,7 @@ export function linkActiveDispatchToQuestion(
   if (!link.linked) {
     return link
   }
-  const dispatch = db.getDispatchContextById(dispatchId)
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
   if (!dispatch || (dispatch.status !== 'pending' && dispatch.status !== 'dispatched')) {
     return { question, linked: false, why: `Dispatch ${dispatchId} is no longer active` }
   }
@@ -256,7 +259,7 @@ function findOpenQuestionForReminder(
   const record = botRequestRecord(db, id)
   const worker = record
     ? undefined
-    : (db.getQuestionRaw(id)?.dispatch_id ?? getRemoteOwnedQuestion(db, id)?.dispatch_id)
+    : (db.questions.getQuestionRaw(id)?.dispatch_id ?? getRemoteOwnedQuestion(db, id)?.dispatch_id)
   // Only the sender column: the row's body and payload can be large.
   const from = record
     ? db.db.prepare('SELECT from_handle FROM messages WHERE id = ?').get(id)?.from_handle

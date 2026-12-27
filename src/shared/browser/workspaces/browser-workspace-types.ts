@@ -125,6 +125,8 @@ export type BrowserWorkspace = {
   pageIds?: string[]
   /** Layout owner: the tab's page runs on this paired desktop, not on the server. */
   clientHost?: BrowserTabClientHost
+  /** Another paired desktop's page in a workspace a server owns: shown here, but not activity here. */
+  isPairedDesktopPage?: true
   // Mirror active-page title/URL/loading into the outer workspace entry for existing tab-strip consumers.
   url: string
   title: string
@@ -163,7 +165,7 @@ export type BrowserSessionProfile = {
   partition: string
   label: string
   source: BrowserSessionProfileSource | null
-  /** Set when OrcaVIP manages this profile for one repo or workspace; it goes when its owner is removed. */
+  /** Set when Orca manages this profile for one repo or workspace; it goes when its owner is removed. */
   owner?: ManagedBrowserProfileOwner
 }
 
@@ -193,7 +195,7 @@ export type BrowserCookieImportSummary = {
   refresh?: {
     refreshedSites: string[]
     upToDateSites: string[]
-    /** Changed in OrcaVIP since the import (a sign-out, another account); left alone. */
+    /** Changed in Orca since the import (a sign-out, another account); left alone. */
     keptChangedSites: string[]
   }
   warning?: {

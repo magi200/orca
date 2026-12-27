@@ -172,8 +172,6 @@ export async function clearMobileRelayPairingJournal(journalId: string): Promise
   return mutation
 }
 
-export const isMobileRelayPairingInFlight = (): boolean => inFlightJournalIds.size > 0
-
 // Leave the released journal for recovery; later scans may replace it.
 export function releaseMobileRelayPairingJournal(journalId: string): void {
   inFlightJournalIds.delete(journalId)
@@ -199,6 +197,6 @@ function parseSecrets(raw: string) {
 
 function requireNativeSecretStore(): void {
   if (Platform.OS === 'web') {
-    throw new Error('OrcaVIP Relay pairing requires a native secret store')
+    throw new Error('Orca Relay pairing requires a native secret store')
   }
 }

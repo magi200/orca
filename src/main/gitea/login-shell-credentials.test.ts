@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setMainHttpClient } from '../network/http-client'
-import { resolveLoginShellEnvironment } from '../startup/shell-environment/login-shell-environment'
+import { resolveLoginShellEnvironment } from '../shell-environment/login-shell-environment'
 import { requestJsonAtBase } from './api-request'
 import { _resetPreflightCache } from '../preflight/agent-detection'
 import { getGiteaAuthConfig, getGiteaAuthSnapshot, setGiteaApiBaseUrlResolver } from './auth-config'
@@ -44,7 +44,7 @@ describe.skipIf(process.platform === 'win32')('Gitea credentials from the login 
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it("reads the token and the server URL from one environment, OrcaVIP's own first", async () => {
+  it("reads the token and the server URL from one environment, Orca's own first", async () => {
     const finishProfile = stubHeldLoginShell(
       `export ORCA_GITEA_TOKEN=${shellToken} ORCA_GITEA_API_BASE_URL=https://shell.example`
     )

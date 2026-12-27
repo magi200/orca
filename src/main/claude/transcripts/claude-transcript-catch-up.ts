@@ -61,7 +61,7 @@ export async function catchUpClaudeTranscript(input: {
   sessionId: string
   providerSessionId: string
   leafUuid: string
-  /** No turn end was saved (the first turn never finished in OrcaVIP): import after the first prompt. */
+  /** No turn end was saved (the first turn never finished in Orca): import after the first prompt. */
   fromFirstPrompt?: boolean
   claudeConfigDir: string
   /** Names the project bucket to probe first; without it every bucket is searched. */
@@ -164,14 +164,14 @@ export async function catchUpClaudeTranscript(input: {
   }
   return caughtUp
 
-  async function prepare({
-    view,
-    history,
-    signal,
-    check,
-    yieldTurn,
-    warn
-  }: Parameters<Parameters<typeof runHistoryCatchUp<ClaudeHistoryView>>[0]['prepare']>[0]) {
+  async function prepare(
+    context: Parameters<Parameters<typeof runHistoryCatchUp<ClaudeHistoryView>>[0]['prepare']>[0]
+  ) {
+    const { view, history, signal, check, yieldTurn, warn } = context
+    blockedByRunningTurn = false
+    complete = false
+    runningTurnEnd = null
+    settle = undefined
     // Decided from the journal first, so a chat with nothing to import touches no files.
     const planned = await view()
     check()

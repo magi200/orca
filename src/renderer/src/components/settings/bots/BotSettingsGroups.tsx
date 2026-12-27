@@ -1,4 +1,4 @@
-// Settings › Bots below the switches: each OrcaVIP account's Slack, Linear and GitHub once, then each
+// Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
 // computer's own group (its Enable switch, connectors, Google and Composio key).
 import React, { useSyncExternalStore } from 'react'
 import { ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
@@ -47,8 +47,8 @@ import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
 import { PairedHostServerAccessSwitches } from './PairedHostServerAccessSwitches'
 import { usePairedServerAgentAccess } from './use-paired-server-agent-access'
 import { BotAvatar } from '@/components/bots/avatars/BotAvatar'
-import { botAgentLabel } from '@/components/bots/bot-presentation'
-import { openBotSettingsPage } from '@/components/bots/bot-settings-open'
+import { botAgentLabel } from '@/components/bots/core/bot-presentation'
+import { openBotSettingsPage } from '@/lib/bots/settings/bot-settings-open'
 import { SettingsInsetRow } from '@/components/bots/settings-view/BotSettingsRows'
 import {
   SETTINGS_GROUP_BLOCK_CLASS,
@@ -100,14 +100,14 @@ function BotHostGroup({
   )
 }
 
-/** An OrcaVIP account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
+/** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
 export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
   const t = useTranslate()
   const computers = account.computers.join(', ')
   return (
     <BotHostGroup
       icon={UserRound}
-      title={account.email ?? t('settings.bots.group.noAccount', 'OrcaVIP account')}
+      title={account.email ?? t('settings.bots.group.noAccount', 'Orca account')}
       detail={
         !account.email
           ? t('settings.bots.group.notSignedIn', 'Not signed in · {{computers}}', { computers })
@@ -253,8 +253,8 @@ function useServerAccountLine(computer: BotSettingsComputer): string | null {
     return account.email ?? null
   }
   return account.state === 'signed-out'
-    ? t('settings.bots.group.signedOut', 'Signed out of OrcaVIP')
-    : t('settings.bots.group.signInChanged', 'OrcaVIP sign-in changed')
+    ? t('settings.bots.group.signedOut', 'Signed out of Orca')
+    : t('settings.bots.group.signInChanged', 'Orca sign-in changed')
 }
 
 function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {

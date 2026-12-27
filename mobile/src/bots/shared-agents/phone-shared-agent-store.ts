@@ -4,7 +4,7 @@
 // bots, in app storage.
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { z } from 'zod'
-import { BotTeamShareOffer } from '../../../../src/shared/bots/bot-team-share-seal'
+import { BotTeamShareOffer } from '../../../../src/shared/bots/sharing/bot-team-share-seal'
 import {
   deletePairingKeychainItem,
   readPairingKeychainItem,
@@ -47,7 +47,7 @@ const PhoneSharedAgentListing = z.object({
 
 const PhoneSharedAgentSecrets = z.object({
   deviceKey: z.object({ publicKeyB64: Text, secretKeyB64: Text }),
-  // Sent as `Bearer` to hold messages and read their states; OrcaVIP Cloud keeps only its hash.
+  // Sent as `Bearer` to hold messages and read their states; Orca Cloud keeps only its hash.
   credential: Text,
   offer: BotTeamShareOffer,
   refusedInvite: Text.optional(),

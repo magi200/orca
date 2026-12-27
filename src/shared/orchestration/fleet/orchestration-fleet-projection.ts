@@ -34,6 +34,8 @@ export type FleetDurableWorker = {
   pendingInput?: boolean
   pendingApproval?: boolean
   terminationReason?: 'operator_close' | 'signaled' | 'exited' | 'unknown' | null
+  /** Its start failed while creating its workspace, with no leftover recorded. */
+  neverAttached?: boolean
   outcome?: FleetWorkerOutcome
   resource: {
     id: string
@@ -69,16 +71,18 @@ export type FleetLiveness =
         | 'host_unavailable'
         /** The host answered and lacks the fleet-snapshot capability; contact was never lost. */
         | 'capability_unsupported'
-        /** OrcaVIP's own fleet budget ran out before it asked the host anything. */
+        /** Orca's own fleet budget ran out before it asked the host anything. */
         | 'home_budget_exhausted'
         /** The host answered and could not tell; contact was never lost. */
         | 'host_indeterminate'
-        /** The saved environment now identifies a different OrcaVIP server. */
+        /** The saved environment now identifies a different Orca server. */
         | 'peer_changed'
         /** The Dispatch settled with no worker row, so no process was ever supervised. */
         | 'unsupervised_settled'
         /** Settled, and its terminal now runs a follow-up that has not released it. */
         | 'handed_on'
+        /** Its start failed before it had a terminal, so no status can ever arrive. */
+        | 'never_attached'
       observedAt?: number
       /** What the host could not verify, when it said. */
       detail?: string
@@ -93,7 +97,7 @@ export type FleetModelWait = { since: number; toolReturnedAt?: number }
 export type FleetSessionObservation =
   /** `activity` is the session's own status row: its turn state and when it last changed. */
   | { status: 'live'; activity?: FleetAgentStatusEvidence }
-  | { status: 'exited'; canResume?: true; evictedIdle?: true }
+  | { status: 'exited'; canResume?: true; evictedIdle?: true; exitedAt?: number }
   | { status: 'unverifiable'; detail: string }
 
 export type FleetResourceProjection =
@@ -131,7 +135,7 @@ export type OrchestrationFleetWorker = {
      *  otherwise, and from older hosts. */
     backgroundWait?: AgentBackgroundWait
     /** Working, but its model has been silent past the model-wait limit. Absent otherwise, after an
-     *  OrcaVIP restart until the silence is seen again, and from older hosts. */
+     *  Orca restart until the silence is seen again, and from older hosts. */
     modelWait?: FleetModelWait
   }
   outcome: FleetWorkerOutcome
@@ -142,7 +146,7 @@ export type OrchestrationFleetWorker = {
     lastObservedAt: number | null
   }
   resource: FleetResourceProjection
-  /** When OrcaVIP releases this settled worker's terminal on its own, from the host that owns it. */
+  /** When Orca releases this settled worker's terminal on its own, from the host that owns it. */
   autoReleaseAt?: string
   nextAction: FleetNextAction
   attention: OrchestrationFleetAttention

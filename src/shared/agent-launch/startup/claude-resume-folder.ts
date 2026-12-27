@@ -26,7 +26,7 @@ const PER_COMMAND_ASSIGNMENT_SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh
 
 /**
  * Assignments on the `claude` invocation alone, so its shell keeps following the selection after
- * it exits. The `claude` shell function runs a CLAUDE_CONFIG_DIR that is not OrcaVIP's own as that
+ * it exits. The `claude` shell function runs a CLAUDE_CONFIG_DIR that is not Orca's own as that
  * launch's folder, and a pointer naming no account as System default (restoring the user's own
  * folder). Any other shell (csh, PowerShell, cmd, an unknown one) resumes on the selection.
  */
@@ -58,11 +58,11 @@ function isClaudeResumeFolderWord(word: string): boolean {
 }
 
 /** `command`'s `claude` behind the claudeResumeFolderPrefix words right before it: those words,
- *  the token index they start at, and where `claude` starts in `command`. */
+ *  the token index they start at, and where they and `claude` start in `command`. */
 export function claudeResumeFolderLaunch(
   command: string,
   shell: AgentStartupShell
-): { words: string[]; firstWordIndex: number; claudeStart: number } | null {
+): { words: string[]; firstWordIndex: number; wordsStart: number; claudeStart: number } | null {
   if (
     !isPosixStartupShell(shell) ||
     !CLAUDE_RESUME_FOLDER_ENV.some((name) => command.includes(`${name}=`))
@@ -87,6 +87,7 @@ export function claudeResumeFolderLaunch(
     ? {
         words: parsed.tokens.slice(start, index),
         firstWordIndex: start,
+        wordsStart: parsed.spans[start].start,
         claudeStart: parsed.spans[index].start
       }
     : null

@@ -1,27 +1,15 @@
-import { rethrowFileWriteError } from '../filesystem/file-write-error'
-import {
-  copyFileSync,
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  statSync,
-  unlinkSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join, posix as pathPosix } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { join, posix as pathPosix } from 'node:path'
 import type { SFTPWrapper } from 'ssh2'
 import type {
   AgentHookInstallState,
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { errorMessage } from '../../shared/errors/error-message'
-import { buildWindowsAgentHookCurlPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
+import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
 import { createManagedCommandMatcher } from '../agent-hooks/installation/commands/managed-hook-command-matching'
+import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
@@ -33,10 +21,9 @@ import {
 } from '../agent-hooks/installation/remote/hook-text-files-remote'
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
 import {
-  WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
-  buildWindowsHookEnvironmentGuardLines
+  buildWindowsCmdPaneEarlyExitLine
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import {
@@ -56,7 +43,7 @@ function getConfigPath(): string {
 }
 
 const UNMERGEABLE_CONFIG_DETAIL =
-  "Could not add OrcaVIP's [[hooks]] without making Kimi config.toml invalid. Remove the inline `hooks = [...]` line from config.toml or convert it to [[hooks]] tables, then restart OrcaVIP."
+  "Could not add Orca's [[hooks]] without making Kimi config.toml invalid. Remove the inline `hooks = [...]` line from config.toml or convert it to [[hooks]] tables, then restart Orca."
 
 // Kimi uses cmd.exe on Windows and sh elsewhere; Git Bash is only for its Shell tool.
 const POSIX_SCRIPT_FILE_NAME = 'kimi-hook.sh'
@@ -82,10 +69,8 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
-      // Refresh endpoint credentials for PTYs surviving an OrcaVIP restart.
-      WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-      ...buildWindowsHookEnvironmentGuardLines(),
-      buildWindowsAgentHookCurlPostCommand('kimi'),
+      buildWindowsCmdPaneEarlyExitLine(),
+      buildWindowsAgentHookPostCommand('kimi'),
       'exit /b 0',
       ''
     ].join('\r\n')
@@ -94,11 +79,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     '#!/bin/sh',
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('kimi'),
-    // Refresh endpoint credentials for PTYs surviving an OrcaVIP restart.
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    // Refresh endpoint credentials for PTYs surviving an Orca restart.
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -107,11 +92,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       pathname: '/hook/kimi',
       includeLaunchToken: true,
       dataUrlencodeFields: [
-        'paneKey=${ORCAVIP_PANE_KEY}',
+        'paneKey=${ORCA_PANE_KEY}',
         'tabId=${ORCA_TAB_ID}',
         'worktreeId=${ORCA_WORKTREE_ID}',
-        'env=${ORCAVIP_AGENT_HOOK_ENV}',
-        'version=${ORCAVIP_AGENT_HOOK_VERSION}'
+        'env=${ORCA_AGENT_HOOK_ENV}',
+        'version=${ORCA_AGENT_HOOK_VERSION}'
       ],
       suffix: ' >/dev/null 2>&1 || spool_hook_event'
     }),
@@ -152,50 +137,8 @@ function checkedKimiConfig(
       text === null
         ? 'Could not read Kimi config.toml'
         : hooks?.unsafe
-          ? 'Could not safely update a hand-edited OrcaVIP hook. Check its [[hooks]] table in config.toml.'
+          ? 'Could not safely update a hand-edited Orca hook. Check its [[hooks]] table in config.toml.'
           : 'Could not verify Kimi hooks. Close the unfinished string or array in config.toml and try again.'
-  }
-}
-
-// Atomic replacement protects interrupted writes; a rolling backup permits recovery.
-function writeConfigToml(configPath: string, text: string): void {
-  const dir = dirname(configPath)
-  mkdirSync(dir, { recursive: true })
-  // Atomic rename gives the config the temp file's mode.
-  let mode = 0o600
-  if (existsSync(configPath)) {
-    try {
-      if (readFileSync(configPath, 'utf-8') === text) {
-        return
-      }
-    } catch {}
-    try {
-      mode = statSync(configPath).mode & 0o777
-    } catch (error) {
-      // Concurrent deletion leaves no mode to preserve; other errors must propagate.
-      if (!isDefinitiveAbsence(error)) {
-        throw error
-      }
-    }
-  }
-  const tmpPath = join(dir, `.${Date.now()}-${randomUUID()}.tmp`)
-  try {
-    writeFileSync(tmpPath, text, { encoding: 'utf-8', mode: 0o600 })
-    chmodSync(tmpPath, mode)
-    if (existsSync(configPath)) {
-      copyFileSync(configPath, `${configPath}.bak`)
-    }
-    renameSync(tmpPath, configPath)
-  } catch (error) {
-    rethrowFileWriteError(error, configPath)
-  } finally {
-    if (existsSync(tmpPath)) {
-      try {
-        unlinkSync(tmpPath)
-      } catch {
-        // best effort
-      }
-    }
   }
 }
 
@@ -248,7 +191,11 @@ export class KimiHookService {
     }
     // A refused merge still writes the repaired text that drops a stale duplicate block.
     if (next) {
-      writeConfigToml(configPath, next.text)
+      writeHooksJson(
+        configPath,
+        {},
+        { serialized: next.text, preserveMode: true, defaultMode: 0o600 }
+      )
     }
     if (!next?.installed) {
       console.warn(
@@ -270,8 +217,8 @@ export class KimiHookService {
     const remoteConfigPath = pathPosix.join(remoteHome, '.kimi-code', 'config.toml')
     const remoteScriptPath = pathPosix.join(
       remoteHome,
-      '.orcavip',
-      'orcavip-hooks',
+      '.orca',
+      'agent-hooks',
       POSIX_SCRIPT_FILE_NAME
     )
     try {
@@ -324,7 +271,11 @@ export class KimiHookService {
     }
     const { text: nextText, changed } = removeManagedKimiHooks(config.text, isManagedKimiCommand)
     if (changed) {
-      writeConfigToml(configPath, nextText)
+      writeHooksJson(
+        configPath,
+        {},
+        { serialized: nextText, preserveMode: true, defaultMode: 0o600 }
+      )
     }
     return this.getStatus()
   }

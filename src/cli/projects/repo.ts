@@ -19,7 +19,7 @@ import { attachCliErrorData } from '../workspaces/worktree-setup-decision-recove
 import { resolveHostFlagTarget } from '../hosts/execution-host-flag'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 
-/** `inherit` clears the pick; anything else must name a profile on the repo's OrcaVIP host. */
+/** `inherit` clears the pick; anything else must name a profile on the repo's Orca host. */
 async function resolveBrowserProfileFlag(
   client: HandlerContext['client'],
   value: string,
@@ -134,8 +134,8 @@ export const REPO_HANDLERS: Record<string, CommandHandler> = {
       throw new RuntimeClientError(
         'incompatible_runtime',
         visibility === undefined
-          ? 'This OrcaVIP host does not support per-repo browser profiles. Update OrcaVIP on that host.'
-          : 'This OrcaVIP host does not support per-repo browser profiles, so only the worktree visibility was saved. Update OrcaVIP on that host.'
+          ? 'This Orca host does not support per-repo browser profiles. Update Orca on that host.'
+          : 'This Orca host does not support per-repo browser profiles, so only the worktree visibility was saved. Update Orca on that host.'
       )
     }
     printResult(result, json, formatRepoShow)

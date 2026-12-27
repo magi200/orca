@@ -239,8 +239,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         {showSidebar && !hasCustomTitleBar && showAppName && !isSecondaryWindow && (
           <ContextMenu onOpenChange={setAppNameMenuOpen}>
             <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'OrcaVIP')}>
-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'OrcaVIP')}</span>
+              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
+                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
               </div>
             </ContextMenuTrigger>
             {hasOpenedAppNameMenu ? (
@@ -260,7 +260,9 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
       {/* Show shared workspace/page history wherever its shortcut is available. */}
       {shouldShowWorktreeHistoryControls(activeView) && !isTabWindow() && (
         // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
-        <div className="ml-auto mr-3 flex items-center pl-2">
+        <div
+          className={`ml-auto ${leftTitlebarChromeLayout.isFloating ? 'mr-0.5' : 'mr-3'} flex items-center pl-2`}
+        >
           <Tooltip>
             <TooltipTrigger asChild>
               <button

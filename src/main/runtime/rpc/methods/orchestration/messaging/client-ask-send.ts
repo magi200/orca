@@ -5,7 +5,7 @@ import {
   sentRequestAwaitsWord
 } from '../../../../../bots/requests/bot-request-pending-view'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
-import { prepareGroupMailBinding } from '../../../../../bots/bot-group-peer-mail-binding'
+import { prepareGroupMailBinding } from '../../../../../bots/groups/bot-group-peer-mail-binding'
 import type { OrchestrationEntryCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import type { OrchestrationCompatibilityCallerAuthority } from '../../../../orchestration/terminal-authority/orchestration-compatibility-authority'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
@@ -79,7 +79,7 @@ export async function sendClientAsk(args: {
   if (params.payload !== undefined || params.chat !== undefined || params.item !== undefined) {
     throw new OrchestrationError(
       'invalid_argument',
-      '--on-client carries a subject and body; --chat, --item and payload fields name work on this OrcaVIP only. Nothing was sent.',
+      '--on-client carries a subject and body; --chat, --item and payload fields name work on this Orca only. Nothing was sent.',
       NOTHING_SENT
     )
   }
@@ -120,7 +120,7 @@ export async function sendClientAsk(args: {
   )
   const db = runtime.getOrchestrationDb()
   const environmentId = clientEnvironmentId(client.deviceId, client.installationId)
-  const conversation = db.openHomePeerMailConversation({
+  const conversation = db.peerMail.openHomePeerMailConversation({
     environmentId,
     peerFingerprint: client.fingerprint,
     localParty: caller.address,
@@ -172,7 +172,7 @@ export async function sendClientAsk(args: {
         {
           code: 'files_not_sent',
           recipient: to,
-          message: `${client.name} can't receive files from this OrcaVIP, so the message went without them.`
+          message: `${client.name} can't receive files from this Orca, so the message went without them.`
         }
       ]
     : []

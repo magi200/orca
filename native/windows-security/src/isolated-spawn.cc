@@ -1,10 +1,10 @@
-// libuv spawns with bInheritHandles=TRUE and no handle list, so every inheritable handle in OrcaVIP
+// libuv spawns with bInheritHandles=TRUE and no handle list, so every inheritable handle in Orca
 // reaches a long-lived child. This spawn lists exactly one NUL handle, used for all three stdio.
 // Flags follow libuv's detached spawn, with CREATE_NO_WINDOW in place of DETACHED_PROCESS: a
 // console-less holder makes Windows open a new, visible console for every console program it starts
 // (System32's wsl.exe starts the WSL package's wsl.exe, which shows as an empty terminal window),
 // while a windowless console is inherited. CREATE_BREAKAWAY_FROM_JOB: a holder must outlive a
-// kill-on-close job OrcaVIP was launched into (an OpenSSH session's, a terminal's). A job that forbids
+// kill-on-close job Orca was launched into (an OpenSSH session's, a terminal's). A job that forbids
 // breakaway fails that with ERROR_ACCESS_DENIED; the spawn then retries inside it and reports so.
 
 #include "isolated-spawn.h"
@@ -87,16 +87,14 @@ Napi::Value ThrowWin32(Napi::Env env, const char* syscall, DWORD code) {
   return env.Undefined();
 }
 
-}  // namespace
-
-// spawnDetachedIsolated(file, commandLine, cwd, environmentBlock, onExit(code)) -> { pid, exitWatchError }
+// (file, commandLine, cwd, environmentBlock, onExit(code)) -> { pid, exitWatchError }
 // The exit callback never keeps the event loop alive.
-Napi::Value SpawnDetachedIsolated(const Napi::CallbackInfo& info) {
+Napi::Value SpawnIsolated(const Napi::CallbackInfo& info, WORD showWindow) {
   auto env = info.Env();
   if (info.Length() < 5 || !info[0].IsString() || !info[1].IsString() || !info[2].IsString() ||
       !info[3].IsString() || !info[4].IsFunction()) {
     Napi::TypeError::New(
-        env, "spawnDetachedIsolated(file, commandLine, cwd, environmentBlock, onExit) expected")
+        env, "isolated spawn (file, commandLine, cwd, environmentBlock, onExit) expected")
         .ThrowAsJavaScriptException();
     return env.Undefined();
   }
@@ -130,7 +128,7 @@ Napi::Value SpawnDetachedIsolated(const Napi::CallbackInfo& info) {
   STARTUPINFOEXW startup{};
   startup.StartupInfo.cb = sizeof(startup);
   startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
-  startup.StartupInfo.wShowWindow = SW_HIDE;
+  startup.StartupInfo.wShowWindow = showWindow;
   startup.StartupInfo.hStdInput = nul;
   startup.StartupInfo.hStdOutput = nul;
   startup.StartupInfo.hStdError = nul;
@@ -187,6 +185,17 @@ Napi::Value SpawnDetachedIsolated(const Napi::CallbackInfo& info) {
   watch->cleanupHookRegistered = true;
   result.Set("exitWatchError", env.Null());
   return result;
+}
+
+}  // namespace
+
+Napi::Value SpawnDetachedIsolated(const Napi::CallbackInfo& info) {
+  return SpawnIsolated(info, SW_HIDE);
+}
+
+// SW_HIDE would replace a GUI app's first ShowWindow and keep its window hidden.
+Napi::Value SpawnDetachedAppIsolated(const Napi::CallbackInfo& info) {
+  return SpawnIsolated(info, SW_SHOWDEFAULT);
 }
 
 // The newest export: build probes read it to reject an addon built before breakaway.

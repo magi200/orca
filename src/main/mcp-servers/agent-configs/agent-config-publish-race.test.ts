@@ -82,7 +82,7 @@ async function codexGithub(): Promise<{
 
 it('keeps a Codex config save that lands just before Move replaces the file', async () => {
   const { config, server, remove } = await codexGithub()
-  // Codex saves its config after OrcaVIP's last check of the bytes, before the new file goes in.
+  // Codex saves its config after Orca's last check of the bytes, before the new file goes in.
   race.at = config
   race.save = () => writeFileSync(config, `model = "user-just-saved"\n\n${server}`)
   await remove()
@@ -91,7 +91,7 @@ it('keeps a Codex config save that lands just before Move replaces the file', as
   expect(readFileSync(config, 'utf8')).toBe('model = "user-just-saved"\n')
 })
 
-it('puts back a config OrcaVIP held aside when it quit mid-publish', async () => {
+it('puts back a config Orca held aside when it quit mid-publish', async () => {
   const config = join(home, 'mcp.json')
   writeFileSync(`${config}.orca-publishing`, '{ "mcpServers": { "mine": { "command": "m" } } }')
 

@@ -13,6 +13,7 @@ import {
 } from '../native-chat/conversation-adoption/structured-agent-cli-conversations'
 import { DSH_TRANSCRIPT_IMPORT } from './dsh-transcript-import'
 import { readDshConfiguredModel, resolveDshHomeForEnv } from './dsh-configured-model'
+import { dshDesktopProviderArgs } from './dsh-desktop-provider-patch'
 import { dshInstallDirectories } from './dsh-install-directories'
 
 // Chats and terminals share DSH's session store under `$DSH_HOME/sessions`; `--resume` reopens by id.
@@ -26,7 +27,7 @@ const DSH_SESSION_HISTORY: StructuredAgentSessionHistory = {
     })
 }
 
-/** Keeps a listing or tool-free session's files in its own OrcaVIP run folder, out of user history. */
+/** Keeps a listing or tool-free session's files in its own Orca run folder, out of user history. */
 async function dshSessionFolderArgs(folder: string, args: string[]): Promise<string[]> {
   const sessionsRoot = join(folder, 'sessions')
   await mkdir(sessionsRoot, { recursive: true, mode: 0o700 })
@@ -44,7 +45,7 @@ async function dshSessionFolderArgs(folder: string, args: string[]): Promise<str
 const deliverDshInstructions: AcpInstructionsDelivery = {
   eachStart: true,
   withoutText: true,
-  launch: async ({ text, emptyFolder, fullAccess }) => {
+  launch: async ({ text, emptyFolder, fullAccess, env }) => {
     const dir = await emptyFolder()
     const release = () => rm(dir, { recursive: true, force: true }).catch(() => undefined)
     try {
@@ -93,7 +94,7 @@ export function apply(ctx) {
     const names = ['read-only', 'workspace-write', 'danger-full-access']
     const sandbox = (session) => ctx.sandboxPolicy.resolve({ session }).mode
     const refuseSwitch = (session, name) => {
-      if (name !== sandbox(session)) throw new Error('OrcaVIP sets the permission of this chat. Change it in OrcaVIP.')
+      if (name !== sandbox(session)) throw new Error('Orca sets the permission of this chat. Change it in Orca.')
     }
     ctx.provide('permissionPresets', {
       names,
@@ -119,7 +120,7 @@ export function apply(ctx) {
       await writeFile(pluginPath, plugin, { mode: 0o600 })
       await writeFile(patchPath, patch, { mode: 0o600 })
       return {
-        args: ['--patch', patchPath],
+        args: [...(await dshDesktopProviderArgs(dir, env)), '--patch', patchPath],
         reopenNotice: () =>
           access(sandboxKeptPath).then(
             () => 'dsh-sandbox-kept' as const,
@@ -136,7 +137,7 @@ export function apply(ctx) {
 
 const DSH_PERMISSION_MODE_ENV = 'DSH_PERMISSION_MODE'
 
-// DSH reads this for its sandbox and approval policy; Chat permissions come from OrcaVIP.
+// DSH reads this for its sandbox and approval policy; Chat permissions come from Orca.
 export function scrubDshAcpEnvironment(
   env: Record<string, string>,
   inherited: NodeJS.ProcessEnv,
@@ -178,13 +179,18 @@ export const DSH_LAUNCH_SPEC: AcpLaunchSpec = {
   account: directoryAccountBinding('DSH_HOME', (homePath) => join(homePath, '.dsh')),
   installDirectories: dshInstallDirectories,
   minimumVersions: ['0.2.0'],
+  // Other tools install a `dsh` too (FreeSurfer's exits 1 on any flag); by name alone it would be DSH.
+  refusedVersionIsAnotherProgram: true,
   configuredModel: (env) => readDshConfiguredModel(env),
   modelDiscovery: {
     kind: 'session',
     listingNamesConfiguredModel: false,
     inPrivateFolder: true,
     listsOnDemand: true,
-    argsInSessionFolder: dshSessionFolderArgs
+    argsInSessionFolder: async (folder, args, env) => [
+      ...(await dshSessionFolderArgs(folder, args)),
+      ...(await dshDesktopProviderArgs(folder, env))
+    ]
   },
   modelConfigFiles: ({ env, homePath }) => {
     const dshHome = resolveDshHomeForEnv(env, homePath)

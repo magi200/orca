@@ -8,7 +8,7 @@ export type AgentConversationKind = 'chat' | 'terminal'
 
 /** One open agent, chat or terminal, as `orca agent list` shows it. */
 export type AgentConversationRow = {
-  /** The conversation's OrcaVIP session ID (a chat's /clear root); null for a terminal agent the
+  /** The conversation's Orca session ID (a chat's /clear root); null for a terminal agent the
    *  host has not named yet, which no command can address by ID. */
   orcaSessionId: string | null
   kind: AgentConversationKind
@@ -24,6 +24,8 @@ export type AgentConversationRow = {
   repo?: string
   hostId?: string
   paneKey: string
+  /** A terminal agent's handle, only while its terminal is live; old hosts omit it. */
+  terminalHandle?: string
   title: string | null
   lastAssistantMessage: string | null
   updatedAt: number

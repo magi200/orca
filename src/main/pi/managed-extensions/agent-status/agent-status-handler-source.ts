@@ -29,7 +29,10 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
           "  onStatus('session_start', (event, ctx) => {",
           '    updateSessionMetadata(ctx)',
           ...statusOnly('    updateRuntimeOmpSessionMetadata(ctx)'),
-          ...piOnly(...statusOnly('    piUiPromptDepth = 0'), '    captureNativeChatUi(ctx)'),
+          ...piOnly(
+            ...statusOnly('    piUiPromptDepth = 0', '    watchComposerDraft(ctx)'),
+            '    captureNativeChatUi(ctx)'
+          ),
           ...statusOnly('    syncHeldTurnRepostCheck()'),
           '    // Reload replaces registration without ending the turn; preserve status and unread state.',
           "    if (event.reason === 'reload') return",
@@ -39,7 +42,7 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
             "    post('session_start', isOmpRuntime() ? ompUnwrittenSessionFields(lifecycleState) : {})"
           ),
           ...piOnly(
-            ...statusOnly('    replyFinishedAt = undefined'),
+            ...statusOnly('    clearReplyFinish()'),
             '    restoreParkedSubagents()',
             // session_start reports idle; restore busy status while children still own the run.
             ...statusOnly("    if (lifecycleState.waiting) post('agent_start')")
@@ -164,12 +167,12 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     'export default function (pi): void {',
     ...(kind === 'pi'
       ? [
-          // Plain Pi exits at factory entry; OrcaVIP native chat has no pane key and still needs the child roster.
-          '  const rosterOnly = !process.env.ORCAVIP_PANE_KEY',
+          // Plain Pi exits at factory entry; Orca native chat has no pane key and still needs the child roster.
+          '  const rosterOnly = !process.env.ORCA_PANE_KEY',
           '  if (rosterOnly && !(process.env.ORCA_STRUCTURED_SESSION && !isOmpRuntime())) return',
           '  const post: typeof enqueueStatusPost = rosterOnly ? () => {} : enqueueStatusPost'
         ]
-      : ['  if (!process.env.ORCAVIP_PANE_KEY) return', '  const post = enqueueStatusPost']),
+      : ['  if (!process.env.ORCA_PANE_KEY) return', '  const post = enqueueStatusPost']),
     ...primeDaemonWorkerGuard,
     `  const ownerPid = process.env.${ownerEnv}`,
     '  const selfPid = String(process.pid)',
@@ -194,7 +197,7 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     '    lifecycleState.runGeneration += 1',
     // Turn start proves no input-holding modal remains; recover missing dialog-close events.
     ...(kind === 'pi'
-      ? ['    piUiPromptDepth = 0', '    piTurnInFlight = true', '    replyFinishedAt = undefined']
+      ? ['    piUiPromptDepth = 0', '    piTurnInFlight = true', '    clearReplyFinish()']
       : []),
     "    post('agent_start')",
     '  })',

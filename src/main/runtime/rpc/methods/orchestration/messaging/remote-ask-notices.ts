@@ -1,4 +1,4 @@
-/** A question a worker on a paired computer asked this OrcaVIP's coordinator, under a Run whose
+/** A question a worker on a paired computer asked this Orca's coordinator, under a Run whose
  *  workers that computer runs: the notice goes there the way the answer would, as coordinator mail
  *  to the worker's Dispatch, and its outcome is recorded once the computer has taken it. */
 
@@ -13,6 +13,10 @@ import { workerAskNoticeText } from './worker-ask-notices'
 import { noteQuestionEdge } from '../../../../orchestration/db/messages/question-edges'
 
 const SEND_TIMEOUT_MS = 30_000
+
+export function questionNoticeRequestId(messageId: string): string {
+  return `question-notice:${messageId}`
+}
 
 /** Notices on their way to a paired computer; a decision while one is out doesn't send it again. */
 const sending = new Set<string>()
@@ -83,10 +87,17 @@ export function remoteAskNotices(
           threadId: messageId
         },
         timeoutMs: SEND_TIMEOUT_MS,
-        requestId: `question-notice:${messageId}`,
+        requestId: questionNoticeRequestId(messageId),
         whileLink: ['open']
       })
-        .then(() => ended(dropped === null ? 'unanswered' : 'dropped'))
+        .then((receipt) => {
+          const expired =
+            typeof receipt === 'object' &&
+            receipt !== null &&
+            'expired' in receipt &&
+            receipt.expired === true
+          ended(expired || dropped !== null ? 'dropped' : 'unanswered')
+        })
         .catch((error: unknown) => {
           if (isRemoteServerUnreachable(error)) {
             unreachable.add(question.environment_id)

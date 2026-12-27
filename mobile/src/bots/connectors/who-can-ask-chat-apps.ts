@@ -14,7 +14,7 @@ import {
   larkPeopleFound,
   telegramPeopleFound,
   type BotPeopleFound
-} from '../../../../src/shared/bots/bot-people-found'
+} from '../../../../src/shared/bots/access/bot-people-found'
 import type { BotSlackResult } from '../../../../src/shared/connector-bot-slack-contract'
 import { CONNECTOR_CLIENT_LIMITS } from '../../../../src/shared/connectors/connector-cloud-contract'
 import type { Translate } from '../../i18n/mobile-i18n'
@@ -36,7 +36,7 @@ export function searchError(code: string, service: string, hostName: string, t: 
     case 'signed_out':
       return t(
         'bots.host.errors.signedOut',
-        'Sign {{host}} in to OrcaVIP Cloud to connect {{service}}.',
+        'Sign {{host}} in to Orca Cloud to connect {{service}}.',
         { host: hostName, service }
       )
     case 'rate_limited':

@@ -14,7 +14,7 @@ import { focusReachability } from './wsl-host-focus-reachability'
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostStatus } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 
-/** A phone's call may wake a host OrcaVIP stopped idle; its status read only rarely (below).
+/** A phone's call may wake a host Orca stopped idle; its status read only rarely (below).
  *  `no-boot`: this computer's CLI, which may reconnect one only while its distro runs. */
 export type PhoneWake = 'never' | 'status' | 'call' | 'no-boot'
 // Longer than the 5 min idle timeout, so a phone's status probes cannot keep a host awake.
@@ -93,7 +93,7 @@ export class WslHostPhoneGate {
       connector: Pick<WslHostConnector, 'get' | 'reachability'>
       isEnabled: () => boolean
       hasServerFiles: () => boolean
-      /** Wakes the host if OrcaVIP stopped it idle; false when it did not. */
+      /** Wakes the host if Orca stopped it idle; false when it did not. */
       wakeIdleStopped?: (environmentId: string) => Promise<boolean>
       /** Reconnects a host whose distro runs but whose server is down; false when it may not. */
       reconnectRequested?: (environmentId: string, evenIdleStopped?: boolean) => Promise<boolean>
@@ -193,7 +193,7 @@ export class WslHostPhoneGate {
         record.environmentId,
         wslHostPhoneReach({
           mayRun: mayRun && !record.pendingStop,
-          // OrcaVIP's own idle stop is wakeable by a phone's call, so it lists as ready.
+          // Orca's own idle stop is wakeable by a phone's call, so it lists as ready.
           state: isWslHostIdleStopped(record.environmentId) ? 'ready' : status?.state,
           confirmedStopped: this.isConfirmedStop(record.environmentId, status)
         })

@@ -1,7 +1,11 @@
 import { resolveProviderChildEnv, type ProviderProcessLaunch } from './provider-process-launch'
 import { PROVIDER_SPAWN_FAILURE_MARKER } from './provider-spawn-failure-report'
-import { isBunStandaloneRuntime } from '../../shared/runtime/bun-compiled-executable'
+import {
+  isBunAotExecutable,
+  isBunStandaloneRuntime
+} from '../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../shared/runtime/install-sibling-require'
+import { PROVIDER_SUPERVISOR_ENTRY } from '#shared/runtime/orcad-internal-child'
 import { resolveProviderExecPath } from './provider-exec-path'
 
 /** Time the provider gets to exit on its own after its stdin ends, before SIGTERM. */
@@ -39,7 +43,7 @@ process.on(${JSON.stringify(PROVIDER_SUPERVISOR_REAP_NOW_SIGNAL)}, () => {
   sigtermGraceCut = true
   stopProviderGroup('SIGTERM')
 })
-// OrcaVIP can die before this runs; spawning then would start a provider nothing watches.
+// Orca can die before this runs; spawning then would start a provider nothing watches.
 if (ownerGone()) process.exit(1)
 const childEnv = { ...process.env, ...spec.nodeEnv }
 delete childEnv.ORCA_PROVIDER_SUPERVISOR_SPEC
@@ -51,7 +55,7 @@ const exitWithSpawnFailure = (error, thrown) => {
   try { require('node:fs').writeSync(2, ${JSON.stringify(PROVIDER_SPAWN_FAILURE_MARKER)} + JSON.stringify(report) + '\\n') } catch {}
   process.exit(127)
 }
-// OrcaVIP opens extra fds only for the supervisor; /dev/null shields those slots from the provider child.
+// Orca opens extra fds only for the supervisor; /dev/null shields those slots from the provider child.
 const reports = typeof process.send === 'function'
 const ownerFd = Number.isInteger(spec.ownerDeathFd) && spec.ownerDeathFd >= 3 ? spec.ownerDeathFd : null
 const shield = reports || ownerFd !== null ? require('node:fs').openSync('/dev/null', 'r') : null
@@ -205,6 +209,8 @@ export type ProviderSupervisorOptions = {
   ownerDeathFd?: number
   /** The native owner's path, for a host that cannot resolve app resources itself. */
   ownerExecutable?: string
+  /** Supervise with the inline script, for a host without the native owner, such as a WSL guest. */
+  scriptOwner?: boolean
   stdinEndGraceMs?: number
   sigtermGraceMs?: number
 }
@@ -269,9 +275,13 @@ export function supervisedPosixLaunch(
   return {
     command: process.execPath,
     args: [
-      ...(isBunStandaloneRuntime() ? ['--config=/dev/null', '--no-env-file'] : []),
-      '-e',
-      POSIX_PROVIDER_SUPERVISOR_SCRIPT,
+      ...(isBunAotExecutable()
+        ? [PROVIDER_SUPERVISOR_ENTRY]
+        : [
+            ...(isBunStandaloneRuntime() ? ['--config=/dev/null', '--no-env-file'] : []),
+            '-e',
+            POSIX_PROVIDER_SUPERVISOR_SCRIPT
+          ]),
       '--',
       launch.command,
       ...launch.args
@@ -293,14 +303,17 @@ export function createProviderSpawnSpec(
     closeRequest = 'stdin-end-and-sigterm',
     stdinEndGraceMs = PROVIDER_STDIN_END_GRACE_MS,
     sigtermGraceMs = PROVIDER_SIGTERM_GRACE_MS,
-    ownerExecutable
+    ownerExecutable,
+    scriptOwner = false
   }: ProviderSupervisorOptions = {}
 ) {
   assertGraceWithin('stdin-end', stdinEndGraceMs, PROVIDER_STDIN_END_GRACE_MS)
   assertGraceWithin('SIGTERM', sigtermGraceMs, PROVIDER_SIGTERM_GRACE_MS)
   const supervised = platform !== 'win32'
+  const owner = (): string =>
+    scriptOwner ? process.execPath : (ownerExecutable ?? resolveProviderExecPath(platform))
   return {
-    program: supervised ? (ownerExecutable ?? resolveProviderExecPath(platform)) : launch.command,
+    program: supervised ? owner() : launch.command,
     args: supervised
       ? [
           '--cli-input-fd7',
@@ -318,6 +331,7 @@ export function createProviderSpawnSpec(
     cwd: launch.cwd ?? process.cwd(),
     detached: supervised,
     supervised,
+    scriptOwner,
     lifetime,
     closeRequest,
     stdinEndGraceMs,

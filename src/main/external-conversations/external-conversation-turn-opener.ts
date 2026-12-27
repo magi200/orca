@@ -45,23 +45,31 @@ export function endedChatTurnOpener(
   return turn.userItemId ? agentJournalTurnOpener(journal, turn.userItemId) : null
 }
 
+/** `items` ready to resolve any of their turns' openers; null when their aliases can't be read. */
+export async function readEndedChatOpenerRows(
+  reads: () => Promise<Pick<AgentSessionJournalReads, 'canonicalItemIds'>>,
+  items: readonly AgentJournalRenderItem[]
+): Promise<AgentJournalTurnOpenerRows | null> {
+  return reads()
+    .then((journal) => readJournalTurnOpenerRows(journal, items))
+    .catch(() => null)
+}
+
 /** The ended turn's opener; undefined (unknown, never another turn's) when its aliases can't be read. */
 export async function readEndedChatTurnOpener(
   reads: () => Promise<Pick<AgentSessionJournalReads, 'canonicalItemIds'>>,
   items: readonly AgentJournalRenderItem[],
   turnId: string
 ): Promise<AgentJournalRenderItem | null | undefined> {
-  const rows = await reads()
-    .then((journal) => readJournalTurnOpenerRows(journal, items))
-    .catch(() => null)
+  const rows = await readEndedChatOpenerRows(reads, items)
   return rows ? endedChatTurnOpener(rows, turnId) : undefined
 }
 
-/** Mail a turn opens as its conversation's own ask, as OrcaVIP proved when it delivered it: reports to
+/** Mail a turn opens as its conversation's own ask, as Orca proved when it delivered it: reports to
  *  the Run the chat coordinates from workers its conversation's turns started, and answers to requests
  *  those turns sent other bots, the owner's answers to item questions those turns asked, and the runs
  *  of waits those turns made. Any other mail (another bot's own mail, other item mail, a worker an
- *  OrcaVIP-raised turn started) answers in OrcaVIP. */
+ *  Orca-raised turn started) answers in Orca. */
 export function isConversationReport(body: AgentJournalRenderItem['body']): boolean {
   if (body.kind !== 'message') {
     return false
@@ -75,7 +83,7 @@ export function isConversationReport(body: AgentJournalRenderItem['body']): bool
   }
   const notice = orchestrationMailNotice(body.from)
   const senders = body.from?.senders ?? []
-  // Only senders OrcaVIP proved; unknown lineage is any other chat's mail.
+  // Only senders Orca proved; unknown lineage is any other chat's mail.
   return Boolean(
     notice &&
     senders.length > 0 &&

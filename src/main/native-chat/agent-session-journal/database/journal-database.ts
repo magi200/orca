@@ -11,12 +11,11 @@ import {
 } from './journal-database-schema'
 import { ensurePRWatchTables } from '../../../github/pr-watch/pr-watch-tables'
 import { JournalUnreleasedSchemaError } from '../replay/journal-open-failure'
-import { readForgottenJournalChats } from '../maintenance/journal-forgotten-chats'
+import { JOURNAL_BUSY_TIMEOUT_MS } from './journal-database-saved-chats'
 import { ensureQueuedMessagesTable } from '../queued-messages/queued-message-schema'
 import { ensureCommandReceiptsTable } from '../writing/command-receipt-schema'
 import { ensureAgentSessionAttachmentClaimTables } from '../../agent-session-attachments/agent-session-attachment-claims'
 
-export const JOURNAL_BUSY_TIMEOUT_MS = 5000
 export const JOURNAL_SIZE_LIMIT_BYTES = 128 * 1024 * 1024
 const JOURNAL_SYNCHRONOUS = 'NORMAL'
 
@@ -27,37 +26,6 @@ export type OpenJournalDatabase = {
 
 export function journalPragmaNumber(db: Database.Database, name: string): number {
   return Number(db.pragma(name, { simple: true }) ?? 0)
-}
-
-export function journalDatabaseHoldsAgentSessions(source: string | Database.Database): boolean {
-  const db =
-    typeof source === 'string'
-      ? new Database(source, {
-          readonly: true,
-          fileMustExist: true,
-          timeout: JOURNAL_BUSY_TIMEOUT_MS
-        })
-      : source
-  try {
-    const tables = new Set(
-      db
-        .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
-        .all()
-        .map(({ name }) => name)
-    )
-    return (
-      ['agent_session_records', 'agent_session_tabs'].some(
-        (table) =>
-          tables.has(table) && db.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get() !== undefined
-      ) ||
-      // Deleted chats whose rows are still being removed: opening the store finishes them.
-      (tables.has('agent_session_store_meta') && readForgottenJournalChats(db, null).length > 0)
-    )
-  } finally {
-    if (typeof source === 'string') {
-      db.close()
-    }
-  }
 }
 
 export function openJournalDatabase(dbPath: string): OpenJournalDatabase {
@@ -84,7 +52,7 @@ export function openJournalDatabase(dbPath: string): OpenJournalDatabase {
   try {
     if (stored !== 0 && stored < JOURNAL_DB_OLDEST_RELEASED_VERSION) {
       throw new JournalUnreleasedSchemaError(
-        `chat journal ${dbPath} uses unreleased schema ${stored}, written by an unreleased development build of OrcaVIP. OrcaVIP can't load its chats. Moving the file aside lets OrcaVIP start a new one, but that loses every chat's history, tabs and ownership records stored in it.`
+        `chat journal ${dbPath} uses unreleased schema ${stored}, written by an unreleased development build of Orca. Orca can't load its chats. Moving the file aside lets Orca start a new one, but that loses every chat's history, tabs and ownership records stored in it.`
       )
     }
     configureJournalPragmas(probe, stored)

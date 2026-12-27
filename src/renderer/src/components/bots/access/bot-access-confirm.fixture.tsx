@@ -5,7 +5,7 @@ import { PortalContainerContext } from '../../ui/portal-container-context'
 import { Button } from '../../ui/button'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import type { Bot } from '../../../../../shared/bot-types'
-import type { BotAccessConnector } from '../../../../../shared/bots/bot-access-reach'
+import type { BotAccessConnector } from '../../../../../shared/bots/access/bot-access-reach'
 import { base, stub } from '../connectors/bot-connectors-host-fixture'
 import { useConfirmBotAccess, type BotAccessConfirm } from './bot-access-confirm'
 
@@ -97,7 +97,7 @@ function accessFixture(options: {
       // The confirm reads the bot as listed now, so the host lists this scenario's bot.
       stub({ linearLinked: false, composio: false, bots: [subject] })
       if (options.unknownMode) {
-        // The agent's own permission: OrcaVIP can't read where new conversations start.
+        // The agent's own permission: Orca can't read where new conversations start.
         useAppStore.setState((state) =>
           state.settings ? { settings: { ...state.settings, agentPermissionDefault: 'own' } } : {}
         )

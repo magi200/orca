@@ -4,7 +4,6 @@ import type {
   WslHostAddResult
 } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import {
-  WSL_HOST_ADD_REFUSAL_COPY,
   wslHostAddRefusalText,
   type WslHostAddRefusalCode,
   type WslHostCopyParams
@@ -14,7 +13,6 @@ import type { WslHostDistroCandidate } from './wsl-host-distro-list'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { wslBridgeOffline } from './wsl-bridge-offline'
 
-export const WSL_HOSTS_DISABLED_MESSAGE = WSL_HOST_ADD_REFUSAL_COPY.turnedOff
 type WslHostAddRefusal = Extract<WslHostAddResult, { ok: false }>
 
 /** A refusal whose English `message` and translation code come from one table. */
@@ -30,7 +28,7 @@ export function wslHostAddRefusal(
 export const WSL_HOST_REMOVING_MESSAGE = 'This WSL host is being removed.'
 
 export function wslHostNotConnectedMessage(distro: string): string {
-  return `The WSL host ${distro} isn’t connected. If it’s stopped, click Start; otherwise open one of its projects or connect it in Settings → Remote OrcaVIP Servers.`
+  return `The WSL host ${distro} isn’t connected. If it’s stopped, click Start; otherwise open one of its projects or connect it in Settings → Remote Orca Servers.`
 }
 
 /** Shown on a relayed client once a stop is confirmed: only the desktop starts a distro. */
@@ -64,7 +62,7 @@ export function wslHostUnavailableForPhoneMessage(
 }
 
 export function wslHostRemovalPendingMessage(distro: string): string {
-  return `OrcaVIP didn’t finish removing the WSL host ${distro}. Remove it again in Settings → Remote OrcaVIP Servers, or connect it to keep it.`
+  return `Orca didn’t finish removing the WSL host ${distro}. Remove it again in Settings → Remote Orca Servers, or connect it to keep it.`
 }
 
 /**

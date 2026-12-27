@@ -12,7 +12,7 @@ import { test, expect } from './helpers/orca-app'
 import { TEST_REPO_PATH_FILE } from './global-setup'
 import { attachRepoAndOpenTerminal, createRestartSession } from './helpers/orca-restart'
 import { closeElectronAppForE2E } from './helpers/electron-process-shutdown'
-import { createElectronHomeIsolation } from './helpers/electron-home-isolation'
+import { createElectronHomeIsolation } from '../e2e/desktop/electron-fixtures/electron-home-isolation'
 import {
   cleanPackagedInheritedEnv,
   packagedExecutable,
@@ -24,8 +24,8 @@ import {
   waitForActiveTerminalManager,
   waitForPaneCount
 } from './helpers/terminal'
-import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
-import { getElectronIsolatedKeychainArgs } from './helpers/electron-launch-args'
+import { waitForActiveWorktree, waitForSessionReady } from '../e2e/desktop/renderer-probes/store'
+import { getElectronIsolatedKeychainArgs } from '../e2e/desktop/electron-fixtures/electron-launch-args'
 import { structuredAgentSessionCreateParams } from '../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
 
 test.describe.configure({ mode: 'serial' })
@@ -102,7 +102,7 @@ test('a switch-on profile opens in the last release, and survives alternating bu
 {}, testInfo) => {
   test.skip(
     packagedExecutableMissing,
-    'ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE must point at a released OrcaVIP'
+    'ORCA_CROSS_VERSION_PACKAGED_EXECUTABLE must point at a released Orca'
   )
   test.setTimeout(600_000)
   const repoPath = readFileSync(TEST_REPO_PATH_FILE, 'utf8').trim()

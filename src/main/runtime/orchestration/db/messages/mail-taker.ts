@@ -10,12 +10,17 @@ export type MailTaker =
   /** A chat, by its /clear lineage root. */
   | { kind: 'session'; sessionId: string }
   /** A terminal agent, by its handle: one terminal can show in two panes. */
-  | { kind: 'terminal'; handle: string }
+  | {
+      kind: 'terminal'
+      handle: string
+      processIncarnation?: string
+      remintedDispatchId?: string
+    }
   /** A caller that is neither a chat nor a terminal agent. */
   | { kind: 'shell' }
   /** Read by answering it. */
   | { kind: 'reply' }
-  /** Read by OrcaVIP itself: answer mail, rejections, the Run scheduler. */
+  /** Read by Orca itself: answer mail, rejections, the Run scheduler. */
   | { kind: 'orca' }
   /** Never read by its receiver: a person withdrew it, or it was dropped. */
   | { kind: 'dropped'; why: string }

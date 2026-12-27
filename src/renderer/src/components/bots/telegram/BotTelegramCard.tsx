@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { toast } from 'sonner'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { TelegramIcon } from '@/components/icons/TelegramIcon'
 import { BotConnectorNotice } from '../connectors/BotConnectorNotice'
 import { useTranslate } from '@/i18n/use-translate'
@@ -15,7 +15,7 @@ import type { BotConnectorTitle } from '../connectors/bot-connector-titles'
 import { BotHowToAsk, HOW_TO_ASK_ESCAPED } from '../connectors/BotHowToAsk'
 import { connectorDiagnosticsAction, runCardAction } from '../connectors/connector-card-actions'
 import { BotWhoCanAskInsetList } from '../access/BotWhoCanAskInsetList'
-import { useBotComputerLabel } from '../use-bot-host-label'
+import { useBotComputerLabel } from '../hosts/use-bot-host-label'
 import { telegramCardFace } from './bot-telegram-card-face'
 import { useTelegramWhoCanAsk } from './use-telegram-who-can-ask'
 import { telegramBotOpenUrl } from './telegram-setup-step'
@@ -132,7 +132,7 @@ export function BotTelegramCard({
       >
         {t(
           'bots.telegram.card.credentialsUnreadableDetail',
-          'Couldn’t read the saved Telegram credentials on {{host}}. They may have been saved by another copy of OrcaVIP. Setting it up again replaces saved Telegram bots for all agents here.',
+          'Couldn’t read the saved Telegram credentials on {{host}}. They may have been saved by another copy of Orca. Setting it up again replaces saved Telegram bots for all agents here.',
           { host: hostLabel }
         )}
       </BotConnectorNotice>
@@ -140,7 +140,7 @@ export function BotTelegramCard({
       <BotConnectorNotice>
         {t(
           'bots.telegram.card.hostStartFailedDetail',
-          'Couldn’t start Telegram on {{host}}. Check file permissions or restart OrcaVIP.',
+          'Couldn’t start Telegram on {{host}}. Check file permissions or restart Orca.',
           { host: hostLabel }
         )}
       </BotConnectorNotice>

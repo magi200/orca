@@ -7,7 +7,7 @@ import { Input } from '../../../ui/input'
 import { Button } from '../../../ui/button'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { readTerminalLimit, saveTerminalLimit } from './terminal-limit-transport'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
@@ -161,7 +161,7 @@ function TerminalLimitField({ scope }: { scope: SettingsHostScope }): React.JSX.
         : status?.source === 'environment'
           ? t(
               'settings.terminal.limit.environment',
-              'This OrcaVIP instance has a terminal limit set by its environment. Remove the override on this host to edit it here.'
+              'This Orca instance has a terminal limit set by its environment. Remove the override on this host to edit it here.'
             )
           : null
   const label = t('settings.terminal.limit.label', 'Maximum running terminals')

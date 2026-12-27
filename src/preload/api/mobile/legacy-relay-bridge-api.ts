@@ -1,5 +1,5 @@
 /**
- * Terminals an older OrcaVIP's relay still runs, reached through main's legacy relay bridge.
+ * Terminals an older Orca's relay still runs, reached through main's legacy relay bridge.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15. Desktop-only; web clients leave it undefined.
  */
 import { ipcRenderer, type IpcRendererEvent } from 'electron'
@@ -8,7 +8,7 @@ import {
   type LegacyRelayBridgeAttachResult,
   type LegacyRelayBridgeCloseResult,
   type LegacyRelayBridgedPane
-} from '../../../shared/remote-runtime/relay/legacy-relay-bridge-contract'
+} from '#shared/remote-runtime/relay/legacy-relay-bridge-contract'
 
 export type LegacyRelayBridgeApi = {
   listPanes: () => Promise<LegacyRelayBridgedPane[]>

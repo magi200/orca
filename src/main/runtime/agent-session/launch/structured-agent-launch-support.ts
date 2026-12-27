@@ -74,7 +74,16 @@ export async function observeStructuredAgentLaunch(
       ),
     refreshShellOnMiss ? refreshHostAgentBaseEnvironmentAfterMiss : undefined,
     { env: ({ env }) => env, cwd: once }
-  )
+  ).catch((error: unknown) => {
+    // cliMissing: what is here by its name is not the program, so it is missing like one never installed.
+    if (isAgentSessionPreSpawnError(error) && error.reason === 'cliMissing') {
+      return null
+    }
+    throw error
+  })
+  if (!launch) {
+    return { status: 'missing', version: null }
+  }
   return checkAgentCliVersion(
     {
       program: launch.command,
@@ -101,7 +110,7 @@ export async function structuredAgentHostAlternativeReady(
 }
 
 /** Admission's answer in the workspace `cwd` names: only a too-old or unstartable binary, a workspace
- *  `cwd` the probe cannot enter, or, where OrcaVIP installs no release, a host program that cannot serve
+ *  `cwd` the probe cannot enter, or, where Orca installs no release, a host program that cannot serve
  *  the chat keeps the terminal. A too-old release names itself, so a refusal can say which version
  *  chats need; an inaccessible `cwd` is flagged so the refusal blames the folder, not the agent. With
  *  `admitMissingCli`, a missing one is admitted: the start's cliMissing failure offers Install. */

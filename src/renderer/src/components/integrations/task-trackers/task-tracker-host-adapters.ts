@@ -18,7 +18,7 @@ import {
 } from '@/store/slices/linear/linear-cache'
 import type { JiraConnectArgs, JiraConnectionStatus } from '../../../../../shared/jira/jira-types'
 import type { LinearConnectionStatus } from '../../../../../shared/linear/workspace-types'
-import type { SettingsHostScope } from '../../settings/host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import type { JiraConnectDialogHost } from './jira-connect-dialog'
 import type { LinearApiKeyDialogHost } from './linear-api-key-dialog'
 import {
@@ -105,7 +105,7 @@ const LINEAR_ADAPTER: HostIntegrationAdapter<
   updateHostToChange: (t, host) =>
     t(
       'components.integrations.linear.updateHostToChange',
-      'Update OrcaVIP on {{host}} to change its Linear access from here.',
+      'Update Orca on {{host}} to change its Linear access from here.',
       { host }
     ),
   hostUnreachable: (t, host) =>
@@ -139,7 +139,7 @@ const JIRA_ADAPTER: HostIntegrationAdapter<
   updateHostToChange: (t, host) =>
     t(
       'components.integrations.jira.updateHostToChange',
-      'Update OrcaVIP on {{host}} to change its Jira access from here.',
+      'Update Orca on {{host}} to change its Jira access from here.',
       { host }
     ),
   hostUnreachable: (t, host) =>

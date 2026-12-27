@@ -27,7 +27,7 @@ function requireCapturedOwner<T extends { owner?: AutomationOwnerRef | null }>(
   return request
 }
 
-/** Prioritize OrcaVIP work over queued external probes for the full operation lifetime. */
+/** Prioritize Orca work over queued external probes for the full operation lifetime. */
 function underOrcaPriority<T>(scheduler: ExternalAutomationProbeScheduler, run: () => T): T {
   const release = scheduler.beginPriorityWork()
   let pending = false
@@ -88,7 +88,7 @@ export function registerAutomationHandlers(
       const host = parseExecutionHostId(args.hostId)
       // No host, no label: a bare id would also relabel a same-id twin's runs.
       return host
-        ? store.snapshotAutomationRunWorkspaceDisplayName(
+        ? store.parts.automations.snapshotAutomationRunWorkspaceDisplayName(
             hostWorktreeTarget({ id: args.workspaceId, hostId: host.id }),
             args.displayName
           )

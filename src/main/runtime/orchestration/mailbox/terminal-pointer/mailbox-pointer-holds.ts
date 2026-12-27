@@ -84,7 +84,7 @@ export class OrchestrationMailboxPointerHolds {
     }
     if (
       hold.processIncarnation !== this.deps.resolveSubmitTarget(ptyId)?.processIncarnation ||
-      !this.deps.getDb()?.areUnreadMessages(mailboxHandle, hold.messageIds)
+      !this.deps.getDb()?.inbox.areUnreadMessages(mailboxHandle, hold.messageIds)
     ) {
       this.drop(ptyId, mailboxHandle)
       return undefined
@@ -142,7 +142,7 @@ export class OrchestrationMailboxPointerHolds {
     }
   }
 
-  /** The agent exited, or OrcaVIP pressed its Stop: nothing will run the queued check. */
+  /** The agent exited, or Orca pressed its Stop: nothing will run the queued check. */
   forgetPty(ptyId: string): void {
     for (const mailbox of this.byPtyId.get(ptyId)?.keys() ?? []) {
       this.drop(ptyId, mailbox)

@@ -11,11 +11,11 @@ export const ORCAD_MIGRATION_DESTINATION_UNSUPPORTED = 'orcad_migration_destinat
 
 /** Refuse older destinations that would silently strip extra agent arguments. */
 export const ORCAD_MIGRATION_DESTINATION_EXTRA_AGENT_ARGS_UNSUPPORTED =
-  'orcad_migration_destination_extra_agent_args_unsupported:Update OrcaVIP on this host to use extra arguments.'
+  'orcad_migration_destination_extra_agent_args_unsupported:Update Orca on this host to use extra arguments.'
 
 /** Unsupported source kinds are refused before any staging request. */
 export const ORCAD_MIGRATION_DESTINATION_SOURCE_KIND_UNSUPPORTED =
-  'orcad_migration_destination_source_kind_unsupported:Update OrcaVIP on this host to move this project to it.'
+  'orcad_migration_destination_source_kind_unsupported:Update Orca on this host to move this project to it.'
 
 export type CatalogRequestOptions = {
   signal?: AbortSignal
@@ -83,4 +83,25 @@ export async function sendSupportedMigrationRequest(
     throw new Error('orcad_migration_destination_runtime_mismatch')
   }
   return response
+}
+
+export type ServerMigrationRequest = (
+  method: string,
+  params: unknown
+) => ReturnType<typeof sendSupportedMigrationRequest>
+
+/** Sends each request only to the server that answered the first: a saved id may name the one before a restart. */
+export function migrationRequestsToAnsweringServer(
+  pairing: NonNullable<ReturnType<typeof parsePairingCode>>,
+  options: CatalogRequestOptions
+): ServerMigrationRequest {
+  let { expectedRuntimeId } = options
+  return async (method, params) => {
+    const response = await sendSupportedMigrationRequest(pairing, method, params, {
+      ...options,
+      ...(expectedRuntimeId === undefined ? {} : { expectedRuntimeId })
+    })
+    expectedRuntimeId ??= response._meta?.runtimeId ?? undefined
+    return response
+  }
 }

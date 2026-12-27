@@ -10,8 +10,8 @@ import {
   closeBotSession,
   requireStructuredHost,
   startBotSession
-} from '../../../../../bots/bot-chat-session'
-import { showBotSessionTab } from '../../../../../bots/bot-session-tab-show'
+} from '../../../../../bots/chats/bot-chat-session'
+import { showBotSessionTab } from '../../../../../bots/chats/bot-session-tab-show'
 import {
   botRequestChatTitle,
   type BotRequestRecord
@@ -41,7 +41,7 @@ async function requestConversation(
   const title = botRequestChatTitle(record, from, bot.id, subject)
   await (
     await requireStructuredHost(runtime)
-  )
+  ).mutations
     .setUserConversationName(sessionId, title, 'rename')
     .catch((error: unknown) => console.warn('[bots] could not name a request conversation', error))
   return sessionId
@@ -49,7 +49,7 @@ async function requestConversation(
 
 /** Admits a reserved request into a chat of its own; when it goes nowhere the chat is closed again
  *  and the reservation given back. The chat gets a tab in the bot's home and lists under the bot like
- *  a chat opened from the tab bar, whoever it acts for: the owner's OrcaVIP holds it either way, in the
+ *  a chat opened from the tab bar, whoever it acts for: the owner's Orca holds it either way, in the
  *  list of the `teammate` who sent it, else the owner's. */
 export async function admitInNewChat(
   runtime: OrcaRuntimeService,

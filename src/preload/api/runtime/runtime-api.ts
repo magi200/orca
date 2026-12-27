@@ -178,9 +178,9 @@ export type RuntimeApi = {
       responseTimeoutMs?: number
       expectedEnvironmentPairingRevision?: number
       expectedEnvironmentRuntimeId?: string
-      /** A poll: no use of an idle WSL host, and never wakes one OrcaVIP stopped idle. */
+      /** A poll: no use of an idle WSL host, and never wakes one Orca stopped idle. */
       background?: boolean
-      /** The user asked for it: it may wake a WSL host OrcaVIP stopped idle. */
+      /** The user asked for it: it may wake a WSL host Orca stopped idle. */
       wake?: boolean
       /** An explicit act, not an inferred gesture: it may reconnect a host whose server is down. */
       personAsked?: boolean
@@ -217,17 +217,9 @@ export type RuntimeApi = {
     wslHosts?: WslHostsPreloadApi
   }
   wsl: {
-    isAvailable: () => Promise<boolean>
-    listDistros: () => Promise<string[]>
     /** wsl.exe refused this distro; true when the registry confirms it gone and main forgot it. */
     confirmUnregisteredDistro: (distro: string) => Promise<boolean>
     /** The `\\wsl.localhost\<distro>` spelling of a path on a drive mapped to a distro share; else null. */
     resolveMappedDrivePath: (path: string) => Promise<string | null>
-  }
-  pwsh: {
-    isAvailable: () => Promise<boolean>
-  }
-  gitBash: {
-    isAvailable: () => Promise<boolean>
   }
 }

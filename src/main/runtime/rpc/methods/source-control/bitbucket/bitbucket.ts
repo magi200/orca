@@ -11,12 +11,13 @@ import { assertIntegrationCredentialCaller } from '../../../callers/integration-
 const CREDENTIAL_WRITE_REFUSAL =
   'Change Bitbucket credentials in Settings > Integrations or with the CLI on this host.'
 
-// Why on the host: its preflight and Bitbucket client read ~/.orcavip/bitbucket-credential.* there.
+// Why on the host: its preflight and Bitbucket client read ~/.orca/bitbucket-credential.* there.
 export const BITBUCKET_METHODS = [
   defineMethod({
     name: 'bitbucket.connect',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BitbucketConnectParams,
     handler: async (params, ctx) => {
       assertIntegrationCredentialCaller(ctx, CREDENTIAL_WRITE_REFUSAL)
@@ -32,6 +33,7 @@ export const BITBUCKET_METHODS = [
     name: 'bitbucket.disconnect',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: async (_, ctx) => {
       assertIntegrationCredentialCaller(ctx, CREDENTIAL_WRITE_REFUSAL)
@@ -44,6 +46,7 @@ export const BITBUCKET_METHODS = [
     name: 'bitbucket.status',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     // Metadata only: status never decrypts the secret or returns it.
     handler: async () => getBitbucketConnectionStatus()

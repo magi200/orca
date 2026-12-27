@@ -54,7 +54,7 @@ export function SshManagedHostRemoveDialog({
   }
   return (
     <Dialog open={label !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-sm sm:max-w-sm" showCloseButton={false}>
+      <DialogContent size="confirm" scrollable>
         <DialogHeader>
           <DialogTitle>
             {t(
@@ -62,19 +62,19 @@ export function SshManagedHostRemoveDialog({
               'Remove SSH target'
             )}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="break-words">
             {t(
               'auto.components.settings.sshManagedHostRemove.descriptionServerHost',
-              'OrcaVIP runs on {{label}}. In Remote OrcaVIP Servers, open the ⋯ menu on {{label}} and choose Stop… to remove OrcaVIP from the host, or Forget… if the host is gone. Then you can remove this SSH host.',
+              'Orca runs on {{label}}. In Remote Orca Servers, open the ⋯ menu on {{label}} and choose Stop… to remove Orca from the host, or Forget… if the host is gone. Then you can remove this SSH host.',
               { label: label ?? '' }
             )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" size="sm" onClick={onClose}>
             {t('auto.components.settings.SshDestructiveActionDialog.895b216267', 'Cancel')}
           </Button>
-          <Button onClick={openManagedServers}>
+          <Button size="sm" onClick={openManagedServers}>
             {t('auto.components.settings.sshManagedHostRemove.2ca95e9fd7', 'Manage remote servers')}
           </Button>
         </DialogFooter>

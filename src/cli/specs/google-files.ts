@@ -47,7 +47,7 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       AS_OWNER,
       'Docs come as Markdown, Sheets as a table per tab, Slides as text, PDFs as their text. Long files come in pages of about 20,000 characters; the last line gives the --offset for the next.',
-      '--download <file> saves it (up to 2.9 MB; Google files as .docx, .xlsx or .pptx) to --out, or under its own name here (numbered when taken); open the path it prints.',
+      '--download <file> saves it (up to 25 MB; Google files as .docx, .xlsx or .pptx) to --out, or under its own name here (numbered when taken); open the path it prints.',
       CONTENT
     ],
     examples: ['orca drive read 1AbC…xyz', 'orca drive read --download 1AbC…xyz --out report.pdf']
@@ -143,7 +143,7 @@ export const GOOGLE_FILES_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['ref', 'old', 'new'],
     notes: [
       AS_OWNER,
-      'Each old text must be in the doc exactly once (or pass --all); otherwise nothing changes and OrcaVIP says which one. Copy old text from `orca docs read`, one paragraph at a time.',
+      'Each old text must be in the doc exactly once (or pass --all); otherwise nothing changes and Orca says which one. Copy old text from `orca docs read`, one paragraph at a time.',
       'Many fixes go in one call that applies all or none: --pairs-file with a JSON list [{"old":"teh","new":"the"}, …].',
       'To proofread, use --suggest: each fix becomes a suggestion the owner accepts or rejects in Docs.'
     ],

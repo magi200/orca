@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { fixtureCos } from '../../../component-fixtures/fixture-bot-panel'
-import { botItemQuestionView } from '../../../../../shared/bots/bot-item-question-view'
-import { makeTestBotItem } from '../../../../../shared/bots/bot-item.test-fixture'
-import type { BotItemEvent } from '../../../../../shared/bots/bot-items'
+import { botItemQuestionView } from '../../../../../shared/bots/items/bot-item-question-view'
+import { makeTestBotItem } from '../../../../../shared/bots/items/bot-item.test-fixture'
+import type { BotItemEvent } from '../../../../../shared/bots/items/bot-items'
 import { BotItemBody } from './BotItemView'
 import {
   getDefaultSettings,
   getDefaultVoiceSettings
 } from '../../../../../shared/orca-profiles/constants'
 import { botRefKey } from '@/lib/bot-hosts'
-import { updateNativeChatComposerDraft } from '../../native-chat/drafts/native-chat-composer-draft-store'
+import { updateNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 
 // A view whose Activity is read in full.
 const readView = {
@@ -179,7 +179,7 @@ export const shortPaneLongAnswer = defineFixture({
           { length: 6 },
           (_, index) => `Part ${index + 1}: a full sentence of answer.`
         ).join('\n\n'),
-        images: ['a', 'b', 'c'].map((id) => ({ id, path: `/home/me/.orcavip/attachments/${id}.png` }))
+        images: ['a', 'b', 'c'].map((id) => ({ id, path: `/home/me/.orca/attachments/${id}.png` }))
       },
       'immediate'
     ),

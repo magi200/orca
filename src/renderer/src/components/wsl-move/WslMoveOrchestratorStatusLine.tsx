@@ -35,7 +35,7 @@ const PANE_BLOCKERS = new Set<WslMoveBlocker['kind']>([
   'agent-not-resumable'
 ])
 
-/** Opens the busy terminal so the user can stop it there; OrcaVIP never ends it for them. */
+/** Opens the busy terminal so the user can stop it there; Orca never ends it for them. */
 export function showBlockingTerminal(paneKey: string): void {
   const pane = parsePaneKey(paneKey)
   const { tabsByWorktree } = useAppStore.getState()
@@ -70,7 +70,7 @@ export function showBlockingChat({ sessionId, workspaceId }: WslMoveBlockingChat
     void toast(
       translate(
         'wslMove.orchestrator.chatNotOpened',
-        'OrcaVIP could not open that chat. Check again to refresh.'
+        'Orca could not open that chat. Check again to refresh.'
       )
     )
   void openExistingStructuredSession(
@@ -87,8 +87,13 @@ export function showBlockingChat({ sessionId, workspaceId }: WslMoveBlockingChat
   ).catch(() => undefined)
 }
 
-function retry(distro: string): void {
-  void window.api.wslMove.orchestratorUserAction({ distro, action: 'retry' })
+function startMove(distro: string, kind: WslMoveOrchestratorLine['kind'], clicks: number): void {
+  if (kind !== 'distro-replaced') {
+    void window.api.wslMove.orchestratorUserAction({ distro, action: 'retry' })
+  } else if (clicks <= 1) {
+    // A double click on Check again can end on this button, which has just replaced it.
+    void window.api.wslMove.orchestratorUserAction({ distro, action: 'move-to-new-host' })
+  }
 }
 
 function retryLabel(
@@ -193,7 +198,7 @@ export function WslMoveOrchestratorStatusLine({
                 type="button"
                 size="xs"
                 variant="outline"
-                onClick={() => retry(record.distro)}
+                onClick={(event) => startMove(record.distro, line.kind, event.detail)}
               >
                 {retryLabel(record, line.kind, t)}
               </Button>

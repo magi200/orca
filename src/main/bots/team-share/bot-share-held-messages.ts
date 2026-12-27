@@ -1,15 +1,15 @@
-// A teammate's message held in OrcaVIP Cloud while this host was away, delivered once it is back. The
+// A teammate's message held in Orca Cloud while this host was away, delivered once it is back. The
 // sealed box names its sender, but only this host's share device rows say who that is: the message
 // then runs as that device's own calls (bots.session.start, uploads, agentSession.send), so the share
 // allowlist, the chat guard and the share stamp are the live connection's, never a second copy.
 import { reportAgentShareFailure } from '../../telemetry/agent-share-failure'
 import { z } from 'zod'
 import type { Bot } from '../../../shared/bot-types'
-import { botAccountShare } from '../../../shared/bots/bot-team-shares'
+import { botAccountShare } from '../../../shared/bots/sharing/bot-team-shares'
 import {
   openBotTeamShareHeldMessage,
   type BotTeamShareHeldMessage
-} from '../../../shared/bots/bot-team-share-seal'
+} from '../../../shared/bots/sharing/bot-team-share-seal'
 import type {
   ConnectorDelivery,
   ConnectorDeliveryResult

@@ -29,6 +29,8 @@ export const WorktreeSet = lazyZodSchema(() =>
   WorktreeSelector.extend({
     // Empty clears to branch/folder fallback; OptionalString would drop remote clears and restore the old name.
     displayName: OptionalPlainString,
+    /** Leaves a name someone chose here alone; older hosts strip it. */
+    onlyIfNameAutomatic: z.literal(true).optional(),
     firstAgentMessageRenameError: z.null().optional(),
     // Preserve empty comment updates instead of coercing them to absent.
     comment: OptionalPlainString,
@@ -60,7 +62,7 @@ export const WorktreeSet = lazyZodSchema(() =>
     sparseDirectories: z.array(z.string()).optional(),
     sparseBaseRef: OptionalString,
     sparsePresetId: OptionalString,
-    baseRef: OptionalString,
+    baseRef: OptionalString.nullable().optional(),
     workspaceStatus: OptionalString,
     pushTarget: z
       .object({
@@ -90,7 +92,9 @@ export const WorktreeSet = lazyZodSchema(() =>
     noParent: OptionalBoolean,
     /** With a parent change: apply it only while the current parent is this workspace key (`folder:<id>`,
      *  `worktree:<id>`); refuses with lineage_parent_changed otherwise, so a newer move stands. */
-    ifParentWorkspace: OptionalString
+    ifParentWorkspace: OptionalString,
+    /** With a parent change: a bot home also becomes the owner; older hosts strip it. */
+    takeBotOwnership: z.literal(true).optional()
   }).superRefine((params, ctx) => {
     assertLinkedWorkItemSourceContextMatch(params, ctx)
     const reviewKey = params.mobileDiffReviewFileKey
@@ -137,7 +141,7 @@ export const WorktreeRemove = lazyZodSchema(() =>
       .min(1)
       .max(1_000)
       .optional(),
-    // The caller showed that this also destroys the recipe environment OrcaVIP created for the workspace.
+    // The caller showed that this also destroys the recipe environment Orca created for the workspace.
     // Absent: today's removal, which leaves that environment running. Older hosts strip it.
     destroyHost: z.literal(true).optional(),
     // Only unregister a freshly verified absent prunable checkout; keep if a directory reappeared. Older hosts strip it.

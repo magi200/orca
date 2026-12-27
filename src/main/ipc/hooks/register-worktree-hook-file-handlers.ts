@@ -5,7 +5,7 @@ import {
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
-import { joinWorktreeRelativePath } from '../../runtime/files/paths/runtime-relative-paths'
+import { joinWorktreeRelativePath } from '../../filesystem/runtime-relative-paths'
 import {
   readIssueCommandUnlessWslStopped,
   writeIssueCommandUnlessWslStopped
@@ -43,7 +43,7 @@ export function registerWorktreeHookFileHandlers(
           localContent: null,
           sharedContent: null,
           effectiveContent: null,
-          localFilePath: joinWorktreeRelativePath(repo.path, '.orcavip/issue-command'),
+          localFilePath: joinWorktreeRelativePath(repo.path, '.orca/issue-command'),
           source: 'none' as const
         }
       }

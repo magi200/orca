@@ -9,7 +9,7 @@ import { NoticeCloseButton } from '../../../ui/notice-close-button'
 import {
   KEEP_LOCAL_MAIN_UP_TO_DATE_SECTION_ID,
   getKeepLocalMainUpToDateTitle
-} from '../../../settings/source-control/keep-local-main-up-to-date-setting'
+} from '@/store/slices/worktrees/create/keep-local-main-up-to-date-setting'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -38,10 +38,6 @@ function toastId(
 
 // Settings owners whose prompt got "Not now": it offers an owner-wide setting, so it stays quiet until restart.
 const deferredThisSession = new Set<string>()
-
-export function resetLocalBaseRefSuggestionSessionForTests(): void {
-  deferredThisSession.clear()
-}
 
 function SuggestionToastConfirmedCard({
   suggestion,
@@ -82,7 +78,7 @@ function SuggestionToastConfirmedCard({
             i18n={i18n}
             defaults={t(
               'auto.components.sidebar.local.base.ref.suggestion.toast.confirmedBody',
-              'OrcaVIP updates {{branch}} when you create a workspace. <settings>Settings</settings>'
+              'Orca updates {{branch}} when you create a workspace. <settings>Settings</settings>'
             )}
             values={{ branch: suggestion.localBranch }}
             components={{
@@ -186,11 +182,11 @@ function SuggestionToastPromptCard({
             i18n={i18n}
             defaults={t(
               'auto.components.sidebar.local.base.ref.suggestion.toast.promptBody',
-              'Local {{branch}} is <count>{{count}} commits behind</count>. OrcaVIP can sync it so AI diffs stay accurate.',
+              'Local {{branch}} is <count>{{count}} commits behind</count>. Orca can sync it so AI diffs stay accurate.',
               {
                 count: suggestion.behind,
                 defaultValue_one:
-                  'Local {{branch}} is <count>{{count}} commit behind</count>. OrcaVIP can sync it so AI diffs stay accurate.'
+                  'Local {{branch}} is <count>{{count}} commit behind</count>. Orca can sync it so AI diffs stay accurate.'
               }
             )}
             values={{ branch: suggestion.localBranch }}

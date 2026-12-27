@@ -4,6 +4,8 @@ import {
 } from '../../agent-hooks/installation/scripts/claude-background-job-guard'
 import { buildPosixFormHookPostCommand } from '../../agent-hooks/installation/scripts/hook-post-command'
 import {
+  buildPosixPaneEarlyExitCommand,
+  buildWindowsCmdPaneEarlyExitLine,
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   WINDOWS_HOOK_STDIN_READER
 } from '../../agent-hooks/installation/scripts/hook-stdin-contract'
@@ -12,10 +14,32 @@ import {
   CLAUDE_STATUSLINE_PATHNAME
 } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { wrapWindowsDirectCmdHookCommand } from '../../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
+import {
+  WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME,
+  WINDOWS_NATIVE_HOOK_HANDLED_EXIT_CODE
+} from '../../agent-hooks/installation/commands/windows-native-hook-executable'
 import { getManagedCommand } from './hook-settings'
+import { isWindowsClaudeHookHelperBlocked } from './windows-hook-helper-state'
 
 const STATUSLINE_CLEANUP_LABEL = 'orca_statusline_cleanup'
+const STATUSLINE_CAPTURE_LABEL = 'orca_statusline_capture'
 const STATUSLINE_PROBE_LABEL = 'orca_statusline_probe'
+
+// Only the handled code proves the helper read stdin; an older copy (0) or a failed start falls
+// back to more.com, and a crash (negative NTSTATUS) may have consumed stdin, so it skips the tick.
+function buildWindowsNativeCaptureLines(): string[] {
+  if (isWindowsClaudeHookHelperBlocked()) {
+    return []
+  }
+  const helper = `"%~dp0${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME}"`
+  return [
+    `if exist ${helper} (`,
+    `  ${helper} claude-statusline "%ORCA_STATUSLINE_PAYLOAD_FILE%" >nul 2>nul`,
+    `  if errorlevel ${WINDOWS_NATIVE_HOOK_HANDLED_EXIT_CODE} if not errorlevel ${WINDOWS_NATIVE_HOOK_HANDLED_EXIT_CODE + 1} goto :${STATUSLINE_PROBE_LABEL}`,
+    `  if not errorlevel 0 goto :${STATUSLINE_CLEANUP_LABEL}`,
+    ')'
+  ]
+}
 
 // PowerShell needs a bare safe path; unsafe paths keep runtime HOME to avoid per-tick PowerShell spawns.
 export function getManagedStatusLineCommand(scriptPath: string): string {
@@ -31,16 +55,15 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
+      // Endpoint refresh never sets the pane key, so this guard precedes background checks and stdin capture.
+      buildWindowsCmdPaneEarlyExitLine(),
       WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
-      // Endpoint refresh never sets the pane key, so this guard can precede stdin capture.
-      'if "%ORCAVIP_PANE_KEY%"=="" exit /b 0',
       // UUID suffixes and sanitized legacy delimiters keep filenames safe.
-      'set "ORCA_STATUSLINE_PANE_ID=%ORCAVIP_PANE_KEY:~-36%"',
+      'set "ORCA_STATUSLINE_PANE_ID=%ORCA_PANE_KEY:~-36%"',
       'set "ORCA_STATUSLINE_PANE_ID=%ORCA_STATUSLINE_PANE_ID::=_%"',
       // Buffer before spawning curl; per-pane names avoid same-second %RANDOM% collisions.
       'set "ORCA_STATUSLINE_PAYLOAD_FILE=%TEMP%\\orca-claude-statusline-%ORCA_STATUSLINE_PANE_ID%.tmp"',
-      `${WINDOWS_HOOK_STDIN_READER} >"%ORCA_STATUSLINE_PAYLOAD_FILE%" 2>nul`,
-      // Builtin throttling avoids findstr and curl spawns on streaming ticks.
+      // Throttle before reading stdin: a throttled tick must spawn nothing and leave a concurrent tick's payload alone.
       'set "ORCA_STATUSLINE_STAMP_FILE=%TEMP%\\orca-claude-statusline-last-%ORCA_STATUSLINE_PANE_ID%.tmp"',
       'set "ORCA_STATUSLINE_NOW="',
       'set "ORCA_STATUSLINE_TIME=%TIME: =0%"',
@@ -50,49 +73,54 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
       'if exist "%ORCA_STATUSLINE_STAMP_FILE%" set /p ORCA_STATUSLINE_LAST=<"%ORCA_STATUSLINE_STAMP_FILE%"',
       'if defined ORCA_STATUSLINE_LAST for /f "delims=0123456789" %%d in ("%ORCA_STATUSLINE_LAST%") do set "ORCA_STATUSLINE_LAST="',
       'if defined ORCA_STATUSLINE_NOW if defined ORCA_STATUSLINE_LAST set /a "ORCA_STATUSLINE_ELAPSED=ORCA_STATUSLINE_NOW-ORCA_STATUSLINE_LAST" 2>nul',
-      `if not defined ORCA_STATUSLINE_ELAPSED goto :${STATUSLINE_PROBE_LABEL}`,
-      `if %ORCA_STATUSLINE_ELAPSED% GEQ 0 if %ORCA_STATUSLINE_ELAPSED% LSS ${CLAUDE_STATUSLINE_MIN_POST_INTERVAL_SECONDS} goto :${STATUSLINE_CLEANUP_LABEL}`,
+      `if not defined ORCA_STATUSLINE_ELAPSED goto :${STATUSLINE_CAPTURE_LABEL}`,
+      `if %ORCA_STATUSLINE_ELAPSED% GEQ 0 if %ORCA_STATUSLINE_ELAPSED% LSS ${CLAUDE_STATUSLINE_MIN_POST_INTERVAL_SECONDS} exit /b 0`,
+      `:${STATUSLINE_CAPTURE_LABEL}`,
+      // An interrupted tick's payload must not be posted when this read captures nothing.
+      'del "%ORCA_STATUSLINE_PAYLOAD_FILE%" >nul 2>nul',
+      ...buildWindowsNativeCaptureLines(),
+      `${WINDOWS_HOOK_STDIN_READER} >"%ORCA_STATUSLINE_PAYLOAD_FILE%" 2>nul`,
       `:${STATUSLINE_PROBE_LABEL}`,
       // Non-subscriber payloads lack rate_limits; skip their endpoint lookup and curl spawn.
       // Escaped quotes match the JSON key, avoiding false matches in paths.
       '"%SystemRoot%\\System32\\findstr.exe" /c:\\"rate_limits\\" "%ORCA_STATUSLINE_PAYLOAD_FILE%" >nul 2>nul',
       `if errorlevel 1 goto :${STATUSLINE_CLEANUP_LABEL}`,
-      // Refresh stale endpoint coordinates after OrcaVIP restarts, falling back to PTY env.
+      // Refresh stale endpoint coordinates after Orca restarts, falling back to PTY env.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-      `if "%ORCAVIP_AGENT_HOOK_PORT%"=="" goto :${STATUSLINE_CLEANUP_LABEL}`,
-      `if "%ORCAVIP_AGENT_HOOK_TOKEN%"=="" goto :${STATUSLINE_CLEANUP_LABEL}`,
+      `if "%ORCA_AGENT_HOOK_PORT%"=="" goto :${STATUSLINE_CLEANUP_LABEL}`,
+      `if "%ORCA_AGENT_HOOK_TOKEN%"=="" goto :${STATUSLINE_CLEANUP_LABEL}`,
       // Stamp only eligible posts so skipped ticks never postpone the next post.
       'if defined ORCA_STATUSLINE_NOW (>"%ORCA_STATUSLINE_STAMP_FILE%" echo %ORCA_STATUSLINE_NOW%)',
       // An always-defined field posts empty configDir when unset, rather than a literal %VAR%.
       'set "ORCA_STATUSLINE_CONFIG_DIR_FIELD=configDir="',
       'if defined CLAUDE_CONFIG_DIR set "ORCA_STATUSLINE_CONFIG_DIR_FIELD=configDir=%CLAUDE_CONFIG_DIR%"',
       'set "ORCA_HOOK_CURL_CFG="',
-      'if defined ORCAVIP_AGENT_HOOK_CURL_CONFIG if exist "%ORCAVIP_AGENT_HOOK_CURL_CONFIG%" set "ORCA_HOOK_CURL_CFG=%ORCAVIP_AGENT_HOOK_CURL_CONFIG%"',
+      'if defined ORCA_AGENT_HOOK_CURL_CONFIG if exist "%ORCA_AGENT_HOOK_CURL_CONFIG%" set "ORCA_HOOK_CURL_CFG=%ORCA_AGENT_HOOK_CURL_CONFIG%"',
       'if defined ORCA_HOOK_CURL_CFG (',
       [
         '  "%SystemRoot%\\System32\\curl.exe" -sS -X POST',
-        `"http://127.0.0.1:%ORCAVIP_AGENT_HOOK_PORT%${CLAUDE_STATUSLINE_PATHNAME}"`,
+        `"http://127.0.0.1:%ORCA_AGENT_HOOK_PORT%${CLAUDE_STATUSLINE_PATHNAME}"`,
         '--connect-timeout 0.5 --max-time 1.5 --noproxy "127.0.0.1"',
         '-H "Content-Type: application/x-www-form-urlencoded"',
         '-K "%ORCA_HOOK_CURL_CFG%"',
-        '--data-urlencode "paneKey=%ORCAVIP_PANE_KEY%"',
+        '--data-urlencode "paneKey=%ORCA_PANE_KEY%"',
         '--data-urlencode "%ORCA_STATUSLINE_CONFIG_DIR_FIELD%"',
-        '--data-urlencode "env=%ORCAVIP_AGENT_HOOK_ENV%"',
-        '--data-urlencode "version=%ORCAVIP_AGENT_HOOK_VERSION%"',
+        '--data-urlencode "env=%ORCA_AGENT_HOOK_ENV%"',
+        '--data-urlencode "version=%ORCA_AGENT_HOOK_VERSION%"',
         '--data-urlencode "payload@%ORCA_STATUSLINE_PAYLOAD_FILE%"',
         '>nul 2>&1'
       ].join(' '),
       ') else (',
       [
         '  "%SystemRoot%\\System32\\curl.exe" -sS -X POST',
-        `"http://127.0.0.1:%ORCAVIP_AGENT_HOOK_PORT%${CLAUDE_STATUSLINE_PATHNAME}"`,
+        `"http://127.0.0.1:%ORCA_AGENT_HOOK_PORT%${CLAUDE_STATUSLINE_PATHNAME}"`,
         '--connect-timeout 0.5 --max-time 1.5 --noproxy "127.0.0.1"',
         '-H "Content-Type: application/x-www-form-urlencoded"',
-        '-H "X-Orca-Agent-Hook-Token: %ORCAVIP_AGENT_HOOK_TOKEN%"',
-        '--data-urlencode "paneKey=%ORCAVIP_PANE_KEY%"',
+        '-H "X-Orca-Agent-Hook-Token: %ORCA_AGENT_HOOK_TOKEN%"',
+        '--data-urlencode "paneKey=%ORCA_PANE_KEY%"',
         '--data-urlencode "%ORCA_STATUSLINE_CONFIG_DIR_FIELD%"',
-        '--data-urlencode "env=%ORCAVIP_AGENT_HOOK_ENV%"',
-        '--data-urlencode "version=%ORCAVIP_AGENT_HOOK_VERSION%"',
+        '--data-urlencode "env=%ORCA_AGENT_HOOK_ENV%"',
+        '--data-urlencode "version=%ORCA_AGENT_HOOK_VERSION%"',
         '--data-urlencode "payload@%ORCA_STATUSLINE_PAYLOAD_FILE%"',
         '>nul 2>&1'
       ].join(' '),
@@ -106,6 +134,7 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
 
   return [
     '#!/bin/sh',
+    buildPosixPaneEarlyExitCommand(),
     // Builtin capture avoids per-tick cat spawns.
     'payload=',
     'while IFS= read -r orca_statusline_line || [ -n "$orca_statusline_line" ]; do',
@@ -121,19 +150,19 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
     '  *\'"rate_limits"\'*) ;;',
     '  *) exit 0 ;;',
     'esac',
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  exit 0',
     'fi',
     // The stable leaf UUID excludes path-unsafe and overlong tab IDs.
-    'orca_statusline_pane_id=${ORCAVIP_PANE_KEY##*:}',
+    'orca_statusline_pane_id=${ORCA_PANE_KEY##*:}',
     // Legacy numeric leaf IDs were tab-local; include a safe tab ID to isolate their stamps.
     'case "$orca_statusline_pane_id" in',
     "  ''|*[!0-9]*) ;;",
     '  *)',
-    '    orca_statusline_tab_id=${ORCAVIP_PANE_KEY%:*}',
+    '    orca_statusline_tab_id=${ORCA_PANE_KEY%:*}',
     '    case "$orca_statusline_tab_id" in',
     "      ''|*[!A-Za-z0-9._-]*) ;;",
     '      *) orca_statusline_pane_id="${orca_statusline_tab_id}_${orca_statusline_pane_id}" ;;',
@@ -181,10 +210,10 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
     ...buildPosixFormHookPostCommand({
       pathname: CLAUDE_STATUSLINE_PATHNAME,
       dataUrlencodeFields: [
-        'paneKey=${ORCAVIP_PANE_KEY}',
+        'paneKey=${ORCA_PANE_KEY}',
         'configDir=${CLAUDE_CONFIG_DIR}',
-        'env=${ORCAVIP_AGENT_HOOK_ENV}',
-        'version=${ORCAVIP_AGENT_HOOK_VERSION}'
+        'env=${ORCA_AGENT_HOOK_ENV}',
+        'version=${ORCA_AGENT_HOOK_VERSION}'
       ],
       suffix: ' >/dev/null 2>&1 || true'
     }),

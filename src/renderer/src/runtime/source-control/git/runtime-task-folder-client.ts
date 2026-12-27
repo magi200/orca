@@ -34,7 +34,7 @@ export type TaskFolderSourceControlRoute = {
 const UNSERVED_RELAY_METHOD =
   /^Method '[^']+' is not served by this computer, so it is not relayed$/
 
-/** Only an explicit unknown-method refusal, by the host or the computer relaying to it, proves an older OrcaVIP. */
+/** Only an explicit unknown-method refusal, by the host or the computer relaying to it, proves an older Orca. */
 export function isUnknownTaskFolderMethodError(error: unknown): boolean {
   if (!error || typeof error !== 'object' || !('code' in error)) {
     return false
@@ -134,20 +134,5 @@ export function pushTaskFolderMember(
     },
     // Pushes wait on the network and credential helpers.
     { timeoutMs: 120_000 }
-  )
-}
-
-export function getTaskFolderMemberDiff(
-  route: TaskFolderSourceControlRoute,
-  args: { memberRootPath: string; filePath: string; untracked: boolean; wakeWslDistro: boolean }
-): Promise<{ diff: string }> {
-  if (route.target.kind === 'local') {
-    return window.api.projects.getCompanionFileDiff({ worktreeId: route.worktreeId, ...args })
-  }
-  return callRuntimeRpc(
-    route.target,
-    'git.taskFolderMemberDiff',
-    { worktree: toRuntimeWorktreeSelector(route.worktreeId), ...args },
-    { timeoutMs: 30_000 }
   )
 }

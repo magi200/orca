@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { _resetSecretStoreForTests } from '../../../shared/secure-storage/secret-store'
-import { changeBotToolCredentials, useBotToolCredentialsRoot } from '../bot-tool-credentials'
+import { changeBotToolCredentials, useBotToolCredentialsRoot } from '../tools/bot-tool-credentials'
 import { BotToolRelay, MCP_HOST_LIST_RELAY_OWNER } from './bot-tool-relay'
 import { RelayGrants } from './bot-tool-relay-grants'
 import {
@@ -52,7 +52,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("OrcaVIP's tool relay", () => {
+describe("Orca's tool relay", () => {
   it("passes every other header both ways, the saved ones win, and the agent's token stays behind", async () => {
     const tool = await upstream((_seen, res) => {
       res.writeHead(200, {
@@ -124,7 +124,7 @@ describe("OrcaVIP's tool relay", () => {
     expect(tool.seen).toHaveLength(0)
   })
 
-  it('refuses a token from before OrcaVIP restarted', async () => {
+  it('refuses a token from before Orca restarted', async () => {
     const tool = await upstream((_seen, res) => res.end('{}'))
     const bot = await botWith(tool.url)
     relay.close()

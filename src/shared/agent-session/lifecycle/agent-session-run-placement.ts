@@ -3,6 +3,7 @@ import {
   type AgentSessionProcessIdentity
 } from './agent-session-record'
 import type { AgentSessionDeathEvidence } from './leases/agent-session-death-evidence'
+import { isPositiveSafeInteger } from '../../validation/positive-safe-integer'
 
 /** Which terminal-host daemon start holds a relayed run, pid-reuse-safe. */
 export type AgentSessionRunDaemon = {
@@ -30,7 +31,7 @@ export type AgentSessionRunPlacement =
       agent: AgentSessionProcessIdentity
       /** A pooled run's own commands on its shared agent (its lease id), so a later app cleans them. */
       workload?: string
-      /** OrcaVIP proved this run's agent root exited (exit-observed, pid-absent, or identity-mismatch). */
+      /** Orca proved this run's agent root exited (exit-observed, pid-absent, or identity-mismatch). */
       rootExited?: true
       /** Relay connection dropped before exit was observed (`hostFault`/`outcomeLost`); never infer exit from deathEvidence. */
       outcomeLost?: true
@@ -49,8 +50,6 @@ export type AgentSessionRunPlacementLaunch =
       agentStartTimeMs?: number
     }
 
-const positiveInt = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 const shortString = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 256
 
@@ -62,7 +61,7 @@ function runDaemon(value: unknown): value is AgentSessionRunDaemon {
   const daemon = value as Partial<AgentSessionRunDaemon>
   return (
     shortString(daemon.instance) &&
-    positiveInt(daemon.pid) &&
+    isPositiveSafeInteger(daemon.pid) &&
     typeof daemon.startedAtMs === 'number' &&
     Number.isFinite(daemon.startedAtMs)
   )
@@ -95,7 +94,7 @@ export function agentSessionRunPlacement(record: {
     ? {
         fence,
         kind: 'relayed',
-        ...(positiveInt(placement.launchFence) && placement.launchFence <= fence
+        ...(isPositiveSafeInteger(placement.launchFence) && placement.launchFence <= fence
           ? { launchFence: placement.launchFence }
           : {}),
         relayId: placement.relayId,
@@ -164,7 +163,7 @@ export function withRelayedRunOutcomeLost<R extends { lastRunPlacement?: unknown
     : record
 }
 
-/** Whether OrcaVIP already observed or proved this non-pooled relayed run's agent root exited. */
+/** Whether Orca already observed or proved this non-pooled relayed run's agent root exited. */
 export function relayedPlacementRootExited(
   record: {
     lease?: {

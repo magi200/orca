@@ -32,11 +32,9 @@ import type { CodexRolloutDeleteKeptCounts } from '../../../codex/history/cleanu
 import {
   buildChatHistorySweepSummary,
   logChatHistorySweepSummary,
-  type ChatHistorySweepKeptCounts,
   type ChatHistorySweepSummary
 } from './chat-history-sweep-summary'
 
-export type { ChatHistorySweepKeptCounts, ChatHistorySweepResult, ChatHistorySweepSummary }
 export type ChatHistorySweepParts = {
   transcripts: ChatHistorySweepResult
   orcaChats: ChatHistorySweepResult
@@ -49,7 +47,7 @@ export type ChatHistorySweepOptions = Pick<ChatHistorySweepDeps, 'resumeAfter' |
 }
 export type ChatHistoryTarget = Pick<AiVaultSession, 'agent' | 'filePath'>
 
-export type ChatHistorySweepDeps = {
+type ChatHistorySweepDeps = {
   store: RuntimeStore
   now: number
   signal?: AbortSignal
@@ -93,7 +91,7 @@ async function listInScope(
   return [...sessions.values()]
 }
 
-/** Deletes OrcaVIP chats and transcripts whose OrcaVIP workspace folder is gone. */
+/** Deletes Orca chats and transcripts whose Orca workspace folder is gone. */
 export async function sweepDeletedWorkspaceChatHistory(
   deps: ChatHistorySweepDeps
 ): Promise<ChatHistorySweepParts> {
@@ -126,7 +124,7 @@ export async function sweepDeletedWorkspaceChatHistory(
     }
   }
   const foldersMs = performance.now() - foldersStarted
-  // Run OrcaVIP chats first so a long transcript pass cannot starve them.
+  // Run Orca chats first so a long transcript pass cannot starve them.
   const nativePass = await sweepNativeChatsWithTelemetry({
     ...deps,
     listed,

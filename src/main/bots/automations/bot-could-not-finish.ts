@@ -7,7 +7,7 @@ import type { OwnerNotice } from '../../runtime/push/notifications/runtime-mobil
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { BOT_FOLDER_MISSING } from '../../automations/bot-run-target'
 import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
-import { botOwnerNoticeText } from '../bot-owner-notice-copy'
+import { botOwnerNoticeText } from '../core/bot-owner-notice-copy'
 import { isOwnerWork, workPersonOfAutomation } from '../team-share/work-person'
 
 export type BotOwnerNotice = Pick<OwnerNotice, 'title' | 'body' | 'phone'>
@@ -92,7 +92,7 @@ export function botRunRefusalAlerts(
   }
 }
 
-/** A run that never got its session: a launch step timed out, or OrcaVIP stopped before it started. */
+/** A run that never got its session: a launch step timed out, or Orca stopped before it started. */
 export function botRunNotLaunchedAlerts(
   deps: BotOwnerNoticeDeps,
   bots: () => readonly Bot[]

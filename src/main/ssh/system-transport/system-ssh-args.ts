@@ -8,11 +8,13 @@ export type SystemSshBuildArgsOptions = {
   suppressOrcaControlMaster?: boolean
   gssapiOnly?: boolean
   nonInteractive?: boolean
+  /** OpenSSH asks for a FIDO PIN and touch even under BatchMode. OpenSSH older than 8.2 rejects this option. */
+  skipSecurityKeys?: boolean
   /** Keeps OpenSSH's channel-open failures on stderr even under a quieter configured LogLevel. */
   logChannelFailures?: boolean
   /** Only proven absence of a matching Host/Match block permits stored endpoint overrides; unknown keeps the alias authoritative. */
   aliasClaimedByConfig?: boolean
-  /** Dial OrcaVIP's held `ssh -L` forward instead of the target's proxy. See `system-ssh-loopback-route`. */
+  /** Dial Orca's held `ssh -L` forward instead of the target's proxy. See `system-ssh-loopback-route`. */
   loopbackRoute?: SystemSshLoopbackRouteArgs
   /** Server-alive probes for a long-lived unmultiplexed process, which no ControlMaster watches. */
   keepAlive?: boolean
@@ -34,13 +36,16 @@ export function buildSshArgs(target: SshTarget, options?: SystemSshBuildArgsOpti
     args.push('-F', options.configFile)
   }
   args.push('-o', options?.gssapiOnly || options?.nonInteractive ? 'BatchMode=yes' : 'BatchMode=no')
+  if (options?.skipSecurityKeys) {
+    args.push('-o', 'SecurityKeyProvider=none')
+  }
   if (options?.logChannelFailures) {
     // Why INFO: OpenSSH logs a refused forward channel at that level, below ERROR/QUIET.
     args.push('-o', 'LogLevel=INFO')
   }
   if (options?.gssapiOnly) {
     // Why: the probe must neither authenticate with a key nor open an OpenSSH
-    // credential prompt; failure belongs to OrcaVIP's existing ssh2 prompt path.
+    // credential prompt; failure belongs to Orca's existing ssh2 prompt path.
     args.push('-o', 'GSSAPIAuthentication=yes')
     args.push('-o', 'PreferredAuthentications=gssapi-with-mic')
   }
@@ -70,7 +75,7 @@ export function buildSshArgs(target: SshTarget, options?: SystemSshBuildArgsOpti
   return args
 }
 
-/** Saved-target routing and login args, separate from OrcaVIP transport options. */
+/** Saved-target routing and login args, separate from Orca transport options. */
 export function appendSshTargetDestinationArgs(
   args: string[],
   target: SshTarget,
@@ -236,7 +241,7 @@ function hasUserConfiguredControlMaster(
   if (!resolvedConfig) {
     return false
   }
-  // ControlPersist/ControlPath reuse existing masters; OrcaVIP also needs ControlMaster enabled to create one.
+  // ControlPersist/ControlPath reuse existing masters; Orca also needs ControlMaster enabled to create one.
   return (
     hasEnabledControlMaster(resolvedConfig.controlMaster) &&
     hasEnabledControlPath(resolvedConfig.controlPath)
@@ -296,7 +301,7 @@ function shouldUseOpenSshConfigHost(target: SshTarget): boolean {
   return isOpenSshConfigBackedTarget(target)
 }
 
-/** The saved keys in order. An older OrcaVIP can edit identityFile alone, so a list it no longer heads is stale. */
+/** The saved keys in order. An older Orca can edit identityFile alone, so a list it no longer heads is stale. */
 export function targetIdentityFiles(
   target: Pick<SshTarget, 'identityFile' | 'identityFiles'>
 ): string[] {
@@ -319,4 +324,9 @@ export function isOpenSshConfigBackedTarget(
   }
   // Legacy aliases differ from host; manual configHost=host still needs explicit port/identity args.
   return Boolean(target.configHost && target.configHost !== target.host)
+}
+
+/** The username `ssh -G` must be given; a config-backed host takes it from its config entry. */
+export function explicitSshUsername(target: SshTarget): string | undefined {
+  return isOpenSshConfigBackedTarget(target) ? undefined : target.username
 }

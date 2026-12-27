@@ -20,8 +20,6 @@ import { ConnectorWakePolls } from './connector-wake-polls'
 const HELLO_AFTER_SILENCE_MS = 10 * 60_000
 const REVIEW_FEATURE: contract.ConnectorCloudFeature = 'review'
 
-export type { ConnectorPollClientOptions } from './connector-machine'
-
 export class ConnectorPollClient {
   readonly seam: ExternalConversationSeam
   private readonly host: ExternalConversationHost
@@ -206,7 +204,7 @@ export class ConnectorPollClient {
       }
     }
     if (this.stopReason) {
-      console.warn(`[connector] OrcaVIP Cloud stopped this connection: ${this.stopReason}`)
+      console.warn(`[connector] Orca Cloud stopped this connection: ${this.stopReason}`)
     }
   }
 

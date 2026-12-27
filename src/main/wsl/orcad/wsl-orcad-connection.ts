@@ -221,6 +221,7 @@ export class WslOrcadConnectionManager {
         pastLiveTerminals: options.pastLiveTerminals,
         setAsideLeftovers: options.setAsideLeftovers,
         pairedOffer: options.freshPairing ? null : await this.enrolledOffer(key, environmentId),
+        recordedDistroId: await pairing.distroIdToHold(this.dependencies, options, environmentId),
         signal: options.signal,
         ...wslAddProgressReporter((pending) => {
           if (!quietProgress && !this.active.has(key) && stillCurrent()) {
@@ -279,7 +280,7 @@ export class WslOrcadConnectionManager {
           distro,
           remotePort: launch.port,
           localPort: preferredLocalPort,
-          label: `OrcaVIP server in WSL: ${label}`
+          label: `Orca server in WSL: ${label}`
         },
         this.dependencies.listen
       )

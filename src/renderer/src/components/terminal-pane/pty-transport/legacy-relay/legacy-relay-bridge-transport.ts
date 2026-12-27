@@ -1,5 +1,5 @@
 /**
- * A runtime pane whose terminal still runs inside an older OrcaVIP's relay: it reattaches through
+ * A runtime pane whose terminal still runs inside an older Orca's relay: it reattaches through
  * main's legacy relay bridge, and hands every other connect to the managed server's transport.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15, with src/main/ssh/legacy-relay/.
  *
@@ -234,7 +234,8 @@ export function createLegacyRelayBridgeTransport(ptyId: string, inner: PtyTransp
       : {}),
     getConnectionId: () => (bridged() ? null : inner.getConnectionId?.()),
     ownsRecovery: () => (bridged() ? false : (inner.ownsRecovery?.() ?? false)),
-    retryRecovery: () => (bridged() ? false : (inner.retryRecovery?.() ?? false)),
+    retryRecovery: (askedByUser) =>
+      bridged() ? false : (inner.retryRecovery?.(askedByUser) ?? false),
     reopenAfterHostReturned: () => !bridged() && (inner.reopenAfterHostReturned?.() ?? false),
     setOutputPaused: (paused, replayNeeded) => {
       if (!bridged()) {
@@ -290,6 +291,7 @@ export function createLegacyRelayBridgeTransport(ptyId: string, inner: PtyTransp
       return inner.resize(cols, rows, meta)
     },
     isConnected: () => (bridged() ? viewer !== null : inner.isConnected()),
+    isGridHoldKnown: () => bridged() || (inner.isGridHoldKnown?.() ?? true),
     getPtyId: () => (bridged() ? ptyId : inner.getPtyId()),
     isConnectPending: () => (bridged() ? false : (inner.isConnectPending?.() ?? false)),
     // Why not pending: selecting the bridge never drains the inner hold.

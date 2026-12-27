@@ -3,15 +3,15 @@ import {
   distinctAskers,
   OWNER_ACTS_FOR,
   type BotRequestAsker
-} from '../../../shared/bots/bot-acts-for'
-import { runActsFor } from '../../../shared/bots/bot-home-of'
+} from '../../../shared/bots/access/bot-acts-for'
+import { runActsFor } from '../../../shared/bots/chats/bot-home-of'
 import { carriedAskersOf, stampedPerson } from './bot-stamped-askers'
-import { isRootUserMessage } from '../bot-turn-messages'
+import { isRootUserMessage } from '../turns/bot-turn-messages'
 
 /**
- * Whom a conversation OrcaVIP has no record for acts for, read from its first message: the person the
+ * Whom a conversation Orca has no record for acts for, read from its first message: the person the
  * cloud stamped, the people a bot request was for, or the owner for the owner's own message, an event
- * no one asked through and an automation's prompt (from automations made before OrcaVIP recorded who made
+ * no one asked through and an automation's prompt (from automations made before Orca recorded who made
  * them). Null before any message.
  */
 export function firstMessageActsFor(

@@ -35,7 +35,7 @@ const host = vi.hoisted(() => ({
   },
   serialize: (_sessionId: string, work: () => Promise<boolean>) => work(),
   hasSession: () => false,
-  isSessionTabVisible: () => false,
+  tabs: { isSessionTabVisible: () => false },
   mutations: { removeStatus: vi.fn() }
 }))
 vi.mock('../../../native-chat/agent-session-wire/host/structured-agent-session-registry', () => ({
@@ -44,7 +44,7 @@ vi.mock('../../../native-chat/agent-session-wire/host/structured-agent-session-r
 
 vi.mock('../../../codex/history/cleanup/codex-archived-rollout-discovery', () => ({
   createHostChatHistorySessionLister: () => async () => {
-    throw new Error('A selected OrcaVIP chat sweep must never list transcripts')
+    throw new Error('A selected Orca chat sweep must never list transcripts')
   }
 }))
 

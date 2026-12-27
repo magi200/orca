@@ -41,8 +41,6 @@ import {
 
 const NOOP = (): void => {}
 
-export type { NativeChatMediaViewerProps } from './native-chat-media-viewer-props'
-
 /** Full-window image viewer with notes: Annotate, numbered pins and boxes, and a Notes panel. */
 export function NativeChatMediaViewer(props: Viewer.NativeChatMediaViewerProps): React.JSX.Element {
   return (
@@ -225,7 +223,7 @@ function ViewerBody({
   // While a video is annotated it holds still and fitted.
   const still = useNativeChatVideoAnnotatingStill(isVideo && annotating, fullPanZoom, video.player)
   const { panZoom } = still
-  // ⌘+ ⌘− ⌘0 zoom here as in OrcaVIP's other image viewers.
+  // ⌘+ ⌘− ⌘0 zoom here as in Orca's other image viewers.
   useViewerZoomCommands(panZoom, 'popup')
   const { setCanvas, canvasHandlers, cursor, scale, offset: viewOffset } = panZoom
   const imageCursor = !annotating && (cursor === 'zoom-in' || cursor === 'zoom-out')
@@ -267,8 +265,7 @@ function ViewerBody({
     editor.closeEditor()
     setAnnotating(false)
   }
-  const finishAnnotating =
-    !isVideo && (editor.notes.length || editor.hasUnadded) ? close : leaveAnnotationMode
+  const finishAnnotating = isVideo ? leaveAnnotationMode : close
   const place: typeof editor.place = (mark, time) => {
     setPanelHidden(false)
     return editor.place(mark, time)

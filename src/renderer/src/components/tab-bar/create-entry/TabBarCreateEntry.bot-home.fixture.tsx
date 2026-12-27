@@ -132,7 +132,7 @@ function searchCase(
           id: targetBot.folderWorkspaceId,
           projectGroupId: 'bots',
           name: targetBot.name,
-          folderPath: `/home/me/.orcavip/bots/${targetBot.folder}`
+          folderPath: `/home/me/.orca/bots/${targetBot.folder}`
         })
       ],
       detectedAgentIds: agents,

@@ -324,7 +324,7 @@ it('stores a delivered kill in the form older builds read and reads only that ex
 it('round-trips optional evictedIdle death evidence and reads older evidence without it', () => {
   const base = {
     kind: 'exit-observed' as const,
-    detail: 'closed by OrcaVIP',
+    detail: 'closed by Orca',
     observedAt: 40,
     ownerFence: 2
   }
@@ -365,7 +365,8 @@ it('round-trips botContextKeys, preserves old rows without it, and drops malform
     memory: 'memory-hash',
     recentChats: 'recent-hash',
     idleItems: '[[7,"e10"]]',
-    personTurns: '4'
+    personTurns: '4',
+    readThrough: 'epoch:12'
   }
   const withKeys = { ...agentSessionRecordFixture(), botContextKeys: keys }
   const stored = encodeAgentSessionRecord(withKeys)

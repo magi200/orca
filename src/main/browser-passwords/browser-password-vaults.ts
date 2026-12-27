@@ -5,16 +5,11 @@ import {
   browserPasswordVaultDeleted,
   type BrowserPasswordStoreResult
 } from './browser-password-vault-file'
-import {
-  configureBrowserPasswordVaults,
-  getBrowserPasswordVaultProfileDirectory
-} from './browser-password-vault-directory'
-
-export { configureBrowserPasswordVaults }
+import { getBrowserPasswordVaultProfileDirectory } from './browser-password-vault-directory'
 
 const BROWSER_PASSWORD_VAULT_DIRECTORY = 'browser-passwords'
 
-// Why keyed by file path: the same browser profile id ('default') exists in every OrcaVIP profile.
+// Why keyed by file path: the same browser profile id ('default') exists in every Orca profile.
 const vaults = new Map<string, BrowserPasswordStore>()
 
 function vaultFilePath(browserProfileId: string): string {

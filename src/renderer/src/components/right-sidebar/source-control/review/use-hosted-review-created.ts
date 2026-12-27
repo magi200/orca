@@ -1,4 +1,8 @@
 import { useSourceControlScope } from '../panel/worktree-scope'
+import {
+  forgetCreateReviewDraft,
+  type WorktreeOperationStore
+} from '../panel/worktree-operation-store'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 import {
@@ -31,6 +35,7 @@ export function useSourceControlHostedReviewCreated({
   linkedGitHubPR,
   linkedGitLabMR,
   linkedGiteaPR,
+  operationStore,
   refreshActiveGitStatusAfterMutation,
   setRightSidebarOpen,
   setRightSidebarTab,
@@ -48,6 +53,7 @@ export function useSourceControlHostedReviewCreated({
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
+  operationStore: WorktreeOperationStore
   refreshActiveGitStatusAfterMutation: SourceControlStatusRefresh['refreshActiveGitStatusAfterMutation']
   setRightSidebarOpen: SourceControlStoreActions['setRightSidebarOpen']
   setRightSidebarTab: SourceControlStoreActions['setRightSidebarTab']
@@ -86,6 +92,7 @@ export function useSourceControlHostedReviewCreated({
       if (!repoPath || !repoId || !branch) {
         return
       }
+      forgetCreateReviewDraft(operationStore, branch)
       const copy = localizedHostedReviewCopy(
         resolveSupportedHostedReviewCopyProvider(result.provider)
       )
@@ -140,7 +147,7 @@ export function useSourceControlHostedReviewCreated({
         toast.warning(
           translate(
             'auto.components.right.sidebar.SourceControl.0453ca3a9a',
-            '{{value0}} created, but OrcaVIP could not refresh it yet.',
+            '{{value0}} created, but Orca could not refresh it yet.',
             { value0: copy.titleLabel }
           ),
           {
@@ -173,6 +180,7 @@ export function useSourceControlHostedReviewCreated({
       linkedGiteaPR,
       linkedGitHubPR,
       linkedGitLabMR,
+      operationStore,
       updateWorktreeMeta
     ]
   )

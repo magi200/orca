@@ -58,7 +58,7 @@ export class StructuredSessionLocations {
     // A folder key carries no path, so any row of that id (the host's twin) owns the selector.
     const twin =
       project?.kind === 'folder' &&
-      (this.host.getStore()?.getFolderWorkspaces?.() ?? []).some((row) => row.id === project.id)
+      (this.host.getStore()?.getFolderWorkspaces() ?? []).some((row) => row.id === project.id)
     if (!project || twin) {
       return null
     }
@@ -96,7 +96,7 @@ export class StructuredSessionLocations {
     }
     const folderScope = parseWorkspaceKey(target.worktree.id)
     // The floating workspace is a plain directory with no repo git options, which is exactly what
-    // `folder` denotes here — it describes how OrcaVIP manages the place, not whether git is in it.
+    // `folder` denotes here — it describes how Orca manages the place, not whether git is in it.
     const folderWorkspace =
       folderScope?.type === 'folder' || isFloatingWorkspaceId(target.worktree.id)
     return this.locate({

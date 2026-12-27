@@ -1,5 +1,5 @@
 import { useCallback, useContext, useMemo } from 'react'
-import { isHtmlFilePath } from '@/components/terminal-pane/links/files/local-html-file-destinations'
+import { isHtmlFilePath } from '@/lib/files/open/local-html-file-destinations'
 import { openDetectedFilePath } from '@/components/terminal-pane/links/files/terminal-file-open-routing'
 import {
   getTerminalFileContext,
@@ -74,7 +74,7 @@ function buildPreviewMenuActions({
     if (shouldOpenTerminalFileWithSystemDefault(fileContext)) {
       const orcaLabel = t(
         'components.native-chat.textAttachmentPreview.openInOrcaBrowser',
-        'Open in OrcaVIP browser'
+        'Open in Orca browser'
       )
       const systemLabel = t(
         'components.native-chat.textAttachmentPreview.openInSystemBrowser',

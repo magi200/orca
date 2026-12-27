@@ -17,7 +17,7 @@ import { basename } from '@/lib/path'
 import { notebookVenvParent } from '../../../../../../shared/editor/notebooks/notebook-venv-location'
 import { cancelSetup, createVirtualEnvironment, installIpykernel } from './ipynb-kernel-session'
 import { ipykernelInstallCommand, venvSetupCommand } from './ipynb-kernel-setup-commands'
-import type { KernelSetup } from './ipynb-kernel-store'
+import type { KernelSetup } from '@/lib/editor/notebook/ipynb-kernel-store'
 
 type SetupMode = 'install' | 'venv' | 'installing' | 'creating-venv'
 
@@ -41,7 +41,7 @@ function setupCopy(mode: SetupMode, env: string, folder: string, t: Translate = 
         ),
         description: t(
           'auto.components.editor.IpynbViewer.venvDescription',
-          "OrcaVIP will create a .venv in {{folder}} from '{{env}}', install ipykernel into it, and run this notebook there.",
+          "Orca will create a .venv in {{folder}} from '{{env}}', install ipykernel into it, and run this notebook there.",
           { env, folder }
         ),
         action: t('auto.components.editor.IpynbViewer.createVenv', 'Create .venv')

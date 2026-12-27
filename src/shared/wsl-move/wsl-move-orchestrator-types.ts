@@ -62,7 +62,7 @@ export type WslMoveOrchestratorState =
   | { kind: 'waiting-for-host'; migrationId: string }
   /** `waits`: uncounted checks so far (an earlier move still settling), for their cap. */
   /** `retries`: failures that paused nothing, which back off on their own and never park. */
-  /** `error`: why the host would not connect. */
+  /** `error`: why the host would not connect. `detail`: the refusal's own, which says what the user can do. */
   | {
       kind: 'backoff'
       nextAttemptAt: number
@@ -70,6 +70,7 @@ export type WslMoveOrchestratorState =
       waits?: number
       retries?: number
       error?: string
+      detail?: string
     }
   | {
       kind: 'parked'
@@ -77,7 +78,7 @@ export type WslMoveOrchestratorState =
       until?: number
       /** For `declined`: which choice of the user's declined it. */
       cause?: WslMoveOrchestratorDeclineCause
-      /** Held because OrcaVIP set aside an unreadable record that may have held the user's decline. */
+      /** Held because Orca set aside an unreadable record that may have held the user's decline. */
       stateLost?: true
       /** For `path-conflict`: the path the host already lists under another project. */
       conflictPath?: string
@@ -93,7 +94,7 @@ export type WslMoveOrchestratorState =
    * The distro's name is registered under a new GUID (replaced, or restored from a backup).
    * Only the user's Move or Remove settles it; nothing is restored and nothing starts on its own.
    * Older builds' `restore-offered` is read as this. `unreachable`: the user's Move could not
-   * reach the host (the distro is stopped); OrcaVIP never starts it, so the user does. `error`: the
+   * reach the host (the distro is stopped); Orca never starts it, so the user does. `error`: the
    * running distro's host would not connect, and why.
    */
   | {
@@ -149,7 +150,7 @@ export type WslMoveOrchestratorRecord = {
    */
   retakeAutomations?: string[]
   /**
-   * What OrcaVIP's own moves (Stage 2) did while the user was away, shown until they dismiss it,
+   * What Orca's own moves (Stage 2) did while the user was away, shown until they dismiss it,
    * whatever state the distro reaches since.
    */
   notice?: WslMoveOrchestratorNotice
@@ -169,8 +170,8 @@ export type WslMoveOrchestratorRecord = {
 export type WslMoveOrchestratorNotice =
   /**
    * It moved the distro's projects. `pending`: it may have reached the host; shown once committed.
-   * `skipped`: repos it left on this computer because their folder is already a project on the
-   * host or another moved project's (ids and reasons only, at most WSL_MOVE_NOTICE_SKIPPED_MAX);
+   * `skipped`: projects it left on this computer (ids and reasons only, at most
+   * WSL_MOVE_NOTICE_SKIPPED_MAX);
    * `skippedMore` counts any past that.
    */
   | {
@@ -183,18 +184,29 @@ export type WslMoveOrchestratorNotice =
   /** It stopped for good and needs the user. */
   | { kind: 'needs-attention'; reason: WslMoveOrchestratorParkReason }
   /**
-   * It found nothing it could move: every project left is a repo whose folder is already a project
-   * on the host, or another's of this distro. Same shape as a moved notice's `skipped`.
+   * It found nothing it could move: every project left has a reason to stay. Same shape as a
+   * moved notice's `skipped`.
    */
   | { kind: 'left-behind'; skipped: WslMoveNoticeSkipped[]; skippedMore?: number }
 
 /** The most skipped repos a moved notice keeps; the rest are only counted. */
 export const WSL_MOVE_NOTICE_SKIPPED_MAX = 20
 
-/** A repo an automatic move left on this computer, and why (see wsl-move-host-path-conflicts). */
+/** Why a project stays that the user hears of once: a path conflict, or saved state that can't move. */
+export const WSL_MOVE_NOTICE_SKIPPED_REASONS = [
+  'host-path-conflict',
+  'move-path-duplicate',
+  'saved-state-blocked',
+  'shared-automation-blocked',
+  'saved-state-clash'
+] as const
+
+/** A project an automatic move left on this computer, and why. */
 export type WslMoveNoticeSkipped = {
   id: string
-  reason: 'host-path-conflict' | 'move-path-duplicate'
+  /** Absent for a repo, as older builds wrote it. */
+  kind?: 'folder'
+  reason: (typeof WSL_MOVE_NOTICE_SKIPPED_REASONS)[number]
 }
 
 /** One moved project a replaced distro's host could not re-take. */
@@ -209,7 +221,7 @@ export type WslMoveNewDistroProject = {
    * its move had not finished.
    */
   folder: 'missing' | 'present'
-  /** The user removed it from OrcaVIP's lists; a later Move to host keeps that. */
+  /** The user removed it from Orca's lists; a later Move to host keeps that. */
   removed?: true
   /** The user added its folder on the host; a later Move to host keeps that. */
   added?: true
@@ -222,13 +234,15 @@ export type WslMoveOrchestratorAnswer =
 /** What the user asked of a distro's move from its status line or its move prompt. */
 export type WslMoveOrchestratorUserAction =
   | 'retry'
+  /** The user took the offer to move to a replaced distro's host; `retry` never does. */
+  | 'move-to-new-host'
   | 'not-now'
   | 'decline'
-  /** Removes the projects a replaced distro lacked from OrcaVIP's lists. */
+  /** Removes the projects a replaced distro lacked from Orca's lists. */
   | 'remove-not-found'
   /** The renderer added these present projects' folders on the host (`projects`: kind:id keys). */
   | 'added-on-host'
-  /** The user dismissed the notice of a move OrcaVIP made on its own. */
+  /** The user dismissed the notice of a move Orca made on its own. */
   | 'notice-seen'
 
 export const WSL_MOVE_ORCHESTRATOR_STATUS_CHANNEL = 'wslMoveOrchestrator:status'

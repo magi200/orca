@@ -18,6 +18,7 @@ import type { ProviderTimelineSettlementResolution } from '../../agent-session-t
 export type JournalHistoryResolution = {
   kind: 'history-catch-up'
   expectedCursor: AgentJournalCursor
+  codexHelperQueue?: { lineage: string[]; children: string[] }
   toolTurns?: readonly [string, string][]
   expectedItems: readonly { key: string; canonicalItemId: string; revision: number }[]
   /** Each mutation's JSON: main posts strings, not their object graph. */
@@ -34,12 +35,17 @@ export function journalHistoryResolutionBytes(
   {
     serializedMutations,
     expectedItems,
+    codexHelperQueue,
     toolTurns
-  }: Pick<JournalHistoryResolution, 'serializedMutations' | 'expectedItems' | 'toolTurns'>
+  }: Pick<
+    JournalHistoryResolution,
+    'serializedMutations' | 'expectedItems' | 'toolTurns' | 'codexHelperQueue'
+  >
 ): number {
   const envelope = JSON.stringify({
     settlementId,
     mutations: [],
+    codexHelperQueue,
     toolTurns,
     ...(expectedItems.length ? { expectedItems } : {})
   })
@@ -75,7 +81,7 @@ export type JournalWriterStep =
       kind: 'creation-fact'
       epoch: string
       reservedBytes: number
-      /** OrcaVIP's own cards and status lines; each named once by its identity. */
+      /** Orca's own cards and status lines; each named once by its identity. */
       body: AgentJournalOrcaCardItem | AgentJournalPlainStatusItem
     })
   | {

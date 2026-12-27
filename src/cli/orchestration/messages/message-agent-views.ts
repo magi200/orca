@@ -5,7 +5,7 @@ import {
   type OrchestrationCheckOutput,
   type OrchestrationMessageSummary
 } from '../../../shared/orchestration/mailbox/orchestration-check-output'
-import { formatBotItemReportHint } from '../../../shared/bots/bot-item-report-hint'
+import { formatBotItemReportHint } from '../../../shared/bots/items/bot-item-report-hint'
 import { formatReportFollowUpLine } from '../../../shared/orchestration/mailbox/orchestration-report-follow-up'
 import { escapeTerminalControlCharacters } from '../../../shared/terminal/output/terminal-control-character-escape'
 import { formatFieldPairs, orchestrationCliName, type OrchestrationAgentView } from '../agent-view'
@@ -28,7 +28,7 @@ export type MessageView = {
   followUp?: string
   /** The open item a finished worker was started for, and how to update it. */
   forItem?: string
-  // Kept nested so sender-written payload can never stand in for OrcaVIP's own fields.
+  // Kept nested so sender-written payload can never stand in for Orca's own fields.
   payload?: Record<string, unknown> | string
 }
 

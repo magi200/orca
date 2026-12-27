@@ -1,14 +1,14 @@
 import { runProcessSync } from '@orca/process-host'
-import type { RuntimeMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
-import type { RuntimeRpcFailure } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../../shared/app-lifecycle/launch/single-instance-exit-code'
+import type { RuntimeMetadata } from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
+import type { RuntimeRpcFailure } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '#shared/app-lifecycle/launch/single-instance-exit-code'
 import {
   clearServeAbortPark,
   isServeAbortParkActive,
   readServeAbortPark,
   SERVE_ABORT_PARK_EXIT_CODE,
   writeServeAbortPark
-} from '../../../../shared/remote-runtime/serve-supervisor/serve-abort-park'
+} from '#shared/remote-runtime/serve-supervisor/serve-abort-park'
 import { tryReadMetadata } from '../../profile/metadata'
 import {
   probeRuntimeListener,
@@ -67,7 +67,7 @@ export function serveProfileRefusalMessage(
   verdict: Exclude<ServeProfileVerdict, { verdict: 'absent' }>
 ): string {
   const who = verdict.pid === null ? 'another process' : `pid ${verdict.pid}`
-  const lead = `[serve] OrcaVIP is already running for this userData profile as ${who}`
+  const lead = `[serve] Orca is already running for this userData profile as ${who}`
   if (verdict.verdict === 'live') {
     return verdict.evidence === 'rpc'
       ? `${lead}; not starting a second process. Run \`orca status\` to inspect it, or stop it before serving again.`

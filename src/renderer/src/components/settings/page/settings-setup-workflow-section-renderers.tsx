@@ -8,6 +8,7 @@ import { GeneralPane } from '../general/GeneralPane'
 import { IntegrationsHostBadge, IntegrationsPane } from '../integrations/IntegrationsPane'
 import { MobileSettingsPane } from '../mobile/MobileSettingsPane'
 import { OrcaAccountSettingsPane } from '../accounts/orca/OrcaAccountSettingsPane'
+import { OrcaAccountOptionalBadge } from '../accounts/orca/OrcaAccountOptionalBadge'
 import { ServerOrcaAccountPane } from '../accounts/orca/ServerOrcaAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { SettingsSetupGuidePane } from '../setup-guide/SettingsSetupGuidePane'
@@ -21,7 +22,6 @@ import {
   type SettingsRenderContext
 } from './settings-render-context'
 import { isNestedSettingsSection } from '../navigation/settings-pages'
-import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 
@@ -34,16 +34,17 @@ export function renderOrcaAccountSettingsSection(
   return model.showDesktopOnlySettings ? (
     <SettingsSection
       id="orca-account"
-      title={t('auto.components.settings.orcaAccount.title', 'OrcaVIP Account')}
+      title={t('auto.components.settings.orcaAccount.title', 'Orca Account')}
+      badgeAccessory={serverName === null ? <OrcaAccountOptionalBadge /> : null}
       description={
         serverName === null
           ? t(
               'auto.components.settings.orcaAccount.description',
-              'Share work instantly and reach your desktop from OrcaVIP Mobile wherever you are.'
+              'Share work instantly and reach your desktop from Orca Mobile wherever you are.'
             )
           : t(
               'components.settings.orcaAccount.server.sectionDescription',
-              'The OrcaVIP account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.',
+              'The Orca account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.',
               { host: serverName }
             )
       }
@@ -51,14 +52,10 @@ export function renderOrcaAccountSettingsSection(
     >
       {!view.isSectionMounted('orca-account') ? null : !model.settingsHostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
+      ) : model.settingsHostScope.target.kind === 'environment' ? (
+        <ServerOrcaAccountPane environmentId={model.settingsHostScope.target.environmentId} />
       ) : (
-        <SettingsGroup bodyClassName="py-4">
-          {model.settingsHostScope.target.kind === 'environment' ? (
-            <ServerOrcaAccountPane environmentId={model.settingsHostScope.target.environmentId} />
-          ) : (
-            <OrcaAccountSettingsPane />
-          )}
-        </SettingsGroup>
+        <OrcaAccountSettingsPane />
       )}
     </SettingsSection>
   ) : null
@@ -75,7 +72,7 @@ export function renderSetupGuideSettingsSection(
       title={t('auto.components.settings.Settings.6d119427ef', 'Onboarding checklist')}
       description={t(
         'auto.components.settings.Settings.6855b0f77d',
-        'Finish the core workflows that make OrcaVIP useful for parallel agent work.'
+        'Finish the core workflows that make Orca useful for parallel agent work.'
       )}
       searchEntries={navigation.getSectionSearchEntries('setup-guide')}
       bodyClassName="overflow-hidden"
@@ -181,7 +178,7 @@ export function renderMobileSettingsSection(
     <SettingsSection
       id="mobile"
       title={t('auto.components.settings.Settings.c40dadaac8', 'Mobile')}
-      badge="Beta"
+      badge={t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')}
       description={
         serverName === null
           ? t(
@@ -234,7 +231,7 @@ export function renderArtifactsSettingsSection(
     <SettingsSection
       id="artifacts"
       title={t('auto.components.settings.artifacts.title', 'Artifacts')}
-      badge="Beta"
+      badge={t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')}
       description={t(
         'auto.components.settings.artifacts.description',
         'Share HTML and Markdown files with your team and manage their public links.'
@@ -264,7 +261,7 @@ export function renderShareSkillsSettingsSection(
     <SettingsSection
       id="share-skills"
       title={t('auto.components.settings.shareSkills.ca754fefa1', 'Share skills')}
-      badge="Beta"
+      badge={t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')}
       description={t(
         'auto.components.settings.shareSkills.description',
         'Share your skills with an unlisted link. Anyone who has it can install them.'
@@ -335,7 +332,7 @@ export function renderWorkspaceCleanupSettingsSection(
       title={t('components.settings.workspaceCleanup.title', 'Workspace Cleanup')}
       description={t(
         'components.settings.workspaceCleanup.description',
-        'OrcaVIP rechecks for unsaved work before removing workspaces.'
+        'Orca rechecks for unsaved work before removing workspaces.'
       )}
       searchEntries={navigation.getSectionSearchEntries('workspace-cleanup')}
     >

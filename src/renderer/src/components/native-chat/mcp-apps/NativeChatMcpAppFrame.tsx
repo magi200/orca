@@ -12,7 +12,7 @@ import { Minimize2 } from 'lucide-react'
 import { hasCustomTitleBar, hasMacTrafficLights } from '@/app-shell/chrome/app-window-chrome'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
-import { ConfirmationDialogContext } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { ConfirmationDialogContext } from '@/lib/confirmation/confirmation-dialog-context'
 import { useTranslate } from '@/i18n/use-translate'
 import { openOwnedHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -270,7 +270,7 @@ export function NativeChatMcpAppFrame({
           if (document.activeElement !== frame || navigator.userActivation?.isActive !== true) {
             throw new Error('Links open only from a click in the app.')
           }
-          // The app's server is no workspace's host; the link always leaves OrcaVIP for the browser.
+          // The app's server is no workspace's host; the link always leaves Orca for the browser.
           openOwnedHttpLink(url, { sourceOwner: { kind: 'local' }, forceSystemBrowser: true })
         },
         // Full screen fills the window; the inline height waits for the app's return.
@@ -409,7 +409,7 @@ export function NativeChatMcpAppFrame({
           name={`${MCP_APP_FRAME_NAME_PREFIX}${built.proof}`}
           title={t('components.native-chat.mcpApp.title', '{{server}} app', { server: app.server })}
           srcDoc={built.srcDoc}
-          // Never allow-same-origin: the opaque origin keeps the app away from OrcaVIP's own.
+          // Never allow-same-origin: the opaque origin keeps the app away from Orca's own.
           sandbox="allow-scripts allow-forms"
           referrerPolicy="no-referrer"
           className={cn(

@@ -11,18 +11,17 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import { isRuntimePathAbsolute } from '../../../../shared/file-access/cross-platform-path'
 import { assertMayDeleteCheckout } from '../../../workspaces/ownership/settle-own-checkouts'
-import { assertMayDeleteWithRecord } from '../../../../shared/worktree/visibility/own-creation-record'
+import { assertMayDeleteWithRecord } from '#shared/worktree/visibility/own-creation-record'
 import { differentCheckoutAtPathError } from '../../../../shared/worktree/removal/removal'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {
   captureAcceptedCheckoutGuard,
   type AcceptedCheckoutGuard
 } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
-import { readWorktreeMetaForHost } from '../../../persistence/host-qualified-worktree-meta'
 import { failedWorktreeRemovals } from '../../../workspaces/removal/worktree-removal-table'
 import { areWorktreePathsEqual } from '../../../git/worktrees/catalog/worktree-path-comparison'
 import type { RepoWorktreeRowDeps } from '../catalog/repo-worktree-row-resolution'
@@ -192,11 +191,7 @@ export async function assertMayDeleteRemovalTarget(
 }
 
 function removalTargetMeta(store: RuntimeStore, id: string, hostId?: ExecutionHostId) {
-  return hostId && store.peekWorktreeMetaForHost
-    ? store.peekWorktreeMetaForHost(id, hostId)
-    : hostId && store.getWorktreeMetaForHost
-      ? readWorktreeMetaForHost(store, id, hostId)
-      : store.getWorktreeMeta(id)
+  return hostId ? store.peekWorktreeMetaForHost(id, hostId) : store.getWorktreeMeta(id)
 }
 
 export function assertRuntimeWorktreeRemovalRepoUnchanged(
@@ -204,7 +199,7 @@ export function assertRuntimeWorktreeRemovalRepoUnchanged(
   target: RuntimeWorktreeRemovalTarget
 ): void {
   const repo = target.owner?.kind === 'resolved' ? target.owner.repo : undefined
-  if (!repo || !store.getRepoForHost) {
+  if (!repo) {
     return
   }
   const current = store.getRepoForHost(repo.id, getRepoExecutionHostId(repo))

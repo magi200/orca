@@ -11,10 +11,10 @@ import {
   slackMembersOf,
   type BotMember
 } from '../../../../src/shared/bot-types'
-import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/bot-templates'
-import type { BotPeopleFound } from '../../../../src/shared/bots/bot-people-found'
+import { BOT_CONNECTOR_NAMES } from '../../../../src/shared/bots/create/bot-templates'
+import type { BotPeopleFound } from '../../../../src/shared/bots/access/bot-people-found'
 import { chatAppConnectors, searchError, type ChatAppReads } from './who-can-ask-chat-apps'
-import type { BotAccessConnector } from '../../../../src/shared/bots/bot-access-reach'
+import type { BotAccessConnector } from '../../../../src/shared/bots/access/bot-access-reach'
 import {
   gitHubLinkedAccounts,
   type ConnectorGitHubState
@@ -273,7 +273,7 @@ export function whoCanAskConnectors({
     }
   }
   const connectors = Object.values(lists).flat()
-  // Someone no list shows (their workspace or org left outside OrcaVIP) can still be removed.
+  // Someone no list shows (their workspace or org left outside Orca) can still be removed.
   const shown = new Set(connectors.flatMap((connector) => connector.listed))
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: `lists` is a Record of exactly these keys.
   for (const kind of Object.keys(lists) as BotAccessConnector[]) {

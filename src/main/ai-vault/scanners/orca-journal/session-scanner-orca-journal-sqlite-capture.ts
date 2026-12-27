@@ -79,7 +79,7 @@ function streamVisibleMessages(
     )
   if (rows.length > OPENCODE_CAPTURE_RECORD_LIMIT) {
     throw new Error(
-      `OrcaVIP journal capture exceeded ${OPENCODE_CAPTURE_RECORD_LIMIT} messages; no partial read was published.`
+      `Orca journal capture exceeded ${OPENCODE_CAPTURE_RECORD_LIMIT} messages; no partial read was published.`
     )
   }
   for (const raw of rows) {
@@ -117,7 +117,8 @@ function captureOrcaJournalSessionInSnapshot(
 ): OrcaJournalCaptureOutcome {
   const visible = readOrcaJournalVisibleMessages(db, {
     orcaSessionId: args.orcaSessionId,
-    folderWorkspacePathsById: args.folderWorkspacePathsById
+    folderWorkspacePathsById: args.folderWorkspacePathsById,
+    taskFolderRootsByWorkspaceId: args.taskFolderRootsByWorkspaceId
   })
   if (!visible) {
     return EMPTY_OUTCOME
@@ -158,7 +159,7 @@ export function captureOrcaJournalSqliteSession(
   if (!existsSync(args.dbPath)) {
     return { ...EMPTY_OUTCOME, messages: [] }
   }
-  const { result, messages } = captureWithTextBudget('OrcaVIP journal', (sink) =>
+  const { result, messages } = captureWithTextBudget('Orca journal', (sink) =>
     readOpenCodeDatabase({
       dbPath: args.dbPath,
       read: (db) =>

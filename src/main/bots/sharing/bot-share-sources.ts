@@ -21,10 +21,11 @@ import {
   type BotPackageConnector,
   type BotPackageV1,
   type BotShareLeftOut
-} from '../../../shared/bots/bot-package'
+} from '../../../shared/bots/sharing/bot-package'
 import type { Repo } from '../../../shared/repository/repo-types'
-import { assertBotHomePresent, botHomeFolder } from '../bot-home'
-import { localSkillProjects } from '../bot-skill-projects'
+import { assertBotHomePresent, botHomeFolder } from '../workspaces/bot-home'
+import { wslBridgeOfflineDistroOfPath } from '../../wsl/host-lifecycle/wsl-bridge-offline'
+import { localSkillProjects } from '../skills/bot-skill-projects'
 import { ownPath, validPartName, type Home } from './bot-share-own-path'
 import { readShareSkills, type BotShareSkill } from './bot-share-skills'
 import {
@@ -32,8 +33,8 @@ import {
   type BotShareSkillListing,
   type BotShareSkillsRead
 } from './bot-share-skill-reads'
-import { botToolCredentialHeaderNames } from '../bot-tool-credentials'
-import { botToolsPath, readBotToolServers } from '../bot-tools-file'
+import { botToolCredentialHeaderNames } from '../tools/bot-tool-credentials'
+import { botToolsPath, readBotToolServers } from '../tools/bot-tools-file'
 import { landingLine } from './bot-package-transport'
 import { stripPngMetadata } from './png-metadata-strip'
 import { InvalidArgumentError } from '../../runtime/rpc/core'
@@ -54,10 +55,10 @@ export type BotShareable = {
   connectors: BotPackageConnector[]
 }
 
-/** `.orcavip/bot-tools.json`, as the tools file module names it. */
+/** `.orca/bot-tools.json`, as the tools file module names it. */
 const BOT_TOOLS_FILE_SEGMENTS = relative('home', botToolsPath('home')).split(sep)
 
-const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; OrcaVIP shares only the bot's own files."
+const SHARE_SOUL_MISSING = "SOUL.md is missing or is a link; Orca shares only the bot's own files."
 
 /** An HTTP tool's address without its sign-in part, query or fragment; the path stays. */
 function shareableToolUrl(url: string): string {
@@ -178,7 +179,7 @@ async function readMemory(
     .sort((left, right) => left.topic.localeCompare(right.topic, 'en-US'))
 }
 
-/** The bot's tools file, read only when neither it nor `.orcavip` is a link. */
+/** The bot's tools file, read only when neither it nor `.orca` is a link. */
 async function readOwnToolServers(
   home: Home,
   leftOut: BotShareable['leftOut']
@@ -276,7 +277,9 @@ export async function readBotShareable(
     const roots = await Promise.all(
       skillProjects.map(async (project) => ({
         ...project,
-        real: await realpath(project.path).catch(() => null)
+        real: wslBridgeOfflineDistroOfPath(project.path)
+          ? null
+          : await realpath(project.path).catch(() => null)
       }))
     )
     const listSkills = async (signal?: AbortSignal): Promise<BotShareSkillListing> => {

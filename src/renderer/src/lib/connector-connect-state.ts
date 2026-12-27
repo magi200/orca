@@ -1,6 +1,6 @@
 // One "Connect Linear" / "Connect GitHub" / Sign in with Slack trip per host and source, as every setup surface sees it.
-// The host runs the trip as its own OrcaVIP account; this window opens its page in this computer's
-// regular browser (returning via an `orca://` deep link) or in the server's own OrcaVIP browser tab.
+// The host runs the trip as its own Orca account; this window opens its page in this computer's
+// regular browser (returning via an `orca://` deep link) or in the server's own Orca browser tab.
 import { refreshAfterConnectorConnect } from './connector-connect-refresh'
 import {
   CONNECTOR_TRIP_CANCELLED as CANCELLED,
@@ -87,11 +87,11 @@ export async function startConnectorConnect(
     destination?: ConnectorBrowser
     /** The surface starting it, which alone carries on once it links (see useResumeAfterConnect). */
     owner?: string
-    /** Where the page opened, e.g. so a dialog in front of OrcaVIP's browser can step aside. */
+    /** Where the page opened, e.g. so a dialog in front of Orca's browser can step aside. */
     onOpened?: (destination: HttpLinkDestination) => void
     /** GitHub: the trip adds access, for `workspace` if named (see ConnectorConnectStartRequest). */
     addAccess?: { workspace?: string }
-    /** A host too old to add access: the trip is dropped before its page opens. */
+    /** A host too old to add access, or to return it to this browser: no sign-in page opens. */
     onOlderHost?: () => void
   } = {}
 ): Promise<void> {
@@ -106,7 +106,9 @@ export async function startConnectorConnect(
   if (destination === 'regular' && hostId !== LOCAL_EXECUTION_HOST_ID) {
     const resolved = await resolvePairedConnectorReturn(hostId, Boolean(bot), FAILED.error)
     if (!resolved.ok) {
-      await settle(hostId, source, request, resolved)
+      const older = resolved.olderHost && request === trip.latest ? options.onOlderHost : undefined
+      await settle(hostId, source, request, older ? { ok: false, error: CANCELLED } : resolved)
+      older?.()
       return
     }
     if (request !== trip.latest) {
@@ -230,7 +232,7 @@ export async function startConnectorConnect(
     await settle(hostId, source, request, { ok: true, value: result.value })
     return
   }
-  // No loopback on the host: the trip ends at the client loopback or "Open OrcaVIP", or expires.
+  // No loopback on the host: the trip ends at the client loopback or "Open Orca", or expires.
   setTimeout(
     () => {
       forgetPairedConnectorReturn(source, pairedReturn)
@@ -269,7 +271,7 @@ export async function connectAnotherAccount(
   await startConnectorConnect(hostId, source, { ...options, switchAccount: true })
 }
 
-/** The "Open OrcaVIP" fallback's result, redeemed at once on the host whose trip it ended. */
+/** The "Open Orca" fallback's result, redeemed at once on the host whose trip it ended. */
 export async function redeemConnectorLink(
   source: ConnectorConnectSource,
   result: string,

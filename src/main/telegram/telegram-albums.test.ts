@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AGENT_SESSION_ATTACHMENTS_DIR_NAME } from '../../shared/agent-session/agent-session-attachments'
-import { makeTestBot } from '../bots/bot.test-fixture'
+import { makeTestBot } from '../bots/core/bot.test-fixture'
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import { AgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store'
 import { setAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
@@ -178,7 +178,7 @@ describe('telegram albums', () => {
     expect(delivered).toHaveLength(4)
   })
 
-  it('loses nothing and answers nothing twice when OrcaVIP quits while an album is arriving', async () => {
+  it('loses nothing and answers nothing twice when Orca quits while an album is arriving', async () => {
     const first = sendItem('a', { chat: DM, caption: 'compare' })
     const second = sendItem('a', { chat: DM })
     send({ text: '@scout_bot elsewhere' })
@@ -198,7 +198,7 @@ describe('telegram albums', () => {
     expect(delivered).toHaveLength(3)
   })
 
-  it('hands over a whole album after a restart when OrcaVIP quit while downloading it', async () => {
+  it('hands over a whole album after a restart when Orca quit while downloading it', async () => {
     const getFile = vi.spyOn(hosts[0]!.getClient(BOT_ID)!, 'getFile').mockImplementationOnce(
       (_id, signal) =>
         new Promise((_resolve, reject) => {

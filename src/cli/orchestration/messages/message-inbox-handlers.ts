@@ -18,12 +18,13 @@ import { resolveOrchestrationTerminalHandle } from '../identity/terminal-identit
 import { withReceiptNext } from '../receipt-next-text'
 import { printOrchestrationResult } from '../agent-view'
 import { formatMessageViewText, toMessageView, type MessageView } from './message-agent-views'
+import { resolveRecipientReference } from '../../tab-reference/copied-tab-reference'
 
 export const ORCHESTRATION_INBOX_HANDLERS: Record<string, CommandHandler> = {
   'orchestration reply': async (ctx) => {
     const { flags, client, cwd, json } = ctx
     await requirePeerMailCarrier(ctx)
-    const from = await resolveOrchestrationTerminalHandle(flags, cwd, client, 'from')
+    const from = await resolveOrchestrationTerminalHandle(flags, client, 'from')
     const result = await callOrchestrationMutation<{
       message: { id: string }
       warnings?: { message: string }[]
@@ -62,12 +63,17 @@ export const ORCHESTRATION_INBOX_HANDLERS: Record<string, CommandHandler> = {
     const full = flags.has('full')
     const run = getPresentStringFlag(flags, 'run')
     const pendingQuestions = flags.has('pending-questions')
+    const terminalFlag = getPresentStringFlag(flags, 'terminal')
+    const terminal = terminalFlag
+      ? await resolveRecipientReference(client, terminalFlag, { flag: '--terminal' })
+      : undefined
     const result = await client.call<{
       messages: MessageSummary[]
       count: number
+      otherMailboxes?: string[]
     }>('orchestration.inbox', {
       limit: getOptionalPositiveIntegerValueFlag(flags, 'limit'),
-      terminal: getPresentStringFlag(flags, 'terminal'),
+      terminal,
       run,
       ...(pendingQuestions ? { pendingQuestions } : {})
     })
@@ -75,7 +81,7 @@ export const ORCHESTRATION_INBOX_HANDLERS: Record<string, CommandHandler> = {
     if (run && result.result.messages.some((message) => message.run_id !== run)) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This server ignores --run. Update OrcaVIP on it, or use --terminal run:<run_id>.'
+        'This server ignores --run. Update Orca on it, or use --terminal run:<run_id>.'
       )
     }
     if (
@@ -84,15 +90,16 @@ export const ORCHESTRATION_INBOX_HANDLERS: Record<string, CommandHandler> = {
     ) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This server ignores --pending-questions. Update OrcaVIP on it.'
+        'This server ignores --pending-questions. Update Orca on it.'
       )
     }
     if (!full) {
       printOrchestrationResult(result, json, {
-        fields: (value): { messages: MessageView[] } => ({
+        fields: (value): { messages: MessageView[]; otherMailboxes?: string[] } => ({
           messages: value.messages.map((message) =>
             inboxRowView(toMessageView(message, { recipient: true }))
-          )
+          ),
+          ...(value.otherMailboxes ? { otherMailboxes: value.otherMailboxes } : {})
         }),
         text: (fields) =>
           fields.messages.length === 0

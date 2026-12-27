@@ -1,4 +1,5 @@
 /** orcadFence reserves a target for its managed tunnel and refuses direct relay access. Claim only empty targets; existing state requires catalog migration. */
+import type { StorePartsPick } from '../../persistence/loading-store/store-parts'
 import type { Store } from '../../persistence/loading-store/store'
 import {
   getManagedOrcadFenceEnvironmentId,
@@ -18,14 +19,13 @@ import {
 type ClaimStore = DependentStateStore &
   Pick<
     Store,
-    | 'allocateSshTargetGeneration'
     | 'flushPendingOrThrowAsync'
     | 'getFolderWorkspaces'
     | 'getRepos'
     | 'getSshTarget'
     | 'getSshTargets'
-    | 'updateSshTarget'
-  >
+  > &
+  StorePartsPick<{ sshTargets: 'allocateSshTargetGeneration' | 'updateSshTarget' }>
 
 export class SshTargetOrcadClaims {
   constructor(private readonly store: ClaimStore) {}
@@ -67,11 +67,11 @@ export class SshTargetOrcadClaims {
     if (owned && target.generation && !target.managedServerRemoved) {
       return target
     }
-    const claimed = this.store.updateSshTarget(targetId, {
+    const claimed = this.store.parts.sshTargets.updateSshTarget(targetId, {
       orcadFence: { environmentId },
       // A new claim is the user setting a server up again; lift any earlier removal hold.
       managedServerRemoved: undefined,
-      generation: target.generation ?? this.store.allocateSshTargetGeneration(),
+      generation: target.generation ?? this.store.parts.sshTargets.allocateSshTargetGeneration(),
       ...(deployName && !target.orcadProvisioning
         ? { orcadProvisioning: { requestId: environmentId, name: deployName } }
         : {})
@@ -88,8 +88,8 @@ export class SshTargetOrcadClaims {
     if (target.generation !== undefined) {
       return target.generation
     }
-    const generation = this.store.allocateSshTargetGeneration()
-    if (!this.store.updateSshTarget(targetId, { generation })) {
+    const generation = this.store.parts.sshTargets.allocateSshTargetGeneration()
+    if (!this.store.parts.sshTargets.updateSshTarget(targetId, { generation })) {
       throw new Error(`SSH target "${targetId}" disappeared while assigning its generation.`)
     }
     return generation
@@ -111,7 +111,9 @@ export class SshTargetOrcadClaims {
         })
       )
     }
-    const fenced = this.store.updateSshTarget(targetId, { orcadFence: { environmentId } })
+    const fenced = this.store.parts.sshTargets.updateSshTarget(targetId, {
+      orcadFence: { environmentId }
+    })
     if (!fenced) {
       throw new Error(`SSH target "${targetId}" disappeared while it was being fenced.`)
     }
@@ -123,7 +125,7 @@ export class SshTargetOrcadClaims {
     if (!target || getManagedOrcadFenceEnvironmentId(target) !== environmentId) {
       return null
     }
-    return this.store.updateSshTarget(targetId, {
+    return this.store.parts.sshTargets.updateSshTarget(targetId, {
       orcadFence: undefined,
       orcadProvisioning: undefined
     })
@@ -136,7 +138,7 @@ export class SshTargetOrcadClaims {
       return null
     }
     const owned = getManagedOrcadFenceEnvironmentId(target) === environmentId
-    return this.store.updateSshTarget(targetId, {
+    return this.store.parts.sshTargets.updateSshTarget(targetId, {
       ...(owned ? { orcadFence: undefined, orcadProvisioning: undefined } : {}),
       managedServerRemoved: { removedAt: new Date().toISOString() }
     })
@@ -236,7 +238,7 @@ export function collectTargetCatalogBlockers(
   return blockers
 }
 
-/** Who holds the target exclusively: a managed OrcaVIP server, or an unmigrated legacy owner. */
+/** Who holds the target exclusively: a managed Orca server, or an unmigrated legacy owner. */
 function targetHolder(
   target: SshTarget
 ): Extract<OrcadMigrationBlocker, { code: 'orcad_migration_target_owned' }>['holder'] | null {
@@ -261,7 +263,7 @@ export function orcadTargetBlockerMessage(
       return 'This SSH target is held for this server, but no record explains why. Recover the server before reusing the host.'
     case 'orcad_migration_direct_ssh_repositories':
     case 'orcad_migration_direct_ssh_folder_workspaces':
-      return 'This SSH target owns repositories or folder workspaces. OrcaVIP can only be set up on a host with no direct SSH projects yet; keep this host in direct SSH mode.'
+      return 'This SSH target owns repositories or folder workspaces. Orca can only be set up on a host with no direct SSH projects yet; keep this host in direct SSH mode.'
     case 'orcad_migration_direct_ssh_terminal_leases':
       return 'This SSH target still owns terminal sessions. Close them before converting the host.'
     case 'orcad_migration_saved_port_forwards':
@@ -269,6 +271,6 @@ export function orcadTargetBlockerMessage(
     case 'orcad_migration_dependent_state':
       return dependentStateMessage(blocker.dependencies)
     case 'orcad_migration_dependency_unverifiable':
-      return `OrcaVIP could not read its saved ${blocker.sources.join(', ')} state, so it cannot show this SSH target is unused; the target was left in direct SSH mode.`
+      return `Orca could not read its saved ${blocker.sources.join(', ')} state, so it cannot show this SSH target is unused; the target was left in direct SSH mode.`
   }
 }

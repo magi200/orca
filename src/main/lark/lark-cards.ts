@@ -25,9 +25,7 @@ export {
   LARK_CARD_MAX_BYTES,
   buildStatusCard,
   serializedCardByteLength,
-  type LarkCard2,
-  type LarkCardStep,
-  type LarkSettledStatusKind
+  type LarkCard2
 } from './lark-progress-cards'
 
 export type LarkCardButtonOption = {
@@ -131,7 +129,7 @@ export function buildPromptCard(input: {
   kind: 'approval' | 'question'
   title: string | LarkCardText
   body: string
-  /** OrcaVIP's own line under the body. */
+  /** Orca's own line under the body. */
   note?: LarkCardText
   options: readonly LarkCardButtonOption[]
 }): LarkCard2 {

@@ -17,7 +17,7 @@ import type { LinearIssue } from '../../../../shared/linear/issue-types'
 import type { LinearConnectionStatus } from '../../../../shared/linear/workspace-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import SmartWorkspaceNameField from './SmartWorkspaceNameField'
-import type { SmartWorkspaceNameFieldProps } from './name-field/smart-workspace-name-field-model'
+import type { SmartWorkspaceNameFieldProps } from '@/lib/workspace/creation/smart-workspace-name-field-model'
 
 const repo: Repo = {
   id: 'repo-orca',
@@ -107,7 +107,7 @@ const jiraProjectsFixture: JiraProject[] = [
   {
     id: '100',
     key: 'ORCA',
-    name: 'OrcaVIP Desktop',
+    name: 'Orca Desktop',
     siteId: 'site-1',
     siteName: 'stably.atlassian.net'
   },

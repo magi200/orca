@@ -107,7 +107,7 @@ export function resolveOrchestrationCaller(
     if (params.requireStablePane) {
       throw new OrchestrationError(
         'stable_pane_required',
-        'The coordinator terminal has no stable pane identity. Run this command inside a live OrcaVIP terminal.'
+        'The coordinator terminal has no stable pane identity. Run this command inside a live Orca terminal.'
       )
     }
     return null
@@ -151,7 +151,7 @@ function unboundCallerError(
 // Why: task and gate mutations must share one Run-binding rule.
 export function resolveRunScope(runtime: OrcaRuntimeService, params: RunScopeParams): RunRow {
   const db = runtime.getOrchestrationDb()
-  const explicit = params.runId ? db.getRun(params.runId) : undefined
+  const explicit = params.runId ? db.runs.getRun(params.runId) : undefined
   if (params.runId && (!explicit || explicit.legacy === 1)) {
     throw new OrchestrationError('run_not_found', `Run ${params.runId} was not found.`)
   }
@@ -185,8 +185,8 @@ export function resolveRunScope(runtime: OrcaRuntimeService, params: RunScopePar
     )
   }
   const run = explicit
-    ? db.getCoordinatedRun(caller, explicit.id)
-    : db.getCurrentRunForCoordinator(caller)
+    ? db.runs.getCoordinatedRun(caller, explicit.id)
+    : db.runs.getCurrentRunForCoordinator(caller)
   if (run) {
     return run
   }
@@ -197,7 +197,7 @@ export function resolveRunScope(runtime: OrcaRuntimeService, params: RunScopePar
   if (workerRefusal) {
     throw workerRefusal
   }
-  const current = explicit ? db.getCurrentRunForCoordinator(caller) : undefined
+  const current = explicit ? db.runs.getCurrentRunForCoordinator(caller) : undefined
   if (!explicit || !current) {
     throw unboundCallerError(db, caller, explicit)
   }

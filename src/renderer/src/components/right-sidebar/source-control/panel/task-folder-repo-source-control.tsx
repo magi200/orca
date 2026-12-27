@@ -350,7 +350,7 @@ function TaskFolderCompanion({
       <span>
         {t(
           'sourceControl.multiRepo.repoNotLoaded',
-          'This repository’s checkout isn’t loaded in OrcaVIP yet.'
+          'This repository’s checkout isn’t loaded in Orca yet.'
         )}
       </span>
       {canRegister ? (

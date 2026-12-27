@@ -1,5 +1,5 @@
 // A host's Slack, Linear and GitHub setup (`bots.slack/linear/github/links/connect.*`), run on that host as
-// its own OrcaVIP account: this app's runtime for its own bots, a paired server's for the server's.
+// its own Orca account: this app's runtime for its own bots, a paired server's for the server's.
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { RpcMethodName } from '../../../shared/rpc-contract/rpc-params-catalog.generated'
@@ -58,7 +58,7 @@ import { CONNECT_UPDATE_HOST } from '@/lib/host-copy/bot-host-copy'
 import { botHostTarget } from './bot-hosts'
 import { BOTS_SLACK_SCOPED_REMOVE_RUNTIME_CAPABILITY } from '../../../shared/bot-runtime-capabilities'
 
-/** A trip's end: the linked account, or null when it ends at "Open OrcaVIP" and its deep link redeems. */
+/** A trip's end: the linked account, or null when it ends at "Open Orca" and its deep link redeems. */
 export type ConnectorTripResult = BotSlackResult<ConnectorConnectRedeem | null>
 export type ConnectorTripWait =
   | { state: 'waiting' }
@@ -116,19 +116,17 @@ export function botSlackCalls(hostId: ExecutionHostId) {
     setUpApp: (args: SlackSetUpArgs) =>
       call<ConnectorBotSlackViaOrcaResponse>(hostId, 'bots.slack.setUpApp', args),
     setUpAppForAccount: (args: SlackSetUpArgs & { expectedAccountId: string }) =>
-      callRuntimeRpc<BotSlackResult<ConnectorBotSlackViaOrcaResponse>>(
-        botHostTarget(hostId),
-        BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD,
-        args
-      ).catch((error: unknown): BotSlackResult<ConnectorBotSlackViaOrcaResponse> => ({
-        ok: false,
-        error:
-          error instanceof RuntimeRpcCallError &&
-          (error.code === CONNECT_ACCOUNT_CHANGED || error.code === 'method_not_found')
-            ? CONNECT_ACCOUNT_CHANGED
-            : BOT_SLACK_DESKTOP_ERRORS.failed
-      })),
-    /** A one-time code this desktop's own OrcaVIP account redeems to create the bot's app. */
+      callRuntimeRpc(botHostTarget(hostId), BOT_SLACK_SET_UP_APP_FOR_ACCOUNT_METHOD, args).catch(
+        (error: unknown): BotSlackResult<ConnectorBotSlackViaOrcaResponse> => ({
+          ok: false,
+          error:
+            error instanceof RuntimeRpcCallError &&
+            (error.code === CONNECT_ACCOUNT_CHANGED || error.code === 'method_not_found')
+              ? CONNECT_ACCOUNT_CHANGED
+              : BOT_SLACK_DESKTOP_ERRORS.failed
+        })
+      ),
+    /** A one-time code this desktop's own Orca account redeems to create the bot's app. */
     handOff: (args: { botId: string; teamId: string }) =>
       call<ConnectorBotSlackHandOffResponse>(hostId, 'bots.slack.handOff', args),
     /** After a hand-off: the host records the app as its cloud reads it. */
@@ -182,16 +180,15 @@ export function botDiscordCalls(hostId: ExecutionHostId) {
   return {
     /** A server too old to have Discord reads as needing an update, not a plain failure. */
     state: () =>
-      callRuntimeRpc<BotSlackResult<ConnectorDiscordState>>(
-        botHostTarget(hostId),
-        'bots.discord.state'
-      ).catch((error: unknown): BotSlackResult<ConnectorDiscordState> => ({
-        ok: false,
-        error:
-          error instanceof RuntimeRpcCallError && error.code === 'method_not_found'
-            ? CONNECT_UPDATE_HOST
-            : BOT_SLACK_DESKTOP_ERRORS.failed
-      })),
+      callRuntimeRpc(botHostTarget(hostId), 'bots.discord.state').catch(
+        (error: unknown): BotSlackResult<ConnectorDiscordState> => ({
+          ok: false,
+          error:
+            error instanceof RuntimeRpcCallError && error.code === 'method_not_found'
+              ? CONNECT_UPDATE_HOST
+              : BOT_SLACK_DESKTOP_ERRORS.failed
+        })
+      ),
     install: () => call<ConnectorDiscordInstallResponse>(hostId, 'bots.discord.install'),
     guilds: () => call<ConnectorDiscordGuildsResponse>(hostId, 'bots.discord.guilds'),
     join: (args: { guildId: string }) =>

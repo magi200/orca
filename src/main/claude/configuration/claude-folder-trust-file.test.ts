@@ -84,7 +84,7 @@ describe('grantClaudeFolderTrust', () => {
     if (process.platform !== 'win32') {
       expect(statSync(file).mode & 0o777).toBe(0o600)
     }
-    // A config Claude wrote after OrcaVIP's probe is never replaced.
+    // A config Claude wrote after Orca's probe is never replaced.
     await expect(createClaudeGlobalConfig(file, {})).resolves.toBe('exists')
     expect(readConfig(file)).toEqual({ projects: { '/wt': { hasTrustDialogAccepted: true } } })
     expect(readdirSync(root)).toEqual(['.claude.json'])
@@ -128,6 +128,26 @@ describe('grantClaudeFolderTrust', () => {
         theme: 'dark',
         projects: { '/wt': { hasTrustDialogAccepted: true } }
       })
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'creates a missing config where a dangling link in a symlinked folder points',
+    async () => {
+      mkdirSync(join(root, 'home'))
+      mkdirSync(join(root, 'dot', 'claude'), { recursive: true })
+      symlinkSync(join(root, 'dot', 'claude'), join(root, 'home', '.claude'))
+      const link = join(root, 'home', '.claude', '.claude.json')
+      symlinkSync('../c.json', link)
+      await expect(grantClaudeFolderTrust({ configFile: link, folderKeys: ['/wt'] })).resolves.toBe(
+        'granted'
+      )
+      expect(lstatSync(link).isSymbolicLink()).toBe(true)
+      expect(readConfig(join(root, 'dot', 'c.json'))).toEqual({
+        projects: { '/wt': { hasTrustDialogAccepted: true } }
+      })
+      expect(readdirSync(join(root, 'home'))).toEqual(['.claude'])
+      expect(readdirSync(join(root, 'dot')).sort()).toEqual(['c.json', 'claude'])
     }
   )
 })

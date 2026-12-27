@@ -11,8 +11,8 @@ import { inspectMacProcessCodeIdentity } from './daemon-mac-code-identity'
 import { withMacBundlePublishLock } from './macos-bundle-publish-lock'
 
 /** Both helpers share this name; only the Node one ships inside the app. */
-export const MAC_TERMINAL_HOST_BUNDLE = 'OrcaVIP Agents.app'
-export const MAC_TERMINAL_HOST_EXECUTABLE = 'OrcaVIP Agents'
+export const MAC_TERMINAL_HOST_BUNDLE = 'Orca Agents.app'
+export const MAC_TERMINAL_HOST_EXECUTABLE = 'Orca Agents'
 export const MAC_DAEMON_COPY_PREFIX = 'terminal-host-'
 
 export type MacDaemonRuntime = 'node' | 'bun-jit'
@@ -212,19 +212,22 @@ export async function publishMacDaemonCopy(
   await withMacBundlePublishLock(
     join(root, `${basename(copy.directory)}.lock`),
     signal,
-    async () => {
+    async (discard) => {
       if (await isCopyComplete(copy)) {
         return
       }
-      await rename(staging, copy.directory).catch(async (error: unknown) => {
-        if (await isCopyComplete(copy)) {
-          return
-        }
+      const moveIntoPlace = (): Promise<void> =>
+        rename(staging, copy.directory).catch(async (error: unknown) => {
+          if (!(await isCopyComplete(copy))) {
+            throw error
+          }
+        })
+      await moveIntoPlace().catch(async (error: unknown) => {
         if (signal.aborted) {
           throw error
         }
-        await rm(copy.directory, { recursive: true, force: true }).catch(() => {})
-        await rename(staging, copy.directory)
+        await discard(copy.directory).catch(() => {})
+        await moveIntoPlace()
       })
     }
   )

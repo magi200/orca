@@ -1,6 +1,6 @@
-import type { DaemonRestartResult } from '../../../shared/terminal/daemon/daemon-restart-result'
-import type { DaemonPtyCwdClass } from '../../../shared/telemetry/daemon-adoption-telemetry'
-import type { DaemonAsyncIoStatus } from '../../../shared/terminal/daemon/daemon-async-io-health'
+import type { DaemonRestartResult } from '#shared/terminal/daemon/daemon-restart-result'
+import type { DaemonPtyCwdClass } from '#shared/telemetry/daemon-adoption-telemetry'
+import type { DaemonAsyncIoStatus } from '#shared/terminal/daemon/daemon-async-io-health'
 
 // Mirrors DaemonSessionInfo; preload cannot import main-only daemon protocol types.
 export type PtyManagementSession = {
@@ -35,10 +35,10 @@ export type PtyManagementMacTccAttributionHealth = 'intact' | 'severed' | 'unkno
 
 export type PtyManagementDaemonCwdClass = DaemonPtyCwdClass
 
-// Access a fresh daemon would get: allowed needs restart; denied needs renewed OrcaVIP permission.
+// Access a fresh daemon would get: allowed needs restart; denied needs renewed Orca permission.
 export type PtyManagementFreshDaemonAccess = 'allowed' | 'denied' | 'unknown'
 
-// The daemon cannot read a folder OrcaVIP can.
+// The daemon cannot read a folder Orca can.
 export type PtyManagementFolderAccessMismatch = {
   /** Opaque per-daemon digest used to latch the notice, never a path. */
   daemonScope: string

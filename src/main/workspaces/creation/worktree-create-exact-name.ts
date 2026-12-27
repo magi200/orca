@@ -1,6 +1,11 @@
+import { readGitCommandFailureStderr } from '../../../shared/git/commands/git-command-failure-text'
 import { GitCommandTimeoutError } from '../../../shared/git/commands/git-command-timeout'
 import { WorktreeCreateExactNameTakenError } from '../../../shared/new-workspace/worktree-create-collision'
 import type { StrictBranchConflictKind } from '../../git/refs/resolution/repo-branch-conflict'
+import { getErrorCode } from '../../git/worktrees/worktree-operation-options'
+
+const REFUSED_WORKTREE_ADD_PATTERN =
+  /^fatal: (?:'.+' already exists|a branch named '.+' already exists|'.+' is already (?:used by worktree|checked out) at )/im
 
 /** Exact mode has one candidate; anything that would move a create to the next suffix refuses instead. */
 export function exactNameTakenError(name: string): WorktreeCreateExactNameTakenError {
@@ -16,7 +21,7 @@ export function exactNameBranchConflict(
 ): 'local' | 'remote' | null {
   if (kind === 'unknown') {
     throw new WorktreeCreateExactNameTakenError(
-      `OrcaVIP couldn't confirm branch "${branchName}" is free. Nothing was created.`
+      `Orca couldn't confirm branch "${branchName}" is free. Nothing was created.`
     )
   }
   return kind
@@ -54,6 +59,14 @@ export async function exactNameLateCollision(
     return error
   }
   return new WorktreeCreateExactNameTakenError(
-    `Branch "${args.branchName}" appeared before OrcaVIP could create it. Nothing was created.`
+    `Branch "${args.branchName}" appeared before Orca could create it. Nothing was created.`
+  )
+}
+
+/** The path or branch was already someone else's, so the add made no checkout; a taken path can still leave the new branch. Exit 255 alone can be a failed hook. */
+export function isRefusedWorktreeAdd(error: unknown): boolean {
+  return (
+    getErrorCode(error) === 'EEXIST' ||
+    REFUSED_WORKTREE_ADD_PATTERN.test(readGitCommandFailureStderr(error) ?? '')
   )
 }

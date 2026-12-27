@@ -26,8 +26,6 @@ import {
   type StructuredChatRenameStop
 } from './structured-chat-rename-action'
 
-type RenameResult = { name: string | null; applied: boolean }
-
 type RenameOutcome =
   | 'success'
   | StructuredChatRenameStop
@@ -150,7 +148,7 @@ async function submitRename(
     get().recordFeatureInteraction?.('terminal-tabs')
   }
   try {
-    await callRuntimeRpc<RenameResult>(target, 'agentSession.rename', {
+    await callRuntimeRpc(target, 'agentSession.rename', {
       sessionId: tab.entityId,
       name
     })
@@ -192,7 +190,7 @@ function tellRenameOutcome(
     toast.error(translate('components.tab.bar.chatRename.failed', "Couldn't rename this chat"), {
       description: translate(
         'components.tab.bar.chatRename.hostUnreachable',
-        "OrcaVIP couldn't confirm this chat's host can save names. Try again once it's connected."
+        "Orca couldn't confirm this chat's host can save names. Try again once it's connected."
       )
     })
   } else if (outcome === 'rename-unsupported' && owner) {
@@ -209,7 +207,7 @@ function tellRenameOutcome(
         {
           description: translate(
             'components.tab.bar.chatRename.windowOnlyUnavailable',
-            "Saving chat names isn't available on this host or the OrcaVIP versions are incompatible, so other windows and devices keep the old name."
+            "Saving chat names isn't available on this host or the Orca versions are incompatible, so other windows and devices keep the old name."
           )
         }
       )
@@ -219,7 +217,7 @@ function tellRenameOutcome(
 
 /**
  * Uploads a tab rename this window saved before names lived on the host. The host takes it only
- * while the chat still has OrcaVIP's own name, so a later rename from any window wins; either way the
+ * while the chat still has Orca's own name, so a later rename from any window wins; either way the
  * host's name is the chat's name from then on and the tab stops carrying its own.
  */
 export async function uploadLegacyStructuredChatRename(
@@ -233,7 +231,7 @@ export async function uploadLegacyStructuredChatRename(
     return false
   }
   try {
-    await callRuntimeRpc<RenameResult>(target, 'agentSession.rename', {
+    await callRuntimeRpc(target, 'agentSession.rename', {
       sessionId: tab.entityId,
       name,
       legacyAlias: true

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { View, type HostInstance } from 'react-native'
 import { Ellipsis, KeyRound, Pause, Play, RefreshCw, Send, Trash2 } from 'lucide-react-native'
-import { webhookStatusFact } from '../../../../src/shared/bots/webhook-card-view'
+import { webhookStatusFact } from '../../../../src/shared/bots/connectors/webhook-card-view'
 import { ListGroup, ListRow, SectionHeader } from '../../components/list/ListGroup'
 import { NavBarButton } from '../../components/nav-bar/NavBarButton'
 import { PullDownMenu } from '../../components/nav-bar/PullDownMenu'
@@ -140,7 +140,7 @@ export function MobileBotWebhookDetail(props: DetailProps) {
         <SettingsNote>
           {t(
             'bots.webhooks.orphanedNote',
-            '{{bot}}’s OrcaVIP no longer lists this automation, so calls aren’t run.',
+            '{{bot}}’s Orca no longer lists this automation, so calls aren’t run.',
             { bot: props.botName }
           )}
         </SettingsNote>

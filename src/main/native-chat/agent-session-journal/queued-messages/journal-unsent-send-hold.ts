@@ -7,7 +7,15 @@ import type {
   AgentJournalMessageItem,
   AgentJournalSubmission
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import { isQueuedAgentJournalSubmission } from '../../../../shared/agent-session/requests/agent-session-queued-submission'
+
+// Host-held sends prove non-delivery.
+export const STOP_WITHDRAWAL = agentSessionFailureWords(
+  agentSessionFailureFact('cancelled', { neverReachedAgent: true }),
+  { surface: 'rejection' }
+)
 
 export type UnsentSendHold =
   /** Accepted by an earlier process. */
@@ -16,7 +24,7 @@ export type UnsentSendHold =
   | { cause: 'chatClosed'; which?: (submission: AgentJournalSubmission) => boolean }
 
 /** The person's send, a direct automation run, or a senderless room post (no origin); never
- *  OrcaVIP's own host send or another agent's mail. Failed start and restart both keep these. */
+ *  Orca's own host send or another agent's mail. Failed start and restart both keep these. */
 export function unsentSendIsOwnersWork(
   sourceKind: string | null | undefined,
   origin: 'client' | 'host' | null | undefined,

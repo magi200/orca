@@ -6,7 +6,7 @@ import {
   BOT_AVATAR_TOO_SMALL,
   drawSquareBotAvatar,
   fitBotAvatarPng
-} from '../../../../src/shared/bots/bot-avatar-square'
+} from '../../../../src/shared/bots/avatars/bot-avatar-square'
 import { detectImageFileSignature } from '../../../../src/shared/file-content/image-file-signature'
 import type { PickedMobileImage } from '../../platform/media-picking/media-picker-contract'
 import { decodeBase64Bytes } from '../../transport/encryption/base64-byte-codec'
@@ -39,7 +39,7 @@ export async function botAvatarPngFromPhoto(photo: PickedMobileImage): Promise<s
     throw new BotAvatarPhotoError(
       error instanceof Error && error.message === BOT_AVATAR_TOO_SMALL
         ? translate('bots.picture.tooSmall', 'Too small. Use an image at least 128 px.')
-        : translate('bots.picture.unreadable', "OrcaVIP can't read that image. Try PNG or JPEG.")
+        : translate('bots.picture.unreadable', "Orca can't read that image. Try PNG or JPEG.")
     )
   }
 }

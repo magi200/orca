@@ -20,10 +20,12 @@ import { useTranslate } from '@/i18n/use-translate'
 export function WorkspaceSpaceChanges({
   worktree,
   entries,
+  fileCount,
   canOpen
 }: {
   worktree: WorkspaceSpaceWorktree
   entries: readonly GitStatusEntry[]
+  fileCount: number
   canOpen: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -36,7 +38,6 @@ export function WorkspaceSpaceChanges({
       includesComposedSearchText(entry.path.toLowerCase(), composedQuery)
     )
   }, [entries, normalizedQuery])
-  const fileCount = useMemo(() => new Set(entries.map((entry) => entry.path)).size, [entries])
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -64,7 +65,7 @@ export function WorkspaceSpaceChanges({
           <p className="text-xs text-muted-foreground">
             {t(
               'workspaceSpace.changes.description',
-              'Uncommitted files · Click a file to view its changes in OrcaVIP.'
+              'Uncommitted files · Click a file to view its changes in Orca.'
             )}
           </p>
           <Input

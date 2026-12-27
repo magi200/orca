@@ -21,7 +21,7 @@ import { getAutomationSourceDisplay } from './automation-source-display'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { AutomationPromptDisclosure } from './AutomationPromptDisclosure'
-import { automationRunErrorText } from '../runs/automation-run-error-copy'
+import { automationRunErrorText, automationRunSkipReason } from '../runs/automation-run-error-copy'
 import {
   automationAgentLabel,
   botRunsInChatLabel,
@@ -52,7 +52,7 @@ type AutomationDetailProps = {
   onOpenRun: (run: AutomationRun) => void
   back: AutomationPageBack
   onShowAllRuns: () => void
-  /** Moves a row its host's OrcaVIP server now serves onto that server. */
+  /** Moves a row its host's Orca server now serves onto that server. */
   onMigrate?: (automation: Automation) => void
   isMigrating?: boolean
 }
@@ -177,6 +177,7 @@ export function AutomationDetail({
   const latestRun = indexLatestAutomationRuns(runs).get(automation.id)
   const latestRunError =
     latestRun?.status === 'dispatch_failed' ? automationRunErrorText(latestRun, agentLabel) : null
+  const latestRunSkipReason = latestRun ? automationRunSkipReason(latestRun, agentLabel) : null
 
   const whenLabel = automationCadenceLabel(automation, t, intlLocale)
   const statusLabel = !automation.enabled
@@ -358,7 +359,7 @@ export function AutomationDetail({
         <DetailNotice>
           {t(
             'auto.components.automations.AutomationDetail.dbef8dc110',
-            'This SSH automation runs only while OrcaVIP can reach the SSH host. If reconnect needs interactive credentials or the host is unavailable, the run is recorded as skipped.'
+            'This SSH automation runs only while Orca can reach the SSH host. If reconnect needs interactive credentials or the host is unavailable, the run is recorded as skipped.'
           )}
         </DetailNotice>
       ) : null}
@@ -375,6 +376,17 @@ export function AutomationDetail({
           )}
           error={latestRunError}
         />
+      ) : null}
+
+      {latestRunSkipReason ? (
+        <DetailNotice>
+          <span className="min-w-0 wrap-anywhere">
+            <span className="font-medium text-foreground">
+              {t('auto.components.automations.AutomationDetail.a7c312430d', 'Last run')}
+            </span>{' '}
+            {latestRunSkipReason}
+          </span>
+        </DetailNotice>
       ) : null}
 
       <AutomationDetailHealth

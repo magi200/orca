@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const runProcess = vi.hoisted(() => vi.fn())
 vi.mock('@orca/process-host', () => ({ runProcess }))
-vi.mock('../../shared/app-lifecycle/app-environment', () => ({
+vi.mock('#shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ isPackaged: () => false, getAppPath: () => 'C:\\orca' })
 }))
 

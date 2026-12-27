@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { getConnectionIdForFile } from '@/lib/workspace/ownership/connection-context'
 import { editorTabFileAccess } from '@/lib/files/access/local-file-access'
 import { getRuntimeTargetForFileOwner } from '@/lib/files/access/file-owner-runtime-target'
-import { readRuntimeFileContent } from '@/runtime/files/reads/runtime-file-read-client'
+import { readEditorRuntimeFileContent } from '@/runtime/files/reads/runtime-file-read-client'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
@@ -16,11 +16,11 @@ import type { CustomEditorHost } from './plugin-custom-editor-host-types'
 import {
   ORCA_EDITOR_FILE_SAVED_EVENT,
   type EditorFileSavedDetail
-} from '../autosave/editor-autosave'
+} from '@/lib/editor/autosave/editor-autosave'
 
 /**
  * A write to the file on disk while a custom editor tab holds unsaved edits, merged by the editor
- * instead of OrcaVIP's banner. Deliberately narrow, the banner on any doubt: one mounted editor view
+ * instead of Orca's banner. Deliberately narrow, the banner on any doubt: one mounted editor view
  * of a local file with no other tab on its buffer, a session that merges, a known ancestor, and an
  * acknowledged merge. Only then is the disk snapshot that merge used stamped as the baseline.
  */
@@ -66,7 +66,7 @@ export function recordCustomEditorAncestor(fileId: string, text: string): void {
   patch('ancestors', fileId, { text, signature: getDiskBaselineSignature(text) })
 }
 
-/** True while the editor is taking a disk change itself, so OrcaVIP's banner stays hidden. */
+/** True while the editor is taking a disk change itself, so Orca's banner stays hidden. */
 export function useCustomEditorMerging(fileId: string): boolean {
   return useCustomEditorOutsideMergeStore((state) => state.busy[fileId] === true)
 }
@@ -101,7 +101,7 @@ async function readDiskText(fileId: string): Promise<string | null> {
   if (!file || !target) {
     return null
   }
-  const result = await readRuntimeFileContent({
+  const result = await readEditorRuntimeFileContent({
     target,
     filePath: file.filePath,
     relativePath: file.relativePath,

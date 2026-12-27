@@ -1,6 +1,9 @@
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import type { GitWorktreeInfo, Worktree } from '../types'
-import { isArchiveHookRemovalError } from './archive-hook-removal-gate'
+import {
+  ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX,
+  isArchiveHookRemovalError
+} from './archive-hook-removal-gate'
 import type { StructuredSessionTeardownRefusal } from './structured-session-teardown-refusal'
 
 export function unregisteredFolderRefusal(worktreePath: string): Error {
@@ -14,17 +17,18 @@ export class CheckoutIdentityRefusal extends Error {}
 
 export function differentCheckoutAtPathError(worktreePath: string): Error {
   return new CheckoutIdentityRefusal(
-    `A different checkout is now at ${worktreePath}; OrcaVIP left it in place. Delete it again to remove it.`
+    `A different checkout is now at ${worktreePath}; Orca left it in place. Delete it again to remove it.`
   )
 }
 
 export function unconfirmedCheckoutAtPathError(worktreePath: string): Error {
   return new CheckoutIdentityRefusal(
-    `OrcaVIP cannot confirm the checkout at ${worktreePath}, so it left the folder in place. Inspect the folder before removing it.`
+    `Orca cannot confirm the checkout at ${worktreePath}, so it left the folder in place. Inspect the folder before removing it.`
   )
 }
 
 export const LOCKED_WORKTREE_REMOVAL_PREFIX = 'Worktree is locked by Git.'
+const GIT_WORKTREE_LOCK_MESSAGE = 'cannot remove a locked working tree'
 
 export const UNSTOPPED_PTY_REMOVAL_PREFIX = 'Failed to physically stop every PTY for worktree:'
 
@@ -42,7 +46,7 @@ export type WorktreeForceDeleteReason =
   | 'running-agent-session-live'
   | 'submodules'
 
-// Only text after this boundary is OrcaVIP’s verdict; the worktree ID is a user-chosen path.
+// Only text after this boundary is Orca’s verdict; the worktree ID is a user-chosen path.
 export const UNSTOPPED_PTY_DETAIL_SEPARATOR = ' — '
 
 // Keep proven-live and unverifiable stops distinct in delete toasts. Both PTY and structured-session sweeps re-observe after stopping.
@@ -53,7 +57,7 @@ export const WORKTREE_TEARDOWN_TIMEOUT_PREFIX = 'Timed out waiting for physical 
 
 // Removing a folder workspace purges its session, the only copy of its unsaved editor text.
 export const UNSAVED_DRAFTS_REMOVAL_REFUSAL =
-  'Unsaved editor changes. Save or close them in OrcaVIP, then delete again.'
+  'Unsaved editor changes. Save or close them in Orca, then delete again.'
 
 // Older clients classify this prefix; newer ones take the session reason only from the refusal's data.
 export const RUNNING_AGENT_SESSION_REMOVAL_PREFIX =
@@ -99,10 +103,7 @@ export function assertWorktreeUnlockedForRemoval(
 
 export function isLockedWorktreeRemovalError(message: string): boolean {
   const error = worktreeRemovalDiagnostic(message)
-  return (
-    error.includes(LOCKED_WORKTREE_REMOVAL_PREFIX) ||
-    error.includes('cannot remove a locked working tree')
-  )
+  return error.includes(LOCKED_WORKTREE_REMOVAL_PREFIX) || error.includes(GIT_WORKTREE_LOCK_MESSAGE)
 }
 
 export function getLockedWorktreeRemovalReason(error: string): string | null {
@@ -124,8 +125,17 @@ export const DIRTY_WORKTREE_REMOVAL_DETAIL = 'Worktree has uncommitted or untrac
 export const SUBMODULE_DIRTY_REMOVAL_DETAIL =
   'Worktree has uncommitted or untracked changes, and it contains submodules.'
 
-// Status lines and paths can contain any refusal text. Only the leading verdict selects recovery.
+// Hook output, status lines and paths can quote other refusals. Only the leading verdict selects recovery.
 export function worktreeRemovalDiagnostic(message: string): string {
+  if (message.startsWith(ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX)) {
+    return ARCHIVE_HOOK_FAILED_REMOVAL_PREFIX
+  }
+  if (
+    message.startsWith(LOCKED_WORKTREE_REMOVAL_PREFIX) ||
+    message.startsWith(`fatal: ${GIT_WORKTREE_LOCK_MESSAGE}`)
+  ) {
+    return LOCKED_WORKTREE_REMOVAL_PREFIX
+  }
   if (message.startsWith(DIRTY_WORKTREE_REMOVAL_DETAIL)) {
     return DIRTY_WORKTREE_REMOVAL_DETAIL
   }

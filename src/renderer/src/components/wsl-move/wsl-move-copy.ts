@@ -4,6 +4,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { wslMoveHostUpdateRequiredMessage } from './wsl-move-host-copy'
 import { wslMovePauseFailedMessage } from './wsl-move-pause-failed-copy'
 import {
+  WSL_MOVE_EARLIER_MOVE_WAITS_DETAIL,
   WSL_MOVE_MAPPED_DRIVE_UNVERIFIABLE_DETAIL,
   type WslMoveProgressStep,
   type WslMoveRefusal
@@ -30,6 +31,14 @@ export function wslMoveBrowserLoginsNotCarried(reason: string, t: Translate = tr
       )
 }
 
+/** The preview's note for phones another computer connects; it can't show them this one's WSL hosts. */
+export function wslMoveRelayedPhonesCopy(t: Translate = translate): string {
+  return t(
+    'wslMove.preview.relayedPhones',
+    'Phones connected through another computer won’t see these projects after the move.'
+  )
+}
+
 export function wslMoveRefusalMessage(
   refusal: WslMoveRefusal,
   distro: string,
@@ -40,18 +49,18 @@ export function wslMoveRefusalMessage(
   switch (refusal.code) {
     case 'wsl_move_unavailable':
       if (refusal.detail === 'preview-failed') {
-        return t('wslMove.refusal.previewFailed', 'OrcaVIP could not check these projects. Try again.')
+        return t('wslMove.refusal.previewFailed', 'Orca could not check these projects. Try again.')
       }
       if (refusal.detail === WSL_MOVE_MAPPED_DRIVE_UNVERIFIABLE_DETAIL) {
         return t(
           'wslMove.refusal.mappedDriveUnverifiable',
-          'OrcaVIP could not check a drive letter some projects are saved on. Make sure the drive is connected, then try again.'
+          'Orca could not check a drive letter some projects are saved on. Make sure the drive is connected, then try again.'
         )
       }
       if (refusal.detail === 'start-failed') {
         return t(
           'wslMove.refusal.startFailed',
-          'OrcaVIP lost contact with the move. Open this dialog again to see where it stands.'
+          'Orca lost contact with the move. Open this dialog again to see where it stands.'
         )
       }
       return t(
@@ -74,7 +83,7 @@ export function wslMoveRefusalMessage(
       return context === 'preview'
         ? t(
             'wslMove.refusal.alreadyInFlightPreview',
-            'A move of {{distro}} is still finishing. Starting this move first finishes or undoes it where OrcaVIP can.',
+            'A move of {{distro}} is still finishing. Starting this move first finishes or undoes it where Orca can.',
             { distro }
           )
         : t(
@@ -134,10 +143,17 @@ export function wslMoveRefusalMessage(
     case 'wsl_move_pause_failed':
       return wslMovePauseFailedMessage(refusal, t)
     case 'wsl_move_scope_changed':
+      if (refusal.detail === WSL_MOVE_EARLIER_MOVE_WAITS_DETAIL) {
+        return t(
+          'wslMove.refusal.earlierMoveWaitsForText',
+          'This move did not start. Orca is still finishing an earlier move into {{distro}}, which waits for unsaved changes in the files below. Save or undo those changes, then try again. If a file is not open, reopen the changes view where you edited it, such as All Changes. Restarting Orca also finishes the earlier move, but can discard these changes.',
+          { distro }
+        )
+      }
       if (refusal.detail === 'unsaved-text-not-kept') {
         return t(
           'wslMove.refusal.unsavedTextNotKept',
-          'Nothing was moved, because the move could not keep the unsaved changes in these files. Save or close them, then try again:'
+          'Nothing was moved, because the move could not keep the unsaved changes in the files below. Save or undo those changes, then try again. If a file is not open, reopen the changes view where you edited it, such as All Changes. Restarting Orca also lets the move start, but can discard these changes.'
         )
       }
       return t(
@@ -145,11 +161,28 @@ export function wslMoveRefusalMessage(
         'A project changed while the move was getting ready, so nothing was moved. Check the projects and try again.'
       )
     case 'wsl_move_cancelled':
-      return t('wslMove.refusal.cancelled', 'Move cancelled. Nothing was moved.')
+      return refusal.afterPause
+        ? t(
+            'wslMove.refusal.cancelledAfterPause',
+            'Move cancelled. Nothing was moved. Paused terminals start again when you open them.'
+          )
+        : t('wslMove.refusal.cancelled', 'Move cancelled. Nothing was moved.')
+    case 'wsl_move_distro_replaced':
+      return t(
+        'wslMove.refusal.distroReplaced',
+        '{{distro}} was replaced, restored or imported again since Orca last used it, so nothing was moved. To go on with it as it is now, choose Move to host on the {{distro}} host in Settings.',
+        { distro }
+      )
+    case 'wsl_move_distro_unverified':
+      return t(
+        'wslMove.refusal.distroUnverified',
+        "Orca couldn't check with Windows whether {{distro}} is still the same distro, so nothing was moved. Try again.",
+        { distro }
+      )
     case 'wsl_move_finished_earlier_move':
       return t(
         'wslMove.refusal.finishedEarlierMove',
-        'OrcaVIP first finished an earlier move into {{distro}}. Reload the window, then start this move again.',
+        'Orca first finished an earlier move into {{distro}}. Reload the window, then start this move again.',
         { distro }
       )
   }
@@ -179,7 +212,7 @@ export function wslMoveBrowserLoginsNotCopied(reason: string, t: Translate = tra
     case 'destination-environment-missing':
       return t(
         'wslMove.result.browserLoginsHostUnknown',
-        'Browser logins were not copied, because OrcaVIP could not identify the host’s browser profile. Sign in again in the host’s browser tabs.'
+        'Browser logins were not copied, because Orca could not identify the host’s browser profile. Sign in again in the host’s browser tabs.'
       )
     case 'destination-partition-conflict':
       return t(

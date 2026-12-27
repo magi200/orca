@@ -1,3 +1,4 @@
+import type { Socket } from 'node:net'
 import WebSocket from 'ws'
 import { abortSignalReason } from '../../concurrency/abort-signal-reason'
 import { closeRemoteRuntimeSocket } from '../remote-runtime-socket-close'
@@ -57,6 +58,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
     let closing = false
     let terminalFailure = false
     let ws: WebSocket | null = null
+    let network: Socket | undefined
     let liveness: RemoteRuntimeSocketLivenessMonitor | null = null
     const outbound = new RemoteRuntimeSubscriptionOutbound({
       memoryBudget: options?.outboundMemoryBudget,
@@ -119,7 +121,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
       fail(
         new RemoteRuntimeClientError(
           'runtime_timeout',
-          'Timed out waiting for the remote OrcaVIP runtime subscription to start.'
+          'Timed out waiting for the remote Orca runtime subscription to start.'
         )
       )
     }, timeoutMs)
@@ -163,7 +165,13 @@ export function dialRemoteRuntimeSubscription<TResult>({
       }
       settled = true
       clearTimeout(timeout)
-      resolve({ requestId, close, sendBinary, sendRequest: requestChannel.send })
+      resolve({
+        requestId,
+        close,
+        sendBinary,
+        bytesReceived: () => network?.bytesRead,
+        sendRequest: requestChannel.send
+      })
     }
 
     const fail = (error: RemoteRuntimeClientError): void => {
@@ -257,6 +265,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
       liveness?.noteActivity()
     }
 
+    ws.once('upgrade', (response) => (network = response.socket))
     ws.once('open', onOpen)
     ws.once('error', onError)
     ws.on('close', onClose)
@@ -277,7 +286,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
         fail(
           new RemoteRuntimeClientError(
             'remote_runtime_unavailable',
-            'Remote OrcaVIP runtime stopped responding; the stream connection was reset.'
+            'Remote Orca runtime stopped responding; the stream connection was reset.'
           )
         )
         try {

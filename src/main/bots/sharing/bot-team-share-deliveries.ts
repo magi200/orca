@@ -1,4 +1,4 @@
-// A shared bot's deliveries on its host: an invite that signed in as an OrcaVIP account, and a
+// A shared bot's deliveries on its host: an invite that signed in as an Orca account, and a
 // teammate's device asking to reach the bot. Each is done only once handled, so the share's next
 // delivery waits for it.
 import {
@@ -7,7 +7,7 @@ import {
   withBotShareResolved,
   withBotSharesReached,
   type BotShareAnswer
-} from '../../../shared/bots/bot-team-shares'
+} from '../../../shared/bots/sharing/bot-team-shares'
 import type { ConnectorDelivery } from '../../../shared/connectors/connector-cloud-contract'
 import type { Bot } from '../../../shared/bot-types'
 import * as z from 'zod'
@@ -19,7 +19,7 @@ import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import {
   sealBotTeamShareOffer,
   type BotTeamShareOffer
-} from '../../../shared/bots/bot-team-share-seal'
+} from '../../../shared/bots/sharing/bot-team-share-seal'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import type { BotHostUpdates } from '../../../shared/rpc-contract/bots-params'
 import { botSharedWithAccount } from '../team-share/bot-share-access'
@@ -62,7 +62,7 @@ export async function resolveBotShareInvite(
 /**
  * Binds a teammate's device to a share and mints what it connects with. One row per
  * `(devicePublicKey, botId, accountId)`, so one device key can reach several shared agents: a
- * repeat accept for the same three (its relay invite expired before the teammate's OrcaVIP used it)
+ * repeat accept for the same three (its relay invite expired before the teammate's Orca used it)
  * reuses that row and mints a fresh invite, never a second row. Each call returns a new offer.
  */
 export type BotShareOfferMint = (input: {
@@ -183,7 +183,7 @@ export async function acceptBotShare(
   }
   const sent = await deps.putOffer(delivery.botId, delivery.shareId, request)
   if (!sent.ok) {
-    // Refused with why: the teammate's OrcaVIP asks again, with the same key.
+    // Refused with why: the teammate's Orca asks again, with the same key.
     throw new Error(sent.error)
   }
   await deps.markAccepted?.({ ...delivery, answer: 'accepted' })

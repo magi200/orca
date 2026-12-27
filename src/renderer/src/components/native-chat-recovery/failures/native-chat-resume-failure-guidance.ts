@@ -7,7 +7,7 @@ import { readAgentSessionRefusalDetails } from '../../../../../shared/agent-sess
 /** Offer retry only for recoverable refusals; newer chat work or a standing provider refusal requires continuing in the chat.
  * Each text is a one-line reason beside the row's own action buttons, so it names the cause, not the fix. */
 
-export type ResumeFailureAction = 'open' | 'retry' | 'dismiss'
+type ResumeFailureAction = 'open' | 'retry' | 'dismiss'
 
 export type ResumeFailureGuidance = {
   text: string
@@ -222,7 +222,7 @@ function reasonGuidance(failure: GuidedFailure, t: Translate = translate): Resum
     return {
       text: t(
         'auto.components.NativeChatResumeFailureGuidance.unsupportedShort',
-        'OrcaVIP can’t resume this agent.'
+        'Orca can’t resume this agent.'
       ),
       primary: 'open',
       secondary: 'dismiss'

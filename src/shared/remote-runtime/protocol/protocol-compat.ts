@@ -55,47 +55,7 @@ export function describeRuntimeCompatBlock(verdict: RuntimeCompatVerdict): strin
     return 'Runtime client and server are compatible.'
   }
   if (verdict.reason === 'client-too-old') {
-    return `This OrcaVIP client is too old for the selected server. Update OrcaVIP on this machine. Client protocol ${verdict.clientProtocolVersion}, server requires client protocol ${verdict.requiredClientProtocolVersion}.`
+    return `This Orca client is too old for the selected server. Update Orca on this machine. Client protocol ${verdict.clientProtocolVersion}, server requires client protocol ${verdict.requiredClientProtocolVersion}.`
   }
-  return `The selected OrcaVIP server is too old for this client. Update OrcaVIP on the server. Server protocol ${verdict.serverProtocolVersion}, client requires server protocol ${verdict.requiredServerProtocolVersion}.`
-}
-
-export type CompatVerdict =
-  | { kind: 'ok' }
-  | {
-      kind: 'blocked'
-      reason: 'mobile-too-old' | 'desktop-too-old'
-      desktopVersion: number
-      requiredMobileVersion?: number
-      requiredDesktopVersion?: number
-    }
-
-export function evaluateCompat(input: {
-  mobileProtocolVersion: number
-  minCompatibleDesktopVersion: number
-  desktopProtocolVersion: number | undefined
-  desktopMinCompatibleMobileVersion: number | undefined
-}): CompatVerdict {
-  // Missing desktop fields mean version 0: allow legacy peers until a positive minimum deliberately fences them.
-  const desktopVersion = input.desktopProtocolVersion ?? 0
-  const requiredMobile = input.desktopMinCompatibleMobileVersion ?? 0
-
-  // Desktop’s mobile kill switch outranks mobile’s local desktop-age refusal.
-  if (input.mobileProtocolVersion < requiredMobile) {
-    return {
-      kind: 'blocked',
-      reason: 'mobile-too-old',
-      desktopVersion,
-      requiredMobileVersion: requiredMobile
-    }
-  }
-  if (desktopVersion < input.minCompatibleDesktopVersion) {
-    return {
-      kind: 'blocked',
-      reason: 'desktop-too-old',
-      desktopVersion,
-      requiredDesktopVersion: input.minCompatibleDesktopVersion
-    }
-  }
-  return { kind: 'ok' }
+  return `The selected Orca server is too old for this client. Update Orca on the server. Server protocol ${verdict.serverProtocolVersion}, client requires server protocol ${verdict.requiredServerProtocolVersion}.`
 }

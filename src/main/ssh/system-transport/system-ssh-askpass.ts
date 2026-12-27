@@ -15,8 +15,7 @@ import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export {
   classifySystemSshAskpassPrompt,
-  supportsSystemSshAskpass,
-  type SystemSshAskpassClassification
+  supportsSystemSshAskpass
 } from './system-ssh-askpass-prompt'
 
 const MAX_SYSTEM_SSH_ASKPASS_PROMPTS_PER_WINDOW = 8
@@ -72,7 +71,7 @@ function writeJsonReply(
   socket.end(`${JSON.stringify(payload)}\n`)
 }
 
-/** Ephemeral loopback SSH_ASKPASS bridge so POSIX system OpenSSH can prompt through OrcaVIP's credential UI. */
+/** Ephemeral loopback SSH_ASKPASS bridge so POSIX system OpenSSH can prompt through Orca's credential UI. */
 export async function createSystemSshAskpassBridge(
   options: CreateSystemSshAskpassBridgeOptions
 ): Promise<SystemSshAskpassBridge | null> {

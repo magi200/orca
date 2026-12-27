@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../antigravity/antigravity-acp-launch-spec'
+import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../antigravity/acp/antigravity-acp-launch-spec'
 import type { AntigravityChatAuthConfig } from '../../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import {
   ACP_PROTOCOL_VERSION,
@@ -223,7 +223,7 @@ describe('an Antigravity chat open', () => {
         await children.closeAll([])
         await events.drained()
 
-        // Fresh AcpStructuredChildren simulates an OrcaVIP restart with empty in-memory poison map.
+        // Fresh AcpStructuredChildren simulates an Orca restart with empty in-memory poison map.
         const freshChildren = new AcpStructuredChildren(
           // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the empty in-memory poison map is checked after restart.
           { spec: ANTIGRAVITY_LAUNCH_SPEC } as unknown as ConstructorParameters<

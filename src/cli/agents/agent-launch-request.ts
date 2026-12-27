@@ -17,8 +17,10 @@ import {
   AGENT_LAUNCH_REPLAY_REQUIRED_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY,
   AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY,
-  AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY
+  AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY,
+  AGENT_LAUNCH_ANTIGRAVITY_LISTED_EFFORT_RUNTIME_CAPABILITY
 } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
+import { ANTIGRAVITY_EFFORT_LEVELS } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 import { createStructuredAgentSessionOperationId } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { parseAgentSessionOperationTimestamp } from '#shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -70,24 +72,31 @@ export function parseCliAgent(value: string): TuiAgent {
   return value
 }
 
+function checkModelPreferences(args: Parameters<typeof checkAgentLaunchModelPreferences>[0]) {
+  const checked = checkAgentLaunchModelPreferences(args)
+  if ('refusal' in checked) {
+    throw new RuntimeClientError(checked.refusal.code, checked.refusal.message)
+  }
+  return checked
+}
+
 export function readCliAgentLaunch(
   flags: Flags,
   agent: TuiAgent,
   target: { createsWorktree: boolean }
 ): CliAgentLaunch {
   const surface = readSurfaceFlag(flags)
-  const checked = checkAgentLaunchModelPreferences({
+  const checked = checkModelPreferences({
     agent,
     surface,
     model: getOptionalStringFlag(flags, 'model'),
     effort: getOptionalStringFlag(flags, 'effort'),
     createsWorktree: target.createsWorktree,
     // The execution host verifies an OpenCode model itself before it starts one.
-    openCodeModelLaunchSupported: true
+    openCodeModelLaunchSupported: true,
+    // It also checks an Antigravity effort against its own listing.
+    listedEfforts: agent === 'antigravity' ? ANTIGRAVITY_EFFORT_LEVELS : undefined
   })
-  if ('refusal' in checked) {
-    throw new RuntimeClientError(checked.refusal.code, checked.refusal.message)
-  }
   const prompt = getOptionalPromptFlag(flags)
   const operationId = flags.has('retry-launch')
     ? getRequiredStringFlagAllowingEmpty(flags, 'retry-launch')
@@ -110,7 +119,7 @@ export function hasLaunchModelFlags(flags: Flags): boolean {
 
 // An older host strips `surface` and follows its own setting, so an explicit pick never reaches it.
 export const SURFACE_UNSUPPORTED_MESSAGE =
-  'This OrcaVIP host cannot start an agent as a chat or a terminal on request. Update OrcaVIP on the execution host, or omit --surface.'
+  'This Orca host cannot start an agent as a chat or a terminal on request. Update Orca on the execution host, or omit --surface.'
 
 export async function getAgentLaunchCapabilities(
   client: RuntimeClient
@@ -137,7 +146,7 @@ export async function callAgentLaunch(
   if (launch.prompt && !capabilities.includes(AGENT_LAUNCH_PROMPT_CARRY_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot safely carry launch prompts. Update OrcaVIP on the execution host.'
+      'This Orca host cannot safely carry launch prompts. Update Orca on the execution host.'
     )
   }
   if (launch.surface && !capabilities.includes(AGENT_LAUNCH_SURFACE_RUNTIME_CAPABILITY)) {
@@ -150,7 +159,7 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot start Pi on a chosen model. Update OrcaVIP on the execution host, or omit --model.'
+      'This Orca host cannot start Pi on a chosen model. Update Orca on the execution host, or omit --model.'
     )
   }
   if (
@@ -160,13 +169,20 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot start DeepSeek Harness on a chosen model. Update OrcaVIP on the execution host, or omit --model.'
+      'This Orca host cannot start DeepSeek Harness on a chosen model. Update Orca on the execution host, or omit --model.'
     )
+  }
+  if (
+    launch.agent === 'antigravity' &&
+    !capabilities.includes(AGENT_LAUNCH_ANTIGRAVITY_LISTED_EFFORT_RUNTIME_CAPABILITY)
+  ) {
+    // An older host drops a level outside the built-in list without a word.
+    checkModelPreferences({ agent: launch.agent, ...launch.sessionOptions })
   }
   if (!capabilities.includes(AGENT_LAUNCH_LOCAL_PRESENTATION_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This OrcaVIP host cannot honor CLI launch focus or background behavior. Update OrcaVIP on the execution host.'
+      'This Orca host cannot honor CLI launch focus or background behavior. Update Orca on the execution host.'
     )
   }
   const operationId = replaySupported

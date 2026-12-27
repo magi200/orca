@@ -1,5 +1,6 @@
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
 import { translateMain } from '../../i18n/main-i18n'
+import { installedBundleDialog } from './installed-bundle-dialog'
 import type { InstalledBundleChange } from './installed-bundle-replacement'
 
 export type InstalledBundleReplacedPromptDeps = {
@@ -63,28 +64,14 @@ async function presentInstalledBundleReplacedPrompt(
   const detail = change.installedVersion
     ? translateMain(
         'installedBundleReplaced.detailWithVersions',
-        'Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until OrcaVIP restarts, some panels and files may fail to open.',
+        'Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until Orca restarts, some panels and files may fail to open.',
         { installedVersion: change.installedVersion, runningVersion: change.runningVersion }
       )
     : translateMain(
         'installedBundleReplaced.detail',
-        'The installed files no longer match the build this window is running. Until OrcaVIP restarts, some panels and files may fail to open.'
+        'The installed files no longer match the build this window is running. Until Orca restarts, some panels and files may fail to open.'
       )
-  const { response } = await deps.showMessageBox({
-    type: 'info',
-    buttons: [
-      translateMain('installedBundleReplaced.restart', 'Restart OrcaVIP'),
-      translateMain('installedBundleReplaced.later', 'Later')
-    ],
-    defaultId: 0,
-    cancelId: 1,
-    title: translateMain('installedBundleReplaced.title', 'OrcaVIP was updated on disk'),
-    message: translateMain(
-      'installedBundleReplaced.message',
-      'OrcaVIP was updated on this computer while it was running.'
-    ),
-    detail
-  })
+  const { response } = await deps.showMessageBox(installedBundleDialog(detail))
   if (response === 0 && !deps.isQuitting()) {
     deps.restart()
   }

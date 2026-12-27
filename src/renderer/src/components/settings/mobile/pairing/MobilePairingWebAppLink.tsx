@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Button } from '../../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { encodePairingQrDataUrl } from '@/lib/remote-pairing/pairing-qr-data-url'
-import { createMobileWebUrl } from '../../../../../../shared/mobile-web-bundle/mobile-web-browser-path'
+import { createMobileWebUrl } from '#shared/mobile-web-bundle/mobile-web-browser-path'
 
 /** The same pairing code as a web address, for a phone, iPad or computer without the app. */
 export function MobilePairingWebAppLink({
@@ -41,7 +41,7 @@ export function MobilePairingWebAppLink({
       <p className="text-center text-xs text-muted-foreground">
         {t(
           'components.settings.mobile.webApp.description',
-          'Or use OrcaVIP without the app: open this web link in Safari or another browser that can reach this computer.'
+          'Or use Orca without the app: open this web link in Safari or another browser that can reach this computer.'
         )}
       </p>
       <div className="flex flex-wrap justify-center gap-2">

@@ -1,4 +1,4 @@
-// Claude >=2.1.80 supplies rate_limits via statusLine from API responses, avoiding usage-endpoint polling that 429s under OrcaVIP.
+// Claude >=2.1.80 supplies rate_limits via statusLine from API responses, avoiding usage-endpoint polling that 429s under Orca.
 
 export const CLAUDE_STATUSLINE_PATHNAME = '/statusline/claude'
 
@@ -16,10 +16,12 @@ export type ClaudeStatusLineWindow = {
 export type ClaudeStatusLineRateLimits = {
   /** CLAUDE_CONFIG_DIR of the reporting session; null for system-default sessions. */
   configDir: string | null
-  /** Reporting OrcaVIP pane (form paneKey); null when the form omits it. */
+  /** Reporting Orca pane (form paneKey); null when the form omits it. */
   paneKey?: string | null
   /** Reporting Claude session (payload session_id); null when the payload omits it. */
   sessionId?: string | null
+  durationMs?: number
+  turnEndedAt?: number
   fiveHour: ClaudeStatusLineWindow | null
   sevenDay: ClaudeStatusLineWindow | null
 }
@@ -93,12 +95,18 @@ export function readClaudeStatusLineRateLimits({
     'configDir' in fields && typeof fields.configDir === 'string' ? fields.configDir.trim() : ''
   const paneKey =
     'paneKey' in fields && typeof fields.paneKey === 'string' ? fields.paneKey.trim() : ''
+  const cost = 'cost' in payload ? payload.cost : null
+  const durationMs =
+    cost && typeof cost === 'object' && 'total_duration_ms' in cost
+      ? finiteNumber(cost.total_duration_ms)
+      : undefined
   const sessionId =
     'session_id' in payload && typeof payload.session_id === 'string' ? payload.session_id : ''
   return {
     configDir: configDir || null,
     paneKey: paneKey || null,
     sessionId: sessionId || null,
+    ...(durationMs !== undefined && durationMs >= 0 ? { durationMs } : {}),
     fiveHour,
     sevenDay
   }

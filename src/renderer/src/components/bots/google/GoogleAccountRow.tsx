@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Ellipsis, Plus, Unplug } from 'lucide-react'
 import { toast } from 'sonner'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { SettingsBadge } from '@/components/settings/form-controls/SettingsFormControls'
 import { Button } from '@/components/ui/button'
 import {
@@ -119,7 +119,7 @@ export function GoogleAccountRow({
         revoke
           ? t(
               'bots.google.disconnect.revokeNote',
-              'Bots stop using this account here, and Google cancels OrcaVIP’s access everywhere it was allowed.'
+              'Bots stop using this account here, and Google cancels Orca’s access everywhere it was allowed.'
             )
           : google.accounts.length > 1
             ? t('bots.google.disconnect.removeOneNote', 'Bots stop using this account here.')

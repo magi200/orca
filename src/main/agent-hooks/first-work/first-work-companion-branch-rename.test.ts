@@ -37,7 +37,7 @@ async function initRepo(repoPath: string): Promise<void> {
   await fs.mkdir(repoPath, { recursive: true })
   git(repoPath, 'init', '-b', 'main')
   git(repoPath, 'config', 'user.email', 'test@orca.local')
-  git(repoPath, 'config', 'user.name', 'OrcaVIP Test')
+  git(repoPath, 'config', 'user.name', 'Orca Test')
   git(repoPath, 'commit', '--allow-empty', '-m', 'init')
 }
 
@@ -109,7 +109,8 @@ async function createTaskFolder(
         state: 'working',
         prompt: 'add a test file',
         assistantMessage: undefined,
-        isReplay: false
+        isReplay: false,
+        agentType: undefined
       },
       deps
     )
@@ -159,5 +160,15 @@ describe('first-work branch rename in a multi-repo task folder', () => {
     ])
     expect((await task.manifest()).branchName).toBe('add-test-file-2')
     expect(task.notifiedRepoIds).toEqual(['repo-b', 'repo-a'])
+  })
+
+  it('renames the anchor and readable companions when one companion checkout is gone', async () => {
+    const task = await createTaskFolder(['repo-b', 'repo-c'])
+    await fs.rm(task.checkout('repo-c'), { recursive: true })
+
+    await task.rename()
+
+    expect(task.branchOf('repo-a')).toBe('add-test-file')
+    expect(task.branchOf('repo-b')).toBe('add-test-file')
   })
 })

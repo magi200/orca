@@ -63,7 +63,7 @@ export function WslDriveConvertedWorktreeLinks({
       setBlockers(await checkConvertedWorktreeLinks(projectId))
     } catch {
       // The old list stays: an empty one would read as nothing left to repair.
-      toast.error(t('wslDriveProject.checkFailed', 'OrcaVIP could not check this project.'))
+      toast.error(t('wslDriveProject.checkFailed', 'Orca could not check this project.'))
     }
   }
   return <WslDriveProjectBlockers blockers={blockers} onRepair={repairWorktrees} afterConversion />

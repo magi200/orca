@@ -8,7 +8,7 @@ import {
 const windowsStamp = {
   sourceId: 'install-win',
   incarnation: 'runtime-win',
-  profilePath: 'C:\\Users\\u\\AppData\\Roaming\\orcavip'
+  profilePath: 'C:\\Users\\u\\AppData\\Roaming\\orca'
 }
 
 function paneEnv(): Record<string, string | undefined> {
@@ -21,7 +21,7 @@ function paneEnv(): Record<string, string | undefined> {
 }
 
 it('does not fence a guest CLI to the Windows runtime that stamped its pane (#49580)', async () => {
-  const linuxProfile = '/home/u/.config/orcavip'
+  const linuxProfile = '/home/u/.config/orca'
   const expected = resolveFencedRuntimeSource(windowsStamp, linuxProfile, linuxProfile, 'linux')
   const probe = vi.fn()
   const fence = new RuntimeSourceFence(expected, probe)

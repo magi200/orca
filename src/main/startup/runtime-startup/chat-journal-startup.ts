@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { agentSessionRecordStoreHostServing } from '../../runtime/agent-session/records/agent-session-record-store-serving'
-import { isHostShuttingDown } from '../quit/host-shutdown-state'
+import { isHostShuttingDown } from '../../host/host-shutdown-state'
 import { mainProcessState as state } from '../main-process-state'
 import { provideManagedAgentDetection } from '../../runtime/rpc/methods/host-management/managed-copy-detection'
 import {
@@ -23,7 +23,7 @@ export function beginChatJournalStartup(
   >,
   serveMode: boolean
 ): void {
-  // Detection counts OrcaVIP's copies from launch, before the release reclaim in chatJournalHostServing.
+  // Detection counts Orca's copies from launch, before the release reclaim in chatJournalHostServing.
   provideManagedAgentDetection()
   if (serveMode) {
     bindOrcadStopTerminalAdmission(runtime.terminalUpdateAdmission)

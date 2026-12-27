@@ -17,7 +17,7 @@ export type TerminalExitFacts = {
   exited?: { ptyId: string; incarnationId: string | null | undefined }
 }
 
-/** Records that a terminal OrcaVIP never owned has ended, so its settled workers stop reading
+/** Records that a terminal Orca never owned has ended, so its settled workers stop reading
  *  `retained`. Several workers may have reused one terminal; a live successor keeps its own row. */
 export function releaseEndedExternalWorkerTerminals(
   db: OrchestrationDb,
@@ -49,12 +49,13 @@ function releaseRowsOfEndedProcess(
     )
     .all(processIncarnation)
   for (const { id } of rows) {
-    const resource = typeof id === 'string' ? db.getWorkerTerminalResource(id) : undefined
+    const resource =
+      typeof id === 'string' ? db.workerTerminals.getWorkerTerminalResource(id) : undefined
     // A borrowed chat's history stays readable through its unreleased row.
     if (!resource || isStructuredWorkerHandle(resource.terminal_handle)) {
       continue
     }
-    const settled = db.settleDeadWorkerTerminalRelease({
+    const settled = db.terminalReleases.settleDeadWorkerTerminalRelease({
       requestingDispatchId: resource.owner_dispatch_id,
       resourceId: resource.id,
       processIncarnation,

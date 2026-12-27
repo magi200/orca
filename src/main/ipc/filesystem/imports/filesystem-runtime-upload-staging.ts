@@ -33,7 +33,7 @@ export function stagedRuntimeUploadByteLength(source: StagedExternalImportSource
 }
 
 /** @param totalBytesBefore Earlier staged bytes in this drop; the ceiling spans all sources.
- * @param options.nameExtensionlessImages Append a sniffed image suffix only in OrcaVIP-owned destinations. */
+ * @param options.nameExtensionlessImages Append a sniffed image suffix only in Orca-owned destinations. */
 export async function stageOneSourceForRuntimeUpload(
   sourcePath: string,
   totalBytesBefore = 0,
@@ -227,5 +227,6 @@ function assertRemoteUploadBudget(
 }
 
 function normalizeRelativeUploadPath(path: string): string {
-  return path.replace(/[\\/]+/g, '/').replace(/^\/+/, '')
+  // `\` is a legal name character on macOS and Linux.
+  return (sep === '\\' ? path.replaceAll('\\', '/') : path).replace(/\/+/g, '/').replace(/^\/+/, '')
 }

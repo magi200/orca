@@ -37,7 +37,7 @@ export type ProviderTimelineJoin = {
   scopeItems?: readonly string[]
 }
 
-/** A withdrawal with no cause records `aborted`: OrcaVIP cannot tell why the agent dropped it. */
+/** A withdrawal with no cause records `aborted`: Orca cannot tell why the agent dropped it. */
 export type ProviderTimelineWithdrawalCause = Extract<
   AgentJournalPromptCancelCause,
   'turnEnded' | 'agentEnded'
@@ -73,8 +73,10 @@ export type ProviderTimelineEvent =
       state: 'completed' | 'interrupted'
       /** Absent provider verdict remains unknown. */
       outcome?: AgentJournalTurnOutcome
-      /** A cancellation OrcaVIP made only to take a newer message (AgentJournalTurnLifecycle). */
+      /** A cancellation Orca made only to take a newer message (AgentJournalTurnLifecycle). */
       steered?: true
+      /** Silence ended it, not the agent (AgentJournalTurnLifecycle). */
+      endInferred?: true
       durationMs?: number
     }
   /** Background-task messages outlive their initiating call/turn and become unverifiable on session end. */

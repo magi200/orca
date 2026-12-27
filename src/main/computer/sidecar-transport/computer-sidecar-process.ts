@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import { access } from 'node:fs/promises'
 import { isBunAotExecutable } from '../../../shared/runtime/bun-compiled-executable'
-import type { HelperExit } from '../../runtime/bun-aot-helper-session-health'
+import type { HelperExit } from '../../bun-runtime/bun-aot-helper-session-health'
 import { RuntimeClientError } from '../runtime-client-error'
 import { isComputerSidecarDiagnostic, logComputerDiagnostic } from './computer-sidecar-diagnostics'
 import {
@@ -51,7 +51,7 @@ const IDLE_SHUTDOWN_MS = 2 * 60_000
 function ignoreStaleChildError(): void {}
 
 export function computerSidecarMissingMessage(entryPath: string): string {
-  return `Computer use isn't available on this host: its OrcaVIP install has no computer-use sidecar (${entryPath}). On an OrcaVIP server installed before computer use shipped with it, update or reprovision the server.`
+  return `Computer use isn't available on this host: its Orca install has no computer-use sidecar (${entryPath}). On an Orca server installed before computer use shipped with it, update or reprovision the server.`
 }
 
 export class ComputerSidecarProcess {

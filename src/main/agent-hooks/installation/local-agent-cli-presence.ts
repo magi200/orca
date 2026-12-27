@@ -16,10 +16,7 @@ import {
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import { normalizePathEntry } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { isRunnableCommandAsync } from '../../../shared/shell/command-resolution/cli-fs-reads'
-import {
-  hydrateShellPath,
-  mergePathSegments
-} from '../../startup/shell-environment/hydrate-shell-path'
+import { hydrateShellPath, mergePathSegments } from '../../shell-environment/hydrate-shell-path'
 import { mergePersistedWindowsPathAsync } from '../../pty/environment/windows-environment-path'
 import {
   createWindowsAppPathSnapshot,
@@ -33,7 +30,7 @@ import {
 export type LocalCliPresenceState = 'found' | 'missing' | 'unknown'
 type LocalCliPresence =
   | { state: 'found'; executablePath: string }
-  | { state: Exclude<LocalCliPresenceState, 'found'> }
+  | { state: Exclude<LocalCliPresenceState, 'found'>; executablePath?: undefined }
 export type LocalCliPresenceByAgent<K extends string = AgentHookTarget> = Partial<
   Record<K, LocalCliPresence>
 >
@@ -60,7 +57,10 @@ type DetectOptions = {
   guestWindowsDriveMounts?: readonly string[]
 }
 
-type CommandOverrideSettings = Partial<Pick<GlobalSettings, 'agentCmdOverrides'>> | null | undefined
+export type CommandOverrideSettings =
+  | Partial<Pick<GlobalSettings, 'agentCmdOverrides'>>
+  | null
+  | undefined
 
 const DEFAULT_WINDOWS_EXTENSIONS = ['.COM', '.EXE', '.BAT', '.CMD']
 const CANDIDATE_PROBE_CONCURRENCY = 8
@@ -202,7 +202,7 @@ export async function resolveSearchPath(
   if (platform !== 'win32') {
     return process.env.PATH ?? ''
   }
-  // Why: terminals launch with the registry PATH, so a CLI installed after OrcaVIP started runs in a pane but stays invisible to the inherited PATH (#17672).
+  // Why: terminals launch with the registry PATH, so a CLI installed after Orca started runs in a pane but stays invisible to the inherited PATH (#17672).
   const env = createWindowsAppPathSnapshot(process.env)
   try {
     await mergePersistedWindowsPathAsync(env)

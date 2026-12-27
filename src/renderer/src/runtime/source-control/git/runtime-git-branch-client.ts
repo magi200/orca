@@ -30,7 +30,7 @@ export async function switchRuntimeGitBranch(
       throw new Error(
         translate(
           'sourceControl.branchPicker.updateHost',
-          'Update OrcaVIP on {{host}} to switch branches from here.',
+          'Update Orca on {{host}} to switch branches from here.',
           { host: hostLabel }
         )
       )
@@ -52,7 +52,7 @@ export function searchRuntimeRemoteBranches(
   repoId: string,
   query: string
 ): Promise<RuntimeRepoSearchRefs> {
-  return callRuntimeRpc<RuntimeRepoSearchRefs>(context.target, 'repo.searchRefs', {
+  return callRuntimeRpc(context.target, 'repo.searchRefs', {
     repo: repoId,
     query,
     limit: 50,

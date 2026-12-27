@@ -13,15 +13,15 @@ import {
   type McpServer,
   type McpServerWorkspaces
 } from '../../shared/mcp-servers/mcp-servers'
-import { botToolCredentialsFingerprint } from '../bots/bot-tool-credentials'
+import { botToolCredentialsFingerprint } from '../bots/tools/bot-tool-credentials'
 import {
   botToolEntries,
   changeBotToolEntries,
   listedBotOwnTools,
   readBotToolsSnapshot
-} from '../bots/bot-tools-file'
+} from '../bots/tools/bot-tools-file'
 import { mcpServerSettingsOf as settingsOf } from './mcp-host-list-launch'
-import type { BotToolEntry } from '../bots/bot-tool-entry-extras'
+import type { BotToolEntry } from '../bots/tools/bot-tool-entry-extras'
 import { classifyAddedBotTool } from '../bots/tool-oauth/bot-tool-owned-sign-in'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { McpServersError } from './mcp-servers-error'
@@ -60,7 +60,7 @@ function viewOf(entry: HostEntry, { signIn, keyMissing, ...tool }: BotOwnTool): 
   }
 }
 
-/** Every entry with a unique id; one missing or repeated (an edit outside OrcaVIP) gets a new one. */
+/** Every entry with a unique id; one missing or repeated (an edit outside Orca) gets a new one. */
 function withIds(entries: readonly BotToolEntry[]): { entries: HostEntry[]; assigned: boolean } {
   const seen = new Set<string>()
   let assigned = false
@@ -99,7 +99,7 @@ export async function readHostEntries(folder: string): Promise<HostList> {
   return { entries: withIds(botToolEntries(saved)).entries, file: saved.file }
 }
 
-/** The file's `agentFiles`: which agents' own MCP file the user let OrcaVIP keep its servers in. */
+/** The file's `agentFiles`: which agents' own MCP file the user let Orca keep its servers in. */
 export function agentFilesOf(file: Readonly<Record<string, unknown>>): McpAgentFiles {
   const stored = AgentFilesSchema.safeParse(file.agentFiles).data ?? {}
   return mcpAgentFilesFrom((agent) => stored[agent] === true)
@@ -152,7 +152,7 @@ export async function listMcpServers(folder = mcpHostListFolder()): Promise<McpS
   return (await readMcpHostList(folder)).servers
 }
 
-/** What mcpServers.list answers: the servers, and the agents whose own file OrcaVIP may keep them in. */
+/** What mcpServers.list answers: the servers, and the agents whose own file Orca may keep them in. */
 export async function readMcpHostList(
   folder = mcpHostListFolder()
 ): Promise<{ servers: McpServer[]; agentFiles: McpAgentFiles }> {
@@ -164,7 +164,7 @@ export async function readMcpHostList(
   }
 }
 
-/** The user's consent, or its withdrawal, for OrcaVIP to keep its servers in `agent`'s own MCP file. */
+/** The user's consent, or its withdrawal, for Orca to keep its servers in `agent`'s own MCP file. */
 export async function setMcpAgentFileAllowed(
   agent: McpFileAgent,
   allowed: boolean,
@@ -191,7 +191,8 @@ export async function updateMcpServer(
   // rename (which keeps a header server's credential id) and any new sign-in fit the stored entry.
   const before = await entryById(folder, id)
   assertNotFromPlugin(before.extras)
-  const { resolveBotToolInput, withSavedBotToolHeaders } = await import('../bots/bot-tool-details')
+  const { resolveBotToolInput, withSavedBotToolHeaders } =
+    await import('../bots/tools/bot-tool-details')
   const savedBefore = withSavedBotToolHeaders(folder, before.server)
   const resolved = resolveBotToolInput(input, savedBefore)
   const noHeaders = 'url' in resolved && Object.keys(resolved.headers ?? {}).length === 0
@@ -242,7 +243,7 @@ export async function updateMcpServer(
   return storedView(folder, id)
 }
 
-/** Removing a server OrcaVIP signs in to revokes that sign-in with it (bot-tools-file's write). A
+/** Removing a server Orca signs in to revokes that sign-in with it (bot-tools-file's write). A
  *  plugin's server goes only with the plugin, or the next sync would bring it back. */
 export async function removeMcpServer(id: string, folder = mcpHostListFolder()): Promise<void> {
   await changeHostEntries(folder, (entries) => {
@@ -328,7 +329,7 @@ export function setMcpServerSharedProcess(
       if ('url' in entry.server) {
         throw new McpServersError(
           'mcp_server_not_command',
-          'Only a server OrcaVIP starts with a command can share one process.'
+          'Only a server Orca starts with a command can share one process.'
         )
       }
       return settingsOf(entry.extras).sharedProcess === enabled
@@ -342,6 +343,6 @@ export function setMcpServerSharedProcess(
 /** The editor's view: saved values masked, with the version its save must send. */
 export async function mcpServerDetails(id: string, folder = mcpHostListFolder()) {
   const { server } = await entryById(folder, id)
-  const { botToolDetailsOf } = await import('../bots/bot-tool-details')
+  const { botToolDetailsOf } = await import('../bots/tools/bot-tool-details')
   return { id, ...botToolDetailsOf(folder, server, serverVersion(folder, server)) }
 }

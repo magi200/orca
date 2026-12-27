@@ -41,14 +41,14 @@ export function storeBackedBranchSwitchSources(
   return {
     savedTabIds: (workspaceIds) => {
       const store = getStore()
-      return (store?.getWorkspaceSessionHostIds?.() ?? []).flatMap((hostId) => {
-        const tabsByWorktree = store?.getWorkspaceSession?.(hostId)?.tabsByWorktree ?? {}
+      return (store?.getWorkspaceSessionHostIds() ?? []).flatMap((hostId) => {
+        const tabsByWorktree = store?.getWorkspaceSession(hostId).tabsByWorktree ?? {}
         return [...workspaceIds].flatMap((id) => (tabsByWorktree[id] ?? []).map((tab) => tab.id))
       })
     },
     folderWorkspacePaths: () =>
       new Map(
-        (getStore()?.getFolderWorkspaces?.() ?? []).map((folder) => [folder.id, folder.folderPath])
+        (getStore()?.getFolderWorkspaces() ?? []).map((folder) => [folder.id, folder.folderPath])
       )
   }
 }
@@ -128,7 +128,7 @@ export function createBranchSwitchHost<P extends ConnectedPty>(
         probeProcess: sources.probeProcess
       })
     },
-    // Watchers only cover desktop-hosted local repos, so OrcaVIP's own switch updates every client
+    // Watchers only cover desktop-hosted local repos, so Orca's own switch updates every client
     // itself; the user's choice also ends first-work automatic branch naming.
     recordBranchSwitched: (
       worktree: Pick<Worktree, 'id' | 'hostId' | 'repoId'>,
@@ -142,8 +142,7 @@ export function createBranchSwitchHost<P extends ConnectedPty>(
         }
         // Read the row this write targets; the unqualified getter may return a same-id twin's.
         const meta =
-          store.getWorktreeMetaForHost?.(target.id, target.hostId) ??
-          store.getWorktreeMeta(target.id)
+          store.getWorktreeMetaForHost(target.id, target.hostId) ?? store.getWorktreeMeta(target.id)
         const hasBranchScopedLinks =
           meta !== undefined &&
           (HOSTED_REVIEW_LINK_KEYS.some((key) => meta[key] != null) ||

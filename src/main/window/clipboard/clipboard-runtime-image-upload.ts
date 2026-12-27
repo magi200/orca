@@ -1,6 +1,6 @@
 import { assertClipboardImageByteLengthWithinLimit } from '../../../shared/clipboard/clipboard-image'
-import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
-import { relayedWslHostCall } from '../../ipc/runtime-environments/relayed-wsl/relayed-wsl-host-calls'
+import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
+import { relayedWslHostCall } from '../../runtime/environments/relayed-wsl/relayed-wsl-host-calls'
 
 const CLIPBOARD_IMAGE_UPLOAD_CHUNK_BASE64_CHARS = 512 * 1024
 const CLIPBOARD_IMAGE_SINGLE_FRAME_FALLBACK_BASE64_CHARS = 256 * 1024
@@ -13,7 +13,7 @@ function sendClipboardUploadCall(
   runtimeEnvironmentId: string,
   method: string,
   params: unknown,
-  /** Cleanup nobody asked for: it must never wake a host OrcaVIP stopped idle. */
+  /** Cleanup nobody asked for: it must never wake a host Orca stopped idle. */
   background = false
 ): ReturnType<typeof callRuntimeEnvironment> {
   // The paste itself; its later chunks only follow it.

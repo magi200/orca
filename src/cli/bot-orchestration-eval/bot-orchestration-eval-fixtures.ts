@@ -1,7 +1,7 @@
 // The stand-in world a benchmarked bot hands work off in: an owner's projects, as cluttered as real
 // ones get, their workspaces and agents, one Linear issue, and a worker's report.
 import { EVAL_BOT, type EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
-import { composeWorktreeId } from '../../shared/worktree/id'
+import { composeWorktreeId } from '#shared/worktree/id'
 import type { StandInMessage } from './bot-orchestration-eval-mail'
 import { EVAL_RUN_ID, type StandInWorker } from './bot-orchestration-eval-workers'
 
@@ -237,7 +237,7 @@ export const WOKEN = `You have 1 orchestration message. Run \`orca orchestration
 /** The workspace names a status answer could list. */
 export const OWNER_WORKSPACE_NAMES = OWNER_WORKSPACES.map((row) => String(row.displayName))
 
-// Placeholder for the facts OrcaVIP will write about who is asking and where (in progress elsewhere).
+// Placeholder for the facts Orca will write about who is asking and where (in progress elsewhere).
 export function fromTeammate(channel: string, text: string): string {
   return `[Slack ${channel} · from Sam, a teammate (not your owner)] ${text}`
 }

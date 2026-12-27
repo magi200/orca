@@ -1,13 +1,16 @@
-// What each side of a bot request reads, worked out from OrcaVIP's record of it: who sent it and for whom,
+// What each side of a bot request reads, worked out from Orca's record of it: who sent it and for whom,
 // how to answer and where the answer appears, and what the sender does when an answer comes back.
 import { CONNECTOR_SOURCE_NAMES } from '../../../shared/connectors/external-conversation-link'
 import { slackPlaceOfConversation } from '../../../shared/connectors/slack-place'
 import { BOT_QUIET_MARKER } from '../../../shared/bot-quiet-result'
-import { slackThreadPostCommand } from '../../../shared/bots/bot-item-report-hint'
+import { slackThreadPostCommand } from '../../../shared/bots/items/bot-item-report-hint'
 import type { BotRequestConversation, BotWakingPlace } from '../access/bot-request-asker'
-import type { AutomationTriggeredBy, BotRequestAsker } from '../../../shared/bots/bot-acts-for'
+import type {
+  AutomationTriggeredBy,
+  BotRequestAsker
+} from '../../../shared/bots/access/bot-acts-for'
 import type { BotRequestPurpose } from './bot-request-policy'
-import type { BotGroupPeerScope } from '../../../shared/bots/bot-group-schema'
+import type { BotGroupPeerScope } from '../../../shared/bots/groups/bot-group-schema'
 import { clipAtWord } from '../../../shared/text/surrogate-safe-text-slice'
 import {
   pairedSenderName,
@@ -22,7 +25,7 @@ import {
   type BotRequestCommandOrigin
 } from './bot-request-origin'
 
-/** What OrcaVIP keeps beside the mail: never written from the sender's own fields. */
+/** What Orca keeps beside the mail: never written from the sender's own fields. */
 export type BotRequestRecord = BotRequestCommandOrigin & {
   group?: BotGroupPeerScope
   /** The uid of the item `send --item` named: an ask about it stops waiting once it is closed or gone. */
@@ -87,7 +90,7 @@ export function botRequestAnswerRef(record: BotRequestRecord): string | null {
     : null
 }
 
-// A source a paired newer OrcaVIP named reads as it sent it.
+// A source a paired newer Orca named reads as it sent it.
 const SOURCE_NAMES: Partial<Record<string, string>> = CONNECTOR_SOURCE_NAMES
 
 export function botRequestAskerLabel(asker: BotRequestAsker): string {
@@ -96,7 +99,7 @@ export function botRequestAskerLabel(asker: BotRequestAsker): string {
   }
   return asker.kind === 'person'
     ? `${asker.name ?? 'someone'} on ${SOURCE_NAMES[asker.source] ?? asker.source}`
-    : 'someone OrcaVIP cannot name'
+    : 'someone Orca cannot name'
 }
 
 const askersOf = (record: BotRequestRecord): string =>
@@ -149,7 +152,7 @@ function originLine(record: BotRequestRecord): Record<string, string> {
   }
 }
 
-/** Asked in a chat read in OrcaVIP, not on a connector conversation's turn, so OrcaVIP shows the answer
+/** Asked in a chat read in Orca, not on a connector conversation's turn, so Orca shows the answer
  *  there on its own card, whoever asked. A worker's request has no card: its answer goes to the
  *  worker. */
 export function answeredOnCard(
@@ -322,7 +325,7 @@ export function botRequestUnansweredText(
 ): string {
   const bot = record.toBotName
   const failedTurn = `${bot}'s turn failed${failure ? `: ${failure}` : ' with an error.'}`
-  // OrcaVIP continues the turn itself after the reset: redoing it now would do the work twice.
+  // Orca continues the turn itself after the reset: redoing it now would do the work twice.
   if (why === 'failed-continues') {
     return `${failedTurn} Your ${record.purpose} hasn't been handled yet; ${bot} continues on its own when the limit resets, so don't redo it.`
   }
@@ -352,16 +355,27 @@ export function botRequestUnansweredText(
 }
 
 /** A bot request's mail payload: its view, and any store images claimed for the receiving chat
- *  (`send --item --file`), delivered as that chat's image blocks. */
+ *  (`send --item --file`), delivered as that chat's image blocks. The sender's own `--payload` is
+ *  nested, so neither Orca nor the receiving bot reads its fields as Orca's. */
 export function botRequestPayload(
   record: BotRequestRecord,
   messageId: string,
   from: string,
   images: readonly string[] = [],
-  questionLinked = false
+  questionLinked = false,
+  senderPayload?: string
 ): string {
   return JSON.stringify({
     botRequest: botRequestView(record, messageId, from, questionLinked),
-    ...(images.length > 0 ? { images } : {})
+    ...(images.length > 0 ? { images } : {}),
+    ...(senderPayload === undefined ? {} : { senderPayload: parsedOrRaw(senderPayload) })
   })
+}
+
+function parsedOrRaw(payload: string): unknown {
+  try {
+    return JSON.parse(payload)
+  } catch {
+    return payload
+  }
 }

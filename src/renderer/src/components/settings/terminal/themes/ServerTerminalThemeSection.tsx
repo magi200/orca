@@ -19,7 +19,7 @@ import {
   SettingsSwitchRow
 } from '../../form-controls/SettingsFormControls'
 import { SettingsHostScopeUnavailableNotice } from '../../host-scope/SettingsHostScopePicker'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import {
   getHostSettingUnsupportedNote,
   getHostSettingUpdateFailedMessage,
@@ -150,7 +150,7 @@ export function ServerTerminalThemeSection({
   const pickerDescription = isLightTarget
     ? t(
         'auto.components.settings.TerminalThemeSections.d56af60e6f',
-        'Choose the theme used when OrcaVIP is in light mode.'
+        'Choose the theme used when Orca is in light mode.'
       )
     : t(
         'auto.components.settings.TerminalThemeSections.7add204bd5',

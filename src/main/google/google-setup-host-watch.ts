@@ -1,7 +1,7 @@
 // What a Google setup run needs from the host that runs its agent, desktop or server: the key taken
 // as its download lands and client-page text withheld, wherever the page's browser runs. Each host
 // installs this once with its own browser adapter (in-process Electron or out-of-process engine).
-import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
+import { createBotLookupIndex } from '../../shared/bots/core/bot-lookup-index'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { setPageTextWithheld } from '../browser/agent-browser/agent-browser-withheld-page-text'
 import type { StandingDownloadClaimResolver } from '../browser/guest-lifecycle/manager/downloads/browser-download-claims'
@@ -25,7 +25,7 @@ export type GoogleSetupHostBrowser =
       getWorktreeIdForTab(browserPageId: string): string | undefined
       /** True when this desktop is executing a browser command on behalf of a remote host. */
       isRemoteHostedPage?: (browserPageId?: string) => boolean
-      /** OrcaVIP's own folder for a key while it's imported; never a workspace. */
+      /** Orca's own folder for a key while it's imported; never a workspace. */
       keyStagingDir: string
     }
   | {
@@ -64,12 +64,13 @@ export function installGoogleSetupHostWatch(
       })
     },
     keyArrived: async ({ botId, id }) => {
-      const { answerGoogleSetupCard } = await import('../runtime/rpc/methods/bots-google-setup')
+      const { answerGoogleSetupCard } =
+        await import('../runtime/rpc/methods/bots/google-setup/google-setup')
       return answerGoogleSetupCard(runtime, botId, 'owner', 'step', ['done', 'client'], id)
     },
     keyRefused: async ({ botId, id }, reason) => {
       const { recordGoogleSetupKeyMissed } =
-        await import('../runtime/rpc/methods/bots-google-setup')
+        await import('../runtime/rpc/methods/bots/google-setup/google-setup')
       return recordGoogleSetupKeyMissed(runtime, botId, id, reason)
     }
   }

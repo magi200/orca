@@ -3,12 +3,12 @@
 // failure deletes the bot, so a half-made bot never stays.
 import { join } from 'node:path'
 import type { Bot } from '../../../shared/bot-types'
-import { BOT_SHARED_SETUP_FILE } from '../../../shared/bots/bot-shared-from'
-import type { BotPackageConnector } from '../../../shared/bots/bot-package'
+import { BOT_SHARED_SETUP_FILE } from '../../../shared/bots/sharing/bot-shared-from'
+import type { BotPackageConnector } from '../../../shared/bots/sharing/bot-package'
 import { errorMessage } from '../../../shared/errors/error-message'
-import type { BotController } from '../bot-controller'
-import { botHomeFolder, type BotHomeFilesystem } from '../bot-home'
-import { changeBotToolServers } from '../bot-tools-file'
+import type { BotController } from '../core/bot-controller'
+import { botHomeFolder, type BotHomeFilesystem } from '../workspaces/bot-home'
+import { changeBotToolServers } from '../tools/bot-tools-file'
 
 export type BotPackageSchedule = { name: string; prompt: string; rrule: string; timezone?: string }
 
@@ -23,7 +23,7 @@ export type BotPackageSetup = {
   toolsToSignIn: string[]
   schedulesOff: string[]
   eventsSuggested: { name: string; source: string; event: string; prompt?: string }[]
-  /** Shown as written: a sharer's note, or what a template needs that OrcaVIP can't set up. */
+  /** Shown as written: a sharer's note, or what a template needs that Orca can't set up. */
   sharerNote?: string
 }
 
@@ -73,7 +73,7 @@ export async function applyBotPackage(
   } catch (error) {
     await deps.bots.delete({ botId: bot.id, deleteFolder: true }).catch((cleanup: unknown) => {
       throw new Error(
-        `${errorMessage(error)} OrcaVIP couldn't remove the partly made bot "${bot.name}" (${errorMessage(cleanup)}). Delete it from Bots to try again.`,
+        `${errorMessage(error)} Orca couldn't remove the partly made bot "${bot.name}" (${errorMessage(cleanup)}). Delete it from Bots to try again.`,
         { cause: error }
       )
     })

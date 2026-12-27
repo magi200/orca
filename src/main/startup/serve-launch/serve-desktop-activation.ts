@@ -2,7 +2,11 @@ import type { RuntimeDesktopWindowStatus } from '../../../shared/remote-runtime/
 
 type ActivationGateState = Exclude<RuntimeDesktopWindowStatus, 'available' | 'openable'> | 'ready'
 
-export type DesktopActivationRequest = { background?: boolean }
+export type DesktopActivationRequest = {
+  background?: boolean
+  /** The user launched Orca again, so a hidden background process must show its window. */
+  userLaunch?: boolean
+}
 
 export type ServeDesktopActivationGate = {
   getState: () => ActivationGateState
@@ -23,7 +27,7 @@ export function settleServeDesktopActivation(
     gate.markBlocked(SERVE_DESKTOP_ACTIVATION_BLOCKED_REASON)
     return
   }
-  // Nobody sees a window on OrcaVIP's own Xvfb, and it keeps rendering until serve restarts (#64575).
+  // Nobody sees a window on Orca's own Xvfb, and it keeps rendering until serve restarts (#64575).
   if (options.onOwnVirtualDisplay) {
     gate.markBlocked(SERVE_OWN_VIRTUAL_DISPLAY_BLOCKED_REASON)
     return
@@ -69,7 +73,8 @@ export function createServeDesktopActivationGate(options: {
       if (state === 'initializing') {
         // Any queued user activation keeps its claim to the foreground.
         const background = request.background === true && pendingActivation?.background !== false
-        pendingActivation = { background }
+        const userLaunch = request.userLaunch === true || pendingActivation?.userLaunch === true
+        pendingActivation = { background, userLaunch }
         return
       }
       options.onBlocked?.(blockedReason)

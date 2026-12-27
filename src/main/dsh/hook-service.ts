@@ -7,7 +7,8 @@ import type {
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
-import { buildWindowsAgentHookCurlPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
+import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
+import type { CommandOverrideSettings } from '../agent-hooks/installation/local-agent-cli-presence'
 import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-json-write'
 import { writeManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-write'
 import { refreshManagedScriptIfPresent } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
@@ -17,10 +18,9 @@ import {
 } from '../agent-hooks/installation/remote/hook-text-files-remote'
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
 import {
-  WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
-  buildWindowsHookEnvironmentGuardLines
+  buildWindowsCmdPaneEarlyExitLine
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 import { buildPosixAgentHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import {
@@ -61,9 +61,8 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       'setlocal DisableDelayedExpansion',
       // Restore DSH-scrubbed KEY/TOKEN variables before any guard or spool code reads them.
       ...buildWindowsScrubSafeEnvRestoreLines(),
-      WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-      ...buildWindowsHookEnvironmentGuardLines(),
-      buildWindowsAgentHookCurlPostCommand('dsh'),
+      buildWindowsCmdPaneEarlyExitLine(),
+      buildWindowsAgentHookPostCommand('dsh'),
       'exit /b 0',
       ''
     ].join('\r\n')
@@ -75,11 +74,11 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     ...buildPosixScrubSafeEnvRestoreLines(),
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('dsh'),
-    // Refresh endpoint credentials for PTYs that outlive an OrcaVIP restart.
-    'if [ -n "$ORCAVIP_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCAVIP_AGENT_HOOK_ENDPOINT" ]; then',
-    '  . "$ORCAVIP_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
+    // Refresh endpoint credentials for PTYs that outlive an Orca restart.
+    'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
+    '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
-    'if [ -z "$ORCAVIP_AGENT_HOOK_PORT" ] || [ -z "$ORCAVIP_AGENT_HOOK_TOKEN" ] || [ -z "$ORCAVIP_PANE_KEY" ]; then',
+    'if [ -z "$ORCA_AGENT_HOOK_PORT" ] || [ -z "$ORCA_AGENT_HOOK_TOKEN" ] || [ -z "$ORCA_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
@@ -115,10 +114,10 @@ function writePatchText(configPath: string, text: string): void {
 }
 
 const FLOW_STYLE_DETAIL =
-  'The DSH home patch is a flow-style sequence ([…]); rewrite it as a block sequence (one `- ` entry per line) so OrcaVIP can add its hooks without breaking it'
+  'The DSH home patch is a flow-style sequence ([…]); rewrite it as a block sequence (one `- ` entry per line) so Orca can add its hooks without breaking it'
 
 const WITHHELD_DETAIL =
-  'OrcaVIP keeps its hooks out of the DSH patch until then: afterwards, restart OrcaVIP on this machine to add them.'
+  'Orca keeps its hooks out of the DSH patch until then: afterwards, restart Orca on this machine to add them.'
 
 function status(
   configPath: string,
@@ -144,7 +143,7 @@ async function buildStatus(
   checkPackages: () => Promise<DshHookPackagesCheck>
 ): Promise<AgentHookInstallStatus> {
   if (managedText === null) {
-    return status(configPath, 'error', 'Could not read OrcaVIP managed hooks file')
+    return status(configPath, 'error', 'Could not read Orca managed hooks file')
   }
   // Check refusal first: an absent managed pointer would otherwise hide the actionable error.
   if (isDshPatchFileUnappendable(patchText)) {
@@ -168,11 +167,11 @@ async function buildStatus(
       'not_installed',
       pointer === undefined
         ? null
-        : `The OrcaVIP patch block points at ${pointer}, not the OrcaVIP managed hooks file`
+        : `The Orca patch block points at ${pointer}, not the Orca managed hooks file`
     )
   }
   if (missing.length === 0) {
-    // OrcaVIP's files alone do not activate the row: DSH must also load the package it names.
+    // Orca's files alone do not activate the row: DSH must also load the package it names.
     const { detail } = await checkPackages()
     return status(configPath, detail === null ? 'installed' : 'partial', detail, true)
   }
@@ -181,7 +180,7 @@ async function buildStatus(
     : status(configPath, 'partial', `Managed hook missing for events: ${missing.join(', ')}`, true)
 }
 
-/** Installs hooks as an OrcaVIP-owned block in the DSH patch layer; user entries outside it are preserved. */
+/** Installs hooks as an Orca-owned block in the DSH patch layer; user entries outside it are preserved. */
 export class DshHookService {
   async refreshManagedScripts(): Promise<void> {
     await refreshManagedScriptIfPresent(getDshManagedScriptPath(), getManagedScript())
@@ -205,9 +204,12 @@ export class DshHookService {
     )
   }
 
-  async install(options?: { shouldContinue?: () => boolean }): Promise<AgentHookInstallStatus> {
+  async install(options?: {
+    shouldContinue?: () => boolean
+    launchSettings?: CommandOverrideSettings
+  }): Promise<AgentHookInstallStatus> {
     // Finish awaiting before reading the patch, so a user's save cannot land between read and write.
-    const packages = await checkDshHookPackages(getDshHome())
+    const packages = await checkDshHookPackages(getDshHome(), options?.launchSettings)
     if (options?.shouldContinue?.() === false) {
       return await this.getStatus(async () => packages)
     }
@@ -225,7 +227,7 @@ export class DshHookService {
       { hooks: {} },
       { serialized: buildDshManagedHooksFile(getDshManagedCommand(scriptPath)) }
     )
-    // DSH warns about a row it cannot import, so OrcaVIP's block stays out while no profile can load it.
+    // DSH warns about a row it cannot import, so Orca's block stays out while no profile can load it.
     const nextText = packages.noProfileCanLoad
       ? removeManagedDshPatch(patchText).text
       : applyManagedDshPatch(patchText, managedHooksPath)
@@ -240,7 +242,7 @@ export class DshHookService {
 
   async installRemote(sftp: SFTPWrapper, remoteHome: string): Promise<AgentHookInstallStatus> {
     const remoteConfigPath = getDshRemoteConfigPath(remoteHome)
-    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orcavip/orcavip-hooks/dsh-hook.sh`
+    const remoteScriptPath = `${remoteHome.replace(/\/$/, '')}/.orca/agent-hooks/dsh-hook.sh`
     const remoteManagedHooksPath = getDshRemoteManagedHooksPath(remoteHome)
     try {
       const body = (await readTextFileRemote(sftp, remoteConfigPath)) ?? ''

@@ -14,7 +14,10 @@ import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseTree, type ParseError } from 'jsonc-parser'
-import { openCodeTuiPluginDirName } from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
+import {
+  openCodeServerPluginPaths,
+  openCodeTuiPluginDirName
+} from '../../../shared/agent-launch/plugins/opencode/opencode-tui-plugin-install'
 import { splitByteOrderMark } from '../../../shared/text/byte-order-mark'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { renameDurable, writeTempFileDurable } from '../../filesystem/durable-file-write'
@@ -32,17 +35,17 @@ import {
   type PluginHookLocations
 } from './plugin-hook-directories'
 
-/** OpenCode and Pi load OrcaVIP's status code as plugin files, outside the hook registry. */
+/** OpenCode and Pi load Orca's status code as plugin files, outside the hook registry. */
 export type { PluginHookAgent }
 
 export type PluginHookFiles = { agent: PluginHookAgent; paths: string[] }
 
 export type PluginHookRemoval = PluginHookFiles & { error: string | null }
 
-// Every generated OpenCode plugin reads OrcaVIP's hook endpoint variables.
-export const OPENCODE_MARKER = 'ORCAVIP_AGENT_HOOK_'
-const PI_MARKER = '@orcavip-managed-pi-extension'
-export const OPENCODE_PLUGIN_FILES = [ORCA_OPENCODE_PLUGIN_FILE, 'orcavip-opencode2-status.js']
+// Every generated OpenCode plugin reads Orca's hook endpoint variables.
+export const OPENCODE_MARKER = 'ORCA_AGENT_HOOK_'
+const PI_MARKER = '@orca-managed-pi-extension'
+export const OPENCODE_PLUGIN_FILES = [ORCA_OPENCODE_PLUGIN_FILE, 'orca-opencode2-status.js']
 export const PI_EXTENSION_FILES = [
   ORCA_PI_EXTENSION_FILE,
   ORCA_PI_PREFILL_EXTENSION_FILE,
@@ -65,12 +68,12 @@ async function withMarker(paths: string[], marker: string): Promise<string[]> {
 function openCodeCandidates(configDir: string): string[] {
   const pluginsDir = join(configDir, 'plugins')
   return OPENCODE_PLUGIN_FILES.flatMap((file) => [
-    join(pluginsDir, file),
+    ...Object.values(openCodeServerPluginPaths(pluginsDir, file)),
     join(pluginsDir, openCodeTuiPluginDirName(file), 'tui.js')
   ])
 }
 
-/** Only files carrying OrcaVIP's marker; a user's file with the same name is never listed. */
+/** Only files carrying Orca's marker; a user's file with the same name is never listed. */
 export async function findPluginHookFiles(
   locations: PluginHookLocations = {}
 ): Promise<PluginHookFiles[]> {
@@ -200,11 +203,9 @@ async function removeFile(path: string): Promise<void> {
     await unregisterOpenCodeTuiEntry(path)
   }
   await unlink(path)
-  if (isTuiEntry) {
-    const dir = dirname(path)
-    if ((await readdir(dir)).length === 0) {
-      await rmdir(dir)
-    }
+  const dir = dirname(path)
+  if (dir.endsWith('-tui') && (await readdir(dir)).length === 0) {
+    await rmdir(dir)
   }
 }
 

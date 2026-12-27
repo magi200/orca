@@ -5,9 +5,9 @@ import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/r
 import {
   isRuntimeEnvironmentManuallyDisconnected,
   RUNTIME_MANUALLY_DISCONNECTED_MESSAGE
-} from '../runtime-environments/connectivity/runtime-environment-manual-disconnect'
-import { relayedWslHostCall } from '../runtime-environments/relayed-wsl/relayed-wsl-host-calls'
-import { callRuntimeEnvironment } from '../runtime-environments/requests/runtime-environment-transport-routing'
+} from '../../runtime/environments/connectivity/runtime-environment-manual-disconnect'
+import { relayedWslHostCall } from '../../runtime/environments/relayed-wsl/relayed-wsl-host-calls'
+import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
 
 export const ATTACHMENT_CALL_TIMEOUT_MS = 30_000
 
@@ -38,7 +38,7 @@ export function environmentCall(context: AttachmentCallContext): AgentSessionAtt
     }
     const timeoutMs = options?.timeoutMs ?? ATTACHMENT_CALL_TIMEOUT_MS
     const signal = options?.abort ? undefined : (options?.signal ?? context.signal)
-    // The abort is cleanup nobody asked for: it must never wake a host OrcaVIP stopped idle.
+    // The abort is cleanup nobody asked for: it must never wake a host Orca stopped idle.
     const background = options?.abort === true
     // A WSL host relayed through a paired machine goes on that machine's relay, naming the host.
     const response = await (relayedWslHostCall(context.userDataPath, {

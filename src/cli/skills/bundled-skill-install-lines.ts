@@ -3,17 +3,17 @@ import type {
   BundledSkillOp,
   BundledSkillOpOutcome,
   BundledSkillPlan
-} from '../../shared/skills/bundled/bundled-skill-plan'
-import { isBundledSkillLeaveReason } from '../../shared/skills/bundled/bundled-skill-plan'
+} from '#shared/skills/bundled/bundled-skill-plan'
+import { isBundledSkillLeaveReason } from '#shared/skills/bundled/bundled-skill-plan'
 import {
   bundledSkillOpBackupPaths,
   bundledSkillOpRefusalNotice,
   type BundledSkillRefusalNotice
-} from '../../shared/skills/bundled/bundled-skill-backup-refusal'
+} from '#shared/skills/bundled/bundled-skill-backup-refusal'
 import {
   BUNDLED_SKILL_LEAVE_REASON_TEXT,
   BUNDLED_SKILL_PLAN_OP_TEXT
-} from '../../shared/skills/bundled/bundled-skill-summary'
+} from '#shared/skills/bundled/bundled-skill-summary'
 
 function leaveText(reason: string | undefined): string {
   const text =
@@ -34,14 +34,14 @@ function describeRefusal(notice: BundledSkillRefusalNotice, backupFolder: string
       // A retired copy put back in place may never be planned again, so a rerun won't find it.
       return notice.offeredAgain
         ? `${notice.skill}: kept as is at ${notice.path}. ${cannot} Move it out of the skills folder, then run again.`
-        : `${notice.skill}: old copy kept as is at ${notice.path}. ${cannot} Move it out of the skills folder. OrcaVIP won't remind you.`
+        : `${notice.skill}: old copy kept as is at ${notice.path}. ${cannot} Move it out of the skills folder. Orca won't remind you.`
     case 'leftover':
       return `${notice.skill}: left-over copy kept at ${notice.path}. ${cannot} Move it out of the skills folder, then run again.`
     case 'moved-aside':
       // What the op published, if anything, is its own line above.
       return [
         `${notice.skill}: Old copy moved aside to ${notice.path}. ${cannot} Move it out of the skills folder to keep it.`,
-        ...(notice.offeredAgain ? [] : ["OrcaVIP won't mention this copy again."])
+        ...(notice.offeredAgain ? [] : ["Orca won't mention this copy again."])
       ].join(' ')
   }
 }

@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { planBotFromPackage, type BotPackagePlan } from '../../../shared/bots/bot-package'
-import { BOT_SHARE_MEMORY_INDEX } from '../../../shared/bots/bot-share-received'
-import { BOT_SHARE_ERRORS } from '../../../shared/bots/bot-share-errors'
+import { planBotFromPackage, type BotPackagePlan } from '../../../shared/bots/sharing/bot-package'
+import { BOT_SHARE_MEMORY_INDEX } from '../../../shared/bots/sharing/bot-share-received'
+import { BOT_SHARE_ERRORS } from '../../../shared/bots/sharing/bot-share-errors'
 import {
   SKILL_CLOUD_UNCODED_ERROR,
   SkillCloudRequestError
@@ -76,8 +76,8 @@ function isTransientHttpStatus(status: number): boolean {
 type ReceiveFailure = 'unreachable' | 'newerSchema' | 'packageInvalid'
 
 const RECEIVE_FAILURE_ENGLISH: Record<ReceiveFailure, string> = {
-  unreachable: "Couldn't reach OrcaVIP Cloud. Check your connection and try again.",
-  newerSchema: 'Update OrcaVIP to open this shared bot.',
+  unreachable: "Couldn't reach Orca Cloud. Check your connection and try again.",
+  newerSchema: 'Update Orca to open this shared bot.',
   packageInvalid: "This shared bot couldn't be opened. Ask the person who shared it for a new link."
 }
 

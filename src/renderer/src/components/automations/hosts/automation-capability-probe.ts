@@ -41,8 +41,8 @@ export function rethrowRerunError(error: unknown): never {
     : error
 }
 
-export const AUTHORITY_CAPABILITY_CONFIRMATION_TTL_MS = 60_000
-export const AUTHORITY_CAPABILITY_CONFIRMATION_MAX = 32
+const AUTHORITY_CAPABILITY_CONFIRMATION_TTL_MS = 60_000
+const AUTHORITY_CAPABILITY_CONFIRMATION_MAX = 32
 const confirmedAuthorityCapabilities = new Map<
   string,
   { capabilities: Set<string>; confirmedAt: number }
@@ -68,12 +68,6 @@ function rememberAuthorityCapabilities(
     }
     confirmedAuthorityCapabilities.delete(oldest.value)
   }
-}
-
-/** Test seam: capability state is module-level and must not leak between tests. */
-export function resetAutomationCapabilityProbes(): void {
-  confirmedAuthorityCapabilities.clear()
-  inFlightCapabilityProbes.clear()
 }
 
 export async function assertAuthorityCapability(
@@ -159,7 +153,7 @@ export async function assertAutomationCreateIdempotencySupported(
     AUTOMATION_CREATE_IDEMPOTENCY_RUNTIME_CAPABILITY,
     translate(
       'auto.components.automations.capabilityProbe.createIdempotencyUpdateRequired',
-      'Moving automations to this host requires a newer OrcaVIP server. Update the HUB and try again.'
+      'Moving automations to this host requires a newer Orca server. Update the HUB and try again.'
     )
   )
 }
@@ -172,7 +166,7 @@ function extraAgentArgsHostUpdateRequired(): string {
 }
 
 /** Older hosts strip the field and would run without it, so nonempty extras need the capability. */
-export async function assertExtraAgentArgsSupported(
+async function assertExtraAgentArgsSupported(
   authority: AutomationAuthorityRef,
   extraAgentArgs: string | undefined,
   freshStatus?: CapabilityStatus
@@ -223,7 +217,7 @@ export async function prepareAutomationLaunchSetup<
   if (modern) {
     if (!status.capabilities?.includes(AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY)) {
       throw new AutomationHostScopeUnsupportedError(
-        'Update OrcaVIP on the destination host to keep these agent launch settings, or choose another agent.'
+        'Update Orca on the destination host to keep these agent launch settings, or choose another agent.'
       )
     }
     return input
@@ -233,7 +227,7 @@ export async function prepareAutomationLaunchSetup<
   }
   if (launchSetupPatch.surface === 'chat') {
     throw new AutomationHostScopeUnsupportedError(
-      'Update OrcaVIP on this host to run automations in Chat.'
+      'Update Orca on this host to run automations in Chat.'
     )
   }
   const extraAgentArgs =

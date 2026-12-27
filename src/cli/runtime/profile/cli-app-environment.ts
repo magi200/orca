@@ -4,12 +4,12 @@ import {
   hasAppEnvironment,
   setAppEnvironment,
   type AppPathName
-} from '../../../shared/app-lifecycle/app-environment'
+} from '#shared/app-lifecycle/app-environment'
 import { createNodeServiceEnvironment } from '../../../main/backend/node-service-environment'
 import { readOrcaCliVersion } from '../../cli-version'
 import { getDefaultUserDataPath } from './metadata'
 
-/** Main hook code resolves OrcaVIP's userData (Claude profile homes) through this port. */
+/** Main hook code resolves Orca's userData (Claude profile homes) through this port. */
 export function ensureCliAppEnvironment(scriptPath = process.argv[1] ?? ''): void {
   if (hasAppEnvironment()) {
     return

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { SettingsSubsectionHeader } from '@/components/settings/form-controls/SettingsFormControls'
 import {
   SETTINGS_GROUP_BLOCK_CLASS,
@@ -65,7 +65,7 @@ export function DiscordAccountSettings(p: {
       title: t('bots.discord.account.disconnectTitle', 'Disconnect {{server}}?', { server }),
       description: t(
         'bots.discord.account.disconnectNote',
-        'Disconnects {{server}} from your OrcaVIP account. Make sure no other computer on your account still uses it. OrcaVIP stays in Discord if another OrcaVIP account still uses it.',
+        'Disconnects {{server}} from your Orca account. Make sure no other computer on your account still uses it. Orca stays in Discord if another Orca account still uses it.',
         { server }
       ),
       confirmLabel: t('bots.discord.account.disconnect', 'Disconnect'),
@@ -184,7 +184,7 @@ export function DiscordAccountSettings(p: {
           {isPairedWebClientWindow()
             ? t(
                 'bots.discord.account.linkFromApp',
-                'Link Discord from OrcaVIP on a computer paired to {{host}}.',
+                'Link Discord from Orca on a computer paired to {{host}}.',
                 { host: hostName ?? '' }
               )
             : t(
