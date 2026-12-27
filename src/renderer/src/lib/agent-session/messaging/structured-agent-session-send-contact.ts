@@ -1,5 +1,5 @@
-import { delayUnlessAborted } from '../../../../../shared/concurrency/abort-aware-delay'
-import { isDirectUserPairedRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { delayUnlessAborted } from '#shared/concurrency/abort-aware-delay'
+import { isDirectUserPairedRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { knownPairedComputer } from '@/runtime/hosts/known-paired-computers'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 
