@@ -11,11 +11,11 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
 import { isRuntimePathAbsolute } from '../../../../shared/file-access/cross-platform-path'
 import { assertMayDeleteCheckout } from '../../../workspaces/ownership/settle-own-checkouts'
-import { assertMayDeleteWithRecord } from '../../../../shared/worktree/visibility/own-creation-record'
+import { assertMayDeleteWithRecord } from '#shared/worktree/visibility/own-creation-record'
 import { differentCheckoutAtPathError } from '../../../../shared/worktree/removal/removal'
 import { getLocalProjectWorktreeGitOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import {

@@ -1,5 +1,5 @@
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
-import { getOfficialOrcaName } from '../../../../../../shared/orca-profiles/official-orca'
+import { getOfficialOrcaName } from '#shared/orca-profiles/official-orca'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'

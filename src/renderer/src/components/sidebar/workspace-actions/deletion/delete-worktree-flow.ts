@@ -15,7 +15,7 @@ import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/w
 import {
   belongsToOfficialOrca,
   maySuggestRemoval
-} from '../../../../../../shared/worktree/visibility/own-creation-record'
+} from '#shared/worktree/visibility/own-creation-record'
 import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   resolveWorktreeBatchDeleteTargets,
