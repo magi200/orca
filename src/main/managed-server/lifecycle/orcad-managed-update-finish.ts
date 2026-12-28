@@ -17,6 +17,6 @@ export async function finishAnsweringManagedOrcadUpdate(
       }
     )
   } catch (error) {
-    console.warn('[ssh] Could not finish an interrupted OrcaVIP server update:', error)
+    console.warn('[ssh] Could not finish an interrupted Orca server update:', error)
   }
 }

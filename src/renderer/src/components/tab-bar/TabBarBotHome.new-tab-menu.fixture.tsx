@@ -67,7 +67,7 @@ function menuCase(hostId: ExecutionHostId) {
           id: bot.folderWorkspaceId,
           projectGroupId: 'bots',
           name: bot.name,
-          folderPath: '/home/me/.orcavip/bots/ivy',
+          folderPath: '/home/me/.orca/bots/ivy',
           executionHostId: hostId
         })
       ],

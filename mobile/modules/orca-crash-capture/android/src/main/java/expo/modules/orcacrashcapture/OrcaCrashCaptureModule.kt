@@ -21,7 +21,7 @@ class OrcaCrashCaptureModule : Module() {
 
     // On the main thread, so no JS call frame turns it into a JS error.
     Function("crashForTest") {
-      Handler(Looper.getMainLooper()).post { throw IllegalStateException("OrcaVIP crash test: native ${System.nanoTime() % 10000}") }
+      Handler(Looper.getMainLooper()).post { throw IllegalStateException("Orca crash test: native ${System.nanoTime() % 10000}") }
     }
   }
 }

@@ -12,7 +12,7 @@ import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import type { AvailableUpdate } from './available-update'
 import type { UpdaterSettings } from './updater-settings'
 
-/** The update status OrcaVIP shows, and what every change to it settles. */
+/** The update status Orca shows, and what every change to it settles. */
 export class UpdateStatusPublisher {
   private mainWindowSource: () => BrowserWindow | null = () => null
   private status: UpdateStatus = { state: 'idle' }

@@ -78,7 +78,7 @@ export function linuxRemoteContext(target: object, connection: object) {
     connection,
     host: { os: 'linux', arch: 'x64', pathFlavor: 'posix', commandDialect: 'posix' },
     remoteHome: '/home/u',
-    userDataDir: '/home/u/.orcavip',
+    userDataDir: '/home/u/.orca',
     target
   }
 }

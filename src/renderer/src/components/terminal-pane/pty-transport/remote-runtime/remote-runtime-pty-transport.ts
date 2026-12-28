@@ -105,7 +105,7 @@ import {
 } from '../shutdown/pty-shutdown-data-suspension'
 import { captureRemotePanePairing } from './remote-runtime-pane-pairing'
 
-/** PTY transport for a renderer pane backed by a terminal on a remote OrcaVIP runtime, over runtime RPC plus the multiplexed stream. */
+/** PTY transport for a renderer pane backed by a terminal on a remote Orca runtime, over runtime RPC plus the multiplexed stream. */
 export function createRemoteRuntimePtyTransport(
   runtimeEnvironmentId: string,
   opts: IpcPtyTransportOptions = {}

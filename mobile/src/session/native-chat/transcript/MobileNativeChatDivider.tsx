@@ -207,7 +207,7 @@ export function MobileNativeChatCompactionDivider({
   )
 }
 
-/** Where OrcaVIP moved a limited chat to another saved account. */
+/** Where Orca moved a limited chat to another saved account. */
 export function MobileNativeChatAutomaticSwitchDivider({
   look,
   fontScale

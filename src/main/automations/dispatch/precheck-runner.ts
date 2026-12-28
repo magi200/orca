@@ -145,7 +145,7 @@ function spawnLocalPrecheck(
   startedAt: number,
   env?: Readonly<Record<string, string>>
 ): Promise<AutomationPrecheckResult> {
-  const shutdownError = 'OrcaVIP is shutting down.'
+  const shutdownError = 'Orca is shutting down.'
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     return Promise.resolve(failedPrecheckResult(precheck, startedAt, shutdownError))
   }
@@ -343,7 +343,7 @@ export async function runAutomationPrecheck(args: {
   const result = await runLocalPrecheck(args.precheck, args.target, args.env)
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     // Leave the interrupted run for restart recovery instead of recording a precheck skip.
-    throw new AutomationDispatchCancelledError('OrcaVIP stopped before this automation could launch.')
+    throw new AutomationDispatchCancelledError('Orca stopped before this automation could launch.')
   }
   return result
 }

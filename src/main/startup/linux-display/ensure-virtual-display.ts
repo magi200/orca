@@ -33,7 +33,7 @@ let xvfbProcess: ChildProcess | null = null
 let xvfbAuthFilePath: string | null = null
 let servesOnOwnVirtualDisplay = false
 
-/** True once serve runs on an Xvfb OrcaVIP started or reused for itself, where no window can be seen. */
+/** True once serve runs on an Xvfb Orca started or reused for itself, where no window can be seen. */
 export function isServeOnOwnVirtualDisplay(): boolean {
   return servesOnOwnVirtualDisplay
 }
@@ -117,14 +117,14 @@ export function hasUsableLinuxDisplay(env: NodeJS.ProcessEnv = process.env): boo
 }
 
 export const MISSING_LINUX_DISPLAY_MESSAGE = [
-  'OrcaVIP needs a usable display server, but the selected X11 or Wayland endpoint is unavailable.',
+  'Orca needs a usable display server, but the selected X11 or Wayland endpoint is unavailable.',
   'Check DISPLAY, WAYLAND_DISPLAY, XDG_RUNTIME_DIR, and any --ozone-platform override.',
   `Use \`orca-ide serve\` to run headless. On a bare server, ${XVFB_INSTALL_GUIDANCE}`
 ].join('\n')
 
 export const MISSING_SERVE_DISPLAY_MESSAGE = [
-  'OrcaVIP serve needs an X display for its browser panes, and could not start its own.',
-  `Wayland alone is not enough. To let OrcaVIP start one, ${XVFB_INSTALL_GUIDANCE}`,
+  'Orca serve needs an X display for its browser panes, and could not start its own.',
+  `Wayland alone is not enough. To let Orca start one, ${XVFB_INSTALL_GUIDANCE}`,
   'Or set DISPLAY to a running X server.'
 ].join('\n')
 
@@ -188,7 +188,7 @@ export function ensureVirtualDisplayForHeadlessServe(options: { isServeMode: boo
     }
     console.warn(
       `[serve] DISPLAY=${configuredDisplay} is not verifiably live; leaving it untouched. ` +
-        'Unset DISPLAY to let OrcaVIP start its own Xvfb.'
+        'Unset DISPLAY to let Orca start its own Xvfb.'
     )
     return false
   }

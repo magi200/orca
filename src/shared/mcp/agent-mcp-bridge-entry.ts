@@ -1,5 +1,5 @@
-// Inspects raw agent MCP config entries for tool restrictions and OrcaVIP-owned stdio bridges,
-// including entries carrying user-added flags or filters that OrcaVIP intentionally refuses to import.
+// Inspects raw agent MCP config entries for tool restrictions and Orca-owned stdio bridges,
+// including entries carrying user-added flags or filters that Orca intentionally refuses to import.
 import {
   agentMcpConfigEntryDisabled,
   hasOrcaBridgeWords,
@@ -53,7 +53,7 @@ function stringEntries(value: unknown): Record<string, string> | undefined {
 }
 
 /**
- * Recognizes an OrcaVIP-owned stdio bridge entry even when the user added fields OrcaVIP won't import
+ * Recognizes an Orca-owned stdio bridge entry even when the user added fields Orca won't import
  * (such as `disabledTools` or `enabledTools`), so delivery can keep its disable/filter intact.
  */
 export function rawOrcaBridgeEntry(
@@ -91,7 +91,7 @@ export function rawOrcaBridgeEntry(
     words = [entry.command, ...args]
     env = stringEntries(entry.env)
   }
-  if (env?.ORCAVIP_USER_DATA_PATH === undefined && !hasOrcaBridgeWords(words)) {
+  if (env?.ORCA_USER_DATA_PATH === undefined && !hasOrcaBridgeWords(words)) {
     return null
   }
   return {

@@ -1,4 +1,4 @@
-// Where the bot runs, read-only: its computer, the OrcaVIP account that computer runs as, and its folder.
+// Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Pressable } from 'react-native'
 import { Check, CircleUserRound, Copy, Folder, Laptop } from 'lucide-react-native'
@@ -45,7 +45,7 @@ export function MobileBotComputerPage(props: {
       live = false
     }
   }, [client, online])
-  // The desktop's line for a server's account: nothing when OrcaVIP Cloud isn't set up or can't be read.
+  // The desktop's line for a server's account: nothing when Orca Cloud isn't set up or can't be read.
   const accountLine =
     account === undefined
       ? online
@@ -56,8 +56,8 @@ export function MobileBotComputerPage(props: {
         : account.state === 'signed-in'
           ? account.email
           : account.state === 'signed-out'
-            ? t('bots.settings.signedOut', 'Signed out of OrcaVIP')
-            : t('bots.settings.signInChanged', 'OrcaVIP sign-in changed')
+            ? t('bots.settings.signedOut', 'Signed out of Orca')
+            : t('bots.settings.signInChanged', 'Orca sign-in changed')
   const CopyIcon = copiedText === folderPath ? Check : Copy
   const icon = (Icon: typeof Laptop) => <Icon size={18} color={colors.textSecondary} />
   return (
@@ -85,7 +85,7 @@ export function MobileBotComputerPage(props: {
         />
         <ListRow
           leading={icon(CircleUserRound)}
-          title={t('bots.settings.orcaAccount', 'OrcaVIP account')}
+          title={t('bots.settings.orcaAccount', 'Orca account')}
           value={accountLine}
         />
         {folderPath ? (

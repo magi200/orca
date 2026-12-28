@@ -2,8 +2,8 @@
 const COPY = {
   pairTitle: ['Connect to your computer', 'Kết nối với máy tính'],
   pairBody: [
-    'On the computer, open OrcaVIP → Settings → Mobile, copy the web link, then paste it here.',
-    'Trên máy tính, mở OrcaVIP → Settings → Mobile, sao chép liên kết web rồi dán vào đây.'
+    'On the computer, open Orca → Settings → Mobile, copy the web link, then paste it here.',
+    'Trên máy tính, mở Orca → Settings → Mobile, sao chép liên kết web rồi dán vào đây.'
   ],
   pairField: ['Pairing link', 'Liên kết ghép nối'],
   pairAction: ['Connect', 'Kết nối'],
@@ -16,7 +16,7 @@ const COPY = {
     'Couldn’t connect. Check that the computer is on, or copy a new link from it.',
     'Không kết nối được. Hãy kiểm tra máy tính đang bật, hoặc sao chép liên kết mới.'
   ],
-  installTitle: ['Add OrcaVIP to your Home Screen', 'Thêm OrcaVIP vào Màn hình chính'],
+  installTitle: ['Add Orca to your Home Screen', 'Thêm Orca vào Màn hình chính'],
   installCopy: ['1. Copy the pairing link', '1. Sao chép liên kết ghép nối'],
   copied: ['Copied', 'Đã sao chép'],
   installShare: [
@@ -24,13 +24,13 @@ const COPY = {
     '2. Trong Safari, chạm Chia sẻ rồi chọn Thêm vào MH chính.'
   ],
   installOpen: [
-    '3. Open OrcaVIP from the Home Screen and paste the link there.',
-    '3. Mở OrcaVIP từ Màn hình chính rồi dán liên kết vào đó.'
+    '3. Open My Orca from the Home Screen and paste the link there.',
+    '3. Mở My Orca từ Màn hình chính rồi dán liên kết vào đó.'
   ],
   useHere: ['Use in this browser instead', 'Dùng ngay trong trình duyệt này'],
   reload: ['Reload', 'Tải lại'],
   close: ['Close', 'Đóng'],
-  startFailed: ['OrcaVIP couldn’t open this screen.', 'OrcaVIP không mở được màn hình này.']
+  startFailed: ['Orca couldn’t open this screen.', 'Orca không mở được màn hình này.']
 } as const
 
 let chosenLanguage: string | null = null

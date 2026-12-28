@@ -92,7 +92,7 @@ async function isListableScratchFolder(
   )
 }
 
-/** A folder OrcaVIP can list opens in the Files panel; any other local folder opens with the OS. */
+/** A folder Orca can list opens in the Files panel; any other local folder opens with the OS. */
 export async function openDetectedFolder(args: FolderOpenArgs): Promise<void> {
   const { folderPath, worktreeId, worktreePath, hostWorkspaceFile, onFailure } = args
   if (args.openWithSystemDefault && args.canOpenWithSystemDefault) {

@@ -42,7 +42,7 @@ async function readSignedInfo(bundle: string, signal: AbortSignal): Promise<unkn
   return result.code === 0 ? JSON.parse(result.stdout) : null
 }
 
-/** OrcaVIP signs both helpers of every version alike, so only the sealed Info.plist tells them apart. */
+/** Orca signs both helpers of every version alike, so only the sealed Info.plist tells them apart. */
 async function assertIsJitHelperFor(
   bundle: string,
   version: string,

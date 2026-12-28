@@ -137,7 +137,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
     id: AGENT_RUNTIME_SEARCH_ENTRY_ID,
     description: translate(
       'settings.agents.runtimeWhere',
-      'Choose where OrcaVIP looks for agents and starts them.'
+      'Choose where Orca looks for agents and starts them.'
     ),
     keywords: searchKeywords([
       ['auto.components.settings.agents.search.96ba2373b6', 'agent'],

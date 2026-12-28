@@ -32,7 +32,7 @@ declare module '@xterm/addon-serialize' {
      */
     public serialize(options?: ISerializeOptions): string;
 
-    /** OrcaVIP: emit DECSC with the active buffer's saved style at the current position. */
+    /** Orca: emit DECSC with the active buffer's saved style at the current position. */
     public serializeCursorSave(): string;
 
     /**
@@ -51,7 +51,7 @@ declare module '@xterm/addon-serialize' {
   }
 
   export interface ISerializeOptions {
-    /** OrcaVIP: reports a replaceable normal-buffer repaint as offsets in the returned string. Ignored with range. */
+    /** Orca: reports a replaceable normal-buffer repaint as offsets in the returned string. Ignored with range. */
     onNormalBufferWrap?: (start: number, end: number, replacement: string) => void;
 
     /**

@@ -5,7 +5,7 @@ import { getPowerShellEscapeNativeArgsFunction } from '../powershell-native-argu
 /** The functions `getPowerShellAgentWrappers` defines. */
 export const POWERSHELL_AGENT_WRAPPER_NAMES = ['claude', 'codex'] as const
 
-/** OrcaVIP's PowerShell `codex` and `claude` wrappers, after the argument escaping both call. */
+/** Orca's PowerShell `codex` and `claude` wrappers, after the argument escaping both call. */
 export function getPowerShellAgentWrappers(): string {
   return [
     getPowerShellEscapeNativeArgsFunction(),

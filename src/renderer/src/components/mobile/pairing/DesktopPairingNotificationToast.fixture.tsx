@@ -74,7 +74,7 @@ export const devicePairedRuntimeLoopback = defineFixture({
         notification={{
           kind: 'device-paired',
           deviceId: 'dev-loopback-1',
-          deviceName: 'Remote OrcaVIP',
+          deviceName: 'Remote Orca',
           scope: 'runtime',
           source: 'loopback',
           pairedAt: 1_760_000_000_000

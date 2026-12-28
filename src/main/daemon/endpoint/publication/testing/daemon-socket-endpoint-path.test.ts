@@ -22,7 +22,7 @@ describe.skipIf(process.platform === 'win32')('relocated endpoint binds (#17840)
     try {
       rmdirSync(dirname(shortDaemonSocketDir(runtimeDir, uid)))
     } catch {
-      // Another OrcaVIP instance may still use the shared parent.
+      // Another Orca instance may still use the shared parent.
     }
   })
   it('never connects to a listener planted in a shared relocated dir', async () => {

@@ -33,13 +33,13 @@ export function clientReplyConversation(
     toSafeDisplayLine(lastClientAskName(runtime, client.installationId) ?? '') || 'That computer'
   if (!current) {
     throw refusal(
-      `${name} was paired with this OrcaVIP again and no longer has this conversation.`,
+      `${name} was paired with this Orca again and no longer has this conversation.`,
       'Start'
     )
   }
   const { deviceId } = clientEnvironmentParts(current.environment_id ?? '') ?? client
   if (runtime.botShareDevices?.isPairingGone(deviceId)) {
-    throw refusal(`${name} is no longer paired with this OrcaVIP.`, 'Once it is paired again, start')
+    throw refusal(`${name} is no longer paired with this Orca.`, 'Once it is paired again, start')
   }
   return current
 }

@@ -1,4 +1,4 @@
-// A bot's Teams routes on OrcaVIP Cloud, for the signed-in OrcaVIP account.
+// A bot's Teams routes on Orca Cloud, for the signed-in Orca account.
 import {
   BOT_TEAMS_OFF,
   ConnectorBotTeamsFileResponse,

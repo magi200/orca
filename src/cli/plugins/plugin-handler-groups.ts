@@ -10,7 +10,7 @@ export const PLUGIN_AUTHORING_KEYS: readonly string[] = [
   'plugin check'
 ]
 
-// Authoring runs offline; runtime commands reach the OrcaVIP host. Split so authoring never loads the RPC graph.
+// Authoring runs offline; runtime commands reach the Orca host. Split so authoring never loads the RPC graph.
 export const PLUGIN_HANDLER_GROUPS: readonly HandlerGroup[] = [
   {
     name: 'plugin-authoring',

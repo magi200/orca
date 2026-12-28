@@ -6,7 +6,7 @@ import {
 import { isClaudeLeadAwaitingWatchedShell } from '../lifecycle/agent-lead-status-fold'
 import type { AgentStatusEntry, AgentStatusState } from '../contracts/agent-status-types'
 
-/** Row states: the hook-reported statuses plus the two OrcaVIP derives when an entry goes stale. */
+/** Row states: the hook-reported statuses plus the two Orca derives when an entry goes stale. */
 export type AgentRowState = AgentStatusState | 'idle' | 'unverifiable'
 
 type DecayInput = Pick<AgentStatusEntry, 'state' | 'restoredUnconfirmed'>
@@ -62,7 +62,7 @@ function formatCompactDuration(deltaMs: number): string {
   return `${Math.floor(hours / 24)}d`
 }
 
-/** Report last-observed age rather than claiming current activity; the user may know a long-running task OrcaVIP cannot verify. */
+/** Report last-observed age rather than claiming current activity; the user may know a long-running task Orca cannot verify. */
 export function agentNoUpdateLabel(
   entry: Pick<AgentStatusEntry, 'updatedAt' | 'evidenceObservedAt'>,
   now: number

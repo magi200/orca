@@ -1,6 +1,6 @@
 // Which version of a bot's tools a chat launched with, so a chat whose tools changed starts again at
 // its next turn. A revision is an opaque digest; the epoch counts this host's own tool writes and
-// finished sign-ins per bot folder (a login outside this OrcaVIP shows only through the file).
+// finished sign-ins per bot folder (a login outside this Orca shows only through the file).
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import type { BotToolRevision, BotToolServer } from '#shared/bot-tools'

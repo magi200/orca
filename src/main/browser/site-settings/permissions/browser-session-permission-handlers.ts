@@ -124,7 +124,7 @@ export function installBrowserSessionPermissionHandlers(
         () => resolvePermissionNoticeUrl(webContents, details) || null
       )
     ) {
-      // OrcaVIP launches approved apps itself; deny Chromium's duplicate launch.
+      // Orca launches approved apps itself; deny Chromium's duplicate launch.
       callback(false)
       return
     }

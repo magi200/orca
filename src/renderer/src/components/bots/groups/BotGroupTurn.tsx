@@ -133,7 +133,7 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
   ReturnType<typeof readBotGroupDisplayTurn> & {
     submissions: BotGroupSession['submissions']
     queued?: boolean
-    /** OrcaVIP sends the queued message by itself, so an attempt it refused is not the outcome. */
+    /** Orca sends the queued message by itself, so an attempt it refused is not the outcome. */
     sendsAgain?: boolean
     roster?: BotGroupSession['subagentRoster']
     actionablePromptIds: NativeChatTranscriptRowContext['actionablePromptIds']

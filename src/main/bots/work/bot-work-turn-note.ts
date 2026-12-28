@@ -21,7 +21,7 @@ const STATE_WORDS: Record<OrchestrationSessionWorkerState, string> = {
   unverifiable: 'out of contact'
 }
 
-/** One line, at most 120 characters; nothing in it reads as OrcaVIP's own brackets, quotes or code. */
+/** One line, at most 120 characters; nothing in it reads as Orca's own brackets, quotes or code. */
 export function cleanBotWorkText(text: string): string {
   return sliceAtCodeUnitLimit(text.replace(/[[\]`"\s]+/g, ' ').trim(), 120)
 }
@@ -35,7 +35,7 @@ export function botWorkTurnNote(
   const send = (dispatchId: string) =>
     `\`${cliCommand} orchestration send --to dispatch:${dispatchId}\``
   if (!worker) {
-    return `[OrcaVIP: this conversation's worker is dispatch:${row.dispatchId}, whose state can't be read now. ${codeWork.unreadableWorker(send(row.dispatchId))}]`
+    return `[Orca: this conversation's worker is dispatch:${row.dispatchId}, whose state can't be read now. ${codeWork.unreadableWorker(send(row.dispatchId))}]`
   }
   const where = workspace ? ` in ${cleanBotWorkText(workspace.name)}` : ''
   const on = worker.hostName ? ` on ${cleanBotWorkText(worker.hostName)}` : ''
@@ -47,7 +47,7 @@ export function botWorkTurnNote(
       ? ` --worktree ${quotePosixShellUnlessPlain(`id:${worker.worktreeId}`)}`
       : ''
     const start = `\`${cliCommand} orchestration worker-start --on ${quotePosixDoubleQuotedUnlessPlain(cleanBotWorkText(worker.hostName ?? worker.host))}${worktree} --spec '...'\``
-    return `[OrcaVIP: this conversation's worker was ${who}. Its server takes no follow-ups for it. ${codeWork.finishedPairedWorker(start)}]`
+    return `[Orca: this conversation's worker was ${who}. Its server takes no follow-ups for it. ${codeWork.finishedPairedWorker(start)}]`
   }
-  return `[OrcaVIP: this conversation's worker is ${who}. ${codeWork.knownWorker(send(worker.dispatchId), running)}]`
+  return `[Orca: this conversation's worker is ${who}. ${codeWork.knownWorker(send(worker.dispatchId), running)}]`
 }

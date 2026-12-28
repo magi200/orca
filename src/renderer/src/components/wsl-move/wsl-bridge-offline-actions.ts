@@ -49,7 +49,7 @@ export function useWslBridgeOfflineActions(
       return [
         {
           id: 'restart',
-          label: t('wslMove.offline.restart', 'Restart OrcaVIP'),
+          label: t('wslMove.offline.restart', 'Restart Orca'),
           run: () => restartOrcaFromUi(t)
         }
       ]

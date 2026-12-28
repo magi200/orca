@@ -12,7 +12,7 @@ const AS_CHECK = 'as its last check begins'
 const ACCOUNT_CHANGED = 'during its last check, which finds another account'
 const BEFORE_HANDOVER = 'between its last check and its handover'
 const AFTER = 'after its handover has begun'
-/** Resolves true when this moment has quit OrcaVIP. */
+/** Resolves true when this moment has quit Orca. */
 const reached = vi.hoisted((): { moment?: (name: string) => Promise<boolean> } => ({}))
 
 vi.mock('../../delivery/structured-agent-session-input-readiness', async (importOriginal) => {
@@ -23,7 +23,7 @@ vi.mock('../../delivery/structured-agent-session-input-readiness', async (import
       ...args: Parameters<typeof original.assertStructuredAgentSessionInputReady>
     ) => {
       const quit = await reached.moment?.(AS_CHECK)
-      // The caller read `disposed` before this moment quit OrcaVIP.
+      // The caller read `disposed` before this moment quit Orca.
       const disposed = args[0].disposed || quit === true
       if (await reached.moment?.(ACCOUNT_CHANGED)) {
         const { session, next } = args[0]
@@ -63,7 +63,7 @@ afterEach(async () => {
   await rig.dispose()
 })
 
-/** Send, quit OrcaVIP at the moment (after a Stop when asked), and start it again. */
+/** Send, quit Orca at the moment (after a Stop when asked), and start it again. */
 async function sendAsOrcaQuits(
   moment: string,
   { stop = false, picked = false } = {}
@@ -84,7 +84,7 @@ async function sendAsOrcaQuits(
     return true
   }
   const { id, result } = rig.send(
-    'sent as OrcaVIP quits',
+    'sent as Orca quits',
     undefined,
     picked ? { targetSelection: { agent: 'codex' } } : {}
   )
@@ -112,7 +112,7 @@ async function resumeUntilDispatched(): Promise<void> {
 }
 
 // Race guard: a message caught by quit was saved as "Stopped manually", which nobody had done.
-describe('a message on its way to the agent when OrcaVIP quits', () => {
+describe('a message on its way to the agent when Orca quits', () => {
   it.each([AS_CHECK, BEFORE_HANDOVER])(
     'waits for the person after the restart when quit comes %s',
     async (moment) => {
@@ -170,7 +170,7 @@ describe('a message on its way to the agent when OrcaVIP quits', () => {
         })
         return { state: 'admitted' }
       })
-      const { id, result } = rig.send('sent as OrcaVIP quits')
+      const { id, result } = rig.send('sent as Orca quits')
       expect(await result).toMatchObject({ ok: true })
       await eventually(async () =>
         expect((await rig.submission(id))?.dispatchState).toBe('rejected')
@@ -201,7 +201,7 @@ describe('a message on its way to the agent when OrcaVIP quits', () => {
         releaseStart = rig.holdNextStart()
         throw new StructuredAgentSessionInputNotAdmitted(undefined, 'replaced')
       })
-      const { id, result } = rig.send('sent as OrcaVIP quits')
+      const { id, result } = rig.send('sent as Orca quits')
       expect(await result).toMatchObject({ ok: true })
       await eventually(() => expect(rig.starts).toHaveBeenCalledTimes(1))
       if (stop) {

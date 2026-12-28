@@ -77,7 +77,7 @@ export function getInitialAutoManagedWorkspaceName({
   initialLinkedWorkItem?: LinkedWorkItemSummary | null
   jiraIssueKeyCasing?: JiraIssueKeyCasing
 }): string {
-  // Why: a prefilled name counts as user input unless it exactly matches the linked-item seed OrcaVIP generated.
+  // Why: a prefilled name counts as user input unless it exactly matches the linked-item seed Orca generated.
   const seedName = getLinkedWorkItemSeedName(initialLinkedWorkItem, jiraIssueKeyCasing)
   return initialName && seedName && initialName === seedName ? initialName : ''
 }

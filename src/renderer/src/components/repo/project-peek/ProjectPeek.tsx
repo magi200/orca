@@ -50,7 +50,7 @@ function ExternalLinkLine({
       </div>
     )
   }
-  // Reads as a plain link; it opens in the system browser rather than navigating OrcaVIP.
+  // Reads as a plain link; it opens in the system browser rather than navigating Orca.
   return (
     <a
       href={url}

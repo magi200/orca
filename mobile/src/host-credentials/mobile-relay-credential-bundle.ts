@@ -262,6 +262,6 @@ export function evictMobileRelayCredentialBundleCache(hostId?: string): void {
 
 function requireNativeSecretStore(): void {
   if (Platform.OS === 'web') {
-    throw new Error('OrcaVIP Relay credentials require a native secret store')
+    throw new Error('Orca Relay credentials require a native secret store')
   }
 }

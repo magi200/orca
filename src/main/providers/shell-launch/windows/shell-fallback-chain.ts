@@ -128,7 +128,7 @@ export function buildWindowsPowerShellSpawnAttempts(args: {
   defaultCwd: string
   wslContext?: WindowsShellWslContext
   startupCommand?: string
-  /** Set when OrcaVIP built the line to launch this agent. */
+  /** Set when Orca built the line to launch this agent. */
   launchAgent?: TuiAgent
   resolveOptions?: WindowsPowerShellResolveOptions
 }): WindowsShellSpawnAttempt[] {

@@ -23,7 +23,7 @@ function readRule(folder: string): string {
 }
 
 /** Before an input goes to Claude, lets it read every upload folder this chat claims and work in the
- *  newest, never the store root: in dontAsk mode Claude refuses any other file without asking OrcaVIP. */
+ *  newest, never the store root: in dontAsk mode Claude refuses any other file without asking Orca. */
 export function grantClaudeAttachmentFolders(
   session: Pick<ClaudeSession, 'attachmentGrant' | 'cliFlag' | 'flagSettingsControl'> & {
     connection: Pick<ClaudeSession['connection'], 'applyFlagSettings' | 'closed'>

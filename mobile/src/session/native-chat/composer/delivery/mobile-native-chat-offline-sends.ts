@@ -29,7 +29,7 @@ export type MobileNativeChatOfflineSend = {
   readonly skills: readonly AgentJournalSkillRef[]
   readonly skillOrigin: string | null
   readonly targetSelection?: StructuredAgentSessionTargetSelection
-  /** Set once it may only go on a tap: its send didn't go through, OrcaVIP closed before it went, or an edit was left empty. */
+  /** Set once it may only go on a tap: its send didn't go through, Orca closed before it went, or an edit was left empty. */
   readonly paused?: 'failed' | 'closed' | 'edit'
   /** On its way: it keeps its place until the send settles, but takes no new action. */
   readonly sending?: true
@@ -257,7 +257,7 @@ export function settleMobileNativeChatOfflineSend(scope: string, id: string, sen
   })
 }
 
-/** Messages saved before OrcaVIP closed come back paused: nothing goes out later without a tap. */
+/** Messages saved before Orca closed come back paused: nothing goes out later without a tap. */
 export function restoreMobileNativeChatOfflineSends(
   scope: string,
   saved: readonly MobileNativeChatSavedQueuedSend[]

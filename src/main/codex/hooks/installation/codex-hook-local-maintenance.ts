@@ -45,7 +45,7 @@ export async function removeCodexHooksExclusively(
   const runtimeHomePath = getOrcaManagedCodexHomePath()
   const configPath = getConfigPath(runtimeHomePath)
   if (existsSync(configPath)) {
-    // Rebuild first to move user approvals back from slots shifted by OrcaVIP's group.
+    // Rebuild first to move user approvals back from slots shifted by Orca's group.
     await refreshCodexRuntimeUserHooksExclusively(runtimeHomePath, getStatus)
   }
   // Rebuild leaves runtime hooks untouched when system hooks are unreadable, so strip them here too.
