@@ -1,7 +1,7 @@
 import { getPluginHookPostSource } from '../../../agent-hooks/installation/scripts/plugin-hook-post-source'
 import { getPiAgentStatusPostQueueSourceLines } from './agent-status-post-queue-source'
 import { getPiAgentStatusToolInputCacheSourceLines } from './agent-status-tool-handlers-source'
-// Pi has no settings hook surface; install a self-contained extension that posts through the pane's Orca endpoint.
+// Pi has no settings hook surface; install a self-contained extension that posts through the pane's OrcaVIP endpoint.
 import type { PiAgentKind } from '../../../../shared/agent-launch/catalog/pi-agent-kind'
 import { getPiAgentStatusHandlerSourceLines } from './agent-status-handler-source'
 import { getPiAgentStatusRuntimeDetectionSourceLines } from './agent-status-runtime-detection-source'
@@ -12,7 +12,7 @@ import {
   getPiAgentStatusComposerDraftSourceLines
 } from './agent-status-composer-draft-source'
 
-export const ORCA_PI_AGENT_STATUS_EXTENSION_FILE = 'orca-agent-status.ts'
+export const ORCA_PI_AGENT_STATUS_EXTENSION_FILE = 'orcavip-agent-status.ts'
 
 const piSessionMetadata = [
   'let sessionMetadata: Record<string, unknown> = {}',
@@ -39,7 +39,7 @@ export function getPiChatRosterExtensionSource(): string {
   ].join('\n')
 }
 
-/** Self-contained source runs inside Pi-family agents without Orca module imports. */
+/** Self-contained source runs inside Pi-family agents without OrcaVIP module imports. */
 export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): string {
   // OMP resumes by id; its persistent file path lets native chat skip discovery.
   const sessionMetadataSourceLines =
@@ -130,7 +130,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
       ? `    payload: { hook_event_name: hookEventName, ...(ompRuntime ? metadata : getPersistedSessionMetadata(metadata)), ...subagents,${composerDraftPost.payloadField} ...extra },`
       : '    payload: { hook_event_name: hookEventName, ...metadata, ...subagents, ...extra },'
 
-  // Read endpoint files after Orca restarts because PTY-spawn environment stays frozen.
+  // Read endpoint files after OrcaVIP restarts because PTY-spawn environment stays frozen.
   return [
     '// Pi/OMP share APIs but publish types under different package names.',
     '// Warn once so malformed endpoint files cannot flood the TUI on every event.',
@@ -151,7 +151,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     'let cachedEndpointValues: Record<string, string> | null = null',
     '',
     'function readEndpointFile(): Record<string, string> | null {',
-    '  const path = process.env.ORCA_AGENT_HOOK_ENDPOINT',
+    '  const path = process.env.ORCAVIP_AGENT_HOOK_ENDPOINT',
     '  if (!path) return null',
     '  try {',
     "    const fs = require('fs')",
@@ -189,10 +189,10 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     'function resolveHookCoords() {',
     '  const fileEnv = readEndpointFile() || {}',
     '  return {',
-    '    port: fileEnv.ORCA_AGENT_HOOK_PORT || process.env.ORCA_AGENT_HOOK_PORT,',
-    '    token: fileEnv.ORCA_AGENT_HOOK_TOKEN || process.env.ORCA_AGENT_HOOK_TOKEN,',
-    "    env: fileEnv.ORCA_AGENT_HOOK_ENV || process.env.ORCA_AGENT_HOOK_ENV || '',",
-    "    version: fileEnv.ORCA_AGENT_HOOK_VERSION || process.env.ORCA_AGENT_HOOK_VERSION || '',",
+    '    port: fileEnv.ORCAVIP_AGENT_HOOK_PORT || process.env.ORCAVIP_AGENT_HOOK_PORT,',
+    '    token: fileEnv.ORCAVIP_AGENT_HOOK_TOKEN || process.env.ORCAVIP_AGENT_HOOK_TOKEN,',
+    "    env: fileEnv.ORCAVIP_AGENT_HOOK_ENV || process.env.ORCAVIP_AGENT_HOOK_ENV || '',",
+    "    version: fileEnv.ORCAVIP_AGENT_HOOK_VERSION || process.env.ORCAVIP_AGENT_HOOK_VERSION || '',",
     '  }',
     '}',
     '',
@@ -251,7 +251,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     '    metadata,',
     '    ompRuntime,',
     '  }',
-    '  // Typing must not erase a completion that Orca has not received.',
+    '  // Typing must not erase a completion that OrcaVIP has not received.',
     "  if (hookEventName !== 'composer_draft') postQueue.latestPost = postQueue.pendingPost",
     '  drainPosts()',
     '}',
@@ -264,7 +264,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     '  ompRuntime: boolean,',
     '  final: boolean',
     '): Promise<void> {',
-    '  const paneKey = process.env.ORCA_PANE_KEY',
+    '  const paneKey = process.env.ORCAVIP_PANE_KEY',
     '  if (!paneKey) return',
     '  const coords = resolveHookCoords()',
     '  if (!coords.port || !coords.token) return',
@@ -286,7 +286,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     '  const timeoutPromise = new Promise<never>((_resolve, reject) => {',
     '    timeout = setTimeout(() => {',
     '      controller?.abort()',
-    "      reject(new Error('Orca hook delivery timed out'))",
+    "      reject(new Error('OrcaVIP hook delivery timed out'))",
     '    }, HOOK_POST_TIMEOUT_MS)',
     "    if (typeof timeout.unref === 'function') timeout.unref()",
     '  })',
@@ -302,7 +302,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     '      }),',
     '      timeoutPromise,',
     '    ])',
-    "    if (!response.ok) throw new Error('Orca hook HTTP ' + response.status)",
+    "    if (!response.ok) throw new Error('OrcaVIP hook HTTP ' + response.status)",
     ...composerDraftPost.delivered,
     "    const wantedHeader = response.headers?.get?.('x-orca-tool-hooks')",
     "    if (wantedHeader === '1') postQueue.pluginToolHooksWanted = true",

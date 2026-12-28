@@ -15,7 +15,7 @@ export function switchRecentTabFromShortcut(): void {
 export function registerTabLifecycleIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(
     // Why: main hands back keys it took (a focused page's tab chords, chords a plugin claims) to run
-    // through the same app shortcut owners a key pressed in Orca's own UI reaches.
+    // through the same app shortcut owners a key pressed in OrcaVIP's own UI reaches.
     window.api.ui.onBrowserPageTabShortcut((input) => {
       if (input.pluginCommand && runClaimedPluginCommandMissingHere(input.pluginCommand)) {
         return

@@ -13,9 +13,9 @@ const repo: Repo = {
 }
 
 const worktree: Worktree = {
-  id: 'orca::/Users/me/orca/workspaces/fix-login',
+  id: 'orca::/Users/me/orcavip/workspaces/fix-login',
   repoId: repo.id,
-  path: '/Users/me/orca/workspaces/fix-login',
+  path: '/Users/me/orcavip/workspaces/fix-login',
   displayName: 'fix-login',
   branch: 'fix-login',
   head: 'abc123',

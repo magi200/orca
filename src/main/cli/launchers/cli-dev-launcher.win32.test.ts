@@ -17,7 +17,7 @@ describe.skipIf(process.platform !== 'win32')('Windows CLI batch launchers', () 
         entry,
         `const exitCode = Number(process.env.ORCA_TEST_EXIT_CODE || '0')
 process.stdout.write(JSON.stringify({
-  userData: process.env.ORCA_USER_DATA_PATH,
+  userData: process.env.ORCAVIP_USER_DATA_PATH,
   appExec: process.env.ORCA_APP_EXECUTABLE,
   needsRoot: process.env.ORCA_APP_EXECUTABLE_NEEDS_APP_ROOT,
   stashedOpt: process.env.ORCA_NODE_OPTIONS ?? null,

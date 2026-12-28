@@ -265,7 +265,7 @@ export function codexRepliedItemIds(
     : [itemId]
 }
 
-/** Use Orca keys for nonpersisted prompts; one tool item can issue several distinct asks. */
+/** Use OrcaVIP keys for nonpersisted prompts; one tool item can issue several distinct asks. */
 export function codexPromptIdentity(input: {
   threadId: string
   promptKey: string

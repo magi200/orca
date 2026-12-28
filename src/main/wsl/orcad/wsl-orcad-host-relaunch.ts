@@ -50,14 +50,14 @@ const CAUSES: Record<WslHostRelaunchCause, { code: string; started: string; lost
     code: ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
     started: 'was not started as a WSL host (an SSH host usually started it)',
     lost:
-      'This host’s Orca server was restarted as a WSL host, but it came back without the WSL host ' +
+      'This host’s OrcaVIP server was restarted as a WSL host, but it came back without the WSL host ' +
       'marker, likely because an SSH host started it again. Disconnect that SSH host, then restart it now.'
   },
   'distro-id': {
     code: ORCAD_DISTRO_ID_UNPROVEN_DEFERRAL_CODE,
     started: 'was started without this distro’s Windows registration id',
     lost:
-      'This host’s Orca server was restarted, but it came back without this distro’s Windows ' +
+      'This host’s OrcaVIP server was restarted, but it came back without this distro’s Windows ' +
       'registration id. Restart it now.'
   }
 }
@@ -178,7 +178,7 @@ async function relaunchAsWslHost(
     throw wake.outcome === 'recovery-refused'
       ? orcadRecoveryRefusalError(wake)
       : new Error(
-          `This host’s Orca server stopped to restart as a WSL host but did not start again (${wake.outcome}); connect to start it.`
+          `This host’s OrcaVIP server stopped to restart as a WSL host but did not start again (${wake.outcome}); connect to start it.`
         )
   }
   const { readiness, launch } = await args.reprobe()
@@ -200,13 +200,13 @@ function terminalsRunning(
 ): string {
   const what =
     liveSessions === null
-      ? 'Orca could not count its terminals'
+      ? 'OrcaVIP could not count its terminals'
       : liveRelays
         ? `it still has ${describeOrcadLiveWork(liveSessions, liveRelays)}`
         : `${liveSessions} terminal${liveSessions === 1 ? ' runs' : 's run'} on it`
   return (
-    `This host’s Orca server ${started}, and ${what}. ` +
-    'It restarts as a WSL host when Orca next connects with no terminals or chats running, or restart it now.'
+    `This host’s OrcaVIP server ${started}, and ${what}. ` +
+    'It restarts as a WSL host when OrcaVIP next connects with no terminals or chats running, or restart it now.'
   )
 }
 
@@ -218,10 +218,10 @@ function chatsRunning(started: string, census: OrcadTerminalCensus): string | nu
   }
   const what =
     typeof chats !== 'number'
-      ? 'Orca could not tell whether a chat runs on it'
+      ? 'OrcaVIP could not tell whether a chat runs on it'
       : `${chats} chat${chats === 1 ? ' runs' : 's run'} on it`
   return (
-    `This host’s Orca server ${started}, and ${what}. ` +
-    'It restarts as a WSL host when Orca next connects with no terminals or chats running, or restart it now.'
+    `This host’s OrcaVIP server ${started}, and ${what}. ` +
+    'It restarts as a WSL host when OrcaVIP next connects with no terminals or chats running, or restart it now.'
   )
 }

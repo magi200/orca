@@ -45,7 +45,7 @@ describe('a send to a paired host that is out of contact', () => {
         {
           id: 'env-1',
           preferredEndpointId: 'ws-1',
-          endpoints: [{ id: 'ws-1', kind: 'websocket', endpoint: 'ws://192.0.2.1:6768' }]
+          endpoints: [{ id: 'ws-1', kind: 'websocket', endpoint: 'ws://192.0.2.1:6868' }]
         }
       ] as never
     })

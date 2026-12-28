@@ -23,10 +23,10 @@ export type AgentSessionMcpServer = {
   canSignIn: boolean
   canReconnect: boolean
   canToggle: boolean
-  /** A server from the host's own list while its chat is at rest, which Orca checks and (when
+  /** A server from the host's own list while its chat is at rest, which OrcaVIP checks and (when
    *  `signsIn`) signs in to itself; `url` is null for a command. Older hosts send none. */
   orca?: AgentSessionMcpOrcaServer
-  /** An Orca server this running chat got that Orca has since removed or changed: the chat keeps
+  /** An OrcaVIP server this running chat got that OrcaVIP has since removed or changed: the chat keeps
    *  its launch copy until the next message restarts it. Absent from older hosts. */
   orcaChange?: 'removed' | 'changed'
 }

@@ -28,7 +28,7 @@ const pairing = {
   deviceToken: 'private-device-token',
   pairedDeviceId: 'paired-client'
 }
-const tunnel = { sshTargetId: 'target', sshTargetGeneration: 3, localPort: 41000, remotePort: 6768 }
+const tunnel = { sshTargetId: 'target', sshTargetGeneration: 3, localPort: 41000, remotePort: 6868 }
 
 function readJson(path: string): { environments?: unknown[]; entries?: Record<string, unknown> } {
   return JSON.parse(readFileSync(path, 'utf8'))
@@ -160,7 +160,7 @@ describe('runtime environment store with records this build cannot read', () => 
       const storeBefore = readFileSync(getEnvironmentStorePath(userDataPath), 'utf8')
 
       expect(() => removeManagedOrcadEnvironment(userDataPath, pinned.id)).toThrow(
-        'newer version of Orca'
+        'newer version of OrcaVIP'
       )
       expect(readFileSync(getEnvironmentStorePath(userDataPath), 'utf8')).toBe(storeBefore)
       expect(() =>
@@ -170,7 +170,7 @@ describe('runtime environment store with records this build cannot read', () => 
           pinned,
           null
         )
-      ).toThrow('newer version of Orca')
+      ).toThrow('newer version of OrcaVIP')
 
       removeEnvironment(userDataPath, other.id)
       expect(readJson(sidecarPath).entries?.pinned).toEqual(unreadableEntry)

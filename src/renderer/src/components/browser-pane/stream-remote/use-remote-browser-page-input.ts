@@ -134,7 +134,7 @@ export function useRemoteBrowserPageInput(input: RemoteBrowserPageInputParams): 
     // Store the mapped button so a macOS Control-click releases as right click.
     const button = isMacControlClick(event) ? 'right' : getRemoteBrowserMouseButton(event.button)
     const pageMenuPress = button === 'right' && !pagePointerOwned
-    // Older hosts open no page menus, so their right presses only open Orca's probed menu.
+    // Older hosts open no page menus, so their right presses only open OrcaVIP's probed menu.
     if (pageMenuPress && !hostContextMenus.supported) {
       return
     }

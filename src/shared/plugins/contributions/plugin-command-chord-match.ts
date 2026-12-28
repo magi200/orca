@@ -44,7 +44,7 @@ export function pluginCommandMatchesChord(
   options: KeybindingMatchOptions
 ): boolean {
   const definition = createPluginCommandKeybindingDefinition(command, MATCH_ONLY_DISPLAY)
-  // Why: plugin chords obey the terminal shortcut policy exactly as Orca's own app shortcuts do (#15642).
+  // Why: plugin chords obey the terminal shortcut policy exactly as OrcaVIP's own app shortcuts do (#15642).
   return (
     keybindingIsActiveInContext(definition, options) &&
     getEffectiveKeybindingsForDefinition(definition, platform, overrides).some((binding) =>

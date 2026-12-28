@@ -8,19 +8,19 @@ import { WslDriveWorktreeMoveNoticeView } from './WslDriveWorktreeMoveNotice'
 const settings = { settings: { ...getDefaultSettings('/tmp'), uiLanguage: 'en' as const } }
 const worktrees: Extract<DistroWorktreeMoveCheck, { canMove: true }>[] = [
   {
-    path: '/home/alex/orca/workspaces/billing/invoice-export',
+    path: '/home/alex/orcavip/workspaces/billing/invoice-export',
     canMove: true,
     branch: 'refs/heads/alex/invoice-export',
     commit: 'a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0',
-    targetPath: 'C:\\Users\\alex\\orca\\workspaces\\billing\\invoice-export',
+    targetPath: 'C:\\Users\\alex\\orcavip\\workspaces\\billing\\invoice-export',
     onlyInOldFolder: { names: ['node_modules/', 'dist/', '.env'], total: 3 }
   },
   {
-    path: '/home/alex/orca/workspaces/billing/bisect-ledger',
+    path: '/home/alex/orcavip/workspaces/billing/bisect-ledger',
     canMove: true,
     branch: null,
     commit: 'd4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0a1b2c3',
-    targetPath: 'C:\\Users\\alex\\orca\\workspaces\\billing\\bisect-ledger-2',
+    targetPath: 'C:\\Users\\alex\\orcavip\\workspaces\\billing\\bisect-ledger-2',
     onlyInOldFolder: { names: [], total: 0 }
   }
 ]
@@ -32,7 +32,7 @@ const plan = {
     { path: worktrees[0].path, name: 'Fix CSV escaping', isOpen: false },
     { path: worktrees[0].path, name: null, isOpen: false }
   ],
-  nestedCheckouts: ['/home/alex/orca/workspaces/billing/invoice-export/vendor/ledger']
+  nestedCheckouts: ['/home/alex/orcavip/workspaces/billing/invoice-export/vendor/ledger']
 }
 const card = (
   shown: React.ComponentProps<typeof WslDriveWorktreeMoveCard>['plan'],

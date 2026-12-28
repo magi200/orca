@@ -279,7 +279,7 @@ async function settleReadinessWait(
           wait.blockedReason
         )
       : unobserved
-        ? `Orca lost sight of Setup (${wait.reason}), so it never sent the brief; Setup may still be running.`
+        ? `OrcaVIP lost sight of Setup (${wait.reason}), so it never sent the brief; Setup may still be running.`
         : structuredSession
           ? `Setup did not finish before the structured worker started (${wait.status}).`
           : `Agent did not become ready (${wait.status}).`,

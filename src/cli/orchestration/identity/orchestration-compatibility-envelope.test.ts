@@ -44,7 +44,7 @@ describe('the session a connector call names', () => {
       expect(
         new OrchestrationRequestEvidence({
           ORCA_TERMINAL_HANDLE: 'term-1',
-          ORCA_PANE_KEY: 'tab:leaf'
+          ORCAVIP_PANE_KEY: 'tab:leaf'
         }).envelopeFor(method, opts).orchestrationCompatibilityEvidence
       ).toEqual({ terminalHandle: 'term-1', paneKey: 'tab:leaf' })
     }

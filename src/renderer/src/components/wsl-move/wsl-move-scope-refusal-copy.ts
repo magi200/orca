@@ -35,12 +35,12 @@ export function wslMoveScopeRefusalReason(
     case 'git-unreadable':
       return t(
         'wslMove.scopeRefused.gitUnreadable',
-        'Orca couldn’t read its Git details in time to check them, so it stays on this computer. Check again in a moment.'
+        'OrcaVIP couldn’t read its Git details in time to check them, so it stays on this computer. Check again in a moment.'
       )
     case 'mapped-drive-unverifiable':
       return t(
         'wslMove.scopeRefused.mappedDriveUnverifiable',
-        'Orca couldn’t check where its drive letter points just now. Open the drive in File Explorer so Windows reconnects it, then choose Check again.'
+        'OrcaVIP couldn’t check where its drive letter points just now. Open the drive in File Explorer so Windows reconnects it, then choose Check again.'
       )
     case 'host-path-conflict':
       return t(
@@ -55,12 +55,12 @@ export function wslMoveScopeRefusalReason(
     case 'saved-state-blocked':
       return t(
         'wslMove.scopeRefused.savedStateBlocked',
-        'Orca can’t move some of its saved data yet, so it stays on this computer.'
+        'OrcaVIP can’t move some of its saved data yet, so it stays on this computer.'
       )
     case 'shared-automation-blocked':
       return t(
         'wslMove.scopeRefused.sharedAutomationBlocked',
-        'It shares an automation with another project, and Orca can’t move some of their saved data yet, so they stay on this computer.'
+        'It shares an automation with another project, and OrcaVIP can’t move some of their saved data yet, so they stay on this computer.'
       )
     case 'saved-state-clash':
       return t(

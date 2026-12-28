@@ -2,19 +2,19 @@ import { spawn, type ChildProcessByStdio } from 'node:child_process'
 import { createInterface, type Interface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'
 
-/** Stdin EOF tells the wrapper that Orca died. */
+/** Stdin EOF tells the wrapper that OrcaVIP died. */
 export type LogStreamChild = ChildProcessByStdio<Writable, Readable, Readable>
 
-// AUTHREQ_PROMPTING identifies actual dialogs, including access attributed to Orca’s terminal children (#9756).
+// AUTHREQ_PROMPTING identifies actual dialogs, including access attributed to OrcaVIP’s terminal children (#9756).
 
 // TCC can attribute terminal access to the detached helper independently of the main app.
 const ORCA_RESPONSIBLE_IDENTIFIERS = new Set([
-  'com.stablyai.orca',
-  'com.stablyai.orca.helper',
-  'com.stablyai.orca.dev',
-  'com.stablyai.orca.dev.helper',
-  'com.stablyai.orca.local',
-  'com.stablyai.orca.local.helper'
+  'io.github.magi200.orcavip',
+  'io.github.magi200.orcavip.helper',
+  'io.github.magi200.orcavip.dev',
+  'io.github.magi200.orcavip.dev.helper',
+  'io.github.magi200.orcavip.local',
+  'io.github.magi200.orcavip.local.helper'
 ])
 
 const WATCHED_SERVICES = new Set([
