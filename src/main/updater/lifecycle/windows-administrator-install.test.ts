@@ -58,7 +58,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('waits for the answer about administrator rights before it starts the installer', async () => {
+it('waits for quiet, checks again after elevation and honors a manual restart while busy', async () => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date(2026, 0, 1, 23, 59))
   let working = true
@@ -103,6 +103,5 @@ it('waits for the answer about administrator rights before it starts the install
   })
   expect(updater.quitAndInstall('manual').accepted).toBe(true)
   await vi.advanceTimersByTimeAsync(1000)
-  await vi.advanceTimersByTimeAsync(0)
   expect(autoUpdater.quitAndInstall).toHaveBeenCalledTimes(1)
 })
