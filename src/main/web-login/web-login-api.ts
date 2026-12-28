@@ -1,4 +1,5 @@
 // The sign-in's web addresses. Before a sign-in only the public page files and `state` answer.
+import { noteClientInput } from '../update-quiet/activity'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http'
 import {
@@ -69,6 +70,15 @@ export class WebLoginApi {
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405).end()
+      return
+    }
+    if (
+      path === '/mobile-web' &&
+      request.headers['x-orca-input'] === '1' &&
+      this.options.sessionOf(request)
+    ) {
+      noteClientInput()
+      response.writeHead(204).end()
       return
     }
     if (path === '/') {
