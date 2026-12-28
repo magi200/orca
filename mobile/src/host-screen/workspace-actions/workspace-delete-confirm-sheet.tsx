@@ -74,6 +74,7 @@ export function WorkspaceDeleteConfirmSheet(props: {
   hostId: string
   rowClient: RpcClient | null
   routeHost: ExecutionHostId | undefined
+  computer?: string
   onCancel: () => void
   onDelete: () => void
 }) {
@@ -109,6 +110,7 @@ export function WorkspaceDeleteConfirmSheet(props: {
                 }
               )}
         </Text>
+        {props.computer ? <Text style={styles.confirmMessage}>{props.computer}</Text> : null}
         {isFolder || maySuggestRemoval(row) ? null : (
           <Text style={[styles.confirmMessage, styles.confirmLoss]}>
             {t(
