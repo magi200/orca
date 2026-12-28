@@ -43,7 +43,7 @@ export class BotItemsStore {
 
   constructor(
     private readonly db: SyncDatabase,
-    /** A newer Orca changed this file in a way this one can't follow: reads only. */
+    /** A newer OrcaVIP changed this file in a way this one can't follow: reads only. */
     readonly readOnly: boolean,
     private readonly canMutateSchema = !readOnly,
     slackIntentsEnabled = BOT_ITEM_QUESTION_ORIGIN_CARD_ENABLED
@@ -165,7 +165,7 @@ export class BotItemsStore {
   link: BotItemsWrites['link'] = (...args) => this.writes.link(...args)
   reassign: BotItemsWrites['reassign'] = (...args) => this.writes.reassign(...args)
 
-  // Orca's writes
+  // OrcaVIP's writes
   linkStartedWorker: BotItemOrcaWrites['linkStartedWorker'] = (...args) =>
     this.orcaWrites.linkStartedWorker(...args)
   usageLimitWait: BotItemOrcaWrites['usageLimitWait'] = (...args) =>

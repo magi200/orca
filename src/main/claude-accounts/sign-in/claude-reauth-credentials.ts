@@ -21,7 +21,7 @@ import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 const CREDENTIALS_FILE = '.credentials.json'
 const MISSING_CREDENTIALS_ERROR =
-  'Claude login completed, but Orca could not find the new credentials.'
+  'Claude login completed, but OrcaVIP could not find the new credentials.'
 
 /** Preserve sibling keys (e.g. `mcpOAuth`) on same-account re-auth; replace wholesale on mismatch. */
 function mergeCredentials(

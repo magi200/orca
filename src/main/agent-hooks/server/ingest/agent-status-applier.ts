@@ -47,7 +47,7 @@ import type { StatusApplication } from './status-application'
 
 type Row = EnrichedAgentHookEventPayload
 
-/** Orca's own word on a row, not its agent's. */
+/** OrcaVIP's own word on a row, not its agent's. */
 type Restatement = {
   /** A person answered the Claude permission dialog the hold would otherwise keep. */
   settlesClaudePermission: boolean
@@ -97,7 +97,7 @@ export class AgentStatusApplier {
     return applied
   }
 
-  /** Orca's own restatement of a row (an inferred settle, a timer or poll republish) carries the
+  /** OrcaVIP's own restatement of a row (an inferred settle, a timer or poll republish) carries the
    *  row's evidence; only the agent's own events may name or replace the pane's owner. */
   restate(incoming: AgentHookEventPayload, settlesClaudePermission = false): Row | undefined {
     if (

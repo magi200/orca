@@ -11,7 +11,7 @@ import type { AgentSessionLaunchedAccount } from '../../../../shared/agent-sessi
 import type { AgentSessionUsageLimit } from '#shared/agent-session/failures/agent-session-usage-limit'
 import type { NativeChatUsageLimitCut } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 
-/** Automatic continues a chain may spend before Orca leaves the chat to the person. */
+/** Automatic continues a chain may spend before OrcaVIP leaves the chat to the person. */
 export const USAGE_LIMIT_CONTINUE_CHAIN_LIMIT = 5
 
 export const isEligibleSwitchChain = (chain: number): boolean =>

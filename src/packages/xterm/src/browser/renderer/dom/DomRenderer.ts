@@ -249,7 +249,7 @@ export class DomRenderer extends Disposable implements IRenderer {
       `${this._terminalSelector} .${Constants.ROW_CONTAINER_CLASS}.${Constants.FOCUS_CLASS} .${RowCss.CURSOR_CLASS}.${RowCss.CURSOR_BLINK_CLASS}.${RowCss.CURSOR_STYLE_BAR_CLASS} {` +
       ` animation: ${blinkAnimationBarId} 1s step-end infinite;` +
       `}` +
-      // Orca: step-start makes the off half jump to the implicit 100% keyframe: the cell's own colours.
+      // OrcaVIP: step-start makes the off half jump to the implicit 100% keyframe: the cell's own colours.
       `${this._terminalSelector} .${Constants.ROW_CONTAINER_CLASS}.${Constants.FOCUS_CLASS} .${RowCss.CURSOR_CLASS}.${RowCss.CURSOR_BLINK_CLASS}.${RowCss.CURSOR_STYLE_BLOCK_CLASS} {` +
       ` animation: ${blinkAnimationBlockId} 1s step-start infinite;` +
       `}` +
@@ -257,7 +257,7 @@ export class DomRenderer extends Disposable implements IRenderer {
       `${this._terminalSelector} .${Constants.ROW_CONTAINER_CLASS}.${Constants.CURSOR_BLINK_IDLE_CLASS} .${RowCss.CURSOR_CLASS}.${RowCss.CURSOR_BLINK_CLASS} {` +
       ` animation: none !important;` +
       `}` +
-      // Orca: every block cursor that is not animating; !important beats inline cell colours (RGB
+      // OrcaVIP: every block cursor that is not animating; !important beats inline cell colours (RGB
       // bg, selection). A blinking one can't use it, as it would also beat the animation.
       `${this._terminalSelector} .${Constants.ROW_CONTAINER_CLASS} .${RowCss.CURSOR_CLASS}.${RowCss.CURSOR_STYLE_BLOCK_CLASS}:not(.${RowCss.CURSOR_BLINK_CLASS}),` +
       `${this._terminalSelector} .${Constants.ROW_CONTAINER_CLASS}:not(.${Constants.FOCUS_CLASS}) .${RowCss.CURSOR_CLASS}.${RowCss.CURSOR_STYLE_BLOCK_CLASS},` +

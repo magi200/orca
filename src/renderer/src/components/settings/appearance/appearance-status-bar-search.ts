@@ -24,7 +24,7 @@ export const getStatusBarToggles = createLocalizedCatalog((): readonly StatusBar
     ]),
     toggleDescription: translate(
       'settings.appearance.statusBar.sshToggleDescription',
-      'Connection status for SSH and remote Orca hosts.'
+      'Connection status for SSH and remote OrcaVIP hosts.'
     )
   },
   {

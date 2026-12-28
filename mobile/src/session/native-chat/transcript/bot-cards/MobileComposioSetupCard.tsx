@@ -171,7 +171,7 @@ function ReadyCard({ scope }: { scope: MobileComposioScope }): React.JSX.Element
     : t('chat.botCards.composio.custody', 'Your app sign-ins are held by Composio.')
   const browseOnComputer = t(
     'chat.botCards.composio.browseOnComputer',
-    'Browse more apps from the bot’s Tools in Orca on your computer.'
+    'Browse more apps from the bot’s Tools in OrcaVIP on your computer.'
   )
   // The desktop's Browse more apps opens the bot's app catalog: the phone's is in Add a connector.
   return panel ? (
@@ -215,7 +215,7 @@ export function MobileComposioSetupCard({
       <MobileBotCardFallback
         icon={Plug}
         title={t('chat.botCards.composio.fallbackTitle', 'Composio setup')}
-        meta={t('chat.botCards.finishOnComputer', 'Finish it in Orca on your computer')}
+        meta={t('chat.botCards.finishOnComputer', 'Finish it in OrcaVIP on your computer')}
         fallback={fallback}
         fontScale={fontScale}
       />

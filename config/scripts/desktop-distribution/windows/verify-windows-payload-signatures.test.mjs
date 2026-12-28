@@ -36,7 +36,7 @@ describe('findSignatureOffenders', () => {
   it('accepts the expected signer and Microsoft vendor signatures only when valid', () => {
     const offenders = findSignatureOffenders(
       [
-        { path: 'Orca.exe', status: 'Valid', signerSubject: SIGNPATH },
+        { path: 'OrcaVIP.exe', status: 'Valid', signerSubject: SIGNPATH },
         { path: 'conpty.dll', status: 'Valid', signerSubject: MICROSOFT },
         { path: 'conpty.node', status: 'NotSigned', signerSubject: null },
         { path: 'tampered.dll', status: 'HashMismatch', signerSubject: SIGNPATH },
@@ -94,12 +94,12 @@ describe('findSignatureOffenders', () => {
 describe('verifyWindowsPayloadSignatures', () => {
   it('checks every binary in one PowerShell call and reports the unsigned ones', () => {
     const root = makePayload([
-      'Orca.exe',
+      'OrcaVIP.exe',
       'resources/node_modules/node-pty/build/Release/conpty.node',
       'resources/node_modules/node-pty/build/Release/conpty/conpty.dll'
     ])
     const signers = {
-      'Orca.exe': SIGNPATH,
+      'OrcaVIP.exe': SIGNPATH,
       'resources/node_modules/node-pty/build/Release/conpty/conpty.dll': MICROSOFT
     }
     const spawn = fakePowerShell((path) => signers[path] ?? null)
@@ -131,7 +131,7 @@ describe('verifyWindowsPayloadSignatures', () => {
   })
 
   it('fails when PowerShell returns a different number of rows', () => {
-    const root = makePayload(['Orca.exe', 'a.dll'])
+    const root = makePayload(['OrcaVIP.exe', 'a.dll'])
     const spawn = vi.fn(() => ({ status: 0, stdout: '[]', stderr: '' }))
     expect(() =>
       verifyWindowsPayloadSignatures({ root, platform: 'win32', spawnSyncImpl: spawn })

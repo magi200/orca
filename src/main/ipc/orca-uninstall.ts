@@ -75,7 +75,7 @@ async function openWindowsUninstaller(appPath: string | null): Promise<void> {
   const uninstaller =
     process.platform === 'win32' && appPath ? await findWindowsUninstaller(appPath) : null
   if (!appPath || !uninstaller) {
-    throw new Error('The Orca uninstaller was not found.')
+    throw new Error('The OrcaVIP uninstaller was not found.')
   }
   const child = spawnDetachedWithoutInheritance({ program: uninstaller, args: [], cwd: appPath })
   child.unref()
@@ -202,7 +202,7 @@ export function registerOrcaUninstallHandlers(
           : undefined
         let plan = await runOrcaUninstallStep(approved.plan, args.step, host, only)
         if (
-          args.step === 'agent-hooks' &&
+          args.step === 'orcavip-hooks' &&
           plan.agents.every((agent) => agent.state === 'removed')
         ) {
           plan = await runOrcaUninstallStep(plan, 'hook-scripts', host)

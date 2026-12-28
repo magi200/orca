@@ -37,7 +37,7 @@ function install(stdin: Buffer) {
     [
       '-c',
       guestHelpersInstallScript({
-        homeDir: '.orca-wsl/guest-helpers',
+        homeDir: '.orcavip-wsl/guest-helpers',
         file: {
           appVersion: '1.2.3',
           packedBytes: 1,
@@ -52,7 +52,7 @@ function install(stdin: Buffer) {
   )
   return {
     status,
-    files: readdirSync(join(home, '.orca-wsl/guest-helpers')),
+    files: readdirSync(join(home, '.orcavip-wsl/guest-helpers')),
     ran: existsSync(join(home, 'ran')) && readFileSync(join(home, 'ran'), 'utf8')
   }
 }
@@ -79,13 +79,13 @@ describe.skipIf(process.platform !== 'linux')('claim of a history run', () => {
   function historyRun(taskScript: string) {
     const home = mkdtempSync(join(tmpdir(), 'guest-run-'))
     homes.push(home)
-    const folder = join(home, '.orca-wsl/guest-helpers')
+    const folder = join(home, '.orcavip-wsl/guest-helpers')
     mkdirSync(folder, { recursive: true })
     // A shell stands in for the program: it runs the file that is named like the task.
     copyFileSync('/bin/sh', join(folder, `${NAME}-${sha256.slice(0, 16)}`))
     writeFileSync(join(home, 'codex-history'), taskScript)
     const run = {
-      homeDir: '.orca-wsl/guest-helpers',
+      homeDir: '.orcavip-wsl/guest-helpers',
       file: {
         appVersion: '1.2.3',
         packedBytes: 1,

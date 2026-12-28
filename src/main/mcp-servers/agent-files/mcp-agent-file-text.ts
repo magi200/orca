@@ -1,6 +1,6 @@
-// Orca's entries in an agent's own MCP file, edited as text so every other byte stays as written.
-// Grok's TOML holds them in one marker block per Orca; the other agents' JSON can't carry a marker,
-// so an entry there is Orca's only while it still holds exactly what Orca wrote (the ledger's copy).
+// OrcaVIP's entries in an agent's own MCP file, edited as text so every other byte stays as written.
+// Grok's TOML holds them in one marker block per OrcaVIP; the other agents' JSON can't carry a marker,
+// so an entry there is OrcaVIP's only while it still holds exactly what OrcaVIP wrote (the ledger's copy).
 import { isDeepStrictEqual } from 'node:util'
 import type { McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import {
@@ -60,7 +60,7 @@ export function mcpAgentFileServerNames(edit: McpAgentFileEdit, text: string): S
   )
 }
 
-/** The file's names that hold another Orca's bridge entry (one pinned to another data folder). */
+/** The file's names that hold another OrcaVIP's bridge entry (one pinned to another data folder). */
 export function otherOrcasServerNames(
   edit: McpAgentFileEdit,
   text: string,
@@ -79,7 +79,7 @@ export function otherOrcasServerNames(
       return server &&
         isOrcaOwnedAgentMcpServer(server) &&
         !('url' in server) &&
-        server.env?.ORCA_USER_DATA_PATH !== userDataPath
+        server.env?.ORCAVIP_USER_DATA_PATH !== userDataPath
         ? [name]
         : []
     })
@@ -118,10 +118,10 @@ export function hasOwnAgentFileEntries(
 }
 
 /**
- * `text` without this Orca's entries: its marker block in TOML; in JSON each entry that still holds
- * what the ledger says Orca wrote (`owned`) or what it would write now (`recognized`), or when no
- * ledger exists (`unrecordedUserDataPath`) entries identifiable as this Orca's, then the servers'
- * table when Orca added it (`addedTable`) and nothing else, not even a comment, is left in it.
+ * `text` without this OrcaVIP's entries: its marker block in TOML; in JSON each entry that still holds
+ * what the ledger says OrcaVIP wrote (`owned`) or what it would write now (`recognized`), or when no
+ * ledger exists (`unrecordedUserDataPath`) entries identifiable as this OrcaVIP's, then the servers'
+ * table when OrcaVIP added it (`addedTable`) and nothing else, not even a comment, is left in it.
  */
 export function withoutOrcaEntries(
   edit: McpAgentFileEdit,
@@ -213,7 +213,7 @@ export function hasIncompleteMcpAgentBlock(
   )
 }
 
-/** Whether the file already has a servers' table (Orca's TOML block never adds one). */
+/** Whether the file already has a servers' table (OrcaVIP's TOML block never adds one). */
 export function hasMcpServersTable(edit: McpAgentFileEdit, text: string): boolean {
   const parsed = parseAgentMcpConfigText(text, edit.format)
   return (
@@ -221,7 +221,7 @@ export function hasMcpServersTable(edit: McpAgentFileEdit, text: string): boolea
   )
 }
 
-/** Nothing of the user's is in it, not even a comment: the file Orca made can go. */
+/** Nothing of the user's is in it, not even a comment: the file OrcaVIP made can go. */
 export function isEmptyMcpAgentFile(edit: McpAgentFileEdit, text: string): boolean {
   return edit.format === 'toml' ? text.trim() === '' : /^\s*\{\s*\}\s*$/.test(text)
 }

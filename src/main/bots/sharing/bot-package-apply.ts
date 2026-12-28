@@ -23,7 +23,7 @@ export type BotPackageSetup = {
   toolsToSignIn: string[]
   schedulesOff: string[]
   eventsSuggested: { name: string; source: string; event: string; prompt?: string }[]
-  /** Shown as written: a sharer's note, or what a template needs that Orca can't set up. */
+  /** Shown as written: a sharer's note, or what a template needs that OrcaVIP can't set up. */
   sharerNote?: string
 }
 
@@ -73,7 +73,7 @@ export async function applyBotPackage(
   } catch (error) {
     await deps.bots.delete({ botId: bot.id, deleteFolder: true }).catch((cleanup: unknown) => {
       throw new Error(
-        `${errorMessage(error)} Orca couldn't remove the partly made bot "${bot.name}" (${errorMessage(cleanup)}). Delete it from Bots to try again.`,
+        `${errorMessage(error)} OrcaVIP couldn't remove the partly made bot "${bot.name}" (${errorMessage(cleanup)}). Delete it from Bots to try again.`,
         { cause: error }
       )
     })

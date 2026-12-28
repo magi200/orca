@@ -1,4 +1,4 @@
-// usePairingLinks owns a connect trip's "Open Orca" return and every orca://bot link; app/ has no route
+// usePairingLinks owns a connect trip's "Open OrcaVIP" return and every orca://bot link; app/ has no route
 // for either, so Expo Router would land on Unmatched Route after usePairingLinks already went Home.
 import { isSignInReturn } from '../src/account/sign-in-page'
 import { signInServiceUrl } from '../src/account/sign-in-service-url'

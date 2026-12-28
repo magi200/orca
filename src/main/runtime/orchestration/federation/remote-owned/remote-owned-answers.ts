@@ -63,7 +63,7 @@ export function failedStartOutcome(
   }
 }
 
-/** This Orca's caller, Run, server and local question fields mean nothing there: the server names the caller itself. */
+/** This OrcaVIP's caller, Run, server and local question fields mean nothing there: the server names the caller itself. */
 export function paramsForServer(
   access: OrchestrationMethodAccessDeclaration,
   values: Record<string, unknown>
@@ -105,7 +105,7 @@ const BEFORE_AUTHENTICATED: ReadonlySet<RemoteRuntimePairingStage> = new Set([
   'access-grant'
 ])
 
-/** Only the handshake leaves before the server authenticates this Orca, so a call that failed sooner never reached it. */
+/** Only the handshake leaves before the server authenticates this OrcaVIP, so a call that failed sooner never reached it. */
 export function failedBeforeSending(error: unknown): boolean {
   return (
     error instanceof UnsentRequestError ||
@@ -123,11 +123,11 @@ export function errorData(error: unknown): Record<string, unknown> | undefined {
     : undefined
 }
 
-/** What the server's answer says that this Orca says otherwise. */
+/** What the server's answer says that this OrcaVIP says otherwise. */
 export type ServerTerms = {
   server: string
   forward?: RemoteForwardKey
-  /** The link the call went under: the server's Run for it is this Orca's Run here. */
+  /** The link the call went under: the server's Run for it is this OrcaVIP's Run here. */
   link?: { peer_run_id: string | null; run_id: string }
 }
 

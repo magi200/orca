@@ -7,7 +7,7 @@ import { isNativeBrowserPopupWindow } from '../browser/guest-lifecycle/popups/pr
 import { translateMain } from '../i18n/main-i18n'
 import { senderIs } from '../window/app-window-registry'
 
-/** Native pages/popups and the space window, which has no menu listener, own Edit actions; null leaves renderer surfaces to Orca. */
+/** Native pages/popups and the space window, which has no menu listener, own Edit actions; null leaves renderer surfaces to OrcaVIP. */
 export function resolveNativeEditTarget(
   focusedWindow: Electron.BrowserWindow
 ): Electron.WebContents | null {

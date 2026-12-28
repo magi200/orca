@@ -41,7 +41,7 @@ export function useFileSharer(): FileSharer | null {
             ),
             translate(
               'files.fileExplorerRowActions.shareHostOutdated',
-              'Update Orca where this workspace runs to share files'
+              'Update OrcaVIP where this workspace runs to share files'
             )
           )
         }
@@ -62,7 +62,7 @@ export function useFileSharer(): FileSharer | null {
                 ),
                 translate(
                   'files.filePreviewShare.videoHostOutdated',
-                  'Update Orca where this workspace runs to save videos'
+                  'Update OrcaVIP where this workspace runs to save videos'
                 )
               )
             }

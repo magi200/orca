@@ -40,7 +40,7 @@ export function createNativeFileSharer(
   }
 }
 
-// From Android 10 the gallery takes a video without storage access, which Orca does not ask for.
+// From Android 10 the gallery takes a video without storage access, which OrcaVIP does not ask for.
 function phoneSavesVideos(): boolean {
   return Platform.OS === 'android' && Number(Platform.Version) >= 29
 }

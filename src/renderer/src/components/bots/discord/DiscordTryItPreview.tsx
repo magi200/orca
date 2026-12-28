@@ -45,7 +45,7 @@ export function DiscordTryItPreview({
   return (
     <section aria-labelledby={headingId} className="space-y-2">
       <h3 id={headingId} className="text-xs font-medium">
-        {t('bots.discord.setup.tryIt', 'Try it in any channel Orca can see')}
+        {t('bots.discord.setup.tryIt', 'Try it in any channel OrcaVIP can see')}
       </h3>
       {/* A sample, not a real conversation: screen readers get what to type instead. */}
       <p className="sr-only">

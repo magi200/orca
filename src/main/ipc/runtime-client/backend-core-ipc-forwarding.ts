@@ -39,7 +39,7 @@ export type BackendCoreIpcForwarder = {
   listRepos(event: IpcMainInvokeEvent): Promise<unknown>
 }
 
-const PORT_DISCONNECTED_MESSAGE = 'Orca disconnected. Try again after it reconnects.'
+const PORT_DISCONNECTED_MESSAGE = 'OrcaVIP disconnected. Try again after it reconnects.'
 const UNINTERRUPTED_WRITE_CHANNELS = new Set<string>(
   BACKEND_FILESYSTEM_UNINTERRUPTED_WRITE_CHANNELS
 )
@@ -102,7 +102,7 @@ export function createBackendCoreIpcForwarder(
         'pid' in request &&
         request.pid === process.pid
       ) {
-        return { ok: false, reason: 'Orca cannot stop its own process.' }
+        return { ok: false, reason: 'OrcaVIP cannot stop its own process.' }
       }
     }
     if (channel === 'gh:reportVisiblePRRefreshCandidates') {

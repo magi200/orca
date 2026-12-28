@@ -123,7 +123,7 @@ describe('Connect on a distro the registry shows replaced', () => {
 
   it('never pairs afresh for a connect the user did not ask for', async () => {
     const { connected, deploys } = connectWith(fresh, { automatic: true })
-    await expect(connected).rejects.toThrow(/another Orca/)
+    await expect(connected).rejects.toThrow(/another OrcaVIP/)
     expect(triedKeys(deploys)).toEqual([OLD_KEY])
     unchanged()
   })
@@ -134,12 +134,12 @@ describe('Connect on a distro the registry shows replaced', () => {
     ['the registry read failed', { registry: new Error('reg.exe failed') }]
   ])('keeps the pinned check when %s', async (_case, registry) => {
     const { connected, deploys } = connectWith({ ...fresh, ...registry })
-    await expect(connected).rejects.toThrow(/another Orca/)
+    await expect(connected).rejects.toThrow(/another OrcaVIP/)
     expect(triedKeys(deploys)).toEqual([OLD_KEY])
     unchanged()
   })
 
-  it('refuses, as an Add does, a distro whose new server another Orca reaches over SSH', async () => {
+  it('refuses, as an Add does, a distro whose new server another OrcaVIP reaches over SSH', async () => {
     seedOldDistroHost(userDataPath)
     addEnvironmentFromPairingCode(userDataPath, {
       name: 'Build box (SSH)',
@@ -173,9 +173,9 @@ describe('Connect on a distro the registry shows replaced', () => {
     ['by the user’s Connect', 'no server', null, NEW_GUID, DeployWentOnError]
   ])('%s, a distro with %s', async (who, _what, key, registry, outcome) => {
     const guestHome = join(userDataPath, 'guest')
-    mkdirSync(join(guestHome, '.orca'), { recursive: true })
+    mkdirSync(join(guestHome, '.orcavip'), { recursive: true })
     if (key) {
-      const keyFile = join(guestHome, '.orca', 'orca-e2ee-keypair.json')
+      const keyFile = join(guestHome, '.orcavip', 'orca-e2ee-keypair.json')
       writeFileSync(keyFile, JSON.stringify({ publicKeyB64: key }))
     }
     pinWslHostLinuxUsers([{ distro: 'Ubuntu', linuxUser: 'root' }])

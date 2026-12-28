@@ -6,7 +6,7 @@ import { pluginError, type PluginError } from './plugin-protocol'
 
 /**
  * The document channel of a custom editor frame, on the shared envelope. The frame only ever sees
- * the document's text, or its bytes for a binary editor: Orca keeps the buffer, dirty state, saving
+ * the document's text, or its bytes for a binary editor: OrcaVIP keeps the buffer, dirty state, saving
  * and the file's location, so the plugin never learns a path or touches a file system.
  */
 
@@ -22,7 +22,7 @@ export const CUSTOM_EDITOR_FLUSH_TIMEOUT_MS = 1_000
 /** Longest JSON text of a view, in UTF-16 code units (`string.length`), not bytes. The shell and the
  *  host both apply it, so neither keeps what the other drops. */
 export const CUSTOM_EDITOR_VIEW_STATE_MAX_CHARS = 16 * 1024
-/** Editors post every view change; past this rate Orca coalesces to the newest and drops the rest. */
+/** Editors post every view change; past this rate OrcaVIP coalesces to the newest and drops the rest. */
 export const CUSTOM_EDITOR_VIEW_STATE_RATE_LIMIT = { maxMessages: 20, perMs: 1_000 }
 
 /** `bytes` is an ArrayBuffer, never base64; an edit replaces the whole document. */
@@ -32,7 +32,7 @@ export type CustomEditorContent =
 
 /** Payload of the `editor.document` event: `window.orca.document.get()` in the frame. */
 export type CustomEditorDocument = {
-  /** Rises each time Orca sends a document; an edit names the version it was made against. */
+  /** Rises each time OrcaVIP sends a document; an edit names the version it was made against. */
   version: number
   readOnly: boolean
   content: CustomEditorContent
@@ -80,7 +80,7 @@ export const CUSTOM_EDITOR_CONFLICT: PluginError = pluginError(
 
 export const CUSTOM_EDITOR_TOO_LARGE: PluginError = pluginError(
   'too_large',
-  'The edit is larger than Orca accepts; the file keeps its last accepted edit.'
+  'The edit is larger than OrcaVIP accepts; the file keeps its last accepted edit.'
 )
 
 export type CustomEditorKeyChord = {

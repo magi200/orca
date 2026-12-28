@@ -51,7 +51,7 @@ function parseNumber(value: string, min: number, max: number): number | null {
 function kittyFontFamily(value: string): string | null {
   // Why: Kitty reads `family=JetBrains\ Mono` shell-style, so an escaped space is part of the name.
   const spec = /(?:^|\s)family=(?:"([^"]+)"|'([^']+)'|((?:\\.|\S)+))/.exec(value)
-  // Other selectors (postscript_name=, full_name=) name a face Orca cannot look up.
+  // Other selectors (postscript_name=, full_name=) name a face OrcaVIP cannot look up.
   if (!spec && /^\w+=/.test(value)) {
     return null
   }

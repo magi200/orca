@@ -8,17 +8,17 @@ import { GOOGLE_HOST_COPY } from './google-host-copy'
  */
 export const HOST_COPY = {
   transcriptUnavailable: 'Transcript unavailable',
-  mcpServerRemoved: 'Orca removed this server. Your next message restarts the chat without it.',
-  claudeUnrenderableContent: 'Claude sent content Orca cannot display yet',
+  mcpServerRemoved: 'OrcaVIP removed this server. Your next message restarts the chat without it.',
+  claudeUnrenderableContent: 'Claude sent content OrcaVIP cannot display yet',
   commandNotStarted: 'The command has not started yet.',
   piDialogTooLarge:
-    'Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it.',
+    'Pi requested a dialog that was too large or exceeded the open dialog limit, so OrcaVIP cancelled it.',
   skillSourceRepo: 'Repo {{name}}',
   skillSourceClaudePlugin: 'Claude plugin {{plugin}}',
   skillSourceAntigravityPlugin: 'Antigravity plugin {{plugin}}',
   skillSourceClaudePlugins: 'Claude plugins',
   orcaAccountCertificateFailed:
-    'Orca couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.',
+    'OrcaVIP couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.',
   orcaAccountOrgPolicyInvalid:
     'This device has an invalid organization policy ({{error}}). Contact your IT administrator.',
   orcaAccountOrgNotApproved:
@@ -39,7 +39,7 @@ export function hostCopyEnglish(code: HostCopyCode, params: Record<string, strin
   )
 }
 
-/** Orca's own git refusals; git's output never carries a code. */
+/** OrcaVIP's own git refusals; git's output never carries a code. */
 export type GitHostCopyCode = Extract<
   HostCopyCode,
   'gitAmInProgress' | 'noMergeInProgress' | 'rebaseStateChanged'
@@ -48,7 +48,7 @@ export type GitHostCopyCode = Extract<
 /** A commit or merge result: `error` stays English for older readers and logs. */
 export type GitCommitOutcome = { success: boolean; error?: string; errorCode?: string }
 
-/** Orca's fixed status-row sentences, matched only on the rows that carry them. */
+/** OrcaVIP's fixed status-row sentences, matched only on the rows that carry them. */
 export type HostCopyStatusRowCode = Extract<
   HostCopyCode,
   'claudeUnrenderableContent' | 'piDialogTooLarge'

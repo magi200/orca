@@ -94,7 +94,7 @@ export type HistoryGuestTask = {
   answered: (code: number, stdout: string) => boolean
 }
 
-/** Runs a bundled guest helper inside the distro, on Orca's pinned Node by default; returns its stdout. */
+/** Runs a bundled guest helper inside the distro, on OrcaVIP's pinned Node by default; returns its stdout. */
 export async function runWslGuestNodeHelper(
   args: WslGuestHelperArgs & { task?: RepeatableGuestTask | HistoryGuestTask }
 ): Promise<string> {
@@ -184,7 +184,7 @@ function taskOutput(stdout: string): string {
 async function runOnPinnedNode(args: WslGuestHelperArgs): Promise<string> {
   const helper = await findBundledHelper(args.helperFilename)
   if (!helper) {
-    throw new Error(`The bundled WSL ${args.helperLabel} helper is missing. Reinstall Orca.`)
+    throw new Error(`The bundled WSL ${args.helperLabel} helper is missing. Reinstall OrcaVIP.`)
   }
   const requireRunning = args.requireRunning ?? (async () => {})
   const run = async (spec: WslSpec, timeoutMs?: number) => {

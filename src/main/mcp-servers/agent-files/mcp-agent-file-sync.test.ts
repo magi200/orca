@@ -26,7 +26,7 @@ const afterRead = vi.hoisted(() => {
 const diskFull = vi.hoisted(() => ({ on: false }))
 /** A drive with no hard links (FAT/exFAT, SMB, \\wsl$). */
 const noHardLinks = vi.hoisted(() => ({ on: false }))
-/** The agent creates the file just as Orca's exclusive create fails with a non-EEXIST error. */
+/** The agent creates the file just as OrcaVIP's exclusive create fails with a non-EEXIST error. */
 const createFailsAfterPeer = vi.hoisted(() => {
   const state: { path: string | null } = { path: null }
   return state
@@ -98,12 +98,12 @@ function instance(folder: string, homeDir: string, userDataPath: string): McpAge
     userDataPath,
     launcher: join(userDataPath, 'bin', 'orca'),
     context: { homeDir, env: {}, platform: 'darwin' },
-    ledger: new McpAgentFileLedger(join(folder, '.orca', 'agent-files-ledger.json')),
+    ledger: new McpAgentFileLedger(join(folder, '.orcavip', 'agent-files-ledger.json')),
     log: () => {}
   }
 }
 
-/** The keys of Orca's entries for `server` (named `<server>-<folder>-<hash>`). */
+/** The keys of OrcaVIP's entries for `server` (named `<server>-<folder>-<hash>`). */
 const serverKeys = (file: { mcpServers: Record<string, unknown> }, server: string): string[] =>
   Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-orca-`))
 
@@ -126,7 +126,7 @@ async function setUp() {
   return { homeDir, folder, paths }
 }
 
-describe("Orca's servers in agents' own MCP files", () => {
+describe("OrcaVIP's servers in agents' own MCP files", () => {
   it('keeps every original Cursor server in the backup across Move all and its bridge syncs', async () => {
     const { homeDir, folder, paths } = await setUp()
     const original =
@@ -183,7 +183,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     await syncMcpAgentFiles(other)
     expect(serverKeys(parse(read(paths.cursor)), 'postgres')).toHaveLength(2)
 
-    // The user adds a setting of their own after Orca's entries.
+    // The user adds a setting of their own after OrcaVIP's entries.
     const edited = read(paths.cursor).replace(
       '"theme": "dark"',
       '"theme": "light",\n  "editor": "vim"'
@@ -200,7 +200,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     const after = parse(read(paths.cursor))
     const left = serverKeys(after, 'postgres')
     expect(left).toHaveLength(1)
-    expect(after.mcpServers[left[0]!].env.ORCA_USER_DATA_PATH).toBe(join(homeDir, 'two', 'orca'))
+    expect(after.mcpServers[left[0]!].env.ORCAVIP_USER_DATA_PATH).toBe(join(homeDir, 'two', 'orca'))
     expect(after.editor).toBe('vim')
 
     await setMcpAgentFileAllowed('cursor', false, other.folder)
@@ -249,7 +249,7 @@ describe("Orca's servers in agents' own MCP files", () => {
       expect(readdirSync(dirname(paths.droid))).toEqual(['mcp.json'])
     }
   )
-  it('rebuilds a file Orca wrote that a crash left blank from the user’s text, keeping the backup', async () => {
+  it('rebuilds a file OrcaVIP wrote that a crash left blank from the user’s text, keeping the backup', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     for (const agent of ['grok', 'cursor'] as const) {

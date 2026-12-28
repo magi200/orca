@@ -8,7 +8,7 @@ const notConnected = new RuntimeRpcFailureError({
   ok: false,
   error: {
     code: 'linear_not_connected',
-    message: 'Linear is not connected on this Orca host.',
+    message: 'Linear is not connected on this OrcaVIP host.',
     data: { nextSteps: ['Connect Linear on this host, then retry the search.'] }
   }
 })

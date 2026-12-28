@@ -34,7 +34,7 @@ export function verifyAgentLaunch(orcadBinPath, { folder, userDataDir, timeout }
       cwd: folder,
       encoding: 'utf8',
       timeout,
-      env: { ...process.env, ORCA_USER_DATA_PATH: userDataDir }
+      env: { ...process.env, ORCAVIP_USER_DATA_PATH: userDataDir }
     }
   )
   if (!existsSync(join(folder, STARTED))) {
