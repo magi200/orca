@@ -11,7 +11,7 @@ import {
   useMobileNativeChatDraft
 } from '../session/native-chat/composer/drafts/mobile-native-chat-draft-store'
 import { appendReturnedDraftText } from '../../../src/shared/native-chat/input/drafts/returned-draft-text'
-import { draftTextHash } from '../drafts/durable-draft-rows'
+import { draftTextHash } from '../drafts/draft-row-key'
 import {
   loadMobileNativeChatDrafts,
   saveMobileNativeChatDraft
