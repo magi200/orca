@@ -1,3 +1,9 @@
+import { noteClientInput } from '../../../update-quiet/activity'
+import {
+  isIdleExemptControlMessage,
+  isIdlePassiveControlSocket,
+  isIdlePassiveSocket
+} from '../mobile/mobile-socket-idle-passive'
 import type { WebSocket } from 'ws'
 import { routeOwnerDeviceViewRequest } from '../../../bots/team-share/teammate-peer-view-request'
 import type { OrcaRuntimeService } from '../../orca-runtime'
@@ -85,6 +91,17 @@ export class WebSocketRequests {
         JSON.stringify(this.host.buildError(request.id, 'unauthorized', 'Device token mismatch'))
       )
       return
+    }
+    if (
+      authenticatedSocket &&
+      !isIdlePassiveSocket(authenticatedSocket) &&
+      !isIdleExemptControlMessage(rawMessage, () => false) &&
+      (isIdlePassiveControlSocket(authenticatedSocket) ||
+        /\.(?:send|input|write|activate|open|focus|set|create|start|submit|answer|approve|remove|delete|move|select|interrupt|cancel|rename|upload|queuedMessageSend|readVisual|show)/.test(
+          request.method
+        ))
+    ) {
+      noteClientInput()
     }
     const share = authenticatedSocket?.device.botShare
     if (authenticatedSocket && share) {
