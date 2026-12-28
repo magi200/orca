@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { NAV_BAR_HEIGHT } from '../components/nav-bar/NavBar'
@@ -7,7 +7,14 @@ import { splitHostRowKey } from '../mobile-web-shell/bridge/page-storage/page-de
 import { browserShellDeviceRowsErased } from '../mobile-web-shell/browser-shell/browser-shell-device-store'
 import { radii, spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
-import { loadNewBuild, newBuildOffer, type LoadNewBuildAnswer } from './newer-build'
+import {
+  loadNewBuildIfSafe,
+  loadNewBuild,
+  newBuildOffer,
+  type LoadNewBuildAnswer
+} from './newer-build'
+import { appSession, checkSession } from './app-session'
+import { watchComputer } from './restart-watch'
 import { TextButton } from './text-button'
 import { useWebAppCopy, type WebAppCopyKey } from './web-app-copy'
 
@@ -22,6 +29,17 @@ const SAYS: Record<LoadNewBuildAnswer, WebAppCopyKey> = {
 export function NewBuildNotice() {
   const styles = useThemedStyles(stylesSheet)
   const { top } = useSafeAreaInsets()
+  const copy = useWebAppCopy()
+  const [notice, show] = useState<'updatingHost' | 'disconnected' | null>(null)
+  useEffect(() => {
+    if (!appSession().login) {
+      return
+    }
+    return watchComputer(show, () => {
+      void checkSession(true)
+      void loadNewBuildIfSafe()
+    })
+  }, [])
   const offered = useSyncExternalStore(newBuildOffer.subscribe, newBuildOffer.read)
   const unsaved = useSyncExternalStore(unsavedDraftRows.subscribe, hasUnsavedDraft)
   return (
@@ -29,6 +47,11 @@ export function NewBuildNotice() {
       style={[styles.place, { top: top + NAV_BAR_HEIGHT + spacing.sm }]}
       pointerEvents="box-none"
     >
+      {notice ? (
+        <View style={[styles.bar, styles.message]} accessibilityRole="alert">
+          <Text style={styles.text}>{copy(notice)}</Text>
+        </View>
+      ) : null}
       {unsaved ? <UnsavedDraft /> : null}
       {offered === null ? null : <Offer key={offered} />}
     </View>
