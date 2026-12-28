@@ -35,7 +35,7 @@ type AddRepoHostSelectorProps = {
   onAddWslHost?: () => void
   /** Serve-only: why "Add WSL distro" is missing from the add-host menu. */
   wslHostsPausedNote?: string
-  /** Opens Remote OrcaVIP servers → WSL distros as hosts, for a WSL host listed while that is off. */
+  /** Opens Remote Orca servers → WSL distros as hosts, for a WSL host listed while that is off. */
   onOpenWslHostsSetting?: () => void
   onManageHosts?: () => void
 }
@@ -133,7 +133,7 @@ export function AddRepoHostSelector({
                   <Popover open={addHostOpen} onOpenChange={setAddHostOpen}>
                     <PopoverTrigger asChild>
                       <CommandItem
-                        value="Add remote host SSH host OrcaVIP server"
+                        value="Add remote host SSH host Orca server"
                         density="flush"
                         onSelect={() => setAddHostOpen(true)}
                       >
@@ -142,11 +142,11 @@ export function AddRepoHostSelector({
                             onAddWslHost
                               ? t(
                                   'auto.components.sidebar.AddRepoHostSelector.addRemoteHostDetailWithWsl',
-                                  'SSH host, OrcaVIP server, or WSL distro'
+                                  'SSH host, Orca server, or WSL distro'
                                 )
                               : t(
                                   'auto.components.sidebar.AddRepoHostSelector.addRemoteHostDetail',
-                                  'SSH host or OrcaVIP server'
+                                  'SSH host or Orca server'
                                 )
                           }
                         >
@@ -196,7 +196,7 @@ export function AddRepoHostSelector({
                         <FilePathCursorTooltip
                           path={t(
                             'auto.components.sidebar.AddRepoHostSelector.addRemoteServerDetail',
-                            'OrcaVIP on another computer, no SSH needed.'
+                            'Orca on another computer, no SSH needed.'
                           )}
                         >
                           <button
@@ -229,7 +229,7 @@ export function AddRepoHostSelector({
                         <FilePathCursorTooltip
                           path={t(
                             'auto.components.sidebar.AddRepoHostSelector.addWslHostDetailNative',
-                            'Run an OrcaVIP server inside a WSL 2 distro.'
+                            'Run an Orca server inside a WSL 2 distro.'
                           )}
                         >
                           <button

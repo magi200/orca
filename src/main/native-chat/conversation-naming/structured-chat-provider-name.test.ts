@@ -54,7 +54,7 @@ const recentChats = botRecentChatsSection(
   now
 )!.text
 
-describe('provider titles made of OrcaVIP context', () => {
+describe('provider titles made of Orca context', () => {
   it.each([
     ['recent chats', recentChats],
     ['rules update', formatBotRulesUpdate({ block: '## Tools', name: 'Ada' })]

@@ -26,7 +26,7 @@ import {
 import { WSL_UNC_RUNNING_LEASE_MS } from '../../wsl/filesystem/wsl-unc-access-gate'
 import { syncWslCodexConfigInDistro } from '../../codex/configuration/settings/wsl-codex-config-sync'
 
-const WSL_MANAGED_ROOT_MARKER = '/.local/share/orcavip/codex-accounts/'
+const WSL_MANAGED_ROOT_MARKER = '/.local/share/orca/codex-accounts/'
 
 export type CanonicalCodexConfig = {
   contents: string
@@ -121,7 +121,7 @@ export class CodexConfigMirror {
 
     // A custom-provider pin would prevent the new OAuth credentials from being used.
     throw new Error(
-      `OrcaVIP cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider ${JSON.stringify(modelProvider)}. Keep using the system-default account for this provider, or remove model_provider (or set it to "openai") before adding an OAuth account. OrcaVIP left your config unchanged.`
+      `Orca cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider ${JSON.stringify(modelProvider)}. Keep using the system-default account for this provider, or remove model_provider (or set it to "openai") before adding an OAuth account. Orca left your config unchanged.`
     )
   }
 
@@ -157,7 +157,7 @@ export class CodexConfigMirror {
     await Promise.all(pending)
   }
 
-  /** Asks WSL now: after a stop outside OrcaVIP the last list still names the distro for a while, and
+  /** Asks WSL now: after a stop outside Orca the last list still names the distro for a while, and
    *  the ownership check's read of a home would start it again. */
   private async syncRunningWslHomes(
     distro: string,
@@ -266,7 +266,7 @@ export class CodexConfigMirror {
   }
 }
 
-/** The guest user's ~/.codex for a managed home under its ~/.local/share/orcavip/codex-accounts. */
+/** The guest user's ~/.codex for a managed home under its ~/.local/share/orca/codex-accounts. */
 function wslSystemCodexHome(linuxManagedHome: string): string | null {
   const markerIndex = linuxManagedHome.indexOf(WSL_MANAGED_ROOT_MARKER)
   return markerIndex === -1 ? null : `${linuxManagedHome.slice(0, markerIndex)}/.codex`

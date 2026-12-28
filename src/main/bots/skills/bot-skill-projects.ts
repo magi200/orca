@@ -31,7 +31,7 @@ import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace
 const SKILL_FOLDERS = ['.agents', '.claude'] as const
 const MAX_SKILL_FILE_BYTES = 256 * 1024
 
-/** An admitted skill, with the real folder its link in OrcaVIP's folder points to. */
+/** An admitted skill, with the real folder its link in Orca's folder points to. */
 export type ScannedSkill = LinkedProjectSkill & { folder: string }
 
 type ScannedProject = { skillsDir: string; skills: ScannedSkill[] }

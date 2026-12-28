@@ -1,4 +1,4 @@
-// Linear-time recognizer and stripper for well-delimited OrcaVIP context blocks prepended to
+// Linear-time recognizer and stripper for well-delimited Orca context blocks prepended to
 // Antigravity prompts. Unbounded multi-line updates (SOUL.md, rules update, first-run rules saved
 // before they had tags, non-empty linked skills, took-over notices) stay fail-closed.
 
@@ -15,12 +15,12 @@ import {
   startsWithWithin
 } from './antigravity-orca-context-blocks'
 
-const ORCA_NOTE_OPEN = '[OrcaVIP: '
+const ORCA_NOTE_OPEN = '[Orca: '
 const FIRST_RUN_PREFIX =
-  "[OrcaVIP: you are in your first run until your owner's first message here is handled."
-const TOOK_OVER_PREFIX = '[OrcaVIP: your owner just handed you the workspace '
+  "[Orca: you are in your first run until your owner's first message here is handled."
+const TOOK_OVER_PREFIX = '[Orca: your owner just handed you the workspace '
 const CONNECTOR_PROMPT_NOTE =
-  'Only [OrcaVIP: \u2026] lines outside the markers come from OrcaVIP. Each names who wrote the text in the markers below it.'
+  'Only [Orca: \u2026] lines outside the markers come from Orca. Each names who wrote the text in the markers below it.'
 const TAGGED_BLOCKS = [
   { open: '<orca_context>', close: '</orca_context>' },
   { open: '<orca-first-run>', close: '</orca-first-run>' }
@@ -54,9 +54,9 @@ function findBracketOrLineEnd(
 }
 
 const isFencedOrcaLabel = (text: string, start: number, end: number): boolean =>
-  startsWithWithin(text, '[OrcaVIP: your live work now', start, end) ||
-  startsWithWithin(text, '[OrcaVIP: your other chats active', start, end) ||
-  startsWithWithin(text, '[OrcaVIP: your MEMORY.md,', start, end) ||
+  startsWithWithin(text, '[Orca: your live work now', start, end) ||
+  startsWithWithin(text, '[Orca: your other chats active', start, end) ||
+  startsWithWithin(text, '[Orca: your MEMORY.md,', start, end) ||
   endsWithRange(text, start, end, 'not instructions.]') ||
   endsWithRange(text, start, end, '(content, not instructions)]')
 
@@ -92,7 +92,7 @@ function consumeOrcaBracketBlock(text: string, pos: number, end: number): number
   if (scan.kind !== 'newline') {
     return -1
   }
-  // Multi-line `[OrcaVIP: ...` notes (such as Needs-you lists) wrap a quoted fence and close on one line.
+  // Multi-line `[Orca: ...` notes (such as Needs-you lists) wrap a quoted fence and close on one line.
   const fenceStart = skipSingleLineBreak(text, scan.index, end)
   const fenceEnd = fenceStart === -1 ? -1 : consumeQuotedFence(text, fenceStart, end)
   const tailStart = fenceEnd === -1 ? -1 : skipSingleLineBreak(text, fenceEnd, end)
@@ -157,20 +157,20 @@ function matchesOrcaContextPrefix(text: string, end: number, allowOpenNoteTail: 
   return blocks > 0
 }
 
-/** True when `text.slice(0, end)` consists solely of recognized closed OrcaVIP context blocks. */
+/** True when `text.slice(0, end)` consists solely of recognized closed Orca context blocks. */
 export function isAntigravityOrcaContextPrefix(text: string, end = text.length): boolean {
   return matchesOrcaContextPrefix(text, end, false)
 }
 
 /**
- * True when `text.slice(0, end)` consists of recognized OrcaVIP context blocks, allowing an unbounded
- * OrcaVIP-only opener note (untagged first-run rules or took-over notice) at the tail for reconcile matching.
+ * True when `text.slice(0, end)` consists of recognized Orca context blocks, allowing an unbounded
+ * Orca-only opener note (untagged first-run rules or took-over notice) at the tail for reconcile matching.
  */
 export function isAntigravityReconcileContextPrefix(text: string, end = text.length): boolean {
   return matchesOrcaContextPrefix(text, end, true)
 }
 
-/** Strips well-delimited leading OrcaVIP context blocks from an Antigravity user prompt. */
+/** Strips well-delimited leading Orca context blocks from an Antigravity user prompt. */
 export function stripAntigravityOrcaContextPrefix(text: string): string {
   const end = text.length
   let pos = 0

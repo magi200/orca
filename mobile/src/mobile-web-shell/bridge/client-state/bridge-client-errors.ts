@@ -56,7 +56,7 @@ export class BridgeRequestOversizedError extends Error {
     super(
       translate(
         'mobileWebShell.bridge.requestOversized',
-        'This action sends too much at once to reach OrcaVIP. Try it on fewer files.'
+        'This action sends too much at once to reach Orca. Try it on fewer files.'
       )
     )
     this.name = 'BridgeRequestOversizedError'
@@ -81,7 +81,7 @@ export class BridgeRpcEnvelopeUngrantedError extends Error {
     super(
       translate(
         'mobileWebShell.bridge.envelopeUngranted',
-        'this app version cannot send extra request fields; update the OrcaVIP app'
+        'this app version cannot send extra request fields; update the Orca app'
       )
     )
     this.name = 'BridgeRpcEnvelopeUngrantedError'

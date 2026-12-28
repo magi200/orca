@@ -51,7 +51,7 @@ export function formatBotChats(
     ...result.chats.map((chat) => formatChat(chat, address, now)),
     [
       "Titles only help match your owner's words; if more than one chat fits, ask them which.",
-      `Read a transcript: orca agent read <id>${serverFlag ? ` ${serverFlag}` : ''}; pass what follows chat:, an OrcaVIP ID, not a provider session ID.`,
+      `Read a transcript: orca agent read <id>${serverFlag ? ` ${serverFlag}` : ''}; pass what follows chat:, an Orca ID, not a provider session ID.`,
       `Ask one: orca orchestration send --to ${address} --chat <id> --type question|handoff --subject '<text>'`
     ].join('\n')
   ].join('\n\n')

@@ -41,8 +41,8 @@ describe('host account pick provenance', () => {
   beforeEach(() => {
     testState.dir = mkdtempSync(join(tmpdir(), 'orca-host-pick-data-'))
     homeState.homeDir = mkdtempSync(join(tmpdir(), 'orca-host-pick-home-'))
-    previousUserDataPath = process.env.ORCAVIP_USER_DATA_PATH
-    process.env.ORCAVIP_USER_DATA_PATH = testState.dir
+    previousUserDataPath = process.env.ORCA_USER_DATA_PATH
+    process.env.ORCA_USER_DATA_PATH = testState.dir
     mkdirSync(join(homeState.homeDir, '.codex'), { recursive: true })
   })
 
@@ -50,9 +50,9 @@ describe('host account pick provenance', () => {
     await finishCodexHistoryPasses()
     await closeTestStores()
     if (previousUserDataPath === undefined) {
-      delete process.env.ORCAVIP_USER_DATA_PATH
+      delete process.env.ORCA_USER_DATA_PATH
     } else {
-      process.env.ORCAVIP_USER_DATA_PATH = previousUserDataPath
+      process.env.ORCA_USER_DATA_PATH = previousUserDataPath
     }
     rmSync(testState.dir, { recursive: true, force: true })
     rmSync(homeState.homeDir, { recursive: true, force: true })

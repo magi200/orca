@@ -44,7 +44,7 @@ export type DistroWorktreeMovePlanDeps = Pick<
     readWorktreeRecords?: (commonDir: string) => ReturnType<typeof readWorktreeLinks>
     /** Where the project puts a new Windows worktree of this name. */
     newWorktreePath: (repo: Repo, name: string) => string
-    /** Whether something is there, or OrcaVIP still owns the path. */
+    /** Whether something is there, or Orca still owns the path. */
     isTaken: (repo: Repo, path: string) => Promise<boolean>
   }
 

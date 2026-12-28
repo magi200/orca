@@ -20,7 +20,7 @@ import {
 } from './google-sheets-upsert-keys'
 
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets'
-// Room under the output cap for OrcaVIP's own lines around the table.
+// Room under the output cap for Orca's own lines around the table.
 const READ_BUDGET_CHARS = TOOL_OUTPUT_MAX_CHARS - 2_000
 
 export type Cell = string | number | boolean | null
@@ -318,7 +318,7 @@ export async function upsertSheet(
       : await appendRows(api, sheet, tab, newRows)
     if (keepsKeyText) {
       if (!added) {
-        throw new GoogleToolError('Google answered in a shape OrcaVIP does not understand.')
+        throw new GoogleToolError('Google answered in a shape Orca does not understand.')
       }
       const { row, column } = splitA1(added)
       const range = `${quotedTab(tab)}!${columnLetters(column)}${row}`

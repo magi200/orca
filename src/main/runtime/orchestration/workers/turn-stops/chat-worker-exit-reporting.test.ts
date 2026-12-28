@@ -128,7 +128,7 @@ async function startWorker({
       await timer.run()
     }
   }
-  /** OrcaVIP quits: its timers go with it. */
+  /** Orca quits: its timers go with it. */
   const quit = () => {
     timers.length = 0
   }

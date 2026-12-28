@@ -962,7 +962,7 @@ describe('InputHandler', () => {
         assert.equal(inputHandler2.curAttrData.fg & 0xFFFFFF, 50 << 16 | 100 << 8 | 150);
         assert.equal(inputHandler.curAttrData.fg, inputHandler2.curAttrData.fg);
       });
-      // OrcaVIP: the form in Vim's term.txt, without a color space field.
+      // Orca: the form in Vim's term.txt, without a color space field.
       it('CSI 38:2:50:100:150 m', async () => {
         inputHandler.curAttrData.fg = 0xFFFFFFFF;
         inputHandler2.curAttrData.fg = 0xFFFFFFFF;
@@ -2027,7 +2027,7 @@ describe('InputHandler', () => {
       assert.equal(inputHandler.curAttrData.isUnderlineColorPalette(), false);
       assert.equal(inputHandler.curAttrData.isUnderlineColorDefault(), false);
     });
-    // OrcaVIP: a pending color costs no cell storage, yet applies whichever way its underline comes on.
+    // Orca: a pending color costs no cell storage, yet applies whichever way its underline comes on.
     it('keeps the color until an underline needs it', async () => {
       const line = bufferService.buffer!.lines.get(0)!;
       const styled = (x: number): (number | undefined)[] => {

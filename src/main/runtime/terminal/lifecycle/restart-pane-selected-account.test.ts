@@ -61,7 +61,7 @@ let dataDir = ''
 beforeEach(async () => {
   vi.stubEnv(LAYOUT_CACHE_ORACLE_ENV, '1')
   dataDir = await mkdtemp(join(tmpdir(), 'orca-restart-pane-codex-'))
-  vi.stubEnv('ORCAVIP_USER_DATA_PATH', dataDir)
+  vi.stubEnv('ORCA_USER_DATA_PATH', dataDir)
   // The system Codex home (~/.codex) is trusted for resume: keep it inside the temp dir.
   vi.stubEnv('HOME', join(dataDir, 'home'))
   vi.stubEnv('USERPROFILE', join(dataDir, 'home'))

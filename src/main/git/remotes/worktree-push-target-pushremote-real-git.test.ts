@@ -73,7 +73,7 @@ it('treats a remote that only a branch pushRemote points to as still in use', as
   ])
 })
 
-it('narrows a reused fork remote only when OrcaVIP created it', async () => {
+it('narrows a reused fork remote only when Orca created it', async () => {
   const { repoPath, git, execGit } = createRealGitRepo('orca-reused-fork-')
   const wide = '+refs/heads/*:refs/remotes/fork/*'
   const custom = '+refs/heads/release/*:refs/remotes/fork/release/*'

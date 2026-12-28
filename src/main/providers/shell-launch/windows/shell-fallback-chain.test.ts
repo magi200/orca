@@ -75,7 +75,7 @@ describe('Windows PowerShell agent prompt quotes', () => {
 
   it.each<[string, string, TuiAgent | undefined]>([
     ['a prompt 5.1 already delivers', "gemini --prompt-interactive 'it''s $5 in C:\\x'", 'gemini'],
-    ['an agent whose OrcaVIP wrapper escapes', `claude '--' 'say "hi"'`, 'claude'],
+    ['an agent whose Orca wrapper escapes', `claude '--' 'say "hi"'`, 'claude'],
     [
       "a guarded launch of the pane's omp function",
       withFreshOmpLaunch('omp', 'powershell', ` '--' 'say "hi"'`),
@@ -113,7 +113,7 @@ describe('Windows PowerShell agent prompt quotes', () => {
 })
 
 describe('Windows PowerShell spawn chain startup command', () => {
-  it('re-quotes an OrcaVIP-built PowerShell launch line for the cmd.exe fallback only', () => {
+  it('re-quotes an Orca-built PowerShell launch line for the cmd.exe fallback only', () => {
     const plan = buildAgentStartupPlan({
       agent: 'claude',
       prompt: `fix 100% of "it" & <x> | y ^ z 'q'`,

@@ -251,7 +251,7 @@ function isRemoteTerminalGoneMessage(message: string): boolean {
   )
 }
 
-/** PTY transport for a renderer pane backed by a terminal on a remote OrcaVIP runtime, over runtime RPC plus the multiplexed stream. */
+/** PTY transport for a renderer pane backed by a terminal on a remote Orca runtime, over runtime RPC plus the multiplexed stream. */
 export function createRemoteRuntimePtyTransport(
   runtimeEnvironmentId: string,
   opts: IpcPtyTransportOptions = {}
@@ -1572,7 +1572,7 @@ export function createRemoteRuntimePtyTransport(
     return callRuntimeForEnvironment(currentRuntimeEnvironmentId, method, params, timeoutMs)
   }
 
-  // Recovery on its own must not start a WSL host OrcaVIP stopped idle; only the user's gesture may.
+  // Recovery on its own must not start a WSL host Orca stopped idle; only the user's gesture may.
   async function callRuntimeForRecovery<TResult>(
     method: string,
     params?: unknown,

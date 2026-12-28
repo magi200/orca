@@ -8,9 +8,9 @@ import { cancelWorkerStartWait } from './readiness/worker-start-waits'
 
 const DISPATCH_ID = 'ctx_7a1e3c9b4d2f'
 const EXPECTED_POINTER =
-  'You are a worker started by OrcaVIP, the multi-agent IDE you are running in. Get your task from OrcaVIP by running `orca orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
+  'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from Orca by running `orca orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 const EXPECTED_DEV_POINTER =
-  'You are a worker started by OrcaVIP, the multi-agent IDE you are running in. Get your task from OrcaVIP by running `orca-dev orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
+  'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from Orca by running `orca-dev orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 
 describe('Windows worker dispatch brief pointer launch and delivery', () => {
   const openDbs: OrchestrationDb[] = []

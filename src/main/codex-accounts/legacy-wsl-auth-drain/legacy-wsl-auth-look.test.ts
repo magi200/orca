@@ -15,7 +15,7 @@ import { LEGACY_WSL_AUTH_LOOK_ARGS, LEGACY_WSL_AUTH_LOOK_SCRIPT } from './legacy
 import { MARKER_PRESENT_EXIT } from './legacy-wsl-runtime-auth-drain-exit-codes'
 import { INSPECT_LEGACY_AUTH_SCRIPT } from './legacy-wsl-runtime-auth-drain-scripts'
 
-const ROOT = '.local/share/orcavip/codex-runtime-home'
+const ROOT = '.local/share/orca/codex-runtime-home'
 const MARKER = `${ROOT}/direct-home-auth-drain-v1.json`
 let home = ''
 

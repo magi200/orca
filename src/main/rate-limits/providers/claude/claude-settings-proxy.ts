@@ -96,7 +96,7 @@ export async function readClaudeSettingsProxy(
   if (!hasProxyKey(settingsEnv) && !agentSetsProxy) {
     return null
   }
-  // Claude applies settings env over the env OrcaVIP launches it with, managed settings last.
+  // Claude applies settings env over the env Orca launches it with, managed settings last.
   // Read only the proxy names: spreading process.env costs O(n^2) getenv scans.
   const inheritedEnv = Object.fromEntries(
     [...CLAUDE_PROXY_ENV_KEYS].flatMap((key) =>

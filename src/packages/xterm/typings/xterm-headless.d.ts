@@ -644,7 +644,7 @@ declare module '@xterm/headless' {
    * The class that represents an xterm.js terminal.
    */
   export class Terminal implements IDisposable {
-    /** OrcaVIP: the faster parser, off by default. Applies to every terminal in the process from its next write. */
+    /** Orca: the faster parser, off by default. Applies to every terminal in the process from its next write. */
     static setFastPath(on: boolean): void;
 
     /**

@@ -18,7 +18,7 @@ import { wslMoveAutoMoveBucket, wslMoveAutoMovesBucket } from './wsl-move-auto-m
 
 /**
  * `rollout_in` / `rollout_out`: a percent rollout that does or doesn't reach this install.
- * `phone_hold`: it does, but a phone holds OrcaVIP's own moves.
+ * `phone_hold`: it does, but a phone holds Orca's own moves.
  */
 export type WslBridgeOfflineState = 'off' | 'on' | 'rollout_in' | 'rollout_out' | 'phone_hold'
 

@@ -9,7 +9,7 @@ export function wslGuestHelpersHost(distro: string): GuestHelpersHost {
   return {
     key: `wsl:${distro.toLowerCase()}`,
     kind: 'wsl',
-    homeDir: '.orcavip-wsl/guest-helpers',
+    homeDir: '.orca-wsl/guest-helpers',
     run: async (command) =>
       spawnProcess({
         program,

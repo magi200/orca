@@ -43,7 +43,7 @@ export function botSettingsServerDetail(
   const host = computer.name
   const machine = relayed?.pairedName
   if (relayedWslHostAwaitsWake(computer, relayed, machineConnected)) {
-    // OrcaVIP on its machine stopped it idle: a person's Wake or opening its work wakes it, nothing
+    // Orca on its machine stopped it idle: a person's Wake or opening its work wakes it, nothing
     // automatic does.
     return t(
       'settings.bots.group.relayedWslIdle',
@@ -55,7 +55,7 @@ export function botSettingsServerDetail(
     return relayed?.stopped
       ? t(
           'settings.bots.group.relayedWslStopped',
-          'This WSL host is stopped. Start it in OrcaVIP on {{machine}} to manage its bots here',
+          'This WSL host is stopped. Start it in Orca on {{machine}} to manage its bots here',
           { machine }
         )
       : t('settings.bots.group.offline', 'Can’t reach {{host}}', { host })
@@ -64,10 +64,10 @@ export function botSettingsServerDetail(
     return relayed
       ? t(
           'settings.bots.group.relayedWslUpdateNeeded',
-          'Update OrcaVIP in this WSL host on {{machine}} to manage its bots here',
+          'Update Orca in this WSL host on {{machine}} to manage its bots here',
           { machine }
         )
-      : t('settings.bots.group.updateNeeded', 'Update OrcaVIP on {{host}} to manage its bots here', {
+      : t('settings.bots.group.updateNeeded', 'Update Orca on {{host}} to manage its bots here', {
           host
         })
   }

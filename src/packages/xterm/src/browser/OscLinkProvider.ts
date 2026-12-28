@@ -171,7 +171,7 @@ export class OscLinkProvider implements ILinkProvider {
     };
   }
 
-  // OrcaVIP: rows an application wrapped itself, matched by URI because without an `id` each OSC 8
+  // Orca: rows an application wrapped itself, matched by URI because without an `id` each OSC 8
   // sequence gets its own link id. Only visible rows are read.
   private _getSiblingRanges(range: IBufferRange, uri: string): IBufferRange[] {
     const firstY = this._bufferService.buffer.ydisp + 1;

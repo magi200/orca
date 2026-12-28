@@ -2,7 +2,7 @@ import type { AgentMessageSenderView } from '../../../../../../src/shared/agent-
 import { tuiAgentDisplayName } from '../../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 
-// The name OrcaVIP gives a worker it launched for a task, when the agent named it nothing better.
+// The name Orca gives a worker it launched for a task, when the agent named it nothing better.
 const LAUNCH_NAME = /^(?:worker-)?task_[0-9a-f]{6,}$/i
 
 /** A worker named only by its launch id reads by its agent ("Claude worker"); any other name stands. */

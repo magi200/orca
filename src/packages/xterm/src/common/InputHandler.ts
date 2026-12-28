@@ -2053,7 +2053,7 @@ export class InputHandler extends Disposable implements IInputHandler {
           this._coreService.decPrivateModes.bracketedPasteMode = true;
           break;
         case 2026: // synchronized output (https://github.com/contour-terminal/vt-extensions/blob/master/synchronized-output.md)
-          this._onWillSynchronizeOutput.fire(); // OrcaVIP: lets a finished frame paint before this one holds it back
+          this._onWillSynchronizeOutput.fire(); // Orca: lets a finished frame paint before this one holds it back
           this._coreService.decPrivateModes.synchronizedOutput = true;
           break;
         case 2031: // color scheme updates (https://contour-terminal.org/vt-extensions/color-palette-update-notifications/)
@@ -2451,7 +2451,7 @@ export class InputHandler extends Disposable implements IInputHandler {
       accu[advance + cSpace] = params.params[pos + advance];
       if (params.hasSubParams(pos + advance)) {
         const subparams = params.getSubParams(pos + advance)!;
-        // OrcaVIP: `48:2:r:g:b` has no color space field; `48:2::r:g` has an empty one and lacks blue.
+        // Orca: `48:2:r:g:b` has no color space field; `48:2::r:g` has an empty one and lacks blue.
         const omitsColorSpace = subparams.length + advance === 4 && subparams[1 - advance] !== -1;
         let i = 0;
         do {
@@ -3044,7 +3044,7 @@ export class InputHandler extends Disposable implements IInputHandler {
     this._activeBuffer.y = Math.max(this._activeBuffer.savedY - this._activeBuffer.ybase, 0);
     this._curAttrData.fg = this._activeBuffer.savedCurAttrData.fg;
     this._curAttrData.bg = this._activeBuffer.savedCurAttrData.bg;
-    // OrcaVIP: restore the underline too. A link stays only if it was open when the cursor was saved.
+    // Orca: restore the underline too. A link stays only if it was open when the cursor was saved.
     const linkId = this._curAttrData.extended.urlId;
     let extended = this._activeBuffer.savedCurAttrData.extended;
     if (extended.urlId !== linkId) {

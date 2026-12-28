@@ -87,7 +87,7 @@ export const createProjectRowActions = (
     let envelope: GitHubProjectMutationResult = { ok: true }
     const { body, baseBody, unconfirmedBodies } = updates
     const descriptionUpdate = { body, baseBody, unconfirmedBodies }
-    // Why: slug-only Project rows have no registered OrcaVIP repo, so fall back to the view source in the cache key, not the focused host.
+    // Why: slug-only Project rows have no registered Orca repo, so fall back to the view source in the cache key, not the focused host.
     const target = runtimeTargetForProjectRowOwner(
       get(),
       owner,

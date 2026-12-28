@@ -1,4 +1,4 @@
-// The desktop's marks on a person's message: for one OrcaVIP delivered from Slack, GitHub, Linear or
+// The desktop's marks on a person's message: for one Orca delivered from Slack, GitHub, Linear or
 // Discord, the "Sam Lee via Slack" caption and the folded lines from people without access; for one another
 // person typed on their paired computer, "Sam Lee · Sam's MacBook Pro"; "Sent as goal".
 import { MobileNativeChatMessageDelivery } from '../notices/MobileNativeChatDeliveryNotice'
@@ -32,7 +32,7 @@ import {
 const ICON_SIZE = 12
 
 /** Whose this chat's view is: a shared agent's chat names the account it is shared with. Null for the
- *  phone's own computers (it has no OrcaVIP sign-in of its own), where the host's comparison decides. */
+ *  phone's own computers (it has no Orca sign-in of its own), where the host's comparison decides. */
 export const MobileChatViewerAccountContext = createContext<string | null>(null)
 
 /** The typist when someone other than the viewer, by the one rule the desktop uses. */
@@ -115,7 +115,7 @@ function MobileNativeChatTypedByTag({ typist }: { typist: PersonTypist }): React
   )
 }
 
-/** A person's own OrcaVIP-typed message: who typed it when another person did, and once it is in the
+/** A person's own Orca-typed message: who typed it when another person did, and once it is in the
  *  chat's Slack thread "You via Slack" (just "via Slack" beside another person's name). */
 function MobileTypedMessageTags({
   message

@@ -85,7 +85,7 @@ export function WslBridgeOfflineStrip({
           ) : null}
           {step === 'noDrivePath' ? (
             <Button type="button" size="xs" variant="outline" onClick={project.onRemove}>
-              {t('wslMove.offline.remove', 'Remove from OrcaVIP…')}
+              {t('wslMove.offline.remove', 'Remove from Orca…')}
             </Button>
           ) : null}
           <WslBridgeOfflineMenu project={project} align="end">
@@ -119,14 +119,14 @@ export function WslBridgeOfflineDriveProjectStrip({
       title={t('wslMove.offline.workspaceTitle', 'Offline: inside {{distro}}', { distro })}
       actions={
         <Button type="button" size="xs" variant="outline" onClick={onRemove}>
-          {t('wslMove.offline.remove', 'Remove from OrcaVIP…')}
+          {t('wslMove.offline.remove', 'Remove from Orca…')}
         </Button>
       }
     >
       <p>
         {t(
           'wslMove.offline.workspaceWhy',
-          'OrcaVIP no longer opens folders inside WSL from Windows. Remove it from OrcaVIP (its files stay in WSL), or open it from a WSL terminal.'
+          'Orca no longer opens folders inside WSL from Windows. Remove it from Orca (its files stay in WSL), or open it from a WSL terminal.'
         )}
       </p>
     </StripFrame>

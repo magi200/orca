@@ -1,4 +1,4 @@
-// One owner for per-chat files in OrcaVIP's own data: strip secrets/rebuildables at rest, remove on forget, sweep orphans.
+// One owner for per-chat files in Orca's own data: strip secrets/rebuildables at rest, remove on forget, sweep orphans.
 
 import { lstat, rm } from 'node:fs/promises'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'

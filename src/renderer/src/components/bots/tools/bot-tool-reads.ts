@@ -182,7 +182,7 @@ function stopUnfinishedChecks(read: BotToolReads): void {
   checksChanged()
 }
 
-/** The tools whose state only the scope's check tells; a sign-in OrcaVIP holds or a missing key is known. */
+/** The tools whose state only the scope's check tells; a sign-in Orca holds or a missing key is known. */
 export const toolsToCheck = (own: readonly BotOwnTool[], scope: CheckScope): BotOwnTool[] =>
   own.filter((tool) => !tool.signIn && !tool.keyMissing && (scope === 'all' || isBotAppTool(tool)))
 

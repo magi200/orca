@@ -42,7 +42,7 @@ export class Ssh2Session {
   private fingerprint: string | undefined
   /** Read trust sources once per connect generation, not each credential rung. Generation keys prevent superseded attempts sharing evidence with replacements. */
   private trustSources: { generation: number; sources: Promise<HostKeyTrustSources> } | null = null
-  /** Generation whose ssh2 attempt found an OrcaVIP-stored key for this endpoint. */
+  /** Generation whose ssh2 attempt found an Orca-stored key for this endpoint. */
   private orcaStorePinnedGeneration: number | null = null
 
   constructor(private readonly host: Ssh2SessionHost) {}

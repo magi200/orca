@@ -111,8 +111,8 @@ describe('/hook-late', () => {
       reports.push(report)
     })
     const env = server.buildPtyEnv()
-    const postLate = (body: string, token = env.ORCAVIP_AGENT_HOOK_TOKEN) =>
-      fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook-late`, {
+    const postLate = (body: string, token = env.ORCA_AGENT_HOOK_TOKEN) =>
+      fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook-late`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -137,12 +137,12 @@ describe('/hook-late', () => {
     server.setStatusHooksEnabled(true, (agent) => agent === 'codex' || agent === 'openclaude')
     const env = server.buildPtyEnv()
     const postLate = (body: string) =>
-      fetch(`http://127.0.0.1:${env.ORCAVIP_AGENT_HOOK_PORT}/hook-late`, {
+      fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook-late`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': env.ORCAVIP_AGENT_HOOK_TOKEN
+          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         },
         body
       })

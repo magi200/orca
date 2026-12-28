@@ -1,4 +1,4 @@
-/** Capture before OrcaVIP inserts its managed-script shell. */
+/** Capture before Orca inserts its managed-script shell. */
 export const HOOK_PARENT_CAPTURE = 'ORCA_HOOK_AGENT_PID="${PPID:-}"; export ORCA_HOOK_AGENT_PID; '
 
 const DARWIN_PS_CAPTURE = [
@@ -54,7 +54,7 @@ export function buildHookProcessCapture(
     'orca_agent_process= orca_agent_pid="${ORCA_HOOK_AGENT_PID:-}"',
     // Field 2 after the command name is ppid; field 20 is the start time in clock ticks since boot.
     'orca_agent_stat_fields() { orca_agent_ppid=${2-}; orca_agent_start=${20-}; }',
-    '[ -z "${ORCAVIP_PANE_KEY:-}" ] || case "$orca_agent_pid" in ""|*[!0-9]*) ;; *)',
+    '[ -z "${ORCA_PANE_KEY:-}" ] || case "$orca_agent_pid" in ""|*[!0-9]*) ;; *)',
     '  if [ -r "/proc/$orca_agent_pid/stat" ]; then',
     '    orca_agent_stat= orca_agent_line= orca_agent_boot= orca_agent_start= orca_agent_ppid= orca_agent_cmdline=',
     // Read to EOF: a command name may contain a newline, and the strip below takes the last ") ".
@@ -83,7 +83,7 @@ export function buildHookProcessCapture(
 }
 
 /** A tmux pane's own server, socket and pane id: a hook from inside tmux names a conversation its
- *  server, not the OrcaVIP pane, keeps alive; also a lookup hint for the host's attachment check. */
+ *  server, not the Orca pane, keeps alive; also a lookup hint for the host's attachment check. */
 export function buildHookTmuxPaneCapture(): string[] {
   return [
     'orca_tmux_pane=',

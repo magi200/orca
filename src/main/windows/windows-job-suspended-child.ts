@@ -31,7 +31,7 @@ export type SuspendedJobSpawn = {
   handleReleasedAtMs: () => number | null
 }
 
-// Variables libuv copies from OrcaVIP's own environment when a child's omits them.
+// Variables libuv copies from Orca's own environment when a child's omits them.
 const REQUIRED_ENV = [
   'HOMEDRIVE',
   'HOMEPATH',

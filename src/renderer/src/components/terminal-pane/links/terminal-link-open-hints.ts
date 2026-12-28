@@ -37,21 +37,21 @@ export function getTerminalOrcaFileOpenHint(showActions = true): string {
     return showActions
       ? translate(
           'auto.components.terminal.pane.linkOpenHints.orcaFileMacActions',
-          'Click for actions or ⌘+click to open in OrcaVIP'
+          'Click for actions or ⌘+click to open in Orca'
         )
       : translate(
           'auto.components.terminal.pane.linkOpenHints.orcaFileMac',
-          '⌘+click to open in OrcaVIP'
+          '⌘+click to open in Orca'
         )
   }
   return showActions
     ? translate(
         'auto.components.terminal.pane.linkOpenHints.orcaFileOtherActions',
-        'Click for actions or Ctrl+click to open in OrcaVIP'
+        'Click for actions or Ctrl+click to open in Orca'
       )
     : translate(
         'auto.components.terminal.pane.linkOpenHints.orcaFileOther',
-        'Ctrl+click to open in OrcaVIP'
+        'Ctrl+click to open in Orca'
       )
 }
 
@@ -73,7 +73,7 @@ export type TerminalUrlOpenHintOptions = {
   showActions?: boolean
 }
 
-// Why: remote owners advertise OrcaVIP only when their existing browser route is eligible.
+// Why: remote owners advertise Orca only when their existing browser route is eligible.
 export function terminalUrlOpenHintOptionsFor(
   settings:
     | {
@@ -104,21 +104,21 @@ export function getTerminalUrlOpenHint(options: TerminalUrlOpenHintOptions = {})
       return showActions
         ? translate(
             'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaMacActions',
-            'Click for actions, ⌘+click to open, or ⇧⌘+click to open in OrcaVIP'
+            'Click for actions, ⌘+click to open, or ⇧⌘+click to open in Orca'
           )
         : translate(
             'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaMac',
-            '⌘+click to open, or ⇧⌘+click to open in OrcaVIP'
+            '⌘+click to open, or ⇧⌘+click to open in Orca'
           )
     }
     return showActions
       ? translate(
           'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaOtherActions',
-          'Click for actions, Ctrl+click to open, or Shift+Ctrl+click to open in OrcaVIP'
+          'Click for actions, Ctrl+click to open, or Shift+Ctrl+click to open in Orca'
         )
       : translate(
           'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaOther',
-          'Ctrl+click to open, or Shift+Ctrl+click to open in OrcaVIP'
+          'Ctrl+click to open, or Shift+Ctrl+click to open in Orca'
         )
   }
   if (isMacPlatform()) {
@@ -160,11 +160,11 @@ export function getTerminalUrlOrcaBrowserHint(): string {
   return isMacPlatform()
     ? translate(
         'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyMac',
-        '⇧⌘+click to open in OrcaVIP'
+        '⇧⌘+click to open in Orca'
       )
     : translate(
         'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyOther',
-        'Shift+Ctrl+click to open in OrcaVIP'
+        'Shift+Ctrl+click to open in Orca'
       )
 }
 

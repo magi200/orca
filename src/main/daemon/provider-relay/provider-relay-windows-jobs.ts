@@ -214,7 +214,7 @@ export class ProviderRelayWindowsJobs {
   }
 
   /**
-   * After the root's exit, ends now what an agent OrcaVIP stopped left in its job. True once the job
+   * After the root's exit, ends now what an agent Orca stopped left in its job. True once the job
    * that held its whole tree is ended: no process the agent started inside it still runs.
    */
   endExited(relayId: string): boolean {
@@ -318,7 +318,7 @@ export class ProviderRelayWindowsJobs {
   }
 
   /**
-   * After the agent's own exit (a live one is given its close first): one OrcaVIP stopped has its job
+   * After the agent's own exit (a live one is given its close first): one Orca stopped has its job
    * end what it left behind, while one that exited on its own releases it, so what it launched on
    * purpose (a browser, a dev server) keeps running, as on macOS and Linux.
    */

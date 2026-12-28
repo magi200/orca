@@ -153,7 +153,7 @@ export function journalClaudeResult(
     return
   }
   const endsReply = settlesTurn && !command
-  // OrcaVIP interrupted the retries of a rejected credential, so the cut-short result is that failure.
+  // Orca interrupted the retries of a rejected credential, so the cut-short result is that failure.
   const authRetry = endsReply ? assistantFailures.takeAuthFailure(ending.id, message) : null
   if (endsReply && !authRetry && claudeResultEndedStepEarly(message) && ctx.steerAwaitingEcho()) {
     holdClaudeTurnForSteer(ctx, message, ending.id, observedAt)

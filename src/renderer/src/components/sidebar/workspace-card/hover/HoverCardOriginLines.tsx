@@ -33,7 +33,7 @@ export function HoverCardOriginLines({
       ) : null}
       {cliProvenance ? (
         <div className="py-1 text-muted-foreground">
-          {t('sidebar.hoverCard.madeWithCli', 'Made with the OrcaVIP CLI')}
+          {t('sidebar.hoverCard.madeWithCli', 'Made with the Orca CLI')}
         </div>
       ) : null}
     </>

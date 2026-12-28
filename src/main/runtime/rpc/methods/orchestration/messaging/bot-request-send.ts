@@ -1,4 +1,4 @@
-/** Stores mail to a bot with OrcaVIP's record of the request beside it, after the checks pass. */
+/** Stores mail to a bot with Orca's record of the request beside it, after the checks pass. */
 
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/groups/bot-group'
 import { loadGroupMember } from '../../../../../bots/groups/bot-group-runtime-registry'

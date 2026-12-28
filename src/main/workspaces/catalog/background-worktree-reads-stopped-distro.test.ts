@@ -72,7 +72,7 @@ afterEach(() => {
 
 it.each([
   ['a path is checked', () => resolveRegisteredWorktreePath(join(root, 'elsewhere'), store)],
-  ['OrcaVIP starts with leftover terminals', () => hydrateLocalPtyRegistryAtBoot(store)],
+  ['Orca starts with leftover terminals', () => hydrateLocalPtyRegistryAtBoot(store)],
   ['cleanup lists', () => listCleanupGitWorktrees(store, repo, false, undefined, 'fresh')]
 ])('starts no distro of a linked worktree when %s', async (_when, list) => {
   mkdirSync(repo.path, { recursive: true })

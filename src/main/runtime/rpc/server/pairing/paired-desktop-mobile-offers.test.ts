@@ -43,7 +43,7 @@ function mockRelayProvider(mode: 'ok' | 'signed-out') {
   return {
     createPairingRelay: async (relayDeviceId: string) => {
       if (mode === 'signed-out') {
-        throw Object.assign(new Error('Sign in to OrcaVIP to use Relay.'), {
+        throw Object.assign(new Error('Sign in to Orca to use Relay.'), {
           code: 'relay_signed_out'
         })
       }
@@ -124,7 +124,7 @@ describe('paired desktop mobile offers security boundary', () => {
     )
   })
 
-  it.each(['   ', '127.0.0.1', 'localhost:6868', 'http://localhost:6868', '0.0.0.0'])(
+  it.each(['   ', '127.0.0.1', 'localhost:6768', 'http://localhost:6768', '0.0.0.0'])(
     'keeps the detected address when a phone cannot dial the serve pairing address %j',
     async (pairingAddress) => {
       const offers = await startPairedDesktop(pairingAddress)

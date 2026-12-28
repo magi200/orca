@@ -130,7 +130,7 @@ function slackThread({
     return new Response()
   })
   vi.stubEnv('ORCA_AGENT_SESSION_ID', SESSION)
-  vi.stubEnv('ORCAVIP_PANE_KEY', undefined)
+  vi.stubEnv('ORCA_PANE_KEY', undefined)
   vi.stubEnv('ORCA_AGENT_PANE', undefined)
   vi.stubEnv('ORCA_CLI_CWD', undefined)
   vi.spyOn(console, 'log').mockImplementation(() => {})

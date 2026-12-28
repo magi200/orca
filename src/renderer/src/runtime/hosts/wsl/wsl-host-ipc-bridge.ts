@@ -156,7 +156,7 @@ export function registerWslHostIpcBridge(unsubs: (() => void)[]): void {
   report(useAppStore.getState())
   unsubs.push(
     useAppStore.subscribe(report),
-    // Picking the workspace OrcaVIP restored changes no store field, so the store never tells of it.
+    // Picking the workspace Orca restored changes no store field, so the store never tells of it.
     onWorkspaceActivation((workspaceKey) => {
       if (openedByOrca && workspaceKey === openWorkspace && !isAutomaticWorkspaceOpen()) {
         openedByOrca = false

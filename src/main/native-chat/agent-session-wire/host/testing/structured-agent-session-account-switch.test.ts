@@ -161,7 +161,7 @@ it("resumes an existing chat on the account a WSL host's desktop pushed, at its 
     requireStore: () => partialRuntimeStore({ getSettings: () => ({}) }),
     resolveWorktreePath: async () => '/workspace',
     launchEnv: () => ({
-      ORCA_CLAUDE_PROFILE_POINTER: '~/.local/share/orcavip/pointer',
+      ORCA_CLAUDE_PROFILE_POINTER: '~/.local/share/orca/pointer',
       CLAUDE_CONFIG_DIR: '/homes/b'
     }),
     getCodexLaunchPreparer: () => null,

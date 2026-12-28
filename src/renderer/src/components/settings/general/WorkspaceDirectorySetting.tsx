@@ -111,7 +111,7 @@ function LocalWorkspaceDirectorySetting({
       )}
       description={t(
         'auto.components.settings.GeneralWorkspaceSettingsSection.a246f5ce6f',
-        'Where OrcaVIP creates workspace folders.'
+        'Where Orca creates workspace folders.'
       )}
       keywords={getGeneralWorkspaceSettingKeywords(GENERAL_SETTING_ANCHORS.folder)}
       className="space-y-2 py-3"
@@ -165,7 +165,7 @@ function LocalWorkspaceDirectorySetting({
       <p className="text-xs text-muted-foreground">
         {t(
           'auto.components.settings.WorkspaceDirectorySetting.6f7a8b9cad',
-          'Use a relative path like .orcavip/worktrees per project or an absolute path for a shared folder.'
+          'Use a relative path like .orca/worktrees per project or an absolute path for a shared folder.'
         )}
       </p>
     </SearchableSetting>

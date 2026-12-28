@@ -271,7 +271,7 @@ export class Buffer extends Disposable implements IBuffer {
         }
       }
 
-      // OrcaVIP: re-compact scrollback lines after reflow/resize so unpacked or sliced
+      // Orca: re-compact scrollback lines after reflow/resize so unpacked or sliced
       // lines do not retain full-width backing arrays.
       for (let i = 0; i < this.ybase; i++) {
         (this.lines.get(i) as BufferLine | undefined)?.compact();
@@ -640,7 +640,7 @@ export class Buffer extends Disposable implements IBuffer {
     this._isClearing = false;
   }
 
-  // OrcaVIP: followReflow moves the marker with its cells when widening merges its row, instead of disposing it.
+  // Orca: followReflow moves the marker with its cells when widening merges its row, instead of disposing it.
   public addMarker(y: number, followReflow?: boolean): Marker {
     const marker = new Marker(y);
     this.markers.push(marker);

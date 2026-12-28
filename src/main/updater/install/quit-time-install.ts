@@ -3,7 +3,7 @@ import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import type { UpdateFeed } from '../releases/update-feed'
 
-/** Whether a download installs when OrcaVIP quits normally, or waits for a restart someone asked for. */
+/** Whether a download installs when Orca quits normally, or waits for a restart someone asked for. */
 export class QuitTimeInstall {
   private supported = false
   private requiredDownloadVersion: string | undefined

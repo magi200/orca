@@ -7,7 +7,7 @@ import { openInProcessPage, type InProcessPage } from './in-process-page'
 export function openHomePage(): InProcessPage {
   return openInProcessPage({
     rpc: createUndialableDirectClient(),
-    host: { id: 'home', name: 'OrcaVIP', endpoint: window.location.origin, lastConnected: 0 },
+    host: { id: 'home', name: 'Orca', endpoint: window.location.origin, lastConnected: 0 },
     pathname: '/h/home',
     servesHostRoutes: false,
     readHostStatus: () => null,

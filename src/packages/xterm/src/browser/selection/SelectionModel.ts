@@ -15,7 +15,7 @@ export class SelectionModel {
    */
   public isSelectAllActive: boolean = false;
 
-  /** OrcaVIP: whether right-click picked the selected word, rather than the user selecting it. */
+  /** Orca: whether right-click picked the selected word, rather than the user selecting it. */
   public isRightClickWord: boolean = false;
 
   /**

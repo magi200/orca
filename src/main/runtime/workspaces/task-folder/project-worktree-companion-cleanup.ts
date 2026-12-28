@@ -229,7 +229,7 @@ export async function cleanupCompanionMembersForWorktree(args: {
             }
           })
         }
-        // Only delete branches OrcaVIP created AND that were still checked out in this companion worktree.
+        // Only delete branches Orca created AND that were still checked out in this companion worktree.
         if (
           args.deleteBranch &&
           member.branch &&

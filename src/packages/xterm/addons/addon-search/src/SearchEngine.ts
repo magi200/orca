@@ -37,7 +37,7 @@ const enum Constants {
   NON_WORD_CHARACTERS = ' ~!@#$%^&*()+`-=[]{}|\\;:"\',./<>?'
 }
 
-// OrcaVIP: İ (U+0130) is the one character whose toLowerCase() is longer (i + U+0307), which moved
+// Orca: İ (U+0130) is the one character whose toLowerCase() is longer (i + U+0307), which moved
 // every match after it off the buffer columns. Folding it to i keeps the lowercase line as long.
 function toLowerCaseSameLength(text: string): string {
   const lower = text.toLowerCase();
@@ -234,7 +234,7 @@ export class SearchEngine {
       }
     }
     if (!result && prevSelectedPos) {
-      // OrcaVIP: wrap through the selection's whole line. Reverse search reads it only at its first row.
+      // Orca: wrap through the selection's whole line. Reverse search reads it only at its first row.
       while (startRow > 0 && this._terminal.buffer.active.getLine(startRow)?.isWrapped) {
         startRow--;
       }
@@ -391,7 +391,7 @@ export class SearchEngine {
         startRowOffset++;
       }
       let endRowOffset = startRowOffset;
-      // OrcaVIP: a match ending exactly at a wrap ends before any padding.
+      // Orca: a match ending exactly at a wrap ends before any padding.
       while (endRowOffset < offsets.length - 1 && resultIndex + term.length > offsets[endRowOffset + 1]) {
         endRowOffset++;
       }
@@ -423,7 +423,7 @@ export class SearchEngine {
       // Adjust the searchIndex to normalize emoji into single chars
       const char = cell.getChars();
       if (char.length > 1) {
-        // OrcaVIP: a match covers whole cells; an empty one (e before a combining accent) ends the scan.
+        // Orca: a match covers whole cells; an empty one (e before a combining accent) ends the scan.
         if (offset - i < char.length) {
           return roundUp ? i + Math.max(cell.getWidth(), 1) : i;
         }
@@ -464,7 +464,7 @@ export class SearchEngine {
         }
       }
     }
-    // OrcaVIP: resuming in wrap padding must not skip text on the next row.
+    // Orca: resuming in wrap padding must not skip text on the next row.
     return Math.min(offset, lineOffsets[rowsBack + 1] ?? offset);
   }
 }

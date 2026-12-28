@@ -39,7 +39,7 @@ it('finds the approvals among a long mailbox by index, without opening the other
   )
   const payload = JSON.stringify({ approval: APPROVAL })
   insert.run(approvalReportId('ctx_1', 'apr_1', 'open'), run.id, mailbox, payload)
-  // A worker's own mail may carry the same payload; only OrcaVIP's stop reports count.
+  // A worker's own mail may carry the same payload; only Orca's stop reports count.
   insert.run('msg_from_worker', run.id, mailbox, payload)
 
   const prepare = db.db.prepare.bind(db.db)
@@ -53,7 +53,7 @@ it('finds the approvals among a long mailbox by index, without opening the other
   const plan = prepare(`EXPLAIN QUERY PLAN ${statements[0]}`)
     .all('[]')
     .map((row) => String(row.detail))
-  // One index lists the mailbox, the other OrcaVIP's stop reports; only a message in both is opened.
+  // One index lists the mailbox, the other Orca's stop reports; only a message in both is opened.
   expect(plan.filter((step) => /^(SCAN|SEARCH) messages\b/.test(step))).toEqual([
     'SEARCH messages USING INDEX idx_messages_to_handle_sequence (to_handle=?)',
     'SCAN messages USING INDEX idx_messages_stop_reports_type_seq',

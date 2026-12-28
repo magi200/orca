@@ -1,4 +1,4 @@
-/** A site's own color scheme; a site with none matches OrcaVIP's theme. */
+/** A site's own color scheme; a site with none matches Orca's theme. */
 export type BrowserSiteColorScheme = 'light' | 'dark'
 
 /** What a browser profile remembers about how one site is shown. */

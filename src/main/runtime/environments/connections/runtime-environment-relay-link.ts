@@ -43,7 +43,7 @@ const liveRelayChannels = new Set<{ allowed: () => boolean; cut: () => void }>()
 
 /**
  * How a control connection reaches a host paired over Relay: its Relay link, the only way there.
- * Whether one link is allowed is read on every dial, so OrcaVIP Cloud turning it on or off (or the
+ * Whether one link is allowed is read on every dial, so Orca Cloud turning it on or off (or the
  * account's session loading after startup) applies to the next dial. Null for any other host.
  */
 export function relayControlChannelOpener(
@@ -209,7 +209,7 @@ export function claimRelayOneLink(
 }
 
 /**
- * OrcaVIP Cloud turning one link off cuts live Relay links now, not only at their next dial. Each
+ * Orca Cloud turning one link off cuts live Relay links now, not only at their next dial. Each
  * control connection stays its host's link, so a stream reopening on it hears one link is off.
  */
 export function cutRelayLinksTurnedOff(): void {
@@ -238,7 +238,7 @@ export function clearRelayDialHolds(environmentId?: string): void {
   clearRelayHostOfflineHolds(environmentId)
 }
 
-/** OrcaVIP Cloud says the host is online: no stale host-offline hold delays its dial. A host that was
+/** Orca Cloud says the host is online: no stale host-offline hold delays its dial. A host that was
  *  full is no emptier for being online, so that wait stands. */
 export function clearRelayHostOfflineHolds(environmentId?: string): void {
   // A machine's relayed-WSL-host socket dials on a memory of its own; a Connect lifts its hold too.

@@ -2,9 +2,9 @@ import type { AgentJournalItemBody } from '../../../shared/agent-session/journal
 import { isAgentSessionCompactionRow } from '../../../shared/agent-session/conversation-context/agent-session-compaction'
 
 /**
- * Only automatic boundaries are recovered from a transcript. OrcaVIP's own /compact writes its row
+ * Only automatic boundaries are recovered from a transcript. Orca's own /compact writes its row
  * live, and Claude saves that boundary before the command row, ahead of anything that marks the
- * turn as one OrcaVIP already saved.
+ * turn as one Orca already saved.
  */
 export function isRecoverableClaudeBoundary(row: Record<string, unknown>): boolean {
   const metadata = row.compactMetadata
@@ -19,8 +19,8 @@ export function isRecoverableClaudeBoundary(row: Record<string, unknown>): boole
 }
 
 /**
- * Live delivery owns compaction rows in turns OrcaVIP saved (older builds wrote none, or a
- * command-keyed /compact row). Catch-up only recovers boundaries from work OrcaVIP never saw,
+ * Live delivery owns compaction rows in turns Orca saved (older builds wrote none, or a
+ * command-keyed /compact row). Catch-up only recovers boundaries from work Orca never saw,
  * so upgraded chats gain neither a duplicate nor a divider below newer saved replies.
  */
 export function createTranscriptCompactionRecovery() {

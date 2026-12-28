@@ -59,7 +59,7 @@ export class BrowserManager {
     this.settingsResolver = resolver
   }
 
-  /** OrcaVIP's shortcut overrides; extension commands yield to every OrcaVIP shortcut. */
+  /** Orca's shortcut overrides; extension commands yield to every Orca shortcut. */
   getKeybindingOverrides(): KeybindingOverrides | undefined {
     return this.settingsResolver?.().keybindings
   }

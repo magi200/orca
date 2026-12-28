@@ -26,7 +26,7 @@ export type AgentHookEventPayload = {
   /** What the pane held before its client attached to a shared host's conversation: restored when
    *  that client ends. Follows the binding like executionHost; host-only, never published. */
   attachedFrom?: Pick<AgentHookEventPayload, 'providerSession' | 'agentPresence'>
-  /** Ephemeral OrcaVIP launch identity stamped into the PTY env for this process. */
+  /** Ephemeral Orca launch identity stamped into the PTY env for this process. */
   launchToken?: string
   /** Host-minted live turn revision for guarded interrupt commands; never persisted. */
   hostTurnRevision?: string
@@ -38,7 +38,7 @@ export type AgentHookEventPayload = {
   hasExplicitPrompt?: boolean
   /** The emitted nonterminal state is backed only by child state restored from disk. */
   restoredUnconfirmed?: true
-  /** OrcaVIP started a new process for this restored conversation, so its open turn died with the old one; in-process only. */
+  /** Orca started a new process for this restored conversation, so its open turn died with the old one; in-process only. */
   relaunched?: true
   /** Distinguish duplicate delivery from same-text reruns when provider evidence permits. */
   promptInteractionKey?: string

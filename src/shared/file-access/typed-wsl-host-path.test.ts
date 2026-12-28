@@ -17,7 +17,7 @@ it.each([
   ['C:', 'C:'],
   ['"/home/d/wt"', '"/home/d/wt"'],
   ['/home/d/a\\b', '/home/d/a\\b'],
-  ['.orcavip/worktrees', '.orcavip/worktrees'],
+  ['.orca/worktrees', '.orca/worktrees'],
   ['"quoted"', '"quoted"'],
   ['', '']
 ])('reads %s for a WSL host as %s', (typed, path) => {

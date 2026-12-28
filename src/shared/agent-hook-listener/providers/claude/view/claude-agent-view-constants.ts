@@ -1,7 +1,7 @@
 export const CLAUDE_AGENT_VIEW_PATH = '/claude/agent-view'
 export const CLAUDE_AGENT_VIEW_RELAY_METHOD = 'agent_hook.claudeAgentView'
-export const CLAUDE_AGENT_VIEW_COMMAND = 'orcavip-agent-view'
-export const CLAUDE_AGENT_VIEW_PLUGIN = 'orcavip-agent-view'
+export const CLAUDE_AGENT_VIEW_COMMAND = 'orca-agent-view'
+export const CLAUDE_AGENT_VIEW_PLUGIN = 'orca-agent-view'
 export const CLAUDE_AGENT_VIEW_SUBSCRIBE = 'terminal.subscribeClaudeAgentViews'
 
 export function normalizeClaudeAgentViewChord(chord: string): string {

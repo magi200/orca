@@ -83,7 +83,7 @@ export type StructuredAgentSessionSendAttempt =
     }
   /** It failed before its request went out, so nothing was sent: why, in the composer's words. */
   | { kind: 'not-sent'; parts: AgentSessionWriteNoticePart[] }
-  /** Held in OrcaVIP Cloud for a shared agent's host that is away, until that host records it. */
+  /** Held in Orca Cloud for a shared agent's host that is away, until that host records it. */
   | { kind: 'held' }
 
 const NOT_SENT = agentSessionWriteNotDoneParts('composer-send')

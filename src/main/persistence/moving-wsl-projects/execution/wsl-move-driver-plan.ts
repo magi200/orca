@@ -201,7 +201,7 @@ export async function prepareWslMove(
   if (!wslHostsAcceptNewWork()) {
     return refusal('wsl_move_unavailable')
   }
-  // Before the connect, which may install OrcaVIP's server in the distro.
+  // Before the connect, which may install Orca's server in the distro.
   const otherDistro = await refuseOtherDistro(deps, request.distro)
   if (otherDistro) {
     return otherDistro

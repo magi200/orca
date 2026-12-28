@@ -1,4 +1,4 @@
-// End-to-end bot turn context persistence across idle eviction, compaction, OrcaVIP restart, and firstRun.
+// End-to-end bot turn context persistence across idle eviction, compaction, Orca restart, and firstRun.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -38,7 +38,7 @@ const SOUL_V1 = '# Pip\n\nKeep status updates to three lines.\n'
 const SOUL_V2 = '# Pip\n\nInclude the deploy SHA in every update.\n'
 const MEMORY_V1 = '- 2026-11-01 canary runs on Tuesdays\n'
 const RECENT_DIGEST = {
-  text: '[OrcaVIP: your other chats active in the last 48 h]\nchat-tango  "Release check"',
+  text: '[Orca: your other chats active in the last 48 h]\nchat-tango  "Release check"',
   key: 'digest-v1'
 }
 

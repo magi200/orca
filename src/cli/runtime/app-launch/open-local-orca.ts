@@ -28,7 +28,7 @@ export async function openLocalOrca(
         throwDesktopActivationBlocked()
       }
       if (!requested) {
-        // Relaunching a running OrcaVIP would hand it the foreground, so ask it to show its own window.
+        // Relaunching a running Orca would hand it the foreground, so ask it to show its own window.
         const asked =
           status?.result.runtime.reachable === true &&
           (await askToOpenWindow(openWindowInBackground))
@@ -46,7 +46,7 @@ export async function openLocalOrca(
 
   throw new RuntimeClientError(
     'runtime_open_timeout',
-    'Timed out waiting for an OrcaVIP desktop window. The runtime may still be running headlessly.'
+    'Timed out waiting for an Orca desktop window. The runtime may still be running headlessly.'
   )
 }
 
@@ -82,6 +82,6 @@ async function askToOpenWindow(openWindowInBackground: OpenWindowInBackground): 
 function throwDesktopActivationBlocked(): never {
   throw new RuntimeClientError(
     'desktop_activation_blocked',
-    'OrcaVIP is running headlessly and cannot open a desktop window on this runtime (for example, because it runs on its own virtual display or the persistent terminal provider is unavailable). Quit OrcaVIP normally and start the app again; do not use open -n.'
+    'Orca is running headlessly and cannot open a desktop window on this runtime (for example, because it runs on its own virtual display or the persistent terminal provider is unavailable). Quit Orca normally and start the app again; do not use open -n.'
   )
 }

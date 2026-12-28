@@ -22,7 +22,7 @@ export const DATA_ACCOUNT_METHODS = [
     params: AddDataAccountParams,
     handler: async (params, { runtime, clientKind }) => {
       if (clientKind !== undefined) {
-        throw new Error('Adding accounts is only available on the OrcaVIP host runtime.')
+        throw new Error('Adding accounts is only available on the Orca host runtime.')
       }
       const { provider, sourceDataHome, label } = params
       const state = await runtime.addDataAccountFromHome(provider, sourceDataHome, label)
