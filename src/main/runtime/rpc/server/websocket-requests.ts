@@ -97,7 +97,7 @@ export class WebSocketRequests {
       !isIdlePassiveSocket(authenticatedSocket) &&
       !isIdleExemptControlMessage(rawMessage, () => false) &&
       (isIdlePassiveControlSocket(authenticatedSocket) ||
-        /\.(?:send|input|write|activate|open|focus|set|create|start|submit|answer|approve|remove|delete|move|select|interrupt|cancel|rename|upload|queuedMessageSend|readVisual|show)/.test(
+        /\.(?:send|input|write|activate|open|focus|set|create|start|submit|answer|approve|remove|delete|move|select|interrupt|cancel|rename|upload|queuedMessageSend|readVisual)/.test(
           request.method
         ))
     ) {
