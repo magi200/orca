@@ -5,6 +5,7 @@ import { runtimeEnvironmentPairingId } from '@/runtime/hosts/teammate-views/team
 import { captureRuntimeEnvironmentMachine } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { readIpcErrorDetailOrName } from '@/runtime/errors/ipc-error'
 import { Button } from '@/components/ui/button'
+import { Collapse } from '@/components/ui/collapse'
 import {
   Dialog,
   DialogContent,
@@ -29,12 +30,14 @@ import { getOtherAppWorkspacesWarning } from './delete-worktree-dialog-copy'
 import { otherAppWorkspaces } from './worktree-delete-request'
 import { useTranslate } from '@/i18n/use-translate'
 import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
-import type { GitWorktreeInfo } from '../../../../../../shared/worktree/types'
+import type { GitWorktreeInfo, Worktree } from '../../../../../../shared/worktree/types'
 import type { WorktreeRemovalTarget } from '../../../../../../shared/worktree/removal/removal'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import { leaveActiveWorktreeBeingDeleted } from '@/lib/workspace/activation/active-worktree-removal-successor'
+import { cn } from '@/lib/class-names'
 import { runWithFinally } from '@/lib/run-with-finally'
+import { worktreeOwnerMatchesHost } from '@/lib/workspace/ownership/workspace-catalog-owner-index'
 import { resolveQualifiedIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owner-index'
 import { resolveExactWorktreeRoute } from '@/lib/workspace/ownership/worktree-owner-route'
 import {
@@ -68,14 +71,13 @@ export function DeleteNestedWorktreesDialog({
   const unsavedTargets = useMemo(() => {
     const hostId = target.executionHostId ?? undefined
     const rows = listed ?? []
-    const parent = rows.find((row) => row.id === target.id && (!hostId || row.hostId === hostId))
+    const onHost = (row: Worktree): boolean =>
+      !hostId || row.hostId === hostId || (!row.hostId && worktreeOwnerMatchesHost(row, hostId))
+    const parent = rows.find((row) => row.id === target.id && onHost(row))
     return parent
       ? rows
-          .filter(
-            (row) =>
-              (!hostId || row.hostId === hostId) && isPathInsideOrEqual(parent.path, row.path)
-          )
-          .map((row) => ({ id: row.id, hostId: row.hostId }))
+          .filter((row) => onHost(row) && isPathInsideOrEqual(parent.path, row.path))
+          .map((row) => ({ id: row.id, hostId: row.hostId ?? hostId }))
       : [{ id: target.id, hostId }]
   }, [target, listed])
 
@@ -170,10 +172,7 @@ export function DeleteNestedWorktreesDialog({
             ...(otherAppCount > 0 ? { confirmedOtherApp: true } : {})
           })
           // Leave once the parent is marked deleting too, so neither it nor a nested row becomes the successor.
-          leaveActiveWorktreeBeingDeleted([
-            ...nestedRows,
-            { id: target.id, hostId: target.executionHostId ?? undefined }
-          ])
+          leaveActiveWorktreeBeingDeleted([...nestedRows, owner])
           const result = await removal
           if (!result.ok) {
             failed(result.error)
@@ -273,34 +272,44 @@ export function DeleteNestedWorktreesDialog({
               )}
             </DialogDescription>
           </DialogHeader>
-          {plan ? (
-            <ul className="scrollbar-sleek max-h-48 space-y-1 overflow-y-auto rounded-md border border-border/70 bg-muted/35 px-3 py-2 text-xs">
-              {plan.map((item) => (
-                <li
-                  key={item.path}
-                  className="min-w-0 border-b border-border/50 py-1 last:border-0"
+          <div className="min-w-0">
+            {plan ? (
+              <ul className="scrollbar-sleek max-h-48 min-h-24 space-y-1 overflow-y-auto rounded-md border border-border/70 bg-muted/35 px-3 py-2 text-xs">
+                {plan.map((item) => (
+                  <li
+                    key={item.path}
+                    className="min-w-0 border-b border-border/50 py-1 last:border-0"
+                  >
+                    <div className="break-all font-medium text-foreground">
+                      {item.branch.replace(/^refs\/heads\//, '') ||
+                        t('worktree.nestedRemoval.detached', 'Detached HEAD')}
+                    </div>
+                    <div className="mt-0.5 break-all text-muted-foreground">{item.path}</div>
+                  </li>
+                ))}
+              </ul>
+            ) : !error ? (
+              <div
+                role="status"
+                className="flex min-h-24 items-center justify-center gap-2 rounded-md border border-border/70 bg-muted/35 px-3 py-2 text-sm text-muted-foreground"
+              >
+                <LoaderCircle className="size-4 animate-spin" />
+                {t('worktree.nestedRemoval.loading', 'Checking nested worktrees…')}
+              </div>
+            ) : null}
+            <Collapse open={Boolean(error)}>
+              {error ? (
+                <p
+                  role="alert"
+                  className={cn('break-all text-sm text-destructive', plan && 'pt-3')}
                 >
-                  <div className="break-all font-medium text-foreground">
-                    {item.branch.replace(/^refs\/heads\//, '') ||
-                      t('worktree.nestedRemoval.detached', 'Detached HEAD')}
-                  </div>
-                  <div className="mt-0.5 break-all text-muted-foreground">{item.path}</div>
-                </li>
-              ))}
-            </ul>
-          ) : !error ? (
-            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoaderCircle className="size-4 animate-spin" />
-              {t('worktree.nestedRemoval.loading', 'Checking nested worktrees…')}
-            </p>
-          ) : null}
+                  {error}
+                </p>
+              ) : null}
+            </Collapse>
+          </div>
           {otherAppWarning ? <DialogWarning>{otherAppWarning}</DialogWarning> : null}
           <RemovalUnsavedFilesNotice targets={unsavedTargets} enabled={open} />
-          {error ? (
-            <p role="alert" className="break-all text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
           <DialogFooter>
             <DialogCancel disabled={deleting}>
               {t('worktree.nestedRemoval.cancel', 'Cancel')}
