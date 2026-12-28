@@ -41,6 +41,7 @@ vi.mock(import('../../update-quiet/activity'), async (original) => {
   return { ...activity, ...activity.createQuietActivity() }
 })
 vi.mock('./automatic-install-blocking-work', () => ({
+  assessAutomaticInstallChats: async () => () => true,
   hasAutomaticInstallBlockingWork: () => false
 }))
 vi.mock('../../windows/windows-administrator-status', () => ({ getWindowsAdministratorStatus }))
