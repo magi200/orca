@@ -36,7 +36,7 @@ export function getJcodeManagedScriptPath(): string {
 }
 
 export function getSharedJcodeScriptPath(scriptFileName: string): string {
-  return join(orcaUserDir(), 'agent-hooks', scriptFileName)
+  return join(orcaUserDir(), 'orcavip-hooks', scriptFileName)
 }
 
 // jcode tokenizes commands before direct execution; quote paths to preserve Windows separators and spaces.

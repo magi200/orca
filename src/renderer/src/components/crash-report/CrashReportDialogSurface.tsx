@@ -266,7 +266,7 @@ export function CrashReportDialogSurface({
                   : report.createdAt
               ).toLocaleString(intlLocale)}{' '}
               · {report.platform} {report.arch} ·{' '}
-              {t('auto.components.crash.report.CrashReportDialog.835037edc9', 'Orca')}{' '}
+              {t('auto.components.crash.report.CrashReportDialog.835037edc9', 'OrcaVIP')}{' '}
               {report.appVersion}
             </div>
             <pre className="mt-1.5 whitespace-pre-wrap [overflow-wrap:anywhere]">

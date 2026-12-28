@@ -50,7 +50,7 @@ describe('foreign SQLite browser history reader', () => {
     const insertChrome = chromeDb.prepare(
       'INSERT INTO urls (url, title, visit_count, hidden, last_visit_time) VALUES (?, ?, ?, ?, ?)'
     )
-    insertChrome.run('https://github.com/orca', 'Orca', 5, 0, chromeMicros)
+    insertChrome.run('https://github.com/orca', 'OrcaVIP', 5, 0, chromeMicros)
     insertChrome.run('chrome://settings/', 'Settings', 3, 0, chromeMicros)
     insertChrome.run(
       'https://kagi.com/search?token=secret123&q=hi',
@@ -94,7 +94,7 @@ describe('foreign SQLite browser history reader', () => {
       )
       expect(byHost.get('github.com')).toMatchObject({
         url: 'https://github.com/orca',
-        title: 'Orca',
+        title: 'OrcaVIP',
         visitCount: 5,
         lastVisitedAt: visitMs
       })

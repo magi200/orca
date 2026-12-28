@@ -132,7 +132,7 @@ describe('matchesOrcaTabQuery url and title filtering', () => {
     expect(matchesOrcaTabQuery(hidden, { url: [] }, CONTEXT)).toBe(true)
     expect(matchesOrcaTabQuery(hidden, { title: '' }, CONTEXT)).toBe(true)
 
-    const visible = makeTab({ url: 'https://github.com/stablyai/orca', title: 'Orca - GitHub' })
+    const visible = makeTab({ url: 'https://github.com/stablyai/orca', title: 'OrcaVIP - GitHub' })
     expect(
       matchesOrcaTabQuery(
         visible,
@@ -140,6 +140,6 @@ describe('matchesOrcaTabQuery url and title filtering', () => {
         CONTEXT
       )
     ).toBe(true)
-    expect(matchesOrcaTabQuery(visible, { title: 'Orca - ?' }, CONTEXT)).toBe(false)
+    expect(matchesOrcaTabQuery(visible, { title: 'OrcaVIP - ?' }, CONTEXT)).toBe(false)
   })
 })

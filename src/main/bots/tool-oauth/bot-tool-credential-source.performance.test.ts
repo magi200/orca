@@ -38,7 +38,7 @@ afterEach(() => {
   }
 })
 
-/** A bot with `count` saved-header tools and one tool Orca signed in to; answers its folder. */
+/** A bot with `count` saved-header tools and one tool OrcaVIP signed in to; answers its folder. */
 async function botWithTools(count: number): Promise<string> {
   const folder = tempDir('relay-perf-')
   await writeBotToolServers(

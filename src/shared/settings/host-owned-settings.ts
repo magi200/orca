@@ -196,7 +196,7 @@ const HOST_OWNED_SETTINGS = {
     DEFAULT_TERMINAL_THEME_LIGHT
   ),
   terminalUseSeparateLightTheme: hostSwitch(true),
-  // Retired with Orca's Antigravity server; still accepted so older clients' updates don't fail.
+  // Retired with OrcaVIP's Antigravity server; still accepted so older clients' updates don't fail.
   antigravityGoogleSignIn: hostSetting(() => z.enum(['auto', 'agy', 'orca']), 'auto'),
   antigravityServerAutoUpdateEnabled: hostSwitch(true),
   artifactSharingEnabled: hostSwitch(false),
@@ -247,7 +247,7 @@ export type ReportedHostOwnedSettings = Omit<HostOwnedSettings, WithholdableHost
     hostSettingWrites: HostWriteKey[]
   }
 
-/** These limit what agents and the CLI may do, so only a person at a paired Orca desktop app may change them. */
+/** These limit what agents and the CLI may do, so only a person at a paired OrcaVIP desktop app may change them. */
 export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey[] = [
   // Sharing shell history can expose commands from other workspaces.
   'terminalScopeHistoryByWorktree',

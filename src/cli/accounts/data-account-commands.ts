@@ -27,7 +27,7 @@ export async function assertDataAccountsSupported(
   if (!status.result.capabilities?.includes(DATA_ACCOUNT_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'Update or restart this Orca host to manage OpenCode, Devin, and Muse accounts.'
+      'Update or restart this OrcaVIP host to manage OpenCode, Devin, and Muse accounts.'
     )
   }
   if (provider === 'muse') {
@@ -39,7 +39,7 @@ export async function assertDataAccountsSupported(
     if (!snapshot.result.muse) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Update or restart this Orca host to manage Muse accounts.'
+        'Update or restart this OrcaVIP host to manage Muse accounts.'
       )
     }
   }

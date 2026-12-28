@@ -12,10 +12,10 @@ export function workerAbandonWarning(args: {
   const isChat = isStructuredWorkerHandle(agentHandle) || parseOrcaSessionAddress(agentHandle)
   const server = environment ? ` --environment ${environment}` : ''
   const stop = isChat
-    ? 'stop it from its chat in Orca'
+    ? 'stop it from its chat in OrcaVIP'
     : agentHandle
       ? `run \`orca terminal close --terminal ${agentHandle}${server}\``
-      : 'close its terminal in Orca'
+      : 'close its terminal in OrcaVIP'
   return (
     'Abandoning did not stop the agent: it may still be running and changing files in its workspace. ' +
     `Check it with \`orca orchestration worker-read --dispatch ${dispatchId}\`; to stop it, ${stop}. ` +

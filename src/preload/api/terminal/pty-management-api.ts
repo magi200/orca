@@ -35,10 +35,10 @@ export type PtyManagementMacTccAttributionHealth = 'intact' | 'severed' | 'unkno
 
 export type PtyManagementDaemonCwdClass = DaemonPtyCwdClass
 
-// Access a fresh daemon would get: allowed needs restart; denied needs renewed Orca permission.
+// Access a fresh daemon would get: allowed needs restart; denied needs renewed OrcaVIP permission.
 export type PtyManagementFreshDaemonAccess = 'allowed' | 'denied' | 'unknown'
 
-// The daemon cannot read a folder Orca can.
+// The daemon cannot read a folder OrcaVIP can.
 export type PtyManagementFolderAccessMismatch = {
   /** Opaque per-daemon digest used to latch the notice, never a path. */
   daemonScope: string
@@ -72,7 +72,7 @@ export type PtyManagementApi = {
     degraded: boolean
     olderHosts: PtyManagementOlderHost[]
   }>
-  /** New terminals run inside Orca and end with it; false while the severed-daemon warning says so. */
+  /** New terminals run inside OrcaVIP and end with it; false while the severed-daemon warning says so. */
   unkeptTerminals: () => Promise<{ unkept: boolean }>
   killAll: () => Promise<{
     killedCount: number

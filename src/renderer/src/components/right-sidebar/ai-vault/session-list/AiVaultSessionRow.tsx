@@ -119,7 +119,7 @@ export function VaultSessionRow({
   const latestTurn = !detailsExpanded && !searchHit ? sessionListPreview(session, title) : null
   const deleteHost = useAiVaultSessionDeleteHost(session)
   const chatDeleteHostReason = useOrcaChatDeleteHostReason(session.executionHostId)
-  // An Orca chat is deleted by the host that owns it; the agent's own transcript stays.
+  // An OrcaVIP chat is deleted by the host that owns it; the agent's own transcript stays.
   const deleteBlockedReason = session.structuredSession
     ? onRequestDelete
       ? isBotGroupMemberSession(session.structuredSession.sessionId)

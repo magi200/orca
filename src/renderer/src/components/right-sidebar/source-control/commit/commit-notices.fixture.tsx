@@ -8,7 +8,7 @@ import { resolveDropdownItems } from '../panel/source-control-dropdown-items'
 
 // A failed generation reports its raw error, which can quote an unbroken runtime socket path.
 const LONG_GENERATE_ERROR =
-  'Error invoking remote method "git:generateCommitMessage": /home/dev/.orca/runtime/69f0c1a2b3d4e5f60718293a4b5c6d7e8f90a1b2/orcad-state.server.sock: connect ECONNREFUSED'
+  'Error invoking remote method "git:generateCommitMessage": /home/dev/.orcavip/runtime/69f0c1a2b3d4e5f60718293a4b5c6d7e8f90a1b2/orcad-state.server.sock: connect ECONNREFUSED'
 
 const PRE_COMMIT_HOOK_ERROR = `husky - pre-commit script failed (code 1)
 > pnpm lint-staged

@@ -158,7 +158,7 @@ describe('the offline end state for leftover bridge projects', () => {
           git(folder, 'commit', '-q', '--allow-empty', '-m', 'initial')
         }
         const checkpointsIn = (folder: string) =>
-          git(folder, 'for-each-ref', '--format=%(refname)', 'refs/orca').trim()
+          git(folder, 'for-each-ref', '--format=%(refname)', 'refs/orcavip').trim()
         writeFileSync(join(root, windowsSystem32Binary('wsl.exe')), FAKE_WSL)
         chmodSync(join(root, windowsSystem32Binary('wsl.exe')), 0o755)
         vi.stubEnv('PATH', `${root}:${process.env.PATH}`)
