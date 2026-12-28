@@ -225,10 +225,10 @@ const DeleteWorktreeDialog = React.memo(function DeleteWorktreeDialog() {
       new Set(
         otherAppWorkspaces(deleteTargets)
           // Removing a plain folder from the list touches no files.
-          .filter((target) => !getIsFolderWorkspaceDelete(repoMap, target))
+          .filter((target) => !getIsFolderWorkspaceDelete(repos, target))
           .map(getWorktreeHostIdentity)
       ),
-    [deleteTargets, repoMap]
+    [deleteTargets, repos]
   )
   const otherAppWarning = getOtherAppWorkspacesWarning(
     confirmedOtherApps.size,
