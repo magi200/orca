@@ -111,6 +111,10 @@ try {
   $codexOfOne = @(Get-CodexLines $one)
   Write-Host "     $($one.Name) is named in $($codexOfOne.Count) lines of Codex's settings"
   Stop-App $one
+  # Startup can wait 30 s for a window, then 30 s to flush modules loaded with hooks enabled.
+  Step "$($one.Name) cache warm-up before the first snapshot"
+  Start-App $one -Seconds 75 | Out-Null
+  Stop-App $one
   $before = Get-Belongings $one
 
   Step "$($two.Name) installed and used while $($one.Name) is closed"
