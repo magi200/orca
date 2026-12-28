@@ -74,7 +74,7 @@ Get-WinEvent -FilterHashtable $events -Oldest | ForEach-Object {
         startUtc=$(if ($process) { $process.time.ToUniversalTime().ToString('o') })
         launch=$line
       }
-      if ($path -match '\\(9a4049c2(\.[^\\]+)?|foreign-probe\.tmp)$') {
+      if ($path -match '\\(9a4049c2(\.[^\\]+)?|f0e19aa7)$') {
         Write-Host ($entry | ConvertTo-Json -Compress)
       }
       $entry

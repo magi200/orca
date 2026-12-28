@@ -104,12 +104,20 @@ jobs:
         run: |
           $name = if ($env:FIRST -eq 'official') { 'Orca' } else { 'OrcaVIP' }
           node scripts/map-cache.mjs "$env:LOCALAPPDATA\Programs\$name\resources"
+      - name: Check the unchanged comparator against a foreign writer
+        shell: pwsh
+        env:
+          PROOF_RUNNER: ${{ runner.environment }}
+        run: ./scripts/check-cache-control.ps1 -First $env:FIRST
       - name: Attribute all installation writes
         if: always()
         shell: pwsh
         env:
           PROOF_RUNNER: ${{ runner.environment }}
         run: ./scripts/record-install.ps1 report
+      - name: Confirm foreign writes were visible in the audit
+        shell: pwsh
+        run: node scripts/check-install-events.mjs "$env:RUNNER_TEMP\install-record\writes.csv" $env:FIRST
       - uses: actions/upload-artifact@v7
         if: always()
         with:

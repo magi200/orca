@@ -30,7 +30,7 @@ for (const tag of fs.readdirSync(dir, {withFileTypes: true}).filter(x => x.isDir
         const start = offset + Number(item.offset)
         const code = item.unpacked ? fs.readFileSync(module.replace('app.asar', 'app.asar.unpacked')) : bytes.subarray(start, start + item.size)
         const codeHash = crc32(code)
-        const contentMatch = !!cache && item.size === size && codeHash === cache.readUInt32LE(8)
+        const contentMatch = !!cache && item.size === size && codeHash === cache.readUInt32LE(12)
         if (keyMatch || contentMatch) matches.push({ relative, keyMatch, contentMatch, size:item.size, codeHash })
       }
     }
