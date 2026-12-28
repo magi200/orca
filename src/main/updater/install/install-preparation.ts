@@ -1,4 +1,5 @@
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { shouldWaitForQuiet } from '../../update-quiet/activity'
 import { hasAutomaticInstallBlockingWork } from '../lifecycle/automatic-install-blocking-work'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
@@ -78,7 +79,7 @@ export class InstallPreparation {
     }
 
     const wslHold = wslMoveInstallHold()
-    if (!wslHold && !(automatic && hasAutomaticInstallBlockingWork())) {
+    if (!wslHold && !(automatic && shouldWaitForQuiet(hasAutomaticInstallBlockingWork))) {
       return true
     }
 

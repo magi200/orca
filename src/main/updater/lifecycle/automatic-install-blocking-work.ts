@@ -6,6 +6,7 @@ import { hasPendingOrchestrationRequests } from '../../runtime/orchestration/pen
 /** Whether an automatic restart would interrupt work owned by this process. */
 export function hasAutomaticInstallBlockingWork(): boolean {
   return (
+    getStructuredAgentSessionHost()?.reads.hasUpdateWork() ||
     hasPendingOrchestrationRequests() ||
     hasInProcessTerminalSessions() ||
     hasPlainSshTerminalSessions() ||
