@@ -1,4 +1,5 @@
 import type { StructuredAgentSessionIdleSweep } from '../termination/structured-agent-session-idle-sweep'
+import { activeProviderContext } from '../../../../shared/agent-session/conversation-context/agent-session-provider-context'
 import { optionCatalogAgent } from '../../../../shared/agent-session/options/option-catalog-agent'
 import { agentSessionLeaseOwnerVerdict } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import { holdStructuredMailSources } from '../observations/structured-agent-session-mail-sources'
@@ -225,6 +226,12 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
         return true
       }
       for (const [id, { child }] of sessions) {
+        if (child && !quitKeepsStructuredAgent(id, child)) {
+          const record = deps.store.getRecord(id)
+          if (!record || !activeProviderContext(record).head) {
+            return true
+          }
+        }
         if (
           runtimeState.hasPendingIngress(id) ||
           runtimeState.hasDeliveryWork(id) ||
