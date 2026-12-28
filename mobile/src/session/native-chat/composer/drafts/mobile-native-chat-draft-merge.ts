@@ -15,7 +15,7 @@ export type MobileNativeChatDraftMerge = {
   /** The same after another tab changed the row. */
   recompose: (stored: unknown) => unknown
   /** The last composed value is stored. */
-  landed: () => void
+  landed: () => Drafts
   /** For the check before a reload: the page's own value if the stored one loses none of its edits. */
   readBack: (stored: unknown) => unknown
 }
@@ -23,7 +23,7 @@ export type MobileNativeChatDraftMerge = {
 const jsonOf = (drafts: Drafts, tabId: string) => JSON.stringify(drafts.get(tabId))
 
 export function mobileNativeChatDraftMerge(
-  fit: (value: unknown) => unknown
+  fit: (value: unknown, stored: Drafts) => unknown
 ): MobileNativeChatDraftMerge {
   // Each chat as this page held it when its last save landed; a chat that differs now was edited here.
   let held: Drafts = new Map()
@@ -41,7 +41,7 @@ export function mobileNativeChatDraftMerge(
         drafts.set(tabId, draft)
       }
     }
-    composed = fit(savedDraftsValue(drafts))
+    composed = fit(savedDraftsValue(drafts), stored)
     return composed
   }
 
@@ -77,6 +77,7 @@ export function mobileNativeChatDraftMerge(
         }
       }
       stored = saved
+      return saved
     },
     readBack: (value) => {
       const kept = value !== null && value !== undefined
