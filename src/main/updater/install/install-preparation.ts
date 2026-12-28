@@ -3,7 +3,7 @@ import { shouldWaitForQuiet } from '../../update-quiet/activity'
 import { hasAutomaticInstallBlockingWork } from '../lifecycle/automatic-install-blocking-work'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
-import type { UpdaterSettings } from '../lifecycle/updater-settings'
+import { automaticInstallEnabled, type UpdaterSettings } from '../lifecycle/updater-settings'
 import {
   PRE_QUIT_CLEANUP_TIMEOUT_MS,
   REQUIRED_PRE_QUIT_CLEANUP_TIMEOUT_MS,
@@ -73,7 +73,9 @@ export class InstallPreparation {
       return false
     }
     const automatic = trigger === 'automatic'
-    if (automatic && !settings.isAutomaticDownloadAndInstallEnabled()) {
+
+    const enabled = automatic ? automaticInstallEnabled(settings) : true
+    if (enabled === false) {
       this.cancelAutomaticInstall(version)
       return false
     }
@@ -83,7 +85,7 @@ export class InstallPreparation {
       !wslHold &&
       !(
         (automatic || trigger === 'team-policy') &&
-        shouldWaitForQuiet(hasAutomaticInstallBlockingWork)
+        (enabled !== true || shouldWaitForQuiet(hasAutomaticInstallBlockingWork))
       )
     ) {
       return true
